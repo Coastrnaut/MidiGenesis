@@ -1,1482 +1,1482 @@
 {
-  "claim": "C20",
-  "reader": "reread-C20",
-  "date": "2026-12-04",
-  "pin": {
-    "commit": "bedb6b5bd4a3a2795d8d9c65ce18df2066c766a7",
-    "register_sha256": "5705f398de0f0b1da30a9ded4c602b0b88f33b2909b4346450f4f56944c04b8f"
-  },
-  "links": [
+ "claim": "C20",
+ "reader": "reread-C20",
+ "date": "2026-12-04",
+ "pin": {
+  "commit": "bedb6b5bd4a3a2795d8d9c65ce18df2066c766a7",
+  "register_sha256": "5705f398de0f0b1da30a9ded4c602b0b88f33b2909b4346450f4f56944c04b8f"
+ },
+ "links": [
+  {
+   "reason": "C20-R1",
+   "work_key": "doi:10.1038/s41597-022-01143-6",
+   "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/trisovic2022.pdf",
+   "sha256_expected": "be05c8775b5820061494b983a6975e9a249f9b51f6d62eae3fec4b2f7d06b0b9",
+   "sha256_actual": "be05c8775b5820061494b983a6975e9a249f9b51f6d62eae3fec4b2f7d06b0b9",
+   "hash_ok": true,
+   "text_method": "pdftotext",
+   "identity": {
+    "result": "ok",
+    "note": "title, 4 authors, Scientific Data 9:60 (2022) match"
+   },
+   "locator": {
+    "result": "ok",
+    "pages": "PDF p.1 (printed p.1); PDF pp.5-8 (printed pp.5-8)",
+    "note": "Abstract p.1; RQ3 p.5-6 (9 of 2091 with DESCRIPTION, 2 renv); RQ4 p.6-7; RQ5 p.7-8 (library errors)"
+   },
+   "numbers": [
     {
-      "reason": "C20-R1",
-      "work_key": "doi:10.1038/s41597-022-01143-6",
-      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/trisovic2022.pdf",
-      "sha256_expected": "be05c8775b5820061494b983a6975e9a249f9b51f6d62eae3fec4b2f7d06b0b9",
-      "sha256_actual": "be05c8775b5820061494b983a6975e9a249f9b51f6d62eae3fec4b2f7d06b0b9",
-      "hash_ok": true,
-      "text_method": "pdftotext",
-      "identity": {
-        "result": "ok",
-        "note": "title, 4 authors, Scientific Data 9:60 (2022) match"
-      },
-      "locator": {
-        "result": "ok",
-        "pages": "PDF p.1 (printed p.1); PDF pp.5-8 (printed pp.5-8)",
-        "note": "Abstract p.1; RQ3 p.5-6 (9 of 2091 with DESCRIPTION, 2 renv); RQ4 p.6-7; RQ5 p.7-8 (library errors)"
-      },
-      "numbers": [
-        {
-          "field": "finding",
-          "value": "2000",
-          "found": true,
-          "page": "1",
-          "note": "more than 2000 replication datasets"
-        },
-        {
-          "field": "finding",
-          "value": "74%",
-          "found": true,
-          "page": "1",
-          "note": "abstract"
-        },
-        {
-          "field": "finding",
-          "value": "56%",
-          "found": true,
-          "page": "1",
-          "note": "abstract; table p.7"
-        }
-      ],
-      "quotes": [],
-      "entailment": {
-        "result": "defect",
-        "note": "the study measures failed re-execution, not non-replication"
-      },
-      "directness": {
-        "recorded": "direct",
-        "result": "ok",
-        "note": ""
-      },
-      "music_domain": {
-        "recorded": false,
-        "result": "defect",
-        "note": "record value is null (not a boolean); recorded shown as false; correct label is false"
-      },
-      "manuscript": [
-        {
-          "line": 369,
-          "sentence": "Missing dependencies and environment drift are measured leading causes of failed re-execution elsewhere (Trisovic et al. 2022; Pimentel et al. 2021), and hosted LLMs vary across runs even at temperature 0 (Atil et al. 2025; Ouyang et al. 2025), so LLM outputs are recorded, not reproducible.",
-          "verdict": "ok",
-          "note": "",
-          "fix": ""
-        },
-        {
-          "line": 839,
-          "sentence": "(reference-list entry)",
-          "verdict": "ok",
-          "note": "reference-list entry; checked under reference_entry",
-          "fix": ""
-        },
-        {
-          "line": 1504,
-          "sentence": "X1 says nothing about other machines or compilers, where missing dependencies and environment drift are measured leading causes of failed re-execution (Trisovic et al. 2022; Pimentel et al. 2021), nor about the model step, ...",
-          "verdict": "ok",
-          "note": "",
-          "fix": ""
-        },
-        {
-          "line": 2069,
-          "sentence": "X1 says nothing about other platforms; missing dependencies and environment drift are measured leading causes of failed re-execution (Trisovic et al. 2022; Samuel and Mietchen 2024).",
-          "verdict": "ok",
-          "note": "",
-          "fix": ""
-        },
-        {
-          "line": 2213,
-          "sentence": "Pinning and archiving a complete environment addresses a leading cause of failed re-execution, though not data, path or nondeterminism failures (Trisovic et al. 2022; Pimentel et al. 2021), and available code, ...",
-          "verdict": "ok",
-          "note": "",
-          "fix": ""
-        }
-      ],
-      "not_cited": false,
-      "reference_entry": {
-        "line": 839,
-        "result": "ok",
-        "note": ""
-      },
-      "defects": [
-        {
-          "n": 1,
-          "field": "entailment",
-          "line": null,
-          "severity": "minor",
-          "current": "Missing or unpinned dependencies are a measured cause of non-replication.",
-          "problem": "the source measures failed re-execution of R files, not failed replication of results (its own RQ10 separates the two)",
-          "fix": "Missing or unpinned dependencies are a measured cause of failed re-execution of shared research code.",
-          "fix_kind": "replace_text",
-          "changes_counted": false
-        },
-        {
-          "n": 2,
-          "field": "music_domain",
-          "line": null,
-          "severity": "minor",
-          "current": "null",
-          "problem": "music_domain is null (unset); the record needs a boolean label and the source's material is not music",
-          "fix": "false",
-          "fix_kind": "replace_text",
-          "changes_counted": false
-        }
-      ],
-      "verdict": "minor",
-      "changes_counted": false
+     "field": "finding",
+     "value": "2000",
+     "found": true,
+     "page": "1",
+     "note": "more than 2000 replication datasets"
     },
     {
-      "reason": "C20-R1",
-      "work_key": "doi:10.1007/s10664-021-09961-9",
-      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/doi_10.1007_s10664-021-09961-9.xml",
-      "sha256_expected": "61c442be316efa7ad2fcd8ff014337ff20d034e9802ef25ed73e78fa51e10ffd",
-      "sha256_actual": "61c442be316efa7ad2fcd8ff014337ff20d034e9802ef25ed73e78fa51e10ffd",
-      "hash_ok": true,
-      "text_method": "pdftotext",
-      "identity": {
-        "result": "ok",
-        "note": "cached file is PMC JATS XML (PMC8106381) of the published Empirical Software Engineering 26(4) article 65; text read by stripping XML tags, not by pdftotext (the text_method enum has no XML value); title and 4 authors match"
-      },
-      "locator": {
-        "result": "ok",
-        "pages": "XML (no page numbers)",
-        "note": "RQ7 'How reproducible are notebooks?': Handling Dependencies, Fig. 18, Table 6; 'Best Practices for the Reproducibility of Notebooks' all present"
-      },
-      "numbers": [
-        {
-          "field": "finding",
-          "value": "753,000",
-          "found": true,
-          "page": "XML",
-          "note": "753,405 notebooks"
-        },
-        {
-          "field": "finding",
-          "value": "12.5%",
-          "found": true,
-          "page": "XML",
-          "note": "94,183 (12.50%)"
-        },
-        {
-          "field": "finding",
-          "value": "59.3%",
-          "found": true,
-          "page": "XML",
-          "note": "59.30% failed to install"
-        },
-        {
-          "field": "finding",
-          "value": "4.9-15%",
-          "found": true,
-          "page": "XML",
-          "note": "Table 6 'Same results' rows range 4.90% to 15.04% across modes and normalizations"
-        },
-        {
-          "field": "limitations",
-          "value": "57%",
-          "found": true,
-          "page": "XML",
-          "note": "requirements.txt failure rate 57.21%"
-        }
-      ],
-      "quotes": [],
-      "entailment": {
-        "result": "ok",
-        "note": "ImportError/ModuleNotFoundError among top exceptions; best practice 'pin the versions of all packages' stated"
-      },
-      "directness": {
-        "recorded": "direct",
-        "result": "ok",
-        "note": ""
-      },
-      "music_domain": {
-        "recorded": false,
-        "result": "defect",
-        "note": "record value is null (not a boolean); recorded shown as false; correct label is false"
-      },
-      "manuscript": [
-        {
-          "line": 369,
-          "sentence": "Missing dependencies and environment drift are measured leading causes of failed re-execution elsewhere (Trisovic et al. 2022; Pimentel et al. 2021), and hosted LLMs vary across runs even at temperature 0 (Atil et al. 2025; Ouyang et al. 2025), so LLM outputs are recorded, not reproducible.",
-          "verdict": "ok",
-          "note": "",
-          "fix": ""
-        },
-        {
-          "line": 823,
-          "sentence": "(reference-list entry)",
-          "verdict": "ok",
-          "note": "reference-list entry; checked under reference_entry",
-          "fix": ""
-        },
-        {
-          "line": 1504,
-          "sentence": "X1 says nothing about other machines or compilers, where missing dependencies and environment drift are measured leading causes of failed re-execution (Trisovic et al. 2022; Pimentel et al. 2021), nor about the model step, ...",
-          "verdict": "ok",
-          "note": "",
-          "fix": ""
-        },
-        {
-          "line": 2213,
-          "sentence": "Pinning and archiving a complete environment addresses a leading cause of failed re-execution, though not data, path or nondeterminism failures (Trisovic et al. 2022; Pimentel et al. 2021), and available code, ...",
-          "verdict": "ok",
-          "note": "",
-          "fix": ""
-        }
-      ],
-      "not_cited": false,
-      "reference_entry": {
-        "line": 823,
-        "result": "ok",
-        "note": ""
-      },
-      "defects": [
-        {
-          "n": 1,
-          "field": "finding",
-          "line": null,
-          "severity": "minor",
-          "current": "Of about 753,000 GitHub notebooks only 12.5% came from repositories declaring dependencies, and installing declared dependencies failed for 59.3%; ImportError and ModuleNotFoundError were among the most common execution failures, and adding packages without versions shifted failures to API-change errors, so only 4.9-15% reproduced the original results.",
-          "problem": "'so' attributes the 4.9-15% same-results rate to the API-change shift; the source reports that range across five execution modes and output normalizations (Table 6) without that causal link",
-          "fix": "Of about 753,000 GitHub notebooks only 12.5% came from repositories declaring dependencies, and installing declared dependencies failed for 59.3%; ImportError and ModuleNotFoundError were among the most common execution failures, and adding packages without versions shifted failures to API-change errors; across execution modes and output normalizations only 4.9-15% reproduced the original results.",
-          "fix_kind": "replace_text",
-          "changes_counted": false
-        },
-        {
-          "n": 2,
-          "field": "music_domain",
-          "line": null,
-          "severity": "minor",
-          "current": "null",
-          "problem": "music_domain is null (unset); the record needs a boolean label and the source's material is not music",
-          "fix": "false",
-          "fix_kind": "replace_text",
-          "changes_counted": false
-        }
-      ],
-      "verdict": "minor",
-      "changes_counted": false
+     "field": "finding",
+     "value": "74%",
+     "found": true,
+     "page": "1",
+     "note": "abstract"
     },
     {
-      "reason": "C20-R1",
-      "work_key": "doi:10.1093/gigascience/giad113",
-      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/redteam-c09-samuel2024-jupyter-biomed-2308.07333.pdf",
-      "sha256_expected": "ee2e54bc4348df2cb2748790d729e0c3425fc8c5ef71938d0d9f9f15f3e75004",
-      "sha256_actual": "ee2e54bc4348df2cb2748790d729e0c3425fc8c5ef71938d0d9f9f15f3e75004",
-      "hash_ok": true,
-      "text_method": "pdftotext",
-      "identity": {
-        "result": "defect",
-        "note": "cached file is arXiv 2308.07333v1 (Aug 2023), the preprint of the GigaScience 13 giad113 article; same title and authors; all cited numbers present in it; the record says it was read as Europe PMC XML"
-      },
-      "locator": {
-        "result": "ok",
-        "pages": "PDF p.1; PDF p.12; PDF p.16; PDF p.18 (no printed numbers)",
-        "note": "Abstract Results p.1; 'Notebook reproducibility' and 'Exceptions' p.12 (Fig. 19); Table 5 p.16; Limitations p.18"
-      },
-      "numbers": [
-        {
-          "field": "finding",
-          "value": "15,817",
-          "found": true,
-          "page": "1",
-          "note": "abstract; p.12"
-        },
-        {
-          "field": "finding",
-          "value": "34.3%",
-          "found": true,
-          "page": "12",
-          "note": "5,429 (34.32%) failed to install"
-        },
-        {
-          "field": "finding",
-          "value": "10,388",
-          "found": true,
-          "page": "1",
-          "note": "abstract; p.12"
-        },
-        {
-          "field": "finding",
-          "value": "1,203",
-          "found": true,
-          "page": "1",
-          "note": "abstract"
-        },
-        {
-          "field": "finding",
-          "value": "879",
-          "found": true,
-          "page": "1",
-          "note": "abstract"
-        },
-        {
-          "field": "finding",
-          "value": "41.65%",
-          "found": true,
-          "page": "12",
-          "note": "6,588 (41.65%) of the executions; the denominator is the 15,817 notebooks, not the failed executions"
-        }
-      ],
-      "quotes": [],
-      "entailment": {
-        "result": "ok",
-        "note": "ModuleNotFoundError is the most common exception (Fig. 19)"
-      },
-      "directness": {
-        "recorded": "direct",
-        "result": "ok",
-        "note": ""
-      },
-      "music_domain": {
-        "recorded": false,
-        "result": "defect",
-        "note": "record value is null (not a boolean); recorded shown as false; correct label is false"
-      },
-      "manuscript": [
-        {
-          "line": 830,
-          "sentence": "(reference-list entry)",
-          "verdict": "ok",
-          "note": "reference-list entry; its arXiv id is checked under reference_entry",
-          "fix": ""
-        },
-        {
-          "line": 2069,
-          "sentence": "X1 says nothing about other platforms; missing dependencies and environment drift are measured leading causes of failed re-execution (Trisovic et al. 2022; Samuel and Mietchen 2024).",
-          "verdict": "ok",
-          "note": "",
-          "fix": ""
-        }
-      ],
-      "not_cited": false,
-      "reference_entry": {
-        "line": 830,
-        "result": "defect",
-        "note": "arXiv id 2209.04308 is a different, earlier preprint (cited in the paper's own references); this work is arXiv 2308.07333"
-      },
-      "defects": [
-        {
-          "n": 1,
-          "field": "finding",
-          "line": null,
-          "severity": "major",
-          "current": "Of 15,817 Python notebooks from PubMed Central-linked repositories with declared dependencies, dependencies failed to install for 34.3%; of 10,388 rerun, only 1,203 ran without errors and 879 matched the original results, and ModuleNotFoundError and ImportError (mainly missing dependencies) caused 41.65% of failed executions.",
-          "problem": "41.65% is 6,588 of the 15,817 attempted notebooks (PDF p.12), not a share of failed executions (6,588 of 9,100 failed would be 72.4%)",
-          "fix": "Of 15,817 Python notebooks from PubMed Central-linked repositories with declared dependencies, dependencies failed to install for 34.3%; of 10,388 rerun, only 1,203 ran without errors and 879 matched the original results, and ModuleNotFoundError and ImportError (mainly missing dependencies) ended 6,588 executions, 41.65% of the 15,817 notebooks, the most common failure.",
-          "fix_kind": "replace_text",
-          "changes_counted": false
-        },
-        {
-          "n": 2,
-          "field": "counterevidence",
-          "line": null,
-          "severity": "minor",
-          "current": "FileNotFoundError was the third most common exception, and many notebooks failed even after all declared requirements installed.",
-          "problem": "Fig. 19 and Table 5 order FileNotFoundError second (after ModuleNotFoundError, before ImportError)",
-          "fix": "FileNotFoundError was the second most common exception, and many notebooks failed even after all declared requirements installed.",
-          "fix_kind": "replace_text",
-          "changes_counted": false
-        },
-        {
-          "n": 3,
-          "field": "limitations",
-          "line": null,
-          "severity": "minor",
-          "current": "Notebooks from one literature domain; only the first error per notebook was recorded; no Docker images used; reasons for many install failures unknown (suspected higher-order dependencies). Full text read as Europe PMC XML",
-          "problem": "the cached and audited full text is the arXiv 2308.07333v1 preprint, not Europe PMC XML",
-          "fix": "Notebooks from one literature domain; only the first error per notebook was recorded; no Docker images used; reasons for many install failures unknown (suspected higher-order dependencies). Full text read as arXiv 2308.07333v1 (preprint of the GigaScience article); cited numbers match its abstract and Results",
-          "fix_kind": "replace_text",
-          "changes_counted": false
-        },
-        {
-          "n": 4,
-          "field": "music_domain",
-          "line": null,
-          "severity": "minor",
-          "current": "null",
-          "problem": "music_domain is null (unset); the record needs a boolean label and the source's material is not music",
-          "fix": "false",
-          "fix_kind": "replace_text",
-          "changes_counted": false
-        },
-        {
-          "n": 5,
-          "field": "reference",
-          "line": 830,
-          "severity": "minor",
-          "current": "- Sheeba Samuel and Daniel Mietchen (2024). Computational reproducibility of Jupyter notebooks from biomedical publications. GigaScience 13, giad113. doi:10.1093/gigascience/giad113; arXiv:2209.04308.",
-          "problem": "wrong arXiv identifier: 2209.04308 is an earlier preprint; this work's preprint is arXiv 2308.07333",
-          "fix": "- Sheeba Samuel and Daniel Mietchen (2024). Computational reproducibility of Jupyter notebooks from biomedical publications. GigaScience 13, giad113. doi:10.1093/gigascience/giad113; arXiv:2308.07333.",
-          "fix_kind": "replace_text",
-          "changes_counted": false
-        }
-      ],
-      "verdict": "major",
-      "changes_counted": false
-    },
-    {
-      "reason": "C20-R1",
-      "work_key": "doi:10.1109/msr66628.2025.00115",
-      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/repro-guix-rb-2501.15919.pdf",
-      "sha256_expected": "422a48e8d5eecb92baeb0ebd3b8ecf30a9ba62e27fa4f5fd16a3e73dc63d479e",
-      "sha256_actual": "422a48e8d5eecb92baeb0ebd3b8ecf30a9ba62e27fa4f5fd16a3e73dc63d479e",
-      "hash_ok": true,
-      "text_method": "pdftotext",
-      "identity": {
-        "result": "ok",
-        "note": "arXiv 2501.15919 preprint of the MSR 2025 paper, as the record states; title and 3 authors match"
-      },
-      "locator": {
-        "result": "ok",
-        "pages": "PDF pp.1-2; PDF pp.7-9 (no printed numbers)",
-        "note": "Abstract/Sec. I p.1-2; VI-B RQ1 p.7; VI-D RQ3 p.8-9"
-      },
-      "numbers": [
-        {
-          "field": "finding",
-          "value": "69%",
-          "found": true,
-          "page": "1",
-          "note": "abstract; p.7"
-        },
-        {
-          "field": "finding",
-          "value": "91%",
-          "found": true,
-          "page": "1",
-          "note": "abstract; p.7"
-        },
-        {
-          "field": "finding",
-          "value": "99%",
-          "found": true,
-          "page": "1",
-          "note": "over 99%; 99.68-99.95% p.7"
-        },
-        {
-          "field": "finding",
-          "value": "15%",
-          "found": true,
-          "page": "1",
-          "note": "embedded build dates"
-        },
-        {
-          "field": "counterevidence",
-          "value": "9-31%",
-          "found": true,
-          "page": "1",
-          "note": "obvious derivation: 100 minus 91 and 69"
-        }
-      ],
-      "quotes": [],
-      "entailment": {
-        "result": "ok",
-        "note": ""
-      },
-      "directness": {
-        "recorded": "indirect",
-        "result": "ok",
-        "note": "software packages, adjacent evidence"
-      },
-      "music_domain": {
-        "recorded": false,
-        "result": "ok",
-        "note": "software packages"
-      },
-      "manuscript": [],
-      "not_cited": true,
-      "reference_entry": {
-        "line": null,
-        "result": "absent",
-        "note": "not cited in the manuscript"
-      },
-      "defects": [],
-      "verdict": "ok",
-      "changes_counted": false
-    },
-    {
-      "reason": "C20-R2",
-      "work_key": "url:colinraffel.com/publications/ismir2014mir_eval.pdf",
-      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/raffel2014.pdf",
-      "sha256_expected": "fb9f97f66c4aff7caa1e44c7f419d5ce0bd7bd83f14a8dc5fad37c1c85046613",
-      "sha256_actual": "fb9f97f66c4aff7caa1e44c7f419d5ce0bd7bd83f14a8dc5fad37c1c85046613",
-      "hash_ok": true,
-      "text_method": "pdftotext",
-      "identity": {
-        "result": "ok",
-        "note": "title, 7 authors, ISMIR 2014 match"
-      },
-      "locator": {
-        "result": "ok",
-        "pages": "PDF pp.3-5; PDF p.5",
-        "note": "Sec 4 'Comparison to existing implementations' p.3-5; Sec 5 'Towards transparency and community involvement' p.5"
-      },
-      "numbers": [],
-      "quotes": [],
-      "entailment": {
-        "result": "ok",
-        "note": "Sec 5: one shared codebase so systems are compared fairly"
-      },
-      "directness": {
-        "recorded": "direct",
-        "result": "ok",
-        "note": ""
-      },
-      "music_domain": {
-        "recorded": false,
-        "result": "defect",
-        "note": "record value is null (not a boolean); recorded shown as false; correct label is true"
-      },
-      "manuscript": [],
-      "not_cited": true,
-      "reference_entry": {
-        "line": null,
-        "result": "absent",
-        "note": "not cited in the manuscript"
-      },
-      "defects": [
-        {
-          "n": 1,
-          "field": "music_domain",
-          "line": null,
-          "severity": "minor",
-          "current": "null",
-          "problem": "music_domain is null (unset); the record needs a boolean label and the source's material is music (MIR evaluation metrics)",
-          "fix": "true",
-          "fix_kind": "replace_text",
-          "changes_counted": false
-        }
-      ],
-      "verdict": "minor",
-      "changes_counted": false
-    },
-    {
-      "reason": "C20-R2",
-      "work_key": "doi:10.1007/978-3-030-58595-2_41",
-      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/2003.08505.pdf",
-      "sha256_expected": "ecb578c46d28803977446fba3428711f5515107156709544ddb8bd2907d95c85",
-      "sha256_actual": "ecb578c46d28803977446fba3428711f5515107156709544ddb8bd2907d95c85",
-      "hash_ok": true,
-      "text_method": "pdftotext",
-      "identity": {
-        "result": "ok",
-        "note": "arXiv 2003.08505v3 of the ECCV 2020 paper; title and 3 authors match"
-      },
-      "locator": {
-        "result": "ok",
-        "pages": "PDF pp.5-6; PDF p.8; PDF p.12",
-        "note": "Sec 2.1 'Unfair comparisons' (architecture, embedding dimensionality); Sec 3.1; Sec 4.2"
-      },
-      "numbers": [],
-      "quotes": [],
-      "entailment": {
-        "result": "ok",
-        "note": "Sec 2.1 keep parameters constant to attribute gains"
-      },
-      "directness": {
-        "recorded": "direct",
-        "result": "ok",
-        "note": ""
-      },
-      "music_domain": {
-        "recorded": false,
-        "result": "defect",
-        "note": "record value is null (not a boolean); recorded shown as false; correct label is false"
-      },
-      "manuscript": [
-        {
-          "line": 812,
-          "sentence": "(reference-list entry)",
-          "verdict": "ok",
-          "note": "reference-list entry; checked under reference_entry",
-          "fix": ""
-        },
-        {
-          "line": 1895,
-          "sentence": "We report them because they are negative, and negative findings delimit hypotheses (Dacrema et al. 2019; Melis et al. 2018; Musgrave et al. 2020).",
-          "verdict": "ok",
-          "note": "attributes negative findings delimiting hypotheses; supported",
-          "fix": ""
-        }
-      ],
-      "not_cited": false,
-      "reference_entry": {
-        "line": 812,
-        "result": "ok",
-        "note": ""
-      },
-      "defects": [
-        {
-          "n": 1,
-          "field": "music_domain",
-          "line": null,
-          "severity": "minor",
-          "current": "null",
-          "problem": "music_domain is null (unset); the record needs a boolean label and the source's material is not music",
-          "fix": "false",
-          "fix_kind": "replace_text",
-          "changes_counted": false
-        }
-      ],
-      "verdict": "minor",
-      "changes_counted": false
-    },
-    {
-      "reason": "C20-R2",
-      "work_key": "doi:10.5281/zenodo.3527749",
-      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/repro-mirdata-ismir2019.pdf",
-      "sha256_expected": "1b5770f5e583717f0d0e86e9108bf9435bd26ba283cb2557d34245cc8297f24f",
-      "sha256_actual": "1b5770f5e583717f0d0e86e9108bf9435bd26ba283cb2557d34245cc8297f24f",
-      "hash_ok": true,
-      "text_method": "pdftotext",
-      "identity": {
-        "result": "ok",
-        "note": "title, 6 authors, ISMIR 2019 Delft match; printed pp.99-106"
-      },
-      "locator": {
-        "result": "off_by_one",
-        "pages": "PDF p.1 (printed p.99); PDF pp.3-4 (printed pp.101-102)",
-        "note": "Sec 1 and Sec 4.2 (iKala) present; the Beatles checksum and chord-metric result cited in the entailment is in Sec 4.1 (printed p.101), one section off"
-      },
-      "numbers": [],
-      "quotes": [],
-      "entailment": {
-        "result": "ok",
-        "note": "hop-size differences significant (paired t-test) and 'enough to claim state of the art' (p.102)"
-      },
-      "directness": {
-        "recorded": "direct",
-        "result": "ok",
-        "note": ""
-      },
-      "music_domain": {
-        "recorded": true,
-        "result": "ok",
-        "note": "MIR datasets"
-      },
-      "manuscript": [],
-      "not_cited": true,
-      "reference_entry": {
-        "line": null,
-        "result": "absent",
-        "note": "not cited in the manuscript"
-      },
-      "defects": [
-        {
-          "n": 1,
-          "field": "locator",
-          "line": null,
-          "severity": "minor",
-          "current": "Sec. 1 (pp. 99-100); Sec. 4.2 (pp. 101-102)",
-          "problem": "the Beatles audio-copy result used in the entailment is in Sec. 4.1, not in the cited sections",
-          "fix": "Sec. 1 (pp. 99-100); Sec. 4.1-4.2 (pp. 101-102)",
-          "fix_kind": "replace_locator",
-          "changes_counted": false
-        }
-      ],
-      "verdict": "minor",
-      "changes_counted": false
-    },
-    {
-      "reason": "C20-R2",
-      "work_key": "doi:10.5334/tismir.4",
-      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/repro-six-replication-tismir2018.pdf",
-      "sha256_expected": "0b06f23c144ce436b549a991def73cf5135fdd2575ad22284c8a75002c9ea690",
-      "sha256_actual": "0b06f23c144ce436b549a991def73cf5135fdd2575ad22284c8a75002c9ea690",
-      "hash_ok": true,
-      "text_method": "pdftotext",
-      "identity": {
-        "result": "ok",
-        "note": "title, 3 authors, TISMIR 1(1) pp.56-67 (2018) match"
-      },
-      "locator": {
-        "result": "ok",
-        "pages": "PDF pp.6-7 (printed pp.61-62)",
-        "note": "Sec 3.1 'Replication of the original evaluation'"
-      },
-      "numbers": [
-        {
-          "field": "entailment",
-          "value": "0.92",
-          "found": true,
-          "page": "6",
-          "note": "r(58) = 0.92, BER"
-        },
-        {
-          "field": "entailment",
-          "value": "0.66",
-          "found": true,
-          "page": "6",
-          "note": "r(62) exact matches"
-        },
-        {
-          "field": "entailment",
-          "value": "0.67",
-          "found": true,
-          "page": "6",
-          "note": "r(62) 10 flipped bits"
-        }
-      ],
-      "quotes": [],
-      "entailment": {
-        "result": "ok",
-        "note": "excerpt position, edition and modification method unspecified in the original"
-      },
-      "directness": {
-        "recorded": "direct",
-        "result": "ok",
-        "note": ""
-      },
-      "music_domain": {
-        "recorded": true,
-        "result": "ok",
-        "note": "audio fingerprinting of music"
-      },
-      "manuscript": [],
-      "not_cited": true,
-      "reference_entry": {
-        "line": null,
-        "result": "absent",
-        "note": "not cited in the manuscript"
-      },
-      "defects": [],
-      "verdict": "ok",
-      "changes_counted": false
-    },
-    {
-      "reason": "C20-R3",
-      "work_key": "doi:10.1145/3298689.3347058",
-      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/1907.06902.pdf",
-      "sha256_expected": "772fd88ba7ae952415e34e5c3e89eced1bd77dfa2d2222a8c36440d6729bc9dd",
-      "sha256_actual": "772fd88ba7ae952415e34e5c3e89eced1bd77dfa2d2222a8c36440d6729bc9dd",
-      "hash_ok": true,
-      "text_method": "pdftotext",
-      "identity": {
-        "result": "ok",
-        "note": "arXiv 1907.06902v3 of the RecSys 2019 paper; title and 3 authors match"
-      },
-      "locator": {
-        "result": "ok",
-        "pages": "PDF p.1; PDF pp.2-3; PDF p.5",
-        "note": "Abstract; Sec 2.1 'Collecting reproducible papers' (7/18); Sec 3 incl. Table 3"
-      },
-      "numbers": [
-        {
-          "field": "finding",
-          "value": "18",
-          "found": true,
-          "page": "1",
-          "note": "abstract"
-        },
-        {
-          "field": "finding",
-          "value": "7",
-          "found": true,
-          "page": "1",
-          "note": "abstract; 7/18 p.3"
-        },
-        {
-          "field": "finding",
-          "value": "6",
-          "found": true,
-          "page": "1",
-          "note": "abstract"
-        }
-      ],
-      "quotes": [],
-      "entailment": {
-        "result": "ok",
-        "note": ""
-      },
-      "directness": {
-        "recorded": "direct",
-        "result": "ok",
-        "note": ""
-      },
-      "music_domain": {
-        "recorded": false,
-        "result": "defect",
-        "note": "record value is null (not a boolean); recorded shown as false; correct label is false"
-      },
-      "manuscript": [
-        {
-          "line": 592,
-          "sentence": "Two earlier studies, run under their own protocols, delimit our hypotheses (Dacrema et al. 2019; Melis et al. 2018).",
-          "verdict": "minor",
-          "note": "reads as if Dacrema and Melis were the 'two earlier studies'; the two studies are MidiGenesis studies and the citations support only that negative findings delimit hypotheses",
-          "fix": "Two earlier studies in our repository, run under their own protocols, gave negative results, and negative findings delimit hypotheses (Dacrema et al. 2019; Melis et al. 2018)."
-        },
-        {
-          "line": 766,
-          "sentence": "(reference-list entry)",
-          "verdict": "ok",
-          "note": "reference-list entry; checked under reference_entry",
-          "fix": ""
-        },
-        {
-          "line": 1894,
-          "sentence": "We report them because they are negative, and negative findings delimit hypotheses (Dacrema et al. 2019; Melis et al. 2018; Musgrave et al. 2020).",
-          "verdict": "ok",
-          "note": "",
-          "fix": ""
-        }
-      ],
-      "not_cited": false,
-      "reference_entry": {
-        "line": 766,
-        "result": "ok",
-        "note": ""
-      },
-      "defects": [
-        {
-          "n": 1,
-          "field": "manuscript",
-          "line": 592,
-          "severity": "minor",
-          "current": "Two earlier studies, run under their own protocols, delimit our hypotheses (Dacrema et al. 2019; Melis et al. 2018).",
-          "problem": "the citation is attached to 'Two earlier studies', so the cited works read as the two studies; they only support that negative findings delimit hypotheses",
-          "fix": "Two earlier studies in our repository, run under their own protocols, gave negative results, and negative findings delimit hypotheses (Dacrema et al. 2019; Melis et al. 2018).",
-          "fix_kind": "replace_text",
-          "changes_counted": false
-        },
-        {
-          "n": 2,
-          "field": "music_domain",
-          "line": null,
-          "severity": "minor",
-          "current": "null",
-          "problem": "music_domain is null (unset); the record needs a boolean label and the source's material is not music",
-          "fix": "false",
-          "fix_kind": "replace_text",
-          "changes_counted": false
-        }
-      ],
-      "verdict": "minor",
-      "changes_counted": false
-    },
-    {
-      "reason": "C20-R3",
-      "work_key": "arxiv:1707.05589",
-      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/1707.05589.pdf",
-      "sha256_expected": "a4f5bd479f3e660d6d9a0a8b3fbb2960066975e3846e21defdc4f9ac537a7e89",
-      "sha256_actual": "a4f5bd479f3e660d6d9a0a8b3fbb2960066975e3846e21defdc4f9ac537a7e89",
-      "hash_ok": true,
-      "text_method": "pdftotext",
-      "identity": {
-        "result": "ok",
-        "note": "arXiv 1707.05589v2, as the record states; title and 3 authors match"
-      },
-      "locator": {
-        "result": "ok",
-        "pages": "PDF p.1; PDF p.4; PDF p.5",
-        "note": "Abstract; Sec 6.1 and Table 1 p.4; Sec 6.2 p.4, Table 2 p.5"
-      },
-      "numbers": [],
-      "quotes": [],
-      "entailment": {
-        "result": "ok",
-        "note": ""
-      },
-      "directness": {
-        "recorded": "direct",
-        "result": "ok",
-        "note": ""
-      },
-      "music_domain": {
-        "recorded": false,
-        "result": "defect",
-        "note": "record value is null (not a boolean); recorded shown as false; correct label is false"
-      },
-      "manuscript": [
-        {
-          "line": 592,
-          "sentence": "Two earlier studies, run under their own protocols, delimit our hypotheses (Dacrema et al. 2019; Melis et al. 2018).",
-          "verdict": "minor",
-          "note": "same ambiguity as for Dacrema et al.",
-          "fix": "Two earlier studies in our repository, run under their own protocols, gave negative results, and negative findings delimit hypotheses (Dacrema et al. 2019; Melis et al. 2018)."
-        },
-        {
-          "line": 811,
-          "sentence": "(reference-list entry)",
-          "verdict": "ok",
-          "note": "reference-list entry; checked under reference_entry",
-          "fix": ""
-        },
-        {
-          "line": 1895,
-          "sentence": "We report them because they are negative, and negative findings delimit hypotheses (Dacrema et al. 2019; Melis et al. 2018; Musgrave et al. 2020).",
-          "verdict": "ok",
-          "note": "",
-          "fix": ""
-        }
-      ],
-      "not_cited": false,
-      "reference_entry": {
-        "line": 811,
-        "result": "ok",
-        "note": ""
-      },
-      "defects": [
-        {
-          "n": 1,
-          "field": "manuscript",
-          "line": 592,
-          "severity": "minor",
-          "current": "Two earlier studies, run under their own protocols, delimit our hypotheses (Dacrema et al. 2019; Melis et al. 2018).",
-          "problem": "the citation is attached to 'Two earlier studies', so the cited works read as the two studies; they only support that negative findings delimit hypotheses",
-          "fix": "Two earlier studies in our repository, run under their own protocols, gave negative results, and negative findings delimit hypotheses (Dacrema et al. 2019; Melis et al. 2018).",
-          "fix_kind": "replace_text",
-          "changes_counted": false
-        },
-        {
-          "n": 2,
-          "field": "music_domain",
-          "line": null,
-          "severity": "minor",
-          "current": "null",
-          "problem": "music_domain is null (unset); the record needs a boolean label and the source's material is not music",
-          "fix": "false",
-          "fix_kind": "replace_text",
-          "changes_counted": false
-        }
-      ],
-      "verdict": "minor",
-      "changes_counted": false
-    },
-    {
-      "reason": "C20-R3",
-      "work_key": "doi:10.1007/978-3-030-58595-2_41",
-      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/2003.08505.pdf",
-      "sha256_expected": "ecb578c46d28803977446fba3428711f5515107156709544ddb8bd2907d95c85",
-      "sha256_actual": "ecb578c46d28803977446fba3428711f5515107156709544ddb8bd2907d95c85",
-      "hash_ok": true,
-      "text_method": "pdftotext",
-      "identity": {
-        "result": "ok",
-        "note": "arXiv 2003.08505v3 of the ECCV 2020 paper; title and 3 authors match"
-      },
-      "locator": {
-        "result": "ok",
-        "pages": "PDF p.12; PDF p.13",
-        "note": "Sec 4.2 'Papers versus reality' p.12; Fig. 3 p.13"
-      },
-      "numbers": [],
-      "quotes": [],
-      "entailment": {
-        "result": "ok",
-        "note": ""
-      },
-      "directness": {
-        "recorded": "direct",
-        "result": "ok",
-        "note": ""
-      },
-      "music_domain": {
-        "recorded": false,
-        "result": "defect",
-        "note": "record value is null (not a boolean); recorded shown as false; correct label is false"
-      },
-      "manuscript": [
-        {
-          "line": 812,
-          "sentence": "(reference-list entry)",
-          "verdict": "ok",
-          "note": "reference-list entry; checked under reference_entry",
-          "fix": ""
-        },
-        {
-          "line": 1895,
-          "sentence": "We report them because they are negative, and negative findings delimit hypotheses (Dacrema et al. 2019; Melis et al. 2018; Musgrave et al. 2020).",
-          "verdict": "ok",
-          "note": "",
-          "fix": ""
-        }
-      ],
-      "not_cited": false,
-      "reference_entry": {
-        "line": 812,
-        "result": "ok",
-        "note": ""
-      },
-      "defects": [
-        {
-          "n": 1,
-          "field": "music_domain",
-          "line": null,
-          "severity": "minor",
-          "current": "null",
-          "problem": "music_domain is null (unset); the record needs a boolean label and the source's material is not music",
-          "fix": "false",
-          "fix_kind": "replace_text",
-          "changes_counted": false
-        }
-      ],
-      "verdict": "minor",
-      "changes_counted": false
-    },
-    {
-      "reason": "C20-R3",
-      "work_key": "arxiv:1306.1461",
-      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/repro-sturm-gtzan-1306.1461.pdf",
-      "sha256_expected": "ce8c32d8a72e8be11cc3858629185716c3494817bfdd9a6e39d7e5f55edae244",
-      "sha256_actual": "ce8c32d8a72e8be11cc3858629185716c3494817bfdd9a6e39d7e5f55edae244",
-      "hash_ok": true,
-      "text_method": "pdftotext",
-      "identity": {
-        "result": "ok",
-        "note": "arXiv 1306.1461v2, single author, matches"
-      },
-      "locator": {
-        "result": "ok",
-        "pages": "PDF p.15; PDF pp.18-19; PDF p.22",
-        "note": "Sec 4 starts p.15; Sec 4.2 and Fig. 5 p.18-19; Sec 5 p.22"
-      },
-      "numbers": [
-        {
-          "field": "finding",
-          "value": "7 to 25 points",
-          "found": true,
-          "page": "19",
-          "note": "MD 7 points, MAPsCAT 25 points"
-        },
-        {
-          "field": "entailment",
-          "value": "100",
-          "found": true,
-          "page": "1",
-          "note": "at least 100 published works"
-        }
-      ],
-      "quotes": [],
-      "entailment": {
-        "result": "ok",
-        "note": "ST vs AF significance orderings differ (p.19)"
-      },
-      "directness": {
-        "recorded": "direct",
-        "result": "ok",
-        "note": ""
-      },
-      "music_domain": {
-        "recorded": true,
-        "result": "ok",
-        "note": "music genre recognition"
-      },
-      "manuscript": [],
-      "not_cited": true,
-      "reference_entry": {
-        "line": null,
-        "result": "absent",
-        "note": "not cited in the manuscript"
-      },
-      "defects": [],
-      "verdict": "ok",
-      "changes_counted": false
-    },
-    {
-      "reason": "C20-R4",
-      "work_key": "url:jmlr.org/papers/v22/20-303.html",
-      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/2003.12206.pdf",
-      "sha256_expected": "0ea62d8ae3eede31d18faedf4246d59f9c07346df59b4ca99407ef4323d2307f",
-      "sha256_actual": "0ea62d8ae3eede31d18faedf4246d59f9c07346df59b4ca99407ef4323d2307f",
-      "hash_ok": true,
-      "text_method": "pdftotext",
-      "identity": {
-        "result": "ok",
-        "note": "arXiv 2003.12206v4, as the record states; title and listed authors match"
-      },
-      "locator": {
-        "result": "ok",
-        "pages": "PDF p.9; PDF p.10",
-        "note": "Sec 3 code submission policy and reviewer survey p.9; Table 1 p.10"
-      },
-      "numbers": [
-        {
-          "field": "finding",
-          "value": "40%",
-          "found": true,
-          "page": "9",
-          "note": "about 40% of authors; Table 1"
-        },
-        {
-          "field": "finding",
-          "value": "2255",
-          "found": true,
-          "page": "9",
-          "note": ""
-        },
-        {
-          "field": "finding",
-          "value": "1315",
-          "found": true,
-          "page": "9",
-          "note": ""
-        }
-      ],
-      "quotes": [],
-      "entailment": {
-        "result": "ok",
-        "note": "code availability associated with reviewer score (p < 1e-08)"
-      },
-      "directness": {
-        "recorded": "direct",
-        "result": "ok",
-        "note": ""
-      },
-      "music_domain": {
-        "recorded": false,
-        "result": "defect",
-        "note": "record value is null (not a boolean); recorded shown as false; correct label is false"
-      },
-      "manuscript": [
-        {
-          "line": 714,
-          "sentence": "Recorded trails make inspection possible without ensuring it (Pineau et al. 2021; Raji et al. 2020), and LLM results remain recorded, not reproducible.",
-          "verdict": "ok",
-          "note": "",
-          "fix": ""
-        },
-        {
-          "line": 2215,
-          "sentence": "... available code, documented settings and recorded derivation trails make it possible for reviewers to inspect how results were produced, which does not mean that they do (Pineau et al. 2021; Raji et al. 2020).",
-          "verdict": "ok",
-          "note": "",
-          "fix": ""
-        }
-      ],
-      "not_cited": false,
-      "reference_entry": {
-        "line": 824,
-        "result": "ok",
-        "note": ""
-      },
-      "defects": [
-        {
-          "n": 1,
-          "field": "music_domain",
-          "line": null,
-          "severity": "minor",
-          "current": "null",
-          "problem": "music_domain is null (unset); the record needs a boolean label and the source's material is not music",
-          "fix": "false",
-          "fix_kind": "replace_text",
-          "changes_counted": false
-        }
-      ],
-      "verdict": "minor",
-      "changes_counted": false
-    },
-    {
-      "reason": "C20-R4",
-      "work_key": "doi:10.1145/3351095.3372873",
-      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/2001.00973.pdf",
-      "sha256_expected": "dd509e76cc4698d50bae2eb450d74e2506a6c5e12c33838df77850a4a1ba4824",
-      "sha256_actual": "dd509e76cc4698d50bae2eb450d74e2506a6c5e12c33838df77850a4a1ba4824",
-      "hash_ok": true,
-      "text_method": "pdftotext",
-      "identity": {
-        "result": "ok",
-        "note": "arXiv 2001.00973v1 of the FAT* 2020 paper; title and authors match"
-      },
-      "locator": {
-        "result": "ok",
-        "pages": "PDF p.4; PDF pp.5-6",
-        "note": "Sec 3.1.2 'Traceability' p.4; Sec 4 SMACTR p.5-6"
-      },
-      "numbers": [],
-      "quotes": [],
-      "entailment": {
-        "result": "ok",
-        "note": ""
-      },
-      "directness": {
-        "recorded": "indirect",
-        "result": "ok",
-        "note": "framework"
-      },
-      "music_domain": {
-        "recorded": false,
-        "result": "defect",
-        "note": "record value is null (not a boolean); recorded shown as false; correct label is false"
-      },
-      "manuscript": [
-        {
-          "line": 714,
-          "sentence": "Recorded trails make inspection possible without ensuring it (Pineau et al. 2021; Raji et al. 2020), and LLM results remain recorded, not reproducible.",
-          "verdict": "ok",
-          "note": "",
-          "fix": ""
-        },
-        {
-          "line": 2215,
-          "sentence": "... available code, documented settings and recorded derivation trails make it possible for reviewers to inspect how results were produced, which does not mean that they do (Pineau et al. 2021; Raji et al. 2020).",
-          "verdict": "ok",
-          "note": "",
-          "fix": ""
-        }
-      ],
-      "not_cited": false,
-      "reference_entry": {
-        "line": 828,
-        "result": "ok",
-        "note": ""
-      },
-      "defects": [
-        {
-          "n": 1,
-          "field": "music_domain",
-          "line": null,
-          "severity": "minor",
-          "current": "null",
-          "problem": "music_domain is null (unset); the record needs a boolean label and the source's material is not music",
-          "fix": "false",
-          "fix_kind": "replace_text",
-          "changes_counted": false
-        }
-      ],
-      "verdict": "minor",
-      "changes_counted": false
-    },
-    {
-      "reason": "C20-R4",
-      "work_key": "arxiv:1909.06674",
-      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-1909.06674.pdf",
-      "sha256_expected": "7debaf608a7c0076d8ec2aa327133a919bfc839a330797e727cdb3d194488eba",
-      "sha256_actual": "7debaf608a7c0076d8ec2aa327133a919bfc839a330797e727cdb3d194488eba",
-      "hash_ok": true,
-      "text_method": "pdftotext",
-      "identity": {
-        "result": "ok",
-        "note": "arXiv 1909.06674v1, single author, as the record states"
-      },
-      "locator": {
-        "result": "ok",
-        "pages": "PDF p.2; PDF pp.6-7; PDF p.8; PDF p.18",
-        "note": "Sec 2 (255, 162, 63.5%) p.2; Sec 3.1 p.6-7 (22 of 26); Sec 3.2 code release p.8; Table 17 p.18 (p = 8.450e-6)"
-      },
-      "numbers": [
-        {
-          "field": "finding",
-          "value": "255",
-          "found": true,
-          "page": "2",
-          "note": ""
-        }
-      ],
-      "quotes": [],
-      "entailment": {
-        "result": "ok",
-        "note": ""
-      },
-      "directness": {
-        "recorded": "indirect",
-        "result": "ok",
-        "note": ""
-      },
-      "music_domain": {
-        "recorded": false,
-        "result": "ok",
-        "note": "ML papers"
-      },
-      "manuscript": [],
-      "not_cited": true,
-      "reference_entry": {
-        "line": null,
-        "result": "absent",
-        "note": "not cited in the manuscript"
-      },
-      "defects": [],
-      "verdict": "ok",
-      "changes_counted": false
-    },
-    {
-      "reason": "C20-R4",
-      "work_key": "doi:10.5334/tismir.4",
-      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/repro-six-replication-tismir2018.pdf",
-      "sha256_expected": "0b06f23c144ce436b549a991def73cf5135fdd2575ad22284c8a75002c9ea690",
-      "sha256_actual": "0b06f23c144ce436b549a991def73cf5135fdd2575ad22284c8a75002c9ea690",
-      "hash_ok": true,
-      "text_method": "pdftotext",
-      "identity": {
-        "result": "ok",
-        "note": "title, 3 authors, TISMIR 1(1) pp.56-67 (2018) match"
-      },
-      "locator": {
-        "result": "ok",
-        "pages": "PDF pp.1-2 (printed pp.56-57); PDF pp.9-10 (printed pp.64-65)",
-        "note": "Sec 1 'glossed over' p.56; Sec 5 and footnote 7 (fixed seed), black-box remark p.65"
-      },
-      "numbers": [],
-      "quotes": [],
-      "entailment": {
-        "result": "ok",
-        "note": ""
-      },
-      "directness": {
-        "recorded": "direct",
-        "result": "ok",
-        "note": ""
-      },
-      "music_domain": {
-        "recorded": true,
-        "result": "ok",
-        "note": "music audio fingerprinting"
-      },
-      "manuscript": [],
-      "not_cited": true,
-      "reference_entry": {
-        "line": null,
-        "result": "absent",
-        "note": "not cited in the manuscript"
-      },
-      "defects": [],
-      "verdict": "ok",
-      "changes_counted": false
-    },
-    {
-      "reason": "C20-R4",
-      "work_key": "doi:10.1007/s10844-013-0249-4",
-      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/repro-urbano-evalmir-jiis2013.pdf",
-      "sha256_expected": "02015c13742f5550912903c9b07ef98608c86875b3e7b245715810b000dd0cd2",
-      "sha256_actual": "02015c13742f5550912903c9b07ef98608c86875b3e7b245715810b000dd0cd2",
-      "hash_ok": true,
-      "text_method": "pdftotext",
-      "identity": {
-        "result": "ok",
-        "note": "author copy (UPF) of JIIS 41(3); title and 3 authors match"
-      },
-      "locator": {
-        "result": "ok",
-        "pages": "PDF pp.14-15; PDF p.17; PDF p.19 (author-copy numbering)",
-        "note": "Sec 7 p.14-15; Sec 8 private data p.17; 'Software standardization' p.19"
-      },
-      "numbers": [],
-      "quotes": [],
-      "entailment": {
-        "result": "ok",
-        "note": "AP comparison concerns the Text IR tools trec_eval and ntcireval, as the record names"
-      },
-      "directness": {
-        "recorded": "indirect",
-        "result": "ok",
-        "note": ""
-      },
-      "music_domain": {
-        "recorded": true,
-        "result": "ok",
-        "note": "MIR evaluation"
-      },
-      "manuscript": [],
-      "not_cited": true,
-      "reference_entry": {
-        "line": null,
-        "result": "absent",
-        "note": "not cited in the manuscript"
-      },
-      "defects": [],
-      "verdict": "ok",
-      "changes_counted": false
-    },
-    {
-      "reason": "C20-R4",
-      "work_key": "doi:10.1162/comj_a_00147",
-      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/repro-gesturefollowing-cmj2012.pdf",
-      "sha256_expected": "2613265c7c333a61b8eae85d2fabec897794ae05dfdadc8e7701455a782883cc",
-      "sha256_actual": "2613265c7c333a61b8eae85d2fabec897794ae05dfdadc8e7701455a782883cc",
-      "hash_ok": true,
-      "text_method": "pdftotext",
-      "identity": {
-        "result": "ok",
-        "note": "CMJ 36(4) pp.59-80; title and 2 authors match"
-      },
-      "locator": {
-        "result": "ok",
-        "pages": "PDF pp.16-17 (printed pp.74-75)",
-        "note": "Conclusion"
-      },
-      "numbers": [],
-      "quotes": [],
-      "entailment": {
-        "result": "ok",
-        "note": "two-year secondary ethnographic data, grounded theory (abstract)"
-      },
-      "directness": {
-        "recorded": "indirect",
-        "result": "ok",
-        "note": ""
-      },
-      "music_domain": {
-        "recorded": true,
-        "result": "ok",
-        "note": "electroacoustic music creation"
-      },
-      "manuscript": [],
-      "not_cited": true,
-      "reference_entry": {
-        "line": null,
-        "result": "absent",
-        "note": "not cited in the manuscript"
-      },
-      "defects": [],
-      "verdict": "ok",
-      "changes_counted": false
+     "field": "finding",
+     "value": "56%",
+     "found": true,
+     "page": "1",
+     "note": "abstract; table p.7"
     }
-  ],
-  "totals": {
-    "links": 18,
-    "ok": 7,
-    "minor": 10,
-    "major": 1,
-    "hash_failed": 0,
-    "changes_counted": 0,
-    "manuscript_checks": 25,
-    "manuscript_non_ok": 2
-  },
-  "engineering_opportunities": [
+   ],
+   "quotes": [],
+   "entailment": {
+    "result": "defect",
+    "note": "the study measures failed re-execution, not non-replication"
+   },
+   "directness": {
+    "recorded": "direct",
+    "result": "ok",
+    "note": ""
+   },
+   "music_domain": {
+    "recorded": false,
+    "result": "defect",
+    "note": "record value is null (not a boolean); recorded shown as false; correct label is false"
+   },
+   "manuscript": [
     {
-      "title": "Checksum-validated loading of fixtures and reference data",
-      "sources": [
-        {
-          "work_key": "doi:10.5281/zenodo.3527749",
-          "locator": "Sec. 4.1-4.2 (printed pp.101-102)"
-        }
-      ],
-      "gap": "not checked",
-      "proposal": "Record and verify sha256 of every MGL fixture, SoundFont and reference file each experiment loads, refusing runs on mismatch."
+     "line": 369,
+     "sentence": "Missing dependencies and environment drift are measured leading causes of failed re-execution elsewhere (Trisovic et al. 2022; Pimentel et al. 2021), and hosted LLMs vary across runs even at temperature 0 (Atil et al. 2025; Ouyang et al. 2025), so LLM outputs are recorded, not reproducible.",
+     "verdict": "ok",
+     "note": "",
+     "fix": ""
     },
     {
-      "title": "Strip embedded timestamps from exported artifacts",
-      "sources": [
-        {
-          "work_key": "doi:10.1109/msr66628.2025.00115",
-          "locator": "Abstract; Sec. VI-D RQ3 (PDF pp.8-9)"
-        }
-      ],
-      "gap": "not checked",
-      "proposal": "Ensure MIDI/project/archive exports embed no build or wall-clock dates so cross-machine output hashes can match bitwise."
+     "line": 839,
+     "sentence": "(reference-list entry)",
+     "verdict": "ok",
+     "note": "reference-list entry; checked under reference_entry",
+     "fix": ""
     },
     {
-      "title": "Environment manifest in every run record",
-      "sources": [
-        {
-          "work_key": "doi:10.1038/s41597-022-01143-6",
-          "locator": "RQ3-RQ5 (pp.5-8)"
-        },
-        {
-          "work_key": "doi:10.1007/s10664-021-09961-9",
-          "locator": "Best Practices for the Reproducibility of Notebooks"
-        }
-      ],
-      "gap": "not checked",
-      "proposal": "Write compiler, Qt, Python and tool versions plus build commit into each experiment's run record for later cross-machine replay."
+     "line": 1504,
+     "sentence": "X1 says nothing about other machines or compilers, where missing dependencies and environment drift are measured leading causes of failed re-execution (Trisovic et al. 2022; Pimentel et al. 2021), nor about the model step, ...",
+     "verdict": "ok",
+     "note": "",
+     "fix": ""
+    },
+    {
+     "line": 2069,
+     "sentence": "X1 says nothing about other platforms; missing dependencies and environment drift are measured leading causes of failed re-execution (Trisovic et al. 2022; Samuel and Mietchen 2024).",
+     "verdict": "ok",
+     "note": "",
+     "fix": ""
+    },
+    {
+     "line": 2213,
+     "sentence": "Pinning and archiving a complete environment addresses a leading cause of failed re-execution, though not data, path or nondeterminism failures (Trisovic et al. 2022; Pimentel et al. 2021), and available code, ...",
+     "verdict": "ok",
+     "note": "",
+     "fix": ""
     }
-  ]
+   ],
+   "not_cited": false,
+   "reference_entry": {
+    "line": 839,
+    "result": "ok",
+    "note": ""
+   },
+   "defects": [
+    {
+     "n": 1,
+     "field": "entailment",
+     "line": null,
+     "severity": "minor",
+     "current": "Missing or unpinned dependencies are a measured cause of non-replication.",
+     "problem": "the source measures failed re-execution of R files, not failed replication of results (its own RQ10 separates the two)",
+     "fix": "Missing or unpinned dependencies are a measured cause of failed re-execution of shared research code.",
+     "fix_kind": "replace_text",
+     "changes_counted": false
+    },
+    {
+     "n": 2,
+     "field": "music_domain",
+     "line": null,
+     "severity": "minor",
+     "current": "null",
+     "problem": "music_domain is null (unset); the record needs a boolean label and the source's material is not music",
+     "fix": "false",
+     "fix_kind": "replace_text",
+     "changes_counted": false
+    }
+   ],
+   "verdict": "minor",
+   "changes_counted": false
+  },
+  {
+   "reason": "C20-R1",
+   "work_key": "doi:10.1007/s10664-021-09961-9",
+   "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/doi_10.1007_s10664-021-09961-9.xml",
+   "sha256_expected": "61c442be316efa7ad2fcd8ff014337ff20d034e9802ef25ed73e78fa51e10ffd",
+   "sha256_actual": "61c442be316efa7ad2fcd8ff014337ff20d034e9802ef25ed73e78fa51e10ffd",
+   "hash_ok": true,
+   "text_method": "xml_text",
+   "identity": {
+    "result": "ok",
+    "note": "cached file is PMC JATS XML (PMC8106381) of the published Empirical Software Engineering 26(4) article 65; text read by stripping XML tags, not by pdftotext (the text_method enum has no XML value); title and 4 authors match"
+   },
+   "locator": {
+    "result": "ok",
+    "pages": "XML (no page numbers)",
+    "note": "RQ7 'How reproducible are notebooks?': Handling Dependencies, Fig. 18, Table 6; 'Best Practices for the Reproducibility of Notebooks' all present"
+   },
+   "numbers": [
+    {
+     "field": "finding",
+     "value": "753,000",
+     "found": true,
+     "page": "XML",
+     "note": "753,405 notebooks"
+    },
+    {
+     "field": "finding",
+     "value": "12.5%",
+     "found": true,
+     "page": "XML",
+     "note": "94,183 (12.50%)"
+    },
+    {
+     "field": "finding",
+     "value": "59.3%",
+     "found": true,
+     "page": "XML",
+     "note": "59.30% failed to install"
+    },
+    {
+     "field": "finding",
+     "value": "4.9-15%",
+     "found": true,
+     "page": "XML",
+     "note": "Table 6 'Same results' rows range 4.90% to 15.04% across modes and normalizations"
+    },
+    {
+     "field": "limitations",
+     "value": "57%",
+     "found": true,
+     "page": "XML",
+     "note": "requirements.txt failure rate 57.21%"
+    }
+   ],
+   "quotes": [],
+   "entailment": {
+    "result": "ok",
+    "note": "ImportError/ModuleNotFoundError among top exceptions; best practice 'pin the versions of all packages' stated"
+   },
+   "directness": {
+    "recorded": "direct",
+    "result": "ok",
+    "note": ""
+   },
+   "music_domain": {
+    "recorded": false,
+    "result": "defect",
+    "note": "record value is null (not a boolean); recorded shown as false; correct label is false"
+   },
+   "manuscript": [
+    {
+     "line": 369,
+     "sentence": "Missing dependencies and environment drift are measured leading causes of failed re-execution elsewhere (Trisovic et al. 2022; Pimentel et al. 2021), and hosted LLMs vary across runs even at temperature 0 (Atil et al. 2025; Ouyang et al. 2025), so LLM outputs are recorded, not reproducible.",
+     "verdict": "ok",
+     "note": "",
+     "fix": ""
+    },
+    {
+     "line": 823,
+     "sentence": "(reference-list entry)",
+     "verdict": "ok",
+     "note": "reference-list entry; checked under reference_entry",
+     "fix": ""
+    },
+    {
+     "line": 1504,
+     "sentence": "X1 says nothing about other machines or compilers, where missing dependencies and environment drift are measured leading causes of failed re-execution (Trisovic et al. 2022; Pimentel et al. 2021), nor about the model step, ...",
+     "verdict": "ok",
+     "note": "",
+     "fix": ""
+    },
+    {
+     "line": 2213,
+     "sentence": "Pinning and archiving a complete environment addresses a leading cause of failed re-execution, though not data, path or nondeterminism failures (Trisovic et al. 2022; Pimentel et al. 2021), and available code, ...",
+     "verdict": "ok",
+     "note": "",
+     "fix": ""
+    }
+   ],
+   "not_cited": false,
+   "reference_entry": {
+    "line": 823,
+    "result": "ok",
+    "note": ""
+   },
+   "defects": [
+    {
+     "n": 1,
+     "field": "finding",
+     "line": null,
+     "severity": "minor",
+     "current": "Of about 753,000 GitHub notebooks only 12.5% came from repositories declaring dependencies, and installing declared dependencies failed for 59.3%; ImportError and ModuleNotFoundError were among the most common execution failures, and adding packages without versions shifted failures to API-change errors, so only 4.9-15% reproduced the original results.",
+     "problem": "'so' attributes the 4.9-15% same-results rate to the API-change shift; the source reports that range across five execution modes and output normalizations (Table 6) without that causal link",
+     "fix": "Of about 753,000 GitHub notebooks only 12.5% came from repositories declaring dependencies, and installing declared dependencies failed for 59.3%; ImportError and ModuleNotFoundError were among the most common execution failures, and adding packages without versions shifted failures to API-change errors; across execution modes and output normalizations only 4.9-15% reproduced the original results.",
+     "fix_kind": "replace_text",
+     "changes_counted": false
+    },
+    {
+     "n": 2,
+     "field": "music_domain",
+     "line": null,
+     "severity": "minor",
+     "current": "null",
+     "problem": "music_domain is null (unset); the record needs a boolean label and the source's material is not music",
+     "fix": "false",
+     "fix_kind": "replace_text",
+     "changes_counted": false
+    }
+   ],
+   "verdict": "minor",
+   "changes_counted": false
+  },
+  {
+   "reason": "C20-R1",
+   "work_key": "doi:10.1093/gigascience/giad113",
+   "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/redteam-c09-samuel2024-jupyter-biomed-2308.07333.pdf",
+   "sha256_expected": "ee2e54bc4348df2cb2748790d729e0c3425fc8c5ef71938d0d9f9f15f3e75004",
+   "sha256_actual": "ee2e54bc4348df2cb2748790d729e0c3425fc8c5ef71938d0d9f9f15f3e75004",
+   "hash_ok": true,
+   "text_method": "pdftotext",
+   "identity": {
+    "result": "defect",
+    "note": "cached file is arXiv 2308.07333v1 (Aug 2023), the preprint of the GigaScience 13 giad113 article; same title and authors; all cited numbers present in it; the record says it was read as Europe PMC XML"
+   },
+   "locator": {
+    "result": "ok",
+    "pages": "PDF p.1; PDF p.12; PDF p.16; PDF p.18 (no printed numbers)",
+    "note": "Abstract Results p.1; 'Notebook reproducibility' and 'Exceptions' p.12 (Fig. 19); Table 5 p.16; Limitations p.18"
+   },
+   "numbers": [
+    {
+     "field": "finding",
+     "value": "15,817",
+     "found": true,
+     "page": "1",
+     "note": "abstract; p.12"
+    },
+    {
+     "field": "finding",
+     "value": "34.3%",
+     "found": true,
+     "page": "12",
+     "note": "5,429 (34.32%) failed to install"
+    },
+    {
+     "field": "finding",
+     "value": "10,388",
+     "found": true,
+     "page": "1",
+     "note": "abstract; p.12"
+    },
+    {
+     "field": "finding",
+     "value": "1,203",
+     "found": true,
+     "page": "1",
+     "note": "abstract"
+    },
+    {
+     "field": "finding",
+     "value": "879",
+     "found": true,
+     "page": "1",
+     "note": "abstract"
+    },
+    {
+     "field": "finding",
+     "value": "41.65%",
+     "found": true,
+     "page": "12",
+     "note": "6,588 (41.65%) of the executions; the denominator is the 15,817 notebooks, not the failed executions"
+    }
+   ],
+   "quotes": [],
+   "entailment": {
+    "result": "ok",
+    "note": "ModuleNotFoundError is the most common exception (Fig. 19)"
+   },
+   "directness": {
+    "recorded": "direct",
+    "result": "ok",
+    "note": ""
+   },
+   "music_domain": {
+    "recorded": false,
+    "result": "defect",
+    "note": "record value is null (not a boolean); recorded shown as false; correct label is false"
+   },
+   "manuscript": [
+    {
+     "line": 830,
+     "sentence": "(reference-list entry)",
+     "verdict": "ok",
+     "note": "reference-list entry; its arXiv id is checked under reference_entry",
+     "fix": ""
+    },
+    {
+     "line": 2069,
+     "sentence": "X1 says nothing about other platforms; missing dependencies and environment drift are measured leading causes of failed re-execution (Trisovic et al. 2022; Samuel and Mietchen 2024).",
+     "verdict": "ok",
+     "note": "",
+     "fix": ""
+    }
+   ],
+   "not_cited": false,
+   "reference_entry": {
+    "line": 830,
+    "result": "defect",
+    "note": "arXiv id 2209.04308 is a different, earlier preprint (cited in the paper's own references); this work is arXiv 2308.07333"
+   },
+   "defects": [
+    {
+     "n": 1,
+     "field": "finding",
+     "line": null,
+     "severity": "major",
+     "current": "Of 15,817 Python notebooks from PubMed Central-linked repositories with declared dependencies, dependencies failed to install for 34.3%; of 10,388 rerun, only 1,203 ran without errors and 879 matched the original results, and ModuleNotFoundError and ImportError (mainly missing dependencies) caused 41.65% of failed executions.",
+     "problem": "41.65% is 6,588 of the 15,817 attempted notebooks (PDF p.12), not a share of failed executions (6,588 of 9,100 failed would be 72.4%)",
+     "fix": "Of 15,817 Python notebooks from PubMed Central-linked repositories with declared dependencies, dependencies failed to install for 34.3%; of 10,388 rerun, only 1,203 ran without errors and 879 matched the original results, and ModuleNotFoundError and ImportError (mainly missing dependencies) ended 6,588 executions, 41.65% of the 15,817 notebooks, the most common failure.",
+     "fix_kind": "replace_text",
+     "changes_counted": false
+    },
+    {
+     "n": 2,
+     "field": "counterevidence",
+     "line": null,
+     "severity": "minor",
+     "current": "FileNotFoundError was the third most common exception, and many notebooks failed even after all declared requirements installed.",
+     "problem": "Fig. 19 and Table 5 order FileNotFoundError second (after ModuleNotFoundError, before ImportError)",
+     "fix": "FileNotFoundError was the second most common exception, and many notebooks failed even after all declared requirements installed.",
+     "fix_kind": "replace_text",
+     "changes_counted": false
+    },
+    {
+     "n": 3,
+     "field": "limitations",
+     "line": null,
+     "severity": "minor",
+     "current": "Notebooks from one literature domain; only the first error per notebook was recorded; no Docker images used; reasons for many install failures unknown (suspected higher-order dependencies). Full text read as Europe PMC XML",
+     "problem": "the cached and audited full text is the arXiv 2308.07333v1 preprint, not Europe PMC XML",
+     "fix": "Notebooks from one literature domain; only the first error per notebook was recorded; no Docker images used; reasons for many install failures unknown (suspected higher-order dependencies). Full text read as arXiv 2308.07333v1 (preprint of the GigaScience article); cited numbers match its abstract and Results",
+     "fix_kind": "replace_text",
+     "changes_counted": false
+    },
+    {
+     "n": 4,
+     "field": "music_domain",
+     "line": null,
+     "severity": "minor",
+     "current": "null",
+     "problem": "music_domain is null (unset); the record needs a boolean label and the source's material is not music",
+     "fix": "false",
+     "fix_kind": "replace_text",
+     "changes_counted": false
+    },
+    {
+     "n": 5,
+     "field": "reference",
+     "line": 830,
+     "severity": "minor",
+     "current": "- Sheeba Samuel and Daniel Mietchen (2024). Computational reproducibility of Jupyter notebooks from biomedical publications. GigaScience 13, giad113. doi:10.1093/gigascience/giad113; arXiv:2209.04308.",
+     "problem": "wrong arXiv identifier: 2209.04308 is an earlier preprint; this work's preprint is arXiv 2308.07333",
+     "fix": "- Sheeba Samuel and Daniel Mietchen (2024). Computational reproducibility of Jupyter notebooks from biomedical publications. GigaScience 13, giad113. doi:10.1093/gigascience/giad113; arXiv:2308.07333.",
+     "fix_kind": "replace_text",
+     "changes_counted": false
+    }
+   ],
+   "verdict": "major",
+   "changes_counted": false
+  },
+  {
+   "reason": "C20-R1",
+   "work_key": "doi:10.1109/msr66628.2025.00115",
+   "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/repro-guix-rb-2501.15919.pdf",
+   "sha256_expected": "422a48e8d5eecb92baeb0ebd3b8ecf30a9ba62e27fa4f5fd16a3e73dc63d479e",
+   "sha256_actual": "422a48e8d5eecb92baeb0ebd3b8ecf30a9ba62e27fa4f5fd16a3e73dc63d479e",
+   "hash_ok": true,
+   "text_method": "pdftotext",
+   "identity": {
+    "result": "ok",
+    "note": "arXiv 2501.15919 preprint of the MSR 2025 paper, as the record states; title and 3 authors match"
+   },
+   "locator": {
+    "result": "ok",
+    "pages": "PDF pp.1-2; PDF pp.7-9 (no printed numbers)",
+    "note": "Abstract/Sec. I p.1-2; VI-B RQ1 p.7; VI-D RQ3 p.8-9"
+   },
+   "numbers": [
+    {
+     "field": "finding",
+     "value": "69%",
+     "found": true,
+     "page": "1",
+     "note": "abstract; p.7"
+    },
+    {
+     "field": "finding",
+     "value": "91%",
+     "found": true,
+     "page": "1",
+     "note": "abstract; p.7"
+    },
+    {
+     "field": "finding",
+     "value": "99%",
+     "found": true,
+     "page": "1",
+     "note": "over 99%; 99.68-99.95% p.7"
+    },
+    {
+     "field": "finding",
+     "value": "15%",
+     "found": true,
+     "page": "1",
+     "note": "embedded build dates"
+    },
+    {
+     "field": "counterevidence",
+     "value": "9-31%",
+     "found": true,
+     "page": "1",
+     "note": "obvious derivation: 100 minus 91 and 69"
+    }
+   ],
+   "quotes": [],
+   "entailment": {
+    "result": "ok",
+    "note": ""
+   },
+   "directness": {
+    "recorded": "indirect",
+    "result": "ok",
+    "note": "software packages, adjacent evidence"
+   },
+   "music_domain": {
+    "recorded": false,
+    "result": "ok",
+    "note": "software packages"
+   },
+   "manuscript": [],
+   "not_cited": true,
+   "reference_entry": {
+    "line": null,
+    "result": "absent",
+    "note": "not cited in the manuscript"
+   },
+   "defects": [],
+   "verdict": "ok",
+   "changes_counted": false
+  },
+  {
+   "reason": "C20-R2",
+   "work_key": "url:colinraffel.com/publications/ismir2014mir_eval.pdf",
+   "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/raffel2014.pdf",
+   "sha256_expected": "fb9f97f66c4aff7caa1e44c7f419d5ce0bd7bd83f14a8dc5fad37c1c85046613",
+   "sha256_actual": "fb9f97f66c4aff7caa1e44c7f419d5ce0bd7bd83f14a8dc5fad37c1c85046613",
+   "hash_ok": true,
+   "text_method": "pdftotext",
+   "identity": {
+    "result": "ok",
+    "note": "title, 7 authors, ISMIR 2014 match"
+   },
+   "locator": {
+    "result": "ok",
+    "pages": "PDF pp.3-5; PDF p.5",
+    "note": "Sec 4 'Comparison to existing implementations' p.3-5; Sec 5 'Towards transparency and community involvement' p.5"
+   },
+   "numbers": [],
+   "quotes": [],
+   "entailment": {
+    "result": "ok",
+    "note": "Sec 5: one shared codebase so systems are compared fairly"
+   },
+   "directness": {
+    "recorded": "direct",
+    "result": "ok",
+    "note": ""
+   },
+   "music_domain": {
+    "recorded": false,
+    "result": "defect",
+    "note": "record value is null (not a boolean); recorded shown as false; correct label is true"
+   },
+   "manuscript": [],
+   "not_cited": true,
+   "reference_entry": {
+    "line": null,
+    "result": "absent",
+    "note": "not cited in the manuscript"
+   },
+   "defects": [
+    {
+     "n": 1,
+     "field": "music_domain",
+     "line": null,
+     "severity": "minor",
+     "current": "null",
+     "problem": "music_domain is null (unset); the record needs a boolean label and the source's material is music (MIR evaluation metrics)",
+     "fix": "true",
+     "fix_kind": "replace_text",
+     "changes_counted": false
+    }
+   ],
+   "verdict": "minor",
+   "changes_counted": false
+  },
+  {
+   "reason": "C20-R2",
+   "work_key": "doi:10.1007/978-3-030-58595-2_41",
+   "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/2003.08505.pdf",
+   "sha256_expected": "ecb578c46d28803977446fba3428711f5515107156709544ddb8bd2907d95c85",
+   "sha256_actual": "ecb578c46d28803977446fba3428711f5515107156709544ddb8bd2907d95c85",
+   "hash_ok": true,
+   "text_method": "pdftotext",
+   "identity": {
+    "result": "ok",
+    "note": "arXiv 2003.08505v3 of the ECCV 2020 paper; title and 3 authors match"
+   },
+   "locator": {
+    "result": "ok",
+    "pages": "PDF pp.5-6; PDF p.8; PDF p.12",
+    "note": "Sec 2.1 'Unfair comparisons' (architecture, embedding dimensionality); Sec 3.1; Sec 4.2"
+   },
+   "numbers": [],
+   "quotes": [],
+   "entailment": {
+    "result": "ok",
+    "note": "Sec 2.1 keep parameters constant to attribute gains"
+   },
+   "directness": {
+    "recorded": "direct",
+    "result": "ok",
+    "note": ""
+   },
+   "music_domain": {
+    "recorded": false,
+    "result": "defect",
+    "note": "record value is null (not a boolean); recorded shown as false; correct label is false"
+   },
+   "manuscript": [
+    {
+     "line": 812,
+     "sentence": "(reference-list entry)",
+     "verdict": "ok",
+     "note": "reference-list entry; checked under reference_entry",
+     "fix": ""
+    },
+    {
+     "line": 1895,
+     "sentence": "We report them because they are negative, and negative findings delimit hypotheses (Dacrema et al. 2019; Melis et al. 2018; Musgrave et al. 2020).",
+     "verdict": "ok",
+     "note": "attributes negative findings delimiting hypotheses; supported",
+     "fix": ""
+    }
+   ],
+   "not_cited": false,
+   "reference_entry": {
+    "line": 812,
+    "result": "ok",
+    "note": ""
+   },
+   "defects": [
+    {
+     "n": 1,
+     "field": "music_domain",
+     "line": null,
+     "severity": "minor",
+     "current": "null",
+     "problem": "music_domain is null (unset); the record needs a boolean label and the source's material is not music",
+     "fix": "false",
+     "fix_kind": "replace_text",
+     "changes_counted": false
+    }
+   ],
+   "verdict": "minor",
+   "changes_counted": false
+  },
+  {
+   "reason": "C20-R2",
+   "work_key": "doi:10.5281/zenodo.3527749",
+   "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/repro-mirdata-ismir2019.pdf",
+   "sha256_expected": "1b5770f5e583717f0d0e86e9108bf9435bd26ba283cb2557d34245cc8297f24f",
+   "sha256_actual": "1b5770f5e583717f0d0e86e9108bf9435bd26ba283cb2557d34245cc8297f24f",
+   "hash_ok": true,
+   "text_method": "pdftotext",
+   "identity": {
+    "result": "ok",
+    "note": "title, 6 authors, ISMIR 2019 Delft match; printed pp.99-106"
+   },
+   "locator": {
+    "result": "off_by_one",
+    "pages": "PDF p.1 (printed p.99); PDF pp.3-4 (printed pp.101-102)",
+    "note": "Sec 1 and Sec 4.2 (iKala) present; the Beatles checksum and chord-metric result cited in the entailment is in Sec 4.1 (printed p.101), one section off"
+   },
+   "numbers": [],
+   "quotes": [],
+   "entailment": {
+    "result": "ok",
+    "note": "hop-size differences significant (paired t-test) and 'enough to claim state of the art' (p.102)"
+   },
+   "directness": {
+    "recorded": "direct",
+    "result": "ok",
+    "note": ""
+   },
+   "music_domain": {
+    "recorded": true,
+    "result": "ok",
+    "note": "MIR datasets"
+   },
+   "manuscript": [],
+   "not_cited": true,
+   "reference_entry": {
+    "line": null,
+    "result": "absent",
+    "note": "not cited in the manuscript"
+   },
+   "defects": [
+    {
+     "n": 1,
+     "field": "locator",
+     "line": null,
+     "severity": "minor",
+     "current": "Sec. 1 (pp. 99-100); Sec. 4.2 (pp. 101-102)",
+     "problem": "the Beatles audio-copy result used in the entailment is in Sec. 4.1, not in the cited sections",
+     "fix": "Sec. 1 (pp. 99-100); Sec. 4.1-4.2 (pp. 101-102)",
+     "fix_kind": "replace_locator",
+     "changes_counted": false
+    }
+   ],
+   "verdict": "minor",
+   "changes_counted": false
+  },
+  {
+   "reason": "C20-R2",
+   "work_key": "doi:10.5334/tismir.4",
+   "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/repro-six-replication-tismir2018.pdf",
+   "sha256_expected": "0b06f23c144ce436b549a991def73cf5135fdd2575ad22284c8a75002c9ea690",
+   "sha256_actual": "0b06f23c144ce436b549a991def73cf5135fdd2575ad22284c8a75002c9ea690",
+   "hash_ok": true,
+   "text_method": "pdftotext",
+   "identity": {
+    "result": "ok",
+    "note": "title, 3 authors, TISMIR 1(1) pp.56-67 (2018) match"
+   },
+   "locator": {
+    "result": "ok",
+    "pages": "PDF pp.6-7 (printed pp.61-62)",
+    "note": "Sec 3.1 'Replication of the original evaluation'"
+   },
+   "numbers": [
+    {
+     "field": "entailment",
+     "value": "0.92",
+     "found": true,
+     "page": "6",
+     "note": "r(58) = 0.92, BER"
+    },
+    {
+     "field": "entailment",
+     "value": "0.66",
+     "found": true,
+     "page": "6",
+     "note": "r(62) exact matches"
+    },
+    {
+     "field": "entailment",
+     "value": "0.67",
+     "found": true,
+     "page": "6",
+     "note": "r(62) 10 flipped bits"
+    }
+   ],
+   "quotes": [],
+   "entailment": {
+    "result": "ok",
+    "note": "excerpt position, edition and modification method unspecified in the original"
+   },
+   "directness": {
+    "recorded": "direct",
+    "result": "ok",
+    "note": ""
+   },
+   "music_domain": {
+    "recorded": true,
+    "result": "ok",
+    "note": "audio fingerprinting of music"
+   },
+   "manuscript": [],
+   "not_cited": true,
+   "reference_entry": {
+    "line": null,
+    "result": "absent",
+    "note": "not cited in the manuscript"
+   },
+   "defects": [],
+   "verdict": "ok",
+   "changes_counted": false
+  },
+  {
+   "reason": "C20-R3",
+   "work_key": "doi:10.1145/3298689.3347058",
+   "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/1907.06902.pdf",
+   "sha256_expected": "772fd88ba7ae952415e34e5c3e89eced1bd77dfa2d2222a8c36440d6729bc9dd",
+   "sha256_actual": "772fd88ba7ae952415e34e5c3e89eced1bd77dfa2d2222a8c36440d6729bc9dd",
+   "hash_ok": true,
+   "text_method": "pdftotext",
+   "identity": {
+    "result": "ok",
+    "note": "arXiv 1907.06902v3 of the RecSys 2019 paper; title and 3 authors match"
+   },
+   "locator": {
+    "result": "ok",
+    "pages": "PDF p.1; PDF pp.2-3; PDF p.5",
+    "note": "Abstract; Sec 2.1 'Collecting reproducible papers' (7/18); Sec 3 incl. Table 3"
+   },
+   "numbers": [
+    {
+     "field": "finding",
+     "value": "18",
+     "found": true,
+     "page": "1",
+     "note": "abstract"
+    },
+    {
+     "field": "finding",
+     "value": "7",
+     "found": true,
+     "page": "1",
+     "note": "abstract; 7/18 p.3"
+    },
+    {
+     "field": "finding",
+     "value": "6",
+     "found": true,
+     "page": "1",
+     "note": "abstract"
+    }
+   ],
+   "quotes": [],
+   "entailment": {
+    "result": "ok",
+    "note": ""
+   },
+   "directness": {
+    "recorded": "direct",
+    "result": "ok",
+    "note": ""
+   },
+   "music_domain": {
+    "recorded": false,
+    "result": "defect",
+    "note": "record value is null (not a boolean); recorded shown as false; correct label is false"
+   },
+   "manuscript": [
+    {
+     "line": 592,
+     "sentence": "Two earlier studies, run under their own protocols, delimit our hypotheses (Dacrema et al. 2019; Melis et al. 2018).",
+     "verdict": "minor",
+     "note": "reads as if Dacrema and Melis were the 'two earlier studies'; the two studies are MidiGenesis studies and the citations support only that negative findings delimit hypotheses",
+     "fix": "Two earlier studies in our repository, run under their own protocols, gave negative results, and negative findings delimit hypotheses (Dacrema et al. 2019; Melis et al. 2018)."
+    },
+    {
+     "line": 766,
+     "sentence": "(reference-list entry)",
+     "verdict": "ok",
+     "note": "reference-list entry; checked under reference_entry",
+     "fix": ""
+    },
+    {
+     "line": 1894,
+     "sentence": "We report them because they are negative, and negative findings delimit hypotheses (Dacrema et al. 2019; Melis et al. 2018; Musgrave et al. 2020).",
+     "verdict": "ok",
+     "note": "",
+     "fix": ""
+    }
+   ],
+   "not_cited": false,
+   "reference_entry": {
+    "line": 766,
+    "result": "ok",
+    "note": ""
+   },
+   "defects": [
+    {
+     "n": 1,
+     "field": "manuscript",
+     "line": 592,
+     "severity": "minor",
+     "current": "Two earlier studies, run under their own protocols, delimit our hypotheses (Dacrema et al. 2019; Melis et al. 2018).",
+     "problem": "the citation is attached to 'Two earlier studies', so the cited works read as the two studies; they only support that negative findings delimit hypotheses",
+     "fix": "Two earlier studies in our repository, run under their own protocols, gave negative results, and negative findings delimit hypotheses (Dacrema et al. 2019; Melis et al. 2018).",
+     "fix_kind": "replace_text",
+     "changes_counted": false
+    },
+    {
+     "n": 2,
+     "field": "music_domain",
+     "line": null,
+     "severity": "minor",
+     "current": "null",
+     "problem": "music_domain is null (unset); the record needs a boolean label and the source's material is not music",
+     "fix": "false",
+     "fix_kind": "replace_text",
+     "changes_counted": false
+    }
+   ],
+   "verdict": "minor",
+   "changes_counted": false
+  },
+  {
+   "reason": "C20-R3",
+   "work_key": "arxiv:1707.05589",
+   "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/1707.05589.pdf",
+   "sha256_expected": "a4f5bd479f3e660d6d9a0a8b3fbb2960066975e3846e21defdc4f9ac537a7e89",
+   "sha256_actual": "a4f5bd479f3e660d6d9a0a8b3fbb2960066975e3846e21defdc4f9ac537a7e89",
+   "hash_ok": true,
+   "text_method": "pdftotext",
+   "identity": {
+    "result": "ok",
+    "note": "arXiv 1707.05589v2, as the record states; title and 3 authors match"
+   },
+   "locator": {
+    "result": "ok",
+    "pages": "PDF p.1; PDF p.4; PDF p.5",
+    "note": "Abstract; Sec 6.1 and Table 1 p.4; Sec 6.2 p.4, Table 2 p.5"
+   },
+   "numbers": [],
+   "quotes": [],
+   "entailment": {
+    "result": "ok",
+    "note": ""
+   },
+   "directness": {
+    "recorded": "direct",
+    "result": "ok",
+    "note": ""
+   },
+   "music_domain": {
+    "recorded": false,
+    "result": "defect",
+    "note": "record value is null (not a boolean); recorded shown as false; correct label is false"
+   },
+   "manuscript": [
+    {
+     "line": 592,
+     "sentence": "Two earlier studies, run under their own protocols, delimit our hypotheses (Dacrema et al. 2019; Melis et al. 2018).",
+     "verdict": "minor",
+     "note": "same ambiguity as for Dacrema et al.",
+     "fix": "Two earlier studies in our repository, run under their own protocols, gave negative results, and negative findings delimit hypotheses (Dacrema et al. 2019; Melis et al. 2018)."
+    },
+    {
+     "line": 811,
+     "sentence": "(reference-list entry)",
+     "verdict": "ok",
+     "note": "reference-list entry; checked under reference_entry",
+     "fix": ""
+    },
+    {
+     "line": 1895,
+     "sentence": "We report them because they are negative, and negative findings delimit hypotheses (Dacrema et al. 2019; Melis et al. 2018; Musgrave et al. 2020).",
+     "verdict": "ok",
+     "note": "",
+     "fix": ""
+    }
+   ],
+   "not_cited": false,
+   "reference_entry": {
+    "line": 811,
+    "result": "ok",
+    "note": ""
+   },
+   "defects": [
+    {
+     "n": 1,
+     "field": "manuscript",
+     "line": 592,
+     "severity": "minor",
+     "current": "Two earlier studies, run under their own protocols, delimit our hypotheses (Dacrema et al. 2019; Melis et al. 2018).",
+     "problem": "the citation is attached to 'Two earlier studies', so the cited works read as the two studies; they only support that negative findings delimit hypotheses",
+     "fix": "Two earlier studies in our repository, run under their own protocols, gave negative results, and negative findings delimit hypotheses (Dacrema et al. 2019; Melis et al. 2018).",
+     "fix_kind": "replace_text",
+     "changes_counted": false
+    },
+    {
+     "n": 2,
+     "field": "music_domain",
+     "line": null,
+     "severity": "minor",
+     "current": "null",
+     "problem": "music_domain is null (unset); the record needs a boolean label and the source's material is not music",
+     "fix": "false",
+     "fix_kind": "replace_text",
+     "changes_counted": false
+    }
+   ],
+   "verdict": "minor",
+   "changes_counted": false
+  },
+  {
+   "reason": "C20-R3",
+   "work_key": "doi:10.1007/978-3-030-58595-2_41",
+   "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/2003.08505.pdf",
+   "sha256_expected": "ecb578c46d28803977446fba3428711f5515107156709544ddb8bd2907d95c85",
+   "sha256_actual": "ecb578c46d28803977446fba3428711f5515107156709544ddb8bd2907d95c85",
+   "hash_ok": true,
+   "text_method": "pdftotext",
+   "identity": {
+    "result": "ok",
+    "note": "arXiv 2003.08505v3 of the ECCV 2020 paper; title and 3 authors match"
+   },
+   "locator": {
+    "result": "ok",
+    "pages": "PDF p.12; PDF p.13",
+    "note": "Sec 4.2 'Papers versus reality' p.12; Fig. 3 p.13"
+   },
+   "numbers": [],
+   "quotes": [],
+   "entailment": {
+    "result": "ok",
+    "note": ""
+   },
+   "directness": {
+    "recorded": "direct",
+    "result": "ok",
+    "note": ""
+   },
+   "music_domain": {
+    "recorded": false,
+    "result": "defect",
+    "note": "record value is null (not a boolean); recorded shown as false; correct label is false"
+   },
+   "manuscript": [
+    {
+     "line": 812,
+     "sentence": "(reference-list entry)",
+     "verdict": "ok",
+     "note": "reference-list entry; checked under reference_entry",
+     "fix": ""
+    },
+    {
+     "line": 1895,
+     "sentence": "We report them because they are negative, and negative findings delimit hypotheses (Dacrema et al. 2019; Melis et al. 2018; Musgrave et al. 2020).",
+     "verdict": "ok",
+     "note": "",
+     "fix": ""
+    }
+   ],
+   "not_cited": false,
+   "reference_entry": {
+    "line": 812,
+    "result": "ok",
+    "note": ""
+   },
+   "defects": [
+    {
+     "n": 1,
+     "field": "music_domain",
+     "line": null,
+     "severity": "minor",
+     "current": "null",
+     "problem": "music_domain is null (unset); the record needs a boolean label and the source's material is not music",
+     "fix": "false",
+     "fix_kind": "replace_text",
+     "changes_counted": false
+    }
+   ],
+   "verdict": "minor",
+   "changes_counted": false
+  },
+  {
+   "reason": "C20-R3",
+   "work_key": "arxiv:1306.1461",
+   "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/repro-sturm-gtzan-1306.1461.pdf",
+   "sha256_expected": "ce8c32d8a72e8be11cc3858629185716c3494817bfdd9a6e39d7e5f55edae244",
+   "sha256_actual": "ce8c32d8a72e8be11cc3858629185716c3494817bfdd9a6e39d7e5f55edae244",
+   "hash_ok": true,
+   "text_method": "pdftotext",
+   "identity": {
+    "result": "ok",
+    "note": "arXiv 1306.1461v2, single author, matches"
+   },
+   "locator": {
+    "result": "ok",
+    "pages": "PDF p.15; PDF pp.18-19; PDF p.22",
+    "note": "Sec 4 starts p.15; Sec 4.2 and Fig. 5 p.18-19; Sec 5 p.22"
+   },
+   "numbers": [
+    {
+     "field": "finding",
+     "value": "7 to 25 points",
+     "found": true,
+     "page": "19",
+     "note": "MD 7 points, MAPsCAT 25 points"
+    },
+    {
+     "field": "entailment",
+     "value": "100",
+     "found": true,
+     "page": "1",
+     "note": "at least 100 published works"
+    }
+   ],
+   "quotes": [],
+   "entailment": {
+    "result": "ok",
+    "note": "ST vs AF significance orderings differ (p.19)"
+   },
+   "directness": {
+    "recorded": "direct",
+    "result": "ok",
+    "note": ""
+   },
+   "music_domain": {
+    "recorded": true,
+    "result": "ok",
+    "note": "music genre recognition"
+   },
+   "manuscript": [],
+   "not_cited": true,
+   "reference_entry": {
+    "line": null,
+    "result": "absent",
+    "note": "not cited in the manuscript"
+   },
+   "defects": [],
+   "verdict": "ok",
+   "changes_counted": false
+  },
+  {
+   "reason": "C20-R4",
+   "work_key": "url:jmlr.org/papers/v22/20-303.html",
+   "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/2003.12206.pdf",
+   "sha256_expected": "0ea62d8ae3eede31d18faedf4246d59f9c07346df59b4ca99407ef4323d2307f",
+   "sha256_actual": "0ea62d8ae3eede31d18faedf4246d59f9c07346df59b4ca99407ef4323d2307f",
+   "hash_ok": true,
+   "text_method": "pdftotext",
+   "identity": {
+    "result": "ok",
+    "note": "arXiv 2003.12206v4, as the record states; title and listed authors match"
+   },
+   "locator": {
+    "result": "ok",
+    "pages": "PDF p.9; PDF p.10",
+    "note": "Sec 3 code submission policy and reviewer survey p.9; Table 1 p.10"
+   },
+   "numbers": [
+    {
+     "field": "finding",
+     "value": "40%",
+     "found": true,
+     "page": "9",
+     "note": "about 40% of authors; Table 1"
+    },
+    {
+     "field": "finding",
+     "value": "2255",
+     "found": true,
+     "page": "9",
+     "note": ""
+    },
+    {
+     "field": "finding",
+     "value": "1315",
+     "found": true,
+     "page": "9",
+     "note": ""
+    }
+   ],
+   "quotes": [],
+   "entailment": {
+    "result": "ok",
+    "note": "code availability associated with reviewer score (p < 1e-08)"
+   },
+   "directness": {
+    "recorded": "direct",
+    "result": "ok",
+    "note": ""
+   },
+   "music_domain": {
+    "recorded": false,
+    "result": "defect",
+    "note": "record value is null (not a boolean); recorded shown as false; correct label is false"
+   },
+   "manuscript": [
+    {
+     "line": 714,
+     "sentence": "Recorded trails make inspection possible without ensuring it (Pineau et al. 2021; Raji et al. 2020), and LLM results remain recorded, not reproducible.",
+     "verdict": "ok",
+     "note": "",
+     "fix": ""
+    },
+    {
+     "line": 2215,
+     "sentence": "... available code, documented settings and recorded derivation trails make it possible for reviewers to inspect how results were produced, which does not mean that they do (Pineau et al. 2021; Raji et al. 2020).",
+     "verdict": "ok",
+     "note": "",
+     "fix": ""
+    }
+   ],
+   "not_cited": false,
+   "reference_entry": {
+    "line": 824,
+    "result": "ok",
+    "note": ""
+   },
+   "defects": [
+    {
+     "n": 1,
+     "field": "music_domain",
+     "line": null,
+     "severity": "minor",
+     "current": "null",
+     "problem": "music_domain is null (unset); the record needs a boolean label and the source's material is not music",
+     "fix": "false",
+     "fix_kind": "replace_text",
+     "changes_counted": false
+    }
+   ],
+   "verdict": "minor",
+   "changes_counted": false
+  },
+  {
+   "reason": "C20-R4",
+   "work_key": "doi:10.1145/3351095.3372873",
+   "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/2001.00973.pdf",
+   "sha256_expected": "dd509e76cc4698d50bae2eb450d74e2506a6c5e12c33838df77850a4a1ba4824",
+   "sha256_actual": "dd509e76cc4698d50bae2eb450d74e2506a6c5e12c33838df77850a4a1ba4824",
+   "hash_ok": true,
+   "text_method": "pdftotext",
+   "identity": {
+    "result": "ok",
+    "note": "arXiv 2001.00973v1 of the FAT* 2020 paper; title and authors match"
+   },
+   "locator": {
+    "result": "ok",
+    "pages": "PDF p.4; PDF pp.5-6",
+    "note": "Sec 3.1.2 'Traceability' p.4; Sec 4 SMACTR p.5-6"
+   },
+   "numbers": [],
+   "quotes": [],
+   "entailment": {
+    "result": "ok",
+    "note": ""
+   },
+   "directness": {
+    "recorded": "indirect",
+    "result": "ok",
+    "note": "framework"
+   },
+   "music_domain": {
+    "recorded": false,
+    "result": "defect",
+    "note": "record value is null (not a boolean); recorded shown as false; correct label is false"
+   },
+   "manuscript": [
+    {
+     "line": 714,
+     "sentence": "Recorded trails make inspection possible without ensuring it (Pineau et al. 2021; Raji et al. 2020), and LLM results remain recorded, not reproducible.",
+     "verdict": "ok",
+     "note": "",
+     "fix": ""
+    },
+    {
+     "line": 2215,
+     "sentence": "... available code, documented settings and recorded derivation trails make it possible for reviewers to inspect how results were produced, which does not mean that they do (Pineau et al. 2021; Raji et al. 2020).",
+     "verdict": "ok",
+     "note": "",
+     "fix": ""
+    }
+   ],
+   "not_cited": false,
+   "reference_entry": {
+    "line": 828,
+    "result": "ok",
+    "note": ""
+   },
+   "defects": [
+    {
+     "n": 1,
+     "field": "music_domain",
+     "line": null,
+     "severity": "minor",
+     "current": "null",
+     "problem": "music_domain is null (unset); the record needs a boolean label and the source's material is not music",
+     "fix": "false",
+     "fix_kind": "replace_text",
+     "changes_counted": false
+    }
+   ],
+   "verdict": "minor",
+   "changes_counted": false
+  },
+  {
+   "reason": "C20-R4",
+   "work_key": "arxiv:1909.06674",
+   "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-1909.06674.pdf",
+   "sha256_expected": "7debaf608a7c0076d8ec2aa327133a919bfc839a330797e727cdb3d194488eba",
+   "sha256_actual": "7debaf608a7c0076d8ec2aa327133a919bfc839a330797e727cdb3d194488eba",
+   "hash_ok": true,
+   "text_method": "pdftotext",
+   "identity": {
+    "result": "ok",
+    "note": "arXiv 1909.06674v1, single author, as the record states"
+   },
+   "locator": {
+    "result": "ok",
+    "pages": "PDF p.2; PDF pp.6-7; PDF p.8; PDF p.18",
+    "note": "Sec 2 (255, 162, 63.5%) p.2; Sec 3.1 p.6-7 (22 of 26); Sec 3.2 code release p.8; Table 17 p.18 (p = 8.450e-6)"
+   },
+   "numbers": [
+    {
+     "field": "finding",
+     "value": "255",
+     "found": true,
+     "page": "2",
+     "note": ""
+    }
+   ],
+   "quotes": [],
+   "entailment": {
+    "result": "ok",
+    "note": ""
+   },
+   "directness": {
+    "recorded": "indirect",
+    "result": "ok",
+    "note": ""
+   },
+   "music_domain": {
+    "recorded": false,
+    "result": "ok",
+    "note": "ML papers"
+   },
+   "manuscript": [],
+   "not_cited": true,
+   "reference_entry": {
+    "line": null,
+    "result": "absent",
+    "note": "not cited in the manuscript"
+   },
+   "defects": [],
+   "verdict": "ok",
+   "changes_counted": false
+  },
+  {
+   "reason": "C20-R4",
+   "work_key": "doi:10.5334/tismir.4",
+   "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/repro-six-replication-tismir2018.pdf",
+   "sha256_expected": "0b06f23c144ce436b549a991def73cf5135fdd2575ad22284c8a75002c9ea690",
+   "sha256_actual": "0b06f23c144ce436b549a991def73cf5135fdd2575ad22284c8a75002c9ea690",
+   "hash_ok": true,
+   "text_method": "pdftotext",
+   "identity": {
+    "result": "ok",
+    "note": "title, 3 authors, TISMIR 1(1) pp.56-67 (2018) match"
+   },
+   "locator": {
+    "result": "ok",
+    "pages": "PDF pp.1-2 (printed pp.56-57); PDF pp.9-10 (printed pp.64-65)",
+    "note": "Sec 1 'glossed over' p.56; Sec 5 and footnote 7 (fixed seed), black-box remark p.65"
+   },
+   "numbers": [],
+   "quotes": [],
+   "entailment": {
+    "result": "ok",
+    "note": ""
+   },
+   "directness": {
+    "recorded": "direct",
+    "result": "ok",
+    "note": ""
+   },
+   "music_domain": {
+    "recorded": true,
+    "result": "ok",
+    "note": "music audio fingerprinting"
+   },
+   "manuscript": [],
+   "not_cited": true,
+   "reference_entry": {
+    "line": null,
+    "result": "absent",
+    "note": "not cited in the manuscript"
+   },
+   "defects": [],
+   "verdict": "ok",
+   "changes_counted": false
+  },
+  {
+   "reason": "C20-R4",
+   "work_key": "doi:10.1007/s10844-013-0249-4",
+   "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/repro-urbano-evalmir-jiis2013.pdf",
+   "sha256_expected": "02015c13742f5550912903c9b07ef98608c86875b3e7b245715810b000dd0cd2",
+   "sha256_actual": "02015c13742f5550912903c9b07ef98608c86875b3e7b245715810b000dd0cd2",
+   "hash_ok": true,
+   "text_method": "pdftotext",
+   "identity": {
+    "result": "ok",
+    "note": "author copy (UPF) of JIIS 41(3); title and 3 authors match"
+   },
+   "locator": {
+    "result": "ok",
+    "pages": "PDF pp.14-15; PDF p.17; PDF p.19 (author-copy numbering)",
+    "note": "Sec 7 p.14-15; Sec 8 private data p.17; 'Software standardization' p.19"
+   },
+   "numbers": [],
+   "quotes": [],
+   "entailment": {
+    "result": "ok",
+    "note": "AP comparison concerns the Text IR tools trec_eval and ntcireval, as the record names"
+   },
+   "directness": {
+    "recorded": "indirect",
+    "result": "ok",
+    "note": ""
+   },
+   "music_domain": {
+    "recorded": true,
+    "result": "ok",
+    "note": "MIR evaluation"
+   },
+   "manuscript": [],
+   "not_cited": true,
+   "reference_entry": {
+    "line": null,
+    "result": "absent",
+    "note": "not cited in the manuscript"
+   },
+   "defects": [],
+   "verdict": "ok",
+   "changes_counted": false
+  },
+  {
+   "reason": "C20-R4",
+   "work_key": "doi:10.1162/comj_a_00147",
+   "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/repro-gesturefollowing-cmj2012.pdf",
+   "sha256_expected": "2613265c7c333a61b8eae85d2fabec897794ae05dfdadc8e7701455a782883cc",
+   "sha256_actual": "2613265c7c333a61b8eae85d2fabec897794ae05dfdadc8e7701455a782883cc",
+   "hash_ok": true,
+   "text_method": "pdftotext",
+   "identity": {
+    "result": "ok",
+    "note": "CMJ 36(4) pp.59-80; title and 2 authors match"
+   },
+   "locator": {
+    "result": "ok",
+    "pages": "PDF pp.16-17 (printed pp.74-75)",
+    "note": "Conclusion"
+   },
+   "numbers": [],
+   "quotes": [],
+   "entailment": {
+    "result": "ok",
+    "note": "two-year secondary ethnographic data, grounded theory (abstract)"
+   },
+   "directness": {
+    "recorded": "indirect",
+    "result": "ok",
+    "note": ""
+   },
+   "music_domain": {
+    "recorded": true,
+    "result": "ok",
+    "note": "electroacoustic music creation"
+   },
+   "manuscript": [],
+   "not_cited": true,
+   "reference_entry": {
+    "line": null,
+    "result": "absent",
+    "note": "not cited in the manuscript"
+   },
+   "defects": [],
+   "verdict": "ok",
+   "changes_counted": false
+  }
+ ],
+ "totals": {
+  "links": 18,
+  "ok": 7,
+  "minor": 10,
+  "major": 1,
+  "hash_failed": 0,
+  "changes_counted": 0,
+  "manuscript_checks": 25,
+  "manuscript_non_ok": 2
+ },
+ "engineering_opportunities": [
+  {
+   "title": "Checksum-validated loading of fixtures and reference data",
+   "sources": [
+    {
+     "work_key": "doi:10.5281/zenodo.3527749",
+     "locator": "Sec. 4.1-4.2 (printed pp.101-102)"
+    }
+   ],
+   "gap": "not checked",
+   "proposal": "Record and verify sha256 of every MGL fixture, SoundFont and reference file each experiment loads, refusing runs on mismatch."
+  },
+  {
+   "title": "Strip embedded timestamps from exported artifacts",
+   "sources": [
+    {
+     "work_key": "doi:10.1109/msr66628.2025.00115",
+     "locator": "Abstract; Sec. VI-D RQ3 (PDF pp.8-9)"
+    }
+   ],
+   "gap": "not checked",
+   "proposal": "Ensure MIDI/project/archive exports embed no build or wall-clock dates so cross-machine output hashes can match bitwise."
+  },
+  {
+   "title": "Environment manifest in every run record",
+   "sources": [
+    {
+     "work_key": "doi:10.1038/s41597-022-01143-6",
+     "locator": "RQ3-RQ5 (pp.5-8)"
+    },
+    {
+     "work_key": "doi:10.1007/s10664-021-09961-9",
+     "locator": "Best Practices for the Reproducibility of Notebooks"
+    }
+   ],
+   "gap": "not checked",
+   "proposal": "Write compiler, Qt, Python and tool versions plus build commit into each experiment's run record for later cross-machine replay."
+  }
+ ]
 }

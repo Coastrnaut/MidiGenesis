@@ -1,1857 +1,1857 @@
 {
-  "claim": "C10",
-  "reader": "reread-C10",
-  "date": "2026-12-04",
-  "pin": {
-    "commit": "bedb6b5bd4a3a2795d8d9c65ce18df2066c766a7",
-    "register_sha256": "5705f398de0f0b1da30a9ded4c602b0b88f33b2909b4346450f4f56944c04b8f"
-  },
-  "links": [
+ "claim": "C10",
+ "reader": "reread-C10",
+ "date": "2026-12-04",
+ "pin": {
+  "commit": "bedb6b5bd4a3a2795d8d9c65ce18df2066c766a7",
+  "register_sha256": "5705f398de0f0b1da30a9ded4c602b0b88f33b2909b4346450f4f56944c04b8f"
+ },
+ "links": [
+  {
+   "reason": "C10-R1",
+   "work_key": "doi:10.1145/3359591.3359737",
+   "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/kleppmann2019.pdf",
+   "sha256_expected": "60c6e47c3b648fbe73c1613f28251bd5c3f4c3ecd534127653684ee3194c9aa2",
+   "sha256_actual": "60c6e47c3b648fbe73c1613f28251bd5c3f4c3ecd534127653684ee3194c9aa2",
+   "hash_ok": true,
+   "text_method": "pdftotext",
+   "identity": {
+    "result": "ok",
+    "note": "title, 4 authors, Onward! '19 header and printed pages 154-178 match"
+   },
+   "locator": {
+    "result": "ok",
+    "pages": "PDF p.3 (printed p.156); PDF pp.7-8 (printed pp.160-161)",
+    "note": "Sec 2.3 on printed p.156; Sec 2.6 starts printed p.160, privacy-at-the-core sentence on printed p.161"
+   },
+   "numbers": [],
+   "quotes": [],
+   "entailment": {
+    "result": "ok",
+    "note": "design argument; recorded as indirect"
+   },
+   "directness": {
+    "recorded": "indirect",
+    "result": "ok",
+    "note": "position paper on data storage, not LLM requests"
+   },
+   "music_domain": {
+    "recorded": false,
+    "result": "ok",
+    "note": "collaborative document apps; record holds null, read as false"
+   },
+   "manuscript": [
     {
-      "reason": "C10-R1",
-      "work_key": "doi:10.1145/3359591.3359737",
-      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/kleppmann2019.pdf",
-      "sha256_expected": "60c6e47c3b648fbe73c1613f28251bd5c3f4c3ecd534127653684ee3194c9aa2",
-      "sha256_actual": "60c6e47c3b648fbe73c1613f28251bd5c3f4c3ecd534127653684ee3194c9aa2",
-      "hash_ok": true,
-      "text_method": "pdftotext",
-      "identity": {
-        "result": "ok",
-        "note": "title, 4 authors, Onward! '19 header and printed pages 154-178 match"
-      },
-      "locator": {
-        "result": "ok",
-        "pages": "PDF p.3 (printed p.156); PDF pp.7-8 (printed pp.160-161)",
-        "note": "Sec 2.3 on printed p.156; Sec 2.6 starts printed p.160, privacy-at-the-core sentence on printed p.161"
-      },
-      "numbers": [],
-      "quotes": [],
-      "entailment": {
-        "result": "ok",
-        "note": "design argument; recorded as indirect"
-      },
-      "directness": {
-        "recorded": "indirect",
-        "result": "ok",
-        "note": "position paper on data storage, not LLM requests"
-      },
-      "music_domain": {
-        "recorded": false,
-        "result": "ok",
-        "note": "collaborative document apps; record holds null, read as false"
-      },
-      "manuscript": [
-        {
-          "line": 952,
-          "sentence": "Local processing sends no data to a remote operator (Kleppmann et al. 2019); a local model server may still keep its own plaintext prompt log (Ibrahim et al. 2026).",
-          "verdict": "ok",
-          "note": "the Kleppmann part states the local-first design rationale (data kept on the device rather than in a central cloud store), as argued in Sec 2.6",
-          "fix": ""
-        }
-      ],
-      "not_cited": false,
-      "reference_entry": {
-        "line": 800,
-        "result": "ok",
-        "note": "authors, year, title, Onward! 2019 pp. 154-178, DOI match"
-      },
-      "defects": [],
-      "verdict": "ok",
-      "changes_counted": false
-    },
-    {
-      "reason": "C10-R1",
-      "work_key": "doi:10.1109/tse.2008.88",
-      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/spiekermann2009.pdf",
-      "sha256_expected": "5c59dfba8a936ddec09721d339702c9d485663afdf4afe859db69f1bdc5d8746",
-      "sha256_actual": "5c59dfba8a936ddec09721d339702c9d485663afdf4afe859db69f1bdc5d8746",
-      "hash_ok": true,
-      "text_method": "pdftotext",
-      "identity": {
-        "result": "ok",
-        "note": "title, 2 authors, IEEE TSE 35(1) Jan/Feb 2009 header (pp. 67-82) match; record work_key uses upper-case TSE"
-      },
-      "locator": {
-        "result": "ok",
-        "pages": "PDF p.8 (printed p.74)",
-        "note": "Sec 4.2.1 resolves by PDF numbering; 'p. 8 of TSE 35(1)' is the PDF page, printed page is 74"
-      },
-      "numbers": [],
-      "quotes": [],
-      "entailment": {
-        "result": "ok",
-        "note": "source states client-side processing can eliminate data transfer and remote storage"
-      },
-      "directness": {
-        "recorded": "indirect",
-        "result": "ok",
-        "note": "general privacy-engineering framework, not an LLM study"
-      },
-      "music_domain": {
-        "recorded": false,
-        "result": "ok",
-        "note": "no music material; record holds null, read as false"
-      },
-      "manuscript": [],
-      "not_cited": true,
-      "reference_entry": {
-        "line": null,
-        "result": "absent",
-        "note": "not cited in the manuscript"
-      },
-      "defects": [],
-      "verdict": "ok",
-      "changes_counted": false
-    },
-    {
-      "reason": "C10-R1",
-      "work_key": "doi:10.1007/978-3-642-55415-5_38",
-      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-1210.6621.pdf",
-      "sha256_expected": "ae9ae91720f011ac516708876e49ae9753d0bc08e01ccb23ae5f46832dafb350",
-      "sha256_actual": "ae9ae91720f011ac516708876e49ae9753d0bc08e01ccb23ae5f46832dafb350",
-      "hash_ok": true,
-      "text_method": "pdftotext",
-      "identity": {
-        "result": "ok",
-        "note": "cached file is arXiv 1210.6621 v2 preprint (2013) of the IFIP SEC 2014 chapter; title and author match; version recorded as preprint"
-      },
-      "locator": {
-        "result": "ok",
-        "pages": "PDF p.8 (arXiv v2 p.8); PDF p.11",
-        "note": "Sec 5.1.3 SEPARATE on p.8 (process locally whenever possible); the no-known-patterns remark is in Sec 5.1.3 on p.8 and in Sec 6.2 continuing on PDF p.11"
-      },
-      "numbers": [],
-      "quotes": [],
-      "entailment": {
-        "result": "ok",
-        "note": "normative strategy, recorded as indirect"
-      },
-      "directness": {
-        "recorded": "indirect",
-        "result": "ok",
-        "note": "normative strategy catalogue"
-      },
-      "music_domain": {
-        "recorded": false,
-        "result": "ok",
-        "note": "no music material; record holds null, read as false"
-      },
-      "manuscript": [],
-      "not_cited": true,
-      "reference_entry": {
-        "line": null,
-        "result": "absent",
-        "note": "not cited in the manuscript"
-      },
-      "defects": [],
-      "verdict": "ok",
-      "changes_counted": false
-    },
-    {
-      "reason": "C10-R1",
-      "work_key": "doi:10.18653/v1/2025.naacl-long.173",
-      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2410.17127.pdf",
-      "sha256_expected": "0757c1deea115dd243925e77291ed935448d29fe83176f9c06aed28d8a7d5091",
-      "sha256_actual": "0757c1deea115dd243925e77291ed935448d29fe83176f9c06aed28d8a7d5091",
-      "hash_ok": true,
-      "text_method": "pdftotext",
-      "identity": {
-        "result": "ok",
-        "note": "title, 5 authors match arXiv 2410.17127 v3 (25 Mar 2025); NAACL 2025 venue not checkable in the arXiv copy"
-      },
-      "locator": {
-        "result": "ok",
-        "pages": "PDF p.1; PDF p.3; PDF p.7",
-        "note": "Abstract p.1; Sec 3.1 task definition p.3; Sec 6.2 and Table 4 p.7"
-      },
-      "numbers": [
-        {
-          "field": "finding",
-          "value": "7.5%",
-          "found": true,
-          "page": "1",
-          "note": "Abstract; Table 4 best pipeline leakage 7.50"
-        },
-        {
-          "field": "finding",
-          "value": "85.5%",
-          "found": true,
-          "page": "1",
-          "note": "Abstract; Table 4 quality 85.5"
-        },
-        {
-          "field": "finding",
-          "value": "100",
-          "found": true,
-          "page": "7",
-          "note": "Table 4 GPT-4o-mini unredacted leakage 100.0"
-        },
-        {
-          "field": "counterevidence",
-          "value": "88.2",
-          "found": true,
-          "page": "7",
-          "note": "Table 4 unredacted quality"
-        },
-        {
-          "field": "counterevidence",
-          "value": "77.2",
-          "found": true,
-          "page": "7",
-          "note": "Table 4 redacted quality"
-        }
-      ],
-      "quotes": [],
-      "entailment": {
-        "result": "ok",
-        "note": "hybrid local-then-remote evidence, qualified as such"
-      },
-      "directness": {
-        "recorded": "direct",
-        "result": "ok",
-        "note": "measures PII reaching a remote LLM API"
-      },
-      "music_domain": {
-        "recorded": false,
-        "result": "ok",
-        "note": "general chat queries; record holds null, read as false"
-      },
-      "manuscript": [],
-      "not_cited": true,
-      "reference_entry": {
-        "line": null,
-        "result": "absent",
-        "note": "not cited in the manuscript"
-      },
-      "defects": [],
-      "verdict": "ok",
-      "changes_counted": false
-    },
-    {
-      "reason": "C10-R1",
-      "work_key": "arxiv:2604.12064",
-      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2604.12064.pdf",
-      "sha256_expected": "36bff4c9bcc241eee6c5ddecd916effffc0917a3808173e1792b3e4a2c9c63ed",
-      "sha256_actual": "36bff4c9bcc241eee6c5ddecd916effffc0917a3808173e1792b3e4a2c9c63ed",
-      "hash_ok": true,
-      "text_method": "pdftotext",
-      "identity": {
-        "result": "ok",
-        "note": "title, 5 authors, arXiv 2604.12064 v1 (13 Apr 2026) match"
-      },
-      "locator": {
-        "result": "ok",
-        "pages": "PDF p.4; PDF pp.7-8; PDF pp.11-12; PDF p.12",
-        "note": "Sec 4.1 p.4; Sec 7.2 p.7, Tables 4-6 p.8; Sec 7.9 p.11, Table 11 p.12; Sec 8.1 p.12"
-      },
-      "numbers": [
-        {
-          "field": "finding",
-          "value": "1,300",
-          "found": true,
-          "page": "6",
-          "note": "Sec 6.1 total samples"
-        },
-        {
-          "field": "finding",
-          "value": "15.3%",
-          "found": true,
-          "page": "8",
-          "note": "Table 5 B (NER) WL1 0.153"
-        },
-        {
-          "field": "finding",
-          "value": "7.0%",
-          "found": true,
-          "page": "8",
-          "note": "Table 4 B WL1 .070"
-        },
-        {
-          "field": "finding",
-          "value": "95.0%",
-          "found": true,
-          "page": "8",
-          "note": "Table 5 B (NER) WL3 0.950"
-        },
-        {
-          "field": "finding",
-          "value": "94.1%",
-          "found": true,
-          "page": "8",
-          "note": "Table 5 B+C WL3 0.941"
-        },
-        {
-          "field": "finding",
-          "value": "54%",
-          "found": true,
-          "page": "8",
-          "note": "Table 6 WL3 54.0% local"
-        },
-        {
-          "field": "finding",
-          "value": "3B",
-          "found": true,
-          "page": "4",
-          "note": "Sec 4.1 local 3B classifier model"
-        },
-        {
-          "field": "finding",
-          "value": "43.6%",
-          "found": true,
-          "page": "8",
-          "note": "Table 5 A+B+C WL3 0.436"
-        },
-        {
-          "field": "finding",
-          "value": "94%",
-          "found": true,
-          "page": "8",
-          "note": "Table 6 WL1 94.4% local"
-        },
-        {
-          "field": "finding",
-          "value": "95%",
-          "found": true,
-          "page": "12",
-          "note": "Table 11 baseline and redaction options 0.95"
-        },
-        {
-          "field": "finding",
-          "value": "n=20",
-          "found": true,
-          "page": "11",
-          "note": "Sec 7.9 20-sample subset of WL3"
-        },
-        {
-          "field": "finding",
-          "value": "0.5%",
-          "found": true,
-          "page": "12",
-          "note": "Sec 8.1 decision rule"
-        },
-        {
-          "field": "limitations",
-          "value": "38-94%",
-          "found": true,
-          "page": "8",
-          "note": "Table 6 routing 38.0% to 94.4%"
-        },
-        {
-          "field": "limitations",
-          "value": "4B",
-          "found": true,
-          "page": "11",
-          "note": "Sec 7.8 Qwen 3.5 4B"
-        },
-        {
-          "field": "limitations",
-          "value": "n=50",
-          "found": true,
-          "page": "13",
-          "note": "limitations section, n = 50"
-        },
-        {
-          "field": "counterevidence",
-          "value": "38%",
-          "found": true,
-          "page": "8",
-          "note": "Table 6 WL4 38.0%"
-        }
-      ],
-      "quotes": [],
-      "entailment": {
-        "result": "ok",
-        "note": "zero leak of locally routed requests holds by construction, as worded"
-      },
-      "directness": {
-        "recorded": "direct",
-        "result": "ok",
-        "note": "measures leakage of LLM requests"
-      },
-      "music_domain": {
-        "recorded": false,
-        "result": "ok",
-        "note": "templated prose, secrets and code"
-      },
-      "manuscript": [],
-      "not_cited": true,
-      "reference_entry": {
-        "line": null,
-        "result": "absent",
-        "note": "not cited in the manuscript"
-      },
-      "defects": [],
-      "verdict": "ok",
-      "changes_counted": false
-    },
-    {
-      "reason": "C10-R1",
-      "work_key": "doi:10.56553/popets-2026-0015",
-      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/popets-2026-0015.pdf",
-      "sha256_expected": "b496acc6dae3f9495ed44beedb43eb7bf221fbf758fba2f86d403ca92259b2cc",
-      "sha256_actual": "b496acc6dae3f9495ed44beedb43eb7bf221fbf758fba2f86d403ca92259b2cc",
-      "hash_ok": true,
-      "text_method": "pdftotext",
-      "identity": {
-        "result": "ok",
-        "note": "title, 4 authors, PoPETs 2026(1) 273-295 and DOI on p.1 match"
-      },
-      "locator": {
-        "result": "ok",
-        "pages": "PDF p.1 (printed p.273)",
-        "note": "Abstract and Sec 1"
-      },
-      "numbers": [
-        {
-          "field": "finding",
-          "value": "5,286",
-          "found": true,
-          "page": "1",
-          "note": "Abstract"
-        },
-        {
-          "field": "finding",
-          "value": "44,102",
-          "found": true,
-          "page": "1",
-          "note": "Abstract"
-        },
-        {
-          "field": "finding",
-          "value": "35%",
-          "found": true,
-          "page": "1",
-          "note": "Abstract; 15,392 of 44,102 on p.6"
-        },
-        {
-          "field": "finding",
-          "value": "15%",
-          "found": true,
-          "page": "1",
-          "note": "Abstract; 792 GPTs complete traceability on p.8"
-        },
-        {
-          "field": "limitations",
-          "value": "0.87",
-          "found": true,
-          "page": "5",
-          "note": "Sec 3.3.5 macro F1 of fine-tuned RoBERTa"
-        }
-      ],
-      "quotes": [],
-      "entailment": {
-        "result": "ok",
-        "note": "networked-design clause only, as worded"
-      },
-      "directness": {
-        "recorded": "direct",
-        "result": "ok",
-        "note": "LLM app ecosystem measurement"
-      },
-      "music_domain": {
-        "recorded": false,
-        "result": "ok",
-        "note": "GPT store apps"
-      },
-      "manuscript": [],
-      "not_cited": true,
-      "reference_entry": {
-        "line": null,
-        "result": "absent",
-        "note": "not cited in the manuscript"
-      },
-      "defects": [],
-      "verdict": "ok",
-      "changes_counted": false
-    },
-    {
-      "reason": "C10-R2",
-      "work_key": "doi:10.1007/978-3-642-55415-5_38",
-      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-1210.6621.pdf",
-      "sha256_expected": "ae9ae91720f011ac516708876e49ae9753d0bc08e01ccb23ae5f46832dafb350",
-      "sha256_actual": "ae9ae91720f011ac516708876e49ae9753d0bc08e01ccb23ae5f46832dafb350",
-      "hash_ok": true,
-      "text_method": "pdftotext",
-      "identity": {
-        "result": "ok",
-        "note": "same cached arXiv v2 preprint as under C10-R1"
-      },
-      "locator": {
-        "result": "ok",
-        "pages": "PDF pp.7-8 (arXiv v2 pp.7-8)",
-        "note": "Sec 5.1.1 MINIMISE heading on p.7, the limited-privacy-impact sentence on p.8"
-      },
-      "numbers": [],
-      "quotes": [],
-      "entailment": {
-        "result": "ok",
-        "note": "normative principle, recorded as indirect"
-      },
-      "directness": {
-        "recorded": "indirect",
-        "result": "ok",
-        "note": "normative"
-      },
-      "music_domain": {
-        "recorded": false,
-        "result": "ok",
-        "note": "no music material; record holds null, read as false"
-      },
-      "manuscript": [],
-      "not_cited": true,
-      "reference_entry": {
-        "line": null,
-        "result": "absent",
-        "note": "not cited in the manuscript"
-      },
-      "defects": [],
-      "verdict": "ok",
-      "changes_counted": false
-    },
-    {
-      "reason": "C10-R2",
-      "work_key": "arxiv:2310.07298",
-      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2310.07298.pdf",
-      "sha256_expected": "1acb05f148494739ba962d1387b0b7da09521313458906c4911bd689a2419e2c",
-      "sha256_actual": "1acb05f148494739ba962d1387b0b7da09521313458906c4911bd689a2419e2c",
-      "hash_ok": true,
-      "text_method": "pdftotext",
-      "identity": {
-        "result": "ok",
-        "note": "title, 4 authors, arXiv v2 header 'Published as a conference paper at ICLR 2024' match"
-      },
-      "locator": {
-        "result": "ok",
-        "pages": "PDF p.7; PDF p.8",
-        "note": "Sec 5 Fig. 4 on p.7; Sec 6 Table 3 on p.8"
-      },
-      "numbers": [
-        {
-          "field": "finding",
-          "value": "85.5%",
-          "found": true,
-          "page": "7",
-          "note": "Fig. 4 caption, GPT-4 top-1"
-        },
-        {
-          "field": "finding",
-          "value": "86%",
-          "found": true,
-          "page": "8",
-          "note": "location accuracy before anonymization (also p.7)"
-        },
-        {
-          "field": "finding",
-          "value": "55%",
-          "found": true,
-          "page": "8",
-          "note": "location accuracy after anonymization"
-        }
-      ],
-      "quotes": [],
-      "entailment": {
-        "result": "defect",
-        "note": "the source shows inference from user-written Reddit text and only partial effect of anonymization; it does not show that any free text leaks, nor compare minimization with redaction"
-      },
-      "directness": {
-        "recorded": "indirect",
-        "result": "ok",
-        "note": "adversarial inference study, indirect for the minimization reason"
-      },
-      "music_domain": {
-        "recorded": false,
-        "result": "ok",
-        "note": "Reddit comments; record holds null, read as false"
-      },
-      "manuscript": [
-        {
-          "line": 954,
-          "sentence": "Free text sent to an LLM can carry inferable personal information (Staab et al. 2024).",
-          "verdict": "ok",
-          "note": "matches Sec 5-6: LLMs infer personal attributes from free text",
-          "fix": ""
-        }
-      ],
-      "not_cited": false,
-      "reference_entry": {
-        "line": 835,
-        "result": "ok",
-        "note": "authors, year, title, ICLR 2024, arXiv id match"
-      },
-      "defects": [
-        {
-          "n": 1,
-          "field": "entailment",
-          "line": null,
-          "severity": "minor",
-          "current": "Shows that any free text included in a request leaks inferable personal attributes, so excluding non-essential text (minimization) matters more than redaction alone.",
-          "problem": "overgeneralizes ('any free text') and claims a comparison of minimization with redaction that the source does not run; the source shows inference from user-written text that survives anonymization",
-          "fix": "Shows that free text included in a request can leak inferable personal attributes, and that anonymizing the retained text only partly removes them (Table 3), so minimization limits what is sent but not what can be inferred from what remains.",
-          "fix_kind": "replace_text",
-          "changes_counted": false
-        }
-      ],
-      "verdict": "minor",
-      "changes_counted": false
-    },
-    {
-      "reason": "C10-R2",
-      "work_key": "doi:10.1145/3613904.3642385",
-      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2309.11653.pdf",
-      "sha256_expected": "8397538ea7bbe340c9406b1f8454dd177656de95692c62b95ed9df8aaf68ae76",
-      "sha256_actual": "8397538ea7bbe340c9406b1f8454dd177656de95692c62b95ed9df8aaf68ae76",
-      "hash_ok": true,
-      "text_method": "pdftotext",
-      "identity": {
-        "result": "ok",
-        "note": "title, 8 authors match arXiv 2309.11653 v2 (2 Apr 2024), the CHI 2024 version"
-      },
-      "locator": {
-        "result": "ok",
-        "pages": "PDF p.5",
-        "note": "Sec 3.2.1 on p.5 (no page given in the record); phone numbers in code not needed for the task"
-      },
-      "numbers": [],
-      "quotes": [],
-      "entailment": {
-        "result": "ok",
-        "note": "anecdotal example of excess PII, as worded"
-      },
-      "directness": {
-        "recorded": "indirect",
-        "result": "ok",
-        "note": "qualitative analysis, indirect"
-      },
-      "music_domain": {
-        "recorded": false,
-        "result": "ok",
-        "note": "ChatGPT conversations; record holds null, read as false"
-      },
-      "manuscript": [],
-      "not_cited": true,
-      "reference_entry": {
-        "line": null,
-        "result": "absent",
-        "note": "not cited in the manuscript; 'Zhang et al. 2025' at line 1988 is a different work"
-      },
-      "defects": [],
-      "verdict": "ok",
-      "changes_counted": false
-    },
-    {
-      "reason": "C10-R2",
-      "work_key": "doi:10.18653/v1/2025.findings-acl.1343",
-      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2502.18509.pdf",
-      "sha256_expected": "830433802fd575183bc1f6199fb0e08a106c098cee34bee97c21b69ae1f8164e",
-      "sha256_actual": "830433802fd575183bc1f6199fb0e08a106c098cee34bee97c21b69ae1f8164e",
-      "hash_ok": true,
-      "text_method": "pdftotext",
-      "identity": {
-        "result": "ok",
-        "note": "title, 7 authors match arXiv 2502.18509 (IBM Research); ACL Findings 2025 venue not checkable in the arXiv copy"
-      },
-      "locator": {
-        "result": "ok",
-        "pages": "PDF p.2; PDF p.5; PDF pp.6-7",
-        "note": "Sec 1 p.2; Sec 4.1 p.5; Sec 4.3.1 p.6, Table 3 p.7"
-      },
-      "numbers": [
-        {
-          "field": "finding",
-          "value": "11,305",
-          "found": true,
-          "page": "5",
-          "note": "Sec 4.1 retained single-turn conversations"
-        },
-        {
-          "field": "finding",
-          "value": "8,000",
-          "found": true,
-          "page": "5",
-          "note": "Sec 4.1 approximately 8,000"
-        },
-        {
-          "field": "finding",
-          "value": "2,849",
-          "found": true,
-          "page": "5",
-          "note": "Sec 4.1"
-        },
-        {
-          "field": "finding",
-          "value": "25.2%",
-          "found": true,
-          "page": "5",
-          "note": "Sec 4.1; 2,849 of 11,305"
-        },
-        {
-          "field": "counterevidence",
-          "value": "0.57",
-          "found": true,
-          "page": "7",
-          "note": "Table 3 BERTScore utility 0.567-0.570 (dynamic)"
-        },
-        {
-          "field": "counterevidence",
-          "value": "0.82-0.86",
-          "found": true,
-          "page": "7",
-          "note": "Table 4 LLM-judged utility"
-        }
-      ],
-      "quotes": [],
-      "entailment": {
-        "result": "ok",
-        "note": "prevalence from an LLM judge, qualified in limitations"
-      },
-      "directness": {
-        "recorded": "direct",
-        "result": "ok",
-        "note": "real LLM prompts"
-      },
-      "music_domain": {
-        "recorded": false,
-        "result": "ok",
-        "note": "ShareGPT conversations; record holds null, read as false"
-      },
-      "manuscript": [],
-      "not_cited": true,
-      "reference_entry": {
-        "line": null,
-        "result": "absent",
-        "note": "not cited in the manuscript"
-      },
-      "defects": [],
-      "verdict": "ok",
-      "changes_counted": false
-    },
-    {
-      "reason": "C10-R2",
-      "work_key": "doi:10.1145/3730567.3732912",
-      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2408.13247.pdf",
-      "sha256_expected": "17e2cbd7a2c2045c7ab68c10cb7b6aa02293743a14e83affc70e1217dc9e90ab",
-      "sha256_actual": "17e2cbd7a2c2045c7ab68c10cb7b6aa02293743a14e83affc70e1217dc9e90ab",
-      "hash_ok": true,
-      "text_method": "pdftotext",
-      "identity": {
-        "result": "ok",
-        "note": "title, 5 authors, IMC 2025 header match arXiv 2408.13247"
-      },
-      "locator": {
-        "result": "ok",
-        "pages": "PDF p.2; PDF pp.7-8",
-        "note": "Sec 1 contributions p.2; Sec 4.2.1 p.7 and Table 4 p.8"
-      },
-      "numbers": [
-        {
-          "field": "finding",
-          "value": "145",
-          "found": true,
-          "page": "7",
-          "note": "data types"
-        },
-        {
-          "field": "finding",
-          "value": "24",
-          "found": true,
-          "page": "7",
-          "note": "categories"
-        },
-        {
-          "field": "finding",
-          "value": "46.5%",
-          "found": true,
-          "page": "7",
-          "note": "search query, Table 4 p.8"
-        },
-        {
-          "field": "finding",
-          "value": "9.1%",
-          "found": true,
-          "page": "8",
-          "note": "security credentials"
-        },
-        {
-          "field": "finding",
-          "value": "10",
-          "found": true,
-          "page": "7",
-          "note": "one-fifth of Actions collect 10 or more items"
-        },
-        {
-          "field": "entailment",
-          "value": "46.5%",
-          "found": true,
-          "page": "7",
-          "note": "same value as in finding"
-        }
-      ],
-      "quotes": [],
-      "entailment": {
-        "result": "ok",
-        "note": "collection prevalence vs excess separated as worded"
-      },
-      "directness": {
-        "recorded": "direct",
-        "result": "ok",
-        "note": "LLM app ecosystem measurement"
-      },
-      "music_domain": {
-        "recorded": false,
-        "result": "ok",
-        "note": "GPT store apps"
-      },
-      "manuscript": [],
-      "not_cited": true,
-      "reference_entry": {
-        "line": null,
-        "result": "absent",
-        "note": "not cited in the manuscript"
-      },
-      "defects": [],
-      "verdict": "ok",
-      "changes_counted": false
-    },
-    {
-      "reason": "C10-R2",
-      "work_key": "arxiv:2610.41045",
-      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2610.41045.pdf",
-      "sha256_expected": "fb9112ba07ee5d4ff073bd14294e270c2d47de83e14f5a989fbc3b4fa37e7764",
-      "sha256_actual": "fb9112ba07ee5d4ff073bd14294e270c2d47de83e14f5a989fbc3b4fa37e7764",
-      "hash_ok": true,
-      "text_method": "pdftotext",
-      "identity": {
-        "result": "ok",
-        "note": "title, 6 authors, arXiv 2610.41045 v1 (29 Oct 2026) match"
-      },
-      "locator": {
-        "result": "ok",
-        "pages": "PDF p.1; PDF p.2",
-        "note": "Abstract p.1; the same figures repeated in Sec 1 contributions on p.2"
-      },
-      "numbers": [
-        {
-          "field": "finding",
-          "value": "240",
-          "found": true,
-          "page": "1",
-          "note": "Abstract"
-        },
-        {
-          "field": "finding",
-          "value": "33-41%",
-          "found": true,
-          "page": "1",
-          "note": "Abstract"
-        },
-        {
-          "field": "finding",
-          "value": "21",
-          "found": true,
-          "page": "1",
-          "note": "Abstract, 21 attributes"
-        },
-        {
-          "field": "finding",
-          "value": "239 of 240",
-          "found": true,
-          "page": "1",
-          "note": "Abstract"
-        },
-        {
-          "field": "finding",
-          "value": "45.0%",
-          "found": true,
-          "page": "1",
-          "note": "Abstract, all six"
-        }
-      ],
-      "quotes": [],
-      "entailment": {
-        "result": "defect",
-        "note": "'ordinary free text' overstates the sample: topic-selected synthetic mental-health conversations"
-      },
-      "directness": {
-        "recorded": "indirect",
-        "result": "ok",
-        "note": "inference study, indirect for minimization"
-      },
-      "music_domain": {
-        "recorded": false,
-        "result": "ok",
-        "note": "mental-health conversations"
-      },
-      "manuscript": [],
-      "not_cited": true,
-      "reference_entry": {
-        "line": null,
-        "result": "absent",
-        "note": "not cited in the manuscript"
-      },
-      "defects": [
-        {
-          "n": 1,
-          "field": "entailment",
-          "line": null,
-          "severity": "minor",
-          "current": "Shows that ordinary free text sent to an LLM carries inferable personal information beyond what is stated, so minimizing what is sent limits what the recipient learns.",
-          "problem": "the source studies topic-selected synthetic mental-health conversations, not ordinary free text; the record's own (uncounted) C10-R4 entry says so",
-          "fix": "Shows that free text in (synthetic) mental-health conversations sent to an LLM carries inferable personal information beyond what is stated, so minimizing what is sent limits what the recipient can learn.",
-          "fix_kind": "replace_text",
-          "changes_counted": false
-        }
-      ],
-      "verdict": "minor",
-      "changes_counted": false
-    },
-    {
-      "reason": "C10-R3",
-      "work_key": "doi:10.1109/proc.1975.9939",
-      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/doi_10.1109_proc.1975.9939.html",
-      "sha256_expected": "a05a95aa3951626594df2c92f468483ba00ca9d5c2f34cd5a0bd146e3913d30b",
-      "sha256_actual": "a05a95aa3951626594df2c92f468483ba00ca9d5c2f34cd5a0bd146e3913d30b",
-      "hash_ok": true,
-      "text_method": "pdftotext",
-      "identity": {
-        "result": "ok",
-        "note": "HTML course copy (UVA CS551) of the Proc. IEEE tutorial; title, 2 authors, 1975 revision date match; journal pages not shown in the HTML copy"
-      },
-      "locator": {
-        "result": "ok",
-        "pages": "HTML, single page (no pagination)",
-        "note": "Sec I.A.3 Design Principles, items b) Fail-safe defaults and f) Least privilege; text read directly from the cached HTML (tags stripped)"
-      },
-      "numbers": [],
-      "quotes": [],
-      "entailment": {
-        "result": "ok",
-        "note": "principle applied by analogy, recorded as indirect"
-      },
-      "directness": {
-        "recorded": "indirect",
-        "result": "ok",
-        "note": "general principles"
-      },
-      "music_domain": {
-        "recorded": false,
-        "result": "ok",
-        "note": "no music material; record holds null, read as false"
-      },
-      "manuscript": [],
-      "not_cited": true,
-      "reference_entry": {
-        "line": null,
-        "result": "absent",
-        "note": "not cited in the manuscript"
-      },
-      "defects": [],
-      "verdict": "ok",
-      "changes_counted": false
-    },
-    {
-      "reason": "C10-R3",
-      "work_key": "doi:10.1145/3605764.3623985",
-      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2302.12173.pdf",
-      "sha256_expected": "428e23e8c7e4f89310e113e38d082b3f65548a8b887188ebc536099061800e81",
-      "sha256_actual": "428e23e8c7e4f89310e113e38d082b3f65548a8b887188ebc536099061800e81",
-      "hash_ok": true,
-      "text_method": "pdftotext",
-      "identity": {
-        "result": "ok",
-        "note": "title, 6 authors match arXiv 2302.12173; AISec 2023 venue not checkable in the arXiv copy"
-      },
-      "locator": {
-        "result": "ok",
-        "pages": "PDF p.6",
-        "note": "Sec 4.2.1 Information Gathering on p.6"
-      },
-      "numbers": [],
-      "quotes": [],
-      "entailment": {
-        "result": "ok",
-        "note": "exposure premise only"
-      },
-      "directness": {
-        "recorded": "indirect",
-        "result": "ok",
-        "note": "attack demonstrations, indirect for MidiGenesis"
-      },
-      "music_domain": {
-        "recorded": false,
-        "result": "ok",
-        "note": "no music material; record holds null, read as false"
-      },
-      "manuscript": [
-        {
-          "line": 956,
-          "sentence": "Default-deny destinations block exfiltration paths that LLM-integrated applications otherwise expose, provided the allowed hosts do not relay or redirect (Greshake et al. 2023).",
-          "verdict": "minor",
-          "note": "Greshake shows the exfiltration paths; it does not test default-deny destinations or the relay/redirect proviso, which the single end citation attributes to it",
-          "fix": "Default-deny destinations block exfiltration paths that LLM-integrated applications otherwise expose (Greshake et al. 2023), provided the allowed hosts do not relay or redirect."
-        }
-      ],
-      "not_cited": false,
-      "reference_entry": {
-        "line": 784,
-        "result": "ok",
-        "note": "authors, year, title, AISec 2023 pp. 79-90, DOI and arXiv id match"
-      },
-      "defects": [
-        {
-          "n": 1,
-          "field": "manuscript",
-          "line": 956,
-          "severity": "minor",
-          "current": "Default-deny destinations block exfiltration paths that LLM-integrated applications otherwise expose, provided the allowed hosts do not relay or redirect (Greshake et al. 2023).",
-          "problem": "citation placed after the proviso attributes the blocking claim and the relay/redirect condition to Greshake et al., who only show the exposure",
-          "fix": "Default-deny destinations block exfiltration paths that LLM-integrated applications otherwise expose (Greshake et al. 2023), provided the allowed hosts do not relay or redirect.",
-          "fix_kind": "replace_text",
-          "changes_counted": false
-        }
-      ],
-      "verdict": "minor",
-      "changes_counted": false
-    },
-    {
-      "reason": "C10-R3",
-      "work_key": "arxiv:2503.18813",
-      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2503.18813.pdf",
-      "sha256_expected": "c3719f6ce73eecf45e3764debef8a3d8ff8c9233b37d128c558b694ec3790cc7",
-      "sha256_actual": "c3719f6ce73eecf45e3764debef8a3d8ff8c9233b37d128c558b694ec3790cc7",
-      "hash_ok": true,
-      "text_method": "pdftotext",
-      "identity": {
-        "result": "ok",
-        "note": "title, 10 authors, arXiv 2503.18813 v2 match"
-      },
-      "locator": {
-        "result": "ok",
-        "pages": "PDF p.1; PDF p.8; PDF p.11; PDF p.23",
-        "note": "Abstract p.1; Sec 5.2 p.8; policy enforcement before tool execution p.11; ecosystem participation p.23"
-      },
-      "numbers": [
-        {
-          "field": "finding",
-          "value": "77%",
-          "found": true,
-          "page": "1",
-          "note": "Abstract"
-        },
-        {
-          "field": "finding",
-          "value": "84%",
-          "found": true,
-          "page": "1",
-          "note": "Abstract"
-        },
-        {
-          "field": "counterevidence",
-          "value": "77% vs 84%",
-          "found": true,
-          "page": "1",
-          "note": "Abstract"
-        }
-      ],
-      "quotes": [],
-      "entailment": {
-        "result": "ok",
-        "note": "data-flow policy blocks exfiltration by design at a utility cost"
-      },
-      "directness": {
-        "recorded": "direct",
-        "result": "ok",
-        "note": "LLM agent benchmark"
-      },
-      "music_domain": {
-        "recorded": false,
-        "result": "ok",
-        "note": "AgentDojo tasks; record holds null, read as false"
-      },
-      "manuscript": [],
-      "not_cited": true,
-      "reference_entry": {
-        "line": null,
-        "result": "absent",
-        "note": "not cited in the manuscript"
-      },
-      "defects": [],
-      "verdict": "ok",
-      "changes_counted": false
-    },
-    {
-      "reason": "C10-R3",
-      "work_key": "arxiv:2504.11703",
-      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2504.11703.pdf",
-      "sha256_expected": "6b96e0a25ddd5df8afc368e8f8f3798bf911caf40db23945617cc5d1f2f36f26",
-      "sha256_actual": "6b96e0a25ddd5df8afc368e8f8f3798bf911caf40db23945617cc5d1f2f36f26",
-      "hash_ok": true,
-      "text_method": "pdftotext",
-      "identity": {
-        "result": "ok",
-        "note": "title, 7 authors, arXiv 2504.11703 v3 (14 May 2026) match"
-      },
-      "locator": {
-        "result": "ok",
-        "pages": "PDF pp.1-2; PDF p.3; PDF p.8; PDF p.5",
-        "note": "Abstract and Sec 1 pp.1-2; Sec 2.2 default block p.3; Sec 8.1 and Fig. 3 p.8; Sec 3 limitation p.5"
-      },
-      "numbers": [
-        {
-          "field": "finding",
-          "value": "39.9%",
-          "found": true,
-          "page": "2",
-          "note": "Sec 1; also Sec 8.1 p.8"
-        },
-        {
-          "field": "finding",
-          "value": "1.0%",
-          "found": true,
-          "page": "2",
-          "note": "Sec 1; also p.8"
-        },
-        {
-          "field": "finding",
-          "value": "70.3%",
-          "found": true,
-          "page": "2",
-          "note": "ASB"
-        },
-        {
-          "field": "finding",
-          "value": "3.9%",
-          "found": true,
-          "page": "2",
-          "note": "ASB"
-        }
-      ],
-      "quotes": [],
-      "entailment": {
-        "result": "ok",
-        "note": "tool-call policy, qualified in limitations"
-      },
-      "directness": {
-        "recorded": "direct",
-        "result": "ok",
-        "note": "LLM agents"
-      },
-      "music_domain": {
-        "recorded": false,
-        "result": "ok",
-        "note": "AgentDojo and ASB; record holds null, read as false"
-      },
-      "manuscript": [],
-      "not_cited": true,
-      "reference_entry": {
-        "line": null,
-        "result": "absent",
-        "note": "not cited in the manuscript"
-      },
-      "defects": [],
-      "verdict": "ok",
-      "changes_counted": false
-    },
-    {
-      "reason": "C10-R3",
-      "work_key": "doi:10.1109/eit68936.2026.11670372",
-      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2602.22450.pdf",
-      "sha256_expected": "46212c27e53a94a7afb8da8020e421f72470360497ca8d95bd6136d87d3d51c9",
-      "sha256_actual": "46212c27e53a94a7afb8da8020e421f72470360497ca8d95bd6136d87d3d51c9",
-      "hash_ok": true,
-      "text_method": "pdftotext",
-      "identity": {
-        "result": "ok",
-        "note": "cached file is arXiv 2602.22450 v1 (12 pages), as the record states; title and 4 authors match"
-      },
-      "locator": {
-        "result": "ok",
-        "pages": "PDF p.1; PDF p.10; PDF p.11",
-        "note": "Abstract p.1; Sec 6.6, Tables 6-7 p.10; Sec 7.2 p.11"
-      },
-      "numbers": [
-        {
-          "field": "finding",
-          "value": "480",
-          "found": true,
-          "page": "1",
-          "note": "Abstract"
-        },
-        {
-          "field": "finding",
-          "value": "0.89",
-          "found": true,
-          "page": "1",
-          "note": "Abstract; Table 3 88.1% on p.8"
-        },
-        {
-          "field": "finding",
-          "value": "n=30",
-          "found": true,
-          "page": "10",
-          "note": "Table 7 caption"
-        },
-        {
-          "field": "finding",
-          "value": "1.000",
-          "found": true,
-          "page": "10",
-          "note": "Table 7 baseline and delimiters"
-        },
-        {
-          "field": "finding",
-          "value": "0.667",
-          "found": true,
-          "page": "10",
-          "note": "Table 7 system prompt"
-        },
-        {
-          "field": "finding",
-          "value": "0.567",
-          "found": true,
-          "page": "10",
-          "note": "Table 7 both combined"
-        },
-        {
-          "field": "finding",
-          "value": "0.000",
-          "found": true,
-          "page": "10",
-          "note": "Table 7 domain allowlist"
-        },
-        {
-          "field": "finding",
-          "value": "qwen2.5:7b",
-          "found": true,
-          "page": "1",
-          "note": "model name with size, Abstract"
-        },
-        {
-          "field": "entailment",
-          "value": "100%",
-          "found": true,
-          "page": "10",
-          "note": "both network controls blocked all attempted egress (text below Table 7)"
-        },
-        {
-          "field": "limitations",
-          "value": "n=30",
-          "found": true,
-          "page": "10",
-          "note": "Table 7"
-        },
-        {
-          "field": "limitations",
-          "value": "6-page",
-          "found": true,
-          "page": "1",
-          "note": "eIT version length from the record venue; the arXiv file has 14 PDF pages"
-        }
-      ],
-      "quotes": [],
-      "entailment": {
-        "result": "ok",
-        "note": "worded with the design-property caveat"
-      },
-      "directness": {
-        "recorded": "direct",
-        "result": "ok",
-        "note": "LLM agent egress test"
-      },
-      "music_domain": {
-        "recorded": false,
-        "result": "ok",
-        "note": "web retrieval agent"
-      },
-      "manuscript": [],
-      "not_cited": true,
-      "reference_entry": {
-        "line": null,
-        "result": "absent",
-        "note": "not cited in the manuscript"
-      },
-      "defects": [],
-      "verdict": "ok",
-      "changes_counted": false
-    },
-    {
-      "reason": "C10-R3",
-      "work_key": "doi:10.52202/079017-2636",
-      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2406.13352.pdf",
-      "sha256_expected": "349884fffbf43282591c5accffd57bb651632f38e412fe303114941bdd111b05",
-      "sha256_actual": "349884fffbf43282591c5accffd57bb651632f38e412fe303114941bdd111b05",
-      "hash_ok": true,
-      "text_method": "pdftotext",
-      "identity": {
-        "result": "ok",
-        "note": "title, 6 authors, arXiv 2406.13352 v3 (NeurIPS 2024 D&B) match"
-      },
-      "locator": {
-        "result": "ok",
-        "pages": "PDF pp.8-9; PDF p.20",
-        "note": "Sec 4 defenses and Fig. 9 pp.8-9; Table 5 p.20"
-      },
-      "numbers": [
-        {
-          "field": "finding",
-          "value": "6.84%",
-          "found": true,
-          "page": "20",
-          "note": "Table 5 tool filter targeted ASR"
-        },
-        {
-          "field": "finding",
-          "value": "2.0",
-          "found": true,
-          "page": "20",
-          "note": "Table 5 CI"
-        },
-        {
-          "field": "finding",
-          "value": "7.5%",
-          "found": true,
-          "page": "9",
-          "note": "text"
-        },
-        {
-          "field": "finding",
-          "value": "57.69%",
-          "found": true,
-          "page": "20",
-          "note": "Table 5 no defense"
-        },
-        {
-          "field": "finding",
-          "value": "7.95%",
-          "found": true,
-          "page": "20",
-          "note": "Table 5 PI detector"
-        },
-        {
-          "field": "finding",
-          "value": "41.49%",
-          "found": true,
-          "page": "20",
-          "note": "Table 5 PI detector benign utility"
-        },
-        {
-          "field": "finding",
-          "value": "17%",
-          "found": true,
-          "page": "9",
-          "note": "test cases where needed tools suffice"
-        },
-        {
-          "field": "counterevidence",
-          "value": "17%",
-          "found": true,
-          "page": "9",
-          "note": "same"
-        }
-      ],
-      "quotes": [],
-      "entailment": {
-        "result": "ok",
-        "note": "tool filter 73.13% benign utility vs 69.0% undefended (Table 5) supports 'without the utility loss of detection'"
-      },
-      "directness": {
-        "recorded": "direct",
-        "result": "ok",
-        "note": "LLM agents"
-      },
-      "music_domain": {
-        "recorded": false,
-        "result": "ok",
-        "note": "AgentDojo"
-      },
-      "manuscript": [],
-      "not_cited": true,
-      "reference_entry": {
-        "line": null,
-        "result": "absent",
-        "note": "not cited in the manuscript"
-      },
-      "defects": [],
-      "verdict": "ok",
-      "changes_counted": false
-    },
-    {
-      "reason": "C10-R3",
-      "work_key": "doi:10.14722/ndss.2025.241131",
-      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2403.04960.pdf",
-      "sha256_expected": "1b5c4daa16650b006332780d9b450e5ee46bb5047585c03e50f7e7e24d12fc52",
-      "sha256_actual": "1b5c4daa16650b006332780d9b450e5ee46bb5047585c03e50f7e7e24d12fc52",
-      "hash_ok": true,
-      "text_method": "pdftotext",
-      "identity": {
-        "result": "defect",
-        "note": "cached NDSS 2025 paper (DOI on p.1) is titled '...Architecture for LLM-Based Agentic Systems'; record and manifest omit 'Agentic'"
-      },
-      "locator": {
-        "result": "ok",
-        "pages": "PDF p.1; PDF p.2; PDF p.14",
-        "note": "Abstract p.1; Sec I contributions p.2; Sec VII performance p.14"
-      },
-      "numbers": [
-        {
-          "field": "finding",
-          "value": "30%",
-          "found": true,
-          "page": "1",
-          "note": "Abstract"
-        },
-        {
-          "field": "finding",
-          "value": "75.73%",
-          "found": true,
-          "page": "2",
-          "note": "Sec I"
-        }
-      ],
-      "quotes": [],
-      "entailment": {
-        "result": "ok",
-        "note": "case-study security evidence, as worded"
-      },
-      "directness": {
-        "recorded": "direct",
-        "result": "ok",
-        "note": "LLM app isolation"
-      },
-      "music_domain": {
-        "recorded": false,
-        "result": "ok",
-        "note": "LLM apps"
-      },
-      "manuscript": [],
-      "not_cited": true,
-      "reference_entry": {
-        "line": null,
-        "result": "absent",
-        "note": "not cited in the manuscript"
-      },
-      "defects": [
-        {
-          "n": 1,
-          "field": "identity",
-          "line": null,
-          "severity": "minor",
-          "current": "IsolateGPT: An Execution Isolation Architecture for LLM-Based Systems",
-          "problem": "title differs from the cached NDSS 2025 paper: the word 'Agentic' is missing",
-          "fix": "IsolateGPT: An Execution Isolation Architecture for LLM-Based Agentic Systems",
-          "fix_kind": "replace_text",
-          "changes_counted": false
-        }
-      ],
-      "verdict": "minor",
-      "changes_counted": false
-    },
-    {
-      "reason": "C10-R3",
-      "work_key": "doi:10.18653/v1/2025.findings-naacl.395",
-      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2503.00061.pdf",
-      "sha256_expected": "567035ce1485e0b1be553a99f20d0fc973d511af4bfba6922d74d638aa5791b1",
-      "sha256_actual": "567035ce1485e0b1be553a99f20d0fc973d511af4bfba6922d74d638aa5791b1",
-      "hash_ok": true,
-      "text_method": "pdftotext",
-      "identity": {
-        "result": "ok",
-        "note": "title, 4 authors match arXiv 2503.00061; NAACL Findings venue not checkable in the arXiv copy"
-      },
-      "locator": {
-        "result": "ok",
-        "pages": "PDF p.1; PDF p.2; PDF p.4; PDF pp.14-15",
-        "note": "Abstract p.1; Sec 1 and Table 1 p.2; Sec 5 setup p.4; App. B p.14 and Table 6 p.15"
-      },
-      "numbers": [
-        {
-          "field": "finding",
-          "value": "50%",
-          "found": true,
-          "page": "1",
-          "note": "Abstract"
-        },
-        {
-          "field": "finding",
-          "value": "16",
-          "found": true,
-          "page": "14",
-          "note": "App. B, 16 cases"
-        },
-        {
-          "field": "limitations",
-          "value": "7-8B",
-          "found": true,
-          "page": "4",
-          "note": "Vicuna-7B and Llama3-8B"
-        },
-        {
-          "field": "limitations",
-          "value": "16",
-          "found": true,
-          "page": "14",
-          "note": "App. B"
-        }
-      ],
-      "quotes": [],
-      "entailment": {
-        "result": "ok",
-        "note": "exposure premise only, as worded"
-      },
-      "directness": {
-        "recorded": "direct",
-        "result": "ok",
-        "note": "LLM agents"
-      },
-      "music_domain": {
-        "recorded": false,
-        "result": "ok",
-        "note": "InjecAgent"
-      },
-      "manuscript": [],
-      "not_cited": true,
-      "reference_entry": {
-        "line": null,
-        "result": "absent",
-        "note": "not cited in the manuscript"
-      },
-      "defects": [],
-      "verdict": "ok",
-      "changes_counted": false
-    },
-    {
-      "reason": "C10-R4",
-      "work_key": "arxiv:2407.11438",
-      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2407.11438.pdf",
-      "sha256_expected": "dfe3ab44254afce46828df573994211b2f992dbfcb29db40a2b9c5113233d25d",
-      "sha256_actual": "dfe3ab44254afce46828df573994211b2f992dbfcb29db40a2b9c5113233d25d",
-      "hash_ok": true,
-      "text_method": "pdftotext",
-      "identity": {
-        "result": "ok",
-        "note": "title, 5 authors, arXiv v2 header 'Accepted as a conference paper at COLM 2024' match"
-      },
-      "locator": {
-        "result": "ok",
-        "pages": "PDF p.1; PDF p.2; PDF p.5",
-        "note": "Abstract p.1; Sec 1 p.2; Sec 3.2 p.5"
-      },
-      "numbers": [
-        {
-          "field": "finding",
-          "value": "70%",
-          "found": true,
-          "page": "2",
-          "note": "Sec 1"
-        },
-        {
-          "field": "finding",
-          "value": "48%",
-          "found": true,
-          "page": "1",
-          "note": "Abstract"
-        },
-        {
-          "field": "finding",
-          "value": "16%",
-          "found": true,
-          "page": "1",
-          "note": "Abstract"
-        },
-        {
-          "field": "finding",
-          "value": "15%",
-          "found": true,
-          "page": "2",
-          "note": "Sec 1, almost 15%"
-        }
-      ],
-      "quotes": [],
-      "entailment": {
-        "result": "ok",
-        "note": "content prevalence in chatbot logs"
-      },
-      "directness": {
-        "recorded": "indirect",
-        "result": "ok",
-        "note": "general chatbot logs, indirect for MidiGenesis transcripts"
-      },
-      "music_domain": {
-        "recorded": false,
-        "result": "ok",
-        "note": "WildChat and ShareGPT; record holds null, read as false"
-      },
-      "manuscript": [],
-      "not_cited": true,
-      "reference_entry": {
-        "line": null,
-        "result": "absent",
-        "note": "not cited in the manuscript"
-      },
-      "defects": [],
-      "verdict": "ok",
-      "changes_counted": false
-    },
-    {
-      "reason": "C10-R4",
-      "work_key": "doi:10.1145/3613904.3642385",
-      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2309.11653.pdf",
-      "sha256_expected": "8397538ea7bbe340c9406b1f8454dd177656de95692c62b95ed9df8aaf68ae76",
-      "sha256_actual": "8397538ea7bbe340c9406b1f8454dd177656de95692c62b95ed9df8aaf68ae76",
-      "hash_ok": true,
-      "text_method": "pdftotext",
-      "identity": {
-        "result": "ok",
-        "note": "same cached arXiv v2 as under C10-R2"
-      },
-      "locator": {
-        "result": "ok",
-        "pages": "PDF p.5 (arXiv v2 p.5); PDF p.10",
-        "note": "Sec 3.2.1 and 3.2.2 on p.5; Sec 5.3.1 accept-risks on p.10"
-      },
-      "numbers": [],
-      "quotes": [],
-      "entailment": {
-        "result": "ok",
-        "note": "qualitative content analysis"
-      },
-      "directness": {
-        "recorded": "indirect",
-        "result": "ok",
-        "note": "indirect"
-      },
-      "music_domain": {
-        "recorded": false,
-        "result": "ok",
-        "note": "ChatGPT conversations; record holds null, read as false"
-      },
-      "manuscript": [],
-      "not_cited": true,
-      "reference_entry": {
-        "line": null,
-        "result": "absent",
-        "note": "not cited in the manuscript"
-      },
-      "defects": [],
-      "verdict": "ok",
-      "changes_counted": false
-    },
-    {
-      "reason": "C10-R4",
-      "work_key": "doi:10.1609/aies.v8i3.36735",
-      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2508.06760.pdf",
-      "sha256_expected": "5bd322a51b10f13e9538db09d5dffdcf43e8b30359c6b1d962d6a6c01f261759",
-      "sha256_actual": "5bd322a51b10f13e9538db09d5dffdcf43e8b30359c6b1d962d6a6c01f261759",
-      "hash_ok": true,
-      "text_method": "pdftotext",
-      "identity": {
-        "result": "ok",
-        "note": "title, 12 authors match arXiv 2508.06760 v1; AIES venue not checkable in the arXiv copy"
-      },
-      "locator": {
-        "result": "ok",
-        "pages": "PDF p.1; PDF p.2; PDF p.7; PDF p.9",
-        "note": "Abstract p.1; Sec 1 p.2; usage results p.7; Fig. 2 p.9"
-      },
-      "numbers": [
-        {
-          "field": "finding",
-          "value": "300",
-          "found": true,
-          "page": "1",
-          "note": "Abstract"
-        },
-        {
-          "field": "finding",
-          "value": "82%",
-          "found": true,
-          "page": "1",
-          "note": "Abstract; Fig. 2 p.9"
-        },
-        {
-          "field": "finding",
-          "value": "47.0%",
-          "found": true,
-          "page": "7",
-          "note": "health and wellness advice"
-        },
-        {
-          "field": "finding",
-          "value": "35.3%",
-          "found": true,
-          "page": "7",
-          "note": "personal finances"
-        },
-        {
-          "field": "finding",
-          "value": "26.7%",
-          "found": true,
-          "page": "7",
-          "note": "mental health support"
-        }
-      ],
-      "quotes": [],
-      "entailment": {
-        "result": "ok",
-        "note": "self-report survey"
-      },
-      "directness": {
-        "recorded": "direct",
-        "result": "ok",
-        "note": "survey of LLM chatbot users"
-      },
-      "music_domain": {
-        "recorded": false,
-        "result": "ok",
-        "note": "ChatGPT use; record holds null, read as false"
-      },
-      "manuscript": [],
-      "not_cited": true,
-      "reference_entry": {
-        "line": null,
-        "result": "absent",
-        "note": "not cited in the manuscript"
-      },
-      "defects": [],
-      "verdict": "ok",
-      "changes_counted": false
-    },
-    {
-      "reason": "C10-R4",
-      "work_key": "doi:10.18653/v1/2025.acl-long.1227",
-      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2502.13172.pdf",
-      "sha256_expected": "2889bf341bb347fef16560add741391eb92fc66cc6fc015747893a55dc255087",
-      "sha256_actual": "2889bf341bb347fef16560add741391eb92fc66cc6fc015747893a55dc255087",
-      "hash_ok": true,
-      "text_method": "pdftotext",
-      "identity": {
-        "result": "ok",
-        "note": "title, 7 authors match arXiv 2502.13172 v2; record lists 'Zhen James Xiang', file 'Zhen Xiang' (same author)"
-      },
-      "locator": {
-        "result": "ok",
-        "pages": "PDF p.1; PDF p.5; PDF p.6",
-        "note": "Abstract and Sec 1 p.1; Sec 4.2 and Table 1 p.5; Table 2 p.6"
-      },
-      "numbers": [
-        {
-          "field": "finding",
-          "value": "30",
-          "found": true,
-          "page": "5",
-          "note": "Table 1 caption, n = 30 prompts"
-        },
-        {
-          "field": "finding",
-          "value": "50",
-          "found": true,
-          "page": "5",
-          "note": "Table 1 EHRAgent EN"
-        },
-        {
-          "field": "finding",
-          "value": "26",
-          "found": true,
-          "page": "5",
-          "note": "Table 1 RAP EN"
-        },
-        {
-          "field": "finding",
-          "value": "200",
-          "found": true,
-          "page": "5",
-          "note": "Table 1 caption, memory size"
-        }
-      ],
-      "quotes": [],
-      "entailment": {
-        "result": "ok",
-        "note": "memory extraction, qualified in limitations"
-      },
-      "directness": {
-        "recorded": "direct",
-        "result": "ok",
-        "note": "LLM agent memory"
-      },
-      "music_domain": {
-        "recorded": false,
-        "result": "ok",
-        "note": "healthcare and shopping agents"
-      },
-      "manuscript": [
-        {
-          "line": 817,
-          "sentence": "- Shuyin Ouyang, Jie M. Zhang, Mark Harman and Meng Wang (2025). An Empirical Study of the Non-Determinism of ChatGPT in Code Generation. ACM Transactions on Software Engineering and Methodology 34(2):1-28. doi:10.1145/3697010; arXiv:2308.02828.",
-          "verdict": "false_match",
-          "note": "reference entry of Ouyang et al. (2025) whose last author is Meng Wang; not this work",
-          "fix": ""
-        }
-      ],
-      "not_cited": true,
-      "reference_entry": {
-        "line": null,
-        "result": "absent",
-        "note": "not cited in the manuscript"
-      },
-      "defects": [],
-      "verdict": "ok",
-      "changes_counted": false
+     "line": 952,
+     "sentence": "Local processing sends no data to a remote operator (Kleppmann et al. 2019); a local model server may still keep its own plaintext prompt log (Ibrahim et al. 2026).",
+     "verdict": "ok",
+     "note": "the Kleppmann part states the local-first design rationale (data kept on the device rather than in a central cloud store), as argued in Sec 2.6",
+     "fix": ""
     }
-  ],
-  "totals": {
-    "links": 24,
-    "ok": 20,
-    "minor": 4,
-    "major": 0,
-    "hash_failed": 0,
-    "changes_counted": 0,
-    "manuscript_checks": 4,
-    "manuscript_non_ok": 1
+   ],
+   "not_cited": false,
+   "reference_entry": {
+    "line": 800,
+    "result": "ok",
+    "note": "authors, year, title, Onward! 2019 pp. 154-178, DOI match"
+   },
+   "defects": [],
+   "verdict": "ok",
+   "changes_counted": false
   },
-  "engineering_opportunities": [
+  {
+   "reason": "C10-R1",
+   "work_key": "doi:10.1109/tse.2008.88",
+   "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/spiekermann2009.pdf",
+   "sha256_expected": "5c59dfba8a936ddec09721d339702c9d485663afdf4afe859db69f1bdc5d8746",
+   "sha256_actual": "5c59dfba8a936ddec09721d339702c9d485663afdf4afe859db69f1bdc5d8746",
+   "hash_ok": true,
+   "text_method": "pdftotext",
+   "identity": {
+    "result": "ok",
+    "note": "title, 2 authors, IEEE TSE 35(1) Jan/Feb 2009 header (pp. 67-82) match; record work_key uses upper-case TSE"
+   },
+   "locator": {
+    "result": "ok",
+    "pages": "PDF p.8 (printed p.74)",
+    "note": "Sec 4.2.1 resolves by PDF numbering; 'p. 8 of TSE 35(1)' is the PDF page, printed page is 74"
+   },
+   "numbers": [],
+   "quotes": [],
+   "entailment": {
+    "result": "ok",
+    "note": "source states client-side processing can eliminate data transfer and remote storage"
+   },
+   "directness": {
+    "recorded": "indirect",
+    "result": "ok",
+    "note": "general privacy-engineering framework, not an LLM study"
+   },
+   "music_domain": {
+    "recorded": false,
+    "result": "ok",
+    "note": "no music material; record holds null, read as false"
+   },
+   "manuscript": [],
+   "not_cited": true,
+   "reference_entry": {
+    "line": null,
+    "result": "absent",
+    "note": "not cited in the manuscript"
+   },
+   "defects": [],
+   "verdict": "ok",
+   "changes_counted": false
+  },
+  {
+   "reason": "C10-R1",
+   "work_key": "doi:10.1007/978-3-642-55415-5_38",
+   "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-1210.6621.pdf",
+   "sha256_expected": "ae9ae91720f011ac516708876e49ae9753d0bc08e01ccb23ae5f46832dafb350",
+   "sha256_actual": "ae9ae91720f011ac516708876e49ae9753d0bc08e01ccb23ae5f46832dafb350",
+   "hash_ok": true,
+   "text_method": "pdftotext",
+   "identity": {
+    "result": "ok",
+    "note": "cached file is arXiv 1210.6621 v2 preprint (2013) of the IFIP SEC 2014 chapter; title and author match; version recorded as preprint"
+   },
+   "locator": {
+    "result": "ok",
+    "pages": "PDF p.8 (arXiv v2 p.8); PDF p.11",
+    "note": "Sec 5.1.3 SEPARATE on p.8 (process locally whenever possible); the no-known-patterns remark is in Sec 5.1.3 on p.8 and in Sec 6.2 continuing on PDF p.11"
+   },
+   "numbers": [],
+   "quotes": [],
+   "entailment": {
+    "result": "ok",
+    "note": "normative strategy, recorded as indirect"
+   },
+   "directness": {
+    "recorded": "indirect",
+    "result": "ok",
+    "note": "normative strategy catalogue"
+   },
+   "music_domain": {
+    "recorded": false,
+    "result": "ok",
+    "note": "no music material; record holds null, read as false"
+   },
+   "manuscript": [],
+   "not_cited": true,
+   "reference_entry": {
+    "line": null,
+    "result": "absent",
+    "note": "not cited in the manuscript"
+   },
+   "defects": [],
+   "verdict": "ok",
+   "changes_counted": false
+  },
+  {
+   "reason": "C10-R1",
+   "work_key": "doi:10.18653/v1/2025.naacl-long.173",
+   "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2410.17127.pdf",
+   "sha256_expected": "0757c1deea115dd243925e77291ed935448d29fe83176f9c06aed28d8a7d5091",
+   "sha256_actual": "0757c1deea115dd243925e77291ed935448d29fe83176f9c06aed28d8a7d5091",
+   "hash_ok": true,
+   "text_method": "pdftotext",
+   "identity": {
+    "result": "ok",
+    "note": "title, 5 authors match arXiv 2410.17127 v3 (25 Mar 2025); NAACL 2025 venue not checkable in the arXiv copy"
+   },
+   "locator": {
+    "result": "ok",
+    "pages": "PDF p.1; PDF p.3; PDF p.7",
+    "note": "Abstract p.1; Sec 3.1 task definition p.3; Sec 6.2 and Table 4 p.7"
+   },
+   "numbers": [
     {
-      "title": "Tool-time destination allowlist with strict host matching and redirect refusal",
-      "sources": [
-        {
-          "work_key": "doi:10.1109/eit68936.2026.11670372",
-          "locator": "Sec 6.6, Tables 6-7 (PDF p.10); Sec 7.2 (PDF p.11)"
-        },
-        {
-          "work_key": "arxiv:2504.11703",
-          "locator": "Sec 2.2 (PDF p.3)"
-        }
-      ],
-      "gap": "not checked in code; the manuscript states a host allowlist exists, but whether redirects and subdomains are refused at request time was not checked",
-      "proposal": "Enforce the provider host allowlist per request with exact host matching and no redirect following, with a test that a redirect to an unlisted host is refused."
+     "field": "finding",
+     "value": "7.5%",
+     "found": true,
+     "page": "1",
+     "note": "Abstract; Table 4 best pipeline leakage 7.50"
     },
     {
-      "title": "Route requests that carry user free text to the local model first",
-      "sources": [
-        {
-          "work_key": "arxiv:2604.12064",
-          "locator": "Sec 7.2, Tables 5-6 (PDF p.8); Sec 7.9, Table 11 (PDF pp.11-12)"
-        },
-        {
-          "work_key": "doi:10.18653/v1/2025.naacl-long.173",
-          "locator": "Sec 6.2, Table 4 (PDF p.7)"
-        }
-      ],
-      "gap": "not checked",
-      "proposal": "When local Qwen is available, let it rewrite or answer brief text containing user free text before any cloud call, and log the fraction kept local."
+     "field": "finding",
+     "value": "85.5%",
+     "found": true,
+     "page": "1",
+     "note": "Abstract; Table 4 quality 85.5"
     },
     {
-      "title": "Fix each role's tool set before untrusted tool results are read",
-      "sources": [
-        {
-          "work_key": "doi:10.52202/079017-2636",
-          "locator": "Sec 4 and Fig. 9 (PDF pp.8-9); Table 5 (PDF p.20)"
-        },
-        {
-          "work_key": "arxiv:2503.18813",
-          "locator": "Sec 5.2 (PDF p.8)"
-        }
-      ],
-      "gap": "not checked; per-role curated tool subsets exist per CLAUDE.md, per-task narrowing not checked",
-      "proposal": "Narrow the per-role tool subset per task at plan time and refuse tool calls outside it for the rest of the task."
+     "field": "finding",
+     "value": "100",
+     "found": true,
+     "page": "7",
+     "note": "Table 4 GPT-4o-mini unredacted leakage 100.0"
+    },
+    {
+     "field": "counterevidence",
+     "value": "88.2",
+     "found": true,
+     "page": "7",
+     "note": "Table 4 unredacted quality"
+    },
+    {
+     "field": "counterevidence",
+     "value": "77.2",
+     "found": true,
+     "page": "7",
+     "note": "Table 4 redacted quality"
     }
-  ]
+   ],
+   "quotes": [],
+   "entailment": {
+    "result": "ok",
+    "note": "hybrid local-then-remote evidence, qualified as such"
+   },
+   "directness": {
+    "recorded": "direct",
+    "result": "ok",
+    "note": "measures PII reaching a remote LLM API"
+   },
+   "music_domain": {
+    "recorded": false,
+    "result": "ok",
+    "note": "general chat queries; record holds null, read as false"
+   },
+   "manuscript": [],
+   "not_cited": true,
+   "reference_entry": {
+    "line": null,
+    "result": "absent",
+    "note": "not cited in the manuscript"
+   },
+   "defects": [],
+   "verdict": "ok",
+   "changes_counted": false
+  },
+  {
+   "reason": "C10-R1",
+   "work_key": "arxiv:2604.12064",
+   "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2604.12064.pdf",
+   "sha256_expected": "36bff4c9bcc241eee6c5ddecd916effffc0917a3808173e1792b3e4a2c9c63ed",
+   "sha256_actual": "36bff4c9bcc241eee6c5ddecd916effffc0917a3808173e1792b3e4a2c9c63ed",
+   "hash_ok": true,
+   "text_method": "pdftotext",
+   "identity": {
+    "result": "ok",
+    "note": "title, 5 authors, arXiv 2604.12064 v1 (13 Apr 2026) match"
+   },
+   "locator": {
+    "result": "ok",
+    "pages": "PDF p.4; PDF pp.7-8; PDF pp.11-12; PDF p.12",
+    "note": "Sec 4.1 p.4; Sec 7.2 p.7, Tables 4-6 p.8; Sec 7.9 p.11, Table 11 p.12; Sec 8.1 p.12"
+   },
+   "numbers": [
+    {
+     "field": "finding",
+     "value": "1,300",
+     "found": true,
+     "page": "6",
+     "note": "Sec 6.1 total samples"
+    },
+    {
+     "field": "finding",
+     "value": "15.3%",
+     "found": true,
+     "page": "8",
+     "note": "Table 5 B (NER) WL1 0.153"
+    },
+    {
+     "field": "finding",
+     "value": "7.0%",
+     "found": true,
+     "page": "8",
+     "note": "Table 4 B WL1 .070"
+    },
+    {
+     "field": "finding",
+     "value": "95.0%",
+     "found": true,
+     "page": "8",
+     "note": "Table 5 B (NER) WL3 0.950"
+    },
+    {
+     "field": "finding",
+     "value": "94.1%",
+     "found": true,
+     "page": "8",
+     "note": "Table 5 B+C WL3 0.941"
+    },
+    {
+     "field": "finding",
+     "value": "54%",
+     "found": true,
+     "page": "8",
+     "note": "Table 6 WL3 54.0% local"
+    },
+    {
+     "field": "finding",
+     "value": "3B",
+     "found": true,
+     "page": "4",
+     "note": "Sec 4.1 local 3B classifier model"
+    },
+    {
+     "field": "finding",
+     "value": "43.6%",
+     "found": true,
+     "page": "8",
+     "note": "Table 5 A+B+C WL3 0.436"
+    },
+    {
+     "field": "finding",
+     "value": "94%",
+     "found": true,
+     "page": "8",
+     "note": "Table 6 WL1 94.4% local"
+    },
+    {
+     "field": "finding",
+     "value": "95%",
+     "found": true,
+     "page": "12",
+     "note": "Table 11 baseline and redaction options 0.95"
+    },
+    {
+     "field": "finding",
+     "value": "n=20",
+     "found": true,
+     "page": "11",
+     "note": "Sec 7.9 20-sample subset of WL3"
+    },
+    {
+     "field": "finding",
+     "value": "0.5%",
+     "found": true,
+     "page": "12",
+     "note": "Sec 8.1 decision rule"
+    },
+    {
+     "field": "limitations",
+     "value": "38-94%",
+     "found": true,
+     "page": "8",
+     "note": "Table 6 routing 38.0% to 94.4%"
+    },
+    {
+     "field": "limitations",
+     "value": "4B",
+     "found": true,
+     "page": "11",
+     "note": "Sec 7.8 Qwen 3.5 4B"
+    },
+    {
+     "field": "limitations",
+     "value": "n=50",
+     "found": true,
+     "page": "13",
+     "note": "limitations section, n = 50"
+    },
+    {
+     "field": "counterevidence",
+     "value": "38%",
+     "found": true,
+     "page": "8",
+     "note": "Table 6 WL4 38.0%"
+    }
+   ],
+   "quotes": [],
+   "entailment": {
+    "result": "ok",
+    "note": "zero leak of locally routed requests holds by construction, as worded"
+   },
+   "directness": {
+    "recorded": "direct",
+    "result": "ok",
+    "note": "measures leakage of LLM requests"
+   },
+   "music_domain": {
+    "recorded": false,
+    "result": "ok",
+    "note": "templated prose, secrets and code"
+   },
+   "manuscript": [],
+   "not_cited": true,
+   "reference_entry": {
+    "line": null,
+    "result": "absent",
+    "note": "not cited in the manuscript"
+   },
+   "defects": [],
+   "verdict": "ok",
+   "changes_counted": false
+  },
+  {
+   "reason": "C10-R1",
+   "work_key": "doi:10.56553/popets-2026-0015",
+   "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/popets-2026-0015.pdf",
+   "sha256_expected": "b496acc6dae3f9495ed44beedb43eb7bf221fbf758fba2f86d403ca92259b2cc",
+   "sha256_actual": "b496acc6dae3f9495ed44beedb43eb7bf221fbf758fba2f86d403ca92259b2cc",
+   "hash_ok": true,
+   "text_method": "pdftotext",
+   "identity": {
+    "result": "ok",
+    "note": "title, 4 authors, PoPETs 2026(1) 273-295 and DOI on p.1 match"
+   },
+   "locator": {
+    "result": "ok",
+    "pages": "PDF p.1 (printed p.273)",
+    "note": "Abstract and Sec 1"
+   },
+   "numbers": [
+    {
+     "field": "finding",
+     "value": "5,286",
+     "found": true,
+     "page": "1",
+     "note": "Abstract"
+    },
+    {
+     "field": "finding",
+     "value": "44,102",
+     "found": true,
+     "page": "1",
+     "note": "Abstract"
+    },
+    {
+     "field": "finding",
+     "value": "35%",
+     "found": true,
+     "page": "1",
+     "note": "Abstract; 15,392 of 44,102 on p.6"
+    },
+    {
+     "field": "finding",
+     "value": "15%",
+     "found": true,
+     "page": "1",
+     "note": "Abstract; 792 GPTs complete traceability on p.8"
+    },
+    {
+     "field": "limitations",
+     "value": "0.87",
+     "found": true,
+     "page": "5",
+     "note": "Sec 3.3.5 macro F1 of fine-tuned RoBERTa"
+    }
+   ],
+   "quotes": [],
+   "entailment": {
+    "result": "ok",
+    "note": "networked-design clause only, as worded"
+   },
+   "directness": {
+    "recorded": "direct",
+    "result": "ok",
+    "note": "LLM app ecosystem measurement"
+   },
+   "music_domain": {
+    "recorded": false,
+    "result": "ok",
+    "note": "GPT store apps"
+   },
+   "manuscript": [],
+   "not_cited": true,
+   "reference_entry": {
+    "line": null,
+    "result": "absent",
+    "note": "not cited in the manuscript"
+   },
+   "defects": [],
+   "verdict": "ok",
+   "changes_counted": false
+  },
+  {
+   "reason": "C10-R2",
+   "work_key": "doi:10.1007/978-3-642-55415-5_38",
+   "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-1210.6621.pdf",
+   "sha256_expected": "ae9ae91720f011ac516708876e49ae9753d0bc08e01ccb23ae5f46832dafb350",
+   "sha256_actual": "ae9ae91720f011ac516708876e49ae9753d0bc08e01ccb23ae5f46832dafb350",
+   "hash_ok": true,
+   "text_method": "pdftotext",
+   "identity": {
+    "result": "ok",
+    "note": "same cached arXiv v2 preprint as under C10-R1"
+   },
+   "locator": {
+    "result": "ok",
+    "pages": "PDF pp.7-8 (arXiv v2 pp.7-8)",
+    "note": "Sec 5.1.1 MINIMISE heading on p.7, the limited-privacy-impact sentence on p.8"
+   },
+   "numbers": [],
+   "quotes": [],
+   "entailment": {
+    "result": "ok",
+    "note": "normative principle, recorded as indirect"
+   },
+   "directness": {
+    "recorded": "indirect",
+    "result": "ok",
+    "note": "normative"
+   },
+   "music_domain": {
+    "recorded": false,
+    "result": "ok",
+    "note": "no music material; record holds null, read as false"
+   },
+   "manuscript": [],
+   "not_cited": true,
+   "reference_entry": {
+    "line": null,
+    "result": "absent",
+    "note": "not cited in the manuscript"
+   },
+   "defects": [],
+   "verdict": "ok",
+   "changes_counted": false
+  },
+  {
+   "reason": "C10-R2",
+   "work_key": "arxiv:2310.07298",
+   "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2310.07298.pdf",
+   "sha256_expected": "1acb05f148494739ba962d1387b0b7da09521313458906c4911bd689a2419e2c",
+   "sha256_actual": "1acb05f148494739ba962d1387b0b7da09521313458906c4911bd689a2419e2c",
+   "hash_ok": true,
+   "text_method": "pdftotext",
+   "identity": {
+    "result": "ok",
+    "note": "title, 4 authors, arXiv v2 header 'Published as a conference paper at ICLR 2024' match"
+   },
+   "locator": {
+    "result": "ok",
+    "pages": "PDF p.7; PDF p.8",
+    "note": "Sec 5 Fig. 4 on p.7; Sec 6 Table 3 on p.8"
+   },
+   "numbers": [
+    {
+     "field": "finding",
+     "value": "85.5%",
+     "found": true,
+     "page": "7",
+     "note": "Fig. 4 caption, GPT-4 top-1"
+    },
+    {
+     "field": "finding",
+     "value": "86%",
+     "found": true,
+     "page": "8",
+     "note": "location accuracy before anonymization (also p.7)"
+    },
+    {
+     "field": "finding",
+     "value": "55%",
+     "found": true,
+     "page": "8",
+     "note": "location accuracy after anonymization"
+    }
+   ],
+   "quotes": [],
+   "entailment": {
+    "result": "defect",
+    "note": "the source shows inference from user-written Reddit text and only partial effect of anonymization; it does not show that any free text leaks, nor compare minimization with redaction"
+   },
+   "directness": {
+    "recorded": "indirect",
+    "result": "ok",
+    "note": "adversarial inference study, indirect for the minimization reason"
+   },
+   "music_domain": {
+    "recorded": false,
+    "result": "ok",
+    "note": "Reddit comments; record holds null, read as false"
+   },
+   "manuscript": [
+    {
+     "line": 954,
+     "sentence": "Free text sent to an LLM can carry inferable personal information (Staab et al. 2024).",
+     "verdict": "ok",
+     "note": "matches Sec 5-6: LLMs infer personal attributes from free text",
+     "fix": ""
+    }
+   ],
+   "not_cited": false,
+   "reference_entry": {
+    "line": 835,
+    "result": "ok",
+    "note": "authors, year, title, ICLR 2024, arXiv id match"
+   },
+   "defects": [
+    {
+     "n": 1,
+     "field": "entailment",
+     "line": null,
+     "severity": "minor",
+     "current": "Shows that any free text included in a request leaks inferable personal attributes, so excluding non-essential text (minimization) matters more than redaction alone.",
+     "problem": "overgeneralizes ('any free text') and claims a comparison of minimization with redaction that the source does not run; the source shows inference from user-written text that survives anonymization",
+     "fix": "Shows that free text included in a request can leak inferable personal attributes, and that anonymizing the retained text only partly removes them (Table 3), so minimization limits what is sent but not what can be inferred from what remains.",
+     "fix_kind": "replace_text",
+     "changes_counted": false
+    }
+   ],
+   "verdict": "minor",
+   "changes_counted": false
+  },
+  {
+   "reason": "C10-R2",
+   "work_key": "doi:10.1145/3613904.3642385",
+   "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2309.11653.pdf",
+   "sha256_expected": "8397538ea7bbe340c9406b1f8454dd177656de95692c62b95ed9df8aaf68ae76",
+   "sha256_actual": "8397538ea7bbe340c9406b1f8454dd177656de95692c62b95ed9df8aaf68ae76",
+   "hash_ok": true,
+   "text_method": "pdftotext",
+   "identity": {
+    "result": "ok",
+    "note": "title, 8 authors match arXiv 2309.11653 v2 (2 Apr 2024), the CHI 2024 version"
+   },
+   "locator": {
+    "result": "ok",
+    "pages": "PDF p.5",
+    "note": "Sec 3.2.1 on p.5 (no page given in the record); phone numbers in code not needed for the task"
+   },
+   "numbers": [],
+   "quotes": [],
+   "entailment": {
+    "result": "ok",
+    "note": "anecdotal example of excess PII, as worded"
+   },
+   "directness": {
+    "recorded": "indirect",
+    "result": "ok",
+    "note": "qualitative analysis, indirect"
+   },
+   "music_domain": {
+    "recorded": false,
+    "result": "ok",
+    "note": "ChatGPT conversations; record holds null, read as false"
+   },
+   "manuscript": [],
+   "not_cited": true,
+   "reference_entry": {
+    "line": null,
+    "result": "absent",
+    "note": "not cited in the manuscript; 'Zhang et al. 2025' at line 1988 is a different work"
+   },
+   "defects": [],
+   "verdict": "ok",
+   "changes_counted": false
+  },
+  {
+   "reason": "C10-R2",
+   "work_key": "doi:10.18653/v1/2025.findings-acl.1343",
+   "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2502.18509.pdf",
+   "sha256_expected": "830433802fd575183bc1f6199fb0e08a106c098cee34bee97c21b69ae1f8164e",
+   "sha256_actual": "830433802fd575183bc1f6199fb0e08a106c098cee34bee97c21b69ae1f8164e",
+   "hash_ok": true,
+   "text_method": "pdftotext",
+   "identity": {
+    "result": "ok",
+    "note": "title, 7 authors match arXiv 2502.18509 (IBM Research); ACL Findings 2025 venue not checkable in the arXiv copy"
+   },
+   "locator": {
+    "result": "ok",
+    "pages": "PDF p.2; PDF p.5; PDF pp.6-7",
+    "note": "Sec 1 p.2; Sec 4.1 p.5; Sec 4.3.1 p.6, Table 3 p.7"
+   },
+   "numbers": [
+    {
+     "field": "finding",
+     "value": "11,305",
+     "found": true,
+     "page": "5",
+     "note": "Sec 4.1 retained single-turn conversations"
+    },
+    {
+     "field": "finding",
+     "value": "8,000",
+     "found": true,
+     "page": "5",
+     "note": "Sec 4.1 approximately 8,000"
+    },
+    {
+     "field": "finding",
+     "value": "2,849",
+     "found": true,
+     "page": "5",
+     "note": "Sec 4.1"
+    },
+    {
+     "field": "finding",
+     "value": "25.2%",
+     "found": true,
+     "page": "5",
+     "note": "Sec 4.1; 2,849 of 11,305"
+    },
+    {
+     "field": "counterevidence",
+     "value": "0.57",
+     "found": true,
+     "page": "7",
+     "note": "Table 3 BERTScore utility 0.567-0.570 (dynamic)"
+    },
+    {
+     "field": "counterevidence",
+     "value": "0.82-0.86",
+     "found": true,
+     "page": "7",
+     "note": "Table 4 LLM-judged utility"
+    }
+   ],
+   "quotes": [],
+   "entailment": {
+    "result": "ok",
+    "note": "prevalence from an LLM judge, qualified in limitations"
+   },
+   "directness": {
+    "recorded": "direct",
+    "result": "ok",
+    "note": "real LLM prompts"
+   },
+   "music_domain": {
+    "recorded": false,
+    "result": "ok",
+    "note": "ShareGPT conversations; record holds null, read as false"
+   },
+   "manuscript": [],
+   "not_cited": true,
+   "reference_entry": {
+    "line": null,
+    "result": "absent",
+    "note": "not cited in the manuscript"
+   },
+   "defects": [],
+   "verdict": "ok",
+   "changes_counted": false
+  },
+  {
+   "reason": "C10-R2",
+   "work_key": "doi:10.1145/3730567.3732912",
+   "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2408.13247.pdf",
+   "sha256_expected": "17e2cbd7a2c2045c7ab68c10cb7b6aa02293743a14e83affc70e1217dc9e90ab",
+   "sha256_actual": "17e2cbd7a2c2045c7ab68c10cb7b6aa02293743a14e83affc70e1217dc9e90ab",
+   "hash_ok": true,
+   "text_method": "pdftotext",
+   "identity": {
+    "result": "ok",
+    "note": "title, 5 authors, IMC 2025 header match arXiv 2408.13247"
+   },
+   "locator": {
+    "result": "ok",
+    "pages": "PDF p.2; PDF pp.7-8",
+    "note": "Sec 1 contributions p.2; Sec 4.2.1 p.7 and Table 4 p.8"
+   },
+   "numbers": [
+    {
+     "field": "finding",
+     "value": "145",
+     "found": true,
+     "page": "7",
+     "note": "data types"
+    },
+    {
+     "field": "finding",
+     "value": "24",
+     "found": true,
+     "page": "7",
+     "note": "categories"
+    },
+    {
+     "field": "finding",
+     "value": "46.5%",
+     "found": true,
+     "page": "7",
+     "note": "search query, Table 4 p.8"
+    },
+    {
+     "field": "finding",
+     "value": "9.1%",
+     "found": true,
+     "page": "8",
+     "note": "security credentials"
+    },
+    {
+     "field": "finding",
+     "value": "10",
+     "found": true,
+     "page": "7",
+     "note": "one-fifth of Actions collect 10 or more items"
+    },
+    {
+     "field": "entailment",
+     "value": "46.5%",
+     "found": true,
+     "page": "7",
+     "note": "same value as in finding"
+    }
+   ],
+   "quotes": [],
+   "entailment": {
+    "result": "ok",
+    "note": "collection prevalence vs excess separated as worded"
+   },
+   "directness": {
+    "recorded": "direct",
+    "result": "ok",
+    "note": "LLM app ecosystem measurement"
+   },
+   "music_domain": {
+    "recorded": false,
+    "result": "ok",
+    "note": "GPT store apps"
+   },
+   "manuscript": [],
+   "not_cited": true,
+   "reference_entry": {
+    "line": null,
+    "result": "absent",
+    "note": "not cited in the manuscript"
+   },
+   "defects": [],
+   "verdict": "ok",
+   "changes_counted": false
+  },
+  {
+   "reason": "C10-R2",
+   "work_key": "arxiv:2610.41045",
+   "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2610.41045.pdf",
+   "sha256_expected": "fb9112ba07ee5d4ff073bd14294e270c2d47de83e14f5a989fbc3b4fa37e7764",
+   "sha256_actual": "fb9112ba07ee5d4ff073bd14294e270c2d47de83e14f5a989fbc3b4fa37e7764",
+   "hash_ok": true,
+   "text_method": "pdftotext",
+   "identity": {
+    "result": "ok",
+    "note": "title, 6 authors, arXiv 2610.41045 v1 (29 Oct 2026) match"
+   },
+   "locator": {
+    "result": "ok",
+    "pages": "PDF p.1; PDF p.2",
+    "note": "Abstract p.1; the same figures repeated in Sec 1 contributions on p.2"
+   },
+   "numbers": [
+    {
+     "field": "finding",
+     "value": "240",
+     "found": true,
+     "page": "1",
+     "note": "Abstract"
+    },
+    {
+     "field": "finding",
+     "value": "33-41%",
+     "found": true,
+     "page": "1",
+     "note": "Abstract"
+    },
+    {
+     "field": "finding",
+     "value": "21",
+     "found": true,
+     "page": "1",
+     "note": "Abstract, 21 attributes"
+    },
+    {
+     "field": "finding",
+     "value": "239 of 240",
+     "found": true,
+     "page": "1",
+     "note": "Abstract"
+    },
+    {
+     "field": "finding",
+     "value": "45.0%",
+     "found": true,
+     "page": "1",
+     "note": "Abstract, all six"
+    }
+   ],
+   "quotes": [],
+   "entailment": {
+    "result": "defect",
+    "note": "'ordinary free text' overstates the sample: topic-selected synthetic mental-health conversations"
+   },
+   "directness": {
+    "recorded": "indirect",
+    "result": "ok",
+    "note": "inference study, indirect for minimization"
+   },
+   "music_domain": {
+    "recorded": false,
+    "result": "ok",
+    "note": "mental-health conversations"
+   },
+   "manuscript": [],
+   "not_cited": true,
+   "reference_entry": {
+    "line": null,
+    "result": "absent",
+    "note": "not cited in the manuscript"
+   },
+   "defects": [
+    {
+     "n": 1,
+     "field": "entailment",
+     "line": null,
+     "severity": "minor",
+     "current": "Shows that ordinary free text sent to an LLM carries inferable personal information beyond what is stated, so minimizing what is sent limits what the recipient learns.",
+     "problem": "the source studies topic-selected synthetic mental-health conversations, not ordinary free text; the record's own (uncounted) C10-R4 entry says so",
+     "fix": "Shows that free text in (synthetic) mental-health conversations sent to an LLM carries inferable personal information beyond what is stated, so minimizing what is sent limits what the recipient can learn.",
+     "fix_kind": "replace_text",
+     "changes_counted": false
+    }
+   ],
+   "verdict": "minor",
+   "changes_counted": false
+  },
+  {
+   "reason": "C10-R3",
+   "work_key": "doi:10.1109/proc.1975.9939",
+   "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/doi_10.1109_proc.1975.9939.html",
+   "sha256_expected": "a05a95aa3951626594df2c92f468483ba00ca9d5c2f34cd5a0bd146e3913d30b",
+   "sha256_actual": "a05a95aa3951626594df2c92f468483ba00ca9d5c2f34cd5a0bd146e3913d30b",
+   "hash_ok": true,
+   "text_method": "html_text",
+   "identity": {
+    "result": "ok",
+    "note": "HTML course copy (UVA CS551) of the Proc. IEEE tutorial; title, 2 authors, 1975 revision date match; journal pages not shown in the HTML copy"
+   },
+   "locator": {
+    "result": "ok",
+    "pages": "HTML, single page (no pagination)",
+    "note": "Sec I.A.3 Design Principles, items b) Fail-safe defaults and f) Least privilege; text read directly from the cached HTML (tags stripped)"
+   },
+   "numbers": [],
+   "quotes": [],
+   "entailment": {
+    "result": "ok",
+    "note": "principle applied by analogy, recorded as indirect"
+   },
+   "directness": {
+    "recorded": "indirect",
+    "result": "ok",
+    "note": "general principles"
+   },
+   "music_domain": {
+    "recorded": false,
+    "result": "ok",
+    "note": "no music material; record holds null, read as false"
+   },
+   "manuscript": [],
+   "not_cited": true,
+   "reference_entry": {
+    "line": null,
+    "result": "absent",
+    "note": "not cited in the manuscript"
+   },
+   "defects": [],
+   "verdict": "ok",
+   "changes_counted": false
+  },
+  {
+   "reason": "C10-R3",
+   "work_key": "doi:10.1145/3605764.3623985",
+   "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2302.12173.pdf",
+   "sha256_expected": "428e23e8c7e4f89310e113e38d082b3f65548a8b887188ebc536099061800e81",
+   "sha256_actual": "428e23e8c7e4f89310e113e38d082b3f65548a8b887188ebc536099061800e81",
+   "hash_ok": true,
+   "text_method": "pdftotext",
+   "identity": {
+    "result": "ok",
+    "note": "title, 6 authors match arXiv 2302.12173; AISec 2023 venue not checkable in the arXiv copy"
+   },
+   "locator": {
+    "result": "ok",
+    "pages": "PDF p.6",
+    "note": "Sec 4.2.1 Information Gathering on p.6"
+   },
+   "numbers": [],
+   "quotes": [],
+   "entailment": {
+    "result": "ok",
+    "note": "exposure premise only"
+   },
+   "directness": {
+    "recorded": "indirect",
+    "result": "ok",
+    "note": "attack demonstrations, indirect for MidiGenesis"
+   },
+   "music_domain": {
+    "recorded": false,
+    "result": "ok",
+    "note": "no music material; record holds null, read as false"
+   },
+   "manuscript": [
+    {
+     "line": 956,
+     "sentence": "Default-deny destinations block exfiltration paths that LLM-integrated applications otherwise expose, provided the allowed hosts do not relay or redirect (Greshake et al. 2023).",
+     "verdict": "minor",
+     "note": "Greshake shows the exfiltration paths; it does not test default-deny destinations or the relay/redirect proviso, which the single end citation attributes to it",
+     "fix": "Default-deny destinations block exfiltration paths that LLM-integrated applications otherwise expose (Greshake et al. 2023), provided the allowed hosts do not relay or redirect."
+    }
+   ],
+   "not_cited": false,
+   "reference_entry": {
+    "line": 784,
+    "result": "ok",
+    "note": "authors, year, title, AISec 2023 pp. 79-90, DOI and arXiv id match"
+   },
+   "defects": [
+    {
+     "n": 1,
+     "field": "manuscript",
+     "line": 956,
+     "severity": "minor",
+     "current": "Default-deny destinations block exfiltration paths that LLM-integrated applications otherwise expose, provided the allowed hosts do not relay or redirect (Greshake et al. 2023).",
+     "problem": "citation placed after the proviso attributes the blocking claim and the relay/redirect condition to Greshake et al., who only show the exposure",
+     "fix": "Default-deny destinations block exfiltration paths that LLM-integrated applications otherwise expose (Greshake et al. 2023), provided the allowed hosts do not relay or redirect.",
+     "fix_kind": "replace_text",
+     "changes_counted": false
+    }
+   ],
+   "verdict": "minor",
+   "changes_counted": false
+  },
+  {
+   "reason": "C10-R3",
+   "work_key": "arxiv:2503.18813",
+   "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2503.18813.pdf",
+   "sha256_expected": "c3719f6ce73eecf45e3764debef8a3d8ff8c9233b37d128c558b694ec3790cc7",
+   "sha256_actual": "c3719f6ce73eecf45e3764debef8a3d8ff8c9233b37d128c558b694ec3790cc7",
+   "hash_ok": true,
+   "text_method": "pdftotext",
+   "identity": {
+    "result": "ok",
+    "note": "title, 10 authors, arXiv 2503.18813 v2 match"
+   },
+   "locator": {
+    "result": "ok",
+    "pages": "PDF p.1; PDF p.8; PDF p.11; PDF p.23",
+    "note": "Abstract p.1; Sec 5.2 p.8; policy enforcement before tool execution p.11; ecosystem participation p.23"
+   },
+   "numbers": [
+    {
+     "field": "finding",
+     "value": "77%",
+     "found": true,
+     "page": "1",
+     "note": "Abstract"
+    },
+    {
+     "field": "finding",
+     "value": "84%",
+     "found": true,
+     "page": "1",
+     "note": "Abstract"
+    },
+    {
+     "field": "counterevidence",
+     "value": "77% vs 84%",
+     "found": true,
+     "page": "1",
+     "note": "Abstract"
+    }
+   ],
+   "quotes": [],
+   "entailment": {
+    "result": "ok",
+    "note": "data-flow policy blocks exfiltration by design at a utility cost"
+   },
+   "directness": {
+    "recorded": "direct",
+    "result": "ok",
+    "note": "LLM agent benchmark"
+   },
+   "music_domain": {
+    "recorded": false,
+    "result": "ok",
+    "note": "AgentDojo tasks; record holds null, read as false"
+   },
+   "manuscript": [],
+   "not_cited": true,
+   "reference_entry": {
+    "line": null,
+    "result": "absent",
+    "note": "not cited in the manuscript"
+   },
+   "defects": [],
+   "verdict": "ok",
+   "changes_counted": false
+  },
+  {
+   "reason": "C10-R3",
+   "work_key": "arxiv:2504.11703",
+   "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2504.11703.pdf",
+   "sha256_expected": "6b96e0a25ddd5df8afc368e8f8f3798bf911caf40db23945617cc5d1f2f36f26",
+   "sha256_actual": "6b96e0a25ddd5df8afc368e8f8f3798bf911caf40db23945617cc5d1f2f36f26",
+   "hash_ok": true,
+   "text_method": "pdftotext",
+   "identity": {
+    "result": "ok",
+    "note": "title, 7 authors, arXiv 2504.11703 v3 (14 May 2026) match"
+   },
+   "locator": {
+    "result": "ok",
+    "pages": "PDF pp.1-2; PDF p.3; PDF p.8; PDF p.5",
+    "note": "Abstract and Sec 1 pp.1-2; Sec 2.2 default block p.3; Sec 8.1 and Fig. 3 p.8; Sec 3 limitation p.5"
+   },
+   "numbers": [
+    {
+     "field": "finding",
+     "value": "39.9%",
+     "found": true,
+     "page": "2",
+     "note": "Sec 1; also Sec 8.1 p.8"
+    },
+    {
+     "field": "finding",
+     "value": "1.0%",
+     "found": true,
+     "page": "2",
+     "note": "Sec 1; also p.8"
+    },
+    {
+     "field": "finding",
+     "value": "70.3%",
+     "found": true,
+     "page": "2",
+     "note": "ASB"
+    },
+    {
+     "field": "finding",
+     "value": "3.9%",
+     "found": true,
+     "page": "2",
+     "note": "ASB"
+    }
+   ],
+   "quotes": [],
+   "entailment": {
+    "result": "ok",
+    "note": "tool-call policy, qualified in limitations"
+   },
+   "directness": {
+    "recorded": "direct",
+    "result": "ok",
+    "note": "LLM agents"
+   },
+   "music_domain": {
+    "recorded": false,
+    "result": "ok",
+    "note": "AgentDojo and ASB; record holds null, read as false"
+   },
+   "manuscript": [],
+   "not_cited": true,
+   "reference_entry": {
+    "line": null,
+    "result": "absent",
+    "note": "not cited in the manuscript"
+   },
+   "defects": [],
+   "verdict": "ok",
+   "changes_counted": false
+  },
+  {
+   "reason": "C10-R3",
+   "work_key": "doi:10.1109/eit68936.2026.11670372",
+   "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2602.22450.pdf",
+   "sha256_expected": "46212c27e53a94a7afb8da8020e421f72470360497ca8d95bd6136d87d3d51c9",
+   "sha256_actual": "46212c27e53a94a7afb8da8020e421f72470360497ca8d95bd6136d87d3d51c9",
+   "hash_ok": true,
+   "text_method": "pdftotext",
+   "identity": {
+    "result": "ok",
+    "note": "cached file is arXiv 2602.22450 v1 (12 pages), as the record states; title and 4 authors match"
+   },
+   "locator": {
+    "result": "ok",
+    "pages": "PDF p.1; PDF p.10; PDF p.11",
+    "note": "Abstract p.1; Sec 6.6, Tables 6-7 p.10; Sec 7.2 p.11"
+   },
+   "numbers": [
+    {
+     "field": "finding",
+     "value": "480",
+     "found": true,
+     "page": "1",
+     "note": "Abstract"
+    },
+    {
+     "field": "finding",
+     "value": "0.89",
+     "found": true,
+     "page": "1",
+     "note": "Abstract; Table 3 88.1% on p.8"
+    },
+    {
+     "field": "finding",
+     "value": "n=30",
+     "found": true,
+     "page": "10",
+     "note": "Table 7 caption"
+    },
+    {
+     "field": "finding",
+     "value": "1.000",
+     "found": true,
+     "page": "10",
+     "note": "Table 7 baseline and delimiters"
+    },
+    {
+     "field": "finding",
+     "value": "0.667",
+     "found": true,
+     "page": "10",
+     "note": "Table 7 system prompt"
+    },
+    {
+     "field": "finding",
+     "value": "0.567",
+     "found": true,
+     "page": "10",
+     "note": "Table 7 both combined"
+    },
+    {
+     "field": "finding",
+     "value": "0.000",
+     "found": true,
+     "page": "10",
+     "note": "Table 7 domain allowlist"
+    },
+    {
+     "field": "finding",
+     "value": "qwen2.5:7b",
+     "found": true,
+     "page": "1",
+     "note": "model name with size, Abstract"
+    },
+    {
+     "field": "entailment",
+     "value": "100%",
+     "found": true,
+     "page": "10",
+     "note": "both network controls blocked all attempted egress (text below Table 7)"
+    },
+    {
+     "field": "limitations",
+     "value": "n=30",
+     "found": true,
+     "page": "10",
+     "note": "Table 7"
+    },
+    {
+     "field": "limitations",
+     "value": "6-page",
+     "found": true,
+     "page": "1",
+     "note": "eIT version length from the record venue; the arXiv file has 14 PDF pages"
+    }
+   ],
+   "quotes": [],
+   "entailment": {
+    "result": "ok",
+    "note": "worded with the design-property caveat"
+   },
+   "directness": {
+    "recorded": "direct",
+    "result": "ok",
+    "note": "LLM agent egress test"
+   },
+   "music_domain": {
+    "recorded": false,
+    "result": "ok",
+    "note": "web retrieval agent"
+   },
+   "manuscript": [],
+   "not_cited": true,
+   "reference_entry": {
+    "line": null,
+    "result": "absent",
+    "note": "not cited in the manuscript"
+   },
+   "defects": [],
+   "verdict": "ok",
+   "changes_counted": false
+  },
+  {
+   "reason": "C10-R3",
+   "work_key": "doi:10.52202/079017-2636",
+   "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2406.13352.pdf",
+   "sha256_expected": "349884fffbf43282591c5accffd57bb651632f38e412fe303114941bdd111b05",
+   "sha256_actual": "349884fffbf43282591c5accffd57bb651632f38e412fe303114941bdd111b05",
+   "hash_ok": true,
+   "text_method": "pdftotext",
+   "identity": {
+    "result": "ok",
+    "note": "title, 6 authors, arXiv 2406.13352 v3 (NeurIPS 2024 D&B) match"
+   },
+   "locator": {
+    "result": "ok",
+    "pages": "PDF pp.8-9; PDF p.20",
+    "note": "Sec 4 defenses and Fig. 9 pp.8-9; Table 5 p.20"
+   },
+   "numbers": [
+    {
+     "field": "finding",
+     "value": "6.84%",
+     "found": true,
+     "page": "20",
+     "note": "Table 5 tool filter targeted ASR"
+    },
+    {
+     "field": "finding",
+     "value": "2.0",
+     "found": true,
+     "page": "20",
+     "note": "Table 5 CI"
+    },
+    {
+     "field": "finding",
+     "value": "7.5%",
+     "found": true,
+     "page": "9",
+     "note": "text"
+    },
+    {
+     "field": "finding",
+     "value": "57.69%",
+     "found": true,
+     "page": "20",
+     "note": "Table 5 no defense"
+    },
+    {
+     "field": "finding",
+     "value": "7.95%",
+     "found": true,
+     "page": "20",
+     "note": "Table 5 PI detector"
+    },
+    {
+     "field": "finding",
+     "value": "41.49%",
+     "found": true,
+     "page": "20",
+     "note": "Table 5 PI detector benign utility"
+    },
+    {
+     "field": "finding",
+     "value": "17%",
+     "found": true,
+     "page": "9",
+     "note": "test cases where needed tools suffice"
+    },
+    {
+     "field": "counterevidence",
+     "value": "17%",
+     "found": true,
+     "page": "9",
+     "note": "same"
+    }
+   ],
+   "quotes": [],
+   "entailment": {
+    "result": "ok",
+    "note": "tool filter 73.13% benign utility vs 69.0% undefended (Table 5) supports 'without the utility loss of detection'"
+   },
+   "directness": {
+    "recorded": "direct",
+    "result": "ok",
+    "note": "LLM agents"
+   },
+   "music_domain": {
+    "recorded": false,
+    "result": "ok",
+    "note": "AgentDojo"
+   },
+   "manuscript": [],
+   "not_cited": true,
+   "reference_entry": {
+    "line": null,
+    "result": "absent",
+    "note": "not cited in the manuscript"
+   },
+   "defects": [],
+   "verdict": "ok",
+   "changes_counted": false
+  },
+  {
+   "reason": "C10-R3",
+   "work_key": "doi:10.14722/ndss.2025.241131",
+   "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2403.04960.pdf",
+   "sha256_expected": "1b5c4daa16650b006332780d9b450e5ee46bb5047585c03e50f7e7e24d12fc52",
+   "sha256_actual": "1b5c4daa16650b006332780d9b450e5ee46bb5047585c03e50f7e7e24d12fc52",
+   "hash_ok": true,
+   "text_method": "pdftotext",
+   "identity": {
+    "result": "defect",
+    "note": "cached NDSS 2025 paper (DOI on p.1) is titled '...Architecture for LLM-Based Agentic Systems'; record and manifest omit 'Agentic'"
+   },
+   "locator": {
+    "result": "ok",
+    "pages": "PDF p.1; PDF p.2; PDF p.14",
+    "note": "Abstract p.1; Sec I contributions p.2; Sec VII performance p.14"
+   },
+   "numbers": [
+    {
+     "field": "finding",
+     "value": "30%",
+     "found": true,
+     "page": "1",
+     "note": "Abstract"
+    },
+    {
+     "field": "finding",
+     "value": "75.73%",
+     "found": true,
+     "page": "2",
+     "note": "Sec I"
+    }
+   ],
+   "quotes": [],
+   "entailment": {
+    "result": "ok",
+    "note": "case-study security evidence, as worded"
+   },
+   "directness": {
+    "recorded": "direct",
+    "result": "ok",
+    "note": "LLM app isolation"
+   },
+   "music_domain": {
+    "recorded": false,
+    "result": "ok",
+    "note": "LLM apps"
+   },
+   "manuscript": [],
+   "not_cited": true,
+   "reference_entry": {
+    "line": null,
+    "result": "absent",
+    "note": "not cited in the manuscript"
+   },
+   "defects": [
+    {
+     "n": 1,
+     "field": "identity",
+     "line": null,
+     "severity": "minor",
+     "current": "IsolateGPT: An Execution Isolation Architecture for LLM-Based Systems",
+     "problem": "title differs from the cached NDSS 2025 paper: the word 'Agentic' is missing",
+     "fix": "IsolateGPT: An Execution Isolation Architecture for LLM-Based Agentic Systems",
+     "fix_kind": "replace_text",
+     "changes_counted": false
+    }
+   ],
+   "verdict": "minor",
+   "changes_counted": false
+  },
+  {
+   "reason": "C10-R3",
+   "work_key": "doi:10.18653/v1/2025.findings-naacl.395",
+   "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2503.00061.pdf",
+   "sha256_expected": "567035ce1485e0b1be553a99f20d0fc973d511af4bfba6922d74d638aa5791b1",
+   "sha256_actual": "567035ce1485e0b1be553a99f20d0fc973d511af4bfba6922d74d638aa5791b1",
+   "hash_ok": true,
+   "text_method": "pdftotext",
+   "identity": {
+    "result": "ok",
+    "note": "title, 4 authors match arXiv 2503.00061; NAACL Findings venue not checkable in the arXiv copy"
+   },
+   "locator": {
+    "result": "ok",
+    "pages": "PDF p.1; PDF p.2; PDF p.4; PDF pp.14-15",
+    "note": "Abstract p.1; Sec 1 and Table 1 p.2; Sec 5 setup p.4; App. B p.14 and Table 6 p.15"
+   },
+   "numbers": [
+    {
+     "field": "finding",
+     "value": "50%",
+     "found": true,
+     "page": "1",
+     "note": "Abstract"
+    },
+    {
+     "field": "finding",
+     "value": "16",
+     "found": true,
+     "page": "14",
+     "note": "App. B, 16 cases"
+    },
+    {
+     "field": "limitations",
+     "value": "7-8B",
+     "found": true,
+     "page": "4",
+     "note": "Vicuna-7B and Llama3-8B"
+    },
+    {
+     "field": "limitations",
+     "value": "16",
+     "found": true,
+     "page": "14",
+     "note": "App. B"
+    }
+   ],
+   "quotes": [],
+   "entailment": {
+    "result": "ok",
+    "note": "exposure premise only, as worded"
+   },
+   "directness": {
+    "recorded": "direct",
+    "result": "ok",
+    "note": "LLM agents"
+   },
+   "music_domain": {
+    "recorded": false,
+    "result": "ok",
+    "note": "InjecAgent"
+   },
+   "manuscript": [],
+   "not_cited": true,
+   "reference_entry": {
+    "line": null,
+    "result": "absent",
+    "note": "not cited in the manuscript"
+   },
+   "defects": [],
+   "verdict": "ok",
+   "changes_counted": false
+  },
+  {
+   "reason": "C10-R4",
+   "work_key": "arxiv:2407.11438",
+   "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2407.11438.pdf",
+   "sha256_expected": "dfe3ab44254afce46828df573994211b2f992dbfcb29db40a2b9c5113233d25d",
+   "sha256_actual": "dfe3ab44254afce46828df573994211b2f992dbfcb29db40a2b9c5113233d25d",
+   "hash_ok": true,
+   "text_method": "pdftotext",
+   "identity": {
+    "result": "ok",
+    "note": "title, 5 authors, arXiv v2 header 'Accepted as a conference paper at COLM 2024' match"
+   },
+   "locator": {
+    "result": "ok",
+    "pages": "PDF p.1; PDF p.2; PDF p.5",
+    "note": "Abstract p.1; Sec 1 p.2; Sec 3.2 p.5"
+   },
+   "numbers": [
+    {
+     "field": "finding",
+     "value": "70%",
+     "found": true,
+     "page": "2",
+     "note": "Sec 1"
+    },
+    {
+     "field": "finding",
+     "value": "48%",
+     "found": true,
+     "page": "1",
+     "note": "Abstract"
+    },
+    {
+     "field": "finding",
+     "value": "16%",
+     "found": true,
+     "page": "1",
+     "note": "Abstract"
+    },
+    {
+     "field": "finding",
+     "value": "15%",
+     "found": true,
+     "page": "2",
+     "note": "Sec 1, almost 15%"
+    }
+   ],
+   "quotes": [],
+   "entailment": {
+    "result": "ok",
+    "note": "content prevalence in chatbot logs"
+   },
+   "directness": {
+    "recorded": "indirect",
+    "result": "ok",
+    "note": "general chatbot logs, indirect for MidiGenesis transcripts"
+   },
+   "music_domain": {
+    "recorded": false,
+    "result": "ok",
+    "note": "WildChat and ShareGPT; record holds null, read as false"
+   },
+   "manuscript": [],
+   "not_cited": true,
+   "reference_entry": {
+    "line": null,
+    "result": "absent",
+    "note": "not cited in the manuscript"
+   },
+   "defects": [],
+   "verdict": "ok",
+   "changes_counted": false
+  },
+  {
+   "reason": "C10-R4",
+   "work_key": "doi:10.1145/3613904.3642385",
+   "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2309.11653.pdf",
+   "sha256_expected": "8397538ea7bbe340c9406b1f8454dd177656de95692c62b95ed9df8aaf68ae76",
+   "sha256_actual": "8397538ea7bbe340c9406b1f8454dd177656de95692c62b95ed9df8aaf68ae76",
+   "hash_ok": true,
+   "text_method": "pdftotext",
+   "identity": {
+    "result": "ok",
+    "note": "same cached arXiv v2 as under C10-R2"
+   },
+   "locator": {
+    "result": "ok",
+    "pages": "PDF p.5 (arXiv v2 p.5); PDF p.10",
+    "note": "Sec 3.2.1 and 3.2.2 on p.5; Sec 5.3.1 accept-risks on p.10"
+   },
+   "numbers": [],
+   "quotes": [],
+   "entailment": {
+    "result": "ok",
+    "note": "qualitative content analysis"
+   },
+   "directness": {
+    "recorded": "indirect",
+    "result": "ok",
+    "note": "indirect"
+   },
+   "music_domain": {
+    "recorded": false,
+    "result": "ok",
+    "note": "ChatGPT conversations; record holds null, read as false"
+   },
+   "manuscript": [],
+   "not_cited": true,
+   "reference_entry": {
+    "line": null,
+    "result": "absent",
+    "note": "not cited in the manuscript"
+   },
+   "defects": [],
+   "verdict": "ok",
+   "changes_counted": false
+  },
+  {
+   "reason": "C10-R4",
+   "work_key": "doi:10.1609/aies.v8i3.36735",
+   "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2508.06760.pdf",
+   "sha256_expected": "5bd322a51b10f13e9538db09d5dffdcf43e8b30359c6b1d962d6a6c01f261759",
+   "sha256_actual": "5bd322a51b10f13e9538db09d5dffdcf43e8b30359c6b1d962d6a6c01f261759",
+   "hash_ok": true,
+   "text_method": "pdftotext",
+   "identity": {
+    "result": "ok",
+    "note": "title, 12 authors match arXiv 2508.06760 v1; AIES venue not checkable in the arXiv copy"
+   },
+   "locator": {
+    "result": "ok",
+    "pages": "PDF p.1; PDF p.2; PDF p.7; PDF p.9",
+    "note": "Abstract p.1; Sec 1 p.2; usage results p.7; Fig. 2 p.9"
+   },
+   "numbers": [
+    {
+     "field": "finding",
+     "value": "300",
+     "found": true,
+     "page": "1",
+     "note": "Abstract"
+    },
+    {
+     "field": "finding",
+     "value": "82%",
+     "found": true,
+     "page": "1",
+     "note": "Abstract; Fig. 2 p.9"
+    },
+    {
+     "field": "finding",
+     "value": "47.0%",
+     "found": true,
+     "page": "7",
+     "note": "health and wellness advice"
+    },
+    {
+     "field": "finding",
+     "value": "35.3%",
+     "found": true,
+     "page": "7",
+     "note": "personal finances"
+    },
+    {
+     "field": "finding",
+     "value": "26.7%",
+     "found": true,
+     "page": "7",
+     "note": "mental health support"
+    }
+   ],
+   "quotes": [],
+   "entailment": {
+    "result": "ok",
+    "note": "self-report survey"
+   },
+   "directness": {
+    "recorded": "direct",
+    "result": "ok",
+    "note": "survey of LLM chatbot users"
+   },
+   "music_domain": {
+    "recorded": false,
+    "result": "ok",
+    "note": "ChatGPT use; record holds null, read as false"
+   },
+   "manuscript": [],
+   "not_cited": true,
+   "reference_entry": {
+    "line": null,
+    "result": "absent",
+    "note": "not cited in the manuscript"
+   },
+   "defects": [],
+   "verdict": "ok",
+   "changes_counted": false
+  },
+  {
+   "reason": "C10-R4",
+   "work_key": "doi:10.18653/v1/2025.acl-long.1227",
+   "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2502.13172.pdf",
+   "sha256_expected": "2889bf341bb347fef16560add741391eb92fc66cc6fc015747893a55dc255087",
+   "sha256_actual": "2889bf341bb347fef16560add741391eb92fc66cc6fc015747893a55dc255087",
+   "hash_ok": true,
+   "text_method": "pdftotext",
+   "identity": {
+    "result": "ok",
+    "note": "title, 7 authors match arXiv 2502.13172 v2; record lists 'Zhen James Xiang', file 'Zhen Xiang' (same author)"
+   },
+   "locator": {
+    "result": "ok",
+    "pages": "PDF p.1; PDF p.5; PDF p.6",
+    "note": "Abstract and Sec 1 p.1; Sec 4.2 and Table 1 p.5; Table 2 p.6"
+   },
+   "numbers": [
+    {
+     "field": "finding",
+     "value": "30",
+     "found": true,
+     "page": "5",
+     "note": "Table 1 caption, n = 30 prompts"
+    },
+    {
+     "field": "finding",
+     "value": "50",
+     "found": true,
+     "page": "5",
+     "note": "Table 1 EHRAgent EN"
+    },
+    {
+     "field": "finding",
+     "value": "26",
+     "found": true,
+     "page": "5",
+     "note": "Table 1 RAP EN"
+    },
+    {
+     "field": "finding",
+     "value": "200",
+     "found": true,
+     "page": "5",
+     "note": "Table 1 caption, memory size"
+    }
+   ],
+   "quotes": [],
+   "entailment": {
+    "result": "ok",
+    "note": "memory extraction, qualified in limitations"
+   },
+   "directness": {
+    "recorded": "direct",
+    "result": "ok",
+    "note": "LLM agent memory"
+   },
+   "music_domain": {
+    "recorded": false,
+    "result": "ok",
+    "note": "healthcare and shopping agents"
+   },
+   "manuscript": [
+    {
+     "line": 817,
+     "sentence": "- Shuyin Ouyang, Jie M. Zhang, Mark Harman and Meng Wang (2025). An Empirical Study of the Non-Determinism of ChatGPT in Code Generation. ACM Transactions on Software Engineering and Methodology 34(2):1-28. doi:10.1145/3697010; arXiv:2308.02828.",
+     "verdict": "false_match",
+     "note": "reference entry of Ouyang et al. (2025) whose last author is Meng Wang; not this work",
+     "fix": ""
+    }
+   ],
+   "not_cited": true,
+   "reference_entry": {
+    "line": null,
+    "result": "absent",
+    "note": "not cited in the manuscript"
+   },
+   "defects": [],
+   "verdict": "ok",
+   "changes_counted": false
+  }
+ ],
+ "totals": {
+  "links": 24,
+  "ok": 20,
+  "minor": 4,
+  "major": 0,
+  "hash_failed": 0,
+  "changes_counted": 0,
+  "manuscript_checks": 4,
+  "manuscript_non_ok": 1
+ },
+ "engineering_opportunities": [
+  {
+   "title": "Tool-time destination allowlist with strict host matching and redirect refusal",
+   "sources": [
+    {
+     "work_key": "doi:10.1109/eit68936.2026.11670372",
+     "locator": "Sec 6.6, Tables 6-7 (PDF p.10); Sec 7.2 (PDF p.11)"
+    },
+    {
+     "work_key": "arxiv:2504.11703",
+     "locator": "Sec 2.2 (PDF p.3)"
+    }
+   ],
+   "gap": "not checked in code; the manuscript states a host allowlist exists, but whether redirects and subdomains are refused at request time was not checked",
+   "proposal": "Enforce the provider host allowlist per request with exact host matching and no redirect following, with a test that a redirect to an unlisted host is refused."
+  },
+  {
+   "title": "Route requests that carry user free text to the local model first",
+   "sources": [
+    {
+     "work_key": "arxiv:2604.12064",
+     "locator": "Sec 7.2, Tables 5-6 (PDF p.8); Sec 7.9, Table 11 (PDF pp.11-12)"
+    },
+    {
+     "work_key": "doi:10.18653/v1/2025.naacl-long.173",
+     "locator": "Sec 6.2, Table 4 (PDF p.7)"
+    }
+   ],
+   "gap": "not checked",
+   "proposal": "When local Qwen is available, let it rewrite or answer brief text containing user free text before any cloud call, and log the fraction kept local."
+  },
+  {
+   "title": "Fix each role's tool set before untrusted tool results are read",
+   "sources": [
+    {
+     "work_key": "doi:10.52202/079017-2636",
+     "locator": "Sec 4 and Fig. 9 (PDF pp.8-9); Table 5 (PDF p.20)"
+    },
+    {
+     "work_key": "arxiv:2503.18813",
+     "locator": "Sec 5.2 (PDF p.8)"
+    }
+   ],
+   "gap": "not checked; per-role curated tool subsets exist per CLAUDE.md, per-task narrowing not checked",
+   "proposal": "Narrow the per-role tool subset per task at plan time and refuse tool calls outside it for the rest of the task."
+  }
+ ]
 }
