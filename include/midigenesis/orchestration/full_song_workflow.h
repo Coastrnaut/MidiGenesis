@@ -69,6 +69,9 @@ using ProviderFactory = std::function<std::unique_ptr<ai::ModelProvider>()>;
 
 struct FullSongOptions {
     WorkflowVariant variant = WorkflowVariant::Offline;
+    // Research mismatch item 12 (product route): the song the workflow composes. Unset = the MG-060 reference study
+    // (referenceStudyRequest(), unchanged behaviour). Used by `midigenesis_ws compose` and the MCP tool song.compose_draft.
+    std::optional<gen::ComposeRequest> request;
     ProviderFactory providers;      // PlanOnly / ToolUse: one provider per job
     bool providersAreMocks = true;  // carried into the report; real providers need an approved budget (MG-375 real gate)
     SharedBudgetLimits budget;      // shared by every worker and stage
@@ -98,6 +101,7 @@ struct FullSongReport {
     bool mock = false;
     std::string realRun = kRealRunStatus;
     std::vector<StageReport> stages;
+    std::string title;  // the composed song's title
     std::string finalBranch, finalRevision, finalHash;
     std::string critiqueStop;  // "" when no review stage
     std::size_t tracks = 0;

@@ -17,8 +17,9 @@ and the restore procedure are in the [workspace format guide](workspace-format.m
 | `midigenesis_ws validate DIR` | Database integrity, foreign keys, stored-object hashes, every version decodes | no |
 | `midigenesis_ws export DIR --out FILE [--branch B \| --revision R] [--format mid\|mgproj\|json] [--overwrite]` | Writes a copy of one version | no |
 | `midigenesis_ws command DIR --request FILE\|-` | Runs one `mg.workspace.command/1` request as you (the person) | only for write commands |
+| `midigenesis_ws compose DIR [--preset ID] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] [--title TEXT] [--rounds 0..3]` | Composes a full song offline with critique/revision rounds as draft proposals ([below](#composing-a-song-with-revision-rounds)) | draft branches only; main unchanged |
 
-Add `--json` to `create`, `info`, `history`, `validate` and `export` for one machine-readable document.
+Add `--json` to `create`, `info`, `history`, `validate`, `export` and `compose` for one machine-readable document.
 
 ## Safety rules
 
@@ -141,6 +142,31 @@ is a 4-track example.
 - Export writes only to the folder you name, never inside the workspace, never over an existing folder without
   `--overwrite`, and through a temporary folder so the target never holds a partial album.
 
+## Composing a song with revision rounds
+
+`midigenesis_ws compose DIR` runs the full-song workflow and its critique/revision loop offline, with the built-in
+engines only: no provider is contacted and nothing is spent. It composes in durable stages (plan skeleton, foundation:
+piano and lead tracks, rhythm section: bass and drums, orchestration: every other track), each stage in 8-bar windows on its own
+draft branch, then runs `--rounds` critique/revision rounds (0..3, default 1). Each round measures the draft with the
+critic's findings (metric values far from the song's own typical value, with their bars) and tries seeded
+regenerations of those regions; a round is kept only when the finding load (the sum of the findings' deviations) falls
+without adding findings, and every kept round is stored as a candidate on its own draft branch. The revision is
+deterministic seeded regeneration (generate and test), not a hand-written note repair.
+
+Without song options it composes the reference study (five minutes, seven tracks, D minor, 128 BPM). `--preset`,
+`--seed`, `--tempo`, `--key`, `--form` (a template id or `label:bars,...`) and `--title` choose another song.
+
+```
+midigenesis_ws compose out/song1 --preset pop --form intro:4,verse:8,chorus:8,outro:4 --seed 7 --rounds 2
+```
+
+The output (or `report` with `--json`, schema `mg.fullsong.report/1`) lists the stages with their draft branches, the
+critique stop reason, the size of the song and `provider_calls` 0; `proposal.branch` names the newest kept revision
+(the composed draft when no round was kept). The main branch is never written: listen with
+`midigenesis_ws export DIR --branch BRANCH --out song.mid` and approve the proposal in the studio to make it main.
+Like other write commands, `compose` needs the project lock (exit 7 when the studio holds it). Unknown options,
+`--rounds` outside 0..3, an unknown preset or a malformed key exit 2 with nothing written.
+
 ## Exit codes
 
 0 ok, 2 usage or unknown branch/version, 3 I/O (missing directory, not a workspace, cannot open or write),
@@ -151,6 +177,8 @@ locked, read-only, busy, no change, existing target, target inside the workspace
 
 `midigenesis_ws_mcp --workspace DIR [--grant-propose]` is a local stdio MCP server bound to one workspace. It offers
 the song tools from MG-331 (`song.info`, `song.read`, `song.history`, and `song.propose` only with
-`--grant-propose`). Without the grant it opens the workspace read-only and takes no lock; with it, it takes the lock
+`--grant-propose`) and `song.export`. With `--grant-propose` it also offers `song.compose_draft`, the assistant's form
+of `compose`: the same offline workflow and revision rounds, stored as draft candidates by the assistant, returning
+the proposal branch and hash (`provider_calls` is always 0). Without the grant it opens the workspace read-only and takes no lock; with it, it takes the lock
 (exit 7 when held). There is no tool that approves, merges, changes locks or writes the main branch: you approve
 proposals in the studio. The legacy `midigenesis_mcp` server is unchanged.

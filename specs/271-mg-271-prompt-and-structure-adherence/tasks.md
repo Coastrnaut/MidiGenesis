@@ -54,3 +54,11 @@ MVP = US1 section adherence with regions; then plan/compose conversion; then exc
 ## Follow-up (defect fix, 2026-12-03)
 
 - [X] T014 Research reported that `section.key_estimate` copied the whole composition and filtered only notes, so the Krumhansl-Schmuckler estimator's final-chord emphasis (bin of the song's last chord root x1.25) read the song's last chord for every section, and the estimate partly read the declared chord map. Fix: `estimateKey` gained `KeyEvidence::NotesOnly` (default unchanged); structure adherence keeps only the section's own chords and estimates from notes only; MG-084 `promptAdherence` reports its estimated key from notes only; the item text reads "estimated from notes". Tests `keyEstimateReadsSectionNotesOnly` (tests/unit/test_structure_adherence.cpp) and `keyEstimateNotesOnlyIgnoresChords` (tests/unit/test_analysis.cpp); red/green logs in .autonomy/evidence/MG-271/fix-key-estimate-*.log. spec.md/plan.md are not edited (gated evidence): the Clarification "a copy holding only the notes starting in the section" already describes the fixed behaviour.
+
+## Follow-up (research mismatch item 11a, 2026-12-03; defect fix, no Spec Kit run)
+
+- [X] F001 Product route for `promptAdherence` (MG-084) and `evaluateStructureAdherence` (MG-271), which were reachable
+  only from test tools: brief parser and `midigenesis.adherence/1` document (`src/analysis/brief_adherence.cpp`), CLI verb
+  `midigenesis adherence FILE (--brief BRIEF.json|BRIEF.mgl | --prompt TEXT)` and read-only MCP tool `evaluate.adherence`
+  (built-in registry, 76 tool contracts). Tests `core.brief_adherence`, `cli.adherence`; evidence
+  .autonomy/evidence/MG-271/fix-11a-red.log and fix-11a-green.log. spec.md/plan.md unchanged (stale-evidence rule).
