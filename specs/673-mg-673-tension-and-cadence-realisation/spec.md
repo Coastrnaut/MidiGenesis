@@ -18,6 +18,16 @@ surface dimensions listed by the energy model of the product (note density, regi
 know where in the form they play, cadence targets must be verifiably met at the declared phrase and section ends,
 and any declared field that the compiled song does not realise must be reported instead of being silently ignored.
 
+## Clarifications
+
+### Session 2026-12-04
+
+- Q: What is the threshold for "the realised tension curve correlates with the declared curve"? → A: Spearman rho >= 0.7 per song on fixtures, fixed before implementation (FR-003, SC-001).
+- Q: Must old songs keep their byte identity? → A: Songs without these fields keep their hashes; fixture hash changes are versioned explicitly (FR-007, FR-008, SC-004).
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound connections, 0 USD (FR-009).
+- Q: Which diagnostic carries a declared-but-not-realised field? → A: The existing `mgl.compile.no_effect` warning code (no new code; reversible lead decision), with a message naming the field, location and reason (FR-006).
+- Q: Are THEME cells reshaped by TENSION? → A: No (MG-637 rule kept; reversible lead decision); a TENSION section without an unmuted ENGINE track is flagged as declared-not-realised (User Story 3).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A declared tension curve is audible (Priority: P1)
