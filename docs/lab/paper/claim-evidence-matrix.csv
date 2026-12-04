@@ -46,6 +46,9 @@ C02,C02-R4,doi:10.31224/7995,Ding2026executable,Abstract (PDF p.1); Sec 3.5 'Ver
 C03,C03-R1,doi:10.1613/jair.3908,Fernndez2013ai,Sec 3.2 (journal p.526); Sec 4.2 (journal pp.560-561),indirect,independent-review-round3-C03,supports,True
 C03,C03-R1,doi:10.1145/3108242,Herremans2017a,Sec 2.1.1 (arXiv pp.9-10); Sec 2.2.3 (arXiv p.16); Sec 3 (arXiv p.24),indirect,independent-review-round3-C03,supports,True
 C03,C03-R1,doi:10.1109/taffc.2017.2737984,Herremans2019morpheus,Sec 5.2-5.4 (PDF pp.6-7); Sec 7.1 (PDF p.8); Sec 7.2 and Fig. 10 (PDF pp.10-11),indirect,independent-review-round4-C03,supports,True
+C03,C03-R1,thesis:anders2007-strasheela,Anders2007composing,Sec 1.2 (pp.2-3); Sec 9.3 'Random Variable Ordering without Recomputation' (p.184); Sec 11.2 'User-Guided Search Process' and 'Integrating Soft Constraints' (pp.204-205),indirect,independent-review-round11-C03,supports,True
+C03,C03-R1,doi:10.5281/zenodo.849479,Keller2007a,Sec I and V (pp.330-331); Sec VII-VIII (p.332); Sec IX-XI (pp.332-334); Sec XV Evaluation (p.335); Sec XVI (p.336),indirect,independent-review-round11-C03,supports,True
+C03,C03-R1,doi:10.1023/a:1009897225381,Pachet2001musical,"Sec 1.1 last paragraph; Sec 1.4; Sec 2.3 (harmonisation plan then realisation); Sec 2.4 last paragraph; Sec 3 'Conclusion: Is the Problem Solved Now?' (author preprint, unpaginated)",indirect,independent-review-round11-C03,supports,True
 C03,C03-R2,arxiv:2208.14345,Lu2022meloform,Sec 3.1 (PDF pp.3-4); Sec 4.2 (PDF pp.5-6),indirect,independent-rereview-C01-C02-C03-C17,partial,False
 C03,C03-R2,doi:10.1109/taffc.2017.2737984,Herremans2019morpheus,Sec 5.2 (PDF p.6); Sec 7.2 and Fig. 10 (PDF pp.10-11),direct,independent-review-round4-C03,supports,True
 C03,C03-R2,doi:10.5281/zenodo.849860,Wallis2011a,"Sec 2.3-2.4 and Table 1 (rule-based generation and parameter mapping); Sec 3.3, Table 2 and Figs 4-5 (results); Sec 4",direct,independent-review-round4-C03,supports,True
