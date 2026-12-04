@@ -37,6 +37,9 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/catalog/CMakeLists.txt")
 
 include("${CMAKE_CURRENT_SOURCE_DIR}/cli/CMakeLists.txt")
 
+# MG-837 (R6-261): mg_ledger round trip, validate differential and harness negative tests.
+include("${CMAKE_CURRENT_SOURCE_DIR}/ledger_cpp/CMakeLists.txt")
+
 include("${CMAKE_CURRENT_SOURCE_DIR}/mgl/CMakeLists.txt")
 
 include("${CMAKE_CURRENT_SOURCE_DIR}/regression/CMakeLists.txt")

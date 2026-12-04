@@ -1,4 +1,4 @@
-// MG-183 read-only MGL tools: mgl.validate (parse + semantic validation) and mgl.format (canonical text or JSON); MG-619 adds
+// MG-183 read-only MGL tools: mgl.validate (MG-831: the same validation as `midigenesis mgl validate`) and mgl.format (canonical text or JSON); MG-619 adds
 // mgl.lint (plan lint before compile, findings with fix hints); MG-638 adds mgl.registers (whole-mix register layout
 // proposal with measured collisions; propose only). They take
 // MGL source text as an argument and never read or write files.
@@ -7,6 +7,7 @@
 
 #include "midigenesis/mcp/tool_registry.h"
 #include "midigenesis/mgl/diagnostic.h"
+#include "midigenesis/mgl/editor.h"
 #include "midigenesis/mgl/format.h"
 #include "midigenesis/mgl/lint.h"
 #include "midigenesis/mgl/parser.h"
@@ -33,7 +34,8 @@ Json sourceInputSchema(bool withForm) {
 const char* kDiagnosticsSchema = R"({"type":"array","maxItems":101,"items":{"type":"object","additionalProperties":false,
     "required":["severity","code","message","path","line","column"],"properties":{
     "severity":{"type":"string","enum":["error","warning","note"]},"code":{"type":"string"},"message":{"type":"string"},
-    "path":{"type":"string"},"line":{"type":"integer","minimum":0},"column":{"type":"integer","minimum":0}}}})";
+    "path":{"type":"string"},"line":{"type":"integer","minimum":0},"column":{"type":"integer","minimum":0},
+    "hint":{"type":"string","description":"fix suggestion, present when the checker has one"}}}})";
 
 Json validateOutputSchema() {
     Json s = Json::parse(R"({"type":"object","additionalProperties":false,"required":["ok","diagnostics"],"properties":{
@@ -60,23 +62,20 @@ Json diagnosticsJson(std::vector<mgl::Diagnostic> ds) {
         e["path"] = Json(d.path);
         e["line"] = Json(d.location.line);
         e["column"] = Json(d.location.column);
+        if (!d.hint.empty()) e["hint"] = Json(d.hint);  // MG-831 (RP-178 F4-06): the CLI's fix hint
         a.push_back(std::move(e));
     }
     return Json(std::move(a));
 }
 
 ToolOutcome runValidate(const Json& args, ToolContext&) {
-    const std::string source = args["source"].asString();
-    auto parsed = mgl::parseAny(source);
-    std::vector<mgl::Diagnostic> ds = parsed.diagnostics;
-    if (parsed.ok()) {
-        auto sem = mgl::validateSemantics(*parsed.document);
-        ds.insert(ds.end(), sem.diagnostics.begin(), sem.diagnostics.end());
-    }
+    // MG-831 (RP-178 F4-01): the one validation of `midigenesis mgl validate` and the studio check (load text or JSON, then
+    // the generator-free compile stages); ok is false exactly when the CLI exits non-zero.
+    auto check = mgl::checkPlan(args["source"].asString());
     ToolOutcome o;
     o.structured = Json::object();
-    o.structured["ok"] = Json(!mgl::hasErrors(ds));
-    o.structured["diagnostics"] = diagnosticsJson(std::move(ds));
+    o.structured["ok"] = Json(check.ok());
+    o.structured["diagnostics"] = diagnosticsJson(std::move(check.diagnostics));
     return o;
 }
 
@@ -227,8 +226,10 @@ void registerMglTools(ToolRegistry& r) {
     ToolSpec v;
     v.name = "mgl.validate";
     v.title = "Validate an MGL plan";
-    v.description = "Parses MGL text or canonical JSON and runs semantic validation (names, references, engines, keys, chords, "
-                    "ranges). Returns typed diagnostics; reads no files and changes nothing.";
+    v.description = "Loads MGL text or canonical JSON and runs the same checks as `midigenesis mgl validate`: semantic validation "
+                    "(names, references, engines, keys, chords, ranges) and the generator-free compile stages (timeline, "
+                    "arrangement and channel budget, harmony, themes, compile warnings). ok is false exactly when the CLI "
+                    "would exit non-zero. Returns typed diagnostics with fix hints; reads no files and changes nothing.";
     v.inputSchema = sourceInputSchema(false);
     v.outputSchema = validateOutputSchema();
     v.capabilities = {"mgl.read"};

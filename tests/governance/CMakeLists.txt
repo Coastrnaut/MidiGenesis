@@ -11,7 +11,9 @@ if(Python3_FOUND)
     add_test(NAME governance.ledger_wording COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_ledger_wording.py")
     # Owner 2026-12-04 (process speed-up item 1): run-gates.ps1 gate worktree mode on a private temporary repository.
     add_test(NAME governance.run_gates_worktree COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_run_gates_worktree.py")
-    set_tests_properties(governance.run_gates_worktree PROPERTIES TIMEOUT 600)
+    # MG-841 (R6-265): the same scenarios on cmake/gate.cmake, the live old-vs-new manifest comparison and
+    # `ledger.py record` on the new manifest.
+    set_tests_properties(governance.run_gates_worktree PROPERTIES TIMEOUT 600 ENVIRONMENT "MG_CMAKE=${CMAKE_COMMAND}")
     add_test(NAME governance.sbom COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_sbom.py")
     # MG-299: distribution claim register, bundled optional assets, license texts, LGPL relinking/source text, SBOM
     add_test(NAME governance.distribution COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_distribution_check.py")
@@ -417,3 +419,16 @@ if(Python3_FOUND)
     set_tests_properties(governance.round5_journey_record_hygiene PROPERTIES
         PASS_REGULAR_EXPRESSION "round5 journey record hygiene: OK" TIMEOUT 600)
 endif()
+
+# MG-841 (R6-265): `gate` workflow preset and cmake/gate.cmake (portable gate runner). cmake -P drivers on private
+# temporary repositories under the tests build directory; probe steps only, no product tree is configured or built.
+add_test(NAME governance.r6_gate_workflow_manifest_equal
+         COMMAND "${CMAKE_COMMAND}" "-DROOT=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_gate_workflow_manifest_equal"
+                 -P "${CMAKE_CURRENT_SOURCE_DIR}/r6/gate_workflow/manifest_equal_test.cmake")
+set_tests_properties(governance.r6_gate_workflow_manifest_equal PROPERTIES TIMEOUT 600
+                     PASS_REGULAR_EXPRESSION "r6_gate_workflow_manifest_equal: OK" FAIL_REGULAR_EXPRESSION "FAIL ")
+add_test(NAME governance.r6_gate_workflow_resume
+         COMMAND "${CMAKE_COMMAND}" "-DROOT=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_gate_workflow_resume"
+                 -P "${CMAKE_CURRENT_SOURCE_DIR}/r6/gate_workflow/resume_test.cmake")
+set_tests_properties(governance.r6_gate_workflow_resume PROPERTIES TIMEOUT 600
+                     PASS_REGULAR_EXPRESSION "r6_gate_workflow_resume: OK" FAIL_REGULAR_EXPRESSION "FAIL ")
