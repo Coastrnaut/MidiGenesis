@@ -119,7 +119,14 @@ the choice as `melodySource` and says "no Lead-role track" when there is none.
 
 - Whole-number parameters (`length`, `unit_bars`, `phrase_bars`, `chord_snap`, `span` and others) refuse fractions:
   `PARAM length = 4.5` fails with `mgl.sem.param_integer` and the hint "use 4 or 5". The contour engines' `density`
-  still accepts older fractional values.
+  (notes per beat, 1..4) still accepts older fractional values but plays them rounded down: `PARAM density = 2.5` plays
+  as 2 and validation warns `mgl.sem.param_truncated` with the hint "write 2 or 3". Values outside 1..4 fail with
+  `mgl.sem.param_range`.
+- The drum engines' `energy` (0..1) changes the pattern only above 0.5: every value from 0 to 0.5 plays the same base
+  pattern; above 0.5 a crash opens the first bar, and `drums_four_on_floor` (open hats above 0.6, sixteenth hats above
+  0.8), `drums_breakbeat` and `drums_rock` (an extra kick above 0.6) and `drums_half_time` (an extra kick above 0.5) add
+  hits. `drums_broken_beat` and `drums_ambient_pulse` only add the crash. The parameter description returned by the MCP
+  `generator.describe` tool states the same.
 - `PARAM chord_snap = 1` on a motif or phrase engine moves each strong-beat note that is not a chord tone to a nearby
   chord tone in the register; onsets, durations and other notes stay as they were. The default `0` keeps the
   earlier output.
