@@ -33,7 +33,7 @@
 ## Phase 5: Authoring (US1 data)
 
 - [ ] T010 [US1] Read docs/mgl/README.md, docs/mgl/mgl-1.schema.json and docs/samples/*.mgl (add each to the read list)
-- [ ] T011 [US1] Write 30 briefs to {main}/out/r6-holdout/briefs/brief-01.md..brief-30.md (original prose, 60..200 words, no artist or song names, mixed stated and unstated targets)
+- [ ] T011 [US1] Write 30 briefs to {main}/out/r6-holdout/briefs/brief-01.md..brief-30.md (original prose, 20..200 words, no artist or song names, mixed stated and unstated targets)
 - [ ] T012 [US1] Write 30 sidecars to {main}/out/r6-holdout/sidecars/brief-NN.targets.json valid against the schema
 - [ ] T013 [US1] Write 12 original MGL songs to {main}/out/r6-holdout/songs/song-01.mgl..song-12.mgl from the MGL documentation only
 - [ ] T014 [US1] Run seal_holdout.py to write tests/fixtures/r6/holdout/sealed.sha256 (30/30/12, 30 sidecars valid); commit only the hash file

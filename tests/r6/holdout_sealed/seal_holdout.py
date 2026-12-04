@@ -43,7 +43,8 @@ def main(argv=None) -> int:
     a.out.write_bytes(text.encode("utf-8"))
     re_errs, msg = chk.check_holdout_root(root, parsed, chk.REPO / chk.SCHEMA_FILE)
     summary = {"files_hashed": len(parsed), "mismatches": len(re_errs), "sidecars_valid": valid,
-               "set_sha256": set_hash, "check": msg}
+               "set_sha256": set_hash, "check": msg,
+               "git_blob_ids": sorted(chk.git_blob_id((root / rel).read_bytes()) for rel in files)}
     print(json.dumps(summary, indent=2))
     return 1 if re_errs else 0
 

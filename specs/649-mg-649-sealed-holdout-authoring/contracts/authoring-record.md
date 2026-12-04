@@ -15,6 +15,7 @@ Path: `.autonomy/evidence/MG-649/holdout-authoring.json`.
 | counts | object | `{briefs: 30, sidecars: 30, songs: 12}` |
 | sealed_sha256_file | string | `tests/fixtures/r6/holdout/sealed.sha256` |
 | set_sha256 | string | equals the set line of the hash file |
+| git_blob_ids | array of strings | 72 git blob ids (40 lowercase hex) of the holdout files, sorted; used by the repository scan; must equal the files' blob ids when the shared directory exists |
 | verification | object | `{files_hashed: 72, mismatches: 0, sidecars_valid: 30}` |
 | provenance | string | written for the project by the feature agent; no copied music; no artist imitation |
 | network | object | `{outbound_connections: 0, cost_usd: 0}` |
