@@ -6,7 +6,7 @@ Platform: Windows x64, MSVC, preset windows-msvc / windows-msvc-release, Git Bas
 
 | Step | Command | Exit | Log | sha256 |
 |---|---|---|---|---|
-| test-first (stubs, revision 12667b8f + build fix) | `ctest --preset windows-msvc-release -R "^core\.r6_lock_" --output-on-failure -j 3` | 8 (3/3 failed as required) | test-first-fail.log | 5b621256e4a75476302622783e7504affe79b316d3deacb60e371f12107518e2 |
+| test-first (stubs, revision 12667b8f + build fix) | `ctest --preset windows-msvc-release -R "^core\.r6_lock_" --output-on-failure -j 3` | non-zero (3/3 failed as required; exit code not captured, log shows "0% tests passed, 3 tests failed") | test-first-fail.log | 5b621256e4a75476302622783e7504affe79b316d3deacb60e371f12107518e2 |
 | configure after merge | `cmake --preset windows-msvc` | 0 | (scratch) | - |
 | build | `cmake --build --preset windows-msvc-release -j 8` (belownormal) | 0 | (scratch, 0 errors) | - |
 | count check | `ctest --preset windows-msvc-release -N -R "^(core\.r6_lock_by_track_id\|core\.r6_lock_duplicate_names\|core\.r6_lock_id_migration)"` | 0 (Total Tests: 3) | count-check.log | abccb28f947eb85f3d53ab8f8652a726d387543a297d1406c50cf25a71b24f30 |
