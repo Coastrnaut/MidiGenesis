@@ -197,7 +197,8 @@ Existing suites that must stay green: `mcp.stdio_` (US1 5), `core.songwriter_gui
 - Classes beyond the two in RP-170: `input` covers SHA-256 literals that are test inputs or provenance (seed SQL,
   upstream file hashes, perf baseline metadata) and are not output pins (Recommended over forcing them into
   `behaviour`, which would demand a meaningless property check).
-- Stale build means binary mtime older than its tracked input set (the VS generator has no cheap dry-run); a merge that
+- Stale build means the binary's last build (max of its mtime and MSBuild's `<target>.tlog/<target>.lastbuildstate`,
+  which every build of the project stamps even when the binary is up to date) is older than its tracked input set (the VS generator has no cheap dry-run); a merge that
   touches sources therefore requires a rebuild before updating goldens, which is intended.
 - The re-pin cause check is not run over history in CTest (the 11 historical cause-less commits would fail and other
   branches' commits are outside this feature); it is exercised by planted commits and offered to the lead as a range
