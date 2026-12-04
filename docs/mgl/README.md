@@ -128,6 +128,9 @@ the choice as `melodySource` and says "no Lead-role track" when there is none.
   0.8), `drums_breakbeat` and `drums_rock` (an extra kick above 0.6) and `drums_half_time` (an extra kick above 0.5) add
   hits. `drums_broken_beat` and `drums_ambient_pulse` only add the crash. The parameter description returned by the MCP
   `generator.describe` tool states the same. An opt-in `velocity` parameter (0.25..1.5, default 1) scales every hit.
+  A section `ENERGY` passed to a drum track keeps the threshold-only response (the compiler sets `energy_velocity = 0`,
+  so compiled plans stay pinned, and the full-song engine does the same because it applies its own section dynamics);
+  `PARAM energy_velocity = 1` on the track opts in to the continuous velocity response.
 - `PARAM chord_snap = 1` on a motif or phrase engine moves each strong-beat note that is not a chord tone to a nearby
   chord tone in the register; onsets, durations and other notes stay as they were. The default `0` keeps the
   earlier output.
