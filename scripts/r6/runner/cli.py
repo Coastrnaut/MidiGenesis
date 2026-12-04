@@ -142,6 +142,11 @@ def main(argv) -> int:
         print(f"error: entry {eid} is not registered in {EXPERIMENTS}", file=sys.stderr)
         return EXIT_USAGE
     nn = entry.number.zfill(2)
+    # the driving tree's state is read before the runner writes anything (a registered result folder lives in it)
+    head = git(root, "rev-parse", "HEAD")
+    status = git(root, "status", "--porcelain")
+    tree = (head.strip() if head else None, status is not None and status.strip() == "",
+            "not a git tree" if status is None else ("uncommitted changes" if status.strip() else "clean"))
     if mode == "registered":
         out_dir = root / RESULTS / f"E-{nn}"
         if (out_dir / "result.json").is_file():
@@ -158,12 +163,13 @@ def main(argv) -> int:
     except OSError as e:
         print(f"error: output folder not writable: {e}", file=sys.stderr)
         return EXIT_IO
-    return Run(a, root, entry, mode, out_dir, seeds).execute()
+    return Run(a, root, entry, mode, out_dir, seeds, tree).execute()
 
 
 class Run:
-    def __init__(self, a, root, entry, mode, out_dir, seeds):
+    def __init__(self, a, root, entry, mode, out_dir, seeds, tree):
         self.a, self.root, self.entry, self.mode, self.out_dir = a, root, entry, mode, out_dir
+        self.driving_commit, self.driving_clean, self.tree_state = tree
         self.started = _utc(a.clock)
         self.deviations = []
         self.checks = []
@@ -276,15 +282,11 @@ class Run:
         self.step("fixture_manifest", True, self.fixture_set_sha256)
 
     def check_clean(self):
-        head = git(self.root, "rev-parse", "HEAD")
-        status = git(self.root, "status", "--porcelain")
-        self.driving_commit = head.strip() if head else None
-        self.driving_clean = status is not None and status.strip() == ""
         if self.mode != "registered":
             self.skip("clean_tree", f"dry run (clean: {self.driving_clean})")
             return
         if not self.driving_clean:
-            self.step("clean_tree", False, "uncommitted changes" if status is not None else "not a git tree")
+            self.step("clean_tree", False, self.tree_state)
             raise Refusal("dirty_tree", "the driving tree has uncommitted changes or is not a git tree")
         self.step("clean_tree", True, self.driving_commit)
 
@@ -331,11 +333,6 @@ class Run:
         cli_versions = [c.get("version_json") or {} for cfg in self.provenance.values()
                         for c in (cfg.get("clis") or {}).values()]
         v0 = cli_versions[0] if cli_versions else {}
-        if not hasattr(self, "driving_commit"):
-            head = git(self.root, "rev-parse", "HEAD")
-            status = git(self.root, "status", "--porcelain")
-            self.driving_commit = head.strip() if head else None
-            self.driving_clean = status is not None and status.strip() == ""
         if not hasattr(self, "rules_sha256"):
             self.rules_sha256 = freeze.rules_sha256(self.root)
             frozen = freeze.read_frozen(self.root) or {}
@@ -399,7 +396,7 @@ class Run:
             _write_json(ev / "runner-run.json", {
                 "command": "python -I scripts/r6/run_experiment.py " + " ".join(self._printable_argv()),
                 "exit_code": exit_code, "outcome": res["outcome"], "files_sha256": files,
-                "revision": getattr(self, "driving_commit", None)})
+                "revision": self.driving_commit})
         word = res["outcome"] + (f": {res['reason']}" if res.get("reason") and res["outcome"] in ("not_run", "not_estimable") else "")
         print(f"outcome: {word}")
         return exit_code
