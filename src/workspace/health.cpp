@@ -14,7 +14,7 @@ HealthIssue corruptIssue(const std::vector<std::string>& problems) {
     return {"ws.health.corrupt",
             "the stored data failed its integrity check (" + std::to_string(problems.size()) + " problem(s)); saving is stopped",
             "the versions already saved are left exactly as they are; do not keep editing this copy - export an intact version "
-            "or restore a backup into a new workspace"};
+            "or restore a backup into a new workspace with File > Restore Backup as New Workspace in the studio"};
 }
 
 HealthIssue unknownIssue() {

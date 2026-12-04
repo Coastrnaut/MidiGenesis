@@ -36,8 +36,10 @@ machine-readable document.
   older version is refused as stale; locked notes and tracks stay protected.
 - Exports are copies, never a second master: they are written to a temporary file and renamed into place, are never
   written inside the workspace directory and never replace an existing file unless you pass `--overwrite`.
-- `validate` never repairs. When it finds problems, keep the workspace as it is and export an intact version or
-  restore a backup into a new workspace.
+- `validate` never repairs. When it finds problems, keep the workspace as it is and export an intact version
+  (`export DIR --revision ID --out FILE`), or recover in the studio with File > Restore Backup as New Workspace
+  (backups are in the workspace's `backups` folder) or File > Import Portable Archive as New Workspace. The command
+  line has no backup or restore command.
 
 ## Importing legacy songs (MG-333)
 

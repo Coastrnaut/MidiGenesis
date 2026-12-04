@@ -15,6 +15,10 @@ Exact commands, SHA-256 and sizes are recorded in [samples.json](samples.json). 
 changes. If an intended engine change alters a sample, rerun the checker with `--write-samples`, review the diff of
 `samples.json` and commit both.
 
+Version note (2026-12-04): `ambient_piano_sketch.mid` was regenerated for SMF export version 3. The song is in a
+lydian key, which is now written with its parent scale's key signature plus an `mg:key` text event instead of the
+tonic's major signature (bug audit finding F3-03); its notes did not change. The other samples are byte-identical.
+
 **Provenance.** The three engine sketches come from the product's own algorithmic engines and genre profiles. The
 canon is compiled from an MGL plan written for this repository: a six-note theme and its transposed retrograde
 over a pad and a bass line. No existing song, melody, recording or corpus was copied, and no artist, composer or work
