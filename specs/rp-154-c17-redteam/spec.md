@@ -1,6 +1,7 @@
 # Feature Specification: RP-154 Red team C17 (systematic opposing literature review)
 
-**Feature Branch**: `main` (research ledger feature RP-154; shared checkout, no branch, no git writes)
+**Feature Branch**: `research/paper` (research ledger feature RP-154; written in the research worktree
+`C:/GIT/MidiGenesis/.claude/worktrees/research-paper` per the owner rule of 2026-12-03; no git writes by the worker)
 
 **Created**: 2026-12-03
 
@@ -32,6 +33,21 @@ Resolved autonomously with documented defaults from the red-team brief (no owner
 - Q: How many hits per query are screened, and how are cross-source duplicates counted? → A: Crossref top 20 plus
   DataCite-arXiv top 15 per query (35 screened per query, at least 15 from each when available); a work appearing twice
   within one reason is screened once (first occurrence), but a work may be screened under two reasons.
+- Q: (checklist review 2026-12-03) What do the verdict values mean? → A: `stands`: the reason text survives the
+  opposing evidence unchanged; `narrow`: it survives only in a narrower scope, given in `proposed_wording`;
+  `concede`: the opposing evidence outweighs it and the reason becomes a stated limitation or design caution
+  (`proposed_wording` gives that text); `drop`: the reason should be removed from the claim. Every verdict carries
+  `proposed_wording` (unchanged text for `stands`) and `must_answer` (the points the argument feature RP-134 must
+  answer, possibly empty for `stands`).
+- Q: (checklist review 2026-12-03) Do all four reasons cover every query type FR-002 names? → A: No, and this is
+  recorded as a limitation of the preregistration rather than repaired with post hoc queries: neutral terms and a
+  failure or limitation term (R2.4-R2.5 and R2.8, R3.6 and R3.9, R4.4 and R4.7) appear for every reason, but explicit null-result and survey terms appear only in R1 (R1.8, R1.6).
+  The other reasons' opposing evidence comes from failure/limitation queries and from the post hoc known-item lookups,
+  which are flagged `supplementary` in the log (FR-003) and never presented as preregistered.
+- Q: (checklist review 2026-12-03) Is `base_rate` per reason? → A: Yes: a top-level object keyed R1..R4 with
+  `screened`, `opposes`, `supports`, `mixed`, `irrelevant` and `supplementary_known_item`; its counts equal the
+  `screening-redteam-C17.csv` rows per reason (contract item 3; checked 2026-12-03: 719 rows, unique on work and
+  reason, all counts equal).
 
 ## Blind inputs (the only inputs read before Phase 2)
 
@@ -190,7 +206,9 @@ The lead needs one claim verdict, the single strongest counterargument and propo
 - **FR-002**: The spec MUST hold >= 8 preregistered queries per reason, including failure, null-result, limitation,
   survey and neutral terms, written before any search call.
 - **FR-003**: Every search call MUST be appended to `docs/lab/paper/lit/search-log-redteam-C17.jsonl` as
-  `{"ts","rp":"RP-154","reason","source","query","hits","screened"}`.
+  `{"ts","rp":"RP-154","reason","source","query","hits","screened"}`; any call whose query is not in the
+  preregistered list above MUST carry `"supplementary": "post hoc, not preregistered (<why>)"` and is reported
+  separately from the preregistered search.
 - **FR-004**: At least the top 15 hits of each query MUST be screened into `screening-redteam-C17.csv` with columns
   `work_key,title,year,reason,stance,decision,exclusion_reason`; every exclude carries a reason.
 - **FR-005**: Every included evidence work MUST have identity in Crossref or DataCite (OpenAlex when reachable), an
@@ -198,8 +216,10 @@ The lead needs one claim verdict, the single strongest counterargument and propo
   under 15 words, `direct` (music claims: measured on symbolic music or music generation; planning/agent claims:
   tested in LLM generation systems) and `music_domain`.
 - **FR-006**: Per reason, the output MUST give base-rate counts (screened, opposes, supports, mixed).
-- **FR-007**: Phase 2 MUST read lit/C17.json in full, review-round2-*.json, review-round3-C17.json if present,
-  argument-nodes/C17.md and the C17 section of counterarguments.md, and report the audit fields per reason.
+- **FR-007**: Phase 2 MUST read lit/C17.json in full, every review file covering C17 present at the time
+  (`review-C01-C02-C03-C17.json`, `review-rereview-C01-C02-C03-C17.json`, `review-round2-C01-C02-C03-C17.json`,
+  `review-round3-C17.json` and any later `review-round*-C17.json`), argument-nodes/C17.md and the C17 section of
+  counterarguments.md, and report the audit fields per reason.
 - **FR-008**: Output `redteam-C17.json` MUST follow the brief schema, indent=1, UTF-8, LF, and parse.
 - **FR-009**: Writes only to the spec dir, the three redteam lit files and new PDFs in docs/pdf; no git writes;
   OpenAlex key only as bearer header, never logged; no Semantic Scholar, no arXiv API, no paywall bypass, no LLM/paid
@@ -230,5 +250,6 @@ The lead needs one claim verdict, the single strongest counterargument and propo
 
 - Documented defaults (brief): clarify questions are resolved by the brief; no stop for owner input.
 - Relevance ranking of the source used defines "top hits".
-- Base rates count each screened work once per reason; irrelevant hits count in `screened` only.
+- Base rates count each screened work once per reason (unique on work_key and reason, as in data-model.md);
+  irrelevant hits count in `screened` and in the separate `irrelevant` count, never in opposes, supports or mixed.
 - Scratch work lives in the session scratchpad `redteam-c17/`.

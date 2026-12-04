@@ -13,7 +13,8 @@ Reuses `specs/rp-002-argument-nodes/data-model.md` (Claim node, Edge, Pillar, Ad
 - `Edges`: list of Edge
 - `Open items` (outside the six fields, not counted): pending re-review links (HAL, Zhu, Verma, ReasonIF, Cai,
   ToolBeHonest, CoIn); latency gap in C11-R3
-- `Check`: "pending (lead adversarial check)" (outside the six fields)
+- `Check`: recorded form "review-round7-C11 — revise, fixes applied; closed (adversarial-review.md, Round 2 (node
+  checks))" (outside the six fields; dated note 2026-12-03, convergence: was "pending (lead adversarial check)")
 
 ## Edge
 `{to: C##, relation: supports|depends on|qualifies, justification: one line, provisional_status: confirmed|revised|dropped|new}`

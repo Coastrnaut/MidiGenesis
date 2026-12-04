@@ -1,0 +1,29 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-1/build/windows-msvc
+    Start 738: export.musicxml_xsd
+    Start 739: export.musicxml_xsd_dotnet
+    Start  26: mcp.export_musicxml_xsd
+    Start 172: test_export
+    Start  25: core.musicxml_fidelity_standalone
+1/5 Test  #25: core.musicxml_fidelity_standalone ...***Failed  Required regular expression not found. Regex=[musicxml_fidelity_check: OK
+]  0.02 sec
+CHECK failed: sha256Hex(a->xml) == "GOLDEN_PLAIN" (C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\core_standalone\musicxml_fidelity_check.cpp:96)
+golden plain=271eb3444c7c61178afeba77611e61e10627495b814112e0bed605d5fe570d7c song=0ae296c5b6b7a53909935e11da7fc8a3ae7f22826a8d7493fa914494167c9ff7 tempos=1
+
+2/5 Test #172: test_export .........................***Failed    0.93 sec
+
+3/5 Test #739: export.musicxml_xsd_dotnet ..........   Passed    1.08 sec
+4/5 Test  #26: mcp.export_musicxml_xsd .............   Passed    1.53 sec
+5/5 Test #738: export.musicxml_xsd .................   Passed    1.61 sec
+
+60% tests passed, 2 tests failed out of 5
+
+Total Test time (real) =   1.78 sec
+
+The following tests FAILED:
+	 25 - core.musicxml_fidelity_standalone (Failed)
+	172 - test_export (Failed)
+Errors while running CTest
+
+=== second red run with the pre-change goldens pinned
+CHECK failed: m2.find("<per-minute>140</per-minute>") != std::string::npos && m2.find("<sound tempo=\"140\"/>") != std::string::npos (C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\core_standalone\musicxml_fidelity_check.cpp:111)
+golden plain=271eb3444c7c61178afeba77611e61e10627495b814112e0bed605d5fe570d7c song=0ae296c5b6b7a53909935e11da7fc8a3ae7f22826a8d7493fa914494167c9ff7 tempos=1

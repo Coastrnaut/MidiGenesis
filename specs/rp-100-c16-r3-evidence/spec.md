@@ -64,6 +64,10 @@ Resolved autonomously with documented defaults (research lead brief, autonomous 
   It supports only that systematic timing deviations carry a measurable, perceptually relevant performance
   property; the claim's scope stays control and measurability, and the note concedes that quantized timing was
   rated as well (Senn) or slightly better (Datseris).
+- Q: Does the 4-sentence argument-note limit bind the note after later review rounds? → A: It binds the note this
+  task writes (checked at this task's closure, SC-003). Later red-team (RP-153) and independent re-review rounds may
+  lengthen the note to answer their findings; those changes are governed by the review files
+  (`lit/review-round*-C16.json`, `lit/redteam-C16*.json`) and by the node's word budget in RP-133, not by this task.
 - Q: Where do the per-candidate audit trace tables go? → A: Inside this feature directory (the plan's research and
   data-model files), not in `lit/`.
 
@@ -116,6 +120,9 @@ fewer sentences; it separates "encodes variation" (the reason) from "improves qu
   the text, or the candidate is dropped.
 - Nelias is also offered for C16-R4: it is handled separately there; merging under one reason does not count as
   "already present" under the other.
+- The two Senn cache files (`senn2016-fpsyg-microtiming.pdf`, `fpsyg-2016.01487.pdf`) hash differently: the file whose
+  sha256 matches the recorded value is the read version; the other is logged with its own hash and not used; if
+  neither matches, the re-fetch-or-drop rule above applies.
 - Another agent edits `lit/C16.json`: implement waits for "proceed" and re-reads the file before writing.
 
 ## Requirements *(mandatory)*
@@ -144,6 +151,9 @@ fewer sentences; it separates "encodes variation" (the reason) from "improves qu
   other source.
 - **FR-014**: The audit trace (identity, hash, locator, decision per work) MUST be kept inside this feature
   directory.
+- **FR-015**: Listening results of merged works (Nelias, Datseris, Senn) MUST be stated as results for the cited
+  stimuli and listeners only; no link, contrary entry or note may present them as a quality claim about MidiGenesis
+  output.
 
 ### Key Entities
 
@@ -156,7 +166,8 @@ fewer sentences; it separates "encodes variation" (the reason) from "improves qu
 
 ### Measurable Outcomes
 
-- **SC-001**: 3 of 3 distinct candidate works for C16-R3 have a logged decision.
+- **SC-001**: 3 of 3 distinct candidate works for C16-R3 have a logged decision (the scouts supplied 4 records:
+  Senn twice, merged once per FR-013, so 3 screening rows).
 - **SC-002**: C16-R3 ends with 3 or more counted full-text links and 1 or more direct links.
 - **SC-003**: The argument note has 4 or fewer sentences and 100% of the works it names are counted or merged items of
   C16-R3.
@@ -166,5 +177,7 @@ fewer sentences; it separates "encodes variation" (the reason) from "improves qu
 
 - The ledger baseline (3/2) and the matrix agree for C16-R3.
 - Existing counted links keep their review verdicts.
-- No new literature search is needed (the reason already meets its target); only verification queries are logged.
+- No new literature search is needed (the reason already meets its target, 3 counted / 2 direct, and the scout
+  round 3 searches already supplied the candidates, including the strongest contrary works); only verification
+  queries are logged.
 - Implementation (Phase B) starts only after the lead's "proceed", because another agent is editing `lit/C16.json`.

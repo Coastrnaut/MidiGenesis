@@ -14,35 +14,35 @@ of the reason and on method diversity rather than link count.
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are identity, cached-hash and locator checks required for all 3 candidates, including the UIST paper read from its arXiv preprint? [Completeness, Spec §FR-002]
-- [ ] CHK002 Does the spec require each merged link to say which clause of the reason it supports (critic with independent capability vs. unaligned critic)? [Gap, Spec §Clarifications]
-- [ ] CHK003 Is the requirement to state the method a fourth-or-later link adds defined with an example list? [Completeness, Spec §FR-004]
+- [x] CHK001 Are identity, cached-hash and locator checks required for all 3 candidates, including the UIST paper read from its arXiv preprint? [Completeness, Spec §FR-002] (Met: FR-002 requires all three checks for each of the 3 candidates; preprint read copies accepted with version recorded (checklist-review Clarification on versions))
+- [x] CHK002 Does the spec require each merged link to say which clause of the reason it supports (critic with independent capability vs. unaligned critic)? [Gap, Spec §Clarifications] (Met: checklist-review Clarification: each merged entry's entailment names its clause)
+- [x] CHK003 Is the requirement to state the method a fourth-or-later link adds defined with an example list? [Completeness, Spec §FR-004] (Met: FR-004 with examples (human-assisting critic, evaluator alignment) and Clarification Q1)
 
 ## Requirement Clarity
 
-- [ ] CHK004 Is "brings information or capability the generator lacks" defined well enough to classify a human-assisting trained critic? [Clarity, Spec §Clarifications]
-- [ ] CHK005 Is it unambiguous that EvalGen is support for the second clause and not contrary, with the reasoning stated? [Clarity, Spec §Clarifications, §US1 scenario 2]
+- [x] CHK004 Is "brings information or capability the generator lacks" defined well enough to classify a human-assisting trained critic? [Clarity, Spec §Clarifications] (Met: checklist-review Clarification defining independent information or capability; human-read trained critics qualify indirectly)
+- [x] CHK005 Is it unambiguous that EvalGen is support for the second clause and not contrary, with the reasoning stated? [Clarity, Spec §Clarifications, §US1 scenario 2] (Met: Clarification Q2 and US1 scenario 2 (aligned): EvalGen is second-clause support, with reasoning)
 
 ## Requirement Consistency
 
-- [ ] CHK006 Is acceptance scenario 2 ("placed by its bearing ... with the choice stated") consistent with the clarification that already fixes EvalGen as support? [Consistency, Spec §US1, §Clarifications]
-- [ ] CHK007 Is the directness of Olausson (code, labelled direct) consistent with the umbrella definition, or is the conflict explicitly deferred to the lead? [Conflict, Spec §Clarifications]
-- [ ] CHK008 Do SC-002 ("keeps 1 direct link") and the umbrella music-only definition agree on what counts as direct here? [Consistency, Spec §SC-002]
+- [x] CHK006 Is acceptance scenario 2 ("placed by its bearing ... with the choice stated") consistent with the clarification that already fixes EvalGen as support? [Consistency, Spec §US1, §Clarifications] (Met: US1 scenario 2 now cites the Clarification fixing EvalGen as support)
+- [x] CHK007 Is the directness of Olausson (code, labelled direct) consistent with the umbrella definition, or is the conflict explicitly deferred to the lead? [Conflict, Spec §Clarifications] (Met: checklist-review Clarification: the lead's C04 definition makes Olausson direct; earlier report-to-lead resolved)
+- [x] CHK008 Do SC-002 ("keeps 1 direct link") and the umbrella music-only definition agree on what counts as direct here? [Consistency, Spec §SC-002] (Met: SC-002 and checklist-review Clarification: lead decision replaces the music-only wording; music gap via music_domain)
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK009 Is "the note stays sound" expressed as a checkable criterion (sentence count, named contrary results, music-gap statement)? [Measurability, Spec §US2, §SC-004]
+- [x] CHK009 Is "the note stays sound" expressed as a checkable criterion (sentence count, named contrary results, music-gap statement)? [Measurability, Spec §US2, §SC-004] (Met: checklist-review Clarification: sentence count, links named, strongest contrary named, music-gap statement)
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK010 Is the outcome defined if a merged critic study turns out to use the same model as generator and critic (would support the contrary)? [Edge Case, Gap]
-- [ ] CHK011 Is the outcome defined if a music critic study is found during verification (direct link instead of the stated gap)? [Coverage, Spec §US2]
-- [ ] CHK012 Is behaviour defined when an arXiv-only work has a later published version with different numbers? [Edge Case, Spec §Edge Cases]
+- [x] CHK010 Is the outcome defined if a merged critic study turns out to use the same model as generator and critic (would support the contrary)? [Edge Case, Gap] (Met: checklist-review Clarification: bearing re-judged, moves to contrary if the same-model critic fails)
+- [x] CHK011 Is the outcome defined if a music critic study is found during verification (direct link instead of the stated gap)? [Coverage, Spec §US2] (Met: checklist-review Clarification: merged as direct with music_domain true, gap statement dropped)
+- [x] CHK012 Is behaviour defined when an arXiv-only work has a later published version with different numbers? [Edge Case, Spec §Edge Cases] (Met: Edge Cases plus checklist-review Clarification: prefer OA published version, record version, numbers of the hashed copy)
 
 ## Non-Functional and Dependencies
 
-- [ ] CHK013 Are access limits (open access, key handling, quotes < 15 words) stated? [Completeness, Spec §FR-009]
-- [ ] CHK014 Are the "proceed" gate and the lead's re-review documented as dependencies? [Dependency, Spec §FR-007, §Assumptions]
+- [x] CHK013 Are access limits (open access, key handling, quotes < 15 words) stated? [Completeness, Spec §FR-009] (Met: FR-009 plus checklist-review Clarification on bearer header and OpenAlex 429; plan Technical Context)
+- [x] CHK014 Are the "proceed" gate and the lead's re-review documented as dependencies? [Dependency, Spec §FR-007, §Assumptions] (Met: FR-007 and Assumptions: proceed gate and the lead's re-review)
 
 ## Notes
 
@@ -51,3 +51,4 @@ of the reason and on method diversity rather than link count.
 - `/speckit-implement` reads checklist checkbox state as a gate and must not modify markers
 - `checklists/requirements.md` has a separate built-in lifecycle maintained by `/speckit-specify` and `/speckit-clarify`
 - Items are numbered sequentially for easy reference
+- Reviewed 2026-12-03 (checklist pass): all items met; spec/plan fixes noted inline.

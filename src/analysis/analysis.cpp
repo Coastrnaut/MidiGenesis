@@ -213,7 +213,7 @@ std::optional<MetricResult> findMetric(const std::vector<MetricResult>& r, const
     return std::nullopt;
 }
 
-KeyEstimate estimateKey(const Composition& c) {
+KeyEstimate estimateKey(const Composition& c, KeyEvidence evidence) {
     static const double major[12] = {6.35, 2.23, 3.48, 2.33, 4.38, 4.09, 2.52, 5.19, 2.39, 3.66, 2.29, 2.88};
     static const double minor[12] = {6.33, 2.68, 3.52, 5.38, 2.60, 3.53, 2.54, 4.75, 3.98, 2.69, 3.34, 3.17};
     std::vector<double> h(12, 0.0);
@@ -222,7 +222,8 @@ KeyEstimate estimateKey(const Composition& c) {
         double w = t.role == TrackRole::Bass ? 2.0 : 1.0;
         for (const auto& n : t.notes) h[static_cast<std::size_t>(pc(n.pitch))] += w * double(n.duration);
     }
-    if (!c.chords.empty()) h[static_cast<std::size_t>(pc(c.chords.back().root))] *= 1.25;  // cadential emphasis
+    if (evidence == KeyEvidence::NotesAndFinalChord && !c.chords.empty())
+        h[static_cast<std::size_t>(pc(c.chords.back().root))] *= 1.25;  // cadential emphasis (reads the chord map)
     KeyEstimate best{{0, "major"}, -2.0};
     for (int k = 0; k < 12; ++k)
         for (int mode = 0; mode < 2; ++mode) {
@@ -564,10 +565,10 @@ AdherenceReport promptAdherence(const ai::ConstraintSet& q, const Composition& c
     auto addItem = [&](std::string name, std::string req, std::string act, bool hard, bool ok) { rep.items.push_back({std::move(name), std::move(req), std::move(act), hard, ok}); };
     double bpm = c.timeMap.bpmAt(0);
     if (q.tempo) addItem("tempo", std::to_string(*q.tempo).substr(0, 6), std::to_string(bpm).substr(0, 6), true, std::abs(*q.tempo - bpm) <= 0.5);
-    auto est = estimateKey(c);
+    auto est = estimateKey(c, KeyEvidence::NotesOnly);  // realised key from notes, not the chord map
     auto family = [](const std::string& s) { return (s == "minor" || s == "aeolian" || s == "harmonic_minor" || s == "melodic_minor") ? "minor" : s == "major" || s == "ionian" ? "major" : s; };
     if (q.key) addItem("key", theory::spellPitchClass(q.key->tonic, false) + " " + q.key->scale,
-                       theory::spellPitchClass(c.key.tonic, false) + " " + c.key.scale + " (estimated " + theory::spellPitchClass(est.key.tonic, false) + " " + est.key.scale + ")",
+                       theory::spellPitchClass(c.key.tonic, false) + " " + c.key.scale + " (estimated from notes " + theory::spellPitchClass(est.key.tonic, false) + " " + est.key.scale + ")",
                        true, q.key->tonic == c.key.tonic && std::string(family(q.key->scale)) == family(c.key.scale));
     if (q.meter) { auto m = c.timeMap.meterAtBar(0); addItem("meter", std::to_string(q.meter->first) + "/" + std::to_string(q.meter->second), std::to_string(m.numerator) + "/" + std::to_string(m.denominator), true, m.numerator == q.meter->first && m.denominator == q.meter->second); }
     if (q.durationSeconds) {
@@ -672,7 +673,7 @@ const std::vector<WeightProfile>& genreWeightProfiles() {
         make("piano_solo", with({{"expression.velocity_arc", 2}, {"expression.articulation_variety", 1}, {"harmony.voice_leading_smoothness", 1}}), {});
         make("experimental", with({{"melody.interval_entropy", 2}, {"harmony.chromaticism", 1}, {"rhythm.diversity", 1}}), {});
         // MG-635 popular-song profiles (appended; the ten above are unchanged). Emphases follow the conventions cited in
-        // docs/round5/research/genre-presets.md; no point targets (the calibrated bands live in the genre profile).
+        // docs/lab/engineering/rounds/round5/research/genre-presets.md; no point targets (the calibrated bands live in the genre profile).
         make("pop", with({{"melody.motif_recurrence", 3}, {"arrangement.section_contrast", 2}, {"rhythm.groove_consistency", 1}}), {});
         make("rock", with({{"rhythm.groove_consistency", 2}, {"rhythm.accent_alignment", 1}, {"arrangement.section_contrast", 1}}), {});
         make("lofi_hiphop", with({{"expression.microtiming", 2}, {"rhythm.syncopation", 1}, {"harmony.chromaticism", 1}, {"longform.repetition_balance", 1}}), {});
@@ -686,7 +687,7 @@ const std::vector<WeightProfile>& genreWeightProfiles() {
 // MG-634: one weight profile per catalogued preset. Authored profiles are used as they are; every other preset copies
 // the weights and targets of a related authored profile (explicit override first, then by family), or uses the common
 // weights only (neutral) when no authored profile fits. Derived and neutral weights are uncalibrated guards, not
-// quality judgements; the table and its rationale are in docs/round5/research/prompt-aliases.md.
+// quality judgements; the table and its rationale are in docs/lab/engineering/rounds/round5/research/prompt-aliases.md.
 const std::vector<WeightProfile>& presetWeightProfiles() {
     static const std::vector<WeightProfile> profiles = [] {
         static const std::map<std::string, std::string> overrides = {{"chiptune", "synthwave"}, {"funk", "rnb"}, {"boom_bap", "lofi_hiphop"}};

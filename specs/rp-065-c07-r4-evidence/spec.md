@@ -45,6 +45,53 @@ Resolved autonomously with documented defaults (no owner questions asked).
 - Q: Must R4 gain a new link? → A: No. It has 4 counted (target 3) and 2 direct; no new search is required.
 - Q: Where are PDFs verified? → A: In the gitignored `docs/pdf/`, sha256 recomputed for each counted link.
 
+### Checklist review 2026-12-03
+
+Recorded while closing the feature. These resolve wording gaps found by the requirements-quality checklist and align
+the spec with what later review rounds did; they do not change what this feature delivered.
+
+- Q (checklist review 2026-12-03): How do the ledger baseline (2 verified, 0 direct) and the context (4 counted, 2
+  direct) differ? → A: The ledger baseline predates evidence round 2 (`679a2d61`) and its re-review (`d82f4f41`),
+  which added Bernstein et al. Ch. 6 and counted SeraEdit and IteraSong as direct; the context is the state after
+  f274dff4.
+- Q (checklist review 2026-12-03): Are SeraEdit and IteraSong "independent" if R4 is derivative? → A: Yes; the two
+  statements are about different things. The groups and systems are independent of each other (independent
+  replication of the property), while the reason is derivative of R1/R2 in logic (rejection preserves state because
+  of deferred update and atomic commit) and SeraEdit's figure is the same measurement already counted for R2.
+- Q (checklist review 2026-12-03): How are SC-002 and SC-003 checked? → A: SC-002: no two `contrary` entries share
+  both `work_key` and `locator` (a shared work with different locators and findings is distinct). SC-003: the note or
+  argument note contains "derivative of R1/R2" (or "consequence of the R1/R2 mechanisms") and the figure 34/110 for
+  the completion cost.
+- Q (checklist review 2026-12-03): How is the "already compliant" outcome recorded? → A: As a `file` line in
+  `lit/search-log-C07.jsonl` with notes starting "C07-R4 RP-065: argument note kept", plus the dated Gray decision in
+  the reason's `note`.
+- Q (checklist review 2026-12-03): What happened to this reason later? → A: The RP-144 red team (verdict concede)
+  showed the former R4 to be a corollary of R2. The RP-065 reconcile merged it into C07-R2 (Kung and Robinson and
+  Bernstein et al. moved as R2 links) and preserved the former R4 whole (text, links with Haerder and Reuter and
+  Berenson et al. kept, both Gray contrary entries, note, argument note) in `lit/C07.json` `displaced_reasons`. The R4
+  slot now holds an edit-locality reason adapted from C01's displaced reason (red team RP-138), whose links, contrary
+  set and note are governed by the RP-144 reconcile and review rounds 4-5, not by FR-001..FR-008 here; the requirements
+  above apply to the former R4 as this feature delivered it.
+- Q (checklist review 2026-12-03): How is the 4-sentence limit counted, and what governs later rounds? → A: A
+  sentence is a text unit ending in '.', '?' or '!' followed by a space or the end of the field; abbreviations (et al.,
+  Sec., e.g.) and decimal points do not end sentences. The limit binds the note as this feature first wrote it (end
+  state "implemented, awaiting re-review"; umbrella `specs/rp-001-evidence-round2` owner-delegated decision). Later
+  independent re-reviews (`lit/review-round3-C07.json`, `lit/review-round4-C07.json`, `lit/review-round5-C07.json`)
+  and the red-team reconciliation (RP-144, `lit/redteam-C07.json`, the reason's `redteam_response`) rewrote the note
+  with the concessions they required; those edits are governed by the review files, not by this feature's success
+  criteria.
+- Q (checklist review 2026-12-03): Where is "counted" read, and how is "unreviewed" observable? → A: Counted status
+  and direct counts are read from `claim-evidence-matrix.csv` (built by the lead's `tools/integrate.py` from the
+  review files); reviewer verdicts in `lit/review-*.json` win over the JSON labels (a link labelled `direct` with
+  verdict `partial` is not counted). A merged item is unreviewed while it carries `revision: 3` and `merged_from` and no
+  later review file lists its work key; the feature itself ends "implemented, awaiting re-review".
+- Q (checklist review 2026-12-03): Which access and privacy rules apply? → A: Lawful open access only (no paywall
+  bypass); the OpenAlex key is read from file at call time and sent only as a bearer header, never printed, logged,
+  written or put in a URL; if OpenAlex returns HTTP 429, no keyless or anonymous OpenAlex call is made: Crossref,
+  DataCite, the arXiv API or Europe PMC are used instead and the 429 is logged in the search log (as happened during the
+  RP-065 reconcile: "OpenAlex budget exhausted"); quotes under 15 words; no git writes and no `.specify/feature.json`
+  edits (the lead commits).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The preservation reason meets its target honestly (Priority: P1)

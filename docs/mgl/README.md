@@ -141,6 +141,20 @@ the choice as `melodySource` and says "no Lead-role track" when there is none.
   When `DENSITY` removes every strong-beat note of a pitched track in a section, the compiler reports the note
   `mgl.compile.density_strong_beats`.
 
+## Section tension and cadences
+
+- `TENSION t` on a section shapes its ENGINE notes. 0.5 is neutral; a section without `TENSION` plays the same notes as
+  `TENSION 0.5`. Above 0.5 the notes get louder (up to +15 % velocity) and a seeded share of them (up to half) moves by
+  a step to tones outside the chord and the tonic triad; below 0.5 they get softer (down to -15 %) and the share moves
+  to chord tones of the tonic triad. Drums change only in loudness; bass notes on a chord change keep their pitch.
+  Higher planned tension gives a higher measured tonal tension proxy (`tension.curve_correlation`, MG-262).
+- `CADENCE` on a harmony shapes the cadence chord: the melody (LEAD, WINDS, BRASS) ends on the tonic (HALF: the
+  dominant's root or fifth) and holds it to the chord's end, stepping in from the leading tone or scale degree 2 for
+  AUTHENTIC and DECEPTIVE; the bass plays the chord roots; chord and pad parts put the target on top and the root at the
+  bottom of the cadence chord's attack.
+- Themes, phrases and PATCH notes are never changed by either. [grammar.md](grammar.md#section) and
+  [grammar.md](grammar.md#harmony) give the exact rules.
+
 ## Where MGL is used
 
 - The studio's MGL editor (MG-162) edits, validates and previews plans.

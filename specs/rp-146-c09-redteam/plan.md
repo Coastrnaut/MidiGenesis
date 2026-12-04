@@ -7,7 +7,8 @@
 
 Systematic opposing literature review against claim C09 ("Versioned workspace persistence can improve computational
 recoverability and provenance"). Phase 1 (blind) runs the 36 preregistered queries (9 per reason) on OpenAlex (pages 1-2,
-per-page 10) plus Crossref repeats for a subset, logs every call, screens at least the top 15 hits each, verifies included
+per-page 10) plus Crossref repeats for a subset (as run after the key's HTTP 429: anonymous OpenAlex page 1 plus Crossref
+top 15 for every query, a disclosed deviation that the owner rule forbids repeating; see spec Clarifications), logs every call, screens at least the top 15 hits each, verifies included
 open-access works (PDF cached in docs/pdf, sha256, locator read) and drafts the opposing case per reason. Phase 2
 (unblind) audits lit/C09.json, its review files, argument node and counterarguments against the red-team corpus and
 gives verdicts and proposed wording.

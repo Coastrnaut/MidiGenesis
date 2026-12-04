@@ -226,6 +226,104 @@
    ],
    "note": "Revision 3 (RP-046): the two surveys relabelled indirect (a narrative survey tests no mechanism; strict definition, round-2 review), MorpheuS stays the one direct link; Yeh et al. 2021 merged as contrary from scout-contra (unreviewed). Red-team reconciliation (RP-140, verdict narrow): reason narrowed to constraints holding by construction at a knowledge-engineering cost; Anticipation-RNN, rule-guided diffusion and MUS-ROVER merged as contrary (revision 3, merged_from redteam-RP-140). Round 4 (review-round4-C03.json): MorpheuS indirect for R1 (now 3 countable, 0 direct); its Sec 7.1 counter added; rule-guided diffusion finding fixed; MUS-ROVER locator fixed.",
    "argument_note": "The surveys by Fernandez and Vico and Herremans et al. describe rule and constraint systems encoding musical knowledge explicitly, and MorpheuS describes pattern constraints held by its data structure (a design description, not a measured case). Jointly they entail only that a procedural engine guarantees the constraints someone wrote down, without training, and Fernandez and Vico add that this is very labor-intensive, so the cost moves from training to knowledge engineering. Conceded: learned generators also enforce constraints (Anticipation-RNN, 10,000 of 10,000 sequences) or learn rules from data (MUS-ROVER), rule guidance of a trained model traded compliance against fidelity (Huang et al. 2024, lower OA), dense constraints nearly replicated MorpheuS's template (Sec 7.1), and compliance does not give quality (DeepBach on Ebcioglu; Fernandez and Vico; Yeh et al. 2021).",
+   "no_direct_search": {
+    "scope": "a training-free rule-based, constraint-based or procedural generator on symbolic music whose output was measured for whether the rules or constraints written into it hold (rule-violation or constraint-satisfaction rates), as opposed to a design description",
+    "queries": [
+     {
+      "date": "2026-12-03",
+      "source": "crossref",
+      "query": "constraint satisfaction music generation rule violations evaluation",
+      "returned": 3745055,
+      "examined": 20
+     },
+     {
+      "date": "2026-12-03",
+      "source": "crossref",
+      "query": "rule-based four-part harmonization voice-leading rule violations evaluation",
+      "returned": 462189,
+      "examined": 20
+     },
+     {
+      "date": "2026-12-03",
+      "source": "crossref",
+      "query": "constraint programming music composition generated output constraints satisfied",
+      "returned": 1697157,
+      "examined": 20
+     },
+     {
+      "date": "2026-12-03",
+      "source": "crossref",
+      "query": "rule-based chorale harmonization music generation evaluation of rule compliance",
+      "returned": 10078558,
+      "examined": 20
+     },
+     {
+      "date": "2026-12-03",
+      "source": "arxiv",
+      "query": "abs:music AND abs:\"constraint programming\" AND abs:generation",
+      "returned": 2,
+      "examined": 2
+     },
+     {
+      "date": "2026-12-03",
+      "source": "arxiv",
+      "query": "abs:music AND abs:\"rule-based\" AND abs:violations",
+      "returned": 1,
+      "examined": 1
+     },
+     {
+      "date": "2026-12-03",
+      "source": "arxiv",
+      "query": "abs:counterpoint AND abs:rules AND abs:generation",
+      "returned": 3,
+      "examined": 3
+     },
+     {
+      "date": "2026-12-03",
+      "source": "arxiv",
+      "query": "abs:harmonization AND abs:\"rule-based\" AND abs:evaluation",
+      "returned": 8,
+      "examined": 8
+     },
+     {
+      "date": "2026-12-03",
+      "source": "europepmc",
+      "query": "\"rule-based\" AND \"music generation\" AND constraints",
+      "returned": 23,
+      "examined": 23
+     },
+     {
+      "date": "2026-12-03",
+      "source": "europepmc",
+      "query": "\"algorithmic composition\" AND (\"constraint satisfaction\" OR \"constraint programming\")",
+      "returned": 2,
+      "examined": 2
+     }
+    ],
+    "sources": [
+     "crossref",
+     "arxiv",
+     "europepmc"
+    ],
+    "conclusion": "no confirmed direct study: 10 queries (4 Crossref, 4 arXiv API, 2 Europe PMC), 119 records examined by title and, for music records, by abstract; Crossref relevance ranking returned almost only off-topic records; music hits were learned enforcement (ERLD-HC, arXiv 2604.18489), rule induction (Anders and Inden 2019), design descriptions (Prismriver, COMPOzE) or surveys already in C03. One candidate, arXiv 2607.06296 (Pavlicek 2026), read in full in review-round9-C03.json: a with-vs-without ablation of a training-free rule layer on 11 harmonised melodies that reports structural proxies and reference agreement but no rule-satisfaction rate and no statistics; partial, indirect, not counted. R1 stays 3 countable / 0 direct under the no-direct closure. OpenAlex rerun pending (429 on 2026-12-03).",
+    "candidates_for_lead_review": [
+     {
+      "status": "reviewed (review-round9-C03.json): partial, indirect; not counted",
+      "work_key": "arxiv:2607.06296",
+      "title": "Designing Maintainable Hybrid Generative Systems: A Quantum-Inspired Approach to Automated Music Harmony Generation",
+      "authors": "Josef Pavlicek",
+      "year": 2026,
+      "arxiv": "2607.06296",
+      "venue": "arXiv preprint; extended version of a 4-page paper at ISD 2026 (journal_ref https://aisel.aisnet.org/isd2014/proceedings2026/datascience/23/)",
+      "url": "https://arxiv.org/abs/2607.06296",
+      "open_access_url": "https://arxiv.org/pdf/2607.06296",
+      "why_maybe_direct": "Abstract: melody harmonisation by quantum-inspired candidate exploration plus an explicit rule-based optimisation layer, evaluated with reproducible metrics (structural coherence, functional agreement, cadential behaviour); the optimisation layer improves structural coherence, stability and predictability without a training corpus. If the full text measures rule satisfaction with and without the rule layer, it tests R1's mechanism on symbolic music.",
+      "caveats": "Screened by title and abstract only; not read in full; single-author preprint; candidate exploration is stochastic, so rules may be optimised rather than held by construction; identity checked via the arXiv API only (no Crossref/DataCite record checked)."
+     }
+    ],
+    "openalex": "OpenAlex rerun pending (429 on 2026-12-03); not called keyless",
+    "log": "search-log-C03.jsonl lines tagged 'RP-046 T028 C03-R1 no-direct search'; screening-C03.csv rows tagged 'RP-046 T028'"
+   },
    "redteam_response": {
     "source": "redteam-C03.json (RP-140)",
     "verdict": "narrow",
@@ -371,7 +469,9 @@
      "limitations": "R2 is computed on mean ratings per parameter level (few points); extremes of valence less distinguishable; perceptual affect rather than symbolic structure. Unit of analysis (checked in the publisher PDF docs/pdf/doi_10.3389_fpsyg.2023.1158172.pdf, Sec 3.2.1): R2 = 0.90/0.96 come from linear regressions of average ratings on parameter settings, about five level means (n inferred from the reported F = 27 and F = 74), not individual ratings, so they overstate per-trial adherence.",
      "directness": "indirect",
      "counterevidence": "Valence ratings compressed at the extremes (Sec 3.2.1). Sec 3.2.1 multiple regression: perceived valence also depends on the arousal setting (F = 11, p < 0.01), the same interaction Wallis et al. report.",
-     "cache_sha256": "aa17d36857be2799232562692e0491850ed91676f56d6bc45c3cf8670efe944b",
+     "cache_sha256": "ecbe3947289a8d5256456e82d60b792b67f5976905076327cb2c4319a57cd557",
+     "cache_sha256_previous": "aa17d36857be2799232562692e0491850ed91676f56d6bc45c3cf8670efe944b",
+     "cache_sha256_note": "Europe PMC re-rendered XML (JATS 1.4, 2024-10-31); content re-verified 2026-12-03 (review-round10-C03.json); cached as docs/pdf/doi_10.3389_fpsyg.2023.1158172.xml (PMC10281186 fullTextXML, 123257 bytes)",
      "cache_note": "cached as PMC10281186.xml (Europe PMC full-text XML, CC BY 4.0)",
      "revision": 2,
      "change": "new clean training-free parameter-control study (reviewer asked for one)",
@@ -1912,6 +2012,18 @@
    "field": "gaps",
    "previous": "No study pairs general-purpose LLM planning with procedural engines and measures complementarity; R4 rests on non-music ML; Papadopoulos and Wiggins (1999), Anders and Miranda (2011) and Pachet and Roy (2011) not read. Revision 2: training-free parameter control now rests on affect-mapping rule systems (perceptual ratings) and one MorpheuS example; symbolic-structure parameters (form, length) in purely procedural engines lack measured adherence studies. Evidence round 2: R3 gained a third review (Carnovalini and Roda 2020), still all qualitative; R4 gained a generative-model seed study (image domain) whose sampling-seed share is small; no music-generation seed study found. Red team RP-140: no study compares LLM plus procedural engine with fine-tuned symbolic LLMs (ChatMusician, MIDI-LLM) or LLM-only pipelines (ComposerX); no link measures seed variance of a procedural engine; the LLM plan stage is not reproducible by seed (Atil et al. 2024; Yuan et al. 2025). Gap evidence: MusicAgent (EMNLP 2023 demos) asserts LLM-plus-tools complementarity without evaluation. Round 5: Text2Score (arXiv 2605.13431, preprint) is the closest measured test: an LLM bar-wise plan realised by a trained model beat the LLM-only ComposerX pipeline on expert ratings; a training-free procedural realiser was tested only once, weakly (M6(GPT)3; round 6). R3's direct evidence and main contrary are one preprint (Liu and Tang 2026). Round 6: M6(GPT)3 (ICMEW 2025) is the only test of an LLM plan with a training-free realiser: 5 hand-picked pieces per system, 23 listeners, quality ratings only, no adherence measure or significance test; no study compares a procedural realiser with a verifier-checked or verifier-trained LLM. Red team RP-140 (R3 supplement): no reliable checker exists for key, harmony or section constraints on arbitrary note output. Round 7: the analysis-accuracy evidence (Chen and Su; Karystinaios and Widmer; Masada and Bunescu) is on human-composed classical and popular repertoire, not on generated material.",
    "change": "added density truncation, drum-energy dead zone and unreported cross-compiler signal per docs/lab/round6/paper-code-mismatches.md items 15-16"
+  },
+  {
+   "round": "RP-046 T028 2026-12-03",
+   "field": "reasons[C03-R1].no_direct_search",
+   "previous": "(absent: R1 3 countable / 0 direct after the round-4 MorpheuS relabel, no logged direct-study search)",
+   "change": "added the no-direct search trail (10 queries: Crossref 4, arXiv API 4, Europe PMC 2); no confirmed direct study; arXiv 2607.06296 recorded as candidate for lead review, not a counted link. No link, count, verdict, access, source_url, cache_sha256 or directness change."
+  },
+  {
+   "round": "review-round9-C03",
+   "field": "reasons[C03-R1].no_direct_search.conclusion; candidates_for_lead_review[0].status",
+   "previous": "One plausibly direct candidate, not counted: arXiv 2607.06296 (candidate for lead review). R1 stays 3 countable / 0 direct pending that review. OpenAlex rerun pending (429 on 2026-12-03). | status: candidate for lead review",
+   "change": "applied review-round9-C03 wording proposals: candidate read in full, partial and indirect, not counted; R1 stays 3/0"
   }
  ],
  "claim_contrary": [

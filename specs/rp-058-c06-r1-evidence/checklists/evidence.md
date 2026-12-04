@@ -12,41 +12,41 @@ Depth: standard. Audience: the lead (reviewer) before Phase B.
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are all three verification steps (identity, cached PDF hash, own-read locator) required for every candidate, including contrary items? [Completeness, Spec §FR-002]
-- [ ] CHK002 Is the content of a `no_direct_search` record (queries, sources, result, date) specified? [Completeness, Spec §FR-007, Data model]
-- [ ] CHK003 Are the fields added to a merged item (`revision`, `merged_from`, `scout_directness`, `verification`, `review_status`) all listed in one place? [Completeness, Data model]
-- [ ] CHK004 Is the content of a screening row for a dropped candidate (stage and reason) specified? [Completeness, Spec §FR-005]
+- [x] CHK001 Are all three verification steps (identity, cached PDF hash, own-read locator) required for every candidate, including contrary items? [Completeness, Spec §FR-002] (Met: FR-002 applies to each candidate; Edge Cases: contrary items are merged into contrary after the same checks)
+- [x] CHK002 Is the content of a `no_direct_search` record (queries, sources, result, date) specified? [Completeness, Spec §FR-007, Data model] (Met: data-model.md no_direct_search row: one-line summary of queries, sources, result and date, trail in search-log-C06.jsonl tagged with the RP id)
+- [x] CHK003 Are the fields added to a merged item (`revision`, `merged_from`, `scout_directness`, `verification`, `review_status`) all listed in one place? [Completeness, Data model] (Met: data-model.md merged-item fields: revision, merged_from, directness, scout_directness, verification, review_status)
+- [x] CHK004 Is the content of a screening row for a dropped candidate (stage and reason) specified? [Completeness, Spec §FR-005] (Met: FR-005 and Key Entities Screening record (work key, title, year, stage, decision, reason, claim_reason))
 
 ## Requirement Clarity
 
-- [ ] CHK005 Is "direct" defined unambiguously, and is the treatment of the counted round-1 "direct" labels stated? [Clarity, Spec §Clarifications]
-- [ ] CHK006 Is "different method" (the condition for a fourth link) defined with the concrete reason Saunders et al. qualifies? [Clarity, Spec §Clarifications]
-- [ ] CHK007 Is "strongest counterevidence" defined so two reviewers would pick the same contrary work? [Ambiguity, Spec §FR-006]
-- [ ] CHK008 Is "follows only from counted or newly merged links" precise about whether contrary items may be cited for support? [Clarity, Spec §FR-006]
+- [x] CHK005 Is "direct" defined unambiguously, and is the treatment of the counted round-1 "direct" labels stated? [Clarity, Spec §Clarifications] (Met: Clarifications 1 plus checklist-review Clarification on the C04-C06 convention of review round 3 (music_domain judged separately; reviewer labels win))
+- [x] CHK006 Is "different method" (the condition for a fourth link) defined with the concrete reason Saunders et al. qualifies? [Clarity, Spec §Clarifications] (Met: Clarification 3: controlled comparison of critique-conditioned against direct refinement; checklist-review Clarification records the later move to contrary)
+- [x] CHK007 Is "strongest counterevidence" defined so two reviewers would pick the same contrary work? [Ambiguity, Spec §FR-006] (Met: checklist-review Clarification: ranking rule (direct, compute-matched, broader samples) and the post-RP-143 red-team findings)
+- [x] CHK008 Is "follows only from counted or newly merged links" precise about whether contrary items may be cited for support? [Clarity, Spec §FR-006] (Met: checklist-review Clarification: contrary items only as conceded or answered counterevidence, never as support)
 
 ## Requirement Consistency
 
-- [ ] CHK009 Is "keep all scout fields" consistent with setting `directness` to the verified value (scout label preserved in `scout_directness`)? [Consistency, Spec §FR-003, §FR-011]
-- [ ] CHK010 Is the PDF cache location consistent across spec (docs/pdf), ledger acceptance (out/paper-cache) and worker brief? [Conflict, Spec §Clarifications]
-- [ ] CHK011 Are SC-005 ("direct link or trail") and the clarification that a trail is required consistent? [Consistency, Spec §SC-005]
+- [x] CHK009 Is "keep all scout fields" consistent with setting `directness` to the verified value (scout label preserved in `scout_directness`)? [Consistency, Spec §FR-003, §FR-011] (Met: Clarification 2 and FR-011: verified value in directness, scout label in scout_directness (e.g. Saunders scout_directness direct))
+- [x] CHK010 Is the PDF cache location consistent across spec (docs/pdf), ledger acceptance (out/paper-cache) and worker brief? [Conflict, Spec §Clarifications] (Met: checklist-review Clarification: docs/pdf is the location of record; out/paper-cache is the round-1 cache)
+- [x] CHK011 Are SC-005 ("direct link or trail") and the clarification that a trail is required consistent? [Consistency, Spec §SC-005] (Met: checklist-review Clarification: trail only without a music link; Ding 2026 found by the trail, so no no_direct_search (review round 3 confirmed))
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK012 Can "at most 4 sentences" be counted objectively (sentence boundary rule stated)? [Measurability, Spec §SC-003]
-- [ ] CHK013 Is "implemented, awaiting re-review" a defined end state with a field that records it? [Measurability, Spec §FR-010]
+- [x] CHK012 Can "at most 4 sentences" be counted objectively (sentence boundary rule stated)? [Measurability, Spec §SC-003] (Met: checklist-review Clarification: sentence boundary rule; limit binds the note as first written, later rounds governed by review files)
+- [x] CHK013 Is "implemented, awaiting re-review" a defined end state with a field that records it? [Measurability, Spec §FR-010] (Met: FR-010 and data-model.md review_status field (awaiting re-review))
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK014 Are requirements defined for a candidate whose identity resolves but whose locator does not contain the finding (correct vs drop)? [Edge Case, Spec §Edge Cases]
-- [ ] CHK015 Is the behaviour defined when the cached PDF is missing and the lawful re-fetch fails? [Exception Flow, Spec §Edge Cases]
-- [ ] CHK016 Is the case of a candidate better suited to another reason addressed? [Coverage, Spec §Edge Cases]
+- [x] CHK014 Are requirements defined for a candidate whose identity resolves but whose locator does not contain the finding (correct vs drop)? [Edge Case, Spec §Edge Cases] (Met: Edge Cases: drop, or correct locator and finding from own reading, logged as a correction)
+- [x] CHK015 Is the behaviour defined when the cached PDF is missing and the lawful re-fetch fails? [Exception Flow, Spec §Edge Cases] (Met: Edge Cases: re-fetch lawfully once, then drop and log)
+- [x] CHK016 Is the case of a candidate better suited to another reason addressed? [Coverage, Spec §Edge Cases] (Met: Edge Cases: not moved; noted for the lead)
 
 ## Dependencies and Assumptions
 
-- [ ] CHK017 Is the dependency on the other agent finishing its `lit/C06.json` edit (the lead's "proceed") stated as a gate? [Dependency, Spec §Assumptions]
-- [ ] CHK018 Is the shared OpenAlex query budget across RP-058..RP-061 stated? [Assumption, Plan §Technical Context]
-- [ ] CHK019 Are write-scope limits (three C06 lit files, feature directory, no git, no feature.json) stated as requirements rather than notes? [Completeness, Spec §FR-008]
+- [x] CHK017 Is the dependency on the other agent finishing its `lit/C06.json` edit (the lead's "proceed") stated as a gate? [Dependency, Spec §Assumptions] (Met: Assumptions and Edge Cases: Phase B only after the lead's proceed)
+- [x] CHK018 Is the shared OpenAlex query budget across RP-058..RP-061 stated? [Assumption, Plan §Technical Context] (Met: plan.md Performance Goals: at most 60 OpenAlex calls for the C06 package, no keyless fallback on 429)
+- [x] CHK019 Are write-scope limits (three C06 lit files, feature directory, no git, no feature.json) stated as requirements rather than notes? [Completeness, Spec §FR-008] (Met: FR-008 (requirement): three C06 lit files and this directory, no git writes, no feature.json edits)
 
 ## Notes
 
-- Items are left unchecked for the reviewer; `/speckit-implement` reads checklist state but does not modify markers.
+- Reviewed 2026-12-03 (checklist pass): all items met; spec/plan fixes noted inline.

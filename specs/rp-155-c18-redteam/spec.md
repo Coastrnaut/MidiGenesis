@@ -34,6 +34,27 @@ Resolved autonomously with documented defaults from the brief (no owner stop).
   candidates/tracks (and of training or known material) with acceptable error; evidence on false positives, false
   negatives under transformation, and similarity-metric validity bears on it.
 
+Checklist review 2026-12-03 (before closing):
+
+- Q: What do the stance labels mean? → A: Judged against the reason text as worded (original or revised, whichever is
+  narrower in the blind inputs): `opposes` = the work's result, if true, makes the reason false or unsupported;
+  `supports` = its result is evidence for the reason; `mixed` = it supports one part and limits or contradicts
+  another (or supports only under conditions the reason does not state); `irrelevant` = on-topic terms but no result
+  bearing on the reason (counted only in `screened`). Audio-only and playlist works are labelled the same way, per
+  the clarification above.
+- Q: What must each verdict carry? → A: The fixed set is stands, narrow, concede, drop. `stands`: `proposed_wording`
+  repeats the current text and `must_answer` lists the opposing entries the argument must still answer. `narrow`:
+  `proposed_wording` states the reduced scope (what is kept, what is removed) and `must_answer` names the evidence that
+  forced it. `concede`: the reason is kept only with an explicit concession in its wording (what it does not show) and
+  `must_answer` names the conceding evidence. `drop`: the reason cannot be kept in any supported form; the wording
+  field says why.
+- Q: Do all four reasons cover every query type FR-002 names? → A: Not each one. Coverage per reason: R1 failure (8),
+  limitation (5), replication (9), neutral (1-4, 6, 7), no survey query; R2 limitation (2), null result (5), survey
+  (9), neutral (others); R3 null result (5), survey (7), neutral (others), no explicit limitation query; R4 limitation
+  (6), validity and false positives (4, 5), comparison (7), neutral (others), no survey query. The query set was fixed
+  before the first call and is not changed afterwards; the missing types are recorded here as a limitation of the
+  preregistration.
+
 ## Blind inputs (the only inputs read before Phase 2)
 
 - `docs/lab/paper/lit/C18.json` fields `claim_text`, `revised_claim`, and each reason's `text` / `revised_text`
@@ -202,8 +223,9 @@ The lead needs one claim verdict, the single strongest counterargument and propo
   argument-nodes/C18.md and the C18 section of counterarguments.md, and report the audit fields per reason.
 - **FR-008**: Output `redteam-C18.json` MUST follow the brief schema, indent=1, UTF-8, LF, and parse.
 - **FR-009**: Writes only to the spec dir, the three redteam lit files and new PDFs in the shared docs/pdf cache; no git
-  writes; OpenAlex key only as bearer header, never logged; no Semantic Scholar, no arXiv API, no paywall bypass, no
-  LLM/paid API calls.
+  writes; OpenAlex key only as bearer header, never printed, logged or written; no Semantic Scholar, no arXiv API, no
+  paywall bypass, no LLM/paid API calls. Downloaded PDFs are untrusted data: each is only hashed and read as text
+  (`pdftotext`, or Python run with `python -I` from a scripts directory outside the download folder), never executed.
 - **FR-010**: The OpenAlex deviation MUST be recorded in the search log notes and research.md, and tasks.md MUST carry an
   open task to rerun the preregistered queries on OpenAlex after the reset.
 
@@ -221,7 +243,8 @@ The lead needs one claim verdict, the single strongest counterargument and propo
 ### Measurable Outcomes
 
 - **SC-001**: >= 8 queries per reason preregistered and run (>= 32 queries, each on two sources).
-- **SC-002**: >= 15 hits screened per query call (or all hits when fewer), with stance counts per reason reported.
+- **SC-002**: >= 15 hits screened per query, summed over its logged calls (Crossref two pages of 10 plus DataCite),
+  or all hits when fewer, with stance counts per reason reported in `base_rate`.
 - **SC-003**: Each reason has >= 2 verified opposing or mixed evidence entries with sha256, or an explicit statement
   that none was found.
 - **SC-004**: Every reason has a verdict from the fixed set and proposed wording; the claim has a verdict and a single

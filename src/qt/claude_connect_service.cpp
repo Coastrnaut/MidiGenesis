@@ -188,6 +188,11 @@ Status StudioConnectCommitPort::applyProfile(const mg::ai::ListedClaudeModel& mo
     return okStatus();
 }
 
+std::string StudioConnectCommitPort::pinnedModel() const {
+    auto s = open();
+    return loadProviderSettings(*s).claudePinnedModel.toStdString();
+}
+
 std::vector<std::string> StudioConnectCommitPort::notices() const {
     std::vector<std::string> out;
     for (const auto& n : lastNotices_) out.push_back(n.toStdString());

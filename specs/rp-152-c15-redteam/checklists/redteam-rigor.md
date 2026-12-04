@@ -11,41 +11,41 @@ Defaults used (no questions asked): depth Standard; audience reviewer (lead) of 
 
 ## Requirement Completeness
 
-- [ ] CHK001 - Are the blind inputs enumerated exactly, with an explicit list of what must not be read before Phase 2? [Completeness, Spec §Blind inputs]
-- [ ] CHK002 - Is a negation stated for every one of the four reasons, with the kinds of evidence that would establish it? [Completeness, Spec §Negations]
-- [ ] CHK003 - Are at least 8 preregistered queries listed per reason, including failure, null-result, replication/limitation, survey and neutral terms? [Completeness, Spec §Preregistered queries]
-- [ ] CHK004 - Are all output files and their fields specified, including base_rate and audit sub-keys? [Completeness, Spec §FR-007, data-model]
-- [ ] CHK005 - Are the Phase 2 audit inputs (C15.json HEAD and working copy, review files, argument node, counterarguments section) named? [Completeness, research.md]
+- [x] CHK001 - Are the blind inputs enumerated exactly, with an explicit list of what must not be read before Phase 2? [Completeness, Spec §Blind inputs] -- Blind inputs section lists reads and the not-read-until-Phase-2 set
+- [x] CHK002 - Is a negation stated for every one of the four reasons, with the kinds of evidence that would establish it? [Completeness, Spec §Negations] -- Negations NEG-R1..R4 with evidence kinds
+- [x] CHK003 - Are at least 8 preregistered queries listed per reason, including failure, null-result, replication/limitation, survey and neutral terms? [Completeness, Spec §Preregistered queries] -- Preregistered queries (10/9/9/9) include failure, null, limitation, survey and neutral terms
+- [x] CHK004 - Are all output files and their fields specified, including base_rate and audit sub-keys? [Completeness, Spec §FR-007, data-model] -- FR-007, data-model RedTeamReport and ReasonVerdict audit keys
+- [x] CHK005 - Are the Phase 2 audit inputs (C15.json HEAD and working copy, review files, argument node, counterarguments section) named? [Completeness, research.md] -- research.md (Phase 2 inputs: C15.json HEAD and working copy, reviews, node, counterarguments)
 
 ## Requirement Clarity
 
-- [ ] CHK006 - Are the four screening stances defined unambiguously so another reviewer would code the same row the same way? [Clarity, Spec §Clarifications]
-- [ ] CHK007 - Is "direct" defined for a music claim (measured on symbolic music or music generation) consistent with the paper convention? [Clarity, Spec §Assumptions]
-- [ ] CHK008 - Is the inclusion rule (on-topic, open-access full text, material bearing) stated precisely? [Clarity, Spec §Clarifications]
-- [ ] CHK009 - Are the verdict categories (stands, narrow, concede, drop) defined with what each requires in the output? [Clarity, Spec §FR-006]
+- [x] CHK006 - Are the four screening stances defined unambiguously so another reviewer would code the same row the same way? [Clarity, Spec §Clarifications] -- Clarifications (stance definitions)
+- [x] CHK007 - Is "direct" defined for a music claim (measured on symbolic music or music generation) consistent with the paper convention? [Clarity, Spec §Assumptions] -- Assumptions (direct = measured on symbolic music or music generation)
+- [x] CHK008 - Is the inclusion rule (on-topic, open-access full text, material bearing) stated precisely? [Clarity, Spec §Clarifications] -- Clarifications (inclusion rule)
+- [x] CHK009 - Are the verdict categories (stands, narrow, concede, drop) defined with what each requires in the output? [Clarity, Spec §FR-006] -- Clarification added in this pass defines stands/narrow/concede/drop and their output
 
 ## Requirement Consistency
 
-- [ ] CHK010 - Is the query source rule (OpenAlex screening stream; Crossref/Europe PMC fallback logged per query; Crossref/DataCite identity) consistent across spec, plan and research? [Consistency, Spec §FR-004, research.md]
-- [ ] CHK011 - Are base-rate counts required to equal CSV counts, and is this consistent with the screening-row uniqueness rule? [Consistency, contracts/redteam-output.md]
+- [x] CHK010 - Is the query source rule (OpenAlex screening stream; Crossref/Europe PMC fallback logged per query; Crossref/DataCite identity) consistent across spec, plan and research? [Consistency, Spec §FR-004, research.md] -- Clarifications, amendment, plan and research agree; OpenAlex-identity contradiction in FR-005 fixed in this pass
+- [x] CHK011 - Are base-rate counts required to equal CSV counts, and is this consistent with the screening-row uniqueness rule? [Consistency, contracts/redteam-output.md] -- Clarification added: base_rate + base_rate_supplementary = CSV counts; rows unique per (work, reason); verified on delivered files
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK012 - Can SC-001..SC-005 each be checked mechanically from the output files? [Measurability, Spec §Success Criteria]
-- [ ] CHK013 - Is the quote limit (<15 words) stated as a measurable criterion? [Measurability, Spec §SC-003]
+- [x] CHK012 - Can SC-001..SC-005 each be checked mechanically from the output files? [Measurability, Spec §Success Criteria] -- SC-001..SC-005 are counts and parse checks on the three output files
+- [x] CHK013 - Is the quote limit (<15 words) stated as a measurable criterion? [Measurability, Spec §SC-003] -- SC-003 and FR-005
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK014 - Is handling defined for queries with fewer than 15 hits and for duplicate works across queries/reasons? [Edge Case, Spec §Edge Cases]
-- [ ] CHK015 - Is handling defined for works without open-access full text (screen but not include)? [Edge Case, Spec §Edge Cases]
-- [ ] CHK016 - Is the representativeness rule (surveys/replications weigh more than single dramatic cases) captured in requirements? [Gap]
-- [ ] CHK017 - Are requirements defined for reporting supporting evidence found by the red team, not only opposing evidence? [Coverage, Spec §SC-002]
+- [x] CHK014 - Is handling defined for queries with fewer than 15 hits and for duplicate works across queries/reasons? [Edge Case, Spec §Edge Cases] -- Edge Cases (fewer than 15 hits; one row per work and reason)
+- [x] CHK015 - Is handling defined for works without open-access full text (screen but not include)? [Edge Case, Spec §Edge Cases] -- Edge Cases (no OA full text: screened, not included)
+- [x] CHK016 - Is the representativeness rule (surveys/replications weigh more than single dramatic cases) captured in requirements? [Gap] -- FR-010
+- [x] CHK017 - Are requirements defined for reporting supporting evidence found by the red team, not only opposing evidence? [Coverage, Spec §SC-002] -- SC-002 and clarification added in this pass (supports counted in base rate)
 
 ## Non-Functional (security, provenance)
 
-- [ ] CHK018 - Are key-handling requirements (header only, never logged or printed) specified? [Security, Spec §FR-009]
-- [ ] CHK019 - Are write-scope limits and the no-git-write rule specified? [Constraint, Spec §FR-008]
-- [ ] CHK020 - Are forbidden sources and bypasses (Semantic Scholar, paywall, LLM calls) listed? [Constraint, Spec §FR-009]
+- [x] CHK018 - Are key-handling requirements (header only, never logged or printed) specified? [Security, Spec §FR-009] -- FR-009 and plan Constraints (never printed or logged)
+- [x] CHK019 - Are write-scope limits and the no-git-write rule specified? [Constraint, Spec §FR-008] -- FR-008
+- [x] CHK020 - Are forbidden sources and bypasses (Semantic Scholar, paywall, LLM calls) listed? [Constraint, Spec §FR-009] -- FR-009
 
 ## Notes
 
@@ -53,6 +53,6 @@ Defaults used (no questions asked): depth Standard; audience reviewer (lead) of 
 
 ## Additional items (C15)
 
-- [ ] CHK021 - Is the read-only handling of the concurrently edited lit/C15.json (HEAD plus working copy, never written) specified? [Edge Case, Spec §Edge Cases]
-- [ ] CHK022 - Is the OpenAlex budget-exhaustion fallback defined without permitting any added spend? [Exception Flow, Spec §Clarifications]
-- [ ] CHK023 - Is it stated that perception studies on non-generated stimuli are indirect for R4? [Clarity, Spec §Assumptions]
+- [x] CHK021 - Is the read-only handling of the concurrently edited lit/C15.json (HEAD plus working copy, never written) specified? [Edge Case, Spec §Edge Cases] -- Edge Cases and FR-008
+- [x] CHK022 - Is the OpenAlex budget-exhaustion fallback defined without permitting any added spend? [Exception Flow, Spec §Clarifications] -- Clarifications and Edge Cases (never add funds; Crossref/Europe PMC)
+- [x] CHK023 - Is it stated that perception studies on non-generated stimuli are indirect for R4? [Clarity, Spec §Assumptions] -- Assumptions

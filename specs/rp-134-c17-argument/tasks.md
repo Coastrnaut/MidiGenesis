@@ -136,3 +136,24 @@ MVP = US1 (six fields with trace). Then edges, then the word-count trim. Do not 
 - [X] T035 Record the claim-level review-round6 findings (gaps scope, MG-637 status, node references, redteam_needed false) in a claim-level `review_response` with answer_type and add wording_log entries with previous wording for every changed field, per review-round6-C17.json fixes_needed 5 (partial)
 - [X] T036 Update trace.md: the node's R4 qualifier source now cites the compose-request projection scope (src/mgl/compiler.cpp:693, src/mgl/arrangement.cpp:332), per quickstart trace audit (partial)
 - [X] T037 Check: `python -I scripts/quality_gate.py scan` clean (T10), lit/C17.json parses, every reason link has source_url and access full_text, simulated counts R1 4/4, R2 2/1, R3 7/5, R4 3/3, per review-round6-C17.json totals (partial)
+
+## Phase 14: Checklist-review node fixes (2026-12-03)
+
+**Goal**: the node meets its own feature spec after the checklist pass. **Independent test**: the six fields are <= 275 words by the stated count and every changed statement traces to a counted link, register entry or experiments.md.
+
+- [X] T038 Node docs/lab/paper/argument-nodes/C17.md: give each edge a short justification (C01 plan layer; C03 engines realise sections, MorpheuS shared; C02 R1, R3 with shared Dai 2022, Museformer, Yin et al.; C15 motif recurrence; C13 diagnostics; C18 album plans; C16 energy, X3), per SC-005 and FR-010; six fields <= 275 words (whitespace tokens of the six bulleted fields with bold labels; heading, open items, Sources and Check excluded) — done: Edges name a justification for every target; shared Dai 2022, Museformer, Yin et al. (C02) and MorpheuS (C03) disclosed; 270 words
+- [X] T039 Node C17.md: Experiments cover X1 (repeatable realisation only) and say X4, X5, X7 do not bear, per the spec clarification; record edge reciprocity in Open items — done: Experiments add "X1 (72/72, 60/60): repeatable realisation only. X4, X5, X7 do not bear."; reciprocity line in Open items (C13, C16 proposed)
+- [X] T040 Append a checklist-review section to trace.md checking every row against the current counterargument, experiments and edges; run `python -I scripts/quality_gate.py scan` (T10 clean) — done: trace.md "Checklist-review node fixes" section; quality_gate scan 0 wording hits
+
+## Phase 15: Joining clause in the Warrant (RP-002 FR-002, 2026-12-03)
+
+**Goal**: the Warrant says how the four reasons together reach the claim (RP-002 FR-002, "Checklist review 2026-12-03" clarification), with no new fact and no claim stronger than Claim (final). **Independent test**: the Warrant ends with one joining clause naming R1-R4; the six fields are <= 275 words by the RP-002 counting rule (whitespace tokens of the six bulleted fields with bold labels; heading, Open items and Check excluded).
+
+- [X] T041 Node Warrant: add "Jointly, R2-R4 give R1's plan checkable targets." from C17-R1..R4 revised_text; trim: R4 "separable fields" (Qualifiers keep "R4 score-level") — done
+- [X] T042 Node Edges label "Edges" (was "Edges (proposed)") and Open items reciprocity note updated: C13 qualifies C17 and C16 relates to C17, so all edges are reciprocated (RP-002 T054/T055); trace.md section; six fields 270 -> 275 words — done
+- [X] T043 Run `python -I scripts/quality_gate.py scan` (T10 clean) and the RP-002 word count — done
+
+## Phase 16: Convergence
+
+- [X] T044 Update the data-model Check row ("pending (lead adversarial check)") to the recorded state in adversarial-review.md Round 2 (node checks) (review-round6-C17, pass), with a dated note, per contracts/node.md and rp-002 FR-007 (contradicts) — done: data-model Check row gives the recorded state with a dated note
+- [X] T045 Restyle the C17 node Check line ("review rounds 3, 4, 5 and 6 applied; red team RP-154 answered ...") to the recorded form "- **Check:** review-round6-C17 — pass; closed (adversarial-review.md, Round 2 (node checks))" (red-team detail can stay in Open items), outside the word count, per rp-002 FR-007 (partial) — open: the C17 node edit was not in this pass's node touch-ups (lead decision) — done: node Check line in the recorded form (lead, 2026-12-03)

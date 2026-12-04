@@ -1,6 +1,6 @@
 #pragma once
 // Workspace health and write guard (MG-335). Contract: specs/335-mg-335-workspace-health/contracts/health.md; decision:
-// docs/round3/adr/0001-workspace.md ("Disk full, permission errors, busy timeouts and corruption are typed errors; save
+// docs/lab/engineering/rounds/round3/adr/0001-workspace.md ("Disk full, permission errors, busy timeouts and corruption are typed errors; save
 // failures are sticky"). assessHealth turns host-supplied facts (integrity, free space, read-only cause) and the
 // service's newest version into a report whose every issue says what is safe and what to do. HealthGuardedStore wraps
 // the single workspace store and refuses a write transaction before anything is written when integrity is not ok, the

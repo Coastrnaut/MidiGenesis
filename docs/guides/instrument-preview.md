@@ -65,4 +65,4 @@ Windows error dialogs are suppressed during loading.
   writes WAVs (not committed) and `report.json` (versions, SHA-256, durations, peak/RMS, non-silence,
   identities, re-render determinism).
 
-License review: `docs/licenses/review-register.md` rows 14-15 and `docs/licenses/THIRD_PARTY_NOTICES.md`.
+License review: `docs/lab/engineering/licenses-review/review-register.md` rows 14-15 and `docs/licenses/THIRD_PARTY_NOTICES.md`.

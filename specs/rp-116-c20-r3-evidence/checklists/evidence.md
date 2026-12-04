@@ -10,37 +10,37 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Is identity verification specified for the arXiv candidate, including the one-time check for a published version? [Completeness, Spec §FR-001, Clarifications]
-- [ ] CHK002 Is the cached-copy requirement (location, hash, arXiv re-fetch rule) stated? [Completeness, Spec §FR-002, Edge Cases]
-- [ ] CHK003 Are the contrary-search requirements (minimum 6 queries, 2 sources, tagging, screening of hits) complete? [Completeness, Spec §FR-006, §FR-011, research.md D3]
-- [ ] CHK004 Are fields for a contrary entry found by the search (merged_from "rp-116-search", verification) listed? [Completeness, data-model.md]
+- [x] CHK001 Is identity verification specified for the arXiv candidate, including the one-time check for a published version? [Completeness, Spec §FR-001, Clarifications] (Met: FR-001 and Clarifications 2 and 6: OpenAlex (DataCite on 429) plus a one-time published-version search (Crossref on 429))
+- [x] CHK002 Is the cached-copy requirement (location, hash, arXiv re-fetch rule) stated? [Completeness, Spec §FR-002, Edge Cases] (Met: FR-002 now names docs/pdf, sha256, source URL and the arXiv re-fetch/drop rule)
+- [x] CHK003 Are the contrary-search requirements (minimum 6 queries, 2 sources, tagging, screening of hits) complete? [Completeness, Spec §FR-006, §FR-011, research.md D3] (Met: FR-006/FR-011: at least 6 queries, 2 sources, RP-116 tags (FR-007), hits screened and logged)
+- [x] CHK004 Are fields for a contrary entry found by the search (merged_from "rp-116-search", verification) listed? [Completeness, data-model.md] (Met: data-model.md contrary entry and FR-004 list merged_from rp-116-search and verification)
 
 ## Requirement Clarity
 
-- [ ] CHK005 Is it specified which hypothesis a benchmark-fault study must be shown to remove for it to support "negative findings delimit hypotheses"? [Clarity, Edge Cases, research.md D2]
-- [ ] CHK006 Is "contrary evidence for R3" defined, and is publication-bias evidence clearly separated from it? [Clarity, Clarifications, research.md D4]
-- [ ] CHK007 Is the handling of preprint status (merged with status stated; counting left to the re-reviewer) unambiguous? [Clarity, Edge Cases]
+- [x] CHK005 Is it specified which hypothesis a benchmark-fault study must be shown to remove for it to support "negative findings delimit hypotheses"? [Clarity, Edge Cases, research.md D2] (Met: Edge Case and research D2: the hypothesis that results on the faulty benchmark are comparable and rank systems reliably)
+- [x] CHK006 Is "contrary evidence for R3" defined, and is publication-bias evidence clearly separated from it? [Clarity, Clarifications, research.md D4] (Met: Clarification 4 and research D4 define contrary and separate publication-bias frequency evidence)
+- [x] CHK007 Is the handling of preprint status (merged with status stated; counting left to the re-reviewer) unambiguous? [Clarity, Edge Cases] (Met: Edge Case: merged with preprint status stated; counting is the re-reviewer's)
 
 ## Requirement Consistency
 
-- [ ] CHK008 Is labelling Sturm direct consistent with the C20 rule and with the counted links' labels? [Consistency, Clarifications]
-- [ ] CHK009 Is running the contrary search consistent with the umbrella rule that closure claims need a logged trail? [Consistency, Spec §FR-006]
+- [x] CHK008 Is labelling Sturm direct consistent with the C20 rule and with the counted links' labels? [Consistency, Clarifications] (Met: Clarification 1: re-evaluation of music systems on a corrected benchmark is a tested music-computing instrument; counted links are direct under the same rule)
+- [x] CHK009 Is running the contrary search consistent with the umbrella rule that closure claims need a logged trail? [Consistency, Spec §FR-006] (Met: Clarification 3 runs the search because closure statements need a logged trail)
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK010 Can SC-004 ("no contrary" backed or removed) be verified from the search log alone? [Measurability, Spec §SC-004]
-- [ ] CHK011 Is SC-002's music-domain outcome conditional on the merge stated clearly? [Measurability, Spec §SC-002]
+- [x] CHK010 Can SC-004 ("no contrary" backed or removed) be verified from the search log alone? [Measurability, Spec §SC-004] (Met: SC-004 counts RP-116 'contrary search' lines and sources in search-log-C20.jsonl)
+- [x] CHK011 Is SC-002's music-domain outcome conditional on the merge stated clearly? [Measurability, Spec §SC-002] (Met: SC-002 states the music-domain outcome only if Sturm is merged)
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK012 Are outcomes defined for: Sturm fails verification; a published twin exists; the contrary search finds a verified contrary work? [Coverage, Acceptance Scenarios]
-- [ ] CHK013 Is concurrent editing of `lit/C20.json` addressed? [Coverage, plan.md Constraints]
+- [x] CHK012 Are outcomes defined for: Sturm fails verification; a published twin exists; the contrary search finds a verified contrary work? [Coverage, Acceptance Scenarios] (Met: US1 scenarios 2-3 (twin, failure) and US2 scenario 1 (verified contrary work))
+- [x] CHK013 Is concurrent editing of `lit/C20.json` addressed? [Coverage, plan.md Constraints] (Met: plan Constraints: serialized, re-read, edit only C20-R3)
 
 ## Dependencies, Assumptions and Scope
 
-- [ ] CHK014 Are the write boundaries (C20-R3 object, three lit files, no git) stated as requirements? [Scope, Spec §FR-009]
-- [ ] CHK015 Is the assumption that merged entries stay uncounted until re-review stated? [Assumption, Spec §FR-010]
-- [ ] CHK016 Is the requirement that the note concede the strongest counterevidence specified with named concessions (publication bias; one benchmark delimits only that benchmark's hypotheses) and with the rule that publication-bias evidence is cited only if read? [Clarity, Spec §FR-008, Clarifications]
+- [x] CHK014 Are the write boundaries (C20-R3 object, three lit files, no git) stated as requirements? [Scope, Spec §FR-009] (Met: FR-009 and SC-005)
+- [x] CHK015 Is the assumption that merged entries stay uncounted until re-review stated? [Assumption, Spec §FR-010] (Met: FR-010 and Assumptions)
+- [x] CHK016 Is the requirement that the note concede the strongest counterevidence specified with named concessions (publication bias; one benchmark delimits only that benchmark's hypotheses) and with the rule that publication-bias evidence is cited only if read? [Clarity, Spec §FR-008, Clarifications] (Met: FR-008 now names both concessions and the read-and-verified rule for publication-bias evidence)
 
 ## Notes
 

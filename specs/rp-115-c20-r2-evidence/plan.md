@@ -29,14 +29,15 @@ for doi:10.5281/zenodo.3527749; Crossref for doi:10.5334/tismir.4; `pdftotext`.
 **Testing**: JSON parses; sha256 match; note at most 4 sentences; one screening row per candidate; other reasons and
 claim fields unchanged; governance/docs ctest subset unaffected.
 
-**Target Platform**: shared checkout `C:/GIT/MidiGenesis`.
+**Target Platform**: the research worktree `C:/GIT/MidiGenesis/.claude/worktrees/research-paper` (branch research/paper; refreshed 2026-12-03).
 
 **Project Type**: research evidence record.
 
 **Performance Goals**: at most 25 registry calls (including the conditional search); fetches at least 3 s apart.
 
 **Constraints**: open access only; quotes under 15 words; no padding; writes limited to three lit files and this
-directory; `.specify/feature.json` persist skipped; edits serialized with RP-114/116/117 on the same file.
+directory; `.specify/feature.json` persist skipped; edits serialized with RP-114/116/117 on the same file
+(re-read `lit/C20.json` before each write and change only the C20-R2 object).
 
 **Scale/Scope**: 2 candidates (plus up to a few search hits); 1 reason; 1 note.
 

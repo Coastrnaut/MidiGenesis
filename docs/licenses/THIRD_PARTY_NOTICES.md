@@ -72,4 +72,4 @@ and can be replaced by the user.
 | FluidR3_GM General MIDI SoundFont (Frank Wen) | 3.1 (Debian package 3.1-5.3) | MIT | https://packages.debian.org/trixie/fluid-soundfont-gm |
 
 A SoundFont is used only when its SHA-256 has an approved entry in a SoundFont manifest; see
-`docs/guides/instrument-preview.md` and `docs/licenses/review-register.md` (rows 14 and 15).
+`docs/guides/instrument-preview.md` and `docs/lab/engineering/licenses-review/review-register.md` (rows 14 and 15).

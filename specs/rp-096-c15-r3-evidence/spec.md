@@ -56,6 +56,10 @@ most 4 sentences; 3 links is a target, not a cap.
   are logged, unless verification drops a counted link.
 - Q: How does the argument note mark a merged item that awaits re-review? → A: With "(pending re-review)"; the
   entailment rests on the counted links (Dai, Jazz Transformer, MeloForm).
+- Q: (Closing checklist pass) Outcome of re-review? → A: The round-3 independent re-review
+  (`lit/review-round3-C15.json`) accepted Richards on C15-R3 (supports, indirect) and kept van Balen partial and
+  uncounted; later review and red-team rounds (RP-132, RP-152) rewrote the note and narrowing under their own
+  specs, so "(pending re-review)" no longer applies.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -92,6 +96,10 @@ stated as a limit.
 ### Edge Cases
 
 - Hash mismatch or a locator that does not support the finding: correct from the text read, or drop and log.
+- Locator unreadable (no text layer or missing section): the candidate is not merged and "locator unreadable" is
+  logged in `lit/screening-C15.csv`.
+- A figure in the finding (e.g., F = 0.52 vs 0.36, 7,762 sections) differs from the text read: the finding is
+  corrected to the text before merging and the correction is noted in the screening row.
 - The Richards work is also proposed for C15-R2 (RP-095): each reason merges its own entry with its own locator.
 - The reason's `revised_text` keeps "tend to lack", which the reviewer flagged: narrowed to the studied generator
   family by lead decision, with a dated `wording_log` entry.

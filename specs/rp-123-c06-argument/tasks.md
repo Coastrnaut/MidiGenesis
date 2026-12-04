@@ -87,3 +87,29 @@ MVP = US1 (claim, warrant, qualifiers, counterargument, experiments); then edges
 - [X] T031 Correct `docs/lab/paper/lit/C06.json` to match the code, neutrally and without product promises: `gaps` (code-alignment sentence); add a `wording_log` entry per change with the previous wording; do not change links, verdicts, access, source_url, cache_sha256, directness or review files
 - [X] T032 Correct `docs/lab/paper/argument-nodes/C06.md`: Experiments: shipped loop is test-tool only and reseeds against a self-median check (<= 275 words, whole file); shorten fields, never drop them
 - [X] T033 Run `python -I scripts/quality_gate.py scan` (T10: 0 wording hits) and check that `lit/C06.json` parses
+
+## Phase 11: Convergence (round-5 review, `lit/review-round5-C06.json` claim level)
+
+- [X] T034 Apply the review's counterargument_fix to C06 `counterargument` ('binary feedback matched or beat detailed feedback, and resampling beat both, in three of four domains') and correct the claim-level round-4 response (wording_log), per review claim_wording and W5 (contradicts)
+- [X] T035 Extend the C06 `gaps` code-alignment sentence: revision_specialist.cpp:192-214; locks, locality and guarded-metric regression check (:120-157, 175-189, 252-269); default studio session runs one critique-revision pass staged for approval (coordinator.cpp:39, 122-127, 641-657); only the multi-round loop is test-only; verified at origin/main a3408665 (wording_log), per review W8, fixes_needed 4 (partial)
+- [X] T036 Replace `docs/lab/paper/argument-nodes/C06.md` with the review's proposed_node (one of four domains; ImpossibleBench 'near zero' without pending tag; reviser keeps other notes and guarded metrics; studios one pass, multi-round test-only) and confirm <= 275 words by the six-bullet whitespace count, per review W9 and node_review, FR-006 (contradicts)
+- [X] T037 Add CL-01.. ids and `answer_type` to every claim-level `redteam_response` item and add round-5 items, per review W11, fixes_needed 5 (missing)
+- [X] T038 Run `python -I scripts/quality_gate.py scan`, check `lit/C06.json` parses, every link keeps source_url/access full_text where it had them, and simulate integrate.py counts (R1 3/3, R2 6/5, R3 7/6, R4 5/4), per review fixes_needed 7 and SC checks (missing)
+
+## Phase 12: Warrant joining clause (RP-002 FR-002, checklist review 2026-12-03)
+
+- [X] T039 Add the FR-002 joining clause to the Warrant of docs/lab/paper/argument-nodes/C06.md (RP-002 T046): "Jointly: R1 repairs; R2, R4 guard checked constraints; R3 bounds rounds." (revised_claim; C06-R1..R4 revised_text) and bring the node from 278 (over) to 275 (RP-002 rule: six field lines, bold labels included; heading, bullet markers, Check excluded). FR-002 "claim, because ..." form kept. Trims, no qualifier, concession or reviewed number removed: "that" dropped in R1; "Ding 2026" -> "Ding" in the Warrant (year stays in Qualifiers); R2 "re-checks preserve accepted constraints, by design"; R3 "in many code, reasoning settings"; R4 "only those they specify"; Qualifiers "Evidence: code, reasoning, text"; Counterargument "gains depend on checker and reviser"; Response "located feedback beat generic" and "(Ding: +10.8, +14.8)" (unit "points" dropped; values unchanged). Edges unchanged
+- [X] T040 Replace the whole-file word count in quickstart.md step 3 with the RP-002 rule (six field lines; one-line python -I check matching node_words.py)
+
+## Phase 13: Convergence
+
+- [X] T041 Align SC-003's counting rule ("heading and bold labels excluded, as the review files count") with the RP-002 rule now used by quickstart.md step 3 and the lead (bold labels included; heading, bullet markers and Check excluded), with a dated note; the node is 275 by the RP-002 rule per SC-003 (contradicts) — done: SC-003 now counts the six field lines by the RP-002 rule (bold labels included; heading, bullet markers and Check line excluded) with a dated note "Updated 2026-12-03 (RP-123 T041)" naming the old rule; node 275 by that rule
+
+## Phase 14: Joining-clause review (independent reviewer, 2026-12-03)
+
+- [X] T042 Review the T039 joining clause and trims against lit/C06.json, FR-002 and review-round3..6-C06 — done: clause rewritten as a sentence: "Jointly, R1 adds repairs, R2 and R4 guard checked constraints, and R3 bounds rounds."; restored the unit "points" in the Response "(Ding: +10.8, +14.8 points)" (lit/C06.json C06-R1 argument_note: 10.83 and 14.83 points, with absolute repair 16% and 19%, i.e. percentage points; review-round4/5-C06 proposed_node wording); "C06, because" opening kept; to stay at 275: R3 "gains often arrive early (R3: CRITIC, Self-Debug)" (the code-and-reasoning domain stays in Qualifiers "Evidence: code, reasoning, text"). Six fields 275 by the RP-002 rule
+
+## Phase 15: Convergence
+
+- [X] T043 Change contracts/node.md acceptance item 2 ("counted over the whole block") to the RP-002 rule that SC-003 now states (six field lines, bold labels included; heading, bullet markers and Check line excluded), with a dated note per SC-003 (contradicts) — done: contracts/node.md acceptance 2 now states the RP-002 rule of SC-003 with a dated note (node 275)
+- [X] T044 Add the Check line the contract and data-model require (the node has none) in the recorded form (adversarial-review.md Round 2 (node checks): "review-round6-C06 — pass; closed (adversarial-review.md, Round 2 (node checks))", outside the word count) and update the contract/data-model Check row from "pending adversarial check (lead)" with a dated note, per contracts/node.md and rp-002 FR-007 (missing) — done: C06 node gained '- **Check:** review-round6-C06 — pass; closed (adversarial-review.md, Round 2 (node checks))' (outside the count, node 275); contract block and data-model Check row updated to the recorded form with dated notes

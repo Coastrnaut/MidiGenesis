@@ -17,6 +17,10 @@
 - Q: Can a work without open-access full text be included as evidence? → A: No; it is screened and excluded with reason "no OA full text" and may be named in the audit as a lead only.
 - Q: How is Phase 2 handled while another agent edits lit/C08.json? → A: Read `git show HEAD:docs/lab/paper/lit/C08.json` and the working copy; audit the working copy, note differences; never write it.
 - Q: What does the base rate count? → A: Screened works per reason with stance opposes/supports/mixed (irrelevant counted in `screened` only).
+- Q (checklist review): How are sources named inside the revised reason texts treated in the blind phase? → A: As hints only: they are not added to the preregistered queries and are not counted in the blind base rate; they may be looked up as labelled known-item or snowball lookups after the preregistered queries are run and screened.
+- Q (checklist review): What do the verdicts mean? → A: `stands` = the original reason survives with its current support; `narrow` = it survives only with the scope the proposed wording states (named format, tool, metric or corpus); `concede` = the opposing evidence is accepted and the claim must say the reason does not hold as stated, keeping only the conceded remainder; `drop` = the reason is removed. Each verdict except `stands` carries proposed wording.
+- Q (checklist review): What happens if OpenAlex is unavailable? → A: Per the owner rule, no keyless or anonymous OpenAlex call is made; every preregistered query is run on Crossref (20 rows) and DataCite instead, post-hoc and snowball queries are labelled as such in the search log, and the deviation is recorded in `redteam-C08.json` `search_deviation` (as happened: HTTP 429 daily budget). Identity is then checked against OpenAlex single-work lookups when available, otherwise Crossref or DataCite.
+- Q (checklist review): Is supporting evidence reported? → A: Yes. Screened works with stance `supports` are counted in the base rate, and verified supporting works are listed in the reason's `evidence` with their bearing, so the lead can merge them as links (the RP-145 reconcile did so with `merged_from: "redteam-RP-145"`).
 
 ## Blind inputs (the only inputs read before Phase 2)
 
@@ -34,7 +38,7 @@ Claim: "Editable symbolic outputs can support deterministic roundtrip and cross-
 
 ## Preregistered queries (written before any search was run)
 
-Sources: OpenAlex works search (covers arXiv), Crossref works query. Each query: OpenAlex pages 1-2 (per-page 10, top 15+ screened); selected queries also on Crossref (top 15 screened).
+Sources: OpenAlex works search (covers arXiv), Crossref works query. Each query: OpenAlex pages 1-2 (per-page 10, top 15+ screened); selected queries also on Crossref (top 15 screened). If OpenAlex is unavailable, every query runs on Crossref (20 rows) and DataCite (see Clarifications).
 
 ### C08-R1 (MIDI exchange)
 1. MIDI file interoperability problems
@@ -134,7 +138,8 @@ The lead receives a claim-level verdict, the single strongest counterargument an
 - **FR-006**: Each reason MUST have an opposing argument that uses only verified evidence and passes the "why?"/"because" tests.
 - **FR-007**: The audit MUST report missed contrary works, cherry-picking, overstated links, directness disputes, base-rate comment, verdict and proposed wording per reason.
 - **FR-008**: Output MUST be written only to the three permitted lit files, this spec directory and docs/pdf; no git writes; no other file changed.
-- **FR-009**: Quotes MUST be under 15 words; no API key may appear in any file, URL or log.
+- **FR-009**: Quotes MUST be under 15 words (fewer than 15 whitespace-separated tokens); no API key may appear in any file, URL or log (the OpenAlex key is sent only as a bearer header).
+- **FR-010**: Supporting works found by the search MUST be reported (base-rate `supports` count and verified entries in the reason's `evidence`), not only opposing ones.
 
 ### Key Entities
 
@@ -156,6 +161,6 @@ The lead receives a claim-level verdict, the single strongest counterargument an
 ## Assumptions
 
 - Directness convention: for music claims (all four C08 reasons are about music formats), direct means measured on symbolic music or music generation/encoding.
-- Stance is judged against the reason text, not the revised text, unless the revised text already concedes the point (then "mixed").
+- Stance is judged against the original reason text; a work that supports only the revised (already-conceding) wording is "mixed" (same rule as the Clarifications).
 - Crossref is used as an identity check and as a second search source for a subset of queries; OpenAlex is the primary index (arXiv via OpenAlex).
 - No provider spend, no LLM APIs, no Semantic Scholar, no paywall bypass.

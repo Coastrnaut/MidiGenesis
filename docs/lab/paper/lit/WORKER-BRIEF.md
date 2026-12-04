@@ -81,3 +81,26 @@ Tests for every link:
 ## Report back
 Report in at most 200 words: counts per reason (full-text links, abstract-only links), blocked reasons, revised claims,
 and anything you could not verify. Do not commit or push; the lead does.
+
+## Round 2 addendum (RP-038..RP-117, red teams RP-138..RP-157; written 2026-12-03, rp-001 T001)
+Applies in addition to everything above; where it differs, it governs.
+- **Worktree:** work in `C:/GIT/MidiGenesis/.claude/worktrees/research-paper`, not the shared checkout.
+- **Direct link:** the study itself tests the reason's mechanism on symbolic music or on LLM-driven music generation.
+  Analogues from other domains (databases, code agents, privacy) are `indirect`. A per-claim spec may narrow the rule;
+  then record why in `directness_note`.
+- **No-direct trail (`no_direct_search`):** a reason may close without a counted direct link only after at least 6
+  logged queries across at least 2 sources (synonyms, older and 2023-2026 work, one chaining step) found none. Store the
+  trail on the reason as `no_direct_search` (scope, queries, conclusion, or a pointer to the search-log lines).
+- **Contrary queries (FR-014):** every reason's search log has at least one query aimed at contrary or null results.
+- **`argument_note`:** one per reason: how the links jointly entail the reason and the strongest counterevidence,
+  answered or conceded; at most 4 sentences when first written (later review rounds record their own changes).
+- **Provenance of a new link (revision 3):** `cache_sha256` and `source_url` are required (integrate.py does not
+  count a round-2 link without them); a link merged from a scout or red-team file carries `"revision": 3` and
+  `merged_from` (its source), keeping the source's fields. It counts only after an independent re-review records
+  identity ok, locator checked, finding accurate and verdict `supports`.
+- **OpenAlex:** only with the bearer header from the key file. No keyless or anonymous OpenAlex call, also not after
+  a 429. On a 429 use Crossref, DataCite, the arXiv API or Europe PMC instead and log the 429 in the search log.
+- **Answer codes** for red-team and review findings (`answer_type`): a = rebuttal with verified evidence, b = narrower
+  wording, c = stated concession, d = drop or replace the reason.
+- **Screening:** an excluded off-topic title that trips the quality gate's forbidden-wording rule is written as
+  `[title withheld: off-topic; excluded]` with a clean identifier.

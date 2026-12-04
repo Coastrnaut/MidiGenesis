@@ -86,3 +86,25 @@ T001 → T002/T003 (parallel) → T004 → T005 → T006 → T007 → T008 → T
 - [X] T046 Write 'FAD (CLAP)' in the C16.json counterargument, per review-round7-C16 fixes_needed 6 (partial)
 - [X] T047 Add the tempo exception path to the node Claim and set Open items to '5 contrary entries merged and reviewed in round 7' (with the 11 earlier merges reviewed), keeping the six field bodies <= 275 words, per review-round7-C16 fixes_needed 8 and 9 (partial)
 - [X] T048 Add round-7 rows and the word count to the trace table in specs/rp-133-c16-argument/research.md, per FR-002/FR-004 (missing)
+
+## Phase 14: Convergence (RP-002 FR-002 joining clause, 2026-12-03)
+
+- [X] T049 Add a joining clause to the C16 Warrant in docs/lab/paper/argument-nodes/C16.md saying how R1-R4 together reach the claim: "Jointly, R3 gives measurement, R1-R2 responsiveness, R4 relative targets; none gives quality." (R3 measurable parameters = 'settable and measurable'; R1 timing statistics and R2 responsive cross-part metrics = learned-generator sentences; R4 = 'style- and tempo-relative ranges'; 'No quality claim'); nothing stronger than Claim (final), no new facts, per specs/rp-002-argument-nodes/spec.md FR-002 and its 'Checklist review 2026-12-03' clarification (missing)
+- [X] T050 Keep the six fields <= 275 words by the RP-002 count (node_words.py): Warrant compressed ('C16, because' form added; '(R2; not role rhythms)' dropped as it repeats the Qualifiers' role-rhythm sentence; 'are computable and responsive' to 'respond', matching the Claim's 'respond to setup'); Response 'conceded and narrowed' to 'conceded; narrowed', 'Measurement still informs' to 'Measurement informs', and 'drum-strategy energy did not control mean velocity' dropped as it repeats Experiments 'X3 (limit): energy weak, no velocity control (rho >= 0.8 in 0 of 6)'; X3 0.4/0.6 numbers kept; 282 -> 275 (partial)
+
+## Phase 15: Node Check line and edge status (RP-002 T057, T042; 2026-12-03)
+
+- [X] T051 Node Check line (outside the word count): "**Check:** pending (lead adversarial check)." -> "**Check:** review-round8-C16 — revise, fix applied; closed (adversarial-review.md, Round 2 (node checks)).", from docs/lab/paper/adversarial-review.md "Round 2 (node checks)" — done
+
+## Phase 16: Convergence
+
+- [X] T052 Reconcile the C16 Edges with FR-007 and the edge Clarification (labels supports / depends on / qualifies, one-line justification each): "relates to C17" and "C18 sibling" carry no label from that set and no justification in the node or research.md; and refresh research.md trace rows 79-81, which still call the C01, C13 and C18 edges proposed or unreciprocated although C01 now "supports ... C16 (timing parameters)", C13 "qualifies C02-C06, C08, C15-C17" and C18 lists "C16 sibling"; keep six fields <= 275, per FR-007 and contracts/c16-node.md item 7 (partial) — done: C16 Edges now "relates to C17 (energy), C18 (tempo)" (non-inferential label, justification each; Open items note); research.md trace rows refreshed (C01, C13 reciprocated; C17/C18 relates-to rows; C18 still says 'C16 sibling', flagged for RP-135 and argument-map.md); spec Clarification and plan Summary carry dated notes; node 275
+- [X] T053 Name the claim each non-bearing experiment tests in the C16 Experiments field ("X2, X4-X7 do not bear" lacks the claims; for example X2 C01, X4 C07, X5 C08, X6 C13, X7 C14), word-neutral, or amend FR-007/SC wording with a dated note if the 275-word limit does not allow it, per spec line 132 and contracts/c16-node.md item 6 (partial) — done: C16 Experiments now "X2, X4-X7 test C01, C07, C08, C13, C14" (per experiments.md RQ labels); word-neutral via three wording cuts (response 'X3 density 0.4 and 0.6 truncated identically', qualifier 'part-to-part onset alignment', counterargument 'rated no better than'); trace rows added; node 275
+
+## Phase 17: Convergence
+
+- [X] T054 Update the data-model Check entry ("pending (lead adversarial check)") to the recorded state the node carries (review-round8-C16), with a dated note, per contracts/c16-node.md (contradicts) — done: data-model Check entry gives the recorded form with a dated note
+
+## Phase 18: Convergence
+
+- [X] T055 Update the C16 Open items note "C18 still lists 'C16 sibling' and argument-map.md 'C16 - C18 siblings': flagged" now that C18 reads "relates to ... C16 (tempo)" and the map row uses the relates-to form (RP-135 T052), outside the six fields, per FR-007/FR-011 and SC-004 (partial) — done: C16 Open items now record both relabels (RP-135 T052, 2026-12-03); six fields unchanged (275)

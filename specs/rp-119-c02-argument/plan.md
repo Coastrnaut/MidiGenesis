@@ -8,10 +8,12 @@
 ## Summary
 
 After RP-042..RP-045 are implemented, write the C02 argument node as a new file,
-`docs/lab/paper/argument-nodes/C02.md`. It has a `## C02` heading and six bold-labelled fields: final wording,
+`docs/lab/paper/argument-nodes/C02.md`. It has the parent contract heading (`### C02 (RP-119) - <title>`; the earlier
+`## C02` form is superseded, see spec checklist review) and six bold-labelled fields: final wording,
 warrant, qualifiers, counterargument, experiments and edges. The fields total at most 275 words, followed by a source
 note. Every factual statement traces to a counted matrix link, a counterarguments.md entry or an X1-X7 result. The
-strongest counterargument is "structure can be learned implicitly"; it is answered by the explicit-control qualifier,
+strongest counterargument is "structure can be learned implicitly" (after RP-139, the red-team objection that absorbs
+it; see spec FR-005); it is answered by the explicit-control qualifier,
 and the "copied hierarchies, trained models only" point is conceded. `argument-map.md` is not edited (the lead merges).
 Research only.
 

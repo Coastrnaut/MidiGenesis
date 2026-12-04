@@ -1,0 +1,19 @@
+        Start  269: test_orch_revision
+ 39/186 Test  #269: test_orch_revision ..............................   Passed    6.12 sec
+        Start 1146: core.revision_request
+133/186 Test #1146: core.revision_request ...........................   Passed    0.08 sec
+        Start  519: test_revision_request_panel
+        Start  835: cli.mgl_revision_missing_project
+139/186 Test  #519: test_revision_request_panel .....................   Passed    0.20 sec
+141/186 Test  #835: cli.mgl_revision_missing_project ................   Passed    0.16 sec
+        Start  161: test_critic_guided
+148/186 Test  #161: test_critic_guided ..............................   Passed    0.13 sec
+        Start  259: test_orch_critic
+        Start  944: core.workspace_revision_restore_standalone
+154/186 Test  #259: test_orch_critic ................................   Passed    0.61 sec
+        Start  934: core.workspace_revision_graph_standalone
+156/186 Test  #934: core.workspace_revision_graph_standalone ........   Passed    0.14 sec
+157/186 Test  #944: core.workspace_revision_restore_standalone ......   Passed    0.58 sec
+        Start  935: core.workspace_revision_metadata_standalone
+159/186 Test  #935: core.workspace_revision_metadata_standalone .....   Passed    0.10 sec
+100% tests passed out of 186

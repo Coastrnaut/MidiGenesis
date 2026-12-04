@@ -10,35 +10,35 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Is the set of "structural parameters" to search for enumerated? [Completeness, Spec §Clarifications]
-- [ ] CHK002 Are the minimum query count, source count and query types (synonyms, recent filter, chaining) specified for the no-direct trail? [Completeness, Spec §FR-003, §Clarifications]
-- [ ] CHK003 Are the fields of a `no_direct_search` entry (scope, queries, sources, conclusion) defined? [Completeness, data-model.md]
-- [ ] CHK004 Are verification requirements for any newly found link the same as for scout candidates? [Consistency, Spec §FR-004]
+- [x] CHK001 Is the set of "structural parameters" to search for enumerated? [Completeness, Spec §Clarifications] -- Clarifications (form/section plan, length, repetition, phrase structure)
+- [x] CHK002 Are the minimum query count, source count and query types (synonyms, recent filter, chaining) specified for the no-direct trail? [Completeness, Spec §FR-003, §Clarifications] -- Clarifications + FR-003 (>= 6 queries, 2 sources, synonyms, 2023-2026 filter, one chaining step)
+- [x] CHK003 Are the fields of a `no_direct_search` entry (scope, queries, sources, conclusion) defined? [Completeness, data-model.md] -- data-model.md no_direct_search schema
+- [x] CHK004 Are verification requirements for any newly found link the same as for scout candidates? [Consistency, Spec §FR-004] -- FR-004
 
 ## Requirement Clarity
 
-- [ ] CHK005 Is the inclusion criterion "measured setting-versus-output correspondence" distinguished from constraint satisfaction by construction? [Clarity, Spec §Clarifications]
-- [ ] CHK006 Is it clear that `no_direct_search` here documents a scoped gap, since the reason already has one direct link? [Clarity, data-model.md]
+- [x] CHK005 Is the inclusion criterion "measured setting-versus-output correspondence" distinguished from constraint satisfaction by construction? [Clarity, Spec §Clarifications] -- Clarifications (construction is not measured correspondence)
+- [x] CHK006 Is it clear that `no_direct_search` here documents a scoped gap, since the reason already has one direct link? [Clarity, data-model.md] -- data-model.md note (scoped gap, not reason-level closure)
 
 ## Requirement Consistency
 
-- [ ] CHK007 Is the treatment of MeloForm (partial, trained network realises form) consistent between the spec context, edge cases and argument-note requirement? [Consistency, Spec §Context, §Edge Cases]
-- [ ] CHK008 Does the narrowed reason wording match the claim-level qualifier "no form or length parameter has an adherence study"? [Consistency, Spec §Context]
+- [x] CHK007 Is the treatment of MeloForm (partial, trained network realises form) consistent between the spec context, edge cases and argument-note requirement? [Consistency, Spec §Context, §Edge Cases] -- Context, Edge Cases and US2 all treat MeloForm as partial/indirect
+- [x] CHK008 Does the narrowed reason wording match the claim-level qualifier "no form or length parameter has an adherence study"? [Consistency, Spec §Context] -- qualifier change after the form-ending case study recorded in Clarifications (checklist review)
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK009 Is SC-002's either/or outcome (link added or trail logged) objectively decidable from the record? [Measurability, Spec §SC-002]
-- [ ] CHK010 Is the requirement that each trail query also appears in the search log stated? [Traceability, Spec §FR-002]
+- [x] CHK009 Is SC-002's either/or outcome (link added or trail logged) objectively decidable from the record? [Measurability, Spec §SC-002] -- SC-002 + data-model conclusion field
+- [x] CHK010 Is the requirement that each trail query also appears in the search log stated? [Traceability, Spec §FR-002] -- FR-002 + plan Testing (each trail query also in the search log)
 
 ## Edge Case Coverage
 
-- [ ] CHK011 Are abstract-only and paywalled hits explicitly excluded from counting? [Edge Case, Spec §Edge Cases, §Clarifications]
-- [ ] CHK012 Is handling defined for a found study that contradicts adherence? [Edge Case, Spec §Edge Cases]
+- [x] CHK011 Are abstract-only and paywalled hits explicitly excluded from counting? [Edge Case, Spec §Edge Cases, §Clarifications] -- Edge Cases + Clarifications
+- [x] CHK012 Is handling defined for a found study that contradicts adherence? [Edge Case, Spec §Edge Cases] -- Edge Cases (recorded as contrary and conceded)
 
 ## Write Scope and Dependencies
 
-- [ ] CHK013 Is the OpenAlex usage limit and key handling (header only, never printed) stated as a constraint? [Non-Functional, plan.md]
-- [ ] CHK014 Is the write scope limited to the three lit files and the PDF cache? [Completeness, Spec §FR-007]
+- [x] CHK013 Is the OpenAlex usage limit and key handling (header only, never printed) stated as a constraint? [Non-Functional, plan.md] -- plan Constraints and Constitution Check; Clarification added
+- [x] CHK014 Is the write scope limited to the three lit files and the PDF cache? [Completeness, Spec §FR-007] -- FR-007
 
 ## Notes
 

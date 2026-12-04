@@ -4,8 +4,10 @@ From `C:/GIT/MidiGenesis/docs/lab/paper`:
 
 1. `cat argument-nodes/C19.md`: heading, six bold-labelled fields (Claim (final), Warrant, Qualifiers, Strongest
    counterargument with Response, Experiments, Edges) and a Check line.
-2. Word count of the six fields (heading and Check line excluded) is at most 275:
-   `python -I -c "import re;t=open('argument-nodes/C19.md',encoding='utf-8').read().splitlines();b=[l for l in t if not l.startswith('###') and 'Check:' not in l];print(len(re.findall(r'\S+',' '.join(b))))"`.
+2. Fields and words by the RP-002 rule (six field lines, bold labels included; heading, bullet markers, Check line
+   and notes outside the fields excluded; the lead's node_words.py gives the same count):
+   `python -I -c "import re;t=open('argument-nodes/C19.md',encoding='utf-8').read();b=re.findall(r'^- (\*\*(?:Claim \(final\)|Warrant|Qualifiers|Strongest counterargument|Experiments|Edges):\*\*.*(?:\n  .*)*)',t,re.M);print(len(b),len(' '.join(b).split()))"`
+   → `6 <= 275` (275 on 2026-12-03). Dated note 2026-12-03 (convergence T046): replaces the whole-file count (281: the old one-liner also counted the six bullet markers).
 3. Every sentence of the node appears in `../../../specs/rp-136-c19-argument/trace.md` with a source; sources marked
    counted exist in `claim-evidence-matrix.csv` with `counted` True.
 4. The Experiments field contains "RQ19" (deferred) and no claim that a screen was evaluated.

@@ -144,8 +144,8 @@ void reportUnrealized(const Document& doc, std::vector<Diagnostic>& ds) {
                 note(ds, code, "track " + t.name + " in " + o.section + ": THEME is ignored because the IN block has an ENGINE", op + "/theme", t.loc);
         }
     }
-    // MG-637: ENERGY ... TO, VARIATION and DEVELOPMENT are realized; VOICING and CADENCE (and the cases where a realized
-    // directive cannot act) are warnings from directiveNoEffectDiagnostics.
+    // MG-637: ENERGY ... TO, VARIATION, DEVELOPMENT, section TENSION and CADENCE are realized; VOICING (and the cases where a
+    // realized directive cannot act) are warnings from directiveNoEffectDiagnostics.
     for (std::size_t i = 0; i < doc.harmonies.size(); ++i) {
         const HarmonyStmt& h = doc.harmonies[i];
         if (!h.modulations.empty())
@@ -313,6 +313,7 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
     ctx.chords = c.chords;
     std::vector<Cell> cells;
     std::vector<bool> hasMaterial(doc.tracks.size(), false);
+    const std::vector<CadencePoint> cadences = cadencePoints(doc, harm.spans);  // research mismatch item 14
     std::size_t total = 0, clipped = 0;
     for (const auto& cell : a.cells) {
         const ArrangementTrack& at = a.tracks[cell.track];
@@ -391,6 +392,16 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
             if (cell.variation && *cell.variation > 0.0)
                 applyVariation(out1.notes, *cell.variation, at.role == TrackRole::Drums || at.role == TrackRole::Percussion, c.chords, c.key, in.low, in.high,
                                root.substream("mgl/" + at.name + "/" + sec.name + "/variation"));
+            // Section TENSION (0.5 neutral) shapes dynamics and the tension-tone share; CADENCE goals shape the cadence chord
+            // (research mismatch item 14). A section without TENSION and a plan without CADENCE are unchanged.
+            if (sec.tension)
+                applyTension(out1.notes, *sec.tension, at.role, c.chords, c.key, in.low, in.high, root.substream("mgl/" + at.name + "/" + sec.name + "/tension"));
+            for (const auto& cp : cadences) {
+                if (cp.start < s0 || cp.start >= s1) continue;
+                CadencePoint local = cp;
+                if (local.prevStart < s0) local.prevStart = -1;  // the previous chord belongs to another section
+                applyCadence(out1.notes, local, at.role, in.low, in.high);
+            }
         } else if (!cell.theme.empty()) {
             // A theme, or (MG-164) a phrase: both resolve to exact motif notes and are tiled the same way. MG-617: the cell's
             // theme is the section override's THEME, else the track's THEME.

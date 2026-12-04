@@ -1,0 +1,18 @@
+# MG-637 follow-up (research paper/code mismatch item 14): red phase before realization
+# base 5133b933; applyTension/cadencePoints/applyCadence declared as no-op stubs
+# ctest --preset windows-msvc-core-release -R core.mgl_tension_cadence
+Test project build/windows-msvc-core
+    Start 9: core.mgl_tension_cadence
+1/1 Test #9: core.mgl_tension_cadence .........***Failed  Required regular expression not found. Regex=[mgl_tension_cadence_check: OK
+]  0.34 sec
+CHECK failed: n.velocity == static_cast<int>(std::lround(90.0 * (1.0 + 0.3 * 0.5))) (tests\core_standalone\mgl_tension_cadence_check.cpp:129)
+
+
+0% tests passed, 1 tests failed out of 1
+
+Total Test time (real) =   1.03 sec
+
+The following tests FAILED:
+	  9 - core.mgl_tension_cadence (Failed)
+Errors while running CTest
+TEST_EXIT 8 

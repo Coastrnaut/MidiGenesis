@@ -17,7 +17,7 @@ using namespace mg;
 using namespace mg::study;
 
 namespace {
-std::string docsPath(const std::string& rel) { return pathToUtf8(std::filesystem::path(MG_FIXTURE_DIR) / ".." / ".." / "docs" / rel); }
+std::string docsPath(const std::string& rel) { return pathToUtf8(std::filesystem::path(MG_FIXTURE_DIR) / ".." / ".." / "docs" / "lab" / "engineering" / rel); }
 
 Composition piece(int velocity, int basePitch) {
     Composition c;

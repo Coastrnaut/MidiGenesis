@@ -3,8 +3,8 @@
 This guide covers what happens to your music and your words when you use a model provider, what MidiGenesis keeps,
 what a project archive contains, and how API keys are handled. It describes behaviour that exists and is tested on
 main; each statement is listed with its source and test under "Source facts". The full threat model is
-[docs/security/threat-model.md](../security/threat-model.md) (MG-144), and the older reference page is
-[docs/security.md](../security.md).
+[docs/lab/engineering/security/threat-model.md](../lab/engineering/security/threat-model.md) (MG-144), and the older reference page is
+[docs/lab/engineering/security/security.md](../lab/engineering/security/security.md).
 
 MidiGenesis does not promise how long anyone keeps anything. It tells you what it stores itself, what it deletes when
 you ask, and where copies can remain. What a provider keeps is the provider's own statement, quoted with sources in the
@@ -29,6 +29,10 @@ longer offline-only until you dig out a setting. The safeguards that stay:
 - **No automatic provider switch.** The studio never moves your work from one provider to another on its own (remote
   or local); only you switch, with the new provider's consent.
 - **No automatic resend of uncertain requests.** A request whose outcome is unknown is never sent again by itself.
+  Automatic resend happens only after a rate limit (HTTP 429 that is not a spend limit), which the provider refuses
+  before processing. Server errors (500/502/503), timeouts (408, 504, client timeouts), connections dropped after
+  sending and streams that ended early may already have been processed and charged: the request is held as *outcome
+  unknown* and is sent again only when you choose retry and confirm the possible duplicate charge.
 
 The rule is one Qt-free object (`mg::ai::OnlineOfferPolicy`). It is checked by `core.online_offer` and, on the built
 studio, by `python -I scripts/offline_probe.py pre-acceptance --studio <midigenesis_studio.exe>`, which launches the
@@ -145,9 +149,26 @@ them or until the provider's own rules apply.
 - MidiGenesis never edits or deletes audit rows; deleting transcripts leaves them intact. This protects against
   mistakes in the app, not against someone editing the file directly.
 
+## Recorded fields
+
+The session audit and the developer wire log store hashes, identities, counts, timings and outcomes by default. Prompt
+and answer text is stored only when you switch transcripts on, and then redacted. The lists below are the exact JSON
+fields written; `python -I scripts/audit_fields_doc_check.py` (CTest `docs.audit_fields`) fails when they differ from
+the lists in `include/midigenesis/ai/audit.h` and `tests/tools/real_validation.h`, and `core.provider_ops` and
+`test_real_validation_connect` check the lists against the JSON actually written.
+
+| List | Fields | Stored |
+|---|---|---|
+| `kAuditRecordFields` | `seq`, `provider`, `provider_kind`, `mock`, `model`, `schema_hash`, `request_hash`, `response_hash`, `tools`, `stop_reason`, `stop_reason_raw`, `latency_ms`, `failure_code`, `failure_kind`, `failure_status`, `request_id`, `usage` | Every session audit record, by default. Hashes are SHA-256 fingerprints; `tools` holds tool names only; `request_id` is secret-redacted; `latency_ms` is the measured time of the provider call and is left out for older (format 1) audits, where it is unknown. |
+| `kAuditRecordOptionalFields` | `requested_model` | Session audit record, only when the provider served a different model id than the one requested or pinned: the requested id, kept beside the served `model`. |
+| `kAuditTranscriptFields` | `request`, `response_text`, `tool_calls`, `stop_reason`, `usage`, `redaction_altered` | Only with transcripts switched on, inside a `transcript` object of the record: the redacted request and answer text, tool calls with their arguments, and whether redaction changed the answer. |
+| `kWireDispatchFields` | `event`, `id`, `target`, `provider`, `model`, `max_tokens`, `input_upper_estimate`, `tools_offered`, `turns`, `system_chars`, `worst_usd`, `utc` | Developer wire log of the real-provider validation tool, one line before each call. Counts only, no text. |
+| `kWireResultFields` | `event`, `id`, `target`, `ok`, `request_id`, `response_model`, `stop_reason`, `usage_reported`, `input_tokens`, `output_tokens`, `cache_creation_tokens`, `cache_read_tokens`, `reasoning_tokens`, `tool_calls`, `wall_ms`, `charged_usd`, `utc` | Wire log, one line after each call. `wall_ms` is the measured time of the call. |
+| `kWireResultOptionalFields` | `tool_names`, `window`, `failure_code`, `failure_kind`, `failure_message`, `http_status`, `failed_before_sending` | Wire log result line, only when they apply: tool names (no arguments), the window task label, and for a failure its code, kind, a secret-redacted message of at most 400 characters and the HTTP status. |
+
 ## Threat model alignment
 
-The threats below are entries of the MG-144 register (`docs/security/threat-register.json`); every test named here is
+The threats below are entries of the MG-144 register (`docs/lab/engineering/security/threat-register.json`); every test named here is
 one the register lists for that threat. `python -I scripts/threat_check.py` (CTest `governance.threat_model`) checks
 the register and that the generated model is current.
 
@@ -182,7 +203,7 @@ owned by MG-150 in the register, so the generated model lists them as open. This
 - [AI composer guide](ai-composer.md): local or cloud, modes, what is saved and when.
 - [Provider privacy notice](provider-privacy-notice.md): recipients and what each provider says it keeps.
 - [Provider operations](provider-operations.md): every pipeline layer in reference depth.
-- [Threat model](../security/threat-model.md) and [security reference](../security.md).
+- [Threat model](../lab/engineering/security/threat-model.md) and [security reference](../lab/engineering/security/security.md).
 
 ## Source facts
 

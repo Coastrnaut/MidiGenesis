@@ -12,7 +12,7 @@ It has four parts: a Qt-free C++20 core (`mg_core`), a command-line tool (`midig
 (`midigenesis_studio`) and a local MCP server (`midigenesis_mcp`). Composition is offline and deterministic: the
 same request and seed give byte-identical MIDI. Nothing is downloaded and, by default, no network is used:
 networking is off until you choose a mode in the studio's *Models* panel (local only, or explicitly allowlisted
-HTTPS providers such as the Claude API). See [security](docs/security.md).
+HTTPS providers such as the Claude API). See [security](docs/lab/engineering/security/security.md).
 
 ## What it does today
 
@@ -45,26 +45,26 @@ HTTPS providers such as the Claude API). See [security](docs/security.md).
 ## Status
 
 **Research preview**, version 0.1.0, native Windows x64. **No release has been published: distribution is on hold**
-(owner decision OD-4); nothing is tagged or uploaded. The [AutoCreator plan](autocreator.md) is the Round 4 plan
+(owner decision OD-4); nothing is tagged or uploaded. The [AutoCreator plan](docs/lab/engineering/autocreator.md) is the Round 4 plan
 (AI-first studio, 29 features MG-582..MG-610, started 2026-12-01); with the archived plans it defines 610 cumulative
-features: 136 Round 1, 165 Round 2, 280 Round 3 (Studio 2.0, [archived plan](docs/archive/autocreator-round3.md)) and
+features: 136 Round 1, 165 Round 2, 280 Round 3 (Studio 2.0, [archived plan](docs/lab/engineering/rounds/archive/autocreator-round3.md)) and
 29 Round 4. Round 3 is implemented and gated apart from two owner holds; Round 4 work is pending in
 [`.autonomy/ledger.json`](.autonomy/ledger.json). Every feature with its tests and
-evidence is listed in [feature evidence](docs/guides/feature-evidence.md), the owner's open decisions in the
-[owner review](docs/round2-owner-review.md), the per-area engineering verdict in the
-[release readiness report](docs/release/release-readiness.md), and the package, Qt modules and legal holds in
-[release and packaging](docs/release/packaging.md). A hosted Windows CI workflow (GitHub Actions) builds and tests main;
+evidence is listed in [feature evidence](docs/lab/engineering/reports/feature-evidence.md), the owner's open decisions in the
+[owner review](docs/lab/engineering/rounds/round2/owner-review.md), the per-area engineering verdict in the
+[release readiness report](docs/lab/engineering/release/release-readiness.md), and the package, Qt modules and legal holds in
+[release and packaging](docs/lab/engineering/release/packaging.md). A hosted Windows CI workflow (GitHub Actions) builds and tests main;
 its latest recorded verdict is in the release readiness report.
 
 **Not done or not verified (claims we do not make):**
 
 | Area | State |
 |---|---|
-| Still being implemented | The Round 4 features (MG-582..MG-610, [Round 4 activation](docs/round4/migration.md)); see the live feature evidence and the [Round 3 handoff](docs/round3/handoff.md) |
+| Still being implemented | The Round 4 features (MG-582..MG-610, [Round 4 activation](docs/lab/engineering/rounds/round4/migration.md)); see the live feature evidence and the [Round 3 handoff](docs/lab/engineering/rounds/round3/handoff.md) |
 | Real provider runs | Owner-approved smoke runs with Claude and local Qwen are recorded (MG-181, MG-298, MG-496); the full real-model comparison (MG-375) and listening are separate checks |
 | Musical quality | Metrics are explained estimates, not judgements; no listening study was run and none is claimed |
 | DAW import | REAPER 7.86 import observed (MG-104, MG-295); other DAWs are not checked. See [DAW compatibility](docs/guides/daw-compatibility.md) |
-| Packaging | The release candidate on a clean machine is blocked (MG-135); clean-VM and device checks are owner-only and pending ([release and packaging](docs/release/packaging.md)) |
+| Packaging | The release candidate on a clean machine is blocked (MG-135); clean-VM and device checks are owner-only and pending ([release and packaging](docs/lab/engineering/release/packaging.md)) |
 | Performance | Measured on one development host only; several design targets are missed (see the release readiness report) |
 | Removed scope | Specialized neural music models were removed in round 2 (MG-138); none is bundled, downloaded or used |
 
@@ -104,8 +104,9 @@ Batch examples: [examples/](examples/README.md).
 
 | Guide | Contents |
 |---|---|
+| [Documentation index](docs/README.md) | What docs/ holds; plans, round records, release and security records are in docs/lab/engineering |
 | [Build and install](docs/guides/build.md) | Fresh Windows 11 setup, presets, tests, install, ZIP package |
-| [Release and packaging](docs/release/packaging.md) | Package contents, Qt modules, legal holds, owner-only clean-VM and device checks |
+| [Release and packaging](docs/lab/engineering/release/packaging.md) | Package contents, Qt modules, legal holds, owner-only clean-VM and device checks |
 | [Tutorial](docs/guides/tutorial.md) | Your first song with the command line and in the studio |
 | [Engines](docs/guides/engines.md) | Strategy families, genre profiles, seeds and reproduction, optional models, extension SDK |
 | [API and MCP setup](docs/guides/api-mcp-setup.md) | Claude and local model providers; registering the MCP server in a host |
@@ -116,9 +117,9 @@ Batch examples: [examples/](examples/README.md).
 | [Provider operations](docs/guides/provider-operations.md) | Keys, budgets, resilience, LM Studio, privacy, audit and replay |
 | [Instrument preview](docs/guides/instrument-preview.md), [visual bridge](docs/guides/visual-bridge.md) | FluidSynth preview and the projectM feed |
 | [Troubleshooting](docs/guides/troubleshooting.md) | Exit codes, Qt problems, recovery journal, library database |
-| [Feature evidence](docs/guides/feature-evidence.md) | Every MG ID with its state, tests and evidence (generated) |
+| [Feature evidence](docs/lab/engineering/reports/feature-evidence.md) | Every MG ID with its state, tests and evidence (generated) |
 | [DAW compatibility](docs/guides/daw-compatibility.md) | Automated checks and the manual import procedure |
-| [Experimental protocol](docs/protocol/protocol.md) | Frozen round-2 preregistration, sealed holdout prompts, reproducibility manifest |
+| [Experimental protocol](docs/lab/engineering/protocol/protocol.md) | Frozen round-2 preregistration, sealed holdout prompts, reproducibility manifest |
 | [Licenses](docs/licenses/THIRD_PARTY_NOTICES.md) | Third-party notices and [dependencies](docs/licenses/dependencies.json) |
 
 The documentation is checked by `scripts/docs_check.py` (CTest `docs.check`): verified command examples, counts,

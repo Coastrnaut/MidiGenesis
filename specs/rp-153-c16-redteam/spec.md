@@ -23,9 +23,11 @@ Resolved autonomously with documented defaults from the brief (no owner stop).
 - Q: Which screened works are included as verified evidence? → A: On-topic works with stance opposes or mixed (plus
   supports only where needed to state the base rate honestly) whose open-access full text was read; all others excluded
   with a recorded reason (off-topic, duplicate, no OA full text, weaker than an included work).
-- Q: How is `direct` judged for C16, a music claim? → A: `direct` only when measured on symbolic music or symbolic
-  music generation (MIDI/score); audio-domain generation, human performance-perception experiments and ensemble
-  timing studies are `indirect` but `music_domain=true`; non-music works are `indirect`, `music_domain=false`.
+- Q: How is `direct` judged for C16, a music claim? → A: As FR-005 states and the paper convention applies (corrected
+  at convergence, T014): `direct` when measured on symbolic music or on music generation, audio-domain generation
+  included; human performance-perception experiments, ensemble timing studies and reviews are `indirect` but
+  `music_domain=true`; non-music works are `indirect`, `music_domain=false`. An earlier draft of this answer made
+  audio generation indirect; that reading was withdrawn so that red-team and paper labels agree.
 - Q: How deep is screening per query and what if OpenAlex is exhausted? → A: 20 Crossref hits (two pages of 10) per
   query plus 10 DataCite arXiv hits; source recorded per call; duplicates within a reason screened once (first
   occurrence counts toward the base rate).
@@ -33,6 +35,14 @@ Resolved autonomously with documented defaults from the brief (no owner stop).
   value is questioned? → A: Against the reason text as worded: a work reporting null/negative effects of the explicit
   parameter, or that the encoded attribute misrepresents performance, is `opposes`; a work that shows control plus a
   stated failure or limitation is `mixed`; clean positive control is `supports`.
+
+- Q: The C16-R2 reason was replaced after the first round; how is the supplementary R2 round (T016-T020) run? → A:
+  As a second blind pass on R2 only, with its blind negation and >= 10 preregistered queries written first in
+  `r2-supplement.md` (FR-001, FR-002 apply). Sources: OpenAlex primary with the bearer key; on HTTP 429, Crossref,
+  the arXiv API (key-term search, >= 3 s between calls) or Europe PMC, with the source recorded per call (the
+  first round's "no arXiv API" rule applied to that round only; the later owner rule allows these fallbacks and
+  forbids keyless OpenAlex). It writes only NEW files `lit/search-log-redteam-C16-R2.jsonl`,
+  `lit/screening-redteam-C16-R2.csv` and `lit/redteam-C16-R2.json`; first-round files stay unchanged (FR-010).
 
 ## Blind inputs (the only inputs read before Phase 2)
 
@@ -204,7 +214,9 @@ The lead needs one claim verdict, the single strongest counterargument and propo
 - **FR-009**: Writes only to the spec dir, the three redteam lit files and new PDFs in docs/pdf; no git writes;
   OpenAlex key only as bearer header, never logged; no Semantic Scholar, no arXiv API, no paywall bypass, no LLM/paid
   API calls.
-
+- **FR-010**: The supplementary R2 round MUST write only its three new redteam-C16-R2 lit files, this spec directory
+  and new PDFs in docs/pdf, MUST log each call's source, MUST NOT modify any first-round output, and follows the
+  other rules of FR-009 except that the arXiv API and Europe PMC are permitted fallbacks after an OpenAlex 429.
 ### Key Entities
 
 - **Search call**: reason, source, query, hit count, number screened, timestamp.

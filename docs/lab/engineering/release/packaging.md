@@ -1,0 +1,131 @@
+# Release and packaging (MG-579)
+
+MidiGenesis is a **research preview**. This document describes the native Windows x64 package as the build produces it
+today, the Qt modules it uses, the legal holds that govern distribution and the checks that only the owner can run.
+
+**Release: on HOLD.** Owner decision OD-4 (2026-11-30, reaffirmed 2026-12-01): no tag, no release and no publication
+of a binary package without the owner's separate, explicit authorization. Nothing in this document is a release
+announcement. The current engineering verdict per area is in the [release readiness report](release-readiness.md)
+(MG-571); the record of distribution claims and owner decisions is the
+[packaging review](../licenses-review/packaging-review.md) (MG-299).
+
+## 1. Building the package
+
+The package is an install tree plus a ZIP made from it (no installer, no code signing). From a Release build:
+
+```powershell
+cmake --build --preset windows-msvc-release
+cmake --install build/windows-msvc --config Release --prefix C:\MidiGenesis   # absolute path
+cpack --config build/windows-msvc/CPackConfig.cmake -C Release                # -> build/windows-msvc/package/MidiGenesis-0.1.0-win64.zip
+python -I scripts/check_package.py --zip build/windows-msvc/package/MidiGenesis-0.1.0-win64.zip
+```
+
+Install rules: `cmake/MidiGenesisInstall.cmake`. Qt runtime files are deployed by `qt_generate_deploy_app_script`
+(windeployqt) with `--no-opengl-sw --no-system-d3d-compiler` and only the SQLite SQL driver (the other SQL drivers are
+excluded). The Visual C++ runtime DLLs are added by `InstallRequiredSystemLibraries` (app-local, see OD-2).
+
+## 2. Layout and contents
+
+| Path | Contents |
+|---|---|
+| `bin\` | `midigenesis.exe` (command line), `midigenesis_studio.exe` (studio), Qt and VC++ runtime DLLs, `qt.conf`, `extensions\sample_extension\` |
+| `plugins\` | Qt plugins deployed by windeployqt (platform, styles, image formats, multimedia, `sqldrivers\qsqlite.dll`) |
+| `share\midigenesis\` | LICENSE (MIT), README, THIRD_PARTY_NOTICES, Qt/FFmpeg license texts, Qt third-party attribution page |
+
+Never shipped (each a `not-shipped` claim in `docs/lab/engineering/licenses-review/distribution-claims.json`): FluidSynth and its libraries,
+SoundFonts, libprojectM and presets, GLEW, model weights, API keys or key files, account data, raw provider
+transcripts, `opengl32sw.dll`, `d3dcompiler_47.dll`, unused SQL drivers.
+
+### Known gaps (Round 3)
+
+- The song workspace command line `midigenesis_ws.exe` (MG-332) and the MCP server `midigenesis_mcp.exe` are built but
+  **not installed** in the package; only `midigenesis.exe` and `midigenesis_studio.exe` are. Adding them needs new
+  install rules, a staged package rebuild, `check_package.py`, `sbom.py` and `distribution_check.py` re-runs; recorded
+  as a backlog item in the [Round 3 handoff](../rounds/round3/handoff.md) (MG-581).
+- No package was rebuilt for this document. The optional OpenGL modules (below) are expected to add `Qt6OpenGL.dll` and
+  `Qt6OpenGLWidgets.dll` to `bin\` when the Qt kit provides them; this is unverified until the next staged package check.
+
+## 3. Qt modules
+
+Qt 6.5 or newer, MSVC x64 kit; the development host uses Qt 6.11.1, the hosted CI workflow installs Qt 6.8.3. All
+modules are used under LGPL-3.0 and deployed as separate, unmodified DLLs. Source of truth: `cmake/MidiGenesisQt.cmake`
+(`MG_QT_COMPONENTS`), `src/gui/CMakeLists.txt` and `tests/CMakeLists.txt`; `scripts/release_docs_check.py` compares this
+table with them.
+
+| Module | Group | Used for |
+|---|---|---|
+| `Qt6::Core` | shipped | every Qt target |
+| `Qt6::Gui` | shipped | studio painting, accessibility |
+| `Qt6::Widgets` | shipped | studio (Qt Widgets) |
+| `Qt6::Network` | shipped | opt-in provider transport (Claude HTTPS, loopback LM Studio); off by default |
+| `Qt6::Multimedia` | shipped | audio preview and device output (bundles Qt's FFmpeg libraries) |
+| `Qt6::Sql` | shipped | song workspace store over SQLite (QSQLITE driver only) and library database |
+| `Qt6::Concurrent` | shipped | background work off the UI thread |
+| `Qt6::OpenGL` | optional | MG-429 accelerated layered-roll surface, linked only when the kit has it; software raster stays the full fallback |
+| `Qt6::OpenGLWidgets` | optional | MG-429 `QOpenGLWidget` surface (same condition) |
+| `Qt6::Test` | test-only | Qt Test based tests; never deployed |
+| `Qt6::GuiPrivate` | test-only | accessibility tests that inspect private Gui state; never deployed |
+
+## 4. Legal holds and owner decisions
+
+From the [packaging review](../licenses-review/packaging-review.md); nothing new is decided here.
+
+- **OD-1** Qt 6 and FFmpeg corresponding source (LGPL): a **written offer** in the notices, valid at least three years
+  from the last distribution, for the exact versions shipped, at no more than the cost of distribution, requested
+  through an issue in the GitHub repository https://github.com/Coastrnaut/MidiGenesis (no e-mail or postal address).
+  Counsel review is still advised before any public release.
+- **OD-2** Visual C++ runtime: **verify, then ship**. The 8 CRT DLLs are byte-identical to the Visual Studio redist
+  folder and allowed by Microsoft's distributable-code list (S200). Microsoft recommends central deployment through the
+  Visual C++ Redistributable package because app-local DLLs are not serviced by Windows Update (S971); shipping
+  `vc_redist.x64.exe` instead is an option for the owner, not decided here.
+- **OD-3** Qt third-party attribution completeness: **open**. The shipped overview page names 59 of the 62 deployed
+  attribution pages but not the per-module copyright texts; options and the record are in the packaging review. The
+  optional OpenGL modules add two Qt modules to that review.
+- **OD-4** Publication of a binary package and the `v0.1.0` tag: **hold**. No tag, no release, no upload, no
+  publication by automation; reaffirmed 2026-12-01.
+- **OD-5** Local model: Qwen (`qwen/qwen3.8-27b` in LM Studio) is named as the **tested example** with its Apache-2.0
+  model-card license (S201); nothing is downloaded or shipped by MidiGenesis.
+
+The MIT license of the original code is unchanged.
+
+## 5. Automated checks on the development host (not clean-machine evidence)
+
+- `check_package.py <prefix>` and `--zip`, and `--launch` with a PATH holding only `bin\` and System32, passed on the
+  development host for the MG-123/MG-299 package (Qt and toolchain removed from PATH). That is not a clean machine.
+- `scripts/sbom.py`, `scripts/distribution_check.py` (CTest `governance.distribution`) and the notices check passed for
+  the MG-299 staged package; they must be re-run on a freshly staged package before any release (section 7).
+
+## Owner-only checks
+
+Separate from automation; none of these has been performed unless the ledger records real evidence. Procedures:
+[owner validation guide](../../../guides/owner-validation.md).
+
+| Check | Script or procedure | Ledger sub-gate | State |
+|---|---|---|---|
+| Clean Windows VM install and launch of the ZIP (no Qt, Visual Studio, Python or VC++ redistributable) | `scripts/owner/hyperv-clean-vm.ps1` (Hyper-V, no network adapter; try `-DryRun` first) | MG-123, MG-299, MG-135, MG-579 | owner-pending |
+| Lighter manual alternative: Windows Sandbox with networking disabled (Pro, Enterprise or Education), extract the ZIP, start both executables | procedure "Windows Sandbox" below (S972) | MG-123 | owner-pending |
+| Virtual hard power-off during workspace writes | `scripts/owner/hyperv-clean-vm.ps1` (power-cycle step) | MG-351 | owner-pending |
+| MIDI input and output devices (loopMIDI round trip, then a physical device) | `scripts/owner/midi-device-check.ps1` | MG-521, MG-523 | owner-pending |
+| GPU path at the physical console and over Remote Desktop | `scripts/owner/gpu-console-check.ps1` | MG-429 | owner-pending |
+| Speaker listening with the approved SoundFont | procedure in `docs/lab/engineering/rounds/round3/evaluation/owner-walkthrough.md` | MG-294, MG-526 | owner-pending |
+| Narrator and high contrast walkthrough | procedure in `docs/lab/engineering/rounds/round3/evaluation/keyboard-journey.md` | MG-540, MG-541 | owner-pending |
+| Distribution rights sign-off (OD-3, counsel review of OD-1) | owner decision | MG-579 | owner-pending |
+
+### Windows Sandbox (manual alternative to the clean VM)
+
+Windows Sandbox needs Windows Pro, Enterprise or Education with virtualization enabled; each launch is a fresh Windows
+without the host's installed software, and everything is discarded on close (S972). Turn networking off with a `.wsb`
+configuration file (`<Networking>Disable</Networking>`) and map the folder holding the ZIP read-only. In the sandbox:
+extract the ZIP, run `bin\midigenesis.exe --version` and `bin\midigenesis.exe catalog`, start
+`bin\midigenesis_studio.exe --smoke-test`, then open the studio normally. Record what you saw with the date and the ZIP
+SHA-256 under `.autonomy/evidence/MG-123/`. It proves that the ZIP starts on a pristine Windows without developer tools
+or the VC++ redistributable; it does not prove other Windows editions or languages, power-loss behavior (use the
+Hyper-V script) or anything about sound.
+
+## Before any release (owner authorization first)
+
+1. Owner authorizes a release (lifts OD-4) and closes OD-3.
+2. Staged package rebuilt from a gated commit; `check_package.py --launch`, `sbom.py --package`, `distribution_check.py`
+   and the notices check re-run; re-verify the Microsoft distributable list (S200 is a living page).
+3. Clean-VM check above recorded with real evidence.
+4. Only then a tag and a release, created by the owner.

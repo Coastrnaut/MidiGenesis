@@ -77,6 +77,22 @@ Resolved autonomously with documented defaults (no owner questions asked; parent
   restrictions, which supports the reason; the "metadata is often missing or wrong" concession rests on the existing
   contrary entries (Longpre et al., Agnew et al.).
 
+### Checklist review 2026-12-03
+
+Added in the checklist pass before closing (no owner questions; the delivered files were read).
+
+- Q: Which files decide the success criteria? → A: `lit/C19.json` (the C19-R3 object), `lit/search-log-C19.jsonl`,
+  `lit/screening-C19.csv`, the reviewer files `lit/review-round*-C19.json` (a link is "counted" only when the lead's
+  independent re-review gives it verdict `supports`, as read by `tools/integrate.py`), the cached PDFs in `docs/pdf/` and
+  this feature's `verification.md` (the per-candidate audit table). No other source is needed.
+- Q: Later review rounds and the red team changed C19-R3 after this feature closed; are FR and SC re-judged against the
+  current file? → A: No. The FR/SC counts and the 4-sentence argument-note limit bind this feature's own output (the
+  revision-4 note and the merges recorded in `screening-C19.csv` rows starting "RP-112:"), as checked in
+  `review-round3-C19.json`. Later changes by review rounds 3-5 (`review-round3/4/5-C19.json`) and red team RP-156
+  (`redteam-C19.json`): relabels, moves between reasons, red-team contrary merges, the narrowed `revised_text` and
+  longer notes (current revision 6) are governed by those review files and by the RP-136 node word budget; the
+  reviewer's label always wins over this feature's label (FR-008). For C19-R3: Stober and Dornis was restated partial in round 3, and red team RP-156 added three contrary audits; the ledger baseline mismatch stays a lead item.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - C19-R3 gains a music-community analysis and a second documentation audit (Priority: P1)
@@ -130,7 +146,8 @@ concession.
 - **FR-001**: Every merged candidate MUST have its identity confirmed against OpenAlex and Crossref (or the arXiv
   record for preprints): title, authors, year and venue as resolved.
 - **FR-002**: Every merged candidate MUST have a lawful open-access full text cached under `docs/pdf` (legacy fallback
-  `out/paper-cache`) whose recomputed sha256 equals the recorded value.
+  `out/paper-cache`) whose recomputed sha256 equals the recorded value; the
+  entry's `source_url` records where the copy was fetched.
 - **FR-003**: Every merged candidate's locator MUST be read by this feature's worker; the finding is a paraphrase of at
   most 2 sentences with quotes under 15 words, and numbers (for example 7,185 unique of 11,038 files) match the text.
 - **FR-004**: Merged entries MUST keep all scout fields and add `"revision": 3`, `"merged_from": "scout-eval"` and
@@ -147,7 +164,7 @@ concession.
   training-data-level evidence, not per-reference records); `argument_note_revision` is created with value 4.
 - **FR-010**: C19-R3 already has a counted direct link (Agnew et al.), so no `no_direct_search` entry is added.
 - **FR-011**: Writes MUST be limited to the C19-R3 object of `lit/C19.json`, `lit/search-log-C19.jsonl` and
-  `lit/screening-C19.csv`; no git writes, no `.specify/feature.json`, no master artifacts (matrix, outline, ledger).
+  `lit/screening-C19.csv`, plus this feature directory (`verification.md`); no git writes, no `.specify/feature.json`, no master artifacts (matrix, outline, ledger).
 - **FR-012**: Merged entries MUST NOT be reported as counted; the feature ends "implemented, awaiting re-review" and
   reports "counted N + merged pending M".
 - **FR-013**: Screening rows MUST keep the existing seven CSV columns, with the `reason` text starting "RP-112:".
@@ -170,11 +187,11 @@ concession.
   and merged_from; 0 merged entries lack a cached file.
 - **SC-004**: The argument note has at most 4 sentences and concedes that metadata documents origins only when present
   and verified.
-- **SC-005**: No file outside the three permitted lit files changes during implement.
+- **SC-005**: No file outside the three permitted lit files and this feature directory changes during implement.
 
 ## Assumptions
 
 - The lead commits; this feature makes no git writes; the ledger baseline mismatch is reported, not edited.
 - Merged entries become counted only after the lead's independent re-review.
 - Implementation (Phase B) starts only after the lead's "proceed", because another agent is editing `lit/C19.json`.
-- Access limits from `lit/WORKER-BRIEF.md` and the RP brief apply.
+- Access limits from `lit/WORKER-BRIEF.md` and the RP brief apply; the OpenAlex key is sent only as a bearer header and is never printed, logged or stored; when keyed OpenAlex returns HTTP 429 the worker never falls back to keyless calls and uses Crossref, DataCite, the arXiv API or Europe PMC instead, logging the 429 in `search-log-C19.jsonl`; no Semantic Scholar, no paywall bypass, quotes under 15 words.

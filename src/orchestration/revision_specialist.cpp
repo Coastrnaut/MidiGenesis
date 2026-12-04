@@ -193,6 +193,8 @@ RevisionResult proposeRevisions(const Snapshot& snapshot, const CriticReport& cr
         std::size_t accepted = 0;
         const auto kind = f.kind == "phrase" ? analysis::SliceKind::Phrase : analysis::SliceKind::Bar;
         for (std::size_t k = 0; k < attempts && accepted < request.candidatesPerFinding; ++k) {
+            // generate and test: each attempt is a seeded regeneration of the window with the planned engine (no located
+            // note repair); the checks below decide whether it is kept.
             // seeds depend on the finding's position in the critique, not on the selection, so a finding gets the same
             // attempts whether it is requested alone or chosen by severity
             const std::uint64_t pos = static_cast<std::uint64_t>(&f - critique.findings.data());

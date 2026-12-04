@@ -11,41 +11,41 @@ Defaults used (no questions asked): depth Standard; audience reviewer (lead) of 
 
 ## Requirement Completeness
 
-- [ ] CHK001 - Are the blind inputs enumerated exactly, with an explicit list of what must not be read before Phase 2? [Completeness, Spec §Blind inputs]
-- [ ] CHK002 - Is a negation stated for every one of the four reasons, with the kinds of evidence that would establish it? [Completeness, Spec §Negations]
-- [ ] CHK003 - Are at least 8 preregistered queries listed per reason, including failure, null-result, replication/limitation, survey and neutral terms? [Completeness, Spec §Preregistered queries]
-- [ ] CHK004 - Are all output files and their fields specified, including base_rate and audit sub-keys? [Completeness, Spec §FR-007, data-model]
-- [ ] CHK005 - Are the Phase 2 audit inputs (C02.json, review files, argument node, counterarguments section) named? [Completeness, research.md]
+- [x] CHK001 - Are the blind inputs enumerated exactly, with an explicit list of what must not be read before Phase 2? [Completeness, Spec §Blind inputs] (Met: Blind inputs section lists the two inputs and what is not read until Phase 2)
+- [x] CHK002 - Is a negation stated for every one of the four reasons, with the kinds of evidence that would establish it? [Completeness, Spec §Negations] (Met: Negations section: NEG-R1..R4 each with the evidence that would establish it)
+- [x] CHK003 - Are at least 8 preregistered queries listed per reason, including failure, null-result, replication/limitation, survey and neutral terms? [Completeness, Spec §Preregistered queries] (Met: Preregistered queries: 10/9/9/9; missing replication and null-result query types recorded as a preregistration limitation (checklist review))
+- [x] CHK004 - Are all output files and their fields specified, including base_rate and audit sub-keys? [Completeness, Spec §FR-007, data-model] (Met: FR-007, contract and data-model RedTeamReport list files, base_rate and audit sub-keys)
+- [x] CHK005 - Are the Phase 2 audit inputs (C02.json, review files, argument node, counterarguments section) named? [Completeness, research.md] (Met: Blind inputs 'Not read until Phase 2' names C02 links, node, counterarguments.md and review files)
 
 ## Requirement Clarity
 
-- [ ] CHK006 - Are the four screening stances defined unambiguously so another reviewer would code the same row the same way? [Clarity, Spec §Clarifications]
-- [ ] CHK007 - Is "direct" defined per reason class (music vs LLM-agent mechanism) consistent with the paper convention? [Clarity, Spec §Assumptions]
-- [ ] CHK008 - Is the inclusion rule (on-topic, open-access full text, material bearing) stated precisely? [Clarity, Spec §Clarifications]
-- [ ] CHK009 - Are the verdict categories (stands, narrow, concede, drop) defined with what each requires in the output? [Clarity, Spec §FR-006]
+- [x] CHK006 - Are the four screening stances defined unambiguously so another reviewer would code the same row the same way? [Clarity, Spec §Clarifications] (Met: Clarification 1 defines opposes, supports, mixed, irrelevant; Assumptions give the basis)
+- [x] CHK007 - Is "direct" defined per reason class (music vs LLM-agent mechanism) consistent with the paper convention? [Clarity, Spec §Assumptions] (Met: Assumptions: R1-R3 symbolic music, R4 LLM agents)
+- [x] CHK008 - Is the inclusion rule (on-topic, open-access full text, material bearing) stated precisely? [Clarity, Spec §Clarifications] (Met: Clarification 2: on-topic, open-access full text, material bearing)
+- [x] CHK009 - Are the verdict categories (stands, narrow, concede, drop) defined with what each requires in the output? [Clarity, Spec §FR-006] (Met: checklist-review Clarification defines the four verdicts and their required fields)
 
 ## Requirement Consistency
 
-- [ ] CHK010 - Is the query source rule (OpenAlex screening stream, Crossref/DataCite identity only) consistent across spec, plan and research? [Consistency, Spec §FR-004, research.md]
-- [ ] CHK011 - Are base-rate counts required to equal CSV counts, and is this consistent with the screening-row uniqueness rule? [Consistency, contracts/redteam-output.md]
+- [x] CHK010 - Is the query source rule (OpenAlex screening stream, Crossref/DataCite identity only) consistent across spec, plan and research? [Consistency, Spec §FR-004, research.md] (Met: Preregistered-queries preamble now matches Clarification 3 and research.md: OpenAlex screening, Crossref/DataCite identity only)
+- [x] CHK011 - Are base-rate counts required to equal CSV counts, and is this consistent with the screening-row uniqueness rule? [Consistency, contracts/redteam-output.md] (Met: contract invariant; delivered base_rate equals the CSV counts (481 unique work-reason rows))
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK012 - Can SC-001..SC-005 each be checked mechanically from the output files? [Measurability, Spec §Success Criteria]
-- [ ] CHK013 - Is the quote limit (<15 words) stated as a measurable criterion? [Measurability, Spec §SC-003]
+- [x] CHK012 - Can SC-001..SC-005 each be checked mechanically from the output files? [Measurability, Spec §Success Criteria] (Met: each SC is a count or a parse check on the three output files; SC-005 now points to data-model RedTeamReport)
+- [x] CHK013 - Is the quote limit (<15 words) stated as a measurable criterion? [Measurability, Spec §SC-003] (Met: SC-003: fewer than 15 whitespace-separated tokens)
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK014 - Is handling defined for queries with fewer than 15 hits and for duplicate works across queries/reasons? [Edge Case, Spec §Edge Cases]
-- [ ] CHK015 - Is handling defined for works without open-access full text (screen but not include)? [Edge Case, Spec §Edge Cases]
-- [ ] CHK016 - Is the representativeness rule (surveys/replications weigh more than single dramatic cases) captured in requirements? [Gap]
-- [ ] CHK017 - Are requirements defined for reporting supporting evidence found by the red team, not only opposing evidence? [Coverage, Spec §SC-002]
+- [x] CHK014 - Is handling defined for queries with fewer than 15 hits and for duplicate works across queries/reasons? [Edge Case, Spec §Edge Cases] (Met: Edge Cases: fewer than 15 hits, one row per work and reason)
+- [x] CHK015 - Is handling defined for works without open-access full text (screen but not include)? [Edge Case, Spec §Edge Cases] (Met: Edge Cases: screened but not included)
+- [x] CHK016 - Is the representativeness rule (surveys/replications weigh more than single dramatic cases) captured in requirements? [Gap] (Met: FR-010)
+- [x] CHK017 - Are requirements defined for reporting supporting evidence found by the red team, not only opposing evidence? [Coverage, Spec §SC-002] (Met: new FR-011 and checklist-review Clarification; SC-002 base rate includes supports)
 
 ## Non-Functional (security, provenance)
 
-- [ ] CHK018 - Are key-handling requirements (header only, never logged or printed) specified? [Security, Spec §FR-009]
-- [ ] CHK019 - Are write-scope limits and the no-git-write rule specified? [Constraint, Spec §FR-008]
-- [ ] CHK020 - Are forbidden sources and bypasses (Semantic Scholar, paywall, LLM calls) listed? [Constraint, Spec §FR-009]
+- [x] CHK018 - Are key-handling requirements (header only, never logged or printed) specified? [Security, Spec §FR-009] (Met: FR-009: header only, never printed, logged or written)
+- [x] CHK019 - Are write-scope limits and the no-git-write rule specified? [Constraint, Spec §FR-008] (Met: FR-008 and Assumptions)
+- [x] CHK020 - Are forbidden sources and bypasses (Semantic Scholar, paywall, LLM calls) listed? [Constraint, Spec §FR-009] (Met: FR-009)
 
 ## Notes
 

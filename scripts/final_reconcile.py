@@ -4,14 +4,14 @@
 Reconciles every feature ID MG-001..MG-301 (rounds 1 and 2) across the archived plans, the execution ledger and the
 Spec Kit directories;
 verifies gate evidence, real-validation sub-gates and the commit history; states the release hold; and hands off an
-exact, ordered next-action list. MG-301 scope (no Round 3 declaration in the ledger): MG-001..MG-301, the round-1 plan (docs/archive/autocreator-round1.md)
-and the archived round-2 plan (docs/archive/autocreator-round2.md). Later ledger records (Round 3, MG-302 onward, planned
+exact, ordered next-action list. MG-301 scope (no Round 3 declaration in the ledger): MG-001..MG-301, the round-1 plan (docs/lab/engineering/rounds/archive/autocreator-round1.md)
+and the archived round-2 plan (docs/lab/engineering/rounds/archive/autocreator-round2.md). Later ledger records (Round 3, MG-302 onward, planned
 in the root autocreator.md) are reported as out of scope with their states, never as missing or failed.
 
 Commands (all accept --root DIR, default: this repository):
   verify [--require-complete]  print the reconciliation; exit 1 on any integrity error (or while incomplete with
                                --require-complete); exit 2 when an input is missing or unreadable
-  write                        write docs/release/final-reconciliation.json and .md (history pinned to HEAD)
+  write                        write docs/lab/engineering/release/final-reconciliation.json and .md (history pinned to HEAD)
   check                        recompute with history pinned to the revision recorded in the committed report (it must
                                be an ancestor of HEAD), compare with the committed files, and scan later commits
 
@@ -28,7 +28,7 @@ and follow the round-2 rules (spec directory, revision in history); the report a
 index (R11: every ID listed; stale is a next action), the owner review freshness and the MG-571 release readiness
 summary (R12: its integrity errors). Without the declaration everything above is unchanged (MG-301 scope).
 
-MG-582 extension: once the Round 3 plan is archived (docs/archive/autocreator-round3.md), Round 3 IDs must be defined
+MG-582 extension: once the Round 3 plan is archived (docs/lab/engineering/rounds/archive/autocreator-round3.md), Round 3 IDs must be defined
 there and the active autocreator.md is the Round 4 plan. A ledger that declares `round4` widens the scope to
 MG-001..MG-610 (per-round summaries for rounds 1..4, round-4 spec directories); without it the Round 4 plan entries
 are reported as planned (not in the ledger yet), never as integrity errors. Without the archive (older checkouts and
@@ -40,7 +40,7 @@ included): states, open records, Round 4 real-validation sub-gates, the owner ha
 passed), the release hold and a Round 4 result. R13: an owner check maps to an ID that is not in the ledger. Completion
 still depends on feature states only (MG-580 rule).
 
-MG-612 extension: once the Round 4 plan is archived (docs/archive/autocreator-round4.md), Round 4 IDs (MG-582..MG-611)
+MG-612 extension: once the Round 4 plan is archived (docs/lab/engineering/rounds/archive/autocreator-round4.md), Round 4 IDs (MG-582..MG-611)
 must be defined there and the active autocreator.md is the Round 5 plan. A ledger that declares `round5` widens the scope
 to MG-001..MG-643 (rounds 1..5, round-5 spec directories; the Round 4 row and summary stop at MG-611); without it the
 Round 5 plan entries are reported as planned, never as integrity errors.
@@ -76,14 +76,14 @@ ROUND2_FIRST = 137
 EXPECTED = [f"MG-{i:03d}" for i in range(1, LAST_ID + 1)]
 REAL_KINDS = NON_MOCK_KINDS - {"native-windows"}
 OWNER_BLOCKED = ("MG-010", "MG-135")
-ARCHIVE = "docs/archive/autocreator-round1.md"
-ACTIVE = "docs/archive/autocreator-round2.md"
+ARCHIVE = "docs/lab/engineering/rounds/archive/autocreator-round1.md"
+ACTIVE = "docs/lab/engineering/rounds/archive/autocreator-round2.md"
 LEDGER = ".autonomy/ledger.json"
-ACTIVE3 = "autocreator.md"
+ACTIVE3 = "docs/lab/engineering/autocreator.md"
 ROUND3_FIRST = 302
-ROUND3_ARCHIVE = "docs/archive/autocreator-round3.md"
+ROUND3_ARCHIVE = "docs/lab/engineering/rounds/archive/autocreator-round3.md"
 ROUND4_FIRST = 582
-ROUND4_ARCHIVE = "docs/archive/autocreator-round4.md"  # MG-612: Round 4 plan archived at the Round 5 activation
+ROUND4_ARCHIVE = "docs/lab/engineering/rounds/archive/autocreator-round4.md"  # MG-612: Round 4 plan archived at the Round 5 activation
 ROUND5_FIRST = 612
 # MG-611: Round 4 owner amendments after MG-610 (owner chat 2026-12-02), as in scripts/ledger.py ROUND4_AMENDMENTS.
 ROUND4_AMENDMENTS = ("MG-611",)
@@ -92,11 +92,11 @@ ROUND4_AMENDMENTS = ("MG-611",)
 # not_applicable with a recorded note; otherwise it stays "owner-pending". A check with no mapped sub-gate (Ableton
 # manual import) can only change when the owner records evidence and a sub-gate is mapped here.
 ROUND4_OWNER_CHECKS = (
-    ("NR-R4", "Narrator over the Round 4 surfaces", ("MG-608",), "docs/round4/accessibility-gate.md"),
-    ("HC-R4", "High-contrast walk-through of the Round 4 surfaces", ("MG-608",), "docs/round4/accessibility-gate.md"),
+    ("NR-R4", "Narrator over the Round 4 surfaces", ("MG-608",), "docs/lab/engineering/rounds/round4/accessibility-gate.md"),
+    ("HC-R4", "High-contrast walk-through of the Round 4 surfaces", ("MG-608",), "docs/lab/engineering/rounds/round4/accessibility-gate.md"),
     ("AX-R4", "Axe.Windows or FastPass scan of the Round 4 dialogs (owner-installed tool)", ("MG-608",),
-     "docs/round4/accessibility-gate.md"),
-    ("SCREENSHOT-REVIEW", "Owner visual review of the native screenshots", ("MG-609",), "docs/round4/handoff.md"),
+     "docs/lab/engineering/rounds/round4/accessibility-gate.md"),
+    ("SCREENSHOT-REVIEW", "Owner visual review of the native screenshots", ("MG-609",), "docs/lab/engineering/rounds/round4/handoff.md"),
     ("LISTENING", "Owner listening with approved instruments and speakers", ("MG-092", "MG-127", "MG-294"),
      "docs/guides/owner-validation.md"),
     ("MIDI-DEVICE", "Actual MIDI input and output device (loopMIDI, then a physical device)", ("MG-521", "MG-523"),
@@ -115,16 +115,16 @@ ROUND4_OWNER_CHECKS = (
 # ledger sub-gate, so they stay owner-pending until the owner records evidence and a sub-gate is mapped here.
 ROUND5_OWNER_CHECKS = (
     ("REAL-SONG-R5", "Real Claude and local Qwen song and album production run within the owner spend cap",
-     ("MG-642",), "docs/round5/round5-plan.md"),
+     ("MG-642",), "docs/lab/engineering/rounds/round5/round5-plan.md"),
     ("BLIND-LISTENING-R5", "Owner blind A/B listening of the Round 5 songs with the preference loop", (),
      "docs/guides/listening-loop.md"),
     ("PROMPT-AB-R5", "Real prompt A/Bs of the prompt kit and the songwriter guide under an owner cap (no benefit "
      "claimed before the result)", (), "specs/625-mg-625-prompt-kit-in-the-product/contracts/ab-protocol.md"),
 )
-EVIDENCE_INDEX = "docs/guides/feature-evidence.md"
-OWNER_REVIEW = "docs/round2-owner-review.md"
-OUT_JSON = "docs/release/final-reconciliation.json"
-OUT_MD = "docs/release/final-reconciliation.md"
+EVIDENCE_INDEX = "docs/lab/engineering/reports/feature-evidence.md"
+OWNER_REVIEW = "docs/lab/engineering/rounds/round2/owner-review.md"
+OUT_JSON = "docs/lab/engineering/release/final-reconciliation.json"
+OUT_MD = "docs/lab/engineering/release/final-reconciliation.md"
 RELEASE_HOLD = ("Release hold: no tag, no release and no publication without the owner's separate authorization. "
                 "Owner decision OD-4 (2026-11-30): hold. MG-135 (release candidate) stays blocked until the owner "
                 "authorizes a release; this tool never creates tags, releases or uploads.")
@@ -637,7 +637,7 @@ def next_actions(errors, open_feats, real_rows, blocked, extras=None) -> list[st
         elif extras["readiness"]["verdict"] != "go":
             acts.append(f"Lead: release readiness verdict is {extras['readiness']['verdict']} (areas: "
                         + ", ".join(f"{k} {v}" for k, v in extras["readiness"]["areas"].items())
-                        + "); see docs/release/release-readiness.md. Release stays on HOLD.")
+                        + "); see docs/lab/engineering/release/release-readiness.md. Release stays on HOLD.")
     for x in open_feats:
         extra = " (no spec directory on this revision yet: run the Spec Kit workflow first)"             if x.get("spec_dir") is False else ""
         acts.append(f"Lead: land, gate and record {x['id']} ({x['name']}); ledger state is {x['state']}{extra}.")

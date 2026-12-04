@@ -28,6 +28,36 @@ Resolved autonomously with documented defaults from the brief (no owner stop).
   showing metric-human agreement across systems are `opposes` (side a) for R1 and `mixed` when agreement is partial.
 - Q: How deep is screening per query? → A: OpenAlex top 20 (two pages of 10); Crossref (X) calls top 15; a work already
   screened under the same reason is recorded once.
+- Q (checklist review 2026-12-03): What does "direct" mean per reason? → A: For R1, R2 and R4, direct = measured on
+  symbolic music or music generation (any modality; `music_domain` states which); for R3, direct = optimisation against
+  a metric or reward in a music generator (symbolic or audio), otherwise indirect (LLM or text RLHF, robotics, images).
+  This replaces the narrower R3 wording in research.md and the "LLMs or generative models" wording first in FR-005, and
+  matches the delivered labels.
+- Q (checklist review 2026-12-03): Which query types does each reason's list cover? → A: The types are covered across
+  the 36 queries, not each type in every reason: failure (R1-4, R1-5, R3-9), null result (R4-9), replication and
+  reliability (R4-4, R4-6, R4-8), limitation (R1-9, R2-5, R2-7), survey (R1-6, R1-8, R3-4), and neutral terms (the
+  rest); each reason has 9 queries. The preregistered list is not changed after the first search call.
+- Q (checklist review 2026-12-03): What does each verdict mean? → A: `stands` = the reason survives with its current
+  support; `narrow` = it survives only with the scope the proposed wording states (named metric family, modality,
+  pressure level or corpus); `concede` = the opposing evidence is accepted and the claim must say the reason does not
+  hold as stated, keeping only the conceded remainder; `drop` = the reason is removed. Every verdict except `stands`
+  carries proposed wording.
+- Q (checklist review 2026-12-03): How is SC-003 checked? → A: Per reason, count `evidence` entries whose `bearing`
+  states opposes or mixed and that carry `cache_sha256`, `pdf_path` and `locator`; if fewer than 2, the reason's
+  `audit` must say that no further opposing or mixed work was found (R2 and R4 found 0 opposing works and state it).
+- Q (checklist review 2026-12-03): How is the quote limit checked? → A: Every `quote` field in `redteam-C13.json` has
+  fewer than 15 whitespace-separated tokens; the JSONL and CSV hold no quotes (titles and queries only).
+- Q (checklist review 2026-12-03): How does the audit treat points the revised claim already concedes? → A: Stance is
+  judged against the reason text; a work that only supports a point the revised claim already concedes (narrow
+  directional agreement) is `mixed`, and the audit reports it as already answered unless it widens the concession
+  (as the system-level ranking results did for R1).
+- Q (checklist review 2026-12-03): Must the opposing argument weigh representativeness? → A: Yes. Surveys,
+  meta-evaluations and multi-system studies weigh more than single cases; each opposing argument says which kind of
+  evidence it rests on, and the base rate per reason is reported beside it so a single case is not presented as typical.
+- Q (checklist review 2026-12-03): What if OpenAlex is unavailable? → A: As recorded in the source deviation: no keyless
+  or anonymous OpenAlex call; the preregistered queries run unchanged on Crossref (rows 20) and DataCite, post-hoc
+  queries are labelled in the search log, OpenAlex single-work lookups are used for identity when available, and
+  "top hits" are then the relevance order of those sources.
 
 ## Blind inputs (the only inputs read before Phase 2)
 
@@ -189,8 +219,9 @@ The lead needs one claim verdict, the single strongest counterargument and propo
 ### Functional Requirements
 
 - **FR-001**: Phase 1 MUST use only the blind inputs listed above until the opposing case is drafted.
-- **FR-002**: The spec MUST hold >= 8 preregistered queries per reason, including failure, null-result, replication,
-  limitation, survey and neutral terms, written before any search call.
+- **FR-002**: The spec MUST hold >= 8 preregistered queries per reason, written before any search call; failure,
+  null-result, replication, limitation, survey and neutral terms MUST be covered across the reasons (mapping in
+  Clarifications).
 - **FR-003**: Every search call MUST be appended to `docs/lab/paper/lit/search-log-redteam-C13.jsonl` as
   `{"ts","rp":"RP-150","reason","source","query","hits","screened"}`.
 - **FR-004**: At least the top 15 hits of each query MUST be screened into `screening-redteam-C13.csv` with columns
@@ -198,8 +229,8 @@ The lead needs one claim verdict, the single strongest counterargument and propo
   decision in {include,exclude}; every exclude carries a reason.
 - **FR-005**: Every included evidence work MUST have identity in OpenAlex plus Crossref or DataCite, an open-access PDF
   in docs/pdf with sha256, a locator read by the agent, method/sample/result with numbers, a quote under 15 words,
-  `direct` (music claim: measured on symbolic music or music generation; reward/optimization mechanism: tested in LLMs
-  or generative models) and `music_domain`.
+  `direct` (R1, R2, R4: measured on symbolic music or music generation; R3: optimisation against a metric or reward in
+  a music generator, otherwise indirect; see Clarifications) and `music_domain`.
 - **FR-006**: Per reason, the output MUST give base-rate counts (screened, opposes, supports, mixed).
 - **FR-007**: Phase 2 MUST read lit/C13.json in full, review-round2-*.json, review-round3-C13.json if present,
   argument-nodes/C13.md and the C13 section of counterarguments.md, and report missed contrary works, cherry-picking,
@@ -233,6 +264,7 @@ The lead needs one claim verdict, the single strongest counterargument and propo
 
 - Documented defaults (brief): clarify questions are resolved by the brief; no stop for owner input.
 - "Direct" follows the paper convention: music claims, direct = measured on symbolic music or music generation.
-- OpenAlex relevance ranking defines "top hits"; Crossref is a secondary source for selected queries.
+- OpenAlex relevance ranking defines "top hits"; Crossref is a secondary source for selected queries. When OpenAlex is
+  unavailable (as on 2026-12-03, HTTP 429), the relevance order of Crossref and DataCite defines them (Source deviation).
 - Base rates count each screened work once per reason; irrelevant hits are counted in `screened` only.
 - Scratch work lives in the session scratchpad `redteam-c13/`.

@@ -13,40 +13,41 @@ no-direct trail.
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are both C05-R2 candidates named with their intended disposition (Diff-XYZ link, Cheng et al. duplicate skip)? [Completeness, Spec §Context]
-- [ ] CHK002 Is the outcome specified when Diff-XYZ fails verification (reason stays at 2, shortfall recorded)? [Completeness, Spec §SC-001]
-- [ ] CHK003 Are the subject areas of the no-direct queries specified, not only their count? [Completeness, Spec §Clarifications]
-- [ ] CHK004 Is the treatment of new works found during the no-direct search specified? [Completeness, Spec §FR-012]
+- [x] CHK001 Are both C05-R2 candidates named with their intended disposition (Diff-XYZ link, Cheng et al. duplicate skip)? [Completeness, Spec §Context] (Met: Context and Clarifications 1 and 3: Diff-XYZ link, Cheng et al. preprint skipped as duplicate)
+- [x] CHK002 Is the outcome specified when Diff-XYZ fails verification (reason stays at 2, shortfall recorded)? [Completeness, Spec §SC-001] (Met: SC-001 and Edge Cases: reason stays at its verified count, shortfall and searches recorded, never padded)
+- [x] CHK003 Are the subject areas of the no-direct queries specified, not only their count? [Completeness, Spec §Clarifications] (Met: Clarification 5: symbolic-music LLM editing, bar-range or infilling edits, ABC/MIDI edit formats)
+- [x] CHK004 Is the treatment of new works found during the no-direct search specified? [Completeness, Spec §FR-012] (Met: FR-012: logged in screening as lead candidates, not merged)
 
 ## Requirement Clarity
 
-- [ ] CHK005 Is the limited scope of what Diff-XYZ may support ("applied mechanically", format dependence, not task resolution) stated unambiguously? [Clarity, Spec §FR-011]
-- [ ] CHK006 Is "duplicate" defined (preprint and published versions of one study) with the field change it triggers? [Clarity, Spec §FR-004]
-- [ ] CHK007 Is the reason's status after implement (narrowed, 2 or 3 links) unambiguous for the ledger's ">= 3" acceptance? [Ambiguity, Spec §SC-001]
+- [x] CHK005 Is the limited scope of what Diff-XYZ may support ("applied mechanically", format dependence, not task resolution) stated unambiguously? [Clarity, Spec §FR-011] (Met: FR-011 and Clarification 1: mechanical applicability and format dependence only, not task resolution)
+- [x] CHK006 Is "duplicate" defined (preprint and published versions of one study) with the field change it triggers? [Clarity, Spec §FR-004] (Met: FR-004 and Clarification 3: preprint and published versions counted once; the duplicate adds its arxiv id)
+- [x] CHK007 Is the reason's status after implement (narrowed, 2 or 3 links) unambiguous for the ledger's ">= 3" acceptance? [Ambiguity, Spec §SC-001] (Met: checklist-review Clarification on the ledger ">= 3": links counted by integrate.py after re-review; delivered 4 counted, status narrowed)
 
 ## Requirement Consistency
 
-- [ ] CHK008 Is "a no-direct trail is required" consistent with the matrix label "direct" on SWE-agent and with the ledger baseline "direct 1"? [Conflict, Spec §SC-002]
-- [ ] CHK009 Do the spec, data model and contract agree on the fields added to the existing Cheng et al. contrary entry? [Consistency, Spec §FR-004]
+- [x] CHK008 Is "a no-direct trail is required" consistent with the matrix label "direct" on SWE-agent and with the ledger baseline "direct 1"? [Conflict, Spec §SC-002] (Met: checklist-review Clarification on directness: C05 convention makes SWE-agent direct, so no_direct_search is not required; supersedes Clarification 4)
+- [x] CHK009 Do the spec, data model and contract agree on the fields added to the existing Cheng et al. contrary entry? [Consistency, Spec §FR-004] (Met: FR-004, data-model.md and contracts/c05-r2-merge.md: Cheng et al. gains arxiv 2604.27296 only)
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK010 Can the "why" test for Diff-XYZ be judged from a stated locator and finding? [Measurability, Spec §User Story 1]
-- [ ] CHK011 Is the no-direct trail measurable (>= 6 queries, >= 2 sources, each mirrored in the search log)? [Measurability, Spec §FR-007]
+- [x] CHK010 Can the "why" test for Diff-XYZ be judged from a stated locator and finding? [Measurability, Spec §User Story 1] (Met: User Story 1 and FR-011: locator and finding must show applied-format reliability)
+- [x] CHK011 Is the no-direct trail measurable (>= 6 queries, >= 2 sources, each mirrored in the search log)? [Measurability, Spec §FR-007] (Met: FR-007 and SC-002 rewritten: >= 6 queries, >= 2 sources, each a line in search-log-C05.jsonl (6 queries, OpenAlex and Crossref delivered))
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK012 Are requirements defined for a weakly supporting candidate (understanding rather than resolution)? [Edge Case, Spec §Edge Cases]
-- [ ] CHK013 Is a verified direct music study found during the trail handled (lead candidate, not merged)? [Coverage, Spec §FR-012]
+- [x] CHK012 Are requirements defined for a weakly supporting candidate (understanding rather than resolution)? [Edge Case, Spec §Edge Cases] (Met: Edge Cases: weak support merged indirect only if it passes the why test, else excluded)
+- [x] CHK013 Is a verified direct music study found during the trail handled (lead candidate, not merged)? [Coverage, Spec §FR-012] (Met: FR-012: logged as a lead candidate, not merged)
 
 ## Non-Functional, Dependencies and Assumptions
 
-- [ ] CHK014 Is the shared OpenAlex budget across the C05 features stated? [Non-Functional, Gap]
-- [ ] CHK015 Are access limits and write scope captured? [Scope, Spec §FR-008]
-- [ ] CHK016 Is the dependency on the lead's re-review stated? [Assumption, Spec §FR-009]
+- [x] CHK014 Is the shared OpenAlex budget across the C05 features stated? [Non-Functional, Gap] (Met: Plan Performance Goals: at most 60 OpenAlex calls shared across C05; checklist-review Clarification on access)
+- [x] CHK015 Are access limits and write scope captured? [Scope, Spec §FR-008] (Met: FR-008 and checklist-review Clarification on access (bearer header, 429 fallback, open access, quotes under 15 words))
+- [x] CHK016 Is the dependency on the lead's re-review stated? [Assumption, Spec §FR-009] (Met: FR-009 and Assumptions: merged links unreviewed until the lead's re-review)
 
 ## Notes
 
+- Reviewed 2026-12-03 (checklist pass): all items met; spec/plan fixes noted inline (Clarifications marked "checklist review 2026-12-03").
 - Mark items `[x]` only after review confirms the requirement-quality criterion is satisfied
 - Leave items unchecked when they still require clarification, correction, or reviewer evaluation
 - `/speckit-implement` reads checklist checkbox state as a gate and must not modify markers

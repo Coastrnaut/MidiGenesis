@@ -1,0 +1,37 @@
+# MG-637 follow-up (research paper/code mismatch item 14): green phase, base acf193b0 (main merged)
+# Builds: windows-msvc-release and windows-msvc-core-release (-j 8, below normal), /W4 /WX: 0 warnings/errors
+# Targeted regex: tension|cadence|melody|harmony|generator|song|section|mgl|golden|regression|fixture|docs|governance|round5_journeys|result_ingestion|keyboard_action_map
+# core-release: 100% tests passed out of 106
+# release:      100% tests passed out of 270
+# Before the merge, the full Release suite (1164 tests) failed 3: core.round5_journeys (oracle moved, re-pinned), and test_result_ingestion / test_keyboard_action_map, which were already failing on the base and are fixed on main (506963ac); all three pass after the merge.
+# Moved pins (reason: realized TENSION/CADENCE in plans that declare them):
+#  tests/fixtures/regression/library_v3.txt mgl.reference_compile midi_sha256 706f5779 -> 70cdb0fb (reference.mgl INTRO TENSION 0.2)
+#  tests/fixtures/mgl/compile/oracle.json reference_midi_sha256 97974bcb -> 026b08b8 (same plan, seed 2026)
+#  tests/fixtures/mgl/corpus/corpus.json exercises/ex03_cadences.mgl 0e5788e6 -> 51b567f7 (CADENCE AUTHENTIC on the CHOIR pad)
+#  tests/fixtures/round5_journeys/oracles/provider_failure_offline.json compile revision + song.energy_curve_fit/section_contrast (the offline plan declares TENSION and CADENCE)
+# Unchanged pins: pop_bright_window (round5 pre-repair, kPopMidiSha) and corpus folk/pop songs use CADENCE, but their engine notes already met the cadence, so the MIDI is the same; docs/samples declare neither directive.
+# --- core.mgl_tension_cadence -V (measured effect) ---
+seed 1: tension proxy low 0.1809 none 0.2036 high 0.2665; velocity low 68.0 none 77.3 high 86.6
+seed 2: tension proxy low 0.1825 none 0.2022 high 0.2559; velocity low 67.9 none 77.2 high 86.5
+seed 3: tension proxy low 0.1796 none 0.2041 high 0.2861; velocity low 68.2 none 77.6 high 86.9
+seed 4: tension proxy low 0.1838 none 0.2028 high 0.2671; velocity low 68.0 none 77.3 high 86.6
+seed 5: tension proxy low 0.1844 none 0.2021 high 0.2752; velocity low 67.6 none 76.8 high 86.1
+seed 6: tension proxy low 0.1808 none 0.2046 high 0.2871; velocity low 68.2 none 77.5 high 86.9
+seed 7: tension proxy low 0.1839 none 0.1988 high 0.2811; velocity low 67.5 none 76.7 high 85.9
+seed 8: tension proxy low 0.1905 none 0.2041 high 0.2597; velocity low 67.7 none 77.0 high 86.2
+mean tension proxy: low 0.1833 none 0.2028 high 0.2723 (high - low 0.0890); mean velocity low 67.9 none 77.2 high 86.5
+seed 1: tension.curve_correlation 0.9971
+seed 2: tension.curve_correlation 0.9967
+seed 3: tension.curve_correlation 0.9960
+seed 4: tension.curve_correlation 0.9977
+seed 5: tension.curve_correlation 0.9875
+seed 6: tension.curve_correlation 0.9998
+seed 7: tension.curve_correlation 0.9999
+seed 8: tension.curve_correlation 0.9920
+mean tension.curve_correlation 0.9959, positive in 8 of 8 seeds
+CADENCE AUTHENTIC: melody arrival on the target in 6/6 seeds with CADENCE, 6/6 without
+CADENCE HALF: melody arrival on the target in 6/6 seeds with CADENCE, 0/6 without
+CADENCE PLAGAL: melody arrival on the target in 6/6 seeds with CADENCE, 6/6 without
+CADENCE DECEPTIVE: melody arrival on the target in 6/6 seeds with CADENCE, 6/6 without
+mgl_tension_cadence_check: OK
+1/1 Test #9: core.mgl_tension_cadence .........   Passed    0.59 sec

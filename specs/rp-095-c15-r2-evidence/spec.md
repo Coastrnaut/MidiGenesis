@@ -47,6 +47,9 @@ most 4 sentences; 3 links is a target, not a cap.
   are logged, unless verification drops a counted link.
 - Q: How does the argument note mark a merged item that awaits re-review? → A: It may name the item with
   "(pending re-review)"; the entailment rests on the counted links (Theme Transformer, MeloForm, SIARCT-CFP).
+- Q: (Closing checklist pass) Outcome of re-review? → A: The round-3 independent re-review
+  (`lit/review-round3-C15.json`) kept Richards on C15-R2 as indirect with verdict partial; later rounds rewrote the
+  note under their own reviews, so "(pending re-review)" no longer applies.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -81,6 +84,12 @@ merged, states its limit (single-analyst labels, counts of theme types, not comp
 ### Edge Cases
 
 - Hash mismatch or locator not supporting the finding: correct the finding from the text read, or drop and log.
+- Locator unreadable (no text layer or missing paragraph): the candidate is not merged and "locator unreadable" is
+  logged in `lit/screening-C15.csv`.
+- A figure in the finding (e.g., 482 themes, 74%) differs from the text read: the finding is corrected to the text
+  before merging and the correction is noted in the screening row.
+- The reviewer-sound note already fits after the merge: the note is left unchanged (or Richards is added only as
+  "(pending re-review)" within 4 sentences) and the reason for no change is recorded in tasks.md (research.md D4).
 - The same work is also proposed for C15-R3 (RP-096): each reason merges its own entry with its own locator; the
   two features do not merge each other's entry.
 - Concurrent edits to `lit/C15.json`: wait for "proceed" and re-read before writing.

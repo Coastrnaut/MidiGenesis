@@ -10,40 +10,40 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are all three verification steps (identity, cached PDF hash, locator read) required for each of the three candidates? [Completeness, Spec §FR-003, §FR-004]
-- [ ] CHK002 Is an identity source named for the DOI-less MEC abstract, with a drop rule if it cannot be matched? [Completeness, Spec §FR-003, §Edge Cases, US2]
-- [ ] CHK003 Is the required content of a screening row for each dropped candidate specified? [Completeness, Spec §FR-006]
-- [ ] CHK004 Are the fields to add on merge (revision 3, merged_from) and the rule for filling empty identity fields both specified? [Completeness, Spec §FR-005]
+- [x] CHK001 Are all three verification steps (identity, cached PDF hash, locator read) required for each of the three candidates? [Completeness, Spec §FR-003, §FR-004]
+- [x] CHK002 Is an identity source named for the DOI-less MEC abstract, with a drop rule if it cannot be matched? [Completeness, Spec §FR-003, §Edge Cases, US2] -- Edge Cases: MEC listing + OpenAlex, drop and log if neither matches (added)
+- [x] CHK003 Is the required content of a screening row for each dropped candidate specified? [Completeness, Spec §FR-006]
+- [x] CHK004 Are the fields to add on merge (revision 3, merged_from) and the rule for filling empty identity fields both specified? [Completeness, Spec §FR-005]
 
 ## Requirement Clarity
 
-- [ ] CHK005 Is "direct" defined operationally, and is each candidate's expected label (2018 direct; 2019 abstract direct but flagged; 2025 indirect) stated with its reason? [Clarity, Spec §FR-002, §Clarifications]
-- [ ] CHK006 Is "one independent line" defined so that same-group works (Nápoles 2018/2019; Hajič jr./Mayer) are counted consistently? [Clarity, Spec §Clarifications]
-- [ ] CHK007 Is it explicit that format-translation measurements do not remove the no-generator-roundtrip concession? [Clarity, Spec §Clarifications]
-- [ ] CHK008 Is "counted" distinguished from "merged (unreviewed)" and from "partial" so reported counts are unambiguous? [Clarity, Spec §Context, §SC-002]
+- [x] CHK005 Is "direct" defined operationally, and is each candidate's expected label (2018 direct; 2019 abstract direct but flagged; 2025 indirect) stated with its reason? [Clarity, Spec §FR-002, §Clarifications]
+- [x] CHK006 Is "one independent line" defined so that same-group works (Nápoles 2018/2019; Hajič jr./Mayer) are counted consistently? [Clarity, Spec §Clarifications]
+- [x] CHK007 Is it explicit that format-translation measurements do not remove the no-generator-roundtrip concession? [Clarity, Spec §Clarifications]
+- [x] CHK008 Is "counted" distinguished from "merged (unreviewed)" and from "partial" so reported counts are unambiguous? [Clarity, Spec §Context, §SC-002] -- Context defines partial (not counted); Edge Cases define counted + merged (unreviewed)
 
 ## Requirement Consistency
 
-- [ ] CHK009 Is SC-002 ("3 counted, plus up to 2 direct merged awaiting re-review") consistent with the clarified labels of the three candidates? [Consistency, Spec §SC-002]
-- [ ] CHK010 Are the note rules (keep "poorly"; do not lean on MV2H or mir_eval) consistent with the round-2 review comments quoted in the context? [Consistency, Spec §Context, US3]
-- [ ] CHK011 Is the PDF cache location consistent between the spec, the ledger acceptance text (`out/paper-cache`) and the lead's brief (`docs/pdf/`)? [Consistency, Spec §Clarifications]
+- [x] CHK009 Is SC-002 ("3 counted, plus up to 2 direct merged awaiting re-review") consistent with the clarified labels of the three candidates? [Consistency, Spec §SC-002]
+- [x] CHK010 Are the note rules (keep "poorly"; do not lean on MV2H or mir_eval) consistent with the round-2 review comments quoted in the context? [Consistency, Spec §Context, US3]
+- [x] CHK011 Is the PDF cache location consistent between the spec, the ledger acceptance text (`out/paper-cache`) and the lead's brief (`docs/pdf/`)? [Consistency, Spec §Clarifications] -- Clarification: docs/pdf, out/paper-cache legacy
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK012 Can the argument-note criteria (4 sentences or fewer; keeps both concessions; names the research-group dependence) be checked objectively? [Measurability, Spec §SC-004, US3]
-- [ ] CHK013 Is SC-005 checkable from recorded fields alone for all three candidates? [Measurability, Spec §SC-005]
+- [x] CHK012 Can the argument-note criteria (4 sentences or fewer; keeps both concessions; names the research-group dependence) be checked objectively? [Measurability, Spec §SC-004, US3]
+- [x] CHK013 Is SC-005 checkable from recorded fields alone for all three candidates? [Measurability, Spec §SC-005] -- Clarification added: SC-005 fields
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK014 Is the priority order defined when the 4-sentence limit cannot hold all concessions? [Edge Case, Spec §Edge Cases]
-- [ ] CHK015 Are requirements defined for a missing or mismatched cached PDF, and for the re-review rating Hentschel et al. partial? [Coverage, Spec §Edge Cases]
-- [ ] CHK016 Is reuse of the 2018 paper under C08-R3 addressed so the two features do not conflict? [Coverage, Spec §Clarifications]
+- [x] CHK014 Is the priority order defined when the 4-sentence limit cannot hold all concessions? [Edge Case, Spec §Edge Cases]
+- [x] CHK015 Are requirements defined for a missing or mismatched cached PDF, and for the re-review rating Hentschel et al. partial? [Coverage, Spec §Edge Cases]
+- [x] CHK016 Is reuse of the 2018 paper under C08-R3 addressed so the two features do not conflict? [Coverage, Spec §Clarifications]
 
 ## Non-Functional, Dependencies and Assumptions
 
-- [ ] CHK017 Are write-scope limits (three lit files plus gitignored PDFs, no git writes) stated as requirements? [Completeness, Spec §FR-009]
-- [ ] CHK018 Are access rules (open access only, quotes under 15 words, OpenAlex key header-only) stated or referenced? [Coverage, Spec §FR-011]
-- [ ] CHK019 Is the dependency on the lead's re-review, integrate.py rerun and the Phase B wait documented? [Assumption, Spec §Assumptions, §FR-010]
+- [x] CHK017 Are write-scope limits (three lit files plus gitignored PDFs, no git writes) stated as requirements? [Completeness, Spec §FR-009]
+- [x] CHK018 Are access rules (open access only, quotes under 15 words, OpenAlex key header-only) stated or referenced? [Coverage, Spec §FR-011]
+- [x] CHK019 Is the dependency on the lead's re-review, integrate.py rerun and the Phase B wait documented? [Assumption, Spec §Assumptions, §FR-010]
 
 ## Notes
 

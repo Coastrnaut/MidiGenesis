@@ -32,6 +32,10 @@ reading copies in `docs/pdf/`
 **Constraints**: open access only (author copy must be a lawful author-posted copy; source URL recorded); quotes under
 15 words; implement waits for "proceed"
 
+**OpenAlex unavailability** (checklist review 2026-12-03): the key is sent only as a bearer header; on HTTP 429 no
+keyless or anonymous OpenAlex call is made; identity falls back to Crossref, DataCite, arXiv or Europe PMC and the
+429 is logged in `lit/search-log-C05.jsonl` (spec Clarifications).
+
 **Scale/Scope**: 1 reason, 4 candidates, 1 note
 
 ## Constitution Check

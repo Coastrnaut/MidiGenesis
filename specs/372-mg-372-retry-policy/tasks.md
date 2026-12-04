@@ -66,3 +66,7 @@ shared.
 ## Phase 10: Convergence (after merging MG-367..371)
 
 - [X] T023 Leave session-owned task status to the MG-359 lifecycle (RetryPolicy::setKeepTaskStatus, forwarded to ResolveOptions::keepTaskStatus) and stop runWithRetryPolicy before any dispatch refused by MG-370 admission or MG-371 cancellation (RetryRunOptions admit / stop) per FR-008, FR-012 and the MG-370/MG-371 integration (partial)
+
+## Follow-up: owner resend rule (fix 2026-12-03, paper/code mismatch item 2)
+
+- [X] T024 Follow-up note (spec.md/plan.md left unchanged to keep the gated evidence): owner rule "automatic resend only for rate limits; uncertain outcomes are held for the person". classifyFailure now puts 500/502/503 and 408 in the ambiguous class (one send, attempt uncertain, MG-341 decision, explicit retry with duplicate-charge acknowledgement); only a host-name lookup failure (proven unsent) stays transient and is retried automatically. The spec's FR text that lists 500/502/503/408 as transient is superseded by this note. Tests: core.retry_policy_standalone, core.resume_routing_standalone, test_retry_policy_sqlite, test_provider_factory; red log .autonomy/evidence/MG-372/fix-provider-policy-red.log

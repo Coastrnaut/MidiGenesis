@@ -13,42 +13,43 @@ verification and argument quality.
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are all three C05-R1 candidates (CSyMR, Ferdowsi et al., ToolBeHonest) named with their target list (links or contrary)? [Completeness, Spec §Context]
-- [ ] CHK002 Are the three verification checks (identity, cached-PDF hash, locator read) each required for every merge? [Completeness, Spec §FR-002]
-- [ ] CHK003 Is the content of a drop record (which check failed, where logged) specified? [Gap, Spec §FR-001]
-- [ ] CHK004 Is the handling of the reason's clause "not yet for note inspection" specified if a direct music link verifies? [Completeness, Spec §FR-011]
+- [x] CHK001 Are all three C05-R1 candidates (CSyMR, Ferdowsi et al., ToolBeHonest) named with their target list (links or contrary)? [Completeness, Spec §Context] (Met: Context names CSyMR and Ferdowsi (scout-hci) and ToolBeHonest (scout-contra) with links/contrary targets; Clarifications 3-4)
+- [x] CHK002 Are the three verification checks (identity, cached-PDF hash, locator read) each required for every merge? [Completeness, Spec §FR-002] (Met: FR-002: identity, cached-PDF sha256 and locator read, all done by the worker)
+- [x] CHK003 Is the content of a drop record (which check failed, where logged) specified? [Gap, Spec §FR-001] (Met: checklist-review Clarification on screening/drop records: row columns, RP-prefixed reason naming the failed check, search-log line)
+- [x] CHK004 Is the handling of the reason's clause "not yet for note inspection" specified if a direct music link verifies? [Completeness, Spec §FR-011] (Met: FR-011 and Clarification 2: wording_log proposal only; checklist-review Clarification records that it lapsed when round 3 made CSyMR context only)
 
 ## Requirement Clarity
 
-- [ ] CHK005 Is "direct" defined unambiguously and is the treatment of conflicting existing labels stated? [Clarity, Spec §FR-005]
-- [ ] CHK006 Is "strongest counterevidence" defined by a rule rather than left to judgement? [Ambiguity, Spec §FR-006]
-- [ ] CHK007 Is "follows only from counted or newly merged links" precise about which list (matrix rows vs. revision-3 entries) qualifies? [Clarity, Spec §FR-006]
+- [x] CHK005 Is "direct" defined unambiguously and is the treatment of conflicting existing labels stated? [Clarity, Spec §FR-005] (Met: FR-005 rewritten to the C05 convention (checklist-review Clarification); counted links keep labels, candidate corrections logged)
+- [x] CHK006 Is "strongest counterevidence" defined by a rule rather than left to judgement? [Ambiguity, Spec §FR-006] (Met: checklist-review Clarification defines strongest counterevidence (defeats the wording most directly; ties direct, then music; red-team entries compete))
+- [x] CHK007 Is "follows only from counted or newly merged links" precise about which list (matrix rows vs. revision-3 entries) qualifies? [Clarity, Spec §FR-006] (Met: checklist-review Clarification: counted = integrate.py matrix rows, newly merged = revision-3 entries with merged_from, partial/context-only as context only)
 
 ## Requirement Consistency
 
-- [ ] CHK008 Is the expected link count after merge (4 with CSyMR) consistent with the umbrella rule that a fourth link must add a direct study or a different method? [Consistency, Spec §SC-001]
-- [ ] CHK009 Are the merge fields (`revision: 3`, `merged_from`) consistent between spec, data model and contract? [Consistency, Spec §FR-003]
-- [ ] CHK010 Is excluding Ferdowsi for C05-R1 consistent with screening it under C05-R3 (RP-056)? [Consistency, Spec §Clarifications]
+- [x] CHK008 Is the expected link count after merge (4 with CSyMR) consistent with the umbrella rule that a fourth link must add a direct study or a different method? [Consistency, Spec §SC-001] (Met: checklist-review Clarification on the fourth link: CSyMR merged as the music-domain study; later context only, R1 counted at 3)
+- [x] CHK009 Are the merge fields (`revision: 3`, `merged_from`) consistent between spec, data model and contract? [Consistency, Spec §FR-003] (Met: FR-003, data-model.md and contracts/c05-r1-merge.md all use revision: 3 and merged_from)
+- [x] CHK010 Is excluding Ferdowsi for C05-R1 consistent with screening it under C05-R3 (RP-056)? [Consistency, Spec §Clarifications] (Met: Clarification 3 and RP-056 spec: Ferdowsi screened per reason (excluded R1, screened R3); screening-C05.csv has both rows)
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK011 Can SC-002 (direct link or trail of >= 6 queries over >= 2 sources) be objectively checked from the artifacts alone? [Measurability, Spec §SC-002]
-- [ ] CHK012 Is the argument-note limit (at most 4 sentences) stated with a sentence-counting convention? [Measurability, Spec §SC-004]
+- [x] CHK011 Can SC-002 (direct link or trail of >= 6 queries over >= 2 sources) be objectively checked from the artifacts alone? [Measurability, Spec §SC-002] (Met: SC-002 rewritten (direct link under the C05 convention or no_direct_search trail; music-domain gap logged); checkable in lit/C05.json and search-log-C05.jsonl)
+- [x] CHK012 Is the argument-note limit (at most 4 sentences) stated with a sentence-counting convention? [Measurability, Spec §SC-004] (Met: checklist-review Clarification on note length: sentence-end rule; limit applies to the note as first written (04f2b022), later rounds governed by review files)
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK013 Are requirements defined for a missing or mismatching cached PDF? [Edge Case, Spec §Edge Cases]
-- [ ] CHK014 Are requirements defined for reading the arXiv version of a published work? [Edge Case, Spec §Edge Cases]
-- [ ] CHK015 Is concurrent editing of `lit/C05.json` by another agent addressed (wait for "proceed")? [Coverage, Spec §Edge Cases]
+- [x] CHK013 Are requirements defined for a missing or mismatching cached PDF? [Edge Case, Spec §Edge Cases] (Met: Edge Cases: missing or mismatching PDF dropped and logged; checklist-review Clarification on drop records)
+- [x] CHK014 Are requirements defined for reading the arXiv version of a published work? [Edge Case, Spec §Edge Cases] (Met: Clarification 5 and Edge Cases: arXiv copy accepted if same study, version recorded)
+- [x] CHK015 Is concurrent editing of `lit/C05.json` by another agent addressed (wait for "proceed")? [Coverage, Spec §Edge Cases] (Met: Edge Cases and Assumptions: implement waits for the lead's "proceed")
 
 ## Non-Functional, Dependencies and Assumptions
 
-- [ ] CHK016 Are access limits (key as header only, arXiv pacing, open access only, quotes under 15 words) captured as requirements? [Non-Functional, Spec §FR-008]
-- [ ] CHK017 Is the dependency on the lead's re-review and integration rerun stated as outside this feature? [Assumption, Spec §Assumptions]
-- [ ] CHK018 Is the write scope (three lit files only) bounded explicitly? [Scope, Spec §FR-008]
+- [x] CHK016 Are access limits (key as header only, arXiv pacing, open access only, quotes under 15 words) captured as requirements? [Non-Functional, Spec §FR-008] (Met: FR-008, plan Technical Context and checklist-review Clarification on access: bearer header only, arXiv pacing, open access, quotes under 15 words, OpenAlex 429 fallback)
+- [x] CHK017 Is the dependency on the lead's re-review and integration rerun stated as outside this feature? [Assumption, Spec §Assumptions] (Met: Assumptions and FR-009: re-review and integrate.py rerun are the lead's)
+- [x] CHK018 Is the write scope (three lit files only) bounded explicitly? [Scope, Spec §FR-008] (Met: FR-008: lit/C05.json, search-log-C05.jsonl, screening-C05.csv only)
 
 ## Notes
 
+- Reviewed 2026-12-03 (checklist pass): all items met; spec/plan fixes noted inline (Clarifications marked "checklist review 2026-12-03").
 - Mark items `[x]` only after review confirms the requirement-quality criterion is satisfied
 - Leave items unchecked when they still require clarification, correction, or reviewer evaluation
 - `/speckit-implement` reads checklist checkbox state as a gate and must not modify markers

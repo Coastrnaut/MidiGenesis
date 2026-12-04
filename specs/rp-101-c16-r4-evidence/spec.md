@@ -64,6 +64,15 @@ Resolved autonomously with documented defaults (research lead brief, autonomous 
   single fixed value misfits even inside one style, which supports "avoid universal thresholds" but not "condition
   on genre". The entailment says so; the verdict stays "supports" for the threshold half and the note states the
   limit.
+- Q: Does the 4-sentence argument-note limit bind the note after later review rounds? → A: It binds the note this
+  task writes (checked at this task's closure, SC-003). Later red-team (RP-153) and independent re-review rounds may
+  lengthen the note to answer their findings; those changes are governed by the review files
+  (`lit/review-round*-C16.json`, `lit/redteam-C16*.json`) and by the node's word budget in RP-133, not by this task.
+- Q: What is the difference between "answered" and "conceded" counterevidence in FR-006? → A: Answered: the note
+  states why the counterevidence does not defeat the reason as worded (overlapping style ranges and outliers are an
+  argument for ranges with tolerance, not for one universal threshold; Witek's moderate optimum is an argument for
+  ranges rather than maxima). Conceded: the note states that the counterevidence holds and narrows the reason to
+  exclude it. Either is acceptable; the note must say which applies to each item it names.
 - Q: Where do the per-candidate audit trace tables go? → A: Inside this feature directory (the plan's research and
   data-model files), not in `lit/`.
 
@@ -100,7 +109,8 @@ fewer sentences; the ballroom pair is still described as one line of evidence an
 
 1. **Given** Srinivasamurthy and Polak merged, **When** the note is updated, **Then** it says the new lines are
    audio or annotated-corpus analyses of non-Western traditions, pending re-review, and that none tests generated
-   MIDI.
+   MIDI; Nelias (symbolic transcriptions of human solos) does not test generated MIDI either, so transfer of any
+   range to MidiGenesis defaults is an inference, stated as such.
 
 ### User Story 3 - Verification queries and decisions are logged (Priority: P2)
 
@@ -111,6 +121,9 @@ fewer sentences; the ballroom pair is still described as one line of evidence an
 
 - A cached PDF hash differs from the recorded sha256: re-fetch from the recorded open-access URL and re-hash, or drop;
   both hashes are logged.
+- A finding's numbers (456 solos, about five tempo octaves, onset proportions per metrical position) differ from the
+  text read at the locator: the finding is corrected from the text, or the candidate is dropped; the mismatch is
+  logged in the screening row.
 - Polak's year differs between online (2016) and issue (2017): the Crossref record wins and both are noted.
 - Nelias is merged under C16-R3 too: the two entries carry different findings and locators; neither blocks the other.
 - Another agent edits `lit/C16.json`: implement waits for "proceed" and re-reads the file before writing.
@@ -162,5 +175,6 @@ fewer sentences; the ballroom pair is still described as one line of evidence an
 
 - The ledger baseline (3/1) and the matrix agree for C16-R4.
 - Existing counted links keep their review verdicts.
-- No new literature search is needed (the reason already meets its target); only verification queries are logged.
+- No new literature search is needed (the reason already meets its target, 3 counted / 1 direct, and the scout
+  round 3 searches already supplied non-ballroom candidates for the stated gap); only verification queries are logged.
 - Implementation (Phase B) starts only after the lead's "proceed", because another agent is editing `lit/C16.json`.

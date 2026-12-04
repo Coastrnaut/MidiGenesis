@@ -112,3 +112,16 @@ MVP = US1 (third link). Then US2 note, US3 trail.
 - [X] T039 Add the search-and-replace parse 89% / apply 75% rates (Sec 5.1) to the Tao finding per review-round5-C05 fixes_needed 5 (partial)
 - [X] T040 Replace stale "awaiting re-review" for Tao (link review_status, argument_note, RT2-10: R2 now 4 counted, 2 direct) and record the R2 contrary review outcomes, per review-round5-C05 fixes_needed 3 (contradicts)
 - [X] T041 Record that the optional source_url pin to abs/2609.38257v1 is not applied (lead brief forbids source_url changes) in the claim-level review_response, per review-round5-C05 fixes_needed 7 (partial) — pin not applied (lead rule: never change source_url); recorded as RV5-07
+
+## Phase 12: Convergence
+
+- [X] T042 Pin the Tao et al. link source_url to https://arxiv.org/pdf/2609.38257v1 after checking its sha256 equals cache_sha256 (cache unchanged) in docs/lab/paper/lit/C05.json, with a wording_log entry, per review-round6-C05 fixes_needed 5 and FR-002 (partial)
+- [X] T043 Soften "instead of corrupting the file" in the C05-R2 argument_note to what Sec 5.1 states (anchor failures distinct from Python syntax errors), with a wording_log entry, per review-round6-C05 fixes_needed 7 and FR-006 (partial)
+
+## Phase 13: Convergence
+
+- [X] T044 Add the IteraSong (arxiv:2611.29225) proposed_entry to C05-R2.links exactly as given (uncounted: review verdict partial, direct, scope partial) in docs/lab/paper/lit/C05.json per review-round7-C05 fixes_needed 1 and FR-001/FR-002 (partial)
+- [X] T045 Add the Fernandes et al. (doi:10.48550/arxiv.2609.34994) proposed_entry to C05-R2.contrary exactly as given (stance mixed, indirect, never counted) per review-round7-C05 fixes_needed 2 and FR-001 (partial)
+- [X] T046 Update the two screening-C05.csv lead rows to full_text/include citing review-round7-C05, with Fernandes keyed doi:10.48550/arxiv.2609.34994, per review-round7-C05 fixes_needed 3 and FR-012 (partial)
+- [X] T047 Extend the C05-R2 argument_note final sentence with the review's wording_proposals text naming both music studies (still 4 sentences), per review-round7-C05 fixes_needed 4 and FR-006 (partial)
+- [X] T048 Add a wording_log entry recording the round-7 screening and the argument_note change, leaving the RP-055 and review-round3 history as is, and confirm by simulated integrate.py counting that C05-R2 stays 4 counted / 2 direct, per review-round7-C05 fixes_needed 5 and FR-009 (partial)

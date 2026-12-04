@@ -12,6 +12,9 @@ The initial candidate is measured with the MG-216 critic. Each round then runs t
 1. **Revise**: MG-217 `proposeRevisions` runs on the candidate's findings. Round `r` uses seeds
    `seed + 100000 x r`, so every round explores different variants.
 2. **Patch**: the first revision candidate (best Pareto front) is applied to a copy of the candidate.
+   The revision candidates are deterministic seeded regenerations of the finding's bars with the track's planned
+   engine (generate and test, see [revision-specialist.md](revision-specialist.md#what-the-reviser-is-and-what-it-is-not)),
+   not located note edits; a round can only improve what a different seed of the same engine happens to produce.
 3. **Measure**: the critic measures the copy again with the same options.
 4. **Decide**: the round is **accepted** when both of these hold:
    - the finding load (the sum of |deviation| over the critic's findings) drops by at least `margin`;

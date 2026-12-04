@@ -1,6 +1,6 @@
 #pragma once
 // Composer session record (MG-330). Contract: specs/330-mg-330-composer-session-bridge/contracts/session-record.md;
-// decision: docs/round3/adr/0001-workspace.md ownership table (composer session: candidates and decisions persisted by
+// decision: docs/lab/engineering/rounds/round3/adr/0001-workspace.md ownership table (composer session: candidates and decisions persisted by
 // the workspace; approval is a commit request validated against the current revision).
 // The durable part of a composer session, independent of any panel: start parameters, the role order and task
 // statuses, and every staged proposal with its status, the revision token it was prepared against and the stored

@@ -39,6 +39,33 @@ Resolved autonomously with documented defaults from the red-team brief (no owner
   under two reasons. Known works found outside the preregistered queries are logged as supplementary post hoc
   lookups, never silently.
 
+### Checklist review 2026-12-03
+
+Added in the checklist pass before closing (no owner questions; the delivered `redteam-C19.json`, search log and
+screening CSV were read).
+
+- Q: When may Phase 2 begin? → A: Once the negation and the opposing argument are drafted for all four reasons (the
+  `negation` and `opposing_argument` fields of each reason, built from blind inputs and Phase 1 evidence only). Reading
+  any other C19 material before that point is a breach.
+- Q: How would a breach of blindness be recorded? → A: In `redteam-C19.json` `blind_inputs` (the extra file or field
+  read and when) and in the hand-off report, with the affected reason's verdict marked as not blind. None occurred: the
+  delivered `blind_inputs` lists only the inputs above.
+- Q: Do the supplementary post hoc rows inflate the base rate? → A: No. They are kept in `screening-redteam-C19.csv`
+  so that the JSON counts equal the CSV counts per reason, but every such search call carries `"supplementary": "post
+  hoc, not preregistered"` and each reason's `base_rate` reports `of_which_supplementary_post_hoc`; the preregistered
+  base rate is the count minus those rows. (This replaces research D5's "counted separately" wording.)
+- Q: What does the OpenAlex outage do to comparability? → A: The base rate comes from Crossref relevance ranking (DataCite
+  AND semantics returned few hits), so it is not directly comparable with base rates drawn from OpenAlex for other
+  claims and is a floor for the opposing literature; `search_deviation` in `redteam-C19.json` records this.
+- Q: Are all FR-002 query types present for every reason? → A: Not literally. Failure or limitation terms appear for
+  R1-R3 (for example "fail", "limitations", "false negatives", "mislabeled") and validity terms for R4 (query 5);
+  survey terms appear for R1 (queries 2, 7), with audit and evaluation terms standing in elsewhere; neutral terms
+  appear for every reason; no query string literally targets null results or replications. This is recorded as a limitation of the preregistration; it was fixed before the first
+  search and is not changed after the fact.
+- Q: What do the verdicts mean? → A: `stands` (the reason holds as worded), `narrow` (holds only in a narrower wording,
+  given in `proposed_wording`), `concede` (the opposing case wins; the reason is kept only as a conceded limit),
+  `drop` (the reason should be removed or replaced). Every verdict carries `proposed_wording` and `must_answer`.
+
 ## Blind inputs (the only inputs read before Phase 2)
 
 - `docs/lab/paper/lit/C19.json` fields `claim_text`, `revised_claim`, and each reason's `text` / `revised_text`
@@ -205,13 +232,18 @@ The lead needs one claim verdict, the single strongest counterargument and propo
   open-access PDF in docs/pdf with sha256, a locator read by the agent, method/sample/result with numbers, a quote
   under 15 words, `direct` (music claims R2/R4: measured on symbolic music or music generation; provenance/licensing
   claims R1/R3: mechanism tested in LLM/ML applications or datasets) and `music_domain`.
-- **FR-006**: Per reason, the output MUST give base-rate counts (screened, opposes, supports, mixed).
+- **FR-006**: Per reason, the output MUST give base-rate counts (screened, opposes, supports, mixed, irrelevant,
+  included, of_which_supplementary_post_hoc) equal to the row counts of `screening-redteam-C19.csv` for that reason.
 - **FR-007**: Phase 2 MUST read lit/C19.json in full, review-round2-*.json covering C19, review-round3-C19.json if
-  present, argument-nodes/C19.md and the C19 section of counterarguments.md, and report the audit fields per reason.
+  present, argument-nodes/C19.md and the C19 section of counterarguments.md, and report per reason the audit fields
+  `missed_contrary`, `cherry_picking`, `overstated_links`, `directness_disputes` and `base_rate_comment`.
 - **FR-008**: Output `redteam-C19.json` MUST follow the brief schema, indent=1, UTF-8, LF, and parse.
 - **FR-009**: Writes only to the spec dir, the three redteam lit files and new PDFs in docs/pdf; no git writes;
   OpenAlex key only as bearer header, never logged; no Semantic Scholar, no arXiv API, no paywall bypass, no LLM/paid
-  API calls.
+  API calls; OpenAlex is never called without the key and no funds are added.
+- **FR-010**: Each `base_rate_comment` MUST weigh the kind of evidence (empirical audits, surveys and replications
+  above single cases, frameworks and tool descriptions) when comparing the paper's link-to-contrary ratio with the base
+  rate.
 
 ### Key Entities
 

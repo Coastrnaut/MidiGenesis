@@ -6,6 +6,14 @@ binary runs. All run numbers were re-read from `out/paper-exp/run1/*.json(l)` an
 with `python -I`. Files edited in this pass: `manuscript.md`, `baseline.md` (one sentence), `novelty-matrix.md` (one
 inconsistency), and this file.
 
+> Update 2026-12-03 (later; this audit is kept as written): it describes the manuscript at commit 35123221. The
+> manuscript was afterwards aligned to the 20 argument nodes (`manuscript-node-audit.md`: 52 locations, 16 ok, 20
+> narrowed, 16 concessions added), and the combined thesis in `argument-map.md` is a scoped draft until C13 closes.
+> The counts in §3 (88 entries, 72 literature entries, the per-reason citation list) were not re-run after that
+> alignment or after the evidence grew to 366 of 460 counted links (80/80 reasons with at least 2, 76/80 with at
+> least 3, 8 reasons without a counted direct link); re-run the citation check before submission. §7 item 9 is
+> resolved: experiments.md X4 now says the harness was committed only after the run (deviation 8).
+
 ## 0. Summary
 
 | Item | Result |
@@ -229,3 +237,60 @@ excluded).
 10. **Open experiments the review asked for** (not author decisions but open before a stronger claim): adversarial X4
     cases (stale-but-non-conflicting, lock clear plus edit, non-person `lock_change`, unlocked edits under locks,
     randomised order, AI actor); X6 null-perturbation control; X1 environment perturbations; X5 MIDI re-import.
+11. **C13 and the combined thesis** (added 2026-12-03): C13 is open (RP-130, RP-150 wait on an OpenAlex search
+    rerun), so the abstract and §1 thesis wording stay a draft until it closes.
+
+## §3 recount 2026-12-03
+
+Research lead, 2026-12-03 (later). The §3 citation check re-run on the current `manuscript.md` (after the
+argument-node alignment, RP-002 T026/T060); §3 above is kept as history for commit 35123221. Offline, `python -I`.
+Same method as §3: every reference entry was parsed (first-author surname, year, DOI/arXiv/URL); the flattened body
+(Abstract up to References) was searched for "surname ... year"; a second pass listed every author-year token in the
+body (HTML comments stripped) and checked it against the entries. Each entry was resolved to `bibliography.bib`
+(DOI, arXiv eprint or URL, else bibkey surname+year checked by hand) and to `lit/*.json` work keys, and its counted
+links were read from `claim-evidence-matrix.csv` (verdict `supports`, counted `True`; work key or bibkey). Uses were
+mapped to reasons by the nearest `<!-- node: Cxx -->` markers and, where no marker was adjacent, by reading the
+sentence against the reason wording.
+
+- **Resolution:** 88 entries (84 at 35123221 plus M6(GPT)3, StruSpec, Okuda and Jo, Decomposer; MusicAgent entry
+  reworded); 88 cited. **1 in-text author-year citation without an entry: Khatua et al. 2026** (§2.2, C04-R4; the
+  work is in `bibliography.bib` as `Khatua2026cooperbench` and is a counted link, but the reference list has no
+  entry). Add the entry.
+- **Against bibliography.bib / lit:** 72 entries resolve to `bibliography.bib`; 11 resolve only to a `lit/*.json`
+  work (Atil 2024, Du 2024, Ouyang 2025, Pillai 2014, Tam 2024, Velardo 2016, and the compared systems Liang 2024,
+  Poćwiardowski 2025, Xing 2025, Xu 2026, Yu 2023); 5 resolve to neither and carry their disclosed identity note
+  (Allmendinger 2022 from `counterarguments.md`; Elkins 2025, Karystinaios 2025, Kim 2026 (Decomposer), Okuda and
+  Jo 2023 from `novelty-matrix.md`). Note: `Kim2026the` in the bib is a different work (HPCA 2026), not Decomposer.
+- **Compared systems (16):** unchanged set (Deng, Liang 2024, Xing, Xu, Gao 2026, Lu 2023, Yuan, Lu 2026, Bhandari,
+  Karystinaios, Elkins, Poćwiardowski, Yu, Ding, Kim 2026, Okuda and Jo). Deng, Lu 2023, Yuan, Bhandari, Ding, Gao
+  2026 and Lu 2026 are also counted links.
+- **Literature entries (72):** 63 used for a reason where the work is a counted supporting link; 3 contrary ("but
+  see": Tam 2024, Huang 2024, Hadjeres 2017); 1 disclosed exception (Allmendinger 2022); **5 new problems** (below).
+- **Per reason (counted uses):** C01-R1 (Lu 2023, von Rütte, Dai 2021), C01-R2 (Yuan, Poesia, Scholak), C01-R3
+  (Lu 2023, Bhandari), C02-R1 (Wang, Zou), C02-R2 (Shih, Herremans and Chew 2019), C02-R3 (Dai 2020, Dai 2022,
+  Naruse), C03-R1 (Fernández and Vico, Herremans 2017, Herremans and Chew), C03-R2 (Herremans and Chew, Wallis,
+  Agres), C04-R1 (Deng, Qian, Dong), C04-R3 (Olausson, Stechly), C05-R1 (Yao, Gou, Schick), C05-R4 (Cemri, Zhang),
+  C07-R1 (Kung, Berenson), C07-R2 (Haerder, Kung, Bernstein), C07-R3 (Gray), C08-R4 (Foscarin, Hajic 2016, Mayer),
+  C09-R1 (Haerder), C09-R2 and C09-R3 (Maddox), C10-R1 (Kleppmann), C10-R2 (Staab), C10-R3 (Greshake), C11-R1
+  (Liang 2023, Biderman), C12-R1 (Kapoor), C12-R3 (Birrell), C13-R1 (Yang and Lerch, Lerch), C13-R2 (Yang and Lerch),
+  C13-R3 (Gao 2023, Jaques), C13-R4 (Agarwal, Sterne), C14-R1 (Freitas, Jaques), C14-R2 (Akhter, Freitas), C15-R1
+  (Yeh, Choi), C16-R3 (Gillick, Cancino-Chacón, Oore), C19-R2 (Yin, Malandrino), C20-R1 (Trisovic, Pimentel,
+  Samuel), C20-R3 (Dacrema, Melis, Musgrave), C20-R4 (Pineau, Raji). Not cited in the body although counted:
+  C04-R4 (Khatua, see above).
+- **Changes against §3:** C01-R3 lost Atil and Ouyang (moved to §5.1, see problems); C04-R3 lost Du; C19-R2 lost
+  Velardo; Pillai (C07-R2 in §3) is no longer a counted link; Bernstein 1987 now backs C07-R2 (deferred update)
+  instead of C07-R4; C12-R1 (Kapoor) and C13-R2 (Yang and Lerch) are now listed explicitly.
+- **New problems (not fixed here; this pass edits only final-audit.md):**
+  1. Atil et al. 2024 and Ouyang et al. 2025 (§5.1, C20 note on LLM run-to-run variation) are recorded only as
+     contrary entries (Atil: C03-R4, C11-R4, C20-R1; Ouyang: C20-R1), not counted links, and are cited without a
+     contrary marker.
+  2. Du et al. 2024 (§2.2, critic sentence with Olausson and Stechly) is a contrary entry to C06-R3, not a counted
+     link.
+  3. Pillai et al. 2014 (§3.6, atomic commit "when correctly implemented") is a contrary entry to C07-R2, C09-R1 and
+     C09-R2; the sentence uses it as a caveat, so mark it "but see" or as the disclosed contrary use.
+  4. Velardo et al. 2016 (§9, similarity screening) is `partial` (not counted) for C19-R2.
+  5. Khatua et al. 2026 has no reference entry (see Resolution).
+- **Cosmetic, unchanged:** the bibliography key for Hajic et al. 2016 is still `jr2016further`.
+
+### §3 recount follow-up 2026-12-03
+All five citation-rule findings above are fixed in manuscript.md: Khatua 2026 reference entry added (89 entries); Atil/Ouyang, Du, Pillai and Velardo now cited with explicit contrary markers matching their lit entries.

@@ -14,8 +14,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 CHECKER = ROOT / "scripts" / "provider_privacy_check.py"
 NOTICE = Path("docs/guides/provider-privacy-notice.md")
-REVIEW = Path("docs/round3/research/provider-privacy-review.md")
-REG = Path("docs/research/sources.json")
+REVIEW = Path("docs/lab/engineering/rounds/round3/research/provider-privacy-review.md")
+REG = Path("docs/lab/engineering/research/sources.json")
 
 
 def run(root):

@@ -1,6 +1,6 @@
 #pragma once
 // Read models (MG-326). Contract: specs/326-mg-326-read-models/contracts/read-model.md; decision:
-// docs/round3/adr/0001-workspace.md ("Ownership of musical state": readers of immutable published snapshots).
+// docs/lab/engineering/rounds/round3/adr/0001-workspace.md ("Ownership of musical state": readers of immutable published snapshots).
 // A ReadModel is an immutable view of exactly one committed version of one branch, tagged with its revision token. It
 // is handed out as shared_ptr<const ReadModel>: publishing a newer model replaces the publisher's pointer and never
 // alters a model a reader already holds, which stays valid as long as the reader keeps it. Publication only moves

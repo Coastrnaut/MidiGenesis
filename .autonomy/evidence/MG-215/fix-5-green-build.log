@@ -1,0 +1,841 @@
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  1>Automatic MOC and UIC for target mg_core
+  1>Automatic MOC and UIC for target fault_lock_holder
+  1>Automatic MOC and UIC for target fake_fluidsynth
+  1>Automatic MOC and UIC for target fake_fluidsynth_incomplete
+  1>Automatic MOC and UIC for target fake_fluidsynth_old
+  fake_fluidsynth_old.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\fake_fluidsynth\Release\fake_fluidsynth_old\fake_fluidsynth_old.dll
+  fault_lock_holder.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\fault_lock_holder.dir\Release\fault_lock_holder.lib
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\src\Release\mg_core.lib
+  fake_fluidsynth.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\fake_fluidsynth\Release\fake_fluidsynth\fake_fluidsynth.dll
+  fake_fluidsynth_incomplete.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\fake_fluidsynth\Release\fake_fluidsynth_incomplete\fake_fluidsynth_incomplete.dll
+  1>Automatic MOC and UIC for target mg_qtsupport
+  1>Automatic MOC and UIC for target projectm_stub
+  1>Automatic MOC and UIC for target test_generators
+  1>Automatic MOC and UIC for target test_minimalism_phase
+  1>Automatic MOC and UIC for target test_ai
+  1>Automatic MOC and UIC for target test_algorithmic_form
+  1>Automatic MOC and UIC for target test_autonomous_mode
+  1>Automatic MOC and UIC for target test_accompaniment_textures
+  projectm_stub.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\Release\projectm_stub.dll
+  1>Automatic MOC and UIC for target test_arpeggio_extensions
+  mocs_compilation_Release.cpp
+  1>Automatic MOC and UIC for target test_audio_listening
+  test_accompaniment_textures.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_accompaniment_textures.dir\Release\test_accompaniment_textures.lib
+  test_minimalism_phase.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_minimalism_phase.dir\Release\test_minimalism_phase.lib
+  test_algorithmic_form.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_algorithmic_form.dir\Release\test_algorithmic_form.lib
+  1>Automatic MOC and UIC for target test_candidate_store
+  1>Automatic MOC and UIC for target test_chunked_render
+  1>Automatic MOC and UIC for target test_collaborative_mode
+  1>Automatic MOC and UIC for target test_comparative_real_arms
+  test_ai.cpp
+  test_autonomous_mode.cpp
+  1>Automatic MOC and UIC for target test_conflict_resolution
+  1>Automatic MOC and UIC for target test_diversity
+  test_chunked_render.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_chunked_render.dir\Release\test_chunked_render.lib
+  ai_account.cpp
+  1>Automatic MOC and UIC for target test_dynamical_systems
+  test_generators.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_generators.dir\Release\test_generators.lib
+  1>
+  1>Automatic MOC and UIC for target test_audit
+  1>Automatic MOC and UIC for target test_analysis
+  authoring_tools.cpp
+  auditstore.cpp
+  1>
+  1>Automatic MOC and UIC for target test_calibration
+  test_ai.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_ai.dir\Release\test_ai.lib
+  1>Automatic MOC and UIC for target test_catalog
+  test_autonomous_mode.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_autonomous_mode.dir\Release\test_autonomous_mode.lib
+  evaluation_tools.cpp
+  1>Automatic MOC and UIC for target test_bass_interaction
+  1>Automatic MOC and UIC for target test_critic_guided
+  1>Automatic MOC and UIC for target test_campaign
+  1>Automatic MOC and UIC for target test_consent_policy
+  1>Automatic MOC and UIC for target test_edit
+  1>Automatic MOC and UIC for target test_diversity_search
+  claude.cpp
+  test_catalog.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_catalog.dir\Release\test_catalog.lib
+  1>Automatic MOC and UIC for target test_canonic_forms
+  1>Automatic MOC and UIC for target test_evolution
+  evolution_tools.cpp
+  1>Automatic MOC and UIC for target test_dependency_invalidation
+  claude_connect_service.cpp
+  1>Automatic MOC and UIC for target test_fluidsynth_backend
+  test_comparative_real_arms.cpp
+  1>Automatic MOC and UIC for target test_expression_generation
+  test_conflict_resolution.cpp
+  export_tools.cpp
+  consent.cpp
+  test_audio_listening.cpp
+  test_audit.cpp
+  test_candidate_store.cpp
+  test_collaborative_mode.cpp
+  inspection_tools.cpp
+  credentials.cpp
+  role_ingestion.cpp
+  mg_workspace_qt.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\src\workspace_qt\Release\mg_workspace_qt.lib
+  test_consent_policy.cpp
+  1>Automatic MOC and UIC for target test_genre_profiles
+  test_conflict_resolution.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_conflict_resolution.dir\Release\test_conflict_resolution.lib
+  role_tools.cpp
+  1>Automatic MOC and UIC for target test_guided_mode
+  test_audit.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_audit.dir\Release\test_audit.lib
+  fluidsynth_loader.cpp
+  test_comparative_real_arms.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_comparative_real_arms.dir\Release\test_comparative_real_arms.lib
+  test_evolution.cpp
+  test_candidate_store.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_candidate_store.dir\Release\test_candidate_store.lib
+  test_audio_listening.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_audio_listening.dir\Release\test_audio_listening.lib
+  test_guided_mode.cpp
+  test_genre_profiles.cpp
+  1>Automatic MOC and UIC for target test_groove_algorithms
+  song_workspace_tools.cpp
+  test_calibration.cpp
+  test_groove_algorithms.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_groove_algorithms.dir\Release\test_groove_algorithms.lib
+  test_collaborative_mode.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_collaborative_mode.dir\Release\test_collaborative_mode.lib
+  1>Automatic MOC and UIC for target test_harmonic_progressions
+  test_analysis.cpp
+  keyfile.cpp
+  test_consent_policy.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_consent_policy.dir\Release\test_consent_policy.lib
+  test_harmonic_progressions.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_harmonic_progressions.dir\Release\test_harmonic_progressions.lib
+  1>Automatic MOC and UIC for target test_human_study
+  workspace.cpp
+  test_evolution.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_evolution.dir\Release\test_evolution.lib
+  test_human_study.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_human_study.dir\Release\test_human_study.lib
+  1>Automatic MOC and UIC for target test_key_accounts
+  test_campaign.cpp
+  library.cpp
+  Generating Code...
+  test_calibration.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_calibration.dir\Release\test_calibration.lib
+  test_genre_profiles.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_genre_profiles.dir\Release\test_genre_profiles.lib
+  1>Automatic MOC and UIC for target test_arrangement_templates
+  test_guided_mode.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_guided_mode.dir\Release\test_guided_mode.lib
+  1>Automatic MOC and UIC for target test_lab
+  llm.cpp
+  test_key_accounts.cpp
+  test_analysis.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_analysis.dir\Release\test_analysis.lib
+  1>Automatic MOC and UIC for target test_integer_sequences
+  1>Automatic MOC and UIC for target test_instrument_idioms
+  1>Automatic MOC and UIC for target test_budget
+  test_campaign.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_campaign.dir\Release\test_campaign.lib
+  test_edit.cpp
+  test_integer_sequences.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_integer_sequences.dir\Release\test_integer_sequences.lib
+  test_fluidsynth_backend.cpp
+  test_diversity_search.cpp
+  local_detect.cpp
+  1>Automatic MOC and UIC for target test_melody_search
+  test_dynamical_systems.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_dynamical_systems.dir\Release\test_dynamical_systems.lib
+  1>Automatic MOC and UIC for target test_localization
+  1>Automatic MOC and UIC for target test_melodic_expectation
+  1>Automatic MOC and UIC for target test_blind_listening
+  localserver.cpp
+  mg_mcp.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\src\Release\mg_mcp.lib
+  test_key_accounts.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_key_accounts.dir\Release\test_key_accounts.lib
+  test_lab.cpp
+  1>Automatic MOC and UIC for target test_instrument_browser
+  test_blind_listening.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_blind_listening.dir\Release\test_blind_listening.lib
+  test_edit.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_edit.dir\Release\test_edit.lib
+  1>Automatic MOC and UIC for target test_comparative_benchmark
+  1>Automatic MOC and UIC for target test_meters
+  test_diversity_search.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_diversity_search.dir\Release\test_diversity_search.lib
+  1>Automatic MOC and UIC for target test_cancellation
+  test_budget.cpp
+  test_fluidsynth_backend.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_fluidsynth_backend.dir\Release\test_fluidsynth_backend.lib
+  test_arrangement_templates.cpp
+  1>Automatic MOC and UIC for target test_metric_catalog
+  1>Automatic MOC and UIC for target test_counterpoint_expansion
+  test_canonic_forms.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_canonic_forms.dir\Release\test_canonic_forms.lib
+  test_cancellation.cpp
+  meters.cpp
+  1>Automatic MOC and UIC for target test_metric_form
+  test_counterpoint_expansion.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_counterpoint_expansion.dir\Release\test_counterpoint_expansion.lib
+  test_lab.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_lab.dir\Release\test_lab.lib
+  netpolicy.cpp
+  test_bass_interaction.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_bass_interaction.dir\Release\test_bass_interaction.lib
+  test_instrument_browser.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_instrument_browser.dir\Release\test_instrument_browser.lib
+  test_instrument_idioms.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_instrument_idioms.dir\Release\test_instrument_idioms.lib
+  1>Automatic MOC and UIC for target test_metric_pitch
+  1>Automatic MOC and UIC for target test_composer_workbench_core
+  1>Automatic MOC and UIC for target test_metric_audio
+  test_comparative_benchmark.cpp
+  test_budget.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_budget.dir\Release\test_budget.lib
+  payload.cpp
+  1>Automatic MOC and UIC for target test_edit_sync
+  1>Automatic MOC and UIC for target test_metric_rhythm
+  test_cancellation.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_cancellation.dir\Release\test_cancellation.lib
+  1>Automatic MOC and UIC for target fault_candidate_child
+  test_arrangement_templates.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_arrangement_templates.dir\Release\test_arrangement_templates.lib
+  test_critic_guided.cpp
+  1>Automatic MOC and UIC for target test_core_model
+  1>Automatic MOC and UIC for target fault_portable_import
+  1>Automatic MOC and UIC for target test_guided_sqlite
+  1>Automatic MOC and UIC for target test_export
+  playback.cpp
+  fault_candidate_child.cpp
+  1>Automatic MOC and UIC for target test_mcp_evolution
+  1>Automatic MOC and UIC for target test_mcp_role_ingestion
+  test_comparative_benchmark.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_comparative_benchmark.dir\Release\test_comparative_benchmark.lib
+  1>Automatic MOC and UIC for target test_collaborative_sqlite
+  1>Automatic MOC and UIC for target test_mcp_inspection
+  test_export.cpp
+  test_mcp_evolution.cpp
+  test_metric_catalog.cpp
+  provider_factory.cpp
+  test_collaborative_sqlite.cpp
+  1>Automatic MOC and UIC for target test_candidate_store_sqlite
+  1>Automatic MOC and UIC for target test_fault_edit_race
+  test_diversity.cpp
+  test_critic_guided.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_critic_guided.dir\Release\test_critic_guided.lib
+  1>Automatic MOC and UIC for target fault_approval_child
+  test_fault_edit_race.cpp
+  1>Automatic MOC and UIC for target test_provider_budget_sqlite
+  provider_parameters.cpp
+  fault_candidate_child.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\fault_candidate_child.dir\Release\fault_candidate_child.lib
+  test_mcp_inspection.cpp
+  fault_approval_child.cpp
+  test_export.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_export.dir\Release\test_export.lib
+  1>Automatic MOC and UIC for target test_fault_corruption
+  test_metric_catalog.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_metric_catalog.dir\Release\test_metric_catalog.lib
+  test_provider_budget_sqlite.cpp
+  1>Automatic MOC and UIC for target test_cancellation_sqlite
+  test_fault_corruption.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_fault_corruption.dir\Release\test_fault_corruption.lib
+  1>Automatic MOC and UIC for target test_history_integration
+  test_mcp_evolution.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_mcp_evolution.dir\Release\test_mcp_evolution.lib
+  1>Automatic MOC and UIC for target test_fault_disk_access
+  test_fault_disk_access.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_fault_disk_access.dir\Release\test_fault_disk_access.lib
+  1>Automatic MOC and UIC for target test_history_portability
+  1>Automatic MOC and UIC for target test_comparison_journey_sqlite
+  provider_profiles.cpp
+  test_metric_rhythm.cpp
+  test_diversity.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_diversity.dir\Release\test_diversity.lib
+  test_metric_audio.cpp
+  test_collaborative_sqlite.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_collaborative_sqlite.dir\Release\test_collaborative_sqlite.lib
+  test_history_portability.cpp
+  test_cancellation_sqlite.cpp
+  1>Automatic MOC and UIC for target test_mcp_protocol
+  test_mcp_protocol.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_mcp_protocol.dir\Release\test_mcp_protocol.lib
+  1>Automatic MOC and UIC for target test_mcp_server
+  test_mcp_server.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_mcp_server.dir\Release\test_mcp_server.lib
+  Generating Code...
+  test_composer_workbench_core.cpp
+  fault_approval_child.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\fault_approval_child.dir\Release\fault_approval_child.lib
+  test_mcp_inspection.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_mcp_inspection.dir\Release\test_mcp_inspection.lib
+  test_fault_edit_race.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_fault_edit_race.dir\Release\test_fault_edit_race.lib
+  1>Automatic MOC and UIC for target test_metric_texture
+  1>Automatic MOC and UIC for target test_graph_composition
+  1>Automatic MOC and UIC for target test_prompt_history_sqlite
+  fault_portable_import.cpp
+  test_metric_rhythm.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_metric_rhythm.dir\Release\test_metric_rhythm.lib
+  test_meters.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_meters.dir\Release\test_meters.lib
+  test_melody_search.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_melody_search.dir\Release\test_melody_search.lib
+  test_graph_composition.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_graph_composition.dir\Release\test_graph_composition.lib
+  1>Automatic MOC and UIC for target test_metric_harmonic
+  test_metric_audio.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_metric_audio.dir\Release\test_metric_audio.lib
+  test_metric_texture.cpp
+  1>Automatic MOC and UIC for target test_mgl_cli
+  test_provider_budget_sqlite.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_provider_budget_sqlite.dir\Release\test_provider_budget_sqlite.lib
+  test_expression_generation.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_expression_generation.dir\Release\test_expression_generation.lib
+  1>Automatic MOC and UIC for target test_metric_voice
+  test_prompt_history_sqlite.cpp
+  test_metric_harmonic.cpp
+  test_mgl_cli.cpp
+  test_cancellation_sqlite.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_cancellation_sqlite.dir\Release\test_cancellation_sqlite.lib
+  test_history_portability.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_history_portability.dir\Release\test_history_portability.lib
+  1>Automatic MOC and UIC for target test_mcp_quotas
+  test_metric_texture.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_metric_texture.dir\Release\test_metric_texture.lib
+  fault_portable_import.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\fault_portable_import.dir\Release\fault_portable_import.lib
+  1>Automatic MOC and UIC for target test_mgl_compiler
+  test_composer_workbench_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_composer_workbench_core.dir\Release\test_composer_workbench_core.lib
+  test_comparison_journey_sqlite.cpp
+  1>Automatic MOC and UIC for target test_mgl_coverage
+  test_guided_sqlite.cpp
+  test_metric_harmonic.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_metric_harmonic.dir\Release\test_metric_harmonic.lib
+  1>Automatic MOC and UIC for target test_local_refinement
+  1>Automatic MOC and UIC for target test_instrument_source
+  test_mgl_cli.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_mgl_cli.dir\Release\test_mgl_cli.lib
+  test_history_integration.cpp
+  Compiling...
+  providersettings.cpp
+  test_mcp_quotas.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_mcp_quotas.dir\Release\test_mcp_quotas.lib
+  test_candidate_store_sqlite.cpp
+  test_prompt_history_sqlite.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_prompt_history_sqlite.dir\Release\test_prompt_history_sqlite.lib
+  test_mgl_compiler.cpp
+  test_mgl_coverage.cpp
+  1>Automatic MOC and UIC for target test_mcp_role_tools
+  1>Automatic MOC and UIC for target test_math
+  studioprefs.cpp
+  test_instrument_source.cpp
+  transcripts.cpp
+  test_candidate_store_sqlite.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_candidate_store_sqlite.dir\Release\test_candidate_store_sqlite.lib
+  test_comparison_journey_sqlite.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_comparison_journey_sqlite.dir\Release\test_comparison_journey_sqlite.lib
+  1>Automatic MOC and UIC for target test_mcp_evaluation
+  test_instrument_source.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_instrument_source.dir\Release\test_instrument_source.lib
+  1>Automatic MOC and UIC for target test_metric_groove
+  1>Automatic MOC and UIC for target test_metric_expressive
+  transport.cpp
+  test_metric_voice.cpp
+  test_local_refinement.cpp
+  test_history_integration.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_history_integration.dir\Release\test_history_integration.lib
+  1>Automatic MOC and UIC for target test_mgl_robustness
+  1>Automatic MOC and UIC for target test_mgl_schema
+  test_guided_sqlite.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_guided_sqlite.dir\Release\test_guided_sqlite.lib
+  Generating Code...
+  test_mgl_compiler.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_mgl_compiler.dir\Release\test_mgl_compiler.lib
+  1>Automatic MOC and UIC for target test_mgl_format
+  test_metric_groove.cpp
+  1>Automatic MOC and UIC for target test_mcp_melody
+  test_math.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_math.dir\Release\test_math.lib
+  test_mgl_coverage.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_mgl_coverage.dir\Release\test_mgl_coverage.lib
+  1>Automatic MOC and UIC for target test_context_minimization
+  1>Automatic MOC and UIC for target test_metric_tension
+  test_mcp_melody.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_mcp_melody.dir\Release\test_mcp_melody.lib
+  test_metric_expressive.cpp
+  1>Automatic MOC and UIC for target test_mgl_time
+  test_mcp_evaluation.cpp
+  test_mcp_role_tools.cpp
+  mg_qtsupport.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\src\qt\Release\mg_qtsupport.lib
+  1>Automatic MOC and UIC for target test_mcp_export
+  1>Automatic MOC and UIC for target test_metric_development
+  1>Automatic MOC and UIC for target test_mcp_edit
+  1>Automatic MOC and UIC for target test_midi
+  test_metric_voice.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_metric_voice.dir\Release\test_metric_voice.lib
+  test_metric_form.cpp
+  1>Automatic MOC and UIC for target test_mgl_corpus
+  test_melodic_expectation.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_melodic_expectation.dir\Release\test_melodic_expectation.lib
+  1>Automatic MOC and UIC for target test_mgl_ast
+  1>Automatic MOC and UIC for target test_orch_bass
+  1>Automatic MOC and UIC for target test_metric_registry
+  test_mgl_ast.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_mgl_ast.dir\Release\test_mgl_ast.lib
+  1>Automatic MOC and UIC for target test_metric_validity
+  test_local_refinement.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_local_refinement.dir\Release\test_local_refinement.lib
+  1>Automatic MOC and UIC for target test_mgl_decompiler
+  1>Automatic MOC and UIC for target test_mgl_lexer
+  1>Automatic MOC and UIC for target test_metric_interval
+  test_metric_groove.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_metric_groove.dir\Release\test_metric_groove.lib
+  test_midi.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_midi.dir\Release\test_midi.lib
+  test_orch_bass.cpp
+  test_metric_expressive.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_metric_expressive.dir\Release\test_metric_expressive.lib
+  1>Automatic MOC and UIC for target test_crossover_catalog
+  test_mgl_time.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_mgl_time.dir\Release\test_mgl_time.lib
+  test_mgl_schema.cpp
+  1>Automatic MOC and UIC for target test_orch_coordination
+  test_mgl_lexer.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_mgl_lexer.dir\Release\test_mgl_lexer.lib
+  test_mgl_corpus.cpp
+  test_context_minimization.cpp
+  1>Automatic MOC and UIC for target test_mgl_parser
+  test_metric_development.cpp
+  test_mgl_robustness.cpp
+  test_mcp_role_tools.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_mcp_role_tools.dir\Release\test_mcp_role_tools.lib
+  test_mcp_evaluation.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_mcp_evaluation.dir\Release\test_mcp_evaluation.lib
+  test_metric_tension.cpp
+  test_mgl_parser.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_mgl_parser.dir\Release\test_mgl_parser.lib
+  test_mcp_edit.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_mcp_edit.dir\Release\test_mcp_edit.lib
+  test_metric_registry.cpp
+  1>Automatic MOC and UIC for target test_mgl_arrangement
+  test_metric_form.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_metric_form.dir\Release\test_metric_form.lib
+  1>Automatic MOC and UIC for target test_mgl_motif
+  test_mgl_format.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_mgl_format.dir\Release\test_mgl_format.lib
+  test_mcp_export.cpp
+  test_crossover_catalog.cpp
+  test_mgl_schema.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_mgl_schema.dir\Release\test_mgl_schema.lib
+  test_mgl_decompiler.cpp
+  test_orch_bass.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_orch_bass.dir\Release\test_orch_bass.lib
+  test_mgl_arrangement.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_mgl_arrangement.dir\Release\test_mgl_arrangement.lib
+  1>Automatic MOC and UIC for target test_mgl_editor_support
+  test_context_minimization.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_context_minimization.dir\Release\test_context_minimization.lib
+  1>Automatic MOC and UIC for target test_orch_critic
+  test_metric_development.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_metric_development.dir\Release\test_metric_development.lib
+  1>Automatic MOC and UIC for target test_orch_iteration
+  test_mgl_corpus.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_mgl_corpus.dir\Release\test_mgl_corpus.lib
+  1>Automatic MOC and UIC for target test_mgl_preview
+  1>Automatic MOC and UIC for target test_mgl_semantic
+  test_metric_tension.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_metric_tension.dir\Release\test_metric_tension.lib
+  1>Automatic MOC and UIC for target test_orch_orchestrator
+  test_mgl_robustness.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_mgl_robustness.dir\Release\test_mgl_robustness.lib
+  test_metric_validity.cpp
+  test_orch_coordination.cpp
+  test_orch_iteration.cpp
+  1>Automatic MOC and UIC for target test_mixer
+  test_metric_registry.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_metric_registry.dir\Release\test_metric_registry.lib
+  test_mgl_semantic.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_mgl_semantic.dir\Release\test_mgl_semantic.lib
+  test_mgl_motif.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_mgl_motif.dir\Release\test_mgl_motif.lib
+  1>Automatic MOC and UIC for target test_mgl_harmony
+  1>Automatic MOC and UIC for target test_mgl_transaction
+  1>Automatic MOC and UIC for target test_orch_revision
+  1>Automatic MOC and UIC for target test_orch_expression
+  test_orch_orchestrator.cpp
+  test_orch_critic.cpp
+  test_orch_revision.cpp
+  test_mgl_transaction.cpp
+  test_crossover_catalog.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_crossover_catalog.dir\Release\test_crossover_catalog.lib
+  test_mcp_export.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_mcp_export.dir\Release\test_mcp_export.lib
+  test_mgl_preview.cpp
+  test_mixer.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_mixer.dir\Release\test_mixer.lib
+  1>Automatic MOC and UIC for target test_mutation_catalog
+  test_mgl_decompiler.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_mgl_decompiler.dir\Release\test_mgl_decompiler.lib
+  test_mutation_catalog.cpp
+  1>Automatic MOC and UIC for target test_orch_melody
+  test_mgl_harmony.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_mgl_harmony.dir\Release\test_mgl_harmony.lib
+  1>Automatic MOC and UIC for target test_orch_context
+  1>Automatic MOC and UIC for target test_motif_transforms
+  test_metric_validity.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_metric_validity.dir\Release\test_metric_validity.lib
+  test_orch_iteration.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_orch_iteration.dir\Release\test_orch_iteration.lib
+  1>
+  1>Automatic MOC and UIC for target bench_tool
+  1>Automatic MOC and UIC for target test_orch_theorist
+  test_orch_critic.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_orch_critic.dir\Release\test_orch_critic.lib
+  test_mgl_transaction.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_mgl_transaction.dir\Release\test_mgl_transaction.lib
+  1>Automatic MOC and UIC for target test_claude_connect
+  1>Automatic MOC and UIC for target fluidsynth_tool
+  1>Automatic MOC and UIC for target fault_dispatch_child
+  test_orch_coordination.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_orch_coordination.dir\Release\test_orch_coordination.lib
+  1>Automatic MOC and UIC for target test_mgl_patch
+  test_orch_revision.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_orch_revision.dir\Release\test_orch_revision.lib
+  bench_tool.cpp
+  test_orch_orchestrator.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_orch_orchestrator.dir\Release\test_orch_orchestrator.lib
+  1>Automatic MOC and UIC for target test_pairwise_judge_chain
+  1>Automatic MOC and UIC for target test_consent
+  1>Automatic MOC and UIC for target test_playback_library
+  fluidsynth_tool.cpp
+  1>Automatic MOC and UIC for target test_orch_lead_composer
+  test_claude_connect.cpp
+  1>Automatic MOC and UIC for target mg_hybrid_run
+  test_mgl_preview.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_mgl_preview.dir\Release\test_mgl_preview.lib
+  1>Automatic MOC and UIC for target test_budget_http
+  1>Automatic MOC and UIC for target test_phrase_architecture
+  test_playback_library.cpp
+  1>Automatic MOC and UIC for target test_extensions
+  test_consent.cpp
+  1>Automatic MOC and UIC for target test_local_detect
+  1>Automatic MOC and UIC for target test_claude_messages
+  test_mutation_catalog.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_mutation_catalog.dir\Release\test_mutation_catalog.lib
+  1>Automatic MOC and UIC for target test_context_chain
+  test_budget_http.cpp
+  test_local_detect.cpp
+  fluidsynth_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\fluidsynth_tool.dir\Release\fluidsynth_tool.lib
+  1>Automatic MOC and UIC for target test_local_compatible
+  test_claude_messages.cpp
+  bench_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\bench_tool.dir\Release\bench_tool.lib
+  test_context_chain.cpp
+  1>Automatic MOC and UIC for target test_ai_account
+  hybrid_run_lib.cpp
+  test_extensions.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_extensions.dir\Release\test_extensions.lib
+  test_ai_account.cpp
+  test_motif_transforms.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_motif_transforms.dir\Release\test_motif_transforms.lib
+  test_claude_connect.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_claude_connect.dir\Release\test_claude_connect.lib
+  test_local_compatible.cpp
+  1>Automatic MOC and UIC for target test_cloud_regression
+  test_playback_library.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_playback_library.dir\Release\test_playback_library.lib
+  test_consent.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_consent.dir\Release\test_consent.lib
+  1>Automatic MOC and UIC for target test_privacy_payload
+  1>Automatic MOC and UIC for target test_netpolicy
+  1>Automatic MOC and UIC for target test_consent_gate
+  1>Automatic MOC and UIC for target test_audit_replay
+  test_budget_http.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_budget_http.dir\Release\test_budget_http.lib
+  test_mgl_patch.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_mgl_patch.dir\Release\test_mgl_patch.lib
+  1>Automatic MOC and UIC for target test_key_file
+  test_netpolicy.cpp
+  test_orch_melody.cpp
+  test_local_detect.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_local_detect.dir\Release\test_local_detect.lib
+  test_audit_replay.cpp
+  test_claude_messages.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_claude_messages.dir\Release\test_claude_messages.lib
+  test_consent_gate.cpp
+  test_key_file.cpp
+  mg_hybrid_run.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\Release\mg_hybrid_run.lib
+  test_context_chain.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_context_chain.dir\Release\test_context_chain.lib
+  test_ai_account.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_ai_account.dir\Release\test_ai_account.lib
+  test_privacy_payload.cpp
+  1>Automatic MOC and UIC for target test_orch_rhythm
+  1>Automatic MOC and UIC for target test_llm_client
+  1>Automatic MOC and UIC for target test_prompt_kit_local_body
+  1>Automatic MOC and UIC for target test_orch_counterpoint
+  test_local_compatible.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_local_compatible.dir\Release\test_local_compatible.lib
+  test_orch_expression.cpp
+  test_cloud_regression.cpp
+  1>Automatic MOC and UIC for target test_narrative_energy
+  1>Automatic MOC and UIC for target test_credentials
+  test_metric_interval.cpp
+  test_netpolicy.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_netpolicy.dir\Release\test_netpolicy.lib
+  test_orch_melody.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_orch_melody.dir\Release\test_orch_melody.lib
+  test_mgl_editor_support.cpp
+  test_audit_replay.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_audit_replay.dir\Release\test_audit_replay.lib
+  1>Automatic MOC and UIC for target test_payload_inspector
+  1>Automatic MOC and UIC for target test_fluidsynth_loader
+  test_phrase_architecture.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_phrase_architecture.dir\Release\test_phrase_architecture.lib
+  1>Automatic MOC and UIC for target test_orch_percussion
+  test_key_file.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_key_file.dir\Release\test_key_file.lib
+  test_privacy_payload.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_privacy_payload.dir\Release\test_privacy_payload.lib
+  1>Automatic MOC and UIC for target test_autonomous_sqlite
+  test_consent_gate.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_consent_gate.dir\Release\test_consent_gate.lib
+  1>Automatic MOC and UIC for target test_orch_transition
+  test_orch_theorist.cpp
+  test_llm_client.cpp
+  1>Automatic MOC and UIC for target test_orch_state
+  test_narrative_energy.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_narrative_energy.dir\Release\test_narrative_energy.lib
+  1>Automatic MOC and UIC for target test_candidate_feedback_sqlite
+  test_orch_expression.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_orch_expression.dir\Release\test_orch_expression.lib
+  test_pairwise_judge_chain.cpp
+  test_metric_interval.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_metric_interval.dir\Release\test_metric_interval.lib
+  1>Automatic MOC and UIC for target test_preference_model
+  1>Automatic MOC and UIC for target test_orchestration_textures
+  test_edit_sync.cpp
+  test_cloud_regression.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_cloud_regression.dir\Release\test_cloud_regression.lib
+  1>Automatic MOC and UIC for target midi_roundtrip_probe
+  1>Automatic MOC and UIC for target test_endpoint_policy
+  test_payload_inspector.cpp
+  1>Automatic MOC and UIC for target test_pause_resume_sqlite
+  test_preference_model.cpp
+  test_mgl_editor_support.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_mgl_editor_support.dir\Release\test_mgl_editor_support.lib
+  1>Automatic MOC and UIC for target projectm_stub_incomplete
+  test_orchestration_textures.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_orchestration_textures.dir\Release\test_orchestration_textures.lib
+  1>Automatic MOC and UIC for target test_provider_contract
+  test_orch_genre.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_orch_genre.dir\Release\test_orch_genre.lib
+  1>Automatic MOC and UIC for target test_fault_consent_race
+  1>Automatic MOC and UIC for target test_provider_audit_sqlite
+  midi_roundtrip_probe.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\midi_roundtrip_probe.dir\Release\midi_roundtrip_probe.lib
+  fault_dispatch_child.cpp
+  test_orch_theorist.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_orch_theorist.dir\Release\test_orch_theorist.lib
+  test_llm_client.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_llm_client.dir\Release\test_llm_client.lib
+  test_autonomous_sqlite.cpp
+  test_orch_lead_composer.cpp
+  1>Automatic MOC and UIC for target test_pause_resume
+  1>Automatic MOC and UIC for target test_production_midi
+  test_orch_percussion.cpp
+  test_fault_consent_race.cpp
+  test_pairwise_judge_chain.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_pairwise_judge_chain.dir\Release\test_pairwise_judge_chain.lib
+  test_prompt_kit_local_body.cpp
+  test_endpoint_policy.cpp
+  test_edit_sync.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_edit_sync.dir\Release\test_edit_sync.lib
+  test_preference_model.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_preference_model.dir\Release\test_preference_model.lib
+  test_fluidsynth_loader.cpp
+  test_orch_state.cpp
+  test_payload_inspector.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_payload_inspector.dir\Release\test_payload_inspector.lib
+  test_credentials.cpp
+  fault_dispatch_child.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\fault_dispatch_child.dir\Release\fault_dispatch_child.lib
+  test_autonomous_sqlite.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_autonomous_sqlite.dir\Release\test_autonomous_sqlite.lib
+  test_orch_rhythm.cpp
+  1>Automatic MOC and UIC for target test_provider_integration_gate
+  test_orch_percussion.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_orch_percussion.dir\Release\test_orch_percussion.lib
+  test_candidate_feedback_sqlite.cpp
+  test_orch_lead_composer.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_orch_lead_composer.dir\Release\test_orch_lead_composer.lib
+  test_prompt_kit_local_body.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_prompt_kit_local_body.dir\Release\test_prompt_kit_local_body.lib
+  test_provider_audit_sqlite.cpp
+  test_pause_resume_sqlite.cpp
+  test_endpoint_policy.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_endpoint_policy.dir\Release\test_endpoint_policy.lib
+  1>Automatic MOC and UIC for target test_budget_link_sqlite
+  test_provider_integration_gate.cpp
+  test_fault_consent_race.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_fault_consent_race.dir\Release\test_fault_consent_race.lib
+  1>Automatic MOC and UIC for target test_provider_local
+  test_fluidsynth_loader.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_fluidsynth_loader.dir\Release\test_fluidsynth_loader.lib
+  test_orch_state.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_orch_state.dir\Release\test_orch_state.lib
+  1>Automatic MOC and UIC for target test_mcp_catalog
+  1>Automatic MOC and UIC for target test_provider_factory
+  test_orch_counterpoint.cpp
+  test_orch_transition.cpp
+  test_credentials.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_credentials.dir\Release\test_credentials.lib
+  test_mcp_catalog.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_mcp_catalog.dir\Release\test_mcp_catalog.lib
+  test_budget_link_sqlite.cpp
+  1>Automatic MOC and UIC for target test_mcp_fuzz
+  test_provider_local.cpp
+  test_mcp_fuzz.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_mcp_fuzz.dir\Release\test_mcp_fuzz.lib
+  1>Automatic MOC and UIC for target test_mcp_generators
+  test_orch_rhythm.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_orch_rhythm.dir\Release\test_orch_rhythm.lib
+  test_provider_audit_sqlite.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_provider_audit_sqlite.dir\Release\test_provider_audit_sqlite.lib
+  projectm_stub_incomplete.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\Release\projectm_stub_incomplete.dll
+  test_candidate_feedback_sqlite.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_candidate_feedback_sqlite.dir\Release\test_candidate_feedback_sqlite.lib
+  1>Automatic MOC and UIC for target test_provider_parameters
+  test_pause_resume_sqlite.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_pause_resume_sqlite.dir\Release\test_pause_resume_sqlite.lib
+  test_mcp_generators.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_mcp_generators.dir\Release\test_mcp_generators.lib
+  1>Automatic MOC and UIC for target test_provider_settings
+  test_mcp_role_ingestion.cpp
+  test_provider_contract.cpp
+  1>Automatic MOC and UIC for target test_ranking
+  test_production_midi.cpp
+  test_ranking.cpp
+  1>Automatic MOC and UIC for target test_reaction_automata
+  test_reaction_automata.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_reaction_automata.dir\Release\test_reaction_automata.lib
+  1>Automatic MOC and UIC for target test_mcp_host_config
+  test_mcp_host_config.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_mcp_host_config.dir\Release\test_mcp_host_config.lib
+  1>Automatic MOC and UIC for target test_mcp_permissions
+  test_mcp_permissions.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_mcp_permissions.dir\Release\test_mcp_permissions.lib
+  1>Automatic MOC and UIC for target test_mcp_resources
+  test_mcp_resources.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_mcp_resources.dir\Release\test_mcp_resources.lib
+  1>Automatic MOC and UIC for target test_mcp_rhythm
+  test_provider_local.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_provider_local.dir\Release\test_provider_local.lib
+  1>Automatic MOC and UIC for target test_provider_factory_outcome
+  test_orch_counterpoint.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_orch_counterpoint.dir\Release\test_orch_counterpoint.lib
+  1>Automatic MOC and UIC for target test_meter_service
+  1>Automatic MOC and UIC for target test_mcp_workspace
+  test_pause_resume.cpp
+  test_budget_link_sqlite.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_budget_link_sqlite.dir\Release\test_budget_link_sqlite.lib
+C:\GIT\MidiGenesis\.claude\worktrees\slot-5\tests\unit\test_ranking.cpp(222,9): error C2065: 'kRankingOrder': undeclared identifier [C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_ranking.vcxproj]
+C:\GIT\MidiGenesis\.claude\worktrees\slot-5\tests\unit\test_ranking.cpp(223,9): error C2065: 'kRankingOrder': undeclared identifier [C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_ranking.vcxproj]
+  test_orch_transition.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_orch_transition.dir\Release\test_orch_transition.lib
+  1>Automatic MOC and UIC for target test_mcp_arrangement
+  1>Automatic MOC and UIC for target test_project
+  1>Automatic MOC and UIC for target test_provider_profiles_store
+  test_orch_context.cpp
+  test_arpeggio_extensions.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_arpeggio_extensions.dir\Release\test_arpeggio_extensions.lib
+  test_mcp_arrangement.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_mcp_arrangement.dir\Release\test_mcp_arrangement.lib
+  test_mcp_rhythm.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_mcp_rhythm.dir\Release\test_mcp_rhythm.lib
+  test_provider_integration_gate.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_provider_integration_gate.dir\Release\test_provider_integration_gate.lib
+  test_provider_contract.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_provider_contract.dir\Release\test_provider_contract.lib
+  1>Automatic MOC and UIC for target test_mcp_harmony
+  1>Automatic MOC and UIC for target test_percussion_composition
+  1>Automatic MOC and UIC for target mg_provider_smoke
+  1>Automatic MOC and UIC for target hybrid_run
+  test_mcp_workspace.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_mcp_workspace.dir\Release\test_mcp_workspace.lib
+  test_mcp_harmony.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_mcp_harmony.dir\Release\test_mcp_harmony.lib
+  1>Automatic MOC and UIC for target test_orch_harmony
+  1>Automatic MOC and UIC for target test_mcp_registry
+  provider_smoke_lib.cpp
+  test_provider_parameters.cpp
+  test_localization.cpp
+  test_mcp_registry.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_mcp_registry.dir\Release\test_mcp_registry.lib
+  test_meter_service.cpp
+  test_metric_pitch.cpp
+  1>Automatic MOC and UIC for target test_orch_form
+  test_mcp_role_ingestion.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_mcp_role_ingestion.dir\Release\test_mcp_role_ingestion.lib
+  1>Automatic MOC and UIC for target test_response_isolation_chain
+  1>Automatic MOC and UIC for target test_hybrid_run
+  test_production_midi.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_production_midi.dir\Release\test_production_midi.lib
+  1>Automatic MOC and UIC for target test_result_ingestion
+  1>Automatic MOC and UIC for target test_paired_stats
+  test_provider_factory.cpp
+  1>Automatic MOC and UIC for target test_privacy
+  1>Automatic MOC and UIC for target test_role_context
+  1>Automatic MOC and UIC for target test_fault_archive_portability
+  1>Automatic MOC and UIC for target test_resilience_http
+  1>Automatic MOC and UIC for target test_resilience
+  test_hybrid_run.cpp
+  test_pause_resume.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_pause_resume.dir\Release\test_pause_resume.lib
+  test_orch_form.cpp
+  test_orch_harmony.cpp
+  test_orch_context.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_orch_context.dir\Release\test_orch_context.lib
+  test_project.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_project.dir\Release\test_project.lib
+  test_localization.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_localization.dir\Release\test_localization.lib
+  test_percussion_composition.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_percussion_composition.dir\Release\test_percussion_composition.lib
+  test_role_context.cpp
+  test_provider_parameters.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_provider_parameters.dir\Release\test_provider_parameters.lib
+  test_metric_pitch.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_metric_pitch.dir\Release\test_metric_pitch.lib
+  test_provider_factory_outcome.cpp
+  test_fault_archive_portability.cpp
+  mg_provider_smoke.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\Release\mg_provider_smoke.lib
+  test_provider_settings.cpp
+  1>Automatic MOC and UIC for target test_provider_profile
+  test_meter_service.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_meter_service.dir\Release\test_meter_service.lib
+  1>Automatic MOC and UIC for target test_session_gate_sqlite
+  1>Automatic MOC and UIC for target test_render_cache
+  test_session_gate_sqlite.cpp
+  test_resilience.cpp
+  test_hybrid_run.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_hybrid_run.dir\Release\test_hybrid_run.lib
+  test_resilience_http.cpp
+  test_provider_factory.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_provider_factory.dir\Release\test_provider_factory.lib
+  1>Automatic MOC and UIC for target test_sandbox
+  test_orch_harmony.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_orch_harmony.dir\Release\test_orch_harmony.lib
+  test_provider_settings.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_provider_settings.dir\Release\test_provider_settings.lib
+  test_core_model.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_core_model.dir\Release\test_core_model.lib
+  test_dependency_invalidation.cpp
+  1>Automatic MOC and UIC for target test_refused_plan_archive
+  test_orch_form.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_orch_form.dir\Release\test_orch_form.lib
+  1>Automatic MOC and UIC for target test_rhythm_grammar
+  test_role_context.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_role_context.dir\Release\test_role_context.lib
+  1>Automatic MOC and UIC for target test_smf_export_v2
+  1>Automatic MOC and UIC for target test_song
+  test_provider_factory_outcome.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_provider_factory_outcome.dir\Release\test_provider_factory_outcome.lib
+  1>Automatic MOC and UIC for target test_projectm_loader
+  1>Automatic MOC and UIC for target test_session_sqlite
+  test_provider_profile.cpp
+  test_resilience.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_resilience.dir\Release\test_resilience.lib
+  1>Automatic MOC and UIC for target test_staged_campaign
+  test_provider_profiles_store.cpp
+  1>Automatic MOC and UIC for target test_session_service
+  test_render_cache.cpp
+  1>Automatic MOC and UIC for target test_stochastic_phrases
+  test_song.cpp
+  1>Automatic MOC and UIC for target test_streaming_claude
+  1>Automatic MOC and UIC for target test_security
+  test_stochastic_phrases.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_stochastic_phrases.dir\Release\test_stochastic_phrases.lib
+  1>Automatic MOC and UIC for target test_structure_adherence
+  test_fault_archive_portability.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_fault_archive_portability.dir\Release\test_fault_archive_portability.lib
+  1>Automatic MOC and UIC for target test_task_dag
+  test_staged_campaign.cpp
+  hybrid_run.cpp
+  1>Automatic MOC and UIC for target test_role_routing
+  test_session_gate_sqlite.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_session_gate_sqlite.dir\Release\test_session_gate_sqlite.lib
+  1>Automatic MOC and UIC for target test_retry_policy_sqlite
+  1>Automatic MOC and UIC for target test_task_lifecycle
+  test_task_lifecycle.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_task_lifecycle.dir\Release\test_task_lifecycle.lib
+  test_session_sqlite.cpp
+  1>Automatic MOC and UIC for target test_studio_prefs
+  test_security.cpp
+  test_resilience_http.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_resilience_http.dir\Release\test_resilience_http.lib
+  1>Automatic MOC and UIC for target test_resume_routing_sqlite
+  1>Automatic MOC and UIC for target test_task_assignment
+  hybrid_run.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\hybrid_run.dir\Release\hybrid_run.lib
+  1>Automatic MOC and UIC for target test_tempo_position
+  1>Automatic MOC and UIC for target test_structured_claude
+  test_provider_profiles_store.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_provider_profiles_store.dir\Release\test_provider_profiles_store.lib
+  test_provider_profile.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_provider_profile.dir\Release\test_provider_profile.lib
+  1>Automatic MOC and UIC for target test_response_isolation
+  test_session_service.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_session_service.dir\Release\test_session_service.lib
+  test_render_cache.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_render_cache.dir\Release\test_render_cache.lib
+  1>Automatic MOC and UIC for target test_tool_loop
+  1>Automatic MOC and UIC for target test_track_naming
+  test_dependency_invalidation.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_dependency_invalidation.dir\Release\test_dependency_invalidation.lib
+  1>Automatic MOC and UIC for target test_transition_generation
+  1>Automatic MOC and UIC for target test_visual
+  1>Automatic MOC and UIC for target test_transport_cache
+  1>Automatic MOC and UIC for target test_voice_leading
+  1>Automatic MOC and UIC for target test_streaming_preview
+  1>Automatic MOC and UIC for target test_tonal_motion
+  test_song.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_song.dir\Release\test_song.lib
+  1>Automatic MOC and UIC for target test_worker_host
+  1>Automatic MOC and UIC for target test_structured
+  test_voice_leading.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_voice_leading.dir\Release\test_voice_leading.lib
+  1>Automatic MOC and UIC for target test_tool_use_claude
+  test_task_assignment.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_task_assignment.dir\Release\test_task_assignment.lib
+  1>Automatic MOC and UIC for target test_transport_state
+  test_visual.cpp
+  1>Automatic MOC and UIC for target test_stream
+  1>Automatic MOC and UIC for target test_theory
+  1>Automatic MOC and UIC for target mg_real_validation
+  test_tool_loop.cpp
+  1>Automatic MOC and UIC for target provider_smoke
+  test_response_isolation.cpp
+  test_privacy.cpp
+  1>Automatic MOC and UIC for target test_workspace_atomic
+  test_staged_campaign.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_staged_campaign.dir\Release\test_staged_campaign.lib
+  1>Automatic MOC and UIC for target test_spectral_mappings
+  test_structure_adherence.cpp
+  1>Automatic MOC and UIC for target test_workspace_backup
+  test_workspace_atomic.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_workspace_atomic.dir\Release\test_workspace_atomic.lib
+  test_retry_policy_sqlite.cpp
+  test_resume_routing_sqlite.cpp
+  test_role_routing.cpp
+  test_session_sqlite.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_session_sqlite.dir\Release\test_session_sqlite.lib
+  test_studio_prefs.cpp
+  test_security.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_security.dir\Release\test_security.lib
+  1>Automatic MOC and UIC for target test_provider_smoke
+  test_task_dag.cpp
+  test_visual.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_visual.dir\Release\test_visual.lib
+  test_privacy.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_privacy.dir\Release\test_privacy.lib
+  test_workspace_backup.cpp
+  test_response_isolation.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_response_isolation.dir\Release\test_response_isolation.lib
+  1>Automatic MOC and UIC for target test_workspace_crash
+  test_tool_loop.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_tool_loop.dir\Release\test_tool_loop.lib
+  real_validation.cpp
+  test_worker_host.cpp
+  test_result_ingestion.cpp
+  test_structure_adherence.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_structure_adherence.dir\Release\test_structure_adherence.lib
+  test_spectral_mappings.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_spectral_mappings.dir\Release\test_spectral_mappings.lib
+  test_stream.cpp
+  test_role_routing.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_role_routing.dir\Release\test_role_routing.lib
+  test_streaming_claude.cpp
+  test_studio_prefs.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_studio_prefs.dir\Release\test_studio_prefs.lib
+  test_response_isolation_chain.cpp
+  test_resume_routing_sqlite.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_resume_routing_sqlite.dir\Release\test_resume_routing_sqlite.lib
+  test_tempo_position.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_tempo_position.dir\Release\test_tempo_position.lib
+  test_workspace_crash.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_workspace_crash.dir\Release\test_workspace_crash.lib
+  1>Automatic MOC and UIC for target test_workspace_journal
+  test_workspace_journal.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_workspace_journal.dir\Release\test_workspace_journal.lib
+  test_task_dag.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_task_dag.dir\Release\test_task_dag.lib
+  test_streaming_preview.cpp
+  test_retry_policy_sqlite.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_retry_policy_sqlite.dir\Release\test_retry_policy_sqlite.lib
+  1>Automatic MOC and UIC for target test_workspace_migration
+  test_transport_cache.cpp
+  test_worker_host.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_worker_host.dir\Release\test_worker_host.lib
+  test_stream.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_stream.dir\Release\test_stream.lib
+  provider_smoke.cpp
+  1>Automatic MOC and UIC for target test_workspace_portable_transcripts
+  test_workspace_backup.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_workspace_backup.dir\Release\test_workspace_backup.lib
+  test_sandbox.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_sandbox.dir\Release\test_sandbox.lib
+  1>Automatic MOC and UIC for target test_transcript_dpapi
+  test_smf_export_v2.cpp
+  test_result_ingestion.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_result_ingestion.dir\Release\test_result_ingestion.lib
+  test_streaming_claude.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_streaming_claude.dir\Release\test_streaming_claude.lib
+  1>Automatic MOC and UIC for target test_workspace_writer
+  1>Automatic MOC and UIC for target test_workspace_restore
+  test_projectm_loader.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_projectm_loader.dir\Release\test_projectm_loader.lib
+  test_refused_plan_archive.cpp
+  test_response_isolation_chain.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_response_isolation_chain.dir\Release\test_response_isolation_chain.lib
+  1>Automatic MOC and UIC for target test_workspace_versions
+  1>Automatic MOC and UIC for target workspace_crash_child
+  1>Automatic MOC and UIC for target test_workspace_archive_import
+  test_workspace_portable_transcripts.cpp
+  provider_smoke.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\provider_smoke.dir\Release\provider_smoke.lib
+  test_streaming_preview.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_streaming_preview.dir\Release\test_streaming_preview.lib
+  1>Automatic MOC and UIC for target test_workspace_durability
+  test_rhythm_grammar.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_rhythm_grammar.dir\Release\test_rhythm_grammar.lib
+  1>
+  1>Automatic MOC and UIC for target workspace_fault_fixture
+  1>Automatic MOC and UIC for target test_workspace_archive
+  test_structured_claude.cpp
+  1>Automatic MOC and UIC for target workspace_migration_child
+  1>Automatic MOC and UIC for target workspace_e2e_child
+  workspace_migration_child.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\workspace_migration_child.dir\Release\workspace_migration_child.lib
+  workspace_crash_child.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\workspace_crash_child.dir\Release\workspace_crash_child.lib
+  test_theory.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_theory.dir\Release\test_theory.lib
+  test_workspace_restore.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_workspace_restore.dir\Release\test_workspace_restore.lib
+  1>Automatic MOC and UIC for target workspace_sqlite_fixture
+  test_workspace_writer.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_workspace_writer.dir\Release\test_workspace_writer.lib
+  1>Automatic MOC and UIC for target test_workspace_disk_faults
+  test_provider_smoke.cpp
+  test_transition_generation.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_transition_generation.dir\Release\test_transition_generation.lib
+  1>Automatic MOC and UIC for target workspace_scale_bench
+  1>Automatic MOC and UIC for target test_workspace_sqlite
+  1>Automatic MOC and UIC for target test_transport_service
+  test_workspace_durability.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_workspace_durability.dir\Release\test_workspace_durability.lib
+  1>Automatic MOC and UIC for target workspace_lock_holder
+  1>Automatic MOC and UIC for target workspace_powerloss_child
+  1>Automatic MOC and UIC for target test_workspace_powerloss
+  workspace_lock_holder.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\workspace_lock_holder.dir\Release\workspace_lock_holder.lib
+  test_structured.cpp
+  workspace_scale_bench.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\workspace_scale_bench.dir\Release\workspace_scale_bench.lib
+  1>Automatic MOC and UIC for target test_workspace_persistence_e2e
+  test_workspace_disk_faults.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_workspace_disk_faults.dir\Release\test_workspace_disk_faults.lib
+  test_transcript_dpapi.cpp
+  mg_real_validation.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\Release\mg_real_validation.lib
+  test_transport_service.cpp
+  test_workspace_versions.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_workspace_versions.dir\Release\test_workspace_versions.lib
+  test_workspace_archive.cpp
+  1>Automatic MOC and UIC for target test_workspace_lock
+  test_transport_cache.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_transport_cache.dir\Release\test_transport_cache.lib
+  mg_ws_cli.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\src\cli_ws\Release\mg_ws_cli.lib
+  test_workspace_archive_import.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_workspace_archive_import.dir\Release\test_workspace_archive_import.lib
+  test_track_naming.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_track_naming.dir\Release\test_track_naming.lib
+  test_workspace_migration.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_workspace_migration.dir\Release\test_workspace_migration.lib
+  test_smf_export_v2.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_smf_export_v2.dir\Release\test_smf_export_v2.lib
+  1>Automatic MOC and UIC for target test_real_song_production
+  1>Automatic MOC and UIC for target test_real_validation_connect
+  test_real_song_production.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_real_song_production.dir\Release\test_real_song_production.lib
+  1>Automatic MOC and UIC for target test_ws_cli
+  test_workspace_powerloss.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_workspace_powerloss.dir\Release\test_workspace_powerloss.lib
+  test_workspace_sqlite.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_workspace_sqlite.dir\Release\test_workspace_sqlite.lib
+  workspace_sqlite_fixture.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\workspace_sqlite_fixture.dir\Release\workspace_sqlite_fixture.lib
+  test_ws_cli.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_ws_cli.dir\Release\test_ws_cli.lib
+  test_real_validation_connect.cpp
+  test_transport_state.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_transport_state.dir\Release\test_transport_state.lib
+  test_refused_plan_archive.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_refused_plan_archive.dir\Release\test_refused_plan_archive.lib
+  workspace_powerloss_child.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\workspace_powerloss_child.dir\Release\workspace_powerloss_child.lib
+  workspace_fault_fixture.cpp
+  workspace_e2e_child.cpp
+  test_workspace_portable_transcripts.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_workspace_portable_transcripts.dir\Release\test_workspace_portable_transcripts.lib
+  test_paired_stats.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_paired_stats.dir\Release\test_paired_stats.lib
+  test_tonal_motion.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_tonal_motion.dir\Release\test_tonal_motion.lib
+  test_tool_use_claude.cpp
+  test_structured_claude.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_structured_claude.dir\Release\test_structured_claude.lib
+  test_workspace_lock.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_workspace_lock.dir\Release\test_workspace_lock.lib
+  test_workspace_persistence_e2e.cpp
+  test_provider_smoke.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_provider_smoke.dir\Release\test_provider_smoke.lib
+  1>Automatic MOC and UIC for target real_validation
+  test_structured.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_structured.dir\Release\test_structured.lib
+  real_validation.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\real_validation.dir\Release\real_validation.lib
+  test_transport_service.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_transport_service.dir\Release\test_transport_service.lib
+  test_transcript_dpapi.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_transcript_dpapi.dir\Release\test_transcript_dpapi.lib
+  test_workspace_archive.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_workspace_archive.dir\Release\test_workspace_archive.lib
+  workspace_fault_fixture.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\workspace_fault_fixture.dir\Release\workspace_fault_fixture.lib
+  workspace_e2e_child.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\workspace_e2e_child.dir\Release\workspace_e2e_child.lib
+  test_real_validation_connect.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_real_validation_connect.dir\Release\test_real_validation_connect.lib
+  test_tool_use_claude.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_tool_use_claude.dir\Release\test_tool_use_claude.lib
+  test_workspace_persistence_e2e.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\tests\test_workspace_persistence_e2e.dir\Release\test_workspace_persistence_e2e.lib

@@ -7,7 +7,7 @@
 
 Systematic opposing literature review against claim C06 ("Bounded critique and revision can improve specified
 constraints without necessarily improving aesthetics"). Phase 1 (blind) runs the 44 preregistered queries (9 per reason
-plus 8 claim-level) on OpenAlex (two pages of 10 each) plus 13 Crossref repeats, logs every call, screens >= 15 hits
+plus 8 claim-level) on OpenAlex (two pages of 10 each) plus 10 Crossref repeats (13 in the first draft of this plan was a miscount; see `redteam-C06.json` `notes`), logs every call, screens >= 15 hits
 each, verifies included open-access works (PDF cached in docs/pdf, sha256, locator read) and drafts the opposing case per
 reason. Phase 2 (unblind) audits lit/C06.json, its reviews, argument node and counterarguments against the red-team
 corpus and gives verdicts and proposed wording.

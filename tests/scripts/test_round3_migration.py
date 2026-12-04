@@ -18,8 +18,8 @@ import ledger as ledger_tool  # noqa: E402
 
 TOOL = ROOT / "scripts" / "round3_migration_check.py"
 BASELINE, ACTIVATION = "c8955b1", "e637254"
-PLAN_FILES = (("round1", "docs/archive/autocreator-round1.md"), ("round2", "docs/archive/autocreator-round2.md"),
-              ("round3", "docs/archive/autocreator-round3.md"))  # MG-582: Round 3 plan archived
+PLAN_FILES = (("round1", "docs/lab/engineering/rounds/archive/autocreator-round1.md"), ("round2", "docs/lab/engineering/rounds/archive/autocreator-round2.md"),
+              ("round3", "docs/lab/engineering/rounds/archive/autocreator-round3.md"))  # MG-582: Round 3 plan archived
 
 
 def git_ledger(rev: str) -> dict:
@@ -41,11 +41,11 @@ class Fixture:
         if cls.cache is None:
             cls.cache = {
                 "ledger": read_json(".autonomy/ledger.json"),
-                "manifest": read_json("docs/round3/ledger-append.json"),
+                "manifest": read_json("docs/lab/engineering/rounds/round3/ledger-append.json"),
                 "baseline": git_ledger(BASELINE),
                 "activation": git_ledger(ACTIVATION),
                 "plans": [(n, (ROOT / p).read_text(encoding="utf-8")) for n, p in PLAN_FILES],
-                "note": (ROOT / "docs" / "round3" / "migration.md").read_text(encoding="utf-8"),
+                "note": (ROOT / "docs" / "lab" / "engineering" / "rounds" / "round3" / "migration.md").read_text(encoding="utf-8"),
             }
         return copy.deepcopy(cls.cache)
 
@@ -310,7 +310,7 @@ class Round3LedgerChangesTest(unittest.TestCase):
         # MG-612: and Round 5 once the ledger declares that
         title = f"# Cumulative owner review (Rounds 1–{max(3, ledger_tool.newest_round(self.d) or 3)})"
         self.assertEqual(ledger_tool.render_owner_review(self.d).splitlines()[0], title)
-        committed = (ROOT / "docs" / "round2-owner-review.md").read_text(encoding="utf-8").splitlines()[0]
+        committed = (ROOT / "docs" / "lab" / "engineering" / "rounds" / "round2" / "owner-review.md").read_text(encoding="utf-8").splitlines()[0]
         self.assertEqual(committed, title)
 
 

@@ -451,7 +451,7 @@
    "id": "C17-R2",
    "text": "Because repeated hooks serve as structural anchors.",
    "revised_text": "Because recurring material is pervasive in popular songs (one pop corpus: repeated phrases cover 50-90% of most songs) and repeated, representative sections are somewhat more recognisable, recurrence is a measurable structural target worth stating in a plan; but more repetition is not shown to be better (partial repetition was liked least in one study; one report of over-repetition judged annoying; text generators loop under greedy or beam decoding), so as a design caution a recurrence target should carry an upper as well as a lower bound, and no study shows that hooks anchor generation or brief adherence.",
-   "status": "conceded (narrowed; below the 3-link target)",
+   "status": "conceded (narrowed)",
    "links": [
     {
      "work_key": "arxiv:2010.07518",
@@ -620,6 +620,40 @@
      "verdict": "partial (not counted; context only)",
      "counted": false,
      "lead_fix": "marked partial, context only (exploratory, first chorus onset only), per review-round3-C17.json"
+    },
+    {
+     "work_key": "doi:10.5281/zenodo.3527870",
+     "title": "The Harmonix Set: Beats, Downbeats, and Functional Segment Annotations of Western Popular Music",
+     "authors": "Oriol Nieto; Matthew McCallum; Matthew E. P. Davies; Andrew Robertson; Adam Stark; Eran Egozy",
+     "year": 2019,
+     "venue": "Proceedings of the 20th ISMIR Conference (ISMIR 2019), pp. 565-572",
+     "doi": "10.5281/zenodo.3527870",
+     "arxiv": "",
+     "openalex": "openalex pending",
+     "url": "https://doi.org/10.5281/zenodo.3527870",
+     "version": "published",
+     "access": "full_text",
+     "locator": "Sec 3.1-3.2 (PDF p. 3, p. 567); Sec 3.3, Figs 4-5 (PDF p. 4, p. 568); 81.1% of segments starting on a downbeat: Fig. 7 text (PDF p. 5, p. 569)",
+     "finding": "In 912 annotated Western popular tracks, tracks have about 10-11 functional segments but only 6-7 distinct segment labels (about 4 in the Beatles set), with chorus and verse most frequent, so section labels typically recur within a song; a repeated label does not mean identical material.",
+     "entailment": "Independent, larger corpus measurement of the pervasiveness premise only: section-level recurrence of labels is the norm in popular songs; it says nothing on recognisability, hooks or generation.",
+     "context": "Human annotations of beats, downbeats and functional sections for 912 tracks.",
+     "limitations": "A repeated label does not mean identical material (verses differ in lyrics and may vary); audio annotations, not symbolic; values are histogram centres stated in the text; label vocabulary not unified ('inst' vs 'instrumental'), which inflates distinct-label counts and so makes the recurrence estimate conservative; genre skewed to EDM/dance; dataset paper.",
+     "directness": "indirect",
+     "directness_music_rule": "indirect",
+     "directness_music_rule_note": "music domain but audio section labels, not a test on symbolic music or LLM music generation",
+     "counterevidence": "Label recurrence can overstate material repetition (a repeated label does not mean identical material).",
+     "cache_sha256": "a7febefae9ad90f93f4310245085c8d97c289ae2f97f00ccc4f2f0b6f2068552",
+     "cache_file": "docs/pdf/C17-R2-harmonix.pdf",
+     "source_url": "https://zenodo.org/api/records/3527870/files/ismir2019_paper_000068.pdf/content",
+     "verdict_proposed": "supports (indirect, narrow)",
+     "claim_reason": "C17-R2",
+     "music_domain": true,
+     "status": "merged 2026-12-03 (thin-reason search); verdict from review-round7-C17.json",
+     "revision": 3,
+     "scout": "thin-reason search 2026-12-03",
+     "merged_from": "thin-reason search 2026-12-03 (scratch candidate file C17-R2.json); independent re-review independent-review-thin-2026-12-03 copied to review-round7-C17.json",
+     "change": "2026-12-03 thin-reason search: new link, reviewer's required fixes applied (review-round7-C17.json)",
+     "review_status": "reviewed: supports, indirect, counted (pervasiveness premise only; independent-review-round7-C17, 2026-12-03)"
     }
    ],
    "contrary": [
@@ -712,9 +746,45 @@
      "review_status": "reviewed: contrary, quotes confirmed, music bearing marked as extrapolation (independent-review-round4-C17, 2026-12-03)",
      "lead_fix": "round 4 per review-round4-C17.json: greedy search, instruction-tuned rare, music over-repetition marked as our extrapolation, locator p.4",
      "source_url": "https://arxiv.org/pdf/2310.10226"
+    },
+    {
+     "work_key": "doi:10.1017/s0890060414000687",
+     "title": "Developing and evaluating computational models of musical style",
+     "authors": "Tom Collins; Robin Laney; Alistair Willis; Paul H. Garthwaite",
+     "year": 2016,
+     "venue": "Artificial Intelligence for Engineering Design, Analysis and Manufacturing 30(1):16-43",
+     "doi": "10.1017/S0890060414000687",
+     "arxiv": "",
+     "openalex": "openalex pending",
+     "url": "https://doi.org/10.1017/S0890060414000687",
+     "version": "published",
+     "access": "full_text (publisher copy free to read on cambridge.org, OpenAlex oa_status bronze; (c) Cambridge University Press with Cambridge Core terms, no CC licence; lawful free-to-read publisher copy, same access status as the C02 and C03 entries)",
+     "locator": "Sec 4.2 system definitions (pp. 35-36); Sec 4.3.2 B*-vs-A and B*-vs-B contrasts (PDF p. 21, p. 36); Table 3 (PDF p. 23, p. 38); Sec 5.1 (PDF p. 25, p. 40)",
+     "finding": "With 16 concertgoer and 16 expert judges rating 32 excerpts, generated mazurkas that inherited a source piece's repeated-pattern structure (B*) were not rated significantly more stylistically successful than the same model without inherited patterns (A).",
+     "entailment": "contrary (weak null): see bearing.",
+     "context": "Constrained Markov generation of Chopin-style mazurkas; 32 judges.",
+     "limitations": "Underpowered null: stimuli were 45 beats (about 15 bars) faded out, judges spent about two minutes per excerpt, and the authors attribute the null to short listening and to harmony/melody modelled too poorly for repetition to matter (Sec 5.1); B* vs B (+0.429 concertgoers, +0.421 experts, n.s.) is a parameter-tightening contrast, not a repetition contrast, so only B*/B vs A bears on inherited repetition; Chopin-style mazurkas, not popular song; publisher copy free to read under Cambridge Core terms (bronze, no CC licence).",
+     "directness": "direct",
+     "directness_music_rule": "direct",
+     "directness_music_rule_note": "symbolic generation with listener ratings",
+     "counterevidence": "Some judges valued unity from repetition (Sec 5.1).",
+     "cache_sha256": "467623eb931608ecd705bc1e11aea2dfc9b4b26644d6d18f2f0e34f083cb4872",
+     "cache_file": "docs/pdf/C17-R2-collins.pdf",
+     "source_url": "https://www.cambridge.org/core/services/aop-cambridge-core/content/view/2D13038AEC3BB894F1345C63F74F6CF4/S0890060414000687a.pdf/developing-and-evaluating-computational-models-of-musical-style.pdf",
+     "verdict_proposed": "contrary (weak null)",
+     "claim_reason": "C17-R2",
+     "music_domain": true,
+     "status": "contrary entry merged 2026-12-03 (thin-reason search); reviewed in review-round7-C17.json; never counted",
+     "revision": 3,
+     "scout": "thin-reason search 2026-12-03",
+     "merged_from": "thin-reason search 2026-12-03 (scratch candidate file C17-R2.json); independent re-review independent-review-thin-2026-12-03 copied to review-round7-C17.json",
+     "bearing": "Contrary/qualifier, weak null: adding recurrence did not measurably raise judged stylistic success, which is consistent with the reason's caution that more repetition is not shown to be better; it is not evidence that recurrence does not help. Never a link.",
+     "change": "2026-12-03 thin-reason search: new contrary entry (access not open; weak null) per review-round7-C17.json; 2026-12-03 access harmonized: 'not open' -> full_text (bronze, free to read), per the lawful-full-text rule (protocol.md, lit/WORKER-BRIEF.md: OA publisher pages) and the C02 precedent; still contrary, never counted",
+     "also_in": "C02 and C03 contrary entries (same work key)",
+     "review_status": "reviewed: contrary (weak null), direct, never counted; Table 3 p. 38 (independent-review-round7-C17, 2026-12-03); access recorded by that review as 'not open' (no CC licence), harmonized 2026-12-03 to full_text (bronze, free to read) as in C02/C03"
     }
    ],
-   "note": "No study shows hooks function as anchors for generation or brief adherence. Revision 2: Hooked 2013 dropped; 2 links remain. Revision 3 (RP-103): Van Balen et al. 2013, Agres et al. 2016 and Kaneshiro et al. 2017 merged as indirect links awaiting re-review; both scout copies of Hooked 2013 skipped as the dropped ismir:2013-000101. Round 3 (review-round3-C17.json): Van Balen et al. 2013, Agres et al. 2016 and Kaneshiro et al. 2017 reviewed partial, not counted (context or counterevidence); counted 2, direct 1, below the 3-link target. Red team RP-154 (verdict concede): Museformer App. C, Holtzman 2020 and Li 2023 merged as contrary (awaiting re-review); Duane 2016 and Chmiel and Schubert 2017 recorded as abstract-only leads; revised_text conceded to recurrence as a bounded target; counted 2 / direct 1, below target. Round 4 (review-round4-C17.json): the three contrary entries reviewed and narrowed (Museformer App. C an authors' anecdote with no score penalty; Holtzman and Li limited to greedy or beam decoding in text; music over-repetition marked as extrapolation); revised_text and argument_note reworded, upper bound stated as a design caution; kept at 2 counted links (1 direct) rather than padded. Round 5 (review-round5-C17.json): argument_note follows; source_url added to the Museformer, Holtzman and Li contrary entries (no count effect); counts unchanged (2 / 1). Round 6 (review-round6-C17.json): unchanged, argument_note follows; counts unchanged (2 / 1).",
+   "note": "No study shows hooks function as anchors for generation or brief adherence. Revision 2: Hooked 2013 dropped; 2 links remain. Revision 3 (RP-103): Van Balen et al. 2013, Agres et al. 2016 and Kaneshiro et al. 2017 merged as indirect links awaiting re-review; both scout copies of Hooked 2013 skipped as the dropped ismir:2013-000101. Round 3 (review-round3-C17.json): Van Balen et al. 2013, Agres et al. 2016 and Kaneshiro et al. 2017 reviewed partial, not counted (context or counterevidence); counted 2, direct 1, below the 3-link target. Red team RP-154 (verdict concede): Museformer App. C, Holtzman 2020 and Li 2023 merged as contrary (awaiting re-review); Duane 2016 and Chmiel and Schubert 2017 recorded as abstract-only leads; revised_text conceded to recurrence as a bounded target; counted 2 / direct 1, below target. Round 4 (review-round4-C17.json): the three contrary entries reviewed and narrowed (Museformer App. C an authors' anecdote with no score penalty; Holtzman and Li limited to greedy or beam decoding in text; music over-repetition marked as extrapolation); revised_text and argument_note reworded, upper bound stated as a design caution; kept at 2 counted links (1 direct) rather than padded. Round 5 (review-round5-C17.json): argument_note follows; source_url added to the Museformer, Holtzman and Li contrary entries (no count effect); counts unchanged (2 / 1). Round 6 (review-round6-C17.json): unchanged, argument_note follows; counts unchanged (2 / 1). Thin-reason search 2026-12-03 (review-round7-C17.json): Harmonix Set (Nieto et al. 2019) counted (supports, indirect, pervasiveness premise only; label-not-material caveat; 81.1% locator p. 569); Collins et al. 2016 recorded as contrary only (access not open, weak null; Table 3 p. 38). Counted 3, direct 1; meets the 3-link target.",
    "dropped_links": [
     {
      "work_key": "ismir:2013-000101",
@@ -724,7 +794,7 @@
      "revision": 2
     }
    ],
-   "argument_note": "Dai et al. (2020) measure that repeated phrases cover 50-90% of most songs in one Chinese pop corpus (POP909), and Van Balen et al. (2015) link repetition-related features to how recognisable a section is; these two counted links support recurrence as a measurable target, nothing more. More repetition is not shown to be better: Agres et al. found partial repetition liked least and a main effect favouring chord diversity, the Museformer authors report scorers sometimes found an over-repetitive model annoying (their table scores show no penalty), and text generators loop under greedy or beam decoding (73.66% greedy vs 0.22% pure sampling). So a recurrence target should have an upper bound as a design caution, not a measured result; Huron, Van Balen 2013 and Kaneshiro are context only. No study shows that hooks anchor generation or brief adherence; Duane 2016 and Chmiel and Schubert 2017 are abstract-only leads.",
+   "argument_note": "Dai et al. (2020) measure that repeated phrases cover 50-90% of most songs in one Chinese pop corpus (POP909), and Van Balen et al. (2015) link repetition-related features to how recognisable a section is, and the Harmonix Set (Nieto et al. 2019, indirect) finds about 10-11 annotated sections but only 6-7 distinct labels per track across 912 Western popular tracks, so section labels recur within a song, though a repeated label does not mean identical material; these three counted links support recurrence as a measurable target, nothing more. More repetition is not shown to be better: Agres et al. found partial repetition liked least and a main effect favouring chord diversity, the Museformer authors report scorers sometimes found an over-repetitive model annoying (their table scores show no penalty), and text generators loop under greedy or beam decoding (73.66% greedy vs 0.22% pure sampling); Collins et al. (2016; contrary, not open access) found pattern-inheriting mazurkas not rated significantly more stylistically successful, a weak null from short, faded excerpts. So a recurrence target should have an upper bound as a design caution, not a measured result; Huron, Van Balen 2013 and Kaneshiro are context only. No study shows that hooks anchor generation or brief adherence; Duane 2016 and Chmiel and Schubert 2017 are abstract-only leads.",
    "leads": [
     {
      "work_key": "doi:10.1525/mp.2016.34.2.152",
@@ -1610,7 +1680,9 @@
   "2026-12-03 round 6: C17-R2.note appended a Round 6 sentence (previous wording unchanged up to the appended text), per review-round6-C17.json fixes_needed 5",
   "2026-12-03 round 6: C17-R3.note appended a Round 6 sentence (previous wording unchanged up to the appended text), per review-round6-C17.json fixes_needed 5",
   "2026-12-03 round 6: C17-R4.note appended a Round 6 sentence (previous wording unchanged up to the appended text), per review-round6-C17.json fixes_needed 5",
-  "2026-12-03 RP-134 round 6: argument-nodes/C17.md Open items 'with review-round5-C17.json' -> 'with review-round6-C17.json' and Check line 'review rounds 3, 4 and 5 applied' -> 'review rounds 3, 4, 5 and 6 applied'; six fields unchanged (272 words incl. bold labels), per review-round6-C17.json node_review"
+  "2026-12-03 RP-134 round 6: argument-nodes/C17.md Open items 'with review-round5-C17.json' -> 'with review-round6-C17.json' and Check line 'review rounds 3, 4 and 5 applied' -> 'review rounds 3, 4, 5 and 6 applied'; six fields unchanged (272 words incl. bold labels), per review-round6-C17.json node_review",
+  "2026-12-03 thin-reason re-review (review-round7-C17.json): C17-R2 argument_note 'these two counted links support' -> Harmonix clause plus 'these three counted links support'; Collins et al. 2016 clause added after '(73.66% greedy vs 0.22% pure sampling)'; status 'conceded (narrowed; below the 3-link target)' -> 'conceded (narrowed)'; note appended; link Harmonix and contrary Collins added.",
+  "2026-12-03 access harmonization: C17-R2 contrary Collins et al. 2016 (doi:10.1017/s0890060414000687) access 'not open ... not countable' -> 'full_text (... bronze ...)'; limitations 'publisher-terms copy' -> 'publisher copy free to read under Cambridge Core terms (bronze, no CC licence)'; change and review_status updated. Reason: the lawful-full-text rule counts free-to-read publisher copies without a CC licence (C02 Collins, C12 Zilberstein 1996, arXiv non-CC copies); same cached PDF as C02/C03 (sha256 467623eb...4cb872). Verdict unchanged (contrary, weak null); no counted link changes."
  ],
  "redteam_response": [
   {

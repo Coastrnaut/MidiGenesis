@@ -49,6 +49,45 @@ Resolved autonomously with documented defaults (no owner questions asked).
 - Q: May the paper's own X4 experiment appear in the argument note? → A: No. Repository experiments are not literature
   (worker brief); X4 belongs in the argument node RP-124 only.
 
+### Checklist review 2026-12-03
+
+Recorded while closing the feature. These resolve wording gaps found by the requirements-quality checklist and align
+the spec with what later review rounds did; they do not change what this feature delivered.
+
+- Q (checklist review 2026-12-03): Which counterevidence is "strongest" for the note? → A: The one that limits the
+  most of the narrowed reason with the most direct evidence: at first writing, granularity (Berenson et al.: a
+  write-write check admits write skew) together with the over-refusal cost (Bailis et al. as its principled source,
+  SeraEdit 34/110 as its music figure); merging alternatives and contention are named only if room remains. After
+  RP-144 the red team's verified works (Pinckard 30 of 144 extra refusals, Gomez Ferro and Yabandeh, de Jesus et al.)
+  replaced Bailis et al. in the note under review rounds 3-4; Bailis et al. stays recorded in C07-R1 `contrary`.
+- Q (checklist review 2026-12-03): How do the ledger baseline (3 verified, 0 direct) and the current state (4 counted,
+  1 direct) differ? → A: The ledger baseline predates evidence round 2 (`679a2d61`) and its re-review (`d82f4f41`),
+  which counted SeraEdit as direct; the context above is the state after f274dff4.
+- Q (checklist review 2026-12-03): May the note mention the paper's X4 experiment after all? → A: Not in the note as
+  this feature first wrote it (FR-007). Review round 3 (`lit/review-round3-C07.json`) required the X4 whole-score
+  caveat in C07-R1 (stale cases are whole older scores, so the shipped check works at whole-workspace granularity), and
+  the lead applied it; that later sentence is governed by the review file. MOODS keeps its domain label `direct` but
+  verdict `partial` for R1 (review round 4), so the R1 direct count stays 1 (SeraEdit).
+- Q (checklist review 2026-12-03): How is the 4-sentence limit counted, and what governs later rounds? → A: A
+  sentence is a text unit ending in '.', '?' or '!' followed by a space or the end of the field; abbreviations (et al.,
+  Sec., e.g.) and decimal points do not end sentences. The limit binds the note as this feature first wrote it (end
+  state "implemented, awaiting re-review"; umbrella `specs/rp-001-evidence-round2` owner-delegated decision). Later
+  independent re-reviews (`lit/review-round3-C07.json`, `lit/review-round4-C07.json`, `lit/review-round5-C07.json`)
+  and the red-team reconciliation (RP-144, `lit/redteam-C07.json`, the reason's `redteam_response`) rewrote the note
+  with the concessions they required; those edits are governed by the review files, not by this feature's success
+  criteria.
+- Q (checklist review 2026-12-03): Where is "counted" read, and how is "unreviewed" observable? → A: Counted status
+  and direct counts are read from `claim-evidence-matrix.csv` (built by the lead's `tools/integrate.py` from the
+  review files); reviewer verdicts in `lit/review-*.json` win over the JSON labels (a link labelled `direct` with
+  verdict `partial` is not counted). A merged item is unreviewed while it carries `revision: 3` and `merged_from` and no
+  later review file lists its work key; the feature itself ends "implemented, awaiting re-review".
+- Q (checklist review 2026-12-03): Which access and privacy rules apply? → A: Lawful open access only (no paywall
+  bypass); the OpenAlex key is read from file at call time and sent only as a bearer header, never printed, logged,
+  written or put in a URL; if OpenAlex returns HTTP 429, no keyless or anonymous OpenAlex call is made: Crossref,
+  DataCite, the arXiv API or Europe PMC are used instead and the 429 is logged in the search log (as happened during the
+  RP-065 reconcile: "OpenAlex budget exhausted"); quotes under 15 words; no git writes and no `.specify/feature.json`
+  edits (the lead commits).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The stale-detection reason survives a hostile "why?" (Priority: P1)

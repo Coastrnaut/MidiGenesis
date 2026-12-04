@@ -1,6 +1,6 @@
 #pragma once
 // MCP song-workspace bridge (MG-331). Contract: specs/331-mg-331-mcp-bridge/contracts/song-workspace-tools.md; decision:
-// docs/round3/adr/0001-workspace.md ("workspace-enabled MCP reads snapshots and submits candidates; approval remains
+// docs/lab/engineering/rounds/round3/adr/0001-workspace.md ("workspace-enabled MCP reads snapshots and submits candidates; approval remains
 // user-only"; front ends never touch the database).
 // Tools a host registers only when it binds a song workspace (ServerOptions::songWorkspace); they are not part of the
 // built-in registry, so the stdio server, its catalog and its documentation are unchanged:

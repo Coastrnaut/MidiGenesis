@@ -1,0 +1,161 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-1/build/windows-msvc-core
+      Start 272: cli.generate
+      Start  98: cli.midi_export
+      Start 377: cli.mgl_examples_out
+      Start 376: cli.mgl_schema_out
+      Start 484: core.workspace_history_integration_standalone
+      Start 480: core.workspace_history_search_standalone
+      Start 276: export.musicxml_xsd
+      Start  25: mcp.export_musicxml_xsd
+ 1/78 Test #272: cli.generate ......................................   Passed    1.06 sec
+ 2/78 Test #377: cli.mgl_examples_out ..............................   Passed    0.97 sec
+ 3/78 Test #376: cli.mgl_schema_out ................................   Passed    0.96 sec
+ 4/78 Test  #98: cli.midi_export ...................................   Passed    0.98 sec
+      Start 284: cli.export
+      Start 277: export.musicxml_xsd_dotnet
+      Start 535: core.workspace_backup_schedule_standalone
+      Start 475: core.workspace_version_diff_standalone
+ 5/78 Test #475: core.workspace_version_diff_standalone ............   Passed    1.93 sec
+      Start 539: core.workspace_archive_import_standalone
+ 6/78 Test #535: core.workspace_backup_schedule_standalone .........   Passed    2.12 sec
+      Start 489: core.candidate_export_standalone
+ 7/78 Test #489: core.candidate_export_standalone ..................   Passed    1.10 sec
+      Start 538: core.workspace_archive_standalone
+ 8/78 Test #539: core.workspace_archive_import_standalone ..........   Passed    1.45 sec
+      Start  44: core.workspace_identity_standalone
+ 9/78 Test #538: core.workspace_archive_standalone .................   Passed    0.76 sec
+10/78 Test  #44: core.workspace_identity_standalone ................   Passed    0.51 sec
+      Start 461: core.workspace_workbench_bridge_standalone
+      Start 117: core.export_assistant_standalone
+11/78 Test #461: core.workspace_workbench_bridge_standalone ........   Passed    0.59 sec
+      Start 474: core.workspace_branch_switch_standalone
+12/78 Test #117: core.export_assistant_standalone ..................   Passed    0.50 sec
+      Start 478: core.workspace_merge_conflicts_standalone
+13/78 Test #474: core.workspace_branch_switch_standalone ...........   Passed    0.26 sec
+      Start 477: core.workspace_selective_merge_standalone
+14/78 Test #478: core.workspace_merge_conflicts_standalone .........   Passed    0.24 sec
+      Start 527: core.workspace_autosave_standalone
+15/78 Test #527: core.workspace_autosave_standalone ................   Passed    0.13 sec
+      Start 536: core.workspace_backup_standalone
+16/78 Test #477: core.workspace_selective_merge_standalone .........   Passed    0.23 sec
+      Start 576: perf.workspace_scale_checker
+17/78 Test  #25: mcp.export_musicxml_xsd ...........................   Passed    5.39 sec
+      Start 577: perf.workspace_scale_record
+18/78 Test #536: core.workspace_backup_standalone ..................   Passed    0.12 sec
+      Start 380: cli.mgl_schema_stdout
+19/78 Test #284: cli.export ........................................   Passed    5.38 sec
+      Start 396: oracle.cli_bundle
+20/78 Test #576: perf.workspace_scale_checker ......................   Passed    0.16 sec
+      Start  47: core.workspace_blob_standalone
+21/78 Test #577: perf.workspace_scale_record .......................   Passed    0.16 sec
+      Start 459: core.workspace_document_bridge_standalone
+22/78 Test #380: cli.mgl_schema_stdout .............................   Passed    0.08 sec
+      Start  69: core.workspace_budget_link_standalone
+23/78 Test  #47: core.workspace_blob_standalone ....................   Passed    0.13 sec
+      Start 529: core.workspace_journal_maintenance_standalone
+24/78 Test  #69: core.workspace_budget_link_standalone .............   Passed    0.96 sec
+25/78 Test #396: oracle.cli_bundle .................................   Passed    1.01 sec
+26/78 Test #459: core.workspace_document_bridge_standalone .........   Passed    0.97 sec
+      Start 466: core.workspace_legacy_import_standalone
+      Start 481: core.workspace_candidate_promotion_standalone
+      Start 102: cli.midi_export_bad_profile
+27/78 Test #277: export.musicxml_xsd_dotnet ........................   Passed    6.44 sec
+      Start 476: core.workspace_agent_provider_standalone
+28/78 Test #529: core.workspace_journal_maintenance_standalone .....   Passed    1.36 sec
+29/78 Test #481: core.workspace_candidate_promotion_standalone .....   Passed    0.47 sec
+30/78 Test #466: core.workspace_legacy_import_standalone ...........   Passed    0.50 sec
+      Start  58: core.workspace_read_model_standalone
+      Start 534: core.workspace_restore_standalone
+      Start 469: core.workspace_revision_graph_standalone
+31/78 Test #534: core.workspace_restore_standalone .................   Passed    0.16 sec
+32/78 Test #469: core.workspace_revision_graph_standalone ..........   Passed    0.16 sec
+33/78 Test #476: core.workspace_agent_provider_standalone ..........   Passed    0.57 sec
+34/78 Test #102: cli.midi_export_bad_profile .......................   Passed    0.64 sec
+      Start  60: core.workspace_atomic_standalone
+      Start 471: core.workspace_persistent_undo_standalone
+      Start 537: core.workspace_migration_safety_standalone
+      Start 641: core.revision_request
+35/78 Test  #60: core.workspace_atomic_standalone ..................   Passed    0.58 sec
+36/78 Test #471: core.workspace_persistent_undo_standalone .........   Passed    0.56 sec
+37/78 Test #276: export.musicxml_xsd ...............................   Passed    7.80 sec
+      Start 101: cli.midi_export_reserved_lane
+      Start 482: core.workspace_storage_budget_standalone
+      Start 479: core.workspace_revision_restore_standalone
+38/78 Test #641: core.revision_request .............................   Passed    0.33 sec
+      Start 516: core.stage_history
+39/78 Test #537: core.workspace_migration_safety_standalone ........   Passed    0.70 sec
+40/78 Test  #58: core.workspace_read_model_standalone ..............   Passed    0.91 sec
+      Start  59: core.workspace_durability_standalone
+      Start  45: core.workspace_schema_standalone
+41/78 Test #479: core.workspace_revision_restore_standalone ........   Passed    0.33 sec
+42/78 Test #482: core.workspace_storage_budget_standalone ..........   Passed    0.33 sec
+      Start 381: cli.mgl_schema_usage
+      Start  53: core.workspace_open_progress
+43/78 Test #101: cli.midi_export_reserved_lane .....................   Passed    0.76 sec
+44/78 Test #516: core.stage_history ................................   Passed    0.71 sec
+45/78 Test  #59: core.workspace_durability_standalone ..............   Passed    0.61 sec
+46/78 Test #480: core.workspace_history_search_standalone ..........   Passed    8.66 sec
+      Start 528: core.workspace_checkpoint_standalone
+      Start 531: core.workspace_journal_lifecycle_standalone
+      Start 533: core.workspace_disk_fault_standalone
+      Start 532: core.workspace_recovery_standalone
+47/78 Test  #45: core.workspace_schema_standalone ..................   Passed    0.58 sec
+      Start 470: core.workspace_revision_metadata_standalone
+48/78 Test #528: core.workspace_checkpoint_standalone ..............   Passed    0.05 sec
+      Start 103: cli.midi_export_bad_map
+49/78 Test  #53: core.workspace_open_progress ......................   Passed    0.24 sec
+      Start  63: core.workspace_inflight_standalone
+50/78 Test #532: core.workspace_recovery_standalone ................   Passed    0.05 sec
+      Start 530: core.workspace_shutdown_standalone
+51/78 Test #381: cli.mgl_schema_usage ..............................   Passed    0.49 sec
+      Start 468: core.workspace_health_standalone
+52/78 Test #531: core.workspace_journal_lifecycle_standalone .......   Passed    0.09 sec
+53/78 Test #533: core.workspace_disk_fault_standalone ..............   Passed    0.08 sec
+54/78 Test #470: core.workspace_revision_metadata_standalone .......   Passed    0.07 sec
+      Start 467: core.workspace_library_standalone
+      Start 483: core.workspace_history_manifest_standalone
+      Start  48: core.workspace_service_standalone
+55/78 Test  #63: core.workspace_inflight_standalone ................   Passed    0.07 sec
+      Start 472: core.workspace_named_versions_standalone
+56/78 Test #530: core.workspace_shutdown_standalone ................   Passed    0.06 sec
+57/78 Test #468: core.workspace_health_standalone ..................   Passed    0.05 sec
+58/78 Test #103: cli.midi_export_bad_map ...........................   Passed    0.09 sec
+      Start 473: core.workspace_branch_creation_standalone
+      Start  61: core.workspace_receipt_standalone
+      Start  62: core.workspace_intent_standalone
+59/78 Test #483: core.workspace_history_manifest_standalone ........   Passed    0.05 sec
+60/78 Test #467: core.workspace_library_standalone .................   Passed    0.07 sec
+      Start 378: cli.mgl_schema_drift
+      Start 460: core.workspace_plan_bridge_standalone
+61/78 Test  #61: core.workspace_receipt_standalone .................   Passed    0.03 sec
+      Start 463: core.mcp_song_workspace_standalone
+62/78 Test #472: core.workspace_named_versions_standalone ..........   Passed    0.07 sec
+      Start 375: cli.mgl_revision_missing_project
+63/78 Test  #62: core.workspace_intent_standalone ..................   Passed    0.05 sec
+64/78 Test #473: core.workspace_branch_creation_standalone .........   Passed    0.06 sec
+65/78 Test  #48: core.workspace_service_standalone .................   Passed    0.09 sec
+      Start 485: core.workspace_history_integration_planted_loss
+      Start  90: cli.preview_export
+      Start 597: core.composer_history
+66/78 Test #378: cli.mgl_schema_drift ..............................   Passed    0.06 sec
+      Start  46: core.workspace_envelope_standalone
+67/78 Test #463: core.mcp_song_workspace_standalone ................   Passed    0.05 sec
+      Start 462: core.workspace_session_record_standalone
+68/78 Test  #90: cli.preview_export ................................   Passed    0.03 sec
+69/78 Test #485: core.workspace_history_integration_planted_loss ...   Passed    0.04 sec
+      Start 100: cli.midi_export_missing_input
+      Start  99: cli.midi_export_usage
+70/78 Test #460: core.workspace_plan_bridge_standalone .............   Passed    0.09 sec
+71/78 Test #375: cli.mgl_revision_missing_project ..................   Passed    0.07 sec
+72/78 Test  #46: core.workspace_envelope_standalone ................   Passed    0.04 sec
+73/78 Test #462: core.workspace_session_record_standalone ..........   Passed    0.03 sec
+74/78 Test #597: core.composer_history .............................   Passed    0.04 sec
+75/78 Test #100: cli.midi_export_missing_input .....................   Passed    0.02 sec
+76/78 Test  #99: cli.midi_export_usage .............................   Passed    0.01 sec
+77/78 Test #484: core.workspace_history_integration_standalone .....   Passed   13.95 sec
+      Start  50: core.workspace_writer_standalone
+78/78 Test  #50: core.workspace_writer_standalone ..................   Passed    1.55 sec
+
+100% tests passed out of 78
+
+Total Test time (real) =  16.34 sec

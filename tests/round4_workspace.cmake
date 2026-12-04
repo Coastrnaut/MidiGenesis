@@ -24,14 +24,14 @@ endif()
 mg_test_program(mg_core_tests shell_review_hub_check core_standalone/shell_review_hub_check.cpp)
 target_link_libraries(shell_review_hub_check PRIVATE mg_core)
 mg_apply_flags(shell_review_hub_check)
-add_test(NAME core.shell_review_hub COMMAND mg_core_tests shell_review_hub_check "${PROJECT_SOURCE_DIR}/docs/round4/ux/ia-catalogue.json")
+add_test(NAME core.shell_review_hub COMMAND mg_core_tests shell_review_hub_check "${PROJECT_SOURCE_DIR}/docs/lab/engineering/rounds/round4/ux/ia-catalogue.json")
 set_tests_properties(core.shell_review_hub PROPERTIES PASS_REGULAR_EXPRESSION "shell_review_hub_check: OK" TIMEOUT 300)
 
 # MG-601: Settings window table, search and the catalogue's 28 Settings homes (one entry each, in its section).
 mg_test_program(mg_core_tests shell_settings_check core_standalone/shell_settings_check.cpp)
 target_link_libraries(shell_settings_check PRIVATE mg_core)
 mg_apply_flags(shell_settings_check)
-add_test(NAME core.shell_settings COMMAND mg_core_tests shell_settings_check "${PROJECT_SOURCE_DIR}/docs/round4/ux/ia-catalogue.json")
+add_test(NAME core.shell_settings COMMAND mg_core_tests shell_settings_check "${PROJECT_SOURCE_DIR}/docs/lab/engineering/rounds/round4/ux/ia-catalogue.json")
 set_tests_properties(core.shell_settings PROPERTIES PASS_REGULAR_EXPRESSION "shell_settings_check: OK" TIMEOUT 300)
 
 # MG-601: the Settings window in a Studio 2.0 window (offscreen; scripted local detection, no provider contact).
@@ -44,7 +44,7 @@ endif()
 mg_test_program(mg_core_tests shell_levels_check core_standalone/shell_levels_check.cpp)
 target_link_libraries(shell_levels_check PRIVATE mg_core)
 mg_apply_flags(shell_levels_check)
-add_test(NAME core.shell_levels COMMAND mg_core_tests shell_levels_check "${PROJECT_SOURCE_DIR}/docs/round4/ux/ia-catalogue.json")
+add_test(NAME core.shell_levels COMMAND mg_core_tests shell_levels_check "${PROJECT_SOURCE_DIR}/docs/lab/engineering/rounds/round4/ux/ia-catalogue.json")
 set_tests_properties(core.shell_levels PROPERTIES PASS_REGULAR_EXPRESSION "shell_levels_check: OK" TIMEOUT 300)
 
 # MG-602: levels in a Studio 2.0 window per level against the catalogue (offscreen).

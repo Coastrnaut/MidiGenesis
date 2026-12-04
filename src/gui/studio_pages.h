@@ -6,7 +6,7 @@
 // Seam for later Round 4 features:
 // - addToPage(page, dock, area, levels): put an existing, named QDockWidget on a page's default layout (create the dock
 //   with a literal object name in your own file so scripts/ux_gui_inventory.py sees it, and catalogue it in
-//   docs/round4/ux/ia-catalogue.json). The dock stays one widget with one state; other pages hide it unless they list it.
+//   docs/lab/engineering/rounds/round4/ux/ia-catalogue.json). The dock stays one widget with one state; other pages hide it unless they list it.
 // - The Review page's content is the MG-600 Review hub (reviewHub()); its sections are the Review sections:
 //   showReviewSection(id), reviewSection(), reviewSectionIds(). "history" is the History workspace (Ctrl+5), every
 //   other section the Analyze workspace (Ctrl+4 opens the hub's default section, Approvals, when History was in front).

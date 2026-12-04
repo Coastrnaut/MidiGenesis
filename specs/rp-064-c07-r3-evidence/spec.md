@@ -48,6 +48,54 @@ Resolved autonomously with documented defaults (no owner questions asked).
 - Q: Does the work-key spelling mismatch for Gray et al. 1976 (`cs542-20Spr` in the JSON, `cs542-20spr` in the matrix)
   matter? → A: It is reported to the lead for `tools/integrate.py`; the JSON key is not changed by this feature.
 
+### Checklist review 2026-12-03
+
+Recorded while closing the feature. These resolve wording gaps found by the requirements-quality checklist and align
+the spec with what later review rounds did; they do not change what this feature delivered.
+
+- Q (checklist review 2026-12-03): Which statement of the note was stale? → A: The sentence "the analogy is explicit,
+  so the concurrency-lock links are indirect", which read as if every link were indirect while MOODS and SeraEdit were
+  labelled direct. It is kept and followed by the dated clause in the first Clarification above.
+- Q (checklist review 2026-12-03): What are concurrency locks versus policy locks? → A: Concurrency locks (Gray et al.
+  1976, Ellis and Gibbs, Greenberg and Marwood) serialise access by concurrent transactions or users for the duration
+  of an operation; policy or permission locks (the MidiGenesis track, note, chord, bar-region and section locks)
+  freeze units the person chose, for any actor, until unlocked. Links about concurrency locks are indirect (analogy).
+- Q (checklist review 2026-12-03): How is the argument note checked for compliance with the reviewer comment? → A:
+  Sentence by sentence: (1) only counted works are cited as support; (2) the protection cost is attributed to MOODS p.
+  232 (more permissive profiles needed) and SeraEdit's 34/110 to the whole pipeline, not the scope check; (3) the
+  per-role or per-patch versus persistent-lock gap is conceded; (4) at most 4 sentences. The outcome is a `file` line
+  in `lit/search-log-C07.jsonl` with notes "C07-R3 RP-064".
+- Q (checklist review 2026-12-03): How is SC-002 checked? → A: Each sentence of `note` and `argument_note` that
+  qualifies a link (direct, indirect, analogy, partial) is compared with that link's `directness` and with the latest
+  review verdict for its work key; 0 mismatches.
+- Q (checklist review 2026-12-03): Does FR-001's "at least 1 direct link" still hold after later rounds? → A: Review
+  round 4 (`lit/review-round4-C07.json`) judged MOODS (role and symbol-type permissions set by the archivist, not unit
+  locks) and SeraEdit (per-patch scopes) partial for R3, so R3 now has 3 counted links (Gray et al. 1976, Greenberg and
+  Marwood, Ellis and Gibbs) and 0 direct. FR-001 and SC-001 ("2 direct") describe this feature's snapshot; R3 now
+  closes under the umbrella no-direct rule (at least 6 logged queries over 2 or more sources: the 4 RP-064 OpenAlex
+  queries, 2 reviewer queries and the RP-144 red team's 163 screened R3 works), recorded in its whole-reason
+  `no_direct_search` string, as review round 5 confirmed. The cost sentence was rewritten by rounds 3-5 (MOODS lock
+  units hard to define, Pinckard 30 of 144 by analogy, X4 refusal path), governed by those review files.
+- Q (checklist review 2026-12-03): How is the 4-sentence limit counted, and what governs later rounds? → A: A
+  sentence is a text unit ending in '.', '?' or '!' followed by a space or the end of the field; abbreviations (et al.,
+  Sec., e.g.) and decimal points do not end sentences. The limit binds the note as this feature first wrote it (end
+  state "implemented, awaiting re-review"; umbrella `specs/rp-001-evidence-round2` owner-delegated decision). Later
+  independent re-reviews (`lit/review-round3-C07.json`, `lit/review-round4-C07.json`, `lit/review-round5-C07.json`)
+  and the red-team reconciliation (RP-144, `lit/redteam-C07.json`, the reason's `redteam_response`) rewrote the note
+  with the concessions they required; those edits are governed by the review files, not by this feature's success
+  criteria.
+- Q (checklist review 2026-12-03): Where is "counted" read, and how is "unreviewed" observable? → A: Counted status
+  and direct counts are read from `claim-evidence-matrix.csv` (built by the lead's `tools/integrate.py` from the
+  review files); reviewer verdicts in `lit/review-*.json` win over the JSON labels (a link labelled `direct` with
+  verdict `partial` is not counted). A merged item is unreviewed while it carries `revision: 3` and `merged_from` and no
+  later review file lists its work key; the feature itself ends "implemented, awaiting re-review".
+- Q (checklist review 2026-12-03): Which access and privacy rules apply? → A: Lawful open access only (no paywall
+  bypass); the OpenAlex key is read from file at call time and sent only as a bearer header, never printed, logged,
+  written or put in a URL; if OpenAlex returns HTTP 429, no keyless or anonymous OpenAlex call is made: Crossref,
+  DataCite, the arXiv API or Europe PMC are used instead and the 429 is logged in the search log (as happened during the
+  RP-065 reconcile: "OpenAlex budget exhausted"); quotes under 15 words; no git writes and no `.specify/feature.json`
+  edits (the lead commits).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The lock reason's record is internally consistent (Priority: P1)

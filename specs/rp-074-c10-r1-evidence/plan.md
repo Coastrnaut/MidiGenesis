@@ -29,7 +29,8 @@ records for preprints; `pdftotext` for reading the cached PDFs.
 candidate; other reasons byte-identical before and after (compare their JSON dumps);
 `ctest --preset windows-msvc-release -R "^(governance|docs)\."` unaffected (no MG spec, ledger or src change).
 
-**Target Platform**: shared checkout `C:/GIT/MidiGenesis` (shared with engineering).
+**Target Platform**: research worktree `C:/GIT/MidiGenesis/.claude/worktrees/research-paper` (branch
+research/paper; the shared checkout was used before the owner's 2026-12-03 worktree rule).
 
 **Project Type**: research evidence record.
 

@@ -136,3 +136,35 @@ Node replaced by review-round6-C18 node_review.proposed_node_275_words. Code fac
 | Experiments | RQ18 offline arms runnable, not run; '(within pieces)' dropped | handoff.md:57-58; experiments.md:110 (X6 24/24) |
 
 Word count: 275 (wc -w, heading included). Counted links (integrate.py load_reviews/countable in memory, this round's review included): R1 4/3, R2 4/2, R3 4/0, R4 5/4. Counting-field check unchanged: all revision-3 links complete; the same 10 older links (revision < 3) lack source_url but carry access full_text and sha256. quality_gate scan: 0 wording hits.
+
+## Design-file refresh (2026-12-03)
+
+data-model.md refreshed to match delivery: 250 target / 275 hard limit by `wc -w` of the whole node block, and
+the current edge list (depends on C01 proposed; supported by C03, C17; related to C19 proposed; C16 sibling).
+
+## Joining clause (RP-002 FR-002, checklist review 2026-12-03)
+
+| Field | Statement | Source |
+|---|---|---|
+| Warrant | Jointly, R1-R3 give measurable counterparts for palette, motifs and order, and R4 a near-duplicate bound, so each could be checked | `lit/C18.json` revised_claim ("could state ... and check each"; "Only counterparts are measurable in real collections"); C18-R1..R3 revised_text (album spectral similarity, tune-family recurrence, order regularities against shuffles), C18-R4 revised_text ("bounds near-verbatim duplication only") |
+
+Six fields 254 -> 274 words (whitespace tokens of the six bulleted fields with bold labels; heading and Check excluded).
+
+## Edge row refresh (convergence T050, 2026-12-03)
+
+Supersedes the C19 rows above (row "C19 | related to (proposed)" in the edge table and the data-model refresh note).
+
+| Edge | Relation (node Edges) | Source |
+|---|---|---|
+| C19 | relates to (reciprocated; non-inferential, RP-002 edge clarification) | C18.md Edges "relates to C19"; C19.md Edges "related to C13, C18 and C20 (C18, C20 reciprocated)" |
+| C16 | sibling (node wording, unchanged) | C16.md Edges now "relates to ... C18 (tempo)" (RP-133 T052); "sibling" is not an RP-002 label, so relabelling C18 to "relates to C16" is open for the C18 owner |
+
+## Edge relabel C16 (T052, convergence T055, 2026-12-03)
+
+Supersedes the C16 row above ("sibling (node wording, unchanged)").
+
+| Edge | Relation (node Edges) | Source |
+|---|---|---|
+| C16 | relates to (tempo; reciprocated; non-inferential, RP-002 edge clarification) | C18.md Edges "relates to C19, C16 (tempo)"; C16.md Edges "relates to C17 (energy), C18 (tempo)"; argument-map.md non-inferential row "C16 - C18" in the relates-to form |
+
+Word-neutral: six fields 273 by the RP-002 rule before and after.

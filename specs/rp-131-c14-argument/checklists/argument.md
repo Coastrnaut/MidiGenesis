@@ -10,38 +10,38 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are all six fields named and ordered as in argument-map.md and the existing nodes? [Completeness, Spec §FR-002, §Clarifications]
-- [ ] CHK002 Is the source set for every statement (counted or revision-3 C14 links, counterarguments.md C14, X7) fully enumerated? [Completeness, Spec §FR-004]
-- [ ] CHK003 Are the X7 numbers and non-findings that must be stated listed explicitly? [Completeness, Spec §SC-003, §US1]
-- [ ] CHK004 Are the expected edges (C13, C06, C05) and their relations specified? [Completeness, Spec §Clarifications, §SC-004]
+- [x] CHK001 Are all six fields named and ordered as in argument-map.md and the existing nodes? [Completeness, Spec §FR-002, §Clarifications] (Met: FR-002 and Clarification 5 give the house order)
+- [x] CHK002 Is the source set for every statement (counted or revision-3 C14 links, counterarguments.md C14, X7) fully enumerated? [Completeness, Spec §FR-004] (Met: FR-004 enumerates links, counterarguments.md, X7, red-team entries and checked gaps facts (extended in checklist review))
+- [x] CHK003 Are the X7 numbers and non-findings that must be stated listed explicitly? [Completeness, Spec §SC-003, §US1] (Met: SC-003 and US1 scenario 2 list the numbers and non-findings)
+- [x] CHK004 Are the expected edges (C13, C06, C05) and their relations specified? [Completeness, Spec §Clarifications, §SC-004] (Met: Clarification 4 and SC-004; delivered set and C05 drop recorded (checklist review))
 
 ## Requirement Clarity
 
-- [ ] CHK005 Is the conditional wording defined against the excluded readings (many objectives, other scalarizations, better music)? [Clarity, Spec §FR-005]
-- [ ] CHK006 Is "single score" pinned to one fixed weighted sum, matching X7's fixed-profile composite? [Clarity, Spec §Context, §Clarifications]
-- [ ] CHK007 Is the response type to the counterargument (concession on many objectives and X7; rebuttal on scope) stated? [Clarity, Spec §Clarifications]
+- [x] CHK005 Is the conditional wording defined against the excluded readings (many objectives, other scalarizations, better music)? [Clarity, Spec §FR-005] (Met: FR-005 and US1 scenario 3)
+- [x] CHK006 Is "single score" pinned to one fixed weighted sum, matching X7's fixed-profile composite? [Clarity, Spec §Context, §Clarifications] (Met: Context and Clarification 1: one fixed weighted sum, as in X7)
+- [x] CHK007 Is the response type to the counterargument (concession on many objectives and X7; rebuttal on scope) stated? [Clarity, Spec §Clarifications] (Met: Clarification 2: concession on many objectives and X7, rebuttal on scope)
 
 ## Requirement Consistency
 
-- [ ] CHK008 Is the node's treatment of X7 consistent with the round-2 review and `experiments.md` (no benefit shown; ND exclusion at the random rate)? [Consistency, Spec §US1]
-- [ ] CHK009 Are reason statuses used in the warrant consistent with the four evidence specs (counted versus awaiting re-review)? [Consistency, Spec §Context]
-- [ ] CHK010 Is the P5 placement consistent with argument-map.md, and is any correction required to be justified? [Consistency, Spec §US2]
+- [x] CHK008 Is the node's treatment of X7 consistent with the round-2 review and `experiments.md` (no benefit shown; ND exclusion at the random rate)? [Consistency, Spec §US1] (Met: US1 scenario 2 matches experiments.md X7 and the round-2 review)
+- [x] CHK009 Are reason statuses used in the warrant consistent with the four evidence specs (counted versus awaiting re-review)? [Consistency, Spec §Context] (Met: checklist-review Clarification: warrant uses review-counted links; Context statuses are the baseline)
+- [x] CHK010 Is the P5 placement consistent with argument-map.md, and is any correction required to be justified? [Consistency, Spec §US2] (Met: Context and US2: P5 with C10-C13 and C19; corrections need a reason)
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK011 Can the 250-word target and 275-word ceiling be objectively counted? [Measurability, Spec §FR-003, §SC-001]
-- [ ] CHK012 Can "(unreviewed)" marking of revision-3 works be objectively checked? [Measurability, Spec §FR-004]
+- [x] CHK011 Can the 250-word target and 275-word ceiling be objectively counted? [Measurability, Spec §FR-003, §SC-001] (Met: FR-003; amended 2026-12-03, T050: RP-002 rule, six field lines with bold labels, heading, bullet markers, notes and Check excluded, at most 275)
+- [x] CHK012 Can "(unreviewed)" marking of revision-3 works be objectively checked? [Measurability, Spec §FR-004] (Met: checklist-review Clarification: marker present iff no review round counts the link)
 
 ## Edge Case Coverage
 
-- [ ] CHK013 Is behaviour defined when an evidence task narrows a reason further or drops a candidate? [Edge Case, Spec §Edge Cases]
-- [ ] CHK014 Is behaviour defined when merged contrary links strengthen the scalarization objection? [Edge Case, Spec §Edge Cases]
-- [ ] CHK015 Is the statement that X7 did not test R3 (diversity filter) or R4 (unknown values) required? [Coverage, Spec §Edge Cases]
+- [x] CHK013 Is behaviour defined when an evidence task narrows a reason further or drops a candidate? [Edge Case, Spec §Edge Cases] (Met: Edge Cases: narrowed wording used; dropped candidates never cited (FR-004))
+- [x] CHK014 Is behaviour defined when merged contrary links strengthen the scalarization objection? [Edge Case, Spec §Edge Cases] (Met: Edge Cases: concede in the counterargument field)
+- [x] CHK015 Is the statement that X7 did not test R3 (diversity filter) or R4 (unknown values) required? [Coverage, Spec §Edge Cases] (Met: Edge Cases: X7 did not test R3 or R4)
 
 ## Write Scope and Dependencies
 
-- [ ] CHK016 Is the write scope limited to the new node file, excluding argument-map.md, counterarguments.md, lit/C14.json and the manuscript? [Completeness, Spec §FR-001]
-- [ ] CHK017 Is the dependency on RP-090..RP-093 completing first, and the lead's adversarial check, documented? [Dependency, Spec §Assumptions]
+- [x] CHK016 Is the write scope limited to the new node file, excluding argument-map.md, counterarguments.md, lit/C14.json and the manuscript? [Completeness, Spec §FR-001] (Met: FR-001)
+- [x] CHK017 Is the dependency on RP-090..RP-093 completing first, and the lead's adversarial check, documented? [Dependency, Spec §Assumptions] (Met: Assumptions)
 
 ## Notes
 
