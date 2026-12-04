@@ -36,6 +36,7 @@ option(MIDIGENESIS_WARNINGS_AS_ERRORS "Treat compiler warnings as errors" ON)
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
 include(MidiGenesisCompilerFlags)
 include(MidiGenesisCompilerCache)
+include(MidiGenesisRepoCheck)
 
 if(MIDIGENESIS_BUILD_QT)
     include(MidiGenesisQt)
@@ -50,6 +51,8 @@ add_executable(sample_extension plugins/sample_extension/sample_extension.cpp)
 mg_apply_flags(sample_extension)
 
 if(MIDIGENESIS_BUILD_TESTS)
+    # MG-836: development tools (mg_repo_check), never installed; tests register checks with mg_add_repo_check.
+    add_subdirectory(tools)
     add_subdirectory(tests)
 endif()
 

@@ -166,6 +166,7 @@ public:
     mg::ai::ProviderCapabilities capabilities() const override { return inner_.capabilities(); }
     mg::ai::StructuredResponse send(const mg::ai::StructuredRequest& req) override;  // never throws
     void cancel() override { inner_.cancel(); }
+    void resetCancel() override { inner_.resetCancel(); }  // MG-832
     const std::optional<ProviderAttemptId>& lastAttempt() const { return last_; }
     const BudgetBinding& binding() const { return binding_; }
     // MG-494: the worst-case reservation this layer would make for `req` (same binding, prices and estimate).
