@@ -1,6 +1,6 @@
 Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-7/build/windows-msvc
-  Test #88: core.r6_lock_by_track_id
-  Test #89: core.r6_lock_duplicate_names
-  Test #90: core.r6_lock_id_migration
+  Test #90: core.r6_lock_by_track_id
+  Test #91: core.r6_lock_duplicate_names
+  Test #92: core.r6_lock_id_migration
 
 Total Tests: 3
