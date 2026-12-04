@@ -80,7 +80,9 @@ std::string engineRepairHint(const Json& plan, const EngineCatalog& catalog);
 // MG-634: presetNote announces how the algorithmic planner chose its preset from the prompt (never a silent fallback).
 // MG-064 fix (RP-164 X8): keyNote announces the key the algorithmic planner used: the stated key, or "key not stated;
 // using <key> (default of preset <id>)" when the prompt names none (never a silent default).
-struct FallbackReport { bool usedProvider = false; std::string note; RetryReport retries; std::string presetNote; std::string keyNote; };
+// MG-064 tempo fix (RP-164 X8): tempoNote likewise announces the tempo: the stated tempo, or "tempo not stated; using
+// <n> BPM (default of preset <id>)".
+struct FallbackReport { bool usedProvider = false; std::string note; RetryReport retries; std::string presetNote; std::string keyNote; std::string tempoNote; };
 struct ConstraintSet;
 Result<SongPlan> planWithFallback(PlanProvider* provider, const std::string& prompt, int maxAttempts, std::uint64_t seed, FallbackReport* report = nullptr);
 
@@ -107,6 +109,30 @@ struct KeyResolution {
     std::string matched;       // the prompt text that stated the key ("" when none)
     std::string announcement;  // "key E major (stated "in E")" or "key not stated in the prompt" (completed by the planner)
 };
+// Tempo grammar (MG-064 fix after research RP-164 X8, 2026-12-03). A stated tempo is a number with a 2- or 3-digit
+// integer part (optional decimals) that does not continue a longer number or word ("1200 bpm", "a1990 bpm" state
+// none), written with a unit or after a tempo word (case-insensitive):
+//   unit after:   "120 bpm", "120BPM", "120-bpm", "~100 bpm", "92 beats per minute", "92 beats a minute";
+//   word before:  "tempo 140", "tempo: 140", "tempo of 140", "a tempo of about 140", "bpm 92", "BPM: 128" (the number
+//                 must end the word: "tempo 12/8", "tempo 120s" state none);
+//   range:        "90-100 bpm", "90 - 100 bpm", "90–100 bpm", "90 to 100 BPM", "tempo 90-100": the midpoint (95; 92.5
+//                 for "90-95 bpm") when the first bound is lower than the second.
+// The first stated tempo wins; a different later one is reported as a conflict. Tempo words ("slow", "fast",
+// "upbeat") are not read: no word-to-BPM mapping exists, so they state no tempo; genre words such as "downtempo"
+// choose a preset whose default tempo is then announced. Numbers without a unit or tempo word ("808", "1990s",
+// "track 12") are never a tempo. The planner clamps a stated tempo to 40-200 BPM and says so.
+// Round1 keeps the historical regex ("<2-3 digits> bpm", read as the last 2-3 digits of a longer number and the upper
+// bound of a range); the MG-286 comparative benchmark pins it so its committed report stays reproducible. Every
+// single tempo Round1 reads from a number that starts a word, Current reads identically (tested).
+enum class PromptTempoGrammar { Round1, Current };
+struct StatedTempo { double bpm = 0; std::size_t offset = 0; std::string text; bool range = false; };
+std::vector<StatedTempo> statedTemposInPrompt(const std::string& prompt, PromptTempoGrammar grammar = PromptTempoGrammar::Current);
+std::string formatBpm(double bpm);  // "92", "92.5"
+struct TempoResolution {
+    bool stated = false;
+    std::string matched;  // the prompt text that stated the tempo ("" when none)
+    bool range = false;   // the tempo is the midpoint of a stated range
+};
 struct ConstraintSet {
     std::optional<std::string> genre;
     std::optional<double> tempo;
@@ -121,11 +147,17 @@ struct ConstraintSet {
     std::vector<std::string> explicitChoices;
     gen::PresetResolution presetResolution;  // MG-634: how the prompt's genre words resolved (genre unset on fallback)
     KeyResolution keyResolution;             // MG-064 fix: whether the prompt stated the key (never a silent default)
+    TempoResolution tempoResolution;         // MG-064 tempo fix: whether the prompt stated the tempo (never silent)
 };
-ConstraintSet compilePrompt(const std::string& prompt, PromptKeyGrammar grammar = PromptKeyGrammar::Current);
+ConstraintSet compilePrompt(const std::string& prompt, PromptKeyGrammar grammar = PromptKeyGrammar::Current,
+                            PromptTempoGrammar tempoGrammar = PromptTempoGrammar::Current);
 // The announced key line for a plan made from c: "prompt key: E major (stated "in E")" or
 // "notice: key not stated; using D minor (default of preset progressive_trance)".
 std::string keyAnnouncement(const ConstraintSet& c, const KeySignature& used, const std::string& preset);
+// The announced tempo line: "prompt tempo: 92 BPM (stated "92 bpm")", "prompt tempo: 95 BPM (stated "90-100 bpm",
+// midpoint of the range)", "prompt tempo: 200 BPM (stated "250 bpm", clamped to 40-200 BPM)" or
+// "notice: tempo not stated; using 128 BPM (default of preset progressive_trance)".
+std::string tempoAnnouncement(const ConstraintSet& c, double used, const std::string& preset);
 
 // ---------------- MG-065 hierarchical planner ----------------
 Result<SongPlan> planFromConstraints(const ConstraintSet& c, std::uint64_t seed);  // algorithmic, deterministic

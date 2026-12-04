@@ -171,6 +171,14 @@ target_link_libraries(prompt_key_check PRIVATE mg_core)
 mg_apply_flags(prompt_key_check)
 add_test(NAME core.prompt_key COMMAND mg_core_tests prompt_key_check "${PROJECT_SOURCE_DIR}")
 set_tests_properties(core.prompt_key PROPERTIES PASS_REGULAR_EXPRESSION "prompt_key_check: OK")
+# MG-064 tempo fix (research RP-164 X8): the prompt compiler reads stated tempi in every documented phrasing (units,
+# "tempo N", ranges -> midpoint), refuses years/"808"/track numbers, announces the default tempo, and keeps every tempo
+# the Round 1 grammar read from a whole number.
+mg_test_program(mg_core_tests prompt_tempo_check core_standalone/prompt_tempo_check.cpp)
+target_link_libraries(prompt_tempo_check PRIVATE mg_core)
+mg_apply_flags(prompt_tempo_check)
+add_test(NAME core.prompt_tempo COMMAND mg_core_tests prompt_tempo_check "${PROJECT_SOURCE_DIR}")
+set_tests_properties(core.prompt_tempo PROPERTIES PASS_REGULAR_EXPRESSION "prompt_tempo_check: OK")
 # MG-622 measuring tool (evidence, not a test): cookbook-style lead sweep with guards on and off.
 mg_test_program(mg_core_tests melody_guard_sweep tools/melody_guard_sweep.cpp)
 target_link_libraries(melody_guard_sweep PRIVATE mg_core)
@@ -1670,6 +1678,15 @@ add_test(NAME cli.prompt_key_flat COMMAND midigenesis generate --prompt "Funky c
 set_tests_properties(cli.prompt_key_flat PROPERTIES PASS_REGULAR_EXPRESSION "prompt key: Bb minor [(]stated \"in B-flat minor\"[)]")
 add_test(NAME cli.prompt_key_default COMMAND midigenesis generate --prompt "a song in a dark mood" --seed 1 --out "${MG_CLI_OUT}/prompt_key_default.mid")
 set_tests_properties(cli.prompt_key_default PROPERTIES PASS_REGULAR_EXPRESSION "notice: key not stated; using [A-G][#b]? [a-z]+ [(]default of preset progressive_trance[)]")
+# MG-064 tempo fix (research RP-164 X8): generate reads a stated tempo and a range, and announces the default tempo.
+add_test(NAME cli.prompt_tempo_stated COMMAND midigenesis generate --prompt "Lazy late-night jazz trio feel in F at 92 beats per minute" --seed 2026 --out "${MG_CLI_OUT}/prompt_tempo_stated.mid")
+set_tests_properties(cli.prompt_tempo_stated PROPERTIES PASS_REGULAR_EXPRESSION "prompt tempo: 92 BPM [(]stated \"92 beats per minute\"[)]")
+add_test(NAME cli.prompt_tempo_range COMMAND midigenesis generate --prompt "house groove in A minor, 120-128 bpm" --seed 2026 --out "${MG_CLI_OUT}/prompt_tempo_range.mid")
+set_tests_properties(cli.prompt_tempo_range PROPERTIES PASS_REGULAR_EXPRESSION "prompt tempo: 124 BPM [(]stated \"120-128 bpm\", midpoint of the range[)]")
+add_test(NAME cli.prompt_tempo_default COMMAND midigenesis generate --prompt "a song in a dark mood" --seed 1 --out "${MG_CLI_OUT}/prompt_tempo_default.mid")
+set_tests_properties(cli.prompt_tempo_default PROPERTIES PASS_REGULAR_EXPRESSION "notice: tempo not stated; using [0-9]+ BPM [(]default of preset progressive_trance[)]")
+add_test(NAME cli.prompt_tempo_override COMMAND midigenesis generate --prompt "house groove at 124 bpm" --tempo 100 --seed 1 --out "${MG_CLI_OUT}/prompt_tempo_override.mid")
+set_tests_properties(cli.prompt_tempo_override PROPERTIES PASS_REGULAR_EXPRESSION "prompt tempo: 124 BPM overridden by --tempo 100")
 add_test(NAME cli.analyze_profile_setup COMMAND midigenesis generate --preset house --seed 1 --out "${MG_CLI_OUT}/house.mid" --project "${MG_CLI_OUT}/house.mgproj")
 set_tests_properties(cli.analyze_profile_setup PROPERTIES FIXTURES_SETUP cli_house)
 add_test(NAME cli.analyze_profile_project COMMAND midigenesis analyze "${MG_CLI_OUT}/house.mgproj")
