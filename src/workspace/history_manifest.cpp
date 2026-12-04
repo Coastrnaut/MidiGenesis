@@ -7,6 +7,7 @@
 
 #include "midigenesis/core/project.h"
 #include "midigenesis/workspace/revision_graph.h"
+#include "midigenesis/workspace/revision_provenance.h"
 
 namespace mg::ws {
 namespace {
@@ -50,6 +51,9 @@ Json bodyJson(const HistoryManifest& m) {
         o["locks"] = Json(r.locks);
         o["author"] = Json(r.author);
         if (!r.engine.empty()) o["engine"] = Json(r.engine);  // absent = unknown, so older descriptions keep their digest
+        if (r.compiler != kUnknownProvenance) o["compiler"] = Json(r.compiler);  // MG-645, absent = unknown
+        if (r.fpMode != kUnknownProvenance) o["fp_mode"] = Json(r.fpMode);
+        if (r.buildType != kUnknownProvenance) o["build_type"] = Json(r.buildType);
         revisions.push(std::move(o));
     }
     j["revisions"] = revisions;
@@ -88,7 +92,7 @@ Result<HistoryManifest> buildHistoryManifest(StoreReader& rd) {
     for (const auto& r : graph.value().records()) {
         HistoryRevisionEntry e{r.id.str(), r.sequence, r.branch.str(), {}, r.envelopeHash, r.scoreHash,
                                r.planHash.value_or(std::string()), r.constraintHash, r.lockHash, r.author,
-                               r.engineVersion.value_or(std::string())};
+                               r.engineVersion.value_or(std::string()), r.buildCompiler, r.buildFpMode, r.buildType};
         for (const auto& p : r.parents) e.parents.push_back(p.str());
         objects.insert({r.envelopeHash, r.scoreHash, r.constraintHash, r.lockHash});
         if (r.planHash) objects.insert(*r.planHash);
@@ -158,9 +162,16 @@ Result<HistoryManifest> historyManifestFromJson(const Json& j) {
         if (!r.isObject() || !r["id"].isString() || !r["sequence"].isInt() || r["sequence"].asInt() < 1 || !r["parents"].isArray() ||
             (r.contains("engine") && (!r["engine"].isString() || r["engine"].asString().empty())))
             return bad("revision");
+        for (const char* k : {"compiler", "fp_mode", "build_type"})  // MG-645: present = a known 1..64 byte value
+            if (r.contains(k) && (!r[k].isString() || r[k].asString().empty() || r[k].asString().size() > kMaxProvenanceBytes ||
+                                  r[k].asString() == kUnknownProvenance))
+                return bad("revision");
         HistoryRevisionEntry e{r["id"].asString(), static_cast<std::uint64_t>(r["sequence"].asInt()), r["branch"].asString(), {},
                                r["envelope"].asString(), r["score"].asString(), r["plan"].asString(), r["constraints"].asString(),
-                               r["locks"].asString(), r["author"].asString(), r["engine"].asString()};
+                               r["locks"].asString(), r["author"].asString(), r["engine"].asString(),
+                               r.contains("compiler") ? r["compiler"].asString() : std::string(kUnknownProvenance),
+                               r.contains("fp_mode") ? r["fp_mode"].asString() : std::string(kUnknownProvenance),
+                               r.contains("build_type") ? r["build_type"].asString() : std::string(kUnknownProvenance)};
         for (const auto& p : r["parents"].asArray()) {
             if (!p.isString()) return bad("parent");
             e.parents.push_back(p.asString());
