@@ -25,6 +25,7 @@ same equivalence. `ledger.py` stays the live tool until the cutover feature R6-2
 
 - Q: Why byte-identical? → A: Every gate, agent and generated report reads the ledger; any formatting change would create diffs and merge conflicts across all slots (FR-002, FR-003, SC-001).
 - Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound connections, 0 USD (FR-011).
+- Q: Which line ending does `mg_ledger` write when it saves a ledger? → A: The input file's convention (LF stays LF, CRLF stays CRLF); `ledger.py` writes the platform newline, so the history holds both forms (FR-003; reversible lead decision).
 
 ## User Scenarios & Testing *(mandatory)*
 
