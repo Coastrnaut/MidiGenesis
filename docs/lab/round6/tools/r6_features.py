@@ -54,19 +54,53 @@ FIX = "frozen R6-004 sets (24 briefs, seed family 20261203; 24 independent MGL s
 # One source for every sentence that several features, the plan and the conventions must state word for word.
 ENG = "docs/lab/engineering/rounds/round6"  # engineering outputs: results/, evidence-build.json, id-map.json, ...
 AUTOCREATOR = "docs/lab/engineering/autocreator.md"
-EVIDENCE_ROOT = "out/r6-evidence/<commit>"
+MAIN = "{main}"  # placeholder for the main checkout (preamble P1), where the shared gitignored outputs live (RP-171 F4)
+EVIDENCE_ROOT = MAIN + "/out/r6-evidence/<commit>"
+HOLDOUT_DIR = MAIN + "/out/r6-holdout/"
+# The runner and the freeze identify a tree by its `midigenesis --version --json` (R6-003), RP-171 F2.
+TREE_CHECK = ("the `--version --json` of every CLI it calls in that tree (midigenesis, midigenesis_ws and "
+              "midigenesis_ws_mcp through R6-003, midigenesis_studio_core through R6-061): source commit, compiler "
+              "full version, /fp mode, build type and Qt flag, each equal to the tree's record")
+# Field labels of every experiments-r6.md entry; build_proposal.FIELDS must list exactly these (RP-171 F14).
+ENTRY_FIELD_LABELS = ["Research question", "Claims and reasons", "Evidence weight", "Claim family (Holm)",
+                      "Claim reasons it may move", "Features", "Design (arms, baselines, ablations)",
+                      "Build configuration per arm", "Units, sample size and power or precision", "Primary metric",
+                      "Secondary metrics", "Analysis plan", "Methods (R6-127 ids)", "Fallback method",
+                      "Support predicate", "Stopping rule", "Exclusion rules", "Seeds and pinning", "Cost class",
+                      "Falsifier", "Back to the paper if supported", "Back to the paper if null",
+                      "Back to the paper if contrary"]
+ENTRY_FORM = "%d-field" % len(ENTRY_FIELD_LABELS)
+KEY_PARSER_OWNER = "R6-246"
+PROCESS_TOOLING = "R6-250"  # RP-167 process tooling, same early batch as the goldens feature
+GOLDENS = "R6-249"  # stable goldens (RP-170); precedes every build feature that edits tests (RP-171 extra scope)
+# Studio steps of experiments that RP-169 found without a named command (U2-U7); each fragment must appear in the
+# text of a build feature in the experiment feature's predecessor closure (validator) and is rendered into the plan.
+STUDIO_STEPS = {
+    "E04": ["studio lab plant", "studio lab detect"], "E07": ["studio reproduce"],
+    "E10": ["midigenesis campaign ... --guard on|off"], "E11": ["studio lab rank"], "E13": ["studio audit export"],
+    "E17": ["studio reproduce --engine-mode boundary-aware", "studio analyze"], "E31": ["studio lab detect"],
+    "E32": ["studio lab plant"], "E43": ["studio lab plant"], "E47": ["studio lab plant"], "E51": ["studio lab plant"],
+}  # merges fix/r5-prompt-key-parser before the freeze (RP-171 F1)
 # Named build configurations of the evidence build; every experiment entry declares one per arm.
 CONFIGS = {
-    "release": "windows-msvc-release preset (midigenesis_ws, midigenesis, midigenesis_ws_mcp)",
-    "core-release": "windows-msvc-core-release preset (Qt-free core tree; studio commands through midigenesis_studio_core)",
-    "fp-fast-probe": "windows-msvc-release preset configured with /fp:fast added to the MSVC compile flags (the E01 "
-                     "ablation tree; never used by any other arm)",
+    "release": ("windows-msvc-release (configure `cmake --preset windows-msvc -B <tree>`, build `cmake --build <tree> "
+                "--config Release`; midigenesis_ws, midigenesis, midigenesis_ws_mcp)"),
+    "core-release": ("windows-msvc-core-release (configure `cmake --preset windows-msvc-core -B <tree>`, build "
+                     "`cmake --build <tree> --config Release`; Qt-free core tree; studio commands through "
+                     "midigenesis_studio_core)"),
+    "fp-fast-probe": ("windows-msvc-release with /fp:fast (configure `cmake --preset windows-msvc -B <tree>` in a "
+                      "fresh directory with the environment variable CXXFLAGS=/fp:fast, which CMake appends to the "
+                      "default flags at the first configure; build as release; the build presets cannot be used "
+                      "because release and fp-fast-probe share the configure preset's binaryDir; the E01 ablation "
+                      "tree; never used by any other arm)"),
 }
 BACKING_RULE = ("A claim reason counts as newly backed only through a `contrast` entry with a claim family that lists "
                 "the reason in its moves and whose support predicate holds on the Holm-adjusted p")
 HOLM_M = ("Holm's m is the preregistered number of members: a member that ended not_run or not_estimable counts with "
           "p = 1 and is named")
-HOLM_ROUND = ("Any round-level statement (such as at least ten reasons newly backed) uses Holm across all registered "
+# Frozen round-level threshold (lead, after RP-175); the same text everywhere it appears (validator rule).
+ROUND_THRESHOLD = ("at least six reasons newly backed (RP-175 expects about 6-8 non-trivial primaries to pass)")
+HOLM_ROUND = ("Any round-level statement (the frozen round-level threshold: " + ROUND_THRESHOLD + ") uses Holm across all registered "
               "primaries (m = the number of registered primaries with a claim family); the per-reason families stay "
               "as they are")
 REUSE_KEY = ("entry sha256, evidence source commit, preset, compiler full version, seeds, fixture-set hash, the commit "
@@ -75,10 +109,11 @@ REUSE_KEY = ("entry sha256, evidence source commit, preset, compiler full versio
 KEY_PARSER = ("two prompt-parser branches are explicit pre-freeze inputs: fix/r5-prompt-key-parser (commit 0770f7e8: "
               "30/30 tuning prompts parse a key instead of 18/30, a bare tonic is major unless m or min follows, an "
               "unstated key prints the notice 'key not stated; using <key> (default of preset X)'; the MG-286 "
-              "benchmark stays pinned to PromptKeyGrammar::Round1) is merged into main before the freeze, and "
+              "benchmark stays pinned to PromptKeyGrammar::Round1) is merged into main before the freeze by " + KEY_PARSER_OWNER + ", and "
               "fix/r5-prompt-tempo-parser (tempo parsing with an announced default) is either merged into main or "
               "excluded; evidence-build.json records `prompt_key_parser_fix: merged` with its merge commit and "
-              "`prompt_tempo_parser_fix: merged` or `excluded` with the commit checked, and the freeze refuses while "
+              "`prompt_tempo_parser_fix: merged` or `excluded` with the commit checked (copied from " + ENG + "/parser-inputs.json "
+              "of " + KEY_PARSER_OWNER + "), and the freeze refuses while "
               "either branch is neither merged nor excluded")
 PTEXT_GRAMMAR = ("The parser-only P-text proxy runs under the prompt grammar of the evidence build (key-parser fix "
                  "merged; tempo-parser fix as evidence-build.json records it), never PromptKeyGrammar::Round1, and the "
@@ -102,10 +137,10 @@ F(1, "Round 6 tooling bootstrap", "A", ["MG-643"], "T1", "research-only", "offli
 
 F(2, "Preregistered experiment runner", "A", [R + "001", R + "003", R + "061"], "T1", "build", "offline", ["C20-R3"], [],
   ["scripts/r6/", "tests/r6/runner/", "docs/lab/engineering/rounds/round6/claim-table-rules.md"],
-  "One runner for every Round 6 experiment: reads the frozen entry E-NN from docs/lab/round6/experiments-r6.md, refuses to start when the entry's sha256 differs from the registered hash, writes a run manifest (entry hash, evidence source commit, preset, compiler full version and flags, engine version, seeds, fixture-set hash, start and end UTC; binary sha256 recorded as informational only), an attempt log with every exclusion and exit code, a deviation log, and a result file with the primary metric, interval, minimum detectable effect and an explicit `outcome: support|null|contrary|not_estimable|not_run`; `not_estimable` (the data the primary needs do not exist or a declared data gate was not met, for example no recorded responses for an arm; the source census of the recorded-plan corpus loader is the reason) and `not_run` (the runner refused to run the analysis, with a reason code such as `not_run: method_not_validated`, or an optional entry was not run) carry a reason and are never rendered as null or as 'not distinguished'. Before a confirmatory run (an entry whose primary is an inferential test, not a census) the runner checks every statistical method the entry names against the validated-methods list scripts/r6/stats/validated_methods.json, which the statistics-library validation feature (R6-127: unit tests against published reference values plus one cluster-bootstrap coverage simulation) writes; a method that is absent or marked failed is refused (`not_run: method_not_validated`, with the method named) and the entry's pre-named fallback method is used only as a logged deviation; censuses skip the check. The runner records each entry's `weight`, `family`, `moves`, `methods`, `fallback` and `support_rule` in the manifest and the raw p of each inferential primary only: it never computes Holm (Holm is computed once, in the evidence pack R6-090, over each family's preregistered members, so no recorded outcome flips when another entry finishes; " + HOLM_M + "). Evidence build: the runner takes `--bin-root " + EVIDENCE_ROOT + "` (the tree R6-230 built from a detached worktree at the freeze commit, with one subdirectory per named configuration: release, core-release, fp-fast-probe) and, before a registered run (not a dry or mock run), runs each binary it will call with `--version --json` and refuses the run as `not_run: wrong_build` unless source commit, preset (configuration) and compiler version equal the R6-230 record in " + ENG + "/evidence-build.json (never matched on binary sha256); each arm uses the configuration its entry declares. Claim-table rules: this feature freezes docs/lab/engineering/rounds/round6/claim-table-rules.md (sha256 recorded in the runner's frozen file before any registered run): the support threshold per entry is its `support_rule`; per reason, `newly backed` needs at least one contrast entry with that family whose rule holds on the Holm-adjusted p and no contrast entry of that family whose outcome is contrary; any contrary outcome gives `measured: contrary`; only null outcomes give `measured: null`; census, check, by_construction and reanalysis entries never change a status; the round-level threshold (at least ten reasons newly backed) is frozen in the same file with its multiplicity rule: " + HOLM_ROUND + "; " + HOLM_M + "; the runner refuses a registered run while the rules file is missing or its hash differs. The runner records compiler full version and flags from R6-003's `midigenesis --version --json`",
+  "One runner for every Round 6 experiment: reads the frozen entry E-NN from docs/lab/round6/experiments-r6.md, refuses to start when the entry's sha256 differs from the registered hash, writes a run manifest (entry hash, evidence source commit, preset, compiler full version and flags, engine version, seeds, fixture-set hash, start and end UTC; binary sha256 recorded as informational only), an attempt log with every exclusion and exit code, a deviation log, and a result file with the primary metric, interval, minimum detectable effect and an explicit `outcome: support|null|contrary|not_estimable|not_run`; `not_estimable` (the data the primary needs do not exist or a declared data gate was not met, for example no recorded responses for an arm; the source census of the recorded-plan corpus loader is the reason) and `not_run` (the runner refused to run the analysis, with a reason code such as `not_run: method_not_validated`, or an optional entry was not run) carry a reason and are never rendered as null or as 'not distinguished'. Before a confirmatory run (an entry whose primary is an inferential test, not a census) the runner checks every statistical method the entry names against the validated-methods list scripts/r6/stats/validated_methods.json, which the statistics-library validation feature (R6-127: unit tests against published reference values plus one cluster-bootstrap coverage simulation) writes; a method that is absent or marked failed is refused (`not_run: method_not_validated`, with the method named) and the entry's pre-named fallback method is used only as a logged deviation; censuses skip the check. The runner records each entry's `weight`, `family`, `moves`, `methods`, `fallback` and `support_rule` in the manifest and the raw p of each inferential primary only: it never computes Holm (Holm is computed once, in the evidence pack R6-090, over each family's preregistered members, so no recorded outcome flips when another entry finishes; " + HOLM_M + "). Evidence build: the runner takes `--bin-root " + EVIDENCE_ROOT + "` (the tree R6-230 built from a detached worktree at the freeze commit, with one subdirectory per named configuration: release, core-release, fp-fast-probe) and, before a registered run (not a dry or mock run), runs " + TREE_CHECK + " and refuses the run as `not_run: wrong_build` unless source commit, configuration (build type, /fp mode, Qt flag) and compiler version equal the R6-230 record in " + ENG + "/evidence-build.json (never matched on binary sha256); each arm uses the configuration its entry declares. Claim-table rules: this feature freezes docs/lab/engineering/rounds/round6/claim-table-rules.md (sha256 recorded in the runner's frozen file before any registered run): the support threshold per entry is its `support_rule`; per reason, `newly backed` needs at least one contrast entry with that family whose rule holds on the Holm-adjusted p and no contrast entry of that family whose outcome is contrary; any contrary outcome gives `measured: contrary`; only null outcomes give `measured: null`; census, check, by_construction and reanalysis entries never change a status; the round-level threshold (" + ROUND_THRESHOLD + ") is frozen in the same file with its multiplicity rule: " + HOLM_ROUND + "; " + HOLM_M + "; the runner refuses a registered run while the rules file is missing or its hash differs. The runner records compiler full version and flags from R6-003's `midigenesis --version --json`",
   ["governance.r6_runner", "governance.r6_runner_method_gate", "governance.r6_runner_raw_p_only", "governance.r6_runner_wrong_build", "governance.r6_runner_bin_root", "governance.r6_claim_table_rules_frozen", "governance.r6_runner_refuses_changed_hash", "governance.r6_runner_null_report",
    "governance.r6_stats_parity", "core.r6_stats_parity_reference"],
-  "Runner refuses a changed entry hash; manifests carry all listed fields; a planted null fixture produces outcome=null with the MDE stated; a planted no-data fixture produces outcome=not_estimable with its reason and never the null wording;  a planted confirmatory entry naming a method absent from validated_methods.json is refused as `not_run: method_not_validated` with the method named; the result file of a planted inferential entry holds its raw p and no Holm-adjusted value; a planted registered run on binaries from another source commit is refused as `not_run: wrong_build`; a `--bin-root` whose binaries report another commit, preset or compiler version through `--version --json` is refused the same way; a registered run without the frozen claim-table-rules.md is refused; the Python statistics equal the paired_stats.h values on the shared parity fixtures; tests named here pass",
+  "Runner refuses a changed entry hash; manifests carry all listed fields; a planted null fixture produces outcome=null with the MDE stated; a planted no-data fixture produces outcome=not_estimable with its reason and never the null wording;  a planted confirmatory entry naming a method absent from validated_methods.json is refused as `not_run: method_not_validated` with the method named; the result file of a planted inferential entry holds its raw p and no Holm-adjusted value; a planted registered run on binaries from another source commit is refused as `not_run: wrong_build`; a `--bin-root` whose tree's `midigenesis --version --json` reports another commit, configuration or compiler version is refused the same way; a registered run without the frozen claim-table-rules.md is refused; the Python statistics equal the paired_stats.h values on the shared parity fixtures; tests named here pass",
   ["scripts/r6/run_experiment.py", "tests/r6/runner/fixtures/", ".autonomy/evidence/<MG>/runner-selftest.json"],
   "Behaviour: every Round 6 run is reproducible from its manifest and cannot silently change its analysis after data are seen.",
   "The runner accepts a modified entry, or a result file lacks outcome, interval or MDE.",
@@ -118,10 +153,10 @@ F(2, "Preregistered experiment runner", "A", [R + "001", R + "003", R + "061"], 
 
 F(3, "Build provenance in manifests and per-revision engine version", "A", [R + "001"], "T6", "build", "offline",
   ["C19-R1", "C20-R1"], [],
-  ["src/workspace/revision_provenance.cpp", "include/midigenesis/workspace/revision_provenance.h", "src/cli/version_cli.cpp", "src/CMakeLists.txt"],
-  "Record compiler full version, /fp mode, build type and engine version on every committed workspace revision (not only per workspace) and print them from `midigenesis --version --json`; every reproduce and export manifest carries them. `midigenesis` lists its sources explicitly (`add_executable(midigenesis cli/main.cpp cli/mgl_cli.cpp cli/judge_cli.cpp cli/listen_cli.cpp)` in src/CMakeLists.txt), so this feature appends src/cli/version_cli.cpp to that list; the existing link check (`midigenesis` links exactly mg_core) stays unchanged",
+  ["src/workspace/revision_provenance.cpp", "include/midigenesis/workspace/revision_provenance.h", "src/cli/version_cli.cpp", "src/CMakeLists.txt", "src/cli_ws/main.cpp", "src/cli_ws/mcp_main.cpp"],
+  "Record compiler full version, /fp mode, build type and engine version on every committed workspace revision (not only per workspace) and print them, together with the source commit (captured at configure time with `git rev-parse HEAD`, suffixed `-dirty` for a modified tree and `unknown` outside git; evidence builds configure fresh, so it is exact there) and the Qt flag (MIDIGENESIS_BUILD_QT), from `--version --json` of every CLI that the R6-002 runner and the R6-230 `--bin-root` check call (midigenesis, midigenesis_ws and midigenesis_ws_mcp here, through one Qt-free helper; R6-061 gives midigenesis_studio_core the same flag with the same helper; RP-169); every reproduce and export manifest carries them. `midigenesis` lists its sources explicitly (`add_executable(midigenesis cli/main.cpp cli/mgl_cli.cpp cli/judge_cli.cpp cli/listen_cli.cpp)` in src/CMakeLists.txt), so this feature appends src/cli/version_cli.cpp to that list; the existing link check (`midigenesis` links exactly mg_core) stays unchanged",
   ["core.r6_revision_provenance", "cli.r6_version_json"],
-  "Each new revision stores compiler, /fp, build type and engine version; old revisions read as `unknown` without migration errors; `--version --json` prints the four fields",
+  "Each new revision stores compiler, /fp, build type and engine version; old revisions read as `unknown` without migration errors; `midigenesis --version --json`, `midigenesis_ws --version --json` and `midigenesis_ws_mcp --version --json` print the same four fields plus the source commit and the Qt flag; a tree configured with uncommitted changes reports the `-dirty` commit",
   ["fixture project with revisions from two builds", "cli.r6_version_json output"],
   "Behaviour: a result can name the build that made each revision (C19-R1, C20-R1).",
   "Any revision written after the change lacks a field, or a pre-change project fails to open.",
@@ -134,7 +169,7 @@ F(4, "Frozen brief and fixture sets", "A", [R + "001", R + "245"], "T1", "resear
   ["tests/fixtures/r6/"],
   "Create the frozen inputs every experiment uses: 24 prose briefs from the seed family 20261203 (8 genres x 3 stacked-constraint levels, paraphrased, not the X2 template), 24 independent MGL songs written for the project (no copied music, no artist imitation), the planted-transform seed list, and a manifest with sha256 per file and for the set. Authorship is declared: the songs and briefs are written by a Claude Code agent session, so they are LLM-written plans; the manifest records the session's model id and date, and every entry that uses them says so. A second, independent fixture set (M9, the sealed holdout) is not written here: the sealed holdout authoring feature R6-245 (a fresh agent without access to the instruments) writes its 12 briefs and 12 MGL songs and commits only tests/fixtures/r6/holdout/sealed.sha256 before batch 5; this feature lists that hash file in the manifest without reading the sealed files, and R6-235 unseals them after the R6-230 evidence build freeze for E63 and E43",
   ["governance.r6_fixture_manifest"],
-  "Manifest hashes match; the manifest lists the R6-245 sealed.sha256 file by hash and no sealed holdout file is in the repository; every brief states tempo, metre, key, length and section targets as checkable fields alongside its prose; no fixture is derived from a copyrighted song",
+  "Manifest hashes match; the manifest lists the R6-245 sealed.sha256 file by hash and no sealed holdout file is in the repository; every brief states tempo, metre, key, length and section targets as checkable fields alongside its prose, in a sidecar valid against the R6-245 schema tests/fixtures/r6/brief-targets.schema.json; no fixture is derived from a copyrighted song",
   ["tests/fixtures/r6/manifest.json", "tests/fixtures/r6/README.md (provenance per file)"],
   "Behaviour: experiments share one frozen, provenance-recorded input set.",
   "A fixture changes after any registered run without a deviation entry.",
@@ -157,13 +192,14 @@ F(230, "Evidence build freeze", "A", [R + "001", R + "002", R + "003", R + "004"
   "slot) into " + EVIDENCE_ROOT + "/{release,core-release,fp-fast-probe}, one directory per named configuration "
   "(release: " + CONFIGS["release"] + "; core-release: " + CONFIGS["core-release"] + "; fp-fast-probe: " +
   CONFIGS["fp-fast-probe"] + "), and record " + ENG + "/evidence-build.json: freeze commit, per configuration the "
-  "preset, extra flags, compiler full version and flags and engine version string as reported by each binary's "
-  "`--version --json` (R6-003), the bin-root path, the fixture-set hash (R6-004 manifest), the sealed holdout hash "
+  "preset, extra flags, compiler full version and flags and engine version string as reported by the tree's "
+  "`midigenesis --version --json` (R6-003), the bin-root path, the fixture-set hash (R6-004 manifest), the sealed holdout hash "
   "file of R6-245, the input decisions for the prompt-parser branches (" + KEY_PARSER + "), and the binary sha256 "
   "values (informational only: MSVC binaries embed paths and link timestamps). Every experiment feature runs its "
   "registered run only on these binaries: the R6-002 runner takes `--bin-root " + EVIDENCE_ROOT + "`, checks each "
-  "binary's `--version --json` against the record and refuses another commit, configuration or compiler version as "
-  "`not_run: wrong_build`; each entry declares the configuration of each arm. Mock and dry runs before the freeze "
+  "tree's `midigenesis --version --json` against the record and refuses another commit, configuration or compiler version as "
+  "`not_run: wrong_build`; each entry declares the configuration of each arm. The freeze commit is the main commit "
+  "merged at Step 0 once every generated predecessor has merged (this feature's own commits change no build input). Mock and dry runs before the freeze "
   "are allowed and are not of record. Reuse checks (R6-090) match on " + REUSE_KEY + ". A build-changing feature "
   "after the freeze needs a new freeze and a rerun of every registered entry, recorded as a deviation",
   ["governance.r6_evidence_build_record", "governance.r6_evidence_build_after_products",
@@ -174,7 +210,9 @@ F(230, "Evidence build freeze", "A", [R + "001", R + "002", R + "003", R + "004"
   "built from a detached worktree at the freeze commit, never in a slot; `prompt_key_parser_fix` is `merged` or "
   "`excluded`; a planted manifest from another commit is refused by the runner as `not_run: wrong_build`; a rebuild "
   "of the recorded commit and configuration with the same compiler version is accepted although its binary sha256 "
-  "differs; the fp-fast-probe tree reports /fp:fast in its compile flags and the other two do not",
+  "differs; the fp-fast-probe tree reports /fp:fast in its compile flags and the other two do not; "
+  "governance.r6_evidence_build_record fails when a commit after the freeze commit changes a build input (src/, "
+  "include/, cmake/, any CMakeLists.txt outside tests/, CMakePresets.json) and no newer record exists",
   [ENG + "/evidence-build.json", ".autonomy/evidence/<MG>/evidence-build-check.json"],
   "Behaviour: every registered Round 6 number comes from one recorded build, so results are comparable and no "
   "experiment runs on a build that later features still change.",
@@ -190,8 +228,8 @@ F(230, "Evidence build freeze", "A", [R + "001", R + "002", R + "003", R + "004"
    ("Who records it?", "The feature agent, after every generated predecessor has merged; the lead runs one gate on "
     "that commit.")],
   "Script plus record: a stdlib script (`python -I`) creates the detached worktree at the freeze commit, configures "
-  "and builds the three named configurations into " + EVIDENCE_ROOT + "/ (belownormal, -j 8), reads each binary's "
-  "`--version --json`, git and the R6-004 manifest and writes evidence-build.json; no product C++ or CMake change, so "
+  "and builds the three named configurations into " + EVIDENCE_ROOT + "/ (belownormal, -j 8), reads each tree's "
+  "`midigenesis --version --json`, git and the R6-004 manifest and writes evidence-build.json; no product C++ or CMake change, so "
   "the Qt-free core is untouched. Tests plant manifests from another commit, a rebuilt binary with a different "
   "sha256 and a ledger whose predecessor merge is missing from the freeze ancestry, and check refusal and acceptance.")
 
@@ -199,43 +237,43 @@ F(230, "Evidence build freeze", "A", [R + "001", R + "002", R + "003", R + "004"
 F(5, "Registry-wide metric report engine and seed variance", "B", [R + "001", R + "061"], "T2", "build", "offline",
   ["C03-R3", "C20-R2", "C13-R4"], [],
   ["src/analysis/registry_report.cpp", "include/midigenesis/analysis/registry_report.h", "src/cli/studio_analyze_seeds.cpp"],
-  "Own the metric engine behind every registry-wide report: a Qt-free mg_core API that evaluates every registered metric (about 110, not the 39 the legacy `midigenesis analyze` prints) with its family and unknown status, and a seed-variance aggregation that regenerates N seeds for a generator spec and reports per-metric mean, SD and a percentile bootstrap interval. The only new command is `midigenesis_ws studio analyze seeds --spec <generator spec> --n N --json` (R6-061 conventions; file src/cli/studio_analyze_seeds.cpp, collected by the studio_*.cpp glob). `studio analyze --all` is not built here: R6-069 exposes this engine in the studio family (one implementation, no second `analyze --all`); the legacy `midigenesis analyze` stays unchanged",
+  "Own the metric engine behind every registry-wide report: a Qt-free mg_core API that evaluates every registered metric (118 on fc24fa1b; Round 5 mismatch item 13 widens the legacy `midigenesis analyze` output, so this feature builds on that output instead of a 39-metric list) with its family and unknown status, and a seed-variance aggregation that regenerates N seeds for a generator spec and reports per-metric mean, SD and a percentile bootstrap interval. The only new command is `midigenesis_ws studio analyze seeds --spec <generator spec> --n N --json` (R6-061 conventions; file src/cli/studio_analyze_seeds.cpp, collected by the studio_*.cpp glob). `studio analyze --all` is not built here: R6-069 exposes this engine in the studio family (one implementation, no second `analyze --all`); the legacy `midigenesis analyze` stays unchanged",
   ["core.r6_registry_report", "core.r6_seed_variance", "cli.r6_studio_analyze_seeds"],
   "The engine reports every metric in the registry (count equals registry size); `studio analyze seeds --n 5` output is byte-identical across two runs; unknown values are labelled, never zero; no `analyze --all` code path exists outside this engine",
   ["cli.r6_studio_analyze_seeds golden JSON", "core.r6_registry_report count log"],
   "Behaviour: the whole registry and seed variance are reachable through one engine and the studio CLI (C03-R3, C20-R2).",
   "Count differs from the registry, a metric is silently dropped, or a second registry-wide evaluation path exists.",
   "Existing engine fixtures.",
-  [("Output format?", "The R6-061 JSON envelope; result schema in docs/lab/round6/contracts/analyze-seeds.md."),
+  [("Output format?", "The R6-061 JSON envelope; result schema in docs/lab/engineering/rounds/round6/contracts/analyze-seeds.md."),
    ("Bootstrap seed?", "20261203, 10,000 resamples, quantile7 percentiles, recorded in the output."),
    ("`midigenesis analyze --all` alias?", "Not added; experiments call only `midigenesis_ws studio ...`, and the legacy command keeps its current output so existing scripts do not change.")],
   "mg_core engine (Qt-free, no I/O) over the existing metric registry (src/analysis/metric_registry.cpp); thin studio handler in mg_studio_cli registered in the R6-061 command table.")
 
 F(6, "Per-metric validity record (MetricCard data)", "B", [R + "001"], "T2", "build", "offline", ["C13-R1"], [],
-  ["src/analysis/metric_registry.cpp", "include/midigenesis/analysis/metric_registry.h", "docs/lab/round6/metric-validity.md"],
+  ["src/analysis/metric_registry.cpp", "include/midigenesis/analysis/metric_registry.h", "docs/lab/engineering/rounds/round6/metric-validity.md"],
   "Add one `MetricCard` struct to the metric registry (src/analysis/metric_registry.cpp and its header; not src/analysis/metric_validity.cpp, which is the MG-287 validity harness) and fill it for every registered metric: construct, evidence status (checked / literature-only / unchecked), reference used, known failure modes and `diagnostic, not quality`. This is the only metric metadata layer: R6-138 (relation declarations) and R6-147 (documentation cards) add fields to this struct and fill them; they create no separate table. Surfaces (studio, MCP catalog, GUI tooltip) are R6-199",
   ["core.r6_metric_validity", "governance.r6_metric_validity_table"],
-  "100% of registered metrics have a card; cards say `unchecked` where no check exists (no invented status); the generated docs/lab/round6/metric-validity.md equals the registry content",
-  ["docs/lab/round6/metric-validity.md generated table"],
+  "100% of registered metrics have a card; cards say `unchecked` where no check exists (no invented status); the generated docs/lab/engineering/rounds/round6/metric-validity.md equals the registry content",
+  ["docs/lab/engineering/rounds/round6/metric-validity.md generated table"],
   "Behaviour: the product states per metric what has and has not been validated (C13-R1).",
   "Any metric lacks a record or claims checked status without a cited check.",
   "Registry; X6 and paper validity notes for the 5 checked metrics.",
   [("Who fills the records?", "The feature agent, only from status already stated in docs/lab/paper (X6 for the 5 checked metrics) and the registry itself; anything else is `unchecked`. No new literature search."),
    ("Where does the struct live?", "In metric_registry next to MetricSpec; metric_catalog.cpp reads it for export; metric_validity.cpp (mg::validity harness) is not touched."),
    ("Surfaces?", "None here; R6-199 shows the card in the studio CLI, the MCP metrics catalog and the GUI tooltip.")],
-  "mg_core data only (Qt-free): the MetricCard struct sits next to MetricSpec in metric_registry.h and every registry entry fills it from status already stated in docs/lab/paper or as `unchecked`. A generator script renders docs/lab/round6/metric-validity.md from the registry with `python -I`. Core tests check that every registered metric has a card; the governance test checks the rendered table equals the registry.")
+  "mg_core data only (Qt-free): the MetricCard struct sits next to MetricSpec in metric_registry.h and every registry entry fills it from status already stated in docs/lab/paper or as `unchecked`. A generator script renders docs/lab/engineering/rounds/round6/metric-validity.md from the registry with `python -I`. Core tests check that every registered metric has a card; the governance test checks the rendered table equals the registry.")
 
 F(7, "Adherence instrument in the studio CLI and MCP", "B", [R + "001", R + "061"], "T2", "build", "offline",
   ["C01-R3", "C01-R4", "C04-R2", "C17-R3"], [],
-  ["src/cli/studio_adherence.cpp", "src/mcp/evaluation_tools.cpp", "docs/lab/round6/contracts/adherence.md"],
-  "Ship `midigenesis_ws studio adherence --brief <json> --plan <mgl> --score <file> --json` (R6-061 conventions; no `midigenesis` alias in Round 6: `midigenesis` keeps only its legacy commands and links exactly mg_core) and MCP `evaluate_adherence`: plan vs brief (tempo, metre, key, length, sections), score vs plan per field, realised-key estimate as a separate non-circular check, chord fit per track; per-field pass/fail plus margin. Both wrap the existing public mg_core API: promptAdherence (include/midigenesis/analysis/analysis.h) and evaluateStructureAdherence (include/midigenesis/analysis/structure_adherence.h); what is missing today is only the CLI and MCP surface. The realised-key check calls the existing `estimateKey(composition, KeyEvidence::NotesOnly)` (include/midigenesis/analysis/analysis.h, on main since 5133b933, already used by src/analysis/structure_adherence.cpp), so no key estimator is built here; the default `KeyEvidence::NotesAndFinalChord` value (bass weighted 2.0 plus a 1.25 boost on the last chord-map root, so it reads the chord map) is reported beside it as `shipped`",
+  ["src/cli/studio_adherence.cpp", "src/mcp/evaluation_tools.cpp", "docs/lab/engineering/rounds/round6/contracts/adherence.md"],
+  "Ship `midigenesis_ws studio adherence --brief <json> --plan <mgl> --score <file> --json` (R6-061 conventions; no `midigenesis` alias in Round 6: `midigenesis` keeps only its legacy commands and links exactly mg_core) and MCP `evaluate_adherence`: plan vs brief (tempo, metre, key, length, sections), score vs plan per field, realised-key estimate as a separate non-circular check, chord fit per track; per-field pass/fail plus margin. Both wrap the existing public mg_core API: promptAdherence (include/midigenesis/analysis/analysis.h) and evaluateStructureAdherence (include/midigenesis/analysis/structure_adherence.h); Round 5 (ae422378, mismatch item 11) already made brief adherence reachable from the CLI and MCP (`evaluate.adherence`, MCP tool count 76) and announces a plan TEMPO/METER that diverges from the brief, so this feature extends that route with the studio command, per-field margins and the score-vs-plan check, and adds no second MCP tool when the existing one can carry the new fields. The realised-key check calls the existing `estimateKey(composition, KeyEvidence::NotesOnly)` (include/midigenesis/analysis/analysis.h, on main since 5133b933, already used by src/analysis/structure_adherence.cpp), so no key estimator is built here; the default `KeyEvidence::NotesAndFinalChord` value (bass weighted 2.0 plus a 1.25 boost on the last chord-map root, so it reads the chord map) is reported beside it as `shipped`",
   ["cli.r6_studio_adherence", "mcp.r6_evaluate_adherence", "core.r6_adherence_planted"],
   "Planted mismatches (tempo, key, section count, chord) are each reported on the right field; the realised-key check uses KeyEvidence::NotesOnly, never the declared field and never the chord-root boost (changing only the chord map leaves it unchanged); the shipped estimate is shown separately and labelled",
   ["cli.r6_studio_adherence golden reports for planted cases"],
   "Behaviour: a user or agent can ask whether a song meets its plan and brief (C01-R3/R4, C04-R2).",
   "A planted mismatch passes, or the key check reads the declared key or the chord map.",
   "Planted variants of R6-004 songs.",
-  [("Tolerances?", "Tempo exact, metre exact, key by the notes-only realised estimate with confidence, length +/- one bar; documented per field in docs/lab/round6/contracts/adherence.md."),
+  [("Tolerances?", "Tempo exact, metre exact, key by the notes-only realised estimate with confidence, length +/- one bar; documented per field in docs/lab/engineering/rounds/round6/contracts/adherence.md."),
    ("Which key mode is the default?", "KeyEvidence::NotesOnly for the realised-key check from the first release, so no later switch is needed; the NotesAndFinalChord value is printed beside it. Key accuracy is measured later by the theory-checker block; it does not change this default."),
    ("Does it change promptAdherence or evaluateStructureAdherence?", "No; both are already public mg_core API and stay unchanged; this feature adds wrappers only."),
    ("MCP tool budget?", "Adds one read-only tool; still within the role subsets' 20-tool limit.")],
@@ -244,7 +282,7 @@ F(7, "Adherence instrument in the studio CLI and MCP", "B", [R + "001", R + "061
 F(8, "Originality screen as a product command", "B", [R + "001", R + "061"], "T2", "build", "offline",
   ["C19-R2", "C19-R3"], [],
   ["src/analysis/originality_screen.cpp", "src/cli/studio_screen.cpp", "src/mcp/inspection_tools.cpp"],
-  "Run the near-literal screen (the existing screenOriginality, default threshold 0.35) from `midigenesis_ws studio screen --json` (R6-061 conventions; no `midigenesis` alias in Round 6), MCP and GUI export; reports detector name and version, threshold, compared sources with their declared provenance label (stored, not discarded), and states that it is a near-literal screen, not an overlap-risk assessment",
+  "Run the near-literal screen (the existing screenOriginality, default threshold 0.35) from `midigenesis_ws studio screen --json` (R6-061 conventions; no `midigenesis` alias in Round 6), MCP and GUI export; gives screenOriginality (src/analysis/analysis.cpp:623) its product caller (claims-code item 8, RP-168); reports detector name and version, threshold, compared sources with their declared provenance label (stored, not discarded), and states that it is a near-literal screen, not an overlap-risk assessment",
   ["core.r6_screen", "cli.r6_studio_screen", "mcp.r6_screen"],
   "Report always contains detector, version, threshold and source labels; identical input yields a hit, transposed input is reported per the documented rule",
   ["cli.r6_studio_screen golden report"],
@@ -282,12 +320,12 @@ F(10, "Objective-conflict diagnostic, Chebyshev ranking and unknown policy", "B"
    ("Default ranker?", "Unchanged until E11 reports.")],
   "mg_core only (Qt-free): the conflict diagnostic, Chebyshev scalariser, weight sweep and unknown policy live in src/analysis/ranking.cpp behind ranking.h, and every existing ranker calls the one unknown-policy function. Core tests use synthetic pools with known tau, front size and missingness; no CLI or Qt change here.")
 
-F(11, "Lab command surface for library-only capabilities", "B", [R + "001", R + "061"], "T2", "build", "offline",
+F(11, "Lab command surface for library-only capabilities", "B", [R + "001", R + "061", R + "010", R + "016", R + "018", R + "019", R + "145"], "T2", "build", "offline",
   ["C14-R3"], [],
   ["src/cli/studio_lab.cpp", "src/evolution/lab.cpp"],
-  "`midigenesis_ws studio lab <capability> --json` subcommands (R6-061 conventions; no `midigenesis` alias in Round 6) for capabilities reachable only from tests: critic ablation, critique loop (including the MG-281 A1 refinement used by the MG-286 A4 arm), QD search, retry runner, the MG-286 offline arms as `studio lab arm --arm A0|A1|A2|A3 --prompt <text> --seed N` through the existing bench::generateArm (include/midigenesis/evolution/comparative_benchmark.h, today reachable only from tests/tools/real_validation.cpp; A0 prompt compiler -> algorithmic planner -> composeSong through ai::compilePrompt and ai::planFromConstraints in include/midigenesis/ai/ai.h; A2 the same plan through the MGL migration and compiler; A3 a direct preset request; A1 A2 plus the MG-281 refinement), and the two parser-only stand-ins of the X8 study (docs/lab/paper/exp/x8-results.md) as `--arm P-text` (the prompt text alone, as `midigenesis generate --prompt TEXT --seed S`) and `--arm P-hint` (adds the prompt's tempo hint and, when the genre hint names a preset, `--preset`), printing the compiled ConstraintSet (including the parsed genre) and the realised SMF sha256; each prints a manifest; documented as research commands",
-  ["cli.r6_studio_lab_commands"],
-  "Each listed capability runs from the CLI with fixed seeds and produces identical output twice; `lab arm --arm A0` reproduces the midi_sha256 of the matching A0 cell of .autonomy/evidence/MG-286/real-comparative-report-20261202.json on the build that recorded it, or reports the engine drift per cell; `lab arm --arm P-text|P-hint` gives the same SMF bytes as the matching `midigenesis generate` call on the same build",
+  "`midigenesis_ws studio lab <capability> --json` subcommands (R6-061 conventions; no `midigenesis` alias in Round 6) for capabilities without a studio command: critic ablation, critique loop (the durable loop is also reachable through the offline full-song compose route since Round 5, ae422378; this command exposes its ablation settings; including the MG-281 A1 refinement used by the MG-286 A4 arm), QD search, retry runner, the MG-286 offline arms as `studio lab arm --arm A0|A1|A2|A3 --prompt <text> --seed N` through the existing bench::generateArm (include/midigenesis/evolution/comparative_benchmark.h, today reachable only from tests/tools/real_validation.cpp; A0 prompt compiler -> algorithmic planner -> composeSong through ai::compilePrompt and ai::planFromConstraints in include/midigenesis/ai/ai.h; A2 the same plan through the MGL migration and compiler; A3 a direct preset request; A1 A2 plus the MG-281 refinement), and the two parser-only stand-ins of the X8 study (docs/lab/paper/exp/x8-results.md) as `--arm P-text` (the prompt text alone, as `midigenesis generate --prompt TEXT --seed S`) and `--arm P-hint` (adds the prompt's tempo hint and, when the genre hint names a preset, `--preset`), printing the compiled ConstraintSet (including the parsed genre) and the realised SMF sha256; each prints a manifest; documented as research commands; plus three experiment capabilities found by RP-169 (U2-U4): `studio lab plant --transform T --level L --seed N --song F` (planted-transform generation through the one planted-fixture generator of R6-018 and R6-145; result {out, labels[{type,track,bar,beat}]}; used by E04, E32, E43, E47, E51), `studio lab detect --detector motif|development --revision R` (the within-song motif finder of R6-019 and the development detector of R6-016; result {matches[{track,bar,span,score}], threshold}; E04, E31) and `studio lab rank --pool DIR --ranker pareto|composite|chebyshev|sweep` (the candidate-pool rankers of R6-010; result {ranking[], missing_objectives[]}; E11), each with JSON output (R6-061 envelope) and exit codes from the one R6-061 table (0 ok, 2 usage, 3 io, 5 validation; verdicts in result.outcome)",
+  ["cli.r6_studio_lab_commands", "cli.r6_studio_lab_plant_detect_rank"],
+  "Each listed capability runs from the CLI with fixed seeds and produces identical output twice; `lab arm --arm A0` reproduces the midi_sha256 of the matching A0 cell of .autonomy/evidence/MG-286/real-comparative-report-20261202.json on the build that recorded it, or reports the engine drift per cell; `lab arm --arm P-text|P-hint` gives the same SMF bytes as the matching `midigenesis generate` call on the same build; `lab plant`, `lab detect` and `lab rank` give byte-identical JSON twice for a fixed seed, a planted transform is found by `lab detect` at its labelled position, and an unknown transform, detector or ranker exits 2",
   ["cli.r6_studio_lab_commands transcript"],
   "Behaviour: library-only capabilities become reachable for experiments (G2).",
   "A capability still needs a test binary to run.",
@@ -299,17 +337,17 @@ F(11, "Lab command surface for library-only capabilities", "B", [R + "001", R + 
 # ---------------------------------------------------------------- C plan fields and seams
 F(12, "Recurrence ceilings and guards on campaigns", "C", [R + "001"], "T7", "build", "offline",
   ["C17-R2", "C13-R3"], [],
-  ["src/evolution/campaign.cpp", "src/evolution/staged_campaign.cpp", "src/evolution/melody_guards.cpp"],
-  "Implement the recurrence upper bound the plan promises (alarm when exact recurrence exceeds the plan ceiling) and apply the MCP evolution guards to campaign and staged campaign",
-  ["core.r6_recurrence_ceiling", "core.r6_campaign_guards"],
-  "A campaign that raises exact recurrence past the ceiling is flagged and not selected; guards run on all evolution paths",
+  ["src/evolution/campaign.cpp", "src/evolution/staged_campaign.cpp", "src/evolution/melody_guards.cpp", "src/cli/main.cpp"],
+  "Implement the recurrence upper bound the plan promises (alarm when exact recurrence exceeds the plan ceiling) and apply the MCP evolution guards to campaign and staged campaign; the legacy command gains `midigenesis campaign ... --guard on|off` (default on; off is the unguarded arm of E10, RP-169 U5) and its JSON reports {selected, ceiling, flagged[]} with the guard state",
+  ["core.r6_recurrence_ceiling", "core.r6_campaign_guards", "cli.r6_campaign_guard_flag"],
+  "A campaign that raises exact recurrence past the ceiling is flagged and not selected; guards run on all evolution paths; `--guard off` selects without the guards and says so in the JSON, `--guard on` equals the default",
   ["core test logs"],
   "Behaviour: search cannot exceed declared recurrence silently (C17-R2, C13-R3).",
   "A guarded campaign selects a candidate over the ceiling.",
   "Seeded campaigns on R6-004 songs.",
   [("Default ceiling?", "From the plan's THEME declaration; none declared means no ceiling and a note."),
    ("Guard failure action?", "Reject and record; no silent repair.")],
-  "mg_core evolution (Qt-free): campaign.cpp and staged_campaign.cpp call one recurrence-ceiling check and the existing MCP evolution guards (melody_guards.cpp) on every accepted candidate. No CLI or Qt change. Core tests run seeded campaigns that exceed the plan ceiling and check the alarm and the guard decisions.")
+  "mg_core evolution (Qt-free): campaign.cpp and staged_campaign.cpp call one recurrence-ceiling check and the existing MCP evolution guards (melody_guards.cpp) on every accepted candidate. The only CLI change is the `--guard on|off` flag on the legacy campaign command in src/cli/main.cpp (mg_core only); no Qt change. Core tests run seeded campaigns that exceed the plan ceiling and check the alarm and the guard decisions.")
 
 F(13, "TENSION and CADENCE realisation", "C", [R + "001"], "T7", "build", "offline", ["C17-R4", "C02-R3"], [],
   ["src/mgl/compiler.cpp", "src/generators/narrative_energy.cpp", "src/generators/phrase_architecture.cpp"],
@@ -326,11 +364,11 @@ F(13, "TENSION and CADENCE realisation", "C", [R + "001"], "T7", "build", "offli
 
 F(14, "Seam metrics (frozen before any boundary-aware engine)", "C", [R + "001", R + "006", R + "177", R + "217"], "T7", "build", "offline",
   ["C02-R3", "C17-R3"], [],
-  ["src/analysis/metric_form.cpp", "docs/lab/round6/contracts/seam-metrics.md"],
-  "Add seam metrics to the registry and freeze their definitions before any engine change: pitch jump and density step across each section boundary, harmonic continuity across the boundary, and cadence-at-boundary computed on realised notes by R6-217's realised-notes cadence checker (its notes-to-chord labeller turns the bass and soprano at the phrase end into roman numerals in the R6-177 notes_only key, then theory::classifyCadence classifies them), not by any engine-side rule. Definitions follow the boundary conventions already cited for C02-R3 (closing tonic and long notes at real boundaries) and are frozen in docs/lab/round6/contracts/seam-metrics.md; this feature changes no engine. The boundary-aware engines are R6-200 (melody) and R6-201 (transitions), which may not call these metric functions",
-  ["core.r6_seam_metrics", "governance.r6_seam_contract_frozen"],
+  ["src/analysis/metric_form.cpp", "docs/lab/engineering/rounds/round6/contracts/seam-metrics.md"],
+  "Add seam metrics to the registry and freeze their definitions before any engine change: pitch jump and density step across each section boundary, harmonic continuity across the boundary, and cadence-at-boundary computed on realised notes by R6-217's realised-notes cadence checker (its notes-to-chord labeller turns the bass and soprano at the phrase end into roman numerals in the R6-177 notes_only key, then theory::classifyCadence classifies them), not by any engine-side rule. Definitions follow the boundary conventions already cited for C02-R3 (closing tonic and long notes at real boundaries) and are frozen in docs/lab/engineering/rounds/round6/contracts/seam-metrics.md; this feature changes no engine. The seam metric ids and per-boundary values appear in the registry output of `midigenesis analyze --all` and of `studio analyze` (RP-169 U6; no new command). The boundary-aware engines are R6-200 (melody) and R6-201 (transitions), which may not call these metric functions",
+  ["core.r6_seam_metrics", "governance.r6_seam_contract_frozen", "cli.r6_seam_metrics_in_analyze"],
   "Seam metrics computed for all boundaries of the R6-004 songs; the contract file hash is recorded before R6-200 or R6-201 start; no generator source changes in this feature",
-  ["core test report", "docs/lab/round6/contracts/seam-metrics.md sha256"],
+  ["core test report", "docs/lab/engineering/rounds/round6/contracts/seam-metrics.md sha256"],
   "Behaviour: seams become measurable with definitions fixed before any engine is tuned (C02-R3, C17-R3).",
   "Seam metrics missing on any boundary, or a definition changes after an engine feature started without a deviation entry.",
   "R6-004 songs.",
@@ -372,7 +410,7 @@ F(17, "Brief-constraint re-check gate", "C", [R + "007"], "T4", "build", "offlin
   "A revision that breaks a satisfied constraint is refused with the field named; a plan-vs-brief tempo conflict is reported; with no approval the brief value is kept; a scripted approver in the tests (flag set) gets the plan value and the decision is recorded; no step waits for a person",
   ["core test logs"],
   "Behaviour: revisions cannot silently undo satisfied constraints (C06-R2) and plan drift is visible (C01-R3).",
-  "A breaking revision commits, or a plan tempo overrides the brief silently.",
+  "A breaking revision commits, or a plan tempo overrides the brief without the divergence notice Round 5 added (ae422378).",
   "R6-004 briefs with planted conflicts; mock provider replies.",
   [("Override?", "Only through the explicit `acceptPlanValue` field or `--accept-plan-value` flag, recorded in the revision and manifest; the documented default for experiments is no flag (brief value kept, conflict reported)."),
    ("Interactive prompt?", "None in this feature; the GUI may offer the same choice later through the same field, and tests use a scripted approver."),
@@ -409,7 +447,7 @@ F(19, "All-voices fingerprints and inner-voice motif search", "D", [R + "016"], 
 F(20, "E04 detector calibration run", "D", [R + "002", R + "018", R + "019", R + "008", R + "061"], "T5", "experiment", "offline",
   ["C15-R2", "C18-R2", "C19-R2", "C14-R3"], ["E04"],
   ["tests/r6/e04/", "docs/lab/engineering/rounds/round6/results/E-04/"],
-  "Run E04 through the studio CLI (R6-061): score the within-song detectors (all-voices motif finder R6-019, development detector R6-016, originality screen R6-008) against planted labels on the split frozen for E32 (12 calibration and 12 test songs by the same seed list); negatives are independent R6-004 songs, engine-generated songs from other generator families and the MG-286 stored MGL files. The cross-track near-duplicate guard and its comparison detectors are calibrated only in E32, never here",
+  "Run E04 through the studio CLI (R6-061): score the within-song detectors (all-voices motif finder R6-019, development detector R6-016, originality screen R6-008) against planted labels: the primary at the shipped threshold on all 24 songs, the calibrated-threshold secondary on the split frozen with E32's folds (12 calibration and 12 test songs by the same seed list); negatives are independent R6-004 songs, engine-generated songs from other generator families and the MG-286 stored MGL files. The cross-track near-duplicate guard and its comparison detectors are calibrated only in E32, never here",
   ["research.r6_e04"], "Registered analysis ran; result recorded (including null or contrary) with manifest",
   ["docs/lab/engineering/rounds/round6/results/E-04/result.md", "manifest.json", "attempts.jsonl"],
   "See E04.", "See E04 null rule.", "R6-018 labelled set.",
@@ -438,7 +476,7 @@ F(22, "E01 local determinism census and /fp ablation", "E", [R + "002", R + "003
   [("Second toolchain or machine?", "Not part of the pass. Pass = local census (same-build repeat and core-only build) plus the /fp ablation. A second toolchain or machine is an optional extension (not part of pass; needs a separate owner decision)."),
    ("Workflow change?", "None; no GitHub Actions job, no artefact download, no `gh` call."),
    ("Label?", "Results are labelled per build configuration and toolchain version; nothing is called cross-machine.")],
-  "Experiment via the R6-002 runner with `--bin-root out/r6-evidence/<commit>`: every arm uses the binaries R6-230 built once from a detached worktree (release, core-release, fp-fast-probe); nothing is built in the agent's slot for the registered run. Arm 1 and the fp-fast-probe arm call `midigenesis_ws studio`, arm 2 calls the Qt-free `midigenesis_studio_core` host of the core tree with the same command file, and the runner compares SMF sha256 per song and seed. No product source change, so mg_core stays Qt-free; the research ctest checks the hash-table schema and a planted mismatch on a dry run.")
+  "Experiment via the R6-002 runner with `--bin-root " + EVIDENCE_ROOT + "`: every arm uses the binaries R6-230 built once from a detached worktree (release, core-release, fp-fast-probe); nothing is built in the agent's slot for the registered run. Arm 1 and the fp-fast-probe arm call `midigenesis_ws studio`, arm 2 calls the Qt-free `midigenesis_studio_core` host of the core tree with the same command file, and the runner compares SMF sha256 per song and seed. No product source change, so mg_core stays Qt-free; the research ctest checks the hash-table schema and a planted mismatch on a dry run.")
 
 F(23, "Archive data-only renders and cross-version fixture", "E", [R + "003"], "T6", "build", "offline", ["C09-R4"], [],
   ["src/workspace/archive.cpp", "src/workspace/archive_container.cpp", "tests/fixtures/r6/archive/"],
@@ -490,11 +528,12 @@ F(27, "Package export fidelity report", "F", [R + "001"], "T8", "build", "offlin
 F(28, "E07 MIDI roundtrip with two comparison methods", "F", [R + "002", R + "004", R + "009", R + "027", R + "061", R + "220", R + "224"], "T8", "experiment", "offline",
   ["C08-R2", "C08-R4", "C08-R1"], ["E07"],
   ["tests/r6/e07/", "docs/lab/engineering/rounds/round6/results/E-07/"],
-  "Run E07 through the studio CLI (R6-061): export, re-import, compare notes, tempo and metre maps with two in-house comparison methods; as secondary checks (the former E66), compile, decompile, compile (R6-009) and export with re-import of the accepted recorded plans read through the R6-220 loader, on the evidence build that includes the lossless decompile fix R6-224. A third-party reader arm is an optional extension (not part of pass; needs a separate owner decision for the download)",
+  "Run E07 through the studio CLI (R6-061): export, re-import (SMF only: main has no MusicXML reader, so the MusicXML note F1 secondary was dropped before the freeze; record that pre-freeze deviation in " + ENG + "/results/E-07/deviations.md citing RP-169 U1; no reader is added in Round 6), compare notes, tempo and metre maps with two in-house comparison methods; as secondary checks (the former E66), compile, decompile, compile (R6-009) and export with re-import of the accepted recorded plans read through the R6-220 loader, on the evidence build that includes the lossless decompile fix R6-224. A third-party reader arm is an optional extension (not part of pass; needs a separate owner decision for the download)",
   ["research.r6_e07"], "Registered analysis ran; result recorded with manifest",
   ["docs/lab/engineering/rounds/round6/results/E-07/result.md"],
   "See E07.", "See E07 null rule.", "R6-004 songs and engine fixtures; accepted recorded plans via the R6-220 loader.",
-  [("Third-party reader?", "Not part of the pass; the two in-house methods are the registered analysis. A third-party reader is an optional extension (not part of pass; no download in Round 6).")],
+  [("MusicXML re-import?", "Not measured: no MusicXML reader exists on main and Round 6 adds none; the MusicXML F1 secondary is dropped as a logged pre-freeze deviation (RP-169 U1); MusicXML export itself is still exercised."),
+   ("Third-party reader?", "Not part of the pass; the two in-house methods are the registered analysis. A third-party reader is an optional extension (not part of pass; no download in Round 6).")],
   "Experiment via the R6-002 runner (`python -I scripts/r6/run_experiment.py E07`), which checks the frozen entry hash, calls only `midigenesis_ws studio` commands (R6-061) with JSON in and out and writes the manifest, attempts.jsonl, deviations.md and the result file with its outcome. No product source changes in this feature, so mg_core stays Qt-free and nothing new links Qt. Test approach: the research ctest runs the entry on its dry-run or mock path and checks the manifest fields, the result schema and the outcome word before the registered run.")
 
 F(29, "Note-level section locks and declared scope", "F", [R + "001"], "T11", "build", "offline", ["C07-R3", "C07-R4"], [],
@@ -578,20 +617,20 @@ F(37, "Located repair and resample strategies for the loop", "G", [R + "017"], "
   "Orchestration in mg_core (Qt-free): revision_arms.cpp implements located repair and resample at a matched evaluation budget with a configurable round limit, re-checking through R6-017. Core tests run both strategies on planted failed-constraint cases and check budgets, locality and the per-round records.")
 
 # ---------------------------------------------------------------- H telemetry and privacy
-F(43, "Audit telemetry fields and audit export", "H", [R + "001"], "T9", "build", "offline", ["C11-R3", "C11-R4"], [],
-  ["src/ai/audit.cpp", "include/midigenesis/ai/audit.h"],
-  "Main already records per-call latency and the raw stop reason (audit format v2, merge 71c309d2) and cache creation and read tokens (src/ai/audit.cpp); this feature adds only what is still missing: runtime, weight format and quantisation for local models, and an export of the audit as redacted JSON lines with a per-configuration summary table",
+F(43, "Audit telemetry fields and audit export", "H", [R + "001", R + "061"], "T9", "build", "offline", ["C11-R3", "C11-R4"], [],
+  ["src/ai/audit.cpp", "include/midigenesis/ai/audit.h", "src/cli/studio_audit.cpp"],
+  "Main already records per-call latency and the raw stop reason (audit format v2, merge 71c309d2) and cache creation and read tokens (src/ai/audit.cpp); this feature adds only what is still missing: runtime, weight format and quantisation for local models, and an export of the audit as redacted JSON lines with a per-configuration summary table, reachable as `studio audit export --out F` (RP-169 U7; result {calls[{provider,class,stop_reason,tokens,usd,millis}]}, content-free and sorted; JSON output (R6-061 envelope) and exit codes from the one R6-061 table (0 ok, 2 usage, 3 io; verdicts in result.outcome))",
   ["core.r6_audit_fields", "cli.r6_audit_export"],
-  "New fields present for mock calls; export contains no prompt text or credentials",
+  "New fields present for mock calls; export contains no prompt text or credentials; `studio audit export` gives byte-identical output twice and exits 3 on an unwritable path",
   ["export goldens"], "Behaviour: telemetry needed by E13 exists (C11-R3).",
   "Any field missing or export leaks content.", "Mock calls.",
   [("Content in export?", "Never; counts and codes only.")], "src/ai, Qt-free part: audit.cpp and audit.h keep the format v2 fields from 71c309d2 unchanged and add runtime, weight format and quantisation fields and a redacted JSON-lines export with a per-configuration summary. Core tests write audits from mock calls and check every field and the redaction; a CLI test checks the export.")
 
 F(44, "Pinned model id in audit and run records", "H", [R + "001"], "T9", "build", "offline", ["C11-R2"], [],
   ["src/ai/claude_connect.cpp", "src/ai/model_parameters.cpp"],
-  "Pinning an exact Claude model id is merged on main (selectPinnedModel and ClaudeConnector::setPinnedModel in src/ai/claude_connect.cpp, commits 62e208aa and 3196e3e5), so this feature only closes what remains: the pinned id, the pinned/newest selection reason and any capability probe result are written into every audit record and into the run records the studio CLI emits, and a test proves no call uses another model when a newer one is listed",
+  "Pinning an exact Claude model id is merged on main (selectPinnedModel and ClaudeConnector::setPinnedModel in src/ai/claude_connect.cpp, commits 62e208aa and 3196e3e5), so this feature only closes what remains: the pinned id, the pinned/newest selection reason and any capability probe result are written into every audit record and into the run records the studio CLI emits, and a test proves no call uses another model when a newer one is listed; when no pin is set the default (newest Opus, src/ai/claude_connect.cpp:229-243) is announced before the first call ('model not pinned; using <id>') and recorded as `selection: newest` (claims-code item 3, RP-168)",
   ["core.r6_pin_model"],
-  "Pinned id used for every call; no silent change when a newer model appears",
+  "Pinned id used for every call; no silent change when a newer model appears; an unpinned run prints the announcement and records `selection: newest`",
   ["core test logs"], "Behaviour: runs are tied to a model version (C11-R2).",
   "A pinned run uses another model.", "Mock model list.",
   [("Default?", "Newest Opus stays the default for normal use (owner MG-587)."), ("Pinning itself?", "Already merged on main; not rebuilt here.")], "src/ai (Qt-free): claude_connect.cpp and model_parameters.cpp keep the merged pinning and add the record fields for the pinned id, selection reason and capability-probe result. Tests use the mock provider and fixture configurations; no outbound connection.")
@@ -616,8 +655,8 @@ F(46, "E13 telemetry and stored-attempt mining", "H", [R + "002", R + "043", R +
 
 F(47, "Tool-result redaction and loopback-bind check", "H", [R + "001"], "T10", "build", "offline",
   ["C10-R2", "C10-R1", "C10-R3"], [],
-  ["src/ai/privacy.cpp", "src/ai/connection_status.cpp"],
-  "Apply redaction and the turn cap to tool-result text; warn when a local model server listens on a non-loopback address; audit allowlisted and user-added hosts for relay endpoints",
+  ["src/ai/privacy.cpp", "src/ai/connection_status.cpp", "src/ai/consent_policy.cpp"],
+  "Apply redaction and the turn cap to tool-result text; warn when a local model server listens on a non-loopback address, and make src/ai/consent_policy.cpp check the resolved bind address instead of trusting the profile kind (claims-code item 9, RP-168); audit allowlisted and user-added hosts for relay endpoints",
   ["core.r6_tool_result_redaction", "core.r6_loopback_bind_check"],
   "Planted secrets in tool results are redacted; non-loopback bind raises a warning",
   ["core test logs"], "Behaviour: tool results follow the same privacy path (C10-R2).",
@@ -637,13 +676,13 @@ F(48, "E15 canary egress test", "H", [R + "002", R + "032", R + "047", R + "061"
 F(49, "Human-referenced bands and style-band diagnosis", "I", [R + "006"], "T12", "build", "offline",
   ["C15-R1", "C16-R2", "C16-R4", "C13-R2", "C15-R3"], [],
   ["src/analysis/metric_style.cpp", "src/orchestration/genre_specialist.cpp"],
-  "Store human-reference statistics as bands for matching metrics only, from a fixed, pre-listed reference set: the links already verified in docs/lab/paper/lit/C13.json, C15.json and C16.json whose numbers are already quoted there (copied into docs/lab/round6/style-bands-sources.json in the feature's first commit with the link key, quote and page or table); no new literature search, download or reading. A band is created only where the source's measure name maps to a registry metric through a fixed mapping table frozen in the same file; every other source is listed as `literature-only, not transcribed`. Diagnose a song against bands; treat genre ranges as soft everywhere (genre specialist included); label loop-vs-form discrimination as unvalidated",
+  "Store human-reference statistics as bands for matching metrics only, from a fixed, pre-listed reference set: the links already verified in docs/lab/paper/lit/C13.json, C15.json and C16.json whose numbers are already quoted there (copied into docs/lab/engineering/rounds/round6/style-bands-sources.json in the feature's first commit with the link key, quote and page or table); no new literature search, download or reading. A band is created only where the source's measure name maps to a registry metric through a fixed mapping table frozen in the same file; every other source is listed as `literature-only, not transcribed`. Diagnose a song against bands; treat genre ranges as soft everywhere (genre specialist included); label loop-vs-form discrimination as unvalidated",
   ["core.r6_style_bands", "core.r6_genre_soft_ranges", "governance.r6_style_band_sources"],
   "Every band cites a pre-listed source and its measure; a band from a source outside the frozen list or with an unmapped measure is refused; genre specialist no longer treats ranges as hard",
-  ["docs/lab/round6/style-bands.md"], "Behaviour: references are explicit and matched (C15-R1, C16-R4).",
+  ["docs/lab/engineering/rounds/round6/style-bands.md"], "Behaviour: references are explicit and matched (C15-R1, C16-R4).",
   "A band without citation or with a mismatched measure is used.", "Published statistics only; no corpora copied.",
   [("Downloads or new searches?", "None; only numbers already quoted in the verified docs/lab/paper/lit records are used."),
-   ("Measure matching?", "By the frozen mapping table only; no judgement call during implementation; unmapped sources stay `literature-only, not transcribed`.")], "mg_core analysis and orchestration (Qt-free): metric_style.cpp stores reference bands only for metrics whose definition matches the source, read from docs/lab/round6/style-bands-sources.json, and genre_specialist.cpp uses them as soft ranges. Core tests check refused mismatched measures and band lookups; the governance test checks every band against the pre-listed source numbers.")
+   ("Measure matching?", "By the frozen mapping table only; no judgement call during implementation; unmapped sources stay `literature-only, not transcribed`.")], "mg_core analysis and orchestration (Qt-free): metric_style.cpp stores reference bands only for metrics whose definition matches the source, read from docs/lab/engineering/rounds/round6/style-bands-sources.json, and genre_specialist.cpp uses them as soft ranges. Core tests check refused mismatched measures and band lookups; the governance test checks every band against the pre-listed source numbers.")
 
 F(50, "E09 seed variance", "I", [R + "002", R + "005", R + "061"], "T12", "experiment", "offline",
   ["C13-R4", "C13-R1"], ["E09"], ["tests/r6/e09/", "docs/lab/engineering/rounds/round6/results/E-09/"],
@@ -665,8 +704,8 @@ F(52, "E11 X7b selection comparison and missingness audit", "I", [R + "002", R +
 
 # ---------------------------------------------------------------- J ablation and album
 F(53, "E02 plan ablation suite: brief-level adherence and off-target effects", "J", [R + "002", R + "007", R + "009", R + "011", R + "061", R + "220"], "T3", "experiment", "offline",
-  ["C02-R1", "C17-R1", "C15-R4", "C15-R3", "C20-R4"], ["E02"], ["tests/r6/e02/", "docs/lab/engineering/rounds/round6/results/E-02/"],
-  "Run E02 through the studio CLI (R6-061: `studio reproduce` R6-009, `studio adherence` R6-007, `studio analyze`): full plan vs flat (primary), THEME stripped and REGISTER off (FOLLOW HARMONY is in 0 of 183 recorded plans and the engine-dependency ablation would need an engine change, so neither is run), on three input strata that are never pooled: the R6-004 songs and briefs (primary; their briefs state section count and order; LLM-written, by a Claude Code agent session), the accepted Claude-written MG-286 plans and the accepted Qwen plans (scored against the frozen R6-220 attribute sidecar of their tuning prompts, which state no sections). Primary: brief-level form adherence of the realised song (section count and order against the brief, `studio adherence`), full minus flat; realised key (KeyEvidence::NotesOnly) is an off-target equivalence secondary (TOST, margin 0.05); tempo and metre are by_construction checks; other off-target effects (fields the element does not control) by equivalence test; the element-specific drop is a by_construction manipulation check reported as a check. This folds in the former E16 (recorded-plan perturbation); the plan files are read through the R6-220 loader with mgl_sha256 verified",
+  ["C02-R1", "C17-R1", "C15-R4", "C15-R3", "C20-R4"], ["E02"], ["tests/r6/e02/", "scripts/r6/e02/segment_notes.py", "docs/lab/engineering/rounds/round6/results/E-02/"],
+  "Run E02 through the studio CLI (R6-061: `studio reproduce` R6-009, `studio adherence` R6-007, `studio analyze`): full plan vs flat (primary), THEME stripped and REGISTER off (FOLLOW HARMONY is in 0 of 183 recorded plans and the engine-dependency ablation would need an engine change, so neither is run), on three input strata that are never pooled: the R6-004 songs and briefs (primary; their briefs state section count and order; LLM-written, by a Claude Code agent session), the accepted Claude-written MG-286 plans and the accepted Qwen plans (scored against the frozen R6-220 attribute sidecar of their tuning prompts, which state no sections). Primary: brief-level form adherence of the realised song (segment count and order against the brief's section targets, on a notes-only segmentation of the realised notes by the frozen stdlib script scripts/r6/e02/segment_notes.py, which ignores the plan's SECTION statements and tags), full minus flat; the flat plan's declared section count is by_construction; realised key (KeyEvidence::NotesOnly) is an off-target equivalence secondary (TOST, margin 0.05); tempo and metre are by_construction checks; other off-target effects (fields the element does not control) by equivalence test; the element-specific drop is a by_construction manipulation check reported as a check. This folds in the former E16 (recorded-plan perturbation); the plan files are read through the R6-220 loader with mgl_sha256 verified",
   ["research.r6_e02"], "Registered analysis ran; result recorded with manifest",
   ["docs/lab/engineering/rounds/round6/results/E-02/result.md", "docs/lab/engineering/rounds/round6/results/E-02/ablations-manifest.json"],
   "H1: flattening the section plan lowers brief-level form adherence of the realised R6-004 songs (one-sided Wilcoxon, raw p adjusted once in R6-090 within family C02-R1); off-target effects, realised key included, stay within the 0.05 equivalence margin. Falsifier: the flat ablation does not lower form adherence while the manipulation checks pass.",
@@ -691,7 +730,7 @@ F(55, "E17 seam baseline", "J", [R + "002", R + "014", R + "177", R + "217", R +
 F(56, "Album checks: palette, signature, arc baseline and order profiles", "J", [R + "019"], "T13", "build", "offline",
   ["C18-R1", "C18-R3", "C18-R4"], [],
   ["src/composer/album.cpp", "src/composer/album_metrics.cpp", "src/workspace/album_store.cpp"],
-  "Check the declared album palette and harmonic signature on realised tracks; arc check reports a shuffled-order baseline distribution; order profiles selectable (not one hard-coded arc); cross-track duplication screen with a stated threshold",
+  "Check the declared album palette and harmonic signature on realised tracks (today album.cpp:266-284 only validates and stores them and album_metrics.cpp never reads them; claims-code item 1, RP-168); arc check reports a shuffled-order baseline distribution; more than one arc template (album.cpp:254 accepts only `classic-v1`) and order profiles selectable (not one hard-coded arc); cross-track duplication screen with a stated threshold",
   ["core.r6_album_palette", "core.r6_album_arc_shuffle", "core.r6_album_dup_screen"],
   "Palette violations flagged; arc report shows observed vs shuffle percentile; duplication threshold reported",
   ["core test logs"], "Behaviour: album constraints are checked, not only declared (C18).",
@@ -702,11 +741,11 @@ F(56, "Album checks: palette, signature, arc baseline and order profiles", "J", 
 
 F(57, "Album arc check command and order-profile catalogue", "J", [R + "056", R + "061"], "T13", "build", "offline",
   ["C18-R1", "C18-R3"], [],
-  ["src/cli/studio_album_arc.cpp", "docs/lab/round6/contracts/order-profiles.md", "tests/r6/album_arc/"],
-  "Build part of the former E12 feature (E12 is removed; E31 owns the shared-bible vs independent-songs contrast): ship `midigenesis_ws studio album arc --album <id> --order-profile <name> --json` (R6-061 conventions, handler collected by the studio_*.cpp glob) that scores a chosen track order under a named order profile and reports its percentile among all orders of the same tracks (exhaustive up to 8 tracks, 720 orders for six; a seeded sample of 10,000 orders above 8), using the R6-056 arc check and profiles; and freeze the order-profile catalogue (`classic-v1` and any other profile with its scoring rule) in docs/lab/round6/contracts/order-profiles.md before any album experiment runs. No experiment is analysed here",
+  ["src/cli/studio_album_arc.cpp", "docs/lab/engineering/rounds/round6/contracts/order-profiles.md", "tests/r6/album_arc/"],
+  "Build part of the former E12 feature (E12 is removed; E31 owns the shared-bible vs independent-songs contrast): ship `midigenesis_ws studio album arc --album <id> --order-profile <name> --json` (R6-061 conventions, handler collected by the studio_*.cpp glob) that scores a chosen track order under a named order profile and reports its percentile among all orders of the same tracks (exhaustive up to 8 tracks, 720 orders for six; a seeded sample of 10,000 orders above 8), using the R6-056 arc check and profiles; and freeze the order-profile catalogue (`classic-v1` and any other profile with its scoring rule) in docs/lab/engineering/rounds/round6/contracts/order-profiles.md before any album experiment runs. No experiment is analysed here",
   ["cli.r6_studio_album_arc", "governance.r6_order_profiles_frozen"],
   "The command reports observed score, percentile and the number of orders compared for fixture albums with known best and worst orders; without `--order-profile` it reports `no profile chosen` with exit 0 and runs no arc test; the catalogue hash is recorded and a governance check fails if it changes after a registered run; output is byte-identical on rerun",
-  ["cli.r6_studio_album_arc golden JSON", "docs/lab/round6/contracts/order-profiles.md sha256"],
+  ["cli.r6_studio_album_arc golden JSON", "docs/lab/engineering/rounds/round6/contracts/order-profiles.md sha256"],
   "Behaviour: an album order is scored against every alternative order under an explicitly named profile, scriptable from the studio CLI (C18-R1, C18-R3); E31 uses it for its order-percentile secondaries.",
   "An arc result is reported without a named profile, the percentile ignores some orders, or the catalogue changes after a registered run without a deviation entry.",
   "Album fixtures from R6-004 songs with planted best and worst orders.",
@@ -758,10 +797,10 @@ F(199, "Metric validity surfaces: studio, MCP catalog and GUI tooltip", "B", [R 
    ("Command location?", "A studio handler file collected by the studio_*.cpp glob; no CMake edit.")],
   "Thin surfaces over the R6-006 MetricCard: an mg_studio_cli handler (Qt-free) for `studio metrics card`, the mg_mcp catalog (links mg_core only) and Qt only for the GUI tooltip in compare_metrics_panel.cpp. CLI and MCP tests compare card JSON with the registry; a UX test checks the tooltip text and its screen-reader name.")
 
-F(200, "Boundary-aware melody engine", "C", [R + "013", R + "014"], "T7", "build", "offline", ["C02-R3", "C17-R3"], [],
-  ["src/generators/melody.cpp"],
-  "The melody (lead) engine family uses the R6-013 position-in-form cue to place closing tones and longer final notes at section ends, as an opt-in, deterministic mode; it may not call the R6-014 seam metric functions or the cadence classifier (held-out measures for E17)",
-  ["core.r6_boundary_melody", "governance.r6_boundary_engine_heldout"],
+F(200, "Boundary-aware melody engine", "C", [R + "013", R + "014", R + "009"], "T7", "build", "offline", ["C02-R3", "C17-R3"], [],
+  ["src/generators/melody.cpp", "src/cli/mgl_cli.cpp"],
+  "The melody (lead) engine family uses the R6-013 position-in-form cue to place closing tones and longer final notes at section ends, as an opt-in, deterministic mode selected by `--engine-mode default|boundary-aware` on `studio reproduce` (R6-009) and `midigenesis mgl compile` (RP-169 U6; R6-201 adds the transition family to the same flag); it may not call the R6-014 seam metric functions or the cadence classifier (held-out measures for E17)",
+  ["core.r6_boundary_melody", "governance.r6_boundary_engine_heldout", "cli.r6_engine_mode_flag"],
   "Mode is opt-in and deterministic per seed; songs with the mode off keep their hashes; a governance check finds no call from src/generators to the seam metric or cadence classifier functions",
   ["core test report"],
   "Behaviour: the melody engine can respond to section boundaries without seeing the measures that judge it (C02-R3, C17-R3).",
@@ -771,10 +810,10 @@ F(200, "Boundary-aware melody engine", "C", [R + "013", R + "014"], "T7", "build
    ("One family only?", "Yes; the transition family is a separate feature.")],
   "mg_core generators (Qt-free): melody.cpp gains an opt-in boundary mode driven by the R6-013 position-in-form cue; historical fixture hashes are preserved when the mode is off. A governance test fails if the engine calls the seam metrics or the R6-217 cadence checker; core tests check deterministic output and closing tones at section ends.")
 
-F(201, "Boundary-aware transition engine", "C", [R + "013", R + "014"], "T7", "build", "offline", ["C02-R3", "C17-R3"], [],
+F(201, "Boundary-aware transition engine", "C", [R + "013", R + "014", R + "200"], "T7", "build", "offline", ["C02-R3", "C17-R3"], [],
   ["src/generators/transition_generation.cpp"],
-  "The transition engine family uses the R6-013 position-in-form cue to shape fills and pickups into section boundaries, as an opt-in, deterministic mode; it may not call the R6-014 seam metric functions or the cadence classifier (held-out measures for E17)",
-  ["core.r6_boundary_transitions"],
+  "The transition engine family uses the R6-013 position-in-form cue to shape fills and pickups into section boundaries, as an opt-in, deterministic mode selected by the same `--engine-mode boundary-aware` flag that R6-200 adds to `studio reproduce` and `midigenesis mgl compile`; it may not call the R6-014 seam metric functions or the cadence classifier (held-out measures for E17)",
+  ["core.r6_boundary_transitions", "cli.r6_engine_mode_transition"],
   "Mode is opt-in and deterministic per seed; songs with the mode off keep their hashes; no call from the engine to a held-out measure",
   ["core test report"],
   "Behaviour: transitions can respond to section boundaries without seeing the measures that judge them (C02-R3, C17-R3).",

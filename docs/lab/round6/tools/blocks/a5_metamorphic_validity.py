@@ -108,7 +108,7 @@ F(136, "Metamorphic relation library", "W", [R + "001"], "T24", "build", "offlin
   "Every relation round-trips through its inverse to a byte-identical SMF on the R6-004 songs; drum channel 10 is "
   "never remapped; enharmonic respelling of every MGL note and chord spelling compiles to the same SMF in the "
   "engine-free case; tests named here pass",
-  ["core.r6_metamorphic_transforms log", "docs/lab/round6/contracts/metamorphic-relations.md"],
+  ["core.r6_metamorphic_transforms log", "docs/lab/engineering/rounds/round6/contracts/metamorphic-relations.md"],
   "Behaviour: every metamorphic relation used in Round 6 is one named, inverse-checked transform with a declared "
   "expectation (C13-R1, C20-R2). " + B_MT + ".",
   "A transform fails its own inverse round trip, or changes anything other than what it declares.",
@@ -170,7 +170,7 @@ F(138, "Relation declarations for every registered metric", "W", [R + "136", R +
   "Every registry id has a declaration row for every relation (count equals registry size x relation count); a "
   "declaration referencing an unknown id fails; at least the 5 MG-287 metrics carry the tempo and velocity "
   "expectations MG-287 already tested",
-  ["docs/lab/round6/metric-relations.md generated table"],
+  ["docs/lab/engineering/rounds/round6/metric-relations.md generated table"],
   "Behaviour: every metric states what should happen to it under each transform before any test runs (C13-R1). "
   + B_MT + ".",
   "A metric lacks a declaration, or a declaration is changed after an E41 run without a deviation entry.",
@@ -184,7 +184,7 @@ F(138, "Relation declarations for every registered metric", "W", [R + "136", R +
   "(src/analysis/metric_relations_data.cpp) in mg_core, keyed by registry id; no new header and no second metadata "
   "table. Qt-free boundary: mg_core only, no Qt or network include. Tests: core.r6_metric_relation_declarations runs "
   "in the core-only preset and checks the row count, unknown ids and the MG-287 rows; a `python -I` script "
-  "regenerates docs/lab/round6/metric-relations.md from `studio metrics card --all --json` and a governance check fails "
+  "regenerates docs/lab/engineering/rounds/round6/metric-relations.md from `studio metrics card --all --json` and a governance check fails "
   "when it is stale.")
 
 F(139, "Validity studio commands: metamorphic, levels and matrix", "W", [R + "137", R + "138", R + "145", R + "061"],
@@ -204,7 +204,7 @@ F(139, "Validity studio commands: metamorphic, levels and matrix", "W", [R + "13
   "Each subcommand runs headless with fixed seeds and gives byte-identical JSON twice; the planted-bug build of "
   "R6-137 exits 0 with `outcome: violations` and the counterexample path; usage errors exit 2; no outbound connection "
   "is opened; tests named here pass",
-  ["cli.r6_validity_metamorphic golden JSON", "docs/lab/round6/contracts/validity-cli.md"],
+  ["cli.r6_validity_metamorphic golden JSON", "docs/lab/engineering/rounds/round6/contracts/validity-cli.md"],
   "Behaviour: every validity action an experiment uses is reachable from the one studio CLI with JSON in and out "
   "(C03-R3, C20-R2).",
   "Any E41, E43 or E44 step needs a test binary, GUI or non-studio command to run.",
@@ -212,7 +212,7 @@ F(139, "Validity studio commands: metamorphic, levels and matrix", "W", [R + "13
   [("Subcommand of what?", "`midigenesis_ws studio validity ...`, one row in the R6-061 registration table; the "
     "studio catalog lists it without an edit."),
    ("Output schema?", "`midigenesis.validity.v1` inside the studio envelope, documented in "
-    "docs/lab/round6/contracts/validity-cli.md."),
+    "docs/lab/engineering/rounds/round6/contracts/validity-cli.md."),
    ("Violations and exit codes?", "A completed run with violations exits 0 and says so in `result.outcome`; no "
     "command-specific exit codes."),
    ("Long runs?", "`--max-seconds` with `outcome: incomplete`, never a silent partial result.")],
@@ -455,7 +455,7 @@ F(146, "Construct-validity statistics toolkit", "X", [R + "002", R + "121", R + 
 F(147, "Metric documentation cards", "X", [R + "006", R + "138", R + "139", R + "061", R + "199"], "T25", "build",
   "offline", ["C13-R1", "C13-R2", "C14-R1"], [],
   ["include/midigenesis/analysis/metric_registry.h", "src/analysis/metric_registry.cpp",
-   "src/cli/studio_metric_cards.cpp", "docs/lab/round6/metric-cards/"],
+   "src/cli/studio_metric_cards.cpp", "docs/lab/engineering/rounds/round6/metric-cards/"],
   "One card per registered metric, generated from the registry (definition/formula, unit, scope, direction, unknown "
   "conditions, source), the R6-006 validity record (construct, evidence status, failure modes, `diagnostic, not "
   "quality`), the R6-138 relation declarations and, once present, the E41/E43/E44 results: relation verdicts, "
@@ -464,11 +464,11 @@ F(147, "Metric documentation cards", "X", [R + "006", R + "138", R + "139", R + 
   "the registry rather than a separate metadata layer (review finding N11: the result fields are added to the "
   "R6-006 MetricCard struct in metric_registry.h, no metric_cards.h); there is one card surface: this feature "
   "renders cards through R6-199's `midigenesis_ws studio metrics card <id>|--all` (adding the result fields to its "
-  "JSON and a `--markdown <dir>` writer for docs/lab/round6/metric-cards/), and adds no `studio validity cards` command",
+  "JSON and a `--markdown <dir>` writer for docs/lab/engineering/rounds/round6/metric-cards/), and adds no `studio validity cards` command",
   ["core.r6_metric_cards", "cli.r6_metric_cards_results"],
   "100% of registered metrics have a card; every non-`untested` verdict cites a result file and its entry hash; a "
   "card never states a quality reading; card JSON is byte-identical across two runs",
-  ["docs/lab/round6/metric-cards/index.md", "docs/lab/round6/metric-cards/<metric-id>.md"],
+  ["docs/lab/engineering/rounds/round6/metric-cards/index.md", "docs/lab/engineering/rounds/round6/metric-cards/<metric-id>.md"],
   "Behaviour: each metric documents its definition, unit and validity status in one place, and the status changes "
   "only with a cited result (C13-R1). " + B_YL + ".",
   "A card claims a verdict without a cited result, or a registered metric has no card.",
@@ -556,14 +556,14 @@ F(149, "E44 effective number of metrics on untouched realisations", "X",
 F(150, "Validity results into metric cards and paper tables", "X",
   [R + "143", R + "148", R + "149", R + "147", R + "058"], "T25", "research-only", "offline",
   ["C13-R1", "C13-R2", "C14-R1"], [],
-  ["scripts/r6/validity/cards_from_results.py", "docs/lab/round6/validity-summary.md"],
+  ["scripts/r6/validity/cards_from_results.py", "docs/lab/engineering/rounds/round6/validity-summary.md"],
   "Fold E41, E43 and E44 results into the metric cards and the paper's metric tables through the R6-058 evidence "
   "bridge: per-metric relation, known-groups and monotonicity verdicts, redundancy clusters and the effective "
   "number; a summary page lists failing, redundant and undetermined metrics with their result files",
   ["governance.r6_validity_cards_cite_results", "docs.r6_validity_summary"],
   "Every card verdict cites a result file whose sha256 matches the R6-058 bridge; metrics without results stay "
   "`untested`; the summary's counts equal the cards' counts",
-  ["docs/lab/round6/validity-summary.md", "regenerated docs/lab/round6/metric-cards/"],
+  ["docs/lab/engineering/rounds/round6/validity-summary.md", "regenerated docs/lab/engineering/rounds/round6/metric-cards/"],
   "Behaviour: validity results reach the cards and the paper automatically, including failures and nulls (C13-R1).",
   "A card or paper table shows a verdict not backed by a result file.",
   "E-41, E-43, E-44 result files.",
@@ -572,7 +572,7 @@ F(150, "Validity results into metric cards and paper tables", "X",
    ("Contrary results?", "Shown on the card and in the summary with the same prominence as passes.")],
   "Architecture: a `python -I` script (scripts/r6/validity/cards_from_results.py) reads the E41, E43 and E44 "
   "result files through the R6-058 evidence bridge, writes the verdict fields that R6-147 renders through `studio "
-  "metrics card`, and regenerates docs/lab/round6/validity-summary.md. Qt-free boundary: governance-only Python, no "
+  "metrics card`, and regenerates docs/lab/engineering/rounds/round6/validity-summary.md. Qt-free boundary: governance-only Python, no "
   "C++ or CMake. Tests: governance.r6_validity_cards_cite_results fails on a card verdict without a matching "
   "result hash; docs.r6_validity_summary checks the summary counts equal the card counts.")
 
@@ -665,9 +665,11 @@ X(43, "Known-groups and graded sensitivity of metrics to their constructs",
   "and expected direction frozen from R6-006 before the run. Baselines: level 0 (untouched); shuffled level labels "
   "(permutation null, secondary). Controls: a constant metric and a seeded random metric that must fail. Run on the "
   "R6-230 evidence build only.",
-  "H: 12 holdout songs x 6 levels x 3 seeds per construct; unit of analysis = song (12; seed mean per song and "
-  "level). With 12 paired songs the smallest exact one-sided Wilcoxon signed-rank p is 1/4096, and the test has about "
-  "0.8 power near a standardised effect of 0.8 at one-sided alpha 0.05; the MDE is stated before the run. M: 24 songs, same "
+  "H: 12 holdout songs x 6 levels x 3 seeds per construct; unit of analysis = song (n = 12; seed mean per song and "
+  "level). With 12 paired songs the smallest exact one-sided Wilcoxon signed-rank p is 1/4096. Power (RP-175, "
+  "power_recheck.py): exact one-sided Wilcoxon signed-rank test, n = 12, one-sided alpha 0.05; at d 0.8 power 0.67 at "
+  "the family level (C13-R1 has two members, Holm first step 0.025) and 0.28 at the round level (Holm first step 0.05/17 = 0.0029, m = 17 registered primaries); the MDE is stated before "
+  "the run. M: 24 songs, same "
   "design, for the per-metric verdicts (descriptive precision: song-bootstrap CI half-width about 0.1 for a median "
   "rho near 0.8). Limits: levels, labels and the construct map are agent-written from metric definitions, so a pass "
   "shows sensitivity to the constructed quantity only.",

@@ -96,7 +96,9 @@ std::optional<std::string> round2Genre(const std::string& text) {
 }
 
 ai::ConstraintSet constraintsFor(const Prompt& p) {
-    auto c = ai::compilePrompt(p.text);
+    // MG-064 fix (2026-12-03): the MG-286 benchmark pins the Round 1 key grammar so its committed report and real-model
+    // cells stay reproducible; the product (CLI, studio) uses the current grammar. The same holds for the tempo grammar.
+    auto c = ai::compilePrompt(p.text, ai::PromptKeyGrammar::Round1, ai::PromptTempoGrammar::Round1);
     c.genre = round2Genre(p.text);
     if (!c.tempo && p.tempoHint) c.tempo = *p.tempoHint;
     if (!c.genre && p.genreHint && gen::findPreset(*p.genreHint)) c.genre = *p.genreHint;

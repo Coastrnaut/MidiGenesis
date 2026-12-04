@@ -10,6 +10,7 @@
 #include "midigenesis/core/validate.h"
 #include "midigenesis/generators/arrangement_templates.h"
 #include "midigenesis/generators/genre_profiles.h"
+#include "midigenesis/generators/tension.h"
 
 namespace mg::gen {
 
@@ -146,6 +147,9 @@ Result<Composition> composeSong(const ComposeRequest& req, ComposeReport* report
     }
     if (!form) return form.error();
     if (auto st = planSections(c, form.value()); !st) return st.error();
+    // Declared section tension (research mismatch item 14); absent = neutral, the notes are unchanged.
+    std::vector<std::optional<double>> sectionTension;
+    for (const auto& fs : form.value()) sectionTension.push_back(fs.tension);
 
     // Roles
     std::vector<RoleSpec> roles;
@@ -262,10 +266,17 @@ Result<Composition> composeSong(const ComposeRequest& req, ComposeReport* report
                 rep.notes.push_back(describeFallback(*run.fallback, t.name, s.label));
                 rep.fallbacks.push_back({t.name, s.label, *run.fallback});
             }
+            std::vector<Note> sectionNotes;
+            sectionNotes.reserve(run.notes.size());
             for (auto n : run.notes) {
                 n.velocity = std::clamp(static_cast<int>(std::lround(n.velocity * (0.75 + 0.35 * s.energy))), 1, 127);
-                t.notes.push_back(n);
+                sectionNotes.push_back(n);
             }
+            // Same mapping as the MGL compiler's section TENSION (gen::applyTension): dynamics and the tension-tone /
+            // stable-tone share of this section's engine notes; bass notes on chord changes keep their pitch.
+            if (si < sectionTension.size() && sectionTension[si])
+                applyTension(sectionNotes, *sectionTension[si], rs.role, c.chords, key, low, high, root.substream(t.name + "#" + std::to_string(si) + "/tension"));
+            t.notes.insert(t.notes.end(), sectionNotes.begin(), sectionNotes.end());
         }
         if (static_cast<int>(ri) == themeTrack) {
             auto recurRng = root.substream("recurrence");

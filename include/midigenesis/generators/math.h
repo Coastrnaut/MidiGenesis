@@ -14,7 +14,9 @@ namespace mg::gen {
 // MG-621: `integer` parameters take whole numbers only (min, max and default must be whole; plans refuse fractions).
 // integer (MG-621): only whole numbers are accepted. optIn (MG-621): a switch added to an existing engine whose default
 // keeps the earlier output; parameter samplers (the discovery lab) leave it out so earlier cycles still reproduce.
-struct ParamSpec { std::string name; double min; double max; double def; std::string description; bool integer = false; bool optIn = false; };
+// truncated (mismatch item 15): a non-integer parameter the engine uses as a whole number, rounding a fraction down for
+// compatibility with older plans; MGL validation warns mgl.sem.param_truncated instead of truncating silently.
+struct ParamSpec { std::string name; double min; double max; double def; std::string description; bool integer = false; bool optIn = false; bool truncated = false; };
 // MG-253: how the random seed affects a strategy. Open (default): different seeds give semantically different
 // material. Limited: the seed only chooses among a small fixed set of options by design. Independent: the output is
 // a deterministic function of context and parameters. Non-open policies carry a reason; output is never affected.

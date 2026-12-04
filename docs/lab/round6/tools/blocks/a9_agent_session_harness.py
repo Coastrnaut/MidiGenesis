@@ -37,7 +37,7 @@ agent-free replay re-executes the recorded calls and must reproduce every non-vo
 identical replay that also equals the agent-free pipeline result lets an operator trail be cited, so no result depends
 on the agent's judgement. A short written operator
 guide (R6-181) says what a research session should do; nothing enforces it. Project skills under .claude/skills/r6-*
-are the runbooks; docs/lab/round6/operator/desktop-app.md (R6-197) is the walkthrough.
+are the runbooks; docs/lab/engineering/rounds/round6/operator/desktop-app.md (R6-197) is the walkthrough.
 
 Product paths verified 2026-12-03 in C:/GIT/MidiGenesis: src/cli_ws/{main.cpp,mcp_main.cpp,ws_cli.cpp,CMakeLists.txt}
 (midigenesis_ws_mcp links mg_mcp + mg_workspace_qt), src/mcp/{permissions.cpp,schema_validator.cpp,
@@ -63,7 +63,9 @@ also in docs/lab/paper/bibliography.bib):
   Pineau et al. 2021, arXiv:2003.12206 (reproducibility checklist: complete, runnable procedures)
   Model Context Protocol specification 2025-06-18 (https://modelcontextprotocol.io/specification/2025-06-18)
 """
-from r6_features import F, PH, THEMES, R, FIX
+from r6_features import F, PH, THEMES, R, FIX, ENTRY_FIELD_LABELS, ENTRY_FORM
+
+ENTRY_FIELDS_TEXT = "; ".join(l[0].lower() + l[1:] for l in ENTRY_FIELD_LABELS).replace("R6-127 ids", "validated method ids")
 from r6_themes import th, OFF
 
 PH.update({"AC": "Round 6 agent-session experiment harness"})
@@ -133,12 +135,12 @@ th("T30", "C20-R1, C20-R2, C20-R3, C20-R4, C10-R1, C12-R3, C05-R1, C19-R1",
 F(181, "Operator guide for research sessions (written contract, no enforcement)", "AC",
   [R + "001", R + "002", R + "032", R + "061", R + "062"], "T30", "research-only",
   "offline", ["C20-R3", "C20-R4"], [],
-  ["docs/lab/round6/operator/operator-contract.md", "tests/r6/operator/guide/"],
+  ["docs/lab/engineering/rounds/round6/operator/operator-contract.md", "tests/r6/operator/guide/"],
   "Write a short operator guide for a research Claude Code session (" + DESKTOP + "): what it should do so its results "
   "can count as evidence. Work offline with the mock (R6-032) and replay providers only; write experiment scripts, MGL "
   "test songs, preregistration drafts and results write-ups under docs/lab/** of its own worktree; reach the studio from "
   "scripts through scripts/r6/studio_client.py (R6-196) so every call is recorded, or through " + OPERATOR + "; "
-  "scaffold with `op.py new-experiment`, fill all 16 fields, freeze with `op.py freeze` before the first run and never "
+  "scaffold with `op.py new-experiment`, fill all " + str(len(ENTRY_FIELD_LABELS)) + " fields, freeze with `op.py freeze` before the first run and never "
   "edit a frozen entry (a change is a new entry); show the dry-run plan (`op.py plan`) before running; after a run verify the "
   "transcript chain, replay it agent-free (R6-185) and report hashes and outcomes as the runner wrote them; stop and "
   "report on any exit code outside the plan's expected set or any replay mismatch, never retry with changed "
@@ -149,7 +151,7 @@ F(181, "Operator guide for research sessions (written contract, no enforcement)"
   "The guide covers offline providers, recording through the client, freeze before run, plan, replay and the stop "
   "rule; every op.py verb, studio command and skill it names exists in op-cli.md, the R6-062 catalog and "
   ".claude/skills/; it states that no guard is used; tests named here pass",
-  ["docs/lab/round6/operator/operator-contract.md"],
+  ["docs/lab/engineering/rounds/round6/operator/operator-contract.md"],
   "Behaviour: a research session has one short, written procedure for producing recorded, frozen, replayable results "
   "(C20-R3), and the steps that make results trustworthy are named in one place (C20-R4). Basis: " + PIN + " "
   "(complete, runnable procedures); " + SAN + " (record every step).",
@@ -164,7 +166,7 @@ F(181, "Operator guide for research sessions (written contract, no enforcement)"
    ("Studio write commands?", "Run them against the scratch copy of the fixture project the plan names "
     "(`--project out/r6-operator/<session>/proj`), never the repo's fixtures, so replay can recreate the state."),
    NOSPEND_Q],
-  "Architecture: a Markdown guide (docs/lab/round6/operator/operator-contract.md) plus a `python -I` docs test under "
+  "Architecture: a Markdown guide (docs/lab/engineering/rounds/round6/operator/operator-contract.md) plus a `python -I` docs test under "
   "tests/r6/operator/guide/ that reads the R6-062 `studio --help --json` catalog and the op.py verb table and "
   "checks every command the guide names exists. Qt-free boundary: no C++ or CMake, no .claude/ settings change, "
   "nothing enforced. Tests: docs.r6_operator_guide_commands fails on a guide command missing from the catalog or "
@@ -173,9 +175,9 @@ F(181, "Operator guide for research sessions (written contract, no enforcement)"
 F(182, "Operator wrapper: convenience entry point for recorded runs", "AC",
   [R + "181", R + "002", R + "061", R + "062"], "T30",
   "build", "offline", ["C20-R4", "C20-R2", "C12-R3"], [],
-  ["scripts/r6/operator/op.py", "scripts/r6/operator/commands.py", "docs/lab/round6/operator/op-cli.md",
+  ["scripts/r6/operator/op.py", "scripts/r6/operator/commands.py", "docs/lab/engineering/rounds/round6/operator/op-cli.md",
    "tests/r6/operator/wrapper/"],
-  OPERATOR + " with verbs `plan`, `run`, `status`, `replay`, `verify` and `report` (later features add verbs to the "
+  OPERATOR + " with verbs `plan`, `run`, `status`, `replay`, `verify` and `report` (every child process it starts gets the Qt bin folder prepended to PATH as preamble P5 describes, so midigenesis_ws never fails to start for a missing Qt DLL; later features add verbs to the "
   "same table: `new-experiment`/`freeze`; `plan` prints the R6-002 runner's dry-run command list for the entry (`run_experiment.py --dry-run`), with "
   "the argv, expected exit codes and pinned binaries per step, and stores its sha256 in the transcript header), JSON on stdout, diagnostics on stderr and no exit "
   "codes of its own (review finding N22): op.py uses only the R6-061 table, mapped as follows: 0 ok, including every "
@@ -199,7 +201,7 @@ F(182, "Operator wrapper: convenience entry point for recorded runs", "AC",
   "step_unexpected_exit` naming the step, and is not retried; every started child appears "
   "in the transcript with its template id; the smoke test drives `midigenesis_ws studio info` and the R6-002 runner "
   "self-test through the wrapper; tests named here pass",
-  ["docs/lab/round6/operator/op-cli.md", "cli.r6_operator_wrapper_smoke transcript"],
+  ["docs/lab/engineering/rounds/round6/operator/op-cli.md", "cli.r6_operator_wrapper_smoke transcript"],
   "Behaviour: the operating agent has one small, documented interface whose every action is recorded (C20-R4), drives "
   "the product through the studio CLI (C20-R2), and keeps at-most-once behaviour (C12-R3). Basis: " + YANG + " (a small "
   "agent-computer interface with informative feedback); " + SS + " (economy of mechanism).",
@@ -222,7 +224,7 @@ F(182, "Operator wrapper: convenience entry point for recorded runs", "AC",
 
 F(184, "Operator transcript as hash-chained evidence", "AC", [R + "182", R + "070"], "T30", "build", "offline",
   ["C20-R4", "C19-R1"], [],
-  ["scripts/r6/operator/transcript.py", "docs/lab/round6/operator/schema/transcript.schema.json",
+  ["scripts/r6/operator/transcript.py", "docs/lab/engineering/rounds/round6/operator/schema/transcript.schema.json",
    "tests/r6/operator/transcript/"],
   "Every `op.py` invocation appends to the session transcript out/r6-operator/<session>/transcript.jsonl "
   "(`mg.r6.operator.transcript/1`): a header with session id, operator-guide hash, plan hash, hashes of the r6-* skill files in use, "
@@ -237,7 +239,7 @@ F(184, "Operator transcript as hash-chained evidence", "AC", [R + "182", R + "07
   "Transcripts validate against the schema; deleting, reordering or editing any record breaks verification at that "
   "record; a planted secret-like string in an argument is rejected by the wrapper before recording (redaction, not "
   "access control), and the transcript contains no free-text field beyond the fixed diagnostic codes; tests named here pass",
-  ["docs/lab/round6/operator/schema/transcript.schema.json", "chain-tamper test log"],
+  ["docs/lab/engineering/rounds/round6/operator/schema/transcript.schema.json", "chain-tamper test log"],
   "Behaviour: each operator-run result carries a tamper-evident record of exactly which commands produced it (C20-R4) "
   "and links revisions to their hashes (C19-R1), without storing model text. Basis: " + SK + " (hash-chained audit "
   "logs); " + SAN + ".",
@@ -252,7 +254,7 @@ F(184, "Operator transcript as hash-chained evidence", "AC", [R + "182", R + "07
 
 F(185, "Deterministic agent-free operator replay", "AC", [R + "184", R + "070"], "T30", "build", "offline",
   ["C20-R1", "C20-R4", "C20-R3"], [],
-  ["scripts/r6/operator/replay.py", "docs/lab/round6/operator/replay.md", "tests/r6/operator/replay/"],
+  ["scripts/r6/operator/replay.py", "docs/lab/engineering/rounds/round6/operator/replay.md", "tests/r6/operator/replay/"],
   "`python -I scripts/r6/operator/replay.py <transcript.jsonl> --fresh <dir>` (also `op.py replay`) verifies the "
   "chain, recreates the scratch directory from the plan's inputs (fixture copies by sha256), and re-executes the "
   "recorded argv list in order with no agent, through the same command templates; per step it compares exit code, "
@@ -264,7 +266,7 @@ F(185, "Deterministic agent-free operator replay", "AC", [R + "184", R + "070"],
   "Replay of fixture transcripts is 100% identical on the same build; a planted nondeterministic step (a stub that "
   "prints the time) and a planted edited fixture are both reported as mismatches with the step and field named; "
   "replay never contacts a provider other than the recorded mock or replay arm; tests named here pass",
-  ["docs/lab/round6/operator/replay.md", "cli.r6_operator_replay report"],
+  ["docs/lab/engineering/rounds/round6/operator/replay.md", "cli.r6_operator_replay report"],
   "Behaviour: the agent is removable from the evidence chain, because the recorded command list alone reproduces every "
   "non-volatile result (C20-R1, C20-R4) and a mismatch is reported, not hidden (C20-R3). Basis: " + CHEN + "; " + RR +
   " (record and replay for re-execution); " + CP + " (repeatability is shown by re-running).",
@@ -318,10 +320,10 @@ F(187, "Project Claude Code skills: experiment-family runbooks", "AC",
   "table and the R6-062 catalog. " + PYONLY)
 
 F(196, "Python studio client and experiment scaffold for research sessions", "AC",
-  [R + "002", R + "004", R + "032", R + "061", R + "062", R + "070", R + "182", R + "184", R + "185"],
+  [R + "002", R + "004", R + "032", R + "061", R + "062", R + "070", R + "072", R + "182", R + "184", R + "185"],
   "T30", "build", "offline", ["C20-R3", "C20-R4", "C20-R2"], [],
-  ["scripts/r6/studio_client.py", "scripts/r6/studio_api.py", "scripts/r6/operator/scaffold.py",
-   "scripts/r6/operator/script_lint.py", "scripts/r6/operator/templates/", "docs/lab/round6/operator/studio-client.md",
+  ["scripts/r6/studio_client.py", "scripts/r6/studio_api.py", "scripts/r6/run_experiment.py", "scripts/r6/operator/scaffold.py",
+   "scripts/r6/operator/script_lint.py", "scripts/r6/operator/templates/", "docs/lab/engineering/rounds/round6/operator/studio-client.md",
    ".claude/skills/r6-new-experiment/SKILL.md", "tests/r6/operator/client/", "tests/r6/operator/scaffold/",
    "tests/r6/operator/driver/"],
   "A stdlib-only client the research session's own scripts import (run with `python -I`; the template inserts the "
@@ -334,11 +336,8 @@ F(196, "Python studio client and experiment scaffold for research sessions", "AC
   "and checked against it; provider arguments accept `mock:` and `replay:` (operator evidence is offline); every call "
   "(command id, arguments digest, exit code, envelope sha256, revision content hash) is appended to the operator "
   "transcript, so R6-185 replay can re-execute the call list with no script. `op.py new-experiment <name>` scaffolds "
-  "docs/lab/experiments/<name>/ in the calling worktree: prereg.md as a draft entry with all 16 fields of "
-  "docs/lab/round6/experiments-r6.md (research question; claims and reasons; features; design with arms, baselines and "
-  "ablations; units, sample size and power or precision; primary metric; secondary metrics; analysis plan; stopping "
-  "rule; exclusion rules; seeds and pinning; cost class; falsifier; back to the paper if supported, if null, if "
-  "contrary), run.py from a template that uses the client, fixtures.json (fixture paths and sha256, R6-004 sets or new "
+  "docs/lab/experiments/<name>/ in the calling worktree: prereg.md as a draft entry with all " + str(len(ENTRY_FIELD_LABELS)) + " fields of "
+  "docs/lab/round6/experiments-r6.md (" + ENTRY_FIELDS_TEXT + "), run.py from a template that uses the client, fixtures.json (fixture paths and sha256, R6-004 sets or new "
   "MGL test songs under the experiment folder) and results/. `op.py freeze <name>` refuses unless every field is "
   "filled, cost class is offline and fixture hashes match (preregistration integrity), runs the reproducibility lint "
   "(scripts/r6/operator/script_lint.py, an AST scan of run.py and its local imports for unseeded random, wall-clock "
@@ -364,7 +363,7 @@ F(196, "Python studio client and experiment scaffold for research sessions", "AC
   "studio_api.py equals a fresh generation from the catalog; every catalogued command has a typed wrapper; an "
   "unknown command and a schema-invalid argument are rejected with the field named before any process starts; every "
   "client call appears in the transcript and a fixture script's call list replays identically through R6-185; "
-  "new-experiment output validates against the 16-field form; freeze refuses a missing field, a non-offline cost and a "
+  "new-experiment output validates against the " + ENTRY_FORM + " form; freeze refuses a missing field, a non-offline cost and a "
   "wrong fixture hash, records every planted lint finding in the lock, and a changed prereg.md, run.py or fixtures.json "
   "after freeze is refused by the runner; the driver completes scaffold, freeze and run on the mock provider; "
   "cli.r6_operator_authored_replay gives 100% per-call identity (exit code, stdout sha256, output file sha256, revision "
@@ -372,7 +371,7 @@ F(196, "Python studio client and experiment scaffold for research sessions", "AC
   "and flags every planted hazard by the lint or as a mismatch; cli.r6_studio_client_cli_parity gives 100% identical "
   "envelopes, revision hashes and error classes; these are verification checks (by_construction), never claim "
   "support; tests named here pass",
-  ["docs/lab/round6/operator/studio-client.md", "cli.r6_studio_client_smoke transcript"],
+  ["docs/lab/engineering/rounds/round6/operator/studio-client.md", "cli.r6_studio_client_smoke transcript"],
   "Behaviour: a research session writes its own experiment scripts and MGL test songs in Python and reaches the studio "
   "through typed, recorded calls (C20-R2, C20-R4), and every research-authored experiment is a complete, "
   "preregistered procedure frozen by hash before it runs (C20-R3). Basis: " + NOS + " (preregistration: plan fixed "
@@ -386,7 +385,7 @@ F(196, "Python studio client and experiment scaffold for research sessions", "AC
     "calls it."),
    ("Where do research experiments live?", "docs/lab/experiments/<name>/ in the research worktree (prereg.md, run.py, "
     "fixtures.json, results/); scratch output under out/; never under src/, include/ or tests/."),
-   ("Relation to docs/lab/round6/experiments-r6.md?", "Same 16-field form; Round 6 entries stay in that file, research "
+   ("Relation to docs/lab/round6/experiments-r6.md?", "Same " + ENTRY_FORM + " form; Round 6 entries stay in that file, research "
     "entries stay in their folders and are named RX-<name> in transcripts."),
    ("Can a frozen entry change?", "Only as a new entry with a new name; the lock stays and the deviation is logged. "
     "The runner's lock check is preregistration integrity, not a guard: the session may edit any file, but an edited "
@@ -400,8 +399,8 @@ F(196, "Python studio client and experiment scaffold for research sessions", "AC
 
 F(197, "Desktop-app operator walkthrough", "AC", [R + "187", R + "196"], "T30", "research-only",
   "offline", ["C20-R3", "C10-R1"], [],
-  ["docs/lab/round6/operator/desktop-app.md", "tests/r6/operator/walkthrough/"],
-  "Write docs/lab/round6/operator/desktop-app.md for the research lead, desktop app first and terminal equivalent beside "
+  ["docs/lab/engineering/rounds/round6/operator/desktop-app.md", "tests/r6/operator/walkthrough/"],
+  "Write docs/lab/engineering/rounds/round6/operator/desktop-app.md for the research lead, desktop app first and terminal equivalent beside "
   "each step: open the research worktree (for example .claude/worktrees/research-paper) as a Code-tab session, or start "
   "`claude` in that folder; nothing is installed and no .claude/ settings file is touched (no safety guard is used, "
   "owner decision 2026-12-03; the app's ordinary permission prompts apply); invoke the r6-* skills (r6-new-experiment, "
@@ -414,7 +413,7 @@ F(197, "Desktop-app operator walkthrough", "AC", [R + "187", R + "196"], "T30", 
   "Every walkthrough command exists in op-cli.md, the R6-062 catalog or .claude/skills/; the doc names both the "
   "desktop-app and terminal form of each step; it contains no install step and no .claude/ settings edit; tests named "
   "here pass",
-  ["docs/lab/round6/operator/desktop-app.md"],
+  ["docs/lab/engineering/rounds/round6/operator/desktop-app.md"],
   "Behaviour: the owner's desktop-app research session can start working without command-line flags, installs or "
   "shared configuration, and the walkthrough is a checked procedure (C20-R3) that adds no outbound connection "
   "(C10-R1). Basis: " + PIN + " (complete, runnable procedures).",
@@ -426,7 +425,7 @@ F(197, "Desktop-app operator walkthrough", "AC", [R + "187", R + "196"], "T30", 
     "the op.py verb table, the catalog and the skill list."),
    ("Engineering sessions?", "Unaffected: nothing is installed in any worktree."),
    ("Who reads it?", "The research lead and its Claude Code session; plain English, short sentences.")],
-  "Architecture: docs/lab/round6/operator/desktop-app.md walks through the scaffold, freeze, plan, run, verify, replay "
+  "Architecture: docs/lab/engineering/rounds/round6/operator/desktop-app.md walks through the scaffold, freeze, plan, run, verify, replay "
   "and report cycle in the desktop app with the terminal equivalent beside each step; a `python -I` docs test "
   "under tests/r6/operator/walkthrough/ checks every command against the op.py verb table and the catalog. Qt-free "
   "boundary: docs only, no C++ or CMake, and no .claude/ settings file is created or changed (owner decision: no "

@@ -15,8 +15,8 @@ The last three pages are generated; the documentation checker regenerates them w
 committed copy is stale. MGL 1 has <!--count:mgl-constructs-->129 constructs (aliases not counted).
 
 model-reference.md is the short quick reference given to models and is regenerated from the product, so it is
-not edited by hand; it does not cover `BPM`, `CLEAR`, `LOCK` or `TENSION`. [grammar.md](grammar.md#keyword-index)
-lists every keyword, including those four.
+not edited by hand; it states the rules for `BPM`, `TENSION`, harmony `LOCK` and patch `CLEAR` in one line each.
+[grammar.md](grammar.md#keyword-index) lists every keyword with its full grammar.
 
 ## Commands
 
@@ -119,7 +119,14 @@ the choice as `melodySource` and says "no Lead-role track" when there is none.
 
 - Whole-number parameters (`length`, `unit_bars`, `phrase_bars`, `chord_snap`, `span` and others) refuse fractions:
   `PARAM length = 4.5` fails with `mgl.sem.param_integer` and the hint "use 4 or 5". The contour engines' `density`
-  still accepts older fractional values.
+  (notes per beat, 1..4) still accepts older fractional values but plays them rounded down: `PARAM density = 2.5` plays
+  as 2 and validation warns `mgl.sem.param_truncated` with the hint "write 2 or 3". Values outside 1..4 fail with
+  `mgl.sem.param_range`.
+- The drum engines' `energy` (0..1) changes the pattern only above 0.5: every value from 0 to 0.5 plays the same base
+  pattern; above 0.5 a crash opens the first bar, and `drums_four_on_floor` (open hats above 0.6, sixteenth hats above
+  0.8), `drums_breakbeat` and `drums_rock` (an extra kick above 0.6) and `drums_half_time` (an extra kick above 0.5) add
+  hits. `drums_broken_beat` and `drums_ambient_pulse` only add the crash. The parameter description returned by the MCP
+  `generator.describe` tool states the same.
 - `PARAM chord_snap = 1` on a motif or phrase engine moves each strong-beat note that is not a chord tone to a nearby
   chord tone in the register; onsets, durations and other notes stay as they were. The default `0` keeps the
   earlier output.
@@ -141,6 +148,9 @@ the choice as `melodySource` and says "no Lead-role track" when there is none.
   a step to tones outside the chord and the tonic triad; below 0.5 they get softer (down to -15 %) and the share moves
   to chord tones of the tonic triad. Drums change only in loudness; bass notes on a chord change keep their pitch.
   Higher planned tension gives a higher measured tonal tension proxy (`tension.curve_correlation`, MG-262).
+  The song-engine path (the compose request built from an MGL plan, and AI or planner plans whose sections give a
+  `tension`) carries the value as the section's declared tension, and `composeSong` applies the same rule to the engine
+  notes of that section (the recurring song theme is not changed); a section without one plays as before.
 - `CADENCE` on a harmony shapes the cadence chord: the melody (LEAD, WINDS, BRASS) ends on the tonic (HALF: the
   dominant's root or fifth) and holds it to the chord's end, stepping in from the leading tone or scale degree 2 for
   AUTHENTIC and DECEPTIVE; the bass plays the chord roots; chord and pad parts put the target on top and the root at the
