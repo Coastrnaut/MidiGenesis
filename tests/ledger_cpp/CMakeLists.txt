@@ -6,7 +6,8 @@ set(_mg_ledger_dir "${CMAKE_CURRENT_LIST_DIR}")
 
 add_test(NAME governance.r6_ledger_cpp_roundtrip
     COMMAND ${CMAKE_COMMAND} "-DMG_LEDGER=$<TARGET_FILE:mg_ledger>" "-DREPO=${PROJECT_SOURCE_DIR}"
-            "-DSCRATCH=${CMAKE_BINARY_DIR}/ledger_cpp/roundtrip" -P "${_mg_ledger_dir}/roundtrip.cmake")
+            "-DSCRATCH=${CMAKE_BINARY_DIR}/ledger_cpp/roundtrip"
+            "-DPYTHON=${Python3_EXECUTABLE}" -P "${_mg_ledger_dir}/roundtrip.cmake")
 set_tests_properties(governance.r6_ledger_cpp_roundtrip PROPERTIES TIMEOUT 300 LABELS "governance;ledger_cpp")
 
 if(Python3_EXECUTABLE)
