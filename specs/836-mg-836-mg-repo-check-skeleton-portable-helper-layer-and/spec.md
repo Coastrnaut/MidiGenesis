@@ -156,7 +156,8 @@ record whose test is no longer registered.
 - **FR-004**: The helper layer MUST have a self-test (`mg_repo_check self-test`) covering every helper of FR-003 and
   running the planted cases of every registered check; it is registered as `governance.r6_repo_check_helpers`.
 - **FR-005**: The active-scope check (`mg_repo_check active-scope`) MUST give the verdicts of `scripts/scope_check.py`:
-  the same term list, scanned folders and files, suffixes, exclusions and allowlist, the same
+  the same term list, folders, file names, suffixes, exclusions and allowlist, applied to the repository file list
+  of FR-003 (clarification Q2: git-ignored files are not read), the same
   `SCOPE <path>:<line> <term>` defect lines, exit 0/1/2 and a summary line starting `active scope clean` on success.
   The removed-model term list MUST live in one data file read by this check and by the docs check (no second copy).
 - **FR-006**: The edit-path check (`mg_repo_check edit-paths`) MUST give the verdicts of
