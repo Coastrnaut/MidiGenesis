@@ -120,6 +120,10 @@ if(Python3_FOUND)
     set_tests_properties(governance.ledger_extend_round6 PROPERTIES TIMEOUT 600)
     add_test(NAME governance.round6_migration COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/mg_unittest_parallel.py" "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_round6_migration.py")
     set_tests_properties(governance.round6_migration PROPERTIES TIMEOUT 600)
+    # Round 6 amendments in sequence: a second amendment (cpptools, MG ids after MG-835) on copies of the proposal,
+    # id map, plans and ledger: refusals, dry run, idempotence, earlier records unchanged, audit, pre-amend helpers
+    add_test(NAME governance.round6_amend_sequence COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_round6_amend_sequence.py")
+    set_tests_properties(governance.round6_amend_sequence PROPERTIES TIMEOUT 600)
     # MG-649 (R6-245): sealed holdout hash file (72 files + set hash), brief-target schema, no holdout file in the
     # repository, authoring record without instrument paths, R6-245 before batch 5; negative self-tests first
     add_test(NAME governance.r6_holdout_sealed COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/holdout_sealed/check_holdout_sealed.py" --all)
