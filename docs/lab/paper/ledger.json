@@ -3260,7 +3260,7 @@
    "kind": "writing",
    "priority": "P0",
    "acceptance": "Every audit finding answered (fixed, or rebutted with evidence) in specs/rp-165-manuscript-v2/status.md; deviation count and pinned-build scope consistent; no claim verdict or evidence count changed without an integrate.py rerun; nodes <=275 words; T10 scan 0.",
-   "status": "implemented_awaiting_review",
+   "status": "done",
    "evidence": [],
    "blockers": [],
    "spec": "specs/rp-165-manuscript-v2",
