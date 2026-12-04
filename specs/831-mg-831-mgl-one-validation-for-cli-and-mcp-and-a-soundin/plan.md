@@ -117,7 +117,8 @@ Post-design re-check: unchanged, PASS.
   `isError` from MCP (never `ok:true`), and for empty/invalid UTF-8 the CLI must exit non-zero; every other source must give
   `ok == (cli exit == 0)` and the sorted list of `formatDiagnostic` strings built from the MCP JSON (severity, code, message,
   path, line, column, hint) equal to the sorted CLI lines. It also asserts the known F4-01 case (`huge_sections.mgl`: error
-  `mgl.arr.too_many_tracks`, ok:false) and that the corpus has at least 53 files and at least 10 guide examples. Prints
+  `mgl.arr.too_many_tracks`, ok:false), that the `tools/list` description of `mgl.validate` in each host names the CLI
+  checks and the compile stages (US1-6), and that the corpus has at least 53 files and at least 10 guide examples. Prints
   `r6_mcp_validate_parity: OK sources=N hosts=H`; ws-MCP runs with `--workspace <work>/ws` and the Qt bin on PATH.
 - `pickup_check.cpp` (program `r6_mgl_pickup_sounds`, test `core.r6_mgl_pickup_sounds`, mg_core only): compiles the
   `pickup_melody` example from `mgl::modelExamples()` at seeds 1, 7, 42: at least one note with start tick < pickup ticks
@@ -183,7 +184,8 @@ mg_core link check, `governance.qt_free_core` and the gate's core-release build;
 - A5: Diagnostics are compared as full `formatDiagnostic` strings (line, column, severity, code, message, hint), stronger
   than the (code, severity, line) set the prompt requires.
 - A6: Batches of 40 calls per MCP process keep within the default session burst (60).
-- A7: Evidence file `.autonomy/evidence/MG-831/mgl-parity.md` records commands, exit codes, log sha256 and revision.
+- A7: Evidence file `.autonomy/evidence/MG-831/mgl-parity.md` records commands, exit codes, log sha256 and revision; it holds
+  no credentials, keys, personal data or paths outside the repository and build tree.
 
 ## Known issues
 
