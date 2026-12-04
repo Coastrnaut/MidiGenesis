@@ -12,6 +12,7 @@
 #include <memory>
 #include <mutex>
 #include <optional>
+#include <set>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -113,6 +114,7 @@ enum class LockTarget { Track, Note, Chord, Section };
 struct LockEdit {
     LockTarget target = LockTarget::Track;
     std::string name;         // Track: track name; Section: section label
+    StableId trackId = 0;     // Track (MG-829): the track's id; 0 = by name (a name shared by several tracks is refused)
     StableId noteId = 0;      // Note
     std::size_t chordIndex = 0;  // Chord
     bool locked = true;
@@ -264,5 +266,19 @@ Snapshot buildSnapshot(mgl::Project project, std::vector<IntentConstraint> const
 // changes on any track: notes whose sounding interval overlaps it, controller events in it, chords overlapping it
 // (MG-443 region bounds; a note crossing the section boundary is protected, one ending at its start is not).
 std::vector<std::string> lockViolations(const Composition& before, const Composition& after, const std::vector<std::string>& exempt = {});
+
+// MG-829 (R6-253, RP-178 F2-02): track identity for locks. A track id is usable when it is non-zero and no other track of
+// the song has it. lockViolations matches a locked track of `before` in `after` by its usable id; when the id is not
+// usable or no track of `after` has it, by its name when the name is unique in both versions; otherwise, when the id is
+// not usable, by stored order (the k-th track of that name in `before` is the k-th track of that name in `after`).
+// Violation key of a track: "track:<name>" when the name is unique in `before`, else "track:<name>#<position>"
+// (1-based position in stored order). A locked track is exempt when `exempt` holds its violation key, its identity key
+// or (unique name) "track:<name>".
+// Identity key of track `index`: "trackid:<id>" (usable id) or "trackname:<name>#<k>" (k-th track of that name).
+std::string trackIdentityKey(const Composition& c, std::size_t index);
+// The identity keys of the locked tracks of `c` (lock-change detection per track, also for shared names).
+std::set<std::string> lockedTrackKeys(const Composition& c);
+// The violation key of track `index` of `c` ("track:<name>" or "track:<name>#<position>").
+std::string trackLockKey(const Composition& c, std::size_t index);
 
 }  // namespace mg::orch

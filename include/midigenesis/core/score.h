@@ -1,5 +1,6 @@
 #pragma once
 // Canonical score: notes, controllers, tracks, sections, chords, motifs, composition (MG-012, MG-013).
+#include <cstddef>
 #include <cstdint>
 #include <map>
 #include <string>
@@ -135,5 +136,9 @@ Json toJson(const Composition& c);
 Result<Composition> compositionFromJson(const Json& j);
 // Upgrades older documents to the current schema; refuses unknown/newer versions.
 Result<Json> migrateCompositionJson(const Json& j);
+// MG-829 (R6-253): gives every track whose id is 0 or repeats the id of an earlier track a fresh id, in stored order,
+// after raising nextId above every id used by tracks and notes. Names, lock flags and everything else are unchanged.
+// Returns the number of tracks given an id (0 = the song is unchanged). Used when a legacy file is imported.
+std::size_t assignMissingTrackIds(Composition& c);
 
 }  // namespace mg

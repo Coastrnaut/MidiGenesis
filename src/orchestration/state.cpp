@@ -331,6 +331,11 @@ ChangeRequest requestOn(const Snapshot& s, std::string author, ChangeKind kind) 
     return r;
 }
 
+// MG-829 TEST-FIRST STUBS (replaced by the implementation)
+std::string trackIdentityKey(const Composition&, std::size_t) { return {}; }
+std::set<std::string> lockedTrackKeys(const Composition&) { return {}; }
+std::string trackLockKey(const Composition& c, std::size_t i) { return "track:" + c.tracks[i].name; }
+
 std::vector<std::string> lockViolations(const Composition& before, const Composition& after, const std::vector<std::string>& exempt) {
     std::vector<std::string> out;
     auto isExempt = [&](const std::string& k) { return std::find(exempt.begin(), exempt.end(), k) != exempt.end(); };

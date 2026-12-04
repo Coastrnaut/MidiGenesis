@@ -232,6 +232,9 @@ Result<Json> migrateCompositionJson(const Json& j) {
     return out;
 }
 
+// MG-829 TEST-FIRST STUB
+std::size_t assignMissingTrackIds(Composition&) { return 0; }
+
 namespace {
 bool inRange(std::int64_t v, std::int64_t lo, std::int64_t hi) { return v >= lo && v <= hi; }
 }
