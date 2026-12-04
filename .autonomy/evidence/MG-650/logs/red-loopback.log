@@ -1,0 +1,9 @@
+trigger AiAccepted after_acceptance "after you accept AI generation"
+trigger AiSettingsOpened always "opening AI settings checks only this computer"
+trigger PlainLaunch never "a plain launch contacts nothing"
+ERROR LW1: README still says 'networking is off until you choose a mode'
+ERROR LW2: README does not state 'no outbound connection'
+ERROR LW5: README lacks the phrase 'after you accept AI generation' for trigger AiAccepted
+ERROR LW5: README lacks the phrase 'opening AI settings checks only this computer' for trigger AiSettingsOpened
+ERROR LW5: README lacks the phrase 'a plain launch contacts nothing' for trigger PlainLaunch
+r6_readme_loopback_wording: FAILED (5 errors)

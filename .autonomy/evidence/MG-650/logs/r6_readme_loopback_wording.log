@@ -1,0 +1,4 @@
+trigger AiAccepted after_acceptance "after you accept AI generation"
+trigger AiSettingsOpened always "opening AI settings checks only this computer"
+trigger PlainLaunch never "a plain launch contacts nothing"
+r6_readme_loopback_wording: OK 3 triggers; self-test 5/5 planted rejected
