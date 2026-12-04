@@ -42,9 +42,9 @@ kept name: `oracle.metric_families`.
 ## Phase 6: Polish and evidence
 
 - [X] T017 Test-count check: `ctest --preset windows-msvc-release -N -R "^(governance\.oracle_independence|governance\.r6_oracle_metric_family_parity)"` gives Total Tests: 2
-- [ ] T018 Run the named tests and oracle.metric_families in windows-msvc-release (belownormal, -j 8); core-release build and tests skipped in the slot (B6, the gate covers them)
-- [ ] T019 Merge main (committed at once), Release build, full Release ctest -j 8; record logs
-- [ ] T020 Write evidence under .autonomy/evidence/MG-843/ (commands, exit codes, log sha256, revision); confirm checklist count 0 in specs/843-mg-843-independent-oracles-in-c-part-1-metric-families/checklists/
+- [X] T018 Run the named tests and oracle.metric_families in windows-msvc-release (belownormal, -j 8); core-release build and tests skipped in the slot (B6, the gate covers them)
+- [X] T019 Merge main (committed at once), Release build, full Release ctest -j 8; record logs
+- [X] T020 Write evidence under .autonomy/evidence/MG-843/ (commands, exit codes, log sha256, revision); confirm checklist count 0 in specs/843-mg-843-independent-oracles-in-c-part-1-metric-families/checklists/
 - [ ] T021 Final report (P9)
 
 ## Dependencies
