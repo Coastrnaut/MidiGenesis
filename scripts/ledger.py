@@ -157,6 +157,48 @@ def _read_manifest(p: Path):
     return v
 
 
+def _disk_cache_path(head: str) -> Path | None:
+    """Per-checkout file holding the git answers for one HEAD (RP-172 B). The answers of these queries never change
+    for a fixed (revision, HEAD) pair, so later `ledger.py validate` runs at the same HEAD reuse them. Only answers that
+    cannot change are kept: existing commits, ancestry of an existing commit and spec/plan diffs. MG_LEDGER_GIT_CACHE=0
+    turns it off."""
+    if os.environ.get("MG_LEDGER_GIT_CACHE", "1") == "0" or not re.fullmatch(r"[0-9a-f]{40,64}", head or ""):
+        return None
+    import tempfile
+    tag = hashlib.sha256(str(ROOT.resolve()).lower().encode("utf-8")).hexdigest()[:16]
+    return Path(tempfile.gettempdir()) / f"mg-ledger-git-{tag}.json"
+
+
+def _load_disk_cache(head: str) -> dict:
+    path = _disk_cache_path(head)
+    if path is None:
+        return {}
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        if data.get("head") != head:
+            return {}
+        return {tuple(k): (int(rc), str(out)) for k, rc, out in data["entries"]}
+    except (OSError, ValueError, KeyError, TypeError):
+        return {}
+
+
+def _store_disk_cache(head: str, cache: dict) -> None:
+    path = _disk_cache_path(head)
+    if path is None:
+        return
+    keep = [[list(k), rc, out] for k, (rc, out) in sorted(cache.items())
+            if not (k[0] == "cat-file" and rc != 0)]  # a missing object may arrive later: never kept
+    tmp = path.with_name(f"{path.name}.{os.getpid()}.tmp")
+    try:
+        tmp.write_text(json.dumps({"head": head, "entries": keep}), encoding="utf-8")
+        tmp.replace(path)
+    except OSError:
+        try:
+            tmp.unlink()
+        except OSError:
+            pass
+
+
 def _prefetch_git(d: dict, head: str) -> None:
     """Answer the read-only git queries validate() will ask with a few batched git calls (RP-172 B).
 
@@ -167,6 +209,7 @@ def _prefetch_git(d: dict, head: str) -> None:
     keep the keys and the meaning of the single queries; a query that cannot be batched safely runs on its own."""
     global _GIT_CACHE
     from concurrent.futures import ThreadPoolExecutor
+    stored = _load_disk_cache(head)
     cache: dict = {}
     want = []  # (rev, spec_path or None)
     for f in d["features"]:
@@ -174,7 +217,14 @@ def _prefetch_git(d: dict, head: str) -> None:
         if not rev or f.get("state") != "pass" or int(f["id"][3:]) < ROUND2_FIRST:
             continue
         sp = f.get("spec_path") or ""
-        want.append((rev, sp if sp and not Path(sp).is_absolute() else None))
+        sp = sp if sp and not Path(sp).is_absolute() else None
+        keys = [("cat-file", "-e", f"{rev}^{{commit}}"), ("merge-base", "--is-ancestor", rev, head)]
+        if sp:
+            keys.append(("diff", "--name-only", rev, "HEAD", "--", f"{sp}/spec.md", f"{sp}/plan.md"))
+        if all(k in stored for k in keys):
+            cache.update((k, stored[k]) for k in keys)
+        else:
+            want.append((rev, sp))
     revs = sorted({r for r, _ in want})
     batch = [r for r in revs if _SAFE_REV.fullmatch(r)]
     resolved: dict = {}
@@ -209,6 +259,8 @@ def _prefetch_git(d: dict, head: str) -> None:
         paths = (f"{sp}/spec.md", f"{sp}/plan.md")
         changed = [p for p in diffs[r][1].splitlines() if p in paths]
         cache[("diff", "--name-only", r, "HEAD", "--", *paths)] = (0, "\n".join(changed))
+    if want:
+        _store_disk_cache(head, {**stored, **cache})
     _GIT_CACHE = cache
 
 
