@@ -7,6 +7,7 @@
 #include <QUrl>
 
 #include "midigenesis/ai/keyfile.h"
+#include "midigenesis/qt/lmstudio_log.h"
 
 namespace mg::qt {
 
@@ -316,6 +317,7 @@ ConsentRequest consentRequestFor(const ProviderSettings& p) {
     r.maxRequestsPerSession = p.limits.maxRequestsPerSession;
     r.costNote = claude ? QStringLiteral("Billed by the provider per token to your account; MidiGenesis does not estimate the cost")
                         : QStringLiteral("Runs on a server you operate; any cost is yours");
+    if (!claude) r.localServerLogNote = localServerLogNoticeText();  // read-only probe of LM Studio's server settings
     return r;
 }
 
