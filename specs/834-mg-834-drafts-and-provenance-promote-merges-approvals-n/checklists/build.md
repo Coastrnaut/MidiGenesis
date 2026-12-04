@@ -10,42 +10,42 @@
 
 ## Completeness
 
-- [ ] CHK001 Does every user story have Given/When/Then acceptance scenarios, including at least one negative case (conflict refusal, offline author, stopped rounds)? [Completeness, Spec §User Stories 1-3]
-- [ ] CHK002 Are requirements defined for the fast-forward promotion (main unchanged since the fork) as well as the merge case? [Completeness, Spec §FR-004]
-- [ ] CHK003 Are requirements defined for every proposal origin (lead plan, tool-loop proposal, other roles, caller submission) and their author? [Completeness, Spec §FR-006/FR-007, Plan §Summary 2]
-- [ ] CHK004 Is the candidate save path covered by the provenance requirement, not only the approval? [Completeness, Spec §FR-009]
-- [ ] CHK005 Are the compose report fields required in both JSON and text output? [Completeness, Spec §FR-011]
-- [ ] CHK006 Are edge cases (draft already in main, stale main, locked material, plan change, fallback, restored proposals, no findings) addressed? [Coverage, Spec §Edge Cases]
+- [x] CHK001 Does every user story have Given/When/Then acceptance scenarios, including at least one negative case (conflict refusal, offline author, stopped rounds)? [Completeness, Spec §User Stories 1-3]
+- [x] CHK002 Are requirements defined for the fast-forward promotion (main unchanged since the fork) as well as the merge case? [Completeness, Spec §FR-004]
+- [x] CHK003 Are requirements defined for every proposal origin (lead plan, tool-loop proposal, other roles, caller submission) and their author? [Completeness, Spec §FR-006/FR-007, Plan §Summary 2]
+- [x] CHK004 Is the candidate save path covered by the provenance requirement, not only the approval? [Completeness, Spec §FR-009]
+- [x] CHK005 Are the compose report fields required in both JSON and text output? [Completeness, Spec §FR-011]
+- [x] CHK006 Are edge cases (draft already in main, stale main, locked material, plan change, fallback, restored proposals, no findings) addressed? [Coverage, Spec §Edge Cases]
 
 ## Clarity
 
-- [ ] CHK007 Is "made from the provider's answer" defined precisely enough to decide each proposal's author? [Clarity, Spec §FR-007, Plan §Assumptions]
-- [ ] CHK008 Are "review job" and "draft branch" in the compose acceptance defined? [Clarity, Spec §Assumptions]
-- [ ] CHK009 Is the content of a conflict refusal (count and items, kind and identity) specified? [Clarity, Spec §FR-003, Contract §promoteDraft]
-- [ ] CHK010 Are the recorded profile and model values for "offline engine" stated? [Clarity, Data model §Recorded approval provider]
-- [ ] CHK011 Are success criteria measurable (counts, 0 silent losses, 100% of runs report detail)? [Measurability, Spec §SC-001..SC-004]
+- [x] CHK007 Is "made from the provider's answer" defined precisely enough to decide each proposal's author? [Clarity, Spec §FR-007, Plan §Assumptions]
+- [x] CHK008 Are "review job" and "draft branch" in the compose acceptance defined? [Clarity, Spec §Assumptions]
+- [x] CHK009 Is the content of a conflict refusal (count and items, kind and identity) specified? [Clarity, Spec §FR-003, Contract §promoteDraft]
+- [x] CHK010 Are the recorded profile and model values for "offline engine" stated? [Clarity, Data model §Recorded approval provider]
+- [x] CHK011 Are success criteria measurable (counts, 0 silent losses, 100% of runs report detail)? [Measurability, Spec §SC-001..SC-004]
 
 ## Consistency
 
-- [ ] CHK012 Do the requirements agree with the Clarifications (autonomous mode unchanged, offline only, 0 USD)? [Consistency, Spec §Clarifications]
-- [ ] CHK013 Do plan Assumptions (fast forward keeps plan, per-proposal authorship) agree with the spec's edge cases and FRs? [Consistency, Plan §Assumptions]
-- [ ] CHK014 Is the promotion merge described identically in spec, plan and contract (same merge as `midigenesis_ws promote`)? [Consistency, Spec §FR-001]
+- [x] CHK012 Do the requirements agree with the Clarifications (autonomous mode unchanged, offline only, 0 USD)? [Consistency, Spec §Clarifications]
+- [x] CHK013 Do plan Assumptions (fast forward keeps plan, per-proposal authorship) agree with the spec's edge cases and FRs? [Consistency, Plan §Assumptions]
+- [x] CHK014 Is the promotion merge described identically in spec, plan and contract (same merge as `midigenesis_ws promote`)? [Consistency, Spec §FR-001]
 
 ## Error and exit-code semantics
 
-- [ ] CHK015 Do the requirements reuse existing codes only (`ws.merge.conflicts`, `ws.merge.nothing`, `ws.service.stale`, `orch.revision.infeasible`) and add no exit codes? [Consistency, Spec §FR-013]
-- [ ] CHK016 Is compose's exit behaviour for stopped rounds stated (unchanged exit codes; the stop is reported in the output, not as a failure)? [Clarity, Contract §compose]
+- [x] CHK015 Do the requirements reuse existing codes only (`ws.merge.conflicts`, `ws.merge.nothing`, `ws.service.stale`, `orch.revision.infeasible`) and add no exit codes? [Consistency, Spec §FR-013]
+- [x] CHK016 Is compose's exit behaviour for stopped rounds stated (unchanged exit codes; the stop is reported in the output, not as a failure)? [Clarity, Contract §compose]
 
 ## Traceability
 
-- [ ] CHK017 Does every acceptance scenario map to one of the named tests `gui.r6_promote_merges_main_edits`, `core.r6_approval_provenance`, `cli.r6_compose_rounds_run`? [Traceability, Spec §Independent Test]
-- [ ] CHK018 Is the evidence file `.autonomy/evidence/MG-834/drafts-provenance.md` named with its contents (command, exit code, log sha256, revision)? [Traceability, Spec §Assumptions, Plan §Deliverables]
+- [x] CHK017 Does every acceptance scenario map to one of the named tests `gui.r6_promote_merges_main_edits`, `core.r6_approval_provenance`, `cli.r6_compose_rounds_run`? [Traceability, Spec §Independent Test]
+- [x] CHK018 Is the evidence file `.autonomy/evidence/MG-834/drafts-provenance.md` named with its contents (command, exit code, log sha256, revision)? [Traceability, Spec §Assumptions, Plan §Deliverables]
 
 ## Constraints
 
-- [ ] CHK019 Is the Qt-free core boundary stated for the new logic (orchestration/workspace in mg_core, Qt only in gui and cli_ws)? [Constraint, Plan §Technical Context]
-- [ ] CHK020 Are offline default, scripted mocks only, no credentials and no provider spend stated for the tests? [Constraint, Spec §FR-014]
-- [ ] CHK021 Is it stated that a mock provider author is labelled as a mock (never as a real model)? [Constraint, Data model §ProposalAuthor]
+- [x] CHK019 Is the Qt-free core boundary stated for the new logic (orchestration/workspace in mg_core, Qt only in gui and cli_ws)? [Constraint, Plan §Technical Context]
+- [x] CHK020 Are offline default, scripted mocks only, no credentials and no provider spend stated for the tests? [Constraint, Spec §FR-014]
+- [x] CHK021 Is it stated that a mock provider author is labelled as a mock (never as a real model)? [Constraint, Data model §ProposalAuthor]
 
 ## Notes
 

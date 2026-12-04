@@ -10,10 +10,10 @@
 
 ## Accessibility
 
-- [ ] CHK001 Is a keyboard path required for the promotion control and its confirmation? [Coverage, Spec §FR-005]
-- [ ] CHK002 Are refusals and conflict lists required as text (non-colour cues)? [Coverage, Spec §FR-005]
-- [ ] CHK003 Is an accessible (screen-reader) name required for the promotion control, and is it stated whether new UI elements are added? [Completeness, Spec §FR-005]
-- [ ] CHK004 Is the wording of the confirmation, success and refusal texts specified so it can be checked? [Clarity, Contract §Run controls text]
+- [x] CHK001 Is a keyboard path required for the promotion control and its confirmation? [Coverage, Spec §FR-005]
+- [x] CHK002 Are refusals and conflict lists required as text (non-colour cues)? [Coverage, Spec §FR-005]
+- [x] CHK003 Is an accessible (screen-reader) name required for the promotion control, and is it stated whether new UI elements are added? [Completeness, Spec §FR-005]
+- [x] CHK004 Is the wording of the confirmation, success and refusal texts specified so it can be checked? [Clarity, Contract §Run controls text]
 
 ## Notes
 
