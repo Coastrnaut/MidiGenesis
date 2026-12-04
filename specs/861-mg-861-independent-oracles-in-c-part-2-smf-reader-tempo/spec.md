@@ -164,9 +164,9 @@ each Python oracle or harness is deleted in the same commit that switches its CT
   `tempo_map_oracle: OK cases=N probes=M inverse=K` (exit 0) or one `ERROR` line per mismatch (exit 1); its self-test
   MUST prove that the two mutated expectations are detected.
 - **FR-003**: The visual adapter MUST refuse every interchange document other than schema `midigenesis.visual-events`
-  version 1 (an integer), check times, energy, onsets and the 30 fps frame plan of a fixture (`fixture ok: v1 ...`),
+  version 1 (an integer), check times (1e-6 s), energy (recomputed, 1e-9), onsets and the 30 fps frame plan of a fixture (`fixture ok: v1 ...`),
   and check an audiovisual export (manifest, hashes, directory contents, WAV format and length, MIDI tempo map,
-  alignment points, first audible sample) printing `av ok: ...`; failures print `FAIL: ...` and exit 1.
+  alignment points at 1e-6 s and their sample index, first audible sample within 10 ms of the declared onset) printing `av ok: ...`; failures print `FAIL: ...` and exit 1.
 - **FR-004**: The visual feed oracle MUST re-derive the frame count, frame tiling, every section and beat cue (sample,
   frame, seconds) and the referenced file hashes with zero tolerance and print
   `alignment ok: frames=F section_cues=S beat_cues=B mismatches=0` (exit 0) or up to 50 `MISMATCH` lines and
@@ -188,13 +188,21 @@ each Python oracle or harness is deleted in the same commit that switches its CT
 - **FR-009**: Before a Python file is deleted, its C++ or CMake replacement MUST be run beside it on the current tree
   and on every planted negative case of its tests, with both verdicts (exit code and defect lines) recorded in
   `.autonomy/evidence/MG-861/parity.md`; the deletion and the CTest switch MUST happen in one commit; the CTest name
-  list MUST be unchanged apart from the one added test, with the diff recorded.
+  list MUST be unchanged apart from the one added test, with the diff recorded. "Identical results" means, per
+  case, the same exit code and the same oracle-printed summary and defect lines; text the Python interpreter itself
+  generates (a traceback, an operating-system error message, a `KeyError` key repr) has no C++ counterpart, so for
+  those cases the exit code is compared and the two texts are recorded side by side. For cases on product exports the
+  standing parity test compares the recorded line shape (counts move with product changes); the exact lines of the
+  port-time run are in the parity record. Evidence also holds the named-test log and the full Release suite log, each
+  with command, exit code, log sha256 and revision.
 - **FR-010**: The new code and its build and test scripts MUST be portable: standard C++20, CMake and CTest only; no
   Windows-only headers or calls, no `cmd` or `powershell`; running programs, logs and hashes through CMake and CTest;
   offline, no download, Qt-free, no product source change and no new product diagnostic code. Evidence holds only
   commands, exit codes, counts, defect lines, hashes and revisions (no credentials or private data).
 - **FR-011**: Exit codes of the oracles: 0 agreement, 1 at least one mismatch or failure (unreadable or malformed
-  input included), 2 usage error. A step that cannot run never counts as a pass.
+  input included), 2 usage error. A step that cannot run never counts as a pass. These oracles are repository test
+  tooling, not studio CLI commands: the R6-061 JSON envelope and its `result.outcome` field do not apply, and no
+  exit code or diagnostic code is added to the R6-061 table.
 
 ### Key Entities
 
