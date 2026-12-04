@@ -103,6 +103,7 @@ public:
     mg::ai::ProviderCapabilities capabilities() const override { return inner_.capabilities(); }
     mg::ai::StructuredResponse send(const mg::ai::StructuredRequest& req) override;
     void cancel() override { inner_.cancel(); }
+    void resetCancel() override { inner_.resetCancel(); }  // MG-832
     const std::optional<mg::ai::FailoverDecision>& lastDecision() const { return last_; }
     std::optional<Error> lastRecordError() const { return recordError_; }
 

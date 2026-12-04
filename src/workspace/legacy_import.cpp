@@ -70,6 +70,8 @@ Result<T> readFail(const Error& e) {
 }
 
 Result<LegacyRead> finish(LegacyRead r, Composition score, const std::string& path) {
+    // MG-829 (R6-253): tracks without a usable id (older files) get ids in stored order; names and locks are kept.
+    assignMissingTrackIds(score);
     r.title = score.title.empty() ? stemOf(path) : score.title;
     r.scoreHash = contentHash(BlobKind::Score, toJson(score).dump());
     auto env = envelopeFromScore(std::move(score));
