@@ -293,7 +293,7 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
         return R::fail("orch.fullsong.options", "workers 1..16, repairs 0..4, critique rounds 0..3, positive token limits");
     if (options.variant != WorkflowVariant::Offline && !options.providers)
         return R::fail("orch.fullsong.provider", "the provider variants need a provider factory (scripted mocks unless an approved budget exists)");
-    auto ref = offlineReference();
+    auto ref = options.request ? gen::composeSong(*options.request) : offlineReference();
     if (!ref.ok()) return R::fail("orch.fullsong.reference", ref.error().message);
     const Composition reference = std::move(ref).take();
     const std::vector<StudyWindow> windows = studyWindows(reference);
@@ -303,6 +303,7 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
 
     FullSongReport report;
     report.variant = options.variant;
+    report.title = reference.title;
     report.mock = options.variant != WorkflowVariant::Offline && options.providersAreMocks;
 
     // ---- plan: the skeleton draft (never main) ----
@@ -437,7 +438,13 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
         StageReport rv;
         rv.name = "review";
         rv.jobs = cr.value().rounds.size();
-        for (const auto& r : cr.value().rounds) rv.merged += r.kept ? 1 : 0;
+        for (const auto& r : cr.value().rounds) {
+            rv.merged += r.kept ? 1 : 0;
+            if (r.kept && r.candidateBranch && r.candidateHash) {  // the newest kept revision (its own draft branch, never main)
+                rv.draftBranch = *r.candidateBranch;
+                rv.draftHash = *r.candidateHash;
+            }
+        }
         report.stages.push_back(rv);
     }
 
