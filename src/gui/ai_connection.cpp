@@ -241,7 +241,8 @@ StudioAiConnection::Route StudioAiConnection::build(const qt::ProviderSettings& 
                             .arg(int(r.kind))
                             .arg(r.model, r.kind == mg::ai::ProviderKind::Claude ? ps.claudeEndpoint : ps.localEndpoint)
                             .arg(int(entry))
-                            .arg(ps.limits.maxOutputTokens);
+                            .arg(ps.limits.maxOutputTokens) +
+                        QStringLiteral("|") + w->spendSafetyKey();  // MG-833: a changed limit, price or song rebuilds the chain
     if (chain_ && key == chainKey_) return chainRoute_;
     auto s = openSettings(settingsFile_);
     const qt::NetworkSettings net = qt::loadNetworkSettings(*s);
@@ -270,7 +271,9 @@ StudioAiConnection::Route StudioAiConnection::build(const qt::ProviderSettings& 
     mg::ai::BudgetLimits b;
     if (auto p = qt::ProviderParameterStore(settingsFile_).current(r.kind)) b = mg::ai::budgetLimitsFrom(*p);
     b.maxRateLimitRetries = 0;
-    o.budget = b;
+    // MG-833 (RP-178 F5-04/F5-05): the stricter of each Provider Studio limit and the derived one, the person's prices,
+    // and every request recorded in the song's provider ledger before it is sent.
+    w->applySpendSafety(o, "ai_song_flow", b);
     auto chain = w->providerFactory().build(std::move(o));
     if (!chain.ok()) {
         r.unavailable = QString::fromStdString(chain.error().message);

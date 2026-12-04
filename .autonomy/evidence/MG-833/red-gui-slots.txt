@@ -1,0 +1,33 @@
+********* Start testing of TestR6SpendSafety *********
+Config: Using QtTest library 6.11.1, Qt 6.11.1 (x86_64-little_endian-llp64 shared (dynamic) release build; by MSVC 2022), windows 11
+PASS   : TestR6SpendSafety::initTestCase()
+QWARN  : TestR6SpendSafety::limitCostRefusedBeforeSending() QFontDatabase: Cannot find font directory C:/GIT/MidiGenesis/.claude/worktrees/slot-1/build/windows-msvc/Release/lib/fonts.
+Note that Qt no longer ships fonts. Deploy some (from https://dejavu-fonts.github.io/ for example) or switch to fontconfig.
+FAIL!  : TestR6SpendSafety::limitCostRefusedBeforeSending() Compared values are not the same
+   Actual   (rec.sends.load()): 1
+   Expected (0)               : 0
+C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\r6\spend_safety\test_spend_safety.cpp(215) : failure location
+FAIL!  : TestR6SpendSafety::limitRequestsHoldsExactly() 'text.contains(QStringLiteral("budget.requests"))' returned FALSE. (The lead composer's plan is staged: approve or reject it to continue. | 1 [lead_composer/plan] start: lead_composer on sequence 1
+2 [lead_composer/plan] provider: 1 provider call(s), 200 output tokens; offline algorithmic (no model); fallback: provider failed: malformed_response (response.malformed_json)
+3 [lead_composer/plan] finding: 0 finding(s)
+4 [lead_composer/plan] proposal: s1 plan_revision: plan: 4 sections, 24 bars, genre synthwave
+5 [reviewer/review] decision: s1 kept
+6 [lead_composer/plan] staged: s1 staged as p1 (awaiting user approval): *, plan@constraint:energy_shape, plan@constraint:form, plan@constraint:genre, plan@constraint:key, plan@constraint:meter, plan@constraint:narrative, plan@constraint:tempo
+7 [coordinator/plan] status: awaiting_approval: plan p1 must be approved or rejected by the user)
+C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\r6\spend_safety\test_spend_safety.cpp(231) : failure location
+FAIL!  : TestR6SpendSafety::limitUnlimitedControl() 'rec.sends.load() > 1' returned FALSE. (1)
+C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\r6\spend_safety\test_spend_safety.cpp(245) : failure location
+FAIL!  : TestR6SpendSafety::flowChainUsesStricterLimits() 'conn' returned FALSE. ()
+C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\r6\spend_safety\test_spend_safety.cpp(259) : failure location
+FAIL!  : TestR6SpendSafety::saveFailurePausesComposer() '!runComposer(w, 4, &text)' returned FALSE. ()
+C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\r6\spend_safety\test_spend_safety.cpp(303) : failure location
+FAIL!  : TestR6SpendSafety::costPanelShowsSummedSpend() Compared values are not the same
+   Actual   (rec.sends.load()): 1
+   Expected (2)               : 2
+C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\r6\spend_safety\test_spend_safety.cpp(322) : failure location
+PASS   : TestR6SpendSafety::costPanelUncertainAfterReopen()
+FAIL!  : TestR6SpendSafety::costPanelKeyboardAndNames() '!panel->totalsText().contains(QStringLiteral("Nothing has been spent"))' returned FALSE. ()
+C:\GIT\MidiGenesis\.claude\worktrees\slot-1\tests\r6\spend_safety\test_spend_safety.cpp(383) : failure location
+PASS   : TestR6SpendSafety::cleanupTestCase()
+Totals: 3 passed, 7 failed, 0 skipped, 0 blacklisted, 2850ms
+********* Finished testing of TestR6SpendSafety *********

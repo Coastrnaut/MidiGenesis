@@ -1,0 +1,82 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-3/build/windows-msvc
+    Start 924: governance.r6_ledger_cpp_record_diff
+    Start 925: governance.r6_ledger_cpp_set_diff
+    Start 926: governance.r6_ledger_cpp_lint_diff
+1/3 Test #926: governance.r6_ledger_cpp_lint_diff .....***Failed   19.26 sec
+-- CASE 01-real-before: DIFFERENT exit code py=0 cpp=2; stdout differs, first differing line 1: py=ledger lint: OK (0 finding(s)) cpp=<missing>
+-- CASE 02-real-base: DIFFERENT exit code py=0 cpp=2; stdout differs, first differing line 1: py=ledger lint: OK (0 finding(s)) cpp=<missing>
+-- CASE 03-transitions-no-frozen: DIFFERENT exit code py=1 cpp=2; stdout differs, first differing line 1: py=ATTEMPT-NO-GATE MG-327 attempts 1 -> 7 (no check with a new gate run_id) cpp=<missing>
+-- CASE 04-transitions-frozen: DIFFERENT exit code py=1 cpp=2; stdout differs, first differing line 1: py=ATTEMPT-NO-GATE MG-327 attempts 1 -> 7 (no check with a new gate run_id) cpp=<missing>
+-- CASE 05-transitions-from-137: DIFFERENT exit code py=1 cpp=2; stdout differs, first differing line 1: py=ATTEMPT-NO-GATE MG-327 attempts 1 -> 7 (no check with a new gate run_id) cpp=<missing>
+-- CASE 06-frozen-drift: DIFFERENT exit code py=1 cpp=2; stdout differs, first differing line 1: py=NO-REVISION MG-828 specs/828-mg-828-start-screen-connection-explain-local-detection (pass without source_revision or spec_path) cpp=<missing>
+-- CASE 07-before-missing: SAME (exit 2, 0 stdout line(s))
+-- CASE 08-before-not-ledger: SAME (exit 2, 0 stdout line(s))
+CMake Error at C:/GIT/MidiGenesis/.claude/worktrees/slot-3/tests/ledger_cpp/ledger_diff.cmake:235 (message):
+  ledger_diff.cmake: 6 case(s) differ:
+  01-real-before;02-real-base;03-transitions-no-frozen;04-transitions-frozen;05-transitions-from-137;06-frozen-drift
+
+
+
+2/3 Test #925: governance.r6_ledger_cpp_set_diff ......***Failed   47.88 sec
+-- CASE 01-in-progress: DIFFERENT exit code py=0 cpp=2; stdout differs, first differing line 1: py=MG-869: pending -> in_progress cpp=<missing>; ledger copies differ (py 768c3b627bac497915316658b4703e6623fb406a7b617628611a98500b78c886, cpp 33cf49e183b1c4a4b96ee9b6461c29a04557d24382ef889c9f5a06c8eead580c)
+-- CASE 02-blocked-options: DIFFERENT exit code py=0 cpp=2; stdout differs, first differing line 1: py=MG-869: pending -> blocked cpp=<missing>; ledger copies differ (py b6bb1ca62ea743695a2c5ce7515973d7a8967e9b0568771d0d781e0a844c25ba, cpp 33cf49e183b1c4a4b96ee9b6461c29a04557d24382ef889c9f5a06c8eead580c)
+-- CASE 03-fake-pass: DIFFERENT exit code py=1 cpp=2; stdout differs, first differing line 1: py=REFUSED MG-869: pass with predecessor MG-837 not passed (skipped dependency) and no divergence note cpp=<missing>
+-- CASE 04-unticked-checklist: DIFFERENT exit code py=1 cpp=2; stdout differs, first differing line 1: py=REFUSED MG-836: unchecked item in requirements.md cpp=<missing>
+-- CASE 05-no-reopen: DIFFERENT exit code py=1 cpp=2; stdout differs, first differing line 1: py=REFUSED MG-836: is pass;  a passed feature is never reopened. Use a new MG ID or the next round for further work (owner override: --reopen-owner "<reason>") cpp=<missing>
+-- CASE 06-reopen-owner: DIFFERENT exit code py=0 cpp=2; stdout differs, first differing line 1: py=MG-836: pass -> pending cpp=<missing>; ledger copies differ (py 131411fc1cc794078b08fc39b6d4f37ea11c8a931fea95835d7893de729f4099, cpp 6afa4200b27336c76c7438128bb249477793047845c89a46fd97b9cfc736732d)
+-- CASE 07-pass-note: DIFFERENT exit code py=0 cpp=2; stdout differs, first differing line 1: py=MG-836: pass -> pass cpp=<missing>; ledger copies differ (py 5d0624e6b6e565539467d684ee6a6b146b6019ec94ad42232031b45bdfae9eb2, cpp 6afa4200b27336c76c7438128bb249477793047845c89a46fd97b9cfc736732d)
+-- CASE 08-invalid-state: DIFFERENT exit code py=1 cpp=2
+-- CASE 09-unknown-feature: DIFFERENT exit code py=1 cpp=2
+-- CASE 10-wording-ok: DIFFERENT exit code py=0 cpp=2; stdout differs, first differing line 1: py=MG-836: wording note recorded for spec.md/plan.md at gated revision 274242a9ea cpp=<missing>; ledger copies differ (py 4f1adfa13b7d254c4e135e2fc5121790e72c4fe6ba1fdb2f2056e3748bae50fb, cpp 6afa4200b27336c76c7438128bb249477793047845c89a46fd97b9cfc736732d)
+-- CASE 11-wording-no-revision: DIFFERENT exit code py=1 cpp=2; stdout differs, first differing line 1: py=REFUSED MG-869: no gated revision (source_revision) to compare against cpp=<missing>
+-- CASE 12-wording-absolute-spec: DIFFERENT exit code py=1 cpp=2; stdout differs, first differing line 1: py=REFUSED MG-836: no repository-relative spec_path cpp=<missing>
+-- CASE 13-wording-empty-note: DIFFERENT exit code py=1 cpp=2
+-- CASE 14-wording-spec-missing: DIFFERENT exit code py=1 cpp=2; stdout differs, first differing line 1: py=REFUSED MG-327: spec.md is missing at gated revision a1aa918261;  a requirement change is not wording: re-gate (or use a new MG ID) cpp=<missing>
+-- CASE 15-wording-id-set-changed: DIFFERENT exit code py=1 cpp=2; stdout differs, first differing line 1: py=REFUSED MG-327: FR/SC id set changed (added FR-013, FR-014);  a requirement change is not wording: re-gate (or use a new MG ID) cpp=<missing>
+CMake Error at C:/GIT/MidiGenesis/.claude/worktrees/slot-3/tests/ledger_cpp/ledger_diff.cmake:235 (message):
+  ledger_diff.cmake: 15 case(s) differ:
+  01-in-progress;02-blocked-options;03-fake-pass;04-unticked-checklist;05-no-reopen;06-reopen-owner;07-pass-note;08-invalid-state;09-unknown-feature;10-wording-ok;11-wording-no-revision;12-wording-absolute-spec;13-wording-empty-note;14-wording-spec-missing;15-wording-id-set-changed
+
+
+
+3/3 Test #924: governance.r6_ledger_cpp_record_diff ...***Failed   82.08 sec
+-- CASE 01-record-pending: DIFFERENT exit code py=0 cpp=2; stdout differs, first differing line 1: py=recorded 6 checks for MG-869 cpp=<missing>; ledger copies differ (py c75d782b4b062566320dbb5c43493017f3656c82e874e568b6ec24c0f9bc2a23, cpp 33cf49e183b1c4a4b96ee9b6461c29a04557d24382ef889c9f5a06c8eead580c)
+-- CASE 02-record-again-tests: DIFFERENT exit code py=0 cpp=2; stdout differs, first differing line 1: py=recorded 6 checks for MG-836 cpp=<missing>; ledger copies differ (py a747fd375e0948bce3cac4e8c88b873a3215f581db1276f8c47e26bee591e488, cpp 6afa4200b27336c76c7438128bb249477793047845c89a46fd97b9cfc736732d)
+-- CASE 03-record-replace: DIFFERENT exit code py=0 cpp=2; stdout differs, first differing line 1: py=recorded 6 checks for MG-836 cpp=<missing>; ledger copies differ (py 736fdac9db935b878d38650dfb9d1e3ab82ac0397aa3960a5708a7a4555a1135, cpp 6afa4200b27336c76c7438128bb249477793047845c89a46fd97b9cfc736732d)
+-- CASE 04-record-started: DIFFERENT exit code py=0 cpp=2; stdout differs, first differing line 1: py=recorded 6 checks for MG-838 cpp=<missing>; ledger copies differ (py 5cdc1fc9685e2872614d75fd916428d4e2931578563db2c644f73842ba5e0d0c, cpp 33cf49e183b1c4a4b96ee9b6461c29a04557d24382ef889c9f5a06c8eead580c)
+-- CASE 05-record-bom: DIFFERENT exit code py=1 cpp=2; ledger.py exit 1, case expects 0 (planted defect not effective?); expected text not in ledger.py stdout: recorded 
+-- CASE 06-record-unknown-feature: DIFFERENT exit code py=1 cpp=2
+-- CASE 07-record-missing-manifest: DIFFERENT exit code py=1 cpp=2
+-- CASE 08-record-manifest-no-steps: DIFFERENT exit code py=1 cpp=2
+-- CASE 09-record-manifest-outside: DIFFERENT exit code py=1 cpp=2
+-- CASE 10-extend-check-round4: DIFFERENT exit code py=0 cpp=2; stdout differs, first differing line 1: py=manifest up to date (29 records) cpp=<missing>
+-- CASE 11-extend-check-round5: DIFFERENT exit code py=0 cpp=2; stdout differs, first differing line 1: py=manifest up to date (32 records) cpp=<missing>
+-- CASE 12-extend-check-round6: DIFFERENT exit code py=0 cpp=2; stdout differs, first differing line 1: py=manifest up to date (184 records) cpp=<missing>
+-- CASE 13-extend-write-manifest: DIFFERENT exit code py=0 cpp=2; stdout differs, first differing line 1: py=wrote @SIDE@\ledger-append.json (184 records) cpp=<missing>; output file ledger-append.json missing (py exists: C:/GIT/MidiGenesis/.claude/worktrees/slot-3/build/windows-msvc/ledger_cpp/record_diff/13-extend-write-manifest/py/ledger-append.json;  cpp exists: C:/GIT/MidiGenesis/.claude/worktrees/slot-3/build/windows-msvc/ledger_cpp/record_diff/13-extend-write-manifest/cpp/ledger-append.json)
+-- CASE 14-extend-declared: DIFFERENT exit code py=1 cpp=2; stdout differs, first differing line 1: py=REFUSED round6 already declared;  the Round 6 records were appended already (never re-append) cpp=<missing>
+-- CASE 15-extend-round4-dry-run: DIFFERENT exit code py=1 cpp=2; stdout differs, first differing line 1: py=REFUSED round4 already declared;  the Round 4 records were appended already (never re-append) cpp=<missing>
+-- CASE 16-extend-round7: SAME (exit 2, 0 stdout line(s))
+-- CASE 17-extend-append: DIFFERENT exit code py=0 cpp=2; stdout differs, first differing line 1: py=extended round 6: 184 records appended (MG-644..MG-827);  643 prior records unchanged cpp=<missing>; ledger copies differ (py 8117e03e290623a7453dabcd814aefc334807e2bfc19cc936ffcdec8b55240cf, cpp 6908d3371dc7fa65783fa73d5e8f94001635b143d057d1582d3cd547885a2afa)
+-- CASE 18-extend-dry-run: DIFFERENT exit code py=0 cpp=2; stdout differs, first differing line 1: py=dry run: would append 184 records (MG-644..MG-827);  nothing written cpp=<missing>
+-- CASE 19-extend-bad-manifest: DIFFERENT exit code py=1 cpp=2; stdout differs, first differing line 1: py=REFUSED MG-644 differs from manifest (name) cpp=<missing>
+-- CASE 20-extend-bad-baseline: DIFFERENT exit code py=1 cpp=2; stdout differs, first differing line 1: py=REFUSED baseline revision no-such-revision-mg838 not found cpp=<missing>
+CMake Error at C:/GIT/MidiGenesis/.claude/worktrees/slot-3/tests/ledger_cpp/ledger_diff.cmake:235 (message):
+  ledger_diff.cmake: 19 case(s) differ:
+  01-record-pending;02-record-again-tests;03-record-replace;04-record-started;05-record-bom;06-record-unknown-feature;07-record-missing-manifest;08-record-manifest-no-steps;09-record-manifest-outside;10-extend-check-round4;11-extend-check-round5;12-extend-check-round6;13-extend-write-manifest;14-extend-declared;15-extend-round4-dry-run;17-extend-append;18-extend-dry-run;19-extend-bad-manifest;20-extend-bad-baseline
+
+
+
+
+0% tests passed, 3 tests failed out of 3
+
+Label Time Summary:
+governance    = 149.22 sec*proc (3 tests)
+ledger_cpp    = 149.22 sec*proc (3 tests)
+
+Total Test time (real) =  82.26 sec
+
+The following tests FAILED:
+	924 - governance.r6_ledger_cpp_record_diff (Failed)     governance ledger_cpp
+	925 - governance.r6_ledger_cpp_set_diff (Failed)        governance ledger_cpp
+	926 - governance.r6_ledger_cpp_lint_diff (Failed)       governance ledger_cpp
+Errors while running CTest

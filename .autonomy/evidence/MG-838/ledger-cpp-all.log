@@ -1,0 +1,21 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-3/build/windows-msvc
+    Start 925: governance.r6_ledger_cpp_validate_diff
+    Start 927: governance.r6_ledger_cpp_record_diff
+    Start 929: governance.r6_ledger_cpp_lint_diff
+    Start 928: governance.r6_ledger_cpp_set_diff
+    Start 926: governance.r6_ledger_cpp_negative
+    Start 924: governance.r6_ledger_cpp_roundtrip
+1/6 Test #924: governance.r6_ledger_cpp_roundtrip .......   Passed    0.64 sec
+2/6 Test #926: governance.r6_ledger_cpp_negative ........   Passed    4.79 sec
+3/6 Test #928: governance.r6_ledger_cpp_set_diff ........   Passed   15.73 sec
+4/6 Test #929: governance.r6_ledger_cpp_lint_diff .......   Passed   17.26 sec
+5/6 Test #927: governance.r6_ledger_cpp_record_diff .....   Passed   42.26 sec
+6/6 Test #925: governance.r6_ledger_cpp_validate_diff ...   Passed   69.35 sec
+
+100% tests passed out of 6
+
+Label Time Summary:
+governance    = 150.04 sec*proc (6 tests)
+ledger_cpp    = 150.04 sec*proc (6 tests)
+
+Total Test time (real) =  69.46 sec

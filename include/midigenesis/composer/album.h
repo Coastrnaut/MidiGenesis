@@ -17,6 +17,7 @@
 #include "midigenesis/core/result.h"
 #include "midigenesis/core/score.h"
 #include "midigenesis/mgl/ast.h"
+#include "midigenesis/midi/smf.h"
 
 namespace mg::album {
 
@@ -186,6 +187,7 @@ struct ExportFile {
     std::string name;   // NN-slug.mid | NN-slug.mgl | manifest.json
     std::string bytes;
     std::string sha256;
+    midi::SmfExportReport midiReport;  // MG-830: rewrites and approximated keys of a .mid file (empty for .mgl and manifest)
 };
 std::string trackFileStem(std::size_t position, const Track& t);  // position 1-based, "01-ignition"
 // One .mid and one .mgl per track in album order, then manifest.json. `inputs` parallel to a.tracks. Errors:

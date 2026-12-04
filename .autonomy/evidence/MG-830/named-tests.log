@@ -1,0 +1,95 @@
+UpdateCTestConfiguration  from :C:/GIT/MidiGenesis/.claude/worktrees/slot-5/DartConfiguration.tcl
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 927
+    Start 927: cli.r6_export_report_every_path
+
+927: Test command: "C:\Program Files\CMake\bin\cmake.exe" "-DMG=C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc/Release/midigenesis.exe" "-DWS=C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc/Release/midigenesis_ws.exe" "-DFIX=C:/GIT/MidiGenesis/.claude/worktrees/slot-5/tests/fixtures/r6/midi_fidelity" "-DWORK=C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc/tests/r6_export_report_every_path" "-P" "C:/GIT/MidiGenesis/.claude/worktrees/slot-5/tests/cmake/r6_export_report_every_path.cmake"
+927: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc/tests
+927: Environment variables: 
+927:  QT_PLUGIN_PATH=C:/Qt/6.11.1/msvc2022_64/bin/../plugins
+927:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+927: Environment variable modifications: 
+927:  PATH=path_list_prepend:C:/Qt/6.11.1/msvc2022_64/bin
+927: Test timeout computed to be: 900
+test 85
+    Start  85: unit.r6_mcp_export_report
+
+85: Test command: C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\Release\mg_core_tests.exe "r6_mcp_export_report_check" "C:/GIT/MidiGenesis/.claude/worktrees/slot-5/tests/fixtures"
+85: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc/tests
+85: Environment variables: 
+85:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+85: Environment variable modifications: 
+85:  PATH=path_list_prepend:C:/Qt/6.11.1/msvc2022_64/bin
+85: Test timeout computed to be: 300
+test 25
+    Start  25: core.r6_smf_import_markers
+
+25: Test command: C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\Release\mg_core_tests.exe "r6_smf_import_markers_check"
+25: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc/tests
+25: Environment variables: 
+25:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+25: Environment variable modifications: 
+25:  PATH=path_list_prepend:C:/Qt/6.11.1/msvc2022_64/bin
+25: Test timeout computed to be: 600
+test 26
+    Start  26: core.r6_smf_import_key_changes
+
+26: Test command: C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\Release\mg_core_tests.exe "r6_smf_import_key_changes_check"
+26: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc/tests
+26: Environment variables: 
+26:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+26: Environment variable modifications: 
+26:  PATH=path_list_prepend:C:/Qt/6.11.1/msvc2022_64/bin
+26: Test timeout computed to be: 600
+25: composed: intro@0+4 verse1@4+8 chorus1@12+8 outro@20+4 -> intro@0+4 verse1@4+8 chorus1@12+8 outro@20+4 
+25: r6_smf_import_markers_check: OK
+26: key change: 0 major (declared); bar 4: 2 major
+26: track 2 key: 3 minor (declared)
+26: off-bar: 0 major (declared); bar 2: 5 major; bar 4: 2 major
+26: modal: 2 major (declared); bar 8: 4 dorian
+26: r6_smf_import_key_changes_check: OK
+1/4 Test  #25: core.r6_smf_import_markers ........   Passed    0.02 sec
+2/4 Test  #26: core.r6_smf_import_key_changes ....   Passed    0.02 sec
+927: reference report (mgl compile):
+927:   midi_rewritten: track 1 'PAD' key 83: note 10 at tick 1920 ends at tick 2879 instead of 3840 before note 11 at tick 2880
+927:   midi_key_approximated: key A lydian at bar 1 written as a major key signature (E major, 4 sharps), the exact key is kept in an mg:key text event
+927:   export_drop: key_change=1
+927:   export_drop: same_pitch_overlap=1
+85: export.midi overlap.mgl:
+85:   midi_rewritten: track 1 'PAD' key 83: note 10 at tick 1920 ends at tick 2879 instead of 3840 before note 11 at tick 2880
+85:   midi_key_approximated: key A lydian at bar 1 written as a major key signature (E major, 4 sharps); the exact key is kept in an mg:key text event
+85:   export_drop: key_change=1
+85:   export_drop: same_pitch_overlap=1
+85: export.midi clean.mgl:
+85: song.export overlap fixture:
+85:   midi_rewritten: track 1 'PAD' key 83: note 10 at tick 1920 ends at tick 2879 instead of 3840 before note 11 at tick 2880
+85:   midi_key_approximated: key A lydian at bar 1 written as a major key signature (E major, 4 sharps); the exact key is kept in an mg:key text event
+85:   export_drop: key_change=1
+85:   export_drop: same_pitch_overlap=1
+85: song.export rp178 overlap:
+85:   midi_rewritten: track 1 'piano' key 60: note 2 at tick 0 ends at tick 239 instead of 480 before note 3 at tick 240
+85:   midi_key_approximated: key D dorian at bar 1 written as a minor key signature (A minor, no sharps or flats); the exact key is kept in an mg:key text event
+85:   export_drop: key_change=1
+85:   export_drop: same_pitch_overlap=1
+85: song.export clean:
+85: r6_mcp_export_report_check: OK
+3/4 Test  #85: unit.r6_mcp_export_report .........   Passed    0.08 sec
+927: generate: 262 rewrite line(s), 1 key line(s), equal to midi-export of its project
+927: r6_export_report_every_path: OK
+4/4 Test #927: cli.r6_export_report_every_path ...   Passed    0.62 sec
+
+The following tests passed:
+	core.r6_smf_import_markers
+	core.r6_smf_import_key_changes
+	unit.r6_mcp_export_report
+	cli.r6_export_report_every_path
+
+100% tests passed out of 4
+
+Total Test time (real) =   0.77 sec
