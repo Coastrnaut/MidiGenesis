@@ -78,3 +78,7 @@ core.r6_stats_parity_reference.
 
 MVP = US1 + US2 (freeze check plus manifest on a dry run). Then outcomes, method gate, raw p, build checks and the
 rules freeze; verification last.
+
+## Phase 11: Convergence
+
+- [ ] T030 Record an exclusion in the planted E91 analysis (tests/r6/runner/fixtures/analyses/e91.py) and check its attempts.jsonl exclusion line and the result exclusion count in tests/r6/runner/test_null_report.py per US2/AC2 (partial)
