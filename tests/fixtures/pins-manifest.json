@@ -172,6 +172,16 @@
       "why": "MG-653: pre-feature drum engine fingerprints at the default energy 0.7 (fixed song, seed 7); must stay byte-exact"
     },
     {
+      "glob": "tests/core_standalone/r6_tension_realised_check.cpp",
+      "class": "determinism",
+      "why": "MG-673: pre-feature MIDI hashes of the 24 R6-004 songs with TENSION/CADENCE removed (seed 1); songs without these fields must stay byte-exact"
+    },
+    {
+      "glob": "tests/core_standalone/r6_cadence_realised_check.cpp",
+      "class": "determinism",
+      "why": "MG-673: pre-feature MIDI hashes of the 48 cadence plans without CADENCE; plans without the field must stay byte-exact"
+    },
+    {
       "glob": "tests/fixtures/r6/manifest.json",
       "class": "input",
       "why": "MG-659: per-file content hashes of the Round 6 fixture set (input file integrity)"
@@ -272,6 +282,62 @@
       "why": "prompt kit text pins (id, version, sha256): a changed prompt is a new version"
     },
     {
+      "path": "tests/core_standalone/r6_cadence_realised_check.cpp",
+      "class": "determinism",
+      "count": 48,
+      "values": [
+        "037b36ad6c774bcffcbcbc1c2f0dd2355d5ba672593cbecac42d25e97548c243",
+        "0b7fa987d6a1c64ee1e93a68d4ca83afac38deb538c44f23a338ffec8dcbeecc",
+        "10a88d4454620d481c77bee83254861b6fc42b539a32223fcdf8423c9d7ea036",
+        "11c98ed52244982c2a6c1ba2c6a61c642b8827623e6716ece67fb5390edfa667",
+        "12e502eb0b670fcbae0db6f5cc212a0faedab4a8dd6d8d94dced377d32754a3c",
+        "2121770b0006462029d132644d2f213e7dbbbfc28305e6dfa0374d5e06254c3d",
+        "2e2c068f0cfa5874d461c438a7d8e4df8d670892e1c63e80048e3503725f164a",
+        "2ed18a27ee944032194c6689c7a9f0d2c8ecc09f14f14e0a52f69dc7c9c54742",
+        "345dd8933e0874e99cc9b84d192b3a8ae2db4dae11ccc22fd02019af884bd43f",
+        "37ae17763d849c3a95b6e418beeb02129bac5d1c1e26d346a399c7bf1ccc64d6",
+        "3c73cdfb4b7ca9767f7c7b0cb5e2971df2562a26926f1d6ad8c4b6e582bb5f65",
+        "3d176f5e2195b45a179c5d314a6ba8c37660714a0184b08c2035a87057976ffd",
+        "3ff47cd1f8f115f1357d1a8af0a0acd4125d712d6e96f9089cf7883616188eee",
+        "40a6df7c09bcf88f160a30feb103f31ab16433e9e9fe9cb4be7ff416ffc49457",
+        "4337ccce2cefad10921d85487e2480848358c1dd58c641fe66f06e33650d481c",
+        "505c7c34ed418385fb285a94db9d4cf5690b3f5154e8db4047a059db23139178",
+        "53d20bab0f7419e297d16aaba9db8eb0a8bf1076377381e226cf5b22619228f4",
+        "54446a7e42cce3109efcaaacf475d8b49578c71a923dcaa5694a5a751aaa9312",
+        "5449e6aa850b656ff60a556332a7a18669395ed080d27116b563b09f1a49c11b",
+        "584821f35f23611cc3dd64286026323b09f8e49fbeb5ae9e380b3ae9f71ac190",
+        "5bcee78e58694956d5937888aff95f82dfc75c82adc9cf1917a5f1c40317d2ef",
+        "5caed0114afcfe031592a2f74c07e068f695f2ee1f6e954bfcac998dbbf8bba4",
+        "5e96704e44e57818f66e8bd5f2bc78b136b42ebcba450ccfc65aa9c1047e6d06",
+        "60f40fe5f77dbcb62567147066aa3d875d4546ffcfb207263ff0af18211453ab",
+        "616fa754e0f2add5ec655a351ea6079119ccbf8147a6f5b495adf5878a0a34b5",
+        "6a29b11ea0684aacea63172cc89abfba74b55a74975378b070eadf89d23b0d75",
+        "6bfec341c0a1b8f3f5cafe4095a6485b763764a8b763352f8a5e1fe99be127a4",
+        "6c2fe503ee322363f044dc4f038fe749c765af321b23bf2e46382a417d254435",
+        "7357df7cdbdb1a515835d2dcd4b72d6c7060e89d5b346a9d764059e6ba21895c",
+        "87e3d15fe34c7f4abdc6b4928d4bece3d3e40884bfc2946459c66ec435b0fb60",
+        "89403462426cc8ebf3e55f0ddd0aa7c0b54ae1314e5fd830b1fd7e9427c9b6a0",
+        "8cf6986e11d75dfc5819979ae0926b5f64d49ea069fa3e50c7bf5bd6cb0e9929",
+        "8e52eff98af9cdb474b056f61dd957667463c10fcb82951c3be17caaaad2cb20",
+        "9d40e06578031d351bb80f1f3c6028edbcd4a0e71a0e24d2edda781a1beef67c",
+        "a0e2587016237121672c39114fc8c6f2cdadb446c65a58f80425cd62eb1cc743",
+        "a25621f2efd6df6960db5f725f8da3454925d6b067524f6257c74d04ba86d980",
+        "a2cbcf2304955c1ccd768adced07f4325dc8b3e1c2b9d2443c2729ab4ccafde6",
+        "b2ba7b1846a53f98fbe9d4668eb752bebcd3d0615e1a25e632f5a68e4e8599f6",
+        "b53ade5f16ca45ab66da6a98bd060878cd4d65d964a9fd09aae9e61806f7ec40",
+        "bebea86def1aba783306e5aea8ed9986fc6830238c9d0ab3ba458ce79c270355",
+        "cd6bb36138428c6bac315c4427cf84b14fd1982bbd387766a87ca02f8604a956",
+        "ce6620cf5ae5b34ec7090b5a14ee79605d0c3786b12d7b7b1a5ad4b0485612d5",
+        "de53b653e45a16ab14c4394d72a00e5370908372e78ec5f3c80202682b10cd83",
+        "ef56785e499c1b4467d25ce4cf08e26a74b5ef64458a9a6a803fab3738cfa54a",
+        "ef93ccaf878560dffb7becc5c970b1505158fd04686f5df1af9a28a485376aa6",
+        "f2e56cacbb8923261309612848fb0eb8ecfeae770641d4570e82fc9393309696",
+        "f3cc9ae2b588fbf127b85791506e67d71667fb1508496fb6ff31ffb257dbbbb8",
+        "f893008158677d93c872bfd2c0f81a755c2c582d7b92a5933d47b7d725968b9e"
+      ],
+      "why": "MG-673: pre-feature MIDI hashes of the 48 cadence plans without CADENCE; plans without the field must stay byte-exact"
+    },
+    {
       "path": "tests/core_standalone/r6_energy_response_check.cpp",
       "class": "determinism",
       "count": 6,
@@ -284,6 +350,38 @@
         "f39a7573f4fcc062b1b580ee7b310e71c2672d0b0a65a2cb816d30a607a03abf"
       ],
       "why": "MG-653: pre-feature drum engine fingerprints at the default energy 0.7 (fixed song, seed 7); must stay byte-exact"
+    },
+    {
+      "path": "tests/core_standalone/r6_tension_realised_check.cpp",
+      "class": "determinism",
+      "count": 24,
+      "values": [
+        "06e4f950b85d53c862ee46335015ef50938a6bedb4c7d3af134761f05805ca2e",
+        "26512841508d2b04236d3fa9e32ac76ee8eeb6897279b20674af31e017990290",
+        "27e83b9568d3e908857689e946d9887f447f092abbbee875178a807e51cbfd9d",
+        "29ab418f0766e86d7f6db537f16539d45558bce82147b860b98ce8c19b7086ea",
+        "39ad5964494c3678151e5c44e76abcfc506612a87754b71a0595bd4ffb9474cc",
+        "3becbc472ff609e6a05f56426a1ff3804471a1d0f3ae35a5eff1fb99b7bc7ea6",
+        "467522000e72c2ca2a3f29e6b6e1e8a7fccdd72cd6eaca42e9e81b1ec415e17c",
+        "4f21a334e7a3ed8889bbc66369746bbedb16f643b826772db0bdf3f57b878f63",
+        "53572fdcf6f80a19f10b2f714ef113f1f5ad19e5741fc54f5fa6c6a48a79f758",
+        "55e37e894348c048b854667c177e7fe44013a57e77e846779e8eaee78bee6072",
+        "58ff417d3bc6f8c2b893c7dfdf7a8931835bc89de174c9de102501256a6761d2",
+        "5e950be58c7e9150873c6b892fc669fc1b9ec17a66e79d68e51cb7484cf50d15",
+        "60bd86d8784efc58058964f4ebd20e57bf500a3d315bb34905abd57ea2f13cca",
+        "673358f1d8964a84d602c6e4c8af566ec39f66f00e37bd5b0c726973aaff9b8e",
+        "77d9ab46b9d42c41da520dfcd6a203c4292d84e485f0781554b5d44b135b3293",
+        "876974b9839d334b0bc444d982bec425a31b6ea71e4cc019c7ea70e8ad988ca9",
+        "881c8a1767840571a318269aa2837e849d074afc159b40d39a5f6ef697024905",
+        "9df1498fd1d9a4a6f32233521bc0ca3ff5474879e0a41b3216d17714e8b793f5",
+        "a7809f0a3c3d79a78737e49e42078b2dc71d7d8dae3998410929826d1c111c5d",
+        "b458e0d9bdaaaf4a166c32583cce66be2b9864f800edf4308aa76f501aee72bd",
+        "c7ea8ab1125703bcc5d7d86249abc3f43511a6ea05407bd229c474908a9bce8e",
+        "ca5c7dc34eea24fe6c3447e982986a9076b01f7e89c04bac1736b3a6ed09bce2",
+        "e1462b66b8fc09a5bd08258077fe1875d0dc34c2ee5b25434158ba79db1c6e33",
+        "e8741899fff26600aef3e60b73f8254710dac9d62f1b1e1a66b8f4dfd54742fe"
+      ],
+      "why": "MG-673: pre-feature MIDI hashes of the 24 R6-004 songs with TENSION/CADENCE removed (seed 1); songs without these fields must stay byte-exact"
     },
     {
       "path": "tests/core_standalone/songwriter_guide_check.cpp",
@@ -479,9 +577,10 @@
     {
       "path": "tests/fixtures/mgl/compile/oracle.json",
       "class": "determinism",
-      "count": 1,
+      "count": 2,
       "values": [
-        "026b08b8b91adad16d47922fcb5f1f6e188182c089fd71a9e72c7ee67ce8fa3b"
+        "026b08b8b91adad16d47922fcb5f1f6e188182c089fd71a9e72c7ee67ce8fa3b",
+        "cb3934405c1630cf365c7b9d21279bf5f5b5e2d956c9498a45aa59561a02101d"
       ],
       "why": "exact.mgl hand-computed oracle and reference_midi_sha256 regression lock (paper determinism pin)"
     },
@@ -751,6 +850,36 @@
         "c9416f7fd85e67da3fe68fe84b829a849c663b0756999498088ab6740a6bc003",
         "d3b9a4df102d2d184bad0027c3bfa51d7d94fb3dce515a0a2b883ddd4d251fb0",
         "d60755bf19252f3671962d4335e774aa28e78239e5050787d0b8ffa6e7d7808e",
+        "fd95f926ec60d90b3baf29b1a54b2add1045aac80cd411b29756c797606a3e53",
+        "fe9ad58e298b5ba7ca1acad7bfc48864d0a6c4bda3b40b7e6da9d7a75cbcfd21"
+      ],
+      "why": "MG-288 musical regression library: SMF export bytes and metric values per version; a change is a new library_v(N+1).txt with a reason (paper determinism pin)"
+    },
+    {
+      "path": "tests/fixtures/regression/library_v4.txt",
+      "class": "determinism",
+      "count": 26,
+      "values": [
+        "082ae6453733525cc1223ff1e8d7ea400593078cbf4934fa590d06e4f1488355",
+        "0fad26efcff5e7982ec1e8228d139bf6ece2c2651d5d3b395ec3c788bd1c6cc4",
+        "13cf88baf267acd77f48e58c4f29bf0cbf6292fa522ebe4e50341e3f459f5625",
+        "2b5c2ecda0949d636c3b7f3ccd17020cd9e8732ccd8a2194e5879ec6122ce69d",
+        "2f601b08cb3b78824c6d3578ff64ee149ba6bba63546473dfb9a577a8dbcc604",
+        "34a335321b2be5f31969290395fdbc5e66479483ff37262a6a3a3acc02035201",
+        "4fd1f4384a84c2cdffd2e50a865dfef3083024c794db1f44c448db151232bddf",
+        "5b6957f489273d430338c9f09bbaeb2bf7483789f6498647a18e22ff10f03bad",
+        "5c3cb14811ca7dbbcc0ce16025cfbda047fc502c9ebdf6e6f8b3749e3acc4218",
+        "76a0ebc477f35c274148b0a68c2c77afd66c9d04964fce2f3736296fa4782ed0",
+        "831ab07379911e4524e5e1d3b2b6ab64a7c7cdca938ca78d84bea99f62804213",
+        "940019192413251d55d332ae3c2ab2d77ff6bb772a0eaeb6b94684cf21d301bf",
+        "978f567fe18a819d24b9a2560d5fc73a41e1ccbd046d89c9f0dee434995f9b2c",
+        "9a4323a4d72eb68f3d8ea275accc4e9a4d7084e6aecf279c6bcd4abb940e7e8a",
+        "b899306bf0e99157d077afa409660462ecbdab109d31278c15e3f8be6837bd2c",
+        "c2b062a2ab8416945c6aef50e558f74e0e16709796a68bc190477fefedf45935",
+        "c9416f7fd85e67da3fe68fe84b829a849c663b0756999498088ab6740a6bc003",
+        "d3b9a4df102d2d184bad0027c3bfa51d7d94fb3dce515a0a2b883ddd4d251fb0",
+        "d60755bf19252f3671962d4335e774aa28e78239e5050787d0b8ffa6e7d7808e",
+        "f308234497181cff0807478298128ff2a7bee1bd3d55332e8c365d922d1a4b38",
         "fd95f926ec60d90b3baf29b1a54b2add1045aac80cd411b29756c797606a3e53",
         "fe9ad58e298b5ba7ca1acad7bfc48864d0a6c4bda3b40b7e6da9d7a75cbcfd21"
       ],

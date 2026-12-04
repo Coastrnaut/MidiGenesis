@@ -67,6 +67,16 @@ Result<std::vector<Note>> narrativeEnergyStrategy(const std::string& id, const S
     using namespace mg::gen::detail;
     auto targets = targetCurve(id, std::max(in.bars, 1), rng);
     if (!targets) return targets.error();
+    // MG-673 (R6-013) position-in-form cue: a declared section TENSION shifts every per-bar component target by
+    // (tension - 0.5), clamped to 0..1, after the seeded plan choices (same random draws; no cue: unchanged).
+    if (in.form.tension && std::isfinite(*in.form.tension) && *in.form.tension != 0.5) {
+        const double d = std::clamp(*in.form.tension, 0.0, 1.0) - 0.5;
+        for (auto& t : targets.value()) {
+            t.density = std::clamp(t.density + d, 0.0, 1.0);
+            t.dynamics = std::clamp(t.dynamics + d, 0.0, 1.0);
+            t.reg = std::clamp(t.reg + d, 0.0, 1.0);
+        }
+    }
     if (in.bars < kMinBars) return RV::fail("energy.infeasible", "narrative energy strategies need at least four bars");
     if (in.high - in.low < kMinSpan) return RV::fail("energy.infeasible", "narrative energy strategies need a register of at least 12 semitones");
     Tick h = in.ctx.timeMap.ticksPerBeat(in.startBar) / 2, t0 = spanStart(in), t1 = spanEnd(in);
