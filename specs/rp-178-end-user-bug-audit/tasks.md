@@ -37,16 +37,16 @@ Independent test: every flow row has a coverage value; every `none` row has a pr
 
 Independent test: every verified, non-duplicate finding appears in the handoff table with a placement.
 
-- [ ] T015 [US3] Send verified findings to the engineering session grouped by placement (chore now / new Round 6 id / Round 7 backlog) with evidence, fix and acceptance test
-- [ ] T016 [US3] Record the send date and engineering's reply per finding in B/summary.md handoff table
+- [X] T015 [US3] Send verified findings to the engineering session grouped by placement (chore now / new Round 6 id / Round 7 backlog) with evidence, fix and acceptance test
+- [X] T016 [US3] Record the send date and engineering's reply per finding in B/summary.md handoff table
 
 ## Phase 6: Polish & close
 
 - [X] T017 Write B/summary.md (counts by severity x area, coverage totals, leads, handoff) (FR-008)
-- [ ] T018 Write specs/rp-178-end-user-bug-audit/status.md
-- [ ] T019 Mark RP-178 done in docs/lab/paper/ledger.json
-- [ ] T020 Run quickstart checks 2-7 (finding-field check, verification, coverage, scope diff, checklists) and the quality gate scan
-- [ ] T021 Commit with explicit paths and push research/paper
+- [X] T018 Write specs/rp-178-end-user-bug-audit/status.md
+- [X] T019 Mark RP-178 done in docs/lab/paper/ledger.json
+- [X] T020 Run quickstart checks 2-7 (finding-field check, verification, coverage, scope diff, checklists) and the quality gate scan
+- [X] T021 Commit with explicit paths and push research/paper
 
 ## Dependencies
 
@@ -59,3 +59,7 @@ T004-T010 and T013: eight agents at once, each writing only its own area file (F
 ## Strategy
 
 MVP = US1 (verified findings). US2 runs alongside; US3 follows verification.
+
+## Phase 7: Convergence
+
+- [X] T022 Correct the program build label in the 8 area file headers (programs report source 46d75dd-dirty; 04c1082c was main at build time) per SC-001 (partial)
