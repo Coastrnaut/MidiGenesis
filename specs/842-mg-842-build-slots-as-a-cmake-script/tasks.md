@@ -47,10 +47,10 @@ description: "Task list for MG-842 (R6-266) Build slots as a CMake script"
 
 ## Phase 6: Polish and evidence
 
-- [ ] T011 Portability grep of cmake/agent_slot.cmake and tests/r6/agent_slot/ for `powershell`, `cmd`, `windows.h`, `start /belownormal` (none) into .autonomy/evidence/MG-842/portability-grep.log
-- [ ] T012 Test-count check: `ctest --preset windows-msvc-release -N -R "^(governance\.r6_agent_slot_cmake|governance\.r6_agent_slot_refusals)"` gives Total Tests: 2 (count-check.log); `ctest -N` names diff against T001 into .autonomy/evidence/MG-842/ctest-names.diff (only the 2 new names added)
-- [ ] T013 Merge main (commit at once), Release build (`-j 8`), run the named tests (named-tests.log) and the full Release ctest `-j 8` (release-full.log), rerun load-related failures alone; core-release build and tests: skipped (B6, gate covers)
-- [ ] T014 Write .autonomy/evidence/MG-842/README.md (command, exit code, sha256 per log, revision; home paths redacted); confirm `grep -c "\- \[ \]" specs/842-mg-842-build-slots-as-a-cmake-script/checklists/*.md` prints 0 for each file
+- [X] T011 Portability grep of cmake/agent_slot.cmake and tests/r6/agent_slot/ for `powershell`, `cmd`, `windows.h`, `start /belownormal` (none) into .autonomy/evidence/MG-842/portability-grep.log
+- [X] T012 Test-count check: `ctest --preset windows-msvc-release -N -R "^(governance\.r6_agent_slot_cmake|governance\.r6_agent_slot_refusals)"` gives Total Tests: 2 (count-check.log); `ctest -N` names diff against T001 into .autonomy/evidence/MG-842/ctest-names.diff (only the 2 new names added)
+- [X] T013 Merge main (commit at once), Release build (`-j 8`), run the named tests (named-tests.log) and the full Release ctest `-j 8` (release-full.log), rerun load-related failures alone; core-release build and tests: skipped (B6, gate covers)
+- [X] T014 Write .autonomy/evidence/MG-842/README.md (command, exit code, sha256 per log, revision; home paths redacted); confirm `grep -c "\- \[ \]" specs/842-mg-842-build-slots-as-a-cmake-script/checklists/*.md` prints 0 for each file
 - [ ] T015 Final report (P9) to the lead
 
 ## Dependencies
