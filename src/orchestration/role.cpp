@@ -27,7 +27,8 @@ std::string lower(std::string s) {
 
 // MG-611: bounds a tool loop. Every turn goes to the inner provider (the session's chain) unless the call budget, the
 // loop's output tokens or the cancellation flag are spent: then the turn is refused unsent (LimitExceeded/Cancelled with
-// no HTTP status, so durable records keep it sendable). A turn answered later than maxMillis is discarded as a timeout.
+// no HTTP status, so durable records keep it sendable). MG-832: a turn answered ok later than maxMillis is kept (it was
+// received in full and paid); the latest such answer time is reported as the loop's late time.
 class LoopBudgetGuard : public ai::ModelProvider {
 public:
     LoopBudgetGuard(ai::ModelProvider& inner, int maxCalls, std::int64_t maxOutputTokens, const ProviderBudget& budget, const RoleToolSession& tools)
@@ -36,6 +37,7 @@ public:
     bool isMock() const override { return inner_.isMock(); }
     ai::ProviderCapabilities capabilities() const override { return inner_.capabilities(); }
     void cancel() override { inner_.cancel(); }
+    void resetCancel() override { inner_.resetCancel(); }  // MG-832
     ai::StructuredResponse send(const ai::StructuredRequest& req) override {
         ai::StructuredResponse refused;
         refused.ok = false;
@@ -68,17 +70,13 @@ public:
             outputTokens_ += r.maxTokens;  // unreported usage counts as the whole allowance
         }
         if (resp.isMock) mockSeen_ = true;
-        if (resp.ok && ms > maxMillis_) {
-            ai::StructuredResponse late;
-            late.ok = false;
-            late.failure = ai::makeFailure(ai::FailureKind::Timeout, "budget.time", "a turn exceeded the time budget");
-            return late;
-        }
+        if (resp.ok && ms > maxMillis_) lateMillis_ = std::max(lateMillis_, ms);  // MG-832: kept, marked late
         return resp;
     }
     int sent() const { return sent_; }
     const ai::TokenUsage& usage() const { return usage_; }
     bool mockSeen() const { return mockSeen_; }
+    std::int64_t lateMillis() const { return lateMillis_; }
 
 private:
     ai::ModelProvider& inner_;
@@ -90,7 +88,15 @@ private:
     std::int64_t outputTokens_ = 0;
     ai::TokenUsage usage_;
     bool mockSeen_ = false;
+    std::int64_t lateMillis_ = 0;
 };
+
+// MG-832: a request stopped after it was sent has an unknown outcome; it may be charged and is never resent.
+std::string providerFailureReason(const ai::ProviderFailure& f) {
+    if (f.kind == ai::FailureKind::Cancelled && !ai::failedBeforeSending(f))
+        return "cancelled in flight: outcome unknown (may be charged); not resent";
+    return "provider failed: " + ai::failureKindName(f.kind) + (f.code.empty() ? "" : " (" + f.code + ")");
+}
 
 }  // namespace
 
@@ -264,6 +270,7 @@ std::string Provenance::label() const {
         case ProvenanceSource::Model: s = "model '" + (model.empty() ? std::string("default") : model) + "' via provider '" + provider + "'"; break;
     }
     if (toolLoop) s += "; tool loop: " + std::to_string(toolCalls) + " tool call(s)";
+    if (lateMillis > 0) s += "; late answer kept (" + std::to_string(lateMillis) + " ms)";  // MG-832
     if (!fallbackReason.empty()) s += "; fallback: " + fallbackReason;
     return s;
 }
@@ -278,6 +285,7 @@ Json provenanceToJson(const Provenance& p) {
     j["calls"] = p.calls;
     j["is_real_model"] = p.source == ProvenanceSource::Model;
     j["fallback_reason"] = p.fallbackReason;
+    if (p.lateMillis > 0) j["late_ms"] = p.lateMillis;  // MG-832 (absent when on time, so earlier records are unchanged)
     if (p.toolLoop) {  // MG-611 (absent for single requests, so earlier records are unchanged)
         j["tool_loop"] = true;
         j["tool_calls"] = p.toolCalls;
@@ -371,6 +379,9 @@ ProviderAnswer askProvider(ai::ModelProvider& provider, ai::StructuredRequest re
             }
             prov.toolCalls += r.toolCallsExecuted;
             tools->addToolCalls(r.toolCallsExecuted);
+            if (guard.lateMillis() > 0) prov.lateMillis = guard.lateMillis();  // MG-832
+            if (!r.ok && r.failure.kind == ai::FailureKind::Cancelled && !ai::failedBeforeSending(r.failure))
+                return failWith(providerFailureReason(r.failure));
             if (!r.ok)
                 return failWith("tool loop failed: " + (r.failure.code.empty() ? ai::failureKindName(r.failure.kind) : r.failure.code) + " after " +
                                 std::to_string(guard.sent()) + " call(s)");
@@ -400,9 +411,10 @@ ProviderAnswer askProvider(ai::ModelProvider& provider, ai::StructuredRequest re
         prov.usage.cacheCreationInputTokens += resp.usage.cacheCreationInputTokens;
         prov.usage.cacheReadInputTokens += resp.usage.cacheReadInputTokens;
     }
-    if (!resp.ok)
-        return failWith("provider failed: " + ai::failureKindName(resp.failure.kind) + (resp.failure.code.empty() ? "" : " (" + resp.failure.code + ")"));
-    if (elapsed > budget.maxMillis) return failWith("time budget exceeded (" + std::to_string(elapsed) + " ms)");
+    if (!resp.ok) return failWith(providerFailureReason(resp.failure));
+    // MG-832 (RP-178 F5-03): an ok answer after the deadline was received in full and its tokens are spent or paid: keep
+    // it as a late result (tokens in prov.usage, cost in the budget ledger of the same send), never discard it.
+    if (elapsed > budget.maxMillis) prov.lateMillis = elapsed;
     if (resp.stopReason == ai::StopReason::Refusal) return failWith("the model refused");
     if (resp.stopReason == ai::StopReason::MaxTokens) return failWith("answer truncated at the token budget");
     if (!resp.toolCalls.empty()) {

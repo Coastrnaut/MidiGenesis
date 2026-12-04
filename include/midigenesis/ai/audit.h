@@ -123,6 +123,7 @@ public:
     ProviderCapabilities capabilities() const override { return inner_.capabilities(); }
     StructuredResponse send(const StructuredRequest& req) override;
     void cancel() override { inner_.cancel(); }
+    void resetCancel() override { inner_.resetCancel(); }  // MG-832
 
 private:
     ModelProvider& inner_;

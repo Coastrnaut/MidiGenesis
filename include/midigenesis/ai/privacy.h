@@ -82,6 +82,7 @@ public:
     ProviderCapabilities capabilities() const override { return inner_.capabilities(); }
     StructuredResponse send(const StructuredRequest& req) override;
     void cancel() override { inner_.cancel(); }
+    void resetCancel() override { inner_.resetCancel(); }  // MG-832
     const RedactionReport& lastReport() const { return last_; }
     const PrivacyPolicy& policy() const { return policy_; }
 
@@ -102,6 +103,7 @@ public:
     ProviderCapabilities capabilities() const override { return inner_.capabilities(); }
     StructuredResponse send(const StructuredRequest& req) override;
     void cancel() override { inner_.cancel(); }
+    void resetCancel() override { inner_.resetCancel(); }  // MG-832
 
 private:
     ModelProvider& inner_;

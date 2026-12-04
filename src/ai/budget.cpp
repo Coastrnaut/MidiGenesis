@@ -229,6 +229,11 @@ void BudgetedProvider::cancel() {
     inner_.cancel();
 }
 
+void BudgetedProvider::resetCancel() {
+    cancelled_ = false;
+    inner_.resetCancel();
+}
+
 std::optional<ProviderFailure> BudgetedProvider::preflight(const StructuredRequest& req, const std::string& model, int retryIndex, bool* approved) {
     const auto& t = ledger_.totals();
     const std::int64_t in = estimateInputTokensUpperBound(req);
@@ -325,6 +330,13 @@ void BudgetedProvider::recordResult(const StructuredRequest& req, const std::str
 }
 
 StructuredResponse BudgetedProvider::send(const StructuredRequest& req) {
+    StructuredResponse r = sendOnce(req);
+    // MG-832: the cancel this send observed is consumed with it (here and in the layers below); never resent.
+    if (cancelled_.exchange(false)) inner_.resetCancel();
+    return r;
+}
+
+StructuredResponse BudgetedProvider::sendOnce(const StructuredRequest& req) {
     if (auto v = validateLimits(limits_); !v.ok())
         return failedResponse(inner_, makeFailure(FailureKind::InvalidRequest, v.error().code, v.error().message));
     const RetryPolicy policy = policy_ ? *policy_ : rateLimitOnlyPolicy(limits_.maxRateLimitRetries, limits_.maxRetryWaitMs);
