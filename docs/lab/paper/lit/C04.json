@@ -2995,7 +2995,7 @@
   },
   {
    "finding": "OpenAlex identity pending (HTTP 429) for W7220709587 and W7125231248",
-   "response": "Not called this round (owner rule: no keyless call); arXiv API and DataCite agree per the review; stays 'openalex pending'.",
+   "response": "Not called during round 6 (HTTP 429; owner rule: no keyless call); arXiv API and DataCite agreed per the review. Rerun 2026-12-04: openalex verified 2026-12-04 with the bearer key: W7220709587 (AECP) and W7125231248 (CooperBench); title, year, DOI, arXiv id, author count and first author match the recorded entries.",
    "action": "none",
    "answer_type": "c"
   }
