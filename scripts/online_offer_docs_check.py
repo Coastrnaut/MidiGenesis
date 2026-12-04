@@ -32,7 +32,7 @@ REQUIRED = {
     "docs/guides/ai-composer.md": [
         COMMON, "always announced", "no automatic switch",
     ],
-    "docs/release/offline-regression.md": [
+    "docs/lab/engineering/release/offline-regression.md": [
         "offline_probe.py pre-acceptance", "release.offline_pre_acceptance",
     ],
 }

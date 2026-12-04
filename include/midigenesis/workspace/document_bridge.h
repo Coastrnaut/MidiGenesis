@@ -1,6 +1,6 @@
 #pragma once
 // Document bridge (MG-327). Contract: specs/327-mg-327-document-bridge/contracts/document-bridge.md; decision:
-// docs/round3/adr/0001-workspace.md ("Ownership of musical state": the studio document is a reader of the head version
+// docs/lab/engineering/rounds/round3/adr/0001-workspace.md ("Ownership of musical state": the studio document is a reader of the head version
 // and each edit gesture is one commit request). The bridge binds one branch of a WorkspaceService and turns studio
 // actions into ChangeRequests on the single compare-and-commit path. It performs no stale, lock or permission check of
 // its own: every check is the service's, so manual edits, lock changes, undo/redo and approvals of assistant or

@@ -3,6 +3,8 @@
 # mg_studio_tests); see tests/cmake/MidiGenesisTestRunners.cmake.
 include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/MidiGenesisTestRunners.cmake")
 set(MG_FIXTURE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/fixtures")
+# MG-639: compiler cache and Qt code-generation guard checks (script mode).
+include("${CMAKE_CURRENT_SOURCE_DIR}/build.cmake")
 
 mg_test_program(mg_core_tests core_standalone_check core_standalone/main.cpp)
 target_link_libraries(core_standalone_check PRIVATE mg_core)
@@ -166,6 +168,14 @@ mg_test_program(mg_core_tests melody_guard_sweep tools/melody_guard_sweep.cpp)
 target_link_libraries(melody_guard_sweep PRIVATE mg_core)
 mg_apply_flags(melody_guard_sweep)
 
+# MG-102 / research mismatch item 10 (C08): MusicXML writes tempo and key changes; what it cannot write is reported
+# (fidelity report), and scores without such changes keep their pinned output hashes. Qt-free, every preset.
+mg_test_program(mg_core_tests musicxml_fidelity_core_check core_standalone/musicxml_fidelity_check.cpp)
+target_link_libraries(musicxml_fidelity_core_check PRIVATE mg_core)
+mg_apply_flags(musicxml_fidelity_core_check)
+add_test(NAME core.musicxml_fidelity_standalone COMMAND mg_core_tests musicxml_fidelity_core_check)
+set_tests_properties(core.musicxml_fidelity_standalone PROPERTIES PASS_REGULAR_EXPRESSION "musicxml_fidelity_check: OK")
+
 # MG-195: MusicXML returned by the export.musicxml MCP tool validates against the vendored MusicXML 4.0 XSD (every preset).
 mg_test_program(mg_core_tests mcp_export_dump tools/mcp_export_dump.cpp)
 target_link_libraries(mcp_export_dump PRIVATE mg_mcp)
@@ -207,7 +217,7 @@ add_test(NAME mcp.stdio_noise
     WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}")
 # The server must answer while stdin stays open (interactive MCP clients); piping a whole file would hide buffering bugs.
 find_package(Python3 3.10 COMPONENTS Interpreter)
-# MG-611: docs/round4/role-toolsets.md equals the document generated from the core role tool table.
+# MG-611: docs/lab/engineering/rounds/round4/role-toolsets.md equals the document generated from the core role tool table.
 if(Python3_EXECUTABLE)
     add_test(NAME core.role_toolsets_doc COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/role_toolsets_doc.py" check
              --exe $<TARGET_FILE:mg_core_tests> --program role_tool_use_check)
@@ -307,6 +317,14 @@ target_link_libraries(workspace_service_core_check PRIVATE mg_core)
 mg_apply_flags(workspace_service_core_check)
 add_test(NAME core.workspace_service_standalone COMMAND mg_core_tests workspace_service_core_check)
 set_tests_properties(core.workspace_service_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_service_check: OK")
+
+# MG-202 FR-006 (Round 5 fix): a locked section protects the notes, controller events and chords in its bar range on
+# every track at commit (lock invariant, workspace service, cli/gui/mcp command contract, agent patches), every preset.
+mg_test_program(mg_core_tests section_lock_notes_check core_standalone/section_lock_notes_check.cpp)
+target_link_libraries(section_lock_notes_check PRIVATE mg_core)
+mg_apply_flags(section_lock_notes_check)
+add_test(NAME core.section_lock_notes COMMAND mg_core_tests section_lock_notes_check)
+set_tests_properties(core.section_lock_notes PROPERTIES PASS_REGULAR_EXPRESSION "section_lock_notes_check: OK")
 
 # MG-324: Qt-free single writer queue check (ordered revisions under concurrency, non-blocking submission, lifecycle).
 mg_test_program(mg_core_tests workspace_writer_core_check core_standalone/workspace_writer_check.cpp)
@@ -1107,7 +1125,7 @@ if(MIDIGENESIS_BUILD_QT)
     endif()
 
     # MG-302: baseline UX inventory. ux_inventory enumerates the live studio window offscreen (never shown, no
-    # network, temporary settings); scripts/ux_inventory.py regenerates docs/round3/ux/inventory.* and fails on drift.
+    # network, temporary settings); scripts/ux_inventory.py regenerates docs/lab/engineering/rounds/round3/ux/inventory.* and fails on drift.
     mg_test_program(mg_studio_tests ux_inventory tools/ux_inventory.cpp)
     target_link_libraries(ux_inventory PRIVATE mg_gui Qt6::Widgets Qt6::Network)
     set_target_properties(ux_inventory PROPERTIES AUTOMOC ON)
@@ -1144,7 +1162,7 @@ if(MIDIGENESIS_BUILD_QT)
 
     # MG-314: usability baseline (automated measurement, not user research). ux_baseline replays the MG-303 journeys on
     # the real studio window offscreen with QTest input; scripts/ux_baseline.py checks counts against the committed
-    # docs/round3/ux/usability-baseline.json (timings only against ceilings). RUN_SERIAL: it starts studio windows.
+    # docs/lab/engineering/rounds/round3/ux/usability-baseline.json (timings only against ceilings). RUN_SERIAL: it starts studio windows.
     mg_test_program(mg_studio_tests ux_baseline tools/ux_baseline.cpp)
     target_link_libraries(ux_baseline PRIVATE mg_gui Qt6::Widgets Qt6::Network Qt6::Test)
     set_target_properties(ux_baseline PROPERTIES AUTOMOC ON)
@@ -1405,6 +1423,16 @@ if(Python3_FOUND)
     set_tests_properties(docs.check PROPERTIES TIMEOUT 900 PASS_REGULAR_EXPRESSION "docs check: [0-9]+ blocks/[0-9]+ commands verified, .*[^0-9] 0 defects")
     # MG-572: midigenesis_ws (mg_workspace_qt) needs the Qt runtime and its SQL driver plugin, as workspace.ws_cli_process.
     set_tests_properties(docs.check PROPERTIES ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-149 follow-up: docs/mgl/grammar.md names every lexer keyword (src/mgl/lexer.cpp) and every mgl example in it
+    # validates with the built CLI; negative self-test injects one defect per rule.
+    add_test(NAME docs.mgl_grammar_complete COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/check_mgl_grammar_doc.py"
+        --midigenesis $<TARGET_FILE:midigenesis>)
+    set_tests_properties(docs.mgl_grammar_complete PROPERTIES TIMEOUT 300
+        PASS_REGULAR_EXPRESSION "mgl grammar doc: OK keywords=[0-9]+ examples=[0-9]+ validated=[1-9]")
+    add_test(NAME docs.mgl_grammar_complete_negative COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/check_mgl_grammar_doc.py"
+        --midigenesis $<TARGET_FILE:midigenesis> --self-test)
+    set_tests_properties(docs.mgl_grammar_complete_negative PROPERTIES TIMEOUT 300
+        PASS_REGULAR_EXPRESSION "mgl grammar doc selftest: all [0-9]+ defects detected")
     # MG-572..MG-574: Round 3 user guides - schema tables and migration numbers, menu paths and keys, cited tests
     # (registered names from ctest itself), workflow traceability, native screenshots and links; negative self-test.
     foreach(_guide_feature 572 573 574)
@@ -1421,6 +1449,11 @@ if(Python3_FOUND)
     # MG-606: Round 4 scripted journeys summary, rendered from the task success record (scripted, not a usability result).
     add_test(NAME docs.round4_scripted_journeys COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/round4_journeys_report.py")
     set_tests_properties(docs.round4_scripted_journeys PROPERTIES PASS_REGULAR_EXPRESSION "round4 scripted journeys: OK journeys=8 runs=3")
+    # Fix after MG-180 (research mismatch item 4): the documented audit/wire-log field lists equal the code's lists.
+    add_test(NAME docs.audit_fields COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/audit_fields_doc_check.py")
+    set_tests_properties(docs.audit_fields PROPERTIES PASS_REGULAR_EXPRESSION "audit_fields_doc_check: OK")
+    add_test(NAME docs.audit_fields_selftest COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/audit_fields_doc_check.py" --self-test)
+    set_tests_properties(docs.audit_fields_selftest PROPERTIES PASS_REGULAR_EXPRESSION "audit_fields_doc_check: self-test OK")
     add_test(NAME docs.round4_scripted_journeys_negative COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/round4_journeys_report.py" --self-test)
     set_tests_properties(docs.round4_scripted_journeys_negative PROPERTIES PASS_REGULAR_EXPRESSION "round4 scripted journeys selftest: all 5 defects detected")
     # MG-604: the AI-first quickstart (same file as MG-573) - eleven flow steps in order, no retired or obsolete menu
@@ -1828,7 +1861,7 @@ set_tests_properties(core.regression_repin_exists PROPERTIES FIXTURES_REQUIRED r
 # Default gate: generous ceilings only (p50 <= 100x Release-baseline p50 + 2 s for optimized builds, 1000x + 2 s for
 # Debug; peak working set <= 4x + 512 MiB), 1 warm-up + 3 repetitions, robust to concurrent builds. Tight budgets are
 # opt-in (-DMIDIGENESIS_PERF_BUDGETS=ON, Release configuration only, label "perf"). Baseline:
-# docs/benchmarks/perf-baseline-v1.json (machine recorded inside).
+# docs/lab/engineering/benchmarks/perf-baseline-v1.json (machine recorded inside).
 option(MIDIGENESIS_PERF_BUDGETS "Register the opt-in tight performance budget test (Release only)" OFF)
 mg_test_program(mg_core_tests profile_tool tools/profile_tool.cpp)
 target_link_libraries(profile_tool PRIVATE mg_core)
@@ -1846,7 +1879,7 @@ function(mg_perf_expect name expect args)
 endfunction()
 mg_perf_expect(run_unknown_workload 2 "run|${PROJECT_SOURCE_DIR}|no_such_workload|0|1" "-DREGEX=unknown workload")
 mg_perf_expect(run_bad_reps 2 "run|${PROJECT_SOURCE_DIR}|idle|0|0")
-mg_perf_expect(baseline_refuses_overwrite 3 "baseline|${PROJECT_SOURCE_DIR}|--out|${PROJECT_SOURCE_DIR}/docs/benchmarks/perf-baseline-v1.json|--revision|x|--load-note|ctest" "-DREGEX=never overwritten")
+mg_perf_expect(baseline_refuses_overwrite 3 "baseline|${PROJECT_SOURCE_DIR}|--out|${PROJECT_SOURCE_DIR}/docs/lab/engineering/benchmarks/perf-baseline-v1.json|--revision|x|--load-note|ctest" "-DREGEX=never overwritten")
 mg_perf_expect(baseline_requires_note 2 "baseline|${PROJECT_SOURCE_DIR}|--out|${CMAKE_BINARY_DIR}/perf-never-written.json" "-DABSENT=${CMAKE_BINARY_DIR}/perf-never-written.json")
 mg_perf_expect(run_deterministic_short 0 "run|${PROJECT_SOURCE_DIR}|compose_short|1|2" "-DREGEX=RESULT workload=compose_short .*hash=[0-9a-f]+")
 # Only meaningful in the unoptimized configuration: the tight tier must refuse (exit 2) instead of reporting a pass.
@@ -2035,6 +2068,8 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/round5_song_album_guide.cmake")
 include("${CMAKE_CURRENT_SOURCE_DIR}/round5_journeys.cmake")
 # Round 5 integration and reconciliation (MG-643): handoff checker and the reconciliation's Round 5 summary tests.
 include("${CMAKE_CURRENT_SOURCE_DIR}/round5_handoff.cmake")
+# Round 5 whole-mix register planner (MG-638): Qt-free check and CLI smoke in every preset.
+include("${CMAKE_CURRENT_SOURCE_DIR}/round5_register_planner.cmake")
 
 # Round 3 candidate comparison feedback (MG-502..MG-506): Qt-free checks in every preset.
 include("${CMAKE_CURRENT_SOURCE_DIR}/candidate_feedback.cmake")

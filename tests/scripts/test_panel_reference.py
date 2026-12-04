@@ -52,7 +52,7 @@ class PanelReferenceTest(unittest.TestCase):
     def setUp(self):
         self._tmp = tempfile.TemporaryDirectory()
         self.root = Path(self._tmp.name)
-        (self.root / "docs/round4/ux").mkdir(parents=True)
+        (self.root / "docs/lab/engineering/rounds/round4/ux").mkdir(parents=True)
         self.write_catalogue(CATALOGUE)
         self.assertEqual(self.run_tool(write=True)[0], 0)
 

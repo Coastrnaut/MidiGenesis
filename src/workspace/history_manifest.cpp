@@ -49,6 +49,7 @@ Json bodyJson(const HistoryManifest& m) {
         o["constraints"] = Json(r.constraints);
         o["locks"] = Json(r.locks);
         o["author"] = Json(r.author);
+        if (!r.engine.empty()) o["engine"] = Json(r.engine);  // absent = unknown, so older descriptions keep their digest
         revisions.push(std::move(o));
     }
     j["revisions"] = revisions;
@@ -86,7 +87,8 @@ Result<HistoryManifest> buildHistoryManifest(StoreReader& rd) {
     std::set<std::string> objects;
     for (const auto& r : graph.value().records()) {
         HistoryRevisionEntry e{r.id.str(), r.sequence, r.branch.str(), {}, r.envelopeHash, r.scoreHash,
-                               r.planHash.value_or(std::string()), r.constraintHash, r.lockHash, r.author};
+                               r.planHash.value_or(std::string()), r.constraintHash, r.lockHash, r.author,
+                               r.engineVersion.value_or(std::string())};
         for (const auto& p : r.parents) e.parents.push_back(p.str());
         objects.insert({r.envelopeHash, r.scoreHash, r.constraintHash, r.lockHash});
         if (r.planHash) objects.insert(*r.planHash);
@@ -153,11 +155,12 @@ Result<HistoryManifest> historyManifestFromJson(const Json& j) {
                               b["forked_from"].asString(), b["archived"].asBool()});
     }
     for (const auto& r : j["revisions"].asArray()) {
-        if (!r.isObject() || !r["id"].isString() || !r["sequence"].isInt() || r["sequence"].asInt() < 1 || !r["parents"].isArray())
+        if (!r.isObject() || !r["id"].isString() || !r["sequence"].isInt() || r["sequence"].asInt() < 1 || !r["parents"].isArray() ||
+            (r.contains("engine") && (!r["engine"].isString() || r["engine"].asString().empty())))
             return bad("revision");
         HistoryRevisionEntry e{r["id"].asString(), static_cast<std::uint64_t>(r["sequence"].asInt()), r["branch"].asString(), {},
                                r["envelope"].asString(), r["score"].asString(), r["plan"].asString(), r["constraints"].asString(),
-                               r["locks"].asString(), r["author"].asString()};
+                               r["locks"].asString(), r["author"].asString(), r["engine"].asString()};
         for (const auto& p : r["parents"].asArray()) {
             if (!p.isString()) return bad("parent");
             e.parents.push_back(p.asString());

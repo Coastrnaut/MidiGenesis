@@ -1,7 +1,7 @@
 #pragma once
 // Studio 2.0 shared presentation model (MG-392). Qt-free, network-free (mg_core).
 //
-// One song, many views (docs/round3/ux/information-architecture.md section 1): the studio document / song workspace
+// One song, many views (docs/lab/engineering/rounds/round3/ux/information-architecture.md section 1): the studio document / song workspace
 // owns the music; this model holds only view state and a NON-OWNING reference to the owner's current song together
 // with its revision token. Every workspace view reads the song through read(), which records the revision it saw, so a
 // check can prove that all five workspaces show the same revision (allViewsCurrent / staleViews). The model never

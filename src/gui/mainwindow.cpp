@@ -2,6 +2,7 @@
 #include "level_presenter.h"
 #include "settings_window.h"
 #include "command_palette.h"
+#include "register_planner_dialog.h"
 #include "panel_help.h"
 #include "text_scale.h"
 #include "motion_prefs.h"
@@ -832,6 +833,11 @@ void MainWindow::buildMenus() {
         StorageDialog dlg(doc_, this);
         dlg.exec();
     });
+    // MG-638: whole-mix register planner: review octave moves that lower register collisions; nothing changes until Apply.
+    act(tools, tr("&Register planner..."), "actionRegisterPlanner", QKeySequence(), [this] {
+        RegisterPlannerDialog dlg(doc_, this);
+        dlg.exec();
+    });
     act(tools, tr("Command &palette..."), "actionCommandPalette", QKeySequence(Qt::CTRL | Qt::Key_K), [this] { commandPalette()->open(); });
     act(tools, tr("&Keyboard shortcuts..."), "actionKeyboardShortcuts", QKeySequence(), [this] {  // MG-527
         KeyboardShortcutsDialog dlg(keymap_, this);
@@ -1513,7 +1519,13 @@ Status MainWindow::exportBundleTo(const QString& parentDir, const QString& name,
     if (!r) { statusBar()->showMessage(QString::fromStdString(r.error().message)); return r.error(); }
     QString dir = QDir::cleanPath(QDir::fromNativeSeparators(QString::fromStdString(r.value().directory)));
     indexInLibrary(doc_->path().isEmpty() ? dir + "/composition.json" : QDir::cleanPath(doc_->path()), "exported");
-    statusBar()->showMessage(tr("Exported to %1%2").arg(dir, req ? tr(" (compose request recorded for reproduction)") : tr(" (no compose request: not reproducible)")));
+    // MusicXML fidelity report (research mismatch item 10): say how much score.musicxml leaves out; the list is in
+    // quality_report.json (musicxmlUnsupported).
+    const QString fidelity = r.value().musicXmlUnsupported.empty()
+                                 ? QString()
+                                 : tr("; MusicXML leaves out %n kind(s) of detail, listed in quality_report.json", nullptr,
+                                      static_cast<int>(r.value().musicXmlUnsupported.size()));
+    statusBar()->showMessage(tr("Exported to %1%2%3").arg(dir, req ? tr(" (compose request recorded for reproduction)") : tr(" (no compose request: not reproducible)"), fidelity));
     return okStatus();
 }
 

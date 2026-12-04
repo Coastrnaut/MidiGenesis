@@ -176,14 +176,44 @@ int fifthsFor(const KeySignature& k) {
     bool minor = k.scale == "minor" || k.scale == "aeolian" || k.scale == "harmonic_minor" || k.scale == "melodic_minor";
     return sf[pc(minor ? k.tonic + 3 : k.tonic)];
 }
+std::string keyXml(const KeySignature& k) {
+    return "<key><fifths>" + std::to_string(fifthsFor(k)) + "</fifths><mode>" + (fifthsFor(k) == fifthsFor({k.tonic, "major"}) ? "major" : "minor") +
+           "</mode></key>";
+}
+// Key in force at `bar` (0-based): the latest key change at or before it, else the song key.
+KeySignature keyAtBarOf(const Composition& c, int bar) {
+    const KeyChange* best = nullptr;
+    for (const auto& k : c.keyChanges)
+        if (k.bar <= bar && (!best || k.bar >= best->bar)) best = &k;
+    return best ? best->key : c.key;
+}
+std::string tempoDirection(double bpm, Tick offset) {
+    const int t = static_cast<int>(std::lround(bpm));
+    std::string d = "<direction placement=\"above\"><direction-type><metronome><beat-unit>quarter</beat-unit><per-minute>" + std::to_string(t) +
+                    "</per-minute></metronome></direction-type>";
+    if (offset != 0) d += "<offset sound=\"yes\">" + std::to_string(offset) + "</offset>";
+    return d + "<sound tempo=\"" + std::to_string(t) + "\"/></direction>\n";
+}
 }  // namespace
 
 Result<MusicXmlReport> toMusicXml(const Composition& c) {
     MusicXmlReport rep;
     const int div = c.timeMap.ppq();
     int bars = std::max(1, c.totalBars());
-    bool flats = theory::keyPrefersFlats(c.key.tonic, c.key.scale);
     std::set<std::string> unsupported;
+    // Research mismatch item 10 (C08): tempo changes after the start and key changes are written; what cannot be
+    // written is listed in the fidelity report instead of being dropped silently.
+    const Tick endOfScore = c.timeMap.barToTick(bars);
+    std::vector<TempoChange> laterTempi;  // written into the first part, in the measure (and position) where they fall
+    for (const auto& tc : c.timeMap.tempos()) {
+        if (std::abs(tc.bpm() - std::round(tc.bpm())) > 0.01) unsupported.insert("tempo values rounded to whole BPM");
+        if (tc.tick <= 0) continue;
+        if (tc.tick >= endOfScore) { unsupported.insert("tempo change after the last measure not exported"); continue; }
+        laterTempi.push_back(tc);
+    }
+    std::sort(laterTempi.begin(), laterTempi.end(), [](const TempoChange& a, const TempoChange& b) { return a.tick < b.tick; });
+    for (const auto& k : c.keyChanges)
+        if (k.bar >= bars) unsupported.insert("key change after the last measure not exported");
     std::ostringstream x;
     x << "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"no\"?>\n"
       << "<!DOCTYPE score-partwise PUBLIC \"-//Recordare//DTD MusicXML 4.0 Partwise//EN\" \"http://www.musicxml.org/dtds/partwise.dtd\">\n"
@@ -221,12 +251,16 @@ Result<MusicXmlReport> toMusicXml(const Composition& c) {
         for (auto it = groups.begin(); it != groups.end(); ++it) {
             Tick dur = 0;
             for (auto* n : it->second) dur = std::max(dur, std::max<Tick>(q, (n->duration + q / 2) / q * q));
+            for (auto* n : it->second)
+                if (std::max<Tick>(q, (n->duration + q / 2) / q * q) != dur) { unsupported.insert("notes starting together with different lengths notated with the longest length"); break; }
             auto nx = std::next(it);
             if (nx != groups.end() && it->first + dur > nx->first) { dur = nx->first - it->first; unsupported.insert("overlapping notes in one part truncated for notation"); }
             std::vector<int> ps;
             for (auto* n : it->second) ps.push_back(n->pitch);
             std::sort(ps.begin(), ps.end());
+            const std::size_t before = ps.size();
             ps.erase(std::unique(ps.begin(), ps.end()), ps.end());
+            if (ps.size() != before) unsupported.insert("duplicate pitches at one onset merged into one note");
             evs.push_back({it->first, dur, ps, it->second.front()->articulation});
         }
         x << "<part id=\"P" << pi + 1 << "\">\n";
@@ -234,31 +268,47 @@ Result<MusicXmlReport> toMusicXml(const Composition& c) {
         Tick carryStart = -1, carryDur = 0;
         std::vector<int> carryP;
         Articulation carryArt = Articulation::Normal;
+        bool carryFlats = false;
+        std::size_t ti = 0;  // next tempo change to write (first part only)
         for (int b = 0; b < bars; ++b) {
             Tick m0 = c.timeMap.barToTick(b), m1 = c.timeMap.barToTick(b + 1);
             auto meter = c.timeMap.meterAtBar(b);
+            const KeySignature key = keyAtBarOf(c, b);
+            const bool flats = theory::keyPrefersFlats(key.tonic, key.scale);
             x << "<measure number=\"" << b + 1 << "\">\n";
             bool meterChange = b == 0 || c.timeMap.meterAtBar(b - 1).numerator != meter.numerator || c.timeMap.meterAtBar(b - 1).denominator != meter.denominator;
-            if (meterChange) {
+            bool keyChange = b > 0 && keyXml(key) != keyXml(keyAtBarOf(c, b - 1));
+            if (meterChange || keyChange) {
                 x << "<attributes>";
-                if (b == 0) x << "<divisions>" << div << "</divisions><key><fifths>" << fifthsFor(c.key) << "</fifths><mode>" << (fifthsFor(c.key) == fifthsFor({c.key.tonic, "major"}) ? "major" : "minor") << "</mode></key>";
-                x << "<time><beats>" << meter.numerator << "</beats><beat-type>" << meter.denominator << "</beat-type></time>";
+                if (b == 0) x << "<divisions>" << div << "</divisions>";
+                if (b == 0 || keyChange) x << keyXml(key);
+                if (meterChange) x << "<time><beats>" << meter.numerator << "</beats><beat-type>" << meter.denominator << "</beat-type></time>";
                 if (b == 0) x << "<clef><sign>" << (bass ? "F" : "G") << "</sign><line>" << (bass ? 4 : 2) << "</line></clef>";
                 x << "</attributes>\n";
             }
             if (b == 0 && pi == 0) x << "<direction placement=\"above\"><direction-type><metronome><beat-unit>quarter</beat-unit><per-minute>" << static_cast<int>(std::lround(c.timeMap.bpmAt(0)))
                                      << "</per-minute></metronome></direction-type><sound tempo=\"" << static_cast<int>(std::lround(c.timeMap.bpmAt(0))) << "\"/></direction>\n";
+            // Tempo changes falling before `until` are written at position `pos` (sounding offset when inside a note).
+            auto flushTempi = [&](Tick pos, Tick until) {
+                if (pi != 0) return;
+                while (ti < laterTempi.size() && laterTempi[ti].tick < until) {
+                    x << tempoDirection(laterTempi[ti].bpm(), laterTempi[ti].tick - pos);
+                    ++ti;
+                }
+            };
             Tick cursor = m0;
             auto emitRest = [&](Tick dur) {
+                flushTempi(cursor, cursor + dur);
                 bool dot;
                 std::string ty = typeFor(dur, div, dot);
                 x << "<note><rest/><duration>" << dur << "</duration><voice>1</voice><type>" << ty << "</type>" << (dot ? "<dot/>" : "") << "</note>\n";
             };
-            auto emitNotes = [&](Tick dur, const std::vector<int>& ps, bool tieStop, bool tieStart, Articulation art) {
+            auto emitNotes = [&](Tick pos, Tick dur, const std::vector<int>& ps, bool tieStop, bool tieStart, Articulation art, bool spellFlats) {
+                flushTempi(pos, pos + dur);
                 bool dot;
                 std::string ty = typeFor(dur, div, dot);
                 for (std::size_t k = 0; k < ps.size(); ++k) {
-                    auto sp = spell(ps[k], flats);
+                    auto sp = spell(ps[k], spellFlats);
                     x << "<note>" << (k ? "<chord/>" : "") << "<pitch><step>" << sp.step << "</step>";
                     if (sp.alter) x << "<alter>" << sp.alter << "</alter>";
                     x << "<octave>" << sp.octave << "</octave></pitch><duration>" << dur << "</duration>";
@@ -281,7 +331,7 @@ Result<MusicXmlReport> toMusicXml(const Composition& c) {
             };
             if (carryStart >= 0) {
                 Tick d = std::min(carryDur, m1 - m0);
-                emitNotes(d, carryP, true, carryDur > d, carryArt);
+                emitNotes(m0, d, carryP, true, carryDur > d, carryArt, carryFlats);  // spelled as where it started
                 cursor = m0 + d;
                 carryDur -= d;
                 if (carryDur <= 0) carryStart = -1;
@@ -292,13 +342,14 @@ Result<MusicXmlReport> toMusicXml(const Composition& c) {
                 if (e.start > cursor) emitRest(e.start - cursor);
                 Tick inBar = std::min(e.dur, m1 - e.start);
                 bool crosses = e.dur > inBar;
-                emitNotes(inBar, e.pitches, false, crosses, e.art);
-                if (crosses) { carryStart = m1; carryDur = e.dur - inBar; carryP = e.pitches; carryArt = Articulation::Normal; }
+                emitNotes(e.start, inBar, e.pitches, false, crosses, e.art, flats);
+                if (crosses) { carryStart = m1; carryDur = e.dur - inBar; carryP = e.pitches; carryArt = Articulation::Normal; carryFlats = flats; }
                 cursor = e.start + inBar;
                 ++ei;
             }
             if (cursor < m1 && carryStart < 0) emitRest(m1 - cursor);
             else if (cursor < m1 && carryStart >= 0) emitRest(m1 - cursor);
+            flushTempi(std::max(cursor, m1), m1);  // safety: anything left in this measure, placed by a backward offset
             x << "</measure>\n";
         }
         x << "</part>\n";
@@ -534,12 +585,17 @@ Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeReques
     q["hardGatePassed"] = gate.passed;
     if (!gate.passed) q["hardGateReasons"] = analysis::gateReasonsJson(c, gate);  // MG-618
     q["disclaimer"] = "Metrics are explained estimates, not aesthetic judgements; no originality or noninfringement guarantee.";
+    // MG-102 / research mismatch item 10: the MusicXML fidelity report (what score.musicxml cannot carry) and the
+    // structure check are written here and returned to the caller, never dropped silently.
+    std::optional<MusicXmlReport> musicXml;
     if (opt.includeMusicXml) {
         auto mx = toMusicXml(c);
-        if (mx) {
-            Json uns = Json::array(); for (auto& u : mx.value().unsupported) uns.push(u);
-            q["musicxmlUnsupported"] = uns;
-        }
+        if (!mx) { cleanup(); return mx.error(); }
+        musicXml = std::move(mx).take();
+        Json uns = Json::array(); for (auto& u : musicXml->unsupported) uns.push(u);
+        q["musicxmlUnsupported"] = uns;
+        Json issues = Json::array(); for (auto& i : checkMusicXmlStructure(musicXml->xml)) issues.push(i);
+        q["musicxmlStructureIssues"] = issues;
     }
     MG_TRY(writeText("quality_report.json", q.dump(1) + "\n"));
     Json audioInfo = Json::object();
@@ -551,11 +607,7 @@ Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeReques
         audioInfo["seconds"] = buf.value().seconds();
         audioInfo["instrumentSet"] = opt.audioBackend ? opt.audioBackend->name() : std::string(audio::kInstrumentSetId);
     }
-    if (opt.includeMusicXml) {
-        auto mx = toMusicXml(c);
-        if (!mx) { cleanup(); return mx.error(); }
-        MG_TRY(writeText("score.musicxml", mx.value().xml));
-    }
+    if (musicXml) MG_TRY(writeText("score.musicxml", musicXml->xml));
     std::size_t notes = 0;
     for (auto& t : c.tracks) notes += t.notes.size();
     Json manifest = Json::object();
@@ -586,7 +638,7 @@ Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeReques
     }
     if (hadOld) fs::remove_all(old, ec);
     written.push_back("manifest.json");
-    return BundleResult{pathToUtf8(finalDir), written, sha256Hex(manText)};
+    return BundleResult{pathToUtf8(finalDir), written, sha256Hex(manText), musicXml ? musicXml->unsupported : std::vector<std::string>{}};
 }
 
 }  // namespace mg::exporter

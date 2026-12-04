@@ -1,5 +1,5 @@
 // MG-236 acceptance: six arpeggio extensions with exact order and duration properties. The round-1 audit found 40
-// near-duplicate arpeggio pairs because its profiles ignore note order (docs/benchmarks/round1-audit.md), so this
+// near-duplicate arpeggio pairs because its profiles ignore note order (docs/lab/engineering/benchmarks/round1-audit.md), so this
 // suite demonstrates semantic distinctness two ways: (1) each strategy's order/duration property, read from notes and
 // context and written here independently, holds for it and fails for the other five and for all eight arp_*
 // strategies; (2) an order-aware descriptor (signed interval classes, direction-run lengths, inter-onset steps,

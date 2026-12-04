@@ -3,7 +3,7 @@
 Who receives your data when you use an AI provider in MidiGenesis, what the providers themselves say they keep,
 and what MidiGenesis cannot know. Checked on 2026-11-30 against the providers' own pages (sources S414..S419 at the
 end). Provider pages and terms change; re-check the linked pages before relying on them. This notice is
-information, not legal advice. Research and audit trail: [provider privacy review](../round3/research/provider-privacy-review.md) (MG-495).
+information, not legal advice. Research and audit trail: [provider privacy review](../lab/engineering/rounds/round3/research/provider-privacy-review.md) (MG-495).
 
 ## Before you enable a provider
 
@@ -102,7 +102,7 @@ analysis and evaluation run inside MidiGenesis. MidiGenesis has no telemetry and
 ## Sources and check date
 
 All pages were read on 2026-11-30 by read-only fetch; full entries are in the
-[source register](../research/source-register.md).
+[source register](../lab/engineering/research/source-register.md).
 
 | ID | Page |
 |---|---|

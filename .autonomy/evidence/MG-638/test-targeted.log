@@ -1,0 +1,17 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc
+    Start 1086: core.register_planner
+    Start  199: test_mcp_registry
+    Start  507: test_register_planner_dialog
+    Start 1087: cli.mgl_registers
+    Start 1089: cli.mgl_registers_same_path_message
+    Start 1088: cli.mgl_registers_same_path
+1/6 Test #1089: cli.mgl_registers_same_path_message ...   Passed    0.13 sec
+2/6 Test #1087: cli.mgl_registers .....................   Passed    0.28 sec
+3/6 Test #1088: cli.mgl_registers_same_path ...........   Passed    0.09 sec
+4/6 Test #1086: core.register_planner .................   Passed    0.90 sec
+5/6 Test  #507: test_register_planner_dialog ..........   Passed    0.50 sec
+6/6 Test  #199: test_mcp_registry .....................   Passed    0.69 sec
+
+100% tests passed out of 6
+
+Total Test time (real) =   2.53 sec

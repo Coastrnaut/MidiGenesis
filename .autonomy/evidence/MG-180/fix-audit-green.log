@@ -1,0 +1,13 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-7/build/windows-msvc
+    Start  71: core.provider_ops
+    Start 140: test_audit
+    Start 317: test_audit_replay
+1/4 Test  #71: core.provider_ops ................   Passed    3.48 sec
+2/4 Test #140: test_audit .......................   Passed    3.28 sec
+3/4 Test #317: test_audit_replay ................   Passed    1.53 sec
+    Start 353: test_real_validation_connect
+4/4 Test #353: test_real_validation_connect .....   Passed    4.42 sec
+
+100% tests passed out of 4
+
+Total Test time (real) =  10.07 sec

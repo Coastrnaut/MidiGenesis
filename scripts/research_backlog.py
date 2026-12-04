@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""MG-290: check (and extract the measurements of) the round-2 research backlog docs/research/round2-backlog.json.
+"""MG-290: check (and extract the measurements of) the round-2 research backlog docs/lab/engineering/research/round2-backlog.json.
 
 Usage:
   python -I scripts/research_backlog.py check [--file PATH] [--root DIR]
   python -I scripts/research_backlog.py extract --before REV [--file PATH] [--root DIR]
 
 check: schema, required fields, allowed values, evidence paths (and JSON pointers into JSON evidence), source ids
-against docs/research/sources.json, status rules, and for every iteration record: the recorded "after" summaries
+against docs/lab/engineering/research/sources.json, status rules, and for every iteration record: the recorded "after" summaries
 must equal summaries recomputed from the committed benchmark and validity reports; the "before" summaries must
 equal those recomputed from the reports at before_revision when git can read that revision (otherwise the
 before-check is reported as skipped, never as passed).
@@ -23,10 +23,10 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-BACKLOG = Path("docs/research/round2-backlog.json")
-BENCH = "docs/benchmarks/round2-comparative-tuning.json"
-VALIDITY = "docs/metrics/validity-study.json"
-SOURCES = Path("docs/research/sources.json")
+BACKLOG = Path("docs/lab/engineering/research/round2-backlog.json")
+BENCH = "docs/lab/engineering/benchmarks/round2-comparative-tuning.json"
+VALIDITY = "docs/lab/engineering/metrics-studies/validity-study.json"
+SOURCES = Path("docs/lab/engineering/research/sources.json")
 SCHEMA = "midigenesis.research_backlog"
 DATA_STATEMENT = "tuning set only; no holdout; no human data"
 STATUSES = {"open", "fixed", "reported", "owner-blocked", "rejected"}
@@ -37,7 +37,7 @@ ID_RE = re.compile(r"^RB-\d{3}$")
 IT_RE = re.compile(r"^IT-\d+$")
 MG_RE = re.compile(r"^MG-\d{3}$")
 REV_RE = re.compile(r"^[0-9a-f]{7,40}$")
-FORBIDDEN_PATHS = ("docs/protocol/prompts/holdout",)
+FORBIDDEN_PATHS = ("docs/lab/engineering/protocol/prompts/holdout",)
 
 
 def _text(v):

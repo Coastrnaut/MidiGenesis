@@ -9,7 +9,7 @@ composes in 4/4: it has no metre option).
 **What a profile is and is not.** Parameters are widely taught, generic stylistic conventions chosen as starting
 points. They are not definitions of a genre, not modelled on any artist, composer, work or recording, and no claim
 of stylistic authenticity or listening outcome is made. The "sources" column names entries of the research
-register (`docs/research/sources.json`) that inform a convention; "general practice convention" means the
+register (`docs/lab/engineering/research/sources.json`) that inform a convention; "general practice convention" means the
 parameter is unsourced common practice.
 
 **Distinctness.** Every profile has a 12-field descriptor (family, metre, tempo band = floor(default/20),
@@ -89,7 +89,7 @@ Parameters: `src/generators/song.cpp` (`genrePresets()`); family and documentati
 ## Popular-song profiles (MG-635)
 
 Five profiles appended after the MG-250 profiles (none of the earlier 52 changed). Each convention is mapped to its
-register source and locator in [docs/round5/research/genre-presets.md](../round5/research/genre-presets.md). Each
+register source and locator in [docs/lab/engineering/rounds/round5/research/genre-presets.md](../lab/engineering/rounds/round5/research/genre-presets.md). Each
 profile also carries calibrated metric bands (`GenreProfile::bands`: the range its own songs for seeds 1..8 fall in,
 widened by 0.05) and a weight profile of the same name, and has an original MGL fixture under
 `tests/fixtures/mgl/genres/` that lints without errors and passes the hard gate (CTest `core.genre_presets`).

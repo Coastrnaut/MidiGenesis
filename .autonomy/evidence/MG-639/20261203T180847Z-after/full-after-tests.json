@@ -1,0 +1,43 @@
+﻿{
+    "label":  "full-after-tests",
+    "preset":  "windows-msvc",
+    "configuration":  "Release",
+    "target":  "",
+    "configure_args":  "",
+    "jobs":  8,
+    "priority":  "belownormal",
+    "source_revision":  "1fb674bc40dd8fec1f89243b56e02ced65a8169c",
+    "source_dirty":  true,
+    "binary_dir":  "C:\\GIT\\MidiGenesis\\.claude\\worktrees\\slot-6\\build\\mg639-after-full",
+    "logical_processors":  32,
+    "vs_projects":  1731,
+    "autogen_projects":  942,
+    "compiler_cache_status":  "absent",
+    "steps":  [
+                  {
+                      "step":  "ctest",
+                      "command":  "C:\\Program Files\\CMake\\bin\\ctest.exe --test-dir C:\\GIT\\MidiGenesis\\.claude\\worktrees\\slot-6\\build\\mg639-after-full -C Release -j 8 --timeout 600 --output-on-failure --no-tests=error",
+                      "exit_code":  8,
+                      "started_utc":  "2026-12-03T19:42:37Z",
+                      "seconds":  947.4,
+                      "host_before":  {
+                                          "cpu_load_percent":  83,
+                                          "cl":  12,
+                                          "link":  0,
+                                          "msbuild":  28
+                                      },
+                      "host_after":  {
+                                         "cpu_load_percent":  100,
+                                         "cl":  1,
+                                         "link":  0,
+                                         "msbuild":  17
+                                     },
+                      "samples":  86,
+                      "cpu_load_mean":  75.5,
+                      "cpu_load_max":  100,
+                      "cl_max":  19,
+                      "msbuild_max":  28,
+                      "log":  "full-after-tests-ctest.log"
+                  }
+              ]
+}

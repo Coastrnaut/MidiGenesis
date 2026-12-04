@@ -40,12 +40,12 @@
     "shots": 289,
     "blank": 0,
     "committed": 135,
-    "inventory_items": 72,
+    "inventory_items": 73,
     "inventory_captured": 45,
-    "inventory_missing_with_reason": 27,
-    "round4_items": 137,
+    "inventory_missing_with_reason": 28,
+    "round4_items": 138,
     "round4_captured": 107,
-    "round4_missing_with_reason": 30,
+    "round4_missing_with_reason": 31,
     "round4_surfaces_captured": 18
   },
   "shots": [
@@ -7212,6 +7212,13 @@
       "reason": null
     },
     {
+      "id": "dialog:RegisterPlannerDialog",
+      "kind": "dialog",
+      "captured": false,
+      "files": [],
+      "reason": "added by MG-638 after this native capture run; recorded at the next native re-capture (lead, on screen)"
+    },
+    {
       "id": "dialog:TranscriptControlsDialog",
       "kind": "dialog",
       "captured": false,
@@ -9101,6 +9108,13 @@
         "studio2-dialog-StorageDialog.png"
       ],
       "reason": null
+    },
+    {
+      "id": "dialog:RegisterPlannerDialog",
+      "kind": "dialog",
+      "captured": false,
+      "files": [],
+      "reason": "added by MG-638 after this native capture run; recorded at the next native re-capture (lead, on screen)"
     },
     {
       "id": "dialog:TranscriptControlsDialog",

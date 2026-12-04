@@ -69,6 +69,34 @@ mg::Composition scoreWith(int pitch) {
     return c;
 }
 
+// MG-202 FR-006 (Round 5 fix): two 4-bar sections, "chorus" = bars 4-7; one note per bar.
+mg::Composition sectionScore(bool lockChorus, int chorusDelta) {
+    mg::Composition c;
+    for (int i = 0; i < 2; ++i) {
+        mg::Section s;
+        s.label = i == 0 ? "verse" : "chorus";
+        s.type = s.label;
+        s.startBar = i * 4;
+        s.bars = 4;
+        s.locked = lockChorus && i == 1;
+        c.sections.push_back(s);
+    }
+    mg::Track t;
+    t.id = c.allocateId();
+    t.name = "Lead";
+    for (int bar = 0; bar < 8; ++bar) {
+        mg::Note n;
+        n.id = c.allocateId();
+        n.start = bar * 1920;
+        n.duration = 960;
+        n.pitch = 60 + bar + (bar >= 4 ? chorusDelta : 0);
+        n.velocity = 90;
+        t.notes.push_back(n);
+    }
+    c.tracks.push_back(t);
+    return c;
+}
+
 // Workspace with versions 1 (initial), 2 and 3 on main and a draft branch "idea" at version 3.
 void buildFixture(const std::string& dir) {
     auto opened = openWorkspaceDirectory(dir, "test-ws-cli");
@@ -315,6 +343,34 @@ private slots:
         // The lock was released when the command ended.
         auto again = ProjectLock::tryAcquire(u8(dir), "after");
         QVERIFY(again.ok() && again->lock);
+    }
+
+    void lockedSectionNotesRefused() {
+        // A whole-score change of a note inside a locked section's bars is refused with exit 7 and nothing is stored.
+        const QString dir = tmp_.filePath("section-lock.mgworkspace");
+        QCOMPARE(runCli({"create", u8(dir), "--title", "Locked section"}).code, 0);
+        auto commitScore = [&](const mg::Composition& score, const char* kind) {
+            const std::string token = runCli({"history", u8(dir), "--json"}).json()["revisions"].asArray()[0]["token"].asString();
+            mg::Json p = mg::Json::object();
+            p["branch"] = "main";
+            p["base"] = token;
+            p["kind"] = kind;
+            p["reason"] = "section lock";
+            p["score"] = mg::toJson(score);
+            return runCli({"command", u8(dir), "--request", "-"}, makeCommand("change.commit", p).dump());
+        };
+        QCOMPARE(commitScore(sectionScore(false, 0), "manual_edit").code, 0);
+        QCOMPARE(commitScore(sectionScore(true, 0), "lock_change").code, 0);
+        const std::size_t versions = runCli({"history", u8(dir), "--json"}).json()["revisions"].size();
+        const Out refused = commitScore(sectionScore(true, 2), "manual_edit");
+        QCOMPARE(refused.code, mg::wscli::kExitRefused);
+        QCOMPARE(QString::fromStdString(refused.json()["error"]["code"].asString()), QStringLiteral("ws.service.locked"));
+        QVERIFY(refused.out.find("section:chorus") != std::string::npos);
+        QCOMPARE(runCli({"history", u8(dir), "--json"}).json()["revisions"].size(), versions);
+        // Edits outside the locked bars still commit.
+        mg::Composition outside = sectionScore(true, 0);
+        outside.tracks[0].notes[1].pitch += 1;
+        QCOMPARE(commitScore(outside, "manual_edit").code, 0);
     }
 
     void commandRequestBounds() {

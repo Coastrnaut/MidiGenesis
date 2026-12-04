@@ -3,8 +3,8 @@
 
 Usage: python -I scripts/ia_catalogue_check.py [--root DIR] [--gui-inventory FILE] [--write-md]
 
-The catalogue docs/round4/ux/ia-catalogue.json is the single source (hand-edited). The inventory it must cover is the
-union of: menus, actions, docks and dialogs of docs/round3/ux/inventory.json (MG-302 enumeration); actions and docks of
+The catalogue docs/lab/engineering/rounds/round4/ux/ia-catalogue.json is the single source (hand-edited). The inventory it must cover is the
+union of: menus, actions, docks and dialogs of docs/lab/engineering/rounds/round3/ux/inventory.json (MG-302 enumeration); actions and docks of
 the static scan scripts/ux_gui_inventory.py (both shells; --gui-inventory gives a JSON file instead); and the Studio
 2.0 dock tabs read from the source tables (AI providers and AI composer merged tabs, AI composer panel tabs, Compare
 tabs, Roles views). Inventory controls and local shortcuts must belong to a covered owner.
@@ -13,7 +13,7 @@ Rules (contract: specs/584-mg-584-information-architecture/contracts/ia-catalogu
 duplicate, missing, home, group, view_only, help, feature, stale_md, input; MG-596 adds reachable (an item moved by a
 feature listed in "built_features" must be reachable today) and prints the reachable count. Prints one line per problem and then
 "ia catalogue: N items, M inventory ids covered, K orphans, D defects"; exit 1 when K + D > 0.
---write-md re-renders docs/round4/ux/ia-catalogue.md before checking. Reads files only; never touches the network.
+--write-md re-renders docs/lab/engineering/rounds/round4/ux/ia-catalogue.md before checking. Reads files only; never touches the network.
 """
 import argparse
 import json
@@ -22,10 +22,10 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-CATALOGUE = Path("docs/round4/ux/ia-catalogue.json")
-RENDERED = Path("docs/round4/ux/ia-catalogue.md")
-INVENTORY = Path("docs/round3/ux/inventory.json")
-PLAN = Path("docs/round4/round4-plan.md")
+CATALOGUE = Path("docs/lab/engineering/rounds/round4/ux/ia-catalogue.json")
+RENDERED = Path("docs/lab/engineering/rounds/round4/ux/ia-catalogue.md")
+INVENTORY = Path("docs/lab/engineering/rounds/round3/ux/inventory.json")
+PLAN = Path("docs/lab/engineering/rounds/round4/round4-plan.md")
 TAB_SOURCES = {
     "consolidation": Path("src/shell/consolidation.cpp"),
     "composer": Path("src/shell/composer_access.cpp"),

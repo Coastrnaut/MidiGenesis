@@ -342,7 +342,7 @@ ConstraintSet compilePrompt(const std::string& prompt) {
     else if (s.find("simple") != std::string::npos) c.complexity = 0.2;
     if (c.genre && c.tempo) {
         auto p = gen::findPreset(*c.genre);
-        if (p && (*c.tempo < p.value().tempoMin * 0.9 || *c.tempo > p.value().tempoMax * 1.1))
+        if (p && gen::tempoRangeDeviation(p.value(), *c.tempo) > gen::kSoftRangeWarnDeviation)  // soft range: note only beyond 10%
             c.conflicts.push_back("tempo " + std::to_string(static_cast<int>(*c.tempo)) + " BPM is unusual for " + *c.genre + " (" +
                                   std::to_string(static_cast<int>(p.value().tempoMin)) + "-" + std::to_string(static_cast<int>(p.value().tempoMax)) + "); explicit choice kept");
     }
@@ -404,6 +404,9 @@ gen::ComposeRequest requestFromPlan(const SongPlan& p, std::uint64_t seed) {
     for (const auto& t : p.tracks) {
         r.roles.push_back(t.role);
         if (gen::GeneratorRegistry::builtin().contains(t.engine)) r.strategyOverride[t.role] = t.engine;
+        // MG-621 amendment 2026-12-03 (second): an AI- or planner-written lead runs with the chord snap when its engine
+        // declares it (composeSong ignores the value otherwise); the engine default stays 0.
+        if (t.role == TrackRole::Lead) r.roleParams[TrackRole::Lead]["chord_snap"] = 1.0;
     }
     r.seed = seed;
     return r;

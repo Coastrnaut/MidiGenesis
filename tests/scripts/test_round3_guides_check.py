@@ -17,8 +17,8 @@ CHECKER = REPO / "scripts" / "round3_guides_check.py"
 sys.path.insert(0, str(REPO / "scripts"))
 import round3_guides_check as rgc  # noqa: E402
 
-INPUTS = ["src/workspace/schema", "docs/round3/ux/keyboard.md", "docs/round3/ux/inventory.json",
-          "docs/round4/ux/ia-catalogue.json"]
+INPUTS = ["src/workspace/schema", "docs/lab/engineering/rounds/round3/ux/keyboard.md", "docs/lab/engineering/rounds/round3/ux/inventory.json",
+          "docs/lab/engineering/rounds/round4/ux/ia-catalogue.json"]
 
 
 def append(text):
@@ -68,7 +68,7 @@ MUTATIONS = {
         ("SCHEMA", "migration row removed", lambda s: re.sub(r"^\| 0008 \|.*\n", "", s, flags=re.M)),
         ("SCHEMA", "wrong table name", replace("`provider_budgets`, `provider_attempts`", "`provider_budget`, `provider_attempts`")),
         ("SCHEMA", "wrong file name", replace("`0003_provider_audit.sql`", "`0003_audit.sql`")),
-        ("SCHEMA", "wrong current version", replace("current schema version is **8**", "current schema version is **7**")),
+        ("SCHEMA", "wrong current version", replace("current schema version is **9**", "current schema version is **8**")),
         ("SCHEMA", "new migration not documented", "NEW_MIGRATION"),
     ],
     "MG-573": [("OBSOLETE", "unknown menu path", COMMON[0][2])] + COMMON[1:] + [

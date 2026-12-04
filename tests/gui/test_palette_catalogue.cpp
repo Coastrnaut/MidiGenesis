@@ -1,4 +1,4 @@
-// MG-598 catalogue-driven command palette in both shells (offscreen). The oracle is docs/round4/ux/ia-catalogue.json
+// MG-598 catalogue-driven command palette in both shells (offscreen). The oracle is docs/lab/engineering/rounds/round4/ux/ia-catalogue.json
 // read from the source tree (MG_SOURCE_DIR), independent of the embedded copy:
 // - the embedded catalogue equals the source file (a stale build fails);
 // - every inventory command of the shell (action items + covered actions, retired excluded; computed here by the
@@ -48,7 +48,7 @@ MainWindow::Options opts(QTemporaryDir& d, const QString& shell) {
 }
 
 QByteArray sourceCatalogue() {
-    QFile f(QStringLiteral(MG_SOURCE_DIR "/docs/round4/ux/ia-catalogue.json"));
+    QFile f(QStringLiteral(MG_SOURCE_DIR "/docs/lab/engineering/rounds/round4/ux/ia-catalogue.json"));
     if (!f.open(QIODevice::ReadOnly)) return {};
     return f.readAll();
 }

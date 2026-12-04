@@ -1,0 +1,21 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-2/build/windows-msvc
+    Start 620: governance.round2_audit
+    Start 634: governance.ledger_extend_round5_negative
+1/8 Test #620: governance.round2_audit ....................   Passed  126.21 sec
+    Start 631: governance.ledger_extend_negative
+2/8 Test #634: governance.ledger_extend_round5_negative ...   Passed  142.33 sec
+    Start 630: governance.round4_migration_negative
+3/8 Test #630: governance.round4_migration_negative .......   Passed   92.10 sec
+    Start 632: governance.round5_migration
+    Start 629: governance.round4_migration
+    Start 627: governance.round3_migration
+4/8 Test #631: governance.ledger_extend_negative ..........   Passed  140.42 sec
+    Start 633: governance.round5_migration_negative
+5/8 Test #627: governance.round3_migration ................   Passed   32.37 sec
+6/8 Test #632: governance.round5_migration ................   Passed   32.66 sec
+7/8 Test #629: governance.round4_migration ................   Passed   33.56 sec
+8/8 Test #633: governance.round5_migration_negative .......   Passed   66.84 sec
+
+100% tests passed out of 8
+
+Total Test time (real) = 333.65 sec

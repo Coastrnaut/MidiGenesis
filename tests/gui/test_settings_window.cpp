@@ -2,7 +2,7 @@
 // never reaches a server); no provider is contacted.
 // - Install: one window per studio window; Tools > Settings... (Ctrl+,) opens it; openSection for every section id;
 //   an unknown id is refused.
-// - Catalogue: every item homed in Settings (docs/round4/ux/ia-catalogue.json) is reachable from the window: its entry
+// - Catalogue: every item homed in Settings (docs/lab/engineering/rounds/round4/ux/ia-catalogue.json) is reachable from the window: its entry
 //   row is in the catalogue's section, and its control is bound to the window's own command (or its page exists after
 //   the section is shown). No catalogue item is served twice.
 // - Bindings: theme radio buttons and the reduced-motion and external-MIDI check boxes show the commands' state and
@@ -117,7 +117,7 @@ void TestSettingsWindow::catalogueReachability() {
     std::atomic<int> detects{0};
     scriptDetection(w, detects);
     SettingsWindow* sw = settingsWindowFor(&w);
-    QFile f(QString(MG_DOCS_DIR) + "/round4/ux/ia-catalogue.json");
+    QFile f(QString(MG_DOCS_DIR) + "/lab/engineering/rounds/round4/ux/ia-catalogue.json");
     QVERIFY(f.open(QIODevice::ReadOnly));
     const auto doc = QJsonDocument::fromJson(f.readAll());
     int reached = 0;

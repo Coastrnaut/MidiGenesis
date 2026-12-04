@@ -1,0 +1,208 @@
+# Defect fix: section.key_estimate from the section's own notes (green phase)
+# base: 55644e69 + fix (estimateKey KeyEvidence::NotesOnly; section chords only)
+# Release build: 0 errors, 0 warnings (/W4 /WX). Core Release build: 0 errors, 0 warnings.
+# Release targeted: ctest -R analysis|adherence|metric|diagnos|docs|governance|key -> 150/155 passed.
+# The 5 failures (governance.round2_audit, round3/round4/round5_migration, round5_migration_negative) all come from one
+# pre-existing ledger validate violation on main 83e3831d (MG-621 stale evidence: spec/plan changed after gated revision
+# ce8d55a270); 'python -I scripts/ledger.py validate' reports it identically with this fix stashed. Unrelated to this fix.
+# Core Release targeted: 15/15 passed.
+
+## QtTest detail
+********* Start testing of TestStructureAdherence *********
+Totals: 16 passed, 0 failed, 0 skipped, 0 blacklisted, 11ms
+********* Finished testing of TestStructureAdherence *********
+PASS   : TestStructureAdherence::keyEstimateReadsSectionNotesOnly()
+********* Start testing of TestAnalysis *********
+Totals: 22 passed, 0 failed, 0 skipped, 0 blacklisted, 196ms
+********* Finished testing of TestAnalysis *********
+PASS   : TestAnalysis::keyEstimateNotesOnlyIgnoresChords()
+
+## Release ctest (summary)
+Test  #302: test_structure_adherence ........................   Passed    0.09 sec
+Test  #659: governance.final_reconcile_round4_negative ......   Passed   41.70 sec
+Test  #631: governance.round5_migration .....................***Failed  Required regular expression not found. Regex=[round5 migration: OK
+Test  #628: governance.round4_migration .....................***Failed  Required regular expression not found. Regex=[round4 migration: OK
+Test  #626: governance.round3_migration .....................***Failed  Required regular expression not found. Regex=[round3 migration: OK
+Test  #595: governance.sbom .................................   Passed   25.87 sec
+Test  #630: governance.ledger_extend_negative ...............   Passed   87.62 sec
+Test  #612: governance.architecture .........................   Passed   30.01 sec
+Test  #598: governance.baseline_negative ....................   Passed  107.25 sec
+Test  #596: governance.distribution .........................   Passed   22.54 sec
+Test  #674: docs.check ......................................   Passed   21.95 sec
+Test  #683: docs.round3_guides_negative .....................   Passed   19.62 sec
+Test  #615: governance.threat_model_negative ................   Passed   19.38 sec
+Test  #607: governance.qt_forward_decl ......................   Passed   30.82 sec
+Test  #617: governance.protocol_negative ....................   Passed   15.90 sec
+Test  #634: governance.research_register ....................   Passed   10.40 sec
+Test  #875: governance.quality_gate .........................   Passed  150.26 sec
+Test  #616: governance.threat_model .........................   Passed   16.22 sec
+Test  #611: governance.architecture_negative ................   Passed   11.21 sec
+Test  #657: governance.final_reconcile ......................   Passed    7.00 sec
+Test  #623: governance.owner_scripts ........................   Passed    7.49 sec
+Test  #594: governance.ledger_validator .....................   Passed   12.76 sec
+Test  #647: governance.evaluation_protocol_negative .........   Passed    9.26 sec
+Test  #638: governance.research_backlog_negative ............   Passed    6.92 sec
+Test  #684: docs.check_negative .............................   Passed   10.57 sec
+Test  #610: governance.gate_evidence_negative ...............   Passed    3.36 sec
+Test  #597: governance.qt_attribution .......................   Passed    9.59 sec
+Test  #709: docs.round4_research_negative ...................   Passed   10.64 sec
+Test  #655: governance.provider_privacy_negative ............   Passed   10.41 sec
+Test  #878: governance.offline_probe_negative ...............   Passed    5.25 sec
+Test  #665: governance.handoff_negative .....................   Passed    5.53 sec
+Test  #705: docs.guide_privacy_security .....................   Passed    4.69 sec
+Test  #707: docs.guide_facts_negative .......................   Passed    7.40 sec
+Test  #879: governance.evidence_map_negative ................   Passed    2.47 sec
+Test  #636: ux.task_analysis_negative .......................   Passed    2.08 sec
+Test  #633: governance.ledger_extend_round5_negative ........   Passed   94.91 sec
+Test  #582: governance.screenshot_inventory_selftest ........   Passed    1.96 sec
+Test  #650: governance.accessibility_claims .................   Passed    1.78 sec
+Test  #706: docs.guide_developer_architecture ...............   Passed    5.14 sec
+Test  #704: docs.guide_ai_composer ..........................   Passed    4.37 sec
+Test  #667: governance.release_docs_negative ................   Passed    2.77 sec
+Test  #600: governance.active_scope_negative ................   Passed    2.31 sec
+Test  #373: governance.workspace_fault_oracle ...............   Passed    2.88 sec
+Test  #661: governance.ia_catalogue_negative ................   Passed    1.56 sec
+Test  #602: governance.ci_evidence ..........................   Passed    1.71 sec
+Test    #9: core.album_metrics ..............................   Passed    0.08 sec
+Test  #601: governance.active_scope .........................   Passed    1.46 sec
+Test #1107: docs.songwriter_guide_ab_mg628 ..................   Passed    0.12 sec
+Test  #613: governance.edit_paths_negative ..................   Passed    1.24 sec
+Test  #877: governance.offline_probe_selftest ...............   Passed    1.54 sec
+Test  #643: governance.workspace_access .....................   Passed    0.47 sec
+Test  #677: docs.round3_guide_mg574 .........................   Passed    0.97 sec
+Test  #682: docs.round4_guide_mg604 .........................   Passed    0.87 sec
+Test  #676: docs.round3_guide_mg573 .........................   Passed    0.79 sec
+Test  #618: governance.protocol .............................   Passed    0.84 sec
+Test  #675: docs.round3_guide_mg572 .........................   Passed    0.74 sec
+Test  #679: docs.panel_reference_negative ...................   Passed    0.79 sec
+Test #1104: docs.prompt_kit_ab_mg625 ........................   Passed    0.13 sec
+Test  #649: governance.accessibility_review_negative ........   Passed    0.88 sec
+Test  #880: governance.evidence_map .........................   Passed    0.35 sec
+Test  #609: governance.gate_evidence ........................   Passed    0.52 sec
+Test #1105: docs.prompt_kit_ab_negative .....................   Passed    0.15 sec
+Test  #606: governance.owner_walkthrough_negative ...........   Passed    0.59 sec
+Test  #621: governance.daw_reaper_reports ...................   Passed    0.56 sec
+Test  #660: governance.ia_catalogue .........................   Passed    0.59 sec
+Test  #581: governance.screenshot_inventory .................   Passed    0.29 sec
+Test  #604: governance.keyboard_journey_negative ............   Passed    0.47 sec
+Test  #663: governance.release_readiness ....................   Passed    0.50 sec
+Test  #641: governance.workspace_schema_oracle ..............   Passed    0.45 sec
+Test  #637: governance.research_backlog .....................   Passed    0.42 sec
+Test  #390: governance.workspace_sqlite_oracle ..............   Passed    0.31 sec
+Test  #678: docs.panel_reference ............................   Passed    0.18 sec
+Test  #666: governance.release_docs .........................   Passed    0.25 sec
+Test #1108: docs.songwriter_guide_ab_negative ...............   Passed    0.14 sec
+Test  #711: docs.round5_research_negative ...................   Passed    0.30 sec
+Test  #651: governance.accessibility_claims_negative ........   Passed    0.30 sec
+Test  #599: governance.baseline_integrity ...................   Passed    0.57 sec
+Test  #648: governance.accessibility_review .................   Passed    0.17 sec
+Test  #642: governance.workspace_envelope_oracle ............   Passed    0.23 sec
+Test  #710: docs.round5_research_mg613 ......................   Passed    0.17 sec
+Test  #605: governance.owner_walkthrough ....................   Passed    0.17 sec
+Test #1038: docs.artwork ....................................   Passed    0.14 sec
+Test  #620: governance.owner_review .........................   Passed    0.19 sec
+Test  #664: governance.handoff ..............................   Passed    0.21 sec
+Test  #136: test_analysis ...................................   Passed    0.27 sec
+Test  #681: docs.round4_scripted_journeys_negative ..........   Passed    0.18 sec
+Test  #653: governance.round4_accessibility_gate_negative ...   Passed    0.26 sec
+Test  #708: docs.round4_research_mg583 ......................   Passed    0.17 sec
+Test  #603: governance.keyboard_journey .....................   Passed    0.16 sec
+Test  #635: ux.task_analysis ................................   Passed    0.16 sec
+Test  #639: governance.workspace_adr ........................   Passed    0.16 sec
+Test  #625: governance.baseline_report ......................   Passed    0.20 sec
+Test  #654: governance.provider_privacy .....................   Passed    0.18 sec
+Test  #622: governance.daw_ableton_reports ..................   Passed    0.18 sec
+Test  #608: governance.qt_forward_decl_negative .............   Passed    0.19 sec
+Test #1143: docs.online_offer_policy ........................   Passed    0.15 sec
+Test  #646: governance.evaluation_protocol ..................   Passed    0.24 sec
+Test  #652: governance.round4_accessibility_gate ............   Passed    0.25 sec
+Test  #680: docs.round4_scripted_journeys ...................   Passed    0.15 sec
+Test  #640: governance.workspace_adr_negative ...............   Passed    0.22 sec
+Test  #644: governance.workspace_access_negative ............   Passed    0.16 sec
+Test  #614: governance.edit_paths ...........................   Passed    0.14 sec
+Test   #10: core.song_metrics ...............................   Passed    0.04 sec
+Test  #624: governance.owner_scripts_selftest ...............   Passed    0.18 sec
+Test   #77: core.key_accounts ...............................   Passed    0.02 sec
+Test  #184: test_key_accounts ...............................   Passed    0.05 sec
+Test  #645: governance.workspace_access_negative_sql ........   Passed    0.16 sec
+Test  #214: test_metric_audio ...............................   Passed    0.29 sec
+Test  #216: test_metric_development .........................   Passed    0.30 sec
+Test  #217: test_metric_expressive ..........................   Passed    0.39 sec
+Test  #219: test_metric_groove ..............................   Passed    0.12 sec
+Test  #218: test_metric_form ................................   Passed    0.67 sec
+Test  #221: test_metric_interval ............................   Passed    0.48 sec
+Test  #220: test_metric_harmonic ............................   Passed    0.81 sec
+Test  #223: test_metric_registry ............................   Passed    0.45 sec
+Test  #215: test_metric_catalog .............................   Passed    2.40 sec
+Test  #224: test_metric_rhythm ..............................   Passed    0.44 sec
+Test  #222: test_metric_pitch ...............................   Passed    1.02 sec
+Test  #226: test_metric_texture .............................   Passed    0.34 sec
+Test  #225: test_metric_tension .............................   Passed    0.53 sec
+Test  #227: test_metric_validity ............................   Passed    0.67 sec
+Test  #332: test_key_file ...................................   Passed    0.38 sec
+Test   #76: metrics.validity_report .........................   Passed    3.44 sec
+Test  #418: test_compare_metrics_panel ......................   Passed    0.50 sec
+Test  #228: test_metric_voice ...............................   Passed    0.94 sec
+Test  #462: test_layered_roll_keyboard ......................   Passed    0.33 sec
+Test  #724: core.metric_baseline ............................   Passed    0.15 sec
+Test  #725: core.metric_freeze_refuses ......................   Passed    0.04 sec
+Test  #687: oracle.metric_calibration .......................   Passed    0.32 sec
+Test  #894: core.pianoroll_keyboard .........................   Passed    0.05 sec
+Test  #895: core.pianoroll_keyboard_oracle ..................   Passed    0.12 sec
+Test #1124: cli.listening_loop_package_key_inside ...........   Passed    0.03 sec
+Test  #726: core.metric_catalog_target ......................   Passed    0.43 sec
+Test  #450: test_key_file_panel .............................   Passed    1.93 sec
+Test #1127: docs.song_album_guide_mg640 .....................   Passed    1.66 sec
+Test #1130: docs.round5_journey_oracles .....................   Passed    0.14 sec
+Test #1128: docs.song_album_guide_negative ..................   Passed    1.12 sec
+Test #1131: docs.round5_journey_oracles_negative ............   Passed    0.21 sec
+Test #1133: docs.round5_handoff .............................   Passed    0.43 sec
+Test #1134: docs.round5_handoff_negative ....................   Passed    1.28 sec
+Test #1136: core.compare_metrics ............................   Passed    0.16 sec
+Test #1126: governance.lab_bin_drop .........................   Passed   10.64 sec
+Test  #686: oracle.metric_families ..........................   Passed   50.80 sec
+Test #1135: governance.final_reconcile_round5_negative ......   Passed   55.16 sec
+Test  #619: governance.round2_audit .........................***Failed   93.90 sec
+Test  #629: governance.round4_migration_negative ............   Passed   55.50 sec
+Test  #658: governance.final_reconcile_round3_negative ......   Passed   56.52 sec
+Test  #632: governance.round5_migration_negative ............***Failed   70.27 sec
+Test  #876: governance.quality_gate_negative ................   Passed  118.72 sec
+Test  #662: governance.release_readiness_negative ...........   Passed   11.47 sec
+Test  #627: governance.round3_migration_negative ............   Passed   13.06 sec
+Test  #656: governance.final_reconcile_negative .............   Passed   52.50 sec
+Test  #449: test_key_audition ...............................   Passed    1.84 sec
+Test  #451: test_keyboard_action_map ........................   Passed    3.52 sec
+Test  #452: test_keyboard_journey ...........................   Passed    6.57 sec
+
+97% tests passed, 5 tests failed out of 155
+
+Total Test time (real) = 468.00 sec
+
+The following tests FAILED:
+	619 - governance.round2_audit (Failed)
+	626 - governance.round3_migration (Failed)
+	628 - governance.round4_migration (Failed)
+	631 - governance.round5_migration (Failed)
+	632 - governance.round5_migration_negative (Failed)
+Errors while running CTest
+
+## Core Release ctest
+ 1/15 Test   #9: core.album_metrics ......................   Passed    0.11 sec
+ 2/15 Test  #10: core.song_metrics .......................   Passed    0.05 sec
+ 3/15 Test  #77: core.key_accounts .......................   Passed    0.05 sec
+ 4/15 Test #267: core.metric_freeze_refuses ..............   Passed    0.02 sec
+ 5/15 Test #430: core.pianoroll_keyboard .................   Passed    0.06 sec
+ 6/15 Test #177: ux.task_analysis ........................   Passed    0.15 sec
+ 7/15 Test #266: core.metric_baseline ....................   Passed    0.20 sec
+ 8/15 Test #431: core.pianoroll_keyboard_oracle ..........   Passed    0.13 sec
+ 9/15 Test #622: cli.listening_loop_package_key_inside ...   Passed    0.07 sec
+10/15 Test #229: oracle.metric_calibration ...............   Passed    0.30 sec
+11/15 Test #268: core.metric_catalog_target ..............   Passed    0.39 sec
+12/15 Test #631: core.compare_metrics ....................   Passed    0.22 sec
+13/15 Test #178: ux.task_analysis_negative ...............   Passed    2.08 sec
+14/15 Test  #76: metrics.validity_report .................   Passed    2.88 sec
+15/15 Test #228: oracle.metric_families ..................   Passed   25.48 sec
+100% tests passed out of 15
+
+## Golden/regression sweep (Release)
+# ctest -R "regression|golden|fixture|hash|mcp|evaluat|gate|oracle|song|structure|prompt|theorist|critique" -E "^governance\." -> 138/138 passed; no fixture hash changed.

@@ -1,4 +1,27 @@
 # Reproducible compiler flags (MG-004). Applied per target through mg_apply_flags().
+
+# Parallel compilation inside a project (MG-639). With the Visual Studio generators `cmake --build -j N` only builds N
+# projects at once; each project compiles its files one after another, so mg_core's sources form a serial critical
+# path. MSBuild's Multi-ToolTask (UseMultiToolTask) compiles the files of one project in parallel, and
+# EnforceProcessCountAcrossBuilds makes one process limit hold across all projects and MSBuild instances on the machine
+# (default: the number of logical processors; MIDIGENESIS_VS_COMPILE_PROCESSES sets CL_MPCount). This is chosen over
+# /MP because it keeps one compiler process per source file (the compile options stay the same; with a shared /Zi PDB
+# MSBuild itself adds /FS, which serialises PDB writes and does not change the generated code; /Z7 needs nothing) and
+# because a single limit across projects avoids the /m x /MP oversubscription. It applies to Visual Studio generators only; Ninja parallelises per
+# file by itself. Opt out with -DMIDIGENESIS_VS_PARALLEL_COMPILE=OFF.
+option(MIDIGENESIS_VS_PARALLEL_COMPILE "Visual Studio generators: compile the files of a project in parallel (MSBuild Multi-ToolTask)" ON)
+set(MIDIGENESIS_VS_COMPILE_PROCESSES "" CACHE STRING
+    "Visual Studio generators: maximum concurrent compiler processes across builds (CL_MPCount); empty = MSBuild default")
+if(MIDIGENESIS_VS_COMPILE_PROCESSES AND NOT MIDIGENESIS_VS_COMPILE_PROCESSES MATCHES "^[1-9][0-9]*$")
+    message(FATAL_ERROR "MIDIGENESIS_VS_COMPILE_PROCESSES must be a positive integer or empty (got '${MIDIGENESIS_VS_COMPILE_PROCESSES}')")
+endif()
+if(CMAKE_GENERATOR MATCHES "^Visual Studio" AND MIDIGENESIS_VS_PARALLEL_COMPILE)
+    if(MIDIGENESIS_VS_COMPILE_PROCESSES)
+        message(STATUS "MidiGenesis: parallel compile within projects (Multi-ToolTask, at most ${MIDIGENESIS_VS_COMPILE_PROCESSES} compiler processes across builds)")
+    else()
+        message(STATUS "MidiGenesis: parallel compile within projects (Multi-ToolTask, MSBuild default process limit across builds)")
+    endif()
+endif()
 function(mg_apply_flags target)
     if(MSVC)
         target_compile_options(${target} PRIVATE
@@ -8,6 +31,14 @@ function(mg_apply_flags target)
             target_compile_options(${target} PRIVATE /WX)
         endif()
         target_compile_definitions(${target} PRIVATE _CRT_SECURE_NO_WARNINGS NOMINMAX WIN32_LEAN_AND_MEAN UNICODE _UNICODE)
+        if(CMAKE_GENERATOR MATCHES "^Visual Studio" AND MIDIGENESIS_VS_PARALLEL_COMPILE)
+            set_target_properties(${target} PROPERTIES
+                VS_GLOBAL_UseMultiToolTask true
+                VS_GLOBAL_EnforceProcessCountAcrossBuilds true)
+            if(MIDIGENESIS_VS_COMPILE_PROCESSES)
+                set_target_properties(${target} PROPERTIES VS_GLOBAL_CL_MPCount ${MIDIGENESIS_VS_COMPILE_PROCESSES})
+            endif()
+        endif()
         get_target_property(_type ${target} TYPE)
         if(_type STREQUAL "EXECUTABLE" OR _type STREQUAL "SHARED_LIBRARY" OR _type STREQUAL "MODULE_LIBRARY")
             target_link_options(${target} PRIVATE /Brepro)

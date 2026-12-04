@@ -17,6 +17,10 @@ namespace mg::ai {
 enum class ProviderKind { Offline, LocalCompatible, Claude, Mock };
 std::string providerKindName(ProviderKind k);  // offline | local-compatible | claude | mock
 
+// Declared capabilities (fix 2026-12-03): what the adapter states for its provider kind and settings (and, for Claude,
+// what the model list and the documented capability table report). Nothing here is measured: MidiGenesis sends no
+// probe request, so a model that does not honour a declared capability fails on its first real request instead. The
+// serialized key "capabilities" (session audit, provider profile) keeps this meaning: declared, not probed.
 struct ProviderCapabilities {
     ProviderKind kind = ProviderKind::Offline;
     bool remote = false;             // contacts a host other than this machine
@@ -55,6 +59,13 @@ struct ChatTurn {
     std::vector<ToolCall> toolCalls;      // MG-174: assistant turns only
     std::vector<ToolResult> toolResults;  // MG-174: user turns only; answers every call of the previous assistant turn
 };
+// MG-611/MG-179 privacy fix: one track of the song a request is about, in track order. Read only by the privacy layer
+// (PrivacyFilteredProvider): with track names withheld it replaces `name` by `alias` ("<role> <n>", as in the score
+// context) in everything sent, tool results and tool inputs included, and restores `name` in the reply. Never sent.
+struct TrackAlias {
+    std::string name;
+    std::string alias;
+};
 struct StructuredRequest {
     std::string model;
     std::string system;
@@ -66,6 +77,8 @@ struct StructuredRequest {
     // thinking switched off (chat_template_kwargs.enable_thinking=false), "low" | "medium" | "high" = reasoning_effort.
     // The Claude adapter ignores it (its effort is the MG-588 connection setting). Hashed only when set.
     std::string reasoning;
+    // MG-611/MG-179: the song's tracks for the privacy layer (SongScopedProvider sets them); never serialised or hashed.
+    std::vector<TrackAlias> songTracks;
 };
 bool validReasoningSetting(std::string_view value);  // "", off, low, medium, high
 

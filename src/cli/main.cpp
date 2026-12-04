@@ -77,7 +77,7 @@ int usage() {
                  "  midigenesis strategies [--search TEXT] [--category C] [--role R] [--seed-policy P] [--include-disabled] [--pins FILE]\n"
                  "  midigenesis preview ID [--param K=V[,K=V]] [--seed N] [--pins FILE] [--role R] [--start-bar N] [--bars N] [--out FILE.mid]\n"
                  "  midigenesis pipeline PIPELINE.json [--seed N] [--project FILE.mgproj] [--out FILE.mid] [--json]\n"
-                 "  midigenesis mgl validate|format|compile|inspect|revision|patch|decompile ...   (run: midigenesis mgl)\n"
+                 "  midigenesis mgl validate|format|compile|inspect|revision|patch|decompile|registers ...   (run: midigenesis mgl)\n"
                  "  midigenesis judge flip --set SET.json (--mock KIND[,KIND] | --verdicts FILE.jsonl) [--policy tie|escalate] [--text]   (run: midigenesis judge)\n"
                  "  midigenesis listen package|rank ...   (blind A/B listening loop; run: midigenesis listen)\n";
     return 2;
@@ -285,6 +285,8 @@ int exportOne(const Composition& c, const gen::ComposeRequest* req, const std::s
     auto b = exporter::exportBundle(c, req, dir, name, bo);
     if (!b) return fail(6, b.error().message);
     std::cout << "bundle " << b.value().directory << " files=" << b.value().files.size() << "\n";
+    // MusicXML fidelity report (research mismatch item 10): what score.musicxml does not carry, also in quality_report.json.
+    for (const auto& u : b.value().musicXmlUnsupported) std::cout << "musicxml_not_exported: " << u << "\n";
     return 0;
 }
 

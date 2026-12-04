@@ -129,3 +129,44 @@ reference), the engine sources. No new external source was needed (S1190-S1199 l
     0.78 / 0.42 to 0.90 / 0.62 (measured 0.944 / 0.666).
 - **Follow-ups**: cross-section reuse (variant C) behind its own opt-in parameter; unit_bars 3 recurrence (fragments of
   1.5 bars cut across bar lines); the free-note snap could also keep the note before the cadence a fragment note.
+
+## D10 (amendment 2026-12-03, second): where AI and templates author a lead engine
+
+- **Decision**: one shared plan rewrite (`snapAuthoredLeads`) on the AI song flow's generation plan and the
+  lead-composer planner, plus per-role parameters on the one-step compose request set by `requestFromPlan`.
+- **Path survey** (code read on this branch):
+  - AI song flow: model MGL is stored verbatim (`checkLlmPlanReply`), the offline plan comes from `planComposition`;
+    both reach generation through `composer::generationPlanText`, which already reloads and reformats the plan. Single
+    choke point; the stored proposal stays the model's exact text.
+  - `planComposition` (offline fallback, coordinator, plan card): the LEAD plays the HOOK theme, no engine; covered
+    anyway (no-op today, no fixture change).
+  - One-step AI plan (`planWithFallback` -> `requestFromPlan` -> `composeSong`): used by CLI `generate --prompt`, the
+    Simple shell, the main window's AI compose and the comparative benchmark's round-1 arm. The lead engine comes from
+    the plan or the genre profile; many genre leads are motif/phrase engines.
+  - Melody specialist: writes notes itself (no engine). Genre specialist and orchestrator swap engines through
+    `adjust_track` transactions, which carry no parameters: out of scope (follow-up; a lead that carries
+    `chord_snap = 1` and is swapped to an engine without it is refused by validation, as for any engine parameter).
+  - Prompt templates (MG-449) fill brief text only; arrangement templates (MG-442) set no engines.
+  - Songwriter guide / model reference: tells models to use `search_cadence_target` for chord-fitting engine leads (no
+    `chord_snap` parameter); unchanged because the product adds the parameter itself. Its sentence that phrase and
+    motif engines "ignore chords" is now only true of hand-written plans; a text update is a follow-up that would
+    re-pin the MG-628 hashes.
+- **Rationale**: research recommended no global default flip (metrics only, never heard; no per-genre band;
+  byte-identical default guarantee). Rewriting at the generation boundary keeps provenance, hand-written plans and all
+  fixtures untouched.
+- **Alternatives**: flip the engine default (rejected by the owner decision); rewrite the stored proposal (loses the
+  model's exact text); ask models to write it in the prompt (re-pins prompt hashes and depends on compliance); a
+  compiler flag "authored by AI" (hidden from the plan text).
+- **Result (implementation)**: `core.authored_leads` red (stub) then green in Release and core-release. Hand-written
+  plans: no text or note change (absent and explicit 0 compile identically); the rewrite adds 3 parameters on the test
+  plan (track level, IN block after a switch to a chord-aware engine, IN block keeping the inherited engine), keeps
+  explicit 0 at track and block level and is idempotent. Convergence (T053): a lead whose engines all take the
+  parameter and whose only explicit value sits in one IN block now gets the track value too (the block's value wins
+  there), so its sections without an IN block are snapped; the test plan has 4 additions.
+- **One-step compose finding**: `composeSong` resolves pitch clashes after generation (`orchestrate`: lower-priority
+  tracks move by an octave where they meet the lead), so a snapped lead can move other tracks' notes by octaves; their
+  onsets, durations and pitch classes stay identical (checked). Songs composed from a one-step AI plan whose lead
+  engine declares `chord_snap` therefore change (CLI `generate --prompt`, Simple shell, main window AI compose, the
+  comparative benchmark's A0 arm); requests without an AI plan do not.
+- **Fixtures**: no committed fixture, catalogue fingerprint, golden or sample manifest changed (the targeted Release
+  and core-release suites pass apart from three base failures that main already fixed, see the evidence logs).

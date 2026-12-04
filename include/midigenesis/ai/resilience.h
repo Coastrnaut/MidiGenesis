@@ -17,8 +17,8 @@ namespace mg::ai {
 
 // ---------------- retry policy and backoff ----------------
 struct RetryPolicy {
-    std::vector<FailureKind> retryOn{FailureKind::RateLimited, FailureKind::Overloaded, FailureKind::ServerError, FailureKind::Timeout,
-                                     FailureKind::Network};
+    // Only kinds for which isAutoResendable() holds (rate limits); validateRetryPolicy refuses any other kind.
+    std::vector<FailureKind> retryOn{FailureKind::RateLimited};
     int maxRetries = 2;          // 0..5
     int baseDelayMs = 500;       // 0..60 000
     int maxDelayMs = 8000;       // >= baseDelayMs, <= 3 600 000
@@ -26,7 +26,12 @@ struct RetryPolicy {
     std::uint64_t seed = 0x4D47; // deterministic jitter (no security meaning)
     int maxRetryWaitMs = 60000;  // total retry waiting per call (0..3 600 000); a wait that would exceed it is not taken
 };
-RetryPolicy resilientRetryPolicy();                                 // the defaults above (documented SDK range 0.5-8 s)
+// Owner rule (2026-12-03): the only failure resent automatically is a rate limit (429, not a spend limit), which the
+// API documents as refused before processing. Server errors (500/502/503), overload (529), timeouts (408/504, client
+// timeouts) and dropped connections may already have been processed and charged: they are never resent by themselves
+// and go back to the caller, which holds them for the person (MG-341 decision, explicit retry).
+bool isAutoResendable(FailureKind k);
+RetryPolicy resilientRetryPolicy();                                 // the defaults above: rate limits with SDK backoff 0.5-8 s
 RetryPolicy rateLimitOnlyPolicy(int maxRetries, int maxRetryWaitMs);  // MG-176 behaviour: 429 only, fixed 1 s without retry-after
 Result<bool> validateRetryPolicy(const RetryPolicy& p);              // retry.invalid_policy
 // Delay for retry n (0-based) without a retry-after: floor(min(cap, base * 2^n) * (1 - jitter * u_n)),

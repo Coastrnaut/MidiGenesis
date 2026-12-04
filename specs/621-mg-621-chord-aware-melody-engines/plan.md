@@ -149,3 +149,33 @@ the new design check before the engine change; VI (honest claims) pass - symboli
 `measure_sentence_guards.py` (per-song and per-run minima, relative guard, max consecutive bar copies, unit_bars 1..4,
 phrase_compound_period, snap-off byte identity against the pre-change binary); `core.chord_aware_engines` with new
 floors, the timing exemption and a design check; regressions over generators, catalog, mgl, corpus, melody and mcp.
+
+## Amendment 2026-12-03, second: snap on for authored leads (US7, FR-019..FR-024, SC-007)
+
+Owner decision (answer to "Turn chord_snap on for AI- and template-written leads, keeping the engine default off?"):
+"Yes, do item 1". Branch `feat/mg-621-snap-for-authored-leads` on top of the sentence redesign.
+
+**Technical context**: C++20, MSVC, CMake; all changes in the Qt-free core (`mg_core`: mgl, generators, ai, composer,
+orchestration). No new dependency, no Qt, no network, no grammar change.
+
+**Scope / files**:
+- New `include/midigenesis/mgl/authored_leads.h` + `src/mgl/authored_leads.cpp`: `snapAuthoredLeads(Document&)`
+  (FR-019/020/022/024), returning the additions; `engineTakesChordSnap(id)` asks the generator registry whether the
+  engine declares `chord_snap`.
+- `src/composer/ai_song_flow.cpp` `generationPlanText`: apply before formatting (AI song flow: model and offline plans).
+- `src/orchestration/lead_composer.cpp` `planComposition`: apply before validation (offline planner; today its lead is
+  a THEME, so a no-op that keeps any future engine lead covered).
+- `include/midigenesis/generators/song.h` / `src/generators/song.cpp`: `ComposeRequest::roleParams` (per-role engine
+  parameter values, applied only when the role's engine declares the parameter, after the energy/density defaults).
+- `src/ai/ai.cpp` `requestFromPlan`: `roleParams[Lead]["chord_snap"] = 1` (one-step AI plan and its algorithmic
+  fallback).
+- Test: new `tests/core_standalone/authored_leads_check.cpp` registered as `core.authored_leads` (Release and the
+  Qt-free core suite).
+
+**Constitution check**: I (Qt-free core) pass; II (offline, deterministic) pass - pure plan rewrite, no draws; III
+(modular engines, opt-in) pass - engine default unchanged; V (test-first) pass - red-phase log before code; VI (honest
+claims) pass - no listening claim, the owner decision rests on symbolic guards. Re-checked after design: pass.
+
+**Not changed (decided)**: songwriter guide / MGL model reference text (the product adds the parameter; MG-628 hashes
+stay pinned); MCP tools and CLI `compile` (person or external agent authored text); specialist engine swaps through
+transactions (no parameter field; follow-up); genre songs composed without an AI plan (stay byte-identical).

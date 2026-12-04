@@ -1,5 +1,5 @@
 // MG-141: frozen round-1 musical benchmark baseline (Qt-free; links mg_core only).
-//   baseline_tool generate <repo>   write docs/benchmarks/round1-baseline.json (first time, from the baseline build)
+//   baseline_tool generate <repo>   write docs/lab/engineering/benchmarks/round1-baseline.json (first time, from the baseline build)
 //   baseline_tool check <repo>      regenerate restricted to the frozen identifier lists and compare exactly
 // Values are formatted as fixed 6-decimal strings so Debug and Release output is byte-identical.
 #include "mg_test_main.h"
@@ -23,7 +23,7 @@ using namespace mg;
 
 namespace {
 constexpr std::uint64_t kSeeds[] = {2026, 7, 99};
-const char* kRel = "/docs/benchmarks/round1-baseline.json";
+const char* kRel = "/docs/lab/engineering/benchmarks/round1-baseline.json";
 
 std::string fx(double v) {
     char b[64];

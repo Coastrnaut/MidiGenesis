@@ -62576,11 +62576,11 @@
       "spec_path": "specs/621-mg-621-chord-aware-melody-engines",
       "scope": "Add an optional strong-beat snap to the nearest chord tone for the motif and phrase engines, fix search_cadence_target in 3/4 with phrase_bars 3, add a DENSITY mode that lengthens kept notes, refuse fractional integer parameters, warn when DENSITY empties strong beats and address the contour engines' low stepwise motion seen in pilot P1a (research EP-22)",
       "acceptance": "With snap, the five chord-blind lead engines reach at least 0.85 strong-beat chord tones on the lab songs and keep motif recurrence at least 0.7, while default output is unchanged; phrase_bars 3 in 3/4 compiles; each fix has a regression test; fractional integer parameters are refused with a message",
-      "state": "pass",
+      "state": "in_progress",
       "attempts": 2,
       "source_revision": "ce8d55a27057938d90426d931e3f3097e5eeb27b",
-      "started_utc": null,
-      "updated_utc": "2026-12-03T18:35:09+00:00",
+      "started_utc": "2026-12-03T20:50:08+00:00",
+      "updated_utc": "2026-12-03T20:50:08+00:00",
       "checks": [
         {
           "name": "configure",
@@ -62658,11 +62658,13 @@
       ],
       "blocker": null,
       "divergence": null,
-      "notes": [],
+      "notes": [
+        "owner amendment 2026-12-03: chord_snap for authored leads merged 83e3831d changed spec/plan; re-gated in the next batch gate"
+      ],
       "real_validation": {
         "state": "not_applicable"
       },
-      "next_action": "none"
+      "next_action": "record MG-621 from the next batch gate manifest"
     },
     {
       "id": "MG-622",
@@ -62679,7 +62681,7 @@
       "attempts": 2,
       "source_revision": "ce8d55a27057938d90426d931e3f3097e5eeb27b",
       "started_utc": null,
-      "updated_utc": "2026-12-03T18:35:14+00:00",
+      "updated_utc": "2026-12-03T20:50:47+00:00",
       "checks": [
         {
           "name": "configure",
@@ -62756,7 +62758,7 @@
         ".autonomy/evidence/MG-642/20261203T181655Z/manifest.json"
       ],
       "blocker": null,
-      "divergence": null,
+      "divergence": "MG-621 reopened 2026-12-03 for the owner's chord_snap addendum (re-gate pending in the next batch); MG-622 does not depend on the addendum",
       "notes": [],
       "real_validation": {
         "state": "not_applicable"
@@ -64509,11 +64511,11 @@
       "spec_path": "specs/642-mg-642-real-song-production-check",
       "scope": "Run the song stages with real Claude and local Qwen for one full song, and the album bible when the cap allows, within a new owner spend cap",
       "acceptance": "Real run evidence within the owner cap with no uncertain resend; blocked until the owner sets the cap",
-      "state": "in_progress",
+      "state": "pass",
       "attempts": 1,
       "source_revision": "ce8d55a27057938d90426d931e3f3097e5eeb27b",
       "started_utc": "2026-12-03T18:36:50+00:00",
-      "updated_utc": "2026-12-03T18:36:50+00:00",
+      "updated_utc": "2026-12-03T19:05:12+00:00",
       "checks": [
         {
           "name": "configure",
@@ -64593,12 +64595,18 @@
       "divergence": null,
       "notes": [],
       "real_validation": {
-        "state": "pending",
+        "state": "pass",
         "scope": "approved real Claude and local Qwen song and album production run within a new owner spend cap",
-        "evidence": [],
-        "note": null
+        "evidence": [
+          {
+            "kind": "real-model",
+            "path": ".autonomy/evidence/MG-642/real-song/summary.json",
+            "sha256": "75a53de295f1ea65787f78970c6cd53e262a7d357491755d475dcc9320b62eeb"
+          }
+        ],
+        "note": "Real production run 2026-12-03 (Claude claude-opus-5-5 + local Qwen qwen/qwen3.8-27b): first run held S5b on HTTP 400 (critic schema maxItems; fixed in 7aedb502), owner-cap retry recorded and sent once; brief done, exit 0, song exported (qwen/s1, judge orders consistent); Claude 0.93228 USD, committed 63.453581 -> 64.391127 of the 91.711733 hard cap"
       },
-      "next_action": "lead real run (dry run then --key-file) under the owner cap 91.711733; then ledger.py real MG-642 pass"
+      "next_action": "none"
     },
     {
       "id": "MG-643",
@@ -64627,13 +64635,13 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-03T18:37:00+00:00",
+  "updated_utc": "2026-12-03T20:51:03+00:00",
   "round2": {
     "baseline_revision": "f8f8ea1c1a1ba59ed87d76928c127e06fc45ece8",
     "baseline_count": 136,
     "new_count": 165,
     "plan": "autocreator.md",
-    "historical_plan": "docs/archive/autocreator-round1.md",
+    "historical_plan": "docs/lab/engineering/rounds/archive/autocreator-round1.md",
     "scope_note": "Historical MG-001..136 unchanged; new pending entries. MG-069..075 and MG-128 specialized-model scope superseded where applicable; historical gate and real validation remain unchanged."
   },
   "round3": {
@@ -64641,8 +64649,8 @@
     "baseline_count": 301,
     "new_count": 280,
     "plan": "autocreator.md",
-    "historical_plan": "docs/archive/autocreator-round2.md",
-    "append_manifest": "docs/round3/ledger-append.json",
+    "historical_plan": "docs/lab/engineering/rounds/archive/autocreator-round2.md",
+    "append_manifest": "docs/lab/engineering/rounds/round3/ledger-append.json",
     "scope_note": "Round 3 owner authorized; initial prior 301 records preserved; complete MG-301 before dependent work, and reconcile any concurrent prior-round commits without discarding evidence."
   },
   "round4": {
@@ -64651,9 +64659,9 @@
     "new_count": 29,
     "baseline_records_sha256": "da81e1ce5772889de038017170117b2181e181e1dd849dfd27008bc2d051ad09",
     "plan": "autocreator.md",
-    "historical_plan": "docs/archive/autocreator-round3.md",
-    "append_manifest": "docs/round4/ledger-append.json",
-    "owner_plan": "docs/round4/round4-plan.md",
+    "historical_plan": "docs/lab/engineering/rounds/archive/autocreator-round3.md",
+    "append_manifest": "docs/lab/engineering/rounds/round4/ledger-append.json",
+    "owner_plan": "docs/lab/engineering/rounds/round4/round4-plan.md",
     "scope_note": "Round 4 (AI-first studio) owner authorized 2026-12-01; the 581 prior records are preserved exactly as data (digest baseline_records_sha256 at baseline_revision); 29 new records appended pending by `ledger.py extend --round 4`; never re-append."
   },
   "round5": {
@@ -64662,9 +64670,9 @@
     "new_count": 32,
     "baseline_records_sha256": "a3cb953366e2b7fe0ef534c084d562eaa23493ee48b87f2c97ce35240d19114d",
     "plan": "autocreator.md",
-    "historical_plan": "docs/archive/autocreator-round4.md",
-    "append_manifest": "docs/round5/ledger-append.json",
-    "owner_plan": "docs/round5/round5-plan.md",
+    "historical_plan": "docs/lab/engineering/rounds/archive/autocreator-round4.md",
+    "append_manifest": "docs/lab/engineering/rounds/round5/ledger-append.json",
+    "owner_plan": "docs/lab/engineering/rounds/round5/round5-plan.md",
     "scope_note": "Round 5 (full songs and albums with Claude and Qwen) owner approved 2026-12-03; the 611 prior records (Round 4 owner amendment MG-611 included) are preserved exactly as data (digest baseline_records_sha256 at baseline_revision); 32 new records appended pending by `ledger.py extend --round 5`; never re-append."
   }
 }

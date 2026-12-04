@@ -20,3 +20,9 @@ if(MIDIGENESIS_BUILD_QT AND TEST test_ai_song_flow)
     # The flow test opens on-disk song workspaces in temporary folders and runs the composer roles: serial.
     set_tests_properties(test_ai_song_flow PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
 endif()
+# MG-621 owner amendment 2026-12-03 (second): chord_snap on for AI- and template-written leads (engine default off).
+mg_test_program(mg_core_tests authored_leads_check core_standalone/authored_leads_check.cpp)
+target_link_libraries(authored_leads_check PRIVATE mg_core)
+mg_apply_flags(authored_leads_check)
+add_test(NAME core.authored_leads COMMAND mg_core_tests authored_leads_check)
+set_tests_properties(core.authored_leads PROPERTIES PASS_REGULAR_EXPRESSION "authored_leads_check: OK" TIMEOUT 300)

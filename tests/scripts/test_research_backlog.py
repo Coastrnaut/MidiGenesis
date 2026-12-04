@@ -10,7 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 TOOL = ROOT / "scripts" / "research_backlog.py"
-BACKLOG = ROOT / "docs" / "research" / "round2-backlog.json"
+BACKLOG = ROOT / "docs" / "lab" / "engineering" / "research" / "round2-backlog.json"
 
 
 class ResearchBacklogTest(unittest.TestCase):
@@ -60,7 +60,7 @@ class ResearchBacklogTest(unittest.TestCase):
 
     def test_unresolvable_pointer(self):
         it = self.item()
-        it["evidence"] = [{"path": "docs/metrics/validity-study.json", "locator": "/known_groups/999/verdict"}]
+        it["evidence"] = [{"path": "docs/lab/engineering/metrics-studies/validity-study.json", "locator": "/known_groups/999/verdict"}]
         self.assertFails("does not resolve")
 
     def test_unregistered_source(self):
@@ -80,7 +80,7 @@ class ResearchBacklogTest(unittest.TestCase):
 
     def test_holdout_is_never_evidence(self):
         it = self.item()
-        it["evidence"] = [{"path": "docs/protocol/prompts/holdout.json", "locator": "/prompts"}]
+        it["evidence"] = [{"path": "docs/lab/engineering/protocol/prompts/holdout.json", "locator": "/prompts"}]
         self.assertFails("sealed holdout is never evidence")
 
     def test_tampered_after_value(self):

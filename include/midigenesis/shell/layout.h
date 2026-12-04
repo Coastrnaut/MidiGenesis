@@ -1,6 +1,6 @@
 #pragma once
 // Studio 2.0 workspace layouts (MG-395). Qt-free table of which panels each workspace shows at each presentation
-// level, following docs/round3/ux/information-architecture.md section 3. Panels are the studio's existing docks,
+// level, following docs/lab/engineering/rounds/round3/ux/information-architecture.md section 3. Panels are the studio's existing docks,
 // identified by their stable object names (layouts are keyed by object name, S383/S676); a layout only changes
 // visibility, never the song. Professional layouts expose track manager, arrangement, piano roll, inspector and
 // analysis; every panel stays reachable through View > Panels at both levels.

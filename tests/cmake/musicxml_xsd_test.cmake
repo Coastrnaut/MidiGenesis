@@ -30,6 +30,23 @@ foreach(preset classical synthwave jazz ambient)
   endif()
   list(APPEND _files ${_x})
 endforeach()
+# Research mismatch item 10: a project with a tempo change inside a bar and a key change (E flat major from bar 5);
+# its score must carry them (<sound tempo>, <offset>, a later <key>) and stay valid.
+get_filename_component(_fixture "${XSD}/../tempo_key_changes.mgproj" ABSOLUTE)
+execute_process(COMMAND "${EXE}" export "${_fixture}" --dir "${WORK}/changes" --name changes --no-audio
+                RESULT_VARIABLE rc OUTPUT_QUIET ERROR_VARIABLE err)
+if(NOT rc EQUAL 0)
+  message(FATAL_ERROR "export of the tempo/key change fixture failed (${rc}): ${err}")
+endif()
+file(GLOB_RECURSE _x "${WORK}/changes/*.musicxml")
+file(READ "${_x}" _cx)
+foreach(_needle "<sound tempo=\"120\"/>" "<offset sound=\"yes\">" "<attributes><key><fifths>-3</fifths>")
+  string(FIND "${_cx}" "${_needle}" _at)
+  if(_at EQUAL -1)
+    message(FATAL_ERROR "tempo/key change fixture: ${_needle} not found in the MusicXML")
+  endif()
+endforeach()
+list(APPEND _files ${_x})
 list(JOIN _files ";" _joined)
 execute_process(COMMAND powershell -NoProfile -ExecutionPolicy Bypass -File "${SCRIPT}" -Xsd "${XSD}" -Files "${_joined}" -Engine ${ENGINE}
                 RESULT_VARIABLE rc OUTPUT_VARIABLE out ERROR_VARIABLE err)

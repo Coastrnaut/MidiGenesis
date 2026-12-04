@@ -19,6 +19,7 @@
 #include "midigenesis/workspace/archive.h"
 #include "midigenesis/workspace/archive_container.h"
 #include "midigenesis/workspace/archive_import.h"
+#include "midigenesis/workspace/history_manifest.h"
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace_qt/sqlite_store.h"
 
@@ -141,6 +142,16 @@ private slots:
         QCOMPARE(got.workspaceId, source_.workspaceId);
         auto rd = copy.value()->read();
         QVERIFY(rd.ok());
+        {  // Research mismatch item 8: the engine version of every revision travels with the portable archive.
+            auto history = buildHistoryManifest(*rd.value());
+            QVERIFY(history.ok());
+            QCOMPARE(history->revisions.size(), source_.revisions.size());
+            for (const auto& e : history->revisions) {
+                QCOMPARE(e.engine, std::string(kEngineVersion));
+                auto rev = rd.value()->revision(RevisionId::parse(e.id).value());
+                QVERIFY(rev.ok() && rev.value() && rev.value()->engineVersion == std::optional<std::string>(std::string(kEngineVersion)));
+            }
+        }
         auto events = rd.value()->events(100000);
         QVERIFY(events.ok());
         bool restored = false, imported = false;

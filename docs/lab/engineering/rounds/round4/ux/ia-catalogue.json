@@ -1,0 +1,7020 @@
+{
+ "schema_version": 1,
+ "feature": "MG-584",
+ "status": "Design data (MG-584) with built state: MG-596 placed the Studio pages and their panels, MG-597 built the Panels tab (current and reachable_today say where each item is now); later homes are targets for MG-598..MG-602.",
+ "built_features": [
+  "MG-596",
+  "MG-597"
+ ],
+ "studio_pages": [
+  {
+   "id": "create",
+   "name": "Create",
+   "key": "Ctrl+1",
+   "purpose": "AI song flow first (brief, plan, run, progress), with the offline path beside it."
+  },
+  {
+   "id": "edit",
+   "name": "Edit",
+   "key": "Ctrl+2",
+   "purpose": "Notes and chords: layered piano roll, tracks, inspector, locks, AI actions on a selection."
+  },
+  {
+   "id": "arrange",
+   "name": "Arrange",
+   "key": "Ctrl+3",
+   "purpose": "Sections, tracks, instruments, mixer, lanes and templates on the timeline."
+  },
+  {
+   "id": "review",
+   "name": "Review",
+   "key": "Ctrl+4",
+   "purpose": "Decide: approvals, compare, quality, alternatives, AI findings and history."
+  }
+ ],
+ "panels_groups": [
+  {
+   "id": "create_ai",
+   "name": "Create and AI composer",
+   "purpose": "Brief, plan, run and advanced creation tools."
+  },
+  {
+   "id": "edit",
+   "name": "Edit",
+   "purpose": "Note, chord and track editing panels."
+  },
+  {
+   "id": "arrange_sound",
+   "name": "Arrange and sound",
+   "purpose": "Sections, tracks, lanes, instruments and mixing."
+  },
+  {
+   "id": "review_compare",
+   "name": "Review and compare",
+   "purpose": "Proposals, candidates, quality and alternatives."
+  },
+  {
+   "id": "ai_roles",
+   "name": "AI roles",
+   "purpose": "What each AI role is doing and did."
+  },
+  {
+   "id": "ai_setup",
+   "name": "AI setup and cost",
+   "purpose": "Providers, consent, budgets and cost."
+  },
+  {
+   "id": "song_files",
+   "name": "Song, files and history",
+   "purpose": "Library, backups and versions."
+  },
+  {
+   "id": "status",
+   "name": "Status and tasks",
+   "purpose": "Background jobs and notifications."
+  }
+ ],
+ "settings_sections": [
+  {
+   "id": "ai",
+   "name": "AI"
+  },
+  {
+   "id": "audio_midi",
+   "name": "Audio and MIDI"
+  },
+  {
+   "id": "appearance",
+   "name": "Appearance"
+  },
+  {
+   "id": "keyboard",
+   "name": "Keyboard"
+  },
+  {
+   "id": "advanced",
+   "name": "Advanced"
+  }
+ ],
+ "items": [
+  {
+   "id": "page:start",
+   "kind": "page",
+   "shells": [
+    "studio2"
+   ],
+   "name": "Start screen",
+   "purpose": "First screen: compose with AI (recommended), compose offline, open a recent song; shows the connection state.",
+   "users": [
+    "new_user",
+    "composer"
+   ],
+   "frequency": "every_session",
+   "task": "create",
+   "primary": true,
+   "current": "Start screen shown on launch when no song is open, and File > Start screen... (MG-586)",
+   "home": {
+    "type": "contextual",
+    "target": "start/screen"
+   },
+   "panels_group": null,
+   "routes": [],
+   "keys": "Shown at start; Enter picks the focused choice",
+   "help": "Start here: compose with AI, compose offline, or open a recent song. Nothing connects until you choose AI and agree.",
+   "moved_by": "MG-586",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "page:compose",
+   "kind": "page",
+   "shells": [
+    "studio2"
+   ],
+   "name": "Create page (today Compose workspace)",
+   "purpose": "Describe a song and create it; the AI-first first-song flow (MG-394) grows into the AI song flow.",
+   "users": [
+    "new_user",
+    "composer"
+   ],
+   "frequency": "every_session",
+   "task": "create",
+   "primary": true,
+   "current": "Create page (Ctrl+1): Compose with AI card first (it opens the AI composer), the offline form beside it (MG-596)",
+   "home": {
+    "type": "studio",
+    "target": "create"
+   },
+   "panels_group": null,
+   "routes": [
+    "View > Workspaces > Compose"
+   ],
+   "keys": "Ctrl+1",
+   "help": "Describe the song you want and create it with AI, or offline. Progress shows real task states only.",
+   "moved_by": "MG-592",
+   "covers": [
+    "action:actionWorkspaceCompose"
+   ],
+   "reachable_today": true
+  },
+  {
+   "id": "page:edit",
+   "kind": "page",
+   "shells": [
+    "studio2"
+   ],
+   "name": "Edit page",
+   "purpose": "Layered piano roll with the active track, velocity lanes and the single-track roll.",
+   "users": [
+    "new_user",
+    "composer",
+    "producer"
+   ],
+   "frequency": "every_session",
+   "task": "edit",
+   "primary": true,
+   "current": "Edit page (Ctrl+2) (MG-596)",
+   "home": {
+    "type": "studio",
+    "target": "edit"
+   },
+   "panels_group": null,
+   "routes": [
+    "View > Workspaces > Edit"
+   ],
+   "keys": "Ctrl+2",
+   "help": "Change notes and chords directly. Only the active track can be edited; locked notes never change.",
+   "moved_by": "MG-596",
+   "covers": [
+    "action:actionWorkspaceEdit"
+   ],
+   "reachable_today": true
+  },
+  {
+   "id": "page:arrange",
+   "kind": "page",
+   "shells": [
+    "studio2"
+   ],
+   "name": "Arrange page",
+   "purpose": "Arrangement timeline of sections and tracks with the task event strip.",
+   "users": [
+    "composer",
+    "producer"
+   ],
+   "frequency": "sometimes",
+   "task": "arrange",
+   "primary": true,
+   "current": "Arrange page (Ctrl+3) (MG-596)",
+   "home": {
+    "type": "studio",
+    "target": "arrange"
+   },
+   "panels_group": null,
+   "routes": [
+    "View > Workspaces > Arrange"
+   ],
+   "keys": "Ctrl+3",
+   "help": "Shape sections, tracks, instruments and sound on the timeline.",
+   "moved_by": "MG-596",
+   "covers": [
+    "action:actionWorkspaceArrange"
+   ],
+   "reachable_today": true
+  },
+  {
+   "id": "page:analyze",
+   "kind": "page",
+   "shells": [
+    "studio2"
+   ],
+   "name": "Analyze workspace",
+   "purpose": "Song summary with buttons to Quality and Evaluation.",
+   "users": [
+    "composer",
+    "reviewer"
+   ],
+   "frequency": "sometimes",
+   "task": "review",
+   "primary": false,
+   "current": "Review page, Overview section (Ctrl+4) (MG-596)",
+   "home": {
+    "type": "studio",
+    "target": "review"
+   },
+   "panels_group": null,
+   "routes": [
+    "View > Workspaces > Analyze"
+   ],
+   "keys": "Ctrl+4 (Review)",
+   "help": "Quality figures for the song now live in Review. They are estimates from the notes, not a judgement of taste.",
+   "moved_by": "MG-600",
+   "covers": [
+    "action:actionWorkspaceAnalyze"
+   ],
+   "reachable_today": true
+  },
+  {
+   "id": "page:history",
+   "kind": "page",
+   "shells": [
+    "studio2"
+   ],
+   "name": "History workspace",
+   "purpose": "Current revision, undo and redo, revisions of this session.",
+   "users": [
+    "composer",
+    "reviewer"
+   ],
+   "frequency": "sometimes",
+   "task": "review",
+   "primary": false,
+   "current": "Review page, History section (Ctrl+5) (MG-596)",
+   "home": {
+    "type": "studio",
+    "target": "review"
+   },
+   "panels_group": null,
+   "routes": [
+    "View > Workspaces > History"
+   ],
+   "keys": "Ctrl+5 (Review > History)",
+   "help": "See and restore what happened: undo steps, versions and branches, in Review > History.",
+   "moved_by": "MG-600",
+   "covers": [
+    "action:actionWorkspaceHistory"
+   ],
+   "reachable_today": true
+  },
+  {
+   "id": "area:header",
+   "kind": "area",
+   "shells": [
+    "studio2"
+   ],
+   "name": "Studio header",
+   "purpose": "Song name, version, save state, connection and task status, level switch.",
+   "users": [
+    "new_user",
+    "composer",
+    "producer",
+    "reviewer"
+   ],
+   "frequency": "every_session",
+   "task": "status",
+   "primary": true,
+   "current": "Top of the Studio 2.0 window",
+   "home": {
+    "type": "contextual",
+    "target": "header/top bar"
+   },
+   "panels_group": null,
+   "routes": [],
+   "keys": "F6 moves focus to it",
+   "help": "Shows the song, whether it is saved, the AI connection and what is running. Click a status to open its details.",
+   "moved_by": "MG-590",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "area:pageTabs",
+   "kind": "area",
+   "shells": [
+    "studio2"
+   ],
+   "name": "Page tabs",
+   "purpose": "Tabs that switch the task pages; today the five workspace tabs.",
+   "users": [
+    "new_user",
+    "composer",
+    "producer",
+    "reviewer"
+   ],
+   "frequency": "every_session",
+   "task": "navigate",
+   "primary": true,
+   "current": "Page tabs Create, Edit, Arrange, Review under the header (Ctrl+1..Ctrl+4; Ctrl+5 Review > History) (MG-596)",
+   "home": {
+    "type": "contextual",
+    "target": "header/page tabs"
+   },
+   "panels_group": null,
+   "routes": [
+    "View > Workspaces"
+   ],
+   "keys": "Ctrl+1..Ctrl+4",
+   "help": "Switch between Create, Edit, Arrange and Review. The song, selection and playback stay as they are.",
+   "moved_by": "MG-596",
+   "covers": [
+    "menu:View/Workspaces"
+   ],
+   "reachable_today": true
+  },
+  {
+   "id": "area:studioPanelsTabs",
+   "kind": "area",
+   "shells": [
+    "studio2"
+   ],
+   "name": "Studio and Panels tabs",
+   "purpose": "Top-level switch between the Studio tab and the Panels tab.",
+   "users": [
+    "new_user",
+    "composer",
+    "producer",
+    "reviewer"
+   ],
+   "frequency": "every_session",
+   "task": "navigate",
+   "primary": true,
+   "current": "Top-level tabs Studio | Panels left of the page tabs; Ctrl+Tab or one click (MG-597)",
+   "home": {
+    "type": "contextual",
+    "target": "header/top-level tabs"
+   },
+   "panels_group": null,
+   "routes": [],
+   "keys": "Ctrl+Tab toggles Studio and Panels",
+   "help": "Studio is where you work; Panels lists every panel by task. One key switches; nothing in the song changes.",
+   "moved_by": "MG-597",
+   "covers": [
+    "action:actionSwitchStudioPanels"
+   ],
+   "reachable_today": true
+  },
+  {
+   "id": "area:transport",
+   "kind": "area",
+   "shells": [
+    "studio2"
+   ],
+   "name": "Transport bar",
+   "purpose": "Play, stop, position, loop, tempo, key and meter of the shared transport.",
+   "users": [
+    "new_user",
+    "composer",
+    "producer"
+   ],
+   "frequency": "every_session",
+   "task": "edit",
+   "primary": true,
+   "current": "Transport row in the header, on every page (MG-596)",
+   "home": {
+    "type": "contextual",
+    "target": "header/transport"
+   },
+   "panels_group": null,
+   "routes": [],
+   "keys": "Space plays or pauses",
+   "help": "Play, stop, loop and see where you are. The same transport serves every page.",
+   "moved_by": "MG-596",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "area:levelToggle",
+   "kind": "area",
+   "shells": [
+    "studio2"
+   ],
+   "name": "Professional level switch",
+   "purpose": "Shows or hides the professional panels on every page.",
+   "users": [
+    "composer",
+    "producer"
+   ],
+   "frequency": "sometimes",
+   "task": "navigate",
+   "primary": false,
+   "current": "Header check box 'Professional'",
+   "home": {
+    "type": "contextual",
+    "target": "header/level switch"
+   },
+   "panels_group": null,
+   "routes": [
+    "View > Professional level"
+   ],
+   "keys": "Ctrl+Shift+L",
+   "help": "Show more tools for detailed work, or fewer for a simple view. The song stays as it is.",
+   "moved_by": "MG-602",
+   "covers": [
+    "action:actionToggleLevel"
+   ],
+   "reachable_today": true
+  },
+  {
+   "id": "area:classicCentral",
+   "kind": "area",
+   "shells": [
+    "classic"
+   ],
+   "name": "Classic timeline and single-track roll",
+   "purpose": "Central area of the classic studio.",
+   "users": [
+    "composer",
+    "producer"
+   ],
+   "frequency": "sometimes",
+   "task": "edit",
+   "primary": false,
+   "current": "Edit page > Single-track roll tab (Studio 2.0); classic window centre (classic)",
+   "home": {
+    "type": "studio",
+    "target": "edit"
+   },
+   "panels_group": null,
+   "routes": [],
+   "keys": "Ctrl+2 (Edit > Single-track roll)",
+   "help": "The single-track roll and timeline of the classic studio, kept as a view on the Edit page.",
+   "moved_by": "MG-596",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "area:taskStrip",
+   "kind": "area",
+   "shells": [
+    "studio2"
+   ],
+   "name": "Task event strip",
+   "purpose": "AI task events on the arrangement bar axis.",
+   "users": [
+    "composer",
+    "reviewer"
+   ],
+   "frequency": "sometimes",
+   "task": "review",
+   "primary": false,
+   "current": "Under the Arrange timeline",
+   "home": {
+    "type": "contextual",
+    "target": "arrange/below timeline"
+   },
+   "panels_group": null,
+   "routes": [],
+   "keys": "Tab from the timeline",
+   "help": "Shows where stored AI tasks touched the song, bar by bar. Select an event to see its details.",
+   "moved_by": "MG-595",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "dock:dockTracks",
+   "kind": "dock",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Tracks",
+   "purpose": "List of tracks with visibility, mute, solo and lock; picks the active track.",
+   "users": [
+    "new_user",
+    "composer",
+    "producer"
+   ],
+   "frequency": "every_session",
+   "task": "edit",
+   "primary": true,
+   "current": "Shown on the Edit page (both levels); Arrange page (both levels) (MG-596)",
+   "home": {
+    "type": "contextual",
+    "target": "edit/left"
+   },
+   "panels_group": "edit",
+   "routes": [
+    "View > Panels > Tracks"
+   ],
+   "keys": "Ctrl+2, then F6 to the track list",
+   "help": "Pick the track to edit and show, hide, mute, solo or lock tracks.",
+   "moved_by": "MG-596",
+   "covers": [
+    "action:actionShowTracks"
+   ],
+   "reachable_today": true
+  },
+  {
+   "id": "dock:dockChords",
+   "kind": "dock",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Chords",
+   "purpose": "Edit the chord progression of the song.",
+   "users": [
+    "composer",
+    "producer"
+   ],
+   "frequency": "sometimes",
+   "task": "edit",
+   "primary": false,
+   "current": "Shown on the Edit page (professional level) (MG-596)",
+   "home": {
+    "type": "contextual",
+    "target": "edit/right"
+   },
+   "panels_group": "edit",
+   "routes": [
+    "View > Panels > Chords"
+   ],
+   "keys": "Ctrl+2, then F6",
+   "help": "See and change the chords of the song. Locked chords are not changed.",
+   "moved_by": "MG-596",
+   "covers": [
+    "action:actionShowChords"
+   ],
+   "reachable_today": true
+  },
+  {
+   "id": "dock:dockQuality",
+   "kind": "dock",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Quality",
+   "purpose": "Symbolic quality metrics and findings linked to bars.",
+   "users": [
+    "composer",
+    "reviewer"
+   ],
+   "frequency": "sometimes",
+   "task": "review",
+   "primary": true,
+   "current": "Review page > Analysis section (MG-600 hub on the MG-596 Review page)",
+   "home": {
+    "type": "studio",
+    "target": "review"
+   },
+   "panels_group": "review_compare",
+   "routes": [
+    "View > Panels > Quality"
+   ],
+   "keys": "Ctrl+4",
+   "help": "Figures about the notes, such as range, repetition and tension, with the bars they refer to. Estimates, not taste.",
+   "moved_by": "MG-600",
+   "covers": [
+    "action:actionShowQuality"
+   ],
+   "reachable_today": true
+  },
+  {
+   "id": "dock:dockVariations",
+   "kind": "dock",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Alternatives (Variations)",
+   "purpose": "Browse and keep generated variations of the song.",
+   "users": [
+    "composer",
+    "reviewer"
+   ],
+   "frequency": "sometimes",
+   "task": "review",
+   "primary": false,
+   "current": "Review page > Alternatives section (MG-600 hub on the MG-596 Review page)",
+   "home": {
+    "type": "contextual",
+    "target": "review/alternatives"
+   },
+   "panels_group": "review_compare",
+   "routes": [
+    "View > Panels > Variations"
+   ],
+   "keys": "Ctrl+4, then F6",
+   "help": "Browse alternative versions of the song and keep the ones you like. Nothing changes until you choose.",
+   "moved_by": "MG-600",
+   "covers": [
+    "action:actionShowVariations"
+   ],
+   "reachable_today": true
+  },
+  {
+   "id": "dock:dockEvaluation",
+   "kind": "dock",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Evaluation",
+   "purpose": "Plots, self-similarity, curves, per-track breakdown and candidate differences; export.",
+   "users": [
+    "producer",
+    "reviewer",
+    "developer"
+   ],
+   "frequency": "rare",
+   "task": "review",
+   "primary": false,
+   "current": "Review page > Analysis section (MG-600 hub on the MG-596 Review page)",
+   "home": {
+    "type": "contextual",
+    "target": "review/evaluation"
+   },
+   "panels_group": "review_compare",
+   "routes": [
+    "View > Panels > Evaluation"
+   ],
+   "keys": "Ctrl+4, then F6",
+   "help": "Detailed charts of the song: structure, tension and energy curves, per-track figures. Export them for a report.",
+   "moved_by": "MG-600",
+   "covers": [
+    "action:actionShowEvaluation"
+   ],
+   "reachable_today": true
+  },
+  {
+   "id": "dock:dockMgl",
+   "kind": "dock",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "MGL plan",
+   "purpose": "Edit the song plan as MGL text and validate it.",
+   "users": [
+    "composer",
+    "developer"
+   ],
+   "frequency": "rare",
+   "task": "create",
+   "primary": false,
+   "current": "Panels tab > Create and AI composer (Ctrl+Tab); View > Panels mirror (MG-597)",
+   "home": {
+    "type": "panels",
+    "target": "create_ai"
+   },
+   "panels_group": "create_ai",
+   "routes": [
+    "View > Panels > MGL plan",
+    "Command palette"
+   ],
+   "keys": "Ctrl+Tab, then the Create and AI group",
+   "help": "Edit the song plan as text in the MidiGenesis language. Checked before use; unsaved text is not the stored plan.",
+   "moved_by": "MG-597",
+   "covers": [
+    "action:actionShowMgl"
+   ],
+   "reachable_today": true
+  },
+  {
+   "id": "dock:dockGenerators",
+   "kind": "dock",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Generators",
+   "purpose": "Catalogue of composition strategies with preview and apply.",
+   "users": [
+    "composer",
+    "producer"
+   ],
+   "frequency": "sometimes",
+   "task": "create",
+   "primary": false,
+   "current": "Panels tab > Create and AI composer (Ctrl+Tab); View > Panels mirror (MG-597)",
+   "home": {
+    "type": "panels",
+    "target": "create_ai"
+   },
+   "panels_group": "create_ai",
+   "routes": [
+    "View > Panels > Generators",
+    "Command palette"
+   ],
+   "keys": "Ctrl+Tab; Alt+P preview, Alt+A apply",
+   "help": "Browse the composition strategies, preview one on a track and apply it as one change.",
+   "moved_by": "MG-597",
+   "covers": [
+    "action:actionShowGenerators"
+   ],
+   "reachable_today": true
+  },
+  {
+   "id": "dock:instrumentPreviewDock",
+   "kind": "dock",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Sound (instrument preview)",
+   "purpose": "Choose the sound source and hear instruments.",
+   "users": [
+    "composer",
+    "producer"
+   ],
+   "frequency": "sometimes",
+   "task": "arrange",
+   "primary": false,
+   "current": "Shown on the Arrange page (both levels) (MG-596)",
+   "home": {
+    "type": "contextual",
+    "target": "arrange/sound"
+   },
+   "panels_group": "arrange_sound",
+   "routes": [
+    "View > Instrument preview"
+   ],
+   "keys": "Ctrl+3, then F6",
+   "help": "Choose how the song sounds here (built-in sound or a SoundFont) and hear an instrument.",
+   "moved_by": "MG-596",
+   "covers": [
+    "action:actionInstrumentPreview"
+   ],
+   "reachable_today": true
+  },
+  {
+   "id": "dock:instrumentBrowserDock",
+   "kind": "dock",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Instrument browser",
+   "purpose": "Find a General MIDI instrument and set it on a track.",
+   "users": [
+    "new_user",
+    "composer",
+    "producer"
+   ],
+   "frequency": "sometimes",
+   "task": "arrange",
+   "primary": true,
+   "current": "Shown on the Arrange page (professional level) (MG-596)",
+   "home": {
+    "type": "contextual",
+    "target": "arrange/sound"
+   },
+   "panels_group": "arrange_sound",
+   "routes": [
+    "View > Instrument browser"
+   ],
+   "keys": "Ctrl+3, then F6",
+   "help": "Search instruments by name or family, hear one, and set it on a track as one change.",
+   "moved_by": "MG-596",
+   "covers": [
+    "action:actionInstrumentBrowser"
+   ],
+   "reachable_today": true
+  },
+  {
+   "id": "dock:trackMixerDock",
+   "kind": "dock",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Track mixer",
+   "purpose": "Volume, pan, mute and solo per track.",
+   "users": [
+    "composer",
+    "producer"
+   ],
+   "frequency": "sometimes",
+   "task": "arrange",
+   "primary": false,
+   "current": "Shown on the Arrange page (professional level) (MG-596)",
+   "home": {
+    "type": "contextual",
+    "target": "arrange/mixer"
+   },
+   "panels_group": "arrange_sound",
+   "routes": [
+    "View > Track mixer"
+   ],
+   "keys": "Ctrl+3, then F6",
+   "help": "Set volume and pan of each track, and mute or solo it.",
+   "moved_by": "MG-596",
+   "covers": [
+    "action:actionTrackMixer"
+   ],
+   "reachable_today": true
+  },
+  {
+   "id": "dock:dockJobs",
+   "kind": "dock",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Jobs",
+   "purpose": "Background jobs with their real states; cancel.",
+   "users": [
+    "composer",
+    "producer",
+    "reviewer"
+   ],
+   "frequency": "sometimes",
+   "task": "status",
+   "primary": false,
+   "current": "Shown on the Create page (professional level); Review > History page (professional level) (MG-596)",
+   "home": {
+    "type": "contextual",
+    "target": "header/activity"
+   },
+   "panels_group": "status",
+   "routes": [
+    "View > Panels > Jobs"
+   ],
+   "keys": "Click the task status in the header",
+   "help": "Lists what the studio is doing in the background and lets you cancel it. Only real states are shown.",
+   "moved_by": "MG-595",
+   "covers": [
+    "action:actionShowJobs"
+   ],
+   "reachable_today": true
+  },
+  {
+   "id": "dock:dockAiActivity",
+   "kind": "dock",
+   "shells": [
+    "studio2"
+   ],
+   "name": "AI activity",
+   "purpose": "What the AI is doing now, read from durable records: working tasks, open sessions with counted progress, approvals waiting, recorded cost (MG-595).",
+   "users": [
+    "composer",
+    "reviewer"
+   ],
+   "frequency": "sometimes",
+   "task": "status",
+   "primary": false,
+   "current": "Right dock opened from the AI button in the status bar (classic studio: a tool window)",
+   "home": {
+    "type": "contextual",
+    "target": "header/activity"
+   },
+   "panels_group": "status",
+   "routes": [
+    "Status bar > AI"
+   ],
+   "keys": "Click the AI button in the status bar",
+   "help": "Shows what the AI is doing now: tasks at work, counted progress, changes waiting for your approval and recorded cost. Opening it sends nothing.",
+   "moved_by": "MG-595",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "dock:dockLibrary",
+   "kind": "dock",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Library",
+   "purpose": "Songs stored on this computer: open, search, delete.",
+   "users": [
+    "new_user",
+    "composer"
+   ],
+   "frequency": "sometimes",
+   "task": "song",
+   "primary": false,
+   "current": "Shown on the Review > History page (both levels) (MG-596)",
+   "home": {
+    "type": "contextual",
+    "target": "start/recent songs"
+   },
+   "panels_group": "song_files",
+   "routes": [
+    "View > Panels > Library"
+   ],
+   "keys": "On the start screen, Tab to the list",
+   "help": "Your songs on this computer. Open one to continue; deleting asks first.",
+   "moved_by": "MG-586",
+   "covers": [
+    "action:actionShowLibrary"
+   ],
+   "reachable_today": true
+  },
+  {
+   "id": "dock:dockCompare",
+   "kind": "dock",
+   "shells": [
+    "studio2"
+   ],
+   "name": "Compare candidates",
+   "purpose": "Compare stored candidates with their base: differences, side by side, A/B, metrics, notes, ranking.",
+   "users": [
+    "composer",
+    "reviewer"
+   ],
+   "frequency": "sometimes",
+   "task": "review",
+   "primary": true,
+   "current": "Review page > Compare section (MG-600 hub on the MG-596 Review page)",
+   "home": {
+    "type": "studio",
+    "target": "review"
+   },
+   "panels_group": "review_compare",
+   "routes": [
+    "View > Compare candidates"
+   ],
+   "keys": "Ctrl+4, then Compare",
+   "help": "Compare a proposed version with the song before you decide: differences, side by side, listening A/B and figures.",
+   "moved_by": "MG-600",
+   "covers": [
+    "action:actionShowCompare"
+   ],
+   "reachable_today": true
+  },
+  {
+   "id": "dock:dockComposer",
+   "kind": "dock",
+   "shells": [
+    "studio2"
+   ],
+   "name": "AI composer",
+   "purpose": "Brief, plan, session, proposals and run controls of AI composition (MG-399, MG-465).",
+   "users": [
+    "new_user",
+    "composer"
+   ],
+   "frequency": "every_session",
+   "task": "create",
+   "primary": true,
+   "current": "Shown on the Create page at the professional level, and at both levels by the Create page card Compose with AI (MG-596)",
+   "home": {
+    "type": "studio",
+    "target": "create"
+   },
+   "panels_group": "create_ai",
+   "routes": [],
+   "keys": "Ctrl+1",
+   "help": "Everything for composing with AI: describe the song, review the plan, run and follow the work.",
+   "moved_by": "MG-592",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "dock:dockEnergyCurve",
+   "kind": "dock",
+   "shells": [
+    "studio2"
+   ],
+   "name": "Energy curve",
+   "purpose": "Energy per bar, aligned to the timeline.",
+   "users": [
+    "composer",
+    "producer"
+   ],
+   "frequency": "rare",
+   "task": "arrange",
+   "primary": false,
+   "current": "Shown on the Arrange page (professional level) (MG-596)",
+   "home": {
+    "type": "contextual",
+    "target": "arrange/lanes"
+   },
+   "panels_group": "arrange_sound",
+   "routes": [
+    "View > Panels > Energy curve"
+   ],
+   "keys": "Ctrl+3, then F6",
+   "help": "See how the energy of the song rises and falls, bar by bar, under the timeline.",
+   "moved_by": "MG-596",
+   "covers": [
+    "action:actionShowEnergyCurve"
+   ],
+   "reachable_today": true
+  },
+  {
+   "id": "dock:dockHarmonyLane",
+   "kind": "dock",
+   "shells": [
+    "studio2"
+   ],
+   "name": "Harmony lane",
+   "purpose": "Chords per bar, aligned to the timeline.",
+   "users": [
+    "composer",
+    "producer"
+   ],
+   "frequency": "sometimes",
+   "task": "arrange",
+   "primary": false,
+   "current": "Shown on the Arrange page (professional level) (MG-596)",
+   "home": {
+    "type": "contextual",
+    "target": "arrange/lanes"
+   },
+   "panels_group": "arrange_sound",
+   "routes": [
+    "View > Panels > Harmony lane"
+   ],
+   "keys": "Ctrl+3, then F6",
+   "help": "See the chords under the timeline, bar by bar.",
+   "moved_by": "MG-596",
+   "covers": [
+    "action:actionShowHarmonyLane"
+   ],
+   "reachable_today": true
+  },
+  {
+   "id": "dock:dockMotifLane",
+   "kind": "dock",
+   "shells": [
+    "studio2"
+   ],
+   "name": "Motif lane",
+   "purpose": "Where motifs return, aligned to the timeline.",
+   "users": [
+    "composer",
+    "producer"
+   ],
+   "frequency": "rare",
+   "task": "arrange",
+   "primary": false,
+   "current": "Shown on the Arrange page (professional level) (MG-596)",
+   "home": {
+    "type": "contextual",
+    "target": "arrange/lanes"
+   },
+   "panels_group": "arrange_sound",
+   "routes": [
+    "View > Panels > Motif lane"
+   ],
+   "keys": "Ctrl+3, then F6",
+   "help": "See where melodic ideas come back in the song.",
+   "moved_by": "MG-596",
+   "covers": [
+    "action:actionShowMotifLane"
+   ],
+   "reachable_today": true
+  },
+  {
+   "id": "dock:dockInspector",
+   "kind": "dock",
+   "shells": [
+    "studio2"
+   ],
+   "name": "Context inspector",
+   "purpose": "Properties of the selected track, bars, notes or chord.",
+   "users": [
+    "composer",
+    "producer"
+   ],
+   "frequency": "sometimes",
+   "task": "edit",
+   "primary": false,
+   "current": "Shown on the Edit page (professional level); Arrange page (professional level) (MG-596)",
+   "home": {
+    "type": "contextual",
+    "target": "edit/right"
+   },
+   "panels_group": "edit",
+   "routes": [
+    "View > Panels > Context inspector"
+   ],
+   "keys": "Ctrl+2, then F6",
+   "help": "Shows and edits the properties of what you selected: track, bars, notes or chord.",
+   "moved_by": "MG-596",
+   "covers": [
+    "action:actionShowInspector"
+   ],
+   "reachable_today": true
+  },
+  {
+   "id": "dock:dockNotifications",
+   "kind": "dock",
+   "shells": [
+    "studio2"
+   ],
+   "name": "Notifications",
+   "purpose": "Messages about saves, tasks and providers, newest first.",
+   "users": [
+    "new_user",
+    "composer",
+    "reviewer"
+   ],
+   "frequency": "sometimes",
+   "task": "status",
+   "primary": false,
+   "current": "Shown on the Create page (professional level); Review > History page (professional level) (MG-596)",
+   "home": {
+    "type": "contextual",
+    "target": "header/notifications"
+   },
+   "panels_group": "status",
+   "routes": [
+    "View > Panels > Notifications"
+   ],
+   "keys": "Click the bell in the header",
+   "help": "Messages from the studio: saves, finished tasks, problems. Read them later; nothing is lost.",
+   "moved_by": "MG-595",
+   "covers": [
+    "action:actionShowNotifications"
+   ],
+   "reachable_today": true
+  },
+  {
+   "id": "dock:dockProviders",
+   "kind": "dock",
+   "shells": [
+    "studio2"
+   ],
+   "name": "AI providers",
+   "purpose": "Provider setup and provider studio (MG-399).",
+   "users": [
+    "new_user",
+    "composer",
+    "developer"
+   ],
+   "frequency": "rare",
+   "task": "ai_setup",
+   "primary": false,
+   "current": "No page shows it by default; View > Panels mirror and the AI settings page (MG-596); Panels tab anchor (MG-597)",
+   "home": {
+    "type": "settings",
+    "target": "ai"
+   },
+   "panels_group": "ai_setup",
+   "routes": [],
+   "keys": "Click the connection status in the header",
+   "help": "Connect Claude or a local model, see consent, budgets and limits. Opening this never contacts a provider.",
+   "moved_by": "MG-601",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "dock:dockRoles",
+   "kind": "dock",
+   "shells": [
+    "studio2"
+   ],
+   "name": "Roles",
+   "purpose": "The 20 AI role views: catalogue, task cards, progress, queue, findings and more (MG-481).",
+   "users": [
+    "composer",
+    "reviewer",
+    "developer"
+   ],
+   "frequency": "sometimes",
+   "task": "review",
+   "primary": false,
+   "current": "Panels tab > AI roles (Ctrl+Tab); View > Panels mirror (MG-597)",
+   "home": {
+    "type": "panels",
+    "target": "ai_roles"
+   },
+   "panels_group": "ai_roles",
+   "routes": [
+    "View > Roles"
+   ],
+   "keys": "Ctrl+Tab, then the AI roles group",
+   "help": "What each AI role does and did in this song: tasks, findings, hand-offs and results. Nothing here sends a request.",
+   "moved_by": "MG-597",
+   "covers": [
+    "menu:View/Roles"
+   ],
+   "reachable_today": true
+  },
+  {
+   "id": "dock:dockSectionEdit",
+   "kind": "dock",
+   "shells": [
+    "studio2"
+   ],
+   "name": "Section inspector",
+   "purpose": "Rename, move, resize and split song sections.",
+   "users": [
+    "composer",
+    "producer"
+   ],
+   "frequency": "sometimes",
+   "task": "arrange",
+   "primary": false,
+   "current": "Shown on the Edit page (professional level); Arrange page (professional level) (MG-596)",
+   "home": {
+    "type": "contextual",
+    "target": "arrange/right"
+   },
+   "panels_group": "arrange_sound",
+   "routes": [
+    "View > Panels > Section inspector"
+   ],
+   "keys": "Ctrl+3, then F6",
+   "help": "Change the sections of the song: name, length, order. Each change is one undo step.",
+   "moved_by": "MG-596",
+   "covers": [
+    "action:actionShowSectionEdit"
+   ],
+   "reachable_today": true
+  },
+  {
+   "id": "dock:dockTrackManager",
+   "kind": "dock",
+   "shells": [
+    "studio2"
+   ],
+   "name": "Track manager",
+   "purpose": "Add, remove, rename and reorder tracks.",
+   "users": [
+    "composer",
+    "producer"
+   ],
+   "frequency": "sometimes",
+   "task": "arrange",
+   "primary": false,
+   "current": "Shown on the Edit page (professional level); Arrange page (professional level) (MG-596)",
+   "home": {
+    "type": "contextual",
+    "target": "arrange/left"
+   },
+   "panels_group": "arrange_sound",
+   "routes": [
+    "View > Panels > Track manager"
+   ],
+   "keys": "Ctrl+3, then F6",
+   "help": "Add, remove, rename and reorder tracks. Removing a track asks first.",
+   "moved_by": "MG-596",
+   "covers": [
+    "action:actionShowTrackManager"
+   ],
+   "reachable_today": true
+  },
+  {
+   "id": "tab:dockProviders/setup",
+   "kind": "tab",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "AI setup (Models)",
+   "purpose": "Provider choice, model, key file, accounts, request and token limits, connection test.",
+   "users": [
+    "new_user",
+    "composer",
+    "developer"
+   ],
+   "frequency": "rare",
+   "task": "ai_setup",
+   "primary": false,
+   "current": "AI providers > Setup (classic: Models dock)",
+   "home": {
+    "type": "settings",
+    "target": "ai"
+   },
+   "panels_group": "ai_setup",
+   "routes": [
+    "View > Panels > Models"
+   ],
+   "keys": "Header connection status, then Setup",
+   "help": "Choose the AI provider and model, test the connection and set request limits. Keys are kept by Windows, never in songs.",
+   "moved_by": "MG-601",
+   "covers": [
+    "dock:dockModels",
+    "action:actionShowModels"
+   ],
+   "reachable_today": true
+  },
+  {
+   "id": "tab:dockProviders/providerStudio",
+   "kind": "tab",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Provider studio",
+   "purpose": "Consent, session budgets, retention, payload inspection and provider check.",
+   "users": [
+    "composer",
+    "reviewer",
+    "developer"
+   ],
+   "frequency": "rare",
+   "task": "ai_setup",
+   "primary": false,
+   "current": "AI providers > Provider studio (classic: dock)",
+   "home": {
+    "type": "settings",
+    "target": "ai"
+   },
+   "panels_group": "ai_setup",
+   "routes": [
+    "View > Panels > Provider studio"
+   ],
+   "keys": "Header connection status, then Provider studio",
+   "help": "Review consent, budgets and what is sent before a request. Checking here never sends music by itself.",
+   "moved_by": "MG-601",
+   "covers": [
+    "dock:dockProviderStudio",
+    "action:actionShowProviderStudio"
+   ],
+   "reachable_today": true
+  },
+  {
+   "id": "tab:dockComposer/session",
+   "kind": "tab",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Composer session",
+   "purpose": "In-memory role session from a brief with staged changes to approve (older composer surface); the musical tools switch lets roles use tools (MG-611).",
+   "users": [
+    "composer",
+    "reviewer"
+   ],
+   "frequency": "sometimes",
+   "task": "create",
+   "primary": false,
+   "current": "AI composer > Session (classic: dock)",
+   "home": {
+    "type": "contextual",
+    "target": "create/session"
+   },
+   "panels_group": "create_ai",
+   "routes": [
+    "View > Panels > Composer session"
+   ],
+   "keys": "Ctrl+1, then Session",
+   "help": "Run the AI roles on a brief without a song workspace. With tools on, roles may use musical tools (about 2x the cost). Changes apply only when you approve them.",
+   "moved_by": "MG-592",
+   "covers": [
+    "dock:dockComposerSession",
+    "action:actionShowComposerSession"
+   ],
+   "reachable_today": true
+  },
+  {
+   "id": "tab:dockComposer/workbench",
+   "kind": "tab",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Composer workbench",
+   "purpose": "Plan, proposals, tools and roles; generate proposals, compare, approve.",
+   "users": [
+    "new_user",
+    "composer",
+    "reviewer"
+   ],
+   "frequency": "sometimes",
+   "task": "review",
+   "primary": true,
+   "current": "AI composer > Workbench (classic: dock)",
+   "home": {
+    "type": "contextual",
+    "target": "review/proposals"
+   },
+   "panels_group": "review_compare",
+   "routes": [
+    "View > Composer workbench"
+   ],
+   "keys": "Ctrl+4, then Proposals",
+   "help": "See proposed changes, compare each with the song, listen, and approve one as a single change.",
+   "moved_by": "MG-600",
+   "covers": [
+    "dock:dockComposerWorkbench",
+    "action:actionComposerWorkbench"
+   ],
+   "reachable_today": true
+  },
+  {
+   "id": "tab:dockComposer/ai_song",
+   "kind": "tab",
+   "shells": [
+    "studio2"
+   ],
+   "name": "Compose with AI steps",
+   "purpose": "The guided AI song steps and their status; Continue offline when AI is not available.",
+   "users": [
+    "new_user",
+    "composer"
+   ],
+   "frequency": "every_session",
+   "task": "create",
+   "primary": true,
+   "current": "AI composer > Compose with AI",
+   "home": {
+    "type": "studio",
+    "target": "create"
+   },
+   "panels_group": "create_ai",
+   "routes": [
+    "File > Compose with AI"
+   ],
+   "keys": "Ctrl+1",
+   "help": "Follow the steps: brief, AI plan, review, generate, approve. If AI is not available you can continue offline.",
+   "moved_by": "MG-592",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "tab:dockComposer/brief",
+   "kind": "tab",
+   "shells": [
+    "studio2"
+   ],
+   "name": "Brief",
+   "purpose": "Write the song brief (prompt and musical settings); store it and plan.",
+   "users": [
+    "new_user",
+    "composer"
+   ],
+   "frequency": "every_session",
+   "task": "create",
+   "primary": true,
+   "current": "AI composer > Brief",
+   "home": {
+    "type": "contextual",
+    "target": "create/brief"
+   },
+   "panels_group": "create_ai",
+   "routes": [],
+   "keys": "Ctrl+1",
+   "help": "Describe the song: style, mood, length, instruments. The brief is saved before anything is planned or sent.",
+   "moved_by": "MG-592",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "tab:dockComposer/templates",
+   "kind": "tab",
+   "shells": [
+    "studio2"
+   ],
+   "name": "Templates",
+   "purpose": "Start a brief from a template.",
+   "users": [
+    "new_user",
+    "composer"
+   ],
+   "frequency": "sometimes",
+   "task": "create",
+   "primary": false,
+   "current": "AI composer > Templates",
+   "home": {
+    "type": "contextual",
+    "target": "create/brief"
+   },
+   "panels_group": "create_ai",
+   "routes": [],
+   "keys": "Ctrl+1, then Templates",
+   "help": "Start a brief from a ready-made template. Replacing a brief you wrote asks first.",
+   "moved_by": "MG-592",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "tab:dockComposer/history",
+   "kind": "tab",
+   "shells": [
+    "studio2"
+   ],
+   "name": "Prompt history",
+   "purpose": "Earlier briefs and requests of this song; reuse or delete.",
+   "users": [
+    "composer"
+   ],
+   "frequency": "sometimes",
+   "task": "create",
+   "primary": false,
+   "current": "AI composer > History",
+   "home": {
+    "type": "contextual",
+    "target": "create/brief"
+   },
+   "panels_group": "create_ai",
+   "routes": [],
+   "keys": "Ctrl+1, then History",
+   "help": "Earlier briefs and requests for this song. Reuse one as a starting point; deleting asks first.",
+   "moved_by": "MG-592",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "tab:dockComposer/plan_card",
+   "kind": "tab",
+   "shells": [
+    "studio2"
+   ],
+   "name": "Plan card",
+   "purpose": "Summary of the song plan from the brief; edit plan.",
+   "users": [
+    "new_user",
+    "composer"
+   ],
+   "frequency": "every_session",
+   "task": "create",
+   "primary": true,
+   "current": "AI composer > Plan card",
+   "home": {
+    "type": "contextual",
+    "target": "create/plan"
+   },
+   "panels_group": "create_ai",
+   "routes": [],
+   "keys": "Ctrl+1, then Plan",
+   "help": "A short summary of the planned song: sections, tracks and roles. Open it in the plan editor to change it.",
+   "moved_by": "MG-592",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "tab:dockComposer/plan_editor",
+   "kind": "tab",
+   "shells": [
+    "studio2"
+   ],
+   "name": "Plan editor",
+   "purpose": "Edit the plan draft in detail and save it.",
+   "users": [
+    "composer"
+   ],
+   "frequency": "sometimes",
+   "task": "create",
+   "primary": false,
+   "current": "AI composer > Plan editor",
+   "home": {
+    "type": "contextual",
+    "target": "create/plan"
+   },
+   "panels_group": "create_ai",
+   "routes": [],
+   "keys": "Ctrl+1, then Edit plan",
+   "help": "Change the plan in detail before work starts. The plan is stored only when you save it.",
+   "moved_by": "MG-593",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "tab:dockComposer/regions",
+   "kind": "tab",
+   "shells": [
+    "studio2"
+   ],
+   "name": "Region instructions",
+   "purpose": "Instructions for a bar range or section.",
+   "users": [
+    "composer"
+   ],
+   "frequency": "sometimes",
+   "task": "edit",
+   "primary": false,
+   "current": "AI composer > Regions",
+   "home": {
+    "type": "contextual",
+    "target": "edit/right"
+   },
+   "panels_group": "create_ai",
+   "routes": [],
+   "keys": "Select bars, then the AI action menu",
+   "help": "Tell the AI what to do in selected bars, for example 'busier drums here'.",
+   "moved_by": "MG-594",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "tab:dockComposer/approvals",
+   "kind": "tab",
+   "shells": [
+    "studio2"
+   ],
+   "name": "Approvals",
+   "purpose": "Inbox of stored proposals waiting for a decision; approve or reject with a reason.",
+   "users": [
+    "new_user",
+    "composer",
+    "reviewer"
+   ],
+   "frequency": "every_session",
+   "task": "review",
+   "primary": true,
+   "current": "AI composer > Approvals",
+   "home": {
+    "type": "studio",
+    "target": "review"
+   },
+   "panels_group": "review_compare",
+   "routes": [],
+   "keys": "Ctrl+4",
+   "help": "Proposals waiting for your decision. Approve to apply one as a new version, or reject it; nothing changes otherwise.",
+   "moved_by": "MG-600",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "tab:dockComposer/proposal",
+   "kind": "tab",
+   "shells": [
+    "studio2"
+   ],
+   "name": "Proposal details",
+   "purpose": "Full detail of one stored proposal.",
+   "users": [
+    "composer",
+    "reviewer"
+   ],
+   "frequency": "sometimes",
+   "task": "review",
+   "primary": false,
+   "current": "AI composer > Proposal",
+   "home": {
+    "type": "contextual",
+    "target": "review/proposals"
+   },
+   "panels_group": "review_compare",
+   "routes": [],
+   "keys": "Ctrl+4, then Enter on a proposal",
+   "help": "Everything about one proposal: what it changes, which role made it and why.",
+   "moved_by": "MG-600",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "tab:dockComposer/correction",
+   "kind": "tab",
+   "shells": [
+    "studio2"
+   ],
+   "name": "Inline correction",
+   "purpose": "Ask for a correction of a selected passage.",
+   "users": [
+    "composer"
+   ],
+   "frequency": "sometimes",
+   "task": "edit",
+   "primary": false,
+   "current": "AI composer > Correction",
+   "home": {
+    "type": "contextual",
+    "target": "edit/right"
+   },
+   "panels_group": "create_ai",
+   "routes": [],
+   "keys": "Select notes, then the AI action menu",
+   "help": "Ask the AI to fix or change the selected passage. The result comes back as a proposal.",
+   "moved_by": "MG-594",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "tab:dockComposer/variants",
+   "kind": "tab",
+   "shells": [
+    "studio2"
+   ],
+   "name": "Variant generation",
+   "purpose": "Generate variants of one task.",
+   "users": [
+    "composer",
+    "reviewer"
+   ],
+   "frequency": "sometimes",
+   "task": "review",
+   "primary": false,
+   "current": "AI composer > Variants",
+   "home": {
+    "type": "contextual",
+    "target": "review/alternatives"
+   },
+   "panels_group": "review_compare",
+   "routes": [],
+   "keys": "Ctrl+4, then Alternatives",
+   "help": "Make several versions of one task to compare. Each one is kept until you decide.",
+   "moved_by": "MG-600",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "tab:dockComposer/run_policy",
+   "kind": "tab",
+   "shells": [
+    "studio2"
+   ],
+   "name": "Run policy",
+   "purpose": "Mode (guided, collaborative, autonomous), budget and limits of a session.",
+   "users": [
+    "composer",
+    "reviewer"
+   ],
+   "frequency": "sometimes",
+   "task": "create",
+   "primary": false,
+   "current": "AI composer > Run policy",
+   "home": {
+    "type": "contextual",
+    "target": "create/run settings"
+   },
+   "panels_group": "create_ai",
+   "routes": [],
+   "keys": "Ctrl+1, then Run settings",
+   "help": "Choose how the AI works: guided, collaborative or autonomous on a draft, and its budget.",
+   "moved_by": "MG-592",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "tab:dockComposer/run_controls",
+   "kind": "tab",
+   "shells": [
+    "studio2"
+   ],
+   "name": "Run controls",
+   "purpose": "Start, pause, resume and cancel a session; promote a draft.",
+   "users": [
+    "new_user",
+    "composer"
+   ],
+   "frequency": "every_session",
+   "task": "create",
+   "primary": true,
+   "current": "AI composer > Run controls",
+   "home": {
+    "type": "contextual",
+    "target": "create/progress"
+   },
+   "panels_group": "create_ai",
+   "routes": [],
+   "keys": "Ctrl+1, then Start",
+   "help": "Start, pause, resume or cancel the AI work. A draft joins the song only when you promote it.",
+   "moved_by": "MG-595",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "tab:dockComposer/next_step",
+   "kind": "tab",
+   "shells": [
+    "studio2"
+   ],
+   "name": "Next step",
+   "purpose": "The one next action of the session.",
+   "users": [
+    "new_user",
+    "composer"
+   ],
+   "frequency": "every_session",
+   "task": "create",
+   "primary": true,
+   "current": "AI composer > Next step",
+   "home": {
+    "type": "contextual",
+    "target": "create/progress"
+   },
+   "panels_group": "create_ai",
+   "routes": [],
+   "keys": "Ctrl+1",
+   "help": "Tells you what to do next in the AI work, for example review two proposals.",
+   "moved_by": "MG-595",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "tab:dockComposer/offline_fallback",
+   "kind": "tab",
+   "shells": [
+    "studio2"
+   ],
+   "name": "Offline fallback",
+   "purpose": "Continue failed provider work offline, chosen by the person.",
+   "users": [
+    "new_user",
+    "composer"
+   ],
+   "frequency": "sometimes",
+   "task": "create",
+   "primary": true,
+   "current": "AI composer > Offline fallback",
+   "home": {
+    "type": "contextual",
+    "target": "create/fallback notice"
+   },
+   "panels_group": "create_ai",
+   "routes": [],
+   "keys": "Shown on the Create page when needed",
+   "help": "When the AI cannot continue, you can carry on offline. The studio says so; it never switches by itself.",
+   "moved_by": "MG-590",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "tab:dockComposer/cost_tokens",
+   "kind": "tab",
+   "shells": [
+    "studio2"
+   ],
+   "name": "Cost and tokens",
+   "purpose": "Read-only cost and token totals of the song's provider ledger.",
+   "users": [
+    "composer",
+    "reviewer"
+   ],
+   "frequency": "sometimes",
+   "task": "ai_setup",
+   "primary": false,
+   "current": "AI composer > Cost and tokens",
+   "home": {
+    "type": "contextual",
+    "target": "header/activity"
+   },
+   "panels_group": "ai_setup",
+   "routes": [],
+   "keys": "Click the task status in the header",
+   "help": "What AI requests for this song have used: tokens and cost against your limits.",
+   "moved_by": "MG-595",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "tab:dockCompare/browser",
+   "kind": "tab",
+   "shells": [
+    "studio2"
+   ],
+   "name": "Candidates",
+   "purpose": "List stored candidates with their base version.",
+   "users": [
+    "composer",
+    "reviewer"
+   ],
+   "frequency": "sometimes",
+   "task": "review",
+   "primary": true,
+   "current": "Compare candidates > Candidates",
+   "home": {
+    "type": "contextual",
+    "target": "review/compare"
+   },
+   "panels_group": "review_compare",
+   "routes": [],
+   "keys": "Ctrl+4, then Compare",
+   "help": "Stored candidates of this song. Pick one to compare it with the version it started from.",
+   "moved_by": "MG-600",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "tab:dockCompare/diff",
+   "kind": "tab",
+   "shells": [
+    "studio2"
+   ],
+   "name": "Differences",
+   "purpose": "Notes added, removed and changed by a candidate.",
+   "users": [
+    "composer",
+    "reviewer"
+   ],
+   "frequency": "sometimes",
+   "task": "review",
+   "primary": false,
+   "current": "Compare candidates > Differences",
+   "home": {
+    "type": "contextual",
+    "target": "review/compare"
+   },
+   "panels_group": "review_compare",
+   "routes": [],
+   "keys": "Ctrl+4, then Compare",
+   "help": "Exactly which notes a candidate adds, removes or changes.",
+   "moved_by": "MG-600",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "tab:dockCompare/side_by_side",
+   "kind": "tab",
+   "shells": [
+    "studio2"
+   ],
+   "name": "Side by side",
+   "purpose": "Base and candidate piano rolls side by side.",
+   "users": [
+    "composer",
+    "reviewer"
+   ],
+   "frequency": "sometimes",
+   "task": "review",
+   "primary": false,
+   "current": "Compare candidates > Side by side",
+   "home": {
+    "type": "contextual",
+    "target": "review/compare"
+   },
+   "panels_group": "review_compare",
+   "routes": [],
+   "keys": "Ctrl+4, then Compare",
+   "help": "The song and the candidate in two rolls, scrolled together.",
+   "moved_by": "MG-600",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "tab:dockCompare/ab",
+   "kind": "tab",
+   "shells": [
+    "studio2"
+   ],
+   "name": "A/B listening",
+   "purpose": "Listen to base and candidate in turn on the shared transport.",
+   "users": [
+    "composer",
+    "reviewer"
+   ],
+   "frequency": "sometimes",
+   "task": "review",
+   "primary": false,
+   "current": "Compare candidates > A/B listening",
+   "home": {
+    "type": "contextual",
+    "target": "review/compare"
+   },
+   "panels_group": "review_compare",
+   "routes": [],
+   "keys": "Ctrl+4, then Compare",
+   "help": "Listen to the song and the candidate in turn, at the same position.",
+   "moved_by": "MG-600",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "tab:dockCompare/metrics",
+   "kind": "tab",
+   "shells": [
+    "studio2"
+   ],
+   "name": "Metric comparison",
+   "purpose": "Quality figures of base and candidate.",
+   "users": [
+    "composer",
+    "reviewer"
+   ],
+   "frequency": "sometimes",
+   "task": "review",
+   "primary": false,
+   "current": "Compare candidates > Metric comparison",
+   "home": {
+    "type": "contextual",
+    "target": "review/compare"
+   },
+   "panels_group": "review_compare",
+   "routes": [],
+   "keys": "Ctrl+4, then Compare",
+   "help": "Quality figures of the song and the candidate next to each other. Estimates, not taste.",
+   "moved_by": "MG-600",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "tab:dockCompare/notes",
+   "kind": "tab",
+   "shells": [
+    "studio2"
+   ],
+   "name": "Candidate notes",
+   "purpose": "Annotations on a candidate.",
+   "users": [
+    "composer",
+    "reviewer"
+   ],
+   "frequency": "sometimes",
+   "task": "review",
+   "primary": false,
+   "current": "Compare candidates > Candidate notes",
+   "home": {
+    "type": "contextual",
+    "target": "review/compare"
+   },
+   "panels_group": "review_compare",
+   "routes": [],
+   "keys": "Ctrl+4, then Compare",
+   "help": "Write notes about a candidate to remember why you liked it or not.",
+   "moved_by": "MG-600",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "tab:dockCompare/preferences",
+   "kind": "tab",
+   "shells": [
+    "studio2"
+   ],
+   "name": "Preferences",
+   "purpose": "Your preference choices between candidates.",
+   "users": [
+    "composer",
+    "reviewer"
+   ],
+   "frequency": "sometimes",
+   "task": "review",
+   "primary": false,
+   "current": "Compare candidates > Preferences",
+   "home": {
+    "type": "contextual",
+    "target": "review/compare"
+   },
+   "panels_group": "review_compare",
+   "routes": [],
+   "keys": "Ctrl+4, then Compare",
+   "help": "Record which candidate you prefer. You can reset your choices.",
+   "moved_by": "MG-600",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "tab:dockCompare/revision",
+   "kind": "tab",
+   "shells": [
+    "studio2"
+   ],
+   "name": "Revision requests",
+   "purpose": "Ask a provider to revise a candidate.",
+   "users": [
+    "composer",
+    "reviewer"
+   ],
+   "frequency": "sometimes",
+   "task": "review",
+   "primary": false,
+   "current": "Compare candidates > Revision requests",
+   "home": {
+    "type": "contextual",
+    "target": "review/compare"
+   },
+   "panels_group": "review_compare",
+   "routes": [],
+   "keys": "Ctrl+4, then Compare",
+   "help": "Ask the AI to revise a candidate. Sending again asks first and needs consent.",
+   "moved_by": "MG-600",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "tab:dockCompare/ranking",
+   "kind": "tab",
+   "shells": [
+    "studio2"
+   ],
+   "name": "Ranking",
+   "purpose": "Rank variants of a task.",
+   "users": [
+    "composer",
+    "reviewer"
+   ],
+   "frequency": "sometimes",
+   "task": "review",
+   "primary": false,
+   "current": "Compare candidates > Ranking",
+   "home": {
+    "type": "contextual",
+    "target": "review/compare"
+   },
+   "panels_group": "review_compare",
+   "routes": [],
+   "keys": "Ctrl+4, then Compare",
+   "help": "Put variants of one task in order, best first.",
+   "moved_by": "MG-600",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "tab:dockRoles/catalog",
+   "kind": "tab",
+   "shells": [
+    "studio2"
+   ],
+   "name": "Role catalogue",
+   "purpose": "The 20 role profiles and what each does.",
+   "users": [
+    "composer",
+    "reviewer",
+    "developer"
+   ],
+   "frequency": "sometimes",
+   "task": "create",
+   "primary": false,
+   "current": "Panels tab > AI roles (Ctrl+Tab); View > Panels mirror (MG-597)",
+   "home": {
+    "type": "panels",
+    "target": "ai_roles"
+   },
+   "panels_group": "ai_roles",
+   "routes": [
+    "View > Roles > Role catalogue"
+   ],
+   "keys": "Ctrl+Tab, then AI roles",
+   "help": "The AI roles and what each one is for.",
+   "moved_by": "MG-597",
+   "covers": [
+    "action:actionShowRoleCatalog"
+   ],
+   "reachable_today": true
+  },
+  {
+   "id": "tab:dockRoles/cards",
+   "kind": "tab",
+   "shells": [
+    "studio2"
+   ],
+   "name": "Task cards",
+   "purpose": "Task cards per role.",
+   "users": [
+    "composer",
+    "reviewer",
+    "developer"
+   ],
+   "frequency": "sometimes",
+   "task": "create",
+   "primary": false,
+   "current": "Panels tab > AI roles (Ctrl+Tab); View > Panels mirror (MG-597)",
+   "home": {
+    "type": "panels",
+    "target": "ai_roles"
+   },
+   "panels_group": "ai_roles",
+   "routes": [
+    "View > Roles > Task cards"
+   ],
+   "keys": "Ctrl+Tab, then AI roles",
+   "help": "One card per AI task: role, region and state.",
+   "moved_by": "MG-597",
+   "covers": [
+    "action:actionShowRoleTaskCards"
+   ],
+   "reachable_today": true
+  },
+  {
+   "id": "tab:dockRoles/progress",
+   "kind": "tab",
+   "shells": [
+    "studio2"
+   ],
+   "name": "Progress map",
+   "purpose": "Track by section map of task states.",
+   "users": [
+    "composer",
+    "reviewer",
+    "developer"
+   ],
+   "frequency": "sometimes",
+   "task": "create",
+   "primary": false,
+   "current": "Roles > Progress map",
+   "home": {
+    "type": "contextual",
+    "target": "create/progress"
+   },
+   "panels_group": "ai_roles",
+   "routes": [
+    "View > Roles > Progress map"
+   ],
+   "keys": "Ctrl+Tab, then AI roles",
+   "help": "Which part of the song each task works on and its real state. No invented progress.",
+   "moved_by": "MG-595",
+   "covers": [
+    "action:actionShowProgressMap"
+   ],
+   "reachable_today": true
+  },
+  {
+   "id": "tab:dockRoles/filters",
+   "kind": "tab",
+   "shells": [
+    "studio2"
+   ],
+   "name": "Filters",
+   "purpose": "Filter tasks by role, state and region.",
+   "users": [
+    "composer",
+    "reviewer",
+    "developer"
+   ],
+   "frequency": "sometimes",
+   "task": "create",
+   "primary": false,
+   "current": "Panels tab > AI roles (Ctrl+Tab); View > Panels mirror (MG-597)",
+   "home": {
+    "type": "panels",
+    "target": "ai_roles"
+   },
+   "panels_group": "ai_roles",
+   "routes": [
+    "View > Roles > Filters"
+   ],
+   "keys": "Ctrl+Tab, then AI roles",
+   "help": "Narrow the task lists by role, state or part of the song.",
+   "moved_by": "MG-597",
+   "covers": [
+    "action:actionShowRoleFilters"
+   ],
+   "reachable_today": true
+  },
+  {
+   "id": "tab:dockRoles/settings",
+   "kind": "tab",
+   "shells": [
+    "studio2"
+   ],
+   "name": "Role settings",
+   "purpose": "Provider, budgets and the musical tools switch per role (MG-611).",
+   "users": [
+    "composer",
+    "reviewer",
+    "developer"
+   ],
+   "frequency": "sometimes",
+   "task": "create",
+   "primary": false,
+   "current": "Roles > Role settings",
+   "home": {
+    "type": "settings",
+    "target": "ai"
+   },
+   "panels_group": "ai_roles",
+   "routes": [
+    "View > Roles > Role settings"
+   ],
+   "keys": "Ctrl+Tab, then AI roles",
+   "help": "Choose which provider each role uses and whether it may use musical tools (about 2x the cost). A cloud provider needs your consent first.",
+   "moved_by": "MG-601",
+   "covers": [
+    "action:actionShowRoleSettings"
+   ],
+   "reachable_today": true
+  },
+  {
+   "id": "tab:dockRoles/coverage",
+   "kind": "tab",
+   "shells": [
+    "studio2"
+   ],
+   "name": "Review coverage",
+   "purpose": "Which parts of the song were reviewed.",
+   "users": [
+    "composer",
+    "reviewer",
+    "developer"
+   ],
+   "frequency": "sometimes",
+   "task": "review",
+   "primary": false,
+   "current": "Roles > Review coverage",
+   "home": {
+    "type": "contextual",
+    "target": "review/coverage"
+   },
+   "panels_group": "ai_roles",
+   "routes": [
+    "View > Roles > Review coverage"
+   ],
+   "keys": "Ctrl+Tab, then AI roles",
+   "help": "Which parts of the song have been reviewed and which have not.",
+   "moved_by": "MG-600",
+   "covers": [
+    "action:actionShowReviewCoverage"
+   ],
+   "reachable_today": true
+  },
+  {
+   "id": "tab:dockRoles/queue",
+   "kind": "tab",
+   "shells": [
+    "studio2"
+   ],
+   "name": "Queue",
+   "purpose": "Queued tasks of the session; reorder, hold.",
+   "users": [
+    "composer",
+    "reviewer",
+    "developer"
+   ],
+   "frequency": "sometimes",
+   "task": "create",
+   "primary": false,
+   "current": "Roles > Queue",
+   "home": {
+    "type": "contextual",
+    "target": "create/progress"
+   },
+   "panels_group": "ai_roles",
+   "routes": [
+    "View > Roles > Queue"
+   ],
+   "keys": "Ctrl+Tab, then AI roles",
+   "help": "Tasks waiting to run. Hold or reorder them.",
+   "moved_by": "MG-595",
+   "covers": [
+    "action:actionShowRoleQueue"
+   ],
+   "reachable_today": true
+  },
+  {
+   "id": "tab:dockRoles/findings",
+   "kind": "tab",
+   "shells": [
+    "studio2"
+   ],
+   "name": "Findings",
+   "purpose": "Findings of review roles.",
+   "users": [
+    "composer",
+    "reviewer",
+    "developer"
+   ],
+   "frequency": "sometimes",
+   "task": "review",
+   "primary": false,
+   "current": "Roles > Findings",
+   "home": {
+    "type": "contextual",
+    "target": "review/findings"
+   },
+   "panels_group": "ai_roles",
+   "routes": [
+    "View > Roles > Findings"
+   ],
+   "keys": "Ctrl+Tab, then AI roles",
+   "help": "What the reviewing roles found, linked to bars.",
+   "moved_by": "MG-600",
+   "covers": [
+    "action:actionShowRoleFindings"
+   ],
+   "reachable_today": true
+  },
+  {
+   "id": "tab:dockRoles/handoffs",
+   "kind": "tab",
+   "shells": [
+    "studio2"
+   ],
+   "name": "Hand-offs",
+   "purpose": "Hand-offs between roles and providers.",
+   "users": [
+    "composer",
+    "reviewer",
+    "developer"
+   ],
+   "frequency": "sometimes",
+   "task": "create",
+   "primary": false,
+   "current": "Panels tab > AI roles (Ctrl+Tab); View > Panels mirror (MG-597)",
+   "home": {
+    "type": "panels",
+    "target": "ai_roles"
+   },
+   "panels_group": "ai_roles",
+   "routes": [
+    "View > Roles > Hand-offs"
+   ],
+   "keys": "Ctrl+Tab, then AI roles",
+   "help": "When work moved from one role or provider to another, and why.",
+   "moved_by": "MG-597",
+   "covers": [
+    "action:actionShowRoleHandoffs"
+   ],
+   "reachable_today": true
+  },
+  {
+   "id": "tab:dockRoles/conflicts",
+   "kind": "tab",
+   "shells": [
+    "studio2"
+   ],
+   "name": "Conflicts",
+   "purpose": "Overlapping task changes to resolve.",
+   "users": [
+    "composer",
+    "reviewer",
+    "developer"
+   ],
+   "frequency": "sometimes",
+   "task": "review",
+   "primary": false,
+   "current": "Roles > Conflicts",
+   "home": {
+    "type": "contextual",
+    "target": "review/conflicts"
+   },
+   "panels_group": "ai_roles",
+   "routes": [
+    "View > Roles > Conflicts"
+   ],
+   "keys": "Ctrl+Tab, then AI roles",
+   "help": "Tasks whose changes overlap. Choose which one to keep.",
+   "moved_by": "MG-600",
+   "covers": [
+    "action:actionShowRoleConflicts"
+   ],
+   "reachable_today": true
+  },
+  {
+   "id": "tab:dockRoles/results",
+   "kind": "tab",
+   "shells": [
+    "studio2"
+   ],
+   "name": "Results",
+   "purpose": "Result summary of the session.",
+   "users": [
+    "composer",
+    "reviewer",
+    "developer"
+   ],
+   "frequency": "sometimes",
+   "task": "review",
+   "primary": false,
+   "current": "Roles > Results",
+   "home": {
+    "type": "contextual",
+    "target": "review/results"
+   },
+   "panels_group": "ai_roles",
+   "routes": [
+    "View > Roles > Results"
+   ],
+   "keys": "Ctrl+Tab, then AI roles",
+   "help": "A summary of what the session produced.",
+   "moved_by": "MG-600",
+   "covers": [
+    "action:actionShowRoleResults"
+   ],
+   "reachable_today": true
+  },
+  {
+   "id": "tab:dockRoles/stages",
+   "kind": "tab",
+   "shells": [
+    "studio2"
+   ],
+   "name": "Stage history",
+   "purpose": "Stages the session went through.",
+   "users": [
+    "composer",
+    "reviewer",
+    "developer"
+   ],
+   "frequency": "sometimes",
+   "task": "create",
+   "primary": false,
+   "current": "Panels tab > AI roles (Ctrl+Tab); View > Panels mirror (MG-597)",
+   "home": {
+    "type": "panels",
+    "target": "ai_roles"
+   },
+   "panels_group": "ai_roles",
+   "routes": [
+    "View > Roles > Stage history"
+   ],
+   "keys": "Ctrl+Tab, then AI roles",
+   "help": "The stages of the session in order, with times.",
+   "moved_by": "MG-597",
+   "covers": [
+    "action:actionShowStageHistory"
+   ],
+   "reachable_today": true
+  },
+  {
+   "id": "panel:RegionLockPanel",
+   "kind": "panel",
+   "shells": [
+    "studio2"
+   ],
+   "name": "Region locks",
+   "purpose": "List, add and remove locks over bars, tracks, chords or notes, with a reason.",
+   "users": [
+    "composer",
+    "producer"
+   ],
+   "frequency": "sometimes",
+   "task": "edit",
+   "primary": false,
+   "current": "Hosted in its own panel on the Edit page, right (professional level), tabbed with Chords (MG-596)",
+   "home": {
+    "type": "contextual",
+    "target": "edit/right"
+   },
+   "panels_group": "edit",
+   "routes": [],
+   "keys": "Select bars, then Lock",
+   "help": "Protect bars, tracks, chords or notes from changes, with a reason. Only you can add or remove a lock.",
+   "moved_by": "MG-596",
+   "covers": [
+    "dock:dockRegionLocks"
+   ],
+   "reachable_today": true
+  },
+  {
+   "id": "panel:ArrangementTemplatePanel",
+   "kind": "panel",
+   "shells": [
+    "studio2"
+   ],
+   "name": "Arrangement templates",
+   "purpose": "Preview the song in another template and make an alternative.",
+   "users": [
+    "composer",
+    "producer"
+   ],
+   "frequency": "rare",
+   "task": "arrange",
+   "primary": false,
+   "current": "Hosted in its own panel on the Arrange page, right (professional level), tabbed with Section inspector (MG-596)",
+   "home": {
+    "type": "contextual",
+    "target": "arrange/templates"
+   },
+   "panels_group": "arrange_sound",
+   "routes": [],
+   "keys": "Ctrl+3, then Templates",
+   "help": "Try the song in another arrangement template and keep it as an alternative. The song itself is not changed.",
+   "moved_by": "MG-596",
+   "covers": [
+    "dock:dockArrangementTemplates"
+   ],
+   "reachable_today": true
+  },
+  {
+   "id": "panel:TimelineComparePanel",
+   "kind": "panel",
+   "shells": [
+    "studio2"
+   ],
+   "name": "Timeline comparison",
+   "purpose": "Two versions on the timeline, side by side or overlaid.",
+   "users": [
+    "composer",
+    "reviewer"
+   ],
+   "frequency": "rare",
+   "task": "review",
+   "primary": false,
+   "current": "Review > History, Timeline comparison view (MG-600 hub on the MG-596 Review page)",
+   "home": {
+    "type": "contextual",
+    "target": "review/history"
+   },
+   "panels_group": "review_compare",
+   "routes": [],
+   "keys": "Ctrl+4, then History, Compare versions",
+   "help": "Compare two versions of the song on the timeline, side by side or overlaid.",
+   "moved_by": "MG-600",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "panel:AgentOverlayPanel",
+   "kind": "panel",
+   "shells": [
+    "studio2"
+   ],
+   "name": "AI work overlay",
+   "purpose": "Track by section grid of stored AI work.",
+   "users": [
+    "composer",
+    "reviewer"
+   ],
+   "frequency": "sometimes",
+   "task": "review",
+   "primary": false,
+   "current": "Hosted in its own panel on the Arrange page, bottom (professional level) (MG-596)",
+   "home": {
+    "type": "contextual",
+    "target": "arrange/timeline overlay"
+   },
+   "panels_group": "ai_roles",
+   "routes": [],
+   "keys": "Ctrl+3, then the overlay switch",
+   "help": "Which tasks, proposals and candidates touch each part of the song, with exact note counts.",
+   "moved_by": "MG-595",
+   "covers": [
+    "dock:dockAgentOverlay"
+   ],
+   "reachable_today": true
+  },
+  {
+   "id": "menu:File",
+   "kind": "menu",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "File menu",
+   "purpose": "Songs, saving, export, backups and quitting.",
+   "users": [
+    "new_user",
+    "composer",
+    "producer",
+    "reviewer"
+   ],
+   "frequency": "sometimes",
+   "task": "navigate",
+   "primary": false,
+   "current": "Menu bar",
+   "home": {
+    "type": "contextual",
+    "target": "header/menu bar"
+   },
+   "panels_group": null,
+   "routes": [],
+   "keys": "Alt+F",
+   "help": "New, open, save, export and back up songs.",
+   "moved_by": "MG-596",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "menu:Edit",
+   "kind": "menu",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Edit menu",
+   "purpose": "Undo, redo, save recovery, branches and versions.",
+   "users": [
+    "new_user",
+    "composer",
+    "producer",
+    "reviewer"
+   ],
+   "frequency": "sometimes",
+   "task": "navigate",
+   "primary": false,
+   "current": "Menu bar",
+   "home": {
+    "type": "contextual",
+    "target": "header/menu bar"
+   },
+   "panels_group": null,
+   "routes": [],
+   "keys": "Alt+E",
+   "help": "Undo and redo, versions and branches.",
+   "moved_by": "MG-596",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "menu:Generate",
+   "kind": "menu",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Generate menu",
+   "purpose": "Compose, regenerate a selection, make variations.",
+   "users": [
+    "new_user",
+    "composer",
+    "producer",
+    "reviewer"
+   ],
+   "frequency": "sometimes",
+   "task": "navigate",
+   "primary": false,
+   "current": "Menu bar",
+   "home": {
+    "type": "contextual",
+    "target": "header/menu bar"
+   },
+   "panels_group": null,
+   "routes": [],
+   "keys": "Alt+G",
+   "help": "Create music: compose, regenerate the selection, make variations.",
+   "moved_by": "MG-596",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "menu:Tools",
+   "kind": "menu",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Tools menu",
+   "purpose": "Extensions, transcripts, storage, command palette, shortcuts.",
+   "users": [
+    "new_user",
+    "composer",
+    "producer",
+    "reviewer"
+   ],
+   "frequency": "sometimes",
+   "task": "navigate",
+   "primary": false,
+   "current": "Menu bar",
+   "home": {
+    "type": "contextual",
+    "target": "header/menu bar"
+   },
+   "panels_group": null,
+   "routes": [],
+   "keys": "Alt+T",
+   "help": "Extensions, storage clean-up, the command palette and key settings.",
+   "moved_by": "MG-601",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "menu:Transport",
+   "kind": "menu",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Transport menu",
+   "purpose": "Playback, recording and MIDI devices.",
+   "users": [
+    "new_user",
+    "composer",
+    "producer",
+    "reviewer"
+   ],
+   "frequency": "sometimes",
+   "task": "navigate",
+   "primary": false,
+   "current": "Menu bar",
+   "home": {
+    "type": "contextual",
+    "target": "header/menu bar"
+   },
+   "panels_group": null,
+   "routes": [],
+   "keys": "Alt+N",
+   "help": "Play, stop, move by bars, record and choose MIDI devices.",
+   "moved_by": "MG-596",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "menu:View",
+   "kind": "menu",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "View menu",
+   "purpose": "Pages, themes, text size, layout, panel areas, extra windows.",
+   "users": [
+    "new_user",
+    "composer",
+    "producer",
+    "reviewer"
+   ],
+   "frequency": "sometimes",
+   "task": "navigate",
+   "primary": false,
+   "current": "Menu bar",
+   "home": {
+    "type": "contextual",
+    "target": "header/menu bar"
+   },
+   "panels_group": null,
+   "routes": [],
+   "keys": "Alt+V",
+   "help": "Pages, layout and extra windows. Every panel is also in the Panels tab.",
+   "moved_by": "MG-596",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "menu:Help",
+   "kind": "menu",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Help menu",
+   "purpose": "Keyboard reference and About.",
+   "users": [
+    "new_user",
+    "composer",
+    "producer",
+    "reviewer"
+   ],
+   "frequency": "sometimes",
+   "task": "navigate",
+   "primary": false,
+   "current": "Menu bar",
+   "home": {
+    "type": "contextual",
+    "target": "header/menu bar"
+   },
+   "panels_group": null,
+   "routes": [],
+   "keys": "Alt+H",
+   "help": "The keyboard reference and information about MidiGenesis.",
+   "moved_by": "MG-604",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "menu:View/Panels",
+   "kind": "menu",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "View > Panels submenu",
+   "purpose": "Lists panels to show.",
+   "users": [
+    "new_user",
+    "composer",
+    "producer",
+    "reviewer"
+   ],
+   "frequency": "sometimes",
+   "task": "navigate",
+   "primary": false,
+   "current": "Mirror only: every panel is placed on its page (MG-596) and anchored in the Panels tab (MG-597, Ctrl+Tab); the submenu still opens them on their page",
+   "home": {
+    "type": "retire",
+    "target": "Panels tab (Ctrl+Tab)",
+    "reason": "the owner asked that no feature hide behind View > Panels; every panel is anchored in the Panels tab and placed on its page"
+   },
+   "panels_group": null,
+   "routes": [],
+   "keys": "Alt+V, P",
+   "help": "",
+   "moved_by": "MG-597",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "menu:View/Text size",
+   "kind": "menu",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "View > Text size submenu",
+   "purpose": "Text scale 100 to 225 percent or follow Windows.",
+   "users": [
+    "new_user",
+    "composer",
+    "producer",
+    "reviewer"
+   ],
+   "frequency": "sometimes",
+   "task": "navigate",
+   "primary": false,
+   "current": "Menu bar",
+   "home": {
+    "type": "settings",
+    "target": "appearance"
+   },
+   "panels_group": null,
+   "routes": [],
+   "keys": "Alt+V, Z",
+   "help": "Make all text larger or smaller, or follow the Windows setting.",
+   "moved_by": "MG-601",
+   "covers": [
+    "action:actionTextSizeFollowSystem",
+    "action:actionTextSize100",
+    "action:actionTextSize125",
+    "action:actionTextSize150",
+    "action:actionTextSize175",
+    "action:actionTextSize200",
+    "action:actionTextSize225"
+   ],
+   "reachable_today": true
+  },
+  {
+   "id": "menu:View/Undocked views",
+   "kind": "menu",
+   "shells": [
+    "studio2"
+   ],
+   "name": "View > Undocked views submenu",
+   "purpose": "Open the editor or analysis in its own window.",
+   "users": [
+    "new_user",
+    "composer",
+    "producer",
+    "reviewer"
+   ],
+   "frequency": "sometimes",
+   "task": "navigate",
+   "primary": false,
+   "current": "Menu bar",
+   "home": {
+    "type": "contextual",
+    "target": "header/menu bar"
+   },
+   "panels_group": null,
+   "routes": [],
+   "keys": "Alt+V, U",
+   "help": "Open a second window on the same song, for a second monitor.",
+   "moved_by": "MG-596",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "menu:View/Panel areas",
+   "kind": "menu",
+   "shells": [
+    "studio2"
+   ],
+   "name": "View > Panel areas submenu",
+   "purpose": "Fold left, right or bottom panels; focus on editor.",
+   "users": [
+    "new_user",
+    "composer",
+    "producer",
+    "reviewer"
+   ],
+   "frequency": "sometimes",
+   "task": "navigate",
+   "primary": false,
+   "current": "Menu bar",
+   "home": {
+    "type": "contextual",
+    "target": "header/menu bar"
+   },
+   "panels_group": null,
+   "routes": [],
+   "keys": "Alt+V, N",
+   "help": "Fold panel areas away to give the editor more room, and bring them back.",
+   "moved_by": "MG-596",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "action:actionNew",
+   "kind": "action",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "New",
+   "purpose": "Start an empty song.",
+   "users": [
+    "new_user",
+    "composer"
+   ],
+   "frequency": "sometimes",
+   "task": "create",
+   "primary": true,
+   "current": "File > New",
+   "home": {
+    "type": "contextual",
+    "target": "start/compose offline"
+   },
+   "panels_group": null,
+   "routes": [
+    "File > New"
+   ],
+   "keys": "Ctrl+N",
+   "help": "Start an empty song without AI.",
+   "moved_by": "MG-586",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "action:actionNewSong",
+   "kind": "action",
+   "shells": [
+    "studio2"
+   ],
+   "name": "New song wizard",
+   "purpose": "Create a song workspace in a few steps, saved before anything is generated.",
+   "users": [
+    "new_user",
+    "composer"
+   ],
+   "frequency": "sometimes",
+   "task": "create",
+   "primary": true,
+   "current": "File > New song...",
+   "home": {
+    "type": "contextual",
+    "target": "start/compose offline"
+   },
+   "panels_group": null,
+   "routes": [
+    "File > New song..."
+   ],
+   "keys": "Alt+F, W",
+   "help": "Create a new song in a few steps. It is saved before anything is generated; offline unless you choose AI.",
+   "moved_by": "MG-586",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "action:actionStartScreen",
+   "kind": "action",
+   "shells": [
+    "studio2"
+   ],
+   "name": "Start screen",
+   "purpose": "Open the start screen again: compose with AI, compose offline or open a recent song.",
+   "users": [
+    "new_user",
+    "composer"
+   ],
+   "frequency": "sometimes",
+   "task": "create",
+   "primary": false,
+   "current": "File > Start screen...",
+   "home": {
+    "type": "contextual",
+    "target": "start/screen"
+   },
+   "panels_group": null,
+   "routes": [
+    "File > Start screen..."
+   ],
+   "keys": "Alt+F, R",
+   "help": "Show the start screen again to compose with AI, compose offline or open a recent song.",
+   "moved_by": "MG-586",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "action:actionOpen",
+   "kind": "action",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Open",
+   "purpose": "Open a song file or workspace.",
+   "users": [
+    "new_user",
+    "composer"
+   ],
+   "frequency": "every_session",
+   "task": "song",
+   "primary": true,
+   "current": "File > Open...",
+   "home": {
+    "type": "contextual",
+    "target": "start/open"
+   },
+   "panels_group": null,
+   "routes": [
+    "File > Open..."
+   ],
+   "keys": "Ctrl+O",
+   "help": "Open a song you saved before.",
+   "moved_by": "MG-586",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "action:actionSave",
+   "kind": "action",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Save",
+   "purpose": "Save the song.",
+   "users": [
+    "new_user",
+    "composer"
+   ],
+   "frequency": "every_session",
+   "task": "song",
+   "primary": true,
+   "current": "File > Save",
+   "home": {
+    "type": "contextual",
+    "target": "header/save state"
+   },
+   "panels_group": null,
+   "routes": [
+    "File > Save"
+   ],
+   "keys": "Ctrl+S",
+   "help": "Save the song. In a song workspace every change is already saved as a version.",
+   "moved_by": "MG-596",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "action:actionExportAssistant",
+   "kind": "action",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Guided export",
+   "purpose": "Choose song MIDI, track MIDI, stem metadata and audio previews; see every file first.",
+   "users": [
+    "new_user",
+    "composer",
+    "producer"
+   ],
+   "frequency": "sometimes",
+   "task": "song",
+   "primary": true,
+   "current": "File > Guided export...",
+   "home": {
+    "type": "contextual",
+    "target": "header/song menu"
+   },
+   "panels_group": null,
+   "routes": [
+    "File > Guided export..."
+   ],
+   "keys": "Alt+F, G",
+   "help": "Export MIDI files and audio previews. You see every file before anything is written.",
+   "moved_by": "MG-596",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "action:actionExportProductionMidi",
+   "kind": "action",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Export production MIDI",
+   "purpose": "Write song and per-track MIDI with stem metadata directly.",
+   "users": [
+    "producer"
+   ],
+   "frequency": "rare",
+   "task": "song",
+   "primary": false,
+   "current": "File > Export production MIDI...",
+   "home": {
+    "type": "palette",
+    "target": "-"
+   },
+   "panels_group": null,
+   "routes": [
+    "File > Export production MIDI..."
+   ],
+   "keys": "Alt+F, P",
+   "help": "Write the song and one MIDI file per track with stem notes, without the guided steps.",
+   "moved_by": "MG-598",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "action:actionExportBundle",
+   "kind": "action",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Export bundle",
+   "purpose": "Write the full production bundle.",
+   "users": [
+    "producer",
+    "developer"
+   ],
+   "frequency": "rare",
+   "task": "song",
+   "primary": false,
+   "current": "File > Export bundle...",
+   "home": {
+    "type": "palette",
+    "target": "-"
+   },
+   "panels_group": null,
+   "routes": [
+    "File > Export bundle..."
+   ],
+   "keys": "Alt+F, B",
+   "help": "Write the full production bundle for a DAW and for reproducing the song.",
+   "moved_by": "MG-598",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "action:actionBackupNow",
+   "kind": "action",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Back up now",
+   "purpose": "Write a verified copy of the song history.",
+   "users": [
+    "composer"
+   ],
+   "frequency": "rare",
+   "task": "song",
+   "primary": false,
+   "current": "File > Back Up Now",
+   "home": {
+    "type": "contextual",
+    "target": "review/history"
+   },
+   "panels_group": null,
+   "routes": [
+    "File > Back Up Now"
+   ],
+   "keys": "Alt+F, K",
+   "help": "Write a checked copy of the whole song history to its backup folder.",
+   "moved_by": "MG-600",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "action:actionBackupNamed",
+   "kind": "action",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Create named backup",
+   "purpose": "Keep a named backup that is never removed automatically.",
+   "users": [
+    "composer"
+   ],
+   "frequency": "rare",
+   "task": "song",
+   "primary": false,
+   "current": "File > Create Named Backup...",
+   "home": {
+    "type": "contextual",
+    "target": "review/history"
+   },
+   "panels_group": null,
+   "routes": [
+    "File > Create Named Backup..."
+   ],
+   "keys": "Alt+F, M",
+   "help": "Keep a named backup that is never removed automatically.",
+   "moved_by": "MG-600",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "action:actionRestoreBackup",
+   "kind": "action",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Restore backup as new workspace",
+   "purpose": "Check a backup and restore it into a new song workspace.",
+   "users": [
+    "composer"
+   ],
+   "frequency": "rare",
+   "task": "song",
+   "primary": false,
+   "current": "File > Restore Backup as New Workspace...",
+   "home": {
+    "type": "contextual",
+    "target": "start/open"
+   },
+   "panels_group": null,
+   "routes": [
+    "File > Restore Backup as New Workspace..."
+   ],
+   "keys": "Alt+F, R",
+   "help": "Check a backup completely and restore it as a new song. The original stays untouched.",
+   "moved_by": "MG-586",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "action:actionExportArchive",
+   "kind": "action",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Export portable archive",
+   "purpose": "Save the whole song with history as one verified file.",
+   "users": [
+    "composer",
+    "producer"
+   ],
+   "frequency": "rare",
+   "task": "song",
+   "primary": false,
+   "current": "File > Export Portable Archive...",
+   "home": {
+    "type": "contextual",
+    "target": "header/song menu"
+   },
+   "panels_group": null,
+   "routes": [
+    "File > Export Portable Archive..."
+   ],
+   "keys": "Alt+F, A",
+   "help": "Save the whole song with its history as one checked file to move or share.",
+   "moved_by": "MG-596",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "action:actionImportArchive",
+   "kind": "action",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Import portable archive",
+   "purpose": "Check an archive and import it as a new song workspace.",
+   "users": [
+    "composer",
+    "producer"
+   ],
+   "frequency": "rare",
+   "task": "song",
+   "primary": false,
+   "current": "File > Import Portable Archive as New Workspace...",
+   "home": {
+    "type": "contextual",
+    "target": "start/open"
+   },
+   "panels_group": null,
+   "routes": [
+    "File > Import Portable Archive as New Workspace..."
+   ],
+   "keys": "Alt+F, I",
+   "help": "Check a portable archive and open it as a new song.",
+   "moved_by": "MG-586",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "action:actionBackupStatus",
+   "kind": "action",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Backup status",
+   "purpose": "Show when the song was last backed up.",
+   "users": [
+    "composer"
+   ],
+   "frequency": "rare",
+   "task": "song",
+   "primary": false,
+   "current": "File > Backup Status...",
+   "home": {
+    "type": "contextual",
+    "target": "review/history"
+   },
+   "panels_group": null,
+   "routes": [
+    "File > Backup Status..."
+   ],
+   "keys": "Alt+F, S",
+   "help": "When the song was last backed up and where.",
+   "moved_by": "MG-600",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "action:actionQuit",
+   "kind": "action",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Quit",
+   "purpose": "Close the studio.",
+   "users": [
+    "new_user",
+    "composer",
+    "producer",
+    "reviewer"
+   ],
+   "frequency": "every_session",
+   "task": "song",
+   "primary": false,
+   "current": "File > Quit",
+   "home": {
+    "type": "contextual",
+    "target": "header/menu bar"
+   },
+   "panels_group": null,
+   "routes": [
+    "File > Quit"
+   ],
+   "keys": "Ctrl+Q",
+   "help": "Close the studio. Unsaved changes are offered for saving first.",
+   "moved_by": "MG-596",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "action:actionUndo",
+   "kind": "action",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Undo",
+   "purpose": "Undo the last change.",
+   "users": [
+    "new_user",
+    "composer",
+    "producer"
+   ],
+   "frequency": "every_session",
+   "task": "edit",
+   "primary": true,
+   "current": "Edit > Undo",
+   "home": {
+    "type": "contextual",
+    "target": "header/undo and redo"
+   },
+   "panels_group": null,
+   "routes": [
+    "Edit > Undo"
+   ],
+   "keys": "Ctrl+Z",
+   "help": "Undo the last change.",
+   "moved_by": "MG-596",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "action:actionRedo",
+   "kind": "action",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Redo",
+   "purpose": "Redo the change undone last.",
+   "users": [
+    "new_user",
+    "composer",
+    "producer"
+   ],
+   "frequency": "every_session",
+   "task": "edit",
+   "primary": true,
+   "current": "Edit > Redo",
+   "home": {
+    "type": "contextual",
+    "target": "header/undo and redo"
+   },
+   "panels_group": null,
+   "routes": [
+    "Edit > Redo"
+   ],
+   "keys": "Ctrl+Y",
+   "help": "Bring back the change you undid.",
+   "moved_by": "MG-596",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "action:actionRetrySave",
+   "kind": "action",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Retry save",
+   "purpose": "Try saving again after a failure.",
+   "users": [
+    "new_user",
+    "composer"
+   ],
+   "frequency": "rare",
+   "task": "song",
+   "primary": true,
+   "current": "Edit > Retry save",
+   "home": {
+    "type": "contextual",
+    "target": "header/save state"
+   },
+   "panels_group": null,
+   "routes": [
+    "Edit > Retry save"
+   ],
+   "keys": "Alt+E, R",
+   "help": "Try to save again after a save failed. Your work is kept meanwhile.",
+   "moved_by": "MG-596",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "action:actionSaveRecoveryCopy",
+   "kind": "action",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Save recovery copy",
+   "purpose": "Write the music shown now to a new project file elsewhere.",
+   "users": [
+    "new_user",
+    "composer"
+   ],
+   "frequency": "rare",
+   "task": "song",
+   "primary": false,
+   "current": "Edit > Save Recovery Copy...",
+   "home": {
+    "type": "contextual",
+    "target": "header/save state"
+   },
+   "panels_group": null,
+   "routes": [
+    "Edit > Save Recovery Copy..."
+   ],
+   "keys": "Alt+E, C",
+   "help": "Save what you see now to a new file in another folder, when normal saving fails.",
+   "moved_by": "MG-596",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "action:actionSwitchBranch",
+   "kind": "action",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Switch branch",
+   "purpose": "Show another branch of the song.",
+   "users": [
+    "composer",
+    "producer"
+   ],
+   "frequency": "rare",
+   "task": "review",
+   "primary": false,
+   "current": "Edit > Switch branch...",
+   "home": {
+    "type": "contextual",
+    "target": "review/history"
+   },
+   "panels_group": null,
+   "routes": [
+    "Edit > Switch branch..."
+   ],
+   "keys": "Ctrl+Alt+B",
+   "help": "Show another branch of the song, such as an AI draft.",
+   "moved_by": "MG-600",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "action:actionRestoreVersion",
+   "kind": "action",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Restore version",
+   "purpose": "Restore an older version as a new revision.",
+   "users": [
+    "composer",
+    "producer"
+   ],
+   "frequency": "sometimes",
+   "task": "review",
+   "primary": false,
+   "current": "Edit > Restore version...",
+   "home": {
+    "type": "contextual",
+    "target": "review/history"
+   },
+   "panels_group": null,
+   "routes": [
+    "Edit > Restore version..."
+   ],
+   "keys": "Alt+E, V",
+   "help": "Bring back an older version as a new version. Nothing is deleted.",
+   "moved_by": "MG-600",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "action:actionMergeFromBranch",
+   "kind": "action",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Merge from branch",
+   "purpose": "Take part of another branch into this one.",
+   "users": [
+    "composer",
+    "producer"
+   ],
+   "frequency": "rare",
+   "task": "review",
+   "primary": false,
+   "current": "Edit > Merge from branch...",
+   "home": {
+    "type": "contextual",
+    "target": "review/history"
+   },
+   "panels_group": null,
+   "routes": [
+    "Edit > Merge from branch..."
+   ],
+   "keys": "Alt+E, M",
+   "help": "Take some tracks or bars from another branch into this one.",
+   "moved_by": "MG-600",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "action:actionPromoteCandidate",
+   "kind": "action",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Promote candidate",
+   "purpose": "Make a stored candidate a version of the song.",
+   "users": [
+    "composer",
+    "reviewer"
+   ],
+   "frequency": "sometimes",
+   "task": "review",
+   "primary": false,
+   "current": "Edit > Promote candidate...",
+   "home": {
+    "type": "contextual",
+    "target": "review/compare"
+   },
+   "panels_group": null,
+   "routes": [
+    "Edit > Promote candidate..."
+   ],
+   "keys": "Alt+E, P",
+   "help": "Make a candidate you compared part of the song, as one new version.",
+   "moved_by": "MG-600",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "action:actionCandidateDecisions",
+   "kind": "action",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Candidate decisions",
+   "purpose": "List decisions taken on candidates.",
+   "users": [
+    "composer",
+    "reviewer"
+   ],
+   "frequency": "rare",
+   "task": "review",
+   "primary": false,
+   "current": "Edit > Candidate decisions...",
+   "home": {
+    "type": "contextual",
+    "target": "review/compare"
+   },
+   "panels_group": null,
+   "routes": [
+    "Edit > Candidate decisions..."
+   ],
+   "keys": "Alt+E, D",
+   "help": "Decisions you took on candidates, with reasons.",
+   "moved_by": "MG-600",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "action:actionSearchHistory",
+   "kind": "action",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Search history",
+   "purpose": "Search versions and decisions.",
+   "users": [
+    "composer",
+    "reviewer"
+   ],
+   "frequency": "rare",
+   "task": "review",
+   "primary": false,
+   "current": "Edit > Search history...",
+   "home": {
+    "type": "contextual",
+    "target": "review/history"
+   },
+   "panels_group": null,
+   "routes": [
+    "Edit > Search history..."
+   ],
+   "keys": "Ctrl+Alt+H",
+   "help": "Search the song history by words, role or date.",
+   "moved_by": "MG-600",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "action:actionCompose",
+   "kind": "action",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Compose (all options)",
+   "purpose": "Composition wizard with every setting, including planning with a configured model.",
+   "users": [
+    "composer",
+    "producer"
+   ],
+   "frequency": "sometimes",
+   "task": "create",
+   "primary": false,
+   "current": "Generate > Compose...",
+   "home": {
+    "type": "contextual",
+    "target": "create/more options"
+   },
+   "panels_group": null,
+   "routes": [
+    "Generate > Compose..."
+   ],
+   "keys": "Ctrl+G",
+   "help": "Compose with every setting: genre, key, tempo, instruments, seed, and planning with a model you set up.",
+   "moved_by": "MG-592",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "action:actionRegenerate",
+   "kind": "action",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Regenerate selection",
+   "purpose": "Regenerate the selected bars or track.",
+   "users": [
+    "composer",
+    "producer"
+   ],
+   "frequency": "sometimes",
+   "task": "edit",
+   "primary": false,
+   "current": "Generate > Regenerate selection",
+   "home": {
+    "type": "contextual",
+    "target": "edit/selection actions"
+   },
+   "panels_group": null,
+   "routes": [
+    "Generate > Regenerate selection"
+   ],
+   "keys": "Ctrl+R",
+   "help": "Make new music for the selected bars. Locked notes stay.",
+   "moved_by": "MG-594",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "action:actionMakeVariations",
+   "kind": "action",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Make variations",
+   "purpose": "Generate variations of the song.",
+   "users": [
+    "composer",
+    "reviewer"
+   ],
+   "frequency": "sometimes",
+   "task": "review",
+   "primary": false,
+   "current": "Generate > Make variations",
+   "home": {
+    "type": "contextual",
+    "target": "review/alternatives"
+   },
+   "panels_group": null,
+   "routes": [
+    "Generate > Make variations"
+   ],
+   "keys": "Alt+G, V",
+   "help": "Make alternative versions of the song to compare.",
+   "moved_by": "MG-600",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "action:actionExtensions",
+   "kind": "action",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Extensions",
+   "purpose": "Manage installed extensions.",
+   "users": [
+    "producer",
+    "developer"
+   ],
+   "frequency": "rare",
+   "task": "settings",
+   "primary": false,
+   "current": "Tools > Extensions...",
+   "home": {
+    "type": "settings",
+    "target": "advanced"
+   },
+   "panels_group": null,
+   "routes": [
+    "Tools > Extensions..."
+   ],
+   "keys": "Alt+T, E",
+   "help": "See and switch installed extensions.",
+   "moved_by": "MG-601",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "action:actionTranscriptControls",
+   "kind": "action",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Transcripts",
+   "purpose": "Opt-in encrypted transcripts: keep, export or delete.",
+   "users": [
+    "composer",
+    "reviewer",
+    "developer"
+   ],
+   "frequency": "rare",
+   "task": "settings",
+   "primary": false,
+   "current": "Tools > Transcripts...",
+   "home": {
+    "type": "settings",
+    "target": "ai"
+   },
+   "panels_group": null,
+   "routes": [
+    "Tools > Transcripts..."
+   ],
+   "keys": "Alt+T, T",
+   "help": "Choose whether AI conversation transcripts are kept (encrypted). Deleting them never removes music.",
+   "moved_by": "MG-601",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "action:actionGenerateExtension",
+   "kind": "action",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Generate with extension",
+   "purpose": "Generate into the selected track with an extension.",
+   "users": [
+    "producer",
+    "developer"
+   ],
+   "frequency": "rare",
+   "task": "create",
+   "primary": false,
+   "current": "Tools > Generate into selected track (extension)",
+   "home": {
+    "type": "palette",
+    "target": "-"
+   },
+   "panels_group": null,
+   "routes": [
+    "Tools > Generate into selected track (extension)"
+   ],
+   "keys": "Alt+T, G",
+   "help": "Fill the selected track using an installed extension.",
+   "moved_by": "MG-598",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "action:actionStorageCleanup",
+   "kind": "action",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Storage and clean-up",
+   "purpose": "See storage use and remove old candidates.",
+   "users": [
+    "composer",
+    "developer"
+   ],
+   "frequency": "rare",
+   "task": "settings",
+   "primary": false,
+   "current": "Tools > Storage and cleanup...",
+   "home": {
+    "type": "settings",
+    "target": "advanced"
+   },
+   "panels_group": null,
+   "routes": [
+    "Tools > Storage and cleanup..."
+   ],
+   "keys": "Alt+T, S",
+   "help": "See how much space the song history uses and remove old candidates. Asks first.",
+   "moved_by": "MG-601",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "action:actionRegisterPlanner",
+   "kind": "action",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Register planner",
+   "purpose": "Suggest a register band per part and show the parts that collide.",
+   "users": [
+    "composer",
+    "producer"
+   ],
+   "frequency": "sometimes",
+   "task": "arrange",
+   "primary": false,
+   "current": "Tools > Register planner...",
+   "home": {
+    "type": "contextual",
+    "target": "arrange/lanes"
+   },
+   "panels_group": null,
+   "routes": [
+    "Tools > Register planner..."
+   ],
+   "keys": "Alt+T, R",
+   "help": "Suggests octave moves so parts stop crowding the same notes. Nothing changes until you apply it; locked parts stay put.",
+   "moved_by": "MG-596",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "action:actionCommandPalette",
+   "kind": "action",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Command palette",
+   "purpose": "Run any command, panel or setting by name.",
+   "users": [
+    "new_user",
+    "composer",
+    "producer",
+    "reviewer"
+   ],
+   "frequency": "every_session",
+   "task": "navigate",
+   "primary": true,
+   "current": "Tools > Command palette...",
+   "home": {
+    "type": "contextual",
+    "target": "header/search"
+   },
+   "panels_group": null,
+   "routes": [
+    "Tools > Command palette..."
+   ],
+   "keys": "Ctrl+K",
+   "help": "Type what you want to do and press Enter. Every command, panel and setting is here.",
+   "moved_by": "MG-598",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "action:actionKeyboardShortcuts",
+   "kind": "action",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Keyboard shortcuts",
+   "purpose": "Change key assignments.",
+   "users": [
+    "composer",
+    "producer",
+    "developer"
+   ],
+   "frequency": "rare",
+   "task": "settings",
+   "primary": false,
+   "current": "Tools > Keyboard shortcuts...",
+   "home": {
+    "type": "settings",
+    "target": "keyboard"
+   },
+   "panels_group": null,
+   "routes": [
+    "Tools > Keyboard shortcuts..."
+   ],
+   "keys": "Alt+T, K",
+   "help": "Change which keys run which commands.",
+   "moved_by": "MG-601",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "action:actionPlay",
+   "kind": "action",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Play/Pause",
+   "purpose": "Start or pause playback.",
+   "users": [
+    "new_user",
+    "composer",
+    "producer"
+   ],
+   "frequency": "every_session",
+   "task": "edit",
+   "primary": true,
+   "current": "Transport > Play/Pause",
+   "home": {
+    "type": "contextual",
+    "target": "header/transport"
+   },
+   "panels_group": null,
+   "routes": [
+    "Transport > Play/Pause"
+   ],
+   "keys": "Space",
+   "help": "Start or pause playback.",
+   "moved_by": "MG-596",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "action:actionStop",
+   "kind": "action",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Stop",
+   "purpose": "Stop playback.",
+   "users": [
+    "new_user",
+    "composer",
+    "producer"
+   ],
+   "frequency": "every_session",
+   "task": "edit",
+   "primary": true,
+   "current": "Transport > Stop",
+   "home": {
+    "type": "contextual",
+    "target": "header/transport"
+   },
+   "panels_group": null,
+   "routes": [
+    "Transport > Stop"
+   ],
+   "keys": ". (period)",
+   "help": "Stop playback.",
+   "moved_by": "MG-596",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "action:actionReturnToStart",
+   "kind": "action",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Return to start",
+   "purpose": "Move the playhead to the start.",
+   "users": [
+    "new_user",
+    "composer",
+    "producer"
+   ],
+   "frequency": "every_session",
+   "task": "edit",
+   "primary": false,
+   "current": "Transport > Return to start",
+   "home": {
+    "type": "contextual",
+    "target": "header/transport"
+   },
+   "panels_group": null,
+   "routes": [
+    "Transport > Return to start"
+   ],
+   "keys": "Ctrl+Home",
+   "help": "Move the playhead to the start of the song.",
+   "moved_by": "MG-596",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "action:actionPreviousBar",
+   "kind": "action",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Previous bar",
+   "purpose": "Move the playhead one bar back.",
+   "users": [
+    "composer",
+    "producer"
+   ],
+   "frequency": "sometimes",
+   "task": "edit",
+   "primary": false,
+   "current": "Transport > Previous bar",
+   "home": {
+    "type": "contextual",
+    "target": "header/transport"
+   },
+   "panels_group": null,
+   "routes": [
+    "Transport > Previous bar"
+   ],
+   "keys": "[",
+   "help": "Move the playhead one bar back.",
+   "moved_by": "MG-596",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "action:actionNextBar",
+   "kind": "action",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Next bar",
+   "purpose": "Move the playhead one bar on.",
+   "users": [
+    "composer",
+    "producer"
+   ],
+   "frequency": "sometimes",
+   "task": "edit",
+   "primary": false,
+   "current": "Transport > Next bar",
+   "home": {
+    "type": "contextual",
+    "target": "header/transport"
+   },
+   "panels_group": null,
+   "routes": [
+    "Transport > Next bar"
+   ],
+   "keys": "]",
+   "help": "Move the playhead one bar forward.",
+   "moved_by": "MG-596",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "action:actionAnnouncePosition",
+   "kind": "action",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Announce position",
+   "purpose": "Speak the playhead position for screen readers.",
+   "users": [
+    "new_user",
+    "composer",
+    "producer"
+   ],
+   "frequency": "sometimes",
+   "task": "edit",
+   "primary": false,
+   "current": "Transport > Announce position",
+   "home": {
+    "type": "contextual",
+    "target": "header/transport"
+   },
+   "panels_group": null,
+   "routes": [
+    "Transport > Announce position"
+   ],
+   "keys": "Ctrl+Shift+Space",
+   "help": "Hear where the playhead is (bar and beat) with a screen reader.",
+   "moved_by": "MG-596",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "action:actionRecordArm",
+   "kind": "action",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Record arm",
+   "purpose": "Arm the active track for MIDI recording.",
+   "users": [
+    "composer",
+    "producer"
+   ],
+   "frequency": "rare",
+   "task": "edit",
+   "primary": false,
+   "current": "Transport > Record arm active track",
+   "home": {
+    "type": "contextual",
+    "target": "header/transport"
+   },
+   "panels_group": null,
+   "routes": [
+    "Transport > Record arm active track"
+   ],
+   "keys": "Alt+N, A",
+   "help": "Prepare the active track to record from a MIDI keyboard.",
+   "moved_by": "MG-596",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "action:actionRecord",
+   "kind": "action",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Record",
+   "purpose": "Record a take from a MIDI input.",
+   "users": [
+    "composer",
+    "producer"
+   ],
+   "frequency": "rare",
+   "task": "edit",
+   "primary": false,
+   "current": "Transport > Record",
+   "home": {
+    "type": "contextual",
+    "target": "header/transport"
+   },
+   "panels_group": null,
+   "routes": [
+    "Transport > Record"
+   ],
+   "keys": "Ctrl+Shift+R",
+   "help": "Record from a MIDI keyboard. You review the take before it is kept.",
+   "moved_by": "MG-596",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "action:actionPlayExternal",
+   "kind": "action",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Play on external MIDI device",
+   "purpose": "Send playback to a MIDI output.",
+   "users": [
+    "producer"
+   ],
+   "frequency": "rare",
+   "task": "settings",
+   "primary": false,
+   "current": "Transport > Play on external MIDI device",
+   "home": {
+    "type": "settings",
+    "target": "audio_midi"
+   },
+   "panels_group": null,
+   "routes": [
+    "Transport > Play on external MIDI device"
+   ],
+   "keys": "Alt+N, E",
+   "help": "Play through an external MIDI device instead of the built-in sound.",
+   "moved_by": "MG-601",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "action:actionMidiPanic",
+   "kind": "action",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "MIDI panic",
+   "purpose": "All notes off.",
+   "users": [
+    "producer"
+   ],
+   "frequency": "rare",
+   "task": "edit",
+   "primary": false,
+   "current": "Transport > MIDI panic (all notes off)",
+   "home": {
+    "type": "contextual",
+    "target": "header/transport"
+   },
+   "panels_group": null,
+   "routes": [
+    "Transport > MIDI panic (all notes off)"
+   ],
+   "keys": "Alt+N, P",
+   "help": "Stop every sounding note at once.",
+   "moved_by": "MG-596",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "action:actionMidiDevices",
+   "kind": "action",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "MIDI devices",
+   "purpose": "Choose MIDI inputs and outputs.",
+   "users": [
+    "producer"
+   ],
+   "frequency": "rare",
+   "task": "settings",
+   "primary": false,
+   "current": "Transport > MIDI devices...",
+   "home": {
+    "type": "settings",
+    "target": "audio_midi"
+   },
+   "panels_group": null,
+   "routes": [
+    "Transport > MIDI devices..."
+   ],
+   "keys": "Alt+N, D",
+   "help": "Choose MIDI keyboards and outputs.",
+   "moved_by": "MG-601",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "action:actionTransportToStart",
+   "kind": "action",
+   "shells": [
+    "studio2"
+   ],
+   "name": "Return to start (Studio 2.0 duplicate)",
+   "purpose": "Second Return to start command added by the Studio 2.0 shell.",
+   "users": [
+    "new_user",
+    "composer",
+    "producer"
+   ],
+   "frequency": "rare",
+   "task": "edit",
+   "primary": false,
+   "current": "Retired from the Transport menu (MG-596); the header To start button keeps the command",
+   "home": {
+    "type": "retire",
+    "target": "Transport > Return to start (Ctrl+Home)",
+    "reason": "duplicate of the classic command with the same label in the same menu; one command per task"
+   },
+   "panels_group": null,
+   "routes": [
+    "Transport > Return to start (second entry)"
+   ],
+   "keys": "none (retired)",
+   "help": "",
+   "moved_by": "MG-596",
+   "covers": [],
+   "reachable_today": false
+  },
+  {
+   "id": "action:actionTransportLoop",
+   "kind": "action",
+   "shells": [
+    "studio2"
+   ],
+   "name": "Loop",
+   "purpose": "Loop the selection or the whole song.",
+   "users": [
+    "composer",
+    "producer"
+   ],
+   "frequency": "sometimes",
+   "task": "edit",
+   "primary": false,
+   "current": "Transport > Loop",
+   "home": {
+    "type": "contextual",
+    "target": "header/transport"
+   },
+   "panels_group": null,
+   "routes": [
+    "Transport > Loop"
+   ],
+   "keys": "Ctrl+L",
+   "help": "Loop the selected bars, or the whole song. Again to stop looping.",
+   "moved_by": "MG-596",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "action:actionThemeSystem",
+   "kind": "action",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Follow system theme",
+   "purpose": "Use the Windows light or dark theme.",
+   "users": [
+    "new_user",
+    "composer",
+    "producer"
+   ],
+   "frequency": "rare",
+   "task": "settings",
+   "primary": false,
+   "current": "View > Follow system theme",
+   "home": {
+    "type": "settings",
+    "target": "appearance"
+   },
+   "panels_group": null,
+   "routes": [
+    "View > Follow system theme"
+   ],
+   "keys": "Alt+V, then theme",
+   "help": "Use the light or dark setting of Windows.",
+   "moved_by": "MG-601",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "action:actionThemeLight",
+   "kind": "action",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Light theme",
+   "purpose": "Light colours.",
+   "users": [
+    "new_user",
+    "composer",
+    "producer"
+   ],
+   "frequency": "rare",
+   "task": "settings",
+   "primary": false,
+   "current": "View > Light theme",
+   "home": {
+    "type": "settings",
+    "target": "appearance"
+   },
+   "panels_group": null,
+   "routes": [
+    "View > Light theme"
+   ],
+   "keys": "Alt+V, then theme",
+   "help": "Use light colours.",
+   "moved_by": "MG-601",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "action:actionThemeDark",
+   "kind": "action",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Dark theme",
+   "purpose": "Dark colours.",
+   "users": [
+    "new_user",
+    "composer",
+    "producer"
+   ],
+   "frequency": "rare",
+   "task": "settings",
+   "primary": false,
+   "current": "View > Dark theme",
+   "home": {
+    "type": "settings",
+    "target": "appearance"
+   },
+   "panels_group": null,
+   "routes": [
+    "View > Dark theme"
+   ],
+   "keys": "Alt+V, then theme",
+   "help": "Use dark colours.",
+   "moved_by": "MG-601",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "action:actionThemeHighContrast",
+   "kind": "action",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "High contrast",
+   "purpose": "High-contrast colours.",
+   "users": [
+    "new_user",
+    "composer",
+    "producer"
+   ],
+   "frequency": "rare",
+   "task": "settings",
+   "primary": false,
+   "current": "View > High contrast",
+   "home": {
+    "type": "settings",
+    "target": "appearance"
+   },
+   "panels_group": null,
+   "routes": [
+    "View > High contrast"
+   ],
+   "keys": "Alt+V, then theme",
+   "help": "Use high-contrast colours for easier reading.",
+   "moved_by": "MG-601",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "action:actionReducedMotion",
+   "kind": "action",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Reduce motion",
+   "purpose": "Fewer animations.",
+   "users": [
+    "new_user",
+    "composer",
+    "producer"
+   ],
+   "frequency": "rare",
+   "task": "settings",
+   "primary": false,
+   "current": "View > Reduce motion",
+   "home": {
+    "type": "settings",
+    "target": "appearance"
+   },
+   "panels_group": null,
+   "routes": [
+    "View > Reduce motion"
+   ],
+   "keys": "Alt+V, R",
+   "help": "Turn off moving effects such as smooth scrolling.",
+   "moved_by": "MG-601",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "action:actionFollowPlayhead",
+   "kind": "action",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Follow playhead",
+   "purpose": "Scroll the editors with the playhead.",
+   "users": [
+    "composer",
+    "producer"
+   ],
+   "frequency": "sometimes",
+   "task": "edit",
+   "primary": false,
+   "current": "View > Follow playhead",
+   "home": {
+    "type": "contextual",
+    "target": "header/transport"
+   },
+   "panels_group": null,
+   "routes": [
+    "View > Follow playhead"
+   ],
+   "keys": "Alt+V, F",
+   "help": "Keep the playhead in view while playing.",
+   "moved_by": "MG-596",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "action:actionSaveLayout",
+   "kind": "action",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Save layout",
+   "purpose": "Keep the panel arrangement of this page and level.",
+   "users": [
+    "composer",
+    "producer"
+   ],
+   "frequency": "rare",
+   "task": "navigate",
+   "primary": false,
+   "current": "View > Save layout",
+   "home": {
+    "type": "palette",
+    "target": "-"
+   },
+   "panels_group": null,
+   "routes": [
+    "View > Save layout"
+   ],
+   "keys": "Alt+V, S",
+   "help": "Keep the current panel arrangement for this page.",
+   "moved_by": "MG-598",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "action:actionResetLayout",
+   "kind": "action",
+   "shells": [
+    "studio2"
+   ],
+   "name": "Reset layout",
+   "purpose": "Restore the default panels of this page and level.",
+   "users": [
+    "composer",
+    "producer"
+   ],
+   "frequency": "rare",
+   "task": "navigate",
+   "primary": false,
+   "current": "View > Reset layout",
+   "home": {
+    "type": "palette",
+    "target": "-"
+   },
+   "panels_group": null,
+   "routes": [
+    "View > Reset layout"
+   ],
+   "keys": "Alt+V, E",
+   "help": "Go back to the standard panel arrangement of this page.",
+   "moved_by": "MG-598",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "action:actionNextPanel",
+   "kind": "action",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Next panel",
+   "purpose": "Move keyboard focus to the next panel.",
+   "users": [
+    "new_user",
+    "composer",
+    "producer"
+   ],
+   "frequency": "every_session",
+   "task": "navigate",
+   "primary": false,
+   "current": "View > Next panel",
+   "home": {
+    "type": "contextual",
+    "target": "header/global keys"
+   },
+   "panels_group": null,
+   "routes": [
+    "View > Next panel"
+   ],
+   "keys": "F6",
+   "help": "Move to the next panel with the keyboard.",
+   "moved_by": "MG-596",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "action:actionPreviousPanel",
+   "kind": "action",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Previous panel",
+   "purpose": "Move keyboard focus to the previous panel.",
+   "users": [
+    "new_user",
+    "composer",
+    "producer"
+   ],
+   "frequency": "every_session",
+   "task": "navigate",
+   "primary": false,
+   "current": "View > Previous panel",
+   "home": {
+    "type": "contextual",
+    "target": "header/global keys"
+   },
+   "panels_group": null,
+   "routes": [
+    "View > Previous panel"
+   ],
+   "keys": "Shift+F6",
+   "help": "Move to the previous panel with the keyboard.",
+   "moved_by": "MG-596",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "action:actionFoldLeft",
+   "kind": "action",
+   "shells": [
+    "studio2"
+   ],
+   "name": "Fold left panels",
+   "purpose": "Fold or restore the left panel area.",
+   "users": [
+    "composer",
+    "producer"
+   ],
+   "frequency": "sometimes",
+   "task": "navigate",
+   "primary": false,
+   "current": "View > Panel areas > Fold left panels",
+   "home": {
+    "type": "palette",
+    "target": "-"
+   },
+   "panels_group": null,
+   "routes": [
+    "View > Panel areas > Fold left panels"
+   ],
+   "keys": "Ctrl+F7",
+   "help": "Fold the left panels away for room, or bring them back.",
+   "moved_by": "MG-598",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "action:actionFoldRight",
+   "kind": "action",
+   "shells": [
+    "studio2"
+   ],
+   "name": "Fold right panels",
+   "purpose": "Fold or restore the right panel area.",
+   "users": [
+    "composer",
+    "producer"
+   ],
+   "frequency": "sometimes",
+   "task": "navigate",
+   "primary": false,
+   "current": "View > Panel areas > Fold right panels",
+   "home": {
+    "type": "palette",
+    "target": "-"
+   },
+   "panels_group": null,
+   "routes": [
+    "View > Panel areas > Fold right panels"
+   ],
+   "keys": "Ctrl+F8",
+   "help": "Fold the right panels away for room, or bring them back.",
+   "moved_by": "MG-598",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "action:actionFoldBottom",
+   "kind": "action",
+   "shells": [
+    "studio2"
+   ],
+   "name": "Fold bottom panels",
+   "purpose": "Fold or restore the bottom panel area.",
+   "users": [
+    "composer",
+    "producer"
+   ],
+   "frequency": "sometimes",
+   "task": "navigate",
+   "primary": false,
+   "current": "View > Panel areas > Fold bottom panels",
+   "home": {
+    "type": "palette",
+    "target": "-"
+   },
+   "panels_group": null,
+   "routes": [
+    "View > Panel areas > Fold bottom panels"
+   ],
+   "keys": "Ctrl+F9",
+   "help": "Fold the bottom panels away for room, or bring them back.",
+   "moved_by": "MG-598",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "action:actionFocusEditor",
+   "kind": "action",
+   "shells": [
+    "studio2"
+   ],
+   "name": "Focus on editor",
+   "purpose": "Fold every panel area or bring them back.",
+   "users": [
+    "composer",
+    "producer"
+   ],
+   "frequency": "sometimes",
+   "task": "navigate",
+   "primary": false,
+   "current": "View > Panel areas > Focus on editor",
+   "home": {
+    "type": "palette",
+    "target": "-"
+   },
+   "panels_group": null,
+   "routes": [
+    "View > Panel areas > Focus on editor"
+   ],
+   "keys": "Ctrl+F11",
+   "help": "Give the editor the whole window, or bring the panels back.",
+   "moved_by": "MG-598",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "action:actionOpenEditorWindow",
+   "kind": "action",
+   "shells": [
+    "studio2"
+   ],
+   "name": "Editor window",
+   "purpose": "Open another editor view of this song in its own window.",
+   "users": [
+    "producer"
+   ],
+   "frequency": "rare",
+   "task": "navigate",
+   "primary": false,
+   "current": "View > Undocked views > Editor window",
+   "home": {
+    "type": "palette",
+    "target": "-"
+   },
+   "panels_group": null,
+   "routes": [
+    "View > Undocked views > Editor window"
+   ],
+   "keys": "Alt+V, U, E",
+   "help": "Open a second editor window on the same song, for another monitor.",
+   "moved_by": "MG-598",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "action:actionOpenAnalysisWindow",
+   "kind": "action",
+   "shells": [
+    "studio2"
+   ],
+   "name": "Analysis window",
+   "purpose": "Open an analysis view of this song in its own window.",
+   "users": [
+    "producer",
+    "reviewer"
+   ],
+   "frequency": "rare",
+   "task": "navigate",
+   "primary": false,
+   "current": "View > Undocked views > Analysis window",
+   "home": {
+    "type": "palette",
+    "target": "-"
+   },
+   "panels_group": null,
+   "routes": [
+    "View > Undocked views > Analysis window"
+   ],
+   "keys": "Alt+V, U, A",
+   "help": "Open a second window with the song figures, for another monitor.",
+   "moved_by": "MG-598",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "action:actionKeyboardReference",
+   "kind": "action",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Keyboard reference",
+   "purpose": "Searchable list of all keys.",
+   "users": [
+    "new_user",
+    "composer",
+    "producer",
+    "reviewer"
+   ],
+   "frequency": "sometimes",
+   "task": "help",
+   "primary": false,
+   "current": "Help > Keyboard reference",
+   "home": {
+    "type": "contextual",
+    "target": "header/help"
+   },
+   "panels_group": null,
+   "routes": [
+    "Help > Keyboard reference"
+   ],
+   "keys": "F1",
+   "help": "Search every key and the command it runs.",
+   "moved_by": "MG-604",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "action:actionGuidedTour",
+   "kind": "action",
+   "name": "Guided tour",
+   "purpose": "Start the short describe-only tour of the start screen, AI composing, editing, the Panels tab and Review at step 1.",
+   "current": "Help > Guided tour...",
+   "routes": [
+    "Help > Guided tour..."
+   ],
+   "keys": "Alt+H, G",
+   "help": "Take the seven-step tour again; it only explains and changes nothing.",
+   "shells": [
+    "studio2"
+   ],
+   "users": [
+    "new_user",
+    "composer"
+   ],
+   "frequency": "rare",
+   "task": "help",
+   "primary": false,
+   "home": {
+    "type": "contextual",
+    "target": "header/help"
+   },
+   "panels_group": null,
+   "moved_by": "MG-603",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "action:actionAbout",
+   "kind": "action",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "About",
+   "purpose": "Version and license.",
+   "users": [
+    "new_user",
+    "composer",
+    "producer",
+    "reviewer",
+    "developer"
+   ],
+   "frequency": "rare",
+   "task": "help",
+   "primary": false,
+   "current": "Help > About",
+   "home": {
+    "type": "contextual",
+    "target": "header/menu bar"
+   },
+   "panels_group": null,
+   "routes": [
+    "Help > About"
+   ],
+   "keys": "Alt+H, A",
+   "help": "Version, license and credits of MidiGenesis.",
+   "moved_by": "MG-604",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "dialog:CompositionWizard",
+   "kind": "dialog",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "New composition",
+   "purpose": "Every composition setting, optional planning with a configured local model.",
+   "users": [
+    "composer",
+    "producer"
+   ],
+   "frequency": "sometimes",
+   "task": "create",
+   "primary": false,
+   "current": "Generate > Compose",
+   "home": {
+    "type": "contextual",
+    "target": "create/more options"
+   },
+   "panels_group": null,
+   "routes": [],
+   "keys": "Ctrl+G",
+   "help": "Set every composition option before generating.",
+   "moved_by": "MG-592",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "dialog:ConsentDialog",
+   "kind": "dialog",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Consent",
+   "purpose": "Ask before sending anything to a cloud provider: what is sent, to whom, limits.",
+   "users": [
+    "new_user",
+    "composer"
+   ],
+   "frequency": "sometimes",
+   "task": "ai_setup",
+   "primary": false,
+   "current": "Before the first provider request",
+   "home": {
+    "type": "contextual",
+    "target": "header/connection"
+   },
+   "panels_group": null,
+   "routes": [],
+   "keys": "Shown before any cloud request; Enter decides the focused button",
+   "help": "Before anything is sent to a cloud AI, you see what is sent and to whom, and decide. Declining changes nothing.",
+   "moved_by": "MG-587",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "dialog:ExportAssistantDialog",
+   "kind": "dialog",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Guided export",
+   "purpose": "Choose export parts, folder and name; list files first.",
+   "users": [
+    "new_user",
+    "composer",
+    "producer"
+   ],
+   "frequency": "sometimes",
+   "task": "song",
+   "primary": false,
+   "current": "File > Guided export",
+   "home": {
+    "type": "contextual",
+    "target": "header/song menu"
+   },
+   "panels_group": null,
+   "routes": [],
+   "keys": "Alt+F, G",
+   "help": "Choose what to export and where. Every file is listed before anything is written.",
+   "moved_by": "MG-596",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "dialog:ExtensionsDialog",
+   "kind": "dialog",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Extensions",
+   "purpose": "Installed extensions.",
+   "users": [
+    "producer",
+    "developer"
+   ],
+   "frequency": "rare",
+   "task": "settings",
+   "primary": false,
+   "current": "Tools > Extensions",
+   "home": {
+    "type": "settings",
+    "target": "advanced"
+   },
+   "panels_group": null,
+   "routes": [],
+   "keys": "Alt+T, E",
+   "help": "See and switch installed extensions.",
+   "moved_by": "MG-601",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "dialog:HistorySearchDialog",
+   "kind": "dialog",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Search history",
+   "purpose": "Search versions and decisions.",
+   "users": [
+    "composer",
+    "reviewer"
+   ],
+   "frequency": "rare",
+   "task": "review",
+   "primary": false,
+   "current": "Edit > Search history",
+   "home": {
+    "type": "contextual",
+    "target": "review/history"
+   },
+   "panels_group": null,
+   "routes": [],
+   "keys": "Ctrl+Alt+H",
+   "help": "Search the song history.",
+   "moved_by": "MG-600",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "dialog:KeyboardReferenceDialog",
+   "kind": "dialog",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Keyboard reference",
+   "purpose": "Searchable key list.",
+   "users": [
+    "new_user",
+    "composer",
+    "producer",
+    "reviewer"
+   ],
+   "frequency": "sometimes",
+   "task": "help",
+   "primary": false,
+   "current": "Help > Keyboard reference",
+   "home": {
+    "type": "contextual",
+    "target": "header/help"
+   },
+   "panels_group": null,
+   "routes": [],
+   "keys": "F1",
+   "help": "Search every key and the command it runs.",
+   "moved_by": "MG-604",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "dialog:GuidedTourDialog",
+   "kind": "dialog",
+   "name": "Guided tour",
+   "purpose": "Seven short steps that explain the start screen, Compose with AI, connecting a model, generating, editing, the Panels tab and Review.",
+   "current": "Help > Guided tour...; offered once on the first start screen",
+   "routes": [],
+   "keys": "Alt+H, G; Enter next, Escape skips",
+   "help": "A short tour you can skip at any step. It only explains and never opens again by itself.",
+   "shells": [
+    "studio2"
+   ],
+   "users": [
+    "new_user",
+    "composer"
+   ],
+   "frequency": "rare",
+   "task": "help",
+   "primary": false,
+   "home": {
+    "type": "contextual",
+    "target": "header/help"
+   },
+   "panels_group": null,
+   "moved_by": "MG-603",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "dialog:KeyboardShortcutsDialog",
+   "kind": "dialog",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Keyboard shortcuts",
+   "purpose": "Change key assignments.",
+   "users": [
+    "composer",
+    "producer",
+    "developer"
+   ],
+   "frequency": "rare",
+   "task": "settings",
+   "primary": false,
+   "current": "Tools > Keyboard shortcuts",
+   "home": {
+    "type": "settings",
+    "target": "keyboard"
+   },
+   "panels_group": null,
+   "routes": [],
+   "keys": "Alt+T, K",
+   "help": "Change which keys run which commands; conflicts are shown before saving.",
+   "moved_by": "MG-601",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "dialog:MergeDialog",
+   "kind": "dialog",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Merge from branch",
+   "purpose": "Pick tracks and bars to merge from another branch.",
+   "users": [
+    "composer",
+    "producer"
+   ],
+   "frequency": "rare",
+   "task": "review",
+   "primary": false,
+   "current": "Edit > Merge from branch",
+   "home": {
+    "type": "contextual",
+    "target": "review/history"
+   },
+   "panels_group": null,
+   "routes": [],
+   "keys": "Alt+E, M",
+   "help": "Pick what to take from another branch. You see the result before it is applied.",
+   "moved_by": "MG-600",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "dialog:MidiDevicesDialog",
+   "kind": "dialog",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "MIDI devices",
+   "purpose": "MIDI inputs and outputs.",
+   "users": [
+    "producer"
+   ],
+   "frequency": "rare",
+   "task": "settings",
+   "primary": false,
+   "current": "Transport > MIDI devices",
+   "home": {
+    "type": "settings",
+    "target": "audio_midi"
+   },
+   "panels_group": null,
+   "routes": [],
+   "keys": "Alt+N, D",
+   "help": "Choose MIDI keyboards and outputs.",
+   "moved_by": "MG-601",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "dialog:PayloadInspectorDialog",
+   "kind": "dialog",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Payload inspector",
+   "purpose": "Shows exactly what a provider request would contain.",
+   "users": [
+    "reviewer",
+    "developer"
+   ],
+   "frequency": "rare",
+   "task": "ai_setup",
+   "primary": false,
+   "current": "Provider studio > Inspect",
+   "home": {
+    "type": "settings",
+    "target": "ai"
+   },
+   "panels_group": null,
+   "routes": [],
+   "keys": "Settings > AI, then Inspect",
+   "help": "See exactly what would be sent to the AI provider, before anything is sent.",
+   "moved_by": "MG-601",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "dialog:QFileDialog:Choose a backup folder",
+   "kind": "dialog",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Choose a backup folder",
+   "purpose": "Pick the backup to restore.",
+   "users": [
+    "composer"
+   ],
+   "frequency": "rare",
+   "task": "song",
+   "primary": false,
+   "current": "File > Restore Backup",
+   "home": {
+    "type": "contextual",
+    "target": "start/open"
+   },
+   "panels_group": null,
+   "routes": [],
+   "keys": "Alt+F, R",
+   "help": "Pick the backup folder to restore from.",
+   "moved_by": "MG-586",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "dialog:QFileDialog:Choose a portable archive",
+   "kind": "dialog",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Choose a portable archive",
+   "purpose": "Pick an archive to import.",
+   "users": [
+    "composer"
+   ],
+   "frequency": "rare",
+   "task": "song",
+   "primary": false,
+   "current": "File > Import Portable Archive",
+   "home": {
+    "type": "contextual",
+    "target": "start/open"
+   },
+   "panels_group": null,
+   "routes": [],
+   "keys": "Alt+F, I",
+   "help": "Pick the archive file to import.",
+   "moved_by": "MG-586",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "dialog:QFileDialog:Export evaluation",
+   "kind": "dialog",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Export evaluation",
+   "purpose": "Where to save evaluation tables.",
+   "users": [
+    "reviewer",
+    "developer"
+   ],
+   "frequency": "rare",
+   "task": "review",
+   "primary": false,
+   "current": "Evaluation > Export",
+   "home": {
+    "type": "contextual",
+    "target": "review/evaluation"
+   },
+   "panels_group": null,
+   "routes": [],
+   "keys": "Ctrl+4, then Export",
+   "help": "Choose where to save the evaluation figures.",
+   "moved_by": "MG-600",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "dialog:QFileDialog:Export into",
+   "kind": "dialog",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Export into",
+   "purpose": "Folder for the guided export.",
+   "users": [
+    "new_user",
+    "composer",
+    "producer"
+   ],
+   "frequency": "sometimes",
+   "task": "song",
+   "primary": false,
+   "current": "Guided export > Folder",
+   "home": {
+    "type": "contextual",
+    "target": "header/song menu"
+   },
+   "panels_group": null,
+   "routes": [],
+   "keys": "Alt+F, G, then Folder",
+   "help": "Choose the folder for the exported files.",
+   "moved_by": "MG-596",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "dialog:QFileDialog:Export portable archive",
+   "kind": "dialog",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Export portable archive (file)",
+   "purpose": "Where to save the archive.",
+   "users": [
+    "composer",
+    "producer"
+   ],
+   "frequency": "rare",
+   "task": "song",
+   "primary": false,
+   "current": "File > Export Portable Archive",
+   "home": {
+    "type": "contextual",
+    "target": "header/song menu"
+   },
+   "panels_group": null,
+   "routes": [],
+   "keys": "Alt+F, A",
+   "help": "Choose where to save the archive.",
+   "moved_by": "MG-596",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "dialog:QFileDialog:Export preview as MIDI",
+   "kind": "dialog",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Export preview as MIDI",
+   "purpose": "Save a generator preview as a MIDI file.",
+   "users": [
+    "composer",
+    "producer"
+   ],
+   "frequency": "rare",
+   "task": "create",
+   "primary": false,
+   "current": "Generators > Export preview",
+   "home": {
+    "type": "panels",
+    "target": "create_ai"
+   },
+   "panels_group": null,
+   "routes": [],
+   "keys": "Ctrl+Tab, Generators, Export",
+   "help": "Save the generator preview as a MIDI file.",
+   "moved_by": "MG-597",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "dialog:QFileDialog:Export production MIDI into",
+   "kind": "dialog",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Export production MIDI into",
+   "purpose": "Folder for production MIDI.",
+   "users": [
+    "producer"
+   ],
+   "frequency": "rare",
+   "task": "song",
+   "primary": false,
+   "current": "File > Export production MIDI",
+   "home": {
+    "type": "palette",
+    "target": "-"
+   },
+   "panels_group": null,
+   "routes": [],
+   "keys": "Alt+F, P",
+   "help": "Choose the folder for the production MIDI files.",
+   "moved_by": "MG-598",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "dialog:QFileDialog:Export production bundle into",
+   "kind": "dialog",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Export production bundle into",
+   "purpose": "Folder for the bundle.",
+   "users": [
+    "producer",
+    "developer"
+   ],
+   "frequency": "rare",
+   "task": "song",
+   "primary": false,
+   "current": "File > Export bundle",
+   "home": {
+    "type": "palette",
+    "target": "-"
+   },
+   "panels_group": null,
+   "routes": [],
+   "keys": "Alt+F, B",
+   "help": "Choose the folder for the production bundle.",
+   "moved_by": "MG-598",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "dialog:QFileDialog:Export song",
+   "kind": "dialog",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Export song",
+   "purpose": "Where to write the song file.",
+   "users": [
+    "new_user",
+    "composer"
+   ],
+   "frequency": "sometimes",
+   "task": "song",
+   "primary": false,
+   "current": "Song export from the studio",
+   "home": {
+    "type": "contextual",
+    "target": "header/song menu"
+   },
+   "panels_group": null,
+   "routes": [],
+   "keys": "Alt+F",
+   "help": "Choose where to write the song file.",
+   "moved_by": "MG-596",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "dialog:QFileDialog:FluidSynth library",
+   "kind": "dialog",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "FluidSynth library",
+   "purpose": "Locate the FluidSynth library for SoundFont playback.",
+   "users": [
+    "producer",
+    "developer"
+   ],
+   "frequency": "rare",
+   "task": "settings",
+   "primary": false,
+   "current": "Instrument preview > FluidSynth",
+   "home": {
+    "type": "settings",
+    "target": "audio_midi"
+   },
+   "panels_group": null,
+   "routes": [],
+   "keys": "Settings > Audio and MIDI",
+   "help": "Point the studio to the FluidSynth library to play SoundFonts.",
+   "moved_by": "MG-601",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "dialog:QFileDialog:Folder for the new song",
+   "kind": "dialog",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Folder for the new song",
+   "purpose": "Folder of a new song workspace.",
+   "users": [
+    "new_user",
+    "composer"
+   ],
+   "frequency": "sometimes",
+   "task": "create",
+   "primary": false,
+   "current": "New song wizard",
+   "home": {
+    "type": "contextual",
+    "target": "start/compose offline"
+   },
+   "panels_group": null,
+   "routes": [],
+   "keys": "Alt+F, W",
+   "help": "Choose where the new song is kept.",
+   "moved_by": "MG-586",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "dialog:QFileDialog:Folder for the recovery copy",
+   "kind": "dialog",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Folder for the recovery copy",
+   "purpose": "Folder for a recovery copy.",
+   "users": [
+    "new_user",
+    "composer"
+   ],
+   "frequency": "rare",
+   "task": "song",
+   "primary": false,
+   "current": "Edit > Save Recovery Copy",
+   "home": {
+    "type": "contextual",
+    "target": "header/save state"
+   },
+   "panels_group": null,
+   "routes": [],
+   "keys": "Alt+E, C",
+   "help": "Choose a folder for the recovery copy.",
+   "moved_by": "MG-596",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "dialog:QFileDialog:Load key file",
+   "kind": "dialog",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Load key file",
+   "purpose": "Load an API key from a file (classic setup path).",
+   "users": [
+    "developer"
+   ],
+   "frequency": "rare",
+   "task": "ai_setup",
+   "primary": false,
+   "current": "Models > Load key file",
+   "home": {
+    "type": "settings",
+    "target": "ai"
+   },
+   "panels_group": null,
+   "routes": [],
+   "keys": "Settings > AI",
+   "help": "Load an AI key from a file. The key is stored by Windows and never shown or saved in songs.",
+   "moved_by": "MG-591",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "dialog:QFileDialog:New song workspace folder",
+   "kind": "dialog",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "New song workspace folder",
+   "purpose": "Target folder for a restored or imported song.",
+   "users": [
+    "composer"
+   ],
+   "frequency": "rare",
+   "task": "song",
+   "primary": false,
+   "current": "Restore backup / import archive",
+   "home": {
+    "type": "contextual",
+    "target": "start/open"
+   },
+   "panels_group": null,
+   "routes": [],
+   "keys": "Alt+F, R or Alt+F, I",
+   "help": "Choose the folder for the restored or imported song.",
+   "moved_by": "MG-586",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "dialog:QFileDialog:Open project",
+   "kind": "dialog",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Open project",
+   "purpose": "Pick a song file to open.",
+   "users": [
+    "new_user",
+    "composer"
+   ],
+   "frequency": "every_session",
+   "task": "song",
+   "primary": false,
+   "current": "File > Open",
+   "home": {
+    "type": "contextual",
+    "target": "start/open"
+   },
+   "panels_group": null,
+   "routes": [],
+   "keys": "Ctrl+O",
+   "help": "Pick the song to open.",
+   "moved_by": "MG-586",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "dialog:QFileDialog:Save alternative as new song",
+   "kind": "dialog",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Save alternative as new song",
+   "purpose": "Save an arrangement-template alternative as a new file.",
+   "users": [
+    "composer",
+    "producer"
+   ],
+   "frequency": "rare",
+   "task": "arrange",
+   "primary": false,
+   "current": "Arrangement templates > Create alternative",
+   "home": {
+    "type": "contextual",
+    "target": "arrange/templates"
+   },
+   "panels_group": null,
+   "routes": [],
+   "keys": "Ctrl+3, Templates",
+   "help": "Choose where to save the alternative as a new song. Existing files are never replaced.",
+   "moved_by": "MG-596",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "dialog:QFileDialog:Save project",
+   "kind": "dialog",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Save project",
+   "purpose": "Pick where to save a song file.",
+   "users": [
+    "new_user",
+    "composer"
+   ],
+   "frequency": "sometimes",
+   "task": "song",
+   "primary": false,
+   "current": "File > Save (first time)",
+   "home": {
+    "type": "contextual",
+    "target": "header/save state"
+   },
+   "panels_group": null,
+   "routes": [],
+   "keys": "Ctrl+S",
+   "help": "Choose where to save the song the first time.",
+   "moved_by": "MG-596",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "dialog:QFileDialog:SoundFont",
+   "kind": "dialog",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "SoundFont",
+   "purpose": "Pick a SoundFont file.",
+   "users": [
+    "producer"
+   ],
+   "frequency": "rare",
+   "task": "settings",
+   "primary": false,
+   "current": "Instrument preview > SoundFont",
+   "home": {
+    "type": "settings",
+    "target": "audio_midi"
+   },
+   "panels_group": null,
+   "routes": [],
+   "keys": "Settings > Audio and MIDI",
+   "help": "Pick a SoundFont file for richer instrument sound.",
+   "moved_by": "MG-601",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "dialog:QInputDialog:Generate with extension",
+   "kind": "dialog",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Generate with extension",
+   "purpose": "Pick the extension to generate with.",
+   "users": [
+    "producer",
+    "developer"
+   ],
+   "frequency": "rare",
+   "task": "create",
+   "primary": false,
+   "current": "Tools > Generate (extension)",
+   "home": {
+    "type": "palette",
+    "target": "-"
+   },
+   "panels_group": null,
+   "routes": [],
+   "keys": "Alt+T, G",
+   "help": "Pick which extension fills the selected track.",
+   "moved_by": "MG-598",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "dialog:QInputDialog:Named backup",
+   "kind": "dialog",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Named backup",
+   "purpose": "Name a backup.",
+   "users": [
+    "composer"
+   ],
+   "frequency": "rare",
+   "task": "song",
+   "primary": false,
+   "current": "File > Create Named Backup",
+   "home": {
+    "type": "contextual",
+    "target": "review/history"
+   },
+   "panels_group": null,
+   "routes": [],
+   "keys": "Alt+F, M",
+   "help": "Give the backup a name you will recognise.",
+   "moved_by": "MG-600",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "dialog:QInputDialog:Promote candidate",
+   "kind": "dialog",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Promote candidate (choose)",
+   "purpose": "Pick the candidate to promote.",
+   "users": [
+    "composer",
+    "reviewer"
+   ],
+   "frequency": "sometimes",
+   "task": "review",
+   "primary": false,
+   "current": "Edit > Promote candidate",
+   "home": {
+    "type": "contextual",
+    "target": "review/compare"
+   },
+   "panels_group": null,
+   "routes": [],
+   "keys": "Alt+E, P",
+   "help": "Pick the candidate to make part of the song.",
+   "moved_by": "MG-600",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "dialog:QInputDialog:Restore version",
+   "kind": "dialog",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Restore version (choose)",
+   "purpose": "Pick the version to restore.",
+   "users": [
+    "composer",
+    "producer"
+   ],
+   "frequency": "sometimes",
+   "task": "review",
+   "primary": false,
+   "current": "Edit > Restore version",
+   "home": {
+    "type": "contextual",
+    "target": "review/history"
+   },
+   "panels_group": null,
+   "routes": [],
+   "keys": "Alt+E, V",
+   "help": "Pick the version to bring back.",
+   "moved_by": "MG-600",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "dialog:QInputDialog:Switch branch",
+   "kind": "dialog",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Switch branch (choose)",
+   "purpose": "Pick the branch to show.",
+   "users": [
+    "composer",
+    "producer"
+   ],
+   "frequency": "rare",
+   "task": "review",
+   "primary": false,
+   "current": "Edit > Switch branch",
+   "home": {
+    "type": "contextual",
+    "target": "review/history"
+   },
+   "panels_group": null,
+   "routes": [],
+   "keys": "Ctrl+Alt+B",
+   "help": "Pick the branch to show.",
+   "moved_by": "MG-600",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "dialog:QMessageBox",
+   "kind": "dialog",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Confirmations (general)",
+   "purpose": "Replace files, remove a track and other yes/no questions.",
+   "users": [
+    "new_user",
+    "composer",
+    "producer"
+   ],
+   "frequency": "sometimes",
+   "task": "edit",
+   "primary": false,
+   "current": "Where the command runs",
+   "home": {
+    "type": "contextual",
+    "target": "edit/confirmation"
+   },
+   "panels_group": null,
+   "routes": [],
+   "keys": "Enter or Escape",
+   "help": "Asks before something that cannot simply be undone, such as replacing files or removing a track.",
+   "moved_by": "MG-596",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "dialog:QMessageBox:About MidiGenesis",
+   "kind": "dialog",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "About MidiGenesis",
+   "purpose": "Version and license.",
+   "users": [
+    "new_user",
+    "composer",
+    "producer",
+    "reviewer",
+    "developer"
+   ],
+   "frequency": "rare",
+   "task": "help",
+   "primary": false,
+   "current": "Help > About",
+   "home": {
+    "type": "contextual",
+    "target": "header/menu bar"
+   },
+   "panels_group": null,
+   "routes": [],
+   "keys": "Alt+H, A",
+   "help": "Version, license and credits.",
+   "moved_by": "MG-604",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "dialog:QMessageBox:Backup status",
+   "kind": "dialog",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Backup status (message)",
+   "purpose": "Last backup time and place.",
+   "users": [
+    "composer"
+   ],
+   "frequency": "rare",
+   "task": "song",
+   "primary": false,
+   "current": "File > Backup Status",
+   "home": {
+    "type": "contextual",
+    "target": "review/history"
+   },
+   "panels_group": null,
+   "routes": [],
+   "keys": "Alt+F, S",
+   "help": "When and where the song was last backed up.",
+   "moved_by": "MG-600",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "dialog:QMessageBox:Cancel run",
+   "kind": "dialog",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Cancel run",
+   "purpose": "Confirm cancelling an AI run.",
+   "users": [
+    "new_user",
+    "composer"
+   ],
+   "frequency": "sometimes",
+   "task": "create",
+   "primary": false,
+   "current": "Run controls > Cancel",
+   "home": {
+    "type": "contextual",
+    "target": "create/progress"
+   },
+   "panels_group": null,
+   "routes": [],
+   "keys": "Ctrl+1, then Cancel",
+   "help": "Confirms that you want to stop the AI work. Finished results are kept.",
+   "moved_by": "MG-595",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "dialog:QMessageBox:Consent needed",
+   "kind": "dialog",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Consent needed",
+   "purpose": "A role uses a cloud provider without consent yet.",
+   "users": [
+    "new_user",
+    "composer"
+   ],
+   "frequency": "sometimes",
+   "task": "ai_setup",
+   "primary": false,
+   "current": "Role settings",
+   "home": {
+    "type": "settings",
+    "target": "ai"
+   },
+   "panels_group": null,
+   "routes": [],
+   "keys": "Settings > AI",
+   "help": "This role would use a cloud AI; agree first or choose a local or offline option.",
+   "moved_by": "MG-601",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "dialog:QMessageBox:Delete composition",
+   "kind": "dialog",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Delete composition",
+   "purpose": "Confirm deleting a song from the library.",
+   "users": [
+    "new_user",
+    "composer"
+   ],
+   "frequency": "rare",
+   "task": "song",
+   "primary": false,
+   "current": "Library > Delete",
+   "home": {
+    "type": "contextual",
+    "target": "start/recent songs"
+   },
+   "panels_group": null,
+   "routes": [],
+   "keys": "Delete on a selected song",
+   "help": "Confirms that you want to delete this song from the library.",
+   "moved_by": "MG-586",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "dialog:QMessageBox:Delete this request?",
+   "kind": "dialog",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Delete this request?",
+   "purpose": "Confirm deleting a stored brief or request.",
+   "users": [
+    "composer"
+   ],
+   "frequency": "rare",
+   "task": "create",
+   "primary": false,
+   "current": "Prompt history > Delete",
+   "home": {
+    "type": "contextual",
+    "target": "create/brief"
+   },
+   "panels_group": null,
+   "routes": [],
+   "keys": "Delete on a selected request",
+   "help": "Confirms deleting a stored request. The music it produced stays.",
+   "moved_by": "MG-592",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "dialog:QMessageBox:Delete transcripts",
+   "kind": "dialog",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Delete transcripts",
+   "purpose": "Confirm deleting transcripts.",
+   "users": [
+    "composer",
+    "developer"
+   ],
+   "frequency": "rare",
+   "task": "settings",
+   "primary": false,
+   "current": "Transcripts > Delete",
+   "home": {
+    "type": "settings",
+    "target": "ai"
+   },
+   "panels_group": null,
+   "routes": [],
+   "keys": "Settings > AI, Transcripts",
+   "help": "Confirms deleting transcripts. Your music is never removed by this.",
+   "moved_by": "MG-601",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "dialog:QMessageBox:Export portable archive",
+   "kind": "dialog",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Export portable archive (result)",
+   "purpose": "Archive written or failed.",
+   "users": [
+    "composer",
+    "producer"
+   ],
+   "frequency": "rare",
+   "task": "song",
+   "primary": false,
+   "current": "File > Export Portable Archive",
+   "home": {
+    "type": "contextual",
+    "target": "header/song menu"
+   },
+   "panels_group": null,
+   "routes": [],
+   "keys": "Alt+F, A",
+   "help": "Tells you whether the archive was written and checked.",
+   "moved_by": "MG-596",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "dialog:QMessageBox:Import portable archive",
+   "kind": "dialog",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Import portable archive (result)",
+   "purpose": "Archive imported or refused.",
+   "users": [
+    "composer",
+    "producer"
+   ],
+   "frequency": "rare",
+   "task": "song",
+   "primary": false,
+   "current": "File > Import Portable Archive",
+   "home": {
+    "type": "contextual",
+    "target": "start/open"
+   },
+   "panels_group": null,
+   "routes": [],
+   "keys": "Alt+F, I",
+   "help": "Tells you whether the archive was imported, or why not.",
+   "moved_by": "MG-586",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "dialog:QMessageBox:Promote candidate",
+   "kind": "dialog",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Promote candidate (confirm)",
+   "purpose": "Confirm promoting a candidate.",
+   "users": [
+    "composer",
+    "reviewer"
+   ],
+   "frequency": "sometimes",
+   "task": "review",
+   "primary": false,
+   "current": "Promote candidate / Side by side",
+   "home": {
+    "type": "contextual",
+    "target": "review/compare"
+   },
+   "panels_group": null,
+   "routes": [],
+   "keys": "Alt+E, P",
+   "help": "Confirms making the candidate part of the song as one new version.",
+   "moved_by": "MG-600",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "dialog:QMessageBox:Promote draft",
+   "kind": "dialog",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Promote draft",
+   "purpose": "Confirm promoting an AI draft into the song.",
+   "users": [
+    "new_user",
+    "composer"
+   ],
+   "frequency": "sometimes",
+   "task": "create",
+   "primary": false,
+   "current": "Run controls > Promote",
+   "home": {
+    "type": "contextual",
+    "target": "create/progress"
+   },
+   "panels_group": null,
+   "routes": [],
+   "keys": "Ctrl+1, then Promote",
+   "help": "Confirms bringing the AI draft into the song as one new version. The draft is kept.",
+   "moved_by": "MG-595",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "dialog:QMessageBox:Recover",
+   "kind": "dialog",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Recover",
+   "purpose": "Offer recovery of interrupted work at start.",
+   "users": [
+    "new_user",
+    "composer"
+   ],
+   "frequency": "rare",
+   "task": "song",
+   "primary": false,
+   "current": "At start after an interruption",
+   "home": {
+    "type": "contextual",
+    "target": "start/recovery"
+   },
+   "panels_group": null,
+   "routes": [],
+   "keys": "Shown at start",
+   "help": "Work was interrupted last time. Recover it, or look at it first; nothing is sent again by itself.",
+   "moved_by": "MG-586",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "dialog:QMessageBox:Remove candidates",
+   "kind": "dialog",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Remove candidates",
+   "purpose": "Confirm removing old candidates.",
+   "users": [
+    "composer",
+    "developer"
+   ],
+   "frequency": "rare",
+   "task": "settings",
+   "primary": false,
+   "current": "Storage and clean-up",
+   "home": {
+    "type": "settings",
+    "target": "advanced"
+   },
+   "panels_group": null,
+   "routes": [],
+   "keys": "Alt+T, S",
+   "help": "Confirms removing old candidates to free space. Versions of the song stay.",
+   "moved_by": "MG-601",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "dialog:QMessageBox:Replace the brief?",
+   "kind": "dialog",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Replace the brief?",
+   "purpose": "Confirm replacing the brief with a template.",
+   "users": [
+    "new_user",
+    "composer"
+   ],
+   "frequency": "sometimes",
+   "task": "create",
+   "primary": false,
+   "current": "Templates > Apply",
+   "home": {
+    "type": "contextual",
+    "target": "create/brief"
+   },
+   "panels_group": null,
+   "routes": [],
+   "keys": "Ctrl+1, Templates",
+   "help": "Confirms replacing what you wrote with the template.",
+   "moved_by": "MG-592",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "dialog:QMessageBox:Reset choices",
+   "kind": "dialog",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Reset choices",
+   "purpose": "Confirm resetting preference choices.",
+   "users": [
+    "composer",
+    "reviewer"
+   ],
+   "frequency": "rare",
+   "task": "review",
+   "primary": false,
+   "current": "Preferences > Reset",
+   "home": {
+    "type": "contextual",
+    "target": "review/compare"
+   },
+   "panels_group": null,
+   "routes": [],
+   "keys": "Ctrl+4, Compare, Preferences",
+   "help": "Confirms clearing your recorded preferences.",
+   "moved_by": "MG-600",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "dialog:QMessageBox:Restore backup",
+   "kind": "dialog",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Restore backup (result)",
+   "purpose": "Backup restored or refused.",
+   "users": [
+    "composer"
+   ],
+   "frequency": "rare",
+   "task": "song",
+   "primary": false,
+   "current": "File > Restore Backup",
+   "home": {
+    "type": "contextual",
+    "target": "start/open"
+   },
+   "panels_group": null,
+   "routes": [],
+   "keys": "Alt+F, R",
+   "help": "Tells you whether the backup was restored, or why not.",
+   "moved_by": "MG-586",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "dialog:QMessageBox:Restore version",
+   "kind": "dialog",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Restore version (confirm)",
+   "purpose": "Confirm restoring an older version.",
+   "users": [
+    "composer",
+    "producer"
+   ],
+   "frequency": "sometimes",
+   "task": "review",
+   "primary": false,
+   "current": "Edit > Restore version",
+   "home": {
+    "type": "contextual",
+    "target": "review/history"
+   },
+   "panels_group": null,
+   "routes": [],
+   "keys": "Alt+E, V",
+   "help": "Confirms bringing back the older version as a new version.",
+   "moved_by": "MG-600",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "dialog:QMessageBox:Send again",
+   "kind": "dialog",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Send again",
+   "purpose": "Confirm re-sending a revision request.",
+   "users": [
+    "composer",
+    "reviewer"
+   ],
+   "frequency": "rare",
+   "task": "review",
+   "primary": false,
+   "current": "Revision requests > Send",
+   "home": {
+    "type": "contextual",
+    "target": "review/compare"
+   },
+   "panels_group": null,
+   "routes": [],
+   "keys": "Ctrl+4, Compare, Revision",
+   "help": "Confirms sending a request again. Uncertain requests are never re-sent by themselves.",
+   "moved_by": "MG-600",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "dialog:QMessageBox:Start a new composer session",
+   "kind": "dialog",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Start a new composer session",
+   "purpose": "Confirm replacing the in-memory session.",
+   "users": [
+    "composer"
+   ],
+   "frequency": "sometimes",
+   "task": "create",
+   "primary": false,
+   "current": "Composer session > New",
+   "home": {
+    "type": "contextual",
+    "target": "create/session"
+   },
+   "panels_group": null,
+   "routes": [],
+   "keys": "Ctrl+1, Session",
+   "help": "Confirms starting a new session; staged changes you did not approve are dropped.",
+   "moved_by": "MG-592",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "dialog:QMessageBox:Unsaved changes",
+   "kind": "dialog",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Unsaved changes",
+   "purpose": "Offer to save before closing.",
+   "users": [
+    "new_user",
+    "composer"
+   ],
+   "frequency": "sometimes",
+   "task": "song",
+   "primary": false,
+   "current": "On close",
+   "home": {
+    "type": "contextual",
+    "target": "header/save state"
+   },
+   "panels_group": null,
+   "routes": [],
+   "keys": "Shown on close",
+   "help": "Save your changes before closing, close without saving, or cancel.",
+   "moved_by": "MG-596",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "dialog:StorageDialog",
+   "kind": "dialog",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Storage and clean-up",
+   "purpose": "Storage use and candidate removal.",
+   "users": [
+    "composer",
+    "developer"
+   ],
+   "frequency": "rare",
+   "task": "settings",
+   "primary": false,
+   "current": "Tools > Storage and cleanup",
+   "home": {
+    "type": "settings",
+    "target": "advanced"
+   },
+   "panels_group": null,
+   "routes": [],
+   "keys": "Alt+T, S",
+   "help": "See storage use and remove old candidates.",
+   "moved_by": "MG-601",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "dialog:RegisterPlannerDialog",
+   "kind": "dialog",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Register planner",
+   "purpose": "Per-part bands, colliding parts and collisions before and after the proposal.",
+   "users": [
+    "composer",
+    "producer"
+   ],
+   "frequency": "sometimes",
+   "task": "arrange",
+   "primary": false,
+   "current": "Tools > Register planner...",
+   "home": {
+    "type": "contextual",
+    "target": "arrange/lanes"
+   },
+   "panels_group": null,
+   "routes": [],
+   "keys": "Alt+T, R",
+   "help": "Review the suggested octave moves. Apply makes them one undoable step; Close changes nothing.",
+   "moved_by": "MG-596",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "dialog:TranscriptControlsDialog",
+   "kind": "dialog",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Transcripts",
+   "purpose": "Transcript keeping, export and deletion.",
+   "users": [
+    "composer",
+    "reviewer",
+    "developer"
+   ],
+   "frequency": "rare",
+   "task": "settings",
+   "primary": false,
+   "current": "Tools > Transcripts",
+   "home": {
+    "type": "settings",
+    "target": "ai"
+   },
+   "panels_group": null,
+   "routes": [],
+   "keys": "Alt+T, T",
+   "help": "Choose whether AI transcripts are kept (encrypted, off by default) and delete them.",
+   "moved_by": "MG-601",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "dialog:QuickStartWizard",
+   "kind": "dialog",
+   "shells": [
+    "studio2"
+   ],
+   "name": "New song wizard",
+   "purpose": "Steps to create a song workspace; offline by default.",
+   "users": [
+    "new_user",
+    "composer"
+   ],
+   "frequency": "sometimes",
+   "task": "create",
+   "primary": false,
+   "current": "File > New song",
+   "home": {
+    "type": "contextual",
+    "target": "start/compose offline"
+   },
+   "panels_group": null,
+   "routes": [],
+   "keys": "Alt+F, W",
+   "help": "Create a new song in a few steps. It is saved before anything is generated.",
+   "moved_by": "MG-586",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "dialog:TakeReviewDialog",
+   "kind": "dialog",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Take review",
+   "purpose": "Keep, quantize or discard a recorded take.",
+   "users": [
+    "composer",
+    "producer"
+   ],
+   "frequency": "rare",
+   "task": "edit",
+   "primary": false,
+   "current": "Shown by Stop after recording",
+   "home": {
+    "type": "contextual",
+    "target": "edit/recording"
+   },
+   "panels_group": null,
+   "routes": [],
+   "keys": "Shown after recording; Enter keeps",
+   "help": "Listen to the recorded take, quantize it if you like, then keep or discard it.",
+   "moved_by": "MG-596",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "dialog:CommandPalette",
+   "kind": "dialog",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Command palette",
+   "purpose": "Search and run commands.",
+   "users": [
+    "new_user",
+    "composer",
+    "producer",
+    "reviewer"
+   ],
+   "frequency": "every_session",
+   "task": "navigate",
+   "primary": false,
+   "current": "Tools > Command palette",
+   "home": {
+    "type": "contextual",
+    "target": "header/search"
+   },
+   "panels_group": null,
+   "routes": [],
+   "keys": "Ctrl+K",
+   "help": "Type what you want to do and press Enter.",
+   "moved_by": "MG-598",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "dialog:ProviderHandoffDialog",
+   "kind": "dialog",
+   "shells": [
+    "studio2"
+   ],
+   "name": "Provider hand-off",
+   "purpose": "Move unfinished role tasks to another provider or to offline work, with consent and budget shown first.",
+   "users": [
+    "composer",
+    "reviewer"
+   ],
+   "frequency": "rare",
+   "task": "create",
+   "primary": false,
+   "current": "Built (MG-461), not opened from a menu",
+   "home": {
+    "type": "contextual",
+    "target": "create/progress"
+   },
+   "panels_group": null,
+   "routes": [],
+   "keys": "Ctrl+1, then Hand off",
+   "help": "Move unfinished AI tasks to another provider or offline. You see what moves first; done tasks are never re-sent.",
+   "moved_by": "MG-592",
+   "covers": [],
+   "reachable_today": false
+  },
+  {
+   "id": "action:actionComposeWithAi",
+   "kind": "action",
+   "shells": [
+    "studio2"
+   ],
+   "name": "Compose with AI",
+   "purpose": "Open the AI composer on its guided steps: brief, AI plan, review, generation, approval.",
+   "users": [
+    "new_user",
+    "composer"
+   ],
+   "frequency": "every_session",
+   "task": "create",
+   "primary": true,
+   "current": "File > Compose with AI",
+   "home": {
+    "type": "studio",
+    "target": "create"
+   },
+   "panels_group": null,
+   "routes": [
+    "File > Compose with AI",
+    "Start screen > Compose with AI"
+   ],
+   "keys": "Alt+F, P",
+   "help": "Compose a song with AI step by step: describe it, review the AI plan, then approve each change.",
+   "moved_by": "MG-592",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "action:actionConnectAi",
+   "kind": "action",
+   "shells": [
+    "studio2"
+   ],
+   "name": "Connect AI",
+   "purpose": "Connect Claude with an API key or use a model running on this computer.",
+   "users": [
+    "new_user",
+    "composer"
+   ],
+   "frequency": "rare",
+   "task": "ai_setup",
+   "primary": false,
+   "current": "File > Connect AI...",
+   "home": {
+    "type": "contextual",
+    "target": "header/connection"
+   },
+   "panels_group": null,
+   "routes": [
+    "File > Connect AI...",
+    "Start screen > Compose with AI"
+   ],
+   "keys": "Alt+F, E",
+   "help": "Connect Claude with your API key, or use a model on this computer. Nothing is sent until you agree.",
+   "moved_by": "MG-586",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "area:aiActionKeys",
+   "kind": "area",
+   "shells": [
+    "studio2"
+   ],
+   "name": "AI action keys",
+   "purpose": "Window-wide keys for the AI actions on the current selection, section or track.",
+   "users": [
+    "composer",
+    "producer"
+   ],
+   "frequency": "sometimes",
+   "task": "edit",
+   "primary": false,
+   "current": "AI actions toolbar and editor context menus",
+   "home": {
+    "type": "contextual",
+    "target": "edit/selection actions"
+   },
+   "panels_group": null,
+   "routes": [
+    "Editor context menu > AI actions"
+   ],
+   "keys": "Ctrl+Alt+G, Ctrl+Alt+Y, Ctrl+Alt+E",
+   "help": "Regenerate, vary or revise the selection with AI. You see a preview first and approve every change.",
+   "moved_by": "MG-594",
+   "covers": [
+    "window"
+   ],
+   "reachable_today": true
+  },
+  {
+   "id": "action:actionSettings",
+   "kind": "action",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Settings",
+   "purpose": "Opens the one Settings window: AI, audio and MIDI, appearance, keyboard and advanced.",
+   "users": [
+    "new_user",
+    "composer",
+    "producer",
+    "reviewer",
+    "developer"
+   ],
+   "frequency": "sometimes",
+   "task": "settings",
+   "primary": false,
+   "current": "Tools > Settings... (MG-601)",
+   "home": {
+    "type": "contextual",
+    "target": "header/menu bar"
+   },
+   "panels_group": null,
+   "routes": [
+    "Tools > Settings..."
+   ],
+   "keys": "Ctrl+,",
+   "help": "Opens all settings in one window. Search with Ctrl+F to find any setting by name.",
+   "moved_by": "MG-601",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "dialog:SettingsWindow",
+   "kind": "dialog",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Settings window",
+   "purpose": "All settings in five sections with search; menu commands remain shortcuts into it.",
+   "users": [
+    "new_user",
+    "composer",
+    "producer",
+    "reviewer",
+    "developer"
+   ],
+   "frequency": "sometimes",
+   "task": "settings",
+   "primary": false,
+   "current": "Tools > Settings... (MG-601)",
+   "home": {
+    "type": "contextual",
+    "target": "header/settings window"
+   },
+   "panels_group": null,
+   "routes": [],
+   "keys": "Ctrl+F searches; Enter opens the first result",
+   "help": "Every setting in one place: AI, audio and MIDI, appearance, keyboard and advanced. Changes apply at once.",
+   "moved_by": "MG-601",
+   "covers": [],
+   "reachable_today": true
+  }
+ ]
+}

@@ -1,0 +1,653 @@
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  output_schedule.cpp
+  catalog.cpp
+  discovery_lab.cpp
+  engine_limits.cpp
+  genre_profiles.cpp
+  phrase_architecture.cpp
+  preset_alias.cpp
+  song.cpp
+  ai.cpp
+  audit.cpp
+  budget.cpp
+  claude_connect.cpp
+  connection_status.cpp
+  consent_policy.cpp
+  context_scope.cpp
+  failover_policy.cpp
+  keyfile.cpp
+  model_parameters.cpp
+  online_offer.cpp
+  privacy.cpp
+  Generating Code...
+  Compiling...
+  privacy_summary.cpp
+  provider.cpp
+  provider_profile.cpp
+  resilience.cpp
+  response_isolation.cpp
+  stream.cpp
+  structured.cpp
+  toolloop.cpp
+  analysis.cpp
+  calibration.cpp
+  diversity.cpp
+  evaluation_view.cpp
+  listening.cpp
+  localization.cpp
+  metric_audio.cpp
+  metric_catalog.cpp
+  metric_development.cpp
+  metric_expressive.cpp
+  metric_form.cpp
+  metric_groove.cpp
+  Generating Code...
+  Compiling...
+  metric_harmonic.cpp
+  metric_interval.cpp
+  metric_pitch.cpp
+  metric_registry.cpp
+  metric_rhythm.cpp
+  metric_song.cpp
+  metric_style.cpp
+  metric_tension.cpp
+  metric_texture.cpp
+  metric_validity.cpp
+  metric_voice.cpp
+  preference.cpp
+  preference_loop.cpp
+  ranking.cpp
+  structure_adherence.cpp
+  campaign.cpp
+  comparative_benchmark.cpp
+  critic_guided.cpp
+  diversity_search.cpp
+  evolution.cpp
+  Generating Code...
+  Compiling...
+  lab.cpp
+  local_refinement.cpp
+  melody_guards.cpp
+  staged_campaign.cpp
+  export_assistant.cpp
+  fluidsynth.cpp
+  instrument_source.cpp
+  meters.cpp
+  package.cpp
+  production_midi.cpp
+  compiler.cpp
+  coverage.cpp
+  directives.cpp
+  editor.cpp
+  examples.cpp
+  lint.cpp
+  preview.cpp
+  robustness.cpp
+  transaction.cpp
+  agent_filters.cpp
+  Generating Code...
+  Compiling...
+  agent_findings.cpp
+  agent_handoff.cpp
+  ai_activity.cpp
+  approval_inbox.cpp
+  autonomous_mode.cpp
+  bass_specialist.cpp
+  batch_campaign.cpp
+  cancellation.cpp
+  candidate_annotations.cpp
+  candidate_branch.cpp
+  candidate_browser.cpp
+  candidate_export.cpp
+  candidate_note_diff.cpp
+  candidate_rejection.cpp
+  candidate_store.cpp
+  collaborative_mode.cpp
+  compare_metrics.cpp
+  comparison_journey.cpp
+  conflict_resolution.cpp
+  context_compression.cpp
+  Generating Code...
+  Compiling...
+  contextual_actions.cpp
+  coordinator.cpp
+  counterpoint_specialist.cpp
+  critique_iteration.cpp
+  dependency_invalidation.cpp
+  durable_critique.cpp
+  durable_role_loops.cpp
+  edit_sync.cpp
+  expression_specialist.cpp
+  form_specialist.cpp
+  full_song_workflow.cpp
+  genre_specialist.cpp
+  guided_mode.cpp
+  harmony_specialist.cpp
+  independent_critic.cpp
+  inline_correction.cpp
+  lead_composer.cpp
+  listening_import.cpp
+  llm_song_plan.cpp
+  melody_specialist.cpp
+  Generating Code...
+  Compiling...
+  next_action.cpp
+  offline_fallback.cpp
+  orchestrator.cpp
+  pairwise_judge.cpp
+  parallel_roles.cpp
+  percussion_specialist.cpp
+  preference_feedback.cpp
+  prompt_kit.cpp
+  proposal_detail.cpp
+  provenance_badges.cpp
+  provider_handoff.cpp
+  region_instructions.cpp
+  result_ingestion.cpp
+  result_summaries.cpp
+  resume_routing.cpp
+  reviewer_dashboard.cpp
+  revision_request.cpp
+  revision_specialist.cpp
+  rhythm_specialist.cpp
+  role.cpp
+  Generating Code...
+  Compiling...
+  role_catalog_view.cpp
+  role_configuration.cpp
+  role_context.cpp
+  role_task_cards.cpp
+  role_tool_session.cpp
+  role_tools.cpp
+  routing.cpp
+  run_policy.cpp
+  session_controls.cpp
+  session_gate.cpp
+  song_tools.cpp
+  specialist_stage.cpp
+  specialist_util.cpp
+  stage_history.cpp
+  state.cpp
+  task_assignment.cpp
+  task_conflicts.cpp
+  task_dag.cpp
+  task_lifecycle.cpp
+  task_timeline_events.cpp
+  Generating Code...
+  Compiling...
+  theorist.cpp
+  transition_specialist.cpp
+  variant_jobs.cpp
+  variant_ranking.cpp
+  workbench.cpp
+  cost_token_view.cpp
+  document_bridge.cpp
+  durable_tool_loop.cpp
+  legacy_import.cpp
+  plan_bridge.cpp
+  provider_audit.cpp
+  provider_budget.cpp
+  provider_pause.cpp
+  request_journal.cpp
+  retry_policy.cpp
+  transcripts.cpp
+  workbench_bridge.cpp
+  hierarchy.cpp
+  energy_curve.cpp
+  harmony_lane.cpp
+  Generating Code...
+  Compiling...
+  motif_lane.cpp
+  project_header.cpp
+  simple.cpp
+  start_screen.cpp
+  ai_song_flow.cpp
+  brief.cpp
+  plan_card.cpp
+  prompt_history.cpp
+  quickstart.cpp
+  Generating Code...
+  edit.cpp
+  render_cache.cpp
+  templates.cpp
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\src\Release\mg_core.lib
+  ab_audition_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\ab_audition_check.dir\Release\ab_audition_check.lib
+  shell_layout_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\shell_layout_check.dir\Release\shell_layout_check.lib
+  shell_view_session_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\shell_view_session_check.dir\Release\shell_view_session_check.lib
+  visual_feed_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\visual_feed_check.dir\Release\visual_feed_check.lib
+  workspace_version_diff_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\workspace_version_diff_core_check.dir\Release\workspace_version_diff_core_check.lib
+  region_locks_check.cpp
+  quality_probe.cpp
+  workspace_service_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\workspace_service_core_check.dir\Release\workspace_service_core_check.lib
+  workspace_workbench_bridge_check.cpp
+  workspace_session_record_check.cpp
+  workspace_shutdown_check.cpp
+  workspace_schema_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\workspace_schema_core_check.dir\Release\workspace_schema_core_check.lib
+  workspace_revision_graph_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\workspace_revision_graph_core_check.dir\Release\workspace_revision_graph_core_check.lib
+  workspace_storage_budget_check.cpp
+  instrument_source_check.cpp
+  workspace_recovery_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\workspace_recovery_core_check.dir\Release\workspace_recovery_core_check.lib
+  workspace_read_model_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\workspace_read_model_core_check.dir\Release\workspace_read_model_core_check.lib
+  workspace_revision_metadata_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\workspace_revision_metadata_core_check.dir\Release\workspace_revision_metadata_core_check.lib
+  workspace_migration_safety_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\workspace_migration_safety_core_check.dir\Release\workspace_migration_safety_core_check.lib
+  workspace_inflight_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\workspace_inflight_core_check.dir\Release\workspace_inflight_core_check.lib
+  workspace_plan_bridge_check.cpp
+  workspace_identity_check.cpp
+  workspace_envelope_check.cpp
+  workspace_library_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\workspace_library_core_check.dir\Release\workspace_library_core_check.lib
+  workspace_candidate_promotion_check.cpp
+  workspace_autosave_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\workspace_autosave_core_check.dir\Release\workspace_autosave_core_check.lib
+  timeline_navigation_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\timeline_navigation_check.dir\Release\timeline_navigation_check.lib
+  task_conflicts_check.cpp
+  instrument_source_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\instrument_source_core_check.dir\Release\instrument_source_core_check.lib
+  workspace_session_record_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\workspace_session_record_core_check.dir\Release\workspace_session_record_core_check.lib
+  workspace_identity_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\workspace_identity_core_check.dir\Release\workspace_identity_core_check.lib
+  workspace_named_versions_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\workspace_named_versions_core_check.dir\Release\workspace_named_versions_core_check.lib
+  workspace_history_search_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\workspace_history_search_core_check.dir\Release\workspace_history_search_core_check.lib
+  shell_palette_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\shell_palette_check.dir\Release\shell_palette_check.lib
+  shell_icons_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\shell_icons_check.dir\Release\shell_icons_check.lib
+  quality_probe.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\quality_probe.dir\Release\quality_probe.lib
+  workspace_revision_restore_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\workspace_revision_restore_core_check.dir\Release\workspace_revision_restore_core_check.lib
+  workspace_writer_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\workspace_writer_core_check.dir\Release\workspace_writer_core_check.lib
+  region_locks_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\region_locks_check.dir\Release\region_locks_check.lib
+  workspace_plan_bridge_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\workspace_plan_bridge_core_check.dir\Release\workspace_plan_bridge_core_check.lib
+  task_conflicts_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\task_conflicts_check.dir\Release\task_conflicts_check.lib
+  workspace_health_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\workspace_health_core_check.dir\Release\workspace_health_core_check.lib
+  workspace_persistent_undo_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\workspace_persistent_undo_core_check.dir\Release\workspace_persistent_undo_core_check.lib
+  workspace_selective_merge_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\workspace_selective_merge_core_check.dir\Release\workspace_selective_merge_core_check.lib
+  workspace_restore_check.cpp
+  workspace_shutdown_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\workspace_shutdown_core_check.dir\Release\workspace_shutdown_core_check.lib
+  workspace_storage_budget_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\workspace_storage_budget_core_check.dir\Release\workspace_storage_budget_core_check.lib
+  workspace_candidate_promotion_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\workspace_candidate_promotion_core_check.dir\Release\workspace_candidate_promotion_core_check.lib
+  workspace_open_progress_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\workspace_open_progress_check.dir\Release\workspace_open_progress_check.lib
+  workspace_receipt_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\workspace_receipt_core_check.dir\Release\workspace_receipt_core_check.lib
+  workspace_journal_maintenance_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\workspace_journal_maintenance_core_check.dir\Release\workspace_journal_maintenance_core_check.lib
+  workspace_intent_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\workspace_intent_core_check.dir\Release\workspace_intent_core_check.lib
+  workspace_disk_fault_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\workspace_disk_fault_core_check.dir\Release\workspace_disk_fault_core_check.lib
+  workspace_branch_switch_check.cpp
+  workspace_merge_conflicts_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\workspace_merge_conflicts_core_check.dir\Release\workspace_merge_conflicts_core_check.lib
+  workspace_document_bridge_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\workspace_document_bridge_core_check.dir\Release\workspace_document_bridge_core_check.lib
+  workspace_legacy_import_check.cpp
+  workspace_agent_provider_check.cpp
+  workspace_durability_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\workspace_durability_core_check.dir\Release\workspace_durability_core_check.lib
+  workspace_history_manifest_check.cpp
+  workspace_backup_schedule_check.cpp
+  transcript_vault_check.cpp
+  workspace_envelope_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\workspace_envelope_core_check.dir\Release\workspace_envelope_core_check.lib
+  timeline_hierarchy_check.cpp
+  visualization_integration_check.cpp
+  workspace_workbench_bridge_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\workspace_workbench_bridge_core_check.dir\Release\workspace_workbench_bridge_core_check.lib
+  shell_inspector_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\shell_inspector_check.dir\Release\shell_inspector_check.lib
+  session_gate_check.cpp
+  workspace_legacy_import_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\workspace_legacy_import_core_check.dir\Release\workspace_legacy_import_core_check.lib
+  timeline_hierarchy_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\timeline_hierarchy_check.dir\Release\timeline_hierarchy_check.lib
+  workspace_restore_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\workspace_restore_core_check.dir\Release\workspace_restore_core_check.lib
+  workspace_journal_lifecycle_check.cpp
+  workspace_budget_link_check.cpp
+  track_ops_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\track_ops_check.dir\Release\track_ops_check.lib
+  resume_routing_check.cpp
+  session_gate_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\session_gate_core_check.dir\Release\session_gate_core_check.lib
+  workspace_history_manifest_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\workspace_history_manifest_core_check.dir\Release\workspace_history_manifest_core_check.lib
+  workspace_history_integration_check.cpp
+  workspace_branch_switch_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\workspace_branch_switch_core_check.dir\Release\workspace_branch_switch_core_check.lib
+  workspace_branch_creation_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\workspace_branch_creation_core_check.dir\Release\workspace_branch_creation_core_check.lib
+  workspace_blob_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\workspace_blob_core_check.dir\Release\workspace_blob_core_check.lib
+  visualization_integration_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\visualization_integration_check.dir\Release\visualization_integration_check.lib
+  refused_plan_check.cpp
+  transcript_vault_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\transcript_vault_core_check.dir\Release\transcript_vault_core_check.lib
+  workspace_archive_import_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\workspace_archive_import_core_check.dir\Release\workspace_archive_import_core_check.lib
+  workspace_journal_lifecycle_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\workspace_journal_lifecycle_core_check.dir\Release\workspace_journal_lifecycle_core_check.lib
+  refused_plan_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\refused_plan_check.dir\Release\refused_plan_check.lib
+  workspace_backup_schedule_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\workspace_backup_schedule_core_check.dir\Release\workspace_backup_schedule_core_check.lib
+  workspace_archive_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\workspace_archive_core_check.dir\Release\workspace_archive_core_check.lib
+  workspace_atomic_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\workspace_atomic_core_check.dir\Release\workspace_atomic_core_check.lib
+  workspace_checkpoint_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\workspace_checkpoint_core_check.dir\Release\workspace_checkpoint_core_check.lib
+  workspace_agent_provider_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\workspace_agent_provider_core_check.dir\Release\workspace_agent_provider_core_check.lib
+  workspace_budget_link_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\workspace_budget_link_core_check.dir\Release\workspace_budget_link_core_check.lib
+  resume_routing_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\resume_routing_core_check.dir\Release\resume_routing_core_check.lib
+  tempo_position_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\tempo_position_core_check.dir\Release\tempo_position_core_check.lib
+  validity_tool.cpp
+  variant_jobs_check.cpp
+  workspace_backup_check.cpp
+  stage_history_check.cpp
+  transport_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\transport_core_check.dir\Release\transport_core_check.lib
+  provider_audit_check.cpp
+  timeline_lanes_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\timeline_lanes_check.dir\Release\timeline_lanes_check.lib
+  timeline_markers_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\timeline_markers_check.dir\Release\timeline_markers_check.lib
+  strategy_browser_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\strategy_browser_check.dir\Release\strategy_browser_check.lib
+  shell_switcher_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\shell_switcher_check.dir\Release\shell_switcher_check.lib
+  privacy_summary_check.cpp
+  timeline_compare_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\timeline_compare_check.dir\Release\timeline_compare_check.lib
+  shell_transport_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\shell_transport_check.dir\Release\shell_transport_check.lib
+  pianoroll_viewport_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\pianoroll_viewport_check.dir\Release\pianoroll_viewport_check.lib
+  shell_settings_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\shell_settings_check.dir\Release\shell_settings_check.lib
+  shell_review_hub_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\shell_review_hub_check.dir\Release\shell_review_hub_check.lib
+  pianoroll_proposal_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\pianoroll_proposal_check.dir\Release\pianoroll_proposal_check.lib
+  shell_levels_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\shell_levels_check.dir\Release\shell_levels_check.lib
+  pianoroll_move_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\pianoroll_move_check.dir\Release\pianoroll_move_check.lib
+  shell_guided_tour_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\shell_guided_tour_check.dir\Release\shell_guided_tour_check.lib
+  shell_first_run_check.cpp
+  pianoroll_create_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\pianoroll_create_check.dir\Release\pianoroll_create_check.lib
+  run_policy_check.cpp
+  orchestration_headers_check.cpp
+  model_parameters_check.cpp
+  shell_first_run_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\shell_first_run_check.dir\Release\shell_first_run_check.lib
+  stage_history_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\stage_history_check.dir\Release\stage_history_check.lib
+  workspace_history_integration_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\workspace_history_integration_core_check.dir\Release\workspace_history_integration_core_check.lib
+  validity_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\validity_tool.dir\Release\validity_tool.lib
+  mgl_compile_guard_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\mgl_compile_guard_check.dir\Release\mgl_compile_guard_check.lib
+  stress_fixtures_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\stress_fixtures_check.dir\Release\stress_fixtures_check.lib
+  stress_fixture_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\stress_fixture_tool.dir\Release\stress_fixture_tool.lib
+  model_parameters_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\model_parameters_check.dir\Release\model_parameters_check.lib
+  revision_request_check.cpp
+  run_policy_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\run_policy_check.dir\Release\run_policy_check.lib
+  workspace_backup_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\workspace_backup_core_check.dir\Release\workspace_backup_core_check.lib
+  study_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\study_tool.dir\Release\study_tool.lib
+  section_lock_notes_check.cpp
+  variant_jobs_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\variant_jobs_check.dir\Release\variant_jobs_check.lib
+  song_metrics_check.cpp
+  songwriter_guide_check.cpp
+  role_configuration_check.cpp
+  result_ingestion_check.cpp
+  orchestration_headers_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\orchestration_headers_check.dir\Release\orchestration_headers_check.lib
+  shell_simple_check.cpp
+  variant_ranking_check.cpp
+  provider_audit_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\provider_audit_core_check.dir\Release\provider_audit_core_check.lib
+  provider_handoff_check.cpp
+  render_cache_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\render_cache_core_check.dir\Release\render_cache_core_check.lib
+  privacy_summary_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\privacy_summary_check.dir\Release\privacy_summary_check.lib
+  prompt_kit_check.cpp
+  result_ingestion_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\result_ingestion_check.dir\Release\result_ingestion_check.lib
+  lab_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\lab_tool.dir\Release\lab_tool.lib
+  song_metrics_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\song_metrics_check.dir\Release\song_metrics_check.lib
+  songwriter_guide_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\songwriter_guide_check.dir\Release\songwriter_guide_check.lib
+  proposal_detail_check.cpp
+  variant_ranking_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\variant_ranking_check.dir\Release\variant_ranking_check.lib
+  revision_request_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\revision_request_check.dir\Release\revision_request_check.lib
+  role_configuration_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\role_configuration_check.dir\Release\role_configuration_check.lib
+  guided_mode_check.cpp
+  shell_theme_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\shell_theme_check.dir\Release\shell_theme_check.lib
+  shell_simple_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\shell_simple_check.dir\Release\shell_simple_check.lib
+  section_lock_notes_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\section_lock_notes_check.dir\Release\section_lock_notes_check.lib
+  export_assistant_check.cpp
+  provider_handoff_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\provider_handoff_check.dir\Release\provider_handoff_check.lib
+  timeline_range_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\timeline_range_check.dir\Release\timeline_range_check.lib
+  shell_start_screen_check.cpp
+  dependency_invalidation_check.cpp
+  shell_presentation_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\shell_presentation_check.dir\Release\shell_presentation_check.lib
+  proposal_detail_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\proposal_detail_check.dir\Release\proposal_detail_check.lib
+  prompt_kit_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\prompt_kit_check.dir\Release\prompt_kit_check.lib
+  shell_pages_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\shell_pages_check.dir\Release\shell_pages_check.lib
+  shell_palette_catalogue_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\shell_palette_catalogue_check.dir\Release\shell_palette_catalogue_check.lib
+  preset_aliases_check.cpp
+  conflict_resolution_check.cpp
+  shell_integration_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\shell_integration_check.dir\Release\shell_integration_check.lib
+  compare_sync_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\compare_sync_check.dir\Release\compare_sync_check.lib
+  preference_loop_check.cpp
+  session_controls_check.cpp
+  pianoroll_render_fallback_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\pianoroll_render_fallback_check.dir\Release\pianoroll_render_fallback_check.lib
+  pianoroll_stress_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\pianoroll_stress_check.dir\Release\pianoroll_stress_check.lib
+  chord_aware_engines_check.cpp
+  pianoroll_multiedit_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\pianoroll_multiedit_check.dir\Release\pianoroll_multiedit_check.lib
+  guided_mode_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\guided_mode_check.dir\Release\guided_mode_check.lib
+  pianoroll_playhead_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\pianoroll_playhead_check.dir\Release\pianoroll_playhead_check.lib
+  pianoroll_guides_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\pianoroll_guides_check.dir\Release\pianoroll_guides_check.lib
+  pianoroll_expression_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\pianoroll_expression_check.dir\Release\pianoroll_expression_check.lib
+  cancellation_check.cpp
+  album_metrics_check.cpp
+  pianoroll_backend_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\pianoroll_backend_check.dir\Release\pianoroll_backend_check.lib
+  agentviz_task_cards_check.cpp
+  export_assistant_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\export_assistant_core_check.dir\Release\export_assistant_core_check.lib
+  chord_aware_engines_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\chord_aware_engines_check.dir\Release\chord_aware_engines_check.lib
+  orchestration_tasks_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\orchestration_tasks_check.dir\Release\orchestration_tasks_check.lib
+  pause_resume_check.cpp
+  shell_header_check.cpp
+  session_controls_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\session_controls_check.dir\Release\session_controls_check.lib
+  conflict_resolution_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\conflict_resolution_check.dir\Release\conflict_resolution_check.lib
+  shell_consolidation_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\shell_consolidation_check.dir\Release\shell_consolidation_check.lib
+  next_action_check.cpp
+  selective_acceptance_check.cpp
+  streaming_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\streaming_core_check.dir\Release\streaming_core_check.lib
+  noncolor_cues_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\noncolor_cues_check.dir\Release\noncolor_cues_check.lib
+  pause_resume_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\pause_resume_check.dir\Release\pause_resume_check.lib
+  shell_start_screen_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\shell_start_screen_check.dir\Release\shell_start_screen_check.lib
+  section_edit_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\section_edit_check.dir\Release\section_edit_check.lib
+  album_metrics_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\album_metrics_check.dir\Release\album_metrics_check.lib
+  role_loop_resume_check.cpp
+  mgl_theme_follow_check.cpp
+  preset_aliases_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\preset_aliases_check.dir\Release\preset_aliases_check.lib
+  provider_ops_check.cpp
+  result_summaries_check.cpp
+  reviewer_dashboard_check.cpp
+  agentviz_task_cards_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\agentviz_task_cards_check.dir\Release\agentviz_task_cards_check.lib
+  preference_loop_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\preference_loop_check.dir\Release\preference_loop_check.lib
+  midi_live_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\midi_live_core_check.dir\Release\midi_live_core_check.lib
+  meters_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\meters_core_check.dir\Release\meters_core_check.lib
+  cancellation_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\cancellation_check.dir\Release\cancellation_check.lib
+  jobs_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\jobs_core_check.dir\Release\jobs_core_check.lib
+  inline_correction_check.cpp
+  failover_policy_check.cpp
+  dependency_invalidation_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\dependency_invalidation_check.dir\Release\dependency_invalidation_check.lib
+  accessible_arrangement_check.cpp
+  energy_curve_check.cpp
+  role_loop_resume_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\role_loop_resume_check.dir\Release\role_loop_resume_check.lib
+  full_song_check.cpp
+  connection_status_check.cpp
+  regression_tool.cpp
+  accessible_arrangement_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\accessible_arrangement_check.dir\Release\accessible_arrangement_check.lib
+  queue_controls_check.cpp
+  failover_policy_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\failover_policy_core_check.dir\Release\failover_policy_core_check.lib
+  next_action_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\next_action_check.dir\Release\next_action_check.lib
+  energy_curve_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\energy_curve_check.dir\Release\energy_curve_check.lib
+  cost_token_view_check.cpp
+  selective_acceptance_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\selective_acceptance_core_check.dir\Release\selective_acceptance_core_check.lib
+  inline_correction_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\inline_correction_check.dir\Release\inline_correction_check.lib
+  mgl_theme_follow_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\mgl_theme_follow_check.dir\Release\mgl_theme_follow_check.lib
+  provider_ops_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\provider_ops_check.dir\Release\provider_ops_check.lib
+  composer_templates_check.cpp
+  composer_brief_check.cpp
+  collaborative_mode_check.cpp
+  candidate_browser_check.cpp
+  authoring_tools.cpp
+  connection_status_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\connection_status_check.dir\Release\connection_status_check.lib
+  audio_integration_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\audio_integration_check.dir\Release\audio_integration_check.lib
+  ai_song_flow_check.cpp
+  evaluation_tools.cpp
+  reviewer_dashboard_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\reviewer_dashboard_check.dir\Release\reviewer_dashboard_check.lib
+  shell_header_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\shell_header_check.dir\Release\shell_header_check.lib
+  queue_controls_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\queue_controls_check.dir\Release\queue_controls_check.lib
+  agent_filters_check.cpp
+  candidate_export_check.cpp
+  shell_responsive_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\shell_responsive_check.dir\Release\shell_responsive_check.lib
+  ai_song_flow_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\ai_song_flow_check.dir\Release\ai_song_flow_check.lib
+  cost_token_view_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\cost_token_view_check.dir\Release\cost_token_view_check.lib
+  result_summaries_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\result_summaries_check.dir\Release\result_summaries_check.lib
+  regression_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\regression_tool.dir\Release\regression_tool.lib
+  project_large_import_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\project_large_import_check.dir\Release\project_large_import_check.lib
+  shell_notifications_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\shell_notifications_check.dir\Release\shell_notifications_check.lib
+  collaborative_mode_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\collaborative_mode_check.dir\Release\collaborative_mode_check.lib
+  composer_templates_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\composer_templates_check.dir\Release\composer_templates_check.lib
+  profile_tool.cpp
+  provider_routing_check.cpp
+  evolution_tools.cpp
+  provider_routing_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\provider_routing_check.dir\Release\provider_routing_check.lib
+  full_song_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\full_song_core_check.dir\Release\full_song_core_check.lib
+  pipeline_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\pipeline_core_check.dir\Release\pipeline_core_check.lib
+  planner_forms_check.cpp
+  composer_brief_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\composer_brief_check.dir\Release\composer_brief_check.lib
+  shell_aux_windows_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\shell_aux_windows_check.dir\Release\shell_aux_windows_check.lib
+  pianoroll_selection_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\pianoroll_selection_check.dir\Release\pianoroll_selection_check.lib
+  candidate_browser_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\candidate_browser_check.dir\Release\candidate_browser_check.lib
+  autonomous_mode_check.cpp
+  prompt_kit_plan_check.cpp
+  planner_forms_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\planner_forms_check.dir\Release\planner_forms_check.lib
+  pianoroll_scene_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\pianoroll_scene_check.dir\Release\pianoroll_scene_check.lib
+  agent_filters_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\agent_filters_check.dir\Release\agent_filters_check.lib
+  album_check.cpp
+  export_tools.cpp
+  preference_feedback_check.cpp
+  retry_policy_check.cpp
+  candidate_export_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\candidate_export_core_check.dir\Release\candidate_export_core_check.lib
+  prompt_kit_plan_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\prompt_kit_plan_check.dir\Release\prompt_kit_plan_check.lib
+  profile_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\profile_tool.dir\Release\profile_tool.lib
+  pianoroll_multitrack_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\pianoroll_multitrack_check.dir\Release\pianoroll_multitrack_check.lib
+  autonomous_mode_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\autonomous_mode_check.dir\Release\autonomous_mode_check.lib
+  region_instructions_check.cpp
+  provider_budget_check.cpp
+  inspection_tools.cpp
+  pianoroll_velocity_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\pianoroll_velocity_check.dir\Release\pianoroll_velocity_check.lib
+  pianoroll_navigation_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\pianoroll_navigation_check.dir\Release\pianoroll_navigation_check.lib
+  preference_feedback_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\preference_feedback_check.dir\Release\preference_feedback_check.lib
+  production_midi_check.cpp
+  region_instructions_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\region_instructions_check.dir\Release\region_instructions_check.lib
+  agent_findings_check.cpp
+  pianoroll_focus_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\pianoroll_focus_check.dir\Release\pianoroll_focus_check.lib
+  album_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\album_check.dir\Release\album_check.lib
+  provider_budget_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\provider_budget_core_check.dir\Release\provider_budget_core_check.lib
+  pianoroll_clipboard_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\pianoroll_clipboard_check.dir\Release\pianoroll_clipboard_check.lib
+  pianoroll_ghosts_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\pianoroll_ghosts_check.dir\Release\pianoroll_ghosts_check.lib
+  pianoroll_overlap_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\pianoroll_overlap_check.dir\Release\pianoroll_overlap_check.lib
+  plan_editing_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\plan_editing_check.dir\Release\plan_editing_check.lib
+  pianoroll_keyboard_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\pianoroll_keyboard_check.dir\Release\pianoroll_keyboard_check.lib
+  pianoroll_snap_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\pianoroll_snap_check.dir\Release\pianoroll_snap_check.lib
+  parallel_roles_check.cpp
+  orchestration_check.cpp
+  mixer_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\mixer_core_check.dir\Release\mixer_core_check.lib
+  pianoroll_accessible_notes_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\pianoroll_accessible_notes_check.dir\Release\pianoroll_accessible_notes_check.lib
+  online_offer_check.cpp
+  mgl_tools.cpp
+  motif_lane_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\motif_lane_check.dir\Release\motif_lane_check.lib
+  mgl_check.cpp
+  offline_fallback_check.cpp
+  mgl_lint_check.cpp
+  melody_guard_sweep.cpp
+  resources.cpp
+  mgl_lint_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\mgl_lint_check.dir\Release\mgl_lint_check.lib
+  loop_region_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\loop_region_check.dir\Release\loop_region_check.lib
+  agent_findings_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\agent_findings_check.dir\Release\agent_findings_check.lib
+  midi_recording_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\midi_recording_core_check.dir\Release\midi_recording_core_check.lib
+  retry_policy_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\retry_policy_core_check.dir\Release\retry_policy_core_check.lib
+  parallel_roles_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\parallel_roles_core_check.dir\Release\parallel_roles_core_check.lib
+  mgl_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\mgl_core_check.dir\Release\mgl_core_check.lib
+  metric_tool.cpp
+  llm_song_plan_check.cpp
+  production_midi_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\production_midi_check.dir\Release\production_midi_check.lib
+  pianoroll_palette_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\pianoroll_palette_check.dir\Release\pianoroll_palette_check.lib
+  online_offer_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\online_offer_check.dir\Release\online_offer_check.lib
+  offline_fallback_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\offline_fallback_check.dir\Release\offline_fallback_check.lib
+  orchestration_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\orchestration_core_check.dir\Release\orchestration_core_check.lib
+  pianoroll_layers_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\pianoroll_layers_check.dir\Release\pianoroll_layers_check.lib
+  memory_budget_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\memory_budget_core_check.dir\Release\memory_budget_core_check.lib
+  pianoroll_drums_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\pianoroll_drums_check.dir\Release\pianoroll_drums_check.lib
+  gate_reasons_check.cpp
+  key_accounts_check.cpp
+  melody_guard_sweep.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\melody_guard_sweep.dir\Release\melody_guard_sweep.lib
+  instrument_browser_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\instrument_browser_core_check.dir\Release\instrument_browser_core_check.lib
+  fault_autosave_uncertain_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\fault_autosave_uncertain_core_check.dir\Release\fault_autosave_uncertain_core_check.lib
+  durable_critique_check.cpp
+  pairwise_judge_check.cpp
+  genre_presets_check.cpp
+  composer_workbench_check.cpp
+  role_ingestion.cpp
+  edit_sync_check.cpp
+  composer_quickstart_check.cpp
+  role_tools.cpp
+  genre_presets_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\genre_presets_check.dir\Release\genre_presets_check.lib
+  gate_reasons_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\gate_reasons_check.dir\Release\gate_reasons_check.lib
+  composer_access_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\composer_access_check.dir\Release\composer_access_check.lib
+  pairwise_judge_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\pairwise_judge_check.dir\Release\pairwise_judge_check.lib
+  key_accounts_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\key_accounts_check.dir\Release\key_accounts_check.lib
+  metric_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\metric_tool.dir\Release\metric_tool.lib
+  composer_quickstart_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\composer_quickstart_check.dir\Release\composer_quickstart_check.lib
+  durable_critique_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\durable_critique_core_check.dir\Release\durable_critique_core_check.lib
+  note_diff_check.cpp
+  edit_sync_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\edit_sync_check.dir\Release\edit_sync_check.lib
+  evaluation_check.cpp
+  llm_song_plan_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\llm_song_plan_check.dir\Release\llm_song_plan_check.lib
+  song_workspace_tools.cpp
+  midi_output_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\midi_output_core_check.dir\Release\midi_output_core_check.lib
+  core_standalone_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\core_standalone_check.dir\Release\core_standalone_check.lib
+  composer_workbench_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\composer_workbench_core_check.dir\Release\composer_workbench_core_check.lib
+  mgl_directives_check.cpp
+  composer_plan_card_check.cpp
+  claude_connect_check.cpp
+  large_song_path_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\large_song_path_check.dir\Release\large_song_path_check.lib
+  arrangement_templates_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\arrangement_templates_check.dir\Release\arrangement_templates_check.lib
+  candidate_branch_promotion_check.cpp
+  compare_tool.cpp
+  comparison_journey_check.cpp
+  agentviz_timeline_events_check.cpp
+  agent_handoff_check.cpp
+  claude_connect_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\claude_connect_check.dir\Release\claude_connect_check.lib
+  catalog_tool.cpp
+  workspace.cpp
+  composer_plan_card_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\composer_plan_card_check.dir\Release\composer_plan_card_check.lib
+  candidate_branch_promotion_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\candidate_branch_promotion_core_check.dir\Release\candidate_branch_promotion_core_check.lib
+  note_diff_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\note_diff_check.dir\Release\note_diff_check.lib
+  candidate_annotations_check.cpp
+  Generating Code...
+  agentviz_timeline_events_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\agentviz_timeline_events_check.dir\Release\agentviz_timeline_events_check.lib
+  catalog_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\catalog_tool.dir\Release\catalog_tool.lib
+  mgl_directives_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\mgl_directives_check.dir\Release\mgl_directives_check.lib
+  compare_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\compare_tool.dir\Release\compare_tool.lib
+  agent_handoff_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\agent_handoff_check.dir\Release\agent_handoff_check.lib
+  comparison_journey_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\comparison_journey_core_check.dir\Release\comparison_journey_core_check.lib
+  evaluation_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\evaluation_core_check.dir\Release\evaluation_core_check.lib
+  harmony_lane_check.cpp
+  candidate_annotations_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\candidate_annotations_check.dir\Release\candidate_annotations_check.lib
+  candidate_store_check.cpp
+  arrangement_integration_check.cpp
+  fluidsynth_check.cpp
+  batch_campaign_check.cpp
+  engine_robustness_check.cpp
+  agent_overlay_check.cpp
+  approval_inbox_check.cpp
+  contextual_actions_check.cpp
+  agentviz_role_catalog_check.cpp
+  agentviz_progress_map_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\agentviz_progress_map_check.dir\Release\agentviz_progress_map_check.lib
+  agent_overlay_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\agent_overlay_check.dir\Release\agent_overlay_check.lib
+  engine_robustness_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\engine_robustness_check.dir\Release\engine_robustness_check.lib
+  candidate_store_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\candidate_store_check.dir\Release\candidate_store_check.lib
+  arrangement_integration_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\arrangement_integration_check.dir\Release\arrangement_integration_check.lib
+  agentviz_role_catalog_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\agentviz_role_catalog_check.dir\Release\agentviz_role_catalog_check.lib
+  contextual_actions_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\contextual_actions_check.dir\Release\contextual_actions_check.lib
+  fluidsynth_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\fluidsynth_core_check.dir\Release\fluidsynth_core_check.lib
+  approval_inbox_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\approval_inbox_check.dir\Release\approval_inbox_check.lib
+  harmony_lane_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\harmony_lane_check.dir\Release\harmony_lane_check.lib
+  batch_campaign_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\batch_campaign_check.dir\Release\batch_campaign_check.lib
+  composer_history_check.cpp
+  compare_metrics_check.cpp
+  mg_mcp.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\src\Release\mg_mcp.lib
+  candidate_rejection_check.cpp
+  baseline_tool.cpp
+  specialist_roles_check.cpp
+  mcp_authoring_check.cpp
+  cloud_regression_check.cpp
+  mcp_usability_check.cpp
+  mcp_export_dump.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\mcp_export_dump.dir\Release\mcp_export_dump.lib
+  role_tool_use_check.cpp
+  role_tools_check.cpp
+  mcp_song_workspace_check.cpp
+  melody_guards_check.cpp
+  candidate_rejection_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\candidate_rejection_core_check.dir\Release\candidate_rejection_core_check.lib
+  mcp_check.cpp
+  role_tool_use_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\role_tool_use_check.dir\Release\role_tool_use_check.lib
+  mcp_authoring_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\mcp_authoring_core_check.dir\Release\mcp_authoring_core_check.lib
+  role_tools_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\role_tools_check.dir\Release\role_tools_check.lib
+  cloud_regression_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\cloud_regression_check.dir\Release\cloud_regression_check.lib
+  mcp_song_workspace_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\mcp_song_workspace_core_check.dir\Release\mcp_song_workspace_core_check.lib
+  mcp_usability_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\mcp_usability_core_check.dir\Release\mcp_usability_core_check.lib
+  melody_guards_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\melody_guards_check.dir\Release\melody_guards_check.lib
+  compare_metrics_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\compare_metrics_check.dir\Release\compare_metrics_check.lib
+  specialist_roles_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\specialist_roles_check.dir\Release\specialist_roles_check.lib
+  composer_history_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\composer_history_check.dir\Release\composer_history_check.lib
+  mcp_core_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\mcp_core_check.dir\Release\mcp_core_check.lib
+  baseline_tool.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\baseline_tool.dir\Release\baseline_tool.lib
+  round5_journeys_check.cpp
+  ai_activity_check.cpp
+  agentviz_provenance_badges_check.cpp
+  agentviz_provenance_badges_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\agentviz_provenance_badges_check.dir\Release\agentviz_provenance_badges_check.lib
+  ai_activity_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\ai_activity_check.dir\Release\ai_activity_check.lib
+  round5_journeys_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\round5_journeys_check.dir\Release\round5_journeys_check.lib
+  mg_core_tests.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-2\build\windows-msvc-core\tests\Release\mg_core_tests.exe
