@@ -1,0 +1,11 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-7/build/windows-msvc
+    Start 921: cli.r6_compose_rounds_run
+    Start  64: core.r6_approval_provenance
+1/3 Test  #64: core.r6_approval_provenance ........   Passed    0.62 sec
+2/3 Test #921: cli.r6_compose_rounds_run ..........   Passed   94.93 sec
+    Start 631: gui.r6_promote_merges_main_edits
+3/3 Test #631: gui.r6_promote_merges_main_edits ...   Passed    3.85 sec
+
+100% tests passed out of 3
+
+Total Test time (real) =  98.93 sec

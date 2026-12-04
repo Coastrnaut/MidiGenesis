@@ -1,0 +1,2 @@
+metric_family_oracle: cannot read build/windows-msvc/tests/metric_family_oracle_parity-missing\dump\c_major_song.json
+exit 2

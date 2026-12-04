@@ -212,9 +212,9 @@ private:
     QString note_;     // outcome of the last approve/reject, prefixed to the status after the refresh
     QString docBase_;  // MG-327: document revision token the session's approvals are prepared against
     QString docBranch_;  // MG-382: branch id the session works on ("" in legacy mode); approvals elsewhere refused
-    // MG-378: provider labels recorded with candidate versions and approvals (offline: native coordinator algorithms).
+    // MG-378: the session's provider labels; MG-834: a version records them only for a proposal the provider made
+    // (orch::approvalProviderRef), the offline engines' proposals record "offline".
     QString providerProfile_ = QStringLiteral("offline"), providerModel_ = QStringLiteral("native-coordinator");
-    std::optional<ws::ProviderRef> providerRef() const;
     StartParams params_;
     QString origin_;   // brief | plan
     std::optional<ws::SessionRecord> restored_;  // MG-330: a session restored from the workspace (no coordinator)

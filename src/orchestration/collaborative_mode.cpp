@@ -6,6 +6,8 @@
 #include <map>
 #include <set>
 
+#include "midigenesis/workspace/selective_merge.h"
+
 namespace mg::orch {
 
 namespace {
@@ -210,16 +212,34 @@ Result<StagingResult> stageOnDraft(ws::WorkspaceService& song, SessionService& s
 }
 
 Result<ModeDecision> promoteDraft(ws::WorkspaceService& song, ws::IdGenerator& ids, ws::UtcTime at, const SessionView& view,
-                                  ws::DocumentBridge& mainPerson, const TaskActor& actor, std::string rationale, std::string_view area) {
+                                  ws::DocumentBridge& mainPerson, const TaskActor& actor, std::string rationale, std::string_view area,
+                                  PromotionSummary* summary) {
     if (auto s = checkPersonDecision(actor, rationale, area); !s.ok()) return s.error();
     if (closedStatus(view.record.status)) return fail("orch.session.closed", "the session is closed");
     if (mainPerson.head().branch.kind != ws::BranchKind::Main) return fail(code(area, "candidate"), "the merge is made on main");
     auto draft = song.snapshot(view.record.branch.str());
     if (!draft.ok()) return draft.error();
+    // MG-834: the same three-way merge as `midigenesis_ws promote` (reads only). A main that has not moved since the
+    // merge base takes the draft exactly; otherwise main's later edits are kept and conflicts refuse.
+    auto staged = ws::stageMerge(song, mainPerson.head().branch.id.str(), draft.value().revision.id.str(), {});
+    if (!staged.ok()) return staged.error();
+    const ws::StagedMerge& merge = staged.value();
+    const bool fastForward = merge.baseRevision == merge.currentRevision;
+    if (!fastForward && !merge.clean()) {
+        std::string items;
+        const std::size_t shown = std::min<std::size_t>(merge.conflicts.size(), 8);
+        for (std::size_t i = 0; i < shown; ++i) {
+            const auto& cf = merge.conflicts[i];
+            items += (i ? ", " : "") + std::string(ws::mergeItemKindName(cf.kind)) + " " + cf.identity + " (" + cf.reason + ")";
+        }
+        if (merge.conflicts.size() > shown) items += ", ...";
+        return fail("ws.merge.conflicts", std::to_string(merge.conflicts.size()) + " conflict(s) between the draft and main since the draft started: " +
+                                              items + "; resolve them with Edit > Merge from branch");
+    }
     ws::ChangeRequest req;
     req.branch = mainPerson.head().branch.id.str();
     req.baseToken = mainPerson.token();
-    req.proposed = draft.value().envelope;
+    req.proposed = fastForward ? draft.value().envelope : merge.proposed;
     req.kind = ws::ChangeKind::Merge;
     req.reason = "promote draft " + draft.value().branch.name;
     req.mergeParents = {draft.value().revision.id};
@@ -228,6 +248,12 @@ Result<ModeDecision> promoteDraft(ws::WorkspaceService& song, ws::IdGenerator& i
     auto c = song.commit(req, ws::Actor::user());
     if (!c.ok()) return c.error();
     (void)mainPerson.refresh();
+    if (summary) {
+        summary->fastForward = fastForward;
+        summary->taken = fastForward ? 0 : merge.applied.size();
+        summary->droppedLocked = fastForward ? 0 : merge.droppedNotes.size();
+        summary->baseRevision = merge.baseRevision;
+    }
     ModeDecision d;
     d.subject = DecisionSubject::Promotion;
     d.choice = DecisionChoice::Approve;
@@ -418,7 +444,7 @@ Result<ModeDecision> CollaborativeMode::decideMilestone(const ws::SessionId& ses
 }
 
 Result<ModeDecision> CollaborativeMode::promote(const ws::SessionId& session, ws::DocumentBridge& mainPerson, const TaskActor& actor,
-                                                std::string rationale) {
+                                                std::string rationale, PromotionSummary* summary) {
     if (auto s = checkPersonDecision(actor, rationale, "collab"); !s.ok()) return s.error();
     auto view = collaborative(session);
     if (!view.ok()) return view.error();
@@ -434,7 +460,7 @@ Result<ModeDecision> CollaborativeMode::promote(const ws::SessionId& session, ws
             if (mv.state != MilestoneState::Approved)
                 return fail("orch.collab.not_ready", "milestone '" + mv.milestone.name + "' is not approved; main stays unchanged");
     }
-    return promoteDraft(*song_, *ids_, now(), view.value(), mainPerson, actor, std::move(rationale), "collab");
+    return promoteDraft(*song_, *ids_, now(), view.value(), mainPerson, actor, std::move(rationale), "collab", summary);
 }
 
 }  // namespace mg::orch

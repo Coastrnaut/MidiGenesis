@@ -1,0 +1,3 @@
+reference_trance: pitch.range_semitones oracle=58.0 C++={'confidence': 1.0, 'id': 'pitch.range_semitones', 'raw': 58.000001, 'unknown': False, 'value': 0.9666666666666667}
+metric_family_oracle: 894 values checked over 7 fixtures, 1 mismatches
+exit 1

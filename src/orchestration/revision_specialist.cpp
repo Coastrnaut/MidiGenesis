@@ -157,7 +157,10 @@ RevisionResult proposeRevisions(const Snapshot& snapshot, const CriticReport& cr
         }
         const mgl::TrackStmt* ts = detail::planTrack(base.plan, tr->name);
         auto ps = std::find_if(planSecs.begin(), planSecs.end(), [&](const detail::PlanSection& s) { return s.name == sec->label; });
-        const auto engine = ts ? detail::engineIn(*ts, sec->label) : std::nullopt;
+        if (ps == planSecs.end())  // MG-834: a plan section at the same bars (decompiled plans rename repeated labels)
+            ps = std::find_if(planSecs.begin(), planSecs.end(),
+                              [&](const detail::PlanSection& s) { return s.startBar == sec->startBar + 1 && s.bars == sec->bars; });
+        const auto engine = ts && ps != planSecs.end() ? detail::engineIn(*ts, ps->name) : std::nullopt;
         if (!ts || ps == planSecs.end() || !engine || engine->empty()) {
             skip(f, "track '" + tr->name + "' has no planned engine in section '" + sec->label + "'");
             continue;
