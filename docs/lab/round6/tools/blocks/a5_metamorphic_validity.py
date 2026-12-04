@@ -665,9 +665,11 @@ X(43, "Known-groups and graded sensitivity of metrics to their constructs",
   "and expected direction frozen from R6-006 before the run. Baselines: level 0 (untouched); shuffled level labels "
   "(permutation null, secondary). Controls: a constant metric and a seeded random metric that must fail. Run on the "
   "R6-230 evidence build only.",
-  "H: 12 holdout songs x 6 levels x 3 seeds per construct; unit of analysis = song (12; seed mean per song and "
-  "level). With 12 paired songs the smallest exact one-sided Wilcoxon signed-rank p is 1/4096, and the test has about "
-  "0.8 power near a standardised effect of 0.8 at one-sided alpha 0.05; the MDE is stated before the run. M: 24 songs, same "
+  "H: 12 holdout songs x 6 levels x 3 seeds per construct; unit of analysis = song (n = 12; seed mean per song and "
+  "level). With 12 paired songs the smallest exact one-sided Wilcoxon signed-rank p is 1/4096. Power (RP-175, "
+  "power_recheck.py): exact one-sided Wilcoxon signed-rank test, n = 12, one-sided alpha 0.05; at d 0.8 power 0.67 at "
+  "the family level (C13-R1 has two members, Holm first step 0.025) and 0.28 at the round level (Holm first step 0.05/17 = 0.0029, m = 17 registered primaries); the MDE is stated before "
+  "the run. M: 24 songs, same "
   "design, for the per-metric verdicts (descriptive precision: song-bootstrap CI half-width about 0.1 for a median "
   "rho near 0.8). Limits: levels, labels and the construct map are agent-written from metric definitions, so a pass "
   "shows sensitivity to the constructed quantity only.",

@@ -70,6 +70,12 @@ PROMPTS = "docs/lab/engineering/protocol/prompts/tuning.json"
 HOLDOUT = "docs/lab/engineering/protocol/prompts/holdout.json"
 PREREG = "docs/lab/engineering/protocol/preregistration-v1.json"
 HATTR = "scripts/r6/corpus/holdout_attributes.json"
+# RP-175 (E63): one attribute set for both prompt sets, from the prompt text only.
+TEXTONLY = ("the same attribute set in both prompt sets, taken from the prompt text only (key tonic, mode, tempo and "
+            "metre where the text states them); an attribute given only as a hint outside the text, such as the tempo "
+            "hint of P001..P040, is excluded from scoring, so P-text is never scored on information it does not "
+            "receive (the R6-220 sidecars mark each attribute's source as `text` or `hint`; the sealed briefs' sidecars "
+            "mark each field `stated_in_text`)")
 LOADER = "scripts/r6/corpus/loader.py"
 ATTR = "scripts/r6/corpus/prompt_attributes.json"
 X8 = "docs/lab/paper/exp/x8-results.md"
@@ -100,7 +106,7 @@ th("T31", "C01-R1, C01-R2, C01-R3, C02-R4, C05-R1, C06-R1, C11-R1, C12-R1, C13-R
    "the R6-004 sealed briefs), the composite separates real songs from trivial generators with one import path for "
    "every arm (E59), and the concessions of the paper audit are re-measured with their missing controls (E60, E64, "
    "E65; the X5 rerun is part of E07).",
-   "Held-out coverage of the parser-only route is more than 0.10 below its tuning rate (non-inferiority not shown) "
+   "Held-out coverage of the parser-only route is more than 0.15 below its tuning rate (non-inferiority not shown) "
    "(E63); the composite cannot separate trivial generators from real songs (E59); a recorded plan realises "
    "differently on the evidence build for a cause no listed feature explains (E58, reported, not a claim test).",
    "Parser-only stand-ins P-text and P-hint and the current-build A0-A3 engines (R6-011); grammar-sampled random valid "
@@ -131,7 +137,8 @@ F(220, "Recorded-plan corpus loader and source census", "AD", [R + "001"], "T31"
   "hash differs) to corpus-census.json. The census also counts, per provider, calls whose stop reason is the output "
   "cap and the share of recorded output lengths the shipped default caps would truncate (red-team case RT-C12-1, "
   "upheld above 20%). It freezes " + ATTR + ": for each of the 30 tuning prompts in " + PROMPTS + " the stated "
-  "attributes (tempo hint, key tonic, mode where stated, metre where stated, genre hint), written by rule from the "
+  "attributes (tempo hint, key tonic, mode where stated, metre where stated, genre hint), each marked with its source "
+  "(`text` when the prompt text states it, `hint` when only a hint gives it), written by rule from the "
   "prompt text and hints before any Round 6 scoring and pinned by sha256; and, by the same rule, " + HATTR + " for "
   "the 10 held-out prompts P031..P040 of " + HOLDOUT + " (committed prompts, not sealed files; their file hash is "
   "checked against holdout_sha256 in " + PREREG + ")",
@@ -164,15 +171,16 @@ F(245, "Sealed holdout authoring", "AD", [R + "001"], "T31", "research-only", "o
   "the instruments: it reads none of " + INSTRUMENT_PATHS + ". Working only from the MGL documentation (" + MGL_DOCS + "), "
   "it first writes and commits the brief-target schema " + BRIEF_SCHEMA + " (JSON Schema: tempo_bpm, metre, key, "
   "length_bars and an ordered sections list as checkable fields beside the prose; R6-004 writes its sidecars to the "
-  "same schema), then writes 12 prose briefs, 12 JSON target sidecars valid against that schema and 12 independent MGL "
-  "songs (no copied music, no artist imitation; no native build, so MGL validity is checked by R6-235 at unseal), "
-  "records its model id, date and every file it read, stores the 36 files in " + HOLDOUT_DIR + " (the shared "
+  "same schema; every sidecar field carries `stated_in_text` true or false), then writes 30 prose briefs (the E63 "
+  "sealed units), 30 JSON target sidecars valid against that schema and 12 independent MGL "
+  "songs (the E43 holdout songs; no copied music, no artist imitation; no native build, so MGL validity is checked by "
+  "R6-235 at unseal), records its model id, date and every file it read, stores the 72 files in " + HOLDOUT_DIR + " (the shared "
   "directory of preamble P1, outside every slot, so a slot reset cannot delete them) and commits only "
   "tests/fixtures/r6/holdout/sealed.sha256 (" + SEAL_FORMAT + ") before batch 5, that is before the "
   "runner, any instrument feature or the evidence build freeze. R6-004 lists the hash file; R6-235 unseals the files "
   "after R6-230",
   ["governance.r6_holdout_sealed"],
-  "sealed.sha256 lists 36 file hashes (12 briefs, 12 sidecars, 12 MGL songs) and one set hash in the documented "
+  "sealed.sha256 lists 72 file hashes (30 briefs, 30 sidecars, 12 MGL songs) and one set hash in the documented "
   "format and the set hash recomputes; the brief-target schema is committed and parses; no file whose sha256 is listed "
   "is in the repository; the authoring record names model id, date and every file read, and none of them is an "
   "instrument path; the feature is batched before batch 5 (validator rule); tests named here pass",
@@ -193,7 +201,8 @@ F(245, "Sealed holdout authoring", "AD", [R + "001"], "T31", "research-only", "o
 F(235, "Holdout unseal and verification after the evidence build freeze", "AD", [R + "004", R + "230", R + "245"], "T31",
   "research-only", "offline", [], [],
   ["tests/fixtures/r6/holdout/", "scripts/r6/corpus/unseal_holdout.py", "tests/r6/holdout/"],
-  "Unseal the sealed holdout set written by R6-245 (12 briefs with target sidecars and 12 MGL songs, kept in the main "
+  "Unseal the sealed holdout set written by R6-245 (30 briefs with target sidecars and 12 MGL songs, 72 files listed "
+  "in sealed.sha256, kept in the main "
   "checkout's gitignored " + HOLDOUT_DIR + ", with only tests/fixtures/r6/holdout/sealed.sha256 committed before "
   "batch 5): "
   "after R6-230 has recorded the evidence build, copy the files into tests/fixtures/r6/holdout/, verify every file and "
@@ -273,10 +282,12 @@ F(226, "E63 parser-only route on held-out phrasings", "AD",
   "offline", ["C01-R3", "C01-R4"], ["E63"],
   ["tests/r6/e63/", ENG + "/results/E-63/"],
   "Run E63: the parser-only stand-in P-text (`studio lab arm`, R6-011, prompt text only, no hints) realises each of the "
-  "10 held-out prompts P031..P040 of " + HOLDOUT + " (committed, never used by an MG-286 cell), the 12 sealed briefs "
+  "10 held-out prompts P031..P040 of " + HOLDOUT + " (committed, never used by an MG-286 cell), the 30 sealed briefs "
   "written by R6-245 and unsealed by R6-235, and the 30 tuning prompts as the comparator, with three seeds of the "
-  "20261203 family; `studio adherence` (R6-007, KeyEvidence::NotesOnly) scores each realisation against its own "
-  "stated attributes; the primary is non-inferiority of held-out coverage to the E57 tuning rate (margin 0.10), the "
+  "20261203 family; `studio adherence` (R6-007, KeyEvidence::NotesOnly) scores each realisation against the attributes "
+  "its prompt text states (one text-only attribute set for both prompt sets; hint-only attributes such as the tempo "
+  "hint of P001..P040 are excluded); the primary is non-inferiority of held-out coverage (n = 40) to the E57 tuning "
+  "rate (margin 0.15), the "
   "deranged-brief contrast a secondary. " + PTEXT_GRAMMAR,
   ["research.r6_e63"],
   "Registered analysis ran on the evidence build after the holdout unseal; raw p, the lower bound, the margin, the "
@@ -290,8 +301,9 @@ F(226, "E63 parser-only route on held-out phrasings", "AD",
     "and visible (new units, not sealed), and the result reports both sources separately."),
    ("Which grammar?", "The evidence build's: key-parser fix merged, tempo-parser fix as recorded by R6-230; never "
     "PromptKeyGrammar::Round1, and no pinned-build P-text count (1/30 tempo, 20/30 key at the pin) is reused."),
-   ("Why margin 0.10?", "About one stated attribute in ten, a quarter of the 0.40 key-coverage change the key-parser "
-    "fix made; smaller gaps are below what 22 prompts resolve.")],
+   ("Why margin 0.15?", "RP-175: at margin 0.10 and 22 held-out prompts power was 0.37; with 40 held-out prompts and "
+    "margin 0.15 it is 0.93 at a prompt-level SD of 0.20, and 0.15 is still well below the 0.40 key-coverage change "
+    "the key-parser fix made.")],
   RUNNER.format(n=63).split(" Test approach:")[0] + " Test approach: the research ctest runs the entry on a held-out-"
   "prompt fixture (two committed held-out prompts with their sidecar rows, one planted sealed brief with its hash and "
   "two tuning prompts as the comparator) and checks the manifest fields, the grammar label, the result schema and the "
@@ -492,47 +504,49 @@ X(57, "LLM plan plus engines vs the parser-only route on the tuning prompts (des
 
 X(63, "Parser-only route on held-out phrasings: non-inferiority of held-out coverage to the tuning rate (E57b)",
   "On held-out prompts the parser was never tuned on, does the parser-only route (P-text) carry the attributes the "
-  "prompt states into the realised notes at a rate not more than 0.10 below its rate on the tuning prompts (the E57 "
+  "prompt states into the realised notes at a rate not more than 0.15 below its rate on the tuning prompts (the E57 "
   "tuning rate), on the same evidence build and prompt grammar?",
   ["C01-R3", "C01-R4"], ["R6-226"],
   "New units from two sources, reported separately and together: (a) the 10 MG-145 held-out prompts P031..P040 (" +
   HOLDOUT + ", file hash equal to holdout_sha256 in " + PREREG + "); they are committed and visible, so they are new "
-  "units but not sealed ones, and no MG-286 cell used them; (b) the 12 sealed briefs written by R6-245 and unsealed by "
+  "units but not sealed ones, and no MG-286 cell used them; (b) the 30 sealed briefs written by R6-245 and unsealed by "
   "R6-235 after the R6-230 freeze. Arm: P-text on the evidence build (`studio lab arm`, R6-011; prompt text only, no "
   "hints, so the tempo target is not copied into the arm), three seeds of the 20261203 family per prompt. Comparator: "
   "the E57 tuning rate, i.e. P-text on the 30 tuning prompts of " + PROMPTS + " scored by the same rule, recomputed "
   "here on the same build, grammar and seeds and checked equal to E57's P-text value at seed 2026 (R6-221). " +
   PTEXT_GRAMMAR + "; this entry is registered for the merged key-parser state, and the tempo-parser state is the one "
   "evidence-build.json records. Scoring: `studio adherence` (R6-007) against each prompt's own stated attributes (" +
-  HATTR + " for P031..P040 and the tuning sidecar for P001..P030: key tonic, mode where stated, tempo hint with the "
-  "R6-007 tolerance; the sealed briefs' sidecars: key, mode, tempo, metre), key from KeyEvidence::NotesOnly. "
-  "Secondary null: the same held-out realisations scored against the attributes of a fixed derangement of the 22 "
+  HATTR + " for P031..P040, the tuning sidecar for P001..P030, the sealed briefs' sidecars), with " + TEXTONLY + "; "
+  "tempo with the R6-007 tolerance; key from KeyEvidence::NotesOnly. "
+  "Secondary null: the same held-out realisations scored against the attributes of a fixed derangement of the 40 "
   "held-out prompts (seed 20261203, committed before the run).",
-  "Unit = prompt (mean over 3 seeds); held-out n = 22, tuning n = 30 (independent prompt sets). Margin 0.10 absolute "
-  "on the stated-attribute satisfaction rate: about one stated attribute in ten, a quarter of the 0.40 key-coverage "
-  "change the key-parser fix produced on the tuning prompts (18/30 to 30/30), so a gap of the kind that motivated the "
-  "fix is detected, while a smaller gap is below what 22 prompts can resolve. Precision: the percentile bootstrap "
-  "interval of the difference has a half-width near 0.15 at these n, so non-inferiority is shown only when the "
-  "held-out rate is near or above the tuning rate; the MDE is stated before the run.",
-  "Non-inferiority of held-out coverage: prompt-level stated-attribute satisfaction of P-text on the 22 held-out "
-  "prompts minus the E57 tuning rate (P-text on the 30 tuning prompts), margin -0.10.",
+  "Unit = prompt (mean over 3 seeds); held-out n = 40 (10 P031..P040 plus 30 sealed briefs), tuning n = 30 "
+  "(independent prompt sets). Margin 0.15 absolute on the text-stated attribute satisfaction rate, still well below "
+  "the 0.40 key-coverage change the key-parser fix produced on the tuning prompts (18/30 to 30/30). Power (RP-175, "
+  "power_recheck.py): one-sided non-inferiority test (bootstrap lower bound), n = 40 held-out vs 30 tuning prompts, "
+  "one-sided alpha 0.05; at a true difference of 0 and a prompt-level SD of 0.20, power 0.93 at the family level "
+  "(C01-R3, one member) and 0.64 at the round level (Holm first step 0.05/17 = 0.0029, m = 17 registered primaries) (0.99 and 0.92 at SD 0.15; 0.80 and 0.39 at SD 0.25); the MDE is "
+  "stated before the run.",
+  "Non-inferiority of held-out coverage: prompt-level text-stated attribute satisfaction of P-text on the 40 held-out "
+  "prompts minus the E57 tuning rate (P-text on the 30 tuning prompts, scored on the same text-only attribute set), "
+  "margin -0.15.",
   "Matched minus deranged satisfaction on the held-out prompts (exact Wilcoxon signed-rank, one-sided, matched above "
   "deranged); per-attribute coverage (key tonic, mode, tempo, metre) on held-out prompts; the two held-out sources "
   "separately; key and tempo misses classified (hyphenated accidentals, bare tonics, mode words, announced default "
   "used).",
-  "One-sided non-inferiority test at margin 0.10 (tost method, lower side only) on the difference of prompt-level "
+  "One-sided non-inferiority test at margin 0.15 (tost method, lower side only) on the difference of prompt-level "
   "means, with the one-sided 95% percentile bootstrap lower bound (10,000, seed 20261203, prompts resampled within "
   "each set), raw p recorded by the runner and adjusted once in R6-090 within family C01-R3; secondaries two-sided "
   "unless stated, Holm within the entry (Wilcoxon and Hodges-Lehmann with bootstrap CI for the derangement contrast, "
-  "Wilson intervals per attribute); pre-named fallback: bootstrap lower bound above -0.10.",
-  "Fixed n (22 held-out and 30 tuning prompts); single pass after the holdout unseal; no interim looks.", "offline",
-  "Held-out coverage more than 0.10 below the tuning rate is not excluded (Holm-adjusted p >= 0.05 or the lower "
-  "bound at or below -0.10).",
+  "Wilson intervals per attribute); pre-named fallback: bootstrap lower bound above -0.15.",
+  "Fixed n (40 held-out and 30 tuning prompts); single pass after the holdout unseal; no interim looks.", "offline",
+  "Held-out coverage more than 0.15 below the tuning rate is not excluded (Holm-adjusted p >= 0.05 or the lower "
+  "bound at or below -0.15).",
   "C01-R3 may say that the parser-only step carried the stated attributes into the realised notes on held-out "
-  "phrasings at a rate within 0.10 of the tuning prompts, under the named grammar, with per-attribute coverage.",
-  "C01-R3 says non-inferiority on held-out phrasings was not shown at margin 0.10 with this n; the observed gap and "
+  "phrasings at a rate within 0.15 of the tuning prompts, under the named grammar, with per-attribute coverage.",
+  "C01-R3 says non-inferiority on held-out phrasings was not shown at margin 0.15 with this n; the observed gap and "
   "its interval are printed.",
-  "Held-out coverage is clearly below the tuning rate (upper bound below -0.10): C01-R3 is narrowed to the tuning "
+  "Held-out coverage is clearly below the tuning rate (upper bound below -0.15): C01-R3 is narrowed to the tuning "
   "phrasings and the parser's held-out misses are listed.",
   excl=("Only pre-declared technical failures (crash with recorded exit code, timeout) are excluded and listed in "
         "attempts.jsonl; a sealed file whose hash differs makes that source not_estimable, never repaired; no "
@@ -540,7 +554,7 @@ X(63, "Parser-only route on held-out phrasings: non-inferiority of held-out cove
   weight="contrast", family="C01-R3", moves=["C01-R3"],
   methods=["tost", "percentile_bootstrap_ci", "wilcoxon_signed_rank_exact", "hodges_lehmann", "wilson_ci", "holm"],
   fallback="percentile_bootstrap_ci",
-  support_rule="holm_p < 0.05 and lower_95(heldout_rate - tuning_rate) > -0.10")
+  support_rule="holm_p < 0.05 and lower_95(heldout_rate - tuning_rate) > -0.15")
 
 X(58, "Recorded-plan re-analysis: recompile drift by cause, constructs, repair funnel and seed variance",
   "On the evidence build, which accepted recorded LLM plans realise differently from their recorded midi_sha256 and "
@@ -559,7 +573,7 @@ X(58, "Recorded-plan re-analysis: recompile drift by cause, constructs, repair f
   "used are listed); (3) repair funnel per arm from the cells: requests, repair turns, final status, accepted; (4) "
   "each accepted plan re-realised with five extra seeds from the 20261203 family and scored by R6-007 and the R6-005 "
   "report, variance split into between-prompt and within-plan engine-seed parts.",
-  "All accepted recorded plans (183 at the X8 count) and all recorded cells for the funnel. Descriptive census of a "
+  "All accepted recorded plans (n = 183 at the X8 count) and all recorded cells for the funnel. Descriptive census of a "
   "frozen set: no inferential test and no interval; counts and proportions are reported.",
   "Count of unexplained mismatches (accepted plans whose evidence-build realisation differs from the recorded "
   "midi_sha256 for no listed cause), beside the mismatch count per listed cause.",
@@ -591,28 +605,34 @@ X(59, "Trivial-generator controls for the headline metrics (per provider, one im
   "sets are never pooled: R6-004 songs, Claude plans and Qwen plans are reported separately (" + REC + "). Headline "
   "metrics: the composite (primary) and every metric the paper cites, listed in the entry before the run.",
   "Primary: 24 R6-004 songs vs 72 controls per generator (24 lengths x 3 seeds; 216 controls in total); unit = item; "
-  "the recorded-plan secondaries cluster by prompt (30 prompts per provider). With 24 reference and 72 control items "
-  "an AUC of 0.8 has a 95% half-width of about 0.1.",
-  "Composite AUC separating the R6-004 songs from each trivial generator in the composite's claimed direction; one "
-  "p per primary by intersection-union: the primary p is the largest of the three one-sided permutation p values, so "
-  "support requires separation from every generator.",
+  "the recorded-plan secondaries cluster by prompt (30 prompts per provider). Power (RP-175, power_recheck.py): per "
+  "generator a one-sided bootstrap test of H0: AUC <= 0.75, n = 24 songs vs 72 controls, intersection-union over the "
+  "three generators, one-sided alpha 0.05 (family C13-R1 has two members, so the family-level Holm first step is "
+  "0.025); at a true AUC of 0.9 against every generator power 0.80 at the family level and 0.42 at the round level "
+  "(Holm first step 0.05/17 = 0.0029, m = 17 registered primaries) (0.93 and 0.75 per generator); MDE AUC 0.90 (family) and 0.92 (round) against all three.",
+  "Composite AUC separating the R6-004 songs from each trivial generator in the composite's claimed direction, tested "
+  "against 0.75 (a composite that ranks a trivial control above a real song more than 1 time in 4 does not pass); one "
+  "p per primary by intersection-union: the primary p is the largest of the three one-sided bootstrap p values, so "
+  "support requires AUC above 0.75 against every generator.",
   "Per-metric AUC per generator with intervals for each headline metric (Holm within the entry); the same per "
   "provider on the recorded plans with prompt-cluster bootstrap intervals; metrics that rank a trivial generator "
-  "above the reference median (named); registry-wide share for all metrics (descriptive).",
-  "One-sided permutation test of AUC = 0.5 per generator for the composite (10,000 permutations, seed 20261203), "
+  "above the reference median (named); registry-wide share for all metrics (descriptive); the permutation test of "
+  "AUC = 0.5 per generator for the composite (secondary).",
+  "Primary: per generator a one-sided percentile-bootstrap test of H0: composite AUC <= 0.75 (Mann-Whitney AUC; "
+  "10,000 resamples, seed 20261203, items resampled within set; p = share of resampled AUCs at or below 0.75), "
   "intersection-union p = max of the three, raw p recorded by the runner and adjusted once in R6-090 within family "
-  "C13-R1; Mann-Whitney AUC with percentile bootstrap 95% CI (items resampled within set; recorded plans resampled by "
-  "prompt cluster); secondaries Holm within the entry; pre-named fallback: exact binomial test on above-median counts "
-  "per generator, intersection-union.",
+  "C13-R1; Mann-Whitney AUC with percentile bootstrap 95% CI (recorded plans resampled by prompt cluster); "
+  "permutation tests of AUC = 0.5 (10,000 permutations) as secondaries; secondaries Holm within the entry; pre-named "
+  "fallback: one-sided 95% bootstrap lower bound of each AUC above 0.75, intersection-union.",
   "Fixed n; single pass.", "offline",
-  "The composite's AUC against some trivial generator is not above 0.5 (intersection-union Holm-adjusted p >= 0.05).",
+  "The composite's AUC against some trivial generator is not above 0.75 (intersection-union Holm-adjusted p >= 0.05).",
   "C13-R1 may say the composite separates real songs from three trivial generators on one representation, with the "
   "AUC values, and name the headline metrics that do and do not separate.",
   "The composite is reported as not distinguished from trivial controls at the stated MDE.",
   "The composite ranks a trivial generator above real songs: it is removed from quality wording in the paper.",
   weight="contrast", family="C13-R1", moves=["C13-R1"],
   methods=["permutation_test", "mann_whitney_auc", "percentile_bootstrap_ci", "cluster_bootstrap_ci", "holm"],
-  fallback="exact_binomial", support_rule="holm_p < 0.05 and composite_auc > 0.5 against every trivial generator")
+  fallback="mann_whitney_auc", support_rule="holm_p < 0.05 and composite_auc > 0.75 against every trivial generator")
 
 X(60, "X4c stale-base refusal on planted edit cases (documented property)",
   "When the X4 edit-safety result is re-run with planted stale cases, does the workspace refuse every change prepared "
