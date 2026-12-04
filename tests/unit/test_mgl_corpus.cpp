@@ -76,8 +76,11 @@ const std::set<std::string> kDenyTitles = {
     "so what", "autumn leaves", "fly me to the moon", "my way", "wonderwall", "hallelujah", "happy birthday to you",
     "white christmas", "yellow submarine", "satisfaction", "halo", "shape of you", "despacito", "blinding lights", "clair de lune"};
 
+// Version note (chore RP-178, 2026-12-04): the corpus pins are SMF export version 2 hashes. Version 3 (modal key
+// signatures, bank select order, no invented key/tempo) changes the bytes of the modal songs only, so the pins stay
+// on version 2 to keep the historical fixture hashes; version 3 is covered by core.smf_* checks.
 std::string midiSha(const Composition& c) {
-    const auto bytes = midi::writeSmf(midi::compositionToSmf(c));
+    const auto bytes = midi::writeSmf(midi::compositionToSmf(c, midi::SmfExportVersion::V2));
     return sha256Hex(bytes);
 }
 
