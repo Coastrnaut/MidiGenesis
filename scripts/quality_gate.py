@@ -177,20 +177,56 @@ def commit_messages(root):
 
 # ---------------- scans ----------------
 
-def scan_wording(root):
+_FILE_SCANS: dict = {}  # resolved root -> (files, git, wording hits, secret hits): one read per file per process
+
+
+def _scan_files(root):
+    """Read every tracked file once for both scans (RP-172 D) and keep the result for this process, so a check that
+    needs both scans, or several checks in one process (the self-test), read the tree once. Hits, their order and
+    the files opened are the same as two separate passes: the key file is never read for wording, credential-named
+    files are never read for secrets."""
+    key = str(Path(root).resolve())
+    if key in _FILE_SCANS:
+        return _FILE_SCANS[key]
     files, git = tracked_files(root)
-    hits = []
+    wording, secrets = [], []
     for rel in files:
-        if Path(rel).name.lower() == _KEY_FILE:
+        name = Path(rel).name
+        cred = any(rx.search(name) for rx in _CRED_NAME_RES)
+        if cred:
+            secrets.append(f"{rel}: credential file name (not opened)")
+        want_wording = name.lower() != _KEY_FILE
+        if cred and not want_wording:
             continue
         text = read_text(root / rel)
-        # A per-line match implies a whole-text match, so files without one skip the line loop (speed only).
-        if text is None or not any(rx.search(text) for rx in TERMS):
+        if text is None:
             continue
-        for i, line in enumerate(text.splitlines(), 1):
-            for k, rx in enumerate(TERMS, 1):
-                if rx.search(line):
-                    hits.append(f"{rel}:{i}: forbidden term #{k}")
+        lines = None
+        # A per-line match implies a whole-text match, so files without one skip the line loop (speed only).
+        if want_wording and any(rx.search(text) for rx in TERMS):
+            lines = text.splitlines()
+            for i, line in enumerate(lines, 1):
+                for k, rx in enumerate(TERMS, 1):
+                    if rx.search(line):
+                        wording.append(f"{rel}:{i}: forbidden term #{k}")
+        # Every secret hit needs a key pattern on its line, which implies a whole-text match (speed only).
+        if not cred and any(rx.search(text) for rx in _KEY_RES):
+            lines = lines if lines is not None else text.splitlines()
+            for i, line in enumerate(lines, 1):
+                if any(m in line.lower() for m in _FAKE_MARKERS):
+                    continue
+                if _KEY_RES[0].search(line) or _KEY_RES[2].search(line):
+                    secrets.append(f"{rel}:{i}: key-shaped string")
+                elif _KEY_RES[1].search(line) and i < len(lines) and _B64_LINE.match(lines[i].strip()):
+                    # private-key armour only counts with key material on the next line (bare headers are test inputs)
+                    secrets.append(f"{rel}:{i}: private key block")
+    _FILE_SCANS[key] = (files, git, wording, secrets)
+    return _FILE_SCANS[key]
+
+
+def scan_wording(root):
+    files, git, file_hits, _ = _scan_files(root)
+    hits = list(file_hits)
     msgs = commit_messages(root) if git else None
     for h, body in msgs or []:
         for k, rx in enumerate(TERMS, 1):
@@ -205,27 +241,8 @@ def scan_wording(root):
 
 
 def scan_secrets(root):
-    files, git = tracked_files(root)
-    hits = []
-    for rel in files:
-        name = Path(rel).name
-        if any(rx.search(name) for rx in _CRED_NAME_RES):
-            hits.append(f"{rel}: credential file name (not opened)")
-            continue
-        text = read_text(root / rel)
-        # Every hit needs a key pattern on its line, which implies a whole-text match (speed only).
-        if text is None or not any(rx.search(text) for rx in _KEY_RES):
-            continue
-        lines = text.splitlines()
-        for i, line in enumerate(lines, 1):
-            if any(m in line.lower() for m in _FAKE_MARKERS):
-                continue
-            if _KEY_RES[0].search(line) or _KEY_RES[2].search(line):
-                hits.append(f"{rel}:{i}: key-shaped string")
-            elif _KEY_RES[1].search(line) and i < len(lines) and _B64_LINE.match(lines[i].strip()):
-                # private-key armour only counts with key material on the next line (bare headers are test inputs)
-                hits.append(f"{rel}:{i}: private key block")
-    return hits, f"{len(files)} {'tracked' if git else 'walked'} files"
+    files, git, _, file_hits = _scan_files(root)
+    return list(file_hits), f"{len(files)} {'tracked' if git else 'walked'} files"
 
 
 # ---------------- test run ----------------

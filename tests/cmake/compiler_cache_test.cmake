@@ -25,12 +25,16 @@ set(MG_SCCACHE_NAMES mg639_no_such_cache_tool)     # the include-time decision m
 include("${module}")
 
 function(scenario name)
-    cmake_parse_arguments(S "" "GENERATOR;COMPILER;ENABLED;NAMES;LAUNCHER;DEBUG_FORMAT;EXPECT_STATUS;EXPECT_LAUNCHER;EXPECT_DEBUG_FORMAT" "" ${ARGN})
+    cmake_parse_arguments(S "" "GENERATOR;COMPILER;ENABLED;REQUESTED;NAMES;LAUNCHER;DEBUG_FORMAT;EXPECT_STATUS;EXPECT_LAUNCHER;EXPECT_DEBUG_FORMAT" "" ${ARGN})
     unset(MG_SCCACHE_PROGRAM CACHE)
     unset(MG_SCCACHE_PROGRAM)
     set(CMAKE_GENERATOR "${S_GENERATOR}")
     set(CMAKE_CXX_COMPILER_ID "${S_COMPILER}")
     set(MIDIGENESIS_COMPILER_CACHE ${S_ENABLED})
+    if(NOT DEFINED S_REQUESTED)
+        set(S_REQUESTED ON)   # opt-in (2026-12-04): the scenarios below decide with the opt-in given unless stated
+    endif()
+    set(MIDIGENESIS_SCCACHE ${S_REQUESTED})
     set(MG_SCCACHE_NAMES ${S_NAMES})
     set(CMAKE_PROGRAM_PATH "${stub_dir}")
     if(DEFINED S_LAUNCHER)
@@ -77,6 +81,8 @@ else()
 endif()
 set(embedded "$<$<CONFIG:Debug,RelWithDebInfo>:Embedded>")
 
+scenario(not-requested GENERATOR Ninja COMPILER MSVC ENABLED ON REQUESTED OFF NAMES ${stub_name}
+         EXPECT_STATUS not-requested EXPECT_LAUNCHER "" EXPECT_DEBUG_FORMAT "")
 scenario(disabled GENERATOR Ninja COMPILER MSVC ENABLED OFF NAMES ${stub_name}
          EXPECT_STATUS disabled EXPECT_LAUNCHER "" EXPECT_DEBUG_FORMAT "")
 scenario(absent GENERATOR Ninja COMPILER MSVC ENABLED ON NAMES mg639_no_such_cache_tool
@@ -113,7 +119,7 @@ if(REAL_CACHE)
             set(real_gen "${CMAKE_MATCH_1}")
         endif()
     endforeach()
-    if(NOT real_status MATCHES "^(disabled|user-launcher|absent|unsupported-generator|active)$")
+    if(NOT real_status MATCHES "^(not-requested|disabled|user-launcher|absent|unsupported-generator|active)$")
         _mg_fail("compiler_cache: real tree status '${real_status}' is missing or unknown")
     elseif(real_gen MATCHES "Visual Studio" AND real_status STREQUAL "active")
         _mg_fail("compiler_cache: a Visual Studio tree cannot have an active compiler launcher")

@@ -1261,6 +1261,11 @@ set_tests_properties(policy.secret_scan_negative PROPERTIES PASS_REGULAR_EXPRESS
 find_package(Python3 3.10 COMPONENTS Interpreter)
 if(Python3_FOUND)
     add_test(NAME governance.ledger_validator COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_ledger.py")
+    # Owner 2026-12-04 (process speed-up item 4): wording notes for spec/plan edits after the gate (private temp git repo).
+    add_test(NAME governance.ledger_wording COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_ledger_wording.py")
+    # Owner 2026-12-04 (process speed-up item 1): run-gates.ps1 gate worktree mode on a private temporary repository.
+    add_test(NAME governance.run_gates_worktree COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_run_gates_worktree.py")
+    set_tests_properties(governance.run_gates_worktree PROPERTIES TIMEOUT 600)
     add_test(NAME governance.sbom COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_sbom.py")
     # MG-299: distribution claim register, bundled optional assets, license texts, LGPL relinking/source text, SBOM
     add_test(NAME governance.distribution COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_distribution_check.py")
@@ -1367,6 +1372,10 @@ if(Python3_FOUND)
     set_tests_properties(governance.ledger_extend_round6 PROPERTIES TIMEOUT 600)
     add_test(NAME governance.round6_migration COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/mg_unittest_parallel.py" "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_round6_migration.py")
     set_tests_properties(governance.round6_migration PROPERTIES TIMEOUT 600)
+    # MG-649 (R6-245): sealed holdout hash file (72 files + set hash), brief-target schema, no holdout file in the
+    # repository, authoring record without instrument paths, R6-245 before batch 5; negative self-tests first
+    add_test(NAME governance.r6_holdout_sealed COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/holdout_sealed/check_holdout_sealed.py" --all)
+    set_tests_properties(governance.r6_holdout_sealed PROPERTIES LABELS governance PASS_REGULAR_EXPRESSION "holdout sealed: OK" TIMEOUT 300)
     # MG-140: research source register (offline structural check + negative cases on temp copies)
     add_test(NAME governance.research_register COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_research_check.py")
     # RP-174: one-file-per-entry source register (register/), duplicate and union-merge-damage validator, shim,
