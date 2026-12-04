@@ -25,6 +25,10 @@ MetricValue unknownValue(const MetricSpec& s, const std::string& why) { return {
 }  // namespace detail
 
 std::string kindName(MetricKind k) { return k == MetricKind::Descriptor ? "descriptor" : k == MetricKind::Guard ? "guard" : "conformance"; }
+std::string evidenceStatusName(EvidenceStatus s) {
+    return s == EvidenceStatus::Checked ? "checked" : s == EvidenceStatus::LiteratureOnly ? "literature-only" : "unchecked";
+}
+std::vector<std::string> metricCardProblems(const MetricSpec&) { return {}; }  // MG-646 stub (red phase)
 
 namespace {
 using K = MetricKind;
