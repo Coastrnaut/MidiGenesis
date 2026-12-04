@@ -1,0 +1,13 @@
+MG-650 (R6-247) governance/docs suite notes (research-only kind: configure only, no native build in this worktree)
+
+Post-merge run (ctest-governance-docs.log): 123/131 passed. The 8 failures need built product binaries that a
+research-only worktree does not build (each log shows "tool not found ... Release/midigenesis.exe" or
+"[WinError 2] The system cannot find the file specified"):
+  governance.workspace_fault_oracle, governance.workspace_sqlite_oracle, governance.workspace_envelope_oracle,
+  docs.check, docs.check_negative, docs.mgl_grammar_complete, docs.song_album_guide_mg640,
+  docs.song_album_guide_negative.
+The README and guide edits were additionally checked with the read-only sections of docs.check that need no
+fresh build: `python -I scripts/docs_check.py --midigenesis <main checkout Release midigenesis.exe> --only links,models`
+-> 244 links, 0 defects. The lead's gate runs the full suite with binaries.
+Pre-merge run: the 3 extra failures there (governance.handoff, handoff_negative, ledger_extend negatives: checkpoint
+H8) were fixed on main by a3cd53ee and pass after the merge.

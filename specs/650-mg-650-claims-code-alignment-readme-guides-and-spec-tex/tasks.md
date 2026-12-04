@@ -52,10 +52,10 @@
 ## Phase 7: Polish and evidence
 
 - [X] T017 Run `cmake --preset windows-msvc` (configure only) and the count check `ctest --preset windows-msvc-release -N -R "^(governance\.r6_readme_status|docs\.r6_readme_loopback_wording|docs\.r6_engines_determinism_scope|docs\.r6_spec215_soft_tempo)"` = Total Tests: 4; log to .autonomy/evidence/MG-650/ctest-count.log
-- [ ] T018 Run the four named tests in windows-msvc-release (below-normal, -j 8) and `ctest --preset windows-msvc-release -R "^(governance|docs)\." -j 8`; logs in .autonomy/evidence/MG-650/
-- [ ] T019 Write .autonomy/evidence/MG-650/claims-docs-check.json with `python -I tests/r6/claims_docs/check_claims_docs.py evidence --out ...` (command, exit code, log sha256, duration in seconds, revision; each check under 10 s per SC-005)
-- [ ] T020 Confirm `grep -c "\- \[ \]" specs/650-mg-650-claims-code-alignment-readme-guides-and-spec-tex/checklists/*.md` prints 0 per file; core-release build/tests reported "skipped (B6, gate covers)"; confirm the diff touches no src/, include/ or product CMake file and docs/lab/paper/ is unchanged (FR-011, FR-013, FR-014)
-- [ ] T021 Merge main (committed at once), re-run the Release configure and the full Release ctest per the lead brief, then send the P9 final report
+- [X] T018 Run the four named tests in windows-msvc-release (below-normal, -j 8) and `ctest --preset windows-msvc-release -R "^(governance|docs)\." -j 8`; logs in .autonomy/evidence/MG-650/
+- [X] T019 Write .autonomy/evidence/MG-650/claims-docs-check.json with `python -I tests/r6/claims_docs/check_claims_docs.py evidence --out ...` (command, exit code, log sha256, duration in seconds, revision; each check under 10 s per SC-005)
+- [X] T020 Confirm `grep -c "\- \[ \]" specs/650-mg-650-claims-code-alignment-readme-guides-and-spec-tex/checklists/*.md` prints 0 per file; core-release build/tests reported "skipped (B6, gate covers)"; confirm the diff touches no src/, include/ or product CMake file and docs/lab/paper/ is unchanged (FR-011, FR-013, FR-014)
+- [X] T021 Merge main (committed at once), re-run the Release configure and the full Release ctest per the lead brief, then send the P9 final report
 
 ## Dependencies
 
