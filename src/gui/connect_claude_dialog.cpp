@@ -59,7 +59,6 @@ ConnectClaudeDialog::ConnectClaudeDialog(std::shared_ptr<mg::ai::ClaudeModelsPor
     status_->setTextInteractionFlags(Qt::TextSelectableByMouse | Qt::TextSelectableByKeyboard);
     lay->addWidget(status_);
     // MG-828 (R6-252): shown only after a not-ready local detection (showLocalDetection); never the default button.
-    auto* localRow = new QHBoxLayout();
     openSettings_ = new QPushButton(tr("Open AI &settings"), this);
     openSettings_->setObjectName("connectClaudeOpenAiSettings");
     openSettings_->setAccessibleName(tr("Open AI settings"));
@@ -72,11 +71,9 @@ ConnectClaudeDialog::ConnectClaudeDialog(std::shared_ptr<mg::ai::ClaudeModelsPor
     composeOffline_->setAccessibleDescription(tr("Compose with the studio's own algorithms. No AI provider is contacted."));
     composeOffline_->setAutoDefault(false);
     composeOffline_->setVisible(false);
-    localRow->addWidget(openSettings_);
-    localRow->addWidget(composeOffline_);
-    localRow->addStretch();
-    lay->addLayout(localRow);
     auto* row = new QHBoxLayout();
+    row->addWidget(openSettings_);  // same row as Cancel/Connect: the Tab cycle never jumps upward
+    row->addWidget(composeOffline_);
     useOffered_ = new QPushButton(this);
     useOffered_->setObjectName("connectClaudeUseOffered");
     useOffered_->setVisible(false);
