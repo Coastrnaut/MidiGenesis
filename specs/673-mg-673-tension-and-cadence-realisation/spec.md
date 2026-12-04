@@ -147,9 +147,12 @@ plans where it acts must not.
   above 0.5, lower below, within the track register) and dynamics (louder above 0.5, softer below), in addition to
   the MG-637 tension-tone shaping, deterministically per seed.
 - **FR-002**: Drum and percussion ENGINE cells MUST keep the MG-637 behaviour (dynamics only).
-- **FR-003**: The realised section tension index MUST be defined as: for each section, over the notes of the pitched
-  ENGINE tracks that play in it, D = onsets per bar, R = mean MIDI pitch, V = mean velocity; within one song each
-  component is ranked over the sections (average ranks for ties) and the index is the mean of the three ranks. On
+- **FR-003**: The realised section tension index MUST be defined as: for each pitched track with ENGINE material and
+  each section in which it sounds, D = distinct onsets per bar, R = mean MIDI pitch, V = mean velocity; each value is
+  taken relative to the same track over all its sections (D and V divided by the track's mean, R minus the track's
+  mean), so tracks that play only some sections do not bias the curve; a section's component is the mean over the
+  tracks sounding in it; within one song each component is ranked over the sections with such tracks (average ranks
+  for ties) and the index is the mean of the three ranks. On
   every planted fixture song (FR-010) Spearman(declared TENSION, index) MUST be >= 0.7, and each component's Spearman
   correlation with the declared TENSION MUST be > 0.
 - **FR-004**: Every ENGINE run MUST receive a position-in-form cue: the section index and section count, the declared

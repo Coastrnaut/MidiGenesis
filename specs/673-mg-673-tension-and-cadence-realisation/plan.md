@@ -131,9 +131,10 @@ tests/core/CMakeLists.txt                    # registers core.r6_tension_realise
   values are v_j = 0.1 + 0.8 * j / (n - 1), j = 0..n-1, assigned to section i as v_{p(i)} with p(i) = (i * 3 + k) mod n
   when gcd(3, n) = 1, else p(i) = (n - 1 - i + k) mod n, k = song number mod n (a fixed scramble, so the planted
   curve is not the energy curve). Each SECTION statement gets `TENSION v` added inside its braces. Seeds 1, 2, 3.
-- Realised index: over the notes of pitched tracks that have an ENGINE (track or IN block) in that section, per
-  section: D = distinct onset ticks per track summed / bars, R = mean pitch, V = mean velocity; ranks over sections
-  (average ties); index = mean of the three ranks; Spearman with the declared values >= 0.7 per song and seed; each
+- Realised index (spec FR-003): per pitched track with ENGINE material (track ENGINE not replaced by an IN-block THEME,
+  or an IN-block ENGINE) and section where it sounds: D = distinct onset ticks / bars, R = mean pitch, V = mean
+  velocity, each relative to the track's mean over its sections (ratio for D and V, difference for R); section
+  component = mean over sounding tracks; ranks over sections (average ties); index = mean of the three ranks; Spearman with the declared values >= 0.7 per song and seed; each
   component Spearman > 0.
 - CADENCE: planted plans in the test source: keys C_MAJOR, G_MAJOR, F_MAJOR, D_MINOR; goals AUTHENTIC (I | IV | V | I),
   HALF (I | IV | ii | V), PLAGAL (I | V | IV | I), DECEPTIVE (I | IV | V | vi) (minor key: the matching i/iv/V/VI
