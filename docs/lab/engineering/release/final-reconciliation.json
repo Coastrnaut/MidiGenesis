@@ -1,7 +1,7 @@
 {
   "schema": "midigenesis.final_reconciliation",
   "version": 1,
-  "revision": "8dd35a514b9e2e7e18a658022e0c0348efcc69d0",
+  "revision": "7afb8a8c12c96407bb43f9e20aff18f11d30b66e",
   "result": "incomplete",
   "plan_count": 827,
   "ledger_count": 827,
@@ -11,12 +11,12 @@
     "round3": 280,
     "round4": 30,
     "round5": 32,
-    "round6": 6
+    "round6": 8
   },
   "states": {
     "blocked": 2,
-    "pass": 647,
-    "pending": 178
+    "pass": 649,
+    "pending": 176
   },
   "not_passed": [
     {
@@ -44,12 +44,6 @@
       "spec_dir": false
     },
     {
-      "id": "MG-652",
-      "name": "Process tooling: pre-merge freshness, ledger lint, per-area test lists, spec freeze",
-      "state": "pending",
-      "spec_dir": false
-    },
-    {
       "id": "MG-653",
       "name": "Parameter integrity: density, energy and integer checks",
       "state": "pending",
@@ -64,12 +58,6 @@
     {
       "id": "MG-655",
       "name": "Note-level section locks and declared scope",
-      "state": "pending",
-      "spec_dir": false
-    },
-    {
-      "id": "MG-656",
-      "name": "Fault-injection decorator over the scripted mock provider",
       "state": "pending",
       "spec_dir": false
     },
@@ -1101,9 +1089,9 @@
     }
   ],
   "evidence": {
-    "passed": 647,
-    "checks_verified": 4582,
-    "logs_verified": 448,
+    "passed": 649,
+    "checks_verified": 4594,
+    "logs_verified": 454,
     "real_passes": 16,
     "round1_outside_history": 130,
     "round1_revisions_outside_history": 15
@@ -1532,8 +1520,8 @@
     "note": "none: the ledger declares the Round 3 extension (ledger round6: 643 + 184)"
   },
   "history": {
-    "revision": "8dd35a514b9e2e7e18a658022e0c0348efcc69d0",
-    "commits": 2173,
+    "revision": "7afb8a8c12c96407bb43f9e20aff18f11d30b66e",
+    "commits": 2189,
     "attribution_findings": 0,
     "wording_findings": 0
   },
@@ -1542,11 +1530,9 @@
     "Lead: release readiness verdict is no-go (areas: workspace go, provider go, performance no-go, accessibility go, faults go, journeys go, docs go, ci no-go, licensing hold, round4 go, round5 go); see docs/lab/engineering/release/release-readiness.md. Release stays on HOLD.",
     "Lead: land, gate and record MG-648 (Package export fidelity report); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-651 (Stable goldens: structural MCP oracle, one update path, pin classes); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
-    "Lead: land, gate and record MG-652 (Process tooling: pre-merge freshness, ledger lint, per-area test lists, spec freeze); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-653 (Parameter integrity: density, energy and integer checks); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-654 (CLI and MCP promote and merge); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-655 (Note-level section locks and declared scope); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
-    "Lead: land, gate and record MG-656 (Fault-injection decorator over the scripted mock provider); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-657 (Pinned model id in audit and run records); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-658 (Test hardening: Round 5 requirements without a direct test); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-659 (Frozen brief and fixture sets); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
@@ -1821,11 +1807,11 @@
       "ids": "MG-644..MG-827",
       "plan": "docs/lab/engineering/autocreator.md",
       "states": {
-        "pass": 6,
-        "pending": 178
+        "pass": 8,
+        "pending": 176
       },
-      "passed": 6,
-      "source_revisions": 2
+      "passed": 8,
+      "source_revisions": 3
     }
   ],
   "evidence_index": {
