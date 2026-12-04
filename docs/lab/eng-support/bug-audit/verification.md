@@ -39,3 +39,11 @@ docs/lab/engineering/rounds/round6/round6-plan.md, docs/lab/engineering/rounds/r
 | F5-07 studio Promote replaces main without merge | verifier trace: collaborative_mode.cpp:212-228 commits the whole draft as a Merge against main's token; service.cpp:471-500 checks parents and staleness only; CLI `promote` merges | confirmed (major: later main edits dropped) | new |
 | F5-08 approvals credited to the session provider | verifier trace: composer_session.cpp:407 passes session-wide profile/model; `SessionProposal` (coordinator.h:101-113) has no provenance | confirmed (major: provenance rule) | new |
 | F5-09 `compose --rounds N` never runs a round | verifier re-run: `compose --rounds 2 --seed 7` and three other input sets with `--rounds 3` → `critique_stop: no_candidate`, 0 review jobs, no draft; stop detail not printed (ws_cli.cpp:1378-1393; full_song_workflow.cpp:437) | confirmed (major) | new |
+| F7-03 (lead finding from L7-01/W7-57/W7-58) File > New in a song workspace commits an empty song to main without asking | trace: src/gui/mainwindow.cpp:648 `actionNew` → `doc_->setComposition(Composition{}, "New")` → src/gui/document.cpp:354-357 `if (ws_) { commitEdit(c, label, nullptr); return; }`: an attached document commits an empty composition as a new main revision; no confirmation in either mode (file mode pushes to undo history, so Undo recovers there) | confirmed (major: main head becomes an empty song; earlier revisions stay in history) | new |
+
+## Notes
+- The programs in out/rp178/bin report source `46d75dd-dirty` (area 6), not 04c1082c as the brief assumed (04c1082c was main's
+  head when the build finished). Every confirmed finding above was re-checked against the current source on research/paper
+  78e708ea (main 7ab065e2) by file:line; no finding is fixed on current main.
+- Correction: F2-04 was first recorded as "no studio command restores a backup"; the studio has File > Restore Backup as New
+  Workspace (mainwindow.cpp:688), so the finding is downgraded to minor (CLI-only gap).
