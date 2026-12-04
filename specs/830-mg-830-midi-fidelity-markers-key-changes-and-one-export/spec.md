@@ -88,7 +88,7 @@ A person or agent exports MIDI from any MidiGenesis path: `midigenesis_ws export
 
 ### Functional Requirements
 
-- **FR-001**: MIDI import MUST turn every marker (meta event FF 06) of any track into a song section: label = marker text, start bar = the bar of the marker tick, length = up to the next section start or to the end of the song (at least one bar), type = the label without trailing digits.
+- **FR-001**: MIDI import MUST turn every marker (meta event FF 06) of any track into a song section: label = marker text, start bar = the bar of the marker tick, length = up to the next section start or to the end of the song (at least one bar), where the end of the song is the bar line after the file's last event (End Of Track included; an event inside a bar counts that whole bar), type = the label without trailing digits.
 - **FR-002**: A marker that is not on a bar line MUST start its section at the next bar line and MUST add `import.marker_misaligned` with the marker's track and tick to the import report.
 - **FR-003**: A marker that cannot become a section (empty text, a second marker with a different text on an already used bar, a start at or after the end of the song) MUST be listed in the import report as `import.marker_unused` with track, tick and text, and counted as a dropped meta event; no marker is skipped without a report line.
 - **FR-004**: MIDI import MUST read key signatures (FF 59) from every track. The key at tick 0 becomes the song key (declared); every later key becomes a song key change at the bar of its tick.
@@ -100,7 +100,7 @@ A person or agent exports MIDI from any MidiGenesis path: `midigenesis_ws export
 - **FR-010**: The CLI paths MUST print a non-empty report on standard error as: `export_report: <file name> items=<N>`, then one `midi_rewritten: <line>` per rewrite (the same text as the legacy bundle), one `midi_key_approximated: <line>` per key approximation (the same text as the bundle's export_report.json detail), then `export_drop: <kind>=<count>` per kind in name order (the bundle's kinds `key_change` and `same_pitch_overlap`). An empty report prints nothing.
 - **FR-011**: The MCP tools `export.midi` and `song.export` MUST return an `export_report` object with `lines` (the report lines of FR-010 without the header), `rewrites` (count) and `key_approximations` (count); the field is always present, empty when nothing changed. Their published output schemas MUST declare it.
 - **FR-012**: `midigenesis_ws export --json` in mid format MUST include the same `export_report` object in its JSON result.
-- **FR-013**: Written MIDI bytes MUST NOT change for songs without markers, key changes or rewrites; files of songs with them change only in what this feature adds on import. The export report is computed alongside the writer and never changes the written bytes.
+- **FR-013**: This feature MUST NOT change the MIDI writer: for every song the written bytes are identical to the bytes before this feature (the export report is computed alongside the writer). A file re-exported after import differs only where import now keeps what it used to drop (markers as sections, key changes, keys off track 0).
 - **FR-014**: Exit codes MUST NOT change; a report is informational and an export with a report still succeeds with its usual exit code. No new exit code is introduced.
 - **FR-015**: The feature MUST stay offline (zero outbound connections, no provider, 0 USD), keep the musical core free of Qt, and write no credentials or personal data into reports or evidence.
 
