@@ -44,9 +44,9 @@
 ## Phase 6: Polish and cross-cutting
 
 - [X] T018 Test-count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_cancel_is_per_request|gui\.r6_composer_cancel_stops_request|core\.r6_role_late_answer_kept)"` reports Total Tests: 3
-- [ ] T019 Merge main (commit at once), build Release, run the three named tests and the full Release ctest (-j 8, below normal); rerun load timeouts alone; core-release build and tests skipped (B6, gate covers)
-- [ ] T020 Write .autonomy/evidence/MG-832/provider-cancel.md (commands, exit codes, log sha256, revision, red-before and green runs; no credentials, prompt text or provider URLs)
-- [ ] T021 Confirm `grep -c "\- \[ \]" specs/832-mg-832-provider-cancel-and-timeouts-one-cancel-stops-on/checklists/*.md` prints 0 for each file
+- [X] T019 Merge main (commit at once), build Release, run the three named tests and the full Release ctest (-j 8, below normal); rerun load timeouts alone; core-release build and tests skipped (B6, gate covers)
+- [X] T020 Write .autonomy/evidence/MG-832/provider-cancel.md (commands, exit codes, log sha256, revision, red-before and green runs; no credentials, prompt text or provider URLs)
+- [X] T021 Confirm `grep -c "\- \[ \]" specs/832-mg-832-provider-cancel-and-timeouts-one-cancel-stops-on/checklists/*.md` prints 0 for each file
 - [ ] T022 Final P9 report to the lead
 
 ## Dependencies
