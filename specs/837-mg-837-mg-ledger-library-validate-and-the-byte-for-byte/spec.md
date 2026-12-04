@@ -71,7 +71,8 @@ the live one cannot replace it.
 **Acceptance Scenarios**:
 
 1. **Given** a scratch copy of the real ledger, **When** both validators run on their own copy, **Then** both exit
-   0, both print exactly `ledger valid`, and both copies are byte-identical to the original afterwards.
+   0, both print exactly `ledger valid`, and both copies are byte-identical to the original afterwards; the same
+   holds for a copy where a passed feature with a not-passed predecessor carries a `divergence` note.
 2. **Given** each planted invalid ledger (one planted defect per case: blocked without blocker, skipped dependency,
    fake pass without checks, mock-only pass, failed check, missing evidence log, tampered log hash, unknown source
    revision, real-validation pass with mock evidence, missing feature id, predecessors differing from the plan,
@@ -143,7 +144,7 @@ validate works.
 - **FR-007**: `mg_ledger validate` MUST NOT write the ledger.
 - **FR-008**: A differential harness, run by CMake in script mode, MUST copy the ledger and each fixture case to a
   scratch folder, run one command with `python -I scripts/ledger.py` and with `mg_ledger` on separate copies, and
-  compare exit codes, stdout line for line and the ledger files byte for byte; it MUST report the case and the first
+  compare exit codes, stdout line for line (CRLF and LF line ends count as equal) and the ledger files byte for byte; it MUST report the case and the first
   difference and fail on any difference, and MUST check that each planted case produced its expected message.
 - **FR-009**: The planted invalid ledgers MUST be described as fixture files (one per case) applied to a copy of the
   real ledger at test time, covering every planted defect of the existing ledger tests listed in User Story 2.
@@ -154,7 +155,8 @@ validate works.
   change no product source under src/, and leave `ledger.py` and its callers unchanged (the cutover is R6-264).
 - **FR-012**: The three named tests `governance.r6_ledger_cpp_roundtrip`, `governance.r6_ledger_cpp_validate_diff`
   and `governance.r6_ledger_cpp_negative` MUST be registered with CTest and pass in the Release preset; the
-  evidence of the comparison is written to `.autonomy/evidence/MG-837/ledger-diff.md`.
+  evidence of the comparison is written to `.autonomy/evidence/MG-837/ledger-diff.md` and holds only case names,
+  exit codes, stdout line counts, the first differing line and SHA-256 hashes (no credentials, no ledger content).
 
 ### Key Entities
 
@@ -182,7 +184,8 @@ validate works.
 
 - `ledger.py` remains the reference implementation; where its behaviour depends on the platform (CRLF writing on
   Windows, the ANSI code page for git output and stdout), the C++ tool follows the same platform rule.
-- The historical fixtures are read from git history (CI clones with full history, fetch-depth 0).
+- The historical fixtures are read from git history (CI clones with full history, fetch-depth 0); without that
+  history the round-trip test fails with a message naming the missing revision.
 - Python 3 is available to CTest (`Python3_EXECUTABLE`) for the differential tests, as for the existing governance
   tests; without it the tests are not registered.
 - MG-836 (mg_repo_check) is built in parallel; this feature keeps its own small JSON and file helpers under its tool

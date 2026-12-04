@@ -60,3 +60,4 @@ errors) and `EXPECT_EXIT` (0 or 1).
 | 33 | python-values | MG-002 check exit_code `true`, name null; MG-144 predecessors `["MG-14'0"]` | `exit_code True` |
 | 34 | crash-no-state | MG-006 without `state` | (internal error; empty stdout) |
 | 35 | crash-real-validation | MG-007 real_validation `null` | (internal error; empty stdout) |
+| 36 | divergence-valid | MG-001 blocked with blocker, MG-002 pass with a divergence note (test_ledger) | `ledger valid` (exit 0) |
