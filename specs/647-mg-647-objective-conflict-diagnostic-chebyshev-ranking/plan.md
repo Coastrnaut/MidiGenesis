@@ -135,6 +135,9 @@ tests/CMakeLists.txt
 
 ## Known issues
 
+- The pessimistic composite score changes (an unknown contributes -1) to align with Pareto (FR-006); existing pessimistic tests assert fronts and dominance only, so SC-004 holds (analyze F2, LOW).
+- In a sweep vector a candidate without a Chebyshev score takes its ordered position (after every scored candidate) for the mean rank (analyze U1, LOW).
+
 - Chebyshev under the exclude rule scores a candidate on its resolved objectives only, which can favour candidates with fewer known objectives; mitigated by the tie-break (more resolved first), by reporting `resolved_objectives` and the missingness per candidate. E11 measures it.
 
 ## Complexity Tracking

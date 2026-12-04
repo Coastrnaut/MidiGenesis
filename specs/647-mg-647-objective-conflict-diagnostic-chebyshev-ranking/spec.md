@@ -85,7 +85,7 @@ An experiment runner chooses the ranker by name: `pareto` (the existing default 
 - Single objective: no pairs; the diagnostic states 0 pairs and still reports front size and missingness.
 - All values tied in one objective: tau for its pairs is not estimable (reason `constant`).
 - Pair known on fewer than 2 common candidates: not estimable (reason `too_few`).
-- Weight 0 on an objective: excluded from composite, Chebyshev and every sweep vector's contribution for that objective, but still counted in missingness and conflict.
+- Weight 0 on an objective: excluded from the composite and Chebyshev scores, but still counted in missingness and conflict; the sweep ignores the objective weights (its grid weights replace them, FR-009), so a grid component of 0 is what excludes an objective there.
 - Sweep grid too large (more than 10000 weight vectors): refused with `ranking.bad_options`.
 - Sweep steps of 0: refused with `ranking.bad_options`.
 
