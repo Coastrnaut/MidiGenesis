@@ -247,3 +247,13 @@ add_test(NAME core.r6_tool_result_redaction COMMAND mg_core_tests r6_tool_result
 set_tests_properties(core.r6_tool_result_redaction PROPERTIES PASS_REGULAR_EXPRESSION "r6_tool_result_redaction_check: OK")
 add_test(NAME core.r6_loopback_bind_check COMMAND mg_core_tests r6_loopback_bind_check)
 set_tests_properties(core.r6_loopback_bind_check PROPERTIES PASS_REGULAR_EXPRESSION "r6_loopback_bind_check: OK")
+
+# Chore (research finding arXiv 2609.18526, LM Studio prompt log): Qt-free check core.lmstudio_prompt_log. The local
+# server notice says LM Studio may keep its own prompt log that MidiGenesis's settings do not cover; the read-only probe
+# of fixture http-server-config.json files reports logSensitiveData on/off, missing/unreadable/unparsable -> unknown, and
+# leaves bytes, mtime and the folder unchanged (every preset incl. core-only).
+mg_test_program(mg_core_tests lmstudio_prompt_log_check core_standalone/lmstudio_prompt_log_check.cpp)
+target_link_libraries(lmstudio_prompt_log_check PRIVATE mg_core)
+mg_apply_flags(lmstudio_prompt_log_check)
+add_test(NAME core.lmstudio_prompt_log COMMAND mg_core_tests lmstudio_prompt_log_check "${MG_FIXTURE_DIR}")
+set_tests_properties(core.lmstudio_prompt_log PROPERTIES PASS_REGULAR_EXPRESSION "lmstudio_prompt_log_check: OK")

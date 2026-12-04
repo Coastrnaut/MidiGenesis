@@ -1,0 +1,7 @@
+{
+  "port": 1234,
+  "cors": false,
+  "networkInterface": "127.0.0.1",
+  "verbose": false,
+  "logSensitiveData": false
+}

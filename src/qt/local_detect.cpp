@@ -12,6 +12,7 @@
 #include <QtConcurrent/QtConcurrentRun>
 #include <algorithm>
 
+#include "midigenesis/ai/local_server_log.h"
 #include "midigenesis/ai/model_parameters.h"
 #include "midigenesis/qt/credentials.h"
 #include "midigenesis/qt/localserver.h"
@@ -108,8 +109,10 @@ QString detectStateText(DetectState s) {
         case DetectState::TokenRequired: return QStringLiteral("The local server requires a token. Add it in the AI settings.");
         case DetectState::Malformed: return QStringLiteral("A program answered on the local port, but not as an LM Studio compatible server.");
         case DetectState::NoChatModel: return QStringLiteral("The local server has no chat model loaded. Load one in LM Studio and detect again.");
-        case DetectState::SeveralModels: return QStringLiteral("The local server lists several chat models. Choose one in the AI settings.");
-        case DetectState::Found: return QStringLiteral("A local model was found on this computer.");
+        case DetectState::SeveralModels:
+            return QStringLiteral("The local server lists several chat models. Choose one in the AI settings. ") +
+                   QString::fromStdString(mg::ai::localServerLogNotice());
+        case DetectState::Found: return QStringLiteral("A local model was found on this computer. ") + QString::fromStdString(mg::ai::localServerLogNotice());
     }
     return {};
 }
