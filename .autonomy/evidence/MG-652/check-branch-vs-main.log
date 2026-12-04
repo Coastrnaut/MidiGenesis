@@ -1,0 +1,4 @@
+$ python -I scripts/premerge_check.py check --branch HEAD --base main --feature MG-652
+premerge_check check: OK (6 features in scope, 0.7 s)
+
+exit 0

@@ -221,6 +221,8 @@ def check(root: Path) -> list[str]:
 def self_test() -> int:
     files = [PACKAGING, README, LEDGER, QT_CMAKE, HYPERV, "scripts/owner/midi-device-check.ps1",
              "scripts/owner/gpu-console-check.ps1", "src/gui/CMakeLists.txt", "tests/CMakeLists.txt"]
+    # MG-652: test registrations (and their find_package(Qt6 ...) calls) live in per-area lists tests/<area>/CMakeLists.txt
+    files += sorted(p.relative_to(ROOT).as_posix() for p in (ROOT / "tests").glob("*/CMakeLists.txt"))
 
     def fixture(tmp: Path) -> Path:
         root = tmp / "repo"
