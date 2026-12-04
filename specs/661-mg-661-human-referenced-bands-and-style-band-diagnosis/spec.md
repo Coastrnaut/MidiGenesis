@@ -8,6 +8,17 @@
 
 **Input**: User description: "MG-661 (R6-049) Human-referenced bands and style-band diagnosis. Why: theme T12 (Selection and metric honesty); informs paper reasons C15-R1, C16-R2, C16-R4, C13-R2, C15-R3 (inventory.md; moves no claim reason). Who: people and agents using the MidiGenesis CLI and MCP tools, and experiment runners. Behaviour: references are explicit and matched (C15-R1, C16-R4). Acceptance scenarios: Every band cites a pre-listed source and its measure; a band from a source outside the frozen list or with an unmapped measure is refused; genre specialist no longer treats ranges as hard. Failure that must be detectable: A band without citation or with a mismatched measure is used."
 
+## Clarifications
+
+### Session 2026-12-04
+
+- Q: Are downloads or new literature searches used? → A: None; only numbers already quoted in the verified
+  docs/lab/paper/lit records are used.
+- Q: How are source measures matched to registry metrics? → A: By the frozen mapping table only; no judgement call
+  during implementation; unmapped sources stay `literature-only, not transcribed`.
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound
+  connections, 0 USD.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Only cited, measure-matched human reference bands exist (Priority: P1)
