@@ -78,7 +78,7 @@ Paired within provider, prompt and seed (b = LLM only, c = proxy only). Key is c
 - Under PP every LLM arm has 0 key and 0 tempo errors against the brief; all ITT losses (and every c > 0) come from recorded cells that failed acceptance, which dominates for Qwen.
 - Metre (stated in P021 and P028 only): every realised LLM plan declares the stated metre; the ITT misses (local-llm-tools P021 seed 2026, local-llm-tools P021 seed 7) are failed recorded cells, not wrong values. Counts are in the JSON.
 
-**Post hoc** (independent verification check, recomputed here): duration-weighted share of non-drum note time inside the declared scale (median, minimum, plans below 0.8): claude-direct-mgl 0.9802, 0.8569, 0/54; claude-tools 0.9927, 0.8678, 0/55; local-llm 1.0, 0.6522, 2/45 (1 plan with an unmapped scale left out); local-llm-tools 0.9894, 0.8518, 0/28; P-text (seed 2026) 0.9777, 0.8962, 0/30; P-hint (seed 2026) 0.9777, 0.9319, 0/30. Declared keys are largely realised in the notes in both kinds of arm; this is a sanity check, not a key estimate.
+**Post hoc** (independent verification check, recomputed here): duration-weighted share of non-drum note time inside the declared scale (median, minimum, plans below 0.8): claude-direct-mgl 0.9802, 0.8569, 0/54; claude-tools 0.9927, 0.8678, 0/55; local-llm 1.0, 0.6522, 2/45 (1 plan with an unmapped scale left out); local-llm-tools 0.9894, 0.8518, 0/28; P-text (seed 2026) 0.9777, 0.8962, 0/30; P-hint (seed 2026) 0.9777, 0.9319, 0/30. In both kinds of arm most non-drum note time lies inside the declared scale; this is a sanity check of scale membership, not an estimate of the sounding key.
 
 ## Measure 6: MGL construct usage (plans using / plans)
 
