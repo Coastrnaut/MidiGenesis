@@ -14,6 +14,7 @@
 #include <sstream>
 #include <string_view>
 
+#include "midigenesis/core/build_provenance.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/project.h"
@@ -1468,9 +1469,17 @@ int exitCodeFor(const std::string& code) {
 int run(const std::vector<std::string>& args, std::ostream& out, std::ostream& err, std::istream& in) {
     if (args.empty()) return usage(err);
     const std::string& sub = args[0];
-    if (sub == "--version") {
-        out << "midigenesis_ws " MIDIGENESIS_VERSION "\n";
-        return kExitOk;
+    if (sub == "--version") {  // MG-645: --version --json prints the shared build provenance object
+        if (args.size() == 1) {
+            out << "midigenesis_ws " MIDIGENESIS_VERSION "\n";
+            return kExitOk;
+        }
+        if (args.size() == 2 && args[1] == "--json") {
+            out << mg::thisBuild().versionJsonLine() << "\n";
+            return kExitOk;
+        }
+        err << "usage: midigenesis_ws --version [--json]\n";
+        return kExitUsage;
     }
     if (sub == "--help" || sub == "help") {
         usage(out);

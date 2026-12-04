@@ -34,7 +34,7 @@ int checkShippedSchema() {
     // + 6: request journal link to the provider ledger (MG-340/MG-485 integration).
     // + 7: history lookup indexes (MG-546, additive).
     // + 8: prompt history (MG-450, additive table).
-    static_assert(kSchemaVersion == 9);
+    static_assert(kSchemaVersion == 10);
     CHECK(ms.size() == static_cast<std::size_t>(kSchemaVersion));
     CHECK(ms[0].version == 1 && ms[0].name == "initial");
     CHECK(ms[1].version == 2 && ms[1].name == "provider_budget");
@@ -46,6 +46,9 @@ int checkShippedSchema() {
     CHECK(ms[7].version == 8 && ms[7].name == "prompt_history");
     // + 9: engine version per revision (research mismatch item 8, additive nullable column; older revisions unknown).
     CHECK(ms.size() >= 9 && ms[8].version == 9 && ms[8].name == "revision_engine_version");
+    // + 10: build provenance per revision (MG-645, additive columns with default unknown).
+    CHECK(ms.size() >= 10 && ms[9].version == 10 && ms[9].name == "revision_build_provenance");
+    CHECK(mg::sha256Hex(std::string(ms[8].sql)) == "e95805643ac5e1fa84f872ae57c22db08a7625cf0ec156a224db388a901f5d63");  // 0009 unchanged
     CHECK(mg::sha256Hex(std::string(ms[7].sql)) == "dad1545f9d839f65723d0edf1b155763f12f165e512f58c20f90c71b82d528fc");  // 0008 unchanged
     CHECK(mg::sha256Hex(std::string(ms[6].sql)) == "708b3f77a1447332efc87de8b4ddcafcc5cd2b22e678e7f8814144ccf152ab9d");  // 0007 unchanged
     CHECK(mg::sha256Hex(std::string(ms[5].sql)) == "a5d761cec59011a211133ec6a5551a8154c3d87288be13fd7195b99c616a0286");  // 0006 unchanged
