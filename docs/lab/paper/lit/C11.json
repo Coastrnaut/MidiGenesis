@@ -1125,14 +1125,20 @@
    "contrary": [
     {
      "work_key": "arxiv:2408.04667",
-     "title": "Non-Determinism of \"Deterministic\" LLM Settings",
-     "locator": "Abstract; Sec 7.1, Fig. 1, Table 2",
+     "title": "Non-Determinism of \"Deterministic\" LLM System Settings in Hosted Environments",
+     "locator": "Abstract; Sec 6.1, Fig. 1, Table 2 (published pagination; arXiv v5 Sec 7.1)",
      "finding": "Accuracy varied up to 15% across runs under nominally deterministic settings.",
      "bearing": "Even with separated categories, residual provider nondeterminism needs repeated runs before attributing differences.",
      "also_bears_on": [
       "C11-R1"
      ],
-     "openalex": "W4402385990",
+     "year": 2025,
+     "venue": "Proceedings of the 5th Workshop on Evaluation and Comparison of NLP Systems (Eval4NLP 2025), pp. 135-148 (arXiv 2408.04667)",
+     "doi": "10.18653/v1/2025.eval4nlp-1.12",
+     "openalex": "W7138462561",
+     "url": "https://aclanthology.org/2025.eval4nlp-1.12.pdf",
+     "version": "published",
+     "published_check": "openalex verified 2026-12-04: W7138462561 (published version; separate record from the arXiv work W4402385990), title, year 2025 and DOI 10.18653/v1/2025.eval4nlp-1.12 agree with the published PDF (docs/lab/pdf/preprint-sweep/eval4nlp-2025.eval4nlp-1.12.pdf, OA cc-by, 14 pages = proc. pp. 135-148, sha256 d94638d0e14f1e936cb3c980427221a588628c53d5f8075b81206b2e9b56adc5); up to 15%, 10 runs, up to 70%, five models, eight tasks, temperature 0 / top-p 1 / fixed seed and the deterministic local Llama3-8b run re-read in it, all same as arXiv v5; locators remapped to the published numbering (PDF page N = proc. p. 134+N); cache_file/cache_sha256 stay the arXiv v5 copy first read. OpenAlex metadata names the 11th author 'Ziping Wu', the PDF 'Zhe Wu' (minor metadata mismatch). The verified block below records the 2026-12-03 arXiv read (W4402385990, arXiv Sec 7.1).",
      "cache_file": "arxiv-2408.04667.pdf",
      "cache_sha256": "8aa6e2f2488397d0ce305e8c97461d55123f87dbaa440230424a87f59d024056",
      "source_url": "https://arxiv.org/pdf/2408.04667v5",
@@ -1388,7 +1394,8 @@
   "2026-12-03 review-round7-C11.json RP-080 issue 10 (T031 re-run) C11-R3 Lumer et al. entailment: replaced; previous wording: \"so latency is recorded with the cache configuration.\"",
   "2026-12-03 review-round7-C11.json RP-080 issue 10 (T031 re-run) C11-R3 Gu et al. entailment: replaced; previous wording: \"so latency is recorded with cache conditions;\"",
   "2026-12-03 review-round7-C11.json RP-081 issue 5 (T031 re-run) C11-R4 Reddy entailment: replaced; previous wording: \"unless empty or truncated output with nonzero completion tokens is classified as a provider failure.\"",
-  "2026-12-03 review-round7-C11.json RP-081 issue 5 (T031 re-run) C11-R4 Reddy bearing: replaced; previous wording: \"unless empty or truncated output with nonzero completion tokens is classified as a provider failure.\""
+  "2026-12-03 review-round7-C11.json RP-081 issue 5 (T031 re-run) C11-R4 Reddy bearing: replaced; previous wording: \"unless empty or truncated output with nonzero completion tokens is classified as a provider failure.\"",
+  "2026-12-04 OpenAlex preprint sweep: Atil et al. (arXiv 2408.04667) works entry -> published Eval4NLP 2025 pp. 135-148 (title 'Non-Determinism of \"Deterministic\" LLM System Settings in Hosted Environments', year 2024 -> 2025, version preprint -> published, doi 10.18653/v1/2025.eval4nlp-1.12, openalex W7138462561); section locators remapped to the published numbering (arXiv Sec 5 -> 4/5, 7/7.1 -> 6/6.1, 8/8.1 -> 7/7.1); quoted numbers re-checked against the published PDF (all same)"
  ],
  "redteam_response": [
   {
