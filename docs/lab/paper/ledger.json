@@ -3319,7 +3319,7 @@
    "kind": "engineering-support",
    "priority": "P1",
    "acceptance": "docs/lab/eng-support/golden-churn.md: churn counts per fixture file over git history with commits, top churners, cost estimate, >=4 proposals with acceptance criteria",
-   "status": "in_progress",
+   "status": "done",
    "evidence": [],
    "blockers": [],
    "spec": "specs/rp-170-golden-churn"
