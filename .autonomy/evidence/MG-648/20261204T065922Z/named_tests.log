@@ -1,0 +1,9 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-7/build/windows-msvc
+    Start 781: cli.r6_export_report
+    Start  22: core.r6_export_drop_report
+1/2 Test #781: cli.r6_export_report .............   Passed    0.39 sec
+2/2 Test  #22: core.r6_export_drop_report .......   Passed    0.39 sec
+
+100% tests passed out of 2
+
+Total Test time (real) =   0.58 sec
