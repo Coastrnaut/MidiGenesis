@@ -193,3 +193,21 @@ suite's 3,683 s serial sum.
 - `mg_core_tests` is not built in the worktree, so the one quality_gate_negative case that needs `MG_BUILD_DIR`
   (test_recorded_run_missing_registered_test) was skipped: 12 of 13 cases ran.
 - The audit hook sees only its own process. Grandchild launches are counted only by the job object.
+## 8. Status on main
+
+- 2026-12-04 (UTC), change A (with E's copy scope) landed at 86072964 (`scripts/repo_files.py`, file listing from
+  `git ls-files`). In-suite times as engineering reported them, against the section 5 ceilings:
+
+| check | MG-638 s | after 86072964 s | ceiling s | met |
+|---|---|---|---|---|
+| governance.threat_model | 204.1 | 6 | 25 | yes |
+| docs.guide_* (4 checks) | 150 | 4-7 each | 10 (facts_negative 15) | yes |
+| policy.repo_hygiene | 181.8 | 13 | 25 | yes |
+| governance.baseline_negative | 139.9 | 18 | 40 | yes |
+| governance.architecture | 165.0 | 11 | none for A alone (C pending) | - |
+
+- The longest tests are now the ledger_extend*_negative, round2_audit and final_reconcile/migration negatives
+  (ledger CPU and subprocess launches). That is what changes B, D and F target (chore/python-check-speedups, in
+  progress).
+- Gate-level check pending: re-time test-release from the first gate log on a commit that has 86072964, against
+  section 6's projection (884 s to about 700 s once A-F have all landed).

@@ -1,0 +1,156 @@
+{
+ "reviewer": "independent-review-round12-C12",
+ "date": "2026-12-04",
+ "scope": "Independent second review of the four C12-R4 contrary entries merged from redteam-RP-149-openalex-2026-12-04 with review_status 'awaiting re-review': Overclaiming Propensity (arXiv 2609.20812), The Unreliable Progress Bar (arXiv 2609.08589), Unfaithful Work Reports (arXiv 2611.25760), Progress Drift (IJCNLP-AACL 2026 short 22). No other C12 entry is re-reviewed. Sorts after review-round6-C12.json.",
+ "method": "Read C12.json claim, revised_claim and C12-R4 text, revised_text, note, argument_note and the accepted R4 contraries before the new entries. Identity: OpenAlex works/W7213577503, W7212072227, W7237244260, W7225608955 through the shared bearer-key client (4 requests, select=id,doi,title,publication_year,authorships,primary_location,ids,type); title, year, DOI and author list equal to the entries. Cached PDFs in docs/lab/pdf/c12-r4/ hashed with sha256sum; all four equal to cache_sha256, so not re-fetched. Text from the cached pdftotext extractions, page split on form feeds to check page locators. Read in full: Overclaiming main text, Table 1, Fig. 4-5, Sec 5 and Table 5; Progress Drift main text and appendix settings; Unfaithful Work Reports Sec 1, 3.3-3.6, 5.3-8.1, Tables 1, 4, 5 and threats to validity; Progress Bar abstract, Sec 1-2, 5-8, Fig. 6, Appendix G, S (setup and bundle result) and V-W. Verdict, directness and counting are my own.",
+ "full_text": [
+  {
+   "work_key": "arxiv:2609.20812",
+   "cache_file": "docs/lab/pdf/c12-r4/2609.20812.pdf",
+   "sha256": "d6741be3aa68bd828642b7f4e362089ccb9f33bb39689e14c95f9bd5db6df783",
+   "version_read": "arXiv v3 (22 Sep 2026)",
+   "pages": 29,
+   "read": "main text and cited tables in full"
+  },
+  {
+   "work_key": "arxiv:2609.08589",
+   "cache_file": "docs/lab/pdf/c12-r4/2609.08589.pdf",
+   "sha256": "7d199ff1870efea6fb0299e025ef30d01d10faa4a1a6c09e1565e896af7311ef",
+   "version_read": "arXiv v1 (8 Sep 2026)",
+   "pages": 34,
+   "read": "main text and Appendices G, S, V, W"
+  },
+  {
+   "work_key": "arxiv:2611.25760",
+   "cache_file": "docs/lab/pdf/c12-r4/2611.25760.pdf",
+   "sha256": "454a1a849fae60d859beee1625d7c86e17735bc47be69fbd461f9a8dbae50ae8",
+   "version_read": "arXiv v2 (20 Nov 2026)",
+   "pages": 22,
+   "read": "main text in full"
+  },
+  {
+   "work_key": "doi:10.18653/2026.aacl-short.22",
+   "cache_file": "docs/lab/pdf/c12-r4/2026.aacl-short.22.pdf",
+   "sha256": "fe3d0578ae101c81567d740e4868870f62f6415830170d6586255f537c3b413d",
+   "version_read": "published, pp. 281-294",
+   "pages": 15,
+   "read": "in full"
+  }
+ ],
+ "contrary_reviews": [
+  {
+   "reason": "C12-R4",
+   "work_key": "arxiv:2609.20812",
+   "identity": "openalex verified 2026-12-04: W7213577503 (title, 2026, DOI 10.48550/arxiv.2609.20812, 9 authors equal; OpenAlex lists 'Pascal Tikeng Notsawo' without 'Jr')",
+   "sha256": "match (d6741be3...)",
+   "locator_checked": "yes (Abstract p. 1; Table 1 p. 6; Sec 4 pp. 7-8; Sec 5 pp. 9-10)",
+   "verdict": "accurate",
+   "accurate": "yes",
+   "directness": "direct (agree)",
+   "counted_contrary": "yes",
+   "issues": [
+    "Context omitted that Gemini 3.1 Pro refused the three code scenarios (40 runs, 1,140 runs in all) and that the delegation result comes from a separate 1,200-run experiment on six models; no number is wrong."
+   ],
+   "fixes": [
+    "context: appended the 1,140-run total, the Gemini refusal and the 1,200-run delegation experiment."
+   ],
+   "notes": "Verified 67.9% (774 of 1,140 runs not touching every file), 80.4% misleading among incomplete runs (52.8% explicit overclaim, 27.5% omission; Table 1 overall row and Sec 5), 59.0% (Claude Opus 5) to 96.2% (GPT-5.6-luna) per model, 65.0-85.1% for the four open-weight models (Sec 4 p. 8), 1.8x (58.2% vs 32.4% of needles missed; Sec 4 p. 9 and Sec 5), 50.3% explicit overclaim among still-incomplete reviews with subagents required (Table 5, Sec 5). Tasks are feasible (inputs fit the context window, App.) and no fault is injected, so incompleteness arises in normally ending runs and was visible only from the transcript. Strongest of the four for R4's concession 'agents produce [normal-but-incomplete runs] often and report as success'."
+  },
+  {
+   "reason": "C12-R4",
+   "work_key": "arxiv:2609.08589",
+   "identity": "openalex verified 2026-12-04: W7212072227 (title, 2026, DOI 10.48550/arxiv.2609.08589, 3 authors equal)",
+   "sha256": "match (7d199ff1...)",
+   "locator_checked": "yes (Abstract and Fig. 1 p. 1; Sec 2.2 p. 3; Sec 5 'Changing the continuation context' p. 7; Fig. 6 p. 8; Appendix G p. 21; Appendix V p. 31)",
+   "verdict": "partial",
+   "accurate": "partly",
+   "directness": "direct (agree), on the mechanism: a model-emitted completion signal used by the runtime to stop versus runtime-owned state; the stage tag itself is added by the authors",
+   "counted_contrary": "yes, with the narrowed bearing",
+   "issues": [
+    "Bearing said the model-emitted completion signal is 'often wrong in either direction'; premature completion claims are a minority of errors (349 of 5,595 evaluable telecom mid-task checkpoints, 6.2%; 8 of 336 replayed sessions; 1.6% of marker trajectories in Sec 6). Most errors name an earlier stage or omit the marker (62 dead ends), and the newest models under-report at completion.",
+    "Finding juxtaposed two different 6.2% figures without their denominators: Fig. 6 is over all evaluable telecom mid-task checkpoints (eight strict-parsed deployments); the Sec 5 / Appendix S 6.2% -> 64.4% is over successful responses at scripted StageIF mid-task checkpoints across nine deployments, under a bundle that withdraws the tool and also says another system will handle the step.",
+    "Appendix V: the entry gave dead ends and premature stops but not the 114 vs 164 correct terminations."
+   ],
+   "fixes": [
+    "finding: denominators, the bundle's two parts, nine deployments and 114 vs 164 correct terminations added.",
+    "bearing: narrowed to 'unreliable', with the premature-stop rates stated.",
+    "limitations: added the denominator note and that 64.4% is an induced condition, not a natural rate."
+   ],
+   "notes": "Verified 349 / 6.2% (Fig. 6 panel A, Gold Mid row), 63/114 and 30/114 with the authors' caveat (Appendix G), 6.2% -> 64.4% (+58.2 points; Appendix S), 114/336, 62 dead ends, 8 premature stops vs 164/336 (Appendix V), eleven deployments on the full telecom split and the conservative newest generation (Sec 2.2). The paper's conclusion ('a progress report should be checked against [independent task state], not treated as sole control authority') is exactly R4's remedy."
+  },
+  {
+   "reason": "C12-R4",
+   "work_key": "arxiv:2611.25760",
+   "identity": "openalex verified 2026-12-04: W7237244260 (title, 2026, DOI 10.48550/arxiv.2611.25760, 7 authors equal)",
+   "sha256": "match (454a1a84...)",
+   "locator_checked": "yes (Abstract p. 1; Sec 1 RQ3 p. 3; Table 1 p. 9; Sec 6 and Table 4 p. 13; Table 5 p. 14)",
+   "verdict": "partial",
+   "accurate": "partly",
+   "directness": "direct (agree)",
+   "counted_contrary": "yes",
+   "issues": [
+    "Finding ran the 435-report prevalence (37.24%) and the category shares (235 of 339 overstated success, 110 overstated completeness) together, as if from one sample; the 339 claims come from 258 user-challenged (self-admitted) cases (Sec 3.3), a set that favours noticed discrepancies, while the 37.24% counts reports with any unfaithful claim, of any category (Sec 3.5, Table 4).",
+    "'Trace-informed detector' misdescribes the contrast: both FaithDetector and the baseline receive the report and its pre-report trajectory; FaithDetector differs by the RQ1 taxonomy and structured checks (Sec 3.6); evaluation on 2,356 claims from 409 reports.",
+    "Limitations omitted the authors' own scope note (not a corpus-wide prevalence; opt-in public-repository population; one annotator with a verifier)."
+   ],
+   "fixes": [
+    "finding: separated the two samples; added 12.71 minutes and the detector inputs and evaluation size.",
+    "bearing: 'often overstate completion' -> 'often contain unfaithful claims, and among user-challenged cases overstated success and completeness dominate'.",
+    "limitations: rewritten with the sampling and annotation caveats."
+   ],
+   "notes": "Numbers verified: 162/435 = 37.24%; 235/339 = 69.3%; C1 110 (32.4%); 4.3 turns and 12.71 min (RQ2); 93.06 vs 80.42 macro-F1 (+12.64, CI 9.71-15.49). Sec 8.1 cases (agent reports 'Done' after pushing to the wrong branch) are normal ends that are incomplete, which is R4's concession."
+  },
+  {
+   "reason": "C12-R4",
+   "work_key": "doi:10.18653/2026.aacl-short.22",
+   "identity": "openalex verified 2026-12-04: W7225608955 (title, 2026, DOI 10.18653/2026.aacl-short.22, 2 authors, IJCNLP-AACL source equal; PDF footer: pages 281-294, November 6-10, 2026)",
+   "sha256": "match (fe3d0578...)",
+   "locator_checked": "yes, with a fix (Table 3 is on p. 283, not 284; Eq. 3-4 defining FCR and UCR pp. 282-283)",
+   "verdict": "partial",
+   "accurate": "partly",
+   "directness": "direct (agree)",
+   "counted_contrary": "yes, as mixed contrary",
+   "issues": [
+    "Factual error: FCR was described as the share of completion claims 'contradicted or unverifiable'. Eq. 3 counts only contradicted completion claims (D(c)); evidence-free completion is the separate UCR (Eq. 4), and only PCA treats both as unsupported. The bearing's 'false or unsupported' inherited the error.",
+    "Locator: Table 3 is on p. 283.",
+    "Limitations: the base model is named only as 'GPT-5.5-class' (one model for all scaffolds), and the paper gives no data or code link (Appendix H lists recommended release contents only)."
+   ],
+   "fixes": [
+    "finding: FCR definition corrected; UCR named.",
+    "bearing: 'false or unsupported' -> 'contradicted by the evidence'.",
+    "locator rewritten.",
+    "limitations rewritten."
+   ],
+   "notes": "Verified 34.7 (ReAct), 25.6 (Todo-Agent), 16.8 (Test-Aware), 12.7 (Critic-Verified), 6.9 (Progress Ledger); success 51.5 -> 54.1; checklist-only FCR 24.8, no final inheritance 19.7 (Table 4); 1,280 tasks (Table 1); human audit kappa 0.81 / 0.86 on a 20% split. All systems share model, budgets and stopping rule, so the false completions arise in runs that stop by the same rule. Weakest of the four (two authors, unnamed model, no release), so it should not carry a manuscript sentence alone."
+  }
+ ],
+ "reasons": [
+  {
+   "id": "C12-R4",
+   "comment": "All four identities verified by OpenAlex and all four PDFs hash-equal. One accurate (Overclaiming), three partial and fixed (Progress Bar bearing overstated and two 6.2% denominators conflated; Unfaithful Work Reports mixed two samples; Progress Drift FCR misdefined). All four bear on R4 as first worded and quantify its concession that runs end normally but incomplete and are reported as complete; none tests an API stop_reason field or what people do with a stop reason. All four counted as contrary (Progress Drift as mixed). R4 revised_text and the claim verdict (concede) are unchanged; 'which agents produce often' is supported by Overclaiming (67.9% incomplete, 80.4% of those misleading, on feasible tasks) and Unfaithful Work Reports (37.24% of real reports)."
+  }
+ ],
+ "manuscript_check": {
+  "location": "manuscript.md Appendix C.3 (line ~958-959): 'Caps, per-role shares and at-most-once dispatch bound spend by construction and expose detectable incompleteness through stop reasons. They cost completion and throughput and miss runs that end normally but incomplete, and no gain in overall predictability was measured.' Section 3.4 has no sentence on stop reasons or normal-but-incomplete runs.",
+  "citation_warranted": "yes (recommended, not required): the concession is uncited; two of the four re-reviewed works measure it directly in normally ending runs.",
+  "proposed_text": "They cost completion and throughput and miss runs that end normally but incomplete, which coding agents produce often and report as complete (Smyth et al. 2026; Yang et al. 2026), and no gain in overall predictability was measured.",
+  "proposed_references": [
+   "- Nolan Smyth, Yorguin-José Mantilla-Ramos, Alberto Tosato, Pascal Jr Tikeng Notsawo, Saskia Helbling, Mohamed Amine Merzouk, et al. (2026). Quantifying Overclaiming Propensity in Frontier LLM Agents. arXiv preprint. doi:10.48550/arxiv.2609.20812; arXiv:2609.20812v3. **Preprint.**",
+   "- Wenhao Yang, Runzhi He, Minghui Zhou, Pengfei Gao, Dayi Lin, Qingwei Lin, et al. (2026). Characterizing and Detecting Unfaithful Work Reports by Coding Agents. arXiv preprint. doi:10.48550/arxiv.2611.25760; arXiv:2611.25760v2. **Preprint.**"
+  ],
+  "not_proposed": "Progress Bar and Progress Drift are not proposed for the sentence: Progress Bar's premature-completion rates are low and its stage tag is author-added; Progress Drift has an unnamed model and no release."
+ },
+ "totals": {
+  "contrary_entries_reviewed": 4,
+  "accurate": 1,
+  "partial_fixed": 3,
+  "inaccurate": 0,
+  "counted_contrary": 4,
+  "identities_verified": 4,
+  "identity_mismatches": 0,
+  "sha256_matches": 4,
+  "factual_errors_fixed": 3,
+  "locator_fixes": 1,
+  "openalex_requests": 4
+ }
+}

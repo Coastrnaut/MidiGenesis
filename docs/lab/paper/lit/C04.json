@@ -32,7 +32,8 @@
      "previous_work_key": "arxiv:2404.18081",
      "revision": 2,
      "change": "venue corrected to the published ISMIR 2024 version (reviewer); previous work_key arxiv:2404.18081; caveats on preference/length vs completeness added",
-     "lead_fix": "directness direct per the C04 rule (mechanism tested in LLM agents); lead decision 3, review-round4-C04"
+     "lead_fix": "directness direct per the C04 rule (mechanism tested in LLM agents); lead decision 3, review-round4-C04",
+     "music_domain": true
     },
     {
      "work_key": "doi:10.18653/v1/2024.acl-long.810",
@@ -53,7 +54,8 @@
      "limitations": "Not symbolic music; transfer to MIDI multitrack planning is by analogy only. Table 3 shows multi-agent runs consume more tokens and time than the single-agent baseline, so the multi- vs single-agent comparison is not budget-matched.",
      "directness": "indirect",
      "counterevidence": "Sec 6 notes multi-agent runs need more tokens and time than single-agent approaches.",
-     "cache_sha256": "1cffa12eae0586ec7074fc660a90b4fe90e406e9c07f3a48819a899e4bf55fd1"
+     "cache_sha256": "1cffa12eae0586ec7074fc660a90b4fe90e406e9c07f3a48819a899e4bf55fd1",
+     "music_domain": false
     },
     {
      "work_key": "doi:10.1145/3672459",
@@ -76,7 +78,8 @@
      "counterevidence": "Adding a compiler role did not help further (Table 4).",
      "cache_sha256": "7d137abfca03d2f0731891489ad93fad4ad4470cf3961b30206b76fb2d9f2ae2",
      "revision": 2,
-     "change": "volume/issue added (reviewer)"
+     "change": "volume/issue added (reviewer)",
+     "music_domain": false
     },
     {
      "work_key": "doi:10.18653/v1/2024.naacl-long.15",
@@ -103,7 +106,8 @@
      "change": "new link added in revision 3 (evidence round 2)",
      "lead_fix": "locator page corrected: Sec 3.1 and Table 2 are on p. 261, not p. 260, per review-round2-C04-C05-C06-C13.json",
      "directness_note": "Direct for single-call role prompts only, not for separate agents; the effect appears only in GPT-4, not in GPT-3.5-turbo or Llama2-13b-chat (Sec 3.4).",
-     "redteam": "RT1-07, RT1-11"
+     "redteam": "RT1-07, RT1-11",
+     "music_domain": false
     },
     {
      "work_key": "doi:10.1145/3491102.3517582",
@@ -823,7 +827,8 @@
      "limitations": "Not symbolic music; transfer to MIDI multitrack planning is by analogy only. Ablation covers two tasks only; expense rises with roles (Table 3), so not budget-matched; the shared pool itself is not ablated separately.",
      "directness": "indirect",
      "counterevidence": "In ChatDev's own evaluation (ACL 2024, Table 1) MetaGPT scored lower than ChatDev on all four metrics.",
-     "cache_sha256": "17582e47647fac8eaa3681feade41c8408310c4133acc5c6823565fbe880e1ac"
+     "cache_sha256": "17582e47647fac8eaa3681feade41c8408310c4133acc5c6823565fbe880e1ac",
+     "music_domain": false
     },
     {
      "work_key": "doi:10.1145/3672459",
@@ -846,7 +851,8 @@
      "counterevidence": "none found",
      "cache_sha256": "7d137abfca03d2f0731891489ad93fad4ad4470cf3961b30206b76fb2d9f2ae2",
      "revision": 2,
-     "change": "volume/issue added (reviewer)"
+     "change": "volume/issue added (reviewer)",
+     "music_domain": false
     },
     {
      "work_key": "arxiv:2405.09901",
@@ -890,8 +896,8 @@
      "url": "https://aclanthology.org/2024.acl-long.269/",
      "version": "published",
      "access": "full_text",
-     "locator": "Sec 6.1, Table 6; Table 8 (p. 8)",
-     "finding": "In MapCoder (retrieval, planning, coding and debugging agents), ablation combinations that exclude the planning agent lowered Pass@1 by 16.7% on average (ChatGPT, HumanEval, full pipeline 80.0%; Sec 6.1, Table 6), and removing planning alone cost about 12.5-15%; with ChatGPT and GPT-4 the pipeline averaged 16.7 API calls and 21.25k tokens per problem over five benchmarks against 1 call and 0.64k tokens for direct prompting (Table 8).",
+     "locator": "Sec 6.1, Table 6 (PDF p. 8, printed p. 4919); Table 8 (PDF p. 9, printed p. 4920)",
+     "finding": "In MapCoder (retrieval, planning, coding and debugging agents), ablation combinations that exclude the planning agent lowered Pass@1 by 16.7% on average (ChatGPT, HumanEval, full pipeline 80.0%; Sec 6.1, Table 6); removing planning alone cost 12.5% (80.0% to 70.0%), and 15.0% when retrieval was also removed; with ChatGPT and GPT-4 the pipeline averaged 16.7 API calls and 21.25k tokens per problem over five benchmarks against 1 call and 0.64k tokens for direct prompting (Table 8).",
      "entailment": "The plan produced by an upstream role and passed to coding and debugging roles measurably contributes to task completion, at extra inference cost; the debugging agent consumes the plan, so part of the effect works through debugging.",
      "context": "Competitive programming and code-generation benchmarks (HumanEval, MBPP, APPS, xCodeEval, CodeContests); ChatGPT, GPT-4, Gemini Pro, Mistral-7B.",
      "limitations": "Ablation on ChatGPT/HumanEval only; not budget-matched (about 33x tokens) and the ablation also removes the planner's calls, so the plan's benefit per token is unknown; sequential pipeline, not parallel tracks; not music.",
@@ -945,10 +951,10 @@
      "version": "published (TOSEM 2024); read copy arXiv preprint 2303.06689",
      "access": "full_text",
      "locator": "Sec 4.1, Table 1 (pp. 7-8); Table 2",
-     "finding": "With code-davinci-002, generating a concise plan first and then implementing step by step raised HumanEval Pass@1 from 48.1% (direct) to 60.3% (+25.4% relative); supplying a ground-truth plan raised it to 74.4% (+54.7%), with similar gains on HumanEval-X, MBPP and MBPP-ET.",
+     "finding": "With code-davinci-002, generating a concise plan first and then implementing step by step raised HumanEval Pass@1 from 48.1% (direct) to 60.3% (+25.4% relative); supplying a ground-truth plan raised it to 74.4% (+54.7%); self-planning gains were in the same direction but smaller on HumanEval-ET (+24.1%), MBPP-sanitized (+11.8%) and MBPP-ET (+11.2%) (Table 1), and on HumanEval-X (Sec 4.4, Table 5).",
      "entailment": "An explicit upstream plan passed to the implementation step improves downstream task completion, and a better plan helps more; this is the sequential plan-to-implementation mechanism of the reason.",
      "context": "Function-level code generation benchmarks (HumanEval, MBPP and variants), code-davinci-002 and other models.",
-     "limitations": "Single model plans for itself (no separate roles); the 'ground-truth' plans are generated backwards from the reference code (Sec 4), so the 74.4% upper bound partly leaks the solution and 'a better plan helps more' carries that caveat; not budget-matched beyond prompting; plan-to-code handoff, not concurrent parts; not music.",
+     "limitations": "Single model plans for itself (no separate roles); the 'ground-truth' plans are generated backwards from the reference code (Sec 3), so the 74.4% upper bound partly leaks the solution and 'a better plan helps more' carries that caveat; not budget-matched beyond prompting; plan-to-code handoff, not concurrent parts; not music.",
      "directness": "indirect",
      "counterevidence": "Self-planning was slightly lower on CodeBLEU; the authors describe self-planning as an emergent ability that appears only in large-enough models (Sec 4.2).",
      "cache_sha256": "75c03e2aaa0f837431890f270a86714ea018041992691d5e25846ef0a8998fd0",
@@ -1098,7 +1104,7 @@
      "source_url": "https://arxiv.org/pdf/2610.06481v2",
      "access": "full_text",
      "locator": "Abstract; Sec 5 (RQ1), Table 1",
-     "finding": "Across Doc2Repo, NL2Repo and CodeProjectEval (15 model-benchmark settings), agent teams sharing findings and interface agreements as free-form messages scored below a single agent on average, while AECP, whose harness supplies findings and screens implementations against recorded interface commitments, raised the score from 0.471 (Single) to 0.521 (+10.6%) at 46% more tokens on average (Abstract; Sec 5).",
+     "finding": "Across Doc2Repo, NL2Repo and CodeProjectEval (15 model-benchmark settings), agent teams sharing findings and interface agreements as free-form messages scored below a single agent on average (about 0.41, implied by AECP's 0.521 being 28.2% above Team-Freedom, against 0.471 for Single), while AECP, whose harness supplies findings and screens implementations against recorded interface commitments, raised the score from 0.471 (Single) to 0.521 (+10.6%) at 46% more tokens on average (Abstract; Sec 5).",
      "entailment": "Supports the narrowed R2 for plans shared across separate agents: with the same leader-worker scaffold and module plan, harness-checked interface commitments beat free-form messages (+28.2%) and one agent running the same planning step (0.471 to 0.521, +10.6%), at 46% more tokens than the single agent.",
      "limitations": "Preprint (AWS); code generation; the single agent ends on its own in 97% of runs, so its budget is not exhausted; not music.",
      "directness": "direct",
@@ -1524,30 +1530,32 @@
      "directness": "direct",
      "counterevidence": "Self-repair with the same model was often no better than resampling at equal budget (Sec 4.1).",
      "cache_sha256": "bbf89da95d94dd6ad9f1de2e05a48e0579d1b9f60042083c1949561485b71c7f",
-     "lead_fix": "entailment qualified: feedback written from unit-test error messages (Fig. 1, Sec 3; docs/pdf/arxiv-2306.09896.pdf sha256 bbf89da9... matches), per review-round4-C04 reasons C04-R3"
+     "lead_fix": "entailment qualified: feedback written from unit-test error messages (Fig. 1, Sec 3; docs/pdf/arxiv-2306.09896.pdf sha256 bbf89da9... matches), per review-round4-C04 reasons C04-R3",
+     "music_domain": false
     },
     {
      "work_key": "arxiv:2402.08115",
      "title": "On the Self-Verification Limitations of Large Language Models on Reasoning and Planning Tasks",
      "authors": "Kaya Stechly; Karthik Valmeekam; Subbarao Kambhampati",
-     "year": 2024,
-     "venue": "arXiv preprint (v2, 3 Aug 2024; arXiv notes text overlap with arXiv:2310.12397)",
+     "year": 2025,
+     "venue": "Proceedings of ICLR 2025 (published version verified 2026-12-04 via OpenAlex W4391833261; arXiv v2 read, locators are v2 pages)",
      "doi": "",
      "arxiv": "2402.08115",
-     "openalex": "",
-     "url": "https://arxiv.org/abs/2402.08115",
-     "version": "preprint",
+     "openalex": "W4391833261",
+     "url": "https://proceedings.iclr.cc/paper_files/paper/2025/hash/f3c5e56274140e0420baa3916c529210-Abstract-Conference.html",
+     "version": "published",
      "access": "full_text",
      "locator": "Sec 1 (pp. 1-2); Sec 5, Table 1 and Table 2, Fig. 2 (pp. 6-8)",
-     "finding": "With GPT-4 critiquing its own answers, accuracy collapsed (e.g. graph colouring 16% to 2%), largely because the LLM verifier rejected correct answers; with a sound external verifier in the loop accuracy rose in all domains (e.g. graph colouring 34-44% across feedback and resampling conditions).",
+     "finding": "With GPT-4 critiquing its own answers, accuracy fell in three of four domains (e.g. graph colouring 16% to 2%), largely because the LLM verifier rejected correct answers, and rose only modestly in Blocksworld (40% to 55%); with a sound external verifier in the loop accuracy rose in all domains (e.g. graph colouring 34-44% across feedback and resampling conditions).",
      "entailment": "A checker that brings information the generator lacks (a sound verifier) exposed errors and improved results, while a same-model critic did not, matching the narrowed reason.",
      "context": "Game of 24, graph colouring, Blocksworld and Mystery Blocksworld; GPT-4; 100 instances per domain.",
-     "limitations": "Not symbolic music; transfer to MIDI multitrack planning is by analogy only. Preprint (venue not verified). The verifier is a sound program, not another agent, and the authors find the critique content matters little: re-prompting with the verifier alone keeps most of the gain.",
+     "limitations": "Not symbolic music; transfer to MIDI multitrack planning is by analogy only. Published at ICLR 2025; the read copy is arXiv v2. The verifier is a sound program, not another agent, and the authors find the critique content matters little: re-prompting with the verifier alone keeps most of the gain.",
      "directness": "indirect",
      "counterevidence": "Sec 5.2, Table 1: feedback content barely mattered and plain resampling with the verifier matched critique conditions.",
      "cache_sha256": "90544a98c961a4c94414d58f8cd39be6f166974e14332abadbdf6a0b41b8e9c4",
      "revision": 2,
-     "change": "new link added in revision 2"
+     "change": "new link added in revision 2",
+     "music_domain": false
     },
     {
      "work_key": "arxiv:2407.00215",
@@ -2174,14 +2182,15 @@
      "finding": "Up-front scheduling of parallel coding agents (disjoint scopes plus producer-before-consumer merge order) raised clean integration from 1/9 (no coordination) and 4/9 (reactive conflict warnings) to 9/9 scripted scenarios and cut merge conflicts from 13 and 12 to 0; with live agents on a breaking contract change, clean integration was 0 under both baselines and 1.0 (Opus, K=15), 1.0 (Codex, K=5) and 0.6 (Haiku, K=5) with the plan.",
      "entailment": "Directly compares explicit scheduling with no coordination and with reactive detection for concurrent LLM agents: the schedule surfaced scope and contract conflicts before edits were written, while reactive warnings came too late under concurrency.",
      "context": "Hand-built scenarios on real git repositories, scripted (Tier A) and live (Tier B) coding agents from two vendors; ground truth from a real merge plus acceptance check.",
-     "limitations": "Single-author industry preprint, not peer reviewed; scenarios hand-constructed; scopes hand-seeded rather than inferred; live cells small (K=5-15); the plan arm bundles timing, information specificity, scope assignment and merge order, so scheduling is not isolated (Sec 9). Code, not music. The arXiv API metadata check was rate-limited (HTTP 429); identity taken from the PDF header and OpenAlex.",
+     "limitations": "Single-author industry preprint, not peer reviewed; scenarios hand-constructed; scopes hand-seeded rather than inferred; live cells small (K=3-15 seeds per cell; the contract-migration cells K=5-15); the plan arm bundles timing, information specificity, scope assignment and merge order, so scheduling is not isolated (Sec 9). Code, not music. The arXiv API metadata check was rate-limited (HTTP 429); identity taken from the PDF header and OpenAlex.",
      "directness": "direct",
      "counterevidence": "Sec 9: the reactive warning was deliberately vague and a detailed-but-late ablation was not run; Sec 7 reports a negative result for fact routing.",
      "cache_sha256": "7b36a70e989d96879e41c89f4cdf84f44aaa59ad56c7e0f16b2b38c47dc421bc",
      "source_url": "https://arxiv.org/pdf/2610.07261",
      "revision": 3,
      "change": "new link added in revision 3 (evidence round 2)",
-     "scope_note": "Single author; 9 hand-constructed scripted scenarios; live cells K = 3-15 seeds (Sec 4-5); red team RP-141 RT4-07."
+     "scope_note": "Single author; 9 hand-constructed scripted scenarios; live cells K = 3-15 seeds (Sec 4-5); red team RP-141 RT4-07.",
+     "music_domain": false
     },
     {
      "work_key": "doi:10.1109/tse.2013.28",
@@ -2212,7 +2221,8 @@
       "applied_by": "RP-053",
       "date": "2026-12-03",
       "change": "no change"
-     }
+     },
+     "music_domain": false
     },
     {
      "work_key": "doi:10.1145/3842650.3843171",
@@ -2952,7 +2962,27 @@
    "field": "reasons[C04-R4].links[arxiv:2601.13295].source_url",
    "previous": "https://arxiv.org/pdf/2601.13295"
   },
-  "2026-12-03 RP-050..053, RP-121 round 6 (review-round6-C04.json issues R6-1..R6-4): AECP bearing (same plan, free-form messaging below one agent, test-gated merges about level); RT2-01 round4_completion narrowed per round 5; CoComposer doubled AudioBox-Aesthetics mention merged; AECP and CooperBench source_url pinned to v2 after sha256 checks. R6-5 (integrate.py rerun) is the lead's step. No verdict, directness, access or cache_sha256 change."
+  "2026-12-03 RP-050..053, RP-121 round 6 (review-round6-C04.json issues R6-1..R6-4): AECP bearing (same plan, free-form messaging below one agent, test-gated merges about level); RT2-01 round4_completion narrowed per round 5; CoComposer doubled AudioBox-Aesthetics mention merged; AECP and CooperBench source_url pinned to v2 after sha256 checks. R6-5 (integrate.py rerun) is the lead's step. No verdict, directness, access or cache_sha256 change.",
+  "2026-12-04 OpenAlex re-check: Stechly et al. (arXiv 2402.08115) works entry -> published ICLR 2025 (year 2024 -> 2025, version preprint -> published, openalex W4391833261); quoted numbers re-checked against the ICLR PDF in C06 (all same)",
+  "2026-12-04 RP-176 reread (audit/reread-C04.json): reasons[C04-R1] doi:10.5281/zenodo.14877425 music_domain was: '(missing)'; now: 'true'",
+  "2026-12-04 RP-176 reread (audit/reread-C04.json): reasons[C04-R2] doi:10.18653/v1/2024.acl-long.269 finding was: 'In MapCoder (retrieval, planning, coding and debugging agents), ablation combinations that exclude the planning agent lowered Pass@1 by 16.7% on average (ChatGPT, HumanEval, full pipeline 80.0%; Sec 6.1, Table 6), and removing planning alone cost about 12.5-15%; with ChatGPT and GPT-4 the pipeline averaged 16.7 API calls and 21.25k tokens per problem over five benchmarks against 1 call and 0.64k tokens for direct prompting (Table 8).'; now: 'In MapCoder (retrieval, planning, coding and debugging agents), ablation combinations that exclude the planning agent lowered Pass@1 by 16.7% on average (ChatGPT, HumanEval, full pipeline 80.0%; Sec 6.1, Table 6); removing planning alone cost 12.5% (80.0% to 70.0%), and 15.0% when retrieval was also removed; with ChatGPT and GPT-4 the pipeline averaged 16.7 API calls and 21.25k tokens per problem over five benchmarks against 1 call and 0.64k tokens for direct prompting (Table 8).'",
+  "2026-12-04 RP-176 reread (audit/reread-C04.json): reasons[C04-R2] doi:10.18653/v1/2024.acl-long.269 locator was: 'Sec 6.1, Table 6; Table 8 (p. 8)'; now: 'Sec 6.1, Table 6 (PDF p. 8, printed p. 4919); Table 8 (PDF p. 9, printed p. 4920)'",
+  "2026-12-04 RP-176 reread (audit/reread-C04.json): reasons[C04-R2] doi:10.1145/3672456 finding was: 'With code-davinci-002, generating a concise plan first and then implementing step by step raised HumanEval Pass@1 from 48.1% (direct) to 60.3% (+25.4% relative); supplying a ground-truth plan raised it to 74.4% (+54.7%), with similar gains on HumanEval-X, MBPP and MBPP-ET.'; now: 'With code-davinci-002, generating a concise plan first and then implementing step by step raised HumanEval Pass@1 from 48.1% (direct) to 60.3% (+25.4% relative); supplying a ground-truth plan raised it to 74.4% (+54.7%); self-planning gains were in the same direction but smaller on HumanEval-ET (+24.1%), MBPP-sanitized (+11.8%) and MBPP-ET (+11.2%) (Table 1), and on HumanEval-X (Sec 4.4, Table 5).'",
+  "2026-12-04 RP-176 reread (audit/reread-C04.json): reasons[C04-R2] doi:10.1145/3672456 limitations was: 'Single model plans for itself (no separate roles); the 'ground-truth' plans are generated backwards from the reference code (Sec 4), so the 74.4% upper bound partly leaks the solution and 'a better plan helps more' carries that caveat; not budget-matched beyond prompting; plan-to-code handoff, not concurrent parts; not music.'; now: 'Single model plans for itself (no separate roles); the 'ground-truth' plans are generated backwards from the reference code (Sec 3), so the 74.4% upper bound partly leaks the solution and 'a better plan helps more' carries that caveat; not budget-matched beyond prompting; plan-to-code handoff, not concurrent parts; not music.'",
+  "2026-12-04 RP-176 reread (audit/reread-C04.json): reasons[C04-R2] arxiv:2610.06481 finding was: 'Across Doc2Repo, NL2Repo and CodeProjectEval (15 model-benchmark settings), agent teams sharing findings and interface agreements as free-form messages scored below a single agent on average, while AECP, whose harness supplies findings and screens implementations against recorded interface commitments, raised the score from 0.471 (Single) to 0.521 (+10.6%) at 46% more tokens on average (Abstract; Sec 5).'; now: 'Across Doc2Repo, NL2Repo and CodeProjectEval (15 model-benchmark settings), agent teams sharing findings and interface agreements as free-form messages scored below a single agent on average (about 0.41, implied by AECP's 0.521 being 28.2% above Team-Freedom, against 0.471 for Single), while AECP, whose harness supplies findings and screens implementations against recorded interface commitments, raised the score from 0.471 (Single) to 0.521 (+10.6%) at 46% more tokens on average (Abstract; Sec 5).'",
+  "2026-12-04 RP-176 reread (audit/reread-C04.json): reasons[C04-R3] arxiv:2402.08115 finding was: 'With GPT-4 critiquing its own answers, accuracy collapsed (e.g. graph colouring 16% to 2%), largely because the LLM verifier rejected correct answers; with a sound external verifier in the loop accuracy rose in all domains (e.g. graph colouring 34-44% across feedback and resampling conditions).'; now: 'With GPT-4 critiquing its own answers, accuracy fell in three of four domains (e.g. graph colouring 16% to 2%), largely because the LLM verifier rejected correct answers, and rose only modestly in Blocksworld (40% to 55%); with a sound external verifier in the loop accuracy rose in all domains (e.g. graph colouring 34-44% across feedback and resampling conditions).'",
+  "2026-12-04 RP-176 reread (audit/reread-C04.json): reasons[C04-R3] arxiv:2402.08115 limitations was: 'Not symbolic music; transfer to MIDI multitrack planning is by analogy only. Preprint (venue not verified). The verifier is a sound program, not another agent, and the authors find the critique content matters little: re-prompting with the verifier alone keeps most of the gain.'; now: 'Not symbolic music; transfer to MIDI multitrack planning is by analogy only. Published at ICLR 2025; the read copy is arXiv v2. The verifier is a sound program, not another agent, and the authors find the critique content matters little: re-prompting with the verifier alone keeps most of the gain.'",
+  "2026-12-04 RP-176 reread (audit/reread-C04.json): reasons[C04-R4] arxiv:2610.07261 limitations was: 'Single-author industry preprint, not peer reviewed; scenarios hand-constructed; scopes hand-seeded rather than inferred; live cells small (K=5-15); the plan arm bundles timing, information specificity, scope assignment and merge order, so scheduling is not isolated (Sec 9). Code, not music. The arXiv API metadata check was rate-limited (HTTP 429); identity taken from the PDF header and OpenAlex.'; now: 'Single-author industry preprint, not peer reviewed; scenarios hand-constructed; scopes hand-seeded rather than inferred; live cells small (K=3-15 seeds per cell; the contract-migration cells K=5-15); the plan arm bundles timing, information specificity, scope assignment and merge order, so scheduling is not isolated (Sec 9). Code, not music. The arXiv API metadata check was rate-limited (HTTP 429); identity taken from the PDF header and OpenAlex.'",
+  "2026-12-04 RP-176 reread (audit/reread-C04.json): reasons[C04-R1] doi:10.18653/v1/2024.acl-long.810 music_domain was: '(missing)'; now: 'false' (RP-176 rule: explicit boolean; work does not study music)",
+  "2026-12-04 RP-176 reread (audit/reread-C04.json): reasons[C04-R1] doi:10.1145/3672459 music_domain was: '(missing)'; now: 'false' (RP-176 rule: explicit boolean; work does not study music)",
+  "2026-12-04 RP-176 reread (audit/reread-C04.json): reasons[C04-R1] doi:10.18653/v1/2024.naacl-long.15 music_domain was: '(missing)'; now: 'false' (RP-176 rule: explicit boolean; work does not study music)",
+  "2026-12-04 RP-176 reread (audit/reread-C04.json): reasons[C04-R2] arxiv:2308.00352 music_domain was: '(missing)'; now: 'false' (RP-176 rule: explicit boolean; work does not study music)",
+  "2026-12-04 RP-176 reread (audit/reread-C04.json): reasons[C04-R2] doi:10.1145/3672459 music_domain was: '(missing)'; now: 'false' (RP-176 rule: explicit boolean; work does not study music)",
+  "2026-12-04 RP-176 reread (audit/reread-C04.json): reasons[C04-R3] arxiv:2306.09896 music_domain was: '(missing)'; now: 'false' (RP-176 rule: explicit boolean; work does not study music)",
+  "2026-12-04 RP-176 reread (audit/reread-C04.json): reasons[C04-R3] arxiv:2402.08115 music_domain was: '(missing)'; now: 'false' (RP-176 rule: explicit boolean; work does not study music)",
+  "2026-12-04 RP-176 reread (audit/reread-C04.json): reasons[C04-R4] arxiv:2610.07261 music_domain was: '(missing)'; now: 'false' (RP-176 rule: explicit boolean; work does not study music)",
+  "2026-12-04 RP-176 reread (audit/reread-C04.json): reasons[C04-R4] doi:10.1109/tse.2013.28 music_domain was: '(missing)'; now: 'false' (RP-176 rule: explicit boolean; work does not study music)",
+  "2026-12-04 RP-176 reread manuscript fix (audit/reread-C04.json, merged list): manuscript lines 123 and 1078 (same sentence, both replaced) (arxiv:2601.13295, C04-R4) was: 'At matched budgets or workloads, separate specialised agents gained only conditionally, with parity or loss in most comparisons (Khatua et al. 2026).'; now: 'At the same workload, two coding agents that split the work between them succeeded less often than one agent doing all of it, for every model tested (Khatua et al. 2026).'"
  ],
  "round5_review_response": [
   {
@@ -2995,7 +3025,7 @@
   },
   {
    "finding": "OpenAlex identity pending (HTTP 429) for W7220709587 and W7125231248",
-   "response": "Not called this round (owner rule: no keyless call); arXiv API and DataCite agree per the review; stays 'openalex pending'.",
+   "response": "Not called during round 6 (HTTP 429; owner rule: no keyless call); arXiv API and DataCite agreed per the review. Rerun 2026-12-04: openalex verified 2026-12-04 with the bearer key: W7220709587 (AECP) and W7125231248 (CooperBench); title, year, DOI, arXiv id, author count and first author match the recorded entries.",
    "action": "none",
    "answer_type": "c"
   }

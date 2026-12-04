@@ -1,0 +1,1401 @@
+{
+  "claim": "C15",
+  "reader": "reread-C15",
+  "date": "2026-12-04",
+  "pin": {
+    "commit": "bedb6b5bd4a3a2795d8d9c65ce18df2066c766a7",
+    "register_sha256": "5705f398de0f0b1da30a9ded4c602b0b88f33b2909b4346450f4f56944c04b8f"
+  },
+  "links": [
+    {
+      "reason": "C15-R1",
+      "work_key": "doi:10.1080/09298215.2021.1873392",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/ax-2001.02360.pdf",
+      "sha256_expected": "ee378f047ab702ea8a5d7c704a44bb80be19220e98d9ca5507b078e556bfb312",
+      "sha256_actual": "ee378f047ab702ea8a5d7c704a44bb80be19220e98d9ca5507b078e556bfb312",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "defect",
+        "note": "title, 10 authors and 2021 match; the cached file is arXiv:2001.02360v3 (author version compiled 28 Apr 2021, journal template), while the record's version field says 'published'"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.11-13 (Sec 4); PDF p.18-19 (Sec 5.2, Table 1)",
+        "note": "arXiv numbering equals PDF numbering; metric definitions Sec 4 pp.11-13, Table 1 p.18, Sec 5.2 pp.18-19"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "9,226",
+          "found": true,
+          "page": "1",
+          "note": "abstract"
+        },
+        {
+          "field": "finding",
+          "value": "202",
+          "found": true,
+          "page": "1",
+          "note": "abstract; Sec 5.1.2 p.15"
+        }
+      ],
+      "quotes": [
+        {
+          "field": "counterevidence",
+          "text": "too conservative",
+          "found": true,
+          "page": "18"
+        }
+      ],
+      "entailment": {
+        "result": "ok",
+        "note": "CTnCTR, PCS and MCTD are computed from melody against chord labels (Sec 4); premise follows directly"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "defect",
+        "note": "field absent in the pinned record; source is music (melody harmonization of lead-sheet melodies)"
+      },
+      "manuscript": [
+        {
+          "line": 2024,
+          "sentence": "- **Circularity.** Chord context defines measurable pitch relations (Yeh et al. 2021; Choi et al. 2021).",
+          "verdict": "ok",
+          "note": "the source defines chord-relative melody metrics; the sentence says only that",
+          "fix": ""
+        }
+      ],
+      "not_cited": false,
+      "reference_entry": {
+        "line": 848,
+        "result": "ok",
+        "note": "authors (et al.), year, title, JNMR 50(1):37-51 and both ids agree with the record"
+      },
+      "defects": [
+        {
+          "n": 1,
+          "field": "identity",
+          "line": null,
+          "severity": "minor",
+          "current": "published",
+          "problem": "version field says published but the file read is the arXiv v3 author version (locator already uses arXiv pages)",
+          "fix": "preprint (arXiv:2001.02360v3, author version of the JNMR article) read",
+          "fix_kind": "replace_text",
+          "changes_counted": false
+        },
+        {
+          "n": 2,
+          "field": "music_domain",
+          "line": null,
+          "severity": "minor",
+          "current": "(missing)",
+          "problem": "the pinned record has no music_domain field although the source's material and task are music; label gap only, counting unaffected",
+          "fix": "true",
+          "fix_kind": "replace_text",
+          "changes_counted": false
+        }
+      ],
+      "verdict": "minor",
+      "changes_counted": false
+    },
+    {
+      "reason": "C15-R1",
+      "work_key": "arxiv:2010.07518",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2010.07518.pdf",
+      "sha256_expected": "0932bc22d7905f683f6654806584677a5bedf659651e427c25d1ad7a82d74c5b",
+      "sha256_actual": "0932bc22d7905f683f6654806584677a5bedf659651e427c25d1ad7a82d74c5b",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, 3 authors, 2020 arXiv v1; p.1 footnote names CSMC-MuMe 2020 proceedings"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.6-7 (printed p.6-7)",
+        "note": "Sec 5 text p.6, Figs 6-7 p.7"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "P < .0001",
+          "found": true,
+          "page": "6",
+          "note": "one-tailed unpaired t-tests, all significant"
+        },
+        {
+          "field": "finding",
+          "value": "0.84-0.94",
+          "found": true,
+          "page": "6",
+          "note": "V-I transition probabilities 0.89, 0.84, 0.94"
+        },
+        {
+          "field": "finding",
+          "value": "0.47",
+          "found": true,
+          "page": "6",
+          "note": "all other positions"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "degree 1 at section ends and degree 3 at phrase starts given the I chord (p.6, Fig. 7); descriptive, as the limitations say"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "defect",
+        "note": "field absent in the pinned record; source is music (pop song MIDI corpus (POP909))"
+      },
+      "manuscript": [
+        {
+          "line": 767,
+          "sentence": "- Shuqi Dai, Huan Zhang and Roger B. Dannenberg (2020). Automatic Analysis and Influence of Hierarchical Structure on Melody, Rhythm and Harmony in Popular Music. arXiv preprint. arXiv:2010.07518. **Preprint.**",
+          "verdict": "ok",
+          "note": "reference-list entry printed by the matcher; consistent with the arXiv copy read",
+          "fix": ""
+        },
+        {
+          "line": 937,
+          "sentence": "In real pop songs, phrase and section boundaries are marked by cadential harmony and long notes (S. Dai et al. 2020; S. Dai et al. 2022).",
+          "verdict": "ok",
+          "note": "V-I at phrase and section ends (p.6) and longer notes at phrase endings (p.7) support the part attributed to this work",
+          "fix": ""
+        }
+      ],
+      "not_cited": false,
+      "reference_entry": {
+        "line": 767,
+        "result": "ok",
+        "note": "marked preprint; the arXiv version was read"
+      },
+      "defects": [
+        {
+          "n": 1,
+          "field": "music_domain",
+          "line": null,
+          "severity": "minor",
+          "current": "(missing)",
+          "problem": "the pinned record has no music_domain field although the source's material and task are music; label gap only, counting unaffected",
+          "fix": "true",
+          "fix_kind": "replace_text",
+          "changes_counted": false
+        }
+      ],
+      "verdict": "minor",
+      "changes_counted": false
+    },
+    {
+      "reason": "C15-R1",
+      "work_key": "doi:10.1109/access.2021.3065831",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/ieee-access-2021.3065831.pdf",
+      "sha256_expected": "00c8629ed405df77d70f865912381e406c8ab40eb4805252b50590e839346b85",
+      "sha256_actual": "00c8629ed405df77d70f865912381e406c8ab40eb4805252b50590e839346b85",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, 5 authors, IEEE Access vol. 9 p.42071 first page, published 2021"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.6 (printed p.42076)",
+        "note": "Sec V-A-2 Chord tone ratio and Table 2"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "2,950",
+          "found": true,
+          "page": "6",
+          "note": "test instances and samples per model"
+        },
+        {
+          "field": "finding",
+          "value": "71.42%",
+          "found": true,
+          "page": "6",
+          "note": ""
+        },
+        {
+          "field": "finding",
+          "value": "72.53%",
+          "found": true,
+          "page": "6",
+          "note": ""
+        },
+        {
+          "field": "finding",
+          "value": "50.43%",
+          "found": true,
+          "page": "6",
+          "note": ""
+        },
+        {
+          "field": "finding",
+          "value": "68.82%",
+          "found": true,
+          "page": "6",
+          "note": ""
+        },
+        {
+          "field": "finding",
+          "value": "63.19%",
+          "found": true,
+          "page": "6",
+          "note": ""
+        },
+        {
+          "field": "limitations",
+          "value": "72.53%",
+          "found": true,
+          "page": "6",
+          "note": ""
+        },
+        {
+          "field": "limitations",
+          "value": "71.42%",
+          "found": true,
+          "page": "6",
+          "note": ""
+        },
+        {
+          "field": "counterevidence",
+          "value": "about 71%",
+          "found": true,
+          "page": "6",
+          "note": "rounded 71.42%"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "chord tone ratio separates generators and is compared with the test-data value"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "defect",
+        "note": "field absent in the pinned record; source is music (melody generation; the quantitative test set is EWLD lead sheets (K-pop data only for the qualitative part))"
+      },
+      "manuscript": [
+        {
+          "line": 2024,
+          "sentence": "- **Circularity.** Chord context defines measurable pitch relations (Yeh et al. 2021; Choi et al. 2021).",
+          "verdict": "ok",
+          "note": "supported",
+          "fix": ""
+        }
+      ],
+      "not_cited": false,
+      "reference_entry": {
+        "line": 765,
+        "result": "ok",
+        "note": ""
+      },
+      "defects": [
+        {
+          "n": 1,
+          "field": "music_domain",
+          "line": null,
+          "severity": "minor",
+          "current": "(missing)",
+          "problem": "the pinned record has no music_domain field although the source's material and task are music; label gap only, counting unaffected",
+          "fix": "true",
+          "fix_kind": "replace_text",
+          "changes_counted": false
+        }
+      ],
+      "verdict": "minor",
+      "changes_counted": false
+    },
+    {
+      "reason": "C15-R1",
+      "work_key": "doi:10.5334/tismir.357",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/tismir2026-mpb-corpus.pdf",
+      "sha256_expected": "b18fe96f317a29d24e0cc023c291b4d0365ad3ea549478dc55552fcd90373363",
+      "sha256_actual": "b18fe96f317a29d24e0cc023c291b4d0365ad3ea549478dc55552fcd90373363",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, 3 authors, TISMIR 9(1) 565-587, 2026"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.7-9 (printed p.571-573); PDF p.13 (p.577); PDF p.14 (p.578); PDF p.16-18 (pp.580-582)",
+        "note": "Sec 3.3 starts p.571, note functions and MAI on 572-573; single annotator in Sec 4 p.573; Table 6 p.577; Sec 5.4 p.578; Fig. 12 values in text p.578"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "500",
+          "found": true,
+          "page": "9",
+          "note": "Sec 4"
+        },
+        {
+          "field": "finding",
+          "value": "50",
+          "found": true,
+          "page": "9",
+          "note": "evenly distributed among 10 composers"
+        },
+        {
+          "field": "finding",
+          "value": "10",
+          "found": true,
+          "page": "9",
+          "note": ""
+        },
+        {
+          "field": "finding",
+          "value": "0.582-0.741",
+          "found": true,
+          "page": "13",
+          "note": "Table 6 MAI column min and max"
+        },
+        {
+          "field": "finding",
+          "value": "0.817",
+          "found": true,
+          "page": "14",
+          "note": "Saude"
+        },
+        {
+          "field": "finding",
+          "value": "0.416",
+          "found": true,
+          "page": "14",
+          "note": "Angela"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "per-note function relative to the chord and per-song MAI are computed from manual annotations"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": true,
+        "result": "ok",
+        "note": "source material is music"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not cited, not in the reference list"
+      },
+      "defects": [],
+      "verdict": "ok",
+      "changes_counted": false
+    },
+    {
+      "reason": "C15-R1",
+      "work_key": "doi:10.2197/ipsjjip.34.998",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/jip2026-classical-nct.pdf",
+      "sha256_expected": "e209581e563b56f9f7b6f62d9de79a7919a8b56cbd4179f0e69ccfd61e53937c",
+      "sha256_actual": "e209581e563b56f9f7b6f62d9de79a7919a8b56cbd4179f0e69ccfd61e53937c",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, 4 authors, JIP vol.34 998-1006 (Oct. 2026)"
+      },
+      "locator": {
+        "result": "off_by_one",
+        "pages": "PDF p.1 (printed 998); PDF p.2-3 (999-1000); PDF p.3-4 (1000-1001); PDF p.6-7 (1003-1004)",
+        "note": "Sec 2.3 (multi-expert annotation) is on p.1000, not 999; Table 2 is on p.1004, not 1003"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "57",
+          "found": true,
+          "page": "1",
+          "note": ""
+        },
+        {
+          "field": "finding",
+          "value": "7,874",
+          "found": true,
+          "page": "3",
+          "note": ""
+        },
+        {
+          "field": "finding",
+          "value": "224,784",
+          "found": true,
+          "page": "3",
+          "note": ""
+        },
+        {
+          "field": "finding",
+          "value": "24,966",
+          "found": true,
+          "page": "3",
+          "note": ""
+        },
+        {
+          "field": "finding",
+          "value": "11.1%",
+          "found": true,
+          "page": "3",
+          "note": ""
+        },
+        {
+          "field": "finding",
+          "value": "0.68",
+          "found": true,
+          "page": "7",
+          "note": "Table 2 Bayesian overall F1"
+        },
+        {
+          "field": "finding",
+          "value": "0.28",
+          "found": true,
+          "page": "7",
+          "note": "Table 2 Transformer overall F1"
+        },
+        {
+          "field": "limitations",
+          "value": "57",
+          "found": true,
+          "page": "3",
+          "note": "selection bias, Sec 2.2"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "chord-tone status given harmony is annotated and learnable; Fig. 6 and Fig. 7 descriptive"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": true,
+        "result": "ok",
+        "note": "source material is music"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not cited, not in the reference list"
+      },
+      "defects": [
+        {
+          "n": 1,
+          "field": "locator",
+          "line": null,
+          "severity": "minor",
+          "current": "Abstract; Sec 2.2-2.3 (dataset and multi-expert annotation, p. 999); Sec 3.1-3.2 and Figs 5-7 (pp. 1000-1001); Sec 4.4, Table 2 (p. 1003)",
+          "problem": "Sec 2.3 and the multi-expert procedure are on p.1000 and Table 2 on p.1004 (one page off each)",
+          "fix": "Abstract (p. 998); Sec 2.2-2.3 (dataset and multi-expert annotation, pp. 999-1000); Sec 3.1-3.2 and Figs 5-7 (pp. 1000-1001); Sec 4.4 (p. 1003), Table 2 (p. 1004)",
+          "fix_kind": "replace_locator",
+          "changes_counted": false
+        }
+      ],
+      "verdict": "minor",
+      "changes_counted": false
+    },
+    {
+      "reason": "C15-R2",
+      "work_key": "doi:10.1109/tmm.2022.3161851",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2111.04093.pdf",
+      "sha256_expected": "4862b01ca8826cf418e9b1e1d7a14c77f88f60374f63f22561e27430f0d92c2a",
+      "sha256_actual": "4862b01ca8826cf418e9b1e1d7a14c77f88f60374f63f22561e27430f0d92c2a",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "defect",
+        "note": "title, 5 authors match; the cached file is arXiv:2111.04093 in the journal LaTeX template (preprint), while the record's version field says 'published'"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.7-8 (Sec VII-B, Table II); PDF p.9 (Sec VIII-C)",
+        "note": ""
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "0.13",
+          "found": true,
+          "page": "8",
+          "note": "Table II melody inconsistency"
+        },
+        {
+          "field": "finding",
+          "value": "0.33",
+          "found": true,
+          "page": "8",
+          "note": "prompt-based baseline"
+        },
+        {
+          "field": "finding",
+          "value": "0.09",
+          "found": true,
+          "page": "8",
+          "note": "original pieces"
+        },
+        {
+          "field": "finding",
+          "value": "0.27",
+          "found": true,
+          "page": "8",
+          "note": "theme inconsistency"
+        },
+        {
+          "field": "finding",
+          "value": "0.24",
+          "found": true,
+          "page": "8",
+          "note": "theme uncontrollability"
+        },
+        {
+          "field": "finding",
+          "value": "1.01",
+          "found": true,
+          "page": "8",
+          "note": "seq2seq"
+        },
+        {
+          "field": "finding",
+          "value": "1.10",
+          "found": true,
+          "page": "8",
+          "note": "seq2seq"
+        },
+        {
+          "field": "finding",
+          "value": "0.05",
+          "found": true,
+          "page": "8",
+          "note": "originals"
+        },
+        {
+          "field": "finding",
+          "value": "0.04",
+          "found": true,
+          "page": "8",
+          "note": "originals"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "theme metrics computed only against the seq2seq baseline, as the finding states"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "defect",
+        "note": "field absent in the pinned record; source is music (pop piano (POP909))"
+      },
+      "manuscript": [
+        {
+          "line": 935,
+          "sentence": "Explicitly given themes make their recurrence countable by construction (Shih et al. 2023; Herremans and Chew 2019); recurrence is not development.",
+          "verdict": "ok",
+          "note": "countable recurrence and 'recurrence is not development' match Sec VII-B and VIII-C",
+          "fix": ""
+        }
+      ],
+      "not_cited": false,
+      "reference_entry": {
+        "line": 833,
+        "result": "ok",
+        "note": ""
+      },
+      "defects": [
+        {
+          "n": 1,
+          "field": "identity",
+          "line": null,
+          "severity": "minor",
+          "current": "published",
+          "problem": "version field says published but the file read is the arXiv preprint (2111.04093)",
+          "fix": "preprint (arXiv:2111.04093) read; published in IEEE Transactions on Multimedia 25",
+          "fix_kind": "replace_text",
+          "changes_counted": false
+        },
+        {
+          "n": 2,
+          "field": "music_domain",
+          "line": null,
+          "severity": "minor",
+          "current": "(missing)",
+          "problem": "the pinned record has no music_domain field although the source's material and task are music; label gap only, counting unaffected",
+          "fix": "true",
+          "fix_kind": "replace_text",
+          "changes_counted": false
+        }
+      ],
+      "verdict": "minor",
+      "changes_counted": false
+    },
+    {
+      "reason": "C15-R2",
+      "work_key": "arxiv:2208.14345",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2208.14345.pdf",
+      "sha256_expected": "9cd5d3fc4631e7b7e634e1b1214fc0016daf3370e4f28ab6baf2f6d39ae89bf9",
+      "sha256_actual": "9cd5d3fc4631e7b7e634e1b1214fc0016daf3370e4f28ab6baf2f6d39ae89bf9",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, 6 authors, arXiv v1 30 Aug 2022 with ISMIR 2022 citation line"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.3 (Sec 3.1.2); PDF p.5-6 (Sec 4.3, Fig. 3)",
+        "note": ""
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "97.79%",
+          "found": true,
+          "page": "6",
+          "note": "Sec 4.3"
+        },
+        {
+          "field": "limitations",
+          "value": "100%",
+          "found": true,
+          "page": "5",
+          "note": "POP909_lm controlling accuracy, Sec 4.2"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "Setting 1 (no development strategies) dispreferred in Fig. 3"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "defect",
+        "note": "field absent in the pinned record; source is music (melody generation)"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "MeloForm (Lu et al. 2022) is not cited; Lu et al. 2023 is MuseCoco"
+      },
+      "defects": [
+        {
+          "n": 1,
+          "field": "music_domain",
+          "line": null,
+          "severity": "minor",
+          "current": "(missing)",
+          "problem": "the pinned record has no music_domain field although the source's material and task are music; label gap only, counting unaffected",
+          "fix": "true",
+          "fix_kind": "replace_text",
+          "changes_counted": false
+        }
+      ],
+      "verdict": "minor",
+      "changes_counted": false
+    },
+    {
+      "reason": "C15-R2",
+      "work_key": "ismir:2013-161",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/ismir2013-161.pdf",
+      "sha256_expected": "3d036fdd732c1b9b8628606fabe1c3307b59c2e0b63de8a2c3bec753d886eb8f",
+      "sha256_actual": "3d036fdd732c1b9b8628606fabe1c3307b59c2e0b63de8a2c3bec753d886eb8f",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, 4 authors, ISMIR 2013 copyright line; page range 549-554 is not printed in the file"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.1 (abstract); PDF p.2-3 (Sec 2); PDF p.4-5 (Sec 3.3, Fig. 4); PDF p.5 (Sec 4)",
+        "note": ""
+      },
+      "numbers": [],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "fingerprint matching retrieved inexact theme occurrences (Mozart K331, Chopin op.62 no.2); precision claim supported (Sec 4)"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "defect",
+        "note": "field absent in the pinned record; source is music (classical piano scores)"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not cited"
+      },
+      "defects": [
+        {
+          "n": 1,
+          "field": "music_domain",
+          "line": null,
+          "severity": "minor",
+          "current": "(missing)",
+          "problem": "the pinned record has no music_domain field although the source's material and task are music; label gap only, counting unaffected",
+          "fix": "true",
+          "fix_kind": "replace_text",
+          "changes_counted": false
+        }
+      ],
+      "verdict": "minor",
+      "changes_counted": false
+    },
+    {
+      "reason": "C15-R3",
+      "work_key": "arxiv:2010.07518",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2010.07518.pdf",
+      "sha256_expected": "0932bc22d7905f683f6654806584677a5bedf659651e427c25d1ad7a82d74c5b",
+      "sha256_actual": "0932bc22d7905f683f6654806584677a5bedf659651e427c25d1ad7a82d74c5b",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "as for the C15-R1 link"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.5-6 (printed p.5-6)",
+        "note": "Sec 4.1-4.2 p.5, Figs 1-5 pp.5-6, section percentages p.6"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "50-90%",
+          "found": true,
+          "page": "5",
+          "note": "Fig. 1"
+        },
+        {
+          "field": "finding",
+          "value": "4 or 8 bars",
+          "found": true,
+          "page": "5",
+          "note": "Fig. 2"
+        },
+        {
+          "field": "finding",
+          "value": "20%",
+          "found": true,
+          "page": "6",
+          "note": ""
+        },
+        {
+          "field": "finding",
+          "value": "29%",
+          "found": true,
+          "page": "6",
+          "note": ""
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "matched phrases need not be identical (p.4), so repetition with variation is what is counted"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "defect",
+        "note": "field absent in the pinned record; source is music (pop song MIDI corpus (POP909))"
+      },
+      "manuscript": [
+        {
+          "line": 767,
+          "sentence": "- Shuqi Dai, Huan Zhang and Roger B. Dannenberg (2020). Automatic Analysis and Influence of Hierarchical Structure on Melody, Rhythm and Harmony in Popular Music. arXiv preprint. arXiv:2010.07518. **Preprint.**",
+          "verdict": "ok",
+          "note": "reference-list entry printed by the matcher",
+          "fix": ""
+        },
+        {
+          "line": 937,
+          "sentence": "In real pop songs, phrase and section boundaries are marked by cadential harmony and long notes (S. Dai et al. 2020; S. Dai et al. 2022).",
+          "verdict": "ok",
+          "note": "supported (p.6-7)",
+          "fix": ""
+        }
+      ],
+      "not_cited": false,
+      "reference_entry": {
+        "line": 767,
+        "result": "ok",
+        "note": ""
+      },
+      "defects": [
+        {
+          "n": 1,
+          "field": "music_domain",
+          "line": null,
+          "severity": "minor",
+          "current": "(missing)",
+          "problem": "the pinned record has no music_domain field although the source's material and task are music; label gap only, counting unaffected",
+          "fix": "true",
+          "fix_kind": "replace_text",
+          "changes_counted": false
+        }
+      ],
+      "verdict": "minor",
+      "changes_counted": false
+    },
+    {
+      "reason": "C15-R3",
+      "work_key": "arxiv:2008.01307",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2008.01307.pdf",
+      "sha256_expected": "81a86b0c0de4c56d58bb2ef4f77515fe3d248337c07a07160f5f868afee6ffe5",
+      "sha256_actual": "81a86b0c0de4c56d58bb2ef4f77515fe3d248337c07a07160f5f868afee6ffe5",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, 2 authors, ISMIR 2020 camera-ready (CC BY footer) on arXiv v1; manifest title carries an appended '(Wu and Yang, ISMIR 2020)' tag, record title is clean"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.5 (Sec 5.4); PDF p.6 (Sec 6, Table 2, Fig. 4)",
+        "note": ""
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "0.10-0.14",
+          "found": true,
+          "page": "6",
+          "note": "Table 2 SI15, all checkpoints"
+        },
+        {
+          "field": "finding",
+          "value": "0.35",
+          "found": true,
+          "page": "6",
+          "note": "real data"
+        },
+        {
+          "field": "finding",
+          "value": "0.10-0.12",
+          "found": true,
+          "page": "6",
+          "note": "Model B"
+        },
+        {
+          "field": "finding",
+          "value": "0.11-0.14",
+          "found": true,
+          "page": "6",
+          "note": "Model A"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "restricted to the first half of the reason, as worded"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "defect",
+        "note": "field absent in the pinned record; source is music (jazz lead sheets)"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not cited"
+      },
+      "defects": [
+        {
+          "n": 1,
+          "field": "music_domain",
+          "line": null,
+          "severity": "minor",
+          "current": "(missing)",
+          "problem": "the pinned record has no music_domain field although the source's material and task are music; label gap only, counting unaffected",
+          "fix": "true",
+          "fix_kind": "replace_text",
+          "changes_counted": false
+        }
+      ],
+      "verdict": "minor",
+      "changes_counted": false
+    },
+    {
+      "reason": "C15-R3",
+      "work_key": "arxiv:2208.14345",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2208.14345.pdf",
+      "sha256_expected": "9cd5d3fc4631e7b7e634e1b1214fc0016daf3370e4f28ab6baf2f6d39ae89bf9",
+      "sha256_actual": "9cd5d3fc4631e7b7e634e1b1214fc0016daf3370e4f28ab6baf2f6d39ae89bf9",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, 6 authors, arXiv v1 30 Aug 2022 with ISMIR 2022 citation line"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.5 (Sec 4.2, Table 1); PDF p.5-6 (Sec 4.3)",
+        "note": ""
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "100%",
+          "found": true,
+          "page": "5",
+          "note": "POP909_lm"
+        },
+        {
+          "field": "finding",
+          "value": "97.79%",
+          "found": true,
+          "page": "6",
+          "note": ""
+        },
+        {
+          "field": "limitations",
+          "value": "10",
+          "found": true,
+          "page": "5",
+          "note": "10 participants"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "Table 1: POP909_lm below MeloForm on all four MOS; Sec 4.2 says simple repetition is deficient"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "defect",
+        "note": "field absent in the pinned record; source is music (melody generation)"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not cited"
+      },
+      "defects": [
+        {
+          "n": 1,
+          "field": "music_domain",
+          "line": null,
+          "severity": "minor",
+          "current": "(missing)",
+          "problem": "the pinned record has no music_domain field although the source's material and task are music; label gap only, counting unaffected",
+          "fix": "true",
+          "fix_kind": "replace_text",
+          "changes_counted": false
+        }
+      ],
+      "verdict": "minor",
+      "changes_counted": false
+    },
+    {
+      "reason": "C15-R3",
+      "work_key": "doi:10.30535/mto.22.1.3",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/richards2016-mto-film-themes.pdf",
+      "sha256_expected": "df73e3631830e1559274ee793f53faac76f7b6f8ad359afecdc9f1c8afb821bd",
+      "sha256_actual": "df73e3631830e1559274ee793f53faac76f7b6f8ad359afecdc9f1c8afb821bd",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, author, MTO 22(1) 2016"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.2-3 ([6]-[8]); PDF p.14-15 ([59]-[61])",
+        "note": "see locator defect: the definitions sit in [6] and the 74% in [59]"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "74%",
+          "found": true,
+          "page": "14",
+          "note": "[59]"
+        },
+        {
+          "field": "finding",
+          "value": "482",
+          "found": true,
+          "page": "14",
+          "note": "[58]"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "repetition, variation and contrast at the start of the second half define the classes; counted across the corpus"
+      },
+      "directness": {
+        "recorded": "indirect",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": true,
+        "result": "ok",
+        "note": "source material is music"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not cited"
+      },
+      "defects": [
+        {
+          "n": 1,
+          "field": "locator",
+          "line": null,
+          "severity": "minor",
+          "current": "paras [7]-[8] (theme classes defined by repetition, variation, return or contrast; AA vs AB) and paras [60]-[61], Examples 37-38 (pp. 3 and 14 of 27)",
+          "problem": "the class definitions (acceleration, return, variation, contrast) are in [6] (pp. 2-3), the 74% share cited by the finding is in [59] (Example 36), and [61] is on p. 15",
+          "fix": "paras [6]-[8] (theme classes defined by acceleration, return, variation or contrast; AA vs AB) and paras [59]-[61], Examples 36-38 (pp. 2-3 and 14-15 of 27)",
+          "fix_kind": "replace_locator",
+          "changes_counted": false
+        },
+        {
+          "n": 2,
+          "field": "limitations",
+          "line": null,
+          "severity": "minor",
+          "current": "Single-analyst labels without reliability statistics; the author calls the interpretations speculative and provisional ([57]); orchestral film themes, not generated MIDI; counts thematic types, not computed similarity. Labels partly rest on soundtracks transcribed by ear (note 15), and the author concedes others may label boundary cases differently ([58]).",
+          "problem": "note 15 says examples without a cited source were transcribed by the author; it does not say by ear or from soundtracks",
+          "fix": "Single-analyst labels without reliability statistics; the author calls the interpretations speculative and provisional ([57]); orchestral film themes, not generated MIDI; counts thematic types, not computed similarity. Examples that cite no source were transcribed by the author (note 15), and the author concedes others may label boundary cases differently ([58]).",
+          "fix_kind": "replace_text",
+          "changes_counted": false
+        }
+      ],
+      "verdict": "minor",
+      "changes_counted": false
+    },
+    {
+      "reason": "C15-R4",
+      "work_key": "arxiv:1612.01010",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-1612.01010.pdf",
+      "sha256_expected": "be2bf8c5ba8f11333367b0b4e20b214093ca0acee4e0e11aab5462a192d183d7",
+      "sha256_actual": "be2bf8c5ba8f11333367b0b4e20b214093ca0acee4e0e11aab5462a192d183d7",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, 3 authors, arXiv v2 with ICML 2017 PMLR 70 footer"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.2-4 (Sec 2.2, 2.3.2, Alg. 1)",
+        "note": "voice-range prediction in Sec 2.2; fixed subsets within voice range in Sec 2.3.2; Alg. 1 step 3 ranges"
+      },
+      "numbers": [],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "range restriction is a design feature; no collision measurement, as the limitations say"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "defect",
+        "note": "field absent in the pinned record; source is music (Bach chorales)"
+      },
+      "manuscript": [
+        {
+          "line": 152,
+          "sentence": "...and systems have imposed cadences, recurrent patterns and form as hard constraints (Fernández and Vico 2013; Herremans et al. 2017); but see Hadjeres et al. (2017) on the effort such rule bases take.",
+          "verdict": "ok",
+          "note": "Sec 1 cites Ebcioglu's considerable effort to build the rule base",
+          "fix": ""
+        },
+        {
+          "line": 785,
+          "sentence": "- Gaëtan Hadjeres, François Pachet and Frank Nielsen (2017). DeepBach: a Steerable Model for Bach Chorales Generation. Proceedings of the 34th International Conference on Machine Learning (ICML), PMLR 70:1362-1371. arXiv:1612.01010.",
+          "verdict": "ok",
+          "note": "reference-list entry",
+          "fix": ""
+        },
+        {
+          "line": 1145,
+          "sentence": "But see Hadjeres et al. (2017), who report, about an earlier rule-based chorale system (Ebcioğlu's), the effort such rule bases take and their limited stylistic fidelity; this contrary evidence is second-hand.",
+          "verdict": "ok",
+          "note": "effort and 'do not sound like Bach' are reported from Ebcioglu (Sec 1), second-hand as stated",
+          "fix": ""
+        }
+      ],
+      "not_cited": false,
+      "reference_entry": {
+        "line": 785,
+        "result": "ok",
+        "note": "page range 1362-1371 not printed in the arXiv copy"
+      },
+      "defects": [
+        {
+          "n": 1,
+          "field": "music_domain",
+          "line": null,
+          "severity": "minor",
+          "current": "(missing)",
+          "problem": "the pinned record has no music_domain field although the source's material and task are music; label gap only, counting unaffected",
+          "fix": "true",
+          "fix_kind": "replace_text",
+          "changes_counted": false
+        }
+      ],
+      "verdict": "minor",
+      "changes_counted": false
+    },
+    {
+      "reason": "C15-R4",
+      "work_key": "doi:10.1525/mp.2021.38.5.473",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/mp-2021.38.5.473-fischer.pdf",
+      "sha256_expected": "b196d74291e4b8c815f0d242f7a4dc9e0cf6c50dc987bfc5d6a1ad8e084f3f86",
+      "sha256_actual": "b196d74291e4b8c815f0d242f7a4dc9e0cf6c50dc987bfc5d6a1ad8e084f3f86",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "author accepted manuscript with citation to Music Perception 38(5):473-498, 2021; 5 authors"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.23 (Exp. 1 results); PDF p.38-39 (Exp. 3 results and discussion); PDF p.65-67 (Appendix C)",
+        "note": "Average Interval and Crossing Proportion defined in Appendix C"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "F(1,1392)=5.00",
+          "found": true,
+          "page": "23",
+          "note": "crossing proportion, Exp. 1"
+        },
+        {
+          "field": "finding",
+          "value": "p=.026",
+          "found": true,
+          "page": "23",
+          "note": ""
+        },
+        {
+          "field": "finding",
+          "value": "F(1,2714)=28.54",
+          "found": true,
+          "page": "38",
+          "note": "crossing proportion, Exp. 3"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "pitch separation (F=37.75, Exp. 1) and crossing computed from scores relate to rated segregation"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "defect",
+        "note": "field absent in the pinned record; source is music (orchestral music perception)"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not cited"
+      },
+      "defects": [
+        {
+          "n": 1,
+          "field": "music_domain",
+          "line": null,
+          "severity": "minor",
+          "current": "(missing)",
+          "problem": "the pinned record has no music_domain field although the source's material and task are music; label gap only, counting unaffected",
+          "fix": "true",
+          "fix_kind": "replace_text",
+          "changes_counted": false
+        }
+      ],
+      "verdict": "minor",
+      "changes_counted": false
+    },
+    {
+      "reason": "C15-R4",
+      "work_key": "doi:10.30535/mto.28.3.6",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/mto-28.3.6-mcadams.pdf",
+      "sha256_expected": "b21ea4ce8ef83405dba9a83e8c07a13c998481c79d9eb581509f732a8cf0e34e",
+      "sha256_actual": "b21ea4ce8ef83405dba9a83e8c07a13c998481c79d9eb581509f732a8cf0e34e",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, 3 authors, MTO 28(3) 2022"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.10 ([5.2], [5.4]); PDF p.25-26 (notes 18-19)",
+        "note": "the Koechlin gap statement is in [5.4] with the original in note 18; note 19 cites Fischer et al. 2021"
+      },
+      "numbers": [],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": ""
+      },
+      "directness": {
+        "recorded": "indirect",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "defect",
+        "note": "field absent in the pinned record; source is music (orchestration and auditory grouping)"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not cited"
+      },
+      "defects": [
+        {
+          "n": 1,
+          "field": "music_domain",
+          "line": null,
+          "severity": "minor",
+          "current": "(missing)",
+          "problem": "the pinned record has no music_domain field although the source's material and task are music; label gap only, counting unaffected",
+          "fix": "true",
+          "fix_kind": "replace_text",
+          "changes_counted": false
+        }
+      ],
+      "verdict": "minor",
+      "changes_counted": false
+    }
+  ],
+  "totals": {
+    "links": 15,
+    "ok": 1,
+    "minor": 14,
+    "major": 0,
+    "hash_failed": 0,
+    "changes_counted": 0,
+    "manuscript_checks": 10,
+    "manuscript_non_ok": 0
+  },
+  "engineering_opportunities": [
+    {
+      "title": "Chord-tone ratio judged against a human reference band, not maximised",
+      "sources": [
+        {
+          "work_key": "doi:10.1109/access.2021.3065831",
+          "locator": "Sec V-A-2, Table 2 (PDF p.6)"
+        },
+        {
+          "work_key": "doi:10.1080/09298215.2021.1873392",
+          "locator": "Sec 5.2, Table 1 (arXiv v3 p.18)"
+        }
+      ],
+      "gap": "not checked in code; manuscript line 2027-2028 says MidiGenesis bands are self-calibrated",
+      "proposal": "Report chord-tone ratio with a distance to an external human-corpus band (about 0.71 on EWLD) and flag both under- and over-shoot."
+    },
+    {
+      "title": "Score-computed part-crossing and inter-part pitch-distance metrics",
+      "sources": [
+        {
+          "work_key": "doi:10.1525/mp.2021.38.5.473",
+          "locator": "Appendix C, Average Interval and Crossing Proportion (PDF p.65-67)"
+        }
+      ],
+      "gap": "not checked (Table G8c lists REGISTER and the objectives include register collisions, but no crossing-proportion metric was seen)",
+      "proposal": "Add crossing proportion and average inter-stream interval per track pair to the analyzer as guards for role separation."
+    },
+    {
+      "title": "Theme recurrence measured on tagged themes",
+      "sources": [
+        {
+          "work_key": "doi:10.1109/tmm.2022.3161851",
+          "locator": "Sec VII-A/B, Table II theme inconsistency (PDF p.7-8)"
+        }
+      ],
+      "gap": "manuscript lines 1328-1329: theme recurrence reads 0 for MGL songs because themes are not tagged",
+      "proposal": "Tag MGL THEME regions in the realised score so a theme-inconsistency style recurrence metric can be computed against the planned theme."
+    }
+  ]
+}

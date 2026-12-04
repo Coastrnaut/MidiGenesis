@@ -2,13 +2,13 @@
  "reviewer": "independent-review-round6-C04",
  "date": "2026-12-03",
  "scope": "Round-6 narrow confirmation pass for C04 (RP-050..RP-053, RP-121), as review-round5-C04.json asked: check that its issues 1-14 were applied correctly by commit eece28c3 (diff f0b3dc10..eece28c3, f0b3dc10 being the commit that added review-round5-C04.json; no C04 file changed after eece28c3). Focus: the two new source_url pins (AECP arXiv 2610.06481, CooperBench arXiv 2601.13295), Zhang et al. Table 4 counts, AECP and CooperBench wording, CoComposer scale attribution, the node (<=275 words) and the claimed counts R1 7/2, R2 8/3, R3 4/1, R4 3/2. File name sorts after review-round5-*, so its link verdicts override earlier ones per reason and work_key.",
- "method": "Diff: git diff --word-diff f0b3dc10 eece28c3 -- lit/C04.json, argument-nodes/C04.md, search-log-C04.jsonl. Identity: arXiv API (export.arxiv.org id_list) for 2610.06481, 2601.13295, 2509.00132, 2502.08788 and DataCite for 10.48550/arXiv.2610.06481 and 10.48550/arXiv.2601.13295; OpenAlex NOT called this round (it returns HTTP 429; no keyless call), so the OpenAlex identity checks are 'openalex pending' (round 5 had checked W7220709587 and W7125231248 with the bearer key, both 200). Provenance: fetched https://arxiv.org/pdf/2610.06481 and https://arxiv.org/pdf/2601.13295 (HTTP 200, application/pdf, generic User-Agent) and recomputed sha256 of the served bytes and of the docs/pdf copies of 7 files. Text via pdftotext -layout; every locator below read by this reviewer. Counting simulated with tools/integrate.py (load_reviews, countable, norm_key and the revision>=3 provenance rule) over all lit/review-*.json with this file added. Code facts re-checked against origin/main 85739b61.",
+ "method": "Diff: git diff --word-diff f0b3dc10 eece28c3 -- lit/C04.json, argument-nodes/C04.md, search-log-C04.jsonl. Identity: arXiv API (export.arxiv.org id_list) for 2610.06481, 2601.13295, 2509.00132, 2502.08788 and DataCite for 10.48550/arXiv.2610.06481 and 10.48550/arXiv.2601.13295; OpenAlex NOT called this round (it returns HTTP 429; no keyless call), so the OpenAlex identity checks were deferred during this review; follow-up openalex verified 2026-12-04 with the bearer key: W7220709587 (AECP) and W7125231248 (CooperBench); title, year, DOI, arXiv id, author count and first author match the recorded entries (round 5 had checked W7220709587 and W7125231248 with the bearer key, both 200). Provenance: fetched https://arxiv.org/pdf/2610.06481 and https://arxiv.org/pdf/2601.13295 (HTTP 200, application/pdf, generic User-Agent) and recomputed sha256 of the served bytes and of the docs/pdf copies of 7 files. Text via pdftotext -layout; every locator below read by this reviewer. Counting simulated with tools/integrate.py (load_reviews, countable, norm_key and the revision>=3 provenance rule) over all lit/review-*.json with this file added. Code facts re-checked against origin/main 85739b61.",
  "links": [
   {
    "reason": "C04-R2",
    "work_key": "arxiv:2610.06481",
    "reviewer": "independent-review-round6-C04",
-   "identity": "ok (arXiv API: 'AECP: Artifact-Exclusive Communication Protocol for Multi-Agent Code Generation', latest v2, first version 2026-10-05, 8 authors, Jiaqi Xue first; DataCite 10.48550/arXiv.2610.06481: same title, 2026, 8 creators, Xue first; openalex pending (W7220709587, 429 this round; checked 200 in round 5))",
+   "identity": "ok (arXiv API: 'AECP: Artifact-Exclusive Communication Protocol for Multi-Agent Code Generation', latest v2, first version 2026-10-05, 8 authors, Jiaqi Xue first; DataCite 10.48550/arXiv.2610.06481: same title, 2026, 8 creators, Xue first; openalex verified 2026-12-04: W7220709587 (title, 2026, DOI 10.48550/arXiv.2610.06481, arXiv 2610.06481, 8 authors, Jiaqi Xue first: all match); 429 during this review, checked 200 in round 5)",
    "locator_checked": "yes",
    "finding_accurate": "yes",
    "verdict": "supports",
@@ -21,7 +21,7 @@
    "reason": "C04-R4",
    "work_key": "arxiv:2601.13295",
    "reviewer": "independent-review-round6-C04",
-   "identity": "ok (arXiv API: 'CooperBench: Why Coding Agents Cannot be Your Teammates Yet', latest v2, first version 2026-01-19, 11 authors, Arpandeep Khatua first; DataCite 10.48550/arXiv.2601.13295: same title, 2026, 11 creators; openalex pending (W7125231248, 429 this round; checked 200 in round 5))",
+   "identity": "ok (arXiv API: 'CooperBench: Why Coding Agents Cannot be Your Teammates Yet', latest v2, first version 2026-01-19, 11 authors, Arpandeep Khatua first; DataCite 10.48550/arXiv.2601.13295: same title, 2026, 11 creators; openalex verified 2026-12-04: W7125231248 (title, 2026, DOI 10.48550/arXiv.2601.13295, arXiv 2601.13295, 11 authors, Arpandeep Khatua first: all match); 429 during this review, checked 200 in round 5)",
    "locator_checked": "yes",
    "finding_accurate": "yes",
    "verdict": "supports",
@@ -46,7 +46,7 @@
    "reason": "C04-R1",
    "work_key": "arxiv:2601.13295",
    "reviewer": "independent-review-round6-C04",
-   "identity": "ok (arXiv API; DataCite; openalex pending)",
+   "identity": "ok (arXiv API; DataCite; openalex verified 2026-12-04: W7125231248 (title, 2026, DOI 10.48550/arXiv.2601.13295, arXiv 2601.13295, 11 authors, Arpandeep Khatua first: all match))",
    "locator_checked": "yes (Fig. 4 caption; Sec 4 Wilson-interval sentence)",
    "accurate": "yes",
    "notes": "Issue 12 applied: 'succeeded significantly less often ... except for Qwen3-30B-A3B-Instruct-2507, which was poor in both settings' matches the Fig. 4 caption ('perform significantly worse ... except for Qwen3-30B-A3B-Instruct-2507, which performs bad under both settings'); 95% Wilson intervals over task sets confirmed (Sec 4).",
@@ -244,7 +244,7 @@
  "claims": [
   {
    "id": "C04",
-   "comment": "Round 6 narrow confirmation (eece28c3): all 14 round-5 issues applied; both source_url pins verified (served arXiv PDF sha256 = cache_sha256 for AECP and CooperBench, both v2); Zhang Table 4 counts exact; AECP Sec 4.3/5.1 and CooperBench Sec 5 wording verified; CoComposer predictor attribution, n = 20 and GPT-4o backbone verified. Counts after this review R1-R4 7/2, 8/3, 4/1, 3/2 (simulated). Three minor leftovers (R6-1..R6-3) and one optional (R6-4); none affects counting or the node. OpenAlex identity for AECP and CooperBench: openalex pending (429; arXiv API and DataCite agree). No new red team needed."
+   "comment": "Round 6 narrow confirmation (eece28c3): all 14 round-5 issues applied; both source_url pins verified (served arXiv PDF sha256 = cache_sha256 for AECP and CooperBench, both v2); Zhang Table 4 counts exact; AECP Sec 4.3/5.1 and CooperBench Sec 5 wording verified; CoComposer predictor attribution, n = 20 and GPT-4o backbone verified. Counts after this review R1-R4 7/2, 8/3, 4/1, 3/2 (simulated). Three minor leftovers (R6-1..R6-3) and one optional (R6-4); none affects counting or the node. OpenAlex identity for AECP and CooperBench: 429 during this review (arXiv API and DataCite agree); openalex verified 2026-12-04 with the bearer key: W7220709587 (AECP) and W7125231248 (CooperBench); title, year, DOI, arXiv id, author count and first author match the recorded entries. No new red team needed."
   }
  ],
  "issues": [
@@ -284,9 +284,9 @@
   "can_close": "yes: C04 can close now on the evidence; R6-1..R6-3 are minor consistency edits that can be applied with the close (no further review round needed for them), R6-4 optional, R6-5 is the lead's regeneration step",
   "why": "All 14 round-5 issues were applied as proposed and verified in the full texts; both counting blockers are fixed with verified provenance, giving R1 7/2, R2 8/3, R3 4/1, R4 3/2 (every reason >=2); the node is 273 words, rests only on counted links and matches experiments.md; the claim's qualifier no longer contradicts AECP or Kim et al. No reason was replaced or materially reworded without a red team.",
   "new_red_team_needed": false,
-  "pending": "openalex pending: identity re-checks of W7220709587 (AECP) and W7125231248 (CooperBench) were not run this round (HTTP 429); arXiv API and DataCite agree on title, year, author count and first author, and round 5 had OpenAlex 200 for both"
+  "pending": "none left: openalex verified 2026-12-04 with the bearer key: W7220709587 (AECP) and W7125231248 (CooperBench); title, year, DOI, arXiv id, author count and first author match the recorded entries. During this review the identity re-checks of W7220709587 (AECP) and W7125231248 (CooperBench) were not run (HTTP 429); arXiv API and DataCite agree on title, year, author count and first author, and round 5 had OpenAlex 200 for both"
  },
- "access_note": "OpenAlex not called (HTTP 429 reported; no keyless call): openalex pending. arXiv API 1 call (4 ids), arXiv PDF 2 fetches, DataCite 2 calls. Generic User-Agent, no personal data.",
+ "access_note": "OpenAlex not called during this review (HTTP 429 reported; no keyless call); follow-up 2026-12-04: 2 OpenAlex calls with the bearer key, openalex verified 2026-12-04 with the bearer key: W7220709587 (AECP) and W7125231248 (CooperBench); title, year, DOI, arXiv id, author count and first author match the recorded entries. arXiv API 1 call (4 ids), arXiv PDF 2 fetches, DataCite 2 calls. Generic User-Agent, no personal data.",
  "totals": {
   "links_reviewed": 2,
   "supports": 2,
