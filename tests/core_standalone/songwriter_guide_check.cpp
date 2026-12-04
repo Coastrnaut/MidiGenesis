@@ -48,9 +48,9 @@ struct ComposedPin {
     const char* hash;
 };
 const ComposedPin kComposedPins[] = {
-    {"composed.plan.system", 1, "@PIN_V1@"},
-    {"composed.plan.system", 2, "@PIN_V2@"},
-    {"composed.plan.system", 3, "@PIN_V3@"},
+    {"composed.plan.system", 1, "31d066b0d5ff08e80207fe4228cfcecf43cc49830e31afe65afa5aba145417a3"},
+    {"composed.plan.system", 2, "3b25ad193fb90d7b4adf863b4f4d78c0564d3025248a31c76fedbdb384ba6ce5"},
+    {"composed.plan.system", 3, "6740701bb25dedee8a32d910a994d305c1b409acde6b8cd0d0a67c03050301e6"},
 };
 
 // The composed prompt with its (single) embedded model reference replaced by a fixed token.
