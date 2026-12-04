@@ -1547,13 +1547,13 @@
      "action": "verdict partial, not counted"
     },
     {
-     "finding": "audit.directness_disputes: Hentschel et al. stays indirect and uncounted; no music-domain archive-transfer study (0 of 218).",
+     "finding": "audit.directness_disputes: Hentschel et al. stays indirect and uncounted; no music-domain archive-transfer study (0 of 223; 0 of 218 before the 2026-12-04 OpenAlex re-run).",
      "answer_type": "c",
      "response": "Agreed; no change. R4 has 0 direct links and keeps no_direct_search.",
      "action": "none (agreed)"
     },
     {
-     "finding": "base_rate_comment: 218 screened, 26 oppose, 28 support, 53 mixed; measured studies favour the negation for executable archives and the claim for data-only archives.",
+     "finding": "base_rate_comment: 223 screened, 26 oppose, 28 support, 55 mixed (218, 26/28/53 before the 2026-12-04 OpenAlex re-run); measured studies favour the negation for executable archives and the claim for data-only archives.",
      "answer_type": "b",
      "response": "Accepted; R4 is narrowed to data-only archives, where the red team itself found support (Ryan 2014), and the executable case is conceded.",
      "action": "scope matched to base rate; Ryan added as support (accepted in review round 4: indirect, expert opinion, formats only)"
@@ -1661,6 +1661,8 @@
   "2026-12-03 RP-073 review round 5 (review-round5-C09.json links[0].notes (1)): C09-R4 redteam_response[12].response \"limitations (12 and 13 experts;\" -> \"limitations (Delphi panels: 21 experts of 25 recruited, corrected in review round 5;\"; was: \"Ryan entailment, limitations (12 and 13 experts; NARA formats; zip/tar excluded; XML meaning) and verdict fixed and its pending marker removed after re-reading the cached PDF; revised_text uses the reviewer proposal (re-executing code or environments; schema condition); Shabani limited to recipe rebuilds over time; Berweck p. 170 and third-hand source stated; blob addressing cited as MG-321 with the hash under MG-320 (include/midigenesis/workspace/content_hash.h and blob_store.h headers checked).\"",
   "2026-12-03 thin-reason re-review (review-round6-C09.json): C09-R1 argument_note 'and measure nothing. Every measured study found is contrary:' -> adds the OptFS (counted, indirect) and FSCQ (partial) sentences and 'The other measured studies found are contrary:'; note appended; links OptFS and FSCQ added.",
   "2026-12-03 OpenAlex identity follow-up: doi:10.1145/2517349.2522726 openalex changed: \"openalex pending\" -> \"W2009404871\" (works/doi lookup with the bearer key: title exact, 2013, 4 authors, first Vijay Chidambaram).",
-  "2026-12-03 OpenAlex identity follow-up: doi:10.1145/2815400.2815402 openalex changed: \"openalex pending\" -> \"W2073742357\" (works/doi lookup with the bearer key: title exact, 2015, 6 authors, first Haogang Chen)."
+  "2026-12-03 OpenAlex identity follow-up: doi:10.1145/2815400.2815402 openalex changed: \"openalex pending\" -> \"W2073742357\" (works/doi lookup with the bearer key: title exact, 2015, 6 authors, first Haogang Chen).",
+  "2026-12-04 RP-146 OpenAlex re-run (specs/rp-146-c09-redteam/openalex-rerun-2026-12-04.json): C09-R4 redteam_response findings for the base rate and directness dispute updated from 218 screened, 26/28/53 to 223 screened, 26/28/55 (5 new OpenAlex works screened: 2 mixed, 3 irrelevant); responses and actions unchanged.",
+  "2026-12-04 OpenAlex identity re-check with oa.py: W2009404871 (doi:10.1145/2517349.2522726, 2013, 'Optimistic crash consistency') and W2073742357 (doi:10.1145/2815400.2815402, 2015, 'Using Crash Hoare logic for certifying the FSCQ file system') confirmed; review-round6-C09.json openalex fields changed from 'openalex pending' to verified."
  ]
 }
