@@ -1,0 +1,44 @@
+{
+  "schema": "midigenesis.r6.brief_targets.v1",
+  "brief_id": "main-09",
+  "tempo_bpm": {
+    "value": 88,
+    "stated_in_text": true
+  },
+  "metre": {
+    "value": "3/4",
+    "stated_in_text": true
+  },
+  "key": {
+    "value": "Bb major",
+    "stated_in_text": true
+  },
+  "length_bars": {
+    "value": 52,
+    "stated_in_text": true
+  },
+  "sections": {
+    "value": [
+      {
+        "name": "Intro",
+        "bars": 4
+      },
+      {
+        "name": "Head 1",
+        "bars": 16
+      },
+      {
+        "name": "Solo",
+        "bars": 16
+      },
+      {
+        "name": "Head 2",
+        "bars": 16
+      }
+    ],
+    "stated_in_text": true
+  },
+  "hints": {
+    "genre": "jazz"
+  }
+}

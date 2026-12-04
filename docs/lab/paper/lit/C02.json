@@ -31,7 +31,8 @@
      "cache_sha256": "1979340e00546c6208f6f17e69f0b434bde6cdbe3f7118af301bbf0165634823",
      "revision": 2,
      "change": "caveat added (baselines also get phrase labels); relabelled indirect per review",
-     "lead_fix": "directness per music-claim rule (lead, round 3); RP-139 copied-form limitation withdrawn as false and replaced by the given-form limitation, 57-participant survey added, per review-round4-C02; survey sentence reworded to the authors' claim (W5, Sec 5.3 re-read) per review-round5-C02"
+     "lead_fix": "directness per music-claim rule (lead, round 3); RP-139 copied-form limitation withdrawn as false and replaced by the given-form limitation, 57-participant survey added, per review-round4-C02; survey sentence reworded to the authors' claim (W5, Sec 5.3 re-read) per review-round5-C02",
+     "music_domain": true
     },
     {
      "work_key": "doi:10.1109/icassp43922.2022.9747802",
@@ -55,7 +56,8 @@
      "cache_sha256": "c68d7896cd000aeb436263714d961e8f274586705c86c562bbd9f7ca0bdce5d0",
      "revision": 2,
      "change": "new supporting link for narrowed C02-R1",
-     "lead_fix": "directness per music-claim rule (lead, round 3); PopMNet 2.31 vs 2.41 added per redteam-C02 (RP-139), verified in Table 3 of the arXiv v3 PDF; PopMNet-R 2.54, no test, PopMNet hierarchical and generated vs real graph n.s. added per review-round4-C02 (verified Table 3 and Sec 4.2); test-reporting sentence corrected (W6, Sec 4.2 re-read: generated vs real graphs n.s.; CP-Transformer lowest overall) per review-round5-C02"
+     "lead_fix": "directness per music-claim rule (lead, round 3); PopMNet 2.31 vs 2.41 added per redteam-C02 (RP-139), verified in Table 3 of the arXiv v3 PDF; PopMNet-R 2.54, no test, PopMNet hierarchical and generated vs real graph n.s. added per review-round4-C02 (verified Table 3 and Sec 4.2); test-reporting sentence corrected (W6, Sec 4.2 re-read: generated vs real graphs n.s.; CP-Transformer lowest overall) per review-round5-C02",
+     "music_domain": true
     },
     {
      "work_key": "doi:10.1109/icassp49357.2023.10095098",
@@ -80,7 +82,8 @@
      "source_url": "https://arxiv.org/pdf/2209.08212",
      "revision": 3,
      "change": "2026-12-03 evidence round 2 (worker ev2-a): new link, needs independent re-review",
-     "lead_fix": "verdict supports, direct, under the reworded reason (review-round3-C02); caveats per review"
+     "lead_fix": "verdict supports, direct, under the reworded reason (review-round3-C02); caveats per review",
+     "music_domain": true
     },
     {
      "work_key": "doi:10.1038/s41598-026-46750-0",
@@ -358,7 +361,8 @@
      "directness": "direct",
      "counterevidence": "Theme gap (timing of theme reuse) remained far from the original pieces; the model could not learn when to reuse themes across sections (Sec VII-B, PDF p.8). Sec VIII-C and Table IV (PDF p.9): the authors report that the model fails to develop the theme and generates random variation of it in each theme region; overall structureness was 3.16 against 3.39 for the original pieces (17 raters unfamiliar with Mandarin pop), which they attribute to a 512-token window (about 9 bars). For balance (Table IV, group 2): rated theme variation was 3.25 vs 3.29 for the originals and the authors call theme-related MOS similar to the originals, so the development failure rests on their own listening plus the structureness gap (SDs about 1.0, no test); the 'original pieces' are token renderings.",
      "cache_sha256": "4862b01ca8826cf418e9b1e1d7a14c77f88f60374f63f22561e27430f0d92c2a",
-     "lead_fix": "directness per music-claim rule (lead, round 3); development failure added per redteam-C02 (RP-139), verified in Sec VIII-C and Table IV; theme-variation balance added per review-round4-C02"
+     "lead_fix": "directness per music-claim rule (lead, round 3); development failure added per redteam-C02 (RP-139), verified in Sec VIII-C and Table IV; theme-variation balance added per review-round4-C02",
+     "music_domain": true
     },
     {
      "work_key": "arxiv:2208.14345",
@@ -381,7 +385,8 @@
      "counterevidence": "Authors note expert-system output alone can be musically monotonous (Sec 1).",
      "cache_sha256": "9cd5d3fc4631e7b7e634e1b1214fc0016daf3370e4f28ab6baf2f6d39ae89bf9",
      "revision": 2,
-     "change": "caveats from review added (form-accuracy definition, 10 listeners, trained refinement network)"
+     "change": "caveats from review added (form-accuracy definition, 10 listeners, trained refinement network)",
+     "music_domain": true
     },
     {
      "work_key": "doi:10.1109/taffc.2017.2737984",
@@ -403,7 +408,8 @@
      "directness": "direct",
      "counterevidence": "none found",
      "cache_sha256": "7d00aaa2a2b6035eedcefccdc866a759b390c9b18a8927751ddd385fbf3c39d0",
-     "lead_fix": "recurrence-only scope per redteam-C02 (RP-139)"
+     "lead_fix": "recurrence-only scope per redteam-C02 (RP-139)",
+     "music_domain": true
     },
     {
      "work_key": "doi:10.1007/978-3-031-90167-6_1",
@@ -427,7 +433,8 @@
      "cache_sha256": "22424808f592cd28dad850125bcfe38a1f72e5a2f159986fbc936b07b1f36b67",
      "source_url": "https://arxiv.org/pdf/2501.17759",
      "revision": 3,
-     "change": "2026-12-03 evidence round 2 (worker ev2-a): new link, needs independent re-review"
+     "change": "2026-12-03 evidence round 2 (worker ev2-a): new link, needs independent re-review",
+     "music_domain": true
     },
     {
      "work_key": "arxiv:2611.01047",
@@ -714,13 +721,14 @@
      "version": "preprint",
      "access": "full_text",
      "locator": "Sec 5 'Interactions with Segment Structure' and Figs 6-7 (PDF pp.6-7)",
-     "finding": "In POP909, chord and melody distributions differ by position in phrase and section (p<.0001); V-I transition probability is 0.84-0.94 at phrase/section ends versus 0.47 elsewhere, and 72% of whole-or-longer notes fall at phrase ends that close a section.",
+     "finding": "In POP909, chord distributions differ by position in phrase and section (p<.0001, one-tailed t-tests against the background distribution) and melody-pitch distributions also vary by position (no test reported); V-I transition probability is 0.84-0.94 at phrase/section ends versus 0.47 elsewhere, and 72% of whole-or-longer notes fall at phrase ends that close a section.",
      "entailment": "Boundaries are marked by harmonic and durational events, so a shared harmony/meter timeline is the natural place to coordinate them.",
      "context": "Corpus analysis of 909 Chinese pop songs (MIDI).",
      "limitations": "Preprint; one corpus and style; analysis, not generation.",
      "directness": "direct",
      "counterevidence": "none found",
-     "cache_sha256": "0932bc22d7905f683f6654806584677a5bedf659651e427c25d1ad7a82d74c5b"
+     "cache_sha256": "0932bc22d7905f683f6654806584677a5bedf659651e427c25d1ad7a82d74c5b",
+     "music_domain": true
     },
     {
      "work_key": "doi:10.5281/zenodo.7316611",
@@ -1249,7 +1257,7 @@
     },
     {
      "access": "full_text",
-     "version": "preprint",
+     "version": "published",
      "revision": 3,
      "merged_from": "redteam-RP-139",
      "music_domain": false,
@@ -1258,11 +1266,11 @@
      "work_key": "arxiv:2402.08115",
      "title": "On the Self-Verification Limitations of Large Language Models on Reasoning and Planning Tasks",
      "authors": "Kaya Stechly; Karthik Valmeekam; Subbarao Kambhampati",
-     "year": 2024,
-     "venue": "arXiv preprint 2402.08115 (later venue not verified)",
+     "year": 2025,
+     "venue": "Proceedings of ICLR 2025 (published version verified 2026-12-04 via OpenAlex W4391833261; arXiv v2 read, locators are v2 pages)",
      "doi": "",
      "arxiv": "2402.08115",
-     "url": "https://arxiv.org/abs/2402.08115",
+     "url": "https://proceedings.iclr.cc/paper_files/paper/2025/hash/f3c5e56274140e0420baa3916c529210-Abstract-Conference.html",
      "cache_file": "arxiv-2402.08115.pdf",
      "cache_sha256": "90544a98c961a4c94414d58f8cd39be6f166974e14332abadbdf6a0b41b8e9c4",
      "identity_note": "DataCite 10.48550/arxiv.2402.08115 (Stechly, Valmeekam, Kambhampati, 2024); arXiv PDF read",
@@ -1270,7 +1278,8 @@
      "finding": "With GPT-4 on 100 instances per domain and 15 feedback rounds, the call-matched control is resampling with the sound verifier at k=15: feedback beat it in Game of 24 (binary 36%, first error 38% vs 28%), and detailed feedback beat it in Blocksworld (first error 87%, all errors 83% vs 68%; binary 60% did not), resampling matched or beat feedback in Graph Coloring (40% vs 34-38%), and Mystery Blocksworld tied (9% vs 6-10%); with more calls (k=25) resampling reached 42%, 44%, 72% and 14%. LLM self-critique lowered accuracy in 3 of 4 domains (Game of 24 5% to 3%, Graph Coloring 16% to 2%, Mystery Blocksworld 4% to 0%) and raised only Blocksworld (40% to 55%).",
      "bearing": "Partly opposes attributing R4's gain to feedback content: a sound acceptance test plus retries carries much of it, though at matched calls feedback still won in Game of 24 and detailed error feedback (not binary) in Blocksworld; it also shows GPT-4 self-critique mostly hurting.",
      "limitations": "Not music; GPT-4 only; same group as four other R4 links; the Blocksworld result partly supports detailed feedback.",
-     "lead_fix": "call-matched k=15 framing and self-critique 3-of-4 per review-round4-C02; Blocksworld binary 60% < resampling 68% and timeout locator Sec 5 (W7, Table 1 and Sec 5 re-read) per review-round5-C02"
+     "lead_fix": "call-matched k=15 framing and self-critique 3-of-4 per review-round4-C02; Blocksworld binary 60% < resampling 68% and timeout locator Sec 5 (W7, Table 1 and Sec 5 re-read) per review-round5-C02",
+     "openalex": "W4391833261"
     },
     {
      "access": "full_text",
@@ -1467,7 +1476,20 @@
   "2026-12-03 lead pass: C02-R2 revised_text reworded to match counted evidence, from review-round2-C01-C02-C03-C17.json",
   "2026-12-03 red-team reconciliation (RP-139, redteam-C02.json): revised_claim adapted from proposed_claim_wording (claim verdict narrow); C02-R1 revised_text adapted from the red-team proposed_wording (narrow); C02-R2 reworded to the proposed wording (concede: recurrence by construction, development barely tested); C02-R3 clause (a) cadential harmony limited to pop and clause (b) narrowed to one VAE generator (lead rule); C02-R4 reworded to the proposed wording (concede: acceptance test plus retries, validator detects only encoded errors); all four reasons kept (lead rule 1); status narrowed",
   "2026-12-03 round-4 review (review-round4-C02.json): revised_claim upper layer reworded to 'lead sheet, structure graph or given form', 'most hierarchies are taken from real songs' replaced (MELONS and Compose & Embellish generate their own; Wang's evaluation forms are author-specified), frontier self-check clause added; C02-R1 PopMNet 2.31/2.54 vs 2.41 (no test) and two whole-song listening studies; C02-R2 rewritten per reason_tests ('sometimes copied'); C02-R3 clause (b) states the measured melodic tonic; C02-R4 rewritten per reason_tests (acceptance test with retries; GPT-4-era scope; 2026 frontier self-checks; encoded errors only). Correction to the RP-139 entry: the Wang 'copied form' point was not verified and is withdrawn.",
-  "2026-12-03 round-5 review (review-round5-C02.json): C02-R1 Wang 2024.finding: previous \"the model was rated significantly better than both phrase-labelled baselines on Boundary Clarity and Phrase Similarity (Sec 5.3, Fig. 3; 95% CIs from within-subject ANOVA).\"; C02-R1 MELONS.counterevidence: previous \"Holm-corrected tests are reported only for MELONS against the others, so the PopMNet gaps are not shown to be differences.\"; C02-R1.argument_note: previous \"against 2.41 for an unconditioned baseline (no test reported), so not every upper layer helps\"; C02-R1 redteam_response R1-F1.response: previous \"(trained generators; lead sheet or copied structure; one or two flat baselines per study; one 15-listener whole-song study; Schön & Tompits; unvalidated indicators; no LLM-written form plan)\"; C02-R1 redteam_response R1-F5.response: previous \"revised_text now says \"usually a generated lead sheet\" and \"one 15-listener whole-song study\"\"; C02-R1 redteam_response R1-F7.response: previous \"with Holm-corrected tests reported only for MELONS against the others, so no PopMNet difference is shown;\"; C02-R2 Zhou 2024.finding: previous \"were middling (GPT-4 6.3,\"; C02-R3.revised_text: previous \"and one generator given an explicit timeline of boundary positions marked boundaries with a closing melodic tonic and long notes at the designated positions more often than its ablations, though listeners still identified them less often than in real songs.\"; C02-R3.argument_note: previous \"explicit boundary-position events restore marking at the designated positions more often than ablations.\"; C02-R3 Naruse 2022.entailment: previous \"lets a generator mark boundaries and closure where the form needs them.\"; C02-R3 redteam_response R3-F3.response: appended round-5 sentence (previous text kept); C02-R3 redteam_response must_answer.response: appended round-5 sentence (previous text kept); C02-R4 Stechly 2024.finding: previous \"feedback beat it in Game of 24 (binary 36%, first error 38% vs 28%) and Blocksworld (binary 60%, first error 87%, all errors 83% vs 68%)\"; C02-R4 Stechly 2024.bearing: previous \"detailed feedback still won in Game of 24 and Blocksworld\"; C02-R4 Stechly 2024.locator: previous \"Sec 4 (15-round timeout)\"; C02-R4 SIMMER.locator: previous \"Sec 5.1 with Table 3 and Fig. 4 (PDF p.9)\"; C02-R4 Dai 2026 (links).music_domain: previous null; C02-R4 Dai 2026 (contrary).music_domain: previous null; C02-R4.argument_note: previous \"beat execution-feedback loops, which increased latent failures;\"; C02-R4.argument_note: previous \"feedback beat resampling with the same verifier in Game of 24 and Blocksworld but not in Graph Coloring\"; C02-R4 redteam_response R4-F1.response: previous \"Reworded R4 to the proposed wording: validator more reliable than self-critique; self-critique fixes some errors; gain largely acceptance plus retries; validator detects only what it encodes.\"; C02-R4 redteam_response R4-F2.response: previous \"Conceded in revised_text and argument_note\"; C02-R4 redteam_response R4-F3.response: previous \"15-round timeout, Sec 4)\"; C02-R4 redteam_response R4-F3.response: previous \"there feedback beat resampling in Game of 24 (36-38% vs 28%) and Blocksworld,\"; C02-R4 redteam_response R4-F7.response: previous \" Round 4: this restates the round-3 concession; adding Stechly (same group) does not diversify the cluster, which stays conceded.\"; C02-R4 redteam_response R4-F9.response: previous \"revised_text concedes self-critique does well on easily checked omissions.\"; C02-R4 redteam_response must_answer.response: previous \"find feedback content beat resampling with the same verifier in Game of 24 and Blocksworld but not in Graph Coloring\""
+  "2026-12-03 round-5 review (review-round5-C02.json): C02-R1 Wang 2024.finding: previous \"the model was rated significantly better than both phrase-labelled baselines on Boundary Clarity and Phrase Similarity (Sec 5.3, Fig. 3; 95% CIs from within-subject ANOVA).\"; C02-R1 MELONS.counterevidence: previous \"Holm-corrected tests are reported only for MELONS against the others, so the PopMNet gaps are not shown to be differences.\"; C02-R1.argument_note: previous \"against 2.41 for an unconditioned baseline (no test reported), so not every upper layer helps\"; C02-R1 redteam_response R1-F1.response: previous \"(trained generators; lead sheet or copied structure; one or two flat baselines per study; one 15-listener whole-song study; Schön & Tompits; unvalidated indicators; no LLM-written form plan)\"; C02-R1 redteam_response R1-F5.response: previous \"revised_text now says \"usually a generated lead sheet\" and \"one 15-listener whole-song study\"\"; C02-R1 redteam_response R1-F7.response: previous \"with Holm-corrected tests reported only for MELONS against the others, so no PopMNet difference is shown;\"; C02-R2 Zhou 2024.finding: previous \"were middling (GPT-4 6.3,\"; C02-R3.revised_text: previous \"and one generator given an explicit timeline of boundary positions marked boundaries with a closing melodic tonic and long notes at the designated positions more often than its ablations, though listeners still identified them less often than in real songs.\"; C02-R3.argument_note: previous \"explicit boundary-position events restore marking at the designated positions more often than ablations.\"; C02-R3 Naruse 2022.entailment: previous \"lets a generator mark boundaries and closure where the form needs them.\"; C02-R3 redteam_response R3-F3.response: appended round-5 sentence (previous text kept); C02-R3 redteam_response must_answer.response: appended round-5 sentence (previous text kept); C02-R4 Stechly 2024.finding: previous \"feedback beat it in Game of 24 (binary 36%, first error 38% vs 28%) and Blocksworld (binary 60%, first error 87%, all errors 83% vs 68%)\"; C02-R4 Stechly 2024.bearing: previous \"detailed feedback still won in Game of 24 and Blocksworld\"; C02-R4 Stechly 2024.locator: previous \"Sec 4 (15-round timeout)\"; C02-R4 SIMMER.locator: previous \"Sec 5.1 with Table 3 and Fig. 4 (PDF p.9)\"; C02-R4 Dai 2026 (links).music_domain: previous null; C02-R4 Dai 2026 (contrary).music_domain: previous null; C02-R4.argument_note: previous \"beat execution-feedback loops, which increased latent failures;\"; C02-R4.argument_note: previous \"feedback beat resampling with the same verifier in Game of 24 and Blocksworld but not in Graph Coloring\"; C02-R4 redteam_response R4-F1.response: previous \"Reworded R4 to the proposed wording: validator more reliable than self-critique; self-critique fixes some errors; gain largely acceptance plus retries; validator detects only what it encodes.\"; C02-R4 redteam_response R4-F2.response: previous \"Conceded in revised_text and argument_note\"; C02-R4 redteam_response R4-F3.response: previous \"15-round timeout, Sec 4)\"; C02-R4 redteam_response R4-F3.response: previous \"there feedback beat resampling in Game of 24 (36-38% vs 28%) and Blocksworld,\"; C02-R4 redteam_response R4-F7.response: previous \" Round 4: this restates the round-3 concession; adding Stechly (same group) does not diversify the cluster, which stays conceded.\"; C02-R4 redteam_response R4-F9.response: previous \"revised_text concedes self-critique does well on easily checked omissions.\"; C02-R4 redteam_response must_answer.response: previous \"find feedback content beat resampling with the same verifier in Game of 24 and Blocksworld but not in Graph Coloring\"",
+  "2026-12-04 OpenAlex re-check: Stechly et al. (arXiv 2402.08115) works entry -> published ICLR 2025 (year 2024 -> 2025, version preprint -> published, openalex W4391833261); quoted numbers re-checked against the ICLR PDF in C06 (all same)",
+  "2026-12-04 RP-176 reread (audit/reread-C02.json): reasons[C02-R1] arxiv:2405.09901 music_domain was: '(missing)'; now: 'true'",
+  "2026-12-04 RP-176 reread (audit/reread-C02.json): reasons[C02-R1] doi:10.1109/icassp43922.2022.9747802 music_domain was: '(missing)'; now: 'true'",
+  "2026-12-04 RP-176 reread (audit/reread-C02.json): reasons[C02-R1] doi:10.1109/icassp49357.2023.10095098 music_domain was: '(missing)'; now: 'true'",
+  "2026-12-04 RP-176 reread (audit/reread-C02.json): reasons[C02-R2] doi:10.1109/tmm.2022.3161851 music_domain was: '(missing)'; now: 'true'",
+  "2026-12-04 RP-176 reread (audit/reread-C02.json): reasons[C02-R2] arxiv:2208.14345 music_domain was: '(missing)'; now: 'true'",
+  "2026-12-04 RP-176 reread (audit/reread-C02.json): reasons[C02-R2] doi:10.1109/taffc.2017.2737984 music_domain was: '(missing)'; now: 'true'",
+  "2026-12-04 RP-176 reread (audit/reread-C02.json): reasons[C02-R2] doi:10.1007/978-3-031-90167-6_1 music_domain was: '(missing)'; now: 'true'",
+  "2026-12-04 RP-176 reread (audit/reread-C02.json): reasons[C02-R3] arxiv:2010.07518 music_domain was: '(missing)'; now: 'true'",
+  "2026-12-04 RP-176 reread (audit/reread-C02.json): reasons[C02-R3] arxiv:2010.07518 finding was: 'In POP909, chord and melody distributions differ by position in phrase and section (p<.0001); V-I transition probability is 0.84-0.94 at phrase/section ends versus 0.47 elsewhere, and 72% of whole-or-longer notes fall at phrase ends that close a section.'; now: 'In POP909, chord distributions differ by position in phrase and section (p<.0001, one-tailed t-tests against the background distribution) and melody-pitch distributions also vary by position (no test reported); V-I transition probability is 0.84-0.94 at phrase/section ends versus 0.47 elsewhere, and 72% of whole-or-longer notes fall at phrase ends that close a section.'",
+  "2026-12-04 RP-176 reread manuscript fix (audit/reread-C02.json, merged list): manuscript line 932 (doi:10.1109/icassp43922.2022.9747802, C02-R1) was: 'In trained symbolic generators, hierarchical or cascaded generation conditioned on a whole-song form layer is associated with better whole-song structure than flat generation; form labels alone, given to a flat generator, did not produce it (Wang et al. 2024; Zou et al. 2022).'; now: 'In trained symbolic generators, hierarchical or cascaded generation conditioned on a whole-song structure layer (a form or a bar-relation graph) is associated with better whole-song structure than flat generation (Wang et al. 2024; Zou et al. 2022); form labels alone, given to a flat generator, did not produce it (Wang et al. 2024).'",
+  "2026-12-04 RP-176 reread manuscript fix (audit/reread-C02.json, merged list): manuscript line 933 (doi:10.1109/icassp43922.2022.9747802, C02-R1) was: 'The support is not uniform: in Zou et al. (2022), a generator conditioned on an explicit structure graph (PopMNet) was rated slightly below an unconditioned baseline on structure, so an explicit structure layer is not sufficient by itself.'; now: 'The support is not uniform: in Zou et al. (2022), a generator conditioned on its own generated structure graph (PopMNet) was rated slightly below an unconditioned baseline on structure (2.31 against 2.41; no test reported) and slightly above it with a real-song graph (2.54), so an explicit structure layer is not shown to be sufficient by itself.'",
+  "2026-12-04 RP-176 reread manuscript fix (audit/reread-C02.json, merged list): manuscript line 937 (arxiv:2209.00182, C02-R3) was: 'In real pop songs, phrase and section boundaries are marked by cadential harmony and long notes (S. Dai et al. 2020; S. Dai et al. 2022).'; now: 'In real pop songs, phrase and section boundaries are marked by cadential harmony and long notes (S. Dai et al. 2020), and the melodic tonic is more frequent at phrase ends than elsewhere (S. Dai et al. 2022).'"
  ],
  "redteam_response": {
   "rp": "RP-139",

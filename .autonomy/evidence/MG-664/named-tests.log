@@ -1,0 +1,13 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-aa027973d2226fda6/build/windows-msvc
+    Start 667: governance.r6_corpus_loader
+    Start 668: governance.r6_corpus_census
+1/2 Test #667: governance.r6_corpus_loader ......   Passed    2.19 sec
+2/2 Test #668: governance.r6_corpus_census ......   Passed    5.24 sec
+
+100% tests passed out of 2
+
+Label Time Summary:
+governance    =   7.43 sec*proc (2 tests)
+
+Total Test time (real) =   5.80 sec
+exit 0

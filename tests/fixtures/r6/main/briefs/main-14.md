@@ -1,0 +1,2 @@
+<!-- provenance: main-14, written for MidiGenesis by a Claude Code agent session (model claude-opus-5-5) on 2026-12-04 for MG-659 (R6-004); prose composed for this project, not derived from any song, no artist imitation. The brief text is every line after this one. -->
+An ambient cue for a night scene, 65 BPM, in C# minor, waltz time. It should run 32 bars. Mostly soft textures: a slow pad, a low pulse, and a few high notes that drift in and out. Nothing should feel rushed.

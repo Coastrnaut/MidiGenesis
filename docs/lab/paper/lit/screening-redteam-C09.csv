@@ -840,3 +840,8 @@ doi:10.1007/978-1-4471-1511-3_1,,1998,C09-R4,irrelevant,exclude,off-topic: title
 doi:10.1007/978-1-4471-1511-3_8,,1998,C09-R4,irrelevant,exclude,off-topic: title/abstract not about the reason mechanism (keyword collision)
 doi:10.1007/978-1-4471-1511-3_11,,1998,C09-R4,irrelevant,exclude,off-topic: title/abstract not about the reason mechanism (keyword collision)
 doi:10.1007/978-1-4471-1511-3_2,,1998,C09-R4,irrelevant,exclude,off-topic: title/abstract not about the reason mechanism (keyword collision)
+doi:10.18653/v1/2023.findings-emnlp.89,Execution-Based Evaluation for Open-Domain Code Generation,2023,C09-R4,irrelevant,exclude,off-topic: title/abstract not about the reason mechanism (keyword collision)
+doi:10.5281/zenodo.21341024,"Advancing Reproducibility in Computer & Computational Science: Experiences, Challenges, and Recommendations",2026,C09-R4,mixed,exclude,"relevant but not verified: weaker, duplicative or less representative than included evidence, or no OA full text read"
+doi:10.1016/j.cosrev.2024.100655,"Reproducibility, Replicability and Repeatability: A survey of reproducible research with a focus on high performance computing",2024,C09-R4,mixed,exclude,"relevant but not verified: weaker, duplicative or less representative than included evidence, or no OA full text read"
+doi:10.5281/zenodo.18875853,Wasteful Computation: The Case for Simpler Algorithms in Computer Art and Music,2026,C09-R4,irrelevant,exclude,off-topic: title/abstract not about the reason mechanism (keyword collision)
+doi:10.5281/zenodo.20813658,Uplifting research software tools at Amsterdam UMC: Activity report,2026,C09-R4,irrelevant,exclude,off-topic: software-management practice report; not about reading or running an archive on another machine

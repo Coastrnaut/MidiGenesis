@@ -1,7 +1,7 @@
 {
   "schema": "midigenesis.final_reconciliation",
   "version": 1,
-  "revision": "7afb8a8c12c96407bb43f9e20aff18f11d30b66e",
+  "revision": "f6aedc3ea5ba4137cf40a20bdc8bb629c4fd824e",
   "result": "incomplete",
   "plan_count": 827,
   "ledger_count": 827,
@@ -11,12 +11,12 @@
     "round3": 280,
     "round4": 30,
     "round5": 32,
-    "round6": 8
+    "round6": 16
   },
   "states": {
     "blocked": 2,
-    "pass": 649,
-    "pending": 176
+    "pass": 655,
+    "pending": 170
   },
   "not_passed": [
     {
@@ -32,32 +32,8 @@
       "spec_dir": null
     },
     {
-      "id": "MG-648",
-      "name": "Package export fidelity report",
-      "state": "pending",
-      "spec_dir": false
-    },
-    {
       "id": "MG-651",
       "name": "Stable goldens: structural MCP oracle, one update path, pin classes",
-      "state": "pending",
-      "spec_dir": false
-    },
-    {
-      "id": "MG-653",
-      "name": "Parameter integrity: density, energy and integer checks",
-      "state": "pending",
-      "spec_dir": false
-    },
-    {
-      "id": "MG-654",
-      "name": "CLI and MCP promote and merge",
-      "state": "pending",
-      "spec_dir": false
-    },
-    {
-      "id": "MG-655",
-      "name": "Note-level section locks and declared scope",
       "state": "pending",
       "spec_dir": false
     },
@@ -70,12 +46,6 @@
     {
       "id": "MG-658",
       "name": "Test hardening: Round 5 requirements without a direct test",
-      "state": "pending",
-      "spec_dir": false
-    },
-    {
-      "id": "MG-659",
-      "name": "Frozen brief and fixture sets",
       "state": "pending",
       "spec_dir": false
     },
@@ -101,13 +71,7 @@
       "id": "MG-663",
       "name": "Citation integrity check in the release",
       "state": "pending",
-      "spec_dir": false
-    },
-    {
-      "id": "MG-664",
-      "name": "Recorded-plan corpus loader and source census",
-      "state": "pending",
-      "spec_dir": false
+      "spec_dir": true
     },
     {
       "id": "MG-665",
@@ -155,7 +119,7 @@
       "id": "MG-672",
       "name": "Stored Round 5 critique subset read through the R6-220 corpus loader",
       "state": "pending",
-      "spec_dir": false
+      "spec_dir": true
     },
     {
       "id": "MG-673",
@@ -1089,9 +1053,9 @@
     }
   ],
   "evidence": {
-    "passed": 649,
-    "checks_verified": 4594,
-    "logs_verified": 454,
+    "passed": 655,
+    "checks_verified": 4630,
+    "logs_verified": 466,
     "real_passes": 16,
     "round1_outside_history": 130,
     "round1_revisions_outside_history": 15
@@ -1520,27 +1484,21 @@
     "note": "none: the ledger declares the Round 3 extension (ledger round6: 643 + 184)"
   },
   "history": {
-    "revision": "7afb8a8c12c96407bb43f9e20aff18f11d30b66e",
-    "commits": 2189,
+    "revision": "f6aedc3ea5ba4137cf40a20bdc8bb629c4fd824e",
+    "commits": 2383,
     "attribution_findings": 0,
     "wording_findings": 0
   },
   "errors": [],
   "next_actions": [
     "Lead: release readiness verdict is no-go (areas: workspace go, provider go, performance no-go, accessibility go, faults go, journeys go, docs go, ci no-go, licensing hold, round4 go, round5 go); see docs/lab/engineering/release/release-readiness.md. Release stays on HOLD.",
-    "Lead: land, gate and record MG-648 (Package export fidelity report); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-651 (Stable goldens: structural MCP oracle, one update path, pin classes); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
-    "Lead: land, gate and record MG-653 (Parameter integrity: density, energy and integer checks); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
-    "Lead: land, gate and record MG-654 (CLI and MCP promote and merge); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
-    "Lead: land, gate and record MG-655 (Note-level section locks and declared scope); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-657 (Pinned model id in audit and run records); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-658 (Test hardening: Round 5 requirements without a direct test); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
-    "Lead: land, gate and record MG-659 (Frozen brief and fixture sets); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-660 (Tool-result redaction and loopback-bind check); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-661 (Human-referenced bands and style-band diagnosis); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-662 (Studio CLI core: command family, JSON envelope, exit codes, dry run); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
-    "Lead: land, gate and record MG-663 (Citation integrity check in the release); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
-    "Lead: land, gate and record MG-664 (Recorded-plan corpus loader and source census); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-663 (Citation integrity check in the release); ledger state is pending.",
     "Lead: land, gate and record MG-665 (Lossless decompile of same-pitch overlapping notes); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-666 (Preregistered experiment runner); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-667 (Registry-wide metric report engine and seed variance); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
@@ -1548,7 +1506,7 @@
     "Lead: land, gate and record MG-669 (Originality screen as a product command); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-670 (Plan replay and reproduce for MGL songs); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-671 (Recurrence ceilings and guards on campaigns); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
-    "Lead: land, gate and record MG-672 (Stored Round 5 critique subset read through the R6-220 corpus loader); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-672 (Stored Round 5 critique subset read through the R6-220 corpus loader); ledger state is pending.",
     "Lead: land, gate and record MG-673 (TENSION and CADENCE realisation); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-674 (Brief-constraint re-check gate); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-675 (Planted-transform suite); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
@@ -1807,11 +1765,11 @@
       "ids": "MG-644..MG-827",
       "plan": "docs/lab/engineering/autocreator.md",
       "states": {
-        "pass": 8,
-        "pending": 176
+        "pass": 14,
+        "pending": 170
       },
-      "passed": 8,
-      "source_revisions": 3
+      "passed": 14,
+      "source_revisions": 5
     }
   ],
   "evidence_index": {

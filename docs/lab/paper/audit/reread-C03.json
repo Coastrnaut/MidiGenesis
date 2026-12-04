@@ -1,0 +1,1930 @@
+{
+ "claim": "C03",
+ "reader": "reread-C03",
+ "date": "2026-12-04",
+ "pin": {
+  "commit": "bedb6b5bd4a3a2795d8d9c65ce18df2066c766a7",
+  "register_sha256": "5705f398de0f0b1da30a9ded4c602b0b88f33b2909b4346450f4f56944c04b8f"
+ },
+ "links": [
+  {
+   "reason": "C03-R1",
+   "work_key": "doi:10.1613/jair.3908",
+   "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-1402.0585.pdf",
+   "sha256_expected": "832f2bdbec7631aabe79942da72637aea604f473953accaa1948bb1b9eb449c9",
+   "sha256_actual": "832f2bdbec7631aabe79942da72637aea604f473953accaa1948bb1b9eb449c9",
+   "hash_ok": true,
+   "text_method": "pdftotext",
+   "identity": {
+    "result": "ok",
+    "note": "JAIR 48 (2013) 513-582, Fernandez and Vico; arXiv copy carries journal layout and pagination"
+   },
+   "locator": {
+    "result": "ok",
+    "pages": "PDF p.14 (printed p.526); PDF p.48 (printed p.560)",
+    "note": "Sec 3.2 opening on p.526; Sec 4.2 symbolic-AI paragraph on p.560 (labor-intensive, trend to constraint satisfaction)"
+   },
+   "numbers": [],
+   "quotes": [],
+   "entailment": {
+    "result": "ok",
+    "note": "survey states composition knowledge is traditionally formalised as rules; supports the premise, not hold-by-construction itself"
+   },
+   "directness": {
+    "recorded": "indirect",
+    "result": "ok",
+    "note": "secondary survey"
+   },
+   "music_domain": {
+    "recorded": true,
+    "result": "ok",
+    "note": "algorithmic composition"
+   },
+   "manuscript": [
+    {
+     "line": 151,
+     "sentence": "cadences, recurrent patterns and form as hard constraints (Fernández and Vico 2013; Herremans et al. 2017); but see",
+     "verdict": "ok",
+     "note": "formalised rules and constraints part attributed jointly; survey Sec 3.2 p.526 supports it",
+     "fix": ""
+    },
+    {
+     "line": 223,
+     "sentence": "them by hand (Fernández and Vico 2013; Herremans et al. 2017; Appendix C.2); rules encoded as soft objectives are only",
+     "verdict": "ok",
+     "note": "cost of hand-encoding supported by Sec 4.2 p.560 (labor-intensive, knowledge encoded and maintained)",
+     "fix": ""
+    },
+    {
+     "line": 1144,
+     "sentence": "imposed cadences, recurrent patterns and form as hard constraints (Fernández and Vico 2013; Herremans et al. 2017).",
+     "verdict": "ok",
+     "note": "includes the trend to constraint-satisfaction formalisms, Sec 4.2 p.560",
+     "fix": ""
+    },
+    {
+     "line": 1244,
+     "sentence": "encoding them by hand (Fernández and Vico 2013; Herremans et al. 2017). Appendix C.2 summarises the evidence on parameter control.",
+     "verdict": "ok",
+     "note": "hand-encoding cost supported",
+     "fix": ""
+    },
+    {
+     "line": 776,
+     "sentence": "- Jose David Fernández and Francisco Vico (2013). AI Methods in Algorithmic Composition: A Comprehensive Survey. Journal of Artificial Intelligence Research 48:513-582. doi:10.1613/jair.3908; arXiv:1402.0585.",
+     "verdict": "ok",
+     "note": "reference-list line (matcher hit)",
+     "fix": ""
+    }
+   ],
+   "not_cited": false,
+   "reference_entry": {
+    "line": 776,
+    "result": "ok",
+    "note": ""
+   },
+   "defects": [],
+   "verdict": "ok",
+   "changes_counted": false
+  },
+  {
+   "reason": "C03-R1",
+   "work_key": "doi:10.1145/3108242",
+   "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-1812.04186.pdf",
+   "sha256_expected": "02cd3cd5f0cb6a60013012a67f432e06a9b16d83437f8a5959568ff6d9eb9ad4",
+   "sha256_actual": "02cd3cd5f0cb6a60013012a67f432e06a9b16d83437f8a5959568ff6d9eb9ad4",
+   "hash_ok": true,
+   "text_method": "pdftotext",
+   "identity": {
+    "result": "ok",
+    "note": "Herremans, Chuan, Chew; ACM Computing Surveys 50(5) Article 69 (author copy arXiv 1812.04186v1 with ACM pagination)"
+   },
+   "locator": {
+    "result": "off_by_one",
+    "pages": "PDF pp.9-10 (printed 69:9-69:10); PDF p.16 (printed 69:16); PDF p.24 (printed 69:24)",
+    "note": "cadence-as-hard-constraint paragraph is the 'Cadences' paragraph closing Sec 2.2.2 (Harmonizing chorales) on p.16; Sec 2.2.3 only starts below it"
+   },
+   "numbers": [],
+   "quotes": [],
+   "entailment": {
+    "result": "ok",
+    "note": "concrete constraint classes (cadence, recurrent patterns, form) encoded explicitly; VNS 'any type of constraint' on p.10"
+   },
+   "directness": {
+    "recorded": "indirect",
+    "result": "ok",
+    "note": "survey"
+   },
+   "music_domain": {
+    "recorded": true,
+    "result": "ok",
+    "note": "music generation systems"
+   },
+   "manuscript": [
+    {
+     "line": 151,
+     "sentence": "cadences, recurrent patterns and form as hard constraints (Fernández and Vico 2013; Herremans et al. 2017); but see",
+     "verdict": "ok",
+     "note": "cadences, recurrent patterns and form as constraints: Sec 2.2.2 p.16 and Sec 3 p.24",
+     "fix": ""
+    },
+    {
+     "line": 223,
+     "sentence": "them by hand (Fernández and Vico 2013; Herremans et al. 2017; Appendix C.2); rules encoded as soft objectives are only",
+     "verdict": "ok",
+     "note": "",
+     "fix": ""
+    },
+    {
+     "line": 1144,
+     "sentence": "imposed cadences, recurrent patterns and form as hard constraints (Fernández and Vico 2013; Herremans et al. 2017).",
+     "verdict": "ok",
+     "note": "",
+     "fix": ""
+    },
+    {
+     "line": 1244,
+     "sentence": "encoding them by hand (Fernández and Vico 2013; Herremans et al. 2017). Appendix C.2 summarises the evidence on parameter control.",
+     "verdict": "ok",
+     "note": "",
+     "fix": ""
+    },
+    {
+     "line": 788,
+     "sentence": "- Dorien Herremans, Ching-Hua Chuan and Elaine Chew (2017). A Functional Taxonomy of Music Generation Systems. ACM Computing Surveys 50(5):69:1-69:30. doi:10.1145/3108242; arXiv:1812.04186.",
+     "verdict": "ok",
+     "note": "reference-list line (matcher hit)",
+     "fix": ""
+    }
+   ],
+   "not_cited": false,
+   "reference_entry": {
+    "line": 788,
+    "result": "ok",
+    "note": ""
+   },
+   "defects": [
+    {
+     "n": 1,
+     "field": "locator",
+     "line": null,
+     "severity": "minor",
+     "current": "Sec 2.1.1 (arXiv pp.9-10); Sec 2.2.3 (arXiv p.16); Sec 3 (arXiv p.24)",
+     "problem": "the cadence-as-hard-constraint content on arXiv p.16 is the 'Cadences' paragraph of Sec 2.2.2 (Harmonizing chorales), not Sec 2.2.3",
+     "fix": "Sec 2.1.1 (arXiv pp.9-10); Sec 2.2.2, 'Cadences' paragraph (arXiv p.16); Sec 3 (arXiv p.24)",
+     "fix_kind": "replace_locator",
+     "changes_counted": false
+    }
+   ],
+   "verdict": "minor",
+   "changes_counted": false
+  },
+  {
+   "reason": "C03-R1",
+   "work_key": "doi:10.1109/taffc.2017.2737984",
+   "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-1812.04832.pdf",
+   "sha256_expected": "7d00aaa2a2b6035eedcefccdc866a759b390c9b18a8927751ddd385fbf3c39d0",
+   "sha256_actual": "7d00aaa2a2b6035eedcefccdc866a759b390c9b18a8927751ddd385fbf3c39d0",
+   "hash_ok": true,
+   "text_method": "pdftotext",
+   "identity": {
+    "result": "ok",
+    "note": "Herremans and Chew; cached copy is the authors' accepted preprint (arXiv 1812.04832v1, footer 'IEEE TAFFC PP(99)'), same article; journal volume/pages not printed in it"
+   },
+   "locator": {
+    "result": "ok",
+    "pages": "PDF pp.6-7; PDF p.8; PDF pp.10-11",
+    "note": "Sec 5.3-5.4 and hard pattern constraints p.6-7; Sec 7.1 pattern set B p.8; Sec 7.2 correlations p.10, Fig. 10 p.11; Sec 7.3 p.10"
+   },
+   "numbers": [
+    {
+     "field": "finding",
+     "value": "0.9748",
+     "found": true,
+     "page": "10",
+     "note": "Sec 7.2"
+    },
+    {
+     "field": "finding",
+     "value": "0.9918",
+     "found": true,
+     "page": "10",
+     "note": "Sec 7.2"
+    },
+    {
+     "field": "finding",
+     "value": "0.9993",
+     "found": true,
+     "page": "10",
+     "note": "Sec 7.2"
+    },
+    {
+     "field": "finding",
+     "value": "0.41",
+     "found": true,
+     "page": "10",
+     "note": "0.4103"
+    },
+    {
+     "field": "finding",
+     "value": "0.21",
+     "found": true,
+     "page": "10",
+     "note": "0.2053"
+    },
+    {
+     "field": "finding",
+     "value": "0.62",
+     "found": true,
+     "page": "10",
+     "note": "0.6174"
+    }
+   ],
+   "quotes": [
+    {
+     "field": "finding",
+     "text": "Clowns",
+     "found": true,
+     "page": "10"
+    }
+   ],
+   "entailment": {
+    "result": "ok",
+    "note": "patterns are hard constraints of the optimiser (Abstract, Sec 5.4); fit to target tension measured for one piece"
+   },
+   "directness": {
+    "recorded": "indirect",
+    "result": "ok",
+    "note": ""
+   },
+   "music_domain": {
+    "recorded": true,
+    "result": "ok",
+    "note": "polyphonic piano music"
+   },
+   "manuscript": [
+    {
+     "line": 789,
+     "sentence": "- Dorien Herremans and Elaine Chew (2019). MorpheuS: Generating Structured Music with Constrained Patterns and Tension. IEEE Transactions on Affective Computing 10(4):510-523. doi:10.1109/TAFFC.2017.2737984; arXiv:1812.04832.",
+     "verdict": "ok",
+     "note": "reference-list line (matcher hit)",
+     "fix": ""
+    },
+    {
+     "line": 936,
+     "sentence": "al. 2023; Herremans and Chew 2019); recurrence is not development. In real pop songs, phrase and section boundaries",
+     "verdict": "ok",
+     "note": "repeated patterns are hard constraints (Abstract; Sec 5.4), so recurrence holds by construction",
+     "fix": ""
+    },
+    {
+     "line": 944,
+     "sentence": "settings or target tension profiles, shifted output as intended (Herremans and Chew 2019; Wallis et al. 2011; Agres",
+     "verdict": "ok",
+     "note": "target tension profile fitted (Sec 7.2, Fig. 10); one example piece, consistent with \"small studies\"",
+     "fix": ""
+    }
+   ],
+   "not_cited": false,
+   "reference_entry": {
+    "line": 789,
+    "result": "ok",
+    "note": "journal details not printed in the cached preprint; consistent with its DOI"
+   },
+   "defects": [],
+   "verdict": "ok",
+   "changes_counted": false
+  },
+  {
+   "reason": "C03-R1",
+   "work_key": "thesis:anders2007-strasheela",
+   "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/thesis_anders2007-strasheela.pdf",
+   "sha256_expected": "666e214699d4a0159be765e579e749c43229102b398296b3ab20c7576cf67fc1",
+   "sha256_actual": "666e214699d4a0159be765e579e749c43229102b398296b3ab20c7576cf67fc1",
+   "hash_ok": true,
+   "text_method": "pdftotext",
+   "identity": {
+    "result": "ok",
+    "note": "Anders, PhD in Music (Music Technology), Queen's University Belfast, 13 February 2007"
+   },
+   "locator": {
+    "result": "ok",
+    "pages": "PDF pp.12-13 (printed pp.2-3); PDF p.194 (printed p.184); PDF pp.214-215 (printed pp.204-205)",
+    "note": "printed numbering resolves; PDF = printed + 10"
+   },
+   "numbers": [],
+   "quotes": [],
+   "entailment": {
+    "result": "ok",
+    "note": "Sec 1.2: every CSP solution consistent with all constraints; theory must be fully formalised; Sec 11.2: most rules are preferences"
+   },
+   "directness": {
+    "recorded": "indirect",
+    "result": "ok",
+    "note": ""
+   },
+   "music_domain": {
+    "recorded": true,
+    "result": "ok",
+    "note": "music constraint system"
+   },
+   "manuscript": [
+    {
+     "line": 154,
+     "sentence": "formalising the theory in full (Anders 2007). Constraint solvers satisfy textbook harmony rules in every solution, yet",
+     "verdict": "ok",
+     "note": "Sec 1.2 p.3 states both halves",
+     "fix": ""
+    },
+    {
+     "line": 756,
+     "sentence": "- Torsten Anders (2007). Composing Music by Composing Rules: Design and Usage of a Generic Music Constraint System. PhD thesis (Music Technology), School of Music & Sonic Arts, Queen's University Belfast. https://strasheela.sourceforge.net/documents/TorstenAnders-PhDThesis.pdf.",
+     "verdict": "ok",
+     "note": "reference-list line (matcher hit)",
+     "fix": ""
+    },
+    {
+     "line": 2282,
+     "sentence": "C.3. Anders (2007), Keller and",
+     "verdict": "ok",
+     "note": "appendix provenance note listing counted links; accurate",
+     "fix": ""
+    }
+   ],
+   "not_cited": false,
+   "reference_entry": {
+    "line": 756,
+    "result": "ok",
+    "note": ""
+   },
+   "defects": [],
+   "verdict": "ok",
+   "changes_counted": false
+  },
+  {
+   "reason": "C03-R1",
+   "work_key": "doi:10.5281/zenodo.849479",
+   "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/doi_10.5281_zenodo.849479.pdf",
+   "sha256_expected": "31c72697ce1692236f3475cd9f5112943094d925585ace8985e584c522ccc842",
+   "sha256_actual": "31c72697ce1692236f3475cd9f5112943094d925585ace8985e584c522ccc842",
+   "hash_ok": true,
+   "text_method": "pdftotext",
+   "identity": {
+    "result": "ok",
+    "note": "Keller and Morrison, Proceedings SMC'07, Lefkada; printed pages 330-337"
+   },
+   "locator": {
+    "result": "ok",
+    "pages": "PDF pp.1-2 (printed pp.330-331); PDF p.3 (printed p.332); PDF pp.3-5 (printed pp.332-334); PDF p.6 (printed p.335); PDF p.7 (printed p.336)",
+    "note": "weights tuned empirically from generated melodies on printed p.333; additional constraints Sec X p.333"
+   },
+   "numbers": [
+    {
+     "field": "limitations",
+     "value": ">90%",
+     "found": true,
+     "page": "331",
+     "note": "'above 90 percent', earlier tool with uniform eighth notes (Sec V)"
+    }
+   ],
+   "quotes": [],
+   "entailment": {
+    "result": "ok",
+    "note": "grammar keeps beat length and tone-class structure by construction; evaluation informal (Sec XV)"
+   },
+   "directness": {
+    "recorded": "indirect",
+    "result": "ok",
+    "note": ""
+   },
+   "music_domain": {
+    "recorded": true,
+    "result": "ok",
+    "note": "jazz melody generation"
+   },
+   "manuscript": [
+    {
+     "line": 158,
+     "sentence": "by construction, with quality judged informally (Keller and Morrison 2007). Embedded music languages such as Euterpea",
+     "verdict": "ok",
+     "note": "hand-weighted grammar, structure by construction, informal evaluation: all in the paper",
+     "fix": ""
+    },
+    {
+     "line": 797,
+     "sentence": "- Robert M. Keller and David R. Morrison (2007). A Grammatical Approach to Automatic Improvisation. Proceedings of the 4th Sound and Music Computing Conference (SMC'07), Lefkada, Greece, pp. 330-337. doi:10.5281/zenodo.849479.",
+     "verdict": "ok",
+     "note": "reference-list line (matcher hit)",
+     "fix": ""
+    },
+    {
+     "line": 2282,
+     "sentence": "C.3. Anders (2007), Keller and",
+     "verdict": "ok",
+     "note": "appendix provenance note; accurate",
+     "fix": ""
+    }
+   ],
+   "not_cited": false,
+   "reference_entry": {
+    "line": 797,
+    "result": "ok",
+    "note": ""
+   },
+   "defects": [],
+   "verdict": "ok",
+   "changes_counted": false
+  },
+  {
+   "reason": "C03-R1",
+   "work_key": "doi:10.1023/a:1009897225381",
+   "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/doi_10.1023_A_1009897225381.pdf",
+   "sha256_expected": "2eedc6cebaca66733133e1e41b2ae52f773f10c56a92eec32909052480a6200e",
+   "sha256_actual": "2eedc6cebaca66733133e1e41b2ae52f773f10c56a92eec32909052480a6200e",
+   "hash_ok": true,
+   "text_method": "pdftotext",
+   "identity": {
+    "result": "ok",
+    "note": "Pachet and Roy, Constraints 6(1):7-19 2001 per header of the author preprint"
+   },
+   "locator": {
+    "result": "ok",
+    "pages": "PDF p.2 (Sec 1.1 end); PDF pp.3-4 (Sec 1.4); PDF p.5 (Sec 2.3, 2.4); PDF pp.9-10 (Sec 3)",
+    "note": "unpaginated preprint; sections resolve"
+   },
+   "numbers": [],
+   "quotes": [],
+   "entailment": {
+    "result": "ok",
+    "note": "rules are constraints holding in all solutions (Sec 1.4); compliance merely syntactic (Sec 1.1); entering rules hard (Sec 2.4)"
+   },
+   "directness": {
+    "recorded": "indirect",
+    "result": "ok",
+    "note": ""
+   },
+   "music_domain": {
+    "recorded": true,
+    "result": "ok",
+    "note": "four-voice harmonisation"
+   },
+   "manuscript": [
+    {
+     "line": 155,
+     "sentence": "rule compliance is only syntactic and entering the rules is hard (Pachet and Roy 2001); that survey also describes",
+     "verdict": "ok",
+     "note": "syntactic compliance, hard rule entry, harmonisation plan then realisation (Sec 2.3): supported",
+     "fix": ""
+    },
+    {
+     "line": 818,
+     "sentence": "- François Pachet and Pierre Roy (2001). Musical Harmonization with Constraints: A Survey. Constraints 6(1):7-19. doi:10.1023/A:1009897225381.",
+     "verdict": "ok",
+     "note": "reference-list line (matcher hit)",
+     "fix": ""
+    },
+    {
+     "line": 2283,
+     "sentence": "Morrison (2007) and Pachet and Roy (2001) are counted C03-R1 links (supports, indirect; `lit/C03.json`,",
+     "verdict": "ok",
+     "note": "appendix provenance note; accurate",
+     "fix": ""
+    }
+   ],
+   "not_cited": false,
+   "reference_entry": {
+    "line": 818,
+    "result": "ok",
+    "note": ""
+   },
+   "defects": [],
+   "verdict": "ok",
+   "changes_counted": false
+  },
+  {
+   "reason": "C03-R1",
+   "work_key": "doi:10.1016/j.eswa.2013.05.071",
+   "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/c03-t031/author_preprint_cp5.pdf",
+   "sha256_expected": "7151e4f45b35df5c1b396b6a1935d3cbd9e4aa759db34e6ca76503b65a3ce4ab",
+   "sha256_actual": "7151e4f45b35df5c1b396b6a1935d3cbd9e4aa759db34e6ca76503b65a3ce4ab",
+   "hash_ok": true,
+   "text_method": "pdftotext",
+   "identity": {
+    "result": "ok",
+    "note": "Herremans and Sorensen; author preprint marked 'Preprint submitted to Expert Systems with Applications, 40.16 (2013): 6427-6437. (accepted)'"
+   },
+   "locator": {
+    "result": "ok",
+    "pages": "PDF pp.7-8, 10, 12-13, 15-16, 18-21 (printed numbering identical)",
+    "note": "Eq 1 p.7; Table 1 p.8; Sec 4.1 p.10; stop rule f(s)=0 p.13; Table 3 and 2304 runs p.15; Table 4 p.16; Table 6 p.18; Fig 6 p.19; Figs 7-8 p.20; conclusion p.21"
+   },
+   "numbers": [
+    {
+     "field": "finding",
+     "value": "[0,1]",
+     "found": true,
+     "page": "7",
+     "note": "subscores between 0 (best) and 1 (worst)"
+    },
+    {
+     "field": "finding",
+     "value": "38",
+     "found": true,
+     "page": "7",
+     "note": "Eq 1 sums 19 horizontal and 19 vertical subscores"
+    },
+    {
+     "field": "finding",
+     "value": "2304",
+     "found": true,
+     "page": "15",
+     "note": "full factorial, 2^2 x 3^2 x 4^3"
+    },
+    {
+     "field": "finding",
+     "value": "0.7",
+     "found": true,
+     "page": "19",
+     "note": "Fig 6 objective-score means read from the plot (page image): lowest about 0.73"
+    },
+    {
+     "field": "finding",
+     "value": "0",
+     "found": true,
+     "page": "13",
+     "note": "search stops when f(s) = 0"
+    },
+    {
+     "field": "finding",
+     "value": "16",
+     "found": true,
+     "page": "20",
+     "note": "Fig 8 fragment has 16 measures (counted on the page image)"
+    },
+    {
+     "field": "finding",
+     "value": "0.556776",
+     "found": true,
+     "page": "20",
+     "note": ""
+    },
+    {
+     "field": "finding",
+     "value": "10",
+     "found": true,
+     "page": "20",
+     "note": "random initial fragments around 10"
+    },
+    {
+     "field": "counterevidence",
+     "value": "0",
+     "found": true,
+     "page": "20",
+     "note": "no reported objective reaches 0"
+    }
+   ],
+   "quotes": [],
+   "entailment": {
+    "result": "ok",
+    "note": "hard rules = feasibility (Table 1, p.10); soft rules may be violated (p.8); no reported score is 0; 'lack of theme or sense of direction' p.21"
+   },
+   "directness": {
+    "recorded": "direct",
+    "result": "ok",
+    "note": "the study itself reports violation scores of the written soft rules"
+   },
+   "music_domain": {
+    "recorded": true,
+    "result": "ok",
+    "note": "fifth species counterpoint"
+   },
+   "manuscript": [
+    {
+     "line": 151,
+     "sentence": "cadences, recurrent patterns and form as hard constraints (Fernández and Vico 2013; Herremans et al. 2017); but see",
+     "verdict": "false_match",
+     "note": "cites Fernandez and Vico 2013 next to Herremans et al. 2017",
+     "fix": ""
+    },
+    {
+     "line": 223,
+     "sentence": "them by hand (Fernández and Vico 2013; Herremans et al. 2017; Appendix C.2); rules encoded as soft objectives are only",
+     "verdict": "false_match",
+     "note": "same: Fernandez and Vico 2013; Herremans et al. 2017",
+     "fix": ""
+    },
+    {
+     "line": 224,
+     "sentence": "minimised (Herremans and Sörensen 2013).",
+     "verdict": "ok",
+     "note": "soft objectives minimised, not guaranteed (p.8)",
+     "fix": ""
+    },
+    {
+     "line": 790,
+     "sentence": "- Dorien Herremans and Kenneth Sörensen (2013). Composing fifth species counterpoint music with a variable neighborhood search algorithm. Expert Systems with Applications 40(16):6427-6437. doi:10.1016/j.eswa.2013.05.071.",
+     "verdict": "ok",
+     "note": "reference-list line (matcher hit)",
+     "fix": ""
+    },
+    {
+     "line": 947,
+     "sentence": "while no reported result of a 2,304-run experiment satisfied all 38 rules written as soft objectives (Herremans",
+     "verdict": "ok",
+     "note": "38 soft rules, 2,304 runs, no reported zero score; hard rules by construction is the design statement of p.8 and p.10",
+     "fix": ""
+    },
+    {
+     "line": 1144,
+     "sentence": "imposed cadences, recurrent patterns and form as hard constraints (Fernández and Vico 2013; Herremans et al. 2017).",
+     "verdict": "false_match",
+     "note": "cites Fernandez and Vico 2013; Herremans et al. 2017",
+     "fix": ""
+    },
+    {
+     "line": 1244,
+     "sentence": "encoding them by hand (Fernández and Vico 2013; Herremans et al. 2017). Appendix C.2 summarises the evidence on parameter control.",
+     "verdict": "false_match",
+     "note": "cites Fernandez and Vico 2013; Herremans et al. 2017",
+     "fix": ""
+    },
+    {
+     "line": 2284,
+     "sentence": "`lit/review-round11-C03.json`); Herremans and Sörensen (2013) is the one direct C03-R1 link (supports the narrowed reason; accepted",
+     "verdict": "ok",
+     "note": "appendix provenance note; accurate",
+     "fix": ""
+    }
+   ],
+   "not_cited": false,
+   "reference_entry": {
+    "line": 790,
+    "result": "ok",
+    "note": ""
+   },
+   "defects": [],
+   "verdict": "ok",
+   "changes_counted": false
+  },
+  {
+   "reason": "C03-R2",
+   "work_key": "doi:10.1109/taffc.2017.2737984",
+   "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-1812.04832.pdf",
+   "sha256_expected": "7d00aaa2a2b6035eedcefccdc866a759b390c9b18a8927751ddd385fbf3c39d0",
+   "sha256_actual": "7d00aaa2a2b6035eedcefccdc866a759b390c9b18a8927751ddd385fbf3c39d0",
+   "hash_ok": true,
+   "text_method": "pdftotext",
+   "identity": {
+    "result": "ok",
+    "note": "same cached accepted preprint as the C03-R1 link (arXiv 1812.04832v1)"
+   },
+   "locator": {
+    "result": "ok",
+    "pages": "PDF p.6; PDF pp.10-11",
+    "note": "tension objective Sec 5.2; correlations Sec 7.2 p.10, Fig. 10 p.11"
+   },
+   "numbers": [
+    {
+     "field": "finding",
+     "value": "0.97-0.999",
+     "found": true,
+     "page": "10",
+     "note": "0.9748, 0.9918, 0.9993"
+    }
+   ],
+   "quotes": [
+    {
+     "field": "finding",
+     "text": "Clowns",
+     "found": true,
+     "page": "10"
+    }
+   ],
+   "entailment": {
+    "result": "ok",
+    "note": "one target profile fitted, not a varied setting; the record says 'shown for one example'"
+   },
+   "directness": {
+    "recorded": "direct",
+    "result": "ok",
+    "note": "the paper measures fit to the target profile"
+   },
+   "music_domain": {
+    "recorded": true,
+    "result": "ok",
+    "note": "polyphonic piano"
+   },
+   "manuscript": [
+    {
+     "line": 789,
+     "sentence": "- Dorien Herremans and Elaine Chew (2019). MorpheuS: Generating Structured Music with Constrained Patterns and Tension. IEEE Transactions on Affective Computing 10(4):510-523. doi:10.1109/TAFFC.2017.2737984; arXiv:1812.04832.",
+     "verdict": "ok",
+     "note": "reference-list line (matcher hit)",
+     "fix": ""
+    },
+    {
+     "line": 936,
+     "sentence": "al. 2023; Herremans and Chew 2019); recurrence is not development. In real pop songs, phrase and section boundaries",
+     "verdict": "ok",
+     "note": "repeated patterns are hard constraints (Abstract; Sec 5.4), so recurrence holds by construction",
+     "fix": ""
+    },
+    {
+     "line": 944,
+     "sentence": "settings or target tension profiles, shifted output as intended (Herremans and Chew 2019; Wallis et al. 2011; Agres",
+     "verdict": "ok",
+     "note": "target tension profile fitted (Sec 7.2, Fig. 10); one example piece, consistent with \"small studies\"",
+     "fix": ""
+    }
+   ],
+   "not_cited": false,
+   "reference_entry": {
+    "line": 789,
+    "result": "ok",
+    "note": ""
+   },
+   "defects": [],
+   "verdict": "ok",
+   "changes_counted": false
+  },
+  {
+   "reason": "C03-R2",
+   "work_key": "doi:10.5281/zenodo.849860",
+   "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/zenodo-849861-smc2011-004.pdf",
+   "sha256_expected": "50efd38e4338981fb00e49b7c7bd70fd4c2e71dee2d6e767d63ee02d6bb84a6f",
+   "sha256_actual": "50efd38e4338981fb00e49b7c7bd70fd4c2e71dee2d6e767d63ee02d6bb84a6f",
+   "hash_ok": true,
+   "text_method": "pdftotext",
+   "identity": {
+    "result": "ok",
+    "note": "Wallis, Ingalls, Campana, Goodman, (c) 2011; venue not printed in the cached PDF"
+   },
+   "locator": {
+    "result": "ok",
+    "pages": "PDF p.3 (Sec 2.3-2.4); PDF p.4 (Table 1, Sec 3.3, Table 2, Sec 4); PDF p.5 (Figs 4-5, Sec 4.1)",
+    "note": "Sec 4.1 caveat on unpredictable configurations on p.5"
+   },
+   "numbers": [
+    {
+     "field": "finding",
+     "value": "11",
+     "found": true,
+     "page": "4",
+     "note": "Eleven participants (Sec 3.1)"
+    },
+    {
+     "field": "finding",
+     "value": "144",
+     "found": true,
+     "page": "4",
+     "note": "four blocks of thirty-six trials per participant"
+    },
+    {
+     "field": "finding",
+     "value": "r = 0.475",
+     "found": true,
+     "page": "4",
+     "note": "Table 2"
+    },
+    {
+     "field": "finding",
+     "value": "r = 0.679",
+     "found": true,
+     "page": "4",
+     "note": "Table 2"
+    },
+    {
+     "field": "finding",
+     "value": "p < .001",
+     "found": true,
+     "page": "4",
+     "note": "Table 2"
+    },
+    {
+     "field": "limitations",
+     "value": "0.475",
+     "found": true,
+     "page": "4",
+     "note": "Table 2"
+    },
+    {
+     "field": "limitations",
+     "value": "23%",
+     "found": true,
+     "page": "4",
+     "note": "0.475 squared = 0.226, derivation stated"
+    },
+    {
+     "field": "counterevidence",
+     "value": "r = 0.364",
+     "found": true,
+     "page": "4",
+     "note": "Table 2, intended arousal vs perceived valence"
+    }
+   ],
+   "quotes": [],
+   "entailment": {
+    "result": "ok",
+    "note": "Sec 4: setting changes produced corresponding perceived changes"
+   },
+   "directness": {
+    "recorded": "indirect",
+    "result": "ok",
+    "note": ""
+   },
+   "music_domain": {
+    "recorded": true,
+    "result": "ok",
+    "note": "affective music generation"
+   },
+   "manuscript": [
+    {
+     "line": 944,
+     "sentence": "settings or target tension profiles, shifted output as intended (Herremans and Chew 2019; Wallis et al. 2011; Agres",
+     "verdict": "ok",
+     "note": "affect settings shifted ratings as intended; small study",
+     "fix": ""
+    }
+   ],
+   "not_cited": false,
+   "reference_entry": {
+    "line": 841,
+    "result": "ok",
+    "note": "venue and place not verifiable from the cached PDF; DOI consistent"
+   },
+   "defects": [],
+   "verdict": "ok",
+   "changes_counted": false
+  },
+  {
+   "reason": "C03-R2",
+   "work_key": "doi:10.3389/fpsyg.2023.1158172",
+   "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/doi_10.3389_fpsyg.2023.1158172.xml",
+   "sha256_expected": "ecbe3947289a8d5256456e82d60b792b67f5976905076327cb2c4319a57cd557",
+   "sha256_actual": "ecbe3947289a8d5256456e82d60b792b67f5976905076327cb2c4319a57cd557",
+   "hash_ok": true,
+   "text_method": "xml_text",
+   "identity": {
+    "result": "ok",
+    "note": "Agres, Dash, Chua, Frontiers in Psychology 14:1158172 (2023); cached file is the PMC JATS XML full text"
+   },
+   "locator": {
+    "result": "ok",
+    "pages": "JATS XML full text (no PDF pages): Sec 1.3, Sec 2, Sec 3.1.1, Sec 3.2.1 with Fig. 1",
+    "note": "text read from the XML; text_method enum has no XML value, so pdftotext is recorded for a direct text read"
+   },
+   "numbers": [
+    {
+     "field": "finding",
+     "value": "26",
+     "found": true,
+     "page": "Sec 3.1.1",
+     "note": "26 participants"
+    },
+    {
+     "field": "finding",
+     "value": "R2 = 0.90",
+     "found": true,
+     "page": "Sec 3.2.1",
+     "note": ""
+    },
+    {
+     "field": "finding",
+     "value": "0.96",
+     "found": true,
+     "page": "Sec 3.2.1",
+     "note": ""
+    },
+    {
+     "field": "limitations",
+     "value": "0.90/0.96",
+     "found": true,
+     "page": "Sec 3.2.1",
+     "note": ""
+    },
+    {
+     "field": "limitations",
+     "value": "F = 27",
+     "found": true,
+     "page": "Sec 3.2.1",
+     "note": ""
+    },
+    {
+     "field": "limitations",
+     "value": "F = 74",
+     "found": true,
+     "page": "Sec 3.2.1",
+     "note": "n = 5 level means follows from F and R2"
+    },
+    {
+     "field": "counterevidence",
+     "value": "F = 11",
+     "found": true,
+     "page": "Sec 3.2.1",
+     "note": "multiple regression, arousal setting on perceived valence"
+    },
+    {
+     "field": "counterevidence",
+     "value": "p < 0.01",
+     "found": true,
+     "page": "Sec 3.2.1",
+     "note": ""
+    }
+   ],
+   "quotes": [],
+   "entailment": {
+    "result": "ok",
+    "note": "mean ratings tracked settings; unit of analysis caveated in limitations"
+   },
+   "directness": {
+    "recorded": "indirect",
+    "result": "ok",
+    "note": ""
+   },
+   "music_domain": {
+    "recorded": true,
+    "result": "ok",
+    "note": "affective classical music generation"
+   },
+   "manuscript": [
+    {
+     "line": 753,
+     "sentence": "- Kat R. Agres, Adyasha Dash and Phoebe Chua (2023). AffectMachine-Classical: a novel system for generating affective classical music. Frontiers in Psychology 14:1158172. doi:10.3389/fpsyg.2023.1158172.",
+     "verdict": "ok",
+     "note": "reference-list line (matcher hit)",
+     "fix": ""
+    },
+    {
+     "line": 944,
+     "sentence": "settings or target tension profiles, shifted output as intended (Herremans and Chew 2019; Wallis et al. 2011; Agres",
+     "verdict": "ok",
+     "note": "affect settings shifted ratings as intended",
+     "fix": ""
+    }
+   ],
+   "not_cited": false,
+   "reference_entry": {
+    "line": 753,
+    "result": "ok",
+    "note": ""
+   },
+   "defects": [],
+   "verdict": "ok",
+   "changes_counted": false
+  },
+  {
+   "reason": "C03-R2",
+   "work_key": "doi:10.5281/zenodo.851176",
+   "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/zenodo-851177-aspromallis2016.pdf",
+   "sha256_expected": "767b3b5ec17b491ec51c89346f7d7826a58763ee2e101a44d8efc28573fbc9c3",
+   "sha256_actual": "767b3b5ec17b491ec51c89346f7d7826a58763ee2e101a44d8efc28573fbc9c3",
+   "hash_ok": true,
+   "text_method": "pdftotext",
+   "identity": {
+    "result": "ok",
+    "note": "Aspromallis and Gold, (c) 2016, work in progress; venue not printed in the cached PDF"
+   },
+   "locator": {
+    "result": "ok",
+    "pages": "PDF pp.3-5 (Sec 3.2, Figs 5-6, Table 2); PDF pp.6-7 (Sec 4, Sec 5, Tables 4-6)",
+    "note": ""
+   },
+   "numbers": [
+    {
+     "field": "finding",
+     "value": "12",
+     "found": true,
+     "page": "3",
+     "note": "twelve-bar blues"
+    },
+    {
+     "field": "limitations",
+     "value": "3",
+     "found": true,
+     "page": "6",
+     "note": "three trajectories (Sec 4)"
+    }
+   ],
+   "quotes": [],
+   "entailment": {
+    "result": "ok",
+    "note": "Sec 5: all generated music cadenced, recovered and ended on demand in a form-complying manner"
+   },
+   "directness": {
+    "recorded": "direct",
+    "result": "ok",
+    "note": ""
+   },
+   "music_domain": {
+    "recorded": true,
+    "result": "ok",
+    "note": "blues harmony generation"
+   },
+   "manuscript": [],
+   "not_cited": true,
+   "reference_entry": {
+    "line": null,
+    "result": "absent",
+    "note": "not cited in the manuscript"
+   },
+   "defects": [
+    {
+     "n": 1,
+     "field": "finding",
+     "line": null,
+     "severity": "minor",
+     "current": "A training-free probabilistic grammar for 12-bar blues harmony accepts form-defining settings and real-time ending and recovery signals; in three replayed participant trajectories every requested cadence, recovery and ending landed at the form position the rules prescribe, so variable-length forms stayed form-complying.",
+     "problem": "the trajectories were not from participants: mouse movement served as a proxy for a virtual participant and was replayed offline by a test harness (Sec 4, p.6)",
+     "fix": "A training-free probabilistic grammar for 12-bar blues harmony accepts form-defining settings and real-time ending and recovery signals; in three replayed mouse-generated trajectories of a virtual participant (offline test harness) every requested cadence, recovery and ending landed at the form position the rules prescribe, so variable-length forms stayed form-complying.",
+     "fix_kind": "replace_text",
+     "changes_counted": false
+    }
+   ],
+   "verdict": "minor",
+   "changes_counted": false
+  },
+  {
+   "reason": "C03-R3",
+   "work_key": "doi:10.48550/arxiv.2609.23665",
+   "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/2609.23665.pdf",
+   "sha256_expected": "85a7f5a5fd581037587c035f57b61ce1a77aad8b97bb2cb1cb53d555725c170d",
+   "sha256_actual": "85a7f5a5fd581037587c035f57b61ce1a77aad8b97bb2cb1cb53d555725c170d",
+   "hash_ok": true,
+   "text_method": "pdftotext",
+   "identity": {
+    "result": "ok",
+    "note": "Liu and Tang, arXiv 2609.23665v3 (13 Oct 2026)"
+   },
+   "locator": {
+    "result": "ok",
+    "pages": "PDF p.1; PDF pp.3-4; PDF p.6; PDF p.20 (App. C.1); PDF p.21 (App. C.3, Table 19); PDF p.32 (D.20); PDF p.35 (Table 52)",
+    "note": "App. C.1 verifier validation text is on PDF pp.19-20"
+   },
+   "numbers": [
+    {
+     "field": "finding",
+     "value": "32",
+     "found": true,
+     "page": "20",
+     "note": "32 constructed ABC scores, all verdicts correct"
+    },
+    {
+     "field": "finding",
+     "value": "400",
+     "found": true,
+     "page": "20",
+     "note": "meter check on 400 IrishMAN tunes"
+    },
+    {
+     "field": "finding",
+     "value": "0.089",
+     "found": true,
+     "page": "35",
+     "note": "MiniMax-M3, Table 52"
+    },
+    {
+     "field": "finding",
+     "value": "0.016",
+     "found": true,
+     "page": "35",
+     "note": "Qwen3-4B"
+    },
+    {
+     "field": "finding",
+     "value": "0.083",
+     "found": true,
+     "page": "35",
+     "note": "Qwen3-32B"
+    },
+    {
+     "field": "finding",
+     "value": "0.630",
+     "found": true,
+     "page": "35",
+     "note": "Llama-3.1-70B k = 1"
+    },
+    {
+     "field": "finding",
+     "value": "0.044",
+     "found": true,
+     "page": "35",
+     "note": "Llama-3.1-70B k = 4"
+    },
+    {
+     "field": "limitations",
+     "value": "0.720",
+     "found": true,
+     "page": "32",
+     "note": "Mixed suite, D.20"
+    },
+    {
+     "field": "limitations",
+     "value": "0.050",
+     "found": true,
+     "page": "32",
+     "note": "Mixed suite k = 4"
+    },
+    {
+     "field": "limitations",
+     "value": "n = 40",
+     "found": true,
+     "page": "32",
+     "note": "100/100/60/40 items at k = 1/2/3/4"
+    },
+    {
+     "field": "limitations",
+     "value": "0.419",
+     "found": true,
+     "page": "35",
+     "note": "MusicRLVR Direct k = 4"
+    },
+    {
+     "field": "limitations",
+     "value": "0.277",
+     "found": true,
+     "page": "35",
+     "note": "SFT k = 4"
+    },
+    {
+     "field": "limitations",
+     "value": "0.750",
+     "found": true,
+     "page": "21",
+     "note": "Table 19, content-only key analysis"
+    },
+    {
+     "field": "limitations",
+     "value": "400",
+     "found": true,
+     "page": "21",
+     "note": "Table 19"
+    },
+    {
+     "field": "limitations",
+     "value": "0.890",
+     "found": true,
+     "page": "19",
+     "note": "hybrid rule, App. C.3 text (PDF p.19-21)"
+    },
+    {
+     "field": "limitations",
+     "value": "4-bar",
+     "found": true,
+     "page": "3",
+     "note": "structure family is literal identity of 4-bar units (Table 1)"
+    },
+    {
+     "field": "counterevidence",
+     "value": "0.160",
+     "found": true,
+     "page": "6",
+     "note": "Sec 5.3"
+    },
+    {
+     "field": "counterevidence",
+     "value": "0.797",
+     "found": true,
+     "page": "6",
+     "note": "Sec 5.3"
+    }
+   ],
+   "quotes": [
+    {
+     "field": "limitations",
+     "text": "structure",
+     "found": true,
+     "page": "4"
+    }
+   ],
+   "entailment": {
+    "result": "ok",
+    "note": "surface families verified mechanically; key through calibrated hybrid; zero-shot k = 4 rates low"
+   },
+   "directness": {
+    "recorded": "direct",
+    "result": "ok",
+    "note": ""
+   },
+   "music_domain": {
+    "recorded": true,
+    "result": "ok",
+    "note": "symbolic music (ABC)"
+   },
+   "manuscript": [
+    {
+     "line": 96,
+     "sentence": "(Liu and Tang 2026). An 8B model editing a persistent ABC score was admissible in 29.37% of 1,750 attempts (Fernandes",
+     "verdict": "ok",
+     "note": "0.630 and 0.044 for the 70B model match Table 52 / Sec 5.2",
+     "fix": ""
+    },
+    {
+     "line": 805,
+     "sentence": "- Haoyue Liu and Xiaoying Tang (2026). Do Language Models Need Music Supervision? Verifiable Rewards for Multi-Constraint Symbolic Music Generation (MusicConstraintBench). arXiv preprint. doi:10.48550/arxiv.2609.23665; arXiv:2609.23665. **Preprint.**",
+     "verdict": "ok",
+     "note": "reference-list line (matcher hit)",
+     "fix": ""
+    },
+    {
+     "line": 1012,
+     "sentence": "while satisfying all their constraints on only about 0.38 (Liu and Tang 2026). Across families, zero-shot general LLMs",
+     "verdict": "ok",
+     "note": "0.970 parseable and 0.380 on Mixed (Sec 5.2, p.6); \"about 0.38\" correct",
+     "fix": ""
+    },
+    {
+     "line": 1015,
+     "sentence": "all-satisfied over all items (Liu and Tang 2026). An 8B instruction model editing a persistent ABC score was",
+     "verdict": "ok",
+     "note": "meter at most 0.248 and length at most 0.281 among zero-shot general LLMs, key 0.719/0.767 (Table 23 p.25, Sec 5.6 p.8); 0.580 all-items (Table 2)",
+     "fix": ""
+    }
+   ],
+   "not_cited": false,
+   "reference_entry": {
+    "line": 805,
+    "result": "ok",
+    "note": ""
+   },
+   "defects": [],
+   "verdict": "ok",
+   "changes_counted": false
+  },
+  {
+   "reason": "C03-R3",
+   "work_key": "doi:10.1145/3830435.3830954",
+   "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2606.19936.pdf",
+   "sha256_expected": "927fd4418e09fa8372f200a646901731148269e7b37308e480408a98a2f8a276",
+   "sha256_actual": "927fd4418e09fa8372f200a646901731148269e7b37308e480408a98a2f8a276",
+   "hash_ok": true,
+   "text_method": "pdftotext",
+   "identity": {
+    "result": "ok",
+    "note": "Aniva and Wang, arXiv 2606.19936v2 (12 Jul 2026), FARM '26 header"
+   },
+   "locator": {
+    "result": "ok",
+    "pages": "PDF p.1; PDF p.7; PDF pp.8-9; PDF p.9",
+    "note": "Sec 5.1.2 comparison (Music Tools SMT, Mezzo type classes) runs onto p.9; Sec 6 on p.9"
+   },
+   "numbers": [],
+   "quotes": [],
+   "entailment": {
+    "result": "ok",
+    "note": "rules as Lean propositions; adherence provable as a theorem (Sec 5.1.2)"
+   },
+   "directness": {
+    "recorded": "indirect",
+    "result": "ok",
+    "note": ""
+   },
+   "music_domain": {
+    "recorded": true,
+    "result": "ok",
+    "note": "first species counterpoint"
+   },
+   "manuscript": [],
+   "not_cited": true,
+   "reference_entry": {
+    "line": null,
+    "result": "absent",
+    "note": "not cited in the manuscript"
+   },
+   "defects": [],
+   "verdict": "ok",
+   "changes_counted": false
+  },
+  {
+   "reason": "C03-R3",
+   "work_key": "doi:10.48550/arxiv.2404.18081",
+   "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/2404.18081.pdf",
+   "sha256_expected": "2d03b3ea2bc44d43915c512b174a131b59dbfd6de9b8178128b76a6a25311e2a",
+   "sha256_actual": "2d03b3ea2bc44d43915c512b174a131b59dbfd6de9b8178128b76a6a25311e2a",
+   "hash_ok": true,
+   "text_method": "pdftotext",
+   "identity": {
+    "result": "ok",
+    "note": "Deng et al., ComposerX, arXiv 2404.18081v2 author copy"
+   },
+   "locator": {
+    "result": "ok",
+    "pages": "PDF p.8",
+    "note": "Sec 4 Discussion: Controllability, Translation, Instrumental Note Range Compliance"
+   },
+   "numbers": [
+    {
+     "field": "limitations",
+     "value": "85.11%",
+     "found": true,
+     "page": "Text2Score PDF p.5",
+     "note": "checked in the cached arxiv-2605.13431.pdf, Table 2"
+    },
+    {
+     "field": "limitations",
+     "value": "97.75%",
+     "found": true,
+     "page": "Text2Score PDF p.5",
+     "note": "Table 2"
+    },
+    {
+     "field": "limitations",
+     "value": "119 of 238",
+     "found": true,
+     "page": "Text2Score PDF p.5",
+     "note": "invalid XML for 119 of 238 prompts"
+    }
+   ],
+   "quotes": [],
+   "entailment": {
+    "result": "ok",
+    "note": "contrabass range example despite directives; instructions sometimes inadequately translated"
+   },
+   "directness": {
+    "recorded": "indirect",
+    "result": "ok",
+    "note": ""
+   },
+   "music_domain": {
+    "recorded": true,
+    "result": "ok",
+    "note": "symbolic music composition"
+   },
+   "manuscript": [
+    {
+     "line": 91,
+     "sentence": "**Notes directly.** ComposerX (Deng et al. 2024) and CoComposer (Xing, Plaat and van Stein 2025) have role agents",
+     "verdict": "ok",
+     "note": "role agents write ABC: supported",
+     "fix": ""
+    },
+    {
+     "line": 112,
+     "sentence": "bar bookkeeping; direct LLM writing (ComposerX) was valid for half of the prompts, but on those it matched the",
+     "verdict": "false_match",
+     "note": "validity and key/time-signature figures are Text2Score's measurement, not ComposerX's",
+     "fix": ""
+    },
+    {
+     "line": 121,
+     "sentence": "Evidence on role agents is mixed. In CoComposer's comparison a single GPT-4o agent scored above ComposerX on an",
+     "verdict": "false_match",
+     "note": "CoComposer's comparison",
+     "fix": ""
+    },
+    {
+     "line": 170,
+     "sentence": "| ComposerX, CoComposer, ChatMusician | Notation (ABC) | The LLM | n/a |",
+     "verdict": "ok",
+     "note": "Table 1: notation (ABC) written by the LLM",
+     "fix": ""
+    },
+    {
+     "line": 1002,
+     "sentence": "**Notes directly.** ComposerX (Deng et al. 2024) has role agents write ABC notation. ABC is parsed but not compiled",
+     "verdict": "ok",
+     "note": "role agents write ABC: supported",
+     "fix": ""
+    },
+    {
+     "line": 1045,
+     "sentence": "tests open-weight planners. In that comparison ComposerX produced valid output for only half of the prompts, but on",
+     "verdict": "false_match",
+     "note": "Text2Score's re-run of ComposerX",
+     "fix": ""
+    },
+    {
+     "line": 1070,
+     "sentence": "ComposerX, CoComposer and WeaveMuse use several role or specialist agents. ByteComposer uses staged modules rather",
+     "verdict": "ok",
+     "note": "several role agents: supported",
+     "fix": ""
+    },
+    {
+     "line": 1072,
+     "sentence": "on benefit is mixed. In CoComposer's own comparison (its Table 2), a single GPT-4o agent scored above ComposerX on all",
+     "verdict": "false_match",
+     "note": "CoComposer's Table 2",
+     "fix": ""
+    },
+    {
+     "line": 1074,
+     "sentence": "complexity CoComposer reports an advantage over the single agent. In Text2Score's comparison, ComposerX's multi-agent",
+     "verdict": "false_match",
+     "note": "Text2Score's comparison",
+     "fix": ""
+    },
+    {
+     "line": 1077,
+     "sentence": "is not budget-matched (Deng et al. 2024; Qian et al. 2024; Dong et al. 2024). At matched budgets or workloads,",
+     "verdict": "ok",
+     "note": "multi-agent vs single-agent comparisons, with about 26k tokens per song (p.1) and no budget matching",
+     "fix": ""
+    },
+    {
+     "line": 1110,
+     "sentence": "Most systems report listening tests or expert ratings: ComposerX, ByteComposer, MuseCoco, ChatMusician, Text2Score,",
+     "verdict": "ok",
+     "note": "ComposerX reports listening tests (Fig. 5, Table 7)",
+     "fix": ""
+    },
+    {
+     "line": 1111,
+     "sentence": "DAWZY and M6(GPT)3 (23 listeners comparing it with ComposerX and another model). Several also report objective",
+     "verdict": "false_match",
+     "note": "M6(GPT)3's listening test",
+     "fix": ""
+    },
+    {
+     "line": 1167,
+     "sentence": "| ComposerX | Notation (ABC) | The LLM | n/a | Yes | None | None | Objective + listening | No |",
+     "verdict": "ok",
+     "note": "Table D1 row: ABC by the LLM, objective (success rate) and listening evaluation",
+     "fix": ""
+    },
+    {
+     "line": 2000,
+     "sentence": "| RQ04: role agents vs a single generalist | Blocked (provider) | A cap; a budget-matched single agent following the same role partition, and uncoordinated-role baselines (published role gains were not budget-matched: Deng et al. 2024; Qian et al. 2024); ideally the coordinator running more than 9 of the 20 roles |",
+     "verdict": "ok",
+     "note": "published role gains not budget-matched: consistent with the paper",
+     "fix": ""
+    },
+    {
+     "line": 2130,
+     "sentence": "listening test was run. No matched comparison with ComposerX, CoComposer, ByteComposer, Libretto, Text2Score,",
+     "verdict": "false_match",
+     "note": "states that this paper ran no comparison",
+     "fix": ""
+    }
+   ],
+   "not_cited": false,
+   "reference_entry": {
+    "line": 770,
+    "result": "ok",
+    "note": "ISMIR 2024 pages not printed in the arXiv copy"
+   },
+   "defects": [],
+   "verdict": "ok",
+   "changes_counted": false
+  },
+  {
+   "reason": "C03-R3",
+   "work_key": "arxiv:2608.12426",
+   "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2608.12426.pdf",
+   "sha256_expected": "410f4fae43f4baac08aacddcc8c4d60e95a4aa14cc054fb930726a9c92efc03e",
+   "sha256_actual": "410f4fae43f4baac08aacddcc8c4d60e95a4aa14cc054fb930726a9c92efc03e",
+   "hash_ok": true,
+   "text_method": "pdftotext",
+   "identity": {
+    "result": "ok",
+    "note": "Vasileva, arXiv 2608.12426v1 (12 Aug 2026); ARR review comment not printed in the PDF"
+   },
+   "locator": {
+    "result": "ok",
+    "pages": "PDF p.1; PDF p.6; PDF p.8",
+    "note": "Abstract; Fig. 1 caption; Sec 5 and Table 3"
+   },
+   "numbers": [
+    {
+     "field": "finding",
+     "value": "15",
+     "found": true,
+     "page": "1",
+     "note": "15 models"
+    },
+    {
+     "field": "finding",
+     "value": "41%",
+     "found": true,
+     "page": "1",
+     "note": "Abstract; Fig. 1 caption p.6"
+    },
+    {
+     "field": "finding",
+     "value": "k = 8",
+     "found": true,
+     "page": "1",
+     "note": ""
+    },
+    {
+     "field": "finding",
+     "value": "5.7%",
+     "found": true,
+     "page": "1",
+     "note": "Abstract; Fig. 1 p.6"
+    },
+    {
+     "field": "limitations",
+     "value": "15",
+     "found": true,
+     "page": "1",
+     "note": ""
+    }
+   ],
+   "quotes": [],
+   "entailment": {
+    "result": "ok",
+    "note": "planning does not move the threshold; self-correction and best-of-5 delay it by one to two constraints (Sec 5)"
+   },
+   "directness": {
+    "recorded": "indirect",
+    "result": "ok",
+    "note": ""
+   },
+   "music_domain": {
+    "recorded": false,
+    "result": "ok",
+    "note": "text constraints"
+   },
+   "manuscript": [],
+   "not_cited": true,
+   "reference_entry": {
+    "line": null,
+    "result": "absent",
+    "note": "not cited in the manuscript"
+   },
+   "defects": [],
+   "verdict": "ok",
+   "changes_counted": false
+  },
+  {
+   "reason": "C03-R4",
+   "work_key": "doi:10.1609/aaai.v32i1.11694",
+   "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-1709.06560.pdf",
+   "sha256_expected": "0fc34bc1fb56746be58c2a4aa3d65b4b6fd7c732886edff368898ea00273e917",
+   "sha256_actual": "0fc34bc1fb56746be58c2a4aa3d65b4b6fd7c732886edff368898ea00273e917",
+   "hash_ok": true,
+   "text_method": "pdftotext",
+   "identity": {
+    "result": "ok",
+    "note": "Henderson et al., arXiv 1709.06560v3 (AAAI 2018 paper)"
+   },
+   "locator": {
+    "result": "ok",
+    "pages": "PDF pp.3-5",
+    "note": "section 'Random Seeds and Trials' starts on p.3; its results and Fig. 5 on p.5"
+   },
+   "numbers": [
+    {
+     "field": "finding",
+     "value": "10",
+     "found": true,
+     "page": "5",
+     "note": "10 experiment trials"
+    },
+    {
+     "field": "finding",
+     "value": "5",
+     "found": true,
+     "page": "5",
+     "note": "two sets of 5 random seeds"
+    }
+   ],
+   "quotes": [],
+   "entailment": {
+    "result": "ok",
+    "note": ""
+   },
+   "directness": {
+    "recorded": "indirect",
+    "result": "ok",
+    "note": ""
+   },
+   "music_domain": {
+    "recorded": false,
+    "result": "ok",
+    "note": "deep RL"
+   },
+   "manuscript": [],
+   "not_cited": true,
+   "reference_entry": {
+    "line": null,
+    "result": "absent",
+    "note": "not cited in the manuscript"
+   },
+   "defects": [],
+   "verdict": "ok",
+   "changes_counted": false
+  },
+  {
+   "reason": "C03-R4",
+   "work_key": "arxiv:2103.03098",
+   "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/2103.03098.pdf",
+   "sha256_expected": "1f458f7e606e4db86b207315c049a38b52cacde15ad34def2cc6c29124fc5d4c",
+   "sha256_actual": "1f458f7e606e4db86b207315c049a38b52cacde15ad34def2cc6c29124fc5d4c",
+   "hash_ok": true,
+   "text_method": "pdftotext",
+   "identity": {
+    "result": "ok",
+    "note": "Bouthillier et al., 17 authors; header 'Proceedings of the 3rd MLSys Conference'"
+   },
+   "locator": {
+    "result": "ok",
+    "pages": "PDF pp.2-3; PDF p.4",
+    "note": "recommendation 1 (randomize as many sources as possible) on p.2 just before Sec 2; Fig. 1 p.4"
+   },
+   "numbers": [],
+   "quotes": [
+    {
+     "field": "counterevidence",
+     "text": "fix one seed",
+     "found": false,
+     "page": "-"
+    }
+   ],
+   "entailment": {
+    "result": "ok",
+    "note": "recommendation 1 (p.2) supports sampling seeds; the quoted 'fix one seed' in counterevidence paraphrases the opposing stance, not the source, so its absence is no defect"
+   },
+   "directness": {
+    "recorded": "indirect",
+    "result": "ok",
+    "note": ""
+   },
+   "music_domain": {
+    "recorded": false,
+    "result": "ok",
+    "note": "ML benchmarks"
+   },
+   "manuscript": [],
+   "not_cited": true,
+   "reference_entry": {
+    "line": null,
+    "result": "absent",
+    "note": "not cited in the manuscript"
+   },
+   "defects": [],
+   "verdict": "ok",
+   "changes_counted": false
+  },
+  {
+   "reason": "C03-R4",
+   "work_key": "arxiv:2002.06305",
+   "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2002.06305.pdf",
+   "sha256_expected": "68ae08d15db8130fe6d261562437725977a3dfe112e974839d7c760c464aa6e5",
+   "sha256_actual": "68ae08d15db8130fe6d261562437725977a3dfe112e974839d7c760c464aa6e5",
+   "hash_ok": true,
+   "text_method": "pdftotext",
+   "identity": {
+    "result": "ok",
+    "note": "Dodge et al., arXiv 2002.06305v1"
+   },
+   "locator": {
+    "result": "ok",
+    "pages": "PDF pp.1-3",
+    "note": "Abstract and Table 1 p.1; Sec 3 and Fig. 1 pp.2-3"
+   },
+   "numbers": [
+    {
+     "field": "finding",
+     "value": "2,100",
+     "found": true,
+     "page": "1",
+     "note": "2,100 fine-tuning episodes"
+    }
+   ],
+   "quotes": [],
+   "entailment": {
+    "result": "ok",
+    "note": ""
+   },
+   "directness": {
+    "recorded": "indirect",
+    "result": "ok",
+    "note": ""
+   },
+   "music_domain": {
+    "recorded": false,
+    "result": "ok",
+    "note": "NLP fine-tuning"
+   },
+   "manuscript": [],
+   "not_cited": true,
+   "reference_entry": {
+    "line": null,
+    "result": "absent",
+    "note": "not cited in the manuscript"
+   },
+   "defects": [],
+   "verdict": "ok",
+   "changes_counted": false
+  },
+  {
+   "reason": "C03-R4",
+   "work_key": "arxiv:2606.20536",
+   "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/2606.20536.pdf",
+   "sha256_expected": "258b616c4718c94ef4569925816d0d6823a694d8ebc584067381f898f1d80297",
+   "sha256_actual": "258b616c4718c94ef4569925816d0d6823a694d8ebc584067381f898f1d80297",
+   "hash_ok": true,
+   "text_method": "pdftotext",
+   "identity": {
+    "result": "ok",
+    "note": "Dufour, Efros, Perez, arXiv 2606.20536v1 (18 Jun 2026)"
+   },
+   "locator": {
+    "result": "ok",
+    "pages": "PDF pp.1-2; PDF p.5-6; PDF pp.8-9; PDF pp.10-11",
+    "note": "Sec 4.1 heading p.5 with results p.6; Sec 5 starts p.10, limitations p.11"
+   },
+   "numbers": [
+    {
+     "field": "finding",
+     "value": "3.2",
+     "found": true,
+     "page": "1",
+     "note": "Abstract; Sec 4.1"
+    },
+    {
+     "field": "finding",
+     "value": "1-2%",
+     "found": true,
+     "page": "1",
+     "note": "Abstract; Sec 4.4"
+    },
+    {
+     "field": "finding",
+     "value": "1.3%",
+     "found": true,
+     "page": "1",
+     "note": "Abstract"
+    }
+   ],
+   "quotes": [
+    {
+     "field": "counterevidence",
+     "text": "major source",
+     "found": false,
+     "page": "-"
+    }
+   ],
+   "entailment": {
+    "result": "ok",
+    "note": "3.2x retrain/resample ratio and 1-2% CoV support sampling several seeds; the quoted 'major source' in counterevidence cites the reason's own earlier wording, not the source, so its absence is no defect"
+   },
+   "directness": {
+    "recorded": "indirect",
+    "result": "ok",
+    "note": ""
+   },
+   "music_domain": {
+    "recorded": false,
+    "result": "ok",
+    "note": "image generation"
+   },
+   "manuscript": [],
+   "not_cited": true,
+   "reference_entry": {
+    "line": null,
+    "result": "absent",
+    "note": "not cited in the manuscript"
+   },
+   "defects": [],
+   "verdict": "ok",
+   "changes_counted": false
+  },
+  {
+   "reason": "C03-R4",
+   "work_key": "doi:10.1109/icassp48485.2024.10446663",
+   "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/2311.01616.pdf",
+   "sha256_expected": "e1e1f6dc7bf03f648710390f877a00338cf16dfc46a6a663c8cf4aa2c4459e1a",
+   "sha256_actual": "e1e1f6dc7bf03f648710390f877a00338cf16dfc46a6a663c8cf4aa2c4459e1a",
+   "hash_ok": true,
+   "text_method": "pdftotext",
+   "identity": {
+    "result": "ok",
+    "note": "Gui, Gamper, Braun, Emmanouilidou, arXiv 2311.01616v2 (record says preprint)"
+   },
+   "locator": {
+    "result": "ok",
+    "pages": "PDF pp.1-2",
+    "note": "Sec 3.3 and Fig. 1 on p.2"
+   },
+   "numbers": [],
+   "quotes": [],
+   "entailment": {
+    "result": "ok",
+    "note": "FAD falls with N at model-dependent rates; extrapolation to infinite N"
+   },
+   "directness": {
+    "recorded": "indirect",
+    "result": "ok",
+    "note": ""
+   },
+   "music_domain": {
+    "recorded": true,
+    "result": "ok",
+    "note": "text-to-music audio"
+   },
+   "manuscript": [],
+   "not_cited": true,
+   "reference_entry": {
+    "line": null,
+    "result": "absent",
+    "note": "not cited in the manuscript"
+   },
+   "defects": [],
+   "verdict": "ok",
+   "changes_counted": false
+  },
+  {
+   "reason": "C03-R4",
+   "work_key": "arxiv:2412.07948",
+   "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/2412.07948.pdf",
+   "sha256_expected": "b5629baa2670db9aebde15988aa6372728c2a8fa3d6d3ca1d63e1f30679bf345",
+   "sha256_actual": "b5629baa2670db9aebde15988aa6372728c2a8fa3d6d3ca1d63e1f30679bf345",
+   "hash_ok": true,
+   "text_method": "pdftotext",
+   "identity": {
+    "result": "ok",
+    "note": "Retkowski, Stepniak, Modrzejewski, arXiv 2412.07948v2"
+   },
+   "locator": {
+    "result": "ok",
+    "pages": "PDF p.3; PDF pp.5-6",
+    "note": "Figs 2-3 p.3; estimation methods and Figs 5-6 pp.5-6"
+   },
+   "numbers": [],
+   "quotes": [],
+   "entailment": {
+    "result": "ok",
+    "note": ""
+   },
+   "directness": {
+    "recorded": "indirect",
+    "result": "ok",
+    "note": ""
+   },
+   "music_domain": {
+    "recorded": true,
+    "result": "ok",
+    "note": "symbolic music"
+   },
+   "manuscript": [],
+   "not_cited": true,
+   "reference_entry": {
+    "line": null,
+    "result": "absent",
+    "note": "not cited in the manuscript"
+   },
+   "defects": [],
+   "verdict": "ok",
+   "changes_counted": false
+  }
+ ],
+ "totals": {
+  "links": 21,
+  "ok": 19,
+  "minor": 2,
+  "major": 0,
+  "hash_failed": 0,
+  "changes_counted": 0,
+  "manuscript_checks": 55,
+  "manuscript_non_ok": 0
+ },
+ "engineering_opportunities": [
+  {
+   "title": "Hard versus soft rule report per engine strategy",
+   "sources": [
+    {
+     "work_key": "doi:10.1016/j.eswa.2013.05.071",
+     "locator": "Sec 3, Eq 1 and Table 1 (PDF pp.7-8)"
+    },
+    {
+     "work_key": "thesis:anders2007-strasheela",
+     "locator": "Sec 11.2 'Integrating Soft Constraints' (printed p.205)"
+    }
+   ],
+   "gap": "not checked",
+   "proposal": "label each written engine constraint hard (holds by construction) or soft (weighted) and report per-rule violation counts on every render"
+  },
+  {
+   "title": "Adherence report by number of simultaneous constraints",
+   "sources": [
+    {
+     "work_key": "doi:10.48550/arxiv.2609.23665",
+     "locator": "App. D.20, Table 52 (PDF p.35)"
+    },
+    {
+     "work_key": "arxiv:2608.12426",
+     "locator": "Abstract; Fig. 1 (PDF p.6)"
+    }
+   ],
+   "gap": "not checked",
+   "proposal": "score brief adherence per item and break the all-satisfied rate down by k so plan-plus-engine and direct-notes arms are compared at equal k"
+  },
+  {
+   "title": "Seed spread with every engine comparison",
+   "sources": [
+    {
+     "work_key": "arxiv:2606.20536",
+     "locator": "Sec 4.4 (PDF p.8)"
+    },
+    {
+     "work_key": "arxiv:2103.03098",
+     "locator": "Sec 1 recommendations (PDF p.2)"
+    }
+   ],
+   "gap": "not checked",
+   "proposal": "report mean and spread over several seeds per brief and flag gaps inside the seed spread as inconclusive"
+  }
+ ]
+}

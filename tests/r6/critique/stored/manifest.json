@@ -1,0 +1,555 @@
+{
+ "basis": "recorded data only, read through the R6-220 corpus loader; 0 USD; no provider call; counts and references, not judgements",
+ "census_file": "docs/lab/engineering/rounds/round6/results/corpus-census.json",
+ "census_sha256_lf": "0622fc82629279b4c39e3af7c31eabcb7857d708dd6ddb59beacad86d8d6164e",
+ "feature": "MG-672",
+ "items": [
+  {
+   "census_row": {
+    "record_id": "stage:MG-642:evt_01a23d30-6191-7245-8789-f175355993fa:S5a",
+    "source": "mg642-real-song"
+   },
+   "cited_fact_ids": [
+    "F4"
+   ],
+   "facts": [
+    {
+     "flagged": false,
+     "id": "F1",
+     "text": "hard gate passed (0 reasons); band: pass"
+    },
+    {
+     "flagged": false,
+     "id": "F2",
+     "text": "length 96 bars = 198 s against 200 s; band: within 10%"
+    },
+    {
+     "flagged": true,
+     "id": "F3",
+     "text": "register collisions 0.478 (band 0.00..0.20)"
+    },
+    {
+     "flagged": true,
+     "id": "F4",
+     "text": "melody stepwise ratio 0.130 (band 0.60..0.75)"
+    },
+    {
+     "flagged": false,
+     "id": "F5",
+     "text": "melody interval entropy 0.762 (band 0.50..1.00)"
+    },
+    {
+     "flagged": false,
+     "id": "F6",
+     "text": "chord-tone ratio 0.999 (band 0.90..1.00)"
+    },
+    {
+     "flagged": false,
+     "id": "F7",
+     "text": "theme recurrence 0.462 (band 0.30..1.00)"
+    },
+    {
+     "flagged": false,
+     "id": "F8",
+     "text": "melody range usage 0.625 (band 0.00..1.00)"
+    }
+   ],
+   "facts_source_path": ".autonomy/evidence/MG-642/real-song/stages/S4.json",
+   "facts_source_sha256": "360e11a0bca50e300d2d8ec404a3c6b7a765f9904ad04ddc246c67485cc3b017",
+   "id": "MG-642:evt_01a23d30-6191-7245-8789-f175355993fa:S5a:0",
+   "index": 0,
+   "item_sha256": "62d6923aaa2890f226cc7d2632b2dcdf0f56776b7e894942b63fc9c4c72491c5",
+   "kind": "critique",
+   "label": "recorded qwen/qwen3.8-27b 2026-12-03",
+   "model": "qwen/qwen3.8-27b",
+   "pointer": "/text#/findings/0",
+   "provider": "local",
+   "redaction_note": "stored by MG-642 as the model's reply body only (no request id, credential or prompt); this manifest copies no reply text: the item is referenced by source path, pointer and item_sha256",
+   "source_path": ".autonomy/evidence/MG-642/real-song/stages/S5a.json",
+   "source_sha256": "b6f5dc769348034331f0d6a32ca3b3d6baa8559887569225f18ac30a49af92ac",
+   "stage": "S5a",
+   "stage_title": "First critique (Qwen, tool facts)",
+   "unmatched_fact_ids": []
+  },
+  {
+   "census_row": {
+    "record_id": "stage:MG-642:evt_01a23d30-6191-7245-8789-f175355993fa:S5a",
+    "source": "mg642-real-song"
+   },
+   "cited_fact_ids": [
+    "F3"
+   ],
+   "facts": [
+    {
+     "flagged": false,
+     "id": "F1",
+     "text": "hard gate passed (0 reasons); band: pass"
+    },
+    {
+     "flagged": false,
+     "id": "F2",
+     "text": "length 96 bars = 198 s against 200 s; band: within 10%"
+    },
+    {
+     "flagged": true,
+     "id": "F3",
+     "text": "register collisions 0.478 (band 0.00..0.20)"
+    },
+    {
+     "flagged": true,
+     "id": "F4",
+     "text": "melody stepwise ratio 0.130 (band 0.60..0.75)"
+    },
+    {
+     "flagged": false,
+     "id": "F5",
+     "text": "melody interval entropy 0.762 (band 0.50..1.00)"
+    },
+    {
+     "flagged": false,
+     "id": "F6",
+     "text": "chord-tone ratio 0.999 (band 0.90..1.00)"
+    },
+    {
+     "flagged": false,
+     "id": "F7",
+     "text": "theme recurrence 0.462 (band 0.30..1.00)"
+    },
+    {
+     "flagged": false,
+     "id": "F8",
+     "text": "melody range usage 0.625 (band 0.00..1.00)"
+    }
+   ],
+   "facts_source_path": ".autonomy/evidence/MG-642/real-song/stages/S4.json",
+   "facts_source_sha256": "360e11a0bca50e300d2d8ec404a3c6b7a765f9904ad04ddc246c67485cc3b017",
+   "id": "MG-642:evt_01a23d30-6191-7245-8789-f175355993fa:S5a:1",
+   "index": 1,
+   "item_sha256": "ac67f6ce2af02295ce7495259c8f8ca217b8863a5201e6f120dc333de0c7ee8e",
+   "kind": "critique",
+   "label": "recorded qwen/qwen3.8-27b 2026-12-03",
+   "model": "qwen/qwen3.8-27b",
+   "pointer": "/text#/findings/1",
+   "provider": "local",
+   "redaction_note": "stored by MG-642 as the model's reply body only (no request id, credential or prompt); this manifest copies no reply text: the item is referenced by source path, pointer and item_sha256",
+   "source_path": ".autonomy/evidence/MG-642/real-song/stages/S5a.json",
+   "source_sha256": "b6f5dc769348034331f0d6a32ca3b3d6baa8559887569225f18ac30a49af92ac",
+   "stage": "S5a",
+   "stage_title": "First critique (Qwen, tool facts)",
+   "unmatched_fact_ids": []
+  },
+  {
+   "census_row": {
+    "record_id": "stage:MG-642:evt_01a23d30-6191-7245-8789-f175355993fa:S5a",
+    "source": "mg642-real-song"
+   },
+   "cited_fact_ids": [
+    "F3"
+   ],
+   "facts": [
+    {
+     "flagged": false,
+     "id": "F1",
+     "text": "hard gate passed (0 reasons); band: pass"
+    },
+    {
+     "flagged": false,
+     "id": "F2",
+     "text": "length 96 bars = 198 s against 200 s; band: within 10%"
+    },
+    {
+     "flagged": true,
+     "id": "F3",
+     "text": "register collisions 0.478 (band 0.00..0.20)"
+    },
+    {
+     "flagged": true,
+     "id": "F4",
+     "text": "melody stepwise ratio 0.130 (band 0.60..0.75)"
+    },
+    {
+     "flagged": false,
+     "id": "F5",
+     "text": "melody interval entropy 0.762 (band 0.50..1.00)"
+    },
+    {
+     "flagged": false,
+     "id": "F6",
+     "text": "chord-tone ratio 0.999 (band 0.90..1.00)"
+    },
+    {
+     "flagged": false,
+     "id": "F7",
+     "text": "theme recurrence 0.462 (band 0.30..1.00)"
+    },
+    {
+     "flagged": false,
+     "id": "F8",
+     "text": "melody range usage 0.625 (band 0.00..1.00)"
+    }
+   ],
+   "facts_source_path": ".autonomy/evidence/MG-642/real-song/stages/S4.json",
+   "facts_source_sha256": "360e11a0bca50e300d2d8ec404a3c6b7a765f9904ad04ddc246c67485cc3b017",
+   "id": "MG-642:evt_01a23d30-6191-7245-8789-f175355993fa:S5a:2",
+   "index": 2,
+   "item_sha256": "478152bb066161b49f05e6705cf5899c02db63c04ece92776df509031fe31b92",
+   "kind": "critique",
+   "label": "recorded qwen/qwen3.8-27b 2026-12-03",
+   "model": "qwen/qwen3.8-27b",
+   "pointer": "/text#/findings/2",
+   "provider": "local",
+   "redaction_note": "stored by MG-642 as the model's reply body only (no request id, credential or prompt); this manifest copies no reply text: the item is referenced by source path, pointer and item_sha256",
+   "source_path": ".autonomy/evidence/MG-642/real-song/stages/S5a.json",
+   "source_sha256": "b6f5dc769348034331f0d6a32ca3b3d6baa8559887569225f18ac30a49af92ac",
+   "stage": "S5a",
+   "stage_title": "First critique (Qwen, tool facts)",
+   "unmatched_fact_ids": []
+  },
+  {
+   "census_row": {
+    "record_id": "stage:MG-642:evt_01a23d30-6191-7245-8789-f175355993fa:S5b",
+    "source": "mg642-real-song"
+   },
+   "cited_fact_ids": [
+    "F3"
+   ],
+   "facts": [
+    {
+     "flagged": false,
+     "id": "F1",
+     "text": "hard gate passed (0 reasons); band: pass"
+    },
+    {
+     "flagged": false,
+     "id": "F2",
+     "text": "length 96 bars = 198 s against 200 s; band: within 10%"
+    },
+    {
+     "flagged": true,
+     "id": "F3",
+     "text": "register collisions 0.478 (band 0.00..0.20)"
+    },
+    {
+     "flagged": true,
+     "id": "F4",
+     "text": "melody stepwise ratio 0.130 (band 0.60..0.75)"
+    },
+    {
+     "flagged": false,
+     "id": "F5",
+     "text": "melody interval entropy 0.762 (band 0.50..1.00)"
+    },
+    {
+     "flagged": false,
+     "id": "F6",
+     "text": "chord-tone ratio 0.999 (band 0.90..1.00)"
+    },
+    {
+     "flagged": false,
+     "id": "F7",
+     "text": "theme recurrence 0.462 (band 0.30..1.00)"
+    },
+    {
+     "flagged": false,
+     "id": "F8",
+     "text": "melody range usage 0.625 (band 0.00..1.00)"
+    }
+   ],
+   "facts_source_path": ".autonomy/evidence/MG-642/real-song/stages/S4.json",
+   "facts_source_sha256": "360e11a0bca50e300d2d8ec404a3c6b7a765f9904ad04ddc246c67485cc3b017",
+   "id": "MG-642:evt_01a23d30-6191-7245-8789-f175355993fa:S5b:0",
+   "index": 0,
+   "item_sha256": "3e132cd71fa66df96f6d23a3c3db6b1dadf82295a44dc111508d0ec19bbfe95e",
+   "kind": "critic_diff",
+   "label": "recorded claude-opus-5-5 2026-12-03",
+   "model": "claude-opus-5-5",
+   "pointer": "/changes/0",
+   "provider": "claude",
+   "redaction_note": "stored by MG-642 as the model's reply body only (no request id, credential or prompt); this manifest copies no reply text: the item is referenced by source path, pointer and item_sha256",
+   "source_path": ".autonomy/evidence/MG-642/real-song/stages/S5b.json",
+   "source_sha256": "1c20839ca333839f905119e5a5655b8dd2e75c269df3988ff3afa897715a84ea",
+   "stage": "S5b",
+   "stage_title": "Final critique as an MGL diff (Claude)",
+   "unmatched_fact_ids": []
+  },
+  {
+   "census_row": {
+    "record_id": "stage:MG-642:evt_01a23d30-6191-7245-8789-f175355993fa:S5b",
+    "source": "mg642-real-song"
+   },
+   "cited_fact_ids": [
+    "F3"
+   ],
+   "facts": [
+    {
+     "flagged": false,
+     "id": "F1",
+     "text": "hard gate passed (0 reasons); band: pass"
+    },
+    {
+     "flagged": false,
+     "id": "F2",
+     "text": "length 96 bars = 198 s against 200 s; band: within 10%"
+    },
+    {
+     "flagged": true,
+     "id": "F3",
+     "text": "register collisions 0.478 (band 0.00..0.20)"
+    },
+    {
+     "flagged": true,
+     "id": "F4",
+     "text": "melody stepwise ratio 0.130 (band 0.60..0.75)"
+    },
+    {
+     "flagged": false,
+     "id": "F5",
+     "text": "melody interval entropy 0.762 (band 0.50..1.00)"
+    },
+    {
+     "flagged": false,
+     "id": "F6",
+     "text": "chord-tone ratio 0.999 (band 0.90..1.00)"
+    },
+    {
+     "flagged": false,
+     "id": "F7",
+     "text": "theme recurrence 0.462 (band 0.30..1.00)"
+    },
+    {
+     "flagged": false,
+     "id": "F8",
+     "text": "melody range usage 0.625 (band 0.00..1.00)"
+    }
+   ],
+   "facts_source_path": ".autonomy/evidence/MG-642/real-song/stages/S4.json",
+   "facts_source_sha256": "360e11a0bca50e300d2d8ec404a3c6b7a765f9904ad04ddc246c67485cc3b017",
+   "id": "MG-642:evt_01a23d30-6191-7245-8789-f175355993fa:S5b:1",
+   "index": 1,
+   "item_sha256": "202a15372342491b4b733cfe545562f423b0cc5bed5bb1edcc131b2a2c8494a1",
+   "kind": "critic_diff",
+   "label": "recorded claude-opus-5-5 2026-12-03",
+   "model": "claude-opus-5-5",
+   "pointer": "/changes/1",
+   "provider": "claude",
+   "redaction_note": "stored by MG-642 as the model's reply body only (no request id, credential or prompt); this manifest copies no reply text: the item is referenced by source path, pointer and item_sha256",
+   "source_path": ".autonomy/evidence/MG-642/real-song/stages/S5b.json",
+   "source_sha256": "1c20839ca333839f905119e5a5655b8dd2e75c269df3988ff3afa897715a84ea",
+   "stage": "S5b",
+   "stage_title": "Final critique as an MGL diff (Claude)",
+   "unmatched_fact_ids": []
+  },
+  {
+   "census_row": {
+    "record_id": "stage:MG-642:evt_01a23d30-6191-7245-8789-f175355993fa:S5b",
+    "source": "mg642-real-song"
+   },
+   "cited_fact_ids": [
+    "F4"
+   ],
+   "facts": [
+    {
+     "flagged": false,
+     "id": "F1",
+     "text": "hard gate passed (0 reasons); band: pass"
+    },
+    {
+     "flagged": false,
+     "id": "F2",
+     "text": "length 96 bars = 198 s against 200 s; band: within 10%"
+    },
+    {
+     "flagged": true,
+     "id": "F3",
+     "text": "register collisions 0.478 (band 0.00..0.20)"
+    },
+    {
+     "flagged": true,
+     "id": "F4",
+     "text": "melody stepwise ratio 0.130 (band 0.60..0.75)"
+    },
+    {
+     "flagged": false,
+     "id": "F5",
+     "text": "melody interval entropy 0.762 (band 0.50..1.00)"
+    },
+    {
+     "flagged": false,
+     "id": "F6",
+     "text": "chord-tone ratio 0.999 (band 0.90..1.00)"
+    },
+    {
+     "flagged": false,
+     "id": "F7",
+     "text": "theme recurrence 0.462 (band 0.30..1.00)"
+    },
+    {
+     "flagged": false,
+     "id": "F8",
+     "text": "melody range usage 0.625 (band 0.00..1.00)"
+    }
+   ],
+   "facts_source_path": ".autonomy/evidence/MG-642/real-song/stages/S4.json",
+   "facts_source_sha256": "360e11a0bca50e300d2d8ec404a3c6b7a765f9904ad04ddc246c67485cc3b017",
+   "id": "MG-642:evt_01a23d30-6191-7245-8789-f175355993fa:S5b:2",
+   "index": 2,
+   "item_sha256": "e6d1ee543f0927524317024b01baf45688e674008359baf639061b77d0776b6b",
+   "kind": "critic_diff",
+   "label": "recorded claude-opus-5-5 2026-12-03",
+   "model": "claude-opus-5-5",
+   "pointer": "/changes/2",
+   "provider": "claude",
+   "redaction_note": "stored by MG-642 as the model's reply body only (no request id, credential or prompt); this manifest copies no reply text: the item is referenced by source path, pointer and item_sha256",
+   "source_path": ".autonomy/evidence/MG-642/real-song/stages/S5b.json",
+   "source_sha256": "1c20839ca333839f905119e5a5655b8dd2e75c269df3988ff3afa897715a84ea",
+   "stage": "S5b",
+   "stage_title": "Final critique as an MGL diff (Claude)",
+   "unmatched_fact_ids": []
+  }
+ ],
+ "labels_note": "no hand labels; statements are labelled only at run time by the E48 checker",
+ "loader_version": "1",
+ "n_critique_texts": 2,
+ "n_items": 6,
+ "not_selected": [
+  {
+   "id": "stage:MG-642:evt_01a23d30-6191-7245-8789-f175355993fa:AB",
+   "level": "record",
+   "reason": "unusable stage (loader reason stage_unusable): no usable text"
+  },
+  {
+   "id": "stage:MG-642:evt_01a23d30-6191-7245-8789-f175355993fa:S0",
+   "level": "record",
+   "reason": "brief to song spec: no critique of a plan against facts"
+  },
+  {
+   "id": "stage:MG-642:evt_01a23d30-6191-7245-8789-f175355993fa:S1",
+   "level": "record",
+   "reason": "plan (MGL text): not a critique"
+  },
+  {
+   "id": "stage:MG-642:evt_01a23d30-6191-7245-8789-f175355993fa:S1.5",
+   "level": "record",
+   "reason": "offline plan lint: no LLM text"
+  },
+  {
+   "id": "stage:MG-642:evt_01a23d30-6191-7245-8789-f175355993fa:S1.turn1.refused",
+   "level": "record",
+   "reason": "refused stage (loader reason stage_refused): no usable text"
+  },
+  {
+   "id": "stage:MG-642:evt_01a23d30-6191-7245-8789-f175355993fa:S2",
+   "level": "record",
+   "reason": "alternative plan (MGL): not a critique"
+  },
+  {
+   "id": "stage:MG-642:evt_01a23d30-6191-7245-8789-f175355993fa:S3",
+   "level": "record",
+   "reason": "offline compile: no LLM text"
+  },
+  {
+   "id": "stage:MG-642:evt_01a23d30-6191-7245-8789-f175355993fa:S4",
+   "level": "record",
+   "reason": "offline guard measurement: it is the fact list of S5a and S5b, not a critique"
+  },
+  {
+   "id": "stage:MG-642:evt_01a23d30-6191-7245-8789-f175355993fa:S6",
+   "level": "record",
+   "reason": "offline apply-and-rank: no LLM text"
+  },
+  {
+   "id": "stage:MG-642:evt_01a23d30-6191-7245-8789-f175355993fa:S7a",
+   "level": "record",
+   "reason": "judge verdict: one decisive_fact sentence against a candidate pair summary built at request time; no stored id'd fact list, so not a critique with the fact list it was given"
+  },
+  {
+   "id": "stage:MG-642:evt_01a23d30-6191-7245-8789-f175355993fa:S7b",
+   "level": "record",
+   "reason": "judge verdict: one decisive_fact sentence against a candidate pair summary built at request time; no stored id'd fact list, so not a critique with the fact list it was given"
+  },
+  {
+   "id": "stage:MG-642:evt_01a23d30-6191-7245-8789-f175355993fa:S8",
+   "level": "record",
+   "reason": "offline export: no LLM text"
+  },
+  {
+   "id": "mg201-real-client",
+   "level": "source",
+   "reason": "MG-201 client session: session usage and status only, no stored critique text"
+  },
+  {
+   "id": "mg286-claude",
+   "level": "source",
+   "reason": "MG-286 plan cells and call usage records: plans and counts, no stored critique text"
+  },
+  {
+   "id": "mg286-meta",
+   "level": "source",
+   "reason": "run metadata or comparison summary: counts and metrics, no stored critique text"
+  },
+  {
+   "id": "mg286-qwen",
+   "level": "source",
+   "reason": "MG-286 plan cells and call usage records: plans and counts, no stored critique text"
+  },
+  {
+   "id": "mg286-report",
+   "level": "source",
+   "reason": "MG-286 comparative report: cell summaries and metrics, no stored critique text"
+  },
+  {
+   "id": "mg375-claude-1630",
+   "level": "source",
+   "reason": "MG-375 call usage records (dispatch/result events without reply text); its result files hold stage counters, metrics and a critique_stop code only, no stored critique text"
+  },
+  {
+   "id": "mg375-comparison",
+   "level": "source",
+   "reason": "run metadata or comparison summary: counts and metrics, no stored critique text"
+  },
+  {
+   "id": "mg375-full-claude",
+   "level": "source",
+   "reason": "MG-375 call usage records (dispatch/result events without reply text); its result files hold stage counters, metrics and a critique_stop code only, no stored critique text"
+  },
+  {
+   "id": "mg375-full-claude-effortmedium",
+   "level": "source",
+   "reason": "MG-375 call usage records (dispatch/result events without reply text); its result files hold stage counters, metrics and a critique_stop code only, no stored critique text"
+  },
+  {
+   "id": "mg375-full-comparison",
+   "level": "source",
+   "reason": "run metadata or comparison summary: counts and metrics, no stored critique text"
+  },
+  {
+   "id": "mg375-full-qwen-ctx66048",
+   "level": "source",
+   "reason": "MG-375 call usage records (dispatch/result events without reply text); its result files hold stage counters, metrics and a critique_stop code only, no stored critique text"
+  },
+  {
+   "id": "mg375-full-qwen-ctx8192",
+   "level": "source",
+   "reason": "MG-375 call usage records (dispatch/result events without reply text); its result files hold stage counters, metrics and a critique_stop code only, no stored critique text"
+  },
+  {
+   "id": "mg375-qwen-1630",
+   "level": "source",
+   "reason": "MG-375 call usage records (dispatch/result events without reply text); its result files hold stage counters, metrics and a critique_stop code only, no stored critique text"
+  }
+ ],
+ "provider_calls": 0,
+ "r6_id": "R6-160",
+ "redaction_note": "stored by MG-642 as the model's reply body only (no request id, credential or prompt); this manifest copies no reply text: the item is referenced by source path, pointer and item_sha256",
+ "schema": "midigenesis.r6.critique_stored.v1",
+ "selection_rule": {
+  "critique_stages": {
+   "S5a": "critique",
+   "S5b": "critic_diff"
+  },
+  "fact_ids": "F1..Fn in S4 order, at most 12",
+  "fact_stage": "S4"
+ },
+ "small_n_note": "n = 6 items from 2 stored critique texts of one MG-642 campaign; reported as is, never padded or synthesised; E48 describes this arm only",
+ "usd": 0
+}

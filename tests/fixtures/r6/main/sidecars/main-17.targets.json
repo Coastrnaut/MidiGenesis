@@ -1,0 +1,44 @@
+{
+  "schema": "midigenesis.r6.brief_targets.v1",
+  "brief_id": "main-17",
+  "tempo_bpm": {
+    "value": 120,
+    "stated_in_text": true
+  },
+  "metre": {
+    "value": "4/4",
+    "stated_in_text": true
+  },
+  "key": {
+    "value": "D minor",
+    "stated_in_text": true
+  },
+  "length_bars": {
+    "value": 48,
+    "stated_in_text": true
+  },
+  "sections": {
+    "value": [
+      {
+        "name": "Intro",
+        "bars": 8
+      },
+      {
+        "name": "Groove 1",
+        "bars": 16
+      },
+      {
+        "name": "Break",
+        "bars": 8
+      },
+      {
+        "name": "Groove 2",
+        "bars": 16
+      }
+    ],
+    "stated_in_text": false
+  },
+  "hints": {
+    "genre": "house"
+  }
+}
