@@ -1,113 +1,143 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Frozen brief and fixture sets
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `feat/mg-659-frozen-briefs` | **Date**: 2026-12-04 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/659-mg-659-frozen-brief-and-fixture-sets/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+MG-659 (R6-004) writes the frozen main input set of Round 6: 24 paraphrased prose briefs (8 genres x 3
+stacked-constraint levels) whose targets are drawn from seed 20261203, 24 target sidecars valid against the R6-245
+schema, 24 MGL songs written for the project (song NN realises brief NN), the planted-transform seed list and a
+manifest (sha256 per file, one set hash, run seeds, authorship, and the R6-245 seal file by hash). A standard-library
+Python check, registered as `governance.r6_fixture_manifest`, recomputes everything, redraws the targets, compares
+songs with sidecars, guards the sealed holdout and detects a fixture change after a recorded registered run. Data,
+tests and docs only: no src/ code, no CMake change beyond registering the test.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: Python 3 standard library, run with `python -I`; MGL 1 text for the songs; Markdown and JSON.
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: none beyond the standard library; the check imports the schema validator of the MG-649
+check (tests/r6/holdout_sealed/check_holdout_sealed.py, `validate`) so both sets validate with one implementation.
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: files under tests/fixtures/r6/ (committed, `-text` so hashes are taken on LF bytes).
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: CTest `governance.r6_fixture_manifest` (planted-defect self-test, then repository mode); authoring-time
+MGL validation of every song with the existing offline validator (MCP `mgl.validate`, offline, no build in the slot).
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Windows x64 (CTest via the windows-msvc-release preset); the check is build-independent.
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: research-only fixture data plus a governance check.
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: the check (self-test plus repository mode) finishes in under 60 s; timeout 300 s.
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: offline, zero outbound connections, 0 USD; Qt-free core untouched (no src/ change); never open
+{main}/out/r6-holdout; never modify tests/fixtures/r6/holdout/sealed.sha256 or the schema.
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: 24 briefs, 24 sidecars, 24 songs, 1 seed list (168 entries), 1 manifest, 1 README.
 
 ## Constitution Check
 
 *GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
 
-[Gates determined based on constitution file]
+| Principle | Status |
+|---|---|
+| I Native Windows toolchain | Pass: CTest on the windows-msvc-release preset; no new toolchain. |
+| II Offline, deterministic core | Pass: no src/ change; the check is offline and deterministic (fixed seed 20261203). |
+| III Modular engines, safe integrations | Pass: no provider, no network. |
+| IV Verified MIDI correctness | Pass: songs validated with the product validator; no MIDI produced here. |
+| V Test-first, evidence | Pass: the self-test plants every defect before the fixtures exist; evidence under .autonomy/evidence/MG-659/. |
+| VI Honest quality, no unsupported claims | Pass: fixtures are declared LLM-written plans; no originality guarantee is claimed, only provenance and "not derived from any song". |
+| VII Provenance, privacy, licence | Pass: provenance per file; no credentials; MIT licence untouched. |
+
+Post-design re-check: unchanged, pass.
 
 ## Project Structure
 
 ### Documentation (this feature)
 
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/659-mg-659-frozen-brief-and-fixture-sets/
+├── plan.md
+├── research.md
+├── data-model.md
+├── quickstart.md
+├── contracts/fixture-manifest.md
+├── checklists/
+└── tasks.md
 ```
 
 ### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
 
 ```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
+tests/fixtures/r6/
+├── manifest.json                         # deliverable: hashes, set hash, seeds, authorship, holdout seal
+├── README.md                             # provenance per file, draw procedure, usage rules
+├── brief-targets.schema.json             # R6-245 (unchanged, listed by hash)
+├── holdout/sealed.sha256                 # R6-245 (unchanged, listed by hash)
+└── main/
+    ├── briefs/main-01.md .. main-24.md
+    ├── sidecars/main-01.targets.json .. main-24.targets.json
+    ├── songs/main-01.mgl .. main-24.mgl
+    └── planted-transform-seeds.json
+tests/r6/fixture_manifest/
+├── draw_targets.py                       # seeded target draw (seed 20261203), writes/redraws sidecar values
+└── check_fixture_manifest.py             # governance check: --self-test, --all, --write-manifest
+tests/governance/CMakeLists.txt           # registers governance.r6_fixture_manifest
+.gitattributes                            # tests/fixtures/r6/main/** and manifest.json -text
+.autonomy/evidence/MG-659/                # command, exit code, log sha256, revision
 ```
 
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: the main set lives under tests/fixtures/r6/main/ so it never mixes with the R6-245 holdout
+folder (where the holdout check refuses any path but sealed.sha256) and so one `-text` attribute covers it.
+
+## Design
+
+1. **Target draw (FR-004)**: `random.Random(20261203)`; genres in fixed order (pop, rock, jazz, folk, ambient, house,
+   hiphop, chamber), levels 1..3; brief number = 3 x genre index + level. Per brief, in this order: tempo =
+   `randrange(lo, hi + 1)` from the genre range, metre = `choice(genre metres)`, key = `choice(genre keys)`, form =
+   `choice(genre forms)`. Repeated section names get " 1", " 2" suffixes. length = sum of section bars. The genre
+   tables live in draw_targets.py and are copied into README.md.
+2. **Stacked levels (FR-003)**: level 1 states tempo, metre and key; level 2 also the length; level 3 also the
+   sections. `stated_in_text` follows the level exactly.
+3. **Prose check (FR-003)**: tempo: the integer appears as a token; metre: the literal `N/D` or a listed alias
+   (4/4 "common time", "four beats to the bar"; 3/4 "waltz time", "three beats to the bar"; 6/8 "six-eight");
+   key: tonic (letter plus `#`/"sharp" or `b`/"flat") followed by the mode word; length: `<n> bars` or
+   `<n>-bar`/`<n> measures` (and, when not stated, the `<n> bars` phrase must be absent); sections: each section's
+   base name is found in order and its bar count appears within 60 characters of it.
+4. **Paraphrase guard (FR-001)**: no normalised sentence of 6 or more words (digits masked) occurs in two briefs.
+5. **Songs (FR-005)**: hand-written MGL 1; section names are the sidecar names upper-cased with spaces as `_`;
+   KEY is `TONIC_MODE`; TEMPO and METER as drawn. The check parses KEY, the first TEMPO, the first METER and the
+   SECTION lines and compares with the sidecar. Each song starts with `//` provenance lines.
+6. **Seed list (FR-006)**: seed = 20261203 + 1000 x (transform index + 1) + song number, transforms in the order
+   transpose, re_rhythm, ornament, inner_voice, reharmonise, fragment, augment; the check recomputes it.
+7. **Manifest (FR-007)**: see contracts/fixture-manifest.md; set hash = sha256 of the sorted
+   `<sha256>  <path>` lines joined with LF (the R6-245 convention).
+8. **Holdout guard (FR-008)**: manifest seal sha256 and set hash equal the seal file; no main fixture hash appears
+   in the seal; no path but sealed.sha256 under holdout/. The seal is parsed, never the sealed files.
+9. **Registered-run guard (FR-009)**: every JSON file under docs/lab/engineering/rounds/round6/results/ with a
+   top-level `fixture_set_sha256` (or `fixture_manifest_sha256`) is compared with the current values; a mismatch
+   passes only when a `deviations.md` in the same folder or its parent names the current hash.
+10. **Originality guard (FR-010)**: refuses "in the style of", "sounds like", "cover of", "like the song",
+    "a la"/"à la" in briefs and songs; every brief and song carries the provenance line.
+11. **Self-test (FR-011)**: copies tests/fixtures/r6 and a results folder to a temporary directory and plants each
+    SC-004 defect; each must fail; the clean copy must pass.
+
+## Assumptions
+
+- Holdout count is the built one (30 briefs, 30 sidecars, 12 songs); the check reads counts from the seal file's
+  line patterns and records them in the manifest.
+- The author is this Claude Code agent session, model id `claude-opus-5-5`, date 2026-12-04.
+- R6-002 (runner) records `fixture_set_sha256` in result manifests; R6-004 documents the key in its contract.
+- Run seeds: 20261203 + k for k = 0..9; bootstrap seed 20261203 (experiments-r6.md general rules).
+- Songs are validated against the product validator at authoring time; full compile and lint run in experiments on
+  the R6-230 evidence build, not here (research-only kind, no native build).
+
+## Known issues
+
+- None yet.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None: no constitution violation.
