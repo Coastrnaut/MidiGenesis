@@ -20,7 +20,15 @@ Commands:
                             owner's chat request of 2026-12-02) as a pending record after the Round 4 records; the
                             manifest, the round4 block and every existing record stay unchanged (lead only);
                             refused once the ledger declares `round5` (MG-612: the amendment list is frozen)
-  validate                  enforce ledger invariants; exit 1 on any violation
+  amend-round6 [--dry-run] [--manifest P] [--write-manifest|--check-manifest]
+                            Round 6 amendment rp178 (research handoff RP-178 2026-12-04, owner request to fix end-user
+                            bugs): append MG-828..MG-835 (R6-252..R6-259, ROUND6_AMENDMENTS) as pending records after
+                            MG-827 from the active plan, each with its R6 id, the id-map proposal notes and the
+                            amendment note, checked against docs/lab/engineering/rounds/round6/ledger-amend-rp178.json,
+                            and record the amendment in `round6_amendments`; the extend manifest, the round blocks and
+                            every existing record stay unchanged; requires `round6`, refused a second time or once a
+                            later round is declared (lead only)
+  validate                 enforce ledger invariants; exit 1 on any violation
   record ID MANIFEST [--tests REGEX]   attach a gate-run manifest as checks/evidence for a feature
   set ID STATE [--blocker TEXT] [--next TEXT] [--divergence TEXT] [--reopen-owner REASON]
                             a feature that is `pass` is never moved to another state (no reopen: use a new MG ID or
@@ -329,10 +337,16 @@ def declared_total(d: dict) -> int | None:
     total = max(x["baseline_count"] + x["new_count"] for _, x in blocks)
     # MG-611: owner amendments appended after the Round 4 records (amend-round4) extend the declared scope by the
     # amendment records actually present; the round blocks themselves never change. MG-612: only while `round4` is
-    # the newest block; a later round's baseline already counts them.
-    if n == 4:
+    # the newest block; a later round's baseline already counts them. The Round 6 amendment (amend-round6) works the
+    # same way while `round6` is the newest block.
+    # Once `round6_amendments` records rp178, the declared scope includes all of its ids, so a missing amendment
+    # record is an error rather than "planned, not appended".
+    amendments = {4: ROUND4_AMENDMENTS, 6: ROUND6_AMENDMENTS}.get(n)
+    if amendments:
         ids = {f.get("id") for f in d.get("features", []) if isinstance(f, dict)}
-        total += sum(1 for a in ROUND4_AMENDMENTS if a in ids)
+        declared = n == 6 and any(isinstance(x, dict) and x.get("name") == ROUND6_AMENDMENT["name"]
+                                  for x in d.get("round6_amendments") or [])
+        total += len(amendments) if declared else sum(1 for a in amendments if a in ids)
     return total
 
 
@@ -622,7 +636,7 @@ def cmd_wording(a) -> int:
 OWNER_REVIEW = ROOT / "docs" / "lab" / "engineering" / "rounds" / "round2" / "owner-review.md"
 DECISION_RE = re.compile(r"not owner approval|lead session|autonomous|owner|blocked on", re.I)
 # MG-644: notes carrying Round 6 proposal data (R6 id and proposal-only keys) are not decisions
-PROPOSAL_NOTE_PREFIXES = ("R6 id:", "R6 proposal ")
+PROPOSAL_NOTE_PREFIXES = ("R6 id:", "R6 proposal ", "R6 amendment ")
 
 
 def render_owner_review(d: dict) -> str:
@@ -869,7 +883,8 @@ def cmd_summary(_a) -> int:
     print("current:", d["current"])
     planned = [f["id"] for f in parse_spec()][len(d["features"]):]
     if planned:
-        print(f"planned, not appended: {planned[0]}..{planned[-1]} ({len(planned)}); the lead appends them with `extend`")
+        how = "`amend-round6`" if set(planned) <= set(ROUND6_AMENDMENTS) else "`extend`"
+        print(f"planned, not appended: {planned[0]}..{planned[-1]} ({len(planned)}); the lead appends them with {how}")
     print("states:", json.dumps(counts, sort_keys=True))
     print("real-validation:", json.dumps(real, sort_keys=True))
     return 0
@@ -917,6 +932,20 @@ ROUND6 = {
                    "baseline_records_sha256 at baseline_revision); 184 new records appended pending by "
                    "`ledger.py extend --round 6` with MG ids assigned in the proposal's mg_order; never re-append."),
 }
+# Round 6 amendment rp178: features added to Round 6 after the extend, with MG ids fixed after MG-827 (the extend's
+# MG-644..MG-827 are never renumbered; scripts/round6_bootstrap.py AMENDMENTS holds the R6 -> MG pairs). Appended once,
+# in this order, by `amend-round6` from the active plan, checked against their own manifest (the extend manifest
+# ledger-append.json stays the record of the 184); never part of the extend.
+ROUND6_AMENDMENTS = {f"MG-{n}": "2026-12-04" for n in range(828, 836)}
+ROUND6_AMENDMENT = {
+    "name": "rp178", "date": "2026-12-04", "first": "MG-828", "last": "MG-835", "base_count": 827,
+    "provenance": ("research handoff RP-178 2026-12-04 (end-user bug audit, docs/lab/eng-support/bug-audit/); owner "
+                   "request to fix end-user bugs"),
+    "manifest": "docs/lab/engineering/rounds/round6/ledger-amend-rp178.json",
+    "format": "midigenesis.round6.ledger_amendment_provenance",
+}
+ROUND6["amendments"] = ROUND6_AMENDMENTS
+AMENDMENT_NOTE = f"R6 amendment {ROUND6_AMENDMENT['name']}: {ROUND6_AMENDMENT['provenance']}"
 ROUNDS = {4: ROUND4, 5: ROUND5, 6: ROUND6}
 # Proposal-only keys of the Round 6 proposal, in note order (scripts/round6_bootstrap.py PROPOSAL_ONLY)
 ROUND6_PROPOSAL_KEYS = ("speckit_prompts", "paper_claims", "theme", "experiments", "evidence_expected", "files", "kind",
@@ -1224,6 +1253,157 @@ def cmd_amend_round4(a) -> int:
     return 0
 
 
+def amend6_records(plan: list[dict], prior_ids: list) -> tuple[list[dict], list[str]]:
+    """The pending records `amend-round6` appends (ROUND6_AMENDMENTS, in order) from the active plan: identity fields
+    from the plan entry, notes = the id-map proposal notes (R6 id and proposal-only keys) plus the amendment note."""
+    errs, entries = [], []
+    known = set(prior_ids)
+    by = {}
+    for e in plan:
+        by.setdefault(e["id"], e)
+    dup = sorted({e["id"] for e in plan if e["id"] in ROUND6_AMENDMENTS and sum(x["id"] == e["id"] for x in plan) > 1})
+    errs += [f"{i} is defined more than once in the plan" for i in dup]
+    for fid in ROUND6_AMENDMENTS:
+        e = by.get(fid)
+        if e is None:
+            errs.append(f"{fid} is not defined in the plan")
+            continue
+        if not e.get("slug") or "predecessors" not in e:
+            errs.append(f"{fid} has no dependency line in the plan")
+        for p in e.get("predecessors", []):
+            if p not in known:
+                errs.append(f"{fid}: predecessor {p} is not in the ledger or an earlier amendment record")
+        known.add(fid)
+        entries.append(e)
+    if errs:
+        return [], errs
+    notes, errs = id_map_notes(ROUND6, list(ROUND6_AMENDMENTS))
+    if errs:
+        return [], errs
+    records = [build_record(e) for e in entries]
+    for r in records:
+        r["notes"] = list(notes[r["id"]]) + [AMENDMENT_NOTE]
+    return records, []
+
+
+def build_amend6_manifest(records: list[dict]) -> dict:
+    a = ROUND6_AMENDMENT
+    return {"format": a["format"], "amendment": a["name"], "date": a["date"], "provenance": a["provenance"],
+            "base_count": a["base_count"], "new_count": len(records), "cumulative_count": a["base_count"] + len(records),
+            "plan": ROUND6["plan"], "owner_plan": ROUND6["owner_plan"], "id_map": ROUND6["id_map"],
+            "warning": "Applied once by the lead with `python scripts/ledger.py amend-round6`; never re-append. The "
+                       "Round 6 extend manifest ledger-append.json stays the record of MG-644..MG-827.",
+            "features": records}
+
+
+def plan_amend6(d: dict, plan: list[dict], manifest: dict | None, base_rev: str = "HEAD") -> tuple[dict | None, list[str]]:
+    """Pure core of `amend-round6` (Round 6 amendment rp178): returns (amended copy, []) or (None, refusals). Appends
+    MG-828..MG-835 pending after MG-827 and records the amendment in `round6_amendments`; never changes an existing
+    record or round block. Never mutates `d`."""
+    import copy
+    a = ROUND6_AMENDMENT
+    if not isinstance(d.get("round6"), dict):
+        return None, ["round6 is not declared; extend the ledger with `extend --round 6` first"]
+    if (newest_round(d) or 0) > 6:
+        return None, [f"round{newest_round(d)} is declared; the Round 6 amendments are frozen"]
+    ids = [f.get("id") for f in d.get("features", [])]
+    done = [i for i in ROUND6_AMENDMENTS if i in ids]
+    if done or any(isinstance(x, dict) and x.get("name") == a["name"] for x in d.get("round6_amendments") or []):
+        return None, [f"Round 6 amendment {a['name']} already applied ({', '.join(done) or 'round6_amendments'}; "
+                      "never re-append)"]
+    errs = []
+    base = [_mg(i) for i in range(1, a["base_count"] + 1)]
+    if ids != base:
+        errs.append(f"ledger is not {base[0]}..{base[-1]} in order before the amendment ({len(ids)} records)")
+    elif declared_total(d) != a["base_count"]:
+        errs.append(f"the ledger declares {declared_total(d)} records, expected {a['base_count']}")
+    if errs:
+        return None, errs
+    records, errs = amend6_records(plan, ids)
+    if errs:
+        return None, errs
+    if manifest is not None:
+        want = build_amend6_manifest(records)
+        for k in ("format", "amendment", "base_count", "new_count", "cumulative_count"):
+            if manifest.get(k) != want[k]:
+                errs.append(f"amendment manifest {k}: {manifest.get(k)!r}, expected {want[k]!r}")
+        mf = manifest.get("features") or []
+        if [f.get("id") for f in mf] != [r["id"] for r in records]:
+            errs.append(f"amendment manifest records are not {a['first']}..{a['last']} in order")
+        else:
+            for m, r in zip(mf, records):
+                if canon(m) != canon(r):
+                    diff = sorted(k for k in set(m) | set(r) if canon(m.get(k)) != canon(r.get(k)))
+                    errs.append(f"{r['id']} differs from the amendment manifest ({', '.join(diff)})")
+        if errs:
+            return None, errs
+    before = [canon(f) for f in d["features"]]
+    blocks = {k: canon(v) for k, v in d.items() if k != "features"}
+    out = copy.deepcopy(d)
+    out["features"] = out["features"] + copy.deepcopy(records)
+    out["round6_amendments"] = list(out.get("round6_amendments") or []) + [{
+        "name": a["name"], "date": a["date"], "ids": f"{a['first']}..{a['last']}", "count": len(records),
+        "provenance": a["provenance"], "base_revision": base_rev, "base_count": a["base_count"],
+        "base_records_sha256": hashlib.sha256(canon(d["features"]).encode("utf-8")).hexdigest(),
+        "manifest": a["manifest"], "plan": ROUND6["plan"], "id_map": ROUND6["id_map"]}]
+    errs += [f"validator: {e}" for e in validate(out)]
+    errs += [f"{f['id']}: prior record would change" for f, b in zip(out["features"], before) if canon(f) != b]
+    errs += [f"{k}: would change" for k, v in blocks.items() if canon(out.get(k)) != v]
+    return (None, errs) if errs else (out, [])
+
+
+def cmd_amend_round6(a) -> int:
+    man_path = Path(a.manifest) if a.manifest else ROOT / ROUND6_AMENDMENT["manifest"]
+    plan = parse_spec()
+    if a.write_manifest or a.check_manifest:
+        records, errs = amend6_records(plan, [_mg(i) for i in range(1, ROUND6_AMENDMENT["base_count"] + 1)])
+        for e in errs:
+            print("REFUSED", e)
+        if errs:
+            return 1
+        text = json.dumps(build_amend6_manifest(records), indent=2) + "\n"
+        if a.write_manifest:
+            man_path.parent.mkdir(parents=True, exist_ok=True)
+            man_path.write_text(text, encoding="utf-8", newline="\n")
+            print(f"wrote {man_path} ({len(records)} records)")
+            return 0
+        try:
+            cur = json.loads(man_path.read_text(encoding="utf-8"))
+        except (OSError, ValueError) as e:
+            print(f"STALE {man_path}: unreadable ({e})")
+            return 1
+        if canon(cur) != canon(json.loads(text)):
+            print(f"STALE {man_path} differs from the plan; run `ledger.py amend-round6 --write-manifest`")
+            return 1
+        print(f"amendment manifest up to date ({len(records)} records)")
+        return 0
+    try:
+        manifest = json.loads(man_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as e:
+        print(f"REFUSED amendment manifest {man_path} unreadable ({e})")
+        print("amend refused (1 problem(s)); nothing written")
+        return 1
+    rc, rev = git("rev-parse", "HEAD")
+    out, errs = plan_amend6(load(), plan, manifest, rev if rc == 0 and rev else "HEAD")
+    if errs:
+        for e in errs:
+            print("REFUSED", e)
+        print(f"amend refused ({len(errs)} problem(s)); nothing written")
+        return 1
+    am = ROUND6_AMENDMENT
+    span = f"{am['first']}..{am['last']}"
+    if a.dry_run:
+        print(f"dry run: would append {len(ROUND6_AMENDMENTS)} records ({span}) as Round 6 amendment {am['name']}; "
+              "validator: 0 errors; nothing written")
+        return 0
+    save(out)
+    print(f"amended round 6: {len(ROUND6_AMENDMENTS)} records appended pending ({span}, amendment {am['name']}); "
+          f"{am['base_count']} prior records unchanged")
+    print("next: python -I scripts/feature_evidence.py; python scripts/ledger.py owner-review --write; "
+          "python -I scripts/round6_migration_check.py check")
+    return 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -1253,6 +1433,10 @@ def main() -> int:
     g.add_argument("--check-manifest", action="store_true"); p.set_defaults(fn=cmd_extend)
     p = sub.add_parser("amend-round4", help="MG-611: append one Round 4 owner amendment as a pending record (lead only)")
     p.add_argument("id"); p.add_argument("--dry-run", action="store_true"); p.set_defaults(fn=cmd_amend_round4)
+    p = sub.add_parser("amend-round6", help="Round 6 amendment rp178: append MG-828..MG-835 as pending records (lead only)")
+    p.add_argument("--dry-run", action="store_true"); p.add_argument("--manifest", default=None)
+    g = p.add_mutually_exclusive_group(); g.add_argument("--write-manifest", action="store_true")
+    g.add_argument("--check-manifest", action="store_true"); p.set_defaults(fn=cmd_amend_round6)
     p = sub.add_parser("owner-review", help="MG-146 owner-review report (print, --write or --check)")
     g = p.add_mutually_exclusive_group(); g.add_argument("--write", action="store_true"); g.add_argument("--check", action="store_true")
     p.set_defaults(fn=cmd_owner_review)

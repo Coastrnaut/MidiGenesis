@@ -1,0 +1,14 @@
+MGL 1
+COMPOSITION "MG-658 lead rule"
+KEY D_MINOR
+TEMPO 96
+METER 4/4
+SECTION V1 8 BARS { TYPE VERSE; HARMONY loop_v }
+SECTION C1 8 BARS { TYPE CHORUS; HARMONY loop_c }
+HARMONY loop_v { Dm | Bb | F | C }
+HARMONY loop_c { Bb | C | Dm | Dm }
+TRACK BASS { ENGINE bass_root_fifth; ROLE BASS; REGISTER D2..D3 }
+TRACK LEAD { ENGINE motif_interval_contraction; ROLE LEAD; REGISTER D4..D6 }
+TRACK HOOK { ENGINE contour_arch; ROLE LEAD; REGISTER D4..D6; IN C1 { ENGINE phrase_sentence } }
+TRACK SEARCH { ENGINE search_cadence_target; ROLE LEAD; REGISTER D4..D6 }
+TRACK STR { ENGINE motif_inversion_answer; ROLE STRINGS; REGISTER D3..D5 }

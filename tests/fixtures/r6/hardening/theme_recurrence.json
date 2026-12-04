@@ -1,0 +1,742 @@
+{
+  "schema": "mg.r6.known_answers/1",
+  "family": "theme_recurrence",
+  "cases": [
+    {
+      "name": "unknown_no_motifs",
+      "derivation": "No recorded motif (the notes carry an id that no motif records): unknown.",
+      "sections": [
+        {
+          "label": "A",
+          "startBar": 0,
+          "bars": 1
+        },
+        {
+          "label": "B",
+          "startBar": 1,
+          "bars": 1
+        },
+        {
+          "label": "C",
+          "startBar": 2,
+          "bars": 1
+        },
+        {
+          "label": "D",
+          "startBar": 3,
+          "bars": 1
+        }
+      ],
+      "motifs": [],
+      "tracks": [
+        {
+          "name": "lead",
+          "role": "lead",
+          "channel": 0,
+          "notes": [
+            [
+              0,
+              480,
+              60,
+              90,
+              "M1"
+            ],
+            [
+              480,
+              480,
+              62,
+              90,
+              "M1"
+            ],
+            [
+              960,
+              480,
+              64,
+              90,
+              "M1"
+            ]
+          ]
+        }
+      ],
+      "expect": {
+        "longform.theme_recurrence": {
+          "unknown": "no motif or sections"
+        }
+      }
+    },
+    {
+      "name": "unknown_no_sections",
+      "derivation": "A recorded motif with tagged notes but no section: unknown.",
+      "motifs": [
+        "M1"
+      ],
+      "tracks": [
+        {
+          "name": "lead",
+          "role": "lead",
+          "channel": 0,
+          "notes": [
+            [
+              0,
+              480,
+              60,
+              90,
+              "M1"
+            ],
+            [
+              480,
+              480,
+              62,
+              90,
+              "M1"
+            ],
+            [
+              960,
+              480,
+              64,
+              90,
+              "M1"
+            ]
+          ]
+        }
+      ],
+      "expect": {
+        "longform.theme_recurrence": {
+          "unknown": "no motif or sections"
+        }
+      }
+    },
+    {
+      "name": "unknown_no_tagged_note",
+      "derivation": "Recorded motif M1 and four sections, but no note tagged with a recorded motif (one phrase is tagged X, which no motif records): unknown, never 0.",
+      "sections": [
+        {
+          "label": "A",
+          "startBar": 0,
+          "bars": 1
+        },
+        {
+          "label": "B",
+          "startBar": 1,
+          "bars": 1
+        },
+        {
+          "label": "C",
+          "startBar": 2,
+          "bars": 1
+        },
+        {
+          "label": "D",
+          "startBar": 3,
+          "bars": 1
+        }
+      ],
+      "motifs": [
+        "M1"
+      ],
+      "tracks": [
+        {
+          "name": "lead",
+          "role": "lead",
+          "channel": 0,
+          "notes": [
+            [
+              0,
+              480,
+              60,
+              90,
+              ""
+            ],
+            [
+              480,
+              480,
+              62,
+              90,
+              ""
+            ],
+            [
+              960,
+              480,
+              64,
+              90,
+              ""
+            ],
+            [
+              1920,
+              480,
+              60,
+              90,
+              "X"
+            ],
+            [
+              2400,
+              480,
+              62,
+              90,
+              "X"
+            ],
+            [
+              2880,
+              480,
+              64,
+              90,
+              "X"
+            ]
+          ]
+        }
+      ],
+      "expect": {
+        "longform.theme_recurrence": {
+          "unknown": "no notes tagged with a motif"
+        }
+      }
+    },
+    {
+      "name": "no_recurrence",
+      "derivation": "Four one-bar sections; M1 only in section A, untagged pad notes in B to D: 1 of 4 = 0.25.",
+      "sections": [
+        {
+          "label": "A",
+          "startBar": 0,
+          "bars": 1
+        },
+        {
+          "label": "B",
+          "startBar": 1,
+          "bars": 1
+        },
+        {
+          "label": "C",
+          "startBar": 2,
+          "bars": 1
+        },
+        {
+          "label": "D",
+          "startBar": 3,
+          "bars": 1
+        }
+      ],
+      "motifs": [
+        "M1"
+      ],
+      "tracks": [
+        {
+          "name": "lead",
+          "role": "lead",
+          "channel": 0,
+          "notes": [
+            [
+              0,
+              480,
+              60,
+              90,
+              "M1"
+            ],
+            [
+              480,
+              480,
+              62,
+              90,
+              "M1"
+            ],
+            [
+              960,
+              480,
+              64,
+              90,
+              "M1"
+            ]
+          ]
+        },
+        {
+          "name": "pad",
+          "role": "pad",
+          "channel": 1,
+          "notes": [
+            [
+              1920,
+              1920,
+              48,
+              70
+            ],
+            [
+              3840,
+              1920,
+              48,
+              70
+            ],
+            [
+              5760,
+              1920,
+              48,
+              70
+            ]
+          ]
+        }
+      ],
+      "expect": {
+        "longform.theme_recurrence": {
+          "raw": 0.25,
+          "explanation": "theme M1 present in 1 of 4 sections"
+        }
+      }
+    },
+    {
+      "name": "exact_recurrence",
+      "derivation": "M1 at the same pitches in all four sections: 4 of 4 = 1.0.",
+      "sections": [
+        {
+          "label": "A",
+          "startBar": 0,
+          "bars": 1
+        },
+        {
+          "label": "B",
+          "startBar": 1,
+          "bars": 1
+        },
+        {
+          "label": "C",
+          "startBar": 2,
+          "bars": 1
+        },
+        {
+          "label": "D",
+          "startBar": 3,
+          "bars": 1
+        }
+      ],
+      "motifs": [
+        "M1"
+      ],
+      "tracks": [
+        {
+          "name": "lead",
+          "role": "lead",
+          "channel": 0,
+          "notes": [
+            [
+              0,
+              480,
+              60,
+              90,
+              "M1"
+            ],
+            [
+              480,
+              480,
+              62,
+              90,
+              "M1"
+            ],
+            [
+              960,
+              480,
+              64,
+              90,
+              "M1"
+            ],
+            [
+              1920,
+              480,
+              60,
+              90,
+              "M1"
+            ],
+            [
+              2400,
+              480,
+              62,
+              90,
+              "M1"
+            ],
+            [
+              2880,
+              480,
+              64,
+              90,
+              "M1"
+            ],
+            [
+              3840,
+              480,
+              60,
+              90,
+              "M1"
+            ],
+            [
+              4320,
+              480,
+              62,
+              90,
+              "M1"
+            ],
+            [
+              4800,
+              480,
+              64,
+              90,
+              "M1"
+            ],
+            [
+              5760,
+              480,
+              60,
+              90,
+              "M1"
+            ],
+            [
+              6240,
+              480,
+              62,
+              90,
+              "M1"
+            ],
+            [
+              6720,
+              480,
+              64,
+              90,
+              "M1"
+            ]
+          ]
+        }
+      ],
+      "expect": {
+        "longform.theme_recurrence": {
+          "raw": 1.0,
+          "explanation": "theme M1 present in 4 of 4 sections"
+        }
+      }
+    },
+    {
+      "name": "transposed_recurrence",
+      "derivation": "M1 in section A, transposed up 5 semitones (still tagged M1) in sections C and D; section B untagged: 3 of 4 = 0.75.",
+      "sections": [
+        {
+          "label": "A",
+          "startBar": 0,
+          "bars": 1
+        },
+        {
+          "label": "B",
+          "startBar": 1,
+          "bars": 1
+        },
+        {
+          "label": "C",
+          "startBar": 2,
+          "bars": 1
+        },
+        {
+          "label": "D",
+          "startBar": 3,
+          "bars": 1
+        }
+      ],
+      "motifs": [
+        "M1"
+      ],
+      "tracks": [
+        {
+          "name": "lead",
+          "role": "lead",
+          "channel": 0,
+          "notes": [
+            [
+              0,
+              480,
+              60,
+              90,
+              "M1"
+            ],
+            [
+              480,
+              480,
+              62,
+              90,
+              "M1"
+            ],
+            [
+              960,
+              480,
+              64,
+              90,
+              "M1"
+            ],
+            [
+              1920,
+              480,
+              60,
+              90,
+              ""
+            ],
+            [
+              2400,
+              480,
+              62,
+              90,
+              ""
+            ],
+            [
+              2880,
+              480,
+              64,
+              90,
+              ""
+            ],
+            [
+              3840,
+              480,
+              65,
+              90,
+              "M1"
+            ],
+            [
+              4320,
+              480,
+              67,
+              90,
+              "M1"
+            ],
+            [
+              4800,
+              480,
+              69,
+              90,
+              "M1"
+            ],
+            [
+              5760,
+              480,
+              65,
+              90,
+              "M1"
+            ],
+            [
+              6240,
+              480,
+              67,
+              90,
+              "M1"
+            ],
+            [
+              6720,
+              480,
+              69,
+              90,
+              "M1"
+            ]
+          ]
+        }
+      ],
+      "expect": {
+        "longform.theme_recurrence": {
+          "raw": 0.75,
+          "explanation": "theme M1 present in 3 of 4 sections"
+        }
+      }
+    },
+    {
+      "name": "tie_first_recorded",
+      "derivation": "M1 (recorded first) in sections A and B, M2 in C and D: a tie at 2 sections each; the first recorded motif M1 is the main theme: 2 of 4 = 0.5 naming M1.",
+      "sections": [
+        {
+          "label": "A",
+          "startBar": 0,
+          "bars": 1
+        },
+        {
+          "label": "B",
+          "startBar": 1,
+          "bars": 1
+        },
+        {
+          "label": "C",
+          "startBar": 2,
+          "bars": 1
+        },
+        {
+          "label": "D",
+          "startBar": 3,
+          "bars": 1
+        }
+      ],
+      "motifs": [
+        "M1",
+        "M2"
+      ],
+      "tracks": [
+        {
+          "name": "lead",
+          "role": "lead",
+          "channel": 0,
+          "notes": [
+            [
+              0,
+              480,
+              60,
+              90,
+              "M1"
+            ],
+            [
+              480,
+              480,
+              62,
+              90,
+              "M1"
+            ],
+            [
+              960,
+              480,
+              64,
+              90,
+              "M1"
+            ],
+            [
+              1920,
+              480,
+              60,
+              90,
+              "M1"
+            ],
+            [
+              2400,
+              480,
+              62,
+              90,
+              "M1"
+            ],
+            [
+              2880,
+              480,
+              64,
+              90,
+              "M1"
+            ],
+            [
+              3840,
+              480,
+              60,
+              90,
+              "M2"
+            ],
+            [
+              4320,
+              480,
+              62,
+              90,
+              "M2"
+            ],
+            [
+              4800,
+              480,
+              64,
+              90,
+              "M2"
+            ],
+            [
+              5760,
+              480,
+              60,
+              90,
+              "M2"
+            ],
+            [
+              6240,
+              480,
+              62,
+              90,
+              "M2"
+            ],
+            [
+              6720,
+              480,
+              64,
+              90,
+              "M2"
+            ]
+          ]
+        }
+      ],
+      "expect": {
+        "longform.theme_recurrence": {
+          "raw": 0.5,
+          "explanation": "theme M1 present in 2 of 4 sections"
+        }
+      }
+    },
+    {
+      "name": "boundary_onset",
+      "derivation": "One M1 note at tick 0 (section A) and one at tick 3840, the first tick of section C: section B ends before 3840, so that note counts only in C: 2 of 4 = 0.5 (counting it in B too would give 0.75).",
+      "sections": [
+        {
+          "label": "A",
+          "startBar": 0,
+          "bars": 1
+        },
+        {
+          "label": "B",
+          "startBar": 1,
+          "bars": 1
+        },
+        {
+          "label": "C",
+          "startBar": 2,
+          "bars": 1
+        },
+        {
+          "label": "D",
+          "startBar": 3,
+          "bars": 1
+        }
+      ],
+      "motifs": [
+        "M1"
+      ],
+      "tracks": [
+        {
+          "name": "lead",
+          "role": "lead",
+          "channel": 0,
+          "notes": [
+            [
+              0,
+              480,
+              60,
+              90,
+              "M1"
+            ],
+            [
+              3840,
+              480,
+              60,
+              90,
+              "M1"
+            ],
+            [
+              1920,
+              480,
+              55,
+              80,
+              ""
+            ],
+            [
+              5760,
+              480,
+              55,
+              80,
+              ""
+            ]
+          ]
+        }
+      ],
+      "expect": {
+        "longform.theme_recurrence": {
+          "raw": 0.5,
+          "explanation": "theme M1 present in 2 of 4 sections"
+        }
+      }
+    }
+  ]
+}

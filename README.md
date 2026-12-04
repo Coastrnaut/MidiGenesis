@@ -50,13 +50,13 @@ AI generation and choose an explicitly allowlisted HTTPS provider such as the Cl
 
 **Research preview**, version 0.1.0, native Windows x64. **No release has been published: distribution is on hold**
 (owner decision OD-4); nothing is tagged or uploaded. The latest declared round in
-[`.autonomy/ledger.json`](.autonomy/ledger.json) is <!--status:round-->Round 6 (the Paper v2 evidence pack, MG-644..MG-827,
+[`.autonomy/ledger.json`](.autonomy/ledger.json) is <!--status:round-->Round 6 (the Paper v2 evidence pack, MG-644..MG-835,
 [Round 6 plan](docs/lab/engineering/autocreator.md), entries in
 [round6-plan.md](docs/lab/engineering/rounds/round6/round6-plan.md)); the ledger holds
-<!--status:records-->827 cumulative records: 136 Round 1, 165 Round 2, 280 Round 3 (Studio 2.0,
+<!--status:records-->835 cumulative records: 136 Round 1, 165 Round 2, 280 Round 3 (Studio 2.0,
 [archived plan](docs/lab/engineering/rounds/archive/autocreator-round3.md)), 30 Round 4 (the AI-first studio: 29 plan
 features and the owner amendment MG-611), 32 Round 5 ([Round 5 plan](docs/lab/engineering/rounds/round5/round5-plan.md))
-and 184 Round 6. Rounds 2 to 5 are implemented and gated and Round 6 is active; two Round 1 records
+and 192 Round 6 (184 planned plus 8 end-user fixes MG-828..MG-835 from the RP-178 audit). Rounds 2 to 5 are implemented and gated and Round 6 is active; two Round 1 records
 are blocked (MG-010 withdrawn by the owner, MG-135 the release candidate on hold). Every feature with its tests and
 evidence is listed in [feature evidence](docs/lab/engineering/reports/feature-evidence.md), the owner's open decisions in the
 [owner review](docs/lab/engineering/rounds/round2/owner-review.md), the per-area engineering verdict in the
