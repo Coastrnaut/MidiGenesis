@@ -207,3 +207,7 @@ tests/r6/gate_workflow/               # compare_manifests.cmake, manifest_equal_
   failed) but has no dedicated test; producing an unwritable path portably in a test is not reliable.
 - Analyze D1 (MEDIUM, documented): the constitution names Debug and Release builds per gate; the owner's 2026-12-04
   decision moved Debug to CI only, and this feature keeps that step list (Clarification Q1).
+- Converge (LOW): gate.cmake also has a `commands` action (dry listing of the command each step records; used by
+  governance.r6_gate_workflow_manifest_equal); the copy-back of a resumed run that exists only in the invoking
+  checkout (recreated gate worktree) mirrors run-gates.ps1 but has no dedicated test.
+- Full Release suite: governance.r6_premerge_freshness failed once under -j 8 load and passes alone (not touched here).
