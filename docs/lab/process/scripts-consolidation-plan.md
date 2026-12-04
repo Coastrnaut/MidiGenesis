@@ -18,6 +18,12 @@ So the target is **C++ and CMake, not Python**:
   otherwise, (c) code that a third-party host runs in Python (the Ableton Live Remote Script), and (d) the upstream
   Spec Kit scripts under `.specify/`, which are vendored and not ours to rewrite.
 - PowerShell is removed, except where the plan says why it cannot be.
+- **Portable (owner, 2026-12-04):** the build tooling must not use Windows APIs, so it can move to Linux later. New
+  checks and tools are standard C++20 plus CMake and CTest only: no `windows.h`, COM, .NET or Win32 calls. Running
+  programs, timeouts, logs and hashes are done by CMake (`execute_process`, `file(SHA256)`) and CTest (`TIMEOUT`,
+  fixtures), which behave the same on Linux. Operating-system-specific code is allowed only in owner tools that are
+  not part of the build or CTest. This covers the tooling only: the product itself stays Windows-only under the
+  CLAUDE.md hard rule (DPAPI, Credential Manager, WinMM, MSVC presets); a Linux product build is a separate decision.
 
 An earlier version of this plan proposed Python entry points (`dev.py`, `release.py`). That version is withdrawn.
 
@@ -42,7 +48,7 @@ and the C++ tool programs under `tests/tools/` (about 40) built the same way.
 
 | Need | Today | Target |
 |---|---|---|
-| Configure, build, test | presets plus hand-typed `cmd //c start /belownormal ...` lines | presets only; a `gate` workflow preset (`cmake --workflow --preset gate`) runs configure, Release build, Release tests, core configure, core build and core tests in order |
+| Configure, build, test | presets plus hand-typed `cmd //c start /belownormal ...` lines | presets only (job limits through `CMAKE_BUILD_PARALLEL_LEVEL` or a job pool instead of `start /belownormal`); a `gate` workflow preset (`cmake --workflow --preset gate`) runs configure, Release build, Release tests, core configure, core build and core tests in order |
 | Repository and docs checks (78) | one Python file each | one Qt-free C++ program, `mg_repo_check`, with one subcommand per check (`mg_repo_check docs-links`, `mg_repo_check qt-free-core`, ...), each registered with `add_test` under the same CTest name |
 | Independent oracles (`tests/oracles/`) | Python, deliberately separate from the product code | C++ oracles that do **not** link `mg_core` or share its sources, so they stay independent (see "Independence" below) |
 | Test harnesses (`tests/**/*.py`) | Python drivers around checks and tools | CTest properties (`WILL_FAIL`, `PASS_REGULAR_EXPRESSION`, fixtures) or `cmake -P` drivers; negative tests become fixture files plus an expected-failure test |
@@ -50,10 +56,10 @@ and the C++ tool programs under `tests/tools/` (about 40) built the same way.
 | Build slots | `agent_slot.ps1` | `cmake -P cmake/agent_slot.cmake` (git worktree and configure through `execute_process`) |
 | Install-time Qt attribution page | `qt_attribution.py` called by `install(CODE)` | `cmake -P` script or a small C++ tool run by `install(CODE)`; no Python needed to package |
 | Package, SBOM, offline probe, readiness | Python release tools | subcommands of `mg_ledger` or a `mg_release` program; the package check becomes a CTest test on the install tree |
-| Timing, perf gate, campaign, repro, preflight | `.ps1` | CTest tests with `TIMEOUT` and `cmake -P` drivers; CPU sampling through the Win32 API in a C++ helper where needed |
-| DAW import runners | `.ps1` driving REAPER and Ableton windows | a C++ owner tool using the Win32 API (`EnumWindows`, `PostMessageW`); the REAPER Lua script and the Ableton Remote Script stay, because those hosts run them |
-| MusicXML XSD validation | `validate_musicxml.ps1` (MSXML/.NET) | C++ through MSXML6 COM (`IXMLDOMSchemaCollection`), which the PowerShell version already uses underneath |
-| Clean-VM check | `owner/hyperv-clean-vm.ps1` (Hyper-V module, PowerShell Direct) | stays PowerShell: the Hyper-V management API is a PowerShell module, and a C++ port would only call PowerShell. Owner-only, never in CTest |
+| Timing, perf gate, campaign, repro, preflight | `.ps1` | CTest tests with `TIMEOUT` and `cmake -P` drivers; wall-clock timing from CTest and `std::chrono`; host CPU-load sampling is dropped from the build tools (an owner tool may keep it behind a platform guard) |
+| DAW import runners | `.ps1` driving REAPER and Ableton windows | owner tools outside the build. REAPER: `reaper -nosplash -new <script>` with the Lua script quitting REAPER itself when done, so no window handling is needed (REAPER also runs on Linux). Ableton: the Remote Script stays Python because Live runs it; Live has no Linux version |
+| MusicXML XSD validation | `validate_musicxml.ps1` (MSXML/.NET) | C++ against libxml2 (MIT), found with `find_package(LibXml2)` and never downloaded; when it is not installed the test is skipped with a stated reason (`SKIP_RETURN_CODE`). The license and provenance go into docs/licenses. No MSXML or .NET |
+| Clean-VM check | `owner/hyperv-clean-vm.ps1` (Hyper-V module, PowerShell Direct) | stays PowerShell: the Hyper-V management API is a PowerShell module, and a C++ port would only call PowerShell. Owner-only, never in CTest. The GPU-console and remote-desktop owner check is likewise Windows-specific: keep it as an owner tool behind a platform guard or drop it |
 | Round 3-5 migration audits and R1/R2 frozen-history checks (about 5,300 lines) | Python CTest bodies | retire with their tests (owner decision), or keep their last recorded result as evidence; do not port |
 | One-off measurements with no callers | `register_layout_measure.py`, `source_register_replay.py` | move to `docs/lab/eng-support/tools/` (experiments may stay Python) |
 
@@ -73,10 +79,10 @@ the C++ oracle is a separate target that does not link `mg_core`, include its he
 Each step keeps every test name and passes the full Release suite before the next. Steps 2-5 can run in parallel
 slots on disjoint files.
 
-1. **Workflow presets.** Add the `gate` workflow preset and below-normal build settings; switch CLAUDE.md, briefs and
+1. **Workflow presets.** Add the `gate` workflow preset and job-limit settings; switch CLAUDE.md, briefs and
    guides to `cmake --workflow --preset gate`. `run-gates.ps1` becomes a wrapper around the workflow while the
    manifest step is ported.
-2. **`mg_repo_check`.** A Qt-free C++ program in `tools/` with a shared helper layer (repo root discovery, file walk,
+2. **`mg_repo_check`.** A Qt-free, portable C++20 program in `tools/` with a shared helper layer (repo root discovery, file walk,
    Markdown link and table parsing, JSON). Port the checks in batches of about ten, one CMake file per batch, each
    keeping its CTest name. Delete each Python file in the same commit as its replacement.
 3. **`mg_ledger`.** Port `ledger.py` (1,264 lines) first, with a differential test that runs both on copies of the
@@ -87,7 +93,10 @@ slots on disjoint files.
 6. **Release and owner tools.** Qt attribution, package check, SBOM, MusicXML XSD, DAW runners and owner checks.
 7. **Retire** the round 3-5 migration audits and frozen-history checks after the owner agrees, and move the two
    no-caller scripts to docs/lab.
-8. **Close.** `git ls-files '*.py' '*.ps1'` outside `docs/lab/` and `.specify/` lists only the Ableton Remote Script
+8. **Portability guard.** A governance test checks that `mg_repo_check`, `mg_ledger`, the oracles and the `cmake/*.cmake`
+   tool scripts include no `windows.h`, `objbase.h` or `comdef.h`, call no `cmd`/`powershell`, and use no Windows-only
+   CMake commands; owner tools are listed as the only exceptions.
+9. **Close.** `git ls-files '*.py' '*.ps1'` outside `docs/lab/` and `.specify/` lists only the Ableton Remote Script
    and `hyperv-clean-vm.ps1`; a governance test keeps it that way.
 
 ## Size
