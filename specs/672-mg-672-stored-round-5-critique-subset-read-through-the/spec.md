@@ -18,7 +18,9 @@ through the R6-220 recorded-plan corpus loader (MG-664) and its source census; t
 critiques through that loader and freezes them as a manifest. It spends 0 USD, contacts no provider and copies no
 raw transcript.
 
-The feature informs paper reasons C04-R3 and C06-R4 as a data foundation (inventory.md); it moves no claim reason.
+The feature informs paper reasons C04-R3 and C06-R4 as a data foundation (docs/lab/round6/inventory.md, Pillar P3
+rows C04 R3 and C06 R4); it moves no claim reason. Traceability: ledger record MG-672 (R6 id R6-160, predecessors
+MG-644 bootstrap and MG-664 corpus loader); consumer: E48 via R6-164 (MG-804).
 "Critique" here means an LLM text that judges a song plan against a stated list of measured facts and proposes
 changes (the MG-642 real-song stages S5a "First critique" and S5b "Final critique as an MGL diff"). "Census row"
 means a record identity yielded by the corpus loader together with its source id as listed in the committed R6-220
@@ -56,7 +58,8 @@ and requires it to equal the committed manifest, and checks every item's facts, 
 2. **Given** the committed manifest, **When** its item count is read, **Then** it states n equal to the number of
    listed items and notes that the small n is reported as is (no padding, no synthesised items).
 3. **Given** the committed manifest, **When** each item's cited fact ids are compared with its fact list, **Then**
-   every cited id occurs in the fact list given to that critique.
+   every cited id either occurs in the fact list given to that critique or is listed in the item's unmatched ids
+   (kept as recorded, never dropped or corrected).
 
 ---
 
@@ -119,7 +122,9 @@ The lead relies on the governance test to fail when the subset is not trustworth
   paths and file hashes come from the loader; no other reader of recorded evidence is added.
 - **FR-002**: The subset MUST contain every stored critique text that has the fact list it was given: each finding of
   MG-642 S5a and each change of MG-642 S5b, each with the S4 guard facts (ids F1..Fn in S4 order) that the critic was
-  given, plus any other critique the census lists.
+  given, plus any other critique the census lists. MG-375 result files and wire logs, MG-286 cells and calls, the
+  MG-201 client session and run metadata hold no stored critique text (only counts, usage, status, metrics and the
+  `critique_stop` code); they are not selected and are listed under FR-005.
 - **FR-003**: Each item MUST record: item id, census row (record identity and source id), stage key and title, index
   within the stage, source path, source sha256, item sha256, a pointer to the item inside the source, the full fact
   list (id, text, flagged), the fact source path and sha256, the cited fact ids, any cited id absent from the fact list,

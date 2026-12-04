@@ -112,7 +112,11 @@ evidence directory: every evidence path it opens is a `file` value of a loader r
      `redaction_note`, `provider_calls` 0, `usd` 0.
 2. CLI: `python -I tests/r6/critique/stored/stored_subset.py write|check` (exit 0 ok, 1 differs or invalid, 2 refused).
 3. `validate(manifest, corpus)` returns a list of problems: empty facts, missing/different source or item hash,
-   record id not yielded by the loader, source not in the committed census, cited ids, n mismatch, census hash.
+   record id not yielded by the loader, source not in the committed census, cited ids, n mismatch, census hash, and
+   coverage: every MG-642 stage record and every census source is either selected or in `not_selected` with a
+   non-empty reason.
+   Traceability of acceptance scenarios to test checks: US1-1 regeneration equality and per-item fields; US1-2 n;
+   US1-3 cited ids; US2-1/US2-2 coverage; US3-1..3 planted copies; US3-4 network scan with planted import.
 4. Test: committed == regenerated; validate() empty; negative self-tests on deep copies (empty facts, wrong source
    hash, missing hash, unknown record id); network scan of `stored_subset.py` (AST imports: no `socket`, `http`,
    `urllib`, `ssl`, `requests`, `asyncio`, `subprocess`) with a planted copy that imports `urllib.request` failing;
