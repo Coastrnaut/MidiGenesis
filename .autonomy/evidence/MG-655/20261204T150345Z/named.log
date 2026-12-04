@@ -1,0 +1,40 @@
+UpdateCTestConfiguration  from :C:/GIT/MidiGenesis/.claude/worktrees/slot-6/DartConfiguration.tcl
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-6/build/windows-msvc
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 63
+    Start 63: core.r6_section_lock_notes
+
+63: Test command: C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\windows-msvc\Release\mg_core_tests.exe "r6_section_lock_notes_check"
+63: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/slot-6/build/windows-msvc/tests
+63: Environment variables: 
+63:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+63: Environment variable modifications: 
+63:  PATH=path_list_prepend:C:/Qt/6.11.1/msvc2022_64/bin
+63: Test timeout computed to be: 600
+test 64
+    Start 64: core.r6_declared_scope
+
+64: Test command: C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\windows-msvc\Release\mg_core_tests.exe "r6_declared_scope_check"
+64: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/slot-6/build/windows-msvc/tests
+64: Environment variables: 
+64:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+64: Environment variable modifications: 
+64:  PATH=path_list_prepend:C:/Qt/6.11.1/msvc2022_64/bin
+64: Test timeout computed to be: 600
+64: r6_declared_scope_check: OK
+63: r6_section_lock_notes_check: OK
+1/2 Test #64: core.r6_declared_scope ...........   Passed    0.02 sec
+2/2 Test #63: core.r6_section_lock_notes .......   Passed    0.09 sec
+
+The following tests passed:
+	core.r6_declared_scope
+	core.r6_section_lock_notes
+
+100% tests passed out of 2
+
+Total Test time (real) =   0.28 sec
