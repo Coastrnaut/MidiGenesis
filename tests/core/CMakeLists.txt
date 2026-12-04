@@ -197,6 +197,16 @@ target_link_libraries(r6_energy_response_check PRIVATE mg_core)
 mg_apply_flags(r6_energy_response_check)
 add_test(NAME core.r6_energy_response COMMAND mg_core_tests r6_energy_response_check)
 set_tests_properties(core.r6_energy_response PROPERTIES PASS_REGULAR_EXPRESSION "r6_energy_response_check: OK")
+# MG-661 (R6-049): Qt-free human-referenced style bands (frozen file equals the built-in table, planted refusals in the
+# fixed order, lookups, diagnosis) and soft genre ranges (style-metric and band targets soft, JSON soft flags).
+foreach(_r6 IN ITEMS style_bands genre_soft_ranges)
+    mg_test_program(mg_core_tests r6_${_r6}_check core_standalone/r6_${_r6}_check.cpp)
+    target_link_libraries(r6_${_r6}_check PRIVATE mg_core)
+    target_compile_definitions(r6_${_r6}_check PRIVATE MG_FIXTURE_DIR="${MG_FIXTURE_DIR}" MG_DOCS_DIR="${PROJECT_SOURCE_DIR}/docs")
+    mg_apply_flags(r6_${_r6}_check)
+    add_test(NAME core.r6_${_r6} COMMAND mg_core_tests r6_${_r6}_check)
+    set_tests_properties(core.r6_${_r6} PROPERTIES PASS_REGULAR_EXPRESSION "r6_${_r6}_check: OK")
+endforeach()
 # MG-064 fix (research RP-164 X8): the prompt compiler reads the stated key of all 30 MG-286 tuning prompts (spelled and
 # hyphenated accidentals, bare tonic after "in" = major), refuses false positives, announces the default key, and keeps
 # every key the Round 1 grammar read.
