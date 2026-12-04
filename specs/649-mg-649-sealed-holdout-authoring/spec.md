@@ -8,6 +8,15 @@
 
 **Input**: User description: "MG-649 (R6-245) Sealed holdout authoring. Why: theme T31 (Recorded LLM plans); enables the experiments of theme T31. Who: the engineering lead, feature agents and the research lead. Behaviour: the round has one set of LLM-written units that no instrument or entry was tuned on (M9), and its authoring is a feature with an owner, not a lead step."
 
+## Clarifications
+
+### Session 2026-12-04
+
+- Q: Who writes the set? → A: A fresh feature agent with no instrument access; the lead only spawns it with the preamble, this section and the MGL documentation.
+- Q: Where are the files? → A: In {main}/out/r6-holdout/ of the main checkout (preamble P1); only their hashes and the brief-target schema are committed.
+- Q: Why before batch 5? → A: So the set exists, sealed, before the runner and the instruments are written.
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound connections, 0 USD.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A sealed, verifiable holdout set exists before the instruments (Priority: P1)
@@ -116,6 +125,6 @@ The engineering lead needs an authoring record naming the model id, the date and
 ## Assumptions
 
 - MGL validity of the 12 songs is not checked here (no native build); R6-235 checks it at unseal.
-- The authoring agent writes from the MGL documentation (`docs/mgl/README.md`, `docs/mgl/mgl-1.schema.json`, `docs/samples/*.mgl`) only.
+- The authoring agent is a fresh feature agent spawned by the lead with only the preamble, the R6-245 section and the MGL documentation; it has no instrument access and writes from the MGL documentation (`docs/mgl/README.md`, `docs/mgl/mgl-1.schema.json`, `docs/samples/*.mgl`) only.
 - The holdout files are not reproduced in the repository, the evidence or any report; only their hashes are.
 - Dependencies: R6-001 (id map); consumers R6-004 (lists the hash file and uses the schema) and R6-235 (unseals after R6-230).
