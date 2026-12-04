@@ -67,3 +67,7 @@ MVP = US1 (verified merge, directness fix); then the note (US2); logging and pol
 ## Phase 10: Convergence (review-round5-C13)
 
 - [X] T026 Annotate RT2-05 ('merged as a direct (audio) link') as superseded by review-round4-C13 (see RT2-09; Zhang now indirect) with a wording_log entry per review-round5-C13 issue 10 (partial)
+
+## Phase 11: Convergence (RP-150 T014 OpenAlex rerun)
+
+- [X] T027 Record the OpenAlex single-work identity (2026-12-04) for the R2 red-team merges checked on DataCite only (FMD W4405300913, Zhang et al. W7168773872, Gui et al. W4392902957), add the Yang and Lerch OpenAlex ID, record cache_file/source_url for the Yang and Lerch, MusPy and McKay links (hash recomputed) per FR-005 identity rule and redteam-C13 openalex_rerun_t014 (partial)

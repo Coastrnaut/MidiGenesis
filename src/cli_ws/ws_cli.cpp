@@ -20,6 +20,9 @@
 #include "midigenesis/midi/smf.h"
 #include "midigenesis/composer/album.h"
 #include "midigenesis/composer/album_metrics.h"
+#include "midigenesis/generators/genre_profiles.h"
+#include "midigenesis/orchestration/full_song_workflow.h"
+#include "midigenesis/theory/theory.h"
 #include "midigenesis/workspace/album_store.h"
 #include "midigenesis/workspace/commands.h"
 #include "midigenesis/workspace/health.h"
@@ -107,6 +110,8 @@ int usage(std::ostream& o) {
          "  midigenesis_ws library rebuild|list|resolve|opened|forget ... --index FILE   (see docs/guides/workspace-cli.md)\n"
          "  midigenesis_ws health DIR [--min-free-mb N] [--json]\n"
          "  midigenesis_ws album show|set|add-track|sequence|check|history|export DIR ...   (MG-629; `album` alone lists the options)\n"
+         "  midigenesis_ws compose DIR [--preset ID] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] [--title TEXT] [--rounds 0..3]\n"
+         "                 [--min-free-mb N] [--json]   (full song + critique/revision rounds offline, as draft branches; main unchanged)\n"
          "exit codes: 0 ok, 2 usage, 3 I/O, 4 parse, 5 validation, 6 export, 7 refused (in use, stale, locked, read-only, busy, existing target)\n";
     return kExitUsage;
 }
@@ -1287,6 +1292,101 @@ int cmdAlbum(Ctx& c, const std::vector<std::string>& args) {
 }
 
 // ---------------- command (shared contract) ----------------
+// ---------------- compose (research mismatch item 12) ----------------
+// The MG-375 full-song workflow (offline variant: deterministic engines, no provider) and its MG-374 critique/revision
+// rounds as a product verb. Every stage and every kept revision round is a candidate on its own draft branch; main is
+// never written: the person reviews the final draft (export --branch) and approves it in the studio.
+int cmdCompose(Ctx& c, const Args& a) {
+    if (a.positional.size() != 1) return usage(c.err);
+    for (const auto& [k, v] : a.opts)
+        if (k != "preset" && k != "seed" && k != "tempo" && k != "key" && k != "form" && k != "title" && k != "rounds" && k != "min-free-mb" &&
+            k != "json")
+            return refuse(c, {"ws.cli.usage", "compose does not take --" + k}, kExitUsage);
+    orch::FullSongOptions o;
+    o.variant = orch::WorkflowVariant::Offline;  // no provider: the product route is offline only
+    o.workers = 1;
+    gen::ComposeRequest req = orch::referenceStudyRequest();
+    const bool custom = a.has("preset") || a.has("seed") || a.has("tempo") || a.has("key") || a.has("form") || a.has("title");
+    try {
+        if (a.has("preset")) {
+            req.preset = a.get("preset");
+            if (!gen::findPreset(req.preset)) return refuse(c, {"ws.cli.usage", "unknown preset '" + req.preset + "' (see: midigenesis presets)"}, kExitUsage);
+            req.roles.clear();
+            req.tempo.reset();
+            req.key.reset();
+            if (auto gp = gen::findGenreProfile(req.preset)) {
+                const auto pr = gen::profileRequest(gp.value(), req.seed);
+                req.meterNumerator = pr.meterNumerator;
+                req.meterDenominator = pr.meterDenominator;
+            } else {
+                req.meterNumerator = 4;
+                req.meterDenominator = 4;
+            }
+        }
+        if (a.has("seed")) req.seed = std::stoull(a.get("seed"));
+        if (a.has("tempo")) {
+            const double t = std::stod(a.get("tempo"));
+            if (!(t >= 20 && t <= 400)) return refuse(c, {"ws.cli.usage", "--tempo must lie in 20..400 BPM"}, kExitUsage);
+            req.tempo = t;
+        }
+        if (a.has("key")) {
+            const std::string k = a.get("key");
+            const auto colon = k.find(':');
+            auto tonic = theory::pitchClassFromName(k.substr(0, colon));
+            if (!tonic.ok()) return refuse(c, {"ws.cli.usage", "--key must be NOTE[:scale], e.g. D:minor"}, kExitUsage);
+            req.key = KeySignature{tonic.value(), colon == std::string::npos ? "major" : k.substr(colon + 1)};
+        }
+        if (a.has("form")) req.form = a.get("form");
+        if (a.has("title")) req.title = a.get("title");
+        if (a.has("rounds")) o.critiqueRounds = std::stoi(a.get("rounds"));
+    } catch (const std::exception&) {
+        return refuse(c, {"ws.cli.usage", "--seed, --tempo and --rounds take numbers"}, kExitUsage);
+    }
+    if (o.critiqueRounds < 0 || o.critiqueRounds > orch::kMaxWorkflowCritiqueRounds)
+        return refuse(c, {"ws.cli.usage", "--rounds must lie in 0..3"}, kExitUsage);
+    if (custom) o.request = req;
+    const std::string dir = a.positional[0];
+    auto opened = openForWrite(dir);
+    if (!opened.ok()) return refuse(c, opened.error());
+    auto g = guardedStore(*opened->store, dir, a);
+    if (!g.ok()) return refuse(c, g.error(), kExitUsage);
+    auto guard = std::move(g).take();
+    if (auto refusal = guard->recheck(guardIntegrity(*opened->store)); !refusal.ok()) return refuse(c, refusal.error());
+    auto svc = WorkspaceService::open(*guard);
+    if (!svc.ok()) return refuse(c, svc.error());
+    auto mainBefore = svc->snapshot("main");
+    if (!mainBefore.ok()) return refuse(c, mainBefore.error());
+    auto r = orch::runFullSongWorkflow(svc.value(), o);
+    if (!r.ok()) return refuse(c, r.error(), r.error().code.rfind("orch.fullsong.", 0) == 0 ? kExitValidation : -1);
+    auto mainAfter = svc->snapshot("main");
+    const bool mainUnchanged = mainAfter.ok() && mainAfter->revision.id == mainBefore->revision.id;
+    const auto& rep = r.value();
+    std::string review = rep.finalBranch, reviewHash = rep.finalHash;
+    for (const auto& st : rep.stages)
+        if (st.name == "review" && !st.draftBranch.empty()) {
+            review = st.draftBranch;
+            reviewHash = st.draftHash;
+        }
+    if (c.json) {
+        Json j = Json::object();
+        j["ok"] = true;
+        j["title"] = rep.title;
+        j["report"] = rep.toJson();
+        j["proposal"] = Json(JsonObject{{"branch", Json(review)}, {"hash", Json(reviewHash)}, {"composed_branch", Json(rep.finalBranch)}});
+        j["main_unchanged"] = mainUnchanged;
+        j["provider_calls"] = rep.calls;
+        j["next"] = "listen with: midigenesis_ws export DIR --branch " + review + " --out FILE.mid; approve the draft in the studio to make it main";
+        c.out << j.dump(1) << "\n";
+    } else {
+        c.out << "composed \"" << rep.title << "\" offline: " << rep.tracks << " tracks, " << rep.bars << " bars, " << rep.notes << " notes in "
+              << rep.stages.size() << " stages (critique stop: " << (rep.critiqueStop.empty() ? std::string("none") : rep.critiqueStop) << ")\n"
+              << "proposal on draft branch " << review << " (" << reviewHash.substr(0, 12) << "); main "
+              << (mainUnchanged ? "unchanged" : "CHANGED") << "; no provider was contacted\n"
+              << "listen: midigenesis_ws export " << dir << " --branch " << review << " --out FILE.mid; approve it in the studio to make it main\n";
+    }
+    return mainUnchanged ? kExitOk : kExitValidation;
+}
+
 bool isWriteCommand(std::string_view name) {
     return name == "branch.create" || name == "change.commit" || name == "revision.restore" || name == "checkpoint.create";
 }
@@ -1389,6 +1489,7 @@ int run(const std::vector<std::string>& args, std::ostream& out, std::ostream& e
         if (sub == "library") return cmdLibrary(c, args);
         if (sub == "health") return cmdHealth(c, a);
         if (sub == "album") return cmdAlbum(c, args);
+        if (sub == "compose") return cmdCompose(c, a);
     } catch (const std::exception& e) {
         return refuse(c, {"ws.cli.internal", std::string("unexpected failure: ") + e.what() + "; nothing further was written"}, kExitIo);
     }

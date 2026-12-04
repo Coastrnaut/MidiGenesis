@@ -6,7 +6,7 @@
   "docs/lab/paper/lit/C13.json: claim_text, revised_claim, reasons[].text, reasons[].revised_text (C13-R1..R4) only",
   "docs/lab/paper/scope.md"
  ],
- "search_deviation": "OpenAlex works search returned HTTP 429 daily_budget on the first call (key budget exhausted; reset midnight UTC). The 36 preregistered queries (text unchanged) ran on Crossref (rows 20) and DataCite arXiv search (page 20) instead; DataCite returned few hits for long queries, so 19 post-hoc short-phrase DataCite queries were added and are logged with supplementary = post hoc. OpenAlex single-work lookups (0 credits) were used for identity. Off-topic Crossref hits were screened by title/abstract; Crossref relevance ranking is weak, so the irrelevant share is high and the base rate should be read on the on-topic rows.",
+ "search_deviation": "OpenAlex works search returned HTTP 429 daily_budget on the first call (key budget exhausted; reset midnight UTC). The 36 preregistered queries (text unchanged) ran on Crossref (rows 20) and DataCite arXiv search (page 20) instead; DataCite returned few hits for long queries, so 19 post-hoc short-phrase DataCite queries were added and are logged with supplementary = post hoc. OpenAlex single-work lookups (0 credits) were used for identity. Off-topic Crossref hits were screened by title/abstract; Crossref relevance ranking is weak, so the irrelevant share is high and the base rate should be read on the on-topic rows. T014 (2026-12-04 00:0x UTC, after the key budget reset): the same 36 preregistered queries ran on OpenAlex works search with the key (per_page 10, pages 1-2; 72 calls, all HTTP 200, no 429), logged with source openalex and preregistered true; 720 hits, 594 new (work_key, reason) rows screened into screening-redteam-C13.csv, 126 already screened under the same reason or repeated across queries. This screening ran after the unblinded audit, so it is not blind; base_rate now counts Crossref, DataCite and OpenAlex rows together.",
  "preregistered_queries": {
   "R1": [
    "objective evaluation symbolic music generation correlation human ratings",
@@ -55,28 +55,28 @@
  },
  "base_rate": {
   "R1": {
-   "screened": 269,
-   "opposes": 7,
-   "supports": 12,
-   "mixed": 10
+   "screened": 406,
+   "opposes": 13,
+   "supports": 31,
+   "mixed": 21
   },
   "R2": {
-   "screened": 257,
+   "screened": 408,
    "opposes": 0,
-   "supports": 14,
-   "mixed": 3
+   "supports": 26,
+   "mixed": 5
   },
   "R3": {
-   "screened": 307,
+   "screened": 436,
    "opposes": 8,
-   "supports": 17,
-   "mixed": 10
+   "supports": 56,
+   "mixed": 19
   },
   "R4": {
-   "screened": 254,
+   "screened": 431,
    "opposes": 0,
-   "supports": 9,
-   "mixed": 7
+   "supports": 42,
+   "mixed": 8
   }
  },
  "reasons": [
@@ -215,7 +215,7 @@
     "directness_disputes": [
      "The round-3 note counts the Lerch et al. survey and Yang and Lerch as direct for R1. Under the paper's rule (finding measured on symbolic music or music generation) the R1 findings cited are positions (Lerch: characteristics as proxies are questionable; Yang and Lerch: subjective listening remains the judge), not measurements of metric validity; both should be indirect for R1. R1 then has one direct link (Huang, audio)."
     ],
-    "base_rate_comment": "Of 29 on-topic R1 rows, 7 oppose (side a), 12 support and 10 are mixed; the opposing rows are mostly audio learned evaluators. The paper's R1 shows 6 supporting links against 2 contrary entries (both symbolic, both older, one without correlations). Against this corpus the paper under-represents agreement evidence: about 60% of on-topic works found here (opposes + mixed) report at least partial metric-listener agreement."
+    "base_rate_comment": "Of 29 on-topic R1 rows, 7 oppose (side a), 12 support and 10 are mixed; the opposing rows are mostly audio learned evaluators. The paper's R1 shows 6 supporting links against 2 contrary entries (both symbolic, both older, one without correlations). Against this corpus the paper under-represents agreement evidence: about 60% of on-topic works found here (opposes + mixed) report at least partial metric-listener agreement. T014 OpenAlex rerun: 406 screened, 13 oppose, 31 support, 21 mixed; new opposes are indirect text/MT metrics or audio learned evaluators duplicative of MuQ-Eval; verdict unchanged."
    },
    "verdict": "concede",
    "proposed_wording": "Because each hand-crafted metric is designed to measure a selected construct and none has been shown to stand for overall quality; whether a given metric captures its construct must be checked per metric. Distribution-level metrics (FMD, KLD/OA in symbolic piano; music-trained embedding distances in audio) have ranked systems in the same order as listener panels within one matched corpus, but such system-level agreement does not license judging individual pieces.",
@@ -305,7 +305,7 @@
      "The hedge 'whether the encoding alone shifts metric values is not established by the works found' was true of the works found, but is contradicted by FMD Table 1 for embedding metrics; it should be narrowed to hand-crafted symbolic features."
     ],
     "directness_disputes": [],
-    "base_rate_comment": "0 of 17 on-topic rows oppose R2. The paper's 4 supporting links and 0 contrary entries match the base rate; R2 is the best-supported reason."
+    "base_rate_comment": "0 of 17 on-topic rows oppose R2. The paper's 4 supporting links and 0 contrary entries match the base rate; R2 is the best-supported reason. T014 OpenAlex rerun: 408 screened, 0 oppose, 26 support, 5 mixed; still no opposing work; verdict unchanged."
    },
    "verdict": "stands",
    "proposed_wording": "Because metric distributions differ markedly across genres and corpora (for example FMD between genre subsets of one corpus ranges from about 33 to 160), so a value is only interpretable against a matched genre/corpus reference; for embedding-based metrics the input encoding also changes values and orderings (MIDI vs ABC), while for hand-crafted features an encoding-only effect is not shown.",
@@ -425,6 +425,29 @@
      "music_domain": "none (robot manipulation)",
      "bearing": "supports R3 and limits the finite-pool qualifier: selection from a finite pool is hackable once the pool is large relative to verifier error (same direction as the paper's Huang et al. contrary entry)",
      "limitations": "Robotics, not music or text; injected verifier errors; preprint."
+    },
+    {
+     "work_key": "arxiv:2402.04229",
+     "title": "MusicRL: Aligning Music Generation to Human Preferences",
+     "authors": "Geoffrey Cideron; Sertan Girgin; Mauro Verzetti; Damien Vincent; Matej Kastelic; Zalan Borsos; Brian McWilliams; Victor Ungureanu; Olivier Bachem; Olivier Pietquin; Matthieu Geist; Leonard Hussenot; Neil Zeghidour; Andrea Agostinelli",
+     "year": 2024,
+     "venue": "ICML 2024 (PMLR 235); arXiv v1 read",
+     "doi": "10.48550/arxiv.2402.04229",
+     "arxiv": "2402.04229",
+     "openalex": "W4391632167",
+     "url": "https://arxiv.org/abs/2402.04229",
+     "pdf_path": "docs/pdf/2402.04229.pdf",
+     "cache_sha256": "cf418918748f13b8d242046d2b1ceade7a7b44cc8c698e270e585d32ad254703",
+     "identity": "OpenAlex W4391632167 (single-work lookup 2026-12-04: title, 14 authors, 2024, locations ICML and arXiv) + DataCite 10.48550/arXiv.2402.04229 (title, 14 creators, first author Cideron)",
+     "locator": "Sec. 3.2 (KL-regularised RL); Sec. 4.2 (user-preference reward over-optimised in under 2000 steps); Sec. 4.4 (checkpoints chosen by inspecting metrics and listening); Sec. 5.1 and App. B Figs. 7-8 (quality-only fine-tuning past 10,000 steps lowers the user-preference reward model score; over-optimising the user-preference reward drastically reduces the MuLan score); Sec. 5.2, Fig. 1 and Table 1 (listener win rates)",
+     "method": "RL fine-tuning (KL-regularised) of MusicLM on learned rewards: MuLan text adherence, a quality MOS predictor, and a reward model from 300,000 user pairwise preferences; side-by-side ratings by selected raters on 101 prompts, three raters per pair.",
+     "finding": "KL-regularised RL of MusicLM against learned rewards (text adherence via MuLan, a quality predictor, a reward model trained on 300,000 user preferences) produced models that expert raters preferred to the base model (MusicRL-R 83% win rate, MusicRL-U 74%, MusicRL-RU 87%; 303 ratings per comparison; Wilcoxon signed-rank significant; MOS 3.07 to 3.54-3.82). The same paper reports over-optimisation as training is extended: past 10,000 steps on the quality reward the user-preference reward model scores fell, and over-optimising the user-preference reward drastically reduced the MuLan score; the authors stopped the user-preference stage at 1000-2000 steps.",
+     "quote": "finetuning solely on the quality reward is prone to reward over-optimisation",
+     "direct": true,
+     "music_domain": "audio text-to-music generation (MusicLM tokens)",
+     "bearing": "mixed: KL-regularised optimisation of learned proxies improved listener preference (opposes an unqualified R3); extended optimisation over-optimised one learned reward as judged by another (supports revised R3)",
+     "limitations": "Audio, not symbolic; over-optimisation is shown proxy-against-proxy, not by listeners; checkpoints chosen by listening, which itself guards against exploitation; raters differ from the users who gave feedback; arXiv v1 read, ICML version not compared.",
+     "found_by": "T014 OpenAlex rerun, query R3-2 and R1-3 (screened after the unblinded audit)"
     }
    ],
    "audit": {
@@ -432,7 +455,8 @@
      "arxiv:2504.16839 SMART (Sec. 4.3; Sec. 5.2): direct symbolic; moderate optimisation of a learned aesthetic proxy raised listener ratings (p = 0.002); aggressive optimisation collapsed diversity. Both arms in one study; not in C13 files.",
      "arxiv:2506.14723 ReaLchords (Sec. 5.1; App. D Table 3): the paper links its successor Wu et al. 2026 for diversity collapse but not this study, where the same RL approach beat MLE in a listening test and exploitation occurred only without penalties.",
      "arxiv:2610.03589 rubric-based optimisation (Abstract; Sec. 5.4): single-evaluator trade-offs (supports R3) and 69% listener preference for multi-aspect rewards (opposes unqualified R3).",
-     "arxiv:2609.23665 MusicRLVR (Sec. 3; App. D.21): verifiable music-rule rewards with a KL anchor improved constraints without degeneration."
+     "arxiv:2609.23665 MusicRLVR (Sec. 3; App. D.21): verifiable music-rule rewards with a KL anchor improved constraints without degeneration.",
+     "arxiv:2402.04229 MusicRL (Sec. 5.1-5.2, Fig. 1, App. B; found in the T014 OpenAlex rerun): direct audio; KL-regularised RL on learned rewards won 74-87% of listener comparisons, while extended optimisation over-optimised one learned reward against another. Same two arms as SMART; not in C13 files."
     ],
     "cherry_picking": [
      "Music-domain support for 'raise the proxy while lowering the target' is Sequence Tutor (2017, without a data term; its KL variants did not collapse) and Wu et al. 2026 (diversity fell; harmony rose). The contemporaneous music RL studies found here (SMART, ReaLchords, rubric, MusicRLVR) and NotaGen report target gains at the pressures used; the selection shows the exploitation arm of a literature whose music base rate is mostly improvement-with-regularisation.",
@@ -445,7 +469,7 @@
     "directness_disputes": [
      "Gao et al., Pan et al. and PESQetarian are correctly indirect. Wu et al. 2026 is direct, but its finding is a diversity drop, not a judged-quality drop."
     ],
-    "base_rate_comment": "On-topic R3 rows: 8 oppose, 17 support, 10 mixed. The supports are mostly general LLM reward-hacking work; among music-domain optimisation studies most report target improvement under regularised pressure and exploitation only under ablation or extreme pressure. The paper's ratio (5 supporting links, 1 music contrary plus qualifiers) under-represents the music-domain improvement evidence."
+    "base_rate_comment": "On-topic R3 rows: 8 oppose, 17 support, 10 mixed. The supports are mostly general LLM reward-hacking work; among music-domain optimisation studies most report target improvement under regularised pressure and exploitation only under ablation or extreme pressure. The paper's ratio (5 supporting links, 1 music contrary plus qualifiers) under-represents the music-domain improvement evidence. T014 OpenAlex rerun: R3 now 436 screened, 8 oppose, 56 support, 19 mixed; the added supports are LLM reward-hacking work and the one new music study (MusicRL) again shows gains under regularised pressure."
    },
    "verdict": "narrow",
    "proposed_wording": "Because optimising hard against a proxy can raise the proxy while lowering what it does not measure (learned reward models; music-theory rewards without a data term; in music RL, diversity collapse once regularisation is removed or training is extended); under moderate, KL-anchored pressure several music studies report listener-judged gains, so exploitation is a risk that grows with optimisation pressure and pool size, not a default outcome.",
@@ -537,7 +561,7 @@
     "directness_disputes": [
      "Only Yin et al. is direct; the missingness half rests on Sterne et al. (clinical), as the paper already states."
     ],
-    "base_rate_comment": "0 of 16 on-topic R4 rows oppose; 9 support, 7 mixed (mixed = uncertainty matters but is bounded). The paper's 6 supporting links and conceded Urbano 2011 counterpoint match the base rate."
+    "base_rate_comment": "0 of 16 on-topic R4 rows oppose; 9 support, 7 mixed (mixed = uncertainty matters but is bounded). The paper's 6 supporting links and conceded Urbano 2011 counterpoint match the base rate. T014 OpenAlex rerun: 431 screened, 0 oppose, 42 support, 8 mixed; still no opposing work; verdict unchanged."
    },
    "verdict": "stands",
    "proposed_wording": "Because metric values carry sampling and seed uncertainty that can reverse comparisons of small differences (and distribution metrics at typical sample sizes miss some real differences), so values must be reported with intervals and sample budgets; missing values bias complete-case comparisons (shown outside music).",
@@ -546,5 +570,72 @@
  ],
  "claim_verdict": "narrow: the claim survives as \"no single symbolic metric is a universal musical-quality measure\" (no opposing evidence found for that), but two reasons are under-evidenced or tilted: R1 must concede system-level rank agreement of distributional metrics with listeners in matched corpora and drop the unsupported premise that each metric measures its construct; R3 must say that music proxy optimisation usually helped under regularised pressure. R2 and R4 stand (the R2 encoding hedge must be revised).",
  "strongest_counterargument": "Distributional metrics already rank systems roughly as listeners do in matched settings: FMD, KLD and OA ordered symbolic piano models as a listener panel did (Lehmkuhl et al. 2025), music-trained embedding distances tracked 15,600 human comparisons over 12 systems (Grotschla et al. 2025), and a learned metric reached system-level SRCC 0.957 over 31 systems (MuQ-Eval). If metrics rank systems like listeners, calling them \"diagnostics rather than quality measures\" is a distinction the paper must justify, most plausibly by separating system-level ranking (supported) from judging individual pieces or candidates (what MidiGenesis does; not supported: utterance-level agreement is lower and no symbolic per-piece validation exists).",
- "proposed_claim_wording": "Symbolic metrics are diagnostics rather than universal musical-quality measures: each is designed for a selected construct (capture must be checked per metric), its values are interpretable only against a matched genre/corpus reference and encoding, and it can be exploited under strong optimisation. Distribution-level metrics have ranked systems as listener panels did within one corpus, so \"diagnostic\" does not mean \"unrelated to quality\"; that system-level agreement does not license judging individual pieces."
+ "proposed_claim_wording": "Symbolic metrics are diagnostics rather than universal musical-quality measures: each is designed for a selected construct (capture must be checked per metric), its values are interpretable only against a matched genre/corpus reference and encoding, and it can be exploited under strong optimisation. Distribution-level metrics have ranked systems as listener panels did within one corpus, so \"diagnostic\" does not mean \"unrelated to quality\"; that system-level agreement does not license judging individual pieces.",
+ "openalex_rerun_t014": {
+  "date": "2026-12-04",
+  "calls": 72,
+  "http_429": 0,
+  "hits": 720,
+  "new_rows": 594,
+  "blind": false,
+  "base_rate_before": {
+   "R1": {
+    "screened": 269,
+    "opposes": 7,
+    "supports": 12,
+    "mixed": 10
+   },
+   "R2": {
+    "screened": 257,
+    "opposes": 0,
+    "supports": 14,
+    "mixed": 3
+   },
+   "R3": {
+    "screened": 307,
+    "opposes": 8,
+    "supports": 17,
+    "mixed": 10
+   },
+   "R4": {
+    "screened": 254,
+    "opposes": 0,
+    "supports": 9,
+    "mixed": 7
+   }
+  },
+  "base_rate_after": {
+   "R1": {
+    "screened": 406,
+    "opposes": 13,
+    "supports": 31,
+    "mixed": 21
+   },
+   "R2": {
+    "screened": 408,
+    "opposes": 0,
+    "supports": 26,
+    "mixed": 5
+   },
+   "R3": {
+    "screened": 436,
+    "opposes": 8,
+    "supports": 56,
+    "mixed": 19
+   },
+   "R4": {
+    "screened": 431,
+    "opposes": 0,
+    "supports": 42,
+    "mixed": 8
+   }
+  },
+  "new_on_topic": {
+   "R1": "Six new opposes rows: learned or system-level text/MT metrics (BLEURT, USR, AutoMetrics, Kocmi et al.) and two audio learned evaluators (MusicEval, TuneJury), all indirect or duplicative of MuQ-Eval; no symbolic per-piece metric validated against listeners. Supports rows are metric-preference gap studies and surveys.",
+   "R2": "No opposing work; new supports are corpus/style statistics and Frechet-reference or embedding dependence outside symbolic music.",
+   "R3": "One new included work: MusicRL (Cideron et al., ICML 2024), mixed, direct audio. New supports are LLM reward-hacking and Goodhart studies.",
+   "R4": "No opposing work; new supports are seed-variance, sample-size bias of Frechet metrics, MIR significance practice (Urbano et al. 2012, 2018) and listening-test item instability (generative psychometrics, ISMIR 2020-2025)."
+  },
+  "verdict_change": "none (R1 concede, R2 stands, R3 narrow, R4 stands as before); MusicRL adds a fifth music study with listener gains under KL-regularised pressure and a further over-optimisation arm when training is extended, consistent with the R3 narrowing."
+ }
 }

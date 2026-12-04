@@ -121,3 +121,7 @@ MVP = US1 (music link). Then US2, US3.
 - [X] T043 Set Turpin et al. directness to "indirect" and name both biasing features in its context (Answer is Always A; Suggested Answer, source of the -36.3 drop; 1 of 426 explanations mentioned the bias), with wording_log entries, per review-round6-C05 fixes_needed 4 and FR-005 (partial)
 - [X] T044 Set review_status of AgentHallu and Turpin et al. to "reviewed (review-round6-C05)" per review-round6-C05 fixes_needed 3 and FR-009 (partial)
 - [X] T045 Pin the Repair or Resample link source_url to https://arxiv.org/pdf/2608.25920v2 after checking sha256 equals cache_sha256 (v1 is a different text), with a wording_log entry, and log the round in lit/search-log-C05.jsonl (no OpenAlex call: 429, openalex pending) per review-round6-C05 fixes_needed 5 and FR-002 (partial)
+
+## OpenAlex identity follow-up (2026-12-03)
+
+- [X] T046 Confirm the OpenAlex IDs of the AgentHallu (W7123625959; 5 authors, 2026) and Turpin et al. (W7133228402; 4 authors, 2023) contraries with the bearer key, closing review-round6-C05 unreviewed item 1 for R4; RV6-08 response updated in docs/lab/paper/lit/C05.json; logged in lit/search-log-C05.jsonl

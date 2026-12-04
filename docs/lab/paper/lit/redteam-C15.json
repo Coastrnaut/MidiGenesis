@@ -7,7 +7,7 @@
   "docs/lab/paper/scope.md",
   "docs/lab/paper/ledger.json RP-152 title and acceptance"
  ],
- "search_conditions": "OpenAlex refused every call (HTTP 429 daily_budget); no funds added, so openalex fields are null. Preregistered queries ran on Crossref (Europe PMC added for four R4 queries) with DataCite as a second stream; supplementary queries were preregistered in a still-blind spec amendment and run on Crossref. Ranking was poor, so most screened rows are off-topic.",
+ "search_conditions": "OpenAlex refused every call (HTTP 429 daily_budget); no funds added, so openalex fields are null. Preregistered queries ran on Crossref (Europe PMC added for four R4 queries) with DataCite as a second stream; supplementary queries were preregistered in a still-blind spec amendment and run on Crossref. Ranking was poor, so most screened rows are off-topic. Identity follow-up 2026-12-03 (T014): OpenAlex was reachable with the authenticated key, so every included item now carries its OpenAlex work ID (DOI lookup; arXiv-only items via the DataCite arXiv DOI 10.48550/arxiv.<id> inside OpenAlex); the search counts above are unchanged.",
  "preregistered_queries": {
   "R1": [
    "chord conditioned melody generation evaluation",
@@ -148,7 +148,7 @@
      "venue": "ICASSP 2023",
      "doi": "10.1109/icassp49357.2023.10096398",
      "arxiv": "2202.08423",
-     "openalex": null,
+     "openalex": "W4372270196",
      "url": "https://arxiv.org/abs/2202.08423",
      "pdf_path": "docs/pdf/arxiv-2202.08423.pdf",
      "cache_sha256": "7b12377d689e215d9f6faec08aab5d38a07295edb4da3b7cef43ed29481e06a7",
@@ -159,7 +159,8 @@
      "direct": true,
      "music_domain": true,
      "bearing": "Direct generation evidence that raising a chord-relative measure beyond a moderate setting lowers rated quality: chord-tone measures are controllable but non-monotone in merit, so they need target bands, not maxima.",
-     "limitations": "Single system, Bach-chorale style, small listener pool from one school, automatic chord labels; per-h averages without a reported test for the decline."
+     "limitations": "Single system, Bach-chorale style, small listener pool from one school, automatic chord labels; per-h averages without a reported test for the decline.",
+     "openalex_note": "resolved 2026-12-03 with the authenticated key via OpenAlex works/doi:10.1109/icassp49357.2023.10096398: title exact, 2023, first author Shangda Wu"
     },
     {
      "work_key": "ji2023-survey",
@@ -169,7 +170,7 @@
      "venue": "ACM Computing Surveys 56(1)",
      "doi": "10.1145/3597493",
      "arxiv": "2011.06801",
-     "openalex": null,
+     "openalex": "W4377140494",
      "url": "https://doi.org/10.1145/3597493",
      "pdf_path": "docs/pdf/arxiv-2011.06801.pdf",
      "cache_sha256": "bd53bf430ab30923dad1c8983d64ef8e9297fbb8ef66af33e7dfabf5d4f48767",
@@ -180,7 +181,8 @@
      "direct": true,
      "music_domain": true,
      "bearing": "Field-level statement that measures of the kind C15 makes controllable are not validated proxies for quality; supports the no-quality stance and rules out any reading of 'improve'.",
-     "limitations": "Narrative, not systematic; no pooled numbers; preprint text may differ from the journal version."
+     "limitations": "Narrative, not systematic; no pooled numbers; preprint text may differ from the journal version.",
+     "openalex_note": "resolved 2026-12-03 with the authenticated key via OpenAlex works/doi:10.1145/3597493: title exact, 2023, first author Shulei Ji; arXiv preprint is a separate OpenAlex work W3099378280"
     },
     {
      "work_key": "lehmkuhl2025-piano",
@@ -190,7 +192,7 @@
      "venue": "NeurIPS 2025 Workshop on AI for Music (arXiv)",
      "doi": null,
      "arxiv": "2511.07268",
-     "openalex": null,
+     "openalex": "W4416159176",
      "url": "https://arxiv.org/abs/2511.07268",
      "pdf_path": "docs/pdf/2511.07268.pdf",
      "cache_sha256": "47fa229c1619efe2da7a493be41ecbaa6603f4d493f51b8283208dbaf50b4054",
@@ -201,7 +203,8 @@
      "direct": true,
      "music_domain": true,
      "bearing": "Recent direct evidence that objective symbolic metrics are partial proxies; C15 measures should be called guards.",
-     "limitations": "Only 5 listening participants; workshop paper; piano only; not chord-relative measures specifically."
+     "limitations": "Only 5 listening participants; workshop paper; piano only; not chord-relative measures specifically.",
+     "openalex_note": "resolved 2026-12-03 with the authenticated key via OpenAlex works/doi:10.48550/arxiv.2511.07268: title exact, 2025, first author Jonathan Lehmkuhl; DataCite 10.48550/arxiv.2511.07268 confirms (title exact, 2025, 6 creators)"
     }
    ],
    "audit": {
@@ -238,7 +241,7 @@
      "venue": "IEEE Transactions on Multimedia 25:3495-3508",
      "doi": "10.1109/tmm.2022.3161851",
      "arxiv": "2111.04093",
-     "openalex": null,
+     "openalex": "W3213549365",
      "url": "https://arxiv.org/abs/2111.04093",
      "pdf_path": "docs/pdf/arxiv-2111.04093.pdf",
      "cache_sha256": "4862b01ca8826cf418e9b1e1d7a14c77f88f60374f63f22561e27430f0d92c2a",
@@ -249,7 +252,8 @@
      "direct": true,
      "music_domain": true,
      "bearing": "Explicit theme conditioning raises recurrence, but recurrence is not development, and the gap to human pieces on the authors' own theme metrics stays large.",
-     "limitations": "One dataset (pop piano); short training context limits long-range development; the paper already cites this work."
+     "limitations": "One dataset (pop piano); short training context limits long-range development; the paper already cites this work.",
+     "openalex_note": "resolved 2026-12-03 with the authenticated key via OpenAlex works/doi:10.1109/tmm.2022.3161851: title exact, 2022, first author Yi-Jen Shih; OpenAlex year 2022 vs recorded 2023 (online-first vs issue year; record kept)"
     },
     {
      "work_key": "wang2025-motif",
@@ -259,7 +263,7 @@
      "venue": "TISMIR 8(1):353-371",
      "doi": "10.5334/tismir.250",
      "arxiv": null,
-     "openalex": null,
+     "openalex": "W4414334851",
      "url": "https://doi.org/10.5334/tismir.250",
      "pdf_path": "docs/pdf/tismir250-motif-discovery.pdf",
      "cache_sha256": "654b585c8bd8b501627bd62959d4ce77be3cf5aa8a944ff32e2b58b5cabd8295",
@@ -270,7 +274,8 @@
      "direct": true,
      "music_domain": true,
      "bearing": "Recovering transformed motif occurrences without a known template is unreliable on symbolic polyphony in 2025, so 'transformed-pattern occurrences' are measurable only with large error unless the planned template is known.",
-     "limitations": "Discovery without templates is harder than verifying a known planned motif, which is MidiGenesis's case; classical piano corpora."
+     "limitations": "Discovery without templates is harder than verifying a known planned motif, which is MidiGenesis's case; classical piano corpora.",
+     "openalex_note": "resolved 2026-12-03 with the authenticated key via OpenAlex works/doi:10.5334/tismir.250: title exact, 2025, first author Jun-You Wang"
     },
     {
      "work_key": "huang2018-musictransformer",
@@ -280,7 +285,7 @@
      "venue": "ICLR 2019 (arXiv 1809.04281)",
      "doi": null,
      "arxiv": "1809.04281",
-     "openalex": null,
+     "openalex": "W4300936792",
      "url": "https://arxiv.org/abs/1809.04281",
      "pdf_path": "docs/pdf/arxiv-1809.04281.pdf",
      "cache_sha256": "8e72d2b3a2453d6060a1aa92af05aa9b9db27d70acf6f3c5058567a4b6528155",
@@ -291,7 +296,8 @@
      "direct": true,
      "music_domain": true,
      "bearing": "Implicit learned structure can produce motif recurrence and variation; explicit plans are one route, not the only one, so C15 must not imply necessity.",
-     "limitations": "Qualitative motif analysis of selected samples; recurrence not quantified; preference not structure-specific."
+     "limitations": "Qualitative motif analysis of selected samples; recurrence not quantified; preference not structure-specific.",
+     "openalex_note": "resolved 2026-12-03 with the authenticated key via OpenAlex works/doi:10.48550/arxiv.1809.04281: title exact, 2018, first author Cheng-Zhi Anna Huang; DataCite 10.48550/arxiv.1809.04281 confirms (title exact, 2018, 10 creators)"
     }
    ],
    "audit": {
@@ -328,7 +334,7 @@
      "venue": "NeurIPS 2023 pp. 72888-72903",
      "doi": "10.52202/075280-3187",
      "arxiv": "2310.10226",
-     "openalex": null,
+     "openalex": "W7133219057",
      "url": "https://arxiv.org/abs/2310.10226",
      "pdf_path": "docs/pdf/arxiv-2310.10226.pdf",
      "cache_sha256": "d6db8d8907603b4f409668be9aa762748eff3c824b9e43e02d40f049837dbded",
@@ -339,7 +345,8 @@
      "direct": false,
      "music_domain": false,
      "bearing": "Unconstrained generators can fail by over-repeating as well as by lacking structure; raw repetition counts conflate loops with form, so C15-R3 measures must separate the two.",
-     "limitations": "Text, not music; indirect for a music claim."
+     "limitations": "Text, not music; indirect for a music claim.",
+     "openalex_note": "resolved 2026-12-03 with the authenticated key via OpenAlex works/doi:10.52202/075280-3187: title exact, 2023, first author Huayang Li"
     },
     {
      "work_key": "huang2018-musictransformer",
@@ -349,7 +356,7 @@
      "venue": "ICLR 2019 (arXiv 1809.04281)",
      "doi": null,
      "arxiv": "1809.04281",
-     "openalex": null,
+     "openalex": "W4300936792",
      "url": "https://arxiv.org/abs/1809.04281",
      "pdf_path": "docs/pdf/arxiv-1809.04281.pdf",
      "cache_sha256": "8e72d2b3a2453d6060a1aa92af05aa9b9db27d70acf6f3c5058567a4b6528155",
@@ -360,7 +367,8 @@
      "direct": true,
      "music_domain": true,
      "bearing": "Implicit learned structure can produce motif recurrence and variation; explicit plans are one route, not the only one, so C15 must not imply necessity.",
-     "limitations": "Qualitative motif analysis of selected samples; recurrence not quantified; preference not structure-specific."
+     "limitations": "Qualitative motif analysis of selected samples; recurrence not quantified; preference not structure-specific.",
+     "openalex_note": "resolved 2026-12-03 with the authenticated key via OpenAlex works/doi:10.48550/arxiv.1809.04281: title exact, 2018, first author Cheng-Zhi Anna Huang; DataCite 10.48550/arxiv.1809.04281 confirms (title exact, 2018, 10 creators)"
     },
     {
      "work_key": "chen2019-structure",
@@ -370,7 +378,7 @@
      "venue": "MMRP 2019 pp. 77-84",
      "doi": "10.1109/mmrp.2019.00022",
      "arxiv": "1811.08380",
-     "openalex": null,
+     "openalex": "W2901139351",
      "url": "https://arxiv.org/abs/1811.08380",
      "pdf_path": "docs/pdf/arxiv-1811.08380.pdf",
      "cache_sha256": "004a66ce6b259f641548be1e0ca3bf778507f0e9b2bb9353c7f42903a424d6dc",
@@ -381,7 +389,8 @@
      "direct": true,
      "music_domain": true,
      "bearing": "Supports C15 (explicit structure and chord context help); recorded so the red team does not overstate the opposition.",
-     "limitations": "Small study, 2019 architectures, mostly likelihood-based measures."
+     "limitations": "Small study, 2019 architectures, mostly likelihood-based measures.",
+     "openalex_note": "resolved 2026-12-03 with the authenticated key via OpenAlex works/doi:10.1109/mmrp.2019.00022: title exact, 2019, first author Ke Chen"
     },
     {
      "work_key": "popescu2021-boundary",
@@ -391,7 +400,7 @@
      "venue": "Scientific Reports 11",
      "doi": "10.1038/s41598-021-82629-y",
      "arxiv": null,
-     "openalex": null,
+     "openalex": "W3128059078",
      "url": "https://doi.org/10.1038/s41598-021-82629-y",
      "pdf_path": "docs/pdf/scirep-s41598-021-82629-y.pdf",
      "cache_sha256": "121e02ee2549cf2f612f9d2f9c2c738a0177873fa8c6223fb068a259dda4a72f",
@@ -402,7 +411,8 @@
      "direct": false,
      "music_domain": true,
      "bearing": "Supports the measurability and perceptual relevance of phrase/section structure (C15-R3); counted on the support side.",
-     "limitations": "Audio perception study, not symbolic generation; one style."
+     "limitations": "Audio perception study, not symbolic generation; one style.",
+     "openalex_note": "resolved 2026-12-03 with the authenticated key via OpenAlex works/doi:10.1038/s41598-021-82629-y: title exact, 2021, first author Tudor Popescu"
     }
    ],
    "audit": {
@@ -439,7 +449,7 @@
      "venue": "PLOS One 20(6):e0323964",
      "doi": "10.1371/journal.pone.0323964",
      "arxiv": null,
-     "openalex": null,
+     "openalex": "W4411055731",
      "url": "https://doi.org/10.1371/journal.pone.0323964",
      "pdf_path": "docs/pdf/plos-pone.0323964.pdf",
      "cache_sha256": "256bd7e165be3c4e6ed84cfb9268211f53371cf499e2082ae6d29d1c0082189a",
@@ -450,7 +460,8 @@
      "direct": false,
      "music_domain": false,
      "bearing": "Pitch separation is one cue that timbre can override; score-computed separation alone does not determine perceived segregation.",
-     "limitations": "Synthetic non-musical stimuli; indirect."
+     "limitations": "Synthetic non-musical stimuli; indirect.",
+     "openalex_note": "resolved 2026-12-03 with the authenticated key via OpenAlex works/doi:10.1371/journal.pone.0323964: title exact, 2025, first author Geng-Yan Jhang"
     },
     {
      "work_key": "disbergen2018-streams",
@@ -460,7 +471,7 @@
      "venue": "Frontiers in Neuroscience 12:121",
      "doi": "10.3389/fnins.2018.00121",
      "arxiv": null,
-     "openalex": null,
+     "openalex": "W2790828778",
      "url": "https://doi.org/10.3389/fnins.2018.00121",
      "pdf_path": "docs/pdf/disbergen2018-fnins-streams.pdf",
      "cache_sha256": "b1f204f95386c054f1e878bedcfc85c10d183bf0e1d491eb4646854edccec932",
@@ -471,7 +482,8 @@
      "direct": false,
      "music_domain": true,
      "bearing": "Perceived part segregation in polyphony depends on attention and timbre as well as pitch layout; registral constraints are a partial lever, especially under single-timbre MIDI playback.",
-     "limitations": "Audio perception, small samples, synthetic two-voice music; does not manipulate pitch separation itself."
+     "limitations": "Audio perception, small samples, synthetic two-voice music; does not manipulate pitch separation itself.",
+     "openalex_note": "resolved 2026-12-03 with the authenticated key via OpenAlex works/doi:10.3389/fnins.2018.00121: title exact, 2018, first author Niels R. Disbergen"
     }
    ],
    "audit": {

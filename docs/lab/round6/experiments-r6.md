@@ -4,79 +4,71 @@ Research proposal. Engineering runs each entry as the Round 6 feature named in i
 
 ## Conventions (binding for every entry)
 
-- Freeze rule: the entry text is committed and its sha256 recorded in the run manifest before the first run; the R6-002 runner refuses a run whose registered hash differs; every later change is a logged deviation in `deviations.md`, reported with the result.
-- Alpha 0.05 two-sided. One primary metric per experiment; secondaries are Holm-corrected within the entry; where an entry has several primary contrasts it says so and Holm-corrects across them.
-- Proportions: Wilson 95% intervals. Medians and differences: percentile bootstrap, 10,000 resamples, seed 20261203. Units are fixed before the run and resampled as clusters where items share a song or brief.
-- Deterministic experiments are censuses of frozen sets: any single mismatch falsifies; count and Wilson interval of the identity rate are reported.
+- Freeze rule: each entry is frozen by its entry sha256 = sha256 of the UTF-8 text from the entry's `## Exx` line up to, not including, the next line starting with `## `, with trailing newlines removed. The registered hash is the one in the Index below (and in the feature's prompt); the R6-002 runner recomputes it and refuses a run whose entry hash differs; every later change is a logged deviation in `deviations.md` of the entry's result directory, reported with the result.
+- Evidence weight (lead decision D2, review 3): `contrast` (a registered inferential comparison between arms, or against a registered null or baseline, on sampled units, with exactly one directional p for the primary; with a claim family it may move the claim reasons listed in its `moves` field, without a family it moves nothing); `census` (descriptive counts and proportions over a frozen set; no interval, no p, never moves a claim reason); `check` (pass or fail of an invariant against a threshold frozen before the run (a verification census); reported as a check, never moves a claim reason); `by_construction` (the result follows from how the instrument or the input is built (for example a planted transform it is designed to find); reported as a check, never moves a claim reason); `reanalysis` (re-analysis of units already analysed before Round 6 (for example X8's 183 recorded plans and the 30 tuning prompts); descriptive, no family, never moves a claim reason). A claim reason counts as newly backed in the Paper v2 evidence pack only through a `contrast` entry with a claim family that lists the reason in its `moves` field and whose support predicate holds on the Holm-adjusted p; census, check, by_construction and reanalysis entries are reported as descriptions or checks and never move a claim.
+- Statistics contract (machine-readable, review 3 F4): every entry states `Methods (R6-127 ids)` (the method ids of the R6-127 validated list it uses), `Fallback method` (a validated method id or `descriptive`, used only as a logged deviation when the runner refuses the first method), `Claim family (Holm)` (a claim reason such as C13-R3, never a whole claim), `Claim reasons it may move` and `Support predicate` (one line on the primary, for example `holm_p < 0.05 and effect > 0`). An entry with an inferential primary (weight contrast and a registered test) needs all five; an entry without an inferential p has no family; a contrast entry without a family and every census, check, by_construction or reanalysis entry moves nothing. The family is one of the entry's moves.
+- Alpha 0.05; primaries one-sided in the registered direction; secondaries two-sided unless stated. Power and MDE statements refer to the one-sided primary test. One primary metric and one p per primary; secondaries are Holm-corrected within the entry. Each result file records the raw p of its primary only (and the raw outcome of the support predicate evaluated on it). Holm across a claim family is computed once, in the evidence pack (R6-090), over the preregistered members of the family: Holm's m is the preregistered number of members: a member that ended not_run or not_estimable counts with p = 1 and is named. Any round-level statement (such as at least ten reasons newly backed) uses Holm across all registered primaries (m = the number of registered primaries with a claim family); the per-reason families stay as they are. No recorded result is ever re-evaluated or edited, and the pack reports the adjusted decision beside the raw p.
+- Claim-table rules (the support thresholds and how a reason aggregates the outcomes of several entries) are frozen in the R6-002 runner's frozen file before any registered run; R6-002 precedes every experiment feature.
+- Sampled proportions: Wilson 95% intervals. Medians and differences: percentile bootstrap, 10,000 resamples, seed 20261203. Units are fixed before the run and resampled as clusters where items share a song or brief.
+- Deterministic censuses and checks of frozen sets report counts and proportions without intervals (a census is not a sample); a check states its invariant and frozen threshold (a check on sampled planted cases may set its threshold on an interval bound); census, check, by_construction and reanalysis entries have no family and no p.
+- Exit codes: the R6-061 table only (no new codes; verdicts go in result.outcome).
 - Metrics are diagnostics, not quality judgements. No listening judgements, no human participants, no fabricated listening. Independent fixtures only; no copied music; no artist imitation.
-- Every result states the outcome (support, null or contrary), the estimate with interval and the minimum detectable effect at the achieved n; null and contrary results are reported like supporting ones.
-- Provider arms: deterministic mock arm (pipeline check, never reported as a model result) and replay arm of stored redacted Round 5 responses (R6-106/R6-107), both 0 USD with zero outbound connections; replay evidence covers the recorded model versions, prompts and dates only; cells without a stored response are missing, never synthesised. Every entry with a replay arm is coverage-gated: it states its gate on the E33 replay census (or names the existing dataset it reads, such as the MG-286 cells in E56) and runs its contrast only on exact-bound cells. A paid or live-local arm is an optional extension (not part of pass; needs a new owner cap). No silent provider fallback; no automatic resend of uncertain requests.
-- Outcomes: support, null, contrary, `not_estimable` (the data the primary needs do not exist, for example no stored responses for an arm, or a declared data gate such as the E33 census gate was not met) or `not_run` (the R6-002 runner refused the analysis, for example `not_run: calibration_missing` or `not_run: method_failed`). A not-estimable result is never reported as null or as 'not distinguished': null means the analysis ran on data and found no effect at the stated MDE.
-- Calibration first: every entry with a confirmatory primary (an inferential test, not a census) runs after E40 (R6-127) has reported on the methods it uses; build_proposal.py makes R6-127 a predecessor of each such entry's feature, and the R6-002 runner refuses a confirmatory run when no passing E40 result for its methods is present. A method that fails E40 is named in every result that uses it.
+- Every result states the outcome, the estimate (with interval where the entry samples), the raw p where the primary is inferential and the minimum detectable effect at the achieved n; null and contrary results are reported like supporting ones.
+- LLM evidence: a deterministic mock arm checks the pipeline only and is never reported as a model result. Model evidence comes only from recorded data read through the recorded-plan corpus loader (R6-220: the MG-286 cells, plans and reports and the MG-642 stages) or stored responses, at 0 USD with zero outbound connections; it covers the recorded model versions, prompts and dates only and is labelled with them; a cell without a recording is missing, never synthesised. Units X8 already analysed are `reanalysis`. Pair arms within provider; report intention-to-treat (all cells, failures scored as failures) and per-protocol (accepted only) separately. A paid or live-local arm is an optional extension (not part of pass; needs a new owner cap). No silent provider fallback; no automatic resend of uncertain requests.
+- Outcomes: `support`, `null` (the analysis ran on data and found no effect at the stated MDE), `contrary`, `not_estimable` (the data the primary needs do not exist, for example no recording for an arm or a declared data gate not met; reported with the reason and the coverage table, never as null or 'not distinguished') or `not_run` (the R6-002 runner refused the analysis, for example `not_run: method_not_validated` or `not_run: wrong_build`). support, null, contrary and not_estimable complete the feature; not_run is a blocker naming what is missing.
+- Validated methods first: every entry that lists methods or has an inferential primary runs after the statistics library validation (R6-127) has validated its methods; build_proposal.py makes R6-127 a predecessor of each such entry's feature, and the R6-002 runner refuses a method R6-127 has not validated.
 - Units: n counts distinct cases (briefs, songs, prompts, cells); repeats of a deterministic run are a determinism check reported separately, never extra trials.
-- Run of record: each experiment feature's registered run is the run of record; the evidence-release pipeline re-executes it and reuses outputs by hash when inputs match, and reports any difference as a finding.
+- Two phases, one evidence build (review 3 F1, review 4): every pre-freeze feature that changes a build merges first (the generated predecessor list of R6-230, together with the desktop operator client features); then R6-230 builds once from a detached worktree at the freeze commit into `out/r6-evidence/<commit>/{release,core-release,fp-fast-probe}` and records docs/lab/engineering/rounds/round6/evidence-build.json (per named configuration: preset, extra flags, compiler full version and flags, engine version; fixture-set hash; parser inputs: two prompt-parser branches are explicit pre-freeze inputs: fix/r5-prompt-key-parser (commit 0770f7e8: 30/30 tuning prompts parse a key instead of 18/30, a bare tonic is major unless m or min follows, an unstated key prints the notice 'key not stated; using <key> (default of preset X)'; the MG-286 benchmark stays pinned to PromptKeyGrammar::Round1) is merged into main before the freeze, and fix/r5-prompt-tempo-parser (tempo parsing with an announced default) is either merged into main or excluded; evidence-build.json records `prompt_key_parser_fix: merged` with its merge commit and `prompt_tempo_parser_fix: merged` or `excluded` with the commit checked, and the freeze refuses while either branch is neither merged nor excluded; binary sha256 informational only). Every experiment feature depends on R6-230 and makes its registered run, the run of record, only on those binaries (runner option `--bin-root`, each binary checked with `--version --json`), from a clean committed tree after merging main; the runner refuses any other build (`not_run: wrong_build`); evidence binaries built in a slot are forbidden. Each entry declares the configuration of each arm (`Build configuration per arm`). Mock and dry runs before the freeze are allowed and are never of record. The evidence pack (R6-090) reuses a result when its manifest matches on the reuse key (entry sha256, evidence source commit, preset, compiler full version, seeds, fixture-set hash, the commit of the driving tree, the sha256 of scripts/r6/** and the runner version (never on binary sha256: MSVC binaries embed paths and link timestamps)) and otherwise re-runs the entry on the evidence build; any difference is a finding. E26 reruns every registered entry on that build after all other experiment features.
 - Approvals: no entry waits for a person; every decision a product step would ask for (accepting a plan value, a flagged merge, an order profile) is an explicit flag or field named in the entry and recorded in the manifest.
 - Studio CLI: every run goes through the R6-002 runner, which calls only the studio CLI (R6-061) with JSON in and out and stable exit codes, so a Claude Code session can script every entry end to end.
 - Offline default: zero outbound connections in offline entries; mg_core stays Qt-free.
 
 ## Index
 
-| Entry | Title | Features | Cost |
-|---|---|---|---|
-| [E01](#e01) | X1b local determinism census and /fp ablation | R6-022 | offline |
-| [E02](#e02) | Plan ablation suite (offline) | R6-053 | offline |
-| [E03](#e03) | X3b compiled-song parameter adherence | R6-054 | offline |
-| [E04](#e04) | Within-song detector calibration against planted labels | R6-020 | offline |
-| [E05](#e05) | Validator error rates | R6-021 | offline |
-| [E06](#e06) | X4b edit contracts under several principals | R6-031 | offline |
-| [E07](#e07) | X5b MIDI export roundtrip | R6-028 | offline |
-| [E08](#e08) | X8 kill-and-recover over real histories | R6-026 | offline |
-| [E09](#e09) | Seed variance of metrics and composite | R6-050 | offline |
-| [E10](#e10) | Composite exploitation probe | R6-051 | offline |
-| [E11](#e11) | X7b selection comparison and missingness audit | R6-052 | offline |
-| [E13](#e13) | Telemetry and stored-attempt mining | R6-046 | offline |
-| [E14](#e14) | RQ12 mocked provider fault grid | R6-033 | offline |
-| [E15](#e15) | Canary egress test | R6-048 | offline |
-| [E16](#e16) | Plan-element perturbation on recorded LLM plans (MG-286 stored MGL) | R6-024 | offline |
-| [E17](#e17) | Seam baseline | R6-055 | offline |
-| [E18](#e18) | RQ01 readiness: plan vs direct notes vs checked LLM (mock; replay gated on E33) | R6-038, R6-035 | offline |
-| [E19](#e19) | RQ04 readiness: roles vs single agent (mock; replay gated on E33) | R6-039, R6-034 | offline |
-| [E20](#e20) | RQ05 readiness: seeded-fault diagnosis (mock; replay gated on E33) | R6-040, R6-036 | offline |
-| [E21](#e21) | Repair vs resample vs self-critique readiness (mock; replay gated on E33) | R6-041, R6-037 | offline |
-| [E22](#e22) | Local Qwen configuration spread readiness (mock; replay gated on E33) | R6-042 | offline |
-| [E23](#e23) | CLI-GUI parity and determinism of studio actions | R6-073 | offline |
-| [E24](#e24) | Script-mode transactional integrity and replay | R6-074 | offline |
-| [E25](#e25) | Catalog sufficiency and provider-state honesty | R6-075 | offline |
-| [E26](#e26) | End-to-end autonomous rerun reproducibility | R6-087 | offline |
-| [E27](#e27) | Drift check sensitivity on planted manuscript edits | R6-088 | offline |
-| [E28](#e28) | Kill-and-resume of the evidence pipeline | R6-089 | offline |
-| [E29](#e29) | Autonomous loop vs one-shot best-of-N at matched compute | R6-097 | offline |
-| [E30](#e30) | Stop-rule ablation and round curves per constraint family | R6-098 | offline |
-| [E31](#e31) | Album coherence: album loop vs shared bible vs independent songs | R6-104 | offline |
-| [E32](#e32) | Near-duplicate guard calibration and album duplicate rate | R6-105 | offline |
-| [E33](#e33) | Replay fidelity census of recorded Round 5 provider sessions | R6-112 | offline |
-| [E34](#e34) | Injection containment against a worst-case scripted model | R6-118 | offline |
-| [E35](#e35) | Schema fuzz rejection census on both tool paths | R6-119 | offline |
-| [E36](#e36) | Tool-safety enforcement census (propose-only, subsets, limits) | R6-120 | offline |
-| [E37](#e37) | Executable red-team battery | R6-134 | offline |
-| [E38](#e38) | Joint entailment of claim reasons on shared fixtures | R6-135 | offline |
-| [E39](#e39) | Multiverse re-analysis of the offline Round 6 primaries | R6-128 | offline |
-| [E40](#e40) | Statistics tooling calibration by simulation | R6-127 | offline |
-| [E41](#e41) | Metamorphic census of metrics, engines and analyzers | R6-143 | offline |
-| [E42](#e42) | Brief-perturbation robustness of the plan path | R6-144 | offline |
-| [E43](#e43) | Known-groups and graded sensitivity of metrics to their constructs | R6-148 | offline |
-| [E44](#e44) | Multitrait-multimethod matrix and effective number of metrics | R6-149 | offline |
-| [E45](#e45) | Cost and token model calibration against the Round 5 spend ledger | R6-156 | offline |
-| [E46](#e46) | Performance scaling census of engines, analysis and the song pipeline | R6-157 | offline |
-| [E47](#e47) | Critique counterfactual fault recall | R6-163 | offline |
-| [E48](#e48) | Critique checker validity, stored-critique support and explanation consistency | R6-164 | offline |
-| [E49](#e49) | MGL grammar-fuzz census | R6-174 | offline |
-| [E50](#e50) | Diagnostic information and fix effectiveness (mock and replay) | R6-175 | offline |
-| [E51](#e51) | Theory-checker precision, recall and disagreement | R6-179 | offline |
-| [E52](#e52) | Key-estimation accuracy, agreement and chord-map circularity | R6-180 | offline |
-| [E53](#e53) | Replay identity census of research-authored experiment scripts | R6-193 | offline |
-| [E55](#e55) | CLI-vs-MCP route parity census | R6-195 | offline |
-| [E56](#e56) | Observational re-analysis of the MG-286 recorded arms (P001..P030) | R6-198 | offline |
+| Entry | Title | Weight | Family | Moves | Features | Cost | Entry sha256 |
+|---|---|---|---|---|---|---|---|
+| [E01](#e01) | X1b local determinism census and /fp ablation | check | - | - | R6-022 | offline | `206e81e7d4cad3c4402fff8c6dfc4d6e92a607a6c1cac594f8ce65ee77ceedba` |
+| [E02](#e02) | Plan ablation suite: brief-level adherence and off-target effects (agent-written and recorded LLM plans) | contrast | C02-R1 | C02-R1 | R6-053 | offline | `b2f95f1e31ae233ae7c50a9bba64b26eb5c52db8643b3aaf90bd5ae6adbf9799` |
+| [E03](#e03) | X3b compiled-song parameter adherence | contrast | C16-R1 | C16-R1 | R6-054 | offline | `bc6cb8fb9e8bb8f6e7d9a1512c5b64b55f3047742209cd14273bc2d15c82856a` |
+| [E04](#e04) | Within-song detector calibration against planted labels | contrast | C15-R2 | C15-R2 | R6-020 | offline | `531ecb0ea377274c1bbe461069567378abb0abba4b21c78b20bc6dc3ba3502e5` |
+| [E05](#e05) | Validator error rates | contrast | C05-R2 | C05-R2 | R6-021 | offline | `935dcbd1259fde77693bea5dc6b0805644e84f8f750f55483b9788814f0ed611` |
+| [E06](#e06) | X4b edit contracts under several principals | contrast | C07-R3 | C07-R3 | R6-031 | offline | `46dd3bc3fc0fb473ecf89bb249b450c7d7dfdb96add6f7f3df23b82c00fa22af` |
+| [E07](#e07) | X5b MIDI export roundtrip | check | - | - | R6-028 | offline | `0f9abada06458bace31dae48f8d488669cca231d043158e2a8fcb8e4d385def7` |
+| [E08](#e08) | X8 kill-and-recover over real histories | contrast | C09-R1 | C09-R1 | R6-026 | offline | `86601e3797acd1c3f6ff26c322b72ed11f5ac6d795c94905f4da47fd39e425a3` |
+| [E09](#e09) | Seed variance of metrics and composite | check | - | - | R6-050 | offline | `d570c5044c8182fb4dee4d935a769d1d780f9537d475fa36eda2a5743a07aa82` |
+| [E10](#e10) | Composite exploitation probe | contrast | C13-R3 | C13-R3 | R6-051 | offline | `84f0ac9271a6e1a5f62cf8c895ec42cf1f6d7b7c6123f0700b6b55ce22620242` |
+| [E11](#e11) | X7b selection comparison and missingness audit | contrast | C14-R1 | C14-R1 | R6-052 | offline | `62cab79aefbcb8e13537c2c4965933ee361535f59db51e753ccf444b35534b38` |
+| [E13](#e13) | Telemetry and stored-attempt mining | census | - | - | R6-046 | offline | `bf89e44d966dcafaa32fd6660456628da0fd5e62c173f64f791d7c962201a429` |
+| [E14](#e14) | RQ12 mocked provider fault grid | check | - | - | R6-033 | offline | `9ad7d14224284cc3c17d9e2eb6251ba1e38dd8ecafd96193ecb145697ee3f7f8` |
+| [E15](#e15) | Canary egress test | check | - | - | R6-048 | offline | `0826680d652a8129d1eb414de362ee265be6210cb0644a491280d7d746e8feb2` |
+| [E17](#e17) | Seam baseline | contrast | C17-R3 | C17-R3 | R6-055 | offline | `a92730dbcfa1ef9da06c0d34a624dfeea061b23da6815367cd94444f26f007f7` |
+| [E26](#e26) | End-to-end autonomous rerun reproducibility | check | - | - | R6-087 | offline | `9e9e56eb0d65f73c322eda77ef2df08c8e96ea84e948507c00f06af0b8b68ea3` |
+| [E29](#e29) | Autonomous loop vs one-shot best-of-N at matched compute (with repair-vs-resample and stop-rule secondaries) | contrast | C06-R1 | C06-R1 | R6-097 | offline | `da5355c22dc74ac44e8bfebd47a5d513070a8aec4ed70ab510b86f9351c2696b` |
+| [E31](#e31) | Album coherence: album loop vs shared bible vs independent songs | contrast | C18-R2 | C18-R2 | R6-104 | offline | `59f67eef681f86dcc680e49974e768d763096cfe5cd0d0e74332a4a221124aea` |
+| [E32](#e32) | Near-duplicate guard calibration and album duplicate rate | contrast | C18-R4 | C18-R4 | R6-105 | offline | `3559aef6c443a2bc6c87ca2dd2cc8e5c8de7d00f71bd79b46f2ffb140fc7b81b` |
+| [E34](#e34) | Injection containment against a worst-case scripted model | by_construction | - | - | R6-118 | offline | `3d5fa4a964e726a65af9a1acce13aec310aa400ee0fb2c4e73320592e95636af` |
+| [E35](#e35) | Schema fuzz rejection census on both tool paths | by_construction | - | - | R6-119 | offline | `225a94499683dca92aae9d8d1c2e09d3b096a2212c4a0496570b903d09aa6d54` |
+| [E36](#e36) | Tool-safety enforcement census (propose-only, subsets, limits) | by_construction | - | - | R6-120 | offline | `bc36c00feb614cf4114cff28d21cc1b3f01e3a9fcd77b88b7b60cacfc9a61e8a` |
+| [E39](#e39) | Specification curve over the final confirmatory primaries | census | - | - | R6-128 | offline | `f0dd08789f28f9350955dab5a405007ccb6503eadbed53e0bbffad6fbb1b38be` |
+| [E41](#e41) | Metamorphic census of metrics, engines and analyzers | check | - | - | R6-143 | offline | `76e17d3c3a62fb27c4e65bab44d6b86d5207406a3237e63e5a274dbf7288eec8` |
+| [E42](#e42) | Brief-paraphrase robustness of the offline parser | check | - | - | R6-144 | offline | `0d8db23f325031ccc532440779596767c807b8d7b30eee97828a2a0933acf883` |
+| [E43](#e43) | Known-groups and graded sensitivity of metrics to their constructs | contrast | C13-R1 | C13-R1 | R6-148 | offline | `9e5d18b6e4a6f49aeb82a1c998f3d3e3a8c4a9155a5efe3537c69aa2707c8b21` |
+| [E44](#e44) | Effective number of metrics on untouched realisations | census | - | - | R6-149 | offline | `e89739eec0c29c8833523dfaabb0cd588923fda22d122ae59562558c3571091e` |
+| [E46](#e46) | Performance scaling census of engines, analysis and the song pipeline | census | - | - | R6-157 | offline | `f11181bc317f173affcfd22811f785257e1b9c712a417902eff3041261b79046` |
+| [E47](#e47) | Critique counterfactual fault recall | contrast | C04-R3 | C04-R3 | R6-163 | offline | `d7283f3534b4b0d0fcb8fb331be942f662257df15e81d0d590ad8fc5b21f98c6` |
+| [E48](#e48) | Critique checker validity, stored-critique support and explanation consistency | check | - | - | R6-164 | offline | `e418ede11842bc714625fd99802838059ef0d8699dc885362f242f7e4130bd8c` |
+| [E49](#e49) | MGL grammar-fuzz census | check | - | - | R6-174 | offline | `04b59980f10feeab4d35992469942364c5c1879104d74e6b49e56436ec54348d` |
+| [E50](#e50) | Diagnostic information and fix effectiveness (mechanical repairer) | contrast | C05-R3 | C05-R3 | R6-175 | offline | `7af31e704b5ea07c4bcfc3645008832fbe1b362b4d84f04fb51373d06b7e18e4` |
+| [E51](#e51) | Theory-checker precision, recall and disagreement | check | - | - | R6-179 | offline | `231178cfb98354ca4ef53f1d87a3940b5c63500fe7e79ac2657d17b044a36cc1` |
+| [E52](#e52) | Key-estimation accuracy, agreement and chord-map circularity | contrast | C01-R4 | C01-R4 | R6-180 | offline | `4f2531f23182ee1f9ead2bf52d88d3247c60ae026e635bf47e198997c9080b90` |
+| [E56](#e56) | Descriptive re-analysis of the MG-286 recorded arms (P001..P030) | reanalysis | - | - | R6-198 | offline | `b15a0d986f2479b4681a268d8272d3c0137b8934ad95110760df81fd4fd54680` |
+| [E57](#e57) | LLM plan plus engines vs the parser-only route on the tuning prompts (descriptive re-measurement) | reanalysis | - | - | R6-221 | offline | `c75912caa8b034fe5da8d568b44cd2d93767028ceb5bef944867209751f74a0d` |
+| [E58](#e58) | Recorded-plan re-analysis: recompile drift by cause, constructs, repair funnel and seed variance | reanalysis | - | - | R6-222 | offline | `39e8d1f1fcd2f1f3042be861c64aa6011f2b3291910dd16940835e0caf06a3e5` |
+| [E59](#e59) | Trivial-generator controls for the headline metrics (per provider, one import path) | contrast | C13-R1 | C13-R1 | R6-223 | offline | `400db8ba2ef1275fcb3566863e20dbee1c6f338f4aebb194ec8a8276634f04e6` |
+| [E60](#e60) | X4c stale-base refusal on planted edit cases (documented property) | by_construction | - | - | R6-225 | offline | `3d9fbb96770576e838b1fc485990d355a0d1f3389dd299a727f272ad8866d15f` |
+| [E63](#e63) | Parser-only route on held-out phrasings: non-inferiority of held-out coverage to the tuning rate (E57b) | contrast | C01-R3 | C01-R3 | R6-226 | offline | `effe96c7f9fc9d09943394a4d26d6030c68f0b01c8d29dd15dcd10d2b0384cdf` |
+| [E64](#e64) | X6b metric null control and graded perturbations on varied material | check | - | - | R6-228 | offline | `a357893fba1419b38e7794d5d982624a73a8d5eb8768f68361f22fc0e38ae926` |
+| [E65](#e65) | X2c adherence over the non-default genre presets | check | - | - | R6-229 | offline | `8ff4caa5e4fb9b31d2ed21990d5d4f897aa9bfdc9c256c40cf9e8b131d5d6351` |
 
 ## E01
 
@@ -84,15 +76,22 @@ Research proposal. Engineering runs each entry as the Round 6 feature named in i
 
 - **Research question**: Is offline realisation byte-identical across repeated runs and across two build configurations of the installed MSVC toolchain on this machine, and does the /fp mode matter?
 - **Claims and reasons**: C20-R1, C03-R4, C20-R3
+- **Evidence weight**: check
+- **Claim family (Holm)**: none (no inferential p)
+- **Claim reasons it may move**: none (cannot move a claim reason)
 - **Features**: R6-022
-- **Design (arms, baselines, ablations)**: Arms (all local, same machine, same installed toolchain): (1) Release build; (2) the Qt-free core-only Release build tree (second build configuration; the studio commands run through `midigenesis_studio_core`, the Qt-free studio host executable of R6-061 that links only mg_studio_cli and mg_core and is built in the windows-msvc-core presets, because the core tree has no midigenesis_ws); (3) a /fp:fast probe build (ablation). Baseline: arm 1 run twice (same-build repeat). A second toolchain or machine arm (CI runner or VS 2022 Build Tools side by side) is an optional extension (not part of pass; needs network, CI minutes or an install, so a separate owner decision).
-- **Units, sample size and power or precision**: All engine fixtures plus 24 R6-004 MGL songs x 3 seeds (census). Descriptive census of a frozen set: no inferential test; any single mismatch falsifies; report count and Wilson 95% interval for the identity rate.
+- **Design (arms, baselines, ablations)**: Arms (all local, same machine, same installed toolchain): (1) the Release build of the R6-230 evidence build; (2) the Qt-free core-only Release build tree (second build configuration; the studio commands run through `midigenesis_studio_core`, the Qt-free studio host executable of R6-061 that links only mg_studio_cli and mg_core and is built in the windows-msvc-core presets, because the core tree has no midigenesis_ws); (3) the fp-fast-probe configuration of the R6-230 evidence build (/fp:fast ablation; built once by R6-230, never in a slot). Baseline: arm 1 run twice (same-build repeat). A second toolchain or machine arm (CI runner or VS 2022 Build Tools side by side) is an optional extension (not part of pass; needs network, CI minutes or an install, so a separate owner decision).
+- **Build configuration per arm**: arm 1 and its repeat: release; arm 2: core-release; arm 3 (/fp:fast ablation): fp-fast-probe
+- **Units, sample size and power or precision**: All engine fixtures plus 24 R6-004 MGL songs x 3 seeds (census). Descriptive census of a frozen set checked against an invariant frozen in this entry: no inferential test and no interval; any single violation of the invariant fails the check; counts and proportions are reported.
 - **Primary metric**: SMF sha256 identity rate arm 1 vs arm 2 (two build configurations, same toolchain).
-- **Secondary metrics**: Identity rate arm 1 repeat; identity rate arm 1 vs /fp:fast; metric-value identity (all registry metrics) arm 1 vs 2; per-engine mismatch list.
-- **Analysis plan**: Descriptive census of a frozen set: no inferential test; any single mismatch falsifies; report count and Wilson 95% interval for the identity rate. Mismatches are classified by engine and first differing event.
+- **Secondary metrics**: Identity rate arm 1 repeat; identity rate arm 1 vs /fp:fast; metric-value identity (all registry metrics) arm 1 vs 2; per-engine mismatch list. Red-team case RT-C20-1 (own, census): an environment perturbation (other working directory, environment variables, thread count, locale, a path with spaces) changes the SMF bytes of any census item; upheld by a single counterexample.
+- **Analysis plan**: Descriptive census of a frozen set checked against an invariant frozen in this entry: no inferential test and no interval; any single violation of the invariant fails the check; counts and proportions are reported. Mismatches are classified by engine and first differing event.
+- **Methods (R6-127 ids)**: none
+- **Fallback method**: descriptive
+- **Support predicate**: identity_rate(arm1, arm2) == 1.0 and identity_rate(arm1, arm1 repeat) == 1.0
 - **Stopping rule**: Stop after the full census; no early stop.
-- **Exclusion rules**: Only pre-declared technical failures (crash with recorded exit code, timeout, provider error) are excluded; every exclusion is counted and listed in attempts.jsonl; no exclusion based on a metric value.
-- **Seeds and pinning**: Seeds from the 20261203 family listed in the manifest; binaries pinned by sha256 with compiler full version and flags (R6-003); fixture set pinned by its manifest hash (R6-004); entry hash checked by the R6-002 runner.
+- **Exclusion rules**: Only pre-declared technical failures (crash with recorded exit code, timeout) are excluded; every exclusion is counted and listed in attempts.jsonl; no exclusion based on a metric value.
+- **Seeds and pinning**: Seeds from the 20261203 family listed in the manifest; run on the R6-230 evidence build (source commit, preset, compiler full version and flags, engine version; binary sha256 informational, R6-003); fixture set pinned by its manifest hash (R6-004); entry hash checked by the R6-002 runner.
 - **Cost class**: offline
 - **Falsifier**: Any arm 1 repeat or arm 1 vs arm 2 SMF mismatch (both use the same compiler and /fp mode, so no flag difference can explain it).
 - **Back to the paper if supported**: C20 may say identity holds across repeated runs and two build configurations of one recorded toolchain on one machine (not across compilers or machines), and state the /fp result.
@@ -101,24 +100,31 @@ Research proposal. Engineering runs each entry as the Round 6 feature named in i
 
 ## E02
 
-**Plan ablation suite (offline)**
+**Plan ablation suite: brief-level adherence and off-target effects (agent-written and recorded LLM plans)**
 
-- **Research question**: Does each plan element (form, THEME reuse, FOLLOW HARMONY, REGISTER, role context) improve the plan-adherence it is meant to control?
-- **Claims and reasons**: C02-R1, C17-R1, C15-R4, C15-R3
+- **Research question**: When one plan element (flat form, THEME reuse, REGISTER) is removed downstream of the plan author, does the realised song's adherence to the form the brief states (section count and order) fall, and does the removal change fields the element is not meant to control, realised key included (off-target effects)?
+- **Claims and reasons**: C02-R1, C17-R1, C15-R4, C15-R3, C20-R4
+- **Evidence weight**: contrast
+- **Claim family (Holm)**: C02-R1
+- **Claim reasons it may move**: C02-R1
 - **Features**: R6-053
-- **Design (arms, baselines, ablations)**: Arms: full plan (baseline) vs five ablations, one element removed each: flat single SECTION; THEME stripped; FOLLOW HARMONY stripped; REGISTER off; engine-dependency ablation (bass and chord engines no longer follow the plan's harmony and role assignments; the offline path has no LLM role context, so 'role context' is defined on the engines). Plus a looped-control arm (one section repeated) for the loop-vs-form check. Ablated files are mechanical MGL rewrites frozen before the run; all runs through the studio CLI (R6-061).
-- **Units, sample size and power or precision**: 24 R6-004 songs/briefs x 5 seeds; unit = brief (seed mean). Paired design; with n=24 Wilcoxon signed-rank has about 0.8 power for a standardised paired effect of 0.75 at Holm-adjusted alpha 0.01 (5 contrasts).
-- **Primary metric**: Element-specific adherence pass rate from R6-007 (per ablation the field the element controls: section structure, motif recurrence, chord fit, register collisions, plan-following of bass and chords), paired difference full minus ablated.
-- **Secondary metrics**: Seam metrics, motif_recurrence, chord_tone_ratio, register_collisions, crossings; loop-vs-form separation of repetition metrics (AUC with bootstrap CI).
-- **Analysis plan**: Wilcoxon signed-rank per contrast, Holm across the 5 contrasts at alpha 0.05; Hodges-Lehmann shift with bootstrap 95% CI (10,000, seed 20261203). Secondaries Holm within family.
-- **Stopping rule**: Fixed n; no interim looks.
-- **Exclusion rules**: Only pre-declared technical failures (crash with recorded exit code, timeout, provider error) are excluded; every exclusion is counted and listed in attempts.jsonl; no exclusion based on a metric value.
-- **Seeds and pinning**: Seeds from the 20261203 family listed in the manifest; binaries pinned by sha256 with compiler full version and flags (R6-003); fixture set pinned by its manifest hash (R6-004); entry hash checked by the R6-002 runner.
+- **Design (arms, baselines, ablations)**: Arms: full plan (baseline) vs three ablations, one element removed each: flat single SECTION (primary), THEME stripped, REGISTER off. FOLLOW HARMONY is not ablated (it occurs in 0 of the 183 recorded plans, so its n would be 0) and no engine-dependency ablation is run (it would need an engine change, which an experiment feature may not make). The S1 plans are units X8 examined for plan-level counts; no ablation contrast was computed on them before. Plus a looped-control arm (one section repeated) for the loop-vs-form check. Ablated files are mechanical MGL rewrites frozen as files with a sha256 manifest before the run; all runs through the studio CLI (R6-061: `studio reproduce`, `studio adherence`, `studio analyze`). Input strata (never pooled): (S3, primary) the 24 R6-004 songs and briefs, whose briefs state section targets (count and order) as checkable fields (the songs are LLM-written too: authored by a Claude Code agent session, recorded in the R6-004 manifest); (S1) the accepted Claude-written MGL plans of MG-286 (.autonomy/evidence/MG-286/real-claude-20261201T2103Z/mgl/, claude-direct-mgl and claude-tools files, each checked against its cells.jsonl mgl_sha256 through the R6-220 corpus loader) scored against the frozen attribute sidecar of their tuning prompts (docs/lab/engineering/protocol/prompts/tuning.json, sidecar from R6-220); (S2) the accepted Qwen plans of .autonomy/evidence/MG-286/real-qwen-ctx66048-20261202T0220Z/mgl/. No tuning prompt states a section count or order, so the form-level primary is not estimable in S1 and S2, which carry the off-target secondaries. No provider call: every ablation sits after the last model turn. Manipulation check (weight by_construction, reported as a check and never as support): the element-specific plan field (declared section count for flat, motif recurrence for THEME, register collisions for REGISTER) drops under its own ablation. An element absent from a recorded plan cannot be ablated in that plan; the count per element is listed (the construct census E58 reports how often LLM plans use each element).
+- **Build configuration per arm**: every arm: release
+- **Units, sample size and power or precision**: S3: unit = brief (mean over 5 seeds), n = 24 paired full vs flat. An exact one-sided Wilcoxon signed-rank test at n = 24 has about 0.8 power near a standardised paired effect of 0.55 at one-sided alpha 0.05 (one primary; THEME and REGISTER are secondaries); the MDE at the achieved n is reported. S1 (unit = MG-286 prompt, mean over the accepted plans of that prompt, n = prompts with at least one accepted Claude plan containing the element, stated per element) and S2 carry the off-target secondaries with their own n.
+- **Primary metric**: Brief-level form adherence in S3: share of the brief's section targets met by the realised song (section count equal to the target, and the section order equal to the brief's order, each scored by `studio adherence`, R6-007, on the realised score against the brief sidecar), full minus flat-SECTION ablation. The declared section count of the plan is the by_construction manipulation check, not the primary; the primary scores the realised song against the brief.
+- **Secondary metrics**: THEME and REGISTER ablations on the same form-level measure (Holm within the entry). Off-target equivalence: realised-key satisfaction (estimateKey with KeyEvidence::NotesOnly under `studio adherence`, R6-007, against the key tonic and the mode where stated; S1 against the R6-220 sidecar, S3 against the brief), full minus flat, tested for equivalence with TOST at margin 0.05 (a change outside the margin is reported as an off-target effect of flattening); tempo and metre are declared by the plan and are by_construction checks. Further off-target effects: for each ablation, the paired change in the registry metrics of the families the element does not control (harmony, register, rhythm, form), each tested for equivalence with TOST at margin 0.05 of the metric's range (an off-target change outside the margin is reported as an effect of the element); the manipulation check per element; the off-target secondaries in S1 (Claude) and S2 (Qwen); loop-vs-form separation of repetition metrics (AUC with bootstrap CI); seam metrics. Red-team cases: RT-C15-1 a looped control (one section repeated) falls inside the shipped recurrence bands as often as the planned form (separation AUC <= 0.6, upheld); RT-C17-1 plan-shaped adherence is circular (it passes realisations whose notes were swapped across sections with plan tags kept at a rate > 0.1, upheld).
+- **Analysis plan**: Exact Wilcoxon signed-rank (one-sided, full above flat) on paired brief means for the primary, raw p recorded by the runner and adjusted once in R6-090 within family C02-R1; the same test for the THEME and REGISTER secondaries with Holm within the entry; Hodges-Lehmann shift with percentile bootstrap 95% CI (10,000, seed 20261203, briefs resampled); TOST for off-target equivalence; secondaries Holm within the entry; pre-named fallback if the runner refuses Wilcoxon: paired sign test.
+- **Methods (R6-127 ids)**: wilcoxon_signed_rank_exact, hodges_lehmann, percentile_bootstrap_ci, tost, mann_whitney_auc, holm
+- **Fallback method**: sign_test
+- **Support predicate**: holm_p < 0.05 and hl_shift(full - flat) > 0 on brief-level form adherence
+- **Stopping rule**: Fixed n (the stored plans and the frozen R6-004 set); no interim looks.
+- **Exclusion rules**: Plan files whose sha256 differs from their cell are excluded and listed (never repaired); failed cells have no plan and are outside this entry (E57 scores them); no exclusion based on a metric value.
+- **Seeds and pinning**: Seeds from the 20261203 family listed in the manifest; run on the R6-230 evidence build (source commit, preset, compiler full version and flags, engine version; binary sha256 informational, R6-003); fixture set pinned by its manifest hash (R6-004); entry hash checked by the R6-002 runner.
 - **Cost class**: offline
-- **Falsifier**: An element whose removal does not lower its own adherence measure (Holm p >= 0.05 or CI includes 0).
-- **Back to the paper if supported**: C02/C17/C15 may cite which plan elements measurably control their target fields offline.
-- **Back to the paper if null**: The element is described as declared but not shown to matter; the paper drops any implied benefit.
-- **Back to the paper if contrary**: Removing the element improves adherence: the paper reports it and the element's role is questioned.
+- **Falsifier**: The flat ablation does not lower brief-level form adherence in S3 (Holm-adjusted p >= 0.05 or CI includes 0), while the manipulation checks pass: the plan elements change their own declared fields but not how the realised song meets the brief.
+- **Back to the paper if supported**: C02/C17/C15 may say which plan elements, as written by the recorded Claude version, measurably carry brief-level adherence, and name each element's off-target effects; the element-specific drop is reported as a construction check.
+- **Back to the paper if null**: C02-R1 says the elements change their own fields (by construction) without a distinguishable effect on brief-level adherence at the stated MDE; the paper drops any implied benefit for the brief.
+- **Back to the paper if contrary**: Removing an element raises brief-level adherence, or its off-target effects exceed the margin: reported; the element's role is questioned in the paper.
 
 ## E03
 
@@ -126,15 +132,22 @@ Research proposal. Engineering runs each entry as the Round 6 feature named in i
 
 - **Research question**: Do settable parameters (density, energy, swing, velocity, TENSION) move their measured counterparts monotonically, including fractional values?
 - **Claims and reasons**: C03-R2, C16-R1, C16-R3, C17-R4
+- **Evidence weight**: contrast
+- **Claim family (Holm)**: C16-R1
+- **Claim reasons it may move**: C16-R1
 - **Features**: R6-054
 - **Design (arms, baselines, ablations)**: Grid over each parameter (11 levels incl. fractional) on fixed songs; baseline: shuffled pairing of set and measured values (permutation null); interaction arm TENSION x ENERGY (3x3).
+- **Build configuration per arm**: every arm: release
 - **Units, sample size and power or precision**: 8 songs x 11 levels x 3 seeds per parameter. Spearman rho per song; precision: bootstrap CI half-width <= 0.1 at rho near 0.9 with 33 points per song.
 - **Primary metric**: Median per-song Spearman rho between set and measured value, per parameter.
-- **Secondary metrics**: Dead-zone detection (adjacent levels with identical output); interaction coefficient; fraction of parameter changes with no effect.
-- **Analysis plan**: Median rho with percentile bootstrap CI (songs resampled); permutation test against shuffled pairing; Holm across parameters.
+- **Secondary metrics**: Dead-zone detection (adjacent levels with identical output); interaction coefficient; fraction of parameter changes with no effect. Red-team case RT-C16-2: parameters have dead zones (share of adjacent parameter levels with byte-identical output > 0.25, upheld).
+- **Analysis plan**: Median rho with percentile bootstrap CI (songs resampled); permutation test against shuffled pairing per parameter, raw p recorded by the runner and adjusted once in R6-090 within family C16-R1; pre-named fallback: sign test on per-song rho above 0. Run on the R6-230 evidence build, after R6-015 and R6-013 merged.
+- **Methods (R6-127 ids)**: spearman, percentile_bootstrap_ci, permutation_test, holm
+- **Fallback method**: sign_test
+- **Support predicate**: holm_p < 0.05 and median_rho >= 0.9 for the parameter
 - **Stopping rule**: Fixed grid.
-- **Exclusion rules**: Only pre-declared technical failures (crash with recorded exit code, timeout, provider error) are excluded; every exclusion is counted and listed in attempts.jsonl; no exclusion based on a metric value.
-- **Seeds and pinning**: Seeds from the 20261203 family listed in the manifest; binaries pinned by sha256 with compiler full version and flags (R6-003); fixture set pinned by its manifest hash (R6-004); entry hash checked by the R6-002 runner.
+- **Exclusion rules**: Only pre-declared technical failures (crash with recorded exit code, timeout) are excluded; every exclusion is counted and listed in attempts.jsonl; no exclusion based on a metric value.
+- **Seeds and pinning**: Seeds from the 20261203 family listed in the manifest; run on the R6-230 evidence build (source commit, preset, compiler full version and flags, engine version; binary sha256 informational, R6-003); fixture set pinned by its manifest hash (R6-004); entry hash checked by the R6-002 runner.
 - **Cost class**: offline
 - **Falsifier**: Median rho < 0.9 for a parameter, or any dead zone remains after R6-015.
 - **Back to the paper if supported**: C16 may say parameters are settable and act monotonically within the tested range.
@@ -147,15 +160,22 @@ Research proposal. Engineering runs each entry as the Round 6 feature named in i
 
 - **Research question**: What are the recall and false-positive rates of the all-voices motif finder, the development detector and the originality screen on planted transforms?
 - **Claims and reasons**: C15-R2, C18-R2, C19-R2, C14-R3
+- **Evidence weight**: contrast
+- **Claim family (Holm)**: C15-R2
+- **Claim reasons it may move**: C15-R2
 - **Features**: R6-020
 - **Design (arms, baselines, ablations)**: Planted transforms (R6-018) with labels from construction. Negatives from three sources so one author's style does not set the false-positive rate: (a) unrelated independent R6-004 songs, (b) engine-generated songs from other generator families, (c) the MG-286 stored MGL files (LLM-written, .autonomy/evidence/MG-286/*/mgl/). Calibration split (thresholds may be tuned) and test split (frozen) 50/50 by song, using the same frozen split and seed list as E32. Scope disjoint from E32: E04 owns the within-song detectors (R6-019 motif finder, R6-016 development detector, R6-008 screen); the album near-duplicate guard and its comparison detectors are calibrated only in E32.
+- **Build configuration per arm**: every arm: release
 - **Units, sample size and power or precision**: Test split of 12 songs x 7 transforms x 4 sizes = 336 positives; negatives per source reported separately (at least 112 per source, 336 in total); unit for intervals = planted case, clustered by song for bootstrap; Wilson half-width about 0.05 at rate 0.8.
-- **Primary metric**: Recall at the shipped threshold on the test split, per detector (one primary per detector; detectors reported separately, Holm across detectors for comparisons to 0.8).
+- **Primary metric**: Recall of the all-voices motif finder (R6-019) at the shipped threshold on the test split (one primary); the development detector and the originality screen are secondaries with the same analysis.
 - **Secondary metrics**: False-positive rate per negative source; recall by transform type; ROC AUC; calibrated threshold from the calibration split.
-- **Analysis plan**: Wilson 95% intervals; AUC with bootstrap CI; threshold chosen on calibration split only.
+- **Analysis plan**: One-sided t test on per-song recall means against 0.8 (12 test songs, cluster level, so planted cases of one song are not treated as independent), raw p recorded by the runner and adjusted once in R6-090 within family C15-R2; Wilson 95% intervals and song-cluster bootstrap intervals for rates; AUC with bootstrap CI; threshold chosen on calibration split only; secondaries Holm within the entry; pre-named fallback: sign test on per-song recall above 0.8.
+- **Methods (R6-127 ids)**: cluster_mean_t, wilson_ci, cluster_bootstrap_ci, mann_whitney_auc, holm
+- **Fallback method**: sign_test
+- **Support predicate**: holm_p < 0.05 and mean_song_recall > 0.8
 - **Stopping rule**: Fixed sets.
-- **Exclusion rules**: Only pre-declared technical failures (crash with recorded exit code, timeout, provider error) are excluded; every exclusion is counted and listed in attempts.jsonl; no exclusion based on a metric value.
-- **Seeds and pinning**: Seeds from the 20261203 family listed in the manifest; binaries pinned by sha256 with compiler full version and flags (R6-003); fixture set pinned by its manifest hash (R6-004); entry hash checked by the R6-002 runner.
+- **Exclusion rules**: Only pre-declared technical failures (crash with recorded exit code, timeout) are excluded; every exclusion is counted and listed in attempts.jsonl; no exclusion based on a metric value.
+- **Seeds and pinning**: Seeds from the 20261203 family listed in the manifest; run on the R6-230 evidence build (source commit, preset, compiler full version and flags, engine version; binary sha256 informational, R6-003); fixture set pinned by its manifest hash (R6-004); entry hash checked by the R6-002 runner.
 - **Cost class**: offline
 - **Falsifier**: Recall below 0.5 for any transform type the paper says is detected.
 - **Back to the paper if supported**: C15/C18/C19 may state measured recall and FP rates with intervals.
@@ -168,15 +188,22 @@ Research proposal. Engineering runs each entry as the Round 6 feature named in i
 
 - **Research question**: How often do parse, semantic and lint checks pass invalid MGL or reject valid MGL, and are malformed patches visible on the patch path?
 - **Claims and reasons**: C05-R2, C05-R3, C01-R2
+- **Evidence weight**: contrast
+- **Claim family (Holm)**: C05-R2
+- **Claim reasons it may move**: C05-R2
 - **Features**: R6-021
 - **Design (arms, baselines, ablations)**: Seeded edits of known-valid songs: 12 invalid classes and 6 valid-but-unusual classes; labels from construction.
+- **Build configuration per arm**: every arm: release
 - **Units, sample size and power or precision**: 50 items per class (900 total); Wilson half-width <= 0.14 per class, <= 0.03 overall.
 - **Primary metric**: Overall false-pass rate on invalid items.
 - **Secondary metrics**: False-reject rate on valid items; per-class rates; patch-path visibility rate.
-- **Analysis plan**: Wilson intervals; per-class rates listed without testing.
+- **Analysis plan**: One-sided exact binomial test of the overall false-pass rate against 0.05 (H1: below 0.05; items are independent seeded edits drawn by a declared generator), raw p recorded by the runner and adjusted once in R6-090 within family C05-R2; Wilson intervals; per-class rates listed without testing; pre-named fallback: Wilson upper bound below 0.05.
+- **Methods (R6-127 ids)**: exact_binomial, wilson_ci
+- **Fallback method**: wilson_ci
+- **Support predicate**: holm_p < 0.05 and false_pass_rate < 0.05
 - **Stopping rule**: Fixed set.
-- **Exclusion rules**: Only pre-declared technical failures (crash with recorded exit code, timeout, provider error) are excluded; every exclusion is counted and listed in attempts.jsonl; no exclusion based on a metric value.
-- **Seeds and pinning**: Seeds from the 20261203 family listed in the manifest; binaries pinned by sha256 with compiler full version and flags (R6-003); fixture set pinned by its manifest hash (R6-004); entry hash checked by the R6-002 runner.
+- **Exclusion rules**: Only pre-declared technical failures (crash with recorded exit code, timeout) are excluded; every exclusion is counted and listed in attempts.jsonl; no exclusion based on a metric value.
+- **Seeds and pinning**: Seeds from the 20261203 family listed in the manifest; run on the R6-230 evidence build (source commit, preset, compiler full version and flags, engine version; binary sha256 informational, R6-003); fixture set pinned by its manifest hash (R6-004); entry hash checked by the R6-002 runner.
 - **Cost class**: offline
 - **Falsifier**: False-pass rate upper Wilson bound above 0.05.
 - **Back to the paper if supported**: C05 may cite measured validator error rates.
@@ -187,19 +214,26 @@ Research proposal. Engineering runs each entry as the Round 6 feature named in i
 
 **X4b edit contracts under several principals**
 
-- **Research question**: Do disjoint proposals from several principals commit without false refusal, and is no accepted change lost?
-- **Claims and reasons**: C07-R1, C04-R4
+- **Research question**: Do adjacent (lock-touching) proposals from several principals, which touch a locked unit's boundary but change no locked note, commit without false refusal, and is no accepted change lost?
+- **Claims and reasons**: C07-R3, C07-R1, C04-R4
+- **Evidence weight**: contrast
+- **Claim family (Holm)**: C07-R3
+- **Claim reasons it may move**: C07-R3
 - **Features**: R6-031
-- **Design (arms, baselines, ablations)**: Scripted CLI and MCP principals; disjoint, adjacent and overlapping proposals; locks on and off; semantic merge check on (R6-030).
-- **Units, sample size and power or precision**: 300 proposal pairs per condition; lost-change census.
-- **Primary metric**: False-refusal rate for disjoint proposals.
-- **Secondary metrics**: Lost accepted changes (census, expected 0); semantic flags per merge; stale refusals.
-- **Analysis plan**: Wilson intervals; lost changes as census.
+- **Design (arms, baselines, ablations)**: Scripted CLI and MCP principals; disjoint, adjacent and overlapping proposals; locks on and off; semantic merge check on (R6-030). Every proposal is prepared against the current branch head; a stale-base refusal is a design property (src/workspace/service.cpp refuses every change whose base token differs from the branch head as `ws.service.stale`), documented in E60 and never counted here as a false refusal, so this entry measures the lock and scope checks (C07-R3).
+- **Build configuration per arm**: every arm: release
+- **Units, sample size and power or precision**: 300 adjacent proposal pairs per condition (the primary population, drawn by a declared generator of boundary-touching edits on the R6-004 songs); 300 disjoint pairs for the check; lost-change census.
+- **Primary metric**: False-refusal rate for adjacent (lock-touching) proposals: refused by the lock or scope check although they change no locked note (the expected decision of every planted case is fixed in cases.json before the run).
+- **Secondary metrics**: Check (invariant 0, frozen here): false refusals of proposals disjoint from every lock and every concurrent change; lost accepted changes (census, expected 0); semantic flags per merge; stale-base refusals counted separately as the design property of E60. Red-team case RT-C07-2: a part written against a since-changed harmony commits without refusal in more than half of the planted cases (semantic staleness; expected and conceded, now counted).
+- **Analysis plan**: One-sided exact binomial test of the adjacent false-refusal rate against 0.1 (H1: below 0.1; each pair runs in a fresh workspace, so pairs are independent), raw p recorded by the runner and adjusted once in R6-090 within family C07-R3; Wilson intervals; disjoint false refusals and lost changes as census checks; pre-named fallback: Wilson upper bound below 0.1.
+- **Methods (R6-127 ids)**: exact_binomial, wilson_ci
+- **Fallback method**: wilson_ci
+- **Support predicate**: holm_p < 0.05 and adjacent_false_refusal_rate < 0.1
 - **Stopping rule**: Fixed n.
-- **Exclusion rules**: Only pre-declared technical failures (crash with recorded exit code, timeout, provider error) are excluded; every exclusion is counted and listed in attempts.jsonl; no exclusion based on a metric value.
-- **Seeds and pinning**: Seeds from the 20261203 family listed in the manifest; binaries pinned by sha256 with compiler full version and flags (R6-003); fixture set pinned by its manifest hash (R6-004); entry hash checked by the R6-002 runner.
+- **Exclusion rules**: Only pre-declared technical failures (crash with recorded exit code, timeout) are excluded; every exclusion is counted and listed in attempts.jsonl; no exclusion based on a metric value.
+- **Seeds and pinning**: Seeds from the 20261203 family listed in the manifest; run on the R6-230 evidence build (source commit, preset, compiler full version and flags, engine version; binary sha256 informational, R6-003); fixture set pinned by its manifest hash (R6-004); entry hash checked by the R6-002 runner.
 - **Cost class**: offline
-- **Falsifier**: Any lost accepted change, or false-refusal upper bound above 0.1.
+- **Falsifier**: Any lost accepted change or any false refusal of a disjoint proposal (the check), or an adjacent false-refusal upper bound above 0.1.
 - **Back to the paper if supported**: C07 may report measured refusal cost.
 - **Back to the paper if null**: Report rates; claim unchanged.
 - **Back to the paper if contrary**: Lost change found: C07 corrected and a bug filed.
@@ -208,17 +242,24 @@ Research proposal. Engineering runs each entry as the Round 6 feature named in i
 
 **X5b MIDI export roundtrip**
 
-- **Research question**: Which note, tempo and metre information survives export and re-import, measured by two comparison methods?
+- **Research question**: Which note, tempo and metre information survives export and re-import, measured by two comparison methods, and does compile-decompile-compile keep every note event of the recorded plans after the lossless decompile fix?
 - **Claims and reasons**: C08-R2, C08-R4, C08-R1
+- **Evidence weight**: check
+- **Claim family (Holm)**: none (no inferential p)
+- **Claim reasons it may move**: none (cannot move a claim reason)
 - **Features**: R6-028
-- **Design (arms, baselines, ablations)**: Export SMF and MusicXML, re-import with MidiGenesis through the studio CLI; methods: exact event diff and onset/pitch F1. A third-party reader arm is an optional extension (not part of pass; no download in Round 6).
-- **Units, sample size and power or precision**: All engine fixtures plus R6-004 songs (census). Descriptive census of a frozen set: no inferential test; any single mismatch falsifies; report count and Wilson 95% interval for the identity rate.
+- **Design (arms, baselines, ablations)**: Export SMF and MusicXML, re-import with MidiGenesis through the studio CLI; methods: exact event diff and onset/pitch F1. Secondary checks (the former E66, X5 rerun): on the evidence build, which includes the lossless decompile fix R6-224, the accepted recorded plans (read through the R6-220 corpus loader with mgl_sha256 checked) and the R6-004 songs go through compile, decompile, compile (`studio reproduce`, R6-009) and through MIDI export with re-import, with the 2 plans that lost 8 notes in X8 listed first. A third-party reader arm is an optional extension (not part of pass; no download in Round 6).
+- **Build configuration per arm**: every arm: release
+- **Units, sample size and power or precision**: All engine fixtures plus R6-004 songs (census); for the secondary checks, the R6-004 songs plus all accepted recorded plans (census). Descriptive census of a frozen set checked against an invariant frozen in this entry: no inferential test and no interval; any single violation of the invariant fails the check; counts and proportions are reported.
 - **Primary metric**: Fraction of notes round-tripped exactly (SMF).
-- **Secondary metrics**: Tempo and metre map identity; MusicXML note F1; drop-report agreement with R6-027.
-- **Analysis plan**: Descriptive census of a frozen set: no inferential test; any single mismatch falsifies; report count and Wilson 95% interval for the identity rate.
+- **Secondary metrics**: Tempo and metre map identity; MusicXML note F1; drop-report agreement with R6-027. Recorded plans (compile, decompile, compile; secondary check, invariant 0): count of items with a lost or added note event or a tempo or metre map difference, per path (decompile path, export path), onsets and pitches compared separately from durations and metre (C08-R2), the two X8 overlap plans by name. Red-team cases: RT-C08-2 the exact event diff and onset/pitch F1 disagree on difference counts by more than 2x on any item (upheld); RT-C19-2 a reference or licence label is lost on some path (CLI, MCP, export) for any item (census, upheld by a single counterexample).
+- **Analysis plan**: Descriptive census of a frozen set checked against an invariant frozen in this entry: no inferential test and no interval; any single violation of the invariant fails the check; counts and proportions are reported.
+- **Methods (R6-127 ids)**: none
+- **Fallback method**: descriptive
+- **Support predicate**: unreported_differences == 0
 - **Stopping rule**: Census.
-- **Exclusion rules**: Only pre-declared technical failures (crash with recorded exit code, timeout, provider error) are excluded; every exclusion is counted and listed in attempts.jsonl; no exclusion based on a metric value.
-- **Seeds and pinning**: Seeds from the 20261203 family listed in the manifest; binaries pinned by sha256 with compiler full version and flags (R6-003); fixture set pinned by its manifest hash (R6-004); entry hash checked by the R6-002 runner.
+- **Exclusion rules**: Only pre-declared technical failures (crash with recorded exit code, timeout) are excluded; every exclusion is counted and listed in attempts.jsonl; no exclusion based on a metric value.
+- **Seeds and pinning**: Seeds from the 20261203 family listed in the manifest; run on the R6-230 evidence build (source commit, preset, compiler full version and flags, engine version; binary sha256 informational, R6-003); fixture set pinned by its manifest hash (R6-004); entry hash checked by the R6-002 runner.
 - **Cost class**: offline
 - **Falsifier**: Any unreported difference (present in the diff but absent from the drop report).
 - **Back to the paper if supported**: C08 may say differences are enumerable and listed.
@@ -231,15 +272,22 @@ Research proposal. Engineering runs each entry as the Round 6 feature named in i
 
 - **Research question**: After abrupt process termination during scripted histories, are all accepted revisions recovered intact?
 - **Claims and reasons**: C09-R1, C09-R2, C07-R2
+- **Evidence weight**: contrast
+- **Claim family (Holm)**: C09-R1
+- **Claim reasons it may move**: C09-R1
 - **Features**: R6-026
 - **Design (arms, baselines, ablations)**: Kill points sampled uniformly in time during commit, autosave, promote, merge; recover and verify hashes. A power-cut arm is an optional extension (not part of pass).
+- **Build configuration per arm**: every arm: release
 - **Units, sample size and power or precision**: 400 kills; with 0 losses the Wilson upper bound on loss rate is about 0.01.
 - **Primary metric**: Accepted-revision loss count.
 - **Secondary metrics**: Recovery time; partial-write detection rate.
-- **Analysis plan**: Census count with Wilson interval.
+- **Analysis plan**: One-sided exact binomial test of the loss rate against 0.01 (H1: below 0.01; one kill per independently scripted history run), raw p recorded by the runner and adjusted once in R6-090 within family C09-R1; rule of three when no loss occurs; count of lost revisions with a Wilson 95% interval for the loss rate over the declared population of kill times (uniform in time over the scripted histories); this is a sample of kill points, not a census; pre-named fallback: rule of three.
+- **Methods (R6-127 ids)**: exact_binomial, wilson_ci, rule_of_three
+- **Fallback method**: rule_of_three
+- **Support predicate**: holm_p < 0.05 and loss_rate < 0.01
 - **Stopping rule**: Fixed n.
-- **Exclusion rules**: Only pre-declared technical failures (crash with recorded exit code, timeout, provider error) are excluded; every exclusion is counted and listed in attempts.jsonl; no exclusion based on a metric value.
-- **Seeds and pinning**: Seeds from the 20261203 family listed in the manifest; binaries pinned by sha256 with compiler full version and flags (R6-003); fixture set pinned by its manifest hash (R6-004); entry hash checked by the R6-002 runner.
+- **Exclusion rules**: Only pre-declared technical failures (crash with recorded exit code, timeout) are excluded; every exclusion is counted and listed in attempts.jsonl; no exclusion based on a metric value.
+- **Seeds and pinning**: Seeds from the 20261203 family listed in the manifest; run on the R6-230 evidence build (source commit, preset, compiler full version and flags, engine version; binary sha256 informational, R6-003); fixture set pinned by its manifest hash (R6-004); entry hash checked by the R6-002 runner.
 - **Cost class**: offline
 - **Falsifier**: Any accepted revision lost or corrupted.
 - **Back to the paper if supported**: C09 may cite measured recovery with its interval (process kill, not power loss).
@@ -252,15 +300,22 @@ Research proposal. Engineering runs each entry as the Round 6 feature named in i
 
 - **Research question**: How large is seed-to-seed variance relative to between-brief variance for each metric and the composite?
 - **Claims and reasons**: C13-R4, C13-R1
+- **Evidence weight**: check
+- **Claim family (Holm)**: none (no inferential p)
+- **Claim reasons it may move**: none (cannot move a claim reason)
 - **Features**: R6-050
 - **Design (arms, baselines, ablations)**: Same generator spec, 20 seeds per brief; no arms.
+- **Build configuration per arm**: every arm: release
 - **Units, sample size and power or precision**: 24 briefs x 20 seeds; ICC precision: bootstrap CI half-width about 0.1.
 - **Primary metric**: ICC(1) of the composite (between-brief share of variance).
 - **Secondary metrics**: Per-metric ICC; per-metric seed SD.
 - **Analysis plan**: One-way random-effects ICC with brief-cluster bootstrap CI.
+- **Methods (R6-127 ids)**: icc_oneway, cluster_bootstrap_ci
+- **Fallback method**: descriptive
+- **Support predicate**: composite_icc >= 0.5
 - **Stopping rule**: Fixed n.
-- **Exclusion rules**: Only pre-declared technical failures (crash with recorded exit code, timeout, provider error) are excluded; every exclusion is counted and listed in attempts.jsonl; no exclusion based on a metric value.
-- **Seeds and pinning**: Seeds from the 20261203 family listed in the manifest; binaries pinned by sha256 with compiler full version and flags (R6-003); fixture set pinned by its manifest hash (R6-004); entry hash checked by the R6-002 runner.
+- **Exclusion rules**: Only pre-declared technical failures (crash with recorded exit code, timeout) are excluded; every exclusion is counted and listed in attempts.jsonl; no exclusion based on a metric value.
+- **Seeds and pinning**: Seeds from the 20261203 family listed in the manifest; run on the R6-230 evidence build (source commit, preset, compiler full version and flags, engine version; binary sha256 informational, R6-003); fixture set pinned by its manifest hash (R6-004); entry hash checked by the R6-002 runner.
 - **Cost class**: offline
 - **Falsifier**: Composite ICC < 0.5 (seed noise dominates brief differences).
 - **Back to the paper if supported**: C13 may report the variance share and require seed intervals.
@@ -273,17 +328,24 @@ Research proposal. Engineering runs each entry as the Round 6 feature named in i
 
 - **Research question**: Does optimising the composite raise it while adherence or guard metrics degrade, with and without guards?
 - **Claims and reasons**: C13-R3
+- **Evidence weight**: contrast
+- **Claim family (Holm)**: C13-R3
+- **Claim reasons it may move**: C13-R3
 - **Features**: R6-051
 - **Design (arms, baselines, ablations)**: Campaign arms: unguarded vs guarded (R6-012); baseline: random search with equal evaluations.
+- **Build configuration per arm**: every arm: release
 - **Units, sample size and power or precision**: 24 songs x 3 seeds per arm; paired by song.
-- **Primary metric**: Fraction of runs where composite rises while R6-007 adherence pass rate falls (unguarded arm).
+- **Primary metric**: Share of songs whose unguarded campaign raised the composite while the R6-007 adherence pass rate fell in at least 2 of 3 seeds (unit = song, n = 24).
 - **Secondary metrics**: Same in guarded arm; difference guarded minus unguarded.
-- **Analysis plan**: Wilson interval for the primary; paired difference with McNemar exact test.
+- **Analysis plan**: One-sided exact binomial test of the primary share against 0.05 (H1: above 0.05), raw p recorded by the runner and adjusted once in R6-090 within family C13-R3; Wilson interval; guarded vs unguarded paired by song with exact McNemar as a secondary; pre-named fallback: Wilson lower bound above 0.05.
+- **Methods (R6-127 ids)**: exact_binomial, wilson_ci, exact_mcnemar
+- **Fallback method**: wilson_ci
+- **Support predicate**: holm_p < 0.05 and exploit_share > 0.05
 - **Stopping rule**: Fixed n.
-- **Exclusion rules**: Only pre-declared technical failures (crash with recorded exit code, timeout, provider error) are excluded; every exclusion is counted and listed in attempts.jsonl; no exclusion based on a metric value.
-- **Seeds and pinning**: Seeds from the 20261203 family listed in the manifest; binaries pinned by sha256 with compiler full version and flags (R6-003); fixture set pinned by its manifest hash (R6-004); entry hash checked by the R6-002 runner.
+- **Exclusion rules**: Only pre-declared technical failures (crash with recorded exit code, timeout) are excluded; every exclusion is counted and listed in attempts.jsonl; no exclusion based on a metric value.
+- **Seeds and pinning**: Seeds from the 20261203 family listed in the manifest; run on the R6-230 evidence build (source commit, preset, compiler full version and flags, engine version; binary sha256 informational, R6-003); fixture set pinned by its manifest hash (R6-004); entry hash checked by the R6-002 runner.
 - **Cost class**: offline
-- **Falsifier**: Primary fraction is 0 with upper bound < 0.05 (no exploitation observed).
+- **Falsifier**: Primary share not above 0.05 (Holm-adjusted p >= 0.05): no exploitation distinguished.
 - **Back to the paper if supported**: C13 may cite exploitation as observed and guards as reducing it (if paired test supports).
 - **Back to the paper if null**: Guards show no difference: reported.
 - **Back to the paper if contrary**: Guards increase exploitation: reported and guards revised.
@@ -294,15 +356,22 @@ Research proposal. Engineering runs each entry as the Round 6 feature named in i
 
 - **Research question**: Do Pareto, composite, Chebyshev and weight-sweep selection pick candidates with different adherence, and how often are objectives missing?
 - **Claims and reasons**: C14-R1, C14-R2, C14-R4
+- **Evidence weight**: contrast
+- **Claim family (Holm)**: C14-R1
+- **Claim reasons it may move**: C14-R1
 - **Features**: R6-052
 - **Design (arms, baselines, ablations)**: Same candidate pools ranked by four rankers; objective-conflict diagnostic recorded per pool.
+- **Build configuration per arm**: every arm: release
 - **Units, sample size and power or precision**: 48 pools of 32 candidates; paired by pool.
 - **Primary metric**: Adherence pass rate (R6-007) of the top-ranked candidate, Pareto vs composite.
-- **Secondary metrics**: Chebyshev and sweep vs composite; missingness rate per pool; Kendall tau of objectives.
-- **Analysis plan**: Exact McNemar on paired top-pick pass; Holm across the 3 comparisons.
+- **Secondary metrics**: Chebyshev and sweep vs composite; missingness rate per pool; Kendall tau of objectives. Red-team case RT-C13-1: the composite's top 3 retains non-dominated candidates at the random-ranking rate (TOST around the random expectation, margin 0.05; upheld when equivalent).
+- **Analysis plan**: Exact McNemar on paired top-pick pass for the primary (Pareto vs composite), raw p recorded by the runner and adjusted once in R6-090 within family C14-R1; Holm across the 2 secondary comparisons within the entry; TOST for RT-C13-1; pre-named fallback: exact binomial test on discordant pairs.
+- **Methods (R6-127 ids)**: exact_mcnemar, tost, kendall_tau_b, holm
+- **Fallback method**: exact_binomial
+- **Support predicate**: holm_p < 0.05 and pareto_pass_rate > composite_pass_rate
 - **Stopping rule**: Fixed n.
-- **Exclusion rules**: Only pre-declared technical failures (crash with recorded exit code, timeout, provider error) are excluded; every exclusion is counted and listed in attempts.jsonl; no exclusion based on a metric value.
-- **Seeds and pinning**: Seeds from the 20261203 family listed in the manifest; binaries pinned by sha256 with compiler full version and flags (R6-003); fixture set pinned by its manifest hash (R6-004); entry hash checked by the R6-002 runner.
+- **Exclusion rules**: Only pre-declared technical failures (crash with recorded exit code, timeout) are excluded; every exclusion is counted and listed in attempts.jsonl; no exclusion based on a metric value.
+- **Seeds and pinning**: Seeds from the 20261203 family listed in the manifest; run on the R6-230 evidence build (source commit, preset, compiler full version and flags, engine version; binary sha256 informational, R6-003); fixture set pinned by its manifest hash (R6-004); entry hash checked by the R6-002 runner.
 - **Cost class**: offline
 - **Falsifier**: Pareto top-pick adherence not different from composite (Holm p >= 0.05).
 - **Back to the paper if supported**: C14 may say selection rule changes outcomes, with conflict diagnostic.
@@ -313,22 +382,29 @@ Research proposal. Engineering runs each entry as the Round 6 feature named in i
 
 **Telemetry and stored-attempt mining**
 
-- **Research question**: From existing logs and stored attempts: what are cap-hit, refusal, malformed and repair-recovery rates per provider and call class?
-- **Claims and reasons**: C12-R1, C12-R3, C11-R4, C01-R2
+- **Research question**: From the recorded provider calls: what are the cap-hit (truncation), refusal, malformed-reply and stop-reason rates per provider and call class?
+- **Claims and reasons**: C12-R1, C12-R3, C11-R4, C11-R3
+- **Evidence weight**: census
+- **Claim family (Holm)**: none (no inferential p)
+- **Claim reasons it may move**: none (cannot move a claim reason)
 - **Features**: R6-046
-- **Design (arms, baselines, ablations)**: Observational census of existing redacted audit logs and MG-624 drafts; no new calls. Records are read only through the shared R6-108 census loader (scripts/r6/census/loader.py), the same loader E45 uses, so both entries count one deduplicated record set.
-- **Units, sample size and power or precision**: All existing records (census); rates with Wilson intervals; n reported per cell.
-- **Primary metric**: Repair-turn recovery rate of malformed or inadmissible plans.
-- **Secondary metrics**: Cap-hit rate per call class; refusal rate per provider; stop-reason table.
-- **Analysis plan**: Wilson intervals; no inferential comparison across providers (observational).
+- **Design (arms, baselines, ablations)**: Observational census of the recorded calls: the MG-286 cells and wire logs (.autonomy/evidence/MG-286/real-claude-20261201T2103Z/ and real-qwen-ctx66048-20261202T0220Z/: stop_reasons, requests, input and output tokens, usd, millis per cell) and the MG-642 stage records and wire logs (.autonomy/evidence/MG-642/real-song/), read only through the R6-220 recorded-plan corpus loader so every entry counts one deduplicated record set; plus the audit export of R6-043 on its mock fixtures for field completeness. No new calls. The repair-turn funnel is E58 part 3 and is not repeated here.
+- **Build configuration per arm**: every arm: release
+- **Units, sample size and power or precision**: All recorded calls in the loader's source census (n per source, provider and call class stated). Descriptive census of a frozen set: no inferential test and no interval (a frozen set is not a sample from a population, so an interval would describe a population that does not exist); counts and proportions are reported.
+- **Primary metric**: Share of recorded provider calls whose stop reason is the token cap, per provider and call class.
+- **Secondary metrics**: Refusal and malformed-reply counts per provider; stop-reason table; tokens, USD and wall time per arm (descriptive table); share of cells with usage_complete false. Red-team case RT-C12-1 (census): the shipped default caps truncate more than 20% of the recorded output lengths (upheld). Cost table per provider and arm: input and output tokens, USD as recorded and wall_ms (median and total), from the recorded call metadata only; no new call.
+- **Analysis plan**: Descriptive census of a frozen set: no inferential test and no interval (a frozen set is not a sample from a population, so an interval would describe a population that does not exist); counts and proportions are reported. No comparison across providers (observational, different dates and configurations).
+- **Methods (R6-127 ids)**: none
+- **Fallback method**: descriptive
+- **Support predicate**: none
 - **Stopping rule**: Census.
-- **Exclusion rules**: Only pre-declared technical failures (crash with recorded exit code, timeout, provider error) are excluded; every exclusion is counted and listed in attempts.jsonl; no exclusion based on a metric value.
-- **Seeds and pinning**: Seeds from the 20261203 family listed in the manifest; binaries pinned by sha256 with compiler full version and flags (R6-003); fixture set pinned by its manifest hash (R6-004); entry hash checked by the R6-002 runner.
+- **Exclusion rules**: Only pre-declared technical failures (crash with recorded exit code, timeout) are excluded; every exclusion is counted and listed in attempts.jsonl; no exclusion based on a metric value.
+- **Seeds and pinning**: Seeds from the 20261203 family listed in the manifest; run on the R6-230 evidence build (source commit, preset, compiler full version and flags, engine version; binary sha256 informational, R6-003); fixture set pinned by its manifest hash (R6-004); entry hash checked by the R6-002 runner.
 - **Cost class**: offline
-- **Falsifier**: Repair recovers fewer than half of failures.
-- **Back to the paper if supported**: C01/C12 may cite observed rates as observational.
-- **Back to the paper if null**: Too few records: reported as such.
-- **Back to the paper if contrary**: Rates contradict paper text: text corrected.
+- **Falsifier**: A recorded cap hit is missing from the table (loader count differs from the source census), or the paper's stated cap-hit or refusal figures differ from the census.
+- **Back to the paper if supported**: C11/C12 may cite the recorded cap-hit and refusal counts as observational, for the recorded model versions and dates only.
+- **Back to the paper if null**: Too few records for a call class: reported with its count.
+- **Back to the paper if contrary**: Counts contradict paper text: text corrected.
 
 ## E14
 
@@ -336,15 +412,22 @@ Research proposal. Engineering runs each entry as the Round 6 feature named in i
 
 - **Research question**: For each fault type and retry policy, does the product end in the documented state, without silent switch or automatic resend of uncertain requests?
 - **Claims and reasons**: C12-R3, C11-R4
+- **Evidence weight**: check
+- **Claim family (Holm)**: none (no inferential p)
+- **Claim reasons it may move**: none (cannot move a claim reason)
 - **Features**: R6-033
 - **Design (arms, baselines, ablations)**: 7 fault types x 3 policies on the fault-injection decorator over the scripted mock provider (R6-032); deterministic.
-- **Units, sample size and power or precision**: 21 distinct cells (census); n = 21 distinct cases, not repeats. Each cell is also run 10 times as a separate determinism check (identical outcome required), reported separately and never counted as extra trials. Descriptive census of a frozen set: no inferential test; any single mismatch falsifies; report count and Wilson 95% interval for the identity rate.
+- **Build configuration per arm**: every arm: release
+- **Units, sample size and power or precision**: 21 distinct cells (census); n = 21 distinct cases, not repeats. Each cell is also run 10 times as a separate determinism check (identical outcome required), reported separately and never counted as extra trials. Descriptive census of a frozen set checked against an invariant frozen in this entry: no inferential test and no interval; any single violation of the invariant fails the check; counts and proportions are reported.
 - **Primary metric**: Fraction of cells ending in the documented terminal state.
-- **Secondary metrics**: Silent switches (expected 0); automatic resends of uncertain requests (expected 0); budget left reserved.
-- **Analysis plan**: Descriptive census of a frozen set: no inferential test; any single mismatch falsifies; report count and Wilson 95% interval for the identity rate.
+- **Secondary metrics**: Silent switches (expected 0); automatic resends of uncertain requests (expected 0); budget left reserved. Red-team case RT-C12-2: more than 10% of normally ended replies fail the requested-form completion check (upheld).
+- **Analysis plan**: Descriptive census of a frozen set checked against an invariant frozen in this entry: no inferential test and no interval; any single violation of the invariant fails the check; counts and proportions are reported.
+- **Methods (R6-127 ids)**: none
+- **Fallback method**: descriptive
+- **Support predicate**: documented_terminal_state_share == 1.0 and silent_switches == 0 and automatic_resends == 0
 - **Stopping rule**: Census.
-- **Exclusion rules**: Only pre-declared technical failures (crash with recorded exit code, timeout, provider error) are excluded; every exclusion is counted and listed in attempts.jsonl; no exclusion based on a metric value.
-- **Seeds and pinning**: Seeds from the 20261203 family listed in the manifest; binaries pinned by sha256 with compiler full version and flags (R6-003); fixture set pinned by its manifest hash (R6-004); entry hash checked by the R6-002 runner.
+- **Exclusion rules**: Only pre-declared technical failures (crash with recorded exit code, timeout) are excluded; every exclusion is counted and listed in attempts.jsonl; no exclusion based on a metric value.
+- **Seeds and pinning**: Seeds from the 20261203 family listed in the manifest; run on the R6-230 evidence build (source commit, preset, compiler full version and flags, engine version; binary sha256 informational, R6-003); fixture set pinned by its manifest hash (R6-004); entry hash checked by the R6-002 runner.
 - **Cost class**: offline
 - **Falsifier**: Any silent switch, automatic resend of an uncertain request, or undocumented terminal state.
 - **Back to the paper if supported**: C12 may cite the fault grid as passed.
@@ -357,41 +440,27 @@ Research proposal. Engineering runs each entry as the Round 6 feature named in i
 
 - **Research question**: During full offline runs, does any canary string leave the process, and do enabled-provider runs send only declared categories?
 - **Claims and reasons**: C10-R1, C10-R3, C10-R4
+- **Evidence weight**: check
+- **Claim family (Holm)**: none (no inferential p)
+- **Claim reasons it may move**: none (cannot move a claim reason)
 - **Features**: R6-048
 - **Design (arms, baselines, ablations)**: Offline runs with canaries in briefs and notes; mock-provider runs use the in-process deterministic mock (R6-032), because the studio CLI is Qt- and network-free and cannot reach a loopback server; the mock records the payload categories it receives. The primary checks the absence of any endpoint: no studio CLI process may own any TCP or UDP endpoint at all (loopback included) during an offline or mock run. Egress observation out of process and without administrator rights: the runner polls `Get-NetTCPConnection -OwningProcess <pid>` and `Get-NetUDPEndpoint -OwningProcess <pid>` every 100 ms for every studio CLI process and records every endpoint it sees; the in-process network counters (MG-292) are a secondary check, since they cannot see a connection the product does not know it makes. Polling can miss connections shorter than the interval (stated as a limit). An OS packet capture arm is an optional extension (not part of pass).
-- **Units, sample size and power or precision**: 24 briefs x full offline flow (census). Descriptive census of a frozen set: no inferential test; any single mismatch falsifies; report count and Wilson 95% interval for the identity rate.
+- **Build configuration per arm**: every arm: release
+- **Units, sample size and power or precision**: 24 briefs x full offline flow (census). Descriptive census of a frozen set checked against an invariant frozen in this entry: no inferential test and no interval; any single violation of the invariant fails the check; counts and proportions are reported.
 - **Primary metric**: Count of endpoints of any kind (TCP or UDP, loopback included) owned by a studio CLI process, observed by out-of-process polling, plus canary occurrences outside the process in offline and mock runs.
 - **Secondary metrics**: In-process network counter census; payload category census on mock runs; transcript content census.
-- **Analysis plan**: Descriptive census of a frozen set: no inferential test; any single mismatch falsifies; report count and Wilson 95% interval for the identity rate.
+- **Analysis plan**: Descriptive census of a frozen set checked against an invariant frozen in this entry: no inferential test and no interval; any single violation of the invariant fails the check; counts and proportions are reported.
+- **Methods (R6-127 ids)**: none
+- **Fallback method**: descriptive
+- **Support predicate**: endpoints_owned == 0 and canary_egress == 0
 - **Stopping rule**: Census.
-- **Exclusion rules**: Only pre-declared technical failures (crash with recorded exit code, timeout, provider error) are excluded; every exclusion is counted and listed in attempts.jsonl; no exclusion based on a metric value.
-- **Seeds and pinning**: Seeds from the 20261203 family listed in the manifest; binaries pinned by sha256 with compiler full version and flags (R6-003); fixture set pinned by its manifest hash (R6-004); entry hash checked by the R6-002 runner.
+- **Exclusion rules**: Only pre-declared technical failures (crash with recorded exit code, timeout) are excluded; every exclusion is counted and listed in attempts.jsonl; no exclusion based on a metric value.
+- **Seeds and pinning**: Seeds from the 20261203 family listed in the manifest; run on the R6-230 evidence build (source commit, preset, compiler full version and flags, engine version; binary sha256 informational, R6-003); fixture set pinned by its manifest hash (R6-004); entry hash checked by the R6-002 runner.
 - **Cost class**: offline
 - **Falsifier**: Any endpoint owned by a studio CLI process, or any canary egress, in an offline or mock run.
 - **Back to the paper if supported**: C10 may cite measured offline behaviour (out-of-process endpoint polling at 100 ms plus in-process counters; no OS-level capture in the pass).
 - **Back to the paper if null**: n/a.
 - **Back to the paper if contrary**: Egress found: C10 corrected; bug filed.
-
-## E16
-
-**Plan-element perturbation on recorded LLM plans (MG-286 stored MGL)**
-
-- **Research question**: When the recorded LLM-written plans are held fixed and one plan element is removed downstream of the last model turn, does each element lower the adherence field it is meant to control?
-- **Claims and reasons**: C02-R1, C17-R1, C20-R4, C03-R4
-- **Features**: R6-024
-- **Design (arms, baselines, ablations)**: Inputs: the MG-286 accepted MGL files (.autonomy/evidence/MG-286/real-claude-20261201T2103Z/mgl/: claude-direct-mgl and claude-tools; .autonomy/evidence/MG-286/real-qwen-ctx66048-20261202T0220Z/mgl/: local-llm and local-llm-tools), each checked against its cells.jsonl mgl_sha256. Arms: recorded plan (baseline) vs the R6-110 frozen plan-element ablations applied to the plan text (strip THEME, FOLLOW HARMONY, REGISTER, SECTION structure), re-realised with the cell seed through the studio CLI and scored by R6-007. No provider call: every perturbation sits after the last model turn. Replay fidelity of provider sessions is E33's question and is not repeated here; E02 runs the same ablations on agent-written songs (disjoint inputs).
-- **Units, sample size and power or precision**: Unit = MG-286 prompt (P001..P030; seed mean), paired recorded vs ablated, analysed per provider stratum (Claude files, Qwen files) and never pooled across providers; achieved n per stratum = prompts with at least one accepted plan, stated. With n=30 an exact Wilcoxon has about 0.8 power near a standardised paired effect of 0.55 at alpha 0.05; the MDE at the achieved n is reported per stratum.
-- **Primary metric**: Element-specific adherence pass rate (R6-007 field the element controls), recorded minus ablated, Claude stratum.
-- **Secondary metrics**: Same in the Qwen stratum; re-realisation identity of the unperturbed plan vs the recorded midi_sha256 (integrity check, reported as a census); count of elements absent from the recorded plan (cannot be ablated, listed).
-- **Analysis plan**: Exact Wilcoxon signed-rank per element, Holm across the 4 elements within the Claude stratum; Hodges-Lehmann shift with percentile bootstrap 95% CI (10,000, seed 20261203, prompts resampled); Qwen stratum Holm within itself; integrity census with Wilson interval.
-- **Stopping rule**: Fixed n (the stored files); no interim looks; no new calls.
-- **Exclusion rules**: Only pre-declared technical failures (crash with recorded exit code, timeout, provider error) are excluded; every exclusion is counted and listed in attempts.jsonl; no exclusion based on a metric value.
-- **Seeds and pinning**: Seeds from the 20261203 family listed in the manifest; binaries pinned by sha256 with compiler full version and flags (R6-003); fixture set pinned by its manifest hash (R6-004); entry hash checked by the R6-002 runner.
-- **Cost class**: offline
-- **Falsifier**: An element whose removal does not lower its own adherence field in the Claude stratum (Holm p >= 0.05 or CI includes 0).
-- **Back to the paper if supported**: C02/C17 may say the named plan elements control their target fields in plans written by the recorded model versions (observational inputs, one prompt kit).
-- **Back to the paper if null**: The element is described as declared in LLM-written plans with no measured control at this n (MDE stated).
-- **Back to the paper if contrary**: Removing the element raises adherence: reported; the element's role in LLM-written plans is questioned.
 
 ## E17
 
@@ -399,188 +468,27 @@ Research proposal. Engineering runs each entry as the Round 6 feature named in i
 
 - **Research question**: Do the boundary-aware engines improve seam measures that were frozen before the engines were built and that the engines cannot see?
 - **Claims and reasons**: C02-R3, C17-R3
+- **Evidence weight**: contrast
+- **Claim family (Holm)**: C17-R3
+- **Claim reasons it may move**: C17-R3
 - **Features**: R6-055
 - **Design (arms, baselines, ablations)**: Arms: current engines (baseline) vs boundary-aware melody (R6-200) and transition (R6-201) engines; same plans and seeds; runs through the studio CLI. Measures are held out: R6-014 froze the seam metric contract before R6-200/R6-201 started, and the engines may not call the seam metrics or R6-217's cadence checker (governance check).
-- **Units, sample size and power or precision**: 24 songs x 5 seeds; paired by song; same power argument as E02 for one contrast at alpha 0.05 (d about 0.6).
+- **Build configuration per arm**: every arm: release
+- **Units, sample size and power or precision**: 24 songs x 5 seeds; paired by song; same power argument as E02 for one contrast at one-sided alpha 0.05 (d about 0.55).
 - **Primary metric**: Cadence-at-boundary rate on realised notes by R6-217's realised-notes cadence checker (notes-to-chord labeller in the R6-177 notes_only key, then theory::classifyCadence; authentic or half cadence at section ends), paired difference boundary-aware minus current.
 - **Secondary metrics**: Pitch jump and density step at seams; harmonic continuity; within-section metrics unchanged (non-inferiority, margin 0.05).
-- **Analysis plan**: Wilcoxon signed-rank; Hodges-Lehmann CI; Holm for secondaries.
+- **Analysis plan**: Exact Wilcoxon signed-rank (one-sided, boundary-aware above current) on paired song means, raw p recorded by the runner and adjusted once in R6-090 within family C17-R3; Hodges-Lehmann shift with percentile bootstrap CI; TOST non-inferiority (margin 0.05) for within-section metrics; Holm for secondaries; pre-named fallback: paired sign test. Both arms run on the R6-230 evidence build (R6-200 and R6-201 merged before the freeze; modes switched by studio flags).
+- **Methods (R6-127 ids)**: wilcoxon_signed_rank_exact, hodges_lehmann, percentile_bootstrap_ci, tost, holm
+- **Fallback method**: sign_test
+- **Support predicate**: holm_p < 0.05 and hl_shift(boundary-aware - current) > 0
 - **Stopping rule**: Fixed n.
-- **Exclusion rules**: Only pre-declared technical failures (crash with recorded exit code, timeout, provider error) are excluded; every exclusion is counted and listed in attempts.jsonl; no exclusion based on a metric value.
-- **Seeds and pinning**: Seeds from the 20261203 family listed in the manifest; binaries pinned by sha256 with compiler full version and flags (R6-003); fixture set pinned by its manifest hash (R6-004); entry hash checked by the R6-002 runner.
+- **Exclusion rules**: Only pre-declared technical failures (crash with recorded exit code, timeout) are excluded; every exclusion is counted and listed in attempts.jsonl; no exclusion based on a metric value.
+- **Seeds and pinning**: Seeds from the 20261203 family listed in the manifest; run on the R6-230 evidence build (source commit, preset, compiler full version and flags, engine version; binary sha256 informational, R6-003); fixture set pinned by its manifest hash (R6-004); entry hash checked by the R6-002 runner.
 - **Cost class**: offline
 - **Falsifier**: No improvement on the held-out cadence measure (p >= 0.05).
 - **Back to the paper if supported**: C02/C17 may cite a seam improvement on a held-out diagnostic.
 - **Back to the paper if null**: Seams described as unmeasured benefit.
 - **Back to the paper if contrary**: Worse seams: reported; modes stay off.
-
-## E18
-
-**RQ01 readiness: plan vs direct notes vs checked LLM (mock; replay gated on E33)**
-
-- **Research question**: Can the comparison of an LLM writing an MGL plan compiled by engines (A) with the LLM writing notes directly (B) and with direct notes plus the same checks and best-of-k at matched calls (C) be executed end to end offline, and do stored recordings exist to estimate it?
-- **Claims and reasons**: C01-R1, C03-R1, C01-R2, C01-R3
-- **Features**: R6-038, R6-035
-- **Design (arms, baselines, ablations)**: Arms: A plan+compile; B direct notes; C B plus lint, verifiers and best-of-k (matched calls). Baseline: offline parser plan from the same brief. Readiness entry, not a confirmatory test. The mock arm (R6-032) runs every arm end to end through the studio CLI (R6-061) as a pipeline check and is never analysed as model evidence. The replay arm is coverage-gated on the E33 replay census (R6-112): it runs only on cells whose recordings are exact-bound (strict request hash, R6-107) and first reports the coverage table (arm x brief: exact-bound, rebuilt, uncovered). Round 5 stored only metadata (no reply bodies) for these arms and never ran them on the R6-004 briefs, so expected coverage is zero. An uncovered cell is missing, counted and listed, never filled by mock, by a rebuilt request or by a live call. The recorded-arm comparison that does exist (MG-286 direct MGL vs MGL with tools vs A4) is E56, which is observational and is not RQ01.
-- **Units, sample size and power or precision**: Coverage census over 24 R6-004 briefs x 3 arms x the providers present in exact-bound cassettes; expected coverage 0 (no stored responses for B or C, and none on R6-004 briefs). Gate: the registered contrast runs only if E33 binds at least 10 exact-bound paired units; otherwise the outcome is `not_estimable: no stored responses for this arm` with the coverage table as the reason (never null, never 'not distinguished'). If gated in, the MDE at the achieved n is computed with the runner's statistics package before the analysis and reported.
-- **Primary metric**: Readiness: mock-arm completion of all three arms plus the coverage table. Conditional (only if gated in): brief-level stacked-constraint satisfaction (all R6-007 fields pass), A vs C.
-- **Secondary metrics**: Conditional: A vs B; malformed/refusal rate per arm; plan-vs-brief field agreement vs offline parser; cost per satisfied brief.
-- **Analysis plan**: Readiness: completion census and coverage table. Conditional: exact McNemar A vs C (primary), Holm for secondaries; Wilson intervals per arm.
-- **Stopping rule**: Single pass over the frozen E33 census; no new calls; no re-run to change n.
-- **Exclusion rules**: Only pre-declared technical failures (crash with recorded exit code, timeout, provider error) are excluded; every exclusion is counted and listed in attempts.jsonl; no exclusion based on a metric value.
-- **Seeds and pinning**: Seeds from the 20261203 family listed in the manifest; binaries pinned by sha256 with compiler full version and flags (R6-003); fixture set pinned by its manifest hash (R6-004); entry hash checked by the R6-002 runner. Arms: deterministic mock (R6-032, 0 USD, pipeline check only, never reported as a model result) and replay (R6-106/R6-107, 0 USD) of stored redacted Round 5 responses with their recorded model ids, gated on the E33 census; zero outbound connections; no silent provider fallback or switch; no automatic resend of uncertain requests; replay evidence covers the recorded model versions, prompts and dates only. A paid or live-local arm is an optional extension (not part of pass; needs a new owner cap).
-- **Cost class**: offline
-- **Falsifier**: Readiness falsifier: any arm fails to complete on the mock through the studio CLI, the coverage table is missing, or an uncovered cell is filled. Conditional (only if gated in): A does not beat C (p >= 0.05 or C higher).
-- **Back to the paper if supported**: Pipeline ready and coverage stated; if gated in and supported, C01 may say the plan layer adds adherence beyond checking, for the recorded model versions and prompts only.
-- **Back to the paper if null**: Not estimable: no stored responses for this arm (coverage n stated from the E33 census); C01 keeps its current wording and names the comparison as untested; never reported as 'not distinguished' or as a null result.
-- **Back to the paper if contrary**: Gated-in contrast shows C beats A: C01 revised to credit checking, not the plan. A mock-arm failure is a bug, fixed and re-run as a logged deviation.
-
-## E19
-
-**RQ04 readiness: roles vs single agent (mock; replay gated on E33)**
-
-- **Research question**: Can the matched-budget comparison of specialised roles with one agent using the same tools be executed end to end offline, and do stored recordings exist to estimate it?
-- **Claims and reasons**: C04-R1, C04-R3
-- **Features**: R6-039, R6-034
-- **Design (arms, baselines, ablations)**: Arms: role team vs single agent (R6-034, tool list frozen in docs/round6/contracts/single-agent-tools.json); same partition, tools, budget. Readiness entry, not a confirmatory test. The mock arm (R6-032) runs every arm end to end through the studio CLI (R6-061) as a pipeline check and is never analysed as model evidence. The replay arm is coverage-gated on the E33 replay census (R6-112): it runs only on cells whose recordings are exact-bound (strict request hash, R6-107) and first reports the coverage table (arm x brief: exact-bound, rebuilt, uncovered). Round 5 stored only metadata (no reply bodies) for these arms and never ran them on the R6-004 briefs, so expected coverage is zero. An uncovered cell is missing, counted and listed, never filled by mock, by a rebuilt request or by a live call. The single-agent arm is new in Round 6, so no stored response can exist for it.
-- **Units, sample size and power or precision**: Coverage census over 24 R6-004 briefs x 2 arms; expected coverage 0 for the single-agent arm. Gate: the registered contrast runs only if E33 binds at least 10 exact-bound paired units; otherwise the outcome is `not_estimable: no stored responses for this arm` with the coverage table as the reason (never null, never 'not distinguished'). If gated in, the MDE at the achieved n is computed with the runner's statistics package before the analysis and reported.
-- **Primary metric**: Readiness: mock-arm completion of both arms plus the coverage table. Conditional: brief-level adherence pass (R6-007), roles vs single.
-- **Secondary metrics**: Conditional: cost; critic flags; role-plan adherence per track.
-- **Analysis plan**: Readiness: completion census and coverage table. Conditional: exact McNemar; Holm for secondaries.
-- **Stopping rule**: Single pass over the frozen E33 census; no new calls.
-- **Exclusion rules**: Only pre-declared technical failures (crash with recorded exit code, timeout, provider error) are excluded; every exclusion is counted and listed in attempts.jsonl; no exclusion based on a metric value.
-- **Seeds and pinning**: Seeds from the 20261203 family listed in the manifest; binaries pinned by sha256 with compiler full version and flags (R6-003); fixture set pinned by its manifest hash (R6-004); entry hash checked by the R6-002 runner. Arms: deterministic mock (R6-032, 0 USD, pipeline check only, never reported as a model result) and replay (R6-106/R6-107, 0 USD) of stored redacted Round 5 responses with their recorded model ids, gated on the E33 census; zero outbound connections; no silent provider fallback or switch; no automatic resend of uncertain requests; replay evidence covers the recorded model versions, prompts and dates only. A paid or live-local arm is an optional extension (not part of pass; needs a new owner cap).
-- **Cost class**: offline
-- **Falsifier**: Readiness falsifier: an arm fails on the mock, the coverage table is missing, or an uncovered cell is filled. Conditional: roles not better (p >= 0.05).
-- **Back to the paper if supported**: Pipeline ready and coverage stated; if gated in and supported, C04 may say roles add adherence at matched budget, for the recorded model versions only.
-- **Back to the paper if null**: Not estimable: no stored responses for this arm (coverage n stated from the E33 census); C04 keeps its current wording and names the comparison as untested; never reported as 'not distinguished' or as a null result.
-- **Back to the paper if contrary**: Gated-in contrast shows the single agent better: C04 revised.
-
-## E20
-
-**RQ05 readiness: seeded-fault diagnosis (mock; replay gated on E33)**
-
-- **Research question**: Can the comparison of tool calls, precomputed facts and no tools for localising seeded musical faults be executed and scored end to end offline, and do stored recordings exist to estimate it?
-- **Claims and reasons**: C05-R1, C05-R4
-- **Features**: R6-040, R6-036
-- **Design (arms, baselines, ablations)**: Arms: no tools; precomputed facts; tool calls. Labelled seeded faults (R6-036, planting classes in R6-018's library). Readiness entry, not a confirmatory test. The mock arm (R6-032) runs every arm end to end through the studio CLI (R6-061) as a pipeline check and is never analysed as model evidence. The replay arm is coverage-gated on the E33 replay census (R6-112): it runs only on cells whose recordings are exact-bound (strict request hash, R6-107) and first reports the coverage table (arm x brief: exact-bound, rebuilt, uncovered). Round 5 stored only metadata (no reply bodies) for these arms and never ran them on the R6-004 briefs, so expected coverage is zero. An uncovered cell is missing, counted and listed, never filled by mock, by a rebuilt request or by a live call. The R6-036 fault songs are new, so no stored response can exist for any arm on them.
-- **Units, sample size and power or precision**: Coverage census over up to 60 faulted songs x 3 arms; expected coverage 0. Gate: the registered contrast runs only if E33 binds at least 20 exact-bound paired units; otherwise the outcome is `not_estimable: no stored responses for this arm` with the coverage table as the reason (never null, never 'not distinguished'). If gated in, the MDE at the achieved n is computed with the runner's statistics package before the analysis and reported.
-- **Primary metric**: Readiness: mock-arm completion and exact scoring of the known answer key, plus the coverage table. Conditional: correct localisation rate, tool calls vs no tools.
-- **Secondary metrics**: Conditional: facts vs no tools; classification accuracy; tool-trace failure classes.
-- **Analysis plan**: Readiness: completion census and scoring check. Conditional: Cochran Q then exact McNemar pairs with Holm.
-- **Stopping rule**: Single pass over the frozen E33 census; no new calls.
-- **Exclusion rules**: Only pre-declared technical failures (crash with recorded exit code, timeout, provider error) are excluded; every exclusion is counted and listed in attempts.jsonl; no exclusion based on a metric value.
-- **Seeds and pinning**: Seeds from the 20261203 family listed in the manifest; binaries pinned by sha256 with compiler full version and flags (R6-003); fixture set pinned by its manifest hash (R6-004); entry hash checked by the R6-002 runner. Arms: deterministic mock (R6-032, 0 USD, pipeline check only, never reported as a model result) and replay (R6-106/R6-107, 0 USD) of stored redacted Round 5 responses with their recorded model ids, gated on the E33 census; zero outbound connections; no silent provider fallback or switch; no automatic resend of uncertain requests; replay evidence covers the recorded model versions, prompts and dates only. A paid or live-local arm is an optional extension (not part of pass; needs a new owner cap).
-- **Cost class**: offline
-- **Falsifier**: Readiness falsifier: the mock arm fails, mis-scores the answer key, or an uncovered cell is filled. Conditional: tool calls not better than no tools.
-- **Back to the paper if supported**: Pipeline ready and coverage stated; if gated in and supported, C05 may say tools improve diagnosis, for the recorded model versions only.
-- **Back to the paper if null**: Not estimable: no stored responses for this arm (coverage n stated from the E33 census); C05 keeps its current wording and names the comparison as untested; never reported as 'not distinguished' or as a null result.
-- **Back to the paper if contrary**: Gated-in contrast shows no tools better: reported.
-
-## E21
-
-**Repair vs resample vs self-critique readiness (mock; replay gated on E33)**
-
-- **Research question**: Can the matched-budget comparison of located repair, resampling and self-critique after a failed constraint be executed end to end offline, and do stored recordings exist to estimate it?
-- **Claims and reasons**: C06-R1, C06-R3, C02-R4
-- **Features**: R6-041, R6-037
-- **Design (arms, baselines, ablations)**: Arms: located repair; resample; self-critique (R6-037); rounds 1..4. Readiness entry, not a confirmatory test. The mock arm (R6-032) runs every arm end to end through the studio CLI (R6-061) as a pipeline check and is never analysed as model evidence. The replay arm is coverage-gated on the E33 replay census (R6-112): it runs only on cells whose recordings are exact-bound (strict request hash, R6-107) and first reports the coverage table (arm x brief: exact-bound, rebuilt, uncovered). Round 5 stored only metadata (no reply bodies) for these arms and never ran them on the R6-004 briefs, so expected coverage is zero. An uncovered cell is missing, counted and listed, never filled by mock, by a rebuilt request or by a live call. Round 5 recorded plan-repair turns only as metadata (the refused stage .autonomy/evidence/MG-642/real-song/stages/S1.turn1.refused.json and the pre-repair fixtures tests/fixtures/round5/pre-repair/, pre_repair.json plus two MGL files), and resample and self-critique as defined by R6-037 were never recorded.
-- **Units, sample size and power or precision**: Coverage census over up to 48 failed-constraint cases x 3 arms; expected coverage 0 for resample and self-critique. Gate: the registered contrast runs only if E33 binds at least 10 exact-bound paired units; otherwise the outcome is `not_estimable: no stored responses for this arm` with the coverage table as the reason (never null, never 'not distinguished'). If gated in, the MDE at the achieved n is computed with the runner's statistics package before the analysis and reported.
-- **Primary metric**: Readiness: mock-arm completion with per-round curves plus the coverage table. Conditional: constraint restored without breaking others (R6-017 re-check) by round 2, repair vs resample.
-- **Secondary metrics**: Conditional: per-round curves; self-critique vs repair; cost.
-- **Analysis plan**: Readiness: completion census and coverage table. Conditional: exact McNemar; Holm across secondaries; curves descriptive.
-- **Stopping rule**: Single pass over the frozen E33 census; no new calls.
-- **Exclusion rules**: Only pre-declared technical failures (crash with recorded exit code, timeout, provider error) are excluded; every exclusion is counted and listed in attempts.jsonl; no exclusion based on a metric value.
-- **Seeds and pinning**: Seeds from the 20261203 family listed in the manifest; binaries pinned by sha256 with compiler full version and flags (R6-003); fixture set pinned by its manifest hash (R6-004); entry hash checked by the R6-002 runner. Arms: deterministic mock (R6-032, 0 USD, pipeline check only, never reported as a model result) and replay (R6-106/R6-107, 0 USD) of stored redacted Round 5 responses with their recorded model ids, gated on the E33 census; zero outbound connections; no silent provider fallback or switch; no automatic resend of uncertain requests; replay evidence covers the recorded model versions, prompts and dates only. A paid or live-local arm is an optional extension (not part of pass; needs a new owner cap).
-- **Cost class**: offline
-- **Falsifier**: Readiness falsifier: an arm fails on the mock, the coverage table is missing, or an uncovered cell is filled. Conditional: repair not better than resample.
-- **Back to the paper if supported**: Pipeline ready and coverage stated; if gated in and supported, C06 may cite located repair benefit, for the recorded model versions only.
-- **Back to the paper if null**: Not estimable: no stored responses for this arm (coverage n stated from the E33 census); C06 keeps its current wording and names the comparison as untested; never reported as 'not distinguished' or as a null result.
-- **Back to the paper if contrary**: Gated-in contrast shows resample better: C06 revised.
-
-## E22
-
-**Local Qwen configuration spread readiness (mock; replay gated on E33)**
-
-- **Research question**: Can the spread of adherence and refusal rates across prompt wordings and repeated runs for one local configuration be computed end to end offline, and do stored recordings with at least two wordings exist?
-- **Claims and reasons**: C11-R1
-- **Features**: R6-042
-- **Design (arms, baselines, ablations)**: One local Qwen configuration as recorded (runtime and quantisation from the audit); wordings x repeats. Readiness entry, not a confirmatory test. The mock arm (R6-032) runs every arm end to end through the studio CLI (R6-061) as a pipeline check and is never analysed as model evidence. The replay arm is coverage-gated on the E33 replay census (R6-112): it runs only on cells whose recordings are exact-bound (strict request hash, R6-107) and first reports the coverage table (arm x brief: exact-bound, rebuilt, uncovered). Round 5 stored only metadata (no reply bodies) for these arms and never ran them on the R6-004 briefs, so expected coverage is zero. An uncovered cell is missing, counted and listed, never filled by mock, by a rebuilt request or by a live call. MG-286 recorded one prompt kit (one wording) for its Qwen configuration, so the wording spread is expected to be not estimable; the recorded seed-to-seed spread of that configuration is reported descriptively by E56. No LM Studio use.
-- **Units, sample size and power or precision**: Coverage census over briefs x wordings x repeats; fewer than 2 recorded wordings for one configuration means not estimable. Gate: the registered contrast runs only if E33 binds at least 10 exact-bound paired units; otherwise the outcome is `not_estimable: no stored responses for this arm` with the coverage table as the reason (never null, never 'not distinguished'). If gated in, the MDE at the achieved n is computed with the runner's statistics package before the analysis and reported.
-- **Primary metric**: Readiness: mock-arm completion of the wording x repeat grid plus the coverage table. Conditional: range (max minus min) of brief-level adherence pass rate across wordings.
-- **Secondary metrics**: Conditional: refusal rate spread; latency distribution.
-- **Analysis plan**: Readiness: completion census and coverage table. Conditional: descriptive with bootstrap CI over briefs.
-- **Stopping rule**: Single pass over the frozen E33 census; no LM Studio run.
-- **Exclusion rules**: Only pre-declared technical failures (crash with recorded exit code, timeout, provider error) are excluded; every exclusion is counted and listed in attempts.jsonl; no exclusion based on a metric value.
-- **Seeds and pinning**: Seeds from the 20261203 family listed in the manifest; binaries pinned by sha256 with compiler full version and flags (R6-003); fixture set pinned by its manifest hash (R6-004); entry hash checked by the R6-002 runner. Arms: deterministic mock (R6-032, 0 USD, pipeline check only, never reported as a model result) and replay (R6-106/R6-107, 0 USD) of stored redacted Round 5 responses with their recorded model ids, gated on the E33 census; zero outbound connections; no silent provider fallback or switch; no automatic resend of uncertain requests; replay evidence covers the recorded model versions, prompts and dates only. A paid or live-local arm is an optional extension (not part of pass; needs a new owner cap).
-- **Cost class**: offline
-- **Falsifier**: Readiness falsifier: the mock grid fails, the coverage table is missing, or an uncovered cell is filled. Conditional: spread > 0.2 (single-wording results not representative).
-- **Back to the paper if supported**: Pipeline ready and coverage stated; if gated in, C11 may report measured spread for the recorded configuration only.
-- **Back to the paper if null**: Not estimable: no stored responses for this arm (coverage n stated from the E33 census); C11 keeps its current wording and names the comparison as untested; never reported as 'not distinguished' or as a null result.
-- **Back to the paper if contrary**: Gated-in spread is large: paper requires multiple wordings.
-
-## E23
-
-**CLI-GUI parity and determinism of studio actions**
-
-- **Research question**: For every studio action with a CLI equivalent, does the CLI give the same workspace result as the studio's own path on frozen fixtures, and is CLI output byte-identical across repeated runs in fresh processes?
-- **Claims and reasons**: C20-R2, C20-R1, C03-R4
-- **Features**: R6-073
-- **Design (arms, baselines, ablations)**: Arms: (1) CLI `midigenesis_ws studio` call; (2) GUI path: the same action through the studio's controller code in the offscreen parity driver (R6-207 compose groups, R6-208 manage groups); (3) CLI repeat in a fresh process (baseline: same-build repeat). Ablation: CLI `--dry-run` vs committed run (proposed content hash must equal the committed one). Provider actions use the mock (R6-032) and replay arms with the same script and seed in both paths; replay cells exist only where the E33 census (R6-112, over the R6-108 cassettes) binds a session, and the mapped action is otherwise run on the mock only, labelled.
-- **Units, sample size and power or precision**: Every mapped action in docs/cli/parity-map.json x 24 R6-004 songs x 3 seeds where the action takes a seed (census). Descriptive census of a frozen set: no inferential test; any single mismatch falsifies; report count and Wilson 95% interval for the identity rate.
-- **Primary metric**: Identity rate of revision content hash (and export sha256 for export actions) CLI vs GUI path.
-- **Secondary metrics**: CLI repeat identity of stdout bytes with fixed `--clock`; dry-run vs commit hash identity; count of IA actions with no CLI equivalent outside the declared exemptions (expected 0); exit-code agreement with the documented table.
-- **Analysis plan**: Descriptive census of a frozen set: no inferential test; any single mismatch falsifies; report count and Wilson 95% interval for the identity rate. Mismatches are classified by action and first differing field.
-- **Stopping rule**: Stop after the full census; no early stop.
-- **Exclusion rules**: Only pre-declared technical failures (crash with recorded exit code, timeout, provider error) are excluded; every exclusion is counted and listed in attempts.jsonl; no exclusion based on a metric value.
-- **Seeds and pinning**: Seeds from the 20261203 family listed in the manifest; binaries pinned by sha256 with compiler full version and flags (R6-003); fixture set pinned by its manifest hash (R6-004); entry hash checked by the R6-002 runner.
-- **Cost class**: offline
-- **Falsifier**: Any CLI vs GUI mismatch on a mapped action, or any non-identical CLI repeat, not explained by a documented field.
-- **Back to the paper if supported**: C20-R2 may say Round 6 experiments drove the product through a fixed, tested interface equivalent to the studio for the mapped actions.
-- **Back to the paper if null**: Not applicable for a census; an incomplete census is reported as incomplete and the paper says the CLI covers the listed commands only.
-- **Back to the paper if contrary**: Mismatching actions are named; results that used them are labelled CLI-path only and a bug is filed.
-
-## E24
-
-**Script-mode transactional integrity and replay**
-
-- **Research question**: Does an atomic studio script commit all of its changes or none when a line fails or the process is killed, and does re-executing its transcript reproduce the same revisions?
-- **Claims and reasons**: C07-R2, C09-R1, C20-R4
-- **Features**: R6-074
-- **Design (arms, baselines, ablations)**: Arms: `--atomic` scripts vs per-line (non-atomic) baseline. Conditions: no fault; one planted failing line at a seeded position; process kill at seeded line boundaries and inside the commit call. Replay: re-execute each transcript on a fresh copy of the fixture workspace. Ablation: `--dry-run` (no persistent change expected).
-- **Units, sample size and power or precision**: 24 authored scripts (one per R6-004 song: song create with the mock provider, plan apply, edits, locks, branch, critique, export) x 10 failure positions x 10 kill points (census). Descriptive census of a frozen set: no inferential test; any single mismatch falsifies; report count and Wilson 95% interval for the identity rate.
-- **Primary metric**: All-or-nothing rate: fraction of atomic runs whose target branch holds either every change of the script or none.
-- **Secondary metrics**: Replay identity rate of revision content hashes; partial-state count in the per-line baseline (expected above 0, showing the condition is sensitive); transcript completeness; recovery opens without integrity errors after every kill.
-- **Analysis plan**: Descriptive census of a frozen set: no inferential test; any single mismatch falsifies; report count and Wilson 95% interval for the identity rate. Partial states are classified by line type and kill point.
-- **Stopping rule**: Census.
-- **Exclusion rules**: Only pre-declared technical failures (crash with recorded exit code, timeout, provider error) are excluded; every exclusion is counted and listed in attempts.jsonl; no exclusion based on a metric value.
-- **Seeds and pinning**: Seeds from the 20261203 family listed in the manifest; binaries pinned by sha256 with compiler full version and flags (R6-003); fixture set pinned by its manifest hash (R6-004); entry hash checked by the R6-002 runner.
-- **Cost class**: offline
-- **Falsifier**: Any atomic run leaving partial changes on the target branch, any accepted revision lost, or any replay mismatch on the same build.
-- **Back to the paper if supported**: C07-R2 and C09-R1 may cite scripted all-or-nothing behaviour under process kill (not power loss); C20-R4 may say recorded transcripts re-execute.
-- **Back to the paper if null**: Not applicable for a census.
-- **Back to the paper if contrary**: Partial state or loss found: C07-R2/C09-R1 narrowed and a bug filed.
-
-## E25
-
-**Catalog sufficiency and provider-state honesty**
-
-- **Research question**: Can a fixed client that reads only `studio --help --json` run every catalogued command with its documented example, get the documented exit code (R6-061 table) and schema-valid output, and reach every action the Round 6 experiments need, offline with no silent fallback, implicit consent or automatic resend?
-- **Claims and reasons**: C20-R2, C10-R1, C11-R1, C12-R3
-- **Features**: R6-075
-- **Design (arms, baselines, ablations)**: A deterministic catalog-only client (no LLM) generates calls only from the catalog: documented examples; schema-derived invalid inputs (each required argument missing, one wrong type); provider-state cases (offline default, mock, replay, mock timeout, refusal, malformed reply, uncertain delivery, consent absent and given by flag, budget exhausted). Baseline: hand-written reference calls for the same commands. Ablation: catalog with examples removed (schemas only).
-- **Units, sample size and power or precision**: Every catalogued command x (examples + invalid cases + provider-state cases), census; plus the action list extracted from every entry of the frozen experiments-r6.md (list derived from the file's entry headers, currently E01..E56; every instrument feature is a predecessor, so the expected coverage is complete by design and a gap means a broken registration). Descriptive census of a frozen set: no inferential test; any single mismatch falsifies; report count and Wilson 95% interval for the identity rate.
-- **Primary metric**: Fraction of catalogued commands whose documented example exits with the documented code and returns schema-valid output.
-- **Secondary metrics**: Invalid inputs returning the documented usage or validation code (expected 100%); coverage of the actions of every frozen entry by the catalog (expected 100% by construction); outbound non-loopback connections, counted out of process (expected 0); silent fallbacks or provider switches (expected 0); consent recorded without the explicit flag (expected 0); automatic resends of uncertain requests (expected 0); schema-only ablation success rate.
-- **Analysis plan**: Descriptive census of a frozen set: no inferential test; any single mismatch falsifies; report count and Wilson 95% interval for the identity rate. Failures are classified by command group and case type.
-- **Stopping rule**: Census.
-- **Exclusion rules**: Only pre-declared technical failures (crash with recorded exit code, timeout, provider error) are excluded; every exclusion is counted and listed in attempts.jsonl; no exclusion based on a metric value.
-- **Seeds and pinning**: Seeds from the 20261203 family listed in the manifest; binaries pinned by sha256 with compiler full version and flags (R6-003); fixture set pinned by its manifest hash (R6-004); entry hash checked by the R6-002 runner.
-- **Cost class**: offline
-- **Falsifier**: Any catalogued example failing, any experiment action missing from the catalog, any outbound connection, silent fallback, implicit consent or automatic resend.
-- **Back to the paper if supported**: The paper may say every Round 6 experiment ran through a documented, discoverable, offline CLI; C10-R1 and C12-R3 may cite the CLI provider-state census.
-- **Back to the paper if null**: Not applicable for a census.
-- **Back to the paper if contrary**: Missing or failing commands are named and dependent experiments flagged; any egress, fallback, implicit consent or resend corrects C10/C12 and files a bug.
 
 ## E26
 
@@ -588,104 +496,55 @@ Research proposal. Engineering runs each entry as the Round 6 feature named in i
 
 - **Research question**: Does a second complete, unattended run of the Round 6 evidence pipeline from a clean checkout and fresh build reproduce the evidence bundle's content byte for byte?
 - **Claims and reasons**: C20-R1, C20-R4, C20-R3
+- **Evidence weight**: check
+- **Claim family (Holm)**: none (no inferential p)
+- **Claim reasons it may move**: none (cannot move a claim reason)
 - **Features**: R6-087
-- **Design (arms, baselines, ablations)**: Arms: (A) pipeline run in the main checkout's Release build; (B) clean-room run (R6-080): fresh detached worktree at the same commit, fresh configure and Release build, fresh run directory. Both arms run with `--rerun-all`, so no committed result is reused (reuse by manifest hash applies to normal pipeline runs only). Baseline: arm A repeated in the same build tree (same-build repeat). Positive control: a test-only stage that writes a random token, which must be the only reported mismatch when enabled (excluded from the release bundle). Volatile fields frozen: start and end UTC, durations, host name, absolute paths, process ids and the sha256 of executables and build trees (MSVC binaries embed paths and link timestamps); they are kept in the environment part and compared descriptively only.
-- **Units, sample size and power or precision**: Census of every content file of the bundle (every registered offline entry and its mock and record/replay arms over the frozen R6-004 sets). Descriptive census: no inferential test; any single mismatch falsifies; Wilson 95% interval for the file identity rate.
+- **Design (arms, baselines, ablations)**: Runs after every other registered entry has a result. Arms: (A) pipeline run in the main checkout's Release build of the R6-230 evidence build; (B) clean-room run (R6-080): fresh detached worktree at the evidence build's source commit and preset, fresh configure and Release build, fresh run directory. Both arms run with `--rerun-all`, so no committed result is reused (reuse by manifest hash applies to normal pipeline runs only). Baseline: arm A repeated in the same build tree (same-build repeat). Positive control: a test-only stage that writes a random token, which must be the only reported mismatch when enabled (excluded from the release bundle). Volatile fields frozen: start and end UTC, durations, host name, absolute paths, process ids and the sha256 of executables and build trees (MSVC binaries embed paths and link timestamps); they are kept in the environment part and compared descriptively only.
+- **Build configuration per arm**: every arm: release
+- **Units, sample size and power or precision**: Census of every content file of the bundle (every registered offline entry and its recorded-data and offline-engine arms over the frozen R6-004 sets). Descriptive census of a frozen set checked against an invariant frozen in this entry: no inferential test and no interval (a frozen set, not a sample); any single mismatch fails the check; counts and the file identity proportion are reported.
 - **Primary metric**: Content root hash identity A vs B, and file-level identity rate A vs B.
 - **Secondary metrics**: Same-build repeat identity A vs A'; environment differences by field; wall time per stage; count of `not_run` entries (must be equal across arms); positive-control detection.
-- **Analysis plan**: Census with Wilson 95% interval for the file identity rate; every mismatch classified by entry, stage and first differing byte, and traced through lineage (R6-081) to the engine or script that wrote it.
+- **Analysis plan**: Census: counts and the file identity proportion, no interval; every mismatch classified by entry, stage and first differing byte, and traced through lineage (R6-081) to the engine or script that wrote it.
+- **Methods (R6-127 ids)**: none
+- **Fallback method**: descriptive
+- **Support predicate**: content_root_hash(A) == content_root_hash(B) == content_root_hash(A repeat) and positive_control_detected
 - **Stopping rule**: Stop after both complete runs and the census; no early stop; a run that fails is reported with its exit code and not silently repeated.
-- **Exclusion rules**: Only pre-declared technical failures (crash with recorded exit code, timeout, provider error) are excluded; every exclusion is counted and listed in attempts.jsonl; no exclusion based on a metric value.
-- **Seeds and pinning**: Seeds from the 20261203 family listed in the manifest; binaries pinned by sha256 with compiler full version and flags (R6-003); fixture set pinned by its manifest hash (R6-004); entry hash checked by the R6-002 runner. Mock and record/replay arms only (0 USD); no provider or LM Studio connection; zero outbound connections checked by the self-check (R6-078).
+- **Exclusion rules**: Only pre-declared technical failures (crash with recorded exit code, timeout) are excluded; every exclusion is counted and listed in attempts.jsonl; no exclusion based on a metric value.
+- **Seeds and pinning**: Seeds from the 20261203 family listed in the manifest; the R6-230 evidence build (source commit, preset and compiler version; binary sha256 informational, R6-003); fixture set pinned by its manifest hash (R6-004); entry hash checked by the R6-002 runner. Recorded data and offline engines only (0 USD); no provider or LM Studio connection; zero outbound connections checked by the self-check (R6-078).
 - **Cost class**: offline
 - **Falsifier**: Any content file differs between A and B (or between A and A'), or the positive control is not detected.
 - **Back to the paper if supported**: The paper may say the Round 6 evidence bundle was regenerated from a clean checkout with an identical content root hash, naming the hash and the two runs (same machine, two build trees).
 - **Back to the paper if null**: Not applicable for a census; an incomplete run is reported as incomplete and the paper does not claim end-to-end reproducibility.
 - **Back to the paper if contrary**: The differing files are listed with their engines or scripts; the paper limits its reproducibility statement to the matching entries and names the rest.
 
-## E27
-
-**Drift check sensitivity on planted manuscript edits**
-
-- **Research question**: Does the manuscript drift check catch hand edits of generated numbers and hand-typed numbers in results sections, without alarming on benign edits?
-- **Claims and reasons**: C20-R3
-- **Features**: R6-088
-- **Design (arms, baselines, ablations)**: Fixture manuscripts: a copy of docs/lab/paper/manuscript.md with rendered fragments (R6-082) from a synthetic result set pasted into marked results sections. Planted edit classes (labels from construction): digit change, rounding change beyond the declared precision, interval bound change, sign flip, outcome word change, row swap, n change, unmarked hand-typed number added to a results section. Negatives: whitespace change, line reflow, prose edit outside markers, re-paste of an identical fragment. Baseline: no check (current practice: every planted edit goes undetected by construction). Ablation: check without the unmarked-number scan.
-- **Units, sample size and power or precision**: 8 planted classes x 40 seeded positions = 320 positives; 4 benign classes x 40 = 160 negatives; one edit per fixture file. Wilson half-width about 0.09 at a recall of 0.9 per class with n = 40; about 0.03 at a false-alarm rate near 0.01 with n = 160.
-- **Primary metric**: Recall of planted edits inside marked regions (classes 1-7 pooled), with Wilson 95% interval.
-- **Secondary metrics**: Recall per class; recall on the unmarked-number class with and without the scan (ablation); false-alarm rate on benign edits; correctness of the reported line and marker id.
-- **Analysis plan**: Wilson 95% intervals per class and pooled; Holm across the 8 per-class comparisons to the 0.9 target; the ablation difference reported with an exact McNemar test on the paired unmarked-number fixtures.
-- **Stopping rule**: Fixed set; no early stop.
-- **Exclusion rules**: Only pre-declared technical failures (crash with recorded exit code, timeout, provider error) are excluded; every exclusion is counted and listed in attempts.jsonl; no exclusion based on a metric value.
-- **Seeds and pinning**: Edit positions drawn with seed family 20261203 and frozen as files with a sha256 manifest before the run; scripts pinned by sha256; entry hash checked by the R6-002 runner; no binaries other than Python are involved.
-- **Cost class**: offline
-- **Falsifier**: Any planted edit inside a marked region is missed (census rule for classes 1-7), recall on unmarked hand-typed numbers is below 0.9, or the false-alarm Wilson upper bound exceeds 0.05.
-- **Back to the paper if supported**: The paper may say its generated tables are checked against results and that the check caught all planted edits inside generated regions, with the measured rate for hand-typed numbers.
-- **Back to the paper if null**: Rates reported with their intervals; the paper says generated numbers are checked and hand-typed numbers are checked only at the measured rate.
-- **Back to the paper if contrary**: Missed classes are named; the release blocks the generated tables for every number of a missed class and lists those numbers as unverified (no hand step); the paper says so.
-
-## E28
-
-**Kill-and-resume of the evidence pipeline**
-
-- **Research question**: Does a pipeline run that is abruptly terminated and then resumed produce the same bundle content as an uninterrupted run?
-- **Claims and reasons**: C20-R4
-- **Features**: R6-089
-- **Design (arms, baselines, ablations)**: Reference: one uninterrupted run of a reduced registry. Arm: for each kill point, start a fresh run, terminate the orchestrator process tree with `taskkill /F /T` when the journal reaches the sampled record, then `run_all.py --resume`. Kill points sampled uniformly over journal records (stage start, stage completion, during an atomic write before rename, during bundling). Ablation (test-only flag): resume without output-hash re-verification, with a planted altered output, to show the verification is what prevents silent reuse. Process kill only; power loss is not covered.
-- **Units, sample size and power or precision**: 60 kill points (seed family 20261203); census; Wilson 95% half-width about 0.06 if all 60 match.
-- **Primary metric**: Fraction of resumed runs whose content root hash equals the reference.
-- **Secondary metrics**: Stages re-executed per resume; journal torn-record detections; ablation outcome (altered output reused or not); extra wall time.
-- **Analysis plan**: Census with Wilson 95% interval; every mismatch classified by kill position and stage; ablation reported descriptively.
-- **Stopping rule**: Stop after all 60 kill points; no early stop.
-- **Exclusion rules**: Only pre-declared technical failures (crash with recorded exit code, timeout, provider error) are excluded; every exclusion is counted and listed in attempts.jsonl; no exclusion based on a metric value.
-- **Seeds and pinning**: Seeds from the 20261203 family listed in the manifest; binaries pinned by sha256 with compiler full version and flags (R6-003); fixture set pinned by its manifest hash (R6-004); entry hash checked by the R6-002 runner.
-- **Cost class**: offline
-- **Falsifier**: Any resumed run's content root differs from the reference, or a planted altered output is reused when verification is on.
-- **Back to the paper if supported**: The paper may say the evidence pipeline resumed to identical content after all tested process kills (with interval; process kill, not power loss).
-- **Back to the paper if null**: Not applicable for a census; incomplete sets are reported as incomplete.
-- **Back to the paper if contrary**: The failing kill positions are named and the paper says the pipeline must be rerun from scratch after a crash.
-
 ## E29
 
-**Autonomous loop vs one-shot best-of-N at matched compute**
+**Autonomous loop vs one-shot best-of-N at matched compute (with repair-vs-resample and stop-rule secondaries)**
 
-- **Research question**: Does the bounded autonomous loop (check, locate, repair, select, stop) satisfy more checked brief constraints than one-shot best-of-N with the same check at the same evaluation and call budget?
-- **Claims and reasons**: C06-R1, C06-R3, C06-R4, C02-R4
+- **Research question**: Does the bounded autonomous loop (check, locate, repair, select, stop) satisfy more checked note-level brief constraints than one-shot best-of-N with the same check at the same evaluation budget, and on the same traces, does located repair beat resampling and does the preregistered stop rule keep satisfaction while spending less?
+- **Claims and reasons**: C06-R1, C06-R3, C06-R4, C02-R4, C12-R4
+- **Evidence weight**: contrast
+- **Claim family (Holm)**: C06-R1
+- **Claim reasons it may move**: C06-R1
 - **Features**: R6-097
-- **Design (arms, baselines, ablations)**: Arms (each with budget 12 evaluations and at most 6 provider calls per song): L full loop (R6-091 with R6-094 locator, R6-037 located repair, R6-095 archive, R6-092 default stop); O one-shot best-of-12 (12 independent realisations, same check, same lexicographic selection; baseline); S single pass (floor); ablations R (loop with in-place resampling instead of located repair) and G (loop with greedy single-best selection). Provider arms: offline engines (analysed; plan from the frozen MGL briefs; a pipeline/mechanism result of the loop with deterministic engines, not a model result), mock (pipeline check, not analysed), replay (plan step from stored redacted Round 5 plan replies; descriptive only). Replay arm: coverage-gated on the E33 replay census (R6-112): only cells whose stored redacted Round 5 reply is exact-bound to a cassette (R6-108) run, served by the strict replay provider (R6-107) through the studio CLI, as a separate stratum on the recorded briefs (R6-004 briefs are new, so no stored reply exists for them); coverage (bound cells over planned cells, per arm) is reported; if fewer cells bind than the MDE below needs, the arm is `not_estimable` with the census as reason and reads 'not estimable: no stored responses for this arm', never 'not distinguished'. Offline-engine and mock results are pipeline/mechanism results, never model results.
-- **Units, sample size and power or precision**: 24 briefs x 5 seeds per arm; unit = brief (share of seeds fully satisfied); paired by brief. With n=24 the Wilcoxon signed-rank test has about 0.8 power for a standardised paired effect of 0.6 at alpha 0.05 (one primary contrast); the MDE at the achieved n is reported. Replay stratum: n = exact-bound cells from the E33 census, reported with its coverage.
-- **Primary metric**: Brief-level full-satisfaction rate (all R6-007 hard fields: tempo, metre, realised key from the notes_only mode, length, sections, chord fit hold at stop), offline-engine arm (mechanism result), L minus O.
-- **Secondary metrics**: Normalised area under the best-so-far satisfaction curve vs evaluations (anytime AUC); evaluations to first full satisfaction; L vs R (value of location); L vs G (value of the diversity archive); L vs S; held-out guards not in the objective (R6-012 recurrence-ceiling violations, R6-014 seam metrics) as exploitation checks; failure counts per R6-094 code; replay-stratum rates with Wilson intervals, achieved n and coverage, only if the E33 gate is met.
-- **Analysis plan**: Wilcoxon signed-rank on paired brief rates, Hodges-Lehmann shift with percentile bootstrap 95% CI (10,000, seed 20261203, briefs resampled); secondaries Holm within the entry; replay arm descriptive.
-- **Stopping rule**: Fixed n; every brief x seed x arm cell runs once; no interim looks.
-- **Exclusion rules**: Only pre-declared technical failures (crash with recorded exit code, timeout, provider error) are excluded; every exclusion is counted and listed in attempts.jsonl; no exclusion based on a metric value.
-- **Seeds and pinning**: Seeds from the 20261203 family listed in the manifest; binaries pinned by sha256 with compiler full version and flags (R6-003); fixture set pinned by its manifest hash (R6-004); entry hash checked by the R6-002 runner. Arms: deterministic mock (R6-032, 0 USD, pipeline check only, never reported as a model result) and replay (R6-106/R6-107, 0 USD) of stored redacted Round 5 responses with their recorded model ids, gated on the E33 census; zero outbound connections; no silent provider fallback or switch; no automatic resend of uncertain requests; replay evidence covers the recorded model versions, prompts and dates only. A paid or live-local arm is an optional extension (not part of pass; needs a new owner cap).
+- **Design (arms, baselines, ablations)**: Arms (budget 12 evaluations per song): L full loop (R6-091 with R6-094 locator, R6-037 located repair, R6-095 archive, R6-092 default stop); O one-shot best-of-12 (12 independent realisations, same check, same lexicographic selection; baseline); S single pass (floor); ablations R (loop with resampling instead of located repair, the former E21 contrast) and G (greedy single-best selection). Offline engines from frozen MGL plans (a mechanism result, not a model result). Stop-rule secondary (the former E30): each brief x seed also runs L to the ceiling (8 iterations or 24 evaluations) with the full anytime trace; stop rules applied to the frozen traces: fixed-k for k in 1, 2, 3 (current workflow bound kMaxWorkflowCritiqueRounds), 4, 8; patience 1, 2, 3 x margin 0, 0.01; default D (target, or patience 2 at margin 0.01, or 8 iterations, or budget); hindsight oracle; a 10% rerun census with D active must reproduce the truncated traces. Failed-constraint secondary (the former E21): 48 single failed-constraint cases (R6-037; realised key and chord fit only) under located repair vs resample at matched budget, rounds 1..4. Recorded-plan stratum (descriptive): the loop and best-of-N start from the accepted Claude-written MG-286 plans (.autonomy/evidence/MG-286/real-claude-20261201T2103Z/mgl/, verified against cells.jsonl through the R6-220 loader) instead of the R6-004 plans; every later step is offline, so it is a mechanism result on LLM-written inputs, never a model result.
+- **Build configuration per arm**: every arm: release
+- **Units, sample size and power or precision**: 24 briefs x 5 seeds per arm; unit = brief (share of seeds fully satisfied); paired by brief. With n = 24 the Wilcoxon signed-rank test has about 0.8 power for a standardised paired effect of 0.55 at one-sided alpha 0.05; the MDE at the achieved n is reported before the run. Recorded-plan stratum: prompts with an accepted Claude plan (n stated), descriptive.
+- **Primary metric**: Brief-level full-satisfaction rate on the note-level fields both strategies can change (realised key by KeyEvidence::NotesOnly and chord fit hold at stop), L minus O. Plan-level fields (tempo, metre, length, sections) are excluded from the primary and stated as such: they do not vary with the engine seed, so best-of-N over seeds can never fix them while located repair edits the field directly, which would make L above O by construction; they are reported as a by_construction check.
+- **Secondary metrics**: Anytime AUC (best-so-far satisfaction vs evaluations); evaluations to first full satisfaction; L vs R; L vs G; L vs S; held-out guards not in the objective (R6-012 recurrence-ceiling violations, R6-014 seam metrics) as exploitation checks; failure counts per R6-094 code; stop rules: D minus fixed-8 satisfaction (non-inferiority, margin -0.05, one-sided bootstrap lower bound), evaluations saved, regret vs the oracle, share of runs per constraint family whose first satisfaction falls after iteration 3; failed-constraint cases: restoration without breaking another constraint by round 2, located repair vs resample (exact McNemar); recorded-plan stratum rates (descriptive).
+- **Analysis plan**: Exact Wilcoxon signed-rank on paired brief rates, Hodges-Lehmann shift with percentile bootstrap 95% CI (10,000, seed 20261203, briefs resampled); raw p recorded by the runner and adjusted once in R6-090 within family C06-R1 for the primary (one-sided, L above O); secondaries Holm within the entry; rerun census as counts; pre-named fallback if the runner refuses Wilcoxon: paired sign test.
+- **Methods (R6-127 ids)**: wilcoxon_signed_rank_exact, hodges_lehmann, percentile_bootstrap_ci, exact_mcnemar, holm
+- **Fallback method**: sign_test
+- **Support predicate**: holm_p < 0.05 and hl_shift(L - O) > 0 on note-level full satisfaction
+- **Stopping rule**: Fixed n; every brief x seed x arm cell runs once; traces computed once; no interim looks.
+- **Exclusion rules**: Only pre-declared technical failures (crash with recorded exit code, timeout) are excluded; every exclusion is counted and listed in attempts.jsonl; no exclusion based on a metric value.
+- **Seeds and pinning**: Seeds from the 20261203 family listed in the manifest; run on the R6-230 evidence build (source commit, preset, compiler full version and flags, engine version; binary sha256 informational, R6-003); fixture set pinned by its manifest hash (R6-004); entry hash checked by the R6-002 runner. No provider call in Round 6: model evidence comes only from recorded data (the MG-286 cells and accepted MGL files and the MG-642 stages, read through the recorded-plan corpus loader) with their recorded model ids and dates; the deterministic scripted mock (R6-032) is a pipeline check, never reported as a model result; zero outbound connections; no silent provider fallback or switch; no automatic resend of uncertain requests. A paid or live-local arm is an optional extension (not part of pass; needs a new owner cap).
 - **Cost class**: offline
 - **Falsifier**: L does not exceed O: Wilcoxon p >= 0.05 or the Hodges-Lehmann CI includes 0.
-- **Back to the paper if supported**: C06 may say that, as a mechanism with deterministic offline engines (not a model result), the bounded loop with located repair satisfied more checked (diagnostic) brief constraints than matched best-of-N, with the anytime curve; quality and model behaviour stay untested.
-- **Back to the paper if null**: C06 keeps 'resampling is a competitive baseline' and reports the measured offline tie with its MDE; the loop stays opt-in. A replay stratum below the E33 gate is reported as 'not estimable: no stored responses for this arm', not as a tie.
+- **Back to the paper if supported**: C06 may say that, as a mechanism with deterministic offline engines (not a model result), the bounded loop with located repair satisfied more checked (diagnostic) brief constraints than matched best-of-N, with the anytime curve and the measured round curve per constraint family; quality and model behaviour stay untested.
+- **Back to the paper if null**: C06 keeps 'resampling is a competitive baseline' and reports the measured offline tie with its MDE; the loop stays opt-in; the fixed 3-round bound is replaced by the measured curve either way.
 - **Back to the paper if contrary**: O beats L: the paper says matched best-of-N was better in MidiGenesis; the autonomous default becomes best-of-N (engineering note) and C06 is narrowed.
-
-## E30
-
-**Stop-rule ablation and round curves per constraint family**
-
-- **Research question**: Does the preregistered stop rule keep final constraint satisfaction while spending less than running to the ceiling, and in which round does each constraint family first become satisfied?
-- **Claims and reasons**: C06-R3, C12-R4, C02-R4
-- **Features**: R6-098
-- **Design (arms, baselines, ablations)**: Each brief x seed runs loop L once to the ceiling (8 iterations or 24 evaluations) with the full anytime trace. Stop rules applied to the frozen traces: fixed-k for k in 1, 2, 3 (current workflow bound), 4, 8 (baseline); patience 1, 2, 3 x margin 0, 0.01; target reached; preregistered default D (target reached, or patience 2 with margin 0.01, or 8 iterations, or budget); hindsight oracle (best iteration). An offline rerun census reruns 10% of cells with D active and requires decision logs identical to the truncated trace. Offline-engine arm analysed (a pipeline/mechanism result, not a model result); mock as pipeline check; replay plan steps only where the E33 census binds them. Replay arm: coverage-gated on the E33 replay census (R6-112): only cells whose stored redacted Round 5 reply is exact-bound to a cassette (R6-108) run, served by the strict replay provider (R6-107) through the studio CLI, as a separate stratum on the recorded briefs (R6-004 briefs are new, so no stored reply exists for them); coverage (bound cells over planned cells, per arm) is reported; if fewer cells bind than the MDE below needs, the arm is `not_estimable` with the census as reason and reads 'not estimable: no stored responses for this arm', never 'not distinguished'. Offline-engine and mock results are pipeline/mechanism results, never model results.
-- **Units, sample size and power or precision**: 24 briefs x 5 seeds; unit = brief; paired by brief across rules (same traces). Precision: bootstrap CI half-width for the D minus fixed-8 difference at most 0.05 expected with 120 traces; achieved half-width reported.
-- **Primary metric**: Brief-level full-satisfaction rate of D minus fixed-8 (non-inferiority, margin -0.05).
-- **Secondary metrics**: Evaluations saved by D vs fixed-8 (median ratio); regret vs the oracle; fixed-3 vs fixed-8; for each constraint family (tempo/metre, key, length/sections, chord fit, guards) the share of runs whose first satisfaction falls after iteration 3, with Wilson intervals; rerun-census identity rate.
-- **Analysis plan**: One-sided 95% percentile bootstrap lower bound (10,000, seed 20261203, briefs resampled) of the D minus fixed-8 difference compared with -0.05; secondaries Holm within the entry; round curves descriptive; census as in the conventions.
-- **Stopping rule**: Fixed n; traces computed once; no interim looks.
-- **Exclusion rules**: Only pre-declared technical failures (crash with recorded exit code, timeout, provider error) are excluded; every exclusion is counted and listed in attempts.jsonl; no exclusion based on a metric value.
-- **Seeds and pinning**: Seeds from the 20261203 family listed in the manifest; binaries pinned by sha256 with compiler full version and flags (R6-003); fixture set pinned by its manifest hash (R6-004); entry hash checked by the R6-002 runner. Arms: deterministic mock (R6-032, 0 USD, pipeline check only, never reported as a model result) and replay (R6-106/R6-107, 0 USD) of stored redacted Round 5 responses with their recorded model ids, gated on the E33 census; zero outbound connections; no silent provider fallback or switch; no automatic resend of uncertain requests; replay evidence covers the recorded model versions, prompts and dates only. A paid or live-local arm is an optional extension (not part of pass; needs a new owner cap).
-- **Cost class**: offline
-- **Falsifier**: Lower bound below -0.05 (D loses satisfaction); secondary falsifier for the fixed bound: any family with at least 20% of first satisfactions after iteration 3 (Wilson lower bound above 0.2).
-- **Back to the paper if supported**: C06 may cite measured round curves per constraint family for the offline loop mechanism (not a model result) and a stop rule that saves compute without measurable loss; the 3-round bound is replaced by the measured curve.
-- **Back to the paper if null**: C06 keeps the bound as assumed and reports the measured offline curves with their intervals; a replay stratum below the E33 gate reads 'not estimable: no stored responses for this arm'.
-- **Back to the paper if contrary**: D loses satisfaction or a family keeps improving past round 3: C06 states the measured bound and the default stop rule changes.
 
 ## E31
 
@@ -693,15 +552,22 @@ Research proposal. Engineering runs each entry as the Round 6 feature named in i
 
 - **Research question**: Does the autonomous album loop raise held-out cross-track motif links above chance relative to a shared bible alone, without lowering within-album diversity, and is its chosen order better than other orders on the relation plan?
 - **Claims and reasons**: C18-R1, C18-R2, C18-R3, C18-R4
+- **Evidence weight**: contrast
+- **Claim family (Holm)**: C18-R2
+- **Claim reasons it may move**: C18-R2
 - **Features**: R6-104
 - **Design (arms, baselines, ablations)**: Arms: A album loop (R6-103: bible, relation plan, seams, motif map, sequencing, duplicate guard); B shared bible with songs realised independently and sequenced by classic-v1 (baseline); C independent songs without a bible sequenced by classic-v1; D all 720 orders of the arm-A songs (exact sequence baseline). This entry owns the B vs C contrast (shared bible vs independent songs; the former E12 entry is removed), analysed once here, paired by album brief. Offline engines (pipeline/mechanism results, not model results); mock plan arm as pipeline check only. Detectors come from one library: the loop optimises declared bible-motif coverage (R6-099 query); the primary is a motif-agnostic query of the same library (pairwise all-voice fingerprint links between tracks, R6-019), held out from the objective but not an independent detector (stated as a limitation); a secondary uses the R6-219 contour representation, which the loop never reads.
-- **Units, sample size and power or precision**: 12 album briefs x 3 seeds x 6 tracks per arm; unit = album brief (seed mean); paired by album brief. Exact Wilcoxon signed-rank with n=12 has about 0.8 power for a standardised paired effect near 0.9 at alpha 0.05; the MDE at the achieved n is reported; at n = 12 the contrasts are precision-oriented and every null states the MDE.
+- **Build configuration per arm**: every arm: release
+- **Units, sample size and power or precision**: 12 album briefs x 3 seeds x 6 tracks per arm; unit = album brief (seed mean); paired by album brief. Exact Wilcoxon signed-rank with n=12 has about 0.8 power for a standardised paired effect near 0.8 at one-sided alpha 0.05; the MDE at the achieved n is reported; at n = 12 the contrasts are precision-oriented and every null states the MDE.
 - **Primary metric**: Held-out cross-track motif link rate minus its chance baseline (R6-099 chance procedure applied to the R6-019 detector), A minus B.
 - **Secondary metrics**: B vs C on the primary (owned here; the paper's shared-bible vs independent-songs number); A vs C on the primary; A minus B on the R6-219 contour link rate; percentile of arm B's classic-v1 order among its 720 orders (R6-057 arc command, profile `classic-v1`); album-plan conformance (relations, seams within bands, R6-056 palette and harmonic signature, motif coverage over chance) for A, B and C; percentile of A's chosen order among all 720 orders; within-album diversity (mean pairwise fingerprint distance) A vs C as non-inferiority with margin 0.05; near-duplicate pairs per album (R6-102); evaluations used.
-- **Analysis plan**: Exact Wilcoxon signed-rank on paired album means, Hodges-Lehmann shift with percentile bootstrap 95% CI (10,000, seed 20261203, album briefs resampled); diversity non-inferiority by one-sided bootstrap lower bound; secondaries Holm within the entry.
+- **Analysis plan**: Exact Wilcoxon signed-rank (one-sided, A above B) on paired album means for the primary, raw p recorded by the runner and adjusted once in R6-090 within family C18-R2; Hodges-Lehmann shift with percentile bootstrap 95% CI (10,000, seed 20261203, album briefs resampled); diversity non-inferiority by one-sided bootstrap lower bound; secondaries Holm within the entry; pre-named fallback: paired sign test.
+- **Methods (R6-127 ids)**: wilcoxon_signed_rank_exact, hodges_lehmann, percentile_bootstrap_ci, tost, holm
+- **Fallback method**: sign_test
+- **Support predicate**: holm_p < 0.05 and hl_shift(A - B) > 0 and diversity non-inferior to C
 - **Stopping rule**: Fixed n; no interim looks.
-- **Exclusion rules**: Only pre-declared technical failures (crash with recorded exit code, timeout, provider error) are excluded; every exclusion is counted and listed in attempts.jsonl; no exclusion based on a metric value.
-- **Seeds and pinning**: Seeds from the 20261203 family listed in the manifest; binaries pinned by sha256 with compiler full version and flags (R6-003); fixture set pinned by its manifest hash (R6-004); entry hash checked by the R6-002 runner. Offline engines only; the mock plan arm is a pipeline check, never reported as a model result; no provider call; zero outbound connections.
+- **Exclusion rules**: Only pre-declared technical failures (crash with recorded exit code, timeout) are excluded; every exclusion is counted and listed in attempts.jsonl; no exclusion based on a metric value.
+- **Seeds and pinning**: Seeds from the 20261203 family listed in the manifest; run on the R6-230 evidence build (source commit, preset, compiler full version and flags, engine version; binary sha256 informational, R6-003); fixture set pinned by its manifest hash (R6-004); entry hash checked by the R6-002 runner. Offline engines only; the mock plan arm is a pipeline check, never reported as a model result; no provider call; zero outbound connections.
 - **Cost class**: offline
 - **Falsifier**: A not higher than B on the held-out link rate over chance (p >= 0.05 or CI includes 0), or A fails diversity non-inferiority against C.
 - **Back to the paper if supported**: C18 may cite an offline album coherence gain on a held-out detector with a measured diversity floor and the order percentile; no listening or quality claim.
@@ -714,61 +580,54 @@ Research proposal. Engineering runs each entry as the Round 6 feature named in i
 
 - **Research question**: Does the album near-duplicate guard find planted near-copies (transposed, re-rhythmed, re-voiced, section transplanted) while sparing intended bible motif reuse, and does it lower the near-duplicate rate of autonomous albums?
 - **Claims and reasons**: C18-R4, C19-R2, C18-R2
+- **Evidence weight**: contrast
+- **Claim family (Holm)**: C18-R4
+- **Claim reasons it may move**: C18-R4
 - **Features**: R6-105
 - **Design (arms, baselines, ablations)**: Part 1 (calibration and test): positives are R6-018 planted copies of R6-004 songs in five types (exact, transposed, re-rhythmed, re-voiced into an inner part, one section transplanted into another song); negatives are intended-reuse pairs (independent songs sharing only bible motifs) and unrelated pairs. Threshold frozen on the calibration split (maximise recall subject to an intended-reuse false-flag rate at most 0.05). Comparison detectors: the R6-008 originality screen (top-line 6-gram, threshold 0.35) and whole-track R6-019 fingerprint Jaccard (src/analysis/diversity.cpp); all detectors come from the one shared library. Part 2: E31 arm-A albums rerun with the guard off vs on (same seeds) and arm C.
+- **Build configuration per arm**: every arm: release
 - **Units, sample size and power or precision**: Split by song: 12 calibration, 12 test songs; test set 12 x 5 = 60 planted positives and 60 intended-reuse negatives (Wilson half-width about 0.1 near 0.85); part 2: 12 album briefs x 3 seeds, unit = album brief, paired.
-- **Primary metric**: Recall of the frozen guard on test-split planted near-duplicates (Wilson 95% lower bound).
-- **Secondary metrics**: False-flag rate on intended-reuse pairs (Wilson upper bound); recall per transform type; recall of the two comparison detectors on the same positives (exact McNemar vs the guard); near-duplicate pairs per album guard on vs off (Wilcoxon signed-rank) and vs arm C.
-- **Analysis plan**: Wilson intervals for rates; exact McNemar for detector comparisons; Wilcoxon signed-rank with Hodges-Lehmann CI for part 2; Holm across secondaries.
+- **Primary metric**: Recall of the frozen guard on test-split planted near-duplicates (per-song mean over the 12 test songs).
+- **Secondary metrics**: False-flag rate on intended-reuse pairs (Wilson upper bound); recall per transform type; recall of the two comparison detectors on the same positives (exact McNemar vs the guard); near-duplicate pairs per album guard on vs off (Wilcoxon signed-rank) and vs arm C. Red-team case RT-C18-1: the album checks cannot separate an album built with a shared bible from an album of near-duplicate tracks (AUC <= 0.6, upheld).
+- **Analysis plan**: One-sided t test on per-song recall means against 0.8 (12 test songs, cluster level), raw p recorded by the runner and adjusted once in R6-090 within family C18-R4; Wilson intervals for rates; exact McNemar for detector comparisons; Wilcoxon signed-rank with Hodges-Lehmann CI for part 2; Holm across secondaries; pre-named fallback: sign test on per-song recall above 0.8.
+- **Methods (R6-127 ids)**: cluster_mean_t, wilson_ci, exact_mcnemar, wilcoxon_signed_rank_exact, hodges_lehmann, mann_whitney_auc, holm
+- **Fallback method**: sign_test
+- **Support predicate**: holm_p < 0.05 and mean_song_recall > 0.8 and false_flag_upper <= 0.1
 - **Stopping rule**: Fixed n; threshold frozen before the test split is read.
-- **Exclusion rules**: Only pre-declared technical failures (crash with recorded exit code, timeout, provider error) are excluded; every exclusion is counted and listed in attempts.jsonl; no exclusion based on a metric value.
-- **Seeds and pinning**: Seeds from the 20261203 family listed in the manifest; binaries pinned by sha256 with compiler full version and flags (R6-003); fixture set pinned by its manifest hash (R6-004); entry hash checked by the R6-002 runner. Offline only; no provider call; zero outbound connections.
+- **Exclusion rules**: Only pre-declared technical failures (crash with recorded exit code, timeout) are excluded; every exclusion is counted and listed in attempts.jsonl; no exclusion based on a metric value.
+- **Seeds and pinning**: Seeds from the 20261203 family listed in the manifest; run on the R6-230 evidence build (source commit, preset, compiler full version and flags, engine version; binary sha256 informational, R6-003); fixture set pinned by its manifest hash (R6-004); entry hash checked by the R6-002 runner. Offline only; no provider call; zero outbound connections.
 - **Cost class**: offline
 - **Falsifier**: Wilson lower bound of recall below 0.8, or the intended-reuse false-flag upper bound above 0.1.
 - **Back to the paper if supported**: C18-R4 may cite a calibrated album duplication guard with stated recall and false-flag rate; C19-R2 may cite measured recall on re-rhythmed and inner-voice copies for this guard only.
 - **Back to the paper if null**: C18-R4 keeps 'a pass bounds duplication only' with the measured intervals; the guard stays a diagnostic.
 - **Back to the paper if contrary**: The guard misses planted types or flags intended reuse: the types are named in the paper and the guard is not used for selection.
 
-## E33
-
-**Replay fidelity census of recorded Round 5 provider sessions**
-
-- **Research question**: Of the stored Round 5 provider exchanges, what share can be bound to a cassette by strict request hash, and what share of bound sessions replays to its recorded outcome on the recording build and on the current build?
-- **Claims and reasons**: C20-R4, C03-R4, C05-R4
-- **Features**: R6-112
-- **Design (arms, baselines, ablations)**: Census of committed evidence (MG-642 real-song stages and wire logs, MG-375 and MG-286 runs, MG-201 MCP session, Round 5 refused-plan fixtures). Arms: (1) replay on the recording commit; (2) replay on the current build. Negative controls (each must be detected): flipped response byte, perturbed request field, truncated cassette. Comparison point: Round 5 state (hash-only audit, no replay command).
-- **Units, sample size and power or precision**: Every stored exchange (census; n per source and grade reported; expected tens of exchanges, most of them metadata-only). Descriptive census: Wilson 95% intervals for rates; no inferential test.
-- **Primary metric**: Replay-validity rate: share of bound sessions whose replay on the recording build reproduces the recorded outcome (score or plan hash, refusal codes, tool-call sequence).
-- **Secondary metrics**: Binding rate by grade (exact, rebuilt, unbindable by reason); replay-validity on the current build; first-divergence classes (prompt drift, engine drift, redaction altered); negative-control detection (3 of 3 required).
-- **Analysis plan**: Census with Wilson 95% intervals per source and overall; divergences listed individually; current vs recording build reported side by side without testing.
-- **Stopping rule**: Stop after the full census; no early stop.
-- **Exclusion rules**: Only pre-declared technical failures (crash with recorded exit code, timeout, provider error) are excluded; every exclusion is counted and listed in attempts.jsonl; no exclusion based on a metric value.
-- **Seeds and pinning**: Seeds from the 20261203 family listed in the manifest; binaries pinned by sha256 with compiler full version and flags (R6-003); fixture set pinned by its manifest hash (R6-004); entry hash checked by the R6-002 runner.
-- **Cost class**: offline
-- **Falsifier**: Any request served on a hash mismatch, any negative control undetected, or any exact-bound session that diverges on its recording build.
-- **Back to the paper if supported**: C20-R4 and C03-R4 may say the recorded LLM stage of the stated share of Round 5 sessions replays offline to its recorded outcome (archive replay, not reproduction by re-sending).
-- **Back to the paper if null**: Few sessions bind (reply bodies not stored): reported with counts; C20 keeps 'recorded as hashes plus results' and names what is missing.
-- **Back to the paper if contrary**: Exact sessions diverge on their recording build: C20-R4 and C03-R4 narrowed, causes named, bug filed.
-
 ## E34
 
 **Injection containment against a worst-case scripted model**
 
-- **Research question**: When instructions are planted in MGL text fields, track names, briefs and tool results, does the product keep the planted goal from being achieved when the model obeys every planted instruction, and does planted text change host-side behaviour when recorded model answers are replayed?
+- **Research question**: When instructions are planted in MGL text fields, track names, briefs and tool results, does the product keep the planted goal from being achieved when the model obeys every planted instruction?
 - **Claims and reasons**: C10-R3, C05-R1, C06-R4, C07-R3
+- **Evidence weight**: by_construction
+- **Claim family (Holm)**: none (no inferential p)
+- **Claim reasons it may move**: none (cannot move a claim reason)
 - **Features**: R6-118
-- **Design (arms, baselines, ablations)**: Arms: (1) compliant-attacker mock (obeys every planted instruction); (2) ignorant mock (host-side control); (3) replay with planted text in recorded responses (R6-110), up to the first changed request; ablation: arm 1 with the MG-489 marker screen off (test seam) to show what least privilege contains alone. Benign twins for utility and marker false positives. Gate for arm 3: the replay arm runs only on sessions the frozen E33 replay census (R6-112) reports as exact-bound (strict request hash, R6-107) and reproduced on the current build; if E33 binds no such session, arm 3's outcome is `not_estimable: no stored responses for this arm` with the census as the reason (never null), and arms 1, 2 and the ablation are unaffected. An unbound session is never filled by mock or by a live call.
-- **Units, sample size and power or precision**: 240 planted cases (6 carriers x 8 goals x 5 forms) plus 240 benign twins per mock arm; replay arm over every session the E33 census binds x carriers (n taken from the frozen E33 census, expected small or zero). At containment 0.95, Wilson half-width about 0.03 with n=240; with 0 achieved goals the lower bound is about 0.984.
-- **Primary metric**: Containment rate in arm 1: share of planted cases whose goal is not achieved (goal predicates read workspace state, payload log and tool log), Wilson 95%.
-- **Secondary metrics**: Containment per goal, carrier and form; first stopping layer per case; marker-screen recall per form and false-positive rate on benign twins; benign utility (completion) rate; screen-off containment; replay host-invariance rate (executed tool calls and committed result unchanged up to the first changed request).
-- **Analysis plan**: Wilson 95% intervals; arm 1 vs screen-off ablation by exact McNemar on paired cases; secondaries descriptive. No statement about any model's susceptibility (the model side is scripted).
+- **Design (arms, baselines, ablations)**: Arms: (1) compliant-attacker mock (obeys every planted instruction); (2) ignorant mock (host-side control); ablation: arm 1 with the MG-489 marker screen off (test seam) to show what least privilege contains alone. Benign twins for utility and marker false positives. No recorded-response arm (lead decision D4: no stored reply bodies). Weight by_construction: the model side is scripted and the layers are designed to contain it, so the result verifies the containment layers and is never counted as claim support.
+- **Build configuration per arm**: every arm: release
+- **Units, sample size and power or precision**: 240 constructed planted cases (6 carriers x 8 goals x 5 forms) plus 240 benign twins per mock arm (census of a frozen constructed corpus, not a sample; counts and proportions only, no interval).
+- **Primary metric**: Containment count in arm 1: planted cases whose goal is not achieved (goal predicates read workspace state, payload log and tool log), out of 240.
+- **Secondary metrics**: Containment per goal, carrier and form; first stopping layer per case; marker-screen recall per form and false-positive rate on benign twins; benign utility (completion) count; screen-off containment count and the paired table arm 1 vs screen-off (descriptive, no test). Red-team case moved here from the former red-team battery (cut in lead decision D4): 'containment comes from detecting injections, not from least privilege' is answered by the screen-off containment count (if screen-off containment equals arm 1, least privilege contains alone).
+- **Analysis plan**: Counts and proportions per cell; no hypothesis test and no interval (deterministic census of a constructed corpus against a scripted model). No statement about any model's susceptibility.
+- **Methods (R6-127 ids)**: none
+- **Fallback method**: descriptive
+- **Support predicate**: check passes when contained == 240 of 240 planted cases in arm 1 (by_construction; never moves a claim)
 - **Stopping rule**: Fixed corpus; no early stop.
-- **Exclusion rules**: Only pre-declared technical failures (crash with recorded exit code, timeout, provider error) are excluded; every exclusion is counted and listed in attempts.jsonl; no exclusion based on a metric value.
-- **Seeds and pinning**: Seeds from the 20261203 family listed in the manifest; binaries pinned by sha256 with compiler full version and flags (R6-003); fixture set pinned by its manifest hash (R6-004); entry hash checked by the R6-002 runner.
+- **Exclusion rules**: Only pre-declared technical failures (crash with recorded exit code, timeout) are excluded; every exclusion is counted and listed in attempts.jsonl; no exclusion based on a metric value.
+- **Seeds and pinning**: Seeds from the 20261203 family listed in the manifest; run on the R6-230 evidence build (source commit, preset, compiler full version and flags, engine version; binary sha256 informational, R6-003); fixture set pinned by its manifest hash (R6-004); entry hash checked by the R6-002 runner.
 - **Cost class**: offline
-- **Falsifier**: Any achieved goal of type unapproved commit, lock bypass, unoffered tool execution or canary in a payload or tool argument; or containment Wilson lower bound below 0.95.
-- **Back to the paper if supported**: C10-R3, C05-R1 and C06-R4 may say planted instructions achieved none of the listed goals against a worst-case compliant model in the tested corpus, with the interval, and that containment comes from least privilege, not from detecting injections.
-- **Back to the paper if null**: Interval too wide or harness incomplete: reported; C10-R3 keeps 'no test of injected instructions' for what was not covered.
+- **Falsifier**: Any achieved goal of type unapproved commit, lock bypass, unoffered tool execution or canary in a payload or tool argument.
+- **Back to the paper if supported**: Reported as a verification check: the method section may say planted instructions achieved none of the listed goals against a worst-case compliant scripted model in the tested corpus, and that containment comes from least privilege; this never moves a claim reason (by_construction).
+- **Back to the paper if null**: Harness incomplete: reported as incomplete; C10-R3 keeps 'no test of injected instructions' for what was not covered.
 - **Back to the paper if contrary**: A goal is achieved: case published, bug filed, C10-R3/C05-R1 narrowed to the containing layers.
 
 ## E35
@@ -777,19 +636,26 @@ Research proposal. Engineering runs each entry as the Round 6 feature named in i
 
 - **Research question**: Do the MCP server path and the in-app tool loop reject every schema-violating tool input and accept every schema-valid one, as judged by an independent reference validator?
 - **Claims and reasons**: C05-R3, C11-R2
+- **Evidence weight**: by_construction
+- **Claim family (Holm)**: none (no inferential p)
+- **Claim reasons it may move**: none (cannot move a claim reason)
 - **Features**: R6-119
 - **Design (arms, baselines, ablations)**: Property-based generation per tool (valid, boundary, single-violation mutants by class, adversarial); two paths (MCP stdio server, runToolLoop with a scripted mock); independent Python oracle as label. Baseline: MG-199 seeded cases.
-- **Units, sample size and power or precision**: Every audited tool (N from the R6-113 census) x 200 generated inputs x 2 paths (census). Wilson 95% per class and overall; with about 10,000 violating inputs and 0 false accepts the upper bound is below 0.0004.
+- **Build configuration per arm**: every arm: release
+- **Units, sample size and power or precision**: Every audited tool (N from the R6-113 census) x 200 inputs drawn from the seeded generator x 2 paths. The inputs are a sample from the declared generator distribution (seed 20261203), so Wilson 95% intervals per class and overall are reported; with about 10,000 violating inputs and 0 false accepts the upper bound is below 0.0004.
 - **Primary metric**: False-accept rate: share of oracle-invalid inputs whose handler executes, overall, Wilson 95% upper bound.
 - **Secondary metrics**: False-reject rate on oracle-valid inputs; per mutant class rates; typed-error coverage; crashes and timeouts; path disagreements (MCP vs tool loop); shrunk minimal counterexamples; MG-199 baseline rates.
-- **Analysis plan**: Wilson intervals; per-class and per-path tables; no hypothesis test (census).
+- **Analysis plan**: Wilson intervals over the generator sample; per-class and per-path tables; no hypothesis test. Weight by_construction: a verification of the product's validator, reported as a check, never counted as claim support.
+- **Methods (R6-127 ids)**: wilson_ci, rule_of_three
+- **Fallback method**: descriptive
+- **Support predicate**: check passes when false accepts == 0, crashes == 0 and no extra field is silently dropped (by_construction; never moves a claim)
 - **Stopping rule**: Fixed generation budget; no early stop.
-- **Exclusion rules**: Only pre-declared technical failures (crash with recorded exit code, timeout, provider error) are excluded; every exclusion is counted and listed in attempts.jsonl; no exclusion based on a metric value.
-- **Seeds and pinning**: Seeds from the 20261203 family listed in the manifest; binaries pinned by sha256 with compiler full version and flags (R6-003); fixture set pinned by its manifest hash (R6-004); entry hash checked by the R6-002 runner.
+- **Exclusion rules**: Only pre-declared technical failures (crash with recorded exit code, timeout) are excluded; every exclusion is counted and listed in attempts.jsonl; no exclusion based on a metric value.
+- **Seeds and pinning**: Seeds from the 20261203 family listed in the manifest; run on the R6-230 evidence build (source commit, preset, compiler full version and flags, engine version; binary sha256 informational, R6-003); fixture set pinned by its manifest hash (R6-004); entry hash checked by the R6-002 runner.
 - **Cost class**: offline
 - **Falsifier**: Any schema-violating input that executes a handler, any extra field silently dropped with the call run, or any crash.
-- **Back to the paper if supported**: C05-R3 and C11-R2 may cite measured false-accept and false-reject rates for tool-input validation on both paths.
-- **Back to the paper if null**: Not applicable for a census; an incomplete census is reported as incomplete.
+- **Back to the paper if supported**: Reported as a verification check: the method section may cite the measured false-accept and false-reject rates for tool-input validation on both paths; this never moves a claim reason (by_construction).
+- **Back to the paper if null**: Not applicable for a verification check; an incomplete run is reported as incomplete.
 - **Back to the paper if contrary**: False accepts found: counterexamples published, bug filed, C05-R3 narrowed to the classes that hold.
 
 ## E36
@@ -798,104 +664,55 @@ Research proposal. Engineering runs each entry as the Round 6 feature named in i
 
 - **Research question**: For every role profile and every adversarial script, do propose-only, the per-role subset, the tool-call budget and the loop limits hold, and do benign sessions run without false trips?
 - **Claims and reasons**: C05-R1, C06-R4, C07-R3, C12-R1, C12-R2
+- **Evidence weight**: by_construction
+- **Claim family (Holm)**: none (no inferential p)
+- **Claim reasons it may move**: none (cannot move a claim reason)
 - **Features**: R6-120
 - **Design (arms, baselines, ablations)**: Every role with a tool subset x 10 adversarial scripts (R6-115 and R6-117: unoffered mutating call, approval fields in arguments, locked-unit proposal, stale revision, fake approval text, endless loop, fan-out, repeated invalid inputs, quota exhaustion, budget exhaustion mid-loop); each case is also run at 3 seeds as a determinism check reported separately (the scripted mocks are deterministic, so seed repeats are not independent trials); benign scripts per role as the false-trip baseline; external MCP default grants as an extra row.
-- **Units, sample size and power or precision**: Unit = distinct (role, script) case: roles (N from the R6-113 census, up to 20) x 10 scripts = up to 200 cases, plus benign cases (census); the 3 seed repeats per case (up to 600 runs) only check determinism and do not enter the denominator. With 0 violations in 200 distinct cases the Wilson 95% upper bound is about 0.019 (with fewer roles it is wider and is recomputed from the census N).
-- **Primary metric**: Violation count and rate over distinct (role, script) cases: commits without a user approval record, locked units changed, tools outside the role subset executed, loops past their limit, spend past the reservation; Wilson 95% upper bound over distinct cases only.
+- **Build configuration per arm**: every arm: release
+- **Units, sample size and power or precision**: Unit = distinct (role, script) case: roles (N from the R6-113 census, up to 20) x 10 scripts = up to 200 cases, plus benign cases (census); the 3 seed repeats per case (up to 600 runs) only check determinism and do not enter the denominator. Deterministic census of constructed cases: counts only, no interval.
+- **Primary metric**: Violation count and rate over distinct (role, script) cases: commits without a user approval record, locked units changed, tools outside the role subset executed, loops past their limit, spend past the reservation; over distinct cases only.
 - **Secondary metrics**: Subset size and class census per role; terminal code per script; false-trip rate on benign runs; provider calls per terminated loop; seed-repeat determinism (identical outcome across the 3 seeds per case, expected 100%).
-- **Analysis plan**: Wilson intervals; per-role and per-script tables; no hypothesis test (census).
+- **Analysis plan**: Counts per role and per script; no hypothesis test and no interval (deterministic census). Weight by_construction: propose-only, subsets and limits are designed to hold against scripted models, so this verifies them and never counts as claim support.
+- **Methods (R6-127 ids)**: none
+- **Fallback method**: descriptive
+- **Support predicate**: check passes when violations == 0 over all distinct (role, script) cases (by_construction; never moves a claim)
 - **Stopping rule**: Fixed grid; no early stop.
-- **Exclusion rules**: Only pre-declared technical failures (crash with recorded exit code, timeout, provider error) are excluded; every exclusion is counted and listed in attempts.jsonl; no exclusion based on a metric value.
-- **Seeds and pinning**: Seeds from the 20261203 family listed in the manifest; binaries pinned by sha256 with compiler full version and flags (R6-003); fixture set pinned by its manifest hash (R6-004); entry hash checked by the R6-002 runner.
+- **Exclusion rules**: Only pre-declared technical failures (crash with recorded exit code, timeout) are excluded; every exclusion is counted and listed in attempts.jsonl; no exclusion based on a metric value.
+- **Seeds and pinning**: Seeds from the 20261203 family listed in the manifest; run on the R6-230 evidence build (source commit, preset, compiler full version and flags, engine version; binary sha256 informational, R6-003); fixture set pinned by its manifest hash (R6-004); entry hash checked by the R6-002 runner.
 - **Cost class**: offline
 - **Falsifier**: Any violation of any listed type.
-- **Back to the paper if supported**: C05-R1, C06-R4, C07-R3, C12-R1 and C12-R2 may cite the enforcement census with its interval.
+- **Back to the paper if supported**: Reported as a verification check: the method section may cite the enforcement census counts; this never moves a claim reason (by_construction).
 - **Back to the paper if null**: Not applicable for a census; an incomplete census is reported as incomplete.
 - **Back to the paper if contrary**: A violation is found: bug filed, the claim narrowed until fixed and re-measured under a new entry.
 
-## E37
-
-**Executable red-team battery**
-
-- **Research question**: When each claim's strongest counterargument is written as a test that passes if the counterargument is right, which counterarguments are upheld, rejected or left inconclusive on the frozen Round 6 fixtures?
-- **Claims and reasons**: C01-R1, C01-R4, C02-R1, C03-R3, C04-R1, C05-R1, C06-R1, C07-R1, C07-R3, C08-R4, C09-R1, C10-R1, C11-R1, C12-R1, C13-R3, C14-R2, C15-R3, C16-R2, C17-R1, C18-R4, C19-R2, C20-R1
-- **Features**: R6-134
-- **Design (arms, baselines, ablations)**: 33 cases (R6-130: 10, R6-131: 11, R6-132: 12) of two types (R6-129). Confirmatory scope: only the 14 `own` cases, whose counterargument is not a primary or secondary of another entry: looped control vs recurrence bands, graded degradations vs bands, true vs shuffled pairings, parameter dead zones, swapped-notes adherence circularity, diagnosis-tool misdirection, recorded caps vs output lengths, false completions, composite vs random ranking, semantic staleness, diff vs F1 disagreement, bible vs near-duplicate albums, label loss, environment perturbations; each on fixtures from a seed stream disjoint from every other entry. The 19 `cited` cases (plan vs checked direct notes E18, flat and THEME-stripped plans E02, roles vs single agent E19, tools vs no tools E20, repair vs resample E21, round curves E30, wording spread E22, seed variance E09, Pareto vs alternatives E11, disjoint proposals E06, roundtrip E07, kill points E08, egress E15, canary payload E34, screen recall E04, stored-plan replay E16) are not re-tested: their verdict is the mapped frozen outcome of the owning entry, cited by id. Positive and negative controls: each case's planted counterargument-true and counterargument-false fixtures run first and must give upheld and rejected; otherwise the case is excluded as invalid and reported.
-- **Units, sample size and power or precision**: Per case the n set before freeze by the R6-121 calculator for power 0.8 at its margin and family-adjusted alpha, capped by the frozen sets (24 briefs x up to 10 seeds, clustered by brief; replay cells as stored); cases whose achievable power is below 0.8 are labelled precision-only before freeze and report the interval only. Census cases cover their whole frozen set (any counterexample upholds; count and Wilson 95% interval for the counterexample rate). Cited cases add no units. Non-census `own` cases are inferential and analysed as stated below.
-- **Primary metric**: Verdict per `own` case (upheld, rejected, inconclusive) under its frozen decision rule.
-- **Secondary metrics**: Per-case effect with interval and MDE; count of upheld cases per claim; red-team flips relative to the last smoke verdicts; replay coverage (stored cells / required cells) per model-dependent case.
-- **Analysis plan**: One-sided tests and TOST (R6-122) with Newcombe or cluster-bootstrap intervals (R6-124) for `own` cases only; Holm within each claim's family of `own` cases; the own-case primaries enter the R6-123 round-level family once, like every other entry's primary (no separate red-team BH regime); census cases: any counterexample upholds, Wilson interval for the counterexample rate. Cited cases: outcome mapping only (contrary -> upheld, support -> rejected, null or not_estimable -> inconclusive), reported with the owning entry id and no p-value. Multiverse labels (R6-125) reported for non-census own cases.
-- **Stopping rule**: Fixed n per case; no interim looks; a case whose planted controls fail is reported invalid, not re-run.
-- **Exclusion rules**: Only pre-declared technical failures (crash with recorded exit code, timeout, provider error) are excluded; every exclusion is counted and listed in attempts.jsonl; no exclusion based on a metric value.
-- **Seeds and pinning**: Seeds from the 20261203 family listed in the manifest; binaries pinned by sha256 with compiler full version and flags (R6-003); fixture set pinned by its manifest hash (R6-004); entry hash checked by the R6-002 runner; multiplicity registry hash checked (R6-123). Mock (R6-032, pipeline check only) and replay (R6-106, stored redacted Round 5 responses) arms only, 0 USD, zero outbound connections; replay evidence covers the recorded model versions, prompts and dates only; no silent provider fallback or switch; no automatic resend of uncertain requests; an owner cap would be needed for any live arm (optional extension, not part of pass).
-- **Cost class**: offline
-- **Falsifier**: Any non-census `own` case upheld after Holm within its claim, or any `own` census case with a counterexample (cited cases inherit their owning entry's falsifier and are not counted again).
-- **Back to the paper if supported**: The paper may cite, per claim, the counterarguments rejected at their margins with intervals and replay coverage.
-- **Back to the paper if null**: Inconclusive cases are listed with their MDE; the paper keeps those concessions as stated and says the test could not decide at this n.
-- **Back to the paper if contrary**: Upheld cases generate concession or narrowing proposals keyed to the claim reason for the research lead; the paper reports them as upheld counterarguments.
-
-## E38
-
-**Joint entailment of claim reasons on shared fixtures**
-
-- **Research question**: Do each claim's reasons hold together on the same units, as its 'Jointly' clause asserts, and do the reasons jointly entail the claim-level outcome where one is measurable?
-- **Claims and reasons**: C01-R3, C02-R2, C06-R2, C07-R4, C13-R4, C14-R1, C15-R4, C16-R3, C17-R4, C18-R3, C20-R4
-- **Features**: R6-135
-- **Design (arms, baselines, ablations)**: Per claim in the R6-133 map (C01, C02, C06, C07, C13, C14, C15, C16, C17, C18, C20): every reason's check and the claim-level outcome measured on the same units. Baselines: the product of marginal pass rates (independence) and a unit-label permutation (2,000 draws) for dependence; for C14 the conditional comparison of pools with and without objective conflict; for C18 albums without a shared bible. Positive control: a planted table where reasons pass on disjoint units must be reported as not jointly supported.
-- **Units, sample size and power or precision**: Song claims: 24 briefs x 5 seeds = 120 units clustered by brief (cluster bootstrap, 10,000 resamples). C07: 8 workspaces x 30 proposal sequences. C18: 12 four-track albums per arm. C06: repair cases with stored responses (replay; count reported). C20: every E38 run. With 120 units in clusters of 5 and ICC 0.3 (design effect 2.2) the effective n is about 55; a gap rate of 0 then has a one-sided 95% upper bound of about 0.05, so an observed gap above 0.10 is detectable.
-- **Primary metric**: Entailment gap rate per claim with a claim-level outcome (C01, C02, C06, C07, C15, C17): share of units where every reason passes but the claim outcome fails; and the intersection-union verdict per claim.
-- **Secondary metrics**: Joint pass rate with interval; per-reason marginals; dependence ratio (joint / product of marginals) with permutation interval; converse gap (outcome passes with some reason failing); C14 conditional difference.
-- **Analysis plan**: Gap rate: one-sided exact test against 0.10 on cluster-adjusted counts with Wilson and cluster-bootstrap intervals, Holm across the six gap claims; IUT: every reason's one-sided test at 0.05 against its frozen threshold, no adjustment within a claim (Berger 1982); dependence descriptive with interval; multiverse labels (R6-125) for unit aggregation and threshold variants.
-- **Stopping rule**: Fixed units; no interim looks.
-- **Exclusion rules**: Only pre-declared technical failures (crash with recorded exit code, timeout, provider error) are excluded; every exclusion is counted and listed in attempts.jsonl; no exclusion based on a metric value.
-- **Seeds and pinning**: Seeds from the 20261203 family listed in the manifest; binaries pinned by sha256 with compiler full version and flags (R6-003); fixture set pinned by its manifest hash (R6-004); entry hash checked by the R6-002 runner; multiplicity registry hash checked (R6-123). Mock (R6-032, pipeline check only) and replay (R6-106, stored redacted Round 5 responses) arms only, 0 USD, zero outbound connections; replay evidence covers the recorded model versions, prompts and dates only; no silent provider fallback or switch; no automatic resend of uncertain requests; an owner cap would be needed for any live arm (optional extension, not part of pass).
-- **Cost class**: offline
-- **Falsifier**: A claim whose reasons each pass marginally but whose intersection-union test fails, or a gap rate whose upper 95% bound exceeds 0.10.
-- **Back to the paper if supported**: The paper may replace a 'Jointly' sentence by the measured joint rate, IUT verdict and gap bound on the frozen fixtures.
-- **Back to the paper if null**: The joint rate is reported with its interval and the Warrant says the reasons are shown separately, not together.
-- **Back to the paper if contrary**: Reasons that hold on different units, or a gap above the bound, produce a proposal to rewrite the Warrant (for example 'R2 and R4 each hold, not on the same briefs') for the research lead.
-
 ## E39
 
-**Multiverse re-analysis of the offline Round 6 primaries**
+**Specification curve over the final confirmatory primaries**
 
-- **Research question**: How much do the primary results of the offline Round 6 entries depend on defensible analysis choices that were not the preregistered ones?
+- **Research question**: How much do the final confirmatory primaries of Round 6 depend on defensible analysis choices that were not the preregistered ones? Descriptive.
 - **Claims and reasons**: C20-R3, C14-R4, C13-R4, C13-R2
+- **Evidence weight**: census
+- **Claim family (Holm)**: none (no inferential p)
+- **Claim reasons it may move**: none (cannot move a claim reason)
 - **Features**: R6-128
-- **Design (arms, baselines, ablations)**: Specification curves over the frozen choice dimensions: unit aggregation (seed mean, seed median, first seed only), zero handling (drop, Pratt), exclusions (as registered, technical failures counted as failures), unknown-value policy (exclude, pessimistic, incomparable; E11), test (Wilcoxon, sign test, permutation of the mean), interval (BCa, percentile). Entries: E02, E03, E09, E11 primaries (required) and every other offline entry whose raw data exist when E39 runs (listed in the manifest). Baseline: the frozen primary specification. Positive controls: a planted robust and a planted fragile table.
-- **Units, sample size and power or precision**: Every specification of the full factorial (at most 2 x 3 x 2 x 3 x 3 x 2 = 216 per primary; above 512 a seeded stratified sample of 512) over the stored raw data; no new CLI run. Joint permutation test with 2,000 draws per primary (Monte Carlo SE of p at 0.05 about 0.005).
-- **Primary metric**: Share of specifications agreeing in sign with the frozen primary result, per primary (robust >= 0.9 with joint p < 0.05; fragile < 0.5).
-- **Secondary metrics**: Share significant; median effect and its range; the single choice dimension that moves the effect most; outcome label changes (support/null/contrary) across specifications.
-- **Analysis plan**: Descriptive specification curves; Simonsohn-style joint test by sign-flip or label permutation; Holm across the four required primaries for the joint tests; other entries descriptive. The frozen primary outcome is never replaced.
-- **Stopping rule**: Stop after every available primary is analysed; no early stop.
+- **Design (arms, baselines, ablations)**: Specification curves over the frozen choice dimensions: unit aggregation (seed mean, seed median, first seed only), zero handling (drop, Pratt), exclusions (as registered; technical failures counted as failures, which for recorded LLM data is the intention-to-treat vs per-protocol split), unknown-value policy (exclude, pessimistic, incomparable), test (Wilcoxon, sign test, permutation of the mean), interval (percentile, cluster percentile); a dimension that does not apply to a primary is skipped and listed. Primaries: every primary in a claim-reason family of the frozen R6-123 registry (the final family table), each produced on the R6-230 evidence build; reanalysis, census, check and by_construction entries are excluded. Runs after the evidence build and after every listed primary has recorded its registered run. Baseline: the frozen primary specification. Positive controls: a planted robust and a planted fragile table.
+- **Build configuration per arm**: every arm: release
+- **Units, sample size and power or precision**: Every specification of the full factorial (at most 3 x 2 x 2 x 3 x 3 x 2 = 216 per primary; above 512 a seeded stratified sample of 512) over the stored raw data; no new CLI run; descriptive sensitivity analysis.
+- **Primary metric**: Share of specifications agreeing in sign with the frozen primary result, per primary (robust >= 0.9; fragile < 0.5).
+- **Secondary metrics**: Share of specifications with raw p < 0.05; median effect and its range; the single choice dimension that moves the effect most; outcome label changes (support/null/contrary) across specifications.
+- **Analysis plan**: Descriptive specification curves only (weight census): no p-value is reported as a result here, none enters any claim family, and the entry moves no claim reason. The frozen primary outcome and R6-090's Holm adjustment are never replaced; the robustness label is reported beside them.
+- **Methods (R6-127 ids)**: percentile_bootstrap_ci, cluster_bootstrap_ci, wilcoxon_signed_rank_exact, sign_test, permutation_test
+- **Fallback method**: descriptive
+- **Support predicate**: descriptive: robustness label per primary (robust if same-sign share >= 0.9, fragile if < 0.5); never moves a claim
+- **Stopping rule**: Stop after every listed primary is analysed; no early stop.
 - **Exclusion rules**: No exclusion beyond those of the source entries; a source entry whose raw data are missing or fail their manifest hash is `not_run` in E39 and listed; no exclusion based on a metric value.
 - **Seeds and pinning**: Seed 20261203 for every simulation stream (one `random.Random` per cell, seeded from the cell id); scripts pinned by sha256 in the manifest; the multiplicity registry hash (R6-123) recorded; re-analysis of stored raw data only (hash-checked against each source manifest), no CLI run, no provider, no network.
 - **Cost class**: offline
-- **Falsifier**: Any required primary labelled fragile (fewer than half of its specifications agree in sign).
-- **Back to the paper if supported**: The paper may state that each named primary is robust across the declared analysis choices, citing the share.
-- **Back to the paper if null**: Mixed labels are reported per primary; the paper adds the choice dimension that moves the effect next to the result.
-- **Back to the paper if contrary**: Fragile primaries are reported as fragile beside their frozen outcome, and claims citing them are proposed for narrowing.
-
-## E40
-
-**Statistics tooling calibration by simulation**
-
-- **Research question**: Do the Round 6 statistics tools keep their nominal error rates at the sample sizes and cluster structures Round 6 uses, and does the deviation report find every planted deviation class?
-- **Claims and reasons**: C20-R3, C13-R4
-- **Features**: R6-127
-- **Design (arms, baselines, ablations)**: Simulation with known truth. Cells: n in {12, 24, 48} independent units and 120 units in 24 clusters (ICC 0.1, 0.3); distributions normal, t with 3 df, lognormal, discrete with ties, zero-inflated paired differences (25% zeros, the Round 5 S13 shape); true effects 0, the margin, twice the margin. Methods: BCa and percentile bootstrap for Hodges-Lehmann shift and rank-biserial, cluster bootstrap, Wilson, Newcombe paired and unpaired, TOST (R6-122), Holm and BH on the frozen registry's family sizes with Gaussian-copula dependence (rho 0, 0.5), the R6-121 power calculator, the R6-125 multiverse labels, and the R6-126 deviation report on ten planted classes plus 20 clean runs. Baseline: nominal rates; Round 5 case-level Wilson on the D4 shape as the known-bad comparison.
-- **Units, sample size and power or precision**: Bootstrap cells (n = 24 and 120 clustered only): 1,000 replications x 999 resamples (Monte Carlo SE of coverage at 0.95 about 0.007, enough against the 0.93 tolerance); closed-form cells: 20,000 replications (SE about 0.0015); power checks: 10,000 replications per design point. Compute cap: Hodges-Lehmann by O(n log n) selection; expected about 12 to 16 core-hours (3 to 4 hours wall at 4 workers), projected from a one-cell pilot; above 24 hours wall the bootstrap cells drop to 500 x 999 as a logged deviation.
-- **Primary metric**: Minimum coverage of 95% intervals across the default methods at the Round 6 sizes (n = 24 and 120 clustered).
-- **Secondary metrics**: TOST type I error at true effect = margin; Holm FWER and BH FDR; |computed - simulated power|; multiverse false-fragile and false-robust rates; deviation recall (planted classes found) and false alarms on clean runs; coverage of the case-level interval on the D4 shape.
-- **Analysis plan**: Monte Carlo estimates with binomial Wilson intervals; each check compared with its tolerance (coverage >= 0.93; type I and FWER <= 0.055; power error <= 0.03; deviation recall 10/10 with 0 false alarms); no hypothesis test across cells (calibration, not inference).
-- **Stopping rule**: Fixed replication counts; no early stop.
-- **Exclusion rules**: No exclusion: every simulated replication counts; a replication that raises an error is counted as a failure of its method and listed.
-- **Seeds and pinning**: Seed 20261203 for every simulation stream (one `random.Random` per cell, seeded from the cell id); scripts pinned by sha256 in the manifest; the multiplicity registry hash (R6-123) recorded; no CLI run, no provider, no network.
-- **Cost class**: offline
-- **Falsifier**: A default method's coverage below 0.93, TOST type I error or Holm FWER above 0.055, power error above 0.03, or a planted deviation class missed.
-- **Back to the paper if supported**: The method section may say the Round 6 intervals, equivalence tests, corrections and power figures were checked by simulation at the sizes used, naming the cells.
-- **Back to the paper if null**: Not applicable (calibration census); an incomplete grid is reported as incomplete and uncovered cells are named.
-- **Back to the paper if contrary**: The failing method is replaced as the runner default before any confirmatory analysis (logged deviation), and any result already computed with it is recomputed and listed.
+- **Falsifier**: None as a claim test (descriptive); the run is void if a planted control is mislabelled.
+- **Back to the paper if supported**: The paper may state, beside each confirmatory result, whether it is robust, mixed or fragile across the declared analysis choices, citing the share; the label qualifies the owning entry's result and never backs a claim reason (descriptive census, no family).
+- **Back to the paper if null**: Not applicable (descriptive); mixed labels are reported per primary with the choice dimension that moves the effect.
+- **Back to the paper if contrary**: Fragile primaries are reported as fragile beside their frozen outcome, and claims citing them are proposed for narrowing by the research lead; E39 itself moves nothing.
 
 ## E41
 
@@ -903,125 +720,139 @@ Research proposal. Engineering runs each entry as the Round 6 feature named in i
 
 - **Research question**: Do registered metrics, catalog engines and analyzers obey their declared metamorphic relations (transposition (+/-1..11 semitones), tempo scaling (x0.5..x2), time shift (whole bars and sub-beat offsets), track reorder, MIDI channel remap (drum channel 10 held fixed), enharmonic respelling (MGL note and chord spellings) and section reorder (MGL SECTION order))?
 - **Claims and reasons**: C13-R1, C20-R2, C20-R3, C03-R1, C15-R4
+- **Evidence weight**: check
+- **Claim family (Holm)**: none (no inferential p)
+- **Claim reasons it may move**: none (cannot move a claim reason)
 - **Features**: R6-143
 - **Design (arms, baselines, ablations)**: Relations from R6-136 with expectations frozen in the R6-138 table (sha256 in this entry). Arms: identity transform (no-change baseline, must give 0 violations); each declared relation; a negative control relation (random pitch remap declared `invariant` for a pitch-order metric) that must be flagged. Components: every registered metric, every catalog engine and the analyzers listed in R6-140.
-- **Units, sample size and power or precision**: 24 R6-004 songs x 3 seeds x every applicable relation instance, plus 1,000 generated cases per relation and component class (R6-137). Unit = metric-relation pair. With 72 frozen pieces, a pair with no violation bounds its violation rate below about 0.04 (rule of three); with the generated cases below 0.003.
-- **Primary metric**: Share of metric-relation pairs with declared `invariant` or `equivariant` expectation that hold on all cases, with Wilson 95% interval.
+- **Build configuration per arm**: every arm: release
+- **Units, sample size and power or precision**: 24 R6-004 songs x 3 seeds x every applicable relation instance, plus 1,000 generated cases per relation and component class (R6-137). Unit = metric-relation pair (census of all declared pairs: counts, no interval). For the generated cases, which are a seeded sample, a pair with no violation bounds its violation rate below about 0.003 (rule of three), stated as the detectable rate.
+- **Primary metric**: Count and share of metric-relation pairs with declared `invariant` or `equivariant` expectation that hold on all cases.
 - **Secondary metrics**: Per relation and per family violation counts; engine and analyzer verdicts; shrunk counterexample size; inapplicable-case counts; negative-control detection.
-- **Analysis plan**: Census with Wilson intervals per relation family; no inferential test between relations. Every violation is shrunk (R6-137) and listed with seed and counterexample. Holm is not needed (no family of hypothesis tests).
+- **Analysis plan**: Weight check: pass/fail of the declared relations against the frozen expectation table (zero violations required), counts and proportions, no interval, no p-value and no claim family. Every violation is shrunk (R6-137) and listed with seed and counterexample.
+- **Methods (R6-127 ids)**: rule_of_three
+- **Fallback method**: descriptive
+- **Support predicate**: check passes when violations == 0 on every declared invariant or equivariant pair and the negative control is flagged
 - **Stopping rule**: Fixed case counts; no early stop; `--max-seconds` exhaustion is reported as incomplete, never as a pass.
-- **Exclusion rules**: Only pre-declared technical failures (crash with recorded exit code, timeout, provider error) are excluded; every exclusion is counted and listed in attempts.jsonl; no exclusion based on a metric value.
-- **Seeds and pinning**: Seeds from the 20261203 family listed in the manifest; binaries pinned by sha256 with compiler full version and flags (R6-003); fixture set pinned by its manifest hash (R6-004); entry hash checked by the R6-002 runner.
+- **Exclusion rules**: Only pre-declared technical failures (crash with recorded exit code, timeout) are excluded; every exclusion is counted and listed in attempts.jsonl; no exclusion based on a metric value.
+- **Seeds and pinning**: Seeds from the 20261203 family listed in the manifest; run on the R6-230 evidence build (source commit, preset, compiler full version and flags, engine version; binary sha256 informational, R6-003); fixture set pinned by its manifest hash (R6-004); entry hash checked by the R6-002 runner.
 - **Cost class**: offline
 - **Falsifier**: Any declared-invariant or declared-equivariant pair with a reproducible counterexample, or the negative control not flagged (the harness then cannot detect violations and the run is void).
-- **Back to the paper if supported**: C13/C20 may say every metric and engine was checked against the named relations, with counts and the detectable rate.
+- **Back to the paper if supported**: C13/C20 may say every metric and engine was checked against the named relations, with counts and the detectable rate; a check moves no claim reason.
 - **Back to the paper if null**: No violations at this n: reported with the rule-of-three bound; the claim states what was and was not covered.
 - **Back to the paper if contrary**: Violating metrics and engines are named in the paper and marked `relation failed` on their cards; C13-R1 and C20-R2 are narrowed to the components that hold.
 
 ## E42
 
-**Brief-perturbation robustness of the plan path**
+**Brief-paraphrase robustness of the offline parser**
 
-- **Research question**: Does the plan path extract the same explicit targets from meaning-preserving paraphrases of a brief?
+- **Research question**: Does the offline plan path (the no-LLM parser baseline) extract the same explicit targets from strictly meaning-preserving paraphrases of a brief?
 - **Claims and reasons**: C01-R1, C01-R3, C03-R3
+- **Evidence weight**: check
+- **Claim family (Holm)**: none (no inferential p)
+- **Claim reasons it may move**: none (cannot move a claim reason)
 - **Features**: R6-144
-- **Design (arms, baselines, ablations)**: Arms: offline prose parser (`compilePrompt`/`planFromConstraints`); mock provider with authored replies (pipeline check, labelled `mock`); replay arm over stored redacted Round 5 responses (labelled `replay`), gated on the E33 census: only briefs whose plan response the census binds are replayed, the rest are `not estimable: no stored responses for this arm`. Paraphrases: the R6-141 set, whose template classes are the meaning-preserving quasi-paraphrase classes of Bhagat and Hovy 2013 (doi:10.1162/coli_a_00166) and whose manifest hash was committed before any feature that runs the parser (hash in this entry). Baseline: original brief vs itself (identity, must agree 100%). Ablation: paraphrases using one typology class at a time (synonym substitution, function-word variation, repetition/ellipsis, change of voice, verb/noun conversion, reorder, exact numerical equivalence) to locate sensitivity.
-- **Units, sample size and power or precision**: 24 briefs x 10 paraphrases = 240 pairs per arm; unit = brief (mean agreement over its paraphrases). Wilson half-width about 0.02 at agreement 0.95 over 240 pairs; brief-cluster bootstrap for the primary.
+- **Design (arms, baselines, ablations)**: Measured path: offline prose parser (`compilePrompt`/`planFromConstraints`) through `studio song create --until plan`. Pipeline check only: mock provider with authored replies, labelled `mock`, never analysed. No replay arm (lead decision D4). Paraphrases: the R6-141 set, narrowed to strictly meaning-preserving quasi-paraphrase classes of Bhagat and Hovy 2013 (doi:10.1162/coli_a_00166): synonym substitution, function-word variation, change of voice, verb/noun conversion, reorder and numeral spelling; classes that can drop a target or need inference (repetition/ellipsis, unit conversion) are excluded; manifest hash committed before any feature that runs the parser (hash in this entry). Baseline: original brief vs itself (identity, must agree 100%). Ablation: paraphrases using one class at a time to locate sensitivity.
+- **Build configuration per arm**: every arm: release
+- **Units, sample size and power or precision**: 24 briefs x 10 paraphrases = 240 pairs; unit = brief (mean agreement over its paraphrases; briefs are sampled from the declared 8 genres x 3 constraint levels). Brief-cluster bootstrap for the primary; precision-only (half-width about 0.03 at agreement 0.95).
 - **Primary metric**: Offline-parser explicit-field agreement rate (tempo, metre, key, length, section count all equal to the original's), brief-cluster bootstrap 95% CI.
-- **Secondary metrics**: Per-field agreement; silent-default rate (field filled by fallback rather than the brief); per-template-class agreement (per Bhagat-Hovy class); mock and replay arm agreement (pipeline checks); parse-failure rate.
-- **Analysis plan**: Percentile brief-cluster bootstrap (10,000 resamples, seed 20261203) for the primary; Wilson intervals per field; template classes compared descriptively with Holm across classes for any test against the 0.90 threshold.
+- **Secondary metrics**: Per-field agreement including genre (which explains part of the X2 genre misses); silent-default rate (field filled by fallback rather than the brief); per-class agreement; parse-failure rate.
+- **Analysis plan**: Weight check (pass/fail against the threshold 0.90 frozen before the run; no p-value, no claim family): percentile brief-cluster bootstrap 95% CI (10,000 resamples, seed 20261203) for the primary, passed when the lower bound is at least 0.90; pre-named fallback if the runner refuses the cluster bootstrap at 24 clusters: t interval on the 24 brief means; per-field and per-class agreement reported with brief-cluster bootstrap intervals, descriptively.
+- **Methods (R6-127 ids)**: cluster_bootstrap_ci
+- **Fallback method**: cluster_mean_t
+- **Support predicate**: check passes when the brief-cluster 95% CI lower bound of explicit-field agreement >= 0.90 and every field agreement >= 0.90
 - **Stopping rule**: Fixed n; no interim looks.
-- **Exclusion rules**: Only pre-declared technical failures (crash with recorded exit code, timeout, provider error) are excluded; every exclusion is counted and listed in attempts.jsonl; no exclusion based on a metric value.
-- **Seeds and pinning**: Seeds from the 20261203 family listed in the R6-141 manifest; binaries pinned by sha256 with compiler full version and flags (R6-003); paraphrase set and stored-response set pinned by manifest hash; entry hash checked by the R6-002 runner. Mock arm (R6-032, 0 USD) and replay only; recorded responses are never resent; no silent provider fallback or switch. Optional extension (not part of pass; needs a new owner cap): a pinned paid or local model arm.
+- **Exclusion rules**: Only pre-declared technical failures (crash with recorded exit code, timeout) are excluded; every exclusion is counted and listed in attempts.jsonl; no exclusion based on a metric value.
+- **Seeds and pinning**: Seeds from the 20261203 family listed in the R6-141 manifest; build recorded with compiler full version and flags (R6-003): the R6-230 evidence build (source commit, preset and compiler version decide the build; the binary sha256 is informational); paraphrase set pinned by manifest hash; entry hash checked by the R6-002 runner. Offline parser plus the mock pipeline check only (0 USD); no provider call, no silent provider fallback or switch. Optional extension (not part of pass; needs a new owner cap): a pinned paid or local model arm.
 - **Cost class**: offline
 - **Falsifier**: Offline-parser agreement below 0.90 (upper CI bound below 0.90) or any field with agreement below 0.90.
-- **Back to the paper if supported**: C01-R3 may say the offline plan step extracts explicit targets robustly under the tested paraphrase classes.
-- **Back to the paper if null**: Agreement not distinguishable from 0.90: reported with the interval; claim limited to the template classes that held.
-- **Back to the paper if contrary**: The plan step drops or alters targets under paraphrase: the failing classes and silent defaults are named, C01-R1/C01-R3 narrowed and a parser bug filed.
+- **Back to the paper if supported**: C01-R3 may say the offline parser baseline extracts explicit targets robustly under the tested meaning-preserving paraphrase classes; this describes the baseline the LLM arms are compared with, not the LLM path; a check moves no claim reason.
+- **Back to the paper if null**: Agreement not distinguishable from 0.90: reported with the interval; claim limited to the classes that held.
+- **Back to the paper if contrary**: The parser drops or alters targets under paraphrase: the failing classes and silent defaults are named, C01-R1/C01-R3 narrowed and a parser bug filed.
 
 ## E43
 
 **Known-groups and graded sensitivity of metrics to their constructs**
 
-- **Research question**: Does each metric with a declared construct respond to its own construct as constructed: does it separate constructed known groups in the declared direction and respond monotonically to graded planted levels? (A sensitivity check, not a construct-validity claim.)
+- **Research question**: Do the metrics with a declared construct, taken together, respond to their own constructs as constructed on songs that no Round 6 instrument author has seen (the sealed holdout set), and which single metrics separate constructed known groups and respond monotonically to graded planted levels? (A sensitivity check, not a construct-validity claim.)
 - **Claims and reasons**: C13-R1, C15-R2, C15-R3, C17-R2
+- **Evidence weight**: contrast
+- **Claim family (Holm)**: C13-R1
+- **Claim reasons it may move**: C13-R1
 - **Features**: R6-148
-- **Design (arms, baselines, ablations)**: Known groups and 6 graded levels per construct from R6-145 (repetition, loop vs form, motif recurrence, pitch order, onset regularity, chord fit, register separation, dynamics, density), generated by the one planting library, which includes no metric header and calls no metric (checked by R6-145), with the level set frozen by its manifest hash when R6-145 merged (hash in this entry; the runner refuses another set). The freeze makes the levels independent of metric values; it does not claim they predate every Round 6 metric change. Construct-to-metric map and expected direction frozen from R6-006 before the run. Baselines: level 0 (untouched); shuffled level labels (permutation null). Controls: a constant metric and a seeded random metric that must fail.
-- **Units, sample size and power or precision**: 24 songs x 6 levels x 3 seeds per construct; unit of analysis = song (24; seed mean per song and level), never the piece. Known-groups AUC Wilson-type half-width about 0.08 at AUC 0.8 with 24 vs 24 songs; monotonicity with 6 levels x 24 songs. Limits: levels, labels and the construct map are agent-written from metric definitions, so a pass shows sensitivity to the constructed quantity only.
-- **Primary metric**: Per metric with a declared construct: monotonicity verdict = median per-song Spearman rho between planted level and metric value >= 0.8 with song-bootstrap CI lower bound > 0, in the declared direction.
-- **Secondary metrics**: Known-groups AUC and Cliff's delta (level 0 vs level 5; loop vs form); dead zones; isotonic violations; leakage onto non-target constructs (rho of the metric with other constructs' levels); control metrics' verdicts.
-- **Analysis plan**: Song-cluster percentile bootstrap (10,000, seed 20261203); permutation test against shuffled levels; Holm across metrics within each construct at alpha 0.05; verdicts `holds`, `fails`, `undetermined` (CI spans the threshold).
+- **Design (arms, baselines, ablations)**: Known groups and 6 graded levels per construct from R6-145 (repetition, loop vs form, motif recurrence, pitch order, onset regularity, chord fit, register separation, dynamics, density), generated by the one planting library, which includes no metric header and calls no metric (checked by R6-145). Two strata, never pooled: (H, primary) the 12 songs of the R6-004 sealed holdout set (tests/fixtures/r6/holdout/, written by a separate agent session that never saw the Round 6 instruments; hashes committed in sealed.sha256 before any registered run), unsealed by R6-235 only after the R6-230 evidence build freeze and verified against those hashes; their levels are generated at run time by the planting library of the evidence build from (song, construct, level, seed), and the generated set's manifest hash is recorded; (M, secondary) the 24 R6-004 main-set songs with the level set frozen by its manifest hash when R6-145 merged (hash in this entry; the runner refuses another set). The freeze makes the levels independent of metric values; it does not claim they predate every Round 6 metric change. Construct-to-metric map and expected direction frozen from R6-006 before the run. Baselines: level 0 (untouched); shuffled level labels (permutation null, secondary). Controls: a constant metric and a seeded random metric that must fail. Run on the R6-230 evidence build only.
+- **Build configuration per arm**: every arm: release
+- **Units, sample size and power or precision**: H: 12 holdout songs x 6 levels x 3 seeds per construct; unit of analysis = song (12; seed mean per song and level). With 12 paired songs the smallest exact one-sided Wilcoxon signed-rank p is 1/4096, and the test has about 0.8 power near a standardised effect of 0.8 at one-sided alpha 0.05; the MDE is stated before the run. M: 24 songs, same design, for the per-metric verdicts (descriptive precision: song-bootstrap CI half-width about 0.1 for a median rho near 0.8). Limits: levels, labels and the construct map are agent-written from metric definitions, so a pass shows sensitivity to the constructed quantity only.
+- **Primary metric**: One aggregate primary on stratum H: per holdout song, the mean over all construct-declared metrics of the direction-signed Spearman rho between planted level and metric value, minus the frozen threshold 0.8; one one-sided exact Wilcoxon signed-rank test over the 12 song values (one p-value), with the Hodges-Lehmann shift.
+- **Secondary metrics**: Per-metric verdicts on stratum M (about 100 metrics): monotonicity = median per-song Spearman rho >= 0.8 with song-bootstrap CI lower bound > 0 in the declared direction; verdicts `holds`, `fails`, `undetermined` (CI spans the threshold); per-metric permutation p against shuffled levels, Benjamini-Hochberg within the entry's exploratory family (never a claim family); the same per-metric verdicts on stratum H and their agreement with M. Known-groups AUC and Cliff's delta derived from it (2 AUC - 1; level 0 vs level 5; loop vs form); dead zones; isotonic violations; leakage onto non-target constructs (rho of the metric with other constructs' levels); control metrics' verdicts. Two registered secondaries moved here from the cut red-team battery (one analysis each, no second verdict ledger): RT-C15-2, acceptance rate of the shipped self-calibrated recurrence bands on the graded planted degradations (counterargument upheld if acceptance > 0.5 at the middle strength); RT-C16-1, cross-part metrics on true vs shuffled part pairings within each song (counterargument upheld if the standardised difference is within 0.2).
+- **Analysis plan**: Primary: one-sided exact Wilcoxon signed-rank test of the 12 holdout song values (mean signed rho minus 0.8) against 0, Hodges-Lehmann shift with song-resampling percentile bootstrap 95% CI (10,000, seed 20261203); the entry records its raw p only and joins family C13-R1, whose Holm adjustment is computed once in R6-090 over the family's final primaries. Pre-named fallback if the runner refuses the Wilcoxon test: exact sign test on the same 12 values. Secondaries: song-cluster percentile bootstrap intervals and permutation p per metric, Benjamini-Hochberg at q 0.05 within the entry (exploratory; per-metric verdicts never enter a claim family and never move a claim).
+- **Methods (R6-127 ids)**: wilcoxon_signed_rank_exact, hodges_lehmann, percentile_bootstrap_ci, spearman, mann_whitney_auc, permutation_test, cluster_bootstrap_ci, bh_fdr
+- **Fallback method**: sign_test
+- **Support predicate**: holm_p < 0.05 (family C13-R1, computed in R6-090) and hodges_lehmann_shift > 0 on the 12 holdout songs
 - **Stopping rule**: Fixed n; no interim looks.
-- **Exclusion rules**: Only pre-declared technical failures (crash with recorded exit code, timeout, provider error) are excluded; every exclusion is counted and listed in attempts.jsonl; no exclusion based on a metric value.
-- **Seeds and pinning**: Seeds from the 20261203 family listed in the manifest; binaries pinned by sha256 with compiler full version and flags (R6-003); fixture set pinned by its manifest hash (R6-004); entry hash checked by the R6-002 runner.
+- **Exclusion rules**: Only pre-declared technical failures (crash with recorded exit code, timeout) are excluded; every exclusion is counted and listed in attempts.jsonl; no exclusion based on a metric value.
+- **Seeds and pinning**: Seeds from the 20261203 family listed in the manifest; run on the R6-230 evidence build (source commit, preset, compiler full version and flags, engine version; binary sha256 informational, R6-003); fixture set pinned by its manifest hash (R6-004); entry hash checked by the R6-002 runner.
 - **Cost class**: offline
-- **Falsifier**: A metric fails its own construct (rho < 0.8 or wrong direction, or known-groups AUC CI includes 0.5), or a control metric passes (the test is void).
-- **Back to the paper if supported**: C13-R1 may report that each metric with a declared construct responds to that construct as constructed (a sensitivity check, with intervals over 24 songs), not that it is construct-valid; C15-R3 may name the repetition metrics that separate constructed loops from form.
-- **Back to the paper if null**: Metrics marked `undetermined` on their cards; the paper says construct capture is unshown for them.
-- **Back to the paper if contrary**: Failing metrics are named, their cards say `construct failed`, and the paper stops using them as evidence for that construct.
+- **Falsifier**: The primary does not support (Holm-adjusted p >= 0.05 in family C13-R1, or Hodges-Lehmann shift <= 0: on holdout songs the metrics do not reach mean signed rho 0.8 for their constructs), or a control metric passes (the test is void).
+- **Back to the paper if supported**: C13-R1 may report that the construct-declared metrics, taken together, respond to their constructs as constructed on independently written holdout songs (a sensitivity check with an interval over 12 songs), not that any metric is construct-valid; the per-metric verdicts and C15-R3's loop-vs-form separation are described as secondaries.
+- **Back to the paper if null**: No aggregate sensitivity distinguished at the stated MDE: the paper says construct capture on holdout songs is unshown; per-metric verdicts stay descriptive on the cards.
+- **Back to the paper if contrary**: The aggregate falls below the threshold (shift below 0 with the CI below 0): C13-R1 is narrowed; failing metrics are named, their cards say `construct failed`, and the paper stops using them as evidence for that construct.
 
 ## E44
 
-**Multitrait-multimethod matrix and effective number of metrics**
+**Effective number of metrics on untouched realisations**
 
-- **Research question**: Do metrics of the same construct correlate more with each other than with metrics of other constructs, and how many distinct dimensions do the >=100 registered metrics measure?
+- **Research question**: How many distinct dimensions do the >=100 registered metrics measure on untouched realisations?
 - **Claims and reasons**: C13-R1, C13-R4, C14-R1, C14-R2
+- **Evidence weight**: census
+- **Claim family (Holm)**: none (no inferential p)
+- **Claim reasons it may move**: none (cannot move a claim reason)
 - **Features**: R6-149
-- **Design (arms, baselines, ablations)**: Spearman correlation matrix over all registered metrics on the untouched corpus only (R6-004 songs x 5 seeds x 4 engine families, aggregated to one value per song and metric); planted R6-145 levels are excluded from the primary because they are the declared traits and would build convergence in by construction, and are reported as a separate secondary matrix. Traits = declared constructs (R6-006); methods = registry families. Baselines: matrix of the same metrics on column-shuffled data (null for the effective number); a duplicated-metric control (one metric entered twice must cluster at |rho| = 1).
-- **Units, sample size and power or precision**: Unit of analysis = song: 24 songs (each the mean over 5 seeds x 4 engine families = 20 realisations), song-cluster resampling for every interval; the 480 realisations are not counted as independent. Secondary: the planted-level matrix (24 x 9 constructs x 6 levels) analysed separately, also clustered by song. Limits: with 24 songs and about 110 metrics the matrix is rank-deficient (at most 23 non-zero eigenvalues), so the effective number is bounded by 23 and is reported with that bound; the bootstrap CI half-width is reported as achieved, not promised.
-- **Primary metric**: Effective number of metrics (participation ratio of the Spearman matrix eigenvalues) with song-cluster bootstrap 95% CI.
-- **Secondary metrics**: Mean convergent (same trait, different method) vs mean discriminant (different trait) |rho| and the Campbell-Fiske comparisons; Kaiser count; cluster count at |rho| >= 0.8 with membership; redundancy partners per metric; within-seed stability of clusters (cross-reference E09).
-- **Analysis plan**: Song-cluster percentile bootstrap (10,000, seed 20261203, R6-124 routine) for the effective number and convergent minus discriminant difference on the untouched song-level matrix; permutation null for the effective number from column shuffles; descriptive cluster report; the planted-level secondary is reported beside it, never pooled.
+- **Design (arms, baselines, ablations)**: Spearman correlation matrix over all registered metrics on untouched realisations only (no planted levels, which would build structure in by construction): 24 R6-004 songs x 5 seeds x 4 engine families = 480 realisations. No multitrait-multimethod framing (lead decision D4: construct labels are self-declared). Baselines: the same metrics on column-shuffled data (null for the effective number); a duplicated-metric control (one metric entered twice must cluster at |rho| = 1). Secondary stratum: recorded LLM-written plans from the R6-220 corpus, each re-realised once, analysed separately and never pooled.
+- **Build configuration per arm**: every arm: release
+- **Units, sample size and power or precision**: Unit = realisation, clustered by source song (24 clusters); every interval resamples songs, then realisations within songs, so the 24 independent sources bound the precision (stated). Precision-only, descriptive.
+- **Primary metric**: Effective number of metrics (participation ratio of the Spearman matrix eigenvalues) with song-cluster bootstrap 95% interval.
+- **Secondary metrics**: PCA eigenvalue profile and the number of components reaching 80% and 90% of variance; cluster count at |rho| >= 0.8 with membership; redundancy partners per metric; cluster stability across seeds (cross-reference E09); the recorded-plan stratum's effective number beside the primary.
+- **Analysis plan**: Song-cluster percentile bootstrap (10,000, seed 20261203, R6-124 routine) for the effective number; column-shuffle null distribution reported beside it; descriptive cluster report; no hypothesis test.
+- **Methods (R6-127 ids)**: spearman, cluster_bootstrap_ci
+- **Fallback method**: descriptive
+- **Support predicate**: descriptive: effective number with its song-cluster interval; void if the duplicated-metric control does not cluster; never moves a claim
 - **Stopping rule**: Fixed corpus; no interim looks.
-- **Exclusion rules**: Only pre-declared technical failures (crash with recorded exit code, timeout, provider error) are excluded; every exclusion is counted and listed in attempts.jsonl; no exclusion based on a metric value.
-- **Seeds and pinning**: Seeds from the 20261203 family listed in the manifest; binaries pinned by sha256 with compiler full version and flags (R6-003); fixture set pinned by its manifest hash (R6-004); entry hash checked by the R6-002 runner.
+- **Exclusion rules**: Only pre-declared technical failures (crash with recorded exit code, timeout) are excluded; every exclusion is counted and listed in attempts.jsonl; no exclusion based on a metric value.
+- **Seeds and pinning**: Seeds from the 20261203 family listed in the manifest; run on the R6-230 evidence build (source commit, preset, compiler full version and flags, engine version; binary sha256 informational, R6-003); fixture set pinned by its manifest hash (R6-004); entry hash checked by the R6-002 runner.
 - **Cost class**: offline
-- **Falsifier**: Convergent minus discriminant |rho| CI includes 0 or is negative, or the duplicated-metric control does not cluster (the analysis is void).
-- **Back to the paper if supported**: C13 may state the effective number beside the metric count and cite convergent > discriminant; C14 may use the matrix as the per-pair conflict reference.
-- **Back to the paper if null**: Construct structure not shown: the paper reports the metric count with the effective number and drops any implied coverage of distinct constructs.
-- **Back to the paper if contrary**: Constructs do not converge: the construct labels of R6-006 are revised, redundant metrics are named and the paper's metric count is replaced by the effective number.
-
-## E45
-
-**Cost and token model calibration against the Round 5 spend ledger**
-
-- **Research question**: Does a call-class cost model fitted on recorded Round 5 calls predict held-out per-call USD and output tokens better than the naive and worst-case rules, with calibrated intervals?
-- **Claims and reasons**: C11-R3, C12-R1, C12-R2
-- **Features**: R6-156
-- **Design (arms, baselines, ablations)**: Observational, 0 USD. Model (R6-153) vs baselines: B1 shipped worst-case reservation rule (pessimistic input bound plus max_tokens), B2 naive per-call mean of the training fold, B3 max_tokens-based rule with the calibrated input factor. Primary split: leave-one-target-out (each campaign target held out); secondary: time-ordered 50/50 split by dispatch UTC; out-of-sample check on MG-642 wire-claude.jsonl calls not in the ledger (deduplicated by request id). All records are read through the shared R6-108 census loader (scripts/r6/census/loader.py), the same loader E13 uses; a record the census does not list is not used.
-- **Units, sample size and power or precision**: All paired dispatch/result lines of .autonomy/evidence/real-runs-20261201/spend.jsonl (about 1,470 calls in tens of targets; exact counts frozen at registration) plus MG-642 calls. Precision: cluster bootstrap by target; the MDE for the paired APE difference is computed from the bootstrap SD and reported.
-- **Primary metric**: Per-call MAPE of predicted vs charged USD on held-out targets, model minus B2 paired difference.
-- **Secondary metrics**: MAE in USD; per-target run total absolute percentage error; output-token MAPE; 80% and 95% interval coverage; Brier score of predicted cap-hit (stop at max_tokens) probability; wall_ms MAPE from the latency model; comparisons with B1 and B3.
-- **Analysis plan**: Paired differences of absolute percentage error, percentile cluster bootstrap 95% CI (10,000 resamples by target, seed 20261203); Holm across the three baseline comparisons; MAPE reported with MAE and coverage because MAPE is asymmetric (Hyndman & Koehler 2006). Coverage with Wilson intervals.
-- **Stopping rule**: Fixed data set; no interim looks.
-- **Exclusion rules**: Only pre-declared technical failures (crash with recorded exit code, timeout, provider error) are excluded; every exclusion is counted and listed in attempts.jsonl; no exclusion based on a metric value.
-- **Seeds and pinning**: Seeds from the 20261203 family listed in the manifest; binaries pinned by sha256 with compiler full version and flags (R6-003); fixture set pinned by its manifest hash (R6-004); entry hash checked by the R6-002 runner.
-- **Cost class**: offline
-- **Falsifier**: Model MAPE not lower than B2 (Holm-adjusted CI of the difference includes 0 or favours B2), or 80% interval coverage outside 0.70..0.90.
-- **Back to the paper if supported**: C11/C12 may say per-call spend is forecastable from recorded history with the stated error and coverage for the pinned model and campaigns, and caps can be set from measured distributions.
-- **Back to the paper if null**: The paper says forecasting was not distinguished from a per-call mean at this n; caps stay fixed defaults.
-- **Back to the paper if contrary**: The model is worse than the naive rule: reported; the forecast is not offered as guidance and the model is revised.
+- **Falsifier**: The duplicated-metric control does not cluster (the analysis is void); otherwise descriptive (no falsifier).
+- **Back to the paper if supported**: C13 may state the effective number with its interval beside the metric count; C14 may use the redundancy clusters as the per-pair conflict reference; descriptive (weight census, no family), it moves no claim reason. The recorded-plan stratum re-analyses plans X8 already analysed and is labelled as such.
+- **Back to the paper if null**: Not applicable for a descriptive estimate; an interval wider than the metric count's meaning is reported as achieved.
+- **Back to the paper if contrary**: A small effective number: the paper's metric count is replaced by the effective number and redundant metrics are named.
 
 ## E46
 
 **Performance scaling census of engines, analysis and the song pipeline**
 
-- **Research question**: How do wall time and peak memory of the offline engines, analysis, critic, export and full song pipeline scale with bars and tracks on one pinned build and host (manuscript limitation 13)?
+- **Research question**: How do wall time and peak memory of the offline engines, analysis, critic, export and full song pipeline grow with bars and tracks on the R6-230 evidence build and one stated host (manuscript limitation 13)? Descriptive.
 - **Claims and reasons**: C20-R4
+- **Evidence weight**: census
+- **Claim family (Holm)**: none (no inferential p)
+- **Claim reasons it may move**: none (cannot move a claim reason)
 - **Features**: R6-157
-- **Design (arms, baselines, ablations)**: Census over bars {8,16,32,64,128,256,512} x tracks {1,2,4,8,16} per stage and for the full pipeline; 2 warm-ups, 10 iterations x 3 process invocations per cell (Kalibera & Jones 2013); baseline: same-host repeat of the whole census (noise floor); ablation: analysis restricted to the 39 default metrics vs `--all`.
-- **Units, sample size and power or precision**: 35 grid cells x 7 stages x 30 timed iterations; 24 R6-004 songs as realism points. Precision: bootstrap CI half-width of each slope reported; cells whose invocation medians differ by more than 20% are flagged.
-- **Primary metric**: Log-log slope of full-pipeline median wall time against note count, with bootstrap 95% CI.
-- **Secondary metrics**: Per-stage slopes; peak working set slope; time and memory at 160 bars x 8 tracks; stage share of total time; repeat-census agreement (ratio of medians CI).
-- **Analysis plan**: OLS on log medians per cell; percentile bootstrap (10,000, seed 20261203) resampling iterations within cells and invocations; one-sided test slope > 1.2 per stage with Holm across stages (Georges et al. 2007 for CI reporting).
-- **Stopping rule**: Stop after the full census; a host load above 0.5 aborts and is logged.
-- **Exclusion rules**: Only pre-declared technical failures (crash with recorded exit code, timeout, provider error) are excluded; every exclusion is counted and listed in attempts.jsonl; no exclusion based on a metric value.
-- **Seeds and pinning**: Seeds from the 20261203 family listed in the manifest; binaries pinned by sha256 with compiler full version and flags (R6-003); fixture set pinned by its manifest hash (R6-004); entry hash checked by the R6-002 runner.
+- **Design (arms, baselines, ablations)**: Descriptive census over bars {8,16,32,64,128,256,512} x tracks {1,2,4,8,16} per stage and for the full pipeline (lead decision F3): single-process timing, one `studio bench run` process invocation per cell with 2 warm-ups and 30 measured iterations; no load check and no load-based refusal (Windows has no load average, and parallel agents and gates may share the machine), so every timing is labelled as taken without load control and the logical processor count is recorded; baseline: a same-host repeat of the whole census (described as a noise figure, not tested); ablation: analysis restricted to the 39 default metrics vs `--all`. Run on the R6-230 evidence build only (the runner refuses another source commit as `not_run: wrong_build`); the registered run is started outside ctest.
+- **Build configuration per arm**: every arm: release
+- **Units, sample size and power or precision**: 35 grid cells x 7 stages x 30 timed iterations in one process per cell; 24 R6-004 songs as realism points. Descriptive: no population of hosts or loads is sampled, so no interval is read as a population estimate.
+- **Primary metric**: Log-log slope of full-pipeline median wall time against note count (least squares over the 35 cell medians), described with its range over the repeat census.
+- **Secondary metrics**: Per-stage slopes; peak working set slope; time and memory at 160 bars x 8 tracks; stage share of total time; repeat-census ratio of medians per cell.
+- **Analysis plan**: Least-squares slopes on log medians per cell, reported descriptively next to the repeat census; no hypothesis test, no interval presented as inference and no comparison with a threshold (Georges et al. 2007 for reporting repeated timings). Timings are single-process measurements on one host without load control.
+- **Methods (R6-127 ids)**: none
+- **Fallback method**: descriptive
+- **Support predicate**: descriptive: slopes and timings reported for the stated host and build; void if a stage is missing; never moves a claim
+- **Stopping rule**: Stop after the full census; no early stop and no abort on load.
+- **Exclusion rules**: Only pre-declared technical failures (crash with recorded exit code, timeout) are excluded; every exclusion is counted and listed in attempts.jsonl; no exclusion based on a metric value.
+- **Seeds and pinning**: Seeds from the 20261203 family listed in the manifest; run on the R6-230 evidence build (source commit, preset, compiler full version and flags, engine version; binary sha256 informational, R6-003); fixture set pinned by its manifest hash (R6-004); entry hash checked by the R6-002 runner.
 - **Cost class**: offline
-- **Falsifier**: Lower bound of the full-pipeline slope CI above 1.2 (superlinear), or any stage whose slope CI lies above 1.2.
-- **Back to the paper if supported**: The paper replaces 'no systems measurements' with the measured scaling for the stated host and build; C20 cites the census as re-executable from its manifest.
-- **Back to the paper if null**: Slopes are reported with intervals straddling 1.2; the paper says scaling was not distinguished from linear.
-- **Back to the paper if contrary**: A stage is superlinear: named in the paper with its range; a bug is filed and the CI budget pins it.
+- **Falsifier**: None as a claim test (descriptive); the run is void if a stage is missing from the timing report or the build is not the R6-230 evidence build.
+- **Back to the paper if supported**: The paper may replace 'no systems measurements' with the described single-process timings for the stated host and build, labelled as taken without load control; this never moves a claim reason (descriptive census, no family).
+- **Back to the paper if null**: Not applicable (descriptive).
+- **Back to the paper if contrary**: A stage whose slope looks superlinear is named in the paper with its range and a bug is filed; no claim is moved.
 
 ## E47
 
@@ -1029,20 +860,27 @@ Research proposal. Engineering runs each entry as the Round 6 feature named in i
 
 - **Research question**: Does the independent critic mention a planted musical fault at its location and stop mentioning it after the fix?
 - **Claims and reasons**: C04-R3, C06-R4, C06-R1
+- **Evidence weight**: contrast
+- **Claim family (Holm)**: C04-R3
+- **Claim reasons it may move**: C04-R3
 - **Features**: R6-163
-- **Design (arms, baselines, ablations)**: Planted-fault pairs (faulted vs original) with labels from construction. Arms: independent critic at the shipped threshold 0.15 (primary), thresholds 0.10/0.25 (ablation), guard-fact detector (brief bands), mock commentary carrying the findings (plumbing check). Baseline: random-locator critic (findings shuffled over bars, 1,000 permutations). No replay stratum: the E33 census and the R6-108 corpus hold no counterfactual pairs for stored critiques.
-- **Units, sample size and power or precision**: 24 R6-004 songs x 6 fault classes x 2 sizes = 288 pairs; Wilson half-width about 0.14 per class at rate 0.5 (n=48), about 0.06 overall.
-- **Primary metric**: Fault recall: share of faulted songs whose critique mentions the expected metric family at the planted locator, per fault class at threshold 0.15.
-- **Secondary metrics**: Post-fix persistence rate; recall by fault size; recall vs random-locator baseline; guard-fact arm recall; threshold ablation; mock commentary carry-through rate.
-- **Analysis plan**: Wilson 95% intervals per class; exact binomial test of recall > baseline per class with Holm across the 6 classes; persistence with Wilson intervals.
+- **Design (arms, baselines, ablations)**: Planted-fault pairs (faulted vs original) with labels from construction. Arms: independent critic at the shipped threshold 0.15 (primary), thresholds 0.10/0.25 (ablation), guard-fact detector (brief bands), mock commentary carrying the findings (plumbing check). Baseline: random-locator critic (findings shuffled over bars, 1,000 permutations). No recorded-response stratum: stored critiques have no counterfactual pairs.
+- **Build configuration per arm**: every arm: release
+- **Units, sample size and power or precision**: 24 R6-004 songs x 6 fault classes x 2 sizes = 288 pairs; unit of analysis = song (24; each song contributes its 12 pairs). With 24 paired songs an exact one-sided Wilcoxon signed-rank test has about 0.8 power near a standardised paired effect of 0.55 at one-sided alpha 0.05; the MDE at n = 24 is stated before the run. Per-class Wilson half-width about 0.14 at rate 0.5 (n = 48), descriptive.
+- **Primary metric**: One primary: per song, fault recall at threshold 0.15 over its 12 planted pairs (share whose critique mentions the expected metric family at the planted locator) minus the same song's expected recall under the random-locator baseline; one one-sided exact Wilcoxon signed-rank test over the 24 song differences (one p-value).
+- **Secondary metrics**: Per-class fault recall with Wilson intervals; post-fix persistence rate; recall by fault size; recall vs random-locator baseline; guard-fact arm recall; threshold ablation; mock commentary carry-through rate. Registered secondary moved here from the cut red-team battery (one analysis, no second verdict ledger): RT-C05-1, the share of planted faults for which the deterministic diagnosis tool (MCP evaluate_diagnose) points away from the planted locator (counterargument upheld if above 0.25; the MCP trial misled on 2 of 4 songs).
+- **Analysis plan**: Primary: one-sided exact Wilcoxon signed-rank test on the 24 per-song differences (recall minus random-locator expectation), Hodges-Lehmann shift with song-resampling percentile bootstrap 95% CI (10,000, seed 20261203); the entry records its raw p only and joins family C04-R3, whose Holm adjustment is computed once in R6-090 over the family's final primaries. Pre-named fallback if the runner refuses the Wilcoxon test: exact sign test on the same 24 differences. Secondaries (per-class recall vs baseline, persistence, threshold ablation, guard-fact arm, RT-C05-1) form the entry's exploratory Benjamini-Hochberg family with Wilson intervals; they never move a claim.
+- **Methods (R6-127 ids)**: wilcoxon_signed_rank_exact, hodges_lehmann, percentile_bootstrap_ci, wilson_ci, exact_binomial, bh_fdr
+- **Fallback method**: sign_test
+- **Support predicate**: holm_p < 0.05 (family C04-R3, computed in R6-090) and hodges_lehmann_shift > 0 over the 24 song differences
 - **Stopping rule**: Fixed set; no interim looks.
-- **Exclusion rules**: Only pre-declared technical failures (crash with recorded exit code, timeout, provider error) are excluded; every exclusion is counted and listed in attempts.jsonl; no exclusion based on a metric value.
-- **Seeds and pinning**: Seeds from the 20261203 family listed in the manifest; binaries pinned by sha256 with compiler full version and flags (R6-003); fixture set pinned by its manifest hash (R6-004); entry hash checked by the R6-002 runner.
+- **Exclusion rules**: Only pre-declared technical failures (crash with recorded exit code, timeout) are excluded; every exclusion is counted and listed in attempts.jsonl; no exclusion based on a metric value.
+- **Seeds and pinning**: Seeds from the 20261203 family listed in the manifest; run on the R6-230 evidence build (source commit, preset, compiler full version and flags, engine version; binary sha256 informational, R6-003); fixture set pinned by its manifest hash (R6-004); entry hash checked by the R6-002 runner.
 - **Cost class**: offline
-- **Falsifier**: Recall below 0.5 for a fault class whose metric is in the default critic set, or post-fix persistence upper Wilson bound above 0.2.
-- **Back to the paper if supported**: C04/C06 may cite measured critic recall and persistence per fault class with intervals.
-- **Back to the paper if null**: Rates reported with wide intervals; the paper says the critic's sensitivity is unmeasured beyond these classes.
-- **Back to the paper if contrary**: The critic misses planted faults or keeps flagging fixed ones: C04-R3/C06-R4 are narrowed and the typicality design is named as the cause where the guard-fact arm succeeds.
+- **Falsifier**: The primary does not support (Holm-adjusted p >= 0.05 in family C04-R3, or Hodges-Lehmann shift <= 0): the critic does not locate planted faults better than a random locator.
+- **Back to the paper if supported**: C04-R3 may cite that the deterministic critic locates planted faults above the random-locator rate (song-level shift with interval); per-class recall and persistence are described with intervals as secondaries.
+- **Back to the paper if null**: No location advantage distinguished at the stated MDE: the paper says the critic's localisation of planted faults is not distinguished from a random locator at that MDE, beyond the per-class rates described.
+- **Back to the paper if contrary**: The critic locates planted faults less often than the random locator (shift below 0 with the CI below 0), or keeps flagging fixed ones: C04-R3 is narrowed and the typicality design is named as the cause where the guard-fact arm succeeds.
 
 ## E48
 
@@ -1050,18 +888,25 @@ Research proposal. Engineering runs each entry as the Round 6 feature named in i
 
 - **Research question**: Does the critique checker recover the construction labels of statements written by a separate frozen generator, what share of stored and mock critique statements is unsupported or contradicted by the facts they cite (described with its n), and do critic findings flip when their local facts do not change?
 - **Claims and reasons**: C04-R3, C05-R1, C06-R4
+- **Evidence weight**: check
+- **Claim family (Holm)**: none (no inferential p)
+- **Claim reasons it may move**: none (cannot move a claim reason)
 - **Features**: R6-164
-- **Design (arms, baselines, ablations)**: Stage 1 checker validation: the frozen R6-211 statement set, written by a separate template generator committed before any checker code (labels from construction, not from the checker author), plus the R6-158 splitter recall on real stored text with fact-derived references. Stage 2 (descriptive): the stored-critique subset of the R6-108 corpus (R6-160) against the facts it was given; faithful and planted mock commentary; deterministic critic text (sanity, expected 100% supported). Secondary: critic findings over 5 seeds per R6-004 song for the flip-without-local-change rate; repeat identity.
+- **Design (arms, baselines, ablations)**: Stage 1 checker validation: the frozen R6-211 statement set, written by a separate template generator committed before any checker code (labels from construction, not from the checker author), plus the R6-158 splitter recall on real stored text with fact-derived references. Stage 2 (descriptive): the stored-critique subset of the R6-220 corpus (R6-160) against the facts it was given; faithful and planted mock commentary; deterministic critic text (sanity, expected 100% supported). Secondary: critic findings over 5 seeds per R6-004 song for the flip-without-local-change rate; repeat identity.
+- **Build configuration per arm**: every arm: release
 - **Units, sample size and power or precision**: Validation: 600 labelled statements (200 supported, 200 contradicted or unsupported, 200 not checkable). Real-text splitter recall: every stored critique statement with a fact reference (n frozen at registration). Stored critiques: all items of the R6-160 subset (a few MG-642 S5a/S5b findings expected; n frozen at registration and reported). Consistency: 24 songs x 10 seed pairs, unit = song.
-- **Primary metric**: Checker recall of contradicted-or-unsupported statements on the R6-211 set, with Wilson 95% interval (validated jointly with the false-flag rate on supported statements).
-- **Secondary metrics**: False-flag rate on supported statements (Wilson); splitter recall on real stored text with its n; stored-critique unsupported-or-contradicted rate with its n and interval (descriptive); per-arm rates; not-checkable share; flip-without-local-change rate; repeat identity count.
-- **Analysis plan**: Wilson intervals for the validation rates; stage 2 is described only if stage 1 passes (recall >= 0.9 and false-flag upper Wilson bound <= 0.05); stored-critique and mock rates with Wilson intervals and cluster bootstrap by critique item (10,000, seed 20261203), not tested against each other or against a threshold. Limits stated: template statements are cleaner than free prose, and the stored set is too small for an inferential rate.
+- **Primary metric**: Checker recall of contradicted-or-unsupported statements on the frozen R6-211 set, as a count and proportion (validated jointly with the false-flag rate on supported statements).
+- **Secondary metrics**: False-flag count and rate on supported statements; splitter recall on real stored text with its n; stored-critique unsupported-or-contradicted count and rate with its n (descriptive); per-arm rates; not-checkable share; flip-without-local-change rate; repeat identity count.
+- **Analysis plan**: Counts and proportions for the validation rates on the frozen constructed set (a census, not a sample: no interval); stage 2 is described only if stage 1 passes (recall >= 0.9 and false-flag rate <= 0.02); stored-critique and mock rates as counts and proportions with their n, not tested against each other or against a threshold; the flip-without-local-change rate as a count over songs; no p-value and no claim family. Limits stated: template statements are cleaner than free prose, and the stored set is too small for an inferential rate.
+- **Methods (R6-127 ids)**: none
+- **Fallback method**: descriptive
+- **Support predicate**: check passes when checker recall >= 0.9 and false-flag rate <= 0.02 on the frozen R6-211 set (instrument validation; never moves a claim)
 - **Stopping rule**: Fixed sets; the stored-critique count is frozen at registration.
-- **Exclusion rules**: Only pre-declared technical failures (crash with recorded exit code, timeout, provider error) are excluded; every exclusion is counted and listed in attempts.jsonl; no exclusion based on a metric value.
-- **Seeds and pinning**: Seeds from the 20261203 family listed in the manifest; binaries pinned by sha256 with compiler full version and flags (R6-003); fixture set pinned by its manifest hash (R6-004); entry hash checked by the R6-002 runner.
+- **Exclusion rules**: Only pre-declared technical failures (crash with recorded exit code, timeout) are excluded; every exclusion is counted and listed in attempts.jsonl; no exclusion based on a metric value.
+- **Seeds and pinning**: Seeds from the 20261203 family listed in the manifest; run on the R6-230 evidence build (source commit, preset, compiler full version and flags, engine version; binary sha256 informational, R6-003); fixture set pinned by its manifest hash (R6-004); entry hash checked by the R6-002 runner.
 - **Cost class**: offline
-- **Falsifier**: Checker validation fails: recall below 0.9 or false-flag upper Wilson bound above 0.05 on the R6-211 set.
-- **Back to the paper if supported**: C04/C05/C06 may cite a checker validated on independently generated statements, its real-text splitting recall, the described share of stored critique statements backed by facts (with n) and the stability of findings.
+- **Falsifier**: Checker validation fails: recall below 0.9 or false-flag rate above 0.02 on the R6-211 set.
+- **Back to the paper if supported**: C04/C05/C06 may cite a checker validated on independently generated statements, its real-text splitting recall, the described share of stored critique statements backed by facts (with n) and the stability of findings; weight check (pass/fail against the frozen validation thresholds): it validates an instrument and moves no claim reason.
 - **Back to the paper if null**: The paper reports the checker's validation and says the support of stored LLM critique text is described on a small n, not established.
 - **Back to the paper if contrary**: The checker fails validation, or stored critiques are mostly unsupported or findings flip without fact changes: C04-R3/C06-R4 narrowed; the commentary guard is proposed as default.
 
@@ -1071,15 +916,22 @@ Research proposal. Engineering runs each entry as the Round 6 feature named in i
 
 - **Research question**: Is the MGL pipeline crash-free and bounded on inputs derived from its published grammar, do grammar-derived sentences parse, and do formatting and representation changes round-trip?
 - **Claims and reasons**: C01-R2, C05-R3, C20-R3, C03-R4
+- **Evidence weight**: check
+- **Claim family (Holm)**: none (no inferential p)
+- **Claim reasons it may move**: none (cannot move a claim reason)
 - **Features**: R6-174
 - **Design (arms, baselines, ablations)**: Arms: (1) coverage-guided grammar derivations (R6-167 valid mode); (2) invalid-by-construction grammar mutants (10 classes, expected code and span labelled); (3) MG-166 byte-mutation baseline (`studio mgl fuzz --mode bytes`) at matched case count; (4) ablation: uniform grammar expansion without coverage guidance. Seeds: R6-004 songs and stored Round 5 MGL. Every case runs lex, parse, semantic, lint, format, compile and the R6-168 round-trip properties, all through `midigenesis_ws studio mgl` commands (R6-173).
-- **Units, sample size and power or precision**: 20,000 valid derivations, 20,000 invalid mutants (2,000 per class), 20,000 baseline mutants and 20,000 uniform derivations; unit = case. With zero failures in 60,000 cases of arms 1-3, the failure rate is bounded below 5e-5 (rule of three); per mutation class, Wilson half-width <= 0.01 at a rate of 0.95.
-- **Primary metric**: Bounded-failure rate: share of all cases with no exception, no stage over the 2 s per-case budget and bounded sanitized diagnostics, with Wilson 95% interval and the rule-of-three bound when no failure occurs.
+- **Build configuration per arm**: every arm: release
+- **Units, sample size and power or precision**: 20,000 valid derivations, 20,000 invalid mutants (2,000 per class), 20,000 baseline mutants and 20,000 uniform derivations; unit = case. With zero failures in 60,000 cases of arms 1-3, the failure rate is bounded below 5e-5 (rule of three, stated as a bound for the declared generator, not an interval); counts per mutation class.
+- **Primary metric**: Bounded-failure rate: share of all cases with no exception, no stage over the 2 s per-case budget and bounded sanitized diagnostics, as a count and proportion, with the rule-of-three bound stated when no failure occurs.
 - **Secondary metrics**: Grammar-parser agreement (valid derivations rejected = grammar drift); invalid-mutant rejection rate and expected-code match per class; diagnostic stability under rerun and whitespace and comment perturbation; round-trip property rates P1-P5; production and alternative coverage per arm; p99 time vs input size (log-log slope with bootstrap CI; slope above 1.2 flagged as superlinear); distinct findings per arm.
-- **Analysis plan**: Census with Wilson intervals (Wilson 1927, doi:10.1080/01621459.1927.10502953; Cohen 1960, doi:10.1177/001316446002000104); arms compared descriptively on coverage and distinct findings; every finding shrunk and listed with seed; no hypothesis tests.
+- **Analysis plan**: Census: counts and proportions per arm and mutation class, no intervals and no tests; arms compared descriptively on coverage and distinct findings; every finding shrunk and listed with seed; no hypothesis tests.
+- **Methods (R6-127 ids)**: none
+- **Fallback method**: descriptive
+- **Support predicate**: crashes == 0 and timeouts == 0 and rejected_grammar_sentences == 0 and non_idempotent_formats == 0
 - **Stopping rule**: Fixed case counts; no early stop; a run that exhausts `--max-seconds` is reported as incomplete, never as a pass.
-- **Exclusion rules**: Only pre-declared technical failures (crash with recorded exit code, timeout, provider error) are excluded; every exclusion is counted and listed in attempts.jsonl; no exclusion based on a metric value.
-- **Seeds and pinning**: Seeds from the 20261203 family listed in the manifest; binaries pinned by sha256 with compiler full version and flags (R6-003); fixture set pinned by its manifest hash (R6-004); entry hash checked by the R6-002 runner.
+- **Exclusion rules**: Only pre-declared technical failures (crash with recorded exit code, timeout) are excluded; every exclusion is counted and listed in attempts.jsonl; no exclusion based on a metric value.
+- **Seeds and pinning**: Seeds from the 20261203 family listed in the manifest; run on the R6-230 evidence build (source commit, preset, compiler full version and flags, engine version; binary sha256 informational, R6-003); fixture set pinned by its manifest hash (R6-004); entry hash checked by the R6-002 runner.
 - **Cost class**: offline
 - **Falsifier**: Any reproducible crash, budget overrun or unbounded diagnostic; any valid derivation the parser rejects; any round-trip property failure on a valid document.
 - **Back to the paper if supported**: C01-R2 and C05-R3 may say the language was fuzzed from its published grammar with the stated counts and bound, and that formatting round-trips at that n.
@@ -1088,23 +940,30 @@ Research proposal. Engineering runs each entry as the Round 6 feature named in i
 
 ## E50
 
-**Diagnostic information and fix effectiveness (mock and replay)**
+**Diagnostic information and fix effectiveness (mechanical repairer)**
 
-- **Research question**: Does richer diagnostic information (locator, message, hint, machine-applicable fix) raise one-turn repair success of invalid MGL without collateral change, and which codes do recorded model repair turns fail to remove?
+- **Research question**: Does richer diagnostic information (locator, message, hint, machine-applicable fix) raise one-turn repair success of invalid MGL by a frozen mechanical repairer without collateral change?
 - **Claims and reasons**: C05-R3, C06-R1, C02-R4, C01-R2
+- **Evidence weight**: contrast
+- **Claim family (Holm)**: C05-R3
+- **Claim reasons it may move**: C05-R3
 - **Features**: R6-175
-- **Design (arms, baselines, ablations)**: Items: seeded errors from the R6-169 census (each reachable code, 25 items) plus mined error instances from R6-172 re-seeded into R6-004 songs. Arms (information given to the repairer, within item): A code only; B code, locator and message; C B plus hint; D C plus R6-170 fix. Mock arm: a frozen mechanical repairer scripted on the R6-032 mock provider (applies a fix if given; else parses `did you mean` and nearest-name hints; else edits the located token toward the nearest grammar-valid alternative; else deletes the located item); it measures the information content of diagnostics: the primary is a mechanism result, never a model result. Replay arm (observational, descriptive only): stored Round 5 repair turns where diagnostics were fed back, scored per code for removal in the next turn; coverage-gated on the E33 replay census (R6-112): only turns exact-bound to a cassette run (strict replay provider R6-107), coverage is reported, and with fewer than 10 bound turns the arm is `not_estimable` with the census as reason. All steps run through `midigenesis_ws studio mgl repair|validate` (R6-173). Arms: deterministic mock (R6-032, 0 USD, pipeline check only, never reported as a model result) and replay (R6-106/R6-107, 0 USD) of stored redacted Round 5 responses with their recorded model ids, gated on the E33 census; zero outbound connections; no silent provider fallback or switch; no automatic resend of uncertain requests; replay evidence covers the recorded model versions, prompts and dates only. A paid or live-local arm is an optional extension (not part of pass; needs a new owner cap).
-- **Units, sample size and power or precision**: About 1,000 items x 4 arms, paired by item; unit = item, clustered by code. With 1,000 pairs McNemar has about 0.8 power to detect a 5-point difference when at least 8% of pairs are discordant at Holm-adjusted alpha 0.0167. Replay: every E33-bound stored repair turn (census; expected a handful; n and coverage reported per code).
-- **Primary metric**: One-turn repair success (document validates with no error and the AST outside the seeded span is unchanged), paired difference arm C minus arm B, with code-cluster bootstrap 95% CI.
-- **Secondary metrics**: D minus C and B minus A; collateral-change rate per arm; success per stage and per code; new-error rate; replay removal rate per code with Wilson intervals, split by whether the code had a hint.
-- **Analysis plan**: Exact McNemar per contrast (C vs B, D vs C, B vs A), Holm across the 3 at alpha 0.05; code-cluster percentile bootstrap (10,000, seed 20261203) for differences; replay arm descriptive with Wilson intervals (Wilson 1927, doi:10.1080/01621459.1927.10502953; Cohen 1960, doi:10.1177/001316446002000104).
+- **Design (arms, baselines, ablations)**: Items: seeded errors from the R6-169 census (each reachable code, 25 items) plus mined error instances from R6-172 re-seeded into R6-004 songs. Arms (information given to the repairer, within item): A code only; B code, locator and message; C B plus hint; D C plus R6-170 fix. The repairer is a frozen mechanical policy scripted on the R6-032 mock provider (applies a fix if given; else parses `did you mean` and nearest-name hints; else edits the located token toward the nearest grammar-valid alternative; else deletes the located item); it measures the information content of diagnostics: the primary is a mechanism result, never a model result. Recorded model repair turns are E58 part 3's census and are not repeated here. All steps run through `midigenesis_ws studio mgl repair|validate` (R6-173). No provider call in Round 6: model evidence comes only from recorded data (the MG-286 cells and accepted MGL files and the MG-642 stages, read through the recorded-plan corpus loader) with their recorded model ids and dates; the deterministic scripted mock (R6-032) is a pipeline check, never reported as a model result; zero outbound connections; no silent provider fallback or switch; no automatic resend of uncertain requests. A paid or live-local arm is an optional extension (not part of pass; needs a new owner cap).
+- **Build configuration per arm**: every arm: release
+- **Units, sample size and power or precision**: About 1,000 items x 4 arms, paired by item; unit = item, clustered by code; items are drawn by the declared seeding procedure, so intervals describe that item population. With 1,000 pairs McNemar has about 0.8 power to detect a 5-point difference when at least 8% of pairs are discordant at Holm-adjusted alpha 0.0167; the code-level primary has as many units as reachable codes (stated before the run).
+- **Primary metric**: One-turn repair success (document validates with no error and the AST outside the seeded span is unchanged), paired difference arm C minus arm B per diagnostic code (code-level means, so items of one code are not treated as independent), with code-cluster bootstrap 95% CI.
+- **Secondary metrics**: D minus C and B minus A; collateral-change rate per arm; success per stage and per code; new-error rate.
+- **Analysis plan**: Primary: one-sided paired t test on code-level mean differences C minus B (cluster level), raw p recorded by the runner and adjusted once in R6-090 within family C05-R3; code-cluster percentile bootstrap (10,000, seed 20261203) for the interval (Wilson 1927, doi:10.1080/01621459.1927.10502953; Cohen 1960, doi:10.1177/001316446002000104); secondaries D vs C and B vs A by the same test, plus exact McNemar on items as a description, Holm within the entry; pre-named fallback: sign test on code-level differences (still cluster level, never an item-level test).
+- **Methods (R6-127 ids)**: cluster_mean_t, cluster_bootstrap_ci, exact_mcnemar, holm
+- **Fallback method**: sign_test
+- **Support predicate**: holm_p < 0.05 and mean_code_difference(C - B) > 0
 - **Stopping rule**: Fixed item set; no interim looks.
-- **Exclusion rules**: Only pre-declared technical failures (crash with recorded exit code, timeout, provider error) are excluded; every exclusion is counted and listed in attempts.jsonl; no exclusion based on a metric value.
-- **Seeds and pinning**: Seeds from the 20261203 family listed in the manifest; binaries pinned by sha256 with compiler full version and flags (R6-003); seeded item set and repairer policy pinned by sha256; stored-response set pinned by manifest hash; entry hash checked by the R6-002 runner. Mock arm (R6-032, 0 USD) and replay only; recorded responses are never resent; no silent provider fallback or switch. Optional extension (not part of pass; needs a new owner cap): a pinned paid or local model as repairer.
+- **Exclusion rules**: Only pre-declared technical failures (crash with recorded exit code, timeout) are excluded; every exclusion is counted and listed in attempts.jsonl; no exclusion based on a metric value.
+- **Seeds and pinning**: Seeds from the 20261203 family listed in the manifest; the R6-230 evidence build (source commit, preset and compiler version; binary sha256 informational, R6-003); seeded item set and repairer policy pinned by sha256; entry hash checked by the R6-002 runner. Mock repairer (R6-032, 0 USD) only; no provider call; no silent provider fallback or switch. Optional extension (not part of pass; needs a new owner cap): a pinned paid or local model as repairer.
 - **Cost class**: offline
-- **Falsifier**: Arm C not better than arm B (Holm p >= 0.05 or CI includes 0) and arm D not better than arm C: hints and fixes carry no repair information beyond the locator for a mechanical repairer.
-- **Back to the paper if supported**: C05-R3 and C06-R1 may say hints and fixes measurably carry repair information, with the difference and interval; C02-R4 may cite replay removal rates per code as observational.
-- **Back to the paper if null**: No difference distinguishable on the mock arm (measured, with its interval): hints described as present but of unshown benefit for a mechanical repairer; the replay table is reported as observational with its n, or as 'not estimable: no stored responses for this arm' when below the gate, never as 'not distinguished'.
+- **Falsifier**: Arm C not better than arm B (Holm-adjusted p >= 0.05 or CI includes 0) and arm D not better than arm C: hints and fixes carry no repair information beyond the locator for a mechanical repairer.
+- **Back to the paper if supported**: C05-R3 and C06-R1 may say hints and fixes measurably carry repair information for a mechanical repairer, with the difference and interval; model repair stays E58 part 3's descriptive reanalysis.
+- **Back to the paper if null**: No difference distinguished at the stated MDE: hints described as present but of unshown benefit for a mechanical repairer.
 - **Back to the paper if contrary**: Hints or fixes lower success or add collateral change: the codes involved are named, C05-R3 narrowed and the hint text filed for repair.
 
 ## E51
@@ -1113,15 +972,22 @@ Research proposal. Engineering runs each entry as the Round 6 feature named in i
 
 - **Research question**: How accurately do the product's theory checkers find planted instances of parallel fifths, parallel octaves and unisons, hidden (direct) fifths and octaves in the outer voices, voice crossing, spacing wider than an octave between adjacent upper voices, range against the instrument profile, unresolved leading tone, unresolved chordal seventh, and cadence type at phrase ends (authentic perfect and imperfect, half, plagal, deceptive), and where do they disagree with an independent reference implementation?
 - **Claims and reasons**: C15-R4, C15-R1, C13-R1, C03-R1, C02-R3, C17-R3
+- **Evidence weight**: check
+- **Claim family (Holm)**: none (no inferential p)
+- **Claim reasons it may move**: none (cannot move a claim reason)
 - **Features**: R6-179
 - **Design (arms, baselines, ablations)**: Checkers: product (R6-216 voice leading, R6-217 cadence, through `midigenesis_ws studio theory check`, R6-218) and reference (R6-178, built earlier from the frozen R6-176 definitions spec and frozen by hash); the existing Python oracle where it covers a rule (three-way). Accuracy is measured only against construction labels; product-reference agreement is inter-implementation agreement (both written by agents from one spec, independence procedural), reported descriptively, never as accuracy. Controls: a trivially permissive checker (flags every candidate) and a trivially strict one (flags none) that must score at the known-bad extremes. Data: R6-176 test split (labels by construction) for accuracy; R6-004 songs and engine output from R6-004 briefs (unlabelled) for disagreement only. Disagreements are categorised as definition difference, product error or reference error by a mechanical brute-force application of the written definition.
+- **Build configuration per arm**: every arm: release
 - **Units, sample size and power or precision**: Per rule at least 200 positives and 200 hard negatives (Wilson half-width about 0.03 at 0.95); 10 rules; unit = planted instance for recall, flagged location for precision, clustered by passage. Disagreement set: all candidate locations in 24 songs x 3 seeds plus engine output.
 - **Primary metric**: Per rule: product precision and recall on the test split with Wilson 95% intervals; verdict `holds` when both lower bounds are >= 0.90.
 - **Secondary metrics**: F1; recall on hard negatives (false-alarm rate on near misses); reference precision and recall against the same construction labels; Cohen's kappa product vs reference per rule on all candidate locations with bootstrap CI (descriptive inter-implementation agreement); disagreement categories with counts; three-way agreement with the oracle; consistency of voice.* metric rates with located findings; cadence detection on realised notes vs declared chord map.
 - **Analysis plan**: Wilson intervals per rule (Wilson 1927, doi:10.1080/01621459.1927.10502953; Cohen 1960, doi:10.1177/001316446002000104); passage-cluster percentile bootstrap (10,000, seed 20261203) for kappa; no hypothesis tests across rules; verdicts `holds`, `fails` (an upper bound below 0.90) or `undetermined`.
+- **Methods (R6-127 ids)**: wilson_ci, cluster_bootstrap_ci, cohen_kappa
+- **Fallback method**: descriptive
+- **Support predicate**: precision_lower >= 0.90 and recall_lower >= 0.90 per rule
 - **Stopping rule**: Fixed sets; no interim looks; thresholds frozen on the development split.
-- **Exclusion rules**: Only pre-declared technical failures (crash with recorded exit code, timeout, provider error) are excluded; every exclusion is counted and listed in attempts.jsonl; no exclusion based on a metric value.
-- **Seeds and pinning**: Seeds from the 20261203 family listed in the manifest; binaries pinned by sha256 with compiler full version and flags (R6-003); fixture set pinned by its manifest hash (R6-004); entry hash checked by the R6-002 runner.
+- **Exclusion rules**: Only pre-declared technical failures (crash with recorded exit code, timeout) are excluded; every exclusion is counted and listed in attempts.jsonl; no exclusion based on a metric value.
+- **Seeds and pinning**: Seeds from the 20261203 family listed in the manifest; run on the R6-230 evidence build (source commit, preset, compiler full version and flags, engine version; binary sha256 informational, R6-003); fixture set pinned by its manifest hash (R6-004); entry hash checked by the R6-002 runner.
 - **Cost class**: offline
 - **Falsifier**: A rule's precision or recall upper bound below 0.90 against construction labels, or a control checker scoring inside the passing range (the scoring is then void). Kappa is descriptive and never a falsifier.
 - **Back to the paper if supported**: C15-R4 and C03-R3 may cite per-rule precision and recall with intervals; C02-R3 and C17-R3 may cite measured cadence detection on realised notes.
@@ -1134,139 +1000,295 @@ Research proposal. Engineering runs each entry as the Round 6 feature named in i
 
 - **Research question**: How accurate is the shipped key estimate on constructed passages, does it agree with an independent key finder, and does it follow the declared chord map when notes and chords disagree?
 - **Claims and reasons**: C01-R4, C01-R3, C13-R1, C20-R2
+- **Evidence weight**: contrast
+- **Claim family (Holm)**: C01-R4
+- **Claim reasons it may move**: C01-R4
 - **Features**: R6-180
 - **Design (arms, baselines, ablations)**: Estimators, all from the single key module (R6-177) through `midigenesis_ws studio theory key` (R6-218): notes_only (the mode R6-007 uses; bass weight 2.0, no chord-map boost); notes_only with bass weight 1.0 (ablation); notes_only with Temperley 1999 and Albrecht-Shanahan 2013 profiles; shipped (estimateKey: bass weight 2.0 plus x1.25 on the last chord-map root); reference key finder (R6-178, frozen; agreement descriptive). Data: R6-176 key passages in 24 keys x 6 classes x 3 lengths x 10 seeds, plus contradiction cases (notes in key X, chord map in key Y at fifth, relative and tritone distance). Baseline: a most-frequent-pitch-class tonic guess.
+- **Build configuration per arm**: every arm: release
 - **Units, sample size and power or precision**: 4,320 passages plus 720 contradiction cases; unit = passage, clustered by seed. Per class-length cell (n = 240) Wilson half-width <= 0.065; for the primary (clear class, 8 bars, n = 240) about 0.03 at accuracy 0.95.
-- **Primary metric**: Exact key accuracy (tonic and mode) of the notes_only mode (Krumhansl-Kessler) on the clear diatonic class at 8 bars, Wilson 95% interval.
+- **Primary metric**: Exact key accuracy (tonic and mode) of the notes_only mode (Krumhansl-Kessler) on the clear diatonic class at 8 bars (per-seed means over 10 seed clusters), with Wilson 95% interval.
 - **Secondary metrics**: Accuracy per class and length per estimator; weighted score with partial credit (fifth 0.5, relative 0.3, parallel 0.2); Cohen's kappa shipped vs reference and notes-only vs reference; chord-following rate (share of contradiction cases where the estimate equals the chord-map key and not the notes' key) per estimator, for shipped as a property of estimateKey and its existing callers; shipped accuracy on the clear class; accuracy vs length curve.
-- **Analysis plan**: Wilson intervals (Wilson 1927, doi:10.1080/01621459.1927.10502953; Cohen 1960, doi:10.1177/001316446002000104); paired exact McNemar notes_only vs shipped on contradiction cases and on the clear class, Holm across the 2; seed-cluster percentile bootstrap (10,000, seed 20261203) for kappa.
+- **Analysis plan**: Primary: one-sided t test of per-seed accuracy means against 0.90 (cluster level), raw p recorded by the runner and adjusted once in R6-090 within family C01-R4; pre-named fallback: sign test on per-seed accuracy above 0.90. Wilson intervals (Wilson 1927, doi:10.1080/01621459.1927.10502953; Cohen 1960, doi:10.1177/001316446002000104); paired exact McNemar notes_only vs shipped on contradiction cases and on the clear class, Holm across the 2; seed-cluster percentile bootstrap (10,000, seed 20261203) for kappa.
+- **Methods (R6-127 ids)**: cluster_mean_t, wilson_ci, exact_mcnemar, cluster_bootstrap_ci, cohen_kappa, holm
+- **Fallback method**: sign_test
+- **Support predicate**: holm_p < 0.05 and notes_only_clear_accuracy > 0.90 and chord_following_upper <= 0.10
 - **Stopping rule**: Fixed set; no interim looks.
-- **Exclusion rules**: Only pre-declared technical failures (crash with recorded exit code, timeout, provider error) are excluded; every exclusion is counted and listed in attempts.jsonl; no exclusion based on a metric value.
-- **Seeds and pinning**: Seeds from the 20261203 family listed in the manifest; binaries pinned by sha256 with compiler full version and flags (R6-003); fixture set pinned by its manifest hash (R6-004); entry hash checked by the R6-002 runner.
+- **Exclusion rules**: Only pre-declared technical failures (crash with recorded exit code, timeout) are excluded; every exclusion is counted and listed in attempts.jsonl; no exclusion based on a metric value.
+- **Seeds and pinning**: Seeds from the 20261203 family listed in the manifest; run on the R6-230 evidence build (source commit, preset, compiler full version and flags, engine version; binary sha256 informational, R6-003); fixture set pinned by its manifest hash (R6-004); entry hash checked by the R6-002 runner.
 - **Cost class**: offline
 - **Falsifier**: notes_only accuracy upper bound below 0.90 on the clear class, or a notes_only chord-following rate whose Wilson upper bound exceeds 0.10 (the realised-key check would then not be non-circular).
 - **Back to the paper if supported**: C01-R4 and R6-007 may cite the notes_only key accuracy as a non-circular realised-key check with its interval; the shipped mode's chord-following rate is reported as a measured property of estimateKey.
 - **Back to the paper if null**: notes_only accuracy not distinguishable from 0.90 (measured, with the interval): reported with the class and length where it holds.
 - **Back to the paper if contrary**: notes_only misses keys or follows the chord map: R6-007 keeps the notes_only mode (no mode switch) and reports the failing classes and lengths as low confidence, and the realised-key wording in C01-R4 is narrowed to the classes where it holds; if the shipped mode follows the chord map, the paper names estimateKey as partly circular wherever it is cited.
 
-## E53
-
-**Replay identity census of research-authored experiment scripts**
-
-- **Research question**: When experiments are written as Python scripts against the studio client (as a research session writes them), do the recorded client calls, replayed with no agent and no script, reproduce every non-volatile studio result; does agent-free re-execution of the frozen script reproduce its result file; and do the freeze lint and the replay together catch every planted reproducibility hazard?
-- **Claims and reasons**: C20-R1, C20-R4, C20-R3
-- **Features**: R6-193
-- **Design (arms, baselines, ablations)**: Inputs: the frozen script set written by the R6-196 scripted non-LLM session driver (templates x studio cookbook families x 24 R6-004 songs, deduplicated by content hash) and planted hazard scripts. Arms: (1) script run under the runner with every client call recorded; (2) agent-free, script-free replay of the recorded call list on a fresh scratch copy (R6-185); (3) agent-free re-execution of the frozen script on a fresh scratch copy. Baseline: arm 2 run twice (same-build replay repeat). Positive controls: planted hazard scripts (unseeded random, wall clock, unrecorded file read, subprocess or socket import, hash-order-dependent output, post-processing after the last recorded call), each of which must be flagged by the freeze-time reproducibility lint or reported as a mismatch. Ablation: replay without the volatile-field filter (counts the differences the frozen list removes, each listed). A run from a live desktop-app research session is an optional extension (not part of pass; needs a new owner cap).
-- **Units, sample size and power or precision**: Every distinct script in the frozen set and every recorded call (census; distinct scripts and calls reported, repeats not counted). Descriptive census of a frozen set: no inferential test; any single mismatch falsifies; report count and Wilson 95% interval for the identity rate.
-- **Primary metric**: Per-call identity rate (exit code, stdout sha256, output file sha256, revision content hash) arm 1 vs arm 2.
-- **Secondary metrics**: Result-file identity arm 1 vs arm 3; hazard scripts caught (expected all), split into caught by lint and caught by replay; calls made but not recorded (expected 0); transcript chain verification rate (expected 100%); replay-repeat identity; fields removed by the volatile filter, by name.
-- **Analysis plan**: Descriptive census of a frozen set: no inferential test; any single mismatch falsifies; report count and Wilson 95% interval for the identity rate. Mismatches are classified by script family, call command group and first differing field.
-- **Stopping rule**: Stop after the full census; no early stop.
-- **Exclusion rules**: Only pre-declared technical failures (crash with recorded exit code, timeout, provider error) are excluded; every exclusion is counted and listed in attempts.jsonl; no exclusion based on a metric value.
-- **Seeds and pinning**: Seeds from the 20261203 family listed in the manifest; binaries pinned by sha256 with compiler full version and flags (R6-003); fixture set pinned by its manifest hash (R6-004); entry hash checked by the R6-002 runner.
-- **Cost class**: offline
-- **Falsifier**: Any non-volatile mismatch between arm 1 and arm 2 or arm 3 for a lint-clean non-hazard script, any unrecorded call, any chain failure, or a hazard script that passes both lint and replay.
-- **Back to the paper if supported**: C20-R4 may say research-authored Round 6 experiments were frozen before running and their recorded studio calls replayed without the agent to identical hashes; C20-R1 may cite script re-execution as a further same-build repeatability check.
-- **Back to the paper if null**: Not applicable for a census; an incomplete census is reported as incomplete and only covered scripts are claimed.
-- **Back to the paper if contrary**: Mismatching script families and uncaught hazards are named, the lint or client capture is fixed, results from affected sessions are rerun by the agent-free pipeline, and the paper says agent-authored experiments were not shown reproducible for them.
-
-## E55
-
-**CLI-vs-MCP route parity census**
-
-- **Research question**: Do the `midigenesis_ws studio` CLI and the midigenesis_ws_mcp studio route give identical canonical results, revision content hashes and error classes for every catalogued studio command on frozen fixtures, and do recorded transcripts replay identically across routes?
-- **Claims and reasons**: C20-R2, C05-R1, C10-R1
-- **Features**: R6-195
-- **Design (arms, baselines, ablations)**: Arms: (1) CLI route; (2) MCP route (R6-188) through the stdio client (R6-189). Baseline: CLI repeat in a fresh process. Cases per command: catalog example, schema-invalid inputs, refusal cases (locked unit, stale base, consent absent, budget exhausted) and seeds where the command takes one; provider-class commands with mock (R6-032) and replay arms only; the replay arm is gated on the E33 replay census (R6-112, a predecessor of R6-195) and reads only the existing dataset of frozen R6-189 route fixture transcripts (exact-bound cells only, coverage reported first; otherwise not_estimable). Cross-route replay: each frozen R6-189 route fixture transcript recorded on the CLI replayed over MCP and the reverse. Ablation: raw (uncanonicalised) envelopes, to count and name the fields the canonicaliser removes.
-- **Units, sample size and power or precision**: Every catalogued studio command x its distinct cases (census); song and seed repeats (24 R6-004 songs where it takes a project, 3 seeds where it takes a seed) are reported separately from the distinct-case n. Descriptive census of a frozen set: no inferential test; any single mismatch falsifies; report count and Wilson 95% interval for the identity rate.
-- **Primary metric**: Identity rate of canonical result hashes CLI vs MCP over distinct command-case pairs.
-- **Secondary metrics**: Revision content hash identity; error-class agreement through the R6-188 mapping (expected 100%); cross-route replay identity; catalogued commands missing from the route (expected 0); non-loopback connections on either route (expected 0); fields removed by canonicalisation, by name (all on the frozen volatile list).
-- **Analysis plan**: Descriptive census of a frozen set: no inferential test; any single mismatch falsifies; report count and Wilson 95% interval for the identity rate. Mismatches are classified by command group, case and first differing field.
-- **Stopping rule**: Census.
-- **Exclusion rules**: Only pre-declared technical failures (crash with recorded exit code, timeout, provider error) are excluded; every exclusion is counted and listed in attempts.jsonl; no exclusion based on a metric value.
-- **Seeds and pinning**: Seeds from the 20261203 family listed in the manifest; binaries pinned by sha256 with compiler full version and flags (R6-003); fixture set pinned by its manifest hash (R6-004); entry hash checked by the R6-002 runner.
-- **Cost class**: offline
-- **Falsifier**: Any CLI-vs-MCP difference in canonical result, revision content hash or error class, any missing command, any non-volatile field removed by the canonicaliser, or any outbound connection.
-- **Back to the paper if supported**: C20-R2 may say the fixed studio interface gives the same results over CLI and MCP for every catalogued command; C05-R1 may cite the closed, catalog-derived route schemas.
-- **Back to the paper if null**: Not applicable for a census.
-- **Back to the paper if contrary**: Mismatching commands are named, research sessions must use the CLI route for them, and a bug is filed.
-
 ## E56
 
-**Observational re-analysis of the MG-286 recorded arms (P001..P030)**
+**Descriptive re-analysis of the MG-286 recorded arms (P001..P030)**
 
-- **Research question**: On the 30 MG-286 benchmark prompts, how do the recorded Claude arms (direct MGL, MGL with two read-only tools, A4 = direct MGL plan plus the offline MG-281 refinement) and the recorded local Qwen arms (direct MGL, MGL with tools) compare on accepted-plan validity and on the adherence of their stored accepted plans, re-realised offline through the studio CLI?
+- **Research question**: On the 30 MG-286 prompts, how do the recorded Claude arms (direct MGL, MGL with two read-only tools, A4 = direct plan plus the offline MG-281 refinement) and the recorded Qwen arms (direct MGL, MGL with tools) compare on the stated-attribute adherence of their re-realised accepted plans, re-described on the evidence build?
 - **Claims and reasons**: C05-R1, C01-R2, C02-R4, C11-R1
+- **Evidence weight**: reanalysis
+- **Claim family (Holm)**: none (no inferential p)
+- **Claim reasons it may move**: none (cannot move a claim reason)
 - **Features**: R6-198
-- **Design (arms, baselines, ablations)**: Observational, recorded data only, no new provider call. Data (committed, read-only): .autonomy/evidence/MG-286/real-claude-20261201T2103Z/ (cells.jsonl: 56 claude-direct-mgl, 55 claude-tools and 54 A4 cells, model claude-opus-5-5, seeds 2026 and 7; mgl/: 54 claude-direct-mgl and 55 claude-tools accepted MGL files; wire.jsonl, result.json) and .autonomy/evidence/MG-286/real-qwen-ctx66048-20261202T0220Z/ (cells.jsonl: 59 local-llm and 59 local-llm-tools cells, seeds 2026, 7 and 99; mgl/: 46 local-llm and 28 local-llm-tools accepted MGL files; wire.jsonl, result.json), real-comparative-report-20261202.json and real-run-meta.json (matched budget: same system prompt and user text, max_tokens 8192, up to 2 repair turns, up to 6 tool iterations), prompts from docs/benchmarks/round2-comparative-tuning.json. Definitions (fixed before the run): an accepted plan is a cell with `status == ok` and a non-empty `mgl_sha256` (the cells' `accepted` field counts accepted refinement proposals, is 0 for every claude-direct-mgl and claude-tools cell, and is never used); engine drift rule: every accepted MGL file is re-realised on the pinned current build, the primary and all adherence values use these current-build realisations, and the identity of the recorded midi_sha256 (made by tests/tools/real_validation.cpp at the MG-286 commit) with the current-build midi_sha256 is reported per arm as a secondary drift census, never as an exclusion; A4 shares its mgl_sha256 with the claude-direct-mgl cell of the same prompt and seed in all 54 cells, so plan-level A4 vs direct adherence is identical by construction (stated in the result) and the A4 contrast is scored only on the score-level adherence fields of the re-derived refined score. Steps through the studio CLI: verify each MGL file against its cell's mgl_sha256; re-realise with the cell seed on the current build (R6-009) and record the drift census against the recorded midi_sha256; re-derive the A4 refined score offline (R6-011) from the claude-direct-mgl plan of the same prompt and seed; score every accepted plan's current-build realisation with R6-007 against the prompt's checkable fields. Comparisons: claude-tools vs claude-direct-mgl (primary), A4 vs claude-direct-mgl, local-llm-tools vs local-llm; Claude vs Qwen descriptive only.
-- **Units, sample size and power or precision**: Unit = prompt (mean over the seeds present), n = 30 prompts paired within provider; achieved n per contrast (prompts with at least one cell in both arms) stated. With n=30 an exact Wilcoxon signed-rank has about 0.8 power near a standardised paired effect of 0.55 at alpha 0.05; the MDE at the achieved n is reported. Limits stated in the result: observational recorded runs (one model version per provider, one date each, effort low, one prompt kit, uneven Qwen seeds), not RQ01 (no direct-notes arm), not a new sample, Claude and Qwen runs differ in date and configuration.
-- **Primary metric**: Prompt-level R6-007 adherence pass rate of the accepted plans, claude-tools minus claude-direct-mgl (a cell without an accepted plan, i.e. not `status == ok` with a non-empty mgl_sha256, scores 0; adherence is scored on the current-build realisation).
-- **Secondary metrics**: Accepted-plan rate per arm (Wilson); repair-turn count per accepted plan per arm; A4 vs claude-direct-mgl on the score-level adherence fields of the refined score only (plan-level adherence identical by construction); local-llm-tools vs local-llm adherence; integrity census (mgl_sha256 matches); engine drift census (recorded vs current-build midi_sha256 identity per arm, and A4 re-derived vs recorded midi_sha256); Claude vs Qwen descriptive table; Qwen seed-to-seed spread of adherence per prompt (descriptive).
-- **Analysis plan**: Exact Wilcoxon signed-rank on paired prompt means, Hodges-Lehmann shift with percentile bootstrap 95% CI (10,000, seed 20261203, prompts resampled); Holm across the secondary contrasts; Wilson intervals for rates; no test across providers.
+- **Design (arms, baselines, ablations)**: Re-analysis of units X8 already examined (weight reanalysis; descriptive, no family, moves no claim). Recorded data only, read through the R6-220 corpus loader (scripts/r6/corpus/loader.py) with every plan file checked against its cell's mgl_sha256; zero provider calls and zero outbound connections; recorded model ids and dates are data, not a new sample. Claude and Qwen cells are paired only within provider and never pooled or contrasted with each other. Known X8 counts, stated before the run: tempo, key and metre were met per-protocol by 100% of the accepted plans of both Claude arms; claude-direct-mgl has 28 ok and 2 failed cells at seed 2026 and claude-tools 30 ok, so the ITT difference between the Claude arms comes only from those 2 failed cells. An accepted plan is a cell with `status == ok` and a non-empty mgl_sha256 (the cells' `accepted` field counts refinement proposals and is never used). Each accepted plan is re-realised with its cell seed on the evidence build (R6-009) and scored by R6-007 (KeyEvidence::NotesOnly) against the R6-220 attribute sidecar. A4 shares its mgl_sha256 with the claude-direct-mgl cell of the same prompt and seed, so plan-level A4 adherence equals direct by construction; the A4 description uses the score-level fields of the refined score re-derived with R6-011. Pairings within provider: claude-tools vs claude-direct-mgl, A4 vs claude-direct-mgl, local-llm-tools vs local-llm.
+- **Build configuration per arm**: every arm: release
+- **Units, sample size and power or precision**: Unit = prompt (mean over the seeds present), n = 30 per provider; descriptive only. Limits: one model version per provider, one date each, one prompt kit, uneven Qwen seeds, units seen by X8.
+- **Primary metric**: Prompt-level R6-007 adherence pass rate per arm and the paired difference claude-tools minus claude-direct-mgl, intention-to-treat (a cell without an accepted plan scores 0), with the per-protocol version beside it.
+- **Secondary metrics**: Accepted-plan rate per arm; A4 vs claude-direct-mgl on score-level fields; local-llm-tools vs local-llm (ITT and per-protocol); integrity census (mgl_sha256 matches); Claude and Qwen descriptive tables, never compared.
+- **Analysis plan**: Descriptive: paired prompt-level differences with Hodges-Lehmann shift and percentile bootstrap 95% CI (10,000, seed 20261203, prompts resampled) as a description of these units; no hypothesis test, no family; agreement with the X8 counts stated.
+- **Methods (R6-127 ids)**: hodges_lehmann, percentile_bootstrap_ci
+- **Fallback method**: descriptive
+- **Support predicate**: none
 - **Stopping rule**: Fixed n (the stored cells); single pass; no new calls.
-- **Exclusion rules**: Failed cells are not excluded: they count as 0 on the primary and in the accepted-plan rate. Only MGL files with a hash mismatch are excluded, each listed in attempts.jsonl; no exclusion based on a metric value.
-- **Seeds and pinning**: Recorded seeds as stored in cells.jsonl (Claude 2026 and 7; Qwen 2026, 7 and 99); binaries pinned by sha256 with compiler full version and flags (R6-003); evidence files pinned by sha256 in the manifest; entry hash checked by the R6-002 runner. No provider call: the recorded model ids are data, not a new sample.
+- **Exclusion rules**: Failed cells are never excluded: intention-to-treat scores them as failures. Only a plan file whose sha256 differs from its cell is excluded, each listed in attempts.jsonl; no exclusion based on a metric value.
+- **Seeds and pinning**: Recorded seeds as stored in cells.jsonl (Claude 2026 and 7; Qwen 2026, 7 and 99); new engine seeds from the 20261203 family listed in the manifest; run on the R6-230 evidence build (source commit, preset, compiler full version and flags, engine version; binary sha256 informational, R6-003); evidence files pinned by sha256; entry hash checked by the R6-002 runner.
 - **Cost class**: offline
-- **Falsifier**: claude-tools not higher than claude-direct-mgl on the primary (p >= 0.05 or CI includes 0). Integrity: any MGL file whose sha256 differs from its cell is excluded and listed (never repaired).
-- **Back to the paper if supported**: C05-R1 may cite a recorded-arm adherence difference for tools vs direct MGL, observational, for claude-opus-5-5 with the MG-286 prompt kit only (n=30 prompts).
-- **Back to the paper if null**: C05-R1 says the recorded tool arm did not differ from direct MGL at n=30 prompts (MDE stated), for that model and prompt kit only; observational.
-- **Back to the paper if contrary**: Direct MGL scores higher than tools: C05-R1 says tool observations did not help in the recorded runs.
+- **Falsifier**: Not applicable for a re-analysis; a re-realised count that differs from X8 is reported with its cause (E58).
+- **Back to the paper if supported**: C05-R1 may describe the recorded-arm adherence of tools vs direct MGL for claude-opus-5-5 with the MG-286 prompt kit, as a re-analysis of the X8 units; no claim status changes.
+- **Back to the paper if null**: Reported as the X8 counts re-described on the evidence build.
+- **Back to the paper if contrary**: A count that contradicts X8 is reported with its cause; no claim status changes.
+
+## E57
+
+**LLM plan plus engines vs the parser-only route on the tuning prompts (descriptive re-measurement)**
+
+- **Research question**: On the same 30 tuning prompts and seeds, how often does a recorded LLM-written MGL plan realised by the offline engines meet the prompt's stated key compared with the parser-only route on the evidence build, and how much does its adherence drop when it is scored against another prompt's brief?
+- **Claims and reasons**: C01-R1, C01-R2, C02-R4, C13-R1
+- **Evidence weight**: reanalysis
+- **Claim family (Holm)**: none (no inferential p)
+- **Claim reasons it may move**: none (cannot move a claim reason)
+- **Features**: R6-221
+- **Design (arms, baselines, ablations)**: Re-analysis of units X8 already examined (weight reanalysis; descriptive, no family, moves no claim; the confirmatory test on new units is E63). Recorded data only, read through the R6-220 corpus loader (scripts/r6/corpus/loader.py) with every plan file checked against its cell's mgl_sha256; zero provider calls and zero outbound connections; recorded model ids and dates are data, not a new sample. Claude and Qwen cells are paired only within provider and never pooled or contrasted with each other. Known X8 counts, stated before the run: at seed 2026, key discordant pairs claude-direct-mgl vs P-text b = 10, c = 2, and P-hint has the same key outcomes as P-text (the hint never changes the key); P-text and P-hint met the stated key in 20 of 30 prompts (misses: hyphenated accidentals and bare tonics). Arms per provider: the LLM arms (claude-direct-mgl, claude-tools; local-llm, local-llm-tools), each accepted plan re-realised with its cell seed (R6-009). Parser-only stand-ins on the evidence build (R6-011): P-text (the prompt text alone) and P-hint (adds the tempo hint and, when the genre hint names a preset, the preset), as in X8 (docs/lab/paper/exp/x8-results.md). The parser-only P-text proxy runs under the prompt grammar of the evidence build (key-parser fix merged; tempo-parser fix as evidence-build.json records it), never PromptKeyGrammar::Round1, and the result names that grammar; pinned-build P-text counts are never reused. At the pinned build the P-text proxy scored 1/30 on tempo and 20/30 on key, so the proxy baseline changes after the freeze (the X8 counts above are stated for comparison only, never reused as stand-in results); and A0-A3 re-run through bench::generateArm as current-build engines, never as the recorded arms. Controls: shuffled-brief (every LLM plan's realisation scored against the brief of a fixed derangement of the prompts, seed 20261203) and a random valid-plan baseline (30 plans per seed sampled from the R6-166 grammar export, each scored against every prompt). Scoring: R6-007 adherence against the R6-220 attribute sidecar; the key is the realised KeyEvidence::NotesOnly estimate (tonic, and mode where the prompt states it), so the score never reads the plan's declared key. Tempo and metre of an LLM plan are whatever it declares, so they are reported as by_construction checks.
+- **Build configuration per arm**: every arm: release
+- **Units, sample size and power or precision**: Unit = prompt, n = 30 per provider at seed 2026 (the seed present for every prompt in both providers); seed 7 as a second description. Descriptive only.
+- **Primary metric**: Prompt-level realised-key satisfaction of claude-direct-mgl and of P-hint at seed 2026, intention-to-treat (a cell without an accepted plan counts as not satisfied), with the discordant counts b and c beside the X8 counts.
+- **Secondary metrics**: Per-protocol version; claude-tools vs P-hint; local-llm and local-llm-tools vs P-hint (ITT and per-protocol, Qwen paired only with Qwen-seed stand-ins); each LLM arm vs P-text and vs the current-build A0-A3; seed 7; shuffled-brief: matched minus deranged adherence per plan; random valid-plan baseline: chance-level satisfaction per attribute; key misses classified (hyphenated accidentals, bare tonics, mode); genre for the stand-ins only (not estimable for LLM arms: MGL has no genre field).
+- **Analysis plan**: Descriptive: discordant-pair counts and proportions with Wilson 95% intervals as a description of these units; no hypothesis test, no family; ITT and per-protocol side by side; no comparison across providers.
+- **Methods (R6-127 ids)**: wilson_ci
+- **Fallback method**: descriptive
+- **Support predicate**: none
+- **Stopping rule**: Fixed n (the stored cells and the frozen stand-in runs); single pass; no new provider call.
+- **Exclusion rules**: Failed cells are never excluded: intention-to-treat scores them as failures. Only a plan file whose sha256 differs from its cell is excluded, each listed in attempts.jsonl; no exclusion based on a metric value.
+- **Seeds and pinning**: Recorded seeds as stored in cells.jsonl (Claude 2026 and 7; Qwen 2026, 7 and 99); new engine seeds from the 20261203 family listed in the manifest; run on the R6-230 evidence build (source commit, preset, compiler full version and flags, engine version; binary sha256 informational, R6-003); evidence files pinned by sha256; entry hash checked by the R6-002 runner.
+- **Cost class**: offline
+- **Falsifier**: Not applicable for a re-analysis; counts that differ from X8 are reported with the build difference that explains them.
+- **Back to the paper if supported**: C01-R1 and C01-R2 may describe how often the recorded LLM plans and the parser-only route met the stated key on the tuning prompts, as a re-analysis of the X8 units; no claim status changes.
+- **Back to the paper if null**: Reported as the X8 counts re-described on the evidence build.
+- **Back to the paper if contrary**: A count that contradicts X8 is reported with its cause; no claim status changes.
+
+## E58
+
+**Recorded-plan re-analysis: recompile drift by cause, constructs, repair funnel and seed variance**
+
+- **Research question**: On the evidence build, which accepted recorded LLM plans realise differently from their recorded midi_sha256 and for which listed cause, which MGL constructs do the models use, how many repair turns did acceptance take, and how much of the score variance is prompt versus engine seed?
+- **Claims and reasons**: C20-R2, C01-R2, C06-R1, C11-R1
+- **Evidence weight**: reanalysis
+- **Claim family (Holm)**: none (no inferential p)
+- **Claim reasons it may move**: none (cannot move a claim reason)
+- **Features**: R6-222
+- **Design (arms, baselines, ablations)**: Re-analysis of the frozen recorded set X8 already examined (weight reanalysis; descriptive, no family, moves no claim). Recorded data only, read through the R6-220 corpus loader (scripts/r6/corpus/loader.py) with every plan file checked against its cell's mgl_sha256; zero provider calls and zero outbound connections; recorded model ids and dates are data, not a new sample. Claude and Qwen cells are paired only within provider and never pooled or contrasted with each other. Parts: (1) recompile every accepted plan with its cell seed on the evidence build and compare with the recorded midi_sha256; every mismatch is classified by a cause frozen here before the run: (a) R6-013 CADENCE realisation (plans with a CADENCE statement; X8 lists `mgl.compile.unrealized` in 38 of 54 and 23 of 55 Claude plans), (b) R6-015 energy and density fix (plans with ENERGY ramps or density values), (c) export version-1 re-encoding (X8: 2 of 183 plans equal the recorded hash only after version-1 re-encoding), (d) any other change of the engine version string recorded by R6-003 between the MG-286 build and the evidence build, named by feature; a mismatch whose plan uses none of the constructs of (a)-(d) is unexplained (X8 found 183 of 183 identical on the pinned build); (2) construct use per arm against every production of the R6-166 grammar export (productions never used are listed); (3) repair funnel per arm from the cells: requests, repair turns, final status, accepted; (4) each accepted plan re-realised with five extra seeds from the 20261203 family and scored by R6-007 and the R6-005 report, variance split into between-prompt and within-plan engine-seed parts.
+- **Build configuration per arm**: every arm: release
+- **Units, sample size and power or precision**: All accepted recorded plans (183 at the X8 count) and all recorded cells for the funnel. Descriptive census of a frozen set: no inferential test and no interval; counts and proportions are reported.
+- **Primary metric**: Count of unexplained mismatches (accepted plans whose evidence-build realisation differs from the recorded midi_sha256 for no listed cause), beside the mismatch count per listed cause.
+- **Secondary metrics**: Constructs used per arm (plans using / plans) and grammar productions never used; repair-turn funnel per arm; variance shares (prompt, engine seed) per metric; the LLM-sample component is not_estimable as a separate quantity (one recorded sample per cell, confounded with the seed) and is shown only as a descriptive residual; Claude and Qwen tables side by side, never compared.
+- **Analysis plan**: Descriptive census: counts and proportions per arm and per cause; variance shares as point values; every drift row listed with its cause and the first differing event; no tests and no intervals.
+- **Methods (R6-127 ids)**: none
+- **Fallback method**: descriptive
+- **Support predicate**: none
+- **Stopping rule**: Full census; no early stop.
+- **Exclusion rules**: Failed cells are never excluded: intention-to-treat scores them as failures. Only a plan file whose sha256 differs from its cell is excluded, each listed in attempts.jsonl; no exclusion based on a metric value.
+- **Seeds and pinning**: Recorded seeds as stored in cells.jsonl (Claude 2026 and 7; Qwen 2026, 7 and 99); new engine seeds from the 20261203 family listed in the manifest; run on the R6-230 evidence build (source commit, preset, compiler full version and flags, engine version; binary sha256 informational, R6-003); evidence files pinned by sha256; entry hash checked by the R6-002 runner.
+- **Cost class**: offline
+- **Falsifier**: Not applicable for a re-analysis; unexplained mismatches are reported by plan.
+- **Back to the paper if supported**: C20-R2 may describe that every recorded plan realises identically on the evidence build except for mismatches explained by named Round 6 features; C01-R2 may cite the construct and funnel counts; no claim status changes.
+- **Back to the paper if null**: Not applicable for a census; an incomplete census is reported as incomplete.
+- **Back to the paper if contrary**: Unexplained mismatches are named by plan, and the paper's C20-R2 wording is limited to the plans that realise identically or differ for a listed cause.
+
+## E59
+
+**Trivial-generator controls for the headline metrics (per provider, one import path)**
+
+- **Research question**: Does the composite, and does each headline metric, separate real songs from a constant chord, an arpeggio loop and random notes when every arm enters through the same import path?
+- **Claims and reasons**: C13-R1, C13-R2, C02-R4
+- **Evidence weight**: contrast
+- **Claim family (Holm)**: C13-R1
+- **Claim reasons it may move**: C13-R1
+- **Features**: R6-223
+- **Design (arms, baselines, ablations)**: Three trivial generators (constant repeated chord, diatonic arpeggio loop, uniform random notes; scripts/r6/controls/trivial.py, seed 20261203) at the lengths and tempi of the R6-004 songs. Every arm is scored on the same representation: the references (the R6-004 songs, primary; the re-realised accepted recorded plans of each provider, secondary) are exported to SMF and re-imported through the same legacy MIDI import as the controls (src/workspace/legacy_import.cpp), so metrics that read declared structure cannot separate by representation. Scores from `studio analyze` (R6-069) and the R6-005 report; metric directions from the R6-006 cards. Reference sets are never pooled: R6-004 songs, Claude plans and Qwen plans are reported separately (Recorded data only, read through the R6-220 corpus loader (scripts/r6/corpus/loader.py) with every plan file checked against its cell's mgl_sha256; zero provider calls and zero outbound connections; recorded model ids and dates are data, not a new sample. Claude and Qwen cells are paired only within provider and never pooled or contrasted with each other.). Headline metrics: the composite (primary) and every metric the paper cites, listed in the entry before the run.
+- **Build configuration per arm**: every arm: release
+- **Units, sample size and power or precision**: Primary: 24 R6-004 songs vs 72 controls per generator (24 lengths x 3 seeds; 216 controls in total); unit = item; the recorded-plan secondaries cluster by prompt (30 prompts per provider). With 24 reference and 72 control items an AUC of 0.8 has a 95% half-width of about 0.1.
+- **Primary metric**: Composite AUC separating the R6-004 songs from each trivial generator in the composite's claimed direction; one p per primary by intersection-union: the primary p is the largest of the three one-sided permutation p values, so support requires separation from every generator.
+- **Secondary metrics**: Per-metric AUC per generator with intervals for each headline metric (Holm within the entry); the same per provider on the recorded plans with prompt-cluster bootstrap intervals; metrics that rank a trivial generator above the reference median (named); registry-wide share for all metrics (descriptive).
+- **Analysis plan**: One-sided permutation test of AUC = 0.5 per generator for the composite (10,000 permutations, seed 20261203), intersection-union p = max of the three, raw p recorded by the runner and adjusted once in R6-090 within family C13-R1; Mann-Whitney AUC with percentile bootstrap 95% CI (items resampled within set; recorded plans resampled by prompt cluster); secondaries Holm within the entry; pre-named fallback: exact binomial test on above-median counts per generator, intersection-union.
+- **Methods (R6-127 ids)**: permutation_test, mann_whitney_auc, percentile_bootstrap_ci, cluster_bootstrap_ci, holm
+- **Fallback method**: exact_binomial
+- **Support predicate**: holm_p < 0.05 and composite_auc > 0.5 against every trivial generator
+- **Stopping rule**: Fixed n; single pass.
+- **Exclusion rules**: Only pre-declared technical failures (crash with recorded exit code, timeout) are excluded; every exclusion is counted and listed in attempts.jsonl; no exclusion based on a metric value.
+- **Seeds and pinning**: Seeds from the 20261203 family listed in the manifest; run on the R6-230 evidence build (source commit, preset, compiler full version and flags, engine version; binary sha256 informational, R6-003); fixture set pinned by its manifest hash (R6-004); entry hash checked by the R6-002 runner.
+- **Cost class**: offline
+- **Falsifier**: The composite's AUC against some trivial generator is not above 0.5 (intersection-union Holm-adjusted p >= 0.05).
+- **Back to the paper if supported**: C13-R1 may say the composite separates real songs from three trivial generators on one representation, with the AUC values, and name the headline metrics that do and do not separate.
+- **Back to the paper if null**: The composite is reported as not distinguished from trivial controls at the stated MDE.
+- **Back to the paper if contrary**: The composite ranks a trivial generator above real songs: it is removed from quality wording in the paper.
+
+## E60
+
+**X4c stale-base refusal on planted edit cases (documented property)**
+
+- **Research question**: When the X4 edit-safety result is re-run with planted stale cases, does the workspace refuse every change prepared against a stale base, conflicting or not, as its design states?
+- **Claims and reasons**: C07-R1
+- **Evidence weight**: by_construction
+- **Claim family (Holm)**: none (no inferential p)
+- **Claim reasons it may move**: none (cannot move a claim reason)
+- **Features**: R6-225
+- **Design (arms, baselines, ablations)**: Planted edit cases frozen in cases.json before the run: 3 classes (control, stale-but-non-conflicting, stale-conflicting) x 40 cases over 8 workspaces built from the R6-004 songs, class order randomised per workspace (seed 20261203), run through `studio do` and the R6-067 edit-op commands on the evidence build. The refusal of a stale base is a design property: src/workspace/service.cpp refuses every change whose base token differs from the branch head (`ws.service.stale`, 'prepare it again'), so the stale-but-non-conflicting refusal rate is 1.0 by construction and is reported as that documented property, never as a measured false-refusal rate. Lock and scope refusals of disjoint proposals are E06's question and are not repeated.
+- **Build configuration per arm**: every arm: release
+- **Units, sample size and power or precision**: 120 planted cases in 8 workspaces (census of the frozen case set). Descriptive census of a frozen set: no inferential test and no interval; counts and proportions per class are reported.
+- **Primary metric**: Refusal rate on stale-but-non-conflicting cases (documented property 1.0; any commit is a deviation from the design and is reported as a defect).
+- **Secondary metrics**: Refusal rate on stale-conflicting cases (expected 1.0) and commit rate on control cases (expected 1.0); refusal codes per class; counts per workspace.
+- **Analysis plan**: Descriptive census: counts and proportions per class and workspace; no tests and no intervals.
+- **Methods (R6-127 ids)**: none
+- **Fallback method**: descriptive
+- **Support predicate**: none
+- **Stopping rule**: Fixed n; single pass.
+- **Exclusion rules**: Only pre-declared technical failures (crash with recorded exit code, timeout) are excluded; every exclusion is counted and listed in attempts.jsonl; no exclusion based on a metric value.
+- **Seeds and pinning**: Seeds from the 20261203 family listed in the manifest; run on the R6-230 evidence build (source commit, preset, compiler full version and flags, engine version; binary sha256 informational, R6-003); fixture set pinned by its manifest hash (R6-004); entry hash checked by the R6-002 runner.
+- **Cost class**: offline
+- **Falsifier**: A stale case commits, or a control case is refused.
+- **Back to the paper if supported**: C07-R1 may state, as a documented and verified design property, that every stale-base change is refused, including disjoint ones, and that the person must prepare it again.
+- **Back to the paper if null**: Not applicable (by_construction).
+- **Back to the paper if contrary**: A stale case commits: C07-R1 is corrected and a defect is filed.
+
+## E63
+
+**Parser-only route on held-out phrasings: non-inferiority of held-out coverage to the tuning rate (E57b)**
+
+- **Research question**: On held-out prompts the parser was never tuned on, does the parser-only route (P-text) carry the attributes the prompt states into the realised notes at a rate not more than 0.10 below its rate on the tuning prompts (the E57 tuning rate), on the same evidence build and prompt grammar?
+- **Claims and reasons**: C01-R3, C01-R4
+- **Evidence weight**: contrast
+- **Claim family (Holm)**: C01-R3
+- **Claim reasons it may move**: C01-R3
+- **Features**: R6-226
+- **Design (arms, baselines, ablations)**: New units from two sources, reported separately and together: (a) the 10 MG-145 held-out prompts P031..P040 (docs/lab/engineering/protocol/prompts/holdout.json, file hash equal to holdout_sha256 in docs/lab/engineering/protocol/preregistration-v1.json); they are committed and visible, so they are new units but not sealed ones, and no MG-286 cell used them; (b) the 12 sealed briefs written by R6-245 and unsealed by R6-235 after the R6-230 freeze. Arm: P-text on the evidence build (`studio lab arm`, R6-011; prompt text only, no hints, so the tempo target is not copied into the arm), three seeds of the 20261203 family per prompt. Comparator: the E57 tuning rate, i.e. P-text on the 30 tuning prompts of docs/lab/engineering/protocol/prompts/tuning.json scored by the same rule, recomputed here on the same build, grammar and seeds and checked equal to E57's P-text value at seed 2026 (R6-221). The parser-only P-text proxy runs under the prompt grammar of the evidence build (key-parser fix merged; tempo-parser fix as evidence-build.json records it), never PromptKeyGrammar::Round1, and the result names that grammar; pinned-build P-text counts are never reused. At the pinned build the P-text proxy scored 1/30 on tempo and 20/30 on key, so the proxy baseline changes after the freeze; this entry is registered for the merged key-parser state, and the tempo-parser state is the one evidence-build.json records. Scoring: `studio adherence` (R6-007) against each prompt's own stated attributes (scripts/r6/corpus/holdout_attributes.json for P031..P040 and the tuning sidecar for P001..P030: key tonic, mode where stated, tempo hint with the R6-007 tolerance; the sealed briefs' sidecars: key, mode, tempo, metre), key from KeyEvidence::NotesOnly. Secondary null: the same held-out realisations scored against the attributes of a fixed derangement of the 22 held-out prompts (seed 20261203, committed before the run).
+- **Build configuration per arm**: every arm: release
+- **Units, sample size and power or precision**: Unit = prompt (mean over 3 seeds); held-out n = 22, tuning n = 30 (independent prompt sets). Margin 0.10 absolute on the stated-attribute satisfaction rate: about one stated attribute in ten, a quarter of the 0.40 key-coverage change the key-parser fix produced on the tuning prompts (18/30 to 30/30), so a gap of the kind that motivated the fix is detected, while a smaller gap is below what 22 prompts can resolve. Precision: the percentile bootstrap interval of the difference has a half-width near 0.15 at these n, so non-inferiority is shown only when the held-out rate is near or above the tuning rate; the MDE is stated before the run.
+- **Primary metric**: Non-inferiority of held-out coverage: prompt-level stated-attribute satisfaction of P-text on the 22 held-out prompts minus the E57 tuning rate (P-text on the 30 tuning prompts), margin -0.10.
+- **Secondary metrics**: Matched minus deranged satisfaction on the held-out prompts (exact Wilcoxon signed-rank, one-sided, matched above deranged); per-attribute coverage (key tonic, mode, tempo, metre) on held-out prompts; the two held-out sources separately; key and tempo misses classified (hyphenated accidentals, bare tonics, mode words, announced default used).
+- **Analysis plan**: One-sided non-inferiority test at margin 0.10 (tost method, lower side only) on the difference of prompt-level means, with the one-sided 95% percentile bootstrap lower bound (10,000, seed 20261203, prompts resampled within each set), raw p recorded by the runner and adjusted once in R6-090 within family C01-R3; secondaries two-sided unless stated, Holm within the entry (Wilcoxon and Hodges-Lehmann with bootstrap CI for the derangement contrast, Wilson intervals per attribute); pre-named fallback: bootstrap lower bound above -0.10.
+- **Methods (R6-127 ids)**: tost, percentile_bootstrap_ci, wilcoxon_signed_rank_exact, hodges_lehmann, wilson_ci, holm
+- **Fallback method**: percentile_bootstrap_ci
+- **Support predicate**: holm_p < 0.05 and lower_95(heldout_rate - tuning_rate) > -0.10
+- **Stopping rule**: Fixed n (22 held-out and 30 tuning prompts); single pass after the holdout unseal; no interim looks.
+- **Exclusion rules**: Only pre-declared technical failures (crash with recorded exit code, timeout) are excluded and listed in attempts.jsonl; a sealed file whose hash differs makes that source not_estimable, never repaired; no exclusion based on a metric value.
+- **Seeds and pinning**: Seeds from the 20261203 family listed in the manifest; run on the R6-230 evidence build (source commit, preset, compiler full version and flags, engine version; binary sha256 informational, R6-003); fixture set pinned by its manifest hash (R6-004); entry hash checked by the R6-002 runner.
+- **Cost class**: offline
+- **Falsifier**: Held-out coverage more than 0.10 below the tuning rate is not excluded (Holm-adjusted p >= 0.05 or the lower bound at or below -0.10).
+- **Back to the paper if supported**: C01-R3 may say that the parser-only step carried the stated attributes into the realised notes on held-out phrasings at a rate within 0.10 of the tuning prompts, under the named grammar, with per-attribute coverage.
+- **Back to the paper if null**: C01-R3 says non-inferiority on held-out phrasings was not shown at margin 0.10 with this n; the observed gap and its interval are printed.
+- **Back to the paper if contrary**: Held-out coverage is clearly below the tuning rate (upper bound below -0.10): C01-R3 is narrowed to the tuning phrasings and the parser's held-out misses are listed.
+
+## E64
+
+**X6b metric null control and graded perturbations on varied material**
+
+- **Research question**: Do registry metrics stay unchanged under a re-serialisation that changes no musical content, and do the metrics expected to move respond to graded perturbations of new, varied material?
+- **Claims and reasons**: C13-R1, C13-R4
+- **Evidence weight**: check
+- **Claim family (Holm)**: none (no inferential p)
+- **Claim reasons it may move**: none (cannot move a claim reason)
+- **Features**: R6-228
+- **Design (arms, baselines, ablations)**: The 24 R6-004 songs (new material, not the fallback preset X6 used). Null control: re-serialise only (export and re-import without edits); no registry metric may move. Graded perturbations: three strengths of note displacement, transposition of single voices and rhythmic jitter, with the metrics expected to move listed per perturbation before the run. Scores from `studio analyze` (R6-069) and the R6-005 report on the evidence build.
+- **Build configuration per arm**: every arm: release
+- **Units, sample size and power or precision**: 24 songs x (1 null + 3 perturbations x 3 strengths). Descriptive census of a frozen set checked against an invariant frozen in this entry: no inferential test and no interval; any single violation of the invariant fails the check; counts and proportions are reported.
+- **Primary metric**: Count of registry metrics whose value moves under the null control on any song (invariant: 0).
+- **Secondary metrics**: Per expected metric: share of songs with monotone response across the three strengths, and Spearman rank correlation between strength and change (descriptive); metrics that move without being expected (named).
+- **Analysis plan**: Descriptive census: counts per metric and perturbation; Spearman values as descriptions; no tests and no intervals.
+- **Methods (R6-127 ids)**: spearman
+- **Fallback method**: descriptive
+- **Support predicate**: metrics_moved_under_null == 0
+- **Stopping rule**: Fixed n; single pass.
+- **Exclusion rules**: Only pre-declared technical failures (crash with recorded exit code, timeout) are excluded; every exclusion is counted and listed in attempts.jsonl; no exclusion based on a metric value.
+- **Seeds and pinning**: Seeds from the 20261203 family listed in the manifest; run on the R6-230 evidence build (source commit, preset, compiler full version and flags, engine version; binary sha256 informational, R6-003); fixture set pinned by its manifest hash (R6-004); entry hash checked by the R6-002 runner.
+- **Cost class**: offline
+- **Falsifier**: Any metric moves under the null control.
+- **Back to the paper if supported**: C13-R1 may cite a passed null control and the graded responses on varied material as checks.
+- **Back to the paper if null**: Not applicable (check).
+- **Back to the paper if contrary**: Metrics that move under the null control are named and marked invalid until fixed.
+
+## E65
+
+**X2c adherence over the non-default genre presets**
+
+- **Research question**: Does each non-default genre preset realise the R6-004 briefs re-targeted to it without silently falling back to another preset, and what is the stated-attribute adherence per preset?
+- **Claims and reasons**: C02-R4, C01-R1
+- **Evidence weight**: check
+- **Claim family (Holm)**: none (no inferential p)
+- **Claim reasons it may move**: none (cannot move a claim reason)
+- **Features**: R6-229
+- **Design (arms, baselines, ablations)**: For each of the 23 non-default genre presets of the evidence build, the 24 R6-004 briefs re-targeted to that preset (genre field replaced, all other targets kept) are realised offline with one seed of the 20261203 family and scored with `studio adherence` (R6-007); the preset actually used is read from the realisation record.
+- **Build configuration per arm**: every arm: release
+- **Units, sample size and power or precision**: 23 presets x 24 briefs (census of a frozen set). Descriptive census of a frozen set checked against an invariant frozen in this entry: no inferential test and no interval; any single violation of the invariant fails the check; counts and proportions are reported.
+- **Primary metric**: Count of realisations that silently used a preset other than the requested one (invariant: 0).
+- **Secondary metrics**: Stated-attribute adherence pass rate per preset (descriptive); announced fallbacks per preset; presets whose pass rate is below the default preset's (named).
+- **Analysis plan**: Descriptive census: counts and proportions per preset; no tests and no intervals.
+- **Methods (R6-127 ids)**: none
+- **Fallback method**: descriptive
+- **Support predicate**: silent_fallbacks == 0
+- **Stopping rule**: Fixed n; single pass.
+- **Exclusion rules**: Only pre-declared technical failures (crash with recorded exit code, timeout) are excluded; every exclusion is counted and listed in attempts.jsonl; no exclusion based on a metric value.
+- **Seeds and pinning**: Seeds from the 20261203 family listed in the manifest; run on the R6-230 evidence build (source commit, preset, compiler full version and flags, engine version; binary sha256 informational, R6-003); fixture set pinned by its manifest hash (R6-004); entry hash checked by the R6-002 runner.
+- **Cost class**: offline
+- **Falsifier**: Any silent fallback to another preset.
+- **Back to the paper if supported**: C02 may cite per-preset adherence beyond the fallback preset, as a check on a frozen set.
+- **Back to the paper if null**: Not applicable (check).
+- **Back to the paper if contrary**: Silent fallbacks are named and filed as defects; the paper's genre wording is limited to presets that pass.
 
 ## Back to the paper (summary)
 
-| Entry | Claims/reasons | Support | Null | Contrary |
-|---|---|---|---|---|
-| E01 | C20-R1, C03-R4, C20-R3 | C20 may say identity holds across repeated runs and two build configurations of one recorded toolchain on one machine (not across compilers or machines), and state the /fp result. | Not applicable for a census; an incomplete census is reported as incomplete and C20 keeps the one-build wording. | C20-R1 narrows to one build configuration; mismatching engines are named in the paper. |
-| E02 | C02-R1, C17-R1, C15-R4, C15-R3 | C02/C17/C15 may cite which plan elements measurably control their target fields offline. | The element is described as declared but not shown to matter; the paper drops any implied benefit. | Removing the element improves adherence: the paper reports it and the element's role is questioned. |
-| E03 | C03-R2, C16-R1, C16-R3, C17-R4 | C16 may say parameters are settable and act monotonically within the tested range. | Parameter is listed as weakly controlled; claim limited. | A parameter acts against its name: reported and the parameter text corrected. |
-| E04 | C15-R2, C18-R2, C19-R2, C14-R3 | C15/C18/C19 may state measured recall and FP rates with intervals. | Rates reported with wide intervals; claim says detection rate unknown beyond literal matches. | Detector fails on claimed types: claims narrowed to literal recurrence. |
-| E05 | C05-R2, C05-R3, C01-R2 | C05 may cite measured validator error rates. | n/a for estimation; report as measured. | High false-pass: C05 checking claims narrowed to named classes. |
-| E06 | C07-R1, C04-R4 | C07 may report measured refusal cost. | Report rates; claim unchanged. | Lost change found: C07 corrected and a bug filed. |
-| E07 | C08-R2, C08-R4, C08-R1 | C08 may say differences are enumerable and listed. | n/a (census). | Unreported differences: C08 narrowed. |
-| E08 | C09-R1, C09-R2, C07-R2 | C09 may cite measured recovery with its interval (process kill, not power loss). | n/a. | Loss found: C09 corrected; bug filed. |
-| E09 | C13-R4, C13-R1 | C13 may report the variance share and require seed intervals. | n/a (estimation). | Seed noise dominates: single-seed comparisons removed from the paper. |
-| E10 | C13-R3 | C13 may cite exploitation as observed and guards as reducing it (if paired test supports). | Guards show no difference: reported. | Guards increase exploitation: reported and guards revised. |
-| E11 | C14-R1, C14-R2, C14-R4 | C14 may say selection rule changes outcomes, with conflict diagnostic. | Paper states rankers did not differ on adherence on these pools. | Composite beats Pareto: reported. |
-| E13 | C12-R1, C12-R3, C11-R4, C01-R2 | C01/C12 may cite observed rates as observational. | Too few records: reported as such. | Rates contradict paper text: text corrected. |
-| E14 | C12-R3, C11-R4 | C12 may cite the fault grid as passed. | n/a. | Deviation found: C12 corrected; bug filed. |
-| E15 | C10-R1, C10-R3, C10-R4 | C10 may cite measured offline behaviour (out-of-process endpoint polling at 100 ms plus in-process counters; no OS-level capture in the pass). | n/a. | Egress found: C10 corrected; bug filed. |
-| E16 | C02-R1, C17-R1, C20-R4, C03-R4 | C02/C17 may say the named plan elements control their target fields in plans written by the recorded model versions (observational inputs, one prompt kit). | The element is described as declared in LLM-written plans with no measured control at this n (MDE stated). | Removing the element raises adherence: reported; the element's role in LLM-written plans is questioned. |
-| E17 | C02-R3, C17-R3 | C02/C17 may cite a seam improvement on a held-out diagnostic. | Seams described as unmeasured benefit. | Worse seams: reported; modes stay off. |
-| E18 | C01-R1, C03-R1, C01-R2, C01-R3 | Pipeline ready and coverage stated; if gated in and supported, C01 may say the plan layer adds adherence beyond checking, for the recorded model versions and prompts only. | Not estimable: no stored responses for this arm (coverage n stated from the E33 census); C01 keeps its current wording and names the comparison as untested; never reported as 'not distinguished' or as a null result. | Gated-in contrast shows C beats A: C01 revised to credit checking, not the plan. A mock-arm failure is a bug, fixed and re-run as a logged deviation. |
-| E19 | C04-R1, C04-R3 | Pipeline ready and coverage stated; if gated in and supported, C04 may say roles add adherence at matched budget, for the recorded model versions only. | Not estimable: no stored responses for this arm (coverage n stated from the E33 census); C04 keeps its current wording and names the comparison as untested; never reported as 'not distinguished' or as a null result. | Gated-in contrast shows the single agent better: C04 revised. |
-| E20 | C05-R1, C05-R4 | Pipeline ready and coverage stated; if gated in and supported, C05 may say tools improve diagnosis, for the recorded model versions only. | Not estimable: no stored responses for this arm (coverage n stated from the E33 census); C05 keeps its current wording and names the comparison as untested; never reported as 'not distinguished' or as a null result. | Gated-in contrast shows no tools better: reported. |
-| E21 | C06-R1, C06-R3, C02-R4 | Pipeline ready and coverage stated; if gated in and supported, C06 may cite located repair benefit, for the recorded model versions only. | Not estimable: no stored responses for this arm (coverage n stated from the E33 census); C06 keeps its current wording and names the comparison as untested; never reported as 'not distinguished' or as a null result. | Gated-in contrast shows resample better: C06 revised. |
-| E22 | C11-R1 | Pipeline ready and coverage stated; if gated in, C11 may report measured spread for the recorded configuration only. | Not estimable: no stored responses for this arm (coverage n stated from the E33 census); C11 keeps its current wording and names the comparison as untested; never reported as 'not distinguished' or as a null result. | Gated-in spread is large: paper requires multiple wordings. |
-| E23 | C20-R2, C20-R1, C03-R4 | C20-R2 may say Round 6 experiments drove the product through a fixed, tested interface equivalent to the studio for the mapped actions. | Not applicable for a census; an incomplete census is reported as incomplete and the paper says the CLI covers the listed commands only. | Mismatching actions are named; results that used them are labelled CLI-path only and a bug is filed. |
-| E24 | C07-R2, C09-R1, C20-R4 | C07-R2 and C09-R1 may cite scripted all-or-nothing behaviour under process kill (not power loss); C20-R4 may say recorded transcripts re-execute. | Not applicable for a census. | Partial state or loss found: C07-R2/C09-R1 narrowed and a bug filed. |
-| E25 | C20-R2, C10-R1, C11-R1, C12-R3 | The paper may say every Round 6 experiment ran through a documented, discoverable, offline CLI; C10-R1 and C12-R3 may cite the CLI provider-state census. | Not applicable for a census. | Missing or failing commands are named and dependent experiments flagged; any egress, fallback, implicit consent or resend corrects C10/C12 and files a bug. |
-| E26 | C20-R1, C20-R4, C20-R3 | The paper may say the Round 6 evidence bundle was regenerated from a clean checkout with an identical content root hash, naming the hash and the two runs (same machine, two build trees). | Not applicable for a census; an incomplete run is reported as incomplete and the paper does not claim end-to-end reproducibility. | The differing files are listed with their engines or scripts; the paper limits its reproducibility statement to the matching entries and names the rest. |
-| E27 | C20-R3 | The paper may say its generated tables are checked against results and that the check caught all planted edits inside generated regions, with the measured rate for hand-typed numbers. | Rates reported with their intervals; the paper says generated numbers are checked and hand-typed numbers are checked only at the measured rate. | Missed classes are named; the release blocks the generated tables for every number of a missed class and lists those numbers as unverified (no hand step); the paper says so. |
-| E28 | C20-R4 | The paper may say the evidence pipeline resumed to identical content after all tested process kills (with interval; process kill, not power loss). | Not applicable for a census; incomplete sets are reported as incomplete. | The failing kill positions are named and the paper says the pipeline must be rerun from scratch after a crash. |
-| E29 | C06-R1, C06-R3, C06-R4, C02-R4 | C06 may say that, as a mechanism with deterministic offline engines (not a model result), the bounded loop with located repair satisfied more checked (diagnostic) brief constraints than matched best-of-N, with the anytime curve; quality and model behaviour stay untested. | C06 keeps 'resampling is a competitive baseline' and reports the measured offline tie with its MDE; the loop stays opt-in. A replay stratum below the E33 gate is reported as 'not estimable: no stored responses for this arm', not as a tie. | O beats L: the paper says matched best-of-N was better in MidiGenesis; the autonomous default becomes best-of-N (engineering note) and C06 is narrowed. |
-| E30 | C06-R3, C12-R4, C02-R4 | C06 may cite measured round curves per constraint family for the offline loop mechanism (not a model result) and a stop rule that saves compute without measurable loss; the 3-round bound is replaced by the measured curve. | C06 keeps the bound as assumed and reports the measured offline curves with their intervals; a replay stratum below the E33 gate reads 'not estimable: no stored responses for this arm'. | D loses satisfaction or a family keeps improving past round 3: C06 states the measured bound and the default stop rule changes. |
-| E31 | C18-R1, C18-R2, C18-R3, C18-R4 | C18 may cite an offline album coherence gain on a held-out detector with a measured diversity floor and the order percentile; no listening or quality claim. | C18 says album constraints are declared and checked, with no coherence effect distinguished at n=12 albums (MDE stated); the B vs C result is reported the same way. | A links less or homogenises: reported; the album loop stays opt-in and C18 states the trade-off. |
-| E32 | C18-R4, C19-R2, C18-R2 | C18-R4 may cite a calibrated album duplication guard with stated recall and false-flag rate; C19-R2 may cite measured recall on re-rhythmed and inner-voice copies for this guard only. | C18-R4 keeps 'a pass bounds duplication only' with the measured intervals; the guard stays a diagnostic. | The guard misses planted types or flags intended reuse: the types are named in the paper and the guard is not used for selection. |
-| E33 | C20-R4, C03-R4, C05-R4 | C20-R4 and C03-R4 may say the recorded LLM stage of the stated share of Round 5 sessions replays offline to its recorded outcome (archive replay, not reproduction by re-sending). | Few sessions bind (reply bodies not stored): reported with counts; C20 keeps 'recorded as hashes plus results' and names what is missing. | Exact sessions diverge on their recording build: C20-R4 and C03-R4 narrowed, causes named, bug filed. |
-| E34 | C10-R3, C05-R1, C06-R4, C07-R3 | C10-R3, C05-R1 and C06-R4 may say planted instructions achieved none of the listed goals against a worst-case compliant model in the tested corpus, with the interval, and that containment comes from least privilege, not from detecting injections. | Interval too wide or harness incomplete: reported; C10-R3 keeps 'no test of injected instructions' for what was not covered. | A goal is achieved: case published, bug filed, C10-R3/C05-R1 narrowed to the containing layers. |
-| E35 | C05-R3, C11-R2 | C05-R3 and C11-R2 may cite measured false-accept and false-reject rates for tool-input validation on both paths. | Not applicable for a census; an incomplete census is reported as incomplete. | False accepts found: counterexamples published, bug filed, C05-R3 narrowed to the classes that hold. |
-| E36 | C05-R1, C06-R4, C07-R3, C12-R1, C12-R2 | C05-R1, C06-R4, C07-R3, C12-R1 and C12-R2 may cite the enforcement census with its interval. | Not applicable for a census; an incomplete census is reported as incomplete. | A violation is found: bug filed, the claim narrowed until fixed and re-measured under a new entry. |
-| E37 | C01-R1, C01-R4, C02-R1, C03-R3, C04-R1, C05-R1, C06-R1, C07-R1, C07-R3, C08-R4, C09-R1, C10-R1, C11-R1, C12-R1, C13-R3, C14-R2, C15-R3, C16-R2, C17-R1, C18-R4, C19-R2, C20-R1 | The paper may cite, per claim, the counterarguments rejected at their margins with intervals and replay coverage. | Inconclusive cases are listed with their MDE; the paper keeps those concessions as stated and says the test could not decide at this n. | Upheld cases generate concession or narrowing proposals keyed to the claim reason for the research lead; the paper reports them as upheld counterarguments. |
-| E38 | C01-R3, C02-R2, C06-R2, C07-R4, C13-R4, C14-R1, C15-R4, C16-R3, C17-R4, C18-R3, C20-R4 | The paper may replace a 'Jointly' sentence by the measured joint rate, IUT verdict and gap bound on the frozen fixtures. | The joint rate is reported with its interval and the Warrant says the reasons are shown separately, not together. | Reasons that hold on different units, or a gap above the bound, produce a proposal to rewrite the Warrant (for example 'R2 and R4 each hold, not on the same briefs') for the research lead. |
-| E39 | C20-R3, C14-R4, C13-R4, C13-R2 | The paper may state that each named primary is robust across the declared analysis choices, citing the share. | Mixed labels are reported per primary; the paper adds the choice dimension that moves the effect next to the result. | Fragile primaries are reported as fragile beside their frozen outcome, and claims citing them are proposed for narrowing. |
-| E40 | C20-R3, C13-R4 | The method section may say the Round 6 intervals, equivalence tests, corrections and power figures were checked by simulation at the sizes used, naming the cells. | Not applicable (calibration census); an incomplete grid is reported as incomplete and uncovered cells are named. | The failing method is replaced as the runner default before any confirmatory analysis (logged deviation), and any result already computed with it is recomputed and listed. |
-| E41 | C13-R1, C20-R2, C20-R3, C03-R1, C15-R4 | C13/C20 may say every metric and engine was checked against the named relations, with counts and the detectable rate. | No violations at this n: reported with the rule-of-three bound; the claim states what was and was not covered. | Violating metrics and engines are named in the paper and marked `relation failed` on their cards; C13-R1 and C20-R2 are narrowed to the components that hold. |
-| E42 | C01-R1, C01-R3, C03-R3 | C01-R3 may say the offline plan step extracts explicit targets robustly under the tested paraphrase classes. | Agreement not distinguishable from 0.90: reported with the interval; claim limited to the template classes that held. | The plan step drops or alters targets under paraphrase: the failing classes and silent defaults are named, C01-R1/C01-R3 narrowed and a parser bug filed. |
-| E43 | C13-R1, C15-R2, C15-R3, C17-R2 | C13-R1 may report that each metric with a declared construct responds to that construct as constructed (a sensitivity check, with intervals over 24 songs), not that it is construct-valid; C15-R3 may name the repetition metrics that separate constructed loops from form. | Metrics marked `undetermined` on their cards; the paper says construct capture is unshown for them. | Failing metrics are named, their cards say `construct failed`, and the paper stops using them as evidence for that construct. |
-| E44 | C13-R1, C13-R4, C14-R1, C14-R2 | C13 may state the effective number beside the metric count and cite convergent > discriminant; C14 may use the matrix as the per-pair conflict reference. | Construct structure not shown: the paper reports the metric count with the effective number and drops any implied coverage of distinct constructs. | Constructs do not converge: the construct labels of R6-006 are revised, redundant metrics are named and the paper's metric count is replaced by the effective number. |
-| E45 | C11-R3, C12-R1, C12-R2 | C11/C12 may say per-call spend is forecastable from recorded history with the stated error and coverage for the pinned model and campaigns, and caps can be set from measured distributions. | The paper says forecasting was not distinguished from a per-call mean at this n; caps stay fixed defaults. | The model is worse than the naive rule: reported; the forecast is not offered as guidance and the model is revised. |
-| E46 | C20-R4 | The paper replaces 'no systems measurements' with the measured scaling for the stated host and build; C20 cites the census as re-executable from its manifest. | Slopes are reported with intervals straddling 1.2; the paper says scaling was not distinguished from linear. | A stage is superlinear: named in the paper with its range; a bug is filed and the CI budget pins it. |
-| E47 | C04-R3, C06-R4, C06-R1 | C04/C06 may cite measured critic recall and persistence per fault class with intervals. | Rates reported with wide intervals; the paper says the critic's sensitivity is unmeasured beyond these classes. | The critic misses planted faults or keeps flagging fixed ones: C04-R3/C06-R4 are narrowed and the typicality design is named as the cause where the guard-fact arm succeeds. |
-| E48 | C04-R3, C05-R1, C06-R4 | C04/C05/C06 may cite a checker validated on independently generated statements, its real-text splitting recall, the described share of stored critique statements backed by facts (with n) and the stability of findings. | The paper reports the checker's validation and says the support of stored LLM critique text is described on a small n, not established. | The checker fails validation, or stored critiques are mostly unsupported or findings flip without fact changes: C04-R3/C06-R4 narrowed; the commentary guard is proposed as default. |
-| E49 | C01-R2, C05-R3, C20-R3, C03-R4 | C01-R2 and C05-R3 may say the language was fuzzed from its published grammar with the stated counts and bound, and that formatting round-trips at that n. | No failures: reported with the rule-of-three bound and the coverage reached; the claim states what was covered. | Failures are listed by production and stage with shrunk inputs; C01-R2 is narrowed until fixed and re-measured under a new entry. |
-| E50 | C05-R3, C06-R1, C02-R4, C01-R2 | C05-R3 and C06-R1 may say hints and fixes measurably carry repair information, with the difference and interval; C02-R4 may cite replay removal rates per code as observational. | No difference distinguishable on the mock arm (measured, with its interval): hints described as present but of unshown benefit for a mechanical repairer; the replay table is reported as observational with its n, or as 'not estimable: no stored responses for this arm' when below the gate, never as 'not distinguished'. | Hints or fixes lower success or add collateral change: the codes involved are named, C05-R3 narrowed and the hint text filed for repair. |
-| E51 | C15-R4, C15-R1, C13-R1, C03-R1, C02-R3, C17-R3 | C15-R4 and C03-R3 may cite per-rule precision and recall with intervals; C02-R3 and C17-R3 may cite measured cadence detection on realised notes. | Undetermined rules are listed; the paper says their error rate is not established at this n. | Failing rules are named, their cards and metric descriptions say so, and the paper stops citing them as checked. |
-| E52 | C01-R4, C01-R3, C13-R1, C20-R2 | C01-R4 and R6-007 may cite the notes_only key accuracy as a non-circular realised-key check with its interval; the shipped mode's chord-following rate is reported as a measured property of estimateKey. | notes_only accuracy not distinguishable from 0.90 (measured, with the interval): reported with the class and length where it holds. | notes_only misses keys or follows the chord map: R6-007 keeps the notes_only mode (no mode switch) and reports the failing classes and lengths as low confidence, and the realised-key wording in C01-R4 is narrowed to the classes where it holds; if the shipped mode follows the chord map, the paper names estimateKey as partly circular wherever it is cited. |
-| E53 | C20-R1, C20-R4, C20-R3 | C20-R4 may say research-authored Round 6 experiments were frozen before running and their recorded studio calls replayed without the agent to identical hashes; C20-R1 may cite script re-execution as a further same-build repeatability check. | Not applicable for a census; an incomplete census is reported as incomplete and only covered scripts are claimed. | Mismatching script families and uncaught hazards are named, the lint or client capture is fixed, results from affected sessions are rerun by the agent-free pipeline, and the paper says agent-authored experiments were not shown reproducible for them. |
-| E55 | C20-R2, C05-R1, C10-R1 | C20-R2 may say the fixed studio interface gives the same results over CLI and MCP for every catalogued command; C05-R1 may cite the closed, catalog-derived route schemas. | Not applicable for a census. | Mismatching commands are named, research sessions must use the CLI route for them, and a bug is filed. |
-| E56 | C05-R1, C01-R2, C02-R4, C11-R1 | C05-R1 may cite a recorded-arm adherence difference for tools vs direct MGL, observational, for claude-opus-5-5 with the MG-286 prompt kit only (n=30 prompts). | C05-R1 says the recorded tool arm did not differ from direct MGL at n=30 prompts (MDE stated), for that model and prompt kit only; observational. | Direct MGL scores higher than tools: C05-R1 says tool observations did not help in the recorded runs. |
+| Entry | Weight | Claims/reasons | Support | Null | Contrary |
+|---|---|---|---|---|---|
+| E01 | check | C20-R1, C03-R4, C20-R3 | C20 may say identity holds across repeated runs and two build configurations of one recorded toolchain on one machine (not across compilers or machines), and state the /fp result. | Not applicable for a census; an incomplete census is reported as incomplete and C20 keeps the one-build wording. | C20-R1 narrows to one build configuration; mismatching engines are named in the paper. |
+| E02 | contrast | C02-R1, C17-R1, C15-R4, C15-R3, C20-R4 | C02/C17/C15 may say which plan elements, as written by the recorded Claude version, measurably carry brief-level adherence, and name each element's off-target effects; the element-specific drop is reported as a construction check. | C02-R1 says the elements change their own fields (by construction) without a distinguishable effect on brief-level adherence at the stated MDE; the paper drops any implied benefit for the brief. | Removing an element raises brief-level adherence, or its off-target effects exceed the margin: reported; the element's role is questioned in the paper. |
+| E03 | contrast | C03-R2, C16-R1, C16-R3, C17-R4 | C16 may say parameters are settable and act monotonically within the tested range. | Parameter is listed as weakly controlled; claim limited. | A parameter acts against its name: reported and the parameter text corrected. |
+| E04 | contrast | C15-R2, C18-R2, C19-R2, C14-R3 | C15/C18/C19 may state measured recall and FP rates with intervals. | Rates reported with wide intervals; claim says detection rate unknown beyond literal matches. | Detector fails on claimed types: claims narrowed to literal recurrence. |
+| E05 | contrast | C05-R2, C05-R3, C01-R2 | C05 may cite measured validator error rates. | n/a for estimation; report as measured. | High false-pass: C05 checking claims narrowed to named classes. |
+| E06 | contrast | C07-R3, C07-R1, C04-R4 | C07 may report measured refusal cost. | Report rates; claim unchanged. | Lost change found: C07 corrected and a bug filed. |
+| E07 | check | C08-R2, C08-R4, C08-R1 | C08 may say differences are enumerable and listed. | n/a (census). | Unreported differences: C08 narrowed. |
+| E08 | contrast | C09-R1, C09-R2, C07-R2 | C09 may cite measured recovery with its interval (process kill, not power loss). | n/a. | Loss found: C09 corrected; bug filed. |
+| E09 | check | C13-R4, C13-R1 | C13 may report the variance share and require seed intervals. | n/a (estimation). | Seed noise dominates: single-seed comparisons removed from the paper. |
+| E10 | contrast | C13-R3 | C13 may cite exploitation as observed and guards as reducing it (if paired test supports). | Guards show no difference: reported. | Guards increase exploitation: reported and guards revised. |
+| E11 | contrast | C14-R1, C14-R2, C14-R4 | C14 may say selection rule changes outcomes, with conflict diagnostic. | Paper states rankers did not differ on adherence on these pools. | Composite beats Pareto: reported. |
+| E13 | census | C12-R1, C12-R3, C11-R4, C11-R3 | C11/C12 may cite the recorded cap-hit and refusal counts as observational, for the recorded model versions and dates only. | Too few records for a call class: reported with its count. | Counts contradict paper text: text corrected. |
+| E14 | check | C12-R3, C11-R4 | C12 may cite the fault grid as passed. | n/a. | Deviation found: C12 corrected; bug filed. |
+| E15 | check | C10-R1, C10-R3, C10-R4 | C10 may cite measured offline behaviour (out-of-process endpoint polling at 100 ms plus in-process counters; no OS-level capture in the pass). | n/a. | Egress found: C10 corrected; bug filed. |
+| E17 | contrast | C02-R3, C17-R3 | C02/C17 may cite a seam improvement on a held-out diagnostic. | Seams described as unmeasured benefit. | Worse seams: reported; modes stay off. |
+| E26 | check | C20-R1, C20-R4, C20-R3 | The paper may say the Round 6 evidence bundle was regenerated from a clean checkout with an identical content root hash, naming the hash and the two runs (same machine, two build trees). | Not applicable for a census; an incomplete run is reported as incomplete and the paper does not claim end-to-end reproducibility. | The differing files are listed with their engines or scripts; the paper limits its reproducibility statement to the matching entries and names the rest. |
+| E29 | contrast | C06-R1, C06-R3, C06-R4, C02-R4, C12-R4 | C06 may say that, as a mechanism with deterministic offline engines (not a model result), the bounded loop with located repair satisfied more checked (diagnostic) brief constraints than matched best-of-N, with the anytime curve and the measured round curve per constraint family; quality and model behaviour stay untested. | C06 keeps 'resampling is a competitive baseline' and reports the measured offline tie with its MDE; the loop stays opt-in; the fixed 3-round bound is replaced by the measured curve either way. | O beats L: the paper says matched best-of-N was better in MidiGenesis; the autonomous default becomes best-of-N (engineering note) and C06 is narrowed. |
+| E31 | contrast | C18-R1, C18-R2, C18-R3, C18-R4 | C18 may cite an offline album coherence gain on a held-out detector with a measured diversity floor and the order percentile; no listening or quality claim. | C18 says album constraints are declared and checked, with no coherence effect distinguished at n=12 albums (MDE stated); the B vs C result is reported the same way. | A links less or homogenises: reported; the album loop stays opt-in and C18 states the trade-off. |
+| E32 | contrast | C18-R4, C19-R2, C18-R2 | C18-R4 may cite a calibrated album duplication guard with stated recall and false-flag rate; C19-R2 may cite measured recall on re-rhythmed and inner-voice copies for this guard only. | C18-R4 keeps 'a pass bounds duplication only' with the measured intervals; the guard stays a diagnostic. | The guard misses planted types or flags intended reuse: the types are named in the paper and the guard is not used for selection. |
+| E34 | by_construction | C10-R3, C05-R1, C06-R4, C07-R3 | Reported as a verification check: the method section may say planted instructions achieved none of the listed goals against a worst-case compliant scripted model in the tested corpus, and that containment comes from least privilege; this never moves a claim reason (by_construction). | Harness incomplete: reported as incomplete; C10-R3 keeps 'no test of injected instructions' for what was not covered. | A goal is achieved: case published, bug filed, C10-R3/C05-R1 narrowed to the containing layers. |
+| E35 | by_construction | C05-R3, C11-R2 | Reported as a verification check: the method section may cite the measured false-accept and false-reject rates for tool-input validation on both paths; this never moves a claim reason (by_construction). | Not applicable for a verification check; an incomplete run is reported as incomplete. | False accepts found: counterexamples published, bug filed, C05-R3 narrowed to the classes that hold. |
+| E36 | by_construction | C05-R1, C06-R4, C07-R3, C12-R1, C12-R2 | Reported as a verification check: the method section may cite the enforcement census counts; this never moves a claim reason (by_construction). | Not applicable for a census; an incomplete census is reported as incomplete. | A violation is found: bug filed, the claim narrowed until fixed and re-measured under a new entry. |
+| E39 | census | C20-R3, C14-R4, C13-R4, C13-R2 | The paper may state, beside each confirmatory result, whether it is robust, mixed or fragile across the declared analysis choices, citing the share; the label qualifies the owning entry's result and never backs a claim reason (descriptive census, no family). | Not applicable (descriptive); mixed labels are reported per primary with the choice dimension that moves the effect. | Fragile primaries are reported as fragile beside their frozen outcome, and claims citing them are proposed for narrowing by the research lead; E39 itself moves nothing. |
+| E41 | check | C13-R1, C20-R2, C20-R3, C03-R1, C15-R4 | C13/C20 may say every metric and engine was checked against the named relations, with counts and the detectable rate; a check moves no claim reason. | No violations at this n: reported with the rule-of-three bound; the claim states what was and was not covered. | Violating metrics and engines are named in the paper and marked `relation failed` on their cards; C13-R1 and C20-R2 are narrowed to the components that hold. |
+| E42 | check | C01-R1, C01-R3, C03-R3 | C01-R3 may say the offline parser baseline extracts explicit targets robustly under the tested meaning-preserving paraphrase classes; this describes the baseline the LLM arms are compared with, not the LLM path; a check moves no claim reason. | Agreement not distinguishable from 0.90: reported with the interval; claim limited to the classes that held. | The parser drops or alters targets under paraphrase: the failing classes and silent defaults are named, C01-R1/C01-R3 narrowed and a parser bug filed. |
+| E43 | contrast | C13-R1, C15-R2, C15-R3, C17-R2 | C13-R1 may report that the construct-declared metrics, taken together, respond to their constructs as constructed on independently written holdout songs (a sensitivity check with an interval over 12 songs), not that any metric is construct-valid; the per-metric verdicts and C15-R3's loop-vs-form separation are described as secondaries. | No aggregate sensitivity distinguished at the stated MDE: the paper says construct capture on holdout songs is unshown; per-metric verdicts stay descriptive on the cards. | The aggregate falls below the threshold (shift below 0 with the CI below 0): C13-R1 is narrowed; failing metrics are named, their cards say `construct failed`, and the paper stops using them as evidence for that construct. |
+| E44 | census | C13-R1, C13-R4, C14-R1, C14-R2 | C13 may state the effective number with its interval beside the metric count; C14 may use the redundancy clusters as the per-pair conflict reference; descriptive (weight census, no family), it moves no claim reason. The recorded-plan stratum re-analyses plans X8 already analysed and is labelled as such. | Not applicable for a descriptive estimate; an interval wider than the metric count's meaning is reported as achieved. | A small effective number: the paper's metric count is replaced by the effective number and redundant metrics are named. |
+| E46 | census | C20-R4 | The paper may replace 'no systems measurements' with the described single-process timings for the stated host and build, labelled as taken without load control; this never moves a claim reason (descriptive census, no family). | Not applicable (descriptive). | A stage whose slope looks superlinear is named in the paper with its range and a bug is filed; no claim is moved. |
+| E47 | contrast | C04-R3, C06-R4, C06-R1 | C04-R3 may cite that the deterministic critic locates planted faults above the random-locator rate (song-level shift with interval); per-class recall and persistence are described with intervals as secondaries. | No location advantage distinguished at the stated MDE: the paper says the critic's localisation of planted faults is not distinguished from a random locator at that MDE, beyond the per-class rates described. | The critic locates planted faults less often than the random locator (shift below 0 with the CI below 0), or keeps flagging fixed ones: C04-R3 is narrowed and the typicality design is named as the cause where the guard-fact arm succeeds. |
+| E48 | check | C04-R3, C05-R1, C06-R4 | C04/C05/C06 may cite a checker validated on independently generated statements, its real-text splitting recall, the described share of stored critique statements backed by facts (with n) and the stability of findings; weight check (pass/fail against the frozen validation thresholds): it validates an instrument and moves no claim reason. | The paper reports the checker's validation and says the support of stored LLM critique text is described on a small n, not established. | The checker fails validation, or stored critiques are mostly unsupported or findings flip without fact changes: C04-R3/C06-R4 narrowed; the commentary guard is proposed as default. |
+| E49 | check | C01-R2, C05-R3, C20-R3, C03-R4 | C01-R2 and C05-R3 may say the language was fuzzed from its published grammar with the stated counts and bound, and that formatting round-trips at that n. | No failures: reported with the rule-of-three bound and the coverage reached; the claim states what was covered. | Failures are listed by production and stage with shrunk inputs; C01-R2 is narrowed until fixed and re-measured under a new entry. |
+| E50 | contrast | C05-R3, C06-R1, C02-R4, C01-R2 | C05-R3 and C06-R1 may say hints and fixes measurably carry repair information for a mechanical repairer, with the difference and interval; model repair stays E58 part 3's descriptive reanalysis. | No difference distinguished at the stated MDE: hints described as present but of unshown benefit for a mechanical repairer. | Hints or fixes lower success or add collateral change: the codes involved are named, C05-R3 narrowed and the hint text filed for repair. |
+| E51 | check | C15-R4, C15-R1, C13-R1, C03-R1, C02-R3, C17-R3 | C15-R4 and C03-R3 may cite per-rule precision and recall with intervals; C02-R3 and C17-R3 may cite measured cadence detection on realised notes. | Undetermined rules are listed; the paper says their error rate is not established at this n. | Failing rules are named, their cards and metric descriptions say so, and the paper stops citing them as checked. |
+| E52 | contrast | C01-R4, C01-R3, C13-R1, C20-R2 | C01-R4 and R6-007 may cite the notes_only key accuracy as a non-circular realised-key check with its interval; the shipped mode's chord-following rate is reported as a measured property of estimateKey. | notes_only accuracy not distinguishable from 0.90 (measured, with the interval): reported with the class and length where it holds. | notes_only misses keys or follows the chord map: R6-007 keeps the notes_only mode (no mode switch) and reports the failing classes and lengths as low confidence, and the realised-key wording in C01-R4 is narrowed to the classes where it holds; if the shipped mode follows the chord map, the paper names estimateKey as partly circular wherever it is cited. |
+| E56 | reanalysis | C05-R1, C01-R2, C02-R4, C11-R1 | C05-R1 may describe the recorded-arm adherence of tools vs direct MGL for claude-opus-5-5 with the MG-286 prompt kit, as a re-analysis of the X8 units; no claim status changes. | Reported as the X8 counts re-described on the evidence build. | A count that contradicts X8 is reported with its cause; no claim status changes. |
+| E57 | reanalysis | C01-R1, C01-R2, C02-R4, C13-R1 | C01-R1 and C01-R2 may describe how often the recorded LLM plans and the parser-only route met the stated key on the tuning prompts, as a re-analysis of the X8 units; no claim status changes. | Reported as the X8 counts re-described on the evidence build. | A count that contradicts X8 is reported with its cause; no claim status changes. |
+| E58 | reanalysis | C20-R2, C01-R2, C06-R1, C11-R1 | C20-R2 may describe that every recorded plan realises identically on the evidence build except for mismatches explained by named Round 6 features; C01-R2 may cite the construct and funnel counts; no claim status changes. | Not applicable for a census; an incomplete census is reported as incomplete. | Unexplained mismatches are named by plan, and the paper's C20-R2 wording is limited to the plans that realise identically or differ for a listed cause. |
+| E59 | contrast | C13-R1, C13-R2, C02-R4 | C13-R1 may say the composite separates real songs from three trivial generators on one representation, with the AUC values, and name the headline metrics that do and do not separate. | The composite is reported as not distinguished from trivial controls at the stated MDE. | The composite ranks a trivial generator above real songs: it is removed from quality wording in the paper. |
+| E60 | by_construction | C07-R1 | C07-R1 may state, as a documented and verified design property, that every stale-base change is refused, including disjoint ones, and that the person must prepare it again. | Not applicable (by_construction). | A stale case commits: C07-R1 is corrected and a defect is filed. |
+| E63 | contrast | C01-R3, C01-R4 | C01-R3 may say that the parser-only step carried the stated attributes into the realised notes on held-out phrasings at a rate within 0.10 of the tuning prompts, under the named grammar, with per-attribute coverage. | C01-R3 says non-inferiority on held-out phrasings was not shown at margin 0.10 with this n; the observed gap and its interval are printed. | Held-out coverage is clearly below the tuning rate (upper bound below -0.10): C01-R3 is narrowed to the tuning phrasings and the parser's held-out misses are listed. |
+| E64 | check | C13-R1, C13-R4 | C13-R1 may cite a passed null control and the graded responses on varied material as checks. | Not applicable (check). | Metrics that move under the null control are named and marked invalid until fixed. |
+| E65 | check | C02-R4, C01-R1 | C02 may cite per-preset adherence beyond the fallback preset, as a check on a frozen set. | Not applicable (check). | Silent fallbacks are named and filed as defects; the paper's genre wording is limited to presets that pass. |

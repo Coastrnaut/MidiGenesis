@@ -10,6 +10,9 @@
 //   song.export (MG-626)                - score.read: returns a candidate the person approved (their `approval`
 //                                         version with the candidate's content) as MGL text and a Standard MIDI
 //                                         File in the result; refused (mcp.song.not_approved) before approval.
+//   song.compose_draft (item 12)        - candidate.write: composes a full song offline (built-in engines, never a
+//                                         provider) with critique/revision rounds (MG-375 workflow, MG-374 loop); every
+//                                         stage and kept round is a candidate on its own draft branch, main unchanged.
 // The built-in mgl.compile_candidate (MG-626) also stores song candidates here when given a revision token.
 // Every operation runs through the shared command contract or the workspace service as the assistant agent bound by the
 // host (ws::hostActor(Host::Mcp)): arguments never carry an actor, a path, a file name or database text (closed input

@@ -3,10 +3,10 @@
 - Claims with worker output: 20 of 20
 - Reasons: 80 (target 80; bounds 60-100); per claim: C01 4, C02 4, C03 4, C04 4, C05 4, C06 4, C07 4, C08 4, C09 4, C10 4, C11 4, C12 4, C13 4, C14 4, C15 4, C16 4, C17 4, C18 4, C19 4, C20 4
 - Reasons with >=2 verified links: 80; blocked: 0
-- Links proposed: 467; verified and counted: 369 (target 240; bounds 120-300)
-- Unique works cited by counted links: 295
+- Links proposed: 470; verified and counted: 372 (target 240; bounds 120-300)
+- Unique works cited by counted links: 298
 - Links without any review: 2
-- Indirect counted links: 160
+- Indirect counted links: 163
 - Duplicate study within a reason (counted twice): 0
 
 ## Blocked reasons
