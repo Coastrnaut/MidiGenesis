@@ -112,3 +112,10 @@ target_link_libraries(r6_mcp_registers_bounds_check PRIVATE mg_mcp)
 mg_apply_flags(r6_mcp_registers_bounds_check)
 add_test(NAME unit.mcp_mgl_registers_bounds COMMAND mg_core_tests r6_mcp_registers_bounds_check "${MG_FIXTURE_DIR}")
 set_tests_properties(unit.mcp_mgl_registers_bounds PROPERTIES PASS_REGULAR_EXPRESSION "r6_mcp_registers_bounds_check: OK" TIMEOUT 300)
+# MG-830 (R6-254, RP-178 F3-04): export.midi and song.export return the export report (rewrites, key approximations) of
+# the file they return, equal to the core report every CLI path prints; Qt-free (mg_mcp links only mg_core).
+mg_test_program(mg_core_tests r6_mcp_export_report_check r6/midi_fidelity/mcp_export_report_check.cpp)
+target_link_libraries(r6_mcp_export_report_check PRIVATE mg_mcp)
+mg_apply_flags(r6_mcp_export_report_check)
+add_test(NAME unit.r6_mcp_export_report COMMAND mg_core_tests r6_mcp_export_report_check "${MG_FIXTURE_DIR}")
+set_tests_properties(unit.r6_mcp_export_report PROPERTIES PASS_REGULAR_EXPRESSION "r6_mcp_export_report_check: OK" TIMEOUT 300)
