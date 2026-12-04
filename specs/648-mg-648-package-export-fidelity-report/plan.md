@@ -102,6 +102,11 @@ Post-design re-check: pass (no violations; Complexity Tracking empty).
   `export_report:`/`export_drop:` lines against the sidecar, checks repeat identity, the manifest hash and
   `musicxmlStructure.checked = true` with 0 issues, and runs a self-check that removing any one golden item makes the
   comparison fail.
+- Scenario to test map: US1 AS1-AS5 (each planted kind and its fields, MIDI fix) -> `core.r6_export_drop_report` and
+  `cli.r6_export_report` (golden); US1 AS6 (clean song, no planted-kind item) -> `core.r6_export_drop_report`; US1 AS7
+  (missing planted item detected) -> both (core missing-item detector, CLI golden self-check); US2 AS1 (CLI lines) ->
+  `cli.r6_export_report`; US2 AS2 (structure check recorded) -> both; US2 AS3 (no score) -> `core.r6_export_drop_report`;
+  FR-007/SC-003 repeat identity -> both; FR-001 manifest hash -> both.
 - Regex: `^(core\.r6_export_drop_report|cli\.r6_export_report)$`-style count check gives Total Tests: 2.
 
 ### Evidence
