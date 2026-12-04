@@ -92,4 +92,4 @@ MVP = US1 (verified merges); then the note (US2); logging and polish close the f
 
 ## Phase 11: Convergence
 
-- [X] T049 Merge the doubled AudioBox-Aesthetics mention in the CoComposer (arxiv:2509.00132) C04-R1 contrary finding to 'on all four dimensions of the AudioBox-Aesthetics predictor (Tjandra et al. 2025) by 0.12-0.20 points over 20 prompts' after re-reading Sec 3, log previous wording, record C04-R1.round6_review_response and the claim-level round6_review_response (R6-5 lead action, openalex pending), and confirm R1 counts 7/2, per review-round6-C04 issue R6-3 and FR-005 (partial)
+- [X] T049 Merge the doubled AudioBox-Aesthetics mention in the CoComposer (arxiv:2509.00132) C04-R1 contrary finding to 'on all four dimensions of the AudioBox-Aesthetics predictor (Tjandra et al. 2025) by 0.12-0.20 points over 20 prompts' after re-reading Sec 3, log previous wording, record C04-R1.round6_review_response and the claim-level round6_review_response (R6-5 lead action; openalex identity of W7220709587 and W7125231248 verified 2026-12-04, all fields match), and confirm R1 counts 7/2, per review-round6-C04 issue R6-3 and FR-005 (partial)

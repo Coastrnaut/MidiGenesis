@@ -2,7 +2,7 @@
  "reviewer": "independent-review-round6-C19",
  "date": "2026-12-03",
  "scope": "Round-6 independent re-review of C19-R2 thin-reason candidates (Liu et al. BMM-Det; Park et al. 2024) found by the thin-reason search of 2026-12-03. Verdicts copied verbatim from the independent reviewer's scratch file review-C19-R2.json (reviewer independent-review-thin-2026-12-03); the lead applied the required fixes. Sorts after review-round5-C19.json; links not listed keep their earlier verdicts.",
- "method": "Reviewer did not rely on the candidate file's conclusions. Identity resolved via Crossref REST (plain UA, no email) for ACM/Cambridge DOIs, DataCite REST for Zenodo and arXiv DOIs, and the arXiv API for version/journal_ref; OpenAlex not called (openalex pending). sha256 recomputed with sha256sum on C:/GIT/MidiGenesis/docs/pdf; all equal the recorded values. Full text re-extracted by the reviewer (pdftotext -layout and -raw, per-page extraction to confirm page locators; Park Fig. 3 rendered with pdftoppm and read visually). Countability judged with tools/integrate.py countable() semantics (identity ok, locator yes, finding yes, verdict supports) plus access == full_text and provenance.",
+ "method": "Reviewer did not rely on the candidate file's conclusions. Identity resolved via Crossref REST (plain UA, no email) for ACM/Cambridge DOIs, DataCite REST for Zenodo and arXiv DOIs, and the arXiv API for version/journal_ref; OpenAlex not called at review time (429); identity re-checked on OpenAlex 2026-12-04 with the bearer key, outcome in each link's openalex field. sha256 recomputed with sha256sum on C:/GIT/MidiGenesis/docs/pdf; all equal the recorded values. Full text re-extracted by the reviewer (pdftotext -layout and -raw, per-page extraction to confirm page locators; Park Fig. 3 rendered with pdftoppm and read visually). Countability judged with tools/integrate.py countable() semantics (identity ok, locator yes, finding yes, verdict supports) plus access == full_text and provenance.",
  "source_review": "independent-review-thin-2026-12-03 (scratch review-C19-R2.json)",
  "links": [
   {
@@ -11,7 +11,7 @@
    "work_key": "arxiv:2107.09889",
    "identity": "ok (DataCite 10.48550/arXiv.2107.09889 and arXiv API: title as recorded; Liu, He, Gong, Zhang, Yang, Yan; v1 2021-07-21, v2 2023-07-02; no journal_ref; DataCite rights CC BY 4.0)",
    "identity_ok": "yes",
-   "openalex": "openalex pending",
+   "openalex": "openalex mismatch 2026-12-04: W4387968647 (title and six authors agree) merges arXiv 2107.09889 with a published version not recorded here: doi:10.1145/3581783.3611831, Proceedings of the 31st ACM International Conference on Multimedia (MM '23), pp. 8839-8848, 2023, which OpenAlex marks open access; the entry records 'arXiv preprint (v2, 2023)' and the round-6 identity note says 'no journal_ref'. Record the published version and keep arXiv v2 as the read copy (as done for Petteno et al.); verdict and locators (arXiv v2) unaffected",
    "sha256_check": "match (da00083d...b63d0cd0, docs/pdf/C19-R2-bmmdet.pdf)",
    "locator_checked": "yes: Sec 2 type definitions (PDF p. 3); Sec 4.1-4.2 datasets and metrics (PDF p. 5); Table 1 (PDF p. 6); Table 3 (PDF p. 7)",
    "finding_accurate": "yes for the numbers: Table 3 baselines (TF-IDF, Tversky, Sum Common, Ukkonen) 1.00 on 'transposition' (= segment reordering), 0.82-0.98 on pitch shift (key change), 0.90-0.96 on duration variance, 0.04-0.14 on melody change; BMM-Det 1.00 / 0.98 / 1.00 / 0.33. Table 1 real-life (29 positive pairs) top-1 accuracy 0.655 / 0.655 / 0.724 / 0.759, BMM-Det 0.828. Sec 4.3 text swaps BMM-Det's pitch-shift and duration figures relative to Table 3, as the candidate noted.",
@@ -27,7 +27,7 @@
    "work_key": "doi:10.5281/zenodo.14877451",
    "identity": "ok (DataCite: 'Quantitative Analysis of Melodic Similarity in Music Copyright Infringement Cases'; Park, Kim, Jung, Park, Kim, Nam; 2024; CC BY 4.0; PDF header Proc. 25th ISMIR, San Francisco)",
    "identity_ok": "yes",
-   "openalex": "openalex pending",
+   "openalex": "openalex verified 2026-12-04: W6930853464 (title, year 2024 and the six authors agree; OpenAlex's canonical DOI is the Zenodo concept DOI 10.5281/zenodo.14877450, and the recorded version DOI 10.5281/zenodo.14877451 is listed as one of its locations)",
    "sha256_check": "match (cc833647...8356cb, docs/pdf/C19-R2-park.pdf)",
    "locator_checked": "yes: Sec 4.1 (p. 802); Sec 4.7, Fig. 3 and Sec 5.1 (p. 803, Fig. 3 read from a rendered image); Table 2 and Sec 5.2 (pp. 803-804)",
    "finding_accurate": "yes: 116 transcribed cases (32 infringed, 66 denied, 18 settled), 108 analysed; Fig. 3 (all features, TV*TF*IDF) AUC about 0.55-0.69 and accuracy about 0.60-0.69 across dictionary sizes, perceptual correlation about 0.43-0.72; Table 2 N=39: AUC 0.79 / ACC 0.79 vs Yuan2 0.73 / 0.75; N=17: 0.94 / 0.94. Accuracy threshold chosen as the best on the same cases (Sec 4.7), and the reported Table 2 configuration was chosen per subset (footnote 14), so both are in-sample.",

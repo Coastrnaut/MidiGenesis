@@ -1,0 +1,69 @@
+{
+ "reviewer": "independent-review-round13-C03",
+ "date": "2026-12-04",
+ "scope": "Independent re-review of ONE C03-R1 link against the reason wording narrowed by the lead on 2026-12-04: Herremans and Sorensen 2013, 'Composing fifth species counterpoint music with a variable neighborhood search algorithm', Expert Systems with Applications 40(16):6427-6437, doi:10.1016/j.eswa.2013.05.071, OpenAlex W1982673570 (reasons[C03-R1].links, last item). Narrowed revised_text: 'Because rules and constraints written into a procedural engine as hard constraints hold in its output by construction, without training, at the cost of hand-encoding and maintaining them; rules encoded only as weighted preferences are optimised but not guaranteed; learned generators can also enforce constraints, and constraint compliance does not by itself give musical quality.' The six other counted R1 links are judged against the new wording from their recorded findings and earlier review entries only (argument_notes); no new link entries are written for them, so their earlier review entries stay in force. Sorts after review-round12-C03.json.",
+ "method": "Read C03-R1 text, revised_text, all seven links and the contrary entries in C03.json; read the latest review entry per R1 link (rounds 3, 4, 11, 12). Read integrate.py: load_reviews() keys reviews by (reason, lower-cased work_key), later rounds override; countable() needs identity starting 'ok', locator_checked starting 'yes', finding_accurate starting 'yes' and verdict exactly 'supports'; main() also needs link access 'full_text' and, for revision >= 3, a source URL and cache hash (this link has no revision field, and it has both anyway). Identity: OpenAlex /works/W1982673570 via the shared oa.py (1 request, 2026-12-04). Full text: cached accepted manuscript C:/GIT/MidiGenesis/docs/lab/pdf/c03-t031/author_preprint_cp5.pdf; sha256 recomputed (equal to the recorded value), 415,491 bytes, pdfinfo 30 pages; text extracted with pdftotext -layout and read in full (pp.1-30 incl. Appendix A); pages 19-20 rendered to images to read the Fig 6 mean plots and count the Fig 8 measures. Verdict and directness are my own, applying the C03 definition (direct only if the work itself measures the mechanism on symbolic music output).",
+ "full_text": [
+  {
+   "work_key": "doi:10.1016/j.eswa.2013.05.071",
+   "source_url": "http://web.archive.org/web/20260118051507/http://www.dorienherremans.com/sites/default/files/paper_preprint_cp5.pdf (as recorded in C03.json; not re-fetched by this reviewer)",
+   "cache_file": "C:/GIT/MidiGenesis/docs/lab/pdf/c03-t031/author_preprint_cp5.pdf",
+   "sha256": "7151e4f45b35df5c1b396b6a1935d3cbd9e4aa759db34e6ca76503b65a3ce4ab",
+   "bytes": 415491,
+   "pages": 30,
+   "read": "yes, in full"
+  }
+ ],
+ "links": [
+  {
+   "reason": "C03-R1",
+   "work_key": "doi:10.1016/j.eswa.2013.05.071",
+   "reviewer": "independent-review-round13-C03",
+   "identity": "ok (openalex verified 2026-12-04: W1982673570; title 'Composing fifth species counterpoint music with a variable neighborhood search algorithm'; 2013; doi 10.1016/j.eswa.2013.05.071; Dorien Herremans, Kenneth Sorensen, University of Antwerp; Expert Systems with Applications 40(16):6427-6437; all agree with the C03.json entry; PDF header p.1 names the same journal, volume, issue and pages, marked accepted)",
+   "locator_checked": "yes (every locator in the C03.json link checked: Sec 3 Eq 1 pp.7-8, 19 horizontal + 19 vertical subscores in [0,1], user-set weights; p.8 soft rules may be broken, 'not known if it is even possible to satisfy all of them', hard rules as constraints, 'While soft rules can be violated, hard rules cannot', Table 1 with 9 feasibility criteria; Sec 4.1 p.10 initial fragment built feasible, swap neighbourhood of feasible fragments, change moves to allowed pitches in the key; Sec 4.2 pp.12-13 best feasible fragment, perturbation within the key, stop at f(s) = 0 or maxiters; Sec 6 Table 3 p.15 full factorial 2^2 x 3^2 x 4^3 = 2304 runs; Table 4 p.16 R2 0.9836; Table 6 p.18; Fig 6 p.19 objective-score means, lowest about 0.73; Fig 7 p.20 log-scale trajectory, f(s_best) below 1 but above 0; Fig 8 p.20 16 measures (systems of 11 + 5), 0.556776 vs about 10 for random initial fragments; p.21 subjective opinion of the authors, lack of theme or sense of direction, conclusion; Appendix A pp.21-25)",
+   "finding_accurate": "yes (all three round-12 corrections are applied and every number and locator now matches the manuscript: 9 hard criteria, 38 soft subscores, [0,1] range, 2304 runs, run-level scores unreported, Fig 6 means about 0.7 or higher, stop at f(s) = 0, 16-measure Fig 8 fragment at 0.556776 vs about 10, authors' ear only, no theme or direction. Two optional precision edits, neither makes a statement false: (a) the list 'A.8, A.13, A.14, A.37' reads as exhaustive; A.29 (V10) and A.33 (V14) are also binary, so write 'e.g. A.8, A.13, A.14, A.37'; (b) 'every neighbourhood holds only feasible fragments' is stated explicitly only for the swap neighbourhood (p.10) and the selection step (p.12); change1/change2 and the perturbation are described as moves to allowed pitches in the key (pp.10, 13), which keeps the key and rhythm criteria but the paper does not say how tie criterion 7 is kept under a pitch change; the authors' blanket statement 'hard rules cannot [be violated]' (p.8) carries the by-construction clause, which the finding already marks as asserted by design, not counted)",
+   "verdict": "supports",
+   "directness": "direct",
+   "full_text": "yes: cached accepted manuscript, sha256 7151e4f4... recomputed and equal to the recorded cache_sha256; read in full",
+   "notes": "Own reading against the NARROWED wording. Clause by clause: (1) 'hard constraints hold in its output by construction, without training': supported by the authors' design statement (p.8: hard rules cannot be violated, a violation renders the fragment infeasible; p.10: feasible initial fragment and feasible neighbourhoods); training-free (a VNS over a hand-quantified objective); indirect for this clause, as nothing is counted. (2) 'at the cost of hand-encoding and maintaining them': the 9 criteria and 38 subscore formulas (Appendix A) are hand-written from Salzer and Schachter; the paper shows the encoding effort but does not itself call it a cost, so this clause is illustrated rather than asserted; it also shows a further engineering cost (the 2304-run parameter study). (3) 'rules encoded only as weighted preferences are optimised but not guaranteed': directly supported and measured on symbolic output: the 38 weighted soft subscores are minimised (random initial about 10 -> 0.556776 for the shown fragment; factor-level means about 0.7 or higher), no reported result reaches 0, and the authors state soft rules may be broken and that it is not known whether all can hold at once (p.8). (4) 'learned generators can also enforce constraints': not addressed here (carried by the Anticipation-RNN contrary entry). (5) 'compliance does not by itself give musical quality': supported: a fragment accepted as fifth species by the objective lacks theme or sense of direction and is not a finished composition (p.21); quality is judged only by the authors' ear. No clause is contradicted. The round-12 'qualifies' stance was against the old unqualified wording; the narrowed reason now states exactly the hard-vs-weighted distinction this study shows, so the verdict flips to supports. Directness: 'direct', because the one measured result (aggregate weighted soft-rule violation on generated symbolic output) bears directly on clause (3); clause (1) rests on design, not measurement, and the measure is an aggregate weighted score, not per-rule satisfaction rates. Under integrate.py countable() this entry counts (identity ok, locator yes, finding yes, verdict supports) and the link has access full_text, so R1 becomes 7 countable / 1 direct. For the lead (C03.json, not edited here): link entailment 'Qualifies R1 (direct): ...' should be restated as support for the narrowed wording (e.g. 'Supports the narrowed R1 (direct for the weighted-preference clause): rules written as hard constraints hold by construction (design), rules written as weighted soft objectives are driven down but not all satisfied in any reported result (measured); also supports the quality caveat'); link directness 'direct (stance: qualifies)' -> 'direct'; optional finding edits (a) and (b) above."
+  }
+ ],
+ "not_added": [],
+ "contrary_reviews": [],
+ "missed_contrary": [],
+ "reasons": [
+  {
+   "id": "C03-R1",
+   "countable_links": 7,
+   "direct_links": 1,
+   "comment": "Against the narrowed revised_text: Herremans and Sorensen 2013 re-reviewed (identity ok, OpenAlex W1982673570; locators checked; finding accurate after the round-12 fixes; verdict supports; direct). The six previously counted links still support the narrowed wording (see argument_notes); their earlier review entries (rounds 3, 4, 11) stay in force. Under integrate.py R1 becomes 7 countable / 1 direct (Fernandez and Vico, Herremans et al. 2017, MorpheuS, Anders 2007, Keller and Morrison 2007, Pachet and Roy 2001 indirect; Herremans and Sorensen 2013 direct). arxiv:2607.06296 has a round-9 review entry (partial) but is not among the C03.json R1 links, so it neither counts nor matters here."
+  }
+ ],
+ "argument_notes": [
+  {
+   "reason": "C03-R1",
+   "verdict": "follows",
+   "comment": "Per-link check of the six already counted R1 links against the narrowed wording (from their C03.json findings and latest review entries; full texts not re-read, as no finding is ambiguous about hard vs soft encoding in a way that would turn it against the new wording). (1) doi:10.1613/jair.3908 (Fernandez and Vico 2013; round 3 supports, indirect): composition knowledge formalised as rules, very effective but labor-intensive, trend toward constraint satisfaction; supports the premise and the hand-encoding cost clause; silent on hard vs weighted encoding, which the narrowing does not need it to address. Still supports, indirect. (2) doi:10.1145/3108242 (Herremans, Chuan and Chew 2017; round 3 supports, indirect): systems 'impose cadences as hard constraints' and use constraint satisfaction or metaheuristics; names hard constraints explicitly, so it fits the narrowed first clause at least as well as before. Still supports, indirect. (3) doi:10.1109/taffc.2017.2737984 (MorpheuS; round 4 supports, indirect for R1): repeated patterns enforced as hard constraints by data structure, while the tension profile is an optimised target fitted closely but not exactly (correlations 0.9748-0.9993 in one example); illustrates both the hard clause and the optimised-not-guaranteed clause. Still supports, indirect (design description for the hard clause). (4) thesis:anders2007-strasheela (round 11 supports, indirect): every CSP solution satisfies all its constraints, at a full-formalisation cost, and most compositional rules are preferences that hard constraints express poorly; this is the hard-vs-preference distinction the narrowed reason now states. Still supports, indirect. (5) doi:10.5281/zenodo.849479 (Keller and Morrison 2007; round 11 supports, indirect): grammar structure (beat length, tone classes, approach resolution) holds by construction while interval limits are soft (a leap probability) and weights are hand-tuned; the round-11 reviewer already warned it must not be cited for 'all constraints hold', and the narrowed wording no longer claims that. Still supports, indirect. (6) doi:10.1023/A:1009897225381 (Pachet and Roy 2001; round 11 supports, indirect): rules hold in every solver solution, compliance is syntactic not musical quality, entering rules is hard, multi-criteria optimisation for melodic quality is very hard; supports the hard clause, the cost clause and the quality caveat. Still supports, indirect. Conclusion: the narrowing removes no support from any of the six and makes four of them (MorpheuS, Anders, Keller and Morrison, Herremans and Sorensen) fit more exactly; together with Herremans and Sorensen 2013 (direct, measured soft-rule residue) the argument follows: a procedural engine guarantees what is written as a hard constraint, only optimises what is written as a weighted preference, at a hand-encoding cost, with no quality guarantee; learned constraint enforcement (Anticipation-RNN) and rule learning (MUS-ROVER) remain conceded as contrary."
+  }
+ ],
+ "claims": [
+  {
+   "id": "C03",
+   "comment": "Round 13: C03-R1 narrowed wording reviewed. Herremans and Sorensen 2013 re-reviewed against it (accepted manuscript read in full; openalex verified W1982673570): supports, direct. Six other R1 links still support (argument note). Counts: R1 7/1 (was 6/0); R2 4/4, R3 4/1, R4 6/0 unchanged (not re-reviewed)."
+  }
+ ],
+ "totals": {
+  "links_reviewed": 1,
+  "supports": 1,
+  "partial": 0,
+  "irrelevant": 0,
+  "added": 0,
+  "contrary_entries_reviewed": 0,
+  "closest_work_reviewed": 0,
+  "directness_changed": [],
+  "missed_works": 0,
+  "false_statements_found": 0,
+  "locator_fixes": 0,
+  "openalex_requests": 1
+ }
+}

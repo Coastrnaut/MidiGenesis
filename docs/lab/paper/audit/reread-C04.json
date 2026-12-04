@@ -1,0 +1,2072 @@
+{
+  "claim": "C04",
+  "reader": "reread-C04",
+  "date": "2026-12-04",
+  "pin": {
+    "commit": "bedb6b5bd4a3a2795d8d9c65ce18df2066c766a7",
+    "register_sha256": "5705f398de0f0b1da30a9ded4c602b0b88f33b2909b4346450f4f56944c04b8f"
+  },
+  "links": [
+    {
+      "reason": "C04-R1",
+      "work_key": "doi:10.5281/zenodo.14877425",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/2404.18081.pdf",
+      "sha256_expected": "2d03b3ea2bc44d43915c512b174a131b59dbfd6de9b8178128b76a6a25311e2a",
+      "sha256_actual": "2d03b3ea2bc44d43915c512b174a131b59dbfd6de9b8178128b76a6a25311e2a",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, 19 authors and 2024 match; read file is arXiv 2404.18081v2, the record says the Sec 3.3 numbers were also checked in the ISMIR copy; locators resolve in v2"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.3 (Sec 2.3.1); PDF p.7 (Sec 3.3, Fig. 4, Table 6)",
+        "note": "role list on p.3; preference scores and ABC lengths on p.7"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "57%",
+          "found": true,
+          "page": "7",
+          "note": "Sec 3.3: 0.77, 0.68, 0.6, 0.57"
+        },
+        {
+          "field": "finding",
+          "value": "77%",
+          "found": true,
+          "page": "7",
+          "note": "Fig. 4 caption and Sec 3.3"
+        },
+        {
+          "field": "limitations",
+          "value": "26k",
+          "found": true,
+          "page": "1",
+          "note": "Sec 1: about 26k tokens per song"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "multi-agent output preferred over all four single-agent baselines and nearly three times longer (Table 6: 1005.9 vs at most 366.3 characters); 'changed output' is as worded"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "defect",
+        "note": "record music_domain is null, but ComposerX generates symbolic music (ABC)"
+      },
+      "manuscript": [
+        {
+          "line": 91,
+          "sentence": "**Notes directly.** ComposerX (Deng et al. 2024) and CoComposer (Xing, Plaat and van Stein 2025) have role agents write ABC notation; ...",
+          "verdict": "ok",
+          "note": "role agents writing ABC: Sec 2.3.1",
+          "fix": ""
+        },
+        {
+          "line": 170,
+          "sentence": "| ComposerX, CoComposer, ChatMusician | Notation (ABC) | The LLM | n/a |",
+          "verdict": "ok",
+          "note": "the LLM writes ABC; no seeding",
+          "fix": ""
+        },
+        {
+          "line": 1002,
+          "sentence": "**Notes directly.** ComposerX (Deng et al. 2024) has role agents write ABC notation. ABC is parsed but not compiled from a plan.",
+          "verdict": "ok",
+          "note": "",
+          "fix": ""
+        },
+        {
+          "line": 1070,
+          "sentence": "ComposerX, CoComposer and WeaveMuse use several role or specialist agents.",
+          "verdict": "ok",
+          "note": "",
+          "fix": ""
+        },
+        {
+          "line": 1077,
+          "sentence": "In the wider literature, role prompts partition a task into subproblems, and one agent can follow the same partition. That evidence comes from code and symbolic-music agents and is not budget-matched (Deng et al. 2024; Qian et al. 2024; Dong et al. 2024).",
+          "verdict": "ok",
+          "note": "Deng part: role partition in symbolic music, not budget-matched (Sec 1, 26k tokens per song)",
+          "fix": ""
+        },
+        {
+          "line": 1110,
+          "sentence": "Most systems report listening tests or expert ratings: ComposerX, ByteComposer, MuseCoco, ChatMusician, Text2Score, DAWZY and M6(GPT)3 (...).",
+          "verdict": "ok",
+          "note": "Sec 3 listening tests",
+          "fix": ""
+        },
+        {
+          "line": 1167,
+          "sentence": "| ComposerX | Notation (ABC) | The LLM | n/a | Yes | None | None | Objective + listening | No |",
+          "verdict": "ok",
+          "note": "objective: Tables 5-6; listening: Sec 3.3",
+          "fix": ""
+        },
+        {
+          "line": 2000,
+          "sentence": "| RQ04: role agents vs a single generalist | Blocked (provider) | A cap; a budget-matched single agent following the same role partition, and uncoordinated-role baselines (published role gains were not budget-matched: Deng et al. 2024; Qian et al. 2024); ... |",
+          "verdict": "ok",
+          "note": "no budget-matched baseline",
+          "fix": ""
+        }
+      ],
+      "not_cited": false,
+      "reference_entry": {
+        "line": 770,
+        "result": "ok",
+        "note": "ISMIR 2024 pp. 669-679, DOI and arXiv id match"
+      },
+      "defects": [
+        {
+          "n": 1,
+          "field": "music_domain",
+          "line": null,
+          "severity": "minor",
+          "current": "(missing)",
+          "problem": "music_domain is null although the source's material and task are symbolic music",
+          "fix": "true",
+          "fix_kind": "replace_text",
+          "changes_counted": false
+        }
+      ],
+      "verdict": "minor",
+      "changes_counted": false
+    },
+    {
+      "reason": "C04-R1",
+      "work_key": "doi:10.18653/v1/2024.acl-long.810",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2307.07924.pdf",
+      "sha256_expected": "1cffa12eae0586ec7074fc660a90b4fe90e406e9c07f3a48819a899e4bf55fd1",
+      "sha256_actual": "1cffa12eae0586ec7074fc660a90b4fe90e406e9c07f3a48819a899e4bf55fd1",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, 14 authors, 2024 match; read file is arXiv 2307.07924v5 (5 Jun 2024), the ACL 2024 text"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.7 (Sec 4.2, Table 4); PDF p.6 (Table 1, Table 3)",
+        "note": "Roles row 0.2212 vs ChatDev 0.3953"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "0.2212",
+          "found": true,
+          "page": "7",
+          "note": "Table 4 Roles row, Quality"
+        },
+        {
+          "field": "finding",
+          "value": "0.3953",
+          "found": true,
+          "page": "7",
+          "note": "Table 4 ChatDev row; also Table 1 p.6"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "Sec 4.2: removing roles from all system prompts had the largest impact; dialogue analysis on careful-reviewer role"
+      },
+      "directness": {
+        "recorded": "indirect",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "ok",
+        "note": "record null; software, not music"
+      },
+      "manuscript": [
+        {
+          "line": 1077,
+          "sentence": "In the wider literature, role prompts partition a task into subproblems, and one agent can follow the same partition. That evidence comes from code and symbolic-music agents and is not budget-matched (Deng et al. 2024; Qian et al. 2024; Dong et al. 2024).",
+          "verdict": "ok",
+          "note": "Qian part: roles partition software work; Table 3 more tokens and time than single agent",
+          "fix": ""
+        },
+        {
+          "line": 2000,
+          "sentence": "| RQ04: role agents vs a single generalist | Blocked (provider) | A cap; a budget-matched single agent following the same role partition, and uncoordinated-role baselines (published role gains were not budget-matched: Deng et al. 2024; Qian et al. 2024); ... |",
+          "verdict": "ok",
+          "note": "Table 3 / Sec 6: not budget-matched",
+          "fix": ""
+        }
+      ],
+      "not_cited": false,
+      "reference_entry": {
+        "line": 827,
+        "result": "ok",
+        "note": "ACL 2024 pp. 15174-15186, DOI and arXiv id match"
+      },
+      "defects": [],
+      "verdict": "ok",
+      "changes_counted": false
+    },
+    {
+      "reason": "C04-R1",
+      "work_key": "doi:10.1145/3672459",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2304.07590.pdf",
+      "sha256_expected": "7d137abfca03d2f0731891489ad93fad4ad4470cf3961b30206b76fb2d9f2ae2",
+      "sha256_actual": "7d137abfca03d2f0731891489ad93fad4ad4470cf3961b30206b76fb2d9f2ae2",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, 4 authors match; read file arXiv 2304.07590v3 (38 pp.), TOSEM 33(7) version"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.10 (Sec 4.3); PDF p.11 (Table 4); PDF p.14 (Sec 4.6.2)",
+        "note": "Table 4 labels are offset in the text layer; values read as Coder 45.1, +Analyst+Tester 63.5, Compiler team 64.6, no role-play 58.1/60.0 vs role instruction 64.4"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "45.1",
+          "found": true,
+          "page": "11",
+          "note": "Table 4 Coder"
+        },
+        {
+          "field": "finding",
+          "value": "63.5",
+          "found": true,
+          "page": "11",
+          "note": "Table 4 Analyst+Coder+Tester (+40.8%)"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "Table 4 and p.11 text: role-playing substantially outperforms the no-role-playing baselines"
+      },
+      "directness": {
+        "recorded": "indirect",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "ok",
+        "note": "record null; code"
+      },
+      "manuscript": [
+        {
+          "line": 772,
+          "sentence": "- Yihong Dong, Xue Jiang, Zhi Jin and Ge Li (2024). Self-collaboration Code Generation via ChatGPT. ... doi:10.1145/3672459; arXiv:2304.07590.",
+          "verdict": "ok",
+          "note": "reference entry line",
+          "fix": ""
+        },
+        {
+          "line": 1077,
+          "sentence": "In the wider literature, role prompts partition a task into subproblems, and one agent can follow the same partition. That evidence comes from code and symbolic-music agents and is not budget-matched (Deng et al. 2024; Qian et al. 2024; Dong et al. 2024).",
+          "verdict": "ok",
+          "note": "Dong part: role division in code generation, cost normalised not matched (Sec 4.6.2)",
+          "fix": ""
+        }
+      ],
+      "not_cited": false,
+      "reference_entry": {
+        "line": 772,
+        "result": "ok",
+        "note": "TOSEM 33(7) pp. 1-38, DOI and arXiv id match"
+      },
+      "defects": [],
+      "verdict": "ok",
+      "changes_counted": false
+    },
+    {
+      "reason": "C04-R1",
+      "work_key": "doi:10.18653/v1/2024.naacl-long.15",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/acl-2024.naacl-long.15.pdf",
+      "sha256_expected": "d9f93d785a41f45652c63c57d7fde519b20afaa40ed73c67c71d2d5613251b30",
+      "sha256_actual": "d9f93d785a41f45652c63c57d7fde519b20afaa40ed73c67c71d2d5613251b30",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, 6 authors, NAACL 2024 pp. 257-279 match (PDF p.1 footer)"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.4 (printed p.260, baselines); PDF p.5 (printed p.261, Sec 3.1, Table 2); PDF p.7-8 (Sec 3.4, Fig. 6); PDF p.8-9 (Sec 4, Fig. 7b)",
+        "note": ""
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "74.6",
+          "found": true,
+          "page": "5",
+          "note": "Table 2 Standard, N=5"
+        },
+        {
+          "field": "finding",
+          "value": "79.9",
+          "found": true,
+          "page": "5",
+          "note": "Table 2 SPP, N=5"
+        },
+        {
+          "field": "finding",
+          "value": "77.0",
+          "found": true,
+          "page": "5",
+          "note": "Table 2 Standard, N=10"
+        },
+        {
+          "field": "finding",
+          "value": "84.7",
+          "found": true,
+          "page": "5",
+          "note": "Table 2 SPP, N=10"
+        },
+        {
+          "field": "finding",
+          "value": "N=5",
+          "found": true,
+          "page": "5",
+          "note": "Table 2 header"
+        },
+        {
+          "field": "finding",
+          "value": "N=10",
+          "found": true,
+          "page": "5",
+          "note": "Table 2 header"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "SPP is one call; beats Self-Refine iter=1 (three times more inferences, p.4) and SPP-Fixed-Persona across all tasks (p.8)"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "ok",
+        "note": "record null; text tasks"
+      },
+      "manuscript": [
+        {
+          "line": 770,
+          "sentence": "- Qixin Deng, Qikai Yang, Ruibin Yuan, Yipeng Huang, Yi Wang, Xubo Liu, et al. (2024). ComposerX: ... doi:10.5281/zenodo.14877425; arXiv:2404.18081.",
+          "verdict": "false_match",
+          "note": "Yi Wang is a ComposerX author",
+          "fix": ""
+        },
+        {
+          "line": 842,
+          "sentence": "- Ziyu Wang, Lejun Min and Gus Xia (2024). Whole-Song Hierarchical Generation of Symbolic Music Using Cascaded Diffusion Models. ICLR 2024. arXiv:2405.09901.",
+          "verdict": "false_match",
+          "note": "Ziyu Wang et al. 2024, a different work",
+          "fix": ""
+        },
+        {
+          "line": 931,
+          "sentence": "In trained symbolic generators, hierarchical or cascaded generation conditioned on a whole-song form layer is associated with better whole-song structure than flat generation; form labels alone, given to a flat generator, did not produce it (Wang et al. 2024; Zou et al. 2022).",
+          "verdict": "false_match",
+          "note": "cites Wang, Min and Xia 2024",
+          "fix": ""
+        }
+      ],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not in References"
+      },
+      "defects": [],
+      "verdict": "ok",
+      "changes_counted": false
+    },
+    {
+      "reason": "C04-R1",
+      "work_key": "doi:10.1145/3491102.3517582",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2110.01691.pdf",
+      "sha256_expected": "f3d6154c002ff00cca3478f722eebd14ed41536d478c8927d19d9dbd127f1872",
+      "sha256_actual": "f3d6154c002ff00cca3478f722eebd14ed41536d478c8927d19d9dbd127f1872",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, 3 authors, CHI '22 match (arXiv 2110.01691 copy with CHI header)"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.10 (Sec 5.2); PDF p.13 (Sec 5.3.6)",
+        "note": ""
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "85%",
+          "found": true,
+          "page": "10",
+          "note": "Sec 5.2"
+        },
+        {
+          "field": "finding",
+          "value": "80%",
+          "found": true,
+          "page": "10",
+          "note": "Sec 5.2"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "Sec 5.2: Chaining led to higher-quality generations that met the task goal"
+      },
+      "directness": {
+        "recorded": "indirect",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "ok",
+        "note": "text tasks"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not in References"
+      },
+      "defects": [],
+      "verdict": "ok",
+      "changes_counted": false
+    },
+    {
+      "reason": "C04-R1",
+      "work_key": "arxiv:2010.05388",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2010.05388.pdf",
+      "sha256_expected": "1940e58d90c5d0415dfa4f60f8f721687a7c6420b21a579b3794c66048f24d76",
+      "sha256_actual": "1940e58d90c5d0415dfa4f60f8f721687a7c6420b21a579b3794c66048f24d76",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, 5 authors, 2020 arXiv v1 in ISMIR template match"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.1 (Abstract); PDF p.3-4 (Sec 4.1-4.2, Table 1, Fig. 1)",
+        "note": ""
+      },
+      "numbers": [],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "Sec 4.1, 5.2, 6.1: modular building blocks, manual stitching; worded as human-side controllability only"
+      },
+      "directness": {
+        "recorded": "indirect",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": true,
+        "result": "ok",
+        "note": "songwriting"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not in References"
+      },
+      "defects": [],
+      "verdict": "ok",
+      "changes_counted": false
+    },
+    {
+      "reason": "C04-R1",
+      "work_key": "doi:10.1145/3313831.3376739",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/louie2020-chi-cococo-authorcopy.pdf",
+      "sha256_expected": "2e1a76eed83c88abb69cd060da2348877ef32a124d6d84807a82779d4676050c",
+      "sha256_actual": "2e1a76eed83c88abb69cd060da2348877ef32a124d6d84807a82779d4676050c",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, 5 authors, CHI 2020 author copy"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.7 (Quantitative findings; Building Up, Bit-by-Bit)",
+        "note": ""
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "p = 0.0006",
+          "found": true,
+          "page": "7",
+          "note": "creative goals"
+        },
+        {
+          "field": "finding",
+          "value": "p = 0.0116",
+          "found": true,
+          "page": "7",
+          "note": "perceived completeness"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "tool bundle, perceived completeness, worded as human-side controllability"
+      },
+      "directness": {
+        "recorded": "indirect",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": true,
+        "result": "ok",
+        "note": "4-part chorale infilling"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not in References"
+      },
+      "defects": [],
+      "verdict": "ok",
+      "changes_counted": false
+    },
+    {
+      "reason": "C04-R2",
+      "work_key": "arxiv:2308.00352",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2308.00352.pdf",
+      "sha256_expected": "17582e47647fac8eaa3681feade41c8408310c4133acc5c6823565fbe880e1ac",
+      "sha256_actual": "17582e47647fac8eaa3681feade41c8408310c4133acc5c6823565fbe880e1ac",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, 15 authors, ICLR 2024 header (arXiv v7) match"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.5-6 (Sec 3.2, message pool); PDF p.9 (Sec 4.4, Table 3)",
+        "note": ""
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "10",
+          "found": true,
+          "page": "9",
+          "note": "Table 3 Engineer only, Revisions"
+        },
+        {
+          "field": "finding",
+          "value": "2.5",
+          "found": true,
+          "page": "9",
+          "note": "Table 3 all roles, Revisions"
+        },
+        {
+          "field": "finding",
+          "value": "1.0",
+          "found": true,
+          "page": "9",
+          "note": "Table 3 Engineer only, Executability"
+        },
+        {
+          "field": "finding",
+          "value": "4.0",
+          "found": true,
+          "page": "9",
+          "note": "Table 3 all roles, Executability"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "association as worded; Table 3 expense rises with roles"
+      },
+      "directness": {
+        "recorded": "indirect",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "ok",
+        "note": "software"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not in References"
+      },
+      "defects": [],
+      "verdict": "ok",
+      "changes_counted": false
+    },
+    {
+      "reason": "C04-R2",
+      "work_key": "doi:10.1145/3672459",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2304.07590.pdf",
+      "sha256_expected": "7d137abfca03d2f0731891489ad93fad4ad4470cf3961b30206b76fb2d9f2ae2",
+      "sha256_actual": "7d137abfca03d2f0731891489ad93fad4ad4470cf3961b30206b76fb2d9f2ae2",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "as for the C04-R1 link to the same work"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.11 (Table 4, rows Coder and +Analyst)",
+        "note": "+Analyst 54.9 (+21.8%); analyst decomposes requirements and plans, Sec 3 p.5"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "45.1",
+          "found": true,
+          "page": "11",
+          "note": "Table 4 Coder"
+        },
+        {
+          "field": "finding",
+          "value": "54.9",
+          "found": true,
+          "page": "11",
+          "note": "Table 4 +Analyst"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "coder implements the plan provided by the analyst (p.5)"
+      },
+      "directness": {
+        "recorded": "indirect",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "ok",
+        "note": "code"
+      },
+      "manuscript": [
+        {
+          "line": 772,
+          "sentence": "- Yihong Dong, Xue Jiang, Zhi Jin and Ge Li (2024). Self-collaboration Code Generation via ChatGPT. ... doi:10.1145/3672459; arXiv:2304.07590.",
+          "verdict": "ok",
+          "note": "reference entry line",
+          "fix": ""
+        },
+        {
+          "line": 1077,
+          "sentence": "In the wider literature, role prompts partition a task into subproblems, and one agent can follow the same partition. That evidence comes from code and symbolic-music agents and is not budget-matched (Deng et al. 2024; Qian et al. 2024; Dong et al. 2024).",
+          "verdict": "ok",
+          "note": "Dong part as for C04-R1",
+          "fix": ""
+        }
+      ],
+      "not_cited": false,
+      "reference_entry": {
+        "line": 772,
+        "result": "ok",
+        "note": ""
+      },
+      "defects": [],
+      "verdict": "ok",
+      "changes_counted": false
+    },
+    {
+      "reason": "C04-R2",
+      "work_key": "arxiv:2405.09901",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2405.09901.pdf",
+      "sha256_expected": "1979340e00546c6208f6f17e69f0b434bde6cdbe3f7118af301bbf0165634823",
+      "sha256_actual": "1979340e00546c6208f6f17e69f0b434bde6cdbe3f7118af301bbf0165634823",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, 3 authors, ICLR 2024 header (arXiv v1) match"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.3-4 (Sec 3, Table 1); PDF p.8 (Sec 5.2, Sec 5.3, Table 2)",
+        "note": "57-person survey on PDF p.9"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "1.32",
+          "found": true,
+          "page": "8",
+          "note": "Table 2 chord ILS, Cas.Diff."
+        },
+        {
+          "field": "finding",
+          "value": "1.19",
+          "found": true,
+          "page": "8",
+          "note": "Table 2 accompaniment ILS, Cas.Diff."
+        },
+        {
+          "field": "finding",
+          "value": "0.52-0.68",
+          "found": true,
+          "page": "8",
+          "note": "Table 2 chord, Polyff. 0.52 and TFxl 0.68"
+        },
+        {
+          "field": "finding",
+          "value": "0.61-0.74",
+          "found": true,
+          "page": "8",
+          "note": "Table 2 accompaniment, Polyff. 0.61 and TFxl 0.74"
+        },
+        {
+          "field": "limitations",
+          "value": "1.71",
+          "found": true,
+          "page": "8",
+          "note": "Table 2 TFxl rhythm ILS"
+        },
+        {
+          "field": "limitations",
+          "value": "1.49",
+          "found": true,
+          "page": "8",
+          "note": "Table 2 Cas.Diff. rhythm ILS"
+        },
+        {
+          "field": "counterevidence",
+          "value": "1.71",
+          "found": true,
+          "page": "8",
+          "note": "Table 2"
+        },
+        {
+          "field": "counterevidence",
+          "value": "1.49",
+          "found": true,
+          "page": "8",
+          "note": "Table 2"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "Sec 5.2: Polyffusion baseline also serves as an ablation of the cascade; Table 2 chord and accompaniment ILS well above flat baselines"
+      },
+      "directness": {
+        "recorded": "indirect",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": true,
+        "result": "ok",
+        "note": "POP909 symbolic music"
+      },
+      "manuscript": [
+        {
+          "line": 770,
+          "sentence": "- Qixin Deng, Qikai Yang, Ruibin Yuan, Yipeng Huang, Yi Wang, Xubo Liu, et al. (2024). ComposerX: ... doi:10.5281/zenodo.14877425; arXiv:2404.18081.",
+          "verdict": "false_match",
+          "note": "Yi Wang, a ComposerX author",
+          "fix": ""
+        },
+        {
+          "line": 842,
+          "sentence": "- Ziyu Wang, Lejun Min and Gus Xia (2024). Whole-Song Hierarchical Generation of Symbolic Music Using Cascaded Diffusion Models. ICLR 2024. arXiv:2405.09901.",
+          "verdict": "ok",
+          "note": "reference entry line",
+          "fix": ""
+        },
+        {
+          "line": 931,
+          "sentence": "In trained symbolic generators, hierarchical or cascaded generation conditioned on a whole-song form layer is associated with better whole-song structure than flat generation; form labels alone, given to a flat generator, did not produce it (Wang et al. 2024; Zou et al. 2022).",
+          "verdict": "ok",
+          "note": "form-conditioned cascade beats flat baselines given phrase labels (Table 2); ILS is the authors' own measure",
+          "fix": ""
+        }
+      ],
+      "not_cited": false,
+      "reference_entry": {
+        "line": 842,
+        "result": "ok",
+        "note": ""
+      },
+      "defects": [],
+      "verdict": "ok",
+      "changes_counted": false
+    },
+    {
+      "reason": "C04-R2",
+      "work_key": "doi:10.18653/v1/2024.acl-long.269",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/acl-2024.acl-long.269.pdf",
+      "sha256_expected": "71535d9f45f850403024b316059f68b56ead0ce55a35923080bd8e5ae6ed7432",
+      "sha256_actual": "71535d9f45f850403024b316059f68b56ead0ce55a35923080bd8e5ae6ed7432",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, 3 authors, ACL 2024 Long pp. 4912-4944 (PDF p.1 footer); record venue is an index label for the same proceedings"
+      },
+      "locator": {
+        "result": "off_by_one",
+        "pages": "PDF p.8 (printed p.4919: Sec 6.1, Table 6); PDF p.9 (printed p.4920: Table 8)",
+        "note": "Table 8 is on the page after the cited p.8"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "16.7%",
+          "found": true,
+          "page": "8",
+          "note": "avg drop of rows without planning: 15.0, 12.5, 22.5"
+        },
+        {
+          "field": "finding",
+          "value": "80.0%",
+          "found": true,
+          "page": "8",
+          "note": "Table 6 full pipeline"
+        },
+        {
+          "field": "finding",
+          "value": "12.5-15%",
+          "found": true,
+          "page": "8",
+          "note": "12.5% is planning alone; 15.0% removes retrieval and planning (Table 6 row marks read from the page image)"
+        },
+        {
+          "field": "finding",
+          "value": "16.7 API calls",
+          "found": true,
+          "page": "9",
+          "note": "Table 8 average"
+        },
+        {
+          "field": "finding",
+          "value": "21.25k",
+          "found": true,
+          "page": "9",
+          "note": "Table 8 average tokens"
+        },
+        {
+          "field": "finding",
+          "value": "1 call",
+          "found": true,
+          "page": "9",
+          "note": "Table 8 direct"
+        },
+        {
+          "field": "finding",
+          "value": "0.64k",
+          "found": true,
+          "page": "9",
+          "note": "Table 8 direct average"
+        },
+        {
+          "field": "limitations",
+          "value": "33x",
+          "found": true,
+          "page": "9",
+          "note": "21.25/0.64 = 33.2, derivation obvious from Table 8"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "Sec 6.2: debugging agent uses the plan as a guide"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "ok",
+        "note": "code"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not in References"
+      },
+      "defects": [
+        {
+          "n": 1,
+          "field": "finding",
+          "line": null,
+          "severity": "minor",
+          "current": "In MapCoder (retrieval, planning, coding and debugging agents), ablation combinations that exclude the planning agent lowered Pass@1 by 16.7% on average (ChatGPT, HumanEval, full pipeline 80.0%; Sec 6.1, Table 6), and removing planning alone cost about 12.5-15%; with ChatGPT and GPT-4 the pipeline averaged 16.7 API calls and 21.25k tokens per problem over five benchmarks against 1 call and 0.64k tokens for direct prompting (Table 8).",
+          "problem": "'removing planning alone cost about 12.5-15%': in Table 6 removing planning alone cost 12.5%; the 15.0% row also removes the retrieval agent",
+          "fix": "In MapCoder (retrieval, planning, coding and debugging agents), ablation combinations that exclude the planning agent lowered Pass@1 by 16.7% on average (ChatGPT, HumanEval, full pipeline 80.0%; Sec 6.1, Table 6); removing planning alone cost 12.5% (80.0% to 70.0%), and 15.0% when retrieval was also removed; with ChatGPT and GPT-4 the pipeline averaged 16.7 API calls and 21.25k tokens per problem over five benchmarks against 1 call and 0.64k tokens for direct prompting (Table 8).",
+          "fix_kind": "replace_text",
+          "changes_counted": false
+        },
+        {
+          "n": 2,
+          "field": "locator",
+          "line": null,
+          "severity": "minor",
+          "current": "Sec 6.1, Table 6; Table 8 (p. 8)",
+          "problem": "Table 8 is on PDF p.9 (printed p.4920), not p.8",
+          "fix": "Sec 6.1, Table 6 (PDF p. 8, printed p. 4919); Table 8 (PDF p. 9, printed p. 4920)",
+          "fix_kind": "replace_locator",
+          "changes_counted": false
+        }
+      ],
+      "verdict": "minor",
+      "changes_counted": false
+    },
+    {
+      "reason": "C04-R2",
+      "work_key": "doi:10.1145/3672456",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2303.06689.pdf",
+      "sha256_expected": "75c03e2aaa0f837431890f270a86714ea018041992691d5e25846ef0a8998fd0",
+      "sha256_actual": "75c03e2aaa0f837431890f270a86714ea018041992691d5e25846ef0a8998fd0",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, 8 authors match; read file arXiv 2303.06689v5 (2025), record names it as the read copy of TOSEM 2024"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.7-8 (Sec 4.1, Table 1, Table 2)",
+        "note": ""
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "48.1%",
+          "found": true,
+          "page": "7",
+          "note": "Table 1 Direct"
+        },
+        {
+          "field": "finding",
+          "value": "60.3%",
+          "found": true,
+          "page": "7",
+          "note": "Table 1 Self-planning"
+        },
+        {
+          "field": "finding",
+          "value": "+25.4%",
+          "found": true,
+          "page": "7",
+          "note": "Table 1"
+        },
+        {
+          "field": "finding",
+          "value": "74.4%",
+          "found": true,
+          "page": "7",
+          "note": "Table 1 Ground-truth Planning"
+        },
+        {
+          "field": "finding",
+          "value": "+54.7%",
+          "found": true,
+          "page": "7",
+          "note": "Table 1"
+        },
+        {
+          "field": "limitations",
+          "value": "74.4%",
+          "found": true,
+          "page": "7",
+          "note": "Table 1"
+        }
+      ],
+      "quotes": [
+        {
+          "field": "limitations",
+          "text": "ground-truth",
+          "found": true,
+          "page": "6"
+        },
+        {
+          "field": "limitations",
+          "text": "a better plan helps more",
+          "found": false,
+          "page": ""
+        }
+      ],
+      "entailment": {
+        "result": "ok",
+        "note": "plan-to-implementation and ground-truth upper bound as stated; the second quotation in limitations quotes the record's own entailment, not the source"
+      },
+      "directness": {
+        "recorded": "indirect",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "ok",
+        "note": "code"
+      },
+      "manuscript": [
+        {
+          "line": 772,
+          "sentence": "- Yihong Dong, Xue Jiang, Zhi Jin and Ge Li (2024). Self-collaboration Code Generation via ChatGPT. ... doi:10.1145/3672459; arXiv:2304.07590.",
+          "verdict": "false_match",
+          "note": "Dong et al. 2024 (Self-collaboration); Jiang is second author there",
+          "fix": ""
+        }
+      ],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not in References"
+      },
+      "defects": [
+        {
+          "n": 1,
+          "field": "finding",
+          "line": null,
+          "severity": "minor",
+          "current": "With code-davinci-002, generating a concise plan first and then implementing step by step raised HumanEval Pass@1 from 48.1% (direct) to 60.3% (+25.4% relative); supplying a ground-truth plan raised it to 74.4% (+54.7%), with similar gains on HumanEval-X, MBPP and MBPP-ET.",
+          "problem": "'similar gains on HumanEval-X, MBPP and MBPP-ET': Table 1 covers HumanEval-ET, MBPP-sanitized and MBPP-ET, and MBPP gains (+11.8%, +11.2%) are about half the HumanEval gain; HumanEval-X is in Sec 4.4",
+          "fix": "With code-davinci-002, generating a concise plan first and then implementing step by step raised HumanEval Pass@1 from 48.1% (direct) to 60.3% (+25.4% relative); supplying a ground-truth plan raised it to 74.4% (+54.7%); self-planning gains were in the same direction but smaller on HumanEval-ET (+24.1%), MBPP-sanitized (+11.8%) and MBPP-ET (+11.2%) (Table 1), and on HumanEval-X (Sec 4.4, Table 5).",
+          "fix_kind": "replace_text",
+          "changes_counted": false
+        },
+        {
+          "n": 2,
+          "field": "limitations",
+          "line": null,
+          "severity": "minor",
+          "current": "Single model plans for itself (no separate roles); the 'ground-truth' plans are generated backwards from the reference code (Sec 4), so the 74.4% upper bound partly leaks the solution and 'a better plan helps more' carries that caveat; not budget-matched beyond prompting; plan-to-code handoff, not concurrent parts; not music.",
+          "problem": "ground-truth plan generation is described in Sec 3 (PDF p.6), not Sec 4",
+          "fix": "Single model plans for itself (no separate roles); the 'ground-truth' plans are generated backwards from the reference code (Sec 3), so the 74.4% upper bound partly leaks the solution and 'a better plan helps more' carries that caveat; not budget-matched beyond prompting; plan-to-code handoff, not concurrent parts; not music.",
+          "fix_kind": "replace_text",
+          "changes_counted": false
+        }
+      ],
+      "verdict": "minor",
+      "changes_counted": false
+    },
+    {
+      "reason": "C04-R2",
+      "work_key": "doi:10.1145/3643757",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2309.12499.pdf",
+      "sha256_expected": "1c66e59351ba27e22fb2c6aeaa3bf4f35681f198a9c3c106f910e4290505315e",
+      "sha256_actual": "1c66e59351ba27e22fb2c6aeaa3bf4f35681f198a9c3c106f910e4290505315e",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, 9 authors match; read file arXiv 2309.12499v1, record names it as the read copy of FSE 2024"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.1 (Abstract); PDF p.17-19 (Sec 5.1, Table 3); PDF p.25 (Sec 5.3)",
+        "note": ""
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "5 of 6",
+          "found": true,
+          "page": "1",
+          "note": "Abstract: 5/6 repositories; also p.4"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "baselines have the same contextual information without planning (Abstract, p.4)"
+      },
+      "directness": {
+        "recorded": "indirect",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "ok",
+        "note": "code"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not in References"
+      },
+      "defects": [],
+      "verdict": "ok",
+      "changes_counted": false
+    },
+    {
+      "reason": "C04-R2",
+      "work_key": "doi:10.1109/icra57147.2024.10610676",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2309.15943.pdf",
+      "sha256_expected": "16ceccc4e4f088d1764938253999b9481fd1dfb07478ed4b13b1e1b1aaa93adb",
+      "sha256_actual": "16ceccc4e4f088d1764938253999b9481fd1dfb07478ed4b13b1e1b1aaa93adb",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, 5 authors match; read file arXiv 2309.15943v2, record names it as the read copy of ICRA 2024"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.4 (Sec IV-C); PDF p.5 (Table I, Fig. 6)",
+        "note": ""
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "25.0 to 52.5%",
+          "found": true,
+          "page": "5",
+          "note": "Table I BoxNet1 DMAS, HMAS-1"
+        },
+        {
+          "field": "finding",
+          "value": "0 to 7.5%",
+          "found": true,
+          "page": "5",
+          "note": "Table I BoxNet2"
+        },
+        {
+          "field": "finding",
+          "value": "0 to 5.0%",
+          "found": true,
+          "page": "5",
+          "note": "Table I Warehouse"
+        },
+        {
+          "field": "finding",
+          "value": "52.5 to 67.5%",
+          "found": true,
+          "page": "5",
+          "note": "Table I BoxLift"
+        },
+        {
+          "field": "finding",
+          "value": "75.0",
+          "found": true,
+          "page": "5",
+          "note": "CMAS BoxNet1"
+        },
+        {
+          "field": "finding",
+          "value": "27.5",
+          "found": true,
+          "page": "5",
+          "note": "CMAS BoxNet2"
+        },
+        {
+          "field": "finding",
+          "value": "15.0",
+          "found": true,
+          "page": "5",
+          "note": "CMAS Warehouse"
+        },
+        {
+          "field": "finding",
+          "value": "90.0%",
+          "found": true,
+          "page": "5",
+          "note": "CMAS BoxLift"
+        },
+        {
+          "field": "limitations",
+          "value": "40 runs",
+          "found": true,
+          "page": "5",
+          "note": "Table I caption: 40 runs across 4 agent numbers per task"
+        }
+      ],
+      "quotes": [
+        {
+          "field": "finding",
+          "text": "Significantly",
+          "found": true,
+          "page": "4"
+        }
+      ],
+      "entailment": {
+        "result": "ok",
+        "note": "HMAS-1 primes dialogue with a central plan; below CMAS in all four tasks"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "ok",
+        "note": "robotics"
+      },
+      "manuscript": [
+        {
+          "line": 827,
+          "sentence": "- Chen Qian, Wei Liu, Hongzhang Liu, Nuo Chen, Yufan Dang, Jiahao Li, et al. (2024). ChatDev: Communicative Agents for Software Development. ...",
+          "verdict": "false_match",
+          "note": "Chen Qian (ChatDev) reference",
+          "fix": ""
+        },
+        {
+          "line": 838,
+          "sentence": "- Zhi Rui Tam, Cheng-Kuang Wu, Yi-Lin Tsai, Chieh-Yen Lin, Hung-yi Lee and Yun-Nung Chen (2024). Let Me Speak Freely? ...",
+          "verdict": "false_match",
+          "note": "Yun-Nung Chen in Tam et al. reference",
+          "fix": ""
+        }
+      ],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not in References"
+      },
+      "defects": [],
+      "verdict": "ok",
+      "changes_counted": false
+    },
+    {
+      "reason": "C04-R2",
+      "work_key": "arxiv:2610.06481",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2610.06481.pdf",
+      "sha256_expected": "5c9c3a5d5760d35e5963b18af493719a7bd4d98674f6816c508c1b0f77bb9934",
+      "sha256_actual": "5c9c3a5d5760d35e5963b18af493719a7bd4d98674f6816c508c1b0f77bb9934",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, 8 authors, arXiv 2610.06481v2 (2026) match"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.1-2 (Abstract, Sec 1); PDF p.7 (Sec 4.3, Sec 5.1); PDF p.8 (Table 1)",
+        "note": ""
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "15",
+          "found": true,
+          "page": "7",
+          "note": "15 model-benchmark settings"
+        },
+        {
+          "field": "finding",
+          "value": "0.471",
+          "found": true,
+          "page": "7",
+          "note": "Sec 5.1"
+        },
+        {
+          "field": "finding",
+          "value": "0.521",
+          "found": true,
+          "page": "7",
+          "note": "Sec 5.1"
+        },
+        {
+          "field": "finding",
+          "value": "+10.6%",
+          "found": true,
+          "page": "7",
+          "note": "Sec 5.1"
+        },
+        {
+          "field": "finding",
+          "value": "46%",
+          "found": true,
+          "page": "7",
+          "note": "Sec 5.1"
+        },
+        {
+          "field": "entailment",
+          "value": "+28.2%",
+          "found": true,
+          "page": "7",
+          "note": "over Team-Freedom"
+        },
+        {
+          "field": "entailment",
+          "value": "0.471",
+          "found": true,
+          "page": "7",
+          "note": ""
+        },
+        {
+          "field": "entailment",
+          "value": "0.521",
+          "found": true,
+          "page": "7",
+          "note": ""
+        },
+        {
+          "field": "entailment",
+          "value": "+10.6%",
+          "found": true,
+          "page": "7",
+          "note": ""
+        },
+        {
+          "field": "entailment",
+          "value": "46%",
+          "found": true,
+          "page": "7",
+          "note": ""
+        },
+        {
+          "field": "limitations",
+          "value": "97%",
+          "found": true,
+          "page": "7",
+          "note": "Single ends on its own"
+        },
+        {
+          "field": "counterevidence",
+          "value": "+10.6%",
+          "found": true,
+          "page": "7",
+          "note": ""
+        },
+        {
+          "field": "counterevidence",
+          "value": "46%",
+          "found": true,
+          "page": "7",
+          "note": ""
+        },
+        {
+          "field": "counterevidence",
+          "value": "97%",
+          "found": true,
+          "page": "7",
+          "note": ""
+        },
+        {
+          "field": "counterevidence",
+          "value": "0.480",
+          "found": true,
+          "page": "7",
+          "note": "implied: 0.521/1.085, stated as implied"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "Sec 4.3: same leader-worker scaffold and module plan; Single runs the same planning step"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "ok",
+        "note": "code"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not in References"
+      },
+      "defects": [
+        {
+          "n": 1,
+          "field": "finding",
+          "line": null,
+          "severity": "minor",
+          "current": "Across Doc2Repo, NL2Repo and CodeProjectEval (15 model-benchmark settings), agent teams sharing findings and interface agreements as free-form messages scored below a single agent on average, while AECP, whose harness supplies findings and screens implementations against recorded interface commitments, raised the score from 0.471 (Single) to 0.521 (+10.6%) at 46% more tokens on average (Abstract; Sec 5).",
+          "problem": "'free-form teams scored below a single agent on average' is a derivation (0.521/1.282 = about 0.41 < 0.471), not a stated number; derivation not given",
+          "fix": "Across Doc2Repo, NL2Repo and CodeProjectEval (15 model-benchmark settings), agent teams sharing findings and interface agreements as free-form messages scored below a single agent on average (about 0.41, implied by AECP's 0.521 being 28.2% above Team-Freedom, against 0.471 for Single), while AECP, whose harness supplies findings and screens implementations against recorded interface commitments, raised the score from 0.471 (Single) to 0.521 (+10.6%) at 46% more tokens on average (Abstract; Sec 5).",
+          "fix_kind": "replace_text",
+          "changes_counted": false
+        }
+      ],
+      "verdict": "minor",
+      "changes_counted": false
+    },
+    {
+      "reason": "C04-R3",
+      "work_key": "arxiv:2306.09896",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2306.09896.pdf",
+      "sha256_expected": "bbf89da95d94dd6ad9f1de2e05a48e0579d1b9f60042083c1949561485b71c7f",
+      "sha256_actual": "bbf89da95d94dd6ad9f1de2e05a48e0579d1b9f60042083c1949561485b71c7f",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, 5 authors, ICLR 2024 header (arXiv v5) match"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.2 (Sec 1 contributions); PDF p.7-8 (Fig. 5, Sec 4.2)",
+        "note": "33.3% to 52.6% stated in the contributions (p.2) and Table 1 (p.8)"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "33.3%",
+          "found": true,
+          "page": "2",
+          "note": "contributions; Table 1 p.8 33.30%"
+        },
+        {
+          "field": "finding",
+          "value": "52.6%",
+          "found": true,
+          "page": "2",
+          "note": "contributions; Table 1 p.8 52.60%"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "Fig. 1 (p.2): feedback is written from unit-test error messages"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "ok",
+        "note": "code"
+      },
+      "manuscript": [
+        {
+          "line": 1080,
+          "sentence": "A separate critic exposes errors mainly when it brings information or capability the generator lacks (Olausson et al. 2024; Stechly et al. 2025).",
+          "verdict": "ok",
+          "note": "stronger feedback model (capability the generator lacks), Sec 4.2",
+          "fix": ""
+        }
+      ],
+      "not_cited": false,
+      "reference_entry": {
+        "line": 815,
+        "result": "ok",
+        "note": ""
+      },
+      "defects": [],
+      "verdict": "ok",
+      "changes_counted": false
+    },
+    {
+      "reason": "C04-R3",
+      "work_key": "arxiv:2402.08115",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2402.08115.pdf",
+      "sha256_expected": "90544a98c961a4c94414d58f8cd39be6f166974e14332abadbdf6a0b41b8e9c4",
+      "sha256_actual": "90544a98c961a4c94414d58f8cd39be6f166974e14332abadbdf6a0b41b8e9c4",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, 3 authors match; read file arXiv 2402.08115v2 (Aug 2024), record names ICLR 2025 as venue"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.1-2 (Sec 1); PDF p.6-8 (Sec 5, Table 1 p.7, Fig. 2 p.7, Table 2 p.8)",
+        "note": ""
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "16%",
+          "found": true,
+          "page": "7",
+          "note": "Table 1 graph colouring S.P."
+        },
+        {
+          "field": "finding",
+          "value": "2%",
+          "found": true,
+          "page": "7",
+          "note": "Table 1 LLM+LLM"
+        },
+        {
+          "field": "finding",
+          "value": "34-44%",
+          "found": true,
+          "page": "7",
+          "note": "Table 1 LLM+Sound 38/37/34 and Sampling 40/44"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "Table 1: sound verifier raises accuracy in all domains; LLM+LLM falls in three domains"
+      },
+      "directness": {
+        "recorded": "indirect",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "ok",
+        "note": "reasoning and planning puzzles"
+      },
+      "manuscript": [
+        {
+          "line": 1081,
+          "sentence": "A separate critic exposes errors mainly when it brings information or capability the generator lacks (Olausson et al. 2024; Stechly et al. 2025).",
+          "verdict": "ok",
+          "note": "sentence spans lines 1080-1081; sound verifier brings information the generator lacks",
+          "fix": ""
+        }
+      ],
+      "not_cited": false,
+      "reference_entry": {
+        "line": 836,
+        "result": "ok",
+        "note": ""
+      },
+      "defects": [
+        {
+          "n": 1,
+          "field": "finding",
+          "line": null,
+          "severity": "minor",
+          "current": "With GPT-4 critiquing its own answers, accuracy collapsed (e.g. graph colouring 16% to 2%), largely because the LLM verifier rejected correct answers; with a sound external verifier in the loop accuracy rose in all domains (e.g. graph colouring 34-44% across feedback and resampling conditions).",
+          "problem": "'accuracy collapsed' omits that LLM self-critique raised Blocksworld from 40% to 55% (Table 1); collapse holds for three of four domains",
+          "fix": "With GPT-4 critiquing its own answers, accuracy fell in three of four domains (e.g. graph colouring 16% to 2%), largely because the LLM verifier rejected correct answers, and rose only modestly in Blocksworld (40% to 55%); with a sound external verifier in the loop accuracy rose in all domains (e.g. graph colouring 34-44% across feedback and resampling conditions).",
+          "fix_kind": "replace_text",
+          "changes_counted": false
+        },
+        {
+          "n": 2,
+          "field": "limitations",
+          "line": null,
+          "severity": "minor",
+          "current": "Not symbolic music; transfer to MIDI multitrack planning is by analogy only. Preprint (venue not verified). The verifier is a sound program, not another agent, and the authors find the critique content matters little: re-prompting with the verifier alone keeps most of the gain.",
+          "problem": "'Preprint (venue not verified)' contradicts the record's venue (ICLR 2025, verified) and version 'published'",
+          "fix": "Not symbolic music; transfer to MIDI multitrack planning is by analogy only. Published at ICLR 2025; the read copy is arXiv v2. The verifier is a sound program, not another agent, and the authors find the critique content matters little: re-prompting with the verifier alone keeps most of the gain.",
+          "fix_kind": "replace_text",
+          "changes_counted": false
+        }
+      ],
+      "verdict": "minor",
+      "changes_counted": false
+    },
+    {
+      "reason": "C04-R3",
+      "work_key": "arxiv:2407.00215",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2407.00215.pdf",
+      "sha256_expected": "dc44559c2d7c01c6500541c9909aaa28d2cea549d91b1be105b141e1464b258c",
+      "sha256_actual": "dc44559c2d7c01c6500541c9909aaa28d2cea549d91b1be105b141e1464b258c",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, 6 authors, arXiv v1 2024 match"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.2 (Sec 1, Fig. 1); PDF p.8 (Sec 3.4)",
+        "note": ""
+      },
+      "numbers": [],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "Fig. 1b: ChatGPT and CriticGPT catch more inserted bugs than contractors; Sec 1: human+critic teams fewer hallucinations than models"
+      },
+      "directness": {
+        "recorded": "indirect",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "ok",
+        "note": "code"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not in References"
+      },
+      "defects": [],
+      "verdict": "ok",
+      "changes_counted": false
+    },
+    {
+      "reason": "C04-R3",
+      "work_key": "arxiv:2206.05802",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2206.05802.pdf",
+      "sha256_expected": "8c63b209f0e1b4c7f5b53ef652b7112dec4a80d9423bd417261d789155dac64d",
+      "sha256_actual": "8c63b209f0e1b4c7f5b53ef652b7112dec4a80d9423bd417261d789155dac64d",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, 7 authors, arXiv v2 2022 match"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.2 (Sec 1.2 contribution 1, Fig. 1); PDF p.8 (assistance findings); PDF p.3 and p.16-17 (Sec 5)",
+        "note": "the paper's own contributions list points to Section 3.4; the findings sit under heading 3.3 on the same page p.8"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "50%",
+          "found": true,
+          "page": "2",
+          "note": "contribution (1): about 50% more critiques"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "Sec 5.3: positive GC gaps; contribution (3) self-refinement helps large models"
+      },
+      "directness": {
+        "recorded": "indirect",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "ok",
+        "note": "summarization"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not in References"
+      },
+      "defects": [],
+      "verdict": "ok",
+      "changes_counted": false
+    },
+    {
+      "reason": "C04-R4",
+      "work_key": "arxiv:2610.07261",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2610.07261.pdf",
+      "sha256_expected": "7b36a70e989d96879e41c89f4cdf84f44aaa59ad56c7e0f16b2b38c47dc421bc",
+      "sha256_actual": "7b36a70e989d96879e41c89f4cdf84f44aaa59ad56c7e0f16b2b38c47dc421bc",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, single author, arXiv v1 5 Oct 2026 match"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.5 (Sec 5); PDF p.6 (Sec 6.1, Table 2, Fig. 2); PDF p.7 (Sec 6.2, Table 3); PDF p.9 (Sec 9)",
+        "note": ""
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "1/9",
+          "found": true,
+          "page": "6",
+          "note": "Table 2 C0"
+        },
+        {
+          "field": "finding",
+          "value": "4/9",
+          "found": true,
+          "page": "6",
+          "note": "Table 2 C1-DETECT"
+        },
+        {
+          "field": "finding",
+          "value": "9/9",
+          "found": true,
+          "page": "6",
+          "note": "Table 2 C1-PLAN"
+        },
+        {
+          "field": "finding",
+          "value": "13",
+          "found": true,
+          "page": "6",
+          "note": "merge conflicts C0"
+        },
+        {
+          "field": "finding",
+          "value": "12",
+          "found": true,
+          "page": "6",
+          "note": "merge conflicts C1-DETECT"
+        },
+        {
+          "field": "finding",
+          "value": "0",
+          "found": true,
+          "page": "6",
+          "note": "merge conflicts C1-PLAN; live baselines 0.00"
+        },
+        {
+          "field": "finding",
+          "value": "1.0",
+          "found": true,
+          "page": "7",
+          "note": "Table 3 Opus 4.8"
+        },
+        {
+          "field": "finding",
+          "value": "K=15",
+          "found": true,
+          "page": "7",
+          "note": "Table 3"
+        },
+        {
+          "field": "finding",
+          "value": "K=5",
+          "found": true,
+          "page": "7",
+          "note": "Table 3 Codex and Haiku"
+        },
+        {
+          "field": "finding",
+          "value": "0.6",
+          "found": true,
+          "page": "7",
+          "note": "Table 3 Haiku 4.5"
+        },
+        {
+          "field": "limitations",
+          "value": "K=5-15",
+          "found": true,
+          "page": "5",
+          "note": "Sec 5 states K = 3-15 seeds per cell; contract cells 5-15"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "three-arm comparison as stated"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "ok",
+        "note": "record null; code"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not in References"
+      },
+      "defects": [
+        {
+          "n": 1,
+          "field": "limitations",
+          "line": null,
+          "severity": "minor",
+          "current": "Single-author industry preprint, not peer reviewed; scenarios hand-constructed; scopes hand-seeded rather than inferred; live cells small (K=5-15); the plan arm bundles timing, information specificity, scope assignment and merge order, so scheduling is not isolated (Sec 9). Code, not music. The arXiv API metadata check was rate-limited (HTTP 429); identity taken from the PDF header and OpenAlex.",
+          "problem": "'live cells small (K=5-15)': Sec 5 gives K = 3-15 seeds per cell (fan-out cells K=3); not in a manuscript sentence",
+          "fix": "Single-author industry preprint, not peer reviewed; scenarios hand-constructed; scopes hand-seeded rather than inferred; live cells small (K=3-15 seeds per cell; the contract-migration cells K=5-15); the plan arm bundles timing, information specificity, scope assignment and merge order, so scheduling is not isolated (Sec 9). Code, not music. The arXiv API metadata check was rate-limited (HTTP 429); identity taken from the PDF header and OpenAlex.",
+          "fix_kind": "replace_text",
+          "changes_counted": false
+        }
+      ],
+      "verdict": "minor",
+      "changes_counted": false
+    },
+    {
+      "reason": "C04-R4",
+      "work_key": "doi:10.1109/tse.2013.28",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/brun2013-tse-conflicts.pdf",
+      "sha256_expected": "53fbe6e80274d2fb388bce46b6928e5cbffcaf91b4d469d9be90f05ffe955e7a",
+      "sha256_actual": "53fbe6e80274d2fb388bce46b6928e5cbffcaf91b4d469d9be90f05ffe955e7a",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, 4 authors, IEEE TSE 39(10) pp. 1358-1375 (2013) match"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.4 (printed p.1361: Sec 4.1, Fig. 4); PDF p.5 (printed p.1362: Sec 4.2-4.3, Figs. 5-6)",
+        "note": ""
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "16%",
+          "found": true,
+          "page": "5",
+          "note": "Sec 4.2: 16 percent of merges textual conflict"
+        },
+        {
+          "field": "finding",
+          "value": "3.2 days",
+          "found": true,
+          "page": "5",
+          "note": "Sec 4.3"
+        },
+        {
+          "field": "finding",
+          "value": "18.3",
+          "found": true,
+          "page": "5",
+          "note": "Sec 4.3 changesets"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "33 percent of 399 clean merges in three projects led to build or test conflicts (p.5)"
+      },
+      "directness": {
+        "recorded": "indirect",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "ok",
+        "note": "record null; software"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not in References"
+      },
+      "defects": [],
+      "verdict": "ok",
+      "changes_counted": false
+    },
+    {
+      "reason": "C04-R4",
+      "work_key": "arxiv:2601.13295",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2601.13295.pdf",
+      "sha256_expected": "70e02f3c03e3ec9c53e0a6655c7a339ada460b76448b0078a4856ba278c4fb6c",
+      "sha256_actual": "70e02f3c03e3ec9c53e0a6655c7a339ada460b76448b0078a4856ba278c4fb6c",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, 11 authors, arXiv 2601.13295 (2026) match"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.8 (Sec 5, Fig. 5a-c); PDF p.9 (Communication reduces merge conflicts; Spatial vs. semantic coordination)",
+        "note": ""
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "29.4%",
+          "found": true,
+          "page": "9",
+          "note": ""
+        },
+        {
+          "field": "finding",
+          "value": "51.5%",
+          "found": true,
+          "page": "9",
+          "note": ""
+        },
+        {
+          "field": "finding",
+          "value": "7 of 8",
+          "found": true,
+          "page": "9",
+          "note": "difficulty buckets"
+        },
+        {
+          "field": "counterevidence",
+          "value": "30%",
+          "found": true,
+          "page": "1",
+          "note": "Abstract: about 30% lower success; Sec 4 p.7"
+        }
+      ],
+      "quotes": [
+        {
+          "field": "finding",
+          "text": "no comm",
+          "found": true,
+          "page": "8"
+        }
+      ],
+      "entailment": {
+        "result": "ok",
+        "note": "Sec 5: communication reduced conflicts for four models, success difference not significant; spatial vs semantic"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "ok",
+        "note": "code"
+      },
+      "manuscript": [
+        {
+          "line": 123,
+          "sentence": "At matched budgets or workloads, separate specialised agents gained only conditionally, with parity or loss in most comparisons (Khatua et al. 2026).",
+          "verdict": "major",
+          "note": "CooperBench reports Coop below Solo for every model at the same workload (Sec 4, Fig. 4) and no gain; 'gained only conditionally' and 'specialised agents' are not in the cited source (the conditional-gain sources are uncounted and uncited, appendix line 2290)",
+          "fix": "At the same workload, two coding agents that split the work between them succeeded less often than one agent doing all of it, for every model tested (Khatua et al. 2026)."
+        },
+        {
+          "line": 1078,
+          "sentence": "At matched budgets or workloads, separate specialised agents gained only conditionally, with parity or loss in most comparisons (Khatua et al. 2026).",
+          "verdict": "major",
+          "note": "same sentence as line 123",
+          "fix": "At the same workload, two coding agents that split the work between them succeeded less often than one agent doing all of it, for every model tested (Khatua et al. 2026)."
+        },
+        {
+          "line": 2290,
+          "sentence": "- 2.2 Roles and multiple agents: bib: Khatua2026cooperbench (counted link C04-R4). Tran and Kiela (arxiv:2604.02460) and OneFlow (arxiv:2601.12307) are lit/C04.json C04-R1 contrary entries, not counted links, so uncited (RP-002 T060d).",
+          "verdict": "ok",
+          "note": "bib note only",
+          "fix": ""
+        }
+      ],
+      "not_cited": false,
+      "reference_entry": {
+        "line": 798,
+        "result": "ok",
+        "note": ""
+      },
+      "defects": [
+        {
+          "n": 1,
+          "field": "manuscript",
+          "line": 123,
+          "severity": "major",
+          "current": "At matched budgets or workloads, separate specialised agents gained only conditionally, with parity or loss in most comparisons (Khatua et al. 2026).",
+          "problem": "attributes conditional gains of specialised agents to Khatua et al. 2026; CooperBench shows two feature-split agents below one agent for every model at the same workload and reports no gain",
+          "fix": "At the same workload, two coding agents that split the work between them succeeded less often than one agent doing all of it, for every model tested (Khatua et al. 2026).",
+          "fix_kind": "replace_text",
+          "changes_counted": false
+        },
+        {
+          "n": 2,
+          "field": "manuscript",
+          "line": 1078,
+          "severity": "major",
+          "current": "At matched budgets or workloads, separate specialised agents gained only conditionally, with parity or loss in most comparisons (Khatua et al. 2026).",
+          "problem": "same sentence repeated in Appendix D.2 with the same unsupported attribution",
+          "fix": "At the same workload, two coding agents that split the work between them succeeded less often than one agent doing all of it, for every model tested (Khatua et al. 2026).",
+          "fix_kind": "replace_text",
+          "changes_counted": false
+        }
+      ],
+      "verdict": "major",
+      "changes_counted": false
+    }
+  ],
+  "totals": {
+    "links": 22,
+    "ok": 15,
+    "minor": 6,
+    "major": 1,
+    "hash_failed": 0,
+    "changes_counted": 0,
+    "manuscript_checks": 28,
+    "manuscript_non_ok": 2
+  },
+  "engineering_opportunities": [
+    {
+      "title": "Declare per-role track and bar scopes before parallel role edits",
+      "sources": [
+        {
+          "work_key": "arxiv:2601.13295",
+          "locator": "Sec 5, Fig. 5b (PDF p.8-9)"
+        },
+        {
+          "work_key": "arxiv:2610.07261",
+          "locator": "Sec 6.1, Table 2 (PDF p.6)"
+        }
+      ],
+      "gap": "current code: not checked",
+      "proposal": "Have each role declare the tracks and bar ranges it will touch in its first step and refuse overlapping proposals before generation, logging conflicts avoided."
+    },
+    {
+      "title": "Harness-checked interface commitments between roles",
+      "sources": [
+        {
+          "work_key": "arxiv:2610.06481",
+          "locator": "Sec 4.3, Sec 5.1 (PDF p.7)"
+        }
+      ],
+      "gap": "current code: not checked",
+      "proposal": "Record cross-role commitments (key, form map, chord grid) as structured artifacts and have the workspace screen each role proposal against them instead of relying on free-text messages."
+    },
+    {
+      "title": "Gate critic feedback on a deterministic verifier",
+      "sources": [
+        {
+          "work_key": "arxiv:2402.08115",
+          "locator": "Sec 5, Table 1 (PDF p.7)"
+        },
+        {
+          "work_key": "arxiv:2306.09896",
+          "locator": "Sec 4.2, Fig. 5 (PDF p.7-8)"
+        }
+      ],
+      "gap": "current code: not checked",
+      "proposal": "Feed the critic role the deterministic analyzer findings and accept a critique-driven revision only when the analyzer confirms the flagged issue."
+    }
+  ]
+}

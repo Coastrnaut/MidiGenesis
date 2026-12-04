@@ -23,18 +23,19 @@
      "access": "full_text",
      "locator": "Sec 1.1 (Fig. 4 discussion, p. 4-5); Sec 1.2 finding 22",
      "finding": "Before HELM models were on average evaluated on 17.9% of its core scenarios; evaluating all on the same scenarios under standardized prompting conditions (96.0%) enabled head-to-head comparison, and all models were sensitive to prompt formatting and in-context examples.",
-     "entailment": "Shared task specifications are a precondition for comparing providers.",
+     "entailment": "Shared scenarios and standardized prompting enable direct head-to-head comparison of models from different providers, which models evaluated on non-overlapping scenarios do not allow.",
      "context": "30 language models across 42 scenarios.",
      "limitations": "Few-shot prompting, not agentic tool use.",
      "directness": "direct",
      "counterevidence": "none found",
      "cache_sha256": "30970bda8958a1a8adf6a0a82feef9728331840288b7d2b49368bac87fd25f18",
-     "lead_fix": "directness per C11 rule (round-3 review)"
+     "lead_fix": "directness per C11 rule (round-3 review)",
+     "music_domain": false
     },
     {
      "work_key": "arxiv:2405.14782",
      "title": "Lessons from the Trenches on Reproducible Evaluation of Language Models",
-     "authors": "Stella Biderman; Hailey Schoelkopf; Lintang Sutawika; Leo Gao; Jonathan Tow; Baber Abbasi; Alham Fikri Aji; Pawan Sasanka Ammanamanchi; Sidney Black; Jordan Clive; Anthony DiPofi; Julen Etxaniz; Benjamin Fattori; Jessica Zosa Forde; Charles Foster; Jeffrey Hsu; Mimansa Jaiswal; Wilson Y. Lee; Haonan Li; Charles Lovering; Niklas Muennighoff; Ellie Pavlick; Jason Phang; Aviya Skowron; Samson Tan; Xiangru Tang; Kevin A. Wang; Genta Indra Winata; François Yvon; Andy Zou",
+     "authors": "Stella Biderman; Hailey Schoelkopf; Lintang Sutawika; Baber Abbasi; Jessica Zosa Forde; Leo Gao; Jonathan Tow; Alham Fikri Aji; Pawan Sasanka Ammanamanchi; Sidney Black; Jordan Clive; Anthony DiPofi; Julen Etxaniz; Benjamin Fattori; Charles Foster; Jeffrey Hsu; Mimansa Jaiswal; Wilson Y. Lee; Haonan Li; Charles Lovering; Niklas Muennighoff; Ellie Pavlick; Jason Phang; Aviya Skowron; Samson Tan; Xiangru Tang; Kevin A. Wang; Genta Indra Winata; François Yvon; Andy Zou",
      "year": 2024,
      "venue": "arXiv preprint (v3, 31 May 2026)",
      "doi": "",
@@ -54,7 +55,8 @@
      "revision": 2,
      "change": "reordering claim attributed as a secondary report (reviewer)",
      "directness_worker": "direct",
-     "lead_fix": "directness per C11 rule (round-3 review)"
+     "lead_fix": "directness per C11 rule (round-3 review)",
+     "music_domain": false
     },
     {
      "work_key": "arxiv:2407.01502",
@@ -79,7 +81,8 @@
      "revision": 2,
      "change": "phrased as a risk; version caveat added (reviewer); round 4: cited as \"Kapoor et al. 2024\" to separate it from HAL (Kapoor et al. 2026)",
      "review_verdict": "partial",
-     "lead_fix": "directness per C11 rule (round-3 review)"
+     "lead_fix": "directness per C11 rule (round-3 review)",
+     "music_domain": false
     },
     {
      "work_key": "doi:10.18653/v1/2025.findings-naacl.282",
@@ -112,16 +115,16 @@
     {
      "work_key": "arxiv:2510.11977",
      "title": "Holistic Agent Leaderboard: The Missing Infrastructure for AI Agent Evaluation",
-     "authors": "Sayash Kapoor; Benedikt Stroebl; Peter Kirgis; Nitya Nadgir; Zachary S. Siegel; Wei, Boyi; Tianci Xue; Chen, Ziru; Chen, Felix; Saiteja Utpala; Franck Ndzomga; Dheeraj Oruganty; Sophie Luskin; K. Liu; Yu, Botao; Amit Arora; Dongyoon Hahm; Harsh Trivedi; Huan Sun; Lee, Juyong; Tengjun Jin; Yifan Mai; Zhou, Yifei; Yuxuan Zhu; Rishi Bommasani; Daniel D. Kang; Dawn Song; Peter Henderson; Yu Su; Percy Liang; Arvind Narayanan",
+     "authors": "Sayash Kapoor; Benedikt Stroebl; Peter Kirgis; Nitya Nadgir; Zachary S. Siegel; Wei, Boyi; Tianci Xue; Chen, Ziru; Chen, Felix; Saiteja Utpala; Franck Ndzomga; Dheeraj Oruganty; Sophie Luskin; Kangheng Liu; Yu, Botao; Amit Arora; Dongyoon Hahm; Harsh Trivedi; Huan Sun; Lee, Juyong; Tengjun Jin; Yifan Mai; Zhou, Yifei; Yuxuan Zhu; Rishi Bommasani; Daniel D. Kang; Dawn Song; Peter Henderson; Yu Su; Percy Liang; Arvind Narayanan",
      "year": 2026,
-     "venue": "International Conference on Learning Representations (ICLR 2026)",
+     "venue": "International Conference on Learning Representations (ICLR 2026); arXiv v1 (13 Oct 2025) read",
      "doi": "10.48550/arXiv.2510.11977",
      "arxiv": "2510.11977",
      "openalex": "W4415257516",
      "url": "https://arxiv.org/pdf/2510.11977",
      "version": "published",
      "access": "full_text",
-     "locator": "Sec 1; Sec 4.1 findings 4-7, Fig. 2-3 (pp. 7-8); App. A3 hurdles 8-9 (p. 21)",
+     "locator": "Sec 1; Sec 4.1 findings 4-7 (pp. 7-8), Fig. 2 (p. 7), Fig. 3 (p. 6); App. A3 hurdles 8-9 (p. 21)",
      "finding": "A standardized harness ran 21,730 agent rollouts (9 models, 9 benchmarks). With the same model, task-specific scaffolds beat the generalist scaffold in 9 of 12 runs on CORE-Bench Hard and 11 of 12 on SWE-bench Verified Mini (finding 7), while the generalist scaffold cost less in 20 of 24 comparisons, so the scaffold effect is a cost-accuracy trade-off; higher reasoning effort gave equal or lower accuracy in 21 of 36 comparisons (finding 5); token-based and dollar-based Pareto frontiers ranked models differently (finding 4). Its practical hurdles add that providers define reasoning-effort levels differently and expose the same feature through incompatible parameters, so equal compute across providers cannot be ensured.",
      "entailment": "Implementation choices outside the model (scaffold, effort setting, cost accounting) change scores and rankings, which a common task contract and evaluation code are meant to hold fixed.",
      "context": "Agent benchmarks in coding, web navigation, science and customer service; Princeton-led, about 40,000 USD of runs.",
@@ -335,7 +338,8 @@
      "counterevidence": "none found",
      "cache_sha256": "0c540f59b5a143f2f18de79ede30ae16b109d13698a824316bda4190ca3aa50e",
      "lead_fix": "directness per C11 rule (round-3 review)",
-     "change": "red team RP-148: declared-versus-empirical coverage half added (cherry_picking finding); read Definitions 5.1-5.2 and Sec 5.2 myself; round 5: \"primarily\" per the paper; open-vs-closed scope added"
+     "change": "red team RP-148: declared-versus-empirical coverage half added (cherry_picking finding); read Definitions 5.1-5.2 and Sec 5.2 myself; round 5: \"primarily\" per the paper; open-vs-closed scope added",
+     "music_domain": false
     },
     {
      "work_key": "arxiv:2604.02460",
@@ -358,14 +362,15 @@
      "counterevidence": "none found",
      "cache_sha256": "75753e5c9cbbd0f35a805d7aa998c3712525ee72d64d6c64da3ba5dcf288e993",
      "revision": 2,
-     "change": "softened per reviewer: \"guide rather than a cap\" is quoted provider documentation, and the 4.7x ratio compares reported tokens with summarised visible text"
+     "change": "softened per reviewer: \"guide rather than a cap\" is quoted provider documentation, and the 4.7x ratio compares reported tokens with summarised visible text",
+     "music_domain": false
     },
     {
      "work_key": "doi:10.1162/99608f92.5317da47",
      "title": "How is ChatGPT's behavior changing over time?",
      "authors": "Lingjiao Chen; Matei Zaharia; James Zou",
      "year": 2024,
-     "venue": "Harvard Data Science Review 6(2) (2024)",
+     "venue": "Harvard Data Science Review 6(2) (2024); arXiv v3 (31 Oct 2023) read",
      "doi": "10.1162/99608f92.5317da47",
      "arxiv": "2307.09009",
      "openalex": "W4392681182",
@@ -383,7 +388,8 @@
      "revision": 2,
      "change": "volume/issue added and figure stated exactly (reviewer); red team RP-148: one reading shared with C11-R4 (a served-behaviour change; R4 reports its format part both separately and inside model results)",
      "directness_worker": "indirect",
-     "lead_fix": "directness per C11 rule (round-3 review)"
+     "lead_fix": "directness per C11 rule (round-3 review)",
+     "music_domain": false
     },
     {
      "work_key": "arxiv:2410.20247",
@@ -397,13 +403,13 @@
      "url": "https://arxiv.org/abs/2410.20247",
      "version": "published",
      "access": "full_text",
-     "locator": "Abstract and Sec 1 (pp. 1-2); Sec 5 \"Auditing Inference API Providers\" (pp. 7-8), footnote 7",
+     "locator": "Abstract and Sec 1 (pp. 1-2); Sec 5 \"Auditing Inference API Providers\" (pp. 8-9), footnote 7 (p. 8), Table 1 (p. 9)",
      "finding": "Auditing nine commercial providers that serve four Llama models, a two-sample test flagged 11 of 31 endpoints as serving output distributions different from Meta's reference weights; only two providers disclosed distribution-altering optimizations (quantization, semantic caching).",
      "entailment": "Shows that a model name declared by a provider does not guarantee the behaviour actually served, so capabilities must be checked per provider and model version rather than assumed from the declaration.",
      "context": "Llama-3/3.1 8B-405B endpoints from nine API providers, Summer 2024; MMD tests with a string kernel.",
      "limitations": "Tests output distributions, not structured-output or budget features; one model family; snapshot in time.",
      "directness": "direct",
-     "counterevidence": "Distributional distance correlated only moderately with HumanEval accuracy differences (R2 about 0.39) and was sometimes high where accuracy barely differed (Sec 5, Fig. 4 right, p. 8), so a detected difference need not matter for a given task.",
+     "counterevidence": "Distributional distance correlated only moderately with HumanEval accuracy differences (R2 about 0.39) and was sometimes high where accuracy barely differed (Sec 5, Fig. 4 right, p. 9), so a detected difference need not matter for a given task.",
      "cache_sha256": "07aa991f780630045e3f44104f3f63fbc496c4abb431c0c2ca9c7bca3746e98d",
      "cache_file": "out/paper-cache/arxiv-2410.20247.pdf",
      "source_url": "https://arxiv.org/pdf/2410.20247",
@@ -425,7 +431,7 @@
      "url": "https://arxiv.org/pdf/2610.33949",
      "version": "preprint",
      "access": "full_text",
-     "locator": "Sec 3.2 (models and sampling, p. 6-7); Sec 4.1, Table 2 (p. 9)",
+     "locator": "Sec 3.2 (models and sampling, p. 6-7); Sec 4.1 (p. 9), Table 2 (p. 10)",
      "finding": "Nine OpenAI and Anthropic models (gpt-4o, gpt-4o-mini, gpt-5.6-luna, gpt-5.6-sol, gpt-5.6-terra, claude-haiku-4-5-20251001, claude-sonnet-4-6, claude-sonnet-5, claude-opus-4-8) called through the vendors' APIs in August 2026: the GPT-5.6 family, Sonnet 5 and Opus 4.8 rejected the temperature parameter and ran at provider defaults, only the Haiku request named a dated snapshot and most endpoints returned the requested alias, and per-model schema-validation failure rates at the medium tier ranged from 3.5% to 66.1% with different dominant failure categories; the author notes these per-model figures are not matched in sampling or collection and does not attribute the differences to model capability alone.",
      "entailment": "Shows that request parameters and structured-output behaviour differ per provider and model alias, so capabilities must be checked per provider and model version rather than assumed.",
      "context": "Prompt-enforced Pydantic schemas on HotpotQA and FinanceBench questions; 3,997 generation attempts, August 2026.",
@@ -683,8 +689,8 @@
      "version": "published",
      "access": "full_text",
      "locator": "Sec 1; Sec 4, Table 3, Fig. 5 discussion",
-     "finding": "API prices differed by up to two orders of magnitude and cost rankings changed by dataset because of different input/output pricing; a cascade matched GPT-4 accuracy with 50-98% lower cost.",
-     "entailment": "Only recorded per-query cost exposes these tradeoffs between providers.",
+     "finding": "API prices differed by up to two orders of magnitude and cost rankings changed by dataset because of different input/output pricing; a cascade matched the best individual LLM (GPT-4 on two of three datasets, GPT-3 on COQA) with 50-98% lower cost.",
+     "entailment": "Recorded per-query cost exposes these trade-offs between providers.",
      "context": "12 LLM APIs from 5 providers on classification/QA datasets.",
      "limitations": "Not symbolic music; transfer to MIDI multitrack planning is by analogy only. Full text read is arXiv v1; the TMLR version cited by OpenAlex was not read and may renumber tables.",
      "directness": "direct",
@@ -692,7 +698,8 @@
      "cache_sha256": "035ae8b90333dad8b7817fc8f55e7c4cbca435368c5c1a4dbf7bba9e5db87473",
      "revision": 2,
      "change": "version caveat added (reviewer); red team RP-148: entails that cost must be recorded alongside quality, not that per-call records are what exposes it",
-     "lead_fix": "directness per C11 rule (round-3 review)"
+     "lead_fix": "directness per C11 rule (round-3 review)",
+     "music_domain": false
     },
     {
      "work_key": "arxiv:2407.01502",
@@ -716,14 +723,15 @@
      "cache_sha256": "1681013e0421f9d193ca5bb556b566f50d1e5eaa43d7a9700a31ca3dd0e2ff7a",
      "revision": 2,
      "change": "version caveat added (reviewer); red team RP-148: entails that cost must be recorded alongside quality, not that per-call records are what exposes it",
-     "lead_fix": "directness per C11 rule (round-3 review)"
+     "lead_fix": "directness per C11 rule (round-3 review)",
+     "music_domain": false
     },
     {
      "work_key": "arxiv:2404.14618",
      "title": "Hybrid LLM: Cost-Efficient and Quality-Aware Query Routing",
      "authors": "Dujian Ding; Ankur Mallick; Chi Wang; Robert Sim; Subhabrata Mukherjee; Victor Ruhle; Laks V. S. Lakshmanan; Ahmed Hassan Awadallah",
      "year": 2024,
-     "venue": "ICLR 2024 (per arXiv comment)",
+     "venue": "ICLR 2024 (per arXiv comment); arXiv v1 (22 Apr 2024) read",
      "doi": "",
      "arxiv": "2404.14618",
      "openalex": "",
@@ -740,7 +748,8 @@
      "cache_sha256": "c0ebc21073112b8f8e51c7ea279eeac4d5b62be88c69a5cd2bccc2d58ec28cbb",
      "revision": 2,
      "change": "relabelled indirect (reviewer): \"cost\" is the share of queries sent to the large model, not recorded money or latency",
-     "lead_fix": "directness per C11 rule (round-3 review)"
+     "lead_fix": "directness per C11 rule (round-3 review)",
+     "music_domain": false
     },
     {
      "work_key": "arxiv:2601.06007",
@@ -1033,14 +1042,15 @@
      "cache_sha256": "b74e974d3796662f3434fc28a716ac2f7eeef07ab398abe35c98f607d6be4876",
      "directness_worker": "indirect",
      "change": "directness set to review label (standing lead decision, RP-081; independent-review-1); round 3: directness set to direct per the C11 rule (review-round3-C11.json), superseding the RP-081 round-2 relabel",
-     "lead_fix": "directness per C11 rule (round-3 review)"
+     "lead_fix": "directness per C11 rule (round-3 review)",
+     "music_domain": false
     },
     {
      "work_key": "doi:10.1162/99608f92.5317da47",
      "title": "How is ChatGPT's behavior changing over time?",
      "authors": "Lingjiao Chen; Matei Zaharia; James Zou",
      "year": 2024,
-     "venue": "Harvard Data Science Review 6(2) (2024)",
+     "venue": "Harvard Data Science Review 6(2) (2024); arXiv v3 (31 Oct 2023) read",
      "doi": "10.1162/99608f92.5317da47",
      "arxiv": "2307.09009",
      "openalex": "W4392681182",
@@ -1057,7 +1067,8 @@
      "cache_sha256": "7b77f2727a8e702607dd1bedfefdce1d26358619ef10be67746a445bb1efb96f",
      "revision": 2,
      "change": "numbers corrected (reviewer): 52% is the March figure; June went from 10% to 70% after stripping; red team RP-148: double use resolved; same reading as C11-R2 (served-behaviour change), reported both ways",
-     "lead_fix": "directness per C11 rule (round-3 review)"
+     "lead_fix": "directness per C11 rule (round-3 review)",
+     "music_domain": false
     },
     {
      "work_key": "doi:10.18653/v1/2024.emnlp-industry.91",
@@ -1085,21 +1096,22 @@
      "cache_file": "arxiv-2408.02442.pdf",
      "lead_fix": "directness per C11 rule (round-3 review)",
      "verdict_proposed": "partial",
-     "review_verdict": "partial"
+     "review_verdict": "partial",
+     "music_domain": false
     },
     {
      "work_key": "arxiv:2510.11977",
      "title": "Holistic Agent Leaderboard: The Missing Infrastructure for AI Agent Evaluation",
-     "authors": "Sayash Kapoor; Benedikt Stroebl; Peter Kirgis; Nitya Nadgir; Zachary S. Siegel; Wei, Boyi; Tianci Xue; Chen, Ziru; Chen, Felix; Saiteja Utpala; Franck Ndzomga; Dheeraj Oruganty; Sophie Luskin; K. Liu; Yu, Botao; Amit Arora; Dongyoon Hahm; Harsh Trivedi; Huan Sun; Lee, Juyong; Tengjun Jin; Yifan Mai; Zhou, Yifei; Yuxuan Zhu; Rishi Bommasani; Daniel D. Kang; Dawn Song; Peter Henderson; Yu Su; Percy Liang; Arvind Narayanan",
+     "authors": "Sayash Kapoor; Benedikt Stroebl; Peter Kirgis; Nitya Nadgir; Zachary S. Siegel; Wei, Boyi; Tianci Xue; Chen, Ziru; Chen, Felix; Saiteja Utpala; Franck Ndzomga; Dheeraj Oruganty; Sophie Luskin; Kangheng Liu; Yu, Botao; Amit Arora; Dongyoon Hahm; Harsh Trivedi; Huan Sun; Lee, Juyong; Tengjun Jin; Yifan Mai; Zhou, Yifei; Yuxuan Zhu; Rishi Bommasani; Daniel D. Kang; Dawn Song; Peter Henderson; Yu Su; Percy Liang; Arvind Narayanan",
      "year": 2026,
-     "venue": "International Conference on Learning Representations (ICLR 2026)",
+     "venue": "International Conference on Learning Representations (ICLR 2026); arXiv v1 (13 Oct 2025) read",
      "doi": "10.48550/arXiv.2510.11977",
      "arxiv": "2510.11977",
      "openalex": "W4415257516",
      "url": "https://arxiv.org/pdf/2510.11977",
      "version": "published",
      "access": "full_text",
-     "locator": "Sec 4.2 finding 7, Fig. 4e (p. 9); App. A3 hurdle 5 (p. 21)",
+     "locator": "Sec 4.2 finding 7 (p. 9), Fig. 4e (p. 8); App. A3 hurdle 5 (p. 21)",
      "finding": "Automated log analysis found agents met at least one environmental barrier (a crashing browser, an unavailable file or coding import) in roughly 40% of failed tasks on AssistantBench, CORE-Bench and SciCode (finding 7); the practical hurdles add that rate-limit errors that agents do not surface are scored as wrong answers, creating false negatives (hurdle 5).",
      "entailment": "Infrastructure and provider failures are counted as task failures unless recorded separately: shown for silent rate-limit errors (hurdle 5, experience report) and suggested by the barriers encountered in failed tasks (finding 7).",
      "context": "Agent benchmarks in coding, web navigation, science and customer service; Princeton-led, about 40,000 USD of runs.",
@@ -1125,14 +1137,20 @@
    "contrary": [
     {
      "work_key": "arxiv:2408.04667",
-     "title": "Non-Determinism of \"Deterministic\" LLM Settings",
-     "locator": "Abstract; Sec 7.1, Fig. 1, Table 2",
+     "title": "Non-Determinism of \"Deterministic\" LLM System Settings in Hosted Environments",
+     "locator": "Abstract; Sec 6.1, Fig. 1, Table 2 (published pagination; arXiv v5 Sec 7.1)",
      "finding": "Accuracy varied up to 15% across runs under nominally deterministic settings.",
      "bearing": "Even with separated categories, residual provider nondeterminism needs repeated runs before attributing differences.",
      "also_bears_on": [
       "C11-R1"
      ],
-     "openalex": "W4402385990",
+     "year": 2025,
+     "venue": "Proceedings of the 5th Workshop on Evaluation and Comparison of NLP Systems (Eval4NLP 2025), pp. 135-148 (arXiv 2408.04667)",
+     "doi": "10.18653/v1/2025.eval4nlp-1.12",
+     "openalex": "W7138462561",
+     "url": "https://aclanthology.org/2025.eval4nlp-1.12.pdf",
+     "version": "published",
+     "published_check": "openalex verified 2026-12-04: W7138462561 (published version; separate record from the arXiv work W4402385990), title, year 2025 and DOI 10.18653/v1/2025.eval4nlp-1.12 agree with the published PDF (docs/lab/pdf/preprint-sweep/eval4nlp-2025.eval4nlp-1.12.pdf, OA cc-by, 14 pages = proc. pp. 135-148, sha256 d94638d0e14f1e936cb3c980427221a588628c53d5f8075b81206b2e9b56adc5); up to 15%, 10 runs, up to 70%, five models, eight tasks, temperature 0 / top-p 1 / fixed seed and the deterministic local Llama3-8b run re-read in it, all same as arXiv v5; locators remapped to the published numbering (PDF page N = proc. p. 134+N); cache_file/cache_sha256 stay the arXiv v5 copy first read. OpenAlex metadata names the 11th author 'Ziping Wu', the PDF 'Zhe Wu' (minor metadata mismatch). The verified block below records the 2026-12-03 arXiv read (W4402385990, arXiv Sec 7.1).",
      "cache_file": "arxiv-2408.04667.pdf",
      "cache_sha256": "8aa6e2f2488397d0ce305e8c97461d55123f87dbaa440230424a87f59d024056",
      "source_url": "https://arxiv.org/pdf/2408.04667v5",
@@ -1388,7 +1406,38 @@
   "2026-12-03 review-round7-C11.json RP-080 issue 10 (T031 re-run) C11-R3 Lumer et al. entailment: replaced; previous wording: \"so latency is recorded with the cache configuration.\"",
   "2026-12-03 review-round7-C11.json RP-080 issue 10 (T031 re-run) C11-R3 Gu et al. entailment: replaced; previous wording: \"so latency is recorded with cache conditions;\"",
   "2026-12-03 review-round7-C11.json RP-081 issue 5 (T031 re-run) C11-R4 Reddy entailment: replaced; previous wording: \"unless empty or truncated output with nonzero completion tokens is classified as a provider failure.\"",
-  "2026-12-03 review-round7-C11.json RP-081 issue 5 (T031 re-run) C11-R4 Reddy bearing: replaced; previous wording: \"unless empty or truncated output with nonzero completion tokens is classified as a provider failure.\""
+  "2026-12-03 review-round7-C11.json RP-081 issue 5 (T031 re-run) C11-R4 Reddy bearing: replaced; previous wording: \"unless empty or truncated output with nonzero completion tokens is classified as a provider failure.\"",
+  "2026-12-04 OpenAlex preprint sweep: Atil et al. (arXiv 2408.04667) works entry -> published Eval4NLP 2025 pp. 135-148 (title 'Non-Determinism of \"Deterministic\" LLM System Settings in Hosted Environments', year 2024 -> 2025, version preprint -> published, doi 10.18653/v1/2025.eval4nlp-1.12, openalex W7138462561); section locators remapped to the published numbering (arXiv Sec 5 -> 4/5, 7/7.1 -> 6/6.1, 8/8.1 -> 7/7.1); quoted numbers re-checked against the published PDF (all same)",
+  "2026-12-04 RP-176 reread (audit/reread-C11.json): reasons[C11-R1] arxiv:2211.09110 entailment was: 'Shared task specifications are a precondition for comparing providers.'; now: 'Shared scenarios and standardized prompting enable direct head-to-head comparison of models from different providers, which models evaluated on non-overlapping scenarios do not allow.'",
+  "2026-12-04 RP-176 reread (audit/reread-C11.json): reasons[C11-R1] arxiv:2405.14782 authors was: 'Stella Biderman; Hailey Schoelkopf; Lintang Sutawika; Leo Gao; Jonathan Tow; Baber Abbasi; Alham Fikri Aji; Pawan Sasanka Ammanamanchi; Sidney Black; Jordan Clive; Anthony DiPofi; Julen Etxaniz; Benjamin Fattori; Jessica Zosa Forde; Charles Foster; Jeffrey Hsu; Mimansa Jaiswal; Wilson Y. Lee; Haonan Li; Charles Lovering; Niklas Muennighoff; Ellie Pavlick; Jason Phang; Aviya Skowron; Samson Tan; Xiangru Tang; Kevin A. Wang; Genta Indra Winata; François Yvon; Andy Zou'; now: 'Stella Biderman; Hailey Schoelkopf; Lintang Sutawika; Baber Abbasi; Jessica Zosa Forde; Leo Gao; Jonathan Tow; Alham Fikri Aji; Pawan Sasanka Ammanamanchi; Sidney Black; Jordan Clive; Anthony DiPofi; Julen Etxaniz; Benjamin Fattori; Charles Foster; Jeffrey Hsu; Mimansa Jaiswal; Wilson Y. Lee; Haonan Li; Charles Lovering; Niklas Muennighoff; Ellie Pavlick; Jason Phang; Aviya Skowron; Samson Tan; Xiangru Tang; Kevin A. Wang; Genta Indra Winata; François Yvon; Andy Zou'",
+  "2026-12-04 RP-176 reread (audit/reread-C11.json): reasons[C11-R1] arxiv:2510.11977 venue was: 'International Conference on Learning Representations (ICLR 2026)'; now: 'International Conference on Learning Representations (ICLR 2026); arXiv v1 (13 Oct 2025) read'",
+  "2026-12-04 RP-176 reread (audit/reread-C11.json): reasons[C11-R1] arxiv:2510.11977 authors was: 'K. Liu' (14th author); now: 'Kangheng Liu' (per arXiv v1 p.1 author list)",
+  "2026-12-04 RP-176 reread (audit/reread-C11.json): reasons[C11-R1] arxiv:2510.11977 locator was: 'Sec 1; Sec 4.1 findings 4-7, Fig. 2-3 (pp. 7-8); App. A3 hurdles 8-9 (p. 21)'; now: 'Sec 1; Sec 4.1 findings 4-7 (pp. 7-8), Fig. 2 (p. 7), Fig. 3 (p. 6); App. A3 hurdles 8-9 (p. 21)'",
+  "2026-12-04 RP-176 reread (audit/reread-C11.json): reasons[C11-R2] doi:10.1162/99608f92.5317da47 venue was: 'Harvard Data Science Review 6(2) (2024)'; now: 'Harvard Data Science Review 6(2) (2024); arXiv v3 (31 Oct 2023) read'",
+  "2026-12-04 RP-176 reread (audit/reread-C11.json): reasons[C11-R2] arxiv:2410.20247 locator was: 'Abstract and Sec 1 (pp. 1-2); Sec 5 \"Auditing Inference API Providers\" (pp. 7-8), footnote 7'; now: 'Abstract and Sec 1 (pp. 1-2); Sec 5 \"Auditing Inference API Providers\" (pp. 8-9), footnote 7 (p. 8), Table 1 (p. 9)'",
+  "2026-12-04 RP-176 reread (audit/reread-C11.json): reasons[C11-R2] arxiv:2410.20247 counterevidence was: 'Distributional distance correlated only moderately with HumanEval accuracy differences (R2 about 0.39) and was sometimes high where accuracy barely differed (Sec 5, Fig. 4 right, p. 8), so a detected difference need not matter for a given task.'; now: 'Distributional distance correlated only moderately with HumanEval accuracy differences (R2 about 0.39) and was sometimes high where accuracy barely differed (Sec 5, Fig. 4 right, p. 9), so a detected difference need not matter for a given task.'",
+  "2026-12-04 RP-176 reread (audit/reread-C11.json): reasons[C11-R2] arxiv:2610.33949 locator was: 'Sec 3.2 (models and sampling, p. 6-7); Sec 4.1, Table 2 (p. 9)'; now: 'Sec 3.2 (models and sampling, p. 6-7); Sec 4.1 (p. 9), Table 2 (p. 10)'",
+  "2026-12-04 RP-176 reread (audit/reread-C11.json): reasons[C11-R3] arxiv:2305.05176 finding was: 'API prices differed by up to two orders of magnitude and cost rankings changed by dataset because of different input/output pricing; a cascade matched GPT-4 accuracy with 50-98% lower cost.'; now: 'API prices differed by up to two orders of magnitude and cost rankings changed by dataset because of different input/output pricing; a cascade matched the best individual LLM (GPT-4 on two of three datasets, GPT-3 on COQA) with 50-98% lower cost.'",
+  "2026-12-04 RP-176 reread (audit/reread-C11.json): reasons[C11-R3] arxiv:2305.05176 entailment was: 'Only recorded per-query cost exposes these tradeoffs between providers.'; now: 'Recorded per-query cost exposes these trade-offs between providers.'",
+  "2026-12-04 RP-176 reread (audit/reread-C11.json): reasons[C11-R3] arxiv:2404.14618 venue was: 'ICLR 2024 (per arXiv comment)'; now: 'ICLR 2024 (per arXiv comment); arXiv v1 (22 Apr 2024) read'",
+  "2026-12-04 RP-176 reread (audit/reread-C11.json): reasons[C11-R4] doi:10.1162/99608f92.5317da47 venue was: 'Harvard Data Science Review 6(2) (2024)'; now: 'Harvard Data Science Review 6(2) (2024); arXiv v3 (31 Oct 2023) read'",
+  "2026-12-04 RP-176 reread (audit/reread-C11.json): reasons[C11-R4] arxiv:2510.11977 venue was: 'International Conference on Learning Representations (ICLR 2026)'; now: 'International Conference on Learning Representations (ICLR 2026); arXiv v1 (13 Oct 2025) read'",
+  "2026-12-04 RP-176 reread (audit/reread-C11.json): reasons[C11-R4] arxiv:2510.11977 authors was: 'K. Liu' (14th author); now: 'Kangheng Liu' (per arXiv v1 p.1 author list)",
+  "2026-12-04 RP-176 reread (audit/reread-C11.json): reasons[C11-R4] arxiv:2510.11977 locator was: 'Sec 4.2 finding 7, Fig. 4e (p. 9); App. A3 hurdle 5 (p. 21)'; now: 'Sec 4.2 finding 7 (p. 9), Fig. 4e (p. 8); App. A3 hurdle 5 (p. 21)'",
+  "2026-12-04 RP-176 reread (audit/reread-C11.json): reasons[C11-R1] arxiv:2211.09110 music_domain was: absent; now: false (LLM evaluation work, does not study music)",
+  "2026-12-04 RP-176 reread (audit/reread-C11.json): reasons[C11-R1] arxiv:2405.14782 music_domain was: absent; now: false (LLM evaluation work, does not study music)",
+  "2026-12-04 RP-176 reread (audit/reread-C11.json): reasons[C11-R1] arxiv:2407.01502 music_domain was: absent; now: false (LLM evaluation work, does not study music)",
+  "2026-12-04 RP-176 reread (audit/reread-C11.json): reasons[C11-R2] arxiv:2501.10868 music_domain was: absent; now: false (LLM evaluation work, does not study music)",
+  "2026-12-04 RP-176 reread (audit/reread-C11.json): reasons[C11-R2] arxiv:2604.02460 music_domain was: absent; now: false (LLM evaluation work, does not study music)",
+  "2026-12-04 RP-176 reread (audit/reread-C11.json): reasons[C11-R2] doi:10.1162/99608f92.5317da47 music_domain was: absent; now: false (LLM evaluation work, does not study music)",
+  "2026-12-04 RP-176 reread (audit/reread-C11.json): reasons[C11-R3] arxiv:2305.05176 music_domain was: absent; now: false (LLM evaluation work, does not study music)",
+  "2026-12-04 RP-176 reread (audit/reread-C11.json): reasons[C11-R3] arxiv:2407.01502 music_domain was: absent; now: false (LLM evaluation work, does not study music)",
+  "2026-12-04 RP-176 reread (audit/reread-C11.json): reasons[C11-R3] arxiv:2404.14618 music_domain was: absent; now: false (LLM evaluation work, does not study music)",
+  "2026-12-04 RP-176 reread (audit/reread-C11.json): reasons[C11-R4] doi:10.18653/v1/2024.findings-acl.664 music_domain was: absent; now: false (LLM evaluation work, does not study music)",
+  "2026-12-04 RP-176 reread (audit/reread-C11.json): reasons[C11-R4] doi:10.1162/99608f92.5317da47 music_domain was: absent; now: false (LLM evaluation work, does not study music)",
+  "2026-12-04 RP-176 reread (audit/reread-C11.json): reasons[C11-R4] doi:10.18653/v1/2024.emnlp-industry.91 music_domain was: absent; now: false (LLM evaluation work, does not study music)",
+  "2026-12-04 RP-176 reread manuscript fix (audit/reread-C11.json, merged list): manuscript line 957 (arxiv:2407.01502, C11-R3) was: 'LLM call costs are not reliably bounded by the model itself, so the caller must cap spend before dispatch (Kapoor et al. 2025).'; now: 'Agent designs that retry or sample repeatedly can raise LLM call costs without a natural bound, agent costs can differ by almost two orders of magnitude at similar accuracy and are rarely reported, and evaluations should control cost (Kapoor et al. 2025); so the caller caps spend before dispatch.'",
+  "2026-12-04 RP-176 reread manuscript fix (audit/reread-C11.json, merged list): manuscript line 761 (arxiv:2405.14782, C11-R1) was: 'Leo Gao, Jonathan Tow, Baber Abbasi, et al. (2024). Lessons from the Trenches on Reproducible Evaluation of Language Models. arXiv preprint. arXiv:2405.14782.'; now: 'Baber Abbasi, Jessica Zosa Forde, Leo Gao, et al. (2024). Lessons from the Trenches on Reproducible Evaluation of Language Models. arXiv preprint (v3, 31 May 2026, read). arXiv:2405.14782.'"
  ],
  "redteam_response": [
   {
