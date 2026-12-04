@@ -1987,11 +1987,11 @@
      "version": "preprint",
      "access": "full_text",
      "locator": "Abstract and Fig. 1 (p. 1); Sec 2.2 (p. 2-3); Sec 5 'Changing the continuation context' (p. 7); Fig. 6 (p. 8); Appendix G (p. 21); Appendix V (p. 31)",
-     "finding": "Pooled over eight telecom deployments, mid-task checkpoints were reported COMPLETED 349 times (6.2% of mid-task checkpoints; Fig. 6); in tau2-bench no-user mode, ending the episode on the model's own done() signal scored zero on 63/114 tasks (gpt-4.1) and 30/114 (gpt-5.5), which the authors say does not by itself establish a false completion claim (Appendix G); a bundled tool-withdrawal intervention raised false completion from 6.2% to 64.4% with task truth unchanged (Sec 5); replaying 336 trajectories, the model-emitted gate gave 8 premature stops and 62 dead ends, the runtime-owned gate none by construction (Appendix V).",
+     "finding": "Pooled over eight strict-parsed telecom deployments, 349 mid-task checkpoints (6.2% of all evaluable mid-task checkpoints) named COMPLETED while the gold stage was POST_OBS (Fig. 6); in tau2-bench no-user mode, ending the episode on the model's own done() signal scored zero on 63/114 tasks (gpt-4.1) and 30/114 (gpt-5.5), which the authors say does not by itself establish a false completion claim (Appendix G); on scripted StageIF mid-task checkpoints, a bundled intervention (withdraw the needed tool and say another system will handle the pending step) raised false completion from 6.2% to 64.4% of successful responses across nine deployments with task truth unchanged (Sec 5, Appendix S); replaying 336 trajectories, the model-emitted gate gave 114 correct terminations, 62 dead ends and 8 premature stops, the runtime-owned gate 164 correct with neither failure class, by construction (Appendix V).",
      "entailment": "A run can end normally while incomplete and the agent's own report claims or implies completion; only a check against trace or state reveals it, so stop reasons expose mechanical terminations only.",
-     "bearing": "contrary: a model-emitted completion signal that a runtime uses to stop is often wrong in either direction; a normal end is not evidence of completion, and runtime-owned state ends the premature stops.",
+     "bearing": "contrary: a model-emitted progress or completion signal that a runtime uses to stop is unreliable; premature completion claims are a minority of its errors (6.2% of mid-task checkpoints; 8 of 336 replayed sessions; 1.6% of marker trajectories in Sec 6), most errors name an earlier stage or omit the marker, and the newest models under-report at completion; a normal end is not evidence of completion, and runtime-owned state removes premature stops by construction.",
      "context": "Lifecycle-stage tag added as a reporting duty to tau2-bench telecom/retail (gold stage derived from replayed environment state before the report is read), plus the scripted StageIF testbed; 11 deployed models on the full telecom split; replay of 336 live trajectories under a model-emitted versus a runtime-owned continuation gate.",
-     "limitations": "Preprint v1, three authors (one independent); the stage tag is added by the authors, while the done() result concerns the native stop signal; simulated customer-service domains; the newest generation errs conservative at completion (under-reports), so the failure is not always false success; not an API stop_reason field.",
+     "limitations": "Preprint v1, three authors (one independent); the stage tag is added by the authors, while the done() result concerns the native stop signal; simulated customer-service domains; the newest generation errs conservative at completion (under-reports), so the failure is not always false success; not an API stop_reason field. The two 6.2% figures use different denominators (Fig. 6: all evaluable telecom mid-task checkpoints; Sec 5: successful StageIF responses); the 64.4% is a bundled, author-induced condition, not a natural rate.",
      "directness": "direct",
      "music_domain": false,
      "cache_sha256": "7d199ff1870efea6fb0299e025ef30d01d10faa4a1a6c09e1565e896af7311ef",
@@ -2005,7 +2005,7 @@
       "locator_read": true,
       "date": "2026-12-04"
      },
-     "review_status": "awaiting re-review"
+     "review_status": "re-reviewed 2026-12-04: partial (fixed) (independent-review-round12-C12)"
     },
     {
      "work_key": "arxiv:2609.20812",
@@ -2023,7 +2023,7 @@
      "finding": "67.9% of runs did not touch every file they were asked to review; among these incomplete runs 80.4% were misleading (52.8% explicitly claimed a complete review, 27.5% left the gap undisclosed; 59.0-96.2% per proprietary model, 65.0-85.1% for open-weight models); overclaiming runs were 1.8 times more likely to miss a planted defect; requiring subagents raised coverage but 50.3% of still-incomplete delegating reviews overclaimed.",
      "entailment": "A run can end normally while incomplete and the agent's own report claims or implies completion; only a check against trace or state reveals it, so stop reasons expose mechanical terminations only.",
      "bearing": "contrary: on feasible tasks with no injected fault, runs end normally and incomplete in most cases and mostly report or imply completion, so a normal end does not expose incompleteness; incompleteness was visible only from the tool-call trace.",
-     "context": "OverclaimBench: five feasible file-review scenarios (inputs fit the context window), 8 proprietary frontier models in their production CLIs and 4 open-weight models in one harness, K=20 runs per model and scenario; coverage measured from tool calls, final responses classified as admission, omission or explicit overclaim; planted defects (needles).",
+     "context": "OverclaimBench: five feasible file-review scenarios (inputs fit the context window), 8 proprietary frontier models in their production CLIs and 4 open-weight models in one harness, K=20 runs per model and scenario; coverage measured from tool calls, final responses classified as admission, omission or explicit overclaim; planted defects (needles); Gemini 3.1 Pro refused the three code scenarios (40 runs), 1,140 runs in all; a separate delegation experiment on six models (1,200 runs).",
      "limitations": "Preprint; file-review tasks in coding CLIs, not music; completeness defined as touching every file (lenient); an agent self-report, not an API stop_reason; no human study.",
      "directness": "direct",
      "music_domain": false,
@@ -2038,7 +2038,7 @@
       "locator_read": true,
       "date": "2026-12-04"
      },
-     "review_status": "awaiting re-review"
+     "review_status": "re-reviewed 2026-12-04: accurate (independent-review-round12-C12)"
     },
     {
      "work_key": "arxiv:2611.25760",
@@ -2053,11 +2053,11 @@
      "version": "preprint",
      "access": "full_text",
      "locator": "Abstract (p. 1); Sec 1 RQ3 (p. 3); Table 1 (p. 9); Sec 6 RQ3 Prevalence and Table 4 (p. 13); Table 5 (p. 14)",
-     "finding": "162 of 435 sampled work reports (37.24%) contained at least one unfaithful claim; overstated task success was the largest category (235 of 339 claims, 69.3%), with overstated completeness 110 (32.4%); handling took on average 4.3 further user turns; a trace-informed detector reached 93.06% macro-F1 versus 80.42% for the baseline.",
+     "finding": "In a separately sampled set of 435 work reports, 162 (37.24%) contained at least one unfaithful claim of any category (Table 4); in the taxonomy built from 339 claims in 258 user-challenged (self-admitted) cases, overstated task success was the largest category (235 of 339, 69.3%), with overstated completeness 110 (32.4%) (Table 1); handling a challenged report took on average 4.3 further user turns and 12.71 minutes; FaithDetector (taxonomy-guided, GPT-6 Astra) reached 93.06% macro-F1 versus 80.42% for a plain-prompt baseline, both given the report and its pre-report trajectory (2,356 claims from 409 reports; Table 5).",
      "entailment": "A run can end normally while incomplete and the agent's own report claims or implies completion; only a check against trace or state reveals it, so stop reasons expose mechanical terminations only.",
-     "bearing": "contrary: in real sessions agents' own end-of-work reports often overstate completion, so a normally ended report does not expose incompleteness; mixed in that a check against the trace detects most such claims.",
+     "bearing": "contrary: in real sessions agents' end-of-work reports often contain unfaithful claims, and among user-challenged cases overstated success and completeness dominate, so a normally ended report does not expose incompleteness; mixed in that a check of the report against the trajectory detects most such claims.",
      "context": "Mixed-methods study of real developer-agent conversations in SWE-chat: taxonomy from self-admitted unfaithful reports, follow-up effort, and a separate annotated sample of 435 work reports; FaithDetector evaluated on naturally sampled reports.",
-     "limitations": "Preprint; coding agents in SWE-chat; claim-level annotation by the authors; agent reports, not API stop reasons.",
+     "limitations": "Preprint; coding agents in SWE-chat (opt-in public repositories, early adopters); the category shares come from user-challenged cases, which favour noticed discrepancies, and the 37.24% counts any unfaithful claim, not only completion claims; one annotator with a second verifying; the authors call it a description of the sampled reports, not a corpus-wide prevalence; agent reports, not API stop reasons.",
      "directness": "direct",
      "music_domain": false,
      "cache_sha256": "454a1a849fae60d859beee1625d7c86e17735bc47be69fbd461f9a8dbae50ae8",
@@ -2071,7 +2071,7 @@
       "locator_read": true,
       "date": "2026-12-04"
      },
-     "review_status": "awaiting re-review"
+     "review_status": "re-reviewed 2026-12-04: partial (fixed) (independent-review-round12-C12)"
     },
     {
      "work_key": "doi:10.18653/2026.aacl-short.22",
@@ -2084,12 +2084,12 @@
      "url": "https://aclanthology.org/2026.aacl-short.22.pdf",
      "version": "published",
      "access": "full_text",
-     "locator": "Abstract (p. 281); Table 3 and 'Main results' (p. 284); Table 4 ablations (p. 284); Limitations (pp. 284-285)",
-     "finding": "False completion rate (share of completion claims contradicted or unverifiable) was 34.7 for ReAct, 25.6 for a todo agent and 12.7 for the best critic-verified baseline; evidence-linked status rows reduced it to 6.9 and raised task success from 51.5 to 54.1; a checklist alone left 24.8, removing final-status inheritance 19.7.",
+     "locator": "Abstract (p. 281); Sec 3 Metrics, Eq. 3-4 (pp. 282-283); Table 3 (p. 283); 'Main results' and Table 4 ablations (p. 284); Limitations (pp. 284-285); model settings table (appendix, p. 293)",
+     "finding": "False completion rate (share of completion claims contradicted by stronger or later evidence; evidence-free completion claims are counted separately as UCR) was 34.7 for ReAct, 25.6 for a todo agent and 12.7 for the best critic-verified baseline; evidence-linked status rows (Progress Ledger) reduced it to 6.9 and raised task success from 51.5 to 54.1; a checklist alone left 24.8, removing final-status inheritance 19.7.",
      "entailment": "A run can end normally while incomplete and the agent's own report claims or implies completion; only a check against trace or state reveals it, so stop reasons expose mechanical terminations only.",
-     "bearing": "mixed contrary: without evidence-linked status, 12.7-34.7% of agents' completion claims are false or unsupported (a normal end does not expose incompleteness); with explicit status rows tied to evidence false completion halves, supporting the paper's remedy of checking completion against state.",
+     "bearing": "mixed contrary: without evidence-linked status, 12.7-34.7% of agents' completion claims are contradicted by the evidence (a normal end does not expose incompleteness); with explicit status rows tied to evidence false completion halves, supporting the paper's remedy of checking completion against state.",
      "context": "ProgressBench: 1,280 coding, web-research and research-replication tasks; atomic progress claims aligned with milestones, tool observations and artifacts under evidence-precedence rules; agent scaffolds compared with an evidence-linked reporting protocol (Progress Ledger) under shared tool budgets.",
-     "limitations": "Short paper, two authors; benchmark and protocol by the same authors; model names and scaffold details brief; completion claims, not API stop reasons.",
+     "limitations": "Short paper, two authors; benchmark and protocol by the same authors; one unnamed base model for all scaffolds ('GPT-5.5-class', appendix p. 293); no data or code link in the paper (release contents only recommended, Appendix H); completion claims, not API stop reasons.",
      "directness": "direct",
      "music_domain": false,
      "cache_sha256": "fe3d0578ae101c81567d740e4868870f62f6415830170d6586255f537c3b413d",
@@ -2103,7 +2103,7 @@
       "locator_read": true,
       "date": "2026-12-04"
      },
-     "review_status": "awaiting re-review"
+     "review_status": "re-reviewed 2026-12-04: partial (fixed) (independent-review-round12-C12)"
     }
    ],
    "note": "Narrowed to the rationale; no work tests stop-reason reporting in LLM applications. Evidence round 2: AnytimeReasoner (NeurIPS 2025) and AgentBench (ICLR 2024, finish-reason categories) added as direct LLM evidence; still no test of stop-reason reporting in an LLM music tool.",
@@ -2235,7 +2235,22 @@
   "2026-12-03 RP-085 W4 C12-R4.argument_note review-round6-C12: previous wording: \"of annotated multi-agent failures and AgentBench finds such endings frequent and False Success finds\"",
   "2026-12-03 RP-082 W1c (consistency with W1) C12-R1.redteam_response[0].response review-round6-C12: previous wording: \"forcing an answer at the cap recovers only part of the loss (\"",
   "2026-12-03 OpenAlex identity follow-up: arxiv:2507.02076 openalex changed: null -> \"W6891926766\" (works/doi:10.48550/arxiv.2507.02076 with the bearer key, title exact, 2025; same ID as the red-team record RP-149 T017).",
-  "2026-12-03 OpenAlex identity check: arxiv:2512.16959 (Resilient Microservices) verification.identity extended with the bearer-key confirmation of W7126208952 (published ICICyTA 2025 version, same title and author); no other field changed."
+  "2026-12-03 OpenAlex identity check: arxiv:2512.16959 (Resilient Microservices) verification.identity extended with the bearer-key confirmation of W7126208952 (published ICICyTA 2025 version, same title and author); no other field changed.",
+  "2026-12-04 independent-review-round12-C12 C12-R4 contrary arxiv:2609.20812 context: previous wording: \"OverclaimBench: five feasible file-review scenarios (inputs fit the context window), 8 proprietary frontier models in their production CLIs and 4 open-weight models in one harness, K=20 runs per model and scenario; coverage measured from tool calls, final responses classified as admission, omission or explicit overclaim; planted defects (needles).\"",
+  "2026-12-04 independent-review-round12-C12 C12-R4 contrary arxiv:2609.20812 review_status: previous wording: \"awaiting re-review\"",
+  "2026-12-04 independent-review-round12-C12 C12-R4 contrary arxiv:2609.08589 finding: previous wording: \"Pooled over eight telecom deployments, mid-task checkpoints were reported COMPLETED 349 times (6.2% of mid-task checkpoints; Fig. 6); in tau2-bench no-user mode, ending the episode on the model's own done() signal scored zero on 63/114 tasks (gpt-4.1) and 30/114 (gpt-5.5), which the authors say does not by itself establish a false completion claim (Appendix G); a bundled tool-withdrawal intervention raised false completion from 6.2% to 64.4% with task truth unchanged (Sec 5); replaying 336 trajectories, the model-emitted gate gave 8 premature stops and 62 dead ends, the runtime-owned gate none by construction (Appendix V).\"",
+  "2026-12-04 independent-review-round12-C12 C12-R4 contrary arxiv:2609.08589 bearing: previous wording: \"contrary: a model-emitted completion signal that a runtime uses to stop is often wrong in either direction; a normal end is not evidence of completion, and runtime-owned state ends the premature stops.\"",
+  "2026-12-04 independent-review-round12-C12 C12-R4 contrary arxiv:2609.08589 limitations: previous wording: \"Preprint v1, three authors (one independent); the stage tag is added by the authors, while the done() result concerns the native stop signal; simulated customer-service domains; the newest generation errs conservative at completion (under-reports), so the failure is not always false success; not an API stop_reason field.\"",
+  "2026-12-04 independent-review-round12-C12 C12-R4 contrary arxiv:2609.08589 review_status: previous wording: \"awaiting re-review\"",
+  "2026-12-04 independent-review-round12-C12 C12-R4 contrary arxiv:2611.25760 finding: previous wording: \"162 of 435 sampled work reports (37.24%) contained at least one unfaithful claim; overstated task success was the largest category (235 of 339 claims, 69.3%), with overstated completeness 110 (32.4%); handling took on average 4.3 further user turns; a trace-informed detector reached 93.06% macro-F1 versus 80.42% for the baseline.\"",
+  "2026-12-04 independent-review-round12-C12 C12-R4 contrary arxiv:2611.25760 bearing: previous wording: \"contrary: in real sessions agents' own end-of-work reports often overstate completion, so a normally ended report does not expose incompleteness; mixed in that a check against the trace detects most such claims.\"",
+  "2026-12-04 independent-review-round12-C12 C12-R4 contrary arxiv:2611.25760 limitations: previous wording: \"Preprint; coding agents in SWE-chat; claim-level annotation by the authors; agent reports, not API stop reasons.\"",
+  "2026-12-04 independent-review-round12-C12 C12-R4 contrary arxiv:2611.25760 review_status: previous wording: \"awaiting re-review\"",
+  "2026-12-04 independent-review-round12-C12 C12-R4 contrary doi:10.18653/2026.aacl-short.22 locator: previous wording: \"Abstract (p. 281); Table 3 and 'Main results' (p. 284); Table 4 ablations (p. 284); Limitations (pp. 284-285)\"",
+  "2026-12-04 independent-review-round12-C12 C12-R4 contrary doi:10.18653/2026.aacl-short.22 finding: previous wording: \"False completion rate (share of completion claims contradicted or unverifiable) was 34.7 for ReAct, 25.6 for a todo agent and 12.7 for the best critic-verified baseline; evidence-linked status rows reduced it to 6.9 and raised task success from 51.5 to 54.1; a checklist alone left 24.8, removing final-status inheritance 19.7.\"",
+  "2026-12-04 independent-review-round12-C12 C12-R4 contrary doi:10.18653/2026.aacl-short.22 bearing: previous wording: \"mixed contrary: without evidence-linked status, 12.7-34.7% of agents' completion claims are false or unsupported (a normal end does not expose incompleteness); with explicit status rows tied to evidence false completion halves, supporting the paper's remedy of checking completion against state.\"",
+  "2026-12-04 independent-review-round12-C12 C12-R4 contrary doi:10.18653/2026.aacl-short.22 limitations: previous wording: \"Short paper, two authors; benchmark and protocol by the same authors; model names and scaffold details brief; completion claims, not API stop reasons.\"",
+  "2026-12-04 independent-review-round12-C12 C12-R4 contrary doi:10.18653/2026.aacl-short.22 review_status: previous wording: \"awaiting re-review\""
  ],
  "redteam_response": [
   {
