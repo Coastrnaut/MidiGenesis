@@ -202,3 +202,7 @@ tests/r6/gate_workflow/               # compare_manifests.cmake, manifest_equal_
 
 - The real shadow gate (old and new runner on one commit with the full six steps) is not run in the slot (lead safety
   rule); until the lead runs it, equality is proven on probe steps and on the recorded command strings only.
+- Analyze U1 (MEDIUM): an unwritable step log is handled by the rule "no log file, no pass" (the step is recorded as
+  failed) but has no dedicated test; producing an unwritable path portably in a test is not reliable.
+- Analyze D1 (MEDIUM, documented): the constitution names Debug and Release builds per gate; the owner's 2026-12-04
+  decision moved Debug to CI only, and this feature keeps that step list (Clarification Q1).

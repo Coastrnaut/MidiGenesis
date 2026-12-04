@@ -193,11 +193,11 @@ refusal of an unknown commit.
   (`governance.run_gates_worktree`).
 - **SC-004**: A resumed gate re-runs 0 passed steps (`governance.r6_gate_workflow_resume`).
 - **SC-005**: The 3 named tests pass in the Release suite; the full Release suite stays green.
+- **SC-006**: The shadow-gate plan (`.autonomy/evidence/MG-841/shadow-gate.md`) gives the exact commands and the
+  comparison the lead runs between scheduled gates.
 - **SC-007**: The worktree scenarios (US4-1..3) pass in `governance.run_gates_worktree` for both runners; the repro
   and preflight steps (US4-4) pass and fail as specified in `governance.r6_gate_workflow_resume` on small temporary
   projects (no product build).
-- **SC-006**: The shadow-gate plan (`.autonomy/evidence/MG-841/shadow-gate.md`) gives the exact commands and the
-  comparison the lead runs between scheduled gates.
 
 ## Assumptions
 
