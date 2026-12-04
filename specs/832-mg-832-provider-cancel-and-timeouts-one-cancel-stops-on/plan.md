@@ -126,6 +126,11 @@ touched (MG-828 edits it).
 - The composer status texts are plain text (non-colour cue) in the existing status label (accessible name unchanged).
 - Evidence: `.autonomy/evidence/MG-832/provider-cancel.md` (commands, exit codes, log sha256, revision, red-before runs).
 
+## Error semantics
+
+No new failure codes or exit codes (contract item 6): cancels reuse `budget.cancelled` (refused before sending) and
+`provider.cancelled` (stopped in flight); a late ok answer is not a failure.
+
 ## Known issues
 
 - F5-04/05/06 (cost limits, ledger wiring, composer journal) stay for MG-833 and later.
