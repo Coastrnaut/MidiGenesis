@@ -8,8 +8,10 @@
 An open-source, local-first music composition engine for generating original, editable multitrack MIDI
 using music theory, procedural algorithms, optional language models and evolutionary refinement.
 
-It has four parts: a Qt-free C++20 core (`mg_core`), a command-line tool (`midigenesis`), a Qt 6 Widgets studio
-(`midigenesis_studio`) and a local MCP server (`midigenesis_mcp`). Composition is offline and deterministic: the
+It has four main parts: a Qt-free C++20 core (`mg_core`), a command-line tool (`midigenesis`), a Qt 6 Widgets studio
+(`midigenesis_studio`) and a local MCP server (`midigenesis_mcp`). The install also ships the song-workspace
+command line (`midigenesis_ws`), the song-workspace MCP server (`midigenesis_ws_mcp`) and the optional projectM
+visualiser host (`midigenesis_visualhost`). Composition is offline and deterministic: the
 same request and seed give byte-identical MIDI with the same build. Nothing is downloaded and, by default, no
 outbound connection is made: a plain launch contacts nothing, opening AI settings checks only this computer (a
 loopback probe for a local model server such as LM Studio), and remote providers are contacted only after you accept
@@ -66,8 +68,8 @@ its latest recorded verdict is in the release readiness report.
 
 | Area | State |
 |---|---|
-| Not yet started | Round 6 is planned but not active ([Round 6 plan](docs/lab/engineering/rounds/round6/round6-plan.md)); Rounds 4 and 5 are complete in the ledger; see the live feature evidence |
-| Real provider runs | Owner-approved smoke runs with Claude and local Qwen are recorded (MG-181, MG-298, MG-496); the full real-model comparison (MG-375) and listening are separate checks |
+| Still in progress | Round 6 is active and most of its features are still pending ([Round 6 plan](docs/lab/engineering/rounds/round6/round6-plan.md)); Rounds 4 and 5 are complete in the ledger; see the live feature evidence |
+| Real provider runs | Owner-approved smoke runs with Claude and local Qwen are recorded (MG-181, MG-298, MG-496), and the owner-approved plan-only versus tool-use full-song comparison with both (MG-375) is recorded as measurements only, with no quality claim; no listening was done |
 | Musical quality | Metrics are explained estimates, not judgements; no listening study was run and none is claimed |
 | DAW import | REAPER 7.86 import observed (MG-104, MG-295); other DAWs are not checked. See [DAW compatibility](docs/guides/daw-compatibility.md) |
 | Packaging | The release candidate on a clean machine is blocked (MG-135); clean-VM and device checks are owner-only and pending ([release and packaging](docs/lab/engineering/release/packaging.md)) |
