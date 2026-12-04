@@ -337,6 +337,9 @@ ProviderAnswer askProvider(ai::ModelProvider& provider, ai::StructuredRequest re
         out.failure = std::move(reason);
         return out;
     };
+    // MG-833 (RP-178 F5-06): the calling role travels with the request (single request and every tool-loop turn), so the
+    // workspace provider ledger records which role made it; a label only, never sent or hashed.
+    if (req.role.empty()) req.role = prov.role;
     if (prov.calls >= budget.maxCalls) return failWith("call budget exhausted (" + std::to_string(budget.maxCalls) + " calls)");
     if (budget.maxOutputTokens <= 0) return failWith("token budget is zero");
     req.maxTokens = req.maxTokens > 0 ? std::min(req.maxTokens, budget.maxOutputTokens) : budget.maxOutputTokens;
