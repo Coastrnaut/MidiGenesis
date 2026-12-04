@@ -44,9 +44,7 @@ idempotence R6-168).
 - Placement: Round 7 backlog proposal
 - Dedup: inspected R6-045, R6-063, R6-113, R6-115, R6-225, R6-026 -> new (R6 covers provider resend and stale bases;
   none gives a tool call an operation identity or tests a lost-reply retry of a workspace write)
-- Constraints: C1 ok (no model); C2 ok (MCP stays the Claude Code path); C3 ok (service and schema change, no Qt or
-  network in core); C4 ok (no connection added; fewer accidental writes); C5 ok (no musical content); C6 ok (fully
-  offline harness)
+- Constraints: C1 ok (no model); C2 ok (MCP stays the Claude Code path); C3 ok (service and schema change, no Qt or network in core); C4 ok (no connection added; fewer accidental writes); C5 ok (no musical content); C6 ok (fully offline harness)
 - Risks: schema migration of the workspace store (needs a migration test); key retention growth (bound by age or
   count); agents that change the key on retry still duplicate (Li 2026 reports this as the residual case), so the
   census must keep counting unkeyed duplicates.
@@ -86,9 +84,7 @@ idempotence R6-168).
 - Placement: Round 7 backlog proposal
 - Dedup: inspected R6-017, R6-053, R6-054, R6-091, R6-141, R6-142, R6-229 -> new (those measure or re-check adherence
   after generation; none changes what the model is asked to satisfy or caps it)
-- Constraints: C1 ok (no training; deterministic enforcement); C2 ok (same official API and loopback Qwen paths);
-  C3 ok (counter and skeleton in Qt-free orchestration and MGL); C4 ok (no new connection; offline route unchanged);
-  C5 ok (no reference songs); C6 ok (mock and offline acceptance; paid arm optional)
+- Constraints: C1 ok (no training; deterministic enforcement); C2 ok (same official API and loopback Qwen paths); C3 ok (counter and skeleton in Qt-free orchestration and MGL); C4 ok (no new connection; offline route unchanged); C5 ok (no reference songs); C6 ok (mock and offline acceptance; paid arm optional)
 - Risks: a locked skeleton can narrow musical options the model would have chosen well (record the off-target effect
   with R6-053 metrics); Vasileva 2026 measured text constraints, so the musical transfer rests mainly on Liu and Tang;
   section-level splitting adds requests and cost (count them in the plan record).
@@ -128,10 +124,7 @@ idempotence R6-168).
 - Placement: Round 7 backlog proposal
 - Dedup: inspected R6-043, R6-044, R6-063, R6-113, R6-117 -> new (R6-043 records cache tokens; none places breakpoints
   or tests prefix stability)
-- Constraints: C1 ok (no model work); C2 ok (official Messages API feature); C3 ok (change in src/qt provider layer and
-  Qt-free prompt assembly, no network in core); C4 ok (no new connection; the provider-side cache lifetime must be
-  named in the privacy summary, as src/ai/privacy.cpp:454 already does for schema caching); C5 ok; C6 ok (offline
-  acceptance, paid arm optional)
+- Constraints: C1 ok (no model work); C2 ok (official Messages API feature); C3 ok (change in src/qt provider layer and Qt-free prompt assembly, no network in core); C4 ok (no new connection; the provider-side cache lifetime must be named in the privacy summary, as src/ai/privacy.cpp:454 already does for schema caching); C5 ok; C6 ok (offline acceptance, paid arm optional)
 - Risks: short system prompts may fall under the minimum cacheable length and gain nothing (the report names them);
   caches are model-scoped, so a pinned model change (R6-044) or a cascade (B-05) forfeits reuse; moving volatile
   fields can change prompt behaviour, so prompt version ids must change and stored digests stay comparable.
@@ -175,8 +168,7 @@ idempotence R6-168).
 - Dedup: inspected R6-045, R6-092, R6-158, R6-159, R6-161, R6-164 -> new (different observable: structured claims
   measured at ingestion and a task status, not statement-level support of commentary text; strengthens the R6-159
   guard but does not duplicate it)
-- Constraints: C1 ok (no model; deterministic measurement); C2 ok (schema works for Claude and Qwen alike); C3 ok
-  (measurement uses Qt-free analysis); C4 ok (no connection); C5 ok; C6 ok (scripted fixtures)
+- Constraints: C1 ok (no model; deterministic measurement); C2 ok (schema works for Claude and Qwen alike); C3 ok (measurement uses Qt-free analysis); C4 ok (no connection); C5 ok; C6 ok (scripted fixtures)
 - Risks: the closed vocabulary may miss what roles actually intend (count unmeasurable claims and grow the
   vocabulary from them); strict schemas add tokens and may lower strict-tool compliance (watch R6-119 counts); models
   may learn to claim little; report claim coverage alongside precision.
@@ -215,9 +207,7 @@ idempotence R6-168).
   escalation)
 - Dedup: inspected R6-063, R6-091, R6-092, R6-095, R6-097 -> new (R6-063 forbids switching; R6-097 compares loop vs
   best-of-N on offline engines; none routes between providers by verifier outcome)
-- Constraints: C1 ok (no learned router; deterministic checks); C2 ok (official API and loopback Qwen only); C3 ok
-  (policy in Qt-free orchestration); C4 ok (no automatic remote call; every escalation person-approved and announced);
-  C5 ok; C6 ok (scripted mocks; real arm optional)
+- Constraints: C1 ok (no learned router; deterministic checks); C2 ok (official API and loopback Qwen only); C3 ok (policy in Qt-free orchestration); C4 ok (no automatic remote call; every escalation person-approved and announced); C5 ok; C6 ok (scripted mocks; real arm optional)
 - Risks: when the local model is much weaker the cascade adds latency and cost (Ding et al. report this regime as a
   router challenge); prompt caches are model-scoped, so cascades lose cache reuse (B-03); the official API guidance
   suggests measuring the strongest model at lower effort before building a cascade, which B-06 makes measurable.
@@ -249,8 +239,7 @@ idempotence R6-168).
 - Placement: Round 7 backlog proposal
 - Dedup: inspected R6-043, R6-045, R6-063, R6-092, R6-096 -> new (per-call export and offline anytime curves exist;
   spend per approved output does not)
-- Constraints: C1 ok; C2 ok; C3 ok (accounting in Qt-free workspace code); C4 ok (no connection); C5 ok; C6 ok
-  (synthetic fixture)
+- Constraints: C1 ok; C2 ok; C3 ok (accounting in Qt-free workspace code); C4 ok (no connection); C5 ok; C6 ok (synthetic fixture)
 - Risks: approval is a coarse outcome (a person may approve a weak candidate); small real samples make per-cell
   numbers noisy, so the report shows counts next to ratios and makes no ranking claim.
 
