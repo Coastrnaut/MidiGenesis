@@ -1452,7 +1452,10 @@ int cmdCompose(Ctx& c, const Args& a) {
         c.out << j.dump(1) << "\n";
     } else {
         c.out << "composed \"" << rep.title << "\" offline: " << rep.tracks << " tracks, " << rep.bars << " bars, " << rep.notes << " notes in "
-              << rep.stages.size() << " stages (critique stop: " << (rep.critiqueStop.empty() ? std::string("none") : rep.critiqueStop) << ")\n"
+              << rep.stages.size() << " stages (critique stop: " << (rep.critiqueStop.empty() ? std::string("none") : rep.critiqueStop);
+        if (!rep.critiqueStop.empty())  // MG-834 (RP-178 F5-09): how many rounds ran and why they stopped
+            c.out << "; " << rep.roundsRun << " of " << o.critiqueRounds << " rounds ran; " << rep.critiqueDetail;
+        c.out << ")\n"
               << "proposal on draft branch " << review << " (" << reviewHash.substr(0, 12) << "); main "
               << (mainUnchanged ? "unchanged" : "CHANGED") << "; no provider was contacted\n"
               << "listen: midigenesis_ws export " << dir << " --branch " << review << " --out FILE.mid; approve it in the studio to make it main\n";

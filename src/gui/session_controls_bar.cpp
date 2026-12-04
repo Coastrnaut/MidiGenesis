@@ -140,8 +140,9 @@ bool SessionControlsBar::promote() {
         setStatus(tr("Not promoted: no session chosen."));
         return false;
     }
-    const bool yes = !promoteConfirm_ || promoteConfirm_(tr("Promote the session's draft into main? Main gets exactly one new version equal to the draft; "
-                                             "the draft and its history are kept."));
+    const bool yes = !promoteConfirm_ || promoteConfirm_(tr("Promote the session's draft into main? The draft's changes are merged into main; edits made on "
+                                             "main since the draft started are kept, and conflicting changes stop the promotion. "
+                                             "The draft and its history are kept."));
     if (!yes) {
         setStatus(tr("Not promoted; main is unchanged."));
         return false;

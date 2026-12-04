@@ -95,7 +95,8 @@ public:
     Result<StagingResult> stage(const ws::SessionId& session, std::string_view candidateRecordHash);
     Result<ModeDecision> decidePatch(const ws::SessionId& session, ws::DocumentBridge& draftPerson, std::string_view candidateRecordHash,
                                      DecisionChoice choice, const TaskActor& actor, std::string rationale);
-    Result<ModeDecision> promote(const ws::SessionId& session, ws::DocumentBridge& mainPerson, const TaskActor& actor, std::string rationale);
+    Result<ModeDecision> promote(const ws::SessionId& session, ws::DocumentBridge& mainPerson, const TaskActor& actor, std::string rationale,
+                                 PromotionSummary* summary = nullptr);  // MG-834: merge, see promoteDraft
     Result<AutonomousStatus> status(const ws::SessionId& session);
 
 private:
