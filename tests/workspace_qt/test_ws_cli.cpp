@@ -246,6 +246,39 @@ private slots:
         QCOMPARE(runCli({"validate", u8(ws_)}).code, 0);
     }
 
+    // RP-178 F2-04: the recovery advice names actions that exist (the CLI export command and the studio's restore and
+    // archive import commands), not a "restore a backup" the command line cannot do.
+    void validateAdviceNamesRealRecovery() {
+        const QString copyDir = tmp_.filePath("advice.mgworkspace");
+        QVERIFY(QDir().mkpath(copyDir));
+        const QString copy = QDir(copyDir).filePath("workspace.sqlite");
+        QVERIFY(QFile::copy(QDir(ws_).filePath("workspace.sqlite"), copy));
+        {
+            QFile f(copy);
+            QVERIFY(f.open(QIODevice::ReadWrite));
+            QVERIFY(f.seek(4096));
+            QByteArray junk(static_cast<int>(f.size() - 4096), static_cast<char>(0x5A));
+            QCOMPARE(f.write(junk), qint64(junk.size()));
+        }
+        const Out bad = runCli({"validate", u8(copyDir)});
+        QCOMPARE(bad.code, mg::wscli::kExitValidation);
+        QVERIFY2(bad.out.find("File > Restore Backup as New Workspace") != std::string::npos, bad.out.c_str());
+        QVERIFY2(bad.out.find("restore a backup") == std::string::npos, bad.out.c_str());
+        // A database too damaged to open names the studio commands and says the CLI has no restore command.
+        const QString brokenDir = tmp_.filePath("advice-broken.mgworkspace");
+        QVERIFY(QDir().mkpath(brokenDir));
+        {
+            QFile f(QDir(brokenDir).filePath("workspace.sqlite"));
+            QVERIFY(f.open(QIODevice::WriteOnly));
+            f.write(QByteArray(8192, static_cast<char>(0x5A)));
+        }
+        const Out broken = runCli({"validate", u8(brokenDir)});
+        QCOMPARE(broken.code, mg::wscli::kExitValidation);
+        QVERIFY2(broken.out.find("File > Restore Backup as New Workspace") != std::string::npos, broken.out.c_str());
+        QVERIFY2(broken.out.find("Import Portable Archive as New Workspace") != std::string::npos, broken.out.c_str());
+        QVERIFY2(broken.out.find("restore a backup") == std::string::npos, broken.out.c_str());
+    }
+
     void exportMgprojRoundtripsScoreHash() {
         const QString out = tmp_.filePath("main.mgproj");
         const Out r = runCli({"export", u8(ws_), "--out", u8(out), "--json"});
