@@ -122,6 +122,11 @@ if(Python3_FOUND)
     # repository, authoring record without instrument paths, R6-245 before batch 5; negative self-tests first
     add_test(NAME governance.r6_holdout_sealed COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/holdout_sealed/check_holdout_sealed.py" --all)
     set_tests_properties(governance.r6_holdout_sealed PROPERTIES LABELS governance PASS_REGULAR_EXPRESSION "holdout sealed: OK" TIMEOUT 300)
+    # MG-659 (R6-004): frozen main fixture set (24 briefs with target sidecars, 24 MGL songs, planted-transform seeds):
+    # manifest hashes and set hash, seeded redraw, prose and song targets, holdout seal by hash, fixture change after a
+    # recorded run; planted-defect self-test first
+    add_test(NAME governance.r6_fixture_manifest COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/fixture_manifest/check_fixture_manifest.py" --all)
+    set_tests_properties(governance.r6_fixture_manifest PROPERTIES LABELS governance PASS_REGULAR_EXPRESSION "fixture manifest: OK" TIMEOUT 300)
     # MG-140: research source register (offline structural check + negative cases on temp copies)
     add_test(NAME governance.research_register COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_research_check.py")
     # RP-174: one-file-per-entry source register (register/), duplicate and union-merge-damage validator, shim,

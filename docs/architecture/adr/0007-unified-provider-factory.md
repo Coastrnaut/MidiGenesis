@@ -37,6 +37,11 @@ Round 4 integration amendment (2026-12-02): the studio's AI connection route (`s
 person with the MG-171 consent dialog (or the window's consent prompter) when the configured provider needs consent that
 is not recorded, and writes the grant only from that answer, on the window's thread, in the person's AI request.
 
+MG-654 amendment (owner decision 2026-12-04): `src/cli_ws/mcp_main.cpp` is on the allow list of
+consent-grant-user-sites-only. It is not a provider consent site: it grants only the MCP `project.mutate` capability, and
+only from the person's own `midigenesis_ws_mcp --grant-merge BRANCH` launch flag, so that `song.merge` and `song.promote`
+can merge into that branch as the person. Without the flag nothing is granted.
+
 ## Rules
 - provider-adapter-factory-only
 - network-objects-transport-only

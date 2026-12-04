@@ -52,6 +52,7 @@ struct ToolContext {
     const QuotaTracker* quotas = nullptr;           // MG-199: set by the server (workspace.quota)
     std::chrono::steady_clock::time_point now = std::chrono::steady_clock::now();  // MG-199: server clock at admission
     ws::WorkspaceService* songWorkspace = nullptr;  // MG-331: song workspace bound by the host (null = not available)
+    std::optional<std::string> songMergeTarget;     // MG-654: branch named by the person's --grant-merge (empty = none)
     bool expired() const { return std::chrono::steady_clock::now() > deadline; }
 };
 

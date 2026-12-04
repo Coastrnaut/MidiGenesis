@@ -1,0 +1,40 @@
+{
+  "schema": "midigenesis.r6.brief_targets.v1",
+  "brief_id": "main-14",
+  "tempo_bpm": {
+    "value": 65,
+    "stated_in_text": true
+  },
+  "metre": {
+    "value": "3/4",
+    "stated_in_text": true
+  },
+  "key": {
+    "value": "C# minor",
+    "stated_in_text": true
+  },
+  "length_bars": {
+    "value": 32,
+    "stated_in_text": true
+  },
+  "sections": {
+    "value": [
+      {
+        "name": "Opening",
+        "bars": 8
+      },
+      {
+        "name": "Swell",
+        "bars": 16
+      },
+      {
+        "name": "Fade",
+        "bars": 8
+      }
+    ],
+    "stated_in_text": false
+  },
+  "hints": {
+    "genre": "ambient"
+  }
+}

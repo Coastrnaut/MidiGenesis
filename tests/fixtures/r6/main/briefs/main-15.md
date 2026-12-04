@@ -1,0 +1,2 @@
+<!-- provenance: main-15, written for MidiGenesis by a Claude Code agent session (model claude-opus-5-5) on 2026-12-04 for MG-659 (R6-004); prose composed for this project, not derived from any song, no artist imitation. The brief text is every line after this one. -->
+Ambient piece, Eb major, 4/4, 79 BPM, 40 bars long. The shape: a drift section of 16 bars with only pads, a bloom section of 16 bars where a gentle arpeggio and melody appear, then a second drift of 8 bars that thins back down to a single chord. Keep dynamics low throughout.

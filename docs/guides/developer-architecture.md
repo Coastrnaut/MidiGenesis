@@ -102,8 +102,10 @@ There are two command layers, one for songs and one for the studio's actions.
 - **Curated role tools** (`include/midigenesis/mcp/role_tools.h`). A role offered to Claude or a local model gets a
   strict projection of at most its curated read/analyze/propose tools; propose only stores a candidate on a draft branch.
 - **Song-workspace tools** (`include/midigenesis/mcp/song_workspace.h`). A host that binds a workspace registers
-  `song.info`, `song.read`, `song.history` and `song.propose`. There is no tool that approves, restores, merges, changes
-  locks or writes main; the person approves in the studio.
+  `song.info`, `song.read`, `song.history` and `song.propose`. There is no tool that approves, restores or changes
+  locks; the person approves in the studio. `song.merge` and `song.promote` (MG-654) exist only when the person starts
+  `midigenesis_ws_mcp --grant-merge BRANCH`: they merge only into that branch, as the person, with the studio's stale,
+  lock and conflict checks.
 - **Provider adapters.** Only the provider factory constructs the Claude and OpenAI-compatible adapters
   (`provider-adapter-factory-only`), only the guarded transport creates network objects
   (`network-objects-transport-only`), and consent is granted only at the user-facing sites

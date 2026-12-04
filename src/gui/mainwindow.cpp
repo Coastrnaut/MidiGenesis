@@ -1525,7 +1525,11 @@ Status MainWindow::exportBundleTo(const QString& parentDir, const QString& name,
                                  ? QString()
                                  : tr("; MusicXML leaves out %n kind(s) of detail, listed in quality_report.json", nullptr,
                                       static_cast<int>(r.value().musicXmlUnsupported.size()));
-    statusBar()->showMessage(tr("Exported to %1%2%3").arg(dir, req ? tr(" (compose request recorded for reproduction)") : tr(" (no compose request: not reproducible)"), fidelity));
+    // MG-648 (R6-027): every dropped, changed or fixed detail is an item of export_report.json; say how many.
+    const QString drops = r.value().dropReport.items.empty()
+                              ? QString()
+                              : tr("; %n export difference(s) listed in export_report.json", nullptr, static_cast<int>(r.value().dropReport.items.size()));
+    statusBar()->showMessage(tr("Exported to %1%2%3%4").arg(dir, req ? tr(" (compose request recorded for reproduction)") : tr(" (no compose request: not reproducible)"), fidelity, drops));
     return okStatus();
 }
 
