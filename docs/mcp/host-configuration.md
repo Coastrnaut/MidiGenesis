@@ -37,7 +37,7 @@ next rebuild fails to replace it. Install a copy (PowerShell; the default locati
 ```powershell
 $dest = "$env:LOCALAPPDATA\MidiGenesis\mcp"
 New-Item -ItemType Directory -Force $dest | Out-Null
-Copy-Item build\windows-msvc\src\Release\midigenesis_mcp.exe $dest
+Copy-Item build\windows-msvc\Release\midigenesis_mcp.exe $dest
 & "$dest\midigenesis_mcp.exe" --version
 ```
 

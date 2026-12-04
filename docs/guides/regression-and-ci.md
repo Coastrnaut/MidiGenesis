@@ -91,9 +91,10 @@ the owner's authenticated `gh`); `--ci-json FILE` reads saved data instead. The 
 failed run refuses, and other runs of the commit are listed in the report. With `--ci-log FILE` (the build-test job
 log from `gh run view <id> --log --job <job>`) the CI test log is checked against the Release list as well.
 
-Hosted CI scope (owner decision): Windows 2022 runner, MSVC 2022, Qt 6.11.1 (Qt 6.8 is no longer tested); Debug is
-compiled in its own job and not tested; Release tests run; there is no Qt-free core job, so core evidence comes from
-the native gate. A pushed commit whose CI run was cancelled by a newer push has no CI verdict of its own.
+Hosted CI scope (owner decision): Windows 2022 runner, MSVC 2022, Qt 6.8.3 (`.github/workflows/windows-ci.yml`; the reference host uses
+Qt 6.11.1); Debug is
+compiled in its own job and not tested; Release tests run; the Qt-free core job (`build-core-debug`) only compiles the Debug core and runs no tests, so core
+test evidence comes from the native gate. A pushed commit whose CI run was cancelled by a newer push has no CI verdict of its own.
 
 CI compiler cache (owner, 2026-12-04): the `build-test` and `build-debug` jobs configure with the CI-only
 `windows-msvc-ci-ninja` presets (Ninja Multi-Config inside a `vcvars64` developer environment) and set

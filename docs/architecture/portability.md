@@ -1,5 +1,8 @@
 # Portability audit (MG-132)
 
+Audit snapshot of 2026-11-29 (MG-132); spot-checked against the code 2026-12-04: line numbers and the core
+findings below were corrected, the rest was not re-audited.
+
 **Release target: native Windows x64, MSVC, CMake presets, Qt 6 `msvc20xx_64`. This is the only
 platform that is built and tested.** Nothing in this document was compiled, linked or run on macOS,
 Linux, iOS or iPadOS; no WSL, MinGW, Clang-on-Linux or cross toolchain was used or substituted for the
@@ -16,9 +19,11 @@ Audit date: 2026-11-29, by grep over `src/`, `include/`, `plugins/`, `tests/`, `
 |---|---|---|
 | `src/qt/sandbox.cpp` (MG-096) | Entire isolation backend: `windows.h`, `sddl.h`, `userenv.h`, `#pragma comment(lib, "userenv.lib"/"advapi32.lib")`, AppContainer profile (`CreateAppContainerProfile`, `GetAppContainerFolderPath`), Job Object limits (`CreateJobObjectW`, `SetInformationJobObject`, `TerminateJobObject`), `CreateProcessW` with `PROC_THREAD_ATTRIBUTE_SECURITY_CAPABILITIES`, staged `run/w<pid>_<n>.exe` name | Yes: `#ifdef _WIN32`; the `#else` branch returns `sandbox.unavailable` ("isolation unavailable on this platform; refusing to run") — fail-closed, never runs unsandboxed |
 | `include/midigenesis/qt/sandbox.h` | Comments describe the AppContainer design; API itself is Qt types only | n/a (portable API) |
-| `src/export/package.cpp:427` | `_MSC_FULL_VER` recorded in the reproducibility manifest | Yes: `#ifdef _MSC_VER`; other compilers simply omit the field |
-| `src/export/package.cpp:121` | File-name sanitiser strips Windows-reserved characters (`<>:"/\|?*`) | Portable (conservative on every OS) |
+| `src/export/package.cpp:541` | `_MSC_FULL_VER` recorded in the reproducibility manifest | Yes: `#ifdef _MSC_VER`; other compilers simply omit the field |
+| `src/export/package.cpp:123` | File-name sanitiser strips Windows-reserved characters (`<>:"/\|?*`) | Portable (conservative on every OS) |
 | `include/midigenesis/core/fs.h` | UTF-8 ↔ `std::filesystem::path` via `char8_t` (`u8string`) — avoids the Windows ANSI code page | Portable C++20; on POSIX it is a plain byte copy |
+| `src/evolution/campaign.cpp` (added after the audit) | `windows.h`, `GetProcessTimes` for campaign CPU time, `gmtime_s` | Yes: `#ifdef _WIN32`, with `gmtime_r` in the `#else` branch |
+| `src/cli/studio_core_host_main.cpp` (MG-662, after the audit) | `wmain`, `_setmode` binary stdio (`io.h`, `fcntl.h`) | Yes: `#ifdef _WIN32` |
 | `src/gui/CMakeLists.txt` | `qt_add_executable(midigenesis_studio WIN32 ...)` (GUI subsystem) | Ignored by CMake on non-Windows; needs `MACOSX_BUNDLE` + Info.plist for macOS |
 | `src/qt/worker.cpp`, `src/qt/extensions.cpp` | Out-of-process workers/extensions via `QProcess` | Portable on desktop Qt; **`QProcess` is unavailable on iOS/iPadOS** |
 | `plugins/sample_extension/extension.json` | `"executable": "sample_extension.exe"` | Data, not code: per-platform manifests needed |
@@ -34,8 +39,9 @@ Audit date: 2026-11-29, by grep over `src/`, `include/`, `plugins/`, `tests/`, `
 | `cmake/MidiGenesisInstall.cmake` | `InstallRequiredSystemLibraries` (VC++ runtime), `qt_generate_deploy_app_script` (windeployqt), CPack `ZIP` named `-win64`, `bin/` layout with DLLs beside the exe | Deploy script exists on macOS (macdeployqt) and Linux (Qt 6.5+), but layout, runtime and package generator are Windows-shaped |
 | `scripts/*.ps1` (`preflight`, `run-gates`, `check-repro`) | PowerShell gate runners | Windows PowerShell; Python scripts (`ledger.py`, `check_package.py`, `sbom.py`) are stdlib and OS-neutral, though `check_package.py` checks for Windows DLL names |
 
-No Windows API, `windows.h`, `_WIN32` guard, `wchar_t` API, `psapi` or `#pragma comment` appears in
-`mg_core` (`src/core`, `midi`, `theory`, `generators`, `analysis`, `evolution`, `export`, `ai`) or in the CLI.
+At the 2026-11-29 audit no Windows API, `windows.h`, `_WIN32` guard, `wchar_t` API, `psapi` or `#pragma comment`
+appeared in `mg_core` (`src/core`, `midi`, `theory`, `generators`, `analysis`, `evolution`, `export`, `ai`) or in the
+CLI. Since then `src/evolution/campaign.cpp` uses `windows.h` behind `#ifdef _WIN32` (see the table above).
 `psapi` is not used anywhere. The core links no Qt (MG-009, proven by the `windows-msvc-core` preset).
 
 ## Component table
@@ -55,7 +61,8 @@ No Windows API, `windows.h`, `_WIN32` guard, `wchar_t` API, `psapi` or `#pragma 
 
 ## Constraints kept by the current code (do not regress)
 
-- `mg_core` must stay STL-only: no `windows.h`, no Qt, no platform `#ifdef`s beyond compiler identification.
+- `mg_core` must stay free of Qt; platform code in it stays behind `#ifdef _WIN32` with a portable `#else` branch
+  (the original rule allowed no `windows.h` at all; `src/evolution/campaign.cpp` is the current exception).
 - Paths cross the core boundary as UTF-8 `std::string` and are converted only through `core/fs.h`.
 - Platform-specific services live in `mg_qtsupport` behind portable interfaces; unsupported platforms must
   fail closed (as the sandbox does), never silently degrade security.
