@@ -63,8 +63,10 @@ path (drive letter followed by a slash or backslash, `Users\`/`Users/`, `/home/`
 --write-oracles <tmp>`), and the process oracle twice when `--ws` is given (`round5_cli_journey.py ... --write-oracles`
 with the Qt bin folder on PATH), into empty temporary directories; (4) every regenerated file of run 1 equals the same
 file of run 2 and the committed oracle byte for byte; (5) apply the scan of step 2 to the regenerated files too. Pass
-line `round5 journey record hygiene: OK oracles=<n> regenerated=<m> selftest=4`. Planted defect: a committed oracle
-holding a wall-clock time stamp (`"recorded_at": "2026-12-04T14:00:00Z"`).
+line `round5 journey record hygiene: OK oracles=<n> regenerated=<m> selftest=4`. Planted defects: (1) FR-006, a
+committed oracle holding a wall-clock time stamp (`"recorded_at": "2026-12-04T14:00:00Z"`); (2) SC-005, the journey
+record generator (test program `round5_journeys_check`) writing a per-run clock value into each record, so two
+regenerations differ. Not RUN_SERIAL: the checker writes only to its own temporary directories.
 
 ### (c) `core.judge_mock_label_everywhere` (MG-631 FR-012)
 
@@ -165,7 +167,7 @@ Release ctest log (sha256 of each log, revision). Core-release: skipped in the s
 
 ## Known issues
 
-- None at plan time.
+- LOW (analyze T1): "planted defect" is called "mutation by hand" once in research.md; same concept.
 
 ## Complexity Tracking
 

@@ -22,9 +22,9 @@ Independent test: `core.lead_rule_idempotent`, `governance.round5_journey_record
 - [ ] T005 [P] [US1] Write `r6_lead_rule_idempotent_check` (first application >= 1 addition; second 0; canonical text equal; fresh-parse second run gives same additions and text; compiled MIDI SHA-256 equal across runs, seed 1) in tests/r6/hardening/lead_rule_idempotent_check.cpp
 - [ ] T006 [US1] Register `core.lead_rule_idempotent` (pass line `r6_lead_rule_idempotent_check: OK`, timeout 120) in tests/core/CMakeLists.txt
 - [ ] T007 [P] [US1] Write the hygiene checker (self-test of the three patterns and a byte mismatch; scan committed oracles; two regenerations into empty temp dirs, in-process always and process journey when `--ws` given; byte equality between runs and with the committed oracles; scan regenerated files; pass line `round5 journey record hygiene: OK`) in tests/r6/hardening/check_journey_record_hygiene.py
-- [ ] T008 [US1] Register `governance.round5_journey_record_hygiene` (`python -I`, `--core-tests $<TARGET_FILE:mg_core_tests>`, `--ws` when target midigenesis_ws exists, Qt bin on PATH, timeout 600, RUN_SERIAL because it runs the journey programs) in tests/governance/CMakeLists.txt
+- [ ] T008 [US1] Register `governance.round5_journey_record_hygiene` (`python -I`, `--core-tests $<TARGET_FILE:mg_core_tests>`, `--ws` when target midigenesis_ws exists, Qt bin on PATH, timeout 600; not RUN_SERIAL: it writes only to its own temporary directories and shares no file with other tests) in tests/governance/CMakeLists.txt
 - [ ] T009 [US1] Planted defect (lead rule re-adds chord_snap on tracks that already carry it) in src/mgl/authored_leads.cpp: build, run core.lead_rule_idempotent, record the failure, revert, record the pass in .autonomy/evidence/MG-658/planted-defects.md
-- [ ] T010 [US1] Planted defect (wall-clock time stamp in a committed oracle) in tests/fixtures/round5_journeys/oracles/song_claude_mock.json: run governance.round5_journey_record_hygiene, record the failure, revert, record the pass in .autonomy/evidence/MG-658/planted-defects.md
+- [ ] T010 [US1] Planted defects, one at a time, for governance.round5_journey_record_hygiene: (1) FR-006: a wall-clock time stamp in a committed oracle, tests/fixtures/round5_journeys/oracles/song_claude_mock.json; (2) SC-005: the journey record generator writes a per-run clock value into each record, tests/core_standalone/round5_journeys_check.cpp (rebuild); each: run, record the failure, revert, record the pass in .autonomy/evidence/MG-658/planted-defects.md
 
 ## Phase 4: User Story 2 - Mock label everywhere (P1)
 
@@ -61,7 +61,7 @@ Independent test: `unit.mcp_mgl_registers_bounds`.
 - [ ] T026 Run the seven named tests in windows-msvc-release (belownormal, -j 8); log with sha256 to .autonomy/evidence/MG-658/
 - [ ] T027 Core-release build and tests: skipped in the slot (B6, the gate covers); note it in .autonomy/evidence/MG-658/evidence.md
 - [ ] T028 Merge main (commit at once), Release build, full Release ctest -j 8; rerun load timeouts alone; log counts in .autonomy/evidence/MG-658/evidence.md
-- [ ] T029 Write .autonomy/evidence/MG-658/evidence.md (commands, exit codes, log sha256, revision) and confirm `grep -c "\- \[ \]" specs/658-*/checklists/*.md` prints 0
+- [ ] T029 Write .autonomy/evidence/MG-658/evidence.md (commands, exit codes, log sha256, revision) (FR-013: no credentials, tokens or user-profile paths beyond slot paths in any evidence file) and confirm `grep -c "\- \[ \]" specs/658-*/checklists/*.md` prints 0
 - [ ] T030 Send the P9 final report
 
 ## Dependencies
