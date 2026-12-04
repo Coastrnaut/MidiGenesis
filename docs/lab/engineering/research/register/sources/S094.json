@@ -1,0 +1,21 @@
+{
+  "id": "S094",
+  "category": "math-stochastic",
+  "title": "A universal instability of many-dimensional oscillator systems",
+  "authors": "Boris V. Chirikov",
+  "year": "1979",
+  "venue": "Physics Reports 52(5):263-379",
+  "doi": "10.1016/0370-1573(79)90023-1",
+  "url": "https://doi.org/10.1016/0370-1573(79)90023-1",
+  "access_date": "2026-11-30",
+  "verification_level": "bibliographic record",
+  "verified_via": "https://api.crossref.org/works/10.1016/0370-1573(79)90023-1",
+  "claim": "Review of instability in oscillator systems; the standard map p' = p + K sin theta, theta' = theta + p' is attributed to this work.",
+  "locator": "Crossref record; article text not read",
+  "limitations": "Bibliographic record only; the map definition follows standard usage.",
+  "provenance_license": "Elsevier copyright; equations implemented independently.",
+  "decision": "MG-238 iterates the standard map on the torus; tests check the K = 0 shear and area preservation (Jacobian determinant 1).",
+  "informs": [
+    "MG-238"
+  ]
+}

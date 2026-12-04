@@ -1,0 +1,24 @@
+{
+  "id": "S418",
+  "category": "api-spec",
+  "title": "LM Studio: Serve on Local Network",
+  "authors": "LM Studio (Element Labs)",
+  "year": "living document",
+  "venue": "lmstudio.ai/docs (developer, core, server)",
+  "doi": "none",
+  "url": "https://lmstudio.ai/docs/developer/core/server/serve-on-network",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "One read-only fetch on 2026-11-30; the server overview page https://lmstudio.ai/docs/developer/core/server was also read",
+  "claim": "Enabling Serve on Local Network makes the API server reachable by other devices and binds it to a non-localhost address (CLI: lms server start --bind 0.0.0.0); LM Studio warns that binding beyond 127.0.0.1 exposes the server and recommends enabling authentication.",
+  "locator": "Section 'Serve on Local Network' and its 'Heads Up' callout",
+  "method": "Vendor documentation read; paraphrased.",
+  "limitations": "The page does not state the default explicitly (localhost-only is implied); the default port is not stated on the pages read (MidiGenesis uses 1234 from LM Studio examples, S078).",
+  "provenance_license": "Documentation cited and paraphrased.",
+  "decision": "The local notice tells users that a server reachable on the network can receive requests from other devices and that a LAN profile sends data to that other computer; MidiGenesis does not change LM Studio settings.",
+  "alternatives": "Ignore LAN mode (rejected: MidiGenesis supports approved local-network profiles).",
+  "test": "Checker requires S418 cited in the local notice.",
+  "informs": [
+    "MG-495"
+  ]
+}

@@ -1,7 +1,10 @@
 # MG-140 Research source register
 
-Access date for every entry: 2026-11-30. Machine-readable source of truth: [sources.json](sources.json);
-validate with `python -I scripts/research_check.py` (CTest `governance.research_register`). Initial survey and
+Access date for every entry: 2026-11-30. Machine-readable source of truth: [register/](register/header.json), one JSON file per source
+(`register/sources/S<id>.json`) and per feature (`register/feature-map/MG-<id>.json`); read it with
+`load_register()` in `scripts/source_register.py`. Validate with `python -I scripts/research_check.py` (CTest
+`governance.research_register`) and `python -I scripts/source_register_check.py` (CTest
+`governance.source_register_duplicates`). Merge main right before taking new S-ids. Initial survey and
 implementation contracts: [round2-musical-intelligence.md](round2-musical-intelligence.md).
 
 ## Method and honesty statement

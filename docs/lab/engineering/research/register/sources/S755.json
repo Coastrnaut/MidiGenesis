@@ -1,0 +1,27 @@
+{
+  "id": "S755",
+  "category": "api-spec",
+  "title": "Acquiring high-resolution time stamps",
+  "authors": "Microsoft",
+  "year": "living document (page updated 2025-12-13)",
+  "venue": "Microsoft Learn, Win32 system information",
+  "doi": "none",
+  "url": "https://learn.microsoft.com/en-us/windows/win32/sysinfo/acquiring-high-resolution-time-stamps",
+  "access_date": "2026-12-01",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-01 (MG-544 research); guidance, FAQ and resolution sections read.",
+  "claim": "QueryPerformanceCounter is the recommended source for measuring short intervals on one system, with resolution of a microsecond or better on TSC-based systems; it is monotonic, unaffected by system time changes, and readings from one thread need no plus or minus one tick ordering allowance; GetTickCount64 has only 10-16 ms resolution.",
+  "locator": "Guidance for acquiring time stamps; General FAQ; Resolution, Precision, Accuracy, and Stability",
+  "method": "Platform documentation.",
+  "limitations": "Says nothing about scheduler preemption or load, which dominate frame-time variance on a shared host.",
+  "provenance_license": "Cited and paraphrased only; no text copied.",
+  "design_hypothesis": "Timing frames with std::chrono::steady_clock (QPC on MSVC) on the UI thread gives sub-microsecond resolution, far below millisecond frame times; variance therefore comes from the workload and host load, which are reported.",
+  "alternatives": "GetTickCount64 (10-16 ms resolution, unusable for 16.7 ms targets); RDTSC directly (discouraged by the page).",
+  "test": "perf.frame_budget_smoke; recorded report",
+  "decision": "MG-544/MG-545: frame and input timings use steady_clock on the thread doing the work.",
+  "informs": [
+    "MG-544",
+    "MG-545",
+    "MG-551"
+  ]
+}

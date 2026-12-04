@@ -1,0 +1,21 @@
+{
+  "id": "S375",
+  "category": "api-spec",
+  "title": "SQLite As An Application File Format",
+  "authors": "SQLite Consortium / D. Richard Hipp (sqlite.org)",
+  "year": "living page",
+  "venue": "sqlite.org",
+  "doi": "none",
+  "url": "https://www.sqlite.org/appfileformat.html",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "https://www.sqlite.org/appfileformat.html",
+  "claim": "An SQLite file gives a single-file document with atomic transactions, incremental updates, a self-describing schema, an application ID for file typing, concurrent readers and a stable, documented format.",
+  "locator": "list of advantages",
+  "limitations": "Advocacy page by the SQLite authors; disadvantages are not discussed there.",
+  "provenance_license": "SQLite documentation is in the public domain (S364); paraphrased, nothing copied or committed.",
+  "decision": "Supports one authoritative workspace database instead of a JSON file plus journal; the alternatives table records the counter-arguments (Qt dependency, network shares).",
+  "informs": [
+    "MG-317"
+  ]
+}

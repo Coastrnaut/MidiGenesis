@@ -1,0 +1,25 @@
+{
+  "id": "S470",
+  "category": "api-spec",
+  "title": "QSqlDatabase Class (Qt 6)",
+  "authors": "The Qt Company",
+  "year": "living document (Qt 6)",
+  "venue": "doc.qt.io",
+  "doi": "none",
+  "url": "https://doc.qt.io/qt-6/qsqldatabase.html",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-11-30 (MG-322..MG-326 research)",
+  "claim": "A QSqlDatabase instance may only be accessed by the thread that created it (Qt 6.8 adds moveToThread). A connection is identified by its connection name, adding a connection under an existing name replaces it, and removeDatabase() must not be called while queries on it are open. Connect options are driver-specific and only take effect when set before open().",
+  "locator": "Detailed Description; addDatabase() and removeDatabase() warnings; setConnectOptions()",
+  "limitations": "Living document; describes Qt's wrapper, not SQLite locking.",
+  "provenance_license": "Qt documentation paraphrased; nothing copied or committed.",
+  "decision": "MG-323/MG-324: every SqliteWorkspaceStore connection gets a unique name, is created, used and removed on one thread (the writer thread or the reader's own thread); a use from another thread is refused with ws.store.thread.",
+  "design_hypothesis": "Thread-owned connections plus a single writer thread avoid undefined cross-thread use of Qt Sql objects.",
+  "alternatives": "One shared connection guarded by a mutex (rejected: Qt forbids cross-thread use); moveToThread (rejected: needs Qt 6.8 and still one user at a time).",
+  "test": "tests/qt/test_workspace_sqlite.cpp threadAffinity; tests/qt/test_workspace_writer.cpp",
+  "informs": [
+    "MG-323",
+    "MG-324"
+  ]
+}

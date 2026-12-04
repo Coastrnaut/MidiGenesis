@@ -1,0 +1,24 @@
+{
+  "id": "S905",
+  "category": "api-spec",
+  "title": "CreateHardLinkW function (winbase.h)",
+  "authors": "Microsoft",
+  "year": "2025 (page updated 2025-07-01)",
+  "venue": "Microsoft Learn, Win32 API reference",
+  "doi": "none",
+  "url": "https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-createhardlinkw",
+  "access_date": "2026-12-01",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-01 (MG-510 research); Parameters, Return value and Remarks read.",
+  "claim": "A hard link is a new directory entry (lpFileName names the new file) for an existing file on the same volume; supported on NTFS for files only; not supported by ReFS or some SMB configurations.",
+  "locator": "Parameters (lpFileName); Remarks; supported technologies table",
+  "limitations": "The page does not state the exact error for an existing lpFileName (verified by test on the build host instead); hard links need the same volume and NTFS, so a fallback is needed elsewhere.",
+  "provenance_license": "Microsoft documentation paraphrased; nothing copied.",
+  "decision": "MG-510: an export file is written completely to a temporary name and then linked to its final name, which fails rather than replaces when the name exists; where hard links are unavailable a checked rename is used and its small race window is documented.",
+  "design_hypothesis": "Publishing a finished file under a new name without a replace path guarantees an export never overwrites an existing file.",
+  "alternatives": "Check-then-write (race window); MoveFileEx without replace flag (Win32-only in core).",
+  "test": "core.candidate_export_standalone",
+  "informs": [
+    "MG-510"
+  ]
+}

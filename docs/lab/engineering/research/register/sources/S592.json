@@ -1,0 +1,24 @@
+{
+  "id": "S592",
+  "category": "format-spec",
+  "title": "RFC 6901 JavaScript Object Notation (JSON) Pointer",
+  "authors": "P. Bryan (ed.), K. Zyp, M. Nottingham (ed.) (IETF)",
+  "year": "2013",
+  "venue": "IETF RFC 6901 (Standards Track)",
+  "doi": "none",
+  "url": "https://www.rfc-editor.org/rfc/rfc6901.html",
+  "access_date": "2026-11-30",
+  "verification_level": "full text",
+  "verified_via": "Read-only fetch of the RFC text on 2026-11-30 (MG-333 research); sections 3 and 4 read.",
+  "claim": "A JSON Pointer is a sequence of reference tokens, each preceded by a slash; a literal tilde in a token is written ~0 and a literal slash ~1 (decoded ~1 first, then ~0); array tokens are zero-based decimal indices without leading zeros.",
+  "locator": "Section 3 Syntax; Section 4 Evaluation",
+  "limitations": "Defines the path notation only; it says nothing about which fields a MidiGenesis project may hold.",
+  "provenance_license": "IETF RFC text paraphrased; nothing copied.",
+  "decision": "MG-333: every project field the v1 score model does not read is reported by its JSON Pointer path (with ~0/~1 escaping), so the musician sees exactly what was not imported.",
+  "design_hypothesis": "A standard, unambiguous path lets the musician and tests locate each dropped field in the original file.",
+  "alternatives": "Dotted paths (rejected: ambiguous for keys containing dots); field names without paths (rejected: not locatable).",
+  "test": "tests/core_standalone/workspace_legacy_import_check.cpp checkDroppedPaths, checkProjectUnknownFieldsAndCorruption",
+  "informs": [
+    "MG-333"
+  ]
+}

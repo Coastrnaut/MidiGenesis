@@ -1,0 +1,25 @@
+{
+  "id": "S792",
+  "category": "orchestration",
+  "title": "Events and Event History (Temporal documentation)",
+  "authors": "Temporal Technologies",
+  "year": "2026 (living documentation)",
+  "venue": "docs.temporal.io",
+  "doi": "none",
+  "url": "https://docs.temporal.io/workflow-execution/event",
+  "access_date": "2026-12-01",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-01 (MG-494 research)",
+  "claim": "The event history is an append-only, durably persisted log that lets a workflow recover after a crash and keep making progress; activity outcomes are written to the history, and a recorded side effect is not executed again on replay - the recorded result is returned instead (a side effect that can fail might run more than once, so fallible work belongs in an activity).",
+  "locator": "What is an Event History?; Activity Events; What is a Side Effect?",
+  "method": "Official product documentation of a durable-execution engine.",
+  "limitations": "Server-orchestrated workflows with deterministic workflow code; the page does not state at-least-once semantics or idempotency explicitly. MidiGenesis applies only the record-then-replay idea.",
+  "provenance_license": "Documentation paraphrased; nothing copied.",
+  "design_hypothesis": "Recording every model answer and tool result before the loop proceeds, and replaying recorded results on resume, continues an interrupted tool loop from its last durable step without repeating paid calls or state-changing tools.",
+  "alternatives": "Restart the loop from the beginning (rejected: pays every turn again); checkpoint once per loop (rejected: loses every step since the checkpoint).",
+  "test": "tests/core_standalone/resume_routing_scenario.h toolLoopMatrix (every interruption point; SQLite reopen in tests/workspace_qt/test_resume_routing_sqlite.cpp).",
+  "decision": "MG-494: one workspace transaction per loop record; resume replays saved answers and tool results; a started state-changing tool without a saved result gets a 'result lost' error result instead of running twice.",
+  "informs": [
+    "MG-494"
+  ]
+}

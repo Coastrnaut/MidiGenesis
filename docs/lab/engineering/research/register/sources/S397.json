@@ -1,0 +1,21 @@
+{
+  "id": "S397",
+  "category": "hci",
+  "title": "Error Messages (Windows desktop UX guidelines)",
+  "authors": "Microsoft",
+  "year": "2022 (page updated 2025-07-24)",
+  "venue": "Microsoft Learn, Win32 UX guide",
+  "doi": "none",
+  "url": "https://learn.microsoft.com/en-us/windows/win32/uxguide/mess-error",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "Live retrieval of the page",
+  "claim": "Effective error messages say that a problem occurred, why, and give a solution the user can perform; errors that can be prevented or corrected automatically should be; background-task problems belong in status areas rather than modal dialogs.",
+  "locator": "Introduction; 'Is this the right user interface?'; Hall of Shame commentary",
+  "limitations": "Written for Windows 7 era applications; still current guidance page but not WinUI-specific.",
+  "provenance_license": "Cited and paraphrased only.",
+  "decision": "Trust messages use problem/cause/solution structure; background task failures appear in the header status area and task list, modal dialogs only when work is blocked.",
+  "informs": [
+    "MG-313"
+  ]
+}

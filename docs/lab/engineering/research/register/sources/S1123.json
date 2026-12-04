@@ -1,0 +1,25 @@
+{
+  "id": "S1123",
+  "category": "api-spec",
+  "title": "sccache - Shared Compilation Cache (README)",
+  "authors": "Mozilla sccache contributors",
+  "year": "2026",
+  "venue": "GitHub repository mozilla/sccache",
+  "doi": "none",
+  "url": "https://github.com/mozilla/sccache",
+  "access_date": "2026-12-02",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-02 (MG-613 research)",
+  "locator": "README: Usage (CMake; MSVC debug info), Installation",
+  "claim": "sccache is a ccache-like compiler cache supporting MSVC among others; with CMake 3.4+ it is set through CMAKE_C_COMPILER_LAUNCHER and CMAKE_CXX_COMPILER_LAUNCHER; MSVC builds need /Z7 debug info (CMake 3.25+: CMAKE_MSVC_DEBUG_INFORMATION_FORMAT with CMP0141 NEW); Windows installs via scoop, winget or cargo; Apache-2.0.",
+  "method": "Project documentation.",
+  "limitations": "No performance figures; behaviour with the Visual Studio generator not stated.",
+  "provenance_license": "Cited and paraphrased only; no text copied.",
+  "design_hypothesis": "Use sccache only when already installed (never downloaded by the build) and switch debug info to embedded for cached configurations.",
+  "alternatives": "No cache; a different launcher.",
+  "test": "scripts/round5_research_check.py (CTest docs.round5_research_mg613); owning feature tests per the Round 5 note",
+  "decision": "MG-639 build cache.",
+  "informs": [
+    "MG-639"
+  ]
+}

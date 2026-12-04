@@ -1,0 +1,23 @@
+{
+  "id": "S040",
+  "category": "evaluation",
+  "title": "Answering the Call for a Standard Reliability Measure for Coding Data",
+  "authors": "Andrew F. Hayes; Klaus Krippendorff",
+  "year": "2007",
+  "venue": "Communication Methods and Measures 1(1):77-89",
+  "doi": "10.1080/19312450709336664",
+  "url": "https://doi.org/10.1080/19312450709336664",
+  "access_date": "2026-11-30",
+  "verification_level": "abstract",
+  "verified_via": "Semantic Scholar record; abstract fragments via search",
+  "claim": "Proposes Krippendorff's alpha as standard inter-coder reliability for any number of raters, missing data and measurement levels.",
+  "locator": "abstract",
+  "limitations": "Acceptability thresholds not confirmed in this source - not cited to it.",
+  "provenance_license": "Taylor & Francis copyright.",
+  "decision": "Human studies report Krippendorff's alpha with level matched to scale; perfect-agreement alpha=1 fixture.",
+  "informs": [
+    "MG-284",
+    "MG-285",
+    "MG-287"
+  ]
+}

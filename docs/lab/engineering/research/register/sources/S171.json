@@ -1,0 +1,21 @@
+{
+  "id": "S171",
+  "category": "legal-license",
+  "title": "Qt 6.11.1 open-source installation license file (Licenses/LICENSE: GPLv3 and LGPLv3) and licenseInfo.txt",
+  "authors": "The Qt Company; Free Software Foundation (license texts)",
+  "year": "2026 (Qt 6.11.1 installation)",
+  "venue": "Qt online installer, open-source installation C:/Qt",
+  "doi": "none",
+  "url": "https://download.qt.io/official_releases/qt/",
+  "access_date": "2026-11-30",
+  "verification_level": "full text",
+  "verified_via": "Local files C:/Qt/Licenses/LICENSE (SHA-256 2004ee3ef8282a85f7dbd035dfacf63cf03d569537bc08655ffeb140ea3671c5) and C:/Qt/licenseInfo.txt ('License type [Opensource]', SHA-256 5400bda130de4fd84900a000b0659f3e71c8078cf37d9fce18f682da2c0e37e6) read offline",
+  "claim": "Most Qt functionality is available under LGPLv3 while some tools and add-ons are GPLv3 only; LGPL-3.0 section 4 permits conveying a Combined Work that uses the library through a suitable shared library mechanism (4(d)(1)), and section 4(e) asks for Installation Information only where GPL-3.0 section 6 would (object code conveyed in or with a User Product as part of its transfer).",
+  "locator": "LICENSE 'GENERAL' preamble; GPL-3.0 section 6 'User Product' and 'Installation Information'; LGPL-3.0 section 4 'Combined Works'",
+  "limitations": "License text read, not legal advice; the LGPL-only status of each deployed module relies on Qt's module licensing and was not re-verified per module.",
+  "provenance_license": "LGPL-3.0 and GPL-3.0 texts (verbatim copying permitted); shipped in the package as Qt-LICENSE-LGPL3-GPL3.txt.",
+  "decision": "Keep Qt and FFmpeg as separate unmodified DLLs, state relinking and source locations in the notices (checked by distribution_check.py), and leave the corresponding-source mechanism as open owner decision OD-1.",
+  "informs": [
+    "MG-299"
+  ]
+}

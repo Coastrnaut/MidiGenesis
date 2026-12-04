@@ -1,0 +1,25 @@
+{
+  "id": "S437",
+  "category": "security",
+  "title": "LLM02:2025 Sensitive Information Disclosure",
+  "authors": "OWASP Gen AI Security Project",
+  "year": "2025",
+  "venue": "OWASP Top 10 for LLM Applications 2025 (genai.owasp.org)",
+  "doi": "none",
+  "url": "https://genai.owasp.org/llmrisk/llm022025-sensitive-information-disclosure/",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-11-30 (MG-487/MG-488 research)",
+  "claim": "Mitigations include data sanitization and minimization (redaction and pattern matching before processing, least-privilege access to data, limiting model access to external data) and user transparency (clear terms, opt-out, retention policies).",
+  "locator": "Prevention and Mitigation Strategies: Sanitization; Access Controls; User Education and Transparency",
+  "limitations": "Generic guidance for LLM applications; focuses partly on training data, which MidiGenesis does not do; no measured effectiveness.",
+  "provenance_license": "OWASP content (CC BY-SA) paraphrased; nothing copied.",
+  "decision": "MG-487: show the musician the redacted wire payload, destination, retention disclosure and sharing toggles before sending; MG-488: share only the selected music, constraints and summaries, with wider context opt-in.",
+  "design_hypothesis": "Seeing the actual minimized payload and controlling what is shared reduces accidental disclosure of unreleased music and personal data.",
+  "alternatives": "Rely on redaction alone without preview (rejected: users cannot see what leaves); send the whole project for better answers (rejected: not minimal).",
+  "test": "tests/qt/test_payload_inspector.cpp noSecretsVisible; tests/unit/test_context_minimization.cpp.",
+  "informs": [
+    "MG-487",
+    "MG-488"
+  ]
+}

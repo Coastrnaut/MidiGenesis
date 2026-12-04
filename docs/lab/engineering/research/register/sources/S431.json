@@ -1,0 +1,21 @@
+{
+  "id": "S431",
+  "category": "hci",
+  "title": "Using the Keystroke-Level Model to Estimate Execution Times",
+  "authors": "David Kieras (University of Michigan)",
+  "year": "1993",
+  "venue": "University of Michigan tutorial notes (course mirror)",
+  "doi": "none",
+  "url": "https://www.cs.umd.edu/~golbeck/INST631/KSM.pdf",
+  "access_date": "2026-11-30",
+  "verification_level": "full text",
+  "verified_via": "Read pages 1-3 of the tutorial hosted on a University of Maryland course page (the author's own link timed out)",
+  "claim": "Lists standard operators and times: K keystroke 0.12-1.2 s with 0.28 s recommended for most users and Shift or Control counted as a separate keystroke; P point with mouse 1.1 s; B press or release a mouse button 0.1 s, a click 0.2 s; H home hands between keyboard and mouse 0.4 s; M routine mental act about 1.2 s; W waiting for the system; choosing where M operators go is the hardest part.",
+  "locator": "Section 'Operators and Times' (pp. 2-3)",
+  "limitations": "Tutorial notes, not a peer-reviewed study; values are averages; the M placement rule used here (one per primary step) simplifies its heuristics.",
+  "provenance_license": "Read only; paraphrased, no text copied; no PDF stored in the repository.",
+  "decision": "Hypothesis: K 0.28, P 1.1, B 0.1, H 0.4 and M 1.2 s with one M per primary step give a stable, explained prediction. Alternative: the Card et al. M value of 1.35 s (noted in the report). Test: the constants and their sources are printed in usability-baseline.md and recomputed by the checker.",
+  "informs": [
+    "MG-314"
+  ]
+}

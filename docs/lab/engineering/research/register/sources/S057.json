@@ -1,0 +1,23 @@
+{
+  "id": "S057",
+  "category": "math-stochastic",
+  "title": "Complex Patterns in a Simple System",
+  "authors": "John E. Pearson",
+  "year": "1993",
+  "venue": "Science 261(5118):189-192",
+  "doi": "10.1126/science.261.5118.189",
+  "url": "https://doi.org/10.1126/science.261.5118.189",
+  "access_date": "2026-11-30",
+  "verification_level": "abstract",
+  "verified_via": "Crossref API record api.crossref.org/works/10.1126/science.261.5118.189; arXiv patt-sol/9304003",
+  "claim": "Gray-Scott reaction-diffusion simulation yields many irregular spatiotemporal patterns depending on parameters.",
+  "locator": "abstract",
+  "limitations": "Parameter-sensitive; floating-point determinism risk.",
+  "provenance_license": "AAAS copyright; equations not copyrightable.",
+  "decision": "Fixed grid/timestep explicit Euler in double precision, fixed evaluation order, quantised before musical mapping; test quantised hash after K steps.",
+  "informs": [
+    "MG-238",
+    "MG-239",
+    "MG-242"
+  ]
+}

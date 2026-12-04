@@ -220,7 +220,7 @@ class ResearchCheckTest(unittest.TestCase):
         self.assertFails(f"{sid}.provenance_license")
 
     def test_wrong_schema_version(self):
-        self.d["schema_version"] = 2
+        self.d["schema_version"] = 3
         self.assertFails("schema_version")
 
     # --- T014 Markdown register drift (FR-006) ------------------------------------------------

@@ -1,0 +1,25 @@
+{
+  "id": "S843",
+  "category": "design-system",
+  "title": "Guidelines for progress controls (Windows apps)",
+  "authors": "Microsoft",
+  "year": "2026",
+  "venue": "Microsoft Learn, Windows apps design guidance (page dated 2026-07-08)",
+  "doi": "none",
+  "url": "https://learn.microsoft.com/en-us/windows/apps/design/controls/progress-controls",
+  "access_date": "2026-12-01",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-01 (MG-469 research); Types of progress, Is this the right control? and Progress controls best practices read.",
+  "claim": "A determinate progress control shows a percentage and is for operations with a known duration or predictable end; when the completion time is unknown an indeterminate control is used, and for background work that does not need constant attention plain text status can be enough; a line of text may still be needed to say what is underway.",
+  "locator": "Types of progress; Is this the right control? (ProgressBar, No progress indication necessary); Progress controls best practices",
+  "method": "Platform design guideline.",
+  "limitations": "Written for WinUI controls and single operations; it does not address a matrix of many tasks of unknown duration.",
+  "provenance_license": "Microsoft documentation paraphrased; nothing copied.",
+  "design_hypothesis": "Agent tasks have no known duration, so a percentage would be invented; each cell shows the stored state word with exact task counts instead.",
+  "alternatives": "A determinate percent bar per cell from done/total tasks (rejected: implies a duration and equal task sizes); an indeterminate animation per cell (rejected: motion without information).",
+  "test": "tests/core_standalone/agentviz_progress_map_check.cpp (no percent or estimate in any cell; exact counts)",
+  "decision": "MG-469: progress map cells show one stored status word with a symbol and exact task counts per status, never a percentage, bar or time estimate.",
+  "informs": [
+    "MG-469"
+  ]
+}

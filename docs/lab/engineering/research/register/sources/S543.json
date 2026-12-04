@@ -1,0 +1,24 @@
+{
+  "id": "S543",
+  "category": "api-spec",
+  "title": "Low Latency Audio (Windows drivers)",
+  "authors": "Microsoft",
+  "year": "2024",
+  "venue": "learn.microsoft.com",
+  "doi": "none",
+  "url": "https://learn.microsoft.com/en-us/windows-hardware/drivers/audio/low-latency-audio",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-11-30 (MG-519 research)",
+  "claim": "Render latency is the delay from an application submitting a buffer until it is heard. Shared-mode streams default to about 10 ms engine buffers; smaller buffers lower latency but cost power and are only needed by applications that require them; glitches come from interruptions of the audio streaming path.",
+  "locator": "Terminology; Windows audio stack; FAQ (low latency trade-offs)",
+  "limitations": "Driver-level guidance; MidiGenesis preview uses Qt Multimedia shared-mode defaults and does not tune engine periods.",
+  "provenance_license": "Microsoft documentation paraphrased; nothing copied.",
+  "decision": "MG-519: preview start latency is measured as the time until the first chunk is ready (offline render latency), reported separately from device render latency, which is not measured or claimed.",
+  "design_hypothesis": "Separating render-ahead latency from device latency keeps the measurement honest without a device.",
+  "alternatives": "Claiming end-to-end latency (rejected: needs a loopback measurement on a real device, owner-pending).",
+  "test": "tests/unit/test_chunked_render.cpp latencyMeasuredAndMemoryBounded",
+  "informs": [
+    "MG-519"
+  ]
+}

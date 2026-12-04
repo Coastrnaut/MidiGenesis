@@ -1,0 +1,25 @@
+{
+  "id": "S708",
+  "category": "api-spec",
+  "title": "TerminateProcess function (processthreadsapi.h)",
+  "authors": "Microsoft",
+  "year": "living document (page dated 2025-12-30)",
+  "venue": "Microsoft Learn, Win32 API reference",
+  "doi": "none",
+  "url": "https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-terminateprocess",
+  "access_date": "2026-12-01",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-01 (MG-351 research)",
+  "claim": "TerminateProcess unconditionally ends a process and all its threads; global state of DLLs may be left inconsistent; pending I/O is cancelled or completed before the process object exits; a process terminating itself does not return from the call, and a process cannot prevent its own termination.",
+  "locator": "Remarks",
+  "method": "Vendor API reference (living document).",
+  "limitations": "Termination leaves the operating system's file cache intact; it does not model power loss or drive write caches.",
+  "provenance_license": "Microsoft documentation paraphrased; nothing copied or committed.",
+  "design_hypothesis": "Terminating the helper from inside the statement hook at each statement boundary reproduces a crash at exact transaction points without any clean-up code running.",
+  "alternatives": "Random-time external kills only (kept for between-save kills; they cannot target statement boundaries); debugger breakpoints (rejected: not a crash).",
+  "test": "tests/workspace_qt/test_workspace_powerloss.cpp terminationAtEveryStatement and repeatedKillsBetweenSaves",
+  "decision": "MG-351: the powerloss helper calls TerminateProcess on itself before and after every statement of one save; the evidence states that this is process termination, not a power cut.",
+  "informs": [
+    "MG-351"
+  ]
+}

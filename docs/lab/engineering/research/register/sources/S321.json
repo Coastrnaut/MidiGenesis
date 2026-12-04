@@ -1,0 +1,24 @@
+{
+  "id": "S321",
+  "category": "daw-practice",
+  "title": "Cubase Pro 16 Operation Manual: Handling Several MIDI Parts (Multiple Part Controls)",
+  "authors": "Steinberg Media Technologies GmbH",
+  "year": "2026 (Cubase Pro 16.0 documentation; no page date shown)",
+  "venue": "steinberg.help Cubase Pro 16.0 documentation",
+  "doi": "none",
+  "url": "https://www.steinberg.help/r/cubase-pro/16.0/en/cubase_nuendo/topics/midi_editors/midi_editors_parts_handling_c.html",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "Fetched the page at several offsets (navigation-heavy, ~448k characters); the Multiple Part Controls text (Show Part Borders, Part Editing Mode, Activate Part for Editing) was read; one block (200k-300k) was not read, and the read text did not itself show the article title.",
+  "locator": "Multiple Part Controls: Show Part Borders; Part Editing Mode; Activate Part for Editing",
+  "claim": "With several parts open in a MIDI editor one part is the active part. Showing part borders outlines the active part with its name and greys the others; the editing mode limits edits to the active part or to all parts on the active track; a pop-up lists the opened parts grouped by track in timeline order, with search, and choosing one makes it active. Edits to a shared copy change every copy.",
+  "method": "Vendor reference documentation of intended behaviour; no usability evidence.",
+  "limitations": "Menu names differ between Cubase versions; not every block of the page was read; a third-party forum report suggests clicking a note in another part can change the active part, which the manual does not settle.",
+  "provenance_license": "Steinberg manual cited and paraphrased; nothing copied.",
+  "decision": "Expose the active track explicitly (header, outline and a searchable track chooser) and make the edit scope a visible, named setting rather than an implicit side effect of clicking.",
+  "alternatives": "Click-to-activate only (risk of accidental scope changes); a track list without search.",
+  "test": "MG-413 test: clicking a ghost note does not change the active track unless the documented activation gesture is used; MG-306 checker verifies S321 in the convention table.",
+  "informs": [
+    "MG-306"
+  ]
+}

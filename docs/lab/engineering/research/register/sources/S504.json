@@ -1,0 +1,26 @@
+{
+  "id": "S504",
+  "category": "hci",
+  "title": "Modes in User Interfaces: When They Help and When They Hurt Users",
+  "authors": "Page Laubheimer (Nielsen Norman Group)",
+  "year": "2019",
+  "venue": "nngroup.com article",
+  "doi": "none",
+  "url": "https://www.nngroup.com/articles/modes/",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "Read-only fetch of the article on 2026-11-30 (MG-413).",
+  "locator": "Sections Definition; Common Mode Errors and Usability Problems; Discoverability Problems and Modes; Summary (recommendations on mode indicators, labels, constructive messages, quasimodes)",
+  "claim": "A mode makes the same input produce different results depending on system state; mode slips happen when users lose track of the active mode; recommendations include at least two visible indicators of the active mode, clear naming and labels, avoiding modes where errors are costly, constructive messages when input seems intended for another mode, sparing use of confirmations, and quasimodes (held keys) as a way to avoid slips at some cost in discoverability.",
+  "method": "Practitioner guidance article synthesising usability observations.",
+  "limitations": "Expert guidance, not a controlled study of music editors; recommendations are general.",
+  "provenance_license": "Cited and paraphrased only.",
+  "design_hypothesis": "Focus and multi-track editing are modes; showing the mode and scope in text and visuals, and explaining refused input, reduces edits applied to the wrong tracks.",
+  "alternatives": "Silent refusal of input on context notes; implicit multi-track editing by selection.",
+  "test": "test_layered_roll_focus: status/accessible text names the mode and active track; context click yields a message naming the owning track. MG-414: scope summary shown before bulk edits.",
+  "decision": "The roll states the mode and target tracks as text in addition to the visual foreground/ghost cue; refused gestures explain why and how to proceed; multi-track editing requires an explicit switch and a shown scope.",
+  "informs": [
+    "MG-413",
+    "MG-414"
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "access_date": "2026-12-01",
+  "alternatives": "Setup wizard at first launch (rejected).",
+  "authors": "Alita Kendrick (Nielsen Norman Group)",
+  "category": "hci",
+  "claim": "Onboarding should be skipped when the interface can stand alone because it adds interaction cost and the authors' research found tutorials did not improve task performance; when needed it should be short, focused on unfamiliar parts and skippable; content customization can come early, appearance choices later.",
+  "decision": "MG-583 R4-D01: no blocking setup.",
+  "design_hypothesis": "A start screen with two clear choices and no setup wizard serves first-time and returning users.",
+  "doi": "none",
+  "id": "S1001",
+  "informs": [
+    "MG-583",
+    "MG-586",
+    "MG-606"
+  ],
+  "limitations": "Mobile apps; practitioner research, not peer-reviewed.",
+  "locator": "Skip Onboarding Whenever Possible; When Does a Mobile App Need Onboarding?; Onboarding components (feature promotion, customization, instructions)",
+  "method": "Practitioner research article (NN/g).",
+  "provenance_license": "Documentation paraphrased; nothing copied.",
+  "test": "scripts/round4_research_check.py --feature MG-583 (CTest docs.round4_research_mg583); MG-606 zero-setup journey",
+  "title": "Mobile-App Onboarding: An Analysis of Components and Techniques",
+  "url": "https://www.nngroup.com/articles/mobile-app-onboarding/",
+  "venue": "Nielsen Norman Group articles",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-01 (MG-583 research)",
+  "year": "2020"
+}

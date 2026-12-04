@@ -1,0 +1,25 @@
+{
+  "id": "S009",
+  "category": "cognition",
+  "title": "A Parametric, Temporal Model of Musical Tension",
+  "authors": "Morwaread M. Farbood",
+  "year": "2012",
+  "venue": "Music Perception 29(4):387-428",
+  "doi": "10.1525/mp.2012.29.4.387",
+  "url": "https://doi.org/10.1525/mp.2012.29.4.387",
+  "access_date": "2026-11-30",
+  "verification_level": "abstract",
+  "verified_via": "Crossref API record api.crossref.org/works/10.1525/mp.2012.29.4.387",
+  "claim": "Harmony, pitch height, expectation, dynamics, tempo and syncopation all contribute to perceived tension; a trend-salience model with a moving window fits continuous ratings well.",
+  "locator": "abstract",
+  "limitations": "Opposing finding to harmony-only tension; limited stimuli; free parameters.",
+  "provenance_license": "Copyrighted article; citation and own-words paraphrase only.",
+  "decision": "Keep tonal tension separate from a composite narrative-energy curve (dynamics, register, density, tempo); never present tonal-only curve as overall tension; fixture with dynamics change under constant harmony.",
+  "informs": [
+    "MG-213",
+    "MG-216",
+    "MG-244",
+    "MG-245",
+    "MG-262"
+  ]
+}

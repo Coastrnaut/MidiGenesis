@@ -1,0 +1,25 @@
+{
+  "id": "S740",
+  "category": "api-spec",
+  "title": "Claude API errors (HTTP errors; Retries)",
+  "authors": "Anthropic",
+  "year": "2026 (living documentation)",
+  "venue": "Claude Platform documentation (platform.claude.com)",
+  "doi": "none",
+  "url": "https://platform.claude.com/docs/en/api/errors",
+  "access_date": "2026-12-01",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-01 (MG-372 research)",
+  "claim": "The API lists 400 (also used when a self-set spend limit is reached), 401, 402 billing, 403, 404, 413, 429 rate limit (a tier spend-cap 429 has no retry-after and keeps failing until access resumes), 500 api_error (retry only when x-should-retry is not false), 504 timeout_error and 529 overloaded; the official SDK retries connection errors, timeouts, 408, 409, 429 and >= 500 up to two times by default, following retry-after or 0.5-8 s exponential backoff, and does not retry an error inside a stream.",
+  "locator": "HTTP errors; Retries",
+  "method": "Official API reference (behaviour description).",
+  "limitations": "Describes Anthropic's service and SDK defaults at the access date; billing of failed or timed-out requests is not stated, so MidiGenesis treats anything possibly sent as possibly billed. Local OpenAI-compatible servers may differ.",
+  "provenance_license": "Anthropic documentation paraphrased; nothing copied.",
+  "design_hypothesis": "Keeping the SDK's bound of three attempts for clearly transient server errors while pausing 429/spend/529 and asking the person about timeouts avoids hidden duplicate charges and limit evasion without losing resilience to brief server faults.",
+  "alternatives": "Adopt the SDK default retry set including 429 and timeouts (rejected: repeats possibly billed or limit-bound requests without consent); never retry anything (rejected: brief 5xx faults would need manual work every time).",
+  "test": "tests/core_standalone/retry_policy_check.cpp classification matrix; tests/core_standalone/retry_policy_scenario.h (503/500/429/529/spend/timeout runs).",
+  "decision": "MG-372: 500/502/503 (unless x-should-retry false) and 408 are transient with at most three attempts per chain; 429, spend limits and 529 pause (MG-493); client timeouts, 504 and cut streams are ambiguous and need the person's explicit retry.",
+  "informs": [
+    "MG-372"
+  ]
+}

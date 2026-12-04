@@ -1,0 +1,26 @@
+{
+  "id": "S006",
+  "category": "cognition",
+  "title": "Statistical learning and probabilistic prediction in music cognition: mechanisms of stylistic enculturation",
+  "authors": "Marcus T. Pearce",
+  "year": "2018",
+  "venue": "Annals of the New York Academy of Sciences 1423(1):378-395",
+  "doi": "10.1111/nyas.13654",
+  "url": "https://doi.org/10.1111/nyas.13654",
+  "access_date": "2026-11-30",
+  "verification_level": "full text",
+  "verified_via": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6849749/",
+  "claim": "Listeners acquire style regularities by statistical learning and predict probabilistically; IDyOM simulates expectation, segmentation and cross-cultural differences.",
+  "locator": "sections 'IDyOM', 'Statistical learning in musical enculturation', 'Conclusions'",
+  "limitations": "Correlational evidence; IDyOM handles symbolic monophony; boundary detection often weaker than rule models; expectation is style/culture dependent.",
+  "provenance_license": "Article CC BY 4.0. IDyOM software GPL-3.0 (github.com/mtpearce/idyom) - no linking or porting; clean-room reimplementation of the published method only.",
+  "decision": "Optional clean-room variable-order n-gram melodic model trained only on user/project-owned material; report information content as corpus-relative predictability naming the corpus; test that one melody scores differently under two corpora.",
+  "informs": [
+    "MG-204",
+    "MG-205",
+    "MG-216",
+    "MG-225",
+    "MG-258",
+    "MG-259"
+  ]
+}

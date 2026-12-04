@@ -1,0 +1,24 @@
+{
+  "id": "S341",
+  "category": "accessibility",
+  "title": "Complete guide to Narrator: Appendix B Narrator keyboard commands and touch gestures; Chapter 3 Using scan mode",
+  "authors": "Microsoft",
+  "year": "2026 (living support pages; undated)",
+  "venue": "Microsoft Support",
+  "doi": "none",
+  "url": "https://support.microsoft.com/en-us/help/22806",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "Fetched Appendix B (help/22806), Chapter 2 Narrator basics (help/22808), Chapter 3 Using scan mode (help/22809) and the standard keyboard layout page.",
+  "locator": "Appendix B General commands; Chapter 3 scan mode; Standard keyboard layout",
+  "claim": "Narrator starts and stops with Windows logo key + Ctrl + Enter; the Narrator key is Caps Lock or Insert; scan mode toggles with Narrator + Space and moves with arrow keys; commands read the window title, the current item and repeat the last phrase; Ctrl stops reading.",
+  "method": "Vendor end-user documentation.",
+  "limitations": "Commands differ between standard and legacy layouts; pages undated; Narrator behaviour with a given Qt version is not documented here.",
+  "provenance_license": "Microsoft documentation cited and paraphrased.",
+  "decision": "Define a Narrator smoke script (start Narrator, Tab through the main window, read current item on the piano roll and note list, trigger a status message) as an optional owner/manual check.",
+  "alternatives": "NVDA or JAWS screen readers (third-party; not required by the AutoCreator).",
+  "test": "MG-540 manual Narrator review recorded as manual evidence only, never as automated pass.",
+  "informs": [
+    "MG-308"
+  ]
+}

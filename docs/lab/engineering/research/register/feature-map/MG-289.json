@@ -1,0 +1,4 @@
+{
+  "sources": [],
+  "rationale": "No external source needed: performance profiling measures the project's own binaries on the owner's host."
+}

@@ -1,0 +1,25 @@
+{
+  "id": "S686",
+  "category": "api-spec",
+  "title": "std::stop_token",
+  "authors": "cppreference.com contributors",
+  "year": "living document",
+  "venue": "cppreference.com, C++ reference (thread support library)",
+  "doi": "none",
+  "url": "https://en.cppreference.com/w/cpp/thread/stop_token",
+  "access_date": "2026-12-01",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-01 (MG-371 research); page overview, member functions and notes read.",
+  "method": "Community-maintained reference of the C++ standard library.",
+  "locator": "Page overview; member functions stop_requested and stop_possible; notes on std::stop_callback and condition_variable_any interruptible waits",
+  "claim": "C++20 provides std::stop_token as a thread-safe view of a stop state owned by std::stop_source; std::stop_callback runs a function when a stop is requested; the token interrupts condition_variable_any waits.",
+  "limitations": "A reference site, not the ISO standard text; behaviour relied on is limited to the documented basics, exercised by tests on MSVC.",
+  "provenance_license": "Reference paraphrased; nothing copied.",
+  "decision": "MG-371: the cancellation signal is built on std::stop_source, std::stop_token and std::stop_callback; waits use condition_variable_any with the token.",
+  "design_hypothesis": "Standard primitives give a thread-safe, prompt signal without custom synchronization code.",
+  "alternatives": "A custom mutex and flag class (rejected: more code, same semantics).",
+  "test": "tests/unit/test_cancellation.cpp (wait ends within 1 s of cancel)",
+  "informs": [
+    "MG-371"
+  ]
+}

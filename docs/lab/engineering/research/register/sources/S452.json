@@ -1,0 +1,25 @@
+{
+  "id": "S452",
+  "category": "api-spec",
+  "title": "2D Painting Example (Qt OpenGL, Qt 6 documentation)",
+  "authors": "The Qt Company",
+  "year": "2026 (Qt 6.12 documentation)",
+  "venue": "doc.qt.io Qt 6 examples",
+  "doi": "none",
+  "url": "https://doc.qt.io/qt-6/qtopengl-2dpainting-example.html",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "Read-only fetch of the example page on 2026-11-30 (MG-316); read the whole page.",
+  "locator": "Whole example: Helper class, Widget and GLWidget classes, Window class; closing remarks on driver support",
+  "claim": "One Helper class holds the painting code and is called from both a QWidget and a QOpenGLWidget so both render identical content; painting on the OpenGL widget is hardware accelerated only if the system's OpenGL driver supports it, quality and speed depend on driver multisampling support, and a driver may fall back to a software renderer.",
+  "method": "Vendor example with narrative.",
+  "limitations": "Toy animation at about 20 frames per second, not a benchmark; no statement about large scenes or remote desktop.",
+  "provenance_license": "Qt example cited and paraphrased; no example code copied.",
+  "design_hypothesis": "A single scene/paint routine shared by raster and GL widgets keeps both backends functionally identical, so the software path stays fully functional.",
+  "alternatives": "Separate renderers per backend (risk of divergent behaviour).",
+  "test": "MG-411/MG-549 test: the same fixture rendered through both backends produces equivalent hit-test results and the raster image matches a golden within tolerance.",
+  "decision": "Share one scene and paint routine across backends; backend choice must not change editing behaviour.",
+  "informs": [
+    "MG-316"
+  ]
+}

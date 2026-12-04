@@ -1,0 +1,25 @@
+{
+  "id": "S665",
+  "category": "daw-practice",
+  "title": "Logic Pro X User Guide: Control how windows change as the playhead moves (Catch, Scroll in Play)",
+  "authors": "Apple Inc.",
+  "year": "2016 (Logic Pro X 10.2.1 help, still published)",
+  "venue": "Apple Logic Pro User Guide (official help)",
+  "doi": "none",
+  "url": "https://help.apple.com/logicpro/mac/10.2.1/en.lproj/lgcp5cbf1727.html",
+  "access_date": "2026-12-01",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-01 (MG-428 research).",
+  "claim": "Catch makes a window's visible section follow the playhead during playback; with Catch off the display stays put when the playhead passes the edge; preferences can turn Catch on automatically when playback starts or the playhead is moved; Scroll in Play keeps the playhead centred while the content scrolls.",
+  "locator": "Page 'Control how windows change as the playhead moves' (Catch modes; Scroll in Play)",
+  "method": "Vendor product documentation (behaviour description).",
+  "limitations": "Older (10.2.1) help page of one commercial DAW; does not state what turns Catch off; no usability evidence; no UI copied.",
+  "provenance_license": "Cited and paraphrased only; no text, artwork or UI assets copied.",
+  "design_hypothesis": "Re-arming follow when playback starts or the playhead is moved (seek) matches the common expectation that the view catches up with new playback.",
+  "alternatives": "Centred continuous scrolling (Scroll in Play) - more repaint and harder reading while editing; not adopted as default.",
+  "test": "core.pianoroll_playhead (resume on playback start and seek, jump into view)",
+  "decision": "MG-428: playback start and seek re-arm follow and bring an off-screen playhead into view; paging, not centred continuous scrolling, is the default.",
+  "informs": [
+    "MG-428"
+  ]
+}

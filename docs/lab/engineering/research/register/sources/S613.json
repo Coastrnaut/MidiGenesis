@@ -1,0 +1,25 @@
+{
+  "id": "S613",
+  "category": "daw-practice",
+  "title": "Logic Pro X User Guide: Copy notes in the Piano Roll Editor",
+  "authors": "Apple Inc.",
+  "year": "2016 (Logic Pro X 10.2.1 help, still published)",
+  "venue": "Apple Logic Pro User Guide (official help)",
+  "doi": "none",
+  "url": "https://help.apple.com/logicpro/mac/10.2.1/en.lproj/lgcpa917aaef.html",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "Read-only fetch of the help page on 2026-11-30 (MG-422).",
+  "locator": "Page 'Copy notes in the Piano Roll Editor' (Option-drag; Clipboard copy and paste; Copy MIDI Events dialog: mode, destination, number of copies, target track)",
+  "claim": "Notes can be copied by modifier-drag or through the clipboard, where paste inserts them at the playhead keeping their pitch; a Copy MIDI Events function copies a source range to an explicit destination position, a chosen number of times, into the track selected beforehand, with merge, replace or insert modes.",
+  "method": "Vendor product documentation (behaviour description).",
+  "limitations": "Older (10.2.1) help page of one commercial DAW; replace/insert modes and the playhead are not adopted here; not usability evidence; no UI copied.",
+  "provenance_license": "Cited and paraphrased only; no text, artwork or UI assets copied.",
+  "design_hypothesis": "Making the destination position and the destination track explicit (rather than inferred) prevents notes landing in the wrong track, especially with locked or context tracks visible.",
+  "alternatives": "Paste into the currently active track only; infer the target from the pointer row.",
+  "test": "core.pianoroll_clipboard (same-track, active-track and explicit mappings; unmapped and out-of-scope refusals; lock at apply); test_layered_roll_clipboard (Ctrl+Shift+V, explicit mapping API).",
+  "decision": "Pastes use an explicit TrackMapping (same tracks by default, Ctrl+Shift+V into the active track, or per-track pairs); a source track without a usable target refuses the whole paste with pianoroll.paste_unmapped_track; pasting merges (overlaps allowed), never replaces.",
+  "informs": [
+    "MG-422"
+  ]
+}

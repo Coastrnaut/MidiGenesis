@@ -1,0 +1,4 @@
+{
+  "sources": [],
+  "rationale": "No external source needed: composer session UI is internal Qt presentation of session state."
+}

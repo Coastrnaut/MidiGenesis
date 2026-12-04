@@ -1,0 +1,24 @@
+{
+  "id": "S411",
+  "category": "accessibility",
+  "title": "Complete guide to Narrator",
+  "authors": "Microsoft Corporation",
+  "year": "2026 (living page; no update date shown)",
+  "venue": "Microsoft Support, Windows accessibility",
+  "doi": "none",
+  "url": "https://support.microsoft.com/en-us/windows/complete-guide-to-narrator-e4397a0d-ef4f-b386-d8ae-c172f109bdb1",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "One read-only fetch of the guide's landing page on 2026-11-30; chapter list and basic commands read; individual chapter pages were not opened",
+  "claim": "Narrator starts with Ctrl + Windows logo key + Enter; the Narrator key is Caps Lock or Insert by default (configurable); scan mode is toggled with Narrator + Spacebar and then navigated with the arrow keys; views are changed with Narrator + Page Up/Page Down.",
+  "locator": "Landing page summary; Chapter 1 Introducing Narrator; Chapter 2 Narrator basics; Chapter 3 Using scan mode; Chapter 5 Navigation",
+  "method": "Vendor user documentation; no study.",
+  "limitations": "Living page; the excerpt read did not state the exit command explicitly, so the protocol only cites the start command and the toggle. Narrator behaviour differs between Windows builds; an owner check on one machine is one observation, not a compatibility claim.",
+  "provenance_license": "Microsoft documentation cited and paraphrased.",
+  "decision": "Owner Narrator walkthrough steps (W7, A5..A6) use only these documented commands and record the Windows build observed.",
+  "alternatives": "NVDA or JAWS screen readers (third-party installs; not required); UI Automation inspection only (no speech output).",
+  "test": "Checker requires the Narrator checks to cite S411 and keep evidence class owner-walkthrough with result pending until observed.",
+  "informs": [
+    "MG-315"
+  ]
+}

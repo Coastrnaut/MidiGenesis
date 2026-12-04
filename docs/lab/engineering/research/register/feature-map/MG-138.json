@@ -1,0 +1,4 @@
+{
+  "sources": [],
+  "rationale": "No external source needed: scope migration removing specialized neural model work follows the owner's product decision in autocreator.md section 1, not external literature."
+}

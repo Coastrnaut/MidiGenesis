@@ -1,0 +1,25 @@
+{
+  "id": "S615",
+  "category": "daw-practice",
+  "title": "Logic Pro X User Guide: Edit note velocity in the Piano Roll Editor",
+  "authors": "Apple Inc.",
+  "year": "2016 (Logic Pro X 10.2.1 help, still published)",
+  "venue": "Apple Logic Pro User Guide (official help)",
+  "doi": "none",
+  "url": "https://help.apple.com/logicpro/mac/10.2.1/en.lproj/lgcpa8fee137.html",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "Read-only fetch of the help page on 2026-11-30 (MG-423).",
+  "locator": "Page 'Edit note velocity in the Piano Roll Editor' (Velocity slider and tool; help tag; MIDI Out; multiple notes; Option and Option-Shift)",
+  "claim": "Velocity is changed by a slider or by dragging vertically over a note with the Velocity tool; a help tag shows the value while dragging and the note is heard as it changes when MIDI out is active; with several notes the velocity differences are kept and editing stops when any note reaches the lowest or highest value; a modifier lets each note continue to its own limit, another sets all to the same value.",
+  "method": "Vendor product documentation (behaviour description).",
+  "limitations": "Older (10.2.1) help page of one commercial DAW; states a 0..127 range whereas the song model uses 1..127 (0 is a note-off in MIDI); not usability evidence; no UI copied.",
+  "provenance_license": "Cited and paraphrased only; no text, artwork or UI assets copied.",
+  "design_hypothesis": "Keeping relative velocities by default protects a phrase's internal dynamics, an explicit modifier for per-note limits avoids silent flattening, and hearing the note while the value changes helps choose a level by ear.",
+  "alternatives": "Always clamp per note (loses shape silently); no audition while editing.",
+  "test": "core.pianoroll_velocity (group drags stop at a limit, per-note mode clamps, audition re-trigger sequences); test_velocity_lane (Alt per-note drag, recording audition).",
+  "decision": "Group drags keep differences and stop when a note reaches 1 or 127; Alt continues each note to its own limit; the dragged note is auditioned at its previewed velocity through the roll's audition output, re-sounded on every change, silent at the end.",
+  "informs": [
+    "MG-423"
+  ]
+}

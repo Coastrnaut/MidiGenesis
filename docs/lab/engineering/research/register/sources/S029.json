@@ -1,0 +1,23 @@
+{
+  "id": "S029",
+  "category": "mir-features",
+  "title": "Fundamentals of Music Processing: Using Python and Jupyter Notebooks (2nd ed.)",
+  "authors": "Meinard Muller",
+  "year": "2021",
+  "venue": "Springer, ISBN 978-3-030-69807-2",
+  "doi": "10.1007/978-3-030-69808-9",
+  "url": "https://doi.org/10.1007/978-3-030-69808-9",
+  "access_date": "2026-11-30",
+  "verification_level": "publisher page",
+  "verified_via": "https://www.audiolabs-erlangen.de/fau/professor/mueller/bookFMP ; FMP licence page C0",
+  "claim": "Textbook and notebooks covering representations, structure analysis (self-similarity, novelty), tempo and beat.",
+  "locator": "section 4.4.1 (via notebook C4S4)",
+  "limitations": "Audio-centric; symbolic adaptation required.",
+  "provenance_license": "Book copyright Springer; FMP notebooks CC BY-NC-SA 4.0 - no text/figures copied; libfmp reported MIT; reimplement in C++.",
+  "decision": "Algorithm reference for SSM, novelty and recurrence; no FMP text or figures in repository.",
+  "informs": [
+    "MG-266",
+    "MG-269",
+    "MG-275"
+  ]
+}

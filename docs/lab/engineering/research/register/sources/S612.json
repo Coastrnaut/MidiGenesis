@@ -1,0 +1,25 @@
+{
+  "id": "S612",
+  "category": "daw-practice",
+  "title": "Live 12 Reference Manual: Editing MIDI, 10.5.1 Editing Notes (copy-drag, cut/copy/paste) and 10.7.2 Duplicate Time",
+  "authors": "Ableton AG",
+  "year": "2026 (Live 12 manual, current)",
+  "venue": "Ableton Live 12 Reference Manual (official)",
+  "doi": "none",
+  "url": "https://www.ableton.com/en/manual/editing-midi/",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "Read-only fetch of the manual chapter on 2026-11-30 (MG-422); sections 10.5.1, 10.5.4 and 10.7.2 read.",
+  "locator": "10.5.1 Editing Notes; 10.5.4 Moving Notes (copy modifier); 10.7.2 Time commands (Duplicate Time)",
+  "claim": "Holding a modifier while dragging selected notes copies them (also when pressed after the drag started); copy and paste place pasted notes at the insert marker; Ctrl+D with a loop brace duplicates the notes inside it after the brace; a Duplicate Time command copies a selected time span with its notes.",
+  "method": "Vendor product documentation (behaviour description).",
+  "limitations": "One commercial DAW's documented behaviour; the insert marker is a concept this roll does not have yet; behaviour across several tracks at once is not described; no UI copied.",
+  "provenance_license": "Cited and paraphrased only; no text, artwork or UI assets copied.",
+  "design_hypothesis": "A keyboard duplicate that places the copy directly after the selected material, and a paste at an explicit destination, let musicians repeat phrases without retyping or dragging.",
+  "alternatives": "Copy-drag only; paste at an exact tick under the pointer; duplicate by exact span length (ignores bar alignment under meter changes).",
+  "test": "core.pianoroll_clipboard (duplicate into the next bar, paste at any bar, randomized timing/ID/undo checks); test_layered_roll_clipboard (Ctrl+D, Ctrl+C, Ctrl+V).",
+  "decision": "Ctrl+D duplicates the selection into the bar after its last bar (same tracks, same in-bar offset); Ctrl+C copies an in-memory snapshot; Ctrl+V pastes at the bar under the pointer or after the previous paste; copy-drag is left for later.",
+  "informs": [
+    "MG-422"
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "access_date": "2026-12-01",
+  "alternatives": "Modal tips (rejected: interrupt).",
+  "authors": "Microsoft",
+  "category": "design-system",
+  "claim": "Teaching tips are transient, contextual and for non-critical information; they should not report errors or important status, should be shown rarely and staggered across sessions, and be succinct because people read only a few words before deciding to interact.",
+  "decision": "MG-583 R4-D02, R4-D19: rare, short, dismissible tips; never for errors.",
+  "design_hypothesis": "Rare, short first-use tips help without nagging and keep errors in proper status areas.",
+  "doi": "none",
+  "id": "S1005",
+  "informs": [
+    "MG-583",
+    "MG-599",
+    "MG-603",
+    "MG-605"
+  ],
+  "limitations": "The page cites research for the reading claim without a reference; WinUI-specific control.",
+  "locator": "Is this the right control?; Recommendations",
+  "method": "Official design guidance.",
+  "provenance_license": "Documentation paraphrased; nothing copied.",
+  "test": "scripts/round4_research_check.py --feature MG-583 (CTest docs.round4_research_mg583); MG-599 help tests",
+  "title": "Teaching tips (Windows apps design guidance)",
+  "url": "https://learn.microsoft.com/en-us/windows/apps/design/controls/dialogs-and-flyouts/teaching-tip",
+  "venue": "Microsoft Learn (Windows apps)",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-01 (MG-583 research)",
+  "year": "2025"
+}

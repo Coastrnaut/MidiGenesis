@@ -1,0 +1,21 @@
+{
+  "id": "S367",
+  "category": "format-spec",
+  "title": "RFC 9562: Universally Unique IDentifiers (UUIDs)",
+  "authors": "K. Davis; B. Peabody; P. Leach (IETF)",
+  "year": "2024",
+  "venue": "IETF RFC",
+  "doi": "none",
+  "url": "https://www.rfc-editor.org/rfc/rfc9562.html",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "https://www.rfc-editor.org/rfc/rfc9562.html",
+  "claim": "Text form is 8-4-4-4-12 hex groups, upper or lower case accepted on input; v4 is random apart from version/variant bits; v7 puts a 48-bit Unix millisecond timestamp in the most significant bits followed by random bits; UUIDs must not be used as security capabilities and should not be assumed hard to guess.",
+  "locator": "sections 4 (format), 5.4 (UUIDv4), 5.7 (UUIDv7), 8 (security considerations)",
+  "limitations": "Only the first 100k characters were read; no conformance test vectors were used.",
+  "provenance_license": "IETF RFC; paraphrased.",
+  "decision": "Workspace IDs are UUIDv7 printed in lowercase, parsed case-insensitively, version/variant validated; IDs never grant access.",
+  "informs": [
+    "MG-318"
+  ]
+}

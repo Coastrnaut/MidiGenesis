@@ -1,0 +1,23 @@
+{
+  "id": "S427",
+  "category": "accessibility",
+  "title": "Understanding Success Criterion 1.4.1: Use of Color (WCAG 2.2)",
+  "authors": "W3C Web Accessibility Initiative (AG Working Group)",
+  "year": "2023 (Understanding WCAG 2.2, current)",
+  "venue": "W3C WAI Understanding documents",
+  "doi": "none",
+  "url": "https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "Live retrieval of the Understanding page",
+  "claim": "Colour must not be the only visual means of conveying information, indicating an action, prompting a response or distinguishing an element; another visual cue such as shape, pattern or a text label is needed; a colour difference that also has 3:1 lightness contrast counts as an additional distinction; sufficient techniques include colour plus pattern (G111) and colour plus text (G14).",
+  "locator": "Intent; Success Criterion text and notes; Examples; Sufficient Techniques Situations A and B",
+  "limitations": "Web-content guidance applied to a desktop canvas as a design target, not a conformance claim; does not address categorical palettes with many hues.",
+  "provenance_license": "Cited and paraphrased only.",
+  "decision": "Track identity is carried by the track-number label and pattern besides colour; note states use outline style and label text (badges, parentheses for context notes); every state combination has a distinct non-colour signature.",
+  "informs": [
+    "MG-410",
+    "MG-434",
+    "MG-532"
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "id": "S693",
+  "category": "api-spec",
+  "title": "High DPI Desktop Application Development on Windows",
+  "authors": "Microsoft",
+  "year": "2026",
+  "venue": "Microsoft Learn, Win32 apps documentation (updated 2026-09-10)",
+  "doi": "none",
+  "url": "https://learn.microsoft.com/en-us/windows/win32/hidpi/high-dpi-desktop-application-development-on-windows",
+  "access_date": "2026-12-01",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-01 (MG-534 research); DPI Awareness Mode, Updating Existing Applications and Testing Your Changes read.",
+  "method": "Official platform guidance read; applied to a Qt Widgets application through the toolkit's own DPI handling.",
+  "locator": "Display Scale Factor & DPI; DPI Awareness Mode (unaware, system, per-monitor v2); Updating Existing Applications (hard-coded sizes); Testing Your Changes",
+  "claim": "Applications that are not per-monitor DPI aware are bitmap-stretched and look blurry or wrongly sized; per-monitor (v2) applications must lay out again for the new DPI, avoid hard-coded sizes that assume 96 DPI, and should be tested at several scale factors, by moving between displays and by changing the scale while running.",
+  "limitations": "Win32-level guidance; Qt handles DPI awareness and WM_DPICHANGED itself. The automated runs use the toolkit scale factor on the offscreen platform, not real monitors, multi-display moves or live scale changes (owner-pending).",
+  "provenance_license": "Microsoft documentation paraphrased; nothing copied.",
+  "decision": "MG-534: the studio is checked at 100, 125, 150 and 200% (one CTest run each, asserting the device pixel ratio) for controls below their minimum size and for click and paint positions on the editors; real monitors and live scale changes stay owner-pending.",
+  "design_hypothesis": "If layouts use minimum size hints instead of fixed pixel sizes, no control is clipped at any scale, and hit tests in logical coordinates stay on the drawn item.",
+  "alternatives": "Testing only at 100% (rejected: hides fixed sizes); screenshot comparison (rejected: font hinting differs by host).",
+  "test": "tests/gui/test_dpi_scaling.cpp (test_dpi_scaling, _125, _150, _200)",
+  "informs": [
+    "MG-534"
+  ]
+}

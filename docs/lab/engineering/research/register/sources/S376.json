@@ -1,0 +1,22 @@
+{
+  "id": "S376",
+  "category": "api-spec",
+  "title": "BEGIN TRANSACTION",
+  "authors": "SQLite Consortium / D. Richard Hipp (sqlite.org)",
+  "year": "living page",
+  "venue": "sqlite.org",
+  "doi": "none",
+  "url": "https://www.sqlite.org/lang_transaction.html",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "https://www.sqlite.org/lang_transaction.html",
+  "claim": "Only one write transaction exists at a time; a deferred transaction that later writes can fail with SQLITE_BUSY mid-transaction, while BEGIN IMMEDIATE takes the write lock up front; in WAL mode EXCLUSIVE equals IMMEDIATE; a failed COMMIT leaves the transaction open.",
+  "locator": "Transactions; DEFERRED, IMMEDIATE and EXCLUSIVE transactions",
+  "limitations": "Living page.",
+  "provenance_license": "SQLite documentation is in the public domain (S364); paraphrased, nothing copied or committed.",
+  "decision": "Every workspace commit runs as BEGIN IMMEDIATE on the single writer connection; busy is surfaced as a typed retryable error, never a silent overwrite.",
+  "informs": [
+    "MG-317",
+    "MG-485"
+  ]
+}

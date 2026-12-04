@@ -1,0 +1,25 @@
+{
+  "id": "S675",
+  "category": "hci",
+  "title": "Designing Empty States in Complex Applications: 3 Guidelines",
+  "authors": "Kate Kaplan (Nielsen Norman Group)",
+  "year": "2021",
+  "venue": "Nielsen Norman Group articles (official)",
+  "doi": "none",
+  "url": "https://www.nngroup.com/articles/empty-state-interface-design/",
+  "access_date": "2026-12-01",
+  "verification_level": "official page",
+  "verified_via": "Read-only fetch of the article on 2026-12-01 (MG-394).",
+  "locator": "Guidelines 1-3: communicate system status, increase learnability, provide direct pathways",
+  "claim": "Empty states should say what state the system is in, teach briefly in context how to fill the area, and offer direct pathways (buttons or links) to start the key task.",
+  "method": "Practitioner usability guidelines drawn from NN/g research and reviews.",
+  "limitations": "Guidance, not an experiment; examples are business applications, not music tools.",
+  "provenance_license": "Cited and paraphrased only; no text, artwork or UI assets copied.",
+  "design_hypothesis": "An empty song opens on a Compose page that states that the song is empty, shows one sentence of guidance and offers the prompt and Create song directly.",
+  "alternatives": "An empty piano roll with no guidance.",
+  "test": "test_simple_mode (empty-song state text and next action).",
+  "decision": "When the song has no notes the Simple Compose page shows its state, a short instruction and the prompt with Create song as the primary action.",
+  "informs": [
+    "MG-394"
+  ]
+}
