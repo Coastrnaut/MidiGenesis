@@ -43,6 +43,11 @@ one request is cancelled while in flight, then a second request is sent; no netw
    consumed by exactly one request).
 4. **Given** a request was cancelled, **When** the next request is answered, **Then** the cancelled request was not
    resent automatically (the scripted provider's send count equals the number of requests the person made).
+5. **Given** the feature's three named tests, **When** they run, **Then** every provider they use is scripted: zero
+   real provider calls, zero outbound connections, 0 USD (FR-008).
+6. **Given** the Release build of this feature, **When** `core.r6_cancel_is_per_request`,
+   `gui.r6_composer_cancel_stops_request` and `core.r6_role_late_answer_kept` run, **Then** all three pass and the core
+   modules changed here still build without Qt (FR-009, FR-010; the lead's gate builds the Qt-free core preset).
 
 ---
 
@@ -129,11 +134,13 @@ provider whose answer arrives at a simulated 90 s (injected clock).
 - **FR-007**: An ok provider answer that arrives after the role deadline MUST be kept and labelled a late result with
   its arrival time, token usage and cost; it MUST NOT be discarded. This applies to single requests and tool-loop turns.
 - **FR-008**: The feature's tests MUST use scripted providers only: zero real provider calls, zero outbound
-  connections, 0 USD.
+  connections, 0 USD. Evidence files MUST contain no credentials, prompt text or provider URLs.
 - **FR-009**: The named tests `core.r6_cancel_is_per_request`, `gui.r6_composer_cancel_stops_request` and
   `core.r6_role_late_answer_kept` MUST be registered and pass in the Release build.
 - **FR-010**: Offline default, consent, no-silent-switch and no-automatic-resend rules MUST stay unchanged; mg_core
   stays Qt-free.
+- **FR-011**: No new UI control is added; Cancel keeps its keyboard path and screen-reader name, and the
+  uncertain-request message appears as text in the existing session status (non-colour cue).
 
 ### Key Entities
 
