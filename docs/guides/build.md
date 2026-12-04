@@ -126,7 +126,7 @@ All three are on by default, change no compiled output and can be turned off at 
   the configured tree has no compiler launcher and no MSBuild `Directory.Build.props` unless the cache is active.
   CI is the only place that downloads sccache. It uses the `windows-msvc-ci-ninja` presets (Ninja Multi-Config,
   configured inside a `vcvars64` developer environment) with a pinned, checksum-verified sccache and the GitHub
-  Actions cache; see [Regression and CI](regression-and-ci.md). The same presets work locally from a Developer
+  Actions cache; see [Regression and CI](../lab/engineering/process/regression-and-ci.md). The same presets work locally from a Developer
   PowerShell if you install sccache yourself.
 - **Qt code generation only where needed**. `qt_standard_project_setup()` turns AUTOMOC and AUTOUIC on everywhere.
   With the Visual Studio generators, every target that has them also gets two helper projects
