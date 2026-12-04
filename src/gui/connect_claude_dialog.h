@@ -45,6 +45,12 @@ public:
     bool isConnected() const { return connected_; }
     const mg::ai::ConnectResult& lastResult() const { return last_; }
     static QString consentStatement();
+    // MG-828 (R6-252): the local detection that ran before this step found no usable model. Shows its sentence in the
+    // status line and offers "Open AI settings" and "Compose offline" next to the key field (neither contacts anything;
+    // the key field and Connect keep working).
+    void showLocalDetection(const QString& sentence);
+    QPushButton* openAiSettingsButton() const { return openSettings_; }
+    QPushButton* composeOfflineButton() const { return composeOffline_; }
     // MG-588: the Advanced section (every derived parameter with its source, overridable). Shown after a connect, or at
     // once when the store already holds a connected Claude model. forStudio() sets the per-user store.
     void setParameterStore(std::shared_ptr<qt::ProviderParameterStore> store);
@@ -57,6 +63,8 @@ public slots:
 signals:
     void connected(const QString& modelId, const QString& displayName);
     void attemptFinished(bool connected);  // after every attempt (success or typed failure)
+    void openAiSettingsRequested();        // MG-828: "Open AI settings" after a not-ready local detection
+    void composeOfflineRequested();        // MG-828: "Compose offline" after a not-ready local detection
 
 private:
     void onChecked();
@@ -77,6 +85,8 @@ private:
     QPushButton* connect_ = nullptr;
     QPushButton* useOffered_ = nullptr;
     QPushButton* close_ = nullptr;
+    QPushButton* openSettings_ = nullptr;
+    QPushButton* composeOffline_ = nullptr;
     QToolButton* advanced_ = nullptr;
     ProviderParametersPanel* panel_ = nullptr;
     std::shared_ptr<qt::ProviderParameterStore> params_;

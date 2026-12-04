@@ -27,6 +27,8 @@ struct ConnectionOutcome {
     mg::ai::FallbackReason reason = mg::ai::FallbackReason::ConnectionFailed;  // Failed
     bool consentRecorded = false;   // Connected: consent the provider needs is recorded
     bool isMock = false;            // a mock provider: always said in words, never reported as a real model
+    bool offlineChosen = false;     // Cancelled: the person chose "Compose offline" in the flow (MG-828); the caller
+                                    // chooses offline through its normal, announced path
 };
 
 class AiConnectionFlow {
