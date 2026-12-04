@@ -43,7 +43,10 @@ void registerSessionSecret(std::string_view secret);
 std::vector<std::string> sessionSecrets();
 void clearSessionSecrets();  // tests only
 
-// Replaces paths ([path]), e-mails ([email]), secrets ([secret]) and personal terms ([personal]). Idempotent; the
+// Replaces paths ([path]), e-mails ([email]), secrets ([secret]) and personal terms ([personal]). MG-660: secrets also
+// cover JSON credential fields ("api_key", "access_token", "password", "secret", "authorization" and the like: the value
+// becomes "[secret]", the JSON stays valid; a plain "token" field is a product revision token and stays) and the sk-,
+// gh?_, AKIA and xox?- key formats. Idempotent; the
 // placeholders never match; musical notation such as C/G, V/V or 4/4 is left alone.
 std::string redactText(std::string_view text, const PrivacyPolicy& p, RedactionReport* report = nullptr);
 // Musical summary for providers: tempo, meter, key, sections (label/type, bars, energy, chords), tracks (role,
@@ -61,7 +64,8 @@ std::vector<TrackAlias> effectiveTrackAliases(const std::vector<TrackAlias>& tra
 std::string replaceTrackNames(std::string_view text, const std::vector<TrackAlias>& aliases, bool restore, int* count = nullptr);
 Json replaceTrackNamesInJson(const Json& value, const std::vector<TrackAlias>& aliases, bool restore, int* count = nullptr);
 
-// Redacts and caps the system prompt, every turn and every tool result; redacts tool descriptions (names and schemas
+// Redacts and caps the system prompt, every turn and every tool result; redacts the string values of earlier tool-call
+// inputs (MG-660: keys, numbers and structure kept; values under credential keys become "[secret]"); redacts tool descriptions (names and schemas
 // are product constants and stay unchanged). MG-611/MG-179: unless the policy shares track names, the request's song
 // tracks are replaced by their aliases first in the system prompt, turn text, tool results (JSON structure kept) and
 // the tool inputs of earlier assistant turns; the returned request carries no songTracks.

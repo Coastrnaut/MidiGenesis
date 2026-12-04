@@ -27,7 +27,8 @@ bool consentRequired(ProviderKind kind, bool remote, const ConsentPolicy& p, Pro
 }
 
 bool consentRequired(ProviderKind kind, bool remote, const ConsentPolicy& p, const BindObservation& obs, ProviderAction action) {
-    (void)obs;  // T002 stub; T011 implements the bind check
+    // MG-660: the profile's remote flag is not trusted alone; a non-loopback, wildcard or unknown address needs consent.
+    if (kind == ProviderKind::LocalCompatible && !localBindWarnings(obs).empty()) return true;
     return consentRequired(kind, remote, p, action);
 }
 
