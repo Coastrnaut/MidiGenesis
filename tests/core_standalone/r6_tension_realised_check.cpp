@@ -2,7 +2,7 @@
 // but not realised. Planted TENSION values on the frozen R6-004 songs (tests/fixtures/r6/main/songs), seeds 1-3:
 // Spearman(declared, realised section tension index) >= 0.7 per song and seed and every component > 0 (spec FR-003,
 // SC-001). Also: a monotone 0.9 vs 0.1 pair with register and duplicate checks, byte identity of songs without TENSION
-// (hashes from the pre-feature build of main 7ab065e2) and of TENSION 0.5, drums dynamics-only, the ne_* engines read
+// (hashes from the pre-feature behaviour (main 7ab065e2 plus the MG-673 red-phase stubs, which change no output)) and of TENSION 0.5, drums dynamics-only, the ne_* engines read
 // the position-in-form cue, and the declared-not-realised warnings. Qt-free; every preset incl. core-only.
 // Usage: r6_tension_realised_check <tests/fixtures> [--print-hashes]; prints "r6_tension_realised_check: OK".
 #include "mg_test_main.h"
@@ -37,10 +37,33 @@ namespace fs = std::filesystem;
 
 namespace {
 
-// sha256 of the seed-1 MIDI of every R6-004 song, captured from the pre-feature build of main 7ab065e2 (none of these
+// sha256 of the seed-1 MIDI of every R6-004 song, captured from the pre-feature behaviour (main 7ab065e2 plus the MG-673 red-phase stubs, which change no output) (none of these
 // songs declares TENSION or CADENCE, so the feature must not move them: spec US1-4, FR-007).
 const std::map<std::string, std::string> kPreFeature = {
-    // filled from `r6_tension_realised_check <fixtures> --print-hashes` on the pre-feature build
+    {"main-01.mgl", "53572fdcf6f80a19f10b2f714ef113f1f5ad19e5741fc54f5fa6c6a48a79f758"},
+    {"main-02.mgl", "a7809f0a3c3d79a78737e49e42078b2dc71d7d8dae3998410929826d1c111c5d"},
+    {"main-03.mgl", "55e37e894348c048b854667c177e7fe44013a57e77e846779e8eaee78bee6072"},
+    {"main-04.mgl", "e1462b66b8fc09a5bd08258077fe1875d0dc34c2ee5b25434158ba79db1c6e33"},
+    {"main-05.mgl", "876974b9839d334b0bc444d982bec425a31b6ea71e4cc019c7ea70e8ad988ca9"},
+    {"main-06.mgl", "29ab418f0766e86d7f6db537f16539d45558bce82147b860b98ce8c19b7086ea"},
+    {"main-07.mgl", "39ad5964494c3678151e5c44e76abcfc506612a87754b71a0595bd4ffb9474cc"},
+    {"main-08.mgl", "881c8a1767840571a318269aa2837e849d074afc159b40d39a5f6ef697024905"},
+    {"main-09.mgl", "4f21a334e7a3ed8889bbc66369746bbedb16f643b826772db0bdf3f57b878f63"},
+    {"main-10.mgl", "467522000e72c2ca2a3f29e6b6e1e8a7fccdd72cd6eaca42e9e81b1ec415e17c"},
+    {"main-11.mgl", "60bd86d8784efc58058964f4ebd20e57bf500a3d315bb34905abd57ea2f13cca"},
+    {"main-12.mgl", "ca5c7dc34eea24fe6c3447e982986a9076b01f7e89c04bac1736b3a6ed09bce2"},
+    {"main-13.mgl", "77d9ab46b9d42c41da520dfcd6a203c4292d84e485f0781554b5d44b135b3293"},
+    {"main-14.mgl", "e8741899fff26600aef3e60b73f8254710dac9d62f1b1e1a66b8f4dfd54742fe"},
+    {"main-15.mgl", "b458e0d9bdaaaf4a166c32583cce66be2b9864f800edf4308aa76f501aee72bd"},
+    {"main-16.mgl", "27e83b9568d3e908857689e946d9887f447f092abbbee875178a807e51cbfd9d"},
+    {"main-17.mgl", "26512841508d2b04236d3fa9e32ac76ee8eeb6897279b20674af31e017990290"},
+    {"main-18.mgl", "c7ea8ab1125703bcc5d7d86249abc3f43511a6ea05407bd229c474908a9bce8e"},
+    {"main-19.mgl", "5e950be58c7e9150873c6b892fc669fc1b9ec17a66e79d68e51cb7484cf50d15"},
+    {"main-20.mgl", "58ff417d3bc6f8c2b893c7dfdf7a8931835bc89de174c9de102501256a6761d2"},
+    {"main-21.mgl", "3becbc472ff609e6a05f56426a1ff3804471a1d0f3ae35a5eff1fb99b7bc7ea6"},
+    {"main-22.mgl", "673358f1d8964a84d602c6e4c8af566ec39f66f00e37bd5b0c726973aaff9b8e"},
+    {"main-23.mgl", "06e4f950b85d53c862ee46335015ef50938a6bedb4c7d3af134761f05805ca2e"},
+    {"main-24.mgl", "9df1498fd1d9a4a6f32233521bc0ca3ff5474879e0a41b3216d17714e8b793f5"},
 };
 
 CompileResult run(const std::string& text, std::uint64_t seed = 1) {
@@ -284,12 +307,19 @@ MG_TEST_MAIN_ARGS(r6_tension_realised_check, int argc, char** argv) {
             CHECK_MSG(rho >= 0.7, p.filename().string() + " seed " + std::to_string(seed));
             CHECK_MSG(rd > 0 && rr > 0 && rv > 0, p.filename().string() + " seed " + std::to_string(seed));
             minRho = std::min(minRho, rho);
-            // a realised TENSION is never flagged
+            // a realised TENSION is never flagged; a section no pitched ENGINE track plays is flagged exactly once (US3-1,
+            // US3-2, US3-4)
             for (int i = 0; i < n; ++i) {
                 const std::string path = "/sections/" + std::to_string(i) + "/tension";
+                const std::string& name = doc.sections[static_cast<std::size_t>(i)].name;
                 bool plays = false;
-                for (const auto& ts : doc.tracks) plays = plays || engineIn(ts, doc.sections[static_cast<std::size_t>(i)].name);
-                if (plays) CHECK_MSG(countAt(r.diagnostics, path, "declared but not realised") == 0, p.filename().string() + path);
+                for (const auto& ts : doc.tracks) {
+                    const bool listed = ts.sections.empty() || std::find(ts.sections.begin(), ts.sections.end(), name) != ts.sections.end();
+                    const bool muted = std::any_of(ts.overrides.begin(), ts.overrides.end(), [&](const SectionOverride& o) { return o.section == name && o.mute; });
+                    const Track* ct = track(*r.composition, ts.name);
+                    plays = plays || (listed && !muted && engineIn(ts, name) && ct && pitched(ct->role));
+                }
+                CHECK_MSG(countAt(r.diagnostics, path) == (plays ? 0u : 1u), p.filename().string() + path);
             }
         }
         if (eligible) ++used;
