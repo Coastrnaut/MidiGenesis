@@ -63,14 +63,35 @@ std::string lockKey(LockTarget t, const LockEdit& e) {
 }
 
 // Applies lock edits to `c`; returns the keys whose flag changed, or an error.
-StateError applyLockEdits(Composition& c, const std::vector<LockEdit>& edits, std::vector<std::string>& changed) {
+// MG-829: `identities` receives the identity keys of the tracks whose flag changed (exempt per track, also for shared
+// names). A track is named by id (LockEdit::trackId) or by a name that exactly one track has.
+StateError applyLockEdits(Composition& c, const std::vector<LockEdit>& edits, std::vector<std::string>& changed,
+                          std::vector<std::string>& identities) {
     for (const auto& e : edits) {
         bool* flag = nullptr;
+        std::string key;
         switch (e.target) {
-            case LockTarget::Track:
-                for (auto& t : c.tracks)
-                    if (t.name == e.name) flag = &t.locked;
+            case LockTarget::Track: {
+                std::size_t hits = 0, at = 0;
+                for (std::size_t i = 0; i < c.tracks.size(); ++i)
+                    if (e.trackId != 0 ? c.tracks[i].id == e.trackId : c.tracks[i].name == e.name) {
+                        ++hits;
+                        at = i;
+                    }
+                if (hits > 1) {
+                    if (e.trackId != 0)
+                        return fail("orch.state.invalid_request", "track id " + std::to_string(e.trackId) + " is used by " + std::to_string(hits) + " tracks");
+                    return fail("orch.state.invalid_request",
+                                "track name '" + e.name + "' matches " + std::to_string(hits) + " tracks; name the track by id");
+                }
+                if (hits == 1) {
+                    flag = &c.tracks[at].locked;
+                    key = trackLockKey(c, at);
+                    identities.push_back(trackIdentityKey(c, at));
+                }
+                if (!flag && e.trackId != 0) return fail("orch.state.invalid_request", "lock target track id " + std::to_string(e.trackId) + " does not exist");
                 break;
+            }
             case LockTarget::Note:
                 for (auto& t : c.tracks)
                     for (auto& n : t.notes)
@@ -87,7 +108,7 @@ StateError applyLockEdits(Composition& c, const std::vector<LockEdit>& edits, st
         if (!flag) return fail("orch.state.invalid_request", "lock target " + lockKey(e.target, e) + " does not exist");
         if (*flag != e.locked) {
             *flag = e.locked;
-            const std::string k = lockKey(e.target, e);
+            const std::string k = key.empty() ? lockKey(e.target, e) : key;
             if (std::find(changed.begin(), changed.end(), k) == changed.end()) changed.push_back(k);
         }
     }
@@ -331,23 +352,81 @@ ChangeRequest requestOn(const Snapshot& s, std::string author, ChangeKind kind) 
     return r;
 }
 
-// MG-829 TEST-FIRST STUBS (replaced by the implementation)
-std::string trackIdentityKey(const Composition&, std::size_t) { return {}; }
-std::set<std::string> lockedTrackKeys(const Composition&) { return {}; }
-std::string trackLockKey(const Composition& c, std::size_t i) { return "track:" + c.tracks[i].name; }
+// ---------------- MG-829 track identity ----------------
+namespace {
+
+std::size_t countName(const Composition& c, const std::string& name) {
+    return static_cast<std::size_t>(std::count_if(c.tracks.begin(), c.tracks.end(), [&](const Track& t) { return t.name == name; }));
+}
+bool usableId(const Composition& c, std::size_t i) {
+    const StableId id = c.tracks[i].id;
+    if (id == 0) return false;
+    return std::count_if(c.tracks.begin(), c.tracks.end(), [&](const Track& t) { return t.id == id; }) == 1;
+}
+// 1-based occurrence of track i among the tracks with its name (stored order).
+std::size_t occurrence(const Composition& c, std::size_t i) {
+    std::size_t k = 0;
+    for (std::size_t j = 0; j <= i; ++j)
+        if (c.tracks[j].name == c.tracks[i].name) ++k;
+    return k;
+}
+// The track of `after` that is track i of `before` (plan D2), or null.
+const Track* counterpart(const Composition& before, std::size_t i, const Composition& after) {
+    const Track& b = before.tracks[i];
+    const bool idOk = usableId(before, i);
+    if (idOk) {
+        const Track* hit = nullptr;
+        std::size_t n = 0;
+        for (const auto& t : after.tracks)
+            if (t.id == b.id) {
+                hit = &t;
+                ++n;
+            }
+        if (n == 1) return hit;
+    }
+    if (countName(before, b.name) == 1 && countName(after, b.name) == 1)
+        for (const auto& t : after.tracks)
+            if (t.name == b.name) return &t;
+    if (idOk) return nullptr;
+    const std::size_t k = occurrence(before, i);
+    std::size_t seen = 0;
+    for (const auto& t : after.tracks)
+        if (t.name == b.name && ++seen == k) return &t;
+    return nullptr;
+}
+
+}  // namespace
+
+std::string trackIdentityKey(const Composition& c, std::size_t index) {
+    if (usableId(c, index)) return "trackid:" + std::to_string(c.tracks[index].id);
+    return "trackname:" + c.tracks[index].name + "#" + std::to_string(occurrence(c, index));
+}
+
+std::set<std::string> lockedTrackKeys(const Composition& c) {
+    std::set<std::string> out;
+    for (std::size_t i = 0; i < c.tracks.size(); ++i)
+        if (c.tracks[i].locked) out.insert(trackIdentityKey(c, i));
+    return out;
+}
+
+std::string trackLockKey(const Composition& c, std::size_t index) {
+    const std::string& name = c.tracks[index].name;
+    if (countName(c, name) == 1) return "track:" + name;
+    return "track:" + name + "#" + std::to_string(index + 1);
+}
 
 std::vector<std::string> lockViolations(const Composition& before, const Composition& after, const std::vector<std::string>& exempt) {
     std::vector<std::string> out;
     auto isExempt = [&](const std::string& k) { return std::find(exempt.begin(), exempt.end(), k) != exempt.end(); };
-    auto findTrack = [&](const std::string& name) -> const Track* {
-        for (const auto& t : after.tracks)
-            if (t.name == name) return &t;
-        return nullptr;
-    };
-    for (const auto& t : before.tracks) {
-        if (!t.locked || isExempt("track:" + t.name)) continue;
-        const Track* a = findTrack(t.name);
-        if (!a || !(*a == t)) out.push_back("track:" + t.name);
+    // MG-829 (R6-253, RP-178 F2-02): locked tracks are matched by track id (name fallbacks per the header), so two
+    // tracks with the same name no longer freeze each other.
+    for (std::size_t i = 0; i < before.tracks.size(); ++i) {
+        const Track& t = before.tracks[i];
+        if (!t.locked) continue;
+        const std::string key = trackLockKey(before, i);
+        if (isExempt(key) || isExempt(trackIdentityKey(before, i))) continue;
+        const Track* a = counterpart(before, i, after);
+        if (!a || !(*a == t)) out.push_back(key);
     }
     std::map<StableId, const Note*> afterNotes;
     for (const auto& t : after.tracks)
@@ -500,8 +579,10 @@ StageResult CompositionState::stage(const ChangeRequest& request) {
         case ChangeKind::LockUpdate: {
             if (request.author != kUserAuthor) return refuse(fail("orch.state.not_permitted", "only the user may lock or unlock material"));
             if (request.lockEdits.empty()) return refuse(fail("orch.state.invalid_request", "lock update without edits"));
-            if (auto e = applyLockEdits(next.score, request.lockEdits, locksChanged); !e.ok()) return refuse(e);
+            std::vector<std::string> identities;
+            if (auto e = applyLockEdits(next.score, request.lockEdits, locksChanged, identities); !e.ok()) return refuse(e);
             exempt = locksChanged;
+            exempt.insert(exempt.end(), identities.begin(), identities.end());
             break;
         }
         case ChangeKind::Revert: {

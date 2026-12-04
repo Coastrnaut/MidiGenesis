@@ -20,7 +20,7 @@ refused as "alters locked material".
   every stored lock. Applied: the stored song format already gives every track a stable identity field, so neither the
   song format version nor the workspace database schema changes and no numbered migration is added; songs whose tracks
   carry no usable identity (zero or duplicated) are repaired in stored order on import and identified in stored order
-  on open (FR-002, FR-007, FR-008), and `core.r6_lock_id_migration` proves every stored lock is preserved.
+  by the lock check (FR-002, FR-007, FR-008; the workspace already stores only distinct non-zero identities), and `core.r6_lock_id_migration` proves every stored lock is preserved.
 - Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound
   connections, 0 USD (FR-010).
 
@@ -100,10 +100,12 @@ scenarios below.
    first, starting above every identity already used in the song), and the lock stays on the second Piano.
 2. **Given** that migrated song, **When** the first Piano is edited or only the tempo changes, **Then** the change
    commits; **When** the second Piano is edited, **Then** it is refused.
-3. **Given** a song already stored in a workspace whose tracks carry no identity, **When** it is opened, **Then** the
-   same locks are in force: tracks are identified in stored order (the k-th track of a name is the k-th track of that
-   name), so an edit of the unlocked Piano commits and an edit of the locked Piano is refused; the stored data is not
-   rewritten.
+3. **Given** a workspace stored before this change with two tracks named Piano and the second locked (the workspace
+   already refuses zero and duplicated track identities, so every stored version carries distinct identities),
+   **When** it is reopened, **Then** the stored song is unchanged and the same locks are in force: an edit of the
+   first Piano and a tempo-only change commit, an edit of the second Piano is refused. **Given** a song held without
+   identities before import, **When** its locks are checked, **Then** its tracks are identified in stored order (the
+   k-th track of a name is the k-th track of that name) and the lock stays on the second Piano.
 4. **Given** a stored song whose tracks already carry distinct identities, **When** it is opened or imported, **Then**
    no identity changes (the migration is a no-op).
 
@@ -115,6 +117,8 @@ scenarios below.
 - A locked track that is deleted, or whose identity disappears from the new version: refused as a lock violation.
 - A locked track deleted and re-added with identical content under a new identity while its name is unique: accepted
   as before (name fallback for unique names keeps existing behaviour).
+- Renaming a locked track, also in the person's own gesture: refused (a rename alters the locked track; only an
+  identity's lock flag change is a lock change).
 - A track name containing `#` or a non-ASCII name: the refusal still names the track and its position.
 - Locks on notes, chords, sections and regions: unchanged by this feature.
 
@@ -140,8 +144,9 @@ scenarios below.
 - **FR-007**: Importing a song (project file, MIDI file, recovery journal) into a workspace MUST keep duplicate track
   names and give every track a distinct identity; tracks without a usable identity receive one in stored order,
   above every identity already used, and every lock flag stays on the same track.
-- **FR-008**: The workspace database schema and the stored versions MUST NOT be rewritten; songs already stored get
-  the stored-order identification of FR-002 on open.
+- **FR-008**: The workspace database schema and the stored versions MUST NOT be rewritten; a song already stored in a
+  workspace (whose versions always carry distinct non-zero track identities, enforced before this feature) opens with
+  the same locks in force; songs held without identities get the stored-order identification of FR-002.
 - **FR-009**: Existing lock behaviour for notes, chords, sections and regions, and every existing lock test, MUST stay
   unchanged; existing diagnostic codes are reused, no new code is introduced.
 - **FR-010**: The feature is offline only, adds no outbound connection and stays inside the Qt-free core.

@@ -101,7 +101,14 @@ tracks and notes, then, in stored order, gives every track whose id is 0 or repe
 `allocateId()`. Returns the count; 0 means the song is unchanged. Called in `finish()` of
 src/workspace/legacy_import.cpp (project file, MIDI file, journal imports into a new workspace). SMF import already
 assigns one id per track and keeps duplicate names (src/midi/smf.cpp untouched). Songs already stored in a workspace
-are not rewritten; D2 rule 3 identifies their id-less tracks in stored order on open.
+are not rewritten; the workspace already refuses zero and duplicated track ids (`score.duplicate_id` in the envelope
+validation), so stored versions always carry distinct ids and open with the same locks; D2 rule 3 serves songs held
+in memory without ids (other lockViolations callers, legacy documents before import). Found during implementation:
+an id-less legacy project file could not be imported at all before (refused by that validation); the repair also
+fixes that.
+- D4 addendum (found during implementation): the person's gesture that renames a locked track changed the name-based
+  summary and was exempted as a lock change. The service now exempts track locks by identity key only (summary
+  `track:` keys never exempt), so a rename of a locked track is refused (US1 AS3).
 
 ## Files
 
