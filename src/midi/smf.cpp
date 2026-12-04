@@ -304,13 +304,16 @@ SmfFile compositionToSmf(const Composition& c, SmfExportVersion version, SmfExpo
         std::uint32_t us = t.microsPerQuarter;
         conductor.events.push_back(meta(t.tick, 0x51, {static_cast<std::uint8_t>(us >> 16), static_cast<std::uint8_t>(us >> 8), static_cast<std::uint8_t>(us)}));
     }
-    auto addKey = [&](Tick t, const KeySignature& k) {
+    auto addKey = [&](Tick t, const KeySignature& k, int bar) {
         bool minor = k.scale == "minor" || k.scale == "aeolian" || k.scale == "harmonic_minor" || k.scale == "melodic_minor";
+        // MG-648: a mode the signature cannot hold is listed (written as the major or minor signature above).
+        const bool exact = k.scale == "major" || k.scale == "ionian" || k.scale == "minor" || k.scale == "aeolian";
+        if (report && !exact) report->keyApprox.push_back({t, bar, k, minor});
         int sf = minor ? majorSf(k.tonic + 3) : majorSf(k.tonic);
         conductor.events.push_back(meta(t, 0x59, {static_cast<std::uint8_t>(static_cast<std::int8_t>(sf)), static_cast<std::uint8_t>(minor ? 1 : 0)}));
     };
-    addKey(0, c.key);
-    for (const auto& kc : c.keyChanges) addKey(c.timeMap.barToTick(kc.bar), kc.key);
+    addKey(0, c.key, 0);
+    for (const auto& kc : c.keyChanges) addKey(c.timeMap.barToTick(kc.bar), kc.key, kc.bar);
     for (const auto& s : c.sections) conductor.events.push_back(meta(c.timeMap.barToTick(s.startBar), 0x06, textBytes(s.label)));
     conductor.events.push_back(meta(end, 0x2F, {}));
     f.tracks.push_back(std::move(conductor));
