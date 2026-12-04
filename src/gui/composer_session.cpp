@@ -20,8 +20,10 @@
 
 #include <QDateTime>
 #include <atomic>
+#include <mutex>
 
 #include "consentdialog.h"
+#include "midigenesis/ai/budget.h"
 #include "midigenesis/generators/song.h"
 #include "midigenesis/mcp/role_tools.h"
 #include "midigenesis/orchestration/session_service.h"
@@ -88,6 +90,55 @@ std::string newRunId(const std::string& previous) {
 
 }  // namespace
 
+// MG-832 (R6-256): the run's provider gate (see composer_session.h). Thread-safe: the run sends on its worker thread,
+// Cancel and close come from the GUI thread.
+class RunProviderGate : public ai::ModelProvider {
+public:
+    explicit RunProviderGate(std::shared_ptr<ai::ModelProvider> inner) : inner_(std::move(inner)) {}
+    std::string name() const override { return inner_->name(); }
+    bool isMock() const override { return inner_->isMock(); }
+    ai::ProviderCapabilities capabilities() const override { return inner_->capabilities(); }
+    ai::StructuredResponse send(const ai::StructuredRequest& req) override {
+        {
+            std::lock_guard lock(m_);
+            if (stopped_)
+                return ai::failedResponse(*this, ai::makeFailure(ai::FailureKind::Cancelled, "budget.cancelled",
+                                                                 "the session was cancelled before request; nothing was sent"));
+            ++inFlight_;
+        }
+        ai::StructuredResponse r = inner_->send(req);
+        std::lock_guard lock(m_);
+        --inFlight_;
+        if (!r.ok && r.failure.kind == ai::FailureKind::Cancelled && !ai::failedBeforeSending(r.failure)) stoppedInFlight_ = true;
+        return r;
+    }
+    void cancel() override {
+        bool forward = false;
+        {
+            std::lock_guard lock(m_);
+            stopped_ = true;
+            forward = inFlight_ > 0;
+        }
+        if (forward) inner_->cancel();  // only a request in flight is cancelled; an idle connection is left alone
+    }
+    void resetCancel() override { inner_->resetCancel(); }
+    bool stoppedInFlight() const {
+        std::lock_guard lock(m_);
+        return stoppedInFlight_;
+    }
+    bool inFlight() const {
+        std::lock_guard lock(m_);
+        return inFlight_ > 0;
+    }
+
+private:
+    std::shared_ptr<ai::ModelProvider> inner_;
+    mutable std::mutex m_;
+    int inFlight_ = 0;
+    bool stopped_ = false;
+    bool stoppedInFlight_ = false;
+};
+
 // ======================================================================= service
 
 ComposerSessionService::ComposerSessionService(StudioDocument* doc, QObject* parent) : QObject(parent), doc_(doc) {
@@ -103,7 +154,15 @@ ComposerSessionService::ComposerSessionService(StudioDocument* doc, QObject* par
 
 ComposerSessionService::~ComposerSessionService() {
     if (coordinator_) coordinator_->cancel();
+    if (runSignal_) runSignal_->cancel();  // MG-832: closing stops the provider request in flight instead of waiting for it
     watcher_->waitForFinished();
+    releaseRunProvider();
+}
+
+void ComposerSessionService::releaseRunProvider() {
+    runBinding_.reset();  // the binding refers to the gate: unregister it first
+    runSignal_.reset();
+    runGate_.reset();
 }
 
 bool ComposerSessionService::isRunning() const { return watcher_->isRunning(); }
@@ -223,6 +282,7 @@ ComposerSessionService::ProviderGrant ComposerSessionService::grantProvider() {
 }
 
 void ComposerSessionService::chooseProvider(orch::SessionConfig& cfg) {
+    releaseRunProvider();
     provider_.reset();
     gated_.reset();
     innerProvider_.reset();
@@ -246,7 +306,10 @@ void ComposerSessionService::chooseProvider(orch::SessionConfig& cfg) {
         providerProfile_ = g.profile;
         providerModel_ = g.model;
     }
-    provider_ = innerProvider_;
+    runGate_ = std::make_shared<RunProviderGate>(innerProvider_);  // MG-832
+    runSignal_ = std::make_unique<orch::CancellationSignal>();
+    runBinding_ = runSignal_->bindProvider(*runGate_);
+    provider_ = runGate_;
     cfg.provider = provider_.get();
     providerMode_ = q(provider_->name()) + (provider_->isMock() ? tr(" (mock provider, protocol test, not a real model)") : QString());
 }
@@ -361,6 +424,7 @@ void ComposerSessionService::runAsync() {
 void ComposerSessionService::cancel() {
     if (!coordinator_) return;
     coordinator_->cancel();
+    if (runSignal_) runSignal_->cancel();  // MG-832: the provider request in flight is cancelled too (once)
     if (!isRunning()) {
         coordinator_->run();  // records the cancellation
         finishRefresh();
@@ -369,7 +433,9 @@ void ComposerSessionService::cancel() {
         emit updated();
         return;
     }
-    setStatus(tr("Cancelled: no further role runs. Staged changes stay pending until you approve or reject them."));
+    setStatus(runGate_ && runGate_->inFlight()
+                  ? tr("Cancelling: waiting for the provider to stop; a request already sent may be charged.")
+                  : tr("Cancelled: no further role runs. Staged changes stay pending until you approve or reject them."));
     emit updated();
 }
 
@@ -500,7 +566,12 @@ void ComposerSessionService::finishRefresh() {
             setStatus(tr("Session %1 (%2): %3 change(s) await your approval.").arg(q(orch::sessionStatusName(c.status())), providerMode_).arg(waiting));
             break;
         }
-        case orch::SessionStatus::Cancelled: setStatus(tr("Cancelled: no further role runs.")); break;
+        case orch::SessionStatus::Cancelled:
+            setStatus(runGate_ && runGate_->stoppedInFlight()
+                          ? tr("Cancelled: no further role runs. The request in flight was stopped: its outcome is unknown, it may be "
+                               "charged, and it is not resent.")
+                          : tr("Cancelled: no further role runs."));
+            break;
         case orch::SessionStatus::Failed: setStatus(tr("Failed: %1").arg(q(c.error()))); break;
         default: break;
     }

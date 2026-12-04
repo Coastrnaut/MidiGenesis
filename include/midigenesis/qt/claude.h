@@ -59,6 +59,7 @@ public:
     mg::ai::ProviderCapabilities capabilities() const override;
     mg::ai::StructuredResponse send(const mg::ai::StructuredRequest& req) override;
     void cancel() override { cancelled_ = true; }
+    void resetCancel() override { cancelled_ = false; }  // MG-832: the next request may be sent
     const ClaudeConfig& config() const { return cfg_; }
 
 private:

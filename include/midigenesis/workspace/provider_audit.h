@@ -101,6 +101,7 @@ public:
     mg::ai::ProviderCapabilities capabilities() const override { return inner_.capabilities(); }
     mg::ai::StructuredResponse send(const mg::ai::StructuredRequest& req) override;
     void cancel() override { inner_.cancel(); }
+    void resetCancel() override { inner_.resetCancel(); }  // MG-832
     int auditFailures() const { return failures_.load(); }
     std::optional<Error> lastAuditError() const;
     std::optional<std::int64_t> lastSeq() const { return lastSeq_; }

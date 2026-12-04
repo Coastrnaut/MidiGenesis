@@ -32,11 +32,16 @@
 #include "midigenesis/orchestration/durable_role_loops.h"
 #include "midigenesis/orchestration/role_tool_session.h"
 #include "midigenesis/ai/provider.h"
+#include "midigenesis/orchestration/cancellation.h"
 #include "midigenesis/orchestration/coordinator.h"
 #include "midigenesis/orchestration/state.h"
 #include "midigenesis/qt/consent.h"
 #include "midigenesis/workspace/session_record.h"
 #include "midigenesis/workspace/workbench_bridge.h"
+
+namespace mg::gui {
+class RunProviderGate;  // MG-832, composer_session.cpp
+}
 
 class QCheckBox;
 class QComboBox;
@@ -193,6 +198,14 @@ private:
     std::shared_ptr<qt::ConsentGatedProvider> gated_;  // consent gate around provider_ when required
     std::shared_ptr<ai::ModelProvider> innerProvider_;
     std::shared_ptr<ai::ModelProvider> overrideProvider_;  // MG-592: one session's provider from startFromPlanText
+    // MG-832 (R6-256, RP-178 F5-02): per run, Cancel and close stop the provider request in flight through the run's
+    // cancellation signal and provider binding (MG-371); the gate refuses requests after the cancel (nothing sent) and
+    // forwards the cancel to the chain only while a request is in flight, so an idle cancel never touches the shared
+    // connection. A request stopped in flight is reported as uncertain (may be charged) and never resent.
+    std::shared_ptr<RunProviderGate> runGate_;
+    std::unique_ptr<orch::CancellationSignal> runSignal_;
+    std::unique_ptr<orch::CancellationSignal::ProviderBinding> runBinding_;
+    void releaseRunProvider();
     QFutureWatcher<void>* watcher_;
     QString status_, providerMode_ = "offline";
     QString providerNotice_;  // MG-537

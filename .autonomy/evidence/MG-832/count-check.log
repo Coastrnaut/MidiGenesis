@@ -1,0 +1,6 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-1/build/windows-msvc
+  Test  #61: core.r6_cancel_is_per_request
+  Test  #62: core.r6_role_late_answer_kept
+  Test #622: gui.r6_composer_cancel_stops_request
+
+Total Tests: 3
