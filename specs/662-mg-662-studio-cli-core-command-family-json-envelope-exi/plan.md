@@ -29,7 +29,7 @@ provenance helper), mg_mcp (linked as the adapter layer, unchanged); Qt 6 only i
 (cli.*), a CMake script for the PATH test
 **Target Platform**: native Windows x64
 **Project Type**: desktop application with command-line tools
-**Performance Goals**: each studio command on the fixture song finishes in under 2 s (not a gate)
+**Performance Goals**: none gated (see Known issues)
 **Constraints**: Qt-free mg_core and mg_studio_cli; offline (zero outbound connections); deterministic bytes under
 `--clock`/`--seed`; request size bound 1 MiB; no credentials in output or evidence
 **Scale/Scope**: three commands, two hosts, eleven exit codes, nine named tests
@@ -162,7 +162,7 @@ specs/662-mg-662-studio-cli-core-command-family-json-envelope-exi/
 ### Source Code (repository root)
 
 ```text
-src/cli/studio_core.h, src/cli/studio_core.cpp, src/cli/studio_sources.cmake, src/cli/studio_core_host_main.cpp
+src/cli/studio_core.h, src/cli/studio_core.cpp, src/cli/studio_commands.cpp (info/snapshot/do rows), src/cli/studio_sources.cmake, src/cli/studio_core_host_main.cpp
 src/cli_ws/studio_host.cpp, src/cli_ws/ws_cli.cpp (route + delegate), src/cli_ws/CMakeLists.txt
 src/CMakeLists.txt
 docs/cli/studio-cli.md, docs/cli/schema/studio-envelope.schema.json
@@ -198,7 +198,7 @@ tests/cli/studio/core/qt_path_test.cmake
 
 ## Known issues
 
-- None at plan time.
+- LOW (analyze U1): no performance target is gated; studio commands on the fixture are expected to take well under 2 s.
 
 ## Complexity Tracking
 

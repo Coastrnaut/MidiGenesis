@@ -13,7 +13,7 @@ Paths are relative to the slot root `C:\GIT\MidiGenesis\.claude\worktrees\slot-6
 
 - [ ] T003 Write the envelope schema docs/cli/schema/studio-envelope.schema.json (keywords: type, required, properties, additionalProperties, const, enum, items; response fields schema const `mg.studio.cli/1`, command string|null, ok boolean, result object, error {code,message}, revision string|null, content_hash string|null, warnings array of strings, dry_run boolean)
 - [ ] T004 Declare the studio API in src/cli/studio_core.h: exit-code enum 0-10, exitTable/legacyExitTable/workspaceExitTable rows {code,key,meaning}, exitCodeFor, studioErrorCodes, Host (program name, optional project opener), CommandRow (name, summary, writes predicate, needsPersistentStore, exitCodes, handler), Registry (add, find, validate), builtinRegistry, run()
-- [ ] T005 Add src/cli/studio_sources.cmake (glob src/cli/studio_*.cpp excluding studio_core_host_main.cpp) and declare mg_studio_cli (links mg_core mg_mcp; allowlist `^(mg_core|mg_mcp)$`) and midigenesis_studio_core (links exactly mg_studio_cli mg_core) outside the Qt block in src/CMakeLists.txt
+- [ ] T005 Add src/cli/studio_sources.cmake (glob src/cli/studio_*.cpp excluding studio_core_host_main.cpp) and declare mg_studio_cli (links mg_core mg_mcp; allowlist `^(mg_core|mg_mcp)$`) and midigenesis_studio_core (links exactly mg_studio_cli mg_core) outside the Qt block in src/CMakeLists.txt (the allowlists keep every network and Qt library out: FR-014 offline, FR-012)
 - [ ] T006 Add the test program skeleton tests/cli/studio/core/studio_core_check.cpp (MG_TEST_MAIN_ARGS r6_studio_core_check with modes envelope, exit_codes, dry_run, core_host, exit_table, a minimal schema validator) and register the five core.* tests in tests/core/CMakeLists.txt with PASS_REGULAR_EXPRESSION `r6_studio_core_check: OK`
 
 ## Phase 3: User Story 1 - envelope and one exit-code table (P1)
@@ -28,7 +28,7 @@ Paths are relative to the slot root `C:\GIT\MidiGenesis\.claude\worktrees\slot-6
 - [ ] T011 [US1] Implement run(): argument parsing, request building (`--request FILE|-` bound 1 MiB, `--params`, command words), envelope output (sorted keys, indent 1), error mapping and exception -> studio.internal in src/cli/studio_core.cpp
 - [ ] T012 [US1] Implement the commands info, snapshot (with `--out` mid|json|mgproj, refusal of existing output without `--overwrite` as studio.output.exists exit 7, missing parent folder exit 3) and do (executeCommand with hostActor(Host::Cli)) in src/cli/studio_commands.cpp; base_revision check (ws.service.stale exit 7)
 - [ ] T013 [US1] Make mg::wscli::exitCodeFor delegate to the studio mapping in src/cli_ws/ws_cli.cpp
-- [ ] T014 [US1] Write docs/cli/studio-cli.md: usage, envelope, one exit-code table for midigenesis, midigenesis_ws and the studio family, studio error-code table, determinism, dry run, hosts, offline rule
+- [ ] T014 [US1] Write docs/cli/studio-cli.md: usage, envelope, one exit-code table for midigenesis, midigenesis_ws and the studio family, studio error-code table, determinism, dry run, hosts, offline rule (FR-014: zero outbound connections, no provider contact, 0 USD)
 
 ## Phase 4: User Story 2 - dry run and deterministic output (P1)
 
@@ -47,7 +47,7 @@ Paths are relative to the slot root `C:\GIT\MidiGenesis\.claude\worktrees\slot-6
 **Independent test**: core.r6_studio_core_host, cli.r6_studio_core_host_parity.
 
 - [ ] T020 [US3] Test core.r6_studio_core_host in tests/cli/studio/core/studio_core_check.cpp: a host without project opener refuses `--project` and a needsPersistentStore row with exit 7 studio.host.no_persistent_store; `snapshot --out x.mid` on the fixture writes a parseable SMF
-- [ ] T021 [US3] Test cli.r6_studio_core_host_parity in tests/cli/studio/core/studio_cli_check.py (mode `parity`): the realise command through both executables gives identical stdout and SMF; `midigenesis_studio_core --version --json` has the R6-003 fields and equals the object of midigenesis_ws except none; register in tests/cli/CMakeLists.txt
+- [ ] T021 [US3] Test cli.r6_studio_core_host_parity in tests/cli/studio/core/studio_cli_check.py (mode `parity`): the realise command through both executables gives identical stdout and SMF; `midigenesis_studio_core --version --json` has the R6-003 fields (compiler, fpMode, buildType, engineVersion, sourceCommit, qt) and is byte-identical to the `--version --json` line of midigenesis_ws of the same tree; register in tests/cli/CMakeLists.txt
 - [ ] T022 [US3] Implement src/cli/studio_core_host_main.cpp (UTF-8 arguments, binary stdout, `--version [--json]` via mg::thisBuild(), otherwise run() with no project opener)
 
 ## Phase 6: User Story 4 - start without Qt on PATH (P3)
