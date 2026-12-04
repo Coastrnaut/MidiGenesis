@@ -26,3 +26,11 @@ target_link_libraries(authored_leads_check PRIVATE mg_core)
 mg_apply_flags(authored_leads_check)
 add_test(NAME core.authored_leads COMMAND mg_core_tests authored_leads_check)
 set_tests_properties(core.authored_leads PROPERTIES PASS_REGULAR_EXPRESSION "authored_leads_check: OK" TIMEOUT 300)
+
+# Research mismatch item 11b (MG-593): a plan's TEMPO/METER differing from the brief is a stored, announced divergence;
+# the brief's values stay unless the person adopts the plan's value (scripted mock providers only).
+mg_test_program(mg_core_tests plan_divergence_check core_standalone/plan_divergence_check.cpp)
+target_link_libraries(plan_divergence_check PRIVATE mg_core)
+mg_apply_flags(plan_divergence_check)
+add_test(NAME core.llm_song_plan_divergence COMMAND mg_core_tests plan_divergence_check)
+set_tests_properties(core.llm_song_plan_divergence PROPERTIES PASS_REGULAR_EXPRESSION "plan_divergence_check: OK" TIMEOUT 300)
