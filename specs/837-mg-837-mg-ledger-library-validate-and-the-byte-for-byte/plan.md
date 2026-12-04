@@ -107,8 +107,10 @@ and stops at the same point (exit 1). Elsewhere stdout is UTF-8.
   `roundtrip.cmake` on a compact JSON input (must report the bytes differ), `mg_ledger` usage errors (exit 2) and an
   invalid JSON ledger (exit 1, file unchanged), and a text scan of `tools/ledger/**`, `cmake/MidiGenesisLedger.cmake`
   and `tests/ledger_cpp/**` for `windows.h`, `objbase.h`, `comdef.h`, `cmd /c`, `cmd.exe`, `powershell` (FR-010).
-- `cmake/MidiGenesisLedger.cmake`: `mg_add_ledger_diff_test(NAME <test> COMMAND <args...> CASES <files...>
-  [TIMEOUT s])`, the registration later mg_ledger features reuse; included by `tests/ledger_cpp/CMakeLists.txt`.
+- `cmake/MidiGenesisLedger.cmake`: `mg_ledger_diff_command(<out-var> NAME <scratch> COMMAND <args...>
+  [CASES <files...>] [REPORT <file>] [NATIVE_EOL])` builds the harness command line that later mg_ledger features
+  reuse; the caller registers it with a literal `add_test(NAME <test> COMMAND ${var})` and sets TIMEOUT itself, so the
+  static test-name readers still see every name; included by `tests/ledger_cpp/CMakeLists.txt`.
 - `cases/validate/*.cmake`: one planted case per file (list in data-model.md).
 - `fixtures/writer-corpus.json` and `fixtures/writer-corpus.expected.json` (expected written once with
   `python -I -c "import json,sys; ..."`, command recorded in `fixtures/README.md`).
