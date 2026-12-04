@@ -64,3 +64,7 @@ against the unfixed code on the scenarios marked "fails before".
 ## Implementation strategy
 
 MVP = US1 + US2 (closes F2-02); US3 completes the legacy story. One build per phase, WIP commit per phase.
+
+## Phase 7: Convergence
+
+- [ ] T019 Update the lockViolations comment in include/midigenesis/orchestration/state.h to say locked tracks are matched by track id (MG-829 rule below it) instead of "(by name)" per plan D2 (partial)
