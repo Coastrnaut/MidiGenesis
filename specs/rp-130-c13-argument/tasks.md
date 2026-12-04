@@ -98,3 +98,7 @@ MVP = US1 (node with five fields traced); then edges (US2); polish closes the fe
 ## Phase 15: Convergence
 
 - [X] T042 Replace quickstart step 2 (whole-file `\S+` count: prints 300) with the RP-002 six-field one-liner the spec Clarification names since T040 (six field lines, bold labels included; heading, bullet markers and Check line excluded), with a dated note, per SC-001 and spec Clarifications (contradicts) — done: quickstart step 2 runs the RP-002 one-liner (prints '6 275') with a dated note
+
+## Phase 16: Convergence (RP-150 T014 OpenAlex rerun)
+
+- [X] T043 Answer the T014 red-team finding in argument node C13 (Qualifiers name MusicRL with its over-optimisation arm; Check line notes the rerun, no verdict change), add CL-05 to C13.json redteam_response, and confirm the node stays <= 275 words (270) per redteam-C13 openalex_rerun_t014 and SC-001 (missing)

@@ -74,3 +74,8 @@ MVP = US1 (verified placements); then the note (US2); logging and polish close t
 
 - [X] T032 Replace 'merged, not yet gated' for MG-622 in C13-R3.argument_note with 'gated 2026-12-03' after checking the origin/main ledger (MG-622 state pass, gate 20261203T181655Z) per review-round5-C13 issue 6 (contradicts)
 - [X] T033 Split the ReaLchords entropy drop in the contrary finding and C13-R3.argument_note (2.21 to 1.80 with distillation alone; 1.35-1.80 with reward RL) after re-reading Table 1 per review-round5-C13 issue 9 (partial)
+
+## Phase 11: Convergence (RP-150 T014 OpenAlex rerun)
+
+- [X] T034 Verify and merge MusicRL (Cideron et al., ICML 2024, arXiv 2402.04229; OpenAlex W4391632167 + DataCite; sha256 cf418918... of docs/pdf/2402.04229.pdf; Sec. 4.2, 4.4, 5.1, 5.2, App. B read) into C13-R3.contrary (direct audio, mixed, merged_from redteam-RP-150-T014), add RT3-14 to the redteam_response, extend argument_note (revision 8) and note, and add the screening-C13.csv row per redteam-C13 R3 missed_contrary (T014 rerun) (missing)
+- [X] T035 Record the OpenAlex single-work identity (2026-12-04) for SMART, ReaLchords, rubric, MusicRLVR and Khattar merges (DataCite only before), add the Sequence Tutor OpenAlex ID (W2591984255), and record cache_file/source_url for the Gao, Sequence Tutor and Pan links (hash recomputed) per FR-005 identity rule and redteam-C13 openalex_rerun_t014 (partial)

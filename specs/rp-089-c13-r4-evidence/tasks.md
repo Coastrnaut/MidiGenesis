@@ -78,3 +78,7 @@ MVP = US1 (verified merges plus the search outcome); then the note (US2); loggin
 - [X] T035 Delete '(pending re-review)' after the Radzikowski clause in C13-R4.argument_note (accepted, direct) and raise argument_note_revision to 7 per review-round5-C13 issue 8 (contradicts)
 - [X] T036 State in the Dufour et al. link limitations that the authors' rule is a 2% threshold (Sec. 6 item 2) and 'a few percent' rests on the per-seed span per review-round5-C13 links arxiv:2606.20536 note (partial)
 - [X] T037 Annotate RT4-01 action and RT4-08 response ('bounding contrary') as superseded by review-round4-C13 (see RT4-11) per review-round5-C13 issue 10 (partial)
+
+## Phase 11: Convergence (RP-150 T014 OpenAlex rerun)
+
+- [X] T038 Record the OpenAlex single-work identity (2026-12-04) for the Radzikowski, Dufour and Gui merges (DataCite only before), add OpenAlex IDs for Agarwal et al. (W3197485521) and Sterne et al. (W2065974896), and record cache_file/source_url for the Agarwal, Sterne and Urbano 2011 links (hash recomputed) per FR-005 identity rule and redteam-C13 openalex_rerun_t014 (partial)
