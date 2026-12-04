@@ -3286,7 +3286,7 @@
    "kind": "engineering-support",
    "priority": "P1",
    "acceptance": "docs/lab/eng-support/process-friction.md: counts per cause with commit or ledger references, top-5 time sinks, >=5 proposals each with acceptance criteria; no claim without a reference",
-   "status": "in_progress",
+   "status": "done",
    "evidence": [],
    "blockers": [],
    "spec": "specs/rp-167-process-friction"
