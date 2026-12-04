@@ -1,0 +1,95 @@
+UpdateCTestConfiguration  from :C:/GIT/MidiGenesis/.claude/worktrees/slot-8/DartConfiguration.tcl
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-8/build/windows-msvc
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 925
+    Start 925: mgl.decompile
+
+925: Test command: C:\GIT\MidiGenesis\.claude\worktrees\slot-8\build\windows-msvc\Release\mg_qt_tests.exe "test_mgl_decompiler"
+925: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/slot-8/build/windows-msvc/tests
+925: Environment variables: 
+925:  PATH=C:/Qt/6.11.1/msvc2022_64/bin;%USERPROFILE%\bin
+925:  C:\Program Files\Git\mingw64\bin
+925:  C:\Program Files\Git\usr\local\bin
+925:  C:\Program Files\Git\usr\bin
+925:  C:\Program Files\Git\usr\bin
+925:  C:\Program Files\Git\mingw64\bin
+925:  C:\Program Files\Git\usr\bin
+925:  %USERPROFILE%\bin
+925:  C:\Program Files\Eclipse Adoptium\jdk-25.0.5.8-hotspot\bin
+925:  C:\WINDOWS\system32
+925:  C:\WINDOWS
+925:  C:\WINDOWS\System32\Wbem
+925:  C:\WINDOWS\System32\WindowsPowerShell\v1.0
+925:  C:\WINDOWS\System32\OpenSSH
+925:  C:\Program Files\NVIDIA Corporation\NVIDIA App\NvDLISR
+925:  C:\Program Files (x86)\NVIDIA Corporation\PhysX\Common
+925:  C:\Program Files\Git\cmd
+925:  C:\Program Files\CMake\bin
+925:  C:\Program Files (x86)\Windows Kits\10\Windows Performance Toolkit
+925:  C:\Development\ghidra_12.2_PUBLIC\support
+925:  C:\Development\craft-anything
+925:  C:\Program Files\GitHub CLI
+925:  C:\Program Files\dotnet
+925:  C:\Program Files\WSL
+925:  %USERPROFILE%\AppData\Local\Programs\Python\Python312\Scripts
+925:  %USERPROFILE%\AppData\Local\Programs\Python\Python312
+925:  %USERPROFILE%\AppData\Local\Programs\Python\Launcher
+925:  %USERPROFILE%\.cargo\bin
+925:  %USERPROFILE%\.local\bin
+925:  %USERPROFILE%\AppData\Local\hermes\bin
+925:  %USERPROFILE%\AppData\Local\Microsoft\WindowsApps
+925:  %USERPROFILE%\AppData\Local\GitHubDesktop\bin
+925:  %USERPROFILE%\.lmstudio\bin
+925:  %USERPROFILE%\AppData\Local\hermes\node
+925:  %USERPROFILE%\AppData\Local\Microsoft\WinGet\Packages\BurntSushi.ripgrep.MSVC_Microsoft.Winget.Source_8wekyb3d8bbwe\ripgrep-15.2.0-x86_64-pc-windows-msvc
+925:  %USERPROFILE%\AppData\Local\Microsoft\WinGet\Packages\Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe\ffmpeg-8.1.2-full_build\bin
+925:  %USERPROFILE%\AppData\Local\Microsoft\WinGet\Packages\Microsoft.NuGet_Microsoft.Winget.Source_8wekyb3d8bbwe
+925:  %USERPROFILE%\AppData\Local\Programs\MiKTeX\miktex\bin\x64
+925:  %USERPROFILE%\AppData\Local\Programs\Cua\cua-driver\bin
+925:  C:\AMDDesignTools\2026.1\Vivado\bin
+925:  %USERPROFILE%\AppData\Local\Microsoft\WinGet\Packages\astral-sh.uv_Microsoft.Winget.Source_8wekyb3d8bbwe
+925:  %USERPROFILE%\.dotnet\tools
+925:  %USERPROFILE%\AppData\Local\Google\Cloud SDK\google-cloud-sdk\bin
+925:  %USERPROFILE%\AppData\Local\Microsoft\WinGet\Packages\PHP.PHP.8.4_Microsoft.Winget.Source_8wekyb3d8bbwe
+925:  %USERPROFILE%\AppData\Local\Programs\Python\Python313
+925:  %USERPROFILE%\AppData\Local\Programs\Python\Python312
+925:  C:\Program Files\Git\mingw64\bin
+925:  C:\Program Files\GitHub CLI
+925:  C:\Program Files\Git\usr\bin\vendor_perl
+925:  C:\Program Files\Git\usr\bin\core_perl
+925:  QT_QPA_PLATFORM=offscreen
+925:  QT_PLUGIN_PATH=C:/Qt/6.11.1/msvc2022_64/bin/../plugins
+925:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+925: Environment variable modifications: 
+925:  PATH=path_list_prepend:C:/Qt/6.11.1/msvc2022_64/bin
+925: Test timeout computed to be: 600
+test 924
+    Start 924: mgl.r6_decompile_overlap_lossless
+
+924: Test command: C:\GIT\MidiGenesis\.claude\worktrees\slot-8\build\windows-msvc\Release\mg_core_tests.exe "mgl_r6_decompile_overlap_check" "C:/GIT/MidiGenesis/.claude/worktrees/slot-8/tests/fixtures"
+924: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/slot-8/build/windows-msvc/tests
+924: Environment variables: 
+924:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+924: Environment variable modifications: 
+924:  PATH=path_list_prepend:C:/Qt/6.11.1/msvc2022_64/bin
+924: Test timeout computed to be: 600
+924: planted: moved 7 notes to 3 lanes, 0 lost, 0 added
+924: local-llm-tools_P012_2026.mgl seed 2026: 278 notes, moved 3 notes to 1 lanes, 0 lost, 0 added
+924: local-llm-tools_P025_7.mgl seed 7: 3066 notes, moved 5 notes to 1 lanes, 0 lost, 0 added
+924: x8: 8 notes moved in total
+924: mgl_r6_decompile_overlap_check: OK
+1/2 Test #924: mgl.r6_decompile_overlap_lossless ...   Passed    0.15 sec
+2/2 Test #925: mgl.decompile .......................   Passed    0.67 sec
+
+The following tests passed:
+	mgl.r6_decompile_overlap_lossless
+	mgl.decompile
+
+100% tests passed out of 2
+
+Total Test time (real) =   0.85 sec

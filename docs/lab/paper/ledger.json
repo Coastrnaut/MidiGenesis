@@ -3411,6 +3411,17 @@
    ],
    "blockers": [],
    "spec": "specs/rp-177-engineering-opportunities"
+  },
+  {
+   "id": "RP-178",
+   "title": "End-user bug and usability audit of the shipped programs: exercise the Release GUI, studio CLI, workspace CLI and MCP servers offline on realistic first-run and song-making paths, review code and test coverage for user-facing defects, and hand every verified bug to engineering with a reproduction, a proposed fix and an acceptance test",
+   "kind": "audit",
+   "priority": "P1",
+   "acceptance": "specs/rp-178-end-user-bug-audit: per-area audit files docs/lab/eng-support/bug-audit/<area>.md with verified findings (repro, expected vs actual, file:line, severity, proposed fix, acceptance test), an end-user test-coverage gap map, docs/lab/eng-support/bug-audit/summary.md, every verified finding sent to engineering, 0 unticked checklist items",
+   "status": "in_progress",
+   "evidence": [],
+   "blockers": [],
+   "spec": "specs/rp-178-end-user-bug-audit"
   }
  ],
  "baseline_note": "Pinned 2026-12-03 at origin/main 6e97dd06 (previous value aa2f8a9c did not match docs/research.md, which names 00e82f9b; changes since 00e82f9b are listed in baseline.md).",

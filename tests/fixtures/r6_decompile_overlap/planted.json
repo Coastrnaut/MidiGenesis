@@ -1,0 +1,58 @@
+{
+ "schema": "midigenesis.composition",
+ "schemaVersion": 1,
+ "title": "Planted same-pitch overlaps (MG-665)",
+ "seed": 1,
+ "nextId": 200,
+ "key": {"tonic": 0, "scale": "major"},
+ "time": {
+  "ppq": 480,
+  "tempos": [{"tick": 0, "microsPerQuarter": 500000}],
+  "meters": [{"bar": 0, "numerator": 4, "denominator": 4}]
+ },
+ "keyChanges": [],
+ "sections": [
+  {"label": "A", "type": "verse", "startBar": 0, "bars": 4, "energy": 0.5, "tension": 0.4, "locked": false}
+ ],
+ "chords": [],
+ "motifs": [],
+ "tracks": [
+  {"id": 1, "name": "LEAD", "role": "lead", "channel": 0, "program": 81, "engine": "", "locked": false, "muted": false, "solo": false,
+   "notes": [
+    [101, 0, 960, 60, 100, 0, false, ""],
+    [102, 480, 480, 60, 90, 0, false, ""],
+    [103, 1920, 480, 62, 80, 0, false, ""],
+    [104, 1920, 240, 62, 70, 0, false, ""],
+    [112, 2880, 240, 60, 50, 0, false, ""],
+    [105, 3840, 1920, 64, 90, 0, false, ""],
+    [106, 4320, 240, 64, 60, 1, false, ""],
+    [107, 5760, 960, 67, 100, 0, false, ""],
+    [108, 5880, 960, 67, 90, 0, false, ""],
+    [109, 6000, 480, 67, 80, 3, false, ""],
+    [110, 7200, 240, 65, 70, 0, false, ""],
+    [111, 7200, 240, 65, 70, 0, false, ""]
+   ],
+   "controls": [
+    [0, 1, 7, 100],
+    [1920, 2, 0, 2000]
+   ]},
+  {"id": 2, "name": "LEAD_overlap", "role": "pad", "channel": 3, "program": 0, "engine": "", "locked": false, "muted": false, "solo": false,
+   "notes": [
+    [120, 0, 480, 48, 60, 0, false, ""]
+   ],
+   "controls": []},
+  {"id": 3, "name": "BASS", "role": "bass", "channel": 1, "program": 33, "engine": "", "locked": false, "muted": false, "solo": false,
+   "notes": [
+    [130, 0, 1920, 36, 90, 0, false, ""],
+    [131, 960, 960, 36, 80, 0, false, ""]
+   ],
+   "controls": []},
+  {"id": 4, "name": "PAD", "role": "pad", "channel": 2, "program": 89, "engine": "", "locked": false, "muted": false, "solo": false,
+   "notes": [
+    [140, 0, 3840, 60, 50, 0, false, ""],
+    [141, 3840, 3840, 64, 50, 0, false, ""]
+   ],
+   "controls": []}
+ ],
+ "metadata": {}
+}

@@ -491,7 +491,7 @@ Findings without an answer type:
 - Red-team answers (44 items): a 2, b 21, c 21, d 0; no answer_type 0
 - Review-response answers (8 items): a 0, b 3, c 5, d 0; no answer_type 0
 - Claim-level CL- items (0): a 0, b 0, c 0, d 0; no answer_type 0
-- wording_log entries: 30
+- wording_log entries: 31
 
 | Level | Scope | Work | Stance | review_status | Reviewed by |
 |---|---|---|---|---|---|
