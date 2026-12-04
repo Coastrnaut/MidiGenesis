@@ -45,7 +45,8 @@ of real models passed through them (X8). No experiment calls a language model: X
 Qwen model wrote earlier, so it tests what the substrate does with model output, not the models.
 
 **Thesis.** On one machine and the pinned build, MidiGenesis's deterministic substrate makes the realisation of
-recorded LLM-written plans reproducible: all 183 plans that an earlier build had accepted from Claude and Qwen (of 229
+recorded LLM-written plans reproducible in the narrow sense of repeatable (same machine, same build, same inputs;
+repeatability in ACM's terms, not reproduction by others): all 183 plans that an earlier build had accepted from Claude and Qwen (of 229
 recorded cells, after up to two validator-guided repair turns) remained valid, realised byte-identically on rerun and
 identically to the output recorded on the earlier build, and survived decompilation and recompilation except for 8
 same-pitch overlapping notes. Separately, as a description of what the models wrote rather than of the substrate, the
@@ -747,8 +748,22 @@ Source, scripts, briefs, both analysis plans, the deviations file, the manifest 
 repository ([URL withheld for review]) at pinned commit `6e97dd06`, under the MIT licence; executables are identified
 in Section 4.2, and run outputs, stored outside version control, by the hashes in `artifact-manifest.json`. X8's 187
 inputs are hashed in `exp/x8-results.json`; `x8_run.py` and `x8_analyze.py` regenerate its results, which an
-independent verification reproduced byte for byte. Every deterministic result (X1, X4, X5 and X8 measures 1-4) is a
-count the scripts recompute; the model step is not reproducible. The release tag is on hold.
+independent verification (a separate agent session) reproduced byte for byte. Every deterministic result (X1, X4, X5
+and X8 measures 1-4) is a count the scripts recompute; the model step is not reproducible. Outside readers cannot yet
+re-execute the study: run outputs are outside version control and the release tag is on hold, so the claim rests on
+same-machine repeatability. Continuous-integration (Visual Studio 2022) and local (Visual Studio 2026) builds pass the
+same pinned-hash tests, weak evidence across two compilers on one operating system (deviation 18).
+
+## Ethical considerations
+
+MidiGenesis is meant for people who write music and want a model to draft or revise a symbolic plan that they then
+edit; it is offline by default, sends nothing until the person consents, and keeps the person's edits and locks
+authoritative over model proposals (Section 3.6). Three effects lie outside what we tested. First, a studio that
+drafts whole songs and albums can substitute for paid arranging and composing work as well as assist it; we measured
+neither. Second, exported MIDI and MusicXML carry no mark that a model took part, so labelling AI involvement for
+listeners and collaborators is left to the person; the project record keeps it. Third, model-written motifs can carry
+melodies from the models' training data (Section 9). The genre profiles and metrics encode Western tonal idioms
+(Section 8), so defaults and metric guards can steer revisions toward them. We ran no study with people.
 
 ## Statement on AI assistance
 
