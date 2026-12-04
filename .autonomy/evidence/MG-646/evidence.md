@@ -16,3 +16,12 @@ Revision tested: `c1807be508533c7d282f1ad82848e38e60c2cd4c` (feat/mg-646-metric-
 Generated evidence file: docs/lab/engineering/rounds/round6/metric-validity.md sha256 6b3ae0fc8ef128b5d059c84645145c902adacc01facef9ea8b0fc32f2912e546
 (as written, LF). Registry export docs/metrics/metric-registry.json regenerated with `mg_core_tests metric_tool write-docs docs/metrics`
 (`core.metric_baseline` passes). No credentials, keys or personal paths in these logs.
+
+## Final run after merging main 06411907 (revision `96542e311887ae767af62f9d47f5c970338804a4`)
+
+Re-configured (`cmake --preset windows-msvc`, main changed tests/CMakeLists.txt), Release build exit 0.
+
+| step | command | exit | log | sha256 |
+|---|---|---|---|---|
+| named tests | `ctest --preset windows-msvc-release -R "^(core\.r6_metric_validity\|governance\.r6_metric_validity_table)$"` | 0, 2/2 | named-tests-final.log | 3210f2ddb1ea752bd8b9e7d6003edf9ff4e0e2638696a7e5e447a4035110431d |
+| full Release suite | `ctest --preset windows-msvc-release -j 8` (below-normal) | 0, 1206/1206 | full-release-final.log | 97978529e1e039c1784062b80a66be989104c3a6c6f19decc56b54ff5673460d |
