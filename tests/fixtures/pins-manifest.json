@@ -165,6 +165,21 @@
       "glob": "tests/fixtures/r6/holdout/sealed.sha256",
       "class": "determinism",
       "why": "MG-649 sealed holdout: SHA-256 of every sealed brief, target and song (files under out/r6-holdout); a sealed value never changes in place"
+    },
+    {
+      "glob": "tests/core_standalone/r6_energy_response_check.cpp",
+      "class": "determinism",
+      "why": "MG-653: pre-feature drum engine fingerprints at the default energy 0.7 (fixed song, seed 7); must stay byte-exact"
+    },
+    {
+      "glob": "tests/fixtures/r6/manifest.json",
+      "class": "input",
+      "why": "MG-659: per-file content hashes of the Round 6 fixture set (input file integrity)"
+    },
+    {
+      "glob": "tests/fixtures/r6_export/planted.mgproj",
+      "class": "input",
+      "why": "MG-648: project header contentSha256 of the planted fixture body (input file integrity)"
     }
   ],
   "files": [
