@@ -67,7 +67,7 @@ def render(export: dict) -> str:
         "(the registry export, kept equal to `src/analysis/metric_registry.cpp` by `core.metric_baseline`). "
         "Do not edit by hand; `governance.r6_metric_validity_table` fails when this file is stale (MG-646, R6-006).",
         "",
-        f"Every metric is a {INTERPRETATION}: a metric value is an explained estimate of a measurable property, "
+        f"Every card reads `{INTERPRETATION}`: a metric value is an explained estimate of a measurable property, "
         "never a measure of musical taste or quality. `checked` = a passed check stated in docs/lab/paper (cited in the "
         "reference); `literature-only` = construct backed only by cited literature; `unchecked` = no validity check "
         "recorded (no status is invented).",
