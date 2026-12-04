@@ -139,9 +139,10 @@ plus a minimal ledger) to prove it accepts the new manifest and its checks equal
 - `compare_manifests.cmake`: compares two manifests (flattened key sequence read from the text in file order, step
   names, exit codes, logs; log hashes compared when `STRICT_LOGS`; each log re-hashed against its manifest). Used by
   the test and by the lead's shadow-gate comparison.
-- `manifest_equal_test.cmake` (`governance.r6_gate_workflow_manifest_equal`): new probe manifest vs the golden
-  fixture `fixtures/run-gates-ps1-probe-manifest.json` captured from run-gates.ps1 (provenance in
-  `fixtures/README.md`); default-step command strings vs those of the recorded gate manifest; negative cases: a
+- `manifest_equal_test.cmake` (`governance.r6_gate_workflow_manifest_equal`): shape (key order, steps reduced to
+  one marker) of a new worktree-mode probe manifest vs the golden fixture `fixtures/run-gates-ps1-gate-manifest.json`,
+  a byte copy of a real run-gates.ps1 batch-gate manifest (MG-663; provenance in `fixtures/README.md`); two new runs of
+  the same probe steps compared strictly (log hashes and commands included); default-step command strings vs those of the recorded gate manifest; negative cases: a
   reordered key, a missing key and a tampered log are each detected.
 - `resume_test.cmake` (`governance.r6_gate_workflow_resume`): private git repository with copies of
   CMakeLists.txt's driver head, CMakePresets.json and gate.cmake; interrupted run resumed (step action only for the
