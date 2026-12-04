@@ -10,11 +10,11 @@ specs or MG ids are touched (FR-010).
 
 ## Phase 1: Setup
 
-- [ ] T001 Create `docs/lab/eng-support/` deliverable stubs and record the tree commit read (research/paper HEAD) at the top of each theme file per contracts/opportunity-entry.md: `docs/lab/eng-support/opportunities-a.md`, `-b.md`, `-c.md`, `-d.md`
+- [x] T001 Create `docs/lab/eng-support/` deliverable stubs and record the tree commit read (research/paper HEAD) at the top of each theme file per contracts/opportunity-entry.md: `docs/lab/eng-support/opportunities-a.md`, `-b.md`, `-c.md`, `-d.md`
 
 ## Phase 2: Foundational
 
-- [ ] T002 Write the standard-library checker `docs/lab/eng-support/tools/check_opportunities.py` (`python -I`, exit 0/1, prints counts): every `## OPP-NN` block has keys Theme, Novelty, Sources, Code gap, Change, Acceptance test, Size, Placement, Dedup, Constraints, Risks, From, Score; >= 2 source lines with distinct work keys and non-empty locators; every quote "< 15 words"; every `R6-NNN` exists in `docs/lab/round6/ledger-proposal.json`; every backticked `path:line` exists with at least that many lines; Size L lists parts; >= 12 entries whose placement is not `strengthens`; handoff section has exactly 8 `Task:` lines. Also accepts a theme file (`--theme`) and checks >= 4 `## X-NN` candidates with the same keys minus From/Score
+- [x] T002 Write the standard-library checker `docs/lab/eng-support/tools/check_opportunities.py` (`python -I`, exit 0/1, prints counts): every `## OPP-NN` block has keys Theme, Novelty, Sources, Code gap, Change, Acceptance test, Size, Placement, Dedup, Constraints, Risks, From, Score; >= 2 source lines with distinct work keys and non-empty locators; every quote "< 15 words"; every `R6-NNN` exists in `docs/lab/round6/ledger-proposal.json`; every backticked `path:line` exists with at least that many lines; Size L lists parts; >= 12 entries whose placement is not `strengthens`; handoff section has exactly 8 `Task:` lines. Also accepts a theme file (`--theme`) and checks >= 4 `## X-NN` candidates with the same keys minus From/Score
 
 ## Phase 3: User Story 1 - Ranked list of new, evidence-backed directions (P1)
 
