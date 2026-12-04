@@ -1,0 +1,510 @@
+// MG-662 (R6-061) Qt-free checks of the studio command family core (mg_studio_cli), run in every preset including the
+// core-only one. Usage:
+//   r6_studio_core_check envelope    <schema.json> <fixture-song> <scratch-dir>
+//   r6_studio_core_check exit_codes  <fixture-song> <scratch-dir>
+//   r6_studio_core_check dry_run     <fixture-song> <scratch-dir>
+//   r6_studio_core_check core_host   <fixture-song> <scratch-dir>
+//   r6_studio_core_check exit_table  <docs/cli/studio-cli.md>
+// Prints "r6_studio_core_check: OK <mode>" on success.
+#include "mg_test_main.h"
+
+#include <cctype>
+#include <cstdio>
+#include <filesystem>
+#include <fstream>
+#include <map>
+#include <set>
+#include <sstream>
+#include <string>
+#include <vector>
+
+#include "midigenesis/core/json.h"
+#include "midigenesis/core/project.h"
+#include "midigenesis/midi/smf.h"
+#include "studio_core.h"
+
+#define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s (%s:%d)\n", #x, __FILE__, __LINE__); return 1; } } while (0)
+#define CHECK_MSG(x, msg) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s [%s] (%s:%d)\n", #x, std::string(msg).c_str(), __FILE__, __LINE__); return 1; } } while (0)
+
+namespace fs = std::filesystem;
+using mg::Json;
+namespace st = mg::studio;
+
+namespace {
+
+std::string readFile(const fs::path& p) {
+    std::ifstream in(p, std::ios::binary);
+    std::ostringstream ss;
+    ss << in.rdbuf();
+    return ss.str();
+}
+
+struct RunOut {
+    int code = -1;
+    std::string out, err;
+    Json env;
+    bool parsed = false;
+};
+
+RunOut runStudio(std::vector<std::string> args, const st::Host& host, const st::Registry& reg = st::builtinRegistry(),
+                 const std::string& stdinText = {}) {
+    std::ostringstream out, err;
+    std::istringstream in(stdinText);
+    RunOut r;
+    r.code = st::run(args, host, out, err, in, reg);
+    r.out = out.str();
+    r.err = err.str();
+    auto j = Json::parse(r.out);
+    if (j.ok()) {
+        r.env = j.value();
+        r.parsed = true;
+    }
+    return r;
+}
+
+st::Host memoryHost() {
+    st::Host h;
+    h.program = "r6_studio_core_check";
+    return h;
+}
+
+// Minimal JSON-schema validator for the keywords docs/cli/schema/studio-envelope.schema.json uses.
+bool typeMatches(const Json& v, const std::string& t) {
+    if (t == "object") return v.isObject();
+    if (t == "array") return v.isArray();
+    if (t == "string") return v.isString();
+    if (t == "boolean") return v.isBool();
+    if (t == "null") return v.isNull();
+    if (t == "integer") return v.isInt();
+    if (t == "number") return v.isNumber();
+    return false;
+}
+
+bool validate(const Json& v, const Json& schema, const std::string& at, std::string& why) {
+    if (schema.contains("const") && !(v == schema["const"])) {
+        why = at + ": const mismatch";
+        return false;
+    }
+    if (schema.contains("type")) {
+        bool any = false;
+        if (schema["type"].isString()) any = typeMatches(v, schema["type"].asString());
+        else
+            for (const auto& t : schema["type"].asArray()) any = any || typeMatches(v, t.asString());
+        if (!any) {
+            why = at + ": wrong type";
+            return false;
+        }
+    }
+    if (schema.contains("enum")) {
+        bool any = false;
+        for (const auto& e : schema["enum"].asArray()) any = any || v == e;
+        if (!any) {
+            why = at + ": not in enum";
+            return false;
+        }
+    }
+    if (v.isObject()) {
+        if (schema.contains("required"))
+            for (const auto& k : schema["required"].asArray())
+                if (!v.contains(k.asString())) {
+                    why = at + ": missing " + k.asString();
+                    return false;
+                }
+        const Json& props = schema["properties"];
+        for (const auto& [k, sub] : v.asObject()) {
+            if (props.isObject() && props.contains(k)) {
+                if (!validate(sub, props[k], at + "." + k, why)) return false;
+            } else if (schema.contains("additionalProperties") && schema["additionalProperties"].isBool() &&
+                       !schema["additionalProperties"].asBool()) {
+                why = at + ": unexpected key " + k;
+                return false;
+            }
+        }
+    }
+    if (v.isArray() && schema.contains("items"))
+        for (std::size_t i = 0; i < v.size(); ++i)
+            if (!validate(v.asArray()[i], schema["items"], at + "[" + std::to_string(i) + "]", why)) return false;
+    return true;
+}
+
+// Schema plus the ok/result/error exclusivity the schema subset cannot express.
+bool validEnvelope(const RunOut& r, const Json& schema, std::string& why) {
+    if (!r.parsed) {
+        why = "stdout is not one JSON document: " + r.out;
+        return false;
+    }
+    if (r.out.empty() || r.out.back() != '\n' || r.out.find("\n}\n") + 3 != r.out.size()) {
+        why = "stdout must hold exactly one document and one trailing newline";
+        return false;
+    }
+    if (!validate(r.env, schema, "$", why)) return false;
+    const bool ok = r.env["ok"].asBool();
+    if (ok != r.env.contains("result") || ok == r.env.contains("error")) {
+        why = "ok must come with result and without error (and the reverse)";
+        return false;
+    }
+    return true;
+}
+
+int modeEnvelope(const fs::path& schemaPath, const std::string& song, const fs::path& scratch) {
+    auto schema = Json::parse(readFile(schemaPath));
+    CHECK(schema.ok());
+    const st::Host host = memoryHost();
+    std::string why;
+    // ok
+    auto info = runStudio({"studio", "info", "--input", song, "--json", "--clock", "2026-01-01T00:00:00Z", "--seed", "7"}, host);
+    CHECK_MSG(info.code == 0, info.err + info.out);
+    CHECK_MSG(validEnvelope(info, schema.value(), why), why);
+    CHECK(info.env["ok"].asBool() && info.env["command"].asString() == "info");
+    CHECK(info.env["revision"].isString() && info.env["content_hash"].isString());
+    CHECK(info.env["result"]["head"]["branch"].asString() == "main");
+    CHECK(info.err.empty());  // diagnostics only on stderr; nothing to say here
+    auto snap = runStudio({"studio", "snapshot", "--input", song, "--json"}, host);
+    CHECK_MSG(snap.code == 0, snap.err);
+    CHECK_MSG(validEnvelope(snap, schema.value(), why), why);
+    CHECK(snap.env["result"]["notes"].asInt() > 0);
+    // unknown command -> usage 2
+    auto unknown = runStudio({"studio", "nope", "--input", song, "--json"}, host);
+    CHECK(unknown.code == 2);
+    CHECK_MSG(validEnvelope(unknown, schema.value(), why), why);
+    CHECK(unknown.env["error"]["code"].asString() == "studio.usage.unknown_command");
+    CHECK(unknown.env["command"].isNull() && unknown.env["revision"].isNull());
+    CHECK(unknown.err.find("studio.usage.unknown_command") != std::string::npos);
+    // malformed request -> parse 4
+    auto bad = runStudio({"studio", "--request", "-", "--input", song, "--json"}, host, st::builtinRegistry(), "{not json");
+    CHECK(bad.code == 4);
+    CHECK_MSG(validEnvelope(bad, schema.value(), why), why);
+    CHECK(bad.env["error"]["code"].asString() == "studio.parse.json");
+    // wrong schema -> 4
+    auto wrong = runStudio({"studio", "--request", "-", "--input", song, "--json"}, host, st::builtinRegistry(),
+                           R"({"schema":"mg.studio.cli/9","command":"info"})");
+    CHECK(wrong.code == 4 && wrong.env["error"]["code"].asString() == "studio.parse.schema");
+    // non-object params -> 4
+    auto params = runStudio({"studio", "--request", "-", "--input", song, "--json"}, host, st::builtinRegistry(),
+                            R"({"command":"info","params":[1]})");
+    CHECK(params.code == 4 && params.env["error"]["code"].asString() == "studio.parse.params");
+    CHECK_MSG(validEnvelope(params, schema.value(), why), why);
+    // a valid request document on stdin
+    auto req = runStudio({"studio", "--request", "-", "--input", song, "--json"}, host, st::builtinRegistry(),
+                         R"({"schema":"mg.studio.cli/1","command":"do","params":{"command":"branch.list"}})");
+    CHECK_MSG(req.code == 0, req.err + req.out);
+    CHECK_MSG(validEnvelope(req, schema.value(), why), why);
+    CHECK(req.env["result"]["branches"].isArray());
+    // request command words mismatch -> 2
+    auto mismatch = runStudio({"studio", "snapshot", "--request", "-", "--input", song, "--json"}, host, st::builtinRegistry(),
+                              R"({"command":"info"})");
+    CHECK(mismatch.code == 2 && mismatch.env["error"]["code"].asString() == "studio.usage.request_mismatch");
+    // a request larger than 1 MiB -> 4, nothing executed
+    std::string big = R"({"command":"info","params":{"pad":")" + std::string(st::kMaxRequestBytes, 'x') + "\"}}";
+    auto large = runStudio({"studio", "--request", "-", "--input", song, "--json"}, host, st::builtinRegistry(), big);
+    CHECK(large.code == 4 && large.env["error"]["code"].asString() == "ws.command.size");
+    (void)scratch;
+    std::printf("r6_studio_core_check: OK envelope\n");
+    return 0;
+}
+
+int modeExitCodes(const std::string& song, const fs::path& scratch) {
+    // The built-in registry validates.
+    CHECK(st::builtinRegistry().validate().ok());
+    // A row declaring a code outside the table fails registration.
+    {
+        st::Registry r;
+        st::addBuiltinCommands(r);
+        r.add({"lab bad", "declares 11", nullptr, false, {0, 1, 2, 11}, [](st::Invocation&) { return mg::Result<Json>(Json::object()); }});
+        auto v = r.validate();
+        CHECK(!v.ok() && v.error().code == "studio.registry.exit_code");
+        // ... and run() refuses to execute anything with an invalid table (internal error, exit 1).
+        std::ostringstream o, e;
+        std::istringstream in;
+        CHECK(st::run({"studio", "info", "--input", song, "--json"}, memoryHost(), o, e, in, r) == 1);
+    }
+    {
+        st::Registry r;
+        r.add({"lab nozero", "misses 1", nullptr, false, {0, 2}, [](st::Invocation&) { return mg::Result<Json>(Json::object()); }});
+        CHECK(r.validate().error().code == "studio.registry.exit_code");
+        st::Registry d;
+        d.add({"x", "", nullptr, false, {0, 1, 2}, [](st::Invocation&) { return mg::Result<Json>(Json::object()); }});
+        d.add({"x", "", nullptr, false, {0, 1, 2}, [](st::Invocation&) { return mg::Result<Json>(Json::object()); }});
+        CHECK(d.validate().error().code == "studio.registry.name");
+    }
+    // Every documented studio error code maps to its documented exit code (families tested with a member).
+    for (const auto& row : st::studioErrorCodes()) {
+        std::string code(row.code);
+        if (code.size() > 2 && code.substr(code.size() - 2) == ".*") code = code.substr(0, code.size() - 1) + "example";
+        CHECK_MSG(st::exitCodeFor(code) == row.exit, code);
+        CHECK(st::inExitTable(row.exit));
+    }
+    // Workspace codes keep the numbers midigenesis_ws always gave them (golden list).
+    const std::map<std::string, int> golden = {
+        {"ws.service.stale", 7}, {"ws.cli.in_use", 7}, {"ws.store.busy", 7},     {"ws.import.not_empty", 7}, {"ws.cli.usage", 2},
+        {"ws.service.branch", 2}, {"ws.command.parse", 4}, {"ws.command.size", 4}, {"ws.blob.hash", 5},     {"ws.envelope.x", 5},
+        {"ws.cli.export", 6},     {"ws.import.format", 2}, {"ws.import.plan", 5},  {"ws.health.low_space", 7}, {"ws.album.parse", 4},
+        {"ws.album.export.io", 6}, {"ws.album.stale", 7},  {"ws.album.other", 5},  {"ws.store.open", 3},     {"ws.cli.not_found", 3},
+        {"anything.else", 3}};
+    for (const auto& [code, exit] : golden) CHECK_MSG(st::exitCodeFor(code) == exit, code);
+    // Total mapping: any string maps into the table.
+    for (const char* c : {"", "studio.", "studio.unknown", "x", "ws.", "provider.http", "studio.provider.timeout", "studio.consent.missing"})
+        CHECK_MSG(st::inExitTable(st::exitCodeFor(c)), c);
+    // A throwing handler is an internal error (1), never a verdict.
+    {
+        st::Registry r;
+        st::addBuiltinCommands(r);
+        r.add({"lab boom", "throws", nullptr, false, {0, 1, 2}, [](st::Invocation&) -> mg::Result<Json> { throw std::runtime_error("boom"); }});
+        auto x = runStudio({"studio", "lab", "boom", "--input", song, "--json"}, memoryHost(), r);
+        CHECK(x.code == 1 && x.env["error"]["code"].asString() == "studio.internal");
+        // A verdict-bearing check that ran exits 0 and reports result.outcome.
+        r.add({"lab verdict", "diverges", nullptr, false, {0, 1, 2}, [](st::Invocation&) {
+                   Json j = Json::object();
+                   j["outcome"] = "diverged";
+                   return mg::Result<Json>(j);
+               }});
+        auto v = runStudio({"studio", "lab", "verdict", "--input", song, "--json"}, memoryHost(), r);
+        CHECK(v.code == 0 && v.env["result"]["outcome"].asString() == "diverged");
+    }
+    // Observed exits of the built-in commands lie within their declarations.
+    const fs::path existing = scratch / "exists.mid";
+    std::ofstream(existing, std::ios::binary) << "x";
+    struct Case {
+        std::vector<std::string> args;
+        std::string command;
+        int expect;
+    };
+    const std::vector<Case> cases = {
+        {{"studio", "info", "--input", song}, "info", 0},
+        {{"studio", "info", "--input", (scratch / "missing.mgl").string()}, "info", 3},
+        {{"studio", "info", "--input", song, "--branch", "nope"}, "info", 2},
+        {{"studio", "info", "--input", song, "--base-revision", "rev_0"}, "info", 7},
+        {{"studio", "info", "--input", song, "--clock", "yesterday"}, "info", 2},
+        {{"studio", "snapshot", "--input", song, "--out", existing.string()}, "snapshot", 7},
+        {{"studio", "snapshot", "--input", song, "--out", (scratch / "x.txt").string()}, "snapshot", 2},
+        {{"studio", "snapshot", "--input", song, "--out", (scratch / "no" / "dir.mid").string()}, "snapshot", 3},
+        {{"studio", "do", "branch.list", "--input", song}, "do", 0},
+        {{"studio", "do", "nope.cmd", "--input", song}, "do", 4},
+        {{"studio", "do", "branch.create", "--input", song, "--params", R"({"name":"a","kind":"bogus","from":"main"})"}, "do", 4},
+    };
+    for (const auto& c : cases) {
+        auto args = c.args;
+        args.push_back("--json");
+        auto r = runStudio(args, memoryHost());
+        CHECK_MSG(r.code == c.expect, c.args[1] + " expected " + std::to_string(c.expect) + " got " + std::to_string(r.code) + ": " + r.err);
+        const auto* row = st::builtinRegistry().find(c.command);
+        CHECK(row != nullptr);
+        bool declared = false;
+        for (int d : row->exitCodes) declared = declared || d == r.code;
+        CHECK_MSG(declared, c.command + " exit " + std::to_string(r.code) + " not declared");
+    }
+    std::printf("r6_studio_core_check: OK exit_codes\n");
+    return 0;
+}
+
+int modeDryRun(const std::string& song, const fs::path& scratch) {
+    const std::string before = readFile(song);
+    const st::Host host = memoryHost();
+    // A write command: the dry run reports the proposed result, persists nothing, same exit code as the real run.
+    const std::vector<std::string> create = {"studio", "do", "branch.create", "--input", song, "--json", "--clock", "2026-01-01T00:00:00Z",
+                                             "--seed", "3", "--params", R"({"name":"try","kind":"draft","from":"main"})"};
+    auto dryArgs = create;
+    dryArgs.push_back("--dry-run");
+    auto dry = runStudio(dryArgs, host);
+    auto real = runStudio(create, host);
+    CHECK_MSG(dry.code == 0 && real.code == 0, dry.err + real.err);
+    CHECK(dry.env["dry_run"].asBool() && !real.env["dry_run"].asBool());
+    CHECK(dry.env["result"]["name"].asString() == "try");
+    CHECK(dry.env["result"] == real.env["result"]);
+    CHECK(dry.env["content_hash"] == real.env["content_hash"]);
+    CHECK(readFile(song) == before);  // the input is only read
+    // An output file: the dry run writes nothing and says so; the real run writes it.
+    const fs::path out = scratch / "dry.mid";
+    std::error_code ec;
+    fs::remove(out, ec);
+    auto d2 = runStudio({"studio", "snapshot", "--input", song, "--out", out.string(), "--json", "--dry-run"}, host);
+    CHECK_MSG(d2.code == 0, d2.err);
+    CHECK(!fs::exists(out));
+    CHECK(d2.env["result"]["output"]["written"].asBool() == false);
+    auto r2 = runStudio({"studio", "snapshot", "--input", song, "--out", out.string(), "--json"}, host);
+    CHECK(r2.code == 0 && fs::exists(out));
+    CHECK(r2.env["result"]["output"]["written"].asBool());
+    CHECK(r2.env["result"]["output"]["sha256"] == d2.env["result"]["output"]["sha256"]);
+    // Refusals give the same exit code in a dry run (existing output 7, unknown workspace command 4).
+    const std::string outBytes = readFile(out);
+    auto d3 = runStudio({"studio", "snapshot", "--input", song, "--out", out.string(), "--json", "--dry-run"}, host);
+    auto r3 = runStudio({"studio", "snapshot", "--input", song, "--out", out.string(), "--json"}, host);
+    CHECK(d3.code == 7 && r3.code == 7 && d3.env["error"]["code"].asString() == "studio.output.exists");
+    CHECK(readFile(out) == outBytes);
+    auto d4 = runStudio({"studio", "do", "no.such", "--input", song, "--json", "--dry-run"}, host);
+    auto r4 = runStudio({"studio", "do", "no.such", "--input", song, "--json"}, host);
+    CHECK(d4.code == 4 && r4.code == 4);
+    // The host contract: a project opener is told about dry runs and writes, and its scratch store is what runs.
+    {
+        struct Seen {
+            bool called = false, write = false, dry = false;
+        };
+        auto seen = std::make_shared<Seen>();
+        st::Host h;
+        h.program = "test";
+        h.openProject = [seen](const std::string&, bool write, bool dryRun) -> mg::Result<st::ProjectAccess> {
+            seen->called = true;
+            seen->write = write;
+            seen->dry = dryRun;
+            auto store = std::make_shared<mg::ws::MemoryWorkspaceStore>();
+            auto svc = mg::ws::WorkspaceService::create(*store, "scratch copy");
+            if (!svc.ok()) return svc.error();
+            st::ProjectAccess a;
+            a.store = store;
+            return a;
+        };
+        auto r = runStudio({"studio", "do", "branch.create", "--project", (scratch / "proj").string(), "--json", "--dry-run", "--params",
+                            R"({"name":"try","kind":"draft","from":"main"})"},
+                           h);
+        CHECK_MSG(r.code == 0, r.err);
+        CHECK(seen->called && seen->write && seen->dry);
+        auto ro = runStudio({"studio", "info", "--project", (scratch / "proj").string(), "--json"}, h);
+        CHECK(ro.code == 0 && !seen->write && !seen->dry);
+    }
+    std::printf("r6_studio_core_check: OK dry_run\n");
+    return 0;
+}
+
+int modeCoreHost(const std::string& song, const fs::path& scratch) {
+    const st::Host host = memoryHost();  // no project opener: the Qt-free host
+    auto p = runStudio({"studio", "info", "--project", (scratch / "proj").string(), "--json"}, host);
+    CHECK(p.code == 7 && p.env["error"]["code"].asString() == "studio.host.no_persistent_store");
+    // A row that needs the persistent store is refused with 7 even with --input.
+    st::Registry r;
+    st::addBuiltinCommands(r);
+    r.add({"lab persist", "needs the store", nullptr, true, {0, 1, 2, 7}, [](st::Invocation&) { return mg::Result<Json>(Json::object()); }});
+    auto q = runStudio({"studio", "lab", "persist", "--input", song, "--json"}, host, r);
+    CHECK(q.code == 7 && q.env["error"]["code"].asString() == "studio.host.no_persistent_store");
+    // Realise in memory: a parseable SMF with the reported hash.
+    const fs::path out = scratch / "core_host.mid";
+    std::error_code ec;
+    fs::remove(out, ec);
+    auto s = runStudio({"studio", "snapshot", "--input", song, "--out", out.string(), "--json"}, host);
+    CHECK_MSG(s.code == 0, s.err);
+    const std::string bytes = readFile(out);
+    CHECK(mg::sha256Hex(bytes) == s.env["result"]["output"]["sha256"].asString());
+    auto smf = mg::midi::readSmf(std::vector<std::uint8_t>(bytes.begin(), bytes.end()));
+    CHECK(smf.ok());
+    // No song, or both sources: usage.
+    CHECK(runStudio({"studio", "info", "--json"}, host).code == 2);
+    std::printf("r6_studio_core_check: OK core_host\n");
+    return 0;
+}
+
+std::vector<std::string> cells(const std::string& line) {
+    std::vector<std::string> out;
+    std::string cur;
+    for (std::size_t i = 1; i < line.size(); ++i) {
+        if (line[i] == '|') {
+            std::size_t a = cur.find_first_not_of(' '), b = cur.find_last_not_of(' ');
+            out.push_back(a == std::string::npos ? std::string() : cur.substr(a, b - a + 1));
+            cur.clear();
+        } else {
+            cur += line[i];
+        }
+    }
+    return out;
+}
+
+int modeExitTable(const fs::path& doc) {
+    std::istringstream in(readFile(doc));
+    std::string line, section;
+    // code -> (key, flags per binary)
+    struct DocRow {
+        std::string key;
+        bool legacy, ws, studio;
+    };
+    std::map<int, DocRow> rows;
+    std::map<std::string, int> errorRows;
+    while (std::getline(in, line)) {
+        if (!line.empty() && line.back() == '\r') line.pop_back();
+        if (line.rfind("## ", 0) == 0) section = line.substr(3);
+        if (line.rfind("|", 0) != 0) continue;
+        auto c = cells(line);
+        if (section == "Exit codes" && c.size() == 6 && !c[0].empty() && std::isdigit(static_cast<unsigned char>(c[0][0]))) {
+            rows[std::stoi(c[0])] = DocRow{c[1], c[2] == "yes", c[3] == "yes", c[4] == "yes"};
+        }
+        if (section == "Error codes" && c.size() == 2 && c[0].rfind("studio.", 0) == 0) errorRows[c[0]] = std::stoi(c[1]);
+    }
+    CHECK_MSG(!rows.empty(), "no exit-code table in " + doc.string());
+    // Each code table equals the doc's column, key for key.
+    auto compare = [&](const std::vector<st::ExitRow>& table, int column, const char* name) -> bool {
+        std::set<int> codes;
+        for (const auto& r : table) {
+            codes.insert(r.code);
+            auto it = rows.find(r.code);
+            if (it == rows.end() || it->second.key != r.key) {
+                std::fprintf(stderr, "%s: code %d key '%s' differs from the documented table\n", name, r.code, std::string(r.key).c_str());
+                return false;
+            }
+            const bool flag = column == 0 ? it->second.legacy : column == 1 ? it->second.ws : it->second.studio;
+            if (!flag) {
+                std::fprintf(stderr, "%s: code %d is used but not marked yes in the documented table\n", name, r.code);
+                return false;
+            }
+        }
+        for (const auto& [code, row] : rows) {
+            const bool flag = column == 0 ? row.legacy : column == 1 ? row.ws : row.studio;
+            if (flag && !codes.count(code)) {
+                std::fprintf(stderr, "%s: documented code %d is not in the code table\n", name, code);
+                return false;
+            }
+        }
+        return true;
+    };
+    CHECK(compare(st::legacyExitTable(), 0, "midigenesis"));
+    CHECK(compare(st::workspaceExitTable(), 1, "midigenesis_ws"));
+    CHECK(compare(st::exitTable(), 2, "studio"));
+    // No number carries two meanings across the binaries.
+    std::map<int, std::string> meaning;
+    for (const auto* t : {&st::legacyExitTable(), &st::workspaceExitTable(), &st::exitTable()})
+        for (const auto& r : *t) {
+            auto [it, inserted] = meaning.emplace(r.code, std::string(r.key));
+            CHECK_MSG(inserted || it->second == r.key, "exit code " + std::to_string(r.code) + " has two meanings");
+        }
+    // Negative control: a conflicting table is detected by the same rule.
+    {
+        std::vector<st::ExitRow> conflicting = st::legacyExitTable();
+        conflicting.back().key = "generation";
+        bool conflict = false;
+        for (const auto& r : conflicting)
+            if (meaning.count(r.code) && meaning[r.code] != r.key) conflict = true;
+        CHECK(conflict);
+    }
+    // Every documented studio error code maps to its documented exit; every code-side row is documented.
+    CHECK(errorRows.size() == st::studioErrorCodes().size());
+    for (const auto& row : st::studioErrorCodes()) {
+        auto it = errorRows.find(std::string(row.code));
+        CHECK_MSG(it != errorRows.end() && it->second == row.exit, std::string(row.code));
+    }
+    std::printf("r6_studio_core_check: OK exit_table\n");
+    return 0;
+}
+
+}  // namespace
+
+MG_TEST_MAIN_ARGS(r6_studio_core_check, int argc, char** argv) {
+    if (argc < 3) {
+        std::fprintf(stderr, "usage: r6_studio_core_check MODE ARGS...\n");
+        return 2;
+    }
+    const std::string mode = argv[1];
+    try {
+        if (mode == "exit_table") return modeExitTable(argv[2]);
+        if (mode == "envelope" && argc == 5) {
+            fs::create_directories(argv[4]);
+            return modeEnvelope(argv[2], argv[3], argv[4]);
+        }
+        if (argc == 4) {
+            fs::create_directories(argv[3]);
+            if (mode == "exit_codes") return modeExitCodes(argv[2], argv[3]);
+            if (mode == "dry_run") return modeDryRun(argv[2], argv[3]);
+            if (mode == "core_host") return modeCoreHost(argv[2], argv[3]);
+        }
+    } catch (const std::exception& e) {
+        std::fprintf(stderr, "exception: %s\n", e.what());
+        return 1;
+    }
+    std::fprintf(stderr, "unknown mode or arguments\n");
+    return 2;
+}
