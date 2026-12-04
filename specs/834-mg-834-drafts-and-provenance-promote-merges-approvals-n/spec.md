@@ -10,6 +10,13 @@
 
 Source findings: RP-178 bug audit, area 5 (F5-07 promote replaces main, F5-08 approval provenance, F5-09 compose rounds never run).
 
+## Clarifications
+
+### Session 2026-12-04
+
+- Q: Does autonomous mode change? → A: Unchanged: it still works on a draft branch and needs explicit promotion by the person.
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound connections, 0 USD.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Promoting a draft keeps my later main edits (Priority: P1)
