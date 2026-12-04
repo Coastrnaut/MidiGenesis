@@ -289,6 +289,8 @@ int exportOne(const Composition& c, const gen::ComposeRequest* req, const std::s
     std::cout << "bundle " << b.value().directory << " files=" << b.value().files.size() << "\n";
     // MusicXML fidelity report (research mismatch item 10): what score.musicxml does not carry, also in quality_report.json.
     for (const auto& u : b.value().musicXmlUnsupported) std::cout << "musicxml_not_exported: " << u << "\n";
+    // SMF v2 same-key overlap rewrites in full_composition.mid (research mismatch item 10): listed, never silent.
+    for (const auto& r : b.value().midiRewritten) std::cout << "midi_rewritten: " << r << "\n";
     return 0;
 }
 

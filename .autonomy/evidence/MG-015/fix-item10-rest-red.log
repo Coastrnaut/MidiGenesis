@@ -1,0 +1,33 @@
+# Research mismatch item 10 (rest): SMF v2 overlap rewrite report - red phase (tests written before the implementation)
+# cmake --build --preset windows-msvc-release -j 8 (2026-12-03)
+tests\core_standalone\smf_overlap_report_check.cpp(26,11): error C2039: 'SmfExportReport': is not a member of 'mg::midi' 
+tests\core_standalone\smf_overlap_report_check.cpp(26,11): error C2065: 'SmfExportReport': undeclared identifier 
+tests\core_standalone\smf_overlap_report_check.cpp(26,27): error C2065: 'rep': undeclared identifier 
+tests\core_standalone\smf_overlap_report_check.cpp(26,27): error C2146: syntax error: missing ';' before identifier 'rep' 
+tests\core_standalone\smf_overlap_report_check.cpp(27,99): error C2065: 'rep': undeclared identifier 
+tests\core_standalone\smf_overlap_report_check.cpp(28,5): error C2678: binary '==': no operator found which takes a left-hand operand of type 'std::vector<uint8_t,std::allocator<uint8_t>>' (or there is no acceptable conversion) 
+tests\core_standalone\smf_overlap_report_check.cpp(29,5): error C2065: 'rep': undeclared identifier 
+tests\core_standalone\smf_overlap_report_check.cpp(30,5): error C2065: 'rep': undeclared identifier 
+tests\core_standalone\smf_overlap_report_check.cpp(31,5): error C2065: 'rep': undeclared identifier 
+tests\core_standalone\smf_overlap_report_check.cpp(32,5): error C2065: 'rep': undeclared identifier 
+tests\core_standalone\smf_overlap_report_check.cpp(33,5): error C2065: 'rep': undeclared identifier 
+tests\core_standalone\smf_overlap_report_check.cpp(39,11): error C2039: 'SmfExportReport': is not a member of 'mg::midi' 
+tests\core_standalone\smf_overlap_report_check.cpp(39,11): error C2065: 'SmfExportReport': undeclared identifier 
+tests\core_standalone\smf_overlap_report_check.cpp(39,27): error C2065: 'sr': undeclared identifier 
+tests\core_standalone\smf_overlap_report_check.cpp(39,27): error C2146: syntax error: missing ';' before identifier 'sr' 
+tests\core_standalone\smf_overlap_report_check.cpp(40,5): error C2065: 'sr': undeclared identifier 
+tests\core_standalone\smf_overlap_report_check.cpp(40,5): error C2678: binary '==': no operator found which takes a left-hand operand of type 'std::vector<uint8_t,std::allocator<uint8_t>>' (or there is no acceptable conversion) 
+tests\core_standalone\smf_overlap_report_check.cpp(41,5): error C2065: 'sr': undeclared identifier 
+tests\core_standalone\smf_overlap_report_check.cpp(42,76): error C2065: 'sr': undeclared identifier 
+tests\core_standalone\smf_overlap_report_check.cpp(47,11): error C2039: 'SmfExportReport': is not a member of 'mg::midi' 
+tests\core_standalone\smf_overlap_report_check.cpp(47,11): error C2065: 'SmfExportReport': undeclared identifier 
+tests\core_standalone\smf_overlap_report_check.cpp(47,27): error C2065: 'cr': undeclared identifier 
+tests\core_standalone\smf_overlap_report_check.cpp(47,27): error C2146: syntax error: missing ';' before identifier 'cr' 
+tests\core_standalone\smf_overlap_report_check.cpp(48,70): error C2065: 'cr': undeclared identifier 
+tests\core_standalone\smf_overlap_report_check.cpp(49,5): error C2065: 'cr': undeclared identifier 
+tests\unit\test_smf_export_v2.cpp(125,15): error C2039: 'SmfExportReport': is not a member of 'mg::midi' 
+tests\unit\test_smf_export_v2.cpp(125,15): error C2065: 'SmfExportReport': undeclared identifier 
+tests\unit\test_smf_export_v2.cpp(125,31): error C2065: 'rep': undeclared identifier 
+tests\unit\test_smf_export_v2.cpp(125,31): error C2146: syntax error: missing ';' before identifier 'rep' 
+tests\unit\test_smf_export_v2.cpp(126,73): error C2065: 'rep': undeclared identifier 
+EXIT 1 
