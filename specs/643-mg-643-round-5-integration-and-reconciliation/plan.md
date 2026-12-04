@@ -5,7 +5,7 @@
 
 ## Summary
 
-Close Round 5 (MG-612..MG-643) the way MG-610 closed Round 4: a Round 5 handoff (`docs/round5/handoff.md`), a Round 5
+Close Round 5 (MG-612..MG-643) the way MG-610 closed Round 4: a Round 5 handoff (`docs/lab/engineering/rounds/round5/handoff.md`), a Round 5
 summary with owner hands-on checks in the final reconciliation (`scripts/final_reconcile.py`), and a new offline
 checker (`scripts/round5_handoff_check.py`) that refuses pass claims the ledger does not hold. Ledger writes, the
 batch gate, the MG-642 real run and every record stay with the lead; this feature ends with the exact lead commands.
@@ -34,7 +34,7 @@ addresses; Round 1..4 reconciliation output unchanged
 | V. Test-first, evidence-backed | Pass: red-phase log of the new unit tests and checker self-test before implementation, stored in `.autonomy/evidence/MG-643/`. |
 | VI. Honest quality, no unsupported claims | Pass: the checker forbids pass claims the ledger lacks; the handoff makes no musical-quality claim; MG-642 results are not invented. |
 | VII. Provenance, privacy | Pass: no secrets, no profile paths, no e-mail addresses; checker enforces it. |
-| Workflow gates | Divergence: the predecessor MG-642 is not recorded; MG-643 is prepared before it (lead rule: predecessors never block). The native Debug/Release gate is the lead's single batch gate. |
+| Workflow gates | Divergence (resolved): MG-643 was prepared before its predecessor MG-642 was recorded (lead rule: predecessors never block); MG-642 is recorded pass since 2026-12-03. The native Debug/Release gate is the lead's single batch gate. |
 
 Post-design re-check: unchanged, no violations.
 
@@ -58,7 +58,7 @@ scripts/round5_handoff_check.py             # new checker with --self-test
 tests/scripts/test_final_reconcile_round5.py  # new unit tests (synthetic 643-ID repos)
 tests/round5_handoff.cmake                  # new CTest registrations
 tests/CMakeLists.txt                        # one include line
-docs/round5/handoff.md                      # new Round 5 handoff
+docs/lab/engineering/rounds/round5/handoff.md                      # new Round 5 handoff
 .autonomy/evidence/MG-643/                  # red/green logs, README with lead commands
 ```
 
@@ -74,7 +74,12 @@ folder); a separate Round 5 checker instead of growing `handoff_check.py` (clari
    console summary `round 5 summary ...`; next actions `Owner: Round 5 owner check KEY ...`. Round 4 output unchanged.
 2. `round5_handoff_check.py`: rules R5H1..R5H8 in the contract; activates only when the ledger declares `round5`;
    `--root`, `--ledger`, `--self-test`; prints `round5 handoff: OK (...)` or `ERROR R5H<n> ...`.
-3. `docs/round5/handoff.md`: sections per FR-001; statuses from the ledger and the merged history at writing time.
+3. `docs/lab/engineering/rounds/round5/handoff.md`: sections per FR-001; statuses from the ledger and the merged history at writing time.
+
+4. Close-out (2026-12-04, base `67d3a1d2`, Round 5 scope frozen by the owner): bring the handoff current (31 of 32
+   pass, owner holds, current gate steps), move paths to `docs/lab/engineering/`, and prove with a scratch ledger copy
+   that the reconciliation reports `complete` and the checker stays OK once MG-643 is pass; no tool change needed.
+   Evidence and the lead's record-time commands: `.autonomy/evidence/MG-643/README.md`.
 
 ## Complexity Tracking
 

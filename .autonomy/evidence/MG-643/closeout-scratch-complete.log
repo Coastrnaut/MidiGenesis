@@ -1,0 +1,5 @@
+result: complete errors: 0
+round5 {"ids": "MG-612..MG-643", "count": 32, "states": {"pass": 32}, "passed": 32, "open": [], "result": "complete", "real_subgates": [{"id": "MG-642", "scope": "approved real Claude and local Qwen song and album production run within a new owner spend cap", "state": "pass", "note": "Real production run 2026-12-03 (Claude claude-opus-5-5 + local Qwen qwen/qwen3.8-27b): first run held S5b on HTTP 400 (critic schema maxItems; fixed in 7aedb502), owner-cap retry recorded and sent once; brief done, exit 0, song exported (qwen/s1, judge orders consistent); Claude 0.93228 USD, committed 63.453581 -> 64.39
+info: MG-643 has passed in the ledger since the handoff was written (handoff: 'in progress')
+round5 handoff: OK (IDs: 32; pass: 31; in progress: 1)
+

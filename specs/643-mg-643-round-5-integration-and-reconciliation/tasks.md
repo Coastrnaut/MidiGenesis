@@ -31,10 +31,10 @@ both written and run red before implementation.
 
 ## Phase 4: User Story 1 - Owner reads where Round 5 stands (P1)
 
-**Goal**: `docs/round5/handoff.md`. **Independent test**: `python -I scripts/round5_handoff_check.py` prints OK.
+**Goal**: `docs/lab/engineering/rounds/round5/handoff.md`. **Independent test**: `python -I scripts/round5_handoff_check.py` prints OK.
 
 - [X] T005 [US1] Collect per-feature facts for MG-612..MG-642 from `specs/*-mg-6NN-*/spec.md`, the merge commits on main and `.autonomy/evidence/MG-6NN/`; list unmerged branches as pending merge without results
-- [X] T006 [US1] Write `docs/round5/handoff.md` (Status, What changed in Round 5, Round 5 features table, Owner holds, Known follow-ups, Resume, One-shot prompt, Future backlog) and run the checker green; save `.autonomy/evidence/MG-643/green-handoff-check.log`
+- [X] T006 [US1] Write `docs/lab/engineering/rounds/round5/handoff.md` (Status, What changed in Round 5, Round 5 features table, Owner holds, Known follow-ups, Resume, One-shot prompt, Future backlog) and run the checker green; save `.autonomy/evidence/MG-643/green-handoff-check.log`
 
 ## Phase 5: User Story 3 - Final reconciliation summarises Round 5 (P2)
 

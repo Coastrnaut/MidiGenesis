@@ -34,6 +34,25 @@ Resolved autonomously with documented defaults (owner instruction: work autonomo
   shows it as `owner hold` with the reason (held until the phrase_sentence redesign is merged); `owner hold` is
   accepted for any ledger state except pass-claims, which follow FR-003.
 
+### Session 2026-12-04
+
+Facts changed since the first session (close-out re-check; documented defaults, no owner blocker).
+
+- Q: What is the Round 5 state at close-out? → A: The ledger records MG-612..MG-642 as pass (31 of 32, batch gates
+  20261203T162753Z, 20261203T181655Z and 20261204T031622Z); MG-643 is the only open record. The owner froze the Round 5
+  scope on 2026-12-04: MG-643 closes on what is merged, no further Round 5 feature is added.
+- Q: Where do the handoff and reports live? → A: The engineering documents moved under `docs/lab/engineering/`: the
+  handoff is `docs/lab/engineering/rounds/round5/handoff.md`, the reports are under `docs/lab/engineering/release/`.
+- Q: Is MG-621 still an owner hold? → A: No. Its redesign and the owner's chord_snap addendum merged and MG-621 is
+  recorded pass; its row says `pass` and the Owner holds section keeps an MG-621 line stating the hold was released
+  (FR-005 still names it so the history stays visible).
+- Q: Is MG-642 still a pending predecessor? → A: No. The real run ran under the 91.711733 USD hard cap and MG-642 is
+  recorded pass with its real sub-gate, so the reconciliation derives REAL-SONG-R5 as passed.
+- Q: What makes the handoff and the reconciliation "current"? → A: The handoff is current when the checker passes and
+  every row matches the ledger state (no info line); the committed reconciliation is current when
+  `final_reconcile.py check` reports OK. The MG-643 row stays `in progress` (one info line after the record) until the
+  lead changes it at record time.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Owner reads where Round 5 stands (Priority: P1)
@@ -106,9 +125,11 @@ complete once they pass, owner checks never counted as passed, missing mapped ID
   the Round 5 handoff is not checked yet and passes.
 - A Round 5 ID absent from the ledger while the ledger declares Round 5: the checker reports it.
 - An owner check mapped to an ID missing from the ledger: integrity error (same rule as Round 4).
-- A feature held by the lead or owner while its code is merged (MG-621): status "owner hold" with the reason.
+- A feature held by the lead or owner while its code is merged (MG-621 until 2026-12-04): status "owner hold" with the
+  reason; once recorded pass the row says `pass` and the hold line says it was released.
 - MG-643 itself: recorded by the lead last; the handoff shows it as in progress until then.
-- The spend figure changes after writing: the spend ledger file stays authoritative; the handoff cites it.
+- The spend figure changes after writing: the spend ledger file (`.autonomy/evidence/real-runs-20261201/spend.jsonl`)
+  stays authoritative; the handoff cites it.
 
 ## Requirements *(mandatory)*
 
@@ -118,28 +139,35 @@ complete once they pass, owner checks never counted as passed, missing mapped ID
   Owner holds, Known follow-ups, Resume, One-shot prompt for the next session and Future backlog.
 - **FR-002**: The Round 5 features section MUST hold one table row per ID MG-612..MG-643 with name, status and a
   summary; status MUST be one of: `pass`, `merged, record pending`, `pending merge`, `owner hold`, `blocked`,
-  `in progress`.
+  `in progress`. Use conditions: `pass` when the ledger records pass; `merged, record pending` when the feature's
+  specification directory is on the tree and the ledger does not yet record pass; `pending merge` when the feature is
+  still on its branch (no result claimed); `owner hold` when the lead or owner holds the feature (reason stated);
+  `blocked` when the ledger record is blocked or failed; `in progress` for the feature being worked on (MG-643 until the
+  lead records it).
 - **FR-003**: A row MAY say `pass` only when the ledger records that ID as pass; `merged, record pending`, `pass` and
   `owner hold` for a merged feature MUST have the feature's specification directory on the tree; a ledger record that
   is blocked or failed MUST be shown as `blocked` or `owner hold`.
 - **FR-004**: A row whose ledger record has passed while the handoff shows another status MUST be reported as an
-  information line, never an error (the lead keeps recording).
-- **FR-005**: The Owner holds section MUST name the release hold OD-4, MG-642 with its USD hard cap, MG-621, MG-609 and
-  every Round 5 owner check key of the final reconciliation.
+  information line, never an error (the lead keeps recording). The handoff is current when the checker passes with no
+  information line; the committed reconciliation is current when its `check` command reports OK.
+- **FR-005**: The Owner holds section MUST name the release hold OD-4, MG-642 with its USD hard cap, MG-621 (held, or
+  its hold released), MG-609 and every Round 5 owner check key of the final reconciliation.
 - **FR-006**: The Resume section MUST hold a fenced block with the resume commands, including the Round 5 handoff
   checker; the one-shot prompt MUST name CLAUDE.md, the ledger and the Round 5 plan and carry no attribution text.
 - **FR-007**: Every backticked repository path in the handoff MUST exist; no e-mail address and no user-profile path.
 - **FR-008**: The final reconciliation MUST add a Round 5 summary when the ledger declares Round 5: span, states,
   passed count, open records, real sub-gates, owner checks (owner-pending unless every mapped sub-gate is pass or
-  not applicable with a note; a check with no mapped sub-gate is always owner-pending), release hold and a result.
-- **FR-009**: The checker MUST have a self-test that detects one injected defect per rule; both run as CTests in the
+  not applicable with a note; a check with no mapped sub-gate is always owner-pending; a mapped ID absent from the
+  ledger is an integrity error, rule R13, as in Round 4), release hold and a result.
+- **FR-009**: The checker MUST have a self-test that detects at least one injected defect per rule R5H1..R5H8; both run as CTests in the
   docs/governance (Release-only) suites; the reconciliation's Round 5 summary MUST have its own unit tests.
 - **FR-010**: Neither tool edits the ledger, creates tags or contacts a network service.
 
 ### Non-functional Requirements
 
 - **NFR-001**: Standard library Python only, offline, read-only except the reconciliation's own report files.
-- **NFR-002**: Existing Round 1..4 reconciliation output and tests stay unchanged.
+- **NFR-002**: Existing Round 1..4 reconciliation output and tests stay unchanged: the existing Round 4, Round 3 and
+  MG-301 reconciliation suites and the Round 3/4 handoff checker self-test pass without modification.
 - **NFR-003**: Checker run time under 10 seconds on the live tree.
 
 ### Non-goals
@@ -161,17 +189,23 @@ complete once they pass, owner checks never counted as passed, missing mapped ID
 
 - **SC-001**: 32 of 32 Round 5 IDs appear exactly once in the handoff with an allowed status.
 - **SC-002**: 0 "pass" claims for IDs the ledger does not record as pass.
-- **SC-003**: The checker self-test detects every injected defect (at least 8 cases).
+- **SC-003**: The checker self-test detects every injected defect (at least 8 cases, at least one per rule R5H1..R5H8).
 - **SC-004**: The Round 5 reconciliation tests pass on synthetic repositories; all existing governance and docs checks
   stay green.
 - **SC-005**: The release stays on hold: no tag, release or publication.
 
 ## Assumptions
 
-- The lead merges the remaining Round 5 branches, runs the MG-642 real run under the 91.711733 USD hard cap, runs one
-  gate and records every Round 5 ID; this work prepares the documents and tools and records nothing.
-- The ledger has 32 pending Round 5 records at writing time (none recorded yet), so the handoff says "merged, record
-  pending" for merged features; the lead updates statuses to "pass" as records land (the checker reports stale rows).
+- The plan acceptance "every Round 5 record is pass or an explicit owner hold" is met by lead steps, not claimed here:
+  the lead runs one gate on clean main with this feature merged and records MG-643 last; this work prepares the
+  documents and tools and records nothing.
+- At the close-out re-check (base `67d3a1d2`, 2026-12-04) the ledger records 31 of 32 Round 5 IDs as pass; the
+  handoff rows say `pass` for those and `in progress` for MG-643, which the lead changes at record time (the checker
+  reports the stale row as an information line until then). At first writing (2026-12-03) no Round 5 record existed and
+  merged rows said `merged, record pending`.
 - Round 5 owner checks (documented default): REAL-SONG-R5 -> MG-642; BLIND-LISTENING-R5 (owner blind A/B listening with
   the preference loop) and PROMPT-AB-R5 (real prompt A/Bs) have no ledger sub-gate and stay owner-pending.
-- The predecessor MG-642 is not recorded yet; MG-643 is prepared before it (divergence noted in the plan).
+- Divergence: MG-643 was prepared before its predecessor MG-642 was recorded (lead rule: predecessors never block);
+  MG-642 has since been recorded pass with its real sub-gate.
+- Evidence: red/green logs, the close-out scratch-ledger proof and the lead's exact record-time commands are kept in
+  `.autonomy/evidence/MG-643/` (README lists them).
