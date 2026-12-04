@@ -76,7 +76,7 @@ Status withdraw(const OfferSnapshot& before);
 - New `showLocalDetection(const QString& sentence)`: sets the status text (and its accessible description) and shows
   two hidden-by-default buttons, placed in the dialog's button row beside Cancel/Connect (one row below the key field,
   so the Tab cycle never jumps upward; MG-541 order rule of `test_round4_accessibility_gate`), `connectClaudeOpenAiSettings` ("Open AI &settings") and `connectClaudeComposeOffline`
-  ("Compose &offline"), both with accessible names, not auto-default, in the tab order after Cancel.
+  ("Compose o&ffline"), both with accessible names, not auto-default, in the tab order after Cancel.
 - New signals `openAiSettingsRequested()` and `composeOfflineRequested()`.
 
 ### (D) GUI: outcome consumers
