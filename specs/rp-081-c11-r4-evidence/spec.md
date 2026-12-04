@@ -50,6 +50,20 @@ Resolved autonomously with documented defaults (research lead brief, autonomous 
 - Q: (Lead decision) Where are cached PDFs kept and how is the query trail recorded? → A: `docs/pdf/` (gitignored;
   `out/paper-cache` legacy fallback); the empty-candidate check goes to `lit/search-log-C11.jsonl` tagged `RP-081`. No
   `no_direct_search` is needed (Chen et al. is direct).
+- Q (checklist review 2026-12-03): Do later review rounds and red-team merges change this feature's targets? → A: No.
+  The FRs and SCs here judge what RP-081 delivered (the label reconciliation against the matrix at that time, the
+  empty-candidate log and the note as first written). Review round 3 later relabelled StableToolBench and Tam et al.
+  direct (Tam et al. with verdict partial), merged HAL (`merged_from: "rereview-RP-081"`), and the RP-148 red team
+  merged Reddy, Fraile Navarro et al. and Who&When (`merged_from: "redteam-RP-148"`); the latest matrix reviewer then
+  defines the review label. Those changes and the rewritten note are governed by their review files
+  (`lit/review-round3-C11.json`..`review-round7-C11.json`). The 4-sentence `argument_note` limit applies to the note as
+  first written; FR-001's counts are judged on the reviewed state in `claim-evidence-matrix.csv` (C11-R4 after round 7:
+  3 counted, 3 direct).
+- Q (checklist review 2026-12-03): How are the SCs checked? → A: SC-001 compares each counted C11-R4 link's
+  `directness` in `lit/C11.json` with its row in `claim-evidence-matrix.csv`; SC-002 counts matrix rows with `counted`
+  True and `directness` direct; SC-003 counts sentences of the note and checks each named work against the C11-R4 links
+  and contrary items; SC-004 is the RP-081 line in `lit/search-log-C11.jsonl` and `git status` showing no other file
+  changed by this task.
 
 ## User Scenarios & Testing *(mandatory)*
 

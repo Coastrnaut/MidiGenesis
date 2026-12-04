@@ -44,7 +44,7 @@ Single pass after the evidence features; MVP = US1 (six fields), US2 adds the ed
 - [X] T011 Lead adversarial check (review-round8-C03.json: node follows from counted links) of `docs/lab/paper/argument-nodes/C03.md`; set node status from "drafted" to checked per FR-001 (partial)
 - [X] T012 After lead re-review of the revision 3 links (Yeh 2021, Aspromallis 2016, Braga 2025, Brown 2004, Collins 2015, Hsu-Greer 2023, Gui 2024, Retkowski 2024), drop the "unreviewed" markers or remove dropped citations from the node per FR-003 (partial)
 - [X] T013 Align C03 claim-level revised_claim in `docs/lab/paper/lit/C03.json` with the R2 revised_text ("no graded form or length adherence study") per RP-047 T014 and plan: claim wording (partial)
-- [ ] T014 Lead merges the node's Edges into `docs/lab/paper/argument-map.md` (no dependency corrections proposed) per plan: merge owned by lead (missing)
+- [X] T014 Lead merges the node's Edges into `docs/lab/paper/argument-map.md` (no dependency corrections proposed) per plan: merge owned by lead (missing) — done: 64d59a13 (argument-map edges reconciliation, C03 node edges); docs/lab/paper/argument-map.md Edges rows for C03
 
 ## Phase 7: Convergence
 
@@ -64,7 +64,7 @@ Single pass after the evidence features; MVP = US1 (six fields), US2 adds the ed
 
 ## Phase 9: Convergence
 
-- [ ] T025 Lead: independent re-review of the four claim_contrary entries merged from redteam-RP-140 (ChatMusician, MIDI-LLM, ComposerX, Zhou et al.), the new revised_claim and the claim-level redteam_response; teach integrate.py to read claim_contrary if it should appear in the register per redteam-C03.json (RP-140) and the merge rule (revision 3 needs independent re-review) (missing; owned by the lead)
+- [X] T025 Lead: independent re-review of the four claim_contrary entries merged from redteam-RP-140 (ChatMusician, MIDI-LLM, ComposerX, Zhou et al.), the new revised_claim and the claim-level redteam_response; teach integrate.py to read claim_contrary if it should appear in the register per redteam-C03.json (RP-140) and the merge rule (revision 3 needs independent re-review) (missing; owned by the lead) — done (re-review): lit/review-round4-C03.json and review-round5-C03.json contrary_reviews (claim: ChatMusician, MIDI-LLM, ComposerX, Zhou et al.); integrate.py still ignores claim_contrary (review-round5-C03.json integrate_py_note); the four works reach counterarguments.md through the counterargument prose; a tools/integrate.py change is a lead decision outside this feature
 
 ## Phase 10: Convergence
 
@@ -108,8 +108,33 @@ Single pass after the evidence features; MVP = US1 (six fields), US2 adds the ed
 
 ## Phase 16: Convergence
 
-- [X] T048 Lead: re-review the round-7 node (FR-005 sentence, 275 words), counterargument correction and CL-14..CL-17, then rerun integrate.py per review-round7-C03.json fr005_decision and matrix_check (missing; owned by the lead)
+- [X] T048 Lead: re-review the round-7 node (FR-005 sentence, 275 words), counterargument correction and CL-14..CL-17, then rerun integrate.py per review-round7-C03.json fr005_decision and matrix_check (missing; owned by the lead) — verified 2026-12-03: committed claim-evidence-matrix.csv (integrate.py rerun, e9dec9d9, 369 counted) lists Vasileva2026large under C03-R3 (indirect, independent-review-round8-C03, supports, counted True); C03 counts R1 3/0, R2 4/4, R3 4/1, R4 6/0 match review-round8-C03.json matrix_check
 
 ## Phase 17: Convergence
 
 - [X] T049 Apply the CALIF trade-off to the claim-level counterargument field and add a round-8 wording_log entry; node untouched unless needed (<=275 words) per review-round8-C03.json fixes_needed (partial)
+
+## Phase 18: Convergence
+
+- [X] T050 Lead: decide whether `docs/lab/paper/tools/integrate.py` renders the claim-level `claim_contrary` entries (ChatMusician, MIDI-LLM, ComposerX, Zhou et al., Text2Score) in counterarguments.md and the evidence register with role contrary, or record that the counterargument prose suffices, per T025 and review-round5-C03.json integrate_py_note (partial) — done: lead decision (render the red-team side, not only counted links); `tools/integrate.py` now also writes `redteam-register.md`/`redteam-register.json` and appends a per-claim "Red-team side" table to counterarguments.md: claim_contrary, reasons[].contrary and displaced contrary entries with stance, review_status and the review files whose contrary_reviews name them, a/b/c/d answer tallies over redteam_response and review-response structures (claim-level CL- items separately), findings without an answer type, wording_log counts and unrecognised shapes; counting rule and matrix columns unchanged (scratch-copy run byte-identical for evidence-register.json, claim-evidence-matrix.csv, bibliography.bib, search-log.jsonl, screening.csv, validation-report.md, assertionoutline.md; 460 links, 366 counted); self-check `tools/test_integrate_redteam.py`; the evidence register keeps role contrary out (report only)
+
+## Phase 19: Red-team side in integrate.py
+
+- [X] T051 Verify the T050 integrate.py extension on a scratch copy of docs/lab/paper (old vs new script on one snapshot: counted-link outputs byte-identical, counterarguments.md old text is an exact prefix) and run `python -I docs/lab/paper/tools/test_integrate_redteam.py` — done: identical outputs, prefix identical, self-check ok; integrate.py is not run in the repo (lead reruns it once all fixes land)
+
+## Phase 20: Warrant joining clause (RP-002 FR-002, checklist review 2026-12-03)
+
+- [X] T052 Add the FR-002 joining clause to the Warrant of docs/lab/paper/argument-nodes/C03.md (RP-002 T046, spec Checklist review 2026-12-03): "Jointly, R1 addresses R3's zero-shot failure; R2 and R4 add some steering and reproducibility." (from revised_claim and C03-R1..R4 argument_notes; review-round7-C03 suggested tying R3 to R1's measured need). Trims, no qualifier, concession or reviewed number removed: "Tested affect and tension settings" (word order), Warrant R4 tag "; X1" (X1 stays in Claim and Experiments), Qualifiers "seed evidence: trained models only", Response "narrowed (see Claim);" (scope restated by Claim), Experiments "byte-identical" ("repeats" dropped), "X3 (mixed)" for "(for and against)", "`energy` weak, thresholded". Six fields 273 -> 275 (RP-002 rule: six field lines, bold labels included; heading, bullet markers, Check excluded); Edges unchanged
+- [X] T053 Update the node heading in spec.md (Clarifications), contracts/node.md and data-model.md from `## C03` to `### C03 (RP-120) - <title>` with a dated note (RP-002 T049)
+
+## Phase 21: Joining-clause review (independent reviewer, 2026-12-03)
+
+- [X] T054 Review the T052 joining clause against lit/C03.json (revised_claim; C03-R1..R4 revised_text, argument_note) and FR-002, and the T052 trims against review-round3..8-C03 node_review — done: clause rewritten as a plain sentence that says how the reasons reach the claim: "Jointly, the realiser keeps written constraints zero-shot LLMs miss (R1, R3), with some steering and reproducibility (R2, R4)." (R1 hold-by-construction, R3 zero-shot miss, R2 small-study steering, R4 replay from a recorded plan; nothing beyond Claim (final)); restored Warrant R4 "; X1" (review-round3-C03: repeatability for this engine comes from X1) and the Response's training-free axis ("narrowed to training-free realisers; ... never compared with them", review-round5/6-C03); to stay at 275: R3 "Only surface constraints are reliably checkable" (same content: key, harmony and sections excluded) and Experiments "(same build, input, seed, machine)". Six fields 275 by the RP-002 rule
+
+## Phase 22: Convergence
+
+- [X] T055 Update quickstart.md step 1: it counts the whole file with `split()` (288 today; FR-003/SC-001 use the RP-002 rule since T049) and checks labels `Final wording` and `Counterargument`, which the node no longer uses (`Claim (final)`, `Strongest counterargument`), so it prints False for two fields; replace with the RP-002 six-field count over the six current labels per SC-001 (contradicts) — done: quickstart step 1 now runs the RP-002 six-field count over the current labels (prints '6 275'), with a dated note on the old whole-file split() (288) and old labels; contracts/node.md item 2 states the RP-002 rule
+
+## Phase 23: Convergence
+
+- [x] T056 Add the Check line to the C03 node (it has none) in the recorded form "- **Check:** review-round8-C03 — pass; closed (adversarial-review.md, Round 2 (node checks))" (lead decision 2026-12-03), outside the word count, per rp-002 FR-007 and the umbrella contract (missing) — open: C03 node edits belong to the agent holding C03-C08 (lead) — done: Check line added to C03 (2026-12-03), word count unchanged (275)

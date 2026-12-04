@@ -18,7 +18,7 @@ definitions and contract of `specs/rp-002-argument-nodes`.
 `argument-nodes/C01.md` (format precedent)
 **Storage**: new file `docs/lab/paper/argument-nodes/C17.md`; trace table `specs/rp-134-c17-argument/trace.md`
 **Testing**: [contracts/node.md](contracts/node.md); [quickstart.md](quickstart.md)
-**Target Platform**: shared checkout `C:/GIT/MidiGenesis` (Windows)
+**Target Platform**: research worktree `C:/GIT/MidiGenesis/.claude/worktrees/research-paper` (branch research/paper, Windows; owner rule 2026-12-03); PDF cache stays in the shared `C:/GIT/MidiGenesis/docs/pdf/`
 **Project Type**: research documentation feature (no native build)
 **Performance Goals**: n/a
 **Constraints**: no network needed; no edits to `argument-map.md`, `lit/*` or the ledger; no git writes; no

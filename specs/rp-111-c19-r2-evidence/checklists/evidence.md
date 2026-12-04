@@ -10,47 +10,47 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are identity-verification requirements specified for all three candidates, including DataCite for the Zenodo and PsyArXiv DOIs? [Completeness, Spec §FR-001]
-- [ ] CHK002 Is the cached-copy requirement (location, hash, source URL) stated for every merged entry? [Completeness, Spec §FR-002]
-- [ ] CHK003 Are the fields a merged entry must keep and add (revision, merged_from per source file, music_domain, verification) fully listed? [Completeness, Spec §FR-004, data-model.md]
-- [ ] CHK004 Is a `bearing` required for each merged contrary entry? [Completeness, Spec §FR-005]
-- [ ] CHK005 Is the content of a screening record specified (stage, decision, reason prefix "RP-111:")? [Completeness, Spec §FR-007, §FR-014]
+- [x] CHK001 Are identity-verification requirements specified for all three candidates, including DataCite for the Zenodo and PsyArXiv DOIs? [Completeness, Spec §FR-001] (Met: FR-001 OpenAlex and Crossref or DataCite; Edge Case DataCite for Zenodo)
+- [x] CHK002 Is the cached-copy requirement (location, hash, source URL) stated for every merged entry? [Completeness, Spec §FR-002] (Met: FR-002 docs/pdf, sha256, source_url (added))
+- [x] CHK003 Are the fields a merged entry must keep and add (revision, merged_from per source file, music_domain, verification) fully listed? [Completeness, Spec §FR-004, data-model.md] (Met: FR-004 merged_from per source file; data-model.md verification block)
+- [x] CHK004 Is a `bearing` required for each merged contrary entry? [Completeness, Spec §FR-005] (Met: FR-005 contrary with bearing; US2 scenario 1)
+- [x] CHK005 Is the content of a screening record specified (stage, decision, reason prefix "RP-111:")? [Completeness, Spec §FR-007, §FR-014] (Met: FR-007, FR-014 reason starts RP-111:)
 
 ## Requirement Clarity
 
-- [ ] CHK006 Is "direct" for C19 defined with a test a reviewer can apply (measured on music, modality recorded)? [Clarity, Spec §FR-008]
-- [ ] CHK007 Is the relabelling of Flexer and Daikoku et al. from the scout's "indirect" to "direct" stated with its reason and logging rule? [Clarity, Spec §Clarifications]
-- [ ] CHK008 Is the placement rule for Deng et al. (links, with its miss stated in counterevidence) stated precisely enough to avoid a double entry in contrary? [Clarity, Spec §Clarifications]
-- [ ] CHK009 Is the strongest counterevidence (bounded validity of similarity judgements) identified by name? [Clarity, Spec §Clarifications]
-- [ ] CHK010 Is the modality gap (audio contrary studies versus symbolic screening) required in the note? [Clarity, Spec §FR-013]
+- [x] CHK006 Is "direct" for C19 defined with a test a reviewer can apply (measured on music, modality recorded)? [Clarity, Spec §FR-008] (Met: Clarification: measured on music, modality recorded)
+- [x] CHK007 Is the relabelling of Flexer and Daikoku et al. from the scout's "indirect" to "direct" stated with its reason and logging rule? [Clarity, Spec §Clarifications] (Met: Clarification: relabelled direct (audio), change logged)
+- [x] CHK008 Is the placement rule for Deng et al. (links, with its miss stated in counterevidence) stated precisely enough to avoid a double entry in contrary? [Clarity, Spec §Clarifications] (Met: Clarification: links with miss in counterevidence, not also contrary; later round-4 move recorded)
+- [x] CHK009 Is the strongest counterevidence (bounded validity of similarity judgements) identified by name? [Clarity, Spec §Clarifications] (Met: Clarification names Flexer, Daikoku et al. and Velardo)
+- [x] CHK010 Is the modality gap (audio contrary studies versus symbolic screening) required in the note? [Clarity, Spec §FR-013] (Met: FR-013)
 
 ## Requirement Consistency
 
-- [ ] CHK011 Are the baseline counts consistent with claim-evidence-matrix.csv and the ledger baseline (3 verified, 3 direct)? [Consistency, Spec §Context]
-- [ ] CHK012 Is the rule that contrary entries never raise the direct count consistent with relabelling two contrary works as direct? [Consistency, Spec §FR-008]
-- [ ] CHK013 Is the end state ("implemented, awaiting re-review"; "counted N + merged pending M") consistent across spec, contract and success criteria? [Consistency, Spec §FR-012, contracts/]
-- [ ] CHK014 Are the write-scope limits identical in the spec, the plan and the contract? [Consistency, Spec §FR-011]
-- [ ] CHK015 Is the decision not to merge Attribution-by-design here consistent with RP-110's scope? [Consistency, Spec §Clarifications]
+- [x] CHK011 Are the baseline counts consistent with claim-evidence-matrix.csv and the ledger baseline (3 verified, 3 direct)? [Consistency, Spec §Context] (Met: Context 3 verified / 3 direct matches matrix and ledger)
+- [x] CHK012 Is the rule that contrary entries never raise the direct count consistent with relabelling two contrary works as direct? [Consistency, Spec §FR-008] (Met: Clarification and FR-008: contrary entries never raise the direct count)
+- [x] CHK013 Is the end state ("implemented, awaiting re-review"; "counted N + merged pending M") consistent across spec, contract and success criteria? [Consistency, Spec §FR-012, contracts/] (Met: FR-012 and contract item 6)
+- [x] CHK014 Are the write-scope limits identical in the spec, the plan and the contract? [Consistency, Spec §FR-011] (Met: FR-011/SC-005 now include the feature directory, matching plan and contract)
+- [x] CHK015 Is the decision not to merge Attribution-by-design here consistent with RP-110's scope? [Consistency, Spec §Clarifications] (Met: Clarification: Morreale is RP-110's; its later R2 placement is a review decision)
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK016 Can every success criterion be checked from the three lit files, docs/pdf and the feature directory alone? [Measurability, Spec §SC]
-- [ ] CHK017 Is the argument-note limit (4 sentences or fewer) and its required content (bounded validity, "possible overlap, not proof") stated as countable criteria? [Measurability, Spec §SC-004]
+- [x] CHK016 Can every success criterion be checked from the three lit files, docs/pdf and the feature directory alone? [Measurability, Spec §SC] (Met: checklist-review Clarification names the evidence files)
+- [x] CHK017 Is the argument-note limit (4 sentences or fewer) and its required content (bounded validity, "possible overlap, not proof") stated as countable criteria? [Measurability, Spec §SC-004] (Met: SC-004 and FR-009)
 
 ## Scenario & Edge Case Coverage
 
-- [ ] CHK018 Is the behaviour defined when a cached copy is missing, altered or not open access? [Edge Case, Spec §Edge Cases]
-- [ ] CHK019 Is the preprint-versus-published case for Daikoku et al. covered by a single-key rule? [Edge Case, Spec §Edge Cases]
-- [ ] CHK020 Is the Zenodo record versus DOI number difference for Flexer covered by the identity rule? [Edge Case, Spec §Edge Cases]
-- [ ] CHK021 Is the working-paper status and version of Deng et al. required to be recorded? [Edge Case, Spec §Edge Cases]
-- [ ] CHK022 Is the concurrent-edit risk on lit/C19.json addressed (wait for proceed, re-read, edit only C19-R2)? [Coverage, Spec §Assumptions]
-- [ ] CHK023 Is the treatment of Flexer and Daikoku et al. as two distinct findings (not one) specified? [Coverage, Spec §Clarifications]
+- [x] CHK018 Is the behaviour defined when a cached copy is missing, altered or not open access? [Edge Case, Spec §Edge Cases] (Met: Edge Case: re-fetch or drop and log)
+- [x] CHK019 Is the preprint-versus-published case for Daikoku et al. covered by a single-key rule? [Edge Case, Spec §Edge Cases] (Met: Edge Case: published twin rule)
+- [x] CHK020 Is the Zenodo record versus DOI number difference for Flexer covered by the identity rule? [Edge Case, Spec §Edge Cases] (Met: Edge Case: both numbers recorded via DataCite/OpenAlex)
+- [x] CHK021 Is the working-paper status and version of Deng et al. required to be recorded? [Edge Case, Spec §Edge Cases] (Met: Edge Case: version v5 recorded, arXiv key)
+- [x] CHK022 Is the concurrent-edit risk on lit/C19.json addressed (wait for proceed, re-read, edit only C19-R2)? [Coverage, Spec §Assumptions] (Met: Edge Case and Assumptions)
+- [x] CHK023 Is the treatment of Flexer and Daikoku et al. as two distinct findings (not one) specified? [Coverage, Spec §Clarifications] (Met: Clarification: two findings)
 
 ## Dependencies & Assumptions
 
-- [ ] CHK024 Are access limits (OpenAlex key handling, open access only) documented as constraints? [Dependency, plan.md]
-- [ ] CHK025 Is the dependency on the lead's independent re-review for counting stated? [Assumption, Spec §Assumptions]
-- [ ] CHK026 Is the assumption that all three candidates concern music stated? [Assumption, Spec §Assumptions]
+- [x] CHK024 Are access limits (OpenAlex key handling, open access only) documented as constraints? [Dependency, plan.md] (Met: Assumptions access limits (bearer key, 429 rule) and plan)
+- [x] CHK025 Is the dependency on the lead's independent re-review for counting stated? [Assumption, Spec §Assumptions] (Met: Assumptions and FR-012)
+- [x] CHK026 Is the assumption that all three candidates concern music stated? [Assumption, Spec §Assumptions] (Met: Assumptions: all three music_domain true)
 
 ## Notes
 

@@ -18,7 +18,7 @@ arXiv direct PDF only for re-fetch (>= 3 s, 60 s on 429); `pdftotext` or equival
 **Storage**: `docs/lab/paper/lit/C17.json`, `lit/search-log-C17.jsonl`, `lit/screening-C17.csv`; PDF
 `docs/pdf/arxiv-2202.05528.pdf` present
 **Testing**: JSON parses; [contracts/merge-record.md](contracts/merge-record.md); [quickstart.md](quickstart.md)
-**Target Platform**: shared checkout `C:/GIT/MidiGenesis` (Windows)
+**Target Platform**: research worktree `C:/GIT/MidiGenesis/.claude/worktrees/research-paper` (branch research/paper, Windows; owner rule 2026-12-03); PDF cache stays in the shared `C:/GIT/MidiGenesis/docs/pdf/`
 **Project Type**: research documentation feature (no native build)
 **Performance Goals**: n/a
 **Constraints**: open access only; quotes < 15 words; no git writes; no `.specify/feature.json`; writes only in the

@@ -128,6 +128,31 @@ Resolved autonomously with defaults from the red-team brief (no owner stop).
 - Q: How is "strongest" opposing evidence ranked? → A: Surveys, meta-analyses, large-scale measurements and replications above single cases; direct (tested in LLM agents/applications) above indirect; one dramatic case is not a trend.
 - Q: Where do claim-level queries go in base rates? → A: Logged and counted under a separate key "claim"; base_rate keeps R1..R4 plus "claim".
 
+### Checklist review 2026-12-03
+
+- Q: What do the stance values mean? → A: Judged against the original reason text: opposes = the work's result, if
+  true, contradicts the reason; supports = it bears the reason out; mixed = it supports one part or setting and
+  contradicts another, or reports both; irrelevant = it does not test the reason's mechanism. Irrelevant rows count in
+  `screened` only.
+- Q: Which query types does each reason cover (FR-002)? → A: The types are required across each reason's 9 queries,
+  not one per query. Coverage as preregistered: R1 failure, null result, limitation/survey and neutral terms, no
+  replication term; R2 replication, failure, limitation and neutral terms, no null-result or survey term; R3 failure,
+  evaluation, limitation, survey and neutral terms, no null-result or replication term; R4 null result,
+  effectiveness and neutral terms, no failure, survey or replication term. The missing types are a limitation of the
+  preregistration, recorded here; queries were not added after searching began.
+- Q: OpenAlex refused the first call (HTTP 429, daily key budget). What defines "top hits"? → A: The preregistered
+  queries were run unchanged on Crossref (rows 20) and DataCite arXiv (page size 10); top hits are the first results of
+  each source in its default relevance order, and a source returning fewer than 15 (including 0) is screened in full
+  with its count logged. No keyless OpenAlex fallback was used. OpenAlex was used afterwards only for identity lookups
+  by ID once it answered. The deviation is recorded in `search_deviation` in `redteam-C10.json`.
+- Q: How are lookups outside the screened top hits logged? → A: Identity and targeted title lookups are logged as
+  search-log lines with their own source tag (`openalex-id`, `crossref-title`, `datacite-title`, or `openalex-title`
+  per research.md), `screened` 1, and the reason they serve.
+- Q: How are the success criteria checked? → A: SC-001 from the query lists in this spec and the search log; SC-002 to
+  SC-005 from the three output files. A quote word is a whitespace-separated token. Merges of red-team evidence into
+  `lit/C10.json` (`merged_from: "redteam-RP-147"`) are done by the C10 evidence features and the lead, not by this
+  feature (FR-008).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Blind opposing case per reason (Priority: P1)
@@ -181,7 +206,8 @@ The lead needs one claim verdict, the single strongest counterargument and propo
 - **FR-001**: Phase 1 MUST use only the blind inputs listed above until the opposing case is drafted.
 - **FR-002**: The spec MUST hold >= 8 preregistered queries per reason, including failure, null-result, replication,
   limitation, survey and neutral terms, written before any search call.
-- **FR-003**: Every search call MUST be logged as one JSON line `{ts, rp, reason, source, query, hits, screened}`.
+- **FR-003**: Every search call MUST be logged as one JSON line `{ts, rp, reason, source, query, hits, screened}`,
+  including refused calls (with the HTTP status in a note) and identity or targeted lookups.
 - **FR-004**: At least the top 15 hits of each query MUST be screened and recorded in the screening CSV with stance and
   decision; excluded rows carry an exclusion reason.
 - **FR-005**: Every included work MUST be verified (identity in OpenAlex plus Crossref or DataCite, OA PDF cached with

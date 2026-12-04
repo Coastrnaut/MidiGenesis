@@ -12,34 +12,34 @@ Depth: standard. Audience: the lead (reviewer) before Phase B. Defaults chosen a
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are identity (Crossref and OpenAlex), cached-PDF hash and own-read locator required before merging MusIAC? [Completeness, Spec §FR-002]
-- [ ] CHK002 Is the version of record (LNCS chapter) vs the read copy (arXiv) handling specified? [Completeness, Spec §Clarifications]
-- [ ] CHK003 Is the correction of the stale reason-level `note` specified (append, traced)? [Completeness, Spec §FR-006]
-- [ ] CHK004 Is the cross-claim reuse with C01-R4 required to use a distinct locator and be reported? [Completeness, Spec §Clarifications]
+- [x] CHK001 Are identity (Crossref and OpenAlex), cached-PDF hash and own-read locator required before merging MusIAC? [Completeness, Spec §FR-002] (Met: FR-002: Crossref and OpenAlex, sha256, own-read locator)
+- [x] CHK002 Is the version of record (LNCS chapter) vs the read copy (arXiv) handling specified? [Completeness, Spec §Clarifications] (Met: version Clarification: arXiv read, LNCS version of record, both IDs, differences in limitations)
+- [x] CHK003 Is the correction of the stale reason-level `note` specified (append, traced)? [Completeness, Spec §FR-006] (Met: FR-006 and Clarification: append a Revision 3 sentence, traced)
+- [x] CHK004 Is the cross-claim reuse with C01-R4 required to use a distinct locator and be reported? [Completeness, Spec §Clarifications] (Met: reuse Clarification: distinct locator (Sec 3.1, Sec 5.2), reported to the lead)
 
 ## Requirement Clarity
 
-- [ ] CHK005 Is the `indirect` label for MusIAC justified in terms of the umbrella definition (one worked example, no adherence measure)? [Clarity, Spec §Clarifications]
-- [ ] CHK006 Are the round-2 numbers (0.88 → 0.62 with the token; 0.85 at 8 bars, 0.62 at 16 bars with beam search) required verbatim in the note? [Clarity, Spec §FR-005]
-- [ ] CHK007 Is the group dependence (MorpheuS, Guo 2020, MusIAC: one group; Ebrahimzadeh independent) required to be stated? [Clarity, Spec §FR-005]
+- [x] CHK005 Is the `indirect` label for MusIAC justified in terms of the umbrella definition (one worked example, no adherence measure)? [Clarity, Spec §Clarifications] (Met: MusIAC Clarification: one worked example, adherence testing left to future work (later C17 rule covered by the later-rounds Clarification))
+- [x] CHK006 Are the round-2 numbers (0.88 → 0.62 with the token; 0.85 at 8 bars, 0.62 at 16 bars with beam search) required verbatim in the note? [Clarity, Spec §FR-005] (Met: FR-005 now lists the round-2 numbers verbatim)
+- [x] CHK007 Is the group dependence (MorpheuS, Guo 2020, MusIAC: one group; Ebrahimzadeh independent) required to be stated? [Clarity, Spec §FR-005] (Met: FR-005 now names the group dependence explicitly; independence Clarification)
 
 ## Requirement Consistency
 
-- [ ] CHK008 Is "approximately separable at short lengths, tonal tension only" worded the same in the reason text, the note requirement and the strongest-counterevidence clarification? [Consistency]
-- [ ] CHK009 Is the absence of a `no_direct_search` requirement consistent with R4's 2 counted direct links? [Consistency, Spec §Clarifications]
-- [ ] CHK010 Is the stale ledger baseline (2/1 vs matrix 3/2) reported rather than edited? [Consistency, Spec §Assumptions]
+- [x] CHK008 Is "approximately separable at short lengths, tonal tension only" worded the same in the reason text, the note requirement and the strongest-counterevidence clarification? [Consistency] (Met: Context, strongest-counterevidence Clarification and FR-005 now use the same scope wording)
+- [x] CHK009 Is the absence of a `no_direct_search` requirement consistent with R4's 2 counted direct links? [Consistency, Spec §Clarifications] (Met: Clarification: 2 counted direct links, no no_direct_search)
+- [x] CHK010 Is the stale ledger baseline (2/1 vs matrix 3/2) reported rather than edited? [Consistency, Spec §Assumptions] (Met: Assumptions: stale RP-105 baseline reported, ledger lead-owned)
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK011 Is the behaviour defined when the LNCS chapter title differs from the arXiv title? [Edge Case, Spec §Edge Cases]
-- [ ] CHK012 Is the behaviour defined when the cached PDF hash differs (re-fetch rules)? [Edge Case, Spec §Edge Cases]
-- [ ] CHK013 Is the behaviour defined if MusIAC fails verification (R4 stays at 3 counted)? [Coverage, Spec §US1]
+- [x] CHK011 Is the behaviour defined when the LNCS chapter title differs from the arXiv title? [Edge Case, Spec §Edge Cases] (Met: Edge Cases: one study if authors and content match; logged)
+- [x] CHK012 Is the behaviour defined when the cached PDF hash differs (re-fetch rules)? [Edge Case, Spec §Edge Cases] (Met: Edge Cases: one re-fetch with spacing rules, then drop and log)
+- [x] CHK013 Is the behaviour defined if MusIAC fails verification (R4 stays at 3 counted)? [Coverage, Spec §US1] (Met: Edge Cases and US1 scenario 2: dropped and logged, R4 stays at 3 counted)
 
 ## Dependencies and Constraints
 
-- [ ] CHK014 Is the write scope (three C17 lit files plus the feature directory) stated with no exceptions? [Constraint, Spec §FR-007]
-- [ ] CHK015 Is the serial order after RP-104 documented for `lit/C17.json`? [Dependency, Plan §Structure Decision]
-- [ ] CHK016 Is "merged items remain unreviewed" tied to an explicit end status? [Clarity, Spec §FR-009]
+- [x] CHK014 Is the write scope (three C17 lit files plus the feature directory) stated with no exceptions? [Constraint, Spec §FR-007] (Met: FR-007 lists the three lit files and the feature directory only)
+- [x] CHK015 Is the serial order after RP-104 documented for `lit/C17.json`? [Dependency, Plan §Structure Decision] (Met: plan Structure Decision: last serial C17 writer)
+- [x] CHK016 Is "merged items remain unreviewed" tied to an explicit end status? [Clarity, Spec §FR-009] (Met: FR-009: ends implemented, awaiting re-review)
 
 ## Notes
 

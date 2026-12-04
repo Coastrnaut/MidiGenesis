@@ -14,39 +14,39 @@ Phase B; focus on two-scout merge rules, contrary placement of the order-null re
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are all three verification checks (identity, recomputed cached-PDF hash, locator read) required for both distinct works? [Completeness, Spec §FR-003]
-- [ ] CHK002 Does the spec list all three scout entries bearing on C18-R3 (two scout-theory, one scout-contra) and resolve them to two distinct works? [Completeness, Spec §Context, §SC-001]
-- [ ] CHK003 Is logging (one screening row per distinct work, search-log lines tagged RP-108) required for dropped as well as merged works? [Completeness, Spec §FR-005]
-- [ ] CHK004 Are the fields a merged item must keep and add (`revision`, `merged_from`, `also_offered_by`, `music_domain`, `verified`) fully enumerated? [Completeness, Spec §FR-004, data-model.md]
+- [x] CHK001 Are all three verification checks (identity, recomputed cached-PDF hash, locator read) required for both distinct works? [Completeness, Spec §FR-003] (Met: FR-003 applies to each candidate; Clarifications give identity via Crossref for both DOIs)
+- [x] CHK002 Does the spec list all three scout entries bearing on C18-R3 (two scout-theory, one scout-contra) and resolve them to two distinct works? [Completeness, Spec §Context, §SC-001] (Met: Context lists 2 scout-theory entries and 1 scout-contra entry; SC-001 resolves them to 2 distinct works)
+- [x] CHK003 Is logging (one screening row per distinct work, search-log lines tagged RP-108) required for dropped as well as merged works? [Completeness, Spec §FR-005] (Met: FR-005 now requires one screening row per distinct work, include or exclude; log lines tagged RP-108 (screening-C18.csv has both rows))
+- [x] CHK004 Are the fields a merged item must keep and add (`revision`, `merged_from`, `also_offered_by`, `music_domain`, `verified`) fully enumerated? [Completeness, Spec §FR-004, data-model.md] (Met: FR-004 now lists revision, merged_from, also_offered_by, music_domain and the verified record; data-model.md)
 
 ## Requirement Clarity
 
-- [ ] CHK005 Is the rule for a work offered by two scouts (which entry is kept, which locator is used, how the other scout is recorded) stated unambiguously? [Clarity, Spec §Clarifications, research.md D3]
-- [ ] CHK006 Is the directness of each candidate stated with its reason (playlists, audio features, next-song prediction)? [Clarity, Spec §Clarifications, research.md D4]
-- [ ] CHK007 Is the "strongest counterevidence" for the note named (Vall et al. order result; arc disagreement; no consecutive-track contrast effect)? [Clarity, Spec §User Story 2]
-- [ ] CHK008 Is "order constraints as user-chosen settings" defined clearly enough to distinguish it from a validated template? [Clarity, Spec §Input, §User Story 2]
+- [x] CHK005 Is the rule for a work offered by two scouts (which entry is kept, which locator is used, how the other scout is recorded) stated unambiguously? [Clarity, Spec §Clarifications, research.md D3] (Met: Clarifications: scout-contra entry kept, scout-theory locator (pp. 108-111) checked and copied, also_offered_by records the other scout)
+- [x] CHK006 Is the directness of each candidate stated with its reason (playlists, audio features, next-song prediction)? [Clarity, Spec §Clarifications, research.md D4] (Met: Clarifications: Schweiger indirect (user playlists, audio features); Vall indirect (next-song prediction))
+- [x] CHK007 Is the "strongest counterevidence" for the note named (Vall et al. order result; arc disagreement; no consecutive-track contrast effect)? [Clarity, Spec §User Story 2] (Met: US2 names Vall et al., consecutive-track contrast not found, arc-shape disagreement; SC-004 fixes the fallback)
+- [x] CHK008 Is "order constraints as user-chosen settings" defined clearly enough to distinguish it from a validated template? [Clarity, Spec §Input, §User Story 2] (Met: New Clarification defines user-chosen order settings versus validated templates)
 
 ## Requirement Consistency
 
-- [ ] CHK009 Does the "no newly merged work in both lists" rule coexist explicitly with the existing Neto et al. 2025 entry in both lists? [Consistency, Spec §FR-004, §Edge Cases]
-- [ ] CHK010 Is the Bittner directness mismatch handled consistently (reported, not relabelled) across spec, research and tasks? [Conflict, Spec §Edge Cases, research.md D6]
-- [ ] CHK011 Is the closure rule ("counted N + merged pending M") consistent between FR-007, SC-002 and the data model? [Consistency, Spec §FR-007, §SC-002]
+- [x] CHK009 Does the "no newly merged work in both lists" rule coexist explicitly with the existing Neto et al. 2025 entry in both lists? [Consistency, Spec §FR-004, §Edge Cases] (Met: Edge Cases: Neto et al. 2025 in both lists left as reviewed; FR-004 binds newly merged works only)
+- [x] CHK010 Is the Bittner directness mismatch handled consistently (reported, not relabelled) across spec, research and tasks? [Conflict, Spec §Edge Cases, research.md D6] (Met: Edge Cases, Clarifications and research.md D6 all say report Bittner, do not relabel)
+- [x] CHK011 Is the closure rule ("counted N + merged pending M") consistent between FR-007, SC-002 and the data model? [Consistency, Spec §FR-007, §SC-002] (Met: FR-007, SC-002 and data-model.md all use 'counted N + merged pending M' (counted 3))
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK012 Can SC-001 (3 entries, 2 works) be checked from the screening file without judgement? [Measurability, Spec §SC-001]
-- [ ] CHK013 Is SC-004 ("names the strongest contrary result") objectively checkable? [Measurability, Spec §SC-004]
+- [x] CHK012 Can SC-001 (3 entries, 2 works) be checked from the screening file without judgement? [Measurability, Spec §SC-001] (Met: SC-001 is checked by the two screening rows per FR-005 (one per distinct work))
+- [x] CHK013 Is SC-004 ("names the strongest contrary result") objectively checkable? [Measurability, Spec §SC-004] (Met: SC-004 names Vall et al. 2019 or, if not merged, Neto et al. 2025, a string check)
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK014 Is the outcome defined if Schweiger et al. fails verification while Vall et al. passes (or the reverse)? [Edge Case, Spec §Acceptance Scenario 3]
-- [ ] CHK015 Is the case of two cached file names with the same hash covered with a recording rule? [Edge Case, Spec §Clarifications]
-- [ ] CHK016 Is it specified that the note must not claim any order improves perceived album quality? [Coverage, Spec §User Story 2]
+- [x] CHK014 Is the outcome defined if Schweiger et al. fails verification while Vall et al. passes (or the reverse)? [Edge Case, Spec §Acceptance Scenario 3] (Met: New Clarification and US1 scenario 3: each work decided independently, R3 keeps 3 counted)
+- [x] CHK015 Is the case of two cached file names with the same hash covered with a recording rule? [Edge Case, Spec §Clarifications] (Met: Clarifications: both cached files hashed, the matching one recorded (scout-contra name if both match))
+- [x] CHK016 Is it specified that the note must not claim any order improves perceived album quality? [Coverage, Spec §User Story 2] (Met: US2 scenario 1: no claim that any order improves perceived album quality)
 
 ## Non-Functional and Dependencies
 
-- [ ] CHK017 Are access constraints (open access only, quotes < 15 words, no provider spend) stated as requirements? [Completeness, Spec §FR-009]
-- [ ] CHK018 Are the lead's "proceed" and re-review documented as gates rather than assumptions? [Dependency, Spec §Assumptions, §FR-007]
+- [x] CHK017 Are access constraints (open access only, quotes < 15 words, no provider spend) stated as requirements? [Completeness, Spec §FR-009] (Met: FR-009: open access, quotes < 15 words, no provider spend)
+- [x] CHK018 Are the lead's "proceed" and re-review documented as gates rather than assumptions? [Dependency, Spec §Assumptions, §FR-007] (Met: FR-007 now states both lead gates (proceed before writes; counting only after re-review))
 
 ## Notes
 

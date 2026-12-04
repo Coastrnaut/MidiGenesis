@@ -12,44 +12,44 @@ Depth: standard. Audience: the lead (reviewer) before Phase B.
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are all three verification steps required for each of the six candidate works, including those already marked full_text by the scout? [Completeness, Spec §FR-002]
-- [ ] CHK002 Is the rule for resolving non-standard identifiers (2026 EMNLP DOIs) and recording the resolved identifier specified? [Completeness, Spec §Clarifications, Research D2]
-- [ ] CHK003 Is the repository-origin exclusion (MusiChat) stated with what is checked (authors, affiliations, code links)? [Completeness, Spec §Clarifications]
-- [ ] CHK004 Is the `halves` field (which half of the reason a link supports) defined with allowed values? [Completeness, Data model]
+- [x] CHK001 Are all three verification steps required for each of the six candidate works, including those already marked full_text by the scout? [Completeness, Spec §FR-002] (Met: FR-002 applies to each candidate whatever the scout's access label; Acceptance Scenario 2)
+- [x] CHK002 Is the rule for resolving non-standard identifiers (2026 EMNLP DOIs) and recording the resolved identifier specified? [Completeness, Spec §Clarifications, Research D2] (Met: Clarification 4: Crossref, then ACL Anthology ID or OpenAlex; the identifier that resolves is recorded (verification.identity in lit/C06.json))
+- [x] CHK003 Is the repository-origin exclusion (MusiChat) stated with what is checked (authors, affiliations, code links)? [Completeness, Spec §Clarifications] (Met: Clarification 5 and Edge Cases: authorship and code links checked; MusiChat verification records authors not derived from MidiGenesis)
+- [x] CHK004 Is the `halves` field (which half of the reason a link supports) defined with allowed values? [Completeness, Data model] (Met: data-model.md halves: damage, confined or both)
 
 ## Requirement Clarity
 
-- [ ] CHK005 Is the condition for MusiChat or Louie et al. to count as direct stated in terms of a measured or coded locator result? [Clarity, Spec §Clarifications]
-- [ ] CHK006 Is "adds a method not already present" defined by a list of method types, so redundancy exclusions are reproducible? [Clarity, Spec §Clarifications]
-- [ ] CHK007 Is the confound between state persistence and locality in MusiChat named as something the entailment must state? [Clarity, Spec §Edge Cases]
+- [x] CHK005 Is the condition for MusiChat or Louie et al. to count as direct stated in terms of a measured or coded locator result? [Clarity, Spec §Clarifications] (Met: Clarification 1: direct only if the locator shows a measured (MusiChat) or measured/coded (Louie et al.) result)
+- [x] CHK006 Is "adds a method not already present" defined by a list of method types, so redundancy exclusions are reproducible? [Clarity, Spec §Clarifications] (Met: Clarification 2 lists the method types (over-editing, edit-level precision, intent preservation, correct-to-incorrect rate))
+- [x] CHK007 Is the confound between state persistence and locality in MusiChat named as something the entailment must state? [Clarity, Spec §Edge Cases] (Met: Edge Cases: the entailment states which variable was manipulated)
 
 ## Requirement Consistency
 
-- [ ] CHK008 Is Snell et al.'s placement (one `links` entry with the contrary bearing in `counterevidence`) consistent between spec context table, clarifications, acceptance scenarios and data model? [Consistency, Spec §Context, §Clarifications]
-- [ ] CHK009 Is Snell et al.'s placement in C06-R2 consistent with its contrary placement in C06-R3 (RP-060), with the different findings named? [Consistency, Cross-feature]
-- [ ] CHK010 Are scout "direct" labels for code studies and the umbrella definition reconciled by one stated rule? [Consistency, Spec §FR-006]
+- [x] CHK008 Is Snell et al.'s placement (one `links` entry with the contrary bearing in `counterevidence`) consistent between spec context table, clarifications, acceptance scenarios and data model? [Consistency, Spec §Context, §Clarifications] (Met: Context note, Clarification 3, Acceptance Scenario 3 and checklist-review Clarification agree: one links entry with the contrary bearing in counterevidence)
+- [x] CHK009 Is Snell et al.'s placement in C06-R2 consistent with its contrary placement in C06-R3 (RP-060), with the different findings named? [Consistency, Cross-feature] (Met: checklist-review Clarification: R2 link for correct-to-incorrect flips, R3 contrary for continued gains, named findings)
+- [x] CHK010 Are scout "direct" labels for code studies and the umbrella definition reconciled by one stated rule? [Consistency, Spec §FR-006] (Met: FR-006 plus checklist-review Clarification: C04-C06 convention of review round 3, scout label kept in scout_directness)
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK011 Is SC-003 (direct 0 → >= 1, or a trail) measurable without judgement about which locator counts? [Measurability, Spec §SC-003]
-- [ ] CHK012 Is the count in SC-001 (6 distinct works, 7 records) unambiguous? [Clarity, Spec §SC-001]
+- [x] CHK011 Is SC-003 (direct 0 → >= 1, or a trail) measurable without judgement about which locator counts? [Measurability, Spec §SC-003] (Met: checklist-review Clarification: direct music link = directness direct, music study, review verdict supports; trail reinstated after round 3)
+- [x] CHK012 Is the count in SC-001 (6 distinct works, 7 records) unambiguous? [Clarity, Spec §SC-001] (Met: checklist-review Clarification: 6 distinct works from 7 scout records)
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK013 Are requirements defined for a candidate that supports only one half of the reason? [Coverage, Spec §Edge Cases]
-- [ ] CHK014 Is the outcome defined if every music candidate fails verification (trail required)? [Exception Flow, Spec §FR-008]
-- [ ] CHK015 Is the handling of an ACM paper without an open-access copy (Louie et al.) specified? [Edge Case, Gap]
+- [x] CHK013 Are requirements defined for a candidate that supports only one half of the reason? [Coverage, Spec §Edge Cases] (Met: Edge Cases: merged with the half stated; data-model.md halves field)
+- [x] CHK014 Is the outcome defined if every music candidate fails verification (trail required)? [Exception Flow, Spec §FR-008] (Met: FR-008 and SC-003: trail of at least 6 queries across 2 sources (reinstated as no_direct_search))
+- [x] CHK015 Is the handling of an ACM paper without an open-access copy (Louie et al.) specified? [Edge Case, Gap] (Met: checklist-review Clarification: ACM OA or author copy only, else dropped as no OA full text)
 
 ## Argument Note
 
-- [ ] CHK016 Does the spec require the note to address both halves of the reason and the oracle-location limit? [Completeness, Spec §User Story 2]
-- [ ] CHK017 Is the strongest counterevidence for C06-R2 identified or is a selection rule given? [Ambiguity, Spec §FR-007]
+- [x] CHK016 Does the spec require the note to address both halves of the reason and the oracle-location limit? [Completeness, Spec §User Story 2] (Met: checklist-review Clarification: note covers both halves and the oracle-location limit; User Story 2)
+- [x] CHK017 Is the strongest counterevidence for C06-R2 identified or is a selection rule given? [Ambiguity, Spec §FR-007] (Met: checklist-review Clarification: ranking rule; Fernandes et al. 2026 after RP-143)
 
 ## Dependencies and Assumptions
 
-- [ ] CHK018 Are the "proceed" gate and the serial single-writer order with RP-058, RP-060, RP-061 stated? [Dependency, Plan §Structure Decision]
-- [ ] CHK019 Are write-scope limits stated as requirements? [Completeness, Spec §FR-009]
+- [x] CHK018 Are the "proceed" gate and the serial single-writer order with RP-058, RP-060, RP-061 stated? [Dependency, Plan §Structure Decision] (Met: Assumptions (proceed gate) and plan.md Structure Decision (single writer, serial RP-058..RP-061))
+- [x] CHK019 Are write-scope limits stated as requirements? [Completeness, Spec §FR-009] (Met: FR-009 (requirement): three C06 lit files and this directory, no git writes, no feature.json edits)
 
 ## Notes
 
-- Items are left unchecked for the reviewer; `/speckit-implement` reads checklist state but does not modify markers.
+- Reviewed 2026-12-03 (checklist pass): all items met; spec/plan fixes noted inline.

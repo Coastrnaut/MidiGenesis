@@ -18,6 +18,20 @@ Resolved by the agent with documented defaults from the red-team brief (no owner
 - Q: Which screened works are included? → A: include only on-topic works (any stance except irrelevant) with open-access full text that bear materially on the reason; opposing and mixed works are prioritised for verification, supporting works are counted for the base rate.
 - Q: Which sources run the preregistered queries? → A: OpenAlex works search for every query (covers arXiv); Crossref is used for DOI identity checks and DataCite for arXiv DOIs, not as a second screening stream (to keep the top-15 screening count defined per query).
 
+### Checklist review 2026-12-03
+
+- Q: What does each verdict require in the output? → A: stands = no change to the reason, `must_answer` names what the
+  paper must still answer; narrow = `proposed_wording` gives the narrower text; concede = the reason keeps its scope
+  but `proposed_wording` and `must_answer` state the concession the paper must make; drop = the reason is removed and
+  `proposed_wording` explains why. Every verdict carries `proposed_wording` and `must_answer`.
+- Q: Do the preregistered queries cover every query type? → A: Every reason has failure or limitation and survey or
+  evaluation terms plus neutral topic terms; no reason has a separate "replication" query, and R2-R4 have no explicit
+  "null result" query. This is recorded as a limitation of the preregistration; the queries were fixed before any
+  search and were not changed afterwards.
+- Q: How is supporting evidence reported? → A: Supporting works are counted in `base_rate` and may be included as
+  evidence with a "Supports" or "Mixed" bearing; each `base_rate_comment` weighs them against the opposing works.
+- Q: How is a quote measured? → A: Fewer than 15 whitespace-separated tokens.
+
 ## Blind inputs (Phase 1 reads only these)
 
 - `docs/lab/paper/lit/C02.json`: fields `claim_text`, `revised_claim`, and each reason's `text` / `revised_text` only.
@@ -55,8 +69,8 @@ Claim C02: "Hierarchical musical plans can improve explicit long-form structural
 
 ## Preregistered queries (written before any search was run)
 
-Each query runs on OpenAlex works search (includes arXiv-indexed works) and, where noted, Crossref; top 15 hits per
-query are screened.
+Each query runs on OpenAlex works search (includes arXiv-indexed works); Crossref and DataCite are used only for
+identity checks (Clarification 3). The top 15 hits per query are screened.
 
 ### R1
 1. hierarchical music generation long-term structure
@@ -162,10 +176,12 @@ The lead gets a claim verdict, the single strongest counterargument and proposed
 - **FR-008**: The agent MUST NOT write outside its spec dir, the three red-team lit files and new docs/pdf PDFs, and
   MUST NOT perform git writes.
 - **FR-009**: No Semantic Scholar, no paywall bypass, no LLM or paid provider calls; the OpenAlex key only in the
-  Authorization header.
+  Authorization header, never printed, logged or written to any file.
 
 - **FR-010**: Opposing arguments MUST weigh surveys, meta-analyses and replications above single cases, and MUST state
   how representative each opposing work is (one dramatic case is not a trend).
+- **FR-011**: Supporting evidence found by the searches MUST be reported (base-rate counts and, where included,
+  evidence items with a supporting or mixed bearing), not only opposing evidence.
 
 ### Key Entities
 
@@ -179,9 +195,11 @@ The lead gets a claim verdict, the single strongest counterargument and proposed
 
 - **SC-001**: >=8 queries per reason logged; >=15 screened works per query (or all hits).
 - **SC-002**: Base rate (screened/opposes/supports/mixed) reported per reason.
-- **SC-003**: Every included evidence item has sha256 matching the cached file and a quote under 15 words.
+- **SC-003**: Every included evidence item has sha256 matching the cached file and a quote of fewer than 15
+  whitespace-separated tokens.
 - **SC-004**: All four reasons have a verdict from {stands, narrow, concede, drop} and proposed wording.
-- **SC-005**: redteam-C02.json parses and contains every key of the brief schema.
+- **SC-005**: redteam-C02.json parses and contains every key of the RedTeamReport schema in data-model.md (the brief
+  schema).
 
 ## Assumptions
 

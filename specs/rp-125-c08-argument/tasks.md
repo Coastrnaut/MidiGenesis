@@ -41,7 +41,7 @@ Single pass after the evidence features; MVP = US1 (six fields), US2 adds the ed
 
 ## Phase 6: Convergence
 
-- [ ] T011 Lead: run the adversarial check on `docs/lab/paper/argument-nodes/C08.md` after the RP-066..RP-069 re-reviews; drop or keep the "(unreviewed)" Nápoles et al. 2018 qualifier per the re-review verdict and confirm the omitted C05 edge per spec Assumptions (partial)
+- [X] T011 Lead: run the adversarial check on `docs/lab/paper/argument-nodes/C08.md` after the RP-066..RP-069 re-reviews; drop or keep the "(unreviewed)" Nápoles et al. 2018 qualifier per the re-review verdict and confirm the omitted C05 edge per spec Assumptions (partial) — done: lit/review-round3-C08.json and review-round4/5-C08.json node_review (C05 non-edge confirmed; no '(unreviewed)' marker left in argument-nodes/C08.md), applied in 0bcb5a4e; ledger RP-125 done 28db304c
 
 ## Phase 7: Convergence
 
@@ -76,3 +76,20 @@ Single pass after the evidence features; MVP = US1 (six fields), US2 adds the ed
 - [X] T026 Verify at origin/main (a3408665) and apply the code-alignment precision fixes: `revised_claim` "tempo changes after the first tick" (src/export/package.cpp:249-250 uses bpmAt(0) only) and `gaps` "src/midi/smf.cpp:231-251, applied at :317"; report the manuscript Sec 3.8 replacement to the lead instead of editing manuscript.md per review-round5-C08.json code_alignment_review (contradicts)
 - [X] T027 Correct `docs/lab/paper/argument-nodes/C08.md` Qualifiers: "six of seven pairs between diff tools"; "doubled pitches, unequal chord durations" (chord durations are unified, not dropped; package.cpp:223); keep the whole file at most 275 words per review-round5-C08.json node_review (contradicts)
 - [X] T028 Add claim-level `review_response` items with `answer_type` for every round-5 finding and `wording_log` entries with the previous wording; run `python -I scripts/quality_gate.py scan` and check C08.json parses per FR-007 / FR-008 (partial)
+
+## Phase 12: Warrant joining clause (RP-002 FR-002, checklist review 2026-12-03)
+
+- [X] T029 Add the FR-002 joining clause to the Warrant of docs/lab/paper/argument-nodes/C08.md (RP-002 T046): "Jointly: R1 gives readers, R2-R3 what each format carries, R4 enumerable differences." (revised_claim sentence 1; C08-R1..R4 revised_text). Trim: Response "conceded (Claim narrowed); for MidiGenesis exports, a proposal, not a result." (the dropped sentence restated the Claim's named-tool-and-metric scope; concession kept). Six fields 274 -> 274 (RP-002 rule: six field lines, bold labels included; heading, bullet markers, Check excluded); Edges unchanged
+- [X] T030 Update the node heading in spec.md, contracts/node.md and data-model.md from `## C08` to `### C08 (RP-125) - <title>` and the word-count note from whole-file `wc -w` to the RP-002 rule, with dated notes (RP-002 T049)
+
+## Phase 13: Joining-clause review (independent reviewer, 2026-12-03)
+
+- [X] T031 Review the T029 joining clause and trim against lit/C08.json, FR-002 and review-round3..5-C08 — done: clause was telegraphic; now "Jointly, R1-R3 show what named tools read in each format, and R4 makes roundtrip differences enumerable." (claim: formats named tools read; differences enumerable for a named tool; no lossless claim); Response trim keeps review-round4-C08's concession and "proposal, not a result"; to make room, R4 "Canonical forms give diff tools fixed units" (listing moved to the clause). Six fields 274 by the RP-002 rule
+
+## Phase 14: Convergence
+
+- [X] T032 Update quickstart.md step 1 and contracts/node.md item 2: step 1 counts the whole file with `split()` (290 today, over 275, while the node is 274 by the RP-002 rule that the T030 note adopted) and checks labels `Final wording` and `Counterargument`, which the node no longer uses (`Claim (final)`, `Strongest counterargument`), so it prints False for two fields; replace with the RP-002 six-field count over the six current labels, with a dated note, per SC-001 (contradicts) — done: quickstart step 1 now runs the RP-002 six-field count over the current labels (prints '6 274'), dated note on the old whole-file split() (290) and old labels; contracts/node.md item 2 states the RP-002 rule with a dated note
+
+## Phase 15: Convergence
+
+- [x] T033 Add the Check line to the C08 node (it has none) in the recorded form "- **Check:** review-round5-C08 — revise, applied; closed (adversarial-review.md, Round 2 (node checks))" (lead decision 2026-12-03), outside the word count, per rp-002 FR-007 and the umbrella contract (missing) — open: C08 node edits belong to the agent holding C03-C08 (lead) — done: Check line added to C08 (2026-12-03), word count unchanged (274)

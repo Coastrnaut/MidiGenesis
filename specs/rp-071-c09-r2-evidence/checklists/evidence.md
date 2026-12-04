@@ -12,34 +12,35 @@ Depth: standard. Audience: the lead (reviewer) before Phase B. Defaults chosen a
 
 ## Requirement Completeness
 
-- [ ] CHK001 Is the set of scout directories to sweep enumerated (all eight) rather than implied? [Completeness, Spec §FR-002, Research D1]
-- [ ] CHK002 Are the matching rules for a C09-R2 candidate (file name and target field) specified? [Completeness, Research D1]
-- [ ] CHK003 Is every element of the note check listed (sentence count, counted-only support, SHARP between-session limit and IteraSong restart behaviour, concession)? [Completeness, Spec §FR-003, Contract]
-- [ ] CHK004 Is the end status defined for both outcomes (note edited vs unchanged)? [Completeness, Spec §FR-007]
+- [x] CHK001 Is the set of scout directories to sweep enumerated (all eight) rather than implied? [Completeness, Spec §FR-002, Research D1] (Met: FR-002 and SC-001 (all eight); research D1 lists contra, eval, hci, llm, music, repro, sys, theory)
+- [x] CHK002 Are the matching rules for a C09-R2 candidate (file name and target field) specified? [Completeness, Research D1] (Met: research D1: file names C09* and any item with target_reason or claim_reason C09-R2)
+- [x] CHK003 Is every element of the note check listed (sentence count, counted-only support, SHARP between-session limit and IteraSong restart behaviour, concession)? [Completeness, Spec §FR-003, Contract] (Met: FR-003 and research D2 (a)-(e): sentence count, counted-only support, SHARP between-session limit, IteraSong restart, concession)
+- [x] CHK004 Is the end status defined for both outcomes (note edited vs unchanged)? [Completeness, Spec §FR-007] (Met: FR-007: awaiting re-review if edited, otherwise implemented, no change; Edge Cases)
 
 ## Requirement Clarity
 
-- [ ] CHK005 Is "counted link" pinned to a named list (Gray, Decibel, MOODS, SHARP, IteraSong) and to the matrix as authority? [Clarity, Spec §Context, §Assumptions]
-- [ ] CHK006 Is the sentence-count rule (at most 4) objectively countable? [Measurability, Spec §SC-003]
-- [ ] CHK007 Is "minimal edit" bounded (what may change, what may not)? [Clarity, Research D3, Gap]
+- [x] CHK005 Is "counted link" pinned to a named list (Gray, Decibel, MOODS, SHARP, IteraSong) and to the matrix as authority? [Clarity, Spec §Context, §Assumptions] (Met: Context table (Gray, Decibel, MOODS, SHARP, IteraSong) and Assumptions (matrix and review files are the authority))
+- [x] CHK006 Is the sentence-count rule (at most 4) objectively countable? [Measurability, Spec §SC-003] (Met: SC-003 plus checklist-review Clarification defining sentence ends and abbreviation handling)
+- [x] CHK007 Is "minimal edit" bounded (what may change, what may not)? [Clarity, Research D3, Gap] (Met: checklist-review Clarification: only argument_note text, only to add a missing FR-003 point; no other field touched)
 
 ## Requirement Consistency
 
-- [ ] CHK008 Are the reported counts (5 counted, 3 direct) consistent across spec context, success criteria and research? [Consistency]
-- [ ] CHK009 Is the treatment of the stale ledger baseline (report, not edit) consistent with the write-scope rule? [Consistency, Spec §FR-005]
-- [ ] CHK010 Is the "no new search" decision consistent with FR-004's logging requirement? [Consistency, Spec §Clarifications, §FR-004]
+- [x] CHK008 Are the reported counts (5 counted, 3 direct) consistent across spec context, success criteria and research? [Consistency] (Met: Context, FR-001, Clarification 1 and research D4 all give 5 counted, 3 direct; confirmed in review-round5-C09.json)
+- [x] CHK009 Is the treatment of the stale ledger baseline (report, not edit) consistent with the write-scope rule? [Consistency, Spec §FR-005] (Met: FR-008 (stale baseline reported, not edited) agrees with FR-005 write scope, which excludes the ledger)
+- [x] CHK010 Is the "no new search" decision consistent with FR-004's logging requirement? [Consistency, Spec §Clarifications, §FR-004] (Met: Clarification 2 and FR-008 (no new search) with FR-004 (log edits and any query; note edit tagged RP-071 note-edit per research D3))
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK011 Is the behaviour defined if the sweep finds an unexpected C09-R2 item? [Edge Case, Spec §US1]
-- [ ] CHK012 Is the behaviour defined if the other agent changed C09-R2 since the matrix was built? [Edge Case, Spec §Edge Cases]
-- [ ] CHK013 Is the behaviour defined if a required note point cannot fit within 4 sentences? [Edge Case, Gap]
+- [x] CHK011 Is the behaviour defined if the sweep finds an unexpected C09-R2 item? [Edge Case, Spec §US1] (Met: US1 scenario 2 plus checklist-review Clarification: report to lead, not merged here; none found)
+- [x] CHK012 Is the behaviour defined if the other agent changed C09-R2 since the matrix was built? [Edge Case, Spec §Edge Cases] (Met: Edge Cases: re-read and re-derive counts before judging)
+- [x] CHK013 Is the behaviour defined if a required note point cannot fit within 4 sentences? [Edge Case, Gap] (Met: checklist-review Clarification: required points take priority, compress, else report dropped detail; limit applies to the note as first written)
 
 ## Dependencies and Constraints
 
-- [ ] CHK014 Is the serial writer order (after the previous C09 feature) documented? [Dependency, Spec §Assumptions]
-- [ ] CHK015 Is the rule "no link removed" stated as a requirement? [Constraint, Spec §FR-001]
+- [x] CHK014 Is the serial writer order (after the previous C09 feature) documented? [Dependency, Spec §Assumptions] (Met: Assumptions: RP-070..RP-073 edit lit/C09.json serially in ID order; plan Constraints)
+- [x] CHK015 Is the rule "no link removed" stated as a requirement? [Constraint, Spec §FR-001] (Met: FR-008: links MUST NOT be removed; Clarification 3 (Simmhan stays))
 
 ## Notes
 
 - `/speckit-implement` reads checklist state but does not modify markers.
+- Reviewed 2026-12-03 (checklist pass): all items met; spec/plan fixes noted inline.

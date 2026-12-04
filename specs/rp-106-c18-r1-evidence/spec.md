@@ -65,6 +65,17 @@ Resolved autonomously with documented defaults (no owner questions asked):
   and Schnitzer's own result that the rhythm feature showed almost no album effect (consistency is timbral only); the
   MIDI palette analogue stays untested.
 
+Checklist review 2026-12-03 (before closing):
+
+- Q: Do the later rounds change what this feature is judged on? → A: This spec governs the RP-106 snapshot
+  (verification, merge and the note as RP-106 wrote it, recorded in `audit.md`). Later rounds rewrote the reason and
+  the note: red team RP-155 (`redteam-C18.json`, concede) and `review-round3..6-C18.json` (round 4 why-test moved the
+  concession into the note and restricted the reason to the measurable property; round 4 added the symbolic
+  `no_direct_search` trail). FR-006's "keep the round-2 reviewer wording" binds the RP-106 note; the current note in
+  `lit/C18.json` is governed by those review files, which win.
+- Q: What happens to the counts if the candidate fails verification? → A: Nothing is removed: C18-R1 stays at its 4
+  counted links (2 direct), the drop is logged, and the closure reports "counted 4 + merged pending 0".
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The reason's evidence is complete and verified (Priority: P1)
@@ -85,8 +96,8 @@ as a merged link, a merged contrary entry or a logged drop in `screening-C18.csv
 1. **Given** the scout candidate's identity, cached PDF hash and locator all check out, **When** its finding supports
    measurable within-album timbral consistency, **Then** it is merged into `links` with all its fields kept,
    `revision: 3`, `merged_from: "scout-music"` and `music_domain: true`.
-2. **Given** the candidate fails identity, hash or locator verification, **When** screened, **Then** it is not merged
-   and the reason is logged in the screening file.
+2. **Given** the candidate fails identity, hash or locator verification, **When** screened, **Then** it is not merged,
+   the reason is logged in the screening file, and C18-R1 stays at its 4 counted links (2 direct).
 3. **Given** the candidate is the same study as a link already under C18-R1 (any version), **When** merging, **Then**
    it is skipped.
 
@@ -118,7 +129,9 @@ untested MIDI palette analogue.
   and its limitations must say that MIDI palette consistency is untested.
 - The cached PDF is missing or its hash differs: the candidate is not merged until a lawful open-access copy is cached
   and hashed; no paywall bypass.
-- Another agent edits `lit/C18.json` concurrently: implementation waits for the lead's "proceed".
+- Another agent edits `lit/C18.json` concurrently: implementation waits for the lead's "proceed", re-reads the file
+  immediately before each write and changes only C18-R1 keys (research.md D6); if the file changed since
+  verification, the C18-R1 duplicate check is repeated before merging.
 
 ## Requirements *(mandatory)*
 
@@ -133,7 +146,8 @@ untested MIDI palette analogue.
   registry, the cached PDF in `docs/pdf/` with its sha256 recomputed and compared, and the locator read in the full
   text.
 - **FR-004**: A verified candidate MUST be merged into `links` or `contrary` by its bearing, keeping all its fields,
-  with `revision: 3`, `merged_from: "scout-music"` and `music_domain`; a work already present under C18-R1 MUST be
+  with `revision: 3`, `merged_from: "scout-music"`, `music_domain` and a `verified` record (identity, hash_match,
+  locator_read, by, date; data-model.md); a work already present under C18-R1 MUST be
   skipped; no work may appear in both lists.
 - **FR-005**: A candidate that fails any check MUST be dropped with the reason logged in `screening-C18.csv`; every
   verification query MUST be logged in `search-log-C18.jsonl`, tagged with "RP-106".
@@ -141,7 +155,9 @@ untested MIDI palette analogue.
   the round-2 reviewer wording, and concede the production-imprint counterevidence, the timbre-only scope (no rhythm
   album effect) if Flexer and Schnitzer is merged, and the untested MIDI analogue.
 - **FR-007**: Merged links MUST stay unreviewed (no verdict written by the worker); closure reports "counted N +
-  merged pending M" and the feature ends "implemented, awaiting re-review".
+  merged pending M" and the feature ends "implemented, awaiting re-review". Two lead gates apply: no write to
+  `lit/C18.json` before the lead's "proceed" message, and a merged link counts only after the lead's independent
+  re-review (`review-round3-C18.json` or later).
 - **FR-008**: Writes MUST be limited to `docs/lab/paper/lit/C18.json` (reason C18-R1 only),
   `lit/search-log-C18.jsonl`, `lit/screening-C18.csv`, new PDFs in gitignored `docs/pdf/`, and this feature
   directory; no git writes; no ledger edits.

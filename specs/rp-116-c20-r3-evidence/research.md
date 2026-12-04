@@ -34,3 +34,5 @@
 - Decision: `argument_note_revision` 2; note names the three counted studies plus Sturm (if merged, provisional),
   states the hypotheses they removed, reports the contrary search outcome, and concedes publication bias and
   benchmark-bound scope.
+
+- Design-file refresh (2026-12-03): plan.md Target Platform refreshed to match delivery: the research worktree C:/GIT/MidiGenesis/.claude/worktrees/research-paper (branch research/paper).

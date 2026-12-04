@@ -10,44 +10,44 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are identity-verification requirements specified for both candidates, naming the registries to use? [Completeness, Spec §FR-001]
-- [ ] CHK002 Is the cached-copy requirement (location, hash, source URL) stated for every merged entry? [Completeness, Spec §FR-002]
-- [ ] CHK003 Are the fields a merged entry must keep and add (revision, merged_from, music_domain, verification) fully listed? [Completeness, Spec §FR-004, data-model.md]
-- [ ] CHK004 Is the content of a screening record specified (stage, decision, reason prefix "RP-112:")? [Completeness, Spec §FR-007, §FR-013]
+- [x] CHK001 Are identity-verification requirements specified for both candidates, naming the registries to use? [Completeness, Spec §FR-001] (Met: FR-001 OpenAlex and Crossref or arXiv record)
+- [x] CHK002 Is the cached-copy requirement (location, hash, source URL) stated for every merged entry? [Completeness, Spec §FR-002] (Met: FR-002 docs/pdf, sha256, source_url (added))
+- [x] CHK003 Are the fields a merged entry must keep and add (revision, merged_from, music_domain, verification) fully listed? [Completeness, Spec §FR-004, data-model.md] (Met: FR-004, data-model.md verification block)
+- [x] CHK004 Is the content of a screening record specified (stage, decision, reason prefix "RP-112:")? [Completeness, Spec §FR-007, §FR-013] (Met: FR-007, FR-013 reason starts RP-112:)
 
 ## Requirement Clarity
 
-- [ ] CHK005 Is "direct" for C19 defined with a test a reviewer can apply (measured on music, modality recorded)? [Clarity, Spec §FR-008]
-- [ ] CHK006 Is the eligibility test for a legal analysis (reasoned argument with cited law versus opinion only) stated precisely enough to decide merge versus drop? [Clarity, Spec §FR-005, §Clarifications]
-- [ ] CHK007 Is the wording rule for legal arguments ("the authors argue", not an observed effect) stated? [Clarity, Spec §FR-005]
-- [ ] CHK008 Is the strongest counterevidence (metadata missing, wrong or inherited) identified by name? [Clarity, Spec §Clarifications]
-- [ ] CHK009 Is the transfer limit (training data and datasets versus per-reference records) required in the note? [Clarity, Gap]
+- [x] CHK005 Is "direct" for C19 defined with a test a reviewer can apply (measured on music, modality recorded)? [Clarity, Spec §FR-008] (Met: Clarification: measured on music, modality recorded)
+- [x] CHK006 Is the eligibility test for a legal analysis (reasoned argument with cited law versus opinion only) stated precisely enough to decide merge versus drop? [Clarity, Spec §FR-005, §Clarifications] (Met: Clarification: reasoned analysis with cited law in a peer-reviewed venue, else drop)
+- [x] CHK007 Is the wording rule for legal arguments ("the authors argue", not an observed effect) stated? [Clarity, Spec §FR-005] (Met: FR-005 and Clarification: worded as the authors' argument)
+- [x] CHK008 Is the strongest counterevidence (metadata missing, wrong or inherited) identified by name? [Clarity, Spec §Clarifications] (Met: Clarification names Longpre and Agnew)
+- [x] CHK009 Is the transfer limit (training data and datasets versus per-reference records) required in the note? [Clarity, Gap] (Met: FR-009 transfer limit and Edge Case)
 
 ## Requirement Consistency
 
-- [ ] CHK010 Are the baseline counts consistent with claim-evidence-matrix.csv, and is the ledger baseline mismatch (2/0 versus 3/1) explained and routed to the lead? [Consistency, Spec §Context]
-- [ ] CHK011 Is the relabelling of Stober and Dornis from "direct" to "indirect" consistent with the C19 rule and with `music_domain: true`? [Consistency, Spec §FR-008]
-- [ ] CHK012 Is the decision that Bandy and Vincent go only in links consistent with the concession resting on the existing contrary entries? [Consistency, Spec §Clarifications]
-- [ ] CHK013 Is the end state ("implemented, awaiting re-review"; "counted N + merged pending M") consistent across spec, contract and success criteria? [Consistency, Spec §FR-012, contracts/]
-- [ ] CHK014 Are the write-scope limits identical in the spec, the plan and the contract? [Consistency, Spec §FR-011]
+- [x] CHK010 Are the baseline counts consistent with claim-evidence-matrix.csv, and is the ledger baseline mismatch (2/0 versus 3/1) explained and routed to the lead? [Consistency, Spec §Context] (Met: Context explains 2/0 vs 3/1 and routes it to the lead)
+- [x] CHK011 Is the relabelling of Stober and Dornis from "direct" to "indirect" consistent with the C19 rule and with `music_domain: true`? [Consistency, Spec §FR-008] (Met: Clarification: indirect with music_domain true)
+- [x] CHK012 Is the decision that Bandy and Vincent go only in links consistent with the concession resting on the existing contrary entries? [Consistency, Spec §Clarifications] (Met: Clarification: links only; concession rests on existing contrary)
+- [x] CHK013 Is the end state ("implemented, awaiting re-review"; "counted N + merged pending M") consistent across spec, contract and success criteria? [Consistency, Spec §FR-012, contracts/] (Met: FR-012 and contract)
+- [x] CHK014 Are the write-scope limits identical in the spec, the plan and the contract? [Consistency, Spec §FR-011] (Met: FR-011/SC-005 now include the feature directory, matching plan and contract)
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK015 Can every success criterion be checked from the three lit files, docs/pdf and the feature directory alone? [Measurability, Spec §SC]
-- [ ] CHK016 Is the argument-note limit (4 sentences or fewer) and its "present and verified" concession stated as countable criteria? [Measurability, Spec §SC-004]
+- [x] CHK015 Can every success criterion be checked from the three lit files, docs/pdf and the feature directory alone? [Measurability, Spec §SC] (Met: checklist-review Clarification names the evidence files)
+- [x] CHK016 Is the argument-note limit (4 sentences or fewer) and its "present and verified" concession stated as countable criteria? [Measurability, Spec §SC-004] (Met: SC-004)
 
 ## Scenario & Edge Case Coverage
 
-- [ ] CHK017 Is the behaviour defined when a cached copy is missing, altered or not open access? [Edge Case, Spec §Edge Cases]
-- [ ] CHK018 Is the preprint-versus-published case (TISMIR and arXiv; arXiv and NeurIPS Datasets and Benchmarks) covered by a single-key rule? [Edge Case, Spec §Edge Cases]
-- [ ] CHK019 Is the concurrent-edit risk on lit/C19.json addressed (wait for proceed, re-read, edit only C19-R3)? [Coverage, Spec §Assumptions]
-- [ ] CHK020 Is the case where the legal analysis fails the eligibility test (drop and log) covered? [Coverage, Spec §FR-005]
+- [x] CHK017 Is the behaviour defined when a cached copy is missing, altered or not open access? [Edge Case, Spec §Edge Cases] (Met: Edge Case: re-fetch or drop and log)
+- [x] CHK018 Is the preprint-versus-published case (TISMIR and arXiv; arXiv and NeurIPS Datasets and Benchmarks) covered by a single-key rule? [Edge Case, Spec §Edge Cases] (Met: Edge Case (TISMIR DOI) and Clarification (arXiv vs NeurIPS D&B))
+- [x] CHK019 Is the concurrent-edit risk on lit/C19.json addressed (wait for proceed, re-read, edit only C19-R3)? [Coverage, Spec §Assumptions] (Met: Edge Case and Assumptions)
+- [x] CHK020 Is the case where the legal analysis fails the eligibility test (drop and log) covered? [Coverage, Spec §FR-005] (Met: FR-005 and Clarification: drop and log)
 
 ## Dependencies & Assumptions
 
-- [ ] CHK021 Are access limits (OpenAlex key handling, open access only) documented as constraints? [Dependency, plan.md]
-- [ ] CHK022 Is the dependency on the lead's independent re-review for counting stated? [Assumption, Spec §Assumptions]
-- [ ] CHK023 Are the music_domain values per candidate stated as assumptions? [Assumption, Spec §Edge Cases]
+- [x] CHK021 Are access limits (OpenAlex key handling, open access only) documented as constraints? [Dependency, plan.md] (Met: Assumptions access limits (bearer key, 429 rule) and plan)
+- [x] CHK022 Is the dependency on the lead's independent re-review for counting stated? [Assumption, Spec §Assumptions] (Met: Assumptions and FR-012)
+- [x] CHK023 Are the music_domain values per candidate stated as assumptions? [Assumption, Spec §Edge Cases] (Met: Clarification (Stober true) and Edge Case (Bandy false))
 
 ## Notes
 

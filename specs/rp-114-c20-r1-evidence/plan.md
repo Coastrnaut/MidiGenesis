@@ -33,7 +33,7 @@ PDFs in `docs/pdf/` (gitignored); all six candidate files are present (research 
 candidate; C20-R2..R4 and claim-level fields unchanged by RP-114 (JSON dump compare); `ctest --preset
 windows-msvc-release -R "^(governance|docs)\."` unaffected (no MG spec, ledger or src change).
 
-**Target Platform**: shared checkout `C:/GIT/MidiGenesis` (shared with engineering).
+**Target Platform**: the research worktree `C:/GIT/MidiGenesis/.claude/worktrees/research-paper` (branch research/paper; refreshed 2026-12-03).
 
 **Project Type**: research evidence record.
 
@@ -41,7 +41,7 @@ windows-msvc-release -R "^(governance|docs)\."` unaffected (no MG spec, ledger o
 least 3 s apart, 60 s wait on HTTP 429.
 
 **Constraints**: lawful open access only; quotes under 15 words; no padding; writes limited to the three lit files and
-this feature directory; `.specify/feature.json` persist skipped (shared checkout); another agent edits `lit/C20.json`
+this feature directory; `.specify/feature.json` persist skipped (research worktree; never edit `.specify/feature.json`); another agent edits `lit/C20.json`
 until "proceed"; RP-115..RP-117 edit other reasons of the same file, so each feature re-reads the file and edits only
 its reason, serially.
 

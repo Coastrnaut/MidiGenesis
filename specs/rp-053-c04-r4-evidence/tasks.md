@@ -76,3 +76,13 @@ MVP = reviewer fixes plus verified merges (US1); then the note (US2).
 - [X] T038 Rewrite C04-R4.argument_note (<= 4 sentences): name the history-based predictor mechanism instead of "early warnings", add CooperBench Fig. 5b, per review-round4 argument_notes C04-R4 (partial)
 - [X] T039 Record in counting that Wu 2026 stays unverified and must be re-checked before closure (only randomized test of R4 on the same benchmark), per review-round4 wu2026_review (partial)
 - [X] T040 Append one search-log line for the round-4 local verification, per logging rules (missing)
+
+## Phase 10: Convergence
+
+- [X] T041 Add source_url https://arxiv.org/pdf/2601.13295 to the CooperBench C04-R4 link only after confirming the served file's sha256 equals cache_sha256, and set counted_for to 'spatial half only (channel contrast controlled, scope declarations observational)'; update C04-R4.counting, per review-round5-C04 issue 2 (missing)
+- [X] T042 Reword C04-R4.revised_text and argument_note: communication, which agents used to declare files and line ranges, significantly reduced merge conflicts against a no-communication control for four of five models; the channel is the controlled contrast, the scope declarations observational, after re-reading Sec 5 and Fig. 5, per review-round5-C04 issue 9 (partial)
+- [X] T043 Record C04-R4.round5_review_response with answer types, wording_log entries and a search-log line, and confirm R4 counts 3/2, per FR-008 and review-round5-C04 reasons C04-R4 (missing)
+
+## Phase 11: Convergence
+
+- [X] T044 Pin the CooperBench (arxiv:2601.13295) C04-R4 source_url to https://arxiv.org/pdf/2601.13295v2 only after fetching it and confirming its sha256 equals cache_sha256 (review's explicit instruction), record C04-R4.round6_review_response, append a search-log line, and confirm R4 counts 3/2, per review-round6-C04 issue R6-4 and FR-007 (missing)

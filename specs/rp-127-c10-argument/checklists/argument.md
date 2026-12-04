@@ -10,42 +10,42 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are all six node fields named, ordered and required to be non-empty? [Completeness, Spec §FR-002, §FR-011]
-- [ ] CHK002 Is the source note (files the node traces to) required and excluded from the word count? [Completeness, Spec §FR-011, §Clarifications]
-- [ ] CHK003 Is the required statement that no privacy guarantee is claimed, and that the accepted provider receives the plan after consent, specified? [Completeness, Spec §FR-012]
-- [ ] CHK004 Is the deferred RQ10 traffic-capture arm required to be named in the experiments field? [Completeness, Spec §FR-013]
+- [x] CHK001 Are all six node fields named, ordered and required to be non-empty? [Completeness, Spec §FR-002, §FR-011] (Met: FR-002 and SC-001 (6 of 6 non-empty); order in FR-011 and Clarification 'Which heading and labels')
+- [x] CHK002 Is the source note (files the node traces to) required and excluded from the word count? [Completeness, Spec §FR-011, §Clarifications] (Met: FR-011 and Clarifications: Sources note outside the word count)
+- [x] CHK003 Is the required statement that no privacy guarantee is claimed, and that the accepted provider receives the plan after consent, specified? [Completeness, Spec §FR-012] (Met: FR-012)
+- [x] CHK004 Is the deferred RQ10 traffic-capture arm required to be named in the experiments field? [Completeness, Spec §FR-013] (Met: FR-013 and contract item 5)
 
 ## Requirement Clarity
 
-- [ ] CHK005 Is "strongest counterargument" defined by an objective rule (defeats the most reasons if true) with a tie-break? [Clarity, Spec §FR-005, §Edge Cases]
-- [ ] CHK006 Is the "C10, because R1-R4" warrant form specified so the four reasons' joint entailment is explicit (request, payload, destination, retention)? [Clarity, Spec §FR-003, research.md]
-- [ ] CHK007 Is the bearing of X1-X7 limited precisely (feasibility of offline operation only, not disclosure, privacy or quality evidence)? [Clarity, Spec §FR-006, §FR-013]
-- [ ] CHK008 Is "about 250 words" quantified (six fields at most 275 words)? [Clarity, Spec §SC-003]
-- [ ] CHK009 Are the edge relations (supports, depends on, qualifies) and statuses (confirmed, flagged for the lead) defined? [Clarity, Spec §FR-014, data-model.md]
+- [x] CHK005 Is "strongest counterargument" defined by an objective rule (defeats the most reasons if true) with a tie-break? [Clarity, Spec §FR-005, §Edge Cases] (Met: FR-005 now: entry defeating most reasons, tie to direct LLM evidence; red-team entry admitted by checklist-review Clarification)
+- [x] CHK006 Is the "C10, because R1-R4" warrant form specified so the four reasons' joint entailment is explicit (request, payload, destination, retention)? [Clarity, Spec §FR-003, research.md] (Met: FR-003 'C10, because' with joint entailment; data-model field 2; research.md)
+- [x] CHK007 Is the bearing of X1-X7 limited precisely (feasibility of offline operation only, not disclosure, privacy or quality evidence)? [Clarity, Spec §FR-006, §FR-013] (Met: FR-006 and FR-013: feasibility only, never privacy or quality evidence)
+- [x] CHK008 Is "about 250 words" quantified (six fields at most 275 words)? [Clarity, Spec §SC-003] (Met: SC-003: six fields at most 275 words (delivered 275))
+- [x] CHK009 Are the edge relations (supports, depends on, qualifies) and statuses (confirmed, flagged for the lead) defined? [Clarity, Spec §FR-014, data-model.md] (Met: data-model Edge entity; checklist-review Clarification defines confirmed/reciprocated/flagged)
 
 ## Requirement Consistency
 
-- [ ] CHK010 Is the final-wording starting point (revised claim in lit/C10.json) consistent with the qualifiers the node must carry (design rationale, non-provider parties, no guarantee)? [Consistency, Spec §Context, §Assumptions]
-- [ ] CHK011 Are the edges consistent with argument-map.md's "C10-C12 bound the cost of P3" and with the pillar table? [Consistency, Spec §US2]
-- [ ] CHK012 Is the rule for provisional links identical in the spec (FR-010), the contract and the data model? [Consistency, Spec §FR-010, contracts/]
+- [x] CHK010 Is the final-wording starting point (revised claim in lit/C10.json) consistent with the qualifiers the node must carry (design rationale, non-provider parties, no guarantee)? [Consistency, Spec §Context, §Assumptions] (Met: Context and Assumptions: start from revised claim; data-model field 3 lists the qualifiers)
+- [x] CHK011 Are the edges consistent with argument-map.md's "C10-C12 bound the cost of P3" and with the pillar table? [Consistency, Spec §US2] (Met: US2 scenario 1 and Clarification 3 (qualifies C04-C06 per map P5))
+- [x] CHK012 Is the rule for provisional links identical in the spec (FR-010), the contract and the data model? [Consistency, Spec §FR-010, contracts/] (Met: FR-010, contract item 3 and data-model Constraints all say 'provisional', never sole support)
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK013 Can "0 untraced factual statements" be checked objectively against the matrix, counterarguments.md and experiments.md? [Measurability, Spec §SC-002]
-- [ ] CHK014 Is the criterion "no X experiment measures disclosure" stated so a reviewer can check it in one reading? [Measurability, Spec §SC-004]
+- [x] CHK013 Can "0 untraced factual statements" be checked objectively against the matrix, counterarguments.md and experiments.md? [Measurability, Spec §SC-002] (Met: checklist-review Clarification lists the trace sources and the per-sentence check)
+- [x] CHK014 Is the criterion "no X experiment measures disclosure" stated so a reviewer can check it in one reading? [Measurability, Spec §SC-004] (Met: SC-004: experiments field states no X experiment measures disclosure)
 
 ## Scenario & Edge Case Coverage
 
-- [ ] CHK015 Is the case where evidence counts change after the lead's re-review (node reopened) addressed? [Coverage, Spec §Edge Cases]
-- [ ] CHK016 Is the use of RP-074's contrary evidence (exposed local inference servers) bounded to "only if merged"? [Coverage, Spec §Edge Cases]
-- [ ] CHK017 Is the quality-cost concession (weaker local models) required alongside the accepted-provider concession? [Coverage, Spec §Clarifications]
-- [ ] CHK018 Is the scenario where an evidence feature drops all its new candidates covered (node rests on counted links only)? [Edge Case, Gap]
+- [x] CHK015 Is the case where evidence counts change after the lead's re-review (node reopened) addressed? [Coverage, Spec §Edge Cases] (Met: Edge Case 1: node reopened)
+- [x] CHK016 Is the use of RP-074's contrary evidence (exposed local inference servers) bounded to "only if merged"? [Coverage, Spec §Edge Cases] (Met: Edge Case 4: used only if merged)
+- [x] CHK017 Is the quality-cost concession (weaker local models) required alongside the accepted-provider concession? [Coverage, Spec §Clarifications] (Met: checklist-review Clarification: quality cost required in node or in the C10-R1 note, location stated)
+- [x] CHK018 Is the scenario where an evidence feature drops all its new candidates covered (node rests on counted links only)? [Edge Case, Gap] (Met: Edge Case 5: rests on counted links, sentence narrowed)
 
 ## Dependencies & Assumptions
 
-- [ ] CHK019 Is the ordering dependency (node written only after RP-074..RP-077 are implemented) stated? [Dependency, Spec §FR-008]
-- [ ] CHK020 Is it stated that the adversarial check and manuscript update belong to the lead, not this feature? [Assumption, Spec §Assumptions]
-- [ ] CHK021 Are the write limits (no argument-map.md, manuscript or ledger edits; no git writes) explicit? [Dependency, Spec §FR-001, §FR-009]
+- [x] CHK019 Is the ordering dependency (node written only after RP-074..RP-077 are implemented) stated? [Dependency, Spec §FR-008] (Met: FR-008 and Assumptions)
+- [x] CHK020 Is it stated that the adversarial check and manuscript update belong to the lead, not this feature? [Assumption, Spec §Assumptions] (Met: Assumptions 1 (lead's adversarial check and manuscript update))
+- [x] CHK021 Are the write limits (no argument-map.md, manuscript or ledger edits; no git writes) explicit? [Dependency, Spec §FR-001, §FR-009] (Met: FR-001 and FR-009 (now names argument-map, manuscript, nodes, ledger, feature.json, git))
 
 ## Notes
 

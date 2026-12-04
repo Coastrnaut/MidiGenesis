@@ -13,35 +13,35 @@ Defaults (autonomous, no questions asked): depth standard; audience lead and ind
 wording limits and traceability, then experiments and edges.
 
 ## Requirement Completeness
-- [ ] CHK001 - Are all six node fields required and named? [Completeness, Spec §FR-001]
-- [ ] CHK002 - Is the content required of each field specified (e.g., which qualifiers, which experiments)? [Completeness, contracts/c15-node.md]
-- [ ] CHK003 - Is a requirement defined for stating the missing plan-variation experiment? [Completeness, Spec §FR-011]
-- [ ] CHK004 - Are the Open items (pending merged links, R3 wording) and their exclusion from the word count specified? [Completeness, data-model.md]
+- [x] CHK001 - Are all six node fields required and named? [Completeness, Spec §FR-001] -- FR-001
+- [x] CHK002 - Is the content required of each field specified (e.g., which qualifiers, which experiments)? [Completeness, contracts/c15-node.md] -- contracts/c15-node.md rules 1-6
+- [x] CHK003 - Is a requirement defined for stating the missing plan-variation experiment? [Completeness, Spec §FR-011] -- FR-011
+- [x] CHK004 - Are the Open items (pending merged links, R3 wording) and their exclusion from the word count specified? [Completeness, data-model.md] -- data-model (Open items outside the count); contract rule 7
 
 ## Requirement Clarity
-- [ ] CHK005 - Is "no more than the revised claim" defined well enough to judge the final wording, including the permitted sense of "improve"? [Clarity, Spec §Clarifications]
-- [ ] CHK006 - Is the word-count rule (what counts, 250 target, 275 hard limit) unambiguous? [Clarity, Spec §FR-002]
-- [ ] CHK007 - Is "strongest counterargument" tied to an objective selection rule (bears on the most reasons)? [Clarity, Spec §FR-006]
-- [ ] CHK008 - Are the edge relations limited to a defined vocabulary with one-line justifications? [Clarity, Spec §FR-007]
+- [x] CHK005 - Is "no more than the revised claim" defined well enough to judge the final wording, including the permitted sense of "improve"? [Clarity, Spec §Clarifications] -- Clarifications ('improve' = move a defined measure toward a stated target)
+- [x] CHK006 - Is the word-count rule (what counts, 250 target, 275 hard limit) unambiguous? [Clarity, Spec §FR-002] -- Clarifications and FR-002/SC-002 (target 250, must not exceed 275; reworded in this pass)
+- [x] CHK007 - Is "strongest counterargument" tied to an objective selection rule (bears on the most reasons)? [Clarity, Spec §FR-006] -- FR-006 and Clarifications (bears on most reasons; red-team objection admitted in this pass)
+- [x] CHK008 - Are the edge relations limited to a defined vocabulary with one-line justifications? [Clarity, Spec §FR-007] -- data-model Edge (supports/depends on/qualifies, one-line justification); FR-007
 
 ## Requirement Consistency
-- [ ] CHK009 - Are the expected edges consistent with the already written C01 and C03 nodes ("supports C15")? [Consistency, Spec §User Story 3, research.md D5]
-- [ ] CHK010 - Is the experiment assignment (X6 bears; X7 touches; X1-X5 not bearing) consistent with the RQ labels in `experiments.md`? [Consistency, Spec §FR-011]
-- [ ] CHK011 - Is the rule "counted links only as support" consistent between FR-004, FR-012 and the Clarifications? [Consistency]
+- [x] CHK009 - Are the expected edges consistent with the already written C01 and C03 nodes ("supports C15")? [Consistency, Spec §User Story 3, research.md D5] -- Clarifications and US3 (C01, C03 nodes list supports C15)
+- [x] CHK010 - Is the experiment assignment (X6 bears; X7 touches; X1-X5 not bearing) consistent with the RQ labels in `experiments.md`? [Consistency, Spec §FR-011] -- FR-011 matches experiments.md X6 (RQ13) and X7 (RQ14)
+- [x] CHK011 - Is the rule "counted links only as support" consistent between FR-004, FR-012 and the Clarifications? [Consistency] -- FR-004, FR-012 and the first Clarification all say counted links only
 
 ## Acceptance Criteria Quality
-- [ ] CHK012 - Can SC-003 (0 untraced statements) be checked from a stated trace-table format and location? [Measurability, Spec §SC-003, plan.md]
-- [ ] CHK013 - Is SC-004 measurable given that the map has only one provisional edge type for C15 (P1 → P2)? [Measurability, Spec §SC-004]
+- [x] CHK012 - Can SC-003 (0 untraced statements) be checked from a stated trace-table format and location? [Measurability, Spec §SC-003, plan.md] -- data-model trace row and plan (trace.md in the feature dir)
+- [x] CHK013 - Is SC-004 measurable given that the map has only one provisional edge type for C15 (P1 → P2)? [Measurability, Spec §SC-004] -- SC-004 is 100% of the provisional edges (P1 -> P2), each confirmed, revised or dropped
 
 ## Scenario & Edge Case Coverage
-- [ ] CHK014 - Is the case where RP-094..097 change the revised claim (node reopened) covered? [Edge Case, Spec §Edge Cases]
-- [ ] CHK015 - Is the case where an edge target's current text does not rely on C15 (edge dropped with reason) covered? [Edge Case, Spec §Clarifications]
-- [ ] CHK016 - Is the R4 collision absence required to appear as a qualifier rather than be omitted? [Coverage, Spec §Clarifications]
+- [x] CHK014 - Is the case where RP-094..097 change the revised claim (node reopened) covered? [Edge Case, Spec §Edge Cases] -- Edge Cases (node reopened)
+- [x] CHK015 - Is the case where an edge target's current text does not rely on C15 (edge dropped with reason) covered? [Edge Case, Spec §Clarifications] -- Clarifications (C17/C14 confirmed or dropped against current text)
+- [x] CHK016 - Is the R4 collision absence required to appear as a qualifier rather than be omitted? [Coverage, Spec §Clarifications] -- Clarifications (R4 absence as qualifier); contract rule 3
 
 ## Non-Functional / Constraints
-- [ ] CHK017 - Is the prohibition on editing `argument-map.md`, `.specify/feature.json` and git state stated? [Constraint, Spec §FR-008]
-- [ ] CHK018 - Is the ban on quality or listening wording stated in a checkable form? [Constraint, Spec §FR-009, quickstart.md]
-- [ ] CHK019 - Is the dependency on the lead's "proceed" and on RP-094..097 completion stated as a precondition? [Dependency, Spec §FR-010]
+- [x] CHK017 - Is the prohibition on editing `argument-map.md`, `.specify/feature.json` and git state stated? [Constraint, Spec §FR-008] -- FR-008
+- [x] CHK018 - Is the ban on quality or listening wording stated in a checkable form? [Constraint, Spec §FR-009, quickstart.md] -- FR-009 and quickstart step 5 grep
+- [x] CHK019 - Is the dependency on the lead's "proceed" and on RP-094..097 completion stated as a precondition? [Dependency, Spec §FR-010] -- FR-010
 
 ## Notes
 - Items are left unchecked for the independent reviewer; `/speckit-implement` reads checklist state but does not

@@ -12,36 +12,36 @@ Depth: standard. Audience: the lead (reviewer) before Phase B. Defaults chosen a
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are all six node fields named with their exact labels? [Completeness, Spec §FR-001, Contract]
-- [ ] CHK002 Is the source of the final wording (revised claim plus final reason texts after RP-102..RP-105) specified? [Completeness, Spec §US1, Research D1]
-- [ ] CHK003 Is the strongest counterargument pinned to the C17 register entry and to emergence by architecture or scale? [Completeness, Spec §FR-004]
-- [ ] CHK004 Are the bearing experiments named with their actual results (X2 ceiling and unscored duration; X3 energy; X6 motif_recurrence 24/24; X1 72/72, 60/60) and the statement that none tests the claim? [Completeness, Spec §FR-005, Research D5]
+- [x] CHK001 Are all six node fields named with their exact labels? [Completeness, Spec §FR-001, Contract] (Met: FR-001 now gives the exact labels and order; contract item 1; quickstart step 2)
+- [x] CHK002 Is the source of the final wording (revised claim plus final reason texts after RP-102..RP-105) specified? [Completeness, Spec §US1, Research D1] (Met: new Clarification: current revised_claim and reason texts in lit/C17.json after review rounds; US1 scenario 1)
+- [x] CHK003 Is the strongest counterargument pinned to the C17 register entry and to emergence by architecture or scale? [Completeness, Spec §FR-004] (Met: FR-004 and new Clarification pin the objection (register entry at specification time, RP-154 red-team objection after))
+- [x] CHK004 Are the bearing experiments named with their actual results (X2 ceiling and unscored duration; X3 energy; X6 motif_recurrence 24/24; X1 72/72, 60/60) and the statement that none tests the claim? [Completeness, Spec §FR-005, Research D5] (Met: Context and the experiments Clarification name X1, X2, X3, X6 with numbers and say none tests the claim; FR-005)
 
 ## Requirement Clarity
 
-- [ ] CHK005 Is "brief adherence" scoped as untested, distinct from "measurable full-song structure"? [Clarity, Spec §Clarifications]
-- [ ] CHK006 Is the warrant form ("C17, because R1 ...; R2 ...; R3 ...; R4 ...") and the role of each reason (need, target, checkable fields) specified? [Clarity, Spec §FR-002, Research D2]
-- [ ] CHK007 Is the word limit counted over a defined span (six fields; target 250, hard 275; Open items excluded)? [Measurability, Spec §Clarifications, §SC-003]
-- [ ] CHK008 Are the prohibited claims (measured brief-adherence gains, quality, listener preference) listed concretely enough to audit? [Clarity, Spec §FR-006, §SC-004]
+- [x] CHK005 Is "brief adherence" scoped as untested, distinct from "measurable full-song structure"? [Clarity, Spec §Clarifications] (Met: Clarification: measurable full-song structure supported, brief adherence open)
+- [x] CHK006 Is the warrant form ("C17, because R1 ...; R2 ...; R3 ...; R4 ...") and the role of each reason (need, target, checkable fields) specified? [Clarity, Spec §FR-002, Research D2] (Met: FR-002 claim-because form; research D2 roles (need, target, checkable fields))
+- [x] CHK007 Is the word limit counted over a defined span (six fields; target 250, hard 275; Open items excluded)? [Measurability, Spec §Clarifications, §SC-003] (Met: word-limit Clarification and SC-003: six fields with labels, heading, Open items and Check excluded; 250 target, 275 hard)
+- [x] CHK008 Are the prohibited claims (measured brief-adherence gains, quality, listener preference) listed concretely enough to audit? [Clarity, Spec §FR-006, §SC-004] (Met: FR-006 and SC-004 list measured brief-adherence gains, better music and listener preference; quickstart step 6 greps them)
 
 ## Requirement Consistency
 
-- [ ] CHK009 Are the proposed edges consistent with argument-map.md (P1 with C01-C03; C01 enables C15-C18)? [Consistency, Spec §Context]
-- [ ] CHK010 Is the disclosure of shared sources with C02 (Dai 2022, Museformer, Yin et al.) and C03 (MorpheuS) consistent between FR-010 and research D6? [Consistency]
-- [ ] CHK011 Is the count convention ("counted N + merged pending M") consistent with the evidence features' closure rule? [Consistency, Spec §Clarifications]
-- [ ] CHK012 Is the word-limit span consistent between the spec clarification, research D7 and the quickstart? [Consistency]
+- [x] CHK009 Are the proposed edges consistent with argument-map.md (P1 with C01-C03; C01 enables C15-C18)? [Consistency, Spec §Context] (Met: Context: P1 with C01-C03, C01 enables C15-C18; edge Clarification now defers to argument-map.md)
+- [x] CHK010 Is the disclosure of shared sources with C02 (Dai 2022, Museformer, Yin et al.) and C03 (MorpheuS) consistent between FR-010 and research D6? [Consistency] (Met: FR-010 and Context list the same shared sources as research D6 (Dai 2022, Museformer, Yin et al., MorpheuS))
+- [x] CHK011 Is the count convention ("counted N + merged pending M") consistent with the evidence features' closure rule? [Consistency, Spec §Clarifications] (Met: link-count Clarification uses counted N + merged pending M, as the RP-102..RP-105 closure rule)
+- [x] CHK012 Is the word-limit span consistent between the spec clarification, research D7 and the quickstart? [Consistency] (Met: spec Clarification, SC-003, contract item 2, research D7 and quickstart step 3 all exclude heading, Open items and Check)
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK013 Is the behaviour defined when a merged link (for example StructureNet or NotaGen) is rejected at re-review? [Edge Case, Spec §Edge Cases, §FR-009]
-- [ ] CHK014 Is the behaviour defined when an evidence feature proposes a reason wording change? [Edge Case, Spec §Edge Cases]
-- [ ] CHK015 Is the behaviour defined when an edge conflicts with another claim's node? [Edge Case, Spec §Edge Cases]
+- [x] CHK013 Is the behaviour defined when a merged link (for example StructureNet or NotaGen) is rejected at re-review? [Edge Case, Spec §Edge Cases, §FR-009] (Met: Edge Cases and FR-009: no statement rests on a merged link alone)
+- [x] CHK014 Is the behaviour defined when an evidence feature proposes a reason wording change? [Edge Case, Spec §Edge Cases] (Met: Edge Cases: the text in lit/C17.json is used, the proposal noted as an open item)
+- [x] CHK015 Is the behaviour defined when an edge conflicts with another claim's node? [Edge Case, Spec §Edge Cases] (Met: Edge Cases: recorded for the lead thesis step; new edge Clarification)
 
 ## Dependencies and Constraints
 
-- [ ] CHK016 Is the ordering dependency on RP-102..RP-105 stated as a gate? [Dependency, Spec §FR-008]
-- [ ] CHK017 Is the write scope (only argument-nodes/C17.md plus the feature directory; argument-map.md untouched) stated? [Constraint, Spec §FR-007]
-- [ ] CHK018 Is the rule that repository experiments are never presented as literature stated? [Constraint, Spec §FR-003]
+- [x] CHK016 Is the ordering dependency on RP-102..RP-105 stated as a gate? [Dependency, Spec §FR-008] (Met: FR-008 and Assumptions: not written before RP-102..RP-105)
+- [x] CHK017 Is the write scope (only argument-nodes/C17.md plus the feature directory; argument-map.md untouched) stated? [Constraint, Spec §FR-007] (Met: FR-007 and contract item 8)
+- [x] CHK018 Is the rule that repository experiments are never presented as literature stated? [Constraint, Spec §FR-003] (Met: FR-003)
 
 ## Notes
 

@@ -31,6 +31,17 @@ Resolved autonomously with documented defaults from the brief (no owner stop).
 - Q: How deep is screening per query and what if OpenAlex is exhausted? → A: 20 hits (two pages of 10) per query from
   OpenAlex, or from Crossref when OpenAlex answers 429/budget errors; source recorded per call; duplicates within a
   reason screened once.
+- Q: How are the preregistered query types covered per reason? (checklist review 2026-12-03) → A: FR-002's term
+  types are required across each reason's query set, not in every reason: every reason has neutral queries and at
+  least one failure or limitation query; survey queries exist for R1 and R3 only, and no query uses an explicit
+  null-result term (R1 q8 "nonconflicting" and R4 q9 "imputation effect on conclusions" are closest). This is recorded
+  as a limitation of the preregistration and was not repaired after the first call.
+- Q: What does the search log and source set look like when OpenAlex is refused? (checklist review 2026-12-03) → A:
+  OpenAlex answered HTTP 429 (daily budget) all session; no funds were added and no keyless call was made. All 36
+  queries ran on Crossref (2 pages of 10) and, as a second, low-recall source, on the DataCite arXiv client (1 page of
+  10); 4 post-hoc known-item lookups (DataCite, HAL) are logged and not counted. This deviation is recorded in
+  `redteam-C14.json` `search_sources`. Irrelevant (off-topic) hits get stance `irrelevant` and count only in
+  `screened`.
 - Q: What counts as "unknown values" for R4? → A: objective values that are missing, failed, undefined or uncertain
   for a candidate (e.g. a metric that cannot be computed), and how dominance/ranking treats them.
 
@@ -86,7 +97,8 @@ Reason texts (original / revised, abbreviated):
 
 Sources: OpenAlex works search (per-page 10, pages 1-2, 20 hits screened per query) when available; if OpenAlex
 returns HTTP 429 or budget errors, the same query runs on Crossref works search (rows 10, two pages, 20 hits) and the
-source is recorded per call. Europe PMC or DataCite may be used as an additional source for identity only. No arXiv
+source is recorded per call. Europe PMC or DataCite may be used for identity, and DataCite as a second search source
+when OpenAlex is refused (see Clarifications). No arXiv
 API. Queries marked (X) also run on Crossref even when OpenAlex is available.
 
 ### R1 (objectives can conflict)
@@ -187,7 +199,9 @@ The lead needs one claim verdict, the single strongest counterargument and propo
 - **FR-002**: The spec MUST hold >= 8 preregistered queries per reason, including failure, null-result, limitation,
   survey and neutral terms, written before any search call.
 - **FR-003**: Every search call MUST be appended to `docs/lab/paper/lit/search-log-redteam-C14.jsonl` as
-  `{"ts","rp":"RP-151","reason","source","query","hits","screened"}`.
+  `{"ts","rp":"RP-151","reason","source","query","page","hits","screened","note"}`, with `source` in
+  openalex|crossref|datacite|europepmc|hal; where data-model.md or the contract list fewer fields or sources, this
+  requirement governs.
 - **FR-004**: At least the top 15 hits of each query MUST be screened into `screening-redteam-C14.csv` with columns
   `work_key,title,year,reason,stance,decision,exclusion_reason`; every exclude carries a reason.
 - **FR-005**: Every included evidence work MUST have identity in OpenAlex (if reachable) plus Crossref or DataCite (or
@@ -218,8 +232,8 @@ The lead needs one claim verdict, the single strongest counterargument and propo
 
 - **SC-001**: >= 8 queries per reason preregistered and run (>= 32 logged calls).
 - **SC-002**: >= 15 hits screened per query (or all hits when fewer), with stance counts per reason reported.
-- **SC-003**: Each reason has >= 2 verified opposing or mixed evidence entries with sha256, or an explicit statement that
-  none was found.
+- **SC-003**: Each reason has >= 2 verified opposing or mixed evidence entries with sha256, or an explicit statement in
+  its `opposing_argument` that no (or little) opposing evidence was found.
 - **SC-004**: Every reason has a verdict from the fixed set and proposed wording; the claim has a verdict and a single
   strongest counterargument.
 - **SC-005**: All three output files parse (JSON / JSONL / CSV) and contain no quote of 15 words or more.

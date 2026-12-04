@@ -68,3 +68,8 @@ MVP = US1 (verified merges); then the note (US2).
 - [X] T031 Add to the Du et al. removed entry and the R3 note that dropping the arm is conservative, not forced (heterogeneous models help debate, Zhang et al.), per review-round4 removals_review (partial)
 - [X] T032 Rewrite C04-R3.argument_note (<= 4 sentences) with the Zhang heterogeneity counter-result, the MAST ChatDev verification result and the qualified critic arm, per review-round4 argument_notes C04-R3 (partial)
 - [X] T033 Append one search-log line for the round-4 local verification, per logging rules (missing)
+
+## Phase 10: Convergence
+
+- [X] T034 Replace 'improved every MAD method' / 'debate among different models consistently helps' in the Zhang et al. (arxiv:2502.08788) finding, entailment, bearing and locator, C04-R3.argument_note, the Du et al. removed_links change and RT3-12 round4_completion with the Table 4 result (beat the average of the two single-model versions for all four MAD methods, the stronger version in three of four; AgentVerse-Heter 74.0 vs 75.7), after re-reading Sec 4.2 and Table 4, per review-round5-C04 issue 7 (contradicts)
+- [X] T035 Record C04-R3.round5_review_response with answer types, wording_log entries and a search-log line, and confirm R3 counts 4/1, per FR-008 and review-round5-C04 reasons C04-R3 (missing)

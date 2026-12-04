@@ -1,0 +1,198 @@
+{
+ "reviewer": "independent-review-round7-C05",
+ "date": "2026-12-03",
+ "partial": false,
+ "unreviewed": [
+  "OpenAlex identity of both candidates: not called (owner rule after HTTP 429; no keyless call). Identity from the arXiv API and DataCite."
+ ],
+ "scope": "NARROW round 7 for C05-R2 (RP-055; red team RP-142): screen the two music-domain lead candidates noted in RP-055 and in review-round3-C05 but never screened in full text: arXiv 2609.34994 (Fernandes et al.) and arXiv 2611.29225 (IteraSong). Decide verdict and directness against C05-R2 revised_text and propose entries.",
+ "method": "Read C05-R2 (text, revised_text, four links, seven contrary entries, argument_note, note, redteam_response) and review-round3..6-C05 for the C05 conventions: 'direct' = the reason's mechanism tested in an LLM application (review-round4-C05 RT2-09 and SWE-bench notes); a link counts only with verdict 'supports', identity ok, locator checked, finding accurate, access full_text and, at revision 3, source_url plus cache_sha256 (tools/integrate.py countable() and prov_ok). Identity: one arXiv API call (id_list=2609.34994,2611.29225; both have only v1) and DataCite for both 10.48550 DOIs. Hashes: docs/pdf/arxiv-2609.34994.pdf (and its duplicate docs/pdf/2609.34994.pdf) and docs/pdf/arxiv-2611.29225.pdf recomputed; the v1 PDFs downloaded to the scratch folder 3 s apart are byte-identical (320272f3..., a846b761...), so no PDF was added to docs/pdf and source_url pins v1. Full texts extracted with pdftotext (-layout; -raw per page for IteraSong page locators) and read in full. Counting simulated with tools/integrate.py load_reviews() and countable() over a copy of C05.json with the proposed entries added.",
+ "links": [
+  {
+   "reason": "C05-R2",
+   "work_key": "arxiv:2611.29225",
+   "reviewer": "independent-review-round7-C05",
+   "identity": "ok (arXiv API: 2611.29225v1, only version, 2026-11-22, cs.SD; DataCite 10.48550/arxiv.2611.29225: title exact, 8 authors, 2026; OpenAlex pending (429))",
+   "locator_checked": "yes",
+   "finding_accurate": "yes (for the proposed finding below; no C05 finding existed)",
+   "verdict": "partial",
+   "directness": "direct",
+   "music_domain": true,
+   "full_text": "yes: docs/pdf/arxiv-2611.29225.pdf sha256 a846b761... equals https://arxiv.org/pdf/2611.29225v1; all 5 pages read",
+   "notes": "Music LLM application of bounded, scoped MCP edit primitives with pre-mutation validation: 40/40 scripted invalid requests and 3 model mistargets (section_8 for section_9) rejected without mutation; 125/140 mutation turns completed (main text 145/160 including observations); 200/200 'state consistency' undefined. Not 'supports' for R2: no whole-artifact or free-form arm, so the 'instead of silently rewriting the whole artifact' contrast is untested; the visibility comes from a validator (R3 mechanism) rather than from a bounded edit failing to apply; 40 of 43 rejections are designed invalid user requests; scope confinement is part of the scoring rule, not a reported count. Directness direct (mechanism family tested in an LLM music application), scope partial. Note for the lead: the 40/40 pre-mutation rejections are better evidence for C05-R3 (validators enforcing explicit rules), but C05-R3 already has 5 counted links; not proposed here.",
+   "proposed_entry": {
+    "work_key": "arxiv:2611.29225",
+    "title": "IteraSong: LLM-Guided Iterative Symbolic Music Creation in a Web DAW",
+    "authors": "Di Lu; Xinran Zhang; Yan Gao; Yuan Zhang; Xiaoqing Wang; Qingwen Zhou; Xiaobing Li; Maosong Sun",
+    "year": 2026,
+    "venue": "arXiv preprint 2611.29225v1 (arXiv comment: AAAI 2027 Demonstration Program, accepted; extended version with appendix)",
+    "doi": "10.48550/arxiv.2611.29225",
+    "arxiv": "2611.29225",
+    "openalex": "openalex pending (429)",
+    "url": "https://arxiv.org/abs/2611.29225",
+    "version": "preprint",
+    "access": "full_text",
+    "locator": "p. 2 'LLM Agent', 'Safety Control', 'Hierarchical Editing Primitives' (Table 1), 'State Control', 'Validation'; App. A p. 4 Table 2 (per-session counts), 'Scoring and failure analysis', Table 3; App. C p. 4 'Scope and Limitations'",
+    "finding": "Qwen-Max maps natural-language requests to a bounded set of scoped MCP editing primitives (global, track, section, bar/note; deterministic and scoped generative) over a persistent multi-track SongProject; before any mutation a safety module checks that targets exist and are unambiguous, arguments are valid and the operation is supported, and rejects failing requests without modifying the project. Over 20 ten-turn sessions (200 turns; 5 projects from one rule-based pop generator; 10 Chinese, 10 English; one model) the authors report 125/140 mutation turns completed (145/160 with the 20 observation turns), 40/40 scripted invalid requests (for example a nonexistent 'chorus 99' or a 127-semitone transposition) rejected with the revision number unchanged, and 200/200 'state consistency'. The 15 incomplete mutation turns were 3 target-binding errors (the agent supplied section_8 instead of section_9, which validation rejected before mutation) and 12 downstream dependency failures.",
+    "entailment": "Partial for C05-R2: in an LLM music-editing application, edits issued as scoped primitives that name their target failed visibly, as rejections that left the project unchanged, when the model bound the wrong section (3 turns) or a request was invalid (40 scripted turns). It does not test the R2 contrast: there is no whole-artifact or free-form rewrite arm; the rejections come from a separate pre-mutation validator (the C05-R3 mechanism), not from a bounded edit failing to apply; 40 of the 43 rejections were designed invalid user requests, not model-written malformed edits; the paper does not say how validation recognised section_8 as a mismatch; and confinement of each edit to its scope is folded into the authors' scoring rule rather than reported as a count.",
+    "context": "Web DAW (Node.js backend, FluidSynth WASM playback); persistent SongProject with 11-12 tracks, 14-16 sections and 6,241-8,536 note events per project; Qwen-Max calls observation, DAW-control, deterministic and scoped generative primitives through a stdio MCP client-server path; four workflows (track-first, section-first, note-first, mixed) per project.",
+    "limitations": "Five-page demonstration preprint with appendix, not peer reviewed as a full paper; scoring by the authors; one model; five projects from a shared rule-based generator with dependent turns, which the authors call descriptive, not evidence of generalization (App. C); a scoped regeneration adapter in the evaluated build; 'state consistency' undefined; no comparison with whole-project regeneration; no listening or user study.",
+    "directness": "direct",
+    "directness_scope": "partial: music LLM application of bounded, scoped edit primitives, but no whole-artifact arm, and the visible failures come from the pre-mutation validator",
+    "music_domain": true,
+    "counterevidence": "15 of 140 mutation turns did not complete, concentrated in 3 sessions (1/7, 2/7 and 3/7 completed); scoped primitives do not ensure the model binds the right target, they make a wrong binding fail.",
+    "stance": "partial (consistent with R2; no contrast arm)",
+    "cache_file": "docs/pdf/arxiv-2611.29225.pdf",
+    "cache_sha256": "a846b76181350fcc306f9f06dc8187575a081859dd1c564a0e64a9c7f5c788b6",
+    "source_url": "https://arxiv.org/pdf/2611.29225v1",
+    "revision": 3,
+    "verdict_proposed": "partial",
+    "review_status": "reviewed (review-round7-C05: partial, direct, not counted)",
+    "verified": {
+     "identity": "arXiv API (2611.29225v1 only version, published 2026-11-22; comment AAAI 2027 Demonstration Program) and DataCite 10.48550/arxiv.2611.29225 (title exact, eight authors Lu, Zhang, Gao, Zhang, Wang, Zhou, Li, Sun; 2026); OpenAlex pending (429)",
+     "hash_match": true,
+     "locator_read": "full text read (pdftotext -layout and -raw, 5 pages); p. 2 sections and App. A Table 2, failure analysis, Table 3 and App. C located on pages 2 and 4",
+     "date": "2026-12-03",
+     "by": "independent-review-round7-C05"
+    }
+   },
+   "placement": "C05-R2.links (uncounted; appears as 'not counted ... review: partial')"
+  }
+ ],
+ "contrary_reviews": [
+  {
+   "reason": "C05-R2",
+   "work_key": "doi:10.48550/arxiv.2609.34994",
+   "reviewer": "independent-review-round7-C05",
+   "identity": "ok (arXiv API: 2609.34994v1, only version, 2026-09-28; DataCite 10.48550/arxiv.2609.34994: title exact, Fernandes, Briot, Barbosa, Lopes, 2026; OpenAlex pending (429))",
+   "hash": "320272f3... recomputed for docs/pdf/arxiv-2609.34994.pdf (cache_file used by C07) and docs/pdf/2609.34994.pdf (identical duplicate); byte-identical to https://arxiv.org/pdf/2609.34994v1",
+   "locator_checked": "yes (Abstract p.1; Sec 3.1 Eq. 1 p.5; Sec 3.5.1 p.7; Sec 4.1 p.8; Table 1 p.9; Sec 6 pp.11-12)",
+   "verdict": "partial (mixed); placed as contrary with stance mixed",
+   "directness": "indirect",
+   "music_domain": true,
+   "stance_proposed": "mixed",
+   "accurate": "yes (proposed entry)",
+   "comment": "No bounded edit action exists in this study: the model rewrites and returns the whole ABC artifact each turn and offline checkers compare it with the previous state, so the R2 mechanism is not tested (indirect). Its bearing on R2 cuts both ways. For: whole-artifact rewriting by an LLM is error-prone in music (1,236 of 1,750 unadapted attempts, 70.6%, never reached a checker; 516 had no extractable ABC) and leaks outside the target even after adaptation (157 of 9,043 non-target bars, 1.7%). Against: these failures were made visible by a parser and a preservation checker diffing the whole output, not by bounding the edit, and adapted whole-artifact editing reached 99.37% admission and 0.9798 conditional compliance. Placed as a contrary (mixed, scope) entry because its strongest relevance to R2 is the alternative route to visibility (check the whole rewrite); listing it as a supporting link would need a bounded-edit arm. The base 29.37% admission must not be read as leakage (format and checker reachability), as C07-R4 already notes. Consistent with its C07-R4 use (supports: model-written region edits leak).",
+   "proposed_entry": {
+    "work_key": "doi:10.48550/arxiv.2609.34994",
+    "title": "From One-Shot Generation to Incremental Music Composition: Adapting a General-Purpose Instruction LLM for Persistent Symbolic Editing",
+    "authors": "André Ricardo Ducca Fernandes; Jean-Pierre Briot; Simone Diniz Junqueira Barbosa; Hélio Côrtes Vieira Lopes",
+    "year": 2026,
+    "venue": "arXiv",
+    "doi": "10.48550/arxiv.2609.34994",
+    "arxiv": "2609.34994",
+    "openalex": "openalex pending (429) (C07 records W7214754139 from an earlier round)",
+    "url": "https://arxiv.org/abs/2609.34994",
+    "version": "preprint",
+    "access": "full_text",
+    "locator": "Abstract (p. 1); Sec 3.1 and Eq. 1 (p. 5); Sec 3.5.1 (p. 7); Sec 4.1 (p. 8) and Table 1 (p. 9); Sec 6 (pp. 11-12)",
+    "finding": "Llama 3.1 8B Instruct returned the whole revised ABC artifact each turn, which became the next state (inpainting scope one selected bar span), and parser and operation-specific checkers compared it with the previous state. Of 1,750 base-model attempts 1,234 contained extractable ABC and 514 reached a checker (29.37% admission); after LoRA adaptation on 496,038 operation-aware dialogue records, 1,750 and 1,739 (99.37%), with conditional compliance 0.7205 to 0.9798. The adapted model's inpainting preserved 8,886 of 9,043 compared non-target bars (157 changed) and modified 1,168 of 1,230 target bars; chord addition preserved 4,639 of 4,644 melody bars. Base-model preservation is not reported separately.",
+    "entailment": "contrary (mixed, scope): whole-artifact rewriting by an LLM produced the failures R2 names (70.6% of unadapted attempts never reached a checker; 157 non-target bars changed even after adaptation), but they were made visible by a parser and a preservation checker that diffed the returned artifact, not by bounded edit actions, and adaptation plus checking brought whole-artifact editing to 99.37% admission and 0.98 conditional compliance. Visibility can therefore come from checking whole rewrites; the study has no bounded-edit arm, so it neither supports nor refutes the R2 contrast.",
+    "bearing": "Music-domain evidence that model-written whole-artifact edits fail or leak outside the target (157 of 9,043 non-target bars after fine-tuning), which motivates bounded edits, but also that a post-hoc preservation checker detects such leaks without bounded actions; the authors prefer exact symbolic algorithms where exactness is available (Sec 6).",
+    "context": "Symbolic music (ABC, Irish traditional, primarily monophonic lead sheet); persistent multi-turn editing with Add chords, Inpainting (one to four bars in training) and Transpose; 500 dialogues, 1,750 attempted output states per model; offline operation-specific checkers.",
+    "limitations": "Preprint; one 8B model, base versus LoRA-adapted (the adapted model is not a general LLM); Irish monophonic ABC; template-based dialogues; the authors' own checkers evaluate offline and do not refuse edits in an editor; no bounded-edit or diff arm; base-model preservation not reported separately. The same work is counted for C07-R4 (supports: region edits written by the model leak), a consistent reading.",
+    "directness": "indirect",
+    "music_domain": true,
+    "stance": "mixed",
+    "cache_file": "docs/pdf/arxiv-2609.34994.pdf",
+    "cache_sha256": "320272f3ce531ed02b6c59a259cb0e689e6ff97690be9f5ee4bc948b54db1afc",
+    "source_url": "https://arxiv.org/pdf/2609.34994v1",
+    "revision": 3,
+    "review_status": "reviewed (review-round7-C05: mixed, indirect; contrary entry, never counted)",
+    "verified": {
+     "identity": "arXiv API (2609.34994v1 only version, published 2026-09-28) and DataCite 10.48550/arxiv.2609.34994 (title exact; Fernandes, Briot, Barbosa, Lopes; 2026); OpenAlex pending (429)",
+     "hash_match": true,
+     "locator_read": "full text read (pdftotext -layout, 16 pages incl. references): Abstract, Sec 1-3, Sec 3.5.1, Sec 4.1 with Table 1, Sec 6, Sec 7",
+     "date": "2026-12-03",
+     "by": "independent-review-round7-C05"
+    }
+   },
+   "placement": "C05-R2.contrary (never counted)"
+  }
+ ],
+ "candidates": [
+  {
+   "work_key": "arxiv:2611.29225",
+   "verdict": "partial",
+   "directness": "direct (scope partial)",
+   "music_domain": true,
+   "n": "200 turns: 20 ten-turn sessions x 5 projects x 4 workflows; per session 1 observation, 7 mutation (incl. undo/redo), 2 invalid requests",
+   "baselines": "none (no whole-project regeneration or free-form arm; no other model)",
+   "key_numbers": "125/140 mutation turns completed; 145/160 task completion incl. observations; 40/40 invalid requests rejected without mutation; 200/200 'state consistency' (undefined); 15 incomplete = 3 target-binding errors rejected before mutation + 12 downstream dependency failures",
+   "locators": "p. 2 Safety Control, Hierarchical Editing Primitives (Table 1), State Control, Validation; App. A p. 4 Table 2, Scoring and failure analysis, Table 3; App. C p. 4"
+  },
+  {
+   "work_key": "doi:10.48550/arxiv.2609.34994",
+   "verdict": "partial (mixed; proposed as contrary, stance mixed)",
+   "directness": "indirect",
+   "music_domain": true,
+   "n": "500 dialogues per model, 1,750 attempted output states per model (7 states x 250)",
+   "baselines": "unadapted Llama 3.1 8B Instruct vs LoRA-adapted; held-out IrishMan validation for LCS; no bounded-edit arm",
+   "key_numbers": "admission 29.37% -> 99.37% (514 -> 1,739 of 1,750); conditional compliance 0.7205 -> 0.9798; adapted inpainting non-target bars preserved 8,886/9,043 (157 changed), targets modified 1,168/1,230; Add chords melody bars preserved 4,639/4,644",
+   "locators": "Abstract p.1; Sec 3.1 Eq. 1 p.5; Sec 3.5.1 p.7; Sec 4.1 p.8; Table 1 p.9; Sec 6 pp.11-12"
+  }
+ ],
+ "reasons": [
+  {
+   "id": "C05-R2",
+   "countable_links": 4,
+   "direct_links": 2,
+   "contrary_entries_before": 7,
+   "contrary_entries_after": 8,
+   "comment": "Simulated with tools/integrate.py load_reviews()/countable() over a copy of C05.json with the two proposed entries: countable 4 (SWE-agent, SWE-bench direct; Diff-XYZ, Tao indirect), unchanged; IteraSong appears as a link 'not counted (review: partial)'; Fernandes adds one contrary entry (mixed). Gate stays ok (>= 2). The argument_note statement 'no music editing study is counted' stays true."
+  }
+ ],
+ "fixes_needed": [
+  {
+   "n": 1,
+   "severity": "should",
+   "path": "reasons[C05-R2].links",
+   "issue": "Add the IteraSong entry (proposed_entry under links[0]); it does not count (verdict partial)."
+  },
+  {
+   "n": 2,
+   "severity": "should",
+   "path": "reasons[C05-R2].contrary",
+   "issue": "Add the Fernandes et al. entry (proposed_entry under contrary_reviews[0]), stance mixed, indirect; never counted."
+  },
+  {
+   "n": 3,
+   "severity": "should",
+   "path": "lit/screening-C05.csv rows arxiv:2609.34994 and arxiv:2611.29225",
+   "issue": "Stage abstract -> full_text; decision include (IteraSong: uncounted partial link; Fernandes: contrary, mixed); reason cites review-round7-C05. Use the same work_key form as the entries (doi:10.48550/arxiv.2609.34994 is the form used in C01 and C07)."
+  },
+  {
+   "n": 4,
+   "severity": "should",
+   "path": "reasons[C05-R2].argument_note (final sentence)",
+   "issue": "Name the two music studies so the music gap is stated from the screened record, not from absence."
+  },
+  {
+   "n": 5,
+   "severity": "optional",
+   "path": "lit/C05.json wording_log entry of RP-055 ('lead candidates ... not merged') and review-round3-C05 'remain unscreened'",
+   "issue": "Leave history as is; add a new wording_log entry recording the round-7 screening."
+  }
+ ],
+ "wording_proposals": [
+  {
+   "path": "reasons[C05-R2].argument_note",
+   "replace": "and no music editing study is counted.",
+   "with": "and no music editing study is counted: IteraSong (preprint demo, one model) shows scoped music edit tools rejecting 3 mistargeted and 40 invalid requests without changing the project, but has no whole-project arm and its rejections come from a pre-mutation validator, and Fernandes et al. (preprint) show an 8B model rewriting whole ABC scores leaking into 157 of 9,043 non-target bars even after fine-tuning, a leak their checker caught without bounded edits."
+  }
+ ],
+ "redteam_needed": "no: no counted link changes and the reason text is not reworded; the additions are an uncounted partial link and a mixed contrary entry.",
+ "closure_verdict": "Both candidates are now screened in full text. Neither supports C05-R2 as counted evidence: IteraSong partial (direct, no contrast arm, validator-driven visibility), Fernandes et al. mixed contrary (indirect, no bounded-edit arm; whole-artifact rewriting plus checking also makes failures visible). C05-R2 stays 4 countable / 2 direct; contrary 7 -> 8 if fix 2 is applied.",
+ "access_note": "OpenAlex not called (owner rule after HTTP 429; no keyless call). One arXiv API call (export.arxiv.org over https; the plain-http call returned an empty body and was retried once over https after 3 s), two DataCite calls, two versioned arXiv PDF downloads to the scratch folder 3 s apart, generic User-Agent. docs/pdf not changed (both PDFs already cached and byte-identical to v1).",
+ "totals": {
+  "candidates_screened": 2,
+  "supports": 0,
+  "partial": 1,
+  "mixed_contrary": 1,
+  "not_relevant": 0,
+  "hashes_checked": 3,
+  "hashes_matching": 3,
+  "pdfs_added": 0,
+  "count_change": "none"
+ }
+}

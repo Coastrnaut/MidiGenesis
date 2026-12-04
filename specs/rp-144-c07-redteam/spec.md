@@ -126,6 +126,26 @@ their exact query text: `LLM AND agent AND constraint AND violation`, `LLM AND a
 `LLM AND agent AND rollback`, `agent AND undo`, `code AND suggestions AND acceptance`,
 `co-creative AND AI AND suggestions`. They are flagged as non-preregistered in the base rate.
 
+### Checklist review 2026-12-03
+
+Recorded while closing the feature; these align the spec with what was run and do not change the output.
+
+- Q (checklist review 2026-12-03): What if OpenAlex is unavailable? → A: Per the owner rule, no keyless or anonymous
+  OpenAlex call is made; the remaining preregistered queries run unchanged on Crossref (top 15) and DataCite (arXiv
+  prefix 10.48550, top 20), supplementary queries are labelled non-preregistered, and the deviation is recorded in the
+  spec (§Deviation) and in `redteam-C07.json` `search_deviation` (as happened: HTTP 429 after the 18 R1/R2 calls).
+  FR-005 identity is then met by single-work OpenAlex DOI lookups where the budget allows (every one of the 10
+  unique evidence works carries an OpenAlex ID) plus Crossref or DataCite.
+- Q (checklist review 2026-12-03): Where is the key allowed? → A: Only in the `Authorization: Bearer` header of
+  OpenAlex calls, read from the key file at call time; never printed, logged, written to a file or put in a URL.
+- Q (checklist review 2026-12-03): How does N4 reflect R4's own admission that it is a consequence of R1/R2? → A:
+  Through the `drop` rule ("the reason adds nothing beyond another reason") and the audit's independence check; N4
+  itself targets what R4 adds (cost and escaped side effects). The verdict was `concede`, and the reconcile merged the
+  former R4 into C07-R2.
+- Q (checklist review 2026-12-03): How is SC-003 checked from the output? → A: Count, per reason, `evidence` entries
+  with `bearing` opposes or mixed and a non-empty `cache_sha256`; if fewer than 2, the reason's `opposing_argument` or
+  `audit` must say none was found.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Blind opposing case per reason (Priority: P1)
@@ -183,7 +203,7 @@ The lead needs one claim verdict, the single strongest counterargument and propo
 - **FR-004**: At least the top 15 hits of each query MUST be screened into `screening-redteam-C07.csv` with columns
   `work_key,title,year,reason,stance,decision,exclusion_reason`; stance in {opposes,supports,mixed,irrelevant},
   decision in {include,exclude}; every exclude carries a reason.
-- **FR-005**: Every included evidence work MUST have identity in OpenAlex plus Crossref or DataCite, an open-access PDF
+- **FR-005**: Every included evidence work MUST have identity in OpenAlex (single-work lookup if search is rate-limited) plus Crossref or DataCite, an open-access PDF
   in docs/pdf with sha256, a locator read by the agent, method/sample/result with numbers, a quote under 15 words,
   `direct` and `music_domain`.
 - **FR-006**: Per reason, the output MUST give base-rate counts (screened, opposes, supports, mixed).
@@ -213,7 +233,8 @@ The lead needs one claim verdict, the single strongest counterargument and propo
   that none was found.
 - **SC-004**: Every reason has a verdict from the fixed set and proposed wording; the claim has a verdict and a single
   strongest counterargument.
-- **SC-005**: All three output files parse (JSON / JSONL / CSV) and contain no quote of 15 words or more.
+- **SC-005**: All three output files parse (JSON / JSONL / CSV) and contain no quote of 15 words or more (fewer than 15
+  whitespace-separated tokens).
 
 ## Assumptions
 

@@ -114,3 +114,31 @@ manuscript update belong to the lead.
 - [X] T037 In lit/C20.json gaps apply W4 (counts after review-round5-C20), W5 (store.h:265-289 transcript-free audit row; transcripts.cpp:63-64; verified at origin/main a3408665) and W6 ('(deviations.md item 18)'), with a wording_log entry carrying the previous wording, per FR-005 and review-round5-C20 W4-W6 (required)
 - [X] T038 Replace the node Check line with "review-round5-C20 confirmed round-4 fixes and code alignment; Kapoor info-sheet wording fixed" (outside the word count), per FR-007 and review-round5-C20 W7 (optional)
 - [X] T039 Add claim-level round5_review_response (answer_type per item, argument-map.md flag carried to the lead) and a round-5 section in trace.md with the node word count; run `python -I scripts/quality_gate.py scan`, per SC-006
+
+## Phase 13: Checklist-review node fixes (2026-12-03)
+
+**Goal**: the node meets its own feature spec after the checklist pass. **Independent test**: the six fields are <= 275 words by the stated count and every changed statement traces to a counted link, register entry or experiments.md.
+
+- [X] T040 Node docs/lab/paper/argument-nodes/C20.md: replace 'takes over C01's repeatability' with 'depends on C01' (allowed relation); six fields <= 275 words (whitespace tokens of the six bulleted fields with bold labels; heading, open items, Sources and Check excluded) — done: Edges "depends on C01 (its repeatability and X1)"; 273 words
+- [X] T041 Check read-only whether C01, C03, C09, C11 (and C14, C19, P4) state the edges reciprocally and mark each edge's status in the node; update trace.md rows 14, 18, 23, the departures notes and a checklist-review section — done: statuses in node (C03, C09, C11, C14, C19, C07, C08 reciprocated; C01 flagged); trace rows 14, 18, 23, departures and status table updated
+- [X] T042 Run `python -I scripts/quality_gate.py scan` (T10 clean) — done: quality_gate scan 0 wording hits
+
+## Phase 14: Legacy review-response answer codes (redteam-register, 2026-12-03)
+
+**Goal**: every review-response item of C20 carries an answer_type (a rebuttal, b narrower scope, c concession, d drop or replace) matching the action actually taken. **Independent test**: integrate.py run on a scratch copy of docs/lab/paper lists 0 C20 findings without an answer type and still counts 366 links.
+
+- [X] T043 Add `answer_type` to the 42 legacy items of lit/C20.json `round3_review_response` and `round4_review_response` (reason and claim level) after checking each response and action against the current field text and wording_log; where a later review round replaced the action, add `superseded_by` {round, action}; change no other field (verdict, access, source_url, cache_sha256, directness); add one wording_log entry "answer_type coded for 42 legacy review items"; keep indent 1, key order and the file's existing end-of-file state — done: 42 coded (c 41, d 1: Raff and Farris dropped), 4 superseded_by {round, action}; no trailing newline kept; semantic diff shows only answer_type/superseded_by keys and one wording_log entry added
+- [X] T044 Run tools/integrate.py on a scratch copy of docs/lab/paper (not in the repo): C20 shows 0 review items without an answer type and the counted-link total is unchanged (366); check `git diff --stat` adds lines only; run `python -I scripts/quality_gate.py scan` (T10 clean) — done: C20 review-response 51 items, no answer_type 0; counted 366; no unknown shapes; diff lines changed are only the trailing commas on the preceding `action` lines; quality_gate scan 0 wording hits
+
+## Phase 15: Joining clause in the Warrant (RP-002 FR-002, 2026-12-03)
+
+**Goal**: the Warrant says how the four reasons together reach the claim (RP-002 FR-002, "Checklist review 2026-12-03" clarification), with no new fact and no claim stronger than Claim (final). **Independent test**: the Warrant ends with one joining clause naming R1-R4; the six fields are <= 275 words by the RP-002 counting rule (whitespace tokens of the six bulleted fields with bold labels; heading, Open items and Check excluded).
+
+- [X] T045 Node Warrant: add "Jointly, R1-R2 make the path re-executable, R3-R4 inspectable." from C20-R1..R4 revised_text and revised_claim; no trims; lit/C20.json not edited — done
+- [X] T046 Node Edges label "Edges" (was "Edges (proposed)"; every edge reciprocated, RP-002 T054/T055); trace.md rows J1-J2; six fields 268 -> 275 words — done
+- [X] T047 Run `python -I scripts/quality_gate.py scan` (T10 clean) and the RP-002 word count — done
+
+## Phase 16: Convergence
+
+- [X] T048 Update the data-model field label "Edges (proposed)" to the node's "Edges" (T046), with a dated note, per FR-011 (contradicts) — done: data-model names **Edges** with a dated note
+- [X] T049 Restyle the C20 node Check line ("RP-157 findings answered (trace.md); review-round5-C20 confirmed ...") to the recorded form "- **Check:** review-round5-C20 — revise, applied; closed (adversarial-review.md, Round 2 (node checks))" (detail can move to trace.md), outside the word count, per rp-002 FR-007 (partial) — open: the C20 node edit was not in this pass's node touch-ups (lead decision) — done: node Check line in the recorded form (lead, 2026-12-03)

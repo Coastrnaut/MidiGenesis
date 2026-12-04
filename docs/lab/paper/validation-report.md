@@ -3,10 +3,10 @@
 - Claims with worker output: 20 of 20
 - Reasons: 80 (target 80; bounds 60-100); per claim: C01 4, C02 4, C03 4, C04 4, C05 4, C06 4, C07 4, C08 4, C09 4, C10 4, C11 4, C12 4, C13 4, C14 4, C15 4, C16 4, C17 4, C18 4, C19 4, C20 4
 - Reasons with >=2 verified links: 80; blocked: 0
-- Links proposed: 460; verified and counted: 357 (target 240; bounds 120-300)
-- Unique works cited by counted links: 285
-- Links without any review: 5
-- Indirect counted links: 164
+- Links proposed: 467; verified and counted: 369 (target 240; bounds 120-300)
+- Unique works cited by counted links: 295
+- Links without any review: 2
+- Indirect counted links: 160
 - Duplicate study within a reason (counted twice): 0
 
 ## Blocked reasons
@@ -48,6 +48,7 @@
 - Raffel2016extracting: C08-R1, C08-R2
 - CancinoChacon2022partitura: C08-R1, C08-R3
 - Huang2020pop: C08-R2, C16-R1
+- Beyer2024endtoend: C08-R2, C08-R3
 - Maddox2016decibel: C09-R2, C09-R3
 - Bellini2002cooperative: C09-R2, C09-R3
 - Manesh2024sharp: C09-R2, C09-R3
@@ -57,6 +58,7 @@
 - Chen2024how: C11-R2, C11-R4
 - Chen2024frugalgpt: C11-R3, C12-R1
 - Yin2023deep: C13-R1, C13-R4
+- Gui2024adapting: C13-R2, C13-R4
 - Jaques2017sequence: C13-R3, C14-R1
 - Sterne2009multiple: C13-R4, C14-R4
 - Freitas2011melody: C14-R1, C14-R2

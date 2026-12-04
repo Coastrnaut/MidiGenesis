@@ -61,6 +61,43 @@ Resolved autonomously with documented defaults (no owner questions asked):
   instead (encoding alone not shown; McKay shows joint, not per-metric, differences); no new contrary search is
   required, but any contrary work met during verification is screened and logged.
 - Q: Is a no-direct search needed? → A: No; R2 has 2 counted direct links.
+- Q (checklist review 2026-12-03): Do later review rounds change this feature's targets? → A: No. Review rounds 3-5
+  (`lit/review-round3-C13.json`..`review-round5-C13.json`), `lit/review-rereview-C04-C05-C06-C10-C11-C12-C13-C14.json`
+  and the RP-150 red-team merges (`merged_from: "redteam-RP-150"`) later relabelled directness, replaced the
+  true/false `music_domain` with a descriptive domain string (round 3: state the domain wherever the work is cited),
+  moved or added entries and revised the argument note (`argument_note_revision`). The counts, placements and labels in
+  this spec are this feature's revision-3 snapshot; FR-001/FR-002 are judged on the reviewed state the lead's
+  `tools/integrate.py` produces. The 4-sentence `argument_note` limit applies to the note as first written by this
+  feature; later revisions and red-team merges are governed by their review files.
+- Q (checklist review 2026-12-03): Is every candidate decision logged, or only drops? → A: Every candidate decision
+  (merge to links, merge to contrary, drop) gets one row in `lit/screening-C13.csv` whose `reason` names this
+  feature's RP ID, and every registry call gets one line in `lit/search-log-C13.jsonl` whose `notes` name the RP ID.
+- Q (checklist review 2026-12-03): How is SC-003 checked from recorded fields alone? → A: A merged entry (link or
+  contrary) passes when it has a resolved identifier (`doi`, `openalex` or `arxiv`), `cache_file`, `cache_sha256`,
+  `source_url`, a non-empty `locator` and `finding`, and a `music_domain` value (true/false as first written, or the
+  descriptive string later review rounds substituted); merged contrary entries also carry `bearing`. The hash is
+  confirmed by recomputing the sha256 of `docs/pdf/<cache_file>`; the decision is the RP-tagged screening row.
+- Q (checklist review 2026-12-03): What if every candidate fails verification? → A: Nothing is merged; each candidate
+  gets a logged drop; the reason keeps its counted links (3, so FR-001 and FR-002 still hold) and the note may not cite
+  a dropped work; the feature still closes as implemented.
+- Q (checklist review 2026-12-03): What if OpenAlex is unavailable? → A: The OpenAlex key is sent only as a bearer
+  header and never printed or written; on HTTP 429 no keyless or anonymous OpenAlex call is made; identity checks and
+  searches fall back to Crossref, DataCite, the arXiv API or Europe PMC, and the 429 is logged in
+  `lit/search-log-C13.jsonl`.
+- Q (checklist review 2026-12-03): Which checks does an excluded re-offered work need (Pop Music Transformer)? → A: The
+  three checks of FR-003 are required before any merge; a candidate excluded on the recorded reviewer objection needs
+  only identity matching the `removed_links` entry and a logged screening row, since no merge follows.
+- Q (checklist review 2026-12-03): When does a re-offered work "answer the recorded objection"? → A: Only if the new
+  entry shows a metric value shifting when the same fixed piece is re-encoded (an encoding effect not mediated by a
+  model trained on that encoding); a scout entry that repeats the model-mediated finding does not.
+- Q (checklist review 2026-12-03): How is SC-003 checked for new links the round-2 review file does not cover? → A:
+  Each link's `directness` is compared with the label in the newest review file that covers it (round 2 for revision
+  1-2 links; `review-round3-C13.json` or later for revision-3 links); before that re-review a new link's label is a
+  proposal under the umbrella definition and SC-003 counts only reviewed links.
+- Q (checklist review 2026-12-03): How is SC-004 judged? → A: The note contains a sentence that either states that an
+  encoding-only effect on metric values is not shown, or names the link that shows it and for which metric family.
+- Q (checklist review 2026-12-03): Is a contrary work met during verification merged? → A: It is screened and logged;
+  it is merged into `contrary` only after the three FR-003 checks; otherwise it stays a screening row for the lead.
 
 ## User Scenarios & Testing *(mandatory)*
 

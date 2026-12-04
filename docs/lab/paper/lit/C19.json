@@ -319,76 +319,98 @@
     {
      "finding": "links Foscarin: directness indirect (restated); finding overstated how many scores were compared",
      "response": "Directness already indirect; stays partial and uncounted.",
-     "action": "none further"
+     "action": "none further",
+     "answer_type": "c"
     },
     {
      "finding": "links Souza: the note undersells it as an overhead result",
      "response": "Accepted.",
-     "action": "argument_note cites backward/forward lineage queries"
+     "action": "argument_note cites backward/forward lineage queries",
+     "answer_type": "c"
     },
     {
      "finding": "links Morreale: partial; keep as context or move to R2 contrary",
      "response": "Accepted.",
-     "action": "moved to C19-R2 contrary with bearing; verdict_proposed contrary"
+     "action": "moved to C19-R2 contrary with bearing; verdict_proposed contrary",
+     "answer_type": "c"
     },
     {
      "finding": "contrary Li: cached copy is arXiv v2, not the EMNLP version; model labels rotated",
      "response": "Accepted.",
-     "action": "version and finding corrected; source_url added (sha256 verified)"
+     "action": "version and finding corrected; source_url added (sha256 verified)",
+     "answer_type": "c"
     },
     {
      "finding": "contrary Li/Cooper/Basu: no source_url",
      "response": "Added after downloading each URL and recomputing sha256 equal to the record.",
-     "action": "source_url on 3 entries"
+     "action": "source_url on 3 entries",
+     "answer_type": "c"
     },
     {
      "finding": "provenance_check: Foscarin contrary duplicate carries no source fields",
      "response": "Accepted.",
-     "action": "cache_source_url, cache_sha256, cache_file copied from the link"
+     "action": "cache_source_url, cache_sha256, cache_file copied from the link",
+     "answer_type": "c"
     },
     {
      "finding": "argument_note: drop 'awaiting re-review' markers; Souza finding",
      "response": "Accepted.",
-     "action": "argument_note revision 6"
+     "action": "argument_note revision 6",
+     "answer_type": "c"
     },
     {
      "finding": "reason comment: R1 passes the why test only as feasibility; MidiGenesis recording rests on X1/X4 and code",
      "response": "Accepted and stated in the note.",
-     "action": "revised_text uses the review wording"
+     "action": "revised_text uses the review wording",
+     "answer_type": "b"
     },
     {
      "finding": "no_direct_search: '6 Crossref' counted a twin check",
      "response": "Accepted.",
-     "action": "string corrected (5 + 1 twin check + 2 DataCite, top 10 each; red team 9 more)"
+     "action": "string corrected (5 + 1 twin check + 2 DataCite, top 10 each; red team 9 more)",
+     "answer_type": "c"
     },
     {
      "finding": "no_direct_search: OpenAlex repeat still pending",
      "response": "OpenAlex returned HTTP 429 again on 2026-12-03 (keyed probe).",
-     "action": "RP-110 T019 left open"
+     "action": "RP-110 T019 left open",
+     "answer_type": "c",
+     "superseded_by": {
+      "round": "review-round5-C19",
+      "action": "review_response[16]: OpenAlex 429 again; T019 closed by substitution (arXiv API, Europe PMC)"
+     }
     },
     {
      "round": "review-round4-C19",
      "finding": "redteam answer code: Morreale move coded d",
      "response": "Accepted: one link moved, the reason kept; code changed to c.",
-     "action": "redteam_response answer_type"
+     "action": "redteam_response answer_type",
+     "answer_type": "c"
     },
     {
      "round": "review-round4-C19",
      "finding": "provenance: unversioned arXiv URL for Souza et al.",
      "response": "Accepted: source_url now https://arxiv.org/pdf/2010.00330v3; download sha256 equal to cache_sha256.",
-     "action": "source_url"
+     "action": "source_url",
+     "answer_type": "c"
     },
     {
      "round": "review-round4-C19",
      "finding": "provenance: HAL URL serves a bot-check page to scripts (Foscarin et al.)",
      "response": "Recorded on the link and its contrary duplicate: PDF fetched by browser; cached hash matches.",
-     "action": "cache_source_note"
+     "action": "cache_source_note",
+     "answer_type": "c",
+     "superseded_by": {
+      "round": "review-round5-C19",
+      "action": "review_response[14]: cache_source_note x2 reworded (scripted download succeeded, sha256 equal)"
+     }
     },
     {
      "round": "review-round4-C19",
      "finding": "node warrant cites Miles et al. for querying and differencing",
      "response": "Accepted: the node's R1 warrant now cites Souza et al.; Miles et al. stays a counted requirements analysis.",
-     "action": "argument-nodes/C19.md (RP-136)"
+     "action": "argument-nodes/C19.md (RP-136)",
+     "answer_type": "c"
     },
     {
      "round": "review-round5-C19",
@@ -484,6 +506,74 @@
      "cache_sha256": "46e393074ea040d8290093daa77a1929abb05c37a617b36f52ec003e71de781f",
      "scope_note": "2026-12-03 review-round3-C19: partial, not counted. Conceded: one survey sentence naming plagiarism detection as an application does not answer why similarity flags overlap; its substantive finding (no shared ground truth) is carried in contrary.",
      "verdict_proposed": "partial"
+    },
+    {
+     "work_key": "arxiv:2107.09889",
+     "title": "Fine-Grained Music Plagiarism Detection: Revealing Plagiarists through Bipartite Graph Matching and a Comprehensive Large-Scale Dataset",
+     "authors": "Wenxuan Liu; Tianyao He; Chen Gong; Ning Zhang; Hua Yang; Junchi Yan",
+     "year": 2021,
+     "venue": "arXiv preprint (v2, 2023)",
+     "doi": "10.48550/arXiv.2107.09889",
+     "arxiv": "2107.09889",
+     "openalex": "openalex pending",
+     "url": "https://arxiv.org/abs/2107.09889v2",
+     "version": "preprint",
+     "access": "full_text",
+     "locator": "Sec 2 type definitions (PDF p. 3); Sec 4.1-4.2 datasets and metrics (PDF p. 5); Table 1 (PDF p. 6); Table 3 (PDF p. 7)",
+     "finding": "Symbolic n-gram and statistical similarity baselines found near-literal copies (segment-reordered 1.00, key-changed 0.82-0.98) but heavily altered, melody-changed copies at only 0.04-0.14 (the authors' BMM-Det 0.33) (Table 3); on 29 real plagiarism pairs they ranked the true source first for 0.655-0.759 (Table 1).",
+     "entailment": "Cited only for the narrowed main clause: symbolic similarity screens surface near-literal copies and mostly miss heavily altered ones. Not cited for re-rhythmed copies passing unflagged: duration-varied (re-timed) copies were still found at 0.90-0.96 by pitch-based measures, which partly cuts against that clause.",
+     "context": "MPD-Set (simulated plagiarism from Wikifonia MIDI) and 29 real cases; melody-only symbolic comparison.",
+     "limitations": "Accuracy is top-1 source ranking, not a flag at a threshold, and both test sets are positives only, so no false-positive rate exists (consistent with 'error rate unmeasured'); melody-change cases are model-generated (MuseMorphose VAE) alterations the authors say may not legally count as plagiarism; per-type n in Table 3 not stated; baselines tuned on 80% of MPD-Set; Sec 4.3 text swaps BMM-Det's pitch-shift and duration figures (Table 3 used); preprint, method authors evaluate; not the MidiGenesis screen.",
+     "directness": "direct",
+     "directness_music_rule": "direct",
+     "directness_music_rule_note": "symbolic melodies, n-gram and edit-distance similarity",
+     "counterevidence": "Same paper: duration-varied copies found at 0.90-0.96 (cuts against the re-rhythmed clause); melody-change cases reached only 0.33 even for the best method.",
+     "cache_sha256": "da00083d4cf57160b3f0a976c41bae805afe09eba7609b9cb82cc5efd63b0cd0",
+     "cache_file": "docs/pdf/C19-R2-bmmdet.pdf",
+     "source_url": "https://arxiv.org/pdf/2107.09889v2",
+     "verdict_proposed": "supports (direct)",
+     "claim_reason": "C19-R2",
+     "music_domain": true,
+     "status": "merged 2026-12-03 (thin-reason search); verdict from review-round6-C19.json",
+     "revision": 3,
+     "scout": "thin-reason search 2026-12-03",
+     "merged_from": "thin-reason search 2026-12-03 (scratch candidate file C19-R2.json); independent re-review independent-review-thin-2026-12-03 copied to review-round6-C19.json",
+     "change": "2026-12-03 thin-reason search: new link, reviewer's required fixes applied (review-round6-C19.json)",
+     "review_status": "reviewed: supports, direct, counted, narrowed to near-literal vs heavily altered copies (independent-review-round6-C19, 2026-12-03)"
+    },
+    {
+     "work_key": "doi:10.5281/zenodo.14877451",
+     "title": "Quantitative Analysis of Melodic Similarity in Music Copyright Infringement Cases",
+     "authors": "Saebyul Park; Halla Kim; Jiye Jung; Juyong Park; Jeounghoon Kim; Juhan Nam",
+     "year": 2024,
+     "venue": "Proceedings of the 25th ISMIR Conference (ISMIR 2024), pp. 799-806",
+     "doi": "10.5281/zenodo.14877451",
+     "arxiv": "",
+     "openalex": "openalex pending",
+     "url": "https://doi.org/10.5281/zenodo.14877451",
+     "version": "published",
+     "access": "full_text",
+     "locator": "Sec 4.1 (p. 802); Sec 4.7, Fig. 3 and Sec 5.1 (p. 803; Fig. 3 read from a rendered image); Table 2 and Sec 5.2 (pp. 803-804)",
+     "finding": "Across 108 analysed court cases (116 transcribed), symbolic melody similarity separated infringement rulings only moderately (AUC about 0.55-0.69, accuracy about 0.60-0.69, Fig. 3), fitting perceived similarity better than rulings; on 39- and 17-case subsets it reached 0.79 and 0.94 with configurations and thresholds chosen on the same cases.",
+     "entailment": "A symbolic similarity flag carries signal about copying judgments but at a substantial, setting-dependent error rate: supports the 'error rate unmeasured' clause more than the flagging clause.",
+     "context": "Mel2Word tokens with Word2Vec; Tversky and TF-IDF weighting; court outcomes as ground truth.",
+     "limitations": "Partial qualifier, not counted: ground truth is court outcomes, which depend on lyrics, access, arrangement and protectability, so it measures agreement with rulings rather than flagging of near-literal overlap against a reference set; in-sample thresholds and per-subset configurations (footnote 14); graphical values; self-evaluation.",
+     "directness": "direct",
+     "directness_music_rule": "direct",
+     "directness_music_rule_note": "symbolic melodies from transcribed court cases",
+     "counterevidence": "Weaker agreement with rulings than with perception.",
+     "cache_sha256": "cc833647635648f2c3e2e75cc1a1c4ddfc3ff9ba8b634fa44a91097fe88356cb",
+     "cache_file": "docs/pdf/C19-R2-park.pdf",
+     "source_url": "https://zenodo.org/api/records/14877451/files/000087.pdf/content",
+     "verdict_proposed": "partial (qualifier)",
+     "claim_reason": "C19-R2",
+     "music_domain": true,
+     "status": "merged 2026-12-03 (thin-reason search); verdict from review-round6-C19.json",
+     "revision": 3,
+     "scout": "thin-reason search 2026-12-03",
+     "merged_from": "thin-reason search 2026-12-03 (scratch candidate file C19-R2.json); independent re-review independent-review-thin-2026-12-03 copied to review-round6-C19.json",
+     "change": "2026-12-03 thin-reason search: new link, reviewer's required fixes applied (review-round6-C19.json)",
+     "review_status": "reviewed: partial, direct, not counted (qualifier; independent-review-round6-C19, 2026-12-03)"
     }
    ],
    "contrary": [
@@ -773,9 +863,9 @@
      "source_url_note": "2026-12-03 review-round4 fix: versioned URL; download sha256 recomputed equal to cache_sha256."
     }
    ],
-   "note": "Müllensiefen & Pendzich (2009) not read in full (only conference slides openly available); not counted. Revision 4 (RP-111, 2026-12-03): Deng et al. merged from scout-eval (off-scope file, assigned to C19-R2); Flexer 2014 and Daikoku et al. 2020 merged into contrary from scout-contra; all reviewed in review-round3-C19.",
-   "argument_note": "Yin et al. and Malandrino et al. show that symbolic similarity measures flag overlap with known material (copied training excerpts at later epochs; 22/25 and 23/25 held-out plagiarism cases in one method paper), while Yin et al.'s own baseline has human composers averaging 69.9% originality on the same score, so a flag needs a corpus base rate. Against that, an independent symbolic test matched 30/40 court decisions (75%, against a 55% no-infringement base) only at a cutoff fitted on the same cases (Yuan et al.), Deng et al. found computed similarity correlated near zero with retraining attribution (Spearman 0.014-0.068) and missed hidden influencers, one text detector's recall was 0.66 and 0.48 across two plagiarism competitions, the second adding paraphrased cases (Barron-Cedeno et al., indirect, corpus-confounded), audio replication metrics were validated only for exact copies and one of five failed (Batlle-Roca et al.), human graders disagree (Flexer), automated measures tracked human judgement weakly (Daikoku et al.), melodic similarity has no shared ground truth (Velardo et al., partial), and similarity does not establish which source shaped an output (Morreale et al., a position paper). The MidiGenesis screen is a library function (screenOriginality) with no shipped GUI, CLI or MCP caller, and the product diversity search calls the batch analysis with an empty reference list; it compares each pitched track's top line as 6-grams of pitch interval and duration-ratio class (src/analysis/analysis.cpp:598-640), so transposed and uniformly time-scaled copies of a top line are caught by design; re-rhythmed or ornamented copies change the n-grams and can pass, and inner voices are not compared (a re-harmonised melody is caught only while it stays its track's top line); the coarse classes (duration ratio as log2 rounded and clamped to +/-2, intervals clamped to +/-12) also merge some mild re-rhythmings and large leaps, so the screen is not strictly literal either. Overlap is the share of a reference's distinct 6-grams found in the top line and the default flag threshold is 0.35 (src/analysis/analysis.cpp:635, 640; include/midigenesis/analysis/analysis.h:86), so a short near-literal quotation from a long reference is listed among the matches but can stay unflagged. R2 is weak, and says so: it passes with exactly two counted links, so one downgrade blocks it; Malandrino et al. is evaluated by the method's own authors and Yin et al.'s flags are not validated against a copying ground truth; neither tests the MidiGenesis detector, so their bearing on the shipped screen is design similarity, not measurement; and eight contrary entries stand against the two links. A flag therefore marks possible near-literal overlap with the stated references at an unmeasured error rate, and a clean screen shows nothing about other borrowing or material outside those references; neither proves copying or originality. The screen's report carries the matches, the maximum overlap, a flag and a fixed disclaimer, but neither the threshold nor a detector identifier (include/midigenesis/analysis/analysis.h:84-86), and a reference's provenance label is checked on entry but not stored, only its source name (src/analysis/analysis.cpp:615-619).",
-   "argument_note_revision": 7,
+   "note": "Müllensiefen & Pendzich (2009) not read in full (only conference slides openly available); not counted. Revision 4 (RP-111, 2026-12-03): Deng et al. merged from scout-eval (off-scope file, assigned to C19-R2); Flexer 2014 and Daikoku et al. 2020 merged into contrary from scout-contra; all reviewed in review-round3-C19. Thin-reason search 2026-12-03 (review-round6-C19.json): Liu et al. (BMM-Det, arXiv 2107.09889) counted (supports, direct), narrowed to near-literal vs heavily altered copies (not the re-rhythmed clause; no false-positive rate; model-generated alterations); Park et al. (ISMIR 2024) partial qualifier, not counted. Counted 3, direct 3.",
+   "argument_note": "Yin et al. and Malandrino et al. show that symbolic similarity measures flag overlap with known material (copied training excerpts at later epochs; 22/25 and 23/25 held-out plagiarism cases in one method paper), while Yin et al.'s own baseline has human composers averaging 69.9% originality on the same score, so a flag needs a corpus base rate. Liu et al. (BMM-Det, preprint, direct) add a third symbolic test: n-gram measures found reordered and key-changed copies at 0.82-1.00 but heavily altered (model-generated melody-change) copies at 0.04-0.14 (their method 0.33); it is cited only for near-literal versus heavily altered copies, not for re-rhythmed copies passing (duration-varied copies were still found at 0.90-0.96), and its accuracy is top-1 source ranking on positives only, so no false-positive rate exists. Against that, an independent symbolic test matched 30/40 court decisions (75%, against a 55% no-infringement base) only at a cutoff fitted on the same cases (Yuan et al.), Deng et al. found computed similarity correlated near zero with retraining attribution (Spearman 0.014-0.068) and missed hidden influencers, one text detector's recall was 0.66 and 0.48 across two plagiarism competitions, the second adding paraphrased cases (Barron-Cedeno et al., indirect, corpus-confounded), audio replication metrics were validated only for exact copies and one of five failed (Batlle-Roca et al.), human graders disagree (Flexer), automated measures tracked human judgement weakly (Daikoku et al.), melodic similarity has no shared ground truth (Velardo et al., partial), and similarity does not establish which source shaped an output (Morreale et al., a position paper). The MidiGenesis screen is a library function (screenOriginality) with no shipped GUI, CLI or MCP caller, and the product diversity search calls the batch analysis with an empty reference list; it compares each pitched track's top line as 6-grams of pitch interval and duration-ratio class (src/analysis/analysis.cpp:598-640), so transposed and uniformly time-scaled copies of a top line are caught by design; re-rhythmed or ornamented copies change the n-grams and can pass, and inner voices are not compared (a re-harmonised melody is caught only while it stays its track's top line); the coarse classes (duration ratio as log2 rounded and clamped to +/-2, intervals clamped to +/-12) also merge some mild re-rhythmings and large leaps, so the screen is not strictly literal either. Overlap is the share of a reference's distinct 6-grams found in the top line and the default flag threshold is 0.35 (src/analysis/analysis.cpp:635, 640; include/midigenesis/analysis/analysis.h:86), so a short near-literal quotation from a long reference is listed among the matches but can stay unflagged. R2 is weak, and says so: it rests on three counted links, of which Malandrino et al. and Liu et al. are evaluated by the methods' own authors and Yin et al.'s flags are not validated against a copying ground truth; none tests the MidiGenesis detector, so their bearing on the shipped screen is design similarity, not measurement; and eight contrary entries stand against the three links. Park et al. (ISMIR 2024, partial, not counted) qualify the error-rate clause: over 108 court cases melodic similarity separated rulings only moderately (AUC about 0.55-0.69), better only on in-sample subsets. A flag therefore marks possible near-literal overlap with the stated references at an unmeasured error rate, and a clean screen shows nothing about other borrowing or material outside those references; neither proves copying or originality. The screen's report carries the matches, the maximum overlap, a flag and a fixed disclaimer, but neither the threshold nor a detector identifier (include/midigenesis/analysis/analysis.h:84-86), and a reference's provenance label is checked on entry but not stored, only its source name (src/analysis/analysis.cpp:615-619).",
+   "argument_note_revision": 8,
    "redteam_response": [
     {
      "finding": "missed_contrary: Yuan et al. 2023 (30/40 court outcomes at an in-sample cutoff)",
@@ -842,79 +932,101 @@
     {
      "finding": "links Deng: partial; headline contrary; move to contrary",
      "response": "Accepted; finding corrected (Result 2 is computational; the listening study shows only a similar trend).",
-     "action": "moved to contrary with bearing; verdict_proposed contrary"
+     "action": "moved to contrary with bearing; verdict_proposed contrary",
+     "answer_type": "c"
     },
     {
      "finding": "links Velardo: downgraded to partial; 'counted context only' is not an answer",
      "response": "Accepted; conceded in the redteam_response.",
-     "action": "verdict_proposed partial; scope_note"
+     "action": "verdict_proposed partial; scope_note",
+     "answer_type": "c"
     },
     {
      "finding": "contrary Yuan: 'the largest independent symbolic test' is an unverified superlative",
      "response": "Accepted (Malandrino et al. used 50 held-out cases, by the method's authors).",
-     "action": "'an independent test' in revised_text, note, bearing and node"
+     "action": "'an independent test' in revised_text, note, bearing and node",
+     "answer_type": "b"
     },
     {
      "finding": "contrary Barron-Cedeno: 0.66 vs 0.48 compares two competitions with different corpora",
      "response": "Accepted.",
-     "action": "finding and bearing reworded as corpus-confounded"
+     "action": "finding and bearing reworded as corpus-confounded",
+     "answer_type": "c"
     },
     {
      "finding": "argument_note: say what the shipped screen compares",
      "response": "Verified in the code: screenOriginality has test callers only; diversity_search.cpp:219 passes an empty reference list; top-line 6-grams of interval (clamped to +/-12) and duration-ratio class.",
-     "action": "argument_note sentence 3; revised_text names re-rhythmed and re-harmonised borrowings"
+     "action": "argument_note sentence 3; revised_text names re-rhythmed and re-harmonised borrowings",
+     "answer_type": "b",
+     "superseded_by": {
+      "round": "review-round4-C19",
+      "action": "review_response[7]: revised_text drops 're-harmonised' (top line per track)"
+     }
     },
     {
      "finding": "contrary Yuan/Barron-Cedeno/Batlle-Roca: no source_url",
      "response": "Added after downloading and recomputing sha256 equal to the record.",
-     "action": "source_url on 3 entries"
+     "action": "source_url on 3 entries",
+     "answer_type": "c"
     },
     {
      "finding": "argument_note: stale 'awaiting re-review' markers",
      "response": "Accepted.",
-     "action": "removed (argument_note revision 6)"
+     "action": "removed (argument_note revision 6)",
+     "answer_type": "c"
     },
     {
      "round": "review-round4-C19",
      "finding": "argument_note, revised_text: 're-harmonised' copies are not generally missed (top line per track)",
      "response": "Accepted: revised_text uses the review wording (re-rhythmed, ornamented, placed in an inner voice or outside the reference set); argument_note uses the review's code description, including the coarse ratio and interval classes.",
-     "action": "revised_text; argument_note; node qualifiers (RP-136); Barron-Cedeno entailment and bearing"
+     "action": "revised_text; argument_note; node qualifiers (RP-136); Barron-Cedeno entailment and bearing",
+     "answer_type": "b"
     },
     {
      "round": "review-round4-C19",
      "finding": "weaknesses of R2 to state openly",
      "response": "Accepted: the note states exactly two counted links, Malandrino self-evaluated, Yin not validated against copying ground truth, neither tests the MidiGenesis detector, eight contrary entries against two links.",
-     "action": "argument_note"
+     "action": "argument_note",
+     "answer_type": "c"
     },
     {
      "round": "review-round4-C19",
      "finding": "contrary Deng: Table 2 covers only the TheoryTab setting",
      "response": "Accepted: finding and bearing name the Anticipatory Music Transformer fine-tuned on TheoryTab; MAESTRO only in Table 1 and App. C (corrected in review-round5-C19; App. E reports TheoryTab only).",
-     "action": "finding; bearing"
+     "action": "finding; bearing",
+     "answer_type": "c",
+     "superseded_by": {
+      "round": "review-round5-C19",
+      "action": "review_response[14]: 'App. E' corrected to 'Table 1 and the setup in App. C'"
+     }
     },
     {
      "round": "review-round4-C19",
      "finding": "provenance: unversioned arXiv URLs for Deng and Morreale",
      "response": "Accepted: v5 and v1; both downloads' sha256 equal cache_sha256.",
-     "action": "source_url"
+     "action": "source_url",
+     "answer_type": "c"
     },
     {
      "round": "review-round4-C19",
      "finding": "redteam answer code: Deng move coded d",
      "response": "Accepted: changed to c.",
-     "action": "redteam_response answer_type"
+     "action": "redteam_response answer_type",
+     "answer_type": "c"
     },
     {
      "round": "review-round4-C19",
      "finding": "must_answer still says flags are reported with reference set, detector and threshold",
      "response": "Accepted: reworded; a paper using the screen must report them itself, the report stores neither.",
-     "action": "redteam_response must_answer"
+     "action": "redteam_response must_answer",
+     "answer_type": "c"
     },
     {
      "round": "review-round4-C19",
      "finding": "Velardo contrary duplicate lacks cache_file",
      "response": "Added velardo2016.pdf.",
-     "action": "cache_file"
+     "action": "cache_file",
+     "answer_type": "c"
     },
     {
      "round": "review-round5-C19",
@@ -1312,56 +1424,70 @@
     {
      "finding": "argument_notes C19-R3: the MidiGenesis sentence does not match the code",
      "response": "Accepted and verified in the code (analysis.cpp:615-619, analysis.h:78-85, diversity.cpp:40-42 and 101-103, archive.cpp:50-53, package.cpp:47-50).",
-     "action": "revised_text, argument_note and must_answer response rewritten: labels are user declarations checked only for form; nothing recorded for references"
+     "action": "revised_text, argument_note and must_answer response rewritten: labels are user declarations checked only for form; nothing recorded for references",
+     "answer_type": "b"
     },
     {
      "finding": "links Stober and Dornis: partial (necessity, nothing measured)",
      "response": "Accepted.",
-     "action": "verdict_proposed partial; scope_note"
+     "action": "verdict_proposed partial; scope_note",
+     "answer_type": "c"
     },
     {
      "finding": "links Bandy and Vincent: supports only checked, retrospective documentation",
      "response": "Accepted.",
-     "action": "argument_note says 'after release'"
+     "action": "argument_note says 'after release'",
+     "answer_type": "c"
     },
     {
      "finding": "reason comment: 'at the point of use' unsupported",
      "response": "Accepted; every counted link is retrospective or a proposal.",
-     "action": "'at the point of use' removed from revised_text"
+     "action": "'at the point of use' removed from revised_text",
+     "answer_type": "b"
     },
     {
      "finding": "contrary Stalnaker/Lee/Liang: no source_url; Agnew contrary duplicate carries no source fields",
      "response": "Accepted.",
-     "action": "source_url added (sha256 verified); Agnew duplicate gets the link's cache_source_url and hash"
+     "action": "source_url added (sha256 verified); Agnew duplicate gets the link's cache_source_url and hash",
+     "answer_type": "c"
     },
     {
      "finding": "argument_note: Stober and Dornis now partial, not merged support; stale markers",
      "response": "Accepted.",
-     "action": "argument_note revision 6"
+     "action": "argument_note revision 6",
+     "answer_type": "c"
     },
     {
      "round": "review-round4-C19",
      "finding": "revised_text: 'only when an audit checks it' is stronger than the links",
      "response": "Accepted: 'reliably only when an audit checks it'; review wording adopted.",
-     "action": "revised_text"
+     "action": "revised_text",
+     "answer_type": "b"
     },
     {
      "round": "review-round4-C19",
      "finding": "argument_note and must_answer: SoundFont rule applies only to approved entries",
      "response": "Accepted: 'approved SoundFont entries'; unapproved entries may carry any licence string (package.cpp:49).",
-     "action": "argument_note; must_answer"
+     "action": "argument_note; must_answer",
+     "answer_type": "c"
     },
     {
      "round": "review-round4-C19",
      "finding": "argument_note: 'the only stored licence texts' is literally false",
      "response": "Accepted: 'the only licence texts attached to material'; extension and worker manifests (extensions.cpp:30-39, worker.cpp:90) carry code and model licences, equally unverified; the conclusion stands.",
-     "action": "argument_note; must_answer"
+     "action": "argument_note; must_answer",
+     "answer_type": "c"
     },
     {
      "round": "review-round4-C19",
      "finding": "provenance: unversioned arXiv URL (Bandy and Vincent); OJS bot-check (Agnew); Longpre contrary cache_file",
      "response": "Accepted: v1 URL, download sha256 equal; Agnew noted as fetched by browser; cache_file ax-2310.16787.pdf added.",
-     "action": "source_url; cache_source_note; cache_file"
+     "action": "source_url; cache_source_note; cache_file",
+     "answer_type": "c",
+     "superseded_by": {
+      "round": "review-round5-C19",
+      "action": "review_response[10]: Agnew cache_source_note x2 reworded (scripted download succeeded)"
+     }
     },
     {
      "round": "review-round5-C19",
@@ -1754,44 +1880,52 @@
     {
      "finding": "links Pichot: no source_url or cache_source_url, so not counted; version should be accepted manuscript",
      "response": "Accepted; https://osf.io/wtd8n/download downloaded 2026-12-03 and its sha256 equals the cached docx.",
-     "action": "cache_source_url and version added"
+     "action": "cache_source_url and version added",
+     "answer_type": "c"
     },
     {
      "finding": "links Ritchie: directness restated indirect",
      "response": "Already relabelled in lit/C19.json.",
-     "action": "none further"
+     "action": "none further",
+     "answer_type": "c"
     },
     {
      "finding": "links Madison and Schiolde: novelty is unfamiliarity through repetition",
      "response": "Accepted.",
-     "action": "scope_note; argument_note"
+     "action": "scope_note; argument_note",
+     "answer_type": "c"
     },
     {
      "finding": "contrary Miles: overall effect small (d = 0.289); d = 0.96 is only the chorus-to-chorus difference",
      "response": "Accepted; verified in Results (Cohen's d = 0.289; 0.960).",
-     "action": "finding, bearing, locator corrected; note gives d = 0.29"
+     "action": "finding, bearing, locator corrected; note gives d = 0.29",
+     "answer_type": "c"
     },
     {
      "finding": "contrary Miles/Song: no source_url",
      "response": "Added after downloading and recomputing sha256 equal to the record.",
-     "action": "source_url on 2 entries"
+     "action": "source_url on 2 entries",
+     "answer_type": "c"
     },
     {
      "finding": "argument_note: stale markers; Pichot reliance",
      "response": "Accepted; Pichot now carries a source and counts once integrated.",
-     "action": "argument_note revision 6"
+     "action": "argument_note revision 6",
+     "answer_type": "c"
     },
     {
      "round": "review-round4-C19",
      "finding": "Pichot venue lacks volume and pages",
      "response": "Added 34(1):2-13 with the published twin DOI.",
-     "action": "venue"
+     "action": "venue",
+     "answer_type": "c"
     },
     {
      "round": "review-round4-C19",
      "finding": "Pichot redteam action says 'not counted'",
      "response": "Updated: counted (indirect) now that cache_source_url is recorded; R4 7 counted / 4 direct.",
-     "action": "redteam_response action"
+     "action": "redteam_response action",
+     "answer_type": "c"
     }
    ]
   }
@@ -1844,7 +1978,9 @@
   "2026-12-03 review-round5-C19 issue 4 C19-R3.argument_note: replaced; previous wording: \"src/qt/worker.cpp:92\"",
   "2026-12-03 review-round5-C19 issue 4 C19-R3.review_response[SoundFont/licence item].response: replaced; previous wording: \"worker.cpp:92\"",
   "2026-12-03 review-round5-C19 issue 5 C19.revised_claim: replaced; previous wording: \"and in each export bundle's manifest)\"",
-  "2026-12-03 review-round5-C19 issue T019 C19-R1.no_direct_search: replaced; previous wording: \"OpenAlex repeat pending (RP-110 T019; HTTP 429 on 2026-12-03); trail in search-log-C19.jsonl.\""
+  "2026-12-03 review-round5-C19 issue T019 C19-R1.no_direct_search: replaced; previous wording: \"OpenAlex repeat pending (RP-110 T019; HTTP 429 on 2026-12-03); trail in search-log-C19.jsonl.\"",
+  "2026-12-03 RP-136 (redteam-register legacy items): answer_type coded for 49 legacy review items (b 8, c 41); superseded_by added where a later review round replaced the action; no other field changed.",
+  "2026-12-03 thin-reason re-review (review-round6-C19.json): C19-R2 argument_note adds the Liu et al. (BMM-Det, counted, narrowed) sentence after 'so a flag needs a corpus base rate.'; 'it passes with exactly two counted links, so one downgrade blocks it; Malandrino et al. is evaluated by the method's own authors ... neither tests ... against the two links.' -> 'it rests on three counted links, of which Malandrino et al. and Liu et al. are evaluated by the methods' own authors ... none tests ... against the three links.' plus the Park et al. (partial) sentence; argument_note_revision bumped; note appended; links Liu et al. and Park et al. added."
  ],
  "redteam_response": [
   {
@@ -1880,17 +2016,20 @@
   {
    "finding": "claim_wording: 'licence fields record an unverified user declaration' inaccurate for references; screen has no shipped user path",
    "response": "Accepted and verified in the code.",
-   "action": "revised_claim takes the review's proposed wording"
+   "action": "revised_claim takes the review's proposed wording",
+   "answer_type": "b"
   },
   {
    "finding": "node_review: R3 warrant mis-cites Longpre; 'reported with references, detector and threshold' not done by the code; superlative; pending markers; screen scope; X1/X4 detail",
    "response": "Accepted; OriginalityReport (analysis.h:85) holds matches, maxOverlap, flagged and disclaimer only.",
-   "action": "node rewritten"
+   "action": "node rewritten",
+   "answer_type": "c"
   },
   {
    "finding": "redteam_answer_review: not_really_answered items (Morreale, Deng, Velardo, R3 must_answer, Ritchie)",
    "response": "Morreale and Deng moved to contrary; Velardo conceded partial; R3 must_answer corrected against the code; Ritchie already indirect.",
-   "action": "per-reason redteam_response and review_response"
+   "action": "per-reason redteam_response and review_response",
+   "answer_type": "c"
   },
   {
    "round": "review-round5-C19",

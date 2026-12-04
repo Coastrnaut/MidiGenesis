@@ -14,39 +14,39 @@ Phase B; focus on preprint/published identity, measured detection limits, the wi
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are all three verification checks (identity, recomputed cached-PDF hash, locator read) required for both scout candidates? [Completeness, Spec §FR-003]
-- [ ] CHK002 Does the spec list every scout entry bearing on C18-R4 (two scout-music entries; none in scout-contra)? [Completeness, Spec §Context, §SC-001]
-- [ ] CHK003 Is logging (screening row, search-log lines tagged RP-109) required for dropped as well as merged candidates? [Completeness, Spec §FR-005]
-- [ ] CHK004 Are the fields a merged item must keep and add (`revision`, `merged_from`, `music_domain`, `verified`, published identifiers only if verified) fully enumerated? [Completeness, Spec §FR-004, data-model.md]
+- [x] CHK001 Are all three verification checks (identity, recomputed cached-PDF hash, locator read) required for both scout candidates? [Completeness, Spec §FR-003] (Met: FR-003 applies to each candidate (arXiv ID via OpenAlex, Crossref for JCMS))
+- [x] CHK002 Does the spec list every scout entry bearing on C18-R4 (two scout-music entries; none in scout-contra)? [Completeness, Spec §Context, §SC-001] (Met: Context lists both scout-music entries (Choi et al.; Sturm and Maruri-Aguilar); SC-001 fixes 2; scout-contra targets R3 only)
+- [x] CHK003 Is logging (screening row, search-log lines tagged RP-109) required for dropped as well as merged candidates? [Completeness, Spec §FR-005] (Met: FR-005 now requires one screening row per candidate, include or exclude; log lines tagged RP-109)
+- [x] CHK004 Are the fields a merged item must keep and add (`revision`, `merged_from`, `music_domain`, `verified`, published identifiers only if verified) fully enumerated? [Completeness, Spec §FR-004, data-model.md] (Met: FR-004 now lists revision, merged_from, music_domain, the verified record and verified-only published IDs; data-model.md)
 
 ## Requirement Clarity
 
-- [ ] CHK005 Is the rule for recording Choi et al.'s version (preprint unless the Zenodo record verifies as the ISMIR 2025 paper) stated precisely? [Clarity, Spec §Clarifications, research.md D4]
-- [ ] CHK006 Is the directness of each candidate stated with its reason (automatic symbolic screening vs human judgement)? [Clarity, Spec §Clarifications, research.md D3]
-- [ ] CHK007 Is "narrow, not close" the within-collection transfer gap defined clearly enough to judge the note wording? [Clarity, Spec §Clarifications, §FR-006]
-- [ ] CHK008 Are the measured detection floors the note must keep (about 5-10% exact copying in audio) and the new recall figures stated as requirements rather than examples? [Clarity, Spec §FR-006]
+- [x] CHK005 Is the rule for recording Choi et al.'s version (preprint unless the Zenodo record verifies as the ISMIR 2025 paper) stated precisely? [Clarity, Spec §Clarifications, research.md D4] (Met: Clarifications: arXiv 2509.16662 recorded; Zenodo 17706328 only if title, authors match and it is ISMIR 2025)
+- [x] CHK006 Is the directness of each candidate stated with its reason (automatic symbolic screening vs human judgement)? [Clarity, Spec §Clarifications, research.md D3] (Met: Clarifications: Choi direct (automatic symbolic screening); Sturm indirect (human expert screening))
+- [x] CHK007 Is "narrow, not close" the within-collection transfer gap defined clearly enough to judge the note wording? [Clarity, Spec §Clarifications, §FR-006] (Met: Clarifications define narrow, not close: measured inside one symbolic collection, generated-album duplication untested)
+- [x] CHK008 Are the measured detection floors the note must keep (about 5-10% exact copying in audio) and the new recall figures stated as requirements rather than examples? [Clarity, Spec §FR-006] (Met: FR-006 now names the floors as required figures (5-10% audio floor; Choi recall at ~0.9 precision))
 
 ## Requirement Consistency
 
-- [ ] CHK009 Is the placement of Sturm and Maruri-Aguilar (indirect link, disagreement in `counterevidence`) consistent between the acceptance scenario, clarifications and research decision? [Consistency, Spec §User Story 1, research.md D2]
-- [ ] CHK010 Is the treatment of a work's own limits (low recall; judge disagreement) as `counterevidence` rather than a separate contrary entry consistent with FR-004's "not in both lists"? [Consistency, Spec §Edge Cases, §FR-004]
-- [ ] CHK011 Is the closure rule ("counted N + merged pending M") consistent between FR-007, SC-002 and the data model, and is the ledger baseline 2/2 vs counted 3/3 left to the lead? [Consistency, Spec §FR-007, §Assumptions]
+- [x] CHK009 Is the placement of Sturm and Maruri-Aguilar (indirect link, disagreement in `counterevidence`) consistent between the acceptance scenario, clarifications and research decision? [Consistency, Spec §User Story 1, research.md D2] (Met: US1 scenario 2, Clarifications and research.md D2 all place Sturm in links (indirect) with disagreement in counterevidence)
+- [x] CHK010 Is the treatment of a work's own limits (low recall; judge disagreement) as `counterevidence` rather than a separate contrary entry consistent with FR-004's "not in both lists"? [Consistency, Spec §Edge Cases, §FR-004] (Met: Edge Cases: a work's own limits go to counterevidence, not a separate contrary entry, matching FR-004)
+- [x] CHK011 Is the closure rule ("counted N + merged pending M") consistent between FR-007, SC-002 and the data model, and is the ledger baseline 2/2 vs counted 3/3 left to the lead? [Consistency, Spec §FR-007, §Assumptions] (Met: FR-007, SC-002 and data-model.md use 'counted N + merged pending M'; Assumptions leave 2/2 vs 3/3 to the lead)
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK012 Can SC-002 be checked from `lit/C18.json` and the matrix without judgement? [Measurability, Spec §SC-002]
-- [ ] CHK013 Is SC-004 ("names the strongest contrary result") objectively checkable, given several limits (SSIMuse baseline, FAD failure, low recall)? [Measurability, Ambiguity, Spec §SC-004]
+- [x] CHK012 Can SC-002 be checked from `lit/C18.json` and the matrix without judgement? [Measurability, Spec §SC-002] (Met: SC-002 counts links and directness in lit/C18.json and the matrix)
+- [x] CHK013 Is SC-004 ("names the strongest contrary result") objectively checkable, given several limits (SSIMuse baseline, FAD failure, low recall)? [Measurability, Ambiguity, Spec §SC-004] (Met: SC-004 names one result (Batlle-Roca FAD-CLAP failure) plus Choi's low recall if merged; a string check)
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK014 Is the outcome defined if the Zenodo record does not match or cannot be resolved? [Edge Case, Spec §Edge Cases]
-- [ ] CHK015 Is the outcome defined if one or both candidates fail verification (reason stays at 3 counted, 3 direct)? [Edge Case, Spec §Acceptance Scenario 3]
-- [ ] CHK016 Is it specified that the note must not claim within-album duplication among generated tracks has been tested? [Coverage, Spec §User Story 2]
+- [x] CHK014 Is the outcome defined if the Zenodo record does not match or cannot be resolved? [Edge Case, Spec §Edge Cases] (Met: Clarifications and Edge Cases: unresolved or mismatched Zenodo record means venue 'arXiv preprint', no published claim)
+- [x] CHK015 Is the outcome defined if one or both candidates fail verification (reason stays at 3 counted, 3 direct)? [Edge Case, Spec §Acceptance Scenario 3] (Met: New Clarification and US1 scenario 3: R4 keeps 3 counted / 3 direct)
+- [x] CHK016 Is it specified that the note must not claim within-album duplication among generated tracks has been tested? [Coverage, Spec §User Story 2] (Met: US2 scenario 1 and Clarifications: within-album duplication among generated tracks stays untested)
 
 ## Non-Functional and Dependencies
 
-- [ ] CHK017 Are access constraints (open access only, OpenAlex key handling, quotes < 15 words) stated as requirements? [Completeness, Spec §FR-009]
-- [ ] CHK018 Are the lead's "proceed" and re-review documented as gates rather than assumptions? [Dependency, Spec §Assumptions, §FR-007]
+- [x] CHK017 Are access constraints (open access only, OpenAlex key handling, quotes < 15 words) stated as requirements? [Completeness, Spec §FR-009] (Met: FR-009: open access, quotes < 15 words, key as bearer header only)
+- [x] CHK018 Are the lead's "proceed" and re-review documented as gates rather than assumptions? [Dependency, Spec §Assumptions, §FR-007] (Met: FR-007 now states both lead gates (proceed before writes; counting only after re-review))
 
 ## Notes
 

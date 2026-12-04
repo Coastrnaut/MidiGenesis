@@ -44,6 +44,10 @@ Resolved autonomously with documented defaults (research lead brief, autonomous 
   authors, year and venue must match the candidate, else correct them or drop.
 - Q: Does this task run new searches for further support? → A: No: C01-R1 already meets 3 counted / 1 direct; only
   verification queries are logged. A new search is out of scope unless verification drops a counted link.
+- Q: (Checklist review) What happens if verification drops an existing counted link so C01-R1 falls below 3 counted
+  or 1 direct? → A: FR-001 then fails for this task: the implementer logs the drop in `lit/screening-C01.csv`, runs a
+  targeted search (at least 6 logged queries across 2 or more sources, umbrella rule) for a replacement, and if none
+  verifies, reports the reason to the lead as below target instead of closing; the reason status is not upgraded.
 - Q: (Lead decision, Phase B) Where are cached PDFs kept? → A: `docs/pdf/` (gitignored; owner instruction);
   `out/paper-cache` is only the legacy fallback named in the umbrella spec.
 

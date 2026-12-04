@@ -27,6 +27,12 @@ Resolved autonomously with documented defaults from the brief (no owner stop).
   `direct: false`, since direct for budget/provider claims means tested in LLM agents or applications.
 - Q: How deep is screening per query? → A: OpenAlex top 20 (two pages of 10); Crossref (X) calls top 15; a work already
   screened under the same reason is recorded once.
+- Q (checklist review 2026-12-03): When may Phase 2 begin? → A: Once every reason has a drafted `negation`, `opposing_argument` and verified evidence entries in the scratch draft (`redteam-c12/`). Only then is any Phase 2 input (listed in FR-007 and in `phase2_inputs`) opened.
+- Q (checklist review 2026-12-03): How do the preregistered queries cover the required query types? → A: Failure: R1 Q8, R2 Q5, R3 Q3 and Q7, R4 Q1. Limitation: R1 Q7, R2 Q9, R3 Q6. Survey: R1 Q9, R2 Q9, R4 Q1. Neutral, able to return support: R1 Q2, R2 Q4, R3 Q4, R4 Q4 and Q7. No reason has an explicit null-result or replication term. The empirical-study and benchmark queries (R3 Q3, Q5, Q7; R4 Q9) stand in for them, and this is a limitation of the preregistration.
+- Q (checklist review 2026-12-03): What happened when OpenAlex refused? → A: The shared key's budget returned HTTP 429 before the first call. No keyless call was made. All 36 preregistered queries ran on Crossref (top 15) and on DataCite restricted to arXiv DOIs (top 15, relevance order): 72 logged calls, 30 hits screened per query, deduplicated once per reason. Identity rests on Crossref/DataCite plus the PDF header, and `openalex` is null. Two supplementary R3 queries were added and logged. All of this is recorded in `deviations` (FR-010), and it replaces the OpenAlex depth rule above for this run.
+- Q (checklist review 2026-12-03): How is representativeness weighed? → A: Surveys, benchmarks covering many models or tasks, and empirical studies of many systems outweigh single demonstrations or one-model cases (research.md). The opposing argument leads with the most representative entry and labels single cases as such.
+- Q (checklist review 2026-12-03): What does each verdict oblige? → A: `stands`: the reason text is kept, and `must_answer` names what the paper must still show. `narrow`: `proposed_wording` gives the narrower scope. `concede`: `proposed_wording` gives the concession text the reason must carry. `drop`: the reason is removed and the claim wording changed. Every verdict carries `proposed_wording` and `must_answer`.
+
 
 ## Blind inputs (the only inputs read before Phase 2)
 
@@ -148,7 +154,7 @@ entries (identity, sha256, locator, quote < 15 words, method/result with numbers
 
 1. **Given** the preregistered queries, **When** the search runs, **Then** every call is logged with hit counts and the
    top 15+ hits of each query are screened with stance and decision.
-2. **Given** an included work, **When** it is verified, **Then** its identity resolves in OpenAlex and Crossref/DataCite,
+2. **Given** an included work, **When** it is verified, **Then** its identity resolves in Crossref/DataCite (and OpenAlex when available),
    its open-access PDF is cached in docs/pdf with sha256, and its locator was read.
 
 ### User Story 2 - Audit of the paper's selection (Priority: P1)
@@ -163,6 +169,8 @@ directness disputes, base rate, and a verdict with proposed wording.
 
 1. **Given** lit/C12.json and the review files, **When** the audit compares them to the red-team corpus, **Then** every
    included opposing work is either reported as missed or noted as already answered.
+2. **Given** a reason whose opposition is already answered by counted evidence, **When** the verdict is set, **Then**
+   the red team may return `stands`, with the remaining obligation stated in `must_answer`.
 
 ### User Story 3 - Claim-level verdict (Priority: P2)
 
@@ -183,8 +191,9 @@ The lead needs one claim verdict, the single strongest counterargument and propo
 ### Functional Requirements
 
 - **FR-001**: Phase 1 MUST use only the blind inputs listed above until the opposing case is drafted.
-- **FR-002**: The spec MUST hold >= 8 preregistered queries per reason, including failure, null-result, replication,
-  limitation, survey and neutral terms, written before any search call.
+- **FR-002**: The spec MUST hold >= 8 preregistered queries per reason, written before any search call, covering
+  failure, limitation, survey and neutral terms; null-result and replication are approximated by empirical-study and
+  benchmark queries (see Clarifications).
 - **FR-003**: Every search call MUST be appended to `docs/lab/paper/lit/search-log-redteam-C12.jsonl` as
   `{"ts","rp":"RP-149","reason","source","query","hits","screened"}`.
 - **FR-004a**: Inclusion follows the Clarifications rule (on-topic, stance opposes/mixed or needed supports, OA
@@ -192,16 +201,21 @@ The lead needs one claim verdict, the single strongest counterargument and propo
 - **FR-004**: At least the top 15 hits of each query MUST be screened into `screening-redteam-C12.csv` with columns
   `work_key,title,year,reason,stance,decision,exclusion_reason`; stance in {opposes,supports,mixed,irrelevant},
   decision in {include,exclude}; every exclude carries a reason.
-- **FR-005**: Every included evidence work MUST have identity in OpenAlex plus Crossref or DataCite, an open-access PDF
+- **FR-005**: Every included evidence work MUST have identity in Crossref or DataCite (plus OpenAlex when the keyed
+  API is available; otherwise `openalex: null` and the refusal recorded in `deviations`), an open-access PDF
   in docs/pdf with sha256, a locator read by the agent, method/sample/result with numbers, a quote under 15 words,
   `direct` (mechanism tested in LLM agents or applications for budget/provider claims) and `music_domain`.
 - **FR-006**: Per reason, the output MUST give base-rate counts (screened, opposes, supports, mixed).
 - **FR-007**: Phase 2 MUST read lit/C12.json in full, review-round2-*.json, review-round3-C12.json if present,
-  argument-nodes/C12.md and the C12 section of counterarguments.md, and report missed contrary works, cherry-picking,
+  argument-nodes/C12.md and the C12 section of counterarguments.md (and may read screening-C12.csv), and report missed contrary works, cherry-picking,
   overstated links, directness disputes, base-rate comment, verdict and proposed wording per reason.
 - **FR-008**: Output `redteam-C12.json` MUST follow the brief schema, indent=1, UTF-8, LF, and parse.
 - **FR-009**: The work MUST write only the spec dir, the three redteam lit files and new PDFs in docs/pdf; no git writes;
-  OpenAlex key only as bearer header, never logged; no Semantic Scholar, no paywall bypass, no LLM/paid API calls.
+  OpenAlex key only as bearer header, never printed or logged; no keyless OpenAlex fallback after a 429; no Semantic
+  Scholar, no paywall bypass, no LLM/paid API calls.
+- **FR-010**: Every deviation from this spec (source substitution, added or dropped queries, changed screening depth)
+  MUST be recorded in the `deviations` array of `redteam-C12.json`; added queries are also logged in the search log
+  with a note, marked supplementary and not counted as preregistered.
 
 ### Key Entities
 

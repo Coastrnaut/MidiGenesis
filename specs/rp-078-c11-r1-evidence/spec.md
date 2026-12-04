@@ -60,6 +60,29 @@ Resolved autonomously with documented defaults (research lead brief, autonomous 
   fields (Kapoor et al. stays uncounted, "partial"). Every merged link gets `music_domain` (false for all three here).
 - Q: (Lead decision) Where does the query trail go? → A: `lit/search-log-C11.jsonl`, tagged `RP-078`; a
   `no_direct_search` one-liner is not needed because C11-R1 has direct links.
+- Q (checklist review 2026-12-03): Do later review rounds and red-team merges change this feature's targets? → A: No.
+  The FRs and SCs here judge what RP-078 delivered (its three merge decisions, its log lines and the `argument_note` as
+  first written). Review rounds 3-7 (`lit/review-round3-C11.json`..`review-round7-C11.json`) and the RP-148 red-team
+  merges (`merged_from: "redteam-RP-148"`, screening rows "RP-078 red team RP-148") later relabelled, moved or added
+  entries and rewrote the note; those changes are governed by their review files. The 4-sentence `argument_note` limit
+  applies to the note as first written; FR-001's counts are judged on the reviewed state that the lead's
+  `tools/integrate.py` writes to `claim-evidence-matrix.csv` (C11-R1 after round 7: 4 counted, 2 direct; Kapoor et al.
+  and Zhu et al. partial).
+- Q (checklist review 2026-12-03): How is SC-003 judged? → A: A work is named when its first author, short title or
+  acronym appears in the note. It passes when it is a C11-R1 link with `counted` True in `claim-evidence-matrix.csv`, a
+  link or contrary item merged by this task (`merged_from: "scout-*"`), or an existing C11-R1 contrary item named as a
+  concession; a partial link must carry "(partial)". Later notes (rounds 6-7) also name C11 works recorded under other
+  reasons (Gao et al. under R2, Atil et al. under R4), which `review-round7-C11.json` accepted; that is governed by the
+  review file, not by SC-003.
+- Q (checklist review 2026-12-03): What if HAL's ICLR 2026 venue cannot be confirmed? → A: Per research.md D3, the
+  entry keeps `version: preprint` and the arXiv venue. Delivered: the venue was confirmed from OpenAlex W4415257516 and
+  recorded as `version: published`.
+- Q (checklist review 2026-12-03): Is Cai et al. placed in two reasons? → A: Never at the same time. RP-078 merged it
+  into C11-R1 `contrary` (screening row "RP-078 revision 3"); review round 3 judged it bears more on C11-R2, and it now
+  sits once, in C11-R2 `contrary`; the C11-R1 note still names it as a concession, which the review files accept.
+- Q (checklist review 2026-12-03): How is OpenAlex used? → A: Only with the key from `openalex_key` sent as a bearer
+  header, never printed, logged or stored. On HTTP 429 no keyless or anonymous OpenAlex call is made; identity is then
+  checked on Crossref, DataCite, the arXiv API or Europe PMC and the 429 is logged in `lit/search-log-C11.jsonl`.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -136,7 +159,8 @@ remote side may not serve the model it names).
   writes; `.specify/feature.json` untouched.
 - **FR-010**: Merged items MUST stay unreviewed until the lead's independent re-review; the task ends "implemented,
   awaiting re-review".
-- **FR-011**: Quotes MUST be under 15 words; open-access full text only; no paywall bypass.
+- **FR-011**: Quotes MUST be under 15 words; open-access full text only; no paywall bypass; the OpenAlex key only as
+  a bearer header, with no keyless OpenAlex call on HTTP 429 (see Clarifications).
 
 ### Key Entities
 

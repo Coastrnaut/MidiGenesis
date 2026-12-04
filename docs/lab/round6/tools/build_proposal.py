@@ -1,9 +1,11 @@
 """Render the Round 6 proposal artefacts from one table (RP-160, RP-161, RP-162).
 
 Usage: python -I docs/lab/round6/tools/build_proposal.py
-Writes docs/lab/round6/ledger-proposal.json, docs/lab/round6/experiments-r6.md and docs/lab/round6/prompts.md.
-Deterministic: same table, same bytes.
+Writes docs/lab/round6/ledger-proposal.json, docs/lab/round6/experiments-r6.md, docs/lab/round6/prompts.md and
+docs/lab/round6/round6-plan.md. The base tables (r6_features, r6_experiments, r6_themes) are loaded first, then every
+module in blocks/ in filename order; their F/X/th calls append to the same tables. Deterministic: same tables, same bytes.
 """
+import importlib
 import json
 import os
 import re
@@ -13,8 +15,28 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from r6_features import FEATURES, THEMES  # noqa: E402
 from r6_experiments import E as EXPERIMENTS  # noqa: E402
+import r6_themes  # noqa: E402,F401
+
+
+def load_blocks():
+    bdir = os.path.join(HERE, "blocks")
+    if not os.path.isdir(bdir):
+        os.makedirs(bdir)
+    init = os.path.join(bdir, "__init__.py")
+    if not os.path.exists(init):
+        open(init, "w", encoding="utf-8").close()
+    names = sorted(n[:-3] for n in os.listdir(bdir) if n.endswith(".py") and n != "__init__.py")
+    for n in names:
+        importlib.import_module("blocks." + n)
+    return names
+
+
+BLOCKS = load_blocks()
+FEATURES.sort(key=lambda f: f["n"])
+EXPERIMENTS.sort(key=lambda e: e["id"])
 
 ROOT = os.path.dirname(HERE)  # docs/lab/round6
+R6_CLI, R6_REPLAY = "R6-061", "R6-106"
 HIST = 643
 BUILD_CAP, DOC_CAP = 6, 2
 EXP = {e["id"]: e for e in EXPERIMENTS}
@@ -63,17 +85,90 @@ def batches(feats):
             nd += doc
             nb += not doc
         if not cur:
-            raise SystemExit("batching stalled: cycle or missing predecessor")
+            # Cycle or unresolved predecessor (for example a block not yet written): render the rest as one last batch
+            # so validate_round6.py reports every unresolved predecessor by name.
+            print("WARNING batching stalled (cycle or unresolved predecessor): %s" % " ".join(rid(f["n"]) for f in left))
+            out.append(left)
+            break
         out.append(cur)
         done.update(rid(f["n"]) for f in cur)
         left = [f for f in left if f not in cur]
     return out
 
 
+RELEASE_CORE = ["R6-076", "R6-078", "R6-080", "R6-081", "R6-083", "R6-085", "R6-086"]
+
+
+def _reaches(by, i, target, seen):
+    if i == target:
+        return True
+    if i in seen or i not in by:
+        return False
+    seen.add(i)
+    return any(_reaches(by, p, target, seen) for p in by[i]["preds"])
+
+
+def finalize_release(feats):
+    """R6-090 (Round 6 evidence release) is computed centrally, after every block has loaded: its table predecessors,
+    plus the pipeline features RELEASE_CORE, plus every experiment feature; any candidate that itself depends on R6-090
+    is left out (it would be a cycle). R6-060 is finalized afterwards and so follows R6-090."""
+    by = {rid(f["n"]): f for f in feats}
+    if "R6-090" not in by:
+        return
+    cand = set(by["R6-090"]["preds"]) | {i for i in RELEASE_CORE if i in by}
+    cand |= {i for i, f in by.items() if f["kind"] == "experiment"}
+    cand.discard("R6-090")
+    by["R6-090"]["preds"] = sorted(i for i in cand if i == "MG-643" or not _reaches(by, i, "R6-090", set()))
+
+
+CALIBRATION = "R6-127"  # owns E40 (statistical-method calibration)
+
+
+def confirmatory_entries():
+    """Entries with a confirmatory primary (an inferential test, not a census), by the validator's shared rule."""
+    import validate_round6
+    return {e["id"] for e in EXPERIMENTS if validate_round6.confirmatory(
+        {"Units, sample size and power or precision": e["units"], "Analysis plan": e["analysis"]})}
+
+
+def finalize_calibration(feats):
+    """Second review N5: E40 (R6-127) must finish before any confirmatory Round 6 analysis uses a method, so R6-127 is
+    made a predecessor of every experiment feature whose entry has a confirmatory primary (skipping R6-127 itself and
+    any feature R6-127 depends on, which would be a cycle). The R6-002 runner also refuses a confirmatory run without a
+    passing E40 result for the methods it uses."""
+    by = {rid(f["n"]): f for f in feats}
+    if CALIBRATION not in by:
+        return
+    conf = confirmatory_entries()
+    for i, f in by.items():
+        if i == CALIBRATION or f["kind"] != "experiment" or not set(f["experiments"]) & conf:
+            continue
+        if CALIBRATION in f["preds"] or _reaches(by, CALIBRATION, i, set()):
+            continue
+        f["preds"] = f["preds"] + [CALIBRATION]
+
+
+def finalize_integration(feats):
+    """R6-060 closes the round: it depends on every other feature except R6-001 (reached transitively) and except any
+    feature that itself depends on R6-060 (which would be a cycle the validator reports)."""
+    by = {rid(f["n"]): f for f in feats}
+    if "R6-060" not in by:
+        return
+
+    def reaches(i, target, seen):
+        if i == target:
+            return True
+        if i in seen or i not in by:
+            return False
+        seen.add(i)
+        return any(reaches(p, target, seen) for p in by[i]["preds"])
+    others = [i for i in sorted(by) if i not in ("R6-001", "R6-060") and not reaches(i, "R6-060", set())]
+    by["R6-060"]["preds"] = others
+
+
 def record(f):
     i = rid(f["n"])
     slug = "r6-%03d-%s" % (f["n"], slugify(f["name"]))
-    capped = f["cost"] in ("capped", "local-model")
     acc = f["accept"] + '; `ctest --preset windows-msvc-release -R "%s"` passes' % ctest_regex(f["tests"])
     if f["experiments"]:
         acc += ("; done when the registered analysis of %s ran and its result, including a null or contrary one, is "
@@ -84,8 +179,7 @@ def record(f):
         "spec_path": "specs/" + slug, "scope": f["scope"], "acceptance": acc, "state": "pending", "attempts": 0,
         "source_revision": None, "started_utc": None, "updated_utc": None, "checks": [], "evidence": [],
         "blocker": f["blocker"], "divergence": None, "notes": [],
-        "real_validation": ({"state": "pending", "scope": f["blocker"], "evidence": [], "note": None}
-                            if capped else {"state": "not_applicable"}),
+        "real_validation": {"state": "not_applicable"},
         "next_action": "bind feature and execute actual SpecKit workflow",
         "speckit_prompts": "docs/lab/round6/prompts.md#" + anchor(f),
         "paper_claims": f["reasons"], "theme": f["theme"], "experiments": f["experiments"],
@@ -144,8 +238,31 @@ def render_experiments():
          "fabricated listening. Independent fixtures only; no copied music; no artist imitation.",
          "- Every result states the outcome (support, null or contrary), the estimate with interval and the minimum "
          "detectable effect at the achieved n; null and contrary results are reported like supporting ones.",
-         "- Provider arms: offline mock arm first; paid arms only under a new owner cap (a stopping condition); "
-         "recorded consent; pinned model id; no silent provider fallback; no automatic resend of uncertain requests.",
+         "- Provider arms: deterministic mock arm (pipeline check, never reported as a model result) and replay arm of "
+         "stored redacted Round 5 responses (R6-106/R6-107), both 0 USD with zero outbound connections; replay evidence "
+         "covers the recorded model versions, prompts and dates only; cells without a stored response are missing, never "
+         "synthesised. Every entry with a replay arm is coverage-gated: it states its gate on the E33 replay census (or "
+         "names the existing dataset it reads, such as the MG-286 cells in E56) and runs its contrast only on exact-bound "
+         "cells. A paid or live-local arm is an optional extension (not part of pass; needs a new owner cap). No silent "
+         "provider fallback; no automatic resend of uncertain requests.",
+         "- Outcomes: support, null, contrary, `not_estimable` (the data the primary needs do not exist, for example no "
+         "stored responses for an arm, or a declared data gate such as the E33 census gate was not met) or `not_run` (the "
+         "R6-002 runner refused the analysis, for example `not_run: calibration_missing` or `not_run: method_failed`). "
+         "A not-estimable result is never "
+         "reported as null or as 'not distinguished': null means the analysis ran on data and found no effect at the "
+         "stated MDE.",
+         "- Calibration first: every entry with a confirmatory primary (an inferential test, not a census) runs after "
+         "E40 (R6-127) has reported on the methods it uses; build_proposal.py makes R6-127 a predecessor of each such "
+         "entry's feature, and the R6-002 runner refuses a confirmatory run when no passing E40 result for its methods "
+         "is present. A method that fails E40 is named in every result that uses it.",
+         "- Units: n counts distinct cases (briefs, songs, prompts, cells); repeats of a deterministic run are a "
+         "determinism check reported separately, never extra trials.",
+         "- Run of record: each experiment feature's registered run is the run of record; the evidence-release pipeline "
+         "re-executes it and reuses outputs by hash when inputs match, and reports any difference as a finding.",
+         "- Approvals: no entry waits for a person; every decision a product step would ask for (accepting a plan value, "
+         "a flagged merge, an order profile) is an explicit flag or field named in the entry and recorded in the manifest.",
+         "- Studio CLI: every run goes through the R6-002 runner, which calls only the studio CLI (R6-061) with JSON in "
+         "and out and stable exit codes, so a Claude Code session can script every entry end to end.",
          "- Offline default: zero outbound connections in offline entries; mg_core stays Qt-free.", ""]
     L += ["## Index", "", "| Entry | Title | Features | Cost |", "|---|---|---|---|"]
     for e in EXPERIMENTS:
@@ -169,9 +286,12 @@ def render_experiments():
 
 
 # ------------------------------------------------------------------ prompts.md
-COMMON = ("Rules: no co-author or AI attribution anywhere; mg_core stays Qt-free; offline by default with zero "
-          "outbound connections; no paid provider call without an owner cap and no silent provider fallback; "
-          "`python -I` for every Python call; one scoped commit per completed task; no force push.")
+COMMON = ("Rules: fully autonomous (no owner or human step, no listening, no participants, no LM Studio use); no co-author "
+          "or AI attribution anywhere; mg_core stays Qt-free; offline by default with zero outbound connections; no "
+          "paid provider call (mock and replay arms only; paid arms are optional extensions outside Round 6 pass and "
+          "need a new owner cap) and no silent provider fallback; every studio action an experiment uses runs through "
+          "the studio CLI (R6-061) with JSON in and out; `python -I` for every Python call; one scoped commit per "
+          "completed task; no force push.")
 
 
 def users(f):
@@ -206,20 +326,21 @@ def prompts(f):
     exps = ", ".join(f["experiments"])
     files = ", ".join(f["files"])
     spec = "specs/r6-%03d-%s" % (f["n"], slugify(f["name"]))
-    capped = f["cost"] in ("capped", "local-model")
+    llm = R6_REPLAY in f["preds"]
     gui = any("qt" in p or "gui" in p for p in f["files"])
     p = {}
     p["specify"] = ("/speckit-specify %s %s. Goal: %s. Paper claims served (docs/lab/round6/inventory.md rows): %s; "
-                    "theme %s (%s). Users: %s. Scope: files %s; predecessors %s. %s%sConstraints: %s "
+                    "theme %s (%s). Users: %s. Scope: files %s; predecessors %s. %sConstraints: %s "
                     "Spec directory %s; bind first with `python -I scripts/speckit_feature.py <MG id>`." % (
                         i, f["name"], f["scope"], claims, f["theme"], THEMES[f["theme"]], users(f), files,
                         ", ".join(f["preds"]), ("Preregistered entry: %s in docs/round6/experiments-r6.md (frozen). " % exps)
-                        if exps else "", ("Owner gate: %s. " % f["blocker"]) if f["blocker"] else "", COMMON, spec))
+                        if exps else "", COMMON, spec))
     qa = " ".join("Q: %s A: %s." % (q, a.rstrip(".")) for q, a in f["clarify"])
     p["clarify"] = ("/speckit-clarify %s. Work autonomously and record these documented defaults in Clarifications: "
                     "%s Q: Does this feature change offline behaviour or contact a provider? A: No outbound "
                     "connection in tests; %s. Resolve any further routine question with a documented default." % (
-                        i, qa, "mock arm only until the owner decision" if capped else "offline only"))
+                        i, qa, "mock and replay arms only (stored redacted Round 5 responses via R6-106), 0 USD"
+                        if llm else "offline only"))
     if exps:
         design = " ".join("%s design: %s Units: %s Primary: %s Secondary: %s Analysis: %s Stopping: %s Exclusions: %s" % (
             x, EXP[x]["design"], EXP[x]["units"], EXP[x]["primary"], EXP[x]["secondary"], EXP[x]["analysis"],
@@ -263,10 +384,12 @@ def prompts(f):
                  "same for `windows-msvc-core-release`; no Debug core build; re-run `cmake --preset` after any CMake "
                  "change; test with `ctest --preset windows-msvc-release -R \"%s\" -j 8` plus the core-release tests." % rx)
     if exps:
-        build += (" Run with `python -I scripts/r6/run_experiment.py %s`; %s" % (
-            " ".join(f["experiments"]),
-            "mock arm only until the owner decision is recorded; never start a paid or local-model run without it."
-            if capped else "offline, zero outbound connections."))
+        build += (" Run with `python -I scripts/r6/run_experiment.py %s`, which drives only the studio CLI (R6-061) "
+                  "with JSON in and out; %s" % (
+                      " ".join(f["experiments"]),
+                      "mock and replay arms only, 0 USD, zero outbound connections; never start a paid or live-local "
+                      "run (optional extension outside the Round 6 pass)." if llm else
+                      "offline, zero outbound connections."))
     p["implement"] = "/speckit-implement %s. %s One scoped commit, no co-author or AI attribution." % (i, build)
     if exps:
         fb = " ".join("%s support: %s Null: %s Contrary: %s" % (x, EXP[x]["support"], EXP[x]["null"],
@@ -306,7 +429,7 @@ def render_prompts(feats):
                                                                                              f["accept"]),
               "- **Data and fixtures**: %s" % f["fixtures"],
               "- **Null result**: %s" % null_text(f),
-              "- **Constraints**: %s%s" % (COMMON, (" Owner gate: %s." % f["blocker"]) if f["blocker"] else ""), "",
+              "- **Constraints**: %s" % COMMON, "",
               "### Spec Kit prompts", ""]
         p = prompts(f)
         for k, s in enumerate(SKILLS, 1):
@@ -335,20 +458,42 @@ def critical_path(feats):
 
 def render_plan(feats, bl, gap):
     from r6_themes import T
-    n_cap = [f for f in feats if f["cost"] != "offline"]
-    L = ["# Round 6 plan: evidence for the paper's claims (RP-159)", "",
+    n_exp_feat = sum(f["kind"] == "experiment" for f in feats)
+    n_inst = sum(f["kind"] == "build" for f in feats)
+    L = ["# Round 6 plan: the Round 6 evidence release (RP-159)", "",
          "Research proposal for the owner's decision; it stays backlog until the owner starts Round 6. Research writes "
          "plans only; engineering builds and runs everything below as Round 6 features after the owner starts the round.",
-         "", "- Features: %d (placeholder ids R6-001..R6-%03d), in %d themes and %d batches." % (
-             len(feats), len(feats), len(T), len(bl)),
-         "- Experiments: %d preregistered entries, %d offline, %d capped, %d local-model." % (
-             len(EXPERIMENTS), sum(e["cost"] == "offline" for e in EXPERIMENTS),
-             sum(e["cost"] == "capped" for e in EXPERIMENTS), sum(e["cost"] == "local-model" for e in EXPERIMENTS)),
-         "- Baseline: Round 5 merged code (about 75%% implemented, owner 2026-12-03), credited as merged-not-gated; root "
-         "predecessor MG-643.",
+         "",
+         "## Deliverable: Round 6 evidence release", "",
+         "Round 6 ends with one release in which every reason of every paper claim (inventory.md rows C01-R1..C20-R4) is "
+         "backed by a preregistered experiment that was executed autonomously, or by a shipped, tested instrument; the "
+         "results (including null and contrary ones) are rendered automatically from the result files into the paper's "
+         "tables by the evidence bridge (R6-058) and the results-to-paper generator (R6-082); the release itself "
+         "(manifest, hashed bundle, lineage, claim-status dashboard, paper-update proposals) is produced by R6-090 "
+         "\"Round 6 evidence release\", and R6-060 reconciles it. Nothing in the release depends on "
+         "a listening judgement, a participant, or a model call made during Round 6.", "",
+         "## Rules for every feature", "",
+         "- Full autonomy: every feature is completable end to end by an engineering agent with no owner or human step. "
+         "Every feature has cost `offline` and no blocker: no owner-run arm, no human validation, no listening, no "
+         "participants, no new spending and no LM Studio use. LLM arms run on the deterministic mock provider (R6-032) "
+         "and on a replay arm of stored redacted Round 5 responses (R6-106) at 0 USD; replay evidence covers the "
+         "recorded model versions, prompts and dates only. A paid or live-local arm appears only as an optional "
+         "extension (not part of pass; needs a new owner cap).",
+         "- Scriptable studio CLI: every studio action an experiment uses is reachable headless from the command line "
+         "with JSON in and out, stable exit codes and a batch/script mode (studio CLI core R6-061). Every experiment "
+         "runs through that CLI via the R6-002 runner, so a Claude Code session can script and execute it.", "",
+         "## Summary", "",
+         "- Features: %d (placeholder ids R6-%03d..R6-%03d; ids need not be contiguous), %d experiment features and %d "
+         "build features, in %d themes and %d batches." % (
+             len(feats), feats[0]["n"], feats[-1]["n"], n_exp_feat, n_inst, len(T), len(bl)),
+         "- Experiments: %d preregistered entries, all offline (0 USD)." % len(EXPERIMENTS),
+         "- Baseline: Round 5 merged code; root predecessor MG-643.",
+         "- Round 5 status: 29/32 pass at 85739b61 (MG-638, MG-639, MG-643 pending). Passing a gate is not an "
+         "evaluation; nothing in this plan treats it as evidence for a claim.",
          "- Inputs: `inventory.md` (RP-158: 20 claims x 4 reasons vs code). Artefacts: `ledger-proposal.json` (RP-160), "
          "`prompts.md` (RP-161, one file, eight Spec Kit prompts per feature), `experiments-r6.md` (RP-162). All four "
-         "are rendered from one table by `tools/build_proposal.py` and checked by `tools/validate_round6.py`.", "",
+         "are rendered from one set of tables (`tools/r6_*.py` plus `tools/blocks/*.py`) by `tools/build_proposal.py` "
+         "and checked by `tools/validate_round6.py`.", "",
          "## Golden principles (binding for every Round 6 feature)", "",
          "1. Preregister: every experiment has a frozen entry (hash in the manifest before the first run); deviations are logged.",
          "2. State the falsifier; include baselines and ablations (plan vs no plan; procedural vs learned vs checked-LLM realiser).",
@@ -357,8 +502,9 @@ def render_plan(feats, bl, gap):
          "5. No fabricated listening and no human-participant study; metrics are diagnostics, not quality judgements.",
          "6. Independent fixtures, no copied music, no artist imitation.",
          "7. Measure before claiming benefit (new modes stay opt-in until their experiment reports).",
-         "8. Offline by default; no silent provider fallback; no automatic resend of uncertain requests; no spend without a new owner cap; mock arm first.",
-         "9. `mg_core` stays Qt-free.", "",
+         "8. Offline by default; no silent provider fallback; no automatic resend of uncertain requests; no spending; mock and replay arms only (paid or live-local arms are optional extensions outside the pass).",
+         "9. `mg_core` stays Qt-free.",
+         "10. Fully autonomous: no owner or human step in any feature; experiments run only through the studio CLI (R6-061).", "",
          "## Themes", ""]
     for t, title in THEMES.items():
         d = T[t]
@@ -384,14 +530,14 @@ def render_plan(feats, bl, gap):
           "features merge, so batches are an order, not a schedule.", "", "| Batch | Features |", "|---|---|"]
     for k, b in enumerate(bl, 1):
         L.append("| %d | %s |" % (k, ", ".join("%s (%s)" % (rid(f["n"]), f["kind"]) for f in b)))
-    L += ["", "## Owner-gated items and what runs without them", "",
-          "| Item | Features | Runs without the owner decision |", "|---|---|---|"]
-    for f in n_cap:
-        L.append("| %s | %s | mock arm (0 USD) and all instruments |" % (f["blocker"], rid(f["n"])))
-    L += ["| Optional third-party reader download (E07) | R6-028 | default roundtrip with two in-house comparison methods |",
-          "| Optional second physical machine and power-cut arms (E01, E08) | R6-022, R6-026 | CI runner as second machine; process-kill arm |",
-          "| Optional OS packet capture (E15) | R6-048 | loopback mock and process audit |",
-          "| Starting Round 6 at all | R6-001 | nothing; this plan stays backlog |", "",
+    L += ["", "## Optional extensions (outside the Round 6 pass)", "",
+          "None of these is run in Round 6 and none blocks a record; each would need a new owner decision or cap.", "",
+          "| Extension | Features | What the pass uses instead |", "|---|---|---|",
+          "| Paid provider arms with new calls (E18-E21) | R6-038..R6-041 | readiness entries: mock arm plus coverage census (replay only on cells E33 binds exactly); E56 observational re-analysis of the MG-286 cells |",
+          "| Live local Qwen arm (E22) | R6-042 | readiness entry: mock arm plus coverage census; recorded Qwen seed spread in E56 |",
+          "| Third-party MIDI reader download (E07) | R6-028 | two in-house comparison methods |",
+          "| Second toolchain or machine (E01) and power-cut arm (E08) | R6-022, R6-026 | local census over repeats and two build configurations plus /fp ablation; process-kill arm |",
+          "| OS packet capture (E15) | R6-048 | out-of-process endpoint polling (any endpoint counts) with the in-process R6-032 mock |", "",
           "## Coverage of the gapped inventory reasons", "",
           "Every reason with a gap in `inventory.md` maps to at least one feature; reasons with no gap are listed as "
           "exclusions.", "", "| Reason | Gap type | Features | Themes |", "|---|---|---|---|"]
@@ -409,18 +555,26 @@ def render_plan(feats, bl, gap):
           "a paper fix; engineering features above change the code side only where the inventory found a defect.", "",
           "## Honest limits", "",
           "- No listening tests and no participants: every measure is a symbolic diagnostic, never a quality claim.",
-          "- Offline results hold for the recorded builds and machines only, unless E01 extends them.",
-          "- LLM results hold for the pinned model ids, prompts and dates of the run; capped arms are pilot-scale "
-          "(power about 0.6-0.7 stated in each entry) and may end at the cap with partial n, which is reported.",
+          "- Offline results hold for the recorded toolchain, build configurations and machine only; E01 tests two build "
+          "configurations of one toolchain on one machine, not other compilers or machines.",
+          "- Round 5 stored provider metadata, not reply bodies, for most arms, and none of the RQ01/RQ04/RQ05 arms ran "
+          "on the R6-004 briefs: E18-E22 are readiness entries whose replay arms run only on cells the E33 census binds "
+          "exactly, and they end `not_estimable` with the coverage table when nothing binds. The only LLM comparison "
+          "with data is E56, an observational re-analysis of the MG-286 cells (30 prompts, one model version per "
+          "provider, one prompt kit), which holds only for those recorded runs and is not RQ01.",
+          "- Mock-arm results check the pipeline only and are never reported as model results.",
           "- Detector error rates are against planted transforms from our own fixtures, not human-annotated corpora.",
           "- Human-reference bands use published statistics with their own definitions; mismatched measures are refused, "
           "so some metrics will have no band.",
-          "- The plan assumes Round 5 merges as in tree; any Round 5 change after 2026-12-03 is a divergence to note.", ""]
+          "- The plan assumes Round 5 as gated at 85739b61; any Round 5 change after that is a divergence to note.", ""]
     return "\n".join(L)
 
 
 def main():
     feats = sorted(FEATURES, key=lambda f: f["n"])
+    finalize_calibration(feats)
+    finalize_release(feats)
+    finalize_integration(feats)
     bl = batches(feats)
     with open(os.path.join(ROOT, "ledger-proposal.json"), "w", encoding="utf-8", newline="\n") as fh:
         json.dump(render_proposal(feats, bl), fh, indent=2, ensure_ascii=False)
@@ -433,7 +587,8 @@ def main():
     import validate_round6
     with open(os.path.join(ROOT, "round6-plan.md"), "w", encoding="utf-8", newline="\n") as fh:
         fh.write(render_plan(feats, bl, validate_round6.gapped_reasons()))
-    print("features %d, experiments %d, batches %d" % (len(feats), len(EXPERIMENTS), len(bl)))
+    print("blocks %d (%s), features %d, experiments %d, batches %d" % (len(BLOCKS), " ".join(BLOCKS) or "-", len(feats),
+                                                                       len(EXPERIMENTS), len(bl)))
     for k, b in enumerate(bl, 1):
         print(" batch %d: %s" % (k, " ".join(rid(f["n"]) for f in b)))
 

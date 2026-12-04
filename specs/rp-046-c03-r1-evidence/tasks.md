@@ -52,7 +52,7 @@ MVP = US1 (correct direct count). Then US2 and US3 in one pass over C03-R1.
 
 ## Phase 7: Convergence
 
-- [ ] T012 Lead: independent re-review of the merged Yeh et al. 2021 contrary entry (revision 3) and the two directness changes in C03-R1 of `docs/lab/paper/lit/C03.json`, then rerun `docs/lab/paper/tools/integrate.py`; feature state until then: implemented, awaiting re-review per FR-010 and ledger acceptance (missing; owned by the lead, I1)
+- [X] T012 Lead: independent re-review of the merged Yeh et al. 2021 contrary entry (revision 3) and the two directness changes in C03-R1 of `docs/lab/paper/lit/C03.json`, then rerun `docs/lab/paper/tools/integrate.py`; feature state until then: implemented, awaiting re-review per FR-010 and ledger acceptance (missing; owned by the lead, I1) — done: lit/review-round3-C03.json (Yeh et al. 2021 contrary and the R1 directness relabels re-reviewed; bearing fixed in 69191f10), later rounds review-round4..8-C03.json; matrix regenerated 47caf2c1; ledger RP-046 done 4a572885
 
 ## Phase 8: Convergence
 
@@ -71,7 +71,7 @@ MVP = US1 (correct direct count). Then US2 and US3 in one pass over C03-R1.
 
 ## Phase 10: Convergence
 
-- [ ] T022 Lead: independent re-review of the three revision-3 C03-R1 contrary entries merged from redteam-RP-140 (Anticipation-RNN, rule-guided diffusion, MUS-ROVER), the narrowed revised_text, the MorpheuS directness decision and redteam_response, then rerun integrate.py per redteam-C03.json (RP-140) and the merge rule (revision 3 needs independent re-review) (missing; owned by the lead)
+- [X] T022 Lead: independent re-review of the three revision-3 C03-R1 contrary entries merged from redteam-RP-140 (Anticipation-RNN, rule-guided diffusion, MUS-ROVER), the narrowed revised_text, the MorpheuS directness decision and redteam_response, then rerun integrate.py per redteam-C03.json (RP-140) and the merge rule (revision 3 needs independent re-review) (missing; owned by the lead) — done: lit/review-round4-C03.json (Anticipation-RNN, rule-guided diffusion, MUS-ROVER, MorpheuS indirect for R1, redteam_response), fixes confirmed in review-round5-C03.json (472bee72); matrix regenerated 47caf2c1
 
 ## Phase 11: Convergence
 
@@ -83,3 +83,12 @@ MVP = US1 (correct direct count). Then US2 and US3 in one pass over C03-R1.
 ## Phase 12: Convergence
 
 - [X] T027 Add answer_type (equal to the recorded answer code) to the six C03-R1 redteam_response items that lack it per review-round6-C03.json structural_check (partial)
+
+## Phase 13: Convergence
+
+- [X] T028 Record the C03-R1 no-direct closure: add a `no_direct_search` string to C03-R1 in `docs/lab/paper/lit/C03.json` backed by >=6 logged queries across >=2 sources (Crossref, DataCite or arXiv; not keyless OpenAlex) in `lit/search-log-C03.jsonl` tagged C03-R1; today R1 is 3/0 after the round-4 relabel and the log holds only three R1 identity lookups, no direct-study search, per FR-002, SC-002 and the Clarification on the no-direct closure (partial)
+
+## Phase 14: Convergence
+
+- [X] T029 Run the C03-R1 direct-evidence search for T028: 10 queries (Crossref 4, arXiv API 4 at >=3 s spacing, Europe PMC 2; OpenAlex not called, 429 on 2026-12-03) logged in `docs/lab/paper/lit/search-log-C03.jsonl` tagged "RP-046 T028 C03-R1 no-direct search"; music hits screened by title/abstract into `docs/lab/paper/lit/screening-C03.csv` (10 rows tagged RP-046 T028); trail recorded as `no_direct_search` on C03-R1 in `docs/lab/paper/lit/C03.json` (object form used by C03-R2..R4) with a wording_log entry; no link, count, verdict or directness change per FR-002 and SC-002
+- [ ] T030 Lead: review the candidate arXiv 2607.06296 (Pavlicek 2026, training-free rule-based harmony optimisation with measured structural metrics) recorded under C03-R1 `no_direct_search.candidates_for_lead_review` through the full review cycle (identity, open full text, sha256, locator, directness) before any counted link is added, and rerun the OpenAlex queries once the 429 clears per FR-002 and FR-003 (owned by the lead)

@@ -2,8 +2,12 @@
 
 From `C:/GIT/MidiGenesis/docs/lab/paper`:
 
-1. `python -I -c "import re;s=open('argument-nodes/C10.md',encoding='utf-8').read();b=s.split('**Sources')[0];print([f in b for f in ['**Final wording','**Warrant','**Qualifiers','**Counterargument','**Experiments','**Edges']],len(re.findall(r'\S+',b.split('## C10',1)[1])))"`
-   should print six True values and a word count of 275 or fewer.
+1. Fields and words by the RP-002 rule (six field lines, bold labels included; heading, bullet markers, Check line
+   and notes outside the fields excluded; the lead's node_words.py gives the same count):
+   `python -I -c "import re;t=open('argument-nodes/C10.md',encoding='utf-8').read();b=re.findall(r'^- (\*\*(?:Claim \(final\)|Warrant|Qualifiers|Strongest counterargument|Experiments|Edges):\*\*.*(?:\n  .*)*)',t,re.M);print(len(b),len(' '.join(b).split()))"`
+   → `6 <= 275` (274 on 2026-12-03). Dated note 2026-12-03 (RP-127 T051): replaces the old check of the labels
+   `**Final wording`/`**Counterargument` and the whole-file count (532); the node uses `Claim (final)` and
+   `Strongest counterargument`.
 2. Compare each cited work in the node with `claim-evidence-matrix.csv`. Each must be counted, or marked provisional.
 3. Each X statement must match `experiments.md` (Setup: no network and no provider; logged command count) and
    `preregistration.json` (RQ10 arm deferred).
@@ -26,7 +30,7 @@ Run 2026-12-03 (RP-127 implement), node `docs/lab/paper/argument-nodes/C10.md`:
   completion as feasibility only.
 - Edges (SC-005): qualifies C04-C06 (confirmed by the map); depends on C11 (flagged; C11's node states C11 depends on
   C10, so the lead should decide whether the pair is mutual or one direction); qualifies C12 (flagged; "related to" not
-  needed, since consistent with C12's node, which states C12 depends on C10); qualifies C09 (flagged). No circular
+  needed, since consistent with C12's node, which states C12 depends on C10); qualifies C09 (reciprocated 2026-12-03: C09 lists "qualified by C10"). No circular
   justification: each edge carries its own reason.
 - argument-map.md unchanged by this feature (step 4).
 - Status: implemented, awaiting the lead's adversarial check.

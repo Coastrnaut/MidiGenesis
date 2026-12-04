@@ -12,35 +12,35 @@ Depth: standard. Audience: the lead (reviewer) before Phase B. Defaults chosen a
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are identity, cached-PDF hash and own-read locator required for all 7 entries, including the contrary item? [Completeness, Spec §FR-002]
-- [ ] CHK002 Is the identity source specified for MTO articles (Crossref) and Zenodo DOIs (DataCite)? [Completeness, Plan §Technical Context]
-- [ ] CHK003 Is the handling of Dai et al. 2021's two Zenodo DOIs (C17 scout vs C01-R1) specified, including who is told? [Completeness, Spec §Clarifications]
-- [ ] CHK004 Is a `bearing` required for de Clercq 2017 and is the cited (not measured) status of its figures required in `limitations`? [Completeness, Spec §FR-003, §Edge Cases]
+- [x] CHK001 Are identity, cached-PDF hash and own-read locator required for all 7 entries, including the contrary item? [Completeness, Spec §FR-002] (Met: FR-002 applies to each candidate, de Clercq contrary included; SC-004)
+- [x] CHK002 Is the identity source specified for MTO articles (Crossref) and Zenodo DOIs (DataCite)? [Completeness, Plan §Technical Context] (Met: plan Technical Context: Crossref for MTO, DataCite for Zenodo)
+- [x] CHK003 Is the handling of Dai et al. 2021's two Zenodo DOIs (C17 scout vs C01-R1) specified, including who is told? [Completeness, Spec §Clarifications] (Met: Dai 2021 Clarification: resolve both DOIs, key by the resolving one, mismatch reported to the lead)
+- [x] CHK004 Is a `bearing` required for de Clercq 2017 and is the cited (not measured) status of its figures required in `limitations`? [Completeness, Spec §FR-003, §Edge Cases] (Met: FR-003 requires bearing; Edge Case: cited figures stated in limitations)
 
 ## Requirement Clarity
 
-- [ ] CHK005 Is the R3 directness rule (two-sided generation tested for fit, or a convention checked on generated output = direct; corpus statistics = indirect) stated precisely enough to apply? [Clarity, Spec §Clarifications, Research D2]
-- [ ] CHK006 Is the why-test condition for keeping the AI Song Contest study in R3 stated, with the alternative outcome? [Clarity, Spec §Clarifications]
-- [ ] CHK007 Are limiting findings inside supporting works (Temperley 41%, Nobile post-1991, Tan over-copying) assigned to a field, not to new contrary entries? [Clarity, Spec §Clarifications]
-- [ ] CHK008 Is the null listener result of Pati et al. required to be conceded in the note? [Clarity, Spec §FR-006]
+- [x] CHK005 Is the R3 directness rule (two-sided generation tested for fit, or a convention checked on generated output = direct; corpus statistics = indirect) stated precisely enough to apply? [Clarity, Spec §Clarifications, Research D2] (Met: directness Clarification states the rule and default labels; research D2)
+- [x] CHK006 Is the why-test condition for keeping the AI Song Contest study in R3 stated, with the alternative outcome? [Clarity, Spec §Clarifications] (Met: AI Song Contest Clarification gives the condition and the drop alternative)
+- [x] CHK007 Are limiting findings inside supporting works (Temperley 41%, Nobile post-1991, Tan over-copying) assigned to a field, not to new contrary entries? [Clarity, Spec §Clarifications] (Met: Clarification: limiting findings stay in counterevidence, only de Clercq is contrary)
+- [x] CHK008 Is the null listener result of Pati et al. required to be conceded in the note? [Clarity, Spec §FR-006] (Met: FR-006 and SC-003 require conceding the null listener result)
 
 ## Requirement Consistency
 
-- [ ] CHK009 Is the Chang et al. alignment to `indirect` consistent between Context table, FR-007 and SC-005? [Consistency]
-- [ ] CHK010 Is the Temperley override of the scout's `direct` label consistent with the treatment of Dai 2020 Sec 5 (indirect)? [Consistency, Research D2]
-- [ ] CHK011 Is the stale ledger baseline (2/0 vs matrix 3/1) reported rather than edited, consistently with the lead-owned rule? [Consistency, Spec §Assumptions]
+- [x] CHK009 Is the Chang et al. alignment to `indirect` consistent between Context table, FR-007 and SC-005? [Consistency] (Met: Context table, directness Clarification, User Story 3, FR-007 and SC-005 all say indirect for Chang (later C17 rule covered by the later-rounds Clarification))
+- [x] CHK010 Is the Temperley override of the scout's `direct` label consistent with the treatment of Dai 2020 Sec 5 (indirect)? [Consistency, Research D2] (Met: directness Clarification: corpus statistics indirect, as for Dai 2020 Sec 5)
+- [x] CHK011 Is the stale ledger baseline (2/0 vs matrix 3/1) reported rather than edited, consistently with the lead-owned rule? [Consistency, Spec §Assumptions] (Met: Assumptions: stale RP-104 baseline reported, ledger lead-owned)
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK012 Is the behaviour defined when Tan et al. has a lawfully readable published version? [Edge Case, Spec §Edge Cases]
-- [ ] CHK013 Is the behaviour defined when a cached PDF hash differs from the scout value? [Edge Case, Gap]
-- [ ] CHK014 Is the behaviour defined if the other agent changed C17-R3 before Phase B? [Coverage, Spec §Edge Cases]
+- [x] CHK012 Is the behaviour defined when Tan et al. has a lawfully readable published version? [Edge Case, Spec §Edge Cases] (Met: Edge Cases: published version preferred if lawfully readable, both IDs recorded)
+- [x] CHK013 Is the behaviour defined when a cached PDF hash differs from the scout value? [Edge Case, Gap] (Met: Edge Cases: out/paper-cache, one lawful re-fetch, else drop and log)
+- [x] CHK014 Is the behaviour defined if the other agent changed C17-R3 before Phase B? [Coverage, Spec §Edge Cases] (Met: Edge Cases: Phase B waits for proceed; serial writers)
 
 ## Dependencies and Constraints
 
-- [ ] CHK015 Is the write scope (three C17 lit files plus the feature directory) stated with no exceptions? [Constraint, Spec §FR-008]
-- [ ] CHK016 Is the serial order after RP-103 documented for `lit/C17.json`? [Dependency, Plan §Structure Decision]
-- [ ] CHK017 Is "merged items remain unreviewed" tied to an explicit end status? [Clarity, Spec §FR-010]
+- [x] CHK015 Is the write scope (three C17 lit files plus the feature directory) stated with no exceptions? [Constraint, Spec §FR-008] (Met: FR-008 lists the three lit files and the feature directory only)
+- [x] CHK016 Is the serial order after RP-103 documented for `lit/C17.json`? [Dependency, Plan §Structure Decision] (Met: plan Structure Decision: after RP-103, before RP-105)
+- [x] CHK017 Is "merged items remain unreviewed" tied to an explicit end status? [Clarity, Spec §FR-010] (Met: FR-010: ends implemented, awaiting re-review)
 
 ## Notes
 

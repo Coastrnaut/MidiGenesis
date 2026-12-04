@@ -16,7 +16,7 @@ data only.
 **Primary Dependencies**: none required; OpenAlex/Crossref only for the optional search
 **Storage**: `docs/lab/paper/lit/C07.json` (reason C07-R3), `lit/search-log-C07.jsonl`, `lit/screening-C07.csv`
 **Testing**: Python -I validators: JSON parses; C07-R3 >= 3 counted, >= 1 direct (expected 5 and 2); `note` contains no claim that all links are indirect; argument_note <= 4 sentences
-**Target Platform**: Windows shared checkout `C:/GIT/MidiGenesis` (no git writes)
+**Target Platform**: research worktree `.claude/worktrees/research-paper` (branch research/paper; the shared checkout `C:/GIT/MidiGenesis` was used before the owner moved research there on 2026-12-03; no git writes)
 **Project Type**: research documentation (doc/research-only: no native build, no ctest)
 **Performance Goals**: n/a (optional search <= 6 queries)
 **Constraints**: writes only in the three lit files; JSON work keys not renamed; Phase B waits for "proceed"

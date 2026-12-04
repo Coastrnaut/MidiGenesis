@@ -13,37 +13,37 @@ Defaults (autonomous, no questions asked): depth standard; audience integration 
 focus verification and merge rules, then argument note and logging.
 
 ## Requirement Completeness
-- [ ] CHK001 - Are all three verification checks (identity, cached-PDF hash, locator read) required before any merge? [Completeness, Spec §FR-002]
-- [ ] CHK002 - Is the set of fields preserved on merge specified, including `revision`, `merged_from` and `music_domain`? [Completeness, Spec §FR-003, data-model.md]
-- [ ] CHK003 - Is the logging requirement for a dropped candidate (file, reason, claim_reason) specified? [Completeness, Spec §FR-005]
-- [ ] CHK004 - Are the note's required contents (joint entailment, strongest counterevidence, answer or concession) defined? [Completeness, Spec §FR-006]
-- [ ] CHK005 - Is adding a real `limitations` field to Reed (the candidate has none) required? [Completeness, Spec §Clarifications]
+- [x] CHK001 - Are all three verification checks (identity, cached-PDF hash, locator read) required before any merge? [Completeness, Spec §FR-002] -- FR-002 (Crossref/OpenAlex identity, docs/pdf sha256, locator read); US1 scenario 1
+- [x] CHK002 - Is the set of fields preserved on merge specified, including `revision`, `merged_from` and `music_domain`? [Completeness, Spec §FR-003, data-model.md] -- FR-003 and data-model; delivered MPB/NCT carry revision 3, merged_from, music_domain
+- [x] CHK003 - Is the logging requirement for a dropped candidate (file, reason, claim_reason) specified? [Completeness, Spec §FR-005] -- FR-005 (lit/screening-C15.csv, reason) with claim_reason column per plan
+- [x] CHK004 - Are the note's required contents (joint entailment, strongest counterevidence, answer or concession) defined? [Completeness, Spec §FR-006] -- FR-006 and US2
+- [x] CHK005 - Is adding a real `limitations` field to Reed (the candidate has none) required? [Completeness, Spec §Clarifications] -- Clarifications (Reed limitations added from text); research.md D5; delivered contrary entry has limitations
 
 ## Requirement Clarity
-- [ ] CHK006 - Is the directness rule for MPB and Classical NCT (reviewer precedent over scout label) stated so two reviewers reach the same label? [Clarity, Spec §FR-012, research.md D2]
-- [ ] CHK007 - Is "strongest counterevidence" for C15-R1 identified (Yeh conservative fit, MuseGAN overshoot, Genchel, Reed) clearly enough to check the note? [Clarity, research.md D6]
-- [ ] CHK008 - Is it unambiguous that Reed goes to `contrary` and MPB/NCT to `links`? [Clarity, Spec §Clarifications]
-- [ ] CHK009 - Is the "(pending re-review)" marking of merged items in the note defined? [Clarity, Spec §FR-013]
+- [x] CHK006 - Is the directness rule for MPB and Classical NCT (reviewer precedent over scout label) stated so two reviewers reach the same label? [Clarity, Spec §FR-012, research.md D2] -- FR-012 + Clarifications (reviewer precedent wins; both labels kept); outcome clarification records the round-3 relabel
+- [x] CHK007 - Is "strongest counterevidence" for C15-R1 identified (Yeh conservative fit, MuseGAN overshoot, Genchel, Reed) clearly enough to check the note? [Clarity, research.md D6] -- research.md D6 lists Yeh, MuseGAN, Genchel, Reed
+- [x] CHK008 - Is it unambiguous that Reed goes to `contrary` and MPB/NCT to `links`? [Clarity, Spec §Clarifications] -- Clarifications (Reed contrary; MPB/NCT links)
+- [x] CHK009 - Is the "(pending re-review)" marking of merged items in the note defined? [Clarity, Spec §FR-013] -- FR-013 and Clarifications; outcome clarification added for post-review state
 
 ## Requirement Consistency
-- [ ] CHK010 - Is the Genchel wording requirement (FR-011) consistent with the note that the lead pass already applied it? [Consistency, Spec §Clarifications]
-- [ ] CHK011 - Are the permitted write targets consistent across spec FR-008, plan and quickstart? [Consistency]
-- [ ] CHK012 - Is the PDF cache location (`docs/pdf/`) consistent with the ledger acceptance's `out/paper-cache` wording, or is the difference explained? [Consistency, Spec §Clarifications]
-- [ ] CHK013 - Is the decision to leave Genchel's dual entry (links uncounted, contrary) consistent with "closure counts only reviewed links"? [Consistency, Spec §FR-013]
+- [x] CHK010 - Is the Genchel wording requirement (FR-011) consistent with the note that the lead pass already applied it? [Consistency, Spec §Clarifications] -- FR-011 plus Clarifications: implement checks and edits only what differs
+- [x] CHK011 - Are the permitted write targets consistent across spec FR-008, plan and quickstart? [Consistency] -- FR-008 = plan Storage = quickstart step 6
+- [x] CHK012 - Is the PDF cache location (`docs/pdf/`) consistent with the ledger acceptance's `out/paper-cache` wording, or is the difference explained? [Consistency, Spec §Clarifications] -- Clarifications (docs/pdf, out/paper-cache legacy)
+- [x] CHK013 - Is the decision to leave Genchel's dual entry (links uncounted, contrary) consistent with "closure counts only reviewed links"? [Consistency, Spec §FR-013] -- FR-013 and Clarifications (dual entry kept, links entry never counted)
 
 ## Acceptance Criteria Quality
-- [ ] CHK014 - Can SC-003 ("100% of works named in the note are counted or merged") be judged objectively? [Measurability, Spec §SC-003]
-- [ ] CHK015 - Is the end state "implemented, awaiting re-review" defined as the acceptance outcome? [Acceptance Criteria, Spec §FR-009]
+- [x] CHK014 - Can SC-003 ("100% of works named in the note are counted or merged") be judged objectively? [Measurability, Spec §SC-003] -- SC-003 checkable by listing names against links/contrary (quickstart step 4)
+- [x] CHK015 - Is the end state "implemented, awaiting re-review" defined as the acceptance outcome? [Acceptance Criteria, Spec §FR-009] -- FR-009
 
 ## Scenario & Edge Case Coverage
-- [ ] CHK016 - Are requirements defined for a hash mismatch, an unreadable locator and an inaccurate paraphrase? [Edge Case, Spec §Edge Cases]
-- [ ] CHK017 - Is the concurrent-edit risk on `lit/C15.json` (RP-095..097 and another agent) addressed with a re-read-before-write rule? [Coverage, Spec §Edge Cases, plan.md]
-- [ ] CHK018 - Is a registry/candidate mismatch (2026 issue, pages) resolved by a stated rule? [Edge Case, Spec §Edge Cases]
-- [ ] CHK019 - Is it specified what happens if verification drops an existing counted link? [Gap, Spec §Clarifications]
+- [x] CHK016 - Are requirements defined for a hash mismatch, an unreadable locator and an inaccurate paraphrase? [Edge Case, Spec §Edge Cases] -- Edge Cases (hash, paraphrase; unreadable-locator case added in this pass)
+- [x] CHK017 - Is the concurrent-edit risk on `lit/C15.json` (RP-095..097 and another agent) addressed with a re-read-before-write rule? [Coverage, Spec §Edge Cases, plan.md] -- Edge Cases and plan Constraints (re-read, serialized RP-094..097)
+- [x] CHK018 - Is a registry/candidate mismatch (2026 issue, pages) resolved by a stated rule? [Edge Case, Spec §Edge Cases] -- Edge Cases (registry record wins); research.md D3
+- [x] CHK019 - Is it specified what happens if verification drops an existing counted link? [Gap, Spec §Clarifications] -- Clarification added in this pass (counted-link failure: flag, log, search, narrow)
 
 ## Non-Functional / Constraints
-- [ ] CHK020 - Are access constraints (open access only, OpenAlex key as header only, quotes < 15 words) specified? [Non-Functional, Spec §FR-010, plan.md]
-- [ ] CHK021 - Is the prohibition on git writes and on `.specify/feature.json` edits stated? [Constraint, Spec §FR-008]
+- [x] CHK020 - Are access constraints (open access only, OpenAlex key as header only, quotes < 15 words) specified? [Non-Functional, Spec §FR-010, plan.md] -- FR-010 and plan Primary Dependencies (bearer header, never printed)
+- [x] CHK021 - Is the prohibition on git writes and on `.specify/feature.json` edits stated? [Constraint, Spec §FR-008] -- FR-008
 
 ## Notes
 - Items are left unchecked for the independent reviewer; `/speckit-implement` reads checklist state but does not

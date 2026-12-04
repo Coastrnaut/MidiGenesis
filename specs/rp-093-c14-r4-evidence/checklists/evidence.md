@@ -10,38 +10,38 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are identity, cached-hash and locator checks required for all three candidates? [Completeness, Spec §FR-003, §FR-004]
-- [ ] CHK002 Is the redundancy rule for the secondary survey (merge only with a finding beyond Sterne et al.) stated with its drop path? [Completeness, Spec §US1, §Clarifications]
-- [ ] CHK003 Is a contrary query required so that "no contrary evidence found" rests on a logged search? [Completeness, Spec §FR-007, §Clarifications]
-- [ ] CHK004 Are the fields added on merge (revision 3, merged_from, music_domain) specified? [Completeness, Spec §FR-005]
+- [x] CHK001 Are identity, cached-hash and locator checks required for all three candidates? [Completeness, Spec §FR-003, §FR-004] (Met: FR-003/FR-004 for each merged candidate)
+- [x] CHK002 Is the redundancy rule for the secondary survey (merge only with a finding beyond Sterne et al.) stated with its drop path? [Completeness, Spec §US1, §Clarifications] (Met: Clarification 1 and US1 scenario 2: drop as redundant with a logged reason)
+- [x] CHK003 Is a contrary query required so that "no contrary evidence found" rests on a logged search? [Completeness, Spec §FR-007, §Clarifications] (Met: Clarification 3 and FR-007)
+- [x] CHK004 Are the fields added on merge (revision 3, merged_from, music_domain) specified? [Completeness, Spec §FR-005] (Met: FR-005)
 
 ## Requirement Clarity
 
-- [ ] CHK005 Is "explicit treatment" defined so that a link must show that the handling of unknown values changes results or validity? [Clarity, Spec §Clarifications]
-- [ ] CHK006 Is the entailment of the classification study (Shadbahr et al.) limited to its setting (no ranking)? [Clarity, Spec §Edge Cases]
-- [ ] CHK007 Is the relation of R4 to the claim (a missing metric value changes dominance) stated? [Clarity, Spec §Context]
+- [x] CHK005 Is "explicit treatment" defined so that a link must show that the handling of unknown values changes results or validity? [Clarity, Spec §Clarifications] (Met: Clarification 2)
+- [x] CHK006 Is the entailment of the classification study (Shadbahr et al.) limited to its setting (no ranking)? [Clarity, Spec §Edge Cases] (Met: Edge Cases: entailment limited to downstream results)
+- [x] CHK007 Is the relation of R4 to the claim (a missing metric value changes dominance) stated? [Clarity, Spec §Context] (Met: Context: a silently imputed or dropped value changes dominance)
 
 ## Requirement Consistency
 
-- [ ] CHK008 Do the ledger baseline (2 verified) and the reviewed count (3 counted) have their difference explained? [Consistency, Spec §Context]
-- [ ] CHK009 Is the statement that no X experiment tested unknown values consistent with `experiments.md`? [Consistency, Spec §FR-008, §Clarifications]
-- [ ] CHK010 Is the cache location consistent (docs/pdf over out/paper-cache)? [Consistency, Spec §Clarifications]
+- [x] CHK008 Do the ledger baseline (2 verified) and the reviewed count (3 counted) have their difference explained? [Consistency, Spec §Context] (Met: Context: ledger baseline predates Gelbart; review counts 3)
+- [x] CHK009 Is the statement that no X experiment tested unknown values consistent with `experiments.md`? [Consistency, Spec §FR-008, §Clarifications] (Met: Clarification 5 matches experiments.md (X1-X7 test no unknown values))
+- [x] CHK010 Is the cache location consistent (docs/pdf over out/paper-cache)? [Consistency, Spec §Clarifications] (Met: Clarification 4 and Assumptions)
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK011 Can the no-direct closure and the contrary query be checked objectively in the search log? [Measurability, Spec §SC-002]
-- [ ] CHK012 Can the note's limits (no music ranking study; no X experiment; Gelbart caveat) be checked objectively? [Measurability, Spec §SC-004, §US3]
+- [x] CHK011 Can the no-direct closure and the contrary query be checked objectively in the search log? [Measurability, Spec §SC-002] (Met: FR-007: tagged RP-093, contrary query marked "contrary search" in notes (added in checklist review))
+- [x] CHK012 Can the note's limits (no music ranking study; no X experiment; Gelbart caveat) be checked objectively? [Measurability, Spec §SC-004, §US3] (Met: US3 independent test and FR-008 list the limits)
 
 ## Edge Case Coverage
 
-- [ ] CHK013 Is the AIAA-versus-arXiv version (different years) recorded as one study? [Edge Case, Spec §Edge Cases]
-- [ ] CHK014 Is behaviour defined when a contrary study is found? [Edge Case, Spec §Edge Cases]
-- [ ] CHK015 Are hash mismatch and concurrent-edit cases addressed? [Edge Case, Spec §Edge Cases]
+- [x] CHK013 Is the AIAA-versus-arXiv version (different years) recorded as one study? [Edge Case, Spec §Edge Cases] (Met: Edge Cases: one study with both IDs)
+- [x] CHK014 Is behaviour defined when a contrary study is found? [Edge Case, Spec §Edge Cases] (Met: Edge Cases: recorded in contrary and conceded)
+- [x] CHK015 Are hash mismatch and concurrent-edit cases addressed? [Edge Case, Spec §Edge Cases] (Met: Edge Cases)
 
 ## Write Scope and Dependencies
 
-- [ ] CHK016 Is the write scope limited to three named files plus the gitignored PDF cache, with no git writes? [Completeness, Spec §FR-010]
-- [ ] CHK017 Is the dependency on the lead's re-review documented as outside this feature? [Assumption, Spec §Assumptions]
+- [x] CHK016 Is the write scope limited to three named files plus the gitignored PDF cache, with no git writes? [Completeness, Spec §FR-010] (Met: FR-010)
+- [x] CHK017 Is the dependency on the lead's re-review documented as outside this feature? [Assumption, Spec §Assumptions] (Met: Assumptions)
 
 ## Notes
 

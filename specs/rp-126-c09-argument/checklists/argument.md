@@ -12,36 +12,37 @@ Depth: standard. Audience: the lead (reviewer) before Phase B. Defaults chosen a
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are all six node fields named with their exact labels? [Completeness, Spec §FR-001, Contract]
-- [ ] CHK002 Is the source of the final wording (revised claim plus final reason texts after RP-070..RP-073) specified? [Completeness, Spec §US1, Research D1]
-- [ ] CHK003 Is the source of the strongest counterargument pinned to the C09 register entry? [Completeness, Spec §FR-004]
-- [ ] CHK004 Are the bearing experiments named with their actual results (X4 80/80; X1 72/72, 60/60) and the statement that none tests recovery? [Completeness, Spec §FR-005]
+- [x] CHK001 Are all six node fields named with their exact labels? [Completeness, Spec §FR-001, Contract] (Met: FR-001 and contracts/node.md labels (Claim (final), Warrant, Qualifiers, Strongest counterargument with Response, Experiments, Edges))
+- [x] CHK002 Is the source of the final wording (revised claim plus final reason texts after RP-070..RP-073) specified? [Completeness, Spec §US1, Research D1] (Met: US1 scenario 1, research D1 plus checklist-review Clarification: current revised_claim and reason texts in lit/C09.json)
+- [x] CHK003 Is the source of the strongest counterargument pinned to the C09 register entry? [Completeness, Spec §FR-004] (Met: FR-004 (register entry) plus checklist-review Clarification: RP-146 strongest_counterargument in lit/redteam-C09.json supersedes it)
+- [x] CHK004 Are the bearing experiments named with their actual results (X4 80/80; X1 72/72, 60/60) and the statement that none tests recovery? [Completeness, Spec §FR-005] (Met: FR-005 and Clarification 3: X4 80/80, X1 72/72 and 60/60, none tests recovery, reconstruction, branching or transfer)
 
 ## Requirement Clarity
 
-- [ ] CHK005 Is the "provenance" half of the claim scoped precisely (change history through the workspace only)? [Clarity, Spec §FR-010]
-- [ ] CHK006 Is the warrant form ("C09, because R1 ...; R2 ...; R3 ...; R4 ... Together ...") specified? [Clarity, Spec §FR-002, Contract]
-- [ ] CHK007 Is the word limit counted over a defined span (whole block, labels included; target 250, hard 275)? [Measurability, Spec §Clarifications, §SC-003]
-- [ ] CHK008 Are the prohibited claims (guaranteed recovery, measured fidelity, long-term reproducibility) listed concretely enough to audit? [Clarity, Spec §FR-006, §SC-004]
+- [x] CHK005 Is the "provenance" half of the claim scoped precisely (change history through the workspace only)? [Clarity, Spec §FR-010] (Met: FR-010 and Clarification 2: change history made through the workspace only; provenance survey not support)
+- [x] CHK006 Is the warrant form ("C09, because R1 ...; R2 ...; R3 ...; R4 ... Together ...") specified? [Clarity, Spec §FR-002, Contract] (Met: FR-002 and contracts/node.md warrant form, plus checklist-review Clarification allowing the single joined because-sentence)
+- [x] CHK007 Is the word limit counted over a defined span (whole block, labels included; target 250, hard 275)? [Measurability, Spec §Clarifications, §SC-003] (Met: Clarification 5, contracts/node.md acceptance 2 and SC-003: whole block with labels, target 250, hard 275 (wc -w))
+- [x] CHK008 Are the prohibited claims (guaranteed recovery, measured fidelity, long-term reproducibility) listed concretely enough to audit? [Clarity, Spec §FR-006, §SC-004] (Met: FR-006 and SC-004: guaranteed recovery, measured reconstruction fidelity, long-term reproducibility)
 
 ## Requirement Consistency
 
-- [ ] CHK009 Are the proposed edges consistent with the dependency structure in argument-map.md (C06 → C09; P4 with C07, C08, C20)? [Consistency, Spec §Context]
-- [ ] CHK010 Is the disclosure of shared C07/C09 transaction sources consistent between FR-011 and the edges in research D5? [Consistency]
-- [ ] CHK011 Are X4 and X1 labelled the same way (neighbouring property, not recovery evidence) in spec, research and contract? [Consistency, Spec §Clarifications]
+- [x] CHK009 Are the proposed edges consistent with the dependency structure in argument-map.md (C06 → C09; P4 with C07, C08, C20)? [Consistency, Spec §Context] (Met: Context (C06 -> C09, P4 with C07, C08, C20) and Clarification 4 edges; later edges governed by review rounds and the lead's thesis step (checklist-review Clarification))
+- [x] CHK010 Is the disclosure of shared C07/C09 transaction sources consistent between FR-011 and the edges in research D5? [Consistency] (Met: FR-011 and research D5 agree; checklist-review Clarification updates both for Pillai as contrary in C07 and C09)
+- [x] CHK011 Are X4 and X1 labelled the same way (neighbouring property, not recovery evidence) in spec, research and contract? [Consistency, Spec §Clarifications] (Met: Clarification 3, research D4 and contracts/node.md all label X4 (C07) and X1 (C20) as neighbouring, not recovery evidence)
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK012 Is the behaviour defined when a merged link (R1 or R4) is rejected at re-review? [Edge Case, Spec §Edge Cases, §FR-009]
-- [ ] CHK013 Is the behaviour defined when RP-073 adds a direct music-domain archive link (qualifier update)? [Edge Case, Spec §Edge Cases]
-- [ ] CHK014 Is the behaviour defined when an edge conflicts with another claim's node? [Edge Case, Spec §Edge Cases]
+- [x] CHK012 Is the behaviour defined when a merged link (R1 or R4) is rejected at re-review? [Edge Case, Spec §Edge Cases, §FR-009] (Met: Edge Cases and FR-009: no statement rests on a rejected merged link alone)
+- [x] CHK013 Is the behaviour defined when RP-073 adds a direct music-domain archive link (qualifier update)? [Edge Case, Spec §Edge Cases] (Met: Edge Cases: R4 qualifier updated (Hentschel downgraded in review round 3 and the qualifier changed))
+- [x] CHK014 Is the behaviour defined when an edge conflicts with another claim's node? [Edge Case, Spec §Edge Cases] (Met: Edge Cases: recorded for the lead's thesis step)
 
 ## Dependencies and Constraints
 
-- [ ] CHK015 Is the ordering dependency on RP-070..RP-073 stated as a gate? [Dependency, Spec §FR-008]
-- [ ] CHK016 Is the write scope (only argument-nodes/C09.md; argument-map.md untouched) stated? [Constraint, Spec §FR-007]
-- [ ] CHK017 Is the rule that repository experiments are never presented as literature stated? [Constraint, Spec §FR-003]
+- [x] CHK015 Is the ordering dependency on RP-070..RP-073 stated as a gate? [Dependency, Spec §FR-008] (Met: FR-008 and Assumptions: not written before RP-070..RP-073)
+- [x] CHK016 Is the write scope (only argument-nodes/C09.md; argument-map.md untouched) stated? [Constraint, Spec §FR-007] (Met: FR-007: only argument-nodes/C09.md; argument-map.md not edited)
+- [x] CHK017 Is the rule that repository experiments are never presented as literature stated? [Constraint, Spec §FR-003] (Met: FR-003 and plan Constitution Check: repository experiments never presented as literature)
 
 ## Notes
 
 - `/speckit-implement` reads checklist state but does not modify markers.
+- Reviewed 2026-12-03 (checklist pass): all items met; spec/plan fixes noted inline.

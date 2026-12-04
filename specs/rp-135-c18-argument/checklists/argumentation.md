@@ -14,40 +14,40 @@ honesty of the claim wording (no perceived coherence, no tested album feature) a
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are all six node fields required, each with the source it must draw on? [Completeness, Spec §FR-001, data-model.md]
-- [ ] CHK002 Does the spec require the warrant to cover all four reasons in their final (post RP-106..RP-109) wording? [Completeness, Spec §FR-002, §Edge Cases]
-- [ ] CHK003 Are qualifiers required for each evidence basis (audio-only palette, playlist/audio order, corpus-to-output duplication) and for the product's missing album layer? [Completeness, data-model.md, Spec §Assumptions]
-- [ ] CHK004 Is a trace record (sentence to matrix row, counterargument entry, X result or claim text) required as a deliverable inside the feature directory? [Completeness, Spec §SC-002]
+- [x] CHK001 Are all six node fields required, each with the source it must draw on? [Completeness, Spec §FR-001, data-model.md] (Met: FR-001 lists the six fields; data-model.md gives each field's source)
+- [x] CHK002 Does the spec require the warrant to cover all four reasons in their final (post RP-106..RP-109) wording? [Completeness, Spec §FR-002, §Edge Cases] (Met: FR-002 and the revised Edge Case: warrant covers R1-R4 in their current form; delivered warrant names R1-R4)
+- [x] CHK003 Are qualifiers required for each evidence basis (audio-only palette, playlist/audio order, corpus-to-output duplication) and for the product's missing album layer? [Completeness, data-model.md, Spec §Assumptions] (Met: New FR-010 requires a qualifier per evidence basis and the album-plan status; delivered node states each)
+- [x] CHK004 Is a trace record (sentence to matrix row, counterargument entry, X result or claim text) required as a deliverable inside the feature directory? [Completeness, Spec §SC-002] (Met: SC-002 requires trace.md in the feature directory; trace.md exists with round tables)
 
 ## Requirement Clarity
 
-- [ ] CHK005 Is "final wording" bounded (1-2 sentences, distilled, no new content, "encode and check", no perceived coherence)? [Clarity, Spec §Clarifications]
-- [ ] CHK006 Is the selection rule for the strongest counterargument stated and applied to a named register entry with its reason (defeats R1 and R3)? [Clarity, Spec §Clarifications, research.md D2]
-- [ ] CHK007 Is what the X6 result may and may not support stated precisely (within-piece motif measure only)? [Clarity, Spec §Clarifications, research.md D3]
-- [ ] CHK008 Is the wording allowed for a pending (unreviewed) link specified ("pending re-review", only where it changes a concession)? [Clarity, Spec §Clarifications, §Edge Cases]
+- [x] CHK005 Is "final wording" bounded (1-2 sentences, distilled, no new content, "encode and check", no perceived coherence)? [Clarity, Spec §Clarifications] (Met: Clarifications bound final wording: 1-2 sentences, distilled, 'encode and check', no perceived coherence)
+- [x] CHK006 Is the selection rule for the strongest counterargument stated and applied to a named register entry with its reason (defeats R1 and R3)? [Clarity, Spec §Clarifications, research.md D2] (Met: Umbrella rule (defeats most reasons, music evidence) applied; new Clarification names the RP-155 objection and why it replaced the register entry)
+- [x] CHK007 Is what the X6 result may and may not support stated precisely (within-piece motif measure only)? [Clarity, Spec §Clarifications, research.md D3] (Met: Clarifications and FR-005: X6 cited only for the within-piece motif measure)
+- [x] CHK008 Is the wording allowed for a pending (unreviewed) link specified ("pending re-review", only where it changes a concession)? [Clarity, Spec §Clarifications, §Edge Cases] (Met: Clarifications and Edge Cases: 'pending re-review' only where it changes a concession)
 
 ## Requirement Consistency
 
-- [ ] CHK009 Is the node's final wording required to be consistent with `lit/C18.json` revised_claim and the four reason texts? [Consistency, Spec §User Story 1]
-- [ ] CHK010 Are the proposed edges consistent with the provisional P1 → P2 dependency and with the C01, C13, C15, C19 claim texts? [Consistency, Spec §User Story 2, research.md D4]
-- [ ] CHK011 Is the conditional C14 edge given a decision rule, so its inclusion or drop is not arbitrary? [Ambiguity, Spec §Clarifications]
+- [x] CHK009 Is the node's final wording required to be consistent with `lit/C18.json` revised_claim and the four reason texts? [Consistency, Spec §User Story 1] (Met: US1 scenario 1: wording follows lit/C18.json revised_claim; Edge Case keeps the four reasons current)
+- [x] CHK010 Are the proposed edges consistent with the provisional P1 → P2 dependency and with the C01, C13, C15, C19 claim texts? [Consistency, Spec §User Story 2, research.md D4] (Met: New Clarification gives the final edge set and drops against reciprocating nodes (review-round4/5 node_review))
+- [x] CHK011 Is the conditional C14 edge given a decision rule, so its inclusion or drop is not arbitrary? [Ambiguity, Spec §Clarifications] (Met: Clarifications: C14 only if C14's text supports it, else dropped with a reason in trace.md (dropped))
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK012 Can "about 250 words" be measured with a stated counting rule (fields only, heading and Check line excluded)? [Measurability, Spec §SC-003, quickstart.md]
-- [ ] CHK013 Can "0 untraced statements" be judged sentence by sentence without the author's interpretation? [Measurability, Spec §SC-002]
-- [ ] CHK014 Is "no circular support" defined for edges (e.g. C18 depends on C19 while C19 does not depend on C18)? [Clarity, Spec §SC-004]
+- [x] CHK012 Can "about 250 words" be measured with a stated counting rule (fields only, heading and Check line excluded)? [Measurability, Spec §SC-003, quickstart.md] (Met: FR-007 and SC-003 give the rule; amended 2026-12-03, T047: RP-002 rule, six field lines with bold labels, heading, bullet markers and Check excluded, limit 275, target 250)
+- [x] CHK013 Can "0 untraced statements" be judged sentence by sentence without the author's interpretation? [Measurability, Spec §SC-002] (Met: SC-002: each node sentence maps to a trace.md row (matrix row, counterargument, X result or claim text))
+- [x] CHK014 Is "no circular support" defined for edges (e.g. C18 depends on C19 while C19 does not depend on C18)? [Clarity, Spec §SC-004] (Met: New Clarification defines circular support; sibling and related are not support)
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK015 Is the case covered where an evidence feature changes or narrows a reason at implement time? [Coverage, Spec §Edge Cases]
-- [ ] CHK016 Is the case covered where a provisional edge does not hold (drop with a reason in the trace)? [Coverage, Spec §Edge Cases]
-- [ ] CHK017 Is word-limit pressure handled with a stated priority (qualifiers and edges shortened before warrant or counterargument)? [Edge Case, Spec §Edge Cases]
+- [x] CHK015 Is the case covered where an evidence feature changes or narrows a reason at implement time? [Coverage, Spec §Edge Cases] (Met: Edge Cases: node follows the final lit/C18.json when a reason changes)
+- [x] CHK016 Is the case covered where a provisional edge does not hold (drop with a reason in the trace)? [Coverage, Spec §Edge Cases] (Met: Edge Cases: a provisional edge that does not hold is dropped with a reason in the trace)
+- [x] CHK017 Is word-limit pressure handled with a stated priority (qualifiers and edges shortened before warrant or counterargument)? [Edge Case, Spec §Edge Cases] (Met: Edge Cases: qualifiers and edges shortened before warrant or counterargument)
 
 ## Non-Functional and Dependencies
 
-- [ ] CHK018 Is the dependency on RP-106..RP-109 being implemented documented as an ordering gate? [Dependency, Spec §FR-004]
-- [ ] CHK019 Are the write limits (node file and feature directory only; not `argument-map.md`, manuscript, adversarial review, `lit/C18.json` or ledger) stated? [Completeness, Spec §FR-008, §SC-005]
+- [x] CHK018 Is the dependency on RP-106..RP-109 being implemented documented as an ordering gate? [Dependency, Spec §FR-004] (Met: FR-004: node not written before RP-106..RP-109 are implemented)
+- [x] CHK019 Are the write limits (node file and feature directory only; not `argument-map.md`, manuscript, adversarial review, `lit/C18.json` or ledger) stated? [Completeness, Spec §FR-008, §SC-005] (Met: FR-008 and SC-005 list the forbidden targets and the two allowed write locations)
 
 ## Notes
 

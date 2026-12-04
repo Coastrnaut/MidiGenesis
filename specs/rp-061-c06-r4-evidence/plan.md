@@ -16,9 +16,12 @@ constraints as RP-058.
 (ACM OA or author copies; no paywall bypass)
 **Storage**: `docs/lab/paper/lit/C06.json`, `search-log-C06.jsonl`, `screening-C06.csv`; PDFs in `docs/pdf/`
 **Testing**: contract [contracts/merge-record.md](contracts/merge-record.md); [quickstart.md](quickstart.md)
-**Target Platform**: shared checkout `C:/GIT/MidiGenesis`
+**Target Platform**: research worktree `.claude/worktrees/research-paper` (branch research/paper; the shared
+checkout `C:/GIT/MidiGenesis` was used before the owner moved research there on 2026-12-03); PDFs stay in the shared
+gitignored `docs/pdf/` cache
 **Project Type**: research documentation feature
-**Performance Goals**: n/a; shares the C06 budget of <= 60 OpenAlex calls
+**Performance Goals**: n/a; shares the C06 budget of <= 60 OpenAlex calls; on OpenAlex HTTP 429 no keyless or anonymous call is made: identity falls back to Crossref, DataCite, the arXiv
+API or Europe PMC and the deviation is logged in `lit/search-log-C06.jsonl`
 **Constraints**: as RP-058
 **Scale/Scope**: 1 reason, 3 candidates, >= 6 no-direct queries
 
