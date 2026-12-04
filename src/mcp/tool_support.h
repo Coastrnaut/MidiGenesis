@@ -27,6 +27,10 @@ inline constexpr const char* kCandidateIdSchema =
 inline constexpr const char* kRevisionSchema =
     R"J({"type":"string","minLength":67,"maxLength":67,"pattern":"^r1-[0-9a-f]{64}$","description":"revision the change is prepared against (from workspace.open_project, score.summary or a candidate)"})J";
 inline constexpr std::int64_t kMaxOffset = 10000000;
+// MG-830 (R6-254): the export report of a returned Standard MIDI File (export.midi, song.export): the same lines every
+// CLI MIDI export path prints (exporter::midiExportReportJson).
+inline constexpr const char* kExportReportSchema =
+    R"J({"type":"object","required":["lines","rewrites","key_approximations"],"description":"what the MIDI file changed against the stored song: same-pitch overlap rewrites and keys the key signature cannot name (empty when nothing changed)","properties":{"lines":{"type":"array","items":{"type":"string"}},"rewrites":{"type":"integer","minimum":0},"key_approximations":{"type":"integer","minimum":0}}})J";
 
 inline Json parse(const char* s) { return Json::parse(s).value(); }
 
