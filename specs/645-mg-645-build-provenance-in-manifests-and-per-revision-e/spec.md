@@ -15,6 +15,17 @@ and engine version; old revisions read as `unknown` without migration errors; `m
 commit and the Qt flag; a tree configured with uncommitted changes reports the `-dirty` commit. Failure that must be
 detectable: Any revision written after the change lacks a field, or a pre-change project fails to open."
 
+## Clarifications
+
+### Session 2026-12-04
+
+- Q: How does the workspace schema change for the new per-version values? → A: Additive columns with default `unknown`;
+  the schema version bump is recorded; projects saved before the change open read-write.
+- Q: Where does the compiler string come from? → A: From a header generated when the tree is configured, holding the
+  compiler identity and version and the `/fp` flag; it is Qt-free.
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound connections,
+  0 USD.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Every saved version names the build that made it (Priority: P1)
@@ -157,8 +168,9 @@ values equal that program's `--version --json`.
 - **FR-002**: The workspace store MUST refuse a version whose recorded provenance value is empty or longer than 64 bytes
   with the existing diagnostic `ws.store.constraint`.
 - **FR-003**: The workspace schema MUST gain the three new values per version through one additive migration (no table,
-  index or row dropped or rewritten); versions saved before it read compiler, `/fp` mode and build type as `unknown`,
-  and a missing engine version reads as `unknown`.
+  index or row dropped or rewritten) whose new values default to `unknown`, with the schema version bump recorded;
+  versions saved before it read compiler, `/fp` mode and build type as `unknown`, and a missing engine version reads as
+  `unknown`.
 - **FR-004**: A workspace saved with the previous schema MUST open read-write with an in-place upgrade, an unchanged head
   token and no integrity problem.
 - **FR-005**: The command contract's version JSON MUST carry the four values (string `unknown` when not recorded); the
@@ -173,7 +185,7 @@ values equal that program's `--version --json`.
   without it MUST still be read as before.
 - **FR-010**: Plain `--version` output of the three programs MUST stay unchanged; `--version` with another unknown
   argument MUST keep the existing usage error code.
-- **FR-011**: The composition core stays Qt-free and network-free; the feature makes no outbound connection, calls no
+- **FR-011**: The composition core stays Qt-free and network-free (the configure-time compiler information is Qt-free); the feature makes no outbound connection, calls no
   provider and spends 0 USD; provenance values contain no personal paths, user names or credentials.
 - **FR-012**: The named tests `core.r6_revision_provenance` and `cli.r6_version_json` MUST exist and pass in the Release
   suite.
