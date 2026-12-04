@@ -38,7 +38,7 @@ Independent test: every flow row has a coverage value; every `none` row has a pr
 Independent test: every verified, non-duplicate finding appears in the handoff table with a placement.
 
 - [X] T015 [US3] Send verified findings to the engineering session grouped by placement (chore now / new Round 6 id / Round 7 backlog) with evidence, fix and acceptance test
-- [ ] T016 [US3] Record the send date and engineering's reply per finding in B/summary.md handoff table
+- [X] T016 [US3] Record the send date and engineering's reply per finding in B/summary.md handoff table
 
 ## Phase 6: Polish & close
 

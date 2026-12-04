@@ -59,7 +59,7 @@ downgraded (F2-04 to minor), 0 withdrawn; one major added by the lead from cover
 | F8-04 | major | The installed package lacks `midigenesis_ws_mcp` and `midigenesis_visualhost`, which the guides tell users to run | `cmake/MidiGenesisInstall.cmake:12` | chore now |
 | F7-03 | major | File > New in a song workspace commits an empty song to main without asking (lead finding from L7-01) | `src/gui/mainwindow.cpp:648` | chore now |
 
-Round 6 id groups proposed: A start-screen connection flow (F1-01, F1-02); B lock identity by track id, not name (F2-02);
+Round 6 id groups (accepted 2026-12-04 as MG-828..MG-834, R6-252..R6-258; group H, test-suite honesty, is MG-835 / R6-259): A start-screen connection flow (F1-01, F1-02); B lock identity by track id, not name (F2-02);
 C MIDI import/export fidelity and one export report for every MIDI path (F3-01, F3-02, F3-04; F3-04 is a gap in passed MG-648,
 so a new id, not a reopen); D MGL validate parity across CLI/MCP and PICKUP placement (F4-01, F4-04); E provider cancel and
 timeouts (F5-01, F5-02, F5-03); F budgets, cost panel and request journal for every AI path (F5-04, F5-05, F5-06); G draft
@@ -200,4 +200,18 @@ says where a song is saved or how to reopen it. Fixing F8-01..F8-04 plus one "fi
 |---|---|---|---|---|
 | 2026-12-04 | studio `--help` opens the window (area 6, F6 studio help) | engineering session | chore now | queued as chore/studio-help-flag (merged into the same change: `--version`, unknown option exit 2) |
 | 2026-12-04 | studio has no separate profile (F1-08) | engineering session | chore now | folded into chore/studio-help-flag (`--profile DIR`, MIDIGENESIS_PROFILE) |
-| 2026-12-04 | all other verified findings above | engineering session | per table | (pending) |
+| 2026-12-04 | F2-01, F7-03, F2-04 | engineering session | chore now | accepted: chore/rp178-studio-close-new (running) |
+| 2026-12-04 | F3-03, F3-05 (+ OPP-14 no invented key/tempo) | engineering session | chore now | accepted: chore/rp178-smf-export (running; replaces chore/smf-no-invented-key-tempo) |
+| 2026-12-04 | F6-01, F6-02 (+F2-03) | engineering session | chore now | accepted: chore/rp178-cli-options (queued) |
+| 2026-12-04 | F4-02, F4-03, F4-05 | engineering session | chore now | accepted: chore/rp178-mgl-validate (queued) |
+| 2026-12-04 | F8-01 | engineering session | chore now | accepted: chore/rp178-ws-failed-create (queued) |
+| 2026-12-04 | F8-02, F8-03, F8-04 | engineering session | chore now | accepted: chore/rp178-docs-install (queued) |
+| 2026-12-04 | 73 minor/polish | engineering session | chore list per area | accepted: chore/rp178-area-N-minor (after the chores above) |
+| 2026-12-04 | group A: F1-01, F1-02 | engineering session | new Round 6 id | MG-828 / R6-252 (provisional; scheduled first) |
+| 2026-12-04 | group B: F2-02 | engineering session | new Round 6 id | MG-829 / R6-253 |
+| 2026-12-04 | group C: F3-01, F3-02, F3-04 | engineering session | new Round 6 id | MG-830 / R6-254 (extends passed MG-648, not a reopen) |
+| 2026-12-04 | group D: F4-01, F4-04 | engineering session | new Round 6 id | MG-831 / R6-255 |
+| 2026-12-04 | group E: F5-01, F5-02, F5-03 | engineering session | new Round 6 id | MG-832 / R6-256 (scheduled first) |
+| 2026-12-04 | group F: F5-04, F5-05, F5-06 | engineering session | new Round 6 id | MG-833 / R6-257 (scheduled first) |
+| 2026-12-04 | group G: F5-07, F5-08, F5-09 | engineering session | new Round 6 id | MG-834 / R6-258 |
+| 2026-12-04 | group H: F7-01, F7-02, L7-04, failure-path coverage gaps | engineering session | new Round 6 id | MG-835 / R6-259 |

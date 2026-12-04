@@ -14,7 +14,7 @@ Round 6 ends with the Paper v2 evidence pack (lead decision D1), produced by R6-
 
 ## Summary
 
-- Features: 184 (placeholder ids R6-001..R6-251; ids need not be contiguous), 42 experiment features and 128 build features, in 30 themes and 36 batches.
+- Features: 192 (placeholder ids R6-001..R6-259; ids need not be contiguous), 42 experiment features and 136 build features, in 31 themes and 36 batches.
 - Experiments: 42 preregistered entries, all offline (0 USD).
 - Baseline: Round 5 merged code, snapshot 2026-12-04 (UTC); refresh at owner start; root predecessor MG-643.
 - Round 5 status (snapshot 2026-12-04 (UTC); refresh at owner start): 28/32 pass on main at d6ed945d (2026-12-04; MG-621 reopened, MG-638, MG-639, MG-643 pending; the first batch gate failed on test_fault_corruption, fixed at 03d7afbf; re-gate pending). Main already has the pinned model with no fallback and no-resend of uncertain requests (3196e3e5), audit v2 with latency (71c309d2), the notes-only key estimate (5133b933) and engine_version per revision (c7f9ed1c). Two prompt-parser branches are explicit pre-freeze inputs: fix/r5-prompt-key-parser (commit 0770f7e8: 30/30 tuning prompts parse a key instead of 18/30, a bare tonic is major unless m or min follows, an unstated key prints the notice 'key not stated; using <key> (default of preset X)'; the MG-286 benchmark stays pinned to PromptKeyGrammar::Round1) is merged into main before the freeze by R6-246, and fix/r5-prompt-tempo-parser (tempo parsing with an announced default) is either merged into main or excluded; evidence-build.json records `prompt_key_parser_fix: merged` with its merge commit and `prompt_tempo_parser_fix: merged` or `excluded` with the commit checked (copied from docs/lab/engineering/rounds/round6/parser-inputs.json of R6-246), and the freeze refuses while either branch is neither merged nor excluded. Passing a gate is not an evaluation; nothing in this plan treats it as evidence for a claim.
@@ -239,6 +239,18 @@ Round 6 ends with the Paper v2 evidence pack (lead decision D1), produced by R6-
 - **Features**: R6-247 Claims-code alignment: README, guides and spec text, R6-248 Claims-code alignment: usage text and header comment, R6-251 Test hardening: Round 5 requirements without a direct test
 - **Experiments**: none (instrument theme)
 
+### T33 - End-user reliability
+
+- **Claims and reasons served**: C07-R3, C08-R1, C08-R4, C09-R3, C10-R1, C11-R3, C12-R1, C12-R3, C12-R4, C19-R1, C20-R4
+- **Hypothesis**: The failure, cancel and recovery paths a person meets in the studio, the workspace CLI and the tool servers behave as the owner rules and the guides say, and each one is held by a test that fails when it regresses.
+- **Falsifier**: A finding of the RP-178 audit still reproduces with its own reproduction after the round, or its named test passes with the defect planted back.
+- **Baselines and ablations**: The RP-178 audit on research/paper 78e708ea (main 7ab065e2): 103 verified findings, area files and the lead's verification table as the baseline list; the full suite (1187 studio tests) passed with all of them present.
+- **Cost class**: offline (0 USD)
+- **Why worth building**: The owner asked for the software to be easy and fully tested for end users (2026-12-04); the audit found the failure paths mostly untested (45 of 117 covered) and several owner-rule gaps on cancel, spend and drafts.
+- **Results back to the paper**: Support: the paper may describe the cancel, spend, lock and draft guarantees as tested on the shipped paths. Null: not applicable (fix features). Contrary: a guarantee cannot be met and is narrowed in the guides and the paper.
+- **Features**: R6-252 Start-screen connection: explain local detection, cancel restores the offer, R6-253 Locks by track identity, not track name, R6-254 MIDI fidelity: markers, key changes and one export report for every MIDI path, R6-255 MGL: one validation for CLI and MCP, and a sounding PICKUP, R6-256 Provider cancel and timeouts: one cancel stops one request, paid answers are kept, R6-257 Spend safety: limits, cost panel and request journal on every AI path, R6-258 Drafts and provenance: promote merges, approvals name their author, compose rounds run, R6-259 Test-suite honesty and end-user failure-path tests
+- **Experiments**: none (instrument theme)
+
 ### T16 - Autonomous evidence pipeline
 
 - **Claims and reasons served**: C20-R1, C20-R3, C20-R4, C19-R1
@@ -426,6 +438,7 @@ Round 6 ends with the Paper v2 evidence pack (lead decision D1), produced by R6-
 | Round 6 agent-session experiment harness | R6-181, R6-182, R6-184, R6-185, R6-187, R6-196, R6-197 |
 | Round 6 recorded LLM plans | R6-198, R6-220, R6-221, R6-222, R6-223, R6-224, R6-225, R6-226, R6-228, R6-229, R6-235, R6-245 |
 | Round 6 claims-code alignment and stable goldens | R6-247, R6-248, R6-249, R6-250, R6-251 |
+| Round 6 end-user fixes (RP-178 audit) | R6-252, R6-253, R6-254, R6-255, R6-256, R6-257, R6-258, R6-259 |
 
 Critical path (longest predecessor chain): R6-001 -> R6-245 -> R6-004 -> R6-176 -> R6-178 -> R6-177 -> R6-217 -> R6-014 -> R6-091 -> R6-092 -> R6-096 -> R6-103 -> R6-230 -> R6-076 -> R6-079 -> R6-242 -> R6-082 -> R6-083 -> R6-090 -> R6-060.
 
@@ -452,11 +465,11 @@ At most 6 build or experiment features plus 2 research-only features per batch, 
 | 15 | R6-071 (build), R6-147 (build), R6-168 (build), R6-169 (build), R6-177 (build), R6-184 (build) |
 | 16 | R6-072 (research-only), R6-172 (build), R6-185 (build), R6-210 (build), R6-216 (build), R6-219 (build), R6-246 (build) |
 | 17 | R6-030 (build), R6-102 (build), R6-159 (build), R6-161 (build), R6-162 (build), R6-170 (build) |
-| 18 | R6-173 (build), R6-196 (build), R6-217 (build), R6-244 (build), R6-248 (build) |
-| 19 | R6-014 (build), R6-218 (build) |
-| 20 | R6-091 (build), R6-100 (build), R6-200 (build) |
+| 18 | R6-173 (build), R6-196 (build), R6-217 (build), R6-244 (build), R6-248 (build), R6-252 (build) |
+| 19 | R6-014 (build), R6-218 (build), R6-253 (build), R6-254 (build), R6-256 (build) |
+| 20 | R6-091 (build), R6-100 (build), R6-200 (build), R6-255 (build), R6-257 (build) |
 | 21 | R6-092 (build), R6-093 (build), R6-094 (build), R6-095 (build), R6-101 (build), R6-201 (build) |
-| 22 | R6-096 (build) |
+| 22 | R6-096 (build), R6-258 (build) |
 | 23 | R6-103 (build) |
 | 24 | R6-230 (build) |
 | 25 | R6-020 (experiment), R6-021 (experiment), R6-022 (experiment), R6-026 (experiment), R6-028 (experiment), R6-031 (experiment), R6-235 (research-only) |
@@ -469,7 +482,7 @@ At most 6 build or experiment features plus 2 research-only features per batch, 
 | 32 | R6-197 (research-only), R6-223 (experiment), R6-225 (experiment), R6-226 (experiment), R6-228 (experiment), R6-229 (experiment), R6-242 (build) |
 | 33 | R6-082 (build), R6-128 (experiment), R6-243 (build) |
 | 34 | R6-083 (build), R6-087 (experiment) |
-| 35 | R6-090 (build) |
+| 35 | R6-090 (build), R6-259 (build) |
 | 36 | R6-060 (build) |
 
 ## Optional extensions (outside the Round 6 pass)
@@ -492,7 +505,7 @@ Every reason with a gap in `inventory.md` maps to at least one feature; reasons 
 | Reason | Gap type | Features | Themes |
 |---|---|---|---|
 | C01-R1 | both | R6-141, R6-142, R6-144, R6-221, R6-229 | T24, T31 |
-| C01-R2 | both | R6-021, R6-066, R6-166, R6-167, R6-168, R6-172, R6-173, R6-174, R6-175, R6-198, R6-221, R6-222, R6-224 | T15, T28, T31, T5, T8 |
+| C01-R2 | both | R6-021, R6-066, R6-166, R6-167, R6-168, R6-172, R6-173, R6-174, R6-175, R6-198, R6-221, R6-222, R6-224, R6-255 | T15, T28, T31, T33, T5, T8 |
 | C01-R3 | both | R6-007, R6-017, R6-064, R6-141, R6-142, R6-144, R6-177, R6-180, R6-226 | T15, T2, T24, T29, T31, T4 |
 | C01-R4 | both | R6-007, R6-177, R6-180, R6-218, R6-226 | T2, T29, T31 |
 | C02-R1 | experiment-missing | R6-053 | T3 |
@@ -525,40 +538,40 @@ Every reason with a gap in `inventory.md` maps to at least one feature; reasons 
 | C04-R4 | both | R6-030, R6-031 | T11 |
 | C05-R1 | both | R6-036, R6-094, R6-113, R6-115, R6-116, R6-117, R6-118, R6-120, R6-158, R6-164, R6-173, R6-198, R6-210, R6-220 | T18, T21, T27, T28, T31, T4 |
 | C05-R2 | experiment-missing | R6-021, R6-067 | T15, T5 |
-| C05-R3 | experiment-missing | R6-021, R6-066, R6-113, R6-114, R6-119, R6-166, R6-167, R6-169, R6-170, R6-174, R6-175 | T15, T21, T28, T5 |
+| C05-R3 | experiment-missing | R6-021, R6-066, R6-113, R6-114, R6-119, R6-166, R6-167, R6-169, R6-170, R6-174, R6-175, R6-255 | T15, T21, T28, T33, T5 |
 | C05-R4 | experiment-missing | R6-065 | T15 |
-| C06-R1 | both | R6-036, R6-037, R6-094, R6-097, R6-159, R6-161, R6-163, R6-169, R6-170, R6-172, R6-175, R6-209, R6-222 | T15, T18, T27, T28, T31, T4 |
+| C06-R1 | both | R6-036, R6-037, R6-094, R6-097, R6-159, R6-161, R6-163, R6-169, R6-170, R6-172, R6-175, R6-209, R6-222, R6-258 | T15, T18, T27, T28, T31, T33, T4 |
 | C06-R2 | both | R6-017, R6-091 | T18, T4 |
 | C06-R3 | experiment-missing | R6-037, R6-092, R6-097 | T18, T4 |
-| C06-R4 | both | R6-017, R6-037, R6-091, R6-097, R6-113, R6-115, R6-116, R6-118, R6-120, R6-158, R6-159, R6-160, R6-161, R6-162, R6-163, R6-164, R6-210, R6-211 | T18, T21, T27, T4 |
+| C06-R4 | both | R6-017, R6-037, R6-091, R6-097, R6-113, R6-115, R6-116, R6-118, R6-120, R6-158, R6-159, R6-160, R6-161, R6-162, R6-163, R6-164, R6-210, R6-211, R6-259 | T18, T21, T27, T33, T4 |
 | C07-R1 | both | R6-030, R6-031, R6-067, R6-225 | T11, T15, T31 |
 | C07-R2 | experiment-missing (the software exists; only an owner hardware power cut is missing) | R6-026, R6-068, R6-070 | T14, T15 |
-| C07-R3 | both | R6-029, R6-065, R6-067, R6-093, R6-115, R6-118, R6-120 | T11, T15, T18, T21 |
-| C07-R4 | both | R6-029, R6-067 | T11, T15 |
-| C08-R1 | experiment-missing (plus small software: surface import warnings and overlap edits) | R6-027, R6-028, R6-224 | T8 |
+| C07-R3 | both | R6-029, R6-065, R6-067, R6-093, R6-115, R6-118, R6-120, R6-253 | T11, T15, T18, T21, T33 |
+| C07-R4 | both | R6-029, R6-067, R6-253 | T11, T15, T33 |
+| C08-R1 | experiment-missing (plus small software: surface import warnings and overlap edits) | R6-027, R6-028, R6-224, R6-254 | T33, T8 |
 | C08-R2 | experiment-missing | R6-028 | T8 |
 | C08-R3 | both | R6-027 | T8 |
-| C08-R4 | experiment-missing | R6-028, R6-069 | T15, T8 |
+| C08-R4 | experiment-missing | R6-028, R6-069, R6-254 | T15, T33, T8 |
 | C09-R1 | experiment-missing | R6-026 | T14 |
 | C09-R2 | experiment-missing | R6-026, R6-068 | T14, T15 |
-| C09-R3 | both | R6-025, R6-068, R6-093 | T14, T15, T18 |
+| C09-R3 | both | R6-025, R6-068, R6-093, R6-258 | T14, T15, T18, T33 |
 | C09-R4 | both | R6-023, R6-069, R6-171 | T15, T28, T6 |
 | C20-R1 | experiment-missing (plus a small manifest fix) | R6-003, R6-022, R6-071, R6-078, R6-080, R6-087, R6-168, R6-185, R6-230, R6-243, R6-247, R6-249, R6-251 | T1, T15, T16, T28, T30, T32, T6 |
 | C20-R2 | both | R6-005, R6-061, R6-062, R6-071, R6-090, R6-096, R6-136, R6-139, R6-140, R6-143, R6-178, R6-180, R6-182, R6-196, R6-206, R6-218, R6-222, R6-244 | T15, T16, T18, T2, T24, T29, T30, T31 |
 | C20-R3 | experiment-missing (analysis) | R6-002, R6-022, R6-058, R6-070, R6-072, R6-076, R6-078, R6-082, R6-083, R6-090, R6-121, R6-122, R6-123, R6-124, R6-125, R6-126, R6-127, R6-128, R6-137, R6-143, R6-167, R6-174, R6-181, R6-185, R6-187, R6-196, R6-197, R6-242, R6-250 | T1, T15, T16, T17, T23, T24, T28, T30, T6 |
-| C20-R4 | both | R6-009, R6-053, R6-061, R6-064, R6-070, R6-076, R6-077, R6-079, R6-080, R6-081, R6-082, R6-087, R6-090, R6-092, R6-093, R6-096, R6-126, R6-157, R6-171, R6-181, R6-182, R6-184, R6-185, R6-187, R6-196, R6-230, R6-243, R6-244 | T1, T15, T16, T17, T18, T23, T26, T28, T3, T30, T6 |
-| C10-R1 | both | R6-047, R6-048, R6-063, R6-197, R6-247 | T10, T15, T30, T32 |
+| C20-R4 | both | R6-009, R6-053, R6-061, R6-064, R6-070, R6-076, R6-077, R6-079, R6-080, R6-081, R6-082, R6-087, R6-090, R6-092, R6-093, R6-096, R6-126, R6-157, R6-171, R6-181, R6-182, R6-184, R6-185, R6-187, R6-196, R6-230, R6-243, R6-244, R6-259 | T1, T15, T16, T17, T18, T23, T26, T28, T3, T30, T33, T6 |
+| C10-R1 | both | R6-047, R6-048, R6-063, R6-197, R6-247, R6-252 | T10, T15, T30, T32, T33 |
 | C10-R2 | both | R6-047 | T10 |
 | C10-R3 | experiment-missing | R6-047, R6-048, R6-116, R6-118 | T10, T21 |
 | C10-R4 | experiment-missing (content census only) | R6-048 | T10 |
 | C11-R1 | both | R6-062, R6-063, R6-198, R6-206, R6-220, R6-222 | T15, T31 |
-| C11-R2 | software-missing | R6-044, R6-114, R6-119 | T21, T9 |
-| C11-R3 | software-missing | R6-043, R6-046 | T9 |
+| C11-R2 | software-missing | R6-044, R6-114, R6-119, R6-252 | T21, T33, T9 |
+| C11-R3 | software-missing | R6-043, R6-046, R6-257 | T33, T9 |
 | C11-R4 | experiment-missing (plus a small report tool) | R6-033, R6-043, R6-046, R6-172 | T28, T9 |
-| C12-R1 | both | R6-045, R6-046, R6-063, R6-117, R6-120, R6-220 | T15, T21, T31, T9 |
+| C12-R1 | both | R6-045, R6-046, R6-063, R6-117, R6-120, R6-220, R6-257 | T15, T21, T31, T33, T9 |
 | C12-R2 | both | R6-045, R6-117, R6-120 | T21, T9 |
-| C12-R3 | both | R6-033, R6-045, R6-046, R6-063, R6-182 | T15, T30, T9 |
-| C12-R4 | both | R6-017, R6-045, R6-092, R6-094, R6-097 | T18, T4, T9 |
+| C12-R3 | both | R6-033, R6-045, R6-046, R6-063, R6-182, R6-256 | T15, T30, T33, T9 |
+| C12-R4 | both | R6-017, R6-045, R6-092, R6-094, R6-097, R6-256 | T18, T33, T4, T9 |
 | C13-R1 | both | R6-006, R6-050, R6-069, R6-136, R6-137, R6-138, R6-139, R6-143, R6-145, R6-146, R6-147, R6-148, R6-149, R6-150, R6-176, R6-177, R6-178, R6-179, R6-180, R6-199, R6-221, R6-223, R6-228, R6-248 | T12, T15, T2, T24, T25, T29, T31, T32 |
 | C13-R2 | experiment-missing | R6-049, R6-125, R6-128, R6-147, R6-150, R6-223 | T12, T23, T25, T31 |
 | C13-R3 | both | R6-012, R6-051, R6-095 | T12, T18, T7 |
@@ -567,7 +580,7 @@ Every reason with a gap in `inventory.md` maps to at least one feature; reasons 
 | C14-R2 | both | R6-010, R6-052, R6-095, R6-149 | T12, T18, T25 |
 | C14-R3 | both | R6-011, R6-019, R6-020, R6-095 | T18, T2, T5 |
 | C14-R4 | experiment-missing | R6-010, R6-052, R6-125, R6-128 | T12, T23 |
-| C19-R1 | both | R6-003, R6-079, R6-081, R6-184, R6-249 | T16, T17, T30, T6 |
+| C19-R1 | both | R6-003, R6-079, R6-081, R6-184, R6-249, R6-258 | T16, T17, T30, T33, T6 |
 | C19-R2 | both | R6-008, R6-020, R6-102, R6-105, R6-219 | T19, T2, T5 |
 | C19-R3 | software-missing | R6-008 | T2 |
 

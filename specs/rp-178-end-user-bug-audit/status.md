@@ -1,6 +1,6 @@
 # RP-178 status
 
-State: done (2026-12-04); engineering's placement reply is recorded in summary.md when it arrives (T016).
+State: done (2026-12-04); engineering accepted the placements (chores and MG-828..MG-835 / R6-252..R6-259), recorded in summary.md.
 
 Outputs (docs/lab/eng-support/bug-audit/)
 - BRIEF.md: auditor rules (offline, mock providers, off-screen windows, 120 s limit, scratch profiles, one file each)
