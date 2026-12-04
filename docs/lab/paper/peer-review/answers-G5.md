@@ -20,6 +20,7 @@ Applied 2026-12-04 from `peer-review/objections.md` (Group G5) against the verif
 | ethics-09 | C19-R3 (and claim) | b | C19-R3 revised_text; C19 revised_claim | none | none | Verified: smf.cpp:266-298 writes no text, copyright, provenance or AI-involvement event. MusicXML names only the software (package.cpp:191). |
 | (hci-10, lead row) | C07-R4 | context | none | none | MusiChat arxiv:2607.24873 on C07-R4 | A support-side partial candidate for my reason. It is added as a context entry; the manuscript part stays with the lead. |
 | (ethics-01, G3 row) | C19-R1 | context | none | none | Cooper and Grimmelmann arxiv:2404.12590 on C19-R1 | A support-side partial candidate for my reason. It is added as a context entry; the objection itself is not answered here (see below). |
+| ethics-01 (reassigned to G5 by the lead) | C19 claim | c | C19 revised_claim | none | Cooper and Grimmelmann (already the C19-R1 context entry) | Conceded at claim level. LLM-written THEME/MOTIF pitch sequences reach the notes (137 of 183 replayed X8 plans, Table G8c). The only screen compares output with a user-approved reference library, so melodies memorised in training are neither screened nor traced. |
 
 Rejected or irrelevant candidates, not added:
 - Cococo (doi:10.1145/3313831.3376739, C07-R4): it does not measure preservation outside the edited region, and the region tool was in both arms.
@@ -39,7 +40,7 @@ Every changed text field has a wording_log entry, and every objection has a redt
 
 ## Not applied as decided (with reason)
 - systems-01, decided a+b: there is no "a" (rebuttal with counted evidence), because the verifier rated RevGuard partial. I answered with b: narrowing, RevGuard as context and closest work, and "the mechanisms are standard".
-- ethics-01: the row is assigned to G3 but names lit/C19.json, which only G5 writes. I did not apply its C19 part, so the C19 claim and R1/R2 do not yet say that LLM-written THEME/MOTIF pitch sequences reach the notes unscreened. The verifier confirmed this: MOTIF is compiled, and THEME appears in 137 of 183 plans. The lead should either assign it to G5 or apply it.
+- ethics-01: first left unapplied because the row was G3's; the lead then reassigned it to G5 and it is now applied (row above).
 - systems-08: the verifier did not check it. The narrowing rests on the decision plus my read-only code check (service.cpp:44; no signature in src/workspace).
 
 ## Manuscript items for the lead (claim text the manuscript repeats, if any; line and fix)
@@ -56,4 +57,4 @@ Every changed text field has a wording_log entry, and every objection has a redt
 | C07 | 1/4 | 1/5 (design property) | 0/3 (conceded: CLI acts as the person) | 2/4 | C | No new counted links. R2 is a design property and R3 has no direct link and is now partly conceded. All majors (hci-02, systems-01, systems-02) are answered. |
 | C08 | 1/3 | 1/4 | 1/4 | 4/4 (conceded) | B | Unchanged counts. R1 is format-level only (conceded). hci-03 is answered. |
 | C09 | 0/3 | 3/5 | 2/4 | 0/3 | C | Design rationale. No major G5 objection. |
-| C19 | 0/3 | 3/3 | 1/4 (conceded) | 4/7 | B | Unchanged counts. R1 is narrowed to "inspectable, not tamper-evident". B is provisional until the ethics-01 C19 concession lands; that is a major objection still unanswered in C19, so the rubric gives D until it is applied. |
+| C19 | 0/3 | 3/3 | 1/4 (conceded) | 4/7 | B | Unchanged counts. R1 is narrowed to "inspectable, not tamper-evident". ethics-01 is answered by a claim-level concession, so every major objection is answered. |
