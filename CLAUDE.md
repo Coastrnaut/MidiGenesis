@@ -61,7 +61,10 @@ Engineering plans, round folders, release, security, research register and repor
   3. The lead skips local re-verification when a branch already contains current main and has a green full-suite
      log; the gate is the backstop.
   4. A spec or plan edit that changes no FR/SC id gets a wording note (`ledger.py wording`) instead of a re-gate.
-  5. Batch gates run on a schedule (about every 2 h), not when everything is ready.
+  5. Batch gates run on a schedule (about every 2 h), not when everything is ready. Lesson 2026-12-04: MG-621/638/639
+     sat merged but unrecorded for hours because a fixed gate failure was not re-gated while more branches were
+     merged. The moment a gate failure is fixed, re-gate that commit in a gate worktree and keep merging meanwhile;
+     at every notification, if no gate runs and main has unrecorded merged features, start one.
   6. A failing batch gate still blocks the whole batch (per-feature recording despite unrelated failures rejected).
   7. Features estimated over 3 h are split; the largest are scheduled first.
   8. A change to a passed feature becomes a new MG ID (or next round), never a reopen.
