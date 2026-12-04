@@ -8,6 +8,13 @@
 
 **Input**: User description: "MG-660 (R6-047) Tool-result redaction and loopback-bind check. Why: theme T10 (Privacy measurement); informs paper reasons C10-R2, C10-R1, C10-R3 (moves no claim reason). Who: people and agents using the MidiGenesis CLI and MCP tools, and experiment runners. Behaviour: tool results follow the same privacy path (C10-R2). Acceptance scenarios: planted secrets in tool results are redacted; non-loopback bind raises a warning. Failure that must be detectable: a planted secret reaches a payload."
 
+## Clarifications
+
+### Session 2026-12-04
+
+- Q: Block or warn on a non-loopback bind? → A: Warn and require consent; no silent connect.
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound connections, 0 USD.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Tool results never carry secrets to a model (Priority: P1)
@@ -164,5 +171,7 @@ pagekite, Tailscale Funnel), because such a host forwards requests to a third co
   it redacts rather than adding a second path.
 - Gathering the resolved and listening addresses (name lookup, OS connection table) is the host's job; wiring that into
   the desktop settings is outside this feature and noted as a known limit.
-- Warn-and-require-consent is chosen over blocking (owner-style default: no silent connect, the person decides).
+- Warn-and-require-consent is chosen over blocking (Clarification Q1: no silent connect, the person decides).
+- The feature contacts no provider and leaves offline behaviour unchanged (Clarification Q2: zero outbound connections,
+  0 USD).
 - The relay list is a fixed, documented set and may grow in later features.
