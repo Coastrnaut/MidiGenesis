@@ -125,22 +125,26 @@ data loss or wrong provenance.
   (one merge version with the draft head as second parent and a promote decision, as before).
 - **FR-005**: The Run controls' promotion confirmation MUST describe the merge (main edits kept, conflicts stop the
   promotion) and MUST remain keyboard operable with an accessible name; refusals MUST be shown as text, not by colour.
+  No new control is added: the existing "Promote draft..." button keeps its mnemonic and accessible name, and only its
+  confirmation, success and refusal texts change.
 - **FR-006**: Every composer-session proposal MUST carry its author: provider (with provider name and model), offline
   engine, or person.
 - **FR-007**: A proposal MUST be credited to the provider only when the proposed change was made from the provider's
   answer; proposals made by offline engines (including after a fallback, a spent provider budget, or roles that never
   consult a provider) MUST be credited to "offline engine".
 - **FR-008**: Approving a proposal MUST record its author with the new version; "offline engine" MUST be recorded
-  with profile `offline` and never with a provider profile.
+  with profile `offline` and never with a provider profile; a scripted mock provider's change is recorded with the
+  mock profile and is never presented as a real model.
 - **FR-009**: Candidates saved for a session's staged proposals MUST record the same author as the proposal.
 - **FR-010**: `midigenesis_ws compose --rounds N` (N 1..3) MUST run at least one round on the default song with
   `--seed 7`, producing at least one review job and one kept revision on its own draft branch; main stays unchanged.
 - **FR-011**: The compose report MUST include `critique_detail` (the stop detail) and `rounds_run`, in JSON and in text,
   whenever `--rounds` is above 0; text output MUST print "<rounds run> of <N> rounds ran".
 - **FR-012**: A stop for infeasible revisions MUST print `orch.revision.infeasible` and the number of findings left.
-- **FR-013**: The feature MUST NOT add exit codes; compose keeps its existing exit codes.
+- **FR-013**: The feature MUST NOT add exit codes or error codes; compose keeps its existing exit codes, and a stopped
+  round is reported in the output (stop, detail, rounds run), not as a command failure.
 - **FR-014**: The feature MUST stay offline: zero outbound connections, no provider spend, scripted providers only in
-  tests; the core stays Qt-free.
+  tests, no credentials in tests or evidence; the core stays Qt-free.
 
 ### Key Entities
 
