@@ -1,113 +1,125 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: MG-644 Round 6 tooling bootstrap
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `feat/mg-644-r6-bootstrap` | **Date**: 2026-12-04 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/644-mg-644-round-6-tooling-bootstrap/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Lead feature (R6-001), exempt from P2's ban on writes to shared state by design; in this branch it writes only the
+append manifest and the id map, and the lead runs the real `ledger.py extend --round 6`, the evidence index, the owner
+review and the CLAUDE.md scope line right after the merge (bootstrap-dry-run.md steps 5-7). Following the Round 5
+bootstrap (MG-612): archive the Round 5 plan byte-identical, rewrite `docs/lab/engineering/autocreator.md` as the
+Round 6 plan, configure `extend --round 6` in `scripts/ledger.py` (six plan documents, `ROUNDS[6]`, notes built from
+the id map), add `scripts/round6_migration_check.py`, scope the Round 5 audit and the final reconciliation by round,
+accept Round 6 IDs in the research register check, update the tests that refused `--round 6` or expected five plan
+documents, and write `docs/lab/engineering/rounds/round6/ledger-append.json` with
+`python scripts/ledger.py extend --round 6 --write-manifest`.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: Python 3.12 (standard library only), every call `python -I`
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: none beyond the standard library; git for blob reads
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: JSON and Markdown files in the repository (ledger, manifest, id map, plan documents)
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: `unittest` suites registered as CTest `governance.*` tests in tests/CMakeLists.txt; `ctest --preset windows-msvc-release -R "^(governance|docs)\."`
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Windows x64 developer checkout (CRLF working copies) and CI
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: governance tooling (scripts, docs, tests); no product code
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: each new audit finishes in under 30 s on the live repository
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: offline (zero outbound connections, 0 USD); no src/, C++ or CMake product change (only test registration), so the Qt-free core is untouched; never writes `.autonomy/ledger.json` or CLAUDE.md in this branch
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: 643 historical records, 184 new records, six plan documents
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+| Principle | Status |
+|---|---|
+| I Native Windows toolchain | Pass: no build change; configure only to register tests |
+| II Local-first, offline, deterministic core | Pass: no network; mg_core untouched |
+| V Test-first, evidence-backed | Pass: red phase logged before implementation; evidence under `.autonomy/evidence/MG-644/` |
+| VI Honest claims | Pass: no quality claims; planned records reported as planned |
+| VII Provenance and license | Pass: historical records and archives preserved byte for byte; MIT untouched |
+| Workflow (no attribution, scoped commits) | Pass |
 
-[Gates determined based on constitution file]
+Post-design re-check: unchanged, no violations.
 
-## Project Structure
+## Design
 
-### Documentation (this feature)
+1. **Archive** (FR-001): write `docs/lab/engineering/rounds/archive/autocreator-round5.md` from the blob
+   `git cat-file -p c74d5ff2:autocreator.md` (identical to HEAD:docs/lab/engineering/autocreator.md, blob b052a384).
+2. **Active plan** (FR-002): `docs/lab/engineering/autocreator.md` = Round 6 header (title, planning line naming the
+   184-feature campaign MG-644–MG-827, links to the archives, the research plan, the id map and the round folder),
+   sections 1-5 (mission and decisions, baseline end of Round 5, golden principles and rules for every feature from
+   `docs/lab/round6/round6-plan.md`, cumulative rules still in force, gate targets and batch order), section 6 feature
+   index (one `| MG-NNN | name | pending |` row per ID, phase count table) and section 7 = the entry body of
+   `docs/lab/engineering/rounds/round6/round6-plan.md` verbatim. The index and section 7 are generated by a one-off
+   script from the committed plan section; the audit proves equality afterwards.
+3. **ledger.py** (FR-003..FR-005, FR-012): `ROUND5_SPEC` in `plan_docs()` (six documents when the archive exists);
+   `ROUND6` configuration with the values of `round6_bootstrap.round6_cfg(184)` plus `id_map`; `ROUNDS[6]`;
+   `round_records` adds the id-map notes (`R6 id: R6-NNN`, then `R6 proposal <key>: <value>` per proposal-only key in
+   the fixed order speckit_prompts, paper_claims, theme, experiments, evidence_expected, files, kind, cost; strings
+   verbatim, other values compact JSON) when the configuration names an id map; an ID missing from the map is a
+   refusal. `render_owner_review` skips notes starting with `R6 id:` or `R6 proposal ` (proposal data, not decisions).
+   Docstring names `--round 6`.
+4. **Id map** (FR-013): `round6_bootstrap.id_map` hashes experiments-r6.md and the plan-section header hashes the
+   proposal over LF-normalized text (a CRLF checkout reproduces the committed hash); regenerate
+   `id-map.json` and `round6-plan.md` (header line only changes).
+5. **round6_migration_check.py** (FR-006): audits archive, six plan documents and ranges, active index rows, active
+   entries equal to the round6-plan.md entries, round6-plan.md equal to a fresh render from the proposal, id map
+   (bijection, equality with the proposal mapping, freeze sha256), manifest (counts 643/184/827, pending, identity
+   fields equal to the plan, notes equal to the id map), ledger pre-extend or extended (prior records unchanged against
+   `round6.baseline_revision`, digest), path rules (retired `docs/round6/`, bare or other `autocreator.md` paths,
+   engineering outputs under docs/lab/round6/), then `ledger.py validate` and the Round 5 audit. Exit 0/1/2.
+6. **Round-scoped checks** (FR-007): `round5_migration_check.py` reads the Round 5 archive as its fifth document
+   (`round5`) when it exists and sets aside records after MG-643 when `round6` is declared; `final_reconcile.py` gains
+   `plan6`, `ROUND6_FIRST = 644`, `r5_last()`, round-6 spec directory count and scope widening from the `round6` block.
+7. **research_check.py** (FR-009): ROUND6 = MG-644..MG-827; messages name MG-137..MG-827.
+8. **Tests** (FR-008): `--round 6` refusal cases become `--round 7`; `test_plan_has_five_documents` becomes six;
+   Round 5 migration tests use the `round5` document name; new `tests/scripts/test_ledger_extend_round6.py`
+   (governance.ledger_extend_round6) and `tests/scripts/test_round6_migration.py` (governance.round6_migration).
+9. **Path wording**: two bare `autocreator.md` mentions in bootstrap-dry-run.md get the full path or neutral wording.
 
-```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
-```
+## Files
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
+- `docs/lab/engineering/autocreator.md`, `docs/lab/engineering/rounds/archive/autocreator-round5.md`
+- `docs/lab/engineering/rounds/round6/{ledger-append.json,id-map.json,round6-plan.md,bootstrap-dry-run.md}`
+- `scripts/ledger.py`, `scripts/round6_migration_check.py`, `scripts/round6_bootstrap.py`,
+  `scripts/round5_migration_check.py`, `scripts/final_reconcile.py`, `scripts/research_check.py`,
+  `scripts/speckit_feature.py` (docstring)
+- `tests/CMakeLists.txt`, `tests/scripts/test_ledger_extend.py`, `tests/scripts/test_ledger_extend_round5.py`,
+  `tests/scripts/test_round5_migration.py`, `tests/scripts/test_research_check.py` (if needed),
+  `tests/scripts/test_ledger_extend_round6.py`, `tests/scripts/test_round6_migration.py`
+- Read-only inputs: docs/lab/round6/ledger-proposal.json, prompts.md, experiments-r6.md, round6-plan.md
 
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
+## Fixtures
 
-tests/
-├── contract/
-├── integration/
-└── unit/
+Synthetic ledger copies built in memory from the live ledger (pre-extend = the 643 committed records; extended =
+`plan_extend` with `ROUNDS[6]` at HEAD); planted defects mutate the copies, the plan texts or the id map in memory.
+No repository file is written by a test.
 
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
+## Evidence
 
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
+`.autonomy/evidence/MG-644/`: red-phase log, governance/docs ctest log, simulated-extend log (643 -> 827 on a copy,
+validate on the copy), `round6_migration_check` output, `owner-review.md` (owner review rendered from the simulated
+extended copy), each with command, exit code, log sha256 and revision in `evidence.md`.
 
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
+## Assumptions
 
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
+- Round 5 plan revision c74d5ff2 (blob b052a384 equals HEAD's active plan).
+- Proposal-only keys go to notes (Clarification Q1) and stay in the id map too.
+- No Round 6 real-validation sub-gate (owner: every Round 6 feature agent-completable); `REAL_GATES` unchanged.
+- Notes prefixes `R6 id:` / `R6 proposal ` are reserved for proposal data and excluded from the owner review's
+  autonomous-decision list (they contain words such as "owner-review.md").
+- The lead runs `extend --round 6 --dry-run`, the real extend, `feature_evidence.py`, `owner-review --write`,
+  `round6_migration_check.py check` and the CLAUDE.md line after the merge.
 
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+## Known issues
 
-## Complexity Tracking
-
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+- Generated-file freshness checks (evidence index, owner review) are stale between the lead's extend and the
+  regeneration, as in Rounds 4 and 5.
