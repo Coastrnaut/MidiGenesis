@@ -21,6 +21,7 @@ midigenesis_ws promote DIR --candidate REV --hash HASH --into TARGET [--base TOK
 | conflicts remain (incl. locked, plan) | ws.merge.conflicts | 7 |
 | target moved since `--base` | ws.service.stale | 7 |
 | locked material changed | ws.service.locked | 7 |
+| change inside a locked region (preview or apply) | ws.merge.locked | 7 |
 | wrong candidate hash | ws.promote.hash | 7 |
 | not an assistant candidate | ws.promote.candidate | 7 |
 | workspace in use | ws.cli.in_use | 7 |
