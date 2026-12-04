@@ -184,6 +184,10 @@ tampered frame count; (8) CLI bundle clean summary shape and a tampered manifest
 - `src/export/visual.cpp` writes a manifest note naming `tests/oracles/visual_adapter.py`; it is pinned export output
   and product source, so it is not changed here (later product feature).
 - Evidence files from earlier features name the Python oracles; they are frozen records and stay unchanged.
+- Analyze C1 (LOW): spec US2 scenario 2 is proven by the existing planted targets of `governance.oracle_independence`
+  (the same list mechanism records every oracle target), not by a planted link on each new target.
+- Analyze F1 (LOW): for corrupt files the parity compares the reader's reason text; the Python traceback around it is
+  interpreter text (FR-009).
 
 ## Project Structure
 
