@@ -48,12 +48,12 @@ stories' prerequisite, so it runs first although all stories are P1.
 
 ## Phase 6: Polish and evidence
 
-- [ ] T013 Merge main again (committed at once), re-run `cmake --preset windows-msvc`, build Release at below-normal priority with `-j 8`
-- [ ] T014 Test-count check: `ctest --preset windows-msvc-release -N -R "^(gui\.r6_connect_local_not_ready_explained|gui\.r6_connect_cancel_restores_offer|core\.r6_online_offer_withdraw)"` reports `Total Tests: 3`; run the three named tests (escaped regex per P5)
-- [ ] T015 Run the existing neighbours `test_start_screen`, `test_ai_connection_e2e`, `test_connect_claude_dialog`, `core.online_offer` and `^(governance|docs)\.` (Release)
-- [ ] T016 Full Release ctest `ctest --preset windows-msvc-release -j 8` at below-normal priority; rerun load-related timeouts alone; core-release build and tests: skipped in the slot (B6, gate covers)
-- [ ] T017 Write .autonomy/evidence/MG-828/connection-flow.md (commands, exit codes, log sha256, revision, failing-first runs, full-suite counts)
-- [ ] T018 Confirm `grep -c "\- \[ \]" specs/828-mg-828-start-screen-connection-explain-local-detection/checklists/*.md` prints 0 for each file; commit; slot clean; P9 report
+- [X] T013 Merge main again (committed at once), re-run `cmake --preset windows-msvc`, build Release at below-normal priority with `-j 8`
+- [X] T014 Test-count check: `ctest --preset windows-msvc-release -N -R "^(gui\.r6_connect_local_not_ready_explained|gui\.r6_connect_cancel_restores_offer|core\.r6_online_offer_withdraw)"` reports `Total Tests: 3`; run the three named tests (escaped regex per P5)
+- [X] T015 Run the existing neighbours `test_start_screen`, `test_ai_connection_e2e`, `test_connect_claude_dialog`, `core.online_offer` and `^(governance|docs)\.` (Release)
+- [X] T016 Full Release ctest `ctest --preset windows-msvc-release -j 8` at below-normal priority; rerun load-related timeouts alone; core-release build and tests: skipped in the slot (B6, gate covers)
+- [X] T017 Write .autonomy/evidence/MG-828/connection-flow.md (commands, exit codes, log sha256, revision, failing-first runs, full-suite counts)
+- [X] T018 Confirm `grep -c "\- \[ \]" specs/828-mg-828-start-screen-connection-explain-local-detection/checklists/*.md` prints 0 for each file; commit; slot clean; P9 report
 
 ## Dependencies
 
