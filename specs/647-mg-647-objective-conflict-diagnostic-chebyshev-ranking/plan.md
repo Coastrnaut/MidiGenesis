@@ -77,7 +77,7 @@ Post-design re-check: pass (no new module, no Qt include, no I/O).
   - `pareto`: exactly `rankCandidates` order (FR-011).
   - `composite`: preference score desc, none last, id asc.
   - `chebyshev`: all weights 0 -> `ranking.bad_options`; score asc, none last, more resolved objectives first, id asc.
-  - `sweep`: steps 0 or grid > 10000 -> `ranking.bad_options`; for each grid vector a Chebyshev order with the grid vector as weights; wins = times ranked first, meanRank = mean position; order wins desc, meanRank asc, id asc. `sweepVectors` reported.
+  - `sweep`: steps 0 or grid > 10000 -> `ranking.bad_options`; for each grid vector a Chebyshev order with the grid vector as weights; wins = times ranked first, meanRank = mean position over all vectors; `score` = meanRank, absent when the candidate has a Chebyshev score in no vector; order wins desc, meanRank asc, id asc. `sweepVectors` reported.
 - `SelectedCandidate { index, id, rank, front, score (nullopt for pareto: preference score shown), resolvedObjectives, values (resolved), unknownObjectives, sweepWins, sweepMeanRank }`.
 - `std::string selectionJson(report, options)`: schema `mg.selection.v1`, ranker, policy, rule, objectives, `diagnostic` {candidates, front_size, pairs[{a, b, metric_a, metric_b, n, tau|null, conflicting, reason}], missingness[{metric, known, unknown, rate}], missing_rate}, sweep_vectors, order[...]. `dump(1)`, deterministic.
 
