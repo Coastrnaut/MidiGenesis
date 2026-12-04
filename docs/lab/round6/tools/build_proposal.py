@@ -5,6 +5,7 @@ Writes docs/lab/round6/ledger-proposal.json, docs/lab/round6/experiments-r6.md, 
 docs/lab/round6/round6-plan.md. The base tables (r6_features, r6_experiments, r6_themes) are loaded first, then every
 module in blocks/ in filename order; their F/X/th calls append to the same tables. Deterministic: same tables, same bytes.
 """
+import hashlib
 import importlib
 import json
 import os
@@ -36,7 +37,14 @@ FEATURES.sort(key=lambda f: f["n"])
 EXPERIMENTS.sort(key=lambda e: e["id"])
 
 ROOT = os.path.dirname(HERE)  # docs/lab/round6
-R6_CLI, R6_REPLAY = "R6-061", "R6-106"
+REPO = os.path.dirname(os.path.dirname(os.path.dirname(ROOT)))
+R6_DOCS = "docs/lab/round6"  # single source for every Round 6 path rendered below
+R6_CLI = "R6-061"
+# Features whose presence in a feature's ancestry means it reads recorded LLM data (the R6-220 corpus loader;
+# the former cassette stack R6-106..R6-112 was cut).
+RECORDED_ROOTS = ("R6-220",)
+RECORDED_RX = re.compile(r"\breplay (arm|stratum|cell)|\(replay\)|replay of stored|recorded (LLM |redacted |Round 5 |MG-286 )?"
+                         r"(plans?|responses?|cells?|transcripts?|runs?)\b|cells\.jsonl", re.I)
 HIST = 643
 BUILD_CAP, DOC_CAP = 6, 2
 EXP = {e["id"]: e for e in EXPERIMENTS}
@@ -96,7 +104,16 @@ def batches(feats):
     return out
 
 
-RELEASE_CORE = ["R6-076", "R6-078", "R6-080", "R6-081", "R6-083", "R6-085", "R6-086"]
+RELEASE_CORE = ["R6-076", "R6-078", "R6-080", "R6-081", "R6-083", "R6-086"]
+# D1 "Paper v2 evidence pack": besides the pipeline and every experiment, the pack needs the studio CLI shipped as a
+# product feature (R6-061), the recorded-plan corpus (R6-220) and the feature that owns scripts/r6/reproduce.py.
+PACK_CORE = ["R6-061", "R6-220"]
+REPRODUCE = "scripts/r6/reproduce.py"
+
+
+def optional(f):
+    """Optional, non-blocking features (for example the operator-authored arm, D3 M12) never gate the pack or the round."""
+    return bool(f.get("optional")) or "optional" in f["name"].lower()
 
 
 def _reaches(by, i, target, seen):
@@ -109,19 +126,24 @@ def _reaches(by, i, target, seen):
 
 
 def finalize_release(feats):
-    """R6-090 (Round 6 evidence release) is computed centrally, after every block has loaded: its table predecessors,
-    plus the pipeline features RELEASE_CORE, plus every experiment feature; any candidate that itself depends on R6-090
-    is left out (it would be a cycle). R6-060 is finalized afterwards and so follows R6-090."""
+    """R6-090 (the Paper v2 evidence pack, lead decision D1) is computed centrally, after every block has loaded: its
+    table predecessors, plus the pipeline features RELEASE_CORE, the studio CLI and the recorded-plan corpus (PACK_CORE),
+    the owner of scripts/r6/reproduce.py, plus every experiment feature that is not optional; any candidate that itself
+    depends on R6-090 is left out (it would be a cycle). R6-060 is finalized afterwards and so follows R6-090. A claim
+    reason counts as newly backed in the pack only through an entry of evidence weight contrast or census whose outcome
+    is support; by_construction entries are reported as checks."""
     by = {rid(f["n"]): f for f in feats}
     if "R6-090" not in by:
         return
-    cand = set(by["R6-090"]["preds"]) | {i for i in RELEASE_CORE if i in by}
+    cand = set(by["R6-090"]["preds"]) | {i for i in RELEASE_CORE + PACK_CORE if i in by}
     cand |= {i for i, f in by.items() if f["kind"] == "experiment"}
+    cand |= {i for i, f in by.items() if any(p == REPRODUCE for p in f["files"])}
+    cand = {i for i in cand if i == "MG-643" or (i in by and not optional(by[i]))}
     cand.discard("R6-090")
     by["R6-090"]["preds"] = sorted(i for i in cand if i == "MG-643" or not _reaches(by, i, "R6-090", set()))
 
 
-CALIBRATION = "R6-127"  # owns E40 (statistical-method calibration)
+CALIBRATION = "R6-127"  # statistics library validation (D4 reshape of the former E40 calibration entry)
 
 
 def confirmatory_entries():
@@ -132,10 +154,10 @@ def confirmatory_entries():
 
 
 def finalize_calibration(feats):
-    """Second review N5: E40 (R6-127) must finish before any confirmatory Round 6 analysis uses a method, so R6-127 is
-    made a predecessor of every experiment feature whose entry has a confirmatory primary (skipping R6-127 itself and
-    any feature R6-127 depends on, which would be a cycle). The R6-002 runner also refuses a confirmatory run without a
-    passing E40 result for the methods it uses."""
+    """Second review N5 and D4: the statistics library validation (R6-127) must finish before any confirmatory Round 6
+    analysis uses a method, so R6-127 is made a predecessor of every experiment feature whose entry has a confirmatory
+    primary (skipping R6-127 itself and any feature R6-127 depends on, which would be a cycle). The R6-002 runner also
+    refuses a method that R6-127 has not validated."""
     by = {rid(f["n"]): f for f in feats}
     if CALIBRATION not in by:
         return
@@ -149,8 +171,9 @@ def finalize_calibration(feats):
 
 
 def finalize_integration(feats):
-    """R6-060 closes the round: it depends on every other feature except R6-001 (reached transitively) and except any
-    feature that itself depends on R6-060 (which would be a cycle the validator reports)."""
+    """R6-060 closes the round: it depends on every other feature except R6-001 (reached transitively), optional
+    features (they may end not_run without blocking anything) and any feature that itself depends on R6-060 (which
+    would be a cycle the validator reports)."""
     by = {rid(f["n"]): f for f in feats}
     if "R6-060" not in by:
         return
@@ -162,7 +185,8 @@ def finalize_integration(feats):
             return False
         seen.add(i)
         return any(reaches(p, target, seen) for p in by[i]["preds"])
-    others = [i for i in sorted(by) if i not in ("R6-001", "R6-060") and not reaches(i, "R6-060", set())]
+    others = [i for i in sorted(by) if i not in ("R6-001", "R6-060") and not optional(by[i])
+              and not reaches(i, "R6-060", set())]
     by["R6-060"]["preds"] = others
 
 
@@ -171,9 +195,9 @@ def record(f):
     slug = "r6-%03d-%s" % (f["n"], slugify(f["name"]))
     acc = f["accept"] + '; `ctest --preset windows-msvc-release -R "%s"` passes' % ctest_regex(f["tests"])
     if f["experiments"]:
-        acc += ("; done when the registered analysis of %s ran and its result, including a null or contrary one, is "
-                "recorded with a manifest (seeds, pinned binary sha256, compiler version) - never conditional on support"
-                % ", ".join(f["experiments"]))
+        acc += ("; done when the registered analysis of %s ran and its result, including a null or contrary one (or "
+                "not_estimable with its reason), is recorded with a manifest (seeds, pinned binary sha256, compiler "
+                "version) - never conditional on support; not_run is a blocker" % ", ".join(f["experiments"]))
     return {
         "id": i, "name": f["name"], "phase": f["phase"], "predecessors": f["preds"], "slug": slug,
         "spec_path": "specs/" + slug, "scope": f["scope"], "acceptance": acc, "state": "pending", "attempts": 0,
@@ -181,7 +205,7 @@ def record(f):
         "blocker": f["blocker"], "divergence": None, "notes": [],
         "real_validation": {"state": "not_applicable"},
         "next_action": "bind feature and execute actual SpecKit workflow",
-        "speckit_prompts": "docs/lab/round6/prompts.md#" + anchor(f),
+        "speckit_prompts": R6_DOCS + "/prompts.md#" + anchor(f),
         "paper_claims": f["reasons"], "theme": f["theme"], "experiments": f["experiments"],
         "evidence_expected": f["evidence"], "files": f["files"], "kind": f["kind"], "cost": f["cost"],
     }
@@ -197,7 +221,7 @@ def render_proposal(feats, bl):
     return {
         "format": "midigenesis.round6.ledger_proposal",
         "historical_count": HIST, "new_count": len(recs), "cumulative_count": HIST + len(recs),
-        "plan": "autocreator.md", "owner_plan": "docs/lab/round6/round6-plan.md",
+        "plan": "autocreator.md", "owner_plan": R6_DOCS + "/round6-plan.md",
         "warning": ("Research proposal, not a ledger record. Placeholder ids R6-NNN; engineering assigns MG ids when the "
                     "owner starts Round 6 and applies the records once with `python scripts/ledger.py extend`; never "
                     "re-append. Proposal-only keys to strip or move into notes: speckit_prompts, paper_claims, theme, "
@@ -212,228 +236,555 @@ def render_proposal(feats, bl):
 
 
 # ------------------------------------------------------------------ experiments-r6.md
-FIELDS = [("rq", "Research question"), ("targets", "Claims and reasons"), ("features", "Features"),
+FIELDS = [("rq", "Research question"), ("targets", "Claims and reasons"), ("weight", "Evidence weight"),
+          ("family", "Claim family (Holm)"), ("features", "Features"),
           ("design", "Design (arms, baselines, ablations)"), ("units", "Units, sample size and power or precision"),
           ("primary", "Primary metric"), ("secondary", "Secondary metrics"), ("analysis", "Analysis plan"),
           ("stopping", "Stopping rule"), ("exclusions", "Exclusion rules"), ("seeds", "Seeds and pinning"),
           ("cost", "Cost class"), ("falsifier", "Falsifier"), ("support", "Back to the paper if supported"),
           ("null", "Back to the paper if null"), ("contrary", "Back to the paper if contrary")]
+WEIGHTS = ("contrast", "census", "by_construction")
+NO_FAMILY = "none (not confirmatory)"
+ENTRY_RULE = ("entry sha256 = sha256 of the UTF-8 text from the entry's `## Exx` line up to, not including, the next line "
+              "starting with `## `, with trailing newlines removed")
+
+
+def entry_hashes(text):
+    """Per-entry sha256 by ENTRY_RULE (shared with validate_round6.py and the R6-002 runner's freeze check)."""
+    out, cur, buf = {}, None, []
+    for line in text.split("\n") + ["## END"]:
+        if line.startswith("## "):
+            if cur:
+                out[cur] = hashlib.sha256("\n".join(buf).rstrip("\n").encode("utf-8")).hexdigest()
+            m = re.fullmatch(r"## (E\d\d)\s*", line)
+            cur, buf = (m.group(1), [line]) if m else (None, [])
+        elif cur:
+            buf.append(line)
+    return out
+
+
+def _field(e, k):
+    v = e.get(k)
+    if k == "family" and not v:
+        return NO_FAMILY
+    if v is None:
+        return ""
+    return ", ".join(v) if isinstance(v, list) else v
+
+
+def render_entries():
+    L = []
+    for e in EXPERIMENTS:
+        L += ["## %s" % e["id"], "", "**%s**" % e["title"], ""]
+        for k, label in FIELDS:
+            L.append(("- **%s**: %s" % (label, _field(e, k))).rstrip())
+        L.append("")
+    return L
 
 
 def render_experiments():
+    body = render_entries()
+    hashes = entry_hashes("\n".join(body))
     L = ["# Round 6 experiment preregistration (RP-162)", "",
          "Research proposal. Engineering runs each entry as the Round 6 feature named in it; the research lead alone "
-         "changes the paper. Rendered from `docs/lab/round6/tools/r6_experiments.py` by `build_proposal.py`.", "",
+         "changes the paper. Rendered from `%s/tools/r6_experiments.py` by `build_proposal.py`." % R6_DOCS, "",
          "## Conventions (binding for every entry)", "",
-         "- Freeze rule: the entry text is committed and its sha256 recorded in the run manifest before the first run; "
-         "the R6-002 runner refuses a run whose registered hash differs; every later change is a logged deviation in "
-         "`deviations.md`, reported with the result.",
-         "- Alpha 0.05 two-sided. One primary metric per experiment; secondaries are Holm-corrected within the entry; "
-         "where an entry has several primary contrasts it says so and Holm-corrects across them.",
-         "- Proportions: Wilson 95% intervals. Medians and differences: percentile bootstrap, 10,000 resamples, seed "
-         "20261203. Units are fixed before the run and resampled as clusters where items share a song or brief.",
-         "- Deterministic experiments are censuses of frozen sets: any single mismatch falsifies; count and Wilson "
-         "interval of the identity rate are reported.",
+         "- Freeze rule: each entry is frozen by its %s. The registered hash is the one in the Index below (and in the "
+         "feature's prompt); the R6-002 runner recomputes it and refuses a run whose entry hash differs; every later "
+         "change is a logged deviation in `deviations.md` of the entry's result directory, reported with the result."
+         % ENTRY_RULE,
+         "- Evidence weight (lead decision D2): `contrast` (a registered comparison between arms or against a null or "
+         "baseline), `census` (a complete count over a frozen set) or `by_construction` (the result follows from how "
+         "the instrument is built, for example a planted transform it is designed to find). A claim reason counts as "
+         "newly backed in the Paper v2 evidence pack only through an entry of weight contrast or census whose outcome "
+         "is support; by_construction results are reported as checks and never move a claim.",
+         "- Alpha 0.05 two-sided. One primary metric per experiment; secondaries are Holm-corrected within the entry. "
+         "Claim families (D5): every confirmatory entry names its family `Cxx` (the claim it serves); Holm runs across "
+         "all confirmatory primaries of the same family, applied by the R6-002 runner.",
+         "- Sampled proportions: Wilson 95% intervals. Medians and differences: percentile bootstrap, 10,000 resamples, "
+         "seed 20261203. Units are fixed before the run and resampled as clusters where items share a song or brief.",
+         "- Deterministic censuses of frozen sets report counts and proportions without intervals (a census is not a "
+         "sample); any single mismatch falsifies.",
          "- Metrics are diagnostics, not quality judgements. No listening judgements, no human participants, no "
          "fabricated listening. Independent fixtures only; no copied music; no artist imitation.",
-         "- Every result states the outcome (support, null or contrary), the estimate with interval and the minimum "
+         "- Every result states the outcome, the estimate (with interval where the entry samples) and the minimum "
          "detectable effect at the achieved n; null and contrary results are reported like supporting ones.",
-         "- Provider arms: deterministic mock arm (pipeline check, never reported as a model result) and replay arm of "
-         "stored redacted Round 5 responses (R6-106/R6-107), both 0 USD with zero outbound connections; replay evidence "
-         "covers the recorded model versions, prompts and dates only; cells without a stored response are missing, never "
-         "synthesised. Every entry with a replay arm is coverage-gated: it states its gate on the E33 replay census (or "
-         "names the existing dataset it reads, such as the MG-286 cells in E56) and runs its contrast only on exact-bound "
-         "cells. A paid or live-local arm is an optional extension (not part of pass; needs a new owner cap). No silent "
-         "provider fallback; no automatic resend of uncertain requests.",
-         "- Outcomes: support, null, contrary, `not_estimable` (the data the primary needs do not exist, for example no "
-         "stored responses for an arm, or a declared data gate such as the E33 census gate was not met) or `not_run` (the "
-         "R6-002 runner refused the analysis, for example `not_run: calibration_missing` or `not_run: method_failed`). "
-         "A not-estimable result is never "
-         "reported as null or as 'not distinguished': null means the analysis ran on data and found no effect at the "
-         "stated MDE.",
-         "- Calibration first: every entry with a confirmatory primary (an inferential test, not a census) runs after "
-         "E40 (R6-127) has reported on the methods it uses; build_proposal.py makes R6-127 a predecessor of each such "
-         "entry's feature, and the R6-002 runner refuses a confirmatory run when no passing E40 result for its methods "
-         "is present. A method that fails E40 is named in every result that uses it.",
+         "- LLM evidence: a deterministic mock arm checks the pipeline only and is never reported as a model result. "
+         "Model evidence comes only from recorded data read through the recorded-plan corpus loader (R6-220: the MG-286 "
+         "cells, plans and reports and the MG-642 stages) or stored responses, at 0 USD with zero outbound connections; "
+         "it covers the recorded model versions, prompts and dates only and is labelled with them; a cell without a "
+         "recording is missing, never synthesised. Pair arms within provider; report intention-to-treat (all cells, "
+         "failures scored as failures) and per-protocol (accepted only) separately. A paid or live-local arm is an "
+         "optional extension (not part of pass; needs a new owner cap). No silent provider fallback; no automatic "
+         "resend of uncertain requests.",
+         "- Outcomes: `support`, `null` (the analysis ran on data and found no effect at the stated MDE), `contrary`, "
+         "`not_estimable` (the data the primary needs do not exist, for example no recording for an arm or a declared "
+         "data gate not met; reported with the reason and the coverage table, never as null or 'not distinguished') "
+         "or `not_run` (the R6-002 runner refused the analysis, for example `not_run: method_not_validated`). "
+         "support, null, contrary and not_estimable complete the feature; not_run is a blocker naming what is missing.",
+         "- Validated methods first: every entry with a confirmatory primary (an inferential test, not a census) runs "
+         "after the statistics library validation (R6-127) has validated the methods it uses; build_proposal.py makes "
+         "R6-127 a predecessor of each such entry's feature, and the R6-002 runner refuses a method R6-127 has not "
+         "validated.",
          "- Units: n counts distinct cases (briefs, songs, prompts, cells); repeats of a deterministic run are a "
          "determinism check reported separately, never extra trials.",
-         "- Run of record: each experiment feature's registered run is the run of record; the evidence-release pipeline "
-         "re-executes it and reuses outputs by hash when inputs match, and reports any difference as a finding.",
+         "- Run of record: each experiment feature's registered run, made from a clean committed tree after merging "
+         "main (the manifest records the revision, binary sha256 and build tree; a run from a dirty tree is a dry run), "
+         "is the run of record; the evidence pack re-executes it and reuses outputs by hash when inputs match, and "
+         "reports any difference as a finding.",
          "- Approvals: no entry waits for a person; every decision a product step would ask for (accepting a plan value, "
          "a flagged merge, an order profile) is an explicit flag or field named in the entry and recorded in the manifest.",
          "- Studio CLI: every run goes through the R6-002 runner, which calls only the studio CLI (R6-061) with JSON in "
          "and out and stable exit codes, so a Claude Code session can script every entry end to end.",
          "- Offline default: zero outbound connections in offline entries; mg_core stays Qt-free.", ""]
-    L += ["## Index", "", "| Entry | Title | Features | Cost |", "|---|---|---|---|"]
+    L += ["## Index", "", "| Entry | Title | Weight | Family | Features | Cost | Entry sha256 |",
+          "|---|---|---|---|---|---|---|"]
     for e in EXPERIMENTS:
-        L.append("| [%s](#%s) | %s | %s | %s |" % (e["id"], e["id"].lower(), e["title"], ", ".join(e["features"]),
-                                                  e["cost"]))
+        L.append("| [%s](#%s) | %s | %s | %s | %s | %s | `%s` |" % (
+            e["id"], e["id"].lower(), e["title"], e.get("weight") or "MISSING", e.get("family") or "-",
+            ", ".join(e["features"]), e["cost"], hashes.get(e["id"], "")))
     L.append("")
+    L += body
+    L += ["## Back to the paper (summary)", "", "| Entry | Weight | Claims/reasons | Support | Null | Contrary |",
+          "|---|---|---|---|---|---|"]
     for e in EXPERIMENTS:
-        L += ["## %s" % e["id"], "", "**%s**" % e["title"], ""]
-        for k, label in FIELDS:
-            v = e[k]
-            if isinstance(v, list):
-                v = ", ".join(v)
-            L.append("- **%s**: %s" % (label, v))
-        L.append("")
-    L += ["## Back to the paper (summary)", "", "| Entry | Claims/reasons | Support | Null | Contrary |",
-          "|---|---|---|---|---|"]
-    for e in EXPERIMENTS:
-        L.append("| %s | %s | %s | %s | %s |" % (e["id"], ", ".join(e["targets"]), e["support"], e["null"],
-                                               e["contrary"]))
-    return "\n".join(L) + "\n"
+        L.append("| %s | %s | %s | %s | %s | %s |" % (e["id"], e.get("weight") or "MISSING", ", ".join(e["targets"]),
+                                                    e["support"], e["null"], e["contrary"]))
+    return "\n".join(L) + "\n", hashes
 
 
 # ------------------------------------------------------------------ prompts.md
-COMMON = ("Rules: fully autonomous (no owner or human step, no listening, no participants, no LM Studio use); no co-author "
-          "or AI attribution anywhere; mg_core stays Qt-free; offline by default with zero outbound connections; no "
-          "paid provider call (mock and replay arms only; paid arms are optional extensions outside Round 6 pass and "
-          "need a new owner cap) and no silent provider fallback; every studio action an experiment uses runs through "
-          "the studio CLI (R6-061) with JSON in and out; `python -I` for every Python call; one scoped commit per "
-          "completed task; no force push.")
+def _cmake_modules():
+    """(core, qt, other) source modules from src/CMakeLists.txt: MG_CORE_MODULES compile into mg_core; the
+    add_subdirectory entries inside if(MIDIGENESIS_BUILD_QT) are the Qt modules; every other src/ directory is a Qt-free
+    target outside mg_core (for example cli and mcp, which link mg_core only)."""
+    path = os.path.join(REPO, "src", "CMakeLists.txt")
+    text = open(path, encoding="utf-8").read()
+    m = re.search(r"set\(MG_CORE_MODULES ([^)]*)\)", text)
+    if not m:
+        raise SystemExit("src/CMakeLists.txt: MG_CORE_MODULES not found")
+    core = m.group(1).split()
+    blk = re.search(r"if\(MIDIGENESIS_BUILD_QT\)(.*?)endif\(\)", text, flags=re.S)
+    qt = re.findall(r"add_subdirectory\((\w+)\)", blk.group(1)) if blk else []
+    src = os.path.join(REPO, "src")
+    other = sorted(d for d in os.listdir(src) if os.path.isdir(os.path.join(src, d)) and d not in core and d not in qt)
+    return core, qt, other
+
+
+CORE_MODS, QT_MODS, OTHER_MODS = _cmake_modules()
+
+COMMON = ("Fully autonomous: no owner or human step, no listening, no participants, no LM Studio use. No co-author or AI "
+          "attribution anywhere (commits, docs, code). mg_core stays Qt-free. Offline by default with zero outbound "
+          "connections; no paid provider call (mock arm and recorded data only; paid or live-local arms are optional "
+          "extensions outside the Round 6 pass and need a new owner cap); no silent provider fallback or switch; no "
+          "automatic resend of uncertain requests. Every studio action an experiment uses runs through the studio CLI "
+          "(R6-061) with JSON in and out. `python -I` for every Python call. No force push, no tags or releases.")
+
+OUT_OF_SCOPE = ("Debug builds and Debug tests (the lead's gate compiles Debug); paid or live-local provider calls; edits "
+                "to docs/lab/paper/ (the research lead alone changes the paper); writes to .autonomy/ledger.json, the "
+                "evidence index or the owner review; pushes, tags and releases; any human, listening or participant step")
+
+BUILD = ("cmd //c 'start /belownormal /wait /b cmake --build --preset {p} -j 8 & call exit %^errorlevel%'")
+TEST = ("R6RX='{rxc}' cmd //c 'start /belownormal /wait /b ctest --preset {p} -R %R6RX% -j 8 & call exit "
+        "%^errorlevel%'")
+
+
+def cmd_escape(rx):
+    """Escape a ctest regex for an unquoted %R6RX% expansion inside cmd (carets protect ^ | & < > in phase 2)."""
+    for c in "^|&<>":
+        rx = rx.replace(c, "^" + c)
+    return rx
+
+
+def build_preamble():
+    core = ", ".join(CORE_MODS)
+    L = [
+        "### P1 Placeholders and ids",
+        "",
+        "- `{mg_id}`: your own MG id, given by the lead. R6 ids in these prompts resolve to MG ids through "
+        "`%s/id-map.json` (written by the bootstrap feature R6-001) or the R6 id kept in the notes of each Round 6 "
+        "ledger record. Evidence goes under `.autonomy/evidence/{mg_id}/`; `<MG>` in table text means the same." % R6_DOCS,
+        "- `{spec_dir}`: the path that Step 0 prints after `bound` (the `spec_path` of your ledger record). It is the "
+        "only spec directory for the feature; never create another one.",
+        "- `{slot}`: the warm build slot the lead prepared for you (`.claude/worktrees/slot-N`, branch already checked "
+        "out). Work only there, with absolute paths.",
+        "- Experiment references: `Exx (experiments-r6.md#exx, entry sha256 ...)`; %s. Read the entry verbatim in "
+        "`%s/experiments-r6.md`; it is never pasted into a prompt and never edited." % (ENTRY_RULE, R6_DOCS),
+        "",
+        "### P2 Rules",
+        "",
+        "- " + COMMON,
+        "- Qt boundary (read from src/CMakeLists.txt at render time; re-check MG_CORE_MODULES there before you plan): "
+        "mg_core modules %s are pure C++20 and never include Qt; %s are Qt-free targets that link mg_core only; Qt code "
+        "lives only in %s (built only with MIDIGENESIS_BUILD_QT). The windows-msvc-core-release build proves the "
+        "boundary." % (core, ", ".join(OTHER_MODS) or "none", ", ".join(QT_MODS)),
+        "- Out of scope for every feature: %s." % OUT_OF_SCOPE,
+        "",
+        "### P3 Procedure",
+        "",
+        "- Step 0, in `{slot}`: `git merge main` (resolve the whole merge in one go and commit it at once), then "
+        "`python -I scripts/speckit_feature.py {mg_id}`; note `{spec_dir}` from the `bound` line. Every Spec Kit script "
+        "call runs with `SPECIFY_FEATURE_DIRECTORY={spec_dir} SPECIFY_FEATURE_NO_PERSIST=1` in its environment, so no "
+        "skill creates a second directory or rebinds `.specify/feature.json`.",
+        "- Steps 1-8: run the eight skills in order (specify, clarify, plan, checklist, tasks, analyze, implement, "
+        "converge) with the prompts of your section. Step 4.1, the checklist review, is part of step 4 and comes "
+        "before /speckit-tasks. Never substitute a script that writes spec artefacts directly.",
+        "- Interactive skill questions: answer them yourself from the prompt, the preamble and the documented defaults; "
+        "never wait for a person, never answer 'proceed' to a skill that reports unchecked checklist items.",
+        "- Git: commit work in progress after every skill step and every completed task phase (scoped message, no "
+        "attribution trailer). Merge `main` at the start and again before the final test run; a merge is finished and "
+        "committed before any build or test, never left open. No push (the lead pushes), no rebase, no bare stash.",
+        "- Never touch `.autonomy/ledger.json`, `scripts/feature_evidence.py` output or `ledger.py owner-review`; the "
+        "lead records the feature after the batch gate.",
+        "",
+        "### P4 Skill steps (what every prompt below relies on)",
+        "",
+        "- S1 specify: the prompt carries WHAT and WHY only (why, who, behaviour, acceptance scenarios, detectable "
+        "failure). Write every acceptance scenario as Given/When/Then. Product-facing names may appear (CLI commands, "
+        "MCP tools, diagnostic codes, the feature's test names; constitution constraints such as the Qt-free core and "
+        "`python -I`); internal class, file and library names belong in the plan.",
+        "- S2 clarify: non-interactive. Record each Q/A of the prompt as one accepted answer under `## Clarifications` / "
+        "`### Session <today>`; ask nothing, wait for nothing. At most 5 questions in total; any further default your "
+        "coverage scan needs goes, with your Recommended option, to plan.md `Assumptions`. Product-level answers only.",
+        "- S3 plan: the prompt carries the design, files, fixtures and assumptions; write them into plan.md (with an "
+        "`Assumptions` and a `Known issues` section). Experiments: P6.",
+        "- S4 checklist: intent answers, do not ask: audience = autonomous feature agent and the lead at merge; depth = "
+        "merge gate; scope = this feature, out of scope per P2. Generate requirement-quality items only (they test how "
+        "the requirements are written, not the implementation) and tick none. Domain sets named by the prompt: %s." % (
+            "; ".join("%s = %s" % (k, v) for k, v in DOMAIN_SETS.items())),
+        "- S4.1 checklist review (part of step 4, before S5): acting as the reviewer, evaluate every CHK item in "
+        "`{spec_dir}/checklists/*.md` (requirements.md included) against spec.md, plan.md and contracts; tick only items "
+        "that are met; fix the spec or plan for the rest; repeat until `grep -c \"\\- \\[ \\]\" "
+        "{spec_dir}/checklists/*.md` prints 0 for every file; commit WIP.",
+        "- S5 tasks: organise by the spec's user stories as the template requires; [P] only for tasks on disjoint files. "
+        "Tests are required: per acceptance scenario a test task that fails before the implementation it guards, "
+        "including the negative cases of the spec's failure line (existing suites named as prefixes only stay green). "
+        "Final tasks: test-count check (P5), run the named tests, core-release build and tests (not for research-only), "
+        "write the evidence under `.autonomy/evidence/{mg_id}/` (command, exit code, log sha256, revision), checklist "
+        "count 0, final report (P9).",
+        "- S6 analyze: check that every acceptance scenario maps to a named test and a task, terminology is consistent "
+        "and nothing conflicts with the constitution (Qt-free core, offline default, test-first, no attribution); "
+        "experiments also compare plan.md `Registered analysis` with the entry field by field. The skill is read-only: "
+        "after its report act as the approving user, apply the remediation for every CRITICAL and HIGH finding (MEDIUM "
+        "where cheap) to spec, plan and tasks, and re-run /speckit-analyze until 0 CRITICAL and 0 HIGH; then redo S4.1 "
+        "(an edit may untick items). Remaining findings go to plan.md `Known issues`.",
+        "- S7 implement: start only with 0 unchecked checklist items (otherwise stop and fix them; never answer "
+        "'proceed'). Build and test per P5; commit WIP after each task phase; merge main before the final test run.",
+        "- S8 converge: assess against spec, plan and tasks only; append unbuilt work as a Convergence phase in tasks.md "
+        "(the skill's only write). If tasks were appended, run /speckit-implement and then /speckit-converge again "
+        "until converged. Then check P7 and send the P9 report. Do not edit docs/lab/paper/, the ledger, the evidence "
+        "index or the owner review.",
+        "",
+        "### P5 Build and test (Git Bash; build/experiment kinds)",
+        "",
+        "- Build at below-normal priority with 8 jobs; the trailing `call exit` returns the real exit code: `%s` for "
+        "`{p}` = windows-msvc-release and windows-msvc-core-release. No Debug build." % BUILD,
+        "- After any CMake change re-run `cmake --preset windows-msvc` and `cmake --preset windows-msvc-core` "
+        "(CMAKE_SUPPRESS_REGENERATION is ON, builds never reconfigure by themselves).",
+        "- Test-count check, before the final run: `ctest --preset windows-msvc-release -N -R \"<rx>\"` (the regex of "
+        "your section) must report `Total Tests:` equal to the number of named tests (a missing test is a failure; a "
+        "regex that matches only some names is not a pass; a name ending in `.` is a prefix and needs at least one "
+        "match). Then run `%s` with `{p}` = windows-msvc-release, where `<rx^>` is the regex with a caret put before "
+        "every `^`, `|`, `&`, `<` and `>` (cmd escaping; your section prints it), and `ctest --preset "
+        "windows-msvc-core-release -j 8` the same way (build/experiment kinds)." % TEST.replace("{rxc}", "<rx^>"),
+        "- PowerShell instead of Git Bash: `cmd /c \"start /belownormal /wait /b <command> & call exit %^errorlevel%\"` "
+        "and `$env:R6RX='<escaped regex>'`; check `$LASTEXITCODE`.",
+        "- Research-only kind: no native build. If you register a ctest (tests/CMakeLists.txt), re-run `cmake --preset "
+        "windows-msvc` (configure only) before testing; run `ctest --preset windows-msvc-release -R "
+        "\"^(governance|docs)\\.\"` plus your named tests.",
+        "- Extra build trees an experiment entry requires (for example a /fp:fast probe) are configured as the plan "
+        "says, under `out/`, and never replace the preset trees.",
+        "",
+        "### P6 Experiments",
+        "",
+        "- Read the entry verbatim before /speckit-plan. Copy its Primary metric, Analysis plan, Stopping rule, "
+        "Exclusion rules and Seeds and pinning fields unchanged into plan.md section `Registered analysis`; an intended "
+        "difference is a deviation in `%s/results/E-NN/deviations.md`, never a plan edit." % R6_DOCS,
+        "- Run with `python -I scripts/r6/run_experiment.py Exx` (studio CLI only, JSON in and out). The registered run "
+        "is made only from a clean committed tree after merging main (`git status --porcelain` empty); the manifest "
+        "records `git rev-parse HEAD`, the binary sha256, the build tree, the compiler version, seeds, the fixture "
+        "manifest hash and the entry sha256. A run from a dirty tree is a dry run and never the result.",
+        "- Outcomes: `support`, `null`, `contrary` and `not_estimable` (with reason and coverage table) complete the "
+        "feature; record the outcome, never re-run to change it, list every deviation. `not_run` (for example "
+        "`method_not_validated`, `freeze_mismatch`, a missing predecessor output) does not complete it: stop and report "
+        "a blocker naming the missing predecessor.",
+        "- Evidence weight: only `contrast` or `census` entries with outcome support can move a claim reason; "
+        "`by_construction` results are reported as checks. Confirmatory entries name their claim family; Holm runs "
+        "across the family in the runner.",
+        "- LLM evidence only from recorded data (R6-220 corpus loader or stored responses), labelled `recorded <model> "
+        "<date>`; missing cells are counted and listed, never synthesised; the mock arm is a pipeline check only.",
+        "- Report the paper consequence by quoting the entry's `Back to the paper if <outcome>` field; never edit "
+        "docs/lab/paper/.",
+        "",
+        "### P7 Definition of done",
+        "",
+        "1. All eight skills ran in order and /speckit-converge reports converged.",
+        "2. Every checklist under `{spec_dir}/checklists/` has 0 unchecked items "
+        "(`grep -c \"\\- \\[ \\]\" {spec_dir}/checklists/*.md` prints 0 for each file).",
+        "3. The test-count check lists every named test, they pass in windows-msvc-release, and the core-release build "
+        "and tests pass (research-only: the governance and docs tests pass).",
+        "4. Evidence files exist under `.autonomy/evidence/{mg_id}/` with command, exit code, log sha256 and revision.",
+        "5. Build features: every acceptance scenario holds; behaviour not achieved means not done. Experiments: a "
+        "result file with outcome, estimate (interval where sampled) and MDE, weight and family.",
+        "6. Work committed, main merged, slot clean (`git status --porcelain` empty).",
+        "",
+        "### P8 Blocker rule",
+        "",
+        "Stop and report a blocker, with truthful resume instructions (slot, branch, last commit, MERGING or not, next "
+        "step), after three failed repair attempts on the same failure; on any need for spend, network, credentials, an "
+        "owner decision or a destructive operation; and on `not_run`.",
+        "",
+        "### P9 Final report (fixed format, to the lead; nothing else edits shared state)",
+        "",
+        "```text",
+        "REPORT {mg_id} (R6-NNN) <name>",
+        "slot/branch: <slot> <branch>; last commit <sha>; main merged at <sha>; slot clean yes|no",
+        "skills: specify, clarify, plan, checklist (+review), tasks, analyze (<rounds>, 0 CRITICAL/HIGH), implement, "
+        "converge (<rounds>, converged)",
+        "checklists: <file> <ticked>/<total> ... (0 unchecked)",
+        "tests: count check <listed>/<named>; release <passed>/<total> exit <code>; core-release build exit <code>, "
+        "tests <passed>/<total>",
+        "evidence: <path> sha256 <hash> ...",
+        "outcome (experiments): <support|null|contrary|not_estimable|not_run> estimate <x> interval <ci> MDE <m> "
+        "weight <w> family <Cxx|->; paper: \"<quoted Back-to-the-paper field>\"",
+        "deviations: <none|list>; known issues (MEDIUM/LOW): <none|list>",
+        "blockers: <none|text with resume instructions>",
+        "```",
+    ]
+    return "\n".join(L)
+
+
+DOMAIN_SETS = {
+    "build": "completeness (every behaviour has Given/When/Then scenarios, negative cases included), clarity "
+             "(measurable success criteria, no undefined terms), consistency (requirements agree with Clarifications "
+             "and plan Assumptions), error and exit-code semantics (R6-061 table, new codes from 11), traceability "
+             "(every acceptance item maps to a named test and an evidence file), constraints (Qt-free core, offline "
+             "default, privacy, no credentials in evidence)",
+    "experiment": "the build set plus preregistration fidelity (spec and plan cite the entry id and sha256 and do not "
+                  "restate its statistics), outcome taxonomy (support, null, contrary, not_estimable, not_run and their "
+                  "dispositions), evidence weight and claim family stated, exclusions, seeds and pinning referenced, "
+                  "metrics as diagnostics (no listening or participant wording)",
+    "recorded": "recorded-data provenance (source paths and hashes, model and date labels, missing cells never "
+                "synthesised, intention-to-treat and per-protocol separate)",
+    "research-only": "completeness, clarity, existence (every named command, file, ctest and diagnostic exists or is "
+                     "created here), traceability to inventory.md rows and ledger records, no product change beyond "
+                     "test registration",
+    "gui": "accessibility (keyboard path, non-colour cues, screen-reader names for new UI)",
+}
+
+PREAMBLE = build_preamble()
+PREAMBLE_SHA = hashlib.sha256(PREAMBLE.encode("utf-8")).hexdigest()
+PRE_START, PRE_END = "<!-- preamble start -->", "<!-- preamble end -->"
 
 
 def users(f):
+    if f.get("users"):
+        return f["users"]
     if f["kind"] == "experiment":
-        return "the engineering agent running the experiment, the research lead integrating the result, the owner"
+        return "the engineering agent running the experiment and the research lead reading its result"
     if f["kind"] == "research-only":
         return "the engineering lead, feature agents and the research lead"
-    return "the person using MidiGenesis (CLI, MCP or GUI), agents using MCP tools, and experiment runners"
+    if any(re.match(r"src/(qt|gui)/", p) for p in f["files"]):
+        return "the person using the MidiGenesis studio GUI"
+    if all(p.startswith(("scripts/", "tests/", "docs/")) for p in f["files"]):
+        return "experiment runners and agents scripting the studio CLI, and the lead verifying evidence"
+    return "people and agents using the MidiGenesis CLI and MCP tools, and experiment runners"
 
 
-def hyp_text(f):
-    if not f["experiments"]:
-        return f["hyp"] + " (build feature: the hypothesis is the acceptance behaviour)."
-    out = []
-    for x in f["experiments"]:
-        e = EXP[x]
-        out.append("%s: %s Primary metric: %s Analysis: %s Falsifier: %s" % (x, e["rq"], e["primary"], e["analysis"],
-                                                                            e["falsifier"]))
-    return " ".join(out)
+def is_gui(f):
+    """Accessibility applies only to real GUI code (files under src/qt or src/gui), never to docs or offscreen drivers."""
+    return f.get("gui", any(re.match(r"(src|include/midigenesis)/(qt|gui)/", p) for p in f["files"]))
 
 
-def null_text(f):
-    if not f["experiments"]:
-        return "Behaviour not achieved: " + f["null"]
-    return " ".join("%s null: %s Contrary: %s" % (x, EXP[x]["null"], EXP[x]["contrary"]) for x in f["experiments"])
+def _ancestors(by, i):
+    out, todo = set(), list(by[i]["preds"]) if i in by else []
+    while todo:
+        p = todo.pop()
+        if p in out:
+            continue
+        out.add(p)
+        if p in by:
+            todo += by[p]["preds"]
+    return out
 
 
-def prompts(f):
+def reads_recorded(f, anc):
+    if f.get("llm") is not None:
+        return bool(f["llm"])
+    if any(r in anc for r in RECORDED_ROOTS) or rid(f["n"]) in RECORDED_ROOTS:
+        return True
+    return any(RECORDED_RX.search(EXP[x]["design"]) for x in f["experiments"] if x in EXP)
+
+
+def boundary(f):
+    core, qt, other = set(), set(), set()
+    for p in f["files"]:
+        m = re.match(r"(?:src|include/midigenesis)/([^/]+)/", p)
+        if not m:
+            continue
+        mod = m.group(1)
+        (core if mod in CORE_MODS else qt if mod in QT_MODS else other).add(mod)
+    if not (core or qt or other):
+        return "no src/ code (scripts, tests and docs only)"
+    parts = []
+    if core:
+        parts.append("mg_core (Qt-free): " + ", ".join(sorted(core)))
+    if other:
+        parts.append("Qt-free non-core: " + ", ".join(sorted(other)))
+    if qt:
+        parts.append("Qt: " + ", ".join(sorted(qt)))
+    return "; ".join(parts)
+
+
+def split_evidence(f):
+    """Deliverables (source, fixtures, docs the feature writes) vs generated evidence (.autonomy/evidence, results)."""
+    ev, dl = [], []
+    for p in f["evidence"]:
+        (ev if p.startswith(".autonomy/") or "/results/" in p or " " in p else dl).append(p.replace("<MG>", "{mg_id}"))
+    return dl, ev
+
+
+def domains(f, recorded):
+    """Names of the preamble's checklist domain sets (DOMAIN_SETS) that apply to this feature."""
+    d = [f["kind"] if f["kind"] in DOMAIN_SETS else "build"]
+    if f["kind"] == "experiment" and recorded:
+        d.append("recorded")
+    if is_gui(f):
+        d.append("gui")
+    return " + ".join(d)
+
+
+def entry_ref(x, hashes):
+    return "%s (experiments-r6.md#%s, entry sha256 `%s`)" % (x, x.lower(), hashes.get(x, "MISSING"))
+
+
+def _sentence(t):
+    t = t.strip()
+    return t if t.endswith((".", "?", "!")) else t + "."
+
+
+def prompts(f, ctx):
     i = rid(f["n"])
+    by, hashes = ctx["by"], ctx["hashes"]
+    recorded = reads_recorded(f, _ancestors(by, i))
     rx = ctest_regex(f["tests"])
-    claims = ", ".join(f["reasons"]) or "cross-cutting (enables the experiments of theme %s)" % f["theme"]
-    exps = ", ".join(f["experiments"])
-    files = ", ".join(f["files"])
-    spec = "specs/r6-%03d-%s" % (f["n"], slugify(f["name"]))
-    llm = R6_REPLAY in f["preds"]
-    gui = any("qt" in p or "gui" in p for p in f["files"])
+    exact = [t for t in f["tests"] if not t.endswith(".")]
+    prefixes = [t for t in f["tests"] if t.endswith(".")]
+    exps = list(f["experiments"])
+    refs = ", ".join(entry_ref(x, hashes) for x in exps)
+    head = lambda s, k: "/speckit-%s {mg_id} (%s), preamble %s." % (s, i, k)  # noqa: E731
+    offline = ("No. Offline only, zero outbound connections, 0 USD; LLM evidence only from recorded data (R6-220 corpus "
+               "loader or stored responses) labelled with model and date; the mock arm is a pipeline check"
+               if recorded else "No. Offline only, zero outbound connections, 0 USD")
     p = {}
-    p["specify"] = ("/speckit-specify %s %s. Goal: %s. Paper claims served (docs/lab/round6/inventory.md rows): %s; "
-                    "theme %s (%s). Users: %s. Scope: files %s; predecessors %s. %sConstraints: %s "
-                    "Spec directory %s; bind first with `python -I scripts/speckit_feature.py <MG id>`." % (
-                        i, f["name"], f["scope"], claims, f["theme"], THEMES[f["theme"]], users(f), files,
-                        ", ".join(f["preds"]), ("Preregistered entry: %s in docs/round6/experiments-r6.md (frozen). " % exps)
-                        if exps else "", COMMON, spec))
-    qa = " ".join("Q: %s A: %s." % (q, a.rstrip(".")) for q, a in f["clarify"])
-    p["clarify"] = ("/speckit-clarify %s. Work autonomously and record these documented defaults in Clarifications: "
-                    "%s Q: Does this feature change offline behaviour or contact a provider? A: No outbound "
-                    "connection in tests; %s. Resolve any further routine question with a documented default." % (
-                        i, qa, "mock and replay arms only (stored redacted Round 5 responses via R6-106), 0 USD"
-                        if llm else "offline only"))
+    why = f.get("why") or ("moves paper reasons %s (inventory.md)" % ", ".join(f["reasons"]) if f["reasons"] else
+                           "enables the experiments of theme %s" % f["theme"])
     if exps:
-        design = " ".join("%s design: %s Units: %s Primary: %s Secondary: %s Analysis: %s Stopping: %s Exclusions: %s" % (
-            x, EXP[x]["design"], EXP[x]["units"], EXP[x]["primary"], EXP[x]["secondary"], EXP[x]["analysis"],
-            EXP[x]["stopping"], EXP[x]["exclusions"]) for x in f["experiments"])
+        what = ("Question: %s The feature runs the preregistered entry %s unchanged and records its outcome; the spec "
+                "states the question and the outcome classes, not the statistics." % (
+                    " ".join("%s: %s" % (x, EXP[x]["rq"]) for x in exps if x in EXP), refs))
+        fail = _sentence(f["null"]) + " The entry's falsifier decides the outcome; not_run is a blocker (P6)."
     else:
-        design = "No experiment in this feature; acceptance behaviour: %s" % f["hyp"]
-    p["plan"] = ("/speckit-plan %s. Architecture: %s Files: %s. Qt-free core boundary: code under src/core, midi, "
-                 "theory, generators, analysis, evolution, export, mgl and workspace core stays in mg_core and never "
-                 "links Qt; Qt only in src/qt, gui and shell. Data and fixtures: %s Experiment design and analysis: %s" % (
-                     i, f["plan"], files, f["fixtures"].rstrip(".") + ".", design))
-    p["checklist"] = ("/speckit-checklist %s. Domains: scientific validity (hypothesis or acceptance behaviour, falsifier, "
-                      "baselines and ablations named%s), measurement (each metric defined with unit and tolerance; "
-                      "metrics are diagnostics, no listening or participants), reproducibility (seeds, pinned binary "
-                      "sha256, compiler version, fixture manifest hash, byte-identical reruns), privacy and offline "
-                      "(zero outbound connections, no credentials or raw transcripts in evidence, no silent fallback)%s. "
-                      "Evaluate every item right after generating it: tick only items really met, fix spec or plan "
-                      "for the rest, and reach 100%% ticked before /speckit-analyze; the lead checks 0 unchecked at merge." % (
-                          i, ", preregistration %s matched" % exps if exps else "",
-                          ", accessibility (keyboard path, non-colour cues, screen-reader names for any new UI)" if gui
-                          else ""))
-    p["tasks"] = ("/speckit-tasks %s. Test-first: write the failing tests %s before the code, then implement in %s, "
-                  "then evidence. %sEach task names its exact file; last tasks: run `ctest --preset "
-                  "windows-msvc-release -R \"%s\"`, write the evidence files (%s), update status." % (
-                      i, ", ".join(t + "*" if t.endswith(".") else t for t in f["tests"]), files,
-                      "Experiment order: freeze check of %s by the R6-002 runner, mock or dry run, registered run, "
-                      "analysis exactly as registered, result file with outcome. " % exps if exps else "", rx,
-                      ", ".join(f["evidence"])))
-    p["analyze"] = ("/speckit-analyze %s. Cross-check spec, plan, tasks and checklists for coverage, terminology and "
-                    "conflicts with the constitution (Qt-free core, offline default, no attribution). %sFix every "
-                    "finding before implement." % (
-                        i, ("Compare the analysis in plan and tasks with the frozen entry %s word for word: primary "
-                            "metric, test, alpha, correction, interval, stopping and exclusion rules; any difference is "
-                            "fixed or logged as a deviation before the first run. " % exps) if exps else
-                        "Check every acceptance item maps to a named test. "))
+        what = _sentence(f["hyp"])
+        fail = _sentence(f["null"]) + " Any of these means not done."
+    p["specify"] = "\n".join([
+        "/speckit-specify {mg_id} (%s) SPECIFY_FEATURE_DIRECTORY={spec_dir} (from Step 0; create no other directory), "
+        "preamble S1. %s." % (i, f["name"]),
+        "Why: theme %s (%s); %s." % (f["theme"], THEMES[f["theme"]], why),
+        "Who: %s." % users(f),
+        "What must be true when done: %s" % what,
+        "Acceptance scenarios: %s" % _sentence(f["accept"]),
+        "Failure that must be detectable: %s" % fail]
+        + (["Out of scope (besides P2): %s." % f["out_of_scope"]] if f.get("out_of_scope") else []))
+    qa = list(f["clarify"])
+    keep, extra = qa[:4], qa[4:]
+    lines = [head("clarify", "S2") + " Record these answers; ask nothing."]
+    for k, (q, a) in enumerate(keep, 1):
+        lines.append("Q%d: %s A: %s" % (k, q, _sentence(a)))
+    lines.append("Q%d: Does this feature contact a provider or change offline behaviour? A: %s." % (len(keep) + 1, offline))
+    p["clarify"] = "\n".join(lines)
+    dl, ev = split_evidence(f)
+    lines = ["%s Design: %s %s" % (head("plan", "S3"), _sentence(f["scope"]), _sentence(f["plan"])),
+             "Files: %s. Boundary (P2): %s." % (", ".join(f["files"]), boundary(f)),
+             "Data and fixtures: %s" % _sentence(f["fixtures"])]
+    if extra:
+        lines.append("Assumptions (to plan.md `Assumptions`): %s" % " ".join(
+            "%s %s" % (q if q.endswith("?") else q + "?", _sentence(a)) for q, a in extra))
+    if exps:
+        lines.append("Registered analysis: from %s per P6." % refs)
+    lines.append("Deliverables: %s. Evidence: %s." % (", ".join(dl) or "the files above", ", ".join(ev) or "test logs"))
+    p["plan"] = "\n".join(lines)
+    p["checklist"] = "%s Domain sets: %s." % (head("checklist", "S4"), domains(f, recorded))
+    if prefixes:
+        tests_txt = "Existing suites %s stay green%s." % (", ".join(t + "*" for t in prefixes),
+                                                          "; new tests " + ", ".join(exact) if exact else "")
+    else:
+        tests_txt = "Named tests (test-first): %s." % ", ".join(exact)
+    lines = ["%s %s" % (head("tasks", "S5"), tests_txt)]
+    if exps:
+        lines.append("Experiment order: freeze check of %s, mock or dry run, registered run from a clean tree, analysis "
+                     "exactly as registered, result file (outcome, estimate, interval where sampled, MDE)." % ", ".join(exps))
+    p["tasks"] = "\n".join(lines)
+    p["analyze"] = "%s%s" % (head("analyze", "S6"), (" Compare plan.md `Registered analysis` with %s." % ", ".join(exps))
+                             if exps else "")
+    want = ("%d" % len(exact)) if not prefixes else ">= 1 per prefix %s%s" % (
+        ", ".join(prefixes), (" plus " + ", ".join(exact)) if exact else "")
+    lines = [head("implement", "S7 and P5")]
     if f["kind"] == "research-only":
-        build = ("No native build: run the Python checks with `python -I` and `ctest --preset windows-msvc-release -R "
-                 "\"^(governance|docs)\\.\"`.")
+        lines.append("No native build; re-run `cmake --preset windows-msvc` if you register a ctest; run `ctest --preset "
+                     "windows-msvc-release -R \"^(governance|docs)\\.\"` too.")
     else:
-        build = ("Work only in your warm slot; build Release and the Qt-free core only, `-j 8` at below-normal priority: "
-                 "`cmd //c \"start /belownormal /wait /b cmake --build --preset windows-msvc-release -j 8\"` and the "
-                 "same for `windows-msvc-core-release`; no Debug core build; re-run `cmake --preset` after any CMake "
-                 "change; test with `ctest --preset windows-msvc-release -R \"%s\" -j 8` plus the core-release tests." % rx)
+        lines.append("Build windows-msvc-release and windows-msvc-core-release (belownormal, -j 8, no Debug), then the "
+                     "core-release tests.")
+    lines.append('Count check: `ctest --preset windows-msvc-release -N -R "%s"` gives Total Tests: %s. Run with '
+                 "`R6RX='%s'`." % (rx, want, cmd_escape(rx)))
     if exps:
-        build += (" Run with `python -I scripts/r6/run_experiment.py %s`, which drives only the studio CLI (R6-061) "
-                  "with JSON in and out; %s" % (
-                      " ".join(f["experiments"]),
-                      "mock and replay arms only, 0 USD, zero outbound connections; never start a paid or live-local "
-                      "run (optional extension outside the Round 6 pass)." if llm else
-                      "offline, zero outbound connections."))
-    p["implement"] = "/speckit-implement %s. %s One scoped commit, no co-author or AI attribution." % (i, build)
-    if exps:
-        fb = " ".join("%s support: %s Null: %s Contrary: %s" % (x, EXP[x]["support"], EXP[x]["null"],
-                                                               EXP[x]["contrary"]) for x in f["experiments"])
-    else:
-        fb = "Report to the research lead which inventory rows (%s) the behaviour now closes." % claims
-    p["converge"] = ("/speckit-converge %s. Done when: %s. Evidence files: %s. Feedback to the paper: %s Null-result "
-                     "handling: a null or contrary result completes the feature exactly like a supporting one; record "
-                     "it, never re-run to change it, list deviations. Append unbuilt work as tasks, then update the "
-                     "ledger, `python -I scripts/feature_evidence.py` and `python scripts/ledger.py owner-review --write`." % (
-                         i, f["accept"], ", ".join(f["evidence"]), fb))
-    return p
+        lines.append("Experiment: `python -I scripts/r6/run_experiment.py %s` (P6; %s)." % (
+            " ".join(exps), "recorded data and mock arm only, never a paid or live-local run" if recorded else
+            "offline, zero outbound connections"))
+    p["implement"] = "\n".join(lines)
+    p["converge"] = "%s%s" % (head("converge", "S8"), (" Report the outcome of %s with its quoted Back-to-the-paper "
+                                                       "field." % ", ".join(exps)) if exps else "")
+    return p, recorded
 
 
-def render_prompts(feats):
+def render_prompts(feats, hashes):
+    by = {rid(f["n"]): f for f in feats}
+    ctx = {"by": by, "hashes": hashes}
     L = ["# Round 6 Spec Kit prompts (RP-161)", "",
-         "One file for all Round 6 features (owner 2026-12-03). Each `## R6-NNN` section is an agent brief followed by "
-         "eight ready-to-paste prompts, one per Spec Kit skill in order. Rendered from the feature table by "
-         "`docs/lab/round6/tools/build_proposal.py`; edit the table, not this file. Replace R6-NNN with the MG id the "
-         "lead assigns.", "", "Checklist rule for every feature: tick and fix checklists right after "
-         "/speckit-checklist and before /speckit-analyze; 0 unchecked items at merge.", "", "## Index", ""]
+         "One file for all Round 6 features. Read the preamble once (it is rendered only here; every feature section "
+         "references it by sha256), then your own `## R6-NNN` section: a short brief and eight ready-to-paste prompts, "
+         "one per Spec Kit skill in order, plus the checklist review as step 4.1. Rendered from the feature tables by "
+         "`%s/tools/build_proposal.py`; edit the tables, not this file. Experiments are referenced by id and entry "
+         "sha256 and read verbatim in `%s/experiments-r6.md`." % (R6_DOCS, R6_DOCS), "",
+         "## Preamble", "",
+         "Preamble sha256: `%s` (UTF-8 text between the two marker lines, without them and without the newlines next to "
+         "them)." % PREAMBLE_SHA, "", PRE_START, PREAMBLE, PRE_END, "", "## Index", ""]
     for f in feats:
-        L.append("- [%s - %s](#%s) (%s, %s, %s)" % (rid(f["n"]), f["name"], anchor(f), f["theme"], f["kind"], f["cost"]))
+        L.append("- [%s - %s](#%s) (%s, %s)" % (rid(f["n"]), f["name"], anchor(f), f["theme"], f["kind"]))
     L.append("")
     for f in feats:
         i = rid(f["n"])
-        L += ['<a id="%s"></a>' % anchor(f), "", "## %s - %s" % (i, f["name"]), "",
-              "- **Goal**: %s" % f["scope"],
-              "- **Paper claims served**: %s (theme %s, %s)" % (", ".join(f["reasons"]) or "cross-cutting", f["theme"],
-                                                             THEMES[f["theme"]]),
-              "- **Phase, kind, cost, predecessors**: %s; %s; %s; %s" % (f["phase"], f["kind"], f["cost"],
-                                                                       ", ".join(f["preds"]) if f["n"] != 60 else
-                                                                       "all R6 features"),
-              "- **Files and area**: %s" % ", ".join(f["files"]),
-              "- **Preregistered hypothesis and analysis**: %s" % hyp_text(f),
-              "- **Acceptance tests**: `ctest --preset windows-msvc-release -R \"%s\"`; %s" % (ctest_regex(f["tests"]),
-                                                                                             f["accept"]),
-              "- **Data and fixtures**: %s" % f["fixtures"],
-              "- **Null result**: %s" % null_text(f),
-              "- **Constraints**: %s" % COMMON, "",
+        p, recorded = prompts(f, ctx)
+        brief = ["- **Brief**: theme %s (%s); %s; kind %s; cost %s; paper reasons %s." % (
+                     f["theme"], THEMES[f["theme"]], f["phase"], f["kind"], f["cost"], ", ".join(f["reasons"]) or "none"),
+                 "- **Rules**: preamble (sha256 `%s`); GUI accessibility %s; recorded LLM data %s%s." % (
+                     PREAMBLE_SHA, "applies" if is_gui(f) else "n/a", "yes" if recorded else "no",
+                     "; optional, never blocks the pack or the round" if optional(f) else ""),
+                 "- **Predecessors**: %s" % (", ".join(f["preds"]) if f["n"] != 60 else "all R6 features"),
+                 "- **Tests (%d)**: %s" % (len(f["tests"]), ", ".join("`%s`" % t for t in f["tests"]))]
+        if f["experiments"]:
+            e0 = [EXP.get(x, {}) for x in f["experiments"]]
+            brief.append("- **Experiment**: %s; weight %s; family %s" % (
+                ", ".join(entry_ref(x, hashes) for x in f["experiments"]),
+                ", ".join(e.get("weight") or "MISSING" for e in e0), ", ".join(e.get("family") or "-" for e in e0)))
+        L += ['<a id="%s"></a>' % anchor(f), "", "## %s - %s" % (i, f["name"]), ""] + brief + ["",
               "### Spec Kit prompts", ""]
-        p = prompts(f)
         for k, s in enumerate(SKILLS, 1):
             L += ["#### %d. /speckit-%s" % (k, s), "", "```text", p[s], "```", ""]
+            if s == "checklist":
+                L += ["##### 4.1 Checklist review (part of step 4, not a skill)", "",
+                      "Preamble S4.1 on `{spec_dir}/checklists/*.md` until 0 unchecked; commit WIP; then step 5.", ""]
     return "\n".join(L)
 
 
@@ -456,32 +807,51 @@ def critical_path(feats):
     return max((depth(rid(f["n"])) for f in feats if f["n"] != 60), key=len) + ["R6-060"]
 
 
+EXTENSIONS = [
+    ("Paid provider arms or new model calls", [], "recorded-LLM study on the MG-286 cells (block A10, R6-220 corpus loader)"),
+    ("Live local Qwen arm", [], "recorded Qwen cells of MG-286 read through R6-220"),
+    ("Third-party MIDI reader download (E07)", ["R6-028"], "two in-house comparison methods"),
+    ("Second toolchain or machine (E01) and power-cut arm (E08)", ["R6-022", "R6-026"],
+     "local census over repeats and two build configurations plus /fp ablation; process-kill arm"),
+    ("OS packet capture (E15)", ["R6-048"],
+     "out-of-process endpoint polling (any endpoint counts) with the in-process R6-032 mock"),
+]
+
+
 def render_plan(feats, bl, gap):
     from r6_themes import T
     n_exp_feat = sum(f["kind"] == "experiment" for f in feats)
     n_inst = sum(f["kind"] == "build" for f in feats)
-    L = ["# Round 6 plan: the Round 6 evidence release (RP-159)", "",
+    L = ["# Round 6 plan: the Paper v2 evidence pack (RP-159)", "",
          "Research proposal for the owner's decision; it stays backlog until the owner starts Round 6. Research writes "
          "plans only; engineering builds and runs everything below as Round 6 features after the owner starts the round.",
          "",
-         "## Deliverable: Round 6 evidence release", "",
-         "Round 6 ends with one release in which every reason of every paper claim (inventory.md rows C01-R1..C20-R4) is "
-         "backed by a preregistered experiment that was executed autonomously, or by a shipped, tested instrument; the "
-         "results (including null and contrary ones) are rendered automatically from the result files into the paper's "
-         "tables by the evidence bridge (R6-058) and the results-to-paper generator (R6-082); the release itself "
-         "(manifest, hashed bundle, lineage, claim-status dashboard, paper-update proposals) is produced by R6-090 "
-         "\"Round 6 evidence release\", and R6-060 reconciles it. Nothing in the release depends on "
-         "a listening judgement, a participant, or a model call made during Round 6.", "",
+         "## Deliverable: Paper v2 evidence pack", "",
+         "Round 6 ends with the Paper v2 evidence pack (lead decision D1), produced by R6-090 and reconciled by R6-060: "
+         "(a) Results v2: the recorded-LLM study (block A10 on the MG-286 cells through the R6-220 corpus loader), the "
+         "paper-concession reruns and the mechanism results, null and contrary ones included; (b) a claim table for "
+         "C01..C20 (inventory.md rows C01-R1..C20-R4), before and after, where each entry states in its frozen text "
+         "which claim reasons it can move and its success threshold; (c) `scripts/r6/reproduce.py`, which rebuilds "
+         "every reported number from committed data and fails on any difference; (d) the studio CLI (R6-061) shipped as "
+         "a product feature with docs. A claim reason counts as newly backed only through an entry of evidence weight "
+         "`contrast` or `census` whose outcome is support; `by_construction` results are reported as checks and never "
+         "move a claim. Results reach the paper's tables through the evidence bridge (R6-058) and the results-to-paper "
+         "generator (R6-082) as proposals for the research lead. Nothing in the pack depends on a listening judgement, "
+         "a participant, or a model call made during Round 6.", "",
          "## Rules for every feature", "",
          "- Full autonomy: every feature is completable end to end by an engineering agent with no owner or human step. "
          "Every feature has cost `offline` and no blocker: no owner-run arm, no human validation, no listening, no "
-         "participants, no new spending and no LM Studio use. LLM arms run on the deterministic mock provider (R6-032) "
-         "and on a replay arm of stored redacted Round 5 responses (R6-106) at 0 USD; replay evidence covers the "
-         "recorded model versions, prompts and dates only. A paid or live-local arm appears only as an optional "
-         "extension (not part of pass; needs a new owner cap).",
+         "participants, no new spending and no LM Studio use. LLM evidence comes only from recorded data (the R6-220 "
+         "corpus loader over the MG-286 cells and the MG-642 stages, or stored responses) at 0 USD and covers the "
+         "recorded model versions, prompts and dates only; the deterministic mock provider (R6-032) checks pipelines "
+         "and is never reported as a model result. A paid or live-local arm appears only as an optional extension (not "
+         "part of pass; needs a new owner cap).",
          "- Scriptable studio CLI: every studio action an experiment uses is reachable headless from the command line "
          "with JSON in and out, stable exit codes and a batch/script mode (studio CLI core R6-061). Every experiment "
-         "runs through that CLI via the R6-002 runner, so a Claude Code session can script and execute it.", "",
+         "runs through that CLI via the R6-002 runner, so a Claude Code session can script and execute it.",
+         "- Agent prompts: `prompts.md` renders one shared preamble (rules, procedure, build and test commands, "
+         "experiment outcome rules, Definition of done, blocker rule, report format) once, with its sha256; every "
+         "feature section references it and carries only the feature's own content.", "",
          "## Summary", "",
          "- Features: %d (placeholder ids R6-%03d..R6-%03d; ids need not be contiguous), %d experiment features and %d "
          "build features, in %d themes and %d batches." % (
@@ -495,14 +865,14 @@ def render_plan(feats, bl, gap):
          "are rendered from one set of tables (`tools/r6_*.py` plus `tools/blocks/*.py`) by `tools/build_proposal.py` "
          "and checked by `tools/validate_round6.py`.", "",
          "## Golden principles (binding for every Round 6 feature)", "",
-         "1. Preregister: every experiment has a frozen entry (hash in the manifest before the first run); deviations are logged.",
+         "1. Preregister: every experiment has a frozen entry (per-entry sha256 in the experiments index, checked by the runner before the first run); deviations are logged.",
          "2. State the falsifier; include baselines and ablations (plan vs no plan; procedural vs learned vs checked-LLM realiser).",
          "3. Fixed seeds, pinned builds, sha256 hashes and manifests; the compiler is recorded.",
-         "4. Report null and contrary results like supporting ones; a feature is done when its analysis ran, not when it supports.",
+         "4. Report null and contrary results like supporting ones; a feature is done when its analysis ran, not when it supports; only contrast or census entries with outcome support move a claim reason.",
          "5. No fabricated listening and no human-participant study; metrics are diagnostics, not quality judgements.",
          "6. Independent fixtures, no copied music, no artist imitation.",
          "7. Measure before claiming benefit (new modes stay opt-in until their experiment reports).",
-         "8. Offline by default; no silent provider fallback; no automatic resend of uncertain requests; no spending; mock and replay arms only (paid or live-local arms are optional extensions outside the pass).",
+         "8. Offline by default; no silent provider fallback; no automatic resend of uncertain requests; no spending; mock arm and recorded data only (paid or live-local arms are optional extensions outside the pass).",
          "9. `mg_core` stays Qt-free.",
          "10. Fully autonomous: no owner or human step in any feature; experiments run only through the studio CLI (R6-061).", "",
          "## Themes", ""]
@@ -531,13 +901,18 @@ def render_plan(feats, bl, gap):
     for k, b in enumerate(bl, 1):
         L.append("| %d | %s |" % (k, ", ".join("%s (%s)" % (rid(f["n"]), f["kind"]) for f in b)))
     L += ["", "## Optional extensions (outside the Round 6 pass)", "",
-          "None of these is run in Round 6 and none blocks a record; each would need a new owner decision or cap.", "",
+          "None of these is part of the Round 6 pass and none blocks a record; the first rows would need a new owner decision or cap.", "",
           "| Extension | Features | What the pass uses instead |", "|---|---|---|",
-          "| Paid provider arms with new calls (E18-E21) | R6-038..R6-041 | readiness entries: mock arm plus coverage census (replay only on cells E33 binds exactly); E56 observational re-analysis of the MG-286 cells |",
-          "| Live local Qwen arm (E22) | R6-042 | readiness entry: mock arm plus coverage census; recorded Qwen seed spread in E56 |",
-          "| Third-party MIDI reader download (E07) | R6-028 | two in-house comparison methods |",
-          "| Second toolchain or machine (E01) and power-cut arm (E08) | R6-022, R6-026 | local census over repeats and two build configurations plus /fp ablation; process-kill arm |",
-          "| OS packet capture (E15) | R6-048 | out-of-process endpoint polling (any endpoint counts) with the in-process R6-032 mock |", "",
+          ]
+    by = {rid(f["n"]): f for f in feats}
+    for ext, ids, instead in EXTENSIONS:
+        if all(i in by for i in ids):
+            L.append("| %s | %s | %s |" % (ext, ", ".join(ids) or "none", instead))
+    opt = [rid(f["n"]) for f in feats if optional(f)]
+    if opt:
+        L.append("| Optional features in the table (may end not_run) | %s | never part of the R6-090 pass or R6-060 |" %
+                 ", ".join(opt))
+    L += ["",
           "## Coverage of the gapped inventory reasons", "",
           "Every reason with a gap in `inventory.md` maps to at least one feature; reasons with no gap are listed as "
           "exclusions.", "", "| Reason | Gap type | Features | Themes |", "|---|---|---|---|"]
@@ -557,11 +932,10 @@ def render_plan(feats, bl, gap):
           "- No listening tests and no participants: every measure is a symbolic diagnostic, never a quality claim.",
           "- Offline results hold for the recorded toolchain, build configurations and machine only; E01 tests two build "
           "configurations of one toolchain on one machine, not other compilers or machines.",
-          "- Round 5 stored provider metadata, not reply bodies, for most arms, and none of the RQ01/RQ04/RQ05 arms ran "
-          "on the R6-004 briefs: E18-E22 are readiness entries whose replay arms run only on cells the E33 census binds "
-          "exactly, and they end `not_estimable` with the coverage table when nothing binds. The only LLM comparison "
-          "with data is E56, an observational re-analysis of the MG-286 cells (30 prompts, one model version per "
-          "provider, one prompt kit), which holds only for those recorded runs and is not RQ01.",
+          "- LLM results come from recorded runs only: the MG-286 cells (30 prompts, one model version per provider, "
+          "one prompt kit, one sample per cell) and the MG-642 stages, read through the R6-220 corpus loader. They hold "
+          "for those recorded model versions, prompts and dates; LLM-sample variance is not estimable from one sample "
+          "per cell and is reported as not_estimable.",
           "- Mock-arm results check the pipeline only and are never reported as model results.",
           "- Detector error rates are against planted transforms from our own fixtures, not human-annotated corpora.",
           "- Human-reference bands use published statistics with their own definitions; mismatched measures are refused, "
@@ -579,10 +953,11 @@ def main():
     with open(os.path.join(ROOT, "ledger-proposal.json"), "w", encoding="utf-8", newline="\n") as fh:
         json.dump(render_proposal(feats, bl), fh, indent=2, ensure_ascii=False)
         fh.write("\n")
+    exp_text, hashes = render_experiments()
     with open(os.path.join(ROOT, "experiments-r6.md"), "w", encoding="utf-8", newline="\n") as fh:
-        fh.write(render_experiments())
+        fh.write(exp_text)
     with open(os.path.join(ROOT, "prompts.md"), "w", encoding="utf-8", newline="\n") as fh:
-        fh.write(render_prompts(feats))
+        fh.write(render_prompts(feats, hashes))
     sys.path.insert(0, HERE)
     import validate_round6
     with open(os.path.join(ROOT, "round6-plan.md"), "w", encoding="utf-8", newline="\n") as fh:
