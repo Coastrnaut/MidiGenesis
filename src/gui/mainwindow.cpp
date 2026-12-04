@@ -14,6 +14,8 @@
 #include "ai_activity_view.h"
 
 #include "midigenesis/export/production_midi.h"
+#include "midigenesis/qt/studioprefs.h"            // MG-833
+#include "midigenesis/workspace/provider_budget.h"  // MG-833
 #include "midigenesis/orchestration/role_configuration.h"  // MG-611
 #include "theme_palette.h"
 
@@ -39,6 +41,7 @@
 #include <QElapsedTimer>
 #include <QPushButton>
 #include <QSettings>
+#include <QDateTime>
 #include <QSignalBlocker>
 #include <QHBoxLayout>
 #include <QVBoxLayout>
@@ -93,6 +96,8 @@ MainWindow::MainWindow(const Options& opt, QWidget* parent) : QMainWindow(parent
     setObjectName("MidiGenesisMainWindow");
     setWindowTitle("MidiGenesis Studio");
     setAccessibleName(tr("MidiGenesis Studio"));
+    // MG-833: one budget period per window in the song's provider ledger (UTC start time; printable, no '@', '/' or '\').
+    spendPeriod_ = QStringLiteral("studio ") + QDateTime::currentDateTimeUtc().toString(QStringLiteral("yyyy-MM-dd HH:mm:ss")) + QLatin1Char('Z');
     QString dataDir = QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation);
     QDir().mkpath(dataDir);
     if (opt_.journalPath.isEmpty()) opt_.journalPath = dataDir + "/recovery.mgj";
@@ -212,6 +217,42 @@ std::unique_ptr<MainWindow> MainWindow::launch(const Options& opt, bool smokeTes
 }
 
 QString MainWindow::settingsPath() const { return opt_.settingsFile; }
+
+// MG-833 (RP-178 F5-04/F5-05/F5-06)
+void MainWindow::applySpendSafety(qt::ProviderChainOptions& o, const std::string& role, std::optional<mg::ai::BudgetLimits> derived) const {
+    std::unique_ptr<QSettings> s(settingsPath().isEmpty() ? new QSettings() : new QSettings(settingsPath(), QSettings::IniFormat));
+    const qt::StudioProviderPrefs prefs = qt::loadStudioProviderPrefs(*s);
+    o.budget = qt::studioChainLimits(prefs, derived);
+    o.prices = qt::priceTableFor(prefs);
+    if (auto open = doc_->workerStoreFactory()) {
+        ws::BudgetLimitValues recordOnly;  // the person's limits are enforced by the chain's budget layer
+        recordOnly.currency = prefs.currency.toStdString();
+        auto port = std::make_shared<ws::OpenOnUseBudgetPort>(
+            [open]() -> Result<std::shared_ptr<ws::WorkspaceStore>> {
+                auto st = open();  // the calling (worker) thread's own connection
+                if (!st.ok()) return st.error();
+                return std::shared_ptr<ws::WorkspaceStore>(std::move(st).take());
+            },
+            spendPeriod_.toStdString(), recordOnly);
+        qt::ProviderChainOptions::PersistentBudget pb;
+        pb.port = std::move(port);
+        pb.sessionLabel = spendPeriod_.toStdString();
+        pb.role = role;
+        pb.providerProfile = mg::ai::providerKindName(o.claude ? mg::ai::ProviderKind::Claude : mg::ai::ProviderKind::LocalCompatible);
+        o.persistentBudget = std::move(pb);
+    }
+}
+
+QString MainWindow::spendSafetyKey() const {
+    std::unique_ptr<QSettings> s(settingsPath().isEmpty() ? new QSettings() : new QSettings(settingsPath(), QSettings::IniFormat));
+    const qt::StudioProviderPrefs p = qt::loadStudioProviderPrefs(*s);
+    auto num = [](const std::optional<double>& v) { return v ? QString::number(*v, 'g', 17) : QStringLiteral("-"); };
+    return QStringLiteral("%1|%2|%3|%4|%5|%6|%7|%8")
+        .arg(p.budgetMaxRequests)
+        .arg(p.budgetMaxTotalTokens)
+        .arg(QString::number(p.budgetMaxCost, 'g', 17), p.priceModel, num(p.inputPerMTok), num(p.outputPerMTok), p.currency)
+        .arg(doc_->workerStoreFactory() ? QString::number(quintptr(doc_->workspaceService()), 16) : QStringLiteral("none"));
+}
 
 Status MainWindow::loadSongPaused() {  // MG-525: same material and key as Play, without starting playback
     using transport::TransportOwner;
@@ -439,6 +480,7 @@ void MainWindow::build() {
             o.consentStore = consent_.get();
             o.consentRequest = a.request;
         }
+        applySpendSafety(o, "composer_session");  // MG-833: Provider Studio limits and prices; spend recorded in the song
         auto chain = providerFactory_->build(std::move(o));
         if (!chain) {
             a.unavailable = QString::fromStdString(chain.error().message);

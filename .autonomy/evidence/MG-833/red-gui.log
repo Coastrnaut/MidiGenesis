@@ -1,0 +1,16 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-1/build/windows-msvc
+    Start 627: gui.r6_composer_respects_session_limits
+1/2 Test #627: gui.r6_composer_respects_session_limits ...***Failed    1.83 sec
+
+    Start 628: gui.r6_cost_panel_shows_spend
+2/2 Test #628: gui.r6_cost_panel_shows_spend .............***Failed    1.57 sec
+
+
+0% tests passed, 2 tests failed out of 2
+
+Total Test time (real) =   3.67 sec
+
+The following tests FAILED:
+	627 - gui.r6_composer_respects_session_limits (Failed)
+	628 - gui.r6_cost_panel_shows_spend (Failed)
+Errors while running CTest

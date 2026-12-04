@@ -120,6 +120,13 @@ mg::ai::BudgetLimits budgetLimitsFor(const StudioProviderPrefs& p) {
     return l;
 }
 
+mg::ai::BudgetLimits studioChainLimits(const StudioProviderPrefs& p, const std::optional<mg::ai::BudgetLimits>& derived) {
+    mg::ai::BudgetLimits l = budgetLimitsFor(p);
+    if (derived) l = mg::ai::stricterLimits(l, *derived);
+    l.maxRateLimitRetries = 0;  // a request that left the computer is never sent again by itself (MG-585)
+    return l;
+}
+
 QString worstCaseCostText(const StudioProviderPrefs& p, const QString& model, int maxOutputTokens) {
     mg::ai::CostEstimate c;
     if (model.trimmed().isEmpty()) c.reason = "no model selected";

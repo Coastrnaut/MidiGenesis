@@ -372,6 +372,15 @@ foreach(_r6 IN ITEMS cancel_is_per_request role_late_answer_kept)
     set_tests_properties(core.r6_${_r6} PROPERTIES PASS_REGULAR_EXPRESSION "r6_${_r6}_check: OK" TIMEOUT 120)
 endforeach()
 
+# MG-833 (R6-257, RP-178 F5-06): every role request is recorded in the song's provider ledger before it is sent (with the
+# calling role); a save failure before sending sends nothing; an unrecorded answer is uncertain after recovery. Scripted
+# providers only (tests/r6/spend_safety), Qt-free, every preset, no network, 0 USD.
+mg_test_program(mg_core_tests r6_role_request_journalled_check r6/spend_safety/role_request_journalled_check.cpp)
+target_link_libraries(r6_role_request_journalled_check PRIVATE mg_core)
+mg_apply_flags(r6_role_request_journalled_check)
+add_test(NAME core.r6_role_request_journalled COMMAND mg_core_tests r6_role_request_journalled_check)
+set_tests_properties(core.r6_role_request_journalled PROPERTIES PASS_REGULAR_EXPRESSION "r6_role_request_journalled_check: OK" TIMEOUT 120)
+
 # MG-834 (R6-258, RP-178 F5-08): each composer-session proposal names its author (provider only when the proposal's
 # content came from the provider's answer; offline engine; person) and the approval records it. Scripted mock provider,
 # in-memory workspace, Qt-free, every preset, no network, 0 USD.
