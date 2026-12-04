@@ -27,6 +27,23 @@ inline constexpr std::size_t kBaselineMetricCount = 39;
 enum class MetricKind { Descriptor, Conformance, Guard };
 std::string kindName(MetricKind k);
 
+// MG-646 (R6-006): per-metric validity record. Evidence status is `checked` only for a check stated in docs/lab/paper
+// (the reference must cite it), `literature-only` for a cited literature backing (unused so far), otherwise
+// `unchecked`. Every card reads "diagnostic, not quality". This is the only metric validity metadata layer: later
+// features (R6-138 relation declarations, R6-147 documentation cards) add fields here instead of a separate table.
+enum class EvidenceStatus { Checked, LiteratureOnly, Unchecked };
+std::string evidenceStatusName(EvidenceStatus s);  // "checked" | "literature-only" | "unchecked"
+inline constexpr const char* kMetricInterpretation = "diagnostic, not quality";
+inline constexpr const char* kMetricCheckCitation = "docs/lab/paper/";  // a cited check names a docs/lab/paper document
+
+struct MetricCard {
+    std::string construct;     // the property the metric estimates (from the registry's own direction statement)
+    EvidenceStatus status = EvidenceStatus::Unchecked;
+    std::string reference;     // where the status is backed; checked/literature-only must cite docs/lab/paper/
+    std::string failureModes;  // known failure modes ("none recorded (no validity check)" when nothing is stated)
+    std::string interpretation;  // always kMetricInterpretation
+};
+
 struct MetricSpec {
     std::string id;
     MetricCategory category = MetricCategory::Melody;
@@ -45,7 +62,12 @@ struct MetricSpec {
     std::string overlap;       // "independent" | "shared-input: ids" | "high-overlap: ids"
     std::string fixture;       // reference fixtures exercising the metric
     std::string source;        // MG-275: research register ids and/or "original" statement (assigned per family)
+    MetricCard card;           // MG-646: validity record (filled for every registered metric)
 };
+
+// MG-646: one message per card defect ("<id>: card missing construct", "<id>: card bad interpretation",
+// "<id>: card checked without a cited docs/lab/paper check", ...); empty when the card is complete.
+std::vector<std::string> metricCardProblems(const MetricSpec& s);
 
 const std::vector<MetricSpec>& metricRegistry();  // baseline (catalog order) first, then later families
 std::size_t metricCount();                         // number of unique registered IDs
