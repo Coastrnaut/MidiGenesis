@@ -57,7 +57,7 @@ implementation it guards. Existing suites named as prefixes only stay green (`co
 - [X] T020 Core-release build and tests: skipped in the slot (lead override B6, the gate builds and tests the Qt-free core); report "skipped (B6, gate covers)"
 - [X] T021 Write .autonomy/evidence/MG-834/drafts-provenance.md (commands, exit codes, log sha256, revision) with the test logs beside it
 - [X] T022 Checklist count: `grep -c "\- \[ \]" specs/834-mg-834-drafts-and-provenance-promote-merges-approvals-n/checklists/*.md` prints 0 for every file
-- [ ] T023 Final report (P9) to the lead
+- [X] T023 Final report (P9) to the lead
 
 ## Dependencies
 
