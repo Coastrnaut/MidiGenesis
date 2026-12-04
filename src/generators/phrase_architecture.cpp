@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <cstdlib>
 #include <map>
+#include <optional>
 #include <set>
 
 #include "midigenesis/generators/motif_transforms.h"
@@ -524,6 +525,26 @@ void registerPhraseArchitectureStrategies(GeneratorRegistry& r) {
                             auto part = realize(plan.value(), in, b, rng, snap ? &frozen : nullptr, snap ? &theme : nullptr);
                             if (!part) return part.error();
                             out.insert(out.end(), part.value().begin(), part.value().end());
+                        }
+                        // MG-673 (R6-013) position-in-form cue: at each declared cadence point inside the span, the last
+                        // note starting in the cadence chord lands on the nearest register pitch with a target pitch
+                        // class and is held to the chord end (no cue: unchanged).
+                        if (!in.form.cadences.empty()) {
+                            const auto cands = scalePitches(in);
+                            for (const auto& cue : in.form.cadences) {
+                                Note* last = nullptr;
+                                for (auto& n : out)
+                                    if (n.start >= cue.start && n.start < cue.end && (!last || n.start > last->start || (n.start == last->start && n.pitch > last->pitch))) last = &n;
+                                if (!last || cue.targets.empty()) continue;
+                                std::optional<int> best;
+                                for (int q : cands) {
+                                    if (std::find(cue.targets.begin(), cue.targets.end(), theory::pc(q)) == cue.targets.end()) continue;
+                                    if (q != last->pitch && std::any_of(out.begin(), out.end(), [&](const Note& o) { return &o != last && o.start == last->start && o.pitch == q; })) continue;
+                                    if (!best || std::abs(q - last->pitch) < std::abs(*best - last->pitch)) best = q;
+                                }
+                                if (best) last->pitch = *best;
+                                if (last->end() < cue.end) last->duration = cue.end - last->start;
+                            }
                         }
                         // MG-621: statements were shifted in realize (per material, or per statement in the sentence
                         // design); the note snap handles the free notes.

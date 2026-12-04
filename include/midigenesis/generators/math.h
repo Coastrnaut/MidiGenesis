@@ -3,6 +3,7 @@
 #include <cstdint>
 #include <functional>
 #include <map>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -34,7 +35,23 @@ struct StrategyInfo {
     SeedPolicy seedPolicy = SeedPolicy::Open;  // MG-253 (declared after registration, see declareSeedPolicy)
     std::string seedPolicyReason;              // required when seedPolicy != Open
 };
+// MG-673 (R6-013) position-in-form cue: where an engine run plays in the form. The MGL compiler fills it for every
+// ENGINE cell; elsewhere it stays empty. Only the narrative-energy (ne_*) and phrase-architecture (phrase_*) engines
+// read it; every other engine ignores it, so its output is unchanged.
+struct CadenceCue {
+    Tick start = 0, end = 0;   // the cadence chord span (score ticks)
+    std::string type;          // authentic | half | plagal | deceptive
+    int root = 0;              // pitch class of the cadence chord's root
+    std::vector<int> targets;  // pitch classes the melody arrival should land on
+};
+struct FormCue {
+    int sectionIndex = -1;  // 0-based index of the section in the form; -1 when unknown
+    int sectionCount = 0;
+    std::optional<double> tension;  // declared section TENSION (0..1, 0.5 neutral)
+    std::vector<CadenceCue> cadences;  // declared cadence points inside the run's span
+};
 struct StrategyInput {
+    FormCue form;  // MG-673: empty unless the MGL compiler runs the engine
     Context ctx;
     TrackRole role = TrackRole::Lead;
     int startBar = 0;

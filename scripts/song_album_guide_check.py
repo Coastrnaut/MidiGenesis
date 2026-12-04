@@ -48,8 +48,10 @@ GEN_END = "<!-- mg640:generated:end -->"
 STEP_SECTIONS = ("One song", "An album")
 PENDING_SECTION = "Not yet available"
 # MG-642 (real song production check) passed on 2026-12-03; the Budget section cites its record (RP-178 F8-02), so it is
-# no longer a pending id.
-PENDING_IDS = ("MG-633", "MG-636", "MG-637", "MG-638", "MG-641")
+# no longer a pending id. MG-636, MG-637, MG-638 and MG-641 passed and are described in the stages where they apply
+# (RP-178 F8-08). MG-633 passed as a core-only feature that no command runs yet: the guide describes it under
+# 'Not yet available' without naming the id, and the id stays guarded so no stage advertises it as runnable.
+PENDING_IDS = ("MG-633",)
 POLICY_PHRASES = ("nothing connects", "consent", "reserve", "never silent", "never resent automatically",
                   "never switches", "guards", "blind", "both orders", "spend cap", "approve", "locked", "stale",
                   "draft", "every reason", "cannot be saved, nothing is sent",

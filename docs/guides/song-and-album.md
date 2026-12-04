@@ -95,6 +95,7 @@ whose `warnings=` count does not include the lint warnings. A directive that can
 $ midigenesis mgl validate samples/morning_canon.mgl --lint
 ...
 lint samples/morning_canon.mgl errors=... warnings=...
+ok samples/morning_canon.mgl warnings=0 notes=0
 ```
 
 Over MCP the same lint is `mgl.lint`.
@@ -167,7 +168,7 @@ Narrow the choice to two versions, then listen blind:
    `midigenesis listen package --variants VARIANTS.json --out out/listen/song1 --key out/listen-keys/song1.json`
    and keep the key away from the listening folder.
 3. Fill the sheet and rank with `midigenesis listen rank --key out/listen-keys/song1.json --sheet out/listen/song1/sheet.csv --text`
-   ([listening loop](listening-loop.md)). This is the only quality judgement in the chapter.
+   ([listening loop](../lab/owner/listening-loop.md)). This is the only quality judgement in the chapter.
 
 ### S8 Export
 
@@ -257,9 +258,8 @@ numbers come from.
 
 ## Not yet available
 
-MG-633 provider batch campaigns (S3 variants for several briefs with a provider in one budgeted, resumable run) are
-in the core and tested with test providers only; no command or studio action runs them yet. The engine fallback per
-section, the no-effect directive warnings and the register planner described in S1.5, S3 and S4 are available.
+Provider batch campaigns (S3 variants for several briefs with a provider in one budgeted, resumable run) are in the
+core and tested with test providers only; no command or studio action runs them yet.
 
 Two prompt-kit requests exist in the core but no command runs them yet: the album bible and track list requests
 (write the bible yourself, or with Claude Code, and save it with `midigenesis_ws album set`), and the critic's MGL
@@ -313,7 +313,7 @@ Every MCP tool, metric and preset this chapter names, with its entry in the live
 
 - [Quickstart](quickstart.md), [AI composer guide](ai-composer.md), [MGL guide](../mgl/README.md),
   [MCP protocol](../mcp/protocol.md), [workspace command line](workspace-cli.md),
-  [pairwise judge](pairwise-judge.md), [listening loop](listening-loop.md), [prompt aliases](prompt-aliases.md),
+  [pairwise judge](pairwise-judge.md), [listening loop](../lab/owner/listening-loop.md), [prompt aliases](prompt-aliases.md),
   [genre profiles](genre-profiles.md).
 - Research: `docs/lab/production-strategy.md` and `docs/lab/engineering-plan.md`.
 - Specification: `specs/640-mg-640-song-and-album-guide/`.
