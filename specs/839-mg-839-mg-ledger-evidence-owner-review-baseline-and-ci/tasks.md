@@ -46,7 +46,7 @@ governance.baseline_negative).
 ## Phase 6: Polish and evidence
 
 - [ ] T018 Portability scan of the new files (no windows.h/objbase.h/comdef.h, no cmd/powershell) recorded in parity.md
-- [ ] T019 Update docs that name the deleted ci_evidence.py command (grep; guides only, no docs/lab/paper) and the scripts inventory note if a check reads it
+- [ ] T019 Update docs that name the deleted ci_evidence.py command (grep; engineering-owned docs and guides only: never docs/lab/paper or research-owned docs/lab pages such as docs/lab/process)
 - [ ] T020 Record the CTest name list after (`ctest -N`), diff against T001 (only added name governance.r6_ledger_cpp_evidence_diff) in parity.md
 - [ ] T021 Test-count check: `ctest --preset windows-msvc-release -N -R "^(governance\.owner_review|governance\.baseline_integrity|governance\.baseline_report|governance\.ci_evidence|governance\.r6_ledger_cpp_evidence_diff)"` reports Total Tests: 5
 - [ ] T022 Merge main (commit at once), Release build, run the named tests and the full Release ctest (-j 8, below normal); core-release skipped (B6, gate covers)
