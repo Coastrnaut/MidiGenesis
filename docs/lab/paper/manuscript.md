@@ -790,6 +790,7 @@ identified and read are in Appendix J.3.
 - Dorien Herremans and Kenneth Sörensen (2013). Composing fifth species counterpoint music with a variable neighborhood search algorithm. Expert Systems with Applications 40(16):6427-6437. doi:10.1016/j.eswa.2013.05.071.
 - Jie Huang, Xinyun Chen, Swaroop Mishra, Huaixiu Steven Zheng, Adams Wei Yu, Xinying Song, et al. (2024). Large Language Models Cannot Self-Correct Reasoning Yet. ICLR 2024. arXiv:2310.01798.
 - Paul Hudak (2012). The Haskell School of Music: From Signals to Symphonies. Version 2.4 (author draft, 22 February 2012), Yale University. https://www.cs.yale.edu/homes/hudak/Papers/HSoM.pdf.
+- Youssef Hamdi Zafan Ibrahim, Muhammad Ikram and Mohammed Khalaf Salama (2026). The Illusion of Local Privacy: Confidentiality Boundary Failures in Consumer LLM Serving Systems. arXiv preprint. doi:10.48550/arxiv.2609.18526; arXiv:2609.18526. **Preprint.**
 - Natasha Jaques, Shixiang Gu, Dzmitry Bahdanau, Jose Miguel Hernandez-Lobato, Richard E. Turner and Douglas Eck (2017). Sequence Tutor: Conservative Fine-Tuning of Sequence Generation Models with KL-control. ICML 2017, PMLR 70. arXiv:1611.02796.
 - Sayash Kapoor, Benedikt Stroebl, Zachary S. Siegel, Nitya Nadgir and Arvind Narayanan (2025). AI Agents That Matter. Transactions on Machine Learning Research. arXiv:2407.01502.
 - Karystinaios (2025). WeaveMuse: An Open Agentic System for Multimodal Music Understanding and Generation. ISMIR 2025 / LLM4MA. arXiv:2509.11183v1. **Preprint.**
@@ -949,7 +950,8 @@ adherence mostly come from trained models. A checked or verifier-trained LLM is 
 realiser, and the two have never been compared.
 
 **C.3 Provider layer.** One reason per mechanism. Local processing sends no data to a remote operator (Kleppmann et
-al. 2019). Free text sent to an LLM can carry inferable personal information (Staab et al. 2024). Default-deny
+al. 2019); a local model server may still keep its own plaintext
+prompt log (Ibrahim et al. 2026). Free text sent to an LLM can carry inferable personal information (Staab et al. 2024). Default-deny
 destinations block exfiltration paths that LLM-integrated applications otherwise expose, provided the allowed hosts do
 not relay or redirect (Greshake et al. 2023). LLM call costs are not reliably bounded by the model itself, so the
 caller must cap spend before dispatch (Kapoor et al. 2025). After an uncertain failure the caller cannot know whether
@@ -1271,7 +1273,9 @@ user-entered prices and a normalised stop reason, but no latency (`AuditRecord` 
 `AttemptRecord` in `include/midigenesis/ai/budget.h`); the app kept only the last exchange's elapsed time, and only
 the developer wire log of the real-provider validation tool (`tests/tools/real_validation.cpp`) recorded each call's
 wall time and the provider's stop reason. By default the audit stores hashes, identities, counts and outcomes, not
-prompt or reply text; redacted text is kept only with opt-in transcripts. With transcripts, `ReplayProvider`
+prompt or reply text; redacted text is kept only with opt-in transcripts. This covers MidiGenesis's own records only; with the local Qwen arm, LM Studio may
+keep its own plaintext prompt log (sensitive-data logging was on in the default configuration of the one installation
+measured, LM Studio 0.4.21 on Linux; Ibrahim et al. 2026). With transcripts, `ReplayProvider`
 (`src/ai/audit.cpp`) feeds the recorded answers back offline and stops with `replay.diverged` when a request's hash
 differs from the recorded one (commit 29120a86, before the pin). Capability checks use the capabilities each
 provider declares and the per-model parameters from the provider's model list and a documented capability table

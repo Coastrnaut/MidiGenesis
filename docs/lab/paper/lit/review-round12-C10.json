@@ -1,0 +1,166 @@
+{
+ "reviewer": "independent-review-round12-C10",
+ "date": "2026-12-04",
+ "scope": "Independent second review of the three C10 contrary entries merged from redteam-RP-147-openalex-2026-12-04 with review_status 'awaiting re-review': The Illusion of Local Privacy (arXiv 2609.18526, counted under C10-R4), AgentDoxx (arXiv 2610.05586, C10-R2), Tracking Conversations (arXiv 2604.27438, C10-R1), plus the redteam_response items RT1-10, RT2-11, RT3-11 and RT4-12 and two proposed manuscript qualifiers (Appendix C.3, Appendix E.4). No other C10 entry is re-reviewed.",
+ "method": "Read C10.json claim, revised_claim and R1-R4 text and revised_text before the entries. Identity: OpenAlex works/W7213530856, W7220688404, W7159593765 and (for RT3-11) W7133528082 through the shared bearer-key client (4 requests, select=id,doi,title,publication_year,authorships[,primary_location,ids,type]). Cached PDFs in docs/lab/pdf/c10-redteam/ hashed with sha256sum; all three equal to cache_sha256, so not re-fetched. Text from pdftotext (layout and raw), pages split on form feeds to check page locators. Read in full: Illusion of Local Privacy (main text, Appendices A-B, Tables 10-13); AgentDoxx pp. 1-9 (main text, Table 2, limitations, ethics); Tracking Conversations pp. 1-7 (main text, Table 1, Sec 4-5). Container sandbox escape (2603.02277) abstract and threat model and Exposed by Design (2608.00150) transport scope read for RT3-11 and RT1-10. Verdicts, directness and counting are my own.",
+ "full_text": [
+  {
+   "work_key": "doi:10.48550/arxiv.2609.18526",
+   "cache_file": "docs/lab/pdf/c10-redteam/2609.18526.pdf",
+   "sha256": "31c4909142422035883b3e73157b02e3a589b7ace2c70a3f9bd9a0a6c266f206",
+   "version_read": "arXiv v3 (29 Oct 2026)",
+   "pages": 21,
+   "read": "in full"
+  },
+  {
+   "work_key": "doi:10.48550/arxiv.2610.05586",
+   "cache_file": "docs/lab/pdf/c10-redteam/2610.05586.pdf",
+   "sha256": "39360a361b02f21119703b80fec55acd48164f3701be1168dfcc7e143202cdfe",
+   "version_read": "arXiv v1 (4 Oct 2026)",
+   "pages": 18,
+   "read": "main text, limitations and ethics in full (pp. 1-9)"
+  },
+  {
+   "work_key": "doi:10.48550/arxiv.2604.27438",
+   "cache_file": "docs/lab/pdf/c10-redteam/2604.27438.pdf",
+   "sha256": "a00a3c23bc9090706b73cbe8e467088c6749ea692f61e70b22b30db1cf7e5a08",
+   "version_read": "arXiv v2 (13 May 2026)",
+   "pages": 10,
+   "read": "main text in full"
+  }
+ ],
+ "contrary_reviews": [
+  {
+   "reason": "C10-R4",
+   "work_key": "doi:10.48550/arxiv.2609.18526",
+   "identity": "openalex verified 2026-12-04: W7213530856 (title, 2026, DOI 10.48550/arxiv.2609.18526, three authors equal; OpenAlex spells the first author 'Youssef Hamdi Zafaan Ibrahim', the PDF 'Zafan'; PDF spelling kept)",
+   "sha256": "match (31c49091...)",
+   "locator_checked": "yes, with additions (Sec 4.3 pp. 11-12 and Table 9 p. 13 correct; added Sec 3.5 p. 6, Sec 4.2.1/Table 5 p. 8, Appendix A.1 Tables 10-11 p. 18)",
+   "verdict": "partial",
+   "accurate": "partial (fixed)",
+   "directness": "direct (agree: measured local LLM serving stores; for MidiGenesis it narrows the scope of the transcript control rather than opposing its mechanism)",
+   "counted_contrary": "yes (under R4; agree it is not an R1 contrary)",
+   "lm_studio_specifics": {
+    "a_version_and_os": "LM Studio 0.4.21 (Build 2) and Ollama 0.20.5 (Table 11, p. 18) on a bare-metal Ubuntu Linux 24.04.4 LTS workstation, kernel 7.0.0-29 (Table 10, p. 18; Appendix A.1: 'use the same machine for the model-file, runtime-memory, wrapper-application, and serving-interface measurements'). Sec 3.5 mentions WSL2 only for GPU repeats. No Windows or macOS build was tested.",
+    "b_default_and_location": "Sec 4.3 p. 11: 'Under the evaluated LM Studio default configuration, UUID-tagged prompt plaintext is recovered from a wrapper-managed plaintext log. Inspection of the configuration identifies logSensitiveData as enabled in the tested installation.' Fig. 1: 'LM Studio default logs prompts (off: none)'. The setting lives in http-server-config.json (p. 12: 'We then disable logSensitiveData through http-server-config.json and restart the application'). The log file path is not given; only 'wrapper-managed plaintext log'. The paper does not claim the setting is the default in other versions or on other OSes.",
+    "c_persistence": "p. 11-12: 'Canary-tagged prompts from earlier experimental sessions remain recoverable from these files days after the originating inference requests have completed.' No exact duration; after disabling the setting and restarting, 'no prompt-canary matches in the wrapper-managed persistent artifacts examined'.",
+    "d_outbound": "Agree with the first reader, with a precision. Ollama: 205 sessions in an isolated network namespace, 'We observe no external connection attempts attributable to the inference sessions' (p. 12). LM Studio: 'The corresponding LM Studio experiment likewise produces no observed outbound prompt transmission under the tested configuration' (p. 12; run count not reported). Analysis: 'We observe no outbound connections during the monitored inference sessions.' Loopback wrapper-to-runtime traffic was excluded from the count (Appendix A.1)."
+   },
+   "issues": [
+    "Finding and limitations omitted the tested versions (LM Studio 0.4.21 Build 2, Ollama 0.20.5) and that the persistence duration is only 'days' with no log path.",
+    "Finding attributed the 3/3 and 11/12 memory residue loosely; it was measured in the llama.cpp server process, not in LM Studio or Ollama.",
+    "'No outbound prompt transmission ... from the monitored Ollama (205 sessions) or LM Studio runs' merged two differently worded results; the LM Studio run count is not reported.",
+    "Limitations 'two independent' was ambiguous (two authors list 'Independent Researcher')."
+   ],
+   "fixes": [
+    "locator: added Sec 3.5, Sec 4.2.1/Table 5 and Appendix A.1 Tables 10-11.",
+    "finding: versions, OS, http-server-config.json, 'days' with no exact duration or path, separated Ollama and LM Studio network results, residue attributed to the llama.cpp server.",
+    "limitations: versions, Linux only, 'enabled in the tested installation' not a general default, duration only 'days'.",
+    "verification.openalex_note added (Zafaan vs Zafan).",
+    "review_status -> re-reviewed 2026-12-04: partial (fixed)."
+   ],
+   "notes": "Quote 'Local execution is therefore one condition in this trust model, rather than its endpoint.' verified verbatim (p. 2). 200/200 slot restore (requires --slot-save-path and two valid API keys), AUC 1.000 loopback and WAN (Table 9), 32,723 Ollama and 1,221 llama.cpp endpoints (4 July 2026 snapshot) verified. Relevance to MidiGenesis: the logged setting belongs to LM Studio's HTTP server config, which is the interface the local Qwen arm uses."
+  },
+  {
+   "reason": "C10-R2",
+   "work_key": "doi:10.48550/arxiv.2610.05586",
+   "identity": "openalex verified 2026-12-04: W7220688404 (title, 2026, DOI 10.48550/arxiv.2610.05586, two authors equal)",
+   "sha256": "match (39360a36...)",
+   "locator_checked": "partly wrong: Sec 4.3.1 runs pp. 7-8 and the 35.1% span-redaction, 34.2% noise and 21.6% privacy-prompt results are on p. 8 (Sec 4.3.2), not p. 7",
+   "verdict": "partial",
+   "accurate": "partial (fixed)",
+   "directness": "direct (agree: LLM agents on free text; magnitude does not transfer to MidiGenesis plan payloads, as the limitations say)",
+   "counted_contrary": "yes (strengthens the clause R2 already concedes; no wording change to R2)",
+   "issues": [
+    "Locator gave p. 7 for results printed on p. 8 and omitted Sec 4.3.2.",
+    "The 85.3% is of a stratified sample of 143 transcripts that at least one configuration had already re-identified (p. 2, p. 7), and 'at least one attacker' spans 12 configurations including a no-search one; the entry and RT2-11 said 'at least one search-enabled agent' / 'the stratified sample' without the denominator.",
+    "'redacting identifying spans' omitted that the spans were predicted by an attack-informed fine-tuned Qwen-2.5-7B span model (2.64% of characters)."
+   ],
+   "fixes": [
+    "locator: Sec 4.2 (pp. 6-7), Sec 4.3/Table 2 (p. 7), Sec 4.3.1 (pp. 7-8), Sec 4.3.2 (p. 8).",
+    "finding: 47.0-48.3% of 822, 143-transcript denominator, 12 attacker configurations, predicted spans, 37% of abstaining pairs retrieved the name.",
+    "RT2-11 answer reworded accordingly.",
+    "review_status -> re-reviewed 2026-12-04: partial (fixed)."
+   ],
+   "notes": "Quote 'entity masking leaves at least one attacker successful on 85.3% of a stratified sample' verbatim (abstract). Direct-intent threat model (explicit instruction) and synthetic transcripts of r/IAmA self-disclosers (not a population estimate, p. 9) confirmed."
+  },
+  {
+   "reason": "C10-R1",
+   "work_key": "doi:10.48550/arxiv.2604.27438",
+   "identity": "openalex verified 2026-12-04: W7159593765 (title, 2026, DOI 10.48550/arxiv.2604.27438, four authors equal)",
+   "sha256": "match (a00a3c23...)",
+   "locator_checked": "yes (Abstract p. 1; Sec 3 and Table 1 pp. 2-3; Sec 4.1-4.3 pp. 4-6; Sec 4.4 p. 6; Sec 5.2 pp. 6-7)",
+   "verdict": "accurate",
+   "accurate": "yes",
+   "directness": "direct by the C10 rule (LLM applications); the bearing is only the declared-vs-observed verification gap, as the entry states",
+   "counted_contrary": "yes (R1 instance of the conceded Kollnig-type gap; not an R4 contrary)",
+   "issues": [
+    "No number is wrong (17/20, 178 pairs, 47 owners, 3 plaintext to Clarity, 15 chat URL/ID, Intercom email and name on page load for Claude and Mistral, 13 pairs and no identity/content exposure in private chats, eight policies not naming observed third parties, three omitting Clarity). Limitations did not say private chats were tested only on the 7 chatbots offering a private mode."
+   ],
+   "fixes": [
+    "limitations: prompt named and the 7-chatbot private-mode subset added.",
+    "review_status -> re-reviewed 2026-12-04: accurate."
+   ],
+   "notes": "Quote '17 of 20 chatbots share information with at least one third party' verbatim (abstract)."
+  }
+ ],
+ "redteam_responses": [
+  {
+   "id": "RT1-10",
+   "verdict": "partial (fixed)",
+   "issue": "'Illusion of Local Privacy observed no outbound prompt transmission from LM Studio or Ollama (supports the offline path)': the offline generation path uses no model server; the result bears on the loopback local Qwen arm. Exposed by Design's stdio claim verified (p. 2: stdio servers 'are unreachable from remote networks'; HTTP-only scope).",
+   "fix": "answer reworded (local servers, one tested Linux installation each, bears on the local Qwen arm); action status updated."
+  },
+  {
+   "id": "RT2-11",
+   "verdict": "partial (fixed)",
+   "issue": "'at least one search-enabled agent' and 'span redaction' imprecise (see AgentDoxx).",
+   "fix": "answer reworded; action status updated."
+  },
+  {
+   "id": "RT3-11",
+   "verdict": "accurate",
+   "issue": "none: OpenAlex W7133528082 = Quantifying Frontier LLM Capabilities for Container Sandbox Escape (2026, DOI 10.48550/arxiv.2603.02277); threat model is an agent 'with shell access inside a container' and root privileges within it; EchoLeak W7106483558 / doi:10.1609/aaaiss.v7i1.36899 is already a counted C10-R3 contrary. The v3 PDF states ICML 2026 (PMLR 306); not cited here, so no change.",
+   "fix": "none"
+  },
+  {
+   "id": "RT4-12",
+   "verdict": "partial (fixed)",
+   "issue": "'the tested LM Studio default' without version/OS; proposed revised_text qualifier generalised the default.",
+   "fix": "answer and proposed qualifier now say 'in the one tested installation, LM Studio 0.4.21 on Linux, the default configuration kept prompts in a plaintext log'; action status updated."
+  }
+ ],
+ "manuscript_check": {
+  "qualifier_1": {
+   "location": "manuscript.md Appendix C.3 (line ~951-952), after 'Local processing sends no data to a remote operator (Kleppmann et al. 2019)'",
+   "proposed": "; a local model server may still keep its own plaintext prompt log (Ibrahim et al. 2026)",
+   "verdict": "accurate as proposed ('may' matches a configuration-dependent result)",
+   "final_text": "Local processing sends no data to a remote operator (Kleppmann et al. 2019); a local model server may still keep its own plaintext prompt log (Ibrahim et al. 2026)."
+  },
+  "qualifier_2": {
+   "location": "manuscript.md Appendix E.4 (line ~1274), after 'redacted text is kept only with opt-in transcripts.'",
+   "proposed": "This covers MidiGenesis's own records; with the local Qwen arm, LM Studio may keep its own prompt log (on by default in one measured installation; Ibrahim et al. 2026).",
+   "verdict": "partial: correct in substance, but the paper reports logSensitiveData 'enabled in the tested installation' of one version on Linux, not a general default; add version, OS and 'plaintext'",
+   "final_text": "This covers MidiGenesis's own records only; with the local Qwen arm, LM Studio may keep its own plaintext prompt log (sensitive-data logging was on in the default configuration of the one installation measured, LM Studio 0.4.21 on Linux; Ibrahim et al. 2026)."
+  },
+  "proposed_reference": "- Youssef Hamdi Zafan Ibrahim, Muhammad Ikram and Mohammed Khalaf Salama (2026). The Illusion of Local Privacy: Confidentiality Boundary Failures in Consumer LLM Serving Systems. arXiv preprint. doi:10.48550/arxiv.2609.18526; arXiv:2609.18526. **Preprint.**",
+  "reference_placement": "alphabetical under I in the reference list; cited as Ibrahim et al. 2026 (surname as printed; OpenAlex spells the given name Zafaan)",
+  "not_checked": "Whether the owner's Windows LM Studio build has logSensitiveData on was not checked (research leaves LM Studio alone); the manuscript should not claim it."
+ },
+ "totals": {
+  "contrary_entries_reviewed": 3,
+  "accurate": 1,
+  "partial_fixed": 2,
+  "inaccurate": 0,
+  "counted_contrary": 3,
+  "identities_verified": 3,
+  "identity_mismatches": 0,
+  "identity_spelling_notes": 1,
+  "sha256_matches": 3,
+  "factual_errors_fixed": 2,
+  "locator_fixes": 2,
+  "redteam_items_reviewed": 4,
+  "redteam_items_fixed": 3,
+  "openalex_requests": 4
+ }
+}
