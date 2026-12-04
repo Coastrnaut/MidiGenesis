@@ -185,6 +185,20 @@ if(MIDIGENESIS_BUILD_QT)
         target_link_libraries(${n} PRIVATE mg_gui Qt6::Widgets Qt6::Network)
         target_compile_definitions(${n} PRIVATE MG_SAMPLE_EXTENSION="$<TARGET_FILE:sample_extension>")
     endforeach()
+    # MG-828 (R6-252), RP-178 F1-01/F1-02: the real studio connection flow with scripted local detection and a scripted
+    # MOCK Claude model list (nothing contacted). One program outside the test_*.cpp glob, one ctest per QTest slot.
+    mg_test_program(mg_studio_tests r6_connect_flow gui/r6_connect_flow.cpp)
+    target_link_libraries(r6_connect_flow PRIVATE mg_core mg_gui Qt6::Test Qt6::Core Qt6::Widgets Qt6::Network)
+    target_compile_definitions(r6_connect_flow PRIVATE MG_FIXTURE_DIR="${MG_FIXTURE_DIR}" MG_ARTIFACT_DIR="${CMAKE_BINARY_DIR}/artifacts")
+    set_target_properties(r6_connect_flow PROPERTIES AUTOMOC ON)
+    mg_apply_flags(r6_connect_flow)
+    foreach(_mg828 "local_not_ready_explained;localNotReadyExplained" "cancel_restores_offer;cancelRestoresOffer")
+        list(GET _mg828 0 _mg828_name)
+        list(GET _mg828 1 _mg828_slot)
+        add_test(NAME gui.r6_connect_${_mg828_name} COMMAND mg_studio_tests r6_connect_flow ${_mg828_slot})
+        set_tests_properties(gui.r6_connect_${_mg828_name} PROPERTIES RUN_SERIAL TRUE TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
     # MG-530/MG-537: these suites turn accessibility on through the platform accessibility object (as Qt's own
     # accessibility tests do); QAccessible::setActive(true) does not make QAccessible::isActive() true in Qt 6.8.
     # Qt 6.8 defines Qt6::GuiPrivate with Qt6::Gui; newer Qt (6.11) ships it as a separate package.

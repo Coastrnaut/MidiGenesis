@@ -114,6 +114,13 @@ target_link_libraries(gate_reasons_check PRIVATE mg_core)
 mg_apply_flags(gate_reasons_check)
 add_test(NAME core.gate_reasons COMMAND mg_core_tests gate_reasons_check)
 set_tests_properties(core.gate_reasons PROPERTIES PASS_REGULAR_EXPRESSION "gate_reasons_check: OK")
+# MG-828 (R6-252): Qt-free online-offer withdraw (a cancelled connection journey restores the recorded mode, choice and
+# provider without an announcement; refused after connect/fallback and for an inconsistent snapshot; every preset).
+mg_test_program(mg_core_tests r6_online_offer_withdraw_check core_standalone/r6_online_offer_withdraw_check.cpp)
+target_link_libraries(r6_online_offer_withdraw_check PRIVATE mg_core)
+mg_apply_flags(r6_online_offer_withdraw_check)
+add_test(NAME core.r6_online_offer_withdraw COMMAND mg_core_tests r6_online_offer_withdraw_check)
+set_tests_properties(core.r6_online_offer_withdraw PROPERTIES PASS_REGULAR_EXPRESSION "r6_online_offer_withdraw_check: OK")
 # MG-648 (R6-027): Qt-free export drop report (planted tempo/key/chord-length/duplicate/overlap items, MIDI overlap fix,
 # sidecar, manifest hash, structure check, repeat identity, missing-item detection).
 mg_test_program(mg_core_tests r6_export_drop_report_check core_standalone/r6_export_drop_report_check.cpp)

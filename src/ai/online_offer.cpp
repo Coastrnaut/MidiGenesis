@@ -152,6 +152,13 @@ Status OnlineOfferPolicy::requestSwitch(const ProviderTarget& to, SwitchOrigin o
     return accept(to);
 }
 
+OfferSnapshot OnlineOfferPolicy::snapshot() const { return {mode_, choice_, target_}; }
+
+Status OnlineOfferPolicy::withdraw(const OfferSnapshot& before) {
+    (void)before;
+    return Status::fail("offer.not_accepted", "stub (MG-828 test-first)");
+}
+
 bool OnlineOfferPolicy::mayAutoResend(RequestOutcome o) { return o == RequestOutcome::NotSent; }
 
 std::string OnlineOfferPolicy::stateLine() const {
