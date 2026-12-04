@@ -145,7 +145,9 @@ named-test run and the full Release ctest. Core-release build and tests: skipped
 
 ## Known issues
 
-- None at plan time.
+- LOW (analyze D1): the slot builds and tests Release only; Debug and the Qt-free core-release build/tests run in
+  the lead's gate and CI (owner decisions B6 and 2026-12-04).
+- LOW (analyze F1): the spec says "track identity", the plan and code say track id (`Track::id`); same concept.
 
 ## Project Structure
 
