@@ -3352,7 +3352,7 @@
    "kind": "engineering-support",
    "priority": "P1",
    "acceptance": "docs/lab/eng-support/r5-traceability.md: FR/SC table per feature (test name or 'none') with file:line; untested modules and entry points ranked by risk; >=5 proposed tests with acceptance criteria; audited origin/main commit named",
-   "status": "in_progress",
+   "status": "done",
    "evidence": [],
    "blockers": [],
    "spec": "specs/rp-173-r5-traceability"
