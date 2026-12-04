@@ -209,6 +209,7 @@ Existing suites that must stay green: `mcp.stdio_` (US1 5), `core.songwriter_gui
 
 ## Known issues
 
+- Analyze LOW T1: prose says "catalogue", the file is `tools.catalog.txt` (name kept).
 - Whitespace-only edits inside a tool's strings do not change its digest (layout independence tradeoff).
 - The previous full-text composed prompt hashes cited in `specs/628-.../contracts/ab-protocol.md` stay historical; the
   live pin is over the masked composition.

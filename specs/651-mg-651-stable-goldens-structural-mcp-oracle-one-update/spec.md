@@ -217,7 +217,8 @@ The paper's determinism result rests on byte-exact replay. This feature must not
   classes of it: the front end is the one documented update path, the refresh script forwards to it, and the two
   underlying tool modes stay available only for their own existing tests.
 - **FR-007**: The front end MUST require a non-empty `--reason`, MUST refuse a dirty tree and a stale build (binary
-  older than any tracked file under `src/`, `include/` or any `CMakeLists.txt`), and MUST exit 2 on any refusal with
+  older than any tracked file of its input set: `src/`, `include/` and every `CMakeLists.txt` for every binary, plus
+  test sources under `tests/` for the test program that hosts `regression_tool` and `round5_journeys_check`), and MUST exit 2 on any refusal with
   nothing written.
 - **FR-008**: The front end MUST write a JSON diff report (default `out/goldens-report.json`, `--report PATH`) with
   reason, revision, classes run, and per changed file the old and new SHA-256, changed line count and changed tool
