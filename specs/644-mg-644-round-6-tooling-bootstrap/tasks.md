@@ -52,7 +52,7 @@
 - [x] T021 Run `ctest --preset windows-msvc-release -R "^(governance|docs)\." -j 8` (100% pass) into .autonomy/evidence/MG-644/governance-docs-ctest.log; core-release skipped (research-only kind, B6: the gate covers it)
 - [x] T022 Simulated extend on a ledger copy (643 -> 827, validate, round6 and round5 audits on the copy) into .autonomy/evidence/MG-644/simulated-extend.log; owner review of the copy into .autonomy/evidence/MG-644/owner-review.md; live `round6_migration_check.py check` into .autonomy/evidence/MG-644/round6-migration.log
 - [x] T023 Write .autonomy/evidence/MG-644/evidence.md (command, exit code, log sha256, revision for each log)
-- [ ] T024 Confirm `grep -c "\- \[ \]" specs/644-mg-644-round-6-tooling-bootstrap/checklists/*.md` prints 0 for each file; merge main, commit; final report (P9)
+- [x] T024 Confirm `grep -c "\- \[ \]" specs/644-mg-644-round-6-tooling-bootstrap/checklists/*.md` prints 0 for each file; merge main, commit; final report (P9)
 
 ## Dependencies
 
