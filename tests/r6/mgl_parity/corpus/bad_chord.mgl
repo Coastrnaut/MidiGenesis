@@ -1,0 +1,5 @@
+MGL 1
+KEY A_MINOR
+SECTION A 4 BARS
+HARMONY main { Am | Fmaj13#11b9 | Hm | G }
+TRACK B { ENGINE bass_octave; ROLE BASS }

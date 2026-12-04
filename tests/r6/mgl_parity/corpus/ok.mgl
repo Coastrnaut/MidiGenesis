@@ -1,0 +1,6 @@
+MGL 1
+KEY A_MINOR
+TEMPO 100
+SECTION A 4 BARS
+HARMONY main { Am | F | C | G }
+TRACK BASS { ENGINE bass_octave; ROLE BASS }

@@ -28,3 +28,4 @@ tests/fixtures/r6_decompile_overlap/** -text
 # MG-659 (R6-004) frozen main fixture set: hashes in manifest.json are taken over the exact LF bytes
 tests/fixtures/r6/main/** -text
 tests/fixtures/r6/manifest.json -text
+tests/r6/mgl_parity/corpus/** -text
