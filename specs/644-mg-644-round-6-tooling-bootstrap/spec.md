@@ -19,6 +19,14 @@ Round 5: it makes Round 6 the active plan, keeps the Round 5 plan byte for byte 
 the ledger with one command, and keeps every governance and docs check green before and after that extend. The
 ledger write itself and the CLAUDE.md scope line are the lead's steps after this feature merges.
 
+## Clarifications
+
+### Session 2026-12-04
+
+- Q: Keep the proposal-only keys? → A: Move them into `notes` as one line each; keep `speckit_prompts` as a note so agents find their prompts.
+- Q: Copy experiments-r6.md? → A: No: it already lives at docs/lab/round6/experiments-r6.md and is never copied onto itself; its sha256 is recorded in docs/lab/engineering/rounds/round6/id-map.json as the preregistration freeze reference.
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound connections, 0 USD.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Round 6 becomes the active plan without losing Round 5 (Priority: P1)
@@ -55,7 +63,7 @@ serialize identically, a second run is refused, planted defects are refused with
 
 **Acceptance Scenarios**:
 
-1. **Given** a copy of the 643-record ledger, **When** `extend --round 6` runs on it, **Then** the copy holds 827 records, the first 643 are canonically identical to before, the 184 new ones are `pending` with no checks, evidence or source revision, every predecessor is an earlier MG ID, and `ledger.py validate` reports the copy valid.
+1. **Given** a copy of the 643-record ledger, **When** `extend --round 6` runs on it, **Then** the copy holds 827 records, the first 643 are canonically identical to before, the 184 new ones are `pending` with no checks, evidence or source revision, every predecessor is an earlier MG ID, each record's notes hold its R6 id and one line per proposal-only key (with `speckit_prompts`), and `ledger.py validate` reports the copy valid.
 2. **Given** an already-extended copy, **When** the extend runs again, **Then** it exits non-zero, writes nothing and says the round was already appended.
 3. **Given** a plan with a missing, duplicated or out-of-order Round 6 ID, an unknown or later predecessor, or a record that differs from the committed manifest `docs/lab/engineering/rounds/round6/ledger-append.json`, **When** the extend runs, **Then** it exits non-zero, names the problem and writes nothing.
 4. **Given** a ledger without `round5` declared, **When** `extend --round 6` runs, **Then** it is refused.
@@ -111,7 +119,9 @@ validator, the Round 3, 4 and 5 migration audits, the final reconciliation and t
 - **FR-007**: The Round 5 migration audit and the final reconciliation MUST read the Round 5 archive when it exists and accept later Round 6 records when the ledger declares `round6`.
 - **FR-008**: Existing tests that refuse `--round 6` or expect five plan documents MUST be updated; `extend --round 7` is the new unsupported example.
 - **FR-009**: The research register check MUST accept Round 6 IDs (MG-644..MG-827).
-- **FR-010**: Nothing in this feature contacts a provider or the network; all tools run with `python -I`, standard library only; no C++ or CMake product change, so the Qt-free core is untouched.
+- **FR-010**: Nothing in this feature contacts a provider or the network (zero outbound connections, 0 USD); all tools run with `python -I`, standard library only; no C++ or CMake product change, so the Qt-free core is untouched.
+- **FR-012**: Every Round 6 record MUST carry its research id and each proposal-only key of its proposal record (`speckit_prompts`, `paper_claims`, `theme`, `experiments`, `evidence_expected`, `files`, `kind`, `cost`) as one line each in `notes`, so an agent finds its prompts from the ledger; these notes are proposal data, never listed as autonomous decisions in the owner review.
+- **FR-013**: The id map MUST record the sha256 of `docs/lab/round6/experiments-r6.md` as the preregistration freeze reference, computed over the committed text (line endings normalized to LF, so a Windows checkout with CRLF reproduces it); the file is never copied.
 - **FR-011**: This feature writes neither the repository ledger nor CLAUDE.md; the lead runs the real extend, the evidence index, the owner review and the scope line after the merge.
 
 ### Key Entities
@@ -134,6 +144,6 @@ validator, the Round 3, 4 and 5 migration audits, the final reconciliation and t
 ## Assumptions
 
 - The Round 5 plan revision is c74d5ff2 (the MG-612 commit); `docs/lab/engineering/autocreator.md` at HEAD is the same blob (moved, unchanged).
-- The proposal's proposal-only keys stay out of ledger records; they live in the id map, and each plan entry carries a research id and Spec Kit prompts reference line.
+- The proposal-only keys also stay in the id map; each plan entry carries a research id and Spec Kit prompts reference line, from which the record notes are built (Clarification Q1).
 - Round 6 declares no real-validation sub-gate (owner: every Round 6 feature agent-completable).
 - The predecessor MG-643 has passed; this feature has no unrecorded predecessor.
