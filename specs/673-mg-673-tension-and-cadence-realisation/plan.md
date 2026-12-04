@@ -161,7 +161,10 @@ tests/core/CMakeLists.txt                    # registers core.r6_tension_realise
 
 - Pinned values that moved by design (FR-008; every moved plan declares TENSION, CADENCE, or both; old -> new):
   - `tests/fixtures/mgl/compile/oracle.json` `reference_midi_sha256` (reference.mgl, INTRO TENSION 0.2):
-    026b08b8b91adad16d47922fcb5f1f6e188182c089fd71a9e72c7ee67ce8fa3b -> cb3934405c1630cf365c7b9d21279bf5f5b5e2d956c9498a45aa59561a02101d.
+    026b08b8b91adad16d47922fcb5f1f6e188182c089fd71a9e72c7ee67ce8fa3b -> cb3934405c1630cf365c7b9d21279bf5f5b5e2d956c9498a45aa59561a02101d;
+    the old value stays as `previous_reference_midi_sha256` with a `reason` (MG-651 determinism rule).
+  - `tests/fixtures/pins-manifest.json`: rules and entries for the two pre-feature hash tables (determinism),
+    library_v4 and the oracle (regenerated with `update_goldens.py --class pins`).
   - `tests/fixtures/regression/library_v4.txt` (new version; v3 kept): `mgl.reference_compile` midi_sha256
     70cdb0fb40da8e1bcc4b6fc12623548c2186b277b69d8fadf254a336d8f7ed65 -> f308234497181cff0807478298128ff2a7bee1bd3d55332e8c365d922d1a4b38,
     notes 325 -> 311; the other 598 pins unchanged.
