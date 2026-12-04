@@ -12,6 +12,7 @@
 
 #include "midigenesis/core/random.h"
 #include "midigenesis/core/score.h"
+#include "midigenesis/generators/tension.h"
 #include "midigenesis/mgl/arrangement.h"
 #include "midigenesis/mgl/ast.h"
 #include "midigenesis/mgl/diagnostic.h"
@@ -44,16 +45,9 @@ using ThemeItem = std::pair<std::optional<int>, Tick>;
 // statement by (statement mod 3) scale steps. none and unknown values: unchanged. Pitches are folded into 0..127.
 std::vector<ThemeItem> developStatement(const std::vector<ThemeItem>& items, std::string_view development, int statement, const KeySignature& key);
 
-// Section TENSION (research mismatch item 14). d = clamp(tension, 0, 1) - 0.5, a = 2 |d|; no-op when d == 0 (TENSION 0.5 and
-// a section without TENSION play the same notes). Dynamics: every velocity x (1 + 0.3 d), rounded, clamped 1..127.
-// Pitch content (pitched roles only, never Drums or Percussion): round(0.5 a n) seeded notes among the eligible ones
-// move to the nearest pitch in [low, high] that is, for d > 0, a tension tone within 2 semitones (a tone of `key`'s
-// scale outside the sounding chord and the tonic triad) and, for d < 0, a stable tone within 5 semitones (a chord tone
-// in the tonic triad, else any chord tone; tonic-triad tones when no chord sounds); the seeded direction is tried first. Eligible: notes not already of the target kind; Bass
-// notes on a chord onset keep their pitch. No candidate, or a pitch already starting at the same tick: unchanged.
-// Starts, durations and order are kept.
-void applyTension(std::vector<Note>& notes, double tension, TrackRole role, const std::vector<ChordEvent>& chords, const KeySignature& key, int low, int high,
-                  RandomStream rng);
+// Section TENSION (research mismatch item 14): the shared song-engine helper gen::applyTension (generators/tension.h);
+// the MGL compiler applies it to ENGINE cells of sections with TENSION, composeSong to sections with a declared tension.
+using gen::applyTension;
 
 // One realized CADENCE goal: the last chord span of the goal's harmony bar (every time a section plays that bar) and
 // the chord span right before it in the same section (prevStart < 0 when none).

@@ -141,6 +141,9 @@ the choice as `melodySource` and says "no Lead-role track" when there is none.
   a step to tones outside the chord and the tonic triad; below 0.5 they get softer (down to -15 %) and the share moves
   to chord tones of the tonic triad. Drums change only in loudness; bass notes on a chord change keep their pitch.
   Higher planned tension gives a higher measured tonal tension proxy (`tension.curve_correlation`, MG-262).
+  The song-engine path (the compose request built from an MGL plan, and AI or planner plans whose sections give a
+  `tension`) carries the value as the section's declared tension, and `composeSong` applies the same rule to the engine
+  notes of that section (the recurring song theme is not changed); a section without one plays as before.
 - `CADENCE` on a harmony shapes the cadence chord: the melody (LEAD, WINDS, BRASS) ends on the tonic (HALF: the
   dominant's root or fifth) and holds it to the chord's end, stepping in from the leading tone or scale degree 2 for
   AUTHENTIC and DECEPTIVE; the bass plays the chord roots; chord and pad parts put the target on top and the root at the
