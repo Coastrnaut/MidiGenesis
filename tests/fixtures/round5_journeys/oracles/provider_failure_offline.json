@@ -69,7 +69,7 @@
       "name": "compile_session_candidate",
       "obs": {
         "notes": 735,
-        "revision": "r1-4c902389f404a04108e71238f77c29b042fdd6afccde7164b3ee7ee2bcca4e63",
+        "revision": "r1-1f7f946806ae14e24acde3b2acab6e09c3c2628b7a442a487e58f7dd1dabe832",
         "target": "session"
       },
       "stage": "compile",
@@ -84,14 +84,14 @@
         "family": "song",
         "known": 7,
         "values": {
-          "song.energy_curve_fit": 0.8847,
+          "song.energy_curve_fit": 0.8874,
           "song.hook_distinctiveness": 0.0,
           "song.hook_recurrence": "unknown",
           "song.melody_chord_tone_time": 0.3958,
           "song.melody_fit_section_min": 0.4375,
           "song.melody_in_scale_time": 1.0,
           "song.melody_strong_beat_chord_tones": 0.4583,
-          "song.section_contrast": 0.4991
+          "song.section_contrast": 0.502
         }
       },
       "stage": "metrics",

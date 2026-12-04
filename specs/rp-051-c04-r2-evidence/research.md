@@ -12,8 +12,12 @@ structure; hierarchical whole-song cascaded).
 
 ## D2 Bearing and directness
 - **Decision**: all four indirect links. Self-Planning (same-model plan step; ground-truth plan helps more), MapCoder
-  (planning-agent ablation, 16.7 calls on average), CodePlan (deterministic planner sequencing dependent edits), HMAS
-  (central plan primes concurrent robot agents).
+  (planning-agent ablation: excluding the planning agent lowered Pass@1 by 16.7% on average across ablation
+  combinations), CodePlan (deterministic planner sequencing dependent edits), HMAS (central plan primes concurrent robot
+  agents).
+  *Note 2026-12-03 (checklist pass):* this line first read "planning-agent ablation, 16.7 calls on average". In the
+  ablation (MapCoder Sec 6.1, Table 6; lit/C04.json) 16.7 is a drop in Pass@1, not a call count. The full pipeline
+  separately averaged 16.7 API calls per problem (Table 8), which is a different measurement.
 - **Alternatives**: HMAS as contrary (rejected: it reports the hybrid with a central plan doing best).
 
 ## D3 No-direct trail

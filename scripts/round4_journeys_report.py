@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""MG-606: render and check docs/round4/scripted-journeys.md from the Round 4 task success record.
+"""MG-606: render and check docs/lab/engineering/rounds/round4/scripted-journeys.md from the Round 4 task success record.
 
 Usage:
   python -I scripts/round4_journeys_report.py [--write] [--record R] [--doc D]
@@ -21,7 +21,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 RECORD = ROOT / ".autonomy" / "evidence" / "MG-606" / "round4-journeys.json"
-DOC = ROOT / "docs" / "round4" / "scripted-journeys.md"
+DOC = ROOT / "docs" / "lab" / "engineering" / "rounds" / "round4" / "scripted-journeys.md"
 REQUIRED = ("r4_start_offline", "r4_claude_connect", "r4_local_detect", "r4_fallback", "r4_ai_song", "r4_tool_loop",
             "r4_tabs", "r4_review")
 LABEL_PART = "not a usability result"

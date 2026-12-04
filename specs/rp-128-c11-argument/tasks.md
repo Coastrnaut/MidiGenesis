@@ -82,3 +82,34 @@ checks. One file written; no git writes; `.specify/feature.json` untouched.
 - [X] T036 revised_claim: "per-call cost records (latency is not yet recorded per call)"; latency clause "any latency report states the configuration and reported cache counts and stays descriptive"; "served Claude model"; gaps: per-call latency sentence and the loopback-only smoke-evidence comparison (src/ai/smoke_evidence.cpp:232-235), per lit/review-round7-C11.json issues 3 and 6 (contradicts)
 - [X] T037 Node Claim (final): "per-call cost records (latency unrecorded)" (word-neutral, six fields <= 275); Open items "counts after round 7 ... (unchanged since round 5)", per review-round7 node_review and issue 9 (contradicts)
 - [X] T038 Re-run T031's independent test after T036-T037 and RP-079..RP-081 Phase 11 (no unchanged statement contradicts origin/main a3408665); record claim-level redteam_response items for review-round7 issues 1-10 with answer_type; report the latency and probe mismatches and the manuscript §3.4 check to the lead (paper-code-mismatches.md and manuscript.md are lead-owned), per review-round7 issue 10 (partial)
+
+## Phase 13: Joining clause in the Warrant (RP-002 FR-002, 2026-12-03)
+
+**Goal**: the Warrant says how the four reasons together reach the claim (RP-002 FR-002, "Checklist review 2026-12-03" clarification), with no new fact and no claim stronger than Claim (final). **Independent test**: the Warrant ends with one joining clause naming R1-R4; the six fields are <= 275 words by the RP-002 counting rule (whitespace tokens of the six bulleted fields with bold labels; heading, Open items and Check excluded).
+
+- [X] T039 Node Warrant: add "Jointly, R1, R2, R4 separate setup, features and failures from quality; R3 adds cost." from C11-R1..R4 revised_text; trims: "not always the fastest" -> "not always fastest", counterargument list put in parentheses, the counterargument's Rajesh clause dropped (Qualifiers keep it) — done
+- [X] T040 Node Qualifiers: add "budget-control differences documented, unmeasured; token counts tokenizer-dependent" required by contracts/c11-node.md item 3 (verified against lit/C11.json C11-R2 revised_text and revised_claim, Petrov et al.); six fields 268 -> 275 words — done
+- [X] T041 Run `python -I scripts/quality_gate.py scan` (T10 clean) and the RP-002 word count — done
+
+## Phase 14: Convergence
+
+- [X] T042 Reconcile contracts/c11-node.md item 3 with the node: "conclusions scoped to pinned versions" (node and round-7 revised_claim say recorded, not pinned, versions) and "the layer controls only the client side" (not stated in Qualifiers; implied by the counterargument) — amend the contract with a dated note or add the qualifier word-neutrally (six fields stay <= 275) per contracts/c11-node.md item 3 (partial) — done: contract item 3 amended with a dated note (recorded, not pinned, versions; client-side limit met by the Claim's "not of locality" and the counterargument's "the arms differ below the layer"); node unchanged for this task
+
+## Phase 15: Joining-clause review (independent reviewer, 2026-12-03)
+
+**Goal**: the Warrant's joining clause follows from the four reasons in lit/C11.json (revised_claim, revised_text, argument_note), adds no fact, is no stronger than Claim (final), says how the reasons together reach the claim (RP-002 FR-002) and reads as a plain sentence. **Independent test**: the clause below is in the node; six fields <= 275 by the RP-002 rule.
+
+- [X] T043 Node Warrant joining clause: "...; R3 adds cost." -> "..., and R3 exposes cost." (C11-R3: cost records expose cost-quality trade-offs; 15 words) and Edges "qualifies C11 (proposed; reciprocated)" -> "qualifies C11 (reciprocated)" (C20 Edges list "qualifies C11" and "Reciprocated: ... C11"); node 275 — done
+- [X] T044 Run the RP-002 word count and `python -I scripts/quality_gate.py scan` — done
+
+## Phase 16: Node Check line and edge status (RP-002 T057, T042; 2026-12-03)
+
+- [X] T045 Node Check line (outside the word count): "Check: pending (lead adversarial check)" -> "Check: review-round7-C11 — revise, fixes applied; closed (adversarial-review.md, Round 2 (node checks))", from docs/lab/paper/adversarial-review.md "Round 2 (node checks)" — done
+
+## Phase 17: Convergence
+
+- [X] T046 Set the C11 Edges status of "supports C12 (shared caps; proposed)" to reciprocated (C12 Edges list "depends on ... C11 (caps)"), word-neutral, per contracts/c11-node.md item 6 (partial) — done: C11 Edges now read "supports C12 (shared caps; reciprocated)" (word-neutral, node 275); spec.md line 77 updated to match
+
+## Phase 18: Convergence
+
+- [X] T047 Update the data-model Check row ("pending (lead adversarial check)") to the recorded state the node carries (review-round7-C11, revise, fixes applied; closed), with a dated note, per contracts/c11-node.md (contradicts) — done: data-model Check row now gives the recorded form with a dated note

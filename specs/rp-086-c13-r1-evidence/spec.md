@@ -62,6 +62,39 @@ Resolved autonomously with documented defaults (no owner questions asked):
   searches; only verification queries are logged.
 - Q: What closes the feature? → A: Implemented when every candidate is merged or dropped and the note is updated; the
   link count for closure uses only counted links (3 now), and new links are reported as "merged, awaiting re-review".
+- Q (checklist review 2026-12-03): Do later review rounds change this feature's targets? → A: No. Review rounds 3-5
+  (`lit/review-round3-C13.json`..`review-round5-C13.json`), `lit/review-rereview-C04-C05-C06-C10-C11-C12-C13-C14.json`
+  and the RP-150 red-team merges (`merged_from: "redteam-RP-150"`) later relabelled directness, replaced the
+  true/false `music_domain` with a descriptive domain string (round 3: state the domain wherever the work is cited),
+  moved or added entries and revised the argument note (`argument_note_revision`). The counts, placements and labels in
+  this spec are this feature's revision-3 snapshot; FR-001/FR-002 are judged on the reviewed state the lead's
+  `tools/integrate.py` produces. The 4-sentence `argument_note` limit applies to the note as first written by this
+  feature; later revisions and red-team merges are governed by their review files.
+- Q (checklist review 2026-12-03): Is every candidate decision logged, or only drops? → A: Every candidate decision
+  (merge to links, merge to contrary, drop) gets one row in `lit/screening-C13.csv` whose `reason` names this
+  feature's RP ID, and every registry call gets one line in `lit/search-log-C13.jsonl` whose `notes` name the RP ID.
+- Q (checklist review 2026-12-03): How is SC-003 checked from recorded fields alone? → A: A merged entry (link or
+  contrary) passes when it has a resolved identifier (`doi`, `openalex` or `arxiv`), `cache_file`, `cache_sha256`,
+  `source_url`, a non-empty `locator` and `finding`, and a `music_domain` value (true/false as first written, or the
+  descriptive string later review rounds substituted); merged contrary entries also carry `bearing`. The hash is
+  confirmed by recomputing the sha256 of `docs/pdf/<cache_file>`; the decision is the RP-tagged screening row.
+- Q (checklist review 2026-12-03): What if every candidate fails verification? → A: Nothing is merged; each candidate
+  gets a logged drop; the reason keeps its counted links (3, so FR-001 and FR-002 still hold) and the note may not cite
+  a dropped work; the feature still closes as implemented.
+- Q (checklist review 2026-12-03): What if OpenAlex is unavailable? → A: The OpenAlex key is sent only as a bearer
+  header and never printed or written; on HTTP 429 no keyless or anonymous OpenAlex call is made; identity checks and
+  searches fall back to Crossref, DataCite, the arXiv API or Europe PMC, and the 429 is logged in
+  `lit/search-log-C13.jsonl`.
+- Q (checklist review 2026-12-03): Which counterevidence is "strongest" for the note (FR-006, SC-004)? → A: The
+  in-domain result closest to contradicting the reason: when this feature wrote the note, the Jazz Transformer
+  (symbolic metrics consistent with a blind listening test), with Huang et al.'s MAD (tau 0.62) as the measured
+  narrow-setting case; after the RP-150 red team the system-level ranking results (Lehmkuhl et al.; Grotschla et al.)
+  supersede them under the review files. SC-004 is met when the note names at least one of these works as conceded or
+  answered.
+- Q (checklist review 2026-12-03): Is an accepted manuscript cached under a published DOI admissible (Urbano et al.
+  2013)? → A: Yes (research.md D2): identity comes from the published Crossref record; the cached repository accepted
+  manuscript is accepted if title and authors match and the locator exists in it; manuscript pagination is recorded
+  in `version` and the screening row says the accepted manuscript was cached.
 
 ## User Scenarios & Testing *(mandatory)*
 

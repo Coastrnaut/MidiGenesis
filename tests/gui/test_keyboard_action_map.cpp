@@ -340,8 +340,8 @@ private slots:
 
 private:
     void compareTable(const QString& shellName, bool withShellSection) {
-        QFile f(QString(MG_FIXTURE_DIR) + "/../../docs/round3/ux/keyboard.md");
-        QVERIFY2(f.open(QIODevice::ReadOnly | QIODevice::Text), "docs/round3/ux/keyboard.md missing");
+        QFile f(QString(MG_FIXTURE_DIR) + "/../../docs/lab/engineering/rounds/round3/ux/keyboard.md");
+        QVERIFY2(f.open(QIODevice::ReadOnly | QIODevice::Text), "docs/lab/engineering/rounds/round3/ux/keyboard.md missing");
         QMap<QString, QStringList> rows;
         bool inShellSection = false;
         for (const QString& line : QString::fromUtf8(f.readAll()).split('\n')) {

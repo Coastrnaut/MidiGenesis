@@ -12,40 +12,40 @@ Depth: standard. Audience: the lead (reviewer) and the adversarial checker.
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are all six fields named with what each must contain? [Completeness, Spec §FR-001, Contract]
-- [ ] CHK002 Is the source of each field (C06.json, counterarguments.md, experiments.md, argument-map.md) specified? [Completeness, Data model]
-- [ ] CHK003 Are the X experiments that bear on C06, and the fact that none tests revision, specified? [Completeness, Spec §Clarifications]
+- [x] CHK001 Are all six fields named with what each must contain? [Completeness, Spec §FR-001, Contract] (Met: FR-001 names the six fields; data-model.md and contracts/node.md give each field's content)
+- [x] CHK002 Is the source of each field (C06.json, counterarguments.md, experiments.md, argument-map.md) specified? [Completeness, Data model] (Met: data-model.md Source column, extended by the checklist-review Clarifications (redteam-C06.json counterargument, code_alignment facts))
+- [x] CHK003 Are the X experiments that bear on C06, and the fact that none tests revision, specified? [Completeness, Spec §Clarifications] (Met: Clarification 2 and checklist-review Clarification: no X run tests revision; X4 substrate only)
 
 ## Requirement Clarity
 
-- [ ] CHK004 Is "strongest counterargument" defined by an objective rule (defeats the most reasons; ties to music evidence)? [Clarity, Spec §FR-004]
-- [ ] CHK005 Is the final wording fixed enough (one sentence, named elements) that two writers would produce compatible claims? [Clarity, Spec §Clarifications]
-- [ ] CHK006 Is "substrate evidence" vs "revision evidence" defined so X4 and X6 cannot be read as support for revision gains? [Clarity, Spec §FR-005]
+- [x] CHK004 Is "strongest counterargument" defined by an objective rule (defeats the most reasons; ties to music evidence)? [Clarity, Spec §FR-004] (Met: FR-004 plus checklist-review Clarification: defeats the most reasons; RP-143 strongest_counterargument undercuts all four)
+- [x] CHK005 Is the final wording fixed enough (one sentence, named elements) that two writers would produce compatible claims? [Clarity, Spec §Clarifications] (Met: checklist-review Clarification: one-sentence shortening of the current revised_claim with named elements)
+- [x] CHK006 Is "substrate evidence" vs "revision evidence" defined so X4 and X6 cannot be read as support for revision gains? [Clarity, Spec §FR-005] (Met: checklist-review Clarification defines substrate vs revision evidence; FR-005)
 
 ## Requirement Consistency
 
-- [ ] CHK007 Is the final wording consistent with the revised claim in lit/C06.json and with the four reason texts after RP-058..RP-061? [Consistency, Spec §Context]
-- [ ] CHK008 Are the proposed edges (C05, C09, C13) consistent with the provisional dependency structure in argument-map.md? [Consistency, Spec §Clarifications]
-- [ ] CHK009 Is the strongest counterargument selected here the same one RP-061 treats as strongest for R4, or is the difference explained? [Consistency, Cross-feature]
+- [x] CHK007 Is the final wording consistent with the revised claim in lit/C06.json and with the four reason texts after RP-058..RP-061? [Consistency, Spec §Context] (Met: checklist-review Clarification: wording follows revised_claim and reason revised_text after RP-058..RP-061; round 5 confirmed)
+- [x] CHK008 Are the proposed edges (C05, C09, C13) consistent with the provisional dependency structure in argument-map.md? [Consistency, Spec §Clarifications] (Met: checklist-review Clarification: delivered edges match the reconciled argument-map.md edge table, reciprocated)
+- [x] CHK009 Is the strongest counterargument selected here the same one RP-061 treats as strongest for R4, or is the difference explained? [Consistency, Cross-feature] (Met: checklist-review Clarification: same defeats-the-most rule; RP-061's Kamoi et al. was per-reason, pre-red-team)
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK010 Is the word limit measurable (what is counted, target and hard limit)? [Measurability, Spec §SC-003]
-- [ ] CHK011 Is "0 untraced statements" defined with a trace procedure? [Measurability, Spec §SC-002, Quickstart]
-- [ ] CHK012 Is "no claim of better music or improved aesthetics" checkable by a stated rule? [Measurability, Spec §SC-004]
+- [x] CHK010 Is the word limit measurable (what is counted, target and hard limit)? [Measurability, Spec §SC-003] (Met: SC-003 (amended) and checklist-review Clarification: six field texts, heading and labels excluded, target 250, hard limit 275 (274 in round 6))
+- [x] CHK011 Is "0 untraced statements" defined with a trace procedure? [Measurability, Spec §SC-002, Quickstart] (Met: checklist-review Clarification: per-sentence trace to named files, quickstart step 4, recorded in node_review)
+- [x] CHK012 Is "no claim of better music or improved aesthetics" checkable by a stated rule? [Measurability, Spec §SC-004] (Met: checklist-review Clarification: quickstart step 5 grep plus no sentence implying better musical quality)
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK013 Is the behaviour defined if a reason's wording changes after the node is drafted? [Edge Case, Spec §Edge Cases]
-- [ ] CHK014 Is the handling of statements resting on merged links still awaiting re-review defined? [Coverage, Spec §FR-009]
-- [ ] CHK015 Is circular support (C06 ↔ C09 or C13) excluded by requirement? [Gap, rp-002 Edge Cases]
+- [x] CHK013 Is the behaviour defined if a reason's wording changes after the node is drafted? [Edge Case, Spec §Edge Cases] (Met: Edge Cases: node reopened; checklist-review Clarification records the reopenings in rounds 3-6)
+- [x] CHK014 Is the handling of statements resting on merged links still awaiting re-review defined? [Coverage, Spec §FR-009] (Met: FR-009 and Clarification 4, plus checklist-review Clarification on removed marks)
+- [x] CHK015 Is circular support (C06 ↔ C09 or C13) excluded by requirement? [Gap, rp-002 Edge Cases] (Met: FR-010 (added): no circular support; inverse readings are not new support)
 
 ## Dependencies and Assumptions
 
-- [ ] CHK016 Is the dependency on RP-058..RP-061 being implemented stated as a gate? [Dependency, Spec §FR-008]
-- [ ] CHK017 Is it stated who runs the adversarial check and manuscript alignment, and that this feature does not? [Assumption, Spec §Assumptions]
-- [ ] CHK018 Is the write scope (one new node file, no argument-map.md edit) stated as a requirement? [Completeness, Spec §FR-007]
+- [x] CHK016 Is the dependency on RP-058..RP-061 being implemented stated as a gate? [Dependency, Spec §FR-008] (Met: FR-008 and Assumptions: not before RP-058..RP-061 are implemented)
+- [x] CHK017 Is it stated who runs the adversarial check and manuscript alignment, and that this feature does not? [Assumption, Spec §Assumptions] (Met: Assumptions: adversarial check and manuscript alignment by the lead after merging)
+- [x] CHK018 Is the write scope (one new node file, no argument-map.md edit) stated as a requirement? [Completeness, Spec §FR-007] (Met: FR-007 (requirement): only argument-nodes/C06.md, no argument-map.md edit, no git writes)
 
 ## Notes
 
-- Items are left unchecked for the reviewer; `/speckit-implement` reads checklist state but does not modify markers.
+- Reviewed 2026-12-03 (checklist pass): all items met; spec/plan fixes noted inline.

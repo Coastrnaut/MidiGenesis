@@ -12,10 +12,10 @@ source. Research data only; no product code.
 
 ## Technical Context
 **Language/Version**: Python 3 stdlib (run with `-I`) for checks; JSON/JSONL/CSV research files
-**Primary Dependencies**: OpenAlex (bearer key file, header only), Crossref (`User-Agent: MidiGenesis-research/0.1`), arXiv PDF host (>= 3 s between fetches, 60 s on 429)
+**Primary Dependencies**: OpenAlex (bearer key file, header only, never printed, logged or put in a URL; on HTTP 429 no keyless call, Crossref/DataCite/arXiv/Europe PMC instead), Crossref (`User-Agent: MidiGenesis-research/0.1`), arXiv PDF host (>= 3 s between fetches, 60 s on 429)
 **Storage**: `docs/lab/paper/lit/C07.json`, `lit/search-log-C07.jsonl`, `lit/screening-C07.csv`; PDFs in gitignored `docs/pdf/`
 **Testing**: Python -I validators: JSON parses; C07-R1 has >= 3 counted full-text links, >= 1 direct; merged item has revision 3, merged_from, cache_sha256 equal to the recomputed hash; argument_note <= 4 sentences
-**Target Platform**: Windows shared checkout `C:/GIT/MidiGenesis` (engineering shares it; no git writes)
+**Target Platform**: research worktree `.claude/worktrees/research-paper` (branch research/paper; the shared checkout `C:/GIT/MidiGenesis` was used before the owner moved research there on 2026-12-03; no git writes)
 **Project Type**: research documentation (doc/research-only: no native build, no ctest)
 **Performance Goals**: n/a (<= 60 OpenAlex searches per worker across RP-062..RP-065)
 **Constraints**: open access only; quotes < 15 words; writes only in the three lit files; Phase B waits for "proceed"

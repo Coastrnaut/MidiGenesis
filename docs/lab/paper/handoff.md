@@ -9,7 +9,18 @@ Branch `research/paper`, source pinned at 6e97dd06. Paper docs only; no product 
     8 must-fix) and audited ([final-audit.md](final-audit.md)).
   - All 8 must-fix items are done or narrowed and disclosed. 11 of 14 should-fix items are done; 3 are disclosed as
     future work.
+  - Update 2026-12-03 (later): the manuscript was then aligned to the 20 argument nodes
+    ([argument-nodes/](argument-nodes/), audit [manuscript-node-audit.md](manuscript-node-audit.md): 52 locations, 16 ok,
+    20 narrowed, 16 concessions added). The combined thesis in [argument-map.md](argument-map.md) is a scoped draft
+    until C13 closes: on the deterministic offline path the substrate can make explicit targets checkable, refuse stale
+    or locked edits at the checked granularity, re-execute from a recorded plan and seed on one machine and build, and
+    make cost and network boundaries explicit by design; no comparative, quality or listening claim.
+- **Research ledger** ([ledger.json](ledger.json), 2026-12-03): all features done except RP-086..089, RP-130 and
+  RP-150 (C13, waiting on an OpenAlex search rerun) and RP-031 (blocked: no provider cap).
+- **Engineering Round 5** (MG-612..643): 29 of 32 pass on `origin/main` 85739b61 (MG-638, MG-639, MG-643 pending).
+  A gate pass is not an evaluation in this paper.
 - **Not ready to submit until authors decide:**
+  - C13 (symbolic metrics are diagnostics) is open, so the combined thesis stays a draft;
   - the AI-assistance statement;
   - authors, the repository URL and the venue;
   - whether to keep Allmendinger et al. 2022, which is cited for the point it supports although it is listed as
@@ -17,23 +28,28 @@ Branch `research/paper`, source pinned at 6e97dd06. Paper docs only; no product 
   - checks of SeraEdit and M6(GPT)3 against their published versions.
 - **Scope:** no human participants, listening or ratings; no provider spend; no LM Studio use.
 
-## 2. Literature (verified counts)
+## 2. Literature (verified counts, regenerated register of 2026-12-03)
 Source files: [validation-report.md](validation-report.md), [claim-evidence-matrix.csv](claim-evidence-matrix.csv),
 [bibliography.bib](bibliography.bib), [counterarguments.md](counterarguments.md) and [novelty-matrix.md](novelty-matrix.md).
 - **Outline:** 20 claims × 4 reasons = 80 reasons.
-- **Verified links:** 201 counted, against a target of 240. A link counts only if its identity is checked, it was read in
-  full text, its locator was read, its finding is accurate, it supports the reason, and an independent re-review
-  agreed. The 201 links come from 151 distinct works.
-- **Directness:** 126 of the 201 are indirect (transactions, code agents, reproducibility, privacy), not music studies.
-- **Coverage:** 79 reasons have at least 2 links. C04-R4 is blocked: no study tests whether staging reveals conflicts.
-- **Rejected:** 17 proposed links were rejected as partial.
-- **Reviews:** two skeptical review rounds; claim wording was narrowed where the evidence was weaker.
+- **Verified links:** 366 of 460 proposed links counted, against a target of 240. A link counts only if its identity
+  is checked, it was read in full text, its locator was read, its finding is accurate, it supports the reason, and an
+  independent re-review agreed. The 366 links come from 292 distinct works.
+- **Directness:** 158 of the 366 are indirect (transactions, code agents, reproducibility, privacy), not music studies.
+- **Coverage:** 80 of 80 reasons have at least 2 counted links and 76 have at least 3; no reason is blocked. 8 reasons
+  have no counted direct link.
+- **Not counted:** 92 proposed links were judged partial; 2 are unreviewed.
+- **Reviews:** repeated independent review rounds per claim and a blind opposing literature red team per claim; claim
+  wording was narrowed where the evidence was weaker (Claim (final) in each node). Earlier figures in this file (201
+  counted, 151 works, C04-R4 blocked) were superseded on 2026-12-03.
 - **Closest work:** 16 systems compared; SeraEdit was read from the author's Zenodo deposit (R1, not the published
   version).
   - Two of the original novelty points no longer hold. Stale refusal is prior art (SeraEdit), and so is an LLM plan
     expanded by non-neural engines (M6(GPT)3).
   - What remains, worded "not found among the 16 examined", is mostly design-level: a typed plan language with tested
-    seeded replay, persistent workspace locks (design only), the integration, and self-tests of the metrics.
+    seeded replay of the offline path (LLM authorship untested; LLM outputs recorded, not reproducible), persistent
+    workspace locks (design only), the integration, and self-tests of the metrics as diagnostics of selected
+    constructs (C13 open). <!-- node: C01, C07, C13 (open), C20 -->
 
 ## 3. Experiments actually run (offline, pinned build, 24 held-out briefs; none includes an LLM)
 | | Result |
@@ -67,7 +83,8 @@ provider runs (Qwen Q1-Q4, Claude C1-C2) are reported as exploratory, one run pe
 - The preregistration is internal, committed 10.5 minutes before the first run.
 - The X4 harness was committed after the run.
 - 360 `analyze` runs were not logged.
-- Literature support is mostly indirect.
+- Literature support is often indirect (158 of 366 counted links; 8 reasons have no counted direct link), and no
+  cited study tests MidiGenesis itself.
 
 ## 5. Engineering research proposals (backlog; the owner decides the round)
 Each comes from a measured result above. Numbers refer to the paper's run outputs and scripts in `exp/`.

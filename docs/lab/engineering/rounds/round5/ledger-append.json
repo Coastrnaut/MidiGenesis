@@ -1,0 +1,846 @@
+{
+  "format": "midigenesis.round5.ledger_append_provenance",
+  "historical_count": 611,
+  "new_count": 32,
+  "cumulative_count": 643,
+  "plan": "autocreator.md",
+  "owner_plan": "docs/lab/engineering/rounds/round5/round5-plan.md",
+  "warning": "Applied once by the lead with `python scripts/ledger.py extend --round 5`; never re-append. Historical entries are authoritative in .autonomy/ledger.json.",
+  "features": [
+    {
+      "id": "MG-612",
+      "name": "Round 5 tooling bootstrap",
+      "phase": "Round 5 bootstrap and research",
+      "predecessors": [
+        "MG-611"
+      ],
+      "slug": "mg-612-round-5-tooling-bootstrap",
+      "spec_path": "specs/612-mg-612-round-5-tooling-bootstrap",
+      "scope": "Archive the Round 4 plan, make the Round 5 plan active, extend the ledger (`extend --round 5`), Spec Kit binding, migration audit, evidence index, owner review, handoff and final reconciliation scope to MG-612..MG-643",
+      "acceptance": "All 611 prior records unchanged; 32 new pending records; every governance check green",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-613",
+      "name": "Song craft research register",
+      "phase": "Round 5 bootstrap and research",
+      "predecessors": [
+        "MG-612"
+      ],
+      "slug": "mg-613-song-craft-research-register",
+      "spec_path": "specs/613-mg-613-song-craft-research-register",
+      "scope": "Carry the research lead's findings in docs/lab (literature, pilots P0 and P1, song trials, engine cookbook, prompt kit) into the source register and a Round 5 design note, tracing every Round 5 decision to a recorded source or lab measurement with its limits",
+      "acceptance": "Every Round 5 feature cites at least one recorded source or lab measurement with limits; no fabricated listening or user research; checked by the research checker",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-614",
+      "name": "Specialist roles in the AI song flow",
+      "phase": "Song engine and MGL",
+      "predecessors": [
+        "MG-613"
+      ],
+      "slug": "mg-614-specialist-roles-in-the-ai-song-flow",
+      "spec_path": "specs/614-mg-614-specialist-roles-in-the-ai-song-flow",
+      "scope": "Add the melody, bass, rhythm/percussion, orchestrator and form/genre roles to the coordinator's runnable roles and stage them per track in the AI song flow, each with its MG-611 tool set, sharing the generation call budget fairly (research EP-1)",
+      "acceptance": "A mocked-provider AI song run invokes each specialist role for its track with tool access and the guard facts, stays within the generation call budget, reaches the plan's full length within 10% and stages its output as proposals, recording how many proposals each role staged; the six coordinator roles still run; no benefit is claimed",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-615",
+      "name": "Theme recurrence for MGL songs",
+      "phase": "Song engine and MGL",
+      "predecessors": [
+        "MG-614"
+      ],
+      "slug": "mg-615-theme-recurrence-for-mgl-songs",
+      "spec_path": "specs/615-mg-615-theme-recurrence-for-mgl-songs",
+      "scope": "Register MGL THEMEs as project motifs and tag their notes so longform.theme_recurrence measures them; report unknown, not 0, when no notes are tagged (research EP-3)",
+      "acceptance": "A compiled corpus song with a chorus hook reports theme recurrence of at least 0.3; untagged imported MIDI reports unknown; fixture hashes kept or changed explicitly",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-616",
+      "name": "Example corpus repair",
+      "phase": "Song engine and MGL",
+      "predecessors": [
+        "MG-615"
+      ],
+      "slug": "mg-616-example-corpus-repair",
+      "spec_path": "specs/616-mg-616-example-corpus-repair",
+      "scope": "Give the example MGL corpus songs REGISTERs and better-suited lead engines so their leads are singable and every song passes its own gate (research EP-6)",
+      "acceptance": "All corpus songs pass the hard gate; leads stay within 2 octaves; changed fixture hashes recorded explicitly",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-617",
+      "name": "Whole-melody metrics",
+      "phase": "Song engine and MGL",
+      "predecessors": [
+        "MG-616"
+      ],
+      "slug": "mg-617-whole-melody-metrics",
+      "spec_path": "specs/617-mg-617-whole-melody-metrics",
+      "scope": "Score melody metrics over all melody tracks merged or per section instead of the first LEAD track, say so when no lead exists, and allow `IN <SECTION> { THEME ... }` so one track carries verse and chorus themes (research EP-20)",
+      "acceptance": "Whole-song melody metrics over all melody tracks merged match the lab reference docs/lab/songs2/melody.py (stepwise, interval entropy, range) within 0.02, and editing a chorus theme changes them; a song without a lead reports that instead of zeros; grammar, formatter and docs cover the new form with round-trip tests",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-618",
+      "name": "Gate failure reasons",
+      "phase": "Song engine and MGL",
+      "predecessors": [
+        "MG-617"
+      ],
+      "slug": "mg-618-gate-failure-reasons",
+      "spec_path": "specs/618-mg-618-gate-failure-reasons",
+      "scope": "List every reason when the hard gate fails and make the range check honour REGISTER and PROGRAM or name the default instrument range it used; the MCP gate lists every range error (research EP-21)",
+      "acceptance": "Every failed gate prints all its reasons; a REGISTER inside the declared PROGRAM's instrument range passes and one outside fails naming the range used; MCP evaluate_gate returns all range errors with consistent track ids",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-619",
+      "name": "MGL plan lint",
+      "phase": "Song engine and MGL",
+      "predecessors": [
+        "MG-618"
+      ],
+      "slug": "mg-619-mgl-plan-lint",
+      "spec_path": "specs/619-mg-619-mgl-plan-lint",
+      "scope": "Add `mgl validate --lint` and an MCP lint tool checking role gate ranges and engine register minimums against REGISTERs, one sustained harmony part per band per section, theme length against loop length, bar sums and bar-line crossings, THEME strong beats against the plan's chords, duplicate names and the MIDI channel budget, each finding with a fix hint (research EP-24)",
+      "acceptance": "Each lint rule has a positive and a negative fixture; every pilot P0 round-1 failure (role ranges, the 24-semitone minimum, KEYS-PAD band overlap) and the P1a cases (duplicate names, more than 15 melodic tracks without CHANNEL, melodic tracks without REGISTER as a warning) are flagged before compile; the final P0, songs2 and repaired corpus plans report nothing; lint never changes the plan",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-620",
+      "name": "Harmony-aware themes",
+      "phase": "Song engine and MGL",
+      "predecessors": [
+        "MG-619"
+      ],
+      "slug": "mg-620-harmony-aware-themes",
+      "spec_path": "specs/620-mg-620-harmony-aware-themes",
+      "scope": "Warn when a THEME's length does not divide the harmony loop of the sections it plays in, and add an optional FOLLOW HARMONY realization that snaps strong-beat theme notes to the nearest chord tone or transposes the theme per chord (research EP-2)",
+      "acceptance": "The validator warns on a mismatched theme; FOLLOW HARMONY raises strong-beat chord fit to at least 0.9 on a pinned copy of the pre-repair corpus pop hook (49% before); songs without it compile byte-identically",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-621",
+      "name": "Chord-aware melody engines",
+      "phase": "Song engine and MGL",
+      "predecessors": [
+        "MG-620"
+      ],
+      "slug": "mg-621-chord-aware-melody-engines",
+      "spec_path": "specs/621-mg-621-chord-aware-melody-engines",
+      "scope": "Add an optional strong-beat snap to the nearest chord tone for the motif and phrase engines, fix search_cadence_target in 3/4 with phrase_bars 3, add a DENSITY mode that lengthens kept notes, refuse fractional integer parameters, warn when DENSITY empties strong beats and address the contour engines' low stepwise motion seen in pilot P1a (research EP-22)",
+      "acceptance": "With snap, the five chord-blind lead engines reach at least 0.85 strong-beat chord tones on the lab songs and keep motif recurrence at least 0.7, while default output is unchanged; phrase_bars 3 in 3/4 compiles; each fix has a regression test; fractional integer parameters are refused with a message",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-622",
+      "name": "Anti-gaming guards",
+      "phase": "Song engine and MGL",
+      "predecessors": [
+        "MG-621"
+      ],
+      "slug": "mg-622-anti-gaming-guards",
+      "spec_path": "specs/622-mg-622-anti-gaming-guards",
+      "scope": "Add calibrated melody target bands (stepwise motion, interval entropy, range) as default guard objectives and an optional gate-pass requirement in evolve_search, evolve_refine and evolve_rank (research EP-5)",
+      "acceptance": "On the cookbook sweep the top lead per genre has interval entropy at least 0.5; the evolve_search winner passes the gate (the lofi i22 case); the 0.75 stepwise ceiling is a soft alarm; guards are on by default and can be turned off explicitly; band sources recorded",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-623",
+      "name": "Song-level metrics",
+      "phase": "Song engine and MGL",
+      "predecessors": [
+        "MG-622"
+      ],
+      "slug": "mg-623-song-level-metrics",
+      "spec_path": "specs/623-mg-623-song-level-metrics",
+      "scope": "Add chorus hook recurrence and distinctiveness, style- and section-aware melody-chord fit, section contrast with real confidence on long pieces and an energy curve against the plan's ENERGY values (research EP-4)",
+      "acceptance": "Each metric has fixtures with known answers and matches docs/lab/songs/fit.py within 0.02 on the lab songs; section contrast confidence is above 0 on a 160-bar song; metrics are in the catalogue with sources, each labelled a descriptor or guard, not a quality score",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-624",
+      "name": "Refused plan retention",
+      "phase": "Song engine and MGL",
+      "predecessors": [
+        "MG-623"
+      ],
+      "slug": "mg-624-refused-plan-retention",
+      "spec_path": "specs/624-mg-624-refused-plan-retention",
+      "scope": "Store a refused LLM plan's MGL text as a local draft next to its refusal reasons, with the same retention and privacy as other drafts, viewable and repairable by the person (research EP-26)",
+      "acceptance": "A refused AI song run's workspace holds the MGL text the reason line numbers point into; it is excluded from the portable archive by default; nothing is resent automatically",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-625",
+      "name": "Prompt kit in the product",
+      "phase": "AI prompting and agent tools",
+      "predecessors": [
+        "MG-624"
+      ],
+      "slug": "mg-625-prompt-kit-in-the-product",
+      "spec_path": "specs/625-mg-625-prompt-kit-in-the-product",
+      "scope": "Upgrade the plan, melody and critic prompts to the lab prompt kit: require harmony, a bass track and REGISTERs, loop-length and register-layout rules, 8-16-bar sections, the full error and lint messages in the repair turn, chord tones per beat for the melody role, the avoid list, critic output as MGL diffs citing tool facts, album bible, track list and pairwise judge prompts, and a reasoning budget or no-think plan mode for local Qwen (research EP-23, pilot P1a F-P1-3)",
+      "acceptance": "Prompt text is versioned and tested; mocked runs show the lint report in the repair turn; the 6-brief plan-quality A/B is defined before any benefit is claimed",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-626",
+      "name": "MCP authoring and keeping work",
+      "phase": "AI prompting and agent tools",
+      "predecessors": [
+        "MG-625"
+      ],
+      "slug": "mg-626-mcp-authoring-and-keeping-work",
+      "spec_path": "specs/626-mg-626-mcp-authoring-and-keeping-work",
+      "scope": "Add mgl.compile_candidate from MGL text, keep evolve_refine's best result as a candidate, document the transaction operations and export a candidate after explicit user approval or return it as an MGL/MIDI blob without a file write (research EP-7)",
+      "acceptance": "An agent goes from MGL text to an approved, exported candidate over MCP in at most 4 calls with no path arguments and locks respected, with no shell or file tools; nothing is written without approval",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-627",
+      "name": "MCP usability",
+      "phase": "AI prompting and agent tools",
+      "predecessors": [
+        "MG-626"
+      ],
+      "slug": "mg-627-mcp-usability",
+      "spec_path": "specs/627-mg-627-mcp-usability",
+      "scope": "Add a section activity map, the named failing gene, a styles list, consistent track ids, per-track metric scope, compact outputs, score labels and roman numerals in score_harmony, and review the degenerate calibrated bands (research EP-19, MCP P12)",
+      "acceptance": "A scripted primed agent improves a corpus song in at most 8 MCP calls, where improving means a named guard moves into its band with the gate still passing; each output change has a contract test",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-628",
+      "name": "Songwriter guide in role prompts",
+      "phase": "AI prompting and agent tools",
+      "predecessors": [
+        "MG-627"
+      ],
+      "slug": "mg-628-songwriter-guide-in-role-prompts",
+      "spec_path": "specs/628-mg-628-songwriter-guide-in-role-prompts",
+      "scope": "Add the songwriter guide and model-reference rules (theme length, register layout, avoid list) to the role prompt text, versioned, with a plan-quality A/B defined (research EP-18)",
+      "acceptance": "Prompt text is versioned and hashed in tests; no benefit is claimed without the A/B result; owner-capped real runs are listed separately",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-629",
+      "name": "Album layer",
+      "phase": "Album production",
+      "predecessors": [
+        "MG-628"
+      ],
+      "slug": "mg-629-album-layer",
+      "spec_path": "specs/629-mg-629-album-layer",
+      "scope": "Add an album object with a bible (motifs, harmonic signature, palette, tempo band, key set) and a track list with arc slots, sequencing by an arc template with key flow as a soft tie-break, stored in the durable workspace and exported as a folder of .mid/.mgl files with a manifest (research EP-8)",
+      "acceptance": "A 4-track fixture album round-trips, sequences deterministically by the arc template, the arc check reports the template match with energy defined as bar-weighted plan ENERGY plus notes per second and mean velocity with a margin, and it exports a manifest; every edit goes through the workspace service",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-630",
+      "name": "Cross-track album metrics",
+      "phase": "Album production",
+      "predecessors": [
+        "MG-629"
+      ],
+      "slug": "mg-630-cross-track-album-metrics",
+      "spec_path": "specs/630-mg-630-cross-track-album-metrics",
+      "scope": "Measure album motif recurrence across tracks (transposed or inverted) and the energy, tempo and density curves across the track list (research EP-9)",
+      "acceptance": "An album motif reused in at least 2 tracks of a fixture EP is detected; curves match hand-computed values",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-631",
+      "name": "Two-order LLM judge",
+      "phase": "Album production",
+      "predecessors": [
+        "MG-630"
+      ],
+      "slug": "mg-631-two-order-llm-judge",
+      "spec_path": "specs/631-mg-631-two-order-llm-judge",
+      "scope": "Run every Claude or Qwen pairwise A/B in both orders, turn disagreement into a tie or an escalation and record the flip rate (research EP-10)",
+      "acceptance": "Mocked judges produce a tie on disagreement; the flip rate is reported per provider on a fixed set; no real spend without an owner cap",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-632",
+      "name": "Owner preference loop",
+      "phase": "Album production",
+      "predecessors": [
+        "MG-631"
+      ],
+      "slug": "mg-632-owner-preference-loop",
+      "spec_path": "specs/632-mg-632-owner-preference-loop",
+      "scope": "Feed blind A/B listening packages with balanced order into Bradley-Terry ratings and variant ranking weights, with repeated pairs for a consistency rate (research EP-11)",
+      "acceptance": "Ratings entered in a listening sheet update the ranking; the consistency rate is shown; the answer key stays outside the listening folder; fixture ratings are synthetic, labelled synthetic and never counted as owner listening",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-633",
+      "name": "Provider batch campaigns",
+      "phase": "Album production",
+      "predecessors": [
+        "MG-632"
+      ],
+      "slug": "mg-633-provider-batch-campaigns",
+      "spec_path": "specs/633-mg-633-provider-batch-campaigns",
+      "scope": "Let a campaign run the song stages for N briefs with Qwen for volume and Claude for leverage points inside the budget reservation, with checkpoint and resume (research EP-12)",
+      "acceptance": "A mocked 4-brief run resumes after interruption with no duplicate spend; reservations are visible; uncertain requests are never resent automatically",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-634",
+      "name": "Prompt aliases and analysis profiles",
+      "phase": "Generation range and robustness",
+      "predecessors": [
+        "MG-633"
+      ],
+      "slug": "mg-634-prompt-aliases-and-analysis-profiles",
+      "spec_path": "specs/634-mg-634-prompt-aliases-and-analysis-profiles",
+      "scope": "Map prompt words to presets with an announced fallback and make analysis use the project's profile with weights for every preset (research EP-13)",
+      "acceptance": "\"lofi\", \"boom bap\" and \"pop\" select different presets or announce the fallback; every preset has analysis weights",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-635",
+      "name": "Genre presets",
+      "phase": "Generation range and robustness",
+      "predecessors": [
+        "MG-634"
+      ],
+      "slug": "mg-635-genre-presets",
+      "spec_path": "specs/635-mg-635-genre-presets",
+      "scope": "Add pop, rock, lofi/hip-hop, R&B and trap presets with cited conventions and calibrated bands, without copied songs (research EP-14)",
+      "acceptance": "Each preset compiles a gate-passing fixture; conventions cite sources; no artist imitation",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-636",
+      "name": "Engine robustness per section",
+      "phase": "Generation range and robustness",
+      "predecessors": [
+        "MG-635"
+      ],
+      "slug": "mg-636-engine-robustness-per-section",
+      "spec_path": "specs/636-mg-636-engine-robustness-per-section",
+      "scope": "Add a per-section engine fallback with an announced note and list minimum section bars and register minimums in the engine catalogue (research EP-15)",
+      "acceptance": "A full-song compile never fails because of one short section; the catalogue lists the limits; every fallback is announced",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-637",
+      "name": "Plan directive realization",
+      "phase": "Generation range and robustness",
+      "predecessors": [
+        "MG-636"
+      ],
+      "slug": "mg-637-plan-directive-realization",
+      "spec_path": "specs/637-mg-637-plan-directive-realization",
+      "scope": "Realize ENERGY TO, VARIATION, DEVELOPMENT, VOICING and CADENCE, or mark each in the plan editor and validator as having no effect (research EP-16)",
+      "acceptance": "Each directive either changes the output in a test or produces a visible no-effect warning",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-638",
+      "name": "Whole-mix register planner",
+      "phase": "Generation range and robustness",
+      "predecessors": [
+        "MG-637"
+      ],
+      "slug": "mg-638-whole-mix-register-planner",
+      "spec_path": "specs/638-mg-638-whole-mix-register-planner",
+      "scope": "Suggest register bands per role and flag overlaps across the whole mix from MGL, the studio and MCP (research EP-17)",
+      "acceptance": "The suggested layout lowers register collisions on the lab songs; suggestions are proposals only",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-639",
+      "name": "Build cache and project count",
+      "phase": "Build speed",
+      "predecessors": [
+        "MG-638"
+      ],
+      "slug": "mg-639-build-cache-and-project-count",
+      "spec_path": "specs/639-mg-639-build-cache-and-project-count",
+      "scope": "Use a compiler cache (sccache) when one is installed, never downloaded by the build, and fewer CMake projects for the test runners, comparing the Release ctest time with the earlier 500 s baseline",
+      "acceptance": "Clean and incremental build times before and after are measured and recorded; the gate and CI stay green; no behavior change",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-640",
+      "name": "Song and album guide",
+      "phase": "Documentation and validation",
+      "predecessors": [
+        "MG-639"
+      ],
+      "slug": "mg-640-song-and-album-guide",
+      "spec_path": "specs/640-mg-640-song-and-album-guide",
+      "scope": "Write the user guide chapter on making a full song and an album with Claude, Qwen and the offline engines (stages, guards, budget, blind listening), generated from the catalogues the tests check",
+      "acceptance": "Every step names a reachable command or tool; the docs check passes; no musical-quality claims",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-641",
+      "name": "Round 5 scripted journeys",
+      "phase": "Documentation and validation",
+      "predecessors": [
+        "MG-640"
+      ],
+      "slug": "mg-641-round-5-scripted-journeys",
+      "spec_path": "specs/641-mg-641-round-5-scripted-journeys",
+      "scope": "Script end-to-end journeys with mocked providers: brief to plan, lint, compile, metrics, critique, revision, album sequencing and export",
+      "acceptance": "Every journey passes with recorded oracles; mocks are labelled and never counted as real",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-642",
+      "name": "Real song production check",
+      "phase": "Documentation and validation",
+      "predecessors": [
+        "MG-641"
+      ],
+      "slug": "mg-642-real-song-production-check",
+      "spec_path": "specs/642-mg-642-real-song-production-check",
+      "scope": "Run the song stages with real Claude and local Qwen for one full song, and the album bible when the cap allows, within a new owner spend cap",
+      "acceptance": "Real run evidence within the owner cap with no uncertain resend; blocked until the owner sets the cap",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "pending",
+        "scope": "approved real Claude and local Qwen song and album production run within a new owner spend cap",
+        "evidence": [],
+        "note": null
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-643",
+      "name": "Round 5 integration and reconciliation",
+      "phase": "Documentation and validation",
+      "predecessors": [
+        "MG-642"
+      ],
+      "slug": "mg-643-round-5-integration-and-reconciliation",
+      "spec_path": "specs/643-mg-643-round-5-integration-and-reconciliation",
+      "scope": "Run the full gate and bring the ledger, evidence index, handoff and final reconciliation up to date for Round 5",
+      "acceptance": "Every Round 5 record is pass or an explicit owner hold; final reconciliation and handoff current; release stays on hold",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    }
+  ]
+}

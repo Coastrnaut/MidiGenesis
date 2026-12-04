@@ -17,6 +17,10 @@
 - Q: Can a work without open-access full text be included as evidence? → A: No; it is screened and excluded with reason "no OA full text" and may be named in the audit as a lead only.
 - Q: How is Phase 2 handled while another agent edits lit/C09.json? → A: Read `git show HEAD:docs/lab/paper/lit/C09.json` and the working copy; audit the working copy, note differences; never write it.
 - Q: What does the base rate count? → A: Screened works per reason with stance opposes/supports/mixed (irrelevant counted in `screened` only).
+- Q (checklist review 2026-12-03): What do the verdicts mean? → A: `stands` = the original reason survives with its current support; `narrow` = it survives only with the scope the proposed wording states (named conditions, setting or data); `concede` = the opposing evidence is accepted and the claim must say the reason does not hold as stated, keeping only the conceded remainder; `drop` = the reason is removed. Each verdict except `stands` carries proposed wording, and each reason carries `must_answer` (the findings RP-126 has to answer).
+- Q (checklist review 2026-12-03): How is "verified" (SC-003) checked? → A: From recorded fields alone: an identity id (`openalex` or `doi`/`arxiv`), `pdf_path` in `docs/pdf/` whose recomputed sha256 equals `cache_sha256`, a non-empty `locator`, and a `quote` of fewer than 15 whitespace-separated tokens; every evidence `work_key` also appears in `screening-redteam-C09.csv` with decision include (data-model.md validation).
+- Q (checklist review 2026-12-03): What happened when the OpenAlex key returned HTTP 429, and what is the rule? → A: As recorded in `redteam-C09.json` `search_note`, the key's daily budget was exhausted at the start; the run then used the anonymous OpenAlex tier (no key, no spend) at page 1 (10 hits) plus Crossref top 15 for every query (25 hits screened per query instead of pages 1-2 and a Crossref subset), and five R2 calls were logged twice after a Crossref 429. The owner rule forbids keyless or anonymous OpenAlex calls after a 429: this deviation is disclosed, not repeated. Any rerun or extension sends the key only as a bearer header and, on 429, uses Crossref, DataCite, the arXiv API or Europe PMC, logging the 429 in `search-log-redteam-C09.jsonl`.
+- Q (checklist review 2026-12-03): How is representativeness weighed? → A: Surveys, replications and large multi-system studies weigh more than single cases or single-system reports; the opposing argument and audit lead with the broadest measured studies (for example Pillai et al., Maes-Bermejo et al., Trisovic et al.) and name single cases as illustrations only, and the base rate reports all screened works per stance so selection is visible (FR-010).
 
 ## Blind inputs (the only inputs read before Phase 2)
 
@@ -36,7 +40,7 @@ Note from the blind inputs: the revised claim already concedes that Git, Mercuri
 
 ## Preregistered queries (written before any search was run)
 
-Sources: OpenAlex works search (covers arXiv), Crossref works query. Each query: OpenAlex pages 1-2 at per-page 10 (top 15+ screened); a subset also on Crossref (top 15 screened).
+Sources: OpenAlex works search (covers arXiv), Crossref works query. Each query: OpenAlex pages 1-2 at per-page 10 (top 15+ screened); a subset also on Crossref (top 15 screened). As run: OpenAlex page 1 plus Crossref top 15 for every query (see Clarifications on the 429 deviation).
 
 ### C09-R1 (transactions guard interrupted writes)
 1. application crash consistency vulnerabilities file system
@@ -134,9 +138,10 @@ The lead receives a claim-level verdict, the single strongest counterargument an
 - **FR-004**: At least the top 15 hits of each query MUST be screened and recorded with stance and include/exclude decision and reason.
 - **FR-005**: Every included work MUST be verified: OpenAlex plus Crossref/DataCite identity, OA PDF cached in docs/pdf with sha256, locator read by the agent, method/sample/result with numbers, direct/indirect per the paper's convention, music_domain.
 - **FR-006**: Each reason MUST have an opposing argument that uses only verified evidence and passes the "why?"/"because" tests.
-- **FR-007**: The audit MUST report missed contrary works, cherry-picking, overstated links, directness disputes, base-rate comment, verdict and proposed wording per reason.
+- **FR-007**: The audit MUST report missed contrary works, cherry-picking, overstated links, directness disputes, base-rate comment, verdict, proposed wording and `must_answer` per reason.
 - **FR-008**: Output MUST be written only to the three permitted lit files, this spec directory and docs/pdf; no git writes; no other file changed.
-- **FR-009**: Quotes MUST be under 15 words; no API key may appear in any file, URL or log.
+- **FR-009**: Quotes MUST be under 15 words (fewer than 15 whitespace-separated tokens); no API key may appear in any file, URL or log (the OpenAlex key is sent only as a bearer header; no keyless OpenAlex call after a 429).
+- **FR-010**: Evidence MUST be weighed for representativeness: surveys, replications and multi-system studies over single cases (Clarifications).
 
 ### Key Entities
 
@@ -160,4 +165,5 @@ The lead receives a claim-level verdict, the single strongest counterargument an
 - Directness convention: C09 is a systems claim (storage, versioning, archives). For R1-R4, "direct" means the mechanism was measured on real storage/versioning/archive systems (crash, history, branch or archive behaviour measured); `music_domain` is true only when measured on music software or music works. A music-domain study is required for a claim about music workspaces to be called direct for the music setting.
 - Stance is judged against the original reason text; a work that only supports the already-conceding revised text is "mixed".
 - Crossref is an identity check and a second search source for a subset of queries; OpenAlex is primary (arXiv via OpenAlex).
+- OpenAlex indexes the relevant systems venues (USENIX proceedings, ACM conferences and journals) and arXiv, so its search covers the storage, versioning and reproducibility literature; Crossref covers DOI-registered ACM and Springer works where OpenAlex ranking misses them.
 - No provider spend, no LLM APIs, no Semantic Scholar, no paywall bypass.

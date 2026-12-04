@@ -55,6 +55,48 @@ Resolved autonomously with documented defaults (no owner questions asked; parent
 - Q: Dai, Yu and Dannenberg 2022 is both a counted link and a contrary entry; is that changed? → A: No. It supports clause b and its 'pasting into a template' caveat limits clause c; both uses stay, and the argument note states the caveat.
 - Q: Must the argument note change if no candidate verifies? → A: Yes, still: the note must attribute clause c to Naruse et al. alone (adversarial review C4), even if no new link is merged.
 
+### Checklist review 2026-12-03
+
+Recorded while closing the feature. These resolve wording gaps found by the requirements-quality checklist and align
+the spec with what later review rounds did; they do not change what this feature delivered.
+
+- Q: What does a merged entry carry? → A: All scout fields, plus `revision: 3`, `merged_from` (the scout source, or
+  `search-RP-044` for a work found by this feature's own targeted search), and a `verification` block {identity_source,
+  identity_ok, sha256_ok, locator_read, notes} (data-model.md). The cached copy is recorded as `cache_file` under
+  `docs/pdf/` (the gitignored PDF cache this round's brief names; `out/paper-cache` is the round-1 cache with identical
+  copies but is not the location of record), `cache_sha256` equal to that file's sha256, and `source_url` of the lawful
+  copy.
+- Q: What does a screening row hold? → A: The columns of `lit/screening-C02.csv`: work_key, title, year, stage
+  (`full_text` for candidates read in full, `identity` for identity failures), decision (include or exclude), reason
+  (prefixed with "RP-044:", naming the failed check, the placement or the because-test result) and claim_reason.
+- Q: Which links may the argument note cite as support? → A: Admissible support is a link counted in
+  `claim-evidence-matrix.csv` after review, or a link newly merged by this feature with `access: full_text` and a
+  locator read by the worker. Links with verdict partial, abstract-only access or a dropped status may appear only as
+  conceded limits, never as support.
+- Q: What if a candidate's finding turns out contrary on reading? → A: It goes to `contrary` with a `bearing` that
+  says which part of the reason it limits; if it neither supports nor limits the reason (fails the because test), it
+  is dropped with a screening row.
+- Q: How is the 4-sentence limit counted, and what governs later rounds? → A: A sentence is a text unit ending in '.',
+  '?' or '!' followed by a space or the end of the field; abbreviations (et al., Sec., e.g.) and decimal points do not
+  end sentences. The limit binds the note as this feature wrote it (end state "implemented, awaiting re-review").
+  Later independent re-reviews (`lit/review-round3-C02.json`, `lit/review-round4-C02.json`,
+  `lit/review-round5-C02.json`) and the red-team reconciliation (RP-139, `lit/redteam-C02.json`) lengthened the note
+  with the concessions they required; those edits are governed by the review files and the RP-119 node budget, not
+  by this feature's success criteria.
+- Q: Which success criteria need files beyond the three lit files? → A: "Counted" status is read from
+  `claim-evidence-matrix.csv` (built by `tools/integrate.py` from the review files) and the hash check needs the cached
+  file in `docs/pdf/`; every other criterion is checked from `lit/C02.json`, `lit/search-log-C02.jsonl` and
+  `lit/screening-C02.csv`.
+- Q: Which access and privacy rules apply? → A: Lawful open access only (no paywall bypass); the OpenAlex key is read
+  from file at call time and sent only as a bearer header, never printed, logged or written; arXiv fetches at least 3 s
+  apart with a 60 s wait on HTTP 429; quotes under 15 words; no git writes and no `.specify/feature.json` edits (the
+  lead commits). Reviewer labels from later rounds win over this feature's baseline labels.
+- Q: Which version is recorded for a repository author copy? → A: `version: accepted manuscript`, with locators mapped
+  to that copy, accepted only if the repository record shows public access (research.md R2).
+- Q: What did later rounds change for C02-R3? → A: Review round 3 judged Sears et al. 2018 partial (context only,
+  not counted); the lead's music-claim rule relabelled Naruse et al. and Dai, Yu and Dannenberg 2022 direct, and the
+  Naruse entailment was limited to listener-judged boundaries.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Clause (a) gains independent corpus and perception evidence (Priority: P1)
@@ -155,3 +197,5 @@ or newly merged links, and states at least the listener gap and the single-gener
 - More than 3 links is allowed here because the new ones add a different method (rule mining, probabilistic
   expectation, perception experiment) and an independent corpus.
 - Phase B starts only after the lead's "proceed"; no git writes.
+- Merged links count only after the lead's independent re-review; this feature reports them as merged, awaiting
+  re-review.

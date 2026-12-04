@@ -64,6 +64,21 @@ Resolved autonomously with documented defaults (no owner questions asked; parent
   decision; `out/paper-cache` only a legacy fallback). Screening `reason` text starts "RP-116:"; search-log `notes`
   start "RP-116". `argument_note_revision` is created on C20-R3 with value 2 (revision 1 is the worker note accepted in
   round 2). Closure is "counted 3 + merged pending M", "implemented, awaiting re-review".
+- Q (checklist review 2026-12-03): What if OpenAlex refuses calls (HTTP 429)? → A: No keyless or anonymous OpenAlex
+  fallback (owner rule). Identity then uses the DataCite record of the arXiv DOI (10.48550/arXiv.1306.1461), the
+  published-version check uses a Crossref title search, and the contrary search counts Crossref plus Europe PMC as its
+  2 sources; the 429 is logged. This is what was delivered (`verification.md`): OpenAlex quota exhausted on
+  2026-12-03, 7 contrary queries over Crossref and Europe PMC.
+- Q (checklist review 2026-12-03): Where does a contrary-search hit go if it qualifies rather than contradicts? → A:
+  Into `links` with `merged_from: "rp-116-search"` and its bearing stated (delivered: Clark, Connor and Isch 2023,
+  indirect, about the speed of self-correction); contradicting hits go into `contrary` (Serra-Garcia and Gneezy;
+  von Hippel). Every examined hit gets a screening row.
+- Q (checklist review 2026-12-03): How do later rounds relate to this spec? → A: This spec governs the snapshot this
+  feature delivered (revision-3 merges, note revision 2, `verification.md`). Later independent re-reviews
+  (`lit/review-round3-C20.json` to `review-round5-C20.json`) and the RP-157 red-team merges may count, relabel or add
+  entries, change the reason's status (now "conceded") and rewrite the note (now revision 4); those changes are
+  governed by the review files. The 4-sentence limit and revision number of FR-008 and FR-012 bind the note as this
+  feature wrote it.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -117,21 +132,28 @@ benchmark delimits that benchmark's hypotheses only).
 
 ### Functional Requirements
 
-- **FR-001**: The candidate's identity MUST be confirmed via OpenAlex (and the arXiv listing page or Crossref if a
-  published version exists).
+- **FR-001**: The candidate's identity MUST be confirmed via OpenAlex, or the DataCite record of its arXiv DOI when
+  OpenAlex refuses (HTTP 429, logged), and via Crossref if a published version exists.
 - **FR-002**: The candidate MUST have a lawful open-access full text under `docs/pdf` whose recomputed sha256 equals
-  the recorded value.
+  the recorded value, with its source URL recorded; on a mismatch it is re-fetched from arXiv (at least 3 s between
+  fetches) or dropped and logged (Edge Cases).
 - **FR-003**: The locator MUST be read by this feature's worker; finding paraphrased in at most 2 sentences, quotes
   under 15 words, numbers matching the text.
-- **FR-004**: A merged entry MUST keep all scout fields and add `"revision": 3`, `"merged_from"` and `"music_domain"`.
+- **FR-004**: A merged entry MUST keep all scout fields and add `"revision": 3`, `"merged_from"` (`"scout-repro"`, or
+  `"rp-116-search"` for search hits), `"music_domain"` and a `verification` block (data-model.md); the per-candidate
+  audit table is `specs/rp-116-c20-r3-evidence/verification.md`.
 - **FR-005**: Directness MUST follow the C20 rule (reproducibility or documentation tested on research software or
   music-computing instruments); counted links keep their round-2 labels.
 - **FR-006**: The note's "no contrary study" statement MUST be backed by at least 6 RP-116-tagged queries across at
-  least 2 sources, or removed.
+  least 2 sources (OpenAlex and Crossref; on an OpenAlex 429, Crossref plus Europe PMC), or removed. Top hits are
+  screened by title and abstract, plausible contrary works are read in full and verified like the scout candidate, and
+  every examined hit gets a screening row (research.md D3).
 - **FR-007**: Decisions MUST be logged in `screening-C20.csv` (reason text starting "RP-116:") and
   `search-log-C20.jsonl`.
 - **FR-008**: The C20-R3 `argument_note` MUST be 4 sentences or fewer, cite only counted or newly merged works, and
-  concede the strongest counterevidence.
+  concede the strongest counterevidence: publication bias limits how often negative results appear (cited only if
+  read and verified, Clarification 4), a negative result on one benchmark delimits only that benchmark's hypotheses,
+  and any verified contrary work from the FR-006 search.
 - **FR-009**: Writes MUST be limited to the C20-R3 object of `lit/C20.json`, `lit/search-log-C20.jsonl` and
   `lit/screening-C20.csv`; no git writes, no `.specify/feature.json`.
 - **FR-010**: Merged entries MUST NOT be reported as counted; the feature ends "implemented, awaiting re-review".

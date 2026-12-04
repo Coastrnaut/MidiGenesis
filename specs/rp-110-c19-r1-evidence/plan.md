@@ -33,7 +33,9 @@ candidate; at least 6 RP-110 search-log lines over at least 2 sources; reasons C
 unchanged by RP-110 (compare JSON dumps); `ctest --preset windows-msvc-release -R "^(governance|docs)\."` unaffected (no
 MG spec, ledger or src change).
 
-**Target Platform**: shared checkout `C:/GIT/MidiGenesis` (shared with engineering).
+**Target Platform**: research worktree `C:/GIT/MidiGenesis/.claude/worktrees/research-paper` (branch research/paper,
+owner rule 2026-12-03); PDFs in the shared gitignored cache `C:/GIT/MidiGenesis/docs/pdf/`. On a keyed OpenAlex HTTP 429
+the worker uses Crossref, DataCite, the arXiv API or Europe PMC (never keyless OpenAlex) and logs the 429.
 
 **Project Type**: research evidence record.
 

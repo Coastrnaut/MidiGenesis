@@ -177,6 +177,38 @@ private slots:
         QVERIFY(find(r, "section.key", 1, true));
         QCOMPARE(r.hardViolations, 5);
     }
+    // Defect fix (research, 2026-12-03): the per-section estimate reads the section's own notes only. Section a
+    // (bars 0-3) is a near tie between C major and A minor on its notes (C major wins); the song-final chord Am in
+    // section b (G major notes) must neither move section a's estimate nor stand in for evidence in either section.
+    void keyEstimateReadsSectionNotesOnly() {
+        Composition c;
+        c.key = {0, "major"};
+        c.keyChanges.push_back({4, KeySignature{7, "major"}});
+        c.timeMap.setTempo(0, 120);
+        c.sections = {{"a", "verse", 0, 4, 0.5, 0.5, false}, {"b", "chorus", 4, 4, 0.5, 0.5, false}};
+        Track lead = fxTrack(c, TrackRole::Lead, 0);
+        Tick at = 0;
+        for (int p : {60, 72, 62, 64, 65, 67, 79, 69, 81, 71}) { fxNote(c, lead, at, 480, p); at += 480; }  // C2 D E F G2 A2 B
+        at = 4 * kBar;
+        for (int p : {67, 79, 67, 69, 71, 83, 72, 74, 86, 76, 78}) { fxNote(c, lead, at, 480, p); at += 480; }  // G3 A B2 C D2 E F#
+        c.tracks = {lead};
+        c.chords.push_back({0, 4 * kBar, "C", "I", 0, {0, 4, 7}, -1, false});
+        c.chords.push_back({4 * kBar, 3 * kBar, "G", "I", 7, {7, 11, 2}, -1, false});
+        c.chords.push_back({7 * kBar, kBar, "Am", "ii", 9, {9, 0, 4}, -1, false});
+        StructureRequest q;
+        SectionRequest a;
+        a.key = KeySignature{0, "major"};
+        SectionRequest b;
+        b.key = KeySignature{7, "major"};
+        q.sections = {a, b};
+        auto r = evaluateStructureAdherence(q, c).value();
+        auto* ea = find(r, "section.key_estimate", 0, true);
+        QVERIFY2(ea, "section a estimate must be C major from its own notes");
+        QVERIFY(ea->actual.find("C major") != std::string::npos);
+        auto* eb = find(r, "section.key_estimate", 1, true);
+        QVERIFY2(eb, "section b estimate must be G major from its own notes");
+        QVERIFY(eb->actual.find("G major") != std::string::npos);
+    }
     // US2
     void fromPlan() {
         ai::SongPlan plan;

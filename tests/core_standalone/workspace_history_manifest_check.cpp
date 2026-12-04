@@ -11,6 +11,7 @@
 #include <functional>
 #include <string>
 
+#include "midigenesis/core/project.h"
 #include "midigenesis/workspace/backup.h"
 #include "midigenesis/workspace/candidate_promotion.h"
 #include "midigenesis/workspace/history_manifest.h"
@@ -143,6 +144,32 @@ int run() {
     auto bad = historyManifestFromJson(tampered);
     CHECK(!bad.ok() && bad.error().code == "ws.backup.manifest");
     CHECK(!historyManifestFromJson(mg::Json::object()).ok());
+    // Research mismatch item 8: every version carries the engine version that produced it and it survives the roundtrip.
+    for (const auto& e : m.revisions) CHECK(e.engine == std::string(kEngineVersion));
+    CHECK(j["revisions"].asArray().front()["engine"].asString() == std::string(kEngineVersion));
+    {  // A description written before the field existed (no "engine" key) still parses with an unknown engine and the
+       // same digest; an unknown engine is left out of the JSON again, so its digest is unchanged.
+        HistoryManifest older = m;
+        for (auto& e : older.revisions) e.engine.clear();
+        mg::Json oj = historyManifestToJson(older);  // digest field still the one of `m`
+        mg::Json body = mg::Json::object();
+        for (const auto& [k, v] : oj.asObject())
+            if (k != "digest") body[k] = v;
+        CHECK(oj["revisions"].asArray().front()["engine"].isNull());
+        oj["digest"] = mg::Json(mg::sha256Hex(body.dump()));
+        auto parsedOld = historyManifestFromJson(oj);
+        CHECK(parsedOld.ok() && parsedOld->revisions.front().engine.empty());
+        CHECK(historyManifestToJson(parsedOld.value()).dump() == oj.dump());
+        mg::Json wrongType = j;
+        mg::Json revs = j["revisions"];
+        mg::Json first = revs.asArray().front();
+        first["engine"] = mg::Json(std::int64_t(7));
+        mg::JsonArray arr = revs.asArray();
+        arr.front() = first;
+        wrongType["revisions"] = mg::Json(std::move(arr));
+        auto wrong = historyManifestFromJson(wrongType);
+        CHECK(!wrong.ok() && wrong.error().message.find("malformed: revision") != std::string::npos);
+    }
     // No transcript or key text.
     const std::string text = j.dump();
     CHECK(text.find("transcript") == std::string::npos && text.find("sk-") == std::string::npos && text.find("@") == std::string::npos);

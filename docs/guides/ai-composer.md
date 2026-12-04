@@ -84,6 +84,9 @@ with an opaque id such as `pp_1a2b3c4d5e6f7a8b`; it never contains a key, e-mail
 - **Precedence:** a per-task choice wins over a per-role choice, which wins over the default.
 - **Offline-only roles:** the revision specialist, the reviewer and the coordinator never consult a model. Routing one
   of them to a provider is refused (`routing.role_offline_only`).
+  The revision specialist's patches are deterministic seeded regenerations of the flagged bars with the track's own
+  engine, kept only when a re-measure shows the finding shrank; it does not edit notes directly (see
+  `docs/orchestration/revision-specialist.md`).
 - **No substitution:** if the chosen profile is missing or unavailable, the task fails with the reason
   (`routing.profile_missing`, `routing.profile_unavailable`). Nothing is sent and no other provider, remote or offline,
   is used instead.
@@ -104,7 +107,7 @@ never propose. Every provider role gets a draft check that applies the same vali
 session, including the AI song flow, a role whose provider supports tools works through a short tool loop (at most 4
 provider calls per role, within the session budget) when "Let the AI use musical tools" is ticked (the default); this
 makes more requests, about twice the cost. Switch it off for the session, or per role in the Roles panel. The full
-table with the reason for each role is in [Role tool sets](../round4/role-toolsets.md).
+table with the reason for each role is in [Role tool sets](../lab/engineering/rounds/round4/role-toolsets.md).
 
 **Using the tools, step by step (MG-611).**
 

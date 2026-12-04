@@ -10,42 +10,42 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are all six node fields named, ordered and required to be non-empty, in the existing node style? [Completeness, Spec §FR-002, §FR-011]
-- [ ] CHK002 Is the Check line required, with its wording while RP-157 is pending, and excluded with the heading from the word count? [Completeness, Spec §FR-011, §FR-013]
-- [ ] CHK003 Is the location and content of the trace (statement rows and red-team answer table) specified? [Completeness, Spec §FR-014, data-model.md]
-- [ ] CHK004 Is the concession of the paper's own trail gaps (deviations 8 and 9) required wherever X5-X7 are cited? [Completeness, Spec §FR-015]
+- [x] CHK001 Are all six node fields named, ordered and required to be non-empty, in the existing node style? [Completeness, Spec §FR-002, §FR-011] (Met: FR-002, FR-011 and SC-001: six fields in parent order, non-empty, existing node style)
+- [x] CHK002 Is the Check line required, with its wording while RP-157 is pending, and excluded with the heading from the word count? [Completeness, Spec §FR-011, §FR-013] (Met: FR-011 and Clarification 5: Check line required, pending wording given, excluded from count)
+- [x] CHK003 Is the location and content of the trace (statement rows and red-team answer table) specified? [Completeness, Spec §FR-014, data-model.md] (Met: FR-014 and data-model.md: trace.md statement rows and red-team answer table)
+- [x] CHK004 Is the concession of the paper's own trail gaps (deviations 8 and 9) required wherever X5-X7 are cited? [Completeness, Spec §FR-015] (Met: FR-015 now applies wherever X5, X6 or X7 is cited, matching contract item 5)
 
 ## Requirement Clarity
 
-- [ ] CHK005 Is "strongest counterargument" defined by an objective rule (defeats the most reasons if true), including when a red-team finding replaces it? [Clarity, Spec §FR-005, Clarifications]
-- [ ] CHK006 Is the "C20, because R1-R4" warrant specified so the joint entailment (repeat, compare, delimit, inspect) is explicit, with Musgrave et al. counted once across R2 and R3? [Clarity, Spec §FR-003, research.md D2]
-- [ ] CHK007 Is X1's scope (one machine, fixed build, input and seed, no perturbation) required verbatim enough to prevent cross-environment readings? [Clarity, Spec §FR-006, §SC-004]
-- [ ] CHK008 Is the wording rule for "hybrid" (LLM-dependent outputs never called reproducible) unambiguous? [Clarity, Spec §FR-016]
-- [ ] CHK009 Are the four RP-157 answer types (rebut with evidence, narrow, concede, drop) defined with where each is recorded? [Clarity, Spec §FR-013, data-model.md]
+- [x] CHK005 Is "strongest counterargument" defined by an objective rule (defeats the most reasons if true), including when a red-team finding replaces it? [Clarity, Spec §FR-005, Clarifications] (Met: FR-005 now gives the objective rule and when a red-team finding replaces the register entry)
+- [x] CHK006 Is the "C20, because R1-R4" warrant specified so the joint entailment (repeat, compare, delimit, inspect) is explicit, with Musgrave et al. counted once across R2 and R3? [Clarity, Spec §FR-003, research.md D2] (Met: FR-003 now names the repeat/compare/delimit/inspect entailment and counts Musgrave once)
+- [x] CHK007 Is X1's scope (one machine, fixed build, input and seed, no perturbation) required verbatim enough to prevent cross-environment readings? [Clarity, Spec §FR-006, §SC-004] (Met: FR-006 and SC-004 require the one-machine, fixed-build, no-perturbation scope)
+- [x] CHK008 Is the wording rule for "hybrid" (LLM-dependent outputs never called reproducible) unambiguous? [Clarity, Spec §FR-016] (Met: FR-016: LLM-dependent outputs never called reproducible; 'hybrid' dropped or limited)
+- [x] CHK009 Are the four RP-157 answer types (rebut with evidence, narrow, concede, drop) defined with where each is recorded? [Clarity, Spec §FR-013, data-model.md] (Met: FR-013 now defines rebut, narrow, concede and drop and the trace.md row where each is recorded)
 
 ## Requirement Consistency
 
-- [ ] CHK010 Are the proposed edges consistent with the existing nodes that mention C20 (C01, C03, C07, C08, C09, C11, C19), with any disagreement flagged? [Consistency, Spec §US3, Clarifications]
-- [ ] CHK011 Is the final wording consistent with the revised claim in `lit/C20.json` and the register's counterargument? [Consistency, Spec §Assumptions, research.md D1]
-- [ ] CHK012 Is the provisional-link rule identical in spec, contract and data model? [Consistency, Spec §FR-010, contracts/c20-node.md]
-- [ ] CHK013 Are the closure states (implemented blocked on RP-157; closed after answers and the lead's check) consistent between spec, contract and data model? [Consistency, Spec §FR-017, data-model.md]
+- [x] CHK010 Are the proposed edges consistent with the existing nodes that mention C20 (C01, C03, C07, C08, C09, C11, C19), with any disagreement flagged? [Consistency, Spec §US3, Clarifications] (Met: Clarification 3 checks each edge against existing nodes; FR-012 and SC-006 require flags)
+- [x] CHK011 Is the final wording consistent with the revised claim in `lit/C20.json` and the register's counterargument? [Consistency, Spec §Assumptions, research.md D1] (Met: Assumptions and research D1: wording starts from lit/C20.json revised_claim; trace row 1)
+- [x] CHK012 Is the provisional-link rule identical in spec, contract and data model? [Consistency, Spec §FR-010, contracts/c20-node.md] (Met: FR-010, contract item 4 and data-model trace row 'provisional' state the same rule)
+- [x] CHK013 Are the closure states (implemented blocked on RP-157; closed after answers and the lead's check) consistent between spec, contract and data model? [Consistency, Spec §FR-017, data-model.md] (Met: FR-017 now states closure after answers and the lead's check, matching contract and data-model states)
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK014 Can "0 untraced factual statements" be checked objectively against the matrix, counterarguments.md, experiments.md, deviations.md and the red-team file? [Measurability, Spec §SC-002]
-- [ ] CHK015 Can SC-005 (all RP-157 findings answered) be checked by matching finding ids to trace rows? [Measurability, Spec §SC-005]
+- [x] CHK014 Can "0 untraced factual statements" be checked objectively against the matrix, counterarguments.md, experiments.md, deviations.md and the red-team file? [Measurability, Spec §SC-002] (Met: FR-004 now lists the resolvable source files and the trace.md matching method)
+- [x] CHK015 Can SC-005 (all RP-157 findings answered) be checked by matching finding ids to trace rows? [Measurability, Spec §SC-005] (Met: FR-013 requires a finding-id row per finding in the trace.md answer table)
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK016 Are the scenarios "RP-157 delivered before Phase B" and "RP-157 still pending" both specified? [Coverage, Spec §US2, Clarifications]
-- [ ] CHK017 Is the case where RP-115 stays below 3 links reflected in the warrant requirements? [Edge Case, Spec §Edge Cases]
-- [ ] CHK018 Is reopening the node after the lead's re-review changes counts addressed? [Coverage, Spec §Edge Cases]
+- [x] CHK016 Are the scenarios "RP-157 delivered before Phase B" and "RP-157 still pending" both specified? [Coverage, Spec §US2, Clarifications] (Met: Clarification 5 and US2 scenarios 1-2 cover delivered and pending)
+- [x] CHK017 Is the case where RP-115 stays below 3 links reflected in the warrant requirements? [Edge Case, Spec §Edge Cases] (Met: Edge Case: the warrant says R2 rests on two links)
+- [x] CHK018 Is reopening the node after the lead's re-review changes counts addressed? [Coverage, Spec §Edge Cases] (Met: Edge Case: node reopened when counts change after re-review)
 
 ## Dependencies and Assumptions
 
-- [ ] CHK019 Is the ordering dependency (node written only after RP-114..RP-117 are implemented) stated? [Dependency, Spec §FR-008]
-- [ ] CHK020 Are the write limits (only the node file and the feature directory; no argument-map.md, ledger or git writes) explicit? [Dependency, Spec §FR-001, §FR-009]
-- [ ] CHK021 Is it stated that the adversarial check and manuscript update belong to the lead? [Assumption, Spec §Assumptions]
+- [x] CHK019 Is the ordering dependency (node written only after RP-114..RP-117 are implemented) stated? [Dependency, Spec §FR-008] (Met: FR-008 and Assumptions)
+- [x] CHK020 Are the write limits (only the node file and the feature directory; no argument-map.md, ledger or git writes) explicit? [Dependency, Spec §FR-001, §FR-009] (Met: FR-001 and FR-009 (now listing node file and feature directory only; no argument-map, lit, matrix, ledger or git))
+- [x] CHK021 Is it stated that the adversarial check and manuscript update belong to the lead? [Assumption, Spec §Assumptions] (Met: Assumptions: adversarial check and manuscript update are the lead's)
 
 ## Notes
 

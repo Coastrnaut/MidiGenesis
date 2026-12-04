@@ -10,35 +10,35 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are all six fields named and ordered in the requirements? [Completeness, Spec §FR-002, data-model.md]
-- [ ] CHK002 Is the source of each field's content (links, counterarguments.md, experiments.md, argument-map.md) specified? [Traceability, Spec §FR-004]
-- [ ] CHK003 Is the warrant required to cover all four reasons, including how each contributes? [Completeness, research.md]
+- [x] CHK001 Are all six fields named and ordered in the requirements? [Completeness, Spec §FR-002, data-model.md] -- FR-002 + data-model.md (order)
+- [x] CHK002 Is the source of each field's content (links, counterarguments.md, experiments.md, argument-map.md) specified? [Traceability, Spec §FR-004] -- per-field sources added to Clarifications (checklist review)
+- [x] CHK003 Is the warrant required to cover all four reasons, including how each contributes? [Completeness, research.md] -- Clarification added (each of R1-R4 named with its contribution)
 
 ## Requirement Clarity
 
-- [ ] CHK004 Is "about 250 words" quantified (at most 275)? [Clarity, Spec §FR-003]
-- [ ] CHK005 Is the selection rule for the strongest counterargument stated? [Clarity, Spec §Clarifications]
-- [ ] CHK006 Are the forbidden claims in the final wording (better music, measured complementarity) explicit? [Clarity, Spec §FR-005]
+- [x] CHK004 Is "about 250 words" quantified (at most 275)? [Clarity, Spec §FR-003] -- FR-003 (at most 275)
+- [x] CHK005 Is the selection rule for the strongest counterargument stated? [Clarity, Spec §Clarifications] -- Context (umbrella rule) + Clarifications
+- [x] CHK006 Are the forbidden claims in the final wording (better music, measured complementarity) explicit? [Clarity, Spec §FR-005] -- FR-005
 
 ## Requirement Consistency
 
-- [ ] CHK007 Do the planned edges agree with the provisional dependencies in argument-map.md or require a stated correction? [Consistency, Spec §User Story 2]
-- [ ] CHK008 Is the final wording requirement consistent with the revised claim in lit/C03.json? [Consistency, Spec §Context]
+- [x] CHK007 Do the planned edges agree with the provisional dependencies in argument-map.md or require a stated correction? [Consistency, Spec §User Story 2] -- US2 (edges confirm or correct with a reason)
+- [x] CHK008 Is the final wording requirement consistent with the revised claim in lit/C03.json? [Consistency, Spec §Context] -- FR-005 now requires agreement with revised_claim
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK009 Can "every statement traces to a source" be checked objectively? [Measurability, Spec §SC-002]
-- [ ] CHK010 Is the minimum number of edges (4) and experiments (2) stated? [Measurability, Spec §SC-003, §SC-004]
+- [x] CHK009 Can "every statement traces to a source" be checked objectively? [Measurability, Spec §SC-002] -- SC-002 + per-field source mapping
+- [x] CHK010 Is the minimum number of edges (4) and experiments (2) stated? [Measurability, Spec §SC-003, §SC-004] -- SC-003 (2 experiments), SC-004 (4 edges)
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK011 Is the treatment of results against the claim (X3 energy weak) required? [Coverage, Spec §User Story 1]
-- [ ] CHK012 Is the marking of statements resting on unreviewed links specified? [Edge Case, Spec §Clarifications]
-- [ ] CHK013 Is behaviour defined when an evidence task narrows a reason further before the node is written? [Edge Case, Spec §Edge Cases]
+- [x] CHK011 Is the treatment of results against the claim (X3 energy weak) required? [Coverage, Spec §User Story 1] -- US1 scenario 3 + FR-007
+- [x] CHK012 Is the marking of statements resting on unreviewed links specified? [Edge Case, Spec §Clarifications] -- Clarifications + Edge Cases (marker and its removal)
+- [x] CHK013 Is behaviour defined when an evidence task narrows a reason further before the node is written? [Edge Case, Spec §Edge Cases] -- Edge Cases (node uses the narrowed wording)
 
 ## Scope
 
-- [ ] CHK014 Is the prohibition on editing argument-map.md, counterarguments.md and the manuscript explicit? [Completeness, Spec §FR-001]
+- [x] CHK014 Is the prohibition on editing argument-map.md, counterarguments.md and the manuscript explicit? [Completeness, Spec §FR-001] -- FR-001
 
 ## Notes
 

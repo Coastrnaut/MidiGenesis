@@ -54,6 +54,14 @@ Resolved autonomously with documented defaults (research lead brief, autonomous 
   scout recorded it so later matching works. The locator names the version actually read (the cached PDF).
 - Q: The ledger baseline says 2/2 but the matrix says 3/3; which wins? → A: The matrix (FIGARO was counted in the
   round-2 re-review). Ledger baselines are lead-owned: the difference is reported, not edited.
+- Q: Which single item is "the strongest counterevidence" the note must concede? → A: Pop Music Transformer's own
+  Sec 5.3 (a grid over-regularises timing), because it comes from a counted link and contradicts the reason's
+  direction directly; Syncopation and the Score (syncopation measures only approximate perception) is the second
+  item and is conceded if space allows. Other contrary items are optional.
+- Q: Does the 4-sentence argument-note limit bind the note after later review rounds? → A: It binds the note this
+  task writes (checked at this task's closure, SC-003). Later red-team (RP-153) and independent re-review rounds may
+  lengthen the note to answer their findings; those changes are governed by the review files
+  (`lit/review-round*-C16.json`, `lit/redteam-C16*.json`) and by the node's word budget in RP-133, not by this task.
 - Q: Where do the per-candidate audit trace tables go? → A: Inside this feature directory (the plan's research and
   data-model files), not in `lit/`; `lit/` keeps only the three permitted files.
 
@@ -155,4 +163,6 @@ fewer sentences; it keeps the reviewer's FIGARO wording and the "all learned mod
 - The matrix (3 counted / 3 direct) is authoritative over the older ledger baseline (2/2).
 - Existing counted links keep their review verdicts; only the new item is re-reviewed.
 - No new literature search is needed (the reason already meets its target); only verification queries are logged.
+  The ledger acceptance text asks for added evidence only "if any exists": the scout round 3 search already looked
+  for it and returned one candidate (BEAT), so verifying that candidate discharges the clause.
 - Implementation (Phase B) starts only after the lead's "proceed", because another agent is editing `lit/C16.json`.

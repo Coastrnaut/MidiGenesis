@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""MG-140: offline structural check of the research source register (docs/research/sources.json).
+"""MG-140: offline structural check of the research source register (docs/lab/engineering/research/sources.json).
 
 Usage: python -I scripts/research_check.py [--file PATH] [--register MD]
 Checks required fields, identifiers, URLs/DOIs, feature coverage, Markdown drift and forbidden clearance
@@ -14,19 +14,19 @@ from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-DEFAULT = ROOT / "docs" / "research" / "sources.json"
-DEFAULT_MD = ROOT / "docs" / "research" / "source-register.md"
+DEFAULT = ROOT / "docs" / "lab" / "engineering" / "research" / "sources.json"
+DEFAULT_MD = ROOT / "docs" / "lab" / "engineering" / "research" / "source-register.md"
 MIN_SOURCES = 40
 ACTIVE = [f"MG-{n:03d}" for n in range(137, 302)]
 ACTIVE_SET = set(ACTIVE)
 # Round 3 (MG-302..MG-581): sources may inform these features and the feature map may list them; coverage of
-# every Round 3 feature is not required here (Round 3 notes live in docs/round3/research/).
+# every Round 3 feature is not required here (Round 3 notes live in docs/lab/engineering/rounds/round3/research/).
 ROUND3 = [f"MG-{n:03d}" for n in range(302, 582)]
 # MG-582: Round 4 (MG-582..MG-610, plus the owner amendment MG-611 of 2026-12-02) is informed the same way (Round 4
-# notes live in docs/round4/research/).
+# notes live in docs/lab/engineering/rounds/round4/research/).
 # MG-587: Round 4 source ids may have four digits (S1000+).
 ROUND4 = [f"MG-{n:03d}" for n in range(582, 612)]
-# MG-613: Round 5 (MG-612..MG-643) is informed the same way (Round 5 notes live in docs/round5/research/).
+# MG-613: Round 5 (MG-612..MG-643) is informed the same way (Round 5 notes live in docs/lab/engineering/rounds/round5/research/).
 ROUND5 = [f"MG-{n:03d}" for n in range(612, 644)]
 ALLOWED_SET = ACTIVE_SET | set(ROUND3) | set(ROUND4) | set(ROUND5)
 REQUIRED = ("id", "category", "title", "authors", "year", "venue", "doi", "url", "access_date",
@@ -178,7 +178,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--file", type=Path, default=None)
     ap.add_argument("--register", type=Path, default=None,
-                    help="Markdown register to drift-check (default: docs/research/source-register.md when --file is omitted)")
+                    help="Markdown register to drift-check (default: docs/lab/engineering/research/source-register.md when --file is omitted)")
     a = ap.parse_args(argv)
     if a.file is None:
         a.file = DEFAULT

@@ -10,34 +10,34 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Does the spec state which clause of the reason the sample-count candidates support (several outputs) and which they do not (seed recording)? [Completeness, Spec §Clarifications]
-- [ ] CHK002 Are both review nuances (small sampling-seed share; SAME-SEED task dependence) required in the note or contrary entries? [Completeness, Spec §FR-006, §FR-007]
-- [ ] CHK003 Are the no-direct trail parameters (>= 6 queries, >= 2 sources, query types) specified? [Completeness, Spec §FR-005, §Clarifications]
-- [ ] CHK004 Is the handling of the reviewer's missed Bouthillier contrary items (extend, not duplicate) specified? [Completeness, Spec §Clarifications]
+- [x] CHK001 Does the spec state which clause of the reason the sample-count candidates support (several outputs) and which they do not (seed recording)? [Completeness, Spec §Clarifications] -- Clarifications (several outputs, not seed recording)
+- [x] CHK002 Are both review nuances (small sampling-seed share; SAME-SEED task dependence) required in the note or contrary entries? [Completeness, Spec §FR-006, §FR-007] -- FR-006 (SAME-SEED task dependence) + FR-007 (small fixed-model share)
+- [x] CHK003 Are the no-direct trail parameters (>= 6 queries, >= 2 sources, query types) specified? [Completeness, Spec §FR-005, §Clarifications] -- FR-005 + Clarifications
+- [x] CHK004 Is the handling of the reviewer's missed Bouthillier contrary items (extend, not duplicate) specified? [Completeness, Spec §Clarifications] -- Clarifications (extend existing Bouthillier entry, no duplicate)
 
 ## Requirement Clarity
 
-- [ ] CHK005 Is the condition for narrowing the revised text again (FR-008) stated objectively? [Clarity, Spec §FR-008, §Clarifications]
-- [ ] CHK006 Is "music-domain link" defined (audio vs symbolic both count, both indirect)? [Ambiguity, Spec §SC-001]
+- [x] CHK005 Is the condition for narrowing the revised text again (FR-008) stated objectively? [Clarity, Spec §FR-008, §Clarifications] -- FR-008 condition (substantial/major unqualified for fixed models)
+- [x] CHK006 Is "music-domain link" defined (audio vs symbolic both count, both indirect)? [Ambiguity, Spec §SC-001] -- definition added to Clarifications (checklist review)
 
 ## Requirement Consistency
 
-- [ ] CHK007 Is the exclusion of repository experiment X1 from links consistent with the umbrella rule that repository tests are not literature? [Consistency, Spec §Clarifications]
-- [ ] CHK008 Is the preference for the published ICASSP version of Gui et al. consistent with the record's `version` field (preprint read)? [Consistency, Spec §Edge Cases]
+- [x] CHK007 Is the exclusion of repository experiment X1 from links consistent with the umbrella rule that repository tests are not literature? [Consistency, Spec §Clarifications] -- Clarifications (X1 not literature, belongs to RP-120)
+- [x] CHK008 Is the preference for the published ICASSP version of Gui et al. consistent with the record's `version` field (preprint read)? [Consistency, Spec §Edge Cases] -- Clarification added: published DOI as identity, version records the OA preprint read
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK009 Is SC-003's either/or (direct link or trail) decidable from the record? [Measurability, Spec §SC-003]
-- [ ] CHK010 Can "contrary work_keys are unique" be verified from the record? [Measurability, contracts/reason-evidence.md]
+- [x] CHK009 Is SC-003's either/or (direct link or trail) decidable from the record? [Measurability, Spec §SC-003] -- SC-003 (direct link or no_direct_search with >= 6 queries / 2 sources)
+- [x] CHK010 Can "contrary work_keys are unique" be verified from the record? [Measurability, contracts/reason-evidence.md] -- contract; work_keys checked unique in the delivered record
 
 ## Edge Case Coverage
 
-- [ ] CHK011 Is behaviour defined if a direct music seed study is found during the gap search? [Edge Case, Spec §Edge Cases]
-- [ ] CHK012 Is behaviour defined if a candidate's locator does not support the scout's finding? [Exception Flow, Spec §FR-004]
+- [x] CHK011 Is behaviour defined if a direct music seed study is found during the gap search? [Edge Case, Spec §Edge Cases] -- Edge Cases (verified and added with revision 3)
+- [x] CHK012 Is behaviour defined if a candidate's locator does not support the scout's finding? [Exception Flow, Spec §FR-004] -- FR-004 now names locator failure and partial support
 
 ## Write Scope
 
-- [ ] CHK013 Is the write scope limited to the three lit files and the PDF cache, with no git writes? [Completeness, Spec §FR-009]
+- [x] CHK013 Is the write scope limited to the three lit files and the PDF cache, with no git writes? [Completeness, Spec §FR-009] -- FR-009
 
 ## Notes
 

@@ -10,45 +10,45 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are identity-verification requirements specified for all three candidates, naming the registries to use? [Completeness, Spec §FR-001]
-- [ ] CHK002 Is the cached-copy requirement (location, hash, source URL) stated for every merged entry? [Completeness, Spec §FR-002]
-- [ ] CHK003 Are the fields a merged entry must keep and add (revision, merged_from, music_domain, verification) fully listed? [Completeness, Spec §FR-004, data-model.md]
-- [ ] CHK004 Are the statistics to be checked at each locator listed (for example the quadratic effect and sample sizes)? [Completeness, Spec §FR-003, research.md]
-- [ ] CHK005 Is the content of a screening record specified (stage, decision, reason prefix "RP-113:")? [Completeness, Spec §FR-007, §FR-013]
+- [x] CHK001 Are identity-verification requirements specified for all three candidates, naming the registries to use? [Completeness, Spec §FR-001] (Met: FR-001 OpenAlex and Crossref)
+- [x] CHK002 Is the cached-copy requirement (location, hash, source URL) stated for every merged entry? [Completeness, Spec §FR-002] (Met: FR-002 docs/pdf, sha256, source_url (added))
+- [x] CHK003 Are the fields a merged entry must keep and add (revision, merged_from, music_domain, verification) fully listed? [Completeness, Spec §FR-004, data-model.md] (Met: FR-004, data-model.md verification block)
+- [x] CHK004 Are the statistics to be checked at each locator listed (for example the quadratic effect and sample sizes)? [Completeness, Spec §FR-003, research.md] (Met: Edge Case and research.md list the statistics to check)
+- [x] CHK005 Is the content of a screening record specified (stage, decision, reason prefix "RP-113:")? [Completeness, Spec §FR-007, §FR-013] (Met: FR-007, FR-013 reason starts RP-113:)
 
 ## Requirement Clarity
 
-- [ ] CHK006 Is "direct" for C19 defined with a test a reviewer can apply, with modality (audio, symbolic) recorded per candidate? [Clarity, Spec §FR-008]
-- [ ] CHK007 Is the rule that decides links versus contrary (non-monotonic or context-dependent → links; monotonic positive → contrary) stated unambiguously? [Clarity, Spec §FR-005]
-- [ ] CHK008 Are "liking" and "chart success" explicitly classed as proxies, with the note forbidden from calling them merit? [Clarity, Spec §Clarifications]
-- [ ] CHK009 Is the difference between novelty measures (reference-set novelty, model-based unexpectedness, rated predictability) required to be stated? [Clarity, Spec §FR-009]
+- [x] CHK006 Is "direct" for C19 defined with a test a reviewer can apply, with modality (audio, symbolic) recorded per candidate? [Clarity, Spec §FR-008] (Met: Clarification: modality per candidate)
+- [x] CHK007 Is the rule that decides links versus contrary (non-monotonic or context-dependent → links; monotonic positive → contrary) stated unambiguously? [Clarity, Spec §FR-005] (Met: FR-005 and Edge Case)
+- [x] CHK008 Are "liking" and "chart success" explicitly classed as proxies, with the note forbidden from calling them merit? [Clarity, Spec §Clarifications] (Met: Clarification: proxies, never merit)
+- [x] CHK009 Is the difference between novelty measures (reference-set novelty, model-based unexpectedness, rated predictability) required to be stated? [Clarity, Spec §FR-009] (Met: Clarification and FR-009)
 
 ## Requirement Consistency
 
-- [ ] CHK010 Are the baseline counts consistent with claim-evidence-matrix.csv, and is the ledger baseline mismatch (2/1 versus 3/2) explained and routed to the lead? [Consistency, Spec §Context]
-- [ ] CHK011 Is the required removal of the "no counterevidence" sentence consistent with the round-2 reviewer's request to source any inverted-U statement? [Consistency, Spec §Clarifications, §SC-004]
-- [ ] CHK012 Is Ritchie's round-2 "direct" label (a framework, not a measurement) kept unchanged consistently with the rule that review labels of counted links win? [Consistency, Spec §FR-008]
-- [ ] CHK013 Is the end state ("implemented, awaiting re-review"; "counted N + merged pending M") consistent across spec, contract and success criteria? [Consistency, Spec §FR-012, contracts/]
-- [ ] CHK014 Are the write-scope limits identical in the spec, the plan and the contract, with `gaps` excluded? [Consistency, Spec §FR-011, §Clarifications]
+- [x] CHK010 Are the baseline counts consistent with claim-evidence-matrix.csv, and is the ledger baseline mismatch (2/1 versus 3/2) explained and routed to the lead? [Consistency, Spec §Context] (Met: Context explains 2/1 vs 3/2 and routes it to the lead)
+- [x] CHK011 Is the required removal of the "no counterevidence" sentence consistent with the round-2 reviewer's request to source any inverted-U statement? [Consistency, Spec §Clarifications, §SC-004] (Met: Clarification and SC-004: inverted-U now sourced)
+- [x] CHK012 Is Ritchie's round-2 "direct" label (a framework, not a measurement) kept unchanged consistently with the rule that review labels of counted links win? [Consistency, Spec §FR-008] (Met: FR-008 kept round-2 label; later round-3 restatement recorded in checklist-review Clarification)
+- [x] CHK013 Is the end state ("implemented, awaiting re-review"; "counted N + merged pending M") consistent across spec, contract and success criteria? [Consistency, Spec §FR-012, contracts/] (Met: FR-012 and contract)
+- [x] CHK014 Are the write-scope limits identical in the spec, the plan and the contract, with `gaps` excluded? [Consistency, Spec §FR-011, §Clarifications] (Met: FR-011 (now incl. feature directory) and gaps Clarification)
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK015 Can every success criterion be checked from the three lit files, docs/pdf and the feature directory alone? [Measurability, Spec §SC]
-- [ ] CHK016 Is the argument-note limit (4 sentences or fewer) and its required concession stated as countable criteria? [Measurability, Spec §SC-004]
+- [x] CHK015 Can every success criterion be checked from the three lit files, docs/pdf and the feature directory alone? [Measurability, Spec §SC] (Met: checklist-review Clarification names the evidence files)
+- [x] CHK016 Is the argument-note limit (4 sentences or fewer) and its required concession stated as countable criteria? [Measurability, Spec §SC-004] (Met: SC-004)
 
 ## Scenario & Edge Case Coverage
 
-- [ ] CHK017 Is the behaviour defined when a cached copy is missing, altered or not open access? [Edge Case, Spec §Edge Cases]
-- [ ] CHK018 Is the preprint-versus-published case for O'Toole and Horvat covered by a single-key rule? [Edge Case, Spec §Edge Cases]
-- [ ] CHK019 Is the case where a recorded statistic does not match the text (correct and log) covered? [Edge Case, research.md]
-- [ ] CHK020 Is the concurrent-edit risk on lit/C19.json addressed (wait for proceed, re-read, edit only C19-R4)? [Coverage, Spec §Assumptions]
-- [ ] CHK021 Is keeping all passing candidates beyond the target of 3 justified (different methods)? [Coverage, Spec §Clarifications]
+- [x] CHK017 Is the behaviour defined when a cached copy is missing, altered or not open access? [Edge Case, Spec §Edge Cases] (Met: Edge Case: re-fetch or drop and log)
+- [x] CHK018 Is the preprint-versus-published case for O'Toole and Horvat covered by a single-key rule? [Edge Case, Spec §Edge Cases] (Met: Edge Case: keyed by published DOI)
+- [x] CHK019 Is the case where a recorded statistic does not match the text (correct and log) covered? [Edge Case, research.md] (Met: Edge Case (added): correct and log in verification.md)
+- [x] CHK020 Is the concurrent-edit risk on lit/C19.json addressed (wait for proceed, re-read, edit only C19-R4)? [Coverage, Spec §Assumptions] (Met: Edge Case and Assumptions)
+- [x] CHK021 Is keeping all passing candidates beyond the target of 3 justified (different methods)? [Coverage, Spec §Clarifications] (Met: Clarification: target not cap, different methods)
 
 ## Dependencies & Assumptions
 
-- [ ] CHK022 Are access limits (OpenAlex key handling, open access only) documented as constraints? [Dependency, plan.md]
-- [ ] CHK023 Is the dependency on the lead's independent re-review for counting stated? [Assumption, Spec §Assumptions]
-- [ ] CHK024 Is the needed update to the claim-level `gaps` text routed to the lead rather than edited? [Dependency, Spec §Clarifications]
+- [x] CHK022 Are access limits (OpenAlex key handling, open access only) documented as constraints? [Dependency, plan.md] (Met: Assumptions access limits (bearer key, 429 rule) and plan)
+- [x] CHK023 Is the dependency on the lead's independent re-review for counting stated? [Assumption, Spec §Assumptions] (Met: Assumptions and FR-012)
+- [x] CHK024 Is the needed update to the claim-level `gaps` text routed to the lead rather than edited? [Dependency, Spec §Clarifications] (Met: Clarification: reported to the lead)
 
 ## Notes
 

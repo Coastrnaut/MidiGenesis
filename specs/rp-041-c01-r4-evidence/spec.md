@@ -42,7 +42,8 @@ Resolved autonomously with documented defaults (research lead brief, autonomous 
   whether its Sec 6-7 tables match the proceedings version if that is checked; it is not silently relabelled.
 - Q: With up to 6 counted links, which ones does the argument note name? → A: The direct ones first (SketchNet plus
   each verified candidate), then at most one indirect link for the mechanism's origin (DeepBach). No counted link is
-  removed; the extra links stay as representative breadth.
+  removed; the extra links stay as representative breadth. This rule governs the note; where research.md D4's S1
+  also lists the Anticipatory Music Transformer and MMM, that draft is superseded (checklist review 2026-12-03).
 - Q: Does the expert criticism in Composer's Assistant (melodies lack drive to a cadence) belong in the note? → A:
   Yes, as part of the "locality does not imply seamlessness" concession, alongside SketchNet's below-original
   ratings.
@@ -66,7 +67,7 @@ multi-track MIDI studies make the mechanism representative.
 
 **Acceptance Scenarios**:
 
-1. **Given** Composer's Assistant, **When** identity (Crossref/OpenAlex for the Zenodo DOI and arXiv 2301.12525),
+1. **Given** Composer's Assistant, **When** identity (OpenAlex and doi.org for the Zenodo DOI and arXiv 2301.12525),
    cached PDF hash and the Sec 6-7 locators are verified, **Then** it is merged into `links`.
 2. **Given** MusIAC read only in its arXiv version, **When** merged, **Then** `version: preprint` is kept and the
    limitation states that the LNCS version was not read.
@@ -85,8 +86,12 @@ entailment, and still concedes that preservation is by construction and that inf
 
 ### Edge Cases
 
-- Composer's Assistant carries two identifiers (Zenodo DOI and arXiv); the published (ISMIR) version is preferred
-  and both IDs are recorded, counted once.
+- Composer's Assistant carries two identifiers (Zenodo DOI and arXiv); the published (ISMIR) DOI is the `work_key`
+  and both IDs are recorded, counted once. "Preferred" applies to identity only: for both candidates the `version`
+  field records the version actually read (`preprint` when the arXiv copy was read) and the limitations say so.
+- The arXiv and proceedings tables differ: the figures in `finding` are those of the version read and cached; if the
+  open proceedings copy is also read and cached in `docs/pdf/`, its figures are used and `version` becomes
+  `published`; any difference found is stated in the limitations, never silently merged.
 - Six links would exceed the target of 3; extra links are allowed because they are direct, but the paper may cite
   three (the note picks the most representative).
 - Concurrent edits of `lit/C01.json`: implement only after "proceed", re-reading the file first.
@@ -99,7 +104,8 @@ entailment, and still concedes that preservation is by construction and that inf
 - **FR-002**: Each candidate MUST be verified before merging: identity via OpenAlex or Crossref, cached PDF in
   `docs/pdf/` with matching sha256, locator read by the implementer.
 - **FR-003**: A verified candidate MUST be merged with all fields, `revision: 3` and `merged_from: "scout-music"`;
-  works already present MUST be skipped; failures MUST be dropped and logged.
+  works already present MUST be skipped; failures MUST be dropped and logged. Each candidate is decided
+  independently: if one passes and the other fails, the passing one is merged and the failing one is logged.
 - **FR-004**: Directness MUST follow the umbrella definition (mechanism tested on symbolic music).
 - **FR-005**: The `argument_note` MUST be at most 4 sentences, name only counted or merged items and concede the
   strongest counterevidence (preservation unmeasured; infills rated below originals).
@@ -107,7 +113,8 @@ entailment, and still concedes that preservation is by construction and that inf
 - **FR-007**: Writes limited to the three permitted lit files; no git writes; `.specify/feature.json` untouched.
 - **FR-008**: Merged items stay unreviewed until the lead's re-review; the task ends "implemented, awaiting
   re-review".
-- **FR-009**: Quotes under 15 words; open-access full text only.
+- **FR-009**: Quotes under 15 words; open-access full text only; paywalled versions (Springer LNCS) are not
+  fetched and no paywall bypass is used; the OpenAlex key is sent only as a bearer header.
 - **FR-010**: Identity for DataCite DOIs MUST be checked via OpenAlex and doi.org; the version actually read (arXiv
   or proceedings) MUST be stated in each merged item's limitations.
 
@@ -121,7 +128,8 @@ entailment, and still concedes that preservation is by construction and that inf
 ### Measurable Outcomes
 
 - **SC-001**: 2 of 2 scout candidates for C01-R4 have a logged decision.
-- **SC-002**: C01-R4 direct links rise from 1 to up to 3 (one per verified candidate).
+- **SC-002**: C01-R4 direct links equal 1 plus the number of candidates that passed verification (1, 2 or 3), and
+  every candidate not counted has an exclude row in `lit/screening-C01.csv`.
 - **SC-003**: The note has 4 or fewer sentences; 100% of named works are counted or merged items.
 - **SC-004**: 0 files written outside the three permitted lit files.
 

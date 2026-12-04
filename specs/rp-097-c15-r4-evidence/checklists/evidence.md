@@ -13,33 +13,33 @@ Defaults (autonomous, no questions asked): depth standard; audience integration 
 focus verification with the own-finding rule, then the note's collision concession.
 
 ## Requirement Completeness
-- [ ] CHK001 - Are all verification checks (identity, hash, locator, own finding) required before any merge? [Completeness, Spec §FR-002, §FR-011]
-- [ ] CHK002 - Is the set of fields preserved on merge specified, including `revision`, `merged_from` and `music_domain`? [Completeness, Spec §FR-003, data-model.md]
-- [ ] CHK003 - Is the logging requirement for the expected Ragert drop (file, reason text) specified? [Completeness, Spec §Clarifications, §FR-005]
-- [ ] CHK004 - Is the requirement to keep the collision concession in the note stated? [Completeness, Spec §FR-012]
+- [x] CHK001 - Are all verification checks (identity, hash, locator, own finding) required before any merge? [Completeness, Spec §FR-002, §FR-011] -- FR-002 and FR-011
+- [x] CHK002 - Is the set of fields preserved on merge specified, including `revision`, `merged_from` and `music_domain`? [Completeness, Spec §FR-003, data-model.md] -- FR-003 and data-model
+- [x] CHK003 - Is the logging requirement for the expected Ragert drop (file, reason text) specified? [Completeness, Spec §Clarifications, §FR-005] -- Clarifications give the logged drop text; FR-005; delivered screening row for doi:10.1371/journal.pone.0084085
+- [x] CHK004 - Is the requirement to keep the collision concession in the note stated? [Completeness, Spec §FR-012] -- FR-012
 
 ## Requirement Clarity
-- [ ] CHK005 - Is "the work's own finding" defined well enough to separate results from an introduction's literature summary? [Clarity, Spec §FR-011]
-- [ ] CHK006 - Is the proposed directness of the Sci Rep study and its precedent (Fischer) stated, with the re-reviewer as decider? [Clarity, Spec §Clarifications]
-- [ ] CHK007 - Is the exploratory status of the edge-voice effect required to appear in the merged link's limitations? [Clarity, Spec §Edge Cases, research.md D1]
+- [x] CHK005 - Is "the work's own finding" defined well enough to separate results from an introduction's literature summary? [Clarity, Spec §FR-011] -- FR-011 (results or analysis, not a literature summary) and Edge Cases
+- [x] CHK006 - Is the proposed directness of the Sci Rep study and its precedent (Fischer) stated, with the re-reviewer as decider? [Clarity, Spec §Clarifications] -- Clarifications (proposed direct per Fischer precedent; re-reviewer decides)
+- [x] CHK007 - Is the exploratory status of the edge-voice effect required to appear in the merged link's limitations? [Clarity, Spec §Edge Cases, research.md D1] -- Clarifications and US1 scenario (exploratory status in limitations)
 
 ## Requirement Consistency
-- [ ] CHK008 - Is the "one lab" concession treatment consistent between the clarification (kept until re-review) and User Story 2 (may say no longer one lab)? [Conflict, Spec §User Story 2, research.md D5]
-- [ ] CHK009 - Are permitted write targets consistent across spec FR-008, plan and quickstart? [Consistency]
-- [ ] CHK010 - Is the PDF cache location (`docs/pdf/`) reconciled with the ledger's `out/paper-cache` wording? [Consistency, Spec §Clarifications]
+- [x] CHK008 - Is the "one lab" concession treatment consistent between the clarification (kept until re-review) and User Story 2 (may say no longer one lab)? [Conflict, Spec §User Story 2, research.md D5] -- US2 and research.md D5 both keep the one-lab concession until re-review; clarification added in this pass
+- [x] CHK009 - Are permitted write targets consistent across spec FR-008, plan and quickstart? [Consistency] -- FR-008 = plan Storage = quickstart
+- [x] CHK010 - Is the PDF cache location (`docs/pdf/`) reconciled with the ledger's `out/paper-cache` wording? [Consistency, Spec §Clarifications] -- Clarifications (docs/pdf; out/paper-cache legacy)
 
 ## Acceptance Criteria Quality
-- [ ] CHK011 - Can SC-003 be judged objectively from the note text and the reason's lists? [Measurability, Spec §SC-003]
-- [ ] CHK012 - Is the end state "implemented, awaiting re-review" defined as the acceptance outcome? [Acceptance Criteria, Spec §FR-009]
+- [x] CHK011 - Can SC-003 be judged objectively from the note text and the reason's lists? [Measurability, Spec §SC-003] -- SC-003 checkable by listing names against the reason's lists
+- [x] CHK012 - Is the end state "implemented, awaiting re-review" defined as the acceptance outcome? [Acceptance Criteria, Spec §FR-009] -- FR-009
 
 ## Scenario & Edge Case Coverage
-- [ ] CHK013 - Are requirements defined for hash mismatch, unreadable locator and inaccurate paraphrase (e.g., N = 52, 1-5 voices)? [Edge Case, Spec §Edge Cases]
-- [ ] CHK014 - Is the concurrent-edit risk on `lit/C15.json` addressed with a re-read-before-write rule? [Coverage, Spec §Edge Cases]
-- [ ] CHK015 - Is the decision not to search again for collision evidence stated with its reason? [Scope, Spec §Clarifications, §Assumptions]
+- [x] CHK013 - Are requirements defined for hash mismatch, unreadable locator and inaccurate paraphrase (e.g., N = 52, 1-5 voices)? [Edge Case, Spec §Edge Cases] -- Edge Cases (unreadable locator and figure-mismatch cases added in this pass)
+- [x] CHK014 - Is the concurrent-edit risk on `lit/C15.json` addressed with a re-read-before-write rule? [Coverage, Spec §Edge Cases] -- Edge Cases (proceed, re-read)
+- [x] CHK015 - Is the decision not to search again for collision evidence stated with its reason? [Scope, Spec §Clarifications, §Assumptions] -- Clarifications (no new search; absence recorded in gaps) and Assumptions
 
 ## Non-Functional / Constraints
-- [ ] CHK016 - Are access constraints (open access only, OpenAlex key as header only, quotes < 15 words) specified? [Non-Functional, Spec §FR-010]
-- [ ] CHK017 - Is the prohibition on git writes and on `.specify/feature.json` edits stated? [Constraint, Spec §FR-008]
+- [x] CHK016 - Are access constraints (open access only, OpenAlex key as header only, quotes < 15 words) specified? [Non-Functional, Spec §FR-010] -- FR-010 and plan (bearer header)
+- [x] CHK017 - Is the prohibition on git writes and on `.specify/feature.json` edits stated? [Constraint, Spec §FR-008] -- FR-008
 
 ## Notes
 - Items are left unchecked for the independent reviewer; `/speckit-implement` reads checklist state but does not

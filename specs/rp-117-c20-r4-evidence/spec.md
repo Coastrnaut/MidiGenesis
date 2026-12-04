@@ -74,6 +74,13 @@ Resolved autonomously with documented defaults (no owner questions asked; parent
   start "RP-117". `argument_note_revision` is created on C20-R4 with value 3 (worker note, lead pass after round 2,
   this rewrite). `no_direct_search` is not needed (Pineau is direct). Closure is "counted 3 + merged pending M",
   "implemented, awaiting re-review".
+- Q (checklist review 2026-12-03): How do later rounds relate to this spec? → A: This spec governs the snapshot this
+  feature delivered (four revision-3 merges, note revision 3, `verification.md`). Later independent re-reviews
+  (`lit/review-round3-C20.json` to `review-round5-C20.json`) and the RP-157 red-team merges may count, relabel, move or
+  remove entries (for example, round 3 moved Gundersen and Kjensmo 2018 to `contrary` and removed Raff and Farris) and
+  rewrite the note (now revision 7); those changes are governed by the review files, and FR-011 binds only this
+  feature's own edits. The 4-sentence limit and revision number of FR-008, FR-012 and SC-005 bind the note as this
+  feature wrote it.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -127,18 +134,28 @@ reproduced the correlation but not the values).
 
 - **FR-001**: Every merged candidate MUST have its identity confirmed against OpenAlex and Crossref.
 - **FR-002**: Every merged candidate MUST have a lawful open-access full text under `docs/pdf` whose recomputed sha256
-  equals the recorded value; for author copies, the copy's provenance (repository URL) is recorded.
+  equals the recorded value; for author copies, the copy's provenance (repository URL) is recorded and `version` says
+  "author copy". Locators cite the pages of the copy that was read; where the author copy's pagination differs from
+  the journal, the locator says "author copy pp. N" and names the section, so a re-reviewer can find it in either
+  version (research.md D1).
 - **FR-003**: Every merged candidate's locator MUST be read by this feature's worker; finding paraphrased in at most 2
   sentences, quotes under 15 words, numbers matching the text.
-- **FR-004**: Merged entries MUST keep all scout fields and add `"revision": 3`, `"merged_from": "scout-repro"` and
-  `"music_domain": true|false`.
-- **FR-005**: Opinion-only candidates (worker brief) MUST NOT be merged; they are dropped and logged.
+- **FR-004**: Merged entries MUST keep all scout fields and add `"revision": 3`, `"merged_from": "scout-repro"`,
+  `"music_domain": true|false` and a `verification` block including `eligibility` (data-model.md); the per-candidate
+  audit table is `specs/rp-117-c20-r4-evidence/verification.md`.
+- **FR-005**: Each candidate's eligibility MUST be recorded as one of: tested (a replication, re-run or audit is
+  reported), observed case (the locator reports what happened in a specific case), reasoned analysis (the locator names
+  specific practices and their consequence), or opinion-only (advice or position without either). Opinion-only
+  candidates (worker brief) MUST NOT be merged; they are dropped and logged.
 - **FR-006**: Directness MUST follow the C20 rule (reproducibility or documentation tested on research software or
-  music-computing instruments); counted links keep their round-2 labels.
+  music-computing instruments): only eligibility "tested" may be labelled direct, so an infrastructure description is
+  indirect even when it concerns music; counted links keep their round-2 labels.
 - **FR-007**: Decisions MUST be logged in `screening-C20.csv` (reason text starting "RP-117:") and
   `search-log-C20.jsonl`.
 - **FR-008**: The C20-R4 `argument_note` MUST be 4 sentences or fewer, cite only counted or newly merged works, and
-  concede the strongest counterevidence.
+  concede the strongest counterevidence: keep Raff Sec 3.2 (code release not significant; the reproducer avoided the
+  code) and Pineau Sec 2.4 (author help), and add Six et al. (values differed and some conditions could not be
+  replicated), so trails make derivation inspectable without guaranteeing equal results.
 - **FR-009**: Writes MUST be limited to the C20-R4 object of `lit/C20.json`, `lit/search-log-C20.jsonl` and
   `lit/screening-C20.csv`; no git writes, no `.specify/feature.json`, no ledger edit (the stale baseline is reported).
 - **FR-010**: Merged entries MUST NOT be reported as counted; the feature ends "implemented, awaiting re-review".

@@ -36,6 +36,17 @@ struct GenrePreset {
 const std::vector<GenrePreset>& genrePresets();
 Result<GenrePreset> findPreset(const std::string& id);
 
+// Soft style ranges (research mismatch item 5). Preset ranges (tempo, harmonic rhythm) are conventions, never hard
+// limits: a value outside a range is graded by its relative distance from the nearest bound, never rejected.
+// rangeDeviation: 0 inside [low, high]; (low - v) / low below; (v - high) / high above (absolute distance when the
+// bound is <= 0). softRangePenalty: min(1, deviation / kSoftRangeFullDeviation), so 25% outside costs a full target.
+// Checks report a note up to kSoftRangeWarnDeviation (10%, the AI constraint parser's band) and a warning beyond.
+inline constexpr double kSoftRangeWarnDeviation = 0.10;
+inline constexpr double kSoftRangeFullDeviation = 0.25;
+double rangeDeviation(double value, double low, double high);
+double softRangePenalty(double deviation);
+double tempoRangeDeviation(const GenrePreset& preset, double bpm);
+
 struct ComposeRequest {
     std::string title = "Untitled";
     std::string preset = "progressive_trance";

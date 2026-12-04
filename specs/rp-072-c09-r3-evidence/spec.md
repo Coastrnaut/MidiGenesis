@@ -52,6 +52,41 @@ Resolved autonomously with documented defaults (no owner questions asked; brief 
 - Q: Does the current note already satisfy the round-2 review? → A: Default reading yes (4 sentences; MOODS
   non-independence stated; local-first concession and per-pattern / per-operator scope present). Implement confirms
   against the live file and edits only if a point is missing.
+- Q (checklist review 2026-12-03): How are sentences counted for SC-003? → A: A sentence ends at ".", "?" or "!"
+  followed by whitespace and a capital letter, or at the end of the note; periods inside abbreviations ("et al.",
+  "e.g.", "Sec.", "pp.") and numbers do not end a sentence, and semicolons or colons do not split one.
+- Q (checklist review 2026-12-03): What does a "minimal edit" (research D3) allow? → A: Only the C09-R3
+  `argument_note` text may change, and only to add a missing FR-003 point, the FR-008 SHARP remark, or to remove
+  support resting on a non-counted link; sentences that already meet FR-003 keep their wording. `links`, `contrary`,
+  `text`, `revised_text`, `status` and directness fields are not touched; the edit is logged with tag
+  `RP-072 note-edit` (FR-004).
+- Q (checklist review 2026-12-03): What if the sweep finds an unexpected C09-R3 candidate? → A: It is not merged by
+  this feature; it is reported to the lead in the converge note with its file and target, for an RP-070 style merge
+  (identity, cached PDF hash, own-read locator, screening row) in a later step. The sweep found none.
+- Q (checklist review 2026-12-03): What if a required note point cannot fit within 4 sentences? → A: The FR-003
+  points take priority over the FR-008 SHARP remark: other wording is compressed (clauses joined with semicolons); if
+  they still do not fit, the 4-sentence limit holds and the dropped detail goes to the converge note. The limit applies
+  to the note as first written by this feature.
+- Q (checklist review 2026-12-03): Are SHARP's R2 and R3 locators distinct, as the Context says? → A: The locators are
+  recorded per link in `lit/C09.json` (R2: Sec 4.1-4.3, 6.2.1; R3: Sec 4.3.1, 4.4.2, 6.2.3-6.2.4), so a reviewer can
+  judge independence. Review round 3 (`lit/review-round3-C09.json`, argument_notes C09-R3) found that Sec 4.3.1 lies
+  inside the R2 range and is the same retrieve-a-version mechanism, so SHARP, like MOODS, supports R2 and R3 from one
+  design; the Context remark "different sections" and Clarification 3's "less of a double count" are superseded, and
+  the note now says R3 has at most two independent music sources.
+- Q (checklist review 2026-12-03): How are sources shared across reasons treated? → A: Under the umbrella rule on
+  representative evidence (`specs/rp-001-evidence-round2`), a work that supports two reasons from one design counts as
+  a link of each reason but is not independent corroboration across them; the note discloses this for MOODS and SHARP
+  rather than removing either link.
+- Q (checklist review 2026-12-03): Do later review rounds change this feature's targets? → A: No. Counts, FR-003 and
+  SC-003 describe RP-072 as implemented. Review rounds 3-5 (`lit/review-round3-C09.json`..`review-round5-C09.json`)
+  and the RP-146 red-team merges (`merged_from: "redteam-RP-146"`: Shen et al. 2023, Xu et al. 2026; Sterman et al.
+  2022 in round 5, research D5) later added R3 contrary entries and rewrote the note; those changes are governed by
+  their review files, the latest review round's labels supersede the round-2 files, and no R3 link was removed (4
+  counted, 2 direct in `review-round5-C09.json`).
+- Q (checklist review 2026-12-03): Is OpenAlex used? → A: No new search is run by this feature. Later identity or OA
+  lookups use OpenAlex only with the key file as a bearer header (never printed or logged); on HTTP 429 no keyless call
+  is made and Crossref, DataCite, the arXiv API or Europe PMC are used instead, with the 429 logged in
+  `lit/search-log-C09.jsonl`. No paywall or bot check is bypassed (Sterman: author copy read; ACM DL 403 logged).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -108,7 +143,8 @@ non-independence point is present; the local-first concession and the per-patter
 - **FR-004**: Any edit or query MUST be logged (notes tag RP-072); no edit when none is needed.
 - **FR-005**: Writes MUST be limited to `lit/C09.json`, `lit/search-log-C09.jsonl`, `lit/screening-C09.csv` and this
   feature directory; no git writes, no `.specify/feature.json` edits.
-- **FR-006**: Directness MUST follow the round-2 review files over worker fields.
+- **FR-006**: Directness MUST follow the round-2 review files over worker fields (later review rounds supersede
+  them; see Clarifications).
 - **FR-007**: The feature ends "implemented, awaiting re-review" if the note was edited, otherwise "implemented, no
   change".
 - **FR-008**: SHARP's dual use (R2 and R3) MUST be added to the note only if the note stays at most 4 sentences with

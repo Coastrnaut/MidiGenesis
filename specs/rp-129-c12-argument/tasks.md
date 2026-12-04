@@ -33,7 +33,7 @@ and `SPECIFY_FEATURE_NO_PERSIST=1`; Python runs with `-I`.
 **Goal**: each edge has target, relation and one-line justification; no circular support.
 **Independent test**: contract acceptance item 1 and spec SC-005.
 
-- [X] T008 [US2] Add Edges per research D5 to `docs/lab/paper/argument-nodes/C12.md` (qualifies C04, C05, C06; depends on C09; depends on C11; depends on C10; contract relations only), each marked proposed, and the line "Check: pending adversarial check (lead)"
+- [X] T008 [US2] Add Edges per research D5 to `docs/lab/paper/argument-nodes/C12.md` (qualifies C04, C05, C06; depends on C09; depends on C11; depends on C10; contract relations only), each marked proposed, and the line "Check: review-round6-C12 — revise, applied; closed (adversarial-review.md, Round 2 (node checks)) [updated 2026-12-03]"
 
 ## Phase 5: Polish
 
@@ -110,3 +110,24 @@ MVP = US1 (node without edges is not mergeable, so US2 follows immediately). Reo
 - [X] T044 Node Check: "round-6 re-review applied"; node <= 275 words (state the counting rule) per review-round6-C12 W6 (partial)
 - [X] T045 Add claim-level redteam_response item CL-04 (answer_type c) answering the round-6 review findings (1)-(5) per reconcile brief answer codes (missing)
 - [X] T046 Append a round-6 section to `specs/rp-129-c12-argument/trace.md` (changed node sentences, sources, word count, counts per reason) per plan: trace (missing)
+
+## Phase 13: Joining clause in the Warrant (RP-002 FR-002, 2026-12-03)
+
+**Goal**: the Warrant says how the four reasons together reach the claim (RP-002 FR-002, "Checklist review 2026-12-03" clarification), with no new fact and no claim stronger than Claim (final). **Independent test**: the Warrant ends with one joining clause naming R1-R4; the six fields are <= 275 words by the RP-002 counting rule (whitespace tokens of the six bulleted fields with bold labels; heading, Open items and Check excluded).
+
+- [X] T047 Node Warrant: reasons restated as "claim (Rn: sources)" and one closing "So, jointly, caller caps and shares bound spend (R1-R2), shipped paths never auto-resend uncertain calls (R3; a tests-only policy retries HTTP 500/502/503 twice), and stop reasons expose incompleteness (R4)" replaces the R3-only "so" — done
+- [X] T048 Node Edges: remove stale "(C05, C06 unreciprocated)" and "(records; unreciprocated)" (C05, C06, C09 now state the edges; RP-002 T054/T055); append a trace.md section; six fields 260 -> 271 words — done
+- [X] T049 Run `python -I scripts/quality_gate.py scan` (T10 clean) and the RP-002 word count — done
+
+## Phase 14: Joining-clause review (independent reviewer, 2026-12-03)
+
+**Goal**: the Warrant's joining clause follows from the four reasons in lit/C12.json (revised_claim, revised_text, argument_note), adds no fact, is no stronger than Claim (final), says how the reasons together reach the claim (RP-002 FR-002) and reads as a plain sentence. **Independent test**: the clause below is in the node; six fields <= 275 by the RP-002 rule.
+
+- [X] T050 Node Warrant joining clause: "So, jointly, ... stop reasons expose incompleteness (R4)." -> "Jointly, ... stop reasons expose detectable incompleteness (R4)." (Claim (final) and C12-R4 limit it to mechanically detectable incompleteness; tests-only retry note kept per review-round6-C12 W3; word-neutral; node 271) — done
+- [X] T051 Run the RP-002 word count and `python -I scripts/quality_gate.py scan` — done
+- [X] T052 Trace the new joining clause: trace.md row under "Joining-clause review (independent reviewer, 2026-12-03)" — done
+
+## Phase 15: Convergence
+
+- [X] T053 Replace quickstart step 3 (whole-file `split()`, prints 291 > 275) with the RP-002 six-field one-liner (six field lines, bold labels included; heading, bullet markers and Check line excluded), with a dated note, per SC-003 and contracts/node.md item 2 (contradicts) — done: quickstart step 3 runs the RP-002 one-liner (prints '6 271') with a dated note
+- [X] T054 Restyle the C12 node Check line ("round-6 re-review applied") to the recorded form "- **Check:** review-round6-C12 — revise, applied; closed (adversarial-review.md, Round 2 (node checks))" (outside the word count) and update the contracts/node.md and data-model.md Check rows ("review-round6-C12 — revise, applied; closed (adversarial-review.md, Round 2 (node checks)) [updated 2026-12-03]") with dated notes, per rp-002 FR-007 and contracts/node.md (partial) — open: the C12 node edit was not in this pass's node touch-ups (lead decision) — done: node Check line in the recorded form (lead, 2026-12-03)

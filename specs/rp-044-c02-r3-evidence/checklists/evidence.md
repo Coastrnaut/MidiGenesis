@@ -10,46 +10,46 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are identity-verification requirements specified for every candidate, naming the registries to use? [Completeness, Spec §FR-001]
-- [ ] CHK002 Is the cached-copy requirement (location, hash, source URL) stated for every merged entry? [Completeness, Spec §FR-002]
-- [ ] CHK003 Are the fields a merged entry must keep and add (revision, merged_from, verification) fully listed? [Completeness, Spec §FR-004, data-model.md]
-- [ ] CHK004 Is the content of a dropped-candidate screening record specified (stage, decision, reason)? [Completeness, Spec §FR-006]
+- [x] CHK001 Are identity-verification requirements specified for every candidate, naming the registries to use? [Completeness, Spec §FR-001] (Met: FR-001 names OpenAlex and Crossref or DataCite)
+- [x] CHK002 Is the cached-copy requirement (location, hash, source URL) stated for every merged entry? [Completeness, Spec §FR-002] (Met: FR-002 plus checklist-review Clarification: docs/pdf cache_file, cache_sha256, source_url)
+- [x] CHK003 Are the fields a merged entry must keep and add (revision, merged_from, verification) fully listed? [Completeness, Spec §FR-004, data-model.md] (Met: FR-004 plus checklist-review Clarification and data-model.md: revision, merged_from, verification block)
+- [x] CHK004 Is the content of a dropped-candidate screening record specified (stage, decision, reason)? [Completeness, Spec §FR-006] (Met: checklist-review Clarification lists the screening columns (stage, decision, RP-prefixed reason))
 
 ## Requirement Clarity
 
-- [ ] CHK005 Is "direct" defined for this reason with a test a reviewer can apply without judgement calls? [Clarity, Spec §Clarifications]
-- [ ] CHK006 Is "follows only from counted or newly merged links" defined so that partial and abstract-only links are clearly excluded? [Clarity, Spec §FR-007]
-- [ ] CHK007 Is "strongest counterevidence" identified by name rather than left to the implementer? [Clarity, Spec §US2]
-- [ ] CHK008 Are the three clauses (a, b, c) of the reason defined so each link can be assigned to exactly one? [Clarity, Spec §Context]
-- [ ] CHK009 Is the 'because' test for a perception study supporting a corpus-marking clause stated? [Clarity, Spec §Edge Cases]
+- [x] CHK005 Is "direct" defined for this reason with a test a reviewer can apply without judgement calls? [Clarity, Spec §Clarifications] (Met: Clarification 1 and FR-011: symbolic corpus studies direct for clause a only, perception studies indirect)
+- [x] CHK006 Is "follows only from counted or newly merged links" defined so that partial and abstract-only links are clearly excluded? [Clarity, Spec §FR-007] (Met: checklist-review Clarification defines admissible support; partial, abstract-only and dropped are concessions only)
+- [x] CHK007 Is "strongest counterevidence" identified by name rather than left to the implementer? [Clarity, Spec §US2] (Met: US2 names the Dai 2022 pasting caveat and the listener gap)
+- [x] CHK008 Are the three clauses (a, b, c) of the reason defined so each link can be assigned to exactly one? [Clarity, Spec §Context] (Met: Context defines clauses a, b, c; FR-005 requires each link's entailment to name its clause)
+- [x] CHK009 Is the 'because' test for a perception study supporting a corpus-marking clause stated? [Clarity, Spec §Edge Cases] (Met: Edge Cases: the because test for a perception study supporting clause a is stated)
 
 ## Requirement Consistency
 
-- [ ] CHK010 Are the counts in the baseline consistent with claim-evidence-matrix.csv and the ledger baseline, with differences explained? [Consistency, Spec §Context]
-- [ ] CHK011 Is the end state ("implemented, awaiting re-review") consistent between the spec, the contract and the success criteria? [Consistency, Spec §FR-011/FR-010, contracts/]
-- [ ] CHK012 Are the write-scope limits identical in the spec, the plan and the contract? [Consistency, Spec §FR-010/FR-009]
-- [ ] CHK013 Is the clause-c attribution rule (Naruse et al. alone) consistent with adversarial-review C4 and with the argument-note requirement? [Consistency, Spec §FR-007]
-- [ ] CHK014 Is the dual use of Dai, Yu and Dannenberg 2022 (link and contrary) consistently explained? [Consistency, Spec §Clarifications]
+- [x] CHK010 Are the counts in the baseline consistent with claim-evidence-matrix.csv and the ledger baseline, with differences explained? [Consistency, Spec §Context] (Met: Context lists the matrix counts dated 2026-12-03)
+- [x] CHK011 Is the end state ("implemented, awaiting re-review") consistent between the spec, the contract and the success criteria? [Consistency, Spec §FR-011/FR-010, contracts/] (Met: FR-010, contract and SC agree on 'implemented, awaiting re-review')
+- [x] CHK012 Are the write-scope limits identical in the spec, the plan and the contract? [Consistency, Spec §FR-010/FR-009] (Met: FR-009, plan Storage and contract name the same three lit files)
+- [x] CHK013 Is the clause-c attribution rule (Naruse et al. alone) consistent with adversarial-review C4 and with the argument-note requirement? [Consistency, Spec §FR-007] (Met: FR-007, Clarification 5 and SC-004 attribute clause c to Naruse alone (adversarial review C4))
+- [x] CHK014 Is the dual use of Dai, Yu and Dannenberg 2022 (link and contrary) consistently explained? [Consistency, Spec §Clarifications] (Met: Clarification 4: link for clause b, contrary for the pasting caveat)
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK015 Can every success criterion be checked from the three lit files alone? [Measurability, Spec §SC]
-- [ ] CHK016 Is the argument-note limit (4 sentences or fewer) stated as a countable criterion? [Measurability, Spec §SC]
+- [x] CHK015 Can every success criterion be checked from the three lit files alone? [Measurability, Spec §SC] (Met: checklist-review Clarification: counted status from the matrix and hash from docs/pdf, the rest from the three lit files)
+- [x] CHK016 Is the argument-note limit (4 sentences or fewer) stated as a countable criterion? [Measurability, Spec §SC] (Met: SC-004 and the checklist-review sentence-counting rule)
 
 ## Scenario & Edge Case Coverage
 
-- [ ] CHK017 Is the behaviour defined when a candidate's lawful open-access copy is missing or not open access? [Edge Case, Spec §Edge Cases]
-- [ ] CHK018 Is the duplicate-study case (preprint vs published, second DOI) covered with a single-key rule? [Edge Case]
-- [ ] CHK019 Is the concurrent-edit risk on lit/C02.json addressed (wait for proceed, edit only this reason)? [Coverage, Spec §Assumptions]
-- [ ] CHK020 Is the case where a candidate's finding turns out contrary on reading addressed? [Coverage, Gap]
-- [ ] CHK021 Is the version recorded for repository author copies (accepted manuscript) specified? [Edge Case, research.md R2]
-- [ ] CHK022 Is the Crossref date discrepancy for the Music Perception item given a recording rule? [Edge Case, Spec §Clarifications]
-- [ ] CHK023 Is the representativeness requirement (corpora beyond POP909 named in limitations) stated? [Coverage, Spec §FR-011]
+- [x] CHK017 Is the behaviour defined when a candidate's lawful open-access copy is missing or not open access? [Edge Case, Spec §Edge Cases] (Met: checklist-review access Clarification and accepted-manuscript rule: lawful copy or drop and log)
+- [x] CHK018 Is the duplicate-study case (preprint vs published, second DOI) covered with a single-key rule? [Edge Case] (Met: checklist-review merge rule: one work key, other IDs kept)
+- [x] CHK019 Is the concurrent-edit risk on lit/C02.json addressed (wait for proceed, edit only this reason)? [Coverage, Spec §Assumptions] (Met: Assumptions and Edge Cases: wait for proceed, edit C02-R3 only (FR-009))
+- [x] CHK020 Is the case where a candidate's finding turns out contrary on reading addressed? [Coverage, Gap] (Met: checklist-review Clarification: contrary with bearing, or dropped)
+- [x] CHK021 Is the version recorded for repository author copies (accepted manuscript) specified? [Edge Case, research.md R2] (Met: checklist-review Clarification: version accepted manuscript, locators mapped to it)
+- [x] CHK022 Is the Crossref date discrepancy for the Music Perception item given a recording rule? [Edge Case, Spec §Clarifications] (Met: Clarification 3 and Edge Cases: resolved values recorded, discrepancy in limitations, year follows volume)
+- [x] CHK023 Is the representativeness requirement (corpora beyond POP909 named in limitations) stated? [Coverage, Spec §FR-011] (Met: FR-011: each link's limitations name its corpus or stimuli; SC-001 asks for a lab beyond POP909)
 
 ## Dependencies & Assumptions
 
-- [ ] CHK024 Are access limits (OpenAlex key handling, arXiv spacing, open access only) documented as constraints? [Dependency, plan.md]
-- [ ] CHK025 Is the dependency on the lead's independent re-review for counting stated? [Assumption, Spec §Assumptions]
+- [x] CHK024 Are access limits (OpenAlex key handling, arXiv spacing, open access only) documented as constraints? [Dependency, plan.md] (Met: plan Performance Goals and Constraints plus checklist-review access Clarification)
+- [x] CHK025 Is the dependency on the lead's independent re-review for counting stated? [Assumption, Spec §Assumptions] (Met: Assumptions: the lead runs the re-review)
 
 ## Notes
 

@@ -73,6 +73,30 @@ Resolved autonomously with documented defaults (no owner questions asked; parent
 - Q: May the node cite links merged in RP-074..RP-077 but not yet re-reviewed? → A: Only marked "provisional
   (awaiting re-review)" and never as the sole support of a sentence; the warrant rests on counted links.
 
+### Checklist review 2026-12-03
+
+- Q: Is the register entry still the strongest counterargument after the RP-147 red team? → A: No. The strongest
+  counterargument is chosen by the FR-005 rule from the `counterarguments.md` C10 entries and the RP-147 findings in
+  `lit/redteam-C10.json` together. The red team's "declared boundaries are not measured disclosure" (third-party
+  contacts outside consent gates, bypassable allowlists, clicked-through prompts, deferred RQ10) touches R1-R4 and so
+  replaces the register's accepted-provider entry, whose substance stays in the final wording and qualifiers ("after
+  consent the accepted provider gets the plan under its retention"). The quality-cost concession (weaker local models,
+  PAPILLON 88.2 to 77.2) is required in the node or, when the 275-word budget does not allow, in the C10-R1 argument
+  note, with the open-items note saying where it is (lead decision, round 4).
+- Q: Which sources may a node statement trace to (SC-002)? → A: A counted link in `claim-evidence-matrix.csv`, an entry
+  in `counterarguments.md` (C10), a finding in `lit/redteam-C10.json`, a reviewed fact recorded in `lit/C10.json`
+  (reason notes, `review_response`, `redteam_response`, including MidiGenesis code and test facts such as MG-292 that
+  are stated there with file and line) or an X1-X7 result in `experiments.md`. MidiGenesis code and tests are stated as
+  this system's design or tests, never as literature. SC-002 is checked by tracing each sentence of the six fields to
+  one of these sources.
+- Q: Which heading and labels does the node use? → A: The form the lead merges under `## Claim nodes` in
+  `argument-map.md`: a `### C10 (RP-127) - <short title>` heading and six bold labels in parent order (Claim (final),
+  Warrant, Qualifiers, Strongest counterargument with **Response**, Experiments, Edges). This supersedes the `## C10`
+  heading named in the contract and data model; an open-items note and the Sources note follow outside the word count.
+- Q: What edge statuses count? → A: "confirmed" covers an edge set by the lead in a review round or reciprocated by the
+  target node ("reciprocated"); "flagged" means flagged for the lead. The status may sit in the Edges field or in the
+  open-items note.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A reader can see why C10 holds and how far (Priority: P1)
@@ -134,16 +158,18 @@ no edge is circular as justification.
 - **FR-003**: The warrant MUST be in "C10, because ..." form and explain why R1-R4 jointly entail the claim.
 - **FR-004**: Every factual statement MUST trace to a counted link in `claim-evidence-matrix.csv`, an entry in
   `counterarguments.md` or an X1-X7 result; repository tests MUST NOT be presented as literature.
-- **FR-005**: The strongest counterargument MUST be the register entry that would defeat the most reasons if true.
+- **FR-005**: The strongest counterargument MUST be the entry (from `counterarguments.md` C10 or `lit/redteam-C10.json`)
+  that would defeat the most reasons if true; ties go to the entry with direct LLM evidence.
 - **FR-006**: Bearing experiments MUST be cited with their actual results, including that none measures disclosure,
   and MUST NOT be read as privacy or quality evidence.
 - **FR-007**: The block MUST be about 250 words or fewer.
 - **FR-008**: The node MUST NOT be written before RP-074..RP-077 are implemented (Phase B order).
-- **FR-009**: No git writes, no product code, no MG IDs, no provider spend, no network capture.
+- **FR-009**: No git writes, no product code, no MG IDs, no provider spend, no network capture; no edits to
+  `argument-map.md`, the manuscript, other argument nodes, the research ledger or `.specify/feature.json`.
 - **FR-010**: Links merged but not yet re-reviewed MAY appear only marked "provisional" and never as the sole support
   of a statement.
-- **FR-011**: The node file MUST use a `## C10` heading, six bold-labelled fields in parent order and a source note
-  excluded from the word count.
+- **FR-011**: The node file MUST use the `### C10 (RP-127) - <short title>` heading (see Clarifications), six
+  bold-labelled fields in parent order and a source note excluded from the word count.
 - **FR-012**: The node MUST state that no privacy guarantee is claimed and that after consent the accepted provider
   receives the plan under its own retention.
 - **FR-013**: The experiments field MUST cite the offline completion of X1-X7 only as a feasibility fact for R1's

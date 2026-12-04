@@ -62,6 +62,12 @@ Resolved autonomously with documented defaults (no owner questions asked; brief 
 - Q: `.specify/feature.json`? → A: Not written. `checklists/argument.md` stays open for the independent reviewer.
 - Q (clarify pass): Which reason texts does the node use if RP-082..RP-085 leave a reason's wording unchanged? → A: The `revised_text` in `lit/C12.json` as it stands after Phase B; any later change reopens the node.
 - Q (clarify pass): How are exploratory provider costs (experiments.md §4) phrased? → A: As one clause labelled exploratory (one run per cell, not matched), supporting only that costs vary by provider and model, never a predictability result.
+- Q (checklist review 2026-12-03): Which counterargument does the delivered node use, and why? → A: The RP-149 red-team objection (spend predictability is bought with completion predictability; caps truncate, fixed limits cut multi-call interactions, no-resend waits out incidents, false completions end normally). If true it undercuts all four reasons, against three for the register entry, so FR-004 selects it. The response concedes the completion cost and answers on scope (spend is bounded by construction; completion cost unmeasured); it needs no evidence beyond `lit/C12.json` and `redteam-C12.json`. The register entry's provider-limits and idempotent-retry points stay in `lit/C12.json` `counterargument` as earlier objections.
+- Q (checklist review 2026-12-03): Which final wording governs? → A: The current `revised_claim` in `lit/C12.json` (after the RP-149 red team and review rounds 3-6), shortened to one sentence (semicolons allowed). The earlier one-sentence wording above is the planning baseline. The sentence must say explicitly that no (net) predictability gain is measured.
+- Q (checklist review 2026-12-03): How exactly are words counted? → A: Whitespace-separated tokens in the six field bodies including their bold labels, excluding the `###` heading and the Check line, as counted in `lit/review-round5-C12.json` and `lit/review-round6-C12.json`. Target about 250, hard limit 275. This supersedes "all node text including field labels" above and "counted over the whole block" in contracts/node.md.
+- Q (checklist review 2026-12-03): How is the C10 edge written? → A: As "qualified by C10 (consent)", the inverse reading of C10's "qualifies ... C12", so both nodes agree (review rounds 5-6). The planned "depends on C10" is replaced. Edges to C05, C06 and C09 are marked unreciprocated, because those nodes do not name C12. Allowed relations stay supports, depends on, qualifies (with "qualified by" as the inverse of qualifies); "related to" is not allowed.
+- Q (checklist review 2026-12-03): Does `trace.md` have to match the node after later rounds? → A: Yes. SC-002 is checked against `trace.md`, so every rewrite of the node in a review round must update `trace.md` in the same pass.
+
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -107,7 +113,9 @@ justification; no circular support.
 - **FR-002**: The warrant MUST explain in "claim, because ..." form why R1-R4 jointly entail the claim.
 - **FR-003**: Every factual statement MUST trace to a link in `lit/C12.json`, a counterarguments.md entry or an
   experiments.md result; repository experiments MUST NOT be presented as literature.
-- **FR-004**: The strongest counterargument MUST be the register entry that would defeat the most reasons if true.
+- **FR-004**: The strongest counterargument MUST be, among the `counterarguments.md` C12 entry and the RP-149 red-team
+  objection (`strongest_counterargument` in `lit/redteam-C12.json`, carried into the `counterargument` of
+  `lit/C12.json`), the one that would undercut the most of R1-R4 if true; ties go to the red-team objection.
 - **FR-005**: Bearing experiments MUST be stated with actual results, including that none tests C12's mechanisms, and
   exploratory observations MUST be labelled exploratory.
 - **FR-006**: The node MUST be about 250 words or fewer (hard limit 275) and MUST NOT claim measured predictability

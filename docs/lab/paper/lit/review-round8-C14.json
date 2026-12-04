@@ -1,0 +1,56 @@
+{
+ "reviewer": "independent-review-round8-C14",
+ "date": "2026-12-03",
+ "scope": "Version re-check of counted link(s) whose cached Europe PMC full-text XML was re-rendered by Europe PMC (now JATS Journal Archiving and Interchange DTD v1.4 20241031), so the recorded cache_sha256 no longer matched. Work: Sterne et al. 2009 BMJ 338:b2393 (PMC2714692), counted for C14-R4. Identity, locator and finding re-checked against the new XML; verdicts and directness carried over unchanged from the earlier reviews. No other C14 entry is re-reviewed. Follows review-round7-C14.json.",
+ "method": "Version check only. Europe PMC re-rendered the full-text XML of PMC2714692, so the recorded cache_sha256 0cf7a169... no longer matched any cached file. Fetched https://www.ebi.ac.uk/europepmc/webservices/rest/PMC2714692/fullTextXML into a new empty scratch folder (55504 bytes, sha256 58689e02...), copied to C:/GIT/MidiGenesis/docs/pdf/doi_10.1136_bmj.b2393.xml (gitignored by docs/pdf/.gitignore), hash recomputed on the copy, equal. Identity from the XML front matter: pmcid PMC2714692, pmid 19564179, doi 10.1136/bmj.b2393, title as recorded, 8 authors Sterne, White, Carlin, Spratt, Royston, Kenward, Wood, Carpenter in record order. OpenAlex not called. Body text read in full (tags stripped); section list: Consequences of missing data; Box 1 Types of missing data; Statistical methods to handle missing data; What is multiple imputation?; Pitfalls in multiple imputation analyses (incl. Plausibility of missing at random assumption; Data that are missing not at random); Practical implications; Reporting in recent literature; Box 2; Box 3; Summary.",
+ "links": [
+  {
+   "reason": "C14-R4",
+   "work_key": "doi:10.1136/bmj.b2393",
+   "reviewer": "independent-review-round8-C14",
+   "identity": "ok (Europe PMC fullTextXML PMC2714692 re-rendered, JATS 1.4: pmcid, pmid 19564179, doi 10.1136/bmj.b2393, title and 8 authors match the record)",
+   "locator_checked": "yes (Box 1 'Types of missing data' with MCAR/MAR/MNAR definitions; 'Consequences of missing data' on complete-case analysis; 'Data that are missing not at random' and Box 2 on sensitivity analyses; all present in the new XML)",
+   "finding_accurate": "yes (new XML: complete-case analyses 'may be biased' when data are missing at random but not completely at random, and 'it is not possible to distinguish between missing at random and missing not at random using observed data'; the paper's stated exceptions (complete cases unbiased when missingness is only in a once-measured outcome with all predictors of missingness as covariates, or in predictors unrelated to the outcome) are also unchanged from the earlier rendering)",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes: docs/pdf/doi_10.1136_bmj.b2393.xml sha256 58689e02... (Europe PMC XML re-rendered as JATS 1.4; previous recorded hash 0cf7a169... was an older rendering of the same article)",
+   "notes": "Same article, new rendering only; no content change found in the passages the link relies on. cache_sha256 updated to 58689e02..., previous 0cf7a169... kept as cache_sha256_previous.",
+   "music_domain": false
+  }
+ ],
+ "contrary_reviews": [],
+ "missed_contrary": [],
+ "reasons": [
+  {
+   "id": "C14-R4",
+   "comment": "Counts unchanged (Sterne 2009 stays supports, indirect; music_domain false)."
+  }
+ ],
+ "totals": {
+  "links_reviewed": 1,
+  "supports": 1,
+  "partial": 0,
+  "contrary_entries_reviewed": 0,
+  "closest_work_reviewed": 0,
+  "directness_changed": [],
+  "missed_works": 0,
+  "false_statements_found": 0,
+  "locator_fixes": 0
+ },
+ "version_change": {
+  "work_key": "doi:10.1136/bmj.b2393",
+  "previous_sha256": "0cf7a1690d92bffe9e9240823761c75226922162470999f2d6b2f675b390aa03",
+  "current_sha256": "58689e026f25e0f6513aabecb6da45d16d3bbde3d071e284ffcfff2fbfb84d9d",
+  "cause": "Europe PMC re-rendered the XML (JATS 1.4, 2024-10-31); same article",
+  "content_changed": "no"
+ },
+ "full_text": {
+  "source_url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC2714692/fullTextXML",
+  "cache_file": "docs/pdf/doi_10.1136_bmj.b2393.xml",
+  "sha256": "58689e026f25e0f6513aabecb6da45d16d3bbde3d071e284ffcfff2fbfb84d9d",
+  "bytes": 55504,
+  "format": "Europe PMC full-text XML, JATS Journal Archiving and Interchange DTD with MathML3 v1.4 20241031 (dtd-version 1.4)",
+  "read": "yes, in full"
+ },
+ "claims_note": "No claim-level comment: this version re-check leaves the latest claim-level reviewer comment in force."
+}

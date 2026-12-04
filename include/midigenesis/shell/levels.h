@@ -1,6 +1,6 @@
 #pragma once
 // Round 4 Simple and Professional levels (MG-602). Qt-free rule (mg_core) for which MG-584 catalogue items
-// (docs/round4/ux/ia-catalogue.json) the Simple level shows, building on the MG-394 Simple mode and the MG-395 level
+// (docs/lab/engineering/rounds/round4/ux/ia-catalogue.json) the Simple level shows, building on the MG-394 Simple mode and the MG-395 level
 // layouts. The level changes the view only: it never changes the song, a setting other than the level itself, or any
 // hidden state, and every item hidden at Simple keeps a second way in (the Panels tab, the command palette, a menu or
 // Settings), so no data is reachable only at Professional.

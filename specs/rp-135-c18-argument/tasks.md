@@ -92,3 +92,34 @@ MVP = the six-field node (US1 + US2 together, as the node is one block); then tr
 - [X] T042 Correct lit/C18.json gaps code-alignment sentence (gating status with batch gate 20261203T181655Z; duplication-screen scope with album.cpp:167, 664 and diversity.h:70-88; tempo band and key set checked, album.cpp:666-690; RQ18 offline arms only); wording_log, per issues 2-5 (contradicts)
 - [X] T043 Append dated round-6 addenda to CL-02 (album layer merged after the pin; conclusion unchanged; '(awaiting re-review)' -> '(reviewed, rounds 4-6)') and CL-03 (adaptation (1) superseded by the code alignment); add CL-07 answering review-round6-C18 (answer_type b), per issue 7 (partial)
 - [X] T044 Append a 'Round 6 revision' section to trace.md for the changed node sentences, run the counting-field check and the in-memory count (expected R1 4/3, R2 4/2, R3 4/0, R4 5/4) and `python -I scripts/quality_gate.py scan`, per SC-002 and the brief (partial)
+
+## Phase 13: Joining clause in the Warrant (RP-002 FR-002, 2026-12-03)
+
+**Goal**: the Warrant says how the four reasons together reach the claim (RP-002 FR-002, "Checklist review 2026-12-03" clarification), with no new fact and no claim stronger than Claim (final). **Independent test**: the Warrant ends with one joining clause naming R1-R4; the six fields are <= 275 words by the RP-002 counting rule (whitespace tokens of the six bulleted fields with bold labels; heading, Open items and Check excluded).
+
+- [X] T045 Node Warrant: add "Jointly, R1-R3 give measurable counterparts for palette, motifs and order, and R4 a near-duplicate bound, so each could be checked." from C18-R1..R4 revised_text and revised_claim ("could", "only counterparts"); no trims; trace.md section; six fields 254 -> 274 words — done
+- [X] T046 Run `python -I scripts/quality_gate.py scan` (T10 clean) and the RP-002 word count — done
+
+## Phase 14: Convergence
+
+- [X] T047 Replace FR-007/SC-003's whole-block `wc -w` count by the RP-002 counting rule (six field lines with bold labels; heading, bullet markers and Check excluded; the node is 274 by that rule, 294 by whole-file `wc -w`), with a dated note, per FR-007 and SC-003 (contradicts) — done: FR-007, SC-003 and the word-count Clarification amended with dated notes (RP-002 rule, hard limit 275); plan.md Testing, data-model.md Validation and checklist CHK012 aligned; node 274 by the RP-002 rule
+
+## Phase 15: Node Check line and edge status (RP-002 T057, T042; 2026-12-03)
+
+- [X] T048 Node Check line (outside the word count): "Check: pending (lead)." -> "Check: review-round6-C18 — revise, fixes applied; closed (adversarial-review.md, Round 2 (node checks)).", from docs/lab/paper/adversarial-review.md "Round 2 (node checks)" — done
+- [X] T049 Node Edges: "related to C19 (proposed)" -> "relates to C19" (C19 Edges state "related to ... C18"; label form of C02, C16); six fields 274 -> 273 words — done
+
+## Phase 16: Convergence
+
+- [X] T050 Add a trace.md edge row for the node Edges now reading "relates to C19" (trace rows 62 and 143 still say "related to (proposed)" and quote C19 as "related to C18 (proposed: ...)"; C19 Edges now read "related to C13, C18 and C20 (C18, C20 reciprocated)"), and align plan.md Summary ("275-word hard limit by `wc -w` including heading and Check line") with the RP-002 rule of FR-007/SC-003 with a dated note, per SC-002, SC-004 and FR-007 (partial) — done: trace.md gained an edge-row refresh table (C19 relates to, reciprocated, quoting C18 and C19 Edges; C16 row noting C16 now 'relates to C18 (tempo)' and the C18 'sibling' label open for the C18 owner); plan.md Summary word rule aligned to the RP-002 rule with a dated note
+
+## Phase 17: Convergence
+
+- [X] T051 Update FR-001, data-model (Edges row "depends on C01 (proposed) ... related to C19 (proposed)", Check row "pending (lead).") and the contract Check line to the node's current edges (depends on C01; relates to C19, reciprocated) and recorded Check form, with dated notes, per FR-001, SC-002 and contracts/node-c18.md (contradicts) — done: FR-001, data-model Edges and Check rows and the contract block updated with dated notes
+- [x] T052 Relabel the C18 node edge "C16 sibling" to an RP-002 label ("relates to C16 (tempo)", matching C16's "relates to C18 (tempo)"), word-neutral, per spec edge clarification and rp-002 FR-007 (contradicts) — open: C18 node edits are outside this pass's scope (lead) — done: C18 Edges now read "relates to C19, C16 (tempo)" (2026-12-03), word count unchanged (273); argument-map.md C16 - C18 row relabelled to the relates-to form
+
+## Phase 18: Convergence
+
+- [X] T053 Replace quickstart step 1 (a `\w+` count of the whole file, heading and Check included) with the RP-002 six-field one-liner FR-007 names, with a dated note, per FR-007 and SC-003 (contradicts) — done: quickstart step 1 runs the RP-002 one-liner (prints '6 273') with a dated note
+- [X] T054 Update the data-model Edges row ("C16 sibling ... relabel open for the C18 owner") to the node's current edge "relates to C16 (tempo)" (T052), with a dated note, per SC-004 (partial) — done
+- [X] T055 Append a trace.md edge row for the C16 relabel superseding "sibling (node wording, unchanged)", per SC-002/SC-004 (partial) — done: trace.md section "Edge relabel C16 (T052, convergence T055, 2026-12-03)"

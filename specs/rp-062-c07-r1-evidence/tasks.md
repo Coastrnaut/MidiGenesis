@@ -52,7 +52,7 @@ MVP = US2 (the only new evidence). US1 is a consistency check; US3 closes the re
 
 ## Phase 7: Convergence
 
-- [ ] T012 Lead: independent re-review of the merged Bailis et al. 2014 contrary entry (revision 3, merged_from scout-contra) and the dated note sentence in C07-R1 of `docs/lab/paper/lit/C07.json`, then rerun `docs/lab/paper/tools/integrate.py`; feature state until then: implemented, awaiting re-review per FR-010 (missing; owned by the lead)
+- [X] T012 Lead: independent re-review of the merged Bailis et al. 2014 contrary entry (revision 3, merged_from scout-contra) and the dated note sentence in C07-R1 of `docs/lab/paper/lit/C07.json`, then rerun `docs/lab/paper/tools/integrate.py`; feature state until then: implemented, awaiting re-review per FR-010 (missing; owned by the lead) — done: lit/review-round3-C07.json contrary_reviews (Bailis et al. 2014 'yes, with one nuance'; identity, hash and locators verified) and node_review
 
 ## Phase 8: Convergence
 
@@ -60,7 +60,7 @@ MVP = US2 (the only new evidence). US1 is a consistency check; US3 closes the re
 - [X] T014 Replace the Bailis sentence of C07-R1 `argument_note` with the reviewer's analogy wording (whole-state check can refuse concurrent changes whose merged result keeps every invariant), staying at 4 sentences, per review-round3-C07.json argument_notes C07-R1 (partial)
 - [X] T015 Reword the Bailis `entailment` and `bearing` in `docs/lab/paper/lit/C07.json` as an analogy matching I-confluence (merged states keep their invariants; the paper studies coordination, not refusal) and add a `lead_fix` marker, per review-round3-C07.json contrary_reviews[0] (partial)
 - [X] T016 Add to the C07-R1 Agrawal et al. 1987 contrary `bearing` the balance point that optimistic control did best at low, interactive load (Sec 7), closer to a single-owner workspace, with a `lead_fix` marker, per review-round3-C07.json contrary_reviews[1] (partial)
-- [ ] T017 Lead: re-check the round-3 fixes in C07-R1, then rerun `docs/lab/paper/tools/integrate.py` (missing; owned by the lead)
+- [X] T017 Lead: re-check the round-3 fixes in C07-R1, then rerun `docs/lab/paper/tools/integrate.py` (missing; owned by the lead) — done: lit/review-round4-C07.json and review-round5-C07.json (closure: C07 can close), fixes ad170529; ledger RP-062 done ef1b3dff
 
 ## Phase 9: Convergence
 

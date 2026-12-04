@@ -35,6 +35,35 @@ Resolved autonomously with documented defaults (no owner questions asked).
   keep their verdicts unless flagged.
 - Q: Is 3 a cap? → A: No; 3 is the target per reason and the owner's "2-3" is the floor range. A fourth link is
   allowed only if it adds a direct study or a different method.
+- Q (2026-12-03, owner-delegated lead decision): Does the 4-sentence `argument_note` limit bind every later edit of a
+  note? → A: No. The limit (User Story 2, FR-006) applies to the note as first written in each evidence round. Later
+  review rounds and red-team merges are governed by their own review files (`lit/review-*.json`,
+  `lit/redteam-*.json` responses) and may lengthen a note; the review file records each such change. A note longer
+  than 4 sentences after a review round or red-team merge is therefore not a violation of this spec.
+
+### Checklist review 2026-12-03
+
+Second-reviewer evaluation of `checklists/evidence.md` (T047) by a research agent who did not write this spec. These
+answers fill the gaps the checklist found; where they differ from text above, they supersede it.
+
+- Q: What separates a narrowed reason from a replaced one (CHK008)? → A: Narrowed keeps the reason's mechanism and
+  premise and reduces its scope or strength (fewer settings, domains or effects; "can" for "does"); replaced states a
+  different premise or mechanism. Both keep the original text in `text` and the new one in `revised_text`, with the
+  change and its cause in `note`.
+- Q: What happens when a re-review lowers a reason below 2 counted links (CHK014)? → A: The reason reopens: its task
+  seeks new links under FR-001..FR-008 or narrows, replaces or blocks the reason. It never closes as supported with
+  fewer than 2 counted links, and validation-report.md shows it under "Reasons with >=2 verified links" as missing.
+- Q: How are duplicates across different reasons handled (CHK015)? → A: One work may support several reasons and
+  counts once in each (validation-report.md lists such reused works); within one reason a preprint and its published
+  version count once; totals of unique works count each work once.
+- Q: Where do workers run and what is the hand-over point (CHK021)? → A: Since 2026-12-03 (owner) all research work
+  runs in the research worktree `.claude/worktrees/research-paper`, not the shared checkout (this supersedes the first
+  Assumption). Workers hand over by writing only their per-claim files plus a report of at most 200 words; the lead
+  reviews, merges, reruns tools/integrate.py and commits.
+- Q: What are the external access rules (CHK022)? → A: OpenAlex only with the bearer key header and at most 60
+  searches per worker; after a 429 no keyless or anonymous OpenAlex call: use Crossref, DataCite, the arXiv API or
+  Europe PMC and log the 429. Semantic Scholar is blocked; arXiv calls are at least 3 s apart (lit/WORKER-BRIEF.md
+  "Round 2 addendum").
 
 ## User Scenarios & Testing *(mandatory)*
 

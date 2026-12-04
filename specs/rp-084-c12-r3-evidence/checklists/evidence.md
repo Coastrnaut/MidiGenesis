@@ -12,42 +12,42 @@ Depth: standard. Audience: the lead (reviewer) before Phase B and the independen
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are all three verification steps (identity, cached PDF hash, own-read locator) required for every candidate, contrary items included? [Completeness, Spec §FR-002]
-- [ ] CHK002 Are the fields added to a merged item (`revision`, `merged_from`, `music_domain`, `scout_directness`, `verification`, `review_status`) listed in one place? [Completeness, Data model]
-- [ ] CHK003 Is the content of a screening row for a dropped candidate (stage and reason) specified? [Completeness, Spec §FR-005]
-- [ ] CHK004 Is the audit trace (`verification.md`) content defined, and is its location inside the feature directory stated as a requirement? [Completeness, Data model, Spec §Clarifications]
+- [x] CHK001 Are all three verification steps (identity, cached PDF hash, own-read locator) required for every candidate, contrary items included? [Completeness, Spec §FR-002] (Met: FR-002 plus checklist-review Clarification covers contrary candidates; verification.md shows all candidates checked)
+- [x] CHK002 Are the fields added to a merged item (`revision`, `merged_from`, `music_domain`, `scout_directness`, `verification`, `review_status`) listed in one place? [Completeness, Data model] (Met: data-model.md 'Merged link / contrary item' lists all six fields)
+- [x] CHK003 Is the content of a screening row for a dropped candidate (stage and reason) specified? [Completeness, Spec §FR-005] (Met: FR-005 and data-model screening row (stage, decision, reason, claim_reason))
+- [x] CHK004 Is the audit trace (`verification.md`) content defined, and is its location inside the feature directory stated as a requirement? [Completeness, Data model, Spec §Clarifications] (Met: data-model 'Audit trace' columns; Clarification puts it in the feature directory; verification.md delivered)
 
 ## Requirement Clarity
 
-- [ ] CHK005 Is "direct" defined unambiguously for C12 (mechanism tested in LLM agents or applications), and is precedence of round-2 review labels over scout labels stated? [Clarity, Spec §Clarifications]
-- [ ] CHK006 Is "strongest counterevidence" defined so two reviewers would pick the same contrary work? [Ambiguity, Spec §FR-006]
-- [ ] CHK007 Is "follows only from counted or newly merged links" precise about whether contrary items may be cited for support? [Clarity, Spec §FR-006]
-- [ ] CHK008 Is the preprint/published-pair rule clear about which version's text and numbers are recorded when the cached file is the arXiv version? [Clarity, Research]
+- [x] CHK005 Is "direct" defined unambiguously for C12 (mechanism tested in LLM agents or applications), and is precedence of round-2 review labels over scout labels stated? [Clarity, Spec §Clarifications] (Met: Clarifications: LLM-application definition, review labels win)
+- [x] CHK006 Is "strongest counterevidence" defined so two reviewers would pick the same contrary work? [Ambiguity, Spec §FR-006] (Met: checklist-review Clarification gives the selection rule and tie-break; pick named in verification.md)
+- [x] CHK007 Is "follows only from counted or newly merged links" precise about whether contrary items may be cited for support? [Clarity, Spec §FR-006] (Met: checklist-review Clarification: supporting statements cite links only)
+- [x] CHK008 Is the preprint/published-pair rule clear about which version's text and numbers are recorded when the cached file is the arXiv version? [Clarity, Research] (Met: checklist-review Clarification: published DOI as work_key, numbers from the read text, version/limitations state it)
 
 ## Requirement Consistency
 
-- [ ] CHK009 Is "keep all scout fields" consistent with setting `directness` to the verified value (scout label kept in `scout_directness`)? [Consistency, Spec §FR-003, §FR-007]
-- [ ] CHK010 Is the PDF cache location consistent across spec (`docs/pdf`), ledger acceptance (`out/paper-cache`) and worker brief, with the conflict resolved explicitly? [Conflict, Spec §Clarifications]
-- [ ] CHK011 Is closure accounting (counted links only; merged links "awaiting re-review") stated identically in FRs, success criteria and the contract? [Consistency, Spec §FR-001, §SC-002, Contract]
+- [x] CHK009 Is "keep all scout fields" consistent with setting `directness` to the verified value (scout label kept in `scout_directness`)? [Consistency, Spec §FR-003, §FR-007] (Met: FR-003 now says a changed scout directness moves to scout_directness)
+- [x] CHK010 Is the PDF cache location consistent across spec (`docs/pdf`), ledger acceptance (`out/paper-cache`) and worker brief, with the conflict resolved explicitly? [Conflict, Spec §Clarifications] (Met: Clarifications: docs/pdf is the cache, out/paper-cache legacy fallback only)
+- [x] CHK011 Is closure accounting (counted links only; merged links "awaiting re-review") stated identically in FRs, success criteria and the contract? [Consistency, Spec §FR-001, §SC-002, Contract] (Met: FR-001, SC-002, contract and Clarifications all count reviewed links only)
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK012 Can "at most 4 sentences" be counted objectively (sentence boundary rule stated)? [Measurability, Spec §SC-003]
-- [ ] CHK013 Is "implemented, awaiting re-review" a defined end state with a field that records it? [Measurability, Spec §FR-010]
+- [x] CHK012 Can "at most 4 sentences" be counted objectively (sentence boundary rule stated)? [Measurability, Spec §SC-003] (Met: checklist-review Clarification states the sentence-boundary rule)
+- [x] CHK013 Is "implemented, awaiting re-review" a defined end state with a field that records it? [Measurability, Spec §FR-010] (Met: review_status field (data-model) named by checklist-review Clarification)
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK014 Is "direct" for C12-R3 defined mechanism-specifically (duplicate or resend behaviour with an LLM in the loop), so provider-outage studies are not labelled direct? [Clarity, Spec §Clarifications]
-- [ ] CHK015 Are dual-role studies (support plus idempotency-key contrary) required to appear in both `links` and `contrary`? [Coverage, Spec §Clarifications]
-- [ ] CHK016 Is the identity source for a work without DOI (OSDI 2022) specified? [Completeness, Spec §FR-002]
-- [ ] CHK017 Is the why-test failure path ("context only") for incident-frequency studies defined? [Edge Case, Spec §Clarifications]
+- [x] CHK014 Is "direct" for C12-R3 defined mechanism-specifically (duplicate or resend behaviour with an LLM in the loop), so provider-outage studies are not labelled direct? [Clarity, Spec §Clarifications] (Met: Clarification: outage studies without duplicate/resend mechanism not direct)
+- [x] CHK015 Are dual-role studies (support plus idempotency-key contrary) required to appear in both `links` and `contrary`? [Coverage, Spec §Clarifications] (Met: Clarification: links plus counterevidence plus a contrary entry)
+- [x] CHK016 Is the identity source for a work without DOI (OSDI 2022) specified? [Completeness, Spec §FR-002] (Met: FR-002 and clarify pass: OpenAlex by title plus USENIX page)
+- [x] CHK017 Is the why-test failure path ("context only") for incident-frequency studies defined? [Edge Case, Spec §Clarifications] (Met: Clarification: screened out or context-only with limitation, logged)
 
 ## Dependencies and Assumptions
 
-- [ ] CHK018 Is the lead's "proceed" stated as a gate, together with the serial R1 → R4 edit order on `lit/C12.json`? [Dependency, Spec §Assumptions, §Clarifications]
-- [ ] CHK019 Is the shared OpenAlex query budget across RP-082..RP-085 stated? [Assumption, Plan §Technical Context]
-- [ ] CHK020 Are write-scope limits (three C12 lit files, feature directory, no git, no feature.json) stated as requirements rather than notes? [Completeness, Spec §FR-008/FR-009]
+- [x] CHK018 Is the lead's "proceed" stated as a gate, together with the serial R1 → R4 edit order on `lit/C12.json`? [Dependency, Spec §Assumptions, §Clarifications] (Met: Assumptions (proceed gate, re-read) and clarify-pass serial R1-R4 order)
+- [x] CHK019 Is the shared OpenAlex query budget across RP-082..RP-085 stated? [Assumption, Plan §Technical Context] (Met: plan.md Technical Context: OpenAlex budget shared by the C12 package, at most 60)
+- [x] CHK020 Are write-scope limits (three C12 lit files, feature directory, no git, no feature.json) stated as requirements rather than notes? [Completeness, Spec §FR-008/FR-009] (Met: write scope is an FR (three lit files, feature dir, no git, no feature.json))
 
 ## Notes
 
-- Items are left unchecked for the reviewer; `/speckit-implement` reads checklist state but does not modify markers.
+- Reviewed 2026-12-03 (checklist pass before closing): every item evaluated against spec, plan, contracts and the delivered files; spec/plan fixed where needed (Clarifications marked "checklist review 2026-12-03").

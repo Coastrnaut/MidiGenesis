@@ -598,7 +598,7 @@ std::vector<std::vector<std::string>> tableRows(const std::string& doc, const st
 
 void stepDesignNote() {
     namespace evo = mg::evo;
-    const std::string doc = readText(std::string(MG_DOCS_DIR) + "/round5/research/anti-gaming-guards.md");
+    const std::string doc = readText(std::string(MG_DOCS_DIR) + "/lab/engineering/rounds/round5/research/anti-gaming-guards.md");
     check(!doc.empty(), "design note exists");
     const auto bands = tableRows(doc, "## Guard bands");
     check(bands.size() == evo::defaultGuardBands().size(), "design note lists every band");

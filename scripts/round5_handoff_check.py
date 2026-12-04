@@ -3,7 +3,7 @@
 
 Usage: python -I scripts/round5_handoff_check.py [--root DIR] [--ledger PATH] [--self-test]
 
-Checks docs/round5/handoff.md against the live ledger once the ledger declares Round 5 (`round5` block):
+Checks docs/lab/engineering/rounds/round5/handoff.md against the live ledger once the ledger declares Round 5 (`round5` block):
   R5H1 sections (Status, What changed in Round 5, Round 5 features, Owner holds, Known follow-ups, Resume, One-shot
        prompt for the next session, Future backlog); Status names the research preview, the release HOLD and a source
        revision (8+ hex characters)
@@ -40,7 +40,7 @@ from final_reconcile import ROUND5_OWNER_CHECKS  # noqa: E402
 from handoff_check import EMAIL, FENCE, PROFILE, section  # noqa: E402
 from quality_gate import ATTRIBUTION  # noqa: E402
 
-HANDOFF5 = "docs/round5/handoff.md"
+HANDOFF5 = "docs/lab/engineering/rounds/round5/handoff.md"
 LEDGER = ".autonomy/ledger.json"
 SECTIONS = ("## Status", "## What changed in Round 5", "## Round 5 features", "## Owner holds", "## Known follow-ups",
             "## Resume", "## One-shot prompt for the next session", "## Future backlog")
@@ -49,7 +49,7 @@ NEEDS_SPEC = ("pass", "merged, record pending")
 HOLD_NAMES = ("OD-4", "MG-642", "MG-621", "MG-609")
 RESUME_COMMANDS = ("git pull --ff-only origin main", "python scripts/ledger.py validate",
                    "python -I scripts/final_reconcile.py verify", "python -I scripts/round5_handoff_check.py")
-PROMPT_NAMES = ("CLAUDE.md", ".autonomy/ledger.json", "docs/round5/round5-plan.md")
+PROMPT_NAMES = ("CLAUDE.md", ".autonomy/ledger.json", "docs/lab/engineering/rounds/round5/round5-plan.md")
 ROW_RE = re.compile(r"^\|\s*(MG-\d{3})\s*\|([^|]*)\|([^|]*)\|(.*)\|\s*$", re.M)
 ID_IN_ROW = re.compile(r"^\|\s*(MG-\d{3})\s*\|", re.M)
 PATH_RE = re.compile(r"`((?:docs|scripts|specs|tests|\.autonomy|\.github)/[^`\s*<>{}]+)`")
@@ -223,7 +223,7 @@ def fixture_handoff(statuses: dict) -> str:
 
 ## What changed in Round 5
 
-- Songs and albums; see `docs/round5/round5-plan.md`.
+- Songs and albums; see `docs/lab/engineering/rounds/round5/round5-plan.md`.
 
 ## Round 5 features
 
@@ -254,7 +254,7 @@ def fixture_handoff(statuses: dict) -> str:
 ## One-shot prompt for the next session
 
 ```text
-Read CLAUDE.md, .autonomy/ledger.json and docs/round5/round5-plan.md.
+Read CLAUDE.md, .autonomy/ledger.json and docs/lab/engineering/rounds/round5/round5-plan.md.
 ```
 
 ## Future backlog
@@ -277,7 +277,7 @@ def build_fixture(root: Path) -> None:
     (root / ".autonomy").mkdir(parents=True, exist_ok=True)
     (root / LEDGER).write_text(json.dumps({"features": feats, "round5": {"baseline_count": FIX_FIRST - 1,
                                                                         "new_count": FIX_NEW}}), encoding="utf-8")
-    for rel in ("docs/round5/round5-plan.md", "scripts/round5_handoff_check.py"):
+    for rel in ("docs/lab/engineering/rounds/round5/round5-plan.md", "scripts/round5_handoff_check.py"):
         (root / rel).parent.mkdir(parents=True, exist_ok=True)
         (root / rel).write_text("x\n", encoding="utf-8")
     (root / HANDOFF5).write_text(fixture_handoff(statuses), encoding="utf-8", newline="\n")
@@ -320,8 +320,8 @@ def self_test() -> int:
         ("MG-642 cap amount dropped", "R5H5", lambda r: edit(r, "91.711733 USD hard cap", "hard cap")),
         ("owner check key dropped", "R5H5", lambda r: edit(r, f"| {ROUND5_OWNER_CHECKS[1][0]} |", "| other |")),
         ("resume command dropped", "R5H6", lambda r: edit(r, "python -I scripts/round5_handoff_check.py\n", "")),
-        ("prompt attribution", "R5H6", lambda r: edit(r, "docs/round5/round5-plan.md.\n```",
-                                                       "docs/round5/round5-plan.md.\n" + "Co-" + "Authored-"
+        ("prompt attribution", "R5H6", lambda r: edit(r, "docs/lab/engineering/rounds/round5/round5-plan.md.\n```",
+                                                       "docs/lab/engineering/rounds/round5/round5-plan.md.\n" + "Co-" + "Authored-"
                                                        + "By: x\n```")),
         ("missing cited path", "R5H7", lambda r: edit(r, "`scripts/round5_handoff_check.py`", "`scripts/nope.py`")),
         ("e-mail address", "R5H8", lambda r: edit(r, "## Future backlog\n", f"## Future backlog\n\nWrite to {mail}.\n")),

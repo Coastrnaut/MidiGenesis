@@ -3,7 +3,7 @@
 
 Usage: python -I tests/scripts/pianoroll_palette_oracle.py <pianoroll_palette_check executable> [--program NAME]
 The reference is scripts/design_tokens.py (independent Python implementation of WCAG contrast, Machado CVD
-simulation, CIELAB and the track_style rule) applied to docs/round3/design/tokens.json. Every value must match
+simulation, CIELAB and the track_style rule) applied to docs/lab/engineering/rounds/round3/design/tokens.json. Every value must match
 within 1e-9 (colours and styles exactly). Prints 'palette oracle: N values compared, 0 mismatches' on success.
 """
 import importlib.util
@@ -41,7 +41,7 @@ def main(argv):
         print("usage: pianoroll_palette_oracle.py <pianoroll_palette_check> [--program NAME]")
         return 2
     ref = load_reference()
-    tok = json.loads((ROOT / "docs" / "round3" / "design" / "tokens.json").read_text(encoding="utf-8"))
+    tok = json.loads((ROOT / "docs" / "lab" / "engineering" / "rounds" / "round3" / "design" / "tokens.json").read_text(encoding="utf-8"))
     out = subprocess.run([argv[1], *program, "--dump"], capture_output=True, text=True, timeout=120)
     if out.returncode != 0:
         print(f"ERROR dump exit {out.returncode}: {out.stderr.strip()}")

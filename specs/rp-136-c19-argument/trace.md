@@ -30,7 +30,7 @@ wrong: R3). Chosen: false assurance, conceded (lead: "concede honestly").
 | 14 | Response | Similarity validity is bounded | Velardo2016symbolic pp. 79-80 (counted); Flexer 2014 contrary (merged by RP-111, provisional, awaiting re-review; not sole support) | counted + provisional |
 | 15 | Response | A screen reported with references, detector and error remains an auditable risk signal | rows 3 and 6; Malandrino et al. report false positives and negatives (counted) | counted |
 | 16 | Response | Provenance and licence records need no similarity | rows 2 and 4 (R1 and R3 evidence does not use similarity) | counted |
-| 17 | Experiments | No X measures screening error (RQ19 deferred) | experiments.md (X1-X7 scope); preregistration.json deferred arm | experiment record |
+| 17 | Experiments | No experiment measures screening error (RQ19 deferred) (sentence restored in the node 2026-12-03, checklist review) | experiments.md §1 Blocked arms ("the deferred RQ09, RQ10, RQ19 tests"); no X1-X7 section scores the screen; preregistration.json deferred arm | experiment record |
 | 18 | Experiments | X1 byte-identical regeneration 72/72, 60/60 | experiments.md X1 | experiment result |
 | 19 | Experiments | X4 stale, locked and invalid edits refused 80/80 each | experiments.md X4 table | experiment result |
 | 20 | Experiments | They bear only on R1's premise: regenerable outputs, validated edits | X1 and X4 scope notes (one machine; sequential; no crash recovery) | experiment scope |
@@ -126,3 +126,39 @@ node words 275 by quickstart Step 2 (limit 275).
 |---|---|---|---|---|
 | Q7'' | Qualifiers | An independent symbolic test matched 30/40 court outcomes in-sample | Yuan et al. 2023, C19-R2 contrary (reviewed); cutoff fitted on the same cases | contrary (reviewed), not sole support |
 | Q8'' | Qualifiers | No shipped GUI, CLI or MCP path runs the screen; it flags a track's top line sharing 35% of a reference's 6-grams, missing re-rhythmed, inner-voice or short copies | origin/main a3408665: src/analysis/analysis.cpp:628 (top note per onset), :635 (overlap = shared grams / reference's distinct grams), :640 (flag at >= threshold); include/midigenesis/analysis/analysis.h:86 (default 0.35); callers tests only (test_analysis.cpp:245,250; test_diversity.cpp:212) | code |
+
+## Checklist-review node fixes (2026-12-03)
+
+| # | Field | Statement | Source | Kind |
+|---|---|---|---|---|
+| C1 | Experiments | No experiment measures screening error (RQ19 deferred) | row 17 (restored); experiments.md §1 Blocked arms | experiment record |
+| C2 | Qualifiers | "Screening error is unmeasured" removed (the claim says "at an unmeasured error rate" and Experiments now says no experiment measures it) | node Claim; row C1 | word budget |
+
+Node words: 272 (whitespace tokens of the six bulleted fields with their bold labels; heading and Check line
+excluded; limit 275).
+
+## Joining clause (RP-002 FR-002, checklist review 2026-12-03)
+
+| # | Field | Statement | Source | Kind |
+|---|---|---|---|---|
+| J1 | Warrant | Jointly: R1-R2 supply record and screen, R3-R4 their limits | `lit/C19.json` revised_claim (record auditable, screen flags near-literal overlap; labels user declarations, no proof of originality, lawful use or quality); C19-R1..R4 revised_text | counted links + register |
+| J2 | Qualifiers | "it flags top lines sharing 35% ..." (was "a track's top line"; the Claim keeps "a track's top line"; Q8'' source unchanged) | row Q8'' | word budget |
+| J3 | Counterargument | Response "overlap-risk assessment awaits RQ19" (was "awaits measured screening error (RQ19)"; Experiments keeps "no experiment measures screening error (RQ19 deferred)") | row C1 | word budget |
+| J4 | Experiments | "support only R1's premise, not the screen" (was "; neither tests the screen"; same content as Q11) | row Q11 | word budget |
+
+Node words: 272 -> 275 (whitespace tokens of the six bulleted fields with their bold labels; heading and Check line
+excluded; limit 275).
+
+## Joining-clause review (independent reviewer, 2026-12-03)
+
+| # | Field | Statement | Source | Class |
+|---|---|---|---|---|
+| J5 | Warrant | "Jointly, R1-R2 supply record and screen, which R3-R4 limit." replaces J1's telegraphic clause (same 9 words, same content) | as J1 | counted links + register |
+
+Node words: 275 -> 275 (RP-002 rule).
+
+## Edge status refresh (convergence T044, 2026-12-03)
+
+| # | Field | Statement | Source | Class |
+|---|---|---|---|---|
+| E1 | Edges | "related to C13, C18 and C20 (C18, C20 reciprocated)": the C18 and C20 edges, "proposed" in rows 23, 24, R10 and Q12, are now reciprocated (non-inferential "relates to", RP-002 edge clarification) | argument-nodes/C18.md Edges "relates to C19"; argument-nodes/C20.md Edges "related to C19 (provenance)" and "Reciprocated: ... C19" | node (reciprocated) |

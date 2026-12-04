@@ -1,5 +1,5 @@
 #pragma once
-// Content hashes for workspace objects (MG-320, used by the MG-321 blob layer). Decision: docs/round3/adr/0001-workspace.md.
+// Content hashes for workspace objects (MG-320, used by the MG-321 blob layer). Decision: docs/lab/engineering/rounds/round3/adr/0001-workspace.md.
 // hash = lowercase hex SHA-256 of "mgblob1 <kind> <size>\0" followed by the bytes (a Git-object-style type header), so
 // equal bytes of one kind share a name and kinds cannot alias. Hashes name and verify content; they are never
 // authorization. Part of mg_core: no Qt, no network.

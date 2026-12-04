@@ -92,3 +92,7 @@ MVP = US1 placements; then note; then trail. Mixed results go to contrary with b
 ## Phase 11: Convergence
 
 - [X] T032 Align C06-R3 `revised_text` with its counted links: "many code and reasoning settings" (counted links), with the lexical early plateau attributed to contrary-filed Exact Feedback, plus a wording_log entry, per review why_because C06-R3 (partial)
+
+## Phase 12: Convergence (round-5 review, `lit/review-round5-C06.json` C06-R3)
+
+- [X] T033 Add `id` (RT3-NN) and `answer_type` to every C06-R3 `redteam_response` item (no other C06-R3 change requested; counts stay 7/6), per review W11, fixes_needed 5 (missing)

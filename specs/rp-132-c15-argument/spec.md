@@ -61,6 +61,14 @@ The node is written to its own file, `docs/lab/paper/argument-nodes/C15.md`; the
 - Q: Which counterargument is "strongest"? → A: The `counterarguments.md` C15 entry (circularity: the measures rise
   because the plan hard-codes them; good melodies depart from chords and literal repetition), because it bears on
   R1-R3; the R4 absence (no collision evidence) is stated as a qualifier.
+- Q: (Closing checklist pass) Is the word limit 250 or 275? → A: 250 words is the target; the six field bodies MUST
+  NOT exceed 275 words (10% tolerance). A node between 251 and 275 passes; above 275 fails.
+- Q: (Closing checklist pass) Which counterargument applies after the red team? → A: Under the owner's red-team rule
+  (literature-red-teams), the blind red team RP-152 (`lit/redteam-C15.json`) replaces the register entry when its
+  objection bears on more reasons; its "not monotone in merit" objection bears on R1-R3 like circularity and adds
+  verified evidence, so later rounds made it the node's counterargument. FR-006 is read as "the strongest objection
+  from the register or the red team". Statements added by later rounds are traced in those rounds' review files
+  and must also be added to `trace.md`.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -105,13 +113,14 @@ justification; edges agree with the already written C01 and C03 nodes or say why
 
 - **FR-001**: The node MUST contain six fields: final wording, warrant, qualifiers, strongest counterargument with
   rebuttal or concession, bearing experiments, edges.
-- **FR-002**: The six field bodies MUST total 250 words or fewer (hard limit 275, headings excluded).
+- **FR-002**: The six field bodies SHOULD total 250 words or fewer and MUST NOT exceed 275 (headings excluded).
 - **FR-003**: The warrant MUST explain why the four reasons jointly entail the claim in "claim, because ..." form.
 - **FR-004**: Every factual statement MUST trace to a counted matrix link, the C15 counterargument entry or an
   experiment result; repository experiments MUST NOT be presented as literature.
 - **FR-005**: Bearing experiments MUST be cited with their actual result and MUST NOT be read as quality or
   listening evidence; experiments that do not bear MUST be named as such.
-- **FR-006**: The strongest counterargument MUST be the register entry that would defeat the most reasons.
+- **FR-006**: The strongest counterargument MUST be the register or red-team (RP-152) objection that would defeat
+  the most reasons.
 - **FR-007**: Edges MUST be listed with relation and justification and confirm, revise or drop the provisional P1 →
   P2 edge in `argument-map.md`.
 - **FR-008**: The node MUST be written only to `docs/lab/paper/argument-nodes/C15.md`; `argument-map.md`,
@@ -135,7 +144,7 @@ justification; edges agree with the already written C01 and C03 nodes or say why
 ### Measurable Outcomes
 
 - **SC-001**: 6 of 6 fields present.
-- **SC-002**: The six field bodies total 250 words or fewer (hard limit 275).
+- **SC-002**: The six field bodies total 275 words or fewer (target 250).
 - **SC-003**: 0 untraced factual statements in a line-by-line trace check.
 - **SC-004**: 100% of the provisional C15 edges in `argument-map.md` are confirmed, revised or dropped with a reason.
 

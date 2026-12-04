@@ -302,6 +302,8 @@ int exportOne(const Composition& c, const gen::ComposeRequest* req, const std::s
     auto b = exporter::exportBundle(c, req, dir, name, bo);
     if (!b) return fail(6, b.error().message);
     std::cout << "bundle " << b.value().directory << " files=" << b.value().files.size() << "\n";
+    // MusicXML fidelity report (research mismatch item 10): what score.musicxml does not carry, also in quality_report.json.
+    for (const auto& u : b.value().musicXmlUnsupported) std::cout << "musicxml_not_exported: " << u << "\n";
     return 0;
 }
 

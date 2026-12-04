@@ -11,47 +11,47 @@ Defaults (no interaction): depth Standard; audience Author plus lead reviewer; f
 
 ## Requirement Completeness
 
-- [ ] CHK001 - Are the exact blind inputs enumerated, including which C01.json fields are allowed and which are forbidden until Phase 2? [Completeness, Spec §Blind inputs]
-- [ ] CHK002 - Is a negation with named evidence types stated for every reason R1..R4? [Completeness, Spec §Negation per reason]
-- [ ] CHK003 - Are at least 8 preregistered queries recorded per reason, including failure, null-result, replication, limitation, survey and neutral terms? [Completeness, Spec §Preregistered queries]
-- [ ] CHK004 - Are all fields of a search-log entry and of a screening row specified? [Completeness, Spec §FR-002, §FR-003]
-- [ ] CHK005 - Are the required fields of a verified evidence entry fully listed (identity, sha256, locator, method/sample/result with numbers, quote, direct, music_domain)? [Completeness, Spec §FR-004]
-- [ ] CHK006 - Are all audit dimensions (missed contrary, cherry-picking, overstated links, directness, base rate, rebuttal strength) required per reason? [Completeness, Spec §FR-006]
+- [x] CHK001 - Are the exact blind inputs enumerated, including which C01.json fields are allowed and which are forbidden until Phase 2? [Completeness, Spec §Blind inputs] (met: Blind inputs list the allowed C01.json fields; forbidden-until-Phase-2 list added)
+- [x] CHK002 - Is a negation with named evidence types stated for every reason R1..R4? [Completeness, Spec §Negation per reason] (met: Negation per reason names establishing evidence for R1-R4)
+- [x] CHK003 - Are at least 8 preregistered queries recorded per reason, including failure, null-result, replication, limitation, survey and neutral terms? [Completeness, Spec §Preregistered queries] (met: R1 9, R2 9, R3 8, R4 8 queries; facet mapping added as a Clarification (replication covered by reproducibility queries, stated as a limitation))
+- [x] CHK004 - Are all fields of a search-log entry and of a screening row specified? [Completeness, Spec §FR-002, §FR-003] (met: FR-002 log keys and FR-003 CSV columns; contracts/redteam-output.md)
+- [x] CHK005 - Are the required fields of a verified evidence entry fully listed (identity, sha256, locator, method/sample/result with numbers, quote, direct, music_domain)? [Completeness, Spec §FR-004] (met: FR-004)
+- [x] CHK006 - Are all audit dimensions (missed contrary, cherry-picking, overstated links, directness, base rate, rebuttal strength) required per reason? [Completeness, Spec §FR-006] (met: FR-006 lists all dimensions; rebuttal strength now defined as carried by verdict and must_answer)
 
 ## Requirement Clarity
 
-- [ ] CHK007 - Is "opposes" versus "mixed" defined well enough that two coders would agree on a stance? [Clarity, Spec §Assumptions]
-- [ ] CHK008 - Is the direct/indirect convention stated per reason rather than left to judgement? [Clarity, Spec §Assumptions]
-- [ ] CHK009 - Is "top 15 hits" defined with a fixed ranking order and source? [Clarity, Spec §Clarifications]
-- [ ] CHK010 - Are the verdict categories stands/narrow/concede/drop each defined with what text must accompany them? [Clarity, Spec §FR-006]
+- [x] CHK007 - Is "opposes" versus "mixed" defined well enough that two coders would agree on a stance? [Clarity, Spec §Assumptions] (met: Assumptions now define supports, opposes, mixed, irrelevant)
+- [x] CHK008 - Is the direct/indirect convention stated per reason rather than left to judgement? [Clarity, Spec §Assumptions] (met: Assumptions give the directness convention per reason)
+- [x] CHK009 - Is "top 15 hits" defined with a fixed ranking order and source? [Clarity, Spec §Clarifications] (met: Clarification added: source default relevance order, first page, no re-sorting)
+- [x] CHK010 - Are the verdict categories stands/narrow/concede/drop each defined with what text must accompany them? [Clarity, Spec §FR-006] (met: FR-006 now defines stands/narrow/concede/drop and the required proposed_wording and must_answer)
 
 ## Requirement Consistency
 
-- [ ] CHK011 - Are the base-rate counts required to equal the screening CSV counts? [Consistency, Spec §User Story 3]
-- [ ] CHK012 - Is the stance basis (original vs revised reason text) consistent between the screening and the verdict sections? [Consistency, Spec §Clarifications]
+- [x] CHK011 - Are the base-rate counts required to equal the screening CSV counts? [Consistency, Spec §User Story 3] (met: US3 Independent Test: base_rate totals equal the screening CSV counts)
+- [x] CHK012 - Is the stance basis (original vs revised reason text) consistent between the screening and the verdict sections? [Consistency, Spec §Clarifications] (met: Clarification added: stance against both texts, verdict against revised_text)
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK013 - Can preregistration be objectively shown (queries in spec before the first log timestamp)? [Measurability, Spec §FR-001]
-- [ ] CHK014 - Is the quote length limit measurable (word count under 15)? [Measurability, Spec §SC-003]
+- [x] CHK013 - Can preregistration be objectively shown (queries in spec before the first log timestamp)? [Measurability, Spec §FR-001] (met: FR-001 now names the evidence (every logged query verbatim in the spec; checked 42 log lines, 0 unlisted))
+- [x] CHK014 - Is the quote length limit measurable (word count under 15)? [Measurability, Spec §SC-003] (met: SC-003 quote under 15 words is a word count)
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK015 - Is handling defined for works without open-access full text? [Edge Case, Spec §Edge Cases]
-- [ ] CHK016 - Is handling defined for a reason where the screened corpus yields fewer than 2 opposing works? [Edge Case, Spec §Edge Cases]
-- [ ] CHK017 - Is handling defined for queries with fewer than 15 hits and for non-scholarly records? [Edge Case, Spec §Clarifications]
-- [ ] CHK018 - Is there a requirement that supporting works seen in screening are counted, not discarded, so the base rate is two-sided? [Coverage, Spec §User Story 3]
+- [x] CHK015 - Is handling defined for works without open-access full text? [Edge Case, Spec §Edge Cases] (met: Edge Cases: screened but not included as verified)
+- [x] CHK016 - Is handling defined for a reason where the screened corpus yields fewer than 2 opposing works? [Edge Case, Spec §Edge Cases] (met: Edge Cases: shortfall reported in audit and base-rate comment)
+- [x] CHK017 - Is handling defined for queries with fewer than 15 hits and for non-scholarly records? [Edge Case, Spec §Clarifications] (met: Edge Cases (fewer than 15 hits) and Clarification 4 (non-scholarly records))
+- [x] CHK018 - Is there a requirement that supporting works seen in screening are counted, not discarded, so the base rate is two-sided? [Coverage, Spec §User Story 3] (met: FR-003 now keeps supporting rows for a two-sided base rate)
 
 ## Non-Functional (integrity, privacy, scope)
 
-- [ ] CHK019 - Are the writable paths and the prohibition on git writes stated? [Security, Spec §FR-007]
-- [ ] CHK020 - Is the API-key handling rule (header only, never logged) stated? [Security, Spec §FR-007]
-- [ ] CHK021 - Is the representativeness rule (surveys/replications weigh more than single dramatic cases) captured as a requirement? [Gap]
+- [x] CHK019 - Are the writable paths and the prohibition on git writes stated? [Security, Spec §FR-007] (met: FR-007)
+- [x] CHK020 - Is the API-key handling rule (header only, never logged) stated? [Security, Spec §FR-007] (met: FR-007 now says header only, never printed, logged or written)
+- [x] CHK021 - Is the representativeness rule (surveys/replications weigh more than single dramatic cases) captured as a requirement? [Gap] (met: FR-008)
 
 ## Dependencies & Assumptions
 
-- [ ] CHK022 - Are the permitted and forbidden scholarly sources listed? [Dependency, Spec §Assumptions]
-- [ ] CHK023 - Is the downstream consumer (RP-118 must answer every finding) documented? [Traceability, Gap]
+- [x] CHK022 - Are the permitted and forbidden scholarly sources listed? [Dependency, Spec §Assumptions] (met: Assumptions list OpenAlex, Crossref, DataCite, arXiv PDF; no Semantic Scholar, no LLM APIs)
+- [x] CHK023 - Is the downstream consumer (RP-118 must answer every finding) documented? [Traceability, Gap] (met: FR-009 and contracts/redteam-output.md Consumers)
 
 ## Notes
 

@@ -44,6 +44,10 @@ Resolved autonomously with documented defaults (research lead brief, autonomous 
   6 queries across 2 or more sources (OpenAlex, Crossref, arXiv listing via OpenAlex) for music-domain run-to-run
   variation studies either way, so the reason stays closed if the lead's re-review downgrades the link. The trail is
   stored as `no_direct_search` only if no direct link survives; otherwise it stays in the search log.
+- Q: (Checklist review) What happens if the lead's re-review downgrades a merged Music Atelier link to indirect or
+  uncounted? → A: The lead's fix writes the `no_direct_search` object from the trail queries already logged under
+  `RP-040 trail` (contracts/no-direct-search.md), so FR-002 still holds without a new search; the reason's direct count
+  returns to 0 and the note drops the direct-music wording.
 - Q: Who corrects Yuan et al.'s directness label from "direct" to "indirect"? → A: This task does, to match the
   round-2 review and the matrix, with a screening-file note; the lead's re-review may override.
 - Q: Which count is the working baseline, ledger (2/0) or matrix (3/0)? → A: The matrix (3/0); the ledger baseline
@@ -111,8 +115,12 @@ compiler repeatability is a system property (X1), not literature.
   works already present MUST be skipped; failures MUST be dropped and logged.
 - **FR-005**: Directness labels MUST follow the umbrella definition; Yuan et al. MUST read indirect as reviewed.
 - **FR-006**: The `argument_note` MUST be at most 4 sentences, cite only counted or merged items, and concede the
-  strongest counterevidence (local FP32 determinism; idea-level rather than note-level variation).
-- **FR-007**: Queries and decisions MUST be logged in `lit/search-log-C01.jsonl` and `lit/screening-C01.csv`.
+  strongest counterevidence (local FP32 determinism; idea-level rather than note-level variation). It MUST keep
+  literature (LLM outputs vary) apart from system evidence: compiler repeatability is cited as a design property
+  tested in experiment X1, never as a literature finding.
+- **FR-007**: Queries and decisions MUST be logged in `lit/search-log-C01.jsonl` and `lit/screening-C01.csv`; each
+  search-log line of the music-domain trail carries the tag `RP-040 trail` in its `notes` field (verification calls
+  use `RP-040 verify`), so quickstart step 3 counts them reproducibly.
 - **FR-008**: Writes limited to the three permitted lit files; no git writes; `.specify/feature.json` untouched.
 - **FR-009**: Merged items stay unreviewed until the lead's re-review; the task ends "implemented, awaiting
   re-review".

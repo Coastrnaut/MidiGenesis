@@ -63,3 +63,7 @@ MVP = US1 (verified merge, directness fix); then the note (US2); logging and pol
 - [X] T023 Reword the Gui et al. C13-R2 link finding (agreement with listener ratings varied with reference set and embedding, Fig. 5; inspection of the five lowest per-song FAD excerpts suggested a genre-imbalanced reference may bias scores, Sec. 4.3, qualitative) and add Sec. 4.3 to the locator per review-round4-C13 links arxiv:2311.01616 R2 (partial)
 - [X] T024 Set Zhang et al. 2026 directness indirect (real recordings, learned scorer bias) and venue ISMIR 2026 proceedings (version published) per review-round4-C13 links arxiv:2607.13903 (contradicts)
 - [X] T025 Update C13-R2 note and argument_note (counts 7/5 after the Gui fix; Gui qualitative; Zhang learned-scorer bias on real recordings) per review-round4-C13 argument_notes C13-R2 (partial)
+
+## Phase 10: Convergence (review-round5-C13)
+
+- [X] T026 Annotate RT2-05 ('merged as a direct (audio) link') as superseded by review-round4-C13 (see RT2-09; Zhang now indirect) with a wording_log entry per review-round5-C13 issue 10 (partial)

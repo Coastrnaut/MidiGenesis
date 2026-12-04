@@ -121,3 +121,38 @@ Whole node file: 275 words (wc), six fields 266. Rows below supersede rows 39 an
 - All C15 redteam_response items now carry an answer_type (per-reason and claim-level).
 - The proposals for engineering are unchanged: human-referenced per-style bands computed with the same measure, and detection of varied or ornamented motif occurrences with a reported error.
 - claim-evidence-matrix.csv is still stale; regenerating it is the lead's integrate.py step.
+
+## Current node counterargument (SC-003 refresh, 2026-12-03)
+
+Design-file refresh to match delivery: every statement of the Counterargument field as it now stands in
+`docs/lab/paper/argument-nodes/C15.md` (red-team version, after review rounds 4-6) is traced below. These rows
+supersede rows 12-17, 26-27, 35-39, 41-43 and 48 for the Counterargument field; the earlier rows stay as history.
+0 untraced statements in the field.
+
+| # | Field | Statement | source_type | source_ref |
+|---|-------|-----------|-------------|------------|
+| 52 | Counterargument | Red team: the measures are not monotone in merit | red team | lit/redteam-C15.json (RP-152) strongest_counterargument; lit/C15.json redteam_response.strongest_counterargument (answer_type c) |
+| 53 | Counterargument | DeepChoir moved chord-tone measures (r = 0.9) while ratings fell slightly past a moderate setting (untested, one study) | contrary | C15-R1 contrary doi:10.1109/icassp49357.2023.10096398 Sec 3.3, Fig. 6 (about 0.06 on 0.2-1; per-h means, no test); verified review-round4-C15; lit/C15.json claim_level CL-01 |
+| 54 | Counterargument | MeloForm's 100% repetition control scored worse | counterargument | C15-R3 contrary arxiv:2208.14345 (POP909_lm, Sec 4.2-4.3, Table 1) |
+| 55 | Counterargument | a survey asserts objective metrics track judgement weakly (Ji) | contrary | C15-R1 contrary doi:10.1145/3597493 Sec 6.2 opening (p. 74), Sec 7.1 (p. 78); narrative assertion; verified review-round4-C15 |
+| 56 | Counterargument | Music Transformer matched imposed repetition without a plan (Yin; 30 s, string quartet) | contrary | C15-R3 contrary doi:10.1007/s10994-023-06309-w outcome #2 (BF10 0.11; CSQ), Sec 6, note 23; verified review-round4-C15 |
+| 57 | Counterargument | Conceded: checks are guards needing human-referenced bands | red team | lit/C15.json revised_claim and redteam_response.strongest_counterargument ("guards, not quality scores ... human-referenced bands per style") |
+| 58 | Counterargument | MidiGenesis's bands are self-calibrated, so checks show consistency with the engine's output, not human practice | repository + review | src/generators/genre_profiles.cpp attachPopularSongBands (MG-635; pop chord_tone_ratio 0.81-0.97); review-round5-C15 node_review; review-round6-C15 node_review ("checks show consistency with the engine's own output, not human practice" accepted) |
+
+## Joining clause (RP-002 FR-002, checklist review 2026-12-03)
+
+| # | Field | Statement | source_type | source_ref |
+|---|-------|-----------|-------------|------------|
+| 59 | Warrant | Jointly: R1-R3, controllable, checkable melody structure; R4, part separation | matrix | lit/C15.json revised_claim (two parts: melody-structure measures controllable and checkable; ranges make separation checkable); C15-R1..R3 revised_text (computed and steered; verified against the plan; repetition measurable, MeloForm control), C15-R4 revised_text |
+| 60 | Warrant | R3 reworded "repetition is measurable, its realisation generator-dependent" (was "measurable while generators differ in realising it"; same content) | matrix | C15-R3 revised_text and argument_note ("whether a generator lacks it is model-specific") |
+| 61 | Qualifiers | "timbre also matters" removed for length; the Claim keeps "one segregation cue among several" | matrix | C15-R4 revised_text ("alongside timbre"); node Claim |
+
+Six fields 272 -> 275 words (whitespace tokens of the six bulleted fields with bold labels; heading and Check excluded).
+
+## Joining-clause review (independent reviewer, 2026-12-03)
+
+| # | Field | Statement | Source class | Source |
+|---|---|---|---|---|
+| 62 | Warrant | "Jointly, R1-R3 make melody structure, R4 part separation, checkable." replaces row 59's telegraphic clause (same 9 words) | matrix | lit/C15.json revised_claim ("controllable and checkable"; ranges "checkable"); C15-R3 revised_text supports measurability, not control, so the joint statement keeps checkability; control stays in R1 ("computed and steered") and R2 ("conditioning raises recurrence") |
+
+Six fields 275 -> 275 words (RP-002 rule).

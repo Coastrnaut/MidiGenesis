@@ -77,3 +77,24 @@ MVP = US1 (node with five fields traced); then edges (US2); polish closes the fe
 ## Phase 11: Convergence
 
 - [X] T033 Add a row to `trace.md` for the code-alignment C13 node change: Qualifiers clause (MG-622 guards cover MCP evolve tools only; CLI campaign unguarded), sourced to lit/C13.json gaps and C13-R3 argument_note (src/evolution/campaign.cpp:160-164), so every node sentence stays traced per quickstart trace audit (partial)
+
+## Phase 12: Convergence (review-round5-C13)
+
+- [X] T034 Update lit/C13.json revised_claim and counterargument to the narrow-margin and correlation wording for Lehmkuhl and Grotschla with wording_log entries per review-round5-C13 issue 3 (contradicts)
+- [X] T035 Change the node's strongest counterargument to 'ranked systems roughly as listener panels did' and keep the six fields <= 275 words (six-field count including bold labels) per review-round5-C13 issue 5 and node_review (partial)
+- [X] T036 Correct gaps: MG-622 guards 'gated 2026-12-03'; CLI analyze reports 39 baseline plus 8 song-level metrics (src/cli/main.cpp:219-226 verified at origin/main); RP-150 merges re-reviewed with round-5 counts R1 6/1, R2 7/5, R3 5/2, R4 9/3 per review-round5-C13 issues 6, 7 and closure (contradicts)
+- [X] T037 Add a top-level round5_review_response in lit/C13.json answering every review-round5-C13 issue with answer_type a/b/c/d, append a round-5 section to trace.md, run the T10 scan and the links source_url/access check and simulate integrate.py counts per reconcile-brief (missing)
+
+## Phase 13: Convergence (RP-002 FR-002 joining clause, 2026-12-03)
+
+- [X] T038 Add a joining clause to the C13 Warrant in docs/lab/paper/argument-nodes/C13.md saying how R1-R4 together reach the claim: "Jointly: R1 bars a quality reading; R2-R4 make values conditional: diagnostics." (R1 'none shown to stand for overall quality' = 'not universal musical-quality measures'; R2 matched reference, R3 exploitation under strong optimisation, R4 seed uncertainty make values conditional = 'diagnostics'); nothing stronger than Claim (final), no new facts, per specs/rp-002-argument-nodes/spec.md FR-002 and its 'Checklist review 2026-12-03' clarification (missing)
+- [X] T039 Keep the six fields <= 275 words by the RP-002 count (node_words.py): trimmed 'has been shown' to 'is shown', the years after Lehmkuhl et al. and Grotschla et al. (unique in the node), ', so' to ':' and ', and no' to '; no'; no qualifier, concession or number dropped; 269 -> 275 (partial)
+
+## Phase 14: Convergence
+
+- [X] T040 Replace the Clarification word rule ("`wc -w` on the node file without its heading line and its `Check:` line, at most 275": the node counts 281 that way) by the RP-002 rule (six field lines, bold labels included; heading, bullet markers and Check excluded: 275; hard limit 275), with a dated note, per SC-001 and spec Clarifications (checklist review 2026-12-03) (contradicts) — done: spec.md Clarification word rule now states the RP-002 rule (275; hard limit 275) with a dated note on the old count (281)
+- [X] T041 Update the trace.md Warrant row "Jointly: R1 bars a quality reading; R2-R4 make values conditional: diagnostics" to the node text "Jointly, R1 bars reading quality; R2-R4 make values conditional, hence diagnostic.", per contracts/node-c13.md (every statement traced) (partial) — done: trace.md Warrant row now quotes the node: "Jointly, R1 bars reading quality; R2-R4 make values conditional, hence diagnostic."
+
+## Phase 15: Convergence
+
+- [X] T042 Replace quickstart step 2 (whole-file `\S+` count: prints 300) with the RP-002 six-field one-liner the spec Clarification names since T040 (six field lines, bold labels included; heading, bullet markers and Check line excluded), with a dated note, per SC-001 and spec Clarifications (contradicts) — done: quickstart step 2 runs the RP-002 one-liner (prints '6 275') with a dated note

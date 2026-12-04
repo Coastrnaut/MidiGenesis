@@ -2,7 +2,7 @@
  "schema": "midigenesis.paper.ledger.v1",
  "scope": "computational-only; no participant research; Round 6 planning (research side, proposals only, no product changes)",
  "baseline": "089194fa",
- "current": "RP-159..RP-162 implemented, awaiting research-lead review",
+ "current": "RP-159..RP-163 implemented, awaiting research-lead review",
  "next_action": "Research lead reviews round6-plan.md, ledger-proposal.json, prompts.md and experiments-r6.md; owner decides whether to start Round 6",
  "features": [
   {
@@ -103,6 +103,30 @@
    "progress": {
     "speckit": "specify, clarify, plan, checklist (all ticked), tasks, analyze (3 fixed), implement, converge done"
    }
+  },
+  {
+   "id": "RP-163",
+   "title": "Round 6 expansion: fully autonomous features, scriptable studio CLI, evidence release",
+   "kind": "plan",
+   "priority": "P1",
+   "acceptance": "Owner 2026-12-03: expanded Round 6 proposal (more than 60 research-backed features; base tables plus blocks a0..a9) rendered by build_proposal.py into ledger-proposal.json, prompts.md, experiments-r6.md and round6-plan.md; validate_round6.py 0 errors; every feature cost offline, no blocker, real_validation not_applicable, no owner-run wording (full autonomy); every experiment feature depends on the studio CLI core R6-061; every theme has a feature; every gapped inventory reason covered; eight Spec Kit prompts per feature; plan names the Round 6 evidence release, Full autonomy and Scriptable studio CLI; 10 block DOIs verified at Crossref/DataCite (never OpenAlex).",
+   "status": "implemented_awaiting_review",
+   "evidence": [
+    "docs/lab/round6/ledger-proposal.json",
+    "docs/lab/round6/prompts.md",
+    "docs/lab/round6/experiments-r6.md",
+    "docs/lab/round6/round6-plan.md",
+    "docs/lab/round6/tools/blocks/",
+    "docs/lab/round6/tools/validate_round6.py",
+    "specs/rp-163-round6-expansion/status.md"
+   ],
+   "blockers": [
+    "waits for Round 5 to reach about 75% passed (MG-612..MG-643)"
+   ],
+   "spec": "specs/rp-163-round6-expansion",
+   "progress": {
+    "speckit": "specify, clarify (5 defaults), plan, checklist (42/42), tasks, analyze (3 medium fixed), implement, converge done"
+   }
   }
  ],
  "baseline_note": "Branch claude/research-round6-plan-582249 cut from 089194fa (research/paper line) on 2026-12-03.",
@@ -122,6 +146,10 @@
   {
    "date": "2026-12-03",
    "event": "RP-159..RP-162 implemented: 60 features (R6-001..R6-060), 14 themes, 22 preregistered experiments, 12 batches, one prompts.md with 8 Spec Kit prompts per feature (owner: one file); validator 0 errors, 79/79 gapped reasons covered"
+  },
+  {
+   "date": "2026-12-03",
+   "event": "RP-163 implemented: Round 6 expanded to 194 features (132 build, 55 experiment, 7 research-only), 30 themes, 55 preregistered experiments, 34 batches from base tables plus blocks a0..a6, a8, a9; validator 0 errors; full autonomy and studio CLI (R6-061) rules hold for every feature; 79/79 gapped reasons covered; 10/10 DOIs verified"
   }
  ]
 }

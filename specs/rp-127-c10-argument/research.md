@@ -51,5 +51,5 @@
     "C10-C12 bound the cost of P3";
   - depends on C11: the provider-neutral layer is where local vs remote is chosen per role; flagged for the lead;
   - related to C12: bounded calls also mean fewer requests; complementary, not dependent; flagged;
-  - qualifies C09: R4's opt-in transcripts limit what versioned persistence keeps; flagged.
+  - qualifies C09: R4's opt-in transcripts limit what versioned persistence keeps; flagged, then reciprocated (2026-12-03: C09 Edges list "qualified by C10 (opt-in transcripts)").
 - **Alternatives considered**: C20 (open instrument works offline); dropped for the word budget unless room remains.

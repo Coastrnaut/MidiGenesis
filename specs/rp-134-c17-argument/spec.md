@@ -71,6 +71,19 @@ Resolved autonomously with documented defaults (no owner questions asked; brief 
   need that R2-R4 serve; circularity is handled under qualifiers and the C13 edge, not as the main counterargument.
 - Q: Which link counts does the node quote? → A: The matrix counts at write time (counted links only), each reason as
   "counted N + merged pending M" where merged links exist; no count includes unreviewed links.
+- Q: (checklist review 2026-12-03) Which text is the source of the final wording once review rounds have changed
+  `lit/C17.json`? → A: The current `revised_claim` and reason texts in `lit/C17.json` (after RP-102..RP-105, review
+  rounds 3-6 and the RP-154 red-team answers), shortened to the node's budget; the Context paragraph above is the
+  baseline at specification time, not the target.
+- Q: (checklist review 2026-12-03) The RP-154 red team replaced the register entry as the strongest objection. Which
+  one does the node use? → A: The red-team objection (plan-shaped metrics are circular and the plan is not shown to
+  help: TOMI's shared section sequence, Museformer's plan-free full-song structure, M6(GPT)3 without a plan
+  ablation). It absorbs both halves of the register entry (emergence by architecture or scale, and circularity), so
+  circularity may appear in the counterargument field as well as under qualifiers. FR-004 is worded accordingly.
+- Q: (checklist review 2026-12-03) Which edge set is final when the lead's thesis step changed the proposed edges?
+  → A: The edges recorded in `argument-map.md` by the lead win (C02 supports C17; C15 supports C17; C17 supports
+  C18; qualified by C13; relates to C16; depends on C01 and C03); the "sibling of C02" proposal above is superseded.
+  Each edge in the node still names target, relation and a one-line justification (SC-005).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -114,13 +127,15 @@ one-line justification; no circular support; shared sources with C02 and C03 are
 
 ### Functional Requirements
 
-- **FR-001**: The node MUST have six fields: final wording, warrant, qualifiers, strongest counterargument with
-  rebuttal or concession, bearing experiments, edges.
+- **FR-001**: The node MUST have six fields with these exact labels, in this order: "Claim (final)", "Warrant",
+  "Qualifiers", "Strongest counterargument" (its rebuttal or concession introduced by "Response"), "Experiments",
+  "Edges (proposed)".
 - **FR-002**: The warrant MUST explain in "claim, because ..." form why R1-R4 jointly entail the claim.
 - **FR-003**: Every factual statement MUST trace to a link in `lit/C17.json`, a `counterarguments.md` entry or an
   `experiments.md` result; repository experiments MUST NOT be presented as literature.
-- **FR-004**: The strongest counterargument MUST be the register entry that would defeat the most reasons if true
-  (emergence by architecture or scale); circularity MUST appear under qualifiers.
+- **FR-004**: The strongest counterargument MUST be the objection that would defeat the most reasons if true: at
+  specification time the register entry (emergence by architecture or scale, circularity under qualifiers); after
+  RP-154, the red-team objection that bundles circularity with the missing plan effect (TOMI, Museformer, M6(GPT)3).
 - **FR-005**: Bearing experiments MUST be cited with actual results and MUST state that none tests section plans or
   full-song structure.
 - **FR-006**: The node MUST be about 250 words or fewer (hard limit 275) and MUST NOT claim measured brief-adherence

@@ -38,6 +38,15 @@ Resolved autonomously with documented defaults (no owner questions asked).
 - Q: Is an abstract-only hit for a structural-parameter study counted? → A: No; it is logged as screened, not counted.
 - Q: Where are PDFs cached? → A: In the gitignored `docs/pdf/`, sha256 recomputed (brief supersedes `out/paper-cache`).
 
+### Session 2026-12-03 (checklist review, after delivery)
+
+- Q: Does the claim-level qualifier still read "no form or length parameter has an adherence study"? → A: No. After
+  the gap search found the Aspromallis and Gold (2016) form-ending case study, the claim-level `revised_claim` was
+  narrowed (T014, T016) to "form-ending controls were checked in one small case study ... no graded form or length
+  adherence study was found"; the reason wording and the claim qualifier now say the same thing.
+- Q: Is the OpenAlex key ever printed or stored? → A: No; it is sent only as the bearer `Authorization` header and is
+  never printed, logged or written to any file (plan Constitution Check).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The form/length gap is searched and either filled or documented (Priority: P1)

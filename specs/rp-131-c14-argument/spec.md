@@ -53,9 +53,19 @@ Resolved autonomously with documented defaults (no owner questions asked).
 - Q: Which edges are named? → A: C13 (objectives are diagnostics, not quality; C14 depends on it), C06 (bounded revision
   selects among candidates; C14 qualifies its selection step), C05 (tools produce the metrics being ranked), and P5
   membership with C19 named only if supported; each confirmed or corrected.
-- Q: What is the file format? → A: Markdown, heading `## C14`, six bold-labelled fields in the house order (`Final
+- Q: What is the file format? → A: Markdown, heading `### C14 (RP-131) - <short title>` (2026-12-03, RP-002 T049:
+  was `## C14`; all 20 nodes now use the `### C## (RP-1xx) - <short title>` form), six bold-labelled fields in the house order (`Final
   wording.`, `Warrant.`, `Qualifiers.`, `Counterargument.`, `Experiments.`, `Edges.`) as in C01/C03/C05, with
   "(unreviewed)" after each revision-3 merged work, ready for the lead to paste.
+- Q: Which sources, counterargument and edges govern after the later review rounds? (checklist review 2026-12-03)
+  → A: The node follows the reviewed state of `lit/C14.json` at writing time: the warrant cites only links that a
+  review-round file counts (the reason statuses in Context are the baseline before RP-090..RP-093); a link merged but
+  not yet counted by a review carries "(unreviewed)", and the marker is removed once a review round counts it (the
+  delivered node, after rounds 3-6, has none). The RP-151 red team's objection (five nearly unrelated objectives and
+  pools of ten cannot show a Pareto advantage) defeats more reasons than the `counterarguments.md` entry and is
+  answered in the reviewed argument notes, so it replaces that entry as the strongest counterargument. The C05 edge
+  is dropped (tasks.md T017: no dependency of C14 on C05 is shown); the node names C13, C06 and its P5 peers C10-C12
+  and C19, a documented deviation from the expected edge set.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -115,12 +125,17 @@ grouping can be confirmed or corrected.
   `argument-map.md`, `counterarguments.md`, `lit/C14.json` or the manuscript.
 - **FR-002**: The node MUST have exactly six fields in the house order: final wording, warrant, qualifiers,
   counterargument, experiments, edges.
-- **FR-003**: The node MUST be about 250 words or fewer (at most 275).
+- **FR-003**: The node MUST be about 250 words or fewer (hard limit 275), counted by the RP-002 rule: whitespace
+  tokens of the six field lines, bold labels included; heading, bullet markers, notes and Check excluded.
+  (Amended 2026-12-03, T050: replaces the earlier whole-file `wc -w` count, heading included, which gave 291 for a
+  node of 275 by the RP-002 rule.)
 - **FR-004**: Every factual statement MUST trace to a counted or newly merged C14 link, a `counterarguments.md` entry or
-  the X7 result; unreviewed links MUST be marked.
+  the X7 result, a contrary or red-team (RP-151) entry recorded in `lit/C14.json`, or a code fact recorded in its
+  `gaps` and checked in a review's `code_alignment_review`; unreviewed links MUST be marked "(unreviewed)".
 - **FR-005**: The final wording MUST be conditional (few, genuinely conflicting objectives; against a fixed weighted
   sum), claim retention of trade-offs only, and state that the paper's own X7 did not meet the condition.
-- **FR-006**: The counterargument MUST be chosen by the umbrella rule and answered or conceded explicitly.
+- **FR-006**: The counterargument MUST be chosen by the umbrella rule (the objection that would defeat the most
+  reasons, from `counterarguments.md` or the RP-151 red team) and answered or conceded explicitly.
 - **FR-007**: Experiments MUST include X7 with its numbers and its explicit non-findings; other X experiments are listed
   only if `experiments.md` ties them to C14.
 - **FR-008**: Edges MUST name claim IDs and a relation each.
@@ -139,7 +154,8 @@ grouping can be confirmed or corrected.
 - **SC-002**: 100% of cited works are counted or newly merged C14 links (unreviewed ones marked).
 - **SC-003**: X7 stated with all 3 headline numbers (8 of 10 nondominated, 0.68 vs 0.70, median |rho| <= 0.22) and the
   statement that it does not show better music.
-- **SC-004**: At least 3 edges named by claim ID (expected: C13, C06, C05).
+- **SC-004**: At least 3 edges named by claim ID (planned: C13, C06, C05; delivered: C13, C06 and the P5 peers,
+  with C05 dropped and the reason recorded in tasks.md T017).
 
 ## Assumptions
 

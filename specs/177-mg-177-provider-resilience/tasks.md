@@ -54,3 +54,7 @@ fallback visible and local-only.
 
 - [X] T017 Make `decideRetry` take the wait already spent in the current call and refuse a retry whose wait would push the call's cumulative wait above `maxRetryWaitMs`; the budget loop passes its running total; add `test_resilience::cumulativeWaitIsBounded` per spec Edge Cases (partial)
 - [X] T018 Add a Claude 429 `rate_limit_error` + `error.details.error_code: ramp_limit_exceeded` row (`retry-after: 1`) expecting `rate_limited`, retryable, retry-after 1000 ms to `test_resilience_http::claudeFailureTable` per spec Edge Cases (partial)
+
+## Follow-up: owner resend rule (fix 2026-12-03, paper/code mismatch item 2)
+
+- [X] T019 Follow-up note (spec.md/plan.md left unchanged): only rate limits are resent automatically. `isAutoResendable` holds for `rate_limited` only; `resilientRetryPolicy()` retries rate limits only; `validateRetryPolicy` refuses overload, server error, timeout and network kinds (`retry.invalid_policy`) and `decideRetry` never resends them even for a caller-built policy. Tests: test_resilience::uncertainOutcomesAreNeverResent, test_resilience::policyValidation, test_resilience_http::resilientRetryEndToEnd, core.provider_ops

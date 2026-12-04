@@ -14,39 +14,39 @@ placement, the finite-pool qualifier and directness.
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are all 5 scout candidates (4 scout-eval, 1 scout-contra) named with their intended list? [Completeness, Spec §Context, §Clarifications]
-- [ ] CHK002 Are the three verification checks required for contrary entries as well as links? [Completeness, Spec §FR-003]
-- [ ] CHK003 Is a `bearing` field required for every new contrary entry? [Completeness, Spec §US1 scenario 3, data-model.md]
-- [ ] CHK004 Is logging required for every candidate decision (5 screening rows) tagged RP-088? [Completeness, Spec §FR-005, §SC-001]
+- [x] CHK001 Are all 5 scout candidates (4 scout-eval, 1 scout-contra) named with their intended list? [Completeness, Spec §Context, §Clarifications] (Met: Context names the 4 scout-eval and 1 scout-contra candidates with their filed lists; Clarifications place each)
+- [x] CHK002 Are the three verification checks required for contrary entries as well as links? [Completeness, Spec §FR-003] (Met: FR-003: all 5 candidates verified (identity, sha256, locator) before merging to links or contrary)
+- [x] CHK003 Is a `bearing` field required for every new contrary entry? [Completeness, Spec §US1 scenario 3, data-model.md] (Met: US1 scenario 3 and data-model.md: bearing added for every contrary entry (delivered for Huang et al., NotaGen))
+- [x] CHK004 Is logging required for every candidate decision (5 screening rows) tagged RP-088? [Completeness, Spec §FR-005, §SC-001] (Met: checklist-review Clarification: every decision gets an RP-088 screening row; FR-005, SC-001 (5 rows delivered))
 
 ## Requirement Clarity
 
-- [ ] CHK005 Is the rule "supports the reason as worded, including the finite-pool qualifier" precise enough to place Beirami et al. and Huang et al. unambiguously? [Clarity, Spec §Clarifications, contracts/merge-record.md]
-- [ ] CHK006 Is "strong optimization pressure" bounded well enough that NotaGen's three DPO rounds can be judged moderate? [Ambiguity, Spec §Input, §Clarifications]
-- [ ] CHK007 Is "strongest counterevidence" named (NotaGen) with the criterion used (in-domain music evidence)? [Clarity, Spec §Clarifications]
-- [ ] CHK008 Is the contradiction between Wu et al. (KL insufficient) and Sequence Tutor (KL sufficient) required to be recorded? [Clarity, Spec §Clarifications]
+- [x] CHK005 Is the rule "supports the reason as worded, including the finite-pool qualifier" precise enough to place Beirami et al. and Huang et al. unambiguously? [Clarity, Spec §Clarifications, contracts/merge-record.md] (Met: Clarifications and Edge Cases: Beirami to links for the qualifier only, Huang et al. to contrary; later move governed by round 3 (checklist-review Clarification))
+- [x] CHK006 Is "strong optimization pressure" bounded well enough that NotaGen's three DPO rounds can be judged moderate? [Ambiguity, Spec §Input, §Clarifications] (Met: checklist-review Clarification defines strong vs moderate pressure; NotaGen's three DPO rounds are moderate)
+- [x] CHK007 Is "strongest counterevidence" named (NotaGen) with the criterion used (in-domain music evidence)? [Clarity, Spec §Clarifications] (Met: Clarifications: NotaGen named, criterion in-domain music evidence of proxy and listener preference rising together)
+- [x] CHK008 Is the contradiction between Wu et al. (KL insufficient) and Sequence Tutor (KL sufficient) required to be recorded? [Clarity, Spec §Clarifications] (Met: Clarifications: Wu et al.'s KL-insufficient finding against Sequence Tutor stated in counterevidence)
 
 ## Requirement Consistency
 
-- [ ] CHK009 Is placing Beirami et al. in links consistent with Skalse et al. being a contrary entry for the same finite-pool point? [Conflict, Spec §Context, §Clarifications]
-- [ ] CHK010 Is SC-002 (counted links only) consistent with FR-001 and the "awaiting re-review" closure state? [Consistency, Spec §SC-002, §FR-007]
-- [ ] CHK011 Do the directness proposals (Wu direct; NotaGen music but contrary) follow the single umbrella definition? [Consistency, Spec §Assumptions, research.md D3]
+- [x] CHK009 Is placing Beirami et al. in links consistent with Skalse et al. being a contrary entry for the same finite-pool point? [Conflict, Spec §Context, §Clarifications] (Met: checklist-review Clarification: round 3 found the inconsistency and moved Beirami et al. to contrary as qualifier evidence beside Skalse et al.)
+- [x] CHK010 Is SC-002 (counted links only) consistent with FR-001 and the "awaiting re-review" closure state? [Consistency, Spec §SC-002, §FR-007] (Met: Clarifications: closure counts counted links only; FR-001, SC-002 and FR-007 agree)
+- [x] CHK011 Do the directness proposals (Wu direct; NotaGen music but contrary) follow the single umbrella definition? [Consistency, Spec §Assumptions, research.md D3] (Met: Assumptions and research.md D3: one umbrella definition; Wu direct, NotaGen direct music but contrary)
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK012 Can SC-003 (no merged entry lacks identity, locator, sha256, source URL or `music_domain`) be checked for contrary entries whose schema is shorter than links? [Measurability, Spec §SC-003, Gap]
-- [ ] CHK013 Is "keeps the strong-pressure qualifier" in the note objectively checkable? [Measurability, Spec §US2]
+- [x] CHK012 Can SC-003 (no merged entry lacks identity, locator, sha256, source URL or `music_domain`) be checked for contrary entries whose schema is shorter than links? [Measurability, Spec §SC-003, Gap] (Met: checklist-review Clarification: SC-003 field set applies to merged contrary entries too, plus bearing)
+- [x] CHK013 Is "keeps the strong-pressure qualifier" in the note objectively checkable? [Measurability, Spec §US2] (Met: checklist-review Clarification: met when the note states the pressure condition under which exploitation was shown)
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK014 Is the outcome defined if a venue claimed by a scout (ICLR 2026, ICML 2025) cannot be confirmed in the registry? [Edge Case, research.md D1]
-- [ ] CHK015 Is the behaviour defined when another agent changes `lit/C13.json` between verification and write? [Coverage, Spec §Edge Cases]
-- [ ] CHK016 Is the outcome defined if all supporting candidates fail and only contrary entries are merged? [Edge Case, Gap]
+- [x] CHK014 Is the outcome defined if a venue claimed by a scout (ICLR 2026, ICML 2025) cannot be confirmed in the registry? [Edge Case, research.md D1] (Met: checklist-review Clarification and research.md D1: venue recorded "per arXiv header", merge not blocked)
+- [x] CHK015 Is the behaviour defined when another agent changes `lit/C13.json` between verification and write? [Coverage, Spec §Edge Cases] (Met: Edge Cases (wait for proceed), Clarifications (re-read before any edit), research.md D5)
+- [x] CHK016 Is the outcome defined if all supporting candidates fail and only contrary entries are merged? [Edge Case, Gap] (Met: checklist-review Clarification: if every candidate fails, logged drops and 3 counted links remain; a contrary-only outcome leaves links unchanged)
 
 ## Non-Functional and Dependencies
 
-- [ ] CHK017 Are access constraints (open access, key handling, quotes < 15 words) stated as requirements? [Completeness, Spec §FR-008]
-- [ ] CHK018 Is the dependency on the lead's "proceed" and re-review documented as a gate? [Dependency, Spec §Assumptions, §FR-007]
+- [x] CHK017 Are access constraints (open access, key handling, quotes < 15 words) stated as requirements? [Completeness, Spec §FR-008] (Met: FR-008 plus checklist-review Clarification on OpenAlex 429 fallback)
+- [x] CHK018 Is the dependency on the lead's "proceed" and re-review documented as a gate? [Dependency, Spec §Assumptions, §FR-007] (Met: Assumptions (proceed gates implementation) and FR-007)
 
 ## Notes
 
@@ -55,3 +55,4 @@ placement, the finite-pool qualifier and directness.
 - `/speckit-implement` reads checklist checkbox state as a gate and must not modify markers
 - `checklists/requirements.md` has a separate built-in lifecycle maintained by `/speckit-specify` and `/speckit-clarify`
 - Items are numbered sequentially for easy reference
+- Reviewed 2026-12-03 (checklist pass): all items met; spec/plan fixes noted inline.

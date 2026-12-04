@@ -22,6 +22,7 @@ DDL4 = ROOT / "src" / "workspace" / "schema" / "0004_provider_transcripts.sql"  
 DDL6 = ROOT / "src" / "workspace" / "schema" / "0006_request_journal_provider_link.sql"  # MG-340/MG-485 link
 DDL7 = ROOT / "src" / "workspace" / "schema" / "0007_history_indexes.sql"  # MG-546 history lookup indexes
 DDL8 = ROOT / "src" / "workspace" / "schema" / "0008_prompt_history.sql"  # MG-450 prompt history
+DDL9 = ROOT / "src" / "workspace" / "schema" / "0009_revision_engine_version.sql"  # engine version per revision (item 8)
 FIX = ROOT / "tests" / "fixtures" / "workspace" / "schema"
 SCHEMA_CPP = ROOT / "src" / "workspace" / "schema.cpp"
 REQUIRED = ["schema_migrations", "workspace", "blobs", "revisions", "revision_parents", "branches", "sessions", "tasks",
@@ -270,6 +271,34 @@ class SchemaOracle(unittest.TestCase):
             with self.assertRaises(sqlite3.DatabaseError):
                 con.execute(ins, bad)
         self.assertEqual(con.execute("select count(*) from prompt_history").fetchone()[0], 2)
+        self.assertEqual(con.execute("PRAGMA foreign_key_check").fetchall(), [])
+
+    def test_migration_0009_revision_engine_version(self):
+        # Research mismatch item 8 (C19-R1): one nullable bounded column on revisions; an existing schema-8 database
+        # upgrades in place, every existing revision keeps its row and reads as unknown (NULL); new values are 1..64 bytes.
+        ddl = [p.read_bytes().decode("utf-8").replace(chr(13) + chr(10), chr(10)) for p in (DDL5, DDL6, DDL7, DDL8, DDL9)]
+        ddl9 = ddl[4]
+        self.assertIn(f'"{hashlib.sha256(ddl9.encode("utf-8")).hexdigest()}"', SCHEMA_CPP.read_text(encoding="utf-8"),
+                      "0009_revision_engine_version.sql changed: add a new migration instead of editing a released one")
+        body = chr(10).join(x for x in ddl9.splitlines() if not x.startswith("--")).upper()
+        for word in ("DROP ", "DELETE ", "UPDATE ", "CREATE ", "VACUUM"):
+            self.assertNotIn(word, body, f"0009 must be additive ({word.strip()})")
+        con = seeded()
+        con.executescript("BEGIN;" + ddl[0] + ddl[1] + ddl[2] + ddl[3] + "COMMIT;")
+        tables = [r[0] for r in con.execute("select name from sqlite_master where type = 'table' and name not like 'sqlite_%'")]
+        before = {t: con.execute(f"select count(*) from {t}").fetchone()[0] for t in tables}
+        rows_before = con.execute("select * from revisions order by sequence").fetchall()
+        con.executescript("BEGIN;" + ddl9 + "COMMIT;")
+        self.assertEqual(con.execute("PRAGMA user_version").fetchone()[0], 9)
+        self.assertEqual({t: con.execute(f"select count(*) from {t}").fetchone()[0] for t in tables}, before)
+        self.assertEqual([r[:-1] for r in con.execute("select * from revisions order by sequence").fetchall()], rows_before)
+        self.assertEqual(con.execute("select count(*) from revisions where engine_version is not null").fetchone()[0], 0)
+        rid = con.execute("select id from revisions order by sequence limit 1").fetchone()[0]
+        con.execute("update revisions set engine_version = ? where id = ?", ("midigenesis 1.0.0", rid))
+        for bad in ("", "e" * 65):
+            with self.assertRaises(sqlite3.DatabaseError):
+                con.execute("update revisions set engine_version = ? where id = ?", (bad, rid))
+        self.assertEqual(con.execute("select engine_version from revisions where id = ?", (rid,)).fetchone()[0], "midigenesis 1.0.0")
         self.assertEqual(con.execute("PRAGMA foreign_key_check").fetchall(), [])
 
     def test_pinned_hash_matches(self):

@@ -1,8 +1,9 @@
 # MidiGenesis — agent runbook
 
-Authoritative scope: `autocreator.md` (611 cumulative; Round 4 MG-582..MG-610 is the active AI-first studio plan, owner-started 2026-12-01, plus owner amendment MG-611 of 2026-12-02; Round 5 MG-612..MG-643, full songs and albums with Claude and Qwen from the research engineering plan, was approved by the owner 2026-12-03 and is planned in `docs/round5/round5-plan.md`; MG-612 makes it the active plan; the Round 3 plan MG-302..MG-581 is archived in docs/archive/autocreator-round3.md and earlier plans beside it; first 581 records preserved). Constitution: `.specify/memory/constitution.md`.
+Authoritative scope: `docs/lab/engineering/autocreator.md` (611 cumulative; Round 4 MG-582..MG-610 is the active AI-first studio plan, owner-started 2026-12-01, plus owner amendment MG-611 of 2026-12-02; Round 5 MG-612..MG-643, full songs and albums with Claude and Qwen from the research engineering plan, was approved by the owner 2026-12-03 and is planned in `docs/lab/engineering/rounds/round5/round5-plan.md`; MG-612 makes it the active plan; the Round 3 plan MG-302..MG-581 is archived in docs/lab/engineering/rounds/archive/autocreator-round3.md and earlier plans beside it; first 581 records preserved). Constitution: `.specify/memory/constitution.md`.
 Execution ledger: `.autonomy/ledger.json` (validate with `python scripts/ledger.py validate`).
-After every ledger update regenerate `python -I scripts/feature_evidence.py` and `python scripts/ledger.py owner-review --write` (CTest `governance.owner_review` fails when stale).
+After every ledger update regenerate `python -I scripts/feature_evidence.py` (writes docs/lab/engineering/reports/feature-evidence.md) and `python scripts/ledger.py owner-review --write` (writes docs/lab/engineering/rounds/round2/owner-review.md; CTest `governance.owner_review` fails when stale).
+Engineering plans, round folders, release, security, research register and reports live under docs/lab/engineering/ and are engineering-owned; the rest of docs/lab is research-owned.
 
 ## Hard rules
 - **No co-author or AI attribution anywhere**: no `Co-Authored-By:` trailers, no "Generated with
@@ -16,7 +17,7 @@ After every ledger update regenerate `python -I scripts/feature_evidence.py` and
   uncertain requests. Pasting a Claude API key may connect with the newest Opus and derived parameters (MG-587/588);
   a running loopback LM Studio model may be auto-detected and offered (MG-589).
 - No specialized neural music models, training, tokenizer expansion or distillation in active scope. Preserve historical specs/evidence; remove obsolete runtime candidates and paths with migration tests (MG-138). Claude via official API or local stdio MCP, local Qwen optional. Core remains Qt/network-free.
-- Research primary literature and official APIs; record source, claims, limitations, provenance and independent fixtures in docs/research/round2-musical-intelligence.md and the source register. No copied music/corpora or fabricated listening.
+- Research primary literature and official APIs; record source, claims, limitations, provenance and independent fixtures in docs/lab/engineering/research/round2-musical-intelligence.md and the source register. No copied music/corpora or fabricated listening.
 - Implement MGL, musical tool registry/MCP, 20 role profiles, localized critique, >=250 strategies and >=100 metrics. Enforce track/chord/note locks, transactional changes and user approvals. Preserve historical fixture hashes or version changes explicitly.
 - Preserve the MIT license. No artist imitation, no copied songs.
 - **Commit regularly: one scoped commit after each completed task** (not batched at the end).
@@ -32,7 +33,7 @@ After every ledger update regenerate `python -I scripts/feature_evidence.py` and
   subagents; keep native builds, gate runs, ledger updates and commits serialized in the main thread.
   Tune for throughput: run about 6 worktree agents at once on disjoint subsystems and start the next batch
   as soon as one is merged. Agents check each feature with a build plus the feature's own tests
-  (`ctest -R ...`) and the core-only build; the lead merges a batch and runs ONE full gate on clean main
+  (`ctest -R ...`) and the full Release ctest; the lead merges a batch and runs ONE full gate on clean main
   for the whole batch, recording every ID of the batch from that manifest.
   **Keep all ~6 slots full at all times**: when an agent finishes, launch its replacement in the same turn
   BEFORE merging or gating its work; keep a ready queue of next features with briefs; an unrecorded predecessor
@@ -43,18 +44,32 @@ After every ledger update regenerate `python -I scripts/feature_evidence.py` and
   (Debug is still built as a compile check; owner 2026-12-03: core tests run on the Release core build, ~45 s instead
   of ~210 s, and the Debug core build is left to CI). Test presets run ctest in parallel (`jobs` 16); mark any test that shares
   files with others `RUN_SERIAL`.
-- **Speed rules (owner, 2026-11-30)**: worktree agents build Release + the Qt-free core only (no Debug build; the
+- **Speed rules (owner, 2026-11-30)**: worktree agents build Release only (no Debug build; the
   lead gate and CI still compile Debug). Research/design-only features (no C++/CMake changes) skip native builds and
   run only their Python checkers plus `ctest --preset windows-msvc-release -R "^(governance|docs)\."`. The core-only
   test presets exclude the build-independent `governance.*`/`docs.*` Python checks (they run in the Release suite).
   Agent cap: 6 build-heavy agents plus up to 2 doc/research-only agents. Owner 2026-12-03: agents build and test with at most 8
   jobs (`-j 8`, ctest `-j 8`) at below-normal priority (`cmd //c "start /belownormal /wait /b cmake --build ... -j 8"`,
   children inherit it) so a running gate keeps the CPU; scripts start at most 4 helper processes at once (process-start failures 0xc0000142 seen under load).
-  Owner 2026-12-01: agents build and test the Qt-free core with the `windows-msvc-core-release` presets (a Debug core
-  build is ~25 GB per worktree); the lead gate and CI keep the Debug core build.
+  B6 (owner, 2026-12-03): agents never build or test the `windows-msvc-core*` presets; gates build and test the
+  Release core and CI keeps the Debug core. The Qt-free rule stays guarded by the configure-time mg_core link check
+  and CTest `governance.qt_free_core`.
+- **Cycle-time rules (owner, 2026-12-04; items 1-5 and 7-9 approved, item 6 rejected)**:
+  1. The batch gate runs in its own worktree on a pinned commit (`run-gates.ps1 -Worktree/-Commit`); merges to main
+     continue while it runs.
+  2. Agents run the full Release ctest after their final `git merge main`, before reporting.
+  3. The lead skips local re-verification when a branch already contains current main and has a green full-suite
+     log; the gate is the backstop.
+  4. A spec or plan edit that changes no FR/SC id gets a wording note (`ledger.py wording`) instead of a re-gate.
+  5. Batch gates run on a schedule (about every 2 h), not when everything is ready.
+  6. A failing batch gate still blocks the whole batch (per-feature recording despite unrelated failures rejected).
+  7. Features estimated over 3 h are split; the largest are scheduled first.
+  8. A change to a passed feature becomes a new MG ID (or next round), never a reopen.
+  9. sccache with one shared cache dir across slots, opt-in, installed by hand by the owner; the build never
+     downloads it.
 - **Warm build slots (owner, 2026-12-03)**: build-heavy agents work in persistent slots
   (`.claude/worktrees/slot-1..8`) instead of fresh worktrees, so their builds are incremental. The lead prepares a
-  slot with `scripts/agent_slot.ps1 -Slot N -Branch <branch> [-Core]`, spawns the agent without worktree isolation and
+  slot with `scripts/agent_slot.ps1 -Slot N -Branch <branch>` (no `-Core`, see B6), spawns the agent without worktree isolation and
   tells it to work only in that slot's absolute path. After merging, the lead runs `agent_slot.ps1 -Slot N -Release`
   and deletes the branch; the slot and its build trees stay (`-List` shows the slots). `CMAKE_SUPPRESS_REGENERATION`
   is ON in the presets, so builds never re-run CMake by themselves: re-run `cmake --preset ...` after changing any

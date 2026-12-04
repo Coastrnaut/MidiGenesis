@@ -11,7 +11,8 @@ After RP-098..RP-101 are implemented and the lead says "proceed", write the C16 
 R1..R4"), qualifiers (learned models; R2 audio-only alignment; style-relative ranges; no quality or listening claim for
 MidiGenesis), the strongest counterargument (deterministic renderer makes adherence trivial; over-regularisation;
 coupling overshoot) with concession and scoped rebuttal, bearing experiments (X3 for and limit; X1 for the
-counterargument only; others named as not bearing), and edges (C01, C03, C13; siblings C15/C18; C19 none). Pending
+counterargument only; others named as not bearing), and edges (C01, C03, C13; relates to C17, C18; C19 none; dated note 2026-12-03, T052: "siblings C15/C18" replaced
+by the RP-002 non-inferential label, C15 dropped). Pending
 merged items go to an Open items block. Trace every statement in a table inside this feature directory. Research only.
 
 ## Technical Context

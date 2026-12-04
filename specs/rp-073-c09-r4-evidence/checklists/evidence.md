@@ -12,37 +12,38 @@ Depth: standard. Audience: the lead (reviewer) before Phase B. Defaults chosen a
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are identity, cached-PDF hash and own-read locator required for all three candidates, including the contrary one? [Completeness, Spec §FR-002]
-- [ ] CHK002 Is a placement rule given for each of the three candidates? [Completeness, Spec §FR-012]
-- [ ] CHK003 Is the fields set of a merged item (revision, merged_from, directness, scout_directness, bearing, verification, review_status) listed in one place? [Completeness, Data model]
-- [ ] CHK004 Is the content of the conditional `no_direct_search` string specified? [Completeness, Spec §FR-007, §FR-013]
+- [x] CHK001 Are identity, cached-PDF hash and own-read locator required for all three candidates, including the contrary one? [Completeness, Spec §FR-002] (Met: FR-002 applies to each candidate, contrary placements included; SC-004)
+- [x] CHK002 Is a placement rule given for each of the three candidates? [Completeness, Spec §FR-012] (Met: FR-012: Hentschel links, Boutard contrary, Polfreman by locator test)
+- [x] CHK003 Is the fields set of a merged item (revision, merged_from, directness, scout_directness, bearing, verification, review_status) listed in one place? [Completeness, Data model] (Met: data-model.md Merged item: revision, merged_from, directness, scout_directness, bearing, verification, review_status)
+- [x] CHK004 Is the content of the conditional `no_direct_search` string specified? [Completeness, Spec §FR-007, §FR-013] (Met: FR-007 plus checklist-review Clarification on the string's content; delivered string in lit/C09.json C09-R4)
 
 ## Requirement Clarity
 
-- [ ] CHK005 Is the condition that sends Polfreman et al. to `links` rather than `contrary` stated in checkable terms (what the locator must show)? [Clarity, Spec §Clarifications, Research D3]
-- [ ] CHK006 Is the "provisional direct" label for Hentschel et al. defined, including what the re-review can change? [Clarity, Spec §Clarifications]
-- [ ] CHK007 Is "ReproZip kept out of supporting statements" stated precisely enough to audit the note? [Clarity, Spec §FR-006, §SC-003]
-- [ ] CHK008 Is the precedent used for directness (MOODS as a design report; Guercio as audio-domain) cited so the reasoning is reproducible? [Clarity, Traceability]
+- [x] CHK005 Is the condition that sends Polfreman et al. to `links` rather than `contrary` stated in checkable terms (what the locator must show)? [Clarity, Spec §Clarifications, Research D3] (Met: Clarification 2, FR-012 and research D3: links only if the locator shows re-realisation from a self-describing record on other equipment)
+- [x] CHK006 Is the "provisional direct" label for Hentschel et al. defined, including what the re-review can change? [Clarity, Spec §Clarifications] (Met: Clarification 1 plus checklist-review Clarification: re-review may change label, verdict and counting (round 3 made Hentschel partial))
+- [x] CHK007 Is "ReproZip kept out of supporting statements" stated precisely enough to audit the note? [Clarity, Spec §FR-006, §SC-003] (Met: FR-006, SC-003 plus checklist-review Clarification: no supporting sentence names ReproZip)
+- [x] CHK008 Is the precedent used for directness (MOODS as a design report; Guercio as audio-domain) cited so the reasoning is reproducible? [Clarity, Traceability] (Met: checklist-review Clarification: precedent entries in lit/review-round2-C07-C08-C09-C20.json (MOODS, Guercio et al.))
 
 ## Requirement Consistency
 
-- [ ] CHK009 Is SC-002 (>= 3 links, pending re-review) consistent with the umbrella rule that only re-reviewed links count? [Consistency, Spec §SC-002, Assumption]
-- [ ] CHK010 Are FR-007 and FR-013 consistent about when `no_direct_search` is written versus when queries are logged? [Consistency]
-- [ ] CHK011 Is the directness authority (round-2 review files over worker/scout fields) applied consistently to the scout "direct" labels? [Consistency, Spec §Assumptions]
+- [x] CHK009 Is SC-002 (>= 3 links, pending re-review) consistent with the umbrella rule that only re-reviewed links count? [Consistency, Spec §SC-002, Assumption] (Met: SC-002 counts only reviewed links towards 3 and reports merged pending links separately, matching the umbrella rule)
+- [x] CHK010 Are FR-007 and FR-013 consistent about when `no_direct_search` is written versus when queries are logged? [Consistency] (Met: checklist-review Clarification: queries always logged (FR-013); string written when no direct link remains after verification or re-review (FR-007))
+- [x] CHK011 Is the directness authority (round-2 review files over worker/scout fields) applied consistently to the scout "direct" labels? [Consistency, Spec §Assumptions] (Met: Assumptions, FR-010 and Edge Cases (scout label kept in scout_directness); latest review round wins per checklist-review Clarification)
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK012 Is the behaviour defined when a repository copy's pagination differs from the version of record? [Edge Case, Spec §Edge Cases]
-- [ ] CHK013 Is the behaviour defined when Hentschel et al. fails verification (link count, no_direct_search)? [Exception Flow, Spec §FR-013]
-- [ ] CHK014 Is the behaviour defined if fewer than 3 links remain after verification? [Edge Case, Spec §FR-001]
-- [ ] CHK015 Is the behaviour defined if a no-direct query surfaces a music-domain archive transfer study? [Coverage, Gap]
+- [x] CHK012 Is the behaviour defined when a repository copy's pagination differs from the version of record? [Edge Case, Spec §Edge Cases] (Met: Edge Cases and Clarification 5: Crossref identity, locators on the copy read, difference in limitations)
+- [x] CHK013 Is the behaviour defined when Hentschel et al. fails verification (link count, no_direct_search)? [Exception Flow, Spec §FR-013] (Met: FR-013 plus checklist-review Clarification: drop and log, write no_direct_search, report counted N + pending M)
+- [x] CHK014 Is the behaviour defined if fewer than 3 links remain after verification? [Edge Case, Spec §FR-001] (Met: FR-001 (report honestly why not) plus checklist-review Clarification: no weak link added)
+- [x] CHK015 Is the behaviour defined if a no-direct query surfaces a music-domain archive transfer study? [Coverage, Gap] (Met: checklist-review Clarification: screened, verified, merged, string then not written; none surfaced)
 
 ## Dependencies and Constraints
 
-- [ ] CHK016 Is the open-access constraint stated for each candidate source (OA journal vs author repository)? [Constraint, Plan §Technical Context]
-- [ ] CHK017 Is the serial writer order (RP-073 last) and the write scope stated? [Dependency, Spec §FR-008]
-- [ ] CHK018 Is the end status "implemented, awaiting re-review" tied to the merged items? [Clarity, Spec §FR-011]
+- [x] CHK016 Is the open-access constraint stated for each candidate source (OA journal vs author repository)? [Constraint, Plan §Technical Context] (Met: plan Technical Context Constraints: Sci Data OA, Polfreman and Boutard repository copies; FR-009)
+- [x] CHK017 Is the serial writer order (RP-073 last) and the write scope stated? [Dependency, Spec §FR-008] (Met: FR-008 write scope; Assumptions and plan Constraints (serial writer after RP-072, RP-073 last))
+- [x] CHK018 Is the end status "implemented, awaiting re-review" tied to the merged items? [Clarity, Spec §FR-011] (Met: FR-011: merged items remain unreviewed; ends implemented, awaiting re-review)
 
 ## Notes
 
 - `/speckit-implement` reads checklist state but does not modify markers.
+- Reviewed 2026-12-03 (checklist pass): all items met; spec/plan fixes noted inline.
