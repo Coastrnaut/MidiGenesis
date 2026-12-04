@@ -46,12 +46,12 @@
 
 ## Phase 5: Polish and evidence
 
-- [ ] T014 Re-run `cmake --preset windows-msvc`; Release build (`-j 8`, below-normal)
-- [ ] T015 Test-count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_export_drop_report|cli\.r6_export_report)"` gives Total Tests: 2
-- [ ] T016 Run the named tests in windows-msvc-release; core-release build and tests skipped (B6, gate covers)
-- [ ] T017 Merge main (committed at once), Release build, full Release ctest (`-j 8`, below-normal); rerun load-related timeouts alone
-- [ ] T018 Write evidence under `.autonomy/evidence/MG-648/<UTC>/` (commands, exit codes, log sha256, revision, golden copy)
-- [ ] T019 Checklist count 0 (`grep -c "\- \[ \]" specs/648-mg-648-package-export-fidelity-report/checklists/*.md`); final P9 report
+- [X] T014 Re-run `cmake --preset windows-msvc`; Release build (`-j 8`, below-normal)
+- [X] T015 Test-count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_export_drop_report|cli\.r6_export_report)"` gives Total Tests: 2
+- [X] T016 Run the named tests in windows-msvc-release; core-release build and tests skipped (B6, gate covers)
+- [X] T017 Merge main (committed at once), Release build, full Release ctest (`-j 8`, below-normal); rerun load-related timeouts alone
+- [X] T018 Write evidence under `.autonomy/evidence/MG-648/<UTC>/` (commands, exit codes, log sha256, revision, golden copy)
+- [X] T019 Checklist count 0 (`grep -c "\- \[ \]" specs/648-mg-648-package-export-fidelity-report/checklists/*.md`); final P9 report
 
 ## Dependencies
 
