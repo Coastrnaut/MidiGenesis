@@ -20,6 +20,13 @@ amendment, theme T34) moves repository checks and tools to standard C++20 with C
 the metric-family oracle to C++ while keeping it independent, and adds a governance check that proves the
 independence mechanically.
 
+## Clarifications
+
+### Session 2026-12-04
+
+- Q: Why not reuse mg_core's metric code? → A: That would make the oracle check the product against itself (FR-002, FR-005: the oracle shares no library, header or code with the product).
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound connections, 0 USD (FR-009).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The metric oracle runs as C++ and still catches every metric disagreement (Priority: P1)
