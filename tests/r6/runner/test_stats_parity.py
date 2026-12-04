@@ -142,6 +142,9 @@ def main():
         if proc.returncode != 0:
             print(proc.stdout + proc.stderr)
             print(f"error: r6_stats_parity write exited {proc.returncode}")
+            if "no test program named 'r6_stats_parity'" in proc.stderr:
+                print(f"error: {a.core_tests} was built before MG-666 added r6_stats_parity; rebuild mg_core_tests "
+                      "(cmake --build --preset windows-msvc-release --target mg_core_tests)")
             return 1
         cpp = json.loads(out.read_text(encoding="utf-8"))
     py = python_results(vectors)
