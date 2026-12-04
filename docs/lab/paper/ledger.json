@@ -3341,7 +3341,7 @@
    "kind": "engineering-support",
    "priority": "P1",
    "acceptance": "docs/lab/eng-support/python-check-profile.md: per-check wall time measured in this worktree (cProfile top functions, file or subprocess counts), root cause per check, a fix with expected saving and an acceptance test; the governance.owner_scripts CI failure cause identified from logs",
-   "status": "in_progress",
+   "status": "done",
    "evidence": [],
    "blockers": [],
    "spec": "specs/rp-172-python-check-profile"
