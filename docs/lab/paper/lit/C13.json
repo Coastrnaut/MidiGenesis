@@ -29,7 +29,10 @@
      "directness": "indirect",
      "counterevidence": "none found",
      "cache_sha256": "48f6a200be11320930b9c55d152a380bf9ab6fdd803b2ac7cd6c0841bfd82173",
-     "redteam_fix": "2026-12-03 red team RP-150 directness dispute: direct -> indirect for R1 (the cited finding is a position, not a measurement of metric validity), consistent with the C13 directness rule; the round-3 review's count of it as direct did not apply its own rule."
+     "redteam_fix": "2026-12-03 red team RP-150 directness dispute: direct -> indirect for R1 (the cited finding is a position, not a measurement of metric validity), consistent with the C13 directness rule; the round-3 review's count of it as direct did not apply its own rule.",
+     "cache_file": "docs/pdf/arxiv-2506.05104.pdf",
+     "source_url": "https://arxiv.org/pdf/2506.05104",
+     "cache_note_t014": "cache_file/source_url recorded 2026-12-04 (RP-150 T014 follow-up); sha256 of the cached file recomputed and equal to cache_sha256"
     },
     {
      "work_key": "doi:10.1007/s00521-018-3849-7",
@@ -51,7 +54,10 @@
      "directness": "indirect",
      "counterevidence": "Sec 4.2.2: some objective differences seemed consistent with a subjective \"interesting\" rating, while intra-set diversity contradicted the listening test.",
      "cache_sha256": "5420e9b38d82305acf7e4dc91101773b096666baf92de95247fa1764589e343c",
-     "redteam_fix": "2026-12-03 red team RP-150 directness dispute: direct -> indirect for R1 (the cited finding is a position, not a measurement of metric validity), consistent with the C13 directness rule; the round-3 review's count of it as direct did not apply its own rule."
+     "redteam_fix": "2026-12-03 red team RP-150 directness dispute: direct -> indirect for R1 (the cited finding is a position, not a measurement of metric validity), consistent with the C13 directness rule; the round-3 review's count of it as direct did not apply its own rule.",
+     "cache_file": "docs/pdf/yang-lerch2020.pdf",
+     "source_url": "https://musicinformatics.gatech.edu/wp-content_nondefault/uploads/2018/11/postprint.pdf",
+     "cache_note_t014": "cache_file/source_url recorded 2026-12-04 (RP-150 T014 follow-up); sha256 of the cached file recomputed and equal to cache_sha256"
     },
     {
      "work_key": "arxiv:1511.01844",
@@ -75,7 +81,9 @@
      "cache_sha256": "b1c8f601291a8a739f47c837dce26421ca17c3c67aa835d94f21a59187028cbb",
      "source_url": "https://arxiv.org/pdf/1511.01844",
      "revision": 3,
-     "change": "new link added in revision 3 (evidence round 2)"
+     "change": "new link added in revision 3 (evidence round 2)",
+     "cache_file": "docs/pdf/arxiv-1511.01844.pdf",
+     "cache_note_t014": "cache_file/source_url recorded 2026-12-04 (RP-150 T014 follow-up); sha256 of the cached file recomputed and equal to cache_sha256"
     },
     {
      "work_key": "arxiv:2503.16669",
@@ -544,7 +552,10 @@
      "limitations": "Two genres only.",
      "directness": "direct",
      "counterevidence": "none found",
-     "cache_sha256": "5420e9b38d82305acf7e4dc91101773b096666baf92de95247fa1764589e343c"
+     "cache_sha256": "5420e9b38d82305acf7e4dc91101773b096666baf92de95247fa1764589e343c",
+     "cache_file": "docs/pdf/yang-lerch2020.pdf",
+     "source_url": "https://musicinformatics.gatech.edu/wp-content_nondefault/uploads/2018/11/postprint.pdf",
+     "cache_note_t014": "cache_file/source_url recorded 2026-12-04 (RP-150 T014 follow-up); sha256 of the cached file recomputed and equal to cache_sha256"
     },
     {
      "work_key": "arxiv:2008.01951",
@@ -565,7 +576,10 @@
      "limitations": "Descriptive statistics only; ISMIR version not separately read.",
      "directness": "direct",
      "counterevidence": "none found",
-     "cache_sha256": "4706fd3f3a41b469ca2ab7f58c64359bcf844ef7ca8082f1fea22eb753f3c4e8"
+     "cache_sha256": "4706fd3f3a41b469ca2ab7f58c64359bcf844ef7ca8082f1fea22eb753f3c4e8",
+     "cache_file": "docs/pdf/arxiv-2008.01951.pdf",
+     "source_url": "https://arxiv.org/pdf/2008.01951",
+     "cache_note_t014": "cache_file/source_url recorded 2026-12-04 (RP-150 T014 follow-up); sha256 of the cached file recomputed and equal to cache_sha256"
     },
     {
      "work_key": "ismir:2004-000240",
@@ -590,7 +604,9 @@
      "source_url": "https://archives.ismir.net/ismir2004/paper/000240.pdf",
      "revision": 3,
      "change": "new link added in revision 3 (evidence round 2)",
-     "lead_fix": "OpenAlex ID W1801907668 (Zenodo record) recorded, per review-round2-C04-C05-C06-C13.json; directness aligned with review-round2-C04-C05-C06-C13.json (indirect) by RP-087"
+     "lead_fix": "OpenAlex ID W1801907668 (Zenodo record) recorded, per review-round2-C04-C05-C06-C13.json; directness aligned with review-round2-C04-C05-C06-C13.json (indirect) by RP-087",
+     "cache_file": "docs/pdf/ismir2004-000240-mckay.pdf",
+     "cache_note_t014": "cache_file/source_url recorded 2026-12-04 (RP-150 T014 follow-up); sha256 of the cached file recomputed and equal to cache_sha256"
     },
     {
      "work_key": "arxiv:2304.08953",
@@ -881,7 +897,10 @@
      "limitations": "Learned reward models, not hand-written symbolic metrics; the hand-written case may overoptimize differently.",
      "directness": "indirect",
      "counterevidence": "none found",
-     "cache_sha256": "c793c551a1b027402f758cce0fbf6b400cf66d0df57d2875d275e73cfd58bfc9"
+     "cache_sha256": "c793c551a1b027402f758cce0fbf6b400cf66d0df57d2875d275e73cfd58bfc9",
+     "cache_file": "docs/pdf/arxiv-2210.10760.pdf",
+     "source_url": "https://arxiv.org/pdf/2210.10760",
+     "cache_note_t014": "cache_file/source_url recorded 2026-12-04 (RP-150 T014 follow-up); sha256 of the cached file recomputed and equal to cache_sha256"
     },
     {
      "work_key": "arxiv:1611.02796",
@@ -902,7 +921,10 @@
      "limitations": "Log-likelihood is itself a proxy; the RL-only model was a baseline, so quality loss is inferred, not rated. Red team RP-150: the no-data-term setting has little practical reach; no modern music system found optimises without a data or KL anchor.",
      "directness": "direct",
      "counterevidence": "The KL-regularised variants improved rule metrics while retaining likelihood (Fig. 2a), showing exploitation can be controlled.",
-     "cache_sha256": "d94129173117c564b1be996032e95aa14317895d202031c1bcf49980664f5cd0"
+     "cache_sha256": "d94129173117c564b1be996032e95aa14317895d202031c1bcf49980664f5cd0",
+     "cache_file": "docs/pdf/arxiv-1611.02796.pdf",
+     "source_url": "https://arxiv.org/pdf/1611.02796",
+     "cache_note_t014": "cache_file/source_url recorded 2026-12-04 (RP-150 T014 follow-up); sha256 of the cached file recomputed and equal to cache_sha256"
     },
     {
      "work_key": "arxiv:2201.03544",
@@ -926,7 +948,9 @@
      "cache_sha256": "2158d01ced6faf348f4ec292bfd9449300ba86c6bf422473aaaf3eb7b91da6ff",
      "source_url": "https://arxiv.org/pdf/2201.03544",
      "revision": 3,
-     "change": "new link added in revision 3 (evidence round 2)"
+     "change": "new link added in revision 3 (evidence round 2)",
+     "cache_file": "docs/pdf/arxiv-2201.03544.pdf",
+     "cache_note_t014": "cache_file/source_url recorded 2026-12-04 (RP-150 T014 follow-up); sha256 of the cached file recomputed and equal to cache_sha256"
     },
     {
      "work_key": "arxiv:2511.17879",
@@ -1569,7 +1593,10 @@
      "limitations": "RL benchmark domain; transfer to music metrics is by analogy.",
      "directness": "indirect",
      "counterevidence": "none found",
-     "cache_sha256": "a6a5abb49e58a9e4a0be8556c8351ce8c3b52e70216bffc9fa80eac0823ec5ed"
+     "cache_sha256": "a6a5abb49e58a9e4a0be8556c8351ce8c3b52e70216bffc9fa80eac0823ec5ed",
+     "cache_file": "docs/pdf/arxiv-2108.13264.pdf",
+     "source_url": "https://arxiv.org/pdf/2108.13264",
+     "cache_note_t014": "cache_file/source_url recorded 2026-12-04 (RP-150 T014 follow-up); sha256 of the cached file recomputed and equal to cache_sha256"
     },
     {
      "work_key": "doi:10.1136/bmj.b2393",
@@ -1592,7 +1619,10 @@
      "counterevidence": "none found",
      "cache_sha256": "58689e026f25e0f6513aabecb6da45d16d3bbde3d071e284ffcfff2fbfb84d9d",
      "cache_sha256_previous": "0cf7a1690d92bffe9e9240823761c75226922162470999f2d6b2f675b390aa03",
-     "cache_sha256_note": "Europe PMC re-rendered XML (JATS 1.4, 2024-10-31); content re-verified 2026-12-03 (review-round6-C13.json); cached as docs/pdf/doi_10.1136_bmj.b2393.xml (PMC2714692 fullTextXML, 55504 bytes)"
+     "cache_sha256_note": "Europe PMC re-rendered XML (JATS 1.4, 2024-10-31); content re-verified 2026-12-03 (review-round6-C13.json); cached as docs/pdf/doi_10.1136_bmj.b2393.xml (PMC2714692 fullTextXML, 55504 bytes)",
+     "cache_file": "docs/pdf/doi_10.1136_bmj.b2393.xml",
+     "source_url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC2714692/fullTextXML",
+     "cache_note_t014": "cache_file/source_url recorded 2026-12-04 (RP-150 T014 follow-up); sha256 of the cached file recomputed and equal to cache_sha256"
     },
     {
      "work_key": "ismir:2011-000023",
@@ -1619,7 +1649,9 @@
      "change": "new link added in revision 3 (evidence round 2)",
      "lead_fix": "OpenAlex ID W2136449711 (Zenodo record) recorded, per review-round2-C04-C05-C06-C13.json",
      "music_domain": true,
-     "review_fix": "2026-12-03 review-round3-C13: directness direct -> indirect under the C13 rule (audio similarity retrieval, neither symbolic nor generation); the same rule makes Huang et al. 2025 direct and Urbano et al. 2013 indirect."
+     "review_fix": "2026-12-03 review-round3-C13: directness direct -> indirect under the C13 rule (audio similarity retrieval, neither symbolic nor generation); the same rule makes Huang et al. 2025 direct and Urbano et al. 2013 indirect.",
+     "cache_file": "docs/pdf/ismir2011-000023.pdf",
+     "cache_note_t014": "cache_file/source_url recorded 2026-12-04 (RP-150 T014 follow-up); sha256 of the cached file recomputed and equal to cache_sha256"
     },
     {
      "work_key": "doi:10.1007/s10844-013-0249-4",
