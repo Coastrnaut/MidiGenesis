@@ -63,6 +63,14 @@ if(Python3_EXECUTABLE)
            $<TARGET_FILE:midigenesis> "${MG_CLI_OUT}/ref.mgproj" "${PROJECT_SOURCE_DIR}/docs/metrics/metric-registry.json")
   set_tests_properties(cli.analyze_all_metrics PROPERTIES FIXTURES_REQUIRED cli_song PASS_REGULAR_EXPRESSION "analyze_all_check: OK metrics=[0-9]+")
 endif()
+# MG-648 (R6-027): `export` writes export_report.json equal to the golden report of the planted fixture, prints the
+# export_report/export_drop lines, and a removed golden item is detected.
+if(Python3_EXECUTABLE)
+  add_test(NAME cli.r6_export_report COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/r6_export_report_check.py"
+           $<TARGET_FILE:midigenesis> "${MG_FIXTURE_DIR}/r6_export/planted.mgproj" "${MG_FIXTURE_DIR}/r6_export/planted.export_report.json"
+           "${CMAKE_CURRENT_BINARY_DIR}/r6_export_report")
+  set_tests_properties(cli.r6_export_report PROPERTIES PASS_REGULAR_EXPRESSION "r6_export_report_check: OK items=[0-9]+")
+endif()
 set_tests_properties(cli.catalog PROPERTIES PASS_REGULAR_EXPRESSION "292 strategies")
 # MG-300: genre profiles accepted by `generate --preset` (count source for the documentation checker).
 add_test(NAME cli.presets COMMAND midigenesis presets)
