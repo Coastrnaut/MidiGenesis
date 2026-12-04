@@ -18,6 +18,14 @@ as a whole instead of being reported note by note. A change also could not say w
 touch, so a proposal that silently edited notes elsewhere was accepted. This feature makes the lock grain the same on
 every versioned path and lets a change declare its scope.
 
+## Clarifications
+
+### Session 2026-12-04
+
+- Q: How are projects saved before this feature treated? → A: Lock metadata is reinterpreted at the new grain; no notes are migrated or rewritten (FR-010).
+- Q: Where is the lock check today? → A: In the workspace service commit path and the selective merge path, both over the shared region-lock rules; there is no separate workspace state module. The shared scope check is called from both (FR-004).
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound connections, 0 USD (FR-011).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A locked section protects its notes on every commit (Priority: P1)
