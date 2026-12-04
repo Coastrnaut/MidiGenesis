@@ -64,9 +64,9 @@
 - [X] T020 Run the ten named tests plus `^mcp\.stdio_` and `songwriter_guide` in windows-msvc-release (belownormal, -j 8)
 - [X] T021 Core-release build and tests: skipped (B6, the lead's gate covers); note in evidence
 - [X] T022 `python -I scripts/repin_cause_check.py --range main..HEAD` exits 0 on the branch
-- [ ] T023 Merge main (commit at once), Release build, full `ctest --preset windows-msvc-release -j 8`, rerun load timeouts alone
-- [ ] T024 Write `.autonomy/evidence/MG-651/README.md` (commands, exit codes, log sha256, revision)
-- [ ] T025 Confirm `grep -c "\- \[ \]" specs/651-mg-651-stable-goldens-structural-mcp-oracle-one-update/checklists/*.md` prints 0 per file; final P9 report
+- [X] T023 Merge main (commit at once), Release build, full `ctest --preset windows-msvc-release -j 8`, rerun load timeouts alone
+- [X] T024 Write `.autonomy/evidence/MG-651/README.md` (commands, exit codes, log sha256, revision)
+- [X] T025 Confirm `grep -c "\- \[ \]" specs/651-mg-651-stable-goldens-structural-mcp-oracle-one-update/checklists/*.md` prints 0 per file; final P9 report
 
 ## Dependencies
 
