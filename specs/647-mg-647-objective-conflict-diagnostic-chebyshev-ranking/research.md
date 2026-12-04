@@ -32,5 +32,5 @@
 
 ## R6 Report compatibility
 
-- Decision: keep `rankingJson` byte-identical; add `selectionJson` (`mg.selection.v1`) that always carries the diagnostic.
-- Rationale: existing MCP responses, goldens and the oracle keep their bytes; the new report is what R6-011 `studio lab rank` will print.
+- Decision: add the diagnostic as an additive key to `rankingJson` and add `selectionJson` (`mg.selection.v1`) that always carries it.
+- Rationale: `rankingJson` is emitted by no MCP or CLI response (tests only), so the MCP goldens and the oracle are unaffected; every report then carries the diagnostic. The selection report is what R6-011 `studio lab rank` will print.
