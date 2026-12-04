@@ -1,5 +1,5 @@
 # RP-178 area 1: First run (start screen, provider setup, consent, offline fallback)
-Tree: research/paper 78e708ea (main 7ab065e2) | Programs: Release 04c1082c | Date: 2026-12-04 | Auditor: area 1
+Tree: research/paper 78e708ea (main 7ab065e2) | Programs: Release build of 2026-12-04 11:19 (reports source 46d75dd-dirty; main was 04c1082c) | Date: 2026-12-04 | Auditor: area 1
 
 ## Flows walked
 | id | flow | walked (yes/code-only/not exercisable) | coverage (covered/partial/none) | tests / proposed test |

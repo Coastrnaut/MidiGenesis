@@ -1,5 +1,5 @@
 # RP-178 area 8: user documentation and in-app help versus actual behaviour
-Tree: research/paper 78e708ea (main 7ab065e2) | Programs: Release 04c1082c | Date: 2026-12-04 | Auditor: area 8
+Tree: research/paper 78e708ea (main 7ab065e2) | Programs: Release build of 2026-12-04 11:19 (reports source 46d75dd-dirty; main was 04c1082c) | Date: 2026-12-04 | Auditor: area 8
 
 Docs read in full: README.md, docs/guides/quickstart.md, tutorial.md, troubleshooting.md, song-and-album.md,
 workspace-cli.md, api-mcp-setup.md, privacy-security.md, provider-privacy-notice.md (first part), ai-composer.md,
