@@ -257,9 +257,8 @@ numbers come from.
 
 ## Not yet available
 
-MG-633 provider batch campaigns (S3 variants for several briefs with a provider in one budgeted, resumable run) are
-in the core and tested with test providers only; no command or studio action runs them yet. The engine fallback per
-section, the no-effect directive warnings and the register planner described in S1.5, S3 and S4 are available.
+Provider batch campaigns (S3 variants for several briefs with a provider in one budgeted, resumable run) are in the
+core and tested with test providers only; no command or studio action runs them yet.
 
 Two prompt-kit requests exist in the core but no command runs them yet: the album bible and track list requests
 (write the bible yourself, or with Claude Code, and save it with `midigenesis_ws album set`), and the critic's MGL
