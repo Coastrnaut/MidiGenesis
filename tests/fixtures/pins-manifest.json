@@ -272,7 +272,7 @@
     {
       "path": "tests/core_standalone/workspace_schema_check.cpp",
       "class": "determinism",
-      "count": 7,
+      "count": 8,
       "values": [
         "5aa27547ec9131a28f991029f591281ea94aff7c0631701848e95282fcb34595",
         "6706ef98b7844d57cd31a75254febf5a2344b06051caeb210bef46cede570e89",
@@ -280,7 +280,8 @@
         "708b3f77a1447332efc87de8b4ddcafcc5cd2b22e678e7f8814144ccf152ab9d",
         "8ab533a5f8755f7d0d6354a76bb65df83ea64bbb6218a963d8c1a6dd8be33d19",
         "a5d761cec59011a211133ec6a5551a8154c3d87288be13fd7195b99c616a0286",
-        "dad1545f9d839f65723d0edf1b155763f12f165e512f58c20f90c71b82d528fc"
+        "dad1545f9d839f65723d0edf1b155763f12f165e512f58c20f90c71b82d528fc",
+        "e95805643ac5e1fa84f872ae57c22db08a7625cf0ec156a224db388a901f5d63"
       ],
       "why": "applied workspace schema migration hashes: a migration is immutable once shipped"
     },
