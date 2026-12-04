@@ -388,6 +388,12 @@
      "answer_type": "c",
      "response": "Code re-verified read-only: writer_queue.cpp is started per process by the studio (src/gui/document.cpp); ws_cli.cpp and mcp_main.cpp take the MG-325 project lock before a writable open; sqlite_store.cpp opens writes with BEGIN IMMEDIATE and sets PRAGMA max_page_count for the disk-full test; test_workspace_disk_faults.cpp (MG-350) covers page-limit disk-full, second-connection lock and read-only attribute; test_fault_disk_access.cpp (MG-563) covers deny ACEs and a lock held by another process.",
      "action": "redteam_response[1] and [9], revised_text and argument_note corrected"
+    },
+    {
+     "finding": "RP-179 systems-06 (systems referee): Recovery is tested by process kills and simulated write failures, not crash-state replay; the paper should state the WAL with synchronous FULL configuration and the archive writer's update protocol.",
+     "response": "Already answered by the RP-146 narrowing: R1 is a design property tested only for the injected faults, and the argument note and a red-team response name SQLite WAL with synchronous FULL (refused below FULL), one writer and BEGIN IMMEDIATE commits. The archive writer's write-then-rename question is not checked here and is passed to the lead for the manuscript.",
+     "action": "none (recorded)",
+     "answer_type": "b"
     }
    ]
   },
@@ -1093,6 +1099,12 @@
      "answer_type": "c",
      "response": "Xu limitations now state the sampling (747 pairs, one per repository) and that cross-agent pairs are 0.5% of co-active pairs (read in the cached PDF, Abstract and Sec 3); the argument_note splits 19.8% (same agent) from 41.7% (cross agent, rare). Sterman and Variolite screening rows say open access but automated download blocked.",
      "action": "limitations, argument_note, redteam_response[2] and screening rows corrected"
+    },
+    {
+     "finding": "RP-179 hci-04 (hci referee): Whether draft branches help or hinder musicians is untested; practitioners keep versions as a palette.",
+     "response": "Already conceded and recorded: R3 claims isolation and whole-alternative promotion, not user benefit; Sterman et al. 2022 stays a C09-R3 contrary (verifier: partial, full text confirms); DesignTrace and the First Monday ethnography were found irrelevant (not added).",
+     "action": "none (recorded)",
+     "answer_type": "c"
     }
    ]
   },

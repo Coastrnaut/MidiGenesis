@@ -1,12 +1,12 @@
 {
  "claim": "C07",
  "claim_text": "Revision-aware edit contracts can preserve accepted composition state under conflicting proposals.",
- "revised_claim": "Workspace-enforced edit contracts (a base-revision check, all-or-nothing commit, commit-time lock checks and typed region-scoped edits) can keep accepted composition state unchanged: they refuse proposals prepared before an intervening commit or touching locked units, a refused proposal leaves the committed song unchanged, and an accepted scoped edit leaves material outside its target in place. This holds only at the granularity checked. The shipped stale check compares the whole branch head, so it also refuses valid disjoint proposals (rate unmeasured); semantic interference can pass when draft branches are merged item by item; crash-time atomicity, persistent user-set locks and scope checks for unlocked material are not established; and protection costs completion (34 of 110 tasks wrongly refused in the closest music system). The mechanisms come by analogy from transaction, recovery and groupware research; direct music evidence is narrow: one single-author development study (SeraEdit; constructed faults, 20 synthetic scores, one model alias) and an LLM ABC-editing study (preservation measured offline), and, as context only, a 2002 cooperative score editor with role-based edit permissions (MOODS).",
+ "revised_claim": "Workspace-enforced edit contracts (a base-revision check, all-or-nothing commit and commit-time lock checks on locked tracks, notes, chords, section records and bar-range regions) can keep accepted composition state unchanged: they refuse proposals prepared before an intervening commit or touching locked units, and a refused proposal leaves the committed song unchanged. Region-scoped operations exist in the MGL plan language, where an accepted operation changes only its target bars; workspace edits are whole-score replacements, so at commit material outside a target is protected only where it is locked. Only the person may change locks, but the person is identified by host, not authenticated: the command line and GUI always act as the person, so locks bind the in-app and MCP agents, not a script or model driving the command line (a fix is planned after the pin). This holds only at the granularity checked. The shipped stale check compares the whole branch head, so it also refuses valid disjoint proposals (rate unmeasured); semantic interference can pass when draft branches are merged item by item; crash-time atomicity, persistent user-set locks and scope checks for unlocked material are not established; and protection costs completion (34 of 110 tasks wrongly refused in the closest music system). The mechanisms are standard and come from transaction, recovery and groupware research; RevGuard (preprint) applies them to LLM document edits and measures the protection/completion trade-off outside music, so the contribution here is their application to musical units. Direct music evidence is narrow: one single-author development study (SeraEdit; constructed faults, 20 synthetic scores, one model alias) and an LLM ABC-editing study (preservation measured offline), and, as context only, a 2002 cooperative score editor with role-based edit permissions (MOODS).",
  "reasons": [
   {
    "id": "C07-R1",
    "text": "Because revision checks detect stale edits.",
-   "revised_text": "Because a commit-time check against the revision a proposal was based on refuses proposals prepared before an intervening commit, it detects staleness only for what it compares: the shipped check compares the whole branch head, so it also refuses a part written against a since-changed harmony on the same branch, but it refuses valid disjoint proposals too (rate unmeasured), and semantic dependencies across units are not checked when draft branches are merged.",
+   "revised_text": "Because a commit-time check against the revision a proposal was based on refuses proposals prepared before an intervening commit, it detects staleness only for what it compares: the shipped check compares the whole branch head, so it also refuses a part written against a since-changed harmony on the same branch, but it refuses valid disjoint proposals too (rate unmeasured), and semantic dependencies across units are not checked when draft branches are merged. With paid model proposals, each refused valid proposal also discards billed inference; agent concurrency preprints show this direction (CoAgent: optimistic aborts cost 1.83 times serial tokens on workloads where an abort restarts the whole agent run), but MidiGenesis refuses one proposal and does not resend it, so that multiplier does not transfer and the MidiGenesis cost is unmeasured.",
    "status": "narrowed (red team RP-144)",
    "links": [
     {
@@ -302,6 +302,51 @@
      "review_status": "reviewed (review-round4-C07)",
      "music_domain": false,
      "target_reason": "C07-R1"
+    },
+    {
+     "work_key": "arxiv:2611.40161",
+     "title": "RevGuard: Transactional, Version-Bound Contracts for LLM Document Editing",
+     "authors": "Jinkun Chen; Xuemin Yu; Sijia Han; Vlado Keselj",
+     "year": 2026,
+     "venue": "arXiv preprint",
+     "version": "arXiv preprint",
+     "directness": "indirect",
+     "locator": "Abstract; Sec 2.3 p.2; Sec 4.5, Table 3, Fig 3; Sec 4.7 and 5.7 (Git arm); Table 5",
+     "finding": "In a LaTeX stress test with injected faults, whole-file replacement committed 0 faults but completed 8 of 179 tasks, while managed version-bound contracts completed 161/180 and 151/180 with 0 faults; the preregistered decision was inconclusive and the text does not state why whole-file replacement fails.",
+     "bearing": "Measured non-music analogue of the protection/completion trade-off of a coarse check; mapping it to MidiGenesis's whole-score commit against the branch head is an inference, not a finding (review-round15-systems: partial).",
+     "revision": "RP-179",
+     "redteam_note": "RP-179 systems-01",
+     "music_domain": false
+    },
+    {
+     "work_key": "arxiv:2606.15376",
+     "title": "CoAgent: Concurrency Control for Multi-Agent Systems",
+     "authors": "Hongtao Lyu; Dingyan Zhang; Mingyu Wu; Xingda Wei; Haibo Chen",
+     "year": 2026,
+     "venue": "arXiv preprint",
+     "version": "arXiv preprint",
+     "directness": "indirect",
+     "locator": "Abstract; Sec 1 p.2; Sec 7 and Fig 5",
+     "finding": "On ten contended two-agent workloads, optimistic concurrency aborted 0.95 times per trial at 1.83 times serial token cost (2.33 worst), each abort billing discarded work again; 2PL deadlocked 0.81 times per trial; CoAgent stayed within 5% of serial correctness at 1.15 times tokens.",
+     "bearing": "Refusals of LLM proposals waste paid inference; here an abort restarts a whole agent run, while MidiGenesis refuses one proposal without resend, so only the direction transfers (review-round15-systems: partial).",
+     "revision": "RP-179",
+     "redteam_note": "RP-179 systems-10",
+     "music_domain": false
+    },
+    {
+     "work_key": "arxiv:2606.17182",
+     "title": "Verified Detection and Prevention of Concurrency Anomalies in Multi-Agent Large Language Model Systems",
+     "authors": "Sajjad Khan",
+     "year": 2026,
+     "venue": "arXiv preprint",
+     "version": "arXiv preprint",
+     "directness": "indirect",
+     "locator": "Abstract; Sec 1 contribution list and cost summary p.2",
+     "finding": "Formalises stale generation (output committed from state that changed during generation) among four anomalies in TLA+, reproduces a silent lost update, and reports 8% token overhead for snapshot isolation on one workload and 1.6-2.3 times for pessimistic locking.",
+     "bearing": "Context: stale LLM proposals are a real anomaly class and prevention has a token cost; says nothing about whole-head comparison or false refusals (single-author preprint; review-round15-systems: partial).",
+     "revision": "RP-179",
+     "redteam_note": "RP-179 systems-10",
+     "music_domain": false
     }
    ],
    "note": "Original wording implies revision checks detect all stale edits; literature supports detection of write-write/read-write conflicts at the checked granularity only. 2026-12-03 (RP-062): SeraEdit's 20 stale cases are constructed fingerprint mismatches, not real intervening commits; MOODS is partial for R1 (it serialises live edits and filters commands at version derivation) and is not counted. 2026-12-03 (RP-062 reconcile, red team RP-144): narrowed to the checked unit; the shipped stale check compares the whole branch-head token (src/workspace/service.cpp), read from code, not measured. 2026-12-03 (review-round4-C07): the approval path also carries the proposal's base token (src/workspace/document_bridge.cpp approve), so approving an agent proposal after the branch moved is refused; MOODS stays partial for R1.",
@@ -378,6 +423,12 @@
      "response": "Half rebutted, half conceded: the shipped check is not unit-level, so same-branch cross-unit staleness is refused; the price is the coarse over-refusal, which is conceded and unmeasured.",
      "action": "node Counterargument field",
      "answer_type": "a"
+    },
+    {
+     "finding": "RP-179 systems-10 (systems referee): The coarse whole-branch-head check refuses valid proposals, and with LLM proposals each refusal discards paid inference.",
+     "response": "Narrowed: R1 now says each refused valid paid proposal discards billed inference; CoAgent and Khan added as context (both partial); the 1.83x figure is given only as a direction, since CoAgent aborts restart whole agent runs and MidiGenesis does not resend.",
+     "action": "reasons[C07-R1].revised_text; reasons[C07-R1].contrary",
+     "answer_type": "b"
     }
    ]
   },
@@ -773,7 +824,7 @@
   {
    "id": "C07-R3",
    "text": "Because track locks constrain edits.",
-   "revised_text": "Because locks enforced by the workspace at commit time, whether or not the model honours them, refuse any proposal that changes a locked unit as the check defines it, locked material stays as accepted at that grain (for a locked section the commit compares the section record, not the notes in its bars; those notes are protected only by MGL region operations, which refuse edits overlapping a locked section, or by a region lock, so an envelope-level proposal that changes them is accepted); the grain of the lock (section, track, bar region, note or chord) sets how many valid proposals are also refused, that false-refusal rate is unmeasured, and user-set locks have not been evaluated in music software.",
+   "revised_text": "Because locks enforced by the workspace at commit time refuse any proposal from an agent actor (in-app roles and MCP) that changes a locked unit as the check defines it, whether or not the model honours them, locked material stays as accepted at that grain (for a locked section the commit compares the section record, not the notes in its bars; those notes are protected only by MGL region operations, which refuse edits overlapping a locked section, or by a region lock, so an envelope-level proposal that changes them is accepted). Only the person may change locks, and the person is identified by host, not authenticated: the command line and GUI always act as the person, so a script or model driving the command line can clear a lock and change the unit in one lock_change commit recorded as the person's (a fix is planned after the pin). The grain of the lock (section, track, bar region, note or chord) sets how many valid proposals are also refused, that false-refusal rate is unmeasured, and user-set locks have not been evaluated in music software.",
    "status": "narrowed (red team RP-144)",
    "links": [
     {
@@ -1060,13 +1111,25 @@
      "response": "Enforcement stated from the code (service.cpp lock check, transaction.cpp locked track and section refusals), independent of the lock flags passed to the model. False-refusal rate of locks on proposals touching only unlocked units is unmeasured: conceded.",
      "action": "revised_text, argument_note, node",
      "answer_type": "c"
+    },
+    {
+     "finding": "RP-179 systems-02 (systems referee): Locks bind roles, not authenticated callers: every CLI call acts as the person, who may unlock, so a shell-using agent can unlock and edit.",
+     "response": "Conceded. Verified at the pin: hostActor returns an agent only for the MCP host and the person otherwise (src/workspace/commands.cpp:230-233); the ws CLI binds every command to the CLI host (src/cli_ws/ws_cli.cpp:967); the service lets the person change locks with kind lock_change (src/workspace/service.cpp:508-517). 'Whether or not the model honours them' now holds only for the in-app and MCP agents; X4's single CLI principal cannot show agent-proof locking. A fix is planned after the pin; the claim describes the pinned build.",
+     "action": "reasons[C07-R3].revised_text; revised_claim",
+     "answer_type": "c"
+    },
+    {
+     "finding": "RP-179 hci-04 (hci referee): Whether locks and stale refusals help or hinder musicians is untested; Cococo held the region tool constant in both arms.",
+     "response": "Already conceded and recorded: the reason claims state preservation at the checked grain, not user benefit; user-set locks are stated as unevaluated in music software, Ellis and Gibbs stays a C07-R1 contrary, and the verifier found Cococo and Cox et al. irrelevant to R3/R4 (not added).",
+     "action": "none (recorded)",
+     "answer_type": "c"
     }
    ]
   },
   {
    "id": "C07-R4",
    "text": "Because localized edits preserve unaffected material.",
-   "revised_text": "Because an accepted edit that is typed and region-scoped (bars of one track) or checked against a declared scope changes only its target and leaves the rest of the accepted score in place, whereas model-written rewrites leak changes into non-target material; in MidiGenesis this holds by construction for MGL region operations and, at commit, only for locked units, and locality does not make the new span fit the piece.",
+   "revised_text": "Because an accepted edit that is typed and region-scoped (bars of one track) or checked against a declared scope changes only its target and leaves the rest of the accepted score in place, whereas model-written rewrites leak changes into non-target material; in MidiGenesis this holds by construction only for MGL region operations: workspace edits are whole-score replacements, so at commit material outside a target is protected only where it is locked (tracks, notes, chords, section records, bar-range regions), and locality does not make the new span fit the piece.",
    "status": "new reason (replaces former R4, merged into R2 per red team RP-144); adapted from lit/C01.json displaced_reasons C01-R4 proposed_wording",
    "because_test": "Passes: 'accepted composition state is preserved under conflicting proposals because an accepted proposal changes only the region it declares' answers why accepted material outside a proposal survives even when the proposal is accepted, a case R1-R3 (refusal, atomicity, locks) do not cover. Caveat (review-round4-C07): in MidiGenesis this is a property of the MGL region operations; the workspace contract checks scope only through locks, so that part overlaps R3.",
    "links": [
@@ -1260,6 +1323,36 @@
      "review_status": "reviewed (review-round4-C07)",
      "merged_from": "redteam-RP-144",
      "target_reason": "C07-R4"
+    },
+    {
+     "work_key": "arxiv:2611.40161",
+     "title": "RevGuard: Transactional, Version-Bound Contracts for LLM Document Editing",
+     "authors": "Jinkun Chen; Xuemin Yu; Sijia Han; Vlado Keselj",
+     "year": 2026,
+     "venue": "arXiv preprint",
+     "version": "arXiv preprint",
+     "directness": "indirect",
+     "locator": "Table 3 p.5; Fig 3; Sec 5.7 family breakdown",
+     "finding": "In LaTeX repositories, version-bound scoped contracts committed 0 of the injected out-of-scope and preservation faults, while unguarded exact and content-bound patching committed 132 and 120; a Git three-way arm committed 123, none in the version-drift and same-file concurrency families.",
+     "bearing": "Supports the containment half of R4 by analogy (scope checks contain injected out-of-scope changes) but measures injected faults, not leakage rates of model-written rewrites; LaTeX, three small editor models, inconclusive preregistered decision (review-round15-systems: partial, not counted).",
+     "revision": "RP-179",
+     "redteam_note": "RP-179 systems-01",
+     "music_domain": false
+    },
+    {
+     "work_key": "arxiv:2607.24873",
+     "title": "MusiChat: Vibe Composing for Music Creation",
+     "authors": "Callie C. Liao; Duoduo Liao; Ellie L. Zhang",
+     "year": 2026,
+     "venue": "arXiv preprint",
+     "version": "arXiv v1 preprint",
+     "directness": "indirect",
+     "locator": "Sec 2; Sec 3.1 Table 1; Sec 3.2; p.6 (melody preservation against a regenerating baseline)",
+     "finding": "An LLM routes conversational edit requests to a deterministic symbolic engine that edits the current piece; feature edits were applied in 61 of 64 single-turn and 36 of 36 multi-turn cases, and melody preservation across turns was about 2-3 times that of a basic regenerating baseline.",
+     "bearing": "Context for the contrast between deterministic edits of the current state and regeneration; the edits are global feature changes, not region-scoped, preservation is shown only in a figure against one baseline, and there is no lock or stale check (review-round15-hci: partial).",
+     "revision": "RP-179",
+     "redteam_note": "RP-179 hci-10 (context; manuscript item by the lead)",
+     "music_domain": true
     }
    ],
    "note": "2026-12-03 (RP-065 reconcile): new reason. Edit locality was displaced from C01 (red team RP-138: does not bear on adherence) and proposed for C07; it replaces the former R4, which the RP-144 red team showed to be a corollary of R2. Code facts (read, not measured): MGL operations such as regenerate_phrase write only bars from..to of one track (src/mgl/transaction.cpp replaceRegion) and refuse locked tracks and sections; the workspace commit replaces the whole score and checks only locked material (src/workspace/service.cpp; X4 deviation 7), so an envelope-level agent edit to unlocked material outside its intent is not refused. 2026-12-03 (review-round4-C07): R4's evidence and contrary set come from the C01 searches and red team RP-138, not from a C07-specific search or blind red team.",
@@ -1289,6 +1382,10 @@
   {
    "work_key": "doi:10.1145/3359591.3359737",
    "how_it_compares": "Local-first software with CRDTs merges concurrent edits instead of refusing stale ones; MidiGenesis instead refuses stale revisions."
+  },
+  {
+   "work_key": "arxiv:2611.40161",
+   "how_it_compares": "RevGuard (Chen, Yu, Han, Keselj; arXiv preprint 2026): LLM edits to LaTeX repositories commit only under an immutable contract bound to a base version with write and preservation sets. In a descriptive 900-cell stress test with injected faults (authorization, preservation and concurrency families; the preregistered decision was inconclusive), managed contracts committed 0 faults (161/180 and 151/180 success), unguarded exact and content-bound patching 132 and 120, Git three-way merge 123 (53/180), and safe whole-file replacement 0 faults but 8/179 success (Table 3, Sec 5.7). The authors disclaim optimistic concurrency and least privilege as their novelty. Closest measured non-music comparison; whether MidiGenesis's whole-score commit shares the low completion of whole-file replacement is not measured (review-round15-systems: partial, not counted; RP-179 systems-01)."
   }
  ],
  "gaps": "No peer-reviewed study other than SeraEdit tests revision-checked edit contracts for AI-proposed music edits; SeraEdit was read as the author's R1 manuscript (Zenodo 10.5281/zenodo.23117392), not the SoftwareX version of record. Direct counted links after review-round4-C07: R1 1 (SeraEdit, constructed fingerprint mismatches only), R2 1 (SeraEdit, in memory), R3 0 (MOODS and SeraEdit partial: MOODS permissions are set by an archivist per instrument and role, not user locks; R3 rests by analogy on concurrency-control locks), R4 2 (SeraEdit leakage table, arXiv 2609.34994). SeraEdit (single author, one model alias, 20 synthetic scores) is the only direct link for R1 and R2 and one of two for R4. No music system has been observed detecting real concurrent staleness; X4 stale cases are whole older scores. The false-refusal rate of the whole-branch-head stale check and of track locks on disjoint proposals is unmeasured. No paper experiment crash-tests the commit or SQLite save path (developer conformance tests MG-563..MG-565 exist but are not counted); storage studies (Pillai, Rebello, Ramos) show the property cannot be assumed. No music study of persistent user-set locks (logged search, RP-064). The workspace commit checks scope only for locked units; unlocked material outside an envelope edit's intent is not checked. Semantic interference on item-level draft-branch merges is untested. Unverified leads not merged: Tang et al. 2024, CrashMonkey/ACE, Gao et al. 2018, Rollback Is Not Undo (INFOCOM 2026). Code alignment (2026-12-03, origin/main): the commit-time section lock compares the Section record (label, type, start, bars, energy, tension), not the notes in its bars (src/orchestration/state.cpp:363-368; include/midigenesis/core/score.h:67-76); its notes are protected only by a region lock over those bars (regionLockViolations, state.cpp:369) or by MGL replaceRegion, which refuses edits overlapping a locked section (src/mgl/transaction.cpp:93-103); an envelope-level proposal that changes notes inside a locked section passes the commit (read from code, not tested). Lock statements hold at these checked grains only.",
@@ -1344,7 +1441,12 @@
   "2026-12-04 RP-176 reread (lead, consistency with audit/reread-C07.json C07-R1 major defect): reasons[C07-R3] doi:10.1016/j.softx.2026.103158 locator was: 'R1 manuscript Sec 2.2 (target scope, protected scope and exclusions per patch); Sec 3 (event-by-event protected-content comparison); Sec 3.1 table (0/73 scores with non-target changes); Sec 3.2 and VALIDATOR_DETECTION_REPORT.md (protected_edit 20/20)'; now: 'R1 manuscript Sec 2.2 (target scope, protected scope and exclusions per patch); Sec 3 (event-by-event protected-content comparison); Sec 3.1 table (0/73 scores with non-target changes); Sec 3.2 (all 180 invalid patches rejected after one detector fix; the per-family protected_edit count is in an uncached report and was not read)'",
   "2026-12-04 RP-176 reread manuscript fix (audit/reread-C07.json, merged list): manuscript line 132 (doi:10.1016/j.softx.2026.103158, C07-R1) was: 'Its R1 manuscript reports all 180 constructed invalid patches rejected, 3 of 20 valid controls also rejected, and 34 of 110 live-model tasks wrongly refused.'; now: 'Its R1 manuscript reports all 180 constructed invalid patches rejected after one detector fix, 3 of 20 valid controls also rejected, and 34 of 110 live-model tasks wrongly refused.'",
   "2026-12-04 RP-176 reread manuscript fix (audit/reread-C07.json, merged list): manuscript line 975 (url:cs.purdue.edu/homes/bb/cs542-20spr/readings/cc/granularity-locks.pdf, C07-R3) was: 'Locks on hierarchical units, such as a track over its notes, keep other actors from modifying the locked unit, and lock granularity sets the trade-off between protection and permitted edits (Gray et al. 1976).'; now: 'Locks on hierarchical units, such as a track over its notes, keep other actors from modifying the locked unit, and lock granularity trades concurrency against locking overhead (Gray et al. 1976); by analogy, a coarser lock also refuses more permitted edits.'",
-  "2026-12-04 RP-176 reread manuscript fix (audit/reread-C07.json, merged list): manuscript line 1101 (doi:10.1016/j.softx.2026.103158, C07-R4) was: 'It also reports that, with one live model on development tasks, the full SeraEdit pipeline changed no non-target content but erroneously refused 34 of 110 tasks.'; now: 'It also reports that, with one live model on development tasks, none of the 73 scores the full SeraEdit pipeline produced had a measured non-target change, but the pipeline erroneously refused 34 of 110 executable tasks.'"
+  "2026-12-04 RP-176 reread manuscript fix (audit/reread-C07.json, merged list): manuscript line 1101 (doi:10.1016/j.softx.2026.103158, C07-R4) was: 'It also reports that, with one live model on development tasks, the full SeraEdit pipeline changed no non-target content but erroneously refused 34 of 110 tasks.'; now: 'It also reports that, with one live model on development tasks, none of the 73 scores the full SeraEdit pipeline produced had a measured non-target change, but the pipeline erroneously refused 34 of 110 executable tasks.'",
+  "2026-12-04 RP-179 hci-02, systems-01, systems-02: revised_claim was: 'Workspace-enforced edit contracts (a base-revision check, all-or-nothing commit, commit-time lock checks and typed region-scoped edits) can keep accepted composition state unchanged: they refuse proposals prepared before an intervening commit or touching locked units, a refused proposal leaves the committed song unchanged, and an accepted scoped edit leaves material outside its target in place. This holds only at the granularity checked. The shipped stale check compares the whole branch head, so it also refuses valid disjoint proposals (rate unmeasured); semantic interference can pass when draft branches are merged item by item; crash-time atomicity, persistent user-set locks and scope checks for unlocked material are not established; and protection costs completion (34 of 110 tasks wrongly refused in the closest music system). The mechanisms come by analogy from transaction, recovery and groupware research; direct music evidence is narrow: one single-author development study (SeraEdit; constructed faults, 20 synthetic scores, one model alias) and an LLM ABC-editing study (preservation measured offline), and, as context only, a 2002 cooperative score editor with role-based edit permissions (MOODS).'; now: 'Workspace-enforced edit contracts (a base-revision check, all-or-nothing commit and commit-time lock checks on locked tracks, notes, chords, section records and bar-range regions) can keep accepted composition state unchanged: they refuse proposals prepared before an intervening commit or touching locked units, and a refused proposal leaves the committed song unchanged. Region-scoped operations exist in the MGL plan language, where an accepted operation changes only its target bars; workspace edits are whole-score replacements, so at commit material outside a target is protected only where it is locked. Only the person may change locks, but the person is identified by host, not authenticated: the command line and GUI always act as the person, so locks bind the in-app and MCP agents, not a script or model driving the command line (a fix is planned after the pin). This holds only at the granularity checked. The shipped stale check compares the whole branch head, so it also refuses valid disjoint proposals (rate unmeasured); semantic interference can pass when draft branches are merged item by item; crash-time atomicity, persistent user-set locks and scope checks for unlocked material are not established; and protection costs completion (34 of 110 tasks wrongly refused in the closest music system). The mechanisms are standard and come from transaction, recovery and groupware research; RevGuard (preprint) applies them to LLM document edits and measures the protection/completion trade-off outside music, so the contribution here is their application to musical units. Direct music evidence is narrow: one single-author development study (SeraEdit; constructed faults, 20 synthetic scores, one model alias) and an LLM ABC-editing study (preservation measured offline), and, as context only, a 2002 cooperative score editor with role-based edit permissions (MOODS).'",
+  "2026-12-04 RP-179 systems-01: closest_work entry added for arxiv:2611.40161 (RevGuard)",
+  "2026-12-04 RP-179 systems-10: reasons[C07-R1].revised_text was: 'Because a commit-time check against the revision a proposal was based on refuses proposals prepared before an intervening commit, it detects staleness only for what it compares: the shipped check compares the whole branch head, so it also refuses a part written against a since-changed harmony on the same branch, but it refuses valid disjoint proposals too (rate unmeasured), and semantic dependencies across units are not checked when draft branches are merged.'; now: 'Because a commit-time check against the revision a proposal was based on refuses proposals prepared before an intervening commit, it detects staleness only for what it compares: the shipped check compares the whole branch head, so it also refuses a part written against a since-changed harmony on the same branch, but it refuses valid disjoint proposals too (rate unmeasured), and semantic dependencies across units are not checked when draft branches are merged. With paid model proposals, each refused valid proposal also discards billed inference; agent concurrency preprints show this direction (CoAgent: optimistic aborts cost 1.83 times serial tokens on workloads where an abort restarts the whole agent run), but MidiGenesis refuses one proposal and does not resend it, so that multiplier does not transfer and the MidiGenesis cost is unmeasured.'",
+  "2026-12-04 RP-179 systems-02: reasons[C07-R3].revised_text was: 'Because locks enforced by the workspace at commit time, whether or not the model honours them, refuse any proposal that changes a locked unit as the check defines it, locked material stays as accepted at that grain (for a locked section the commit compares the section record, not the notes in its bars; those notes are protected only by MGL region operations, which refuse edits overlapping a locked section, or by a region lock, so an envelope-level proposal that changes them is accepted); the grain of the lock (section, track, bar region, note or chord) sets how many valid proposals are also refused, that false-refusal rate is unmeasured, and user-set locks have not been evaluated in music software.'; now: 'Because locks enforced by the workspace at commit time refuse any proposal from an agent actor (in-app roles and MCP) that changes a locked unit as the check defines it, whether or not the model honours them, locked material stays as accepted at that grain (for a locked section the commit compares the section record, not the notes in its bars; those notes are protected only by MGL region operations, which refuse edits overlapping a locked section, or by a region lock, so an envelope-level proposal that changes them is accepted). Only the person may change locks, and the person is identified by host, not authenticated: the command line and GUI always act as the person, so a script or model driving the command line can clear a lock and change the unit in one lock_change commit recorded as the person's (a fix is planned after the pin). The grain of the lock (section, track, bar region, note or chord) sets how many valid proposals are also refused, that false-refusal rate is unmeasured, and user-set locks have not been evaluated in music software.'",
+  "2026-12-04 RP-179 hci-02: reasons[C07-R4].revised_text was: 'Because an accepted edit that is typed and region-scoped (bars of one track) or checked against a declared scope changes only its target and leaves the rest of the accepted score in place, whereas model-written rewrites leak changes into non-target material; in MidiGenesis this holds by construction for MGL region operations and, at commit, only for locked units, and locality does not make the new span fit the piece.'; now: 'Because an accepted edit that is typed and region-scoped (bars of one track) or checked against a declared scope changes only its target and leaves the rest of the accepted score in place, whereas model-written rewrites leak changes into non-target material; in MidiGenesis this holds by construction only for MGL region operations: workspace edits are whole-score replacements, so at commit material outside a target is protected only where it is locked (tracks, notes, chords, section records, bar-range regions), and locality does not make the new span fit the piece.'"
  ],
  "displaced_reasons": [
   {
@@ -1717,6 +1819,18 @@
    "response": "Accepted as is (reviewer: no change needed); these leads remain listed as unverified in gaps.",
    "action": "none",
    "answer_type": "c"
+  },
+  {
+   "finding": "RP-179 hci-02 (hci referee): C07's claim lists typed region-scoped edits among workspace-enforced contracts, but a workspace edit is a whole replacement score.",
+   "response": "Narrowed: the contracts are the base-revision check, all-or-nothing commit and commit-time lock checks on locked tracks, notes, chords, section records and bar-range regions (src/orchestration/state.cpp:333-370 at the pin); region-scoped operations exist only in the MGL plan language; workspace edits are whole-score replacements (src/workspace/commands.cpp:74-86), so outside material is protected at commit only where locked. C07-R4 says the same.",
+   "action": "revised_claim; reasons[C07-R4].revised_text",
+   "answer_type": "b"
+  },
+  {
+   "finding": "RP-179 systems-01 (systems referee): C07 omits RevGuard, which treats LLM edits as version-bound transactions and measures the protection/completion trade-off; the mechanisms are not novel.",
+   "response": "Verified as partial (review-round15-systems), so not counted: the faults are injected across authorization, preservation and concurrency families, not concurrency faults only, and the 8/179 whole-file figure suggests but does not show low completion for MidiGenesis. Added as closest measured non-music work and as context on R1 and R4; the claim now says the mechanisms are standard and the contribution is their application to musical units.",
+   "action": "revised_claim; closest_work; reasons[C07-R1].contrary; reasons[C07-R4].contrary",
+   "answer_type": "b"
   }
  ]
 }
