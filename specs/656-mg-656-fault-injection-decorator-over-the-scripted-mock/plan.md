@@ -162,7 +162,7 @@ skipped in the slot (lead override B6; the batch gate covers them).
 
 ## Known issues
 
-- None at plan time.
+- LOW (analyze C1): there is no runtime network probe in `core.r6_mock_provider`; network-freedom is structural (mg_core link closure check at configure time and `governance.qt_free_core`); the test checks the declared capabilities (`remote = false`, kind mock, no credential or consent).
 
 ## Complexity Tracking
 
