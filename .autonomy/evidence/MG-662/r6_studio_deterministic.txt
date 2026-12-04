@@ -1,0 +1,5 @@
+# cli.r6_studio_deterministic transcript (MG-662); clock 2026-01-01T00:00:00Z, seed 7, song reference_plan.json
+midigenesis_ws: 2 runs x 5 commands, stdout sha256 4bc0b50ec4a45f7593e673eb9ad717c299be7ea174eb34f458963ec4ed391c35, score.json sha256 6b2888852c24941873f990b52f65039a6484558b93f9eeb59ef6cce87a74be05, song.mid sha256 2271aa9fa4edee47dea5a2124a36e2f6e316644ce963af39aebd6657532efbac: identical
+midigenesis_studio_core: 2 runs x 5 commands, stdout sha256 4bc0b50ec4a45f7593e673eb9ad717c299be7ea174eb34f458963ec4ed391c35, score.json sha256 6b2888852c24941873f990b52f65039a6484558b93f9eeb59ef6cce87a74be05, song.mid sha256 2271aa9fa4edee47dea5a2124a36e2f6e316644ce963af39aebd6657532efbac: identical
+midigenesis_ws --project: 2 info runs identical
+invalid --clock/--seed: exit 2, nothing written (4 cases)
