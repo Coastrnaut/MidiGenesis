@@ -45,12 +45,12 @@
 ## Phase 6: Polish and cross-cutting
 
 - [x] T018 Update the `section.tension` description in src/mgl/coverage.cpp and regenerate docs/mgl/coverage-matrix.md (the model reference text in src/mgl/examples.cpp stays unchanged: prompt pins belong to the prompt-kit chore; plan.md Known issues)
-- [ ] T019 Run the full Release ctest; re-pin every pinned hash that moved because its plan declares TENSION or CADENCE, listing old and new hash in plan.md `Known issues` (FR-008)
-- [ ] T020 Test-count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_tension_realised|core\.r6_cadence_realised)"` gives Total Tests: 2
-- [ ] T021 Run the named tests in windows-msvc-release (core-release build and tests: skipped in the slot per lead override B6; the gate covers them)
-- [ ] T022 Write evidence under .autonomy/evidence/MG-673/<stamp>/ (README: command, exit code, log sha256, revision; `%USERPROFILE%` redaction)
-- [ ] T023 Checklist count: `grep -c "\- \[ \]" specs/673-mg-673-tension-and-cadence-realisation/checklists/*.md` prints 0 for each file
-- [ ] T024 Merge main, Release build, full Release ctest, final P9 report
+- [x] T019 Run the full Release ctest; re-pin every pinned hash that moved because its plan declares TENSION or CADENCE, listing old and new hash in plan.md `Known issues` (FR-008)
+- [x] T020 Test-count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_tension_realised|core\.r6_cadence_realised)"` gives Total Tests: 2
+- [x] T021 Run the named tests in windows-msvc-release (core-release build and tests: skipped in the slot per lead override B6; the gate covers them)
+- [x] T022 Write evidence under .autonomy/evidence/MG-673/<stamp>/ (README: command, exit code, log sha256, revision; `%USERPROFILE%` redaction)
+- [x] T023 Checklist count: `grep -c "\- \[ \]" specs/673-mg-673-tension-and-cadence-realisation/checklists/*.md` prints 0 for each file
+- [x] T024 Merge main, Release build, full Release ctest, final P9 report
 
 ## Dependencies
 
