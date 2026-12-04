@@ -62,15 +62,16 @@ A person or agent exports MIDI from any MidiGenesis path: `midigenesis_ws export
 
 **Why this priority**: note ends moved and keys approximated without a word contradict "no export silently drops" (MG-648) and the DAW compatibility guide (F3-04, major).
 
-**Independent Test**: `cli.r6_export_report_every_path` runs the five CLI paths on the RP-178 overlap fixture song (one same-pitch overlap, key D dorian) and compares their report lines with each other and with the lines the core report gives for that song; `unit.r6_mcp_export_report` calls `export.midi` and `song.export` on the same song and compares the returned report fields with the same lines.
+**Independent Test**: `cli.r6_export_report_every_path` runs the four song-taking CLI paths on the RP-178 overlap fixture song (one same-pitch overlap, one approximated key) and compares their report lines with each other, and compares `generate --out` with `midi-export` of the project it saves; `unit.r6_mcp_export_report` calls `export.midi` and `song.export` on the same song and compares the returned report fields with the same lines.
 
 **Acceptance Scenarios**:
 
-1. **Given** the RP-178 overlap fixture song, **When** it is exported with each CLI path, **Then** each prints on standard error the block `export_report: <file> items=2`, one `midi_rewritten: ...` line, one `midi_key_approximated: ...` line and the counts `export_drop: key_change=1` and `export_drop: same_pitch_overlap=1`, and the `midi_rewritten:`, `midi_key_approximated:` and `export_drop:` lines are identical across all paths.
-2. **Given** the same song, **When** `export.midi` or `song.export` is called, **Then** the result holds an `export_report` object whose `lines` equal the CLI lines (without the `export_report:` header), with `rewrites` 1 and `key_approximations` 1.
-3. **Given** a song with no same-pitch overlap and an exactly representable key, **When** it is exported with any path, **Then** no report line is printed, the MCP `export_report` has empty `lines` and zero counts, and the written MIDI bytes are identical to the bytes written before this feature.
-4. **Given** `midigenesis_ws export --json` of the fixture song, **When** it succeeds, **Then** the JSON result also carries the `export_report` object with the same lines.
-5. **Given** an export that fails (target exists, bad format), **When** it is refused, **Then** no report is printed and the exit codes are unchanged.
+1. **Given** the RP-178 overlap fixture song, **When** it is exported with `midigenesis mgl compile --out`, `midigenesis midi-export`, `midigenesis_ws export` and `midigenesis_ws album export`, **Then** each prints on standard error the block `export_report: <file> items=2`, one `midi_rewritten: ...` line, one `midi_key_approximated: ...` line and the counts `export_drop: key_change=1` and `export_drop: same_pitch_overlap=1`, and the `midi_rewritten:`, `midi_key_approximated:` and `export_drop:` lines are identical across all paths.
+2. **Given** a generated song with at least one rewrite and one key approximation, **When** `midigenesis generate --out FILE.mid --project FILE.mgproj` writes it, **Then** it prints a non-empty report on standard error whose lines equal those `midigenesis midi-export` prints for the saved project.
+3. **Given** the same fixture song (and the hand-made RP-178 overlap score), **When** `export.midi` or `song.export` is called, **Then** the result holds an `export_report` object whose `lines` equal the CLI lines (without the `export_report:` header), with `rewrites` 1 and `key_approximations` 1.
+4. **Given** a song with no same-pitch overlap and an exactly representable key, **When** it is exported with any path, **Then** no report line is printed, the MCP `export_report` has empty `lines` and zero counts, and the written MIDI bytes are identical to the bytes written before this feature.
+5. **Given** `midigenesis_ws export --json` of the fixture song, **When** it succeeds, **Then** the JSON result also carries the `export_report` object with the same lines.
+6. **Given** an export that fails (target exists, bad format), **When** it is refused, **Then** no report is printed and the exit codes are unchanged.
 
 ### Edge Cases
 
@@ -116,13 +117,13 @@ A person or agent exports MIDI from any MidiGenesis path: `midigenesis_ws export
 
 - **SC-001**: For a composed song with at least 4 sections, export and re-import keep 100% of section labels, start bars and bar counts (0 lost sections).
 - **SC-002**: For the hand-made key fixtures, 100% of key signatures in the file are either kept (song key or key change at the expected bar) or listed in the import report; 0 invented keys for the file without a key.
-- **SC-003**: 7 of 7 MIDI export paths (5 CLI, 2 MCP) report the fixture's 1 rewrite and 1 key approximation with identical lines; 0 silent paths.
+- **SC-003**: 6 of 6 MIDI export paths fed the fixture song (4 CLI, 2 MCP) report its 1 rewrite and 1 key approximation with identical lines, and `generate --out` reports the same lines as `midi-export` of its own saved song; 0 silent paths out of 7.
 - **SC-004**: For a song without overlaps and with a major key, 0 bytes differ from the export before this feature and 0 report lines are printed.
 - **SC-005**: The four named tests `core.r6_smf_import_markers`, `core.r6_smf_import_key_changes`, `cli.r6_export_report_every_path` and `unit.r6_mcp_export_report` pass in the Release suite, and the full Release suite stays green.
 
 ## Assumptions
 
-- The RP-178 overlap fixture song is a small song built by the tests (one track with notes 60 at ticks 0-480 and 240-720, key D dorian, one section), stored as a project file next to the tests; no copied music.
+- The RP-178 overlap fixture song for the CLI paths is an original 8-bar plan (key A lydian, one pad track) whose seed-1 realisation has exactly one same-pitch overlap and one key the signature cannot name; MGL itself refuses hand-written same-pitch overlaps, so the hand-made RP-178 overlap score (notes 60 at ticks 0-480 and 240-720, key D dorian) is used where a score can be built directly (core and MCP tests). `generate --out` makes its own song, so its report is compared with `midi-export` of the project it saves. No copied music.
 - Markers carry only section starts; section type, energy and tension are not stored in a MIDI file, so imported sections get the type derived from the label and default energy and tension.
 - The studio CLI snapshot output and the legacy `pipeline --out` / `preview --out` are outside the six named paths; they keep their current output (recorded in plan Known issues).
 - SMF export version 3 is the current export version; tests that pin bytes name it explicitly.
