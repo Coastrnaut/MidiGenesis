@@ -1,0 +1,21 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-8/build/windows-msvc
+    Start  28: core.melody_guards
+    Start 208: test_mcp_evolution
+    Start 207: test_mcp_evaluation
+    Start 715: oracle.multiobjective_ranking
+    Start 300: test_ranking
+    Start  31: core.r6_objective_conflict
+    Start  32: core.r6_chebyshev
+    Start  33: core.r6_unknown_policy
+1/8 Test  #31: core.r6_objective_conflict .......   Passed    0.03 sec
+2/8 Test  #33: core.r6_unknown_policy ...........   Passed    0.05 sec
+3/8 Test  #32: core.r6_chebyshev ................   Passed    0.06 sec
+4/8 Test #300: test_ranking .....................   Passed    0.29 sec
+5/8 Test #715: oracle.multiobjective_ranking ....   Passed    0.36 sec
+6/8 Test #207: test_mcp_evaluation ..............   Passed    0.59 sec
+7/8 Test #208: test_mcp_evolution ...............   Passed    2.02 sec
+8/8 Test  #28: core.melody_guards ...............   Passed    7.76 sec
+
+100% tests passed out of 8
+
+Total Test time (real) =   8.02 sec
