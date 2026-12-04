@@ -133,8 +133,9 @@ outside and far outside their ranges and checks deviation, penalty, severity and
 - **FR-003**: A band MUST be accepted only when its source key is in the frozen reference list, its measure name has a
   mapping row, that row marks the definition as matching, its citation (source key, quote, locator) is complete, its
   range is valid and it is the only band for its style and metric; otherwise it MUST be refused with exactly one of
-  `style_band.source_not_listed`, `style_band.unmapped_measure`, `style_band.measure_mismatch`,
-  `style_band.missing_citation`, `style_band.bad_range`, `style_band.duplicate` (checked in that order).
+  `style_band.missing_citation`, `style_band.source_not_listed`, `style_band.unmapped_measure`,
+  `style_band.measure_mismatch`, `style_band.bad_range`, `style_band.duplicate` (checked in that order; the first
+  failing check names the refusal).
 - **FR-004**: The built-in band set MUST equal the accepted bands of the frozen band file, and the governance check
   `governance.r6_style_band_sources` MUST verify every band's numbers against the numbers quoted in its source entry
   of the paper's literature records and every listed source against those records.

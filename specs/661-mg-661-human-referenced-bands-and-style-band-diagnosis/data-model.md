@@ -11,7 +11,7 @@ Key: (source_key, measure, metric_id).
 ## StyleBand (`bands[]`)
 style, metric_id, low, high (normalized 0..1, low <= high), source_key, measure, quoted_low, quoted_high (strings as in
 quote), scale (1 or 100), locator, quote. Unique per (style, metric_id).
-Validation order: source listed -> mapping row -> definition_match -> citation complete -> range valid -> unique.
+Validation order: citation complete -> source listed -> mapping row -> definition_match -> range valid -> unique.
 
 ## StyleBandRefusal
 band (as given), code (`style_band.source_not_listed` | `.unmapped_measure` | `.measure_mismatch` |
