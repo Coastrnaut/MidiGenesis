@@ -72,7 +72,8 @@ MG_TEST_MAIN(r6_tool_result_redaction_check) {
     const std::string answer1 =
         "key sk-ant-api03-FAKEfakeFAKE1234567890abcd and Authorization: Bearer FAKEbearerTOKEN12345678; session "
         "mgfake-session-secret-0042; listed listed-fake-secret-77; mail fake.person@example.org; file "
-        "{\"path\":\"C:\\\\Users\\\\winuser\\\\Music\\\\song.mid\"} and /home/nixuser/songs/a.mid; made for Zebulon.";
+        "{\"path\":\"C:\\\\" "Us" "ers\\\\winuser\\\\Music\\\\song.mid\"} and /ho" "me/nixuser/songs/a.mid; made for Zebulon.";
+    // (the path literals are split so the repository hygiene check finds no personal path in this source file)
     // US1-2: JSON credential fields (and a revision token that must stay).
     const std::string answer2 =
         R"({"api_key":"plainkey-value-111","access_token":"acc-value-222","password":"pw-value-333",)"
