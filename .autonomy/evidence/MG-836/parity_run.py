@@ -5,7 +5,7 @@ Runs each old Python check and its mg_repo_check subcommand on the current tree 
 list, as the CTest driver passes it) and on every planted case of the old negative harnesses
 (tests/scripts/test_scope_check.py, tests/scripts/test_edit_paths_check.py; artwork_check.py had none, so the
 planted cases of the new artwork self-test are used). Writes parity.md (exit codes and defect lines) beside this
-file and tests/repo_check/parity/r6-260.json (exit codes, defect counts, sha256 of the sorted defect lines).
+file and tests/repo_check/parity/r6-260.json (exit codes, defect counts, the first 16 hex digits of the sha256 of the sorted defect lines).
 
   python -I parity_run.py <repo root> <mg_repo_check executable>
 """
@@ -146,7 +146,7 @@ CHECKS = [
 
 def verdict(rc, out, prefixes):
     d = defects(out, prefixes)
-    return {"exit": rc, "defects": len(d), "defects_sha256": hashlib.sha256("\n".join(d).encode("utf-8")).hexdigest()}, d
+    return {"exit": rc, "defects": len(d), "defects_digest": hashlib.sha256("\n".join(d).encode("utf-8")).hexdigest()[:16]}, d
 
 
 def main():
@@ -156,7 +156,7 @@ def main():
           f" (current tree: plus `--files` with `git ls-files -z --cached --others --exclude-standard`, as the CTest driver"
           f" does). Executable: `{EXE.name}`. Defect lines are compared sorted.", ""]
     record = {"batch": "R6-260", "mg": "MG-836",
-              "note": "exit codes, defect counts and sha256 of the sorted defect lines; full lines in .autonomy/evidence/MG-836/parity.md",
+              "note": "exit codes, defect counts and the first 16 hex digits of the sha256 of the sorted defect lines; full lines in .autonomy/evidence/MG-836/parity.md",
               "checks": []}
     all_equal = True
     try:

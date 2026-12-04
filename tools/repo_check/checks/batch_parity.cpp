@@ -33,7 +33,7 @@ int lineOf(const std::string& text, const std::string& needle) {
 
 bool sameVerdict(const mg::Json& a, const mg::Json& b) {
     return a.isObject() && b.isObject() && a["exit"].isInt() && a["exit"] == b["exit"] && a["defects"] == b["defects"] &&
-           a["defects_sha256"].isString() && a["defects_sha256"] == b["defects_sha256"];
+           a["defects_digest"].isString() && a["defects_digest"] == b["defects_digest"];
 }
 
 int run(const Context& ctx) {
@@ -139,8 +139,8 @@ int run(const Context& ctx) {
 
 const char* kRecord = R"({"batch": "R0-001", "mg": "MG-000", "checks": [
  {"check": "demo", "tests": ["governance.demo", "governance.demo_negative"], "replaces": ["scripts/demo_check.py"],
-  "cases": [{"case": "current-tree", "old": {"exit": 0, "defects": 0, "defects_sha256": "e3b0"},
-                                     "new": {"exit": 0, "defects": 0, "defects_sha256": "e3b0"}}]},
+  "cases": [{"case": "current-tree", "old": {"exit": 0, "defects": 0, "defects_digest": "e3b0c44298fc1c14"},
+                                     "new": {"exit": 0, "defects": 0, "defects_digest": "e3b0c44298fc1c14"}}]},
  {"check": "self-test", "tests": ["governance.helpers"], "replaces": [], "cases": []}]}
 )";
 

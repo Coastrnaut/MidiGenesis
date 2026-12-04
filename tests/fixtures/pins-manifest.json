@@ -137,7 +137,6 @@
       "class": "input",
       "why": "provenance: published SHA-256 of the vendored MusicXML XSD files"
     },
-    {"glob": "tests/repo_check/parity/*.json", "class": "input", "why": "MG-836 parity records of the mg_repo_check porting batches: sha256 of the recorded defect lines of the old and the new check (provenance compared for equality by governance.r6_repo_check_batch_parity, not an output pin)"},
     {
       "glob": "tests/fixtures/perf/baseline_*.json",
       "class": "input",

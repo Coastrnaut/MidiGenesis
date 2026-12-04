@@ -1,5 +1,10 @@
 # MG-836 (R6-260) parity record
 
+Run on branch feat/mg-836-repo-check-skeleton after the switch commit 966f2f7d, with the three old Python checks put back
+temporarily from main 3f9fc896 (`git show 3f9fc896:scripts/<file>`) and removed again after the run; the first run (before
+the switch, same verdicts) recorded full sha256 values, replaced by 16-hex digests so parity records need no pin-manifest
+entry.
+
 Old: the Python check (`python -I scripts/<file> [--root DIR]`). New: `mg_repo_check <subcommand> --root DIR` (current tree: plus `--files` with `git ls-files -z --cached --others --exclude-standard`, as the CTest driver does). Executable: `mg_repo_check.exe`. Defect lines are compared sorted.
 
 ## active-scope (replaces scripts/scope_check.py)
@@ -24,8 +29,8 @@ Old defect lines:
 New defect lines:
 ```text
 ```
-Old last line: `active scope clean (3869 files scanned; 3 allowlisted with justification)`  
-New last line: `active scope clean (3869 files scanned; 3 allowlisted with justification)`
+Old last line: `active scope clean (3868 files scanned; 3 allowlisted with justification)`  
+New last line: `active scope clean (3868 files scanned; 3 allowlisted with justification)`
 
 ### active-scope / clean_tree_passes
 
