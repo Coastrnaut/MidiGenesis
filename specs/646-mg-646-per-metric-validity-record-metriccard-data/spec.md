@@ -120,6 +120,12 @@ from the registry it misstates what was validated.
 - **FR-012**: The existing metric catalog completeness check (`core.metric_catalog_target`) MUST count a missing or
   incomplete card as a field gap, so the catalog target cannot pass while a card is missing; the MG-287 metric validity
   harness stays unchanged.
+- **FR-013**: Evidence MUST be written under `.autonomy/evidence/MG-646/`: for each named test the command, exit code,
+  log sha256 and revision, plus the red-phase logs; the generated table is the feature's evidence file. Evidence
+  contains no credentials, keys or personal paths.
+- **FR-014**: The feature MUST add no new product exit code, diagnostic code or result verdict (the R6-061 exit-code
+  table is unchanged); the two tests report defects with a nonzero exit and one line naming the metric id or the first
+  differing table line.
 - **FR-010**: Metric values, ids, order, the frozen baseline snapshot and every existing registry field MUST stay
   unchanged; the card is additive.
 - **FR-011**: The card data MUST live in the Qt-free core (mg_core), add no network access and need no provider; the
@@ -140,8 +146,9 @@ from the registry it misstates what was validated.
 - **SC-001**: 100% of registered metrics (118 at the time of writing) have a complete card.
 - **SC-002**: Exactly 5 metrics are `checked`, each citing the X6 check; 0 metrics carry `checked` or `literature-only`
   without a cited docs/lab/paper check; all others are `unchecked`.
-- **SC-003**: The committed validity table equals the table rendered from the registry export byte for byte (LF line
-  endings), and its row count equals the registry count.
+- **SC-003**: The committed validity table equals the table rendered from the registry export
+  (docs/metrics/metric-registry.json, itself kept equal to the registry by `core.metric_baseline`) byte for byte after
+  line endings are normalised to LF, and its row count equals the registry count.
 - **SC-004**: Both named tests pass in the Release suite, and each negative self-check detects its planted defect (100%).
 - **SC-005**: The frozen baseline snapshot and all existing metric tests stay green (no metric value changes).
 
