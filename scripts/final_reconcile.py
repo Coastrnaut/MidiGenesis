@@ -325,6 +325,8 @@ class Reconciler:
             # order; the round6 block itself never changes.
             ids = {f.get("id") for f in d["features"] if isinstance(f, dict)}
             amended = [a for a in ROUND6_AMENDMENTS if a in ids]
+            if any(isinstance(x, dict) and x.get("name") == "rp178" for x in d.get("round6_amendments") or []):
+                amended = list(ROUND6_AMENDMENTS)  # declared: every amendment id is in scope
             if amended:
                 self.last += len(amended)
                 self.expected = [f"MG-{i:03d}" for i in range(1, self.last + 1)]
