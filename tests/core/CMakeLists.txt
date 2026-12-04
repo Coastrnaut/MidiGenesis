@@ -217,3 +217,18 @@ set_tests_properties(core.prompt_tempo PROPERTIES PASS_REGULAR_EXPRESSION "promp
 mg_test_program(mg_core_tests melody_guard_sweep tools/melody_guard_sweep.cpp)
 target_link_libraries(melody_guard_sweep PRIVATE mg_core)
 mg_apply_flags(melody_guard_sweep)
+
+# MG-673 (R6-013): TENSION realised as a curve in density, register and dynamics on planted R6-004 songs (Spearman >= 0.7
+# per song and seed), engines get a position-in-form cue, declared-not-realised fields are flagged; Qt-free, every preset.
+mg_test_program(mg_core_tests r6_tension_realised_check core_standalone/r6_tension_realised_check.cpp)
+target_link_libraries(r6_tension_realised_check PRIVATE mg_core)
+mg_apply_flags(r6_tension_realised_check)
+add_test(NAME core.r6_tension_realised COMMAND mg_core_tests r6_tension_realised_check "${MG_FIXTURE_DIR}")
+set_tests_properties(core.r6_tension_realised PROPERTIES PASS_REGULAR_EXPRESSION "r6_tension_realised_check: OK")
+# MG-673 (R6-013): CADENCE targets met at every declared phrase and section end (4 types, 4 keys, 3 lead engines, 5 seeds);
+# unrealisable cadence points flagged; Qt-free, every preset.
+mg_test_program(mg_core_tests r6_cadence_realised_check core_standalone/r6_cadence_realised_check.cpp)
+target_link_libraries(r6_cadence_realised_check PRIVATE mg_core)
+mg_apply_flags(r6_cadence_realised_check)
+add_test(NAME core.r6_cadence_realised COMMAND mg_core_tests r6_cadence_realised_check)
+set_tests_properties(core.r6_cadence_realised PROPERTIES PASS_REGULAR_EXPRESSION "r6_cadence_realised_check: OK")

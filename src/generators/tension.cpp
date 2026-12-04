@@ -83,3 +83,7 @@ void applyTension(std::vector<Note>& notes, double tension, TrackRole role, cons
 }
 
 }  // namespace mg::gen
+
+namespace mg::gen {
+void applyTensionShape(std::vector<Note>&, double, TrackRole, const Context&, int, int, RandomStream) {}  // MG-673 stub (red phase)
+}  // namespace mg::gen

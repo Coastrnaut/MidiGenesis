@@ -412,3 +412,9 @@ std::vector<Diagnostic> directiveNoEffectDiagnostics(const Document& doc, const 
 }
 
 }  // namespace mg::mgl
+
+namespace mg::mgl {
+std::vector<int> cadenceTargets(const CadencePoint& cp) { return {cp.root}; }  // MG-673 stub (red phase)
+CadenceCheck cadenceMet(const std::vector<Note>&, const CadencePoint&, TrackRole, Tick) { return CadenceCheck::Met; }
+std::vector<Diagnostic> tensionRealisationDiagnostics(const Document&, const Arrangement&) { return {}; }
+}  // namespace mg::mgl
