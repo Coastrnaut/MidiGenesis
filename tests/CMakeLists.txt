@@ -1402,6 +1402,11 @@ if(Python3_FOUND)
     set_tests_properties(governance.release_readiness_negative PROPERTIES TIMEOUT 600)
     add_test(NAME governance.release_readiness COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/release_readiness.py" verify)
     set_tests_properties(governance.release_readiness PROPERTIES PASS_REGULAR_EXPRESSION "release readiness integrity: OK[\r\n]+release readiness: (go|pending|no-go). release: HOLD \\(OD-4\\)" TIMEOUT 300)
+    # RP-173 integrity (MG-643 FR-010, MG-619 FR-016): final_reconcile, release_readiness and the Round 5 handoff and
+    # migration checks run under a guard that refuses sockets, ref-writing git commands and writes outside temp; tags
+    # and the ledger byte-identical afterwards; the plan lint sources use no file or network API.
+    add_test(NAME governance.reconcile_no_side_effects COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_reconcile_no_side_effects.py")
+    set_tests_properties(governance.reconcile_no_side_effects PROPERTIES PASS_REGULAR_EXPRESSION "reconcile no side effects: OK" TIMEOUT 600)
     # MG-581: Round 3 handoff (open work and owner actions complete against the live ledger, limitations cite evidence,
     # checkpoint current)
     add_test(NAME governance.handoff COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/handoff_check.py")
