@@ -48,10 +48,10 @@ acceptance scenario has a check in the named test that fails before the implemen
 ## Phase 6: Polish & Cross-Cutting
 
 - [X] T014 Merge main (`git merge main`, resolved and committed at once) before the final run
-- [ ] T015 Test-count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_tool_result_redaction|core\.r6_loopback_bind_check)"` prints `Total Tests: 2`
-- [ ] T016 Release build (below-normal, -j 8) and the named tests; then the FULL Release ctest (`ctest --preset windows-msvc-release -j 8`), rerunning load-related timeouts alone; core-release build/tests skipped in the slot (B6, gate covers)
-- [ ] T017 Write evidence under .autonomy/evidence/MG-660/<UTC>/ (commands, exit codes, log sha256, revision) in evidence.md
-- [ ] T018 Confirm `grep -c "\- \[ \]" specs/660-mg-660-tool-result-redaction-and-loopback-bind-check/checklists/*.md` prints 0 for every file; `git diff main --stat -- src/cli src/mcp src/studio*` is empty (FR-012: no exit code, CLI command or MCP tool added); slot clean; P9 report
+- [X] T015 Test-count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_tool_result_redaction|core\.r6_loopback_bind_check)"` prints `Total Tests: 2`
+- [X] T016 Release build (below-normal, -j 8) and the named tests; then the FULL Release ctest (`ctest --preset windows-msvc-release -j 8`), rerunning load-related timeouts alone; core-release build/tests skipped in the slot (B6, gate covers)
+- [X] T017 Write evidence under .autonomy/evidence/MG-660/<UTC>/ (commands, exit codes, log sha256, revision) in evidence.md
+- [X] T018 Confirm `grep -c "\- \[ \]" specs/660-mg-660-tool-result-redaction-and-loopback-bind-check/checklists/*.md` prints 0 for every file; `git diff main --stat -- src/cli src/mcp src/studio*` is empty (FR-012: no exit code, CLI command or MCP tool added); slot clean; P9 report
 
 ## Dependencies & Execution Order
 
