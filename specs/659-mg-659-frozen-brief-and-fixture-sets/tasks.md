@@ -62,9 +62,9 @@ the self-test is written before the fixture or rule it guards and fails until th
 - [X] T022 Run `python -I tests/r6/fixture_manifest/check_fixture_manifest.py --all`; fix until `fixture manifest: OK`
 - [X] T023 `git merge main` (commit at once), then `cmake --preset windows-msvc` (configure only)
 - [X] T024 Test-count check: `ctest --preset windows-msvc-release -N -R "^(governance\.r6_fixture_manifest)"` reports Total Tests: 1
-- [ ] T025 Run `R6RX='^^(governance\.r6_fixture_manifest)'` ctest in windows-msvc-release and `ctest --preset windows-msvc-release -R "^(governance|docs)\." -j 8`; core-release skipped (research-only, B6)
-- [ ] T026 Write evidence .autonomy/evidence/MG-659/ (commands, exit codes, log sha256, revision) and check `grep -c "\- \[ \]" specs/659-mg-659-frozen-brief-and-fixture-sets/checklists/*.md` prints 0 per file
-- [ ] T027 Final report (P9) to the lead
+- [X] T025 Run `R6RX='^^(governance\.r6_fixture_manifest)'` ctest in windows-msvc-release and `ctest --preset windows-msvc-release -R "^(governance|docs)\." -j 8`; core-release skipped (research-only, B6)
+- [X] T026 Write evidence .autonomy/evidence/MG-659/ (commands, exit codes, log sha256, revision) and check `grep -c "\- \[ \]" specs/659-mg-659-frozen-brief-and-fixture-sets/checklists/*.md` prints 0 per file
+- [X] T027 Final report (P9) to the lead
 
 ## Dependencies
 
