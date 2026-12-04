@@ -64,4 +64,4 @@ MVP = US1 (blind opposing case); US2 and US3 complete the deliverable for RP-129
 ## Phase 7: Convergence
 
 - [X] T016 Record the Phase-2 inputs actually read (incl. lit/review-round2-C10-C11-C12-C14.json C12 entries) in docs/lab/paper/lit/redteam-C12.json per FR-007 (partial)
-- [ ] T017 Resolve OpenAlex identity for the 14 included works once the shared key's daily budget resets, and fill `openalex` in docs/lab/paper/lit/redteam-C12.json per FR-005 (partial; blocked by external rate limit, not by this feature)
+- [X] T017 Resolve OpenAlex identity for the 14 included works once the shared key's daily budget resets, and fill `openalex` in docs/lab/paper/lit/redteam-C12.json per FR-005 (done 2026-12-03: 14/14 resolved by DOI lookup with the authenticated key, title exact, no mismatch; calls logged in search-log-redteam-C12.jsonl)

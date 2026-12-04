@@ -81,3 +81,7 @@ MVP = US1 (verified merges); then the note (US2); logging and polish close the f
 - [X] T036 Correct the Grotschla et al. 2025 contrary finding ('correlated ... in the expected direction', VGGish/EnCodec about -0.3 to -0.5, not significant with 12 systems), context (7,800 + 7,800 split), entailment and bearing after reading Fig. 5 on the rendered page per review-round5-C13 issue 4 (contradicts)
 - [X] T037 Rewrite the Lehmkuhl/Grotschla clause of C13-R1.argument_note (narrow margin, one swap each; correlated in the expected direction, strongly only for music-trained CLAP) and raise argument_note_revision to 7 per review-round5-C13 issue 5 (partial)
 - [X] T038 Annotate RT1-03 and RT1-05 responses as superseded by review-round4-C13 (see RT1-14), keeping the old text, per review-round5-C13 issue 10 (partial)
+
+## Phase 12: Convergence (RP-150 T014 OpenAlex rerun)
+
+- [X] T039 Record the OpenAlex single-work identity (bearer key, 2026-12-04) for the R1 red-team merges first checked on DataCite/Crossref only (Lehmkuhl W4416159176, Grotschla W4408345698, MuQ-Eval W7140290433, Gui W4392902957), add OpenAlex IDs to the Lerch et al. (W4414437029) and Yang and Lerch (W2898827701) links, record cache_file/source_url for links that had only cache_sha256 (hash recomputed), and log the lookups in lit/search-log-C13.jsonl per FR-005 identity rule and redteam-C13 openalex_rerun_t014 (partial)

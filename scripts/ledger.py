@@ -55,7 +55,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 import os
 LEDGER = Path(os.environ.get("MG_LEDGER_PATH", ROOT / ".autonomy" / "ledger.json"))
-SPEC = ROOT / "docs" / "lab" / "engineering" / "autocreator.md"  # moved from the repository root (docs cleanup 2026-12-03)
+# MG_PLAN_PATH (like MG_LEDGER_PATH) points the active plan at a temporary copy, e.g. the Round 6 bootstrap dry run
+# (scripts/round6_bootstrap.py); unset in every normal run.
+SPEC = Path(os.environ.get("MG_PLAN_PATH", ROOT / "docs" / "lab" / "engineering" / "autocreator.md"))  # moved from the repository root (docs cleanup 2026-12-03)
 LEGACY_SPEC = ROOT / "docs" / "lab" / "engineering" / "rounds" / "archive" / "autocreator-round1.md"
 ROUND2_SPEC = ROOT / "docs" / "lab" / "engineering" / "rounds" / "archive" / "autocreator-round2.md"
 ROUND3_SPEC = ROOT / "docs" / "lab" / "engineering" / "rounds" / "archive" / "autocreator-round3.md"  # MG-582: Round 3 plan archived at Round 4 start

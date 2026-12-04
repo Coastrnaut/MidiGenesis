@@ -47,7 +47,7 @@ Scratch: `C:/Users/rpanc/AppData/Local/Temp/claude/86cb68cd55a1d0bc/11a82ecd-8da
 
 ## Follow-up (open until OpenAlex budget resets)
 
-- [ ] T016 After the OpenAlex daily budget resets (midnight UTC), rerun the 36 preregistered queries on OpenAlex (bearer key header only, per-page 10, pages 1-2), append calls to docs/lab/paper/lit/search-log-redteam-C18.jsonl with source `openalex`, screen new hits into docs/lab/paper/lit/screening-redteam-C18.csv, resolve OpenAlex ids for included works in docs/lab/paper/lit/redteam-C18.json, and report any base-rate change
+- [X] T016 After the OpenAlex daily budget resets (midnight UTC), rerun the 36 preregistered queries on OpenAlex (bearer key header only, per-page 10, pages 1-2), append calls to docs/lab/paper/lit/search-log-redteam-C18.jsonl with source `openalex`, screen new hits into docs/lab/paper/lit/screening-redteam-C18.csv, resolve OpenAlex ids for included works in docs/lab/paper/lit/redteam-C18.json, and report any base-rate change (done 2026-12-03: 72 calls, no 429; 606 new rows; base_rate replaced, old kept as base_rate_crossref_datacite; 4 new included works; node C18 updated)
 
 ## Dependencies
 

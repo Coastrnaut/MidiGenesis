@@ -10,3 +10,6 @@
   failed recorded cells (Claude 2, Qwen 44 of 118 LLM cells). Parser-only P-text missed 10/30 stated keys (fell back
   to D minor on hyphenated accidentals and some bare tonics) and the tempo hint by design.
 - Checklists: requirements 16/16, research-quality 26/26.
+- Independent verification (2026-12-03): sound with fixes. All ten requested fixes applied to x8_analyze.py and the
+  regenerated x8-results.md/json (x8-plan.md untouched, frozen). Two consecutive reruns are byte-identical. Numbers for
+  measures 1-4 are unchanged; measure 5 now reports b/c counts with one exploratory key p per LLM arm (PP, seed 2026).

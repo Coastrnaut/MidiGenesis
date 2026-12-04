@@ -807,6 +807,7 @@ arxiv:2610.34477,Finite-Sample Sensitivity of Kernel Metrics for Generative Eval
 arxiv:2606.20536,The FID Lottery: Quantifying Hidden Randomness in Generative-Model Evaluation,2026,full_text,include,"red team RP-150 R4: Abstract, Sec. 1, Sec. 4 read; bounding contrary (images)",C13-R4,screening-C13.csv
 arxiv:2311.01616,Adapting Frechet Audio Distance for Generative Music Evaluation,2024,full_text,include,"red team RP-150 R4: Sec. 3.3, Fig. 1 read; link (sample-size bias)",C13-R4,screening-C13.csv
 arxiv:2606.20536,The FID Lottery: Quantifying Hidden Randomness in Generative-Model Evaluation,2026,full_text,include,"review-round4-C13: moved from bounding contrary to R4 link (supports, indirect); Sec. 4.1, 4.4 read",C13-R4,screening-C13.csv
+arxiv:2402.04229,MusicRL: Aligning Music Generation to Human Preferences,2024,full_text,include,"RP-088 / red team RP-150 T014 (OpenAlex rerun): Sec. 4.2, 4.4, 5.1, 5.2, App. B read; contrary, direct audio, mixed",C13-R3,screening-C13.csv
 doi:10.5281/zenodo.849964,Melody Harmonization in Evolutionary Music Using Multiobjective GAs,2011,full_text,include,Conflicting simplicity/dissonance; Pareto set,C14-R1;C14-R2,screening-C14.csv
 arxiv:2407.01502,AI Agents That Matter,2024,full_text,include,Accuracy-cost Pareto frontier,C14-R1;C14-R2,screening-C14.csv
 arxiv:2405.01480,Common pitfalls ... multiobjective optimization in ML,2024,full_text,include,Weighted sum misses non-convex front; contrary on non-conflict and scaling,C14-R2,screening-C14.csv

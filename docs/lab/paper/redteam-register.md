@@ -165,7 +165,7 @@ Per claim: contrary entries (claim_contrary, reasons[].contrary, displaced_reaso
 - Red-team answers (47 items): a 3, b 17, c 26, d 1; no answer_type 0
 - Review-response answers (24 items): a 1, b 9, c 14, d 0; no answer_type 0
 - Claim-level CL- items (0): a 0, b 0, c 0, d 0; no answer_type 0
-- wording_log entries: 103
+- wording_log entries: 109
 
 | Level | Scope | Work | Stance | review_status | Reviewed by |
 |---|---|---|---|---|---|
@@ -280,36 +280,40 @@ Per claim: contrary entries (claim_contrary, reasons[].contrary, displaced_reaso
 
 ## C08
 
-- Contrary entries: 22 (claim 0, reason 22, displaced 0); named in a review file: 16; removed_contrary: 0
-- Red-team answers (45 items): a 1, b 22, c 20, d 2; no answer_type 0
+- Contrary entries: 23 (claim 0, reason 23, displaced 0); named in a review file: 17; removed_contrary: 0
+- Red-team answers (46 items): a 1, b 22, c 20, d 2; no answer_type 1
 - Review-response answers (8 items): a 0, b 5, c 3, d 0; no answer_type 0
 - Claim-level CL- items (3): a 0, b 2, c 1, d 0; no answer_type 0
-- wording_log entries: 32
+- wording_log entries: 34
 
 | Level | Scope | Work | Stance | review_status | Reviewed by |
 |---|---|---|---|---|---|
 | reason | C08-R1 | Extracting Ground Truth Information from MIDI Files: A MIDIfesto (url:colinraffel.com/publications/ismir2016extracting.pdf) | - | - | none |
-| reason | C08-R1 | PianoCoRe: Combined and Refined Piano MIDI Dataset (doi:10.5334/tismir.333) | - | awaiting re-review | review-round4-C08.json, review-round5-C08.json |
-| reason | C08-R1 | MusPyExpress: Extending MusPy with Enhanced Expression Text Support (doi:10.48550/arxiv.2608.21678) | - | awaiting re-review | review-round4-C08.json, review-round5-C08.json |
-| reason | C08-R1 | PDMX: A Large-Scale Public Domain MusicXML Dataset for Symbolic Music Processing (doi:10.1109/icassp49660.2025.10890217) | - | awaiting re-review | review-round4-C08.json, review-round5-C08.json |
-| reason | C08-R1 | A Dual Evaluation for Music Transcription (doi:10.48550/arxiv.2608.04511) | - | awaiting re-review | review-round4-C08.json |
-| reason | C08-R1 | End-to-End Piano Performance-MIDI to Score Conversion with Transformers (doi:10.48550/arxiv.2410.00210) | - | awaiting re-review | review-round4-C08.json, review-round5-C08.json |
+| reason | C08-R1 | PianoCoRe: Combined and Refined Piano MIDI Dataset (doi:10.5334/tismir.333) | - | reviewed (review-round7-C08: round4 fixes (208 MuseScore score files vs 94 human | review-round4-C08.json, review-round5-C08.json, review-round7-C08.json |
+| reason | C08-R1 | MusPyExpress: Extending MusPy with Enhanced Expression Text Support (doi:10.48550/arxiv.2608.21678) | - | reviewed (review-round7-C08: round4 reframing (statement, not a measured rate; M | review-round4-C08.json, review-round5-C08.json, review-round7-C08.json |
+| reason | C08-R1 | PDMX: A Large-Scale Public Domain MusicXML Dataset for Symbolic Music Processing (doi:10.1109/icassp49660.2025.10890217) | - | reviewed (review-round7-C08: round4 fix (displaced into annotations, not deleted | review-round4-C08.json, review-round5-C08.json, review-round7-C08.json |
+| reason | C08-R1 | A Dual Evaluation for Music Transcription (doi:10.48550/arxiv.2608.04511) | - | reviewed (review-round7-C08: round 4 found it accurate with no fix; re-read: 24  | review-round4-C08.json, review-round7-C08.json |
+| reason | C08-R1 | End-to-End Piano Performance-MIDI to Score Conversion with Transformers (doi:10.48550/arxiv.2410.00210) | - | reviewed (review-round7-C08: round4 limitations fix (Table 3 use, not Table 5) a | review-round4-C08.json, review-round5-C08.json, review-round7-C08.json |
 | reason | C08-R2 | Pop Music Transformer: Beat-based Modeling and Generation of Expressive Pop Piano Composit (doi:10.1145/3394171.3413671) | - | - | none |
 | reason | C08-R2 | Extracting Ground Truth Information from MIDI Files: A MIDIfesto (url:colinraffel.com/publications/ismir2016extracting.pdf) | - | - | none |
-| reason | C08-R2 | End-to-End Piano Performance-MIDI to Score Conversion with Transformers (doi:10.48550/arxiv.2410.00210) | - | awaiting re-review | review-round4-C08.json, review-round5-C08.json |
-| reason | C08-R2 | PianoCoRe: Combined and Refined Piano MIDI Dataset (doi:10.5334/tismir.333) | - | awaiting re-review | review-round4-C08.json |
+| reason | C08-R2 | End-to-End Piano Performance-MIDI to Score Conversion with Transformers (doi:10.48550/arxiv.2410.00210) | - | reviewed (review-round7-C08: round4 fix (Table 5 misreading corrected; bearing t | review-round4-C08.json, review-round5-C08.json, review-round7-C08.json |
+| reason | C08-R2 | PianoCoRe: Combined and Refined Piano MIDI Dataset (doi:10.5334/tismir.333) | - | reviewed (review-round7-C08: round4 fix (208 score vs 94 performance files) appl | review-round4-C08.json, review-round7-C08.json |
 | reason | C08-R3 | A diff procedure for music score files (doi:10.1145/3358664.3358671) | - | - | none |
 | reason | C08-R3 | Encoding Matters (doi:10.1145/3273024.3273027) | - | - | review-round3-C08.json |
-| reason | C08-R3 | Preventing Conversion Failure across Encoding Formats: A Transcription Protocol and Repres (doi:10.17613/qs67n-sf047) | - | awaiting re-review | review-round4-C08.json, review-round5-C08.json |
-| reason | C08-R3 | PDMX: A Large-Scale Public Domain MusicXML Dataset for Symbolic Music Processing (doi:10.1109/icassp49660.2025.10890217) | - | awaiting re-review | review-round4-C08.json |
-| reason | C08-R3 | MusPyExpress: Extending MusPy with Enhanced Expression Text Support (doi:10.48550/arxiv.2608.21678) | - | awaiting re-review | review-round4-C08.json |
-| reason | C08-R3 | SeraEdit: Scoped and validated language-guided MusicXML editing (doi:10.1016/j.softx.2026.103158) | - | awaiting re-review | review-round4-C08.json |
+| reason | C08-R3 | Preventing Conversion Failure across Encoding Formats: A Transcription Protocol and Repres (doi:10.17613/qs67n-sf047) | - | reviewed (review-round7-C08: round4 fix ("lost by standard converters", **kern f | review-round4-C08.json, review-round5-C08.json, review-round7-C08.json |
+| reason | C08-R3 | PDMX: A Large-Scale Public Domain MusicXML Dataset for Symbolic Music Processing (doi:10.1109/icassp49660.2025.10890217) | - | reviewed (review-round7-C08: round 4 found the mixed bearing right, no fix; Sec  | review-round4-C08.json, review-round7-C08.json |
+| reason | C08-R3 | MusPyExpress: Extending MusPy with Enhanced Expression Text Support (doi:10.48550/arxiv.2608.21678) | - | reviewed (review-round7-C08: round 4 found it accurate and correctly placed, no  | review-round4-C08.json, review-round7-C08.json |
+| reason | C08-R3 | SeraEdit: Scoped and validated language-guided MusicXML editing (doi:10.1016/j.softx.2026.103158) | - | reviewed (review-round7-C08: round 4 found it accurate (no text fix); re-read th | review-round4-C08.json, review-round7-C08.json |
+| reason | C08-R3 | Detecting Notational Errors in Digital Music Scores (gere2025-notationerrors) | - | reviewed (review-round6-C08: valid contrary, direct; identity and numbers ok; lo | review-round6-C08.json |
 | reason | C08-R4 | A diff procedure for music score files (doi:10.1145/3358664.3358671) | - | - | none |
 | reason | C08-R4 | Further Steps Towards a Standard Testbed for Optical Music Recognition (doi:10.5281/zenodo.1418160) | - | - | none |
-| reason | C08-R4 | TSM Diff: A New Parallel-Tree-Traversal Algorithm for the Comparison of Music Score Files (doi:10.48550/arxiv.2610.38545) | - | awaiting re-review | review-round4-C08.json, review-round5-C08.json |
-| reason | C08-R4 | Sheet Music Benchmark: Standardized Optical Music Recognition Evaluation (doi:10.48550/arxiv.2506.10488) | - | awaiting re-review | review-round4-C08.json, review-round5-C08.json |
-| reason | C08-R4 | A Dual Evaluation for Music Transcription (doi:10.48550/arxiv.2608.04511) | - | awaiting re-review | review-round4-C08.json |
-| reason | C08-R4 | A unified representation framework for the evaluation of Optical Music Recognition systems (doi:10.1007/s10032-024-00485-8) | - | awaiting re-review | review-round4-C08.json, review-round5-C08.json |
+| reason | C08-R4 | TSM Diff: A New Parallel-Tree-Traversal Algorithm for the Comparison of Music Score Files (doi:10.48550/arxiv.2610.38545) | - | reviewed (review-round7-C08: round4 (2.1-4.4x, DCML1 1 vs 1) and round5 (six of  | review-round4-C08.json, review-round5-C08.json, review-round7-C08.json |
+| reason | C08-R4 | Sheet Music Benchmark: Standardized Optical Music Recognition Evaluation (doi:10.48550/arxiv.2506.10488) | - | reviewed (review-round7-C08: round4 (1.1-2.3x, 1 vs 43 points) and round5 (quart | review-round4-C08.json, review-round5-C08.json, review-round7-C08.json |
+| reason | C08-R4 | A Dual Evaluation for Music Transcription (doi:10.48550/arxiv.2608.04511) | - | reviewed (review-round7-C08: round 4 found it exact; round 7 corrected the quote | review-round4-C08.json, review-round7-C08.json |
+| reason | C08-R4 | A unified representation framework for the evaluation of Optical Music Recognition systems (doi:10.1007/s10032-024-00485-8) | - | reviewed (review-round7-C08: round4 fix (directness indirect; "argue", not a fin | review-round4-C08.json, review-round5-C08.json, review-round7-C08.json |
+
+Findings without an answer type:
+- redteam_response C08-R3 redteam_response[9]: OpenAlex rerun (T015): Géré et al. 2025 flag 100 of 235 ASAP MusicXML scores (about 42%), 65 (28%) for duration type versus timeline duration conflicts; MuseSco
 
 ## C09
 
@@ -317,7 +321,7 @@ Per claim: contrary entries (claim_contrary, reasons[].contrary, displaced_reaso
 - Red-team answers (52 items): a 0, b 19, c 29, d 4; no answer_type 0
 - Review-response answers (0 items): a 0, b 0, c 0, d 0; no answer_type 0
 - Claim-level CL- items (3): a 0, b 2, c 1, d 0; no answer_type 0
-- wording_log entries: 39
+- wording_log entries: 41
 
 | Level | Scope | Work | Stance | review_status | Reviewed by |
 |---|---|---|---|---|---|
@@ -417,7 +421,7 @@ Per claim: contrary entries (claim_contrary, reasons[].contrary, displaced_reaso
 - Red-team answers (43 items): a 1, b 9, c 33, d 0; no answer_type 0
 - Review-response answers (0 items): a 0, b 0, c 0, d 0; no answer_type 0
 - Claim-level CL- items (4): a 0, b 2, c 2, d 0; no answer_type 0
-- wording_log entries: 35
+- wording_log entries: 37
 
 | Level | Scope | Work | Stance | review_status | Reviewed by |
 |---|---|---|---|---|---|
@@ -449,29 +453,30 @@ Per claim: contrary entries (claim_contrary, reasons[].contrary, displaced_reaso
 
 ## C13
 
-- Contrary entries: 15 (claim 0, reason 15, displaced 0); named in a review file: 13; removed_contrary: 2
-- Red-team answers (52 items): a 6, b 16, c 30, d 0; no answer_type 0
+- Contrary entries: 16 (claim 0, reason 16, displaced 0); named in a review file: 14; removed_contrary: 2
+- Red-team answers (54 items): a 6, b 16, c 32, d 0; no answer_type 0
 - Review-response answers (13 items): a 0, b 1, c 12, d 0; no answer_type 0
-- Claim-level CL- items (4): a 0, b 2, c 2, d 0; no answer_type 0
-- wording_log entries: 36
+- Claim-level CL- items (5): a 0, b 2, c 3, d 0; no answer_type 0
+- wording_log entries: 37
 
 | Level | Scope | Work | Stance | review_status | Reviewed by |
 |---|---|---|---|---|---|
 | reason | C13-R1 | Sequence Tutor (arxiv:1611.02796) | - | - | none |
 | reason | C13-R1 | The Jazz Transformer on the Front Line: Exploring the Shortcomings of AI-composed Music th (arxiv:2008.01307) | - | - | none |
-| reason | C13-R1 | Generating Piano Music with Transformers: A Comparative Study of Scale, Data, and Metrics (arxiv:2511.07268) | - | awaiting re-review | review-round4-C13.json, review-round5-C13.json |
-| reason | C13-R1 | Benchmarking Music Generation Models and Metrics via Human Preference Studies (arxiv:2506.19085) | - | awaiting re-review | review-round4-C13.json, review-round5-C13.json |
-| reason | C13-R1 | MuQ-Eval: An Open-Source Per-Sample Quality Metric for AI Music Generation Evaluation (arxiv:2603.22677) | - | awaiting re-review | review-round4-C13.json, review-round5-C13.json |
-| reason | C13-R1 | Adapting Frechet Audio Distance for Generative Music Evaluation (arxiv:2311.01616) | - | awaiting re-review | review-round4-C13.json, review-round5-C13.json |
+| reason | C13-R1 | Generating Piano Music with Transformers: A Comparative Study of Scale, Data, and Metrics (arxiv:2511.07268) | - | reviewed | review-round4-C13.json, review-round5-C13.json |
+| reason | C13-R1 | Benchmarking Music Generation Models and Metrics via Human Preference Studies (arxiv:2506.19085) | - | reviewed | review-round4-C13.json, review-round5-C13.json |
+| reason | C13-R1 | MuQ-Eval: An Open-Source Per-Sample Quality Metric for AI Music Generation Evaluation (arxiv:2603.22677) | - | reviewed | review-round4-C13.json, review-round5-C13.json |
+| reason | C13-R1 | Adapting Frechet Audio Distance for Generative Music Evaluation (arxiv:2311.01616) | - | reviewed | review-round4-C13.json, review-round5-C13.json |
 | reason | C13-R3 | Defining and Characterizing Reward Hacking (Skalse et al., NeurIPS 2022) (doi:10.52202/068431-0687) | - | - | review-round3-C13.json |
 | reason | C13-R3 | Is Best-of-N the Best of Them? Coverage, Scaling, and Optimality in Inference-Time Alignme (arxiv:2503.21878) | - | - | review-round3-C13.json |
 | reason | C13-R3 | NotaGen: Advancing Musicality in Symbolic Music Generation with Large Language Model Train (doi:10.24963/ijcai.2025/1134) | - | - | review-round3-C13.json |
 | reason | C13-R3 | Theoretical guarantees on the best-of-n alignment policy (arxiv:2401.01879) | - | - | review-round4-C13.json |
-| reason | C13-R3 | SMART: Tuning a symbolic music generation system with an audio domain aesthetic reward (arxiv:2504.16839) | - | awaiting re-review | review-round4-C13.json, review-round5-C13.json |
-| reason | C13-R3 | Adaptive Accompaniment with ReaLchords (arxiv:2506.14723) | - | awaiting re-review | review-round4-C13.json, review-round5-C13.json |
-| reason | C13-R3 | Rubric-Based Optimization for Text-to-Music Generation (arxiv:2610.03589) | - | awaiting re-review | review-round4-C13.json, review-round5-C13.json |
-| reason | C13-R3 | Do Language Models Need Music Supervision? Verifiable Rewards for Multi-Constraint Symboli (arxiv:2609.23665) | - | awaiting re-review | review-round4-C13.json, review-round5-C13.json |
-| reason | C13-R3 | Best-of-$N$ Test-Time Steering Can Lead to Reward Hacking in Vision-Language-Action Models (arxiv:2611.33398) | - | awaiting re-review | review-round4-C13.json, review-round5-C13.json |
+| reason | C13-R3 | SMART: Tuning a symbolic music generation system with an audio domain aesthetic reward (arxiv:2504.16839) | - | reviewed | review-round4-C13.json, review-round5-C13.json |
+| reason | C13-R3 | Adaptive Accompaniment with ReaLchords (arxiv:2506.14723) | - | reviewed | review-round4-C13.json, review-round5-C13.json |
+| reason | C13-R3 | Rubric-Based Optimization for Text-to-Music Generation (arxiv:2610.03589) | - | reviewed | review-round4-C13.json, review-round5-C13.json |
+| reason | C13-R3 | Do Language Models Need Music Supervision? Verifiable Rewards for Multi-Constraint Symboli (arxiv:2609.23665) | - | reviewed | review-round4-C13.json, review-round5-C13.json |
+| reason | C13-R3 | Best-of-$N$ Test-Time Steering Can Lead to Reward Hacking in Vision-Language-Action Models (arxiv:2611.33398) | - | reviewed | review-round4-C13.json, review-round5-C13.json |
+| reason | C13-R3 | MusicRL: Aligning Music Generation to Human Preferences (arxiv:2402.04229) | - | reviewed | review-round7-C13.json |
 
 ## C14
 
@@ -600,16 +605,17 @@ Per claim: contrary entries (claim_contrary, reasons[].contrary, displaced_reaso
 
 ## C18
 
-- Contrary entries: 17 (claim 0, reason 17, displaced 0); named in a review file: 13; removed_contrary: 0
-- Red-team answers (52 items): a 1, b 17, c 34, d 0; no answer_type 0
+- Contrary entries: 19 (claim 0, reason 19, displaced 0); named in a review file: 15; removed_contrary: 0
+- Red-team answers (54 items): a 1, b 17, c 34, d 0; no answer_type 2
 - Review-response answers (0 items): a 0, b 0, c 0, d 0; no answer_type 0
 - Claim-level CL- items (7): a 0, b 5, c 2, d 0; no answer_type 0
-- wording_log entries: 36
+- wording_log entries: 37
 
 | Level | Scope | Work | Stance | review_status | Reviewed by |
 |---|---|---|---|---|---|
 | reason | C18-R1 | Towards Quantifying the "Album Effect" in Artist Identification (Kim, Williamson, Pilli, I (zenodo:1415721) | - | - | review-round2-C15-C16-C18-C19.json, review-round5-C18.json |
 | reason | C18-R1 | Modeling Timbre Similarity of Short Music Clips (doi:10.3389/fpsyg.2017.00639) | - | reviewed (review-round4-C18: valid contrary, partly accurate; locators, genres a | review-round4-C18.json, review-round5-C18.json |
+| reason | C18-R1 | A Framework for Analysis of Music Similarity Measures (doi:10.5281/zenodo.40392) | - | reviewed (review-round7-C18: valid contrary, direct for the MIDI-palette concess | review-round7-C18.json |
 | reason | C18-R2 | Towards Leitmotif Activity Detection in Opera Recordings (doi:10.5334/tismir.116) | - | - | none |
 | reason | C18-R2 | Understanding and Compressing Music with Maximal Transformable Patterns (doi:10.1007/978-3-031-34732-0_24) | - | - | none |
 | reason | C18-R2 | In Search of the Consensus Among Musical Pattern Discovery Algorithms (doi:10.5281/zenodo.1417105) | - | reviewed (review-round4-C18: valid contrary, finding was wrong (range misreporte | review-round4-C18.json, review-round5-C18.json |
@@ -625,6 +631,11 @@ Per claim: contrary entries (claim_contrary, reasons[].contrary, displaced_reaso
 | reason | C18-R4 | Can We Increase Inter- and Intra-Rater Agreement in Modeling General Music Similarity? (doi:10.5281/zenodo.3527852) | - | reviewed (review-round4-C18: accurate; valid, mixed contrary; pilot of six rater | review-round4-C18.json, review-round5-C18.json |
 | reason | C18-R4 | Agreement among human and automated estimates of similarity in a global music sample (doi:10.31234/osf.io/76fmq) | - | reviewed (review-round4-C18: valid but narrower contrary; scope, kappa and autho | review-round4-C18.json, review-round5-C18.json |
 | reason | C18-R4 | Evaluating the Evaluation of Diversity in Natural Language Generation (doi:10.18653/v1/2021.eacl-main.25) | - | reviewed (review-round4-C18: accurate; valid but marginal contrary, text by anal | review-round4-C18.json, review-round5-C18.json |
+| reason | C18-R4 | On the Human and Computer Alignment of Attribute-Based Music Matches (doi:10.48550/arxiv.2609.00987) | - | reviewed (review-round7-C18: valid mixed contrary; numbers ok; directness direct | review-round7-C18.json |
+
+Findings without an answer type:
+- redteam_response C18-R1 redteam_response[9]: OpenAlex rerun (T016): Batlle-Roca et al. 2026: experts agree substantially on melody matches (>85%), less on harmony and timbre, but audio metrics align only p
+- redteam_response C18-R4 redteam_response[13]: OpenAlex rerun (T016): Batlle-Roca et al. 2026: experts agree substantially on melody matches (>85%), less on harmony and timbre, but audio metrics align only p
 
 ## C19
 

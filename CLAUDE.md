@@ -39,10 +39,13 @@ Engineering plans, round folders, release, security, research register and repor
   BEFORE merging or gating its work; keep a ready queue of next features with briefs; an unrecorded predecessor
   is not a blocker (disjoint files plus a divergence note); gates and CI never hold a slot empty. Check the
   running agent count at every notification.
-- **Gates skip the Debug tests**: always use
-  `scripts/run-gates.ps1 -Steps "configure,build-debug,build-release,test-release,core-configure,core-build-release,core-test-release"`
-  (Debug is still built as a compile check; owner 2026-12-03: core tests run on the Release core build, ~45 s instead
-  of ~210 s, and the Debug core build is left to CI). Test presets run ctest in parallel (`jobs` 16); mark any test that shares
+- **Gates skip Debug**: always use
+  `scripts/run-gates.ps1 -Steps "configure,build-release,test-release,core-configure,core-build-release,core-test-release"`
+  (owner 2026-12-04: the local gate no longer builds Debug; CI keeps the Debug compile check for the full and the core
+  build. Owner 2026-12-03: core tests run on the Release core build). CI skips docs-only pushes (docs/lab/**,
+  specs/rp-*/**, top-level *.md) and caches compiles with sccache on CI only. Round 5 scope is frozen (owner
+  2026-12-04): new fixes get Round 6 IDs. After each merge run `ctest --preset windows-msvc-release -R
+  "^(governance|docs)\." -j 8` on main. Test presets run ctest in parallel (`jobs` 16); mark any test that shares
   files with others `RUN_SERIAL`.
 - **Speed rules (owner, 2026-11-30)**: worktree agents build Release only (no Debug build; the
   lead gate and CI still compile Debug). Research/design-only features (no C++/CMake changes) skip native builds and
@@ -153,6 +156,11 @@ class names in a spec are.
   (one agent per claim, disjoint files), refill at every agent notification, and never sit idle while
   `docs/lab/paper/ledger.json` has open features. Doc-only research agents are not bound by the engineering
   build-slot cap.
+- Offload findings to engineering (owner, 2026-12-04): as research runs and new findings arise, hand each verified,
+  actionable finding to the engineering session right away as a task: the finding, evidence (file:line, numbers, report
+  path on research/paper), the proposed change, an acceptance test and a suggested placement (chore now, new Round 6 MG
+  id, or owner decision). Add Round 6 items to the plan generator too, and reflect landed commits in the paper's post-pin
+  table and `docs/lab/round6/paper-code-mismatches.md`. Research still never implements product changes.
 
 ## Resume
 Read `.autonomy/ledger.json` → `current` feature and `next_action`, the latest
