@@ -276,7 +276,7 @@ Result<std::vector<BranchRecord>> readBranches(const Impl& impl) {
 Result<std::optional<RevisionRecord>> readRevision(const Impl& impl, const RevisionId& rid) {
     auto q = runSql(impl,
                     "SELECT id, sequence, branch_id, envelope_hash, score_hash, plan_state, plan_hash, constraint_hash, lock_hash, "
-                    "author, reason, scope, created_at FROM revisions WHERE id = ?",
+                    "author, reason, scope, created_at, engine_version FROM revisions WHERE id = ?",
                     {text(rid.str())});
     if (!q.ok()) return q.error();
     if (!q.value().next()) return std::optional<RevisionRecord>{};
@@ -303,6 +303,7 @@ Result<std::optional<RevisionRecord>> readRevision(const Impl& impl, const Revis
     auto t = timeOf(r.value(12));
     if (!t.ok()) return t.error();
     rec.createdAt = t.value();
+    if (!r.value(13).isNull()) rec.engineVersion = str(r.value(13));  // NULL = unknown (written before schema 9)
     auto p = runSql(impl, "SELECT parent_id FROM revision_parents WHERE revision_id = ? ORDER BY ordinal", {text(rid.str())});
     if (!p.ok()) return p.error();
     while (p.value().next()) {
@@ -1364,10 +1365,10 @@ public:
         if (r.sequence <= max.value()) return Status::fail("ws.store.constraint", "revision sequence must increase");
         auto ins = runSql(impl_,
                           "INSERT INTO revisions (id, sequence, branch_id, envelope_hash, score_hash, plan_state, plan_hash, "
-                          "constraint_hash, lock_hash, author, reason, scope, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                          "constraint_hash, lock_hash, author, reason, scope, created_at, engine_version) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                           {text(r.id.str()), integer(static_cast<long long>(r.sequence)), text(r.branch.str()), text(r.envelopeHash),
                            text(r.scoreHash), text(std::string(planStateName(r.planState))), optText(r.planHash), text(r.constraintHash),
-                           text(r.lockHash), text(r.author), text(r.reason), text(r.scope), timeText(r.createdAt)});
+                           text(r.lockHash), text(r.author), text(r.reason), text(r.scope), timeText(r.createdAt), optText(r.engineVersion)});
         if (!ins.ok()) return ins.error();
         for (std::size_t i = 0; i < r.parents.size(); ++i) {
             auto p = runSql(impl_, "INSERT INTO revision_parents (revision_id, ordinal, parent_id) VALUES (?, ?, ?)",
@@ -2074,6 +2075,10 @@ constexpr RecordCheck kRecordChecks[] = {
     {"request_journal.updated_at", "SELECT count(*) FROM request_journal WHERE updated_at NOT GLOB '" MG_UTC_GLOB "'"},
     {"prompt_history.created_at", "SELECT count(*) FROM prompt_history WHERE created_at NOT GLOB '" MG_UTC_GLOB "'"},
     {"prompt_history.erased_at", "SELECT count(*) FROM prompt_history WHERE erased_at NOT GLOB '" MG_UTC_GLOB "'"},
+    // Schema 9 (research mismatch item 8): the engine identity is exactly "midigenesis <dotted numeric version>", so a
+    // changed byte in it is detected (MG-564 fault corruption: two silent copies before this check).
+    {"revisions.engine_version", "SELECT count(*) FROM revisions WHERE engine_version IS NOT NULL AND (engine_version NOT GLOB "
+                                 "'midigenesis [0-9]*' OR substr(engine_version, 13) GLOB '*[^0-9.]*')"},
     {"sessions.policy", "SELECT count(*) FROM sessions WHERE policy <> '' AND json_valid(policy) = 0"},
     {"tasks.read_set", "SELECT count(*) FROM tasks WHERE read_set <> '' AND json_valid(read_set) = 0"},
     {"tasks.write_set", "SELECT count(*) FROM tasks WHERE write_set <> '' AND json_valid(write_set) = 0"},

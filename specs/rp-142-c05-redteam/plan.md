@@ -23,6 +23,10 @@ reviews, argument node and counterarguments section against the red-team corpus 
 **Constraints**: blind ordering; write-set limited to spec dir + 3 lit files + new PDFs; no git writes; never write lit/C05.json (another agent edits it); no LLM or paid APIs; no Semantic Scholar; key never logged
 **Scale/Scope**: 4 reasons, 44 search calls, ~650 screened rows, ~10-20 verified works
 
+**OpenAlex unavailability** (checklist review 2026-12-03): the key is sent only as a bearer header; on HTTP 429 no
+keyless or anonymous OpenAlex call is made; identity falls back to Crossref, DataCite, arXiv or Europe PMC and the
+429 is logged in `lit/search-log-redteam-C05.jsonl` (spec Clarifications).
+
 ## Constitution Check
 
 - I Native toolchain: not affected (no build artifacts). PASS

@@ -1,6 +1,6 @@
 #pragma once
 // SQLite workspace store (MG-323). Contract: specs/323-mg-323-sqlite-adapter/contracts/sqlite-store.md; decision:
-// docs/round3/adr/0001-workspace.md (decision B: Qt Sql QSQLITE with the SQLite bundled in the pinned Qt distribution).
+// docs/lab/engineering/rounds/round3/adr/0001-workspace.md (decision B: Qt Sql QSQLITE with the SQLite bundled in the pinned Qt distribution).
 // Implements the MG-322 storage port over one workspace database file (schema MG-319). At open the connection sets
 // journal_mode=WAL, synchronous=FULL and foreign_keys=ON outside any transaction and reads each back (refusing when the
 // effective value differs; MG-491 adds secure_delete=ON), checks the engine is at least 3.37.0, and applies or verifies the embedded migrations.

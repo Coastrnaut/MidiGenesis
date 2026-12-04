@@ -66,4 +66,4 @@ MG-504 reset retires the imported choices like any others. The music, locks and 
   owner listening. The fixtures in `tests/fixtures/listening_loop/` are synthetic; nobody listened to them.
 - Your choices stay on this machine. Nothing is uploaded.
 - Sources: Bradley and Terry 1952 (register S039) and Hunter 2004 (S1122) for the model; ITU-R BS.1534 (S037) for
-  blind randomized presentation; see the MG-632 row of docs/round5/research/song-craft-register.md.
+  blind randomized presentation; see the MG-632 row of docs/lab/engineering/rounds/round5/research/song-craft-register.md.

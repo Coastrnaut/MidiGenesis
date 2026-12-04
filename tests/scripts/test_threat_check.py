@@ -52,7 +52,7 @@ class ThreatCheckTest(unittest.TestCase):
         p.write_text(text, encoding="utf-8")
 
     def save(self):
-        self.write("docs/security/threat-register.json", json.dumps(self.reg, indent=2))
+        self.write("docs/lab/engineering/security/threat-register.json", json.dumps(self.reg, indent=2))
 
     def run_tool(self, *args):
         return subprocess.run([sys.executable, "-I", str(TOOL), "--root", str(self.root), *args],
@@ -149,7 +149,7 @@ class ThreatCheckTest(unittest.TestCase):
     def test_model_shows_weakest_status(self):
         self.reg["threats"][0]["mitigations"].append({"description": "more", "status": "planned", "feature": "MG-169"})
         self.resave_and_regen()
-        text = (self.root / "docs" / "security" / "threat-model.md").read_text(encoding="utf-8")
+        text = (self.root / "docs" / "lab" / "engineering" / "security" / "threat-model.md").read_text(encoding="utf-8")
         row = next(l for l in text.splitlines() if l.startswith("| T01 "))
         self.assertIn("planned", row)
 

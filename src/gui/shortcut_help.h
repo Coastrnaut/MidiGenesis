@@ -26,7 +26,7 @@ struct KeyReferenceRow {
 };
 
 // Fixed (not remappable) keys handled by widgets: the layered roll's note keys and the focus keys. Same text as the
-// "Layered piano roll" and focus sections of docs/round3/ux/keyboard.md.
+// "Layered piano roll" and focus sections of docs/lab/engineering/rounds/round3/ux/keyboard.md.
 QList<KeyReferenceRow> fixedKeyRows();
 // Every binding of the map (native key text) followed by fixedKeyRows().
 QList<KeyReferenceRow> keyReferenceRows(const KeyActionMap& map);

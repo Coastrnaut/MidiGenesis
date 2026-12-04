@@ -1,7 +1,7 @@
 # Round 5 integration and reconciliation (MG-643). Included from tests/CMakeLists.txt. Offline, text-only (no Qt), so
 # they run in every preset; the docs.* and governance.* prefixes keep them in the Release suite only.
 if(Python3_EXECUTABLE)
-    # Round 5 handoff (docs/round5/handoff.md) against the live ledger: every Round 5 ID once with an allowed status,
+    # Round 5 handoff (docs/lab/engineering/rounds/round5/handoff.md) against the live ledger: every Round 5 ID once with an allowed status,
     # "pass" only when the ledger records pass, owner holds, resume and prompt blocks, cited paths, privacy;
     # negative self-test with one injected defect per rule.
     add_test(NAME docs.round5_handoff COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/round5_handoff_check.py")

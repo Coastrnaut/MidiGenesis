@@ -534,42 +534,50 @@
     {
      "finding": "Malka et al. 2025: countable, indirect; cache filename says guix",
      "response": "Kept as counted indirect link; cache_file_note added.",
-     "action": "link cache_file_note"
+     "action": "link cache_file_note",
+     "answer_type": "c"
     },
     {
      "finding": "Lamb and Zacchiroli 2022: partial, limit half only",
      "response": "Accepted; entailment reworded as qualifier, count_status not counted; the note calls it a qualifying experience report.",
-     "action": "link entailment, count_status, argument_note"
+     "action": "link entailment, count_status, argument_note",
+     "answer_type": "c"
     },
     {
      "finding": "Chen et al. ICSE 2022 vs Rahman directness inconsistent; add pages",
      "response": "Both labelled direct (both re-execute seeded DL training code); venue pages 2202-2214 added.",
-     "action": "contrary directness, venue, directness_note"
+     "action": "contrary directness, venue, directness_note",
+     "answer_type": "c"
     },
     {
      "finding": "Gundersen et al. 2022 should be indirect (narrative review)",
      "response": "Accepted; relabelled indirect and called a review in the note.",
-     "action": "contrary directness; argument_note"
+     "action": "contrary directness; argument_note",
+     "answer_type": "c"
     },
     {
      "finding": "Ouyang et al. 2025 and Chen-Zaharia-Zou 2024: indirect for R1, direct only for the claim-level LLM clause",
      "response": "Kept indirect; directness_note records the claim-level direct status without relabelling.",
-     "action": "contrary directness_note"
+     "action": "contrary directness_note",
+     "answer_type": "c"
     },
     {
      "finding": "Bouthillier keyed arxiv:2103.03098 in R1 and doi:10.48550/arxiv.2103.03098 in R2/R3",
      "response": "R1 entry re-keyed to the DOI form.",
-     "action": "contrary work_key"
+     "action": "contrary work_key",
+     "answer_type": "c"
     },
     {
      "finding": "argument_note stale markers ('provisional', 'merged entries provisional')",
      "response": "Replaced with the reviewer's wording.",
-     "action": "argument_note revision 4"
+     "action": "argument_note revision 4",
+     "answer_type": "c"
     },
     {
      "finding": "mirdata R1 contrary: scope-bounding contrary, consistent with R2 link",
      "response": "No change needed.",
-     "action": "none"
+     "action": "none",
+     "answer_type": "c"
     }
    ]
   },
@@ -1061,32 +1069,38 @@
     {
      "finding": "MARBLE: partial; directness should be indirect; add doi 10.48550/arxiv.2306.10548",
      "response": "Relabelled indirect, DOI added (DataCite checked); verdict partial kept; note says 'partial, indirect'.",
-     "action": "link directness, doi, directness_note; argument_note"
+     "action": "link directness, doi, directness_note; argument_note",
+     "answer_type": "c"
     },
     {
      "finding": "mirdata: countable for the confound half only; 'five loading variants' approximate",
      "response": "Note and entailment keep the confound half only; 'five' corrected to 'several' where it appeared (R1 contrary entry, RP-114 T036).",
-     "action": "argument_note; R1 contrary wording"
+     "action": "argument_note; R1 contrary wording",
+     "answer_type": "c"
     },
     {
      "finding": "Six et al. 2018: countable for the confound half; one system, one replication",
      "response": "Note names it under the confound half only.",
-     "action": "argument_note"
+     "action": "argument_note",
+     "answer_type": "c"
     },
     {
      "finding": "argument_note: 'these two counted links' now four; stale 'provisional'",
      "response": "Updated: four counted (mir_eval, Musgrave, mirdata, Six); removal half rests on mir_eval and Musgrave only; markers removed.",
-     "action": "argument_note revision 5"
+     "action": "argument_note revision 5",
+     "answer_type": "c"
     },
     {
      "finding": "Dehghani et al. 2021 directness should be indirect",
      "response": "Relabelled indirect; bearing unchanged.",
-     "action": "contrary directness"
+     "action": "contrary directness",
+     "answer_type": "c"
     },
     {
      "finding": "Biderman, Engstrom, Henderson, Bouthillier contrary entries correct",
      "response": "No change.",
-     "action": "none"
+     "action": "none",
+     "answer_type": "c"
     }
    ],
    "round5_review_response": [
@@ -1546,32 +1560,38 @@
     {
      "finding": "Sturm GTZAN (arXiv 1306.1461): countable, direct, preprint; favourable subset",
      "response": "Counted; the favourable-subset concession stays in the note; marker changed to '(preprint)'.",
-     "action": "argument_note revision 4"
+     "action": "argument_note revision 4",
+     "answer_type": "c"
     },
     {
      "finding": "Clark et al. 2023: partial, measures uptake; mark not counted",
      "response": "count_status set to not counted; the note already calls it uptake.",
-     "action": "link count_status"
+     "action": "link count_status",
+     "answer_type": "c"
     },
     {
      "finding": "Pawel et al. is the decisive contrary and the source of the design condition",
      "response": "Accepted; the note attributes the condition to Pawel et al.; the node now names Pawel for the R3 condition (RP-137).",
-     "action": "argument_note (unchanged attribution); node"
+     "action": "argument_note (unchanged attribution); node",
+     "answer_type": "c"
     },
     {
      "finding": "Bouthillier R3 verification note said 'R2'",
      "response": "Corrected to R3.",
-     "action": "contrary verification.notes"
+     "action": "contrary verification.notes",
+     "answer_type": "c"
     },
     {
      "finding": "Serra-Garcia and Gneezy, von Hippel, Henderson: correct",
      "response": "No change.",
-     "action": "none"
+     "action": "none",
+     "answer_type": "c"
     },
     {
      "finding": "Stale marker 'merged, provisional'",
      "response": "Removed.",
-     "action": "argument_note revision 4"
+     "action": "argument_note revision 4",
+     "answer_type": "c"
     }
    ]
   },
@@ -2077,74 +2097,100 @@
     {
      "finding": "Gundersen and Kjensmo 2018: revision 3 without source_url/cache_source_url; substantively contrary",
      "response": "Moved to C20-R4 contrary; source_url and cache_source_url set to the OJS PDF download (downloaded copy sha256 equals docs/pdf/gundersen2018.pdf), cache_file gundersen2018.pdf.",
-     "action": "links -> contrary; provenance fields"
+     "action": "links -> contrary; provenance fields",
+     "answer_type": "c"
     },
     {
      "finding": "Raff 2019 contrary entry lacks provenance fields",
      "response": "Copied source_url, cache_sha256, cache_path, url and bibliographic fields from the link entry; cache_file added.",
-     "action": "contrary provenance"
+     "action": "contrary provenance",
+     "answer_type": "c"
     },
     {
      "finding": "Raff 2019 caveat dropped from the note",
      "response": "Restored: the reproducer did not use released code.",
-     "action": "argument_note revision 5"
+     "action": "argument_note revision 5",
+     "answer_type": "c"
     },
     {
      "finding": "Raff and Farris 2023: position paper, misattributed finding; drop",
      "response": "Dropped from contrary and from the note; screening row changed to excluded.",
-     "action": "contrary removed; screening-C20.csv; search-log-C20.jsonl"
+     "action": "contrary removed; screening-C20.csv; search-log-C20.jsonl",
+     "answer_type": "d"
     },
     {
      "finding": "Kapoor and Narayanan: 'artifacts available' and 'not catchable by reading' apply to the civil-war reproductions only",
      "response": "Finding, entailment, bearing and note scoped accordingly (verified in Sec 4).",
-     "action": "contrary text; argument_note"
+     "action": "contrary text; argument_note",
+     "answer_type": "c",
+     "superseded_by": {
+      "round": "review-round5-C20",
+      "action": "round5_review_response[0]: Kapoor entailment and bearing reworded to the reviewer's text"
+     }
     },
     {
      "finding": "Urbano locator: trec_eval/ntcireval on author-copy p. 19",
      "response": "Locator corrected (pdftotext page check).",
-     "action": "link locator"
+     "action": "link locator",
+     "answer_type": "c"
     },
     {
      "finding": "Liang venue issue/pages",
      "response": "Added 6(7):744-753.",
-     "action": "contrary venue"
+     "action": "contrary venue",
+     "answer_type": "c"
     },
     {
      "finding": "Hentschel et al.: partial, not countable",
      "response": "count_status not counted; the note calls it a design description.",
-     "action": "link count_status; argument_note"
+     "action": "link count_status; argument_note",
+     "answer_type": "c"
     },
     {
      "finding": "Six et al., Boutard and Guastavino, Urbano countable (Urbano and Boutard weak)",
      "response": "Kept; weights stated in the note.",
-     "action": "argument_note"
+     "action": "argument_note",
+     "answer_type": "c"
     },
     {
      "finding": "manifest command count: 6 commands, not five run commands",
      "response": "redteam_response item corrected: six commands (briefs generator plus five run and analysis commands, X4 pending).",
-     "action": "redteam_response item 14"
+     "action": "redteam_response item 14",
+     "answer_type": "c"
     }
    ],
    "round4_review_response": [
     {
      "finding": "R4 note: Simmhan sits in the support sentence but is partial, not counted",
      "response": "Marked '(partial, not counted)'.",
-     "action": "argument_note revision 6"
+     "action": "argument_note revision 6",
+     "answer_type": "c"
     },
     {
      "finding": "R4 note: 'likewise' for the 329 papers suggests the same route",
      "response": "Replaced with 'were found only later, mostly from the papers themselves (a lower bound)'; model info sheets detecting the civil-war leakage added.",
-     "action": "argument_note revision 6"
+     "action": "argument_note revision 6",
+     "answer_type": "c",
+     "superseded_by": {
+      "round": "review-round5-C20",
+      "action": "round5_review_response[1]: note parenthesis now says the authors argue, untested, that sheets would have exposed it"
+     }
     },
     {
      "finding": "Kapoor bearing omits model info sheets (Sec 4, App. C) and Sec 2 lower bound",
      "response": "Both added (Sec 2 text read: most reviews look only at paper content; results a lower bound).",
-     "action": "contrary entailment and bearing"
+     "action": "contrary entailment and bearing",
+     "answer_type": "c",
+     "superseded_by": {
+      "round": "review-round5-C20",
+      "action": "round5_review_response[0]: 'detected' reworded to 'would enable detection'; Sec 3.4 caveat added"
+     }
     },
     {
      "finding": "music_domain missing on Raff 2019 and Gundersen and Kjensmo; finding should keep 'of 400 surveyed'",
      "response": "music_domain false set on the Raff link and contrary and on Gundersen and Kjensmo; finding amended.",
-     "action": "fields"
+     "action": "fields",
+     "answer_type": "c"
     }
    ],
    "round5_review_response": [
@@ -2203,7 +2249,8 @@
   "2026-12-03 RP-117/RP-137 round 5 (review-round5-C20.json) W1: C20-R4 contrary Kapoor and Narayanan bearing: model info sheets argued, not shown to detect (Sec 4, Sec 3.4, App. C re-read in arxiv-2207.07048.pdf); previous wording: \"Mixed: in the civil-war reproductions (code and data available) errors surfaced only when code and data were re-examined and not by reading the papers, and model info sheets detected the leakage in each case (Sec 4, App. C), which supports recorded, structured documentation as enabling inspection; yet those papers had passed review with artifacts available (availability did not produce audit); for the 329 papers it shows only that errors were published and later found, mostly by reviews of paper content rather than code and data, so the count is a lower bound (Sec 2); and a computationally reproducible pipeline can reproduce wrong results.\"",
   "2026-12-03 RP-117/RP-137 round 5 (review-round5-C20.json) W3: C20-R4 contrary Kapoor and Narayanan locator; previous wording: \"Abstract (p. 1); Sec 1 scope and definitions (p. 1); model info sheets (abstract; p. 8)\"",
   "2026-12-03 RP-117/RP-137 round 5 (review-round5-C20.json) W2: C20-R4.argument_note revision 6 -> 7 (model info sheets argued, not tested); previous wording: \"Raff shows that documented hyper-parameters were significantly associated with independent reproduction across 255 papers (correlational; one reproducer), and Pineau et al. report that reviewers who opened submitted code found it useful in 1315 of 2255 cases, but these are reviewer self-reports from the 40% of NeurIPS 2019 submissions that provided code, and Raji et al. and Simmhan et al. are a framework and a survey (indirect; Simmhan partial, not counted) that describe what traceability can enable without measuring audit. Three further counted works show the precondition, not the outcome: undocumented details had to be guessed in an MIR replication (Six et al., direct), inspecting evaluation source code exposed differing metric implementations (Urbano et al., indirect, weak), and documentation made after the fact missed process knowledge (Boutard and Guastavino, indirect, weak); Hentschel et al. (partial, a design description) only illustrates recorded trails. Conceded contrary evidence: documentation is mostly incomplete where auditors need it, with 20-30% of needed variables in AI papers (Gundersen and Kjensmo) and evaluation and limitations sections filled in 15.4% and 17.4% of 32,111 model cards (Liang et al.); in civil-war prediction papers with code and data available, leakage errors could not be found by reading and surfaced only through dedicated re-examination (where model info sheets detected the leakage in each case), and leakage errors in 329 papers across 17 fields were found only later, mostly from the papers themselves (a lower bound) (Kapoor and Narayanan); and released code was not significantly related to independent reproduction (Raff, Sec 3.2), though the reproducer deliberately did not use the released code, so this says little about code used for inspection. Hence recorded code, settings and trails make inspection possible, not practised or error-detecting, and MidiGenesis's trails are self-recorded with no independent check so far.\"",
-  "2026-12-03 RP-117/RP-137 round 5 (review-round5-C20.json) W4-W6: gaps counts label (round 5), code cites (store.h:265-289, transcripts.cpp:63-64; verified at origin/main a3408665) and deviation pointer (deviations.md item 18); previous wording: \"Collberg and Proebsting (CACM 2016) not obtained in full (CACM 403; the 2013 Arizona TR is not peer reviewed and not counted). McFee et al. on open MIR practice and ACM artifact-evaluation literature not covered. No music-generation reproducibility study was found: the music-computing entries are MIR audio datasets and loaders (mirdata), an audio fingerprinter replication (Six et al.), a genre benchmark re-evaluation (Sturm GTZAN, preprint), an evaluation survey (Urbano et al.) and documentation cases (Boutard and Guastavino; Hentschel et al., partial); MARBLE is a benchmark (partial, indirect). LLM nondeterminism evidence includes a preprint (Atil et al.) and two peer-reviewed studies (Ouyang et al. 2025; Chen, Zaharia and Zou 2024), used only for the claim's LLM exclusion. The Pimentel and Samuel studies concern notebooks, not a symbolic-music platform. Counts after review-round3-C20 (counted/direct): R1 4/3, R2 4/4, R3 4/4, R4 6/2. Still missing: a music-generation reproducibility study, a cross-machine measurement of the deterministic path, and peer-reviewed artifact-evaluation outcome data. Code alignment (2026-12-03, origin/main): by default the provider audit stores request and response hashes and the musical result, not the text sent and received; transcripts are opt-in (include/midigenesis/workspace/transcripts.h:40, src/workspace/transcripts.cpp:64), as C09 states. Unreported cross-compiler signal: CI builds with Visual Studio 2022 on windows-2022 (.github/workflows/windows-ci.yml, windows-msvc-vs2022 presets) while the local presets use Visual Studio 2026, and both run the pinned-fingerprint and compiled-MIDI hash tests (e.g. tests/unit/test_mgl_corpus.cpp); this implicit cross-compiler agreement holds only for green CI runs and is not reported as a result here. The artifact manifest records the compiler as 'MSVC' without the version the preregistration environment promised (deviation to log).\""
+  "2026-12-03 RP-117/RP-137 round 5 (review-round5-C20.json) W4-W6: gaps counts label (round 5), code cites (store.h:265-289, transcripts.cpp:63-64; verified at origin/main a3408665) and deviation pointer (deviations.md item 18); previous wording: \"Collberg and Proebsting (CACM 2016) not obtained in full (CACM 403; the 2013 Arizona TR is not peer reviewed and not counted). McFee et al. on open MIR practice and ACM artifact-evaluation literature not covered. No music-generation reproducibility study was found: the music-computing entries are MIR audio datasets and loaders (mirdata), an audio fingerprinter replication (Six et al.), a genre benchmark re-evaluation (Sturm GTZAN, preprint), an evaluation survey (Urbano et al.) and documentation cases (Boutard and Guastavino; Hentschel et al., partial); MARBLE is a benchmark (partial, indirect). LLM nondeterminism evidence includes a preprint (Atil et al.) and two peer-reviewed studies (Ouyang et al. 2025; Chen, Zaharia and Zou 2024), used only for the claim's LLM exclusion. The Pimentel and Samuel studies concern notebooks, not a symbolic-music platform. Counts after review-round3-C20 (counted/direct): R1 4/3, R2 4/4, R3 4/4, R4 6/2. Still missing: a music-generation reproducibility study, a cross-machine measurement of the deterministic path, and peer-reviewed artifact-evaluation outcome data. Code alignment (2026-12-03, origin/main): by default the provider audit stores request and response hashes and the musical result, not the text sent and received; transcripts are opt-in (include/midigenesis/workspace/transcripts.h:40, src/workspace/transcripts.cpp:64), as C09 states. Unreported cross-compiler signal: CI builds with Visual Studio 2022 on windows-2022 (.github/workflows/windows-ci.yml, windows-msvc-vs2022 presets) while the local presets use Visual Studio 2026, and both run the pinned-fingerprint and compiled-MIDI hash tests (e.g. tests/unit/test_mgl_corpus.cpp); this implicit cross-compiler agreement holds only for green CI runs and is not reported as a result here. The artifact manifest records the compiler as 'MSVC' without the version the preregistration environment promised (deviation to log).\"",
+  "2026-12-03 RP-137 (redteam-register legacy items): answer_type coded for 42 legacy review items (c 41, d 1); superseded_by added where a later review round replaced the action; no other field changed."
  ],
  "revised_claim_previous": "An openly documented platform with pinned artifacts, stable interfaces and traceable evidence can make the results of its deterministic offline path (seeded procedural generation, MGL compilation, export and metrics) more repeatable and auditable. Outputs that depend on a language model (remote Claude, local Qwen) are excluded from this reproducibility scope: hosted model versions cannot be pinned and LLM outputs vary across runs even at settings meant to be deterministic, so for them the platform can at most record what was sent and received. Repeatability of one pinned configuration also does not establish robustness across seeds, data, model versions or environments.",
  "counterargument_previous": "Openness and documentation are necessary but not sufficient. Model-dependent outputs (remote Claude, local Qwen) cannot be pinned by the platform, and LLM outputs vary across runs even at temperature 0 with a fixed seed (Atil et al., preprint), so the claim is limited to the deterministic offline path. Repeatability of one configuration does not imply robustness (Bouthillier et al. 2021), and providing artifacts does not ensure that they build (Collberg and Proebsting 2016, not read in full; Pimentel et al. 2021 found pinned requirement files often failed to install).",
@@ -2269,44 +2316,56 @@
   {
    "finding": "counterargument_field: last sentence should add 'on one machine and build' (X1 scope); X1 did not realise recorded LLM plans",
    "response": "Scoped as proposed.",
-   "action": "counterargument"
+   "action": "counterargument",
+   "answer_type": "c",
+   "superseded_by": {
+    "round": "review-round4-C20",
+    "action": "round4_review_response[0]: counterargument tightened again to the reviewer's wording"
+   }
   },
   {
    "finding": "gaps_field: stale (MARBLE direct; 'R1 and R3 unchanged (3 direct each)')",
    "response": "Rewritten with the round-3 counts and labels; 'no music-generation reproducibility study found' kept.",
-   "action": "gaps"
+   "action": "gaps",
+   "answer_type": "c"
   },
   {
    "finding": "revised_claim acceptable",
    "response": "No change.",
-   "action": "none"
+   "action": "none",
+   "answer_type": "c"
   },
   {
    "finding": "node: warrant attributions (Pawel for R3 condition; Henderson for repeated seeds), X1-scoped response, stale qualifier marker, edges pointer to trace.md",
    "response": "Applied the reviewer's word-neutral replacements in argument-nodes/C20.md.",
-   "action": "node"
+   "action": "node",
+   "answer_type": "c"
   },
   {
    "finding": "argument-map.md line 32 'pinned artifacts (C20) make outputs ... reproducible' contradicts the narrowed C20",
    "response": "Not edited (outside this feature's write scope); flagged for the lead in trace.md and the final report.",
-   "action": "flag to lead"
+   "action": "flag to lead",
+   "answer_type": "c"
   }
  ],
  "round4_review_response": [
   {
    "finding": "counterargument: still asserts 'not confounded' while conceding the premise was not tested on LLM plans",
    "response": "Tightened to the reviewer's wording ('can be separated ... to the extent the plans take the deterministic path X1 tested').",
-   "action": "counterargument"
+   "action": "counterargument",
+   "answer_type": "c"
   },
   {
    "finding": "node: stale Check line; 'Chen 2022' ambiguous with Chen-Zaharia-Zou",
    "response": "Check line replaced; 'Chen et al. 2022'.",
-   "action": "argument-nodes/C20.md"
+   "action": "argument-nodes/C20.md",
+   "answer_type": "c"
   },
   {
    "finding": "argument-map.md lines 27, 32-33, 69 lack the narrowed C20 scope",
    "response": "Not edited (lead action); flagged in trace.md.",
-   "action": "flag to lead"
+   "action": "flag to lead",
+   "answer_type": "c"
   }
  ],
  "round5_review_response": [

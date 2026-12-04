@@ -59,6 +59,53 @@ Resolved autonomously with documented defaults (no owner questions asked; brief 
 - Q: Where does Valmeekam et al. go? → A: Into C06-R1 `contrary` (finding: binary verifier feedback gave most of the
   gain), answered or conceded in the argument note alongside Stechly et al.
 
+### Checklist review 2026-12-03
+
+Recorded while closing the feature. These resolve wording gaps found by the requirements-quality checklist and align
+the spec with what this feature and later review rounds did; they do not change what was delivered.
+
+- Q (checklist review 2026-12-03): Which directness rule governs after review round 3? → A: Review round 3
+  (`lit/review-round3-C06.json` `method`) applied the C04-C06 convention: direct = the mechanism tested in LLM agents or
+  applications, with `music_domain` judged separately; counts under a music-only rule are given per reason there. The
+  first Clarification above is this feature's baseline; under the convention Self-Refine, CRITIC and Self-Debug are
+  direct (Self-Debug restated from indirect) and not music. Reviewer labels win over this feature's labels.
+- Q (checklist review 2026-12-03): Was a `no_direct_search` trail required after all? → A: Only if no music link was
+  found (FR-007, SC-005, data-model.md). The RP-058 no-direct trail (8 logged queries on OpenAlex and Crossref plus the
+  Self-Refine citing-works chain, `lit/search-log-C06.jsonl` lines tagged "RP-058 no-direct") found Ding 2026
+  (doi:10.31224/7995), merged as a direct music link with `found_by` instead of `merged_from`; the reason therefore
+  carries no `no_direct_search` field, which review round 3 confirmed. The first Clarification's "gets a trail" applied
+  only while no music link was known.
+- Q (checklist review 2026-12-03): Where did Saunders et al. end up? → A: Merged by this feature as a link, then moved
+  to `contrary` by the round-3 fixes: review round 3 judged it partial (the critique advantage needed best-of-N
+  selection of critiques, and compute-matched direct refinement appeared stronger), so its bearing qualifies R1 beside
+  Stechly and Valmeekam. The third Clarification above is the baseline decision; its "different method" was the
+  controlled comparison of critique-conditioned against direct refinement.
+- Q (checklist review 2026-12-03): Which contrary work is "strongest"? → A: The verified contrary work that, if true,
+  defeats the reason's mechanism most directly, ranked: direct above indirect, compute-matched or controlled comparison
+  above unmatched, multi-domain or larger samples above single tasks. Before the red team this was Stechly et al. with
+  Valmeekam et al. (counted once as one group's runs, review round 4); after RP-143 the red-team findings recorded in
+  `lit/redteam-C06.json` for C06-R1 (Exact Feedback 2026 first) are the strongest and are answered in the reason's
+  `redteam_response`.
+- Q (checklist review 2026-12-03): May contrary items be cited in the note? → A: Only as counterevidence that the note
+  concedes or answers, never as support. Admissible support is a link counted after review (`claim-evidence-matrix.csv`)
+  or a link newly merged with `access: full_text` and a locator read by the worker; partial links (Self-Refine after
+  round 4) appear only as conceded limits.
+- Q (checklist review 2026-12-03): How is the 4-sentence limit counted, and what governs later rounds? → A: A sentence
+  is a text unit ending in '.', '?' or '!' followed by a space or the end of the field; abbreviations (et al., Sec.,
+  e.g.) and decimal points do not end sentences. The limit binds the note as this feature first wrote it (end state
+  "implemented, awaiting re-review"). Later re-reviews (`lit/review-round3-C06.json` .. `lit/review-round6-C06.json`)
+  and the RP-143 red-team reconciliation lengthened the note with the concessions they required; those edits are
+  governed by the review files and the RP-123 node budget, not by SC-003.
+- Q (checklist review 2026-12-03): How is "implemented, awaiting re-review" recorded? → A: Each merged item carries
+  `review_status: "awaiting re-review"` (data-model.md) until a review file records identity, locator, finding and
+  verdict; later rounds set values such as "re-reviewed (round 4)".
+- Q (checklist review 2026-12-03): Which cache location is of record? → A: `docs/pdf/` (gitignored, shared by the
+  worktrees); `out/paper-cache` in the ledger acceptance text is the round-1 cache and is not the location of record.
+- Q (checklist review 2026-12-03): Which access and privacy rules apply? → A: Lawful open access only (no paywall
+  bypass); the OpenAlex key is read from file at call time and sent only as a bearer header, never printed, logged,
+  written or put in a URL; on OpenAlex HTTP 429 no keyless or anonymous call is made and identity falls back to
+  Crossref, DataCite, the arXiv API or Europe PMC with the deviation logged; arXiv fetches at least 3 s apart; quotes
+  under 15 words; no git writes and no `.specify/feature.json` edits (the lead commits).
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Scout candidates verified and merged (Priority: P1)

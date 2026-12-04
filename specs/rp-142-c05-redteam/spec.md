@@ -18,6 +18,14 @@ Resolved autonomously with defaults from the red-team brief (no owner stop).
 - Q: Do Crossref runs of the same query count separately toward screening? → A: Yes; each (source, query) call is logged and its top 15 hits screened; a work already screened under the same reason is recorded once.
 - Q: What decides a verdict? → A: stands = every verified opposing work is answered by equal-or-stronger direct evidence; narrow = the reason holds only in a stated sub-scope; concede = it holds but must state a named contrary finding; drop = verified opposing evidence outweighs support or support is indirect only.
 - Q: How is "strongest" opposing evidence ranked? → A: Surveys, meta-analyses, multi-benchmark and replication studies above single benchmarks; direct above indirect; music-domain above non-music for the music-facing parts of the claim.
+- Q (checklist review 2026-12-03): What if OpenAlex is unavailable? → A: The key is sent only as a bearer header and
+  never logged; on HTTP 429 no keyless or anonymous OpenAlex call is made, the affected preregistered queries run on
+  Crossref (and DataCite) instead, identity is checked on Crossref, DataCite, arXiv or Europe PMC, and the deviation is
+  logged in `search-log-redteam-C05.jsonl` and `redteam-C05.json`. Delivered: no 429 occurred (36 OpenAlex and 8
+  Crossref calls).
+- Q (checklist review 2026-12-03): Where are the red-team findings answered? → A: In `lit/C05.json` `redteam_response`
+  (claim-level RTC items and one response per audit item, verdict and must_answer per reason) and in the RP-122 node;
+  review rounds 4-5 check the answers (`redteam_response_review`). This feature only produces the findings.
 
 ## Blind inputs (the only inputs read before Phase 2)
 

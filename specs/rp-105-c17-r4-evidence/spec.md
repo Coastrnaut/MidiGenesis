@@ -67,6 +67,16 @@ Resolved autonomously with documented defaults (no owner questions asked; brief 
   lookups for MusIAC (OpenAlex, Crossref) are logged in `lit/search-log-C17.jsonl`, tagged RP-105.
 - Q: Do existing links get `music_domain`? → A: No; only the merged item (standing decision).
 
+- Q: (checklist review 2026-12-03) Do this feature's FRs and SCs also bind the later rounds on C17-R4? → A: No.
+  They describe the RP-105 revision-3 task and are judged on the state it handed over (the RP-105 rows of
+  `specs/rp-105-c17-r4-evidence/trace.md`). Later changes to C17-R4 came from the independent re-reviews
+  (`lit/review-round3-C17.json` to `lit/review-round6-C17.json`) and the red team RP-154 (`lit/redteam-C17.json`) and
+  are governed by those files and the RP-134 node budget. In particular: after review round 3 the lead adopted the C17
+  directness rule (direct = measured on symbolic music or symbolic music generation), which supersedes the directness
+  defaults and alignments of this spec; entries with `merged_from` `redteam-RP-154` or a review file are later-round
+  merges, not this feature's; and the 4-sentence `argument_note` limit binds the note this task wrote, while the later
+  answered note is governed by the review rounds.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Scout candidate verified and merged (Priority: P1)
@@ -92,7 +102,9 @@ MusIAC are one group; concedes the density interaction, entanglement and tonal-t
 
 - The LNCS DOI resolves to a chapter title differing from the arXiv title: one study if authors and content match;
   logged.
-- The cached `arxiv-2202.05528.pdf` hash differs: re-fetch once from arXiv (at least 3 s spacing, 60 s on HTTP 429).
+- The cached `arxiv-2202.05528.pdf` hash differs: re-fetch once from arXiv (at least 3 s spacing, 60 s on HTTP 429);
+  if it still differs or cannot be read, MusIAC is dropped and logged, and R4 stays at 3 counted links (FR-001 met).
+- The locator does not contain the paraphrased finding: corrected from own reading (logged) or dropped.
 - Another agent is editing `lit/C17.json`: Phase B waits for "proceed"; RP-102..RP-105 edit serially.
 
 ## Requirements *(mandatory)*
@@ -107,7 +119,10 @@ MusIAC are one group; concedes the density interaction, entanglement and tonal-t
 - **FR-004**: Each decision MUST be logged in `lit/screening-C17.csv`; each query in `lit/search-log-C17.jsonl` tagged
   RP-105.
 - **FR-005**: The `argument_note` MUST have at most 4 sentences, follow only from counted or newly merged links, keep
-  the round-2 numbers, name the group dependence and concede the strongest counterevidence.
+  the round-2 numbers verbatim (density adherence 0.88 to 0.62 with the tension token; 0.85 at 8 bars and 0.62 at
+  16 bars with beam search), name the group dependence (MorpheuS, Guo 2020 and MusIAC one group; Ebrahimzadeh et al.
+  independent) and concede the strongest counterevidence with the same scope wording as the reason text
+  ("approximately separable, at short lengths, tonal tension only").
 - **FR-006**: The stale reason-level `note` MUST be corrected by appending, with the change in the trace table.
 - **FR-007**: Writes MUST be limited to `lit/C17.json`, `lit/search-log-C17.jsonl`, `lit/screening-C17.csv` and this
   feature directory; no git writes, no `.specify/feature.json` edits.

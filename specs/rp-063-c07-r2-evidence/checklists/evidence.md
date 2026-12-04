@@ -10,37 +10,38 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Is the question of the bounded crash search stated precisely enough that a hit can be classified as direct, indirect or out of scope? [Completeness, Spec §Clarifications, §FR-003]
-- [ ] CHK002 Are the fields of the no_direct_search record (question, sources, query count, date, outcome) specified? [Completeness, Spec §Key Entities, §FR-003]
-- [ ] CHK003 Are the verification steps (identity, cached PDF hash, locator read) required for any new link the search finds? [Completeness, Spec §FR-004]
-- [ ] CHK004 Is the C09 non-independence clause required in the reason's note? [Completeness, Spec §FR-011]
+- [x] CHK001 Is the question of the bounded crash search stated precisely enough that a hit can be classified as direct, indirect or out of scope? [Completeness, Spec §Clarifications, §FR-003] (Met: Clarification 2 plus checklist-review Clarification classification rule (direct, indirect, out of scope))
+- [x] CHK002 Are the fields of the no_direct_search record (question, sources, query count, date, outcome) specified? [Completeness, Spec §Key Entities, §FR-003] (Met: Key Entities no_direct_search record and FR-003; delivered string in lit/C07.json C07-R2)
+- [x] CHK003 Are the verification steps (identity, cached PDF hash, locator read) required for any new link the search finds? [Completeness, Spec §FR-004] (Met: FR-004)
+- [x] CHK004 Is the C09 non-independence clause required in the reason's note? [Completeness, Spec §FR-011] (Met: FR-011; delivered C07-R2 note (RP-063 clause))
 
 ## Requirement Clarity
 
-- [ ] CHK005 Is the in-memory limit of SeraEdit's R2 evidence required to be stated in the argument note? [Clarity, Spec §US3, SC-004]
-- [ ] CHK006 Is the reason IteraSong stays partial for R2 (undefined consistency metric, no injected failure) recorded rather than implied? [Clarity, Spec §Clarifications]
-- [ ] CHK007 Is "general application crash-consistency study" distinguished from "music-domain" for screening purposes? [Clarity, Spec §Edge Cases]
+- [x] CHK005 Is the in-memory limit of SeraEdit's R2 evidence required to be stated in the argument note? [Clarity, Spec §US3, SC-004] (Met: SC-004 and US3; delivered note: SeraEdit observes it in memory)
+- [x] CHK006 Is the reason IteraSong stays partial for R2 (undefined consistency metric, no injected failure) recorded rather than implied? [Clarity, Spec §Clarifications] (Met: Clarification 1 (undefined consistency metric, no injected failure))
+- [x] CHK007 Is "general application crash-consistency study" distinguished from "music-domain" for screening purposes? [Clarity, Spec §Edge Cases] (Met: Edge Cases plus checklist-review Clarification (music-domain is a property of the system tested))
 
 ## Requirement Consistency
 
-- [ ] CHK008 Is the search budget (>= 6 queries here) consistent with the per-worker cap of 60 OpenAlex searches across the four C07 features? [Consistency, Spec §Assumptions, Plan §Technical Context]
-- [ ] CHK009 Is the cache location consistent between spec, plan and ledger acceptance, with precedence stated? [Consistency, Spec §Clarifications]
+- [x] CHK008 Is the search budget (>= 6 queries here) consistent with the per-worker cap of 60 OpenAlex searches across the four C07 features? [Consistency, Spec §Assumptions, Plan §Technical Context] (Met: Assumptions and plan Performance Goals: this feature budgets <= 10 of the 60)
+- [x] CHK009 Is the cache location consistent between spec, plan and ledger acceptance, with precedence stated? [Consistency, Spec §Clarifications] (Met: Clarification 5 (docs/pdf supersedes out/paper-cache))
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK010 Can SC-003 (>= 6 queries across >= 2 sources tagged for C07-R2) be counted from the log without interpretation? [Measurability, Spec §SC-003]
-- [ ] CHK011 Can the 4-sentence limit be counted objectively? [Measurability, Spec §SC-004]
+- [x] CHK010 Can SC-003 (>= 6 queries across >= 2 sources tagged for C07-R2) be counted from the log without interpretation? [Measurability, Spec §SC-003] (Met: checklist-review Clarification: SC-003 counted from notes prefix C07-R2 and source field)
+- [x] CHK011 Can the 4-sentence limit be counted objectively? [Measurability, Spec §SC-004] (Met: checklist-review Clarification: sentence counting rule; later rounds governed by review files)
 
 ## Edge Case Coverage
 
-- [ ] CHK012 Are documentation-only, abstract-only and paywalled hits each given a defined outcome? [Edge Case, Spec §Edge Cases]
-- [ ] CHK013 Is the case "search finds a direct crash study" given a defined path (new link, revision 3, unreviewed)? [Coverage, Spec §US2]
+- [x] CHK012 Are documentation-only, abstract-only and paywalled hits each given a defined outcome? [Edge Case, Spec §Edge Cases] (Met: Edge Cases: documentation excluded, abstract-only or paywalled not counted)
+- [x] CHK013 Is the case "search finds a direct crash study" given a defined path (new link, revision 3, unreviewed)? [Coverage, Spec §US2] (Met: US2 acceptance 1: added as revision 3, unreviewed)
 
 ## Write Scope and Dependencies
 
-- [ ] CHK014 Is the write scope limited to the three lit files plus gitignored PDFs, with no git writes? [Completeness, Spec §FR-008]
-- [ ] CHK015 Is the dependency on the lead's concurrent edits (Phase B wait, re-derive baseline) documented? [Dependency, Spec §Edge Cases, §Assumptions]
+- [x] CHK014 Is the write scope limited to the three lit files plus gitignored PDFs, with no git writes? [Completeness, Spec §FR-008] (Met: FR-008 plus checklist-review Clarification on access and privacy)
+- [x] CHK015 Is the dependency on the lead's concurrent edits (Phase B wait, re-derive baseline) documented? [Dependency, Spec §Edge Cases, §Assumptions] (Met: Edge Cases and Assumptions (Phase B waits, re-derive))
 
 ## Notes
 
+- Reviewed 2026-12-03 (checklist pass): all items met; spec/plan fixes noted inline.
 - `/speckit-implement` reads checklist state but does not modify markers.

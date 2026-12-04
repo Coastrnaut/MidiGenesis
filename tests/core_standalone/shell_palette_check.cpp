@@ -17,7 +17,7 @@
 using namespace mg::shell;
 
 namespace {
-// Window commands of docs/round3/ux/keyboard.md (MG-527) and the studio2 shell (MG-393..MG-396), menu order.
+// Window commands of docs/lab/engineering/rounds/round3/ux/keyboard.md (MG-527) and the studio2 shell (MG-393..MG-396), menu order.
 const std::vector<std::pair<const char*, const char*>> kCommands = {
     {"actionNew", "File > New"}, {"actionOpen", "File > Open..."}, {"actionSave", "File > Save"},
     {"actionExportBundle", "File > Export bundle..."}, {"actionExportProductionMidi", "File > Export production MIDI..."},

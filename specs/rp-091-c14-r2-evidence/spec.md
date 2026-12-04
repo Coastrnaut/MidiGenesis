@@ -24,7 +24,7 @@ Matter, single-metric ranking hides cheaper agents; supports only the first conj
 Akhter Sec 2.4 (Chebyshev, epsilon-constraint and reference-point scalarizations reach non-convex points) and
 Allmendinger et al. 2022 (with many objectives nearly every candidate is nondominated). The paper's own X7
 (`docs/lab/paper/experiments.md`): a median 8 of 10 candidates per brief were nondominated, and 0.68 of nondominated
-candidates fell outside the composite's top three against 0.70 for a random ranking (permutation P = 0.15); X7 does not
+candidates fell outside the composite's top three against 0.70 for a random ranking (permutation P = 0.15); the composite kept one fixed genre weight profile, never varied; X7 does not
 show that the scalar discards trade-offs or that Pareto search finds better music. Scout candidates: Chen and Li 2023
 (TOSEM 32(1), arXiv 2202.03728: Pareto search beat its best weighted counterpart in up to 77% of 604 comparisons given
 enough budget; weighted search was more efficient early and normalization-sensitive), Emmerich and Deutz 2018 (Natural
@@ -54,6 +54,19 @@ Resolved autonomously with documented defaults (no owner questions asked).
   recomputed; `out/paper-cache` is only a legacy fallback.
 - Q: Must R2 gain new searches? → A: No new supporting search is required (3 counted, 1 direct); only the 4 scout
   candidates are verified, and any query run during verification is logged with tag RP-091.
+
+- Q: How are this task's counts, directness labels and note limit read after later review rounds? (checklist
+  review 2026-12-03) → A: They are this task's snapshot. Later rounds changed them: `lit/review-round3-C14.json`
+  adopted the C14 directness rule (direct when the reason's own mechanism is tested in music generation or on outputs
+  or configurations of an LLM or other learned generative model; recorded in `gaps` as adopted post hoc, with the
+  music-only count beside it), which relabelled Jaques et al. (R1), Freitas and Guimaraes (R2), Kapoor et al. (R2) and
+  QDAIF (R3) direct and Akhter et al. (R2) indirect; RP-151 red-team merges (`merged_from: "redteam-RP-151"`) and
+  review rounds 4-6 added links and rewrote the argument notes past 4 sentences under the RP-131 word budget. Review
+  files are read last-wins per reason and work_key and govern the paper's state as `tools/integrate.py` builds it;
+  this task's FR/SC are judged on its own merge. A merged link counts as unreviewed while no review-round file holds a
+  verdict for its reason and work_key; `revision: 3` plus `merged_from` mark it as merged by this task. For the
+  4-sentence limit a sentence is text ending in '.', '?' or '!' followed by a space or the end of the note;
+  abbreviations (et al., e.g.) and decimals do not end a sentence.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -146,7 +159,9 @@ link) with the numbers 8 of 10 and 0.68 vs 0.70.
 - **Reason C14-R2**: text, revised text, status, links, contrary, note, argument note.
 - **Link / contrary entry**: work key, identity fields, access, locator, finding, entailment or bearing, directness,
   music_domain, cache sha256, source URL, revision, merged_from.
-- **Screening row** and **search-log line** as in the worker brief.
+- **Screening row**: work_key, title, year, stage, decision, reason, claim_reason (columns of
+  `lit/screening-C14.csv`); a dropped candidate has decision `exclude` and the failed check in `reason`.
+- **Search-log line**: date, source, query, filters, returned, examined, notes (the notes start with the task tag).
 
 ## Success Criteria *(mandatory)*
 

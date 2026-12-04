@@ -86,3 +86,32 @@ count. Writes limited to argument-nodes/C15.md and specs/rp-132-c15-argument/tra
 - [X] T033 Decide review-round6-C15 fix 5 (optional Qualifiers rewrite "(MidiGenesis matches exact forms only)" offset by dropping "; X1-X5 do not bear"): check it against FR-011 (Experiments names X1-X5 as not bearing) and the 275-word limit; record the decision as claim-level CL-03 with answer_type (partial)
 - [X] T034 Confirm `lit/C15.json` and `argument-nodes/C15.md` carry no "not yet gated" for MG-622, MG-629, MG-630 or MG-637 (all pass on origin/main a3408665); report the paper-wide stale phrases (fix 4) to the lead without editing files outside C15 scope (stale)
 - [X] T035 Run `python -I scripts/quality_gate.py scan` (T10: 0 wording hits), check `lit/C15.json` parses and the node word count (missing)
+
+## Phase 14: Joining clause in the Warrant (RP-002 FR-002, 2026-12-03)
+
+**Goal**: the Warrant says how the four reasons together reach the claim (RP-002 FR-002, "Checklist review 2026-12-03" clarification), with no new fact and no claim stronger than Claim (final). **Independent test**: the Warrant ends with one joining clause naming R1-R4; the six fields are <= 275 words by the RP-002 counting rule (whitespace tokens of the six bulleted fields with bold labels; heading, Open items and Check excluded).
+
+- [X] T036 Node Warrant: add "Jointly: R1-R3, controllable, checkable melody structure; R4, part separation." from C15-R1..R4 revised_text and the two-part revised_claim; trims: R3 "repetition is measurable, its realisation generator-dependent", Qualifiers "timbre also matters" dropped (Claim keeps "one segregation cue among several"); X1-X5 mapping kept (FR-011); six fields 272 -> 275 words; trace.md rows 59-61 — done
+- [X] T037 Run `python -I scripts/quality_gate.py scan` (T10 clean) and the RP-002 word count — done
+
+## Phase 15: Joining-clause review (independent reviewer, 2026-12-03)
+
+**Goal**: the Warrant's joining clause follows from the four reasons in lit/C15.json (revised_claim, revised_text, argument_note), adds no fact, is no stronger than Claim (final), says how the reasons together reach the claim (RP-002 FR-002) and reads as a plain sentence. **Independent test**: the clause below is in the node; six fields <= 275 by the RP-002 rule.
+
+- [X] T038 Node Warrant joining clause: "Jointly: R1-R3, controllable, checkable melody structure; R4, part separation." -> "Jointly, R1-R3 make melody structure, R4 part separation, checkable." (plain sentence; R3 supports measurability, not control, so the joint statement keeps checkability; control stays in R1, R2; 9 words; node 275) — done
+- [X] T039 Run the RP-002 word count and `python -I scripts/quality_gate.py scan` — done
+- [X] T040 Trace the new joining clause: trace.md row 62 — done
+
+## Phase 16: Convergence
+
+- [X] T041 Amend contracts/c15-node.md item 4 ("the C15 entry of `counterarguments.md` (circularity)") with a dated note pointing to the closing-checklist Clarification: the node counterargument is the RP-152 red-team objection "not monotone in merit", per FR-006 and contracts/c15-node.md item 4 (partial) — done: contracts/c15-node.md item 4 carries a dated note pointing to the closing-checklist Clarification: the counterargument is the RP-152 red-team objection 'not monotone in merit'
+
+## Phase 17: Convergence
+
+- [X] T042 Update the data-model Check row ("pending (lead adversarial check)") to the recorded state in adversarial-review.md (review-round6-C15, revise, applied), with a dated note, per contracts/c15-node.md item 7 (contradicts) — done: data-model Check row gives the recorded form with a dated note
+- [x] T043 Add the Check line to the C15 node (it has none) in the recorded form "- **Check:** review-round6-C15 — revise, applied; closed (adversarial-review.md, Round 2 (node checks))", outside the word count, per contracts/c15-node.md item 7 and rp-002 FR-007 (missing) — open: C15 node edits are outside this pass's scope (lead) — done: Check line added to C15 (2026-12-03), word count unchanged (275)
+
+## Phase 18: Convergence
+
+- [X] T044 Replace quickstart steps 1-2 (labels 'Final wording' and 'Counterargument', which the node no longer uses; prose count) with the RP-002 six-field one-liner (six field lines, bold labels included; heading, bullet markers, Open items and Check excluded), with a dated note, per SC-001/SC-002 (contradicts) — done: quickstart step 1 runs the RP-002 one-liner (prints '6 275'); step 2 marked merged
+- [X] T045 Update the data-model Check note "the node line is open, tasks.md T043" now that the node carries the Check line, per contracts/c15-node.md item 7 (partial) — done: data-model note reads "the node line was added 2026-12-03, tasks.md T043"

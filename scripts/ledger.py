@@ -5,12 +5,12 @@ Commands:
   init                      build ledger from the archived rounds and active autocreator.md (all features pending; never overwrite)
   extend --round 4 [--dry-run] [--baseline-rev REV] [--manifest P] [--write-manifest|--check-manifest]
                             MG-582: append the Round 4 plan entries (MG-582..MG-610) as pending records after the 581
-                            existing ones, checked against the provenance manifest docs/round4/ledger-append.json, and
+                            existing ones, checked against the provenance manifest docs/lab/engineering/rounds/round4/ledger-append.json, and
                             declare `round4`; never alters an existing record, refuses a second run (lead only)
   extend --round 5 [same options]
                             MG-612: append the Round 5 plan entries (MG-612..MG-643) after the 611 records
                             MG-001..MG-611 (Round 4 owner amendment included), checked against
-                            docs/round5/ledger-append.json, and declare `round5` (requires `round4`; lead only)
+                            docs/lab/engineering/rounds/round5/ledger-append.json, and declare `round5` (requires `round4`; lead only)
   amend-round4 ID [--dry-run] MG-611: append one owner-amendment plan entry (ROUND4_AMENDMENTS, e.g. MG-611 from the
                             owner's chat request of 2026-12-02) as a pending record after the Round 4 records; the
                             manifest, the round4 block and every existing record stay unchanged (lead only);
@@ -55,11 +55,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 import os
 LEDGER = Path(os.environ.get("MG_LEDGER_PATH", ROOT / ".autonomy" / "ledger.json"))
-SPEC = ROOT / "autocreator.md"
-LEGACY_SPEC = ROOT / "docs" / "archive" / "autocreator-round1.md"
-ROUND2_SPEC = ROOT / "docs" / "archive" / "autocreator-round2.md"
-ROUND3_SPEC = ROOT / "docs" / "archive" / "autocreator-round3.md"  # MG-582: Round 3 plan archived at Round 4 start
-ROUND4_SPEC = ROOT / "docs" / "archive" / "autocreator-round4.md"  # MG-612: Round 4 plan archived at Round 5 start
+SPEC = ROOT / "docs" / "lab" / "engineering" / "autocreator.md"  # moved from the repository root (docs cleanup 2026-12-03)
+LEGACY_SPEC = ROOT / "docs" / "lab" / "engineering" / "rounds" / "archive" / "autocreator-round1.md"
+ROUND2_SPEC = ROOT / "docs" / "lab" / "engineering" / "rounds" / "archive" / "autocreator-round2.md"
+ROUND3_SPEC = ROOT / "docs" / "lab" / "engineering" / "rounds" / "archive" / "autocreator-round3.md"  # MG-582: Round 3 plan archived at Round 4 start
+ROUND4_SPEC = ROOT / "docs" / "lab" / "engineering" / "rounds" / "archive" / "autocreator-round4.md"  # MG-612: Round 4 plan archived at Round 5 start
 REPO_LEDGER = ROOT / ".autonomy" / "ledger.json"
 STATES = {"pending", "in_progress", "pass", "blocked", "failed"}
 REAL_STATES = {"not_applicable", "pending", "blocked", "pass"}
@@ -397,7 +397,7 @@ def round2_rules(f: dict, have_git: bool) -> list[str]:
     return errs
 
 
-OWNER_REVIEW = ROOT / "docs" / "round2-owner-review.md"
+OWNER_REVIEW = ROOT / "docs" / "lab" / "engineering" / "rounds" / "round2" / "owner-review.md"
 DECISION_RE = re.compile(r"not owner approval|lead session|autonomous|owner|blocked on", re.I)
 
 
@@ -562,8 +562,8 @@ def cmd_summary(_a) -> int:
 # --- MG-582 round extension ------------------------------------------------------------------------------------
 ROUND4 = {
     "first": 582, "last": 610, "baseline_count": 581, "plan": "autocreator.md",
-    "historical_plan": "docs/archive/autocreator-round3.md", "manifest": "docs/round4/ledger-append.json",
-    "owner_plan": "docs/round4/round4-plan.md", "format": "midigenesis.round4.ledger_append_provenance",
+    "historical_plan": "docs/lab/engineering/rounds/archive/autocreator-round3.md", "manifest": "docs/lab/engineering/rounds/round4/ledger-append.json",
+    "owner_plan": "docs/lab/engineering/rounds/round4/round4-plan.md", "format": "midigenesis.round4.ledger_append_provenance",
     "scope_note": ("Round 4 (AI-first studio) owner authorized 2026-12-01; the 581 prior records are preserved exactly as "
                    "data (digest baseline_records_sha256 at baseline_revision); 29 new records appended pending by "
                    "`ledger.py extend --round 4`; never re-append."),
@@ -578,8 +578,8 @@ ROUND4["amendments"] = ROUND4_AMENDMENTS
 # Round 4 ledger including the owner amendment MG-611.
 ROUND5 = {
     "round": 5, "first": 612, "last": 643, "baseline_count": 611, "plan": "autocreator.md",
-    "historical_plan": "docs/archive/autocreator-round4.md", "manifest": "docs/round5/ledger-append.json",
-    "owner_plan": "docs/round5/round5-plan.md", "format": "midigenesis.round5.ledger_append_provenance",
+    "historical_plan": "docs/lab/engineering/rounds/archive/autocreator-round4.md", "manifest": "docs/lab/engineering/rounds/round5/ledger-append.json",
+    "owner_plan": "docs/lab/engineering/rounds/round5/round5-plan.md", "format": "midigenesis.round5.ledger_append_provenance",
     "requires": "round4", "audit": "round5_migration_check.py",
     "scope_note": ("Round 5 (full songs and albums with Claude and Qwen) owner approved 2026-12-03; the 611 prior records "
                    "(Round 4 owner amendment MG-611 included) are preserved exactly as data (digest "

@@ -11,7 +11,7 @@ Heading `### C17 (RP-134) - <short title>`, then six bold-labelled bullets:
 | Experiments | X1-X7 each: bears (with result) or does not bear; none tests the claim itself |
 | Edges | target claim, relation (supports, depends on, qualifies, sibling, related), one-line justification, status label |
 
-Outside the six fields: **Open items** block and **Check:** pending (lead adversarial check).
+Outside the six fields: **Open items** block and **Check:** recorded state review-round6-C17 — pass; closed (adversarial-review.md, Round 2 (node checks)) (dated note 2026-12-03, convergence T044: was "pending (lead adversarial check)"; the node line still uses its free-form wording, tasks.md T045).
 
 ## Edge
 from C17, to Cxx, relation, justification, status (`confirmed` / `revised` / `new` / `proposed`).

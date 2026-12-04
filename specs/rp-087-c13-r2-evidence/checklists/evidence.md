@@ -14,38 +14,38 @@ removed link, the directness fix and the encoding concession.
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are all three verification checks required for both scout candidates, including the one expected to be excluded? [Completeness, Spec §FR-003]
-- [ ] CHK002 Is the McKay and Fujinaga directness change specified with its source (review file) and recording field (`lead_fix`)? [Completeness, Spec §FR-005, §Clarifications]
-- [ ] CHK003 Is logging required for the excluded Pop Music Transformer as well as the merged Kumar and Sarmento? [Completeness, Spec §FR-006]
-- [ ] CHK004 Are the fields a merged item must keep and add fully enumerated? [Completeness, Spec §FR-004, data-model.md]
+- [x] CHK001 Are all three verification checks required for both scout candidates, including the one expected to be excluded? [Completeness, Spec §FR-003] (Met: FR-003 plus checklist-review Clarification: three checks before any merge; the excluded re-offer needs identity against removed_links and a logged row)
+- [x] CHK002 Is the McKay and Fujinaga directness change specified with its source (review file) and recording field (`lead_fix`)? [Completeness, Spec §FR-005, §Clarifications] (Met: FR-005 and Clarifications: directness set indirect with a lead_fix citing review-round2-C04-C05-C06-C13.json (delivered in lit/C13.json))
+- [x] CHK003 Is logging required for the excluded Pop Music Transformer as well as the merged Kumar and Sarmento? [Completeness, Spec §FR-006] (Met: FR-006 and Clarifications: Pop Music Transformer logged as a screening exclude; checklist-review Clarification: every decision logged)
+- [x] CHK004 Are the fields a merged item must keep and add fully enumerated? [Completeness, Spec §FR-004, data-model.md] (Met: FR-004 and data-model.md: scout fields kept plus revision 3, merged_from, music_domain)
 
 ## Requirement Clarity
 
-- [ ] CHK005 Is the condition under which a reviewer-removed work may be re-merged ("answers the recorded objection") stated precisely enough to decide? [Clarity, Spec §FR-004, §Clarifications]
-- [ ] CHK006 Is the part of Kumar and Sarmento that supports R2 (corpus reference values) separated from the part that does not (model-mediated tokenization) in the requirements? [Clarity, Spec §Clarifications]
-- [ ] CHK007 Is "strongest counterevidence or gap" defined for a reason whose contrary list is empty? [Ambiguity, Spec §FR-007]
+- [x] CHK005 Is the condition under which a reviewer-removed work may be re-merged ("answers the recorded objection") stated precisely enough to decide? [Clarity, Spec §FR-004, §Clarifications] (Met: checklist-review Clarification: answered only by a fixed-piece re-encoding effect not mediated by a trained model)
+- [x] CHK006 Is the part of Kumar and Sarmento that supports R2 (corpus reference values) separated from the part that does not (model-mediated tokenization) in the requirements? [Clarity, Spec §Clarifications] (Met: Clarifications: merged for the real-data corpus reference values; tokenization result in limitations as model-mediated)
+- [x] CHK007 Is "strongest counterevidence or gap" defined for a reason whose contrary list is empty? [Ambiguity, Spec §FR-007] (Met: Clarifications: with an empty contrary list the note names the conceded gaps (encoding alone not shown; McKay joint, not per-metric))
 
 ## Requirement Consistency
 
-- [ ] CHK008 Is the reason's encoding concession consistent with any new wording the note may adopt after merging Kumar and Sarmento? [Consistency, Spec §US2, §FR-007]
-- [ ] CHK009 Is SC-002 (counted links only) consistent with FR-001 and the "awaiting re-review" closure state? [Consistency, Spec §SC-002, §FR-008]
-- [ ] CHK010 Is the ledger acceptance text's cache location reconciled with the lead's `docs/pdf/` decision? [Conflict, Spec §Clarifications]
+- [x] CHK008 Is the reason's encoding concession consistent with any new wording the note may adopt after merging Kumar and Sarmento? [Consistency, Spec §US2, §FR-007] (Met: Clarifications and US2: encoding concession kept, not widened; later embedding-metric wording governed by the review files (checklist-review Clarification))
+- [x] CHK009 Is SC-002 (counted links only) consistent with FR-001 and the "awaiting re-review" closure state? [Consistency, Spec §SC-002, §FR-008] (Met: Clarifications: closure counts counted links only; FR-001, SC-002 and FR-008 agree)
+- [x] CHK010 Is the ledger acceptance text's cache location reconciled with the lead's `docs/pdf/` decision? [Conflict, Spec §Clarifications] (Met: Clarifications: PDF cache is docs/pdf/, out/paper-cache legacy fallback)
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK011 Can SC-003 (no directness label disagrees with the review file) be checked mechanically for new links that the review file does not yet cover? [Measurability, Spec §SC-003, Gap]
-- [ ] CHK012 Can SC-004 ("states the encoding gap or what changed it") be objectively judged? [Measurability, Spec §SC-004]
+- [x] CHK011 Can SC-003 (no directness label disagrees with the review file) be checked mechanically for new links that the review file does not yet cover? [Measurability, Spec §SC-003, Gap] (Met: checklist-review Clarification: compare with the newest review file covering each link; unreviewed labels are proposals)
+- [x] CHK012 Can SC-004 ("states the encoding gap or what changed it") be objectively judged? [Measurability, Spec §SC-004] (Met: checklist-review Clarification: SC-004 judged by a sentence stating the encoding-only gap or naming the link that closes it)
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK013 Is the outcome defined if Kumar and Sarmento fails verification (R2 stays at 3 counted links, no new merge)? [Edge Case, Gap]
-- [ ] CHK014 Is the behaviour defined when another agent changes `lit/C13.json` between verification and write? [Coverage, Spec §Edge Cases, research.md D6]
-- [ ] CHK015 Is it specified whether a contrary work met during verification is merged or only screened? [Coverage, Spec §Clarifications]
+- [x] CHK013 Is the outcome defined if Kumar and Sarmento fails verification (R2 stays at 3 counted links, no new merge)? [Edge Case, Gap] (Met: checklist-review Clarification: if every candidate fails, logged drops and 3 counted links remain)
+- [x] CHK014 Is the behaviour defined when another agent changes `lit/C13.json` between verification and write? [Coverage, Spec §Edge Cases, research.md D6] (Met: Edge Cases (wait for proceed), Clarifications (re-read lit/C13.json before any edit), research.md D6)
+- [x] CHK015 Is it specified whether a contrary work met during verification is merged or only screened? [Coverage, Spec §Clarifications] (Met: Clarifications (screened and logged) plus checklist-review Clarification (merged to contrary only after the three checks))
 
 ## Non-Functional and Dependencies
 
-- [ ] CHK016 Are access constraints (open access, key handling, quotes < 15 words) stated as requirements? [Completeness, Spec §FR-009]
-- [ ] CHK017 Is the dependency on the lead's "proceed" and re-review documented as a gate? [Dependency, Spec §Assumptions, §FR-008]
+- [x] CHK016 Are access constraints (open access, key handling, quotes < 15 words) stated as requirements? [Completeness, Spec §FR-009] (Met: FR-009 plus checklist-review Clarification on OpenAlex 429 fallback)
+- [x] CHK017 Is the dependency on the lead's "proceed" and re-review documented as a gate? [Dependency, Spec §Assumptions, §FR-008] (Met: Assumptions (proceed gates implementation) and FR-008 (unreviewed until re-review))
 
 ## Notes
 
@@ -54,3 +54,4 @@ removed link, the directness fix and the encoding concession.
 - `/speckit-implement` reads checklist checkbox state as a gate and must not modify markers
 - `checklists/requirements.md` has a separate built-in lifecycle maintained by `/speckit-specify` and `/speckit-clarify`
 - Items are numbered sequentially for easy reference
+- Reviewed 2026-12-03 (checklist pass): all items met; spec/plan fixes noted inline.

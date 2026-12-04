@@ -67,6 +67,10 @@ struct ProviderSettings {
     // MG-588: the Claude reasoning effort (low|medium|high|xhigh|max) derived from the model or set in Advanced; empty = not
     // sent (the model's default). Persisted as providers/claude/effort; invalid stored values load as empty.
     QString claudeEffort;
+    // Fix 2026-12-03: a pinned Claude model id. Empty (the default) = connect selects the newest Opus available to the
+    // key; otherwise connect selects exactly this listed model or fails without falling back. Persisted as
+    // providers/claude/pinnedModel; an invalid stored id loads as empty.
+    QString claudePinnedModel;
 };
 inline constexpr int kMaxKeyFilePathLength = 1024;
 // Trimmed path, at most 1024 characters and free of key-like text; otherwise empty.

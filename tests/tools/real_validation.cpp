@@ -20,6 +20,8 @@
 //   bench    MG-286: the real-model arms of the comparative benchmark (matched budgets) against one real provider.
 //   connect  MG-607: the studio's one-step Claude connect (model list, newest Opus, derived parameters, consent) with a
 //            test-scoped Credential Manager target that is deleted and verified absent, and the studio's local detect.
+//            --pin-model <id>: connect to exactly that listed model instead of the newest Opus (no fallback); the run
+//            record names the pin and model_id_used.
 //   production MG-642: one brief through the research song stages S0-S8 on the MG-633 campaign with a Claude lane and a
 //            Qwen lane (preflight with worst cases and the 80% stop line, --dry-run yes, resume, held requests, --resolve).
 //   aisong   MG-607: one AI song end to end (brief, MG-593 plan, approval, MG-218 coordinator with the MG-611 role tool
@@ -1566,7 +1568,7 @@ int cmdBench(const Args& a) {
         arms.push_back(ra->id);
     }
     if (arms.empty()) return 2;
-    QFile pf(QDir(a.get("repo", ".")).filePath("docs/protocol/prompts/tuning.json"));
+    QFile pf(QDir(a.get("repo", ".")).filePath("docs/lab/engineering/protocol/prompts/tuning.json"));
     if (!pf.open(QIODevice::ReadOnly)) return 4;
     auto set = bench::loadPromptSet(pf.readAll().toStdString(), "", bench::PromptMode::Development);
     if (!set.ok()) {
@@ -1863,6 +1865,10 @@ int cmdConnect(const Args& a) {
             }
             qt::HttpClaudeModelsPort models(mc);
             ai::ClaudeConnector connector(models, commit);
+            // --pin-model <id> (fix 2026-12-03): connect to exactly this listed model instead of the newest Opus.
+            const std::string pin = a.get("pin-model").trimmed().toStdString();
+            connector.setPinnedModel(pin);
+            c["pinned_model"] = pin;  // empty = the newest-Opus default
             std::atomic<bool> cancel{false};
             const auto t0 = std::chrono::steady_clock::now();
             const auto v = connector.validate(key, true, cancel);
@@ -1875,6 +1881,7 @@ int cmdConnect(const Args& a) {
             c["models_listed"] = static_cast<std::int64_t>(v.models.size());
             c["mock_transport"] = v.mockTransport;
             c["connected"] = res.connected;
+            c["model_id_used"] = res.connected ? res.model.id : std::string();  // the id written to the profile
             if (!v.ok) {
                 c["error_code"] = v.error.code;
                 c["error_kind"] = ai::connectErrorName(v.error.kind);
@@ -1888,6 +1895,7 @@ int cmdConnect(const Args& a) {
             if (v.selection.found) {
                 Json s = listedModelJson(v.selection.model);
                 s["is_opus"] = v.selection.isOpus;
+                s["pinned"] = v.selection.pinned;
                 s["reason"] = v.selection.reason;
                 c["selected"] = s;
                 auto d = ai::deriveParameters(ai::metadataFromListedModel(v.selection.model));

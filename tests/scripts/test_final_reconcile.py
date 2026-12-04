@@ -44,11 +44,11 @@ def plan_text(lo, hi):
 
 
 def build_template(dst: Path):
-    (dst / "docs" / "archive").mkdir(parents=True)
-    (dst / "docs" / "archive" / "autocreator-round1.md").write_text(plan_text(1, 136), encoding="utf-8", newline="\n")
-    (dst / "docs" / "archive" / "autocreator-round2.md").write_text(plan_text(137, 301), encoding="utf-8", newline="\n")
+    (dst / "docs" / "lab" / "engineering" / "rounds" / "archive").mkdir(parents=True)
+    (dst / "docs" / "lab" / "engineering" / "rounds" / "archive" / "autocreator-round1.md").write_text(plan_text(1, 136), encoding="utf-8", newline="\n")
+    (dst / "docs" / "lab" / "engineering" / "rounds" / "archive" / "autocreator-round2.md").write_text(plan_text(137, 301), encoding="utf-8", newline="\n")
     # Round 3 (out of scope): root plan and pending ledger records MG-302..MG-310
-    (dst / "autocreator.md").write_text(plan_text(302, 310), encoding="utf-8", newline="\n")
+    (dst / "docs/lab/engineering/autocreator.md").write_text(plan_text(302, 310), encoding="utf-8", newline="\n")
     feats = []
     for i in range(1, 302):
         fid = f"MG-{i:03d}"
@@ -163,7 +163,7 @@ class FinalReconcileTest(unittest.TestCase):
         self.assertIn("later records MG-302..MG-310 (9): out of scope: Round 3", r.stdout)
         self.assertNotIn("MG-305 (pending)", r.stdout)  # not listed among the in-scope features
         self.run_tool("write")
-        rep = json.loads((self.repo / "docs" / "release" / "final-reconciliation.json").read_text(encoding="utf-8"))
+        rep = json.loads((self.repo / "docs" / "lab" / "engineering" / "release" / "final-reconciliation.json").read_text(encoding="utf-8"))
         self.assertEqual(rep["out_of_scope"]["count"], 9)
         self.assertEqual(rep["ledger_count"], 301)
         self.assertNotIn("MG-305", "\n".join(rep["next_actions"]))
@@ -174,20 +174,20 @@ class FinalReconcileTest(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stdout)
 
     def test_round3_plan_does_not_replace_round2(self):
-        self.edit("docs/archive/autocreator-round2.md", "#### MG-260 — Feature 260\n", "")
+        self.edit("docs/lab/engineering/rounds/archive/autocreator-round2.md", "#### MG-260 — Feature 260\n", "")
         self.assertRejected("R1", "MG-260")
 
     def test_missing_plan_heading(self):
-        self.edit("docs/archive/autocreator-round2.md", "#### MG-200 — Feature 200\n", "")
+        self.edit("docs/lab/engineering/rounds/archive/autocreator-round2.md", "#### MG-200 — Feature 200\n", "")
         self.assertRejected("R1", "MG-200")
 
     def test_duplicated_table_row(self):
-        self.edit("docs/archive/autocreator-round2.md", "| MG-150 | Phase | Feature 150 | pending |\n",
+        self.edit("docs/lab/engineering/rounds/archive/autocreator-round2.md", "| MG-150 | Phase | Feature 150 | pending |\n",
                   "| MG-150 | Phase | Feature 150 | pending |\n| MG-150 | Phase | Feature 150 | pending |\n")
         self.assertRejected("R1", "MG-150")
 
     def test_missing_round1_heading(self):
-        self.edit("docs/archive/autocreator-round1.md", "#### MG-042 — Feature 42\n", "")
+        self.edit("docs/lab/engineering/rounds/archive/autocreator-round1.md", "#### MG-042 — Feature 42\n", "")
         self.assertRejected("R1", "MG-042")
 
     def test_ledger_missing_id(self):
@@ -373,7 +373,7 @@ class FinalReconcileTest(unittest.TestCase):
         self.save()
         r = self.run_tool("write")
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-        rep = json.loads((self.repo / "docs" / "release" / "final-reconciliation.json").read_text(encoding="utf-8"))
+        rep = json.loads((self.repo / "docs" / "lab" / "engineering" / "release" / "final-reconciliation.json").read_text(encoding="utf-8"))
         text = "\n".join(rep["next_actions"])
         pending = [x["id"] for x in self.d["features"] if x["state"] == "pending" and int(x["id"][3:]) <= 301]
         self.assertEqual(len(pending), 296)
@@ -437,7 +437,7 @@ class FinalReconcileTest(unittest.TestCase):
     def test_report_makes_no_quality_claim(self):
         self.save()
         self.run_tool("write")
-        md = (self.repo / "docs" / "release" / "final-reconciliation.md").read_text(encoding="utf-8")
+        md = (self.repo / "docs" / "lab" / "engineering" / "release" / "final-reconciliation.md").read_text(encoding="utf-8")
         self.assertIn("no claim about musical quality", md)
         self.assertNotRegex(md.lower(), r"\b(good|great|excellent|high[- ]quality) music\b")
         self.assertIn("no tag, no release and no publication without the owner's separate authorization", md)
@@ -450,7 +450,7 @@ class FinalReconcileTest(unittest.TestCase):
         self.assertIn("ledger", (r.stdout + r.stderr).lower())
 
     def test_missing_plan(self):
-        (self.repo / "docs" / "archive" / "autocreator-round2.md").unlink()
+        (self.repo / "docs" / "lab" / "engineering" / "rounds" / "archive" / "autocreator-round2.md").unlink()
         r = self.run_tool("verify")
         self.assertEqual(r.returncode, 2)
         self.assertIn("autocreator-round2.md", r.stdout + r.stderr)

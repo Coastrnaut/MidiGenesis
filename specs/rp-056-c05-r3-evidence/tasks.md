@@ -115,3 +115,9 @@ MVP = US1 + US2 (both P1). US3 trail last.
 - [X] T043 Correct the Done Is Not Correct authors field ('Carson Rodrigues', PDF p1) per review-round5-C05 fixes_needed 4 (contradicts)
 - [X] T044 Replace stale "awaiting/pending re-review" and "not yet counted" for Done Is Not Correct in its review_status and verdict_round3, the R3 note and argument_note, RT3-06 and RT3-09 (R3 now 5 counted, 4 direct), with wording_log entries, per review-round5-C05 fixes_needed 3 (contradicts)
 - [X] T045 Add the legacy-contract arm's success (64.1% vs 77.6%, p=0.013) to the Done Is Not Correct finding and record the R3 contrary review outcomes, per review-round5-C05 fixes_needed 7 and contrary_reviews (partial)
+
+## Phase 12: Convergence
+
+- [X] T046 Correct the OrderBench contrary (arxiv:2607.18261) in docs/lab/paper/lit/C05.json: finding with Table 1 per-model semantic success (81.3-83.0% strongest; 30.7%, 36.0%, 2.0% under schema mode; unsafe 14.3% and 41.7%), "toy" replaced by small synthetic single-turn domain in entailment, limitations and RT3-05, stance mixed, bearing, locator and locator_read; C05-R3 argument_note "2-83% semantically right across four open models"; wording_log entries, per review-round6-C05 fixes_needed 2 and FR-002/FR-011 (contradicts)
+- [X] T047 Set OrderBench review_status to "reviewed (review-round6-C05)" per review-round6-C05 fixes_needed 3 and FR-009 (partial)
+- [X] T048 Pin the Done Is Not Correct link source_url to https://arxiv.org/pdf/2611.10063v1 after checking sha256 equals cache_sha256, with a wording_log entry, per review-round6-C05 fixes_needed 5 and FR-002 (partial)

@@ -40,7 +40,8 @@ a language model; X1-X7 test the deterministic substrate (engines, compiler, wor
 - The canonical note events were identical in all of these pairs.
 - Seed sensitivity: all 24 briefs gave 3 distinct outputs for seeds 1-3.
 - **Scope:** this is determinism for a fixed build, input and seed on one machine. It says nothing about cross-machine,
-  cross-compiler or LLM-dependent outputs. No environment perturbation was tried.
+  cross-compiler or LLM-dependent outputs. No environment perturbation was tried. LLM results are recorded, not
+  reproducible, and repetition on one machine is not replication, robustness or correctness. <!-- node: C20 -->
 
 ### X2 Brief-constraint adherence, prose vs structured (RQ01 and RQ17, offline path)
 - Every scored constraint was satisfied in both arms on all 24 briefs × 3 seeds.
@@ -96,6 +97,8 @@ a language model; X1-X7 test the deterministic substrate (engines, compiler, wor
   (recorded engine tracks, metadata, chord splits) was wrong. Full messages were re-captured with the pinned binary
   (decompiled files byte-identical to the run's in 44 of 44).
 - **Not run:** the preregistered MIDI export and re-import roundtrip and the tempo and metre map comparisons.
+- **Scope:** differences are enumerable for this decompiler and metric; a deterministic or lossless roundtrip is not
+  claimed. <!-- node: C08 -->
 
 ### X6 Metric behaviour under predeclared perturbations (RQ13; replication of MG-287 tests on new material)
 Material: the 24 prose-arm pieces at seed 1. Perturbations: tempo ×1.3, velocity ×0.82, transposition +5, and a
@@ -127,7 +130,7 @@ Readings:
   - Material, n and generator differ; 19 of the 24 pieces here are `progressive_trance`, so genre diversity does not
     explain the difference. The cause is unknown. (The earlier note that this "supports C13-R2" was withdrawn: our own
     data are not literature support.)
-  - No metric here is a quality measure. These are construct checks only.
+  - No metric here is a quality measure. These are construct checks only. <!-- node: C13 (open) -->
 
 ### X7 Pareto vs a single score (RQ14)
 - For each brief, the pool was 10 seeds of the prose arm, scored on 5 objectives.
@@ -146,7 +149,7 @@ Readings:
   of a random ranking, so the 0.68 endpoint does not show that the scalar discards trade-offs. The τ endpoint compares
   a fixed composite with weighted sums of five other objectives (moderate agreement), not the composite's dependence on
   its own weights, which were never varied.
-  - It does **not** show that Pareto search finds better music.
+  - It does **not** show that Pareto search finds better music. <!-- node: C14 -->
   - Having most candidates non-dominated also limits how useful Pareto filtering is on such small pools.
 
 ### X4 Transactional edit safety (RQ07)
@@ -176,7 +179,8 @@ differ only in the fault.
   80. The 56 exit-4 cases are out-of-range field values (schema or range checks, not semantic faults); they return
   `ok: false` with an explicit code, which meets the preregistered rule.
 - **Scope:** single-process, sequential commands on one machine. Concurrent writers, crash recovery and the GUI and
-  MCP paths were not tested here.
+  MCP paths were not tested here. Refusal holds only at the granularity checked, and the cost in refused valid
+  proposals is unmeasured. <!-- node: C07 -->
 
 ## 4. Exploratory provider observations (not confirmatory; one run per cell)
 P1a on the four "Lantern Hours" briefs ([../p1/RESULTS.md](../p1/RESULTS.md) on main):

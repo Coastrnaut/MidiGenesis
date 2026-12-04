@@ -12,35 +12,35 @@ Depth: standard. Audience: the lead (reviewer) before Phase B. Defaults chosen a
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are identity, cached-PDF hash and own-read locator required for every candidate that is merged? [Completeness, Spec §FR-002]
-- [ ] CHK002 Is an identity source specified for the work without a DOI (Agres et al., HAL) and the one without an OpenAlex ID (Kaneshiro et al.)? [Completeness, Spec §Clarifications]
-- [ ] CHK003 Is the screening-row content specified for skipped (Hooked) as well as merged entries? [Completeness, Spec §FR-005]
-- [ ] CHK004 Is the treatment of the shortfall (R2 stays at 2 if all candidates fail) stated? [Completeness, Spec §FR-001]
+- [x] CHK001 Are identity, cached-PDF hash and own-read locator required for every candidate that is merged? [Completeness, Spec §FR-002] (Met: FR-002, SC-004)
+- [x] CHK002 Is an identity source specified for the work without a DOI (Agres et al., HAL) and the one without an OpenAlex ID (Kaneshiro et al.)? [Completeness, Spec §Clarifications] (Met: FR-002 adds HAL; Clarification on Kaneshiro (Crossref DOI plus OpenAlex DOI lookup); Edge Case on Agres via HAL and OpenAlex)
+- [x] CHK003 Is the screening-row content specified for skipped (Hooked) as well as merged entries? [Completeness, Spec §FR-005] (Met: Hooked Clarification gives the screening reason text; FR-004 and FR-005 log skips)
+- [x] CHK004 Is the treatment of the shortfall (R2 stays at 2 if all candidates fail) stated? [Completeness, Spec §FR-001] (Met: FR-001 and Clarification: stays at 2, reported below target, never padded)
 
 ## Requirement Clarity
 
-- [ ] CHK005 Is "already present" defined to include `dropped_links` and works recorded under other keys? [Clarity, Spec §FR-004]
-- [ ] CHK006 Are the Huron corrections (fifty recorded works; vocal works excluded; selection for repetition units) worded precisely enough to check in the note? [Clarity, Spec §Context, §FR-006]
-- [ ] CHK007 Is the Van Balen 2013/2015 non-independence required to be stated in the note? [Clarity, Spec §Clarifications]
-- [ ] CHK008 Is the placement of Agres et al. (support with counterevidence, not contrary) justified in "why test" terms? [Clarity, Spec §Clarifications]
+- [x] CHK005 Is "already present" defined to include `dropped_links` and works recorded under other keys? [Clarity, Spec §FR-004] (Met: FR-004 now defines already present across links, contrary and dropped_links under any key)
+- [x] CHK006 Are the Huron corrections (fifty recorded works; vocal works excluded; selection for repetition units) worded precisely enough to check in the note? [Clarity, Spec §Context, §FR-006] (Met: User Story 2 and Context list the Huron corrections; later demotion of Huron to context governed by review rounds (later-rounds Clarification))
+- [x] CHK007 Is the Van Balen 2013/2015 non-independence required to be stated in the note? [Clarity, Spec §Clarifications] (Met: Clarification: the note says the two Van Balen studies are not independent)
+- [x] CHK008 Is the placement of Agres et al. (support with counterevidence, not contrary) justified in "why test" terms? [Clarity, Spec §Clarifications] (Met: Agres Clarification answers why believe repetition is perceptually consequential)
 
 ## Requirement Consistency
 
-- [ ] CHK009 Is the directness rule (audio and listener studies indirect) consistent with the umbrella definition and the reviewer labels? [Consistency, Spec §FR-007]
-- [ ] CHK010 Is SC-002 ("counted 2 + merged pending M", M at most 3) consistent with 5 entries of which 2 are skips? [Consistency, Spec §SC-001, §SC-002]
-- [ ] CHK011 Is the absence of a `no_direct_search` requirement consistent with R2's 1 counted direct link? [Consistency, Spec §Clarifications]
+- [x] CHK009 Is the directness rule (audio and listener studies indirect) consistent with the umbrella definition and the reviewer labels? [Consistency, Spec §FR-007] (Met: Clarification on directness: audio and listener studies indirect per umbrella; FR-007 reviewer labels win)
+- [x] CHK010 Is SC-002 ("counted 2 + merged pending M", M at most 3) consistent with 5 entries of which 2 are skips? [Consistency, Spec §SC-001, §SC-002] (Met: 5 entries minus 2 Hooked skips leaves at most 3 merges, matching SC-002)
+- [x] CHK011 Is the absence of a `no_direct_search` requirement consistent with R2's 1 counted direct link? [Consistency, Spec §Clarifications] (Met: Clarification: 1 counted direct link (Dai 2020), so no no_direct_search)
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK012 Is the behaviour defined when two cached copies of the same PDF exist under different names? [Edge Case, Spec §Edge Cases]
-- [ ] CHK013 Is the behaviour defined when a candidate supports a different C17 reason better? [Edge Case, Spec §Edge Cases]
-- [ ] CHK014 Is the behaviour defined if the lead's re-review reverses the Hooked drop? [Coverage, Spec §Clarifications]
+- [x] CHK012 Is the behaviour defined when two cached copies of the same PDF exist under different names? [Edge Case, Spec §Edge Cases] (Met: Edge Cases: the scout cache_file hash is checked, the other copy noted)
+- [x] CHK013 Is the behaviour defined when a candidate supports a different C17 reason better? [Edge Case, Spec §Edge Cases] (Met: Edge Cases: not moved, noted for the lead)
+- [x] CHK014 Is the behaviour defined if the lead's re-review reverses the Hooked drop? [Coverage, Spec §Clarifications] (Met: Hooked Clarification: a changed verdict is left to the lead re-review)
 
 ## Dependencies and Constraints
 
-- [ ] CHK015 Is the write scope (three C17 lit files plus the feature directory) stated with no exceptions? [Constraint, Spec §FR-008]
-- [ ] CHK016 Is the serial order after RP-102 documented for `lit/C17.json`? [Dependency, Plan §Structure Decision]
-- [ ] CHK017 Is "merged items remain unreviewed" tied to an explicit end status? [Clarity, Spec §FR-010]
+- [x] CHK015 Is the write scope (three C17 lit files plus the feature directory) stated with no exceptions? [Constraint, Spec §FR-008] (Met: FR-008 lists the three lit files and the feature directory only)
+- [x] CHK016 Is the serial order after RP-102 documented for `lit/C17.json`? [Dependency, Plan §Structure Decision] (Met: plan Structure Decision: after RP-102, before RP-104)
+- [x] CHK017 Is "merged items remain unreviewed" tied to an explicit end status? [Clarity, Spec §FR-010] (Met: FR-010: ends implemented, awaiting re-review)
 
 ## Notes
 

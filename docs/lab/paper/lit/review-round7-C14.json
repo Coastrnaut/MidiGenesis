@@ -1,0 +1,50 @@
+{
+ "reviewer": "independent-review-round7-C14",
+ "date": "2026-12-03",
+ "scope": "Round-7 independent re-review of the C14-R1 thin-reason candidate (Petteno et al.) found by the thin-reason search of 2026-12-03. Verdict copied verbatim from the independent reviewer's scratch file review-C14-R1.json (reviewer independent-review-thin-2026-12-03); the lead applied the identity correction. Sorts after review-round6-C14.json; links not listed keep their earlier verdicts.",
+ "method": "Reviewer did not rely on the candidate file's conclusions. Identity resolved via Crossref REST (plain UA, no email) for ACM/Cambridge DOIs, DataCite REST for Zenodo and arXiv DOIs, and the arXiv API for version/journal_ref; OpenAlex not called (openalex pending). sha256 recomputed with sha256sum on C:/GIT/MidiGenesis/docs/pdf; all equal the recorded values. Full text re-extracted by the reviewer (pdftotext -layout and -raw, per-page extraction to confirm page locators; Park Fig. 3 rendered with pdftoppm and read visually). Countability judged with tools/integrate.py countable() semantics (identity ok, locator yes, finding yes, verdict supports) plus access == full_text and provenance.",
+ "source_review": "independent-review-thin-2026-12-03 (scratch review-C14-R1.json)",
+ "links": [
+  {
+   "reason": "C14-R1",
+   "reviewer": "independent-review-round7-C14",
+   "work_key": "doi:10.23919/EUSIPCO63237.2025.11226365",
+   "identity": "ok (DataCite 10.48550/arXiv.2511.07118: title as recorded; Petteno, Mezza, Bernardini; 2025). Correction: a published version exists, Crossref 10.23919/EUSIPCO63237.2025.11226365, 2025 33rd EUSIPCO, pp. 441-445 (arXiv journal_ref also names EUSIPCO 2025). The candidate's 'no publisher DOI found' is wrong; per the brief record both IDs and prefer the published version.",
+   "identity_ok": "yes",
+   "openalex": "openalex pending",
+   "sha256_check": "match (70a8b71a...c45b8, docs/pdf/C14-R1-petteno.pdf, arXiv v1)",
+   "locator_checked": "yes: Abstract and Sec I (p. 1); Sec II Eqs. 1-5 (p. 2); Sec V and Table I (p. 5); Sec VI (p. 5)",
+   "finding_accurate": "yes: Table I contour, weight 1e-3: s = 0.4048 (NM), 0.5345 (P&L), 0.5394 (PT), OA 0.88-0.99; weight 1.0: s 0.9994-0.9999, NM OA 0.4382 and MMD 256.854, P&L OA 0.6041; PT OA 0.9224, s 0.9998. 18 models, 22,000 test sequences, about 10M melodies all verified. Text gives s between 0.4 and 0.66 across attributes at 1e-3.",
+   "verdict": "partial",
+   "directness": "indirect",
+   "access": "full_text (arXiv v1, arXiv non-exclusive licence)",
+   "full_text": "read in full (5 pages)",
+   "notes": "Agree not counted. The two objectives in conflict are training-loss terms (KL prior adherence vs attribute-regularisation controllability) traded off across a loss weight, not musically relevant objectives scored on the candidates being ranked, which is what the revised reason requires ('conflict must be measured per pair on the candidates ranked'). The same paper removes the conflict with a power transform, so it supports 'conflict is formulation-specific' at most. Directness: graded indirect, not direct as the candidate proposed: the domain is symbolic melodies, but the study does not test the reason's mechanism (conflict among ranking objectives), so the music-domain rule does not make it direct. Same research group as one of the two baselines (Mezza: NM method), so self-evaluation.",
+   "work_key_note": "reviewed under arxiv:2511.07118; keyed by the published DOI the reviewer found (both IDs recorded in lit/C14.json)"
+  }
+ ],
+ "contrary_reviews": [],
+ "reasons": [
+  {
+   "id": "C14-R1",
+   "countable_links": 2,
+   "direct_links": 1,
+   "comment": "Freitas and Guimaraes (indirect), Jaques et al. (direct). Petteno et al. partial, indirect, not counted (training-loss objectives; conflict removed by a transform). Unchanged."
+  }
+ ],
+ "required_fixes": [
+  "Identity: record the published EUSIPCO 2025 version (doi:10.23919/EUSIPCO63237.2025.11226365, pp. 441-445) and prefer it; arXiv 2511.07118 as the open copy (applied).",
+  "Directness indirect, not direct (applied); verdict partial, not counted (applied)."
+ ],
+ "summary": "Petteno et al.: partial, indirect, not counted. C14-R1 stays at 2 counted links.",
+ "missed_contrary": [],
+ "totals": {
+  "links_reviewed": 1,
+  "supports": 0,
+  "partial": 1,
+  "contrary_entries_reviewed": 0,
+  "directness_changed": [
+   "C14-R1 Petteno et al. proposed direct -> indirect"
+  ]
+ }
+}

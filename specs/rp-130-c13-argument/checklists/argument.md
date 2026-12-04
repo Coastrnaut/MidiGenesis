@@ -14,39 +14,39 @@ honesty of the claim wording, counterargument handling, traceability and edges.
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are all six node fields required, each with the source it must draw on? [Completeness, Spec §FR-001, data-model.md]
-- [ ] CHK002 Does the spec require the warrant to cover all four reasons, including the narrowed R2 and R3? [Completeness, Spec §FR-003]
-- [ ] CHK003 Are qualifiers required for each known limit (narrow-style agreement, encoding gap, finite-pool bound, non-music missingness, no perceptual validation)? [Completeness, Spec §US1 scenario 2, research.md D3]
-- [ ] CHK004 Is a trace table (statement → counted link, register entry or X result) required as a deliverable inside the feature directory? [Completeness, Spec §FR-007, §Clarifications]
+- [x] CHK001 Are all six node fields required, each with the source it must draw on? [Completeness, Spec §FR-001, data-model.md] (Met: FR-001 names the six fields; FR-004 and data-model.md name the sources each draws on)
+- [x] CHK002 Does the spec require the warrant to cover all four reasons, including the narrowed R2 and R3? [Completeness, Spec §FR-003] (Met: FR-003: warrant joins R1-R4; Context states R2 and R3 as narrowed; US1 scenario 2)
+- [x] CHK003 Are qualifiers required for each known limit (narrow-style agreement, encoding gap, finite-pool bound, non-music missingness, no perceptual validation)? [Completeness, Spec §US1 scenario 2, research.md D3] (Met: US1 scenario 2, Clarifications (narrow agreement, no perceptual validation) and research.md D3 (encoding gap, finite-pool bound, non-music missingness))
+- [x] CHK004 Is a trace table (statement → counted link, register entry or X result) required as a deliverable inside the feature directory? [Completeness, Spec §FR-007, §Clarifications] (Met: FR-007 and Clarifications: trace table at specs/rp-130-c13-argument/trace.md (delivered))
 
 ## Requirement Clarity
 
-- [ ] CHK005 Is "final wording" bounded (length, no new content beyond the revised claim)? [Clarity, Spec §FR-002, §Clarifications]
-- [ ] CHK006 Is the rule for picking the strongest counterargument stated with its tie-break and applied to a named entry? [Clarity, Spec §FR-005, §Clarifications]
-- [ ] CHK007 Is "about 250 words" defined (whether the heading and Check line count)? [Ambiguity, Spec §FR-001, quickstart.md]
-- [ ] CHK008 Are edge relation types (qualifies, supports, jointly with) defined with when each applies? [Clarity, Spec §US2, data-model.md]
+- [x] CHK005 Is "final wording" bounded (length, no new content beyond the revised claim)? [Clarity, Spec §FR-002, §Clarifications] (Met: FR-002 and Clarifications: one- or two-sentence form distilled from the revised claim, no new content)
+- [x] CHK006 Is the rule for picking the strongest counterargument stated with its tie-break and applied to a named entry? [Clarity, Spec §FR-005, §Clarifications] (Met: FR-005 and Clarifications: umbrella rule with music-evidence tie-break applied to the register entry; superseded by the RP-150 result per checklist-review Clarification)
+- [x] CHK007 Is "about 250 words" defined (whether the heading and Check line count)? [Ambiguity, Spec §FR-001, quickstart.md] (Met: checklist-review Clarification: wc -w without heading and Check line, at most 275 (delivered 275))
+- [x] CHK008 Are edge relation types (qualifies, supports, jointly with) defined with when each applies? [Clarity, Spec §US2, data-model.md] (Met: checklist-review Clarification defines qualifies, supports, jointly with and when each applies; data-model.md edge row)
 
 ## Requirement Consistency
 
-- [ ] CHK009 Is the use of own experiments (X6, X7) consistent with the rule that own data are not literature support? [Consistency, Spec §Edge Cases, §Clarifications]
-- [ ] CHK010 Are the proposed edges consistent with the provisional dependencies in `argument-map.md` (C05, C06 → C13; C13 and C19 set limits; C14)? [Consistency, Spec §Context, research.md D6]
-- [ ] CHK011 Is the "pending re-review" mention of merged links consistent with FR-004 (only counted links as support)? [Consistency, Spec §FR-004, §Clarifications]
+- [x] CHK009 Is the use of own experiments (X6, X7) consistent with the rule that own data are not literature support? [Consistency, Spec §Edge Cases, §Clarifications] (Met: Edge Cases and Clarifications: X6 and X7 are consistency checks, not literature support)
+- [x] CHK010 Are the proposed edges consistent with the provisional dependencies in `argument-map.md` (C05, C06 → C13; C13 and C19 set limits; C14)? [Consistency, Spec §Context, research.md D6] (Met: Clarifications (edges C05, C06, C14, C19 checked against argument-map.md P5 dependencies) and trace.md Edges table)
+- [x] CHK011 Is the "pending re-review" mention of merged links consistent with FR-004 (only counted links as support)? [Consistency, Spec §FR-004, §Clarifications] (Met: FR-004 aligned: unreviewed merged links only as "pending re-review" where they change a concession, never warrant support)
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK012 Can SC-002 (100% of statements traced) be judged objectively, with "statement" defined? [Measurability, Spec §SC-002, Gap]
-- [ ] CHK013 Can SC-004 ("0 edges contradict the other claim's current text") be checked against a named field of each other claim? [Measurability, Spec §SC-004]
+- [x] CHK012 Can SC-002 (100% of statements traced) be judged objectively, with "statement" defined? [Measurability, Spec §SC-002, Gap] (Met: checklist-review Clarification: a statement is each sentence or semicolon clause, one trace.md row each)
+- [x] CHK013 Can SC-004 ("0 edges contradict the other claim's current text") be checked against a named field of each other claim? [Measurability, Spec §SC-004] (Met: checklist-review Clarification: checked against each other claim's revised_claim and node Edges field)
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK014 Is the outcome defined if an evidence feature changes a reason's wording or count before the node is written? [Edge Case, Gap]
-- [ ] CHK015 Is the outcome defined if an edge fails its check (dropped with a reason in `trace.md`)? [Coverage, Spec §Edge Cases]
-- [ ] CHK016 Are experiments that do not bear on C13 (X1-X5) required to be stated as such? [Coverage, Spec §FR-006]
+- [x] CHK014 Is the outcome defined if an evidence feature changes a reason's wording or count before the node is written? [Edge Case, Gap] (Met: checklist-review Clarification: node follows lit/C13.json and the matrix as re-read; trace.md records the change)
+- [x] CHK015 Is the outcome defined if an edge fails its check (dropped with a reason in `trace.md`)? [Coverage, Spec §Edge Cases] (Met: Edge Cases and Clarifications: a failing edge is dropped with a reason in trace.md)
+- [x] CHK016 Are experiments that do not bear on C13 (X1-X5) required to be stated as such? [Coverage, Spec §FR-006] (Met: FR-006 and Clarifications: X1-X5 stated as not bearing on C13)
 
 ## Dependencies and Assumptions
 
-- [ ] CHK017 Is the dependency on RP-086..RP-089 and on the lead's "proceed" documented as a gate? [Dependency, Spec §Assumptions]
-- [ ] CHK018 Is it stated that the adversarial check and manuscript update are out of scope for this feature? [Assumption, Spec §Assumptions]
+- [x] CHK017 Is the dependency on RP-086..RP-089 and on the lead's "proceed" documented as a gate? [Dependency, Spec §Assumptions] (Met: Assumptions: proceed gates implementation after RP-086..RP-089)
+- [x] CHK018 Is it stated that the adversarial check and manuscript update are out of scope for this feature? [Assumption, Spec §Assumptions] (Met: Assumptions and Clarifications: adversarial check and manuscript update done by the lead)
 
 ## Notes
 
@@ -55,3 +55,4 @@ honesty of the claim wording, counterargument handling, traceability and edges.
 - `/speckit-implement` reads checklist checkbox state as a gate and must not modify markers
 - `checklists/requirements.md` has a separate built-in lifecycle maintained by `/speckit-specify` and `/speckit-clarify`
 - Items are numbered sequentially for easy reference
+- Reviewed 2026-12-03 (checklist pass): all items met; spec/plan fixes noted inline.

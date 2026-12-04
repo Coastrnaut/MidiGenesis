@@ -477,7 +477,9 @@ private slots:
         QVERIFY2(setupFailure.empty(), setupFailure.c_str());
         ProviderFactory f;
         MockSeam seam{localCaps()};
-        seam.script = {failResponse(FailureKind::ServerError, 503), okResponse()};
+        StructuredResponse unsent;  // a host-name lookup failure: proven unsent, the only automatic retry (owner rule)
+        unsent.failure = makeFailure(FailureKind::PolicyRefused, "net.dns_failed", "scripted failure");
+        seam.script = {unsent, okResponse()};
         seam.install(f);
         auto port = std::make_shared<mg::ws::DirectBudgetPort>(*store);
         ProviderChainOptions o;

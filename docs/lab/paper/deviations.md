@@ -113,3 +113,27 @@ Every post hoc analysis is labelled exploratory, reads the saved run outputs, an
     but `artifact-manifest.json` records only "MSVC (CMake CXX compiler id MSVC)". CI builds with Visual Studio 2022
     and local builds with Visual Studio 2026; both run the same pinned-hash tests, and this implicit cross-compiler
     agreement (valid for green runs only) is not reported as a result.
+19. **2026-12-03, keyless OpenAlex calls in the C09 and C11 red teams (disclosure; nothing re-run).** The owner rule
+    allows OpenAlex only with the bearer key and forbids a keyless fallback after a 429. Both red teams broke it after
+    the authenticated quota returned 429. RP-146 (C09) ran its OpenAlex share of every preregistered query anonymously:
+    39 logged calls with source `openalex` in `lit/search-log-redteam-C09.jsonl`, page 1 only, per-page 10. RP-148
+    (C11) made two anonymous identity calls, logged with reason `verify` in `lit/search-log-redteam-C11.jsonl`: one
+    DOI-filter call covering 22 included DOIs and one title lookup. Its base rates come from Crossref and DataCite. The
+    results are disclosed in the `search_note` of `lit/redteam-C09.json` and `lit/redteam-C11.json`. The queries will
+    be re-run with the bearer key when OpenAlex is available, and the base rates (and the C11 identity results) will be
+    replaced if they differ.
+20. **2026-12-03, Europe PMC re-rendered two cached full-text XML files (version change; content unchanged).** Europe
+    PMC now serves the full-text XML of PMC2714692 (Sterne et al. 2009, doi:10.1136/bmj.b2393, counted for C13-R4 and
+    C14-R4) and PMC10281186 (Agres et al. 2023, doi:10.3389/fpsyg.2023.1158172, counted for C03-R2) in the JATS
+    Journal Archiving DTD v1.4 (2024-10-31), so the recorded `cache_sha256` values (0cf7a169... and aa17d368...) no
+    longer matched any cached file. Both XML files were fetched again (sha256 58689e02... and ecbe3947...), cached in
+    `docs/pdf/` and re-read; identity (pmcid, doi, title, authors) and every locator and finding of the three links
+    are unchanged. The link records carry the new hash, with the old one kept as `cache_sha256_previous`; verdicts and
+    directness are unchanged (`lit/review-round6-C13.json`, `lit/review-round8-C14.json`,
+    `lit/review-round10-C03.json`).
+21. **2026-12-03, latency statement narrowed (wording correction; no result changed).** Section 3.4 said per-call
+    latency was not recorded. That held for the product audit of the pinned build (6e97dd06; `AuditRecord`,
+    `AttemptRecord` in `include/midigenesis/ai/audit.h`), but the validation tool's developer wire log
+    (`tests/tools/real_validation.cpp`) already recorded `wall_ms` and `stop_reason` per call. Section 3.4 now names
+    both, and adds that audit format 2 records `latency_ms` and `stop_reason_raw` since 71c309d2. No latency figure is
+    reported or used in any claim, so no verdict or count changes.

@@ -107,7 +107,7 @@ never propose. Every provider role gets a draft check that applies the same vali
 session, including the AI song flow, a role whose provider supports tools works through a short tool loop (at most 4
 provider calls per role, within the session budget) when "Let the AI use musical tools" is ticked (the default); this
 makes more requests, about twice the cost. Switch it off for the session, or per role in the Roles panel. The full
-table with the reason for each role is in [Role tool sets](../round4/role-toolsets.md).
+table with the reason for each role is in [Role tool sets](../lab/engineering/rounds/round4/role-toolsets.md).
 
 **Using the tools, step by step (MG-611).**
 

@@ -120,4 +120,23 @@ melody_guards.cpp cites the docs/lab/mcp-trial.md evolve_search gaming case (rea
 
 | Field | Statement | Source |
 |---|---|---|
-| Qualifiers | MG-622 guards cover MCP evolve tools only; CLI campaign unguarded | lit/C13.json gaps and C13-R3 argument_note (code alignment 2026-12-03; src/evolution/campaign.cpp:160-164; MG-622 merged, not yet gated) |
+| Qualifiers | MG-622 guards cover MCP evolve tools only; CLI campaign unguarded | lit/C13.json gaps and C13-R3 argument_note (code alignment 2026-12-03; src/evolution/campaign.cpp:160-164; MG-622 gated 2026-12-03, pass at origin/main a3408665) |
+
+## Round 5 (review-round5-C13, 2026-12-03)
+
+Node words: 268 in the six fields including bold labels (heading and Check line excluded; the convention of review-round5-C13 node_review); 267 before.
+
+| Field | Statement | Source | Locator |
+|---|---|---|---|
+| Counterargument | distribution metrics ranked systems roughly as listener panels did | contrary entries | C13-R1 arxiv:2511.07268 (FMD by a narrow margin, App. C Table 4 176.38 reverses it; KLD and OA one swap each); arxiv:2506.19085 (correlated in the expected direction; VGGish/EnCodec about -0.3 to -0.5, CLAP-MA about -0.85) | Table 1, Table 4; Fig. 5 |
+| Warrant | uncertainty changes comparisons | counted link | C13-R4 Radzikowski accepted (review-round5-C13), '(pending re-review)' dropped from the R4 argument_note; warrant still cites Agarwal and Yin | Table 1 |
+| Qualifiers | MG-622 guards cover MCP evolve tools only; CLI campaign unguarded | repository | src/mcp/evolution_tools.cpp; src/evolution/campaign.cpp:160-164; MG-622 pass (gate 20261203T181655Z) | origin/main |
+| Check | review-round5-C13 fixes applied (pending lead) | outside word count | lit/C13.json round5_review_response | - |
+
+## FR-002 joining clause (2026-12-03, RP-002)
+
+Node words: 275 by node_words.py (RP-002 rule); 269 before.
+
+| Field | Statement | Source | Locator |
+|---|---|---|---|
+| Warrant | Jointly, R1 bars reading quality; R2-R4 make values conditional, hence diagnostic. | lit/C13.json revised_claim; C13-R1..R4 revised_text and argument_note | R1 'none has been shown to stand for overall quality'; R2 matched reference; R3 'exploitation is a risk that grows with optimisation pressure'; R4 'gaps of a few percent can be seed artefacts' |

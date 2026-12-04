@@ -54,6 +54,53 @@ Resolved autonomously with documented defaults (no owner questions asked; brief 
 - Q: May the two supporting candidates both be merged, giving 5 links? → A: Yes, if verified: each adds a method not
   present (independent trained critic vs human review; execution-backed validation in a user study).
 
+### Checklist review 2026-12-03
+
+Recorded while closing the feature. These resolve wording gaps found by the requirements-quality checklist and align
+the spec with what this feature and later review rounds did; they do not change what was delivered.
+
+- Q (checklist review 2026-12-03): What does "independent of the reviser" cover, case by case? → A: A check is
+  independent when its verdict is produced outside the model that wrote or revises the output: execution results and
+  tests, deterministic oracles and external tools are independent; a separately trained critic model was independent
+  under the second Clarification (not deterministic); a human judging executed values (Ferdowsi et al.) is independent
+  with the judge stated. After the RP-143 red team and review round 4 the reason was narrowed: "or a stronger model" was
+  removed, LLM judges are not sound checks, and only sound checks the reviser cannot see or edit support the reason
+  (`revised_text`); McAleese et al. and Ferdowsi et al. are partial, qualifier only.
+- Q (checklist review 2026-12-03): What is a "regression"? → A: Previously correct or satisfied content (an answer, a
+  plan step, passing behaviour, a satisfied constraint) made wrong by a revision, the same "damage" sense as C06-R2's
+  correct-to-incorrect changes; a new error elsewhere counts only when it breaks a property that held before.
+- Q (checklist review 2026-12-03): Which directness rule governs after review round 3? → A: The C04-C06 convention of
+  `lit/review-round3-C06.json` `method`: direct = the mechanism tested in LLM agents or applications, `music_domain`
+  judged separately; Huang et al.'s label is handled by the same rule as in RP-058..RP-060 (direct, not music).
+- Q (checklist review 2026-12-03): Was the `no_direct_search` trail needed? → A: No. The first Clarification's trail
+  applied while no music link was known; Ding 2026 (doi:10.31224/7995, found by the RP-058 search) and the twelve-tone
+  harness (arXiv 2607.11334) were merged as direct music links, so the trail was skipped (decision line "C06-R4
+  no-direct trail" in `lit/search-log-C06.jsonl`), which review round 3 accepted.
+- Q (checklist review 2026-12-03): How is the strongest counterevidence chosen, and how does it relate to RP-123? → A:
+  Per reason, the verified contrary work that would defeat the most of this reason's links if true (direct above
+  indirect, broader samples above single tasks); RP-123 applies the same rule at claim level (the objection that would
+  defeat the most reasons). Kamoi et al. was strongest at this feature's write-up; after RP-143 the red-team findings
+  for C06-R4 (EvalPlus, Stroebl et al., Patchwork, ImpossibleBench with test access, Pan et al.) are strongest and are
+  conceded by narrowing in the note and `redteam_response`.
+- Q (checklist review 2026-12-03): Why is Kamoi et al. both a link and a contrary item? → A: For two findings, both kept
+  with distinct bearings: as a link, self-correction succeeds with reliable external feedback (it generalises the need
+  for independent checks); as contrary, many reported checks used unrealistic oracle information, so the benefit
+  depends on a realistic checker.
+- Q (checklist review 2026-12-03): How are SC-003 and the "check and judge" entailment checked? → A: SC-003 is read
+  together with FR-006: the named contrary works must include the strongest one. Each merged link's `entailment` names
+  the kind of check (critic model, executed values, tests, oracle) and who judged (model, human, oracle); the
+  reviewer reads it per link.
+- Q (checklist review 2026-12-03): What if an ACM paper has no open-access copy, or both supporting candidates fail? →
+  A: Only the ACM open-access version or an author-posted copy is used; without one the candidate is dropped with a
+  screening row "no OA full text". If both supporting candidates fail, the reason keeps its 3 counted links (FR-001 met
+  by the baseline) and every failure is logged.
+- Q (checklist review 2026-12-03): How is the 4-sentence limit counted, and what governs later rounds? → A: A sentence
+  ends in '.', '?' or '!' followed by a space or the end of the field; abbreviations and decimal points do not end
+  sentences. The limit binds the note as this feature first wrote it; later re-reviews (`lit/review-round3-C06.json` ..
+  `lit/review-round6-C06.json`) and the RP-143 red-team reconciliation are governed by their review files.
+- Q (checklist review 2026-12-03): Which access rules apply? → A: Lawful open access only; PDFs in `docs/pdf/`; the
+  OpenAlex key only as a bearer header, never printed, logged, written or put in a URL; on OpenAlex HTTP 429 no keyless
+  call (Crossref, DataCite, arXiv API or Europe PMC instead, logged); no git writes; no `.specify/feature.json` edits.
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Scout candidates verified and merged (Priority: P1)

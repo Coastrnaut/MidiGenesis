@@ -35,9 +35,9 @@ class FinalReconcileRound4SummaryTest(r3.FinalReconcileRound3Test):
 
     def setUp(self):
         super().setUp()
-        arch = self.repo / "docs" / "archive" / "autocreator-round3.md"
-        (self.repo / "autocreator.md").replace(arch)
-        (self.repo / "autocreator.md").write_text(plan_text(582, ROUND4_PLAN_LAST) + amendment_text(AMENDMENT),
+        arch = self.repo / "docs" / "lab" / "engineering" / "rounds" / "archive" / "autocreator-round3.md"
+        (self.repo / "docs/lab/engineering/autocreator.md").replace(arch)
+        (self.repo / "docs/lab/engineering/autocreator.md").write_text(plan_text(582, ROUND4_PLAN_LAST) + amendment_text(AMENDMENT),
                                                   encoding="utf-8", newline="\n")
         self.extend(with_amendment=True)
         self.save()
@@ -45,7 +45,7 @@ class FinalReconcileRound4SummaryTest(r3.FinalReconcileRound3Test):
         git(self.repo, "commit", "-q", "-m", "round 4 layout")
 
     def edit(self, rel, old, new):
-        super().edit("docs/archive/autocreator-round3.md" if rel == "autocreator.md" else rel, old, new)
+        super().edit("docs/lab/engineering/rounds/archive/autocreator-round3.md" if rel == "docs/lab/engineering/autocreator.md" else rel, old, new)
 
     def extend(self, with_amendment):
         last = AMENDMENT if with_amendment else ROUND4_PLAN_LAST
@@ -60,7 +60,7 @@ class FinalReconcileRound4SummaryTest(r3.FinalReconcileRound3Test):
                                        "checks": [], "evidence": [], "blocker": None, "spec_path": spec,
                                        "real_validation": rv, "predecessors": [f"MG-{i - 1:03d}"]})
         self.d["round4"] = {"baseline_count": 581, "new_count": 29, "plan": "autocreator.md"}
-        idx = self.repo / "docs" / "guides" / "feature-evidence.md"
+        idx = self.repo / "docs" / "lab" / "engineering" / "reports" / "feature-evidence.md"
         idx.write_text(idx.read_text(encoding="utf-8") + "".join(f"| MG-{i:03d} | Feature {i} | pending |\n"
                                                                   for i in range(582, last + 1)), encoding="utf-8")
 
@@ -166,7 +166,7 @@ class FinalReconcileRound4SummaryTest(r3.FinalReconcileRound3Test):
 
     def test_without_amendment_span_ends_at_610(self):
         self.d["features"] = [x for x in self.d["features"] if x["id"] != "MG-611"]
-        act = self.repo / "autocreator.md"
+        act = self.repo / "docs/lab/engineering/autocreator.md"
         act.write_text(plan_text(582, ROUND4_PLAN_LAST), encoding="utf-8", newline="\n")
         r, out = self.verify()
         self.assertEqual(r.returncode, 0, out)
@@ -182,7 +182,7 @@ class FinalReconcileRound4SummaryTest(r3.FinalReconcileRound3Test):
 
     def test_markdown_section_and_next_actions(self):
         rep = self.report()
-        md = (self.repo / "docs" / "release" / "final-reconciliation.md").read_text(encoding="utf-8")
+        md = (self.repo / "docs" / "lab" / "engineering" / "release" / "final-reconciliation.md").read_text(encoding="utf-8")
         self.assertIn("## Round 4 summary (MG-582..MG-611)", md)
         self.assertIn("| NR-R4 |", md)
         self.assertIn("| ABLETON-IMPORT |", md)

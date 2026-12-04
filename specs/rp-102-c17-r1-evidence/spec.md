@@ -84,6 +84,19 @@ Resolved autonomously with documented defaults (no owner questions asked; brief 
   OpenAlex `cites:` chaining step from Dai et al. 2022; arXiv papers are found through OpenAlex only (no arXiv API).
   Queries target full-song or section-span repetition and drift measured in LLM or symbolic generators.
 
+- Q: (checklist review 2026-12-03) Do this feature's FRs and SCs also bind the later rounds on C17-R1? → A: No.
+  They describe the RP-102 revision-3 task and are judged on the state it handed over (the RP-102 rows of
+  `specs/rp-102-c17-r1-evidence/trace.md`). Later changes to C17-R1 came from the independent re-reviews
+  (`lit/review-round3-C17.json` to `lit/review-round6-C17.json`) and the red team RP-154 (`lit/redteam-C17.json`) and
+  are governed by those files and the RP-134 node budget. In particular: after review round 3 the lead adopted the C17
+  directness rule (direct = measured on symbolic music or symbolic music generation), which supersedes the directness
+  defaults and alignments of this spec; entries with `merged_from` `redteam-RP-154` or a review file are later-round
+  merges, not this feature's; and the 4-sentence `argument_note` limit binds the note this task wrote, while the later
+  answered note is governed by the review rounds.
+- Q: (checklist review 2026-12-03) What happens when a no-direct query surfaces an LLM or symbolic full-song
+  structure study? → A: It is screened at title/abstract and logged in `lit/screening-C17.csv` with decision `defer`;
+  it is reported to the lead and not merged unverified (as delivered: TOMI, M6(GPT)3, Compose & Embellish deferred).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Scout candidates verified and merged (Priority: P1)
@@ -139,6 +152,8 @@ search trail.
 - NotaGen preprint (arXiv 2502.18008) and IJCAI version: one study, both IDs recorded, published preferred if lawfully
   readable, otherwise the arXiv copy is read and the difference noted in `limitations`.
 - A candidate supports a different C17 reason better: not moved; noted for the lead.
+- A no-direct query surfaces an LLM or symbolic full-song structure study: logged `defer`, reported to the lead,
+  not merged unverified (see Clarifications).
 - Another agent is editing `lit/C17.json`: implementation waits for the lead's "proceed"; RP-102..RP-105 edit the file
   serially.
 

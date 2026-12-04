@@ -1,7 +1,7 @@
 // Qt-free Review hub check (MG-600): links only mg_core; runs in every preset including core-only.
 // - table: seven sections in the designed order with keys 1..7, unique ids, letters A..Z unique per section, purposes
 //   in plain words of at most 200 characters, every view and action naming an existing section and view;
-// - catalogue: every item homed on Review in docs/round4/ux/ia-catalogue.json (argv[1]) has exactly one route of at most
+// - catalogue: every item homed on Review in docs/lab/engineering/rounds/round4/ux/ia-catalogue.json (argv[1]) has exactly one route of at most
 //   2 steps whose section, view and action exist, and no route names an item that is not homed on Review;
 // - preference: stored section parsed with the Approvals default; History is the Ctrl+5 section.
 #include "mg_test_main.h"

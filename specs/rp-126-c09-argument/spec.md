@@ -59,6 +59,31 @@ Resolved autonomously with documented defaults (no owner questions asked; brief 
   one is new and kept as proposed per lead decision 2026-12-03). Each marked "proposed, for the lead's
   thesis step".
 - Q: How is the word limit counted? → A: All node text including field labels; target about 250, hard limit 275.
+- Q (checklist review 2026-12-03): Which counterargument is strongest after the red team? → A: Under the literature
+  red-team rule, the RP-146 result (`lit/redteam-C09.json`, `strongest_counterargument`: measured fault-injection and
+  re-execution studies find each mechanism failing when its assumptions are not verified, and C09 measures nothing)
+  supersedes the `counterarguments.md` C09 entry, because it bears on all four reasons with measured evidence; the
+  register entry applies only to the node as first written before RP-146.
+- Q (checklist review 2026-12-03): Which text does the final wording follow? → A: The `revised_claim` and reason texts
+  in `lit/C09.json` current when the node is written or re-reviewed (after RP-146 and review rounds 3-5: "designed (not
+  measured)" recovery, exact restoration of stored score states, isolation until promotion, data-only transfer); the
+  Context paragraph and research D1 are the pre-red-team baseline.
+- Q (checklist review 2026-12-03): Are the shared C07/C09 sources still Gray, Haerder-Reuter and Pillai? → A: No.
+  After the RP-146 reconcile Pillai et al. is contrary in both C07 and C09 (`lit/review-round4-C09.json`,
+  node_review); the Edges field discloses Gray and Haerder-Reuter as shared premises (count once) and Pillai as
+  contrary in both. FR-011 is read that way.
+- Q (checklist review 2026-12-03): Must the warrant end with a separate "Together ..." sentence (contract)? → A: The
+  joint entailment may be stated either as a "Together ..." clause or by one "C09, because R1 ...; R2 ...; R3 ...;
+  R4 ..." sentence that joins all four reasons; under the 275-word limit the delivered node uses the second form, which
+  review rounds 4 and 5 accepted.
+- Q (checklist review 2026-12-03): Do later review rounds and thesis steps govern node revisions? → A: Yes. The node
+  as first written follows this spec; revisions from review rounds 3-5 (`lit/review-round3-C09.json`..
+  `review-round5-C09.json`), the RP-146 red-team response and the lead's thesis step (for example further edges) are
+  governed by those files, while FR-001, FR-003, FR-006 (word limit counted by the RP-002 rule: six field lines, bold labels included; heading, bullet markers and
+  Check excluded; hard limit 275; dated note 2026-12-03, T034: replaces the whole-file `wc -w` count, by which the
+  node is 297 against 274 by the RP-002 rule) and FR-007
+  apply to every revision. Engineering tests named in the Experiments field (labelled "not experiments") trace to the
+  `engineering_citation_audit` of review rounds 4 and 5. Edge conflicts with other nodes stay for the lead (Edge Cases).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -103,9 +128,11 @@ justification; no circular support; the shared C07/C09 transaction sources are d
 - **FR-001**: The node MUST have six fields: final wording, warrant, qualifiers, strongest counterargument with
   rebuttal or concession, bearing experiments, edges.
 - **FR-002**: The warrant MUST explain in "claim, because ..." form why R1-R4 jointly entail the claim.
-- **FR-003**: Every factual statement MUST trace to a link in `lit/C09.json`, a counterarguments.md entry or an
-  experiments.md result; repository experiments MUST NOT be presented as literature.
-- **FR-004**: The strongest counterargument MUST be the register entry that would defeat the most reasons if true.
+- **FR-003**: Every factual statement MUST trace to a link in `lit/C09.json`, a counterarguments.md entry, a
+  `lit/redteam-C09.json` finding or an experiments.md result; repository experiments MUST NOT be presented as
+  literature.
+- **FR-004**: The strongest counterargument MUST be the register entry that would defeat the most reasons if true;
+  once RP-146 has run, the red-team `strongest_counterargument` in `lit/redteam-C09.json` replaces it (Clarifications).
 - **FR-005**: Bearing experiments MUST be cited with actual results and MUST state that none tests crash recovery,
   reconstruction, branching or archive transfer.
 - **FR-006**: The node MUST be about 250 words or fewer and MUST NOT claim guaranteed recoverability or reproducibility.
@@ -116,7 +143,8 @@ justification; no circular support; the shared C07/C09 transaction sources are d
   rest on such a link alone.
 - **FR-010**: The provenance half MUST be scoped to change history made through the workspace and MUST NOT rest on the
   non-counted provenance survey.
-- **FR-011**: Edges MUST disclose that C07 and C09 share transaction sources (Gray, Haerder-Reuter, Pillai).
+- **FR-011**: Edges MUST disclose that C07 and C09 share transaction sources (Gray, Haerder-Reuter, Pillai); after
+  the RP-146 reconcile, Gray and Haerder-Reuter as shared premises and Pillai as contrary in both (Clarifications).
 
 ### Key Entities
 

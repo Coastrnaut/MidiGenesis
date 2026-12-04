@@ -10,39 +10,39 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are identity, cached-hash and locator checks required for the two contrary candidates as well as the two supporting ones? [Completeness, Spec §FR-003, §FR-004]
-- [ ] CHK002 Is the destination list (links vs contrary) specified for each of the four candidates? [Completeness, Spec §FR-005, §Clarifications]
-- [ ] CHK003 Is the identity route for the work without a Crossref DOI (Golovin and Zhang, PMLR plus arXiv DataCite DOI) specified? [Completeness, Spec §Edge Cases]
-- [ ] CHK004 Is the content of a screening row for a dropped candidate specified? [Completeness, Spec §FR-006]
+- [x] CHK001 Are identity, cached-hash and locator checks required for the two contrary candidates as well as the two supporting ones? [Completeness, Spec §FR-003, §FR-004] (Met: FR-003/FR-004 apply to every merged candidate, supporting or contrary)
+- [x] CHK002 Is the destination list (links vs contrary) specified for each of the four candidates? [Completeness, Spec §FR-005, §Clarifications] (Met: FR-005 and Clarifications: Chen and Li, Emmerich and Deutz to links; Xin et al., Golovin and Zhang to contrary)
+- [x] CHK003 Is the identity route for the work without a Crossref DOI (Golovin and Zhang, PMLR plus arXiv DataCite DOI) specified? [Completeness, Spec §Edge Cases] (Met: Edge Cases: OpenAlex or PMLR page plus arXiv 2006.04655)
+- [x] CHK004 Is the content of a screening row for a dropped candidate specified? [Completeness, Spec §FR-006] (Met: FR-006 plus Key Entities screening-row fields (added in checklist review))
 
 ## Requirement Clarity
 
-- [ ] CHK005 Is "single score" defined as one fixed weighting, distinct from a weight sweep or a randomized family of scalarizations? [Clarity, Spec §US2, §Clarifications]
-- [ ] CHK006 Is the bearing of Xin et al. limited to its setting (training-time loss weighting, convex case) rather than stated as a general refutation? [Clarity, Spec §Edge Cases]
-- [ ] CHK007 Is the relation of Chen and Li to X7 stated precisely (explains, does not overturn; search vs fixed-pool ranking)? [Clarity, Spec §Edge Cases, §Clarifications]
-- [ ] CHK008 Is Kapoor's first-conjunct-only caveat required to stay in the note? [Clarity, Spec §US3]
+- [x] CHK005 Is "single score" defined as one fixed weighting, distinct from a weight sweep or a randomized family of scalarizations? [Clarity, Spec §US2, §Clarifications] (Met: US2 and Clarification 3: one fixed weighting vs a sweep or randomized family)
+- [x] CHK006 Is the bearing of Xin et al. limited to its setting (training-time loss weighting, convex case) rather than stated as a general refutation? [Clarity, Spec §Edge Cases] (Met: Edge Cases: bearing limited to the convex training-time case)
+- [x] CHK007 Is the relation of Chen and Li to X7 stated precisely (explains, does not overturn; search vs fixed-pool ranking)? [Clarity, Spec §Edge Cases, §Clarifications] (Met: Edge Cases and Clarification 1: explains, does not overturn; search vs fixed-pool ranking)
+- [x] CHK008 Is Kapoor's first-conjunct-only caveat required to stay in the note? [Clarity, Spec §US3] (Met: US3 scenario keeps the first-conjunct-only caveat)
 
 ## Requirement Consistency
 
-- [ ] CHK009 Is the "direct" label of Akhter et al. reconciled with the strict definition, with the precedence of the review label stated and flagged? [Consistency, Spec §FR-002, §Clarifications]
-- [ ] CHK010 Is the cache location consistent (docs/pdf over out/paper-cache)? [Consistency, Spec §Clarifications, §Assumptions]
-- [ ] CHK011 Is the X7 description consistent with `experiments.md` (8 of 10 ND; 0.68 vs 0.70; P = 0.15; composite weights never varied)? [Consistency, Spec §Context, §US3]
+- [x] CHK009 Is the "direct" label of Akhter et al. reconciled with the strict definition, with the precedence of the review label stated and flagged? [Consistency, Spec §FR-002, §Clarifications] (Met: Clarification 2: review label wins, mismatch flagged; later relabel recorded in the checklist-review Clarification)
+- [x] CHK010 Is the cache location consistent (docs/pdf over out/paper-cache)? [Consistency, Spec §Clarifications, §Assumptions] (Met: Clarification 4 and Assumptions)
+- [x] CHK011 Is the X7 description consistent with `experiments.md` (8 of 10 ND; 0.68 vs 0.70; P = 0.15; composite weights never varied)? [Consistency, Spec §Context, §US3] (Met: Context matches experiments.md X7 (8 of 10, 0.68 vs 0.70, P = 0.15; fixed weights now stated))
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK012 Can the 4-sentence limit and the presence of the X7 numbers in the note be objectively checked? [Measurability, Spec §SC-003]
-- [ ] CHK013 Is "merged items stay unreviewed" given an observable marker? [Measurability, Spec §FR-001]
+- [x] CHK012 Can the 4-sentence limit and the presence of the X7 numbers in the note be objectively checked? [Measurability, Spec §SC-003] (Met: SC-003 plus the sentence rule in the checklist-review Clarification; numbers named in FR-007)
+- [x] CHK013 Is "merged items stay unreviewed" given an observable marker? [Measurability, Spec §FR-001] (Met: revision 3 plus merged_from; unreviewed rule in the checklist-review Clarification)
 
 ## Edge Case Coverage
 
-- [ ] CHK014 Is behaviour defined when a cached PDF hash differs or is missing? [Edge Case, Spec §Edge Cases]
-- [ ] CHK015 Is preprint versus published duplication addressed for all four candidates? [Edge Case, Spec §Edge Cases]
-- [ ] CHK016 Is behaviour defined if `lit/C14.json` changes before Phase B? [Edge Case, Spec §Edge Cases]
+- [x] CHK014 Is behaviour defined when a cached PDF hash differs or is missing? [Edge Case, Spec §Edge Cases] (Met: Edge Cases: re-download or drop and log)
+- [x] CHK015 Is preprint versus published duplication addressed for all four candidates? [Edge Case, Spec §Edge Cases] (Met: Edge Cases: one record with both IDs, published preferred, version read stated)
+- [x] CHK016 Is behaviour defined if `lit/C14.json` changes before Phase B? [Edge Case, Spec §Edge Cases] (Met: Edge Cases: re-read lit/C14.json before merging)
 
 ## Write Scope and Dependencies
 
-- [ ] CHK017 Is the write scope limited to three named files plus the gitignored PDF cache, with no git writes? [Completeness, Spec §FR-009]
-- [ ] CHK018 Is the lead decision assigning the X7-context candidates to R2 recorded as an assumption? [Assumption, Spec §Assumptions]
+- [x] CHK017 Is the write scope limited to three named files plus the gitignored PDF cache, with no git writes? [Completeness, Spec §FR-009] (Met: FR-009)
+- [x] CHK018 Is the lead decision assigning the X7-context candidates to R2 recorded as an assumption? [Assumption, Spec §Assumptions] (Met: Assumptions and Clarification 1 (lead decision))
 
 ## Notes
 

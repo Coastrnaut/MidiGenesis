@@ -1,0 +1,64 @@
+{
+ "reviewer": "independent-review-round6-C09",
+ "date": "2026-12-03",
+ "scope": "Round-6 independent re-review of C09-R1 thin-reason candidates (OptFS, FSCQ) found by the thin-reason search of 2026-12-03. Verdicts copied verbatim from the independent reviewer's scratch file review-C09-R1.json (reviewer independent-review-thin-2026-12-03); the lead applied the required fixes in lit/C09.json. Sorts after review-round5-C09.json in integrate.py's glob order; links not listed keep their earlier verdicts.",
+ "method": "Reviewer did not rely on the candidate file's conclusions. Identity resolved via Crossref REST (plain UA, no email) for ACM/Cambridge DOIs, DataCite REST for Zenodo and arXiv DOIs, and the arXiv API for version/journal_ref; OpenAlex not called (openalex pending). sha256 recomputed with sha256sum on C:/GIT/MidiGenesis/docs/pdf; all equal the recorded values. Full text re-extracted by the reviewer (pdftotext -layout and -raw, per-page extraction to confirm page locators; Park Fig. 3 rendered with pdftoppm and read visually). Countability judged with tools/integrate.py countable() semantics (identity ok, locator yes, finding yes, verdict supports) plus access == full_text and provenance.",
+ "source_review": "independent-review-thin-2026-12-03 (scratch review-C09-R1.json)",
+ "links": [
+  {
+   "reason": "C09-R1",
+   "reviewer": "independent-review-round6-C09",
+   "work_key": "doi:10.1145/2517349.2522726",
+   "identity": "ok (Crossref: 'Optimistic crash consistency'; Chidambaram, Pillai, Arpaci-Dusseau, Arpaci-Dusseau; Proc. 24th ACM SOSP, pp. 228-243; 2013)",
+   "identity_ok": "yes",
+   "openalex": "openalex pending",
+   "sha256_check": "match (0e4f93cd...7b7071, docs/pdf/C09-R1-optfs.pdf)",
+   "locator_checked": "yes: Sec 6.1 and Table 1 on PDF p. 12 (p. 239); Sec 7.1-7.2 and Table 3 on PDF p. 13 (p. 240)",
+   "finding_accurate": "yes: Table 3 SQLite columns (100 crash points each): ext4 w/o flush 73 inconsistent / 8 old / 19 new; ext4 w/ flush 0 / 50 / 50; OptFS 0 / 76 / 24. gedit (50 each): 7 / 26 / 17; 0 / 21 / 29; 0 / 36 / 14. Table 1: 400 synthetic crash scenarios all consistent on OptFS. Rows sum correctly.",
+   "verdict": "supports",
+   "directness": "indirect",
+   "access": "full_text (author lab copy, research.cs.wisc.edu; ACM copyright, lawful author posting)",
+   "full_text": "read: Sec 2.2, 6.1, 7.1-7.2, Tables 1 and 3",
+   "notes": "Supports the conditional core of the revised reason: the same SQLite transaction (journal file + fsync, recovery from the log after a crash) recovered to the pre- or post-transaction state at 100/100 crash points when the file system enforced ordering with flushes, and left 73/100 inconsistent when it did not. Limitations to carry in the link: (1) SQLite here uses its rollback (temporary log) journal, not WAL mode, so the finding should say 'journaled transaction' rather than 'write-ahead log'; (2) crash points are block-trace reorderings in a simulator that honours flush barriers by construction, so the 'with flush' 100/100 shows what the log achieves when the device honours ordering, not that real devices do (the C09 contrary entries cover that); (3) Linux ext4 and an OptFS prototype evaluated by its authors; (4) not music. Independence from the counted Haerder/Reuter and Gray links: yes (measured study vs principle papers). Countable: yes, as an indirect link."
+  },
+  {
+   "reason": "C09-R1",
+   "reviewer": "independent-review-round6-C09",
+   "work_key": "doi:10.1145/2815400.2815402",
+   "identity": "ok (Crossref: 'Using Crash Hoare logic for certifying the FSCQ file system'; Chen, Ziegler, Chajed, Chlipala, Kaashoek, Zeldovich; Proc. 25th SOSP, pp. 18-37; 2015)",
+   "identity_ok": "yes",
+   "openalex": "openalex pending",
+   "sha256_check": "match (24a77431...3c3613, docs/pdf/C09-R1-fscq.pdf)",
+   "locator_checked": "yes: Abstract (p. 18); Sec 3.2 atomic-sector assumption (PDF p. 6); Sec 6 Limitations (PDF p. 13); Sec 7.3 (PDF p. 15)",
+   "finding_accurate": "yes: 320 crash states from one workload, 10 distinct logical states, all judged consistent by manual inspection; fsstress found no problems; proof assumes fail-stop crashes and atomic block writes; Haskell runtime trusted; no multiprocessor support and no deferred durability (fsync).",
+   "verdict": "partial",
+   "directness": "indirect",
+   "access": "full_text (MIT PDOS author copy)",
+   "full_text": "read: Abstract, Sec 1, 3.1-3.4, 6, 7.2-7.3",
+   "notes": "Agree with the candidate's 'partial'. A machine-checked proof that a WAL recovers to all-or-nothing transaction state is a design-property result within a model; the only empirical check is one small workload with manually judged states, so it does not measure how often the assumptions hold. CrashMonkey/ACE (arXiv:1810.02904, cached as docs/pdf/repro-crashmonkey-1810.02904.pdf, already a C09-R1 contrary entry) reports a crash-consistency/data-loss bug in FSCQ, confirmed by this reviewer in its abstract and Sec 1. Useful as context for the 'design property within stated assumptions' wording; not countable."
+  }
+ ],
+ "contrary_reviews": [],
+ "reasons": [
+  {
+   "id": "C09-R1",
+   "countable_links": 3,
+   "direct_links": 0,
+   "comment": "Haerder-Reuter, Gray (principle papers, indirect) and OptFS (measured, indirect, 'journaled transaction', simulator honours flushes by construction). FSCQ partial, not counted (model-bound proof; CrashMonkey found an FSCQ data-loss bug). Meets the FR-001 target of 3; no_direct_search stands."
+  }
+ ],
+ "required_fixes": [
+  "OptFS finding and entailment say 'journaled (rollback-journal) transaction', not 'write-ahead log' or 'transaction log' (applied).",
+  "OptFS limitations state that the simulator honours flush ordering by construction (applied).",
+  "FSCQ recorded as partial, not counted, with CrashMonkey's FSCQ data-loss bug in limitations (applied)."
+ ],
+ "summary": "OptFS: count (supports, indirect) after rewording 'transaction log' to 'journaled (rollback-journal) transaction' and adding the simulator limitation. FSCQ: partial, not counted. C09-R1 would reach 3 counted links (all indirect; 0 direct, no_direct_search stands).",
+ "missed_contrary": [],
+ "totals": {
+  "links_reviewed": 2,
+  "supports": 1,
+  "partial": 1,
+  "contrary_entries_reviewed": 0,
+  "directness_changed": []
+ }
+}

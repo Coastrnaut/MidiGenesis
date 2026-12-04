@@ -10,43 +10,43 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are identity-verification requirements specified for every candidate, naming the registries to use? [Completeness, Spec §FR-001]
-- [ ] CHK002 Is the cached-copy requirement (location, hash, source URL) stated for every merged entry? [Completeness, Spec §FR-002]
-- [ ] CHK003 Are the fields a merged entry must keep and add (revision, merged_from, verification) fully listed? [Completeness, Spec §FR-004, data-model.md]
-- [ ] CHK004 Is the content of a dropped-candidate screening record specified (stage, decision, reason)? [Completeness, Spec §FR-006]
+- [x] CHK001 Are identity-verification requirements specified for every candidate, naming the registries to use? [Completeness, Spec §FR-001] (Met: FR-001 names OpenAlex plus Crossref or DataCite)
+- [x] CHK002 Is the cached-copy requirement (location, hash, source URL) stated for every merged entry? [Completeness, Spec §FR-002] (Met: FR-002 plus checklist-review Clarification: docs/pdf cache_file, cache_sha256, source_url)
+- [x] CHK003 Are the fields a merged entry must keep and add (revision, merged_from, verification) fully listed? [Completeness, Spec §FR-004, data-model.md] (Met: FR-004 plus checklist-review Clarification and data-model.md: revision, merged_from, verification block)
+- [x] CHK004 Is the content of a dropped-candidate screening record specified (stage, decision, reason)? [Completeness, Spec §FR-006] (Met: checklist-review Clarification lists the screening columns (stage, decision, RP-prefixed reason))
 
 ## Requirement Clarity
 
-- [ ] CHK005 Is "direct" defined for this reason with a test a reviewer can apply without judgement calls? [Clarity, Spec §Clarifications]
-- [ ] CHK006 Is "follows only from counted or newly merged links" defined so that partial and abstract-only links are clearly excluded? [Clarity, Spec §FR-007]
-- [ ] CHK007 Is "strongest counterevidence" identified by name rather than left to the implementer? [Clarity, Spec §US2]
-- [ ] CHK008 Is a "whole-song upper layer" distinguished from bar- or phrase-level hierarchy precisely enough to classify the IJCNN candidate? [Clarity, Spec §FR-012]
+- [x] CHK005 Is "direct" defined for this reason with a test a reviewer can apply without judgement calls? [Clarity, Spec §Clarifications] (Met: Clarification 1 and FR-012: whole-song upper layer plus flat comparison on structure)
+- [x] CHK006 Is "follows only from counted or newly merged links" defined so that partial and abstract-only links are clearly excluded? [Clarity, Spec §FR-007] (Met: checklist-review Clarification defines admissible support; partial, abstract-only and dropped are concessions only)
+- [x] CHK007 Is "strongest counterevidence" identified by name rather than left to the implementer? [Clarity, Spec §US2] (Met: US2 and research.md R4 name PopMNet, Jazz Transformer and Museformer)
+- [x] CHK008 Is a "whole-song upper layer" distinguished from bar- or phrase-level hierarchy precisely enough to classify the IJCNN candidate? [Clarity, Spec §FR-012] (Met: FR-012 and Edge Cases: bar- or phrase-only hierarchy is indirect or fails the because test)
 
 ## Requirement Consistency
 
-- [ ] CHK009 Are the counts in the baseline consistent with claim-evidence-matrix.csv and the ledger baseline, with differences explained? [Consistency, Spec §Context]
-- [ ] CHK010 Is the end state ("implemented, awaiting re-review") consistent between the spec, the contract and the success criteria? [Consistency, Spec §FR-011/FR-010, contracts/]
-- [ ] CHK011 Are the write-scope limits identical in the spec, the plan and the contract? [Consistency, Spec §FR-010/FR-009]
-- [ ] CHK012 Is the MusicFrameworks work key rule consistent with its use under C01-R1? [Consistency, Spec §FR-013]
+- [x] CHK009 Are the counts in the baseline consistent with claim-evidence-matrix.csv and the ledger baseline, with differences explained? [Consistency, Spec §Context] (Met: Context cites claim-evidence-matrix.csv and review-round2; matches the ledger input (2 counted, 0 direct))
+- [x] CHK010 Is the end state ("implemented, awaiting re-review") consistent between the spec, the contract and the success criteria? [Consistency, Spec §FR-011/FR-010, contracts/] (Met: FR-011, contract preamble and SC all end 'implemented, awaiting re-review')
+- [x] CHK011 Are the write-scope limits identical in the spec, the plan and the contract? [Consistency, Spec §FR-010/FR-009] (Met: FR-010, plan Storage/Constraints and contract item 5 name the same three lit files)
+- [x] CHK012 Is the MusicFrameworks work key rule consistent with its use under C01-R1? [Consistency, Spec §FR-013] (Met: FR-013 and Clarification 2: one key shared with C01 (zenodo.5574609))
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK013 Can every success criterion be checked from the three lit files alone? [Measurability, Spec §SC]
-- [ ] CHK014 Is the argument-note limit (4 sentences or fewer) stated as a countable criterion? [Measurability, Spec §SC]
+- [x] CHK013 Can every success criterion be checked from the three lit files alone? [Measurability, Spec §SC] (Met: checklist-review Clarification: counted status from the matrix and hash from docs/pdf, the rest from the three lit files)
+- [x] CHK014 Is the argument-note limit (4 sentences or fewer) stated as a countable criterion? [Measurability, Spec §SC] (Met: SC-004 and the checklist-review sentence-counting rule)
 
 ## Scenario & Edge Case Coverage
 
-- [ ] CHK015 Is the behaviour defined when a candidate's lawful open-access copy is missing or not open access? [Edge Case, Spec §Edge Cases]
-- [ ] CHK016 Is the duplicate-study case (preprint vs published, second DOI) covered with a single-key rule? [Edge Case]
-- [ ] CHK017 Is the concurrent-edit risk on lit/C02.json addressed (wait for proceed, edit only this reason)? [Coverage, Spec §Assumptions]
-- [ ] CHK018 Is the case where a candidate's finding turns out contrary on reading addressed? [Coverage, Gap]
-- [ ] CHK019 Is the fallback (no_direct_search with at least 6 queries over at least 2 sources) specified for the case where MusicFrameworks fails verification? [Coverage, Spec §FR-008]
-- [ ] CHK020 Is the handling of Compose & Embellish (partial, awaiting re-review) separated from merged and counted links in the report? [Clarity, Spec §FR-011]
+- [x] CHK015 Is the behaviour defined when a candidate's lawful open-access copy is missing or not open access? [Edge Case, Spec §Edge Cases] (Met: Clarification 5 and Edge Cases: lawful fetch or drop and log)
+- [x] CHK016 Is the duplicate-study case (preprint vs published, second DOI) covered with a single-key rule? [Edge Case] (Met: Edge Cases and FR-013: one work, one key, other IDs kept)
+- [x] CHK017 Is the concurrent-edit risk on lit/C02.json addressed (wait for proceed, edit only this reason)? [Coverage, Spec §Assumptions] (Met: Assumptions and Edge Cases: wait for proceed, edit C02-R1 only (FR-010))
+- [x] CHK018 Is the case where a candidate's finding turns out contrary on reading addressed? [Coverage, Gap] (Met: checklist-review Clarification: contrary with bearing, or dropped if it fails the because test)
+- [x] CHK019 Is the fallback (no_direct_search with at least 6 queries over at least 2 sources) specified for the case where MusicFrameworks fails verification? [Coverage, Spec §FR-008] (Met: FR-008, US3 and research.md R5: at least 6 queries over at least 2 sources)
+- [x] CHK020 Is the handling of Compose & Embellish (partial, awaiting re-review) separated from merged and counted links in the report? [Clarity, Spec §FR-011] (Met: FR-011 and Clarification 3: counted, newly merged and partial reported separately)
 
 ## Dependencies & Assumptions
 
-- [ ] CHK021 Are access limits (OpenAlex key handling, arXiv spacing, open access only) documented as constraints? [Dependency, plan.md]
-- [ ] CHK022 Is the dependency on the lead's independent re-review for counting stated? [Assumption, Spec §Assumptions]
+- [x] CHK021 Are access limits (OpenAlex key handling, arXiv spacing, open access only) documented as constraints? [Dependency, plan.md] (Met: plan Performance Goals and Constraints plus checklist-review access Clarification)
+- [x] CHK022 Is the dependency on the lead's independent re-review for counting stated? [Assumption, Spec §Assumptions] (Met: Assumptions: the lead's independent re-review turns merged links into counted ones)
 
 ## Notes
 

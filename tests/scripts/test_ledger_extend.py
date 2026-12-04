@@ -46,7 +46,7 @@ def pre_extend_ledger() -> dict:
 
 
 def manifest() -> dict:
-    return json.loads((ROOT / "docs" / "round4" / "ledger-append.json").read_text(encoding="utf-8"))
+    return json.loads((ROOT / "docs" / "lab" / "engineering" / "rounds" / "round4" / "ledger-append.json").read_text(encoding="utf-8"))
 
 
 def head() -> str:
@@ -121,8 +121,8 @@ class ExtendCliTest(unittest.TestCase):
         # HEAD may move while the suite runs (other sessions commit to the shared checkout): the baseline must be
         # the HEAD captured at extend time, i.e. a full commit id that is HEAD or one of its ancestors.
         assert_head_or_ancestor(self, r4["baseline_revision"])
-        self.assertEqual(r4["historical_plan"], "docs/archive/autocreator-round3.md")
-        self.assertEqual(r4["append_manifest"], "docs/round4/ledger-append.json")
+        self.assertEqual(r4["historical_plan"], "docs/lab/engineering/rounds/archive/autocreator-round3.md")
+        self.assertEqual(r4["append_manifest"], "docs/lab/engineering/rounds/round4/ledger-append.json")
         digest = hashlib.sha256(canon(self.pre["features"]).encode("utf-8")).hexdigest()
         self.assertEqual(r4["baseline_records_sha256"], digest)
         for k in ("round2", "round3", "current", "schema", "spec", "created_utc"):
@@ -361,7 +361,7 @@ class ReportsTest(unittest.TestCase):
             for d in (self.pre, self.post):
                 p.write_text(json.dumps(d), encoding="utf-8")
                 errs, info = handoff_check.check(ROOT, ledger=p)
-                # MG-610: the Round 4 handoff rules (H10..H12) check docs/round4/handoff.md against the live Round 4
+                # MG-610: the Round 4 handoff rules (H10..H12) check docs/lab/engineering/rounds/round4/handoff.md against the live Round 4
                 # states; this synthetic post-extend ledger (all 29 pending) is only about the Round 3 scope
                 errs = [e for e in errs if not re.match(r"ERROR H1[0-2] ", e)]
                 self.assertEqual(errs, [], "\n".join(errs))
@@ -404,8 +404,8 @@ class ReportsTest(unittest.TestCase):
             self.assertEqual(r["scope"]["last"], "MG-610")
             self.assertEqual([x["round"] for x in r["rounds"]], [1, 2, 3, 4])
             self.assertEqual([sum(x["states"].values()) for x in r["rounds"]], [136, 165, 280, 29])
-            self.assertEqual(r["rounds"][3]["plan"], "docs/archive/autocreator-round4.md")  # MG-612
-            self.assertEqual(r["rounds"][2]["plan"], "docs/archive/autocreator-round3.md")
+            self.assertEqual(r["rounds"][3]["plan"], "docs/lab/engineering/rounds/archive/autocreator-round4.md")  # MG-612
+            self.assertEqual(r["rounds"][2]["plan"], "docs/lab/engineering/rounds/archive/autocreator-round3.md")
             # until the lead regenerates the evidence index, only the 29 new IDs are missing from it
             other = [e for e in r["errors"] if not (e["rule"] == "R11" and e["id"] in R4_IDS)]
             self.assertEqual(other, [], other[:5])

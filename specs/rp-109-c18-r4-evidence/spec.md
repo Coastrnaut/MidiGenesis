@@ -66,6 +66,16 @@ Resolved autonomously with documented defaults (no owner questions asked):
 - Q: How is identity checked for Sturm and Maruri-Aguilar? → A: Crossref for 10.5920/jcms.950 (title, authors, year,
   Journal of Creative Music Systems); the open-access galley PDF `docs/pdf/jcms2021-sturm-ai-challenge.pdf` is hashed.
 
+Checklist review 2026-12-03 (before closing):
+
+- Q: Do the later rounds change what this feature is judged on? → A: This spec governs the RP-109 snapshot. Later
+  rounds rewrote the reason and note and relabelled links (Batlle-Roca et al. is now indirect; red team RP-155 in
+  `redteam-C18.json` added inter-rater and diversity-metric entries to `contrary`); `review-round3..6-C18.json` govern
+  the current reason and note and win over this spec, including which contrary result the note names.
+- Q: What if one or both candidates fail verification? → A: Each is decided on its own; nothing is removed, so
+  C18-R4 stays at its 3 counted links (3 direct) and the closure reports "counted 3 + merged pending M" (M = 0, 1 or
+  2).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The reason's evidence is complete and verified (Priority: P1)
@@ -90,7 +100,8 @@ entries or logged drops in `screening-C18.csv`.
 2. **Given** Sturm and Maruri-Aguilar verifies, **When** its finding shows that human screening catches copies but
    judges disagree, **Then** it is merged into `links` as indirect, with the disagreement recorded in `counterevidence`.
 3. **Given** a candidate fails any verification (including an unverified published version), **When** screened,
-   **Then** it is dropped or recorded as the verified preprint only, with the reason logged.
+   **Then** it is dropped or recorded as the verified preprint only, with the reason logged, and C18-R4 keeps its 3
+   counted links (3 direct).
 
 ### User Story 2 - The argument note follows only from counted and newly merged evidence (Priority: P1)
 
@@ -117,7 +128,8 @@ method dependence (SSIMuse baseline, FAD failure, low recall at high precision i
   screening practice, not on an automatic measure.
 - Batlle-Roca et al. is audio; Choi, Yin and SSIMuse are symbolic: the note states the symbolic links first.
 - The cached PDF is missing or its hash differs: no merge until a lawful open-access copy is cached and hashed.
-- Another agent edits `lit/C18.json` concurrently: implementation waits for the lead's "proceed".
+- Another agent edits `lit/C18.json` concurrently: implementation waits for the lead's "proceed", re-reads the file
+  immediately before each write and changes only C18-R4 keys; the duplicate check is repeated if the file changed.
 
 ## Requirements *(mandatory)*
 
@@ -131,14 +143,20 @@ method dependence (SSIMuse baseline, FAD failure, low recall at high precision i
   (arXiv ID through OpenAlex), the cached PDF in `docs/pdf/` with its sha256 recomputed and compared, and the locator
   read in the full text.
 - **FR-004**: A verified candidate MUST be merged into `links` or `contrary` by its bearing, keeping all its fields,
-  with `revision: 3`, `merged_from: "scout-music"` and `music_domain`; works already present under C18-R4 MUST be
+  with `revision: 3`, `merged_from: "scout-music"`, `music_domain` and a `verified` record (identity, hash_match,
+  locator_read, by, date; data-model.md), and published identifiers for Choi et al. only if verified (research.md
+  D4); works already present under C18-R4 MUST be
   skipped; no newly merged work may appear in both lists.
-- **FR-005**: A candidate that fails any check MUST be dropped with the reason logged in `screening-C18.csv`; every
+- **FR-005**: Each candidate MUST get one row in `screening-C18.csv` (include, or exclude with the failed check), so a
+  dropped candidate is logged as well as a merged one; every
   verification query MUST be logged in `search-log-C18.jsonl`, tagged with "RP-109".
 - **FR-006**: The `argument_note` MUST be at most 4 sentences, follow only from counted or newly merged links, keep
-  measured detection floors, and concede method dependence and incomplete recall.
+  the measured detection floors as figures (Batlle-Roca et al.'s about 5-10% exact-copying floor in audio and, if Choi
+  et al. is merged, its recall at about 0.9 precision), and concede method dependence and incomplete recall.
 - **FR-007**: Merged entries MUST stay unreviewed; closure reports "counted N + merged pending M" and the feature
-  ends "implemented, awaiting re-review".
+  ends "implemented, awaiting re-review". Two lead gates apply: no write to `lit/C18.json` before the lead's
+  "proceed" message, and a merged entry counts only after the lead's independent re-review
+  (`review-round3-C18.json` or later).
 - **FR-008**: Writes MUST be limited to `docs/lab/paper/lit/C18.json` (reason C18-R4 only),
   `lit/search-log-C18.jsonl`, `lit/screening-C18.csv`, new PDFs in gitignored `docs/pdf/`, and this feature
   directory; no git writes; no ledger edits.

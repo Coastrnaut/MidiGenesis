@@ -13,7 +13,8 @@ Reuses `specs/rp-002-argument-nodes/data-model.md` (Claim node, Edge, Pillar, Ad
 - `Experiments`: X6 for (measurability); X7 touching; X1-X5 not bearing; gap: no plan-variation experiment
 - `Edges`: list of Edge
 - `Open items` (outside the six fields, not counted): merged links pending re-review; R3 `revised_text` wording
-- `Check`: "pending (lead adversarial check)" (outside the six fields)
+- `Check`: recorded form "review-round6-C15 — revise, applied; closed (adversarial-review.md, Round 2 (node checks))"
+  (outside the six fields; dated note 2026-12-03, convergence: was "pending (lead adversarial check)"; the node line was added 2026-12-03, tasks.md T043)
 
 ## Edge
 `{to: C##, relation: supports|depends on|qualifies, justification: one line, provisional_status: confirmed|revised|dropped|new}`

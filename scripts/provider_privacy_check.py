@@ -3,8 +3,8 @@
 
 Usage: python -I scripts/provider_privacy_check.py [--root DIR]
 
-Reads docs/guides/provider-privacy-notice.md, docs/round3/research/provider-privacy-review.md and
-docs/research/sources.json. Rejects:
+Reads docs/guides/provider-privacy-notice.md, docs/lab/engineering/rounds/round3/research/provider-privacy-review.md and
+docs/lab/engineering/research/sources.json. Rejects:
   * missing notice/review sections, provider sections lacking any labelled part, provider sections without an
     explicit "unknown", missing per-provider source IDs, an offline section that does not say "no provider", and
     a missing check date;
@@ -25,8 +25,8 @@ from pathlib import Path
 
 FEATURE = "MG-495"
 NOTICE = Path("docs/guides/provider-privacy-notice.md")
-REVIEW = Path("docs/round3/research/provider-privacy-review.md")
-REG = Path("docs/research/sources.json")
+REVIEW = Path("docs/lab/engineering/rounds/round3/research/provider-privacy-review.md")
+REG = Path("docs/lab/engineering/research/sources.json")
 CHECK_DATE = "2026-11-30"
 NOTICE_SECTIONS = ("## Before you enable a provider", "## Claude (Anthropic API)",
                    "## Local server on this computer (LM Studio and Qwen example)",

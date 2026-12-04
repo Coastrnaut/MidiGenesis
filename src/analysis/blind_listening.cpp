@@ -259,7 +259,7 @@ Json manifestJson(const StudyPackage& p) {
     j["schema"] = kManifestSchema;
     j["version"] = kProtocolVersion;
     j["studyId"] = p.design.studyId;
-    j["preregistration"] = "docs/protocol/preregistration-v1.json";
+    j["preregistration"] = "docs/lab/engineering/protocol/preregistration-v1.json";
     j["preregistrationVersion"] = kPreregistrationVersion;
     j["participants"] = Json::array();
     j["raterSlots"] = p.design.raters;
@@ -439,8 +439,8 @@ Result<DataExport> exportData(const StudyPackage& p, const std::vector<ResponseS
     j["provenance"] = out.provenance;
     j["humanEvidenceEligible"] = out.humanEvidenceEligible;
     j["note"] = out.humanEvidenceEligible
-                    ? "Owner-run ratings. Record them in docs/protocol/human-evidence.json only through the owner's own study entry."
-                    : "Not human evidence: contains synthetic test ratings. Never record these in docs/protocol/human-evidence.json.";
+                    ? "Owner-run ratings. Record them in docs/lab/engineering/protocol/human-evidence.json only through the owner's own study entry."
+                    : "Not human evidence: contains synthetic test ratings. Never record these in docs/lab/engineering/protocol/human-evidence.json.";
     j["analysisPlan"] = "Preregistration v1: Wilcoxon signed-rank on paired (prompt, seed) differences of rater-mean ratings, Holm step-down across primary comparisons, rank-biserial effect sizes with bootstrap CIs (10000 resamples, seed 20261130).";
     j["raters"] = out.raters;
     j["ratings"] = out.ratings;

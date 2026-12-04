@@ -27,7 +27,8 @@ links), `counterarguments.md` (C19), `experiments.md` (X1, X4), `preregistration
 **Testing**: six fields present; word count of the six fields at most 275; every sentence has a trace row; edges each
 have relation, justification and status; `ctest --preset windows-msvc-release -R "^(governance|docs)\."` unaffected.
 
-**Target Platform**: shared checkout `C:/GIT/MidiGenesis`.
+**Target Platform**: research worktree `C:/GIT/MidiGenesis/.claude/worktrees/research-paper` (branch research/paper,
+owner rule 2026-12-03).
 
 **Project Type**: research argument node.
 

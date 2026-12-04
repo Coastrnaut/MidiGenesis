@@ -1,0 +1,310 @@
+{
+ "reviewer": "independent-review-round6-C05",
+ "date": "2026-12-03",
+ "partial": true,
+ "partial_note": "Paused by owner instruction (research paused until OpenAlex is back). Written with what was verified; no further network calls after the pause.",
+ "unreviewed": [
+  "OpenAlex identity of W7170064029, W7123625959, W7133228402 (bearer-key call returned HTTP 429; Crossref/DataCite used instead, OpenAlex IDs not confirmed)",
+  "integrate.py counting not re-simulated in this round (counts below carried from review-round5-C05; contrary entries do not count, and no link changed in fc3b71ef, so no count change is expected)"
+ ],
+ "scope": "NARROW round 6 for C05 (RP-054..057, RP-122; red team RP-142): (a) the three contrary entries still marked 'awaiting re-review' (R3 arxiv:2607.18261 OrderBench; R4 doi:10.18653/2026.emnlp-main.925 AgentHallu; R4 doi:10.52202/075280-3275 Turpin et al.); (b) check that commit fc3b71ef applied review-round5-C05 fixes 1-6; (c) whether source_url of Tao (2609.38257), Done Is Not Correct (2611.10063) and Repair or Resample (2608.25920) should be pinned to the cached version.",
+ "method": "Identity: Crossref for the two DOIs (titles, authors, years, venue and pages match: EMNLP 2026 pp. 21290-21315; NeurIPS 36 pp. 74952-74965), DataCite for 10.48550/arxiv.2607.18261 (title, single author Yin Li, 2026). OpenAlex one batched call with the bearer key: HTTP 429, not retried, no keyless call. sha256 of the docs/pdf copies recomputed: all six match cache_sha256. Full text extracted with pdftotext (-layout and -raw); every locator below read by the reviewer. Versioned arXiv PDFs downloaded to the scratch folder (not the cache) and hashed. Fix check by reading the current lit/C05.json fields (wording_log excluded) and the fc3b71ef diff of argument-nodes/C05.md.",
+ "links": [],
+ "contrary_reviews": [
+  {
+   "reason": "C05-R3",
+   "work_key": "arxiv:2607.18261",
+   "reviewer": "independent-review-round6-C05",
+   "identity": "ok (DataCite: title exact, Yin Li, 2026; PDF arXiv:2607.18261v1 [cs.AI] 16 May 2026; OpenAlex not confirmed, 429)",
+   "hash": "ec8ad5ec... matches cache_sha256; byte-identical to https://arxiv.org/pdf/2607.18261v1 (v1 only version)",
+   "locator_checked": "yes (Abstract, Sec 1, Sec 4, Sec 5 Tables 1 and 5, Sec 7)",
+   "directness": "direct",
+   "stance_proposed": "mixed",
+   "accurate": "partly",
+   "comment": "Numbers right in substance: strongest model (gpt-oss-120b-fast) 100% schema validity in both modes, semantic success 83.0% prompt-only and 81.3% JSON-schema (Table 1); 300 cases x 4 models x 2 modes = 2,400 calls. 'Weaker models had double-digit schema-valid unsafe acceptances' holds for Qwen3-30B (14.3/15.0) and Gemma-2-2B (41.7/45.0); Llama-3.1-8B was 8.3 under schema mode. Two problems: (1) the R3 argument_note says 'schema-valid orders about 80% semantically right', which is true only for the strongest model; across the four models semantic success was 2.0-83.0% (Qwen 30.7, Llama 36.0, Gemma 2.0 under schema mode), so the note understates the contrary evidence. (2) 'toy domain' is the reviewer's label; the paper calls it synthetic, single-turn, small-menu (Sec 7) and says its edge cases are 'common business rules, not toy reasoning puzzles'. Stance should be mixed: the paper's own remedy (Sec 6: validate against the catalog and safety policy, fail closed) is the R3 mechanism; what it opposes is treating a schema check as sufficient. Direct for the R3 clause 'does not show that accepted proposals are right'."
+  },
+  {
+   "reason": "C05-R4",
+   "work_key": "doi:10.18653/2026.emnlp-main.925",
+   "reviewer": "independent-review-round6-C05",
+   "identity": "ok (Crossref: title exact, Liu, Yang, Li, Li, He, 2026, EMNLP 2026 pp. 21290-21315; OpenAlex not confirmed, 429)",
+   "hash": "46a01760... matches",
+   "locator_checked": "yes (Abstract, Sec 1, Sec 5.1-5.2, Table 4 p. 21295, App. A.2 Table 7, App. C.2)",
+   "directness": "direct",
+   "accurate": "partly",
+   "comment": "693 trajectories, 7 frameworks, 5 domains, human step labels, 13 models, best overall step localization 41.1% (Gemini-2.5-Pro, Table 4): exact. But '11.6% for tool-use hallucinations' is attributed to the best model by the record (verified.locator_read, the R4 argument_note 'best 41.1% and 11.6% for tool-use') and by the paper's own Sec 1 wording, while Table 4 shows 11.6 is the AVERAGE tool-use step accuracy of the five proprietary models; Gemini-2.5-Pro scored 14.6 and the best tool-use score was 19.4 (Claude-4.5-Sonnet); open-source models averaged 6.3; random 7.2. Tool-use hallucinations are 103 of 693 trajectories (14.9%, Table 7). The direction holds (tool-use is the hardest category), the attribution of 11.6 must change. Direct for the R4 concession that automated step attribution is unreliable."
+  },
+  {
+   "reason": "C05-R4",
+   "work_key": "doi:10.52202/075280-3275",
+   "reviewer": "independent-review-round6-C05",
+   "identity": "ok (Crossref: title exact, Turpin, Michael, Perez, Bowman, 2023, Advances in NeurIPS 36 pp. 74952-74965; cached PDF arXiv 2305.04388v2, 9 Dec 2023; OpenAlex not confirmed, 429)",
+   "hash": "f68cfafe... matches; byte-identical to https://arxiv.org/pdf/2305.04388v2 (latest; v3 does not exist)",
+   "locator_checked": "yes (Abstract, Sec 2, Sec 3.2, App. B)",
+   "directness": "indirect (proposed; record says direct)",
+   "accurate": "yes",
+   "comment": "Finding exact: accuracy dropped by as much as 36% (Sec 3.2: -36.3 points, zero-shot CoT, GPT-3.5, Suggested Answer bias) on 13 BIG-Bench Hard tasks with GPT-3.5 and Claude 1.0; of 426 explanations supporting biased predictions only 1 mentioned the bias (Sec 2, App. B). Context should name both biasing features (Answer is Always A and Suggested Answer); the 36% comes from the Suggested Answer one. Directness: the study is single-turn multiple-choice QA without tools or agent traces, so for R4 (traces of tool-using agents) it is indirect; it bears only on the clause 'the reasoning text in a trace need not reveal the cause', which the record's limitations already say. Stance mixed is right."
+  }
+ ],
+ "fix_check_round5": [
+  {
+   "n": 1,
+   "item": "Tao not 'controlled'; 'operating points'",
+   "verdict": "applied",
+   "evidence": "No 'controlled' left outside wording_log and the review_response quote; revised_text 'one interface comparison with unmatched fine-tuning recipes'; argument_note 'head-to-head ... fine-tuning recipes that differ'; entailment 'rows are operating points, not a causal ranking'; limitations and RT2-03 likewise."
+  },
+  {
+   "n": 2,
+   "item": "ClashEval Table 2 0.313/0.608/0.626",
+   "verdict": "applied, one residual",
+   "evidence": "argument_note '0.31 for Claude Opus to 0.63 for GPT-3.5'; bearing 'GPT-3.5 0.63, GPT-4o 0.61, Claude Opus 0.31'; RT1-02 'Claude Opus 0.313 on the same Table 2 statistic (15.7% overall context bias, Sec 4.1)'; finding gives 0.626/0.608 and notes Claude Opus' Table 2 cell 0.313. Residual (should): argument_note and bearing keep 'up to about 60% of the time' next to a maximum of 0.63; write 'between about 31% and 63% of the time'."
+  },
+  {
+   "n": 3,
+   "item": "stale 'pending/awaiting re-review' for Tao and Done",
+   "verdict": "applied",
+   "evidence": "Node Warrant names Tao et al. (R2) and Done Is Not Correct (R3); Qualifiers 3/1, 4/2, 5/4, 4/4 with the pending sentence removed; Check names review-round5-C05; review_status of both links 'reviewed (review-round5-C05 ...; counted)'; R3 note, gaps, RT2-10, RT3-06, RT3-09 restated. The only remaining 'awaiting re-review' values are the three contrary entries reviewed here."
+  },
+  {
+   "n": 4,
+   "item": "Done author name",
+   "verdict": "applied",
+   "evidence": "authors 'Carson Rodrigues; Clive Rodrigues; Aravind Reddy G'."
+  },
+  {
+   "n": 5,
+   "item": "Tao parse 89% / apply 75%",
+   "verdict": "applied",
+   "evidence": "finding appends 'parsed in 89% and applied in 75% of cases (Sec 5.1), failures distinct from Python syntax errors' (PDF Sec 5.1 confirms). Optional: the argument_note's 'instead of corrupting the file' is an inference; the paper shows it only indirectly (FineEdit, Table 3: str_replace applied on 10.9%, source preserved 97.5%)."
+  },
+  {
+   "n": 6,
+   "item": "ABC-Eval 65.00/82.17; GSM-IC 29-93%",
+   "verdict": "applied",
+   "evidence": "ABC-Eval finding '(the other two at 65.00 and 82.17)'; GSM-IC finding 'micro 29-93% (54-93% without zero-shot CoT; Table 3)', bearing 'micro 29-93%'."
+  },
+  {
+   "n": "7 (optional, done)",
+   "item": "Repair or Resample 100/536; Done 64.1 vs 77.6",
+   "verdict": "applied",
+   "evidence": "Repair limitations end with '100 of 536 cases (18.66%, App. B.3)'; Done finding adds legacy-contract success 64.1% vs 77.6% (p=0.013); R4 argument_note cites 18.66%."
+  },
+  {
+   "n": "node",
+   "item": "counts and length",
+   "verdict": "ok",
+   "evidence": "Qualifiers 3/1 4/2 5/4 4/4; body 269 words counted as in rounds 3-5 (lines 2-8, heading and Check excluded; round 5 counted 272 for the prior text), within 275."
+  }
+ ],
+ "source_url_pinning": [
+  {
+   "work_key": "arxiv:2609.38257",
+   "current": "https://arxiv.org/abs/2609.38257",
+   "cache_sha256_matches": "v1 (https://arxiv.org/pdf/2609.38257v1, sha256 704d56ac..., identical); v2 does not exist (404)",
+   "recommendation": "pin to https://arxiv.org/pdf/2609.38257v1 (the unversioned URL resolves to v1 today but would drift on a revision)"
+  },
+  {
+   "work_key": "arxiv:2611.10063",
+   "current": "https://arxiv.org/abs/2611.10063",
+   "cache_sha256_matches": "v1 (https://arxiv.org/pdf/2611.10063v1, sha256 6088aba9..., identical); v2 does not exist",
+   "recommendation": "pin to https://arxiv.org/pdf/2611.10063v1"
+  },
+  {
+   "work_key": "arxiv:2608.25920",
+   "current": "https://arxiv.org/abs/2608.25920",
+   "cache_sha256_matches": "v2 (https://arxiv.org/pdf/2608.25920v2, sha256 40419265..., identical); v1 differs (8a4d6ca2...), v3 does not exist",
+   "recommendation": "pin to https://arxiv.org/pdf/2608.25920v2 (must if the locators are to stay reproducible: v1 is a different text)"
+  },
+  {
+   "work_key": "arxiv:2607.18261 (contrary)",
+   "current": "https://arxiv.org/abs/2607.18261",
+   "cache_sha256_matches": "v1, identical",
+   "recommendation": "optional pin to https://arxiv.org/pdf/2607.18261v1"
+  },
+  {
+   "work_key": "doi:10.52202/075280-3275 (contrary)",
+   "current": "https://arxiv.org/abs/2305.04388",
+   "cache_sha256_matches": "v2, identical",
+   "recommendation": "optional pin to https://arxiv.org/pdf/2305.04388v2"
+  }
+ ],
+ "reasons": [
+  {
+   "id": "C05-R1",
+   "countable_links": 3,
+   "direct_links": 1,
+   "comment": "Carried from review-round5-C05; no link changed in fc3b71ef. Not re-simulated (see unreviewed)."
+  },
+  {
+   "id": "C05-R2",
+   "countable_links": 4,
+   "direct_links": 2,
+   "comment": "Carried from round 5."
+  },
+  {
+   "id": "C05-R3",
+   "countable_links": 5,
+   "direct_links": 4,
+   "comment": "Carried from round 5. OrderBench is contrary and does not count."
+  },
+  {
+   "id": "C05-R4",
+   "countable_links": 4,
+   "direct_links": 4,
+   "comment": "Carried from round 5. AgentHallu and Turpin are contrary and do not count."
+  }
+ ],
+ "fixes_needed": [
+  {
+   "n": 1,
+   "severity": "must (number attribution)",
+   "path": "reasons[C05-R4].argument_note; reasons[C05-R4].revised_text; reasons[C05-R4].contrary[doi:10.18653/2026.emnlp-main.925].finding, .bearing, .verified.locator_read; revised_claim/node if they quote it",
+   "issue": "AgentHallu 11.6% is the proprietary-model average on tool-use hallucinations (Table 4), not the best model's score (Gemini-2.5-Pro 14.6; best 19.4, Claude-4.5-Sonnet)."
+  },
+  {
+   "n": 2,
+   "severity": "must (understated contrary)",
+   "path": "reasons[C05-R3].argument_note; reasons[C05-R3].contrary[arxiv:2607.18261].finding, .entailment, .limitations, .stance",
+   "issue": "'schema-valid orders about 80% semantically right' holds only for the strongest model; across four models 2.0-83.0%. 'toy domain' -> small synthetic single-turn domain. Stance mixed (paper recommends a domain verifier)."
+  },
+  {
+   "n": 3,
+   "severity": "must (status)",
+   "path": "review_status of the three contrary entries",
+   "issue": "Set to 'reviewed (review-round6-C05)'."
+  },
+  {
+   "n": 4,
+   "severity": "should",
+   "path": "reasons[C05-R4].contrary[doi:10.52202/075280-3275].directness, .context",
+   "issue": "Directness indirect (single-turn QA, no tools or agent traces); context should name both biasing features; the 36% is from Suggested Answer."
+  },
+  {
+   "n": 5,
+   "severity": "should",
+   "path": "reasons[C05-R2].links[arxiv:2609.38257].source_url; reasons[C05-R3].links[arxiv:2611.10063].source_url; reasons[C05-R4].links[arxiv:2608.25920].source_url",
+   "issue": "Pin to the cached versions v1, v1, v2 (Repair or Resample v1 is a different text)."
+  },
+  {
+   "n": 6,
+   "severity": "should",
+   "path": "reasons[C05-R1].argument_note; reasons[C05-R1].contrary[doi:10.52202/079017-1053].bearing, .finding",
+   "issue": "'up to about 60%' with a maximum of 0.63; write 'between about 31% and 63%'."
+  },
+  {
+   "n": 7,
+   "severity": "optional",
+   "path": "reasons[C05-R2].argument_note",
+   "issue": "'instead of corrupting the file' is an inference; soften or cite FineEdit Table 3 (unapplied edits preserved the source)."
+  }
+ ],
+ "wording_proposals": [
+  {
+   "path": "reasons[C05-R4].argument_note",
+   "replace": "best 41.1% and 11.6% for tool-use hallucinations, AgentHallu",
+   "with": "best 41.1% overall, and on tool-use hallucinations 11.6% averaged over five proprietary models, best 19.4%, AgentHallu"
+  },
+  {
+   "path": "reasons[C05-R4].revised_text",
+   "replace": "(best step accuracy 14-41%, 11.6% for tool-use hallucinations)",
+   "with": "(best step accuracy 14-41%; on tool-use hallucinations at most 19.4%, 11.6% on average for proprietary models)"
+  },
+  {
+   "path": "reasons[C05-R4].contrary[doi:10.18653/2026.emnlp-main.925].finding",
+   "replace": "Best step-localization accuracy was 41.1%; for tool-use hallucinations it was 11.6%.",
+   "with": "Best step-localization accuracy was 41.1% (Gemini-2.5-Pro); on the 103 tool-use hallucination trajectories proprietary models averaged 11.6% (best 19.4%, Claude-4.5-Sonnet) and open models 6.3%, near the random 7.2% (Table 4, Table 7)."
+  },
+  {
+   "path": "reasons[C05-R4].contrary[doi:10.18653/2026.emnlp-main.925].bearing",
+   "replace": "Best step localization 41.1%; 11.6% for tool-use hallucinations.",
+   "with": "Best step localization 41.1%; tool-use hallucinations hardest (proprietary average 11.6%, best 19.4%)."
+  },
+  {
+   "path": "reasons[C05-R4].contrary[doi:10.18653/2026.emnlp-main.925].locator",
+   "replace": "Abstract (p1)",
+   "with": "Abstract (p1); Table 4 (p. 21295); Table 7 (App. A.2)"
+  },
+  {
+   "path": "reasons[C05-R3].argument_note",
+   "replace": "schema-valid orders about 80% semantically right",
+   "with": "orders with 100% schema validity only 2-83% semantically right across four open models"
+  },
+  {
+   "path": "reasons[C05-R3].contrary[arxiv:2607.18261].finding",
+   "replace": "The strongest model reached 100% schema validity in both modes yet only about 80% semantic success; weaker models had double-digit schema-valid unsafe acceptances.",
+   "with": "The strongest model reached 100% schema validity in both modes yet 81.3-83.0% semantic success; under schema mode semantic success was 30.7% (Qwen3-30B), 36.0% (Llama-3.1-8B) and 2.0% (Gemma-2-2B), with unsafe acceptances of 14.3% and 41.7% for Qwen and Gemma (Table 1)."
+  },
+  {
+   "path": "reasons[C05-R3].contrary[arxiv:2607.18261].entailment",
+   "replace": "single-author toy-domain preprint.",
+   "with": "single-author preprint on a small synthetic single-turn domain; its own remedy is a domain verifier that fails closed (Sec 6), so it limits schema checks, not explicit-rule validation."
+  },
+  {
+   "path": "reasons[C05-R3].contrary[arxiv:2607.18261].limitations",
+   "replace": "one toy domain",
+   "with": "one small synthetic single-turn domain"
+  },
+  {
+   "path": "reasons[C05-R3].contrary[arxiv:2607.18261].stance",
+   "set": "mixed"
+  },
+  {
+   "path": "reasons[C05-R4].contrary[doi:10.52202/075280-3275].context",
+   "replace": "with biasing features (e.g. reordered few-shot answers) never mentioned in the explanations.",
+   "with": "with two biasing features (few-shot answers reordered to always (A); a suggested answer in the prompt); only 1 of 426 explanations of biased predictions mentioned the bias (Sec 2, App. B); the 36% drop is zero-shot GPT-3.5 under the suggested answer."
+  },
+  {
+   "path": "reasons[C05-R4].contrary[doi:10.52202/075280-3275].directness",
+   "replace": "direct",
+   "with": "indirect"
+  },
+  {
+   "path": "review_status of contrary arxiv:2607.18261, doi:10.18653/2026.emnlp-main.925, doi:10.52202/075280-3275",
+   "replace": "awaiting re-review",
+   "with": "reviewed (review-round6-C05)"
+  },
+  {
+   "path": "reasons[C05-R2].links[arxiv:2609.38257].source_url",
+   "replace": "https://arxiv.org/abs/2609.38257",
+   "with": "https://arxiv.org/pdf/2609.38257v1"
+  },
+  {
+   "path": "reasons[C05-R3].links[arxiv:2611.10063].source_url",
+   "replace": "https://arxiv.org/abs/2611.10063",
+   "with": "https://arxiv.org/pdf/2611.10063v1"
+  },
+  {
+   "path": "reasons[C05-R4].links[arxiv:2608.25920].source_url",
+   "replace": "https://arxiv.org/abs/2608.25920",
+   "with": "https://arxiv.org/pdf/2608.25920v2"
+  },
+  {
+   "path": "reasons[C05-R1].argument_note",
+   "replace": "up to about 60% of the time depending on the model (0.31 for Claude Opus to 0.63 for GPT-3.5; ClashEval)",
+   "with": "between about 31% and 63% of the time depending on the model (Claude Opus 0.31 to GPT-3.5 0.63; ClashEval Table 2)"
+  },
+  {
+   "path": "reasons[C05-R1].contrary[doi:10.52202/079017-1053].bearing",
+   "replace": "up to about 60% of the time depending on the model",
+   "with": "between about 31% and 63% of the time depending on the model"
+  },
+  {
+   "path": "reasons[C05-R2].argument_note",
+   "replace": "instead of corrupting the file",
+   "with": "rather than producing Python syntax errors (Sec 5.1)"
+  }
+ ],
+ "redteam_needed": "no: no reason replaced or materially reworded; the fixes correct a number attribution, an understated contrary range, labels and URLs.",
+ "closure_verdict": "C05 can close after fixes 1-3 (must; no counted link changes, counts stay R1 3/1, R2 4/2, R3 5/4, R4 4/4 per round 5) with 4-6 in the same commit; 7 optional. Round-5 fixes 1-6 are applied correctly. No new red team. Caveat (partial): OpenAlex identity of the three contrary works and an integrate.py re-simulation remain to be confirmed when OpenAlex is available; neither is expected to change the verdict.",
+ "access_note": "OpenAlex bearer-key call returned HTTP 429 (logged; no retry, no keyless call). Crossref and DataCite with a generic User-Agent. arXiv versioned PDFs downloaded to the scratch folder only for hashing; docs/pdf not changed.",
+ "totals": {
+  "contrary_entries_reviewed": 3,
+  "contrary_accurate": 1,
+  "contrary_partly": 2,
+  "round5_fixes_checked": 6,
+  "round5_fixes_applied": 6,
+  "source_urls_checked": 5,
+  "hashes_checked": 6,
+  "hashes_matching": 6
+ }
+}

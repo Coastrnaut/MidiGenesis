@@ -55,3 +55,7 @@ MVP = US1 (blind opposing case). US2/US3 complete the deliverable; all three are
 ## Phase 6: Convergence
 
 - [ ] T014 Re-run the 36 preregistered queries on OpenAlex works search (per_page 10, pages 1-2) after the key budget resets, log them to docs/lab/paper/lit/search-log-redteam-C13.jsonl, screen new hits into screening-redteam-C13.csv and update base_rate in redteam-C13.json per plan: Primary Dependencies (OpenAlex) and T003 (partial; blocked until the daily budget resets at midnight UTC)
+
+## Phase 7: Convergence (review-round5-C13)
+
+- [X] T015 Confirm the redteam_answer_check of review-round5-C13: every RT1/RT2/RT3/RT4/CL item keeps an answer type, superseded replies (RT1-03, RT1-05, RT2-05, RT4-01, RT4-08) are annotated, and no new red team is needed (no reason replaced) per review-round5-C13 redteam_answer_check and closure (partial)

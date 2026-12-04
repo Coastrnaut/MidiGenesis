@@ -59,6 +59,45 @@ Resolved autonomously with documented defaults (no owner questions asked):
   its own locator and finding (R4: Sec. 4.1 confidence intervals; Bayesian testing pages), as the scout entries give.
 - Q: Which counterevidence does the note concede? → A: Urbano et al. 2011: properly tested significant differences
   never reversed sign, so the reason concerns untested point comparisons; plus the missingness domain gap.
+- Q (checklist review 2026-12-03): Do later review rounds change this feature's targets? → A: No. Review rounds 3-5
+  (`lit/review-round3-C13.json`..`review-round5-C13.json`), `lit/review-rereview-C04-C05-C06-C10-C11-C12-C13-C14.json`
+  and the RP-150 red-team merges (`merged_from: "redteam-RP-150"`) later relabelled directness, replaced the
+  true/false `music_domain` with a descriptive domain string (round 3: state the domain wherever the work is cited),
+  moved or added entries and revised the argument note (`argument_note_revision`). The counts, placements and labels in
+  this spec are this feature's revision-3 snapshot; FR-001/FR-002 are judged on the reviewed state the lead's
+  `tools/integrate.py` produces. The 4-sentence `argument_note` limit applies to the note as first written by this
+  feature; later revisions and red-team merges are governed by their review files.
+- Q (checklist review 2026-12-03): Is every candidate decision logged, or only drops? → A: Every candidate decision
+  (merge to links, merge to contrary, drop) gets one row in `lit/screening-C13.csv` whose `reason` names this
+  feature's RP ID, and every registry call gets one line in `lit/search-log-C13.jsonl` whose `notes` name the RP ID.
+- Q (checklist review 2026-12-03): How is SC-003 checked from recorded fields alone? → A: A merged entry (link or
+  contrary) passes when it has a resolved identifier (`doi`, `openalex` or `arxiv`), `cache_file`, `cache_sha256`,
+  `source_url`, a non-empty `locator` and `finding`, and a `music_domain` value (true/false as first written, or the
+  descriptive string later review rounds substituted); merged contrary entries also carry `bearing`. The hash is
+  confirmed by recomputing the sha256 of `docs/pdf/<cache_file>`; the decision is the RP-tagged screening row.
+- Q (checklist review 2026-12-03): What if every candidate fails verification? → A: Nothing is merged; each candidate
+  gets a logged drop; the reason keeps its counted links (3, so FR-001 and FR-002 still hold) and the note may not cite
+  a dropped work; the feature still closes as implemented.
+- Q (checklist review 2026-12-03): What if OpenAlex is unavailable? → A: The OpenAlex key is sent only as a bearer
+  header and never printed or written; on HTTP 429 no keyless or anonymous OpenAlex call is made; identity checks and
+  searches fall back to Crossref, DataCite, the arXiv API or Europe PMC, and the 429 is logged in
+  `lit/search-log-C13.jsonl`.
+- Q (checklist review 2026-12-03): What counts as "missingness in music evaluation" for the search? → A: A work is
+  relevant if it measures or discusses metric values that are undefined or not computable for some pieces, generated
+  outputs missing or excluded from aggregates, or missing reference annotations that change evaluation scores; work
+  on annotation cost, imputation outside evaluation or general audio datasets is off-topic (logged as exclude).
+- Q (checklist review 2026-12-03): What if a relevant hit has no lawful open-access full text? → A: It is screened
+  and excluded with reason "no OA full text" (or excluded at abstract stage if off-topic); it may be named in
+  `missingness_gap` as a lead only, never as a link.
+- Q (checklist review 2026-12-03): Is a contrary work met during the search merged? → A: It is screened and logged; it
+  is merged into `contrary` only after the three FR-003 checks; otherwise it stays a screening row for the lead.
+- Q (checklist review 2026-12-03): How is SC-006 counted and SC-004 judged? → A: SC-006 counts lines of
+  `lit/search-log-C13.jsonl` whose `notes` name "RP-089 missingness", grouped by `source`. SC-004 is met when the note
+  says either that the missingness half rests on non-music evidence or names the music work that supports it.
+- Q (checklist review 2026-12-03): Why does `missingness_gap` exist although McFee et al. 2016 was merged? → A: The
+  round-3 review (`lit/review-round3-C13.json`) moved McFee et al. 2016 (incomplete reference annotations) to context,
+  not a counted link, and the round-3 pass added 4 Crossref queries; the gap note records both (FR-009's "otherwise"
+  branch applies to the reviewed state).
 
 ## User Scenarios & Testing *(mandatory)*
 

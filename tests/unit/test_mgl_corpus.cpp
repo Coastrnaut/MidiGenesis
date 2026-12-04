@@ -154,10 +154,9 @@ void TestMglCorpus::everyPlanValidatesCleanly() {
     // (themes that drift against their loop; FOLLOW HARMONY or a fitting theme length removes them), exactly these.
     const std::map<std::string, std::size_t> themeLoop = {{"songs/cinematic_northern_gate.mgl", 2}, {"songs/folk_hill_country.mgl", 1},
                                                           {"songs/lofi_rain_study.mgl", 1}, {"songs/pop_bright_window.mgl", 1}};
-    // MG-637: CADENCE goals are checked, never generated, so each HARMONY with CADENCE also carries the no-effect warning
-    // (folk_hill_country, pop_bright_window and ex03_cadences keep their cadence checks on purpose).
-    const std::map<std::string, std::size_t> cadenceNoEffect = {{"songs/folk_hill_country.mgl", 1}, {"songs/pop_bright_window.mgl", 1},
-                                                                {"exercises/ex03_cadences.mgl", 1}};
+    // MG-637: a HARMONY with CADENCE goals that no pitched ENGINE track plays carries the no-effect warning. Since CADENCE is
+    // realized (research mismatch item 14) folk_hill_country, pop_bright_window and ex03_cadences play theirs, so none is left.
+    const std::map<std::string, std::size_t> cadenceNoEffect = {};
     auto allowed = [&](const std::string& file, const std::vector<mgl::Diagnostic>& ds) {
         std::size_t loops = 0, cadences = 0;
         for (const auto& d : ds) {

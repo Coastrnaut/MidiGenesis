@@ -12,37 +12,37 @@ Depth: standard. Audience: the lead (reviewer) before Phase B. Defaults chosen a
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are identity, cached-PDF hash and own-read locator required for both candidates, including the contrary item? [Completeness, Spec §FR-002]
-- [ ] CHK002 Is the identity source specified for each candidate (DataCite/OpenAlex for the Zenodo DOI; Crossref/OpenAlex for IJCAI)? [Completeness, Plan §Technical Context]
-- [ ] CHK003 Is the content of the one-line `no_direct_search` string specified, including the pending StructureNet note? [Completeness, Spec §FR-008, Research D6]
-- [ ] CHK004 Is `music_domain` required for every merged item and explicitly excluded for existing links? [Completeness, Spec §FR-003]
-- [ ] CHK005 Is the trace-table location and row content specified for directness changes? [Completeness, Spec §FR-007, Data model]
+- [x] CHK001 Are identity, cached-PDF hash and own-read locator required for both candidates, including the contrary item? [Completeness, Spec §FR-002] (Met: FR-002 applies to each candidate, contrary NotaGen included; SC-004)
+- [x] CHK002 Is the identity source specified for each candidate (DataCite/OpenAlex for the Zenodo DOI; Crossref/OpenAlex for IJCAI)? [Completeness, Plan §Technical Context] (Met: plan Technical Context and research D1 name DataCite/OpenAlex for the Zenodo DOI and Crossref/OpenAlex for IJCAI)
+- [x] CHK003 Is the content of the one-line `no_direct_search` string specified, including the pending StructureNet note? [Completeness, Spec §FR-008, Research D6] (Met: Clarification on no_direct_search lists query count, sources, result, date and the StructureNet pending note; research D6 gives the string)
+- [x] CHK004 Is `music_domain` required for every merged item and explicitly excluded for existing links? [Completeness, Spec §FR-003] (Met: FR-003 and the music_domain Clarification)
+- [x] CHK005 Is the trace-table location and row content specified for directness changes? [Completeness, Spec §FR-007, Data model] (Met: FR-007 and Clarification name specs/rp-102-c17-r1-evidence/trace.md; data-model trace row columns)
 
 ## Requirement Clarity
 
-- [ ] CHK006 Is the directness of StructureNet justified against the umbrella definition, with its phrase-level span stated as a limitation rather than a label change? [Clarity, Spec §Clarifications]
-- [ ] CHK007 Is the round-2 correction for de Berardinis et al. ("multi-level structure only", indirect, partial) worded precisely enough to check in the note? [Clarity, Spec §FR-006]
-- [ ] CHK008 Is "strongest counterevidence" pinned to named works (Museformer first, NotaGen second)? [Clarity, Spec §Clarifications]
-- [ ] CHK009 Is the closure statement "counted 3 + merged pending M" defined so that merged links never enter the count? [Measurability, Spec §FR-011, §SC-002]
+- [x] CHK006 Is the directness of StructureNet justified against the umbrella definition, with its phrase-level span stated as a limitation rather than a label change? [Clarity, Spec §Clarifications] (Met: StructureNet Clarification: direct by mechanism and domain, phrase-level span in limitations)
+- [x] CHK007 Is the round-2 correction for de Berardinis et al. ("multi-level structure only", indirect, partial) worded precisely enough to check in the note? [Clarity, Spec §FR-006] (Met: FR-006 and Context round-2 paragraph (multi-level structure only, partial, indirect); delivered note checked by review-round3-C17)
+- [x] CHK008 Is "strongest counterevidence" pinned to named works (Museformer first, NotaGen second)? [Clarity, Spec §Clarifications] (Met: Clarification on strongest contrary: Museformer first, NotaGen second)
+- [x] CHK009 Is the closure statement "counted 3 + merged pending M" defined so that merged links never enter the count? [Measurability, Spec §FR-011, §SC-002] (Met: FR-011 and SC-002: only counted links count; M defined)
 
 ## Requirement Consistency
 
-- [ ] CHK010 Is FR-008 (no_direct_search while counted direct = 0) consistent with StructureNet being merged as direct? [Consistency, Spec §FR-008]
-- [ ] CHK011 Are the directness labels in the Context table consistent with the matrix and the alignment requirement? [Consistency, Spec §Context, §FR-007]
-- [ ] CHK012 Is the PDF cache rule (`docs/pdf/`, legacy `out/paper-cache`) consistent across spec, plan and research? [Consistency]
+- [x] CHK010 Is FR-008 (no_direct_search while counted direct = 0) consistent with StructureNet being merged as direct? [Consistency, Spec §FR-008] (Met: Clarification: counted direct stays 0 until re-review, so no_direct_search is still required)
+- [x] CHK011 Are the directness labels in the Context table consistent with the matrix and the alignment requirement? [Consistency, Spec §Context, §FR-007] (Met: Context table shows matrix vs C17.json labels; FR-007 aligns to matrix; later C17 rule covered by the new later-rounds Clarification)
+- [x] CHK012 Is the PDF cache rule (`docs/pdf/`, legacy `out/paper-cache`) consistent across spec, plan and research? [Consistency] (Met: Clarification, Assumptions and research D1 all name docs/pdf with out/paper-cache as legacy fallback)
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK013 Is the behaviour defined when a cached PDF hash differs from the scout value? [Edge Case, Spec §Edge Cases]
-- [ ] CHK014 Is the preprint/published rule defined for NotaGen (arXiv 2502.18008 vs IJCAI)? [Edge Case, Spec §Edge Cases]
-- [ ] CHK015 Is the behaviour defined when a no-direct query surfaces an LLM full-song structure study? [Coverage, Research D6]
-- [ ] CHK016 Is the behaviour defined if the other agent changed C17-R1 before Phase B? [Coverage, Spec §Edge Cases]
+- [x] CHK013 Is the behaviour defined when a cached PDF hash differs from the scout value? [Edge Case, Spec §Edge Cases] (Met: Edge Cases: check out/paper-cache, re-fetch once, else drop and log)
+- [x] CHK014 Is the preprint/published rule defined for NotaGen (arXiv 2502.18008 vs IJCAI)? [Edge Case, Spec §Edge Cases] (Met: Edge Cases: one study, both IDs, published preferred if readable)
+- [x] CHK015 Is the behaviour defined when a no-direct query surfaces an LLM full-song structure study? [Coverage, Research D6] (Met: new Clarification and Edge Case: logged defer, reported to the lead, not merged unverified)
+- [x] CHK016 Is the behaviour defined if the other agent changed C17-R1 before Phase B? [Coverage, Spec §Edge Cases] (Met: Edge Cases: waits for the lead proceed; serial writers)
 
 ## Dependencies and Constraints
 
-- [ ] CHK017 Is the write scope (three C17 lit files plus the feature directory) stated with no exceptions? [Constraint, Spec §FR-009]
-- [ ] CHK018 Is the serial writer order RP-102 → RP-105 for `lit/C17.json` documented? [Dependency, Plan §Structure Decision]
-- [ ] CHK019 Is "merged items remain unreviewed" tied to an explicit end status? [Clarity, Spec §FR-011]
+- [x] CHK017 Is the write scope (three C17 lit files plus the feature directory) stated with no exceptions? [Constraint, Spec §FR-009] (Met: FR-009 lists the three lit files and the feature directory only)
+- [x] CHK018 Is the serial writer order RP-102 → RP-105 for `lit/C17.json` documented? [Dependency, Plan §Structure Decision] (Met: plan Structure Decision: RP-102..RP-105 serially, single writer)
+- [x] CHK019 Is "merged items remain unreviewed" tied to an explicit end status? [Clarity, Spec §FR-011] (Met: FR-011: ends implemented, awaiting re-review)
 
 ## Notes
 

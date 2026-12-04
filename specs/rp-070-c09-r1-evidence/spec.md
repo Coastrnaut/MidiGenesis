@@ -63,6 +63,26 @@ Resolved autonomously with documented defaults (no owner questions asked; brief 
 - Q: Which contrary work is the strongest? → A: Zheng et al. (SQLite, the workspace's engine family, lost committed
   transactions under power faults); Rebello et al. is named second (fsync-failure handling in SQLite and four other
   stores). Both are conceded through the reason's proviso and the claim's fault-injection requirement.
+- Q (checklist review 2026-12-03): Do later review rounds change this feature's targets and limits? → A: No. FR-001,
+  SC-002, FR-006 and SC-003 describe RP-070 as implemented (3 counted links; argument note of at most 4 sentences as
+  first written). Review rounds 3-5 (`lit/review-round3-C09.json`..`review-round5-C09.json`) and the RP-146 red-team
+  merges (`merged_from: "redteam-RP-146"`) later moved Pillai et al. to `contrary` (R1 now 2 countable links, below the
+  FR-001 target; the note and the C09 node say so) and extended the note; those later states are governed by their
+  review files. Directness and counted status follow the latest review round, which supersedes the round-2 files and
+  worker or scout fields.
+- Q (checklist review 2026-12-03): How are sentences counted for SC-003? → A: A sentence ends at ".", "?" or "!"
+  followed by whitespace and a capital letter, or at the end of the note; periods inside abbreviations ("et al.",
+  "e.g.", "Sec.", "pp.") and numbers do not end a sentence, and semicolons or colons do not split one.
+- Q (checklist review 2026-12-03): What if a no-direct query surfaces a music-domain crash-recovery study? → A: It is
+  screened and verified under FR-002; if it meets the umbrella direct definition it is merged into `links` (or
+  `contrary` if it limits the reason) and `no_direct_search` is not written. None surfaced: 8 RP-070 queries in
+  `lit/search-log-C09.jsonl`, and the RP-146 red team screened 0 of 197 R1 works in the music domain.
+- Q (checklist review 2026-12-03): What if the other agent changed C09-R1 before Phase B? → A: Implement re-reads the
+  live `lit/C09.json` at the start of Phase B, re-derives the link and contrary lists, merges against that state
+  (duplicates skipped per FR-004) and reports any difference to the lead.
+- Q (checklist review 2026-12-03): How is OpenAlex used? → A: Only with the key file sent as a bearer header, never
+  printed or logged. On HTTP 429 no keyless or anonymous OpenAlex call is made; identity and queries use Crossref,
+  DataCite, the arXiv API or Europe PMC instead, and the 429 is logged in `lit/search-log-C09.jsonl`.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -126,7 +146,8 @@ The lead needs to know that C09-R1 has no music-domain crash-recovery study, bac
 
 ### Functional Requirements
 
-- **FR-001**: C09-R1 MUST end with at least 3 verified full-text links (target 3, not a cap).
+- **FR-001**: C09-R1 MUST end with at least 3 verified full-text links (target 3, not a cap); judged at RP-070
+  implementation, later relabels follow the review files (Clarifications).
 - **FR-002**: Each candidate MUST be verified before merging: identity against OpenAlex or Crossref (or arXiv ID or
   USENIX proceedings page), cached PDF in `docs/pdf/` with matching sha256, and the locator read by the implementer.
 - **FR-003**: Each merged item MUST keep all scout fields and add `"revision": 3` and `"merged_from": "scout-<name>"`.
@@ -166,7 +187,8 @@ The lead needs to know that C09-R1 has no music-domain crash-recovery study, bac
 ## Assumptions
 
 - The umbrella definitions in `specs/rp-001-evidence-round2` apply unchanged.
-- Directness labels in the round-2 review files are authoritative over worker or scout fields.
+- Directness labels in the round-2 review files are authoritative over worker or scout fields (later review rounds
+  supersede them; see Clarifications).
 - PDF cache is `docs/pdf/`; `out/paper-cache` is a legacy fallback.
 - Implementation (Phase B) starts only after the lead's "proceed"; another agent is editing `lit/C09.json` now.
 - The lead commits, reruns integration and organises the independent re-review.

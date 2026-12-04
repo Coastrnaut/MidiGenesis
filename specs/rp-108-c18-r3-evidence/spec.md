@@ -72,6 +72,20 @@ Resolved autonomously with documented defaults (no owner questions asked):
   information in playlists) alongside the arc-shape disagreement, within 4 sentences; the Bittner directness mismatch
   is reported to the lead, not edited.
 
+Checklist review 2026-12-03 (before closing):
+
+- Q: Do the later rounds change what this feature is judged on? → A: This spec governs the RP-108 snapshot. Later
+  rounds changed the reason: the round-3 C18 directness rule made every R3 link indirect (audio features), so RP-108
+  round 3 added the `no_direct_search` trail FR-002 asks for (6 queries over Crossref and DataCite after OpenAlex 429),
+  and red team RP-155 (`redteam-C18.json`) and `review-round3..6-C18.json` rewrote the reason and note and added
+  contrary entries. Those review files govern the current reason and note and win over this spec.
+- Q: What does "order constraints as user-chosen settings" mean? → A: An order profile (position arc, transition
+  rule) that the person picks and the plan checks against a same-length, same-feature shuffle distribution; the paper
+  does not present any profile as a validated template that makes an album better or that listeners notice.
+- Q: What if one work passes verification and the other fails? → A: Each work is decided on its own: the passing work
+  is merged as specified, the failing one dropped with a logged reason; R3 keeps its 3 counted links either way and the
+  closure reports "counted 3 + merged pending M" (M = 0, 1 or 2).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The reason's evidence is complete and verified (Priority: P1)
@@ -95,7 +109,8 @@ appear once (links or contrary) or as a logged drop.
    `merged_from: "scout-theory"` and `music_domain: true`.
 2. **Given** Vall et al. is offered by two scouts, **When** it verifies, **Then** it is merged once into `contrary`
    with a `bearing`, recording which scout's entry was kept and that the other scout also offered it.
-3. **Given** a candidate fails any verification, **When** screened, **Then** it is dropped with a logged reason.
+3. **Given** a candidate fails any verification, **When** screened, **Then** it is dropped with a logged reason, the
+   other work is still decided on its own, and C18-R3 keeps its 3 counted links.
 
 ### User Story 2 - The argument note follows only from counted and newly merged evidence (Priority: P2)
 
@@ -123,7 +138,8 @@ constraints as user-chosen settings rather than validated templates.
 - The Bittner directness mismatch (`lit/C18.json` "direct" vs matrix "indirect") is reported to the lead, not
   relabelled by this feature.
 - The cached PDF is missing or its hash differs: no merge until a lawful open-access copy is cached and hashed.
-- Another agent edits `lit/C18.json` concurrently: implementation waits for the lead's "proceed".
+- Another agent edits `lit/C18.json` concurrently: implementation waits for the lead's "proceed", re-reads the file
+  immediately before each write and changes only C18-R3 keys; the duplicate check is repeated if the file changed.
 
 ## Requirements *(mandatory)*
 
@@ -136,14 +152,19 @@ constraints as user-chosen settings rather than validated templates.
 - **FR-003**: Each scout candidate MUST be verified by the worker before merging: identity via OpenAlex or Crossref,
   the cached PDF in `docs/pdf/` with its sha256 recomputed and compared, and the locator read in the full text.
 - **FR-004**: A verified candidate MUST be merged into `links` or `contrary` by its bearing, keeping all its fields,
-  with `revision: 3`, `merged_from` and `music_domain`; a work offered by two scouts MUST be merged once; works
+  with `revision: 3`, `merged_from`, `music_domain` and a `verified` record (identity, hash_match, locator_read, by,
+  date; data-model.md); a work offered by two scouts MUST be merged once, with `also_offered_by` naming the other
+  scout; works
   already present under C18-R3 MUST be skipped; no newly merged work may appear in both lists.
-- **FR-005**: A candidate that fails any check MUST be dropped with the reason logged in `screening-C18.csv`; every
+- **FR-005**: Each distinct work MUST get one row in `screening-C18.csv` (include or exclude with reason,
+  `claim_reason=C18-R3`), so a dropped work is logged as well as a merged one; every
   verification query MUST be logged in `search-log-C18.jsonl`, tagged with "RP-108".
 - **FR-006**: The `argument_note` MUST be at most 4 sentences, follow only from counted or newly merged links, and
   concede the strongest counterevidence.
 - **FR-007**: Merged entries MUST stay unreviewed; closure reports "counted N + merged pending M" and the feature
-  ends "implemented, awaiting re-review".
+  ends "implemented, awaiting re-review". Two lead gates apply: no write to `lit/C18.json` before the lead's
+  "proceed" message, and a merged entry counts only after the lead's independent re-review
+  (`review-round3-C18.json` or later).
 - **FR-008**: Writes MUST be limited to `docs/lab/paper/lit/C18.json` (reason C18-R3 only),
   `lit/search-log-C18.jsonl`, `lit/screening-C18.csv`, new PDFs in gitignored `docs/pdf/`, and this feature
   directory; no git writes; no ledger edits.

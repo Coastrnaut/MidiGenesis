@@ -60,6 +60,40 @@ Resolved autonomously with documented defaults (no owner questions asked):
 - Q: How does the node treat directness? → A: Round-2 rule for C04 ("direct" = mechanism tested in LLM agents or applications); the node states the music-domain gap separately.
 - Q: Does the unchecked argumentation checklist block implement? → A: No; waived as a gate by the lead, left for the independent reviewer.
 
+### Session 2026-12-03 (checklist review 2026-12-03)
+
+- Q (checklist review 2026-12-03): Which counterargument is strongest after the red team? → A: Under the literature
+  red-team rule, the RP-141 result (`lit/redteam-C04.json` `strongest_counterargument`: CooperBench, two agents
+  splitting two features about 30% below one agent doing both at matched workload) supersedes the register choice
+  above: it is the same budget-matched parity objection, bears on R1, R2 and R4 (it is a contrary entry of R1 and R2 and
+  a link of R4 in `lit/C04.json`), and is tested at matched workload; the inherited tie-break (music evidence wins ties) applies only between equally
+  defeating entries. The earlier answer applies only before RP-141.
+- Q (checklist review 2026-12-03): What must the warrant do if R4 is narrowed or retired? → A: It still names R4 with
+  its final `lit/C04.json` wording (narrowed or replaced) or states that R4 was retired and why; all four reason IDs
+  appear.
+- Q (checklist review 2026-12-03): How is "about 250 words" measured? → A: `wc -w` on the whole node file, heading and
+  Check line included, at most 275 (stricter than the quickstart count that excludes them). Superseded 2026-12-03
+  (convergence): the RP-002 rule (six field lines, bold labels included; heading, bullet markers and Check excluded;
+  270), as in quickstart step 1 (T039).
+- Q (checklist review 2026-12-03): What do the edge relations mean? → A: `depends on X`: C04 as worded needs X to hold
+  (e.g. C05 tool-grounded critics for R3, C07 revision-aware contracts for parallel edits in R4); `qualified by X`: X
+  limits C04's scope or wording without being needed for it (C10 consent, C12 budget reservation, C13 diagnostic
+  critic signals); `supports X`: C04 being true is a reason for X. Each edge carries a one-clause justification.
+- Q (checklist review 2026-12-03): The umbrella says nodes live in `argument-map.md`; where is this one? → A: The lead's
+  brief overrides it: the node is written to `docs/lab/paper/argument-nodes/C04.md` (FR-001), and the lead merges it
+  into `argument-map.md`; this feature does not edit `argument-map.md` (FR-008).
+- Q (checklist review 2026-12-03): Do the edges match the provisional P3 dependencies? → A: Yes: depends on C05 and C07
+  is "P3 needs P4" and the C05/C07 route; qualified by C12 and C13 is "P5 bounds P3". The node also adds "qualified by
+  C10 (consent)", taken from the `argument-map.md` edge table (C10 → C04, C05, C06); no other divergence.
+- Q (checklist review 2026-12-03): How is "no music-quality claim" applied? → A: Sentence by sentence: no sentence says
+  or implies that MidiGenesis or its agents produce better-sounding or higher-quality music; published listener or
+  predictor results may be reported only as attributed results of a named study (e.g. ComposerX, CoComposer).
+- Q (checklist review 2026-12-03): What if `lit/C04.json` changes after the node is written? → A: The review round that
+  changes it (`lit/review-round3-C04.json`..`review-round6-C04.json`, the RP-141 red-team reconcile) re-checks the node
+  against the new reason texts, updates the node and `trace.md`, and records the change in that review file; such later
+  rewrites are governed by the review files, not by this feature's snapshot. Links counted by those rounds may then be
+  cited as counted.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A reader sees why C04 holds and how far (Priority: P1)
@@ -110,11 +144,13 @@ qualifies) and a one-clause justification, consistent with the provisional P3 de
 
 - **FR-001**: The node MUST be written to `docs/lab/paper/argument-nodes/C04.md` as one six-field block: final wording,
   warrant, qualifiers, strongest counterargument with rebuttal or concession, bearing experiments, edges (plus a
-  "Check: pending (lead)" line as in the contract).
+  "Check: pending (lead)" line as in the contract; dated note 2026-12-03, convergence: now the recorded form
+  "- **Check:** review-round6-C04 — pass; closed (adversarial-review.md, Round 2 (node checks))", T040).
 - **FR-002**: The warrant MUST be in "claim, because R1 ...; R2 ...; R3 ...; R4 ..." form and say why the four together
   entail the claim as worded.
 - **FR-003**: Every factual statement MUST trace to a counted link in `claim-evidence-matrix.csv` (`counted = True`), a
-  `counterarguments.md` entry or an X result; links awaiting re-review are not cited as support; repository
+  `counterarguments.md` entry, a verified `contrary` entry or `redteam_response` of `lit/C04.json`, a
+  `lit/redteam-C04.json` finding or an X result; links awaiting re-review are not cited as support; repository
   experiments are not literature.
 - **FR-004**: The node MUST NOT be written before RP-050..RP-053 are implemented (Phase B order).
 - **FR-005**: The experiments field MUST state that X1-X7 contain no language model and that RQ04 is blocked; any X

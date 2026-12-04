@@ -72,6 +72,7 @@ public:
     Status applyProfile(const mg::ai::ListedClaudeModel& model) override;
     void rollback() override;
     std::vector<std::string> notices() const override;
+    std::string pinnedModel() const override;  // providers/claude/pinnedModel of the settings file (empty = newest Opus)
     QString settingsFile() const { return settingsFile_; }
     // MG-588: notices from the last applyProfile (saved overrides that did not fit the new model and were reset).
     QStringList lastNotices() const { return lastNotices_; }

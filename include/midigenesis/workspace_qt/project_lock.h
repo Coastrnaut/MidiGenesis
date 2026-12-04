@@ -1,6 +1,6 @@
 #pragma once
 // Per-project lock (MG-325). Contract: specs/325-mg-325-per-project-locking/contracts/project-lock.md; decision:
-// docs/round3/adr/0001-workspace.md ("A project lock file admits one writer instance; a second instance opens
+// docs/lab/engineering/rounds/round3/adr/0001-workspace.md ("A project lock file admits one writer instance; a second instance opens
 // read-only"). Ownership is decided only by an operating-system byte-range lock on <dir>/workspace.lock, which the OS
 // releases when the holding process ends (crash included), so a lock can never stay held by a dead process. The file
 // body is a small JSON description of the holder (process number, application, version, UTC start, random session,

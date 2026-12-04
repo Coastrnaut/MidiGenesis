@@ -71,6 +71,30 @@ Resolved autonomously with documented defaults (no owner questions asked; parent
   A: Yes: identical identity, cache and sha256 fields in both reasons; the R2 entry carries its own locator, finding
   and bearing from the scout's R2 record.
 
+### Checklist review 2026-12-03
+
+- Q: Which state do FR-009's 4-sentence limit, FR-013/FR-014 and SC-004 judge? → A: The argument note and entries as
+  this feature wrote them (`argument_note_revision` 4, recorded in this feature's quickstart Results and the C10
+  hand-off). Later edits by the lead's re-reviews (`lit/review-round3-C10.json`, `review-round4-C10.json`,
+  `review-round5-C10.json`), the RP-147 red team (`lit/redteam-C10.json`, entries with `merged_from:
+  "redteam-RP-147"`) and the RP-127 argument node are governed by those files and the RP-127 word budget, and each such
+  change is logged in `wording_log` with the prior text; they do not reopen this feature.
+- Q: What does "counted or newly merged" mean, and how are counts reported? → A: Counted = accepted by the lead's
+  re-review and listed in `claim-evidence-matrix.csv`; newly merged = merged by this feature after passing FR-001 to
+  FR-003 (resolved identity, full text cached and hashed, locator read). Abstract-only or unverified works are never
+  merged and never cited. Counts are always reported as counted and newly merged separately (FR-012).
+- Q: Can every success criterion be checked from recorded files? → A: SC-001 to SC-004 from `lit/C10.json`,
+  `lit/screening-C10.csv`, `lit/search-log-C10.jsonl` (rows and lines tagged with this feature's RP ID) and the
+  recomputed sha256 of `docs/pdf/<cache_file>`; SC-005 from `git status` / the lead's commit diff. `docs/pdf` is the
+  cache of record; `out/paper-cache` is only the umbrella's legacy fallback named in FR-002.
+- Q: Privacy and access rules? → A: The OpenAlex key is read from the key file at call time and sent only as a bearer
+  header, never printed, logged or written; no personal data is sent; lawful open access only, no paywall bypass;
+  arXiv fetches at least 3 s apart with a 60 s wait on HTTP 429; no keyless OpenAlex fallback after a 429.
+- Q: How may the note cite the small-sample and synthetic links? → A: Rescriber (N=12) only for feasibility of
+  on-device minimization, never for a prevalence figure; arXiv 2610.41045 (synthetic, topic-selected, preprint) only
+  as illustrative of inference from free text, labelled "synthetic" and "preprint", never as the sole support of a
+  claim. Both limits stay in each entry's `limitations`.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The "payloads exceed task needs" half rests on more than one LLM-judged figure (Priority: P1)
@@ -135,6 +159,8 @@ content classes, not by redacting free text.
 - **FR-004**: Merged entries MUST keep all scout fields and add `"revision": 3`, `"merged_from": "scout-sys"` and
   `"music_domain": true|false`.
 - **FR-005**: Scout "contrary" candidates MUST go to `contrary` with a `bearing`; "supports" candidates to `links`.
+  A candidate whose verified finding limits rather than supports the reason is placed in `contrary` with a `bearing`,
+  and the move is logged.
 - **FR-006**: Works already present in C10-R2 MUST be skipped and logged.
 - **FR-007**: Failed candidates MUST be dropped with the reason in `screening-C10.csv` and `search-log-C10.jsonl`
   (tagged RP-075).

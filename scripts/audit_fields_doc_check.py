@@ -21,6 +21,7 @@ REPO = Path(__file__).resolve().parent.parent
 DOC = "docs/guides/privacy-security.md"
 SOURCES = {
     "kAuditRecordFields": "include/midigenesis/ai/audit.h",
+    "kAuditRecordOptionalFields": "include/midigenesis/ai/audit.h",
     "kAuditTranscriptFields": "include/midigenesis/ai/audit.h",
     "kWireDispatchFields": "tests/tools/real_validation.h",
     "kWireResultFields": "tests/tools/real_validation.h",

@@ -44,10 +44,25 @@ Resolved autonomously with documented defaults (no owner questions asked).
 - Q: Which experiments are listed? → A: X5 (with its negative 2/24 result, the overlap-drop cause and the unrun MIDI
   re-import) and X1 (determinism, one machine); others only if `experiments.md` attributes a result to export or
   roundtrip.
-- Q: What is the file format? → A: Markdown, heading `## C08`, six bold-labelled fields in the `argument-map.md` order
+- Q: What is the file format? → A: Markdown, heading `### C08 (RP-125) - <title>` (updated 2026-12-03, RP-002 T049: was `## C08`; all 20 nodes now use this heading form), six bold-labelled fields in the `argument-map.md` order
   (final wording, warrant, qualifiers, counterargument, experiments, edges), ready for the lead to paste.
 - Q: Which counterargument is used if RP-068/RP-069 drop "Encoding Matters"? → A: The `counterarguments.md` C08 entry
   alone (tool-pair dependence, with mir_eval as its analogy), answered the same way.
+- Q (checklist review): Does the final wording follow the Context text above? → A: No; it follows the `revised_claim`
+  in `lit/C08.json` current when the node is written or re-reviewed (review rounds 3-5 and the RP-145 reconcile narrowed
+  it to "formats that named tools read" and "differences enumerable after normalisation for a named tool and metric").
+  The Context paragraph is the 2026-12-03 baseline only.
+- Q (checklist review): Which counterargument is strongest after the red team? → A: Under the literature red-team rule,
+  the RP-145 red-team result (`lit/redteam-C08.json`, `strongest_counterargument`: cross-tool inspection measures the
+  tools, not the music, and no MIDI or MusicXML roundtrip ran) supersedes the `counterarguments.md` entry because it
+  defeats all four reasons and carries measured music evidence; the earlier two answers apply only before RP-145.
+- Q (checklist review): What must the warrant cover? → A: All four reasons, each with its contribution: R1 and R3 make
+  outputs inspectable in other tools, R2 makes event-level comparison well defined, R4 makes differences countable for
+  a named tool and metric (research.md decision 1), each naming its counted works.
+- Q (checklist review): How is "every statement traces to a source" checked? → A: Each sentence of the warrant,
+  qualifiers, counterargument and experiments fields names a work that is a link or contrary entry of `lit/C08.json`, a
+  reason ID (R1-R4), the red team (`redteam-C08.json`) or `counterarguments.md`, or an X ID from `experiments.md`; the
+  lead checks this by reading the node against those files. Words are counted by the RP-002 rule (six field lines, bold labels included; heading, bullet markers and Check excluded), at most 275 (updated 2026-12-03, RP-002 T049: was `wc -w` on the whole file, heading included).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -105,7 +120,7 @@ explicitly corrects a provisional dependency in `argument-map.md`.
   rebuttal or concession, bearing experiments, edges.
 - **FR-003**: The node MUST be about 250 words or fewer (at most 275).
 - **FR-004**: Every factual statement MUST trace to a counted or newly merged link of C08, a `counterarguments.md`
-  entry or an X1-X7 result; unreviewed links MUST be marked as such.
+  entry, a `lit/redteam-C08.json` finding or an X1-X7 result; unreviewed links MUST be marked as such.
 - **FR-005**: The final wording MUST NOT claim lossless or deterministic roundtrip as a property of the formats.
 - **FR-006**: The counterargument MUST be chosen by the umbrella rule and answered or conceded explicitly.
 - **FR-007**: Experiments MUST include X5 and X1 with their scope limits and every result against the claim.

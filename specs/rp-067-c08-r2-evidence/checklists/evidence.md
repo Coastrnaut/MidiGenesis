@@ -10,39 +10,39 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are all three verification steps (identity, cached PDF hash, locator read) required before mirdata is merged? [Completeness, Spec §FR-003, §FR-004]
-- [ ] CHK002 Is the required content of a screening row for a dropped candidate (stage, decision, reason) specified? [Completeness, Spec §FR-006]
-- [ ] CHK003 Are the fields to add on merge (revision 3, merged_from) and the rule for filling empty identity fields both specified? [Completeness, Spec §FR-005, §Clarifications]
-- [ ] CHK004 Is the identity source for a Zenodo-hosted paper (DataCite DOI, concept vs version record) named? [Completeness, Spec §Edge Cases, Plan §Technical Context]
+- [x] CHK001 Are all three verification steps (identity, cached PDF hash, locator read) required before mirdata is merged? [Completeness, Spec §FR-003, §FR-004]
+- [x] CHK002 Is the required content of a screening row for a dropped candidate (stage, decision, reason) specified? [Completeness, Spec §FR-006]
+- [x] CHK003 Are the fields to add on merge (revision 3, merged_from) and the rule for filling empty identity fields both specified? [Completeness, Spec §FR-005, §Clarifications]
+- [x] CHK004 Is the identity source for a Zenodo-hosted paper (DataCite DOI, concept vs version record) named? [Completeness, Spec §Edge Cases, Plan §Technical Context]
 
 ## Requirement Clarity
 
-- [ ] CHK005 Is "direct" defined operationally, with the reviewer labels named as authoritative for existing links? [Clarity, Spec §FR-002, §Assumptions]
-- [ ] CHK006 Is the role of mirdata stated precisely (an audio-annotation analogy, not MIDI evidence) and is the field that must keep this limitation named? [Clarity, Spec §Clarifications]
-- [ ] CHK007 Is "counted" distinguished from "merged (unreviewed)" so reported counts are unambiguous? [Clarity, Spec §Clarifications, §Edge Cases]
+- [x] CHK005 Is "direct" defined operationally, with the reviewer labels named as authoritative for existing links? [Clarity, Spec §FR-002, §Assumptions]
+- [x] CHK006 Is the role of mirdata stated precisely (an audio-annotation analogy, not MIDI evidence) and is the field that must keep this limitation named? [Clarity, Spec §Clarifications]
+- [x] CHK007 Is "counted" distinguished from "merged (unreviewed)" so reported counts are unambiguous? [Clarity, Spec §Clarifications, §Edge Cases]
 
 ## Requirement Consistency
 
-- [ ] CHK008 Are SC-001/SC-002 consistent with the clarified outcome (direct count stays 1; mirdata adds no direct link)? [Consistency, Spec §SC-002]
-- [ ] CHK009 Is the PDF cache location consistent between the spec, the ledger acceptance text (`out/paper-cache`) and the lead's brief (`docs/pdf/`)? [Consistency, Spec §Clarifications]
-- [ ] CHK010 Are Huang and Yang 2020 and the MIDIfesto, which appear in both links and contrary, treated consistently (unchanged by this feature)? [Consistency, Spec §Context]
+- [x] CHK008 Are SC-001/SC-002 consistent with the clarified outcome (direct count stays 1; mirdata adds no direct link)? [Consistency, Spec §SC-002] -- snapshot counts; later-review Clarification added
+- [x] CHK009 Is the PDF cache location consistent between the spec, the ledger acceptance text (`out/paper-cache`) and the lead's brief (`docs/pdf/`)? [Consistency, Spec §Clarifications] -- Clarification: docs/pdf, out/paper-cache legacy
+- [x] CHK010 Are Huang and Yang 2020 and the MIDIfesto, which appear in both links and contrary, treated consistently (unchanged by this feature)? [Consistency, Spec §Context]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK011 Can the argument-note limit (4 sentences or fewer, cites only counted or merged works, names the metrical-level counterevidence) be checked objectively? [Measurability, Spec §FR-007, §SC-004]
-- [ ] CHK012 Is SC-005 checkable from recorded fields alone? [Measurability, Spec §SC-005]
+- [x] CHK011 Can the argument-note limit (4 sentences or fewer, cites only counted or merged works, names the metrical-level counterevidence) be checked objectively? [Measurability, Spec §FR-007, §SC-004]
+- [x] CHK012 Is SC-005 checkable from recorded fields alone? [Measurability, Spec §SC-005] -- Clarification added: SC-005 fields
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK013 Are requirements defined for a missing or mismatched cached PDF and for a locator that does not show the inferred timings? [Coverage, Spec §Edge Cases]
-- [ ] CHK014 Is the outcome defined if the re-review rates mirdata partial? [Edge Case, Spec §Edge Cases]
+- [x] CHK013 Are requirements defined for a missing or mismatched cached PDF and for a locator that does not show the inferred timings? [Coverage, Spec §Edge Cases]
+- [x] CHK014 Is the outcome defined if the re-review rates mirdata partial? [Edge Case, Spec §Edge Cases]
 
 ## Non-Functional, Dependencies and Assumptions
 
-- [ ] CHK015 Are write-scope limits (three lit files plus gitignored PDFs, no git writes) stated as requirements? [Completeness, Spec §FR-009]
-- [ ] CHK016 Are access rules (open access only, quotes under 15 words, OpenAlex key header-only) stated or referenced? [Coverage, Spec §FR-011, Plan §Technical Context]
-- [ ] CHK017 Is the dependency on the lead's re-review and integrate.py rerun documented as outside this feature? [Assumption, Spec §Assumptions, §FR-010]
-- [ ] CHK018 Is the Phase B wait (another agent editing lit/C08.json) documented as a precondition? [Dependency, Spec §Assumptions]
+- [x] CHK015 Are write-scope limits (three lit files plus gitignored PDFs, no git writes) stated as requirements? [Completeness, Spec §FR-009]
+- [x] CHK016 Are access rules (open access only, quotes under 15 words, OpenAlex key header-only) stated or referenced? [Coverage, Spec §FR-011, Plan §Technical Context]
+- [x] CHK017 Is the dependency on the lead's re-review and integrate.py rerun documented as outside this feature? [Assumption, Spec §Assumptions, §FR-010]
+- [x] CHK018 Is the Phase B wait (another agent editing lit/C08.json) documented as a precondition? [Dependency, Spec §Assumptions]
 
 ## Notes
 

@@ -51,6 +51,51 @@ Resolved autonomously with documented defaults (no owner questions asked; brief 
   no statement rests on such a link alone.
 - Q: How is the word limit counted? → A: All node text including field labels; target about 250, hard limit 275.
 
+### Checklist review 2026-12-03
+
+Recorded while closing the feature. These resolve wording gaps found by the requirements-quality checklist and align
+the spec with what was delivered and with the later review rounds (`lit/review-round3-C06.json` ..
+`lit/review-round6-C06.json`) and the RP-143 red team; they do not change the delivered node.
+
+- Q (checklist review 2026-12-03): Which final wording governs? → A: A one-sentence shortening of the current
+  `revised_claim` in `lit/C06.json` and of the four reason `revised_text` values after RP-058..RP-061 and their
+  red-team reconciliation (sound deterministic check the reviser cannot edit; gains often within a few rounds depending
+  on constraint family; model dependence; resampling as a competitive baseline; musical quality untested). The first
+  Clarification's sentence is the planning baseline. Review round 5 checked the node's claim as a faithful shortening.
+- Q (checklist review 2026-12-03): Which counterargument does the node use? → A: The RP-143 red-team
+  `strongest_counterargument` in `lit/redteam-C06.json` (the gain belongs to checker and reviser; imperfect checks accept
+  wrong outputs; resampling matches repair), because if true it undercuts all four reasons, more than the
+  `counterarguments.md` C06 entry (intrinsic self-critique is unreliable), so FR-004's rule selects it. It is the same
+  "defeats the most" rule RP-061 applies per reason; RP-061's Kamoi et al. was the strongest for R4 alone before the
+  red team. The response concedes it largely and answers it where a sound check exists (Ding 2026; Stechly et al.).
+- Q (checklist review 2026-12-03): Which experiments and other facts may the node cite? → A: X results from
+  `experiments.md` (no X run tests revision; X4 refused 80/80 stale and locked edits, cited as a substrate property,
+  never as revision or quality evidence) and code facts about the shipped reviser checked in a review's
+  `code_alignment` (review rounds 5-6: the reviser reseeds a window against a self-median check, studios run one pass,
+  the multi-round loop is test-only). X6 is not cited in the delivered node; "substrate evidence" means a
+  property of the workspace the reasons rely on, "revision evidence" a measured effect of revising, and only the former
+  is claimed.
+- Q (checklist review 2026-12-03): Which edges and relations are allowed? → A: supports, depends on and qualifies, with
+  "supported by" and "qualified by" as their inverse readings. The delivered edges are: depends on C05 and C09;
+  supported by C07 (locks); qualified by C10 (consent), C12 (bounds), C13 (check validity) and C14 (candidate
+  selection). They replace the three planned edges and match the reconciled edge table of `argument-map.md` (each
+  reciprocated by the other node). No edge pair may form circular support (FR-010).
+- Q (checklist review 2026-12-03): How are words counted? → A: As the review files count them (`word_count_six_fields`
+  in `lit/review-round5-C06.json` and `lit/review-round6-C06.json`): the text of the six fields, excluding the `###`
+  heading and the bold field labels (274 in round 6; a plain label-stripped `wc -w` gives 269). Target about 250, hard
+  limit 275. This supersedes "all node text including field labels" above and quickstart step 3 (whole file).
+- Q (checklist review 2026-12-03): How is "0 untraced statements" checked? → A: Each sentence of the warrant,
+  qualifiers, counterargument, experiments and edges names a link or contrary entry of `lit/C06.json`, the red team
+  (`redteam-C06.json`), a `counterarguments.md` entry, an X ID of `experiments.md` or a code fact checked in a review's
+  `code_alignment`; the reviewer reads the node against those files (quickstart step 4) and records the result in the
+  review file's `node_review` (`follows_from_counted_links`).
+- Q (checklist review 2026-12-03): How is "no claim of better music" checked? → A: Quickstart step 5's grep finds no
+  hit, and no sentence states or implies that revised output sounds better or has better musical or aesthetic quality;
+  stating that musical quality is untested, or citing contrary quality evidence (Pan et al.), is allowed.
+- Q (checklist review 2026-12-03): What happened to "(pending re-review)" marks and to reason changes after drafting?
+  → A: Marks apply only while a link awaits re-review; review round 4 removed the marks for links that were counted
+  (Ding 2026) and dropped a statement whose link did not count yet, and round 5 counted ImpossibleBench. Each change of
+  a reason's wording in review rounds 3-6 reopened the node, as the Edge Cases require.
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Complete C06 node (Priority: P1)
@@ -95,8 +140,9 @@ justification; no circular support.
 - **FR-001**: The node MUST have six fields: final wording, warrant, qualifiers, strongest counterargument with
   rebuttal or concession, bearing experiments, edges.
 - **FR-002**: The warrant MUST explain in "claim, because ..." form why R1-R4 jointly entail the claim.
-- **FR-003**: Every factual statement MUST trace to a link in `lit/C06.json`, a counterarguments.md entry or an
-  experiments.md result; repository experiments MUST NOT be presented as literature.
+- **FR-003**: Every factual statement MUST trace to a link or contrary entry in `lit/C06.json`, a `lit/redteam-C06.json`
+  finding, a counterarguments.md entry, an experiments.md result or a code fact checked in a review's `code_alignment`;
+  repository experiments MUST NOT be presented as literature.
 - **FR-004**: The strongest counterargument MUST be the register entry that would defeat the most reasons if true.
 - **FR-005**: Bearing experiments MUST be cited with actual results, including that none tests revision, and MUST NOT
   be read as quality or listening evidence.
@@ -106,6 +152,8 @@ justification; no circular support.
 - **FR-009**: Statements resting on merged links that await the lead's re-review MUST be marked "(pending
   re-review)" and MUST NOT rest on such a link alone.
 - **FR-008**: The node MUST NOT be written before RP-058..RP-061 are implemented (Phase B order).
+- **FR-010**: No pair of edges may form circular support (C06 supporting a claim that supports C06); inverse readings
+  ("supported by", "qualified by") restate the other node's edge and are not new support.
 
 ### Key Entities
 
@@ -119,7 +167,9 @@ justification; no circular support.
 
 - **SC-001**: 6 of 6 fields present.
 - **SC-002**: 0 untraced factual statements in a self-audit of the node.
-- **SC-003**: Word count at most about 250 (hard limit 275).
+- **SC-003**: Word count of the six field lines by the RP-002 rule (bold labels included; heading, bullet markers and
+  Check line excluded) at most about 250 (hard limit 275). Updated 2026-12-03 (RP-123 T041): was "heading and bold
+  labels excluded, as the review files count"; quickstart.md step 3 and the lead's node_words.py use the RP-002 rule.
 - **SC-004**: 0 statements claiming improved aesthetics or music quality.
 - **SC-005**: Every edge names relation and justification.
 

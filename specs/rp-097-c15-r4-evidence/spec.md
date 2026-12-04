@@ -58,6 +58,11 @@ most 4 sentences; 3 links is a target, not a cap.
   3 counted / 1 direct and the absence is already recorded in `gaps`. Only verification queries are logged.
 - Q: How does the argument note mark a merged item that awaits re-review? → A: With "(pending re-review)"; the
   entailment rests on the counted links (DeepBach, Fischer, McAdams).
+- Q: (Closing checklist pass) Is the one-lab concession dropped if the Sci Rep study is merged? → A: No. It is kept
+  until re-review (User Story 2 and research.md D5 agree); only the re-reviewer may lift it.
+- Q: (Closing checklist pass) Outcome? → A: Ragert et al. was dropped and logged as expected; the Sci Rep study
+  (Bogaard et al.) was merged, and the round-3 independent re-review (`lit/review-round3-C15.json`) kept it partial
+  and uncounted (register position, exploratory), so the one-lab concession stands.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -94,6 +99,10 @@ perceptual support is kept until re-review even if the Sci Rep study is merged (
 ### Edge Cases
 
 - Hash mismatch or a locator that does not support the finding: correct from the text read, or drop and log.
+- Locator unreadable (no text layer or missing section): the candidate is not merged and "locator unreadable" is
+  logged in `lit/screening-C15.csv`.
+- A figure in the finding (e.g., N = 52 participants, 1-5 voices) differs from the text read: the finding is
+  corrected to the text before merging and the correction is noted in the screening row.
 - A candidate's supporting statement is only a literature summary in its introduction: fails the "why" test for
   that work's own finding.
 - The edge-voice effect is exploratory: it must not be stated as a confirmed effect.

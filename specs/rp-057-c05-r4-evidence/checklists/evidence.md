@@ -12,38 +12,39 @@ Defaults used (autonomous): depth standard; audience the integration lead; focus
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are all four C05-R4 candidates given a stated disposition (2 links, 1 contrary, 1 exclusion)? [Completeness, Spec §Clarifications]
-- [ ] CHK002 Is the lawful-source requirement for the Cococo author copy stated? [Gap, Plan §Constraints]
-- [ ] CHK003 Is the fallback specified if Cococo fails (no direct link, so a no-direct trail)? [Completeness, Spec §FR-008]
+- [x] CHK001 Are all four C05-R4 candidates given a stated disposition (2 links, 1 contrary, 1 exclusion)? [Completeness, Spec §Clarifications] (Met: Clarifications 1-4: Cococo and AI Chains links, AGDebugger contrary, HaLLMark excluded)
+- [x] CHK002 Is the lawful-source requirement for the Cococo author copy stated? [Gap, Plan §Constraints] (Met: Plan Constraints: lawful author-posted copy, source URL recorded)
+- [x] CHK003 Is the fallback specified if Cococo fails (no direct link, so a no-direct trail)? [Completeness, Spec §FR-008] (Met: FR-008 (rewritten) and Edge Cases: no direct link under the C05 convention leads to no_direct_search)
 
 ## Requirement Clarity
 
-- [ ] CHK004 Is the analogy between step-wise generation and recorded traces required to be stated in the link's entailment? [Clarity, Spec §Clarifications]
-- [ ] CHK005 Is "different method" defined well enough to justify AI Chains as a fifth link? [Ambiguity, Spec §FR-006]
-- [ ] CHK006 Is the bearing of AGDebugger as contrary (inspection laborious) stated precisely? [Clarity, Spec §User Story 2]
+- [x] CHK004 Is the analogy between step-wise generation and recorded traces required to be stated in the link's entailment? [Clarity, Spec §Clarifications] (Met: Clarification 5: entailment must state the analogy (inspectable generation steps, not recorded traces))
+- [x] CHK005 Is "different method" defined well enough to justify AI Chains as a fifth link? [Ambiguity, Spec §FR-006] (Met: checklist-review Clarification defines different method (study design not yet among counted links, e.g. a controlled user study))
+- [x] CHK006 Is the bearing of AGDebugger as contrary (inspection laborious) stated precisely? [Clarity, Spec §User Story 2] (Met: Clarification 2: inspection stayed laborious, 2 of 8 reached the exact answer; round 3 later moved it to links as mixed (checklist-review Clarification))
 
 ## Requirement Consistency
 
-- [ ] CHK007 Is the cap of 5 links consistent with the umbrella "3 is a target, not a cap" rule and its fourth-link condition? [Consistency, Spec §FR-006]
-- [ ] CHK008 Is screening Cococo as direct here consistent with excluding it under C05-R3? [Consistency, Spec §Edge Cases]
-- [ ] CHK009 Is relabelling AI Chains (scout "direct" to "indirect") consistent with leaving matrix labels of counted links unchanged? [Consistency, Spec §FR-005]
+- [x] CHK007 Is the cap of 5 links consistent with the umbrella "3 is a target, not a cap" rule and its fourth-link condition? [Consistency, Spec §FR-006] (Met: checklist-review Clarification: the cap of 5 applies the umbrella fourth-link condition for this reason, not a general cap)
+- [x] CHK008 Is screening Cococo as direct here consistent with excluding it under C05-R3? [Consistency, Spec §Edge Cases] (Met: Edge Cases: Cococo screened separately per reason)
+- [x] CHK009 Is relabelling AI Chains (scout "direct" to "indirect") consistent with leaving matrix labels of counted links unchanged? [Consistency, Spec §FR-005] (Met: checklist-review Clarification on AI Chains: direct under the C05 convention; FR-005 corrects candidate labels only, counted labels unchanged)
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK010 Are SC-001..SC-005 objectively checkable from the artifacts? [Measurability, Spec §Success Criteria]
+- [x] CHK010 Are SC-001..SC-005 objectively checkable from the artifacts? [Measurability, Spec §Success Criteria] (Met: SC-001..SC-005 plus checklist-review Clarifications (C05 convention, reviewed counts, screening rows, sentence rule))
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK011 Are hash mismatch, unreadable locator and missing PDF handled? [Edge Case, Spec §Edge Cases]
-- [ ] CHK012 Is the case of a candidate supporting authorship rather than failure attribution (HaLLMark) addressed? [Coverage, Spec §User Story 2]
+- [x] CHK011 Are hash mismatch, unreadable locator and missing PDF handled? [Edge Case, Spec §Edge Cases] (Met: Edge Cases and checklist-review Clarification on drop records (missing PDF handled like a mismatch))
+- [x] CHK012 Is the case of a candidate supporting authorship rather than failure attribution (HaLLMark) addressed? [Coverage, Spec §User Story 2] (Met: Clarification 4: HaLLMark attributes authorship, not failures; excluded)
 
 ## Non-Functional, Dependencies and Assumptions
 
-- [ ] CHK013 Are access limits, quote limits and write scope captured? [Non-Functional, Spec §FR-009]
-- [ ] CHK014 Is the dependency on the lead's re-review stated? [Assumption, Spec §FR-009]
+- [x] CHK013 Are access limits, quote limits and write scope captured? [Non-Functional, Spec §FR-009] (Met: FR-009 and checklist-review Clarification on access (open access, quotes under 15 words, bearer header, 429 fallback))
+- [x] CHK014 Is the dependency on the lead's re-review stated? [Assumption, Spec §FR-009] (Met: FR-009 and Assumptions: merged links unreviewed until the lead's re-review)
 
 ## Notes
 
+- Reviewed 2026-12-03 (checklist pass): all items met; spec/plan fixes noted inline (Clarifications marked "checklist review 2026-12-03").
 - Mark items `[x]` only after review confirms the requirement-quality criterion is satisfied
 - Leave items unchecked when they still require clarification, correction, or reviewer evaluation
 - `/speckit-implement` reads checklist checkbox state as a gate and must not modify markers

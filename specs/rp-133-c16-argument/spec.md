@@ -62,7 +62,12 @@ Resolved autonomously with documented defaults (research lead brief, autonomous 
   C03 (procedural engines expose followed parameters) only if C03's text relies on rhythm/expression parameters;
   C13 qualifies C16 (measures are diagnostics, not quality); C15 and C18 are pillar siblings (no edge unless a
   dependence is stated in their text); C19 has no edge (rights scope). Each provisional edge is confirmed, revised or
-  dropped with a one-line reason.
+  dropped with a one-line reason. (Dated note 2026-12-03, T052: under the RP-002 edge clarification "sibling" is not an
+  edge label; the node reads "relates to C17 (energy), C18 (tempo)", non-inferential links with a one-line
+  justification each, and drops the C15 sibling note.)
+- Q: When does an edge whose other end is lead-owned count as decided for SC-004? → A: When the node states its
+  relation and a one-line reason and marks it "proposed"; the reciprocation it awaits is listed in Open items. An
+  edge with neither a relation nor a reason is undecided.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -128,6 +133,11 @@ justification; no edge is used as support in both directions.
 - **FR-012**: The bearing-experiments field MUST cite X3 (density for, energy as limit) and X1 (counterargument only)
   with results, and name X2, X4-X7 as not bearing with the claim each tests.
 - **FR-013**: The node MUST cite only matrix-counted links as support.
+- **FR-014**: The qualifiers (in the qualifiers field or, where the revised claim already states them, in the final
+  wording) MUST cover: evidence for metre and expression effects comes from learned models only; cross-part
+  rhythmic alignment is shown only in audio, not between symbolic parts or for rule-based role rhythms; targets are
+  style- and tempo-relative ranges, not maxima; cited listening results concern the cited systems, with no
+  MidiGenesis listening claim.
 
 ### Key Entities
 

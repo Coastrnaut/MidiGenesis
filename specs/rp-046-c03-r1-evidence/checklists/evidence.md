@@ -10,36 +10,36 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are all three verification steps (identity, cached PDF hash, locator read) required for the contrary candidate, not only for supporting links? [Completeness, Spec §FR-003, §FR-004]
-- [ ] CHK002 Does the spec state which existing link stays direct and why, so the direct count after reconciliation is predictable? [Completeness, Spec §Clarifications, SC-002]
-- [ ] CHK003 Is the required content of a screening row for a dropped candidate (stage, decision, reason) specified? [Completeness, Spec §FR-006]
-- [ ] CHK004 Are the fields to add on merge (revision 3, merged_from) and the rule for filling empty identity fields both specified? [Completeness, Spec §FR-005, §Clarifications]
+- [x] CHK001 Are all three verification steps (identity, cached PDF hash, locator read) required for the contrary candidate, not only for supporting links? [Completeness, Spec §FR-003, §FR-004] -- FR-003/FR-004 apply to each merged candidate, contrary included
+- [x] CHK002 Does the spec state which existing link stays direct and why, so the direct count after reconciliation is predictable? [Completeness, Spec §Clarifications, SC-002] -- Clarifications (surveys indirect; MorpheuS direct at delivery, indirect after round-4 lead decision, no-direct closure)
+- [x] CHK003 Is the required content of a screening row for a dropped candidate (stage, decision, reason) specified? [Completeness, Spec §FR-006] -- FR-006 + Key Entities screening row (stage, decision, reason)
+- [x] CHK004 Are the fields to add on merge (revision 3, merged_from) and the rule for filling empty identity fields both specified? [Completeness, Spec §FR-005, §Clarifications] -- FR-005 + Clarification on filling empty identity fields
 
 ## Requirement Clarity
 
-- [ ] CHK005 Is "direct" defined operationally (study tests the mechanism on symbolic music or LLM music generation) rather than by topic? [Clarity, Spec §FR-002]
-- [ ] CHK006 Is the bearing of Yeh et al. on C03-R1 stated precisely enough to distinguish "limits quality value" from "refutes constraint encoding"? [Clarity, Spec §Clarifications]
-- [ ] CHK007 Is "strongest counterevidence" given a selection rule, or left to judgement? [Ambiguity, Spec §FR-007]
+- [x] CHK005 Is "direct" defined operationally (study tests the mechanism on symbolic music or LLM music generation) rather than by topic? [Clarity, Spec §FR-002] -- FR-002 (mechanism tested on symbolic music or LLM music generation)
+- [x] CHK006 Is the bearing of Yeh et al. on C03-R1 stated precisely enough to distinguish "limits quality value" from "refutes constraint encoding"? [Clarity, Spec §Clarifications] -- Clarifications (initial bearing and the round-3 correction to the claim-level quality counterargument)
+- [x] CHK007 Is "strongest counterevidence" given a selection rule, or left to judgement? [Ambiguity, Spec §FR-007] -- selection rule added to Clarifications (checklist review session)
 
 ## Requirement Consistency
 
-- [ ] CHK008 Is the cache location consistent between the spec (docs/pdf) and the ledger acceptance (out/paper-cache), with the precedence stated? [Consistency, Spec §Clarifications]
-- [ ] CHK009 Do the success criteria's direct count (expected 1) and the ledger baseline (3 direct) have their difference explained? [Consistency, Spec §Context, SC-002]
+- [x] CHK008 Is the cache location consistent between the spec (docs/pdf) and the ledger acceptance (out/paper-cache), with the precedence stated? [Consistency, Spec §Clarifications] -- Clarifications: docs/pdf supersedes out/paper-cache
+- [x] CHK009 Do the success criteria's direct count (expected 1) and the ledger baseline (3 direct) have their difference explained? [Consistency, Spec §Context, SC-002] -- Context + SC-002 (round-2 strict definition; round-4 change explained)
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK010 Can the 4-sentence limit of the argument note be objectively counted (sentence definition)? [Measurability, Spec §SC-004]
-- [ ] CHK011 Is "merged items stay unreviewed" given an observable marker in the record? [Measurability, Spec §FR-010]
+- [x] CHK010 Can the 4-sentence limit of the argument note be objectively counted (sentence definition)? [Measurability, Spec §SC-004] -- sentence definition added to Clarifications
+- [x] CHK011 Is "merged items stay unreviewed" given an observable marker in the record? [Measurability, Spec §FR-010] -- Clarification: revision 3 + merged_from is the marker; outcome in review-round*-C03.json
 
 ## Edge Case Coverage
 
-- [ ] CHK012 Is behaviour defined when the cached PDF hash differs from the candidate's recorded hash? [Edge Case, Spec §Edge Cases]
-- [ ] CHK013 Is preprint/published duplication (arXiv 2001.02360 vs JNMR) addressed so the work counts once? [Edge Case, Spec §Edge Cases]
+- [x] CHK012 Is behaviour defined when the cached PDF hash differs from the candidate's recorded hash? [Edge Case, Spec §Edge Cases] -- Edge Cases (re-download, else drop and log)
+- [x] CHK013 Is preprint/published duplication (arXiv 2001.02360 vs JNMR) addressed so the work counts once? [Edge Case, Spec §Edge Cases] -- Edge Cases (recorded once with both IDs, published preferred)
 
 ## Write Scope and Dependencies
 
-- [ ] CHK014 Is the write scope limited to three named files plus the gitignored PDF cache, with no git writes? [Completeness, Spec §FR-009]
-- [ ] CHK015 Is the dependency on another agent's concurrent edits of lit/C03.json (Phase B wait) documented? [Dependency, Spec §Assumptions]
+- [x] CHK014 Is the write scope limited to three named files plus the gitignored PDF cache, with no git writes? [Completeness, Spec §FR-009] -- FR-009
+- [x] CHK015 Is the dependency on another agent's concurrent edits of lit/C03.json (Phase B wait) documented? [Dependency, Spec §Assumptions] -- Assumptions (Phase B waits for proceed)
 
 ## Notes
 

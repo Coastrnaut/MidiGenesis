@@ -57,6 +57,46 @@ Resolved autonomously with documented defaults (no owner questions asked):
 - Q: Where is the PDF cache? → A: `docs/pdf/`; `out/paper-cache` is only a legacy fallback.
 - Q: What form does `no_direct_search` take? → A: A one-line string; the full query trail goes in `lit/search-log-C04.jsonl`, tagged with the RP id.
 
+### Session 2026-12-03 (checklist review 2026-12-03)
+
+- Q (checklist review 2026-12-03): Which single definition of "direct" applies? → A: The lead decision above supersedes
+  the inherited umbrella wording: direct = mechanism tested in LLM agents or applications; the music-only boundary is
+  carried by `music_domain`, and the human co-creation studies (AI Song Contest, Novice-AI Music Co-Creation, AI Chains)
+  stay indirect because people, not role prompts given to a language model, do the partitioning.
+- Q (checklist review 2026-12-03): What is logged per candidate? → A: Every scout or red-team candidate, merged or
+  dropped, gets one row in `lit/screening-C04.csv` (work_key, title, year, stage, decision include|exclude, reason
+  naming the scout, claim_reason C04-R1), and every registry or PDF call one line in `lit/search-log-C04.jsonl`.
+- Q (checklist review 2026-12-03): What is "the strongest counterevidence" for the note and SC-004? → A: The budget- or
+  workload-matched comparison in which separate agents tie or lose: Tran and Kiela at first write; after the RP-141 red
+  team, its `strongest_counterargument` in `lit/redteam-C04.json` (CooperBench, about 30% lower success at matched
+  workload) with OneFlow. SC-004 is met when the note names at least one of these as conceded or answered.
+- Q (checklist review 2026-12-03): How is the round-2 SPP fix checked? → A: The note describes SPP as one call (no
+  extra agents or calls) and never as "no extra budget" or "same cost"; later rewording of that clause is governed by
+  the review-round files.
+- Q (checklist review 2026-12-03): ComposerX is `direct` in `lit/C04.json` but `indirect` in
+  `claim-evidence-matrix.csv`; which wins? → A: The independent reviewer's matrix label (indirect, independent-rereview-a)
+  is authoritative for counting; per the lead decision existing labels in `C04.json` are not relabelled by this
+  feature, and the discrepancy is recorded here. The direct link that satisfies FR-002 is SPP, direct in both files.
+- Q (checklist review 2026-12-03): Can SC-002 be checked from `C04.json` alone? → A: Yes for this feature's snapshot:
+  count C04-R1 `links` with `access: full_text` and a `cache_sha256` (or a `verified` block) and those with
+  `directness: direct`; which links are counted is decided by the lead's re-review and shown in the matrix that
+  `tools/integrate.py` writes.
+- Q (checklist review 2026-12-03): What if every new candidate fails verification? → A: All are dropped with logged
+  reasons and C04-R1 keeps its 4 counted links and SPP as direct, which already meets FR-001 and FR-002; the note is
+  still rewritten for the SPP fix.
+- Q (checklist review 2026-12-03): Are the "proceed" and re-review dependencies gates? → A: Yes. Phase B writes start
+  only after the lead's "proceed" (given 2026-12-03, see lead decisions above), and merged links count only after the
+  lead's independent re-review (FR-007); both are gates, not assumptions.
+- Q (checklist review 2026-12-03): Do later review rounds change this feature's targets? → A: No. Review rounds 3-6
+  (`lit/review-round3-C04.json`..`review-round6-C04.json`) and the RP-141 red-team merges (`merged_from:
+  "redteam-RP-141"`, `redteam_response`) later rewrote the note, moved AgentVerse to `removed_links` and added contrary
+  works; SC-001's 9 entries / 7 works is this feature's snapshot. The 4-sentence `argument_note` limit (FR-006, SC-004)
+  applies to the note as first written by this feature; later review rounds and red-team merges are governed by their
+  review files.
+- Q (checklist review 2026-12-03): What if OpenAlex returns HTTP 429? → A: The key is sent only as a bearer header; on
+  429 no keyless or anonymous OpenAlex call is made; identity is checked on Crossref, DataCite, the arXiv API or Europe
+  PMC instead and the 429 is logged in `lit/search-log-C04.jsonl`.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The reason's evidence is complete and verified (Priority: P1)

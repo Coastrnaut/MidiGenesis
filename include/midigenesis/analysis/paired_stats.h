@@ -1,5 +1,5 @@
 #pragma once
-// MG-285 paired statistics for the preregistered round-2 analysis (docs/protocol/preregistration-v1.json, details in
+// MG-285 paired statistics for the preregistered round-2 analysis (docs/lab/engineering/protocol/preregistration-v1.json, details in
 // draft v2): Wilcoxon signed-rank test on paired differences (zero differences dropped, mid-ranks for ties, exact
 // two-sided p from the permutation distribution of the observed tied ranks; normal approximation with tie
 // correction only above kExactLimit non-zero pairs), Holm step-down correction over a fixed family (cells that were

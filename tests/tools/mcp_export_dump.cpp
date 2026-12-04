@@ -35,6 +35,19 @@ HARMONY { i | iv | V | i }
 TRACK PIANO { ROLE piano; ENGINE comp_block }
 TRACK LEAD { ROLE lead; ENGINE contour_arch }
 )"},
+    // Research mismatch item 10: tempo changes after bar 1 and a key change are written and must stay XSD-valid.
+    {"changes", R"(MGL 1
+COMPOSITION "Tempo and key changes"
+TEMPO 100
+TEMPO 120 AT BAR 3
+TEMPO 90 AT BAR 5 BEAT 2
+KEY C_MAJOR
+METER 4/4
+SECTION A 8 BARS
+HARMONY { C | F | G | C | Eb | Ab | Bb | Eb; MODULATE Eb_MAJOR AT BAR 5 }
+TRACK PIANO { ROLE piano; ENGINE comp_block }
+TRACK LEAD { ROLE lead; ENGINE contour_arch }
+)"},
     {"bass", nullptr},
 };
 

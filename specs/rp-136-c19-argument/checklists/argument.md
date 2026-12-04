@@ -10,45 +10,45 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are all six node fields named, ordered and required to be non-empty, in the existing node style? [Completeness, Spec §FR-002, §FR-011]
-- [ ] CHK002 Is the Check line required and excluded, with the heading, from the word count? [Completeness, Spec §FR-011, §Clarifications]
-- [ ] CHK003 Is the statement that no legal judgement, originality proof or aesthetic judgement is claimed required? [Completeness, Spec §FR-012]
-- [ ] CHK004 Is the deferred RQ19 screening-error arm required to be named in the experiments field? [Completeness, Spec §FR-006]
-- [ ] CHK005 Is the location of the statement trace (inside the feature directory) specified? [Completeness, Spec §FR-014]
+- [x] CHK001 Are all six node fields named, ordered and required to be non-empty, in the existing node style? [Completeness, Spec §FR-002, §FR-011] (Met: FR-002, FR-011 and Clarification name and order the six fields; SC-001 non-empty)
+- [x] CHK002 Is the Check line required and excluded, with the heading, from the word count? [Completeness, Spec §FR-011, §Clarifications] (Met: FR-011 and checklist-review Clarification (quickstart count))
+- [x] CHK003 Is the statement that no legal judgement, originality proof or aesthetic judgement is claimed required? [Completeness, Spec §FR-012] (Met: FR-012; node Claim says none proves originality, lawful use or quality)
+- [x] CHK004 Is the deferred RQ19 screening-error arm required to be named in the experiments field? [Completeness, Spec §FR-006] (Met: FR-006, SC-004, contract item 4 (delivery gap listed for the lead))
+- [x] CHK005 Is the location of the statement trace (inside the feature directory) specified? [Completeness, Spec §FR-014] (Met: FR-014 trace.md)
 
 ## Requirement Clarity
 
-- [ ] CHK006 Is "strongest counterargument" defined by an objective rule (defeats the most reasons if true)? [Clarity, Spec §FR-005]
-- [ ] CHK007 Is the "C19, because R1-R4" warrant form specified so the joint entailment (record, signal, limits) is explicit? [Clarity, Spec §FR-003, research.md]
-- [ ] CHK008 Is the bearing of X1 and X4 limited precisely (substrate facts for R1's premise, not screening, originality or provenance-completeness evidence)? [Clarity, Spec §FR-006]
-- [ ] CHK009 Is "about 250 words" quantified (six fields at most 275 words)? [Clarity, Spec §SC-003]
-- [ ] CHK010 Are the edge relations and statuses (confirmed, flagged for the lead) defined? [Clarity, Spec §FR-013, data-model.md]
+- [x] CHK006 Is "strongest counterargument" defined by an objective rule (defeats the most reasons if true)? [Clarity, Spec §FR-005] (Met: FR-005 defeats-the-most-reasons rule with must_answer tie-break; red-team entry now selected)
+- [x] CHK007 Is the "C19, because R1-R4" warrant form specified so the joint entailment (record, signal, limits) is explicit? [Clarity, Spec §FR-003, research.md] (Met: FR-003 and research.md (record, signal, limits))
+- [x] CHK008 Is the bearing of X1 and X4 limited precisely (substrate facts for R1's premise, not screening, originality or provenance-completeness evidence)? [Clarity, Spec §FR-006] (Met: Clarification on experiments: X1/X4 substrate facts only)
+- [x] CHK009 Is "about 250 words" quantified (six fields at most 275 words)? [Clarity, Spec §SC-003] (Met: FR-007, SC-003: at most 275; counted by quickstart)
+- [x] CHK010 Are the edge relations and statuses (confirmed, flagged for the lead) defined? [Clarity, Spec §FR-013, data-model.md] (Met: FR-013 (proposed counts as flagged), data-model.md Edge)
 
 ## Requirement Consistency
 
-- [ ] CHK011 Is the final-wording starting point (revised claim in lit/C19.json) consistent with moving its evidence-source limits into qualifiers? [Consistency, Spec §Assumptions, research.md]
-- [ ] CHK012 Are the edges consistent with argument-map.md's "C13 and C19 set what may not be concluded" and with the pillar table? [Consistency, Spec §US2]
-- [ ] CHK013 Is the rule for provisional links identical in the spec (FR-010), the contract and the data model? [Consistency, Spec §FR-010, contracts/]
-- [ ] CHK014 Is the R1 qualifier (non-music provenance evidence; score diff is not provenance) consistent with the round-2 reviewer's wording? [Consistency, Spec §Clarifications]
+- [x] CHK011 Is the final-wording starting point (revised claim in lit/C19.json) consistent with moving its evidence-source limits into qualifiers? [Consistency, Spec §Assumptions, research.md] (Met: Assumptions and research.md)
+- [x] CHK012 Are the edges consistent with argument-map.md's "C13 and C19 set what may not be concluded" and with the pillar table? [Consistency, Spec §US2] (Met: US2 scenario 1 and edges Clarification (C13 parallel))
+- [x] CHK013 Is the rule for provisional links identical in the spec (FR-010), the contract and the data model? [Consistency, Spec §FR-010, contracts/] (Met: FR-010, contract item 3 and data-model.md agree)
+- [x] CHK014 Is the R1 qualifier (non-music provenance evidence; score diff is not provenance) consistent with the round-2 reviewer's wording? [Consistency, Spec §Clarifications] (Met: last Session Clarification on R1)
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK015 Can "0 untraced factual statements" be checked objectively against the matrix, counterarguments.md, experiments.md and preregistration.json? [Measurability, Spec §SC-002]
-- [ ] CHK016 Is the criterion "no X experiment measures screening error" checkable in one reading? [Measurability, Spec §SC-004]
+- [x] CHK015 Can "0 untraced factual statements" be checked objectively against the matrix, counterarguments.md, experiments.md and preregistration.json? [Measurability, Spec §SC-002] (Met: FR-004 source list (now incl. red-team entry and file:line code facts), trace.md rows)
+- [x] CHK016 Is the criterion "no X experiment measures screening error" checkable in one reading? [Measurability, Spec §SC-004] (Met: SC-004 single sentence check)
 
 ## Scenario & Edge Case Coverage
 
-- [ ] CHK017 Is the case where evidence counts change after the lead's re-review (node reopened) addressed? [Coverage, Spec §Edge Cases]
-- [ ] CHK018 Is the use of RP-111's merged validity evidence (Flexer; Daikoku et al.) bounded to "provisional, only if merged"? [Coverage, Spec §Clarifications]
-- [ ] CHK019 Is the dependence of the R4 warrant wording on whether RP-113's inverted-U links are counted addressed? [Coverage, Spec §Edge Cases]
-- [ ] CHK020 Is the scenario where an evidence feature drops all its new candidates covered (node rests on counted links only)? [Edge Case, Spec §Edge Cases]
-- [ ] CHK021 Is the risk that product wording ("originality screening") implies a validated detector addressed? [Coverage, Spec §Edge Cases]
+- [x] CHK017 Is the case where evidence counts change after the lead's re-review (node reopened) addressed? [Coverage, Spec §Edge Cases] (Met: Edge Case: node reopened)
+- [x] CHK018 Is the use of RP-111's merged validity evidence (Flexer; Daikoku et al.) bounded to "provisional, only if merged"? [Coverage, Spec §Clarifications] (Met: Clarification: provisional, only if merged)
+- [x] CHK019 Is the dependence of the R4 warrant wording on whether RP-113's inverted-U links are counted addressed? [Coverage, Spec §Edge Cases] (Met: Edge Case on RP-113 inverted-U links)
+- [x] CHK020 Is the scenario where an evidence feature drops all its new candidates covered (node rests on counted links only)? [Edge Case, Spec §Edge Cases] (Met: Edge Case)
+- [x] CHK021 Is the risk that product wording ("originality screening") implies a validated detector addressed? [Coverage, Spec §Edge Cases] (Met: Edge Case: error rates untested)
 
 ## Dependencies & Assumptions
 
-- [ ] CHK022 Is the ordering dependency (node written only after RP-110..RP-113 are implemented) stated? [Dependency, Spec §FR-008]
-- [ ] CHK023 Is it stated that the adversarial check and manuscript update belong to the lead? [Assumption, Spec §Assumptions]
-- [ ] CHK024 Are the write limits (no argument-map.md, manuscript or ledger edits; no git writes) explicit? [Dependency, Spec §FR-001, §FR-009]
+- [x] CHK022 Is the ordering dependency (node written only after RP-110..RP-113 are implemented) stated? [Dependency, Spec §FR-008] (Met: FR-008)
+- [x] CHK023 Is it stated that the adversarial check and manuscript update belong to the lead? [Assumption, Spec §Assumptions] (Met: Assumptions)
+- [x] CHK024 Are the write limits (no argument-map.md, manuscript or ledger edits; no git writes) explicit? [Dependency, Spec §FR-001, §FR-009] (Met: FR-001 and FR-009 (now lists manuscript, ledger, lit/ and other nodes))
 
 ## Notes
 

@@ -10,39 +10,39 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are all three verification steps (identity, cached PDF hash, locator read) required for the contrary candidate, not only for supporting links? [Completeness, Spec §FR-003, §FR-004]
-- [ ] CHK002 Is a `bearing` field required for the merged contrary entry, and is its intended content (exporter dependence) stated? [Completeness, Spec §Clarifications, US2]
-- [ ] CHK003 Is the required content of a screening row for a dropped candidate specified, including that R3 and R4 rows are separate? [Completeness, Spec §FR-006, §Edge Cases]
-- [ ] CHK004 Are the fields to add on merge (revision 3, merged_from) and the rule for filling empty identity fields both specified? [Completeness, Spec §FR-005, §Clarifications]
+- [x] CHK001 Are all three verification steps (identity, cached PDF hash, locator read) required for the contrary candidate, not only for supporting links? [Completeness, Spec §FR-003, §FR-004]
+- [x] CHK002 Is a `bearing` field required for the merged contrary entry, and is its intended content (exporter dependence) stated? [Completeness, Spec §Clarifications, US2]
+- [x] CHK003 Is the required content of a screening row for a dropped candidate specified, including that R3 and R4 rows are separate? [Completeness, Spec §FR-006, §Edge Cases]
+- [x] CHK004 Are the fields to add on merge (revision 3, merged_from) and the rule for filling empty identity fields both specified? [Completeness, Spec §FR-005, §Clarifications]
 
 ## Requirement Clarity
 
-- [ ] CHK005 Is "direct" defined operationally, with the reviewer labels named as authoritative for existing entries? [Clarity, Spec §FR-002, §Assumptions]
-- [ ] CHK006 Is the rule for reusing one work under two reasons (distinct passage, distinct finding) stated clearly enough to separate R3 use from R4 use? [Clarity, Spec §Clarifications]
-- [ ] CHK007 Is the treatment of the unsupported "weaker on playback data" clause unambiguous (text unchanged, attributed to no work)? [Clarity, Spec §Clarifications, SC-004]
+- [x] CHK005 Is "direct" defined operationally, with the reviewer labels named as authoritative for existing entries? [Clarity, Spec §FR-002, §Assumptions]
+- [x] CHK006 Is the rule for reusing one work under two reasons (distinct passage, distinct finding) stated clearly enough to separate R3 use from R4 use? [Clarity, Spec §Clarifications]
+- [x] CHK007 Is the treatment of the unsupported "weaker on playback data" clause unambiguous (text unchanged, attributed to no work)? [Clarity, Spec §Clarifications, SC-004] -- SC-004/US3/plan updated to the 2026-12-03 decision record (playback clause attributed only to counted MusPy)
 
 ## Requirement Consistency
 
-- [ ] CHK008 Are SC-001/SC-002 consistent with merging into `contrary` (counted links and direct count unchanged)? [Consistency, Spec §SC-001, §SC-002]
-- [ ] CHK009 Is the PDF cache location consistent between the spec, the ledger acceptance text (`out/paper-cache`) and the lead's brief (`docs/pdf/`)? [Consistency, Spec §Clarifications]
-- [ ] CHK010 Is the handling of two contrary entries (Foscarin; Nápoles) consistent with the "name the strongest counterevidence" rule? [Consistency, Spec §Edge Cases, §FR-007]
+- [x] CHK008 Are SC-001/SC-002 consistent with merging into `contrary` (counted links and direct count unchanged)? [Consistency, Spec §SC-001, §SC-002] -- snapshot counts; later-review Clarification added
+- [x] CHK009 Is the PDF cache location consistent between the spec, the ledger acceptance text (`out/paper-cache`) and the lead's brief (`docs/pdf/`)? [Consistency, Spec §Clarifications] -- Clarification: docs/pdf, out/paper-cache legacy
+- [x] CHK010 Is the handling of two contrary entries (Foscarin; Nápoles) consistent with the "name the strongest counterevidence" rule? [Consistency, Spec §Edge Cases, §FR-007]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK011 Can the argument-note criteria (4 sentences or fewer; names exporter dependence; no playback attribution) be checked objectively? [Measurability, Spec §SC-004]
-- [ ] CHK012 Is SC-005 checkable from recorded fields alone? [Measurability, Spec §SC-005]
+- [x] CHK011 Can the argument-note criteria (4 sentences or fewer; names exporter dependence; no playback attribution) be checked objectively? [Measurability, Spec §SC-004]
+- [x] CHK012 Is SC-005 checkable from recorded fields alone? [Measurability, Spec §SC-005] -- Clarification added: SC-005 fields
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK013 Are requirements defined for a missing or mismatched cached PDF and for an author copy that differs from the ACM version? [Coverage, Spec §Edge Cases]
-- [ ] CHK014 Is the outcome defined if RP-069 drops the same work for R4 while R3 keeps it, or the reverse? [Edge Case, Spec §Edge Cases]
+- [x] CHK013 Are requirements defined for a missing or mismatched cached PDF and for an author copy that differs from the ACM version? [Coverage, Spec §Edge Cases]
+- [x] CHK014 Is the outcome defined if RP-069 drops the same work for R4 while R3 keeps it, or the reverse? [Edge Case, Spec §Edge Cases]
 
 ## Non-Functional, Dependencies and Assumptions
 
-- [ ] CHK015 Are write-scope limits (three lit files plus gitignored PDFs, no git writes) stated as requirements? [Completeness, Spec §FR-009]
-- [ ] CHK016 Are access rules (open access only, quotes under 15 words, OpenAlex key header-only) stated or referenced? [Coverage, Spec §FR-011, Plan §Technical Context]
-- [ ] CHK017 Is the dependency on the lead's re-review and integrate.py rerun documented as outside this feature? [Assumption, Spec §Assumptions, §FR-010]
-- [ ] CHK018 Is the Phase B wait (another agent editing lit/C08.json) documented as a precondition? [Dependency, Spec §Assumptions]
+- [x] CHK015 Are write-scope limits (three lit files plus gitignored PDFs, no git writes) stated as requirements? [Completeness, Spec §FR-009]
+- [x] CHK016 Are access rules (open access only, quotes under 15 words, OpenAlex key header-only) stated or referenced? [Coverage, Spec §FR-011, Plan §Technical Context]
+- [x] CHK017 Is the dependency on the lead's re-review and integrate.py rerun documented as outside this feature? [Assumption, Spec §Assumptions, §FR-010]
+- [x] CHK018 Is the Phase B wait (another agent editing lit/C08.json) documented as a precondition? [Dependency, Spec §Assumptions]
 
 ## Notes
 

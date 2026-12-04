@@ -114,3 +114,10 @@ MVP = US1 (music link). Then US2, US3.
 ## Phase 12: Convergence
 
 - [X] T041 Add to the Repair or Resample limitations that the adjudicated final annotation was supported by none of the three initial annotations in 100 of 536 cases (18.66%, App. B.3), mention it in the R4 argument_note and record the R4 contrary review outcomes, per review-round5-C05 fixes_needed 7 and argument_notes C05-R4 (partial)
+
+## Phase 13: Convergence
+
+- [X] T042 Correct the AgentHallu attribution in docs/lab/paper/lit/C05.json (11.6% = five-proprietary-model average on tool-use hallucinations, Table 4; best tool-use 19.4% Claude-4.5-Sonnet; Gemini-2.5-Pro 14.6%; open models 6.3%; random 7.2%; 103 of 693 trajectories tool-use, Table 7) in the C05-R4 revised_text, argument_note and the contrary finding, bearing, locator and verified.locator_read, with wording_log entries, per review-round6-C05 fixes_needed 1 and FR-002/FR-007 (contradicts)
+- [X] T043 Set Turpin et al. directness to "indirect" and name both biasing features in its context (Answer is Always A; Suggested Answer, source of the -36.3 drop; 1 of 426 explanations mentioned the bias), with wording_log entries, per review-round6-C05 fixes_needed 4 and FR-005 (partial)
+- [X] T044 Set review_status of AgentHallu and Turpin et al. to "reviewed (review-round6-C05)" per review-round6-C05 fixes_needed 3 and FR-009 (partial)
+- [X] T045 Pin the Repair or Resample link source_url to https://arxiv.org/pdf/2608.25920v2 after checking sha256 equals cache_sha256 (v1 is a different text), with a wording_log entry, and log the round in lit/search-log-C05.jsonl (no OpenAlex call: 429, openalex pending) per review-round6-C05 fixes_needed 5 and FR-002 (partial)

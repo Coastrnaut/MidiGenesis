@@ -17,6 +17,9 @@ Date: 2026-12-03. Source pin: 6e97dd06 (see [baseline.md](baseline.md)).
    - structural measures with stated construct limits.
 3. **A literature-grounded argument** for 20 claims, each with explicit reasons and verified evidence links, a
    counterargument register and a closest-work comparison.
+   - Update 2026-12-03: each claim is stated no more strongly than its argument node's Claim (final) and Qualifiers
+     ([argument-nodes/](argument-nodes/)); most are design rationale or literature by analogy, not results about
+     MidiGenesis. C13 is open, so the combined thesis in [argument-map.md](argument-map.md) is a scoped draft.
 4. **Reported negative and null results:**
    - MG-287 metric-validity failures;
    - the offline benchmark result contradicting its H2;

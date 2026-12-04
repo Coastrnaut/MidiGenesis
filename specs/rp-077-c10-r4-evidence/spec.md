@@ -65,6 +65,26 @@ Resolved autonomously with documented defaults (no owner questions asked; parent
   encrypted local transcript stores, and retention controls do nothing about what users choose to send (Zhang et al.
   Sec 5.3.1); plus the new transfer limit of the agent-memory attack.
 
+### Checklist review 2026-12-03
+
+- Q: Which state do FR-009's 4-sentence limit, FR-013/FR-014 and SC-004 judge? → A: The argument note and entries as
+  this feature wrote them (`argument_note_revision` 4, recorded in this feature's quickstart Results and the C10
+  hand-off). Later edits by the lead's re-reviews (`lit/review-round3-C10.json`, `review-round4-C10.json`,
+  `review-round5-C10.json`), the RP-147 red team (`lit/redteam-C10.json`, entries with `merged_from:
+  "redteam-RP-147"`) and the RP-127 argument node are governed by those files and the RP-127 word budget, and each such
+  change is logged in `wording_log` with the prior text; they do not reopen this feature.
+- Q: What does "counted or newly merged" mean, and how are counts reported? → A: Counted = accepted by the lead's
+  re-review and listed in `claim-evidence-matrix.csv`; newly merged = merged by this feature after passing FR-001 to
+  FR-003 (resolved identity, full text cached and hashed, locator read). Abstract-only or unverified works are never
+  merged and never cited. Counts are always reported as counted and newly merged separately (FR-012).
+- Q: Can every success criterion be checked from recorded files? → A: SC-001 to SC-004 from `lit/C10.json`,
+  `lit/screening-C10.csv`, `lit/search-log-C10.jsonl` (rows and lines tagged with this feature's RP ID) and the
+  recomputed sha256 of `docs/pdf/<cache_file>`; SC-005 from `git status` / the lead's commit diff. `docs/pdf` is the
+  cache of record; `out/paper-cache` is only the umbrella's legacy fallback named in FR-002.
+- Q: Privacy and access rules? → A: The OpenAlex key is read from the key file at call time and sent only as a bearer
+  header, never printed, logged or written; no personal data is sent; lawful open access only, no paywall bypass;
+  arXiv fetches at least 3 s apart with a 60 s wait on HTTP 429; no keyless OpenAlex fallback after a 429.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The "retained store is itself an exposure" half has measured support (Priority: P1)
@@ -140,6 +160,11 @@ users choose to send.
 - **FR-012**: Merged entries MUST NOT be reported as counted; the feature ends "implemented, awaiting re-review".
 - **FR-013**: Each merged link's `entailment` MUST name which clause of the reason it supports (content of transcripts;
   a retained store is exposed; retention is default elsewhere); the note cites each link only for its clause.
+  Each link maps to exactly one clause: "content" = the link measures what transcripts contain; "store exposed" = it
+  shows a retained interaction store can be read or extracted; "default retention" = it shows platforms retain
+  histories unless users act. A link bearing on two clauses is tagged with the clause its measured result supports.
+- **FR-015**: arXiv 2610.41045, merged under both C10-R2 (RP-075) and C10-R4, MUST carry identical identity,
+  `cache_file` and `cache_sha256` fields in both reasons; locator, finding and limitations may differ per reason.
 - **FR-014**: `revised_text` MUST stay unchanged unless a verified finding contradicts it; any change MUST be logged in
   `wording_log`.
 
