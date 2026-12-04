@@ -68,7 +68,7 @@ std::vector<ConstructInfo> build() {
     v.push_back(c("harmony.roman_numeral", K::Notation, "/harmonies/*/bars/*/*=numeral", "V7/V", "Roman numeral resolved in the key in force (document key or latest modulation).", R::Compiled, "MG-152"));
     v.push_back(c("harmony.repeat_group", K::Field, "/harmonies/*/bars/*/repeat", "[ F | C ] x2", "Repeats a group of bars; groups nest up to 8 levels in text.", R::Compiled, "MG-147"));
     v.push_back(c("cadence.bar", K::Field, "/harmonies/*/cadences/*/bar", "CADENCE HALF AT BAR 4", "Harmony bar where a cadence goal is checked against its last two chords when both are roman numerals (default: the last bar); mismatches give mgl.harm.cadence_mismatch.", R::Validated, "MG-152"));
-    v.push_back(c("modulation.key", K::Field, "/harmonies/*/modulations/*/key", "MODULATE A_MINOR AT BAR 9", "Key in force from the modulation bar for roman numerals.", R::Compiled, "MG-152"));
+    v.push_back(c("modulation.key", K::Field, "/harmonies/*/modulations/*/key", "MODULATE A_MINOR AT BAR 9", "Key in force from the modulation bar for roman numerals; written as a score key change where the key in force changes.", R::Compiled, "MG-152"));
     v.push_back(c("modulation.bar", K::Field, "/harmonies/*/modulations/*/bar", "MODULATE A_MINOR AT BAR 9", "Harmony bar at which the modulation takes effect.", R::Compiled, "MG-152"));
     v.push_back(c("harmony.lock", K::Field, "/harmonies/*/locks/*", "LOCK BARS 2..3", "Marks harmony bars as locked chord events; recompiles and patches never change them.", R::Compiled, "MG-152", {"LOCK BAR 2"}));
     // ---- themes ----
