@@ -23,12 +23,13 @@
      "access": "full_text",
      "locator": "Abstract; RQ3-RQ5",
      "finding": "Re-executing R code from over 2000 Harvard Dataverse replication packages, 74% of R files failed initially and 56% after automated code cleaning; library and version errors were common and almost no packages recorded dependencies.",
-     "entailment": "Missing or unpinned dependencies are a measured cause of non-replication.",
+     "entailment": "Missing or unpinned dependencies are a measured cause of failed re-execution of shared research code.",
      "context": "R research code in replication packages",
      "limitations": "R only; re-execution success is not result reproduction",
      "directness": "direct",
      "counterevidence": "none found",
-     "cache_sha256": "be05c8775b5820061494b983a6975e9a249f9b51f6d62eae3fec4b2f7d06b0b9"
+     "cache_sha256": "be05c8775b5820061494b983a6975e9a249f9b51f6d62eae3fec4b2f7d06b0b9",
+     "music_domain": false
     },
     {
      "work_key": "doi:10.1145/2723872.2723882",
@@ -51,7 +52,8 @@
      "counterevidence": "none found",
      "cache_sha256": "2fdba2d91307e48f5e6bb6d9fb69e762c82bc1a23fca284f0504c7e3947edb5a",
      "count_status": "not counted: perspective without a measurement (red team RP-157; already partial in the matrix)",
-     "change": "2026-12-03 RP-114: marked not counted per red team RP-157 (R1 overstated_links)"
+     "change": "2026-12-03 RP-114: marked not counted per red team RP-157 (R1 overstated_links)",
+     "music_domain": false
     },
     {
      "work_key": "doi:10.1007/s10664-021-09961-9",
@@ -66,7 +68,7 @@
      "version": "published",
      "access": "full_text",
      "locator": "Sec 3.6.7 'RQ7. How reproducible are notebooks?' (Handling dependencies; Notebook executions, Fig. 18; Table 6); section 'Best practices for the reproducibility of notebooks'",
-     "finding": "Of about 753,000 GitHub notebooks only 12.5% came from repositories declaring dependencies, and installing declared dependencies failed for 59.3%; ImportError and ModuleNotFoundError were among the most common execution failures, and adding packages without versions shifted failures to API-change errors, so only 4.9-15% reproduced the original results.",
+     "finding": "Of about 753,000 GitHub notebooks only 12.5% came from repositories declaring dependencies, and installing declared dependencies failed for 59.3%; ImportError and ModuleNotFoundError were among the most common execution failures, and adding packages without versions shifted failures to API-change errors; across execution modes and output normalizations only 4.9-15% reproduced the original results.",
      "entailment": "Undeclared and unversioned dependencies are a measured, leading cause of failed re-execution; the authors recommend declaring and pinning versions, which is the mechanism the reason names.",
      "context": "Python Jupyter notebooks on GitHub; automated re-execution in conda and Docker environments",
      "limitations": "Notebooks, not a music platform; automated re-execution counts exceptions as non-reproducible; installing pinned requirement files itself failed often (requirements.txt 57%), so pinning alone does not guarantee rebuildability. Full text read as PMC/Europe PMC XML (no page numbers)",
@@ -74,7 +76,8 @@
      "counterevidence": "Sec 3.6.7: FileNotFoundError (absolute paths, missing data) and NameError (out-of-order cells) were also common, so dependencies are one failure source among several.",
      "cache_sha256": "61c442be316efa7ad2fcd8ff014337ff20d034e9802ef25ed73e78fa51e10ffd",
      "change": "new supporting work for thin reason C20-R1 (cache file is the Europe PMC full-text XML)",
-     "revision": 2
+     "revision": 2,
+     "music_domain": false
     },
     {
      "work_key": "doi:10.1093/gigascience/giad113",
@@ -89,15 +92,16 @@
      "version": "published",
      "access": "full_text",
      "locator": "Abstract (Results); Results 'Notebook reproducibility' and 'Exceptions' (Fig. 19, Table 5); Limitations",
-     "finding": "Of 15,817 Python notebooks from PubMed Central-linked repositories with declared dependencies, dependencies failed to install for 34.3%; of 10,388 rerun, only 1,203 ran without errors and 879 matched the original results, and ModuleNotFoundError and ImportError (mainly missing dependencies) caused 41.65% of failed executions.",
+     "finding": "Of 15,817 Python notebooks from PubMed Central-linked repositories with declared dependencies, dependencies failed to install for 34.3%; of 10,388 rerun, only 1,203 ran without errors and 879 matched the original results, and ModuleNotFoundError and ImportError (mainly missing dependencies) ended 6,588 executions, 41.65% of the 15,817 notebooks, the most common failure.",
      "entailment": "Missing or incompletely declared dependencies were the largest measured cause of failed re-execution, supporting pinning a complete environment.",
      "context": "Jupyter notebooks associated with biomedical publications; automated rerun in conda environments (2021 and 2023 runs)",
-     "limitations": "Notebooks from one literature domain; only the first error per notebook was recorded; no Docker images used; reasons for many install failures unknown (suspected higher-order dependencies). Full text read as Europe PMC XML",
+     "limitations": "Notebooks from one literature domain; only the first error per notebook was recorded; no Docker images used; reasons for many install failures unknown (suspected higher-order dependencies). Full text read as arXiv 2308.07333v1 (preprint of the GigaScience article); cited numbers match its abstract and Results",
      "directness": "direct",
-     "counterevidence": "FileNotFoundError was the third most common exception, and many notebooks failed even after all declared requirements installed.",
+     "counterevidence": "FileNotFoundError was the second most common exception, and many notebooks failed even after all declared requirements installed.",
      "cache_sha256": "9455c1e6165b2341d56063baeda62778b40a836525cb0a91bfc55ca81e8fa0c2",
      "change": "new supporting work for thin reason C20-R1 (cache file is the Europe PMC full-text XML)",
-     "revision": 2
+     "revision": 2,
+     "music_domain": false
     },
     {
      "work_key": "doi:10.1109/MSR66628.2025.00115",
@@ -613,7 +617,8 @@
      "limitations": "Audio/MIR tasks",
      "directness": "direct",
      "counterevidence": "none found",
-     "cache_sha256": "fb9f97f66c4aff7caa1e44c7f419d5ce0bd7bd83f14a8dc5fad37c1c85046613"
+     "cache_sha256": "fb9f97f66c4aff7caa1e44c7f419d5ce0bd7bd83f14a8dc5fad37c1c85046613",
+     "music_domain": true
     },
     {
      "work_key": "doi:10.1007/978-3-030-58595-2_41",
@@ -634,7 +639,8 @@
      "limitations": "Vision domain",
      "directness": "direct",
      "counterevidence": "none found",
-     "cache_sha256": "ecb578c46d28803977446fba3428711f5515107156709544ddb8bd2907d95c85"
+     "cache_sha256": "ecb578c46d28803977446fba3428711f5515107156709544ddb8bd2907d95c85",
+     "music_domain": false
     },
     {
      "work_key": "arxiv:2008.01951",
@@ -657,7 +663,8 @@
      "counterevidence": "none found",
      "cache_sha256": "c9cea32c21645d0512cc451226d687d2b7c567866fb92953644902ef67a2f7c4",
      "revision": 2,
-     "change": "published ISMIR 2020 version recorded (Zenodo ISMIR record 4245380, Sec 5.3 cross-dataset text confirmed); limitation added per review (weak for isolation)"
+     "change": "published ISMIR 2020 version recorded (Zenodo ISMIR record 4245380, Sec 5.3 cross-dataset text confirmed); limitation added per review (weak for isolation)",
+     "music_domain": true
     },
     {
      "work_key": "arxiv:2306.10548",
@@ -702,7 +709,7 @@
      "url": "https://zenodo.org/record/3527750",
      "version": "published",
      "access": "full_text",
-     "locator": "Sec. 1 (pp. 99-100); Sec. 4.2 (pp. 101-102)",
+     "locator": "Sec. 1 (pp. 99-100); Sec. 4.1-4.2 (pp. 101-102)",
      "finding": "Small differences in dataset loading code produced large differences in reported MIR results; the authors propose one shared, open loader with canonical-version validation so that methods are compared on identical data.",
      "entailment": "confound: with the evaluation code (mir_eval) and algorithms fixed, a differing Beatles audio copy and alternative iKala annotation loaders (hop size, alignment) changed MIR metrics, the hop-size differences significantly and by margins the authors call enough to claim state of the art; so comparisons without a shared, validated data interface confound data handling with method. The shared loader with checksum validation is proposed, not tested as a swap experiment.",
      "context": "Audio MIR datasets (Beatles, iKala, Salami); checksum comparison of four researchers' copies, GitHub survey of annotation loaders, re-evaluation with mir_eval.",
@@ -1144,7 +1151,8 @@
      "limitations": "Different domain",
      "directness": "direct",
      "counterevidence": "One method did outperform the baselines, though not consistently a tuned non-neural method.",
-     "cache_sha256": "772fd88ba7ae952415e34e5c3e89eced1bd77dfa2d2222a8c36440d6729bc9dd"
+     "cache_sha256": "772fd88ba7ae952415e34e5c3e89eced1bd77dfa2d2222a8c36440d6729bc9dd",
+     "music_domain": false
     },
     {
      "work_key": "arxiv:1707.05589",
@@ -1167,7 +1175,8 @@
      "counterevidence": "none found",
      "cache_sha256": "a4f5bd479f3e660d6d9a0a8b3fbb2960066975e3846e21defdc4f9ac537a7e89",
      "revision": 2,
-     "change": "published ICLR 2018 version recorded; Wikitext-2 locator Sec 6.2/Table 2 added per review"
+     "change": "published ICLR 2018 version recorded; Wikitext-2 locator Sec 6.2/Table 2 added per review",
+     "music_domain": false
     },
     {
      "work_key": "doi:10.1007/978-3-030-58595-2_41",
@@ -1188,7 +1197,8 @@
      "limitations": "Vision domain",
      "directness": "direct",
      "counterevidence": "none found",
-     "cache_sha256": "ecb578c46d28803977446fba3428711f5515107156709544ddb8bd2907d95c85"
+     "cache_sha256": "ecb578c46d28803977446fba3428711f5515107156709544ddb8bd2907d95c85",
+     "music_domain": false
     },
     {
      "work_key": "arxiv:1306.1461",
@@ -1627,7 +1637,8 @@
      "limitations": "Observational; association not causation",
      "directness": "direct",
      "counterevidence": "none found",
-     "cache_sha256": "0ea62d8ae3eede31d18faedf4246d59f9c07346df59b4ca99407ef4323d2307f"
+     "cache_sha256": "0ea62d8ae3eede31d18faedf4246d59f9c07346df59b4ca99407ef4323d2307f",
+     "music_domain": false
     },
     {
      "work_key": "doi:10.1145/1084805.1084812",
@@ -1648,7 +1659,8 @@
      "limitations": "Secondary survey statement",
      "directness": "indirect",
      "counterevidence": "none found",
-     "cache_sha256": "4bde685593875538ae15f21388950838f8cd5221ccfd90f2cfc04327ffda6e1a"
+     "cache_sha256": "4bde685593875538ae15f21388950838f8cd5221ccfd90f2cfc04327ffda6e1a",
+     "music_domain": false
     },
     {
      "work_key": "doi:10.1145/3351095.3372873",
@@ -1669,7 +1681,8 @@
      "limitations": "Framework without empirical evaluation",
      "directness": "indirect",
      "counterevidence": "none found",
-     "cache_sha256": "dd509e76cc4698d50bae2eb450d74e2506a6c5e12c33838df77850a4a1ba4824"
+     "cache_sha256": "dd509e76cc4698d50bae2eb450d74e2506a6c5e12c33838df77850a4a1ba4824",
+     "music_domain": false
     },
     {
      "work_key": "arxiv:1909.06674",
@@ -2258,7 +2271,26 @@
   "2026-12-03 RP-117/RP-137 round 5 (review-round5-C20.json) W2: C20-R4.argument_note revision 6 -> 7 (model info sheets argued, not tested); previous wording: \"Raff shows that documented hyper-parameters were significantly associated with independent reproduction across 255 papers (correlational; one reproducer), and Pineau et al. report that reviewers who opened submitted code found it useful in 1315 of 2255 cases, but these are reviewer self-reports from the 40% of NeurIPS 2019 submissions that provided code, and Raji et al. and Simmhan et al. are a framework and a survey (indirect; Simmhan partial, not counted) that describe what traceability can enable without measuring audit. Three further counted works show the precondition, not the outcome: undocumented details had to be guessed in an MIR replication (Six et al., direct), inspecting evaluation source code exposed differing metric implementations (Urbano et al., indirect, weak), and documentation made after the fact missed process knowledge (Boutard and Guastavino, indirect, weak); Hentschel et al. (partial, a design description) only illustrates recorded trails. Conceded contrary evidence: documentation is mostly incomplete where auditors need it, with 20-30% of needed variables in AI papers (Gundersen and Kjensmo) and evaluation and limitations sections filled in 15.4% and 17.4% of 32,111 model cards (Liang et al.); in civil-war prediction papers with code and data available, leakage errors could not be found by reading and surfaced only through dedicated re-examination (where model info sheets detected the leakage in each case), and leakage errors in 329 papers across 17 fields were found only later, mostly from the papers themselves (a lower bound) (Kapoor and Narayanan); and released code was not significantly related to independent reproduction (Raff, Sec 3.2), though the reproducer deliberately did not use the released code, so this says little about code used for inspection. Hence recorded code, settings and trails make inspection possible, not practised or error-detecting, and MidiGenesis's trails are self-recorded with no independent check so far.\"",
   "2026-12-03 RP-117/RP-137 round 5 (review-round5-C20.json) W4-W6: gaps counts label (round 5), code cites (store.h:265-289, transcripts.cpp:63-64; verified at origin/main a3408665) and deviation pointer (deviations.md item 18); previous wording: \"Collberg and Proebsting (CACM 2016) not obtained in full (CACM 403; the 2013 Arizona TR is not peer reviewed and not counted). McFee et al. on open MIR practice and ACM artifact-evaluation literature not covered. No music-generation reproducibility study was found: the music-computing entries are MIR audio datasets and loaders (mirdata), an audio fingerprinter replication (Six et al.), a genre benchmark re-evaluation (Sturm GTZAN, preprint), an evaluation survey (Urbano et al.) and documentation cases (Boutard and Guastavino; Hentschel et al., partial); MARBLE is a benchmark (partial, indirect). LLM nondeterminism evidence includes a preprint (Atil et al.) and two peer-reviewed studies (Ouyang et al. 2025; Chen, Zaharia and Zou 2024), used only for the claim's LLM exclusion. The Pimentel and Samuel studies concern notebooks, not a symbolic-music platform. Counts after review-round3-C20 (counted/direct): R1 4/3, R2 4/4, R3 4/4, R4 6/2. Still missing: a music-generation reproducibility study, a cross-machine measurement of the deterministic path, and peer-reviewed artifact-evaluation outcome data. Code alignment (2026-12-03, origin/main): by default the provider audit stores request and response hashes and the musical result, not the text sent and received; transcripts are opt-in (include/midigenesis/workspace/transcripts.h:40, src/workspace/transcripts.cpp:64), as C09 states. Unreported cross-compiler signal: CI builds with Visual Studio 2022 on windows-2022 (.github/workflows/windows-ci.yml, windows-msvc-vs2022 presets) while the local presets use Visual Studio 2026, and both run the pinned-fingerprint and compiled-MIDI hash tests (e.g. tests/unit/test_mgl_corpus.cpp); this implicit cross-compiler agreement holds only for green CI runs and is not reported as a result here. The artifact manifest records the compiler as 'MSVC' without the version the preregistration environment promised (deviation to log).\"",
   "2026-12-03 RP-137 (redteam-register legacy items): answer_type coded for 42 legacy review items (c 41, d 1); superseded_by added where a later review round replaced the action; no other field changed.",
-  "2026-12-04 OpenAlex preprint sweep: Atil et al. (arXiv 2408.04667) works entry -> published Eval4NLP 2025 pp. 135-148 (title 'Non-Determinism of \"Deterministic\" LLM System Settings in Hosted Environments', year 2024 -> 2025, version preprint -> published, doi 10.18653/v1/2025.eval4nlp-1.12, openalex W7138462561); section locators remapped to the published numbering (arXiv Sec 5 -> 4/5, 7/7.1 -> 6/6.1, 8/8.1 -> 7/7.1); quoted numbers re-checked against the published PDF (all same); stale title note 'arXiv preprint v5, 2025, under review' replaced"
+  "2026-12-04 OpenAlex preprint sweep: Atil et al. (arXiv 2408.04667) works entry -> published Eval4NLP 2025 pp. 135-148 (title 'Non-Determinism of \"Deterministic\" LLM System Settings in Hosted Environments', year 2024 -> 2025, version preprint -> published, doi 10.18653/v1/2025.eval4nlp-1.12, openalex W7138462561); section locators remapped to the published numbering (arXiv Sec 5 -> 4/5, 7/7.1 -> 6/6.1, 8/8.1 -> 7/7.1); quoted numbers re-checked against the published PDF (all same); stale title note 'arXiv preprint v5, 2025, under review' replaced",
+  "2026-12-04 RP-176 reread (audit/reread-C20.json): reasons[C20-R1] doi:10.1145/2723872.2723882 music_domain was: 'absent'; now: 'false' (FIXER-BRIEF rule 5: unset and not named by the audit; the work does not study music)",
+  "2026-12-04 RP-176 reread (audit/reread-C20.json): reasons[C20-R2] arxiv:2008.01951 music_domain was: 'absent'; now: 'true' (FIXER-BRIEF rule 5: unset and not named by the audit; the work studies music)",
+  "2026-12-04 RP-176 reread (audit/reread-C20.json): reasons[C20-R4] doi:10.1145/1084805.1084812 music_domain was: 'absent'; now: 'false' (FIXER-BRIEF rule 5: unset and not named by the audit; the work does not study music)",
+  "2026-12-04 RP-176 reread (audit/reread-C20.json): reasons[C20-R1] doi:10.1038/s41597-022-01143-6 entailment was: 'Missing or unpinned dependencies are a measured cause of non-replication.'; now: 'Missing or unpinned dependencies are a measured cause of failed re-execution of shared research code.'",
+  "2026-12-04 RP-176 reread (audit/reread-C20.json): reasons[C20-R1] doi:10.1038/s41597-022-01143-6 music_domain was: 'null'; now: 'false'",
+  "2026-12-04 RP-176 reread (audit/reread-C20.json): reasons[C20-R1] doi:10.1007/s10664-021-09961-9 finding was: 'Of about 753,000 GitHub notebooks only 12.5% came from repositories declaring dependencies, and installing declared dependencies failed for 59.3%; ImportError and ModuleNotFoundError were among the most common execution failures, and adding packages without versions shifted failures to API-change errors, so only 4.9-15% reproduced the original results.'; now: 'Of about 753,000 GitHub notebooks only 12.5% came from repositories declaring dependencies, and installing declared dependencies failed for 59.3%; ImportError and ModuleNotFoundError were among the most common execution failures, and adding packages without versions shifted failures to API-change errors; across execution modes and output normalizations only 4.9-15% reproduced the original results.'",
+  "2026-12-04 RP-176 reread (audit/reread-C20.json): reasons[C20-R1] doi:10.1007/s10664-021-09961-9 music_domain was: 'null'; now: 'false'",
+  "2026-12-04 RP-176 reread (audit/reread-C20.json): reasons[C20-R1] doi:10.1093/gigascience/giad113 finding was: 'Of 15,817 Python notebooks from PubMed Central-linked repositories with declared dependencies, dependencies failed to install for 34.3%; of 10,388 rerun, only 1,203 ran without errors and 879 matched the original results, and ModuleNotFoundError and ImportError (mainly missing dependencies) caused 41.65% of failed executions.'; now: 'Of 15,817 Python notebooks from PubMed Central-linked repositories with declared dependencies, dependencies failed to install for 34.3%; of 10,388 rerun, only 1,203 ran without errors and 879 matched the original results, and ModuleNotFoundError and ImportError (mainly missing dependencies) ended 6,588 executions, 41.65% of the 15,817 notebooks, the most common failure.'",
+  "2026-12-04 RP-176 reread (audit/reread-C20.json): reasons[C20-R1] doi:10.1093/gigascience/giad113 counterevidence was: 'FileNotFoundError was the third most common exception, and many notebooks failed even after all declared requirements installed.'; now: 'FileNotFoundError was the second most common exception, and many notebooks failed even after all declared requirements installed.'",
+  "2026-12-04 RP-176 reread (audit/reread-C20.json): reasons[C20-R1] doi:10.1093/gigascience/giad113 limitations was: 'Notebooks from one literature domain; only the first error per notebook was recorded; no Docker images used; reasons for many install failures unknown (suspected higher-order dependencies). Full text read as Europe PMC XML'; now: 'Notebooks from one literature domain; only the first error per notebook was recorded; no Docker images used; reasons for many install failures unknown (suspected higher-order dependencies). Full text read as arXiv 2308.07333v1 (preprint of the GigaScience article); cited numbers match its abstract and Results'",
+  "2026-12-04 RP-176 reread (audit/reread-C20.json): reasons[C20-R1] doi:10.1093/gigascience/giad113 music_domain was: 'null'; now: 'false'",
+  "2026-12-04 RP-176 reread (audit/reread-C20.json): reasons[C20-R2] url:colinraffel.com/publications/ismir2014mir_eval.pdf music_domain was: 'null'; now: 'true'",
+  "2026-12-04 RP-176 reread (audit/reread-C20.json): reasons[C20-R2] doi:10.1007/978-3-030-58595-2_41 music_domain was: 'null'; now: 'false'",
+  "2026-12-04 RP-176 reread (audit/reread-C20.json): reasons[C20-R2] doi:10.5281/zenodo.3527749 locator was: 'Sec. 1 (pp. 99-100); Sec. 4.2 (pp. 101-102)'; now: 'Sec. 1 (pp. 99-100); Sec. 4.1-4.2 (pp. 101-102)'",
+  "2026-12-04 RP-176 reread (audit/reread-C20.json): reasons[C20-R3] doi:10.1145/3298689.3347058 music_domain was: 'null'; now: 'false'",
+  "2026-12-04 RP-176 reread (audit/reread-C20.json): reasons[C20-R3] arxiv:1707.05589 music_domain was: 'null'; now: 'false'",
+  "2026-12-04 RP-176 reread (audit/reread-C20.json): reasons[C20-R3] doi:10.1007/978-3-030-58595-2_41 music_domain was: 'null'; now: 'false'",
+  "2026-12-04 RP-176 reread (audit/reread-C20.json): reasons[C20-R4] url:jmlr.org/papers/v22/20-303.html music_domain was: 'null'; now: 'false'",
+  "2026-12-04 RP-176 reread (audit/reread-C20.json): reasons[C20-R4] doi:10.1145/3351095.3372873 music_domain was: 'null'; now: 'false'"
  ],
  "revised_claim_previous": "An openly documented platform with pinned artifacts, stable interfaces and traceable evidence can make the results of its deterministic offline path (seeded procedural generation, MGL compilation, export and metrics) more repeatable and auditable. Outputs that depend on a language model (remote Claude, local Qwen) are excluded from this reproducibility scope: hosted model versions cannot be pinned and LLM outputs vary across runs even at settings meant to be deterministic, so for them the platform can at most record what was sent and received. Repeatability of one pinned configuration also does not establish robustness across seeds, data, model versions or environments.",
  "counterargument_previous": "Openness and documentation are necessary but not sufficient. Model-dependent outputs (remote Claude, local Qwen) cannot be pinned by the platform, and LLM outputs vary across runs even at temperature 0 with a fixed seed (Atil et al., preprint), so the claim is limited to the deterministic offline path. Repeatability of one configuration does not imply robustness (Bouthillier et al. 2021), and providing artifacts does not ensure that they build (Collberg and Proebsting 2016, not read in full; Pimentel et al. 2021 found pinned requirement files often failed to install).",
