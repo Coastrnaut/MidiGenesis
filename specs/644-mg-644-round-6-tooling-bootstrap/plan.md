@@ -109,6 +109,16 @@ No repository file is written by a test.
 validate on the copy), `round6_migration_check` output, `owner-review.md` (owner review rendered from the simulated
 extended copy), each with command, exit code, log sha256 and revision in `evidence.md`.
 
+| Acceptance | Test | Evidence file |
+|---|---|---|
+| US1-1..US1-4 | governance.round6_migration (archive, plan, entry, index cases) | round6-migration.log, governance-docs-ctest.log |
+| US2-1..US2-5 | governance.ledger_extend_round6 | simulated-extend.log, governance-docs-ctest.log |
+| US3-1..US3-3 | governance.round6_migration (id map cases) | round6-migration.log |
+| US4-1 | `ledger.py validate`, governance./docs. suite | governance-docs-ctest.log |
+| US4-2 | governance.round6_migration, governance.round5_migration (extended copy with round6) | governance-docs-ctest.log |
+| US4-3, US4-4 | governance.round6_migration (tamper and path-rule cases) | round6-migration.log |
+| FR-012 owner review | governance.ledger_extend_round6 | owner-review.md |
+
 ## Assumptions
 
 - Round 5 plan revision c74d5ff2 (blob b052a384 equals HEAD's active plan).
