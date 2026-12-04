@@ -31,9 +31,12 @@ alone; every claim covered twice; oa.py budget within caps.
 
 **Goal**: every candidate re-opened by a different agent. **Independent test**: each candidate has a round-15 entry.
 
-- [ ] T013 [P] [US3] Verifier A: `lit/review-round15-mir.json`, `lit/review-round15-ethics.json`
-- [ ] T014 [P] [US3] Verifier B: `lit/review-round15-agents.json`, `lit/review-round15-systems.json`
-- [ ] T015 [P] [US3] Verifier C: `lit/review-round15-hci.json`, `lit/review-round15-stats.json`
+- [ ] T013 [P] [US3] Verifiers for mir and ethics: `lit/review-round15-mir.json`, `lit/review-round15-ethics.json`
+- [ ] T014 [P] [US3] Verifiers for agents and systems: `lit/review-round15-agents.json`, `lit/review-round15-systems.json`
+- [ ] T015 [P] [US3] Verifiers for hci and stats: `lit/review-round15-hci.json`, `lit/review-round15-stats.json`
+
+Lead decision 2026-12-04 (reversible): one verifier agent per field, started as soon as that field's report lands,
+instead of three verifiers after all six reports; independence is unchanged (no verifier wrote a report).
 - [ ] T016 [US3] Lead check: every candidate has a verdict; rejected candidates listed in `peer-review/objections.md` with the effect on their objection
 
 ## Phase 5: User Story 4 - answers and strength (P1)
