@@ -55,7 +55,7 @@ guarded transport may create network objects (`python -I scripts/arch_check.py`,
 
 Every complete provider choice you save in the Models panel is remembered as a **provider profile**. A profile has
 an opaque id such as `pp_1a2b3c4d5e6f7a8b` and names the provider kind, the server origin (for example
-`https://api.anthropic.com` or `http://127.0.0.1:1234`), the model and its configured capabilities. It never
+`https://api.anthropic.com` or `http://127.0.0.1:1234`), the model and its declared capabilities. It never
 contains a key, token, e-mail address or file path. The same provider and model give the same id on any computer.
 If a song refers to a profile that is not configured on this computer, MidiGenesis names the provider, server and
 model and tells you to configure it or choose another provider. That work stays offline until you do.
@@ -103,7 +103,12 @@ What happens on Connect:
    same guarded transport and network policy as every other provider request. It admits only the official origin.
    Listing models generates no tokens.
 3. The newest Opus model the key can use is chosen by the provider's own model line, lifecycle, release date and list
-   order. No model id is built in.
+   order. No model id is built in. **Pinned model:** if you pin a model id in AI settings (*Pinned Claude model id*,
+   stored as `providers/claude/pinnedModel`; empty by default), Connect uses exactly that model when the key lists it
+   and it is not retired, whatever its line, and skips the newest-Opus choice. If the key cannot use the pinned model,
+   Connect stops with *pinned model unavailable*: nothing is stored and no other model is chosen. The connect check
+   tool takes the same pin as `real_validation connect --pin-model <id>` and records `pinned_model` and
+   `model_id_used`.
 4. The key is stored in Windows Credential Manager (`MidiGenesis/claude-api-key`) and nowhere else.
 5. Your consent is recorded for the official destination and that model. You can revoke it later.
 6. The provider settings switch to Claude with that model. The network allowlist gains `api.anthropic.com`, and
@@ -126,6 +131,7 @@ Errors are typed, and none of them repeats the key:
 | no Opus | No Opus model is available. The dialog offers the best available model, and you must accept it with a second button. |
 | store failed | Credential Manager or the settings could not be written. Everything was rolled back. |
 | cancelled | You stopped the check. Nothing was stored. |
+| pinned model unavailable | The pinned model is not listed for the key, or retired. Nothing was stored; pin another model or clear the pin. |
 
 Other features reuse the flow through `mg::gui::ConnectClaudeDialog::forStudio()` or, without a window, through the
 Qt-free `mg::ai::ClaudeConnector` with the service ports `mg::qt::HttpClaudeModelsPort` and
@@ -141,6 +147,14 @@ MidiGenesis derives each value in this order:
    `capabilities`, or the context length the local server reports)
 2. a documented table of Claude model families, cited in `docs/lab/engineering/rounds/round4/research/mg-588-automatic-provider-parameters.md`
 3. a conservative default
+
+**Declared, not probed.** Capability checks (tool use, structured output, system prompt, output limit) use the
+*declared* capabilities: what the adapter states for the provider kind and settings, the Claude model list and the
+documented model table, or the local server's flags. MidiGenesis sends no probe request to test them. A request the
+declared capabilities do not cover is refused before sending ("this provider does not declare tool use support"); a
+model that does not honour a declared capability fails on its first real request with a typed failure. The Models
+panel and Provider studio label them *Declared capabilities*; the key `capabilities` in session audits and provider
+profiles keeps its name and means declared capabilities.
 
 | Parameter | Claude default | Local default |
 |---|---|---|
@@ -300,19 +314,27 @@ never contains keys or prompt text:
 | 404 model or endpoint missing | `not_found` | no |
 | 400 / 413 bad request | `invalid_request` | no |
 | 400 "You have reached your specified ... API usage limits", 402, spend-cap 429 | `spend_limit` | never |
-| 429 rate limit (also ramp limit) | `rate_limited` | yes, honouring `retry-after` |
-| 500/502/503 | `server_error` | yes, unless `x-should-retry: false` |
-| 504 / timeout | `timeout` | yes |
-| 529 / `overloaded_error` | `overloaded` | yes |
+| 429 rate limit (also ramp limit) | `rate_limited` | yes, honouring `retry-after` (the only automatic resend) |
+| 500/502/503 | `server_error` | never: the outcome is uncertain; held for your decision |
+| 408 / 504 / client timeout / dropped connection | `timeout`, `network` | never: the outcome is uncertain; held for your decision |
+| 529 / `overloaded_error` | `overloaded` | never: you choose to wait and retry, continue offline or switch |
 | model declined | `refusal` | no |
 | answer not JSON, truncated or wrong shape | `malformed_response` | no |
 | request too long, or answer cut off because the context window filled | `context_exhausted` | no: shorten the request or score context |
 
-Retries happen in the single budget loop described above, so each one is budget-checked and shown
-in the ledger. The default policy retries only rate limits (MG-176). `resilientRetryPolicy()` also
-retries overload, server errors, timeouts and dropped connections: at most 2 retries, waiting the
-provider's `retry-after` when given, otherwise `min(8 s, 0.5 s x 2^n)` reduced by up to 20 percent
-deterministic jitter. Cancelling stops at once.
+**Automatic resend rule.** MidiGenesis resends a request by itself only after a rate limit (HTTP 429 that is not a
+spend limit), which the API refuses before processing. A request whose outcome is uncertain is never resent
+automatically: a server error (500/502/503) may arrive after the request body was processed and charged, and the same
+holds for timeouts (408, 504, client timeouts), connections dropped after sending and streams that ended early. Such a
+request is held: it is recorded as *outcome unknown* and listed for your decision, and it is sent again only when you
+choose retry and confirm the possible duplicate charge (MG-341/MG-372). Overload (529) pauses for your choice. The one
+other automatic repeat is a host name that could not be looked up: nothing left this computer, so nothing is resent.
+
+Rate-limit retries happen in the single budget loop described above, so each one is budget-checked and shown in the
+ledger. The default policy is `rateLimitOnlyPolicy` (MG-176). `resilientRetryPolicy()` also retries rate limits only,
+with backoff: at most 2 retries, waiting the provider's `retry-after` when given, otherwise `min(8 s, 0.5 s x 2^n)`
+reduced by up to 20 percent deterministic jitter. A policy that lists any other kind is refused before sending
+(`retry.invalid_policy`). Cancelling stops at once.
 
 **No silent remote fallback.** A fallback may only be the offline engine or a local provider. A remote
 provider is refused as a fallback before anything is sent; a cancelled request is never "rescued";
@@ -543,7 +565,8 @@ by replaying the answers that were recorded, never by re-sending the requests. E
 carries this statement.
 
 **What is audited.** A `RecordingProvider` (`midigenesis/ai/audit.h`) placed around the provider chain
-writes one record per exchange: provider and model, whether it was a mock, a SHA-256 of the request
+writes one record per exchange: provider and model (the id the provider reports it served; when that differs from the
+requested or pinned id, the requested id is kept beside it as `requested_model`), whether it was a mock, a SHA-256 of the request
 schema (tool definitions and output schema), the tool names, SHA-256 of the request and of the
 response, stop reason, token usage (including reasoning tokens when reported), the failure code, and
 the provider's request id with secrets removed. Without a transcript the audit contains no prompt or

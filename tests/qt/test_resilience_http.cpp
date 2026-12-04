@@ -164,7 +164,8 @@ void TestResilienceHttp::resilientRetryEndToEnd() {
     fast.maxDelayMs = 4;
     {
         MockHttpServer srv;
-        srv.script = {{529, "X", claudeError("overloaded_error", "overloaded"), {}}, {503, "X", "unavailable", {}}, {200, "OK", kClaudeOk, {}}};
+        srv.script = {{429, "X", claudeError("rate_limit_error", "slow down"), {}}, {429, "X", claudeError("rate_limit_error", "slow down"), {}},
+                      {200, "OK", kClaudeOk, {}}};
         ClaudeMessagesProvider p(claudeFor(srv));
         BudgetedProvider b(p, {}, {});
         b.setRetryPolicy(fast);
@@ -173,14 +174,15 @@ void TestResilienceHttp::resilientRetryEndToEnd() {
         QCOMPARE(srv.requests.size(), 3);
         QCOMPARE(b.ledger().totals().attempts, 3);
     }
-    {
+    // Owner rule: 5xx answers and overload are never resent automatically; exactly one request reaches the server.
+    for (int status : {500, 502, 503, 529}) {
         MockHttpServer srv;
-        srv.script = {{500, "X", R"({"error":{"message":"crash"}})", {}}, {200, "OK", kLocalOk, {}}};
+        srv.script = {{status, "X", R"({"error":{"message":"crash"}})", {}}, {200, "OK", kLocalOk, {}}};
         OpenAiCompatibleProvider p(localFor(srv));
         BudgetedProvider b(p, {}, {});
         b.setRetryPolicy(fast);
-        QVERIFY(b.send(req()).ok);
-        QCOMPARE(srv.requests.size(), 2);
+        QVERIFY(!b.send(req()).ok);
+        QCOMPARE(srv.requests.size(), 1);
     }
 }
 

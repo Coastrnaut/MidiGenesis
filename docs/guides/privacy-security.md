@@ -29,6 +29,10 @@ longer offline-only until you dig out a setting. The safeguards that stay:
 - **No automatic provider switch.** The studio never moves your work from one provider to another on its own (remote
   or local); only you switch, with the new provider's consent.
 - **No automatic resend of uncertain requests.** A request whose outcome is unknown is never sent again by itself.
+  Automatic resend happens only after a rate limit (HTTP 429 that is not a spend limit), which the provider refuses
+  before processing. Server errors (500/502/503), timeouts (408, 504, client timeouts), connections dropped after
+  sending and streams that ended early may already have been processed and charged: the request is held as *outcome
+  unknown* and is sent again only when you choose retry and confirm the possible duplicate charge.
 
 The rule is one Qt-free object (`mg::ai::OnlineOfferPolicy`). It is checked by `core.online_offer` and, on the built
 studio, by `python -I scripts/offline_probe.py pre-acceptance --studio <midigenesis_studio.exe>`, which launches the
@@ -156,6 +160,7 @@ the lists in `include/midigenesis/ai/audit.h` and `tests/tools/real_validation.h
 | List | Fields | Stored |
 |---|---|---|
 | `kAuditRecordFields` | `seq`, `provider`, `provider_kind`, `mock`, `model`, `schema_hash`, `request_hash`, `response_hash`, `tools`, `stop_reason`, `stop_reason_raw`, `latency_ms`, `failure_code`, `failure_kind`, `failure_status`, `request_id`, `usage` | Every session audit record, by default. Hashes are SHA-256 fingerprints; `tools` holds tool names only; `request_id` is secret-redacted; `latency_ms` is the measured time of the provider call and is left out for older (format 1) audits, where it is unknown. |
+| `kAuditRecordOptionalFields` | `requested_model` | Session audit record, only when the provider served a different model id than the one requested or pinned: the requested id, kept beside the served `model`. |
 | `kAuditTranscriptFields` | `request`, `response_text`, `tool_calls`, `stop_reason`, `usage`, `redaction_altered` | Only with transcripts switched on, inside a `transcript` object of the record: the redacted request and answer text, tool calls with their arguments, and whether redaction changed the answer. |
 | `kWireDispatchFields` | `event`, `id`, `target`, `provider`, `model`, `max_tokens`, `input_upper_estimate`, `tools_offered`, `turns`, `system_chars`, `worst_usd`, `utc` | Developer wire log of the real-provider validation tool, one line before each call. Counts only, no text. |
 | `kWireResultFields` | `event`, `id`, `target`, `ok`, `request_id`, `response_model`, `stop_reason`, `usage_reported`, `input_tokens`, `output_tokens`, `cache_creation_tokens`, `cache_read_tokens`, `reasoning_tokens`, `tool_calls`, `wall_ms`, `charged_usd`, `utc` | Wire log, one line after each call. `wall_ms` is the measured time of the call. |

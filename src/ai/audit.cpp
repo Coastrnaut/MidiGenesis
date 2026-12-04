@@ -97,6 +97,7 @@ Json auditToJson(const SessionAudit& a) {
                                               {"usage", usageJson(t.usage)},
                                               {"redaction_altered", Json(t.redactionAltered)}});
         }
+        if (!r.requestedModel.empty()) o["requested_model"] = Json(r.requestedModel);
         records.push_back(Json(o));
     }
     return Json(JsonObject{{"version", Json(a.version)},
@@ -143,6 +144,7 @@ Result<SessionAudit> auditFromJson(const Json& j) {
         r.providerKind = v["provider_kind"].asString();
         r.mock = v["mock"].asBool();
         r.model = v["model"].asString();
+        if (v["requested_model"].isString()) r.requestedModel = v["requested_model"].asString();
         r.schemaHash = v["schema_hash"].asString();
         r.requestHash = v["request_hash"].asString();
         r.responseHash = v["response_hash"].asString();
@@ -198,6 +200,7 @@ StructuredResponse RecordingProvider::send(const StructuredRequest& req) {
     rec.providerKind = providerKindName(inner_.capabilities().kind);
     rec.mock = inner_.isMock() || r.isMock;
     rec.model = r.model.empty() ? req.model : r.model;
+    if (!r.model.empty() && !req.model.empty() && r.model != req.model) rec.requestedModel = req.model;  // served != requested
     rec.schemaHash = requestSchemaHash(req);
     rec.requestHash = requestHash(req);
     for (const auto& t : req.tools) rec.tools.push_back(t.name);
