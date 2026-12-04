@@ -1,0 +1,16 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-1/build/windows-msvc
+    Start 801: governance.r6_premerge_freshness
+1/3 Test #801: governance.r6_premerge_freshness ...   Passed   24.93 sec
+    Start 545: test_professional_mode
+2/3 Test #545: test_professional_mode .............   Passed   27.13 sec
+    Start 597: test_studio_pages
+3/3 Test #597: test_studio_pages ..................***Failed   11.24 sec
+
+
+67% tests passed, 1 tests failed out of 3
+
+Total Test time (real) =  63.57 sec
+
+The following tests FAILED:
+	597 - test_studio_pages (Failed)
+Errors while running CTest

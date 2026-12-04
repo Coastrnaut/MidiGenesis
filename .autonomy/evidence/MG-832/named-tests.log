@@ -1,0 +1,11 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-1/build/windows-msvc
+    Start 620: gui.r6_composer_cancel_stops_request
+1/3 Test #620: gui.r6_composer_cancel_stops_request ...   Passed    0.50 sec
+    Start  59: core.r6_cancel_is_per_request
+    Start  60: core.r6_role_late_answer_kept
+2/3 Test  #59: core.r6_cancel_is_per_request ..........   Passed    0.42 sec
+3/3 Test  #60: core.r6_role_late_answer_kept ..........   Passed    0.04 sec
+
+100% tests passed out of 3
+
+Total Test time (real) =   1.09 sec

@@ -1,0 +1,24 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-1/build/windows-msvc
+    Start  55: core.r6_cancel_is_per_request
+    Start  56: core.r6_role_late_answer_kept
+1/3 Test  #56: core.r6_role_late_answer_kept ..........***Failed  Required regular expression not found. Regex=[r6_role_late_answer_kept_check: OK
+]  0.11 sec
+r6_role_late_answer_kept_check: FAIL ans.ok (line 140)
+
+2/3 Test  #55: core.r6_cancel_is_per_request ..........***Failed  Required regular expression not found. Regex=[r6_cancel_is_per_request_check: OK
+] 10.20 sec
+r6_cancel_is_per_request_check: FAIL second.ok (line 61)
+
+    Start 614: gui.r6_composer_cancel_stops_request
+3/3 Test #614: gui.r6_composer_cancel_stops_request ...***Failed   60.52 sec
+
+
+0% tests passed, 3 tests failed out of 3
+
+Total Test time (real) =  71.01 sec
+
+The following tests FAILED:
+	 55 - core.r6_cancel_is_per_request (Failed)
+	 56 - core.r6_role_late_answer_kept (Failed)
+	614 - gui.r6_composer_cancel_stops_request (Failed)
+Errors while running CTest
