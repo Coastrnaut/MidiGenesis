@@ -19,12 +19,12 @@ lines = []
 ok = True
 
 
-def run(args, expect, stdin=None):
+def run(args, expect, stdin=None, summary=None):
     global ok
     p = subprocess.run([exe] + args, input=stdin, capture_output=True, text=True)
     shown = " ".join(a if " " not in a else '"%s"' % a for a in ["midigenesis_ws"] + args)
     lines.append("$ " + shown)
-    lines.append(p.stdout.rstrip())
+    lines.append(summary(p.stdout) if summary and p.returncode == 0 else p.stdout.rstrip())
     if p.stderr.strip():
         lines.append("[stderr] " + p.stderr.strip())
     lines.append("[exit %d, expected %d]" % (p.returncode, expect))
@@ -35,15 +35,19 @@ def run(args, expect, stdin=None):
 
 
 def command(ws, req):
-    p = run(["command", str(ws), "--request", "-"], 0, json.dumps(req))
+    def brief(out):  # full snapshots are large: keep the command, the outcome and the token only
+        r = json.loads(out).get("result", {})
+        tok = r.get("token") if isinstance(r.get("token"), str) else "-"
+        return "[%s] ok, token %s" % (req["command"], tok)
+    p = run(["command", str(ws), "--request", "-"], 0, json.dumps(req), brief)
     return json.loads(p.stdout)["result"]
 
 
 def edit(ws, branch, bar_index, delta, reason):
     snap = command(ws, {"schema": "mg.workspace.command/1", "command": "snapshot.read", "params": {"branch": branch}})
     score = snap["score"]
-    note = score["tracks"][0]["notes"][bar_index]
-    note["pitch"] = note["pitch"] + delta
+    note = score["tracks"][0]["notes"][bar_index]  # [id, start, duration, pitch, velocity, ...]
+    note[3] = note[3] + delta
     return command(ws, {"schema": "mg.workspace.command/1", "command": "change.commit",
                         "params": {"branch": branch, "base": snap["token"], "kind": "manual_edit", "reason": reason, "score": score}})
 
@@ -71,7 +75,8 @@ pv3 = run(["merge", str(ws), "--from", "idea3", "--into", "main", "--json"], 0)
 run(["merge", str(ws), "--from", "idea3", "--into", "main", "--base", json.loads(pv3.stdout)["target"]["token"], "--apply", "--json"], 7)
 run(["history", str(ws), "--limit", "6"], 0)
 
-text = "\n".join(lines).replace(str(work), "<work>") + "\n"
+fixtures = pathlib.Path(mgl).parent
+text = "\n".join(lines).replace(str(work), "<work>").replace(fixtures.as_posix(), "<fixtures>").replace(str(fixtures), "<fixtures>") + "\n"
 pathlib.Path(out).write_text(text, encoding="utf-8")
 print("cli_transcript: %s" % ("OK" if ok else "FAILED"))
 sys.exit(0 if ok else 1)
