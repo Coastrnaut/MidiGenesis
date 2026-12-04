@@ -200,6 +200,11 @@ or candidate version as second parent, a merge or promote decision) is the one t
 4 malformed or oversized request (over 1 MiB), 5 validation problems, 6 export failure, 7 refused (in use, stale,
 locked, read-only, busy, no change, existing target, target inside the workspace, create on a non-empty directory).
 
+Every command accepts only the options in its usage line. An unknown or misspelled option (`--brach`) and an option
+that needs a value but has none (`--title` at the end, or followed by another option) stop with exit 2 before anything
+is opened or written; the message names the option and, for a near match, the one you probably meant
+(`unknown option --brach for export (did you mean --branch?)`). The legacy `midigenesis` command line follows the same rule.
+
 The `studio` command family (`midigenesis_ws studio ...`, MG-662) uses the same numbers and adds 1 (internal error),
 8 (consent required), 9 (budget) and 10 (provider failure); one table for all command lines is in
 [the studio command line guide](../cli/studio-cli.md).
