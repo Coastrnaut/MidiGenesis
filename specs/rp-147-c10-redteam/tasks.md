@@ -62,7 +62,7 @@ MVP = US1 (blind case with verified evidence); then US2 audit; then US3 and vali
 
 ## Phase 7: Convergence
 
-- [X] T013 Cross-reference the search-source deviation (OpenAlex 429; preregistered queries run on Crossref rows 20 + DataCite arXiv; identity via OpenAlex singleton DOI lookups) for T002/T003 in research.md and the search_deviation field of docs/lab/paper/lit/redteam-C10.json per plan: sources (partial)
+- [X] T013 Cross-reference the search-source deviation (OpenAlex 429; preregistered queries run on Crossref rows 20 + DataCite arXiv; identity via OpenAlex singleton DOI lookups) for T002/T003 in research.md and the search_deviation field of docs/lab/paper/lit/redteam-C10.json per plan: sources (partial) (OpenAlex rerun 2026-12-04: all preregistered queries rerun unchanged, logged in openalex-rerun-2026-12-04.jsonl in this spec folder; low overlap with the Crossref set, new hits not stance-coded, base rates and verdicts unchanged; see redteam JSON)
 
 ## Phase 8: Convergence
 

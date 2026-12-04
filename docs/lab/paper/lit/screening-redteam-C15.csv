@@ -201,7 +201,7 @@ zeng2021-automatic-10.3390_electronics10202469,Automatic Melody Harmonization vi
 onicas2026-chord-10.7490_f1000research.1120690.1,CHORD: A browser-based tool for transparent and standardized assessment of multisite harmonization in neuroimaging,2026,R1,irrelevant,exclude,off-topic for this reason
 woo2017-music-10.33639_ptc.2017..23.005,Music Recognition of the Human Brain through Note Melody and Chord Harmony - Based on the Results of Event-Related Potentials (ERP) Experiments -,2017,R1,irrelevant,exclude,off-topic for this reason
 thomas2009-aesthetic-10.3389_conf.neuro.09.2009.02.025,Aesthetic evaluation of chord progressions in piano music,2009,R1,irrelevant,exclude,off-topic for this reason
-parncutt2021-the-10.1177_10298649211062934,The missing fundamentals of harmonic theory: Chord roots and their ambiguity in arrangements of jazz standards,2021,R1,opposes,exclude,no open-access full text reachable (OpenAlex down; publisher copy not open)
+parncutt2021-the-10.1177_10298649211062934,The missing fundamentals of harmonic theory: Chord roots and their ambiguity in arrangements of jazz standards,2021,R1,opposes,exclude,no open-access full text reachable (openalex verified 2026-12-04: W4200035960; oa_status closed; publisher copy not open)
 anon2017-4-10.12987_9780300128239-006,4 Chord Type and Harmonic Palette,2017,R1,irrelevant,exclude,off-topic for this reason
 stephenson2002-chord-10.12987_yale_9780300092394.003.0005,Chord Type and Harmonic Palette,2002,R1,irrelevant,exclude,off-topic for this reason
 anon2006-the-10.1017_cbo9780511570599.006,The Argument from Ambiguity,2006,R1,irrelevant,exclude,off-topic for this reason
@@ -213,7 +213,7 @@ milakis2012-harmonic-10.1007_s12220-012-9322-4,Harmonic Analysis on Chord Arc Do
 merlini2026-architectural-10.26434_chemrxiv.15004677_v1,Architectural Disagreement as a Detector of Representation Ambiguity in Molecular Property Prediction,2026,R1,irrelevant,exclude,off-topic for this reason
 hsiao2019-ambiguity-10.2139_ssrn.3880731,"Ambiguity, Investor Disagreement, and Expected Stock Returns",2019,R1,irrelevant,exclude,off-topic for this reason
 anon2024-4-10.51644_9781771126366-007,§4. The Harmonic Scheme of Chord-types,2024,R1,irrelevant,exclude,off-topic for this reason
-koops2018-automatic-10.1007_s00521-018-3703-y,Automatic chord label personalization through deep learning of shared harmonic interval profiles,2018,R1,opposes,exclude,no open-access full text reachable (OpenAlex down; publisher copy not open)
+koops2018-automatic-10.1007_s00521-018-3703-y,Automatic chord label personalization through deep learning of shared harmonic interval profiles,2018,R1,opposes,exclude,openalex verified 2026-12-04: W2890600644; OpenAlex lists a hybrid open-access publisher copy not read in this pass; the row stays excluded pending a full-text check
 goh2013-estimating-10.1016_j.acha.2012.04.004,"Estimating maxima of generalized cross ambiguity functions, and uncertainty principles",2013,R1,irrelevant,exclude,off-topic for this reason
 lefortnd-label-10.70675_6de072beza1acz41ffzbcbdzb4103d751759,Label ambiguity in crowdsourcing for classification and expert feedback,,R1,irrelevant,exclude,off-topic for this reason
 anon2025-x-10.54499_2024.02597.bd,,2025,R2,irrelevant,exclude,off-topic for this reason
@@ -265,9 +265,9 @@ cameron2020-what-10.1007_978-3-030-42109-0_1,What Is Plagiarism and What Is Musi
 bown2026-training-10.1525_9780520438972-008,Training Data Attribution in Music AI: Analyzing Strategies and Their Discourses of Value,2026,R2,irrelevant,exclude,off-topic for this reason
 anthony2026-forensic-10.5281_zenodo.19698993,Forensic Audit and Cryptographic Lineage Analysis: The Expropriation of Sovereign Infrastructure and Memetic Assets,2026,R2,irrelevant,exclude,off-topic for this reason
 anthony2026-forensic-10.5281_zenodo.19698994,Forensic Audit and Cryptographic Lineage Analysis: The Expropriation of Sovereign Infrastructure and Memetic Assets,2026,R2,irrelevant,exclude,off-topic for this reason
-tomasevic2023-exploring-10.4324_9781003457541-9,Exploring annotations for musical pattern discovery gathered with digital annotation tools,2023,R2,opposes,exclude,no open-access full text reachable (OpenAlex down; publisher copy not open)
+tomasevic2023-exploring-10.4324_9781003457541-9,Exploring annotations for musical pattern discovery gathered with digital annotation tools,2023,R2,opposes,exclude,no open-access full text reachable (openalex verified 2026-12-04: W4386350141; oa_status closed; publisher copy not open)
 xue2026-scene-10.1117_12.3106881,Scene evaluation of English teaching video images based on active-learning annotation algorithm,2026,R2,irrelevant,exclude,off-topic for this reason
-tomasevic2021-exploring-10.1080_17459737.2021.1943026,Exploring annotations for musical pattern discovery gathered with digital annotation tools,2021,R2,opposes,exclude,no open-access full text reachable (OpenAlex down; publisher copy not open)
+tomasevic2021-exploring-10.1080_17459737.2021.1943026,Exploring annotations for musical pattern discovery gathered with digital annotation tools,2021,R2,opposes,exclude,openalex verified 2026-12-04: W3187543148; OpenAlex lists a hybrid open-access publisher copy not read in this pass; the row stays excluded pending a full-text check
 lartillot2002-generalized-10.1007_3-540-36182-0_39,Generalized Musical Pattern Discovery by Analogy from Local Viewpoints,2002,R2,supports,exclude,"supports the reason; counted for base rate, not needed for opposing case"
 zheng2009-a-10.1109_fskd.2009.369,A Novel Graph-Based Image Annotation Refinement Algorithm,2009,R2,irrelevant,exclude,off-topic for this reason
 li2021-automatic-10.1016_j.patrec.2021.09.011,Automatic Annotation Algorithm of Medical Radiological Images using Convolutional Neural Network,2021,R2,irrelevant,exclude,off-topic for this reason
@@ -308,7 +308,7 @@ mark2026-holtztau-10.5281_zenodo.20534827,"HoLTZtau v19 Unifier of known science
 l2026-the-10.5281_zenodo.19079026,"The Fractal Correction Engine: A Complete Knowledge Base Across 92 Publications Spanning Classical Mechanics, Quantum Physics, Cosmology, and Pure Mathematics",2026,R2,irrelevant,exclude,off-topic for this reason
 l2026-the-10.5281_zenodo.21348349,"The Fractal Correction Engine: A Complete Knowledge Base Across 92 Publications Spanning Classical Mechanics, Quantum Physics, Cosmology, and Pure Mathematics",2026,R2,irrelevant,exclude,off-topic for this reason
 dashawn2025-algo-10.5281_zenodo.16331466,ALGO,2025,R2,irrelevant,exclude,off-topic for this reason
-margulis2016-repetition-10.1525_mp.2016.33.4.509,Repetition Enhances the Musicality of Randomly Generated Tone Sequences,2016,R2,mixed,exclude,no open-access full text reachable (OpenAlex down; publisher copy not open)
+margulis2016-repetition-10.1525_mp.2016.33.4.509,Repetition Enhances the Musicality of Randomly Generated Tone Sequences,2016,R2,mixed,exclude,no open-access full text reachable (openalex verified 2026-12-04: W2318453269; oa_status closed; publisher copy not open)
 mcgrath2017-repetition-10.4324_9781315607566-3,Repetition in music and literature,2017,R2,irrelevant,exclude,off-topic for this reason
 anon2021-track-10.5040_9781350932401,Track 43 Music with AB form of repetition and contrast.,2021,R2,irrelevant,exclude,off-topic for this reason
 anon2013-music-10.5040_9781472548092.ch-001,"Music, difference and repetition",2013,R2,irrelevant,exclude,off-topic for this reason
@@ -601,7 +601,7 @@ kirchberger2024-dynamic-10.32920_25413304.v1,Dynamic Range Across Music Genres a
 kirchberger2024-dynamic-10.32920_25413304,Dynamic Range Across Music Genres and the Perception of Dynamic Compression in Hearing-Impaired Listeners,2024,R3,irrelevant,exclude,off-topic for this reason
 vanderbeke2026-music-10.1163_9789004758155-017,Music and Language – an Evolutionary Approach to Multimediality,2026,R3,irrelevant,exclude,off-topic for this reason
 howard2002-listeners-10.1525_mp.2002.20.1.35,Listeners' Perception of English Cathedral Girl and Boy Choristers,2002,R3,irrelevant,exclude,off-topic for this reason
-duane2016-repetition-10.1525_mp.2016.34.2.152,Repetition and Prominence,2016,R3,mixed,exclude,no open-access full text reachable (OpenAlex down; publisher copy not open)
+duane2016-repetition-10.1525_mp.2016.34.2.152,Repetition and Prominence,2016,R3,mixed,exclude,no open-access full text reachable (openalex verified 2026-12-04: W2564796128; oa_status closed; publisher copy not open)
 anon2026-preliminary-10.1163_9789004758155-001,Preliminary Material,2026,R3,irrelevant,exclude,off-topic for this reason
 adil2025-neurodivergent-10.5281_zenodo.18149881,Neurodivergent Mental Health Through Oscillatory Information Exchange,2025,R3,irrelevant,exclude,off-topic for this reason
 adil2025-neurodivergent-10.5281_zenodo.18149880,Neurodivergent Mental Health Through Oscillatory Information Exchange,2025,R3,irrelevant,exclude,off-topic for this reason
@@ -652,7 +652,7 @@ zhou2026-big-10.4108_ew.13839,Big Data-Driven Short-Term Load Forecasting in Sma
 yang2023-research-10.1504_ijnvo.2023.133873,Research on long- and short-term music preference recommendation method integrating music emotional attention,2023,R3,irrelevant,exclude,off-topic for this reason
 anon2017-supplemental-10.1037_pmu0000197.supp,Supplemental Material for Interrater Agreement in Memory for Melody as a Measure of Listeners’ Similarity in Music Perception,2017,R3,mixed,exclude,mixed or indirect bearing; weaker than or duplicative of included works
 popescu2020-western-10.31234_osf.io_q9f7e,"Western listeners detect boundary hierarchy in Indian music: a segmentation study (Popescu et al. 2020, Scientific Reports)",2020,R3,supports,exclude,"supports the reason; counted for base rate, not needed for opposing case"
-herff2017-interrater-10.1037_pmu0000197,Interrater agreement in memory for melody as a measure of listeners’ similarity in music perception.,2017,R3,mixed,exclude,no open-access full text reachable (OpenAlex down; publisher copy not open)
+herff2017-interrater-10.1037_pmu0000197,Interrater agreement in memory for melody as a measure of listeners’ similarity in music perception.,2017,R3,mixed,exclude,no open-access full text reachable (openalex verified 2026-12-04: W2773809556; oa_status closed; publisher copy not open)
 popescu2021-boundary,Western listeners detect boundary hierarchy in Indian music: a segmentation study,2021,R3,supports,include,
 becker2004-deep-10.2979_1493.0,Deep Listeners,2004,R3,irrelevant,exclude,off-topic for this reason
 budenbender2016-longterm-10.1177_0305735616671408,"Long-term representations of melodies in Western listeners: Influences of familiarity, musical expertise, tempo and structure",2016,R3,irrelevant,exclude,off-topic for this reason
@@ -747,7 +747,7 @@ dean2026-the-10.5281_zenodo.18448834,"The Nexus of Reality: A Synthesis of Compu
 dean2026-the-10.5281_zenodo.19211658,"The Nexus Recursive Harmonic Framework: A Meta-Computational Ontology of Spacetime, Biology, and Cryptographic Geometry",2026,R4,irrelevant,exclude,off-topic for this reason
 murakami2026-magnet-10.5281_zenodo.20438002,Magnet that absorbs back electromotive force (MABEF). Magnetic Energy Absorption Chip (MEAC),2026,R4,irrelevant,exclude,off-topic for this reason
 li2005-separation-10.21236_ad1001211,Separation of Singing Voice from Music Accompaniment for Monaural Recordings,2005,R4,irrelevant,exclude,off-topic for this reason
-cambouropoulos2008-voice-10.1525_mp.2008.26.1.75,Voice And Stream: Perceptual And Computational Modeling Of Voice Separation,2008,R4,mixed,exclude,no open-access full text reachable (OpenAlex down; publisher copy not open)
+cambouropoulos2008-voice-10.1525_mp.2008.26.1.75,Voice And Stream: Perceptual And Computational Modeling Of Voice Separation,2008,R4,mixed,exclude,no open-access full text reachable (openalex verified 2026-12-04: W2169574914; oa_status closed; publisher copy not open)
 li2020-separation-10.4236_9781649972737,Separation of Singing Voice from Music Using Extended Robust Principle Component Analysis and Deep Learning,2020,R4,irrelevant,exclude,off-topic for this reason
 weyde2015-chord-10.1007_978-3-319-25931-4_6,Chord- and Note-Based Approaches to Voice Separation,2015,R4,mixed,exclude,mixed or indirect bearing; weaker than or duplicative of included works
 krivanek2026-voice-10.1109_radioelektronika71189.2026.11726685,Voice and Music Separation Tool for Speech Transcription Purposes,2026,R4,irrelevant,exclude,off-topic for this reason
@@ -923,10 +923,10 @@ leaver2011-suggestions-10.1353_bach.2011.a820294,"Suggestions for Future Researc
 stauffer2024-choralebased-10.1093_oso_9780195108026.003.0006,Chorale-Based Works,2024,R4,irrelevant,exclude,off-topic for this reason
 grace1921-the-10.2307_908225,The Organ Works of Bach. The Eighteen Chorale Preludes (Continued),1921,R4,irrelevant,exclude,off-topic for this reason
 anon2012-supplemental-10.1037_a0030858.supp,Supplemental Material for The High-Voice Superiority Effect in Polyphonic Music Is Influenced by Experience: A Comparison of Musicians Who Play Soprano-Range Compared With Bass-Range Instruments,2012,R4,mixed,exclude,mixed or indirect bearing; weaker than or duplicative of included works
-trainor2014-explaining-10.1016_j.heares.2013.07.014,Explaining the high voice superiority effect in polyphonic music: Evidence from cortical evoked potentials and peripheral auditory models,2014,R4,mixed,exclude,no open-access full text reachable (OpenAlex down; publisher copy not open)
+trainor2014-explaining-10.1016_j.heares.2013.07.014,Explaining the high voice superiority effect in polyphonic music: Evidence from cortical evoked potentials and peripheral auditory models,2014,R4,mixed,exclude,no open-access full text reachable (openalex verified 2026-12-04: W2158920595; openalex year 2013 vs recorded 2014 (record kept); oa_status closed; publisher copy not open)
 marie2014-early-10.1016_j.neuropsychologia.2014.02.023,Early development of polyphonic sound encoding and the high voice superiority effect,2014,R4,mixed,exclude,mixed or indirect bearing; weaker than or duplicative of included works
-marie2012-the-10.1037_a0030858,The high-voice superiority effect in polyphonic music is influenced by experience: A comparison of musicians who play soprano-range compared with bass-range instruments.,2012,R4,mixed,exclude,no open-access full text reachable (OpenAlex down; publisher copy not open)
-huron1989-voice-10.2307_40285438,Voice Denumerability in Polyphonic Music of Homogeneous Timbres,1989,R4,opposes,exclude,no open-access full text reachable (OpenAlex down; publisher copy not open)
+marie2012-the-10.1037_a0030858,The high-voice superiority effect in polyphonic music is influenced by experience: A comparison of musicians who play soprano-range compared with bass-range instruments.,2012,R4,mixed,exclude,no open-access full text reachable (openalex verified 2026-12-04: W2127549809; oa_status closed; publisher copy not open)
+huron1989-voice-10.2307_40285438,Voice Denumerability in Polyphonic Music of Homogeneous Timbres,1989,R4,opposes,exclude,no open-access full text reachable (openalex verified 2026-12-04: W1966364906; oa_status closed; publisher copy not open)
 rao2009-singing-10.21437_interspeech.2009-330,Singing voice detection in polyphonic music using predominant pitch,2009,R4,irrelevant,exclude,off-topic for this reason
 anon2022-about-10.25791_musicology.2.2022.1234,About voice leading in polyphonic music Ars nova,2022,R4,irrelevant,exclude,off-topic for this reason
 ishida2024-different-10.1177_03057356241271027,Different voice part perceptions in polyphonic and homophonic musical textures,2024,R4,mixed,exclude,mixed or indirect bearing; weaker than or duplicative of included works
