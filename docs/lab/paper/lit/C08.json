@@ -833,6 +833,32 @@
      "revision": 3,
      "review_status": "awaiting re-review",
      "verified_by": "RP-145 reconcile 2026-12-03: identity Crossref (SoftwareX, Gao) and OpenAlex W7224076700; manuscript sha256 recomputed; Sec 3.2 read (red team listed it as a lead only)"
+    },
+    {
+     "work_key": "gere2025-notationerrors",
+     "title": "Detecting Notational Errors in Digital Music Scores",
+     "authors": "Léo Géré; Nicolas Audebert; Florent Jacquemard",
+     "year": 2025,
+     "venue": "arXiv preprint 2510.02746 (cs.MM), Oct 2025",
+     "doi": "10.48550/arxiv.2510.02746",
+     "arxiv": "2510.02746",
+     "openalex": "W4416369344",
+     "url": "https://arxiv.org/pdf/2510.02746",
+     "version": "preprint",
+     "access": "full_text",
+     "locator": "Abstract; Sec 1 and Fig. 1 (one erroneous MusicXML file rendered by MuseScore 4.5.2, Dorico 6.0.22, Verovio 4.2.0); Sec 2.1.2 (redundant duration fields; MuseScore up to 4.4 exports 480 divisions); Sec 4.2 and Table 2; Sec 5",
+     "method": "Two-step check of the 235 ASAP MusicXML piano scores parsed with Partitura: consistency of notated type against timeline duration, then a token state machine for contextual notation rules (measure overflow, same-voice overlap, duplicate chord notes).",
+     "finding": "65 of 235 scores (28%) had type/duration inconsistencies in 692 of 36,496 bars (1.9%), mostly rounding from ill-chosen divisions or invisible notes added for MIDI playback; 35 of the remaining 170 had contextual errors; 100 of 235 (about 42%) were flagged overall, and the same erroneous file renders differently in three programs.",
+     "bearing": "Opposes (narrows) R3: MusicXML can carry notated structure, but its redundant duration fields can disagree, exporters write lossy divisions, and programs resolve the conflict differently, so \"MusicXML encodes structure MIDI lacks\" holds only for a validated file and a named reader.",
+     "limitations": "Human-encoded ASAP scores, not generator exports; arXiv preprint (late-breaking style, 2 main pages plus appendix); flags include acknowledged false positives (free-played passages); tool and rules by the authors.",
+     "directness": "direct",
+     "quote": "the specification does not enforce any consistency between those",
+     "cache_sha256": "c30c7bd06f405600725089ca0d350fa85645c48933268454399519ba1162d428",
+     "cache_path": "C:/Users/rpanc/AppData/Local/Temp/claude/86cb68cd55a1d0bc/11a82ecd-8dae-4e3c-9afd-47feb53dc079/scratchpad/c08c18/dl/arxiv-2510.02746.pdf (scratch download; volatile)",
+     "music_domain": true,
+     "merged_from": "redteam-OpenAlex-rerun",
+     "review_status": "awaiting re-review",
+     "verified_by": "OpenAlex rerun 2026-12-03: identity OpenAlex W4416369344; open-access PDF read; sha256 recorded"
     }
    ],
    "note": "Narrowed to the notated structure MusicXML carries and MIDI lacks, plus MusPy's qualitative point (Sec 3.1, Table 2) that MusicXML is weaker on playback data; that clause was briefly dropped as unsourced and restored in round 3. Encoding Matters (revision 3) is recorded as a contrary qualifier: faithfulness depends on encoder and software.",
@@ -891,6 +917,11 @@
      "response": "None has been shown. MidiGenesis writes MusicXML 4.0 (src/export/package.cpp toMusicXml) and lists most of what it drops (percussion tracks, velocities/dynamics, controllers, legato, overlapping notes truncated, timing below 1/32); tempo changes after the first tick, key changes and within-chord duration differences are dropped without a notice, and duplicate pitches at one onset are deduplicated. checkMusicXmlStructure runs in the MCP export tool and unit tests, not on package export. No third-party reader (MuseScore, music21, Partitura, Verovio) re-import was run. The claim is limited to what the format can encode; reader fidelity is future work.",
      "action": "concede",
      "answer_type": "c"
+    },
+    {
+     "finding": "OpenAlex rerun (T015): Géré et al. 2025 flag 100 of 235 ASAP MusicXML scores (about 42%); MusicXML duration type and timeline duration can disagree, and MuseScore, Dorico and Verovio render the same faulty file differently.",
+     "response": "Narrowed, already within the claim: C08 claims only that named tools read the files and that differences are enumerable for a named tool and metric. The qualifier now states that MusicXML duration fields can conflict, so a MusicXML reading counts only after structural validation (checkMusicXmlStructure for our exports) and for a named reader.",
+     "action": "node qualifier extended (argument-nodes/C08.md)"
     }
    ],
    "review_response": [
