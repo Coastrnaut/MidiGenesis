@@ -122,6 +122,8 @@ are not rewritten; D2 rule 3 identifies their id-less tracks in stored order on 
   round-tripped through SMF export/import to show the import keeps names and gives distinct ids.
 - Canon fixture with a renamed track: the product's own MGL example `theme_development` (tracks LEAD and ECHO),
   compiled offline, with ECHO renamed LEAD and the second LEAD locked.
+- Fixture constraints: no credentials, tokens or personal data; no copied music (synthetic notes and the product's own
+  example only); temporary files are written under the system temp folder and removed by the test.
 - Legacy fixtures: the duplicate-name song with every track id 0 (saved as a project file in a temporary folder) and
   with a duplicated id; and the same id-less song committed to an in-memory workspace.
 
