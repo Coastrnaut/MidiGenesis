@@ -8,6 +8,7 @@
 // Part of mg_core (ADR 0003): no Qt, no transport, no filesystem.
 #include <cstddef>
 #include <cstdint>
+#include <functional>
 #include <memory>
 #include <optional>
 #include <string>
@@ -37,11 +38,19 @@ struct RoleProfile {
 const std::vector<RoleProfile>& builtinRoleProfiles();
 const RoleProfile* findRoleProfile(std::string_view id);
 
+// MG-832 (R6-256, RP-178 F5-03): the default role deadline is no shorter than the longest provider timeout in use
+// (Claude 120 s, LM Studio preset 300 s), so a provider's own timeout ends a slow request first.
+inline constexpr std::int64_t kRoleDeadlineMs = 300000;
+
 struct ProviderBudget {
     int maxCalls = 1;
     int maxOutputTokens = 1024;
     std::size_t maxPromptBytes = 8192;  // system + all turns
-    std::int64_t maxMillis = 60000;     // answers arriving later are discarded (fallback); per turn in a tool loop
+    // Per request (per turn in a tool loop). MG-832: an ok answer arriving later is kept and marked late
+    // (Provenance::lateMillis), never discarded: it was received in full and its tokens are spent or paid.
+    std::int64_t maxMillis = kRoleDeadlineMs;
+    // MG-832: optional clock in milliseconds for measuring answer times (null = steady clock); tests inject one.
+    std::function<std::int64_t()> nowMs;
     // MG-611: output tokens a whole tool loop may use (0 = maxOutputTokens x remaining calls). The coordinator sets the
     // session's remaining output tokens.
     std::int64_t maxLoopOutputTokens = 0;
@@ -72,8 +81,12 @@ struct Provenance {
     bool toolLoop = false;  // MG-611: the provider was consulted through a tool loop
     ai::TokenUsage usage;
     std::string fallbackReason;  // why a consulted provider's answer was not used
+    // MG-832: answer time in ms when an ok answer arrived after the role deadline (0 = on time). The answer is kept; its
+    // tokens are in `usage` and its cost in the budget ledger of the same send. JSON "late_ms" only when non-zero.
+    std::int64_t lateMillis = 0;
     // "offline algorithmic (no model)" | "mock provider '<name>' (protocol test, not a real model)" |
-    // "model '<model>' via provider '<name>'"; "; fallback: <reason>" appended when set.
+    // "model '<model>' via provider '<name>'"; "; late answer kept (<n> ms)" (MG-832) and "; fallback: <reason>" appended
+    // when set.
     std::string label() const;
 };
 Json provenanceToJson(const Provenance& p);

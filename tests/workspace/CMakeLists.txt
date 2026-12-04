@@ -68,6 +68,16 @@ foreach(_r6 IN ITEMS section_lock_notes declared_scope)
     add_test(NAME core.r6_${_r6} COMMAND mg_core_tests r6_${_r6}_check)
     set_tests_properties(core.r6_${_r6} PROPERTIES PASS_REGULAR_EXPRESSION "r6_${_r6}_check: OK")
 endforeach()
+# MG-829 (R6-253, RP-178 F2-02): Qt-free track locks by track id: identity matching and refusal text with position,
+# two tracks with the same name stay independent (workspace, canon fixture, SMF import, ambiguous lock edit), and songs
+# without track ids keep every lock (ids in stored order on import, stored-order identification on open). Every preset.
+foreach(_r6 IN ITEMS lock_by_track_id lock_duplicate_names lock_id_migration)
+    mg_test_program(mg_core_tests r6_${_r6}_check r6/locks_identity/${_r6}_check.cpp)
+    target_link_libraries(r6_${_r6}_check PRIVATE mg_core)
+    mg_apply_flags(r6_${_r6}_check)
+    add_test(NAME core.r6_${_r6} COMMAND mg_core_tests r6_${_r6}_check)
+    set_tests_properties(core.r6_${_r6} PROPERTIES PASS_REGULAR_EXPRESSION "r6_${_r6}_check: OK")
+endforeach()
 
 # MG-324: Qt-free single writer queue check (ordered revisions under concurrency, non-blocking submission, lifecycle).
 mg_test_program(mg_core_tests workspace_writer_core_check core_standalone/workspace_writer_check.cpp)
