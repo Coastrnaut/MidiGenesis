@@ -1,0 +1,26 @@
+{
+  "id": "S781",
+  "category": "accessibility",
+  "title": "Understanding Success Criterion 2.1.2: No Keyboard Trap (WCAG 2.2)",
+  "authors": "W3C Web Accessibility Initiative",
+  "year": "living document",
+  "venue": "W3C WAI, Understanding WCAG 2.2",
+  "doi": "none",
+  "url": "https://www.w3.org/WAI/WCAG22/Understanding/no-keyboard-trap.html",
+  "access_date": "2026-12-01",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-01 (MG-539 research)",
+  "claim": "Level A: keyboard focus that can move into a component must be able to move out of it with the keyboard; restricting focus (for example in a modal dialog) is acceptable only when the way out is known, and Escape is the usual exit.",
+  "locator": "Intent; Benefits",
+  "method": "Normative success criterion with informative explanation.",
+  "limitations": "Targets web content; used here as a desktop design target, not a conformance claim.",
+  "provenance_license": "Paraphrased; nothing copied.",
+  "design_hypothesis": "A multi-line description field that keeps Tab for focus movement and uses Ctrl+Enter to submit is never a trap, while Enter still breaks lines.",
+  "alternatives": "Enter submits and Shift+Enter breaks a line; Tab inserts a tab character.",
+  "test": "test_first_run_accessibility (refusalsKeepFocus: Tab and Shift+Tab leave the description; Enter types a line break)",
+  "decision": "MG-539: Tab and Shift+Tab always leave the description; Ctrl+Enter creates.",
+  "informs": [
+    "MG-539",
+    "MG-541"
+  ]
+}

@@ -1,0 +1,4 @@
+{
+  "sources": [],
+  "rationale": "No external source needed: composer workbench is internal UI integration of existing features."
+}

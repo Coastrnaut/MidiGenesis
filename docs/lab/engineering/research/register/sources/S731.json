@@ -1,0 +1,25 @@
+{
+  "id": "S731",
+  "category": "api-spec",
+  "title": "git-diff documentation (OPTIONS -M/--find-renames similarity index)",
+  "authors": "Git project",
+  "year": "living document (current at access)",
+  "venue": "git-scm.com reference manual",
+  "doi": "none",
+  "url": "https://git-scm.com/docs/git-diff",
+  "access_date": "2026-12-01",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-01 (MG-383 research)",
+  "claim": "Rename detection pairs a deleted and an added file as a rename when their content is similar enough; the similarity threshold is configurable with a default of 50 percent, and 100 percent limits detection to exact renames.",
+  "locator": "OPTIONS: -M[<n>], --find-renames[=<n>]",
+  "method": "Reference documentation of a version-control tool.",
+  "limitations": "Applies to text files without identities; says nothing about musical material; the page does not call the method heuristic but defines it by a similarity threshold.",
+  "provenance_license": "Git documentation paraphrased; nothing copied or committed.",
+  "design_hypothesis": "Because song notes and tracks already carry stable IDs, a move can be reported exactly by identity instead of being inferred from similarity, avoiding ambiguous matches between repeated notes.",
+  "alternatives": "Similarity-based matching of notes (rejected: ambiguous); position-only matching (used only for chords and sections, which have no IDs).",
+  "test": "tests/core_standalone/workspace_version_diff_check.cpp",
+  "decision": "MG-383: notes and tracks are compared by stable ID (a changed start or track is one move); chords by start tick and sections by start bar; locks reported apart from content.",
+  "informs": [
+    "MG-383"
+  ]
+}

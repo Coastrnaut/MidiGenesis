@@ -1,0 +1,24 @@
+{
+  "id": "S478",
+  "category": "api-spec",
+  "title": "sqlite3 - DB-API 2.0 interface for SQLite databases (Python 3)",
+  "authors": "Python Software Foundation",
+  "year": "living document",
+  "venue": "docs.python.org",
+  "doi": "none",
+  "url": "https://docs.python.org/3/library/sqlite3.html",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-11-30 (MG-322..MG-326 research)",
+  "claim": "sqlite3.connect(..., uri=True) with a file: URI and mode=ro opens a database read-only (writes fail); sqlite3.sqlite_version reports the runtime SQLite library version.",
+  "locator": "Module functions (connect, uri parameter); Module constants (sqlite_version); How to work with SQLite URIs",
+  "limitations": "Living document; the Python runtime's SQLite (3.49.1 observed in ADR R3-0001) differs from Qt's bundled 3.53.0.",
+  "provenance_license": "Python documentation paraphrased; nothing copied or committed.",
+  "decision": "MG-323: an independent Python oracle opens the adapter-produced database read-only and checks pragmas, schema, integrity, foreign keys and the committed rows; it is a test-time tool only.",
+  "design_hypothesis": "A second SQLite implementation reading the file proves the adapter wrote a standard, consistent database.",
+  "alternatives": "Checking only through the adapter itself (rejected: not independent).",
+  "test": "tests/scripts/test_workspace_sqlite_oracle.py",
+  "informs": [
+    "MG-323"
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "id": "S672",
+  "category": "hci",
+  "title": "Tabs, Used Right",
+  "authors": "Evan Sunwall (Nielsen Norman Group)",
+  "year": "2024 (reviewed 2026)",
+  "venue": "Nielsen Norman Group articles (official)",
+  "doi": "none",
+  "url": "https://www.nngroup.com/articles/tabs-used-right/",
+  "access_date": "2026-12-01",
+  "verification_level": "official page",
+  "verified_via": "Read-only fetch of the article on 2026-12-01 (MG-393).",
+  "locator": "Guidelines on when to use tabs, indicating the selected tab, labels and single-row layout",
+  "claim": "Tabs suit a small number of clearly grouped views that users do not need to compare at once; the selected tab should be shown with more than one cue; labels should be one or two plain words; tabs should stay in one row directly above the panel they control.",
+  "method": "Practitioner usability guidelines drawn from NN/g research and reviews.",
+  "limitations": "Web and app guidance, not a study of DAW workspaces; no task data for this studio.",
+  "provenance_license": "Cited and paraphrased only; no text, artwork or UI assets copied.",
+  "design_hypothesis": "Five one-word workspace tabs in one row under the header, with the current tab marked by selection, bold text and its accessible state, make switching a single interaction.",
+  "alternatives": "A drop-down workspace selector; separate windows per workspace.",
+  "test": "test_workspace_switcher (one click or one key switches; accessible names; persisted selection).",
+  "decision": "The shell shows Compose, Edit, Arrange, Analyze and History as a single-row tab bar with one-word labels and Ctrl+1..Ctrl+5 keys.",
+  "informs": [
+    "MG-393"
+  ]
+}

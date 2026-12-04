@@ -1,0 +1,26 @@
+{
+  "id": "S1107",
+  "category": "evaluation",
+  "title": "CSyMR: Benchmarking Compositional Music Information Retrieval in Symbolic Music Reasoning",
+  "authors": "Boyang Wang; Yash Vishe; Xin Xu; Zachary Novack; Xunyi Jiang; Julian McAuley; Junda Wu",
+  "year": "2025",
+  "venue": "arXiv preprint arXiv:2601.11556 (v1 16 Dec 2025, v2 27 Feb 2026)",
+  "doi": "none",
+  "url": "https://arxiv.org/abs/2601.11556",
+  "access_date": "2026-12-02",
+  "verification_level": "abstract",
+  "verified_via": "One read-only page fetch on 2026-12-02 (MG-613 research)",
+  "locator": "Abstract",
+  "claim": "On 126 multi-step symbolic music questions, a tool-augmented agent (ReAct controller with deterministic music21 analysis operators) beats LLM-only approaches by about 5-7 absolute accuracy points.",
+  "method": "Benchmark with a tool-augmented baseline.",
+  "limitations": "Analysis questions, not composition; multiple choice; abstract-level verification.",
+  "provenance_license": "Cited and paraphrased only; no text copied.",
+  "design_hypothesis": "Agents working through MidiGenesis's deterministic MCP tools should outperform unaided reasoning, so MCP tools must let them finish and keep work.",
+  "alternatives": "Prose-only agent interaction.",
+  "test": "scripts/round5_research_check.py (CTest docs.round5_research_mg613); owning feature tests per the Round 5 note",
+  "decision": "MG-626 authoring over MCP; MG-627 MCP usability.",
+  "informs": [
+    "MG-626",
+    "MG-627"
+  ]
+}

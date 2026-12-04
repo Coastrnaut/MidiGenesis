@@ -4,7 +4,7 @@
 Usage: python -I scripts/round5_research_check.py [--root DIR] [--note PATH] [--register PATH]
        python -I scripts/round5_research_check.py --self-test
 
-Checks docs/lab/engineering/rounds/round5/research/song-craft-register.md against docs/lab/engineering/research/sources.json:
+Checks docs/lab/engineering/rounds/round5/research/song-craft-register.md against docs/lab/engineering/research/register/:
   structure    required '## ' sections are present
   coverage     every Round 5 feature MG-612..MG-643 has exactly one traceability row
   row          decision, claim, limit and test cells are non-empty; feature IDs are Round 5 IDs
@@ -24,9 +24,12 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from source_register import load_register  # noqa: E402
+
 ROOT = Path(__file__).resolve().parent.parent
 NOTE = Path("docs") / "lab" / "engineering" / "rounds" / "round5" / "research" / "song-craft-register.md"
-REGISTER = Path("docs") / "lab" / "engineering" / "research" / "sources.json"
+REGISTER = Path("docs") / "lab" / "engineering" / "research"
 
 ROUND5 = [f"MG-{n:03d}" for n in range(612, 644)]
 NEW_RANGE = (1100, 1149)
@@ -114,7 +117,7 @@ def check(text, register, root):
             errs.append(f"ERROR evidence: {fid} cites no source ID and no repository path")
         for sid in sorted(sids):
             if sid not in sources:
-                errs.append(f"ERROR evidence: {fid} cites {sid}, which is not registered in sources.json")
+                errs.append(f"ERROR evidence: {fid} cites {sid}, which is not in the source register")
             else:
                 all_cited.add(sid)
                 cited_by.setdefault(sid, set()).add(fid)
@@ -192,7 +195,7 @@ def check(text, register, root):
 
 def load(root, note, reg):
     text = (root / note).read_text(encoding="utf-8")
-    register = json.loads((root / reg).read_text(encoding="utf-8"))
+    register = load_register(root / reg)
     return text, register
 
 

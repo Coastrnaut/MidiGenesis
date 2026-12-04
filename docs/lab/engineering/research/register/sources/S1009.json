@@ -1,0 +1,31 @@
+{
+  "access_date": "2026-12-01",
+  "alternatives": "AI-only start (rejected by OD-R4-1's offline fallback).",
+  "authors": "Google People + AI Research (PAIR)",
+  "category": "hci",
+  "claim": "AI onboarding should start from how people already work, explain benefits rather than technology, introduce features in stages when relevant, state limits early without overstating capability, and keep a non-AI path when the AI fails.",
+  "decision": "MG-583 R4-D03, R4-D04, R4-D18, R4-D21: consent with benefits and limits, staged disclosure, equal offline path.",
+  "design_hypothesis": "An AI offer that states plainly what the AI does and keeps an equal offline path sets accurate expectations.",
+  "doi": "none",
+  "id": "S1009",
+  "informs": [
+    "MG-583",
+    "MG-584",
+    "MG-585",
+    "MG-586",
+    "MG-592",
+    "MG-602",
+    "MG-604"
+  ],
+  "limitations": "Guidance, not empirical results; consumer-product focus; edition year as shown on the site.",
+  "locator": "Onboarding guidance: set expectations for adaptation; explain the benefit, not the technology; onboard in stages; be upfront about limits; plan for co-learning",
+  "method": "Industry design guidance (Google PAIR).",
+  "provenance_license": "Documentation paraphrased; nothing copied.",
+  "test": "scripts/round4_research_check.py --feature MG-583 (CTest docs.round4_research_mg583); MG-586 start-screen review; MG-592 journeys",
+  "title": "Mental Models (People + AI Guidebook)",
+  "url": "https://pair.withgoogle.com/chapter/mental-models/",
+  "venue": "People + AI Guidebook",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-01 (MG-583 research)",
+  "year": "2021"
+}

@@ -1,0 +1,27 @@
+{
+  "id": "S459",
+  "category": "api-spec",
+  "title": "Atomic Commit In SQLite",
+  "authors": "SQLite Consortium / D. Richard Hipp (sqlite.org)",
+  "year": "living page",
+  "venue": "sqlite.org",
+  "doi": "none",
+  "url": "https://www.sqlite.org/atomiccommit.html",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "Read-only fetch of the page on 2026-11-30 (MG-316); sections 2, 3, 6.2, 9 and 10 read.",
+  "locator": "Sec. 2 Hardware Assumptions; Sec. 9 Things That Can Go Wrong (9.1 broken locking, 9.2 incomplete disk flushes, 9.5 deleting a hot journal); Sec. 10",
+  "claim": "SQLite's atomic commit assumes that a flush returns only after data is durable; on some Windows versions FlushFileBuffers can be disabled by registry settings and some disks report writes complete while still cached, in which case corruption after power loss is possible and SQLite cannot detect it; broken locking on network filesystems and deleting or moving a hot journal also defeat recovery.",
+  "method": "Vendor design documentation.",
+  "limitations": "Describes rollback-journal mode; WAL commit (S360) uses a different mechanism though the flush assumption still applies; no measurements.",
+  "provenance_license": "SQLite documentation is public domain (S364); paraphrased, nothing copied.",
+  "design_hypothesis": "Durability claims must be bounded by the storage stack: process-kill and simulated I/O-error tests can be passed, but power-cut durability depends on hardware honouring flushes and must be reported separately.",
+  "alternatives": "Promise zero data loss (unsupported).",
+  "test": "MG-351/MG-337 tests: process-kill matrix passes; power-loss results reported separately with the actual hardware; documentation contains no hardware-level zero-loss promise.",
+  "decision": "Do not promise hardware-level zero loss; keep the WAL and journal files beside the database and warn against moving live files.",
+  "informs": [
+    "MG-316",
+    "MG-352",
+    "MG-356"
+  ]
+}

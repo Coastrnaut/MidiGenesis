@@ -1,0 +1,25 @@
+{
+  "access_date": "2026-12-01",
+  "doi": "none",
+  "provenance_license": "Documentation paraphrased; nothing copied.",
+  "year": "2026",
+  "id": "S1061",
+  "category": "api-spec",
+  "title": "QContextMenuEvent Class",
+  "authors": "The Qt Company",
+  "venue": "Qt 6 documentation",
+  "url": "https://doc.qt.io/qt-6/qcontextmenuevent.html",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-01 (MG-594 research)",
+  "locator": "Detailed Description; enum QContextMenuEvent::Reason",
+  "claim": "Context menu events are sent for a right click and for the dedicated menu key (reason Keyboard; on Windows the menu button) as well as other platform shortcuts, so one handler serves pointer and keyboard users.",
+  "method": "Framework API documentation.",
+  "limitations": "Says nothing about Shift+F10 explicitly; behaviour of other shortcuts is platform dependent.",
+  "design_hypothesis": "An event filter for QEvent::ContextMenu installed from outside the editors gives pointer and keyboard access without touching their paint or input code.",
+  "alternatives": "customContextMenuRequested (changes each widget's policy); editing every editor's contextMenuEvent.",
+  "test": "tests/gui/test_context_ai_actions.cpp (keyboard-reason events on three editors)",
+  "decision": "MG-594: ContextAiActions::eventFilter handles QEvent::ContextMenu and positions keyboard-opened menus inside the editor.",
+  "informs": [
+    "MG-594"
+  ]
+}

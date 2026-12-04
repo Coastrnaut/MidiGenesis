@@ -1,0 +1,25 @@
+{
+  "id": "S322",
+  "category": "daw-practice",
+  "title": "Logic Pro User Guide for Mac: Use project alternatives and backups",
+  "authors": "Apple Inc.",
+  "year": "2026 (living guide; version selector shows Logic Pro for Mac 13.0 as current)",
+  "venue": "Apple Support, Logic Pro User Guide",
+  "doi": "none",
+  "url": "https://support.apple.com/guide/logicpro/use-project-alternatives-and-backups-lgcpa158ef77/mac",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "Read by the lead in a real browser on 2026-11-30 (read-only); final URL after redirect as recorded; page title 'Use project alternatives and backups in Logic Pro for Mac', Logic Pro for Mac 13.0. Earlier automated fetches (en, en-gb, en-lamr 10.7, and two MG-316 retries) returned navigation only; the content below rests on the lead's browser reading, not on an automated fetch.",
+  "locator": "Article 'Use project alternatives and backups' (lgcpa158ef77), Logic Pro for Mac 13.0",
+  "claim": "Project alternatives are named snapshots of a project in different states (for example different cuts or mixes) saved inside the project and sharing its assets, listed under File > Project Alternatives; the main alternative cannot be removed; switching alternatives with unsaved changes prompts to save first. Each save keeps a backup of the current alternative, up to ten per alternative, listed newest first under File > Revert to, and reverting asks for confirmation.",
+  "method": "Vendor documentation read in a browser by the lead; paraphrased.",
+  "limitations": "Vendor documentation of intended behaviour, not usability evidence; single read by the lead in a browser (automated fetches could not render the body); Logic Pro 13.0 only; describes project-level versions, not note-editor conventions; the backup count is Logic's own policy, not a requirement.",
+  "provenance_license": "Apple documentation cited and paraphrased; nothing copied.",
+  "decision": "Named alternatives share the project's content store; bounded per-branch automatic backups are listed newest first; restore/revert asks for confirmation and creates a new revision; the main line can never be removed (MG-377..MG-391).",
+  "alternatives": "Unbounded backups (storage growth); destructive revert without confirmation; deletable main line.",
+  "test": "MG-380/MG-386/MG-389 tests: named versions share blobs; automatic backups are bounded and listed newest first; restore asks for confirmation and creates a new revision; deleting the main branch is refused.",
+  "informs": [
+    "MG-306",
+    "MG-442"
+  ]
+}

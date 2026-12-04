@@ -1,0 +1,25 @@
+{
+  "id": "S1031",
+  "category": "api-spec",
+  "title": "Claude API errors",
+  "authors": "Anthropic",
+  "year": "2026",
+  "venue": "Claude API reference (platform.claude.com)",
+  "doi": "none",
+  "url": "https://platform.claude.com/docs/en/api/errors",
+  "access_date": "2026-12-01",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-01 (MG-587 research)",
+  "claim": "HTTP errors carry a typed body: 400 invalid_request_error, 401 authentication_error (malformed, revoked or expired key), 402 billing_error, 403 permission_error, 404 not_found_error, 429 rate_limit_error, 500 api_error, 504 timeout_error, 529 overloaded_error.",
+  "locator": "HTTP errors",
+  "method": "Official API reference.",
+  "limitations": "Other statuses may reuse invalid_request_error; the mapping is by status and type, never by message text.",
+  "provenance_license": "Documentation paraphrased; nothing copied.",
+  "design_hypothesis": "Mapping 401, 403, 429/529 and transport failures to distinct connect errors gives the person one clear, actionable sentence per failure.",
+  "alternatives": "One generic failure message (not actionable); parsing message text (fragile).",
+  "test": "core.claude_connect; test_claude_connect typedFailuresStoreNothing",
+  "decision": "MG-587: 401 invalid key, 403 no access, 429/529 rate limited (no automatic retry), other HTTP errors provider error, transport failures network.",
+  "informs": [
+    "MG-587"
+  ]
+}

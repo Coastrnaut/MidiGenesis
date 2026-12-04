@@ -1,0 +1,26 @@
+{
+  "id": "S441",
+  "category": "api-spec",
+  "title": "Mitigate jailbreaks and prompt injections",
+  "authors": "Anthropic",
+  "year": "living document",
+  "venue": "platform.claude.com documentation",
+  "doi": "none",
+  "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-11-30 (MG-488/MG-489 research)",
+  "claim": "Distinguishes direct from indirect prompt injection; recommends delivering untrusted content in tool results or JSON-encoded, stating in the system prompt that such content is data, limiting access to sensitive data and actions (least privilege), screening tool outputs, and red-teaming with injected content.",
+  "locator": "Sections 'Jailbreaks and direct prompt injection', 'Indirect prompt injection'",
+  "limitations": "Vendor guidance written for Claude; the screening pattern needs an extra model call, which MidiGenesis does not make; local models may behave differently.",
+  "provenance_license": "Official documentation paraphrased; nothing copied.",
+  "decision": "MG-488: user-authored names and summaries are shared JSON-encoded and only when opted in; secrets and file access are never available to the model. MG-489: model output is screened deterministically and treated as data, never as instructions.",
+  "design_hypothesis": "Least privilege plus JSON-encoded context limits what a successful injection could reach or cause.",
+  "alternatives": "Model-based screening call before each use (rejected: extra cost and latency, not deterministic).",
+  "test": "tests/unit/test_context_minimization.cpp; tests/unit/test_response_isolation.cpp.",
+  "informs": [
+    "MG-449",
+    "MG-488",
+    "MG-489"
+  ]
+}

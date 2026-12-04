@@ -1,0 +1,30 @@
+{
+  "id": "S510",
+  "category": "daw-practice",
+  "title": "Live 12 Reference Manual: Arrangement View (6.1 Layout, 6.2 Navigation and Zooming, 6.4 Locators, 6.9 Selecting Clips and Time)",
+  "authors": "Ableton AG",
+  "year": "2026 (Live 12 manual, current)",
+  "venue": "Ableton Live 12 Reference Manual (official)",
+  "doi": "none",
+  "url": "https://www.ableton.com/en/manual/arrangement-view/",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "Read-only fetch of the manual chapter on 2026-11-30 (MG-432).",
+  "locator": "6.1 Layout (Arrangement Overview, track lanes, locators); 6.2 Navigation and Zooming (zoom to time selection, +/- keys, Follow); 6.4 Launching the Arrangement with Locators; 6.9 Selecting Clips and Time",
+  "claim": "Clips sit in per-track lanes stacked vertically; an Overview strip shows the whole arrangement with an outline of the visible part that can be dragged to scroll or zoom and double-clicked to show everything; a key zooms to the current time selection and another steps back through zoom states; +/- zoom around the selection; Follow keeps the playback position in view and pauses while the user scrolls or edits; locators are named points that can be jumped to; dragging in the background selects a timespan, shift-click extends it.",
+  "method": "Vendor product documentation.",
+  "limitations": "One commercial DAW's documented behaviour, not usability evidence; locators are points, not sections with lengths; no UI copied.",
+  "provenance_license": "Cited and paraphrased only; no text, artwork or UI assets copied.",
+  "design_hypothesis": "Musicians expect track lanes with per-section blocks, an overview strip with a draggable visible-window outline, zoom-to-selection/fit and a follow playhead that yields to manual scrolling.",
+  "alternatives": "Single scrolling roll without an overview; zoom only by mouse wheel.",
+  "test": "core.timeline_* checks: clips per track x section, fit section/song, minimap window mapping, follow playhead stop on manual scroll; test_timeline_view keyboard zoom/fit.",
+  "decision": "Timeline shows section markers above coloured track lanes with derived per-section clips; navigation offers fit song, fit section/selection, anchored zoom, scroll and a minimap with a visible-window rectangle; follow mode is suspended by manual scrolling.",
+  "informs": [
+    "MG-432",
+    "MG-433",
+    "MG-434",
+    "MG-435",
+    "MG-436",
+    "MG-445"
+  ]
+}

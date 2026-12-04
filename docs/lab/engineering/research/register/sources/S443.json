@@ -1,0 +1,24 @@
+{
+  "id": "S443",
+  "category": "format-spec",
+  "title": "The JavaScript Object Notation (JSON) Data Interchange Format (RFC 8259)",
+  "authors": "T. Bray (Ed.), IETF",
+  "year": "2017",
+  "venue": "IETF RFC 8259 / STD 90",
+  "doi": "10.17487/RFC8259",
+  "url": "https://www.rfc-editor.org/rfc/rfc8259",
+  "access_date": "2026-11-30",
+  "verification_level": "full text",
+  "verified_via": "One read-only page fetch on 2026-11-30 (MG-489 research); sections 4, 8.1 and 9 were read",
+  "claim": "Implementations may limit the size of texts, nesting depth, number range and string length (section 9); duplicate object names make behaviour unpredictable (section 4); JSON exchanged between systems must be UTF-8 (section 8.1).",
+  "locator": "Sections 4 (Objects), 8.1 (Character Encoding), 9 (Parsers)",
+  "limitations": "Defines the format, not security policy; the concrete limits are MidiGenesis design choices.",
+  "provenance_license": "IETF RFC; paraphrased.",
+  "decision": "MG-489: response isolation enforces explicit limits on text size, tool-argument size, nesting depth, string length and array length, and rejects invalid UTF-8.",
+  "design_hypothesis": "Bounded parsing prevents oversized or deeply nested model output from exhausting memory or confusing downstream code.",
+  "alternatives": "Unbounded parsing (rejected: denial of service by an oversized answer).",
+  "test": "tests/unit/test_response_isolation.cpp oversizedDenied, depthDenied.",
+  "informs": [
+    "MG-489"
+  ]
+}

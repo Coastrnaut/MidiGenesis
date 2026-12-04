@@ -12,9 +12,12 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from source_register import load_register  # noqa: E402
+
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_ADR = ROOT / "docs" / "lab" / "engineering" / "rounds" / "round3" / "adr" / "0001-workspace.md"
-DEFAULT_SOURCES = ROOT / "docs" / "lab" / "engineering" / "research" / "sources.json"
+DEFAULT_SOURCES = ROOT / "docs" / "lab" / "engineering" / "research"
 
 SECTIONS = ("Context", "Sequencing divergence", "Local availability", "Alternatives", "Decision",
             "Ownership of musical state", "Commit path", "Durability and backup",
@@ -120,7 +123,7 @@ def check(text, registered):
         if n not in SOURCE_RANGE:
             errs.append(f"ERROR sources: {sid} outside the allotted range S360..S379")
         elif sid not in registered:
-            errs.append(f"ERROR sources: {sid} not registered in sources.json")
+            errs.append(f"ERROR sources: {sid} not in the source register")
     return errs, (n_alt, n_crit, len(cited), n_own)
 
 
@@ -131,7 +134,7 @@ def main(argv=None):
     a = ap.parse_args(argv)
     try:
         text = a.adr.read_text(encoding="utf-8")
-        registered = {s.get("id") for s in json.loads(a.sources.read_text(encoding="utf-8"))["sources"]}
+        registered = {s.get("id") for s in load_register(a.sources)["sources"]}
     except (OSError, ValueError, KeyError) as e:
         print(f"ERROR cannot read input: {e}")
         return 2

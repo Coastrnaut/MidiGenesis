@@ -1,0 +1,24 @@
+{
+  "id": "S316",
+  "category": "hci",
+  "title": "Severity Ratings for Usability Problems",
+  "authors": "Jakob Nielsen (Nielsen Norman Group)",
+  "year": "1994",
+  "venue": "Nielsen Norman Group article (1994-11-01)",
+  "doi": "none",
+  "url": "https://www.nngroup.com/articles/how-to-rate-the-severity-of-usability-problems/",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "Fetched the article page: factor list, 0-4 scale and the paragraphs on rater reliability.",
+  "locator": "Severity factors; 0-4 rating scale; reliability of ratings",
+  "claim": "Severity combines frequency, impact and persistence (plus market impact) and is usually condensed into a 0-4 scale from not a problem through cosmetic, minor and major to catastrophe; ratings by a single evaluator are unreliable, so averaging several independent raters (about three) is advised.",
+  "method": "Practitioner method article; reliability statements summarize the author's earlier studies.",
+  "limitations": "A single-rater review (this feature) is explicitly less reliable than the recommended multi-rater average.",
+  "provenance_license": "NN/g article cited and paraphrased; no text copied.",
+  "decision": "Rate every MG-305 finding 1-4 with stated frequency, impact and persistence, record that one agent rated them, and leave re-rating by additional raters as an owner option.",
+  "alternatives": "Three-level high/medium/low scale (coarser, not comparable with NN/g practice).",
+  "test": "Checker requires severity 1-4, the three factors per finding and ordering by severity.",
+  "informs": [
+    "MG-305"
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "id": "S702",
+  "category": "algorithmic",
+  "title": "Removing backup snapshots (restic documentation)",
+  "authors": "restic authors",
+  "year": "living document (stable docs)",
+  "venue": "restic documentation (restic.readthedocs.io)",
+  "doi": "none",
+  "url": "https://restic.readthedocs.io/en/stable/060_forget.html",
+  "access_date": "2026-12-01",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-01 (MG-348 research)",
+  "claim": "forget removes snapshot references by id or by a retention policy, while prune deletes only data that no remaining snapshot references; keep options (last n, hourly, daily, weekly, monthly, yearly, within a duration, tags) are combined so that a snapshot is kept when any option keeps it; the documentation recommends a dry run before forgetting and a repository check afterwards, and refuses policies that would remove everything.",
+  "locator": "Removing snapshots according to a policy; Removing backup snapshots (forget vs prune); Security considerations in append-only mode",
+  "method": "Open-source backup tool documentation (living document).",
+  "limitations": "Describes a deduplicating repository of many snapshots, not a song workspace; its retention semantics are a design reference, not a standard. Calendar-period options are not adopted here.",
+  "provenance_license": "restic documentation (BSD-2-Clause project) paraphrased; nothing copied or committed.",
+  "design_hypothesis": "Separating 'which backups to keep' (keep-last count, quota) from 'which data may disappear' (only data held elsewhere) prevents a retention policy from silently deleting unique history.",
+  "alternatives": "Calendar tiers (hourly/daily/weekly) as in restic or Time Machine (deferred); deleting by age only (rejected: may delete unique history).",
+  "test": "tests/core_standalone/workspace_backup_schedule_check.cpp checkPolicyAndPlan (independent no-version-lost oracle) and checkUniqueHistoryKept",
+  "decision": "MG-348: scheduled backups rotate by keep-last count (default 7) and a byte quota, oldest first; a backup is removed only when every version id it lists is in the live song or in a backup that stays; named, manual and unreadable backups are never removed.",
+  "informs": [
+    "MG-348"
+  ]
+}

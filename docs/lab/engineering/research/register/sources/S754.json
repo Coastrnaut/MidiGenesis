@@ -1,0 +1,26 @@
+{
+  "id": "S754",
+  "category": "hci",
+  "title": "Measure performance with the RAIL model",
+  "authors": "Google, web.dev",
+  "year": "living document (no date shown on the page)",
+  "venue": "web.dev articles",
+  "doi": "none",
+  "url": "https://web.dev/articles/rail",
+  "access_date": "2026-12-01",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-01 (MG-544 research); response and animation sections read.",
+  "claim": "At 60 frames per second a frame has at most about 16 ms; the page advises keeping application work to about 10 ms per frame because the browser needs the remainder to render, and completing input-driven transitions within 100 ms so they feel immediate (handling input within 50 ms).",
+  "locator": "Animation (frame budget) and Response sections",
+  "method": "Practitioner performance model for web applications; the page itself recommends the newer Core Web Vitals.",
+  "limitations": "Written for browsers, not native Qt applications; the 10 ms split assumes a browser rendering pipeline; superseded for web metrics by Core Web Vitals.",
+  "provenance_license": "Cited and paraphrased only; no text copied.",
+  "design_hypothesis": "The 16.7 ms AutoCreator target must be read as total frame time; a work-only measurement at 16.7 ms leaves no margin for presentation, so the report names presentation as excluded and does not equate a met work target with smooth display.",
+  "alternatives": "Measure presented frames with a display pipeline probe (not available in a remote session); adopt a 10 ms work target (not the owner's stated target).",
+  "test": "perf.frame_budget_checker (labels from median p95 vs 16.7 / 33 ms); recorded report",
+  "decision": "MG-544: frame_budget_bench reports work-only visible-frame time against 16.7 ms and 33 ms and states that presentation is excluded.",
+  "informs": [
+    "MG-544",
+    "MG-545"
+  ]
+}

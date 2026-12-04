@@ -1,0 +1,25 @@
+{
+  "id": "S1032",
+  "category": "api-spec",
+  "title": "Models overview",
+  "authors": "Anthropic",
+  "year": "2026",
+  "venue": "Claude API documentation (platform.claude.com)",
+  "doi": "none",
+  "url": "https://platform.claude.com/docs/en/about-claude/models/overview",
+  "access_date": "2026-12-01",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-01 (MG-588 research); no API request was made",
+  "claim": "The comparison tables list per model the context window and the synchronous maximum output: 1M context and 128K output for the current Fable, Mythos, Opus, Sonnet and Haiku 5.x models and for Opus 4.6-4.8 and Sonnet 4.6; 200K and 64K for Opus 4.5, Sonnet 4.5, Sonnet 4 and Haiku 4.5; 200K and 32K for Opus 4 and 4.1. All current models support tool use. The Models API reports max_input_tokens, max_tokens and a capabilities object for every model and should be queried for capabilities and token limits; read line instead of inferring it from the id.",
+  "locator": "Latest models comparison; All models table; Using the Models API",
+  "method": "Official documentation.",
+  "limitations": "A snapshot of the lineup on the access date; new models change it, so the table is only a fallback when the Models API omits a field.",
+  "provenance_license": "Documentation paraphrased; nothing copied.",
+  "design_hypothesis": "Taking limits from the model list and falling back to a cited family table removes every manual parameter while staying correct for models released after the table.",
+  "alternatives": "A hand-maintained table only (stale for new models); asking the person to enter limits (owner rejected).",
+  "test": "core.model_parameters (table fallback, longest prefix, version boundary); test_provider_parameters",
+  "decision": "MG-588: context and output maximum from max_input_tokens/max_tokens, else the cited family table, else 200K/32K; tool use on for Claude.",
+  "informs": [
+    "MG-588"
+  ]
+}

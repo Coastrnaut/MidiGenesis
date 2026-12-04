@@ -1,0 +1,24 @@
+{
+  "id": "S402",
+  "category": "api-spec",
+  "title": "QNetworkAccessManager Class (Qt 6)",
+  "authors": "The Qt Company",
+  "year": "living document (Qt 6)",
+  "venue": "doc.qt.io",
+  "doi": "none",
+  "url": "https://doc.qt.io/qt-6/qnetworkaccessmanager.html",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-11-30 (MG-482 research)",
+  "claim": "One access manager instance should be enough for a whole Qt application; being a QObject, it can only be used from the thread it belongs to.",
+  "locator": "Detailed Description",
+  "limitations": "Describes Qt's class only; whether MidiGenesis should share one manager across worker threads is not decided by this source.",
+  "provenance_license": "Qt documentation (GFDL) paraphrased; nothing copied.",
+  "decision": "MG-482: Qt network objects exist only in the guarded transport (src/qt/llm.cpp), created on the calling worker thread per request; a static rule forbids them elsewhere.",
+  "design_hypothesis": "Confining network objects to one file keeps thread affinity and policy enforcement in one reviewed place.",
+  "alternatives": "An application-wide shared manager (deferred: adapters run on worker threads; the existing transport is already per request).",
+  "test": "governance.architecture rule network-objects-transport-only and its negative test.",
+  "informs": [
+    "MG-482"
+  ]
+}

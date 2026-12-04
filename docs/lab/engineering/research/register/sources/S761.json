@@ -1,0 +1,25 @@
+{
+  "id": "S761",
+  "category": "design-system",
+  "title": "Screen sizes and breakpoints for responsive design (Windows apps)",
+  "authors": "Microsoft",
+  "year": "2026",
+  "venue": "Microsoft Learn, Windows apps design guidance (page dated 2026-07-13)",
+  "doi": "none",
+  "url": "https://learn.microsoft.com/en-us/windows/apps/design/layout/screen-sizes-and-breakpoints-for-responsive-design",
+  "access_date": "2026-12-01",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-01 (MG-402 research); Breakpoints and Effective pixels and scale factor read.",
+  "method": "Platform design guidance read; applied as logical window sizes in automated scale runs.",
+  "locator": "Introduction (design for the app window, not the screen); Breakpoints table (large class from 1008 effective pixels, PC window sizes 1366x768 and 1920x1080); Effective pixels and scale factor (scaling plateaus 100% to 400%)",
+  "claim": "Design for a few width classes of the app window rather than for every screen; sizes are in effective pixels that the system scales by plateaus such as 100%, 150% and 200%, so a layout defined in effective pixels holds at every scale.",
+  "limitations": "Written for XAML apps; Qt Widgets uses logical pixels with the toolkit scale factor, which the tests use as the equivalent; the 1280x720 floor is a project choice, not from the source.",
+  "provenance_license": "Microsoft documentation paraphrased; nothing copied.",
+  "decision": "MG-402: the shell guarantees its critical controls at 1280x720 logical pixels at 100/150/200% scale; smaller windows fold panel areas (bottom, right, left) instead of clipping; no fixed minimum window size.",
+  "design_hypothesis": "Defining the guarantee in logical window size covers 1280x720 at 100%, 1920x1080 at 150% and 2560x1440 at 200% with one test.",
+  "alternatives": "A hard 1280x720 minimum window size (rejected: prevents snapping the window to half of a 1920-wide screen); per-scale layouts.",
+  "test": "tests/gui/test_responsive_layout.cpp (criticalControlsAt1280x720 at QT_SCALE_FACTOR 1, 1.5 and 2)",
+  "informs": [
+    "MG-402"
+  ]
+}

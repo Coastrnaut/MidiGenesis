@@ -1,0 +1,24 @@
+{
+  "id": "S585",
+  "category": "protocol",
+  "title": "Model Context Protocol specification 2025-06-18: Server features - Tools",
+  "authors": "Model Context Protocol project",
+  "year": "2025",
+  "venue": "modelcontextprotocol.io",
+  "url": "https://modelcontextprotocol.io/specification/2025-06-18/server/tools",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-11-30 (MG-361 research)",
+  "claim": "The specification recommends a human in the loop who can deny tool invocations, a UI showing which tools are exposed, validation of all tool inputs, treating tool annotations as untrusted, and logging tool usage for audit.",
+  "locator": "User Interaction Model; Data Types (annotations warning); Security Considerations",
+  "limitations": "Normative for MCP clients and servers; this is the 2025-06-18 revision (S525 cites the newer 2026-07-28 revision of the same page, used by MG-331); the in-app bridge reuses the tool registry but not the transport.",
+  "provenance_license": "Specification paraphrased; nothing copied.",
+  "decision": "MG-361: tools are classified from the registry's own side-effect and capability metadata (never from free-text annotations), every input is validated twice (offered strict schema, full registry schema), the exposed tool names are recorded per task, and propose results become staged proposals that only the person approves.",
+  "design_hypothesis": "Recording exposed tools and staging every change keeps the person in control of what a role could do and did.",
+  "alternatives": "Trusting tool annotations for classification (rejected: the specification says they are untrusted).",
+  "test": "tests/unit/test_role_context.cpp; tests/unit/test_mcp_role_tools.cpp; tests/core_standalone/role_tools_check.cpp (core.role_tools)",
+  "access_date": "2026-11-30",
+  "doi": "none",
+  "informs": [
+    "MG-361"
+  ]
+}

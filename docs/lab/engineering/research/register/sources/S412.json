@@ -1,0 +1,24 @@
+{
+  "id": "S412",
+  "category": "accessibility",
+  "title": "Accessibility Insights for Windows: overview (Live Inspect, FastPass, Troubleshooting)",
+  "authors": "Microsoft Corporation",
+  "year": "2026 (living page; no update date shown)",
+  "venue": "accessibilityinsights.io documentation",
+  "doi": "none",
+  "url": "https://accessibilityinsights.io/docs/windows/overview/",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "One read-only fetch of the overview page on 2026-11-30; the tool was not downloaded or run",
+  "claim": "The tool offers Live Inspect of UI Automation properties, FastPass (automated checks covering more than 60 requirements plus a tab-stops test for missing tab stops, keyboard traps and wrong tab order) and troubleshooting tools including a contrast checker.",
+  "locator": "Sections 'What's Accessibility Insights for Windows?' (Live Inspect, FastPass, Troubleshooting)",
+  "method": "Vendor tool documentation; no study.",
+  "limitations": "FastPass targets common high-impact issues and is not a complete audit; the tab-stops test is manual. Installing it is an owner choice (no automatic download by MidiGenesis or agents). Results of the tool are automation evidence, not human evaluation.",
+  "provenance_license": "Documentation cited and paraphrased; tool not redistributed.",
+  "decision": "Optional owner-run FastPass is listed as an automated evidence class item (A8), never as a walkthrough or participant result.",
+  "alternatives": "Qt QAccessible unit tests inside the project (preferred automation, owned by MG-308/MG-540); Windows Inspect.exe from the SDK.",
+  "test": "Checker requires A8 to carry evidence class automated and cite S412.",
+  "informs": [
+    "MG-315"
+  ]
+}

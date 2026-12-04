@@ -1,0 +1,27 @@
+{
+  "access_date": "2026-12-01",
+  "alternatives": "Rely on errors at generation time (rejected: surprise failure).",
+  "authors": "Anthropic",
+  "category": "api-spec",
+  "claim": "Get a Model returns the same model object for a model ID or alias and can resolve an alias to a model ID; lifecycle, deprecated_at and retires_at describe retirement, and a retired model fails inference.",
+  "decision": "MG-583 R4-D06, R4-D24: alias resolution and lifecycle-based announcement.",
+  "design_hypothesis": "Re-reading the selected model's lifecycle lets the app announce deprecation instead of failing at generation time.",
+  "doi": "none",
+  "id": "S991",
+  "informs": [
+    "MG-583",
+    "MG-588",
+    "MG-590"
+  ],
+  "limitations": "Reference page only; no live call; retirement dates can be revised before retirement as the page notes.",
+  "locator": "GET /v1/models/{model_id}: description; Path parameters; Returns",
+  "method": "Official API reference.",
+  "provenance_license": "Documentation paraphrased; nothing copied.",
+  "test": "scripts/round4_research_check.py --feature MG-583 (CTest docs.round4_research_mg583); MG-588 deprecated-model fixture",
+  "title": "Get a Model (Claude API reference)",
+  "url": "https://platform.claude.com/docs/en/api/models/retrieve",
+  "venue": "Claude Platform documentation (API reference)",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-01 (MG-583 research)",
+  "year": "2026"
+}

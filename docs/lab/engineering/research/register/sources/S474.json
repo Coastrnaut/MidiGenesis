@@ -1,0 +1,24 @@
+{
+  "id": "S474",
+  "category": "api-spec",
+  "title": "LockFileEx function (fileapi.h)",
+  "authors": "Microsoft",
+  "year": "living document",
+  "venue": "learn.microsoft.com (Win32 API reference)",
+  "doi": "none",
+  "url": "https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-lockfileex",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-11-30 (MG-322..MG-326 research)",
+  "claim": "LockFileEx takes a shared or exclusive byte-range lock, optionally failing immediately; locking a range beyond end of file is allowed; when a process terminates or closes the handle the operating system releases its locks, but the release may take some time, so processes should unlock explicitly.",
+  "locator": "Parameters (dwFlags: LOCKFILE_EXCLUSIVE_LOCK, LOCKFILE_FAIL_IMMEDIATELY); Remarks",
+  "limitations": "Living document; byte-range locks on network shares depend on the redirector (local filesystem only is supported, ADR R3-0001).",
+  "provenance_license": "Microsoft documentation paraphrased; nothing copied or committed.",
+  "decision": "MG-325: the project lock is an exclusive, fail-immediately byte-range lock beyond the end of workspace.lock; a crashed holder's lock is released by the OS, so a leftover lock file without a held lock is diagnosed as stale, never as a live writer.",
+  "design_hypothesis": "OS-held locks cannot go stale; the file content only describes the holder for diagnosis.",
+  "alternatives": "Presence of a lock file alone (rejected: crashes leave false locks); PID liveness checks (rejected: PID reuse).",
+  "test": "tests/qt/test_workspace_lock.cpp (two processes, killed holder)",
+  "informs": [
+    "MG-325"
+  ]
+}

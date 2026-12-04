@@ -1,0 +1,26 @@
+{
+  "id": "S674",
+  "category": "hci",
+  "title": "Wizards: Definition and Design Recommendations",
+  "authors": "Raluca Budiu (Nielsen Norman Group)",
+  "year": "2017",
+  "venue": "Nielsen Norman Group articles (official)",
+  "doi": "none",
+  "url": "https://www.nngroup.com/articles/wizards/",
+  "access_date": "2026-12-01",
+  "verification_level": "official page",
+  "verified_via": "Read-only fetch of the article on 2026-12-01 (MG-394).",
+  "locator": "Recommendations: when to use wizards, showing steps, naming the next step",
+  "claim": "Wizards help novices with infrequent processes but add clicks for repeated use, block other work when modal and make resumption hard; show the steps with the current one highlighted and label the next action by name rather than a generic Next.",
+  "method": "Practitioner usability guidelines drawn from NN/g research and reviews.",
+  "limitations": "General guidance without a step-count limit; not specific to music software; no measurement for this studio.",
+  "provenance_license": "Cited and paraphrased only; no text, artwork or UI assets copied.",
+  "design_hypothesis": "A non-modal Simple-mode page that names the single next action (Create song, Listen, Open in Edit) keeps the first song within three primary actions without blocking the rest of the studio.",
+  "alternatives": "The modal composition wizard (Generate > Compose) as the only route.",
+  "test": "ux.studio2_first_song (MG-314 harness: primary actions <= 3); test_simple_mode (next action per state).",
+  "decision": "Simple mode is an inline page with prompt, settings, actual job state and a next-action button labelled by its action; the modal wizard stays available for advanced options.",
+  "informs": [
+    "MG-394",
+    "MG-448"
+  ]
+}

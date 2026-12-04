@@ -1,0 +1,24 @@
+{
+  "id": "S603",
+  "category": "api-spec",
+  "title": "midiOutShortMsg function (mmeapi.h)",
+  "authors": "Microsoft",
+  "year": "2024",
+  "venue": "learn.microsoft.com",
+  "doi": "none",
+  "url": "https://learn.microsoft.com/en-us/windows/win32/api/mmeapi/nf-mmeapi-midioutshortmsg",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-11-30 (MG-523 research)",
+  "claim": "A short message is packed with the status byte in the lowest byte and the data bytes above it. The call may not return until the message has been sent. It can fail with MIDIERR_NOTREADY when the hardware is busy, or MMSYSERR_INVALHANDLE when the handle is invalid.",
+  "locator": "Parameters (dwMsg packing); Return value; Remarks",
+  "limitations": "Synchronous send with no timestamped scheduling, so timing comes from the caller's clock.",
+  "provenance_license": "Microsoft documentation paraphrased; nothing copied.",
+  "decision": "MG-523: the output scheduler sends messages from the service thread at their due time, using a monotonic clock. Send failures are reported, and an invalid handle is treated as device loss followed by a safe stop.",
+  "design_hypothesis": "Caller-side scheduling with a monotonic clock is testable through a mock clock and a mock port.",
+  "alternatives": "midiStream* buffered output (deferred: harder to stop instantly and to test).",
+  "test": "tests/gui/test_midi_output.cpp",
+  "informs": [
+    "MG-523"
+  ]
+}

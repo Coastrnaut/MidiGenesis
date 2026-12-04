@@ -1,0 +1,25 @@
+{
+  "id": "S1033",
+  "category": "api-spec",
+  "title": "Effort",
+  "authors": "Anthropic",
+  "year": "2026",
+  "venue": "Claude API documentation (platform.claude.com)",
+  "doi": "none",
+  "url": "https://platform.claude.com/docs/en/build-with-claude/effort",
+  "access_date": "2026-12-01",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-01 (MG-588 research)",
+  "claim": "Effort is set as output_config.effort (low, medium, high, xhigh, max) on supported models; without it the model default applies (medium on Opus 5.5 and Haiku 5.5, high on the others); xhigh is not available on every model that supports max; max_tokens is a hard limit on total output including thinking; lower effort reduces tokens and cost.",
+  "locator": "Set the effort level; Effort levels table; Recommended effort levels; Availability",
+  "method": "Official documentation.",
+  "limitations": "Effort is a behavioural signal, not a token budget; the quality effect varies by task and is not measured here.",
+  "provenance_license": "Documentation paraphrased; nothing copied.",
+  "design_hypothesis": "Defaulting to medium where offered matches the newest Opus default and lowers cost on models whose default is high, while the person can raise it in Advanced.",
+  "alternatives": "Not sending effort (cost varies by model); high (more spend by default).",
+  "test": "core.model_parameters (effort default, unsupported, medium not offered); test_provider_parameters (effort reaches ClaudeConfig)",
+  "decision": "MG-588: effort medium when the model offers it, otherwise not sent; offered levels from capabilities.effort or the cited table.",
+  "informs": [
+    "MG-588"
+  ]
+}

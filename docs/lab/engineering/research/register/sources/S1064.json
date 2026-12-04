@@ -1,0 +1,25 @@
+{
+  "access_date": "2026-12-01",
+  "doi": "none",
+  "provenance_license": "Documentation paraphrased; nothing copied.",
+  "year": "2018",
+  "id": "S1064",
+  "category": "hci",
+  "title": "Visibility of System Status (Usability Heuristic #1)",
+  "authors": "Aurora Harley (Nielsen Norman Group)",
+  "venue": "Nielsen Norman Group articles",
+  "url": "https://www.nngroup.com/articles/visibility-system-status/",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-01 (MG-595 research)",
+  "locator": "Summary; Communicate clearly; Transparency builds trust",
+  "claim": "Systems should keep users informed about what is going on with timely feedback, surface backstage state that affects decisions, and explain state changes instead of hiding them.",
+  "method": "Practitioner article on a usability heuristic.",
+  "limitations": "Heuristic guidance, not a controlled study; nothing specific to AI agents.",
+  "design_hypothesis": "One view of what the AI is doing now (tasks, counts, cost, approvals) with unknown states named reduces surprise.",
+  "alternatives": "Separate panels only (task cards, cost view, inbox) reachable through menus.",
+  "test": "tests/core_standalone/ai_activity_check.cpp",
+  "decision": "MG-595: one AI activity view built from durable records only.",
+  "informs": [
+    "MG-595"
+  ]
+}

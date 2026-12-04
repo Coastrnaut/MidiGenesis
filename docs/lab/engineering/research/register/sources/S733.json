@@ -1,0 +1,25 @@
+{
+  "id": "S733",
+  "category": "hci",
+  "title": "Visual Studio Code documentation: Merge conflicts (3-way merge editor)",
+  "authors": "Microsoft",
+  "year": "living document (current at access)",
+  "venue": "code.visualstudio.com documentation",
+  "doi": "none",
+  "url": "https://code.visualstudio.com/docs/sourcecontrol/merge-conflicts",
+  "access_date": "2026-12-01",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-01 (MG-385 research)",
+  "claim": "The 3-way merge editor shows the incoming and current versions side by side with the result below; the common ancestor (base) can be shown through an alternative layout; per conflict the user accepts one side or combines both, may edit the result by hand, and an unresolved-conflict count guides the user to what remains.",
+  "locator": "Use the 3-way merge editor; Accept changes in the merge editor; Manual edits in the merge editor; Alternative layouts",
+  "method": "Product documentation of a widely used editor (describes features, not measured usability).",
+  "limitations": "Text files and a pointer-driven editor; no evidence that the layout suits musical material; no user study.",
+  "provenance_license": "Microsoft documentation paraphrased; nothing copied or committed; no UI code or artwork reused.",
+  "design_hypothesis": "Showing base, current and incoming for every conflict, with explicit per-conflict choices (keep current, take incoming, take base, manual) and a remaining-conflict count, lets the person decide without automatic overwrites.",
+  "alternatives": "Two-way view without the base (rejected: the reason for a conflict is invisible); automatic resolution (rejected by the plan).",
+  "test": "tests/core_standalone/workspace_merge_conflicts_check.cpp; tests/gui/test_studio_merge.cpp",
+  "decision": "MG-385: every conflict row carries base/current/incoming text and allowed choices; keep current is the default; rows are deterministic; no rows without a common ancestor.",
+  "informs": [
+    "MG-385"
+  ]
+}

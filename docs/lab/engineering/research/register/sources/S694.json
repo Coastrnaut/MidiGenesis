@@ -1,0 +1,25 @@
+{
+  "id": "S694",
+  "category": "accessibility",
+  "title": "Text scaling (Windows apps)",
+  "authors": "Microsoft",
+  "year": "2022",
+  "venue": "Microsoft Learn, Windows apps design guidance (page dated 2022-05-03, updated 2026-06-25)",
+  "doi": "none",
+  "url": "https://learn.microsoft.com/en-us/windows/apps/develop/input/text-scaling",
+  "access_date": "2026-12-01",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-01 (MG-534 research); Overview, Support and UX guidance read.",
+  "method": "Platform design guidance read; reproduced as a larger application font in automated runs.",
+  "locator": "Overview (100% to 225%); Support (custom controls and hard-coded heights need work); UX guidance (use auto-sizing, text wrapping, clip at the end with a tooltip)",
+  "claim": "Windows lets users enlarge text only, from 100% to 225%; controls and containers must resize and reflow; apps should avoid absolute control sizes and, where text is trimmed, offer the full text another way.",
+  "limitations": "Written for WinUI; Qt Widgets does not follow the Windows text-scale setting by itself, so the automated runs apply a 1.5x application font as the equivalent layout load; the real setting is owner-pending.",
+  "provenance_license": "Microsoft documentation paraphrased; nothing copied.",
+  "decision": "MG-534: every scale run also checks the default layout with a 1.5x application font; elided labels and tabs are not counted as clipped (they keep the full text in their spoken name or tooltip).",
+  "design_hypothesis": "A larger application font exposes the same fixed-size controls the Windows text-scale setting would.",
+  "alternatives": "Reading the Windows text-scale setting (rejected: not available on the offscreen platform; MG-535 adds in-app text size).",
+  "test": "tests/gui/test_dpi_scaling.cpp (noClippedControls, font x1.5)",
+  "informs": [
+    "MG-534"
+  ]
+}

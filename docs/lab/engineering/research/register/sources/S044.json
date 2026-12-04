@@ -1,0 +1,26 @@
+{
+  "id": "S044",
+  "category": "algorithmic",
+  "title": "A Functional Taxonomy of Music Generation Systems",
+  "authors": "Dorien Herremans; Ching-Hua Chuan; Elaine Chew",
+  "year": "2017",
+  "venue": "ACM Computing Surveys 50(5), article 69",
+  "doi": "10.1145/3108242",
+  "url": "https://doi.org/10.1145/3108242",
+  "access_date": "2026-11-30",
+  "verification_level": "abstract",
+  "verified_via": "Crossref API record api.crossref.org/works/10.1145/3108242; https://arxiv.org/abs/1812.04186",
+  "claim": "Classifies generation systems by musical function served rather than technique.",
+  "locator": "abstract",
+  "limitations": "Taxonomic, no evaluation.",
+  "provenance_license": "ACM copyright; arXiv preprint licence.",
+  "decision": "Tool schema carries a 'function' field separate from method family; planner selects tools by function tag.",
+  "informs": [
+    "MG-183",
+    "MG-187",
+    "MG-203",
+    "MG-252",
+    "MG-254",
+    "MG-255"
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "id": "S706",
+  "category": "api-spec",
+  "title": "System Error Codes (0-499) (WinError.h)",
+  "authors": "Microsoft",
+  "year": "living document (page dated 2025-07-14)",
+  "venue": "Microsoft Learn, Win32 documentation",
+  "doi": "none",
+  "url": "https://learn.microsoft.com/en-us/windows/win32/debug/system-error-codes--0-499-",
+  "access_date": "2026-12-01",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-01 (MG-350 research)",
+  "claim": "Windows reports access denied (5), write protected media (19), device write faults (29), sharing violations when another process uses a file (32), lock violations on a locked region (33), and a full disk (39 handle disk full, 112 not enough space) as distinct system error codes.",
+  "locator": "ERROR_ACCESS_DENIED, ERROR_WRITE_PROTECT, ERROR_WRITE_FAULT, ERROR_SHARING_VIOLATION, ERROR_LOCK_VIOLATION, ERROR_HANDLE_DISK_FULL, ERROR_DISK_FULL",
+  "method": "Vendor API reference (living document).",
+  "limitations": "Lists codes and one-line descriptions only; how SQLite maps them to its own result codes is not covered here (the adapter maps SQLite primary result codes).",
+  "provenance_license": "Microsoft documentation paraphrased; nothing copied or committed.",
+  "design_hypothesis": "Many operating-system causes lead to the same user action, so four user-facing kinds (full, permission, locked, I/O) plus corrupt and other give actionable messages.",
+  "alternatives": "Showing raw error codes (rejected: not actionable); one generic 'save failed' message (rejected: hides what to do).",
+  "test": "tests/core_standalone/workspace_disk_fault_check.cpp checkClassification; tests/workspace_qt/test_workspace_disk_faults.cpp",
+  "decision": "MG-350: classifyStoreFailure maps ws.store.disk_full / permission / busy / io / corrupt to plain messages and actions without paths; the save badge tooltip shows them with the retry and recovery-copy actions.",
+  "informs": [
+    "MG-350"
+  ]
+}

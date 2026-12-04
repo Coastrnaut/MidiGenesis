@@ -1,0 +1,25 @@
+{
+  "id": "S1103",
+  "category": "algorithmic",
+  "title": "ByteComposer: a Human-like Melody Composition Method based on Language Model Agent",
+  "authors": "Xia Liang; Xingjian Du; Jiaju Lin; Pei Zou; Yuan Wan; Bilei Zhu",
+  "year": "2024",
+  "venue": "arXiv preprint arXiv:2402.17785 (v2, 7 Mar 2024)",
+  "doi": "none",
+  "url": "https://arxiv.org/abs/2402.17785",
+  "access_date": "2026-12-02",
+  "verification_level": "abstract",
+  "verified_via": "One read-only page fetch on 2026-12-02 (MG-613 research)",
+  "locator": "Abstract",
+  "claim": "A four-stage agent workflow (conception analysis, draft composition, self-evaluation and modification, aesthetic selection) combining LLMs with symbolic generation models was rated by professional composers at about novice-composer level.",
+  "method": "System paper with expert multi-dimensional ratings.",
+  "limitations": "Melody only; small expert panel; abstract-level verification.",
+  "provenance_license": "Cited and paraphrased only; no text copied.",
+  "design_hypothesis": "Generating several drafts and then selecting is a distinct stage worth budgeting in campaigns.",
+  "alternatives": "One draft per brief.",
+  "test": "scripts/round5_research_check.py (CTest docs.round5_research_mg613); owning feature tests per the Round 5 note",
+  "decision": "MG-633: campaign stages include variants then selection.",
+  "informs": [
+    "MG-633"
+  ]
+}

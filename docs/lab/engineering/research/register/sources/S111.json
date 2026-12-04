@@ -1,0 +1,21 @@
+{
+  "id": "S111",
+  "category": "algorithmic",
+  "title": "A fast and elitist multiobjective genetic algorithm: NSGA-II",
+  "authors": "Deb, K.; Pratap, A.; Agarwal, S.; Meyarivan, T.",
+  "year": "2002",
+  "venue": "IEEE Transactions on Evolutionary Computation 6(2):182-197",
+  "doi": "10.1109/4235.996017",
+  "url": "https://doi.org/10.1109/4235.996017",
+  "access_date": "2026-11-30",
+  "verification_level": "bibliographic record",
+  "verified_via": "https://api.crossref.org/works/10.1109/4235.996017",
+  "claim": "Introduces NSGA-II with fast non-dominated sorting of a population into Pareto fronts and a crowding distance that prefers less crowded solutions within a front.",
+  "locator": "Crossref record (title, authors, volume, issue, pages); article text not read",
+  "limitations": "Only the bibliographic record was verified; Pareto dominance, non-dominated fronts and crowding distance are used in their standard textbook form and checked by an independent brute-force oracle. The evolutionary loop of NSGA-II is not used; nothing here concerns musical preference.",
+  "provenance_license": "IEEE article; cited, not reproduced; own implementation.",
+  "decision": "MG-274 ranks candidates by non-dominated fronts with crowding distance as a tie-breaker; weights only order candidates inside a front; unknown objectives are incomparable by default.",
+  "informs": [
+    "MG-274"
+  ]
+}

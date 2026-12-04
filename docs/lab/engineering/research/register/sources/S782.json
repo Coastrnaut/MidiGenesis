@@ -1,0 +1,25 @@
+{
+  "id": "S782",
+  "category": "accessibility",
+  "title": "Understanding Success Criterion 1.3.3: Sensory Characteristics (WCAG 2.2)",
+  "authors": "W3C Web Accessibility Initiative",
+  "year": "living document",
+  "venue": "W3C WAI, Understanding WCAG 2.2",
+  "doi": "none",
+  "url": "https://www.w3.org/WAI/WCAG22/Understanding/sensory-characteristics.html",
+  "access_date": "2026-12-01",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-01 (MG-539 research)",
+  "claim": "Level A: instructions must not rely only on shape, size, visual location, orientation or sound; a cue given by sound (such as a tone meaning a task is done) needs a text equivalent so people who cannot hear it can still proceed.",
+  "locator": "Intent",
+  "method": "Normative success criterion with informative explanation.",
+  "limitations": "Targets web content instructions; a music studio is inherently audio-centred, so the criterion is applied to task feedback, not to the music itself.",
+  "provenance_license": "Paraphrased; nothing copied.",
+  "design_hypothesis": "If every result of the first-song journey (created, failed, cancelled, saved, playback did not start) is stated in text and listening is one option among others, a person without audio output completes the journey.",
+  "alternatives": "Listen as the only next action; a sound when the song is ready.",
+  "test": "core.shell_first_run (playback-unavailable state and text); test_first_run_accessibility (listeningIsOptional)",
+  "decision": "MG-539: Open in Edit and Save song next to Listen; a text state when playback does not start.",
+  "informs": [
+    "MG-539"
+  ]
+}

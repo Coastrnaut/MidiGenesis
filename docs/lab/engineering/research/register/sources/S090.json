@@ -1,0 +1,21 @@
+{
+  "id": "S090",
+  "category": "math-stochastic",
+  "title": "Multiple-valued stationary state and its instability of the transmitted light by a ring cavity system",
+  "authors": "Kensuke Ikeda",
+  "year": "1979",
+  "venue": "Optics Communications 30(2):257-261",
+  "doi": "10.1016/0030-4018(79)90090-7",
+  "url": "https://doi.org/10.1016/0030-4018(79)90090-7",
+  "access_date": "2026-11-30",
+  "verification_level": "bibliographic record",
+  "verified_via": "https://api.crossref.org/works/10.1016/0030-4018(79)90090-7",
+  "claim": "Origin of the ring-cavity model from which the Ikeda map is derived (instability of transmitted light in a ring cavity), per title.",
+  "locator": "Crossref record; article text not read",
+  "limitations": "Bibliographic record only; the planar map with parameter u used in MG-238 is the later simplified form (S091).",
+  "provenance_license": "Elsevier copyright; nothing reproduced.",
+  "decision": "Cited as the origin of the Ikeda map in MG-238; the implemented form follows S091.",
+  "informs": [
+    "MG-238"
+  ]
+}

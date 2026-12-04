@@ -1,0 +1,26 @@
+{
+  "id": "S800",
+  "category": "hci",
+  "title": "Prompting best practices: Structure prompts with XML tags (Claude Platform documentation)",
+  "authors": "Anthropic",
+  "year": "2026 (living documentation)",
+  "venue": "platform.claude.com",
+  "doi": "none",
+  "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices",
+  "access_date": "2026-12-01",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-01 (MG-447 research); the older use-xml-tags URL now serves this page",
+  "method": "Official vendor documentation (prompt construction guidance).",
+  "locator": "General techniques: Structure prompts with XML tags",
+  "claim": "Prompts that mix instructions, context, examples and variable inputs are parsed more reliably when each kind of content is wrapped in its own clearly named section, which reduces misinterpretation.",
+  "limitations": "Vendor guidance about one provider's models, not a user study; says nothing about musician interfaces or local models.",
+  "provenance_license": "Documentation paraphrased; nothing copied.",
+  "design_hypothesis": "Keeping the musician's free text separate from structured musical fields (genre, tempo, meter, duration, instruments, constraints) in one versioned record lets later payload builders label each part instead of concatenating them, and lets explicit fields override what the text says.",
+  "alternatives": "One free-text box only (rejected: fields cannot be validated or shown separately); concatenating fields into the prompt text (rejected: the stored brief could no longer be edited field by field).",
+  "test": "tests/core_standalone/composer_brief_check.cpp (round trip of every field; conversion oracle into the lead composer brief).",
+  "decision": "MG-447: the brief is a strict versioned record mg.composer.brief/1 with a prompt and separate optional structured fields.",
+  "informs": [
+    "MG-447",
+    "MG-449"
+  ]
+}

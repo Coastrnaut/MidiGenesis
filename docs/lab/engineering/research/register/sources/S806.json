@@ -1,0 +1,25 @@
+{
+  "id": "S806",
+  "category": "hci",
+  "title": "Designing Creative AI Partners with COFI: A Framework for Modeling Interaction in Human-AI Co-Creative Systems",
+  "authors": "Jeba Rezwana and Mary Lou Maher",
+  "year": "2022 (arXiv 2204.07666; ACM Transactions on Computer-Human Interaction)",
+  "venue": "arXiv preprint (cs.HC)",
+  "doi": "none",
+  "url": "https://arxiv.org/abs/2204.07666",
+  "access_date": "2026-12-01",
+  "verification_level": "abstract",
+  "verified_via": "One read-only fetch of the arXiv abstract page on 2026-12-01 (MG-451 research); full text not read",
+  "method": "Framework paper with an analysis of 92 existing co-creative systems coded with the framework.",
+  "locator": "Abstract",
+  "claim": "Interaction dynamics such as turn-taking, contribution type and communication shape co-creation; most co-creative systems emphasise AI capability over interaction design, and more communication between user and AI is needed for partnership.",
+  "limitations": "Abstract-level reading; a classification framework, not a controlled study of plan presentation in music software.",
+  "provenance_license": "Abstract paraphrased; nothing copied.",
+  "design_hypothesis": "Showing the AI's (or planner's) intended structure in plain words before any contribution is accepted is a concrete communication channel that keeps the musician in control of the next turn.",
+  "alternatives": "Generate music directly and let the musician infer the plan (rejected: no communication before contribution).",
+  "test": "tests/gui/test_plan_card_panel.cpp (plan shown with its source before anything is accepted; nothing changes).",
+  "decision": "MG-451: the plan card describes sections, chords, themes, tracks and duration, states whether the plan is accepted, detached or a preview, and never changes the song.",
+  "informs": [
+    "MG-451"
+  ]
+}

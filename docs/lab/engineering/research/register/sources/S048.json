@@ -1,0 +1,24 @@
+{
+  "id": "S048",
+  "category": "algorithmic",
+  "title": "An Expert System for Harmonizing Four-Part Chorales",
+  "authors": "Kemal Ebcioglu",
+  "year": "1988",
+  "venue": "Computer Music Journal 12(3):43-51",
+  "doi": "10.2307/3680335",
+  "url": "https://doi.org/10.2307/3680335",
+  "access_date": "2026-11-30",
+  "verification_level": "bibliographic record",
+  "verified_via": "Crossref bibliographic query",
+  "claim": "CHORAL rule-based chorale harmoniser using generate-and-test with backtracking (method per secondary abstracts).",
+  "locator": "bibliographic; method via secondary sources",
+  "limitations": "Rule counts differ between sources; style-specific.",
+  "provenance_license": "MIT Press copyright; rules not copied.",
+  "decision": "Voice-leading checks as hard constraints with backtracking; fixed-progression regression with no parallel perfect intervals and voices in range.",
+  "informs": [
+    "MG-222",
+    "MG-226",
+    "MG-246",
+    "MG-280"
+  ]
+}

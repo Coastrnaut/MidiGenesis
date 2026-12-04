@@ -1,0 +1,25 @@
+{
+  "id": "S602",
+  "category": "api-spec",
+  "title": "Windows MIDI Services overview",
+  "authors": "Microsoft",
+  "year": "living page",
+  "venue": "microsoft.github.io/MIDI",
+  "doi": "none",
+  "url": "https://microsoft.github.io/MIDI/overview",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-11-30 (MG-521 research)",
+  "claim": "Windows MIDI Services reroutes the existing WinMM and WinRT MIDI 1.0 APIs through the new MIDI service instead of straight to device drivers. As a result, WinMM applications no longer lock ports, can share them with other clients, and can reach ports created from MIDI 2.0 endpoints at the MIDI 1.0 level. New capabilities such as scheduled messages and virtual devices need the new SDK.",
+  "locator": "Changes from the past; Backwards compatibility; SDK Reference for Software Developers",
+  "limitations": "The SDK is not part of the installed Windows 10.0.26100 SDK; only the older WinRT Windows.Devices.Midi headers are present. Port-sharing behaviour depends on the service being installed on the machine.",
+  "provenance_license": "Microsoft documentation paraphrased; nothing copied.",
+  "decision": "MG-521/523: the adapters use WinMM (mmeapi.h, Winmm.lib). This works with and without Windows MIDI Services, and the new SDK is recorded as unavailable. No MIDI 2.0 features are claimed.",
+  "design_hypothesis": "WinMM keeps a single native path on every supported Windows build and gains port sharing where the service is installed.",
+  "alternatives": "Windows MIDI Services App SDK (not installed; needs a separate SDK and runtime); WinRT Windows.Devices.Midi (rejected: needs app/COM apartment set-up and offers no extra value for MIDI 1.0).",
+  "test": "docs/lab/engineering/rounds/round3/research/mg-521-midi-input.md (API decision)",
+  "informs": [
+    "MG-521",
+    "MG-523"
+  ]
+}

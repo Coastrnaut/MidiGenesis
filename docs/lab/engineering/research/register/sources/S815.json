@@ -1,0 +1,25 @@
+{
+  "id": "S815",
+  "category": "api-spec",
+  "title": "QThreadPool Class (Qt 6)",
+  "authors": "The Qt Company",
+  "year": "living document (Qt 6)",
+  "venue": "Qt 6 documentation",
+  "doi": "none",
+  "url": "https://doc.qt.io/qt-6/qthreadpool.html",
+  "access_date": "2026-12-01",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-01 (MG-547 research); start, tryStart, maxThreadCount and tryTake descriptions read.",
+  "claim": "start() runs a runnable on a free thread or otherwise adds it to a run queue (ordered by an optional priority) without a documented size bound; tryStart() never queues and returns false when no thread is free; maxThreadCount bounds the threads (at least one); tryTake() removes a runnable that has not started.",
+  "locator": "QThreadPool::start, tryStart, maxThreadCount, tryTake",
+  "method": "Framework API documentation.",
+  "limitations": "Describes the pool, not the process-wide QtConcurrent usage pattern; the absence of a stated queue bound is read from the documentation, not measured.",
+  "provenance_license": "Cited and paraphrased only; no text copied.",
+  "design_hypothesis": "A studio job list needs a bounded waiting queue that refuses at once and a cancellation that removes waiting work, which the global pool does not provide; an own fixed pool in the Qt-free core gives both and is testable in the core-only build.",
+  "alternatives": "QThreadPool with maxThreadCount plus tryTake (no queue bound or refusal; Qt dependency in the core); std::async (unbounded threads).",
+  "test": "core.jobs_standalone (bounds, refusal, cancel before start); test_async_jobs",
+  "decision": "MG-547: mg::jobs::JobScheduler (1..16 workers, 1..4096 waiting, jobs.queue.full) replaces QtConcurrent::run in the studio job list.",
+  "informs": [
+    "MG-547"
+  ]
+}

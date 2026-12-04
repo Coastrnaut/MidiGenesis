@@ -1,0 +1,28 @@
+{
+  "id": "S1120",
+  "category": "theory",
+  "title": "The melodic-harmonic 'divorce' in rock",
+  "authors": "David Temperley",
+  "year": "2007",
+  "venue": "Popular Music 26(2), 323-342 (Cambridge University Press)",
+  "doi": "10.1017/S0261143007001249",
+  "url": "https://www.cambridge.org/core/journals/popular-music/article/melodicharmonic-divorce-in-rock/33D93CFAE1EDBC800B86318078D35F7C",
+  "access_date": "2026-12-02",
+  "verification_level": "abstract",
+  "verified_via": "One read-only page fetch on 2026-12-02 (MG-613 research)",
+  "locator": "Abstract",
+  "claim": "Rock melodies often separate from the harmony (non-chord tones that do not resolve by step), mainly in pentatonic melodies and in verses rather than choruses; a common pattern is a stratified verse followed by a unified chorus.",
+  "method": "Music-theoretic analysis of rock examples.",
+  "limitations": "Rock repertoire; abstract-level verification.",
+  "provenance_license": "Cited and paraphrased only; no text copied.",
+  "design_hypothesis": "Melody-chord fit guards and snapping must be optional and style- and section-aware (stricter in choruses).",
+  "alternatives": "One strict chord-tone rule for every style.",
+  "test": "scripts/round5_research_check.py (CTest docs.round5_research_mg613); owning feature tests per the Round 5 note",
+  "decision": "MG-620, MG-621 optional fit realizations; MG-623 section-aware fit; MG-635 genre conventions.",
+  "informs": [
+    "MG-620",
+    "MG-621",
+    "MG-623",
+    "MG-635"
+  ]
+}

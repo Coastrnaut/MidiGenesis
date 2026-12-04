@@ -1,0 +1,25 @@
+{
+  "id": "S311",
+  "category": "hci",
+  "title": "HAX Toolkit Design Library: Guidelines for Human-AI Interaction (G1-G18 entries)",
+  "authors": "Microsoft (HAX Toolkit, Microsoft Research and Aether)",
+  "year": "2026 (living page; no update date shown)",
+  "venue": "Microsoft HAX Toolkit website",
+  "doi": "none",
+  "url": "https://www.microsoft.com/en-us/haxtoolkit/library/",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "Fetched the Design Library page (G1-G18 titles and one-sentence descriptions) and the Design Library overview page (filters by AI type, product category and guideline).",
+  "locator": "Design Library, guideline entries G1-G18; Design Library overview",
+  "claim": "The toolkit republishes the 18 CHI 2019 guidelines with current titles and short descriptions and pairs them with design patterns and real-product examples filterable by guideline, as practical guidance for building AI experiences people can understand and control.",
+  "method": "Practitioner resource curated by Microsoft; examples are collected product illustrations, not a new empirical study.",
+  "limitations": "Living page without a visible update date; the phase grouping is not shown on the fetched library page (taken from S310 Table 1); examples come from general AI products, none from music software.",
+  "provenance_license": "Microsoft web content cited and paraphrased; guideline titles only; no images or pattern text copied.",
+  "decision": "Use the toolkit's current guideline titles in the MG-304 matrix and its pattern catalogue as a lookup for UI options in downstream features.",
+  "alternatives": "Cite only the 2019 paper wording (risks drift from the maintained toolkit); cite the MSR blog summary (secondary).",
+  "test": "Every MG-304 matrix row cites S311 (checker rule); owners of downstream features re-check the living page when implementing.",
+  "informs": [
+    "MG-304",
+    "MG-479"
+  ]
+}

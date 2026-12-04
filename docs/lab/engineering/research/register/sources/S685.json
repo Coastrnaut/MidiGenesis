@@ -1,0 +1,25 @@
+{
+  "id": "S685",
+  "category": "api-spec",
+  "title": "Cancellation in Managed Threads",
+  "authors": "Microsoft",
+  "year": "2026",
+  "venue": "Microsoft Learn, .NET documentation (updated 2026)",
+  "doi": "none",
+  "url": "https://learn.microsoft.com/en-us/dotnet/standard/threading/cancellation-in-managed-threads",
+  "access_date": "2026-12-01",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-01 (MG-371 research); introduction and the listening sections read.",
+  "method": "Platform documentation of a cooperative cancellation model.",
+  "locator": "Introduction; 'Operation Cancellation Versus Object Cancellation'; 'Listening by Polling'; 'Listening by Registering a Callback'; 'Listening by Using a Wait Handle'",
+  "claim": "A token source issues one cancellation request to every copy of its token; listeners respond by polling, by registered callbacks (which should be fast and are used to unblock operations such as web requests) or by waiting on a handle; a cancelled token cannot be reset.",
+  "limitations": ".NET API documentation; MidiGenesis uses the equivalent C++20 standard facilities (S686), not .NET.",
+  "provenance_license": "Documentation paraphrased; nothing copied.",
+  "decision": "MG-371: one cancellation signal per session run reaches providers by callback, stream consumers by polling between events and waiting workers by an interruptible wait.",
+  "design_hypothesis": "Cooperative cancellation with three listening styles stops every worker promptly without forcing unsafe termination.",
+  "alternatives": "A bare atomic flag (rejected: waits do not wake and providers are not told).",
+  "test": "tests/unit/test_cancellation.cpp",
+  "informs": [
+    "MG-371"
+  ]
+}

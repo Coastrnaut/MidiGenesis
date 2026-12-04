@@ -1,0 +1,22 @@
+{
+  "id": "S420",
+  "category": "api-spec",
+  "title": "QPainter Class (Qt 6)",
+  "authors": "The Qt Company",
+  "year": "2026 (Qt 6 documentation, current)",
+  "venue": "Qt documentation",
+  "doi": "none",
+  "url": "https://doc.qt.io/qt-6/qpainter.html",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "Live retrieval of the class reference page",
+  "claim": "The raster (software) and OpenGL 2 backends are the performance-focused paths; solid or two-colour gradient rectangle fills, simple transforms (translation, scaling, right-angle rotation), unsmoothed pixmap drawing and rectangular clipping are listed as fast; on the raster engine coordinates beyond roughly plus or minus 2^15 are not guaranteed to render because short integers are used internally; logical coordinates map to device coordinates through the combined window, viewport and world transform.",
+  "locator": "Detailed Description: Performance; Coordinate Transformations; Limitations",
+  "limitations": "Reference documentation without benchmark data; the stated limits apply to the raster engine; other operations must be benchmarked on the target system.",
+  "provenance_license": "Cited and paraphrased only; no documentation text or code copied.",
+  "decision": "The draw list uses only solid rectangle fills, lines and text in integer viewport-relative coordinates clipped to [-64, extent+64], so no backend receives coordinates near the raster limit; patterns are optional overlays, not the main fill path.",
+  "informs": [
+    "MG-407",
+    "MG-408"
+  ]
+}
