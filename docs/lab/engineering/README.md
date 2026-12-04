@@ -44,6 +44,7 @@ artifacts under `specs/` were left as written; they name the old paths as they w
 | `docs/pdf/.gitignore` | `docs/lab/pdf/.gitignore` | Ignore rule for the research PDF cache (PDFs are never committed) |
 | `docs/guides/owner-validation.md` | `docs/lab/owner/owner-validation.md` | Owner-only hardware and installation checks (read by `governance.owner_scripts`, `owner_walkthrough`, `final_reconcile`) |
 | `docs/guides/listening-loop.md` | `docs/lab/owner/listening-loop.md` | Owner blind listening loop (BLIND-LISTENING-R5 procedure) |
+| `docs/guides/regression-and-ci.md` | `docs/lab/engineering/process/regression-and-ci.md` | Regression gates and CI evidence process (MG-570) |
 
 Kept in `docs/` because users or developers read them: `docs/licenses/THIRD_PARTY_NOTICES.md` (installed with the
 package) and `docs/licenses/dependencies.json` (named in package manifests and the SBOM), the guides, MGL, MCP,
