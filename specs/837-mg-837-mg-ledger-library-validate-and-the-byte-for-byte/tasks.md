@@ -31,10 +31,10 @@
 
 **Independent test**: `governance.r6_ledger_cpp_validate_diff`
 
-- [ ] T013 [US2] Write the differential harness tests/ledger_cpp/ledger_diff.cmake (scratch copies, both tools through `cmake -E env MG_LEDGER_PATH=...`, exit code, stdout line for line with CRLF folded, `file(SHA256)` of both copies vs each other and the input, needle and exit-code check per case, `REPORT` Markdown table, `PERTURB_CPP`, `NATIVE_EOL`)
+- [ ] T013 [US2] Write the differential harness tests/ledger_cpp/ledger_diff.cmake (scratch copies, both tools through `cmake -E env MG_LEDGER_PATH=...`, exit code, stdout line for line with CRLF folded, `file(SHA256)` of both copies vs each other and the input, needle and exit-code check per case, `REPORT` Markdown table, `PERTURB_CPP`, `NATIVE_EOL`, per-case `CASE_ENV` extra environment such as `MG_PLAN_PATH`/`MG_ID_MAP_PATH`)
 - [ ] T014 [P] [US2] Write the planted cases 00-14 and 36 (test_ledger.py defects, valid real ledger, divergence) in tests/ledger_cpp/cases/validate/*.cmake per data-model.md
 - [ ] T015 [P] [US2] Write the planted cases 15-27 (test_round2_audit.py defects: private manifest and spec copies under the case folder) in tests/ledger_cpp/cases/validate/*.cmake
-- [ ] T016 [P] [US2] Write the planted cases 28-35 (stale evidence and wording notes, declared amendment missing, Python value formatting, two internal-error cases) in tests/ledger_cpp/cases/validate/*.cmake
+- [ ] T016 [P] [US2] Write the planted cases 28-35 and 37-38 (environment overrides: `MG_PLAN_PATH` to a plan copy with a changed dependency line, `MG_ID_MAP_PATH` to an id map copy) (stale evidence and wording notes, declared amendment missing, Python value formatting, two internal-error cases) in tests/ledger_cpp/cases/validate/*.cmake
 - [ ] T017 [US2] Register `governance.r6_ledger_cpp_validate_diff` (TIMEOUT 600) with `mg_add_ledger_diff_test` in tests/ledger_cpp/CMakeLists.txt; confirm it fails before T018-T020
 - [ ] T018 [US2] Implement the plan parser, round blocks, declared total and Round 4/6 amendments (id map) in tools/ledger/ledger.cpp
 - [ ] T019 [US2] Implement validate: id rules, per-feature rules, predecessors, fake pass, evidence hashes, source revision existence and ancestry with the batched git prefetch, current feature, dependency rules in tools/ledger/validate.h and tools/ledger/validate.cpp
@@ -51,7 +51,7 @@
 
 - [ ] T023 Re-run `cmake --preset windows-msvc`; test-count check `ctest --preset windows-msvc-release -N -R "^(governance\.r6_ledger_cpp_roundtrip|governance\.r6_ledger_cpp_validate_diff|governance\.r6_ledger_cpp_negative)"` prints Total Tests: 3
 - [ ] T024 Run the named tests in windows-msvc-release (below normal, -j 8); core-release build and tests skipped in the slot (B6, the gate covers them)
-- [ ] T025 Write the evidence under .autonomy/evidence/MG-837/: ledger-diff.md (harness report of all cases plus round-trip hashes) and a run record with command, exit code, log sha256 and revision
+- [ ] T025 Write the evidence under .autonomy/evidence/MG-837/: ledger-diff.md (harness report of all cases plus round-trip hashes and the measured cold and warm `mg_ledger validate` time for SC-004) and a run record with command, exit code, log sha256 and revision
 - [ ] T026 Merge main (committed at once), Release build and the full Release ctest (`ctest --preset windows-msvc-release -j 8`), rerun load-related timeouts alone, record both counts in the evidence
 - [ ] T027 Checklist count 0 (`grep -c "\- \[ \]" specs/837-mg-837-mg-ledger-library-validate-and-the-byte-for-byte/checklists/*.md`) and the P9 final report
 

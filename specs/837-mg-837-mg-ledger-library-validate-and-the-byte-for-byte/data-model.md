@@ -19,7 +19,7 @@ form (LF or CRLF) recorded at load and reused on save.
 ## Planted case (tests/ledger_cpp/cases/validate/NN-name.cmake)
 
 Variables available to the case: `doc` (ledger text, edited in place), `CASE_DIR` (private scratch folder), `REPO`,
-`HEAD` (full revision), `PYTHON`. The case sets `EXPECT` (a substring the stdout must contain; empty for internal
+`HEAD` (full revision), `PYTHON`. The case may set `CASE_ENV` (extra `NAME=value` environment for both tools) and sets `EXPECT` (a substring the stdout must contain; empty for internal
 errors) and `EXPECT_EXIT` (0 or 1).
 
 | # | Case | Planted defect (based on) | Expected text |
@@ -60,4 +60,6 @@ errors) and `EXPECT_EXIT` (0 or 1).
 | 33 | python-values | MG-002 check exit_code `true`, name null; MG-144 predecessors `["MG-14'0"]` | `exit_code True` |
 | 34 | crash-no-state | MG-006 without `state` | (internal error; empty stdout) |
 | 35 | crash-real-validation | MG-007 real_validation `null` | (internal error; empty stdout) |
+| 37 | plan-path-override | `MG_PLAN_PATH` = active plan copy with MG-830's Dependency line changed (CASE_ENV) | `differ from plan` |
+| 38 | id-map-override | `MG_ID_MAP_PATH` = id map copy without its `amendments` header (CASE_ENV) | (both tools agree; exit as Python) |
 | 36 | divergence-valid | MG-001 blocked with blocker, MG-002 pass with a divergence note (test_ledger) | `ledger valid` (exit 0) |
