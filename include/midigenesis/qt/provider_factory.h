@@ -15,6 +15,7 @@
 // "exempt" loopback policy (MG-171) and need it under "require"; status-check entry points get no exemption. Chains
 // built on a worker thread use the embedded check because ConsentStore is GUI-thread only.
 #include <QtGlobal>
+#include <atomic>
 #include <functional>
 #include <memory>
 #include <mutex>
@@ -165,6 +166,8 @@ public:
     mg::ai::ProviderCapabilities capabilities() const override;
     mg::ai::StructuredResponse send(const mg::ai::StructuredRequest& req) override;  // never throws
     void cancel() override;
+    // MG-832: a cancel stops one request; the send it stopped resets every layer (resetCancel) when it ends.
+    void resetCancel() override;
     // Same semantics as OpenAiCompatibleProvider::complete: the configured model and output limit; on failure the
     // configured model is reported.
     mg::ai::ProviderResponse complete(const std::string& system, const std::string& user) override;
@@ -189,6 +192,7 @@ public:
 private:
     mg::ws::PersistentBudgetProvider* persistentBudget_ = nullptr;  // MG-494
     RetryOwner retryOwner_ = RetryOwner::Pipeline;
+    std::atomic<bool> cancelSeen_{false};  // MG-832
     friend class ProviderFactory;
     ProviderChain() = default;
     ProviderEntryPoint entry_ = ProviderEntryPoint::Test;

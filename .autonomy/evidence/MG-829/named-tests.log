@@ -1,0 +1,63 @@
+UpdateCTestConfiguration  from :C:/GIT/MidiGenesis/.claude/worktrees/slot-7/DartConfiguration.tcl
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-7/build/windows-msvc
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 92
+    Start 92: core.r6_lock_id_migration
+
+92: Test command: C:\GIT\MidiGenesis\.claude\worktrees\slot-7\build\windows-msvc\Release\mg_core_tests.exe "r6_lock_id_migration_check"
+92: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/slot-7/build/windows-msvc/tests
+92: Environment variables: 
+92:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+92: Environment variable modifications: 
+92:  PATH=path_list_prepend:C:/Qt/6.11.1/msvc2022_64/bin
+92: Test timeout computed to be: 600
+test 91
+    Start 91: core.r6_lock_duplicate_names
+
+91: Test command: C:\GIT\MidiGenesis\.claude\worktrees\slot-7\build\windows-msvc\Release\mg_core_tests.exe "r6_lock_duplicate_names_check"
+91: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/slot-7/build/windows-msvc/tests
+91: Environment variables: 
+91:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+91: Environment variable modifications: 
+91:  PATH=path_list_prepend:C:/Qt/6.11.1/msvc2022_64/bin
+91: Test timeout computed to be: 600
+test 90
+    Start 90: core.r6_lock_by_track_id
+
+90: Test command: C:\GIT\MidiGenesis\.claude\worktrees\slot-7\build\windows-msvc\Release\mg_core_tests.exe "r6_lock_by_track_id_check"
+90: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/slot-7/build/windows-msvc/tests
+90: Environment variables: 
+90:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+90: Environment variable modifications: 
+90:  PATH=path_list_prepend:C:/Qt/6.11.1/msvc2022_64/bin
+90: Test timeout computed to be: 600
+91:   duplicate Piano: ok
+91:   canon: ok
+91:   smf import: ok
+91:   ambiguous name: ok
+91: r6_lock_duplicate_names_check: OK
+90:   lock check: ok
+90:   workspace: ok
+90:   composition state: ok
+90: r6_lock_by_track_id_check: OK
+1/3 Test #90: core.r6_lock_by_track_id .........   Passed    0.01 sec
+2/3 Test #91: core.r6_lock_duplicate_names .....   Passed    0.02 sec
+92:   assign: ok
+92:   legacy import: ok
+92:   stored: ok
+92: r6_lock_id_migration_check: OK
+3/3 Test #92: core.r6_lock_id_migration ........   Passed    0.02 sec
+
+The following tests passed:
+	core.r6_lock_by_track_id
+	core.r6_lock_duplicate_names
+	core.r6_lock_id_migration
+
+100% tests passed out of 3
+
+Total Test time (real) =   0.13 sec
