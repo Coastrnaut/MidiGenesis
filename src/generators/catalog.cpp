@@ -179,7 +179,8 @@ void add(GeneratorRegistry& r, StrategyInfo info, StrategyFn fn) {
 
 const ParamSpec kRest{"rest", 0.0, 0.5, 0.1, "probability of a rest at each grid position"};
 // Not marked integer (MG-621): historical MGL fixtures and saved plans use fractional values (e.g. 2.5, read as 2).
-const ParamSpec kDensity{"density", 1.0, 4.0, 2.0, "notes per beat"};
+// Marked truncated (mismatch item 15): the rounding stays, but MGL validation warns mgl.sem.param_truncated.
+const ParamSpec kDensity{"density", 1.0, 4.0, 2.0, "notes per beat, a whole number; a fraction is rounded down (2.5 plays as 2)", false, false, true};
 // MG-621: scale degrees the contour covers, centred in the register (0 = the whole register, the original behaviour).
 const ParamSpec kSpan{"span", 0.0, 14.0, 0.0, "scale degrees the contour spans, centred in the register (0 = whole register)", true, true};
 
@@ -367,9 +368,20 @@ void registerBuiltinStrategies(GeneratorRegistry& r) {
         add(r, S("arp_" + pat, "Arpeggio: " + pat, "arpeggio", kArp, "Sixteenth-note chord arpeggio using the " + pat + " ordering with gate control.",
                  "Arpeggiator conventions; original implementation", {{"gate", 0.1, 1.0, 0.7, "note length as fraction of step"}}),
             [pat](const StrategyInput& in, RandomStream& rng) -> R { ArpSpec s; s.pattern = pat; s.startBar = in.startBar; s.bars = in.bars; s.gate = in.param("gate"); s.basePitch = in.low + 5; s.notesPerBeat = 4; return generateArpeggio(s, in.ctx, rng); });
+    // Mismatch item 15 (MG-041): the energy description states exactly what generateDrums does with the value (checked
+    // by core.chord_aware_engines step drum_energy); the engine itself is unchanged, so every fixture hash stays.
+    auto drumEnergy = [](const std::string& style) {
+        std::string d = "pattern energy: values from 0 to 0.5 play the same base pattern; above 0.5 adds a crash on the first beat of the first bar";
+        if (style == "four_on_floor") d += "; above 0.6 adds open hats on the off-beats of beats 2 and 4; above 0.8 adds closed hats on every other sixteenth";
+        else if (style == "breakbeat") d += "; above 0.6 adds a kick on the eighth sixteenth of each bar";
+        else if (style == "half_time") d += " and a kick on the seventh sixteenth of each bar";
+        else if (style == "rock") d += "; above 0.6 adds a kick on the eleventh sixteenth of each bar";
+        else d += "; the crash is its only effect in this style";
+        return d;
+    };
     for (const auto& style : drumStyles())
         add(r, S("drums_" + style, "Drums: " + style, "drums", kDrums, "General MIDI drum pattern in " + style + " style with accents, ghost notes and a closing fill.",
-                 "Genre drum conventions; original patterns", {{"energy", 0.0, 1.0, 0.7, "pattern intensity"}}),
+                 "Genre drum conventions; original patterns", {{"energy", 0.0, 1.0, 0.7, drumEnergy(style)}}),
             [style](const StrategyInput& in, RandomStream& rng) -> R { DrumSpec s; s.style = style; s.startBar = in.startBar; s.bars = in.bars; s.energy = in.param("energy"); return generateDrums(s, in.ctx, rng); });
     // ---------------- rhythm family (MG-038..MG-040) ----------------
     add(r, S("euclidean_melody", "Euclidean melody", "rhythm", kLead, "Sixteenth-note Euclidean onset pattern E(k,16) carrying a stepwise scale walk on its onsets.",
