@@ -115,6 +115,11 @@ backups or archives you made with transcripts included, files you copied, journa
 been checkpointed yet, and anything the provider keeps under its own terms. Those copies can remain until you remove
 them or until the provider's own rules apply.
 
+**Local server log.** With the local server (LM Studio), LM Studio may keep its own log of your prompts and replies
+(its `logSensitiveData` server setting); MidiGenesis's transcript, redaction and deletion settings do not cover that
+log. The consent text and the privacy summary state this and show whether the setting reads as on, off or unknown;
+see the [provider privacy notice](provider-privacy-notice.md#local-server-on-this-computer-lm-studio-and-qwen-example).
+
 ## Archives, backups and exports
 
 - A **portable archive** (`.mgarchive`) is one file with a verified snapshot of the project. By default it carries no
