@@ -1,0 +1,41 @@
+# ctest -N names: before = feature base e60237bad (1311 names), after = branch with main 6f907ba04 merged
+# Added by MG-842: governance.r6_agent_slot_cmake, governance.r6_agent_slot_refusals.
+# The other added names come from main (merged): oracle_independence and r6_oracle_metric_family_parity (tests/oracles/CMakeLists.txt), r6_ledger_cpp_* (tests/ledger_cpp/CMakeLists.txt; MG-838). No name removed or renamed.
+--- .autonomy/evidence/MG-842/ctest-names-before.txt	2026-12-04 18:26:45.522912800 -0500
++++ .autonomy/evidence/MG-842/ctest-names-after.txt	2026-12-04 18:44:30.609304800 -0500
+@@ -619,6 +619,7 @@
+ governance.ledger_wording
+ governance.offline_probe_negative
+ governance.offline_probe_selftest
++governance.oracle_independence
+ governance.owner_review
+ governance.owner_scripts
+ governance.owner_scripts_selftest
+@@ -636,6 +637,8 @@
+ governance.qt_tests_headless
+ governance.quality_gate
+ governance.quality_gate_negative
++governance.r6_agent_slot_cmake
++governance.r6_agent_slot_refusals
+ governance.r6_citations_cache_hashes
+ governance.r6_citations_keys
+ governance.r6_citations_recount
+@@ -648,14 +651,18 @@
+ governance.r6_gate_workflow_resume
+ governance.r6_generated_files_regenerated
+ governance.r6_holdout_sealed
++governance.r6_ledger_cpp_lint_diff
+ governance.r6_ledger_cpp_negative
++governance.r6_ledger_cpp_record_diff
+ governance.r6_ledger_cpp_roundtrip
++governance.r6_ledger_cpp_set_diff
+ governance.r6_ledger_cpp_validate_diff
+ governance.r6_ledger_lint
+ governance.r6_mcp_interop_structural
+ governance.r6_merge_order
+ governance.r6_metric_validity_table
+ governance.r6_model_ref_single_source
++governance.r6_oracle_metric_family_parity
+ governance.r6_pin_manifest
+ governance.r6_premerge_freshness
+ governance.r6_readme_status
