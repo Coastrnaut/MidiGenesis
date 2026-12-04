@@ -55,9 +55,9 @@ MG-644 extension: once the Round 5 plan is archived (docs/lab/engineering/rounds
 IDs (MG-612..MG-643) must be defined there and the active autocreator.md is the Round 6 plan. A ledger that declares
 `round6` widens the scope to MG-001..MG-827 (rounds 1..6, round-6 spec directories; the Round 5 row and summary stop at
 MG-643); without it the Round 6 plan entries are reported as planned, never as integrity errors. A Round 6 summary is
-MG-827's work (R6-060). The Round 6 amendment rp178 (MG-828..MG-835, `ledger.py amend-round6`) widens the scope by the
-amendment records present (MG-001..MG-835 once appended; before that they are reported as planned); the Round 6 row
-spans MG-644..MG-835.
+MG-827's work (R6-060). The Round 6 amendments (rp178 MG-828..MG-835, then cpptools and later ones from the id map,
+`ledger.py amend-round6`) widen the scope by the amendment records present or declared (before that they are reported
+as planned); the Round 6 row spans MG-644 to the last amendment record.
 
 This tool never contacts a network service, never creates tags or releases and never edits the ledger. It makes no
 claim about musical quality.
@@ -75,7 +75,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from ledger import NON_MOCK_KINDS, REAL_GATES  # noqa: E402
+from ledger import NON_MOCK_KINDS, REAL_GATES, ROUND6_AMENDMENTS as _R6_AMENDMENTS, declared_amendment_ids  # noqa: E402
 from quality_gate import ATTRIBUTION, TERMS  # noqa: E402  (forbidden terms are assembled from fragments there)
 
 SCHEMA = "midigenesis.final_reconciliation"
@@ -97,9 +97,9 @@ ROUND5_ARCHIVE = "docs/lab/engineering/rounds/archive/autocreator-round5.md"  # 
 ROUND6_FIRST = 644
 # MG-611: Round 4 owner amendments after MG-610 (owner chat 2026-12-02), as in scripts/ledger.py ROUND4_AMENDMENTS.
 ROUND4_AMENDMENTS = ("MG-611",)
-# Round 6 amendment rp178 after MG-827 (research handoff RP-178 2026-12-04, owner request to fix end-user bugs), as in
-# scripts/ledger.py ROUND6_AMENDMENTS (`ledger.py amend-round6`).
-ROUND6_AMENDMENTS = tuple(f"MG-{n}" for n in range(828, 836))
+# Round 6 amendments after MG-827 (rp178, cpptools, ...; `ledger.py amend-round6`): every amendment MG id of the
+# Round 6 id map, as in scripts/ledger.py ROUND6_AMENDMENTS.
+ROUND6_AMENDMENTS = tuple(_R6_AMENDMENTS)
 # MG-610: owner hands-on checks still open at the end of Round 4, each mapped to the ledger IDs whose real-validation
 # sub-gates track it. A check is "pass" only when it maps to at least one sub-gate and every mapped sub-gate is pass or
 # not_applicable with a recorded note; otherwise it stays "owner-pending". A check with no mapped sub-gate (Ableton
@@ -321,12 +321,11 @@ class Reconciler:
             self.last = r6["baseline_count"] + r6["new_count"]
             self.expected = [f"MG-{i:03d}" for i in range(1, self.last + 1)]
             self.declared = f"ledger round6: {r6['baseline_count']} + {r6['new_count']}"
-            # Round 6 amendment rp178 (ledger.py amend-round6) widens the scope by the amendment records present, in
-            # order; the round6 block itself never changes.
+            # Round 6 amendments (ledger.py amend-round6) widen the scope by the amendment records present, in
+            # order, and by every id of an amendment `round6_amendments` declares; the round6 block never changes.
             ids = {f.get("id") for f in d["features"] if isinstance(f, dict)}
-            amended = [a for a in ROUND6_AMENDMENTS if a in ids]
-            if any(isinstance(x, dict) and x.get("name") == "rp178" for x in d.get("round6_amendments") or []):
-                amended = list(ROUND6_AMENDMENTS)  # declared: every amendment id is in scope
+            declared = declared_amendment_ids(d)
+            amended = sorted(set(declared) | {a for a in ROUND6_AMENDMENTS if a in ids}, key=lambda i: int(i[3:]))
             if amended:
                 self.last += len(amended)
                 self.expected = [f"MG-{i:03d}" for i in range(1, self.last + 1)]
