@@ -4,12 +4,12 @@
 //                                               reviewed algorithm change.
 //   catalog_tool integration-check <repo root>  MG-252: metadata/vocabulary/count validation, fixture runs (twice),
 //                                               committed fixture match, MGL semantic + compile reachability, genre
-//                                               profile references; compares docs/catalog/integration.md; exit 1 on gaps
-//   catalog_tool integration-report <repo root> MG-252: same checks, writes docs/catalog/integration.md
+//                                               profile references; compares docs/lab/catalog/integration.md; exit 1 on gaps
+//   catalog_tool integration-report <repo root> MG-252: same checks, writes docs/lab/catalog/integration.md
 //   catalog_tool integration-selftest           MG-252: each hand-built defect must be detected
 //   catalog_tool diversity-check <repo root>    MG-253: seed policies, multi-seed semantic diversity, near-duplicates,
 //                                               5-context coverage matrix, alias audit, instability; compares
-//                                               docs/catalog/semantic-diversity.md
+//                                               docs/lab/catalog/semantic-diversity.md
 //   catalog_tool diversity-report <repo root>   MG-253: same, writes the report
 //   catalog_tool diversity-selftest             MG-253: descriptor oracle and planted defects
 //   catalog_tool limits-check <repo root>       MG-636: re-measures every engine's minimum section bars and register
@@ -59,6 +59,8 @@ std::string lf(const std::string& s) {
     return o;
 }
 std::filesystem::path catalogDir(const std::string& root) { return std::filesystem::path(root) / "docs" / "catalog"; }
+// Generated freshness reports (integration, semantic diversity) live with the engineering records.
+std::filesystem::path reportDir(const std::string& root) { return std::filesystem::path(root) / "docs" / "lab" / "catalog"; }
 
 int writeFixtures(const std::string& dir) {
     const auto& reg = GeneratorRegistry::builtin();
@@ -284,7 +286,7 @@ int integration(const std::string& root, bool write) {
     if (gaps.empty()) md += "None.\n";
     else for (const auto& g : gaps) md += "- `" + g.id + "` [" + g.kind + "] " + mdEscape(g.detail) + "\n";
 
-    auto path = catalogDir(root) / "integration.md";
+    auto path = reportDir(root) / "integration.md";
     bool fresh = true;
     if (write) {
         if (!writeTextAtomic(path.string(), md, false)) { std::fprintf(stderr, "cannot write %s\n", path.string().c_str()); return 1; }
@@ -293,7 +295,7 @@ int integration(const std::string& root, bool write) {
         fresh = readFile(path, committed) && lf(committed) == lf(md);
     }
     for (const auto& g : gaps) std::fprintf(stderr, "gap %s [%s] %s\n", g.id.c_str(), g.kind.c_str(), g.detail.c_str());
-    if (!fresh) std::fprintf(stderr, "docs/catalog/integration.md is stale: run catalog_tool integration-report <repo root>\n");
+    if (!fresh) std::fprintf(stderr, "docs/lab/catalog/integration.md is stale: run catalog_tool integration-report <repo root>\n");
     double secs = std::chrono::duration<double>(std::chrono::steady_clock::now() - started).count();
     std::printf("catalog integration: %zu strategies (target %zu), %zu gaps, report %s, mgl compiled %zu, %.1f s\n", all.size(), kCatalogStrategyTarget, gaps.size(),
                 write ? "written" : (fresh ? "fresh" : "STALE"), compiledOk, secs);
@@ -673,7 +675,7 @@ int diversity(const std::string& root, bool write) {
     auto started = std::chrono::steady_clock::now();
     auto res = analyzeDiversity(GeneratorRegistry::builtin());
     auto md = diversityReport(res);
-    auto path = catalogDir(root) / "semantic-diversity.md";
+    auto path = reportDir(root) / "semantic-diversity.md";
     bool fresh = true;
     if (write) {
         if (!writeTextAtomic(path.string(), md, false)) { std::fprintf(stderr, "cannot write %s\n", path.string().c_str()); return 1; }
@@ -682,7 +684,7 @@ int diversity(const std::string& root, bool write) {
         fresh = readFile(path, committed) && lf(committed) == lf(md);
     }
     for (const auto& v : res.violations) std::fprintf(stderr, "violation %s [%s] %s\n", v.id.c_str(), v.kind.c_str(), v.detail.c_str());
-    if (!fresh) std::fprintf(stderr, "docs/catalog/semantic-diversity.md is stale: run catalog_tool diversity-report <repo root>\n");
+    if (!fresh) std::fprintf(stderr, "docs/lab/catalog/semantic-diversity.md is stale: run catalog_tool diversity-report <repo root>\n");
     double secs = std::chrono::duration<double>(std::chrono::steady_clock::now() - started).count();
     std::printf("semantic diversity: %zu strategies, %zu violations, report %s, %zu runs, closest pair %.3f, %.1f s\n", res.profiles.size(), res.violations.size(),
                 write ? "written" : (fresh ? "fresh" : "STALE"), res.runs, res.closest.empty() ? 1.0 : res.closest.front().distance, secs);
