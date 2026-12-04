@@ -655,6 +655,12 @@
       "why": "MG-659: per-file content hashes of the Round 6 fixture set (input file integrity)"
     },
     {
+      "path": "tests/fixtures/r6_decompile_overlap/x8/SOURCES.md",
+      "class": "input",
+      "count": 2,
+      "why": "MG-665: content hashes of the recorded source MGL files (input provenance)"
+    },
+    {
       "path": "tests/fixtures/r6_export/planted.mgproj",
       "class": "input",
       "count": 1,
@@ -833,6 +839,24 @@
       "class": "input",
       "count": 20,
       "why": "seed and negative SQL rows with placeholder blob hashes"
+    },
+    {
+      "path": "tests/r6/critique/stored/manifest.json",
+      "class": "input",
+      "count": 19,
+      "why": "MG-672: content hashes of the stored critique sources and census (input integrity)"
+    },
+    {
+      "path": "tests/r6/paper/citations/fixtures/paper/sources.json",
+      "class": "input",
+      "count": 8,
+      "why": "MG-663: planted cache file hashes for the citation integrity check (input)"
+    },
+    {
+      "path": "tests/r6/paper/citations/report-golden.json",
+      "class": "input",
+      "count": 1,
+      "why": "MG-663: recorded cache hash echoed in the planted path-escape report (input)"
     },
     {
       "path": "tests/scripts/test_workspace_schema.py",
