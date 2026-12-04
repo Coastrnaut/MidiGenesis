@@ -1,7 +1,9 @@
 """MG-644 negative suite for scripts/round6_migration_check.py: the Round 5 archive, the six plan documents, the Round 6
 active plan and its feature index, the plan entries against the proposal, the R6 <-> MG id map and its freeze
 reference, the append manifest, the ledger before and after the extend (prior records unchanged) and the Round 6 path
-rules. Every case mutates in-memory copies; no repository file is written."""
+rules; the Round 6 amendment rp178 (MG-828..MG-835, `ledger.py amend-round6`): frozen id map plus amendment pairs,
+the amendment manifest and the amended ledger state. Every case mutates in-memory copies; no repository file is
+written."""
 import copy
 import json
 import shutil
@@ -52,8 +54,12 @@ class Fixture:
             post, errs = L.plan_extend(pre, L.parse_spec(), man, head(), L.ROUNDS[6])
             if errs:
                 raise AssertionError("; ".join(errs))
+            aman = json.loads((ROOT / r6.AMEND_MANIFEST).read_text(encoding="utf-8"))
+            amended, errs = L.plan_amend6(post, L.parse_spec(), aman, head())
+            if errs:
+                raise AssertionError("; ".join(errs))
             cls.cache = {
-                "pre": pre, "post": post, "manifest": man,
+                "pre": pre, "post": post, "amended": amended, "manifest": man, "amend_manifest": aman,
                 "id_map": json.loads((ROOT / r6.ID_MAP).read_text(encoding="utf-8")),
                 "proposal": json.loads((ROOT / r6.PROPOSAL).read_text(encoding="utf-8")),
                 "experiments": (ROOT / r6.EXPERIMENTS).read_bytes(),
@@ -74,7 +80,8 @@ class AuditTest(unittest.TestCase):
     def audit(self):
         x = self.x
         return r6.audit(self.ledger, x["manifest"], x["id_map"], x["proposal"], x["experiments"], x["plans"],
-                        x["round6_plan"], x["archive"], x["source"], baseline=self.baseline, paths=x["paths"])
+                        x["round6_plan"], x["archive"], x["source"], baseline=self.baseline, paths=x["paths"],
+                        amend_manifest=x["amend_manifest"])
 
     def assertFails(self, *needles):
         r = self.audit()
@@ -93,6 +100,10 @@ class AuditTest(unittest.TestCase):
         self.ledger = self.x["post"]
         self.baseline = copy.deepcopy(self.x["pre"])
 
+    def amended(self):
+        self.ledger = self.x["amended"]
+        self.baseline = copy.deepcopy(self.x["pre"])
+
     def set_plan(self, name, text):
         self.x["plans"] = [(n, text if n == name else t) for n, t in self.x["plans"]]
 
@@ -104,7 +115,7 @@ class AuditTest(unittest.TestCase):
         r = self.assertPasses()
         info = "\n".join(r.info)
         self.assertIn("state: pre-extend", info)
-        self.assertIn("round1 136, round2 165, round3 280, round4 30, round5 32, active 184", info)
+        self.assertIn("round1 136, round2 165, round3 280, round4 30, round5 32, active 192", info)
 
     def test_archive_byte_drift(self):  # US1-1, US1-4
         self.x["archive"] = self.x["archive"].replace(b"Round 5", b"Round five", 1)
@@ -160,7 +171,7 @@ class AuditTest(unittest.TestCase):
     # --- US3: id map ---
     def test_id_map_bijection_passes(self):  # US3-1
         r = self.assertPasses()
-        self.assertIn("id map: 184 R6 ids <-> 184 MG ids", "\n".join(r.info))
+        self.assertIn("id map: 192 R6 ids <-> 192 MG ids (184 frozen, 8 amended)", "\n".join(r.info))
 
     def test_id_map_duplicate_mg(self):  # US3-3
         self.x["id_map"]["features"][5]["mg"] = self.x["id_map"]["features"][4]["mg"]
@@ -173,7 +184,7 @@ class AuditTest(unittest.TestCase):
     def test_id_map_differs_from_proposal_order(self):
         f = self.x["id_map"]["features"]
         f[10]["mg"], f[11]["mg"] = f[11]["mg"], f[10]["mg"]
-        self.assertFails("id map", "differs from the proposal mapping")
+        self.assertFails("id map", "map differently from the frozen extend mapping")
 
     def test_freeze_sha_mismatch(self):  # US3-2
         self.x["experiments"] = self.x["experiments"] + b"\nedited\n"
@@ -250,6 +261,94 @@ class AuditTest(unittest.TestCase):
         self.ledger["features"].pop()
         self.assertFails("MG-827")
 
+    # --- Round 6 amendment rp178 (MG-828..MG-835) ---
+    def test_plan_render_uses_frozen_id_map_not_mg_order(self):
+        r = self.assertPasses()
+        info = "\n".join(r.info)
+        self.assertIn("192 entries equal a fresh render of the proposal (frozen id map, 8 amended)", info)
+        self.assertIn("deferred:", info)
+        self.assertIn("MG-769, MG-827", info)
+        # mg_order would renumber the frozen ids: the audit never derives MG ids from it
+        mapping, errs = r6.boot.assign_ids(self.x["proposal"])
+        self.assertEqual(errs, [])
+        frozen = {e["r6"]: e["mg"] for e in self.x["id_map"]["features"]}
+        self.assertTrue(any(mapping[k] != frozen[k] for k in frozen))
+
+    def test_amended_passes(self):
+        self.amended()
+        r = self.assertPasses()
+        info = "\n".join(r.info)
+        self.assertIn("state: amended (835 records MG-001..MG-835; amendment rp178 MG-828..MG-835)", info)
+        self.assertIn("round6: 192 records match the manifests", info)
+
+    def test_amended_progress_allowed(self):
+        self.amended()
+        f = rec(self.ledger, "MG-830")
+        f["state"], f["next_action"] = "in_progress", "implementing"
+        self.assertPasses()
+
+    def test_amended_identity_drift(self):
+        self.amended()
+        rec(self.ledger, "MG-830")["scope"] = "drifted"
+        self.assertFails("MG-830 scope")
+
+    def test_amended_notes_drift(self):
+        self.amended()
+        rec(self.ledger, "MG-831")["notes"] = rec(self.ledger, "MG-831")["notes"][:-1]
+        self.assertFails("MG-831 notes")
+
+    def test_amended_missing_block(self):
+        self.amended()
+        del self.ledger["round6_amendments"]
+        self.assertFails("round6_amendments")
+
+    def test_amended_partial(self):
+        self.amended()
+        self.ledger["features"].pop()
+        self.assertFails("MG-835")
+
+    def test_amended_frozen_record_tampered(self):
+        self.amended()
+        rec(self.ledger, "MG-700")["slug"] = "other"
+        self.assertFails("MG-700 slug")
+
+    def test_amendment_pair_drift_in_id_map(self):
+        f = self.x["id_map"]["features"]
+        a = next(e for e in f if e["r6"] == "R6-252")
+        b = next(e for e in f if e["r6"] == "R6-253")
+        a["mg"], b["mg"] = b["mg"], a["mg"]
+        self.assertFails("id map: amended R6-252 maps to MG-829, expected MG-828")
+
+    def test_amended_id_map_entry_drift(self):
+        next(e for e in self.x["id_map"]["features"] if e["r6"] == "R6-255")["batch"] = 99
+        self.assertFails("amended entry R6-255 differs from the proposal")
+
+    def test_new_proposal_feature_without_mg_id(self):
+        extra = copy.deepcopy(self.x["proposal"]["features"][-1])
+        extra["id"] = "R6-299"
+        self.x["proposal"]["features"].append(extra)
+        self.x["proposal"]["mg_order"].append("R6-299")
+        self.x["proposal"]["new_count"] += 1
+        self.x["proposal"]["cumulative_count"] += 1
+        self.assertFails("R6-299")
+
+    def test_amend_manifest_header_and_drift(self):
+        self.x["amend_manifest"]["new_count"] = 7
+        self.assertFails("amendment manifest new_count")
+        self.x = Fixture.load()
+        rec(self.x["amend_manifest"], "MG-833")["name"] = "Renamed"
+        self.assertFails("MG-833 name")
+
+    def test_amend_manifest_missing(self):
+        self.x["amend_manifest"] = None
+        self.assertFails("amendment manifest")
+
+    def test_amended_entry_drift_against_round6_plan(self):
+        a = self.plan("active")
+        block = r6.entry_blocks(a)["MG-832"]
+        self.set_plan("active", a.replace(block, block.replace("**Scope:** ", "**Scope:** Drifted. ", 1)))
+        self.assertFails("MG-832 plan: active entry differs from")
+
     # --- US4-4: path rules ---
     def test_paths_clean(self):
         r = self.assertPasses()
@@ -295,6 +394,19 @@ class Round5ScopeTest(unittest.TestCase):
                                      capture_output=True).stdout, baseline=base5)
         self.assertEqual(rv.problems, [], "\n".join(rv.problems))
         self.assertIn("later rounds: 184 records after MG-643", "\n".join(rv.info))
+
+    def test_round5_audit_on_amended_copy(self):
+        x = Fixture.load()
+        base5 = copy.deepcopy(x["pre"])
+        base5["features"] = base5["features"][:611]
+        base5.pop("round5")
+        rv = r5.audit(x["amended"], json.loads((ROOT / r5.MANIFEST).read_text(encoding="utf-8")),
+                      [(n, (ROOT / p).read_text(encoding="utf-8")) for n, p in r5.DEFAULT_PLANS],
+                      (ROOT / r5.OWNER_PLAN).read_text(encoding="utf-8"), (ROOT / r5.ARCHIVE).read_bytes(),
+                      subprocess.run(["git", "show", f"{r5.ROUND4_SOURCE_REV}:autocreator.md"], cwd=ROOT,
+                                     capture_output=True).stdout, baseline=base5)
+        self.assertEqual(rv.problems, [], "\n".join(rv.problems))
+        self.assertIn("later rounds: 192 records after MG-643", "\n".join(rv.info))
         self.assertEqual(dict(r5.DEFAULT_PLANS)["round5"], "docs/lab/engineering/rounds/archive/autocreator-round5.md")
 
 
@@ -325,6 +437,12 @@ class CliTest(unittest.TestCase):
                      "--baseline-ledger", self.write("base.json", self.x["pre"]))
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertRegex(r.stdout, r"round6 migration: OK \(extended\)")
+
+    def test_cli_amended_ok(self):
+        r = self.cli("--ledger", self.write("amended.json", self.x["amended"]),
+                     "--baseline-ledger", self.write("base.json", self.x["pre"]))
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertRegex(r.stdout, r"round6 migration: OK \(amended\)")
 
     def test_cli_tampered_exits_1(self):
         post = copy.deepcopy(self.x["post"])

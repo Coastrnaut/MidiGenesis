@@ -207,7 +207,8 @@ def audit_id_map(id_map: dict, proposal: dict, experiments: bytes, r: Report, ma
         if got.get(r6) != m:
             r.problems.append(f"id map: amended {r6} maps to {got.get(r6)}, expected {m} (round6_bootstrap.AMENDMENTS)")
     if len(r.problems) == before:
-        want = boot.amended_id_map(id_map, proposal)
+        amended_r6 = {r6 for r6, _m in boot.amendment_pairs()}
+        want = boot.amended_id_map({**id_map, "features": [e for e in feats if e.get("r6") not in amended_r6]}, proposal)
         wf = {e["r6"]: e for e in want["features"]}
         for r6, _m in boot.amendment_pairs():
             e = next((x for x in feats if x.get("r6") == r6), None)
