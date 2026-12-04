@@ -1,0 +1,23 @@
+********* Start testing of TestPromoteMergesMainEdits *********
+Config: Using QtTest library 6.11.1, Qt 6.11.1 (x86_64-little_endian-llp64 shared (dynamic) release build; by MSVC 2022), windows 11
+PASS   : TestPromoteMergesMainEdits::initTestCase()
+QWARN  : TestPromoteMergesMainEdits::keepsMainEditAfterFork() QFontDatabase: Cannot find font directory C:/GIT/MidiGenesis/.claude/worktrees/slot-7/build/windows-msvc/Release/lib/fonts.
+Note that Qt no longer ships fonts. Deploy some (from https://dejavu-fonts.github.io/ for example) or switch to fontconfig.
+QWARN  : TestPromoteMergesMainEdits::keepsMainEditAfterFork() This plugin does not support propagateSizeHints()
+QWARN  : TestPromoteMergesMainEdits::keepsMainEditAfterFork() This plugin does not support propagateSizeHints()
+FAIL!  : TestPromoteMergesMainEdits::keepsMainEditAfterFork() 'findNote(main.value().envelope.score, 71, mainNoteAt)' returned FALSE. (the person's main edit was dropped by the promotion)
+C:\GIT\MidiGenesis\.claude\worktrees\slot-7\tests\r6\drafts_provenance\test_promote_merges_main_edits.cpp(154) : failure location
+QWARN  : TestPromoteMergesMainEdits::fastForwardEqualsDraft() This plugin does not support propagateSizeHints()
+QWARN  : TestPromoteMergesMainEdits::fastForwardEqualsDraft() This plugin does not support propagateSizeHints()
+PASS   : TestPromoteMergesMainEdits::fastForwardEqualsDraft()
+QWARN  : TestPromoteMergesMainEdits::conflictRefused() This plugin does not support propagateSizeHints()
+QWARN  : TestPromoteMergesMainEdits::conflictRefused() This plugin does not support propagateSizeHints()
+FAIL!  : TestPromoteMergesMainEdits::conflictRefused() '!bar->promote()' returned FALSE. ()
+C:\GIT\MidiGenesis\.claude\worktrees\slot-7\tests\r6\drafts_provenance\test_promote_merges_main_edits.cpp(207) : failure location
+QWARN  : TestPromoteMergesMainEdits::confirmationText() This plugin does not support propagateSizeHints()
+QWARN  : TestPromoteMergesMainEdits::confirmationText() This plugin does not support propagateSizeHints()
+FAIL!  : TestPromoteMergesMainEdits::confirmationText() 'asked.contains(QStringLiteral("merged into main"))' returned FALSE. (Promote the session's draft into main? Main gets exactly one new version equal to the draft; the draft and its history are kept.)
+C:\GIT\MidiGenesis\.claude\worktrees\slot-7\tests\r6\drafts_provenance\test_promote_merges_main_edits.cpp(240) : failure location
+PASS   : TestPromoteMergesMainEdits::cleanupTestCase()
+Totals: 3 passed, 3 failed, 0 skipped, 0 blacklisted, 2205ms
+********* Finished testing of TestPromoteMergesMainEdits *********
