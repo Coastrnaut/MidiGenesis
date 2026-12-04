@@ -143,7 +143,7 @@ def tracked_files(root):
     except (OSError, subprocess.SubprocessError):
         pass
     # Not a git work tree top level (self-test temp roots): pruned walk, SKIP_DIRS at any depth.
-    return repo_files.repo_files(root, untracked=False, use_git=False, skip_any=SKIP_DIRS, skip_top=())
+    return repo_files.list_files(root, untracked=False, use_git=False, skip_any=SKIP_DIRS, skip_top=())
 
 
 def read_text(path):
