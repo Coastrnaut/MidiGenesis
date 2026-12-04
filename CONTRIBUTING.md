@@ -39,10 +39,12 @@ ctest --preset windows-msvc-release -R "^(governance|docs)\." -j 8
 - GitHub Actions (`windows-ci`) builds Debug and Release, the Qt-free core, and runs the Release suite. Pushes that
   only touch `docs/lab/**`, `specs/rp-*/**` or top-level `*.md` files skip CI.
 
-The `scripts/` folder holds these checks plus the engineering tools (gates, build slots, ledger, release). A plan to
-consolidate them behind a few entry points is in
-[docs/lab/process/scripts-consolidation-plan.md](docs/lab/process/scripts-consolidation-plan.md); until it lands, the
-commands above and the ones below are the only ones a contributor needs.
+MidiGenesis is a C++ project: product code, tools and, over time, the repository checks are C++ built by CMake and
+run through CTest. Python is kept for research experiments under `docs/lab` and for steps that cannot be done
+otherwise. The `scripts/` folder still holds the checks and engineering tools as Python and PowerShell; the plan to
+move them to C++ and CMake is in
+[docs/lab/process/scripts-consolidation-plan.md](docs/lab/process/scripts-consolidation-plan.md). Until it lands,
+the commands on this page are the only ones a contributor needs.
 
 ## 3. Making a feature
 
