@@ -13,33 +13,33 @@ Defaults (autonomous, no questions asked): depth standard; audience integration 
 focus verification and the "why" scope of the Richards link.
 
 ## Requirement Completeness
-- [ ] CHK001 - Are all three verification checks (identity, cached-PDF hash, locator read) required before the merge? [Completeness, Spec §FR-002]
-- [ ] CHK002 - Is the set of fields preserved on merge specified, including `revision`, `merged_from` and `music_domain`? [Completeness, Spec §FR-003, data-model.md]
-- [ ] CHK003 - Is the logging requirement for a dropped candidate specified? [Completeness, Spec §FR-005]
-- [ ] CHK004 - Are the note's required contents (joint entailment, concessions on development and false positives) defined? [Completeness, Spec §FR-006]
+- [x] CHK001 - Are all three verification checks (identity, cached-PDF hash, locator read) required before the merge? [Completeness, Spec §FR-002] -- FR-002
+- [x] CHK002 - Is the set of fields preserved on merge specified, including `revision`, `merged_from` and `music_domain`? [Completeness, Spec §FR-003, data-model.md] -- FR-003 and data-model
+- [x] CHK003 - Is the logging requirement for a dropped candidate specified? [Completeness, Spec §FR-005] -- FR-005 (lit/screening-C15.csv)
+- [x] CHK004 - Are the note's required contents (joint entailment, concessions on development and false positives) defined? [Completeness, Spec §FR-006] -- FR-006 and US2 (recurrence is not development; false positives)
 
 ## Requirement Clarity
-- [ ] CHK005 - Is the limit of Richards' entailment (measurability only, not "produce") stated precisely enough to check the merged entry? [Clarity, Spec §FR-011]
-- [ ] CHK006 - Is the directness label for Richards and its rationale stated? [Clarity, Spec §Clarifications]
-- [ ] CHK007 - Is the "(pending re-review)" marking of the merged item in the note defined? [Clarity, Spec §FR-012]
+- [x] CHK005 - Is the limit of Richards' entailment (measurability only, not "produce") stated precisely enough to check the merged entry? [Clarity, Spec §FR-011] -- FR-011 and Clarifications (measurability only)
+- [x] CHK006 - Is the directness label for Richards and its rationale stated? [Clarity, Spec §Clarifications] -- Clarifications and FR-011 (indirect, corpus without generation)
+- [x] CHK007 - Is the "(pending re-review)" marking of the merged item in the note defined? [Clarity, Spec §FR-012] -- FR-012
 
 ## Requirement Consistency
-- [ ] CHK008 - Is the treatment of the same work in C15-R2 and C15-R3 (separate entries, separate locators) consistent between this spec and RP-096? [Consistency, Spec §Edge Cases, research.md D5]
-- [ ] CHK009 - Are the permitted write targets consistent across spec FR-008, plan and quickstart? [Consistency]
-- [ ] CHK010 - Is the PDF cache location (`docs/pdf/`) reconciled with the ledger's `out/paper-cache` wording? [Consistency, Spec §Clarifications]
+- [x] CHK008 - Is the treatment of the same work in C15-R2 and C15-R3 (separate entries, separate locators) consistent between this spec and RP-096? [Consistency, Spec §Edge Cases, research.md D5] -- Edge Cases; RP-096 Edge Cases and research.md D6 agree (per-reason entries)
+- [x] CHK009 - Are the permitted write targets consistent across spec FR-008, plan and quickstart? [Consistency] -- FR-008 = plan Storage = quickstart step 5
+- [x] CHK010 - Is the PDF cache location (`docs/pdf/`) reconciled with the ledger's `out/paper-cache` wording? [Consistency, Spec §Clarifications] -- Clarifications (docs/pdf; out/paper-cache legacy)
 
 ## Acceptance Criteria Quality
-- [ ] CHK011 - Can SC-003 be judged objectively from the note text and the reason's lists? [Measurability, Spec §SC-003]
-- [ ] CHK012 - Is the end state "implemented, awaiting re-review" defined as the acceptance outcome? [Acceptance Criteria, Spec §FR-009]
+- [x] CHK011 - Can SC-003 be judged objectively from the note text and the reason's lists? [Measurability, Spec §SC-003] -- SC-003 checkable by listing names against the reason's lists
+- [x] CHK012 - Is the end state "implemented, awaiting re-review" defined as the acceptance outcome? [Acceptance Criteria, Spec §FR-009] -- FR-009
 
 ## Scenario & Edge Case Coverage
-- [ ] CHK013 - Are requirements defined for hash mismatch, unreadable locator and inaccurate paraphrase (e.g., the 482 / 74% figures)? [Edge Case, Spec §Edge Cases]
-- [ ] CHK014 - Is the concurrent-edit risk on `lit/C15.json` addressed with a re-read-before-write rule? [Coverage, Spec §Edge Cases]
-- [ ] CHK015 - Is it specified whether the note changes at all if the reviewer-sound note already fits? [Gap, research.md D4]
+- [x] CHK013 - Are requirements defined for hash mismatch, unreadable locator and inaccurate paraphrase (e.g., the 482 / 74% figures)? [Edge Case, Spec §Edge Cases] -- Edge Cases (unreadable locator and figure-mismatch cases added in this pass)
+- [x] CHK014 - Is the concurrent-edit risk on `lit/C15.json` addressed with a re-read-before-write rule? [Coverage, Spec §Edge Cases] -- Edge Cases (wait for proceed, re-read)
+- [x] CHK015 - Is it specified whether the note changes at all if the reviewer-sound note already fits? [Gap, research.md D4] -- Edge Cases (added: unchanged note recorded per research.md D4)
 
 ## Non-Functional / Constraints
-- [ ] CHK016 - Are access constraints (open access only, OpenAlex key as header only, quotes < 15 words) specified? [Non-Functional, Spec §FR-010]
-- [ ] CHK017 - Is the prohibition on git writes and on `.specify/feature.json` edits stated? [Constraint, Spec §FR-008]
+- [x] CHK016 - Are access constraints (open access only, OpenAlex key as header only, quotes < 15 words) specified? [Non-Functional, Spec §FR-010] -- FR-010 and plan Primary Dependencies (bearer header)
+- [x] CHK017 - Is the prohibition on git writes and on `.specify/feature.json` edits stated? [Constraint, Spec §FR-008] -- FR-008
 
 ## Notes
 - Items are left unchecked for the independent reviewer; `/speckit-implement` reads checklist state but does not

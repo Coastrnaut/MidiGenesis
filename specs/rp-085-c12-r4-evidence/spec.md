@@ -66,6 +66,15 @@ Resolved autonomously with documented defaults (no owner questions asked; brief 
   written.
 - Q (clarify pass): In what order do the C12 evidence features edit `lit/C12.json`? → A: Serially R1 → R2 → R3 → R4; RP-085 re-reads the file last and reuses RP-082's verification row for Budget Boundary Effects (arxiv:2609.38699).
 - Q (clarify pass): Does Dean and Boddy (partial, uncounted) stay in the note? → A: It may be named only as background; the note's support rests on counted or merged links (Zilberstein, AnytimeReasoner, AgentBench, Cemri et al., plus merged items).
+- Q (checklist review 2026-12-03): Do the verification checks in FR-002 apply to contrary candidates? → A: Yes. Every candidate, scout-contra items and contrary-only placements included, passes identity, cached-PDF sha256 and own-read locator before it is written to `links` or `contrary`.
+- Q (checklist review 2026-12-03): Which item is the "strongest counterevidence" the note must answer or concede? → A: The `contrary` entry (or `counterevidence` field of a link) whose finding, if true, most directly denies the reason's because-clause rather than only narrowing its scope; ties go first to a counted or reviewed item, then to the larger measured effect on LLM calls. The implementer names the pick in `verification.md`.
+- Q (checklist review 2026-12-03): May contrary items be cited for support? → A: No. "Follows only from counted or newly merged links" means supporting statements cite `links` entries only; `contrary` entries appear only in the concession or answer. A work present in both lists may be cited for its supporting finding.
+- Q (checklist review 2026-12-03): Which version's text and numbers are recorded for a preprint/published pair? → A: The published DOI is the `work_key` and the preprint ID goes in `arxiv`; `finding`, `locator` and numbers come from the text actually read (the cached file), and `version`/`limitations` say which text that was. Differences from the published version are logged in `verification.md`.
+- Q (checklist review 2026-12-03): How are the 4 sentences counted? → A: A sentence ends at ".", "?" or "!" followed by whitespace or the end of the note; abbreviations ("et al.", "Sec.", "Fig.", "e.g."), decimals and identifiers do not end a sentence, and semicolons do not split one.
+- Q (checklist review 2026-12-03): What field records "implemented, awaiting re-review"? → A: Each merged item's `review_status: "awaiting re-review"` (data-model.md) plus the feature report; the lead's re-review replaces it with the review verdict (for example `reviewed: supports, counted (independent-review-round3-C12, ...)`).
+- Q (checklist review 2026-12-03): Does the 4-sentence limit bind the note after later rounds? → A: It binds the note as this task wrote it (revision recorded in `verification.md`). Later independent review rounds (`lit/review-round3..6-C12.json`) and the RP-149 red-team response rewrite the note under their own decisions and the RP-129 word budget; that conflict with the umbrella 4-sentence rule is reported to the lead, not resolved here.
+- Q (checklist review 2026-12-03): How far does the reuse of RP-082's Budget Boundary Effects verification go? → A: Identity and sha256 are reused from RP-082's row; the C12-R4 locator (abstract and Sec 1 recommendations) is read again for this reason's why test and recorded in this feature's `verification.md` (research.md D1).
+- Q (checklist review 2026-12-03): Where is the false-success transfer limit recorded? → A: In each such item's `limitations` field: the study measures agent self-reports or benchmark grading, not a caller-side stop-reason field.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -116,7 +125,7 @@ alternative.
 - **FR-001**: C12-R4 MUST keep at least 3 counted full-text links and at least 1 counted direct link (baseline 4 and 2).
 - **FR-002**: Each candidate MUST be verified: identity via OpenAlex or Crossref, cached PDF in `docs/pdf` with matching
   sha256, locator read by the implementer.
-- **FR-003**: Merged items MUST keep all scout fields and add `"revision": 3`, `"merged_from": "scout-sys"`,
+- **FR-003**: Merged items MUST keep all scout fields (a scout `directness` changed under FR-007 moves to `scout_directness`) and add `"revision": 3`, `"merged_from": "scout-sys"`,
   `"music_domain"`.
 - **FR-004**: Duplicates MUST be skipped; preprint and published versions count once.
 - **FR-005**: Queries logged in `lit/search-log-C12.jsonl` tagged `RP-085`; decisions in `lit/screening-C12.csv`.

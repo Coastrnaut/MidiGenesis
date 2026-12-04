@@ -70,7 +70,7 @@ adversarial check"; the lead merges the node into argument-map.md.
 
 ## Phase 6: Convergence
 
-- [ ] T017 Reconcile the node heading with FR-011: the node uses the sibling-node form `### C10 (RP-127) - ...` with "Claim (final)" and "Strongest counterargument" labels, while FR-011 names a `## C10` heading; the lead chooses one form for all nodes when merging into argument-map.md, in docs/lab/paper/argument-nodes/C10.md per FR-011 (contradicts)
+- [X] T017 Reconcile the node heading with FR-011: the node uses the sibling-node form `### C10 (RP-127) - ...` with "Claim (final)" and "Strongest counterargument" labels, while FR-011 names a `## C10` heading; the lead chooses one form for all nodes when merging into argument-map.md, in docs/lab/paper/argument-nodes/C10.md per FR-011 (contradicts) — done: spec.md FR-011 and Clarifications now name the sibling-node form `### C10 (RP-127) - <short title>` (checklist pass, 2026-12-03); node heading unchanged. 15 of 20 nodes use this form; C03, C07, C08, C14 and C15 use `## Cxx`
 
 ## Phase 7: Convergence
 
@@ -112,3 +112,32 @@ adversarial check"; the lead merges the node into argument-map.md.
 - [X] T039 Replace the gaps code-alignment sentence with the proposed wording naming the song.summary/song.notes track-name path and the client-side loopback enforcement, neutrally with file:line and 'reported to engineering'; wording_log entry, in lit/C10.json per review-round5-C10.json wording_proposals C10.gaps (contradicts)
 - [X] T040 Update the node: Response 'startup, short idle, settings edits and declined consent only'; Qualifiers 'tool results unredacted (track names via song.summary)' and 'Brandimarte et al.' without pending; Claim 'No traffic capture'; Edges 'C12 (consent; reciprocated); C09 (flagged)'; Open items without pending Brandimarte; six fields <= 275 words (wc -w including labels), in docs/lab/paper/argument-nodes/C10.md per review-round5-C10.json node_review (contradicts)
 - [X] T041 Record a claim-level round-5 review_response (closure, engineering proposal reported, no new red team), update CL-02 if its MG-292 list differs, run quality_gate scan and the counting/source_url check, update the quickstart Results, in lit/C10.json and specs/rp-127-c10-argument/quickstart.md per review-round5-C10.json claims and closure (partial)
+
+## Phase 12: Checklist-review node fixes (2026-12-03)
+
+**Goal**: the node meets its own feature spec after the checklist pass. **Independent test**: the six fields are <= 275 words by the stated count and every changed statement traces to a counted link, register entry or experiments.md.
+
+- [X] T042 Node docs/lab/paper/argument-nodes/C10.md: Experiments state that no experiment measures disclosure and that the preregistered RQ10 traffic capture is deferred; X1-X7 'ran with no network and no provider' (the 1,096-command figure excludes X4); six fields <= 275 words (whitespace tokens of the six bulleted fields with bold labels; heading, open items, Sources and Check excluded) — done: Experiments: "none measures disclosure; the preregistered RQ10 traffic capture is deferred. X1-X7 ran with no network and no provider"; 271 words
+- [X] T043 Node C10.md: add a joint-entailment warrant sentence; give the C09 edge an allowed relation (qualifies C09) with a reason and status (flagged: C09 names no C10 edge); restate C04-C06 as reciprocated (each lists 'qualified by C10 (consent)') and C11 as reciprocated; update the open-items note — done: warrant "Jointly: R1 cuts requests; R2-R3 bound what the rest carry and where; R4 removes the default store"; Edges: C04-C06, C11, C12 reciprocated; qualifies C09 (flagged); open items updated
+- [X] T044 lit/C10.json: prefix the C10-R4 entailment of arXiv 2610.41045 with the 'content' clause tag (RP-077 FR-013) and the Zhan et al. C10-R3 context with 'Mechanism class:' (RP-076 FR-013 form); wording_log entries carry the previous text; verdict, access, source_url, cache_sha256 and directness unchanged — done: two tags added; two wording_log entries with previous text; protected fields asserted unchanged
+- [X] T045 Run `python -I scripts/quality_gate.py scan` (T10 clean) and check lit/C10.json parses — done: quality_gate scan 0 wording hits; lit/C10.json parses
+
+## Phase 13: Joining-clause review (independent reviewer, 2026-12-03)
+
+**Goal**: the Warrant's joining clause follows from the four reasons in lit/C10.json (revised_claim, revised_text, argument_note), adds no fact, is no stronger than Claim (final), says how the reasons together reach the claim (RP-002 FR-002) and reads as a plain sentence. **Independent test**: the clause below is in the node; six fields <= 275 by the RP-002 rule.
+
+- [X] T046 Node Warrant joining clause: "Jointly: R1 cuts requests; R2-R3 bound what the rest carry and where; R4 removes the default store." -> "Jointly, R1 cuts requests, R2 and R3 limit what the rest carry and where, and R4 removes the default store." (plain sentence; "limit" matches C10-R2/R3 revised_text; node 271 -> 274) — done
+- [X] T047 Run the RP-002 word count and `python -I scripts/quality_gate.py scan` — done
+
+## Phase 14: Node Check line and edge status (RP-002 T057, T042; 2026-12-03)
+
+- [X] T048 Node Check line (outside the word count): "Check: pending (lead adversarial check)" -> "Check: review-round5-C10 — revise, fixes applied; closed (adversarial-review.md, Round 2 (node checks))", from docs/lab/paper/adversarial-review.md "Round 2 (node checks)" — done
+
+## Phase 15: Convergence
+
+- [X] T049 Amend contracts/c10-node.md item 1 ("with `## C10`") to the `### C10 (RP-127) - <short title>` heading that FR-011 and the Clarifications now name, with a dated note, per FR-011 and contracts/c10-node.md item 1 (contradicts) — done: contracts/c10-node.md item 1 now names the heading `### C10 (RP-127) - <short title>` with a dated note
+- [X] T050 Update the C10 node Open items sentence "C09 edge (spec clarification: qualifies C09) flagged: C09 names no C10 edge": C09 Edges now list "qualified by C10 (opt-in transcripts)" and C10 Edges mark the edge reciprocated (outside the six fields), per contracts/c10-node.md item 6 (contradicts) — done: C10 Open items now read "C09 edge ... reciprocated: C09 Edges list 'qualified by C10 (opt-in transcripts)'" (outside the six fields; node stays 274)
+
+## Phase 16: Convergence
+
+- [X] T051 Replace quickstart step 1 (old labels `**Final wording`/`**Counterargument`, whole-file count: prints two False and 532) with the RP-002 six-field one-liner (six field lines, bold labels included; heading, bullet markers, Check line and notes excluded), with a dated note, per SC-001/SC-003 (contradicts) — done: quickstart step 1 now runs the RP-002 one-liner (prints '6 274') with a dated note

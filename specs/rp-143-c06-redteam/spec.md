@@ -123,6 +123,34 @@ Resolved autonomously with defaults from the red-team brief (no owner stop).
 - Q: Against which wording is stance judged, given the revised texts already concede intrinsic self-correction failures? → A: Stance is judged against the original reason text; the audit then reports separately whether the revised text already concedes the opposing finding (conceded) or still contradicts it (unanswered).
 - Q: What makes a work "mixed" rather than "opposes"? → A: mixed = the work reports both a gain and a loss/null for the mechanism (e.g. gains on some tasks, degradation on others, or gains that vanish under compute matching); opposes = its main result is null or negative for the mechanism.
 
+### Checklist review 2026-12-03
+
+Recorded while closing the feature; these resolve wording gaps found by the requirements-quality checklist and state
+what was delivered, without changing it.
+
+- Q (checklist review 2026-12-03): How are targeted title or DOI lookups outside the preregistered queries kept from
+  inflating base rates? → A: They are allowed only for a known work the preregistered search surfaced under another
+  reason or just beyond the top 20 (research.md); each is logged in `search-log-redteam-C06.jsonl` with source
+  `openalex-title`, the reason and `screened: 1`, and is named in `redteam-C06.json` `notes`. Each adds at most one
+  screened work (4 such lookups against 1,011 screened works in `base_rate`), and no verdict rests on a lookup alone.
+- Q (checklist review 2026-12-03): Where do "sample" and "numbers" live in an evidence entry? → A: An entry carries
+  `work_key`, `title`, `authors`, `year`, `venue`, `doi`/`arxiv`/`openalex`/`url` (identity), `pdf_path` and
+  `cache_sha256` (cache), `locator`, `method` (design and sample size), `finding` (results with numbers), `quote`
+  (fewer than 15 whitespace-separated tokens), `direct`, `music_domain`, `bearing` and `limitations`; stance is given
+  by `bearing` relative to the reason under which the entry is listed.
+- Q (checklist review 2026-12-03): Are abstracts enough? → A: For screening stance, yes (title plus abstract, research.md
+  decision 1); for evidence, no: an entry needs the open-access full text read at its locator, otherwise it stays a
+  screening row reported as unverified (Edge Cases).
+- Q (checklist review 2026-12-03): What if OpenAlex is unavailable or returns HTTP 429? → A: Per the owner rule no
+  keyless or anonymous OpenAlex call is made; the remaining searches and identity checks use Crossref, DataCite, the
+  arXiv API or Europe PMC, and the deviation is logged in the search log and `notes` (as happened: the OpenAlex search
+  budget ran out after the 44 preregistered OpenAlex queries; four free single-work DOI lookups followed). The key is
+  read from file at call time and sent only as a bearer header, never printed, logged, written to a file or put in a
+  URL.
+- Q (checklist review 2026-12-03): How does RP-123 use this output? → A: `contracts/redteam-output.md` makes RP-123 a
+  consumer: the RP-058..RP-061 reconcile answers every finding in `lit/C06.json` `redteam_response` (one entry per
+  `must_answer` and audit item) and the C06 node uses `strongest_counterargument`; this feature itself writes neither.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Blind opposing case per reason (Priority: P1)
@@ -191,7 +219,9 @@ on the aesthetic clause.
   overstated links, directness disputes, base-rate comment, verdict and proposed wording per reason.
 - **FR-008**: Output `redteam-C06.json` MUST follow the brief schema, indent=1, UTF-8, LF, and parse.
 - **FR-009**: The work MUST write only the spec dir, the three redteam lit files and new PDFs in docs/pdf; no git writes;
-  OpenAlex key only as bearer header, never logged; no Semantic Scholar, no paywall bypass, no LLM/paid API calls.
+  OpenAlex key only as bearer header, never logged, printed, written or put in a URL; on OpenAlex HTTP 429 no keyless
+  fallback (Crossref, DataCite, arXiv or Europe PMC instead, deviation logged); no Semantic Scholar, no paywall bypass,
+  no LLM/paid API calls; no `.specify/feature.json` edits.
 
 ### Key Entities
 
@@ -212,7 +242,8 @@ on the aesthetic clause.
   none was found.
 - **SC-004**: Every reason has a verdict from the fixed set and proposed wording; the claim has a verdict and a single
   strongest counterargument.
-- **SC-005**: All three output files parse (JSON / JSONL / CSV) and contain no quote of 15 words or more.
+- **SC-005**: All three output files parse (JSON / JSONL / CSV) and contain no quote of 15 or more
+  whitespace-separated tokens.
 
 ## Assumptions
 

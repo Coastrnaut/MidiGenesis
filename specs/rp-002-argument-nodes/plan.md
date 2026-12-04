@@ -43,12 +43,19 @@ specs/rp-002-argument-nodes/
 ```
 ### Research artifacts touched
 ```text
-docs/lab/paper/argument-map.md        nodes, thesis, pillars, edges
+docs/lab/paper/argument-nodes/C##.md  one node per claim (2026-12-03: replaces inline blocks)
+docs/lab/paper/argument-map.md        thesis, pillars, edges, status table linking the nodes
 docs/lab/paper/adversarial-review.md  round-2 per-node records
 docs/lab/paper/manuscript.md          claim sentences aligned (lead only)
 docs/lab/paper/ledger.json            RP-118..RP-137 closure
 ```
 **Structure Decision**: extend the existing argument-map skeleton in place; no new paper files except this spec dir.
+
+**Update (checklist review 2026-12-03)**: node blocks live in `docs/lab/paper/argument-nodes/C##.md`, one file per
+claim with heading `### C## (RP-1xx) - <short title>` and the contract's bullet fields, linked from the argument-map.md
+status table (spec.md Clarifications, Checklist review 2026-12-03; status.md T044). argument-map.md keeps the thesis,
+pillars, dependency structure, Edges tables and status table. Word rule: six field lines <= 275 tokens (target 250),
+heading, bullet markers and Check line excluded.
 
 ## Complexity Tracking
 None.

@@ -186,6 +186,43 @@
      "status": "partial (round-3 review): set-level trade-off across sampling settings; Fig. 1 panels are simulated illustrations, the measured result is MLE dominating GANs across the temperature curve; not counted",
      "directness_music_rule": "indirect",
      "directness_music_rule_note": "round 4 (review-round4-C14.json): direct under the music rule only if music_domain and directness == \"direct\" under the C14 rule"
+    },
+    {
+     "work_key": "doi:10.23919/EUSIPCO63237.2025.11226365",
+     "title": "On the Joint Minimization of Regularization Loss Functions in Deep Variational Bayesian Methods for Attribute-Controlled Symbolic Music Generation",
+     "authors": "Matteo Petteno; Alessandro Ilic Mezza; Alberto Bernardini",
+     "year": 2025,
+     "venue": "2025 33rd European Signal Processing Conference (EUSIPCO), pp. 441-445",
+     "doi": "10.23919/EUSIPCO63237.2025.11226365",
+     "arxiv": "2511.07118",
+     "openalex": "openalex pending",
+     "url": "https://doi.org/10.23919/EUSIPCO63237.2025.11226365",
+     "version": "published (read in the open arXiv v1 copy)",
+     "access": "full_text",
+     "locator": "Abstract and Sec I (p. 1); Sec II Eqs. 1-5 (p. 2); Sec V and Table I (p. 5); Sec VI (p. 5) (arXiv v1 pages)",
+     "finding": "With two existing attribute-regularization losses, attribute controllability and adherence to the latent prior traded off across the loss weight, while a Box-Cox transform of the attribute achieved both.",
+     "entailment": "A measured, formulation-dependent conflict between two objectives of a symbolic music generator: consistent with conflict being pair-specific and needing measurement.",
+     "context": "VIB/VAE melody models on Lakh MIDI; attributes contour, rhythm complexity, pitch range.",
+     "limitations": "Partial, not counted: the conflicting objectives are training-loss terms (KL prior adherence vs attribute-regularisation controllability) traded off across a loss weight, not musically relevant objectives scored on ranked candidates; the paper's power transform removes the conflict, so it supports 'conflict is formulation-specific' at most; self-evaluation (same group as the NM baseline).",
+     "directness": "indirect",
+     "directness_music_rule": "indirect",
+     "directness_music_rule_note": "symbolic melodies, but the study does not test the reason's mechanism (conflict among ranking objectives on candidates); objectives are training losses (reviewer)",
+     "counterevidence": "Same paper: PT satisfies both objectives, so the trade-off is not inherent.",
+     "cache_sha256": "70a8b71a8ec19a0f82bea33f666e3514c57fa306da5e8fb307446bd66ffc45b8",
+     "cache_file": "docs/pdf/C14-R1-petteno.pdf",
+     "source_url": "https://arxiv.org/pdf/2511.07118v1",
+     "verdict_proposed": "partial (indirect)",
+     "claim_reason": "C14-R1",
+     "music_domain": true,
+     "status": "merged 2026-12-03 (thin-reason search); verdict from review-round7-C14.json",
+     "revision": 3,
+     "scout": "thin-reason search 2026-12-03",
+     "merged_from": "thin-reason search 2026-12-03 (scratch candidate file C14-R1.json); independent re-review independent-review-thin-2026-12-03 copied to review-round7-C14.json",
+     "change": "2026-12-03 thin-reason search: new link, reviewer's required fixes applied (review-round7-C14.json)",
+     "arxiv_doi": "10.48550/arXiv.2511.07118",
+     "open_copy": "https://arxiv.org/abs/2511.07118v1 (arXiv v1, arXiv non-exclusive licence; read and cached)",
+     "identity_note": "Published version (Crossref 10.23919/EUSIPCO63237.2025.11226365, EUSIPCO 2025 pp. 441-445) is the identity per the brief; arXiv 2511.07118v1 is the open copy read. The candidate's 'no publisher DOI found' was corrected by the independent reviewer.",
+     "review_status": "reviewed: partial, indirect, not counted (independent-review-round7-C14, 2026-12-03)"
     }
    ],
    "contrary": [
@@ -290,7 +327,7 @@
      "directness_music_rule_note": "round 4 (review-round4-C14.json): direct under the music rule only if music_domain and directness == \"direct\" under the C14 rule"
     }
    ],
-   "note": "Revision 2: narrowed (reviewer: Kapoor weak; music evidence is constructed or across training methods). Original reason: 'Because objectives can conflict.' Evidence round 2: Cideron et al. (ICLR 2025) add a measured quality-diversity conflict on real MusicLM generations.",
+   "note": "Revision 2: narrowed (reviewer: Kapoor weak; music evidence is constructed or across training methods). Original reason: 'Because objectives can conflict.' Evidence round 2: Cideron et al. (ICLR 2025) add a measured quality-diversity conflict on real MusicLM generations. Thin-reason search 2026-12-03 (review-round7-C14.json): Petteno et al. (EUSIPCO 2025; arXiv 2511.07118 open copy) added as partial, indirect, not counted (training-loss objectives). Counted 2, direct 1, unchanged.",
    "removed_links": [
     {
      "work_key": "arxiv:2407.01502",
@@ -300,8 +337,8 @@
      "change": "removed from links: reviewer verdict weak: the headline finding is that simple baselines dominate costly agents (little genuine conflict) and the frontier is convexified; moved to contrary."
     }
    ],
-   "argument_note": "Freitas and Guimaraes construct harmonization objectives that conflict, and Jaques et al. measure a trade-off between data likelihood and a music-theory reward on generated melodies (the two counted links), while MetaCompose, Wu et al., Caccia et al. and Cideron et al. (all partial) assert conflict or show set-level trade-offs between generator settings, and Caccia et al.'s measured result (MLE dominating GANs on the whole curve) is partly contrary. These two counted links show that musical objective pairs can conflict (one constructed by design, one across training configurations); neither measures conflict among the candidates being ranked, so the requirement to measure conflict per pair is an inference from the pair-specific contrary results and X7. Conceded (red team RP-151): conflict is pair-specific, since outside music some objectives improve together (Astolfi et al.: realism with consistency; Yang et al.: helpfulness with honesty and harmlessness; both are relations between training or sampling configurations, not among ranked candidates, so they bound the reason only by analogy, as for Cideron et al.), objectives with a joint optimum give a one-point front (Akhter et al.), and in Wu et al. a combined reward improved both objectives. The paper's own X7 is counterevidence, not a link: within a brief the five MidiGenesis objectives were nearly unrelated (median |rho| <= 0.22; strongest pair, chord-tone ratio against groove consistency, only weakly negative at median rho -0.22, post hoc 95% -0.29 to -0.13), and a median 8 of 10 candidates were nondominated, so nothing in MidiGenesis's current objective set justifies a Pareto layer, and Pareto retention applies only to pairs shown to conflict on the ranked candidates.",
-   "argument_note_revision": 7,
+   "argument_note": "Freitas and Guimaraes construct harmonization objectives that conflict, and Jaques et al. measure a trade-off between data likelihood and a music-theory reward on generated melodies (the two counted links), while MetaCompose, Wu et al., Caccia et al. and Cideron et al. (all partial) assert conflict or show set-level trade-offs between generator settings, and Caccia et al.'s measured result (MLE dominating GANs on the whole curve) is partly contrary. Petteno et al. (EUSIPCO 2025, partial, indirect) measure a trade-off between two training losses of a symbolic melody model across a loss weight, which their power transform removes, so it shows conflict can depend on the formulation, not that ranked candidates conflict. These two counted links show that musical objective pairs can conflict (one constructed by design, one across training configurations); neither measures conflict among the candidates being ranked, so the requirement to measure conflict per pair is an inference from the pair-specific contrary results and X7. Conceded (red team RP-151): conflict is pair-specific, since outside music some objectives improve together (Astolfi et al.: realism with consistency; Yang et al.: helpfulness with honesty and harmlessness; both are relations between training or sampling configurations, not among ranked candidates, so they bound the reason only by analogy, as for Cideron et al.), objectives with a joint optimum give a one-point front (Akhter et al.), and in Wu et al. a combined reward improved both objectives. The paper's own X7 is counterevidence, not a link: within a brief the five MidiGenesis objectives were nearly unrelated (median |rho| <= 0.22; strongest pair, chord-tone ratio against groove consistency, only weakly negative at median rho -0.22, post hoc 95% -0.29 to -0.13), and a median 8 of 10 candidates were nondominated, so nothing in MidiGenesis's current objective set justifies a Pareto layer, and Pareto retention applies only to pairs shown to conflict on the ranked candidates.",
+   "argument_note_revision": 8,
    "redteam_response": {
     "source": "lit/redteam-C14.json (RP-151)",
     "verdict": "narrow",
@@ -1304,7 +1341,9 @@
      "limitations": "Statistical inference, not optimization.",
      "directness": "indirect",
      "counterevidence": "none found",
-     "cache_sha256": "0cf7a1690d92bffe9e9240823761c75226922162470999f2d6b2f675b390aa03",
+     "cache_sha256": "58689e026f25e0f6513aabecb6da45d16d3bbde3d071e284ffcfff2fbfb84d9d",
+     "cache_sha256_previous": "0cf7a1690d92bffe9e9240823761c75226922162470999f2d6b2f675b390aa03",
+     "cache_sha256_note": "Europe PMC re-rendered XML (JATS 1.4, 2024-10-31); content re-verified 2026-12-03 (review-round8-C14.json); cached as docs/pdf/doi_10.1136_bmj.b2393.xml (PMC2714692 fullTextXML, 55504 bytes)",
      "directness_music_rule": "indirect",
      "directness_music_rule_note": "round 4 (review-round4-C14.json): direct under the music rule only if music_domain and directness == \"direct\" under the C14 rule",
      "music_domain": false
@@ -1573,7 +1612,8 @@
   "2026-12-03 round-6 review (review-round6-C14.json) RP-131: revised_claim appends the code sentence (revised_claim_sentence_proposed) so claim and node agree; previous text: When objectives genuinely conflict, are few, and the candidate pool is large enough to populate the front, nondominated selection with diversity maintenance can retain distinct trade-offs that one fixed weighted sum discards; a Chebyshev or randomized scalarization can reach every Pareto point and a weight sweep reaches the supported ones (Hu et al. 2023: not the balanced interior of a non-convex front), and in training a single scalarization matched Pareto-seeking optimizers in two independent multi-task studies (Xin et al. 2022; Kurin et al. 2022), so with pools of ten nothing has been shown to be retained that a few weightings or a Chebyshev score would not. With many objectives most candidates become mutually nondominated (Allmendinger et al. 2022), and a five-objective front needs hundreds of points to be represented (Jakob and Blume 2014). Better music is not shown, and the paper's own X7 did not meet the condition: within a brief its five objectives were nearly unrelated (median |rho| <= 0.22; the strongest pair, chord-tone ratio against groove consistency, weakly negative at median rho -0.22), pools held ten candidates, a median 8 of 10 were nondominated, and 0.68 of nondominated candidates fell outside the composite's top three against 0.70 for a random ranking, so X7 shows neither a loss from the composite nor a gain from Pareto retention.",
   "2026-12-03 round-6 review (review-round6-C14.json) RP-131: gaps code-alignment sentence replaced (schema caps 1139-1141 not description 1147-1150; five-objective qualifier; ranking archive and discovery-lab near-duplicate filter; research-only diversity search; unknown treatment); previous text of that sentence: Code alignment (2026-12-03, origin/main): MidiGenesis's ranking orders candidates inside a front by the weighted preference score first and uses crowding distance only to break ties (src/analysis/ranking.cpp:133-140), so its within-front selection is score-first rather than crowding-based diversity maintenance; MCP evolve.search caps population at 16, generations at 8 and evaluations at 64 (src/mcp/evolution_tools.cpp:1147-1150), far below the pool sizes the claim's condition needs.",
   "2026-12-03 round-6 review (review-round6-C14.json) RP-131: correction to the 1d809e76 code-alignment entry above - that commit also changed the argument node Final wording; its previous text was: When few objectives genuinely conflict and the pool is large enough to populate the front, nondominated selection with diversity maintenance can retain trade-offs one fixed weighted sum discards; better music is not shown, and X7 did not meet the condition. (The 1d809e76 text, '... better music is not shown, and neither X7 nor our score-first, 64-evaluation search meets it.', is replaced this round.)",
-  "2026-12-03 round-6 review (review-round6-C14.json) RP-131: closest_work Zenodo 849964 qualifies 'explicit unknowns' (dominance only) per unlisted_code_fact_R4; previous text: Two-objective Pareto GA for harmonization; MidiGenesis ranks candidates over several metric objectives with near-duplicate suppression and explicit unknowns."
+  "2026-12-03 round-6 review (review-round6-C14.json) RP-131: closest_work Zenodo 849964 qualifies 'explicit unknowns' (dominance only) per unlisted_code_fact_R4; previous text: Two-objective Pareto GA for harmonization; MidiGenesis ranks candidates over several metric objectives with near-duplicate suppression and explicit unknowns.",
+  "2026-12-03 thin-reason re-review (review-round7-C14.json): C14-R1 argument_note 'is partly contrary. ' -> adds the Petteno et al. (partial, indirect) sentence; argument_note_revision bumped; note appended; link Petteno et al. added (not counted)."
  ],
  "redteam_response": {
   "source": "lit/redteam-C14.json (RP-151)",

@@ -14,40 +14,40 @@ Phase B; focus on merge verification, directness of a perception study, in-sampl
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are all three verification checks (identity, recomputed cached-PDF hash, locator read) required for both scout candidates? [Completeness, Spec §FR-003]
-- [ ] CHK002 Does the spec list every scout entry bearing on C18-R2 (two scout-theory entries; none in scout-contra)? [Completeness, Spec §Context, §SC-001]
-- [ ] CHK003 Is logging (screening row, search-log line tagged RP-107) required for dropped as well as merged candidates? [Completeness, Spec §FR-005]
-- [ ] CHK004 Are the fields a merged item must keep and add (`revision`, `merged_from`, `music_domain`, `verified`) fully enumerated? [Completeness, Spec §FR-004, data-model.md]
+- [x] CHK001 Are all three verification checks (identity, recomputed cached-PDF hash, locator read) required for both scout candidates? [Completeness, Spec §FR-003] (Met: FR-003 applies to each scout candidate: identity, recomputed sha256, locator read)
+- [x] CHK002 Does the spec list every scout entry bearing on C18-R2 (two scout-theory entries; none in scout-contra)? [Completeness, Spec §Context, §SC-001] (Met: Context lists both scout-theory entries (Baker and Mullensiefen; Savage and Atkinson); SC-001 fixes 2 entries; scout-contra targets R3 only)
+- [x] CHK003 Is logging (screening row, search-log line tagged RP-107) required for dropped as well as merged candidates? [Completeness, Spec §FR-005] (Met: FR-005 screening row plus RP-107-tagged log line for every verification query)
+- [x] CHK004 Are the fields a merged item must keep and add (`revision`, `merged_from`, `music_domain`, `verified`) fully enumerated? [Completeness, Spec §FR-004, data-model.md] (Met: FR-004 now lists revision, merged_from, music_domain and the verified record (incl. directness_note); data-model.md)
 
 ## Requirement Clarity
 
-- [ ] CHK005 Is the directness decision for each candidate stated with its reason (Savage direct: symbolic, across songs; Baker indirect: within one opera, perception)? [Clarity, Spec §Clarifications, research.md D3]
-- [ ] CHK006 Is the rule that bearing, not the scout's "include" label, decides `links` vs `contrary` stated, with Baker's limiting results placed in `counterevidence`? [Clarity, Spec §Clarifications]
-- [ ] CHK007 Is the requirement to report Savage and Atkinson's accuracy as in-sample stated precisely? [Clarity, Spec §Clarifications, §Edge Cases]
-- [ ] CHK008 Is "strongest counterevidence" for the note named (confound exploitation, pitch-shift failure, imperfect recognition)? [Clarity, Spec §User Story 2]
+- [x] CHK005 Is the directness decision for each candidate stated with its reason (Savage direct: symbolic, across songs; Baker indirect: within one opera, perception)? [Clarity, Spec §Clarifications, research.md D3] (Met: Clarifications give Savage direct (symbolic, across songs) and Baker indirect (within one opera, audio) with reasons)
+- [x] CHK006 Is the rule that bearing, not the scout's "include" label, decides `links` vs `contrary` stated, with Baker's limiting results placed in `counterevidence`? [Clarity, Spec §Clarifications] (Met: Clarifications: bearing decides the list; Baker's limiting results go to counterevidence; US1 scenario 2)
+- [x] CHK007 Is the requirement to report Savage and Atkinson's accuracy as in-sample stated precisely? [Clarity, Spec §Clarifications, §Edge Cases] (Met: Clarifications and Edge Cases: best setting chosen on the same 26 tunes, not a held-out error rate)
+- [x] CHK008 Is "strongest counterevidence" for the note named (confound exploitation, pitch-shift failure, imperfect recognition)? [Clarity, Spec §User Story 2] (Met: US2 names confound exploitation, pitch-shift failure, imperfect listener recognition; SC-004 names Krause et al.)
 
 ## Requirement Consistency
 
-- [ ] CHK009 Is the Baker "indirect" label consistent with the reviewer's label for Krause et al. (within-opera leitmotifs)? [Consistency, research.md D3]
-- [ ] CHK010 Is the closure rule ("counted N + merged pending M") consistent between FR-007, SC-002 and the data model? [Consistency, Spec §FR-007, §SC-002]
-- [ ] CHK011 Does the "minimal note edit" decision agree with FR-006 and the round-2 "sound" verdict? [Consistency, Spec §Clarifications, §FR-006]
+- [x] CHK009 Is the Baker "indirect" label consistent with the reviewer's label for Krause et al. (within-opera leitmotifs)? [Consistency, research.md D3] (Met: Clarifications tie Baker's indirect label to the reviewer's indirect label for Krause et al.)
+- [x] CHK010 Is the closure rule ("counted N + merged pending M") consistent between FR-007, SC-002 and the data model? [Consistency, Spec §FR-007, §SC-002] (Met: FR-007, SC-002 and data-model.md all use 'counted N + merged pending M' (counted 3))
+- [x] CHK011 Does the "minimal note edit" decision agree with FR-006 and the round-2 "sound" verdict? [Consistency, Spec §Clarifications, §FR-006] (Met: Clarification 'minimal edit' keeps the 'sound' note within FR-006's 4 sentences and concessions)
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK012 Can SC-002 be checked from `lit/C18.json` and the matrix without judgement? [Measurability, Spec §SC-002]
-- [ ] CHK013 Is SC-004 ("names the strongest contrary result") objectively checkable? [Measurability, Spec §SC-004]
+- [x] CHK012 Can SC-002 be checked from `lit/C18.json` and the matrix without judgement? [Measurability, Spec §SC-002] (Met: SC-002 counts links and directness in lit/C18.json and the matrix)
+- [x] CHK013 Is SC-004 ("names the strongest contrary result") objectively checkable? [Measurability, Spec §SC-004] (Met: SC-004 names the Krause et al. confound and pitch-shift result, a string check)
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK014 Is the outcome defined if one or both candidates fail verification (reason stays at 3 counted, 1 direct)? [Edge Case, Spec §Acceptance Scenario 3]
-- [ ] CHK015 Are the two ISMIR 2015 papers (Savage, Janssen) explicitly distinguished so neither is skipped as a duplicate? [Coverage, Spec §Edge Cases]
-- [ ] CHK016 Is the Zenodo concept-versus-version DOI identity case covered with a pass or fail rule? [Edge Case, Spec §Edge Cases, research.md D1]
-- [ ] CHK017 Is it specified that the note must not claim motif reuse makes an album coherent to listeners? [Coverage, Spec §User Story 2]
+- [x] CHK014 Is the outcome defined if one or both candidates fail verification (reason stays at 3 counted, 1 direct)? [Edge Case, Spec §Acceptance Scenario 3] (Met: US1 scenario 3 and the new Clarification: drops logged, reason stays at 3 counted / 1 direct)
+- [x] CHK015 Are the two ISMIR 2015 papers (Savage, Janssen) explicitly distinguished so neither is skipped as a duplicate? [Coverage, Spec §Edge Cases] (Met: Edge Cases: Savage and Atkinson and Janssen et al. are different ISMIR 2015 studies, not duplicates)
+- [x] CHK016 Is the Zenodo concept-versus-version DOI identity case covered with a pass or fail rule? [Edge Case, Spec §Edge Cases, research.md D1] (Met: Edge Cases now give the pass/fail rule for 1417134 vs 1417135)
+- [x] CHK017 Is it specified that the note must not claim motif reuse makes an album coherent to listeners? [Coverage, Spec §User Story 2] (Met: US2 scenario 1: note must not claim motif reuse makes an album coherent to listeners)
 
 ## Non-Functional and Dependencies
 
-- [ ] CHK018 Are access constraints (open access only, OpenAlex key handling, quotes < 15 words) stated as requirements? [Completeness, Spec §FR-009]
-- [ ] CHK019 Are the lead's "proceed" and re-review documented as gates rather than assumptions? [Dependency, Spec §Assumptions, §FR-007]
+- [x] CHK018 Are access constraints (open access only, OpenAlex key handling, quotes < 15 words) stated as requirements? [Completeness, Spec §FR-009] (Met: FR-009: open access, quotes < 15 words, key as bearer header only)
+- [x] CHK019 Are the lead's "proceed" and re-review documented as gates rather than assumptions? [Dependency, Spec §Assumptions, §FR-007] (Met: FR-007 now states both lead gates (proceed before writes; counting only after re-review))
 
 ## Notes
 

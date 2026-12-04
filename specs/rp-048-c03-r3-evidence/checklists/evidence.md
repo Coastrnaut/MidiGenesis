@@ -10,34 +10,34 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are all three candidates named with their proposed directness and a decision rule for each? [Completeness, Spec §Context, §Clarifications]
-- [ ] CHK002 Is the requirement that the worker reads each locator personally (not trusting the scout's paraphrase) explicit? [Completeness, Spec §FR-002]
-- [ ] CHK003 Are the merged-link field requirements (all scout fields kept, revision 3 as integer, merged_from) specified? [Completeness, Spec §FR-003, data-model.md]
+- [x] CHK001 Are all three candidates named with their proposed directness and a decision rule for each? [Completeness, Spec §Context, §Clarifications] -- Context table + Clarifications (decision rule per candidate)
+- [x] CHK002 Is the requirement that the worker reads each locator personally (not trusting the scout's paraphrase) explicit? [Completeness, Spec §FR-002] -- FR-002 (locator read by the worker); plan Constitution Check V
+- [x] CHK003 Are the merged-link field requirements (all scout fields kept, revision 3 as integer, merged_from) specified? [Completeness, Spec §FR-003, data-model.md] -- FR-003 + data-model.md (revision 3 integer, merged_from)
 
 ## Requirement Clarity
 
-- [ ] CHK004 Is "primary comparison of algorithm families" defined well enough to decide directness for Brown 2004 and Collins et al. 2015? [Clarity, Spec §FR-001, §Clarifications]
-- [ ] CHK005 Is the reason Collins et al. is indirect (author-selected excerpts, single style) stated rather than implied? [Clarity, research.md]
+- [x] CHK004 Is "primary comparison of algorithm families" defined well enough to decide directness for Brown 2004 and Collins et al. 2015? [Clarity, Spec §FR-001, §Clarifications] -- definition added to Clarifications (checklist review)
+- [x] CHK005 Is the reason Collins et al. is indirect (author-selected excerpts, single style) stated rather than implied? [Clarity, research.md] -- stated in Clarifications (author-selected EMI excerpts, single style, both corpus-based)
 
 ## Requirement Consistency
 
-- [ ] CHK006 Is the decision to merge Hsu and Greer consistent with the umbrella rule on a fourth link? [Consistency, Spec §Clarifications, §Edge Cases]
-- [ ] CHK007 Are the ledger baseline (2 verified, 1 direct) and the review count (3 counted, 1 direct) reconciled in the spec? [Consistency, Spec §Context]
+- [x] CHK006 Is the decision to merge Hsu and Greer consistent with the umbrella rule on a fourth link? [Consistency, Spec §Clarifications, §Edge Cases] -- Clarifications + Edge Cases (different method meets the umbrella fourth-link rule)
+- [x] CHK007 Are the ledger baseline (2 verified, 1 direct) and the review count (3 counted, 1 direct) reconciled in the spec? [Consistency, Spec §Context] -- Context now states the review count is the baseline
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK008 Can SC-001's "at least 1 direct primary comparison" be decided from the record alone? [Measurability, Spec §SC-001]
-- [ ] CHK009 Does SC-002 cover the three outcomes (merged, dropped, not merged) for each candidate? [Coverage, Spec §SC-002]
+- [x] CHK008 Can SC-001's "at least 1 direct primary comparison" be decided from the record alone? [Measurability, Spec §SC-001] -- directness label + primary-comparison definition
+- [x] CHK009 Does SC-002 cover the three outcomes (merged, dropped, not merged) for each candidate? [Coverage, Spec §SC-002] -- SC-002 (merged, dropped or not merged, with reason)
 
 ## Edge Case and Scenario Coverage
 
-- [ ] CHK010 Is the use of an author accepted manuscript (Brown, QUT) addressed as lawful OA with version recorded? [Edge Case, Spec §Edge Cases]
-- [ ] CHK011 Is the year discrepancy (Collins 2015 online vs 2016 issue) resolved by a stated rule? [Edge Case, Spec §Clarifications]
-- [ ] CHK012 Is the concession that no study measures complementarity with general LLMs required in the argument note? [Coverage, Spec §User Story 2]
+- [x] CHK010 Is the use of an author accepted manuscript (Brown, QUT) addressed as lawful OA with version recorded? [Edge Case, Spec §Edge Cases] -- Edge Cases (author accepted manuscript, version recorded)
+- [x] CHK011 Is the year discrepancy (Collins 2015 online vs 2016 issue) resolved by a stated rule? [Edge Case, Spec §Clarifications] -- Clarifications (Crossref year; other year in a note)
+- [x] CHK012 Is the concession that no study measures complementarity with general LLMs required in the argument note? [Coverage, Spec §User Story 2] -- US2 (no study measures complementarity with general LLMs)
 
 ## Write Scope
 
-- [ ] CHK013 Is the write scope limited to the three lit files and the PDF cache, with no git writes? [Completeness, Spec §FR-008]
+- [x] CHK013 Is the write scope limited to the three lit files and the PDF cache, with no git writes? [Completeness, Spec §FR-008] -- FR-008
 
 ## Notes
 

@@ -1,12 +1,12 @@
 {
  "claim": "C13",
  "claim_text": "Symbolic metrics are diagnostics rather than universal musical-quality measures.",
- "revised_claim": "Symbolic metrics are diagnostics rather than universal musical-quality measures: each is designed for a selected construct (whether it captures that construct must be checked per metric), its values are interpretable only against a matched genre/corpus reference and, for embedding metrics, encoding, and it can be exploited under strong optimisation. Distribution-level metrics commonly rank systems in the direction of listener panels (Lehmkuhl et al. 2025, symbolic piano: FMD exactly, KLD and OA closely; Grotschla et al. 2025, audio: every FAD variant), so 'diagnostic' does not mean 'unrelated to quality'; that system-level agreement does not license judging individual pieces or candidates, which is how MidiGenesis uses its metrics.",
+ "revised_claim": "Symbolic metrics are diagnostics rather than universal musical-quality measures: each is designed for a selected construct (whether it captures that construct must be checked per metric), its values are interpretable only against a matched genre/corpus reference and, for embedding metrics, encoding, and it can be exploited under strong optimisation. Distribution-level metrics commonly rank systems in the direction of listener panels (Lehmkuhl et al. 2025, symbolic piano: FMD in the listeners' order by a narrow margin, KLD and OA with one swap each; Grotschla et al. 2025, audio: every FAD variant correlated with preference in the expected direction, weakly to strongly), so 'diagnostic' does not mean 'unrelated to quality'; that system-level agreement does not license judging individual pieces or candidates, which is how MidiGenesis uses its metrics.",
  "reasons": [
   {
    "id": "C13-R1",
    "text": "Because metrics capture selected constructs.",
-   "revised_text": "Because each hand-crafted metric is designed to measure a selected construct and none has been shown to stand for overall quality; whether a given metric captures its construct must be checked per metric (X6 checked five). Distribution-level metrics have ranked systems in the same order as listener panels within one matched corpus (symbolic piano; audio), but that system-level agreement does not license judging individual pieces, which is how MidiGenesis uses its metrics.",
+   "revised_text": "Because each hand-crafted metric is designed to measure a selected construct and none has been shown to stand for overall quality; whether a given metric captures its construct must be checked per metric (X6 checked five). Distribution-level metrics have ranked systems roughly in the order of listener panels (symbolic piano: one of three metrics exactly, over four models; audio: correlations from weak to strong), but that system-level agreement does not license judging individual pieces, which is how MidiGenesis uses its metrics.",
    "status": "conceded",
    "links": [
     {
@@ -103,7 +103,7 @@
      "revision": 3,
      "scout": "eval",
      "claim_reason": "C13-R1",
-     "music_domain": "audio text-to-music generation (not symbolic)",
+     "music_domain": true,
      "directness_note": "proposed direct (music evaluation, audio text-to-music; round-2 precedent for MIR evaluation works); provisional until the independent re-review",
      "merged_from": "scout-eval",
      "verified": {
@@ -141,7 +141,7 @@
      "revision": 3,
      "scout": "eval",
      "claim_reason": "C13-R1",
-     "music_domain": "symbolic music generation",
+     "music_domain": true,
      "directness_note": "proposed direct (symbolic music generation evaluation); provisional until the independent re-review",
      "merged_from": "scout-eval",
      "verified": {
@@ -179,7 +179,7 @@
      "revision": 3,
      "scout": "eval",
      "claim_reason": "C13-R1",
-     "music_domain": "MIR retrieval evaluation (survey; evidence drawn from Text IR)",
+     "music_domain": true,
      "directness_note": "proposed direct (music evaluation methodology, MIR; round-2 precedent for Urbano 2011); provisional until the independent re-review",
      "merged_from": "scout-eval",
      "verified": {
@@ -221,13 +221,13 @@
      "url": "https://arxiv.org/abs/2511.07268",
      "version": "published (read as arXiv version)",
      "access": "full_text",
-     "locator": "Sec. 2 (Subjective/Objective evaluation), Sec. 3.1 and Table 1, Sec. 4 (Conclusion)",
-     "finding": "FMD ordered the final checkpoints of four custom MAESTRO piano models as five listeners did (listener means 2.84, 2.86, 3.17, 3.22); KLD and OA each swapped one adjacent pair (listener gaps 0.02-0.05), and with the Moonbeam model on the same reference OA ranked it best and KLD worst while listeners put it third of five; the authors call the metrics generally correlated with listeners yet say none fully captured musical quality.",
-     "entailment": "contrary (side a): in symbolic piano generation one distribution metric reproduced, and two hand-crafted-feature metrics approximated, a listener panel's system ranking within one corpus.",
+     "locator": "Sec. 2 (Subjective/Objective evaluation), Sec. 3.1 and Table 1, App. C Table 4 (FMD 176.38 for 950M), Sec. 4 (Conclusion)",
+     "finding": "FMD ordered the final checkpoints of four custom MAESTRO piano models as five listeners did in Table 1 (listener means 2.84, 2.86, 3.17, 3.22), though the top two differ by 176.40 vs 176.80 and the appendix table gives 176.38, which reverses them; KLD swapped the two smallest models (listener gap 0.02) and OA swapped 155M and 950M (gap 0.31); with the Moonbeam model on the same reference OA ranked it best, KLD worst and FMD fourth while listeners put it third of five; the authors call the metrics generally correlated with listeners yet say none fully captured musical quality.",
+     "entailment": "contrary (side a): in symbolic piano generation one distribution metric reproduced a listener panel's system ranking within one corpus by a narrow margin (reversed by the appendix value), and two hand-crafted-feature metrics did so with one swap each.",
      "context": "Unconditional symbolic piano generation; Mistral-style transformers of four sizes trained on MAESTRO (plus Aria-MIDI pre-training and Moonbeam fine-tuning); objective metrics PPL, FMD, KLD, OA at checkpoints; listening test with five participants rating pleasingness, authenticity and novelty on 5-point Likert scales, plus a Turing-style test.",
-     "limitations": "Five listeners; four to six systems; rank agreement stated, no correlation coefficient or significance test; one corpus (classical piano); system level, not per piece; NeurIPS 2025 AI for Music workshop preprint.",
+     "limitations": "Five listeners; four to six systems; rank agreement stated, no correlation coefficient or significance test; FMD's exact order rests on 176.40 vs 176.80, which App. Table 4 (176.38) reverses; one corpus (classical piano); system level, not per piece; NeurIPS 2025 AI for Music workshop preprint.",
      "directness": "direct",
-     "music_domain": "symbolic piano music generation",
+     "music_domain": true,
      "counterevidence": "n/a (this entry is itself contrary evidence)",
      "cache_sha256": "47fa229c1619efe2da7a493be41ecbaa6603f4d493f51b8283208dbaf50b4054",
      "cache_file": "docs/pdf/2511.07268.pdf",
@@ -245,7 +245,8 @@
       "by": "RP-08x/RP-130 red-team reconcile"
      },
      "bearing": "System-level evidence for distribution metrics over hand-crafted symbolic features (KLD and OA use pitch count, range, intervals, IOI); answered by the system-level vs per-piece distinction.",
-     "round4_fix": "review-round4-C13 (2026-12-03): finding corrected (only FMD exact; KLD/OA one swap each; Moonbeam misplaced)."
+     "round4_fix": "review-round4-C13 (2026-12-03): finding corrected (only FMD exact; KLD/OA one swap each; Moonbeam misplaced).",
+     "round5_fix": "review-round5-C13 (2026-12-03) issue 1: OA swap gap 0.31 (not 0.02-0.05); FMD narrow margin and App. Table 4 reversal; FMD places Moonbeam fourth."
     },
     {
      "work_key": "arxiv:2506.19085",
@@ -260,12 +261,12 @@
      "version": "published (read as arXiv version)",
      "access": "full_text",
      "locator": "Abstract; Sec. IV-V and Fig. 5 (PCC/SRC between metrics and Bradley-Terry parameters); Sec. VI",
-     "finding": "Over 12 text-to-music systems (7,800 music-preference comparisons; a further 7,800 text-alignment questions), every FAD variant ordered systems in the direction of listener preference, weakly for VGGish and EnCodec (correlations about -0.4 to -0.5) and strongly for music-trained CLAP (about -0.85); most variants put Riffusion (listener rank 7 of 12) last; music-trained CLAP cosine scores tracked text-alignment judgements.",
-     "entailment": "contrary (side a): system-level agreement of distribution metrics with listener preference is common in audio, not confined to one embedding.",
-     "context": "6,000 songs from 12 text-to-music models on MTG-Jamendo tag prompts; 15,600 pairwise comparisons by more than 2,500 participants; Pearson and Spearman correlations between FAD (several embeddings), CLAP scores and Bradley-Terry strengths.",
+     "finding": "Over 12 text-to-music systems (7,800 music-preference comparisons; a further 7,800 text-alignment questions), every FAD variant correlated with listener preference in the expected direction, weakly for VGGish and EnCodec (about -0.3 to -0.5, not significant with 12 systems) and strongly for music-trained CLAP (about -0.85); most variants put Riffusion (listener rank 7 of 12) last; music-trained CLAP cosine scores tracked text-alignment judgements.",
+     "entailment": "contrary (side a): system-level correlation of distribution metrics with listener preference in the expected direction holds across embeddings in audio, strongly only for music-trained CLAP.",
+     "context": "6,000 songs from 12 text-to-music models on MTG-Jamendo tag prompts; 15,600 pairwise questions (7,800 music preference, 7,800 text alignment) by more than 2,500 participants; Pearson and Spearman correlations between FAD (several embeddings), CLAP scores and Bradley-Terry strengths.",
      "limitations": "Audio, not symbolic; system level (12 points); correlations read from a bar chart (approximate); 10-second clips; one prompt distribution.",
      "directness": "direct",
-     "music_domain": "audio text-to-music generation (not symbolic)",
+     "music_domain": true,
      "counterevidence": "n/a (this entry is itself contrary evidence)",
      "cache_sha256": "c27f1d492a72d4c9c7fbcdc59d466e6411c044b72883dd9b4c5ada41c2affc38",
      "cache_file": "docs/pdf/2506.19085.pdf",
@@ -282,8 +283,9 @@
       "date": "2026-12-03",
       "by": "RP-08x/RP-130 red-team reconcile"
      },
-     "bearing": "Widens the system-level concession: even standard FAD variants order systems in the listeners' direction; the answer rests only on the per-piece distinction.",
-     "round4_fix": "review-round4-C13 (2026-12-03): finding corrected (was copied from the red team: 'most FAD variants ranked the listener-preferred system last' and '15,600')."
+     "bearing": "Widens the system-level concession: even standard FAD variants correlate with listener preference in the expected direction (weakly for VGGish and EnCodec); the answer rests only on the per-piece distinction.",
+     "round4_fix": "review-round4-C13 (2026-12-03): finding corrected (was copied from the red team: 'most FAD variants ranked the listener-preferred system last' and '15,600').",
+     "round5_fix": "review-round5-C13 (2026-12-03) issue 4: 'ordered' -> 'correlated in the expected direction'; EnCodec about -0.3; 7,800 + 7,800 split."
     },
     {
      "work_key": "arxiv:2603.22677",
@@ -303,7 +305,7 @@
      "context": "Lightweight heads on frozen MuQ-310M features trained on MusicEval expert ratings of clips from 31 text-to-music systems; cross-validated SRCC/PCC against mean opinion scores.",
      "limitations": "Learned audio evaluator, not a symbolic metric; trained and tested within one rating dataset family (in-distribution); one expert panel; preprint. Directness: the red team marked it not direct; under the C13 rule (measured on music-generation outputs) it is direct, music_domain audio. Cross-validation folds stratified by system, so every system is in training (in-distribution); the authors report insensitivity to musical-structural distortions (pitch shift, tempo stretch; 0.43-0.58), so its per-clip agreement concerns audio quality, not compositional structure.",
      "directness": "direct",
-     "music_domain": "audio text-to-music generation (not symbolic)",
+     "music_domain": true,
      "counterevidence": "n/a (this entry is itself contrary evidence)",
      "cache_sha256": "bb24d89f9b7d29c1a824e5155b03101909cc52f26f31930e42ffea61c48dc808",
      "cache_file": "docs/pdf/2603.22677.pdf",
@@ -341,7 +343,7 @@
      "context": "FAD computed with several audio embeddings and reference sets on MusicCaps and generated music; sample-size bias corrected by extrapolation (FAD-inf); listening test with 10 participants; PCC between FAD and MOS.",
      "limitations": "Audio, not symbolic; correlations depend on choices tuned on the same evaluation; ICASSP 2024.",
      "directness": "direct",
-     "music_domain": "audio generative music (not symbolic)",
+     "music_domain": true,
      "counterevidence": "n/a (this entry is itself contrary evidence)",
      "cache_sha256": "e1e1f6dc7bf03f648710390f877a00338cf16dfc46a6a663c8cf4aa2c4459e1a",
      "cache_file": "docs/pdf/2311.01616.pdf",
@@ -362,9 +364,9 @@
     }
    ],
    "note": "Red team RP-150 (2026-12-03): 6 countable links, 1 direct (Huang et al. 2025, audio, distribution-level); Lerch et al., Yang and Lerch, Theis et al., Yin et al. 2023 and Urbano et al. 2013 indirect (positions, surveys, non-music). The one direct symbolic metric-vs-listener study found, Lehmkuhl et al. 2025, is contrary (system-level rank agreement); Sturm's validity papers not read (no lawful full text found in time). Round 4 (review-round4-C13): counted 6/1 unchanged (Lerch survey and Yang-Lerch indirect restated by the reviewer); Lehmkuhl and Grotschla contrary findings corrected (only FMD exact; every FAD variant in the listeners' direction over 7,800 preferences), widening the system-level concession.",
-   "argument_note": "Lerch et al.'s survey, Yang and Lerch and Yin et al. argue that features describe selected facets and are necessary but not sufficient, Theis et al. show standard generative metrics to be largely independent, and Huang et al. measure that standard FAD ranked seven audio systems barely in line with listeners (tau 0.14), so no single metric is shown to stand for overall quality; that each MidiGenesis metric captures its own construct is not shown by these works and was checked only for five pitch metrics (X6). Conceded, widely: distribution-level metrics commonly rank systems in the listeners' direction - FMD ordered four symbolic piano models as five listeners did and KLD and OA came close (Lehmkuhl et al.), every FAD variant ordered 12 audio systems in the direction of 7,800 preference comparisons, strongest for music-trained CLAP (Grotschla et al.), and Huang et al.'s MAD reached tau 0.62. That agreement is between system rankings; MidiGenesis uses per-piece metrics to judge individual candidates, where agreement has been shown only for audio evaluators (the learned MuQ-Eval, utterance SRCC 0.838 in-distribution and insensitive to structural distortions; per-song FAD up to about -0.7 within test sets, Gui et al.) and no symbolic per-piece validation was found. So the reason holds as narrowed: metrics are diagnostics for individual pieces, not universal quality measures, while system-level ranking by distributional metrics is a supported use the paper does not dispute.",
+   "argument_note": "Lerch et al.'s survey, Yang and Lerch and Yin et al. argue that features describe selected facets and are necessary but not sufficient, Theis et al. show standard generative metrics to be largely independent, and Huang et al. measure that standard FAD ranked seven audio systems barely in line with listeners (tau 0.14), so no single metric is shown to stand for overall quality; that each MidiGenesis metric captures its own construct is not shown by these works and was checked only for five pitch metrics (X6). Conceded, widely: distribution-level metrics commonly rank systems in the listeners' direction - FMD ordered four symbolic piano models as five listeners did by a narrow margin and KLD and OA each swapped one pair (Lehmkuhl et al.), every FAD variant correlated with 7,800 preference comparisons over 12 audio systems in the expected direction, strongly only for music-trained CLAP (Grotschla et al.), and Huang et al.'s MAD reached tau 0.62. That agreement is between system rankings; MidiGenesis uses per-piece metrics to judge individual candidates, where agreement has been shown only for audio evaluators (the learned MuQ-Eval, utterance SRCC 0.838 in-distribution and insensitive to structural distortions; per-song FAD up to about -0.7 within test sets, Gui et al.) and no symbolic per-piece validation was found. So the reason holds as narrowed: metrics are diagnostics for individual pieces, not universal quality measures, while system-level ranking by distributional metrics is a supported use the paper does not dispute.",
    "directness_rule": "C13 directness rule (review-round3-C13, applied to every C13 link): direct = the cited finding was measured on symbolic music or on music generation; reasoned positions, surveys and audio retrieval evaluation are indirect; music_domain recorded separately. Under it Huang et al. 2025 is direct (measured on audio music generation, not symbolic), Urbano et al. 2013 and Urbano et al. 2011 are indirect.",
-   "argument_note_revision": 6,
+   "argument_note_revision": 7,
    "redteam_response": {
     "source": "lit/redteam-C13.json (RP-150)",
     "verdict": "concede",
@@ -397,7 +399,7 @@
       "id": "RT1-03",
       "finding": "Missed contrary: Grotschla et al. 2025 (12 systems, 15.6k comparisons).",
       "answer_type": "c",
-      "response": "Verified (Crossref ICASSP 2025 + DataCite; sha256 c27f1d49... matches; Sec. V/Fig. 5 read: most FAD variants rank Suno v3.5 last, music-trained CLAP tracks preference) and merged into contrary, direct (audio), mixed bearing.",
+      "response": "Verified (Crossref ICASSP 2025 + DataCite; sha256 c27f1d49... matches; Sec. V/Fig. 5 read: most FAD variants rank Suno v3.5 last, music-trained CLAP tracks preference) and merged into contrary, direct (audio), mixed bearing. Superseded by review-round4-C13 (see RT1-14).",
       "action": "merged contrary",
       "evidence": [
        "arxiv:2506.19085"
@@ -417,7 +419,7 @@
       "id": "RT1-05",
       "finding": "Missed contrary: Gui et al. 2024 (FAD with suitable embedding/reference correlates with listening).",
       "answer_type": "c",
-      "response": "Verified (Crossref ICASSP 2024 + DataCite; sha256 e1e1f6dc... matches; Abstract, Sec. 4.2 per-song FAD, Fig. 5 read) and merged into R1 contrary; also merged as R2 and R4 links (reference-set and sample-size dependence). It shows per-song agreement in audio, which the per-piece answer must and does acknowledge.",
+      "response": "Verified (Crossref ICASSP 2024 + DataCite; sha256 e1e1f6dc... matches; Abstract, Sec. 4.2 per-song FAD, Fig. 5 read) and merged into R1 contrary; also merged as R2 and R4 links (reference-set and sample-size dependence). It shows per-song agreement in audio, which the per-piece answer must and does acknowledge. Superseded by review-round4-C13 (see RT1-14).",
       "action": "merged contrary (R1), links (R2, R4)",
       "evidence": [
        "arxiv:2311.01616"
@@ -617,7 +619,7 @@
      "scout": "eval",
      "claim_reason": "C13-R2",
      "scout_note": "Partly fills the stated gap 'whether the encoding alone shifts metric values is not established': here representation shifts output metrics via the model, not via re-encoding fixed music.",
-     "music_domain": "symbolic music (three corpora)",
+     "music_domain": true,
      "directness_note": "proposed direct (symbolic music metrics on three corpora); merged for the corpus-specific reference values only; provisional until the independent re-review",
      "merged_from": "scout-eval",
      "verified": {
@@ -647,7 +649,7 @@
      "context": "Frechet distance on CLaMP/CLaMP 2 embeddings of symbolic music; computed between genre-tagged MidiCaps subsets (10,000 each) and for FolkRNN/GPT-2 outputs against Folk v2, POP909, MAESTRO and MidiCaps references, with MIDI and ABC encodings.",
      "limitations": "Embedding-based metric (CLaMP), not a hand-crafted feature; the encoding change also changes the encoder pathway, so it shows pipeline dependence on encoding, not raw-feature dependence; no listener validation of FMD; preprint.",
      "directness": "direct",
-     "music_domain": "symbolic music (MIDI and ABC)",
+     "music_domain": true,
      "counterevidence": "see redteam_response",
      "cache_sha256": "b5629baa2670db9aebde15988aa6372728c2a8fa3d6d3ca1d63e1f30679bf345",
      "cache_file": "docs/pdf/2412.07948.pdf",
@@ -683,7 +685,7 @@
      "context": "FAD computed with several audio embeddings and reference sets on MusicCaps and generated music; sample-size bias corrected by extrapolation (FAD-inf); listening test with 10 participants; PCC between FAD and MOS.",
      "limitations": "Audio, not symbolic; ICASSP 2024.",
      "directness": "direct",
-     "music_domain": "audio generative music (not symbolic)",
+     "music_domain": true,
      "counterevidence": "see redteam_response",
      "cache_sha256": "e1e1f6dc7bf03f648710390f877a00338cf16dfc46a6a663c8cf4aa2c4459e1a",
      "cache_file": "docs/pdf/2311.01616.pdf",
@@ -720,7 +722,7 @@
      "context": "Diagnostic analysis of the SongEval aesthetic predictor on genre-balanced sets (MTG-Jamendo 10 genres x 50; M6 10 genres x 100) and CMI preference data; proposes genre-invariant regularisation.",
      "limitations": "Learned audio scorer on real recordings, neither symbolic nor generated music; shows a scorer's genre bias (shortcut learning), a different mechanism from genuine genre differences in feature distributions.",
      "directness": "indirect",
-     "music_domain": "audio song aesthetics evaluation on real recordings (not symbolic, not generated music)",
+     "music_domain": true,
      "counterevidence": "see redteam_response",
      "cache_sha256": "ffa4fcbfcd060531cb4a6284e51f84136fcaa182e261b6291d63609c2c29298b",
      "cache_file": "docs/pdf/2607.13903.pdf",
@@ -806,7 +808,7 @@
       "id": "RT2-05",
       "finding": "Zhang et al. 2026 supports R2 (genre shifts values of a learned scorer).",
       "answer_type": "c",
-      "response": "Verified (DataCite; sha256 ffa4fcbf... matches; Abstract, Sec. 3 read) and merged as a direct (audio) link.",
+      "response": "Verified (DataCite; sha256 ffa4fcbf... matches; Abstract, Sec. 3 read) and merged as a direct (audio) link. Superseded by review-round4-C13 (see RT2-09).",
       "action": "merged link",
       "evidence": [
        "arxiv:2607.13903"
@@ -1144,7 +1146,7 @@
      "context": "GRPO fine-tuning of a symbolic piano MIDI model with Meta Audiobox Aesthetics content-enjoyment ratings of rendered audio as reward, KL-regularised (beta 0.04, 200 steps); listening study with 14 participants (407 ratings), mixed-effects model; additional runs at 1000 steps and beta 0.",
      "limitations": "14 convenience-sampled listeners; one model; diversity loss shown qualitatively (average piano rolls); preprint. The gain is attributed to fewer pauses and more dynamics, partly fixing a base-model defect; the reward rated outputs above real performances (a proxy limitation).",
      "directness": "direct",
-     "music_domain": "symbolic piano music generation (audio-rendered reward)",
+     "music_domain": true,
      "counterevidence": "n/a (this entry is itself contrary evidence)",
      "cache_sha256": "02cb8c99db111fccb73be5f96c7d224481d580fde29f7b470c84a4cea5365800",
      "cache_file": "docs/pdf/2504.16839.pdf",
@@ -1176,12 +1178,12 @@
      "version": "published (read as arXiv version)",
      "access": "full_text",
      "locator": "Sec. 3.3-3.4; Sec. 5.1 listening test (Kruskal-Wallis, Wilcoxon with Bonferroni); Table 1; Appendix D Table 3 (penalty ablation)",
-     "finding": "Online chord accompaniment: distillation plus RL against learned reward models raised note-in-chord from 36.99% to 44.29-54.29% (ReaLchords 48.17, ReaLchords-M 54.29; distillation alone 46.38); in a listening test (10 musicians, 192 ratings) every system beat MLE, the authors attribute a large part of the gain to distillation alone, and the reward contribution is shown by ReaLchords and ReaLchords-M beating distillation alone; removing the penalties let RL exploit the reward, and chord-length entropy fell from 2.21 to 1.35-1.80 even with penalties.",
+     "finding": "Online chord accompaniment: distillation plus RL against learned reward models raised note-in-chord from 36.99% to 44.29-54.29% (ReaLchords 48.17, ReaLchords-M 54.29; distillation alone 46.38); in a listening test (10 musicians, 192 ratings) every system beat MLE, the authors attribute a large part of the gain to distillation alone, and the reward contribution is shown by ReaLchords and ReaLchords-M beating distillation alone; removing the penalties let RL exploit the reward, and chord-length entropy fell from 2.21 to 1.80 with distillation alone and to 1.35-1.80 with reward RL, even with penalties.",
      "entailment": "contrary (mixed): adding reward-model RL to distillation beat distillation alone with listeners; exploitation appeared when regularisers were removed, and rhythmic diversity fell even with them.",
      "context": "Online chord-accompaniment model fine-tuned by RL against an ensemble of self-supervised contrastive/discriminative reward models plus distillation and KL; pairwise listening test on 32 test melodies; ablation removing repetition, silence and early-stop penalties.",
      "limitations": "Listener counts in the appendix; reward ensemble only partly validated against humans; ICML 2024 (PMLR).",
      "directness": "direct",
-     "music_domain": "symbolic chord accompaniment generation",
+     "music_domain": true,
      "counterevidence": "n/a (this entry is itself contrary evidence)",
      "cache_sha256": "214235bd897fe6f6427fe9b7fac950cd9ab135b5a1163477b6dc111f800ced31",
      "cache_file": "docs/pdf/2506.14723.pdf",
@@ -1198,7 +1200,8 @@
       "date": "2026-12-03",
       "by": "RP-08x/RP-130 red-team reconcile"
      },
-     "round4_fix": "review-round4-C13 (2026-12-03): range 44.29-54.29 and distillation attribution corrected."
+     "round4_fix": "review-round4-C13 (2026-12-03): range 44.29-54.29 and distillation attribution corrected.",
+     "round5_fix": "review-round5-C13 (2026-12-03) issue 9: entropy drop split into distillation (1.80) and reward RL (1.35-1.80)."
     },
     {
      "work_key": "arxiv:2610.03589",
@@ -1218,7 +1221,7 @@
      "context": "DPO and DiffusionNFT post-training of MusicGen-small and ACE-Step v1 with rubric scores from audio-language models or with single automatic evaluators (CLAP, SongEval, Audiobox-Aesthetics); paired listening test, 7 listeners, 52 judgements over 40 captions.",
      "limitations": "Audio text-to-music, not symbolic; 7 listeners, 52 judgements; preprint.",
      "directness": "direct",
-     "music_domain": "audio text-to-music generation (not symbolic)",
+     "music_domain": true,
      "counterevidence": "n/a (this entry is itself contrary evidence)",
      "cache_sha256": "b195a201e67774a7dc1ea6ff7623bfcc422563bb28398bcd37e6df9d8c1cfe28",
      "cache_file": "docs/pdf/2610.03589.pdf",
@@ -1255,7 +1258,7 @@
      "context": "GRPO on programmatic constraint verifiers (key, metre, length, range, final note, rhythm, leap, structure) for ABC melody generation with Qwen3-4B; 2,180-item benchmark; degeneration diagnostics.",
      "limitations": "Targets are the verifiers themselves (little proxy-target gap); no listening test; KL anchor present; preprint.",
      "directness": "direct",
-     "music_domain": "symbolic (ABC) melody generation",
+     "music_domain": true,
      "counterevidence": "n/a (this entry is itself contrary evidence)",
      "cache_sha256": "85a7f5a5fd581037587c035f57b61ce1a77aad8b97bb2cb1cb53d555725c170d",
      "cache_file": "docs/pdf/2609.23665.pdf",
@@ -1292,7 +1295,7 @@
      "context": "Best-of-N test-time steering of a pi-0.5 vision-language-action policy with a verifier given controlled errors; 60 task cases x 10 repetitions; N from 5 to 75.",
      "limitations": "Robotics, not music; injected verifier errors; preprint.",
      "directness": "indirect",
-     "music_domain": "none (robot manipulation)",
+     "music_domain": false,
      "counterevidence": "n/a (this entry is itself contrary evidence)",
      "cache_sha256": "0abccfc0da786fb7a45dc400967f331a9e1256d058bd9c803e40bf332ce6b142",
      "cache_file": "docs/pdf/2611.33398.pdf",
@@ -1329,7 +1332,7 @@
      "change": "removed from links (review-round3-C13, verdict partial): bounds best-of-n's KL from the base policy and its win rate under the same reward; it never separates a proxy from a target, so it does not show proxy exploitation. Moved to contrary as qualifier evidence beside Skalse et al., outside the counted links."
     }
    ],
-   "argument_note": "Gao et al. show best-of-n and RL against a learned proxy raising and then lowering the gold reward, Pan et al. show more capable agents exploiting five of nine misspecified proxies, Sequence Tutor shows a music-theory reward without a data term driving a melody model to near-random likelihood, the PESQetarian shows that a metric can be exploited outright (existence, not frequency), and Wu et al. show RL against a chord-coherence reward raising measured harmony while diversity collapsed (Vendi 29.5 to 21.0). Narrowed by the music base rate: under moderate, KL-anchored pressure several music studies report listener gains (SMART +1.22 on a 1-10 scale; adding reward RL to distillation beat distillation alone in ReaLchords; rubric rewards preferred 36 of 52, bootstrap 48-89%; MusicRLVR at matched checkpoints), with exploitation or diversity loss when regularisers were removed, training was extended or a single evaluator was optimised (SMART at 1000 steps; ReaLchords entropy 2.21 to 1.35-1.80; MusicRLVR diagnostic entropy 2.06 to 1.89). MidiGenesis is not a low-pressure case: its Qt-free core ships generational evolution, hill climbing, beam search, simulated annealing, quality-diversity search and overnight campaigns scored on the same metrics (evolve_search, evolve_refine), and an evolve_search winner was recorded gaming them (every objective in band while a section became an A4/G4 oscillation; docs/lab/mcp-trial.md), which is why MG-622 melody guards exist (merged, not yet gated; they cover the MCP evolve tools, while CLI campaign evolves on the unguarded composite, src/evolution/campaign.cpp:160-164). MidiGenesis uses its metrics both to rank small pools (X7: ten candidates, at most about 1.4 nats from the generator for one round, Beirami et al.) and inside iterated evolutionary and local search, where pressure compounds and exploitation is a live risk (Huang et al.; Khattar et al.); its metrics are therefore guards to be checked against the notes, not optimisation targets.",
+   "argument_note": "Gao et al. show best-of-n and RL against a learned proxy raising and then lowering the gold reward, Pan et al. show more capable agents exploiting five of nine misspecified proxies, Sequence Tutor shows a music-theory reward without a data term driving a melody model to near-random likelihood, the PESQetarian shows that a metric can be exploited outright (existence, not frequency), and Wu et al. show RL against a chord-coherence reward raising measured harmony while diversity collapsed (Vendi 29.5 to 21.0). Narrowed by the music base rate: under moderate, KL-anchored pressure several music studies report listener gains (SMART +1.22 on a 1-10 scale; adding reward RL to distillation beat distillation alone in ReaLchords; rubric rewards preferred 36 of 52, bootstrap 48-89%; MusicRLVR at matched checkpoints), with exploitation or diversity loss when regularisers were removed, training was extended or a single evaluator was optimised (SMART at 1000 steps; ReaLchords entropy 2.21 to 1.80 with distillation and 1.35 with reward RL; MusicRLVR diagnostic entropy 2.06 to 1.89). MidiGenesis is not a low-pressure case: its Qt-free core ships generational evolution, hill climbing, beam search, simulated annealing, quality-diversity search and overnight campaigns scored on the same metrics (evolve_search, evolve_refine), and an evolve_search winner was recorded gaming them (every objective in band while a section became an A4/G4 oscillation; docs/lab/mcp-trial.md), which is why MG-622 melody guards exist (gated 2026-12-03; they cover the MCP evolve tools, while CLI campaign evolves on the unguarded composite, src/evolution/campaign.cpp:160-164). MidiGenesis uses its metrics both to rank small pools (X7: ten candidates, at most about 1.4 nats from the generator for one round, Beirami et al.) and inside iterated evolutionary and local search, where pressure compounds and exploitation is a live risk (Huang et al.; Khattar et al.); its metrics are therefore guards to be checked against the notes, not optimisation targets.",
    "removed_contrary": [
     {
      "work_key": "arxiv:1611.02796",
@@ -1338,7 +1341,7 @@
     }
    ],
    "directness_rule": "C13 directness rule (review-round3-C13, applied to every C13 link): direct = the cited finding was measured on symbolic music or on music generation; reasoned positions, surveys and audio retrieval evaluation are indirect; music_domain recorded separately. Under it Huang et al. 2025 is direct (measured on audio music generation, not symbolic), Urbano et al. 2013 and Urbano et al. 2011 are indirect.",
-   "argument_note_revision": 6,
+   "argument_note_revision": 7,
    "redteam_response": {
     "source": "lit/redteam-C13.json (RP-150)",
     "verdict": "narrow",
@@ -1541,7 +1544,9 @@
      "limitations": "Statistical guidance outside music; MidiGenesis metrics are missing by definition (e.g., no melody), which is a structural rather than random mechanism.",
      "directness": "indirect",
      "counterevidence": "none found",
-     "cache_sha256": "0cf7a1690d92bffe9e9240823761c75226922162470999f2d6b2f675b390aa03"
+     "cache_sha256": "58689e026f25e0f6513aabecb6da45d16d3bbde3d071e284ffcfff2fbfb84d9d",
+     "cache_sha256_previous": "0cf7a1690d92bffe9e9240823761c75226922162470999f2d6b2f675b390aa03",
+     "cache_sha256_note": "Europe PMC re-rendered XML (JATS 1.4, 2024-10-31); content re-verified 2026-12-03 (review-round6-C13.json); cached as docs/pdf/doi_10.1136_bmj.b2393.xml (PMC2714692 fullTextXML, 55504 bytes)"
     },
     {
      "work_key": "ismir:2011-000023",
@@ -1567,7 +1572,7 @@
      "revision": 3,
      "change": "new link added in revision 3 (evidence round 2)",
      "lead_fix": "OpenAlex ID W2136449711 (Zenodo record) recorded, per review-round2-C04-C05-C06-C13.json",
-     "music_domain": "audio MIR retrieval evaluation (not symbolic, not generation)",
+     "music_domain": true,
      "review_fix": "2026-12-03 review-round3-C13: directness direct -> indirect under the C13 rule (audio similarity retrieval, neither symbolic nor generation); the same rule makes Huang et al. 2025 direct and Urbano et al. 2013 indirect."
     },
     {
@@ -1596,7 +1601,7 @@
      "revision": 3,
      "scout": "eval",
      "claim_reason": "C13-R4",
-     "music_domain": "MIR retrieval evaluation (survey)",
+     "music_domain": true,
      "directness_note": "proposed direct (music evaluation methodology, MIR; round-2 precedent for Urbano 2011); provisional until the independent re-review; also linked under C13-R1 with a different locator",
      "merged_from": "scout-eval",
      "verified": {
@@ -1702,7 +1707,7 @@
      "context": "Permutation two-sample tests using the default KID (cubic) and KAD (median-bandwidth Gaussian) kernels on real embeddings of symbolic music (CLaMP 2), audio and images, against controlled mean shift, contraction, rotation and mean-matched mode drop.",
      "limitations": "Synthetic perturbations of real embeddings, not generated music; kernel (embedding) metrics, not the hand-crafted per-piece features MidiGenesis uses; framed as a test of configurations and sample budgets, not perceptual quality; preprint.",
      "directness": "direct",
-     "music_domain": "symbolic music embeddings (CLaMP 2) among others",
+     "music_domain": true,
      "counterevidence": "see redteam_response",
      "cache_sha256": "74a69ff717ee0230a55aafe19cfe8b6dd9d3e0b5849461827b1e19f8773802f2",
      "cache_file": "docs/pdf/2610.34477.pdf",
@@ -1739,7 +1744,7 @@
      "context": "FAD computed with several audio embeddings and reference sets on MusicCaps and generated music; sample-size bias corrected by extrapolation (FAD-inf); listening test with 10 participants; PCC between FAD and MOS.",
      "limitations": "Audio music generation, not symbolic; FAD only; the correction is the authors' proposal, validated with 10 listeners.",
      "directness": "direct",
-     "music_domain": "audio generative music (not symbolic)",
+     "music_domain": true,
      "counterevidence": "see redteam_response",
      "cache_sha256": "e1e1f6dc7bf03f648710390f877a00338cf16dfc46a6a663c8cf4aa2c4459e1a",
      "cache_file": "docs/pdf/2311.01616.pdf",
@@ -1773,9 +1778,9 @@
      "finding": "Across several hundred retrained SiT image generators, retraining with a new seed moved FID 3.2 times more than resampling; the coefficient of variation stayed within 0.74-2.06% over 76 cells (between-seed about 1.3%, within-seed about 0.4%), per-seed mean FIDs spanned 33.75-35.42 (about 5% of the mean), and the authors treat gaps below about 1.3% as inconclusive.",
      "entailment": "Supports R4 with a size: seed uncertainty is small but real, so gaps of a few percent can be seed artefacts and single-run point comparisons need intervals.",
      "context": "Several hundred SiT image generators trained on ImageNet 256 with varied training and sampling seeds; FID treated as a random variable.",
-     "limitations": "Images, not music; FID only; preprint.",
+     "limitations": "Images, not music; FID only; preprint. The authors' rule treats FID gaps below about 2% as inconclusive (Sec. 6, item 2); 'gaps of a few percent can be seed artefacts' rests on the per-seed span (about 5% of the mean), a reading slightly beyond that threshold.",
      "directness": "indirect",
-     "music_domain": "none (images)",
+     "music_domain": false,
      "counterevidence": "Bounds R4: the CoV is small (0.74-2.06%, median 1.30%), so large gaps are not seed artefacts.",
      "cache_sha256": "258b616c4718c94ef4569925816d0d6823a694d8ebc584067381f898f1d80297",
      "cache_file": "docs/pdf/2606.20536.pdf",
@@ -1798,7 +1803,7 @@
    ],
    "contrary": [],
    "note": "Original reason: 'Because uncertainty and missingness change interpretation.'. Round 3 (review-round3-C13): 5 countable links, 1 direct (Yin et al. 2023); Agarwal, Sterne, Urbano 2011 and Urbano 2013 indirect; Madaan et al. countable (indirect) after rewording, pending re-review; McFee et al. 2016 moved to missingness_gap context. Little and Rubin's book not accessible. Red team RP-150: R4 stands; links add Radzikowski and Modrzejewski 2026 (direct symbolic) and Gui et al. 2024 (direct audio), awaiting re-review (8 links, 3 direct if accepted); Dufour et al. 2026 added as bounding contrary (indirect); 0 of 16 on-topic rows oppose. Round 4 (review-round4-C13): Radzikowski mode-drop clause corrected (about control level, not 3 of 20); Dufour moved into links (supports, indirect); 9 links, 3 direct (Yin, Gui, Radzikowski) once Radzikowski and Dufour are accepted.",
-   "argument_note": "Agarwal et al. show that point estimates from few runs can support conclusions that interval estimates do not, Urbano et al. (2011) show in an audio music evaluation that only about half of system pairs differ significantly and that small samples give conflicting verdicts, Urbano et al. (2013) state that MIR confidence intervals should always be computed, and Madaan et al. report typical seed SDs of 1-2 points (95% CIs up to 8 points only on small benchmarks). The size is measured by Dufour et al.: across hundreds of retrained image generators FID varied by about 1-2% and per-seed means spanned about 5%, so gaps of a few percent can be seed artefacts while large gaps are not; Urbano et al. (2011) likewise found significant differences never reversed. Direct cases: Yin et al. found only anecdotal evidence in several listener comparisons of generated symbolic music; Gui et al. show FAD on generated music biased by sample size; and Radzikowski and Modrzejewski found that default kernel metrics at 780 samples per side on symbolic-music embeddings detect mean shifts every run but rotations in at most 4 of 20 runs, and a mean-matched mode drop only at about control level (pending re-review). Values therefore need intervals and sample budgets. Sterne et al. show that complete-case analyses can be biased; no music study of missing metric values was found (McFee et al. 2016 is the nearest hit), so the missingness half rests on non-music evidence.",
+   "argument_note": "Agarwal et al. show that point estimates from few runs can support conclusions that interval estimates do not, Urbano et al. (2011) show in an audio music evaluation that only about half of system pairs differ significantly and that small samples give conflicting verdicts, Urbano et al. (2013) state that MIR confidence intervals should always be computed, and Madaan et al. report typical seed SDs of 1-2 points (95% CIs up to 8 points only on small benchmarks). The size is measured by Dufour et al.: across hundreds of retrained image generators FID varied by about 1-2% and per-seed means spanned about 5%, so gaps of a few percent can be seed artefacts while large gaps are not; Urbano et al. (2011) likewise found significant differences never reversed. Direct cases: Yin et al. found only anecdotal evidence in several listener comparisons of generated symbolic music; Gui et al. show FAD on generated music biased by sample size; and Radzikowski and Modrzejewski found that default kernel metrics at 780 samples per side on symbolic-music embeddings detect mean shifts every run but rotations in at most 4 of 20 runs, and a mean-matched mode drop only at about control level. Values therefore need intervals and sample budgets. Sterne et al. show that complete-case analyses can be biased; no music study of missing metric values was found (McFee et al. 2016 is the nearest hit), so the missingness half rests on non-music evidence.",
    "missingness_gap": "Bounded search found no music study of metric values that are undefined or missing for some pieces: RP-089 ran 6 OpenAlex and 6 Crossref queries (Crossref relevance ranking returned off-topic items for all six), and the round-3 pass added 4 Crossref queries ('NaN', 'undefined feature value', 'jSymbolic missing feature values', 'empty track' with symbolic music), all off-topic; its 4 OpenAlex queries were refused because the daily budget was exhausted. The nearest music hit is McFee et al. 2016, a proposal about incomplete reference annotations (context, not a counted link), so the missing-value evidence stays outside music (Sterne et al.).",
    "removed_links": [
     {
@@ -1810,7 +1815,7 @@
     }
    ],
    "directness_rule": "C13 directness rule (review-round3-C13, applied to every C13 link): direct = the cited finding was measured on symbolic music or on music generation; reasoned positions, surveys and audio retrieval evaluation are indirect; music_domain recorded separately. Under it Huang et al. 2025 is direct (measured on audio music generation, not symbolic), Urbano et al. 2013 and Urbano et al. 2011 are indirect.",
-   "argument_note_revision": 6,
+   "argument_note_revision": 7,
    "redteam_response": {
     "source": "lit/redteam-C13.json (RP-150)",
     "verdict": "stands",
@@ -1822,7 +1827,7 @@
       "finding": "Negation: uncertainty and missingness rarely change conclusions; point estimates are stable, rankings survive resampling, missing values can be handled. Opposing argument: measured variance is small (FID CoV 1-2%), Urbano 2011 never saw significant differences reverse, so R4 narrows to small point differences.",
       "answer_type": "b",
       "response": "Partly conceded as a size statement: revised_text and argument_note now give the size (about 1-2% seed variation; 1-2 point benchmark SDs) and say uncertainty overturns small, untested gaps. The core stands on verified evidence that values at typical sample sizes also miss real differences (Radzikowski Table 1) and are sample-size biased (Gui Fig. 1), which a small CoV does not address.",
-      "action": "revised_text narrowed to the uncertainty size; Dufour merged as bounding contrary",
+      "action": "revised_text narrowed to the uncertainty size; Dufour merged as bounding contrary Superseded by review-round4-C13 (see RT4-11).",
       "evidence": [
        "arxiv:2606.20536",
        "arxiv:2610.34477",
@@ -1892,7 +1897,7 @@
       "id": "RT4-08",
       "finding": "Base rate: 0 of 16 on-topic R4 rows oppose; 9 support, 7 mixed (uncertainty matters but is bounded); the paper's links and conceded Urbano 2011 match the base rate.",
       "answer_type": "a",
-      "response": "Agreed; the mixed rows are represented by Dufour (bounding contrary) and the Urbano 2011 concession.",
+      "response": "Agreed; the mixed rows are represented by Dufour (bounding contrary) and the Urbano 2011 concession. Superseded by review-round4-C13 (see RT4-11).",
       "action": "note",
       "evidence": [
        "arxiv:2606.20536"
@@ -1941,7 +1946,7 @@
    ]
   }
  ],
- "counterargument": "Strongest (red team RP-150, corrected by review-round4-C13): FMD ordered four symbolic piano models as five listeners did, with KLD and OA close (Lehmkuhl et al. 2025); every FAD variant ordered 12 audio systems in the direction of 7,800 listener preferences, strongest for music-trained CLAP (Grotschla et al. 2025); MuQ-Eval, a learned per-sample evaluator, reached system-level SRCC 0.957. Answer: conceded for ranking systems; MidiGenesis instead scores individual candidates, where per-piece agreement has been shown only for audio evaluators (MuQ-Eval utterance SRCC 0.838 in-distribution, insensitive to structural distortions; per-song FAD up to about -0.7, Gui et al. 2024), and no symbolic per-piece validation, and none for hand-crafted features, was found. Further: symbolic metric bundles agree directionally with listening tests in narrow styles (Jazz Transformer; Sequence Tutor); under moderate KL-anchored pressure several music studies report listener gains (SMART, ReaLchords, rubric rewards, MusicRLVR, NotaGen); one ranking of ten candidates stays within about 1.4 nats (Beirami et al.), but MidiGenesis also iterates selection in evolutionary and local search, where large effective pools can be exploited (Huang et al. 2025; Khattar et al. 2026), as one recorded evolve_search winner did; seed uncertainty is about 1-2% (Dufour et al. 2026), so gaps of a few percent can be seed artefacts.",
+ "counterargument": "Strongest (red team RP-150, corrected by review-round4-C13): FMD ordered four symbolic piano models as five listeners did by a narrow margin, with KLD and OA one swap each (Lehmkuhl et al. 2025); every FAD variant correlated with 7,800 listener preferences over 12 audio systems in the expected direction, strongly for music-trained CLAP (about -0.85) and weakly for VGGish and EnCodec (Grotschla et al. 2025); MuQ-Eval, a learned per-sample evaluator, reached system-level SRCC 0.957. Answer: conceded for ranking systems; MidiGenesis instead scores individual candidates, where per-piece agreement has been shown only for audio evaluators (MuQ-Eval utterance SRCC 0.838 in-distribution, insensitive to structural distortions; per-song FAD up to about -0.7, Gui et al. 2024), and no symbolic per-piece validation, and none for hand-crafted features, was found. Further: symbolic metric bundles agree directionally with listening tests in narrow styles (Jazz Transformer; Sequence Tutor); under moderate KL-anchored pressure several music studies report listener gains (SMART, ReaLchords, rubric rewards, MusicRLVR, NotaGen); one ranking of ten candidates stays within about 1.4 nats (Beirami et al.), but MidiGenesis also iterates selection in evolutionary and local search, where large effective pools can be exploited (Huang et al. 2025; Khattar et al. 2026), as one recorded evolve_search winner did; seed uncertainty is about 1-2% (Dufour et al. 2026), so gaps of a few percent can be seed artefacts.",
  "closest_work": [
   {
    "work_key": "doi:10.1007/s00521-018-3849-7",
@@ -1952,7 +1957,7 @@
    "how_it_compares": "Survey that frames objective metrics as partial and Goodhart-prone; MidiGenesis applies that framing operationally."
   }
  ],
- "gaps": "No perceptual or per-piece validation of MidiGenesis metrics (out of scope by protocol) and no symbolic per-piece metric-listener validation in the literature (per-piece agreement shown only for audio evaluators); per-metric construct capture tested only for 5 pitch metrics (X6); encoding dependence shown only for embedding metrics (FMD MIDI vs ABC), not for hand-crafted features; no music study reporting the seed/sampling CoV of symbolic metrics (size taken from images and LLM benchmarks); no music study of metric values missing for some pieces (C13-R4 missingness_gap); Sturm's validity papers not read. Red-team merges (RP-150: 5 links, 10 contrary across R1-R4; Dufour since moved into R4 links) await independent re-review and are not counted until then. MidiGenesis's iterated search (evolution, local refinement, quality-diversity, campaigns) on its own metrics has no literature-based bound on exploitation; only the mcp-trial case and the MG-622 guards (merged, not yet gated) bear on it, and those guards cover the MCP evolve tools only: CLI campaign evolves on the unguarded composite (src/evolution/campaign.cpp:160-164). Code alignment (2026-12-03, origin/main): CLI analyze reports 39 of about 110 registered metrics (RP-158 inventory count; src/cli/main.cpp:204-235), and unknown values are handled by different rules in Pareto ranking (incomparable or pessimistic, src/analysis/ranking.cpp), variant ranking, quality-diversity search and the composite.",
+ "gaps": "No perceptual or per-piece validation of MidiGenesis metrics (out of scope by protocol) and no symbolic per-piece metric-listener validation in the literature (per-piece agreement shown only for audio evaluators); per-metric construct capture tested only for 5 pitch metrics (X6); encoding dependence shown only for embedding metrics (FMD MIDI vs ABC), not for hand-crafted features; no music study reporting the seed/sampling CoV of symbolic metrics (size taken from images and LLM benchmarks); no music study of metric values missing for some pieces (C13-R4 missingness_gap); Sturm's validity papers not read. Red-team merges (RP-150: 5 links, 10 contrary across R1-R4; Dufour since moved into R4 links) were re-reviewed in review-round4-C13 and review-round5-C13; counts after round 5: R1 6/1, R2 7/5, R3 5/2, R4 9/3. MidiGenesis's iterated search (evolution, local refinement, quality-diversity, campaigns) on its own metrics has no literature-based bound on exploitation; only the mcp-trial case and the MG-622 guards (gated 2026-12-03) bear on it, and those guards cover the MCP evolve tools only: CLI campaign evolves on the unguarded composite (src/evolution/campaign.cpp:160-164). Code alignment (2026-12-03, origin/main): CLI analyze reports the 39 baseline metrics plus 8 song-level metrics of about 110 registered (RP-158 inventory count; src/cli/main.cpp:204-235; the pinned X6 build reported 39), and unknown values are handled by different rules in Pareto ranking (incomparable or pessimistic, src/analysis/ranking.cpp), variant ranking, quality-diversity search and the composite.",
  "wording_log": [
   "2026-12-03 evidence round 2 worker: one new link per reason (revision 3); argument notes added.",
   "2026-12-03 lead pass: C13-R2 argument_note narrowed (McKay and Fujinaga: joint feature sets, not per-metric distributions) from review-round2-C04-C05-C06-C13.json",
@@ -1966,7 +1971,30 @@
   "2026-12-03 review-round4-C13 (C13-R4): 'that can reverse comparisons of small differences' -> 'so gaps of a few percent can be seed artefacts'; the 1-2% figure is now sourced from a counted link (Dufour et al. 2026 moved from contrary into links). Was 'Because metric values carry sampling and seed uncertainty of a measurable size (seed-to-seed FID variation of about 1-2%, benchmark seed SDs of 1-2 points) that can reverse comparisons of small differences, and distribution metrics at typical sample sizes miss some real differences (shown on symbolic music embeddings), so values must be reported with intervals and sample budgets; missing values can bias complete-case comparisons (shown outside music).'.",
   "2026-12-03 review-round4-C13: revised_claim corrected (Lehmkuhl: FMD exact, KLD and OA close; Grotschla: every FAD variant); counterargument corrected (7,800 preferences; MuQ-Eval as a learned per-sample evaluator; 'was found'; ten-candidate premise replaced by iterated search). Was 'Symbolic metrics are diagnostics rather than universal musical-quality measures: each is designed for a selected construct (whether it captures that construct must be checked per metric), its values are interpretable only against a matched genre/corpus reference and, for embedding metrics, encoding, and it can be exploited under strong optimisation. Distribution-level metrics have ranked systems as listener panels did within one corpus (Lehmkuhl et al. 2025, symbolic piano; Grotschla et al. 2025 and MuQ-Eval, audio), so 'diagnostic' does not mean 'unrelated to quality'; that system-level agreement does not license judging individual pieces or candidates, which is how MidiGenesis uses its metrics.'.",
   "2026-12-03 code alignment (paper-code-mismatches, origin/main 753a1b38) RP-130 items 13, 17 C13-R3.argument_note: replaced; previous wording: \"which is why MG-622 melody guards exist.\"",
-  "2026-12-03 code alignment (paper-code-mismatches, origin/main 753a1b38) RP-130 items 13, 17 C13.gaps: replaced; previous wording: \"only the mcp-trial case and the MG-622 guards bear on it.\""
+  "2026-12-03 code alignment (paper-code-mismatches, origin/main 753a1b38) RP-130 items 13, 17 C13.gaps: replaced; previous wording: \"only the mcp-trial case and the MG-622 guards bear on it.\"",
+  "2026-12-03 RP-130 round 5 (review-round5-C13.json) issue 1: C13-R1 contrary Lehmkuhl et al. finding (Table 1 and App. C Table 4 re-read in docs/pdf/2511.07268.pdf); previous wording: \"FMD ordered the final checkpoints of four custom MAESTRO piano models as five listeners did (listener means 2.84, 2.86, 3.17, 3.22); KLD and OA each swapped one adjacent pair (listener gaps 0.02-0.05), and with the Moonbeam model on the same reference OA ranked it best and KLD worst while listeners put it third of five; the authors call the metrics generally correlated with listeners yet say none fully captured musical quality.\"",
+  "2026-12-03 RP-130 round 5 (review-round5-C13.json) issue 1: C13-R1 contrary Lehmkuhl et al. entailment; previous wording: \"contrary (side a): in symbolic piano generation one distribution metric reproduced, and two hand-crafted-feature metrics approximated, a listener panel's system ranking within one corpus.\"",
+  "2026-12-03 RP-130 round 5 (review-round5-C13.json) issue 1: C13-R1 contrary Lehmkuhl et al. locator; previous wording: \"Sec. 2 (Subjective/Objective evaluation), Sec. 3.1 and Table 1, Sec. 4 (Conclusion)\"",
+  "2026-12-03 RP-130 round 5 (review-round5-C13.json) issue 1: C13-R1 contrary Lehmkuhl et al. limitations; previous wording: \"Five listeners; four to six systems; rank agreement stated, no correlation coefficient or significance test; one corpus (classical piano); system level, not per piece; NeurIPS 2025 AI for Music workshop preprint.\"",
+  "2026-12-03 RP-130 round 5 (review-round5-C13.json) issue 4: C13-R1 contrary Grotschla et al. finding (Fig. 5 read on rendered page 4 of docs/pdf/2506.19085.pdf); previous wording: \"Over 12 text-to-music systems (7,800 music-preference comparisons; a further 7,800 text-alignment questions), every FAD variant ordered systems in the direction of listener preference, weakly for VGGish and EnCodec (correlations about -0.4 to -0.5) and strongly for music-trained CLAP (about -0.85); most variants put Riffusion (listener rank 7 of 12) last; music-trained CLAP cosine scores tracked text-alignment judgements.\"",
+  "2026-12-03 RP-130 round 5 (review-round5-C13.json) issue 4: C13-R1 contrary Grotschla et al. context; previous wording: \"6,000 songs from 12 text-to-music models on MTG-Jamendo tag prompts; 15,600 pairwise comparisons by more than 2,500 participants; Pearson and Spearman correlations between FAD (several embeddings), CLAP scores and Bradley-Terry strengths.\"",
+  "2026-12-03 RP-130 round 5 (review-round5-C13.json) issue 4: C13-R1 contrary Grotschla et al. entailment; previous wording: \"contrary (side a): system-level agreement of distribution metrics with listener preference is common in audio, not confined to one embedding.\"",
+  "2026-12-03 RP-130 round 5 (review-round5-C13.json) issue 4: C13-R1 contrary Grotschla et al. bearing; previous wording: \"Widens the system-level concession: even standard FAD variants order systems in the listeners' direction; the answer rests only on the per-piece distinction.\"",
+  "2026-12-03 RP-130 round 5 (review-round5-C13.json) issue 2: C13-R1.revised_text; previous wording: \"Because each hand-crafted metric is designed to measure a selected construct and none has been shown to stand for overall quality; whether a given metric captures its construct must be checked per metric (X6 checked five). Distribution-level metrics have ranked systems in the same order as listener panels within one matched corpus (symbolic piano; audio), but that system-level agreement does not license judging individual pieces, which is how MidiGenesis uses its metrics.\"",
+  "2026-12-03 RP-130 round 5 (review-round5-C13.json) issue 5: C13-R1.argument_note revision 6 -> 7; previous wording: \"Lerch et al.'s survey, Yang and Lerch and Yin et al. argue that features describe selected facets and are necessary but not sufficient, Theis et al. show standard generative metrics to be largely independent, and Huang et al. measure that standard FAD ranked seven audio systems barely in line with listeners (tau 0.14), so no single metric is shown to stand for overall quality; that each MidiGenesis metric captures its own construct is not shown by these works and was checked only for five pitch metrics (X6). Conceded, widely: distribution-level metrics commonly rank systems in the listeners' direction - FMD ordered four symbolic piano models as five listeners did and KLD and OA came close (Lehmkuhl et al.), every FAD variant ordered 12 audio systems in the direction of 7,800 preference comparisons, strongest for music-trained CLAP (Grotschla et al.), and Huang et al.'s MAD reached tau 0.62. That agreement is between system rankings; MidiGenesis uses per-piece metrics to judge individual candidates, where agreement has been shown only for audio evaluators (the learned MuQ-Eval, utterance SRCC 0.838 in-distribution and insensitive to structural distortions; per-song FAD up to about -0.7 within test sets, Gui et al.) and no symbolic per-piece validation was found. So the reason holds as narrowed: metrics are diagnostics for individual pieces, not universal quality measures, while system-level ranking by distributional metrics is a supported use the paper does not dispute.\"",
+  "2026-12-03 RP-130 round 5 (review-round5-C13.json) issue 3: C13.revised_claim; previous wording: \"Symbolic metrics are diagnostics rather than universal musical-quality measures: each is designed for a selected construct (whether it captures that construct must be checked per metric), its values are interpretable only against a matched genre/corpus reference and, for embedding metrics, encoding, and it can be exploited under strong optimisation. Distribution-level metrics commonly rank systems in the direction of listener panels (Lehmkuhl et al. 2025, symbolic piano: FMD exactly, KLD and OA closely; Grotschla et al. 2025, audio: every FAD variant), so 'diagnostic' does not mean 'unrelated to quality'; that system-level agreement does not license judging individual pieces or candidates, which is how MidiGenesis uses its metrics.\"",
+  "2026-12-03 RP-130 round 5 (review-round5-C13.json) issue 3: C13.counterargument; previous wording: \"Strongest (red team RP-150, corrected by review-round4-C13): FMD ordered four symbolic piano models as five listeners did, with KLD and OA close (Lehmkuhl et al. 2025); every FAD variant ordered 12 audio systems in the direction of 7,800 listener preferences, strongest for music-trained CLAP (Grotschla et al. 2025); MuQ-Eval, a learned per-sample evaluator, reached system-level SRCC 0.957. Answer: conceded for ranking systems; MidiGenesis instead scores individual candidates, where per-piece agreement has been shown only for audio evaluators (MuQ-Eval utterance SRCC 0.838 in-distribution, insensitive to structural distortions; per-song FAD up to about -0.7, Gui et al. 2024), and no symbolic per-piece validation, and none for hand-crafted features, was found. Further: symbolic metric bundles agree directionally with listening tests in narrow styles (Jazz Transformer; Sequence Tutor); under moderate KL-anchored pressure several music studies report listener gains (SMART, ReaLchords, rubric rewards, MusicRLVR, NotaGen); one ranking of ten candidates stays within about 1.4 nats (Beirami et al.), but MidiGenesis also iterates selection in evolutionary and local search, where large effective pools can be exploited (Huang et al. 2025; Khattar et al. 2026), as one recorded evolve_search winner did; seed uncertainty is about 1-2% (Dufour et al. 2026), so gaps of a few percent can be seed artefacts.\"",
+  "2026-12-03 RP-130 round 5 (review-round5-C13.json) issues 6, 9: C13-R3.argument_note revision 6 -> 7 (MG-622 pass on batch gate 20261203T181655Z, origin/main a3408665 ledger; ReaLchords Table 1 re-read); previous wording: \"Gao et al. show best-of-n and RL against a learned proxy raising and then lowering the gold reward, Pan et al. show more capable agents exploiting five of nine misspecified proxies, Sequence Tutor shows a music-theory reward without a data term driving a melody model to near-random likelihood, the PESQetarian shows that a metric can be exploited outright (existence, not frequency), and Wu et al. show RL against a chord-coherence reward raising measured harmony while diversity collapsed (Vendi 29.5 to 21.0). Narrowed by the music base rate: under moderate, KL-anchored pressure several music studies report listener gains (SMART +1.22 on a 1-10 scale; adding reward RL to distillation beat distillation alone in ReaLchords; rubric rewards preferred 36 of 52, bootstrap 48-89%; MusicRLVR at matched checkpoints), with exploitation or diversity loss when regularisers were removed, training was extended or a single evaluator was optimised (SMART at 1000 steps; ReaLchords entropy 2.21 to 1.35-1.80; MusicRLVR diagnostic entropy 2.06 to 1.89). MidiGenesis is not a low-pressure case: its Qt-free core ships generational evolution, hill climbing, beam search, simulated annealing, quality-diversity search and overnight campaigns scored on the same metrics (evolve_search, evolve_refine), and an evolve_search winner was recorded gaming them (every objective in band while a section became an A4/G4 oscillation; docs/lab/mcp-trial.md), which is why MG-622 melody guards exist (merged, not yet gated; they cover the MCP evolve tools, while CLI campaign evolves on the unguarded composite, src/evolution/campaign.cpp:160-164). MidiGenesis uses its metrics both to rank small pools (X7: ten candidates, at most about 1.4 nats from the generator for one round, Beirami et al.) and inside iterated evolutionary and local search, where pressure compounds and exploitation is a live risk (Huang et al.; Khattar et al.); its metrics are therefore guards to be checked against the notes, not optimisation targets.\"",
+  "2026-12-03 RP-130 round 5 (review-round5-C13.json) issue 9: C13-R3 contrary ReaLchords finding (Table 1 re-read in docs/pdf/2506.14723.pdf); previous wording: \"Online chord accompaniment: distillation plus RL against learned reward models raised note-in-chord from 36.99% to 44.29-54.29% (ReaLchords 48.17, ReaLchords-M 54.29; distillation alone 46.38); in a listening test (10 musicians, 192 ratings) every system beat MLE, the authors attribute a large part of the gain to distillation alone, and the reward contribution is shown by ReaLchords and ReaLchords-M beating distillation alone; removing the penalties let RL exploit the reward, and chord-length entropy fell from 2.21 to 1.35-1.80 even with penalties.\"",
+  "2026-12-03 RP-130 round 5 (review-round5-C13.json) issue 8: C13-R4.argument_note revision 6 -> 7 (Radzikowski accepted by review-round5-C13); previous wording: \"Agarwal et al. show that point estimates from few runs can support conclusions that interval estimates do not, Urbano et al. (2011) show in an audio music evaluation that only about half of system pairs differ significantly and that small samples give conflicting verdicts, Urbano et al. (2013) state that MIR confidence intervals should always be computed, and Madaan et al. report typical seed SDs of 1-2 points (95% CIs up to 8 points only on small benchmarks). The size is measured by Dufour et al.: across hundreds of retrained image generators FID varied by about 1-2% and per-seed means spanned about 5%, so gaps of a few percent can be seed artefacts while large gaps are not; Urbano et al. (2011) likewise found significant differences never reversed. Direct cases: Yin et al. found only anecdotal evidence in several listener comparisons of generated symbolic music; Gui et al. show FAD on generated music biased by sample size; and Radzikowski and Modrzejewski found that default kernel metrics at 780 samples per side on symbolic-music embeddings detect mean shifts every run but rotations in at most 4 of 20 runs, and a mean-matched mode drop only at about control level (pending re-review). Values therefore need intervals and sample budgets. Sterne et al. show that complete-case analyses can be biased; no music study of missing metric values was found (McFee et al. 2016 is the nearest hit), so the missingness half rests on non-music evidence.\"",
+  "2026-12-03 RP-130 round 5 (review-round5-C13.json) review link note (optional): C13-R4 link Dufour et al. limitations (Sec. 6 re-read in docs/pdf/2606.20536.pdf); previous wording: \"Images, not music; FID only; preprint.\"",
+  "2026-12-03 RP-130 round 5 (review-round5-C13.json) issues 6, 7 (+ stale re-review sentence): C13.gaps (MG-622 pass at origin/main a3408665; songMetrics src/cli/main.cpp:219-226, 8 song.* ids in src/analysis/metric_song.cpp); previous wording: \"No perceptual or per-piece validation of MidiGenesis metrics (out of scope by protocol) and no symbolic per-piece metric-listener validation in the literature (per-piece agreement shown only for audio evaluators); per-metric construct capture tested only for 5 pitch metrics (X6); encoding dependence shown only for embedding metrics (FMD MIDI vs ABC), not for hand-crafted features; no music study reporting the seed/sampling CoV of symbolic metrics (size taken from images and LLM benchmarks); no music study of metric values missing for some pieces (C13-R4 missingness_gap); Sturm's validity papers not read. Red-team merges (RP-150: 5 links, 10 contrary across R1-R4; Dufour since moved into R4 links) await independent re-review and are not counted until then. MidiGenesis's iterated search (evolution, local refinement, quality-diversity, campaigns) on its own metrics has no literature-based bound on exploitation; only the mcp-trial case and the MG-622 guards (merged, not yet gated) bear on it, and those guards cover the MCP evolve tools only: CLI campaign evolves on the unguarded composite (src/evolution/campaign.cpp:160-164). Code alignment (2026-12-03, origin/main): CLI analyze reports 39 of about 110 registered metrics (RP-158 inventory count; src/cli/main.cpp:204-235), and unknown values are handled by different rules in Pareto ranking (incomparable or pessimistic, src/analysis/ranking.cpp), variant ranking, quality-diversity search and the composite.\"",
+  "2026-12-03 RP-130 round 5 (review-round5-C13.json) issue 10: C13-R1 redteam_response RT1-03.response annotated; previous wording: \"Verified (Crossref ICASSP 2025 + DataCite; sha256 c27f1d49... matches; Sec. V/Fig. 5 read: most FAD variants rank Suno v3.5 last, music-trained CLAP tracks preference) and merged into contrary, direct (audio), mixed bearing.\"",
+  "2026-12-03 RP-130 round 5 (review-round5-C13.json) issue 10: C13-R1 redteam_response RT1-05.response annotated; previous wording: \"Verified (Crossref ICASSP 2024 + DataCite; sha256 e1e1f6dc... matches; Abstract, Sec. 4.2 per-song FAD, Fig. 5 read) and merged into R1 contrary; also merged as R2 and R4 links (reference-set and sample-size dependence). It shows per-song agreement in audio, which the per-piece answer must and does acknowledge.\"",
+  "2026-12-03 RP-130 round 5 (review-round5-C13.json) issue 10: C13-R2 redteam_response RT2-05.response annotated; previous wording: \"Verified (DataCite; sha256 ffa4fcbf... matches; Abstract, Sec. 3 read) and merged as a direct (audio) link.\"",
+  "2026-12-03 RP-130 round 5 (review-round5-C13.json) issue 10: C13-R4 redteam_response RT4-01.action annotated; previous wording: \"revised_text narrowed to the uncertainty size; Dufour merged as bounding contrary\"",
+  "2026-12-03 RP-130 round 5 (review-round5-C13.json) issue 10: C13-R4 redteam_response RT4-08.response annotated; previous wording: \"Agreed; the mixed rows are represented by Dufour (bounding contrary) and the Urbano 2011 concession.\"",
+  "2026-12-03 checklist-pass fix: music_domain normalized to boolean (the type of the 7 boolean entries in C13.json, the majority type across lit/*.json and the EvidenceEntry type in the data models; no script reads the field). Strings naming a music domain became true, strings starting 'none' became false; the domain description survives only in this entry. Previous values: C13-R1 links[3] arxiv:2503.16669: \"audio text-to-music generation (not symbolic)\" -> true; C13-R1 links[4] doi:10.1007/s10994-023-06309-w: \"symbolic music generation\" -> true; C13-R1 links[5] doi:10.1007/s10844-013-0249-4: \"MIR retrieval evaluation (survey; evidence drawn from Text IR)\" -> true; C13-R1 contrary[2] arxiv:2511.07268: \"symbolic piano music generation\" -> true; C13-R1 contrary[3] arxiv:2506.19085: \"audio text-to-music generation (not symbolic)\" -> true; C13-R1 contrary[4] arxiv:2603.22677: \"audio text-to-music generation (not symbolic)\" -> true; C13-R1 contrary[5] arxiv:2311.01616: \"audio generative music (not symbolic)\" -> true; C13-R2 links[3] arxiv:2304.08953: \"symbolic music (three corpora)\" -> true; C13-R2 links[4] arxiv:2412.07948: \"symbolic music (MIDI and ABC)\" -> true; C13-R2 links[5] arxiv:2311.01616: \"audio generative music (not symbolic)\" -> true; C13-R2 links[6] arxiv:2607.13903: \"audio song aesthetics evaluation on real recordings (not symbolic, not generated music)\" -> true; C13-R3 contrary[4] arxiv:2504.16839: \"symbolic piano music generation (audio-rendered reward)\" -> true; C13-R3 contrary[5] arxiv:2506.14723: \"symbolic chord accompaniment generation\" -> true; C13-R3 contrary[6] arxiv:2610.03589: \"audio text-to-music generation (not symbolic)\" -> true; C13-R3 contrary[7] arxiv:2609.23665: \"symbolic (ABC) melody generation\" -> true; C13-R3 contrary[8] arxiv:2611.33398: \"none (robot manipulation)\" -> false; C13-R4 links[2] ismir:2011-000023: \"audio MIR retrieval evaluation (not symbolic, not generation)\" -> true; C13-R4 links[3] doi:10.1007/s10844-013-0249-4: \"MIR retrieval evaluation (survey)\" -> true; C13-R4 links[6] arxiv:2610.34477: \"symbolic music embeddings (CLaMP 2) among others\" -> true; C13-R4 links[7] arxiv:2311.01616: \"audio generative music (not symbolic)\" -> true; C13-R4 links[8] arxiv:2606.20536: \"none (images)\" -> false."
  ],
  "redteam_response": {
   "source": "lit/redteam-C13.json (RP-150)",
@@ -2015,5 +2043,85 @@
     ]
    }
   ]
- }
+ },
+ "round5_review_response": [
+  {
+   "finding": "issue 1: Lehmkuhl finding overstated (OA swap spans 0.31; FMD exact order rests on 176.40 vs 176.80, App. Table 4 gives 176.38; FMD places Moonbeam fourth)",
+   "answer_type": "c",
+   "response": "Table 1 and App. C Table 4 re-read in docs/pdf/2511.07268.pdf (pdftotext); all three points confirmed and the reviewer's wording adopted; entailment, locator and limitations adjusted to match.",
+   "action": "C13-R1 contrary Lehmkuhl finding, entailment, locator, limitations"
+  },
+  {
+   "finding": "issue 2: R1 revised_text 'in the same order as listener panels' overstates",
+   "answer_type": "b",
+   "response": "Reworded to 'roughly in the order of listener panels (symbolic piano: one of three metrics exactly, over four models; audio: correlations from weak to strong)'.",
+   "action": "C13-R1.revised_text"
+  },
+  {
+   "finding": "issue 3: revised_claim and counterargument carry the Lehmkuhl/Grotschla overstatements",
+   "answer_type": "c",
+   "response": "Both use the reviewer's narrow-margin and correlation wording.",
+   "action": "revised_claim; counterargument"
+  },
+  {
+   "finding": "issue 4: Grotschla 'ordered', VGGish/EnCodec 'about -0.4 to -0.5', context lacks the split",
+   "answer_type": "c",
+   "response": "Fig. 5 read on rendered page 4: EnCodec PCC about -0.30 (SRC about -0.50), VGG about -0.38/-0.47; with 12 systems |r| < 0.576 is not significant at 0.05. Finding says 'correlated ... in the expected direction', about -0.3 to -0.5, not significant; context gives 7,800 + 7,800; entailment and bearing aligned.",
+   "action": "C13-R1 contrary Grotschla finding, context, entailment, bearing"
+  },
+  {
+   "finding": "issue 5: R1 argument_note and node counterargument overstate",
+   "answer_type": "c",
+   "response": "argument_note uses the reviewer's wording (revision 7); node: 'ranked systems roughly as listener panels did'.",
+   "action": "C13-R1.argument_note; argument-nodes/C13.md"
+  },
+  {
+   "finding": "issue 6: MG-622 'merged, not yet gated' stale",
+   "answer_type": "c",
+   "response": "origin/main .autonomy/ledger.json: MG-622 state pass (source_revision ce8d55a2, gate 20261203T181655Z, commit a3408665). Now 'gated 2026-12-03' in R3 argument_note and gaps.",
+   "action": "C13-R3.argument_note; gaps"
+  },
+  {
+   "finding": "issue 7: CLI analyze also emits 8 song-level metrics",
+   "answer_type": "c",
+   "response": "Verified at origin/main: src/cli/main.cpp:219-226 emits songMetrics from computeSongDescriptors (8 song.* ids in src/analysis/metric_song.cpp, MG-623); gaps now say 39 baseline plus 8 song-level, with 39 only for the pinned X6 build.",
+   "action": "gaps"
+  },
+  {
+   "finding": "issue 8: '(pending re-review)' after Radzikowski",
+   "answer_type": "c",
+   "response": "Deleted; Radzikowski accepted (supports, direct) in review-round5-C13.",
+   "action": "C13-R4.argument_note"
+  },
+  {
+   "finding": "issue 9 (minor): ReaLchords entropy drop partly due to distillation",
+   "answer_type": "c",
+   "response": "Table 1 re-read: KD 1.80; reward variants 1.35-1.80 (C 1.80, D 1.70, C+D 1.56, ReaLchords 1.35, ReaLchords-M 1.66). Finding and R3 argument_note split the two.",
+   "action": "C13-R3 contrary ReaLchords finding; C13-R3.argument_note"
+  },
+  {
+   "finding": "issue 10 (minor): superseded statements in RT1-03, RT1-05, RT2-05, RT4-01 (action), RT4-08 unannotated",
+   "answer_type": "c",
+   "response": "Each annotated 'Superseded by review-round4-C13 (see RT1-14 / RT2-09 / RT4-11)'; old text kept.",
+   "action": "redteam_response R1, R2, R4"
+  },
+  {
+   "finding": "optional link note: Dufour's own rule is a 2% threshold; 'a few percent' rests on the per-seed span",
+   "answer_type": "c",
+   "response": "Stated in the Dufour link's limitations (Sec. 6 item 2 re-read).",
+   "action": "C13-R4 link Dufour limitations"
+  },
+  {
+   "finding": "optional (not in issues): gaps said the RP-150 merges await re-review",
+   "answer_type": "c",
+   "response": "Stale after rounds 4-5; now states they were re-reviewed and gives the round-5 counts (R1 6/1, R2 7/5, R3 5/2, R4 9/3).",
+   "action": "gaps"
+  },
+  {
+   "finding": "closure: no new red team needed",
+   "answer_type": "c",
+   "response": "Agreed; fixes only bring wording closer to the sources; no reason replaced.",
+   "action": "none"
+  }
+ ]
 }

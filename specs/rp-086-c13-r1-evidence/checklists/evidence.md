@@ -14,39 +14,39 @@ verification rules, directness and argument-note honesty.
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are all three verification checks (identity, cached-PDF hash, locator read) required for every scout candidate, including works already counted under other claims (Yin et al.)? [Completeness, Spec §FR-003]
-- [ ] CHK002 Does the spec list every scout entry bearing on C13-R1 and state that `scout-contra/C13.json` has none for R1? [Completeness, Spec §Context, §SC-001]
-- [ ] CHK003 Is logging (screening row per candidate, search-log line per registry call tagged RP-086) required for drops as well as merges? [Completeness, Spec §FR-005]
-- [ ] CHK004 Are the fields a merged item must keep and add (`revision`, `merged_from`, `music_domain`) fully enumerated? [Completeness, Spec §FR-004, data-model.md]
+- [x] CHK001 Are all three verification checks (identity, cached-PDF hash, locator read) required for every scout candidate, including works already counted under other claims (Yin et al.)? [Completeness, Spec §FR-003] (Met: FR-003 requires identity, recomputed sha256 and locator read for every scout candidate; Edge Cases admit Yin et al. under R1 only for an R1 finding)
+- [x] CHK002 Does the spec list every scout entry bearing on C13-R1 and state that `scout-contra/C13.json` has none for R1? [Completeness, Spec §Context, §SC-001] (Met: Context lists Huang et al. 2025, Yin et al. 2023, Urbano et al. 2013 and states scout-contra/C13.json offers NotaGen only for R3; SC-001 counts 3)
+- [x] CHK003 Is logging (screening row per candidate, search-log line per registry call tagged RP-086) required for drops as well as merges? [Completeness, Spec §FR-005] (Met: checklist-review Clarification: every decision gets an RP-086-tagged screening row and search-log line; FR-005)
+- [x] CHK004 Are the fields a merged item must keep and add (`revision`, `merged_from`, `music_domain`) fully enumerated? [Completeness, Spec §FR-004, data-model.md] (Met: FR-004 and data-model.md: all scout fields kept plus revision 3, merged_from, music_domain)
 
 ## Requirement Clarity
 
-- [ ] CHK005 Is "direct" defined once, and is the reliance on round-2 precedent (Urbano 2011, Lerch survey) for audio and MIR-methodology works stated explicitly? [Clarity, Spec §Clarifications]
-- [ ] CHK006 Is the rule for placing a partly contrary finding (Huang et al.: MAD tracks preference) in `counterevidence` rather than `contrary` stated unambiguously? [Clarity, Spec §Clarifications, §Edge Cases]
-- [ ] CHK007 Is the admissibility of argument-based sources (surveys, review sections) bounded by an explicit locator requirement? [Clarity, Spec §Clarifications]
-- [ ] CHK008 Is "strongest counterevidence" for the note identified by name and criterion? [Ambiguity, Spec §FR-006]
+- [x] CHK005 Is "direct" defined once, and is the reliance on round-2 precedent (Urbano 2011, Lerch survey) for audio and MIR-methodology works stated explicitly? [Clarity, Spec §Clarifications] (Met: Clarifications: umbrella definition inherited; Huang et al. label follows the Urbano et al. 2011 round-2 precedent; methodological sources admitted as for the counted Lerch et al. survey)
+- [x] CHK006 Is the rule for placing a partly contrary finding (Huang et al.: MAD tracks preference) in `counterevidence` rather than `contrary` stated unambiguously? [Clarity, Spec §Clarifications, §Edge Cases] (Met: Clarifications and Edge Cases: Huang et al.'s MAD result goes in counterevidence, no work in both lists)
+- [x] CHK007 Is the admissibility of argument-based sources (surveys, review sections) bounded by an explicit locator requirement? [Clarity, Spec §Clarifications] (Met: Clarifications and Edge Cases: admitted only if the locator states the point explicitly; limitations say reasoned position)
+- [x] CHK008 Is "strongest counterevidence" for the note identified by name and criterion? [Ambiguity, Spec §FR-006] (Met: checklist-review Clarification names the strongest counterevidence (Jazz Transformer, Huang MAD; superseded by RP-150 results) and the in-domain criterion)
 
 ## Requirement Consistency
 
-- [ ] CHK009 Is SC-002 (counted links only) consistent with FR-001 ("at least 3 verified") and with the "merged, awaiting re-review" closure state? [Consistency, Spec §SC-002, §FR-001, §FR-007]
-- [ ] CHK010 Do SC-001 counts (3 entries, 3 works) match the context list and plan summary? [Consistency, Spec §SC-001, plan.md]
-- [ ] CHK011 Is the ledger acceptance text's cache location (`out/paper-cache`) reconciled with the lead's `docs/pdf/` decision? [Conflict, Spec §Clarifications]
+- [x] CHK009 Is SC-002 (counted links only) consistent with FR-001 ("at least 3 verified") and with the "merged, awaiting re-review" closure state? [Consistency, Spec §SC-002, §FR-001, §FR-007] (Met: Clarifications: closure counts counted links only, merged links reported as awaiting re-review; FR-001 and SC-002 both refer to counted links)
+- [x] CHK010 Do SC-001 counts (3 entries, 3 works) match the context list and plan summary? [Consistency, Spec §SC-001, plan.md] (Met: SC-001 (3 entries, 3 works) matches Context and plan.md Summary (3 scout entries))
+- [x] CHK011 Is the ledger acceptance text's cache location (`out/paper-cache`) reconciled with the lead's `docs/pdf/` decision? [Conflict, Spec §Clarifications] (Met: Clarifications: PDF cache is docs/pdf/, out/paper-cache legacy fallback named in the ledger text)
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK012 Can SC-003 (no merged entry lacks identity, locator, sha256, source URL or `music_domain`) be checked from `lit/C13.json` alone? [Measurability, Spec §SC-003]
-- [ ] CHK013 Is "names the strongest contrary result" (SC-004) objectively checkable against named works? [Measurability, Spec §SC-004]
+- [x] CHK012 Can SC-003 (no merged entry lacks identity, locator, sha256, source URL or `music_domain`) be checked from `lit/C13.json` alone? [Measurability, Spec §SC-003] (Met: checklist-review Clarification lists the SC-003 fields and the sha256 recomputation against docs/pdf/)
+- [x] CHK013 Is "names the strongest contrary result" (SC-004) objectively checkable against named works? [Measurability, Spec §SC-004] (Met: checklist-review Clarification: SC-004 met when the note names one of the named strongest works)
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK014 Are requirements defined for an accepted manuscript cached under a published DOI (Urbano 2013 pagination)? [Coverage, research.md D2]
-- [ ] CHK015 Is the behaviour defined when another agent changes `lit/C13.json` between verification and write? [Coverage, Spec §Edge Cases, research.md D6]
-- [ ] CHK016 Is the outcome defined if every candidate fails verification (reason stays at 3 counted links)? [Edge Case, Gap]
+- [x] CHK014 Are requirements defined for an accepted manuscript cached under a published DOI (Urbano 2013 pagination)? [Coverage, research.md D2] (Met: checklist-review Clarification and research.md D2: accepted manuscript under the published DOI, pagination in version)
+- [x] CHK015 Is the behaviour defined when another agent changes `lit/C13.json` between verification and write? [Coverage, Spec §Edge Cases, research.md D6] (Met: Edge Cases (wait for proceed), Clarifications (re-read lit/C13.json immediately before any edit), research.md D6)
+- [x] CHK016 Is the outcome defined if every candidate fails verification (reason stays at 3 counted links)? [Edge Case, Gap] (Met: checklist-review Clarification: all candidates fail -> logged drops, 3 counted links remain, feature closes)
 
 ## Non-Functional and Dependencies
 
-- [ ] CHK017 Are access constraints (open access only, OpenAlex key handling, quotes < 15 words) stated as requirements? [Completeness, Spec §FR-009]
-- [ ] CHK018 Is the dependency on the lead's "proceed" and re-review documented as a gate, not an assumption? [Dependency, Spec §Assumptions, §FR-007]
+- [x] CHK017 Are access constraints (open access only, OpenAlex key handling, quotes < 15 words) stated as requirements? [Completeness, Spec §FR-009] (Met: FR-009 plus checklist-review Clarification on OpenAlex 429 (no keyless fallback; Crossref, DataCite, arXiv, Europe PMC))
+- [x] CHK018 Is the dependency on the lead's "proceed" and re-review documented as a gate, not an assumption? [Dependency, Spec §Assumptions, §FR-007] (Met: Assumptions (proceed gates implementation) and FR-007 (unreviewed until the lead's re-review))
 
 ## Notes
 
@@ -55,3 +55,4 @@ verification rules, directness and argument-note honesty.
 - `/speckit-implement` reads checklist checkbox state as a gate and must not modify markers
 - `checklists/requirements.md` has a separate built-in lifecycle maintained by `/speckit-specify` and `/speckit-clarify`
 - Items are numbered sequentially for easy reference
+- Reviewed 2026-12-03 (checklist pass): all items met; spec/plan fixes noted inline.

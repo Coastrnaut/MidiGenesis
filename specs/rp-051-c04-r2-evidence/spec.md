@@ -54,6 +54,36 @@ Resolved autonomously with documented defaults (no owner questions asked):
 - Q: Where is the PDF cache? → A: `docs/pdf/`; `out/paper-cache` is only a legacy fallback.
 - Q: What form does `no_direct_search` take? → A: A one-line string; the full query trail goes in `lit/search-log-C04.jsonl`, tagged with the RP id.
 
+### Session 2026-12-03 (checklist review 2026-12-03)
+
+- Q (checklist review 2026-12-03): What must the one-line `no_direct_search` contain, given the structured form in
+  data-model.md? → A: The lead decision above supersedes data-model.md's object form. The string states the gap, the
+  number of queries, the sources, which RP ran them and the date, what was found and why none was direct, and points
+  to `lit/search-log-C04.jsonl`; there each query is one line tagged `"rp": "RP-051"` (or an earlier dated C04-R2
+  line) with source, query, filters, returned and examined. SC-002 is checked from that string plus those log lines.
+- Q (checklist review 2026-12-03): What exactly is the Whole-Song qualification in FR-006 and SC-004? → A: Whole-Song is
+  named only as an analogue ("by analogy" or "indirect analogue"), and nothing beyond its chord and accompaniment
+  inter-level results is attributed to it; both parts are checked on the note.
+- Q (checklist review 2026-12-03): Which datum concedes MapCoder's extra inference? → A: The cost multiple MapCoder
+  reports, recorded in its `limitations` (delivered: about 33x tokens, not budget-matched); the 16.7% in research.md
+  D2 is the Pass@1 drop of the planning-agent ablation, not a call count.
+- Q (checklist review 2026-12-03): How is the multi-robot study (HMAS) kept consistent with RP-053? → A: Each reason
+  cites a different arm of the same Table I: C04-R2 uses HMAS-1 (a central plan priming concurrent agents, which
+  helped over pure dialogue but stayed below one central planner); C04-R4 uses HMAS-2 (local agents checking the
+  central plan). Neither entry states the other's finding differently from the paper.
+- Q (checklist review 2026-12-03): What if HMAS fails verification? → A: It is dropped with a logged reason and the
+  "untested" clause in `revised_text` stays as it was (FR-010 does not apply).
+- Q (checklist review 2026-12-03): What if a registry call fails or a DOI does not resolve? → A: The failure is logged
+  in `lit/search-log-C04.jsonl`; identity is tried on another allowed source (Crossref, OpenAlex with the bearer key,
+  DataCite, the arXiv API at least 3 s apart, Europe PMC); a candidate whose identity still cannot be resolved is not
+  merged and its drop is logged in `lit/screening-C04.csv`. On OpenAlex HTTP 429 no keyless or anonymous OpenAlex call
+  is made.
+- Q (checklist review 2026-12-03): Do later review rounds change this feature's targets? → A: No. Review rounds 3-6
+  (`lit/review-round3-C04.json`..`review-round6-C04.json`) and the RP-141 red-team merges (`merged_from:
+  "redteam-RP-141"`) later rewrote `revised_text` and the note and added AECP and contrary works; SC-001 is this
+  feature's snapshot. The 4-sentence `argument_note` limit (FR-006, SC-004) applies to the note as first written by
+  this feature; later review rounds and red-team merges are governed by their review files.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The reason's evidence is complete and verified (Priority: P1)

@@ -53,6 +53,44 @@ Resolved autonomously with documented defaults (no owner questions asked; parent
 - Q: How strict is the 250-word limit? → A: The six fields together at most 275 words (about 10% tolerance); the source note is excluded.
 - Q: Which experiments bear on C02? → A: X6 (motif_recurrence and phrase_development fall under pitch shuffle: construct checks for R2's 'measurable'), X1 (a fixed plan compiles deterministically: the plan is a stable target) and X2 (structured briefs reach the requested preset 24 of 24 vs prose 6 of 24 post hoc; not shown for LLM plans); the node states that no X experiment compares hierarchical with flat generation and none is listening or quality evidence.
 
+### Checklist review 2026-12-03
+
+Recorded while closing the feature; these resolve wording gaps found by the requirements-quality checklist and align
+the spec with the delivered node and the parent contract.
+
+- Q: Which block format governs, the `## C02` format above or the parent contract? → A: The parent contract
+  (`specs/rp-002-argument-nodes/contracts/argument-node.md`) governs, as for every other node: heading
+  `### C02 (RP-119) - <short title>`, then six bold-labelled fields in this order: **Claim (final)**, **Warrant**,
+  **Qualifiers**, **Strongest counterargument** (with **Response**), **Experiments**, **Edges**. These are the six
+  fields of FR-002 under the parent's labels. The `## C02` heading and labels in this feature's data-model.md,
+  contract item 1 and quickstart step 1 are superseded.
+- Q: How are words counted? → A: Whitespace-separated tokens of the six field lines, bold labels included; the
+  heading and everything from the **Sources** note on (sources, red-team answers, open items, check line) are
+  excluded. 250 is the target and 275 the hard limit.
+- Q: What may the node draw on? → A: Exhaustively: counted rows of `claim-evidence-matrix.csv`; `counterarguments.md`
+  `## C02`; `experiments.md` X1-X7; `lit/C02.json` (revised claim, revised texts, argument notes, redteam_response,
+  review_response); `lit/redteam-C02.json` (RP-139); and the review files `lit/review-*C02*.json` for verdicts.
+- Q: What does "traces to" mean, and how is SC-002 checked? → A: Each sentence (or semicolon clause in the warrant
+  and edges) maps to one source type: a matrix row by work_key, a counterarguments.md or redteam-C02.json entry, an
+  X section of experiments.md, or the revised claim in `lit/C02.json`. The checker lists every sentence with its
+  source; any sentence without one counts as untraced (target 0). The trace table stays in scratch (data-model.md).
+- Q: Can the red team replace the register's strongest counterargument? → A: Yes. After RP-139, the strongest
+  counterargument is the one that would defeat the most reasons if true, chosen from the register entries and the
+  RP-139 `strongest_counterargument`; ties go to the entry with direct music evidence. The delivered node uses the
+  red-team objection (upper layers learned or given, indicators unvalidated, no LLM-written form plan tested), which
+  absorbs the register's "structure can be learned implicitly" entry.
+- Q: Which edge relations are allowed, and what is circular? → A: supports, depends on, qualifies, qualified by and
+  relates to. "Relates to" marks a shared topic with no justification in either direction (User Story 2 already uses
+  it). A justification is circular when C02 supports X and X supports C02, or when an edge's justification cites the
+  target claim's own conclusion; such pairs are recorded as "relates to" instead.
+- Q: When does SC-004 count as met? → A: When at least one experiments-field sentence states what an experiment does
+  not show or a null or limiting result (for example "No X compares plan-driven with flat generation").
+- Q: How does this square with the parent FR-001 (node in the argument map)? → A: This feature writes the node file;
+  the lead merges it into `argument-map.md`, which fulfils the parent FR-001 at merge.
+- Q: What happens when the node is reopened after a re-review changes counts? → A: The worker rewrites the affected
+  fields from the reviewed state, re-counts words, re-traces every sentence, and the lead's adversarial check returns
+  to pending (recorded in the node's check line).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A reader can see why C02 holds and how far (Priority: P1)
@@ -87,7 +125,8 @@ words in the block, and each statement can be traced to a matrix link, a counter
 
 The lead can merge the node's edges into the dependency structure without contradictions.
 
-**Independent Test**: Each edge names its relation (supports, depends on, qualifies) and a one-clause justification.
+**Independent Test**: Each edge names its relation (supports, depends on, qualifies, qualified by, relates to) and a
+one-clause justification.
 No edge is circular as justification.
 
 **Acceptance Scenarios**:
@@ -119,24 +158,27 @@ No edge is circular as justification.
   - edges.
 - **FR-003**: The warrant MUST be in "C02, because ..." form and explain why R1-R4 jointly entail the claim.
 - **FR-004**: Every factual statement MUST trace to a counted link in `claim-evidence-matrix.csv`, an entry in
-  `counterarguments.md` or an X1-X7 result; repository experiments MUST NOT be presented as literature.
-- **FR-005**: The strongest counterargument MUST be the register entry that would defeat the most reasons if true
-  (ties: the one with music evidence).
+  `counterarguments.md` or `lit/redteam-C02.json`, an X1-X7 result, or the revised claim in `lit/C02.json` (see the
+  checklist-review Clarification); repository experiments MUST NOT be presented as literature.
+- **FR-005**: The strongest counterargument MUST be the register or RP-139 red-team objection that would defeat the
+  most reasons if true (ties: the one with music evidence).
 - **FR-006**: Bearing experiments MUST be cited with their actual results, including results that cut against the
   claim or show nothing, and MUST NOT be read as quality or listening evidence.
-- **FR-007**: The block MUST be about 250 words or fewer.
+- **FR-007**: The six fields MUST total 275 words or fewer (target 250), counted as in the checklist-review
+  Clarification.
 - **FR-008**: The node MUST NOT be written before RP-042..RP-045 are implemented (Phase B order).
-- **FR-009**: No git writes, no product code, no MG IDs, no provider spend.
+- **FR-009**: No git writes, no product code, no MG IDs, no provider spend, and no claim that MidiGenesis makes better
+  music (parent FR-006).
 - **FR-010**: Links merged but not yet re-reviewed MAY appear only marked "provisional" and never as the sole support
   of a statement.
-- **FR-011**: The node file MUST use a `## C02` heading, six bold-labelled fields in parent order and a source note
-  excluded from the word count.
+- **FR-011**: The node file MUST use the parent contract heading (`### C02 (RP-119) - <short title>`), six
+  bold-labelled fields in parent order and a source note excluded from the word count.
 
 ### Key Entities
 
 - **Claim node C02**: final wording, warrant, qualifiers, counterargument plus rebuttal or concession, experiments,
   edges.
-- **Edge**: from C02, to claim, relation (supports, depends on, qualifies), justification.
+- **Edge**: from C02, to claim, relation (supports, depends on, qualifies, qualified by, relates to), justification.
 
 ## Success Criteria *(mandatory)*
 

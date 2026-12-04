@@ -27,11 +27,12 @@ Ngong et al., and concedes residual inferable leakage after content minimization
 candidate; other reasons unchanged; LLM-Redactor's identity/cache fields identical in C10-R1 and C10-R2;
 `ctest --preset windows-msvc-release -R "^(governance|docs)\."` unaffected.
 
-**Target Platform**: shared checkout `C:/GIT/MidiGenesis`.
+**Target Platform**: research worktree `C:/GIT/MidiGenesis/.claude/worktrees/research-paper` (branch
+research/paper; the shared checkout was used before the owner's 2026-12-03 worktree rule).
 
 **Project Type**: research evidence record.
 
-**Performance Goals**: shares the C10 budget of 60 OpenAlex calls; no arXiv fetches expected.
+**Performance Goals**: shares the C10 budget of 60 OpenAlex calls; no arXiv fetches expected; any fetch at least 3 s apart, 60 s wait on HTTP 429.
 
 **Constraints**: lawful open access; quotes under 15 words; writes limited to the three lit files; no
 `.specify/feature.json`; re-read `lit/C10.json` before editing (other C10 features edit sibling reasons).

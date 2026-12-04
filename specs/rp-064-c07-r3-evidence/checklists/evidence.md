@@ -10,39 +10,40 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Does the spec say exactly which statement of the reason's note is stale and what replaces it? [Completeness, Spec §US1, §Clarifications]
-- [ ] CHK002 Are the reviewer's two cost-attribution points (MOODS p. 232; 34/110 for the whole pipeline) both stated as requirements? [Completeness, Spec §US2, §FR-003]
-- [ ] CHK003 Is the persistent-lock gap (per role or per patch protection only) required to be conceded? [Completeness, Spec §FR-003]
+- [x] CHK001 Does the spec say exactly which statement of the reason's note is stale and what replaces it? [Completeness, Spec §US1, §Clarifications] (Met: checklist-review Clarification names the stale sentence; Clarification 1 gives the replacement clause)
+- [x] CHK002 Are the reviewer's two cost-attribution points (MOODS p. 232; 34/110 for the whole pipeline) both stated as requirements? [Completeness, Spec §US2, §FR-003] (Met: US2 and FR-003 (MOODS p. 232; 34/110 for the whole pipeline))
+- [x] CHK003 Is the persistent-lock gap (per role or per patch protection only) required to be conceded? [Completeness, Spec §FR-003] (Met: FR-003 (per-role or per-patch versus persistent-lock gap))
 
 ## Requirement Clarity
 
-- [ ] CHK004 Is "kept if compliant, minimally edited if not" defined with a compliance test for the argument note? [Clarity, Spec §US2]
-- [ ] CHK005 Is the distinction between concurrency locks (indirect) and policy or permission locks (target mechanism) defined? [Clarity, Spec §Context, §Clarifications]
+- [x] CHK004 Is "kept if compliant, minimally edited if not" defined with a compliance test for the argument note? [Clarity, Spec §US2] (Met: checklist-review Clarification: four-point compliance test, outcome logged as a file line)
+- [x] CHK005 Is the distinction between concurrency locks (indirect) and policy or permission locks (target mechanism) defined? [Clarity, Spec §Context, §Clarifications] (Met: checklist-review Clarification defines concurrency versus policy locks)
 
 ## Requirement Consistency
 
-- [ ] CHK006 Are the direct count in the success criteria (2) and the matrix rows consistent? [Consistency, Spec §SC-001]
-- [ ] CHK007 Is "3 links is a target, not a cap" consistent with keeping all 5 counted links? [Consistency, Spec §Assumptions, §FR-008]
+- [x] CHK006 Are the direct count in the success criteria (2) and the matrix rows consistent? [Consistency, Spec §SC-001] (Met: checklist-review Clarification: SC-001's 2 direct is the snapshot; review round 4 set R3 to 3 counted, 0 direct, closed by no_direct_search)
+- [x] CHK007 Is "3 links is a target, not a cap" consistent with keeping all 5 counted links? [Consistency, Spec §Assumptions, §FR-008] (Met: Assumptions and FR-008 (target, not a cap))
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK008 Can SC-002 ("0 statements contradict directness labels") be checked objectively? [Measurability, Spec §SC-002]
-- [ ] CHK009 Is the outcome of the argument-note check required to be recorded somewhere observable? [Measurability, Spec §Edge Cases]
+- [x] CHK008 Can SC-002 ("0 statements contradict directness labels") be checked objectively? [Measurability, Spec §SC-002] (Met: checklist-review Clarification: SC-002 sentence-by-label comparison)
+- [x] CHK009 Is the outcome of the argument-note check required to be recorded somewhere observable? [Measurability, Spec §Edge Cases] (Met: Clarification 2 and Edge Cases: recorded in the search log (line 36, C07-R3 RP-064))
 
 ## Edge Case Coverage
 
-- [ ] CHK010 Is the optional persistent-lock search bounded (query cap, when it runs) and is its no-hit outcome defined? [Edge Case, Spec §US3, §Clarifications]
-- [ ] CHK011 Is the work-key spelling mismatch handled without renaming keys? [Edge Case, Spec §Clarifications, §FR-008]
+- [x] CHK010 Is the optional persistent-lock search bounded (query cap, when it runs) and is its no-hit outcome defined? [Edge Case, Spec §US3, §Clarifications] (Met: Clarification 3 (at most 6 new queries if budget left) and US3 (no hit: gap unchanged))
+- [x] CHK011 Is the work-key spelling mismatch handled without renaming keys? [Edge Case, Spec §Clarifications, §FR-008] (Met: Clarification 5 and FR-008 (reported to the lead, key not renamed))
 
 ## Write Scope and Dependencies
 
-- [ ] CHK012 Is the write scope limited to the three lit files, with no git writes? [Completeness, Spec §FR-006]
-- [ ] CHK013 Is the dependency on the lead's concurrent edits documented? [Dependency, Spec §Edge Cases]
+- [x] CHK012 Is the write scope limited to the three lit files, with no git writes? [Completeness, Spec §FR-006] (Met: FR-006 plus checklist-review Clarification on access and privacy)
+- [x] CHK013 Is the dependency on the lead's concurrent edits documented? [Dependency, Spec §Edge Cases] (Met: Edge Cases (re-read and re-derive))
 
 ## Traceability (appended)
 
-- [ ] CHK014 Is the authoritative source of "counted" status (claim-evidence-matrix.csv) named, so the direct and counted counts cannot drift from the JSON labels? [Traceability, Spec §Context, SC-001]
+- [x] CHK014 Is the authoritative source of "counted" status (claim-evidence-matrix.csv) named, so the direct and counted counts cannot drift from the JSON labels? [Traceability, Spec §Context, SC-001] (Met: checklist-review Clarification: counted read from claim-evidence-matrix.csv)
 
 ## Notes
 
+- Reviewed 2026-12-03 (checklist pass): all items met; spec/plan fixes noted inline.
 - `/speckit-implement` reads checklist state but does not modify markers.

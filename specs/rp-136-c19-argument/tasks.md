@@ -102,3 +102,50 @@ adversarial check"; the lead merges the node into argument-map.md.
 - [X] T029 Correct lit/C19.json gaps (screenOriginality analysis.cpp:622-642; append the reference-normalised 0.35 default threshold; restate the T019 sentence) and, optional issue 5, revised_claim "export bundle's reproducibility manifest and AI session audit", with wording_log entries, per review-round5-C19 issues 3-5 (partial)
 - [X] T030 Apply the optional node qualifier (flags a track's top line sharing 35% of a reference's 6-grams, missing re-rhythmed, inner-voice or short copies) word-neutrally (offsets: "in-sample", "the screen"), keep the node at <= 275 words by the quickstart Step 2 command, and append a review-round5 section to trace.md, per review-round5-C19 node_review issue 6 (partial)
 - [X] T031 Add claim-level review_response items with answer_type for review-round5-C19 (issues 4, 6, claims summary) and run python -I scripts/quality_gate.py scan (T10 clean) and the integrate.py count check (R1 3/0, R2 2/2, R3 4/1, R4 7/4), per review-round5-C19 claims (missing)
+
+## Phase 12: Checklist-review node fixes (2026-12-03)
+
+**Goal**: the node meets its own feature spec after the checklist pass. **Independent test**: the six fields are <= 275 words by the stated count and every changed statement traces to a counted link, register entry or experiments.md.
+
+- [X] T032 Node docs/lab/paper/argument-nodes/C19.md: Experiments say no experiment measures screening error and that RQ19 is deferred (experiments.md §1 Blocked arms); six fields <= 275 words (whitespace tokens of the six bulleted fields with bold labels; heading, open items, Sources and Check excluded) — done: Experiments begin "no experiment measures screening error (RQ19 deferred)"; 272 words
+- [X] T033 trace.md: row 17 matches the restored sentence; append a checklist-review section with the word count — done: row 17 updated and section C1-C2 appended
+- [X] T034 Run `python -I scripts/quality_gate.py scan` (T10 clean) — done: quality_gate scan 0 wording hits
+
+## Phase 13: Legacy review-response answer codes (redteam-register, 2026-12-03)
+
+**Goal**: every review-response item of C19 carries an answer_type (a rebuttal, b narrower scope, c concession, d drop or replace) matching the action actually taken. **Independent test**: integrate.py run on a scratch copy of docs/lab/paper lists 0 C19 findings without an answer type and still counts 366 links.
+
+- [X] T035 Add `answer_type` to the 49 legacy items of lit/C19.json `review_response` (46 reason-level, 3 claim-level) after checking each response and action against the current field text and wording_log; where a later review round replaced the action, add `superseded_by` {round, action}; change no other field (verdict, access, source_url, cache_sha256, directness); add one wording_log entry "answer_type coded for 49 legacy review items"; keep indent 1, key order and trailing newline — done: 49 coded (b 8, c 41), 5 superseded_by {round, action}; semantic diff shows only answer_type/superseded_by keys and one wording_log entry added
+- [X] T036 Run tools/integrate.py on a scratch copy of docs/lab/paper (not in the repo): C19 shows 0 review items without an answer type and the counted-link total is unchanged (366); check `git diff --stat` adds lines only; run `python -I scripts/quality_gate.py scan` (T10 clean) — done: C19 review-response 60 items, no answer_type 0; counted 366; no unknown shapes; diff lines changed are only the trailing commas on the preceding `action` lines; quality_gate scan 0 wording hits
+
+## Phase 14: Joining clause in the Warrant (RP-002 FR-002, 2026-12-03)
+
+**Goal**: the Warrant says how the four reasons together reach the claim (RP-002 FR-002, "Checklist review 2026-12-03" clarification), with no new fact and no claim stronger than Claim (final). **Independent test**: the Warrant ends with one joining clause naming R1-R4; the six fields are <= 275 words by the RP-002 counting rule (whitespace tokens of the six bulleted fields with bold labels; heading, Open items and Check excluded).
+
+- [X] T037 Node Warrant: add "Jointly: R1-R2 supply record and screen, R3-R4 their limits." from C19-R1..R4 revised_text; T023 R3 wording kept; trims: Qualifiers "top lines" (Claim keeps "a track's top line"), Response "awaits RQ19" (Experiments keeps the screening-error sentence), Experiments "support only R1's premise, not the screen"; lit/C19.json not edited; trace.md rows J1-J4; six fields 272 -> 275 words — done
+- [X] T038 Run `python -I scripts/quality_gate.py scan` (T10 clean) and the RP-002 word count — done
+
+## Phase 15: Joining-clause review (independent reviewer, 2026-12-03)
+
+**Goal**: the Warrant's joining clause follows from the four reasons in lit/C19.json (revised_claim, revised_text, argument_note), adds no fact, is no stronger than Claim (final), says how the reasons together reach the claim (RP-002 FR-002) and reads as a plain sentence. **Independent test**: the clause below is in the node; six fields <= 275 by the RP-002 rule.
+
+- [X] T039 Node Warrant joining clause: "Jointly: R1-R2 supply record and screen, R3-R4 their limits." -> "Jointly, R1-R2 supply record and screen, which R3-R4 limit." (plain sentence; 9 words; node 275) — done
+- [X] T040 Run the RP-002 word count and `python -I scripts/quality_gate.py scan` — done
+- [X] T041 Trace the new joining clause: trace.md row J5 — done
+
+## Phase 16: Node Check line and edge status (RP-002 T057, T042; 2026-12-03)
+
+- [X] T042 Node Check line (outside the word count): "Check: pending adversarial check (lead)" -> "Check: review-round5-C19 — pass; closed (adversarial-review.md, Round 2 (node checks))", from docs/lab/paper/adversarial-review.md "Round 2 (node checks)" — done
+- [X] T043 Node Edges: "(C18, C20 proposed)" -> "(C18, C20 reciprocated)" (C18 now "relates to C19"; C20 "related to C19 (provenance)"); words unchanged (275) — done
+
+## Phase 17: Convergence
+
+- [X] T044 Add a trace.md edge row for the node Edges status "(C18, C20 reciprocated)" (was "proposed"; C18 Edges "relates to C19", C20 Edges "related to C19 (provenance)"), per contracts/c19-node.md items 3 and 6 (partial) — done: trace.md gained edge row E1: C18 and C20 edges reciprocated, quoting C18 'relates to C19' and C20 'related to C19 (provenance)'; supersedes rows 23, 24, R10, Q12
+
+## Phase 18: Convergence
+
+- [X] T045 Update the spec Clarification and data-model Check line ("pending adversarial check (lead)") to the recorded form the node carries (review-round5-C19, pass), with dated notes, per contracts/c19-node.md item 1 (contradicts) — done: spec Clarification and data-model updated with dated notes
+
+## Phase 19: Convergence
+
+- [X] T046 Replace quickstart step 2 (its one-liner counts the six bullet markers too and prints 281 > 275) with the RP-002 six-field one-liner (six field lines, bold labels included; heading, bullet markers and Check line excluded), with a dated note, per SC-003 (contradicts) — done: quickstart step 2 runs the RP-002 one-liner (prints '6 275') with a dated note

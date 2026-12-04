@@ -43,6 +43,45 @@ Resolved autonomously with documented defaults (no owner questions asked).
 - Q: Which full text counts as read when the candidate is published but the cached copy is the arXiv version? → A: The
   cached arXiv copy counts if it is the same study; the version read is recorded in `limitations` and the published
   identity is checked via OpenAlex or Crossref.
+- Q (checklist review 2026-12-03): Which directness convention governs after implement? → A: The C05 convention the lead
+  set on 2026-12-03 (the round-2 review convention, recorded in `lit/review-round3-C05.json` `method`): direct means the
+  mechanism is tested in LLM agents or applications, and `music_domain` is judged separately. FR-005 and SC-002 are read
+  in that sense. Because counted links of C05-R1 are direct under it, `no_direct_search` is not required; the
+  music-domain gap is logged instead as a music-domain trail in `lit/search-log-C05.jsonl` (worker note or queries,
+  reviewed in `review-round3-C05.json` `no_direct_search_review`). This supersedes earlier answers above that required
+  `no_direct_search` or relabelled a candidate by the music-only definition; counted links keep their labels.
+- Q (checklist review 2026-12-03): Do later review rounds change this feature's targets? → A: No. Review rounds 3-6
+  (`lit/review-round3-C05.json`..`review-round6-C05.json`) and the RP-142 red-team reconciliation (`merged_from:
+  "redteam-RP-142"`, answers in `redteam_response`) later relabelled, moved or added C05-R1 entries and narrowed its
+  `revised_text`; the dispositions in this spec are the implement snapshot (commit 04f2b022), and SC-001/SC-002 are
+  judged on the reviewed state that the lead's `tools/integrate.py` produces (round 5, confirmed in round 6: R1 3/1, R2
+  4/2, R3 5/4, R4 4/4 counted/direct).
+- Q (checklist review 2026-12-03): How is the 4-sentence argument-note limit counted, and when does it apply? → A: A
+  sentence ends at ".", "?" or "!" followed by a space or the end of the note; periods in abbreviations ("et al.") and
+  numbers do not end one. The limit applies to the `argument_note` as first written by this feature (commit 04f2b022, 4
+  sentences); later rewrites by review rounds and red-team merges are governed by their review files (`argument_notes`
+  checks in `review-round3-C05.json`..`review-round6-C05.json`), not by this feature's note-length requirement.
+- Q (checklist review 2026-12-03): What are "counted or newly merged links" and "strongest counterevidence"? → A:
+  Counted = the C05-R1 rows of `claim-evidence-matrix.csv` produced by `tools/integrate.py`; newly merged = entries with
+  `revision: 3` and `merged_from` added by this feature, marked "(pending re-review)" until a review round counts them;
+  an entry a review labels partial or context-only may appear only as context or concession. The strongest
+  counterevidence is the verified contrary entry that would defeat the reason's wording most directly if true (ties:
+  direct before indirect, then music domain); after RP-142 the red-team contrary entries compete under the same rule.
+- Q (checklist review 2026-12-03): What does a screening or drop record contain? → A: One row per candidate per reason
+  in `lit/screening-C05.csv` (`work_key,title,year,stage,decision,reason,claim_reason`); the reason starts with "RP-054"
+  and names the failed check (identity, missing cached PDF, sha256 mismatch, unreadable locator) or the failed "why"
+  test, and the identity lookup is a line in `lit/search-log-C05.jsonl`. A missing cached PDF is handled like a hash
+  mismatch: dropped and logged, never fetched from a paywall.
+- Q (checklist review 2026-12-03): Which access rules apply, including when OpenAlex is unavailable? → A: Open access
+  only, quotes under 15 words, OpenAlex key only as a bearer header and never printed or logged, at most 60 OpenAlex
+  calls shared across RP-054..RP-057 (plan). On HTTP 429 no keyless or anonymous OpenAlex call is made: identity is
+  checked on Crossref, DataCite, arXiv or Europe PMC and the 429 and the fallback are logged in
+  `lit/search-log-C05.jsonl` (as in the round-6 verification line).
+- Q (checklist review 2026-12-03): Is the fourth link (CSyMR) consistent with the umbrella fourth-link rule? → A: Yes at
+  implement: it was merged as the one music-domain study (a different domain and method, QA over scores). Round 3
+  relabelled it partial and context only, so C05-R1 is counted at 3 links (ReAct, CRITIC, Toolformer), and the
+  `wording_log` proposal on "not yet for note inspection" lapsed; the round-3 review notes the R1 music trail is thin
+  and the paper must not claim a searched absence.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -115,14 +154,16 @@ If no direct link survives verification, the lead needs a `no_direct_search` rec
   cached PDF in `docs/pdf` with matching sha256, and the locator read in the full text.
 - **FR-003**: A merged entry MUST keep all candidate fields and add `revision: 3` and `merged_from: "scout-<name>"`.
 - **FR-004**: Works already present under C05-R1 (by work key or preprint/published identity) MUST NOT be merged again.
-- **FR-005**: Directness MUST follow the umbrella definition: direct means the mechanism is tested on symbolic music or
-  LLM music generation. Counted links keep their existing labels; label discrepancies are reported to the lead.
+- **FR-005**: Directness MUST follow the C05 convention (see the checklist-review Clarification: direct = mechanism
+  tested in LLM agents or applications; `music_domain` judged separately). Counted links keep their labels; a
+  candidate's conflicting proposed label is corrected with the correction logged.
 - **FR-011**: A wording change implied by a newly merged link MUST be proposed in `wording_log` only; `revised_text`
   stays unchanged until the lead's re-review.
 - **FR-006**: The argument note MUST be at most 4 sentences, follow only from counted or newly merged links, and concede
   or answer the strongest counterevidence.
-- **FR-007**: If no direct link exists after verification, C05-R1 MUST carry `no_direct_search` backed by at least 6
-  logged queries across at least 2 sources.
+- **FR-007**: If no link of C05-R1 is direct under that convention, C05-R1 MUST carry `no_direct_search` backed by at
+  least 6 logged queries across at least 2 sources; otherwise the music-domain gap is logged as a music-domain trail in
+  `lit/search-log-C05.jsonl`.
 - **FR-008**: During implement, writes MUST be limited to `lit/C05.json`, `lit/search-log-C05.jsonl` and
   `lit/screening-C05.csv`; quotes stay under 15 words; open access only.
 - **FR-009**: Merged links MUST remain unreviewed; the feature ends "implemented, awaiting re-review".
@@ -142,8 +183,8 @@ If no direct link survives verification, the lead needs a `no_direct_search` rec
 ### Measurable Outcomes
 
 - **SC-001**: C05-R1 has at least 3 verified full-text links after implement (baseline 3).
-- **SC-002**: C05-R1 has at least 1 direct link by the umbrella definition, or a `no_direct_search` trail of at least 6
-  queries across at least 2 sources.
+- **SC-002**: C05-R1 has at least 1 direct link under the C05 convention, or a `no_direct_search` trail of at least 6
+  queries across at least 2 sources; in either case the music-domain gap is logged.
 - **SC-003**: 100% of the 3 C05-R1 candidates have a screening decision with a reason.
 - **SC-004**: The argument note has at most 4 sentences and names at least one counterevidence item.
 - **SC-005**: Every merged entry's sha256 matches its cached PDF (0 mismatches).

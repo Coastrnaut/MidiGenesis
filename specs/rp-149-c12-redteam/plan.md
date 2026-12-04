@@ -8,13 +8,15 @@
 Systematic opposing literature review against claim C12 ("Budget reservation and bounded calls can improve operational
 predictability"). Phase 1 (blind) runs the 36 preregistered queries (9 per reason) on OpenAlex (top 20 each) plus 8
 Crossref repeats (top 15), logs every call, screens hits, verifies included open-access works (PDF cached in docs/pdf,
-sha256, locator read) and drafts the opposing case per reason. Phase 2 (unblind) audits lit/C12.json, its reviews,
+sha256, locator read) and drafts the opposing case per reason. (As run: OpenAlex returned HTTP 429 before the first call, so the 36 queries ran on Crossref and
+DataCite arXiv DOIs, top 15 each, with no keyless fallback; recorded in `deviations`, spec FR-010.) Phase 2 (unblind) audits lit/C12.json, its reviews,
 argument node and counterarguments against the red-team corpus and gives verdicts and proposed wording.
 
 ## Technical Context
 
 **Language/Version**: Python 3 stdlib only (run with `-I`), bash/curl for downloads; no C++/CMake changes
-**Primary Dependencies**: OpenAlex works API (bearer key header only), Crossref REST API (User-Agent `MidiGenesis-research/0.1`), arxiv.org/pdf for full text
+**Primary Dependencies**: OpenAlex works API (bearer key header only, never logged; no keyless fallback), DataCite
+(arXiv DOIs, fallback used in the run), Crossref REST API (User-Agent `MidiGenesis-research/0.1`), arxiv.org/pdf for full text
 **Storage**: JSON / JSONL / CSV under docs/lab/paper/lit; PDFs in gitignored docs/pdf
 **Testing**: JSON parse, JSONL line parse, CSV column check, quote-length (<15 words) check, sha256 recomputation
 **Target Platform**: Windows 11, Git Bash

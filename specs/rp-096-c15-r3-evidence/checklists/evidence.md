@@ -13,33 +13,33 @@ Defaults (autonomous, no questions asked): depth standard; audience integration 
 focus verification and the reviewer's "one generator" caveat.
 
 ## Requirement Completeness
-- [ ] CHK001 - Are all three verification checks required for both candidates before any merge? [Completeness, Spec §FR-002]
-- [ ] CHK002 - Is the set of fields preserved on merge specified, including `revision`, `merged_from` and `music_domain`? [Completeness, Spec §FR-003, data-model.md]
-- [ ] CHK003 - Is the logging requirement for a dropped candidate specified? [Completeness, Spec §FR-005]
-- [ ] CHK004 - Is the requirement to narrow the "tend to lack" wording to the studied generator family, with a dated wording_log entry, stated precisely? [Completeness, Spec §FR-012]
+- [x] CHK001 - Are all three verification checks required for both candidates before any merge? [Completeness, Spec §FR-002] -- FR-002
+- [x] CHK002 - Is the set of fields preserved on merge specified, including `revision`, `merged_from` and `music_domain`? [Completeness, Spec §FR-003, data-model.md] -- FR-003 and data-model
+- [x] CHK003 - Is the logging requirement for a dropped candidate specified? [Completeness, Spec §FR-005] -- FR-005
+- [x] CHK004 - Is the requirement to narrow the "tend to lack" wording to the studied generator family, with a dated wording_log entry, stated precisely? [Completeness, Spec §FR-012] -- FR-012 and Clarifications (exact wording_log text given)
 
 ## Requirement Clarity
-- [ ] CHK005 - Is the reviewer caveat ("one unconstrained generator fell short") stated as a testable wording rule for the note? [Clarity, Spec §FR-006]
-- [ ] CHK006 - Is van Balen's role (support for measurability, audio-only limit) stated unambiguously, given its weaker acoustic result? [Clarity, Spec §Clarifications]
-- [ ] CHK007 - Are the directness labels of both merged links and their rationale stated? [Clarity, Spec §FR-011]
+- [x] CHK005 - Is the reviewer caveat ("one unconstrained generator fell short") stated as a testable wording rule for the note? [Clarity, Spec §FR-006] -- FR-006 and US2 (one unconstrained generator fell short)
+- [x] CHK006 - Is van Balen's role (support for measurability, audio-only limit) stated unambiguously, given its weaker acoustic result? [Clarity, Spec §Clarifications] -- Clarifications (measurability support; audio-only and correlational limits; not for the 'lack' clause)
+- [x] CHK007 - Are the directness labels of both merged links and their rationale stated? [Clarity, Spec §FR-011] -- FR-011 and Clarifications (both indirect, reasons given)
 
 ## Requirement Consistency
-- [ ] CHK008 - Is narrowing `revised_text` (lead decision) consistent with the reviewer caveat and with the argument note? [Consistency, Spec §FR-012]
-- [ ] CHK009 - Is the Richards entry for C15-R3 kept separate from its C15-R2 entry consistently with RP-095? [Consistency, Spec §Edge Cases]
-- [ ] CHK010 - Are permitted write targets consistent across spec FR-008, plan and quickstart? [Consistency]
-- [ ] CHK011 - Is the identity route for the Zenodo DOI (DataCite/OpenAlex, not Crossref) consistent with FR-002's wording? [Consistency, Spec §FR-002, plan.md]
+- [x] CHK008 - Is narrowing `revised_text` (lead decision) consistent with the reviewer caveat and with the argument note? [Consistency, Spec §FR-012] -- Clarifications and FR-012 agree with US2 caveat
+- [x] CHK009 - Is the Richards entry for C15-R3 kept separate from its C15-R2 entry consistently with RP-095? [Consistency, Spec §Edge Cases] -- Edge Cases; matches RP-095 Edge Cases
+- [x] CHK010 - Are permitted write targets consistent across spec FR-008, plan and quickstart? [Consistency] -- FR-008 = plan Storage = quickstart
+- [x] CHK011 - Is the identity route for the Zenodo DOI (DataCite/OpenAlex, not Crossref) consistent with FR-002's wording? [Consistency, Spec §FR-002, plan.md] -- FR-002 names Crossref, DataCite or OpenAlex; plan says the Zenodo DOI uses DataCite/OpenAlex
 
 ## Acceptance Criteria Quality
-- [ ] CHK012 - Can SC-003 be judged objectively from the note text and the reason's lists? [Measurability, Spec §SC-003]
-- [ ] CHK013 - Is the end state "implemented, awaiting re-review" defined as the acceptance outcome? [Acceptance Criteria, Spec §FR-009]
+- [x] CHK012 - Can SC-003 be judged objectively from the note text and the reason's lists? [Measurability, Spec §SC-003] -- SC-003 checkable by listing names against the reason's lists
+- [x] CHK013 - Is the end state "implemented, awaiting re-review" defined as the acceptance outcome? [Acceptance Criteria, Spec §FR-009] -- FR-009
 
 ## Scenario & Edge Case Coverage
-- [ ] CHK014 - Are requirements defined for hash mismatch, unreadable locator and inaccurate paraphrase (e.g., F = 0.52 vs 0.36, 7,762 sections)? [Edge Case, Spec §Edge Cases]
-- [ ] CHK015 - Is the concurrent-edit risk on `lit/C15.json` addressed with a re-read-before-write rule? [Coverage, Spec §Edge Cases]
+- [x] CHK014 - Are requirements defined for hash mismatch, unreadable locator and inaccurate paraphrase (e.g., F = 0.52 vs 0.36, 7,762 sections)? [Edge Case, Spec §Edge Cases] -- Edge Cases (unreadable locator and figure-mismatch cases added in this pass)
+- [x] CHK015 - Is the concurrent-edit risk on `lit/C15.json` addressed with a re-read-before-write rule? [Coverage, Spec §Edge Cases] -- Edge Cases (proceed, re-read)
 
 ## Non-Functional / Constraints
-- [ ] CHK016 - Are access constraints (open access only, OpenAlex key as header only, quotes < 15 words) specified? [Non-Functional, Spec §FR-010]
-- [ ] CHK017 - Is the prohibition on git writes and on `.specify/feature.json` edits stated? [Constraint, Spec §FR-008]
+- [x] CHK016 - Are access constraints (open access only, OpenAlex key as header only, quotes < 15 words) specified? [Non-Functional, Spec §FR-010] -- FR-010 and plan (bearer header)
+- [x] CHK017 - Is the prohibition on git writes and on `.specify/feature.json` edits stated? [Constraint, Spec §FR-008] -- FR-008
 
 ## Notes
 - Items are left unchecked for the independent reviewer; `/speckit-implement` reads checklist state but does not

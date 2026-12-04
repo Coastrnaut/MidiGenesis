@@ -20,7 +20,7 @@ of `specs/rp-001-evidence-round2`.
 (`arxiv-2210.02829.pdf`, `arxiv-2010.05388.pdf`, `mto-temperley2011-cadential-iv.pdf`, `arxiv-2109.00663.pdf`,
 `mto-nobile2022-teleology.pdf`, `arxiv-2209.00291.pdf`, `mto-declercq2017-ambiguity.pdf` present)
 **Testing**: JSON parses; [contracts/merge-record.md](contracts/merge-record.md); [quickstart.md](quickstart.md)
-**Target Platform**: shared checkout `C:/GIT/MidiGenesis` (Windows)
+**Target Platform**: research worktree `C:/GIT/MidiGenesis/.claude/worktrees/research-paper` (branch research/paper, Windows; owner rule 2026-12-03); PDF cache stays in the shared `C:/GIT/MidiGenesis/docs/pdf/`
 **Project Type**: research documentation feature (no native build)
 **Performance Goals**: n/a; OpenAlex calls for the whole C17 package <= 60
 **Constraints**: open access only; quotes < 15 words; no git writes; no `.specify/feature.json`; writes only in the

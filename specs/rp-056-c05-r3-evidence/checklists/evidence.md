@@ -12,39 +12,40 @@ Defaults used (autonomous): depth standard; audience the integration lead; focus
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are all four C05-R3 candidates listed with an intended disposition (2 links screened, 2 contrary)? [Completeness, Spec §Context]
-- [ ] CHK002 Is the test separating "rejects invalid proposals" from "user preference approval" stated? [Completeness, Spec §Clarifications]
-- [ ] CHK003 Are the no-direct query topics and sources specified? [Completeness, Spec §Clarifications]
+- [x] CHK001 Are all four C05-R3 candidates listed with an intended disposition (2 links screened, 2 contrary)? [Completeness, Spec §Context] (Met: Context and Clarifications 1-3: Ferdowsi link, Cococo excluded, EvalGen and tau-bench contrary)
+- [x] CHK002 Is the test separating "rejects invalid proposals" from "user preference approval" stated? [Completeness, Spec §Clarifications] (Met: Clarification 2: rejection of invalid proposals vs preference-based approval)
+- [x] CHK003 Are the no-direct query topics and sources specified? [Completeness, Spec §Clarifications] (Met: Clarification 4: ABC/MIDI/notation validity, constrained decoding, syntax errors on OpenAlex and Crossref)
 
 ## Requirement Clarity
 
-- [ ] CHK004 Is "invalid" defined for this reason (fails an explicit check, as opposed to being unwanted)? [Ambiguity, Gap]
-- [ ] CHK005 Is the justification for a fourth link ("different method") stated for Ferdowsi et al.? [Clarity, Spec §Clarifications]
-- [ ] CHK006 Is the choice of EvalGen as strongest contrary tied to a stated rule? [Clarity, Spec §FR-011]
+- [x] CHK004 Is "invalid" defined for this reason (fails an explicit check, as opposed to being unwanted)? [Ambiguity, Gap] (Met: checklist-review Clarification defines invalid: fails an explicit, checkable rule (syntax, schema, lock, test, stated constraint))
+- [x] CHK005 Is the justification for a fourth link ("different method") stated for Ferdowsi et al.? [Clarity, Spec §Clarifications] (Met: Clarification 1: different method (lab study with objective correctness coding))
+- [x] CHK006 Is the choice of EvalGen as strongest contrary tied to a stated rule? [Clarity, Spec §FR-011] (Met: Clarification 3 and FR-011, plus checklist-review Clarification on the strongest-counterevidence rule)
 
 ## Requirement Consistency
 
-- [ ] CHK007 Is excluding Cococo here consistent with its proposed inclusion under C05-R4 (RP-057)? [Consistency, Spec §Edge Cases]
-- [ ] CHK008 Is including Ferdowsi here consistent with excluding it under C05-R1 (RP-054)? [Consistency]
-- [ ] CHK009 Is the reason text "same" (unnarrowed) consistent with conceding tau-bench's scope limit in the note? [Consistency, Spec §User Story 2]
+- [x] CHK007 Is excluding Cococo here consistent with its proposed inclusion under C05-R4 (RP-057)? [Consistency, Spec §Edge Cases] (Met: Edge Cases: Cococo screened separately per reason (excluded R3, included R4))
+- [x] CHK008 Is including Ferdowsi here consistent with excluding it under C05-R1 (RP-054)? [Consistency] (Met: Edge Cases: Ferdowsi screened per reason; the R1 decision does not decide R3)
+- [x] CHK009 Is the reason text "same" (unnarrowed) consistent with conceding tau-bench's scope limit in the note? [Consistency, Spec §User Story 2] (Met: checklist-review Clarification on tau-bench: note concedes scope, revised_text unchanged until re-review; RP-142 reconciliation later narrowed it)
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK010 Are SC-001..SC-005 objectively checkable from `lit/C05.json` and the logs? [Measurability, Spec §Success Criteria]
-- [ ] CHK011 Is the "4 of 4 screening decisions" criterion unambiguous about one row per candidate per reason? [Measurability, Spec §SC-003]
+- [x] CHK010 Are SC-001..SC-005 objectively checkable from `lit/C05.json` and the logs? [Measurability, Spec §Success Criteria] (Met: SC-001..SC-005 plus checklist-review Clarifications (C05 convention, reviewed counts, screening rows, sentence rule))
+- [x] CHK011 Is the "4 of 4 screening decisions" criterion unambiguous about one row per candidate per reason? [Measurability, Spec §SC-003] (Met: checklist-review Clarification on screening records: one row per candidate per reason)
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK012 Are requirements defined for hash mismatch, unreadable locator and missing PDF? [Edge Case, Spec §Edge Cases]
-- [ ] CHK013 Is a direct music study surfacing in the no-direct trail handled? [Coverage, Spec §FR-012]
+- [x] CHK012 Are requirements defined for hash mismatch, unreadable locator and missing PDF? [Edge Case, Spec §Edge Cases] (Met: Edge Cases and checklist-review Clarification on drop records (missing PDF handled like a mismatch))
+- [x] CHK013 Is a direct music study surfacing in the no-direct trail handled? [Coverage, Spec §FR-012] (Met: FR-012: logged as lead candidates (StruSpec, Libretto, MusicConstraintBench), not merged)
 
 ## Non-Functional, Dependencies and Assumptions
 
-- [ ] CHK014 Are access limits, quote limits and write scope captured? [Non-Functional, Spec §FR-008]
-- [ ] CHK015 Is the matrix label discrepancy (SWE-agent, Self-Debug "direct") routed to the lead rather than changed? [Assumption, Spec §FR-005]
+- [x] CHK014 Are access limits, quote limits and write scope captured? [Non-Functional, Spec §FR-008] (Met: FR-008 and checklist-review Clarification on access (open access, quotes under 15 words, bearer header, 429 fallback))
+- [x] CHK015 Is the matrix label discrepancy (SWE-agent, Self-Debug "direct") routed to the lead rather than changed? [Assumption, Spec §FR-005] (Met: FR-005 and Clarification 5: labels unchanged, discrepancy reported to the lead)
 
 ## Notes
 
+- Reviewed 2026-12-03 (checklist pass): all items met; spec/plan fixes noted inline (Clarifications marked "checklist review 2026-12-03").
 - Mark items `[x]` only after review confirms the requirement-quality criterion is satisfied
 - Leave items unchecked when they still require clarification, correction, or reviewer evaluation
 - `/speckit-implement` reads checklist checkbox state as a gate and must not modify markers

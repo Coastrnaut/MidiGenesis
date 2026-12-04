@@ -14,38 +14,38 @@ verification, the no-direct trail and honest scoping of the "untested" clause.
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are identity, cached-hash and locator checks required for all 4 candidates, including the ICRA robotics paper whose read copy is an arXiv preprint? [Completeness, Spec §FR-003]
-- [ ] CHK002 Does the spec define the contents of a `no_direct_search` record (queries, sources, dates, why each hit was not direct, conclusion)? [Completeness, Spec §FR-002, data-model.md]
-- [ ] CHK003 Are the round-2 Whole-Song qualifications ("by analogy"; chord and accompaniment ILS only) stated as requirements on the note? [Completeness, Spec §FR-006]
-- [ ] CHK004 Is the requirement to state who wrote the plan (role, same model, deterministic planner) defined for every merged link? [Completeness, Spec §Clarifications]
+- [x] CHK001 Are identity, cached-hash and locator checks required for all 4 candidates, including the ICRA robotics paper whose read copy is an arXiv preprint? [Completeness, Spec §FR-003] (Met: FR-003 covers each of the 4 candidates; preprint read copies accepted with version recorded per RP-050 research.md D2; HMAS verified on its arXiv copy)
+- [x] CHK002 Does the spec define the contents of a `no_direct_search` record (queries, sources, dates, why each hit was not direct, conclusion)? [Completeness, Spec §FR-002, data-model.md] (Met: checklist-review Clarification: one-line string contents plus RP-tagged lines in lit/search-log-C04.jsonl (supersedes data-model.md object form))
+- [x] CHK003 Are the round-2 Whole-Song qualifications ("by analogy"; chord and accompaniment ILS only) stated as requirements on the note? [Completeness, Spec §FR-006] (Met: FR-006 plus checklist-review Clarification defining the Whole-Song qualification (analogue; chord and accompaniment ILS only))
+- [x] CHK004 Is the requirement to state who wrote the plan (role, same model, deterministic planner) defined for every merged link? [Completeness, Spec §Clarifications] (Met: Clarification Q1: every plan-type link states who wrote the plan (role, same model, deterministic planner))
 
 ## Requirement Clarity
 
-- [ ] CHK005 Is the narrowed wording of the "untested" clause specified precisely enough that two implementers would write the same `revised_text`? [Clarity, Spec §FR-010]
-- [ ] CHK006 Is it clear which already-logged queries count toward the 6-query trail and which do not? [Clarity, Spec §Clarifications]
-- [ ] CHK007 Is "extra inference conceded" defined with a concrete datum to report (e.g. MapCoder's mean call count)? [Clarity, Spec §Clarifications, §US2]
+- [x] CHK005 Is the narrowed wording of the "untested" clause specified precisely enough that two implementers would write the same `revised_text`? [Clarity, Spec §FR-010] (Met: Clarification Q2 and research.md D5 give the exact narrowed clause; FR-010 keeps the original in text)
+- [x] CHK006 Is it clear which already-logged queries count toward the 6-query trail and which do not? [Clarity, Spec §Clarifications] (Met: Clarification Q3: dated C04-R2 plan-handoff queries over 2+ sources, earlier lines count if they meet it)
+- [x] CHK007 Is "extra inference conceded" defined with a concrete datum to report (e.g. MapCoder's mean call count)? [Clarity, Spec §Clarifications, §US2] (Met: Clarification Q4 plus checklist-review Clarification: MapCoder's reported cost multiple (about 33x tokens) in limitations)
 
 ## Requirement Consistency
 
-- [ ] CHK008 Is the merge-all rule consistent with the umbrella "fourth link" rule, with counting left to the lead's re-review? [Consistency, Spec §FR-004]
-- [ ] CHK009 Is the treatment of the multi-robot study consistent between this feature (plan handoff) and RP-053 (conflict exposure), so the same work is not given contradictory findings? [Consistency, Spec §Edge Cases]
-- [ ] CHK010 Does the reason's `text`/`revised_text` convention match how other C04 reasons record original vs narrowed wording? [Consistency, data-model.md]
+- [x] CHK008 Is the merge-all rule consistent with the umbrella "fourth link" rule, with counting left to the lead's re-review? [Consistency, Spec §FR-004] (Met: FR-004 merges every verified candidate; FR-007 and Assumptions leave counting to the lead's re-review)
+- [x] CHK009 Is the treatment of the multi-robot study consistent between this feature (plan handoff) and RP-053 (conflict exposure), so the same work is not given contradictory findings? [Consistency, Spec §Edge Cases] (Met: checklist-review Clarification: R2 cites HMAS-1, R4 cites HMAS-2 of the same Table I, no contradiction)
+- [x] CHK010 Does the reason's `text`/`revised_text` convention match how other C04 reasons record original vs narrowed wording? [Consistency, data-model.md] (Met: data-model.md: text original unchanged, revised_text narrowed, as for C04-R1, R3 and R4 in lit/C04.json)
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK011 Can "at least 6 queries over at least 2 sources" be checked from the stored record alone? [Measurability, Spec §SC-002]
-- [ ] CHK012 Is SC-004's "uses 'by analogy'" a sufficient test of the Whole-Song fix, or should the ILS restriction also be checkable? [Measurability, Spec §SC-004]
+- [x] CHK011 Can "at least 6 queries over at least 2 sources" be checked from the stored record alone? [Measurability, Spec §SC-002] (Met: checklist-review Clarification: string plus RP-051 lines in lit/search-log-C04.jsonl)
+- [x] CHK012 Is SC-004's "uses 'by analogy'" a sufficient test of the Whole-Song fix, or should the ILS restriction also be checkable? [Measurability, Spec §SC-004] (Met: checklist-review Clarification: both the analogue wording and the ILS restriction are checked)
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK013 Is the outcome defined if a direct music study of plan handoff is found during the trail (merge instead of closing)? [Coverage, Spec §FR-002]
-- [ ] CHK014 Is the outcome defined if HMAS fails verification (clause stays as is)? [Edge Case, Spec §FR-010]
-- [ ] CHK015 Is behaviour defined when a registry call fails or a DOI does not resolve? [Exception Flow, Gap]
+- [x] CHK013 Is the outcome defined if a direct music study of plan handoff is found during the trail (merge instead of closing)? [Coverage, Spec §FR-002] (Met: FR-002: a direct link is gained if one exists, the trail only otherwise)
+- [x] CHK014 Is the outcome defined if HMAS fails verification (clause stays as is)? [Edge Case, Spec §FR-010] (Met: checklist-review Clarification: HMAS dropped and logged, clause unchanged)
+- [x] CHK015 Is behaviour defined when a registry call fails or a DOI does not resolve? [Exception Flow, Gap] (Met: checklist-review Clarification: log failure, try another allowed source, else drop and log; no keyless OpenAlex on 429)
 
 ## Non-Functional and Dependencies
 
-- [ ] CHK016 Are access limits (open access, key handling, rate limits, quotes < 15 words) stated? [Completeness, Spec §FR-009]
-- [ ] CHK017 Are the "proceed" gate and the lead's re-review documented as dependencies? [Dependency, Spec §FR-007, §Assumptions]
+- [x] CHK016 Are access limits (open access, key handling, rate limits, quotes < 15 words) stated? [Completeness, Spec §FR-009] (Met: FR-009 plus checklist-review Clarification (arXiv 3 s spacing, OpenAlex 429 rule); plan Performance Goals)
+- [x] CHK017 Are the "proceed" gate and the lead's re-review documented as dependencies? [Dependency, Spec §FR-007, §Assumptions] (Met: FR-007 and Assumptions: proceed gate and the lead's re-review)
 
 ## Notes
 
@@ -54,3 +54,4 @@ verification, the no-direct trail and honest scoping of the "untested" clause.
 - `/speckit-implement` reads checklist checkbox state as a gate and must not modify markers
 - `checklists/requirements.md` has a separate built-in lifecycle maintained by `/speckit-specify` and `/speckit-clarify`
 - Items are numbered sequentially for easy reference
+- Reviewed 2026-12-03 (checklist pass): all items met; spec/plan fixes noted inline.

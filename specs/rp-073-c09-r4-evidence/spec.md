@@ -69,6 +69,39 @@ Resolved autonomously with documented defaults (no owner questions asked; brief 
 - Q: How are the repository copies (Polfreman: UH research archive; Boutard: McGill eScholarship) identified? →
   A: Identity via Crossref on the DOI; locators and pages verified in the cached copy; any pagination difference from
   the version of record noted in `limitations`.
+- Q (checklist review 2026-12-03): What does the `no_direct_search` string contain? → A: One line: the number of
+  no-direct queries, their date and sources (with any citation-chain step), the result (no music-domain study measuring
+  transfer or reuse of a project archive on another machine), the closest partial work, and the trail tag RP-073 in
+  `lit/search-log-C09.jsonl` (later appended: the RP-146 red-team screened count).
+- Q (checklist review 2026-12-03): When is `no_direct_search` written, given FR-007 and FR-013? → A: The queries are
+  always run and logged (FR-013). The string is written whenever C09-R4 has no direct link after verification or after
+  re-review (FR-007): review round 3 (`lit/review-round3-C09.json`) downgraded Hentschel et al. to partial and
+  indirect, so the string was added then, as that review requested.
+- Q (checklist review 2026-12-03): What does "provisional direct" allow the re-review to change? → A: Everything: the
+  label, the verdict and whether the link counts. Round 3 made Hentschel et al. partial, indirect and not counted; the
+  scout's "direct" stays in `scout_directness` and the latest review round's label wins (FR-010, Assumptions).
+- Q (checklist review 2026-12-03): Where is the directness precedent recorded? → A: In
+  `lit/review-round2-C07-C08-C09-C20.json`: the MOODS link entry (a design report accepted as direct) and the Guercio
+  et al. entry (audio and live-electronics archives judged indirect for symbolic music).
+- Q (checklist review 2026-12-03): How is "ReproZip kept out of supporting statements" audited? → A: No sentence of
+  the note that presents support for R4 names ReproZip; it may appear only as a partial, non-counted work or in a
+  concession. SC-003 counts such supporting citations (target 0).
+- Q (checklist review 2026-12-03): What if Hentschel et al. fails verification or fewer than 3 links remain? → A: It
+  is dropped and logged, `no_direct_search` is written (FR-007, FR-013), and the reason reports "counted N + merged
+  pending M" (SC-002) with the honest shortfall per FR-001; no weak link is added to reach 3.
+- Q (checklist review 2026-12-03): What if a no-direct query surfaces a music-domain archive transfer study? → A: It
+  is screened and verified under FR-002; if it meets the umbrella direct definition it is merged into `links` (or
+  `contrary` if it limits the reason) and `no_direct_search` is not written. None surfaced: Hentschel et al. 2025 is the
+  closest and is partial, and the RP-146 red team screened 0 of 218 R4 works measuring such transfer.
+- Q (checklist review 2026-12-03): Do later review rounds change this feature's targets and limits? → A: No. FR-001,
+  FR-006, SC-002 and SC-003 describe RP-073 as implemented (note of at most 4 sentences as first written). Review rounds
+  3-5 (`lit/review-round3-C09.json`..`review-round5-C09.json`) and the RP-146 red-team merges (`merged_from:
+  "redteam-RP-146"`: Ryan 2014 as a link; Trisovic et al., Shabani et al., Berweck, Samuel and Mietchen as contrary)
+  later changed C09-R4 (3 counted links, 0 direct in `review-round5-C09.json`) and rewrote the note; those changes are
+  governed by their review files.
+- Q (checklist review 2026-12-03): How is OpenAlex used? → A: Only with the key file sent as a bearer header, never
+  printed or logged. On HTTP 429 no keyless or anonymous OpenAlex call is made; identity and queries use Crossref,
+  DataCite, the arXiv API or Europe PMC instead, and the 429 is logged in `lit/search-log-C09.jsonl`.
 
 ## User Scenarios & Testing *(mandatory)*
 

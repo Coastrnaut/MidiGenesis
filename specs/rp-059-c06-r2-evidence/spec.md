@@ -67,6 +67,48 @@ Resolved autonomously with documented defaults (no owner questions asked; brief 
 - Q: What if MusiChat or any candidate comes from this repository or its authors' own MidiGenesis work? → A: Excluded
   (repository work is not literature, worker brief); authorship and code links are checked during verification.
 
+### Checklist review 2026-12-03
+
+Recorded while closing the feature. These resolve wording gaps found by the requirements-quality checklist and align
+the spec with what this feature and later review rounds did; they do not change what was delivered.
+
+- Q (checklist review 2026-12-03): How is Snell et al. used here versus in C06-R3 (RP-060)? → A: Per reason, for
+  different findings. Here it is one `links` entry (`halves: "damage"`; `merged_from` lists scout-llm and scout-contra)
+  for the share of correct answers turned incorrect under repeated revision (Sec 6.1), with the scout-contra bearing
+  (preservation needed an external selector) in its `counterevidence`. In C06-R3 it is `contrary` for a different
+  finding: a fine-tuned reviser kept gaining over long revision chains. Review round 4 later judged it partial for R2
+  (fine-tuned reviser under a stated distribution shift).
+- Q (checklist review 2026-12-03): Which directness rule governs after review round 3? → A: The C04-C06 convention of
+  `lit/review-round3-C06.json` `method`: direct = the mechanism tested in LLM agents or applications, `music_domain`
+  judged separately. It replaces the first Clarification's umbrella reading for code studies (the minimal-edit and PDB
+  studies stay direct, not music); a scout label that differs is still kept in `scout_directness` (FR-006).
+- Q (checklist review 2026-12-03): How is SC-003 checked? → A: From recorded fields: a link counts as a direct music
+  link when its `directness` is "direct", the work is a music study (`music_domain` in the review file) and its review
+  verdict is "supports". This feature merged MusiChat and Ding 2026 as direct music links and so skipped the trail;
+  review round 3 judged both partial for R2, so the trail was reinstated (`no_direct_search`, citing the 6 Crossref
+  queries tagged "RP-059 no-direct" and the editing-related RP-058/RP-060 OpenAlex queries) and later updated for the
+  RP-143 music study (Fernandes et al. 2026).
+- Q (checklist review 2026-12-03): What does SC-001 count? → A: 6 distinct works from 7 scout records (Snell et al. is
+  filed by two scouts); each work is decided once for C06-R2.
+- Q (checklist review 2026-12-03): How is an ACM paper without an open-access copy handled? → A: Only a lawful open
+  copy is used: the ACM open-access version or an author-posted copy (Louie et al. was read from the authors' copy,
+  recorded in `verification.note` and `source_url`); if none exists the candidate is dropped with a screening row "no
+  OA full text", never fetched through a paywall.
+- Q (checklist review 2026-12-03): Which contrary work is "strongest"? → A: The verified work that, if true, defeats the
+  most of the reason, ranked direct above indirect, controlled above uncontrolled, music above other domains. Before
+  the red team the note conceded the oracle-location limit (Tyen et al.: LLMs locate their own mistakes poorly, so
+  confined edits help only with a correct location); after RP-143 it is Fernandes et al. 2026 (direct, music: prompted scoped
+  edits admitted 29.37%, about 21% passed), conceded in the note and `redteam_response`.
+- Q (checklist review 2026-12-03): What must the note cover? → A: Both halves (damage from unrestricted revision;
+  confined edits losing less) and the oracle-location limit, with the strongest contrary work answered or conceded.
+- Q (checklist review 2026-12-03): How is the 4-sentence limit counted, and what governs later rounds? → A: A sentence
+  ends in '.', '?' or '!' followed by a space or the end of the field; abbreviations and decimal points do not end
+  sentences. The limit binds the note as this feature first wrote it; later re-reviews (`lit/review-round3-C06.json` ..
+  `lit/review-round6-C06.json`) and the RP-143 red-team reconciliation are governed by their review files.
+- Q (checklist review 2026-12-03): Which order and access rules apply? → A: Phase B starts after the lead's "proceed";
+  RP-058..RP-061 edit `lit/C06.json` serially (plan Structure Decision, single writer). Lawful open access only; the
+  OpenAlex key is sent only as a bearer header and never printed, logged, written or put in a URL; on OpenAlex HTTP 429
+  no keyless call is made (Crossref, DataCite, arXiv API or Europe PMC instead, logged); PDFs in `docs/pdf/`.
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Scout candidates verified and merged (Priority: P1)

@@ -24,7 +24,8 @@ proposed wording. A follow-up task reruns the queries on OpenAlex after the budg
 **Project Type**: research / literature review (documentation-only)
 **Performance Goals**: n/a (polite sequential API use, ~1 request/s)
 **Constraints**: blind phase ordering; write-set limited to spec dir + 3 lit files + new PDFs; no git writes; no LLM or
-paid APIs; no Semantic Scholar; no arXiv API; key never logged; never add OpenAlex funds
+paid APIs; no Semantic Scholar; no arXiv API; key never logged; never add OpenAlex funds; downloaded PDFs are untrusted
+data (hashed and read as text only, Python via `python -I` from outside the download folder, never executed)
 **Scale/Scope**: 4 reasons, 36 queries x 2 sources (108 logged calls), ~1000 screened rows before dedup, ~8-14 verified works
 
 ## Constitution Check

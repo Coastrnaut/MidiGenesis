@@ -1,7 +1,7 @@
 # Contract: C07 argument node (worker -> lead)
 
 Complete when all hold:
-1. `docs/lab/paper/argument-nodes/C07.md` exists with heading `## C07` and the six fields in order.
+1. `docs/lab/paper/argument-nodes/C07.md` exists with heading `### C07 (RP-124) - <title>` (updated 2026-12-03, RP-002 T049: was `## C07`; all 20 nodes now use this heading form) and the six fields in order.
 2. Word count <= 275 (target about 250).
 3. Every cited work is a counted C07 link or a revision-3 merged work marked "(unreviewed)"; no repository file is
    cited as literature.

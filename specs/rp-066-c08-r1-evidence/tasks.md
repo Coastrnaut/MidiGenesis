@@ -51,7 +51,7 @@ MVP = US1 + US2 (verified merge). US3 follows in the same pass over C08-R1.
 
 ## Phase 7: Convergence
 
-- [ ] T011 Lead: independently re-review the revision-3 Polfreman et al. link in C08-R1 (identity, locator Sec. 2 p. 231 and p. 241, directness indirect) and rerun `tools/integrate.py` so `docs/lab/paper/claim-evidence-matrix.csv` reflects the verdict per FR-010 (partial)
+- [X] T011 Lead: independently re-review the revision-3 Polfreman et al. link in C08-R1 (identity, locator Sec. 2 p. 231 and p. 241, directness indirect) and rerun `tools/integrate.py` so `docs/lab/paper/claim-evidence-matrix.csv` reflects the verdict per FR-010 (partial) — done: lit/review-round3-C08.json (Polfreman et al. partial, indirect); claim-evidence-matrix.csv row shows independent-review-round3-C08 partial; ledger RP-066 done 28db304c
 
 ## Phase 8: Convergence
 

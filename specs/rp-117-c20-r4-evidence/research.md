@@ -31,3 +31,5 @@
 
 - Decision: `argument_note_revision` 3; baseline from the matrix (3 counted, 1 direct); the ledger's 2-verified
   baseline is reported to the lead as stale.
+
+- Design-file refresh (2026-12-03): plan.md Target Platform refreshed to match delivery: the research worktree C:/GIT/MidiGenesis/.claude/worktrees/research-paper (branch research/paper).

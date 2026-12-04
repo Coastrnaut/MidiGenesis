@@ -81,6 +81,23 @@ Resolved autonomously with documented defaults (no owner questions asked; parent
 - Q: C19.json has no `argument_note_revision` field; what value is set? → A: The field is created on C19-R1 with value 4
   (the note has had revisions 1-3: worker, round 2, lead review fix), and the new note is revision 4.
 
+### Checklist review 2026-12-03
+
+Added in the checklist pass before closing (no owner questions; the delivered files were read).
+
+- Q: Which files decide the success criteria? → A: `lit/C19.json` (the C19-R1 object), `lit/search-log-C19.jsonl`,
+  `lit/screening-C19.csv`, the reviewer files `lit/review-round*-C19.json` (a link is "counted" only when the lead's
+  independent re-review gives it verdict `supports`, as read by `tools/integrate.py`), the cached PDFs in `docs/pdf/` and
+  this feature's `verification.md` (the per-candidate audit table). No other source is needed.
+- Q: Later review rounds and the red team changed C19-R1 after this feature closed; are FR and SC re-judged against the
+  current file? → A: No. The FR/SC counts and the 4-sentence argument-note limit bind this feature's own output (the
+  revision-4 note and the merges recorded in `screening-C19.csv` rows starting "RP-110:"), as checked in
+  `review-round3-C19.json`. Later changes by review rounds 3-5 (`review-round3/4/5-C19.json`) and red team RP-156
+  (`redteam-C19.json`): relabels, moves between reasons, red-team contrary merges, the narrowed `revised_text` and
+  longer notes (current revision 6) are governed by those review files and by the RP-136 node word budget; the
+  reviewer's label always wins over this feature's label (FR-008). For C19-R1: Morreale et al. was merged by this feature and moved to C19-R2 `contrary` in review round 4 (answer type c), so it no longer counts for R1; Foscarin et al. was restated indirect and partial in round 3.
+- Q: OpenAlex returned HTTP 429 for every keyed search on 2026-12-03; does the FR-009 trail still hold? → A: Yes. The trail is 5 Crossref direct-link queries and 2 DataCite queries (7 searches over 2 sources, top 10 each; a sixth Crossref call was a published-twin lookup and is not counted), then the same query strings rerun on the arXiv API and Europe PMC (task T035, which closed T019 by substitution); every attempt, including the 429s, is a line in `search-log-C19.jsonl` tagged RP-110. Keyless OpenAlex is never used.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - C19-R1 reaches three verified links (Priority: P1)
@@ -153,7 +170,8 @@ concession.
 - **FR-001**: Every merged candidate MUST have its identity confirmed against OpenAlex and Crossref (or the arXiv
   record for preprints): title, authors, year and venue as resolved.
 - **FR-002**: Every merged candidate MUST have a lawful open-access full text cached under `docs/pdf` (legacy fallback
-  `out/paper-cache`) whose recomputed sha256 equals the recorded value.
+  `out/paper-cache`) whose recomputed sha256 equals the recorded value; the
+  entry's `source_url` records where the copy was fetched.
 - **FR-003**: Every merged candidate's locator MUST be read by this feature's worker; the finding is a paraphrase of at
   most 2 sentences with quotes under 15 words, and any numbers match the text.
 - **FR-004**: Merged entries MUST keep all scout fields and add `"revision": 3`, `"merged_from": "scout-eval"` and
@@ -166,12 +184,13 @@ concession.
 - **FR-008**: Directness MUST follow the C19 rule: direct = mechanism measured on music (audio or symbolic); the
   round-2 review labels of counted links are not changed; scout labels that conflict are relabelled and logged.
 - **FR-009**: If no counted or merged link is direct, C19-R1 MUST gain a one-line `no_direct_search` string, backed by
-  at least 6 new RP-110-tagged queries across 2 or more sources (OpenAlex and Crossref) in `search-log-C19.jsonl`.
+  at least 6 new RP-110-tagged queries across 2 or more sources (OpenAlex and Crossref; on an OpenAlex HTTP 429, Crossref, DataCite, the arXiv API or
+  Europe PMC, never keyless OpenAlex) in `search-log-C19.jsonl`.
 - **FR-010**: The C19-R1 `argument_note` MUST be 4 sentences or fewer, cite only counted or newly merged works, state
   how they jointly entail the reason, and concede the strongest counterevidence; `argument_note_revision` is created
   with value 4.
 - **FR-011**: Writes MUST be limited to the C19-R1 object of `lit/C19.json`, `lit/search-log-C19.jsonl` and
-  `lit/screening-C19.csv`; no git writes, no `.specify/feature.json`, no master artifacts (matrix, outline, ledger).
+  `lit/screening-C19.csv`, plus this feature directory (`verification.md`); no git writes, no `.specify/feature.json`, no master artifacts (matrix, outline, ledger).
 - **FR-012**: Merged entries MUST NOT be reported as counted; the feature ends "implemented, awaiting re-review" and
   reports "counted N + merged pending M".
 - **FR-013**: Foscarin et al. MUST stay as it is (partial, not counted, in links and contrary); the note may cite it
@@ -200,7 +219,7 @@ concession.
   at least 2 sources.
 - **SC-005**: The argument note has at most 4 sentences and concedes the after-the-fact-reconstruction and non-music
   limits.
-- **SC-006**: No file outside the three permitted lit files changes during implement.
+- **SC-006**: No file outside the three permitted lit files and this feature directory changes during implement.
 
 ## Assumptions
 
@@ -212,4 +231,4 @@ concession.
   (`music_domain: true`).
 - Implementation (Phase B) starts only after the lead's "proceed", because another agent is editing `lit/C19.json`.
 - Access limits from `lit/WORKER-BRIEF.md` and the RP brief apply (OpenAlex bearer key from file, arXiv PDF fetch at
-  least 3 s apart, open access only).
+  least 3 s apart, open access only); the OpenAlex key is sent only as a bearer header and is never printed, logged or stored; when keyed OpenAlex returns HTTP 429 the worker never falls back to keyless calls and uses Crossref, DataCite, the arXiv API or Europe PMC instead, logging the 429 in `search-log-C19.jsonl`; no Semantic Scholar, no paywall bypass, quotes under 15 words.

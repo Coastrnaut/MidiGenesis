@@ -71,6 +71,30 @@ Resolved autonomously with documented defaults (no owner questions asked):
   diagnostics), C13 supports C14 (a single composite is not a quality measure, so trade-offs are kept), and C13 with C19
   sets what may not be concluded (P5); each edge is checked against the other claim's text at implementation and
   dropped with a reason in `trace.md` if it does not hold.
+- Q (checklist review 2026-12-03): How is "about 250 words" counted? → A: the RP-002 rule: words of the six field
+  lines, bold labels included; heading, bullet markers and Check excluded; hard limit 275 (the lead's limit, recorded
+  in `trace.md`). Dated note 2026-12-03 (convergence T040): replaces "`wc -w` on the node file without its heading line
+  and its `Check:` line", which also counted bullet markers and the Open items (281); by the RP-002 rule the node is 275.
+- Q (checklist review 2026-12-03): When does each edge relation apply? → A: `qualifies` = C13 limits what the other
+  claim may conclude from metrics (its diagnoses, critique or checks rest on metrics); `supports` = C13 is a reason for
+  the other claim (C14: a single composite is not a quality measure, so trade-offs are kept); `jointly with` = both
+  claims together set a pillar's limit (C19 in P5). Each edge row in `trace.md` records the other claim's file and
+  field it was checked against and whether it was kept or dropped.
+- Q (checklist review 2026-12-03): What is a "statement" for SC-002? → A: Each sentence, or each semicolon-separated
+  clause, of the six fields; each has one row in `trace.md` naming its source type and id.
+- Q (checklist review 2026-12-03): Against which field is SC-004 checked? → A: The other claim's `revised_claim` in
+  `lit/CNN.json` and, where it exists, the Edges field of `argument-nodes/CNN.md`; an edge contradicting either is
+  dropped with a reason in `trace.md`.
+- Q (checklist review 2026-12-03): What if an evidence feature changes a reason's wording or count before the node is
+  written? → A: The node follows `lit/C13.json` and `claim-evidence-matrix.csv` as re-read at writing time, and
+  `trace.md` records the change against research.md (as delivered: "Change against research.md D3").
+- Q (checklist review 2026-12-03): Do later review rounds change these rules? → A: The rules above govern the node as
+  first written. Review rounds 3-5 (`lit/review-round3-C13.json`..`review-round5-C13.json`), the adversarial review
+  and the RP-150 red team later revised it under their review files: merged links that the re-review counted now
+  support warrant statements (FR-004 counts them once `counted = True`), the strongest counterargument is the red
+  team's (system-level ranking agreement, Lehmkuhl et al. 2025, Grotschla et al. 2025, MuQ-Eval) under the literature
+  red-team rule, and the edges were widened to the claims whose nodes depend on C13; the `Check:` line and `trace.md`
+  record each revision.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -123,8 +147,9 @@ holds, so the provisional P5 dependencies can be confirmed, revised or dropped.
   bearing experiments (X1-X7), edges.
 - **FR-002**: The final wording MUST be distilled from the revised claim in `lit/C13.json` without new content.
 - **FR-003**: The warrant MUST say why R1-R4 jointly entail the claim and pass the "why?" and "because" tests.
-- **FR-004**: Every cited source MUST be a counted link in `claim-evidence-matrix.csv`, a `counterarguments.md` entry
-  or an `experiments.md` result.
+- **FR-004**: Every cited source MUST be a counted link in `claim-evidence-matrix.csv`, a `counterarguments.md` entry,
+  an `experiments.md` result or (after RP-150) a `lit/redteam-C13.json` finding; a merged link not yet counted may be
+  named only as "pending re-review" where it changes a concession, never as warrant support.
 - **FR-005**: The strongest counterargument MUST be chosen by the umbrella rule (defeats most reasons if true; ties to
   the one with music evidence) and answered or conceded.
 - **FR-006**: The node MUST state which X results bear on C13 and which do not, with no claim of better music.

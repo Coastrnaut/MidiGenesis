@@ -18,11 +18,24 @@ Answers are documented defaults taken from the red-team brief (no owner stop).
 - Q: How many verified works must be included per reason? → A: At least 2 verified opposing or mixed works per reason when the screened corpus has them; a reason with fewer is reported as such, never padded with unverified works.
 - Q: Is a work that appears under two reasons screened twice? → A: Yes, once per reason (stance differs by reason); within one reason only the first occurrence is a row, later repeats are logged in the query's screened count but not duplicated.
 - Q: Which hits count toward "top 15" when a source returns non-scholarly records (paratext, errata)? → A: The first 15 records as returned; non-scholarly records are rows marked irrelevant/exclude with reason "not a study".
+- Q: (Checklist review) In what order are the "top 15" taken? → A: The source's default relevance ranking for the
+  query (OpenAlex `search=` relevance score; Crossref `query.bibliographic` score), first page, no re-sorting.
+- Q: (Checklist review) Does the verdict use the same stance basis as screening? → A: Yes for stance; the verdict and
+  `proposed_wording` are stated against the reason's current `revised_text` (the text the paper would print), and the
+  audit says when an opposing work only defeats the original wording.
+- Q: (Checklist review) Which preregistered queries carry the failure, null-result, replication, limitation, survey
+  and neutral facets? → A: Failure: R1-3, R1-5, R4-3; null result: R1-9, R2-1; replication/reproducibility: R3-2,
+  R3-5, R3-8 (no separate "replication" term was preregistered; reproducibility queries stand in for it, a
+  documented limitation of the search); limitation: R1-6, R4-7; survey: R1-6; neutral: the remaining queries.
 
 ## Blind inputs (the only C01 material read before Phase 2)
 
 - `docs/lab/paper/lit/C01.json`: fields `claim_text`, `revised_claim`, and for each reason `text` and `revised_text` only.
 - `docs/lab/paper/scope.md`.
+
+Forbidden until Phase 2 (after the blind opposing case is drafted, FR-005): every other field of `C01.json`
+(`links`, `contrary`, `argument_note`, `status`, review fields), the `review-*-C01*.json` files,
+`claim-evidence-matrix.csv`, `counterarguments.md` and `argument-nodes/C01.md`.
 
 Claim (original): "A structured planning and deterministic compilation pipeline can improve constraint adherence over
 direct note generation."
@@ -153,21 +166,29 @@ The owner sees per reason how many screened works support, oppose, are mixed or 
 ### Functional Requirements
 
 - **FR-001**: The negation and the preregistered queries (>=8 per reason) MUST be recorded in this spec before any
-  query runs.
+  query runs. Evidence of preregistration: every `query` string in the search log equals a query listed here
+  verbatim (no unlisted query), and the query section of this spec is unchanged since it was first written.
 - **FR-002**: Every search call MUST be logged as one JSON line `{ts, rp, reason, source, query, hits, screened}` in
   `docs/lab/paper/lit/search-log-redteam-C01.jsonl`.
 - **FR-003**: The top 15 hits of every query MUST be screened and recorded in
   `docs/lab/paper/lit/screening-redteam-C01.csv` with columns
-  `work_key,title,year,reason,stance,decision,exclusion_reason`.
+  `work_key,title,year,reason,stance,decision,exclusion_reason`. Works whose stance is `supports` keep their row
+  (they are counted in `base_rate`, never discarded), so the base rate is two-sided.
 - **FR-004**: Every included work MUST carry identity (OpenAlex plus Crossref or DataCite), a cached open-access PDF
   sha256, a locator read by the red team, method/sample/result with numbers, quote under 15 words, direct flag per
   the paper's convention and `music_domain`.
 - **FR-005**: Phase 2 MUST NOT start before the blind opposing case per reason is drafted.
 - **FR-006**: The audit MUST report per reason missed contrary works, cherry-picking, overstated links,
   directness disputes, base-rate comment, verdict, proposed wording and must-answer text, plus a claim verdict,
-  strongest counterargument and proposed claim wording.
+  strongest counterargument and proposed claim wording. Rebuttal strength (how well C01's current note answers the
+  opposing case) is expressed through the verdict and `must_answer`, not a separate field. Verdicts: `stands` = the
+  reason survives as worded; `narrow` = it holds only in the narrower scope given in `proposed_wording`; `concede` =
+  the opposing case holds and the reason is reframed around an explicit concession in `proposed_wording`; `drop` =
+  the reason should be removed (`proposed_wording` says what, if anything, replaces it). Every verdict carries
+  `proposed_wording` and `must_answer`.
 - **FR-007**: The red team MUST write only its spec directory, the three red-team lit files and new PDFs in
-  `docs/pdf/`; no git writes; the OpenAlex key only in the Authorization header.
+  `docs/pdf/`; no git writes; the OpenAlex key only in the Authorization header, never printed, logged or written
+  to any file.
 - **FR-008**: Opposing arguments MUST weigh representativeness: surveys, meta-analyses and replications weigh more than a single dramatic case, and a single case is never presented as a trend.
 - **FR-009**: Every finding MUST be phrased so that RP-118 (C01 argument feature) can answer it (rebut with evidence, narrow, concede or drop); each reason carries a `must_answer` text.
 
@@ -190,7 +211,9 @@ The owner sees per reason how many screened works support, oppose, are mixed or 
 ## Assumptions
 
 - Stance of a screened work is judged relative to the reason (supports = evidence for the reason, opposes =
-  evidence for the negation), from title/abstract at screening and from full text for included works.
+  evidence for the negation, mixed = reports results for both within the reason's scope, for example gains on some
+  attributes and losses on others, irrelevant = does not test the reason's mechanism), from title/abstract at
+  screening and from full text for included works.
 - Directness convention: R1, R2 (music output validity) and R4 count as direct only when measured on symbolic music
   or music generation; R2 format-restriction and R3 LLM-variance mechanisms count as direct when tested in LLM
   applications, per the paper's agent/tool convention.

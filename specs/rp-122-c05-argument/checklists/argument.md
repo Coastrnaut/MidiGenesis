@@ -12,41 +12,42 @@ Defaults used (autonomous): depth standard; audience the integration lead and th
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are all six node fields required, with the umbrella block format referenced? [Completeness, Spec §FR-001]
-- [ ] CHK002 Is the required content of the warrant (all four reasons, "because" form) specified? [Completeness, Spec §FR-002]
-- [ ] CHK003 Are the experiments that do not bear (X1-X3, X5-X7) required to be stated as not bearing? [Completeness, Spec §Clarifications]
-- [ ] CHK004 Is the handling of a later re-review rejection of a merged link (node reopened) specified? [Coverage, Spec §Edge Cases]
+- [x] CHK001 Are all six node fields required, with the umbrella block format referenced? [Completeness, Spec §FR-001] (Met: FR-001 and contracts/c05-node.md (umbrella argument-node contract))
+- [x] CHK002 Is the required content of the warrant (all four reasons, "because" form) specified? [Completeness, Spec §FR-002] (Met: FR-002: claim, because form over R1-R4)
+- [x] CHK003 Are the experiments that do not bear (X1-X3, X5-X7) required to be stated as not bearing? [Completeness, Spec §Clarifications] (Met: checklist-review Clarification: not-bearing experiments stated in research.md; the node lists only bearing ones)
+- [x] CHK004 Is the handling of a later re-review rejection of a merged link (node reopened) specified? [Coverage, Spec §Edge Cases] (Met: Edge Cases: node reopened on a re-review rejection)
 
 ## Requirement Clarity
 
-- [ ] CHK005 Is the defeat-count rule for the strongest counterargument defined, including the tie-break? [Clarity, Spec §FR-004]
-- [ ] CHK006 Is "no stronger than the revised claim" defined well enough to judge a condensed wording? [Ambiguity, Spec §FR-011]
-- [ ] CHK007 Is "(pending re-review)" marking defined for links merged in RP-054..RP-057? [Clarity, Spec §FR-010]
-- [ ] CHK008 Is "about 250 words" quantified with a hard limit and counting rule? [Measurability, Spec §SC-002]
+- [x] CHK005 Is the defeat-count rule for the strongest counterargument defined, including the tie-break? [Clarity, Spec §FR-004] (Met: FR-004 (amended for RP-142 objections): most reasons defeated, tie-break music evidence)
+- [x] CHK006 Is "no stronger than the revised claim" defined well enough to judge a condensed wording? [Ambiguity, Spec §FR-011] (Met: checklist-review Clarification defines no stronger: all revised_claim qualifiers kept, no added scope, at most 60 words)
+- [x] CHK007 Is "(pending re-review)" marking defined for links merged in RP-054..RP-057? [Clarity, Spec §FR-010] (Met: FR-010 and checklist-review Clarification: marker until a review round counts the link)
+- [x] CHK008 Is "about 250 words" quantified with a hard limit and counting rule? [Measurability, Spec §SC-002] (Met: FR-006 and SC-002 with checklist-review Clarification: wc -w on the six bullets, heading and Check line excluded, hard limit 275)
 
 ## Requirement Consistency
 
-- [ ] CHK009 Are the edge relations ("depends on") consistent with the provisional edges in argument-map.md (C05 → C07, C05 → C13)? [Consistency, Spec §FR-012]
-- [ ] CHK010 Is FR-007 (written only after RP-054..RP-057) consistent with the umbrella FR-004 (after evidence tasks are closed), given merged links stay unreviewed? [Conflict, Spec §FR-007]
-- [ ] CHK011 Is the X4 scope (no AI actor, single process, 24/80 semantic refusals) stated consistently with experiments.md? [Consistency, Spec §User Story 3]
+- [x] CHK009 Are the edge relations ("depends on") consistent with the provisional edges in argument-map.md (C05 → C07, C05 → C13)? [Consistency, Spec §FR-012] (Met: FR-012 and checklist-review Clarification: depends on C07 and C13 as planned, plus the argument-map.md edge-table relations)
+- [x] CHK010 Is FR-007 (written only after RP-054..RP-057) consistent with the umbrella FR-004 (after evidence tasks are closed), given merged links stay unreviewed? [Conflict, Spec §FR-007] (Met: checklist-review Clarification: implemented is this feature's reading of closed; later rounds reopen the node)
+- [x] CHK011 Is the X4 scope (no AI actor, single process, 24/80 semantic refusals) stated consistently with experiments.md? [Consistency, Spec §User Story 3] (Met: User Story 3 and Clarification 5 match experiments.md X4 (80/80, 24/80 by exit codes 5 and 7, no AI actor))
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK012 Is "every statement traceable" made checkable (trace table with source type and id)? [Measurability, Spec §SC-003]
-- [ ] CHK013 Is the "no better-music claim" criterion objectively checkable? [Measurability, Spec §SC-005]
+- [x] CHK012 Is "every statement traceable" made checkable (trace table with source type and id)? [Measurability, Spec §SC-003] (Met: checklist-review Clarification: per-sentence trace to named source keys, recorded in node_review)
+- [x] CHK013 Is the "no better-music claim" criterion objectively checkable? [Measurability, Spec §SC-005] (Met: SC-005, contract item 5 and checklist-review Clarification on the read check)
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK014 Is the case "no experiment tests the core claim" (RQ05 blocked) addressed explicitly? [Coverage, Spec §Edge Cases]
-- [ ] CHK015 Is circular support with C07 addressed? [Edge Case, Spec §Edge Cases]
+- [x] CHK014 Is the case "no experiment tests the core claim" (RQ05 blocked) addressed explicitly? [Coverage, Spec §Edge Cases] (Met: Edge Cases: RQ05 blocked stated; X4 not cited as diagnosis evidence)
+- [x] CHK015 Is circular support with C07 addressed? [Edge Case, Spec §Edge Cases] (Met: Edge Cases: one direction labelled depends on (C05 depends on C07))
 
 ## Dependencies and Assumptions
 
-- [ ] CHK016 Are the lead-owned steps (adversarial check, merge into argument-map.md, manuscript alignment) excluded from this feature's scope? [Assumption, Spec §FR-008]
-- [ ] CHK017 Is the dependency on counterarguments.md being regenerated after Phase B merges acknowledged? [Dependency, Gap]
+- [x] CHK016 Are the lead-owned steps (adversarial check, merge into argument-map.md, manuscript alignment) excluded from this feature's scope? [Assumption, Spec §FR-008] (Met: FR-008 and Assumptions: adversarial check, argument-map.md merge and manuscript are the lead's)
+- [x] CHK017 Is the dependency on counterarguments.md being regenerated after Phase B merges acknowledged? [Dependency, Gap] (Met: checklist-review Clarification: counterarguments.md is regenerated by the lead's integrate.py; the node reads it after regeneration)
 
 ## Notes
 
+- Reviewed 2026-12-03 (checklist pass): all items met; spec/plan fixes noted inline (Clarifications marked "checklist review 2026-12-03").
 - Mark items `[x]` only after review confirms the requirement-quality criterion is satisfied
 - Leave items unchecked when they still require clarification, correction, or reviewer evaluation
 - `/speckit-implement` reads checklist checkbox state as a gate and must not modify markers

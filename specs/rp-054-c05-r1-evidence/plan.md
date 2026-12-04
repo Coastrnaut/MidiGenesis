@@ -36,6 +36,10 @@ umbrella contract `specs/rp-001-evidence-round2/contracts/reason-evidence.md`; `
 **Constraints**: open access only, quotes under 15 words, no personal data, no provider spend; implement waits for the
 lead's "proceed" (another agent edits `lit/C05.json` first)
 
+**OpenAlex unavailability** (checklist review 2026-12-03): the key is sent only as a bearer header; on HTTP 429 no
+keyless or anonymous OpenAlex call is made; identity falls back to Crossref, DataCite, arXiv or Europe PMC and the
+429 is logged in `lit/search-log-C05.jsonl` (spec Clarifications).
+
 **Scale/Scope**: 1 reason, 3 candidates, 1 argument note
 
 ## Constitution Check

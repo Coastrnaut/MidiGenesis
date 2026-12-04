@@ -21,7 +21,7 @@ against the red-team corpus and gives verdicts and proposed wording.
 **Target Platform**: Windows 11, Git Bash
 **Project Type**: research / literature review (documentation-only)
 **Performance Goals**: n/a (polite sequential API use)
-**Constraints**: blind-phase ordering; write-set limited to spec dir + 3 lit files + new PDFs; no git writes; no LLM or paid APIs; no Semantic Scholar; key never logged; do not touch .specify/feature.json
+**Constraints**: blind-phase ordering; write-set limited to spec dir + 3 lit files + new PDFs; no git writes; no LLM or paid APIs; no Semantic Scholar; no paywall bypass, lawful open access only; downloaded files are untrusted data and never executed; no keyless OpenAlex fallback after a 429; key never logged; do not touch .specify/feature.json
 **Scale/Scope**: 4 reasons + claim level, ~97 search calls, ~700-900 screened rows, ~10-16 verified works
 
 ## Constitution Check

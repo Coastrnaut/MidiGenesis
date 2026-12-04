@@ -115,3 +115,7 @@ MVP = US1 (verified CSyMR merge). Then US2 (contrary + note). US3 only on CSyMR 
 - [X] T041 Replace the ClashEval mixed-metric figure (GPT-4o 0.61 beside Claude Opus 0.16/15.7%) with the same Table 2 statistic (Claude Opus 0.31 to GPT-3.5 0.63) in the R1 argument_note, the ClashEval contrary bearing and RT1-02, with wording_log entries, per review-round5-C05 fixes_needed 2 (contradicts)
 - [X] T042 Correct the ABC-Eval contrary finding (two models below 90: 65.00 and 82.17) and the GSM-IC finding and bearing (micro 29-93%, 54-93% without zero-shot CoT), with wording_log entries, per review-round5-C05 fixes_needed 6 (partial)
 - [X] T043 Record review-round5-C05 contrary_reviews outcomes in the R1 contrary review_status fields and answer fixes 2 and 6 in the claim-level review_response with answer_type, per review-round5-C05 contrary_reviews (partial)
+
+## Phase 11: Convergence
+
+- [X] T044 Replace "up to about 60%" with "between about 31% and 63%" (Table 2 context-when-prior-correct: Claude Opus 0.313 to GPT-3.5 0.626) in the C05-R1 argument_note and the ClashEval contrary finding and bearing of docs/lab/paper/lit/C05.json, with wording_log entries, per review-round6-C05 fixes_needed 6 and FR-002/FR-006 (contradicts)

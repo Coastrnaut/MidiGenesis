@@ -12,38 +12,39 @@ Depth: standard. Audience: the lead (reviewer) before Phase B. Defaults chosen a
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are identity, cached-PDF hash and own-read locator required for both candidates, including contrary items? [Completeness, Spec §FR-002]
-- [ ] CHK002 Is the identity source specified for a work without a DOI (Rebello et al.)? [Completeness, Spec §Clarifications]
-- [ ] CHK003 Is the content of the one-line `no_direct_search` string (queries, sources, result, date) specified? [Completeness, Spec §FR-007, Data model]
-- [ ] CHK004 Is a `bearing` required for every item merged into `contrary`? [Completeness, Spec §FR-011, Contract item 6]
-- [ ] CHK005 Is the screening-row content for both merged and dropped candidates specified? [Completeness, Spec §FR-005]
+- [x] CHK001 Are identity, cached-PDF hash and own-read locator required for both candidates, including contrary items? [Completeness, Spec §FR-002] (Met: FR-002 requires identity, docs/pdf sha256 and own-read locator for each candidate; FR-011 sends both to contrary, so contrary items are covered)
+- [x] CHK002 Is the identity source specified for a work without a DOI (Rebello et al.)? [Completeness, Spec §Clarifications] (Met: Clarification: Rebello identified via OpenAlex title search plus the USENIX ATC 2020 proceedings page; FR-002 lists the USENIX page)
+- [x] CHK003 Is the content of the one-line `no_direct_search` string (queries, sources, result, date) specified? [Completeness, Spec §FR-007, Data model] (Met: data-model.md no_direct_search row (queries, sources, result, date) and FR-007; delivered string in lit/C09.json C09-R1)
+- [x] CHK004 Is a `bearing` required for every item merged into `contrary`? [Completeness, Spec §FR-011, Contract item 6] (Met: FR-011 and contracts/merge-record.md item 6; delivered Mohan and Rebello entries carry bearing)
+- [x] CHK005 Is the screening-row content for both merged and dropped candidates specified? [Completeness, Spec §FR-005] (Met: FR-005 plus Key Entities: screening record (work key, title, year, stage, decision, reason, claim_reason) for merged and dropped candidates)
 
 ## Requirement Clarity
 
-- [ ] CHK006 Is the reason for placing Mohan et al. in `contrary` rather than `links` stated in terms of the "why" test? [Clarity, Spec §Clarifications]
-- [ ] CHK007 Are the two round-2 corrections (NTFS durability violation; WAL error without a power fault) worded precisely enough to check in the note? [Clarity, Spec §FR-006]
-- [ ] CHK008 Is "strongest counterevidence" pinned to a named work (Zheng et al.)? [Clarity, Spec §FR-011]
-- [ ] CHK009 Is the sentence-count rule for the note (at most 4) objectively countable? [Measurability, Spec §SC-003]
+- [x] CHK006 Is the reason for placing Mohan et al. in `contrary` rather than `links` stated in terms of the "why" test? [Clarity, Spec §Clarifications] (Met: Clarification 1: CrashMonkey fails the why test as support, so it goes to contrary)
+- [x] CHK007 Are the two round-2 corrections (NTFS durability violation; WAL error without a power fault) worded precisely enough to check in the note? [Clarity, Spec §FR-006] (Met: FR-006 names both corrections (NTFS durability violation of a commercial database; WAL atomicity error without a power fault))
+- [x] CHK008 Is "strongest counterevidence" pinned to a named work (Zheng et al.)? [Clarity, Spec §FR-011] (Met: FR-011 and Clarification 5 name Zheng et al. strongest, Rebello et al. second)
+- [x] CHK009 Is the sentence-count rule for the note (at most 4) objectively countable? [Measurability, Spec §SC-003] (Met: SC-003 plus checklist-review Clarification defining sentence ends and abbreviation handling)
 
 ## Requirement Consistency
 
-- [ ] CHK010 Is SC-002 (link count unchanged at 3) consistent with FR-001 and with both candidates going to `contrary`? [Consistency, Spec §SC-002, §FR-011]
-- [ ] CHK011 Are the PDF cache location rules consistent between spec Assumptions, plan and research D1 (`docs/pdf/`, `out/paper-cache` fallback)? [Consistency]
-- [ ] CHK012 Is the directness authority (round-2 review files over worker/scout fields) applied consistently? [Consistency, Spec §Assumptions]
+- [x] CHK010 Is SC-002 (link count unchanged at 3) consistent with FR-001 and with both candidates going to `contrary`? [Consistency, Spec §SC-002, §FR-011] (Met: SC-002 and FR-001 agree (3 links, candidates add to contrary); later Pillai relabel covered by checklist-review Clarification on review rounds)
+- [x] CHK011 Are the PDF cache location rules consistent between spec Assumptions, plan and research D1 (`docs/pdf/`, `out/paper-cache` fallback)? [Consistency] (Met: Assumptions (docs/pdf, out/paper-cache legacy), plan Technical Context (docs/pdf) and research D1 (fallback out/paper-cache) agree)
+- [x] CHK012 Is the directness authority (round-2 review files over worker/scout fields) applied consistently? [Consistency, Spec §Assumptions] (Met: Assumptions plus checklist-review Clarification: latest review round supersedes round-2 files and worker or scout fields)
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK013 Is the behaviour defined when the cached PDF hash differs from the scout value? [Edge Case, Spec §Edge Cases]
-- [ ] CHK014 Is the preprint/published duplicate rule defined for Mohan et al. (arXiv vs OSDI)? [Edge Case, Spec §FR-004]
-- [ ] CHK015 Is the behaviour defined when a no-direct query surfaces a music-domain crash-recovery study? [Coverage, Gap]
-- [ ] CHK016 Is the behaviour defined if the other agent has changed C09-R1 before Phase B? [Coverage, Spec §Edge Cases]
+- [x] CHK013 Is the behaviour defined when the cached PDF hash differs from the scout value? [Edge Case, Spec §Edge Cases] (Met: Edge Cases: hash mismatch -> out/paper-cache, one lawful re-fetch, else drop and log)
+- [x] CHK014 Is the preprint/published duplicate rule defined for Mohan et al. (arXiv vs OSDI)? [Edge Case, Spec §FR-004] (Met: FR-004, Clarification 2 and Edge Cases: one study, both IDs, arXiv copy read)
+- [x] CHK015 Is the behaviour defined when a no-direct query surfaces a music-domain crash-recovery study? [Coverage, Gap] (Met: checklist-review Clarification: screened, verified, merged as link or contrary, no_direct_search then not written; none surfaced)
+- [x] CHK016 Is the behaviour defined if the other agent has changed C09-R1 before Phase B? [Coverage, Spec §Edge Cases] (Met: Edge Cases (wait for proceed) plus checklist-review Clarification: re-read live C09-R1 at Phase B start and merge against it)
 
 ## Dependencies and Constraints
 
-- [ ] CHK017 Is the write scope (three C09 lit files plus feature directory) stated with no exceptions? [Constraint, Spec §FR-008]
-- [ ] CHK018 Is the serial writer order RP-070 → RP-073 for `lit/C09.json` documented? [Dependency, Plan §Structure Decision]
-- [ ] CHK019 Is "merged items remain unreviewed" tied to an explicit end status? [Clarity, Spec §FR-010]
+- [x] CHK017 Is the write scope (three C09 lit files plus feature directory) stated with no exceptions? [Constraint, Spec §FR-008] (Met: FR-008: three C09 lit files and this feature directory only, no git writes)
+- [x] CHK018 Is the serial writer order RP-070 → RP-073 for `lit/C09.json` documented? [Dependency, Plan §Structure Decision] (Met: plan Structure Decision (RP-071..RP-073 follow serially, single writer) and Constraints)
+- [x] CHK019 Is "merged items remain unreviewed" tied to an explicit end status? [Clarity, Spec §FR-010] (Met: FR-010: feature ends implemented, awaiting re-review)
 
 ## Notes
 
 - `/speckit-implement` reads checklist state but does not modify markers.
+- Reviewed 2026-12-03 (checklist pass): all items met; spec/plan fixes noted inline.

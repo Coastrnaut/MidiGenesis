@@ -47,6 +47,44 @@ Resolved autonomously with documented defaults (no owner questions asked).
 - Q: Where are PDFs cached? → A: In the gitignored `docs/pdf/` (lead's brief supersedes the ledger's
   `out/paper-cache`), sha256 recomputed.
 
+### Checklist review 2026-12-03
+
+Recorded while closing the feature. These resolve wording gaps found by the requirements-quality checklist and align
+the spec with what later review rounds did; they do not change what this feature delivered.
+
+- Q (checklist review 2026-12-03): How is a search hit classified? → A: Direct = a study that tests whether a music,
+  DAW or score-editing system (or LLM music generation) leaves no partial edit after a crash or mid-commit failure;
+  indirect = a general application or file-system crash-consistency study that adds something Pillai et al. do not;
+  out of scope = documentation, forum or marketing text, or general work redundant with Pillai et al. (screened out).
+  "Music-domain" is a property of the system tested, not of the venue.
+- Q (checklist review 2026-12-03): How is SC-003 counted? → A: Lines of `lit/search-log-C07.jsonl` whose `notes`
+  start with "C07-R2" and whose `source` is a search source (openalex, crossref, websearch); identity lookups and
+  `file` checks do not count. The distinct sources are counted from the `source` field.
+- Q (checklist review 2026-12-03): What did later rounds change for C07-R2? → A: The RP-144 reconcile conceded R2 to
+  a design property, moved Pillai et al. to `contrary`, merged red-team storage studies (Rebello et al., Ramos et al.)
+  and absorbed the former R4 with Bernstein et al. and Kung and Robinson as links; review rounds 4-5 confirmed the
+  counts (5 counted, 1 direct: SeraEdit). The C09 non-independence clause and the `no_direct_search` record written by
+  this feature stay in the reason.
+- Q (checklist review 2026-12-03): How is the 4-sentence limit counted, and what governs later rounds? → A: A
+  sentence is a text unit ending in '.', '?' or '!' followed by a space or the end of the field; abbreviations (et al.,
+  Sec., e.g.) and decimal points do not end sentences. The limit binds the note as this feature first wrote it (end
+  state "implemented, awaiting re-review"; umbrella `specs/rp-001-evidence-round2` owner-delegated decision). Later
+  independent re-reviews (`lit/review-round3-C07.json`, `lit/review-round4-C07.json`, `lit/review-round5-C07.json`)
+  and the red-team reconciliation (RP-144, `lit/redteam-C07.json`, the reason's `redteam_response`) rewrote the note
+  with the concessions they required; those edits are governed by the review files, not by this feature's success
+  criteria.
+- Q (checklist review 2026-12-03): Where is "counted" read, and how is "unreviewed" observable? → A: Counted status
+  and direct counts are read from `claim-evidence-matrix.csv` (built by the lead's `tools/integrate.py` from the
+  review files); reviewer verdicts in `lit/review-*.json` win over the JSON labels (a link labelled `direct` with
+  verdict `partial` is not counted). A merged item is unreviewed while it carries `revision: 3` and `merged_from` and no
+  later review file lists its work key; the feature itself ends "implemented, awaiting re-review".
+- Q (checklist review 2026-12-03): Which access and privacy rules apply? → A: Lawful open access only (no paywall
+  bypass); the OpenAlex key is read from file at call time and sent only as a bearer header, never printed, logged,
+  written or put in a URL; if OpenAlex returns HTTP 429, no keyless or anonymous OpenAlex call is made: Crossref,
+  DataCite, the arXiv API or Europe PMC are used instead and the 429 is logged in the search log (as happened during the
+  RP-065 reconcile: "OpenAlex budget exhausted"); quotes under 15 words; no git writes and no `.specify/feature.json`
+  edits (the lead commits).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The atomicity reason survives a hostile "why?" (Priority: P1)

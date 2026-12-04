@@ -73,7 +73,8 @@ Resolved autonomously with documented defaults (no owner questions asked; parent
 - Q: What format does the node file use? → A: The format of the existing nodes (`argument-nodes/C01.md` ..
   `C07.md`): a `### C19 (RP-136) - <short title>` heading, six bold-labelled bullet fields in parent order (Claim
   (final), Warrant, Qualifiers, Strongest counterargument with Response, Experiments, Edges) and a final
-  "**Check:** pending adversarial check (lead)" line; heading and check line are outside the word count; the six
+  "**Check:** pending adversarial check (lead)" line (dated note 2026-12-03, convergence: now the recorded form
+  "- **Check:** review-round5-C19 — pass; closed (adversarial-review.md, Round 2 (node checks))"); heading and check line are outside the word count; the six
   fields total at most 275 words.
 - Q: May the node cite links merged in RP-110..RP-113 but not yet re-reviewed? → A: Only marked "provisional (awaiting
   re-review)" and never as the sole support of a sentence; the warrant rests on counted links.
@@ -83,6 +84,28 @@ Resolved autonomously with documented defaults (no owner questions asked; parent
   (re-read then); links merged by RP-110..RP-113 are "merged pending" and handled by FR-010.
 - Q: R1 has no direct link; how does the node handle it? → A: It states in the qualifiers that all counted provenance
   evidence is non-music (scientific workflows) and that the music-score diff is not provenance.
+
+### Checklist review 2026-12-03
+
+Added in the checklist pass before closing (no owner questions; the delivered node, `trace.md` and
+`lit/review-round3/4/5-C19.json` were read).
+
+- Q: Red team RP-156 later replaced the register's lead C19 entry; is "false assurance" still the strongest
+  counterargument? → A: No. The first Clarification above is superseded: `counterarguments.md` now leads C19 with the
+  RP-156 objection (material imported by the planning language model is invisible to provenance, not recovered by
+  attribution and checked by similarity only against user-chosen references), which would defeat R1, R2 and R3 if
+  true and subsumes the false-assurance entry. FR-005 picks it by the defeats-the-most-reasons rule, and the node
+  concedes it.
+- Q: The lead's Phase B decision 3 marks two edges "proposed"; does that meet FR-013? → A: Yes. "Proposed" is the
+  lead's wording for "flagged for the lead" (recorded in `trace.md`, "Edge status wording"); "confirmed" and
+  "proposed"/"flagged for the lead" are the two statuses.
+- Q: The node is at the 275-word limit; where do edge justifications and code facts go? → A: The node names each edge's
+  relation and status; the one-clause justification of each edge may sit in `trace.md` (rows 21-24) when the word limit
+  binds. Facts about the MidiGenesis code (for example that no shipped GUI, CLI or MCP path runs the screen, or the 35%
+  6-gram flag) trace to a `file:line` locator recorded in `trace.md` or in `lit/C19.json`, and are worded as system
+  facts, never as literature.
+- Q: How is the word count taken? → A: With the `specs/rp-136-c19-argument/quickstart.md` command: the six field
+  bodies only, heading and Check line excluded; at most 275 (about 250 is the target).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -140,20 +163,24 @@ one-clause justification; no edge is circular as justification.
   rebuttal or concession; bearing experiments; edges.
 - **FR-003**: The warrant MUST be in "C19, because ..." form and explain why R1-R4 jointly entail the claim.
 - **FR-004**: Every factual statement MUST trace to a counted link in `claim-evidence-matrix.csv`, an entry in
-  `counterarguments.md` or an X1-X7 result (or the preregistration's deferred-arm record); repository tests MUST NOT
-  be presented as literature.
-- **FR-005**: The strongest counterargument MUST be the register entry that would defeat the most reasons if true.
+  `counterarguments.md` (including the RP-156 red-team entry), an X1-X7 result, the preregistration's deferred-arm
+  record, or a MidiGenesis code fact with a `file:line` locator; the trace row is in `trace.md`; repository tests and
+  code facts MUST NOT be presented as literature.
+- **FR-005**: The strongest counterargument MUST be the `counterarguments.md` C19 entry (register or red-team RP-156)
+  that would defeat the most reasons if true; on a tie, the one the red team marked `must_answer`.
 - **FR-006**: Bearing experiments MUST be cited with their actual results, including that no X experiment measures
   screening error (RQ19 deferred), and MUST NOT be read as originality, quality or legal evidence.
 - **FR-007**: The block MUST be about 250 words or fewer (at most 275).
 - **FR-008**: The node MUST NOT be written before RP-110..RP-113 are implemented (Phase B order).
-- **FR-009**: No git writes, no product code, no MG IDs, no provider spend.
+- **FR-009**: No git writes, no product code, no MG IDs, no provider spend; no edits to the manuscript, the ledger,
+  `lit/` files, other nodes or `.specify/feature.json`.
 - **FR-010**: Links merged but not yet re-reviewed MAY appear only marked "provisional" and never as the sole support
   of a statement.
 - **FR-011**: The node file MUST use the existing node style: a `### C19 (RP-136) - <short title>` heading, six
   bold-labelled fields in parent order and a "**Check:**" line, heading and check line excluded from the word count.
 - **FR-012**: The node MUST state that no legal judgement, originality proof or aesthetic judgement is claimed.
-- **FR-013**: Each edge MUST be marked "confirmed" or "flagged for the lead".
+- **FR-013**: Each edge MUST be marked "confirmed" or "flagged for the lead" (the lead's wording "proposed" counts as
+  flagged).
 - **FR-014**: The statement trace MUST be kept in `specs/rp-136-c19-argument/trace.md`.
 
 ### Key Entities
@@ -170,7 +197,8 @@ one-clause justification; no edge is circular as justification.
 - **SC-002**: 0 untraced factual statements, checked by tracing every sentence.
 - **SC-003**: The six fields total at most 275 words.
 - **SC-004**: The experiments field states explicitly that no X experiment measures screening error.
-- **SC-005**: Every edge names a relation and a justification; 0 circular justifications.
+- **SC-005**: Every edge names a relation and a status in the node and has a justification in the node or in
+  `trace.md`; 0 circular justifications.
 
 ## Assumptions
 
