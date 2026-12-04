@@ -363,3 +363,7 @@ Test  #486: test_midi_recording ................................   Passed    2.8
 Test #1144: workspace.round5_cli_journey .......................   Passed    4.20 sec
 99% tests passed, 3 tests failed out of 360
 # Failures unrelated to this change: test_keyboard_action_map (referenceTableMatchesLiveMap/studio2TableMatchesLiveMap: keyboard.md lacks actionRegisterPlanner, a docs table at the base revision), governance.quality_gate/_negative (600 s subprocess timeouts under host build load; rerun below)
+# rerun after the host load dropped:
+1/2 Test #887: governance.quality_gate ............   Passed   27.40 sec
+2/2 Test #888: governance.quality_gate_negative ...   Passed   91.33 sec
+100% tests passed out of 2

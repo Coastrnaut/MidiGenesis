@@ -606,6 +606,12 @@ target_link_libraries(smf_overlap_report_check PRIVATE mg_core)
 mg_apply_flags(smf_overlap_report_check)
 add_test(NAME core.smf_overlap_report COMMAND mg_core_tests smf_overlap_report_check)
 set_tests_properties(core.smf_overlap_report PROPERTIES PASS_REGULAR_EXPRESSION "smf_overlap_report_check: OK")
+# Research mismatch item 10 (C08): MGL MODULATE writes song key changes; notes unchanged (every preset).
+mg_test_program(mg_core_tests mgl_modulate_key_check core_standalone/mgl_modulate_key_check.cpp)
+target_link_libraries(mgl_modulate_key_check PRIVATE mg_core)
+mg_apply_flags(mgl_modulate_key_check)
+add_test(NAME core.mgl_modulate_key COMMAND mg_core_tests mgl_modulate_key_check "${MG_FIXTURE_DIR}")
+set_tests_properties(core.mgl_modulate_key PROPERTIES PASS_REGULAR_EXPRESSION "mgl_modulate_key_check: OK")
 add_test(NAME cli.midi_export COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_FILE:midigenesis>" "-DWORK=${MG_PROD_WORK}"
          "-DLANES=${MG_PROD_FIX}/lanes_expression.json" "-DMAP=${MG_PROD_FIX}/artmap_valid.json"
          -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/midi_export_test.cmake")

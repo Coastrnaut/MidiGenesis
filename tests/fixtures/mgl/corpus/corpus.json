@@ -122,7 +122,9 @@
       "family": "technique: modulation",
       "purpose": "The same progression restated a fifth higher via MODULATE.",
       "seed": 1,
-      "midi_sha256": "e8213c0892a45cbc3c6d35af580596643ebfe401e064df1493817e075bebc976"
+      "midi_sha256": "4e45b0964f0d4220ddebd0b14d2781ca1634b343871f120547b98c4b248eed87",
+      "previous_midi_sha256": "e8213c0892a45cbc3c6d35af580596643ebfe401e064df1493817e075bebc976",
+      "pin_change": "MG-152 research mismatch item 10: MODULATE A_MAJOR AT BAR 5 now writes a song key change (key signature meta at score bar 4); notes unchanged (core.mgl_modulate_key pins the previous bytes without the key change)"
     },
     {
       "file": "exercises/ex05_triplets.mgl",

@@ -120,7 +120,10 @@ The default harmony name is `main`. Bars are separated by `|`; several chords in
 - `VOICING` is recorded; validation warns `mgl.compile.no_effect` because engines voice the chords.
 - `CADENCE` (repeatable) is checked against the chords at the given bar (default: the last bar) but does not change
   notes; validation warns `mgl.compile.no_effect`.
-- `MODULATE` (repeatable) changes the key from the given bar on, so later roman numerals resolve in the new key.
+- `MODULATE` (repeatable) changes the key from the given bar on, so later roman numerals resolve in the new key. The
+  compiler also writes a song key change (MIDI key signature, MusicXML key, project key map) at the score bar where the
+  key in force changes, including the return to the plan key when a progression cycles; a change at the first bar sets
+  the song key. The notes do not depend on these key changes.
 - `LOCK BAR n` or `LOCK BARS a..b` (repeatable) protects harmony bars from changes by tools and agents.
 
 ```mgl

@@ -146,17 +146,41 @@ void reportUnrealized(const Document& doc, std::vector<Diagnostic>& ds) {
     }
     // MG-637: ENERGY ... TO, VARIATION and DEVELOPMENT are realized; VOICING and CADENCE (and the cases where a realized
     // directive cannot act) are warnings from directiveNoEffectDiagnostics.
-    for (std::size_t i = 0; i < doc.harmonies.size(); ++i) {
-        const HarmonyStmt& h = doc.harmonies[i];
-        if (!h.modulations.empty())
-            note(ds, code, "harmony " + h.name + ": modulations resolve the chords but write no score key changes", idx("harmonies", i) + "/modulations", h.loc);
-    }
+    // MODULATE is realized (chord spelling and score key changes, research mismatch item 10): no note.
     for (std::size_t i = 0; i < doc.phrases.size(); ++i)
         if (std::none_of(doc.tracks.begin(), doc.tracks.end(), [&](const TrackStmt& t) {  // MG-164; MG-617: or an IN block plays it
                 return (!t.engine && t.theme && *t.theme == doc.phrases[i].name) ||
                        std::any_of(t.overrides.begin(), t.overrides.end(), [&](const SectionOverride& o) { return !o.engine && o.theme && *o.theme == doc.phrases[i].name; });
             }))
         note(ds, code, "phrase " + doc.phrases[i].name + " is not placed on any track", idx("phrases", i), doc.phrases[i].loc);
+}
+
+// Research mismatch item 10 (C08): the song key map from the realized harmony. Walking the chord spans in time order,
+// a key change is written at the score bar of each span whose key in force (latest MODULATE of its harmony, else the
+// plan KEY; a span without a key counts as the song key) differs from the key in force before it, so a progression that
+// cycles returns to the plan key at its restart. A change at score bar 0 sets the song key itself. Keys the theory
+// library cannot read are skipped (realizeHarmony has reported them). Notes are never touched.
+void applyKeyMap(Composition& c, const HarmonyRealization& harm, const MusicalTimeline& tl) {
+    const KeySignature songKey = c.key;
+    KeySignature inForce = songKey;
+    for (const auto& sp : harm.spans) {
+        KeySignature k = songKey;
+        if (!sp.key.tonic.empty()) {
+            auto pc = theory::pitchClassFromName(sp.key.tonic);
+            if (!pc.ok() || !theory::findScale(sp.key.mode).ok()) continue;
+            k = KeySignature{pc.value(), sp.key.mode};
+        }
+        if (k == inForce) continue;
+        inForce = k;
+        const int bar = tl.scoreBar(sp.bar);
+        if (bar <= 0 && c.keyChanges.empty()) {
+            c.key = k;
+            continue;
+        }
+        if (!c.keyChanges.empty() && c.keyChanges.back().bar == bar) c.keyChanges.pop_back();  // two keys in one bar: last wins
+        const KeySignature& before = c.keyChanges.empty() ? c.key : c.keyChanges.back().key;
+        if (k != before) c.keyChanges.push_back(KeyChange{bar, k});
+    }
 }
 
 // MG-617: AST path (below the track) of the THEME a section plays: "/overrides/k/theme" when the section's IN block sets
@@ -567,6 +591,9 @@ CompileResult compileImpl(const Document& doc, const CompileOptions& options) {
               "shorten the plan or use fewer patches");
         return fail();
     }
+
+    // 7b. song key map from MODULATE (after generation, so the notes never depend on it)
+    applyKeyMap(c, harm, tl);
 
     // 8. score validation and provenance
     const auto vd = validateComposition(c);

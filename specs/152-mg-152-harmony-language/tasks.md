@@ -59,3 +59,16 @@ MVP = US1 + US2 (resolvable progressions with exact lock boundaries); US3 delive
 ## Phase 8: Convergence
 
 - [X] T019 Record the measured 1024-bar realization time against the plan's 50 ms Debug target in .autonomy/evidence/MG-152/performance.log and justify the lenient 2000 ms test threshold (shared-machine jitter) per plan: Performance Goals (partial)
+
+## Follow-up 2026-12-03: research mismatch item 10 (C08), MODULATE writes song key changes
+
+- [x] T020 The MGL compiler turns the realized key in force into the song key map: a `Composition::keyChanges` entry at
+  the score bar of each chord span whose key differs from the one before (the return to the plan KEY when a
+  progression cycles included; a change at score bar 0 sets the song key). It runs after generation, so notes never
+  depend on it; MIDI key signature meta, MusicXML `<key>` and the project key map follow from `keyChanges`. The
+  `mgl.compile.unrealized` note for modulations is gone. Plans without MODULATE are byte-identical; the one moved pin
+  is corpus exercise ex04_modulation (previous hash and reason kept in corpus.json; the previous bytes are reproduced
+  without the key change by core.mgl_modulate_key). Tests: test_mgl_compiler (modulateWritesScoreKeyChanges,
+  unrealizedHarmonyIntents), core.mgl_modulate_key, test_mgl_corpus. Evidence:
+  .autonomy/evidence/MG-152/fix-item10-rest-red.log, fix-item10-rest-green.log. spec.md/plan.md unchanged (follow-up
+  note only).
