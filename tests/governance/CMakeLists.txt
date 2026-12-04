@@ -309,10 +309,10 @@ if(Python3_FOUND)
     set_tests_properties(docs.audit_fields_selftest PROPERTIES PASS_REGULAR_EXPRESSION "audit_fields_doc_check: self-test OK")
     # RP-178 bug audit F8-02/F8-03: the song budget cites the recorded real song run and is not below its cost; the
     # troubleshooting page describes the real crash recovery (workspace prompt, journal prompt) cited to code and tests.
-    add_test(NAME docs.guide_facts COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/guide_facts_check.py")
-    set_tests_properties(docs.guide_facts PROPERTIES PASS_REGULAR_EXPRESSION "guide facts: [0-9]+ checks, 0 defects")
-    add_test(NAME docs.guide_facts_negative COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/guide_facts_check.py" --self-test)
-    set_tests_properties(docs.guide_facts_negative PROPERTIES PASS_REGULAR_EXPRESSION "guide facts selftest: all [0-9]+ defects detected")
+    add_test(NAME docs.guide_audit_facts COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/guide_audit_facts_check.py")
+    set_tests_properties(docs.guide_audit_facts PROPERTIES PASS_REGULAR_EXPRESSION "guide audit facts: [0-9]+ checks, 0 defects")
+    add_test(NAME docs.guide_audit_facts_negative COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/guide_audit_facts_check.py" --self-test)
+    set_tests_properties(docs.guide_audit_facts_negative PROPERTIES PASS_REGULAR_EXPRESSION "guide audit facts selftest: all [0-9]+ defects detected")
     add_test(NAME docs.round4_scripted_journeys_negative COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/round4_journeys_report.py" --self-test)
     set_tests_properties(docs.round4_scripted_journeys_negative PROPERTIES PASS_REGULAR_EXPRESSION "round4 scripted journeys selftest: all 5 defects detected")
     # MG-604: the AI-first quickstart (same file as MG-573) - eleven flow steps in order, no retired or obsolete menu
