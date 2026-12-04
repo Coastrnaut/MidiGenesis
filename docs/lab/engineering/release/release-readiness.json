@@ -1,7 +1,7 @@
 {
   "schema": "midigenesis.release_readiness",
   "version": 1,
-  "ledger_updated_utc": "2026-12-04T03:37:51+00:00",
+  "ledger_updated_utc": "2026-12-04T05:23:33+00:00",
   "verdict": "no-go",
   "areas": [
     {
@@ -276,12 +276,10 @@
     {
       "key": "round5",
       "title": "Round 5 full songs and albums (MG-612..MG-643)",
-      "status": "pending",
+      "status": "go",
       "features": 32,
-      "passed": 31,
-      "pending": [
-        "MG-643"
-      ],
+      "passed": 32,
+      "pending": [],
       "failed": [],
       "holds": [],
       "findings": [],
