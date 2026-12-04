@@ -119,10 +119,10 @@ plans where it acts must not.
 2. **Given** a section with TENSION other than 0.5 in which only drum or percussion ENGINE tracks play, **When** it
    is compiled, **Then** the result has a `mgl.compile.no_effect` warning at the section's `tension` path stating
    that only dynamics are realised (density and register are not).
-3. **Given** a cadence point that a section plays with pitched ENGINE tracks but where no such track can meet its
-   target (for example no pitched note sounds in the cadence chord), **When** it is compiled, **Then** the result
-   has a `mgl.compile.no_effect` warning at the harmony's `cadences` path naming the cadence type and the score bar
-   and stating that it is declared but not realised.
+3. **Given** a cadence point that a section plays with pitched ENGINE tracks where no such track has a note in the
+   cadence chord (for example `DENSITY 0`), or where a track with a note there misses its target, **When** it is
+   compiled, **Then** the result has one `mgl.compile.no_effect` warning at the harmony's `cadences` path naming the
+   cadence type, the score bar and the tracks concerned and stating that it is declared but not realised.
 4. **Given** any planted plan of User Stories 1 and 2 where the field acts, **When** it is compiled, **Then** no
    declared-not-realised warning names that field.
 
@@ -161,7 +161,8 @@ plans where it acts must not.
   meet the cadence targets of User Story 2 scenario 1 for every role that has a note there.
 - **FR-006**: The compiler MUST flag, as a `mgl.compile.no_effect` warning naming the field, location and reason, every
   declared TENSION (other than 0.5) that no unmuted ENGINE track can realise, every TENSION realised as dynamics only,
-  and every cadence point played with pitched ENGINE tracks where no track meets its target. No new diagnostic code
+  and every cadence point played with pitched ENGINE tracks where no such track has a note in the cadence chord or a
+  track with a note there misses its target (the warning names the tracks). No new diagnostic code
   and no new exit code are introduced; the warning does not change the exit code of `mgl compile`.
 - **FR-007**: Plans without TENSION and without CADENCE MUST compile to byte-identical MIDI as before this feature; a
   plan with TENSION 0.5 MUST compile like the same plan without TENSION.
@@ -197,7 +198,8 @@ plans where it acts must not.
 - **SC-003**: 100% of the planted unrealisable fields produce a declared-not-realised warning, and 0 realised fields do.
 - **SC-004**: 100% of the checked plans without TENSION and CADENCE keep their MIDI hash; every changed pinned hash is
   listed explicitly.
-- **SC-005**: Both named tests pass in the Release build and in the Qt-free core build; evidence (command, exit code,
+- **SC-005**: Both named tests pass in the Release build (feature slot) and in the Qt-free core build (lead's batch
+  gate; slots never build the core presets); evidence (command, exit code,
   log sha256, revision) is stored under `.autonomy/evidence/MG-673/`.
 
 ## Assumptions

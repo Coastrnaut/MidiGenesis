@@ -12,7 +12,7 @@
 |------|------|------------------|
 | TENSION != 0.5, no unmuted ENGINE cell in the section | `/sections/<i>/tension` | `TENSION` `declared but not realised` |
 | TENSION != 0.5, only drum/percussion ENGINE cells | `/sections/<i>/tension` | `realised as dynamics only` |
-| cadence point played by pitched ENGINE cells, none meets its target | `/harmonies/<h>/cadences` | `CADENCE <TYPE> at score bar <n>` `declared but not realised` |
+| cadence point played by pitched ENGINE cells: none has a note in the cadence chord, or one with a note misses its target | `/harmonies/<h>/cadences` | `CADENCE <TYPE> at score bar <n>` `declared but not realised` |
 
 ## Tests
 - `core.r6_tension_realised`: planted R6-004 songs, seeds 1-3, Spearman >= 0.7 per song, components > 0, neutral and

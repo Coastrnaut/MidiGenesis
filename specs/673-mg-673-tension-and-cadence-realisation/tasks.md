@@ -17,7 +17,7 @@
 
 **Goal**: TENSION realised in density, register and dynamics; ne_* read the cue. **Independent test**: `core.r6_tension_realised`.
 
-- [ ] T004 [US1] Write tests/core_standalone/r6_tension_realised_check.cpp: planted R6-004 songs (plan §Planted fixtures, seeds 1-3) with Spearman(declared, realised index) >= 0.7 per song and seed and each component > 0 (US1-1, US1-2); monotone pair 0.9 vs 0.1 with register and duplicate checks (US1-3); no-TENSION byte identity against a pre-feature hash list captured before implementation (US1-4); TENSION 0.5 identity (US1-5); drums dynamics-only (US1-6); `ne_piecewise_target` run directly with and without a FormCue tension 0.9/0.1 (US1-7); TENSION flags on a theme-only and a drums-only section, none on realised sections (US3-1, US3-2, US3-4)
+- [ ] T004 [US1] Write tests/core_standalone/r6_tension_realised_check.cpp: planted R6-004 songs (plan §Planted fixtures, seeds 1-3) with Spearman(declared, realised index) >= 0.7 per song and seed and each component > 0 (US1-1, US1-2); monotone pair 0.9 vs 0.1 with register and duplicate checks (US1-3); no-TENSION byte identity against a hash list captured from the pre-feature build of main 7ab065e2 before implementation (US1-4); TENSION 0.5 identity (US1-5); drums dynamics-only (US1-6); `ne_piecewise_target` run directly with and without a FormCue tension 0.9/0.1 (US1-7); TENSION flags on a theme-only and a drums-only section, none on realised sections (US3-1, US3-2, US3-4)
 - [ ] T005 [US1] Build and run `core.r6_tension_realised`; record the red result in .autonomy/evidence/MG-673/<stamp>/red.log
 - [ ] T006 [US1] Implement `gen::applyTensionShape` (density: onset-group removal/splitting, register: octave moves; share |t - 0.5|, drums no-op) in src/generators/tension.cpp
 - [ ] T007 [US1] Shift per-bar targets by the declared tension offset when `in.form.tension` is set in src/generators/narrative_energy.cpp
@@ -33,7 +33,7 @@
 - [ ] T012 [US2] Build and run `core.r6_cadence_realised`; record the red result in the same red.log
 - [ ] T013 [US2] Place the cadence arrival at the cue's cadence points in src/generators/phrase_architecture.cpp
 - [ ] T014 [US2] Implement `mgl::cadenceMet` in src/mgl/directives.cpp
-- [ ] T015 [US2] In src/mgl/compiler.cpp record `cadenceMet` per cadence point and pitched ENGINE cell and warn `mgl.compile.no_effect` at `/harmonies/<h>/cadences` for a point with cells and none met
+- [ ] T015 [US2] In src/mgl/compiler.cpp record `cadenceMet` per cadence point and pitched ENGINE cell and warn `mgl.compile.no_effect` at `/harmonies/<h>/cadences` for a point with cells where none has a note or one with a note misses its target (naming the tracks)
 - [ ] T016 [US2] Build and run `core.r6_cadence_realised` green
 
 ## Phase 5: User Story 3 - Unrealised declared fields are flagged (P2)
