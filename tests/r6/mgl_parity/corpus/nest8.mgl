@@ -1,0 +1,5 @@
+MGL 1
+KEY A_MINOR
+SECTION A 4 BARS
+HARMONY main { [ [ [ [ [ [ [ [ Am ] x2 ] x2 ] x2 ] x2 ] x2 ] x2 ] x2 ] x2 }
+TRACK B { ENGINE bass_octave; ROLE BASS }

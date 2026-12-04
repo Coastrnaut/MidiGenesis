@@ -11,7 +11,10 @@ manifests  Offline check of recorded native gate manifests (default: the latest 
            record). Exact 40-hex source commit known to git, clean worktree, every step exit 0 with an existing log
            whose SHA-256 matches, configure + Release build + Release tests + Qt-free core configure/build/test
            present, and every test log complete: each listed test passed, the count of distinct tests equals the
-           ctest summary, and no Not Run, skipped, disabled, failed or timeout line.
+           ctest summary, and no Not Run, skipped, disabled, failed or timeout line. Owner 2026-12-04: gate ctest
+           steps run with `--repeat until-pass:2`; a test whose counted result line failed but whose uncounted retry
+           line for the same test number Passed is a known-flaky pass (listed, not refused). A test that fails twice,
+           a final timeout, Not Run or Disabled stays refused.
 ctest-list Exports the tree of SHA with `git archive` into a new temporary folder, configures the main and Qt-free core
            presets there (configure only, nothing is built) and writes the `ctest -N` test names of the Release and
            core test presets. The file states the revision; the temporary tree is deleted afterwards.
@@ -57,6 +60,9 @@ SUMMARY_RE = re.compile(r"(\d+)% tests passed,?\s*(?:(\d+) tests? failed )?out o
 # ("N - name (Failed)"); free test output that happens to contain these words is not matched.
 BAD_RE = re.compile(r"^\s*\d+/\d+\s+Test\s+#\d+:.*(?:\*\*\*|\bNot Run\b|\bDisabled\b)"
                     r"|^\s*\d+ - \S+ \((?:Failed|Not Run|Disabled|Timeout|Skipped|SEGFAULT|Exception)\)", re.I)
+# Uncounted retry line printed by `ctest --repeat until-pass:2` after a first-attempt failure ("    Test #1: name ...").
+RETRY_RE = re.compile(r"^\s*Test\s+#(\d+):\s+(\S+)\s+\.*\**\s*(.+?)\s+[\d.]+\s+sec\s*$")
+COUNTED_BAD_RE = re.compile(r"^\s*\d+/\d+\s+Test\s+#(\d+):.*\*\*\*")
 LIST_RE = re.compile(r"^\s*Test\s+#\s*\d+:\s+(\S+)\s*$")
 GH_LOG_PREFIX = re.compile(r"^[^\t\n]+\t[^\t\n]+\t﻿?\d{4}-\d\d-\d\dT[\d:.]+Z ?", re.M)
 CI_WORKFLOW = "windows-ci"
@@ -77,21 +83,42 @@ def read_json(p):
 
 
 def parse_test_log(text):
-    """Test names with their result word, the ctest summary (percent, failed, total) and bad lines."""
-    results, bad = {}, []
+    """Test names with their final result word, the ctest summary (percent, failed, total), bad lines and the
+    known-flaky test names (counted line failed, uncounted `--repeat until-pass:2` retry line Passed)."""
+    results, numbers, retries, candidates = {}, {}, {}, []
     for ln in text.splitlines():
         m = RESULT_RE.match(ln)
         if m:
             results[m.group(2)] = m.group(3).strip()
+            numbers[m.group(2)] = m.group(1)
+        else:
+            r = RETRY_RE.match(ln)
+            if r:
+                retries[r.group(1)] = (r.group(2), r.group(3).strip())
         if BAD_RE.search(ln):
-            bad.append(ln.strip()[:160])
+            candidates.append(ln)
+    flaky = set()
+    for name, num in numbers.items():
+        retry = retries.get(num)
+        if retry and retry[0] == name and retry[1] == "Passed" and results[name] != "Passed":
+            results[name] = "Passed"  # the retry is the test's final result
+            flaky.add(num)
+    bad = []
+    for ln in candidates:
+        c = COUNTED_BAD_RE.match(ln)
+        if c and c.group(1) in flaky:
+            continue
+        bad.append(ln.strip()[:160])
     s = SUMMARY_RE.search(text)
     summary = (int(s.group(1)), int(s.group(2) or 0), int(s.group(3))) if s else None
-    return results, summary, bad
+    flaky_names = sorted(n for n, num in numbers.items() if num in flaky)
+    return results, summary, bad, flaky_names
 
 
-def check_test_log(name, text, findings):
-    results, summary, bad = parse_test_log(text)
+def check_test_log(name, text, findings, flaky=None):
+    results, summary, bad, flaky_names = parse_test_log(text)
+    if flaky is not None:
+        flaky.extend(f"{name}: {n}" for n in flaky_names)
     if summary is None:
         findings.append(f"{name}: no ctest summary line")
         return results
@@ -110,8 +137,8 @@ def check_test_log(name, text, findings):
     return results
 
 
-def check_manifest(root, mpath, findings):
-    """Returns (manifest, {step name: set(test names)}) and appends findings."""
+def check_manifest(root, mpath, findings, flaky=None):
+    """Returns (manifest, {step name: set(test names)}) and appends findings (and known-flaky passes to flaky)."""
     try:
         m = read_json(mpath)
     except (OSError, ValueError) as e:
@@ -140,7 +167,8 @@ def check_manifest(root, mpath, findings):
         if sha256(log) != s.get("log_sha256"):
             findings.append(f"{rel}: step {name} log SHA-256 differs from the manifest")
         if name in TEST_STEPS:
-            tests[name] = set(check_test_log(f"{rel}:{name}", log.read_text(encoding="utf-8", errors="replace"), findings))
+            tests[name] = set(check_test_log(f"{rel}:{name}", log.read_text(encoding="utf-8", errors="replace"),
+                                             findings, flaky))
     for group, (names, cmd) in REQUIRED.items():
         present = [steps[n] for n in names if n in steps]
         if not present:
@@ -243,12 +271,14 @@ def cmd_manifests(a):
     if not paths:
         print("REFUSED no recorded gate manifest found")
         return 1
-    findings = []
+    findings, flaky = [], []
     for p in paths:
-        m, tests = check_manifest(root, root / p if not p.is_absolute() else p, findings)
+        m, tests = check_manifest(root, root / p if not p.is_absolute() else p, findings, flaky)
         if m:
             counts = ", ".join(f"{k} {len(v)}" for k, v in sorted(tests.items()))
             print(f"manifest {Path(p).as_posix()}: {m.get('feature')} {m.get('run_id')} at {m.get('source_revision')} ({counts})")
+    for f in flaky:
+        print(f"FLAKY {f} (passed only on the --repeat until-pass:2 retry; needs a follow-up fix)")
     for f in findings:
         print(f"REFUSED {f}")
     if findings:
@@ -297,14 +327,14 @@ def cmd_ctest_list(a):
 
 
 def verify(root, mpath, list_path, ci, ci_log):
-    findings = []
-    m, tests = check_manifest(root, mpath, findings)
+    findings, flaky = [], []
+    m, tests = check_manifest(root, mpath, findings, flaky)
     rev = (m or {}).get("source_revision", "")
     report = {"schema": "midigenesis.gate-evidence", "version": 1, "manifest": Path(mpath).as_posix(),
               "feature": (m or {}).get("feature"), "run_id": (m or {}).get("run_id"), "source_revision": rev,
               "steps": [{"name": s.get("name"), "command": s.get("command"), "exit_code": s.get("exit_code"),
                          "log": s.get("log"), "log_sha256": s.get("log_sha256")} for s in (m or {}).get("steps", [])],
-              "tests": {k: len(v) for k, v in tests.items()}}
+              "tests": {k: len(v) for k, v in tests.items()}, "known_flaky": flaky}
     lists = {}
     if list_path:
         lrev, lists = parse_list(Path(list_path).read_text(encoding="utf-8"))
@@ -362,6 +392,8 @@ def cmd_verify(a):
     if a.out:
         Path(a.out).write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print(f"{report['feature']} {report['run_id']} at {report['source_revision']}: tests {report['tests']}")
+    for f in report["known_flaky"]:
+        print(f"FLAKY {f} (passed only on the --repeat until-pass:2 retry; needs a follow-up fix)")
     for f in report["findings"]:
         print(f"REFUSED {f}")
     if report["findings"]:
@@ -381,6 +413,24 @@ def _log(names, summary_total=None, extra=""):
     return "\n".join(lines) + "\n"
 
 
+def _retry_log(names, second, summary=None):
+    """A `ctest --repeat until-pass:2` log: names[1] fails its counted attempt and its retry ends with `second`."""
+    total = len(names)
+    lines = ["Test project C:/x/build"]
+    for i, n in enumerate(names, 1):
+        if i == 2:
+            lines += [f"{i}/{total} Test #{i}: {n} {'.' * 10}***Failed    0.03 sec", f"    Start {i}: {n}",
+                      f"    Test #{i}: {n} {'.' * 10}{'   ' if second == 'Passed' else '***'}{second}    0.03 sec"]
+        else:
+            lines.append(f"{i}/{total} Test #{i}: {n} {'.' * 10}   Passed    0.01 sec")
+    if summary is None:
+        summary = (f"100% tests passed, 0 tests failed out of {total}" if second == "Passed" else
+                   f"{100 * (total - 1) // total}% tests passed, 1 tests failed out of {total}" + chr(10) +
+                   f"The following tests FAILED:{chr(10)}  2 - {names[1]} ({second})")
+    lines.append(summary)
+    return chr(10).join(lines) + chr(10)
+
+
 def _fixture(tmp, rev, mutate=None):
     root = Path(tmp)
     ev = root / ".autonomy/evidence/MG-999/20990101T000000Z"
@@ -391,9 +441,9 @@ def _fixture(tmp, rev, mutate=None):
              "core-configure": "ok\n", "core-build-release": "ok\n", "core-test-release": _log(core_names)}
     cmds = {"configure": "cmake --preset windows-msvc", "build-debug": "cmake --build --preset windows-msvc-debug -j 24",
             "build-release": "cmake --build --preset windows-msvc-release -j 24",
-            "test-release": "ctest --preset windows-msvc-release", "core-configure": "cmake --preset windows-msvc-core",
+            "test-release": "ctest --preset windows-msvc-release --repeat until-pass:2", "core-configure": "cmake --preset windows-msvc-core",
             "core-build-release": "cmake --build --preset windows-msvc-core-release -j 24",
-            "core-test-release": "ctest --preset windows-msvc-core-release"}
+            "core-test-release": "ctest --preset windows-msvc-core-release --repeat until-pass:2"}
     ctx = {"files": files, "cmds": cmds, "rev": rev, "dirty": False, "drop": set(), "exit": {}, "tamper": set(),
            "list_rev": rev, "list_rel": set(rel_names), "list_core": set(core_names),
            "ci": {"run": {"databaseId": 1, "headSha": rev, "status": "completed", "conclusion": "success",
@@ -447,6 +497,9 @@ def self_test():
         "not run test": lambda c: c["files"].update({"core-test-release": _log(["core.one", "core.two"], extra="The following tests did not run:" + chr(10) + "	  3 - core.three (Not Run)")}),
         "disabled test": lambda c: c["files"].update({"test-release": _log(["a.one", "b.two", "c.three"], extra="  4/4 Test #4: d.four ......***Not Run (Disabled)   0.00 sec")}),
         "failed summary": lambda c: c["files"].update({"test-release": _log(["a.one", "b.two", "c.three"]).replace("100% tests passed", "66% tests passed, 1 tests failed")}),
+        "failed twice (retry failed)": lambda c: c["files"].update({"test-release": _retry_log(["a.one", "b.two", "c.three"], "Failed")}),
+        "failed twice, summary hidden": lambda c: c["files"].update({"test-release": _retry_log(["a.one", "b.two", "c.three"], "Failed", summary="100% tests passed out of 3")}),
+        "retry timed out": lambda c: c["files"].update({"core-test-release": _retry_log(["core.one", "core.two"], "Timeout")}),
         "ci failure": lambda c: c["ci"]["run"].update(conclusion="failure"),
         "ci other commit": lambda c: c["ci"]["run"].update(headSha="e" * 40),
         "ci in progress": lambda c: c["ci"]["run"].update(status="in_progress"),
@@ -468,6 +521,13 @@ def self_test():
             if not rep["findings"]:
                 print(f"self-test: defect '{name}' not detected")
                 failures += 1
+    with tempfile.TemporaryDirectory() as tmp:  # flaky pass: failed once, passed on the retry -> accepted and listed
+        root, man, lst, ci = _fixture(tmp, rev, lambda c: c["files"].update(
+            {"test-release": _retry_log(["a.one", "b.two", "c.three"], "Passed")}))
+        rep = verify(root, man, lst, ci, None)
+        if rep["findings"] or len(rep["known_flaky"]) != 1 or not rep["known_flaky"][0].endswith(": b.two"):
+            print(f"self-test: flaky pass not accepted and listed: findings {rep['findings']}, flaky {rep['known_flaky']}")
+            failures += 1
     with tempfile.TemporaryDirectory() as tmp:  # no list and no CI: never verified
         root, man, _, _ = _fixture(tmp, rev)
         rep = verify(root, man, None, None, None)
@@ -477,7 +537,7 @@ def self_test():
     if failures:
         print(f"gate_evidence_check self-test: {failures} undetected")
         return 1
-    print(f"gate_evidence_check self-test: OK ({len(cases) + 1} planted defects detected)")
+    print(f"gate_evidence_check self-test: OK ({len(cases) + 1} planted defects detected, 1 flaky pass accepted)")
     return 0
 
 
