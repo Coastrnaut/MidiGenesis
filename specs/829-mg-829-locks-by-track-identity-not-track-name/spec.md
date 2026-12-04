@@ -12,6 +12,18 @@ Closes RP-178 finding F2-02 (docs/lab/eng-support/bug-audit/area-2-workspace.md)
 name, so two tracks with the same name (common after MIDI import) froze each other and even a tempo-only change was
 refused as "alters locked material".
 
+## Clarifications
+
+### Session 2026-12-04
+
+- Q: Does the schema change? → A: Only if tracks lack a stable id; then a numbered migration with a test, preserving
+  every stored lock. Applied: the stored song format already gives every track a stable identity field, so neither the
+  song format version nor the workspace database schema changes and no numbered migration is added; songs whose tracks
+  carry no usable identity (zero or duplicated) are repaired in stored order on import and identified in stored order
+  on open (FR-002, FR-007, FR-008), and `core.r6_lock_id_migration` proves every stored lock is preserved.
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound
+  connections, 0 USD (FR-010).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A lock protects exactly the track it was set on (Priority: P1)
