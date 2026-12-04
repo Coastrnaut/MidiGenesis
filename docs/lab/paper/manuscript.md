@@ -829,7 +829,7 @@ identified and read are in Appendix J.3.
 - Torsten Scholak, Nathan Schucher and Dzmitry Bahdanau (2021). PICARD: Parsing Incrementally for Constrained Auto-Regressive Decoding from Language Models. Proceedings of the 2021 Conference on Empirical Methods in Natural Language Processing (EMNLP). doi:10.18653/v1/2021.emnlp-main.779; arXiv:2109.05093.
 - Yi-Jen Shih, Shih-Lun Wu, Frank Zalkow, Meinard Müller and Yi-Hsuan Yang (2023). Theme Transformer: Symbolic Music Generation With Theme-Conditioned Transformer. IEEE Transactions on Multimedia. doi:10.1109/tmm.2022.3161851; arXiv:2111.04093.
 - Robin Staab, Mark Vero, Mislav Balunovic and Martin Vechev (2024). Beyond Memorization: Violating Privacy via Inference with Large Language Models. ICLR 2024. arXiv:2310.07298.
-- Kaya Stechly, Karthik Valmeekam and Subbarao Kambhampati (2024). On the Self-Verification Limitations of Large Language Models on Reasoning and Planning Tasks. arXiv preprint. arXiv:2402.08115. **Preprint.**
+- Kaya Stechly, Karthik Valmeekam and Subbarao Kambhampati (2025). On the Self-Verification Limitations of Large Language Models on Reasoning and Planning Tasks. In Proceedings of the International Conference on Learning Representations (ICLR 2025). arXiv:2402.08115.
 - J. A. C. Sterne, I. R. White, J. B. Carlin, M. Spratt, P. Royston, M. G. Kenward, et al. (2009). Multiple imputation for missing data in epidemiological and clinical research: potential and pitfalls. BMJ 338:b2393. doi:10.1136/bmj.b2393.
 - Zhi Rui Tam, Cheng-Kuang Wu, Yi-Lin Tsai, Chieh-Yen Lin, Hung-yi Lee and Yun-Nung Chen (2024). Let Me Speak Freely? A Study On The Impact Of Format Restrictions On Large Language Model Performance. Proceedings of EMNLP 2024: Industry Track, pp. 1218-1236. doi:10.18653/v1/2024.emnlp-industry.91; arXiv:2408.02442.
 - Ana Trisovic, Matthew K. Lau, Thomas Pasquier and Merce Crosas (2022). A large-scale study on research code quality and execution. Scientific Data 9:60. doi:10.1038/s41597-022-01143-6.
@@ -1068,7 +1068,7 @@ is not budget-matched (Deng et al. 2024; Qian et al. 2024; Dong et al. 2024). At
 separate specialised agents gained only conditionally, with parity or loss in most comparisons (Khatua et al. 2026).
 
 A separate critic exposes errors mainly when it brings information or capability the generator lacks (Olausson et
-al. 2024; Stechly et al. 2024). Du et al. (2024) report that multi-agent debate raised accuracy above single-agent
+al. 2024; Stechly et al. 2025). Du et al. (2024) report that multi-agent debate raised accuracy above single-agent
 reflection, rising with up to four rounds, at several times the calls. But see Huang et al. (2024): there, multi-agent
 debate did worse than self-consistency with an equal number of responses, so reported multi-agent gains may come from
 larger inference budgets. For the reason that explicit staged workflows make
