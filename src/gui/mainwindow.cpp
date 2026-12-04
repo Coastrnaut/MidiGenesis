@@ -33,6 +33,7 @@
 #include <QSessionManager>
 #include <QMenu>
 #include <QMenuBar>
+#include <QAbstractButton>
 #include <QMessageBox>
 #include <QProgressDialog>
 #include <QElapsedTimer>
@@ -613,6 +614,9 @@ void MainWindow::build() {
     connect(autosave_, &QTimer::timeout, this, [this] { if (doc_->dirty()) doc_->autosave(); });
     if (opt_.autosaveMs > 0) autosave_->start(opt_.autosaveMs);
     closeDecider_ = [this] {
+        // RP-178 F2-01: in a song workspace the close prompt appears only when the final save failed; its buttons say
+        // what they do (retry, recovery copy, close and lose the changes, cancel).
+        if (doc_->attached()) return askCloseAfterFailedSave();
         auto b = QMessageBox::question(this, tr("Unsaved changes"), tr("Save changes before closing?"), QMessageBox::Save | QMessageBox::Discard | QMessageBox::Cancel);
         return b == QMessageBox::Save ? 0 : b == QMessageBox::Discard ? 1 : 2;
     };
@@ -736,15 +740,7 @@ void MainWindow::buildMenus() {
     });
     // MG-350: keep the music shown now (including an unsaved change) in a new project file outside the song folder.
     act(edit, tr("Save Recovery Cop&y..."), "actionSaveRecoveryCopy", QKeySequence(), [this] {
-        const QString docs = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation);
-        const QString suggested = QString::fromStdString(ws::suggestRecoveryFolder(docs.toStdString(), doc_->workspaceFolder().toStdString()));
-        QDir().mkpath(suggested);
-        const QString folder = QFileDialog::getExistingDirectory(this, tr("Folder for the recovery copy"), suggested);
-        if (folder.isEmpty()) return;
-        QString written;
-        const Status st = doc_->saveRecoveryCopy(folder, &written);
-        statusBar()->showMessage(st ? tr("Recovery copy written: %1").arg(QFileInfo(written).fileName())
-                                    : tr("Recovery copy not written: %1").arg(QString::fromStdString(st.error().message)));
+        (void)saveRecoveryCopyInteractive();
     })->setStatusTip(tr("Write the music shown now to a new project file in another folder"));
     updateSaveBadge();
     // MG-382: make another branch (alternative, draft or main) the active one; pending work stays with its branch.
@@ -1875,6 +1871,55 @@ bool MainWindow::switchBranchInteractive(const QString& chosen) {
     return true;
 }
 
+// RP-178 F2-01: the close prompt of a song workspace whose final save failed. 0 retry, 1 close anyway, 2 cancel,
+// 3 save a recovery copy.
+int MainWindow::askCloseAfterFailedSave() {
+    QMessageBox box(QMessageBox::Warning, tr("Changes not saved"),
+                    tr("Your latest changes could not be saved, so closing now would lose them."), QMessageBox::NoButton, this);
+    box.setObjectName("closeSaveFailedBox");
+    QString info = tr("Reason: %1").arg(closeFailureReason_.isEmpty() ? tr("unknown") : closeFailureReason_);
+    if (!closeRecoveryCopy_.isEmpty())
+        info += QStringLiteral("\n\n") + tr("A recovery copy with these changes was written: %1").arg(QDir::toNativeSeparators(closeRecoveryCopy_));
+    info += QStringLiteral("\n\n") +
+            tr("Retry the save, keep the music in a recovery copy in another folder, or close anyway and lose the unsaved changes.");
+    box.setInformativeText(info);
+    QAbstractButton* retry = box.addButton(tr("Retry save"), QMessageBox::AcceptRole);
+    QAbstractButton* copy = box.addButton(tr("Save a recovery copy..."), QMessageBox::ActionRole);
+    QAbstractButton* discard = box.addButton(tr("Close anyway (discard)"), QMessageBox::DestructiveRole);
+    QAbstractButton* cancel = box.addButton(QMessageBox::Cancel);
+    retry->setObjectName("closeRetrySaveButton");
+    copy->setObjectName("closeRecoveryCopyButton");
+    discard->setObjectName("closeDiscardButton");
+    box.setDefaultButton(qobject_cast<QPushButton*>(retry));
+    box.setEscapeButton(cancel);
+    box.exec();
+    const QAbstractButton* clicked = box.clickedButton();
+    if (clicked == retry) return 0;
+    if (clicked == discard) return 1;
+    if (clicked == copy) return 3;
+    return 2;
+}
+
+bool MainWindow::saveRecoveryCopyInteractive(QString* writtenOut) {
+    QString folder;
+    if (recoveryFolderChooser_) {
+        folder = recoveryFolderChooser_();
+    } else {
+        const QString docs = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation);
+        const QString suggested = QString::fromStdString(ws::suggestRecoveryFolder(docs.toStdString(), doc_->workspaceFolder().toStdString()));
+        QDir().mkpath(suggested);
+        folder = QFileDialog::getExistingDirectory(this, tr("Folder for the recovery copy"), suggested);
+    }
+    if (folder.isEmpty()) return false;
+    QString written;
+    const Status st = doc_->saveRecoveryCopy(folder, &written);
+    statusBar()->showMessage(st ? tr("Recovery copy written: %1").arg(QFileInfo(written).fileName())
+                                : tr("Recovery copy not written: %1").arg(QString::fromStdString(st.error().message)));
+    if (!st) return false;
+    if (writtenOut) *writtenOut = written;
+    return true;
+}
+
 void MainWindow::closeEvent(QCloseEvent* e) {
     if (shell_) (void)shell_->saveViewSession();  // MG-404: the song's view, before the workspace closes
     if (doc_->attached()) {  // MG-345: stop dispatch, store edits, interrupt running tasks, record the close
@@ -1883,11 +1928,32 @@ void MainWindow::closeEvent(QCloseEvent* e) {
         };
         QString summary;
         Status st = doc_->shutdown(stopDispatch, &summary);
-        for (int attempt = 0; !st.ok() && attempt < 3; ++attempt) {
-            const int d = closeDecider_ ? closeDecider_() : 2;  // 0 retry, 1 close anyway, 2 cancel
+        closeRecoveryCopy_.clear();
+        // RP-178 F2-01: while the save keeps failing the window closes only on the explicit "close anyway (discard)"
+        // answer. After kMaxCloseQuestions answers in one close attempt the close is refused and the unsaved changes
+        // stay in this window (never a silent close that drops them).
+        constexpr int kMaxCloseQuestions = 5;
+        for (int asked = 0; !st.ok(); ++asked) {
+            closeFailureReason_ = summary;
+            const QString message = QString::fromStdString(st.error().message);
+            if (!message.isEmpty() && !closeFailureReason_.contains(message))
+                closeFailureReason_ = closeFailureReason_.isEmpty() ? message : tr("%1 (%2)").arg(closeFailureReason_, message);
+            if (asked >= kMaxCloseQuestions) {
+                statusBar()->showMessage(tr("Not closed: saving still fails (%1). Your unsaved changes are kept in this window; "
+                                            "use Edit > Save Recovery Copy... or close again.")
+                                             .arg(closeFailureReason_));
+                e->ignore();
+                return;
+            }
+            const int d = closeDecider_ ? closeDecider_() : 2;  // 0 retry, 1 close anyway (discard), 2 cancel, 3 recovery copy
             if (d == 1) break;  // closed without a normal-close record: recovery is offered on reopen
+            if (d == 3) {
+                QString written;
+                if (saveRecoveryCopyInteractive(&written)) closeRecoveryCopy_ = written;
+                continue;  // asked again: the save itself still failed
+            }
             if (d != 0) {
-                statusBar()->showMessage(tr("Not closed: %1").arg(summary));
+                statusBar()->showMessage(tr("Not closed: %1").arg(closeFailureReason_));
                 e->ignore();
                 return;
             }
