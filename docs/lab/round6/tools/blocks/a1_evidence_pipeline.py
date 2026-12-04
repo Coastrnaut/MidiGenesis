@@ -559,8 +559,8 @@ F(90, "Paper v2 evidence pack assembly", "M", _rel_preds, "T16", "build",
   "or re-run, E26 outcome, reproduce outcome, self-check and drift summaries), tables/, claim-table.md, lineage/, "
   "cli.md and README.md. It depends on every experiment feature of the round, so it runs only after each entry has a "
   "committed result; it consumes result files whose manifests match and re-runs an entry only on a mismatch (" + REUSE +
-  "). Optional entries (the operator-authored arm) appear with outcome `not_run` when not run and never block the "
-  "release. " + EXITS,
+  "). Round 6 registers no optional entry: optional extensions (for example the operator-authored arm) live in the "
+  "plan's Optional extensions table, never enter the manifest and never block the release. " + EXITS,
   ["governance.r6_release_complete", "governance.r6_release_verify", "governance.r6_release_reuse"],
   "The release manifest lists every registered entry with weight, family, raw and adjusted p and a result or a "
   "`not_run` reason; the content root hash verifies against the bundle; the self-check passes; a planted result whose "

@@ -245,7 +245,7 @@ F(169, "Diagnostic code registry and diagnostic-quality census", "AA", [R + "167
   "Every code emitted anywhere in src/mgl is in the registry (source scan); every registered code has a seed or an "
   "`unreachable` note; the census reports Q1..Q4 rates per code and per stage with Wilson intervals; tests named here "
   "pass",
-  ["docs/mgl/grammar/diagnostics.json", "docs/lab/round6/mgl-diagnostic-quality.md generated table"],
+  ["docs/mgl/grammar/diagnostics.json", "docs/lab/engineering/rounds/round6/mgl-diagnostic-quality.md generated table"],
   "Behaviour: every MGL error has a registered code and a measured share of located, hinted diagnostics, so 'fix "
   "hints' in C05-R3 is a number (C05-R3, C06-R1). " + B_DIAG + ".",
   "A code is emitted that the registry lacks, or Q2 is scored without a seeded span.",
@@ -278,7 +278,7 @@ F(170, "Machine-applicable fixes for the most frequent diagnostics", "AA", [R + 
   "For each of the 12+ codes, at least 95% of seeded instances receive a fix and applying it removes the diagnostic "
   "without introducing a new error; existing diagnostic text and codes are unchanged (golden test); the JSON output "
   "adds fields only",
-  ["tests/r6/mgl/fixits/results.json", "docs/lab/round6/contracts/mgl-fixits.md"],
+  ["tests/r6/mgl/fixits/results.json", "docs/lab/engineering/rounds/round6/contracts/mgl-fixits.md"],
   "Behaviour: the most frequent MGL errors come with a fix a tool or model can apply exactly, offered not applied "
   "(C06-R1, C05-R3). " + B_DIAG + "; " + B_REPAIR + ".",
   "An offered fix leaves the diagnostic or introduces a new error.",
@@ -321,7 +321,7 @@ F(171, "MGL semantic versioning contract and migration test corpus", "AA", [R + 
 F(172, "LLM-plan diagnostic taxonomy from stored Round 5 attempts", "AA", [R + "220", R + "169"], "T28", "build",
   "offline",
   ["C01-R2", "C11-R4", "C06-R1"], [],
-  ["scripts/r6/mgl/mine_diagnostics.py", "tests/r6/mgl/taxonomy/", "docs/lab/round6/mgl-error-taxonomy.md"],
+  ["scripts/r6/mgl/mine_diagnostics.py", "tests/r6/mgl/taxonomy/", "docs/lab/engineering/rounds/round6/mgl-error-taxonomy.md"],
   "Mine every stored redacted Round 5 attempt that carries MGL diagnostics (" + STORED + ") at 0 USD and with no "
   "provider call: per attempt the provider and recorded model id, stage, turn (first or repair), each diagnostic "
   "code with its R6-169 registry stage and grammar production, and whether the next turn removed it; output a "
@@ -331,7 +331,7 @@ F(172, "LLM-plan diagnostic taxonomy from stored Round 5 attempts", "AA", [R + "
   ["governance.r6_mgl_mine_diagnostics", "governance.r6_mgl_mine_diagnostics_redaction"],
   "Runs on the stored records offline; every record is counted (with diagnostics, without, unreadable); output is "
   "deterministic; a planted record with an unredacted canary string makes the tool refuse; tests named here pass",
-  ["docs/lab/round6/mgl-error-taxonomy.md", "tests/r6/mgl/taxonomy/taxonomy.json"],
+  ["docs/lab/engineering/rounds/round6/mgl-error-taxonomy.md", "tests/r6/mgl/taxonomy/taxonomy.json"],
   "Behaviour: the diagnostics agents actually hit are counted per code and provider, so fixes and grammar work "
   "target observed failures (C01-R2, C11-R4). " + B_REPAIR + ".",
   "A stored record is skipped silently, or a code is counted without a registry entry.",
@@ -377,7 +377,7 @@ F(173, "Agent-facing MGL studio commands and grammar bundle", "AA",
   "`fuzz --mode bytes` gives the same case results as the legacy `midigenesis mgl fuzz` on the same seed; `repair` "
   "refuses any provider other than mock (exit 7); the MCP tool is read-only and offline; every outcome maps to an R6-061 exit class; no "
   "outbound connection",
-  ["cli.r6_mgl_grammar golden output", "docs/lab/round6/contracts/mgl-studio-cli.md"],
+  ["cli.r6_mgl_grammar golden output", "docs/lab/engineering/rounds/round6/contracts/mgl-studio-cli.md"],
   "Behaviour: an agent can fetch the complete grammar and an explanation of any diagnostic, and experiments can fuzz, "
   "round-trip, validate and run repair turns, all through the studio CLI or MCP (C05-R1, C01-R2).",
   "The CLI or MCP grammar differs from the committed file, a code has no explanation, an experiment step needs a "
@@ -431,10 +431,10 @@ F(175, "E50 diagnostic information and fix effectiveness in a repair loop", "AA"
   "Experiment via the R6-002 runner (`python -I scripts/r6/run_experiment.py E50`), which checks the frozen entry hash, calls only `midigenesis_ws studio` commands (R6-061) with JSON in and out and writes the manifest, attempts.jsonl, deviations.md and the result file with its outcome. No product source changes in this feature, so mg_core stays Qt-free and nothing new links Qt. Test approach: the research ctest runs the entry on its dry-run or mock path and checks the manifest fields, the result schema and the outcome word before the registered run.")
 
 # ---------------------------------------------------------------- AB theory checker validation
-DEFS = "docs/lab/round6/contracts/theory-definitions.md"
+DEFS = "docs/lab/engineering/rounds/round6/contracts/theory-definitions.md"
 F(176, "Frozen theory definitions spec and constructed labelled fixtures", "AB", [R + "001", R + "004"], "T29", "build",
   "offline", ["C15-R1", "C15-R4", "C13-R1"], [],
-  ["tests/r6/theory/fixtures/", "scripts/r6/theory/make_fixtures.py", "docs/lab/round6/contracts/theory-fixtures.md",
+  ["tests/r6/theory/fixtures/", "scripts/r6/theory/make_fixtures.py", "docs/lab/engineering/rounds/round6/contracts/theory-fixtures.md",
    DEFS],
   "First, a written definitions spec (" + DEFS + ") stating every rule (" + RULES + ") and the key-finding procedure "
   "from cited sources only (Huron 2001 for the voice-leading rules; Krumhansl and Kessler 1982, Temperley 1999 and "
@@ -455,7 +455,7 @@ F(176, "Frozen theory definitions spec and constructed labelled fixtures", "AB",
   "is in the manifest and the governance check fails if it changes; at least 200 positives and 200 hard negatives "
   "per rule in the test split and 4,320 key passages; every label carries its construction parameters; manifest "
   "hashes match; no passage is derived from an existing piece",
-  ["tests/r6/theory/fixtures/manifest.json", DEFS, "docs/lab/round6/contracts/theory-fixtures.md"],
+  ["tests/r6/theory/fixtures/manifest.json", DEFS, "docs/lab/engineering/rounds/round6/contracts/theory-fixtures.md"],
   "Behaviour: every theory rule and the key estimate can be scored against labels known by construction, including "
   "near misses, under definitions fixed before any checker exists (C15-R4, C13-R1). " + B_VL + "; " + B_KEY + ".",
   "A label disagrees with its construction parameters, a rule lacks hard negatives, or the definitions spec changes "
@@ -476,7 +476,7 @@ F(176, "Frozen theory definitions spec and constructed labelled fixtures", "AB",
 
 F(178, "Reference theory checkers built from the frozen definitions spec", "AB", [R + "176"], "T29", "build",
   "offline", ["C13-R1", "C15-R4", "C20-R2"], [],
-  ["tests/r6/theory/reference/", "docs/lab/round6/contracts/theory-reference-protocol.md"],
+  ["tests/r6/theory/reference/", "docs/lab/engineering/rounds/round6/contracts/theory-reference-protocol.md"],
   "A separate implementation of every rule and the key procedure in Python (standard library only, no third-party "
   "package), written only from the frozen definitions spec (" + DEFS + ") and its cited sources. It is built before "
   "any product checker exists (the product checker, key-module and theory-CLI features depend on this one), so its "
@@ -489,7 +489,7 @@ F(178, "Reference theory checkers built from the frozen definitions spec", "AB",
   "Every rule passes the hand-worked examples of the definitions spec and the R6-176 development split labels; "
   "outputs follow the shared finding schema; the protocol lists the sources read; the frozen hashes match; tests "
   "named here pass",
-  ["tests/r6/theory/reference/", "docs/lab/round6/contracts/theory-reference-protocol.md"],
+  ["tests/r6/theory/reference/", "docs/lab/engineering/rounds/round6/contracts/theory-reference-protocol.md"],
   "Behaviour: each product checker gets a second implementation fixed in advance, so disagreement analysis is not "
   "the product agreeing with itself after the fact (C13-R1, C20-R2). Both are written by agents from the same "
   "spec, so independence is procedural (frozen spec, build order, no code access, separate tests), not a different "
@@ -527,7 +527,7 @@ F(177, "Single key-estimate module with shipped and notes-only modes", "AB", [R 
   "only the chord map leaves the notes_only result byte-identical; each profile set reproduces the published profile "
   "values; bass_weight and final_root_boost appear in every result's metadata; no existing metric value or golden "
   "changes",
-  ["tests/r6/theory/key/ ctest logs", "docs/lab/round6/contracts/key-estimate.md"],
+  ["tests/r6/theory/key/ ctest logs", "docs/lab/engineering/rounds/round6/contracts/key-estimate.md"],
   "Behaviour: one key module whose chord-map dependence is an explicit, selectable mode, so the realised-key check "
   "can be non-circular and every caller states which mode it used (C01-R4, C03-R3). " + B_KEY + ".",
   "The notes_only mode changes when only the chord map changes, the shipped mode differs from estimateKey, or a "
@@ -593,7 +593,7 @@ F(217, "Located harmony and cadence checkers", "AB", [R + "177", R + "216"], "T2
 
 F(218, "Studio theory CLI", "AB", [R + "061", R + "177", R + "216", R + "217"], "T29", "build", "offline",
   ["C20-R2", "C15-R4", "C01-R4"], [],
-  ["src/cli/studio_theory.cpp", "docs/lab/round6/contracts/theory-checkers.md", "tests/r6/theory/cli/"],
+  ["src/cli/studio_theory.cpp", "docs/lab/engineering/rounds/round6/contracts/theory-checkers.md", "tests/r6/theory/cli/"],
   "Split from the former R6-177: group `theory` in the R6-061 studio table: `midigenesis_ws studio theory check "
   "--rules <ids|all> --json`, `studio theory key --mode shipped|notes_only --profile kk|temperley|as --bass-weight "
   "<w> --json` and `studio theory export-notes --json` (the plain JSON note list the reference checkers read) over "
@@ -603,7 +603,7 @@ F(218, "Studio theory CLI", "AB", [R + "061", R + "177", R + "216", R + "217"], 
   "Outputs equal the mg_core checker and key-module results on the R6-004 songs (golden reports); `export-notes` on a "
   "fixture SMF equals the fixture's note-list file; every outcome maps to an R6-061 exit class; no outbound "
   "connection",
-  ["cli.r6_theory_check golden reports", "docs/lab/round6/contracts/theory-checkers.md"],
+  ["cli.r6_theory_check golden reports", "docs/lab/engineering/rounds/round6/contracts/theory-checkers.md"],
   "Behaviour: theory checks and the key modes are reachable headless through the one studio command table, so E51 "
   "and E52 run only through the studio CLI (C20-R2).",
   "A theory or key instrument used by an experiment is reachable only outside the studio family, or the CLI result "

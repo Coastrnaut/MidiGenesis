@@ -80,6 +80,14 @@ NO_P_WEIGHTS = ("census", "check", "by_construction")
 P_IN_RULE = re.compile(r"\bholm_p\b|\bp\s*[<>=]|\braw_p\b")
 ENG_OUTPUT_UNDER_R6 = re.compile(r"docs/lab/round6/(results\b|evidence-build\.json|id-map\.json|claim-table-rules\.md|"
                                  r"evidence-release\b)")
+# RP-171 checks (Round 6 prompt dry-run). Research inputs are the only docs/lab/round6/ paths a feature may name (F13).
+R6_RESEARCH_INPUTS = ("experiments-r6.md", "prompts.md", "ledger-proposal.json", "round6-plan.md", "inventory.md",
+                      "tools/", "ledger.json", "paper-code-mismatches.md")
+R6_PATH = re.compile(r"docs/lab/round6/([A-Za-z0-9_][A-Za-z0-9_./-]*)")
+SHARED_OUT = re.compile(r"(\{main\}/)?out/r6-(evidence|holdout)\b")  # F4: shared outputs live in the main checkout
+FIELD_COUNT = re.compile(r"\b(\d+)-field\b|\ball (\d+) fields\b")  # F14: experiment entry field count
+KEY_PARSER_OWNER = "R6-246"  # F1: owner of the prompt key-parser merge
+VERSION_FEATURE = "R6-003"  # F2: produces the `--version --json` fields the runner and the freeze check
 BAD_AUTOCREATOR = re.compile(r"(?<!docs/lab/engineering/)\bautocreator\.md")
 RUNNER = "R6-002"  # preregistered runner; freezes the claim-table rules before any registered run (review 3 F4)
 E26_FEATURE = "R6-087"  # E26 end-to-end rerun (review 3 finding 6)
@@ -718,6 +726,8 @@ def main():
                     err("%s analyze prompt does not compare with %s" % (i, x))
                 if "run_experiment.py %s" % x not in impl:
                     err("%s implement prompt does not run %s" % (i, x))
+                elif not re.search(r"run_experiment\.py %s --bin-root \{main\}/out/r6-evidence/" % x, impl):
+                    err("%s implement prompt runs %s without --bin-root on the evidence build (P6, RP-171 F5)" % (i, x))
     for bad in ("Co-Authored-By", "Generated with", "Owner gate", "or by a shipped, tested instrument"):
         for name, t in (("prompts.md", ptext), ("experiments-r6.md", text)):
             if bad.lower() in t.lower():
@@ -746,6 +756,44 @@ def main():
         for fid in re.findall(r"former (R6-\d{3})", ext):
             if fid in byid:
                 err("%s is listed as an optional extension but is still a feature in the batches" % fid)
+    # RP-171 F4, F13, F14: shared output paths, docs/lab ownership and the entry field count.
+    if HERE not in sys.path:
+        sys.path.insert(0, HERE)
+    from r6_features import ENTRY_FIELD_LABELS
+    for name, body in rendered.items():
+        for m in SHARED_OUT.finditer(body):
+            if not m.group(1):
+                err("%s names %s without the {main}/ prefix (shared outputs live in the main checkout, P1)" % (
+                    name, m.group(0)))
+                break
+        for m in R6_PATH.finditer(body):
+            if not m.group(1).startswith(R6_RESEARCH_INPUTS):
+                err("%s names docs/lab/round6/%s, which is not a research input (engineering outputs go under "
+                    "docs/lab/engineering/)" % (name, m.group(1)))
+                break
+        for m in FIELD_COUNT.finditer(body):
+            if int(m.group(1) or m.group(2)) != len(ENTRY_FIELD_LABELS):
+                err("%s says '%s' but an experiment entry has %d fields" % (name, m.group(0), len(ENTRY_FIELD_LABELS)))
+                break
+    for f in feats:
+        for path in f["files"]:
+            if path.startswith("docs/lab/") and not path.startswith("docs/lab/engineering/"):
+                err("%s writes %s, outside docs/lab/engineering/ (the rest of docs/lab is research-owned)" % (
+                    f["id"], path))
+    # RP-171 F12: a feature consumes what its Data and fixtures field names, so the producer is in its closure.
+    for i, t in tables.items():
+        if i in byid:
+            bad = sorted(set(RID.findall(t["fixtures"])) - ancestors(i) - {i})
+            if bad:
+                err("%s Data and fixtures names %s outside its predecessor closure" % (i, ", ".join(bad)))
+    # RP-171 F1, F2: the key-parser merge has an owner before the freeze; R6-003 prints the source commit.
+    if FREEZE in byid:
+        if KEY_PARSER_OWNER not in byid or KEY_PARSER_OWNER not in ancestors(FREEZE):
+            err("the prompt key-parser merge owner %s is missing or does not precede %s" % (KEY_PARSER_OWNER, FREEZE))
+        elif "fix/r5-prompt-key-parser" not in feature_text(tables[KEY_PARSER_OWNER]):
+            err("%s does not name fix/r5-prompt-key-parser" % KEY_PARSER_OWNER)
+    if VERSION_FEATURE in tables and "source commit" not in tables[VERSION_FEATURE]["accept"]:
+        err("%s acceptance does not print the source commit the runner and %s check" % (VERSION_FEATURE, FREEZE))
     for name, body in rendered.items():
         for m in BAD_AUTOCREATOR.finditer(body):
             err("%s names autocreator.md without docs/lab/engineering/ (at %d)" % (name, m.start()))

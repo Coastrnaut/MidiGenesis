@@ -124,7 +124,7 @@ F(151, "Headless performance benchmark suite for engines, analysis and the song 
   "Smoke run on the small grid corner produces a schema-valid report with every stage, host metadata and "
   "invocation-level medians; a Debug build is labelled, never compared silently; no personal path in "
   "the report",
-  ["tests/r6/bench/smoke-report.json", "docs/lab/round6/bench/schema.md"],
+  ["tests/r6/bench/smoke-report.json", "docs/lab/engineering/rounds/round6/bench/schema.md"],
   "Behaviour: engine, analysis and pipeline cost is measurable from the shipped CLI with repeated, invocation-aware "
   "timings (answers manuscript limitation 13, no systems measurements). " + B_BENCH,
   "A stage is missing from the report, a single-iteration timing is reported as a result, or host metadata is absent.",
