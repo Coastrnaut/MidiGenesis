@@ -3345,6 +3345,17 @@
    "evidence": [],
    "blockers": [],
    "spec": "specs/rp-172-python-check-profile"
+  },
+  {
+   "id": "RP-173",
+   "title": "Round 5 requirement-to-test traceability and coverage gaps: map every FR and success criterion of MG-612..643 specs to the test that checks it, and list src modules and CLI/MCP entry points with no direct test",
+   "kind": "engineering-support",
+   "priority": "P1",
+   "acceptance": "docs/lab/eng-support/r5-traceability.md: FR/SC table per feature (test name or 'none') with file:line; untested modules and entry points ranked by risk; >=5 proposed tests with acceptance criteria; audited origin/main commit named",
+   "status": "in_progress",
+   "evidence": [],
+   "blockers": [],
+   "spec": "specs/rp-173-r5-traceability"
   }
  ],
  "baseline_note": "Pinned 2026-12-03 at origin/main 6e97dd06 (previous value aa2f8a9c did not match docs/research.md, which names 00e82f9b; changes since 00e82f9b are listed in baseline.md).",
