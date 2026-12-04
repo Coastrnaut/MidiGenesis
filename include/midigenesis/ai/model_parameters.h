@@ -141,4 +141,9 @@ struct ParameterRow {
 };
 std::vector<ParameterRow> describeParameters(const DerivedParameters& p);
 
+// MG-657 (R6-044): the capability-probe result written into every audit record and run record. Always
+// kCapabilityProbeNotProbed ("not_probed"): MidiGenesis sends no probe request; every capability above is declared
+// (Models API fields, the documented capability table or defaults, each with its ParameterSource), never measured.
+std::string capabilityProbeResult();
+
 }  // namespace mg::ai

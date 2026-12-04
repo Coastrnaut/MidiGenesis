@@ -451,8 +451,12 @@ The adversarial line corpus `tests/fixtures/mcp/fuzz/adversarial.jsonl` (generat
 pins the outcome of 28 hostile requests (parser refusals of non-finite numbers, lone surrogates and duplicate keys, `-32602`
 for non-object arguments, typed tool errors otherwise) and checks the server answers a ping after each.
 
-Goldens: `tests/scripts/mcp_refresh_goldens.py EXE VERSION` regenerates the stdio goldens; review the diff (MG-199 refresh: the
-typed invalid-arguments text, `workspace.quota` in `tools/list`, `throttled` in the audit decision enum).
+Goldens (MG-651): the stdio goldens are structural. Protocol shape stays exact; a `tools/list` reply stores `"tools":"@TOOLS@"`
+and every tool is one `<name> <digest>` line of the shared catalogue `tests/fixtures/mcp/interop/tools.catalog.txt`, so
+adding a tool changes one golden line; the model-reference and schema hashes are stored as `@MODEL_REF_SHA@` /
+`@SCHEMA_SHA@` and checked against the header constants. Regenerate with
+`python -I scripts/update_goldens.py --class mcp --reason TEXT` (refuses a dirty tree or a stale build, writes a diff
+report); review the report and the diff before committing, and add `Re-pin-cause: <MG id or sha>` to a fixture-only commit.
 
 ## Tool catalog and count target (MG-200)
 

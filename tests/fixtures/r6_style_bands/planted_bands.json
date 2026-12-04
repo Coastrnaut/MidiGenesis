@@ -1,0 +1,128 @@
+{
+  "schema": "mg.style_bands_sources.v1",
+  "feature": "MG-661 planted fixture",
+  "note": "planted test data, not a reference",
+  "sources": [
+    {
+      "source_key": "PLANTED-1:test:planted-a",
+      "claim_reason": "PLANTED-1",
+      "work_key": "test:planted-a",
+      "title": "planted",
+      "year": 2026,
+      "locator": "planted table 1",
+      "quote": "planted test data, not a reference: on-beat chord-tone share 60-80% (planted)",
+      "lit_record": "none (planted)",
+      "cache_sha256": "",
+      "status": "band"
+    }
+  ],
+  "mapping": [
+    {
+      "source_key": "PLANTED-1:test:planted-a",
+      "measure": "planted chord-tone share",
+      "metric_id": "harmony.chord_tone_ratio",
+      "definition_match": true,
+      "reason": "planted exact match"
+    },
+    {
+      "source_key": "PLANTED-1:test:planted-a",
+      "measure": "planted duration share",
+      "metric_id": "song.melody_chord_tone_time",
+      "definition_match": false,
+      "reason": "planted mismatch: duration weighting"
+    }
+  ],
+  "bands": [
+    {
+      "style": "pop_rock",
+      "metric_id": "harmony.chord_tone_ratio",
+      "low": 0.6,
+      "high": 0.8,
+      "source_key": "PLANTED-1:test:planted-a",
+      "measure": "planted chord-tone share",
+      "quoted_low": "60",
+      "quoted_high": "80",
+      "scale": 100,
+      "locator": "planted table 1",
+      "quote": "planted test data, not a reference: on-beat chord-tone share 60-80% (planted)"
+    },
+    {
+      "style": "electronic",
+      "metric_id": "harmony.chord_tone_ratio",
+      "low": 0.6,
+      "high": 0.8,
+      "source_key": "PLANTED-9:test:not-listed",
+      "measure": "planted chord-tone share",
+      "quoted_low": "60",
+      "quoted_high": "80",
+      "scale": 100,
+      "locator": "planted table 1",
+      "quote": "planted test data, not a reference: on-beat chord-tone share 60-80% (planted)"
+    },
+    {
+      "style": "electronic",
+      "metric_id": "harmony.chord_tone_ratio",
+      "low": 0.6,
+      "high": 0.8,
+      "source_key": "PLANTED-1:test:planted-a",
+      "measure": "unknown measure",
+      "quoted_low": "60",
+      "quoted_high": "80",
+      "scale": 100,
+      "locator": "planted table 1",
+      "quote": "planted test data, not a reference: on-beat chord-tone share 60-80% (planted)"
+    },
+    {
+      "style": "electronic",
+      "metric_id": "song.melody_chord_tone_time",
+      "low": 0.6,
+      "high": 0.8,
+      "source_key": "PLANTED-1:test:planted-a",
+      "measure": "planted duration share",
+      "quoted_low": "60",
+      "quoted_high": "80",
+      "scale": 100,
+      "locator": "planted table 1",
+      "quote": "planted test data, not a reference: on-beat chord-tone share 60-80% (planted)"
+    },
+    {
+      "style": "electronic",
+      "metric_id": "harmony.chord_tone_ratio",
+      "low": 0.6,
+      "high": 0.8,
+      "source_key": "PLANTED-1:test:planted-a",
+      "measure": "planted chord-tone share",
+      "quoted_low": "60",
+      "quoted_high": "80",
+      "scale": 100,
+      "locator": "",
+      "quote": "planted test data, not a reference: on-beat chord-tone share 60-80% (planted)"
+    },
+    {
+      "style": "common_practice",
+      "metric_id": "harmony.chord_tone_ratio",
+      "low": 0.9,
+      "high": 0.5,
+      "source_key": "PLANTED-1:test:planted-a",
+      "measure": "planted chord-tone share",
+      "quoted_low": "60",
+      "quoted_high": "80",
+      "scale": 100,
+      "locator": "planted table 1",
+      "quote": "planted test data, not a reference: on-beat chord-tone share 60-80% (planted)"
+    },
+    {
+      "style": "pop_rock",
+      "metric_id": "harmony.chord_tone_ratio",
+      "low": 0.5,
+      "high": 0.7,
+      "source_key": "PLANTED-1:test:planted-a",
+      "measure": "planted chord-tone share",
+      "quoted_low": "60",
+      "quoted_high": "80",
+      "scale": 100,
+      "locator": "planted table 1",
+      "quote": "planted test data, not a reference: on-beat chord-tone share 60-80% (planted)"
+    }
+  ]
+}
