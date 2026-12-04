@@ -1,113 +1,150 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: mg_ledger record, set, extend, wording and lint
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `feat/mg-838-ledger-cpp-part2` | **Date**: 2026-12-04 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/838-mg-838-mg-ledger-record-set-extend-wording-and-lint/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Port the five ledger-writing and change-judging commands of `scripts/ledger.py` to the MG-837 program `mg_ledger`
+(`tools/ledger/`): `record`, `set`, `extend` (rounds 4, 5, 6), `wording` and `lint` (with the frozen-spec part of
+`scripts/premerge_check.py`). Extend the MG-837 differential harness so a case chooses its own arguments, write
+commands are allowed, extra written files are compared, and both tools run with one fixed clock. Three CTest tests
+(`governance.r6_ledger_cpp_record_diff`, `..._set_diff`, `..._lint_diff`) run every planted case of their folder on
+scratch copies of the real ledger and compare exit codes, stdout and written bytes. `ledger.py` stays live (cutover
+R6-264).
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: C++20 (MSVC in the presets; standard library only) and CMake 3.28+ script mode.
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: the MG-837 library `mg_ledger_lib` (ordered JSON, Python value rules, text, git through
+`popen`, `validateLedger`). No Qt, no `mg_core`. Python 3 only as the reference side of the tests.
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: the ledger file (read and written atomically through a `.json.tmp` sibling, as `ledger.py save()`), gate
+manifests, round extend manifests, the Round 6 id map, plan documents, `started.json` files (read).
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: CTest, three `cmake -P` harness runs (TIMEOUT 900 each).
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Windows x64 now; no Windows-only API (portable rule).
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: command-line development tool, never installed.
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: each test within its 900 s timeout (about 15 to 20 cases; `set`, `extend` and `lint` call the
+full validator or git per case).
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: byte identity with `ledger.py`; portable rule (no `windows.h`, COM, .NET, Win32 calls, `cmd` or
+`powershell` in new code or CMake); offline; no product source change; the live ledger is never written by tests.
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: about 1,500 lines of new C++, about 40 case files and about 100 lines of harness changes.
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+| Principle | Status |
+|---|---|
+| I Native Windows toolchain | Pass: built by the existing MSVC presets. |
+| II Offline, Qt-free core | Pass: `mg_core` untouched; `mg_ledger` links no Qt and no network; it starts only local `git`. |
+| III Modular, no downloads | Pass. |
+| IV MIDI correctness | Not affected. |
+| V Test-first, evidence | Pass: the three tests and their cases are written first and fail before the commands exist; evidence under `.autonomy/evidence/MG-838/`. |
+| VI Honest quality | Pass: equivalence measured on real and planted data; deviations listed under Known issues. |
+| VII Provenance, license | Pass: MIT; port of our own script. |
 
-[Gates determined based on constitution file]
+Re-check after Phase 1: unchanged (Pass).
+
+## Design
+
+### Commands (`tools/ledger/`)
+
+| File | Content |
+|---|---|
+| `clock.h/.cpp` | `nowIso()`: `MG_LEDGER_NOW` when set (test clock, FR-007), else the UTC time as `YYYY-MM-DDTHH:MM:SS+00:00` (Python `now()`), computed with `std::chrono` only. |
+| `output.h/.cpp` | `printArgs({...})`: Python `print(*args)` piecewise with the platform stdout encoding (moved from main.cpp); throws `PythonError` where Python raises `UnicodeEncodeError`. |
+| `canon.h/.cpp` | `dumpCompact(v, sortKeys, ensureAscii)` for `canon()` (`sort_keys=True, separators=(",",":"), ensure_ascii=False`) and the id-map proposal notes (`ensure_ascii=False`, compact, key order kept). |
+| `ledger.h/.cpp` | `saveLedger(paths, doc, crlf)`: sets top-level `updated_utc`, writes `<ledger>.tmp` (`with_suffix(".json.tmp")`) and renames over the ledger; `PlanFeature` gains name, phase, slug, scope, acceptance (full `parse_spec` regexes). |
+| `validate.h/.cpp` | `idSetChange` and `docBlob` exposed as free functions for `wording` (same code the validator uses). |
+| `commands.h/.cpp` | `cmdRecord`, `cmdSet`, `cmdWording`, `cmdLint` (with `frozen_findings` of premerge_check.py: `rev-parse --verify --quiet`, `diff --name-status --no-renames`, `cat-file --batch-check=%(objectname) %(objecttype)`), `cmdExtend` (ROUND4/5/6 configuration, `round_records`, `id_map_notes`, `build_manifest`, `plan_extend` with deep copy, canonical comparisons, the SHA-256 baseline digest, the validator and the prior-record check). Each follows its Python function line by line; names kept. |
+| `main.cpp` | argument parsing for the five commands (`--opt value` and `--opt=value`, mutually exclusive groups, `int` parsing of `--round`/`--from`); usage errors exit 2. |
+
+Error rule (MG-837): where Python raises (KeyError, ValueError, SystemExit with a message), `mg_ledger` prints the
+reason on stderr, nothing more on stdout, exits 1 and does not save. `SystemExit("unknown feature X")` and
+`SystemExit("invalid state X")` are on stderr in Python too, so stdout matches.
+
+Line endings: `save` keeps the input's form (MG-837 A1); the write cases run with `NATIVE_EOL` so both tools see a
+platform-newline input (CRLF on Windows, which `ledger.py` writes). `extend --write-manifest` writes LF in both (Python
+`newline="\n"`).
+
+### Harness changes (`tests/ledger_cpp/`, `cmake/MidiGenesisLedger.cmake`)
+
+- `ledger_diff.cmake`: per case `CASE_ARGS` (overrides `COMMAND`; `@SIDE@` is replaced by the case's `py` or `cpp`
+  folder so each tool writes its own output file), `COMPARE_FILES` (names under the side folders compared by
+  SHA-256), `WRITES` set per case or globally, and `FIXED_NOW`: both tools get `MG_LEDGER_NOW`; `ledger.py` runs
+  through `tests/ledger_cpp/fixed_now.py` (loads ledger.py as a module, replaces `now()` by the fixed value, calls
+  `main()`), so ledger.py itself is unchanged. A case may also set `BEFORE_FILE`-style helper files in `CASE_DIR`.
+- `mg_ledger_diff_command(... [WRITES] [FIXED_NOW <time>])` gains the two options.
+- Case folders `cases/record/` (record and extend), `cases/set/` (set and wording), `cases/lint/`.
+
+Tests (literal `add_test` names): `governance.r6_ledger_cpp_record_diff`, `governance.r6_ledger_cpp_set_diff`,
+`governance.r6_ledger_cpp_lint_diff`; TIMEOUT 900, labels `governance;ledger_cpp`, registered `if(Python3_EXECUTABLE)`.
+Reports go to `${CMAKE_BINARY_DIR}/ledger_cpp/<name>-report.md`; the evidence `ledger-diff.md` concatenates them.
+
+### Files
+
+tools/ledger/ (new clock, output, canon, commands files; ledger, validate, main, CMakeLists changed),
+cmake/MidiGenesisLedger.cmake, tests/ledger_cpp/ (harness, `fixed_now.py`, three case folders, CMakeLists).
+Boundary (P2): no src/ code.
+
+### Data and fixtures
+
+Copies of the real ledger; the recorded gate manifest of the newest passed feature (read from the ledger at test
+time); the planted cases of tests/scripts/test_ledger.py (set refusals, no reopen and its override),
+tests/scripts/test_ledger_wording.py (wording refusals), tests/r6/process/test_ledger_lint.py and
+tests/r6/process/test_spec_frozen.py (lint findings), and the round extend manifests in
+docs/lab/engineering/rounds/round{4,5,6}/. Case list in data-model.md.
+
+### Evidence
+
+`.autonomy/evidence/MG-838/ledger-diff.md` (the three reports), `.autonomy/evidence/MG-838/parity.md` (each ported
+command, its test and result, plus the `ctest -N` name diff), and the command, exit code, log sha256 and revision of
+the named-test and full Release runs.
+
+## Assumptions
+
+- A1: the test clock: `ledger.py` is driven through `fixed_now.py` rather than edited, so the live script is unchanged
+  until the cutover; `mg_ledger` reads `MG_LEDGER_NOW` directly (an unset or empty value means the real clock).
+- A2: `extend` is proven on rounds 4, 5 and 6 with the real ledger (refusals, manifest check and write) and on a
+  planted pre-Round-6 copy (the real ledger cut to 643 records without `round6` and `round6_amendments`) for the
+  append path; `amend-round4/6` stay in ledger.py (not in this feature's scope).
+- A3: Python's argparse prefix matching and help output are not reproduced (spec Assumptions); stderr is not compared.
+- A4: `record`'s manifest path is resolved like `Path.resolve()` (`std::filesystem::weakly_canonical`) and made
+  relative to the canonical root; outside the root is the Python `ValueError` (exit 1).
+- A5: `set`'s refusals are the validator's messages for that feature; the full validator of MG-837 runs on the
+  edited document as in Python.
+- A6: MG-836's `tools/repo_check` text, SHA-256 and process helpers overlap tools/ledger's; consolidation is left to a
+  later feature (lead instruction), noted here only.
+
+## Known issues
+
+- K1 (from MG-837 K1/K2): git arguments with `"` or `%` cannot be passed on Windows; Unicode classes are approximated
+  for rare scripts.
+- K2: a ledger value Python would fail to encode (lone surrogates in `canon()` for the extend digest) makes both tools
+  stop, but the C++ message on stderr differs.
+- K3: the slot builds and tests Release only; Debug and core presets are covered by the lead's gate and CI (B6).
 
 ## Project Structure
 
 ### Documentation (this feature)
 
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/838-mg-838-mg-ledger-record-set-extend-wording-and-lint/
+├── plan.md  research.md  data-model.md  quickstart.md
+├── contracts/mg_ledger-cli.md
+├── checklists/
+└── tasks.md
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
-
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: single tool under `tools/ledger/`, tests under `tests/ledger_cpp/`.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+No constitution violations.
