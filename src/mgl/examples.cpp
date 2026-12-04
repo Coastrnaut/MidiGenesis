@@ -123,8 +123,9 @@ std::string modelReference() {
          "  harmony bars from tool and agent changes.\n";
     r += "- `TEMPO 96` (or `TEMPO 96 BPM`) sets the tempo; `TEMPO 112 AT BAR 5` changes it.\n";
     r += "- `SECTION name N BARS { TYPE ...; ENERGY a [TO b]; TENSION t; HARMONY name }` sets the form from bar 1, in order.\n"
-         "  TENSION t (0..1, 0.5 neutral) shapes ENGINE notes: above 0.5 louder and more dissonant, below softer and closer\n"
-         "  to chord tones; tension.curve_correlation measures it.\n";
+         "  TENSION t (0..1, 0.5 neutral) shapes ENGINE notes: above 0.5 denser, higher, louder and more dissonant, below\n"
+         "  sparser, lower, softer and closer to chord tones; tension.curve_correlation measures it. A TENSION section that no\n"
+         "  pitched ENGINE track plays gets a `mgl.compile.no_effect` warning (declared but not realised, or dynamics only).\n";
     r += "- TRACK uses a registered ENGINE (generator) or plays a THEME or PHRASE; ROLE, REGISTER, INSTRUMENT, CHANNEL, PROGRAM,\n"
          "  PARAM, SECTIONS, DENSITY (0..1, thins engine notes) and `IN <SECTION> { ENGINE ...; THEME ...; PARAM ...; DENSITY ...; MUTE }`\n"
          "  overrides shape it; `IN CHORUS { THEME HOOK }` lets one track play its verse theme and a chorus theme. Engine-less\n"
@@ -136,7 +137,8 @@ std::string modelReference() {
          "  moves about v/2 of the notes to neighbouring chord tones; `DEVELOPMENT` develops every second statement of a\n"
          "  theme (SEQUENTIAL moves each statement a scale step further).\n";
     r += "- CADENCE (checked against the chords) shapes the ENGINE notes of the goal bar's last chord: melody arrival and\n"
-         "  approach, bass roots and the top voice of chords and pads. VOICING does not change the notes: validation warns `mgl.compile.no_effect`, as\n"
+         "  approach, bass roots and the top voice of chords and pads; a cadence point no pitched ENGINE track\n"
+         "  realises is reported as declared but not realised. VOICING does not change the notes: validation warns `mgl.compile.no_effect`, as\n"
          "  it does when a directive cannot act. FOLLOW on ENGINE tracks and FOLLOW TRACK are recorded\n"
          "  only (the compiler reports a note). Prefer the realized constructs shown in the examples; `midigenesis mgl coverage`\n"
          "  lists every construct.\n";
