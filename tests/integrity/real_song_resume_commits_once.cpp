@@ -61,12 +61,16 @@ Commits countCommits(const QString& workDir) {
         return c;
     }
     ws::WorkspaceService svc = std::move(svcR).take();
-    auto hist = svc.history("main", 100000);
+    auto hist = svc.history("main", ws::kMaxHistoryLimit);
     if (!hist.ok()) {
         c.error = QString::fromStdString("history: " + hist.error().code);
         return c;
     }
     const std::vector<ws::RevisionSummary>& revisions = hist.value();
+    if (revisions.size() >= ws::kMaxHistoryLimit) {  // the count would be incomplete
+        c.error = QStringLiteral("history longer than the readable limit");
+        return c;
+    }
     for (const auto& r : revisions) {
         if (r.record.reason.rfind(kCommitPrefix, 0) == 0) {
             ++c.production;
@@ -128,6 +132,7 @@ void TestRealSongResumeCommitsOnce::resumesAfterCompletedCommitDoNotCommitAgain(
     const QStringList a = mockArgs("done", spend);
     QCOMPARE(run(a), 0);
     checkSingleCommit("done");
+    if (QTest::currentTestFailed()) return;
     const std::string first = readJson(QDir(path("done-out")).filePath("summary.json"))["song"]["committed_revision"].asString();
     for (int i = 0; i < 2; ++i) {
         QCOMPARE(run(a), 0);
@@ -135,11 +140,13 @@ void TestRealSongResumeCommitsOnce::resumesAfterCompletedCommitDoNotCommitAgain(
         QCOMPARE(s["mock_adapter_calls"].asInt(), std::int64_t(0));
         QCOMPARE(QString::fromStdString(s["song"]["committed_revision"].asString()), QString::fromStdString(first));
         checkSingleCommit("done");
+        if (QTest::currentTestFailed()) return;
     }
     // A resume whose in-memory export is gone (the song is reloaded from the exported project file) still commits once.
     QFile::remove(QDir(path("done-out")).filePath("summary.json"));
     QCOMPARE(run(a), 0);
     checkSingleCommit("done");
+    if (QTest::currentTestFailed()) return;
 }
 
 // Interrupted after a stored result, resumed to completion, then resumed again: one commit.
@@ -154,8 +161,10 @@ void TestRealSongResumeCommitsOnce::interruptedRunResumedTwiceCommitsOnce() {
     QCOMPARE(before.production, 0);  // an interrupted run commits nothing yet
     QCOMPARE(run(a), 0);
     checkSingleCommit("int");
+    if (QTest::currentTestFailed()) return;
     QCOMPARE(run(a), 0);
     checkSingleCommit("int");
+    if (QTest::currentTestFailed()) return;
 }
 
 MG_QTEST_GUILESS_MAIN(real_song_resume_commits_once, TestRealSongResumeCommitsOnce)
