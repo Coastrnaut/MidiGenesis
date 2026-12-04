@@ -123,7 +123,9 @@ and CI checks, the ctest -N name diff), `named-tests.log`/`full-release.log` sum
 - K1: MG-838 edits tools/ledger/main.cpp and CMakeLists.txt in parallel; expected small merge conflict in the source
   list and dispatch.
 - K2: Unicode classes (whitespace, lower) follow the MG-837 approximations for rare scripts.
-- K3: The committed feature-evidence.md is stale on main independent of this feature (lead regenerates).
+- K3: The committed feature-evidence.md is stale on main independent of this feature (lead regenerates); the real-tree
+  `--check` comparison therefore compares the two tools' verdicts (both exit 1 today), not a fixed expected verdict.
+- K4 (analyze LOW I1, resolved by K3 wording).
 
 ## Complexity Tracking
 
