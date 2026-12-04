@@ -73322,9 +73322,321 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-828",
+      "name": "Start-screen connection: explain local detection, cancel restores the offer",
+      "phase": "Round 6 end-user fixes (RP-178 audit)",
+      "predecessors": [
+        "MG-644",
+        "MG-651",
+        "MG-652"
+      ],
+      "slug": "mg-828-start-screen-connection-explain-local-detection",
+      "spec_path": "specs/828-mg-828-start-screen-connection-explain-local-detection",
+      "scope": "Close RP-178 F1-01 and F1-02 (docs/lab/eng-support/bug-audit/area-1-first-run.md). (1) StudioConnectionFlow::onDetected (src/gui/ai_connection.cpp:559) passes the detection result to the Connect Claude step: for NoServer, NoChatModel, SeveralModels, TokenRequired and Malformed the dialog's status line shows the detection sentence (local_detect.cpp texts) and offers 'Open AI settings' and 'Compose offline' next to the key field, so a person who wanted the local model is never sent to a paid key without a reason. (2) The flow snapshots the online-offer policy (mode and target) at start and restores it on Cancel (a core OnlineOfferPolicy::withdraw() returns to the previous mode without an announcement); claudeAccepted_ is reset when nothing connected; the start screen and File > Connect AI then read 'Not connected', never 'Connecting to ...'. Owner rule MG-585: nothing is accepted until the person accepts; no provider is contacted by either change",
+      "acceptance": "with a scripted detect runner returning each non-Found state the Connect Claude dialog's status text contains that state's sentence and an Open AI settings button; cancelling the real studio flow (not a mock flow) leaves onlineOffer().mode() equal to its value before the flow and the start-screen state text starting with 'Not connected'; zero outbound connections in both tests; tests named here pass; `ctest --preset windows-msvc-release -R \"^(gui\\.r6_connect_local_not_ready_explained|gui\\.r6_connect_cancel_restores_offer|core\\.r6_online_offer_withdraw)\"` passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "R6 id: R6-252",
+        "R6 proposal speckit_prompts: docs/lab/round6/prompts.md#r6-252",
+        "R6 proposal paper_claims: [\"C10-R1\",\"C11-R2\"]",
+        "R6 proposal theme: T33",
+        "R6 proposal experiments: []",
+        "R6 proposal evidence_expected: [\".autonomy/evidence/<MG>/connection-flow.md\"]",
+        "R6 proposal files: [\"src/gui/ai_connection.cpp\",\"src/gui/start_screen.cpp\",\"src/core/online_offer.cpp\",\"tests/gui/\"]",
+        "R6 proposal kind: build",
+        "R6 proposal cost: offline",
+        "R6 amendment rp178: research handoff RP-178 2026-12-04 (end-user bug audit, docs/lab/eng-support/bug-audit/); owner request to fix end-user bugs"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-829",
+      "name": "Locks by track identity, not track name",
+      "phase": "Round 6 end-user fixes (RP-178 audit)",
+      "predecessors": [
+        "MG-644",
+        "MG-651",
+        "MG-652"
+      ],
+      "slug": "mg-829-locks-by-track-identity-not-track-name",
+      "spec_path": "specs/829-mg-829-locks-by-track-identity-not-track-name",
+      "scope": "Close RP-178 F2-02 (docs/lab/eng-support/bug-audit/area-2-workspace.md): lockViolations (src/orchestration/state.cpp:337) finds tracks by name, so two tracks with the same name (common after MIDI import) freeze each other and a tempo-only change is refused. Match tracks by their stable track id (add one where the workspace schema lacks it, with a migration that assigns ids in stored order and a migration test); keep the name only for messages, and name the track by name and position in the refusal text. Import keeps duplicate names but gives each track its own id",
+      "acceptance": "in a workspace with two tracks named Piano, locking the second refuses an edit of the second and allows an edit of the first and a tempo-only change; a workspace stored before the change opens with ids assigned in stored order and the same locks in force; existing lock tests still pass; tests named here pass; `ctest --preset windows-msvc-release -R \"^(core\\.r6_lock_by_track_id|core\\.r6_lock_duplicate_names|core\\.r6_lock_id_migration)\"` passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "R6 id: R6-253",
+        "R6 proposal speckit_prompts: docs/lab/round6/prompts.md#r6-253",
+        "R6 proposal paper_claims: [\"C07-R3\",\"C07-R4\"]",
+        "R6 proposal theme: T33",
+        "R6 proposal experiments: []",
+        "R6 proposal evidence_expected: [\".autonomy/evidence/<MG>/lock-identity.md\"]",
+        "R6 proposal files: [\"src/orchestration/state.cpp\",\"src/workspace/\",\"tests/r6/locks_identity/\"]",
+        "R6 proposal kind: build",
+        "R6 proposal cost: offline",
+        "R6 amendment rp178: research handoff RP-178 2026-12-04 (end-user bug audit, docs/lab/eng-support/bug-audit/); owner request to fix end-user bugs"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-830",
+      "name": "MIDI fidelity: markers, key changes and one export report for every MIDI path",
+      "phase": "Round 6 end-user fixes (RP-178 audit)",
+      "predecessors": [
+        "MG-644",
+        "MG-651",
+        "MG-652"
+      ],
+      "slug": "mg-830-midi-fidelity-markers-key-changes-and-one-export",
+      "spec_path": "specs/830-mg-830-midi-fidelity-markers-key-changes-and-one-export",
+      "scope": "Close RP-178 F3-01, F3-02 and F3-04 (docs/lab/eng-support/bug-audit/area-3-midi-render.md). (1) Import reads FF 06 markers into song sections (or reports each one it cannot use) instead of skipping them (smf.cpp:429). (2) Import keeps key changes and key signatures on any track as song key changes; a file with conflicting keys reports the choice; no key is invented (the chore that stops invented key and tempo, chore/rp178-smf-export, lands first). (3) Every MIDI export path (ws export, generate --out, midi-export, mgl compile, album export, MCP export tools) returns the same export report the legacy bundle prints (same-pitch overlap rewrites, key approximations), on stderr for the CLIs and as result fields for MCP. Item 3 extends passed MG-648 under a new id; it does not reopen it",
+      "acceptance": "a composed song exported to .mid and imported again keeps its section names and bars; a file with a key change at bar 5 and a key on track 2 imports both; each of the six export paths prints or returns the same rewrite and approximation lines for the RP-178 overlap fixture; tests named here pass; `ctest --preset windows-msvc-release -R \"^(core\\.r6_smf_import_markers|core\\.r6_smf_import_key_changes|cli\\.r6_export_report_every_path|unit\\.r6_mcp_export_report)\"` passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "R6 id: R6-254",
+        "R6 proposal speckit_prompts: docs/lab/round6/prompts.md#r6-254",
+        "R6 proposal paper_claims: [\"C08-R1\",\"C08-R4\"]",
+        "R6 proposal theme: T33",
+        "R6 proposal experiments: []",
+        "R6 proposal evidence_expected: [\".autonomy/evidence/<MG>/midi-fidelity.md\"]",
+        "R6 proposal files: [\"src/midi/smf.cpp\",\"src/cli_ws/ws_cli.cpp\",\"src/cli/main.cpp\",\"src/cli/mgl_cli.cpp\",\"src/composer/album.cpp\",\"src/mcp/export_tools.cpp\",\"tests/r6/midi_fidelity/\"]",
+        "R6 proposal kind: build",
+        "R6 proposal cost: offline",
+        "R6 amendment rp178: research handoff RP-178 2026-12-04 (end-user bug audit, docs/lab/eng-support/bug-audit/); owner request to fix end-user bugs"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-831",
+      "name": "MGL: one validation for CLI and MCP, and a sounding PICKUP",
+      "phase": "Round 6 end-user fixes (RP-178 audit)",
+      "predecessors": [
+        "MG-644",
+        "MG-651",
+        "MG-652"
+      ],
+      "slug": "mg-831-mgl-one-validation-for-cli-and-mcp-and-a-soundin",
+      "spec_path": "specs/831-mg-831-mgl-one-validation-for-cli-and-mcp-and-a-soundin",
+      "scope": "Close RP-178 F4-01 and F4-04 (docs/lab/eng-support/bug-audit/area-4-mgl.md). (1) MCP mgl.validate in midigenesis_mcp and midigenesis_ws_mcp runs the same compile-stage checks as `midigenesis mgl validate` (for example mgl.arr.too_many_tracks is an error in both), returns the same codes, severities, lines and hints, and states `ok:false` whenever the CLI would exit 5. (2) PICKUP places the pickup material in the pickup bar (or the reference states PATCH ... BAR 0 as the only way and the compiler warns when a THEME starts on the bar after a PICKUP); the model-reference pickup_melody example sounds its pickup note before the first downbeat",
+      "acceptance": "for every plan in the RP-178 MGL corpus (53 mistake plans plus the guide examples) the MCP and CLI validate results agree on ok and on the set of (code, severity, line); the pickup_melody example compiles with its first note before bar 2's downbeat; tests named here pass; `ctest --preset windows-msvc-release -R \"^(unit\\.r6_mcp_validate_matches_cli|core\\.r6_mgl_pickup_sounds|docs\\.r6_model_reference_pickup)\"` passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "R6 id: R6-255",
+        "R6 proposal speckit_prompts: docs/lab/round6/prompts.md#r6-255",
+        "R6 proposal paper_claims: [\"C01-R2\",\"C05-R3\"]",
+        "R6 proposal theme: T33",
+        "R6 proposal experiments: []",
+        "R6 proposal evidence_expected: [\".autonomy/evidence/<MG>/mgl-parity.md\"]",
+        "R6 proposal files: [\"src/mgl/\",\"src/mcp/\",\"docs/mgl/model-reference.md\",\"tests/r6/mgl_parity/\"]",
+        "R6 proposal kind: build",
+        "R6 proposal cost: offline",
+        "R6 amendment rp178: research handoff RP-178 2026-12-04 (end-user bug audit, docs/lab/eng-support/bug-audit/); owner request to fix end-user bugs"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-832",
+      "name": "Provider cancel and timeouts: one cancel stops one request, paid answers are kept",
+      "phase": "Round 6 end-user fixes (RP-178 audit)",
+      "predecessors": [
+        "MG-644",
+        "MG-651",
+        "MG-652"
+      ],
+      "slug": "mg-832-provider-cancel-and-timeouts-one-cancel-stops-on",
+      "spec_path": "specs/832-mg-832-provider-cancel-and-timeouts-one-cancel-stops-on",
+      "scope": "Close RP-178 F5-01, F5-02 and F5-03 (docs/lab/eng-support/bug-audit/area-5-orchestration.md). (1) Cancelling an AI request cancels that request only: BudgetedProvider's cancelled flag (budget.cpp:228) is per request or reset when the next request starts, so later plan, role and context requests are sent (today they are refused until reconnect). (2) Composer session Cancel and window close cancel the in-flight provider request through the existing ProviderBinding (cancellation.cpp:84) and return within 2 s; an uncertain request is recorded as uncertain, never resent. (3) The role deadline (role.h maxMillis 60000) is no shorter than the provider timeout (120 s Claude, 300 s local), and an ok answer that arrives after a deadline is stored as a late result with its cost, not discarded",
+      "acceptance": "with a scripted slow provider: after one cancelled request the next request is sent and answered; composer Cancel and close return within 2 s and the scripted provider sees the cancel; an answer at 90 s is kept with its token count and cost; zero real provider calls; tests named here pass; `ctest --preset windows-msvc-release -R \"^(core\\.r6_cancel_is_per_request|gui\\.r6_composer_cancel_stops_request|core\\.r6_role_late_answer_kept)\"` passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "R6 id: R6-256",
+        "R6 proposal speckit_prompts: docs/lab/round6/prompts.md#r6-256",
+        "R6 proposal paper_claims: [\"C12-R3\",\"C12-R4\"]",
+        "R6 proposal theme: T33",
+        "R6 proposal experiments: []",
+        "R6 proposal evidence_expected: [\".autonomy/evidence/<MG>/provider-cancel.md\"]",
+        "R6 proposal files: [\"src/ai/budget.cpp\",\"src/gui/ai_song_flow.cpp\",\"src/gui/composer_session.cpp\",\"src/orchestration/role.cpp\",\"src/orchestration/cancellation.cpp\",\"tests/r6/provider_cancel/\"]",
+        "R6 proposal kind: build",
+        "R6 proposal cost: offline",
+        "R6 amendment rp178: research handoff RP-178 2026-12-04 (end-user bug audit, docs/lab/eng-support/bug-audit/); owner request to fix end-user bugs"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-833",
+      "name": "Spend safety: limits, cost panel and request journal on every AI path",
+      "phase": "Round 6 end-user fixes (RP-178 audit)",
+      "predecessors": [
+        "MG-644",
+        "MG-651",
+        "MG-652"
+      ],
+      "slug": "mg-833-spend-safety-limits-cost-panel-and-request-journ",
+      "spec_path": "specs/833-mg-833-spend-safety-limits-cost-panel-and-request-journ",
+      "scope": "Close RP-178 F5-04, F5-05 and F5-06 (docs/lab/eng-support/bug-audit/area-5-orchestration.md). (1) The Provider Studio session cost, request and token limits (budgetLimitsFor, priceTableFor) apply to every product chain: the composer supplier (mainwindow.cpp:404-447) and the AI song flow pass them to the provider factory instead of the unlimited defaults (provider_factory.cpp:182-186). (2) Every product chain records spend in the song's budget ledger, so the Cost and tokens panel shows the real total instead of 'Nothing has been spent'. (3) Every role request, including the single-request path (role.cpp:388), is journalled before it is sent, paused on a save failure and flagged uncertain on reopen, as the durable tool loop already does",
+      "acceptance": "with a scripted priced provider: a composer request beyond the session cost limit is refused before sending; after two scripted requests the cost panel shows their summed cost; a single-request role call leaves an intent record before the scripted send and an uncertain record when the save fails; zero real provider calls; tests named here pass; `ctest --preset windows-msvc-release -R \"^(gui\\.r6_composer_respects_session_limits|gui\\.r6_cost_panel_shows_spend|core\\.r6_role_request_journalled)\"` passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "R6 id: R6-257",
+        "R6 proposal speckit_prompts: docs/lab/round6/prompts.md#r6-257",
+        "R6 proposal paper_claims: [\"C12-R1\",\"C11-R3\"]",
+        "R6 proposal theme: T33",
+        "R6 proposal experiments: []",
+        "R6 proposal evidence_expected: [\".autonomy/evidence/<MG>/spend-safety.md\"]",
+        "R6 proposal files: [\"src/gui/mainwindow.cpp\",\"src/gui/provider_studio.cpp\",\"src/gui/cost_token_panel.cpp\",\"src/ai/provider_factory.cpp\",\"src/orchestration/role.cpp\",\"src/gui/composer_session.cpp\",\"tests/r6/spend_safety/\"]",
+        "R6 proposal kind: build",
+        "R6 proposal cost: offline",
+        "R6 amendment rp178: research handoff RP-178 2026-12-04 (end-user bug audit, docs/lab/eng-support/bug-audit/); owner request to fix end-user bugs"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-834",
+      "name": "Drafts and provenance: promote merges, approvals name their author, compose rounds run",
+      "phase": "Round 6 end-user fixes (RP-178 audit)",
+      "predecessors": [
+        "MG-644",
+        "MG-651",
+        "MG-652"
+      ],
+      "slug": "mg-834-drafts-and-provenance-promote-merges-approvals-n",
+      "spec_path": "specs/834-mg-834-drafts-and-provenance-promote-merges-approvals-n",
+      "scope": "Close RP-178 F5-07, F5-08 and F5-09 (docs/lab/eng-support/bug-audit/area-5-orchestration.md). (1) Studio 'Promote draft' (collaborative_mode.cpp:212-228) uses the same three-way merge as `midigenesis_ws promote`, shows conflicts, and never drops main edits made after the draft was created. (2) Each approval records the author of the approved change (provider and model for AI proposals, 'person' or 'offline engine' otherwise): SessionProposal carries its provenance (coordinator.h:101-113). (3) `midigenesis_ws compose --rounds N` runs its rounds on the default presets (today every round stops at no_candidate), and when a round stops it prints and returns the stop reason and detail (orch.revision.infeasible with its findings count)",
+      "acceptance": "a main edit made after a draft was created survives studio promotion (or is shown as a conflict); an offline change approved in an AI session is recorded with author 'offline engine'; `compose --rounds 2 --seed 7` creates at least one review job and draft branch, and a stopped round prints its reason and detail; tests named here pass; `ctest --preset windows-msvc-release -R \"^(gui\\.r6_promote_merges_main_edits|core\\.r6_approval_provenance|cli\\.r6_compose_rounds_run)\"` passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "R6 id: R6-258",
+        "R6 proposal speckit_prompts: docs/lab/round6/prompts.md#r6-258",
+        "R6 proposal paper_claims: [\"C09-R3\",\"C19-R1\",\"C06-R1\"]",
+        "R6 proposal theme: T33",
+        "R6 proposal experiments: []",
+        "R6 proposal evidence_expected: [\".autonomy/evidence/<MG>/drafts-provenance.md\"]",
+        "R6 proposal files: [\"src/gui/collaborative_mode.cpp\",\"src/gui/composer_session.cpp\",\"src/orchestration/coordinator.h\",\"src/composer/full_song_workflow.cpp\",\"src/cli_ws/ws_cli.cpp\",\"tests/r6/drafts_provenance/\"]",
+        "R6 proposal kind: build",
+        "R6 proposal cost: offline",
+        "R6 amendment rp178: research handoff RP-178 2026-12-04 (end-user bug audit, docs/lab/eng-support/bug-audit/); owner request to fix end-user bugs"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-835",
+      "name": "Test-suite honesty and end-user failure-path tests",
+      "phase": "Round 6 end-user fixes (RP-178 audit)",
+      "predecessors": [
+        "MG-644",
+        "MG-651",
+        "MG-652"
+      ],
+      "slug": "mg-835-test-suite-honesty-and-end-user-failure-path-tes",
+      "spec_path": "specs/835-mg-835-test-suite-honesty-and-end-user-failure-path-tes",
+      "scope": "Close RP-178 F7-01, F7-02 and lead L7-04 (docs/lab/eng-support/bug-audit/area-7-coverage.md) and add tests for the failure and edge flows the audit found untested (docs/lab/eng-support/bug-audit/verification.md coverage addendum: 117 flows, 45 covered). (1) CLI error-path tests check the documented exit code, not any non-zero code (cli.usage_exit_code checks 2). (2) Approval-flow tests fail, not skip, when their fixture stages no change. (3) A governance check lists every PASS_REGULAR_EXPRESSION test that would pass with a non-zero exit and requires an explicit reason for each (557 today). (4) Add end-to-end tests for the top failure paths: close after a failed save, File > New with a workspace open, approve then Undo, AI Regenerate/Vary/Revise from the main window, compose on an empty folder, and import of each RP-178 SMF edge file, each failing on the defect it guards",
+      "acceptance": "each changed or new test fails once on a planted defect (recorded in the evidence) and passes on main; the honesty check fails on a planted test that ignores its exit code without a reason; no product behaviour changes; tests named here pass; `ctest --preset windows-msvc-release -R \"^(governance\\.r6_test_honesty|cli\\.r6_exit_codes_exact|gui\\.r6_end_user_failure_paths|cli\\.r6_end_user_failure_paths)\"` passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "R6 id: R6-259",
+        "R6 proposal speckit_prompts: docs/lab/round6/prompts.md#r6-259",
+        "R6 proposal paper_claims: [\"C20-R4\",\"C06-R4\"]",
+        "R6 proposal theme: T33",
+        "R6 proposal experiments: []",
+        "R6 proposal evidence_expected: [\".autonomy/evidence/<MG>/planted-defects.md\"]",
+        "R6 proposal files: [\"tests/\",\"tests/r6/end_user_paths/\",\"scripts/check_test_honesty.py\"]",
+        "R6 proposal kind: build",
+        "R6 proposal cost: offline",
+        "R6 amendment rp178: research handoff RP-178 2026-12-04 (end-user bug audit, docs/lab/eng-support/bug-audit/); owner request to fix end-user bugs"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-04T16:40:13+00:00",
+  "updated_utc": "2026-12-04T17:40:29+00:00",
   "round2": {
     "baseline_revision": "f8f8ea1c1a1ba59ed87d76928c127e06fc45ece8",
     "baseline_count": 136,
@@ -73374,5 +73686,20 @@
     "append_manifest": "docs/lab/engineering/rounds/round6/ledger-append.json",
     "owner_plan": "docs/lab/round6/round6-plan.md",
     "scope_note": "Round 6 owner started after MG-643; the 643 prior records are preserved exactly as data (digest baseline_records_sha256 at baseline_revision); 184 new records appended pending by `ledger.py extend --round 6` with MG ids assigned in the proposal's mg_order; never re-append."
-  }
+  },
+  "round6_amendments": [
+    {
+      "name": "rp178",
+      "date": "2026-12-04",
+      "ids": "MG-828..MG-835",
+      "count": 8,
+      "provenance": "research handoff RP-178 2026-12-04 (end-user bug audit, docs/lab/eng-support/bug-audit/); owner request to fix end-user bugs",
+      "base_revision": "8018c632456e089c8bf2cb7cfc57d3e1502ba98f",
+      "base_count": 827,
+      "base_records_sha256": "fed25d967cd7567c6a1d33a99df8332cabe2f894a666465f1676fc71f2e80b8d",
+      "manifest": "docs/lab/engineering/rounds/round6/ledger-amend-rp178.json",
+      "plan": "docs/lab/engineering/autocreator.md",
+      "id_map": "docs/lab/engineering/rounds/round6/id-map.json"
+    }
+  ]
 }
