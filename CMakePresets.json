@@ -53,6 +53,22 @@
       "description": "Same as windows-msvc for hosts or CI images with Visual Studio 2022.",
       "generator": "Visual Studio 17 2022",
       "binaryDir": "${sourceDir}/build/windows-msvc-vs2022"
+    },
+    {
+      "name": "windows-msvc-ci-ninja",
+      "inherits": "windows-msvc",
+      "displayName": "Windows x64 MSVC (Ninja Multi-Config, CI compiler cache)",
+      "description": "CI only (owner 2026-12-04): the windows-msvc build with the Ninja Multi-Config generator, so the opt-in sccache compiler launcher (MIDIGENESIS_SCCACHE) can work; needs an MSVC developer environment (vcvars64). Local builds keep the Visual Studio presets.",
+      "generator": "Ninja Multi-Config",
+      "architecture": {
+        "value": "x64",
+        "strategy": "external"
+      },
+      "binaryDir": "${sourceDir}/build/windows-msvc-ci-ninja",
+      "cacheVariables": {
+        "CMAKE_CXX_COMPILER": "cl",
+        "CMAKE_CONFIGURATION_TYPES": "Debug;Release"
+      }
     }
   ],
   "buildPresets": [
@@ -97,6 +113,16 @@
     {
       "name": "windows-msvc-vs2022-release",
       "configurePreset": "windows-msvc-vs2022",
+      "configuration": "Release"
+    },
+    {
+      "name": "windows-msvc-ci-ninja-debug",
+      "configurePreset": "windows-msvc-ci-ninja",
+      "configuration": "Debug"
+    },
+    {
+      "name": "windows-msvc-ci-ninja-release",
+      "configurePreset": "windows-msvc-ci-ninja",
       "configuration": "Release"
     }
   ],
@@ -179,6 +205,19 @@
     {
       "name": "windows-msvc-vs2022-release",
       "configurePreset": "windows-msvc-vs2022",
+      "configuration": "Release",
+      "output": {
+        "outputOnFailure": true
+      },
+      "execution": {
+        "noTestsAction": "error",
+        "jobs": 16,
+        "timeout": 600
+      }
+    },
+    {
+      "name": "windows-msvc-ci-ninja-release",
+      "configurePreset": "windows-msvc-ci-ninja",
       "configuration": "Release",
       "output": {
         "outputOnFailure": true
