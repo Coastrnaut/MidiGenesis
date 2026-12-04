@@ -323,9 +323,10 @@ void TestMglCorpus::changedPinsRecordOldHashAndReason() {
         if (prev.empty()) continue;
         ++changed;
         QVERIFY2(prev.size() == 64 && prev != e["midi_sha256"].asString(), e["file"].asString().c_str());
-        QVERIFY2(why.rfind("MG-616 ", 0) == 0, e["file"].asString().c_str());
+        // MG-616 corpus repair; MG-152: MODULATE writes a song key change (research mismatch item 10, ex04)
+        QVERIFY2(why.rfind("MG-616 ", 0) == 0 || why.rfind("MG-152 ", 0) == 0, e["file"].asString().c_str());
     }
-    QCOMPARE(changed, std::size_t(10));  // the nine songs and exercise ex11
+    QCOMPARE(changed, std::size_t(11));  // the nine songs and exercise ex11 (MG-616), exercise ex04 (MG-152)
 }
 
 // MG-615 acceptance (research EP-3): written themes are measured. The pop song's chorus HOOK plays in 3 of 10 sections
