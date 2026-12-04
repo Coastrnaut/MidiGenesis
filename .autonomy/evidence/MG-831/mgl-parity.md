@@ -48,6 +48,13 @@ finding (only the pre-existing `lint.register.missing` on the PAD engine, RP-178
 
 ## Final merge of main
 
-main fed79d96 merged afterwards (ledger and evidence of gate N, tests/qt/CMakeLists.txt RUN_SERIAL for test_sandbox; no source
-change). Re-configured; `ctest --preset windows-msvc-release -R "^(governance|docs)\." -j 8` exit 0 (169/169),
+main 3c1dc792 merged afterwards (ledger and evidence of gate N, tests/qt/CMakeLists.txt RUN_SERIAL for test_sandbox; no source
+change; the earlier commit message named fed79d96 by mistake). Re-configured; `ctest --preset windows-msvc-release -R "^(governance|docs)\." -j 8` exit 0 (169/169),
 governance-docs-after-final-merge.log sha256 530588e5747f0de6cc142f7b2641af2439808e2cb2ff579af9ec1187bb5ebe06. The full-suite result above (1292/1292) stands for the source tree.
+
+## Final merge of main fed79d96 (MG-828)
+
+main fed79d96 merged at 545604317132278266c7a30a4ae96d4bd45adc57 (clean merge, MG-828 start-screen connection files only). Re-configured, Release build,
+full `ctest --preset windows-msvc-release -j 8` (below-normal): 1293/1295, failures core.workspace_writer_standalone and
+test_ai_connection_e2e (load; neither touches MGL or MCP), ctest-full-final2.log sha256 6239bc0061ce94c1db9dbcef50a16fb1022ac17576cec9656cd6fac25373b68a. Both rerun alone
+(`-j 1`): 2/2 passed, ctest-rerun-alone.log sha256 9bd736ab318ec4370f95574412adab31a9288c51c6b0bd823d9b38f69aa879a1.
