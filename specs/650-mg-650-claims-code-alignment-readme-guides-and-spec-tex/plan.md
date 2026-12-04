@@ -76,7 +76,7 @@ round2), Round K>=2 = `round<K+1>.baseline_count - round<K>.baseline_count` for 
 every K. Only the marked
 values and the breakdown are compared, so historical mentions of earlier rounds never fail.
 Self-test (planted, temp copies): stale round "Round 4" (RS1), stale count 610 (RS2), markers removed (RS3), ledger
-with an added `round6` section and one extra record (RS4), breakdown count wrong (RS5), plus the two committed
+with an added `round6` section and one extra record (RS4), breakdown count wrong (RS5), ledger without round keys so Round 1 is expected (RS7, reports RS1), plus the two committed
 fixtures `fixtures/readme_status_round4_unmarked.txt` (the old paragraph, verbatim) and
 `fixtures/readme_status_stale_count.txt` (marked, count 610). The "not done" table row "Still being implemented"
 (README.md:63) is rewritten to Round 5 complete / Round 6 planned; check code RS6 fails if a row still says the Round 4
