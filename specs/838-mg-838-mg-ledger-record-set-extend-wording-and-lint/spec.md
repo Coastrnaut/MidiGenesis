@@ -42,7 +42,8 @@ large parts of the ledger.
 
 **Acceptance Scenarios**:
 
-1. **Given** a scratch copy of the real ledger and the recorded gate manifest of the newest passed feature, **When**
+1. **Given** a scratch copy of the real ledger and a recorded gate manifest (the committed gate run of the passed feature
+   MG-836, its first `evidence` entry), **When**
    both tools record that manifest for a pending feature, **Then** both exit 0, print `recorded N checks for ID`, and
    the two written copies are byte-identical.
 2. **Given** the same manifest recorded again for the feature that already holds it (same run id), with and without
@@ -154,7 +155,7 @@ lines in the same order, the same summary line and the same exit code (0 clean, 
   tests; `.autonomy/evidence/MG-838/parity.md` MUST list each ported command with its test and result.
 - **FR-010**: The new code MUST stay portable standard C++20 with CMake and CTest only (no platform-specific
   headers, no command shells in new code or CMake), Qt-free, offline and download-free; the live ledger is never
-  written by a test; existing CTest names stay unchanged.
+  written by a test; evidence files hold no credentials or tokens; existing CTest names stay unchanged.
 
 ### Key Entities
 
@@ -169,7 +170,8 @@ lines in the same order, the same summary line and the same exit code (0 clean, 
 ### Measurable Outcomes
 
 - **SC-001**: In `governance.r6_ledger_cpp_record_diff`, `governance.r6_ledger_cpp_set_diff` and
-  `governance.r6_ledger_cpp_lint_diff`, 100% of cases show the same exit code, the same stdout lines and
+  `governance.r6_ledger_cpp_lint_diff`, 100% of cases show the same exit code, the same stdout lines (compared line for line, CRLF and LF line ends
+  equal) and
   byte-identical written files for both tools; any difference fails the test.
 - **SC-002**: Every acceptance scenario above maps to at least one case, and every case's expected message appears in
   `ledger.py`'s output (a case that stops planting its defect fails).
