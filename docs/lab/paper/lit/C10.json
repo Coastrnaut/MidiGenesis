@@ -2213,7 +2213,8 @@
   "2026-12-04 RP-176 reread (audit/reread-C10.json): reasons[C10-R3] arxiv:2504.11703 music_domain was: 'absent'; now: 'false'",
   "2026-12-04 RP-176 reread (audit/reread-C10.json): reasons[C10-R4] arxiv:2407.11438 music_domain was: 'absent'; now: 'false'",
   "2026-12-04 RP-176 reread (audit/reread-C10.json): reasons[C10-R4] doi:10.1145/3613904.3642385 music_domain was: 'absent'; now: 'false'",
-  "2026-12-04 RP-176 reread (audit/reread-C10.json): reasons[C10-R4] doi:10.1609/aies.v8i3.36735 music_domain was: 'absent'; now: 'false'"
+  "2026-12-04 RP-176 reread (audit/reread-C10.json): reasons[C10-R4] doi:10.1609/aies.v8i3.36735 music_domain was: 'absent'; now: 'false'",
+  "2026-12-04 RP-176 reread manuscript fix (audit/reread-C10.json, merged list): manuscript line 956 (doi:10.1145/3605764.3623985, C10-R3) was: 'Default-deny destinations block exfiltration paths that LLM-integrated applications otherwise expose, provided the allowed hosts do not relay or redirect (Greshake et al. 2023).'; now: 'Default-deny destinations block exfiltration paths that LLM-integrated applications otherwise expose (Greshake et al. 2023), provided the allowed hosts do not relay or redirect.'"
  ],
  "redteam_response": {
   "source": "lit/redteam-C10.json (RP-147), claim level",

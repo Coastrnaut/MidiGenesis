@@ -2257,7 +2257,9 @@
   "2026-12-04 RP-176 reread (audit/reread-C05.json): reasons[C05-R3] arxiv:2304.05128 music_domain was: 'absent'; now: 'false (non-music work)'",
   "2026-12-04 RP-176 reread (audit/reread-C05.json): reasons[C05-R3] doi:10.1162/tacl_a_00713 music_domain was: 'absent'; now: 'false (non-music work)'",
   "2026-12-04 RP-176 reread (audit/reread-C05.json): reasons[C05-R4] arxiv:2503.13657 music_domain was: 'absent'; now: 'false (non-music work)'",
-  "2026-12-04 RP-176 reread (audit/reread-C05.json): reasons[C05-R4] arxiv:2505.00212 music_domain was: 'absent'; now: 'false (non-music work)'"
+  "2026-12-04 RP-176 reread (audit/reread-C05.json): reasons[C05-R4] arxiv:2505.00212 music_domain was: 'absent'; now: 'false (non-music work)'",
+  "2026-12-04 RP-176 reread manuscript fix (audit/reread-C05.json, merged list): manuscript line 1129 (doi:10.31224/7995, C05-R3) was: 'M6(GPT)3, MusicAgent, StruSpec and Okuda and Jo use hosted models.'; now: 'M6(GPT)3, MusicAgent and Okuda and Jo use hosted models, and StruSpec names four frontier model profiles (DeepSeek V4 Pro, GLM-5.2, GPT-5.6-terra and Claude Sonnet 4.6) without describing a local deployment.'",
+  "2026-12-04 RP-176 reread manuscript fix (audit/reread-C05.json, merged list): manuscript line 771 (doi:10.31224/7995, C05-R3) was: '- Ding (2026). Executable but Wrong:'; now: '- Zhengyang Ding (2026). Executable but Wrong:'"
  ],
  "redteam_response": {
   "source": "lit/redteam-C05.json (RP-142)",
