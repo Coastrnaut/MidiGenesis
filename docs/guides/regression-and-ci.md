@@ -10,11 +10,13 @@ From a clean merged `main`:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts/run-gates.ps1 -Feature MG-XXX `
-    -Steps "configure,build-debug,build-release,test-release,core-configure,core-build,core-test"
+    -Steps "configure,build-release,test-release,core-configure,core-build-release,core-test-release"
 ```
 
 `run-gates.ps1` writes `.autonomy/evidence/MG-XXX/<run>/manifest.json` with the exact commit, the dirty flag, and per
-step the command, exit code, log path and log SHA-256. Debug is compiled; Debug tests are not run (owner rule).
+step the command, exit code, log path and log SHA-256. These six steps are also the default when `-Steps` is omitted.
+The local gate does not compile Debug (owner, 2026-12-04): the CI `build-debug` job is the Debug compile check, and
+`build-debug` stays available as an optional step. Debug tests are not run (owner rule).
 
 ### Gate in a dedicated worktree
 
@@ -23,8 +25,7 @@ persistent worktree, pinned at one commit (owner, 2026-12-04):
 
 ```powershell
 # pin at the current main HEAD, default worktree .claude/worktrees/gate
-powershell -ExecutionPolicy Bypass -File scripts/run-gates.ps1 -Feature MG-XXX -GateWorktree `
-    -Steps "configure,build-debug,build-release,test-release,core-configure,core-build-release,core-test-release"
+powershell -ExecutionPolicy Bypass -File scripts/run-gates.ps1 -Feature MG-XXX -GateWorktree
 # pin at a given commit and/or use another worktree path
 powershell -ExecutionPolicy Bypass -File scripts/run-gates.ps1 -Feature MG-XXX -Commit <sha> -Worktree <path> -Steps ...
 # resume a failed run at the commit it tested, wherever main is now
