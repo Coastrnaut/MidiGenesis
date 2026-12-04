@@ -1,14 +1,14 @@
 {
   "feature": "MG-650",
   "r6_id": "R6-247",
-  "revision": "00ad195558b3e6010ff592b3fb43184b87fe986a",
-  "created_utc": "2026-12-04T06:08:25+00:00",
+  "revision": "444e1a8916594447e84c7aa1165819819248649f",
+  "created_utc": "2026-12-04T06:13:20+00:00",
   "checks": [
     {
       "name": "governance.r6_readme_status",
       "command": "python -I tests/r6/claims_docs/check_claims_docs.py readme-status",
       "exit_code": 0,
-      "duration_s": 1.734,
+      "duration_s": 2.047,
       "log": ".autonomy/evidence/MG-650/logs/r6_readme_status.log",
       "log_sha256": "38755de4349ad95d0d4ae68123d045c50ba895e865c35a0832f07de12018a6cd",
       "result_line": "r6_readme_status: OK round 5 records 643; self-test 9/9 planted rejected"
@@ -17,7 +17,7 @@
       "name": "docs.r6_readme_loopback_wording",
       "command": "python -I tests/r6/claims_docs/check_claims_docs.py loopback",
       "exit_code": 0,
-      "duration_s": 1.047,
+      "duration_s": 1.032,
       "log": ".autonomy/evidence/MG-650/logs/r6_readme_loopback_wording.log",
       "log_sha256": "5875b07b3937af74079696389d3bf9b8e1c273e22dd24866e977e394b7c63177",
       "result_line": "r6_readme_loopback_wording: OK 3 triggers; self-test 5/5 planted rejected"
@@ -26,7 +26,7 @@
       "name": "docs.r6_engines_determinism_scope",
       "command": "python -I tests/r6/claims_docs/check_claims_docs.py engines",
       "exit_code": 0,
-      "duration_s": 0.781,
+      "duration_s": 0.828,
       "log": ".autonomy/evidence/MG-650/logs/r6_engines_determinism_scope.log",
       "log_sha256": "09ae3d79bc9b624d438b8a16764db02c7f67f5e7a5e0337b8145b78fd75b0770",
       "result_line": "r6_engines_determinism_scope: OK 10 libm files; self-test 4/4 planted rejected"
@@ -35,7 +35,7 @@
       "name": "docs.r6_spec215_soft_tempo",
       "command": "python -I tests/r6/claims_docs/check_claims_docs.py spec215",
       "exit_code": 0,
-      "duration_s": 0.688,
+      "duration_s": 1.0,
       "log": ".autonomy/evidence/MG-650/logs/r6_spec215_soft_tempo.log",
       "log_sha256": "fb2bc18ad041952c364280c40d7efc809d7bc4f29e0dcf3f2fdc447bde875f55",
       "result_line": "r6_spec215_soft_tempo: OK commit a7b6f391 full 0.25 warn 0.10; self-test 5/5 planted rejected"
