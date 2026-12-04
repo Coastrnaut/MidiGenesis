@@ -8,6 +8,14 @@
 
 **Input**: User description: "MG-656 (R6-032) Fault-injection decorator over the scripted mock provider. Why: theme T4 (Provider fault injection, re-check gate and revision strategies); enables the experiments of theme T4. Who: people and agents using the MidiGenesis CLI and MCP tools, and experiment runners. Behaviour: every provider experiment can be dry-run offline. Acceptance scenarios: Dry runs of every provider arm complete at 0 USD with label `mock`; mock results are never reported as model results. Failure that must be detectable: A mock result is reported without the mock label."
 
+## Clarifications
+
+### Session 2026-12-04
+
+- Q: Does the fault-injection provider use the network? → A: None; in-process.
+- Q: Why not a new mock class? → A: ScriptedModelProvider, MockProvider, RecordingProvider and ReplayProvider already exist; only the fault schedule is missing.
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound connections, 0 USD.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Dry-run a provider experiment arm offline with declared faults (Priority: P1)
@@ -81,7 +89,8 @@ A schedule file with an unknown fault class, a call number below 1, an HTTP stat
 - **FR-009**: Schedule entries for calls that were never made MUST be listed as not reached in the record export.
 - **FR-010**: The provider MUST be registered so that code which builds providers by kind can obtain it as a mock provider; the existing scripted, replay and plain mock providers keep their behaviour unchanged.
 - **FR-011**: A label check MUST report any response or record that lacks the mock label as a failure (the detectable failure of this feature).
-- **FR-012**: The feature MUST stay in the Qt-free, network-free core.
+- **FR-012**: The feature MUST stay in the Qt-free, network-free core: it runs in-process only, makes zero outbound connections and adds no new reply or replay logic (authored replies come from the existing scripted mock, recorded replies only from the existing replay provider).
+- **FR-013**: The feature MUST NOT contact any provider or change offline behaviour: the offline default, provider selection, consent and budget behaviour of the studio stay exactly as before, and every dry run costs 0 USD.
 
 ### Key Entities
 
