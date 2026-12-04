@@ -289,6 +289,70 @@ ModelSelection selectPinnedModel(const std::vector<ListedClaudeModel>& models, s
 
 void ClaudeConnector::setPinnedModel(std::string id) { pinned_ = std::string(trim(id)); }
 
+std::string selectionReasonName(SelectionReason r) {
+    switch (r) {
+        case SelectionReason::None: return "none";
+        case SelectionReason::Pinned: return "pinned";
+        case SelectionReason::Newest: return "newest";
+        case SelectionReason::BestAvailable: return "best_available";
+    }
+    return "none";
+}
+
+std::optional<SelectionReason> selectionReasonFromName(std::string_view name) {
+    if (name == "none") return SelectionReason::None;
+    if (name == "pinned") return SelectionReason::Pinned;
+    if (name == "newest") return SelectionReason::Newest;
+    if (name == "best_available") return SelectionReason::BestAvailable;
+    return std::nullopt;
+}
+
+std::string unpinnedAnnouncement(std::string_view modelId) { return "model not pinned; using " + std::string(modelId); }
+
+ModelSelectionRecord selectionRecordOf(const ModelSelection& s, bool bestAvailableAccepted) {
+    ModelSelectionRecord r;
+    if (!s.found) return r;
+    r.model = s.model.id;
+    r.reason = s.reason;
+    if (s.pinned) {
+        r.selection = SelectionReason::Pinned;
+        r.pinnedModel = s.model.id;
+        return r;
+    }
+    r.selection = bestAvailableAccepted ? SelectionReason::BestAvailable : SelectionReason::Newest;
+    r.announcement = unpinnedAnnouncement(s.model.id);
+    return r;
+}
+
+Json selectionRecordToJson(const ModelSelectionRecord& r) {
+    return Json(JsonObject{{"selection", Json(selectionReasonName(r.selection))},
+                           {"model", Json(r.model)},
+                           {"pinned_model", Json(r.pinnedModel)},
+                           {"reason", Json(r.reason)},
+                           {"announcement", Json(r.announcement)},
+                           {"capability_probe", Json(r.capabilityProbe)}});
+}
+
+Result<ModelSelectionRecord> selectionRecordFromJson(const Json& j) {
+    using R = Result<ModelSelectionRecord>;
+    if (!j.isObject()) return R::fail("audit.format", "the model selection is not an object");
+    ModelSelectionRecord r;
+    auto str = [&](const char* key, std::string& out) {
+        if (!j.contains(key)) return true;
+        if (!j[key].isString()) return false;
+        out = j[key].asString();
+        return true;
+    };
+    std::string sel = "none";
+    if (!str("selection", sel) || !str("model", r.model) || !str("pinned_model", r.pinnedModel) || !str("reason", r.reason) ||
+        !str("announcement", r.announcement) || !str("capability_probe", r.capabilityProbe))
+        return R::fail("audit.format", "a model selection field is not a string");
+    const auto reason = selectionReasonFromName(sel);
+    if (!reason) return R::fail("audit.format", "unknown model selection '" + clip(sel, 32) + "'");
+    r.selection = *reason;
+    return r;
+}
+
 std::string connectErrorName(ConnectErrorKind k) {
     switch (k) {
         case ConnectErrorKind::None: return "none";
@@ -468,6 +532,10 @@ ConnectResult ClaudeConnector::commit(std::string_view key, const ValidationOutc
     r.isOpus = v.selection.isOpus;
     r.pinned = v.selection.pinned;
     r.notices = commit_.notices();
+    // MG-657: tie the run to its model version; an unpinned run announces its model before any call.
+    r.selection = selectionRecordOf(v.selection, !v.ok);
+    r.announcement = r.selection.announcement;
+    if (!r.announcement.empty()) r.notices.insert(r.notices.begin(), r.announcement);
     r.statusText = "Connected: " + m.displayName;
     if (r.pinned) r.statusText += " (pinned model " + m.id + ")";
     else if (!r.isOpus) r.statusText += " (not an Opus model: no Opus model is available to this key)";
