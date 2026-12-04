@@ -143,7 +143,7 @@
 
 ## C05
 - **Strongest counterargument:** Red team RP-142 (strongest counterargument): the endpoint, unsupported revision diagnoses, is measured by no study with musical tools; tools ground facts, not diagnoses. LLMs are weakest at locating errors in scores (ABC-Eval error-detection macro-F1 at most 27.2), with bare test results as feedback repair gained little over resampling (Olausson et al. 2024), a content-based key analyzer agreed with corpus labels on 0.750 of 400 tunes (MusicRLVR), and for Llama-3.1-8B calling search and Python itself accuracy fell from 83.47% to 60.23% on GSM8K (Barkley and van der Merwe 2024), matching the paper's own exploratory runs (diagnosis tool misleading on 2 of 4 songs; Qwen 0 tool calls). Answer: conceded for the musical endpoint and for small local models calling tools themselves; the claim is narrowed to fact grounding, explicit-rule validation and coarse trace classification. Partial answer from the record: the score errors LLMs miss in ABC-Eval are rule-checkable (wrong bar durations, out-of-key accidentals, large leaps), and a deterministic verifier caught such violations in music programs (StruSpec: 81% compiled, 16% satisfied every explicit constraint; located counterexamples raised repair from 5.17% to 16.00%); the explicit meter check in MusicRLVR was exact on 400 tunes; harness-injected search raised the same 8B model's TriviaQA accuracy (60.37% to 67.47%). What tools can do is catch explicit-rule violations the model misses, not supply the diagnosis. Earlier counterarguments remain: extra information or calls rather than grounding (Kamoi et al. 2024 Sec 5.1), format costs (Tam et al. 2024, contested by Nguyen et al. 2026), and non-local edits favouring whole files (Andrejev 2026, preprint).
-- **Reviewer:** Round 5: round-4 fixes verified (source_url on the seven regressed links, versions match the cached PDFs; all 49 hashes match). Tao et al. (R2, indirect) and Done Is Not Correct (R3, direct) now count; Repair or Resample (R4, direct) and MAST confirmed. Counts with this file: R1 3/1, R2 4/2, R3 5/4, R4 4/4. Remaining fixes: Tao is not a controlled comparison (recipes unmatched); ClashEval metric mix (Claude Opus 0.313, not 0.16); stale 'pending re-review' in node, gaps, notes and three red-team responses; Done Is Not Correct author name. Code facts (whole-score commit, exit codes, locks in the score) verified at origin/main. Closable after fixes 1-4; no new red team.
+- **Reviewer:** Round 14: C05-R2 Diff-XYZ link re-reviewed against the corrected wording (cached PDF, hash verified, read): partial, indirect; not countable. Other C05 links and reasons unchanged (not re-reviewed). C05-R2 becomes 3 countable / 2 direct.
 - C05-R1 contrary: ReAct: Synergizing Reasoning and Acting in Language Models (Table 1 (HotpotQA EM), Table 2 (failure modes)): ReAct alone scored below chain-of-thought on HotpotQA exact match (27.4 vs CoT 29.4 and CoT-SC 33.4, Table 1) but above it on FEVER (60.9 vs 56.3), and ReAct combined with CoT-SC was best on HotpotQA (35.1); among its HotpotQA failures 47% were reasoning errors (CoT 16%) and 23% non-informative search (Table 2). Bearing: Grounding removed hallucination from sampled failures; accuracy fell on HotpotQA but rose on FEVER, and failures moved to reasoning and search errors.
 - C05-R1 contrary: ToolBeHonest: A Multi-level Hallucination Diagnostic Benchmark for Tool-Augmented Large Language Models (Abstract; Sec 4, Table 2 (ToolBH leaderboard)): Even with tools available, models hallucinated tool calls, non-existent tools or solvability; overall scores out of 100 were 45.3 for Gemini-1.5-Pro and 37.0 for GPT-4o, and open-weight models scored 3.7-14.6 (Llama-3-70B 14.6, Llama-3-8B 8.1). Bearing: Tools add failure modes of their own: models invent or misuse tools and misjudge what tools can establish (best overall 45.3 of 100; the 2024 open-weight models 3.7-14.6); larger size did not guarantee better scores.
 - C05-R1 contrary: Investigating the Role of Prompting and External Tools in Hallucination Rates of Large Language Models (Abstract; Sec 3.1 (DDGA strategy); Sec 3.3 (agent architectures); Sec 3.5 (metrics); Table 2 (TriviaQA, DDGA vs Control); Table 4 (GSM8K, TriviaQA, MMLU agents); Sec 5 Conclusion): For Llama-3.1-8B calling search and a Python interpreter itself, GSM8K accuracy fell from 83.47% (control, no tools) to 60.23% for the ReAct agent (wrong answers 165.33 vs 397.67 of 1,000, Table 4; 'hallucinated' counts every incorrect graded answer); TriviaQA and MMLU agents were also below control (TriviaQA 67.72% vs 60.21-60.57%). In the same paper, harness-injected search (DDGA: the system ran a DuckDuckGo search and put the snippets in the prompt) raised TriviaQA accuracy over control, 60.37% to 67.47% at temperature 0.5 (Table 2; Llama-3-8B Q6). Bearing: An 8B open model that called tools itself gave more wrong answers (GSM8K 83.47% to 60.23%), while harness-injected search raised its TriviaQA accuracy (60.37% to 67.47%); for MidiGenesis, analyzers run by the harness are the favourable case, model-invoked tools on a small local model the unfavourable one.
@@ -592,23 +592,23 @@
 
 | Claim | Contrary (claim/reason/displaced) | Reviewed by a review file | Red-team a/b/c/d/none | Review a/b/c/d/none | CL- a/b/c/d/none | Wording log |
 |---|---|---|---|---|---|---|
-| C01 | 34 (0/30/4) | 25 | 8/44/69/5/0 | 0/0/0/0/0 | 2/8/8/1/0 | 17 |
-| C02 | 21 (0/21/0) | 12 | 1/12/31/0/0 | 0/1/15/0/0 | 0/0/0/0/0 | 9 |
-| C03 | 29 (5/23/1) | 26 | 3/23/58/2/0 | 0/0/0/0/0 | 0/4/14/0/0 | 25 |
-| C04 | 29 (0/29/0) | 22 | 0/16/29/4/0 | 0/9/15/0/0 | 0/1/2/0/0 | 57 |
-| C05 | 31 (0/31/0) | 27 | 3/17/26/1/0 | 1/9/14/0/0 | 0/0/0/0/0 | 110 |
-| C06 | 27 (0/27/0) | 18 | 3/17/47/0/0 | 0/0/0/0/0 | 0/3/5/0/0 | 32 |
-| C07 | 28 (0/24/4) | 17 | 2/15/41/4/0 | 0/0/0/0/0 | 0/8/9/1/0 | 25 |
-| C08 | 23 (0/23/0) | 17 | 1/22/20/2/1 | 0/5/3/0/0 | 0/2/1/0/0 | 34 |
-| C09 | 24 (0/24/0) | 20 | 0/19/29/4/0 | 0/0/0/0/0 | 0/2/1/0/0 | 43 |
-| C10 | 25 (0/25/0) | 21 | 2/20/25/0/0 | 0/8/10/0/0 | 0/2/1/0/0 | 61 |
-| C11 | 21 (0/21/0) | 14 | 0/19/28/0/0 | 0/0/0/0/0 | 0/8/6/0/0 | 54 |
-| C12 | 29 (0/29/0) | 25 | 1/9/34/0/0 | 0/0/0/0/0 | 0/2/2/0/0 | 52 |
-| C13 | 16 (0/16/0) | 14 | 6/16/32/0/0 | 0/1/12/0/0 | 0/2/3/0/0 | 37 |
-| C14 | 18 (0/18/0) | 12 | 2/21/21/0/0 | 0/3/5/0/0 | 0/0/0/0/0 | 26 |
-| C15 | 17 (0/17/0) | 12 | 4/17/30/2/0 | 0/0/0/0/0 | 1/2/0/0/0 | 24 |
-| C16 | 27 (0/27/0) | 23 | 1/15/60/1/0 | 0/0/0/0/0 | 0/3/4/0/0 | 25 |
-| C17 | 19 (0/19/0) | 16 | 0/18/23/0/0 | 0/4/5/3/0 | 0/2/2/0/0 | 42 |
-| C18 | 19 (0/19/0) | 15 | 1/17/34/0/2 | 0/0/0/0/0 | 0/5/2/0/0 | 37 |
-| C19 | 19 (0/19/0) | 19 | 4/12/29/0/0 | 0/10/50/0/0 | 0/2/2/0/0 | 38 |
-| C20 | 24 (0/24/0) | 21 | 0/12/48/3/0 | 0/0/50/1/0 | 0/2/5/0/0 | 24 |
+| C01 | 34 (0/30/4) | 25 | 8/44/69/5/0 | 0/0/0/0/0 | 2/8/8/1/0 | 28 |
+| C02 | 21 (0/21/0) | 12 | 1/12/31/0/0 | 0/1/15/0/0 | 0/0/0/0/0 | 21 |
+| C03 | 29 (5/23/1) | 26 | 3/23/58/2/0 | 0/0/0/0/0 | 0/4/14/0/0 | 27 |
+| C04 | 29 (0/29/0) | 22 | 0/16/29/4/0 | 0/9/15/0/0 | 0/1/2/0/0 | 76 |
+| C05 | 31 (0/31/0) | 27 | 3/17/26/1/0 | 1/9/14/0/0 | 0/0/0/0/0 | 125 |
+| C06 | 27 (0/27/0) | 18 | 3/17/47/0/0 | 0/0/0/0/0 | 0/3/5/0/0 | 42 |
+| C07 | 28 (0/24/4) | 17 | 2/15/41/4/0 | 0/0/0/0/0 | 0/8/9/1/0 | 52 |
+| C08 | 23 (0/23/0) | 17 | 1/22/20/2/1 | 0/5/3/0/0 | 0/2/1/0/0 | 60 |
+| C09 | 24 (0/24/0) | 20 | 0/19/29/4/0 | 0/0/0/0/0 | 0/2/1/0/0 | 65 |
+| C10 | 25 (0/25/0) | 21 | 2/20/25/0/0 | 0/8/10/0/0 | 0/2/1/0/0 | 80 |
+| C11 | 21 (0/21/0) | 14 | 0/19/28/0/0 | 0/0/0/0/0 | 0/8/6/0/0 | 84 |
+| C12 | 29 (0/29/0) | 25 | 1/9/34/0/0 | 0/0/0/0/0 | 0/2/2/0/0 | 82 |
+| C13 | 16 (0/16/0) | 14 | 6/16/32/0/0 | 0/1/12/0/0 | 0/2/3/0/0 | 63 |
+| C14 | 18 (0/18/0) | 12 | 2/21/21/0/0 | 0/3/5/0/0 | 0/0/0/0/0 | 30 |
+| C15 | 17 (0/17/0) | 12 | 4/17/30/2/0 | 0/0/0/0/0 | 1/2/0/0/0 | 43 |
+| C16 | 27 (0/27/0) | 23 | 1/15/60/1/0 | 0/0/0/0/0 | 0/3/4/0/0 | 45 |
+| C17 | 19 (0/19/0) | 16 | 0/18/23/0/0 | 0/4/5/3/0 | 0/2/2/0/0 | 55 |
+| C18 | 19 (0/19/0) | 15 | 1/17/34/0/2 | 0/0/0/0/0 | 0/5/2/0/0 | 45 |
+| C19 | 19 (0/19/0) | 19 | 4/12/29/0/0 | 0/10/50/0/0 | 0/2/2/0/0 | 55 |
+| C20 | 24 (0/24/0) | 21 | 0/12/48/3/0 | 0/0/50/1/0 | 0/2/5/0/0 | 46 |
