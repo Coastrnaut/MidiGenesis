@@ -18,13 +18,13 @@ mg_test_program(mg_core_tests catalog_tool tools/catalog_tool.cpp)
 target_link_libraries(catalog_tool PRIVATE mg_core)
 mg_apply_flags(catalog_tool)
 # MG-252: catalog integration (metadata, vocabulary, >= 250 target, fixture runs, MGL reachability, genre-profile
-# references, docs/catalog/integration.md freshness) and its negative self-test; Qt-free, every preset.
+# references, docs/lab/catalog/integration.md freshness) and its negative self-test; Qt-free, every preset.
 add_test(NAME catalog.integration COMMAND mg_core_tests catalog_tool integration-check "${PROJECT_SOURCE_DIR}")
 set_tests_properties(catalog.integration PROPERTIES TIMEOUT 600 PASS_REGULAR_EXPRESSION "\\(target 250\\), 0 gaps, report fresh")
 add_test(NAME catalog.integration_negative COMMAND mg_core_tests catalog_tool integration-selftest)
 set_tests_properties(catalog.integration_negative PROPERTIES PASS_REGULAR_EXPRESSION "integration selftest: all [0-9]+ defects detected")
 # MG-253: multi-seed semantic diversity, near-duplicates, coverage matrix (5 contexts x 8 seeds), alias audit and
-# instability; docs/catalog/semantic-diversity.md freshness; negative self-test. Qt-free, every preset.
+# instability; docs/lab/catalog/semantic-diversity.md freshness; negative self-test. Qt-free, every preset.
 add_test(NAME catalog.semantic_diversity COMMAND mg_core_tests catalog_tool diversity-check "${PROJECT_SOURCE_DIR}")
 set_tests_properties(catalog.semantic_diversity PROPERTIES TIMEOUT 900 PASS_REGULAR_EXPRESSION "strategies, 0 violations, report fresh")
 add_test(NAME catalog.semantic_diversity_negative COMMAND mg_core_tests catalog_tool diversity-selftest)

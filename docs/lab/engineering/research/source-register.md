@@ -6214,7 +6214,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Provenance / licence: Documentation paraphrased; nothing copied.
 - Design hypothesis: A pristine sandbox without developer tools is a cheap, manual clean-machine check of the ZIP that the owner can run when the Hyper-V script is not wanted.
 - Alternatives: Hyper-V VM through scripts/owner/hyperv-clean-vm.ps1 (stronger: no network adapter, power-cut step); dev-host clean PATH (not a clean machine).
-- Test: docs/guides/owner-validation.md Windows Sandbox section; scripts/release_docs_check.py (owner-only rows owner-pending)
+- Test: docs/lab/owner/owner-validation.md Windows Sandbox section; scripts/release_docs_check.py (owner-only rows owner-pending)
 - Decision: MG-579: the packaging document lists Windows Sandbox (networking disabled) as a manual alternative clean-machine check, owner-pending, separate from automated evidence.
 - Informs: MG-579
 ### Round 3 candidate decision sources (MG-507..MG-511)
