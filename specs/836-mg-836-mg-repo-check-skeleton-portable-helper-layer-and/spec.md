@@ -23,6 +23,16 @@ checks: the active-scope check (CTest `governance.active_scope`, with its negati
 `governance.edit_paths_negative`) and the artwork check (`docs.artwork`). Later batches (R6-268..R6-280) add
 subcommands; they must be able to do so in parallel with few merge conflicts.
 
+## Clarifications
+
+### Session 2026-12-04
+
+- Q: Does mg_repo_check link Qt? → A: No: it links only mg_core (for JSON) and the standard library.
+- Q: Where does the file list come from? → A: From `git ls-files` run by the CTest driver with execute_process and
+  passed as a file, so the C++ code starts no process.
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound
+  connections, 0 USD.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - One portable program runs the repository checks (Priority: P1)
@@ -137,8 +147,9 @@ record whose test is no longer registered.
   Windows-only headers or calls, start other programs, or open network connections. Running programs (for example
   `git ls-files`), timeouts, logs and hashes are done by CMake and CTest.
 - **FR-003**: A shared helper layer MUST provide repository-root discovery (walk up to the folder holding
-  `CMakePresets.json`), the repository file list (from a list file the CTest driver writes with `git ls-files`, or a
-  pruned filesystem walk), Markdown link, heading-anchor and table parsing, a broken-link finder, JSON reading and a
+  `CMakePresets.json`), the repository file list (from a list file the CTest driver writes with
+  `git ls-files --cached --others --exclude-standard` through CMake `execute_process` and passes with `--files`; a
+  pruned filesystem walk only when no list is given, as in planted temporary trees), Markdown link, heading-anchor and table parsing, a broken-link finder, JSON reading and a
   defect reporter (one `DEFECT <file>:<line> <text>` line per defect, exit 1).
 - **FR-004**: The helper layer MUST have a self-test (`mg_repo_check self-test`) covering every helper of FR-003 and
   running the planted cases of every registered check; it is registered as `governance.r6_repo_check_helpers`.
