@@ -51,12 +51,12 @@
 
 ## Phase 5: Polish and final checks
 
-- [ ] T013 Test-count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_metric_validity|governance\.r6_metric_validity_table)"` reports `Total Tests: 2`
-- [ ] T014 `git merge main` (resolve and commit at once), Release build, run both named tests (below-normal, -j 8) and the governance/docs suite `-R "^(governance|docs)\."`
-- [ ] T015 Core-release build and tests: skipped in the slot (lead override B6; the lead's gate builds and tests windows-msvc-core-release)
-- [ ] T016 Full Release ctest `ctest --preset windows-msvc-release -j 8` (below-normal); rerun load-related timeouts alone; record both counts
-- [ ] T017 Write evidence under .autonomy/evidence/MG-646/ (commands, exit codes, log sha256, revision) in evidence.md; no credentials or personal paths
-- [ ] T018 Checklist count: `grep -c "\- \[ \]" specs/646-mg-646-per-metric-validity-record-metriccard-data/checklists/*.md` prints 0 for each file
+- [X] T013 Test-count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_metric_validity|governance\.r6_metric_validity_table)"` reports `Total Tests: 2`
+- [X] T014 `git merge main` (resolve and commit at once), Release build, run both named tests (below-normal, -j 8) and the governance/docs suite `-R "^(governance|docs)\."`
+- [X] T015 Core-release build and tests: skipped in the slot (lead override B6; the lead's gate builds and tests windows-msvc-core-release)
+- [X] T016 Full Release ctest `ctest --preset windows-msvc-release -j 8` (below-normal); rerun load-related timeouts alone; record both counts
+- [X] T017 Write evidence under .autonomy/evidence/MG-646/ (commands, exit codes, log sha256, revision) in evidence.md; no credentials or personal paths
+- [X] T018 Checklist count: `grep -c "\- \[ \]" specs/646-mg-646-per-metric-validity-record-metriccard-data/checklists/*.md` prints 0 for each file
 - [ ] T019 Final P9 report to the lead (slot clean, commits, counts, evidence hashes)
 
 ## Dependencies
