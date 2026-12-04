@@ -3,7 +3,8 @@
 Usage: `python -I scripts/round5_handoff_check.py [--root DIR] [--ledger PATH] [--self-test]`
 
 Exit codes: 0 OK, 1 violations (`ERROR R5H<n> ...` lines), 2 missing or unreadable input. Information lines start with
-`info:`. Success line: `round5 handoff: OK (<n> IDs, <p> pass, <m> merged, <q> pending merge, <h> owner hold, ...)`.
+`info:`. Success line: `round5 handoff: OK (IDs: <n>; <status>: <count>; ...)`, one count per status present (for example
+`round5 handoff: OK (IDs: 32; pass: 31; in progress: 1)`).
 Without a `round5` block in the ledger: `round5 handoff: OK (not checked: the ledger does not declare Round 5)`.
 Self-test success line: `round5 handoff selftest: all <N> defects detected`.
 
