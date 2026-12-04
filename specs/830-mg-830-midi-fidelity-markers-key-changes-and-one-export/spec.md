@@ -10,6 +10,14 @@
 
 Context: closes the RP-178 audit findings F3-01 (markers dropped on import), F3-02 (key changes and keys off track 1 dropped on import) and F3-04 (rewrites and key approximations silent outside the legacy bundle) recorded in `docs/lab/eng-support/bug-audit/area-3-midi-render.md`. It extends the passed MG-648 export report (bundle only) to the other MIDI export paths under a new id; MG-648 is not reopened.
 
+## Clarifications
+
+### Session 2026-12-04
+
+- Q: How does this feature relate to the passed MG-648? → A: MG-648 passed for the bundle; this new id extends the report to the other paths (never a reopen, cycle-time rule 8).
+- Q: Is the export format changed? → A: No bytes change for files without markers, key changes or rewrites.
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound connections, 0 USD.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Sections survive a MIDI round trip (Priority: P1)
@@ -93,7 +101,7 @@ A person or agent exports MIDI from any MidiGenesis path: `midigenesis_ws export
 - **FR-012**: `midigenesis_ws export --json` in mid format MUST include the same `export_report` object in its JSON result.
 - **FR-013**: Written MIDI bytes MUST NOT change for songs without markers, key changes or rewrites; files of songs with them change only in what this feature adds on import. The export report is computed alongside the writer and never changes the written bytes.
 - **FR-014**: Exit codes MUST NOT change; a report is informational and an export with a report still succeeds with its usual exit code. No new exit code is introduced.
-- **FR-015**: The feature MUST stay offline (zero outbound connections, no provider), keep the musical core free of Qt, and write no credentials or personal data into reports or evidence.
+- **FR-015**: The feature MUST stay offline (zero outbound connections, no provider, 0 USD), keep the musical core free of Qt, and write no credentials or personal data into reports or evidence.
 
 ### Key Entities
 
