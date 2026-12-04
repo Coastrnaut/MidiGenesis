@@ -39,6 +39,7 @@ def pre_extend_ledger() -> dict:
     d["features"] = [f for f in d["features"] if int(f["id"][3:]) <= 611]
     d.pop("round5", None)
     d.pop("round6", None)  # MG-644: the live ledger may already declare Round 6 (MG-644..MG-827)
+    d.pop("round6_amendments", None)  # Round 6 amendment rp178
     if int(str(d.get("current", "MG-001"))[3:]) > 611:
         d["current"] = "MG-582"
     return d
@@ -350,7 +351,7 @@ class ValidatorScopeTest(unittest.TestCase):
         docs = [p.name for p in L.plan_docs()]
         self.assertEqual(docs, ["autocreator-round1.md", "autocreator-round2.md", "autocreator-round3.md",
                                 "autocreator-round4.md", "autocreator-round5.md", "autocreator.md"])
-        self.assertEqual([e["id"] for e in L.parse_spec()], [f"MG-{i:03d}" for i in range(1, 828)])
+        self.assertEqual([e["id"] for e in L.parse_spec()], [f"MG-{i:03d}" for i in range(1, 836)])
 
 
 class BindingTest(unittest.TestCase):
@@ -430,8 +431,8 @@ class ReportsTest(unittest.TestCase):
             r = final_reconcile.Reconciler(ROOT, head(), ledger_path=p).run()
             self.assertEqual(r["errors"], [], r["errors"][:5])
             self.assertEqual(r["scope"]["last"], "MG-611")
-            self.assertEqual(r["planned"]["ids"], "MG-612..MG-827")
-            self.assertEqual(r["planned"]["count"], 216)
+            self.assertEqual(r["planned"]["ids"], "MG-612..MG-835")  # Round 6 amendment rp178 included
+            self.assertEqual(r["planned"]["count"], 224)
             self.assertEqual(r["rounds"][3]["plan"], "docs/lab/engineering/rounds/archive/autocreator-round4.md")
             self.assertEqual(r["round4"]["ids"], "MG-582..MG-611")
             p.write_text(json.dumps(self.post), encoding="utf-8")

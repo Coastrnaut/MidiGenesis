@@ -227,16 +227,23 @@ Without `--grant-propose` the workspace server is read-only. Compiling a candida
 `midigenesis_mcp --grant candidate.write`; there is no tool that approves, merges, changes locks or writes the main
 branch.
 
-## Budget (estimates)
+## Budget
 
-These figures are the research lead's estimates from the production strategy, not measurements:
+One full song has been made with real providers (the real song production check, run on 2026-12-03 with
+`claude-opus-5-5` and `qwen/qwen3.8-27b` in LM Studio; record `.autonomy/evidence/MG-642/real-song/summary.json`,
+`campaign_totals`):
 
-- one song: about 4 to 7 Claude calls (about 0.10 to 0.25 USD), 10 to 20 Qwen calls and about 20 offline compiles;
-- a 4-track EP: Claude 14 to 19 calls, about 0.5 to 1.0 USD, and 24 to 36 Qwen calls;
-- a 10-track album: about 3 USD.
+- one song (measured): 6 Claude requests, 21,690 input and 42,276 output tokens, 0.93228 USD (about 0.93 USD) at the
+  prices entered for that run; 4 local Qwen requests (4,492 input and 14,089 output tokens, no charge); one run,
+  so treat it as one data point, not a range;
+- a 4-track EP: about 3.7 USD of Claude use if each song costs what the measured song did (scaled, not measured);
+- a 10-track album: about 9.3 USD on the same scaling (not measured).
 
-No real full-song run has been recorded yet (see the real song production check under "Not yet available"). Run a 4-track EP before an album. Every request reserves
-its budget first, and the cost view lists every attempt with where its numbers come from.
+Your cost depends on your prices, the model, how many revision rounds you run and how long the plans are. The
+research lead's earlier estimates (0.10 to 0.25 USD per song, 0.5 to 1.0 USD per EP, about 3 USD per album) were made
+before this run and are about 4 to 9 times lower than the measured song; do not plan with them. Run a 4-track EP
+before an album. Every request reserves its budget first, and the cost view lists every attempt with where its
+numbers come from.
 
 ## Not yet available
 
@@ -246,9 +253,7 @@ These Round 5 features are still in progress on 2026-12-03; until they land, the
 - MG-636 engine robustness per section;
 - MG-637 plan directive realization;
 - MG-638 whole-mix register planner (write REGISTERs yourself and let the lint check them);
-- MG-641 scripted Round 5 journeys;
-- MG-642 the real song production check with Claude and Qwen (one full song within an owner spend cap); no real
-  run is recorded yet.
+- MG-641 scripted Round 5 journeys.
 
 Two prompt-kit requests exist in the core but no command runs them yet: the album bible and track list requests
 (write the bible yourself, or with Claude Code, and save it with `midigenesis_ws album set`), and the critic's MGL

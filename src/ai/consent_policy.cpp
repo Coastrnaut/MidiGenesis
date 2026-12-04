@@ -26,6 +26,12 @@ bool consentRequired(ProviderKind kind, bool remote, const ConsentPolicy& p, Pro
     return true;  // unknown kind: fail closed
 }
 
+bool consentRequired(ProviderKind kind, bool remote, const ConsentPolicy& p, const BindObservation& obs, ProviderAction action) {
+    // MG-660: the profile's remote flag is not trusted alone; a non-loopback, wildcard or unknown address needs consent.
+    if (kind == ProviderKind::LocalCompatible && !localBindWarnings(obs).empty()) return true;
+    return consentRequired(kind, remote, p, action);
+}
+
 ProviderCapabilities applyConsentPolicy(ProviderCapabilities c, const ConsentPolicy& p) {
     c.requiresConsent = c.requiresConsent || consentRequired(c.kind, c.remote, p);
     return c;

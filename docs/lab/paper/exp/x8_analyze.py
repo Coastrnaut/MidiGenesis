@@ -229,13 +229,22 @@ def main() -> int:
     att = {pid: stated(p) for pid, p in prompts.items()}
     res = {"schema": "midigenesis.paper.x8.v1"}
     dropped = {}
+    moved = {}
     for l in open(os.path.join(raw, "attempts.jsonl"), encoding="utf-8"):
         a = json.loads(l)
         if a["argv"][1:3] == ["mgl", "decompile"]:
             rid = os.path.basename(a["argv"][3])[:-len("_a.mgproj")]
-            dropped[rid] = sum(int(x) for x in re.findall(r"mgl\.decompile\.overlap: (\d+) same-pitch", a["stderr"] + a["stdout"]))
+            # Pinned build: the decompiler dropped same-pitch overlaps (warning). From main 7ab065e2 (MG-665) the
+            # same code is a note and the notes are moved to `<track>_overlap` lanes, not lost: count those as moved.
+            text = a["stderr"] + a["stdout"]
+            n = sum(int(x) for x in re.findall(r"mgl\.decompile\.overlap: (\d+) same-pitch", text))
+            if "overflow lane" in text:
+                moved[rid] = n
+            else:
+                dropped[rid] = n
     for r in rows:
         r["rt_overlap_notes_dropped"] = dropped.get(r["id"], 0)
+        r["rt_overlap_notes_moved"] = moved.get(r["id"], 0)
     notes = []
 
     # ---- M4 census (and the re-encoder self-check)
@@ -307,6 +316,7 @@ def main() -> int:
                 "events_lost_total": sum(r["rt_events"] - r["rt_events_rt"] + r.get("rt_added", 0) for r in ok),
                 "overlap_warnings_total": sum(r.get("rt_overlap_warnings_text", 0) for r in rs),
                 "overlap_notes_dropped_total": sum(r.get("rt_overlap_notes_dropped", 0) for r in rs),
+                "overlap_notes_moved_total": sum(r.get("rt_overlap_notes_moved", 0) for r in rs),
                 "non_identical_ids": sorted(r["id"] for r in ok if not r["rt_identical"])}
     res["m3_roundtrip"] = per_arm(rt)
     res["m4_census"] = {"rule": "recorded hash is SMF export v1; pinned CLI writes v2; see x8-plan.md measure 4",

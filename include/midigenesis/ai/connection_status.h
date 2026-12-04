@@ -11,6 +11,7 @@
 #include <optional>
 #include <string>
 #include <string_view>
+#include <vector>
 
 #include "midigenesis/ai/provider.h"
 
@@ -91,5 +92,37 @@ private:
     ConnectionTransition apply(ConnectionStatus next, std::optional<ConnectionAnnouncement> a, ConnectionAction action = ConnectionAction::None);
     ConnectionStatus status_;
 };
+
+// MG-660 (R6-047) loopback-bind check and relay audit. Pure: the caller supplies every address (name lookup and the OS
+// connection table are host jobs); nothing here resolves a name, opens a socket or reads a system table.
+// Loopback: 127.0.0.0/8, ::1 and ::ffff:127.0.0.0/104. Wildcard: 0.0.0.0 and :: (listens on every interface).
+// Brackets and an IPv6 zone id (%...) are ignored. Anything unparseable is Invalid and treated as non-loopback.
+enum class AddressClass { Loopback, Wildcard, NonLoopback, Invalid };
+AddressClass classifyAddress(std::string_view address);
+std::string_view addressClassName(AddressClass c);  // loopback | wildcard | non_loopback | invalid
+
+struct BindObservation {
+    std::string endpointHost;                    // host of the configured local endpoint (name or IP literal)
+    std::vector<std::string> resolvedAddresses;  // what the host resolved to; empty + IP literal host -> the literal
+    std::vector<std::string> listenAddresses;    // what the server listens on; empty = not known
+};
+
+// A warning is data, never a failure: code, the address or host concerned and one plain sentence (no secrets).
+struct ConnectionWarning {
+    std::string code;     // ai.local.bind_all_interfaces | ai.local.bind_non_loopback | ai.local.resolves_non_loopback |
+                          // ai.local.bind_unknown | ai.host.relay_endpoint
+    std::string subject;  // address or normalised host
+    std::string text;
+};
+
+// Empty when the endpoint resolves only to loopback and every known listening address is loopback. A host name with no
+// resolved addresses gives ai.local.bind_unknown (not proven loopback). Order: resolution warnings, then listening ones.
+std::vector<ConnectionWarning> localBindWarnings(const BindObservation& obs);
+
+// Public relay and tunnel services (fixed list): a host equal to one of these or ending in "." + one is a relay.
+const std::vector<std::string>& relayHostSuffixes();
+// Audits allowlisted and user-added hosts (bare hosts or origins; scheme, user info, port and path ignored): one
+// ai.host.relay_endpoint warning per relay host, naming the service.
+std::vector<ConnectionWarning> auditHosts(const std::vector<std::string>& hosts);
 
 }  // namespace mg::ai
