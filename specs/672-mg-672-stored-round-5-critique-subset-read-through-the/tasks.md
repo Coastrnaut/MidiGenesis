@@ -39,10 +39,10 @@
 ## Phase 6: Polish and evidence
 
 - [X] T009 [P] Write tests/r6/critique/stored/README.md (what the subset is, n = 6 and why small n is reported as is, how E48 reads an item via `item_object`, no copied reply text, regeneration command)
-- [ ] T010 Configure only: `cmake --preset windows-msvc` at below-normal priority; test-count check `ctest --preset windows-msvc-release -N -R "^(governance\.r6_critique_stored_corpus)"` gives Total Tests: 1 (count-check.log)
-- [ ] T011 Run the named test (`R6RX='^^(governance\.r6_critique_stored_corpus)'`, named-test.log) and `ctest --preset windows-msvc-release -R "^(governance|docs)\." -j 8` (governance-docs.log); list binary-dependent failures of the configure-only tree
-- [ ] T012 Write .autonomy/evidence/MG-672/evidence.json (command, exit code, log sha256, revision per log; home paths replaced by %USERPROFILE% before hashing); core-release build skipped (research-only, B6)
-- [ ] T013 Confirm `grep -c "\- \[ \]" specs/672-mg-672-stored-round-5-critique-subset-read-through-the/checklists/*.md` prints 0 per file, merge main, and send the P9 report
+- [X] T010 Configure only: `cmake --preset windows-msvc` at below-normal priority; test-count check `ctest --preset windows-msvc-release -N -R "^(governance\.r6_critique_stored_corpus)"` gives Total Tests: 1 (count-check.log)
+- [X] T011 Run the named test (`R6RX='^^(governance\.r6_critique_stored_corpus)'`, named-test.log) and `ctest --preset windows-msvc-release -R "^(governance|docs)\." -j 8` (governance-docs.log); list binary-dependent failures of the configure-only tree
+- [X] T012 Write .autonomy/evidence/MG-672/evidence.json (command, exit code, log sha256, revision per log; home paths replaced by %USERPROFILE% before hashing); core-release build skipped (research-only, B6)
+- [X] T013 Confirm `grep -c "\- \[ \]" specs/672-mg-672-stored-round-5-critique-subset-read-through-the/checklists/*.md` prints 0 per file, merge main, and send the P9 report
 
 ## Dependencies
 
