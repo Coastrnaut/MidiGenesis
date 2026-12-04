@@ -97,11 +97,13 @@ Post-design re-check: unchanged, PASS.
 - `slot_refusals_test.cmake` (governance.r6_agent_slot_refusals): dirty (modified and untracked) prepare and release
   refused, state unchanged; failing pre-merge override (`cmake;-E;false`) refuses release, slot stays on branch;
   default pre-merge (real premerge_check.py copied into the scratch repo, `{"features": []}` ledger on main, branch
-  `feat/mg-701-x` committing a checklist with `- [ ]`) -> check exits 1 with `UNTICKED`, release refused (skipped with
-  a PASS note when no Python is configured); mid-merge slot refused; unknown action, slot 0 and 9, prepare without
+  `feat/mg-701-x` committing a checklist with `- [ ]`) -> check exits 1 with `UNTICKED`, release refused. Without a configured Python
+  the test runs every other case and then exits with the CTest skip code 77 (`SKIP_RETURN_CODE 77`), so CTest reports
+  it as skipped, never as passed (constitution V); this checkout always has Python; mid-merge slot refused; unknown action, slot 0 and 9, prepare without
   branch, check on missing slot refused with exit non-zero and no state change.
 - Registration in tests/governance/CMakeLists.txt next to the MG-841 tests: `-DROOT`, `-DWORK=<binary dir>/<name>`,
-  `MG_PYTHON` from `Python3_EXECUTABLE` in ENVIRONMENT when defined, TIMEOUT 300.
+  `MG_PYTHON` from `Python3_EXECUTABLE` in ENVIRONMENT when defined, TIMEOUT 300, `SKIP_RETURN_CODE 77` on the
+  refusals test.
 
 ### Parity harness (throwaway; evidence only)
 
@@ -158,4 +160,9 @@ scripts/agent_slot.ps1                       (unchanged)
 
 ## Known issues
 
-- (filled after analyze)
+- Analyze D1 (MEDIUM, documented): the constitution names Debug and Release builds per gate; the owner's 2026-12-04
+  decisions moved Debug to CI only and B6 keeps core builds out of slots; the lead's gate covers the core.
+- Analyze U2 (LOW): without a configured Python the default pre-merge case cannot run; the refusals test then reports
+  skipped (code 77), never passed.
+- Analyze P1 (LOW): parity is proven by a throwaway harness (PowerShell) outside CTest; CTest proves the CMake
+  behaviour against fixed expectations only.
