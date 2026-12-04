@@ -9,6 +9,7 @@
 // 2 usage error. Environment: MG_LEDGER_PATH, MG_PLAN_PATH, MG_ID_MAP_PATH as in ledger.py.
 #include "ledger.h"
 #include "pyfmt.h"
+#include "reports_cli.h"
 #include "text.h"
 #include "validate.h"
 
@@ -95,6 +96,7 @@ int main(int argc, char** argv) {
     if (i >= args.size()) return usage("missing command");
     const std::string cmd = args[i];
     std::vector<std::string> rest(args.begin() + static_cast<long>(i) + 1, args.end());
+    if (int rc = 0; mgledger::dispatchReportCommand(cmd, rest, root, rc)) return rc;  // MG-839 commands
     if (cmd == "validate") {
         if (!rest.empty()) return usage("validate takes no arguments");
         auto paths = mgledger::resolvePaths(root);
