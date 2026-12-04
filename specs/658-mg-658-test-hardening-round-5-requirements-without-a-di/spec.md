@@ -16,6 +16,14 @@ on such a requirement has no test that would turn red if the behaviour broke. Th
 tests. It changes no product behaviour. Two items of the audit (T1 resume-commits-once and T6 reconcile without side
 effects) are taken by engineering as a Round 5 chore and are out of scope here.
 
+## Clarifications
+
+### Session 2026-12-04
+
+- Q: Why are these tests not added in Round 5? → A: Round 5 scope is frozen (owner, 2026-12-04); tests 1 and 6 of RP-173 go in as a Round 5 chore, this feature covers the rest.
+- Q: How is a test shown to be direct? → A: Each test fails on a planted defect once; the planted diff and the failing output are kept in the evidence file.
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound connections, 0 USD.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Determinism requirements have direct tests (Priority: P1)
