@@ -27,6 +27,8 @@ ALL_ARMS = ARMS["claude"] + ARMS["qwen"]
 PROXIES = ["P-text", "P-hint"]
 KEY_RE = re.compile(r"\bin ([A-G])(-sharp|-flat)?(?: (major|minor|mixolydian|dorian|lydian|phrygian|locrian))?\b")
 METRE_RE = re.compile(r"\b(\d{1,2}/\d{1,2})\b")
+SCALES = {"major": [0, 2, 4, 5, 7, 9, 11], "ionian": [0, 2, 4, 5, 7, 9, 11], "minor": [0, 2, 3, 5, 7, 8, 10],
+          "aeolian": [0, 2, 3, 5, 7, 8, 10], "mixolydian": [0, 2, 4, 5, 7, 9, 10], "dorian": [0, 2, 3, 5, 7, 9, 10]}
 MODE_OK = {"minor": {"minor", "aeolian"}, "major": {"major", "ionian"}}
 
 
@@ -287,6 +289,7 @@ def main() -> int:
         "compile_ok": sum(1 for r in rs if r["compile_rc"] == 0),
         "rejected": sorted(r["id"] for r in rs if r["validate_rc"] != 0 or r["compile_rc"] != 0),
         "plans_with_fallback_lines": sum(1 for r in rs if r.get("fallback_lines", 0) > 0),
+        "plans_with_unrealized_note": sum(1 for r in rs if "mgl.compile.unrealized" in r.get("compile_diag_codes", [])),
         "diag_code_counts": dict(sorted(_count(c for r in rs for c in r.get("compile_diag_codes", [])).items()))})
     res["m2_determinism"] = per_arm(lambda rs: {
         "pairs": sum(1 for r in rs if r.get("second_ok")),
@@ -378,7 +381,39 @@ def main() -> int:
                                 neither += bool(not x and not y)
                             pairs.append({"provider": provider, "llm_arm": a, "proxy": px, "seed": seed, "attribute": at,
                                           "set": st, "n": n, "both": both, "llm_only_b": b, "proxy_only_c": c_,
-                                          "neither": neither, "mcnemar_exact_p": float(f"{mcnemar_exact(b, c_):.3g}")})
+                                          "neither": neither,
+                                          "basis": ("by construction: hint withheld from P-text, not a comparison"
+                                                    if at == "tempo" and px == "P-text" else "comparable")})
+    # One exploratory p per provider pairing, fixed post hoc after independent verification: key, PP, seed 2026, vs P-text.
+    key_p = [{"llm_arm": q["llm_arm"], "provider": q["provider"], "b": q["llm_only_b"], "c": q["proxy_only_c"],
+              "mcnemar_exact_p": float(f"{mcnemar_exact(q['llm_only_b'], q['proxy_only_c']):.3g}")}
+             for q in pairs if q["attribute"] == "key" and q["set"] == "PP" and q["seed"] == 2026 and q["proxy"] == "P-text"]
+
+    # Post hoc (independent verification): duration-weighted share of non-drum note time inside the declared scale.
+    def in_scale(pj):
+        sc = SCALES.get(pj["key"]["scale"])
+        if sc is None:
+            return None
+        pcs = {(pj["key"]["tonic"] + x) % 12 for x in sc}
+        tot = ins = 0
+        for t in pj["tracks"]:
+            if t["channel"] == 9:
+                continue
+            for n in t["notes"]:
+                tot += n[2]
+                ins += n[2] * (n[3] % 12 in pcs)
+        return ins / tot if tot else None
+    scale_share = {}
+    for a in ALL_ARMS:
+        v = [in_scale(load_project(os.path.join(raw, "plans", r["id"] + "_a.mgproj"))) for r in rows if r["arm"] == a and "midi_sha256_a" in r]
+        scale_share[a] = v
+    for px in PROXIES:
+        scale_share[px + " (seed 2026)"] = [in_scale(load_project(os.path.join(raw, "proxy", f"{px}_{q['prompt']}_2026.mgproj")))
+                                           for q in proxies if q["arm"] == px and q["seed"] == 2026 and "summary" in q]
+    scale_share = {a: {"n": len([x for x in v if x is not None]), "unknown_scale": sum(1 for x in v if x is None),
+                       "median": round(statistics.median([x for x in v if x is not None]), 4),
+                       "min": round(min(x for x in v if x is not None), 4),
+                       "below_0.8": sum(1 for x in v if x is not None and x < 0.8)} for a, v in scale_share.items()}
     res["m5_adherence"] = {
         "stated_attributes": {pid: a for pid, a in sorted(att.items())},
         "proxies": {"P-text": "generate --prompt TEXT --seed S",
@@ -388,7 +423,13 @@ def main() -> int:
              "reason": "the recorded report keeps only O1-O5 and a MIDI hash per cell; the arms run in bench::generateArm, reachable only from developer tools that are not in the pinned build output"},
             {"arm": "A4", "measure": "all", "reason": "critique refinement after the Claude plan is not exposed by the pinned CLI"},
             {"arm": "all LLM arms", "measure": "genre adherence", "reason": "MGL has no genre field"}],
-        "per_arm": rates, "pairs": pairs,
+        "per_arm": rates, "pairs": pairs, "key_exploratory_p_post_hoc": key_p,
+        "declared_scale_note_share_post_hoc": scale_share,
+        "metre_itt_failed_cells": sorted(f"{k[0]} {k[1]} seed {k[2]}" for k, v in llm_scores.items()
+                                         if k[2] in (2026, 7) and v["score"]["metre"] is False and not v["realised"]),
+        "bare_tonic_prompts": sorted(pid for pid, x in att.items() if x["mode"] is None),
+        "bare_tonic_p_text_hits_seed2026": sorted(k[1] for k in prox_scores if k[0] == "P-text" and k[2] == 2026
+                                                  and att[k[1]]["mode"] is None and prox_scores[k]["score"]["key"]),
         "proxy_key_misses_seed2026": [
             {"prompt": k[1], "proxy": k[0], "stated_tonic_pc": att[k[1]]["tonic_pc"], "stated_mode": att[k[1]]["mode"],
              "declared_tonic_pc": prox[k]["summary"]["key_tonic_pc"], "declared_mode": prox[k]["summary"]["key_mode"]}
@@ -427,7 +468,10 @@ def main() -> int:
         "P-text receives only the prompt text (the tempo hint is not in the text); P-hint receives the tempo hint and, for 10 of 30 prompts, the genre hint as a preset; LLM arms received text and hints.",
         "Tempo and metre of an accepted LLM plan are whatever the plan declares; the pinned compiler does not check them against the brief.",
         "P-hint genre is satisfied by construction (the hint is passed as --preset); P-text genre is the parser's own reading.",
-        "McNemar p values are exploratory (no correction, no intervals); deterministic measures 1-4 are counts.",
+        "Measure 5 reports b and c counts; the only p values are one exploratory exact McNemar p per LLM arm for key (PP, seed 2026, vs P-text), uncorrected; deterministic measures 1-4 are counts.",
+        "The proxies are deterministic functions of the prompt text and options and do not depend on the seed in their stated attributes; seed 7 is a second sample only on the LLM side.",
+        "The 30 prompts are development (tuning) prompts, not a random sample; no inference to a population of prompts is intended.",
+        "Key is scored on the declared project key (metadata the plan writes literally, e.g. KEY D_MINOR), not on the notes; the post hoc declared-scale note share is a sanity check only.",
         "Claude and Qwen cells are never contrasted with each other."]
     res["notes"] = notes
     js = json.dumps(res, indent=1, sort_keys=True)
@@ -456,14 +500,14 @@ def render_md(res):
         L.append(f"| {a} | {v['recorded_cells']} | {v['recorded_ok']} | {v['plan_files']} | {v['plan_sha256_matches_record']} |")
     L += ["", "## Measures 1-4 (counts per plan file)", "",
           "| Arm | Plans | (1) validate ok | (1) compile ok | (2) byte-identical rerun | (2) identical events | "
-          "(3) roundtrip identical events | (3) min preserved | (4) identical | (4) drift | (4) not comparable |",
+          "(3) roundtrip identical events | (3) median / min preserved | (4) identical | (4) drift | (4) not comparable |",
           "|---|---|---|---|---|---|---|---|---|---|---|"]
     for a in ALL_ARMS:
         m1, m2, m3, m4 = (res["m1_acceptance"][a], res["m2_determinism"][a], res["m3_roundtrip"][a],
                           res["m4_census"]["per_arm"][a])
         L.append(f"| {a} | {m1['plans']} | {m1['validate_ok']} | {m1['compile_ok']} | {m2['identical_bytes']} of "
                  f"{m2['pairs']} | {m2['identical_events']} | {m3['identical_events']} of {m3['rt_ok']} | "
-                 f"{m3['min_preserved_fraction']} | {m4['identical']} | {m4['drift']} | {m4['not_comparable']} |")
+                 f"{m3['median_preserved_fraction']} / {m3['min_preserved_fraction']} | {m4['identical']} | {m4['drift']} | {m4['not_comparable']} |")
     c = res["m4_census"]
     tot = lambda k, d: sum(res[d][a][k] for a in ALL_ARMS)  # noqa: E731
     L += ["", f"- Totals: validate ok {tot('validate_ok', 'm1_acceptance')} of {tot('plans', 'm1_acceptance')}; "
@@ -485,6 +529,9 @@ def render_md(res):
           f"{c['realisations_with_same_pitch_overlaps']}; their CLI version-2 bytes equal the recorded hash in "
           f"{c['overlap_rows_cli_v2_equals_recorded']}). Drift rows: {len(c['drift_rows'])}. Not comparable: "
           f"{len(c['not_comparable_rows'])}.",
+          "- Compile ok means accepted, not realised as written: plans carrying an `mgl.compile.unrealized` note "
+          "(energy-ramp ends and cadence goals the compiler validates but does not generate): "
+          + ", ".join(f"{a} {res['m1_acceptance'][a]['plans_with_unrealized_note']}/{res['m1_acceptance'][a]['plans']}" for a in ALL_ARMS) + ".",
           "- Scope: one machine, one build, the recorded seeds. Identity with the recorded hash says the pinned build "
           "realises these plans exactly as the MG-286 build did; it says nothing about the model, which is not re-run.",
           "", "## Measure 5: stated attributes, LLM plan + engines vs parser-only proxies", ""]
@@ -504,23 +551,43 @@ def render_md(res):
         g = f"{v['genre']['itt_satisfied']}/{v['genre']['stated']}" if "genre" in v else "not_estimable"
         L.append(f"| {k} | {v['cells']} | {v['realised']} | {f('tempo', 'itt')} | {f('tempo', 'pp')} | {f('key', 'itt')} | "
                  f"{f('key', 'pp')} | {f('metre', 'itt')} | {f('metre', 'pp')} | {g} |")
-    L += ["", "P-text key misses at seed 2026 (stated -> declared tonic pitch class and mode): " + "; ".join(
+    bt, hits = m5["bare_tonic_prompts"], m5["bare_tonic_p_text_hits_seed2026"]
+    nmiss = len(m5["proxy_key_misses_seed2026"])
+    L += ["", "**Post hoc** (diagnostic added after seeing the data): P-text key misses at seed 2026 (stated -> declared "
+          "tonic pitch class and mode): " + "; ".join(
         f"{x['prompt']} {x['stated_tonic_pc']} {x['stated_mode'] or '(mode unstated)'} -> {x['declared_tonic_pc']} {x['declared_mode']}"
-        for x in m5["proxy_key_misses_seed2026"]) + "."]
-    for seed, title in ((2026, "Paired within provider, prompt and seed: seed 2026 (primary)"),
-                        (7, "Seed 7 (sensitivity)")):
-        L += ["", f"{title}. b = LLM only, c = proxy only; exact McNemar p, exploratory.", "",
-              "| Provider | LLM arm | Proxy | Attribute | Set | n | both | b | c | neither | p |",
-              "|---|---|---|---|---|---|---|---|---|---|---|"]
-        for p in m5["pairs"]:
-            if p["seed"] == seed and p["attribute"] != "metre":
-                L.append(f"| {p['provider']} | {p['llm_arm']} | {p['proxy']} | {p['attribute']} | {p['set']} | {p['n']} | "
-                         f"{p['both']} | {p['llm_only_b']} | {p['proxy_only_c']} | {p['neither']} | {p['mcnemar_exact_p']} |")
-        mt = [p for p in m5["pairs"] if p["seed"] == seed and p["attribute"] == "metre"]
-        L.append("")
-        L.append("Metre (stated in 2 prompts): " + "; ".join(
-            f"{p['llm_arm']} vs {p['proxy']} {p['set']}: n {p['n']}, both {p['both']}, b {p['llm_only_b']}, c {p['proxy_only_c']}"
-            for p in mt if p["proxy"] == "P-text") + ". P-hint gives the same metre counts as P-text (no metre option).")
+        for x in m5["proxy_key_misses_seed2026"]) + ". "
+          f"Scored: {nmiss} of 30 misses. The parser fails on every bare-tonic prompt ({len(bt)}: {', '.join(bt)}); the "
+          f"{len(hits)} scored hits among them ({', '.join(hits)}) coincide with default keys (independent verification "
+          f"control runs: \"in G\" in the same sentences gave the same declared key). The parser therefore reads the stated "
+          f"key in {30 - nmiss - len(hits)} of 30 prompts; misses are hyphenated accidentals and bare tonics, phrasings the "
+          "LLM front end handled. This measures parser coverage, not musicianship.", "",
+          "Paired within provider, prompt and seed (b = LLM only, c = proxy only). Key is compared with P-text (P-hint "
+          "gives identical key outcomes: the hint never changes the key). Tempo is compared with P-hint, the only proxy "
+          "that receives the hint; tempo against P-text is decided by construction (hint withheld) and is not reported as "
+          "a comparison (counts kept in the JSON, labelled).", "",
+          "| Seed | Provider | LLM arm | Key ITT n, b, c | Key PP n, b, c | Tempo vs P-hint ITT n, b, c | Tempo vs P-hint PP n, b, c |",
+          "|---|---|---|---|---|---|---|"]
+    def cell(seed, arm, px, at, st):
+        q = next(q for q in m5["pairs"] if q["seed"] == seed and q["llm_arm"] == arm and q["proxy"] == px
+                 and q["attribute"] == at and q["set"] == st)
+        return f"{q['n']}, {q['llm_only_b']}, {q['proxy_only_c']}"
+    for seed in (2026, 7):
+        for prov, arms in ARMS.items():
+            for a in arms:
+                L.append(f"| {seed} | {prov} | {a} | {cell(seed, a, 'P-text', 'key', 'ITT')} | {cell(seed, a, 'P-text', 'key', 'PP')} | "
+                         f"{cell(seed, a, 'P-hint', 'tempo', 'ITT')} | {cell(seed, a, 'P-hint', 'tempo', 'PP')} |")
+    L += ["", "- Exploratory p (**post hoc** choice of a single test per pairing; uncorrected): exact McNemar for key, PP, "
+          "seed 2026, LLM vs P-text: " + "; ".join(f"{x['llm_arm']} b={x['b']} c={x['c']} p={x['mcnemar_exact_p']}"
+                                                     for x in m5["key_exploratory_p_post_hoc"]) + ".",
+          "- Under PP every LLM arm has 0 key and 0 tempo errors against the brief; all ITT losses (and every c > 0) come from "
+          "recorded cells that failed acceptance, which dominates for Qwen.",
+          "- Metre (stated in P021 and P028 only): every realised LLM plan declares the stated metre; the ITT misses ("
+          + ", ".join(m5["metre_itt_failed_cells"]) + ") are failed recorded cells, not wrong values. Counts are in the JSON.",
+          "", "**Post hoc** (independent verification check, recomputed here): duration-weighted share of non-drum note "
+          "time inside the declared scale (median, minimum, plans below 0.8): " + "; ".join(
+              f"{a} {v['median']}, {v['min']}, {v['below_0.8']}/{v['n']}" + (f" ({v['unknown_scale']} plan with an unmapped scale left out)" if v['unknown_scale'] else "") for a, v in m5["declared_scale_note_share_post_hoc"].items())
+          + ". Declared keys are largely realised in the notes in both kinds of arm; this is a sanity check, not a key estimate."]
     L += ["", "## Measure 6: MGL construct usage (plans using / plans)", "",
           "| Construct | " + " | ".join(ALL_ARMS) + " |", "|---|" + "---|" * len(ALL_ARMS)]
     for name, per in res["m6_constructs"]["constructs"].items():
@@ -528,6 +595,37 @@ def render_md(res):
     L.append("| median SECTION / TRACK count | " + " | ".join(
         f"{res['m6_constructs']['sizes'][a]['median_sections']} / {res['m6_constructs']['sizes'][a]['median_tracks']}"
         for a in ALL_ARMS) + " |")
+    L += ["", "MOTIF and RHYTHM are required sub-clauses of THEME, and TRANSFORM is the required clause of THEME ... FROM, so "
+          "their counts coincide by grammar (not independent constructs). MOTIF and TRANSFORM are matched as substrings. "
+          "Construct usage is what the models wrote, not what the compiler realised (see the `mgl.compile.unrealized` "
+          "counts above); it is not evidence of an effect on the music."]
+    L += ["", "## Deviations and post hoc additions", "",
+          "- `x8_analyze.py` was written after the run and first committed together with the results (9b3b7127, about "
+          "3.5 minutes after the last command); the scoring rules were fixed by `x8-plan.md`, committed before the run. A "
+          "later edit (3252e59f) only added a duplicate-key guard and changed no number; the edits after independent "
+          "verification changed presentation and added the post hoc items below.",
+          "- Post hoc, not in the plan: the per-arm satisfied-counts table; the P-text key-miss list and bare-tonic "
+          "analysis; the single exploratory key p per pairing (replacing the 128 uncorrected p values of the first "
+          "version); the declared-scale note share; the `mgl.compile.unrealized` plan counts; the `multiple_METER` and "
+          "`multiple_HARMONY` constructs; overlap notes dropped; the median preserved fraction in the table (it is a "
+          "planned statistic that was in the JSON only).",
+          "- Removed after verification: tempo p values against P-text (decided by design, since P-text never receives "
+          "the hint).", "",
+          "## What X8 supports", "",
+          "X8 is reproducibility and interface evidence: LLM output fed through a deterministic compiler is reproducible, "
+          "and an LLM front end covers prompt phrasings the rule parser misses. It supports: recorded LLM plans are 100% "
+          "valid and compile on the pinned build; their realisations are bitwise deterministic and bitwise identical to the "
+          "MG-286 realisations (183/183, 2 via version-1 re-encoding); decompile and recompile is near lossless (8 notes, "
+          "all same-pitch overlaps); accepted plans copy the stated key, the hinted tempo and the stated metre into their "
+          "declarations at 100%; the product's rule parser misses the key on specific phrasings (hyphenated accidentals, "
+          "bare tonics) that an LLM front end handles; Qwen's acceptance rate is the dominant ITT factor; and a "
+          "description of which MGL constructs models write.", "",
+          "It does not support: musical quality or that LLM planning makes better music; effects of plan constructs the "
+          "compiler does not realise; any estimate of model variability (one sample per cell; seed 7 is a second sample "
+          "only on the LLM side); generalisation beyond 30 non-held-out development prompts; any comparison with the "
+          "recorded A0-A4 arms (not_estimable) or between Claude and Qwen; any tempo advantage for LLMs (none once both "
+          "arms receive the hint); realised adherence beyond declared metadata (the declared-scale share is suggestive "
+          "only)."]
     L += ["", "## Caveats", ""] + [f"- {n}" for n in res["notes"]] + [""]
     return "\n".join(L)
 
