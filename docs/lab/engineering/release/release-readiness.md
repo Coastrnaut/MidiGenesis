@@ -28,7 +28,7 @@ This gate reconciles recorded engineering evidence. It makes no claim about musi
 | Continuous integration (MG-570) | no-go | 1/1 | - | - | - | 0 |
 | Licensing and distribution (MG-123, MG-133, MG-135, MG-299) | hold | 3/4 | - | - | MG-135 | 4 |
 | Round 4 AI-first studio (MG-582..MG-611) | go | 30/30 | - | - | - | 2 |
-| Round 5 full songs and albums (MG-612..MG-643) | pending | 31/32 | MG-643 | - | - | 0 |
+| Round 5 full songs and albums (MG-612..MG-643) | go | 32/32 | - | - | - | 0 |
 
 ## Findings and context
 

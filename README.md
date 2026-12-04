@@ -10,9 +10,11 @@ using music theory, procedural algorithms, optional language models and evolutio
 
 It has four parts: a Qt-free C++20 core (`mg_core`), a command-line tool (`midigenesis`), a Qt 6 Widgets studio
 (`midigenesis_studio`) and a local MCP server (`midigenesis_mcp`). Composition is offline and deterministic: the
-same request and seed give byte-identical MIDI. Nothing is downloaded and, by default, no network is used:
-networking is off until you choose a mode in the studio's *Models* panel (local only, or explicitly allowlisted
-HTTPS providers such as the Claude API). See [security](docs/lab/engineering/security/security.md).
+same request and seed give byte-identical MIDI with the same build. Nothing is downloaded and, by default, no
+outbound connection is made: a plain launch contacts nothing, opening AI settings checks only this computer (a
+loopback probe for a local model server such as LM Studio), and remote providers are contacted only after you accept
+AI generation and choose an explicitly allowlisted HTTPS provider such as the Claude API. See
+[security](docs/lab/engineering/security/security.md).
 
 ## What it does today
 
@@ -45,11 +47,15 @@ HTTPS providers such as the Claude API). See [security](docs/lab/engineering/sec
 ## Status
 
 **Research preview**, version 0.1.0, native Windows x64. **No release has been published: distribution is on hold**
-(owner decision OD-4); nothing is tagged or uploaded. The [AutoCreator plan](docs/lab/engineering/autocreator.md) is the Round 4 plan
-(AI-first studio, 29 features MG-582..MG-610, started 2026-12-01); with the archived plans it defines 610 cumulative
-features: 136 Round 1, 165 Round 2, 280 Round 3 (Studio 2.0, [archived plan](docs/lab/engineering/rounds/archive/autocreator-round3.md)) and
-29 Round 4. Round 3 is implemented and gated apart from two owner holds; Round 4 work is pending in
-[`.autonomy/ledger.json`](.autonomy/ledger.json). Every feature with its tests and
+(owner decision OD-4); nothing is tagged or uploaded. The latest declared round in
+[`.autonomy/ledger.json`](.autonomy/ledger.json) is <!--status:round-->Round 6 (the Paper v2 evidence pack, MG-644..MG-827,
+[Round 6 plan](docs/lab/engineering/autocreator.md), entries in
+[round6-plan.md](docs/lab/engineering/rounds/round6/round6-plan.md)); the ledger holds
+<!--status:records-->827 cumulative records: 136 Round 1, 165 Round 2, 280 Round 3 (Studio 2.0,
+[archived plan](docs/lab/engineering/rounds/archive/autocreator-round3.md)), 30 Round 4 (the AI-first studio: 29 plan
+features and the owner amendment MG-611), 32 Round 5 ([Round 5 plan](docs/lab/engineering/rounds/round5/round5-plan.md))
+and 184 Round 6. Rounds 2 to 5 are implemented and gated and Round 6 is active; two Round 1 records
+are blocked (MG-010 withdrawn by the owner, MG-135 the release candidate on hold). Every feature with its tests and
 evidence is listed in [feature evidence](docs/lab/engineering/reports/feature-evidence.md), the owner's open decisions in the
 [owner review](docs/lab/engineering/rounds/round2/owner-review.md), the per-area engineering verdict in the
 [release readiness report](docs/lab/engineering/release/release-readiness.md), and the package, Qt modules and legal holds in
@@ -60,7 +66,7 @@ its latest recorded verdict is in the release readiness report.
 
 | Area | State |
 |---|---|
-| Still being implemented | The Round 4 features (MG-582..MG-610, [Round 4 activation](docs/lab/engineering/rounds/round4/migration.md)); see the live feature evidence and the [Round 3 handoff](docs/lab/engineering/rounds/round3/handoff.md) |
+| Not yet started | Round 6 is planned but not active ([Round 6 plan](docs/lab/engineering/rounds/round6/round6-plan.md)); Rounds 4 and 5 are complete in the ledger; see the live feature evidence |
 | Real provider runs | Owner-approved smoke runs with Claude and local Qwen are recorded (MG-181, MG-298, MG-496); the full real-model comparison (MG-375) and listening are separate checks |
 | Musical quality | Metrics are explained estimates, not judgements; no listening study was run and none is claimed |
 | DAW import | REAPER 7.86 import observed (MG-104, MG-295); other DAWs are not checked. See [DAW compatibility](docs/guides/daw-compatibility.md) |
@@ -92,7 +98,7 @@ wrote song.mid bars=160 tracks=7 notes=6970 seconds=300 engine=algorithmic
 $ midigenesis validate song.mid
 ...
 $ midigenesis export song.mgproj --dir out --name MySong
-bundle ...MySong files=19
+bundle ...MySong files=20
 $ midigenesis reproduce out/MySong/generation_settings.json
 identical: identical canonical MIDI
 ```

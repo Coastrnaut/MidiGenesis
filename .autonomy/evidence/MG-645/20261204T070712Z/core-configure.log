@@ -1,0 +1,9 @@
+-- Selecting Windows SDK version 10.0.26100.0 to target Windows 10.0.26300.
+-- MidiGenesis: parallel compile within projects (Multi-ToolTask, MSBuild default process limit across builds)
+-- MidiGenesis: compiler cache not-requested: set MIDIGENESIS_SCCACHE=ON to opt in
+-- MidiGenesis build provenance: MSVC 19.51.36260.0, /fp default, qt 0, source 8dd35a514b9e2e7e18a658022e0c0348efcc69d0-dirty
+-- MidiGenesis: test runner mg_core_tests holds 290 test programs
+-- Qt-free guard: mg_core link closure (0 items) reaches no Qt and no network library
+-- Configuring done (4.1s)
+-- Generating done (17.6s)
+-- Build files have been written to: C:/GIT/MidiGenesis/.claude/worktrees/slot-2/build/windows-msvc-core

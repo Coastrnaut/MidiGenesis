@@ -1,0 +1,217 @@
+{
+ "holdout_hash_ok": true,
+ "note": "P031..P040 are committed and visible: new units, not sealed ones; no MG-286 cell used them (see the source census)",
+ "prompt_set": "holdout",
+ "prompts": [
+  {
+   "genre": {
+    "source": "hint",
+    "value": "romantic"
+   },
+   "id": "P031",
+   "key_tonic": {
+    "pc": 1,
+    "source": "text",
+    "value": "C#"
+   },
+   "metre": null,
+   "mode": {
+    "source": "text",
+    "value": "minor"
+   },
+   "tempo": {
+    "source": "hint",
+    "value": 58
+   }
+  },
+  {
+   "genre": {
+    "source": "hint",
+    "value": "dnb"
+   },
+   "id": "P032",
+   "key_tonic": {
+    "pc": 5,
+    "source": "text",
+    "value": "F"
+   },
+   "metre": null,
+   "mode": {
+    "source": "text",
+    "value": "minor"
+   },
+   "tempo": {
+    "source": "hint",
+    "value": 172
+   }
+  },
+  {
+   "genre": {
+    "source": "text",
+    "value": "country"
+   },
+   "id": "P033",
+   "key_tonic": {
+    "pc": 9,
+    "source": "text",
+    "value": "A"
+   },
+   "metre": null,
+   "mode": {
+    "source": "text",
+    "value": "major"
+   },
+   "tempo": {
+    "source": "hint",
+    "value": 108
+   }
+  },
+  {
+   "genre": {
+    "source": "text",
+    "value": "game"
+   },
+   "id": "P034",
+   "key_tonic": {
+    "pc": 2,
+    "source": "text",
+    "value": "D"
+   },
+   "metre": null,
+   "mode": {
+    "source": "text",
+    "value": "dorian"
+   },
+   "tempo": {
+    "source": "hint",
+    "value": 98
+   }
+  },
+  {
+   "genre": {
+    "source": "hint",
+    "value": "cinematic"
+   },
+   "id": "P035",
+   "key_tonic": {
+    "pc": 0,
+    "source": "text",
+    "value": "C"
+   },
+   "metre": null,
+   "mode": {
+    "source": "text",
+    "value": "major"
+   },
+   "tempo": {
+    "source": "hint",
+    "value": 112
+   }
+  },
+  {
+   "genre": {
+    "source": "text",
+    "value": "soul"
+   },
+   "id": "P036",
+   "key_tonic": {
+    "pc": 10,
+    "source": "text",
+    "value": "Bb"
+   },
+   "metre": null,
+   "mode": null,
+   "tempo": {
+    "source": "hint",
+    "value": 78
+   }
+  },
+  {
+   "genre": {
+    "source": "text",
+    "value": "piano"
+   },
+   "id": "P037",
+   "key_tonic": {
+    "pc": 7,
+    "source": "text",
+    "value": "G"
+   },
+   "metre": null,
+   "mode": {
+    "source": "text",
+    "value": "minor"
+   },
+   "tempo": {
+    "source": "hint",
+    "value": 74
+   }
+  },
+  {
+   "genre": {
+    "source": "text",
+    "value": "ska"
+   },
+   "id": "P038",
+   "key_tonic": {
+    "pc": 3,
+    "source": "text",
+    "value": "Eb"
+   },
+   "metre": null,
+   "mode": null,
+   "tempo": {
+    "source": "hint",
+    "value": 150
+   }
+  },
+  {
+   "genre": {
+    "source": "text",
+    "value": "meditative"
+   },
+   "id": "P039",
+   "key_tonic": {
+    "pc": 9,
+    "source": "text",
+    "value": "A"
+   },
+   "metre": null,
+   "mode": {
+    "source": "text",
+    "value": "aeolian"
+   },
+   "tempo": {
+    "source": "hint",
+    "value": 64
+   }
+  },
+  {
+   "genre": {
+    "source": "text",
+    "value": "march"
+   },
+   "id": "P040",
+   "key_tonic": {
+    "pc": 5,
+    "source": "text",
+    "value": "F"
+   },
+   "metre": null,
+   "mode": {
+    "source": "text",
+    "value": "major"
+   },
+   "tempo": {
+    "source": "hint",
+    "value": 116
+   }
+  }
+ ],
+ "rule": "Attributes come from the prompt text and hints only, never from a plan. key_tonic: first match of 'in <A-G>[-sharp|-flat][ <mode>]' in the text (source text); mode: only when that match names one of major, minor, ionian, dorian, phrygian, lydian, mixolydian, aeolian, locrian (source text); metre: first 'N/M' in the text (source text); tempo and genre: the hint values, source text when the hint value occurs as a whole word in the text (case-insensitive), otherwise hint. Absent attributes are null.",
+ "rule_version": "r6-attr-1",
+ "schema": "midigenesis.r6.prompt_attributes.v1",
+ "source_file": "docs/lab/engineering/protocol/prompts/holdout.json",
+ "source_sha256_lf": "c7073c6f4bda59e35523c32dd3fc3ee1298c7980b3ffb1e550783cc13e5fc6c4",
+ "written_by": "scripts/r6/corpus/loader.py attributes --write (MG-664, R6-220), before any Round 6 scoring"
+}

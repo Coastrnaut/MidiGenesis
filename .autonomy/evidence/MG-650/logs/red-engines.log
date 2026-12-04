@@ -1,0 +1,6 @@
+libm files 10: arrangement_templates.cpp, catalog.cpp, dynamical_systems.cpp, groove_algorithms.cpp, integer_sequences.cpp, math_engines.cpp, melodic_expectation.cpp, melody.cpp, rhythm_arrangement.cpp, spectral_mappings.cpp
+ERROR ED1: a determinism bullet says 'platform-independent' without the same-build scope
+ERROR ED2: the byte-identical bullet is not scoped to the same build (missing: same build, compiler, flags)
+ERROR ED3: the determinism section does not point to the E01 determinism census
+ERROR ED3: the determinism section does not point to mismatch item 16
+r6_engines_determinism_scope: FAILED (4 errors)

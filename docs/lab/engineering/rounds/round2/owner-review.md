@@ -1,4 +1,4 @@
-# Cumulative owner review (Rounds 1–5)
+# Cumulative owner review (Rounds 1–6)
 
 Generated from `.autonomy/ledger.json` by `python scripts/ledger.py owner-review --write` (MG-146).
 Do not edit by hand; CTest `governance.owner_review` fails when this file is stale.
@@ -206,5 +206,6 @@ Divergence notes and notes that record autonomous or lead-session decisions. The
 - MG-623 (Song-level metrics): divergence: Recorded on batch gate 20261203T162753Z (9aa1ebdb) before its predecessor: disjoint files; the predecessor's checklist review found spec wording gaps that are fixed and re-gated in the next batch
 - MG-640 (Song and album guide): divergence: Recorded on batch gate 20261203T181655Z (ce8d55a2) before predecessors MG-638/MG-639: disjoint files (guide, checker); MG-638/MG-639 are finishing in their slots
 - MG-641 (Round 5 scripted journeys): divergence: Recorded on batch gate 20261203T162753Z (9aa1ebdb) before its predecessor: disjoint files; the predecessor's checklist review found spec wording gaps that are fixed and re-gated in the next batch
+- MG-656 (Fault-injection decorator over the scripted mock provider): divergence: Predecessor MG-651 (stable goldens) is built and tested but not yet gated: it is re-merging main after the MG-652 test split. MG-656 touches only src/ai/fault_injection_provider.*, its own test and tests/r6_mock_provider.cmake, disjoint from MG-651's golden and pin files; MG-656 passed the full gate 20261204T143454Z at d497da9a without MG-651.
 
-Totals: 2 blocked feature(s), 24 real-validation sub-gate(s) awaiting the owner, 163 recorded decision(s).
+Totals: 2 blocked feature(s), 24 real-validation sub-gate(s) awaiting the owner, 164 recorded decision(s).

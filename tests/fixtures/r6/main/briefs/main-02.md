@@ -1,0 +1,2 @@
+<!-- provenance: main-02, written for MidiGenesis by a Claude Code agent session (model claude-opus-5-5) on 2026-12-04 for MG-659 (R6-004); prose composed for this project, not derived from any song, no artist imitation. The brief text is every line after this one. -->
+Could you put together a mid-tempo pop track about the walk home after a late shift? Common time, 105 beats per minute, in D major. Keep the whole thing to 40 bars. The mood is tired but hopeful: soft keys up front, the groove arriving gradually, and a lead line that rises toward the end.

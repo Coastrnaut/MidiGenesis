@@ -23,6 +23,7 @@ def pre_extend_ledger() -> dict:
     d = json.loads((ROOT / ".autonomy" / "ledger.json").read_text(encoding="utf-8"))
     d["features"] = [f for f in d["features"] if int(f["id"][3:]) <= 611]
     d.pop("round5", None)
+    d.pop("round6", None)  # MG-644: the live ledger may already declare Round 6 (MG-644..MG-827)
     return d
 
 
@@ -97,7 +98,7 @@ class AuditTest(unittest.TestCase):
         r = self.assertPasses()
         info = "\n".join(r.info)
         self.assertIn("state: pre-extend", info)
-        self.assertIn("round1 136, round2 165, round3 280, round4 30, active 32", info)
+        self.assertIn("round1 136, round2 165, round3 280, round4 30, round5 32", info)
         self.assertIn("archive: byte-identical", info)
 
     def test_archive_byte_drift(self):
@@ -113,47 +114,47 @@ class AuditTest(unittest.TestCase):
         self.assertPasses()
 
     def test_active_entry_drift_from_owner_plan(self):
-        a = self.plan("active")
+        a = self.plan("round5")
         i = a.index("#### MG-629 — ")
         j = a.index("**Scope:**", i)
-        self.set_plan("active", a[:j] + "**Scope:** Changed. " + a[j + len("**Scope:** "):])
+        self.set_plan("round5", a[:j] + "**Scope:** Changed. " + a[j + len("**Scope:** "):])
         self.assertFails("MG-629", "owner plan")
 
     def test_active_prompt_block_drift(self):
-        a = self.plan("active")
-        self.set_plan("active", a.replace("/speckit-converge MG-633:", "/speckit-converge MG-6E3:", 1))
+        a = self.plan("round5")
+        self.set_plan("round5", a.replace("/speckit-converge MG-633:", "/speckit-converge MG-6E3:", 1))
         self.assertFails("MG-633")
 
     def test_active_phase_drift(self):
-        a = self.plan("active")
-        self.set_plan("active", a.replace("### Phase — Album production", "### Phase — Album work", 1))
+        a = self.plan("round5")
+        self.set_plan("round5", a.replace("### Phase — Album production", "### Phase — Album work", 1))
         self.assertFails("MG-629", "phase")
 
     def test_round5_id_missing_from_active_plan(self):
-        a = self.plan("active")
+        a = self.plan("round5")
         start, end = a.index("#### MG-630 — "), a.index("#### MG-631 — ")
-        self.set_plan("active", a[:start] + a[end:])
+        self.set_plan("round5", a[:start] + a[end:])
         self.assertFails("MG-630", "missing")
 
     def test_round5_id_duplicated(self):
-        a = self.plan("active")
+        a = self.plan("round5")
         start, end = a.index("#### MG-630 — "), a.index("#### MG-631 — ")
-        self.set_plan("active", a[:end] + a[start:end] + a[end:])
+        self.set_plan("round5", a[:end] + a[start:end] + a[end:])
         self.assertFails("MG-630", "duplicate")
 
     def test_round4_entry_in_active_plan(self):
-        a = self.plan("active")
-        self.set_plan("active", a + "\n#### MG-611 — Role tool sets and tool-use prompting\n")
+        a = self.plan("round5")
+        self.set_plan("round5", a + "\n#### MG-611 — Role tool sets and tool-use prompting\n")
         self.assertFails("MG-611")
 
     def test_feature_index_row_missing(self):
-        a = self.plan("active")
-        self.set_plan("active", a.replace("| MG-640 | Song and album guide | pending |\n", "", 1))
+        a = self.plan("round5")
+        self.set_plan("round5", a.replace("| MG-640 | Song and album guide | pending |\n", "", 1))
         self.assertFails("MG-640", "index")
 
     def test_feature_index_row_name_drift(self):
-        a = self.plan("active")
-        self.set_plan("active", a.replace("| MG-640 | Song and album guide | pending |",
+        a = self.plan("round5")
+        self.set_plan("round5", a.replace("| MG-640 | Song and album guide | pending |",
                                           "| MG-640 | Song guide | pending |", 1))
         self.assertFails("MG-640", "index")
 

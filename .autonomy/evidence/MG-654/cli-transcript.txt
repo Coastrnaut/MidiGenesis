@@ -1,0 +1,229 @@
+$ midigenesis_ws import <fixtures>/five_minute.mgl --into <work>\song --format mgl --title "MG-654 transcript"
+imported mgl five_minute.mgl as version #2 of workspace wsp_01a2418b-7461-740f-a844-9660ff509f68
+the source files were not changed
+[exit 0, expected 0]
+
+$ midigenesis_ws command <work>\song --request -
+[branch.create] ok, token -
+[exit 0, expected 0]
+
+$ midigenesis_ws command <work>\song --request -
+[snapshot.read] ok, token w1-2-c5ea5093f855aeb0f044b7af614f42351c488a2e267100a06215b563644d2fc2
+[exit 0, expected 0]
+
+$ midigenesis_ws command <work>\song --request -
+[change.commit] ok, token w1-3-314905b0250bd8234f8528dd41adceb7e6df3f9d5804ed07ea0e81e2000c2669
+[exit 0, expected 0]
+
+$ midigenesis_ws command <work>\song --request -
+[snapshot.read] ok, token w1-2-c5ea5093f855aeb0f044b7af614f42351c488a2e267100a06215b563644d2fc2
+[exit 0, expected 0]
+
+$ midigenesis_ws command <work>\song --request -
+[change.commit] ok, token w1-4-6690659b93f092eb360460d16e5890575ffb38c04969a26078d25bcf52c2a154
+[exit 0, expected 0]
+
+$ midigenesis_ws merge <work>\song --from idea --into main --json
+{
+ "ancestor_revision": "rev_01a2418b-746a-778b-93d3-48e9bdbcc19a",
+ "applied": false,
+ "conflicts": [],
+ "incoming_revision": "rev_01a2418b-75a2-7fa2-b02a-5dfc1039e283",
+ "ok": true,
+ "operation": "merge",
+ "renumbered": [],
+ "schema": "mg.ws.merge/1",
+ "taken": [
+  "note:8"
+ ],
+ "target": {
+  "branch": "main",
+  "branch_id": "brn_01a2418b-7461-79c9-ad88-aa42cc2f1041",
+  "revision": "rev_01a2418b-763a-711f-86b1-485332e3a138",
+  "token": "w1-4-6690659b93f092eb360460d16e5890575ffb38c04969a26078d25bcf52c2a154"
+ }
+}
+[exit 0, expected 0]
+
+$ midigenesis_ws merge <work>\song --from idea --into main --base w1-4-6690659b93f092eb360460d16e5890575ffb38c04969a26078d25bcf52c2a154 --apply --json
+{
+ "ancestor_revision": "rev_01a2418b-746a-778b-93d3-48e9bdbcc19a",
+ "applied": true,
+ "conflicts": [],
+ "incoming_revision": "rev_01a2418b-75a2-7fa2-b02a-5dfc1039e283",
+ "ok": true,
+ "operation": "merge",
+ "renumbered": [],
+ "result": {
+  "envelope_hash": "fd8162bb8049acb6f83ed454c77eab5d507123a0aa59118b4c9c950ebe590fa6",
+  "revision": "rev_01a2418b-775c-72b4-a156-99d1d3a9f9eb",
+  "score_hash": "4bf7bdc6a9c73ca50f7e05f82572f5253bf787731e1250772d963857c90da6c4",
+  "sequence": 5,
+  "token": "w1-5-fd8162bb8049acb6f83ed454c77eab5d507123a0aa59118b4c9c950ebe590fa6"
+ },
+ "schema": "mg.ws.merge/1",
+ "taken": [
+  "note:8"
+ ],
+ "target": {
+  "branch": "main",
+  "branch_id": "brn_01a2418b-7461-79c9-ad88-aa42cc2f1041",
+  "revision": "rev_01a2418b-763a-711f-86b1-485332e3a138",
+  "token": "w1-4-6690659b93f092eb360460d16e5890575ffb38c04969a26078d25bcf52c2a154"
+ }
+}
+[exit 0, expected 0]
+
+$ midigenesis_ws command <work>\song --request -
+[branch.create] ok, token -
+[exit 0, expected 0]
+
+$ midigenesis_ws command <work>\song --request -
+[snapshot.read] ok, token w1-5-fd8162bb8049acb6f83ed454c77eab5d507123a0aa59118b4c9c950ebe590fa6
+[exit 0, expected 0]
+
+$ midigenesis_ws command <work>\song --request -
+[change.commit] ok, token w1-6-d2eb966fa0ae774d6e88db5e8a22a39582e6d578c90b3be2eaa62c36c055385d
+[exit 0, expected 0]
+
+$ midigenesis_ws merge <work>\song --from idea2 --into main --json
+{
+ "ancestor_revision": "rev_01a2418b-775c-72b4-a156-99d1d3a9f9eb",
+ "applied": false,
+ "conflicts": [],
+ "incoming_revision": "rev_01a2418b-7859-7a11-90e6-6fb486287b9c",
+ "ok": true,
+ "operation": "merge",
+ "renumbered": [],
+ "schema": "mg.ws.merge/1",
+ "taken": [
+  "note:10"
+ ],
+ "target": {
+  "branch": "main",
+  "branch_id": "brn_01a2418b-7461-79c9-ad88-aa42cc2f1041",
+  "revision": "rev_01a2418b-775c-72b4-a156-99d1d3a9f9eb",
+  "token": "w1-5-fd8162bb8049acb6f83ed454c77eab5d507123a0aa59118b4c9c950ebe590fa6"
+ }
+}
+[exit 0, expected 0]
+
+$ midigenesis_ws command <work>\song --request -
+[snapshot.read] ok, token w1-5-fd8162bb8049acb6f83ed454c77eab5d507123a0aa59118b4c9c950ebe590fa6
+[exit 0, expected 0]
+
+$ midigenesis_ws command <work>\song --request -
+[change.commit] ok, token w1-7-25272cb826956f49e163c0f8c902ab19373513ec38d1621c2c0453c6f613a404
+[exit 0, expected 0]
+
+$ midigenesis_ws merge <work>\song --from idea2 --into main --base w1-5-fd8162bb8049acb6f83ed454c77eab5d507123a0aa59118b4c9c950ebe590fa6 --apply --json
+{
+ "ancestor_revision": "rev_01a2418b-775c-72b4-a156-99d1d3a9f9eb",
+ "applied": false,
+ "conflicts": [],
+ "error": {
+  "code": "ws.service.stale",
+  "message": "change was prepared against w1-5-fd8162bb8049acb6f83ed454c77eab5d507123a0aa59118b4c9c950ebe590fa6 but branch 'main' is at w1-7-25272cb826956f49e163c0f8c902ab19373513ec38d1621c2c0453c6f613a404; prepare it again"
+ },
+ "incoming_revision": "rev_01a2418b-7859-7a11-90e6-6fb486287b9c",
+ "ok": false,
+ "operation": "merge",
+ "renumbered": [],
+ "schema": "mg.ws.merge/1",
+ "taken": [
+  "note:10"
+ ],
+ "target": {
+  "branch": "main",
+  "branch_id": "brn_01a2418b-7461-79c9-ad88-aa42cc2f1041",
+  "revision": "rev_01a2418b-796f-7e54-aa8f-cc9219deb44a",
+  "token": "w1-7-25272cb826956f49e163c0f8c902ab19373513ec38d1621c2c0453c6f613a404"
+ }
+}
+[exit 7, expected 7]
+
+$ midigenesis_ws command <work>\song --request -
+[branch.create] ok, token -
+[exit 0, expected 0]
+
+$ midigenesis_ws command <work>\song --request -
+[snapshot.read] ok, token w1-7-25272cb826956f49e163c0f8c902ab19373513ec38d1621c2c0453c6f613a404
+[exit 0, expected 0]
+
+$ midigenesis_ws command <work>\song --request -
+[change.commit] ok, token w1-8-08c2c221d8bfa5ad8d4bbda1dc333c7424e16271d95eb0b4619e08a0aa8409ee
+[exit 0, expected 0]
+
+$ midigenesis_ws command <work>\song --request -
+[snapshot.read] ok, token w1-7-25272cb826956f49e163c0f8c902ab19373513ec38d1621c2c0453c6f613a404
+[exit 0, expected 0]
+
+$ midigenesis_ws command <work>\song --request -
+[change.commit] ok, token w1-9-585e33f100527cf8abd2c97b45e34b6a54268c3d85e6b21263c55d6b6e6f44b6
+[exit 0, expected 0]
+
+$ midigenesis_ws merge <work>\song --from idea3 --into main --json
+{
+ "ancestor_revision": "rev_01a2418b-796f-7e54-aa8f-cc9219deb44a",
+ "applied": false,
+ "conflicts": [
+  {
+   "identity": "8",
+   "kind": "note",
+   "reason": "both_changed"
+  }
+ ],
+ "incoming_revision": "rev_01a2418b-7c2f-78d2-a6aa-9a81f2009e4e",
+ "ok": true,
+ "operation": "merge",
+ "renumbered": [],
+ "schema": "mg.ws.merge/1",
+ "taken": [],
+ "target": {
+  "branch": "main",
+  "branch_id": "brn_01a2418b-7461-79c9-ad88-aa42cc2f1041",
+  "revision": "rev_01a2418b-7eba-73fb-8168-310f22c047d4",
+  "token": "w1-9-585e33f100527cf8abd2c97b45e34b6a54268c3d85e6b21263c55d6b6e6f44b6"
+ }
+}
+[exit 0, expected 0]
+
+$ midigenesis_ws merge <work>\song --from idea3 --into main --base w1-9-585e33f100527cf8abd2c97b45e34b6a54268c3d85e6b21263c55d6b6e6f44b6 --apply --json
+{
+ "ancestor_revision": "rev_01a2418b-796f-7e54-aa8f-cc9219deb44a",
+ "applied": false,
+ "conflicts": [
+  {
+   "identity": "8",
+   "kind": "note",
+   "reason": "both_changed"
+  }
+ ],
+ "error": {
+  "code": "ws.merge.conflicts",
+  "message": "1 conflict(s) must be resolved in the studio before merging; nothing was written"
+ },
+ "incoming_revision": "rev_01a2418b-7c2f-78d2-a6aa-9a81f2009e4e",
+ "ok": false,
+ "operation": "merge",
+ "renumbered": [],
+ "schema": "mg.ws.merge/1",
+ "taken": [],
+ "target": {
+  "branch": "main",
+  "branch_id": "brn_01a2418b-7461-79c9-ad88-aa42cc2f1041",
+  "revision": "rev_01a2418b-7eba-73fb-8168-310f22c047d4",
+  "token": "w1-9-585e33f100527cf8abd2c97b45e34b6a54268c3d85e6b21263c55d6b6e6f44b6"
+ }
+}
+[exit 7, expected 7]
+
+$ midigenesis_ws history <work>\song --limit 6
+#9 rev_01a2418b-7eba-73fb-8168-310f22c047d4 2026-12-04T14:53:10.733Z user - main: first note down 5
+#7 rev_01a2418b-796f-7e54-aa8f-cc9219deb44a 2026-12-04T14:53:09.381Z user - main: fourth note up
+#5 rev_01a2418b-775c-72b4-a156-99d1d3a9f9eb 2026-12-04T14:53:08.842Z user - Merge from idea
+#4 rev_01a2418b-763a-711f-86b1-485332e3a138 2026-12-04T14:53:08.561Z user - main: second note down
+#2 rev_01a2418b-746a-778b-93d3-48e9bdbcc19a 2026-12-04T14:53:08.080Z user - import mgl five_minute.mgl
+#1 rev_01a2418b-7461-7b8a-b549-35d0efecfff4 2026-12-04T14:53:08.065Z system - workspace created
+[exit 0, expected 0]
+

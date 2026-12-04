@@ -1,0 +1,196 @@
+# Per-area test list: cli (MG-652, RP-167 P4). Included by tests/CMakeLists.txt with include(), so
+# CMAKE_CURRENT_SOURCE_DIR is tests/ and CMAKE_CURRENT_BINARY_DIR is the tests build directory. Moved verbatim
+# from tests/CMakeLists.txt; register new tests of this area here.
+
+# ---- MG-121 CLI integration (headless; same mg_core as the studio) ----
+set(MG_CLI_OUT "${CMAKE_BINARY_DIR}/cli-artifacts")
+file(MAKE_DIRECTORY "${MG_CLI_OUT}")
+add_test(NAME cli.generate COMMAND midigenesis generate --preset progressive_trance --tempo 128 --key D:minor --seed 2026 --out "${MG_CLI_OUT}/ref.mid" --project "${MG_CLI_OUT}/ref.mgproj")
+set_tests_properties(cli.generate PROPERTIES FIXTURES_SETUP cli_song PASS_REGULAR_EXPRESSION "bars=160")
+add_test(NAME cli.validate_generated COMMAND midigenesis validate "${MG_CLI_OUT}/ref.mid")
+add_test(NAME cli.analyze COMMAND midigenesis analyze "${MG_CLI_OUT}/ref.mgproj")
+add_test(NAME cli.render COMMAND midigenesis render "${MG_CLI_OUT}/ref.mgproj" --out "${MG_CLI_OUT}/ref.wav")
+# MG-102: exported MusicXML validates against the vendored MusicXML 4.0 XSD (MSXML 6, offline; negative control included).
+add_test(NAME export.musicxml_xsd
+    COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DXSD=${MG_FIXTURE_DIR}/musicxml/xsd-4.0"
+            "-DSCRIPT=${PROJECT_SOURCE_DIR}/scripts/validate_musicxml.ps1" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/musicxml_xsd"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/musicxml_xsd_test.cmake")
+set_tests_properties(export.musicxml_xsd PROPERTIES PASS_REGULAR_EXPRESSION "musicxml_xsd: OK")
+# MG-142: the same exports validated by a second, independent validator (.NET System.Xml.Schema; offline).
+add_test(NAME export.musicxml_xsd_dotnet
+    COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DXSD=${MG_FIXTURE_DIR}/musicxml/xsd-4.0" -DENGINE=dotnet
+            "-DSCRIPT=${PROJECT_SOURCE_DIR}/scripts/validate_musicxml.ps1" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/musicxml_xsd_dotnet"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/musicxml_xsd_test.cmake")
+set_tests_properties(export.musicxml_xsd_dotnet PROPERTIES PASS_REGULAR_EXPRESSION "musicxml_xsd: OK \\(dotnet\\)")
+# MG-250: `generate --preset <genre profile>` uses the profile's metre (3/4 waltz, 6/8 jig), historical presets stay 4/4.
+if(Python3_EXECUTABLE)
+  foreach(_pm "jazz_waltz|3/4" "celtic_jig|6/8" "synthwave|4/4")
+    string(REPLACE "|" ";" _pml "${_pm}")
+    list(GET _pml 0 _pp)
+    list(GET _pml 1 _pmeter)
+    add_test(NAME cli.generate_profile_metre_${_pp}
+        COMMAND ${CMAKE_COMMAND} -E chdir "${CMAKE_CURRENT_BINARY_DIR}" ${CMAKE_COMMAND} -E env --
+                $<TARGET_FILE:midigenesis> generate --preset ${_pp} --seed 5 --out "${CMAKE_CURRENT_BINARY_DIR}/metre_${_pp}.mid")
+    add_test(NAME cli.generate_profile_metre_${_pp}_check
+        COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/midi_info.py" "${CMAKE_CURRENT_BINARY_DIR}/metre_${_pp}.mid")
+    set_tests_properties(cli.generate_profile_metre_${_pp}_check PROPERTIES DEPENDS cli.generate_profile_metre_${_pp}
+        PASS_REGULAR_EXPRESSION "timesig=${_pmeter}")
+  endforeach()
+endif()
+add_test(NAME cli.export COMMAND midigenesis export "${MG_CLI_OUT}/ref.mgproj" --dir "${MG_CLI_OUT}" --name Composition_cli)
+add_test(NAME cli.reproduce COMMAND midigenesis reproduce "${MG_CLI_OUT}/Composition_cli/generation_settings.json")
+add_test(NAME cli.catalog COMMAND midigenesis catalog)
+add_test(NAME cli.prompt COMMAND midigenesis generate --prompt "calm ambient piece at 70 bpm in C major, 1 minute" --seed 3 --out "${MG_CLI_OUT}/prompt.mid")
+add_test(NAME cli.batch COMMAND midigenesis batch "${CMAKE_CURRENT_SOURCE_DIR}/fixtures/cli_batch.json" --dir "${MG_CLI_OUT}/batch")
+add_test(NAME cli.bad_preset COMMAND midigenesis generate --preset nope --out "${MG_CLI_OUT}/x.mid")
+add_test(NAME cli.missing_file COMMAND midigenesis analyze "${MG_CLI_OUT}/does-not-exist.mgproj")
+set_tests_properties(cli.validate_generated cli.analyze cli.render cli.export PROPERTIES FIXTURES_REQUIRED cli_song)
+set_tests_properties(cli.export PROPERTIES FIXTURES_SETUP cli_bundle)
+# Research mismatch item 10 (C08): `export` prints every same-key overlap the SMF v2 writer rewrites (never silent).
+add_test(NAME cli.export_midi_rewritten_song COMMAND midigenesis generate --preset progressive_trance --seed 104 --out "${MG_CLI_OUT}/rewritten.mid" --project "${MG_CLI_OUT}/rewritten.mgproj")
+add_test(NAME cli.export_midi_rewritten COMMAND midigenesis export "${MG_CLI_OUT}/rewritten.mgproj" --dir "${MG_CLI_OUT}" --name Rewritten_cli --no-audio)
+set_tests_properties(cli.export_midi_rewritten_song PROPERTIES FIXTURES_SETUP cli_rewritten)
+set_tests_properties(cli.export_midi_rewritten PROPERTIES FIXTURES_REQUIRED cli_rewritten
+    PASS_REGULAR_EXPRESSION "midi_rewritten: track [0-9]+ '[^']*' key [0-9]+: note [0-9]+ at tick [0-9]+ ends at tick [0-9]+ instead of [0-9]+ before note")
+set_tests_properties(cli.reproduce PROPERTIES FIXTURES_REQUIRED cli_bundle PASS_REGULAR_EXPRESSION "identical")
+set_tests_properties(cli.analyze PROPERTIES PASS_REGULAR_EXPRESSION "\"harmony.scale_alignment\"")
+# MG-617: analyze reports which tracks formed the melody line.
+add_test(NAME cli.analyze_melody_source COMMAND midigenesis analyze "${MG_CLI_OUT}/ref.mgproj")
+set_tests_properties(cli.analyze_melody_source PROPERTIES FIXTURES_REQUIRED cli_song PASS_REGULAR_EXPRESSION "\"melodySource\": {[^}]*\"kind\": \"(lead|theme|fallback|none)\"")
+# MG-121 follow-up (paper/code mismatch item 13): `analyze --all` reports every catalogue metric; the default stays at 39.
+if(Python3_EXECUTABLE)
+  add_test(NAME cli.analyze_all_metrics COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/analyze_all_check.py"
+           $<TARGET_FILE:midigenesis> "${MG_CLI_OUT}/ref.mgproj" "${PROJECT_SOURCE_DIR}/docs/metrics/metric-registry.json")
+  set_tests_properties(cli.analyze_all_metrics PROPERTIES FIXTURES_REQUIRED cli_song PASS_REGULAR_EXPRESSION "analyze_all_check: OK metrics=[0-9]+")
+endif()
+# MG-648 (R6-027): `export` writes export_report.json equal to the golden report of the planted fixture, prints the
+# export_report/export_drop lines, and a removed golden item is detected.
+if(Python3_EXECUTABLE)
+  add_test(NAME cli.r6_export_report COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/r6_export_report_check.py"
+           $<TARGET_FILE:midigenesis> "${MG_FIXTURE_DIR}/r6_export/planted.mgproj" "${MG_FIXTURE_DIR}/r6_export/planted.export_report.json"
+           "${CMAKE_CURRENT_BINARY_DIR}/r6_export_report")
+  set_tests_properties(cli.r6_export_report PROPERTIES PASS_REGULAR_EXPRESSION "r6_export_report_check: OK items=[0-9]+")
+endif()
+set_tests_properties(cli.catalog PROPERTIES PASS_REGULAR_EXPRESSION "292 strategies")
+# MG-300: genre profiles accepted by `generate --preset` (count source for the documentation checker).
+add_test(NAME cli.presets COMMAND midigenesis presets)
+set_tests_properties(cli.presets PROPERTIES PASS_REGULAR_EXPRESSION "progressive_trance\t[a-z]+\t4/4\t.*historical.*\n[0-9]+ presets")
+add_test(NAME cli.presets_rejects_arguments COMMAND midigenesis presets extra)
+set_tests_properties(cli.presets_rejects_arguments PROPERTIES WILL_FAIL TRUE)
+# MG-634: prompt aliases (list, resolve, announced fallback) and analysis profile source/basis for every preset.
+add_test(NAME cli.aliases COMMAND midigenesis aliases)
+set_tests_properties(cli.aliases PROPERTIES PASS_REGULAR_EXPRESSION "lofi\tlofi_hiphop\tsynonym\n.*\n[0-9]+ aliases")
+add_test(NAME cli.aliases_rejects_arguments COMMAND midigenesis aliases extra)
+set_tests_properties(cli.aliases_rejects_arguments PROPERTIES WILL_FAIL TRUE)
+add_test(NAME cli.aliases_resolve_lofi COMMAND midigenesis aliases --resolve "lofi")
+set_tests_properties(cli.aliases_resolve_lofi PROPERTIES PASS_REGULAR_EXPRESSION "\"preset\": \"lofi_hiphop\"")
+add_test(NAME cli.aliases_resolve_boom_bap COMMAND midigenesis aliases --resolve "boom bap")
+set_tests_properties(cli.aliases_resolve_boom_bap PROPERTIES PASS_REGULAR_EXPRESSION "\"preset\": \"boom_bap\"")
+add_test(NAME cli.aliases_resolve_pop COMMAND midigenesis aliases --resolve "pop")
+set_tests_properties(cli.aliases_resolve_pop PROPERTIES PASS_REGULAR_EXPRESSION "\"preset\": \"pop\"")
+add_test(NAME cli.aliases_resolve_fallback COMMAND midigenesis aliases --resolve "a song about the sea")
+set_tests_properties(cli.aliases_resolve_fallback PROPERTIES PASS_REGULAR_EXPRESSION "\"announcement\": \"no genre word in the prompt matched a preset. using the default preset progressive_trance.*\"fallback\": true")
+add_test(NAME cli.aliases_resolve_mixed COMMAND midigenesis aliases --resolve "jazz and rock fusion")
+set_tests_properties(cli.aliases_resolve_mixed PROPERTIES PASS_REGULAR_EXPRESSION "\"matched\": \"jazz\".*\"preset\": \"jazz\"")
+add_test(NAME cli.aliases_resolve_mixed_announced COMMAND midigenesis aliases --resolve "jazz and rock fusion")
+set_tests_properties(cli.aliases_resolve_mixed_announced PROPERTIES PASS_REGULAR_EXPRESSION "also matched: rock [(]not used[)]")
+add_test(NAME cli.prompt_preset_lofi COMMAND midigenesis generate --prompt "lofi hip hop" --seed 1 --out "${MG_CLI_OUT}/prompt_lofi.mid")
+set_tests_properties(cli.prompt_preset_lofi PROPERTIES PASS_REGULAR_EXPRESSION "prompt preset: lofi_hiphop [(]matched \"lofi hip hop\"[)][^a-z]+wrote ")
+add_test(NAME cli.prompt_preset_fallback COMMAND midigenesis generate --prompt "a song about the sea" --seed 1 --out "${MG_CLI_OUT}/prompt_sea.mid")
+set_tests_properties(cli.prompt_preset_fallback PROPERTIES PASS_REGULAR_EXPRESSION "notice: no genre word in the prompt matched a preset. using the default preset progressive_trance")
+add_test(NAME cli.prompt_preset_override COMMAND midigenesis generate --prompt "lofi hip hop" --preset jazz --seed 1 --out "${MG_CLI_OUT}/prompt_override.mid")
+set_tests_properties(cli.prompt_preset_override PROPERTIES PASS_REGULAR_EXPRESSION "prompt preset: lofi_hiphop overridden by --preset jazz")
+# MG-064 fix (research RP-164 X8): generate reads a bare tonic and a hyphenated accidental, and announces the default key.
+add_test(NAME cli.prompt_key_bare COMMAND midigenesis generate --prompt "Driving rock verse in E with power-chord guitar and steady eighth-note bass" --seed 2026 --out "${MG_CLI_OUT}/prompt_key_bare.mid")
+set_tests_properties(cli.prompt_key_bare PROPERTIES PASS_REGULAR_EXPRESSION "prompt key: E major [(]stated \"in E\"[)]")
+add_test(NAME cli.prompt_key_flat COMMAND midigenesis generate --prompt "Funky clavinet riff in B-flat minor over syncopated kick and slap bass" --seed 2026 --out "${MG_CLI_OUT}/prompt_key_flat.mid")
+set_tests_properties(cli.prompt_key_flat PROPERTIES PASS_REGULAR_EXPRESSION "prompt key: Bb minor [(]stated \"in B-flat minor\"[)]")
+add_test(NAME cli.prompt_key_default COMMAND midigenesis generate --prompt "a song in a dark mood" --seed 1 --out "${MG_CLI_OUT}/prompt_key_default.mid")
+set_tests_properties(cli.prompt_key_default PROPERTIES PASS_REGULAR_EXPRESSION "notice: key not stated; using [A-G][#b]? [a-z]+ [(]default of preset progressive_trance[)]")
+# MG-064 tempo fix (research RP-164 X8): generate reads a stated tempo and a range, and announces the default tempo.
+add_test(NAME cli.prompt_tempo_stated COMMAND midigenesis generate --prompt "Lazy late-night jazz trio feel in F at 92 beats per minute" --seed 2026 --out "${MG_CLI_OUT}/prompt_tempo_stated.mid")
+set_tests_properties(cli.prompt_tempo_stated PROPERTIES PASS_REGULAR_EXPRESSION "prompt tempo: 92 BPM [(]stated \"92 beats per minute\"[)]")
+add_test(NAME cli.prompt_tempo_range COMMAND midigenesis generate --prompt "house groove in A minor, 120-128 bpm" --seed 2026 --out "${MG_CLI_OUT}/prompt_tempo_range.mid")
+set_tests_properties(cli.prompt_tempo_range PROPERTIES PASS_REGULAR_EXPRESSION "prompt tempo: 124 BPM [(]stated \"120-128 bpm\", midpoint of the range[)]")
+add_test(NAME cli.prompt_tempo_default COMMAND midigenesis generate --prompt "a song in a dark mood" --seed 1 --out "${MG_CLI_OUT}/prompt_tempo_default.mid")
+set_tests_properties(cli.prompt_tempo_default PROPERTIES PASS_REGULAR_EXPRESSION "notice: tempo not stated; using [0-9]+ BPM [(]default of preset progressive_trance[)]")
+add_test(NAME cli.prompt_tempo_override COMMAND midigenesis generate --prompt "house groove at 124 bpm" --tempo 100 --seed 1 --out "${MG_CLI_OUT}/prompt_tempo_override.mid")
+set_tests_properties(cli.prompt_tempo_override PROPERTIES PASS_REGULAR_EXPRESSION "prompt tempo: 124 BPM overridden by --tempo 100")
+add_test(NAME cli.analyze_profile_setup COMMAND midigenesis generate --preset house --seed 1 --out "${MG_CLI_OUT}/house.mid" --project "${MG_CLI_OUT}/house.mgproj")
+set_tests_properties(cli.analyze_profile_setup PROPERTIES FIXTURES_SETUP cli_house)
+add_test(NAME cli.analyze_profile_project COMMAND midigenesis analyze "${MG_CLI_OUT}/house.mgproj")
+set_tests_properties(cli.analyze_profile_project PROPERTIES FIXTURES_REQUIRED cli_house
+    PASS_REGULAR_EXPRESSION "\"basis\": \"derived:techno\".*\"profile\": \"house\".*\"source\": \"project\"")
+add_test(NAME cli.analyze_profile_explicit_derived COMMAND midigenesis analyze "${MG_CLI_OUT}/house.mgproj" --weights downtempo)
+set_tests_properties(cli.analyze_profile_explicit_derived PROPERTIES FIXTURES_REQUIRED cli_house
+    PASS_REGULAR_EXPRESSION "\"profile\": \"downtempo\".*\"source\": \"explicit\"")
+add_test(NAME cli.analyze_profile_unknown COMMAND midigenesis analyze "${MG_CLI_OUT}/house.mgproj" --weights no_such_profile)
+set_tests_properties(cli.analyze_profile_unknown PROPERTIES FIXTURES_REQUIRED cli_house
+    PASS_REGULAR_EXPRESSION "\"compositeError\": \"no weight profile for 'no_such_profile'")
+add_test(NAME cli.analyze_profile_default COMMAND midigenesis analyze "${MG_CLI_OUT}/house.mid")
+set_tests_properties(cli.analyze_profile_default PROPERTIES FIXTURES_REQUIRED cli_house
+    PASS_REGULAR_EXPRESSION "\"source\": \"default\".*\"profileNote\": \"no preset recorded")
+# MG-252: describe/run one strategy by id; select strategies per role when composing (one per role group + negatives).
+add_test(NAME cli.catalog_describe COMMAND midigenesis catalog arp_up)
+set_tests_properties(cli.catalog_describe PROPERTIES PASS_REGULAR_EXPRESSION "category=arpeggio.*fixture_sha256=[0-9a-f]+")
+add_test(NAME cli.catalog_describe_limits COMMAND midigenesis catalog af_rondo)  # MG-636
+set_tests_properties(cli.catalog_describe_limits PROPERTIES PASS_REGULAR_EXPRESSION "min_section_bars=[0-9]+.*min_register_span=[0-9]+.*fixture_sha256=")
+add_test(NAME cli.catalog_describe_unknown COMMAND midigenesis catalog no_such_strategy)
+set_tests_properties(cli.catalog_describe_unknown PROPERTIES WILL_FAIL TRUE)
+foreach(_mg_pair IN ITEMS "lead=contour_arch" "bass=bass_octave" "drums=drums_four_on_floor" "pad=pad_voice_led" "arpeggio=arp_up" "chords=hp_circle_of_fifths" "strings=ii_string_divisi" "piano=ii_piano_hands" "guitar=ii_guitar_voicing" "piano=cpx_florid")
+    string(REPLACE "=" ";" _mg_parts "${_mg_pair}")
+    list(GET _mg_parts 0 _mg_role)
+    list(GET _mg_parts 1 _mg_id)
+    add_test(NAME cli.generate_strategy_${_mg_role}_${_mg_id} COMMAND midigenesis generate --preset progressive_trance --form drop:4 --seed 7
+        --strategy ${_mg_pair} --out "${MG_CLI_OUT}/strategy_${_mg_id}.mid")
+    set_tests_properties(cli.generate_strategy_${_mg_role}_${_mg_id} PROPERTIES PASS_REGULAR_EXPRESSION "track ${_mg_role} strategy=${_mg_id} notes=[1-9]")
+endforeach()
+add_test(NAME cli.generate_strategy_two COMMAND midigenesis generate --preset progressive_trance --form drop:4 --seed 7
+    --strategy lead=contour_wave,bass=bass_octave --out "${MG_CLI_OUT}/strategy_two.mid")
+set_tests_properties(cli.generate_strategy_two PROPERTIES PASS_REGULAR_EXPRESSION "track bass strategy=bass_octave notes=[1-9].*track lead strategy=contour_wave notes=[1-9]")
+add_test(NAME cli.generate_strategy_unknown_id COMMAND midigenesis generate --strategy lead=no_such_strategy --out "${MG_CLI_OUT}/x.mid")
+add_test(NAME cli.generate_strategy_unknown_role COMMAND midigenesis generate --strategy kazoo=arp_up --out "${MG_CLI_OUT}/x.mid")
+add_test(NAME cli.generate_strategy_malformed COMMAND midigenesis generate --strategy arp_up --out "${MG_CLI_OUT}/x.mid")
+set_tests_properties(cli.generate_strategy_unknown_id cli.generate_strategy_unknown_role cli.generate_strategy_malformed PROPERTIES WILL_FAIL TRUE)
+set_tests_properties(cli.bad_preset cli.missing_file PROPERTIES WILL_FAIL TRUE)
+# MG-129 campaign: clean -> interrupted after 2 of 4 jobs -> resume completes only the remaining 2
+add_test(NAME cli.campaign_clean COMMAND ${CMAKE_COMMAND} -E rm -rf "${MG_CLI_OUT}/campaign")
+add_test(NAME cli.campaign_interrupted COMMAND midigenesis campaign "${CMAKE_CURRENT_SOURCE_DIR}/fixtures/campaign_small.json" --dir "${MG_CLI_OUT}/campaign" --max-jobs 2)
+add_test(NAME cli.campaign_resume COMMAND midigenesis campaign --resume "${MG_CLI_OUT}/campaign")
+add_test(NAME cli.campaign_resume_missing COMMAND midigenesis campaign --resume "${MG_CLI_OUT}/no-such-campaign")
+set_tests_properties(cli.campaign_clean PROPERTIES FIXTURES_SETUP cli_campaign_clean)
+set_tests_properties(cli.campaign_interrupted PROPERTIES FIXTURES_REQUIRED cli_campaign_clean FIXTURES_SETUP cli_campaign_partial
+    PASS_REGULAR_EXPRESSION "campaign status=interrupted stop=max_jobs completed=2/4 ran=2 ")
+set_tests_properties(cli.campaign_resume PROPERTIES FIXTURES_REQUIRED cli_campaign_partial
+    PASS_REGULAR_EXPRESSION "campaign status=complete stop=complete completed=4/4 ran=2 resumed")
+set_tests_properties(cli.campaign_resume_missing PROPERTIES WILL_FAIL TRUE)
+
+# MG-653 (R6-015): fractional, malformed and no-effect parameter values on the legacy CLI (warnings, --strict, the
+# midigenesis.param_record manifest); writes the transcript r6_param_integrity.log next to the test work folder.
+add_test(NAME cli.r6_param_integrity COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_FILE:midigenesis>"
+         "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_param_integrity" "-DLOG=${CMAKE_CURRENT_BINARY_DIR}/r6_param_integrity.log"
+         -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/r6_param_integrity.cmake")
+set_tests_properties(cli.r6_param_integrity PROPERTIES PASS_REGULAR_EXPRESSION "cli.r6_param_integrity: OK")
+
+# MG-654 (R6-025): CLI and MCP promote and merge.
+# mcp.r6_promote_merge: Qt-free check (links mg_mcp, and through it only mg_core) of song.merge / song.promote under the
+# person's launch grant; runs in every preset including core-only.
+mg_test_program(mg_core_tests r6_mcp_promote_merge_check core_standalone/r6_mcp_promote_merge_check.cpp)
+target_link_libraries(r6_mcp_promote_merge_check PRIVATE mg_mcp)
+mg_apply_flags(r6_mcp_promote_merge_check)
+add_test(NAME mcp.r6_promote_merge COMMAND mg_core_tests r6_mcp_promote_merge_check)
+set_tests_properties(mcp.r6_promote_merge PROPERTIES PASS_REGULAR_EXPRESSION "r6_mcp_promote_merge_check: OK" TIMEOUT 300)
+
+# cli.r6_ws_promote_merge: `midigenesis_ws merge|promote` in-process on real SQLite workspaces against the studio path on
+# byte-identical copies, plus the real midigenesis_ws_mcp host with and without --grant-merge (Qt builds only).
+if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws_mcp AND TARGET mg_ws_cli)
+    mg_test_program(mg_qt_tests r6_ws_promote_merge workspace_qt/test_r6_ws_promote_merge.cpp)
+    target_link_libraries(r6_ws_promote_merge PRIVATE mg_core mg_ws_cli Qt6::Test Qt6::Core)
+    target_compile_definitions(r6_ws_promote_merge PRIVATE MG_WS_MCP_EXE="$<TARGET_FILE:midigenesis_ws_mcp>")
+    set_target_properties(r6_ws_promote_merge PROPERTIES AUTOMOC ON)
+    mg_apply_flags(r6_ws_promote_merge)
+    add_dependencies(r6_ws_promote_merge midigenesis_ws_mcp)
+    add_test(NAME cli.r6_ws_promote_merge COMMAND mg_qt_tests r6_ws_promote_merge)
+    set_tests_properties(cli.r6_ws_promote_merge PROPERTIES RUN_SERIAL TRUE TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()

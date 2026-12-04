@@ -1,0 +1,58 @@
+live ledger: 643 records, round blocks ['round2', 'round3', 'round4', 'round5']
+
+$ python -I scripts/ledger.py extend --round 6 --dry-run
+dry run: would append 184 records (MG-644..MG-827); nothing written
+(exit 0)
+
+$ python -I scripts/ledger.py extend --round 6
+extended round 6: 184 records appended (MG-644..MG-827); 643 prior records unchanged
+next: python -I scripts/feature_evidence.py; python scripts/ledger.py owner-review --write; python -I scripts/round6_migration_check.py check
+(exit 0)
+
+$ python -I scripts/ledger.py validate
+ledger valid
+(exit 0)
+
+$ python -I scripts/ledger.py summary
+current: MG-582
+states: {"blocked": 2, "pass": 641, "pending": 184}
+real-validation: {"not_applicable": 787, "pass": 16, "pending": 24}
+(exit 0)
+
+$ python -I scripts/ledger.py extend --round 6
+REFUSED round6 already declared; the Round 6 records were appended already (never re-append)
+extend refused (1 problem(s)); nothing written
+(exit 1)
+
+second extend refused: True
+
+prior records canonical-identical: 643/643; new: 184 pending 184; with R6 id note 184
+
+$ python -I scripts/round6_migration_check.py check --no-validators --ledger C:\Users\rpanc\AppData\Local\Temp\tmpja6tww0i\ledger.json --baseline-ledger C:\Users\rpanc\AppData\Local\Temp\tmpja6tww0i\baseline.json
+archive: byte-identical to autocreator.md at c74d5ff (176303 committed bytes)
+ids: plans 827 contiguous (round1 136, round2 165, round3 280, round4 30, round5 32, active 184)
+plan section: 184 entries equal a fresh render of the proposal
+id map: 184 R6 ids <-> 184 MG ids, equal to the proposal mapping; freeze reference sha256 8e5132c007b0
+state: extended (827 records MG-001..MG-827)
+historical: 643 records, 643 unchanged, 0 allowed, 0 not accepted
+round6: 184 records match the manifest and the plan (identity fields and notes; progress allowed)
+paths: 8 texts, 19 active-plan references, no retired path, engineering outputs under docs/lab/engineering/rounds/round6/
+validators: skipped
+round6 migration: OK (extended) (0.3s)
+(exit 0)
+
+$ python -I scripts/round5_migration_check.py check --no-validators --ledger C:\Users\rpanc\AppData\Local\Temp\tmpja6tww0i\ledger.json
+archive: byte-identical to autocreator.md at 9c03341 (131888 committed bytes)
+ids: plans 643 contiguous (round1 136, round2 165, round3 280, round4 30, round5 32)
+later rounds: 184 records after MG-643 (ledger declares round6)
+state: extended (643 records MG-001..MG-643)
+historical: 611 records, 611 unchanged, 0 allowed, 0 not accepted
+round5: 32 records match the manifest and the plan (identity fields; progress allowed)
+validators: skipped
+round5 migration: OK (extended) (0.1s)
+(exit 0)
+
+owner-review stderr: 
+owner review of the simulated extended ledger written to owner-review.md (exit 0); first line: '# Cumulative owner review (Rounds 1\ufffd6)'; R6 proposal notes listed: False
+
+simulated extend: OK

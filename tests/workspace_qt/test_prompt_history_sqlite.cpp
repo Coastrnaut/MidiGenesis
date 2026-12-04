@@ -116,6 +116,9 @@ private slots:
         }
         {  // turn the file back into a schema-7 workspace (test-only tampering through a separate connection)
             Raw raw(dbPath(dir));
+            QVERIFY(raw.exec(QStringLiteral("ALTER TABLE revisions DROP COLUMN build_compiler")));  // 0010 (MG-645)
+            QVERIFY(raw.exec(QStringLiteral("ALTER TABLE revisions DROP COLUMN build_fp_mode")));  // 0010 (MG-645)
+            QVERIFY(raw.exec(QStringLiteral("ALTER TABLE revisions DROP COLUMN build_type")));  // 0010 (MG-645)
             QVERIFY(raw.exec(QStringLiteral("ALTER TABLE revisions DROP COLUMN engine_version")));  // 0009 (research item 8)
             QVERIFY(raw.exec(QStringLiteral("DROP TABLE prompt_history")));
             QVERIFY(raw.exec(QStringLiteral("DELETE FROM schema_migrations WHERE version > 7")));

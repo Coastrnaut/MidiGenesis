@@ -1,0 +1,15 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-6/build/windows-msvc
+    Start 1199: core.r6_metric_validity
+1/1 Test #1199: core.r6_metric_validity ..........***Failed  Required regular expression not found. Regex=[r6_metric_validity_check: OK
+]  0.15 sec
+CHECK failed: !s.card.construct.empty() [harmony.scale_alignment construct] (C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\core_standalone\r6_metric_validity_check.cpp:43)
+
+
+0% tests passed, 1 tests failed out of 1
+
+Total Test time (real) =   1.03 sec
+
+The following tests FAILED:
+	1199 - core.r6_metric_validity (Failed)
+Errors while running CTest
+exit 8

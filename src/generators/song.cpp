@@ -253,6 +253,9 @@ Result<Composition> composeSong(const ComposeRequest& req, ComposeReport* report
             in.high = high;
             for (const auto& p : info.params) {
                 if (p.name == "energy") in.params["energy"] = std::clamp(s.energy, p.min, p.max);
+                // MG-653: section energy already scales every engine's velocities below (0.75 + 0.35 x energy), so
+                // drum engines keep their threshold-only pattern response here instead of scaling twice.
+                if (p.name == "energy_velocity") in.params["energy_velocity"] = 0.0;
                 if (p.name == "density") in.params["density"] = std::clamp(std::round(1.0 + s.energy * 2.0), p.min, p.max);
             }
             // MG-621 amendment 2026-12-03 (second): role parameters of AI-authored requests, only where the engine declares them.

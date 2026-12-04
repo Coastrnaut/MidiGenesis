@@ -11,13 +11,29 @@ Commands:
                             MG-612: append the Round 5 plan entries (MG-612..MG-643) after the 611 records
                             MG-001..MG-611 (Round 4 owner amendment included), checked against
                             docs/lab/engineering/rounds/round5/ledger-append.json, and declare `round5` (requires `round4`; lead only)
+  extend --round 6 [same options]
+                            MG-644: append the Round 6 plan entries (MG-644..MG-827) after the 643 records, checked
+                            against docs/lab/engineering/rounds/round6/ledger-append.json, each with its R6 id and the
+                            proposal-only keys of docs/lab/engineering/rounds/round6/id-map.json as notes, and declare
+                            `round6` (requires `round5`; lead only)
   amend-round4 ID [--dry-run] MG-611: append one owner-amendment plan entry (ROUND4_AMENDMENTS, e.g. MG-611 from the
                             owner's chat request of 2026-12-02) as a pending record after the Round 4 records; the
                             manifest, the round4 block and every existing record stay unchanged (lead only);
                             refused once the ledger declares `round5` (MG-612: the amendment list is frozen)
   validate                  enforce ledger invariants; exit 1 on any violation
   record ID MANIFEST [--tests REGEX]   attach a gate-run manifest as checks/evidence for a feature
-  set ID STATE [--blocker TEXT] [--next TEXT] [--divergence TEXT]
+  set ID STATE [--blocker TEXT] [--next TEXT] [--divergence TEXT] [--reopen-owner REASON]
+                            a feature that is `pass` is never moved to another state (no reopen: use a new MG ID or
+                            the next round) unless the owner override --reopen-owner gives a reason (recorded as a note)
+  wording ID --note TEXT    accept a spec.md/plan.md edit made after the gated revision as wording: refused unless the
+                            FR-/SC- id set of spec.md equals the gated revision's; stores the note with the git blob
+                            hashes of the current spec.md/plan.md (any later edit needs a new note)
+  lint [--before FILE | --base REV] [--from N] [--no-frozen]
+                            MG-652: compare the ledger with an earlier one (file, or REV:.autonomy/ledger.json, default
+                            HEAD) and report REOPEN-NO-REASON (pass -> other state without a new notes entry),
+                            ATTEMPT-NO-GATE (attempts rose without a new check run_id), NO-START (feature numbered N=644+
+                            leaving pending in the change without started_utc or {spec_path}/started.json) and the frozen-spec findings of
+                            scripts/premerge_check.py (FROZEN-DRIFT, AMENDMENT-UNREFERENCED, NO-REVISION); exit 0/1/2
   current ID                set the active feature
   real ID STATE [--note TEXT]          set optional external real-validation sub-gate state
   summary                   print state counts
@@ -37,7 +53,8 @@ Invariants checked by `validate`:
     sub-gate names the owner action
   * MG-146 (round-2 passes, MG-137+): every check is a step of a recorded, existing manifest with the same run id,
     command, exit code, log and hash; the manifest's source_revision equals the feature's and its tree was clean;
-    spec.md/plan.md unchanged after the gated revision (stale evidence); spec/plan/tasks/requirements checklist
+    spec.md/plan.md unchanged after the gated revision (stale evidence), except a wording change: same FR-/SC- id set
+    and a wording note whose blob hashes equal the current files; spec/plan/tasks/requirements checklist
     present, no unchecked task or checklist item, no open [NEEDS CLARIFICATION] marker
   owner-review [--write|--check]   MG-146 report of blocked features, owner sub-gates and autonomous decisions
 """
@@ -62,6 +79,7 @@ LEGACY_SPEC = ROOT / "docs" / "lab" / "engineering" / "rounds" / "archive" / "au
 ROUND2_SPEC = ROOT / "docs" / "lab" / "engineering" / "rounds" / "archive" / "autocreator-round2.md"
 ROUND3_SPEC = ROOT / "docs" / "lab" / "engineering" / "rounds" / "archive" / "autocreator-round3.md"  # MG-582: Round 3 plan archived at Round 4 start
 ROUND4_SPEC = ROOT / "docs" / "lab" / "engineering" / "rounds" / "archive" / "autocreator-round4.md"  # MG-612: Round 4 plan archived at Round 5 start
+ROUND5_SPEC = ROOT / "docs" / "lab" / "engineering" / "rounds" / "archive" / "autocreator-round5.md"  # MG-644: Round 5 plan archived at Round 6 start
 REPO_LEDGER = ROOT / ".autonomy" / "ledger.json"
 STATES = {"pending", "in_progress", "pass", "blocked", "failed"}
 REAL_STATES = {"not_applicable", "pending", "blocked", "pass"}
@@ -118,10 +136,13 @@ def now() -> str:
 
 
 _GIT_CACHE: dict | None = None  # filled by _prefetch_git for the duration of one validate() run (HEAD is fixed then)
+_READ_CACHE: dict | None = None  # evidence bytes hashes / manifests read once per validate() run (files are fixed then)
+_SAFE_REV = re.compile(r"[0-9A-Za-z_./~^@{}-]+")
+_SAFE_SPEC = re.compile(r"[0-9A-Za-z_.-]+(?:/[0-9A-Za-z_.-]+)*")
 
 
-def _git_run(args: tuple) -> tuple[int, str]:
-    p = subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True)
+def _git_run(args: tuple, stdin: str | None = None) -> tuple[int, str]:
+    p = subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True, input=stdin)
     return p.returncode, p.stdout.strip()
 
 
@@ -131,24 +152,136 @@ def git(*args: str) -> tuple[int, str]:
     return _git_run(args)
 
 
+def _file_sha256(p: Path) -> str:
+    if _READ_CACHE is None:
+        return hashlib.sha256(p.read_bytes()).hexdigest()
+    key = ("sha256", str(p))
+    if key not in _READ_CACHE:
+        _READ_CACHE[key] = hashlib.sha256(p.read_bytes()).hexdigest()
+    return _READ_CACHE[key]
+
+
+def _read_manifest(p: Path):
+    """Parsed manifest JSON (ValueError when unreadable); cached within one validate() run."""
+    if _READ_CACHE is None:
+        return json.loads(p.read_text(encoding="utf-8-sig"))
+    key = ("manifest", str(p))
+    if key not in _READ_CACHE:
+        try:
+            _READ_CACHE[key] = json.loads(p.read_text(encoding="utf-8-sig"))
+        except ValueError as e:
+            _READ_CACHE[key] = e
+    v = _READ_CACHE[key]
+    if isinstance(v, ValueError):
+        raise v
+    return v
+
+
+def _disk_cache_path(head: str) -> Path | None:
+    """Per-checkout file holding the git answers for one HEAD (RP-172 B). The answers of these queries never change
+    for a fixed (revision, HEAD) pair, so later `ledger.py validate` runs at the same HEAD reuse them. Only answers that
+    cannot change are kept: existing commits, ancestry of an existing commit and spec/plan diffs. MG_LEDGER_GIT_CACHE=0
+    turns it off."""
+    if os.environ.get("MG_LEDGER_GIT_CACHE", "1") == "0" or not re.fullmatch(r"[0-9a-f]{40,64}", head or ""):
+        return None
+    import tempfile
+    tag = hashlib.sha256(str(ROOT.resolve()).lower().encode("utf-8")).hexdigest()[:16]
+    return Path(tempfile.gettempdir()) / f"mg-ledger-git-{tag}.json"
+
+
+def _load_disk_cache(head: str) -> dict:
+    path = _disk_cache_path(head)
+    if path is None:
+        return {}
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        if data.get("head") != head:
+            return {}
+        return {tuple(k): (int(rc), str(out)) for k, rc, out in data["entries"]}
+    except (OSError, ValueError, KeyError, TypeError):
+        return {}
+
+
+def _store_disk_cache(head: str, cache: dict) -> None:
+    path = _disk_cache_path(head)
+    if path is None:
+        return
+    keep = [[list(k), rc, out] for k, (rc, out) in sorted(cache.items())
+            if not (k[0] == "cat-file" and rc != 0)]  # a missing object may arrive later: never kept
+    tmp = path.with_name(f"{path.name}.{os.getpid()}.tmp")
+    try:
+        tmp.write_text(json.dumps({"head": head, "entries": keep}), encoding="utf-8")
+        tmp.replace(path)
+    except OSError:
+        try:
+            tmp.unlink()
+        except OSError:
+            pass
+
+
 def _prefetch_git(d: dict, head: str) -> None:
-    """Run the read-only git queries validate() will ask, concurrently and once per distinct query.
-    Results are identical to sequential calls; only the wall time changes."""
+    """Answer the read-only git queries validate() will ask with a few batched git calls (RP-172 B).
+
+    Per passed Round 2+ record validate() asks `cat-file -e REV^{commit}`, `merge-base --is-ancestor REV HEAD` and
+    `diff --name-only REV HEAD -- SPEC/spec.md SPEC/plan.md`. Instead of one process per record (about 580), this runs
+    one `cat-file --batch-check` for all revisions, one `rev-list HEAD` for the ancestry test and one
+    `diff --name-only --no-renames REV HEAD` per distinct revision, filtered in Python (about 41 processes). Results
+    keep the keys and the meaning of the single queries; a query that cannot be batched safely runs on its own."""
     global _GIT_CACHE
     from concurrent.futures import ThreadPoolExecutor
-    keys = set()
+    stored = _load_disk_cache(head)
+    cache: dict = {}
+    want = []  # (rev, spec_path or None)
     for f in d["features"]:
         rev = f.get("source_revision")
         if not rev or f.get("state") != "pass" or int(f["id"][3:]) < ROUND2_FIRST:
             continue
-        keys.add(("cat-file", "-e", f"{rev}^{{commit}}"))
-        keys.add(("merge-base", "--is-ancestor", rev, head))
         sp = f.get("spec_path") or ""
-        if sp and not Path(sp).is_absolute():
-            keys.add(("diff", "--name-only", rev, "HEAD", "--", f"{sp}/spec.md", f"{sp}/plan.md"))
-    keys = sorted(keys)
-    with ThreadPoolExecutor(max_workers=min(4, len(keys) or 1)) as ex:
-        _GIT_CACHE = dict(zip(keys, ex.map(_git_run, keys)))
+        sp = sp if sp and not Path(sp).is_absolute() else None
+        keys = [("cat-file", "-e", f"{rev}^{{commit}}"), ("merge-base", "--is-ancestor", rev, head)]
+        if sp:
+            keys.append(("diff", "--name-only", rev, "HEAD", "--", f"{sp}/spec.md", f"{sp}/plan.md"))
+        if all(k in stored for k in keys):
+            cache.update((k, stored[k]) for k in keys)
+        else:
+            want.append((rev, sp))
+    revs = sorted({r for r, _ in want})
+    batch = [r for r in revs if _SAFE_REV.fullmatch(r)]
+    resolved: dict = {}
+    if batch:
+        rc, out = _git_run(("cat-file", "--batch-check"), "".join(f"{r}^{{commit}}\n" for r in batch))
+        lines = out.splitlines() if rc == 0 else []
+        if len(lines) == len(batch):
+            for r, line in zip(batch, lines):
+                parts = line.split()
+                if len(parts) == 3 and parts[1] == "commit":
+                    resolved[r] = parts[0]
+                    cache[("cat-file", "-e", f"{r}^{{commit}}")] = (0, "")
+                elif line.endswith(" missing"):
+                    cache[("cat-file", "-e", f"{r}^{{commit}}")] = (1, "")
+                # anything else (ambiguous names, ...) stays uncached and is asked on its own
+    if resolved:
+        rc, out = _git_run(("rev-list", head))
+        if rc == 0:
+            reach = set(out.split())
+            for r, full in resolved.items():
+                cache[("merge-base", "--is-ancestor", r, head)] = (0, "") if full in reach else (1, "")
+    diff_revs = sorted({r for r, sp in want if sp and r in resolved and _SAFE_SPEC.fullmatch(sp)})
+
+    def full_diff(r):
+        return r, _git_run(("diff", "--name-only", "--no-renames", r, "HEAD"))
+
+    with ThreadPoolExecutor(max_workers=min(4, len(diff_revs) or 1)) as ex:
+        diffs = dict(ex.map(full_diff, diff_revs))
+    for r, sp in want:
+        if not sp or r not in diffs or diffs[r][0] != 0:
+            continue
+        paths = (f"{sp}/spec.md", f"{sp}/plan.md")
+        changed = [p for p in diffs[r][1].splitlines() if p in paths]
+        cache[("diff", "--name-only", r, "HEAD", "--", *paths)] = (0, "\n".join(changed))
+    if want:
+        _store_disk_cache(head, {**stored, **cache})
+    _GIT_CACHE = cache
 
 
 def load() -> dict:
@@ -164,9 +297,10 @@ def save(d: dict) -> None:
 
 def plan_docs() -> list[Path]:
     """Cumulative plan documents in ID order. Without the Round 3 archive (checkouts before MG-582) the active
-    autocreator.md is the Round 3 plan; without the Round 4 archive (before MG-612) it is the Round 4 plan."""
-    return [p for p in (LEGACY_SPEC, ROUND2_SPEC, ROUND3_SPEC, ROUND4_SPEC, SPEC)
-            if p not in (ROUND3_SPEC, ROUND4_SPEC) or p.is_file()]
+    autocreator.md is the Round 3 plan; without the Round 4 archive (before MG-612) it is the Round 4 plan; without the
+    Round 5 archive (before MG-644) it is the Round 5 plan."""
+    return [p for p in (LEGACY_SPEC, ROUND2_SPEC, ROUND3_SPEC, ROUND4_SPEC, ROUND5_SPEC, SPEC)
+            if p not in (ROUND3_SPEC, ROUND4_SPEC, ROUND5_SPEC) or p.is_file()]
 
 
 def canon(obj) -> str:
@@ -268,12 +402,15 @@ def validate(d: dict) -> list[str]:
     by = {f["id"]: f for f in d["features"]}
     rc, head = git("rev-parse", "HEAD")
     global _GIT_CACHE
+    global _READ_CACHE
     if rc == 0:
         _prefetch_git(d, head)
+    _READ_CACHE = {}
     try:
         return _validate_body(d, errs, by, rc, head)
     finally:
         _GIT_CACHE = None
+        _READ_CACHE = None
 
 
 def _validate_body(d: dict, errs: list, by: dict, rc: int, head: str) -> list[str]:
@@ -305,7 +442,7 @@ def _validate_body(d: dict, errs: list, by: dict, rc: int, head: str) -> list[st
             log = ROOT / c.get("log", "")
             if not log.is_file():
                 errs.append(f"{fid}: missing evidence log {c.get('log')}")
-            elif hashlib.sha256(log.read_bytes()).hexdigest() != c.get("log_sha256"):
+            elif _file_sha256(log) != c.get("log_sha256"):
                 errs.append(f"{fid}: evidence hash mismatch for {c.get('log')}")
         rev = f.get("source_revision")
         if not rev:
@@ -363,7 +500,7 @@ def round2_rules(f: dict, have_git: bool) -> list[str]:
             errs.append(f"{fid}: evidence manifest {e} missing")
             continue
         try:
-            m = json.loads(mp.read_text(encoding="utf-8-sig"))
+            m = _read_manifest(mp)
         except ValueError:
             errs.append(f"{fid}: evidence manifest {e} unreadable")
             continue
@@ -395,12 +532,97 @@ def round2_rules(f: dict, have_git: bool) -> list[str]:
         # content comparison (not commit listing): merges that only bring the same text in again are not drift
         rc, out = git("diff", "--name-only", rev, "HEAD", "--", f"{f['spec_path']}/spec.md", f"{f['spec_path']}/plan.md")
         if rc == 0 and out:
-            errs.append(f"{fid}: stale evidence: spec/plan changed after gated revision {rev[:10]} ({', '.join(out.split())})")
+            why = wording_drift_problem(f, rev)
+            if why:
+                errs.append(f"{fid}: stale evidence: spec/plan changed after gated revision {rev[:10]} "
+                            f"({', '.join(out.split())}); {why}")
     return errs
+
+
+# --- wording notes (owner 2026-12-04, process speed-up item 4) ----------------------------------------------------
+# A spec.md/plan.md edit after the gated revision is accepted without a new gate only when it is wording: the set of
+# FR-/SC- identifiers in spec.md is unchanged, and the feature carries a wording note made by `ledger.py wording`
+# that pinned the git blob hashes of the edited spec.md and plan.md. Any later edit changes a hash and needs a new note.
+REQ_ID_RE = re.compile(r"\b(?:FR|SC)-\d{3,}[a-z]?\b")
+WORDING_DOCS = ("spec.md", "plan.md")
+
+
+def req_ids(text: str | None) -> set[str]:
+    return set(REQ_ID_RE.findall(text or ""))
+
+
+def committed_doc(rev: str, rel: str) -> str | None:
+    rc, out = _git_run(("show", f"{rev}:{rel}"))
+    return out if rc == 0 else None
+
+
+def doc_blob(rel: str) -> str | None:
+    """git blob hash of the working-tree file (equals HEAD:<rel> on a clean tree); None when the file is absent."""
+    if not (ROOT / rel).is_file():
+        return None
+    rc, out = _git_run(("hash-object", "--", rel))
+    return out if rc == 0 else None
+
+
+def id_set_change(f: dict, rev: str) -> str:
+    """'' when spec.md has the same FR-/SC- id set as at the gated revision, else a description of the change."""
+    rel = f"{f['spec_path']}/spec.md"
+    old = committed_doc(rev, rel)
+    if old is None:
+        return f"spec.md is missing at gated revision {rev[:10]}"
+    cur_path = ROOT / rel
+    cur = cur_path.read_text(encoding="utf-8", errors="replace") if cur_path.is_file() else ""
+    a, b = req_ids(old), req_ids(cur)
+    if a == b:
+        return ""
+    added, removed = sorted(b - a), sorted(a - b)
+    return "FR/SC id set changed (" + "; ".join(x for x in (
+        f"added {', '.join(added)}" if added else "", f"removed {', '.join(removed)}" if removed else "") if x) + ")"
+
+
+def wording_drift_problem(f: dict, rev: str) -> str:
+    """Why the spec/plan drift is not an accepted wording change ('' when it is)."""
+    note = f.get("wording_note")
+    if not note:
+        return "a wording-only change needs `ledger.py wording ID --note TEXT`; otherwise re-gate"
+    if note.get("source_revision") != rev:
+        return f"the wording note was made for gated revision {str(note.get('source_revision'))[:10]}, not {rev[:10]}"
+    for doc in WORDING_DOCS:
+        if doc_blob(f"{f['spec_path']}/{doc}") != (note.get("blobs") or {}).get(doc):
+            return f"{doc} was edited after the wording note; a further edit needs a new note"
+    change = id_set_change(f, rev)
+    return change + "; not a wording change, re-gate" if change else ""
+
+
+def cmd_wording(a) -> int:
+    d = load()
+    f = find(d, a.id)
+    note = (a.note or "").strip()
+    if not note:
+        raise SystemExit("wording: --note must not be empty")
+    rev, sp = f.get("source_revision"), f.get("spec_path") or ""
+    if not rev:
+        print(f"REFUSED {a.id}: no gated revision (source_revision) to compare against")
+        return 1
+    if not sp or Path(sp).is_absolute():
+        print(f"REFUSED {a.id}: no repository-relative spec_path")
+        return 1
+    change = id_set_change(f, rev)
+    if change:
+        print(f"REFUSED {a.id}: {change}; a requirement change is not wording: re-gate (or use a new MG ID)")
+        return 1
+    blobs = {doc: doc_blob(f"{sp}/{doc}") for doc in WORDING_DOCS}
+    f["wording_note"] = {"note": note, "source_revision": rev, "blobs": blobs, "utc": now()}
+    f["updated_utc"] = now()
+    save(d)
+    print(f"{a.id}: wording note recorded for spec.md/plan.md at gated revision {rev[:10]}")
+    return 0
 
 
 OWNER_REVIEW = ROOT / "docs" / "lab" / "engineering" / "rounds" / "round2" / "owner-review.md"
 DECISION_RE = re.compile(r"not owner approval|lead session|autonomous|owner|blocked on", re.I)
+# MG-644: notes carrying Round 6 proposal data (R6 id and proposal-only keys) are not decisions
+PROPOSAL_NOTE_PREFIXES = ("R6 id:", "R6 proposal ")
 
 
 def render_owner_review(d: dict) -> str:
@@ -426,7 +648,8 @@ def render_owner_review(d: dict) -> str:
         if int(f["id"][3:]) < ROUND2_FIRST:
             continue
         items = ([f"divergence: {f['divergence']}"] if f.get("divergence") else []) + \
-                [f"note: {x}" for x in f.get("notes", []) if DECISION_RE.search(str(x))]
+                [f"note: {x}" for x in f.get("notes", []) if DECISION_RE.search(str(x))
+                 and not str(x).startswith(PROPOSAL_NOTE_PREFIXES)]
         for it in items:
             L.append(f"- {f['id']} ({f['name']}): {it}")
             n += 1
@@ -477,6 +700,7 @@ def cmd_record(a) -> int:
     if rel not in f["evidence"]:
         f["evidence"].append(rel)
     f["attempts"] = f.get("attempts", 0) + 1
+    fill_started(f)
     f["updated_utc"] = now()
     save(d)
     print(f"recorded {len(m['steps'])} checks for {a.id}")
@@ -489,6 +713,13 @@ def cmd_set(a) -> int:
     if a.state not in STATES:
         raise SystemExit(f"invalid state {a.state}")
     old = f["state"]
+    if old == "pass" and a.state != "pass":
+        reason = (a.reopen_owner or "").strip()
+        if not reason:
+            print(f"REFUSED {a.id}: is pass; a passed feature is never reopened. Use a new MG ID or the next round for "
+                  f"further work (owner override: --reopen-owner \"<reason>\")")
+            return 1
+        f.setdefault("notes", []).append(f"owner reopen {now()} (pass -> {a.state}): {reason}")
     f["state"] = a.state
     if a.blocker is not None:
         f["blocker"] = a.blocker
@@ -498,6 +729,7 @@ def cmd_set(a) -> int:
         f["divergence"] = a.divergence
     if a.note:
         f.setdefault("notes", []).append(a.note)
+    fill_started(f)  # MG-652: the bind time from {spec_path}/started.json wins over the time of this call
     if a.state == "in_progress" and not f.get("started_utc"):
         f["started_utc"] = now()
     f["updated_utc"] = now()
@@ -510,6 +742,88 @@ def cmd_set(a) -> int:
     save(d)
     print(f"{a.id}: {old} -> {a.state}")
     return 0
+
+
+# --- MG-652 (R6-250, RP-167 P2): start record and transition lint ------------------------------------------------
+ROUND6_FIRST = 644
+
+
+def bound_start(f: dict) -> str | None:
+    """started_utc from {spec_path}/started.json, written once by scripts/speckit_feature.py at bind time."""
+    sp = f.get("spec_path") or ""
+    if not sp or Path(sp).is_absolute():
+        return None
+    try:
+        v = json.loads((ROOT / sp / "started.json").read_text(encoding="utf-8")).get("started_utc")
+    except (OSError, ValueError, AttributeError):
+        return None
+    return v if isinstance(v, str) and v else None
+
+
+def fill_started(f: dict) -> None:
+    if not f.get("started_utc"):
+        v = bound_start(f)
+        if v:
+            f["started_utc"] = v
+
+
+def _fnum(fid: str) -> int:
+    m = re.fullmatch(r"MG-(\d+)", fid or "")
+    return int(m.group(1)) if m else -1
+
+
+def lint_transitions(before: dict, after: dict, frm: int = ROUND6_FIRST) -> list[tuple]:
+    old = {f["id"]: f for f in before.get("features", [])}
+    out = []
+    for f in after.get("features", []):
+        fid, b = f["id"], old.get(f["id"])
+        if b is not None:
+            if b.get("state") == "pass" and f.get("state") != "pass":
+                new_notes = [n for n in (f.get("notes") or []) if n not in (b.get("notes") or [])]
+                if not any(str(n).strip() for n in new_notes):
+                    out.append(("REOPEN-NO-REASON", fid, f"pass -> {f.get('state')}", "no new notes entry gives a reason"))
+            if int(f.get("attempts") or 0) > int(b.get("attempts") or 0):
+                runs_b = {c.get("run_id") for c in (b.get("checks") or [])}
+                if not any(c.get("run_id") and c.get("run_id") not in runs_b for c in (f.get("checks") or [])):
+                    out.append(("ATTEMPT-NO-GATE", fid, f"attempts {b.get('attempts')} -> {f.get('attempts')}",
+                                "no check with a new gate run_id"))
+        # NO-START only for a transition out of pending in this comparison: records that left pending before the
+        # tooling existed (MG-644..650) are not reported again on every lint
+        left_pending = b is None or b.get("state") in (None, "pending")
+        if (_fnum(fid) >= frm and left_pending and f.get("state") not in (None, "pending") and not f.get("started_utc")
+                and not bound_start(f)):
+            out.append(("NO-START", fid, f.get("spec_path") or "-", "started_utc missing in the record and started.json"))
+    return out
+
+
+def cmd_lint(a) -> int:
+    try:
+        after = load()
+        if a.before:
+            before = json.loads(Path(a.before).read_text(encoding="utf-8"))
+        else:
+            rc, out = _git_run(("show", f"{a.base}:.autonomy/ledger.json"))
+            if rc != 0:
+                raise ValueError(f"cannot read {a.base}:.autonomy/ledger.json")
+            before = json.loads(out)
+        if not isinstance(before.get("features"), list) or not isinstance(after.get("features"), list):
+            raise ValueError("ledger without a features list")
+    except (OSError, ValueError) as e:
+        print(f"lint: ERROR unreadable ledger: {e}", file=sys.stderr)
+        return 2
+    findings = lint_transitions(before, after, a.frm)
+    if not a.no_frozen:
+        sys.path.insert(0, str(ROOT / "scripts"))
+        import premerge_check as PC  # noqa: E402  (python -I does not add the script directory)
+        try:
+            findings += PC.frozen_findings(ROOT, "HEAD", after, a.frm)
+        except PC.UsageError as e:
+            print(f"lint: ERROR {e}", file=sys.stderr)
+            return 2
+    for code, fid, path, detail in findings:
+        print(f"{code} {fid} {path} ({detail})")
+    print(f"ledger lint: {'FAIL' if findings else 'OK'} ({len(findings)} finding(s))")
+    return 1 if findings else 0
 
 
 def cmd_current(a) -> int:
@@ -588,7 +902,25 @@ ROUND5 = {
                    "baseline_records_sha256 at baseline_revision); 32 new records appended pending by "
                    "`ledger.py extend --round 5`; never re-append."),
 }
-ROUNDS = {4: ROUND4, 5: ROUND5}
+# MG-644: Round 6 (the Paper v2 evidence pack), started when MG-643 passed; 184 features from the research proposal
+# docs/lab/round6/ledger-proposal.json with MG ids assigned in its mg_order (scripts/round6_bootstrap.py round6_cfg(184));
+# each record carries its R6 id and the proposal-only keys from the id map as notes (MG-644 clarification Q1).
+ROUND6 = {
+    "round": 6, "first": 644, "last": 827, "baseline_count": 643,
+    "plan": "docs/lab/engineering/autocreator.md",
+    "historical_plan": "docs/lab/engineering/rounds/archive/autocreator-round5.md",
+    "manifest": "docs/lab/engineering/rounds/round6/ledger-append.json",
+    "owner_plan": "docs/lab/round6/round6-plan.md", "format": "midigenesis.round6.ledger_append_provenance",
+    "requires": "round5", "audit": "round6_migration_check.py",
+    "id_map": "docs/lab/engineering/rounds/round6/id-map.json",
+    "scope_note": ("Round 6 owner started after MG-643; the 643 prior records are preserved exactly as data (digest "
+                   "baseline_records_sha256 at baseline_revision); 184 new records appended pending by "
+                   "`ledger.py extend --round 6` with MG ids assigned in the proposal's mg_order; never re-append."),
+}
+ROUNDS = {4: ROUND4, 5: ROUND5, 6: ROUND6}
+# Proposal-only keys of the Round 6 proposal, in note order (scripts/round6_bootstrap.py PROPOSAL_ONLY)
+ROUND6_PROPOSAL_KEYS = ("speckit_prompts", "paper_claims", "theme", "experiments", "evidence_expected", "files", "kind",
+                        "cost")
 
 
 def _mg(n: int) -> str:
@@ -630,6 +962,36 @@ def _id_problems(got: list, expected: list, label: str) -> list[str]:
     return errs
 
 
+def proposal_notes(entry: dict) -> list[str]:
+    """MG-644: one note per proposal fact of an id-map entry: `R6 id: R6-NNN`, then `R6 proposal <key>: <value>` for
+    each proposal-only key present (strings verbatim, other values compact JSON)."""
+    out = [f"R6 id: {entry['r6']}"]
+    for k in ROUND6_PROPOSAL_KEYS:
+        if k in entry:
+            v = entry[k]
+            out.append(f"R6 proposal {k}: " + (v if isinstance(v, str) else
+                                                json.dumps(v, ensure_ascii=False, separators=(",", ":"))))
+    return out
+
+
+def id_map_notes(cfg: dict, ids: list) -> tuple[dict, list[str]]:
+    """Notes per MG id from the round's id map (cfg["id_map"], relative to the repository or absolute)."""
+    p = Path(cfg["id_map"])
+    p = p if p.is_absolute() else ROOT / p
+    try:
+        m = json.loads(p.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as e:
+        return {}, [f"id map {cfg['id_map']} unreadable ({e})"]
+    by = {}
+    for e in m.get("features") or []:
+        if isinstance(e, dict) and e.get("mg") in by:
+            return {}, [f"{e.get('mg')} appears twice in the Round {cfg['round']} id map"]
+        if isinstance(e, dict) and isinstance(e.get("mg"), str) and isinstance(e.get("r6"), str):
+            by[e["mg"]] = proposal_notes(e)
+    errs = [f"{i} is not in the Round {cfg['round']} id map" for i in ids if i not in by]
+    return by, errs
+
+
 def round_records(plan: list[dict], prior_ids: list, cfg: dict) -> tuple[list[dict], list[str]]:
     """The records a round's extend appends: the plan entries cfg.first..cfg.last after the prior ledger IDs (MG-582,
     generalized by MG-612). The round's owner amendments are never extend records."""
@@ -651,9 +1013,15 @@ def round_records(plan: list[dict], prior_ids: list, cfg: dict) -> tuple[list[di
             if p not in known:
                 errs.append(f"{e['id']}: predecessor {p} is unknown or not earlier in the plan")
         known.add(e["id"])
+    notes = {}
+    if not errs and cfg.get("id_map"):
+        notes, errs = id_map_notes(cfg, [e["id"] for e in entries])
     if errs:
         return [], errs
-    return [build_record(e) for e in entries], []
+    records = [build_record(e) for e in entries]
+    for r in records:
+        r["notes"] = list(notes.get(r["id"], []))
+    return records, []
 
 
 def round4_records(plan: list[dict], prior_ids: list) -> tuple[list[dict], list[str]]:
@@ -865,7 +1233,16 @@ def main() -> int:
     p = sub.add_parser("record"); p.add_argument("id"); p.add_argument("manifest"); p.add_argument("--tests", default=None)
     p.add_argument("--replace", action="store_true", help="drop previously recorded checks/evidence"); p.set_defaults(fn=cmd_record)
     p = sub.add_parser("set"); p.add_argument("id"); p.add_argument("state"); p.add_argument("--blocker"); p.add_argument("--next")
-    p.add_argument("--divergence"); p.add_argument("--note"); p.set_defaults(fn=cmd_set)
+    p.add_argument("--divergence"); p.add_argument("--note")
+    p.add_argument("--reopen-owner", default=None, metavar="REASON",
+                   help="owner override: allow moving a passed feature to another state (reason recorded as a note)")
+    p.set_defaults(fn=cmd_set)
+    p = sub.add_parser("wording", help="accept a wording-only spec/plan edit after the gate (FR/SC ids unchanged)")
+    p.add_argument("id"); p.add_argument("--note", required=True); p.set_defaults(fn=cmd_wording)
+    p = sub.add_parser("lint", help="MG-652: transition lint against an earlier ledger (file or git revision)")
+    g = p.add_mutually_exclusive_group(); g.add_argument("--before", default=None); g.add_argument("--base", default="HEAD")
+    p.add_argument("--from", dest="frm", type=int, default=ROUND6_FIRST); p.add_argument("--no-frozen", action="store_true")
+    p.set_defaults(fn=cmd_lint)
     p = sub.add_parser("current"); p.add_argument("id"); p.set_defaults(fn=cmd_current)
     p = sub.add_parser("real"); p.add_argument("id"); p.add_argument("state"); p.add_argument("--note")
     p.add_argument("--evidence"); p.add_argument("--kind", default="real-audio-device"); p.set_defaults(fn=cmd_real)

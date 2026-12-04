@@ -1,0 +1,43 @@
+{
+  "feature": "MG-655",
+  "r6": "R6-029",
+  "revision": "52c714cfc40ad7dc5872777fd5634cd13351c022",
+  "core_release": "skipped (B6, gate covers)",
+  "runs": [
+    {
+      "log": "count.log",
+      "command": "ctest --preset windows-msvc-release -N -R \"^(core\\.r6_section_lock_notes|core\\.r6_declared_scope)\"",
+      "exit_code": 0,
+      "result": "Total Tests: 2",
+      "sha256": "f1cc50772b3242070c24932c8e250b1885f69b66ff10e5af040db460c0d390d9"
+    },
+    {
+      "log": "named.log",
+      "command": "ctest --preset windows-msvc-release -R \"^(core\\.r6_section_lock_notes|core\\.r6_declared_scope)\" -V",
+      "exit_code": 0,
+      "result": "2/2 passed",
+      "sha256": "54166b7ea210723baf6906e2e3c571c730b6227bbabd8724768fd029d4d961d4"
+    },
+    {
+      "log": "build.log",
+      "command": "cmake --build --preset windows-msvc-release -j 8 (below-normal, after merging main)",
+      "exit_code": 0,
+      "result": "build ok",
+      "sha256": "af3b14567474af4b298a742869f37d4f52377d6f4e9bfe7e44fed7a44f6e09bc"
+    },
+    {
+      "log": "full.log",
+      "command": "ctest --preset windows-msvc-release -j 8 (below-normal, after merging main)",
+      "exit_code": 8,
+      "result": "1214/1215 passed; test_professional_mode failed under load",
+      "sha256": "9098c18c337d6a777d894b85f4c224c00cee0828dde22a167f4b9364a3fa97c5"
+    },
+    {
+      "log": "rerun.log",
+      "command": "ctest --preset windows-msvc-release -R \"^test_professional_mode$\"",
+      "exit_code": 0,
+      "result": "rerun alone 1/1 passed",
+      "sha256": "53eebe4d014ebec6651f14e55ea2d286ec7d655a54303a53e895957a3fd87ed0"
+    }
+  ]
+}

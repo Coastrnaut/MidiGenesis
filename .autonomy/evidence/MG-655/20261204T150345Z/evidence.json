@@ -1,0 +1,50 @@
+{
+  "feature": "MG-655",
+  "r6": "R6-029",
+  "revision": "22c11cd10dd5533035d56d1b44032ea68759a240",
+  "core_release": "skipped (B6, gate covers)",
+  "runs": [
+    {
+      "log": "count.log",
+      "command": "ctest --preset windows-msvc-release -N -R \"^(core[.]r6_section_lock_notes|core[.]r6_declared_scope)$\"",
+      "exit_code": 0,
+      "result": "Total Tests: 2",
+      "sha256": "584f4abe7e31877fa0330e3bb5b63c12274b91001da485f4041fbb2daef9d1df"
+    },
+    {
+      "log": "all-list.log",
+      "command": "ctest --preset windows-msvc-release -N",
+      "exit_code": 0,
+      "result": "Total Tests: 1222, no duplicate test names",
+      "sha256": "fb9df7adc21351ea613a857fdd5a3ee67f36179b17236a1c1f1d8ebf7e4b9104"
+    },
+    {
+      "log": "named.log",
+      "command": "ctest --preset windows-msvc-release -R \"^(core[.]r6_section_lock_notes|core[.]r6_declared_scope)$\" -V",
+      "exit_code": 0,
+      "result": "2/2 passed",
+      "sha256": "5910b8ec099abc7a85d34686b00ca30a5225ca0a75db632c2b926109546947b9"
+    },
+    {
+      "log": "build.log",
+      "command": "cmake --build --preset windows-msvc-release -j 8 (below-normal, after re-merging main with the per-area test split)",
+      "exit_code": 0,
+      "result": "build ok",
+      "sha256": "933141455f30840656491b2a0e0fe222e60889bbdfc67a0822661fc9d9674f81"
+    },
+    {
+      "log": "full.log",
+      "command": "ctest --preset windows-msvc-release -j 8 (below-normal)",
+      "exit_code": 8,
+      "result": "1221/1222 passed; core.project_large_import failed under load",
+      "sha256": "e40d498e04978a4182f5058b0c44ba4b08edc197546f414eca0d961bdcfb4e33"
+    },
+    {
+      "log": "rerun.log",
+      "command": "ctest --preset windows-msvc-release -R \"^core[.]project_large_import$\"",
+      "exit_code": 0,
+      "result": "rerun alone 1/1 passed",
+      "sha256": "be25f8f26b713fff7bcca060c99c248dde27653743745cd38b65b8f9b3304cf3"
+    }
+  ]
+}

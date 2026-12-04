@@ -28,10 +28,38 @@ jobs:
   build-debug:
     runs-on: windows-2022
     timeout-minutes: 120
+    env:
+      MIDIGENESIS_SCCACHE: 'ON'
+      SCCACHE_GHA_ENABLED: 'true'
+      SCCACHE_IGNORE_SERVER_IO_ERROR: '1'
+      SCCACHE_VERSION: v0.20.1
+      SCCACHE_ZIP_SHA256: ca500a01139e9af8d5f5a5e69b6a0dd941ed79ed3399a91cc35bba484fe732fa
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0  # ledger audits resolve recorded gate revisions
+      # Owner 2026-12-04 (speed-up D): CI-only compiler cache. sccache is downloaded here only, at a pinned version
+      # whose SHA-256 (GitHub's release asset digest) is checked before use; local builds never download it. It works
+      # through the MIDIGENESIS_SCCACHE opt-in, which needs a Ninja generator (windows-msvc-ci-ninja presets), and keeps
+      # its cache in the GitHub Actions cache service (SCCACHE_GHA_ENABLED). Debug uses embedded /Z7 debug information
+      # while the cache is active (MG-639). A cache service failure falls back to plain compiling.
+      - name: Install sccache (CI only, pinned and checksum-verified)
+        shell: pwsh
+        run: |
+          $name = "sccache-$env:SCCACHE_VERSION-x86_64-pc-windows-msvc"
+          $zip = Join-Path $env:RUNNER_TEMP "$name.zip"
+          Invoke-WebRequest -Uri "https://github.com/mozilla/sccache/releases/download/$env:SCCACHE_VERSION/$name.zip" -OutFile $zip
+          $got = (Get-FileHash -Algorithm SHA256 $zip).Hash.ToLowerInvariant()
+          if ($got -ne $env:SCCACHE_ZIP_SHA256) { throw "sccache archive checksum mismatch: $got" }
+          Expand-Archive -Path $zip -DestinationPath $env:RUNNER_TEMP -Force
+          Join-Path $env:RUNNER_TEMP $name | Out-File -Append -Encoding utf8 $env:GITHUB_PATH
+      - name: Expose the Actions cache service to sccache
+        uses: actions/github-script@v7
+        with:
+          script: |
+            for (const k of ['ACTIONS_RESULTS_URL', 'ACTIONS_CACHE_URL', 'ACTIONS_RUNTIME_TOKEN']) {
+              if (process.env[k]) core.exportVariable(k, process.env[k]);
+            }
       - name: Install Qt 6.8 (MSVC x64, cached)
         uses: jurplel/install-qt-action@v4
         with:
@@ -39,10 +67,21 @@ jobs:
           arch: win64_msvc2022_64
           modules: qtmultimedia
           cache: true
+      - name: MSVC developer environment (Ninja needs vcvars64)
+        shell: pwsh
+        run: |
+          $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          cmd /c "`"$vs\VC\Auxiliary\Build\vcvars64.bat`" >nul && set" | ForEach-Object {
+            if ($_ -match '^([^=]+)=(.*)$') { "$($Matches[1])=$($Matches[2])" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV }
+          }
       - name: Configure
-        run: cmake --preset windows-msvc-vs2022
+        run: cmake --preset windows-msvc-ci-ninja
       - name: Build Debug (compile check; Debug tests are not run)
-        run: cmake --build --preset windows-msvc-vs2022-debug -j 4
+        run: cmake --build --preset windows-msvc-ci-ninja-debug -j 4
+      - name: sccache statistics
+        if: always()
+        shell: pwsh
+        run: sccache --show-stats
   # Owner 2026-12-03: local gates no longer build the Debug core; this job keeps it as a compile check. The Qt-free
   # core needs no Qt, so it runs on its own runner in parallel with the other jobs.
   build-core-debug:
@@ -57,10 +96,38 @@ jobs:
   build-test:
     runs-on: windows-2022
     timeout-minutes: 120
+    env:
+      MIDIGENESIS_SCCACHE: 'ON'
+      SCCACHE_GHA_ENABLED: 'true'
+      SCCACHE_IGNORE_SERVER_IO_ERROR: '1'
+      SCCACHE_VERSION: v0.20.1
+      SCCACHE_ZIP_SHA256: ca500a01139e9af8d5f5a5e69b6a0dd941ed79ed3399a91cc35bba484fe732fa
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0  # ledger audits resolve recorded gate revisions
+      # Owner 2026-12-04 (speed-up D): CI-only compiler cache. sccache is downloaded here only, at a pinned version
+      # whose SHA-256 (GitHub's release asset digest) is checked before use; local builds never download it. It works
+      # through the MIDIGENESIS_SCCACHE opt-in, which needs a Ninja generator (windows-msvc-ci-ninja presets), and keeps
+      # its cache in the GitHub Actions cache service (SCCACHE_GHA_ENABLED). Debug uses embedded /Z7 debug information
+      # while the cache is active (MG-639). A cache service failure falls back to plain compiling.
+      - name: Install sccache (CI only, pinned and checksum-verified)
+        shell: pwsh
+        run: |
+          $name = "sccache-$env:SCCACHE_VERSION-x86_64-pc-windows-msvc"
+          $zip = Join-Path $env:RUNNER_TEMP "$name.zip"
+          Invoke-WebRequest -Uri "https://github.com/mozilla/sccache/releases/download/$env:SCCACHE_VERSION/$name.zip" -OutFile $zip
+          $got = (Get-FileHash -Algorithm SHA256 $zip).Hash.ToLowerInvariant()
+          if ($got -ne $env:SCCACHE_ZIP_SHA256) { throw "sccache archive checksum mismatch: $got" }
+          Expand-Archive -Path $zip -DestinationPath $env:RUNNER_TEMP -Force
+          Join-Path $env:RUNNER_TEMP $name | Out-File -Append -Encoding utf8 $env:GITHUB_PATH
+      - name: Expose the Actions cache service to sccache
+        uses: actions/github-script@v7
+        with:
+          script: |
+            for (const k of ['ACTIONS_RESULTS_URL', 'ACTIONS_CACHE_URL', 'ACTIONS_RUNTIME_TOKEN']) {
+              if (process.env[k]) core.exportVariable(k, process.env[k]);
+            }
       - name: Install Qt 6.8 (MSVC x64, cached)
         uses: jurplel/install-qt-action@v4
         with:
@@ -68,19 +135,30 @@ jobs:
           arch: win64_msvc2022_64
           modules: qtmultimedia
           cache: true
+      - name: MSVC developer environment (Ninja needs vcvars64)
+        shell: pwsh
+        run: |
+          $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          cmd /c "`"$vs\VC\Auxiliary\Build\vcvars64.bat`" >nul && set" | ForEach-Object {
+            if ($_ -match '^([^=]+)=(.*)$') { "$($Matches[1])=$($Matches[2])" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV }
+          }
       - name: Configure
-        run: cmake --preset windows-msvc-vs2022
+        run: cmake --preset windows-msvc-ci-ninja
       - name: Build Release
-        run: cmake --build --preset windows-msvc-vs2022-release -j 4
+        run: cmake --build --preset windows-msvc-ci-ninja-release -j 4
+      - name: sccache statistics
+        if: always()
+        shell: pwsh
+        run: sccache --show-stats
       - name: Test Release (headless)
-        run: ctest --preset windows-msvc-vs2022-release --output-on-failure -j 4
+        run: ctest --preset windows-msvc-ci-ninja-release --output-on-failure -j 4
       - name: Diagnose test_studio per function (MG-142)
         if: failure()
         shell: pwsh
         env:
           QT_QPA_PLATFORM: offscreen
         run: |
-          $exe = "build/windows-msvc-vs2022/Release/mg_studio_tests.exe"
+          $exe = "build/windows-msvc-ci-ninja/Release/mg_studio_tests.exe"
           $env:PATH = "$env:QT_ROOT_DIR\bin;$env:PATH"
           $env:QT_PLUGIN_PATH = "$env:QT_ROOT_DIR\plugins"
           $fns = & $exe test_studio -functions | Where-Object { $_ -match '\(\)$' } | ForEach-Object { $_.Trim().TrimEnd('(',')') }
@@ -101,17 +179,17 @@ jobs:
         run: |
           $env:PATH = "$env:QT_ROOT_DIR\bin;$env:PATH"
           $env:QT_PLUGIN_PATH = "$env:QT_ROOT_DIR\plugins"
-          $failedLog = "build/windows-msvc-vs2022/Testing/Temporary/LastTestsFailed.log"
+          $failedLog = "build/windows-msvc-ci-ninja/Testing/Temporary/LastTestsFailed.log"
           if (-not (Test-Path $failedLog)) { "no LastTestsFailed.log"; exit 0 }
           # Tests run inside the consolidated runners (mg_core_tests / mg_qt_tests / mg_studio_tests <program> ...):
           # take each failed test's exact command and working directory from ctest and rerun it with a QTest log file.
-          $info = ctest --preset windows-msvc-vs2022-release --show-only=json-v1 | ConvertFrom-Json
+          $info = ctest --preset windows-msvc-ci-ninja-release --show-only=json-v1 | ConvertFrom-Json
           foreach ($line in Get-Content $failedLog) {
             $name = ($line -split ':', 2)[1]
             $t = $info.tests | Where-Object { $_.name -eq $name } | Select-Object -First 1
             if (-not $t -or -not $t.command) { continue }
             $dir = ($t.properties | Where-Object { $_.name -eq 'WORKING_DIRECTORY' }).value
-            if (-not $dir) { $dir = "build/windows-msvc-vs2022/tests" }
+            if (-not $dir) { $dir = "build/windows-msvc-ci-ninja/tests" }
             $log = Join-Path $env:RUNNER_TEMP "qtest-$name.txt"
             Push-Location $dir
             $cmd = @($t.command)
@@ -127,4 +205,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: ctest-logs
-          path: build/windows-msvc-vs2022/Testing/Temporary/
+          path: build/windows-msvc-ci-ninja/Testing/Temporary/

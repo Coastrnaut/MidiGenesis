@@ -8,6 +8,7 @@
 #include "midigenesis/analysis/analysis.h"
 #include "midigenesis/export/audio.h"
 #include "midigenesis/generators/song.h"
+#include "midigenesis/midi/smf.h"
 
 namespace mg::exporter {
 
@@ -49,8 +50,33 @@ std::vector<Variation> defaultVariations();
 Result<Composition> makeVariation(const Composition& base, const Variation& v, std::uint64_t seed);
 std::string safeFileName(const std::string& raw);  // no path separators, reserved names or traversal
 
+// ---------------- MG-648 (R6-027) export drop report ----------------
+// One export difference: what a written file cannot carry (dropped), writes differently (changed) or corrected on
+// purpose (fixed: same-pitch overlaps in MIDI files). track, tick and pitch are -1 when they do not apply (JSON null).
+struct ExportDrop {
+    std::string target;       // "full_composition.mid", "variations/<name>.mid" or "score.musicxml"
+    std::string kind;         // tempo_change, key_change, chord_duration, duplicate_pitch, same_pitch_overlap,
+                              // overlap_truncated, percussion_track, microtiming, controllers, velocities, legato
+    std::string disposition;  // dropped, changed, fixed
+    int track = -1;
+    std::string trackName;
+    Tick tick = -1;
+    int pitch = -1;
+    std::string detail;
+};
+// The export report sidecar (export_report.json, schema midigenesis.export_report version 1): every difference as an
+// item in a fixed order, counts per kind and the score structure check. No paths, no time stamps.
+struct ExportDropReport {
+    std::vector<ExportDrop> items;  // sorted by (target, track, tick, pitch, kind, detail)
+    bool musicxmlStructureChecked = false;
+    std::vector<std::string> musicxmlStructureIssues;
+    std::map<std::string, int> counts() const;
+    Json toJson() const;
+};
+
 // ---------------- MG-102 MusicXML ----------------
-struct MusicXmlReport { std::string xml; std::vector<std::string> unsupported; int parts = 0; int measures = 0; };
+// unsupported: one line per kind of detail the score cannot carry (unchanged since MG-102); drops: the same, item by item.
+struct MusicXmlReport { std::string xml; std::vector<std::string> unsupported; int parts = 0; int measures = 0; std::vector<ExportDrop> drops; };
 Result<MusicXmlReport> toMusicXml(const Composition& c);
 // Structural check against the MusicXML partwise element order this exporter relies on (not a substitute for XSD).
 std::vector<std::string> checkMusicXmlStructure(const std::string& xml);
@@ -65,7 +91,11 @@ struct BundleOptions { bool renderAudio = true; bool includeVariations = true; b
 // of full_composition.mid, one line per same-key overlap the SMF v2 writer rewrote (research mismatch item 10, never
 // silent; the per-track files carry the same notes). Callers show or log both.
 struct BundleResult { std::string directory; std::vector<std::string> files; std::string manifestSha256; std::vector<std::string> musicXmlUnsupported;
-                      std::vector<std::string> midiRewritten; };
+                      std::vector<std::string> midiRewritten;
+                      ExportDropReport dropReport; };  // MG-648: also written to export_report.json in the bundle
+// MG-648: merges the score items, the MIDI rewrites and key approximations of each written MIDI file (target name, report)
+// and the structure check of the score (when `score` is given) into one sorted report.
+ExportDropReport makeExportDropReport(const MusicXmlReport* score, const std::vector<std::pair<std::string, midi::SmfExportReport>>& midiFiles);
 Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeRequest* request, const std::string& parentDir, const std::string& name, const BundleOptions& opt);
 
 // ---------------- MG-106 reproducibility ----------------

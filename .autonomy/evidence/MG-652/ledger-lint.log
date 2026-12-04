@@ -1,0 +1,4 @@
+$ python -I scripts/ledger.py lint
+ledger lint: OK (0 finding(s))
+
+exit 0

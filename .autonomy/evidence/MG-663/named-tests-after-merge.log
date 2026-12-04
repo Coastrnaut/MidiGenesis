@@ -1,0 +1,14 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a2f6cb56907407f84/build/windows-msvc
+    Start 758: governance.r6_citations_recount
+    Start 759: governance.r6_citations_cache_hashes
+    Start 760: governance.r6_citations_keys
+1/3 Test #760: governance.r6_citations_keys ...........   Passed    1.88 sec
+2/3 Test #758: governance.r6_citations_recount ........   Passed    2.35 sec
+3/3 Test #759: governance.r6_citations_cache_hashes ...   Passed    2.36 sec
+
+100% tests passed out of 3
+
+Label Time Summary:
+governance    =   6.59 sec*proc (3 tests)
+
+Total Test time (real) =   2.66 sec
