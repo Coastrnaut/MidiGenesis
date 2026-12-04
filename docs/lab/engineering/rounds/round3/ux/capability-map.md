@@ -1335,6 +1335,8 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `connectClaudeStatus` | control | Connect Claude dialog | Global | Both | Connect Claude; Tab reads the outcome | 1 | MG-587: checking, connected model or the typed error (redacted) |
 | `connectClaudeConnect` | control | Connect Claude dialog | Global | Both | Connect Claude, Alt+C (never the default button) | 1 | MG-587: checks the key with the model list, then stores it and records consent |
 | `connectClaudeClose` | control | Connect Claude dialog | Global | Both | Connect Claude; Escape (Stop while checking) | 1 | MG-587: cancels a running check first |
+| `connectClaudeOpenAiSettings` | control | Connect Claude dialog | Global | Both | Connect Claude after a not-ready local detection, Alt+S | 2 | MG-828: opens the AI settings to fix the local model; the journey is withdrawn, nothing contacted |
+| `connectClaudeComposeOffline` | control | Connect Claude dialog | Global | Both | Connect Claude after a not-ready local detection, Alt+F | 2 | MG-828: composes offline (announced); the journey is withdrawn, nothing contacted |
 | `connectClaudeUseOffered` | control | Connect Claude dialog | Global | Both | Connect Claude, after a key without Opus access | 2 | MG-587: second explicit confirm for the best available model |
 | `connectClaudeAdvanced` | control | Connect Claude dialog | Global | Both | Connect Claude, Alt+V after connecting | 2 | MG-588: shows every derived parameter with its source |
 | `providerParametersPanel` | control | Connect Claude dialog, Advanced parameters | Global | Both | Connect Claude > Advanced parameters | 2 | MG-588: derived parameters, sources and overrides |

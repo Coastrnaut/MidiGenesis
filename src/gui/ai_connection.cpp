@@ -544,6 +544,9 @@ public:
         policy_ = &policy;
         attempted_ = false;
         lastError_ = {};
+        // MG-828 (R6-252): the session as it was before this journey; Cancel returns to it (RP-178 F1-02).
+        before_ = policy.snapshot();
+        claudeBefore_ = c_->contactAllowedForClaude();
         // MG-585 first: the person chose AI; accept a model on this computer before anything is contacted. Probing the
         // loopback server is only allowed now (MG-589 ai_accepted).
         (void)policy.accept(localSearchTarget());
@@ -559,7 +562,7 @@ private:
     void onDetected(const qt::LocalDetectResult& r) {
         if (!done_ || !c_) return;
         if (r.state == qt::DetectState::Found && r.offer) showOffer(*r.offer);
-        else openClaude();
+        else openClaude(qt::detectStateText(r.state));  // MG-828: say why no local model was offered (RP-178 F1-01)
     }
 
     void showOffer(const qt::LocalModelOffer& offer) {
@@ -595,7 +598,7 @@ private:
         finish(o);
     }
 
-    void openClaude() {
+    void openClaude(const QString& localNote = {}) {
         if (!done_ || !c_) return;
         qt::ProviderSettings claude;
         claude.provider = qt::ProviderChoice::Claude;
@@ -603,6 +606,11 @@ private:
         (void)policy_->accept(t);  // the person chose Claude: its consent is the Connect press in the dialog
         c_->noteClaudeAccepted();
         dialog_ = c_->createConnectDialog(parent_);
+        if (!localNote.isEmpty()) {
+            dialog_->showLocalDetection(localNote);
+            connect(dialog_, &ConnectClaudeDialog::openAiSettingsRequested, this, [this] { leaveDialog(Leave::AiSettings); });
+            connect(dialog_, &ConnectClaudeDialog::composeOfflineRequested, this, [this] { leaveDialog(Leave::Offline); });
+        }
         connect(dialog_, &ConnectClaudeDialog::connected, this, [this](const QString& modelId, const QString&) { onClaudeConnected(modelId); });
         connect(dialog_, &ConnectClaudeDialog::attemptFinished, this, [this](bool ok) {
             if (ok || !dialog_) return;
@@ -658,10 +666,33 @@ private:
             }
     }
 
-    void cancelled() {
+    // MG-828: the person left the journey before anything connected: the session returns to its state before the
+    // journey (no announcement) and the journey's Claude acceptance is taken back.
+    void withdraw() {
+        if (policy_) (void)policy_->withdraw(before_);  // refused (unchanged) once something connected or fell back
+        if (c_ && !claudeBefore_) c_->withdrawClaudeAccepted();
+    }
+    void cancelled(bool offlineChosen = false) {
+        if (!done_) return;
+        withdraw();
         ConnectionOutcome o;
         o.kind = ConnectionOutcome::Kind::Cancelled;
+        o.offlineChosen = offlineChosen;
         finish(o);
+    }
+    enum class Leave { AiSettings, Offline };
+    void leaveDialog(Leave how) {
+        if (!done_) return;
+        if (dialog_) {
+            disconnect(dialog_, &QDialog::finished, this, nullptr);  // no second (Cancelled) outcome from the close
+            dialog_->close();
+        }
+        if (parent_) parent_->activateWindow();
+        QPointer<StudioAiConnection> conn(c_);
+        cancelled(how == Leave::Offline);
+        if (how == Leave::AiSettings && conn && conn->window())
+            if (auto* wiring = conn->window()->findChild<AiConnectionWiring*>(QStringLiteral("aiConnectionWiring"), Qt::FindDirectChildrenOnly))
+                (void)wiring->openAiSettings();  // the person asked to fix the local model there (MG-589 settings probe)
     }
     void failed(mg::ai::FallbackReason reason) {
         ConnectionOutcome o;
@@ -684,6 +715,8 @@ private:
     QPointer<ConnectClaudeDialog> dialog_;
     bool attempted_ = false;
     mg::ai::ConnectError lastError_;
+    mg::ai::OfferSnapshot before_;
+    bool claudeBefore_ = false;
 };
 
 }  // namespace
