@@ -349,3 +349,18 @@ if(Python3_FOUND)
     add_test(NAME governance.r6_spec_frozen_at_gate COMMAND ${Python3_EXECUTABLE} -I "${_mg652}/test_spec_frozen.py")
     set_tests_properties(governance.r6_premerge_freshness governance.r6_ledger_lint PROPERTIES TIMEOUT 300)
 endif()
+
+# MG-658 (R6-251): direct test of MG-641 FR-006 (no time stamp, absolute path or UUID-shaped id in journey records) and
+# SC-005 (two oracle regenerations byte-identical); regenerates into its own temporary directories (no shared files),
+# the process journey only where midigenesis_ws is built. Offline: scripted mock providers only.
+if(Python3_FOUND)
+    set(_mg658_ws "")
+    if(TARGET midigenesis_ws)
+        set(_mg658_ws "$<TARGET_FILE:midigenesis_ws>")
+    endif()
+    add_test(NAME governance.round5_journey_record_hygiene
+        COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/hardening/check_journey_record_hygiene.py"
+                --core-tests $<TARGET_FILE:mg_core_tests> --ws "${_mg658_ws}" --qt-bin "${MG_QT_BIN_DIR}")
+    set_tests_properties(governance.round5_journey_record_hygiene PROPERTIES
+        PASS_REGULAR_EXPRESSION "round5 journey record hygiene: OK" TIMEOUT 600)
+endif()
