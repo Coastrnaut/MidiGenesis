@@ -1,0 +1,52 @@
+{
+  "schema": "midigenesis.r6.brief_targets.v1",
+  "brief_id": "main-10",
+  "tempo_bpm": {
+    "value": 90,
+    "stated_in_text": true
+  },
+  "metre": {
+    "value": "4/4",
+    "stated_in_text": true
+  },
+  "key": {
+    "value": "A minor",
+    "stated_in_text": true
+  },
+  "length_bars": {
+    "value": 36,
+    "stated_in_text": false
+  },
+  "sections": {
+    "value": [
+      {
+        "name": "Intro",
+        "bars": 2
+      },
+      {
+        "name": "Verse 1",
+        "bars": 8
+      },
+      {
+        "name": "Refrain 1",
+        "bars": 8
+      },
+      {
+        "name": "Verse 2",
+        "bars": 8
+      },
+      {
+        "name": "Refrain 2",
+        "bars": 8
+      },
+      {
+        "name": "Outro",
+        "bars": 2
+      }
+    ],
+    "stated_in_text": false
+  },
+  "hints": {
+    "genre": "folk"
+  }
+}
