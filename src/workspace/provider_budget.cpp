@@ -367,6 +367,29 @@ Result<int> ProviderBudgetLedger::recoverInterrupted() {
     return static_cast<int>(open.value().size());
 }
 
+Result<int> ProviderBudgetLedger::recoverInterrupted(std::string_view sessionLabel) {
+    auto tx = store_->write();
+    if (!tx.ok()) return tx.error();
+    auto session = tx.value()->sessionBudget(sessionLabel);
+    if (!session.ok()) return session.error();
+    if (!session.value()) return 0;
+    auto open = tx.value()->openProviderAttempts();
+    if (!open.ok()) return open.error();
+    const UtcTime t = now();
+    int n = 0;
+    for (auto rec : open.value()) {
+        if (rec.sessionBudget != session.value()->id) continue;
+        rec.state = AttemptState::Uncertain;
+        rec.failureCode = "budget.interrupted";
+        rec.updatedAt = t;
+        if (auto s = tx.value()->updateProviderAttempt(rec); !s.ok()) return s.error();
+        ++n;
+    }
+    if (n == 0) return 0;
+    if (auto s = tx.value()->commit(); !s.ok()) return s.error();
+    return n;
+}
+
 Result<BudgetUsage> ProviderBudgetLedger::usage(std::string_view label, std::string_view role) {
     auto rd = store_->read();
     if (!rd.ok()) return rd.error();
@@ -422,6 +445,42 @@ Result<ProviderAttemptRecord> QueuedBudgetPort::settle(const ProviderAttemptId& 
 
 // ---------------- decorator ----------------
 
+// ---------------- MG-833 OpenOnUseBudgetPort ----------------
+OpenOnUseBudgetPort::OpenOnUseBudgetPort(StoreOpener open, std::string sessionLabel, BudgetLimitValues limits)
+    : open_(std::move(open)), label_(std::move(sessionLabel)), limits_(std::move(limits)) {}
+
+template <class F>
+Result<ProviderAttemptRecord> OpenOnUseBudgetPort::withLedger(F&& f) {
+    std::lock_guard lock(m_);
+    if (!open_) return fail<ProviderAttemptRecord>("ws.store.closed", "no song workspace store is available for the provider ledger");
+    auto store = open_();
+    if (!store.ok()) return store.error();
+    if (!store.value()) return fail<ProviderAttemptRecord>("ws.store.closed", "the song workspace store could not be opened");
+    ProviderBudgetLedger ledger(*store.value());
+    return f(ledger);
+}
+
+Result<ProviderAttemptRecord> OpenOnUseBudgetPort::reserve(const ReservationRequest& request) {
+    return withLedger([&](ProviderBudgetLedger& ledger) -> Result<ProviderAttemptRecord> {
+        if (!sessionOpened_) {
+            auto s = ledger.openSession(label_, limits_);
+            if (!s.ok()) return s.error();
+            sessionOpened_ = true;
+        }
+        ReservationRequest r = request;
+        r.sessionLabel = label_;
+        return ledger.reserve(r);
+    });
+}
+
+Result<ProviderAttemptRecord> OpenOnUseBudgetPort::markDispatched(const ProviderAttemptId& id) {
+    return withLedger([&](ProviderBudgetLedger& ledger) { return ledger.markDispatched(id); });
+}
+
+Result<ProviderAttemptRecord> OpenOnUseBudgetPort::settle(const ProviderAttemptId& id, const Settlement& settlement) {
+    return withLedger([&](ProviderBudgetLedger& ledger) { return ledger.settle(id, settlement); });
+}
+
 PersistentBudgetProvider::PersistentBudgetProvider(mg::ai::ModelProvider& inner, ProviderBudgetPort& port, BudgetBinding binding,
                                                    mg::ai::PriceTable prices)
     : inner_(inner), port_(port), binding_(std::move(binding)), prices_(std::move(prices)) {}
@@ -435,7 +494,7 @@ ReservationRequest PersistentBudgetProvider::reservationFor(const mg::ai::Struct
     worst.reported = true;
     ReservationRequest r;
     r.sessionLabel = binding_.sessionLabel;
-    r.role = binding_.role;
+    r.role = cleanLabel(req.role, 32) ? req.role : binding_.role;  // MG-833: the calling role when the request names one
     r.providerProfile = binding_.providerProfile;
     r.model = model.size() <= 128 ? model : model.substr(0, 128);
     r.inputTokens = worst.inputTokens;

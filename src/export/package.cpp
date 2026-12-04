@@ -5,6 +5,7 @@
 #include <cctype>
 #include <cmath>
 #include <filesystem>
+#include <ostream>
 #include <set>
 #include <sstream>
 #include <tuple>
@@ -622,6 +623,33 @@ std::string keyApproxDetail(const midi::SmfKeyApprox& k) {
     return d + " (" + keyName(written) + ", " + acc + "); the exact key is kept in an mg:key text event";
 }
 }  // namespace
+
+std::vector<std::string> midiExportReportLines(const midi::SmfExportReport& r) {
+    std::vector<std::string> out;
+    for (const auto& l : r.describe()) out.push_back("midi_rewritten: " + l);
+    for (const auto& k : r.keyApprox) out.push_back("midi_key_approximated: " + keyApproxDetail(k));
+    // Counts in kind-name order, as the bundle's export_drop lines.
+    if (!r.keyApprox.empty()) out.push_back("export_drop: key_change=" + std::to_string(r.keyApprox.size()));
+    if (!r.rewrites.empty()) out.push_back("export_drop: same_pitch_overlap=" + std::to_string(r.rewrites.size()));
+    return out;
+}
+
+Json midiExportReportJson(const midi::SmfExportReport& r) {
+    Json lines = Json::array();
+    for (const auto& l : midiExportReportLines(r)) lines.push(l);
+    Json j = Json::object();
+    j["lines"] = lines;
+    j["rewrites"] = static_cast<std::int64_t>(r.rewrites.size());
+    j["key_approximations"] = static_cast<std::int64_t>(r.keyApprox.size());
+    return j;
+}
+
+void printMidiExportReport(std::ostream& out, const std::string& target, const midi::SmfExportReport& r) {
+    const auto lines = midiExportReportLines(r);
+    if (lines.empty()) return;
+    out << "export_report: " << target << " items=" << (r.rewrites.size() + r.keyApprox.size()) << '\n';
+    for (const auto& l : lines) out << l << '\n';
+}
 
 ExportDropReport makeExportDropReport(const MusicXmlReport* score, const std::vector<std::pair<std::string, midi::SmfExportReport>>& midiFiles) {
     ExportDropReport r;

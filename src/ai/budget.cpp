@@ -2,6 +2,7 @@
 // per-attempt ledger, local pace and bounded, visible rate-limit retries. Core module: no Qt, no network.
 #include "midigenesis/ai/budget.h"
 
+#include <algorithm>
 #include <chrono>
 #include <cmath>
 #include <cstdio>
@@ -90,6 +91,21 @@ std::int64_t estimateInputTokensUpperBound(const StructuredRequest& req) {
 }
 
 // ---------------- limits ----------------
+BudgetLimits stricterLimits(const BudgetLimits& a, const BudgetLimits& b) {
+    auto lim = [](auto x, auto y) { return x <= 0 ? y : (y <= 0 ? x : std::min(x, y)); };
+    BudgetLimits r;
+    r.maxRequests = lim(a.maxRequests, b.maxRequests);
+    r.maxInputTokens = lim(a.maxInputTokens, b.maxInputTokens);
+    r.maxOutputTokens = lim(a.maxOutputTokens, b.maxOutputTokens);
+    r.maxTotalTokens = lim(a.maxTotalTokens, b.maxTotalTokens);
+    r.maxCost = lim(a.maxCost, b.maxCost);
+    r.maxDurationMs = lim(a.maxDurationMs, b.maxDurationMs);
+    r.maxRateLimitRetries = std::min(a.maxRateLimitRetries, b.maxRateLimitRetries);
+    r.maxRetryWaitMs = std::min(a.maxRetryWaitMs, b.maxRetryWaitMs);
+    r.requestsPerMinute = lim(a.requestsPerMinute, b.requestsPerMinute);
+    return r;
+}
+
 Result<bool> validateLimits(const BudgetLimits& l) {
     auto bad = [](const std::string& m) { return Result<bool>::fail("budget.invalid_limits", m); };
     if (l.maxRequests < 0 || l.maxInputTokens < 0 || l.maxOutputTokens < 0 || l.maxTotalTokens < 0 || l.maxDurationMs < 0 || l.requestsPerMinute < 0)
