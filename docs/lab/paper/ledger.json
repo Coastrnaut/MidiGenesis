@@ -3297,7 +3297,7 @@
    "kind": "engineering-support",
    "priority": "P1",
    "acceptance": "docs/lab/eng-support/claims-code-delta.md: each item with file:line evidence on a named origin/main commit, severity, and a proposed fix with acceptance test; open items in docs/lab/round6/paper-code-mismatches.md re-checked",
-   "status": "in_progress",
+   "status": "done",
    "evidence": [],
    "blockers": [],
    "spec": "specs/rp-168-claims-code-delta"
@@ -3308,7 +3308,7 @@
    "kind": "engineering-support",
    "priority": "P1",
    "acceptance": "docs/lab/eng-support/cli-scriptability.md: per-experiment step table (exists/missing, command tried, exit code), a consolidated list of missing commands with proposed syntax, JSON output fields and exit codes, mapped to R6 feature ids",
-   "status": "in_progress",
+   "status": "done",
    "evidence": [],
    "blockers": [],
    "spec": "specs/rp-169-cli-scriptability"
