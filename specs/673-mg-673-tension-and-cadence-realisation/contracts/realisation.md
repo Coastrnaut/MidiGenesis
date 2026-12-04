@@ -16,6 +16,7 @@
 
 ## Tests
 - `core.r6_tension_realised`: planted R6-004 songs, seeds 1-3, Spearman >= 0.7 per song, components > 0, neutral and
-  absent TENSION byte identity, monotone pair check, register and duplicate checks, TENSION flags.
+  absent TENSION byte identity, monotone pair check, register and duplicate checks, drums dynamics-only check, `ne_*` cue check (engine run
+  directly with a FormCue), TENSION flags.
 - `core.r6_cadence_realised`: planted cadence plans, 4 types x 4 keys x 3 lead variants x seeds 1-5, every point met,
   no false flag, density-0 flag, no-CADENCE byte identity.

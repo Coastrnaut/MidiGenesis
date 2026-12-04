@@ -46,7 +46,7 @@ songs with fixed seeds and checks the rank correlation per song between declared
 **Acceptance Scenarios**:
 
 1. **Given** a frozen fixture song with at least four sections that play pitched ENGINE tracks, with a planted
-   TENSION value on every section, **When** it is compiled with a fixed seed, **Then** the Spearman rank correlation
+   TENSION value on every section, **When** it is compiled with each fixed seed (1, 2, 3), **Then** the Spearman rank correlation
    between the declared section TENSION and the realised section tension index is at least 0.7 for that song.
 2. **Given** the same planted song, **When** the three components of the realised index (density, register,
    dynamics) are correlated separately with the declared TENSION, **Then** each component's Spearman correlation is
@@ -59,6 +59,14 @@ songs with fixed seeds and checks the rank correlation per song between declared
    seed, **Then** the MIDI bytes are identical (hash preserved).
 5. **Given** a section with TENSION 0.5 (neutral), **When** it is compiled, **Then** the MIDI bytes equal those of the
    same plan without the TENSION field.
+6. **Given** a section with TENSION 0.9 played by a drum ENGINE track, **When** it is compiled, **Then** the drum notes
+   are louder than at TENSION 0.1 and keep the same onsets and pitches (dynamics only, FR-002).
+7. **Given** a section with TENSION 0.9 whose lead plays a narrative-energy (`ne_*`) engine, **When** it is compiled,
+   **Then** the engine's own per-bar targets are raised by the tension offset, so its notes are denser, higher and
+   louder than at TENSION 0.1 before the compiler's shaping step (FR-004).
+8. **Given** a pinned fixture that declares TENSION or CADENCE and whose hash changes, **When** the feature is merged,
+   **Then** its new hash is pinned and the old and new hash are listed in plan.md `Known issues` and the evidence
+   README (FR-008).
 
 ---
 
@@ -82,12 +90,13 @@ phrase ends inside a section and at the section end) with several seeds and chec
    point (each phrase end and the section end where the goal bar falls) the last lead note starting in the cadence
    chord has a target pitch class (authentic, plagal: tonic; half: the dominant's root or fifth; deceptive: the tonic
    when it is a tone of the arrival chord, else the arrival chord's root) and lasts to the chord end, the first bass
-   note in the cadence chord is its root, and the highest chord-part note at the chord onset has a target pitch class.
+   note in the cadence chord is its root, and the highest chord-part note at the chord onset has a target pitch class;
+   drum and percussion tracks are not shaped and not checked.
 2. **Given** a planted plan whose lead track uses a phrase-architecture or narrative-energy engine, **When** it is
    compiled, **Then** that engine receives its position in the form (section index and count, the declared section
    tension and the cadence points inside its span), and the realised song still meets scenario 1.
-3. **Given** a plan without CADENCE goals, **When** it is compiled before and after this feature, **Then** the MIDI
-   bytes are identical.
+3. **Given** a plan without CADENCE goals and without TENSION, **When** it is compiled before and after this feature,
+   **Then** the MIDI bytes are identical.
 
 ---
 
@@ -159,6 +168,7 @@ plans where it acts must not.
 - **FR-008**: Fixtures whose pinned hashes change because they declare TENSION or CADENCE MUST be re-pinned explicitly,
   each change listed with its old and new hash in the plan's Known issues / versioning note and in the evidence.
 - **FR-009**: The realisation MUST run in the Qt-free core, offline, without network access or provider calls.
+- **FR-011**: Evidence logs MUST contain no credentials and no home-directory path (written as `%USERPROFILE%`).
 - **FR-010**: The planted fixture set MUST be derived from the frozen R6-004 songs (`tests/fixtures/r6/main/songs`) by
   adding a planted TENSION value to every section; the songs used, the planted values and the seeds MUST be fixed
   in the test before implementation and recorded in the plan.
@@ -168,6 +178,9 @@ plans where it acts must not.
 - **Declared field**: a section TENSION value or a harmony CADENCE goal in the plan.
 - **Cadence point**: one score position where a declared cadence goal applies (the last chord of the goal bar of each
   played statement of the harmony), with its type, chord root, target pitch classes and score bar.
+- **Phrase end / section end**: a phrase end is the last bar of each statement of a harmony cycle inside a section; the
+  section end is the section's last bar. A declared CADENCE (default goal bar: the harmony's last bar) falls on every
+  phrase end, and on the section end when the section length is a multiple of the harmony length.
 - **Position-in-form cue**: what an engine is told about where it plays: section index, section count, declared
   tension, cadence points inside its span.
 - **Realised section tension index**: the per-section mean of the density, register and dynamics ranks (FR-003).
@@ -178,9 +191,9 @@ plans where it acts must not.
 ### Measurable Outcomes
 
 - **SC-001**: On every planted fixture song, Spearman(declared TENSION, realised index) >= 0.7 and each component's
-  correlation > 0, for every fixed seed (`core.r6_tension_realised`).
-- **SC-002**: 100% of the planted cadence points meet their targets for every role with a note there, over all fixed
-  seeds (`core.r6_cadence_realised`).
+  correlation > 0, for each of the fixed seeds 1, 2 and 3 (`core.r6_tension_realised`).
+- **SC-002**: 100% of the planted cadence points meet their targets for every role with a note there, over the fixed
+  seeds 1..5 (`core.r6_cadence_realised`).
 - **SC-003**: 100% of the planted unrealisable fields produce a declared-not-realised warning, and 0 realised fields do.
 - **SC-004**: 100% of the checked plans without TENSION and CADENCE keep their MIDI hash; every changed pinned hash is
   listed explicitly.

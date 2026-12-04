@@ -150,6 +150,11 @@ tests/core/CMakeLists.txt                    # registers core.r6_tension_realise
 - An unrealisable cadence point is detected per compiled cell before later global passes; the test re-checks the
   final composition.
 
+## Evidence and privacy
+
+- Evidence under `.autonomy/evidence/MG-673/<UTC stamp>/`: README with command, exit code, log sha256 and revision per
+  run; logs have the home directory replaced by `%USERPROFILE%` before hashing; no credentials (FR-011).
+
 ## Known issues
 
 - Pinned hashes of fixtures with TENSION change by design; re-pinned fixtures are listed here during implementation.
