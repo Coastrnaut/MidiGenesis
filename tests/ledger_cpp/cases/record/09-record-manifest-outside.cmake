@@ -1,0 +1,15 @@
+# US1-5: a manifest outside the repository (Path.relative_to raises ValueError after the checks were built; nothing
+# saved). The temporary folder of the platform is outside the repository.
+include("${CMAKE_CURRENT_LIST_DIR}/../_mg838.cmake")
+set(_tmp "$ENV{TEMP}")
+if(_tmp STREQUAL "")
+    set(_tmp "$ENV{TMPDIR}")
+endif()
+if(_tmp STREQUAL "")
+    set(_tmp "/tmp")
+endif()
+file(TO_CMAKE_PATH "${_tmp}" _tmp)
+file(COPY_FILE "${MG838_MANIFEST}" "${_tmp}/mg838-outside-manifest.json")
+set(CASE_ARGS record MG-836 "${_tmp}/mg838-outside-manifest.json")
+set(EXPECT_EMPTY_STDOUT ON)
+set(EXPECT_UNCHANGED ON)
