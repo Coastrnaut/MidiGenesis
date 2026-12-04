@@ -45,13 +45,13 @@
 ## Phase 6: Polish and evidence
 
 - [X] T015 [P] Update docs/guides/workspace-cli.md (merge/promote verbs, exit codes, `--grant-merge`) and docs/guides/developer-architecture.md (MCP merge only under the launch grant)
-- [ ] T016 Merge main (commit at once), re-run `cmake --preset windows-msvc`, build windows-msvc-release (below normal, -j 8)
-- [ ] T017 Test-count check: `ctest --preset windows-msvc-release -N -R "^(cli\.r6_ws_promote_merge|mcp\.r6_promote_merge)"` reports Total Tests: 2; run them with `R6RX='^^(cli\.r6_ws_promote_merge^|mcp\.r6_promote_merge)'`
-- [ ] T018 Core-release build and tests: skipped in the slot (lead override B6; the gate builds and tests windows-msvc-core-release)
-- [ ] T019 Full Release ctest (`ctest --preset windows-msvc-release -j 8`, below normal); rerun load-related timeouts alone; record both counts
-- [ ] T020 Write evidence under .autonomy/evidence/MG-654/: named-test log, full-suite log, CLI transcript (preview, apply, stale and conflict refusals through the real midigenesis_ws on a fixture), manifest.json (command, exit code, log sha256, revision); no credentials
-- [ ] T021 Checklist count: `grep -c "\- \[ \]" specs/654-mg-654-cli-and-mcp-promote-and-merge/checklists/*.md` prints 0 for each file
-- [ ] T022 Final report (P9) to the lead
+- [X] T016 Merge main (commit at once), re-run `cmake --preset windows-msvc`, build windows-msvc-release (below normal, -j 8)
+- [X] T017 Test-count check: `ctest --preset windows-msvc-release -N -R "^(cli\.r6_ws_promote_merge|mcp\.r6_promote_merge)"` reports Total Tests: 2; run them with `R6RX='^^(cli\.r6_ws_promote_merge^|mcp\.r6_promote_merge)'`
+- [X] T018 Core-release build and tests: skipped in the slot (lead override B6; the gate builds and tests windows-msvc-core-release)
+- [X] T019 Full Release ctest (`ctest --preset windows-msvc-release -j 8`, below normal); rerun load-related timeouts alone; record both counts
+- [X] T020 Write evidence under .autonomy/evidence/MG-654/: named-test log, full-suite log, CLI transcript (preview, apply, stale and conflict refusals through the real midigenesis_ws on a fixture), manifest.json (command, exit code, log sha256, revision); no credentials
+- [X] T021 Checklist count: `grep -c "\- \[ \]" specs/654-mg-654-cli-and-mcp-promote-and-merge/checklists/*.md` prints 0 for each file
+- [X] T022 Final report (P9) to the lead
 
 ## Dependencies
 

@@ -1,0 +1,48 @@
+{
+ "feature": "MG-654",
+ "round6_id": "R6-025",
+ "source_revision": "957f212705679f646adc01f5a029f836ce5d542b",
+ "core_release": "skipped (B6, gate covers)",
+ "steps": [
+  {
+   "step": "configure",
+   "command": "cmake --preset windows-msvc",
+   "exit_code": 0,
+   "log": "logs/configure.log",
+   "sha256": "ed364ad0af65866efae9a891757506a8aa65fb9367b3d59d2fe5daa45b420fe4"
+  },
+  {
+   "step": "build-release",
+   "command": "cmake --build --preset windows-msvc-release -j 8 (below normal)",
+   "exit_code": 0,
+   "log": "logs/build-release.log",
+   "sha256": "0f826e695e651442899b033313316b8ecd2554ea01333d77819b29adcbd7cef2"
+  },
+  {
+   "step": "named-tests",
+   "command": "ctest --preset windows-msvc-release -j 8 -R ^(cli.r6_ws_promote_merge|mcp.r6_promote_merge|governance.architecture|governance.r6_test_lists_per_area)$ (below normal)",
+   "exit_code": 0,
+   "log": "logs/named-tests.log",
+   "sha256": "ce4e211d09835b36ed5b37cc8fe96cc78e9c81aa2d42b830048d9f353d98b9de"
+  },
+  {
+   "step": "full-release-ctest",
+   "command": "ctest --preset windows-msvc-release -j 8 (below normal)",
+   "exit_code": 0,
+   "log": "logs/full-release-ctest.log",
+   "sha256": "c00cec7efe233ac78e2c02cb23271a845ba40594c0c8aaa4458dd35420e2a790"
+  },
+  {
+   "step": "cli-transcript",
+   "command": "python -I .autonomy/evidence/MG-654/cli_transcript.py <Release midigenesis_ws.exe> tests/fixtures/mgl/arrangement/five_minute.mgl <scratch dir> cli-transcript.txt",
+   "exit_code": 0,
+   "log": "cli-transcript.txt",
+   "sha256": "9dfb7a44e03542aac91be3c595bc07a36a6093baf565ec07f50ca5cec9b57223"
+  }
+ ],
+ "results": {
+  "named_tests": "4/4 passed",
+  "full_release_ctest": "1222/1222 passed (no load reruns needed)",
+  "test_count_check": "Total Tests: 2"
+ }
+}
