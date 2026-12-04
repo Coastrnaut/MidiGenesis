@@ -126,11 +126,15 @@ functions (no behaviour change there).
 
 ## Error semantics
 
-No new failure or exit codes: limits reuse the budget layer's codes (`budget.requests`, `budget.cost`,
-`budget.cost_unknown` style codes of `BudgetedProvider`), recording failures reuse `budget.persistent_unavailable`
-and `budget.persistent_refused`; the composer start refusal is a status text.
+No new failure or exit codes: limits reuse the budget layer's `budget.<dimension>` codes of `BudgetedProvider`
+(`budget.requests`, `budget.cost`, `budget.total_tokens`, ...; LimitExceeded, "nothing was sent"), recording failures
+reuse `budget.persistent_unavailable` and `budget.persistent_refused`; the composer start refusal is a status text.
+Record privacy (FR-012) is enforced by the ledger's existing label validation (`ws.budget.text`).
 
 ## Known issues
+
+- (analyze C1, MEDIUM) The role stamp on tool-loop turns (FR-009) is not covered by a named test; the tool loop
+  sends copies of the stamped request, and the single-request path is tested.
 
 - The two entry points (composer session, AI song flow) are limited separately (Assumptions).
 - The panel's cap table shows "no limit" for the record-only period; the limits live in Provider Studio (the panel's
