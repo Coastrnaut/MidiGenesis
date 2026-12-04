@@ -399,8 +399,9 @@ class ReportsTest(unittest.TestCase):
             self.assertEqual(r["errors"], [], r["errors"][:5])
             self.assertEqual(r["scope"]["last"], "MG-581")
             # MG-611 owner amendment and, since MG-612, the Round 5 plan entries are planned too
-            self.assertEqual(r["planned"]["ids"], "MG-582..MG-835")  # Round 6 amendment rp178 included
-            self.assertEqual(r["planned"]["count"], 254)
+            last = L.round6_planned_last()  # Round 6 amendments of the id map included
+            self.assertEqual(r["planned"]["ids"], f"MG-582..MG-{last:03d}")
+            self.assertEqual(r["planned"]["count"], last - 581)
             p.write_text(json.dumps(self.post), encoding="utf-8")
             r = final_reconcile.Reconciler(ROOT, head(), ledger_path=p).run()
             self.assertEqual(r["scope"]["last"], "MG-610")
