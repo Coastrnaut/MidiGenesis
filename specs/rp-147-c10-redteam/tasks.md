@@ -67,3 +67,7 @@ MVP = US1 (blind case with verified evidence); then US2 audit; then US3 and vali
 ## Phase 8: Convergence
 
 - [X] T014 Record in research.md that the round-5 re-review (review-round5-C10.json closure.new_red_team_needed false) found no reason replaced or materially reworded since RP-147, so no new red team is needed; redteam-C10.json unchanged, in specs/rp-147-c10-redteam/research.md per review-round5-C10.json closure (missing)
+
+## Phase 9: OpenAlex rerun coding (2026-12-04)
+
+- [x] T015 Stance-code the 796 OpenAlex-rerun works not in the Crossref/DataCite screening (title + abstract via 16 batched openalex_id calls), append rows to docs/lab/paper/lit/screening-redteam-C10.csv and the rerun call lines to search-log-redteam-C10.jsonl, and record base_rate_openalex_only_2026_12_04 beside the unchanged base_rate in redteam-C10.json (done: opposes R1 17/179, R2 21/174, R3 12/174, R4 21/180, claim 16/159; 10 opposes-direct works flagged for full-text reading; verdicts unchanged)

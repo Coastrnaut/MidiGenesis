@@ -6,7 +6,7 @@
   "docs/lab/paper/lit/C10.json: claim_text, revised_claim, reasons[].text and reasons[].revised_text only",
   "docs/lab/paper/scope.md"
  ],
- "search_deviation": "OpenAlex works search was refused at the first call (HTTP 429: the key's daily budget was exhausted, Retry-After about 31,170 s; the call is logged). The preregistered queries were run unchanged on Crossref (rows 20, all 44 queries) and DataCite arXiv (page size 10). OpenAlex identity was then resolved through singleton DOI lookups (logged as openalex-id). Targeted title lookups for well-known works are logged as crossref-title and datacite-title. Stance was coded from title and abstract by one coder. OpenAlex rerun 2026-12-04 (authenticated, all 44 preregistered queries unchanged, per_page 10, pages 1-2, 88 calls, 880 hits; paths, counts and work ids in specs/rp-147-c10-redteam/openalex-rerun-2026-12-04.jsonl): 866 unique works per reason, of which only 70 (8%) were already in the Crossref/DataCite screening; their recorded stances are R1 3 opposes/2 mixed/2 irrelevant of 7, R2 6/5 mixed/5 supports/1 irrelevant of 17, R3 4/9 mixed/5 supports/1 irrelevant of 19, R4 6/4 mixed/1 irrelevant of 11, claim 3/10 mixed/1 supports/2 irrelevant of 16. The 796 new works were not stance-coded in this pass, so the base_rate above stays the Crossref/DataCite figure and is not replaced; the overlap suggests OpenAlex ranking is far more on-topic (5 of 70 overlapping works irrelevant), so the large irrelevant share behind these base rates partly reflects Crossref ranking. No verdict changes.",
+ "search_deviation": "OpenAlex works search was refused at the first call (HTTP 429: the key's daily budget was exhausted, Retry-After about 31,170 s; the call is logged). The preregistered queries were run unchanged on Crossref (rows 20, all 44 queries) and DataCite arXiv (page size 10). OpenAlex identity was then resolved through singleton DOI lookups (logged as openalex-id). Targeted title lookups for well-known works are logged as crossref-title and datacite-title. Stance was coded from title and abstract by one coder. OpenAlex rerun 2026-12-04 (authenticated, all 44 preregistered queries unchanged, per_page 10, pages 1-2, 88 calls, 880 hits; paths, counts and work ids in specs/rp-147-c10-redteam/openalex-rerun-2026-12-04.jsonl): 866 unique works per reason, of which only 70 (8%) were already in the Crossref/DataCite screening; their recorded stances are R1 3 opposes/2 mixed/2 irrelevant of 7, R2 6/5 mixed/5 supports/1 irrelevant of 17, R3 4/9 mixed/5 supports/1 irrelevant of 19, R4 6/4 mixed/1 irrelevant of 11, claim 3/10 mixed/1 supports/2 irrelevant of 16. The 796 new works were not stance-coded in this pass, so the base_rate above stays the Crossref/DataCite figure and is not replaced; the overlap suggests OpenAlex ranking is far more on-topic (5 of 70 overlapping works irrelevant), so the large irrelevant share behind these base rates partly reflects Crossref ranking. No verdict changes. Update 2026-12-04 (later pass): the 796 new works were then stance-coded from OpenAlex title and abstract (16 batched openalex_id calls, logged in search-log-redteam-C10.jsonl; rows appended to screening-redteam-C10.csv marked OpenAlex rerun 2026-12-04); the result is base_rate_openalex_only_2026_12_04 next to the unchanged base_rate. Ten new works coded opposes and direct are flagged for full-text reading; verdicts are not changed by this pass.",
  "preregistered_queries": {
   "R1": [
    "mobile apps send data despite opt-out privacy settings measurement",
@@ -93,6 +93,92 @@
    "opposes": 18,
    "supports": 12,
    "mixed": 67
+  }
+ },
+ "base_rate_openalex_only_2026_12_04": {
+  "note": "Counts over the OpenAlex-only rerun set of 2026-12-04 (44 preregistered queries, per_page 10, pages 1-2): each unique work once per reason; 796 new works stance-coded from OpenAlex title and abstract by one coder (abstract present for 702 of 783 unique ids; title only otherwise) plus the 70 works already in the Crossref/DataCite screening with their recorded stance. Irrelevant rows count in screened only. Directness for new works: direct = tested in LLM agents or LLM applications. The base_rate above (Crossref/DataCite, 2026-12-03) is kept unchanged.",
+  "R1": {
+   "screened": 179,
+   "opposes": 17,
+   "supports": 5,
+   "mixed": 10,
+   "irrelevant": 147,
+   "new_works_coded": 172,
+   "new_by_directness": {
+    "mixed_direct": 1,
+    "mixed_indirect": 7,
+    "opposes_direct": 2,
+    "opposes_indirect": 12,
+    "supports_direct": 5
+   },
+   "overlap_recorded": 7
+  },
+  "R2": {
+   "screened": 174,
+   "opposes": 21,
+   "supports": 16,
+   "mixed": 31,
+   "irrelevant": 106,
+   "new_works_coded": 157,
+   "new_by_directness": {
+    "mixed_direct": 13,
+    "mixed_indirect": 13,
+    "opposes_direct": 3,
+    "opposes_indirect": 12,
+    "supports_direct": 10,
+    "supports_indirect": 1
+   },
+   "overlap_recorded": 17
+  },
+  "R3": {
+   "screened": 174,
+   "opposes": 12,
+   "supports": 22,
+   "mixed": 31,
+   "irrelevant": 109,
+   "new_works_coded": 155,
+   "new_by_directness": {
+    "mixed_direct": 20,
+    "mixed_indirect": 2,
+    "opposes_direct": 2,
+    "opposes_indirect": 6,
+    "supports_direct": 13,
+    "supports_indirect": 4
+   },
+   "overlap_recorded": 19
+  },
+  "R4": {
+   "screened": 180,
+   "opposes": 21,
+   "supports": 4,
+   "mixed": 32,
+   "irrelevant": 123,
+   "new_works_coded": 169,
+   "new_by_directness": {
+    "mixed_direct": 5,
+    "mixed_indirect": 23,
+    "opposes_direct": 3,
+    "opposes_indirect": 12,
+    "supports_direct": 2,
+    "supports_indirect": 2
+   },
+   "overlap_recorded": 11
+  },
+  "claim": {
+   "screened": 159,
+   "opposes": 16,
+   "supports": 9,
+   "mixed": 35,
+   "irrelevant": 99,
+   "new_works_coded": 143,
+   "new_by_directness": {
+    "mixed_direct": 8,
+    "mixed_indirect": 17,
+    "opposes_indirect": 13,
+    "supports_direct": 5,
+    "supports_indirect": 3
+   },
+   "overlap_recorded": 16
   }
  },
  "paper_selection_size": "C10's screening-C10.csv has 37 rows in total (34 logged search calls) for the whole claim, most of them includes; the red team screened 938 work-reason rows. The paper's own contrary base rate therefore cannot be observed from its screen.",
