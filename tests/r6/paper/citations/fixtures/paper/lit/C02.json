@@ -1,0 +1,14 @@
+{
+ "claim_id": "C02",
+ "claim_text": "MG-663 synthetic fixture claim two (not a real claim).",
+ "reasons": [
+  {
+   "id": "C02-R1",
+   "text": "Fixture reason: one counted and one rejected link.",
+   "links": [
+    {"work_key": "doi:10.1000/zeta", "title": "Zeta fixture work", "authors": "Zed Zeta", "year": 2023, "doi": "10.1000/zeta", "access": "full_text", "revision": 1},
+    {"work_key": "doi:10.1000/eta", "title": "Eta fixture work", "authors": "Eli Eta", "year": 2017, "doi": "10.1000/eta", "access": "full_text", "revision": 1}
+   ]
+  }
+ ]
+}

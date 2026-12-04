@@ -28,7 +28,8 @@
      "limitations": "Requirements analysis, not a music system; no error rates.",
      "directness": "indirect",
      "counterevidence": "none found",
-     "cache_sha256": "b0fd378bd639e3d70e110a7605d112975e806524df7df2f5a83698c5ea731f8e"
+     "cache_sha256": "b0fd378bd639e3d70e110a7605d112975e806524df7df2f5a83698c5ea731f8e",
+     "music_domain": false
     },
     {
      "work_key": "doi:10.1002/cpe.3035",
@@ -49,7 +50,8 @@
      "limitations": "Demonstrated on example workflows; preprint version read.",
      "directness": "indirect",
      "counterevidence": "none found",
-     "cache_sha256": "2528135af8181f8f9bebeaedd87b929549b2ce4217ffa542695f995a6e19c2c6"
+     "cache_sha256": "2528135af8181f8f9bebeaedd87b929549b2ce4217ffa542695f995a6e19c2c6",
+     "music_domain": false
     },
     {
      "work_key": "doi:10.1145/3358664.3358671",
@@ -76,7 +78,8 @@
      "revision": 3,
      "change": "Revision 3 (evidence round 2, 2026-12-03): new link; full text read at the locator; needs independent re-review.",
      "directness_note": "2026-12-03 RP-156 response: relabelled from direct to indirect. Under the C19 rule (FR-008) direct means the mechanism is measured on music; this is a score diff, not provenance, so provenance tracing is not measured. Stays partial and uncounted (FR-013).",
-     "cache_source_note": "PDF first fetched by browser; a scripted request returned a bot-check page once (review-round4-C19) and succeeded on 2026-12-03 with sha256 equal to cache_sha256 (review-round5-C19)."
+     "cache_source_note": "PDF first fetched by browser; a scripted request returned a bot-check page once (review-round4-C19) and succeeded on 2026-12-03 with sha256 equal to cache_sha256 (review-round5-C19).",
+     "music_domain": true
     },
     {
      "work_key": "doi:10.1002/cpe.6544",
@@ -454,13 +457,14 @@
      "version": "published",
      "access": "full_text",
      "locator": "Abstract; Discussion (pp. 15-16); Figs. 6-8",
-     "finding": "An originality report built on symbolic similarity scores flagged that Music Transformer outputs fell below the corpus originality baseline and copied increasingly distinctive training excerpts at later epochs.",
+     "finding": "An originality report built on symbolic similarity scores flagged that Music Transformer outputs fell below the corpus originality baseline; the authors' musicological inspection of the matches found that borrowing became more verbatim and distinctive at later epochs, which the cardinality score itself does not register.",
      "entailment": "Similarity screening detects potential overlap between generated and source music.",
      "context": "Classical string quartets, MAESTRO.",
      "limitations": "Flags are relative to a chosen similarity score and corpus baseline.",
      "directness": "direct",
      "counterevidence": "none found",
-     "cache_sha256": "063003340e64b678c13fe30074725c2194549fe11d00b4703f13270fb0aed8ac"
+     "cache_sha256": "063003340e64b678c13fe30074725c2194549fe11d00b4703f13270fb0aed8ac",
+     "music_domain": true
     },
     {
      "work_key": "doi:10.1007/s10618-022-00835-2",
@@ -482,7 +486,8 @@
      "directness": "direct",
      "counterevidence": "Non-zero false positives and negatives.",
      "cache_sha256": "a1cf74b4e174c559f4ba5e593abdecac807e2d77ebe4b95d4161224164b44d91",
-     "scope_note": "2026-12-03 RP-156/review-round3: 22/25 and 23/25 come from held-out cases in one method paper (evaluated by the method's authors); read beside an independent 30/40 at an in-sample cutoff (Yuan et al. 2023, contrary)."
+     "scope_note": "2026-12-03 RP-156/review-round3: 22/25 and 23/25 come from held-out cases in one method paper (evaluated by the method's authors); read beside an independent 30/40 at an in-sample cutoff (Yuan et al. 2023, contrary).",
+     "music_domain": true
     },
     {
      "work_key": "doi:10.1162/comj_a_00359",
@@ -505,7 +510,8 @@
      "counterevidence": "none found",
      "cache_sha256": "46e393074ea040d8290093daa77a1929abb05c37a617b36f52ec003e71de781f",
      "scope_note": "2026-12-03 review-round3-C19: partial, not counted. Conceded: one survey sentence naming plagiarism detection as an application does not answer why similarity flags overlap; its substantive finding (no shared ground truth) is carried in contrary.",
-     "verdict_proposed": "partial"
+     "verdict_proposed": "partial",
+     "music_domain": true
     },
     {
      "work_key": "arxiv:2107.09889",
@@ -515,7 +521,8 @@
      "venue": "arXiv preprint (v2, 2023)",
      "doi": "10.48550/arXiv.2107.09889",
      "arxiv": "2107.09889",
-     "openalex": "openalex pending",
+     "openalex": "W4387968647",
+     "openalex_check": "openalex mismatch 2026-12-04: W4387968647 (title and six authors agree) merges arXiv 2107.09889 with a published version not recorded here: doi:10.1145/3581783.3611831, Proceedings of the 31st ACM International Conference on Multimedia (MM '23), pp. 8839-8848, 2023, which OpenAlex marks open access; the entry records 'arXiv preprint (v2, 2023)' and the round-6 identity note says 'no journal_ref'. Record the published version and keep arXiv v2 as the read copy (as done for Petteno et al.); verdict and locators (arXiv v2) unaffected",
      "url": "https://arxiv.org/abs/2107.09889v2",
      "version": "preprint",
      "access": "full_text",
@@ -523,7 +530,7 @@
      "finding": "Symbolic n-gram and statistical similarity baselines found near-literal copies (segment-reordered 1.00, key-changed 0.82-0.98) but heavily altered, melody-changed copies at only 0.04-0.14 (the authors' BMM-Det 0.33) (Table 3); on 29 real plagiarism pairs they ranked the true source first for 0.655-0.759 (Table 1).",
      "entailment": "Cited only for the narrowed main clause: symbolic similarity screens surface near-literal copies and mostly miss heavily altered ones. Not cited for re-rhythmed copies passing unflagged: duration-varied (re-timed) copies were still found at 0.90-0.96 by pitch-based measures, which partly cuts against that clause.",
      "context": "MPD-Set (simulated plagiarism from Wikifonia MIDI) and 29 real cases; melody-only symbolic comparison.",
-     "limitations": "Accuracy is top-1 source ranking, not a flag at a threshold, and both test sets are positives only, so no false-positive rate exists (consistent with 'error rate unmeasured'); melody-change cases are model-generated (MuseMorphose VAE) alterations the authors say may not legally count as plagiarism; per-type n in Table 3 not stated; baselines tuned on 80% of MPD-Set; Sec 4.3 text swaps BMM-Det's pitch-shift and duration figures (Table 3 used); preprint, method authors evaluate; not the MidiGenesis screen.",
+     "limitations": "Accuracy is top-1 source ranking, not a flag at a threshold, and both test sets are positives only, so no false-positive rate exists (consistent with 'error rate unmeasured'); melody-change cases are model-generated (MuseMorphose VAE) alterations the authors say may not legally count as plagiarism; per-type n in Table 3 not stated; BMM-Det tuned on 80% of MPD-Set and each baseline's hyperparameter tuned on data the paper does not state; Sec 4.3 text swaps BMM-Det's pitch-shift and duration figures (Table 3 used); preprint, method authors evaluate; not the MidiGenesis screen.",
      "directness": "direct",
      "directness_music_rule": "direct",
      "directness_music_rule_note": "symbolic melodies, n-gram and edit-distance similarity",
@@ -549,7 +556,8 @@
      "venue": "Proceedings of the 25th ISMIR Conference (ISMIR 2024), pp. 799-806",
      "doi": "10.5281/zenodo.14877451",
      "arxiv": "",
-     "openalex": "openalex pending",
+     "openalex": "W6930853464",
+     "openalex_check": "openalex verified 2026-12-04: W6930853464 (title, year 2024 and the six authors agree; OpenAlex's canonical DOI is the Zenodo concept DOI 10.5281/zenodo.14877450, and the recorded version DOI 10.5281/zenodo.14877451 is listed as one of its locations)",
      "url": "https://doi.org/10.5281/zenodo.14877451",
      "version": "published",
      "access": "full_text",
@@ -1077,7 +1085,8 @@
      "directness": "indirect",
      "counterevidence": "Existing metadata frequently wrong.",
      "cache_sha256": "6766e913dad8c29ca0624d95a115d17f75cd3869ddb32ffa0aa1400db6a5f6df",
-     "scope_note": "2026-12-03 RP-156 response: supports only that expert manual tracing partly recovers licences (30% still unspecified); its main measured result is contrary."
+     "scope_note": "2026-12-03 RP-156 response: supports only that expert manual tracing partly recovers licences (30% still unspecified); its main measured result is contrary.",
+     "music_domain": false
     },
     {
      "work_key": "doi:10.1145/3458723",
@@ -1099,7 +1108,8 @@
      "directness": "indirect",
      "counterevidence": "none found",
      "cache_sha256": "c7f595988ee2c109631d5173fdae37ff1774c68ec17add51bd012f2a6e8792d0",
-     "scope_note": "2026-12-03 RP-156 response: a proposed framework without measurement; shows what could be documented, not that metadata does."
+     "scope_note": "2026-12-03 RP-156 response: a proposed framework without measurement; shows what could be documented, not that metadata does.",
+     "music_domain": false
     },
     {
      "work_key": "doi:10.1609/aies.v8i1.36528",
@@ -1113,8 +1123,8 @@
      "url": "https://ojs.aaai.org/index.php/AIES/article/view/36528",
      "version": "published (publisher OA PDF read)",
      "access": "full_text",
-     "locator": "Sec 3.1 and Table 1 (p. 28); Sec 4.3 'Audio Datasets Licensing' (p. 31)",
-     "finding": "Two authors reviewed the documentation of 175 audio datasets; of 61 music datasets 36% were scraped and a conservative 33% were judged likely copyright-infringing. Licence tracing showed, for example, that Lakh MIDI inherits the non-commercial Echo Nest licence through the Million Song Dataset, while FMA and Jamendo carry per-item Creative Commons terms.",
+     "locator": "Sec 3.1 (p. 28) and Table 1 (p. 29); Sec 4.3 'Audio Datasets Licensing' (p. 31)",
+     "finding": "Two authors reviewed the documentation of 175 audio datasets; of 61 music datasets 36% were scraped and a conservative 33% were judged likely copyright-infringing. Licence tracing showed, for example, that Lakh MIDI inherits the non-commercial Echo Nest licence through the Million Song Dataset, while FMA and Jamendo data fall under several Creative Commons and other licences, many barring commercial use or derivatives.",
      "entailment": "In the music domain, documented licence and source metadata let an auditor trace a dataset's material back to its upstream origins and use terms, including for a MIDI dataset.",
      "context": "Audit of music, speech and sound datasets used in recent audio-AI papers; documentation review plus downloads.",
      "limitations": "Audit of datasets, not of individual generated works; infringement judgements are the authors' conservative estimates, not legal findings; mostly audio datasets.",
@@ -1126,7 +1136,8 @@
      "revision": 3,
      "change": "Revision 3 (evidence round 2, 2026-12-03): new link; full text read at the locator; needs independent re-review.",
      "directness_note": "2026-12-03 RP-156 response: stays direct under the C19 rule (measured on music datasets; FR-008 keeps round-2 labels), but its main finding (licences inherited or mixed; a third of audited music datasets likely infringing) is contrary and is carried in contrary; it supports only the narrowed reading that expert tracing recovers inherited licences such as Lakh MIDI's.",
-     "cache_source_note": "PDF first fetched by browser; a scripted request returned a bot-check page once (review-round4-C19) and succeeded on 2026-12-03 with sha256 equal to cache_sha256 (review-round5-C19)."
+     "cache_source_note": "PDF first fetched by browser; a scripted request returned a bot-check page once (review-round4-C19) and succeeded on 2026-12-03 with sha256 equal to cache_sha256 (review-round5-C19).",
+     "music_domain": true
     },
     {
      "work_key": "doi:10.5334/tismir.258",
@@ -1531,7 +1542,8 @@
      "directness": "indirect",
      "counterevidence": "none found",
      "cache_sha256": "e98f5d3020b47383ec977ea8f44a1985918192e9fb7b3a26a8804db17544dc25",
-     "directness_note": "2026-12-03 RP-156 response: relabelled from direct to indirect: a conceptual criteria paper with nothing measured on music. The C19 rule (direct = measured on music) takes precedence over FR-008's freeze on round-2 labels."
+     "directness_note": "2026-12-03 RP-156 response: relabelled from direct to indirect: a conceptual criteria paper with nothing measured on music. The C19 rule (direct = measured on music) takes precedence over FR-008's freeze on round-2 labels.",
+     "music_domain": false
     },
     {
      "work_key": "arxiv:2405.00492",
@@ -1553,7 +1565,8 @@
      "directness": "indirect",
      "counterevidence": "none found",
      "cache_sha256": "67766250b5059f0009ca9f70c5bb0a4449c058cf8a50fe94cf7882a5a7d66acb",
-     "scope_note": "2026-12-03 RP-156 response: shows only, in LLM story text, that higher temperature weakly raises novelty while lowering coherence; not evidence about aesthetic merit in music."
+     "scope_note": "2026-12-03 RP-156 response: shows only, in LLM story text, that higher temperature weakly raises novelty while lowering coherence; not evidence about aesthetic merit in music.",
+     "music_domain": false
     },
     {
      "work_key": "doi:10.3389/fnins.2017.00147",
@@ -1580,7 +1593,8 @@
      "revision": 3,
      "change": "Revision 3 (evidence round 2, 2026-12-03): new link; full text read at the locator; needs independent re-review.",
      "directness_note": "2026-12-03 RP-156 response: stays direct under the C19 rule (direct = measured on music, audio or symbolic; FR-008); modality audio. The red team applied a symbolic-only convention that is not C19's.",
-     "scope_note": "2026-12-03 review-round3-C19: 'novelty' here is unfamiliarity through repetition, not novelty against a reference set."
+     "scope_note": "2026-12-03 review-round3-C19: 'novelty' here is unfamiliarity through repetition, not novelty against a reference set.",
+     "music_domain": true
     },
     {
      "work_key": "doi:10.1140/epjds/s13688-023-00377-7",
@@ -1711,7 +1725,7 @@
      "finding": "Across factor analyses novelty and value load on independent dimensions; in Acar et al. novelty ratings explained 79% of variance in creativity judgements and value with the other criteria only 3% more.",
      "quote": "its two proposed criteria (i.e., novelty and value) are largely independent",
      "entailment": "Across factor analyses of product creativity judgements novelty and value load on independent dimensions, so novelty is separable from value; lay creativity judgements track novelty, so a novelty-like screen invites being read as a creativity score.",
-     "counterevidence": "Everyday products and ideas, not music; review by proponents of a novelty-only definition; accepted manuscript (docx) read.",
+     "counterevidence": "The authors note that Simonton (2017) argues novelty and value can be combined into one creativity score; they answer this conceptually and report no data against the independence of novelty and value.",
      "context": "Review of psychometric (factor-analytic and regression) studies of product creativity judgements.",
      "limitations": "Everyday products and ideas, not music; review by proponents of a novelty-only definition; accepted manuscript (docx) read.",
      "directness": "indirect",
@@ -1980,7 +1994,24 @@
   "2026-12-03 review-round5-C19 issue 5 C19.revised_claim: replaced; previous wording: \"and in each export bundle's manifest)\"",
   "2026-12-03 review-round5-C19 issue T019 C19-R1.no_direct_search: replaced; previous wording: \"OpenAlex repeat pending (RP-110 T019; HTTP 429 on 2026-12-03); trail in search-log-C19.jsonl.\"",
   "2026-12-03 RP-136 (redteam-register legacy items): answer_type coded for 49 legacy review items (b 8, c 41); superseded_by added where a later review round replaced the action; no other field changed.",
-  "2026-12-03 thin-reason re-review (review-round6-C19.json): C19-R2 argument_note adds the Liu et al. (BMM-Det, counted, narrowed) sentence after 'so a flag needs a corpus base rate.'; 'it passes with exactly two counted links, so one downgrade blocks it; Malandrino et al. is evaluated by the method's own authors ... neither tests ... against the two links.' -> 'it rests on three counted links, of which Malandrino et al. and Liu et al. are evaluated by the methods' own authors ... none tests ... against the three links.' plus the Park et al. (partial) sentence; argument_note_revision bumped; note appended; links Liu et al. and Park et al. added."
+  "2026-12-03 thin-reason re-review (review-round6-C19.json): C19-R2 argument_note adds the Liu et al. (BMM-Det, counted, narrowed) sentence after 'so a flag needs a corpus base rate.'; 'it passes with exactly two counted links, so one downgrade blocks it; Malandrino et al. is evaluated by the method's own authors ... neither tests ... against the two links.' -> 'it rests on three counted links, of which Malandrino et al. and Liu et al. are evaluated by the methods' own authors ... none tests ... against the three links.' plus the Park et al. (partial) sentence; argument_note_revision bumped; note appended; links Liu et al. and Park et al. added.",
+  "2026-12-04 RP-176 reread (audit/reread-C19.json): reasons[C19-R2] doi:10.1007/s42979-022-01220-y finding was: 'An originality report built on symbolic similarity scores flagged that Music Transformer outputs fell below the corpus originality baseline and copied increasingly distinctive training excerpts at later epochs.'; now: 'An originality report built on symbolic similarity scores flagged that Music Transformer outputs fell below the corpus originality baseline; the authors' musicological inspection of the matches found that borrowing became more verbatim and distinctive at later epochs, which the cardinality score itself does not register.'",
+  "2026-12-04 RP-176 reread (audit/reread-C19.json): reasons[C19-R2] doi:10.1007/s42979-022-01220-y music_domain was: 'absent'; now: 'true'",
+  "2026-12-04 RP-176 reread (audit/reread-C19.json): reasons[C19-R2] doi:10.1007/s10618-022-00835-2 music_domain was: 'absent'; now: 'true'",
+  "2026-12-04 RP-176 reread (audit/reread-C19.json): reasons[C19-R2] arxiv:2107.09889 limitations was: 'Accuracy is top-1 source ranking, not a flag at a threshold, and both test sets are positives only, so no false-positive rate exists (consistent with 'error rate unmeasured'); melody-change cases are model-generated (MuseMorphose VAE) alterations the authors say may not legally count as plagiarism; per-type n in Table 3 not stated; baselines tuned on 80% of MPD-Set; Sec 4.3 text swaps BMM-Det's pitch-shift and duration figures (Table 3 used); preprint, method authors evaluate; not the MidiGenesis screen.'; now: 'Accuracy is top-1 source ranking, not a flag at a threshold, and both test sets are positives only, so no false-positive rate exists (consistent with 'error rate unmeasured'); melody-change cases are model-generated (MuseMorphose VAE) alterations the authors say may not legally count as plagiarism; per-type n in Table 3 not stated; BMM-Det tuned on 80% of MPD-Set and each baseline's hyperparameter tuned on data the paper does not state; Sec 4.3 text swaps BMM-Det's pitch-shift and duration figures (Table 3 used); preprint, method authors evaluate; not the MidiGenesis screen.'",
+  "2026-12-04 RP-176 reread (audit/reread-C19.json): reasons[C19-R3] doi:10.1609/aies.v8i1.36528 locator was: 'Sec 3.1 and Table 1 (p. 28); Sec 4.3 'Audio Datasets Licensing' (p. 31)'; now: 'Sec 3.1 (p. 28) and Table 1 (p. 29); Sec 4.3 'Audio Datasets Licensing' (p. 31)'",
+  "2026-12-04 RP-176 reread (audit/reread-C19.json): reasons[C19-R3] doi:10.1609/aies.v8i1.36528 finding was: 'Two authors reviewed the documentation of 175 audio datasets; of 61 music datasets 36% were scraped and a conservative 33% were judged likely copyright-infringing. Licence tracing showed, for example, that Lakh MIDI inherits the non-commercial Echo Nest licence through the Million Song Dataset, while FMA and Jamendo carry per-item Creative Commons terms.'; now: 'Two authors reviewed the documentation of 175 audio datasets; of 61 music datasets 36% were scraped and a conservative 33% were judged likely copyright-infringing. Licence tracing showed, for example, that Lakh MIDI inherits the non-commercial Echo Nest licence through the Million Song Dataset, while FMA and Jamendo data fall under several Creative Commons and other licences, many barring commercial use or derivatives.'",
+  "2026-12-04 RP-176 reread (audit/reread-C19.json): reasons[C19-R3] doi:10.1609/aies.v8i1.36528 music_domain was: 'absent'; now: 'true'",
+  "2026-12-04 RP-176 reread (audit/reread-C19.json): reasons[C19-R4] doi:10.3389/fnins.2017.00147 music_domain was: 'absent'; now: 'true'",
+  "2026-12-04 RP-176 reread (audit/reread-C19.json): reasons[C19-R4] doi:10.31234/osf.io/wtd8n counterevidence was: 'Everyday products and ideas, not music; review by proponents of a novelty-only definition; accepted manuscript (docx) read.'; now: 'The authors note that Simonton (2017) argues novelty and value can be combined into one creativity score; they answer this conceptually and report no data against the independence of novelty and value.'",
+  "2026-12-04 RP-176 reread (audit/reread-C19.json): reasons[C19-R1] doi:10.1007/s10723-006-9055-3 music_domain was: 'absent'; now: 'false' (brief rule 5, audit silent)",
+  "2026-12-04 RP-176 reread (audit/reread-C19.json): reasons[C19-R1] doi:10.1002/cpe.3035 music_domain was: 'absent'; now: 'false' (brief rule 5, audit silent)",
+  "2026-12-04 RP-176 reread (audit/reread-C19.json): reasons[C19-R1] doi:10.1145/3358664.3358671 music_domain was: 'absent'; now: 'true' (brief rule 5, audit silent)",
+  "2026-12-04 RP-176 reread (audit/reread-C19.json): reasons[C19-R2] doi:10.1162/comj_a_00359 music_domain was: 'absent'; now: 'true' (brief rule 5, audit silent)",
+  "2026-12-04 RP-176 reread (audit/reread-C19.json): reasons[C19-R3] doi:10.1038/s42256-024-00878-8 music_domain was: 'absent'; now: 'false' (brief rule 5, audit silent)",
+  "2026-12-04 RP-176 reread (audit/reread-C19.json): reasons[C19-R3] doi:10.1145/3458723 music_domain was: 'absent'; now: 'false' (brief rule 5, audit silent)",
+  "2026-12-04 RP-176 reread (audit/reread-C19.json): reasons[C19-R4] doi:10.1007/s11023-007-9066-2 music_domain was: 'absent'; now: 'false' (brief rule 5, audit silent)",
+  "2026-12-04 RP-176 reread (audit/reread-C19.json): reasons[C19-R4] arxiv:2405.00492 music_domain was: 'absent'; now: 'false' (brief rule 5, audit silent)"
  ],
  "redteam_response": [
   {

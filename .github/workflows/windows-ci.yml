@@ -60,6 +60,19 @@ jobs:
             for (const k of ['ACTIONS_RESULTS_URL', 'ACTIONS_CACHE_URL', 'ACTIONS_RUNTIME_TOKEN']) {
               if (process.env[k]) core.exportVariable(k, process.env[k]);
             }
+      - name: Probe the cache service (fall back to a local sccache cache when it is down)
+        shell: pwsh
+        run: |
+          # SCCACHE_IGNORE_SERVER_IO_ERROR covers read/write errors during compiles, but sccache refuses to start its
+          # server when the Actions cache service fails its startup check (seen 2026-12-04: service outage page), and
+          # every compile then fails. Start the server once here; if that fails, use the runner's local disk cache.
+          sccache --start-server
+          if ($LASTEXITCODE -ne 0) {
+            Write-Host "::warning::Actions cache service unavailable for sccache; compiling with a local cache only"
+            sccache --stop-server 2>$null
+            "SCCACHE_GHA_ENABLED=false" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+          }
+          exit 0
       - name: Install Qt 6.8 (MSVC x64, cached)
         uses: jurplel/install-qt-action@v4
         with:
@@ -128,6 +141,19 @@ jobs:
             for (const k of ['ACTIONS_RESULTS_URL', 'ACTIONS_CACHE_URL', 'ACTIONS_RUNTIME_TOKEN']) {
               if (process.env[k]) core.exportVariable(k, process.env[k]);
             }
+      - name: Probe the cache service (fall back to a local sccache cache when it is down)
+        shell: pwsh
+        run: |
+          # SCCACHE_IGNORE_SERVER_IO_ERROR covers read/write errors during compiles, but sccache refuses to start its
+          # server when the Actions cache service fails its startup check (seen 2026-12-04: service outage page), and
+          # every compile then fails. Start the server once here; if that fails, use the runner's local disk cache.
+          sccache --start-server
+          if ($LASTEXITCODE -ne 0) {
+            Write-Host "::warning::Actions cache service unavailable for sccache; compiling with a local cache only"
+            sccache --stop-server 2>$null
+            "SCCACHE_GHA_ENABLED=false" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+          }
+          exit 0
       - name: Install Qt 6.8 (MSVC x64, cached)
         uses: jurplel/install-qt-action@v4
         with:
