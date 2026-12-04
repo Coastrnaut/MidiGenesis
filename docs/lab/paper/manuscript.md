@@ -234,8 +234,8 @@ rationale, not an evaluated result (Appendices C.3 and E.4).
 
 ### 3.5 Roles and tools (implemented, tested-repo, observed)
 
-There are 20 role profiles; the coordinator runs 9 of them. Each role gets at most 20 strict MCP tools that only read,
-analyse or propose, and tool changes are staged as proposals. No role gets shell, network, file or code tools.
+There are 20 role profiles; the coordinator runs 9 of them. Each role gets at most 16 MCP tools that only read,
+analyse or propose (a provider request carries at most 20 strict tools), and tool changes are staged as proposals. No role gets shell, network, file or code tools.
 
 ### 3.6 Song workspace (implemented, tested-repo, tested-X4)
 
@@ -1272,7 +1272,7 @@ mechanism.
 
 There are 20 role profiles. The coordinator's runnable list has 9 of them, so the melody, bass, rhythm, percussion,
 orchestrator, counterpoint, expression, form and genre specialists never run in the AI song flow. Each role gets a
-curated subset of at most 20 strict tools from the MCP registry. The tools only read, analyze or propose. Tool
+curated subset of at most 16 tools from the MCP registry (`kMaxRoleTools`; a provider request carries at most 20 strict tools). The tools only read, analyze or propose. Tool
 changes are staged as proposals. No role gets shell, network, file or code tools. In the baseline inventory
 (unpinned binary) the MCP server listed 70 tool contracts (65 distinct operations and 5 variants); the README states
 69. The paper build tree has no MCP server executable, so this count was not re-taken on the pinned build and the
