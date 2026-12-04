@@ -56,9 +56,9 @@ the code it guards and fails (does not compile / reports FAIL) without it.
 - [X] T019 Implement `faultInjectionProviderFactory` in `src/ai/fault_injection_provider.cpp`
 - [X] T020 Build `windows-msvc-release` (below-normal priority, `-j 8`); core-release build/tests skipped in the slot (lead override B6; the gate covers them)
 - [X] T021 Test-count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_mock_provider)"` reports Total Tests: 1; run it with `R6RX='^^(core\.r6_mock_provider)'`
-- [ ] T022 Merge main (committed at once), rebuild Release, run the full Release ctest (`-j 8`, below-normal), rerun load-related timeouts alone
-- [ ] T023 Write evidence under `.autonomy/evidence/MG-656/<UTC>/` (commands.txt with command, exit code, log sha256, revision; r6_mock_provider.log; ctest-release-full.log)
-- [ ] T024 Confirm `grep -c "\- \[ \]" specs/656-mg-656-fault-injection-decorator-over-the-scripted-mock/checklists/*.md` prints 0 for each file and send the P9 report
+- [X] T022 Merge main (committed at once), rebuild Release, run the full Release ctest (`-j 8`, below-normal), rerun load-related timeouts alone
+- [X] T023 Write evidence under `.autonomy/evidence/MG-656/<UTC>/` (commands.txt with command, exit code, log sha256, revision; r6_mock_provider.log; ctest-release-full.log)
+- [X] T024 Confirm `grep -c "\- \[ \]" specs/656-mg-656-fault-injection-decorator-over-the-scripted-mock/checklists/*.md` prints 0 for each file and send the P9 report
 
 ## Dependencies
 
