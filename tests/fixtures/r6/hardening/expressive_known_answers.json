@@ -79,7 +79,7 @@
     },
     {
       "name": "tempo_change_two_tracks",
-      "derivation": "Tempo 120 BPM, 90 BPM from tick 1920. Lead plus a piano track (pitched) and a drum track (not pitched, counted only by accent consistency). Tempo deviation over [0, 3840): segments 1920 ticks at 120 and 1920 at 90; mean 105; deviation 15 / 105. Values from derive_known_answers.py.",
+      "derivation": "Tempo 120 BPM, 90 BPM from tick 1920. Lead plus a piano track (pitched) and a drum track (not pitched, counted only by accent consistency). Tempo deviation over [0, 3840): segments 1920 ticks at 120 and 1920 at 90; BPM as stored in MIDI tempo (90 BPM = 666667 us per quarter = 89.99996 BPM), so the deviation is about 15 / 105 = 0.142857 (0.1428574 exactly from the stored tempo). Values from derive_known_answers.py.",
       "tempos": [
         [
           0,
@@ -214,7 +214,7 @@
           "raw": 0.8333333333333334
         },
         "expressive.tempo_deviation": {
-          "raw": 0.14285714285714285
+          "raw": 0.1428573877550321
         },
         "expressive.phrase_end_lengthening": {
           "raw": 1.2727272727272727

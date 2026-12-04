@@ -3,7 +3,7 @@ descriptor families for the fixtures under tests/fixtures/r6/hardening/.
 
 The expected values are computed here from the documented formulas (the registry formula strings quoted below), not
 from the C++ code, for the fixture subset used: one meter (4/4 unless stated), straight time (swing 0.5), a stepwise
-tempo map. The C++ tests core.r6_metric_expressive_known_answers and core.r6_metric_groove_known_answers compare the
+tempo map in whole microseconds per quarter note (MIDI tempo). The C++ tests core.r6_metric_expressive_known_answers and core.r6_metric_groove_known_answers compare the
 product's values with the `expect` objects written by this script (tolerance 1e-9).
 
 Usage:
@@ -21,9 +21,11 @@ DRUM_ROLES = {"drums", "percussion"}
 class Song:
     def __init__(self, case):
         self.ppq = case.get("ppq", 480)
-        self.tempos = sorted((t[0], float(t[1])) for t in case.get("tempos", [[0, 120.0]]))
-        if self.tempos[0][0] != 0:
-            self.tempos.insert(0, (0, 120.0))
+        # a tempo map stores MIDI tempo: whole microseconds per quarter note, round(60e6 / BPM); BPM = 60e6 / that
+        tempos = sorted((t[0], float(t[1])) for t in case.get("tempos", [[0, 120.0]]))
+        if tempos[0][0] != 0:
+            tempos.insert(0, (0, 120.0))
+        self.tempos = [(t, 60e6 / round(60e6 / b)) for t, b in tempos]
         meters = case.get("meters", [[0, 4, 4]])
         if len(meters) != 1 or meters[0][0] != 0:
             raise SystemExit(f"{case['name']}: the derivation supports one meter from bar 0")
