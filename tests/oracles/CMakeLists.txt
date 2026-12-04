@@ -44,3 +44,11 @@ add_test(NAME governance.r6_oracle_metric_family_parity COMMAND ${CMAKE_COMMAND}
     -P "${CMAKE_CURRENT_SOURCE_DIR}/oracles/metric_family/MetricFamilyOracle.cmake")
 set_tests_properties(governance.r6_oracle_metric_family_parity PROPERTIES TIMEOUT 900
     PASS_REGULAR_EXPRESSION "oracle metric family parity: 5/5 cases")
+
+# MG-258+ (C++ since MG-843): independent recomputation of the round-2 metric families from the product's dumped
+# fixture data. No Python: the driver runs metric_tool with execute_process and the C++ oracle compares.
+add_test(NAME oracle.metric_families COMMAND ${CMAKE_COMMAND}
+    "-DORACLE=$<TARGET_FILE:mg_oracle_metric_family>" "-DTOOL=$<TARGET_FILE:mg_core_tests>" -DPROGRAM=metric_tool
+    "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/metric_family_oracle" -DMODE=run
+    -P "${CMAKE_CURRENT_SOURCE_DIR}/oracles/metric_family/MetricFamilyOracle.cmake")
+set_tests_properties(oracle.metric_families PROPERTIES TIMEOUT 600 PASS_REGULAR_EXPRESSION "fixtures, 0 mismatches")
