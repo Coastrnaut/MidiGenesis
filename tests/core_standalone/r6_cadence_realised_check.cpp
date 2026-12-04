@@ -94,7 +94,11 @@ CompileResult run(const std::string& text, std::uint64_t seed = 1) {
     return c;
 }
 
-std::string scoreSha(const Composition& c) { return sha256Hex(midi::writeSmf(midi::compositionToSmf(c))); }
+// The kPreFeature pins are SMF export version 2 hashes (taken before chore RP-178 made version 3 the default). This
+// check guards the musical output of MG-673, not the export format, so it hashes version 2 bytes explicitly (as
+// tests/unit/test_mgl_corpus.cpp does): version 3 changes the key signature of modal songs (main-06 A mixolydian)
+// without any change to the composition. Version 3 bytes are covered by core.smf_modal_key_signature and core.smf_declared_meta.
+std::string scoreSha(const Composition& c) { return sha256Hex(midi::writeSmf(midi::compositionToSmf(c, midi::SmfExportVersion::V2))); }
 
 int pc(int p) { return ((p % 12) + 12) % 12; }
 
