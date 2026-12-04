@@ -1,9 +1,9 @@
 Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-3/build/windows-msvc
-    Start 513: test_professional_mode
-1/2 Test #513: test_professional_mode ...........   Passed   19.43 sec
-    Start 605: ux.studio2_first_song
-2/2 Test #605: ux.studio2_first_song ............   Passed    3.27 sec
+    Start  375: test_streaming_claude
+1/2 Test  #375: test_streaming_claude ............   Passed    1.10 sec
+    Start 1125: core.project_large_import
+2/2 Test #1125: core.project_large_import ........   Passed    9.68 sec
 
 100% tests passed out of 2
 
-Total Test time (real) =  22.92 sec
+Total Test time (real) =  10.92 sec
