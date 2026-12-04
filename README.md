@@ -137,7 +137,7 @@ generated MGL pages, sample hashes, links, and the rule that no removed model is
 
 Contributions are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md): build and test, the repository checks,
 how a feature is made and where the documentation lives. Please discuss significant changes first and include tests
-and dependency/license provenance. Security reports: [SECURITY.md](SECURITY.md). If you change the ledger, regenerate the evidence table
+and dependency/license provenance. If you change the ledger, regenerate the evidence table
 with `python scripts/feature_evidence.py`. If you change documented commands or counts, run the documentation
 checker (`ctest --preset windows-msvc-release -R "^docs\."`).
 

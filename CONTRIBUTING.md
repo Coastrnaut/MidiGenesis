@@ -93,5 +93,4 @@ principles are in [.specify/memory/constitution.md](.specify/memory/constitution
 
 ## 6. Reporting problems
 
-Open an issue with the steps, the expected and the actual result, and the version (`midigenesis --version`). For a
-security problem, see [SECURITY.md](SECURITY.md) instead of opening a public issue.
+Open an issue with the steps, the expected and the actual result, and the version (`midigenesis --version`).
