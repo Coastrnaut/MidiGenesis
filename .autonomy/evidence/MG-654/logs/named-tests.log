@@ -1,0 +1,13 @@
+﻿Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-8/build/windows-msvc
+    Start 634: governance.architecture
+    Start 843: mcp.r6_promote_merge
+    Start 753: governance.r6_test_lists_per_area
+1/4 Test #843: mcp.r6_promote_merge ................   Passed    0.11 sec
+2/4 Test #753: governance.r6_test_lists_per_area ...   Passed    0.70 sec
+3/4 Test #634: governance.architecture .............   Passed   10.56 sec
+    Start 844: cli.r6_ws_promote_merge
+4/4 Test #844: cli.r6_ws_promote_merge .............   Passed    1.33 sec
+
+100% tests passed out of 4
+
+Total Test time (real) =  12.04 sec
