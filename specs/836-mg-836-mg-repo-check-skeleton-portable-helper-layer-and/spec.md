@@ -50,8 +50,9 @@ planted negative case.
 **Acceptance Scenarios**:
 
 1. **Given** the Release preset is configured, **When** the Release build runs, **Then** `mg_repo_check` is built and
-   the core preset's configure, build and filtered test list are unaffected (the new tests are all `governance.*` or
-   `docs.*`, which the core test presets exclude).
+   the core preset still configures and builds (it compiles the Qt-free `mg_repo_check` too, nothing else changes)
+   and its filtered test list is unchanged (the new tests are all `governance.*` or `docs.*`, which the core test
+   presets exclude).
 2. **Given** the current tree, **When** `governance.active_scope`, `governance.edit_paths` and `docs.artwork` run,
    **Then** each passes with the same exit code and the same defect lines as the Python check it replaces, recorded in
    the parity record.
@@ -133,8 +134,8 @@ record whose test is no longer registered.
   on the same files a filesystem walk finds.
 - An unreadable file: the check exits 2 with a message naming the file (never a silent pass).
 - An unknown subcommand or a missing argument: exit 2 with the list of subcommands.
-- Non-ASCII text and CRLF line endings: lines are counted as the Python checks counted them (line feed separated,
-  a trailing carriage return ignored).
+- Non-ASCII text and CRLF line endings: lines are counted exactly as the Python checks counted them (Python
+  `str.splitlines()` boundaries: LF, CR, CRLF and the other Unicode line separators), so defect line numbers match.
 
 ## Requirements *(mandatory)*
 
@@ -144,7 +145,8 @@ record whose test is no longer registered.
   the normal CMake presets and never installed, that hosts repository checks as subcommands
   (`mg_repo_check <subcommand> [--root DIR] [--files FILE] [--self-test]`).
 - **FR-002**: The program MUST use only the C++20 standard library and the Qt-free core JSON reader; it MUST NOT use
-  Windows-only headers or calls, start other programs, or open network connections. Running programs (for example
+  Windows-only headers or calls (`windows.h`, COM, .NET, Win32), start other programs, open network connections, or
+  read or write credentials; its CMake MUST NOT call `cmd` or `powershell`. Running programs (for example
   `git ls-files`), timeouts, logs and hashes are done by CMake and CTest.
 - **FR-003**: A shared helper layer MUST provide repository-root discovery (walk up to the folder holding
   `CMakePresets.json`), the repository file list (from a list file the CTest driver writes with
@@ -167,7 +169,8 @@ record whose test is no longer registered.
   `governance.active_scope_negative`, `governance.edit_paths`, `governance.edit_paths_negative`, `docs.artwork`) and
   its pass expression; the negative tests run the check's planted cases (`<subcommand> --self-test`).
 - **FR-009**: Checks MUST be registered through one CMake function,
-  `mg_add_repo_check(NAME <ctest name> CHECK <subcommand> [ARGS ...] [WILL_FAIL] [FIXTURE <dir>])`; each check is one
+  `mg_add_repo_check(NAME <ctest name> CHECK <subcommand> [ARGS ...] [WILL_FAIL] [FIXTURE <dir>]
+  [PASS_REGULAR_EXPRESSION <rx>])` (the last option keeps a ported test's pass expression); each check is one
   source file that registers its subcommand itself, and each batch adds its own CTest list file and parity record, so
   parallel batches edit no shared list.
 - **FR-010**: Before a Python file is deleted, its replacement MUST be run beside it on the current tree and on every
@@ -194,7 +197,10 @@ record whose test is no longer registered.
 |---|---|
 | 0 | check passed (no defects) |
 | 1 | defects found (one line each) |
-| 2 | usage error, unknown subcommand, unreadable input or malformed JSON |
+| 2 | usage error, unknown subcommand, duplicate subcommand registration, unreadable input or malformed JSON |
+
+Through CTest, the registered driver reports any non-zero exit of the program as a failed test (exit 1); a test with
+a pass expression passes only when its success line is printed.
 
 ### Key Entities
 
