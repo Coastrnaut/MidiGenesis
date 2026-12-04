@@ -1,0 +1,2 @@
+<!-- provenance: main-18, written for MidiGenesis by a Claude Code agent session (model claude-opus-5-5) on 2026-12-04 for MG-659 (R6-004); prose composed for this project, not derived from any song, no artist imitation. The brief text is every line after this one. -->
+House arrangement in D minor at 122 BPM, 4/4, 48 bars total. Order of parts: an 8-bar intro of kick and hats, a groove passage of 16 bars with bass and chords, an 8-bar break where the kick drops out, and the groove again for 16 bars with the full lead on top.

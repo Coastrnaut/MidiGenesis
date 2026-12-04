@@ -1,0 +1,2 @@
+<!-- provenance: main-13, written for MidiGenesis by a Claude Code agent session (model claude-opus-5-5) on 2026-12-04 for MG-659 (R6-004); prose composed for this project, not derived from any song, no artist imitation. The brief text is every line after this one. -->
+Something slow and spacious for an ambient set: three beats to the bar at 83 BPM, centred on E-flat major. Long pad chords, very little percussion, and a sparse melody that leaves silence between its notes.

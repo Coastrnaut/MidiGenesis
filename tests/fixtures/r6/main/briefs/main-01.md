@@ -1,0 +1,2 @@
+<!-- provenance: main-01, written for MidiGenesis by a Claude Code agent session (model claude-opus-5-5) on 2026-12-04 for MG-659 (R6-004); prose composed for this project, not derived from any song, no artist imitation. The brief text is every line after this one. -->
+I need a bright, radio-friendly pop song for a summer playlist. Keep it at 124 BPM in 4/4, in C major, with a hook that a listener could hum after one pass. Clean drums, a bouncy bass and a lead that sits on top without crowding the chords.

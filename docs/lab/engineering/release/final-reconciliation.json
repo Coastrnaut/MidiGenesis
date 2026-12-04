@@ -1,7 +1,7 @@
 {
   "schema": "midigenesis.final_reconciliation",
   "version": 1,
-  "revision": "7afb8a8c12c96407bb43f9e20aff18f11d30b66e",
+  "revision": "250eb8fdf9b2e972fab39f82343cbc919faa35c5",
   "result": "incomplete",
   "plan_count": 827,
   "ledger_count": 827,
@@ -11,12 +11,12 @@
     "round3": 280,
     "round4": 30,
     "round5": 32,
-    "round6": 8
+    "round6": 12
   },
   "states": {
     "blocked": 2,
-    "pass": 649,
-    "pending": 176
+    "pass": 651,
+    "pending": 174
   },
   "not_passed": [
     {
@@ -35,7 +35,7 @@
       "id": "MG-648",
       "name": "Package export fidelity report",
       "state": "pending",
-      "spec_dir": false
+      "spec_dir": true
     },
     {
       "id": "MG-651",
@@ -44,22 +44,10 @@
       "spec_dir": false
     },
     {
-      "id": "MG-653",
-      "name": "Parameter integrity: density, energy and integer checks",
-      "state": "pending",
-      "spec_dir": false
-    },
-    {
       "id": "MG-654",
       "name": "CLI and MCP promote and merge",
       "state": "pending",
-      "spec_dir": false
-    },
-    {
-      "id": "MG-655",
-      "name": "Note-level section locks and declared scope",
-      "state": "pending",
-      "spec_dir": false
+      "spec_dir": true
     },
     {
       "id": "MG-657",
@@ -1089,9 +1077,9 @@
     }
   ],
   "evidence": {
-    "passed": 649,
-    "checks_verified": 4594,
-    "logs_verified": 454,
+    "passed": 651,
+    "checks_verified": 4606,
+    "logs_verified": 460,
     "real_passes": 16,
     "round1_outside_history": 130,
     "round1_revisions_outside_history": 15
@@ -1520,19 +1508,17 @@
     "note": "none: the ledger declares the Round 3 extension (ledger round6: 643 + 184)"
   },
   "history": {
-    "revision": "7afb8a8c12c96407bb43f9e20aff18f11d30b66e",
-    "commits": 2189,
+    "revision": "250eb8fdf9b2e972fab39f82343cbc919faa35c5",
+    "commits": 2268,
     "attribution_findings": 0,
     "wording_findings": 0
   },
   "errors": [],
   "next_actions": [
     "Lead: release readiness verdict is no-go (areas: workspace go, provider go, performance no-go, accessibility go, faults go, journeys go, docs go, ci no-go, licensing hold, round4 go, round5 go); see docs/lab/engineering/release/release-readiness.md. Release stays on HOLD.",
-    "Lead: land, gate and record MG-648 (Package export fidelity report); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-648 (Package export fidelity report); ledger state is pending.",
     "Lead: land, gate and record MG-651 (Stable goldens: structural MCP oracle, one update path, pin classes); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
-    "Lead: land, gate and record MG-653 (Parameter integrity: density, energy and integer checks); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
-    "Lead: land, gate and record MG-654 (CLI and MCP promote and merge); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
-    "Lead: land, gate and record MG-655 (Note-level section locks and declared scope); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-654 (CLI and MCP promote and merge); ledger state is pending.",
     "Lead: land, gate and record MG-657 (Pinned model id in audit and run records); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-658 (Test hardening: Round 5 requirements without a direct test); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-659 (Frozen brief and fixture sets); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
@@ -1807,11 +1793,11 @@
       "ids": "MG-644..MG-827",
       "plan": "docs/lab/engineering/autocreator.md",
       "states": {
-        "pass": 8,
-        "pending": 176
+        "pass": 10,
+        "pending": 174
       },
-      "passed": 8,
-      "source_revisions": 3
+      "passed": 10,
+      "source_revisions": 4
     }
   ],
   "evidence_index": {
