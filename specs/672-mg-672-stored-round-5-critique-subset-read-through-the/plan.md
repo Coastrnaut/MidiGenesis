@@ -139,6 +139,8 @@ evidence directory: every evidence path it opens is a `file` value of a loader r
 - Selection is by a stage-key table; a future critique source must be added to the table (and to the census) by
   a new MG id, never by editing this frozen manifest in place.
 - n = 6 from one campaign and two models: descriptive only (E48 treats it so).
+- /speckit-analyze (round 1) LOW findings kept: U1 the stage-key table above; E2 the zero-item edge case has no
+  dedicated self-test (the validator does not treat n = 0 as an error; the real data has n = 6).
 
 ## Complexity Tracking
 
