@@ -127,9 +127,11 @@ with a reason.
 - `smf_import_key_changes_check.cpp` -> `core.r6_smf_import_key_changes`: hand-built SMF bytes: C major at 0 + D
   major at bar 5; Eb minor on track 2 only; G vs A major at tick 0 on tracks 0/2; off-bar key; no key; bad sf; and a
   D major song with an E dorian key change at bar 9 exported V3 and imported.
-- `mcp_export_report_check.cpp` -> `unit.r6_mcp_export_report`: export.midi and song.export on the compiled overlap
-  fixture and on the hand-made RP-178 overlap score (notes 60 at 0-480 and 240-720, D dorian); `export_report` equals
-  `midiExportReportJson` of the core; a clean C-major score returns empty lines; outputs conform to the declared schema.
+- `mcp_export_report_check.cpp` -> `unit.r6_mcp_export_report`: export.midi on the overlap fixture plan and the clean
+  plan as MGL projects of the session root (MCP workspace sessions list `.mgl` files only), song.export on the compiled
+  overlap fixture, the hand-made RP-178 overlap score (notes 60 at 0-480 and 240-720, D dorian) and a clean C-major
+  score; `export_report` equals `midiExportReportJson` of the core; the clean cases return empty lines; outputs conform
+  to the declared schema.
 - `tests/cmake/r6_export_report_every_path.cmake` -> `cli.r6_export_report_every_path`: the overlap fixture plan
   `tests/fixtures/r6/midi_fidelity/overlap_lydian.mgl` (A lydian, PAD pad_evolving_sparse, seed 1: exactly one
   same-pitch rewrite and one key approximation) through mgl compile (--project), midi-export of that project, ws import
