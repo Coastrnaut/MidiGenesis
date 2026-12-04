@@ -67,6 +67,10 @@ struct BudgetLimits {
     int requestsPerMinute = 0;         // local pace; 0 = off
 };
 Result<bool> validateLimits(const BudgetLimits& l);  // budget.invalid_limits
+// MG-833: the stricter of two limit sets, per dimension: 0 means unlimited, so the stricter of 0 and n is n; otherwise
+// the smaller value. Retry and pace fields (maxRateLimitRetries, maxRetryWaitMs, requestsPerMinute) take the stricter
+// value the same way (retries: the smaller count; pace: 0 = off, else the smaller rate).
+BudgetLimits stricterLimits(const BudgetLimits& a, const BudgetLimits& b);
 
 enum class BudgetDimension { Requests, InputTokens, OutputTokens, TotalTokens, Cost, Duration, Pace };
 std::string budgetDimensionName(BudgetDimension d);  // requests | input_tokens | output_tokens | total_tokens | cost | duration | pace

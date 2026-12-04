@@ -1,0 +1,14 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-1/build/windows-msvc
+    Start 64: core.r6_role_request_journalled
+1/1 Test #64: core.r6_role_request_journalled ...***Failed  Required regular expression not found. Regex=[r6_role_request_journalled_check: OK
+]  0.11 sec
+r6_role_request_journalled_check: FAIL probe.seenRole == "lead_composer" (line 130)
+
+
+0% tests passed, 1 tests failed out of 1
+
+Total Test time (real) =   0.89 sec
+
+The following tests FAILED:
+	 64 - core.r6_role_request_journalled (Failed)
+Errors while running CTest
