@@ -17,6 +17,14 @@ MidiGenesis selects among candidate songs or parts by ranking them over several 
 
 This feature adds, for every selection, a conflict diagnostic (pairwise rank agreement between objectives over the pool, front size, missingness), two further selectable rankers (Chebyshev scalarisation and a weight sweep), and one documented unknown policy that every ranker applies. It is a library capability of the Qt-free core; exposing it as a studio command is a later feature (R6-011, `studio lab rank`). The research question it serves is experiment E11; the default ranker stays unchanged until E11 reports.
 
+## Clarifications
+
+### Session 2026-12-04
+
+- Q: Which unknown policy? → A: Exclude from the objective and count, never impute zero; ranking reports n per objective.
+- Q: Default ranker? → A: Unchanged until E11 reports.
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound connections, 0 USD.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Selection reports whether its objectives conflict (Priority: P1)
@@ -95,9 +103,9 @@ An experiment runner chooses the ranker by name: `pareto` (the existing default 
 - **FR-008**: The `chebyshev` ranker MUST score each candidate as the maximum over objectives with positive weight and a resolved value of (normalised weight x (1 - value)), where weights are normalised to sum 1 over objectives with positive weight; lower is better; ties break by more resolved objectives first, then id ascending; a candidate with no resolved weighted objective has no score and is ordered last. All weights 0 is refused with `ranking.bad_options`.
 - **FR-009**: The `sweep` ranker MUST evaluate the Chebyshev ranking for every weight vector on the evenly spaced simplex grid with the given number of steps (default 4; vectors whose components are multiples of 1/steps and sum to 1), and order candidates by number of vectors where they rank first (descending), then mean rank (ascending), then id. Steps of 0 or more than 10000 vectors is refused with `ranking.bad_options`. The report states the number of vectors.
 - **FR-010**: The `composite` ranker MUST order by the weighted mean of resolved values (descending; no score last; then id), the same score the Pareto ranker already uses inside a front.
-- **FR-011**: The default behaviour MUST be unchanged: with no ranker named and the default policy, the order, fronts, crowding, preference score and archive equal the pre-feature output for the same input.
+- **FR-011**: The default behaviour MUST be unchanged (the default ranker stays `pareto` until E11 reports): with no ranker named and the default policy, the order, fronts, crowding, preference score and archive equal the pre-feature output for the same input.
 - **FR-012**: The report MUST be deterministic: the same input and options produce byte-identical output.
-- **FR-013**: All of this MUST live in the Qt-free core, use no network, no provider and no file input, and add no CLI, MCP or Qt change in this feature.
+- **FR-013**: All of this MUST live in the Qt-free core, make zero outbound connections, contact no provider (0 USD), read no file input, and add no CLI, MCP or Qt change in this feature.
 
 ### Key Entities
 
