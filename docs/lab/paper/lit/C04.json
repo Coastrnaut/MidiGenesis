@@ -6,7 +6,7 @@
   {
    "id": "C04-R1",
    "text": "Because roles partition musical subproblems.",
-   "revised_text": "Because role prompts can partition a task into subproblems that one undifferentiated prompt covers less completely (text and code, and ComposerX in symbolic music; none budget-matched; SPP only for GPT-4); the same partition executed by one agent matched separate agents at lower cost (OneFlow), and splitting the work across agents at the same workload lowered success (CooperBench).",
+   "revised_text": "Because role prompts can partition a task into subproblems, an organisational device; no accuracy benefit is claimed. The supporting studies are unmatched (text and code, and ComposerX in symbolic music; SPP only for GPT-4). At a matched call budget, removing role instructions did not lower first-pass accuracy, and a reviewer role that withheld submission cut the feedback the team received (Yang et al. 2026, preprint). Against sampled or budget-matched baselines, the mean multi-agent difference in nine audited studies, mostly debate and mixture-of-agents, was -0.042 (PACE, preprint). The same partition executed by one agent matched separate agents at lower cost (OneFlow), and splitting the work across agents at the same workload lowered success (CooperBench). Three linked studies (AI Chains, AI Song Contest, Cococo) are human-in-the-loop: they show that people find decomposed, steerable steps more controllable, not that LLM role prompts help.",
    "status": "narrowed",
    "links": [
     {
@@ -537,10 +537,64 @@
      "status": "merged from red team RP-141, verified",
      "bearing": "Agents specialized by subproblem (quality dimension) did not beat one agent even at roughly 10-30x the tokens.",
      "lead_fix": "LLM-judge limitation per review-round4-C04"
+    },
+    {
+     "work_key": "openalex:W7225258514",
+     "title": "Beyond Division of Labor: How Roles Shape Feedback and Recovery in Multi-Agent Systems",
+     "authors": "Chih-Hsuan Yang; Xinyang Li; Rajeev Thakur; Feng Yan",
+     "year": 2026,
+     "venue": "arXiv preprint",
+     "doi": "",
+     "arxiv": "2611.03931",
+     "openalex": "W7225258514",
+     "url": "https://arxiv.org/abs/2611.03931",
+     "version": "arXiv v1 preprint",
+     "access": "full_text",
+     "locator": "Abstract; Sec 5.1 (first-pass accuracy); Sec 5.2 (recovery); Sec 5.3 (forced submission, 400 Omni-MATH problems)",
+     "finding": "Holding agents, topology, call budget and a ground-truth evaluator constant (three open-weight models, Omni-MATH and SciBench), removing Planner/Executor/Reviewer role instructions removed specialization without lowering first-pass accuracy (gemma-4 +0.0000, Llama-3.3 flat, gpt-oss higher without roles, +0.0503). A role-structured Reviewer withheld approval, so the team submitted less and received fewer evaluator verdicts; the role-free team recovered more often in all five settings (exploratory). At equal verdict counts the difference was +0.009 (-0.014 to +0.033); forcing submission raised recovery from 0.198 to 0.613.",
+     "entailment": "contrary (direct): at a matched call budget role prompts gave no first-pass accuracy gain, and a gating reviewer role reduced recovery through fewer feedback opportunities.",
+     "bearing": "R1 can claim role partitioning only as an organisational device, not an accuracy gain; a role that gates submission can cut the feedback a team receives.",
+     "limitations": "Math benchmarks, open-weight models, the same model plays every role; the recovery comparison and the intervention are exploratory; preprint; not music.",
+     "directness": "direct",
+     "music_domain": false,
+     "cache_sha256": "1253d9d6846d8610ea3e7f961e7d7dc23eec5baba0d9b38beef4b475151ae2e6",
+     "cache_file": "out/rp179/verify/agents/2611.03931.pdf",
+     "source_url": "https://arxiv.org/pdf/2611.03931",
+     "revision": 4,
+     "merged_from": "peer-review RP-179 (agents referee)",
+     "review_status": "reviewed (review-round15-agents: identity ok, locator yes, finding accurate, contradicts)",
+     "redteam_note": "RP-179 agents-03"
+    },
+    {
+     "work_key": "openalex:W7233915691",
+     "title": "PACE: More Agents, More Samples, or More Thinking? Untangling Coordination, Ensembling, and Test-Time Compute in Multi-Agent LLMs",
+     "authors": "Seyed Mahmoud Sajjadi Mohammadabadi",
+     "year": 2026,
+     "venue": "arXiv preprint",
+     "doi": "",
+     "arxiv": "2611.17610",
+     "openalex": "W7233915691",
+     "url": "https://arxiv.org/abs/2611.17610",
+     "version": "arXiv v2 preprint",
+     "access": "full_text",
+     "locator": "Abstract; Sec 4 (audit of nine studies, summary table); Sec 5.2 (controlled MMLU-Pro test); Conclusion",
+     "finding": "Audit of nine published multi-agent studies: against sampled or budget-matched baselines the mean multi-agent difference is -0.042 (Category B/C pool; prediction interval -0.515 to +0.125), and 53 of 123 contrasts that beat a greedy pass become nonpositive against a sampled baseline. In a controlled open-weight test, debate and mixture-of-agents did not clear the equal-token self-consistency frontier on MMLU-Pro.",
+     "entailment": "context (support-side candidate, verifier verdict partial): supports R1's concession that budget-matched multi-agent comparisons show parity or loss; it does not test role partitioning.",
+     "bearing": "Supports the concession clauses (parity or loss once baselines are sampled or budget-matched), not a partition benefit; the pool is mostly debate, mixture-of-agents and scaling studies.",
+     "limitations": "Single-author bounded synthesis of nine studies, not a systematic review (its own Limitations); wide prediction interval; preprint; not music.",
+     "directness": "indirect",
+     "music_domain": false,
+     "cache_sha256": "125412933600a4e83eae262aaccebed9e07328e677545315481b7dd263ab6982",
+     "cache_file": "out/rp179/verify/agents/2611.17610.pdf",
+     "source_url": "https://arxiv.org/pdf/2611.17610",
+     "revision": 4,
+     "merged_from": "peer-review RP-179 (agents referee)",
+     "review_status": "reviewed (review-round15-agents: identity ok, locator yes, finding accurate, partial; not counted)",
+     "redteam_note": "RP-179 agents-03"
     }
    ],
    "note": "Original reason assumes partitioning helps; literature supports that roles change and often improve outputs but almost never under matched budgets, so narrowed.",
-   "argument_note": "ComposerX (music; listeners preferred it over four single-agent prompting baselines in 57-77% of pairs), the ChatDev role ablation, Self-collaboration and SPP (task-specific personas in one GPT-4 call beat a plain prompt; GPT-4 only) support role prompts as a way to partition a task, and AI Chains, the AI Song Contest and Cococo show by analogy that people find modular, human-steered parts more controllable. None tests separate agents at a matched budget, and the music comparisons are mixed: a single GPT-4o scored 0.12-0.20 points above ComposerX on the AudioBox-Aesthetics predictor over 20 prompts with no variance reported, and below CoComposer on production complexity (CoComposer). Conceded: most budget- or workload-matched comparisons found parity or loss for separate agents, namely Tran and Kiela, OneFlow (one agent running the same workflow about as accurate at lower estimated cost), single-agent code review (comparable on LLM-judge scores at roughly 10-30x fewer tokens), CooperBench (about 30% lower at the same workload) and, for debate, Zhang et al., while the exceptions are conditional: Kim et al. (mean -0.3%, 95% CI -58.7% to +77.2%) found gains only on decomposable tasks (Finance +80.8%) and losses on planning (PlanCraft -39% to -70%), and AECP put a team with harness-checked commitments 10.6% ahead at 46% more tokens. The evidence therefore supports role prompts as a partition that one agent can follow, and the baseline MidiGenesis must beat is a single agent following the same partition.",
+   "argument_note": "ComposerX (music; listeners preferred it over four single-agent prompting baselines in 57-77% of pairs), the ChatDev role ablation, Self-collaboration and SPP (task-specific personas in one GPT-4 call beat a plain prompt; GPT-4 only) support role prompts as a way to partition a task. AI Chains, the AI Song Contest and Cococo are human-in-the-loop studies: a person steers each decomposed step, so they show that people find decomposed, steerable steps more controllable, not that LLM role prompts help agents. None tests separate agents at a matched budget, and the music comparisons are mixed: a single GPT-4o scored 0.12-0.20 points above ComposerX on the AudioBox-Aesthetics predictor over 20 prompts with no variance reported, and below CoComposer on production complexity (CoComposer). Conceded: most budget- or workload-matched comparisons found parity or loss for separate agents, namely Tran and Kiela, OneFlow (one agent running the same workflow about as accurate at lower estimated cost), single-agent code review (comparable on LLM-judge scores at roughly 10-30x fewer tokens), CooperBench (about 30% lower at the same workload) and, for debate, Zhang et al., while the exceptions are conditional: Kim et al. (mean -0.3%, 95% CI -58.7% to +77.2%) found gains only on decomposable tasks (Finance +80.8%) and losses on planning (PlanCraft -39% to -70%), and AECP put a team with harness-checked commitments 10.6% ahead at 46% more tokens. The evidence therefore supports role prompts as a partition that one agent can follow, and the baseline MidiGenesis must beat is a single agent following the same partition. Two newer preprints separate what roles do (RP-179 agents-03). With agents, topology, call budget and a ground-truth evaluator held fixed, removing Planner/Executor/Reviewer instructions did not lower first-pass accuracy, and a Reviewer that withheld approval left the team fewer evaluator verdicts; the role-free team recovered more often in all five settings (exploratory; at equal verdict counts +0.009, -0.014 to +0.033), and forcing submission raised recovery from 0.198 to 0.613 on 400 Omni-MATH problems (Yang et al. 2026, contrary). PACE (single-author preprint, partial) found a mean multi-agent difference of -0.042 against sampled or budget-matched baselines (prediction interval -0.515 to +0.125), and 53 of 123 wins over a greedy pass turned nonpositive; its pool is mostly debate, mixture-of-agents and scaling studies rather than role partitions. R1 therefore claims partitioning only as an organisational device. A role that gates submission carries the gatekeeping risk Yang et al. measured; which of MidiGenesis's nine role profiles gate proposals was not checked.",
    "removed_links": [
     {
      "work_key": "arxiv:2308.10848",
@@ -751,6 +805,18 @@
        "arxiv:2604.02460"
       ],
       "round4_completion": "Round 4 (review-round4-C04, lead decision 1): claim restructured with the surviving mechanisms as head and the concession as qualifier, so each reason passes the 'because' test; 'on average' replaced by Kim et al.'s CI and task dependence (Finance +80.8%, PlanCraft -39% to -70%) and AECP as the named exception."
+     },
+     {
+      "finding": "RP-179 agents-03 (agents referee): C04-R1 keeps a partition benefit from unmatched studies, while at matched call budgets role prompts did not raise first-pass accuracy and budget-matched multi-agent gains vanish (PACE mean -0.042).",
+      "response": "Narrowed: revised_text now claims partitioning only as an organisational device with no accuracy benefit, and states Yang et al. (contrary, verified) and PACE (partial, context) with the verifier's numbers; argument_note adds the gatekeeping risk; both added as contrary entries.",
+      "action": "revised_text, argument_note, contrary",
+      "answer_type": "b"
+     },
+     {
+      "finding": "RP-179 hci-06 (hci referee): Three of C04-R1's counted links (AI Chains, AI Song Contest, Cococo) are human-in-the-loop studies and show user controllability, not that LLM role prompts partition a task better.",
+      "response": "Narrowed: revised_text and argument_note now say these three show that people find decomposed, steerable steps more controllable, not that LLM roles help. The links stay as recorded (the lead decision changes wording only).",
+      "action": "revised_text, argument_note",
+      "answer_type": "b"
      }
     ]
    },
@@ -1988,6 +2054,33 @@
      "bearing": "Verifier roles inside multi-agent systems fail often, so an LLM critic role is not a reliable check by itself; a better-specified verification step did help, which supports checks that are added and grounded.",
      "also_in": "C04-R2.contrary (inter-agent misalignment)",
      "lead_fix": "\"including\" wording and ChatDev +15.6% verification result per review-round4-C04; same Fig. 1 figure set as C04-R2"
+    },
+    {
+     "work_key": "doi:10.48550/arxiv.2402.01817",
+     "title": "Position: LLMs Can't Plan, But Can Help Planning in LLM-Modulo Frameworks",
+     "authors": "Subbarao Kambhampati; Karthik Valmeekam; Lin Guan; Mudit Verma; Kaya Stechly; Siddhant Bhambri; Lucas Saldyt; Anil Murthy",
+     "year": 2024,
+     "venue": "ICML 2024 (position track; Proceedings of the 41st ICML, PMLR 235)",
+     "doi": "10.48550/arXiv.2402.01817",
+     "arxiv": "2402.01817",
+     "openalex": "W4391631244",
+     "url": "https://arxiv.org/abs/2402.01817",
+     "version": "position paper (arXiv v3)",
+     "access": "full_text",
+     "locator": "Abstract; Sec 1 (p. 1-2) incl. footnote 2",
+     "finding": "Position paper with no new measurement: argues autoregressive LLMs cannot plan or self-verify on their own and proposes LLM-Modulo frameworks where candidates pass external model-based verifiers in a bi-directional loop. Sec 1 criticises using LLMs only as translators into symbolic form for external solvers.",
+     "entailment": "context (support-side candidate, verifier verdict partial): argues for the external sound verifiers R3 relies on, but measures nothing.",
+     "bearing": "A position for external critics, not evidence; it also sets itself against one-way translator-plus-solver pipelines.",
+     "limitations": "Position paper, no data; planning domains; not music.",
+     "directness": "indirect",
+     "music_domain": false,
+     "cache_sha256": "8f79507f1fb1f1d6b4e086be2c2401df6775f091ae158efdc291116cfe6b720c",
+     "cache_file": "out/rp179/verify/agents/2402.01817.pdf",
+     "source_url": "https://arxiv.org/pdf/2402.01817",
+     "revision": 4,
+     "merged_from": "peer-review RP-179 (agents referee)",
+     "review_status": "reviewed (review-round15-agents: identity ok, locator yes, finding accurate, partial; not counted)",
+     "redteam_note": "RP-179 agents-01"
     }
    ],
    "note": "Narrowed to critics with independent information or capability; identical-model critics are weakly supported. Revision 2: ChatDev reviewer link removed (anecdotal, not independent); Stechly et al. added (sound external verifier vs self-critique).",
@@ -2982,7 +3075,11 @@
   "2026-12-04 RP-176 reread (audit/reread-C04.json): reasons[C04-R3] arxiv:2402.08115 music_domain was: '(missing)'; now: 'false' (RP-176 rule: explicit boolean; work does not study music)",
   "2026-12-04 RP-176 reread (audit/reread-C04.json): reasons[C04-R4] arxiv:2610.07261 music_domain was: '(missing)'; now: 'false' (RP-176 rule: explicit boolean; work does not study music)",
   "2026-12-04 RP-176 reread (audit/reread-C04.json): reasons[C04-R4] doi:10.1109/tse.2013.28 music_domain was: '(missing)'; now: 'false' (RP-176 rule: explicit boolean; work does not study music)",
-  "2026-12-04 RP-176 reread manuscript fix (audit/reread-C04.json, merged list): manuscript lines 123 and 1078 (same sentence, both replaced) (arxiv:2601.13295, C04-R4) was: 'At matched budgets or workloads, separate specialised agents gained only conditionally, with parity or loss in most comparisons (Khatua et al. 2026).'; now: 'At the same workload, two coding agents that split the work between them succeeded less often than one agent doing all of it, for every model tested (Khatua et al. 2026).'"
+  "2026-12-04 RP-176 reread manuscript fix (audit/reread-C04.json, merged list): manuscript lines 123 and 1078 (same sentence, both replaced) (arxiv:2601.13295, C04-R4) was: 'At matched budgets or workloads, separate specialised agents gained only conditionally, with parity or loss in most comparisons (Khatua et al. 2026).'; now: 'At the same workload, two coding agents that split the work between them succeeded less often than one agent doing all of it, for every model tested (Khatua et al. 2026).'",
+  "2026-12-04 RP-179 agents-03: reasons[C04-R1].revised_text was: 'Because role prompts can partition a task into subproblems that one undifferentiated prompt covers less completely (text and code, and ComposerX in symbolic music; none budget-matched; SPP only for GPT-4); the same partition executed by one agent matched separate agents at lower cost (OneFlow), and splitting the work across agents at the same workload lowered success (CooperBench).'; now: 'Because role prompts can partition a task into subproblems, an organisational device; no accuracy benefit is claimed. The supporting studies are unmatched (text and code, and ComposerX in symbolic music; SPP only for GPT-4). At a matched call budget, removing role instructions did not lower first-pass accuracy, and a reviewer role that withheld submission cut the feedback the team received (Yang et al. 2026, preprint). Against sampled or budget-matched baselines, the mean multi-agent difference in nine audited studies, mostly debate and mixture-of-agents, was -0.042 (PACE, preprint). The same partition executed by one agent matched separate agents at lower cost (OneFlow), and splitting the work across agents at the same workload lowered success (CooperBench).'",
+  "2026-12-04 RP-179 hci-06: reasons[C04-R1].revised_text was: 'Because role prompts can partition a task into subproblems, an organisational device; no accuracy benefit is claimed. The supporting studies are unmatched (text and code, and ComposerX in symbolic music; SPP only for GPT-4). At a matched call budget, removing role instructions did not lower first-pass accuracy, and a reviewer role that withheld submission cut the feedback the team received (Yang et al. 2026, preprint). Against sampled or budget-matched baselines, the mean multi-agent difference in nine audited studies, mostly debate and mixture-of-agents, was -0.042 (PACE, preprint). The same partition executed by one agent matched separate agents at lower cost (OneFlow), and splitting the work across agents at the same workload lowered success (CooperBench).'; now: 'Because role prompts can partition a task into subproblems, an organisational device; no accuracy benefit is claimed. The supporting studies are unmatched (text and code, and ComposerX in symbolic music; SPP only for GPT-4). At a matched call budget, removing role instructions did not lower first-pass accuracy, and a reviewer role that withheld submission cut the feedback the team received (Yang et al. 2026, preprint). Against sampled or budget-matched baselines, the mean multi-agent difference in nine audited studies, mostly debate and mixture-of-agents, was -0.042 (PACE, preprint). The same partition executed by one agent matched separate agents at lower cost (OneFlow), and splitting the work across agents at the same workload lowered success (CooperBench). Three linked studies (AI Chains, AI Song Contest, Cococo) are human-in-the-loop: they show that people find decomposed, steerable steps more controllable, not that LLM role prompts help.'",
+  "2026-12-04 RP-179 hci-06: reasons[C04-R1].argument_note was: 'ComposerX (music; listeners preferred it over four single-agent prompting baselines in 57-77% of pairs), the ChatDev role ablation, Self-collaboration and SPP (task-specific personas in one GPT-4 call beat a plain prompt; GPT-4 only) support role prompts as a way to partition a task, and AI Chains, the AI Song Contest and Cococo show by analogy that people find modular, human-steered parts more controllable. None tests separate agents at a matched budget, and the music comparisons are mixed: a single GPT-4o scored 0.12-0.20 points above ComposerX on the AudioBox-Aesthetics predictor over 20 prompts with no variance reported, and below CoComposer on production complexity (CoComposer). Conceded: most budget- or workload-matched comparisons found parity or loss for separate agents, namely Tran and Kiela, OneFlow (one agent running the same workflow about as accurate at lower estimated cost), single-agent code review (comparable on LLM-judge scores at roughly 10-30x fewer tokens), CooperBench (about 30% lower at the same workload) and, for debate, Zhang et al., while the exceptions are conditional: Kim et al. (mean -0.3%, 95% CI -58.7% to +77.2%) found gains only on decomposable tasks (Finance +80.8%) and losses on planning (PlanCraft -39% to -70%), and AECP put a team with harness-checked commitments 10.6% ahead at 46% more tokens. The evidence therefore supports role prompts as a partition that one agent can follow, and the baseline MidiGenesis must beat is a single agent following the same partition.'; now: 'ComposerX (music; listeners preferred it over four single-agent prompting baselines in 57-77% of pairs), the ChatDev role ablation, Self-collaboration and SPP (task-specific personas in one GPT-4 call beat a plain prompt; GPT-4 only) support role prompts as a way to partition a task. AI Chains, the AI Song Contest and Cococo are human-in-the-loop studies: a person steers each decomposed step, so they show that people find decomposed, steerable steps more controllable, not that LLM role prompts help agents. None tests separate agents at a matched budget, and the music comparisons are mixed: a single GPT-4o scored 0.12-0.20 points above ComposerX on the AudioBox-Aesthetics predictor over 20 prompts with no variance reported, and below CoComposer on production complexity (CoComposer). Conceded: most budget- or workload-matched comparisons found parity or loss for separate agents, namely Tran and Kiela, OneFlow (one agent running the same workflow about as accurate at lower estimated cost), single-agent code review (comparable on LLM-judge scores at roughly 10-30x fewer tokens), CooperBench (about 30% lower at the same workload) and, for debate, Zhang et al., while the exceptions are conditional: Kim et al. (mean -0.3%, 95% CI -58.7% to +77.2%) found gains only on decomposable tasks (Finance +80.8%) and losses on planning (PlanCraft -39% to -70%), and AECP put a team with harness-checked commitments 10.6% ahead at 46% more tokens. The evidence therefore supports role prompts as a partition that one agent can follow, and the baseline MidiGenesis must beat is a single agent following the same partition.'",
+  "2026-12-04 RP-179 agents-03: reasons[C04-R1].argument_note was: 'ComposerX (music; listeners preferred it over four single-agent prompting baselines in 57-77% of pairs), the ChatDev role ablation, Self-collaboration and SPP (task-specific personas in one GPT-4 call beat a plain prompt; GPT-4 only) support role prompts as a way to partition a task. AI Chains, the AI Song Contest and Cococo are human-in-the-loop studies: a person steers each decomposed step, so they show that people find decomposed, steerable steps more controllable, not that LLM role prompts help agents. None tests separate agents at a matched budget, and the music comparisons are mixed: a single GPT-4o scored 0.12-0.20 points above ComposerX on the AudioBox-Aesthetics predictor over 20 prompts with no variance reported, and below CoComposer on production complexity (CoComposer). Conceded: most budget- or workload-matched comparisons found parity or loss for separate agents, namely Tran and Kiela, OneFlow (one agent running the same workflow about as accurate at lower estimated cost), single-agent code review (comparable on LLM-judge scores at roughly 10-30x fewer tokens), CooperBench (about 30% lower at the same workload) and, for debate, Zhang et al., while the exceptions are conditional: Kim et al. (mean -0.3%, 95% CI -58.7% to +77.2%) found gains only on decomposable tasks (Finance +80.8%) and losses on planning (PlanCraft -39% to -70%), and AECP put a team with harness-checked commitments 10.6% ahead at 46% more tokens. The evidence therefore supports role prompts as a partition that one agent can follow, and the baseline MidiGenesis must beat is a single agent following the same partition.'; now: 'ComposerX (music; listeners preferred it over four single-agent prompting baselines in 57-77% of pairs), the ChatDev role ablation, Self-collaboration and SPP (task-specific personas in one GPT-4 call beat a plain prompt; GPT-4 only) support role prompts as a way to partition a task. AI Chains, the AI Song Contest and Cococo are human-in-the-loop studies: a person steers each decomposed step, so they show that people find decomposed, steerable steps more controllable, not that LLM role prompts help agents. None tests separate agents at a matched budget, and the music comparisons are mixed: a single GPT-4o scored 0.12-0.20 points above ComposerX on the AudioBox-Aesthetics predictor over 20 prompts with no variance reported, and below CoComposer on production complexity (CoComposer). Conceded: most budget- or workload-matched comparisons found parity or loss for separate agents, namely Tran and Kiela, OneFlow (one agent running the same workflow about as accurate at lower estimated cost), single-agent code review (comparable on LLM-judge scores at roughly 10-30x fewer tokens), CooperBench (about 30% lower at the same workload) and, for debate, Zhang et al., while the exceptions are conditional: Kim et al. (mean -0.3%, 95% CI -58.7% to +77.2%) found gains only on decomposable tasks (Finance +80.8%) and losses on planning (PlanCraft -39% to -70%), and AECP put a team with harness-checked commitments 10.6% ahead at 46% more tokens. The evidence therefore supports role prompts as a partition that one agent can follow, and the baseline MidiGenesis must beat is a single agent following the same partition. Two newer preprints separate what roles do (RP-179 agents-03). With agents, topology, call budget and a ground-truth evaluator held fixed, removing Planner/Executor/Reviewer instructions did not lower first-pass accuracy, and a Reviewer that withheld approval left the team fewer evaluator verdicts; the role-free team recovered more often in all five settings (exploratory; at equal verdict counts +0.009, -0.014 to +0.033), and forcing submission raised recovery from 0.198 to 0.613 on 400 Omni-MATH problems (Yang et al. 2026, contrary). PACE (single-author preprint, partial) found a mean multi-agent difference of -0.042 against sampled or budget-matched baselines (prediction interval -0.515 to +0.125), and 53 of 123 wins over a greedy pass turned nonpositive; its pool is mostly debate, mixture-of-agents and scaling studies rather than role partitions. R1 therefore claims partitioning only as an organisational device. A role that gates submission carries the gatekeeping risk Yang et al. measured; which of MidiGenesis's nine role profiles gate proposals was not checked.'"
  ],
  "round5_review_response": [
   {
