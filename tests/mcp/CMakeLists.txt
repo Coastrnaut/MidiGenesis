@@ -1,0 +1,103 @@
+# Per-area test list: mcp (MG-652, RP-167 P4). Included by tests/CMakeLists.txt with include(), so
+# CMAKE_CURRENT_SOURCE_DIR is tests/ and CMAKE_CURRENT_BINARY_DIR is the tests build directory. Moved verbatim
+# from tests/CMakeLists.txt; register new tests of this area here.
+
+# MG-102 / research mismatch item 10 (C08): MusicXML writes tempo and key changes; what it cannot write is reported
+# (fidelity report), and scores without such changes keep their pinned output hashes. Qt-free, every preset.
+mg_test_program(mg_core_tests musicxml_fidelity_core_check core_standalone/musicxml_fidelity_check.cpp)
+target_link_libraries(musicxml_fidelity_core_check PRIVATE mg_core)
+mg_apply_flags(musicxml_fidelity_core_check)
+add_test(NAME core.musicxml_fidelity_standalone COMMAND mg_core_tests musicxml_fidelity_core_check)
+set_tests_properties(core.musicxml_fidelity_standalone PROPERTIES PASS_REGULAR_EXPRESSION "musicxml_fidelity_check: OK")
+
+# MG-195: MusicXML returned by the export.musicxml MCP tool validates against the vendored MusicXML 4.0 XSD (every preset).
+mg_test_program(mg_core_tests mcp_export_dump tools/mcp_export_dump.cpp)
+target_link_libraries(mcp_export_dump PRIVATE mg_mcp)
+mg_apply_flags(mcp_export_dump)
+add_test(NAME mcp.export_musicxml_xsd
+    COMMAND ${CMAKE_COMMAND} "-DDUMP=$<TARGET_FILE:mg_core_tests>" "-DPROGRAM=mcp_export_dump" "-DXSD=${MG_FIXTURE_DIR}/musicxml/xsd-4.0"
+            "-DSCRIPT=${PROJECT_SOURCE_DIR}/scripts/validate_musicxml.ps1" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/mcp_musicxml_xsd"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/mcp_musicxml_xsd_test.cmake")
+set_tests_properties(mcp.export_musicxml_xsd PROPERTIES PASS_REGULAR_EXPRESSION "mcp_musicxml_xsd: OK")
+# MG-195: only export.render can be granted on the command line; anything else is a usage error (exit 2, nothing on stdout).
+add_test(NAME mcp.stdio_bad_grant
+    COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis_mcp> -DINPUT=${MG_FIXTURE_DIR}/mcp/interop/modern_2026-07-28.in.jsonl
+            "-DSERVER_ARGS=--grant|shell.exec" -DEXPECT_EXIT=2 -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/mcp_stdio_test.cmake")
+# MG-197: resources and prompts over stdio (2026-07-28): lists, reads, refusals, prompt injection escaped, unsupported methods.
+add_test(NAME mcp.stdio_resources
+    COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis_mcp> -DVERSION=${PROJECT_VERSION} -DSERVER_ARGS=--verbose -DMIN_STDERR_LINES=3
+            -DINPUT=${MG_FIXTURE_DIR}/mcp/interop/resources_2026-07-28.in.jsonl
+            -DEXPECTED=${MG_FIXTURE_DIR}/mcp/interop/resources_2026-07-28.expected.jsonl -DEXPECT_LINES=12
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/mcp_stdio_test.cmake")
+# MG-196: project.mutate can never be granted on the command line.
+add_test(NAME mcp.stdio_grant_project_mutate
+    COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis_mcp> -DINPUT=${MG_FIXTURE_DIR}/mcp/interop/modern_2026-07-28.in.jsonl
+            "-DSERVER_ARGS=--grant|project.mutate" -DEXPECT_EXIT=2 -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/mcp_stdio_test.cmake")
+
+# MG-184: process-level MCP stdio interoperability and stdout purity (CMake script mode; every preset).
+set(_mcp_interop "${MG_FIXTURE_DIR}/mcp/interop")
+set(_mcp_stdio_common -DEXE=$<TARGET_FILE:midigenesis_mcp> -DVERSION=${PROJECT_VERSION} -DSERVER_ARGS=--verbose -DMIN_STDERR_LINES=3)
+add_test(NAME mcp.stdio_legacy
+    COMMAND ${CMAKE_COMMAND} ${_mcp_stdio_common} -DINPUT=${_mcp_interop}/legacy_2025-11-25.in.jsonl
+            -DEXPECTED=${_mcp_interop}/legacy_2025-11-25.expected.jsonl -DEXPECT_LINES=8 -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/mcp_stdio_test.cmake"
+    WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}")
+add_test(NAME mcp.stdio_modern
+    COMMAND ${CMAKE_COMMAND} ${_mcp_stdio_common} -DINPUT=${_mcp_interop}/modern_2026-07-28.in.jsonl
+            -DEXPECTED=${_mcp_interop}/modern_2026-07-28.expected.jsonl -DEXPECT_LINES=7 -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/mcp_stdio_test.cmake"
+    WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}")
+add_test(NAME mcp.stdio_noise
+    COMMAND ${CMAKE_COMMAND} ${_mcp_stdio_common} -DINPUT=${_mcp_interop}/noise.in.jsonl -DMAKE_OVERSIZED=1
+            -DEXPECTED=${_mcp_interop}/noise.expected.jsonl -DEXPECT_LINES=11 -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/mcp_stdio_test.cmake"
+    WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}")
+# The server must answer while stdin stays open (interactive MCP clients); piping a whole file would hide buffering bugs.
+find_package(Python3 3.10 COMPONENTS Interpreter)
+# MG-611: docs/lab/engineering/rounds/round4/role-toolsets.md equals the document generated from the core role tool table.
+if(Python3_EXECUTABLE)
+    add_test(NAME core.role_toolsets_doc COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/role_toolsets_doc.py" check
+             --exe $<TARGET_FILE:mg_core_tests> --program role_tool_use_check)
+    set_tests_properties(core.role_toolsets_doc PROPERTIES PASS_REGULAR_EXPRESSION "role toolsets doc: OK")
+endif()
+if(Python3_EXECUTABLE)
+  add_test(NAME mcp.stdio_interactive COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/mcp_interactive_check.py" $<TARGET_FILE:midigenesis_mcp>)
+  set_tests_properties(mcp.stdio_interactive PROPERTIES PASS_REGULAR_EXPRESSION "mcp_interactive: OK")
+  # MG-201: a scripted MCP host drives a compose-analyze-revise-export session through the real executable in both eras, offline.
+  add_test(NAME mcp.end_to_end COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/mcp_end_to_end.py" $<TARGET_FILE:midigenesis_mcp>)
+  set_tests_properties(mcp.end_to_end PROPERTIES PASS_REGULAR_EXPRESSION "mcp_end_to_end: OK" TIMEOUT 300)
+endif()
+# Negative control: the purity check must reject a program that prints a banner on stdout (the CLI's version line).
+add_test(NAME mcp.stdio_purity_negative
+    COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis> -DINPUT=${_mcp_interop}/modern_2026-07-28.in.jsonl
+            -DSERVER_ARGS=--version -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/mcp_stdio_test.cmake"
+    WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}")
+set_tests_properties(mcp.stdio_purity_negative PROPERTIES WILL_FAIL TRUE)
+# MG-185: an invalid workspace root stops the server before serving (exit 2, nothing on stdout).
+add_test(NAME mcp.stdio_bad_root
+    COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis_mcp> -DINPUT=${_mcp_interop}/modern_2026-07-28.in.jsonl
+            "-DSERVER_ARGS=--root|${CMAKE_CURRENT_BINARY_DIR}/no-such-workspace-root" -DEXPECT_EXIT=2
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/mcp_stdio_test.cmake"
+    WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}")
+add_test(NAME mcp.stdio_usage
+    COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis_mcp> -DINPUT=${_mcp_interop}/modern_2026-07-28.in.jsonl
+            -DSERVER_ARGS=--no-such-flag -DEXPECT_EXIT=2 -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/mcp_stdio_test.cmake"
+    WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}")
+
+# MG-198: host configuration generator (prints only; never serves, never writes a file).
+add_test(NAME mcp.print_config
+    COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis_mcp>
+            "-DARGS=--print-config|all|--exe|E:/Apps/MidiGenesis/mcp/midigenesis_mcp.exe|--root|D:/Music/Midi Genesis|--grant|candidate.write"
+            "-DEXPECT_EXE=E:/Apps/MidiGenesis/mcp/midigenesis_mcp.exe" -DEXPECT_ARGS=4
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/mcp_print_config_test.cmake")
+set_tests_properties(mcp.print_config PROPERTIES PASS_REGULAR_EXPRESSION "mcp_print_config: OK")
+add_test(NAME mcp.print_config_refused
+    COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis_mcp> "-DARGS=--print-config|claude-desktop|--root|relative/music"
+            -DEXPECT_EXIT=2 -DEXPECT_CODE=mcp.hostconfig.relative_path -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/mcp_print_config_test.cmake")
+set_tests_properties(mcp.print_config_refused PROPERTIES PASS_REGULAR_EXPRESSION "mcp_print_config: OK")
+add_test(NAME mcp.print_config_bad_host
+    COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis_mcp> "-DARGS=--print-config|vscode"
+            -DEXPECT_EXIT=2 -DEXPECT_CODE=mcp.hostconfig.bad_host -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/mcp_print_config_test.cmake")
+set_tests_properties(mcp.print_config_bad_host PROPERTIES PASS_REGULAR_EXPRESSION "mcp_print_config: OK")
+# MG-200: the committed tool catalog equals the generated one (counts, 0 aliases).
+add_test(NAME mcp.tool_catalog_current
+    COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis_mcp> "-DDOC=${PROJECT_SOURCE_DIR}/docs/mcp/tool-catalog.md"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/mcp_catalog_test.cmake")
+set_tests_properties(mcp.tool_catalog_current PROPERTIES PASS_REGULAR_EXPRESSION "mcp_catalog: OK")
