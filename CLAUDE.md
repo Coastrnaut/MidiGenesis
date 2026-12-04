@@ -81,7 +81,8 @@ Engineering plans, round folders, release, security, research register and repor
 - **Throughput rules (owner, 2026-12-04 evening, all five approved)**:
   1. Tooling first: every build slot goes to the C++/CMake tooling batches (MG-838..869), ledger/gate pieces
      (MG-838..842) first, then the check batches. No new Round 6 product features or product chores start until the
-     tooling is complete; ones already running finish.
+     tooling is complete; ones already running finish. MG-866 (needs 12 product features) and MG-869 (needs all) are
+     deferred: the tooling phase ends with the other 32, then product features resume (owner 2026-12-04).
   2. Five build agents (not 6-8), still `-j 8` below-normal; doc-only agents unchanged.
   3. Gate ctest reruns a failure once (`--repeat until-pass:2`); a test that passes only on the rerun goes to the run's
      `known-flaky.txt` and gets a follow-up fix (RUN_SERIAL, timeout or isolation). A test that fails twice still blocks

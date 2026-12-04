@@ -183,7 +183,9 @@ MG_TEST_MAIN(songwriter_guide_check) {
         // 12,000 at MG-628; 12,800 after the Round 5 model-reference additions (theme overrides, FOLLOW HARMONY): about
         // 3,200 tokens, so system + 4,096 output + a brief still fit an 8,192-token local context. 13,300 after mismatch
         // item 23 (keyword rules, TENSION/CADENCE wording; 13,257 bytes): about 3,310 tokens, about 780 left for the brief.
-        SG_CHECK(v3.size() <= 13300);
+        // 13,600 after MG-831 (RP-178 F4-04: the pickup_melody example writes its pickup with PATCH on bar 0 and one PICKUP
+        // rule line, +289 bytes of model reference): about 3,400 tokens, so system + 4,096 output leaves about 690 for the brief.
+        SG_CHECK(v3.size() <= 13600);
         for (const auto& role : songwriterGuideRoles()) {
             const PromptEntry* e = songwriterRoleExcerpt(role);
             SG_CHECK(e != nullptr && e->text.size() <= 700 && e->labSource == "docs/lab/songwriter-guide.md");

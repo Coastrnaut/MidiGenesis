@@ -119,3 +119,23 @@ target_link_libraries(r6_mcp_export_report_check PRIVATE mg_mcp)
 mg_apply_flags(r6_mcp_export_report_check)
 add_test(NAME unit.r6_mcp_export_report COMMAND mg_core_tests r6_mcp_export_report_check "${MG_FIXTURE_DIR}")
 set_tests_properties(unit.r6_mcp_export_report PROPERTIES PASS_REGULAR_EXPRESSION "r6_mcp_export_report_check: OK" TIMEOUT 300)
+
+
+# MG-831 (R6-255, RP-178 F4-01): `midigenesis mgl validate` and MCP mgl.validate (midigenesis_mcp and, in Qt builds,
+# midigenesis_ws_mcp) give the same verdict and diagnostics over the RP-178 area-4 corpus, the guide examples and the
+# transport-refused sources. Runs the shipped executables; the Qt host runs offscreen with the Qt bin on PATH.
+mg_test_program(mg_core_tests r6_mcp_validate_parity "${PROJECT_SOURCE_DIR}/tests/r6/mgl_parity/parity_check.cpp")
+target_link_libraries(r6_mcp_validate_parity PRIVATE mg_core)
+mg_apply_flags(r6_mcp_validate_parity)
+set(_mg831_args $<TARGET_FILE:midigenesis> "${PROJECT_SOURCE_DIR}/tests/r6/mgl_parity/corpus" "${PROJECT_SOURCE_DIR}"
+    "${CMAKE_CURRENT_BINARY_DIR}/r6_mcp_validate_parity" $<TARGET_FILE:midigenesis_mcp>)
+if(TARGET midigenesis_ws_mcp)
+    list(APPEND _mg831_args $<TARGET_FILE:midigenesis_ws_mcp> $<TARGET_FILE:midigenesis_ws>)
+endif()
+add_test(NAME unit.r6_mcp_validate_matches_cli COMMAND mg_core_tests r6_mcp_validate_parity ${_mg831_args})
+set_tests_properties(unit.r6_mcp_validate_matches_cli PROPERTIES PASS_REGULAR_EXPRESSION "r6_mcp_validate_parity: OK" TIMEOUT 300)
+if(TARGET midigenesis_ws_mcp AND MG_QT_BIN_DIR)
+    set_tests_properties(unit.r6_mcp_validate_matches_cli PROPERTIES
+        ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins"
+        ENVIRONMENT_MODIFICATION "PATH=path_list_prepend:${MG_QT_BIN_DIR}")
+endif()
