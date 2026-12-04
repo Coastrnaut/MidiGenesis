@@ -10,45 +10,45 @@
 
 ## Completeness
 
-- [ ] CHK001 Does every user story have Given/When/Then acceptance scenarios, including negative (refused) cases? [Completeness, Spec §User Stories 1-3]
-- [ ] CHK002 Are requirements defined for both locking and unlocking one of several same-named tracks? [Completeness, Spec §FR-005]
-- [ ] CHK003 Are requirements defined for songs whose tracks carry no identity both when imported and when already stored? [Completeness, Spec §FR-007, §FR-008]
-- [ ] CHK004 Is the behaviour for a lock change attempted outside a person's lock change (agent or manual edit) specified for duplicate names? [Completeness, Spec §US2 AS5, §US1 AS4]
-- [ ] CHK005 Is the import path list (project file, MIDI file, journal) that receives the identity repair stated explicitly? [Completeness, Spec §FR-007]
+- [x] CHK001 Does every user story have Given/When/Then acceptance scenarios, including negative (refused) cases? [Completeness, Spec §User Stories 1-3]
+- [x] CHK002 Are requirements defined for both locking and unlocking one of several same-named tracks? [Completeness, Spec §FR-005]
+- [x] CHK003 Are requirements defined for songs whose tracks carry no identity both when imported and when already stored? [Completeness, Spec §FR-007, §FR-008]
+- [x] CHK004 Is the behaviour for a lock change attempted outside a person's lock change (agent or manual edit) specified for duplicate names? [Completeness, Spec §US2 AS5, §US1 AS4]
+- [x] CHK005 Is the import path list (project file, MIDI file, journal) that receives the identity repair stated explicitly? [Completeness, Spec §FR-007]
 
 ## Clarity
 
-- [ ] CHK006 Is "stable track identity" defined with measurable properties (non-zero, unique within the song)? [Clarity, Spec §Key Entities]
-- [ ] CHK007 Is "stored order" defined precisely enough to decide which track is "the k-th track of a name"? [Clarity, Spec §FR-002]
-- [ ] CHK008 Is the exact refusal text format (name and position) specified for unique and shared names? [Clarity, Spec §FR-004]
-- [ ] CHK009 Are the success criteria measurable with counts or percentages tied to named tests? [Clarity, Spec §SC-001..SC-004]
-- [ ] CHK010 Is "usable identity" (zero or duplicated is unusable) defined once and used consistently? [Clarity, Spec §FR-002]
+- [x] CHK006 Is "stable track identity" defined with measurable properties (non-zero, unique within the song)? [Clarity, Spec §Key Entities]
+- [x] CHK007 Is "stored order" defined precisely enough to decide which track is "the k-th track of a name"? [Clarity, Spec §FR-002]
+- [x] CHK008 Is the exact refusal text format (name and position) specified for unique and shared names? [Clarity, Spec §FR-004]
+- [x] CHK009 Are the success criteria measurable with counts or percentages tied to named tests? [Clarity, Spec §SC-001..SC-004]
+- [x] CHK010 Is "usable identity" (zero or duplicated is unusable) defined once and used consistently? [Clarity, Spec §FR-002]
 
 ## Consistency
 
-- [ ] CHK011 Do the requirements agree with the Clarifications answer that no schema migration is needed because tracks already carry an identity? [Consistency, Spec §Clarifications, §FR-008, Plan §Assumptions]
-- [ ] CHK012 Does the duplicate-identity edge case (later duplicate repaired on import) agree with FR-002 (both duplicates unusable at check time) and plan D6? [Consistency, Spec §Edge Cases]
-- [ ] CHK013 Do the plan Assumptions (unique-name key kept, legacy name fallback) agree with FR-001/FR-002 and the deleted-and-re-added edge case? [Consistency, Plan §Assumptions]
-- [ ] CHK014 Is terminology (track identity, violation key, lock change) consistent between spec, plan, data model and contract? [Consistency]
+- [x] CHK011 Do the requirements agree with the Clarifications answer that no schema migration is needed because tracks already carry an identity? [Consistency, Spec §Clarifications, §FR-008, Plan §Assumptions]
+- [x] CHK012 Does the duplicate-identity edge case (later duplicate repaired on import) agree with FR-002 (both duplicates unusable at check time) and plan D6? [Consistency, Spec §Edge Cases]
+- [x] CHK013 Do the plan Assumptions (unique-name key kept, legacy name fallback) agree with FR-001/FR-002 and the deleted-and-re-added edge case? [Consistency, Plan §Assumptions]
+- [x] CHK014 Is terminology (track identity, violation key, lock change) consistent between spec, plan, data model and contract? [Consistency]
 
 ## Error and exit-code semantics
 
-- [ ] CHK015 Are only existing diagnostic codes used (`ws.service.locked`, `ws.service.not_permitted`, `orch.state.invalid_request`, `orch.state.lock_violation`) and is "no new code" stated? [Error semantics, Spec §FR-009]
-- [ ] CHK016 Is the refusal for an ambiguous track name in a composition-state lock edit specified with its code? [Error semantics, Spec §FR-006]
-- [ ] CHK017 Is it stated that a refused change stores nothing? [Error semantics, Spec §US1 AS2, §US2 AS3]
+- [x] CHK015 Are only existing diagnostic codes used (`ws.service.locked`, `ws.service.not_permitted`, `orch.state.invalid_request`, `orch.state.lock_violation`) and is "no new code" stated? [Error semantics, Spec §FR-009]
+- [x] CHK016 Is the refusal for an ambiguous track name in a composition-state lock edit specified with its code? [Error semantics, Spec §FR-006]
+- [x] CHK017 Is it stated that a refused change stores nothing? [Error semantics, Spec §US1 AS2, §US2 AS3]
 
 ## Traceability
 
-- [ ] CHK018 Does every acceptance scenario map to one of the three named tests (`core.r6_lock_by_track_id`, `core.r6_lock_duplicate_names`, `core.r6_lock_id_migration`)? [Traceability, Spec §User Stories]
-- [ ] CHK019 Is the evidence file (`.autonomy/evidence/MG-829/lock-identity.md`) and its content (command, exit code, log sha256, revision) named? [Traceability, Spec §Evidence, Plan §Evidence]
-- [ ] CHK020 Is the source finding (RP-178 F2-02) referenced so the fix can be traced to the audit? [Traceability, Spec §Input]
+- [x] CHK018 Does every acceptance scenario map to one of the three named tests (`core.r6_lock_by_track_id`, `core.r6_lock_duplicate_names`, `core.r6_lock_id_migration`)? [Traceability, Spec §User Stories]
+- [x] CHK019 Is the evidence file (`.autonomy/evidence/MG-829/lock-identity.md`) and its content (command, exit code, log sha256, revision) named? [Traceability, Spec §Evidence, Plan §Evidence]
+- [x] CHK020 Is the source finding (RP-178 F2-02) referenced so the fix can be traced to the audit? [Traceability, Spec §Input]
 
 ## Constraints
 
-- [ ] CHK021 Are the Qt-free core and offline (zero outbound connections, 0 USD) constraints stated? [Constraints, Spec §FR-010]
-- [ ] CHK022 Is it stated that stored versions, lock summaries and envelope hashes are not rewritten (privacy of stored data and hash stability)? [Constraints, Spec §FR-008, §Assumptions]
-- [ ] CHK023 Is it stated that fixtures contain no credentials or copied music (synthetic notes and the product's own example)? [Constraints, Plan §Data and fixtures]
-- [ ] CHK024 Is the existing-lock-tests-stay-green requirement explicit, including note, chord, section and region locks? [Constraints, Spec §FR-009, §SC-003]
+- [x] CHK021 Are the Qt-free core and offline (zero outbound connections, 0 USD) constraints stated? [Constraints, Spec §FR-010]
+- [x] CHK022 Is it stated that stored versions, lock summaries and envelope hashes are not rewritten (privacy of stored data and hash stability)? [Constraints, Spec §FR-008, §Assumptions]
+- [x] CHK023 Is it stated that fixtures contain no credentials or copied music (synthetic notes and the product's own example)? [Constraints, Plan §Data and fixtures]
+- [x] CHK024 Is the existing-lock-tests-stay-green requirement explicit, including note, chord, section and region locks? [Constraints, Spec §FR-009, §SC-003]
 
 ## Notes
 

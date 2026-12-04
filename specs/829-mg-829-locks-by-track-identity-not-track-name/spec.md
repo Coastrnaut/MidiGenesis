@@ -109,8 +109,9 @@ scenarios below.
 
 ### Edge Cases
 
-- Duplicate identities in a stored song (two tracks with the same non-zero identity): the later duplicate is treated as
-  lacking an identity and receives a new one in stored order on import.
+- Duplicate identities in a stored song (two tracks with the same non-zero identity): neither identity is usable, so
+  both tracks are identified in stored order when locks are checked (FR-002); on import the later duplicate receives a
+  new identity in stored order and the earlier one keeps its identity (FR-007).
 - A locked track that is deleted, or whose identity disappears from the new version: refused as a lock violation.
 - A locked track deleted and re-added with identical content under a new identity while its name is unique: accepted
   as before (name fallback for unique names keeps existing behaviour).
@@ -123,9 +124,11 @@ scenarios below.
 
 - **FR-001**: The shared lock check MUST identify each locked track of the earlier version by its stable track identity
   (non-zero and unique within the song) and compare it with the track of the same identity in the new version.
-- **FR-002**: When a locked track has no usable identity (zero or duplicated), the check MUST identify it in stored
-  order: the k-th track with that name in the earlier version corresponds to the k-th track with that name in the new
-  version. When the name is unique in both versions, the name alone identifies it (existing behaviour).
+- **FR-002**: When a locked track has no usable identity, or no track of the new version carries its identity, the
+  check MUST fall back as follows: when its name is unique in both versions, the name alone identifies it (existing
+  behaviour); otherwise, if its identity is not usable, the k-th track with that name in the earlier version (stored
+  order) corresponds to the k-th track with that name in the new version; otherwise it has no counterpart (a
+  violation).
 - **FR-003**: An edit that leaves a locked track unchanged MUST NOT be refused because another track shares its name.
 - **FR-004**: The refusal text MUST name each violated track by its name and its position in the earlier version
   (`track:<name> (track <n> of <total>)`; when the name is shared, the key is `track:<name>#<n>`).
@@ -146,7 +149,11 @@ scenarios below.
 ### Key Entities
 
 - **Track identity**: the stable, non-zero identity of a track within a song, unique among its tracks; names are not
-  identities.
+  identities. An identity is **usable** when it is non-zero and no other track of the same song has it; zero or
+  duplicated identities are unusable.
+- **Stored order**: the order in which the song lists its tracks (the order shown in the track list and kept in the
+  stored song); "the k-th track of a name" counts only tracks with exactly that name, from the first, starting at 1.
+  Positions in refusal text count all tracks in stored order, starting at 1.
 - **Lock violation key**: the text naming a violated lock; for tracks `track:<name>` (unique name) or
   `track:<name>#<position>` (shared name).
 
@@ -158,7 +165,7 @@ scenarios below.
   identities are assigned in stored order (`core.r6_lock_id_migration`).
 - **SC-003**: The three named tests pass and the full Release test suite (including every existing lock test) passes
   with 0 failures.
-- **SC-004**: Every refusal of a track lock names the track and its position.
+- **SC-004**: 100% of the track-lock refusals asserted in the three named tests name the track and its position.
 
 ## Assumptions
 
