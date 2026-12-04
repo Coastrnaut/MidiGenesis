@@ -1435,7 +1435,9 @@
   "2026-12-04 RP-176 reread (audit/reread-C11.json): reasons[C11-R3] arxiv:2404.14618 music_domain was: absent; now: false (LLM evaluation work, does not study music)",
   "2026-12-04 RP-176 reread (audit/reread-C11.json): reasons[C11-R4] doi:10.18653/v1/2024.findings-acl.664 music_domain was: absent; now: false (LLM evaluation work, does not study music)",
   "2026-12-04 RP-176 reread (audit/reread-C11.json): reasons[C11-R4] doi:10.1162/99608f92.5317da47 music_domain was: absent; now: false (LLM evaluation work, does not study music)",
-  "2026-12-04 RP-176 reread (audit/reread-C11.json): reasons[C11-R4] doi:10.18653/v1/2024.emnlp-industry.91 music_domain was: absent; now: false (LLM evaluation work, does not study music)"
+  "2026-12-04 RP-176 reread (audit/reread-C11.json): reasons[C11-R4] doi:10.18653/v1/2024.emnlp-industry.91 music_domain was: absent; now: false (LLM evaluation work, does not study music)",
+  "2026-12-04 RP-176 reread manuscript fix (audit/reread-C11.json, merged list): manuscript line 957 (arxiv:2407.01502, C11-R3) was: 'LLM call costs are not reliably bounded by the model itself, so the caller must cap spend before dispatch (Kapoor et al. 2025).'; now: 'Agent designs that retry or sample repeatedly can raise LLM call costs without a natural bound, agent costs can differ by almost two orders of magnitude at similar accuracy and are rarely reported, and evaluations should control cost (Kapoor et al. 2025); so the caller caps spend before dispatch.'",
+  "2026-12-04 RP-176 reread manuscript fix (audit/reread-C11.json, merged list): manuscript line 761 (arxiv:2405.14782, C11-R1) was: 'Leo Gao, Jonathan Tow, Baber Abbasi, et al. (2024). Lessons from the Trenches on Reproducible Evaluation of Language Models. arXiv preprint. arXiv:2405.14782.'; now: 'Baber Abbasi, Jessica Zosa Forde, Leo Gao, et al. (2024). Lessons from the Trenches on Reproducible Evaluation of Language Models. arXiv preprint (v3, 31 May 2026, read). arXiv:2405.14782.'"
  ],
  "redteam_response": [
   {

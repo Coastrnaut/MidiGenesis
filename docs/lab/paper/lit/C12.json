@@ -2295,7 +2295,9 @@
   "2026-12-04 RP-176 reread (audit/reread-C12.json): reasons[C12-R4] aaai:AAAI88-009 music_domain was: 'absent'; now: 'false'",
   "2026-12-04 RP-176 reread (audit/reread-C12.json): reasons[C12-R4] doi:10.52202/085713-4082 music_domain was: 'absent'; now: 'false'",
   "2026-12-04 RP-176 reread (audit/reread-C12.json): reasons[C12-R4] doi:10.52202/085713-0793 music_domain was: 'absent'; now: 'false'",
-  "2026-12-04 RP-176 reread (audit/reread-C12.json): reasons[C12-R4] arxiv:2308.03688 music_domain was: 'absent'; now: 'false'"
+  "2026-12-04 RP-176 reread (audit/reread-C12.json): reasons[C12-R4] arxiv:2308.03688 music_domain was: 'absent'; now: 'false'",
+  "2026-12-04 RP-176 reread manuscript fix (audit/reread-C12.json, merged list): manuscript line 957 (arxiv:2407.01502, C12-R1) was: 'LLM call costs are not reliably bounded by the model itself, so the caller must cap spend before dispatch (Kapoor et al. 2025).'; now: 'Agent designs that retry or sample repeatedly can raise LLM call costs without a natural bound, agent costs can differ by almost two orders of magnitude at similar accuracy and are rarely reported, and evaluations should control cost (Kapoor et al. 2025); so the caller caps spend before dispatch.'",
+  "2026-12-04 RP-176 reread manuscript fix (audit/reread-C12.json, merged list): manuscript line 958 (doi:10.1145/2080.357392, C12-R3) was: 'After an uncertain failure the caller cannot know whether a remote call executed, so refusing automatic resend avoids silent duplicate execution (Birrell and Nelson 1984).'; now: 'After an uncertain failure the caller cannot know whether a remote call executed (Birrell and Nelson 1984), so refusing automatic resend avoids silent duplicate execution.'"
  ],
  "redteam_response": [
   {

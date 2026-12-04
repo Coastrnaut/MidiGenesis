@@ -2144,7 +2144,8 @@
   "2026-12-04 RP-176 reread (audit/reread-C13.json): reasons[C13-R1].contrary arxiv:1611.02796 music_domain was: '(missing)'; now: 'true'",
   "2026-12-04 RP-176 reread (audit/reread-C13.json): reasons[C13-R1].contrary arxiv:2008.01307 music_domain was: '(missing)'; now: 'true'",
   "2026-12-04 RP-176 reread (audit/reread-C13.json): reasons[C13-R3].contrary doi:10.52202/068431-0687 music_domain was: '(missing)'; now: 'false'",
-  "2026-12-04 RP-176 reread (audit/reread-C13.json): reasons[C13-R3].contrary arxiv:2402.04229 music_domain was: 'audio text-to-music generation (MusicLM tokens)'; now: 'true'"
+  "2026-12-04 RP-176 reread (audit/reread-C13.json): reasons[C13-R3].contrary arxiv:2402.04229 music_domain was: 'audio text-to-music generation (MusicLM tokens)'; now: 'true'",
+  "2026-12-04 RP-176 reread manuscript fix (audit/reread-C13.json, merged list): manuscript line 1928 (arxiv:2108.13264, C13-R4) was: 'The unknown values above change how the remaining results can be read (Agarwal et al. 2021; Sterne et al. 2009).'; now: 'The unknown values above change how the remaining results can be read (Sterne et al. 2009), and the unstable bootstrap rankings above show that point comparisons of these metrics need interval estimates (Agarwal et al. 2021).'"
  ],
  "redteam_response": {
   "source": "lit/redteam-C13.json (RP-150)",

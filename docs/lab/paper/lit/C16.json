@@ -1784,7 +1784,8 @@
   "2026-12-04 RP-176 reread (audit/reread-C16.json): reasons[C16-R4] ismir:2004-165 music_domain was: '(missing)'; now: 'true'",
   "2026-12-04 RP-176 reread (audit/reread-C16.json): reasons[C16-R4] doi:10.1007/s00521-018-3849-7 music_domain was: '(missing)'; now: 'true'",
   "2026-12-04 RP-176 reread (audit/reread-C16.json): reasons[C16-R2] arxiv:2603.01101 music_domain was: '(missing)'; now: 'true'",
-  "2026-12-04 RP-176 reread (audit/reread-C16.json): reasons[C16-R2] doi:10.1109/waspaa.2019.8937261 music_domain was: '(missing)'; now: 'true'"
+  "2026-12-04 RP-176 reread (audit/reread-C16.json): reasons[C16-R2] doi:10.1109/waspaa.2019.8937261 music_domain was: '(missing)'; now: 'true'",
+  "2026-12-04 RP-176 reread manuscript fix (audit/reread-C16.json, merged list): manuscript line 829 (arxiv:2201.10936, C16-R1) was: 'FIGARO: Generating Symbolic Music with Fine-Grained Artistic Control.'; now: 'FIGARO: Controllable Music Generation using Expert and Learned Features.'"
  ],
  "redteam_response": [
   {
