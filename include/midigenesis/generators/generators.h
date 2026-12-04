@@ -1,6 +1,7 @@
 #pragma once
 // Melody, rhythm and arrangement generators (MG-031..MG-050). Pure C++20, deterministic given a RandomStream.
 #include <map>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -132,7 +133,9 @@ int orchestrate(std::vector<Track>& tracks, const std::vector<Lane>& lanes, cons
 Track doubleTrack(const Track& src, int octaveShift, TrackRole role, StableId newId, Composition& idSource);
 
 // ---------------- MG-047 sections ----------------
-struct FormSection { std::string label; std::string type; int bars; double energy; };
+// tension (research mismatch item 14, MG-637): optional declared section tension 0..1; absent = neutral 0.5 (the song engine
+// plays the same notes as before). composeSong realizes a declared value with gen::applyTension (generators/tension.h).
+struct FormSection { std::string label; std::string type; int bars; double energy; std::optional<double> tension{}; };
 std::vector<std::string> formTemplates();
 Result<std::vector<FormSection>> formTemplate(const std::string& name);  // template id, or an inline "label:bars,..." list (MG-290)
 Result<std::vector<FormSection>> parseForm(const std::string& spec);  // "intro:8,verse:16,chorus:16"
