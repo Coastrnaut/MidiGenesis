@@ -65,7 +65,9 @@ before anything is asked. To see which preset a genre word selects, run
 The model answers with a full plan in MGL: KEY, TEMPO, sections (8 bars or more except intro and outro), 4-bar
 harmony loops, a register for every track, engines and the hook as a THEME as long as its harmony loop. Harmony and
 hook are written together. The planner's prompt carries the songwriter guide and the engine avoid list. The studio
-checks the plan, stores it and only then shows it in the Plan card. An invalid plan is sent back once with the
+checks the plan, stores it and only then shows it in the Plan card. A TEMPO or METER that differs from your brief
+does not replace it: the status names both values (stored with the proposal) and the brief's value stays unless you set
+the plan's value in the Plan editor before approving; the approval record says which you chose. An invalid plan is sent back once with the
 reasons; a plan that is still invalid is refused, and its text is kept as a local draft next to every reason, so you
 can open it with **Show refused plan**, repair it and choose **Check again**. Nothing is resent automatically.
 
