@@ -24,8 +24,9 @@ check("o_s STREQUAL \"\"" "list without slots prints nothing")
 worktree_count("${R}" wt0)
 slot("${R}" rc o e SLOT=1 BRANCH=feat/mg-701-x CONFIGURE_PRESET=slotprobe)
 check("rc EQUAL 0" "prepare new slot exits 0 (${e})")
-check("o MATCHES \"agent_slot: created slot-1 at [^\\n]*/\\\\.claude/worktrees/slot-1 \\\\(first build in this slot is cold\\\\)\""
-      "prepare reports the created slot")
+file(TO_NATIVE_PATH "${S1}" S1_NATIVE)
+string(FIND "${o}" "agent_slot: created slot-1 at ${S1_NATIVE} (first build in this slot is cold)" pos)
+check("pos GREATER -1" "prepare reports the created slot with its platform path")
 check("o MATCHES \"agent_slot: slot-1 on branch feat/mg-701-x from main \\\\(${MAIN_SHORT}\\\\)\""
       "prepare reports branch, base and short commit")
 check("o MATCHES \"agent_slot: configured; build with: cmake --build --preset windows-msvc-release -j 16\""
