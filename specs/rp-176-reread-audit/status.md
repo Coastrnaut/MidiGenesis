@@ -1,14 +1,23 @@
-# Status: RP-176 full re-read audit of every counted evidence link
+# RP-176 status
 
-- State: specified, tasks ready. Spec Kit steps done: specify, clarify (5 questions answered with documented
-  defaults), plan, checklist, tasks, analyze. Not yet run: implement, converge (lead).
-- Checklists: requirements.md 16/16 and audit.md 32/32 ticked (0 unticked).
-- Analyze: 0 CRITICAL; 1 HIGH fixed (round-14 reviewer rejecting a reader's fix: lead reverts with a wording_log
-  entry, summary records it; spec FR-011, task T030); requirement coverage 100% (FR-001..FR-017, SC-001..SC-007).
-- Tasks: T001-T037. T001 pins the existing lead manifest docs/lab/paper/audit/manifest.json (adds `_pin`); T002
-  writes docs/lab/paper/tools/reread_audit.py (cites, check, counts, pin-check); T004 reader brief; T005-T024 the 20
-  claim readers [P] (C01..C20); T025 hash-failure re-fetch; T026 coverage check; T027 merge manuscript fixes;
-  T028-T029 lead fixes with wording_log; T030 review-round14 [P] where changes_counted; T031 integrate.py; T032
-  build_sources.py --offline --pdf-dir C:/GIT/MidiGenesis/docs/lab/pdf; T033-T034 reread-summary.md (incl. RP-177
-  hand-off); T035 ledger; T036 this file; T037 checklist grep.
-- Contracts: contracts/manifest.md, contracts/reread-file.md, contracts/reread-audit-cli.md.
+State: done (2026-12-04).
+
+Outputs
+- docs/lab/paper/audit/manifest.json (pin bedb6b5b, 373 counted links), READER-BRIEF.md, FIXER-BRIEF.md
+- docs/lab/paper/audit/reread-C01.json .. reread-C20.json (one reader per claim)
+- docs/lab/paper/audit/fixes-C01.md .. fixes-C20.md (one fixer per claim)
+- docs/lab/paper/audit/reread-summary.md (per-claim table, fixes, manuscript changes, round-14 outcome, totals, RP-177 handoff)
+- docs/lab/paper/lit/review-round14-C05.json
+- docs/lab/paper/tools/reread_audit.py (cites, check, counts, pin-check; text_method accepts xml/html/docx/markdown)
+
+Checks
+- `reread_audit.py check --complete`: covered=373/373 missing=0 duplicated=0 extra=0 files=20/20
+- Verdicts: 207 ok, 158 minor, 8 major; hash failures 0; changes_counted 1
+- Link-record fixes: 196 applied, 1 adapted, 0 obsolete; 33 manuscript items passed to the lead or false matches
+- Manuscript: 20 sentences (lines 123 and 1078 one repeated sentence) and 5 reference entries changed, each logged in
+  the wording_log of every citing claim record
+- Round 14: C05-R2 Diff-XYZ partial -> uncounted (manuscript does not cite it)
+- integrate.py: 372 counted (was 373), 298 works (was 299); build_sources --offline: 372/372 hash-verified, 0 network requests
+- test_integrate_redteam.py: ok
+- Checklists: audit.md 0 unticked, requirements.md 0 unticked
+- Tasks: T001-T037 done (T025 not needed: no hash failure)
