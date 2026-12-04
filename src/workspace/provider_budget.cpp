@@ -367,6 +367,29 @@ Result<int> ProviderBudgetLedger::recoverInterrupted() {
     return static_cast<int>(open.value().size());
 }
 
+Result<int> ProviderBudgetLedger::recoverInterrupted(std::string_view sessionLabel) {
+    auto tx = store_->write();
+    if (!tx.ok()) return tx.error();
+    auto session = tx.value()->sessionBudget(sessionLabel);
+    if (!session.ok()) return session.error();
+    if (!session.value()) return 0;
+    auto open = tx.value()->openProviderAttempts();
+    if (!open.ok()) return open.error();
+    const UtcTime t = now();
+    int n = 0;
+    for (auto rec : open.value()) {
+        if (rec.sessionBudget != session.value()->id) continue;
+        rec.state = AttemptState::Uncertain;
+        rec.failureCode = "budget.interrupted";
+        rec.updatedAt = t;
+        if (auto s = tx.value()->updateProviderAttempt(rec); !s.ok()) return s.error();
+        ++n;
+    }
+    if (n == 0) return 0;
+    if (auto s = tx.value()->commit(); !s.ok()) return s.error();
+    return n;
+}
+
 Result<BudgetUsage> ProviderBudgetLedger::usage(std::string_view label, std::string_view role) {
     auto rd = store_->read();
     if (!rd.ok()) return rd.error();

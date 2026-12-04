@@ -173,8 +173,21 @@ MG_TEST_MAIN(r6_role_request_journalled_check) {
         ws::ProviderBudgetLedger reopened(*mem);
         auto before = reopened.attempts(kLabel);
         RJ_CHECK(before.ok() && before.value().size() == 1 && before.value().front().state == ws::AttemptState::Dispatched);
-        auto rec = reopened.recoverInterrupted();
+        // An attempt of another period (e.g. reserved for a request-journal intent, MG-494) is left to its own recovery.
+        RJ_CHECK(reopened.openSession("journal-linked", {}).ok());
+        ws::ReservationRequest other;
+        other.sessionLabel = "journal-linked";
+        other.role = "harmony_specialist";
+        other.providerProfile = "claude";
+        other.model = kModel;
+        other.inputTokens = 10;
+        other.outputTokens = 10;
+        other.costMicros = 1;
+        RJ_CHECK(reopened.reserve(other).ok());
+        auto rec = reopened.recoverInterrupted(kLabel);  // the studio's reopen recovery of its own period
         RJ_CHECK(rec.ok() && rec.value() == 1);
+        auto untouched = reopened.attempts("journal-linked");
+        RJ_CHECK(untouched.ok() && untouched.value().size() == 1 && untouched.value().front().state == ws::AttemptState::Reserved);
         auto after = reopened.attempts(kLabel);
         RJ_CHECK(after.ok() && after.value().front().state == ws::AttemptState::Uncertain);
         RJ_CHECK(after.value().front().reservedCostMicros.has_value() && *after.value().front().reservedCostMicros > 0);

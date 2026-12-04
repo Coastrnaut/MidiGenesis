@@ -178,7 +178,8 @@ void CostTokenPanel::showPeriod() {
     }
     const QString label = periods_->currentData().toString();
     if (label.isEmpty()) {
-        totals_->setText(tr("No AI request is recorded in this song yet. Requests made while a song workspace is open are recorded here."));
+        totals_->setText(tr("No AI budget is recorded in this song yet: no AI request has been recorded here. Requests made while a song "
+                            "workspace is open are recorded here."));
         return;
     }
     auto r = mg::ws::costTokenView(*store, label.toStdString());

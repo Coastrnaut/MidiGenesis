@@ -25,7 +25,9 @@ Closes RP-178 F5-04, F5-05 and F5-06 (`docs/lab/eng-support/bug-audit/area-5-orc
    request (`StructuredRequest::role`, never serialised or hashed), and the persistent layer records that role instead
    of the chain's default binding role. A record that cannot be saved refuses the send
    (`budget.persistent_unavailable`, nothing sent). The studio runs ledger recovery
-   (`ProviderBudgetLedger::recoverInterrupted`, never called in product code before) when a song workspace is attached,
+   (`ProviderBudgetLedger::recoverInterrupted(label)`, a new per-period overload; the ledger-wide recovery was never called
+   in product code) for its own `studio ...` periods when a song workspace is attached (attempts reserved for
+   request-journal intents, MG-494, keep waiting for the person's explicit send),
    so a request whose answer was never recorded is flagged uncertain on reopen, stays charged and is never resent.
    The composer session refuses to start provider work while `StudioDocument::criticalPersistenceAvailable()` is false
    (status names the save failure; nothing sent).
@@ -119,7 +121,9 @@ functions (no behaviour change there).
 - Provider profile in the ledger row: the provider kind name (`claude`, `local_compatible`), an opaque label.
 - The port opens one connection per ledger call (reserve, mark dispatched, settle) with a mutex, so worker threads
   never share a connection; no cache.
-- Ledger recovery on attach runs only for a writable workspace (read-only openers skip it). The studio's workspace
+- Ledger recovery on attach runs only for a writable workspace (read-only openers skip it) and only for the studio's
+  own `studio ...` periods (found by the actually failing fault tests test_crash_before_dispatch/after_dispatch, which
+  keep journal-linked reservations open across reopen by design). The studio's workspace
   lock (one writer process) makes marking open attempts uncertain at open safe.
 - Legacy file mode (no workspace): limits still apply; no ledger binding.
 - Tests live in `tests/r6/spend_safety/` (MG-832 layout), registered from tests/core and tests/qt CMakeLists.

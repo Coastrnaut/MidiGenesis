@@ -95,6 +95,10 @@ public:
     Result<ProviderAttemptRecord> settle(const ProviderAttemptId& id, const Settlement& settlement);
     // Every reserved/dispatched attempt -> uncertain (charged at its reservation). Returns the count. Sends nothing.
     Result<int> recoverInterrupted();
+    // MG-833: the same for the attempts of one session budget only (a missing budget recovers nothing). The studio
+    // recovers its own record-only periods this way, leaving attempts linked to request-journal intents (MG-494, adopted
+    // later by an explicit send) to the journal's own recovery.
+    Result<int> recoverInterrupted(std::string_view sessionLabel);
     // MG-494 budget renewal: a person opens a new budget period `to` with explicit limits; the role budgets of `from` are
     // copied with their limits; `from` and its spending stay unchanged. One transaction with a `budget.renewed` event
     // (subject = the new session budget). Never automatic. Errors: ws.budget.not_permitted (not a user),
