@@ -133,6 +133,11 @@ No new failure codes or exit codes (contract item 6): cancels reuse `budget.canc
 
 ## Known issues
 
+- (analyze A1, MEDIUM) The 2 s bound is measured against a provider that would block 30 s, so the margin is large;
+  a load-related timeout in the full ctest is rerun alone and both counts are reported.
+- (analyze U1, MEDIUM) The audit's proposed gui.ai_flow_cancel_then_retry is not a named test here; the AI song flow
+  shares the fixed provider layers (core.r6_cancel_is_per_request) and test_ai_song_flow stays green (T012).
+- (analyze I1, LOW) The core-release build and tests are skipped in the slot (B6); the lead's gate covers them.
 - F5-04/05/06 (cost limits, ledger wiring, composer journal) stay for MG-833 and later.
 - A provider that ignores cancel (no adapter here does) still delays the close until its own timeout.
 
