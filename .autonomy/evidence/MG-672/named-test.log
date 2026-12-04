@@ -1,0 +1,10 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/agent-a630f04dd79cb76a6/build/windows-msvc
+    Start 669: governance.r6_critique_stored_corpus
+1/1 Test #669: governance.r6_critique_stored_corpus ...   Passed    2.40 sec
+
+100% tests passed out of 1
+
+Label Time Summary:
+governance    =   2.40 sec*proc (1 test)
+
+Total Test time (real) =   2.65 sec
