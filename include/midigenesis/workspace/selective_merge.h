@@ -6,6 +6,9 @@
 // unchanged on both sides -> kept; changed only on the incoming side -> taken; changed only on the current side -> kept;
 // changed identically on both -> kept; changed differently -> a conflict (never merged automatically). An incoming change
 // to material that is locked in the current version (note, its track, chord, section) is always a conflict ("locked").
+// MG-655 (R6-029): a note sounding inside a locked section of the current version is locked material too (the commit
+// path's grain); such incoming note changes are dropped and listed in droppedNotes. The staged result is checked with the
+// shared scope check against the merge scope (ws.merge.out_of_scope).
 // The plan is never merged: an incoming plan change is reported as a plan conflict. Incoming notes whose ID was taken on
 // the current branch after the fork get fresh IDs (reported). Staging writes nothing; committing is the person's
 // compare-and-commit of exactly the staged envelope with kind merge and the incoming version as second parent, refused
@@ -70,6 +73,7 @@ struct StagedMerge {
     std::vector<std::string> applied;              // "<kind>:<identity>" taken from incoming, sorted
     std::vector<std::pair<StableId, StableId>> renumbered;  // incoming note id -> new id
     std::vector<std::string> resolved;             // MG-385: "<key>=<choice>" after resolveConflicts
+    std::vector<StableId> droppedNotes;            // MG-655: incoming note changes not taken because locked (sorted, unique)
     bool clean() const { return conflicts.empty(); }
 };
 
