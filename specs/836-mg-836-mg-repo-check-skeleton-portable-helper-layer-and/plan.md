@@ -183,3 +183,5 @@ a re-configure, which every slot and gate does).
   library if link time matters.
 - Checks registered by a later batch appear only after a re-configure (glob); this is the existing rule for slots
   (`CMAKE_SUPPRESS_REGENERATION`).
+- Constitution V names a native Debug build: the slot builds Release only (owner speed rules 2026-11-30/12-04); the
+  lead's gate and CI compile Debug.
