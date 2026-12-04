@@ -178,6 +178,15 @@ target_link_libraries(preset_aliases_check PRIVATE mg_core)
 mg_apply_flags(preset_aliases_check)
 add_test(NAME core.preset_aliases COMMAND mg_core_tests preset_aliases_check)
 set_tests_properties(core.preset_aliases PROPERTIES PASS_REGULAR_EXPRESSION "preset_aliases_check: OK")
+# MG-647 (R6-010): Qt-free objective-conflict diagnostic, one unknown policy for every ranker, Chebyshev and weight-sweep
+# rankers (synthetic pools with known tau, fronts and missingness; every preset incl. core-only).
+foreach(_r6 IN ITEMS objective_conflict chebyshev unknown_policy)
+    mg_test_program(mg_core_tests r6_${_r6}_check core_standalone/r6_${_r6}_check.cpp)
+    target_link_libraries(r6_${_r6}_check PRIVATE mg_core)
+    mg_apply_flags(r6_${_r6}_check)
+    add_test(NAME core.r6_${_r6} COMMAND mg_core_tests r6_${_r6}_check)
+    set_tests_properties(core.r6_${_r6} PROPERTIES PASS_REGULAR_EXPRESSION "r6_${_r6}_check: OK")
+endforeach()
 # MG-064 fix (research RP-164 X8): the prompt compiler reads the stated key of all 30 MG-286 tuning prompts (spelled and
 # hyphenated accidentals, bare tonic after "in" = major), refuses false positives, announces the default key, and keeps
 # every key the Round 1 grammar read.
@@ -1369,6 +1378,12 @@ if(Python3_FOUND)
     # parse back to the same records, dry-run extend on temporary ledger/plan copies validates (synthetic proposals)
     add_test(NAME governance.round6_bootstrap COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_round6_bootstrap.py")
     set_tests_properties(governance.round6_bootstrap PROPERTIES TIMEOUT 300)
+    # MG-644: Round 6 tooling bootstrap - extend --round 6 on ledger copies (643 -> 827, prior records unchanged, refusals)
+    # and the Round 6 migration audit (Round 5 archive, active plan, id map, manifest, ledger states, path rules)
+    add_test(NAME governance.ledger_extend_round6 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/mg_unittest_parallel.py" "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_ledger_extend_round6.py")
+    set_tests_properties(governance.ledger_extend_round6 PROPERTIES TIMEOUT 600)
+    add_test(NAME governance.round6_migration COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/mg_unittest_parallel.py" "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_round6_migration.py")
+    set_tests_properties(governance.round6_migration PROPERTIES TIMEOUT 600)
     # MG-649 (R6-245): sealed holdout hash file (72 files + set hash), brief-target schema, no holdout file in the
     # repository, authoring record without instrument paths, R6-245 before batch 5; negative self-tests first
     add_test(NAME governance.r6_holdout_sealed COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/holdout_sealed/check_holdout_sealed.py" --all)
@@ -1582,6 +1597,8 @@ if(Python3_FOUND)
     include("${CMAKE_CURRENT_SOURCE_DIR}/round4_research.cmake")
     # Round 5 research notes (MG-613 onward).
     include("${CMAKE_CURRENT_SOURCE_DIR}/round5_research.cmake")
+    # MG-650 (R6-247) claims-code alignment checks (README, engines guide, MG-215 amendment).
+    include("${CMAKE_CURRENT_SOURCE_DIR}/r6/claims_docs/claims_docs.cmake")
 endif()
 
 # Catalog fixture/doc generator (explicit developer tool, not a test).
@@ -2209,7 +2226,8 @@ if(Python3_EXECUTABLE)
     set_tests_properties(governance.quality_gate_negative governance.final_reconcile_round3_negative governance.round2_audit
         governance.final_reconcile_negative governance.ledger_extend_negative research.round3_negative
         governance.round4_migration_negative governance.round3_migration_negative governance.release_readiness_negative
-        governance.round5_migration_negative governance.ledger_extend_round5_negative
+        governance.round5_migration_negative governance.ledger_extend_round5_negative governance.ledger_extend_round6
+        governance.round6_migration
         PROPERTIES PROCESSORS 4)
 endif()
 

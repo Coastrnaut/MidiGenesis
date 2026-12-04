@@ -67,8 +67,8 @@ dry run OK                                                                      
 6. **Text grammar**: no scope, acceptance or name contains a line break or a `**Scope:**`/`**Acceptance:**` marker;
    every slug is `[a-z0-9-]+` (longest 55 characters, some truncated mid-word by research, e.g.
    `...-per-revision-e`: cosmetic, kept as is so research artifacts match).
-7. **Plan path field**: the proposal's `plan` is `docs/lab/engineering/autocreator.md`, Round 5's block says
-   `autocreator.md`; the Round 6 configuration uses the full path. Both are informational.
+7. **Plan path field**: the proposal's `plan` is `docs/lab/engineering/autocreator.md`, Round 5's block names the
+   active plan by its bare file name; the Round 6 configuration uses the full path. Both are informational.
 8. **Existing tests that assume five plan documents and refuse `--round 6`** (`tests/scripts/test_ledger_extend.py`
    case at line 158, `tests/scripts/test_ledger_extend_round5.py` at line 169 and `test_plan_has_five_documents`)
    must change in the Round 6 tooling bootstrap feature (MG-644), together with `ROUND5_SPEC` in `plan_docs()` and
@@ -99,7 +99,7 @@ dry run OK                                                                      
 7. CLAUDE.md "Authoritative scope" line: `docs/lab/engineering/autocreator.md` (827 cumulative; Round 6
    MG-644..MG-827 active, planned in `docs/lab/round6/round6-plan.md` with engineering outputs under
    `docs/lab/engineering/rounds/round6/`; Round 5 archived in `docs/lab/engineering/rounds/archive/autocreator-round5.md`).
-   The autocreator.md title and planning line name Round 6 and the 184-feature campaign MG-644–MG-827.
+   The `docs/lab/engineering/autocreator.md` title and planning line name Round 6 and the 184-feature campaign MG-644–MG-827.
 8. `ctest --preset windows-msvc-release -R "^(governance|docs)\." -j 8`; commit the ledger record commit; push.
 
 ## Mapping table (R6 id -> MG id, batch)

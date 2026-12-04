@@ -11,6 +11,11 @@ Commands:
                             MG-612: append the Round 5 plan entries (MG-612..MG-643) after the 611 records
                             MG-001..MG-611 (Round 4 owner amendment included), checked against
                             docs/lab/engineering/rounds/round5/ledger-append.json, and declare `round5` (requires `round4`; lead only)
+  extend --round 6 [same options]
+                            MG-644: append the Round 6 plan entries (MG-644..MG-827) after the 643 records, checked
+                            against docs/lab/engineering/rounds/round6/ledger-append.json, each with its R6 id and the
+                            proposal-only keys of docs/lab/engineering/rounds/round6/id-map.json as notes, and declare
+                            `round6` (requires `round5`; lead only)
   amend-round4 ID [--dry-run] MG-611: append one owner-amendment plan entry (ROUND4_AMENDMENTS, e.g. MG-611 from the
                             owner's chat request of 2026-12-02) as a pending record after the Round 4 records; the
                             manifest, the round4 block and every existing record stay unchanged (lead only);
@@ -68,6 +73,7 @@ LEGACY_SPEC = ROOT / "docs" / "lab" / "engineering" / "rounds" / "archive" / "au
 ROUND2_SPEC = ROOT / "docs" / "lab" / "engineering" / "rounds" / "archive" / "autocreator-round2.md"
 ROUND3_SPEC = ROOT / "docs" / "lab" / "engineering" / "rounds" / "archive" / "autocreator-round3.md"  # MG-582: Round 3 plan archived at Round 4 start
 ROUND4_SPEC = ROOT / "docs" / "lab" / "engineering" / "rounds" / "archive" / "autocreator-round4.md"  # MG-612: Round 4 plan archived at Round 5 start
+ROUND5_SPEC = ROOT / "docs" / "lab" / "engineering" / "rounds" / "archive" / "autocreator-round5.md"  # MG-644: Round 5 plan archived at Round 6 start
 REPO_LEDGER = ROOT / ".autonomy" / "ledger.json"
 STATES = {"pending", "in_progress", "pass", "blocked", "failed"}
 REAL_STATES = {"not_applicable", "pending", "blocked", "pass"}
@@ -285,9 +291,10 @@ def save(d: dict) -> None:
 
 def plan_docs() -> list[Path]:
     """Cumulative plan documents in ID order. Without the Round 3 archive (checkouts before MG-582) the active
-    autocreator.md is the Round 3 plan; without the Round 4 archive (before MG-612) it is the Round 4 plan."""
-    return [p for p in (LEGACY_SPEC, ROUND2_SPEC, ROUND3_SPEC, ROUND4_SPEC, SPEC)
-            if p not in (ROUND3_SPEC, ROUND4_SPEC) or p.is_file()]
+    autocreator.md is the Round 3 plan; without the Round 4 archive (before MG-612) it is the Round 4 plan; without the
+    Round 5 archive (before MG-644) it is the Round 5 plan."""
+    return [p for p in (LEGACY_SPEC, ROUND2_SPEC, ROUND3_SPEC, ROUND4_SPEC, ROUND5_SPEC, SPEC)
+            if p not in (ROUND3_SPEC, ROUND4_SPEC, ROUND5_SPEC) or p.is_file()]
 
 
 def canon(obj) -> str:
@@ -608,6 +615,8 @@ def cmd_wording(a) -> int:
 
 OWNER_REVIEW = ROOT / "docs" / "lab" / "engineering" / "rounds" / "round2" / "owner-review.md"
 DECISION_RE = re.compile(r"not owner approval|lead session|autonomous|owner|blocked on", re.I)
+# MG-644: notes carrying Round 6 proposal data (R6 id and proposal-only keys) are not decisions
+PROPOSAL_NOTE_PREFIXES = ("R6 id:", "R6 proposal ")
 
 
 def render_owner_review(d: dict) -> str:
@@ -633,7 +642,8 @@ def render_owner_review(d: dict) -> str:
         if int(f["id"][3:]) < ROUND2_FIRST:
             continue
         items = ([f"divergence: {f['divergence']}"] if f.get("divergence") else []) + \
-                [f"note: {x}" for x in f.get("notes", []) if DECISION_RE.search(str(x))]
+                [f"note: {x}" for x in f.get("notes", []) if DECISION_RE.search(str(x))
+                 and not str(x).startswith(PROPOSAL_NOTE_PREFIXES)]
         for it in items:
             L.append(f"- {f['id']} ({f['name']}): {it}")
             n += 1
@@ -802,7 +812,25 @@ ROUND5 = {
                    "baseline_records_sha256 at baseline_revision); 32 new records appended pending by "
                    "`ledger.py extend --round 5`; never re-append."),
 }
-ROUNDS = {4: ROUND4, 5: ROUND5}
+# MG-644: Round 6 (the Paper v2 evidence pack), started when MG-643 passed; 184 features from the research proposal
+# docs/lab/round6/ledger-proposal.json with MG ids assigned in its mg_order (scripts/round6_bootstrap.py round6_cfg(184));
+# each record carries its R6 id and the proposal-only keys from the id map as notes (MG-644 clarification Q1).
+ROUND6 = {
+    "round": 6, "first": 644, "last": 827, "baseline_count": 643,
+    "plan": "docs/lab/engineering/autocreator.md",
+    "historical_plan": "docs/lab/engineering/rounds/archive/autocreator-round5.md",
+    "manifest": "docs/lab/engineering/rounds/round6/ledger-append.json",
+    "owner_plan": "docs/lab/round6/round6-plan.md", "format": "midigenesis.round6.ledger_append_provenance",
+    "requires": "round5", "audit": "round6_migration_check.py",
+    "id_map": "docs/lab/engineering/rounds/round6/id-map.json",
+    "scope_note": ("Round 6 owner started after MG-643; the 643 prior records are preserved exactly as data (digest "
+                   "baseline_records_sha256 at baseline_revision); 184 new records appended pending by "
+                   "`ledger.py extend --round 6` with MG ids assigned in the proposal's mg_order; never re-append."),
+}
+ROUNDS = {4: ROUND4, 5: ROUND5, 6: ROUND6}
+# Proposal-only keys of the Round 6 proposal, in note order (scripts/round6_bootstrap.py PROPOSAL_ONLY)
+ROUND6_PROPOSAL_KEYS = ("speckit_prompts", "paper_claims", "theme", "experiments", "evidence_expected", "files", "kind",
+                        "cost")
 
 
 def _mg(n: int) -> str:
@@ -844,6 +872,36 @@ def _id_problems(got: list, expected: list, label: str) -> list[str]:
     return errs
 
 
+def proposal_notes(entry: dict) -> list[str]:
+    """MG-644: one note per proposal fact of an id-map entry: `R6 id: R6-NNN`, then `R6 proposal <key>: <value>` for
+    each proposal-only key present (strings verbatim, other values compact JSON)."""
+    out = [f"R6 id: {entry['r6']}"]
+    for k in ROUND6_PROPOSAL_KEYS:
+        if k in entry:
+            v = entry[k]
+            out.append(f"R6 proposal {k}: " + (v if isinstance(v, str) else
+                                                json.dumps(v, ensure_ascii=False, separators=(",", ":"))))
+    return out
+
+
+def id_map_notes(cfg: dict, ids: list) -> tuple[dict, list[str]]:
+    """Notes per MG id from the round's id map (cfg["id_map"], relative to the repository or absolute)."""
+    p = Path(cfg["id_map"])
+    p = p if p.is_absolute() else ROOT / p
+    try:
+        m = json.loads(p.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as e:
+        return {}, [f"id map {cfg['id_map']} unreadable ({e})"]
+    by = {}
+    for e in m.get("features") or []:
+        if isinstance(e, dict) and e.get("mg") in by:
+            return {}, [f"{e.get('mg')} appears twice in the Round {cfg['round']} id map"]
+        if isinstance(e, dict) and isinstance(e.get("mg"), str) and isinstance(e.get("r6"), str):
+            by[e["mg"]] = proposal_notes(e)
+    errs = [f"{i} is not in the Round {cfg['round']} id map" for i in ids if i not in by]
+    return by, errs
+
+
 def round_records(plan: list[dict], prior_ids: list, cfg: dict) -> tuple[list[dict], list[str]]:
     """The records a round's extend appends: the plan entries cfg.first..cfg.last after the prior ledger IDs (MG-582,
     generalized by MG-612). The round's owner amendments are never extend records."""
@@ -865,9 +923,15 @@ def round_records(plan: list[dict], prior_ids: list, cfg: dict) -> tuple[list[di
             if p not in known:
                 errs.append(f"{e['id']}: predecessor {p} is unknown or not earlier in the plan")
         known.add(e["id"])
+    notes = {}
+    if not errs and cfg.get("id_map"):
+        notes, errs = id_map_notes(cfg, [e["id"] for e in entries])
     if errs:
         return [], errs
-    return [build_record(e) for e in entries], []
+    records = [build_record(e) for e in entries]
+    for r in records:
+        r["notes"] = list(notes.get(r["id"], []))
+    return records, []
 
 
 def round4_records(plan: list[dict], prior_ids: list) -> tuple[list[dict], list[str]]:
