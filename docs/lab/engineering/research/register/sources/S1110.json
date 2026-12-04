@@ -1,0 +1,25 @@
+{
+  "id": "S1110",
+  "category": "evaluation",
+  "title": "Large Language Models Cannot Self-Correct Reasoning Yet",
+  "authors": "Jie Huang; Xinyun Chen; Swaroop Mishra; Huaixiu Steven Zheng; Adams Wei Yu; Xinying Song; Denny Zhou",
+  "year": "2024",
+  "venue": "ICLR 2024 (arXiv:2310.01798)",
+  "doi": "none",
+  "url": "https://arxiv.org/abs/2310.01798",
+  "access_date": "2026-12-02",
+  "verification_level": "abstract",
+  "verified_via": "One read-only page fetch on 2026-12-02 (MG-613 research)",
+  "locator": "Abstract",
+  "claim": "Without external feedback, LLMs generally cannot correct their own reasoning and their accuracy sometimes drops after trying.",
+  "method": "Experimental, reasoning benchmarks.",
+  "limitations": "Reasoning tasks, not creative work; abstract-level verification.",
+  "provenance_license": "Cited and paraphrased only; no text copied.",
+  "design_hypothesis": "Repair must be grounded in external checks (validator, lint, metrics), not in self-critique alone.",
+  "alternatives": "Free self-critique rounds.",
+  "test": "scripts/round5_research_check.py (CTest docs.round5_research_mg613); owning feature tests per the Round 5 note",
+  "decision": "MG-625: repair driven by validator and lint output.",
+  "informs": [
+    "MG-625"
+  ]
+}

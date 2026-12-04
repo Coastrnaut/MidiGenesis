@@ -1,0 +1,23 @@
+{
+  "id": "S360",
+  "category": "api-spec",
+  "title": "Write-Ahead Logging",
+  "authors": "SQLite Consortium / D. Richard Hipp (sqlite.org)",
+  "year": "living page",
+  "venue": "sqlite.org",
+  "doi": "none",
+  "url": "https://www.sqlite.org/wal.html",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "https://www.sqlite.org/wal.html",
+  "claim": "WAL lets readers and writers proceed concurrently, needs shared memory so all processes must be on the same host (no network filesystem), keeps -wal and -shm files beside the database, checkpoints copy WAL content back (default near 1000 pages) and long readers can stall them; synchronous FULL syncs the WAL on every commit while NORMAL may lose recent commits on power loss.",
+  "locator": "sections 1 Overview, 2.1 Checkpointing, 3 Activating and configuring WAL mode",
+  "limitations": "Living page; behaviour depends on version and VFS; no measurement made here.",
+  "provenance_license": "SQLite documentation is in the public domain (S364); paraphrased, nothing copied or committed.",
+  "decision": "Workspace database runs in WAL mode on a local disk only, one writer, readers on separate connections; checkpoints off the UI thread; -wal/-shm treated as part of the database.",
+  "informs": [
+    "MG-317",
+    "MG-319",
+    "MG-344"
+  ]
+}

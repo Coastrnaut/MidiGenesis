@@ -1,0 +1,25 @@
+{
+  "id": "S1256",
+  "category": "theory",
+  "title": "Reverse Extensions and Multi-Layered Experiences of Harmony in Drake's Harmonic Loops",
+  "authors": "Stephen Hudson",
+  "year": "2023",
+  "venue": "Current Musicology 109/110, 74-99",
+  "doi": "10.52214/cm.v109i.10139",
+  "url": "https://api.crossref.org/works?query.bibliographic=Reverse+Extensions+Multi-Layered+Experiences+of+Harmony+Harmonic+Loops+Hudson&rows=3",
+  "access_date": "2026-12-03",
+  "verification_level": "abstract",
+  "verified_via": "One read-only page fetch on 2026-12-03 (MG-635 research); Crossref record with abstract (publisher page refused automated access)",
+  "locator": "Abstract",
+  "claim": "In fixed harmonic loops of contemporary hip-hop/R&B, the bass often moves a third or more below the chord root, so the loop can be heard as extended chords or as separate harmonic and bass layers; chord identity draws on jazz chord-substitution ideas.",
+  "method": "Music-theoretic analysis of one recording catalogue.",
+  "limitations": "One catalogue; abstract-level verification; the work is analysed, never imitated.",
+  "provenance_license": "Cited and paraphrased only; no text copied.",
+  "design_hypothesis": "An R&B preset uses short fixed loops of extended (seventh and ninth) chords from the jazz grammar with an independent bass line.",
+  "alternatives": "Triadic pop harmony.",
+  "test": "tests/core_standalone/genre_presets_check.cpp (CTest core.genre_presets); docs/lab/engineering/rounds/round5/research/genre-presets.md",
+  "decision": "MG-635 rnb jazz grammar, one chord per bar, anticipating bass.",
+  "informs": [
+    "MG-635"
+  ]
+}

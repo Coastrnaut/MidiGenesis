@@ -1,0 +1,24 @@
+{
+  "id": "S586",
+  "category": "evaluation",
+  "title": "Less is More: Optimizing Function Calling for LLM Execution on Edge Devices",
+  "authors": "V. Paramanayakam, A. Karatzas, I. Anagnostopoulos, D. Stamoulis",
+  "year": "2024",
+  "venue": "arXiv 2411.15399 (accepted at DATE 2025)",
+  "url": "https://arxiv.org/abs/2411.15399",
+  "verification_level": "abstract",
+  "verified_via": "Read-only fetch of the arXiv abstract page on 2026-11-30 (MG-361 research)",
+  "claim": "Offering a model fewer, dynamically selected tools improved function-calling success on edge hardware and reduced execution time (up to about 70 percent) and power (up to about 40 percent), without fine-tuning.",
+  "locator": "Abstract",
+  "limitations": "Abstract only; general function-calling benchmarks, not music; hardware and model set differ from a local 27B Qwen server.",
+  "provenance_license": "Abstract paraphrased; nothing copied.",
+  "decision": "MG-361: supports curated per-role subsets for the local model path; the benefit for MidiGenesis is not claimed and is measured by MG-375.",
+  "design_hypothesis": "Role-specific subsets improve tool-call success for the local model compared with the full registry.",
+  "alternatives": "Full registry with a larger local context window (rejected for now; MG-375 can compare).",
+  "test": "MG-375 (planned comparison of plan-only and tool-use variants); here only the structural bounds are tested.",
+  "access_date": "2026-11-30",
+  "doi": "none",
+  "informs": [
+    "MG-361"
+  ]
+}

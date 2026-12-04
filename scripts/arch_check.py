@@ -15,6 +15,9 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # python -I: make sibling modules importable
+import repo_files  # noqa: E402  (git ls-files based enumeration; never walks build trees or worktrees)
+
 REPO = Path(__file__).resolve().parent.parent
 SRC_SUFFIXES = {".cpp", ".h", ".hpp", ".cc", ".cxx", ".inl"}
 INCLUDE_RE = re.compile(r'^\s*#\s*include\s*[<"]([^>"]+)[>"]')
@@ -52,9 +55,29 @@ def strip_code(text: str) -> list[str]:
     return out
 
 
+_STRIPPED: dict = {}
+_DIR_FILES: dict = {}
+
+
+def stripped_lines(f: Path) -> list:
+    """strip_code of a file, memoized: include and construct rules scan the same file up to ~7 times."""
+    key = str(f)
+    if key not in _STRIPPED:
+        _STRIPPED[key] = strip_code(f.read_text(encoding="utf-8", errors="replace"))
+    return _STRIPPED[key]
+
+
+def dir_files(d: Path) -> list:
+    """sorted(d.rglob("*")) memoized per directory (several rules share a layer path)."""
+    key = str(d)
+    if key not in _DIR_FILES:
+        _DIR_FILES[key] = sorted(d.rglob("*"))
+    return _DIR_FILES[key]
+
+
 def link_edges(root: Path) -> dict:
     edges = {}
-    for cm in root.rglob("CMakeLists.txt"):
+    for cm in repo_files.find(root, names="CMakeLists.txt"):
         rel = cm.relative_to(root).as_posix()
         if rel.startswith(("build/", ".claude/", "out/")):
             continue
@@ -122,11 +145,11 @@ def main() -> int:
             d = root / base
             if not d.is_dir():
                 continue  # future module: rule inert until it exists
-            for f in sorted(d.rglob("*")):
+            for f in dir_files(d):
                 if f.suffix.lower() not in SRC_SUFFIXES or not f.is_file():
                     continue
                 files += 1
-                for n, line in enumerate(strip_code(f.read_text(encoding="utf-8", errors="replace")), 1):
+                for n, line in enumerate(stripped_lines(f), 1):
                     m = INCLUDE_RE.match(line)
                     if m and any(p.search(m.group(1)) for p in pats):
                         problems.append(f"ARCH {rule['id']} {f.relative_to(root).as_posix()}:{n} {m.group(1)}")
@@ -149,14 +172,14 @@ def main() -> int:
             d = root / base
             if not d.is_dir():
                 continue
-            for f in sorted(d.rglob("*")):
+            for f in dir_files(d):
                 if f.suffix.lower() not in SRC_SUFFIXES or not f.is_file():
                     continue
                 rel = f.relative_to(root).as_posix()
                 if rel in allow or rel.startswith(("build/", ".claude/", "out/")):
                     continue
                 files += 1
-                for n, line in enumerate(strip_code(f.read_text(encoding="utf-8", errors="replace")), 1):
+                for n, line in enumerate(stripped_lines(f), 1):
                     if rule.get("skip_preprocessor") and line.lstrip().startswith("#"):
                         continue
                     for p in pats:

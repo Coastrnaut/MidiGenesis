@@ -1,0 +1,25 @@
+{
+  "id": "S458",
+  "category": "security",
+  "title": "CredWriteW function (wincred.h)",
+  "authors": "Microsoft",
+  "year": "2018 (ms.date 2018-12-05; page updated 2024)",
+  "venue": "Microsoft Learn, Win32 API reference",
+  "doi": "none",
+  "url": "https://learn.microsoft.com/en-us/windows/win32/api/wincred/nf-wincred-credwritew",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "Read-only fetch of the reference page on 2026-11-30 (MG-316); read Parameters, Return value and Remarks.",
+  "locator": "Summary; Return value table (ERROR_NO_SUCH_LOGON_SESSION etc.); Remarks",
+  "claim": "CredWrite creates or replaces a credential in the current user's credential set, keyed by target name and type, associated with the logon session of the current token; network logon sessions have no credential set and fail with ERROR_NO_SUCH_LOGON_SESSION.",
+  "method": "Vendor API documentation.",
+  "limitations": "Persistence and blob-size limits are documented on the CREDENTIAL structure page, which was not read; says nothing about malware running as the same user.",
+  "provenance_license": "Microsoft documentation cited and paraphrased; nothing copied.",
+  "design_hypothesis": "Storing provider keys in Credential Manager keyed by an opaque profile ID keeps secrets out of the workspace database and exports.",
+  "alternatives": "Plaintext key file (kept only as an explicitly warned legacy option); keys in the workspace database (forbidden).",
+  "test": "MG-483/MG-576 tests: workspace and archive contain only profile IDs; a failed credential read surfaces a configuration issue instead of a fallback to another provider.",
+  "decision": "Prefer Windows Credential Manager for provider secrets; workspaces store opaque provider profile IDs only.",
+  "informs": [
+    "MG-316"
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "id": "S773",
+  "category": "security",
+  "title": "A better zip bomb",
+  "authors": "David Fifield",
+  "year": "2019",
+  "venue": "13th USENIX Workshop on Offensive Technologies (WOOT 19)",
+  "doi": "none",
+  "url": "https://www.usenix.org/conference/woot19/presentation/fifield",
+  "access_date": "2026-12-01",
+  "verification_level": "abstract",
+  "verified_via": "One read-only page fetch of the USENIX presentation page on 2026-12-01 (MG-354 research); abstract read.",
+  "method": "Abstract read; reproduced by crafted archives with overlapping entries and declared expansion ratios in the tests.",
+  "locator": "Abstract",
+  "claim": "Overlapping files inside the zip container give a non-recursive zip bomb whose output grows quadratically with its size, over 28 million to one at the format's limits, and more with 64-bit extensions.",
+  "limitations": "Abstract only; the paper's own mitigation discussion was not read. MidiGenesis imports stored entries only, so its defences are refusing overlap, declared ratios and size limits before reading data.",
+  "provenance_license": "Abstract paraphrased; nothing copied.",
+  "decision": "MG-354: the directory reader refuses overlapping entries, the importer refuses any declared ratio above 1:1 for stored data (100:1 for any method) and enforces per-entry and total size limits before reading data.",
+  "design_hypothesis": "If overlap, declared ratio and declared sizes are checked from the directory alone, no bomb is expanded.",
+  "alternatives": "Streaming decompression with an output cap (not needed: compressed entries are refused).",
+  "test": "tests/core_standalone/workspace_archive_import_check.cpp (overlapping entries, bomb ratio, oversize)",
+  "informs": [
+    "MG-354"
+  ]
+}

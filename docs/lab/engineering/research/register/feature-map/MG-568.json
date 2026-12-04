@@ -1,0 +1,4 @@
+{
+  "sources": [],
+  "rationale": "No external source needed: reuses S410, S411, S412 and S783..S785 for the keyboard-only journey and owner checks; the decisions rest on the repository's own tests (research note docs/lab/engineering/rounds/round3/research/mg-568-accessibility-usability-test.md)."
+}

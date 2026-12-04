@@ -1,0 +1,21 @@
+{
+  "id": "S364",
+  "category": "legal-license",
+  "title": "SQLite Copyright",
+  "authors": "SQLite Consortium / D. Richard Hipp (sqlite.org)",
+  "year": "living page",
+  "venue": "sqlite.org",
+  "doi": "none",
+  "url": "https://www.sqlite.org/copyright.html",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "https://www.sqlite.org/copyright.html",
+  "claim": "SQLite code and documentation are dedicated to the public domain; some build scripts carry other licences but do not end up in the library; a Warranty of Title can be purchased where a licence document is required.",
+  "locator": "page body: public domain dedication and Warranty of Title",
+  "limitations": "Not legal advice; jurisdictions that do not recognise the public domain are mentioned by the page itself.",
+  "provenance_license": "Official licence statement; nothing vendored.",
+  "decision": "Vendoring a pinned amalgamation is licence-compatible with MIT distribution but is held for owner approval of the download; the Qt-bundled copy is covered by the Qt third-party inventory.",
+  "informs": [
+    "MG-317"
+  ]
+}

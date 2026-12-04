@@ -1,0 +1,25 @@
+{
+  "id": "S813",
+  "category": "hci",
+  "title": "Language Models Don't Always Say What They Think: Unfaithful Explanations in Chain-of-Thought Prompting",
+  "authors": "Miles Turpin, Julian Michael, Ethan Perez, Samuel R. Bowman",
+  "year": "2023",
+  "venue": "NeurIPS 2023 (arXiv:2305.04388)",
+  "doi": "none",
+  "url": "https://arxiv.org/abs/2305.04388",
+  "access_date": "2026-12-01",
+  "verification_level": "abstract",
+  "verified_via": "One read-only page fetch of the arXiv abstract page on 2026-12-01 (MG-455 research)",
+  "claim": "Chain-of-thought explanations can be plausible yet systematically misrepresent the true reason for a model's prediction: biasing features added to inputs (for example, reordering few-shot answer options) heavily influence explanations without being mentioned, and models rationalize biased answers; accuracy fell by up to 36% on BIG-Bench Hard tasks in the reported setting.",
+  "locator": "Abstract",
+  "method": "Controlled experiments with biased few-shot prompts on 13 BIG-Bench Hard tasks and a social-bias task (GPT-3.5, Claude 1.0).",
+  "limitations": "Older models and specific biasing setups; read at abstract level only; says nothing about music.",
+  "provenance_license": "Abstract paraphrased; nothing copied.",
+  "design_hypothesis": "Showing a model's stated summary as its reasoning would overclaim; labelling it as the result's own statement and placing it beside verifiable evidence (exact changes, measures, recorded provenance) keeps the person's judgement grounded in what actually changed.",
+  "alternatives": "Present the text as the model's reasoning (rejected: may be unfaithful); hide all model text (rejected: loses useful bar-linked findings).",
+  "test": "tests/core_standalone/proposal_detail_check.cpp (heading, disclaimer, absence of reasoning claims); tests/gui/test_proposal_detail_panel.cpp",
+  "decision": "MG-455: the detail shows a validated summary under 'Summary supplied with the result' with a disclaimer that it is not the model's internal reasoning, never reads transcripts, and always shows the exact changes and recorded provenance.",
+  "informs": [
+    "MG-455"
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "id": "S790",
+  "category": "orchestration",
+  "title": "Non-Determinism of \"Deterministic\" LLM Settings",
+  "authors": "Berk Atil, Sarp Aykent, Alexa Chittams, Lisheng Fu, Rebecca J. Passonneau, Evan Radcliffe, Guru Rajan Rajagopal, Adam Sloan, Tomasz Tudrej, Ferhan Ture, Zhe Wu, Lixinyu Xu, Breck Baldwin",
+  "year": "2024 (v5 2025)",
+  "venue": "arXiv preprint 2408.04667",
+  "doi": "none",
+  "url": "https://arxiv.org/abs/2408.04667",
+  "access_date": "2026-12-01",
+  "verification_level": "abstract",
+  "verified_via": "One read-only fetch of the arXiv abstract page on 2026-12-01 (MG-494 research)",
+  "claim": "Across five LLMs, eight tasks and ten runs with settings configured to be deterministic, outputs for identical inputs varied; accuracy differed by up to 15 % between runs and the gap between best and worst possible performance reached up to 70 %; no model gave repeatable accuracy on all tasks, let alone identical output strings.",
+  "locator": "Abstract",
+  "method": "Empirical measurement study (preprint; repeated runs, agreement metrics TARr@N and TARa@N).",
+  "limitations": "Preprint; general NLP tasks, not symbolic music; models and serving stacks of 2024; the abstract was read, not the full paper.",
+  "provenance_license": "Abstract paraphrased; nothing copied.",
+  "design_hypothesis": "A model turn that is sent again after its answer was lost yields a new answer that may differ; resume must reuse saved answers and label a re-sent one instead of assuming reproducibility.",
+  "alternatives": "Treat a deterministic setting as reproducible and re-ask silently (rejected: answers differ and the call is paid twice).",
+  "test": "tests/core_standalone/resume_routing_scenario.h toolLoopMatrix (resentAfterUnknown only after the person's retry; saved answers replayed with zero calls).",
+  "decision": "MG-494: saved answers are the only authority on resume; a re-sent turn is recorded with resent_after_unknown/new_answer and reported as possibly different.",
+  "informs": [
+    "MG-494"
+  ]
+}

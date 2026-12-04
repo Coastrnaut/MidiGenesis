@@ -1,0 +1,24 @@
+{
+  "id": "S317",
+  "category": "hci",
+  "title": "How to Conduct a Heuristic Evaluation",
+  "authors": "Kate Moran; Kelley Gordon (Nielsen Norman Group)",
+  "year": "2023",
+  "venue": "Nielsen Norman Group article (2023-06-25)",
+  "doi": "none",
+  "url": "https://www.nngroup.com/articles/how-to-conduct-a-heuristic-evaluation/",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "Fetched the article page: preparation, independent evaluation, aggregation, discussion and limitations sections.",
+  "locator": "Sections on preparation, individual evaluation, aggregation and discussion, limitations",
+  "claim": "Heuristic evaluation is an inspection method in which 3-5 evaluators independently review a scoped interface against heuristics in a 1-2 hour timebox, log each issue, then aggregate and discuss; it finds probable issues cheaply but does not replace research with real users, and a heuristic violation is not automatically a problem.",
+  "method": "Practitioner method guide; no study reported.",
+  "limitations": "This feature uses one evaluator (an agent) and a source-code inspection plus offscreen behaviour rather than an interactive session, so coverage is lower than the recommended 3-5 evaluators.",
+  "provenance_license": "NN/g article cited and paraphrased; no text copied.",
+  "decision": "Document scope, evaluator count and inspection mode explicitly, and treat findings as probable issues to be confirmed by later automated task tests (MG-552..MG-557) and an optional owner walkthrough (MG-569).",
+  "alternatives": "Wait for a multi-evaluator review (no human evaluators in scope; owner decision excludes participant studies).",
+  "test": "Checker requires the evaluator-count and inspection-mode disclosure in the Method section and the evidence-status marker.",
+  "informs": [
+    "MG-305"
+  ]
+}

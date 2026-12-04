@@ -1,0 +1,21 @@
+{
+  "id": "S110",
+  "category": "evaluation",
+  "title": "Sample Quantiles in Statistical Packages",
+  "authors": "Hyndman, R. J.; Fan, Y.",
+  "year": "1996",
+  "venue": "The American Statistician 50(4):361-365",
+  "doi": "10.1080/00031305.1996.10473566",
+  "url": "https://doi.org/10.1080/00031305.1996.10473566",
+  "access_date": "2026-11-30",
+  "verification_level": "bibliographic record",
+  "verified_via": "https://api.crossref.org/works/10.1080/00031305.1996.10473566",
+  "claim": "Statistical packages implement several different sample quantile definitions; the paper compares them. Definition 7 interpolates linearly between order statistics at position (n - 1)p.",
+  "locator": "Crossref record (title, authors, volume, issue, pages); article text not read",
+  "limitations": "Only the bibliographic record was verified; the definition-7 formula is used in its standard statement and cross-checked against Python statistics.quantiles(method='inclusive') by the MG-273 oracle. A statistics method paper, not music-specific; says nothing about musical targets.",
+  "provenance_license": "American Statistical Association / Taylor & Francis article; cited, not reproduced.",
+  "decision": "MG-273 calibration bands use definition-7 quantiles (q10..q90) of calibration-split values of original synthetic reference pieces; bands are descriptive, never quality targets.",
+  "informs": [
+    "MG-273"
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "id": "S114",
+  "category": "evaluation",
+  "title": "Individual Comparisons by Ranking Methods",
+  "authors": "Frank Wilcoxon",
+  "year": "1945",
+  "venue": "Biometrics Bulletin 1(6):80-83",
+  "doi": "10.2307/3001968",
+  "url": "https://doi.org/10.2307/3001968",
+  "access_date": "2026-11-30",
+  "verification_level": "bibliographic record",
+  "verified_via": "https://api.crossref.org/works/10.2307/3001968",
+  "claim": "Introduces rank tests for paired and unpaired comparisons; standard attribution of the signed-rank test on paired differences (ranks of absolute differences summed by sign).",
+  "locator": "Crossref record (title, author, volume, issue, first page); article text not read",
+  "limitations": "Only the bibliographic record was verified; the test is used in its standard textbook form (zeros dropped, mid-ranks, exact permutation distribution) and checked against an independent brute-force oracle. Says nothing about music or listeners.",
+  "provenance_license": "Biometrics Bulletin (International Biometric Society / JSTOR); cited, not reproduced; own implementation.",
+  "decision": "MG-285 implements the preregistered signed-rank test with an exact two-sided p from the tied-rank permutation distribution; MG-286 reuses it for paired metric differences.",
+  "informs": [
+    "MG-285",
+    "MG-286"
+  ]
+}

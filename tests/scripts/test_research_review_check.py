@@ -13,7 +13,9 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
 import research_review_check as rrc  # noqa: E402
 
-SOURCES = json.loads((ROOT / "docs/lab/engineering/research/sources.json").read_text(encoding="utf-8"))
+from source_register import load_register  # noqa: E402
+
+SOURCES = load_register(ROOT / "docs/lab/engineering/research")
 REVIEW = (ROOT / "docs/lab/engineering/rounds/round3/research/research-review.md").read_text(encoding="utf-8")
 PLAN = (ROOT / "docs" / "lab" / "engineering" / "rounds" / "archive" / "autocreator-round3.md").read_text(encoding="utf-8")
 

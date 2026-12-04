@@ -1,0 +1,25 @@
+{
+  "id": "S461",
+  "category": "api-spec",
+  "title": "LM Studio: OpenAI Compatibility Endpoints",
+  "authors": "Element Labs (LM Studio)",
+  "year": "living document (read 2026-11-30)",
+  "venue": "lmstudio.ai developer documentation",
+  "doi": "none",
+  "url": "https://lmstudio.ai/docs/app/api/endpoints/openai",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "Read-only fetch of the page on 2026-11-30 (MG-316).",
+  "locator": "Whole page: base URL example, supported endpoints list",
+  "claim": "LM Studio exposes OpenAI-compatible endpoints (models, responses, chat completions, completions, embeddings) at a base URL such as http://localhost:1234/v1, with the model field set to the LM Studio model identifier.",
+  "method": "Vendor documentation.",
+  "limitations": "Living page; no statement about where a loaded model or plug-in may send data; port is configurable so 1234 is only the example default.",
+  "provenance_license": "LM Studio documentation cited and paraphrased; nothing copied.",
+  "design_hypothesis": "A local Qwen profile can use the same OpenAI-compatible request shape through the shared guarded transport, restricted to a loopback endpoint by default.",
+  "alternatives": "Custom native inference (out of scope per constitution).",
+  "test": "MG-482/MG-493 tests: local profile accepts loopback URLs only unless explicitly approved; no remote fallback when the local server is down.",
+  "decision": "Treat LM Studio as an approved local HTTP endpoint through the unified provider factory; loopback by default.",
+  "informs": [
+    "MG-316"
+  ]
+}

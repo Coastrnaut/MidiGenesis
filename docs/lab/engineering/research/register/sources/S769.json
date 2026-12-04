@@ -1,0 +1,25 @@
+{
+  "id": "S769",
+  "category": "api-spec",
+  "title": "QMainWindow Class (Qt 6)",
+  "authors": "The Qt Company",
+  "year": "2026",
+  "venue": "Qt 6 documentation, Qt Widgets module",
+  "doi": "none",
+  "url": "https://doc.qt.io/qt-6/qmainwindow.html",
+  "access_date": "2026-12-01",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-01 (MG-406 research); saveState(), restoreState() and restoreDockWidget() read.",
+  "method": "Official API documentation read; used to decide that dock arrangements are saved per shell.",
+  "locator": "saveState(int version): tool bars and dock widgets identified by objectName; restoreState(state, version): returns false and leaves the window unchanged on a version mismatch; only pass trusted data; restoreDockWidget()",
+  "claim": "A saved main-window state identifies tool bars and docks by object name and carries a version number; restoring with a different version leaves the window unchanged, and the data should only come from a previous save.",
+  "limitations": "The page does not say what happens to saved docks that no longer exist; the shells' different panel sets are therefore kept apart rather than relying on restore behaviour.",
+  "provenance_license": "Qt documentation paraphrased; nothing copied.",
+  "decision": "MG-406: the classic studio keeps its arrangement under window/state and Studio 2.0 under window/studio2/state (in addition to its per-workspace layouts), so switching shells never applies one panel set's arrangement to the other.",
+  "design_hypothesis": "Separate keys per panel set make switching shells in either direction harmless.",
+  "alternatives": "One shared key (Studio 2.0 would show consolidated classic docks or hide its own).",
+  "test": "tests/gui/test_shell_parity.cpp (arrangement per shell)",
+  "informs": [
+    "MG-406"
+  ]
+}

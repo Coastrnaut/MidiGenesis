@@ -1,0 +1,24 @@
+{
+  "id": "S036",
+  "category": "evaluation",
+  "title": "Evaluation of Musical Creativity and Musical Metacreation Systems",
+  "authors": "Kat Agres; Jamie Forth; Geraint A. Wiggins",
+  "year": "2016",
+  "venue": "ACM Computers in Entertainment 14(3), article 3",
+  "doi": "10.1145/2967506",
+  "url": "https://doi.org/10.1145/2967506",
+  "access_date": "2026-11-30",
+  "verification_level": "abstract",
+  "verified_via": "Semantic Scholar record",
+  "claim": "Creativity claims are rarely tested objectively; recommends evaluation via audience perception/cognition/affect and internal evaluation mechanisms.",
+  "locator": "abstract",
+  "limitations": "Position/review paper; no single validated metric.",
+  "provenance_license": "ACM copyright.",
+  "decision": "Critic is an internal feedback mechanism whose scores are validated against listener data, never self-certified.",
+  "informs": [
+    "MG-216",
+    "MG-219",
+    "MG-283",
+    "MG-287"
+  ]
+}

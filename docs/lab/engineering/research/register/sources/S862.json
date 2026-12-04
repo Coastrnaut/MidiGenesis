@@ -1,0 +1,25 @@
+{
+  "id": "S862",
+  "category": "orchestration",
+  "title": "DAGs: Control Flow - Trigger Rules and Branching (Apache Airflow documentation)",
+  "authors": "The Apache Software Foundation",
+  "year": "2026 (living documentation, stable)",
+  "venue": "airflow.apache.org",
+  "doi": "none",
+  "url": "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/dags.html",
+  "access_date": "2026-12-01",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-01 (MG-478 research)",
+  "claim": "By default a task runs only when all its direct upstream tasks succeeded (all_success); skipped tasks propagate through this rule, so downstream tasks of a skipped task are skipped as well, which the documentation warns is rarely what is wanted after a branch.",
+  "locator": "Control Flow: Trigger Rules; Branching",
+  "method": "Vendor documentation of a workflow scheduler.",
+  "limitations": "Data pipeline scheduling, not music; Airflow offers other trigger rules that MidiGenesis does not have.",
+  "provenance_license": "Apache documentation paraphrased; nothing copied.",
+  "design_hypothesis": "Because every MidiGenesis prerequisite works like all_success, skipping a prerequisite silently strands every task that depends on it; refusing the skip and naming those tasks keeps the plan executable and the consequence visible.",
+  "alternatives": "Cascade the skip to every dependent automatically (rejected: cancels named work without the person choosing it); treat skipped prerequisites as satisfied (rejected: dependents would build on missing music).",
+  "test": "tests/core_standalone/queue_controls_check.cpp (skip preview equals the graph oracle for every task; skip refused while dependents are unfinished)",
+  "decision": "MG-478: a task can be skipped only when no unfinished task depends on it directly or indirectly; otherwise the skip is refused and every unfinished dependent is named.",
+  "informs": [
+    "MG-478"
+  ]
+}

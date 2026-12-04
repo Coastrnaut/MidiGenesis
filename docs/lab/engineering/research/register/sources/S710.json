@@ -1,0 +1,25 @@
+{
+  "id": "S710",
+  "category": "accessibility",
+  "title": "ListItem Control Type (UI Automation)",
+  "authors": "Microsoft",
+  "year": "2025",
+  "venue": "Microsoft Learn, Win32 UI Automation documentation",
+  "doi": "none",
+  "url": "https://learn.microsoft.com/en-us/windows/win32/winauto/uiauto-supportlistitemcontroltype",
+  "access_date": "2026-12-01",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-01 (MG-530 research).",
+  "claim": "A list item's Name comes from its text label; IsOffscreen must say whether the item is scrolled into view; a selectable list item implements the SelectionItem pattern; focus-changed, name-changed and structure-changed events are required; a container hosting list items should navigate between the items with the arrow keys.",
+  "locator": "Relevant Properties; Required Control Patterns; Required Events; Remarks",
+  "method": "Platform specification for UI Automation providers.",
+  "limitations": "Written for UI Automation providers in general; Qt maps its own interfaces to these properties, which this feature checks through Qt's interface only, not with a UI Automation client or screen reader.",
+  "provenance_license": "Microsoft documentation paraphrased; nothing copied.",
+  "design_hypothesis": "Exposing each note in view as a list item whose name carries pitch, position, length, velocity, track and state, with offscreen marking and focus and name-change events, lets a screen-reader user identify and follow the note being edited.",
+  "alternatives": "One long description of the whole roll (no per-note navigation); a separate mirrored list widget (two focus targets and selections).",
+  "test": "tests/gui/test_layered_roll_accessibility.cpp; core.pianoroll_accessible_notes",
+  "decision": "MG-530: the layered roll has role List and one ListItem per note in view; names from describeNote; the cursor note outside the view stays listed and is marked offscreen; Focus, SelectionWithin, NameChanged and ValueChanged events; keyboard focus never moves.",
+  "informs": [
+    "MG-530"
+  ]
+}

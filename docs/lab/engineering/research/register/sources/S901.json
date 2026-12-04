@@ -1,0 +1,24 @@
+{
+  "id": "S901",
+  "category": "daw-practice",
+  "title": "Logic Pro 10.1 Help: Create and save comps",
+  "authors": "Apple Inc.",
+  "year": "2015",
+  "venue": "Logic Pro Help (help.apple.com)",
+  "doi": "none",
+  "url": "https://help.apple.com/logicpro/mac/10.1/en.lproj/lgcpb193382e.html",
+  "access_date": "2026-12-01",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-01 (MG-508 research); whole page read.",
+  "claim": "With Quick Swipe Comping a musician drags across sections of takes to assemble one comp; selecting a section in one take deselects the same section in the others, and comps can be saved and named so earlier comps remain available.",
+  "locator": "Create and save comps (Quick Swipe Comping; Duplicate Comp; Create New Comp)",
+  "limitations": "Audio take folders only; the page does not say how unused takes are retained; MIDI candidate notes have identities and dependencies (tracks, chords) that audio takes do not.",
+  "provenance_license": "Apple documentation paraphrased; nothing copied.",
+  "decision": "MG-508: the person accepts candidate material by track and bar range; the exact resulting version is previewed before anything is written and the candidate itself stays unchanged.",
+  "design_hypothesis": "Section-wise selection from alternatives is a familiar studio idiom; showing the assembled result before committing prevents surprises.",
+  "alternatives": "Note-by-note picking only (slow for whole sections); whole-candidate acceptance only (MG-388; too coarse).",
+  "test": "core.selective_acceptance_standalone",
+  "informs": [
+    "MG-508"
+  ]
+}

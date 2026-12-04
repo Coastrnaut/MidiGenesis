@@ -1,0 +1,25 @@
+{
+  "id": "S049",
+  "category": "algorithmic",
+  "title": "GenJam: A Genetic Algorithm for Generating Jazz Solos",
+  "authors": "John A. Biles",
+  "year": "1994",
+  "venue": "Proc. ICMC 1994, pp. 131-137",
+  "doi": "none",
+  "url": "https://quod.lib.umich.edu/i/icmc/bbp2372.1994.033",
+  "access_date": "2026-11-30",
+  "verification_level": "abstract",
+  "verified_via": "Search results for the Michigan ICMC archive record; hosted full-text snippet",
+  "claim": "Hierarchical populations of melodic ideas mapped through chord-implied scales, with human mentor feedback as fitness.",
+  "locator": "abstract/introduction (snippet)",
+  "limitations": "Interactive fitness bottleneck noted in later literature.",
+  "provenance_license": "ICMA/author copyright.",
+  "decision": "Default fitness from deterministic critic scores; optional human ratings cached by genome hash; fixed seed+critic reproduces population history.",
+  "informs": [
+    "MG-193",
+    "MG-277",
+    "MG-278",
+    "MG-281",
+    "MG-282"
+  ]
+}

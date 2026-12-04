@@ -1,0 +1,26 @@
+{
+  "id": "S031",
+  "category": "mir-features",
+  "title": "jSymbolic 2.2: Extracting Features from Symbolic Music for use in Musicological and MIR Research",
+  "authors": "Cory McKay; Julie E. Cumming; Ichiro Fujinaga",
+  "year": "2018",
+  "venue": "Proc. 19th ISMIR 2018, Paris",
+  "doi": "none",
+  "url": "https://ismir2018.ismir.net/doc/pdfs/26_Paper.pdf",
+  "access_date": "2026-11-30",
+  "verification_level": "abstract",
+  "verified_via": "Search results quoting abstract; https://jmir.sourceforge.net/jSymbolic.html ; SourceForge project licence",
+  "claim": "Extractor with 246 unique features across pitch, melody/intervals, chords, rhythm, instrumentation, texture and dynamics.",
+  "locator": "abstract",
+  "limitations": "Descriptive, many correlated features.",
+  "provenance_license": "jMIR/jSymbolic GPLv3 - not linked or copied; reimplement from published definitions only.",
+  "decision": "Feature list used as coverage checklist for the descriptor catalog; correlated-feature audit before weighting.",
+  "informs": [
+    "MG-257",
+    "MG-258",
+    "MG-259",
+    "MG-263",
+    "MG-265",
+    "MG-275"
+  ]
+}

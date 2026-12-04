@@ -1,0 +1,26 @@
+{
+  "id": "S473",
+  "category": "api-spec",
+  "title": "Isolation In SQLite",
+  "authors": "SQLite Consortium / D. Richard Hipp (sqlite.org)",
+  "year": "living page",
+  "venue": "sqlite.org",
+  "doi": "none",
+  "url": "https://www.sqlite.org/isolation.html",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-11-30 (MG-322..MG-326 research)",
+  "claim": "Only one writer at a time; in WAL mode readers and a writer run concurrently and a read transaction sees an unchanging snapshot from its start, so commits made meanwhile stay invisible to it; a reader with an outdated snapshot that tries to write fails with SQLITE_BUSY_SNAPSHOT, which BEGIN IMMEDIATE avoids by taking the write lock first; transactions are serializable.",
+  "locator": "Isolation Between Database Connections; Isolation And Concurrency; Summary",
+  "limitations": "Living page; shared-cache read_uncommitted connections are an exception (not used).",
+  "provenance_license": "SQLite documentation is in the public domain (S364); paraphrased, nothing copied or committed.",
+  "decision": "MG-322/MG-324/MG-326: a StoreReader is one read transaction (consistent snapshot); all mutations go through one writer with BEGIN IMMEDIATE; published read models are tagged with the revision they were read at.",
+  "design_hypothesis": "Snapshot reads plus one serialized writer give ordered revisions without blocking readers.",
+  "alternatives": "Reads outside a transaction (rejected: multi-statement reads could mix two commits); several writers retrying on busy (rejected: wasted work, starvation).",
+  "test": "tests/core_standalone/workspace_service_check.cpp; tests/qt/test_workspace_writer.cpp concurrentReadersWriters",
+  "informs": [
+    "MG-322",
+    "MG-324",
+    "MG-326"
+  ]
+}

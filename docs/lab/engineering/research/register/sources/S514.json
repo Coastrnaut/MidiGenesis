@@ -1,0 +1,25 @@
+{
+  "id": "S514",
+  "category": "api-spec",
+  "title": "QAbstractScrollArea Class (Qt Widgets)",
+  "authors": "The Qt Company",
+  "year": "2026 (Qt 6.12.1 documentation)",
+  "venue": "doc.qt.io Qt 6",
+  "doi": "none",
+  "url": "https://doc.qt.io/qt-6/qabstractscrollarea.html",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "Read-only fetch of the class page on 2026-11-30 (MG-436).",
+  "locator": "Detailed Description (viewport, scroll bars, subclass responsibilities, scrollContentsBy, painting the viewport)",
+  "claim": "A scroll area has a central viewport with scroll bars that appear when content exceeds it; subclasses must set scroll bar range, value and page step, react to scroll bar changes, paint the viewport according to the values and call update on the viewport; programmatic scrolling should go through the scroll bars.",
+  "method": "Vendor API documentation.",
+  "limitations": "Describes the toolkit contract only; scroll bar values are int, so very long songs need pixel ranges within int.",
+  "provenance_license": "Cited and paraphrased only.",
+  "design_hypothesis": "The timeline keeps its own integer viewport (MG-408 mapping) and mirrors scroll position into a scroll bar whose range is the clamped pixel extent.",
+  "alternatives": "Paint the entire song into a huge widget inside QScrollArea (memory, int overflow on long songs).",
+  "test": "test_timeline_view: scroll bar range/value follow the model; core.timeline_navigation: pixel extents of 160-bar and large fixtures fit int.",
+  "decision": "Custom widget with model-owned integer viewport and a synchronized scroll bar; never a full-song-sized widget.",
+  "informs": [
+    "MG-436"
+  ]
+}

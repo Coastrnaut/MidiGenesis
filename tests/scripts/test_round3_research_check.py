@@ -13,6 +13,9 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "scripts"))
+from source_register import load_register  # noqa: E402
+LEGACY_REGISTER = json.dumps(load_register(ROOT / "docs/lab/engineering/research"), ensure_ascii=False, indent=2)
 TOOL = ROOT / "scripts" / "round3_research_check.py"
 NOTES = ROOT / "docs" / "lab" / "engineering" / "rounds" / "round3" / "research"
 REGISTER = Path("docs/lab/engineering/research/sources.json")
@@ -42,7 +45,7 @@ class Round3ResearchCheckTest(unittest.TestCase):
     def make_root(self):
         root = self.tmp / self._testMethodName
         (root / REGISTER.parent).mkdir(parents=True)
-        shutil.copy(ROOT / REGISTER, root / REGISTER)
+        (root / REGISTER).write_text(LEGACY_REGISTER, encoding="utf-8")
         shutil.copytree(NOTES, root / "docs" / "lab" / "engineering" / "rounds" / "round3" / "research")
         for note in NOTES.glob("*.md"):
             for tok in re.findall(r"`([^`]+)`", note.read_text(encoding="utf-8")):

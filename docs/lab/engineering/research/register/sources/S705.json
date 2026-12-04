@@ -1,0 +1,25 @@
+{
+  "id": "S705",
+  "category": "api-spec",
+  "title": "git-fsck documentation",
+  "authors": "Git project",
+  "year": "living document",
+  "venue": "Git reference manual (git-scm.com)",
+  "doi": "none",
+  "url": "https://git-scm.com/docs/git-fsck",
+  "access_date": "2026-12-01",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-01 (MG-349 research)",
+  "claim": "git fsck verifies object hashes and that objects referenced from reachable objects exist, reporting hash mismatches and missing objects; a connectivity-only check skips reading blobs and therefore cannot detect blob corruption; fsck cannot repair corrupt objects and points to backups or other copies.",
+  "locator": "DESCRIPTION; OPTIONS (--connectivity-only, --full); DISCUSSION",
+  "method": "Open-source tool documentation (living document).",
+  "limitations": "Git's object model differs from the workspace's revision envelopes; the page is a design analogy for content-addressed history, not a requirement.",
+  "provenance_license": "Git documentation (GPL-2.0 project documentation) paraphrased; nothing copied or committed.",
+  "design_hypothesis": "Hash checks of each stored blob do not prove that every version's referenced content exists; reading every version completely (envelope plus every referenced blob) does.",
+  "alternatives": "Engine integrity check and blob re-hash only (rejected: an envelope reference is not a foreign key); sampling versions (rejected: a missing old version would go unnoticed).",
+  "test": "tests/workspace_qt/test_workspace_restore.cpp damagedBackupsRefused (a score blob removed and the manifest rewritten to match: refused)",
+  "decision": "MG-349: restore verification decodes every stored version of the backup copy with all content it refers to before anything is copied; one failure refuses the restore (ws.restore.content).",
+  "informs": [
+    "MG-349"
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "id": "S667",
+  "category": "api-spec",
+  "title": "Qt for Windows - Graphics Acceleration (dynamic OpenGL loading, software OpenGL fallback)",
+  "authors": "The Qt Company",
+  "year": "living document (Qt 6 documentation, current)",
+  "venue": "Qt 6 documentation",
+  "doi": "none",
+  "url": "https://doc.qt.io/qt-6/windows-graphics.html",
+  "access_date": "2026-12-01",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-01 (MG-429 research).",
+  "claim": "Qt on Windows loads the OpenGL implementation at run time; when the system opengl32.dll lacks OpenGL 2 or the environment cannot provide a proper OpenGL 2.0, Qt loads opengl32sw.dll, which pre-built packages ship as Mesa llvmpipe (a software rasterizer); QT_OPENGL and application attributes select desktop or software OpenGL, and a driver blocklist can disable desktop OpenGL for specific GPUs.",
+  "locator": "Page 'Qt for Windows - Graphics Acceleration' (dynamic loading; software fallback; QT_OPENGL; blocklist)",
+  "method": "Toolkit platform documentation.",
+  "limitations": "Does not discuss remote desktop for the OpenGL path; behaviour of specific drivers is not covered.",
+  "provenance_license": "Cited and paraphrased only; no documentation text copied.",
+  "design_hypothesis": "An OpenGL context backed by llvmpipe or another software rasterizer gives no acceleration, so Auto must treat it as software and keep the raster path.",
+  "alternatives": "Treat any GL context as accelerated (would route the roll through a slower software GL).",
+  "test": "core.pianoroll_backend (software renderer names: llvmpipe, GDI Generic, Basic Render Driver, SwiftShader); roll_render_bench reports the probed renderer",
+  "decision": "MG-429: OpenGL below 2.0 -> gl_too_old; software renderers -> software_renderer for Auto; On may still choose them explicitly.",
+  "informs": [
+    "MG-429"
+  ]
+}

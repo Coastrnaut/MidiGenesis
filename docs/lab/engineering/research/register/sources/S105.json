@@ -1,0 +1,21 @@
+{
+  "id": "S105",
+  "category": "algorithmic",
+  "title": "On the shortest spanning subtree of a graph and the traveling salesman problem",
+  "authors": "Joseph B. Kruskal",
+  "year": "1956",
+  "venue": "Proceedings of the American Mathematical Society 7(1):48-50",
+  "doi": "10.1090/S0002-9939-1956-0078686-7",
+  "url": "https://doi.org/10.1090/S0002-9939-1956-0078686-7",
+  "access_date": "2026-11-30",
+  "verification_level": "bibliographic record",
+  "verified_via": "https://api.crossref.org/works/10.1090/S0002-9939-1956-0078686-7",
+  "claim": "Minimum spanning tree by adding edges in order of length while avoiding cycles (Kruskal's algorithm), per standard attribution.",
+  "locator": "Crossref record; article text not read",
+  "limitations": "Bibliographic record only; used as an independent test oracle, not in the generator.",
+  "provenance_license": "AMS copyright; algorithm implemented independently in the test.",
+  "decision": "MG-240 tests: Kruskal weight equals the weight of the tree grown in Prim order.",
+  "informs": [
+    "MG-240"
+  ]
+}

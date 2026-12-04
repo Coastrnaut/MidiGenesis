@@ -1,0 +1,24 @@
+{
+  "id": "S039",
+  "category": "evaluation",
+  "title": "Rank Analysis of Incomplete Block Designs: I. The Method of Paired Comparisons",
+  "authors": "Ralph Allan Bradley; Milton E. Terry",
+  "year": "1952",
+  "venue": "Biometrika 39(3/4):324-345",
+  "doi": "10.2307/2334029",
+  "url": "https://doi.org/10.2307/2334029",
+  "access_date": "2026-11-30",
+  "verification_level": "bibliographic record",
+  "verified_via": "Scilit and bibliographic records via search (JSTOR 2334029)",
+  "claim": "Origin of the Bradley-Terry paired-comparison model with latent item worths.",
+  "locator": "bibliographic record (model statement is the standard form)",
+  "limitations": "Assumes independent comparisons, one latent scale, no ties/rater effects without extensions.",
+  "provenance_license": "Biometrika Trust/OUP copyright; model is mathematics.",
+  "decision": "Paired preferences fitted with deterministic MM Bradley-Terry with confidence intervals; synthetic known-worth recovery fixture.",
+  "informs": [
+    "MG-274",
+    "MG-283",
+    "MG-285",
+    "MG-286"
+  ]
+}

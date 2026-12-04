@@ -1,0 +1,25 @@
+{
+  "id": "S830",
+  "category": "hci",
+  "title": "People + AI Guidebook: Errors + Graceful Failure",
+  "authors": "People + AI Research (PAIR), Google",
+  "year": "undated (living guidebook)",
+  "venue": "pair.withgoogle.com",
+  "doi": "none",
+  "url": "https://pair.withgoogle.com/chapter/errors-failing/",
+  "access_date": "2026-12-01",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-01 (MG-462 research)",
+  "claim": "When an AI system fails, provide paths forward; often the easiest is to return control to the person, with the situational awareness, next steps and instructions needed for the handoff; error messages should explain the specific limitation while inviting the person to continue.",
+  "locator": "Provide paths forward from failure; Return control to the user; Categorize user-perceived errors",
+  "method": "Practitioner design guidance from an industry research group (no empirical study reported in the chapter).",
+  "limitations": "Guidance, not evidence; written for consumer AI products, not music software; no publication date on the page.",
+  "provenance_license": "Paraphrased; nothing copied (page licensed CC BY-NC-SA 4.0).",
+  "design_hypothesis": "After a provider failure the composer offers one explicit path forward (continue offline with native algorithms) naming what failed and what the choice does and does not do; control returns to the person instead of an automatic fallback.",
+  "alternatives": "Automatic offline fallback (rejected: silent, the person may not notice the model is gone); offering another remote provider here (rejected: needs fresh consent, MG-494/MG-461).",
+  "test": "tests/core_standalone/offline_fallback_check.cpp (labels, consequence text, person-only choice); tests/gui/test_offline_fallback_panel.cpp (details and status text).",
+  "decision": "MG-462: offline fallback offers with a fixed label, failure and consequence text; the choice is the person's only.",
+  "informs": [
+    "MG-462"
+  ]
+}

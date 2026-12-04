@@ -9,32 +9,30 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 TOOL = ROOT / "scripts" / "baseline_check.py"
-sys.path.insert(0, str(ROOT / "scripts"))
-import baseline_check  # noqa: E402
 
 
 class BaselineCheckTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.tmp = Path(tempfile.mkdtemp(prefix="mg_baseline_"))
-        # Evidence root copy: the ledger, the baseline folder (digest, reconciliation) and every evidence file the
-        # historical records cite, so mutations never touch the repo. The checker reads nothing else; copying only
-        # these (about 180 files instead of all of .autonomy) keeps the per-case copies cheap (RP-172 E).
+        # Evidence root copy: ledger, digest and every evidence file the historical records MG-001..MG-136 cite (all
+        # the checker reads), so mutations never touch the repo. Copying all of .autonomy (~120 MB) per case made
+        # this test a gate long pole.
         src, dst = ROOT / ".autonomy", cls.tmp / ".autonomy"
-        dst.mkdir(parents=True)
-        shutil.copy2(src / "ledger.json", dst / "ledger.json")
         shutil.copytree(src / "baseline", dst / "baseline")
-        led = json.loads((src / "ledger.json").read_text(encoding="utf-8"))
-        hist = set(baseline_check.HIST)
-        for rec in led["features"]:
-            if rec["id"] not in hist:
+        shutil.copy2(src / "ledger.json", dst / "ledger.json")
+        ledger = json.loads((src / "ledger.json").read_text(encoding="utf-8"))
+        hist = {f"MG-{i:03d}" for i in range(1, 137)}
+        for rec in ledger["features"]:
+            if rec.get("id") not in hist:
                 continue
-            for rel, _ in baseline_check.evidence_items(rec):
-                if not rel or not (ROOT / rel).is_file():
-                    continue  # a missing cited file stays missing in the copy, exactly as with a full copy
-                out = cls.tmp / rel
-                out.parent.mkdir(parents=True, exist_ok=True)
-                shutil.copy2(ROOT / rel, out)
+            paths = [c.get("log") for c in rec.get("checks") or []]
+            paths += [e if isinstance(e, str) else e.get("path") for e in rec.get("evidence") or []]
+            paths += [e.get("path") for e in (rec.get("real_validation") or {}).get("evidence") or []]
+            for rel in filter(None, paths):
+                if (ROOT / rel).is_file():
+                    (cls.tmp / rel).parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copy2(ROOT / rel, cls.tmp / rel)
 
     @classmethod
     def tearDownClass(cls):

@@ -1,0 +1,26 @@
+{
+  "access_date": "2026-12-01",
+  "alternatives": "Free-form command names (rejected: hard to scan).",
+  "authors": "Microsoft (Visual Studio Code)",
+  "category": "design-system",
+  "claim": "Commands in the palette should have clear names, be grouped under a shared category, carry keyboard shortcuts where sensible, avoid emoji in names and not override existing shortcuts.",
+  "decision": "MG-583 R4-D15: category prefix, plain names, no shortcut override.",
+  "design_hypothesis": "Category prefixes and plain names make the palette scannable and shortcuts stable.",
+  "doi": "none",
+  "id": "S995",
+  "informs": [
+    "MG-583",
+    "MG-598"
+  ],
+  "limitations": "Written for VS Code extension authors; no evidence base is cited on the page.",
+  "locator": "Command Palette guideline: Do and Don't lists",
+  "method": "Official design guidance.",
+  "provenance_license": "Documentation paraphrased; nothing copied.",
+  "test": "scripts/round4_research_check.py --feature MG-583 (CTest docs.round4_research_mg583); MG-598 palette completeness test",
+  "title": "Command Palette (VS Code extension UX guidelines)",
+  "url": "https://code.visualstudio.com/api/ux-guidelines/command-palette",
+  "venue": "Visual Studio Code extension API documentation",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-01 (MG-583 research)",
+  "year": "2026"
+}

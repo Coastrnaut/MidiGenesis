@@ -1,0 +1,25 @@
+{
+  "id": "S336",
+  "category": "accessibility",
+  "title": "Guidance on Applying WCAG 2 to Non-Web Information and Communications Technologies (WCAG2ICT), W3C Group Note 11 December 2025",
+  "authors": "W3C Accessibility Guidelines Working Group (editors Mary Jo Mueller, Phil Day, Daniel Montalvo)",
+  "year": "2025",
+  "venue": "W3C Group Note (https://www.w3.org/TR/2025/NOTE-wcag2ict-22-20251211/)",
+  "doi": "none",
+  "url": "https://www.w3.org/TR/wcag2ict-22/",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "Fetched the Group Note and read most of it (about 300k of 330k characters), including the interpretations of 1.3.1, 1.4.4, 1.4.11, 2.1.1, 2.4.7, 2.4.11, 2.5.8, 4.1.2, 4.1.3 and the definition mapping for CSS pixel; the text for 1.4.3 and 2.4.13 was not read.",
+  "locator": "Key terms (web page as software program; CSS pixel); SC interpretations 1.3.1, 1.4.4, 1.4.11, 2.1.1, 2.4.7, 2.4.11, 2.5.8, 4.1.2, 4.1.3; Appendix A closed functionality",
+  "claim": "For non-web software, WCAG's 'web page' is read as a software program; programmatic determination of structure, name, role and value is achieved through platform accessibility services, so custom components must expose name, role, settable states, values, change notifications and actions there; status messages must be exposed without moving focus; keyboard operability refers to the platform's keyboard interface; software may rely on platform text scaling; CSS pixel maps to the platform's density-independent unit.",
+  "method": "Informative W3C Group Note interpreting WCAG for non-web ICT; not normative.",
+  "limitations": "Informative only; wording for 1.4.3 and 2.4.13 not read in this pass (presumed direct application, unverified); regulatory exclusions differ by jurisdiction.",
+  "provenance_license": "W3C document cited and paraphrased; nothing copied.",
+  "decision": "Map each WCAG target to Qt Widgets via platform accessibility (UI Automation) and Windows density-independent pixels: 24 px targets at 100% scaling scale with DPI.",
+  "alternatives": "Apply WCAG literally to the desktop app (CSS and web page terms do not map).",
+  "test": "Checklist items for 4.1.2/4.1.3 require Accessibility Insights or UIA tree inspection (manual) and Qt accessibility unit tests (automated).",
+  "informs": [
+    "MG-308",
+    "MG-531"
+  ]
+}

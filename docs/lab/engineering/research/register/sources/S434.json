@@ -1,0 +1,21 @@
+{
+  "id": "S434",
+  "category": "evaluation",
+  "title": "Quantitative vs. Qualitative Usability Testing",
+  "authors": "Raluca Budiu (Nielsen Norman Group)",
+  "year": "2017",
+  "venue": "Nielsen Norman Group articles (published 2017-10-01)",
+  "doi": "none",
+  "url": "https://www.nngroup.com/articles/quant-vs-qual/",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "Live retrieval of the published article",
+  "claim": "Quantitative usability studies with participants measure how many and how much (task success, time on task, errors, satisfaction) under tightly controlled conditions with larger samples, mainly to benchmark against a previous version or a competitor; qualitative studies with few participants explain why problems occur; quantitative numbers need a reference point and do not explain causes.",
+  "locator": "Sections on definitions, goals, study conditions and metrics",
+  "limitations": "Practitioner article about studies with people, which this project does not run (owner decision); it only defines what the scripted baseline is not.",
+  "provenance_license": "Read only; paraphrased, no text copied.",
+  "decision": "Hypothesis: labelling the replay 'automated measurement - not user research' and listing what it cannot show prevents it being read as a usability study, while still giving a benchmark for later versions. Alternative: none (participant study out of scope). Test: the checker fails when the label is missing from the JSON or the Markdown.",
+  "informs": [
+    "MG-314"
+  ]
+}

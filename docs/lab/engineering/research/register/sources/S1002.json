@@ -1,0 +1,29 @@
+{
+  "access_date": "2026-12-01",
+  "alternatives": "Generic error dialogs (rejected); silent fallback (rejected by project rules).",
+  "authors": "Google People + AI Research (PAIR)",
+  "category": "hci",
+  "claim": "AI systems fail in user, system and context errors and failstates; every failure should offer a path forward, return control to the person with the context needed, and be communicated honestly and humbly.",
+  "decision": "MG-583 R4-D21, R4-D22, R4-D23: announced fallback and actionable error classes.",
+  "design_hypothesis": "Naming the cause and offering the offline alternative in every AI failure keeps the person working and trusting the tool.",
+  "doi": "none",
+  "id": "S1002",
+  "informs": [
+    "MG-583",
+    "MG-586",
+    "MG-590",
+    "MG-592",
+    "MG-595"
+  ],
+  "limitations": "Guidance, not empirical results; written for consumer AI products; the publication year is that of the guidebook's current edition as shown on the site and may differ per chapter.",
+  "locator": "Define errors and failure; Identify error sources; Provide paths forward",
+  "method": "Industry design guidance (Google PAIR).",
+  "provenance_license": "Documentation paraphrased; nothing copied.",
+  "test": "scripts/round4_research_check.py --feature MG-583 (CTest docs.round4_research_mg583); MG-590 fault-injection matrix",
+  "title": "Errors + Graceful Failure (People + AI Guidebook)",
+  "url": "https://pair.withgoogle.com/chapter/errors-failing/",
+  "venue": "People + AI Guidebook",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-01 (MG-583 research)",
+  "year": "2021"
+}

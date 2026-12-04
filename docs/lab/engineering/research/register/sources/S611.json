@@ -1,0 +1,25 @@
+{
+  "id": "S611",
+  "category": "daw-practice",
+  "title": "Logic Pro X User Guide: Move notes in the Piano Roll Editor",
+  "authors": "Apple Inc.",
+  "year": "2016 (Logic Pro X 10.2.1 help, still published)",
+  "venue": "Apple Logic Pro User Guide (official help)",
+  "doi": "none",
+  "url": "https://help.apple.com/logicpro/mac/10.2.1/en.lproj/lgcpa905f117.html",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "Read-only fetch of the help page on 2026-11-30 (MG-421).",
+  "locator": "Page 'Move notes in the Piano Roll Editor' (Limit Dragging to One Direction; help tag while dragging)",
+  "claim": "Dragging notes shows a help tag with the time position and the signed pitch change; an editing preference limits dragging to one direction, chosen by the direction in which the drag starts and kept until the mouse button is released, to avoid accidental transposition or timing changes; finer movement is available with modifiers.",
+  "method": "Vendor product documentation (behaviour description).",
+  "limitations": "Older (10.2.1) help page of one commercial DAW; the lock to the first direction needs a release to change axis; not usability evidence; no UI copied.",
+  "provenance_license": "Cited and paraphrased only; no text, artwork or UI assets copied.",
+  "design_hypothesis": "An axis constraint while dragging prevents accidental transposition when moving in time (and vice versa), and a live text of the change lets the musician confirm the result before release.",
+  "alternatives": "A persistent preference locking to the first direction until release; no constraint (status quo).",
+  "test": "core.pianoroll_move (>= 2,000 constrained drags change only the dominant axis and equal the free move on it; descriptions); test_layered_roll_move (Shift drag, status and accessible text).",
+  "decision": "Shift held during a move drag constrains it to the axis with the larger pixel displacement since the press (ties: time), re-evaluated on every move so the musician can switch without releasing; the status line and accessible description state the operation, count and signed amounts, with 'time only' or 'pitch only'.",
+  "informs": [
+    "MG-421"
+  ]
+}

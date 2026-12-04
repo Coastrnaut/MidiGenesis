@@ -1,0 +1,4 @@
+{
+  "sources": [],
+  "rationale": "No external source needed: this feature is the research register itself; its evidence is sources.json and scripts/research_check.py."
+}

@@ -1,0 +1,21 @@
+{
+  "id": "S429",
+  "category": "api-spec",
+  "title": "QRhiWidget Class (Qt 6.8)",
+  "authors": "The Qt Company",
+  "year": "2024 (Qt 6.8 documentation)",
+  "venue": "Qt documentation",
+  "doi": "none",
+  "url": "https://doc.qt.io/qt-6/qrhiwidget.html",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "Live retrieval of the class reference page",
+  "claim": "QRhiWidget, introduced in Qt 6.7, is the portable counterpart of QOpenGLWidget over the QRhi abstraction (OpenGL, Vulkan, Metal, Direct3D 11 and 12; Direct3D 11 default on Windows); the QRhi classes carry no source or binary compatibility guarantee and are tied to the Qt version they were written against; one window uses one graphics API.",
+  "locator": "Detailed Description; Member Type Documentation (Api); setApi",
+  "limitations": "Requires a newer Qt than the 6.5 baseline; limited API compatibility.",
+  "provenance_license": "Cited and paraphrased only.",
+  "decision": "Research only: not mandated; the backend interface stays independent of the GPU API so a QRhiWidget backend could be added after an owner-approved Qt baseline change.",
+  "informs": [
+    "MG-407"
+  ]
+}

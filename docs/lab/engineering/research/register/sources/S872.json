@@ -1,0 +1,24 @@
+{
+  "id": "S872",
+  "category": "api-spec",
+  "title": "SQLite: VACUUM",
+  "authors": "SQLite project",
+  "year": "living document",
+  "venue": "SQLite documentation (sqlite.org)",
+  "doi": "none",
+  "url": "https://www.sqlite.org/lang_vacuum.html",
+  "access_date": "2026-12-01",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-01 (MG-389 research); Description, VACUUM with an INTO clause and How VACUUM works read.",
+  "claim": "Deleting content usually does not shrink the database file: freed pages are kept for reuse unless auto_vacuum is enabled; VACUUM rebuilds the database into minimal space, and VACUUM INTO writes a vacuumed copy to a new file without changing the original.",
+  "locator": "Section 2 Description; Section 2.1 VACUUM with an INTO clause; Section 3 How VACUUM works",
+  "limitations": "Engine documentation; says nothing about which data an application may delete.",
+  "provenance_license": "SQLite documentation (public domain) paraphrased; nothing copied.",
+  "decision": "MG-389: the storage report states freed bytes as the removed content items, not as a smaller file; no automatic VACUUM after cleanup (backups already use VACUUM INTO).",
+  "design_hypothesis": "Reporting removed content rather than file size keeps the space figures honest.",
+  "alternatives": "Run VACUUM after every cleanup (rejected: long exclusive rebuild of the live file); claim the file shrank (rejected: false).",
+  "test": "core.workspace_storage_budget_standalone; test_studio_storage",
+  "informs": [
+    "MG-389"
+  ]
+}

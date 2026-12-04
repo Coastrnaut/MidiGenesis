@@ -1,0 +1,24 @@
+{
+  "id": "S313",
+  "category": "hci",
+  "title": "10 Usability Heuristics for User Interface Design",
+  "authors": "Jakob Nielsen (Nielsen Norman Group)",
+  "year": "1994 (page last reviewed 2024-01-30)",
+  "venue": "Nielsen Norman Group article",
+  "doi": "none",
+  "url": "https://www.nngroup.com/articles/ten-usability-heuristics/",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "Fetched the article page: title, author, original and last-reviewed dates, the ten headings and their summaries.",
+  "locator": "Headings #1-#10",
+  "claim": "Ten broad rules of thumb for interaction design (visibility of status, match with the real world, user control and freedom, consistency and standards, error prevention, recognition over recall, flexibility and efficiency, aesthetic and minimalist design, error recognition/diagnosis/recovery, help and documentation), used as the criteria of heuristic evaluation rather than as specific guidelines.",
+  "method": "Practitioner heuristics derived by the author from earlier factor analysis of usability problems; the page itself reports no new study.",
+  "limitations": "General principles, not domain-specific; a violation is a probable issue, not proven user difficulty; living page.",
+  "provenance_license": "NN/g article cited and paraphrased; heuristic names only; no text copied.",
+  "decision": "Review the existing Studio UI against all ten heuristics with findings tied to verified objectNames, actions and source lines (docs/lab/engineering/rounds/round3/research/usability-heuristics.md).",
+  "alternatives": "Shneiderman's eight golden rules; ISO 9241-110 dialogue principles; cognitive walkthrough. Rejected as primary because the AutoCreator names Nielsen and NN/g.",
+  "test": "python -I scripts/round3_research_check.py --feature MG-305 requires coverage of H1-H10 and verifies every cited source line (CTest research.round3_mg305).",
+  "informs": [
+    "MG-305"
+  ]
+}

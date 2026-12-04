@@ -1,0 +1,25 @@
+{
+  "id": "S752",
+  "category": "format-spec",
+  "title": "Standard MIDI File (SMF) Format Description (fdd000119)",
+  "authors": "Library of Congress, Sustainability of Digital Formats",
+  "year": "living document (page updated 2025-06-10; description updated 2024-03-01)",
+  "venue": "Library of Congress, Digital Formats",
+  "doi": "none",
+  "url": "https://www.loc.gov/preservation/digital/formats/fdd/fdd000119.shtml",
+  "access_date": "2026-12-01",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-01 (MG-543 research); identification, description and relationship sections read.",
+  "claim": "The Standard MIDI File is a wrapper format for MIDI sequence data: a header chunk identifies the track chunks that follow, and meta-events carry items such as track names and copyright notices; rendering and fidelity are those of the wrapped MIDI sequence data.",
+  "locator": "Identification and description; Relationship to other formats (MIDI_SD)",
+  "method": "Format description maintained by a national library (secondary to the MIDI Association specification RP-001, which is members-only).",
+  "limitations": "Status marked partial; it does not reproduce the chunk byte layout; the normative specification is the MIDI Association RP-001 document, not read here.",
+  "provenance_license": "Cited and paraphrased only; no text copied.",
+  "design_hypothesis": "Writing stress cases as Standard MIDI Files makes them usable in other tools, and re-importing the bytes through the project's own reader proves that the note counts survive the interchange format.",
+  "alternatives": "Ship only the in-memory generator (not usable outside tests); MusicXML (much larger for 1M notes); project JSON (not readable by other tools).",
+  "test": "core.stress_fixtures (SMF export and re-import of notes100k, and notes1m in optimized builds: per-track counts); perf.stress_fixture_tool_write",
+  "decision": "MG-543: stress_fixture_tool writes any stress case as an SMF to a new path; the check re-imports SMF bytes and compares per-track counts.",
+  "informs": [
+    "MG-543"
+  ]
+}

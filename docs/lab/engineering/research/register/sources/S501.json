@@ -1,0 +1,26 @@
+{
+  "id": "S501",
+  "category": "daw-practice",
+  "title": "Logic Pro User Guide: View multiple MIDI regions in the Piano Roll Editor",
+  "authors": "Apple Inc.",
+  "year": "2018 (Logic Pro X 10.4 help, still published)",
+  "venue": "Apple Logic Pro User Guide (official help)",
+  "doi": "none",
+  "url": "https://help.apple.com/logicpro/mac/10.4/en.lproj/lgcpa8ff98b7.html",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "Read-only fetch of the help page on 2026-11-30 (MG-411); the current support.apple.com page lists the same topic but its body did not render to automated retrieval.",
+  "locator": "Page 'View multiple MIDI regions in the Piano Roll Editor' (whole page: showing several regions, help tag, region start lines, single-region view)",
+  "claim": "Notes from several MIDI regions can be shown at once in the Piano Roll (by selecting several regions or by link modes for a folder or project); notes from different regions can be selected and edited together; a help tag reports the number of selected events and the number of regions they come from; each region's start is marked by a vertical line in the region colour; double-clicking a note temporarily shows only that note's region.",
+  "method": "Vendor product documentation (behaviour description).",
+  "limitations": "Version 10.4 help page; the current guide body was not retrievable automatically; product documentation of one commercial DAW, not usability evidence; no UI copied.",
+  "provenance_license": "Cited and paraphrased only; no text, artwork or UI assets copied.",
+  "design_hypothesis": "Musicians expect several tracks' notes in one roll with per-track colour identity, and a visible count of how many notes from how many tracks an action affects.",
+  "alternatives": "One roll per track; merged roll without track identity.",
+  "test": "core.pianoroll_multitrack (every visible track drawn with identity; layer order); MG-414 scope summary counts notes per track.",
+  "decision": "The layered roll draws all visible tracks together with track identity recoverable for every drawn note; bulk edits show the number of notes and tracks in scope (MG-414).",
+  "informs": [
+    "MG-411",
+    "MG-414"
+  ]
+}

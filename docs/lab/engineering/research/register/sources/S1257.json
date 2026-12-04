@@ -1,0 +1,25 @@
+{
+  "id": "S1257",
+  "category": "theory",
+  "title": "Embracing Ambiguity in the Analysis of Form in Pop/Rock Music, 1982-1991",
+  "authors": "Trevor de Clercq",
+  "year": "2017",
+  "venue": "Music Theory Online 23(3)",
+  "doi": "10.30535/mto.23.3.4",
+  "url": "https://www.mtosmt.org/ojs/index.php/mto/article/view/117/108",
+  "access_date": "2026-12-03",
+  "verification_level": "full text",
+  "verified_via": "One read-only page fetch on 2026-12-03 (MG-635 research); Crossref record for the DOI",
+  "locator": "Paragraphs 1.2, 1.7, 2.3, 2.4, 2.6",
+  "claim": "Verse-chorus form was the dominant pop/rock blueprint by 1982; the chorus is thicker in texture, higher in register and repeats its lyric and title; a prechorus is a transitional, less stable section; a bridge is a contrasting, often unstable section before the final chorus.",
+  "method": "Music-theoretic analysis of a repertoire with competing readings.",
+  "limitations": "1982-1991 repertoire; section lengths vary by song (examples of 4-, 8- and 16-bar sections).",
+  "provenance_license": "Cited and paraphrased only; no text copied.",
+  "design_hypothesis": "Pop and rock presets use verse, prechorus, chorus and bridge sections, with chorus energy and texture above the verse.",
+  "alternatives": "Strophic or AABA forms.",
+  "test": "tests/core_standalone/genre_presets_check.cpp (CTest core.genre_presets); docs/lab/engineering/rounds/round5/research/genre-presets.md",
+  "decision": "MG-635 pop form intro, verse, prechorus, chorus x2, bridge, chorus, outro; rock verse-chorus with solo.",
+  "informs": [
+    "MG-635"
+  ]
+}

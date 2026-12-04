@@ -1,0 +1,25 @@
+{
+  "id": "S933",
+  "category": "hci",
+  "title": "Flexibility and Efficiency of Use (Usability Heuristic #7)",
+  "authors": "Page Laubheimer (Nielsen Norman Group)",
+  "year": "2020",
+  "venue": "Nielsen Norman Group articles",
+  "doi": "none",
+  "url": "https://www.nngroup.com/articles/flexibility-efficiency-heuristic/",
+  "access_date": "2026-12-01",
+  "verification_level": "official page",
+  "verified_via": "One read-only page fetch on 2026-12-01 (MG-554 research); the heuristic, accelerators, customization and the caveats were read.",
+  "claim": "A system should serve novices and experts: novices need guidance and labelled menus, experts need faster routes such as keyboard shortcuts; accelerators should be discoverable (for example shown next to the menu command) but stay out of a novice's way; shortcuts rely on memory, so efficiency-only design hurts learnability, and whether an accelerator pays off depends on task frequency and interaction cost.",
+  "locator": "Multiple methods for one task; accelerators; caveats",
+  "method": "Expert practitioner article.",
+  "limitations": "General heuristic, no measurement of music editing; recommends deciding with evidence from one's own users, which scripted automation does not provide.",
+  "provenance_license": "Cited and paraphrased only; no text copied.",
+  "design_hypothesis": "Scripting the expert path with the studio's accelerators and counting key chords apart from pointer clicks shows what the expert route costs compared with the novice journeys, without claiming that experts find it faster.",
+  "alternatives": "Menu-only professional journey (rejected: that is the novice path); timing only (rejected: interaction counts are the stable measure).",
+  "test": "task_success_harness journey professional; usability.professional_record",
+  "decision": "MG-554: the professional journey uses Ctrl+2, X, Alt+Down and Up for layered edits and reports key chords separately from clicks; shared revision and active-track-only changes are checked per edit.",
+  "informs": [
+    "MG-554"
+  ]
+}

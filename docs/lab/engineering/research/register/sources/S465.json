@@ -1,0 +1,25 @@
+{
+  "id": "S465",
+  "category": "api-spec",
+  "title": "Qt for Windows - Graphics Acceleration",
+  "authors": "The Qt Company",
+  "year": "2026 (Qt 6.12 documentation)",
+  "venue": "doc.qt.io Qt 6",
+  "doi": "none",
+  "url": "https://doc.qt.io/qt-6/windows-graphics.html",
+  "access_date": "2026-11-30",
+  "verification_level": "official page",
+  "verified_via": "Read-only fetch of the page on 2026-11-30 (MG-316).",
+  "locator": "Sections on Qt Quick default (Direct3D 11, WARP via QSG_RHI_PREFER_SOFTWARE_RENDERER), 'Dynamically Loading OpenGL' (opengl32sw.dll / Mesa llvmpipe fallback, QT_OPENGL, Qt::AA_UseSoftwareOpenGL), 'Direct dependency to opengl32.dll'",
+  "claim": "Default Qt Windows builds load OpenGL dynamically: if the system opengl32.dll lacks OpenGL 2 the bundled software rasteriser opengl32sw.dll (Mesa llvmpipe) is used; QT_OPENGL=software or Qt::AA_UseSoftwareOpenGL forces it; builds linked directly to opengl32.dll cannot use the fallback; Qt Quick defaults to Direct3D 11 and may fall back to software in VMs without GPU passthrough.",
+  "method": "Vendor platform documentation.",
+  "limitations": "Remote Desktop behaviour is not covered; software OpenGL availability depends on deploying opengl32sw.dll; Qt Quick statements do not apply directly to Widgets.",
+  "provenance_license": "Qt documentation cited and paraphrased; nothing copied.",
+  "design_hypothesis": "GL availability on Windows varies (VMs, remote sessions, driver blocklists), so the raster QPainter path must remain the fully functional default and acceleration must be opt-in and detectable.",
+  "alternatives": "Require hardware OpenGL (fails on VMs and some remote sessions).",
+  "test": "MG-549 test: forcing software GL or disabling acceleration leaves every piano-roll feature working; remote-desktop check recorded separately as manual evidence.",
+  "decision": "Raster default; acceleration opt-in with automatic fallback; deployment includes or explicitly omits the software GL DLL as recorded in the render ADR.",
+  "informs": [
+    "MG-316"
+  ]
+}
