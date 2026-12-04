@@ -22,7 +22,7 @@ Registration::Registration(const char* name, int (*fn)(int, char**)) { programs(
 }  // namespace mg::test
 
 int main(int argc, char** argv) {
-    mg::test::prepareHeadlessStart();  // before any program builds its Q*Application: no window or dialog (mg_headless.h)
+    mg::test::prepareHeadlessStart(argc, argv);  // before any program builds its Q*Application: no window or dialog (mg_headless.h)
     const auto& all = mg::test::programs();
     if (argc >= 2 && std::strcmp(argv[1], "--list") == 0) {
         for (const auto& p : all) std::printf("%s\n", p.name);
