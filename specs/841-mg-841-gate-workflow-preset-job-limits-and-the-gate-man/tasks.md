@@ -62,11 +62,11 @@ description: "Task list for MG-841 (R6-265) gate workflow preset, job limits and
 
 - [X] T015 Portability check of the new files: no powershell, cmd, windows.h, COM or .NET in cmake/gate.cmake, tests/r6/gate_workflow/*, the gate presets (grep, recorded in evidence)
 - [X] T016 Write .autonomy/evidence/MG-841/shadow-gate.md: exact old and new commands on one commit in a gate worktree, the comparison command (compare_manifests.cmake), the evidence plan, and the prepared run-gates.ps1 wrapper and check-repro.ps1/preflight.ps1 removal for the lead's switch
-- [ ] T017 Test-count check: `ctest --preset windows-msvc-release -N -R "^(governance\.run_gates_worktree|governance\.r6_gate_workflow_manifest_equal|governance\.r6_gate_workflow_resume)"` gives Total Tests: 3; save to .autonomy/evidence/MG-841/count-check.log
-- [ ] T018 Run the named tests (below-normal priority, -j 8) and save .autonomy/evidence/MG-841/named-tests.log
-- [ ] T019 Core-release build and tests: skipped (B6, gate covers); state in evidence README
-- [ ] T020 Merge main, configure, build windows-msvc-release and run the full Release ctest (-j 8, below normal; rerun load timeouts alone) into .autonomy/evidence/MG-841/release-full.log
-- [ ] T021 Write .autonomy/evidence/MG-841/README.md (command, exit code, log sha256, revision for each log); checklist count 0; P9 report
+- [X] T017 Test-count check: `ctest --preset windows-msvc-release -N -R "^(governance\.run_gates_worktree|governance\.r6_gate_workflow_manifest_equal|governance\.r6_gate_workflow_resume)"` gives Total Tests: 3; save to .autonomy/evidence/MG-841/count-check.log
+- [X] T018 Run the named tests (below-normal priority, -j 8) and save .autonomy/evidence/MG-841/named-tests.log
+- [X] T019 Core-release build and tests: skipped (B6, gate covers); state in evidence README
+- [X] T020 Merge main, configure, build windows-msvc-release and run the full Release ctest (-j 8, below normal; rerun load timeouts alone) into .autonomy/evidence/MG-841/release-full.log
+- [X] T021 Write .autonomy/evidence/MG-841/README.md (command, exit code, log sha256, revision for each log); checklist count 0; P9 report
 
 ## Dependencies
 

@@ -1,0 +1,11 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-6/build/windows-msvc
+    Start 814: governance.r6_gate_workflow_resume
+    Start 646: governance.run_gates_worktree
+    Start 813: governance.r6_gate_workflow_manifest_equal
+1/3 Test #813: governance.r6_gate_workflow_manifest_equal ...   Passed    2.02 sec
+2/3 Test #814: governance.r6_gate_workflow_resume ...........   Passed   23.74 sec
+3/3 Test #646: governance.run_gates_worktree ................   Passed   33.55 sec
+
+100% tests passed out of 3
+
+Total Test time (real) =  33.75 sec
