@@ -49,7 +49,7 @@ against the unfixed code on the scenarios marked "fails before".
 - [X] T015 Test-count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_lock_by_track_id|core\.r6_lock_duplicate_names|core\.r6_lock_id_migration)"` gives Total Tests: 3; then run them with `R6RX='^^(core\.r6_lock_by_track_id^|core\.r6_lock_duplicate_names^|core\.r6_lock_id_migration)'`
 - [X] T016 Merge main (committed at once), rebuild, run the full Release ctest (`ctest --preset windows-msvc-release -j 8`, below-normal; existing lock tests included); rerun load-related timeouts alone
 - [X] T017 Write .autonomy/evidence/MG-829/lock-identity.md (commands, exit codes, log sha256, revision) with the logs beside it
-- [ ] T018 Confirm `grep -c "\- \[ \]" specs/829-mg-829-locks-by-track-identity-not-track-name/checklists/*.md` prints 0 per file and send the P9 report
+- [X] T018 Confirm `grep -c "\- \[ \]" specs/829-mg-829-locks-by-track-identity-not-track-name/checklists/*.md` prints 0 per file and send the P9 report
 
 ## Dependencies
 
@@ -67,4 +67,4 @@ MVP = US1 + US2 (closes F2-02); US3 completes the legacy story. One build per ph
 
 ## Phase 7: Convergence
 
-- [ ] T019 Update the lockViolations comment in include/midigenesis/orchestration/state.h to say locked tracks are matched by track id (MG-829 rule below it) instead of "(by name)" per plan D2 (partial)
+- [X] T019 Update the lockViolations comment in include/midigenesis/orchestration/state.h to say locked tracks are matched by track id (MG-829 rule below it) instead of "(by name)" per plan D2 (partial)
