@@ -92,6 +92,14 @@ Hosted CI scope (owner decision): Windows 2022 runner, MSVC 2022, Qt 6.11.1 (Qt 
 compiled in its own job and not tested; Release tests run; there is no Qt-free core job, so core evidence comes from
 the native gate. A pushed commit whose CI run was cancelled by a newer push has no CI verdict of its own.
 
+CI compiler cache (owner, 2026-12-04): the `build-test` and `build-debug` jobs configure with the CI-only
+`windows-msvc-ci-ninja` presets (Ninja Multi-Config inside a `vcvars64` developer environment) and set
+`MIDIGENESIS_SCCACHE=ON`. They download sccache at the version pinned in the workflow and check the archive's SHA-256
+before use. The cache lives in the GitHub Actions cache service (`SCCACHE_GHA_ENABLED`). If that service fails,
+the job compiles without the cache. `sccache --show-stats` prints hits and misses in each job. Debug uses embedded
+`/Z7` debug information while the cache is active. The Qt-free Debug core job keeps the Visual Studio generator.
+Local builds and gates never download sccache. CI timing before and after is measured later from real runs.
+
 ## 5. What "verified" means
 
 Exit 0 and verdict `verified` only when all of sections 2 to 4 hold for one commit. Exit 1 lists every finding as
