@@ -102,7 +102,7 @@ on the commit path and through a selective merge (whose merge scope is its decla
 3. **Given** the same declared scope, **When** the change adds a note outside it or deletes one outside it, **Then** it is
    refused with `ws.service.out_of_scope`.
 4. **Given** a declared scope that is malformed (end not after start, only one bound, a negative start, more than 256
-   tracks, or an unknown track id), **When** it is submitted, **Then** it is refused with `ws.service.scope` before any
+   tracks, a track listed twice, or a track id present in neither version), **When** it is submitted, **Then** it is refused with `ws.service.scope` before any
    music is compared.
 5. **Given** a change without a declared scope, **When** it changes notes anywhere (outside locks), **Then** it commits
    exactly as before this feature.
@@ -120,6 +120,7 @@ on the commit path and through a selective merge (whose merge scope is its decla
   the merge scope rule.
 - Track header changes, chords, sections, controller events and the plan are not governed by the declared scope; locks
   still govern them.
+- A merge that removes a whole track (a track-level item) is not refused by the merge-scope check for that track's notes.
 - Lock changes (kind `lock_change`) and restore, undo and redo keep their existing rules; a declared scope on them is
   checked the same way when present.
 
@@ -130,10 +131,11 @@ on the commit path and through a selective merge (whose merge scope is its decla
 - **FR-001**: A locked section MUST protect every note, on every track, whose sounding interval overlaps the section's bar
   range, on the commit path (manual edits, MGL compiles, agent proposals, approvals, merges, restores).
 - **FR-002**: A refused commit MUST name each violated section once (`section:<label>`) and the ids of the protected notes
-  that would change (added, removed, moved or altered), with code `ws.service.locked`; nothing is stored.
-- **FR-003**: The selective merge MUST treat an incoming note change whose current or incoming version sounds inside a
-  locked section of the target as a `locked` conflict, never apply it, and list the note id in the merge's dropped-note
-  report.
+  that would change (added, removed, moved or altered; at most 20 ids plus a count), with code `ws.service.locked`;
+  nothing is stored.
+- **FR-003**: The selective merge MUST treat an incoming note change (edit, move, addition or deletion) whose current or
+  incoming version sounds inside a locked section of the target as a `locked` conflict, never apply it, and list the
+  note id in the merge's dropped-note report (ids sorted ascending, each once; empty when nothing was dropped).
 - **FR-004**: The commit path and the merge path MUST use one shared check for section-lock note protection and declared
   scope, so the grain is identical on both paths.
 - **FR-005**: A change MAY declare a scope: a set of track ids (empty = every track) and an optional half-open tick range
