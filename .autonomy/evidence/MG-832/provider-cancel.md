@@ -24,10 +24,10 @@ Revision 4fdb0fad72361bf7d29a1f31a8e5f9643ecc496e (main merged at 5cdf1d97).
 - Full Release ctest: `ctest --preset windows-msvc-release -j 8` (below normal) exit 8, 1286/1289 passed; failed under
   load: test_professional_mode, test_studio_pages, governance.r6_premerge_freshness. full-release-ctest.log sha256
   ceed25867e5ee8531bf18046038a3fc42f7a1774d113819c018da4a1adf1f44f.
-- Rerun of the three alone: governance.r6_premerge_freshness and test_professional_mode pass; test_studio_pages passed
-  alone in 4 of 5 runs (-j 1 three times, direct offscreen runs three times alongside test_professional_mode) and failed
-  once when run in parallel with test_professional_mode (full-release-rerun.log sha256
-  ced9ebc798159f228021db17ba347468682ac9683891206738449cb39986e26e); first rerun of all three: 3/3 passed. Load-related.
+- Reruns after the full suite: first rerun of the three (default parallelism) 3/3 passed; second rerun 2/3
+  (test_studio_pages failed while running in parallel with test_professional_mode; full-release-rerun.log sha256
+  ced9ebc798159f228021db17ba347468682ac9683891206738449cb39986e26e); test_studio_pages then passed 6 more times (3 x
+  ctest -j 1, 3 x offscreen direct runs alongside test_professional_mode). Load-related; 7 of 8 reruns passed.
 - Related suites (orch|role|composer|budget|provider|ai_song|claude|llm|consent|factory|fault|parallel|session|cancel|...):
   133/133 passed before the merge.
 - Core-release build and tests: skipped (B6, the lead's gate covers them).
