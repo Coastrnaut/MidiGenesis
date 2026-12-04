@@ -1,7 +1,7 @@
 {
   "schema": "midigenesis.final_reconciliation",
   "version": 1,
-  "revision": "bdb9d8c764ab28998aa0d934f8181033bc3c8b74",
+  "revision": "cda2de558b9478da8ae0eb28f0b9239a3a4cf0c9",
   "result": "incomplete",
   "plan_count": 869,
   "ledger_count": 869,
@@ -1682,14 +1682,13 @@
     "note": "none: the ledger declares the Round 3 extension (ledger round6: 643 + 184 + 42 amendment record(s) (MG-828..MG-869))"
   },
   "history": {
-    "revision": "bdb9d8c764ab28998aa0d934f8181033bc3c8b74",
-    "commits": 2637,
+    "revision": "cda2de558b9478da8ae0eb28f0b9239a3a4cf0c9",
+    "commits": 2650,
     "attribution_findings": 0,
     "wording_findings": 0
   },
   "errors": [],
   "next_actions": [
-    "Lead: regenerate the evidence index (`python -I scripts/feature_evidence.py`); docs/lab/engineering/reports/feature-evidence.md differs from the ledger.",
     "Lead: release readiness verdict is no-go (areas: workspace go, provider go, performance no-go, accessibility go, faults go, journeys go, docs go, ci no-go, licensing hold, round4 go, round5 go); see docs/lab/engineering/release/release-readiness.md. Release stays on HOLD.",
     "Lead: land, gate and record MG-666 (Preregistered experiment runner); ledger state is pending.",
     "Lead: land, gate and record MG-667 (Registry-wide metric report engine and seed variance); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
@@ -2008,7 +2007,7 @@
     "path": "docs/lab/engineering/reports/feature-evidence.md",
     "ids_listed": 869,
     "missing": [],
-    "fresh": false
+    "fresh": true
   },
   "owner_review": {
     "path": "docs/lab/engineering/rounds/round2/owner-review.md",
