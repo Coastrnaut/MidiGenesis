@@ -1,0 +1,2 @@
+$ grep -niE "powershell|\bcmd\b|cmd\.exe|windows\.h|win32|belownormal|start /|\.NET|COM object" cmake/agent_slot.cmake tests/r6/agent_slot/*.cmake
+exit 1 (1 = no match)
