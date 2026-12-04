@@ -695,8 +695,12 @@ X(50, "Diagnostic information and fix effectiveness (mechanical repairer)",
   "repair turns are E58 part 3's census and are not repeated here. All steps run through `midigenesis_ws studio mgl "
   "repair|validate` (R6-173). " + PROVIDER,
   "About 1,000 items x 4 arms, paired by item; unit = item, clustered by code; items are drawn by the declared seeding "
-  "procedure, so intervals describe that item population. With 1,000 pairs McNemar has about 0.8 power to detect a "
-  "5-point difference when at least 8% of pairs are discordant at Holm-adjusted alpha 0.0167; the code-level primary has as many units as reachable codes (stated before the run).",
+  "procedure, so intervals describe that item population. The code-level primary has n = 25 codes at least (every "
+  "reachable code of the R6-169 census with 25 items; fewer than 25 reachable codes make the primary not_estimable, "
+  "and the count is stated before the run). Power (RP-175, power_recheck.py): one-sided paired t test on code-level "
+  "mean differences C minus B, n = 25 codes, one-sided alpha 0.05; MDE d 0.51 at the family level (C05-R3, one member) "
+  "and 0.77 at the round level (Holm first step 0.05/17 = 0.0029, m = 17 registered primaries); power at d 0.8 is 0.99 (family) and 0.82 (round). The item-level McNemar is a description "
+  "only.",
   "One-turn repair success (document validates with no error and the AST outside the seeded span is unchanged), "
   "paired difference arm C minus arm B per diagnostic code (code-level means, so items of one code are not treated as "
   "independent), with code-cluster bootstrap 95% CI.",
@@ -769,20 +773,26 @@ X(52, "Key-estimation accuracy, agreement and chord-map circularity",
   "x 3 lengths x 10 seeds, plus contradiction cases (notes in key X, chord map in key Y at fifth, relative and "
   "tritone distance). Baseline: a most-frequent-pitch-class tonic guess.",
   "4,320 passages plus 720 contradiction cases; unit = passage, clustered by seed. Per class-length cell (n = 240) "
-  "Wilson half-width <= 0.065; for the primary (clear class, 8 bars, n = 240) about 0.03 at accuracy 0.95.",
-  "Exact key accuracy (tonic and mode) of the notes_only mode (Krumhansl-Kessler) on the clear diatonic class at 8 "
-  "bars (per-seed means over 10 seed clusters), with Wilson 95% interval.",
+  "Wilson half-width <= 0.065. Primary: the clear class at 8 bars, n = 240 passages (24 keys x 10 seeds, each an "
+  "independent draw of the declared R6-176 generator). Power (RP-175, power_recheck.py): one-sided exact binomial test "
+  "of accuracy against 0.90, n = 240, one-sided alpha 0.05; critical count 224 of 240 at the family level (C01-R4, one "
+  "member) and 229 at the round level (Holm first step 0.05/17 = 0.0029, m = 17 registered primaries); power at an accuracy of 0.97 is 1.00 (family) and 0.94 (round), and 0.90 and 0.46 "
+  "at 0.95.",
+  "Exact key accuracy (tonic and mode) of the notes_only mode (Krumhansl-Kessler) on the 240 clear diatonic passages "
+  "at 8 bars, with Wilson 95% interval and a seed-cluster bootstrap interval.",
   "Accuracy per class and length per estimator; weighted score with partial credit (fifth 0.5, relative 0.3, "
   "parallel 0.2); Cohen's kappa shipped vs reference and notes-only vs reference; chord-following rate (share of "
-  "contradiction cases where the estimate equals the chord-map key and not the notes' key) per estimator, for "
-  "shipped as a property of estimateKey and its existing callers; shipped accuracy on the clear class; accuracy vs "
-  "length curve.",
-  "Primary: one-sided t test of per-seed accuracy means against 0.90 (cluster level), raw p recorded by the runner and adjusted once in R6-090 within family C01-R4; pre-named "
-  "fallback: sign test on per-seed accuracy above 0.90. Wilson intervals (" + B_STAT + "); paired exact McNemar notes_only vs shipped on contradiction cases and on the "
+  "contradiction cases where the estimate equals the chord-map key and not the notes' key) per estimator, named for "
+  "`shipped` as a property of estimateKey and its existing callers; the notes_only chord-following rate (Wilson upper "
+  "bound <= 0.10; 0 by construction, since notes_only never reads the chord map) as a secondary check, moved out of "
+  "the support predicate; shipped accuracy on the clear class; accuracy vs length curve.",
+  "Primary: one-sided exact binomial test of notes_only accuracy on the 240 clear-class passages against 0.90, raw p "
+  "recorded by the runner and adjusted once in R6-090 within family C01-R4; pre-named "
+  "fallback: Wilson lower bound above 0.90. Wilson intervals (" + B_STAT + "); paired exact McNemar notes_only vs shipped on contradiction cases and on the "
   "clear class, Holm across the 2; seed-cluster percentile bootstrap (10,000, seed 20261203) for kappa.",
   "Fixed set; no interim looks.", "offline",
-  "notes_only accuracy upper bound below 0.90 on the clear class, or a notes_only chord-following rate whose Wilson "
-  "upper bound exceeds 0.10 (the realised-key check would then not be non-circular).",
+  "notes_only clear-class accuracy not distinguished above 0.90 (Holm-adjusted p >= 0.05); a notes_only "
+  "chord-following Wilson upper bound above 0.10 (secondary check) is reported as a defect of the non-circular check.",
   "C01-R4 and R6-007 may cite the notes_only key accuracy as a non-circular realised-key check with its interval; "
   "the shipped mode's chord-following rate is reported as a measured property of estimateKey.",
   "notes_only accuracy not distinguishable from 0.90 (measured, with the interval): reported with the class and "
@@ -792,5 +802,5 @@ X(52, "Key-estimation accuracy, agreement and chord-map circularity",
   "where it holds; if the shipped mode follows the chord map, the paper names estimateKey as partly circular wherever "
   "it is cited.",
   weight="contrast", family="C01-R4", moves=["C01-R4"],
-  methods=["cluster_mean_t", "wilson_ci", "exact_mcnemar", "cluster_bootstrap_ci", "cohen_kappa", "holm"],
-  fallback="sign_test", support_rule="holm_p < 0.05 and notes_only_clear_accuracy > 0.90 and chord_following_upper <= 0.10")
+  methods=["exact_binomial", "wilson_ci", "exact_mcnemar", "cluster_bootstrap_ci", "cohen_kappa", "holm"],
+  fallback="wilson_ci", support_rule="holm_p < 0.05 and notes_only_clear_accuracy > 0.90")

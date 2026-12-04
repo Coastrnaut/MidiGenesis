@@ -5,7 +5,9 @@ Recomputes power or the minimum detectable effect (MDE) of every `contrast` and
 case (alpha / m_family) and the round-level Holm worst case (alpha / m_round),
 and runs a Holm step-down simulation over scenario p-value models.
 
-Run:  python -I docs/lab/round6/tools/power_recheck.py
+Run:  python -I docs/lab/round6/tools/power_recheck.py [--rp175]
+(default: the entries as registered after the RP-175 fixes; --rp175: the original
+analysis that docs/lab/round6/power-recheck.md reports)
 Prints one JSON document (sorted keys) to stdout; writes no file; standard
 library only; no network; fixed seeds (20261203 family). Exit 1 when the
 experiments index has contrast/reanalysis ids this script does not cover, or
@@ -261,7 +263,8 @@ def index_ids():
 # ---------------------------------------------------------------- analysis
 
 
-def main():
+def analyse_rp175():
+    """The RP-175 analysis of the entries as they stood before the fixes (reproduces power-recheck.md)."""
     rng = random.Random(SEED)
     m_round = 18
     a_round = ALPHA / m_round
@@ -560,19 +563,277 @@ def main():
         "nontrivial_p_at_least_10": r(sum(nt_counts[10:]) / nsim),
     }
 
-    # coverage
-    idx = index_ids()
-    want = {e for e, w in idx.items() if w in ("contrast", "reanalysis")}
+    out["entries"] = [rows[k] for k in sorted(rows, key=lambda e: int(e[1:]))]
+    out["flagged"] = [e["id"] for e in out["entries"] if e["flags"]]
+    out["ok"] = [e["id"] for e in out["entries"] if not e["flags"]]
+    return out
+
+
+
+# ---------------------------------------------------------------- after the fixes
+
+
+def entry_fields():
+    """{Exx: {field name: text}} from the rendered entries of experiments-r6.md."""
+    text = EXPERIMENTS.read_text(encoding="utf-8")
+    parts = re.split(r"^## (E\d\d)$", text, flags=re.M)
+    return {parts[k]: dict(re.findall(r"^- \*\*([^*]+)\*\*: (.*)$", parts[k + 1], flags=re.M))
+            for k in range(1, len(parts) - 1, 2)}
+
+
+def index_family():
+    text = EXPERIMENTS.read_text(encoding="utf-8")
+    return {m.group(1): (m.group(2), m.group(3)) for m in
+            re.finditer(r"^\| \[(E\d+)\]\(#e\d+\) \| [^|]* \| (\w+) \| ([^|]*?) \|", text, re.M)}
+
+
+def auc_se(theta, n1, n2):
+    """Hanley-McNeil standard error of the Mann-Whitney AUC at true value theta."""
+    q1 = theta / (2 - theta)
+    q2 = 2 * theta * theta / (1 + theta)
+    return math.sqrt((theta * (1 - theta) + (n1 - 1) * (q1 - theta ** 2) + (n2 - 1) * (q2 - theta ** 2)) / (n1 * n2))
+
+
+def auc_above_power(theta, h0, n1, n2, alpha):
+    return norm_cdf((theta - h0) / auc_se(theta, n1, n2) - norm_ppf(1 - alpha))
+
+
+# Status of every RP-175 flagged entry after the lead's fixes (2026-12-03); `fixed` or the reason it stays flagged.
+FIXES = {
+    "E02": "fixed: primary scores form with a notes-only segmentation of the realised song (plan SECTIONs ignored); "
+           "the flat-SECTION plan-level count is by_construction",
+    "E03": "fixed: one-sided exact Wilcoxon of (rho - 0.9) over 24 songs; one p per entry (max over 5 parameters, "
+           "intersection-union); the permutation test of rho = 0 is a secondary",
+    "E04": "fixed: primary on all 24 songs at the shipped threshold; power sentence is the cluster-level t MDE; the "
+           "split serves the calibrated-threshold secondary",
+    "E06": "fixed: primary condition named (adjacent pairs, locks on, both principals pooled, n = 300)",
+    "E08": "fixed: n = 1000 kills; support predicate loss_count == 0, matching the falsifier",
+    "E10": "fixed: per-song exploit share unguarded minus random-search, exact Wilcoxon, n = 24",
+    "E11": "fixed: weight census (no family, moves or p); leaves the contrast set",
+    "E29": "fixed: primary is the anytime AUC of best-so-far satisfaction over evaluations 1-12 (does not saturate)",
+    "E31": "fixed: 24 album briefs; diversity is a secondary check on a disjoint representation",
+    "E32": "fixed: 2-fold cross-fit (24 test songs), 10 positives per song, 200 intended-reuse negatives",
+    "E50": "fixed: at least 25 codes stated; power sentence is the code-level t MDE",
+    "E52": "fixed: exact binomial on the 240 clear-class passages vs 0.90; chord-following (shipped named) moved to "
+           "secondaries",
+    "E59": "fixed: H0 AUC <= 0.75 per generator, intersection-union",
+    "E63": "fixed: margin 0.15, 30 sealed briefs (40 held-out prompts), one text-only attribute set in both prompt sets",
+}
+
+
+def analyse_fixed():
+    """Power or MDE of every contrast and reanalysis entry as registered after the fixes."""
+    rng = random.Random(SEED + 175)
+    idx = index_family()
+    fams = {}
+    for e, (w, fam) in idx.items():
+        fam = fam.strip()
+        if w == "contrast" and fam not in ("", "-"):
+            fams.setdefault(fam, []).append(e)
+    m_round = sum(len(v) for v in fams.values())
+    a_round = ALPHA / m_round
+    REPS = 20000
+    out = {"seed": SEED + 175, "alpha": ALPHA, "m_round": m_round, "alpha_round_first_step": r(a_round, 6),
+           "families": {k: sorted(v) for k, v in sorted(fams.items())}}
+    rows = {}
+
+    def mf(eid):
+        fam = idx.get(eid, ("", ""))[1].strip()
+        return len(fams.get(fam, [])) or 1
+
+    def row(eid, **kw):
+        kw["id"] = eid
+        kw.setdefault("flags", [])
+        kw["m_family"] = mf(eid) if kw.get("weight") == "contrast" else 0
+        rows[eid] = kw
+
+    def sr_pow(n, d, m_family=1):
+        return {"family": r(signed_rank_power(n, d, ALPHA / m_family, REPS, rng)),
+                "round": r(signed_rank_power(n, d, a_round, REPS, rng))}
+
+    def sr_mde(n, alpha):
+        for d100 in range(20, 300, 1):
+            if signed_rank_power(n, d100 / 100, alpha, 4000, rng) >= 0.8:
+                return d100 / 100
+        return None
+
+    def t_mde(n, m_family=1):
+        return {"family": r(t_mde_d(n, ALPHA / m_family), 2), "round": r(t_mde_d(n, a_round), 2)}
+
+    sr24 = sr_pow(24, 0.55)
+    mde24 = {"family": sr_mde(24, ALPHA), "round": sr_mde(24, a_round)}
+    for eid, fam_eff in (("E02", "d 0.55"), ("E17", "d 0.55"), ("E29", "d 0.55 on the anytime AUC (no ceiling)"),
+                         ("E10", "d 0.55 (unknown share difference; MDE)")):
+        row(eid, weight="contrast", n=24, test="exact Wilcoxon signed-rank, one-sided", effect=fam_eff,
+            power=sr24, mde_d=mde24)
+    row("E47", weight="contrast", n=24, test="exact Wilcoxon signed-rank, one-sided", effect="d 0.55 (d 1 plausible)",
+        power=sr24, power_at_d1=sr_pow(24, 1.0), mde_d=mde24)
+    # E03: Wilcoxon of (rho - 0.9) over 24 songs, intersection-union over 5 parameters
+    p03 = sr_pow(24, 0.55)
+    row("E03", weight="contrast", n=24, test="exact Wilcoxon signed-rank of (rho - 0.9), one-sided, intersection-union "
+        "over 5 parameters (p = max)", effect="per parameter d 0.55; X3 density rho 0.97, energy 0.26-0.89",
+        power_per_parameter=p03, mde_d=mde24, min_p_n24=r(0.5 ** 24, 10),
+        power_iut_5_independent={"family": r(p03["family"] ** 5), "round": r(p03["round"] ** 5)},
+        mde_d_iut_5={"family": next(d / 100 for d in range(50, 300) if signed_rank_power(24, d / 100, ALPHA, 4000, rng)
+                                    ** 5 >= 0.8),
+                     "round": next(d / 100 for d in range(50, 300) if signed_rank_power(24, d / 100, a_round, 4000, rng)
+                                   ** 5 >= 0.8)},
+        note="intersection-union needs every parameter above 0.9; a weak parameter (X3 energy) is a finding, not a "
+             "power defect")
+    # E31: 24 album briefs
+    row("E31", weight="contrast", n=24, test="exact Wilcoxon signed-rank, one-sided", effect="d 0.8 (entry), MDE",
+        power_at_d08=sr_pow(24, 0.8), mde_d=mde24)
+    # E43 unchanged (C13-R1 has two members)
+    row("E43", weight="contrast", n=12, test="exact Wilcoxon signed-rank vs 0.8, one-sided", effect="d 0.8",
+        power=sr_pow(12, 0.8, mf("E43")), note="X6 suggests a likely null; a finding, not a power defect")
+    # cluster t tests
+    e04 = t_mde(24)
+    row("E04", weight="contrast", n=24, test="one-sided cluster t on per-song recall vs 0.8", effect="MDE",
+        mde_d=e04, mde_recall_at_sd_0_10={k: r(0.8 + 0.1 * v, 3) for k, v in e04.items()},
+        power_at_d08={"family": r(t_power(24, 0.8, ALPHA, REPS, rng)), "round": r(t_power(24, 0.8, a_round, REPS, rng))})
+    e32 = t_mde(24)
+    ff = {}
+    for nneg in (200,):
+        kmax = max(k for k in range(nneg + 1) if wilson_upper(k, nneg) <= 0.1)
+        ff[str(nneg)] = {"max_false_flags": kmax, "p_pass_at_rate_0.05": r(binom_cdf(kmax, nneg, 0.05)),
+                         "p_pass_at_rate_0.03": r(binom_cdf(kmax, nneg, 0.03))}
+    row("E32", weight="contrast", n=24, test="one-sided cluster t on per-song recall vs 0.8 (2-fold cross-fit)",
+        effect="MDE", mde_d=e32, mde_recall_at_sd_0_15={k: r(0.8 + 0.15 * v, 3) for k, v in e32.items()},
+        power_at_d067={"family": r(t_power(24, 0.67, ALPHA, REPS, rng)), "round": r(t_power(24, 0.67, a_round, REPS, rng))},
+        false_flag_conjunct=ff)
+    row("E50", weight="contrast", n=25, test="one-sided paired t on code-level mean differences", effect="MDE",
+        mde_d=t_mde(25), power_at_d08={"family": r(t_power(25, 0.8, ALPHA, REPS, rng)),
+                                       "round": r(t_power(25, 0.8, a_round, REPS, rng))})
+
+    # binomial designs
+    def lower(n, p0, p1s):
+        kf = binom_lower_test(n, p0, ALPHA)
+        kr = binom_lower_test(n, p0, a_round)
+        return {"crit_family": kf, "crit_round": kr, "p_if_zero_events": r((1 - p0) ** n, 8),
+                "power": {str(p1): {"family": r(binom_cdf(kf, n, p1)), "round": r(binom_cdf(kr, n, p1))} for p1 in p1s}}
+
+    row("E05", weight="contrast", n=600, test="one-sided exact binomial vs 0.05", effect="false-pass 0.02",
+        **lower(600, 0.05, (0.02, 0.03)), note="the primary counts the 600 invalid items (12 classes x 50)")
+    row("E06", weight="contrast", n=300, test="one-sided exact binomial vs 0.10", effect="false refusal 0.05",
+        **lower(300, 0.10, (0.05, 0.07)))
+    row("E08", weight="contrast", n=1000, test="one-sided exact binomial vs 0.01", effect="loss rate 0.001",
+        **lower(1000, 0.01, (0.001, 0.003)), n_min_round_zero_losses=math.ceil(math.log(a_round) / math.log(0.99)))
+    kf = binom_upper_test(240, 0.90, ALPHA)
+    kr = binom_upper_test(240, 0.90, a_round)
+    row("E52", weight="contrast", n=240, test="one-sided exact binomial vs 0.90", effect="accuracy 0.97",
+        crit_family=kf, crit_round=kr,
+        power={str(p1): {"family": r(binom_sf(kf, 240, p1)), "round": r(binom_sf(kr, 240, p1))} for p1 in (0.95, 0.97)})
+    # E59: AUC > 0.75 per generator, intersection-union
+    m59 = mf("E59")
+    pw = {str(t): {"family": r(auc_above_power(t, 0.75, 24, 72, ALPHA / m59)),
+                   "round": r(auc_above_power(t, 0.75, 24, 72, a_round))} for t in (0.85, 0.9, 0.95)}
+    mde59 = {}
+    for lab, al in (("family", ALPHA / m59), ("round", a_round)):
+        mde59[lab] = next(t / 100 for t in range(76, 100) if auc_above_power(t / 100, 0.75, 24, 72, al) ** 3 >= 0.8)
+    row("E59", weight="contrast", n=24, test="one-sided bootstrap test of AUC <= 0.75 per generator (24 songs vs 72 "
+        "controls), intersection-union over 3", effect="AUC 0.9", power_per_generator=pw,
+        power_iut_at_0_9={k: r(v ** 3) for k, v in pw["0.9"].items()}, mde_auc_iut=mde59)
+    # E63: margin 0.15, 40 held-out vs 30 tuning
+    e63 = {}
+    for sd in (0.15, 0.20, 0.25):
+        se = sd * math.sqrt(1 / 40 + 1 / 30)
+        e63[str(sd)] = {"family": r(norm_cdf(0.15 / se - norm_ppf(0.95))),
+                        "round": r(norm_cdf(0.15 / se - norm_ppf(1 - a_round)))}
+    row("E63", weight="contrast", n=40, test="one-sided non-inferiority (bootstrap lower bound), margin 0.15, 40 "
+        "held-out vs 30 tuning prompts", effect="true difference 0", power_by_sd=e63)
+    for eid, n in (("E56", 30), ("E57", 30), ("E58", 183)):
+        row(eid, weight="reanalysis", n=n, test="descriptive (no p)", effect="n/a")
+
+    # Sentence check against the rendered entries: n and test named in the Units field
+    flds = entry_fields()
+    test_rx = re.compile(r"Wilcoxon|binomial|McNemar|t test|non-inferiority|permutation|bootstrap|descriptive|"
+                         r"no inferential test", re.I)
+    for eid, rw in rows.items():
+        units = flds.get(eid, {}).get("Units, sample size and power or precision", "")
+        if not re.search(r"\bn = %s\b" % format(rw["n"], ",").replace(",", ",?"), units):
+            rw["flags"].append("n_not_in_power_sentence")
+        if not test_rx.search(units):
+            rw["flags"].append("test_not_in_power_sentence")
+        if rw["weight"] == "contrast" and "one-sided alpha 0.05" not in units:
+            rw["flags"].append("alpha_not_in_power_sentence")
+        if eid in FIXES:
+            rw["rp175_fix"] = FIXES[eid]
+    out["e11"] = {"weight": idx.get("E11", ("?", ""))[0], "rp175_fix": FIXES["E11"]}
+
+    # Holm step-down simulation over scenario p models (no trivial nulls remain)
+    z95 = norm_ppf(0.95)
+    scen = {
+        "E02": ("power", rows["E02"]["power"]["family"], "d 0.55, n 24"),
+        "E03": ("power", 0.10, "X3 energy rho 0.26-0.89 below 0.9; intersection-union needs every parameter"),
+        "E04": ("power", rows["E04"]["power_at_d08"]["family"], "d 0.8, n 24"),
+        "E05": ("fixed", 0.95 ** 600, "0 false passes in 600"),
+        "E06": ("fixed", 0.9 ** 300, "0 false refusals in 300"),
+        "E08": ("fixed", 0.99 ** 1000, "0 losses in 1000"),
+        "E10": ("power", rows["E10"]["power"]["family"], "d 0.55, n 24 (effect unknown)"),
+        "E17": ("power", rows["E17"]["power"]["family"], "d 0.55"),
+        "E29": ("power", rows["E29"]["power"]["family"], "d 0.55 on the anytime AUC"),
+        "E31": ("power", rows["E31"]["power_at_d08"]["family"], "d 0.8, n 24"),
+        "E32": ("power", rows["E32"]["power_at_d067"]["family"], "recall 0.9 at SD 0.15, n 24"),
+        "E43": ("power", 0.10, "X6 suggests below threshold"),
+        "E47": ("power", rows["E47"]["power_at_d1"]["family"], "d 1.0"),
+        "E50": ("power", rows["E50"]["power_at_d08"]["family"], "d 0.8 over 25 codes"),
+        "E52": ("power", rows["E52"]["power"]["0.97"]["family"], "accuracy 0.97 over 240 passages"),
+        "E59": ("power", rows["E59"]["power_iut_at_0_9"]["family"], "AUC 0.9 against each generator"),
+        "E63": ("power", rows["E63"]["power_by_sd"]["0.2"]["family"], "SD 0.20, true difference 0"),
+    }
+    scen = {k: v for k, v in scen.items() if k in fams.get(idx.get(k, ("", ""))[1].strip(), [])}
+    hrng = random.Random(SEED + 90)
+    keys = sorted(scen)
+    m = len(keys)
+    counts = [0] * (m + 1)
+    per = {k: 0 for k in keys}
+    nsim = 20000
+    for _ in range(nsim):
+        ps = []
+        for k in keys:
+            kind, val, _ = scen[k]
+            if kind == "fixed":
+                ps.append((val, k))
+            else:
+                mu = z95 + norm_ppf(min(max(val, 1e-6), 1 - 1e-6))
+                ps.append((1 - norm_cdf(hrng.gauss(mu, 1.0)), k))
+        ps.sort()
+        rej = 0
+        for i, (p, k) in enumerate(ps):
+            if p <= ALPHA / (m_round - i):
+                rej += 1
+                per[k] += 1
+            else:
+                break
+        counts[rej] += 1
+    out["holm"] = {
+        "scenarios": {k: {"kind": scen[k][0], "value": r(scen[k][1], 8), "basis": scen[k][2]} for k in keys},
+        "expected_rejections": r(sum(i * c for i, c in enumerate(counts)) / nsim, 2),
+        "p_at_least_6": r(sum(counts[6:]) / nsim), "p_at_least_10": r(sum(counts[10:]) / nsim),
+        "distribution": {str(i): r(c / nsim) for i, c in enumerate(counts) if c},
+        "per_entry_reject_rate": {k: r(per[k] / nsim) for k in keys},
+        "trivial_entries": [],
+    }
+    want = {e for e, (w, _) in idx.items() if w in ("contrast", "reanalysis")}
     have = set(rows)
-    out["coverage"] = {"contrast": sum(1 for e in want if idx[e] == "contrast"),
-                       "reanalysis": sum(1 for e in want if idx[e] == "reanalysis"),
+    out["coverage"] = {"contrast": sum(1 for e in want if idx[e][0] == "contrast"),
+                       "reanalysis": sum(1 for e in want if idx[e][0] == "reanalysis"),
                        "missing": sorted(want - have), "extra": sorted(have - want)}
     out["entries"] = [rows[k] for k in sorted(rows, key=lambda e: int(e[1:]))]
     out["flagged"] = [e["id"] for e in out["entries"] if e["flags"]]
     out["ok"] = [e["id"] for e in out["entries"] if not e["flags"]]
+    return out
+
+
+def main(argv):
+    """Default: the entries as registered now (after the RP-175 fixes). `--rp175`: the original RP-175 analysis."""
+    if "--rp175" in argv:
+        print(json.dumps(analyse_rp175(), indent=2, sort_keys=True))
+        return 0
+    out = analyse_fixed()
     print(json.dumps(out, indent=2, sort_keys=True))
     return 1 if out["coverage"]["missing"] or out["coverage"]["extra"] else 0
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(main(sys.argv[1:]))

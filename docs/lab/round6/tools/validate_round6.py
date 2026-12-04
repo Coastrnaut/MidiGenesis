@@ -283,6 +283,56 @@ def check_stats_contract(exps, flds_by):
                 err("%s fallback '%s' is neither descriptive nor in VALIDATED_METHODS (R6-127)" % (x, fb))
 
 
+POWER_TEST = re.compile(r"Wilcoxon|binomial test|McNemar|\bt test\b|non-inferiority test|permutation test|bootstrap test|"
+                        r"descriptive|no inferential test", re.I)
+POWER_N = re.compile(r"\bn = [0-9][0-9,]*\b")
+THRESHOLD_RX = re.compile(r"at least \w+ reasons newly backed(?: \([^)]*\))?")
+
+
+def check_rp175(ent, exps, text, ptext, sec, plan):
+    """RP-175 fixes (lead, 2026-12-03): power sentences name n and the test; census entries carry no family and no p;
+    the round-level threshold text is identical everywhere it appears."""
+    import build_proposal  # noqa: E402
+    from r6_features import ROUND_THRESHOLD  # noqa: E402
+    for x, body in sorted(ent.items()):
+        flds = dict(re.findall(r"^- \*\*([^*]+)\*\*: (.*)$", body, flags=re.M))
+        w = flds.get("Evidence weight", "").strip()
+        units = flds.get("Units, sample size and power or precision", "")
+        if w in ("contrast", "reanalysis"):
+            if not POWER_N.search(units):
+                err("%s (weight %s) power or precision sentence does not name n ('n = <count>')" % (x, w))
+            if not POWER_TEST.search(units):
+                err("%s (weight %s) power or precision sentence does not name the test" % (x, w))
+            if w == "contrast" and "one-sided alpha 0.05" not in units:
+                err("%s power sentence does not state one-sided alpha 0.05" % x)
+        if w == "census":
+            e = exps.get(x) or {}
+            fam = (flds.get("Claim family (Holm)", "") or "").strip()
+            if e.get("family") or (fam and not fam.startswith(("-", "none", "None"))):
+                err("%s is a census but has a family (census entries have no family)" % x)
+            if e.get("moves"):
+                err("%s is a census but lists moves %s" % (x, ", ".join(e["moves"])))
+            rule = build_proposal.support_rule(e) or ""
+            if P_IN_RULE.search(rule) or re.search(r"\braw p\b|\bp value", flds.get("Analysis plan", ""), flags=re.I):
+                err("%s is a census but states a p (support predicate or analysis plan)" % x)
+    # Round-level threshold: one text everywhere, present in the plan, R6-002, R6-090 and the P6 preamble section.
+    docs = {"round6-plan.md": plan or "", "prompts.md": ptext, "experiments-r6.md": text}
+    seen = set()
+    for name, t in docs.items():
+        for m in THRESHOLD_RX.finditer(t):
+            seen.add(m.group(0))
+            if m.group(0) != ROUND_THRESHOLD:
+                err("%s states the round-level threshold as '%s', not '%s'" % (name, m.group(0), ROUND_THRESHOLD))
+    p6 = re.search(r"^### P6 Experiments$(.*?)^### P7", ptext, flags=re.M | re.S)
+    where = {"round6-plan.md": plan or "", "R6-002": sec.get("R6-002", ""), "R6-090": sec.get("R6-090", ""),
+             "P6": p6.group(1) if p6 else ""}
+    for name, t in where.items():
+        if ROUND_THRESHOLD not in t:
+            err("%s does not state the frozen round-level threshold '%s'" % (name, ROUND_THRESHOLD))
+    if len(seen) > 1:
+        err("round-level threshold texts differ: %s" % "; ".join(sorted(seen)))
+
+
 def is_gui_files(files):
     return any(re.match(r"(src|include/midigenesis)/(qt|gui)/", p) for p in files)
 
@@ -880,6 +930,7 @@ def main():
         for bad in ("Owner gate", "Owner-gated", "or by a shipped, tested instrument"):
             if bad in plan:
                 err("round6-plan.md contains " + bad)
+    check_rp175(ent, exps, text, ptext, sec, plan if os.path.exists(plan_p) else "")
     print("features %d, batches %d, experiments %d, prompt sections %d, gapped reasons %d covered %d" % (
         len(feats), len(prop["batches"]), len(ent), len(sec), n_gapped, len(covered & set(gap))))
     for w in warnings:
