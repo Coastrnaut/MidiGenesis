@@ -1,0 +1,2263 @@
+{
+  "claim": "C13",
+  "reader": "reread-C13",
+  "date": "2026-12-04",
+  "pin": {
+    "commit": "bedb6b5bd4a3a2795d8d9c65ce18df2066c766a7",
+    "register_sha256": "5705f398de0f0b1da30a9ded4c602b0b88f33b2909b4346450f4f56944c04b8f"
+  },
+  "links": [
+    {
+      "reason": "C13-R1",
+      "work_key": "doi:10.1145/3769106",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2506.05104.pdf",
+      "sha256_expected": "48f6a200be11320930b9c55d152a380bf9ab6fdd803b2ac7cd6c0841bfd82173",
+      "sha256_actual": "48f6a200be11320930b9c55d152a380bf9ab6fdd803b2ac7cd6c0841bfd82173",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "arXiv v4 (2506.05104, 20 Sep 2025): title and 6 authors match; DOI version is ACM CSUR 2025 (preprint read, as recorded)"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.7; PDF pp.22-23",
+        "note": "Sec 2.1.4 Conditioning on p.7 holds the proxies/small-facet statement; Sec 5.1 Validity starts p.22, the one-criterion statement (quoting Theis et al.) is on p.23"
+      },
+      "numbers": [],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "the survey calls output characteristics at best questionable proxies for an overall assessment; supports the selected-construct reason"
+      },
+      "directness": {
+        "recorded": "indirect",
+        "result": "ok",
+        "note": "survey statement; indirect is a conservative label, no change"
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "defect",
+        "note": "record has no music_domain field (recorded as false here); survey of generative music evaluation, so true"
+      },
+      "manuscript": [
+        {
+          "line": 141,
+          "sentence": "Such checks are standard construct-validity practice, so our X6 is a methodological difference, not a new method, and it tests metrics that capture selected constructs only (Yang and Lerch 2020; Lerch et al. 2025).",
+          "verdict": "ok",
+          "note": "attributed part matches Sec 2.1.4 (p.7) and Sec 5.1 (pp.22-23)",
+          "fix": ""
+        },
+        {
+          "line": 260,
+          "sentence": "Metrics capture selected constructs only (Yang and Lerch 2020; Lerch et al. 2025), so we treat every metric as a diagnostic, not a quality measure.",
+          "verdict": "ok",
+          "note": "attributed part matches Sec 2.1.4 (p.7) and Sec 5.1 (pp.22-23)",
+          "fix": ""
+        },
+        {
+          "line": 639,
+          "sentence": "**Construct validity.** Every X3, X6 and X7 outcome is a symbolic metric that captures selected constructs only (Yang and Lerch 2020; Lerch et al. 2025), none validated against listeners, and our plan misassigned two of them.",
+          "verdict": "ok",
+          "note": "attributed part matches Sec 2.1.4 (p.7) and Sec 5.1 (pp.22-23) (sentence spans lines 638-639)",
+          "fix": ""
+        },
+        {
+          "line": 1120,
+          "sentence": "Such checks are standard construct-validity practice, so our X6 and MG-287 tests are a methodological difference, not a new method; they test the system's own metrics, which capture selected constructs only (Yang and Lerch 2020; Lerch et al. 2025).",
+          "verdict": "ok",
+          "note": "attributed part matches Sec 2.1.4 (p.7) and Sec 5.1 (pp.22-23)",
+          "fix": ""
+        },
+        {
+          "line": 1330,
+          "sentence": "Metrics capture selected constructs only (Yang and Lerch 2020; Lerch et al. 2025), so we treat all metrics as diagnostics, not as quality measures: each needs a matched reference and can be exploited under strong optimisation, and agreement with listeners at the level of systems would not license judging the individual candidates that MidiGenesis ranks.",
+          "verdict": "ok",
+          "note": "attributed part matches Sec 2.1.4 (p.7) and Sec 5.1 (pp.22-23)",
+          "fix": ""
+        },
+        {
+          "line": 2020,
+          "sentence": "Metrics capture selected constructs only (Yang and Lerch 2020; Lerch et al. 2025), and no metric was validated against listeners.",
+          "verdict": "ok",
+          "note": "attributed part matches Sec 2.1.4 (p.7) and Sec 5.1 (pp.22-23)",
+          "fix": ""
+        },
+        {
+          "line": 2021,
+          "sentence": "Metrics capture selected constructs only (Yang and Lerch 2020; Lerch et al. 2025), and no metric was validated against listeners.",
+          "verdict": "ok",
+          "note": "attributed part matches Sec 2.1.4 (p.7) and Sec 5.1 (pp.22-23) (sentence spans lines 2020-2021)",
+          "fix": ""
+        }
+      ],
+      "not_cited": false,
+      "reference_entry": {
+        "line": 802,
+        "result": "ok",
+        "note": ""
+      },
+      "defects": [
+        {
+          "n": 1,
+          "field": "music_domain",
+          "line": null,
+          "severity": "minor",
+          "current": "(missing)",
+          "problem": "the record has no music_domain field although the source's material and task are music; counting is unaffected",
+          "fix": "true",
+          "fix_kind": "replace_text",
+          "changes_counted": false
+        }
+      ],
+      "verdict": "minor",
+      "changes_counted": false
+    },
+    {
+      "reason": "C13-R1",
+      "work_key": "doi:10.1007/s00521-018-3849-7",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/yang-lerch2020.pdf",
+      "sha256_expected": "5420e9b38d82305acf7e4dc91101773b096666baf92de95247fa1764589e343c",
+      "sha256_actual": "5420e9b38d82305acf7e4dc91101773b096666baf92de95247fa1764589e343c",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "author postprint of the NCAA paper (online 2018); title and 2 authors match; 'preprint' fits an accepted manuscript"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF pp.1-3; PDF p.10",
+        "note": "summative vs formative framing on pp.1-2; Sec 5 Conclusion on p.10; Sec 4.2.2 (counterevidence) on p.8"
+      },
+      "numbers": [],
+      "quotes": [
+        {
+          "field": "counterevidence",
+          "text": "interesting",
+          "found": true,
+          "page": "8"
+        }
+      ],
+      "entailment": {
+        "result": "ok",
+        "note": "authors propose formative objective features and keep subjective evaluation as the ultimate choice (abstract, Sec 1)"
+      },
+      "directness": {
+        "recorded": "indirect",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "defect",
+        "note": "record has no music_domain field (recorded as false here); monophonic melody evaluation, so true"
+      },
+      "manuscript": [
+        {
+          "line": 141,
+          "sentence": "Such checks are standard construct-validity practice, so our X6 is a methodological difference, not a new method, and it tests metrics that capture selected constructs only (Yang and Lerch 2020; Lerch et al. 2025).",
+          "verdict": "ok",
+          "note": "attributed part (metrics capture selected constructs only) matches the formative framing (Sec 1-2, 5)",
+          "fix": ""
+        },
+        {
+          "line": 260,
+          "sentence": "Metrics capture selected constructs only (Yang and Lerch 2020; Lerch et al. 2025), so we treat every metric as a diagnostic, not a quality measure.",
+          "verdict": "ok",
+          "note": "attributed part (metrics capture selected constructs only) matches the formative framing (Sec 1-2, 5)",
+          "fix": ""
+        },
+        {
+          "line": 638,
+          "sentence": "**Construct validity.** Every X3, X6 and X7 outcome is a symbolic metric that captures selected constructs only (Yang and Lerch 2020; Lerch et al. 2025), none validated against listeners, and our plan misassigned two of them.",
+          "verdict": "ok",
+          "note": "attributed part (metrics capture selected constructs only) matches the formative framing (Sec 1-2, 5)",
+          "fix": ""
+        },
+        {
+          "line": 845,
+          "sentence": "- Li-Chia Yang and Alexander Lerch (2020). On the evaluation of generative models in music. ...",
+          "verdict": "ok",
+          "note": "reference-list entry matched by the cites tool",
+          "fix": ""
+        },
+        {
+          "line": 1120,
+          "sentence": "Such checks are standard construct-validity practice, so our X6 and MG-287 tests are a methodological difference, not a new method; they test the system's own metrics, which capture selected constructs only (Yang and Lerch 2020; Lerch et al. 2025).",
+          "verdict": "ok",
+          "note": "attributed part (metrics capture selected constructs only) matches the formative framing (Sec 1-2, 5)",
+          "fix": ""
+        },
+        {
+          "line": 1330,
+          "sentence": "Metrics capture selected constructs only (Yang and Lerch 2020; Lerch et al. 2025), so we treat all metrics as diagnostics, not as quality measures: each needs a matched reference and can be exploited under strong optimisation, and agreement with listeners at the level of systems would not license judging the individual candidates that MidiGenesis ranks.",
+          "verdict": "ok",
+          "note": "attributed part (metrics capture selected constructs only) matches the formative framing (Sec 1-2, 5); the matched-reference and exploitation clauses are not attributed to this work",
+          "fix": ""
+        },
+        {
+          "line": 2020,
+          "sentence": "Metrics capture selected constructs only (Yang and Lerch 2020; Lerch et al. 2025), and no metric was validated against listeners.",
+          "verdict": "ok",
+          "note": "attributed part (metrics capture selected constructs only) matches the formative framing (Sec 1-2, 5)",
+          "fix": ""
+        }
+      ],
+      "not_cited": false,
+      "reference_entry": {
+        "line": 845,
+        "result": "ok",
+        "note": ""
+      },
+      "defects": [
+        {
+          "n": 1,
+          "field": "music_domain",
+          "line": null,
+          "severity": "minor",
+          "current": "(missing)",
+          "problem": "the record has no music_domain field although the source's material and task are music; counting is unaffected",
+          "fix": "true",
+          "fix_kind": "replace_text",
+          "changes_counted": false
+        }
+      ],
+      "verdict": "minor",
+      "changes_counted": false
+    },
+    {
+      "reason": "C13-R1",
+      "work_key": "arxiv:1511.01844",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-1511.01844.pdf",
+      "sha256_expected": "b1c8f601291a8a739f47c837dce26421ca17c3c67aa835d94f21a59187028cbb",
+      "sha256_actual": "b1c8f601291a8a739f47c837dce26421ca17c3c67aa835d94f21a59187028cbb",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "arXiv v3, header 'Published as a conference paper at ICLR 2016'; 3 authors match"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF pp.1, 4-6, 8",
+        "note": "Sec 3.2 runs PDF pp.4-5 (its 'largely independent' conclusion is on p.5, inside the cited pp.5-6); Sec 3.3 pp.5-6; Sec 4 Conclusion p.8"
+      },
+      "numbers": [],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "abstract: criteria largely independent in high dimensions; conclusion: evaluate for the target application"
+      },
+      "directness": {
+        "recorded": "indirect",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "ok",
+        "note": "record has no music_domain field (recorded as false here); natural images, so false is correct; no defect recorded"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "work not cited in the manuscript, so no reference entry is expected"
+      },
+      "defects": [],
+      "verdict": "ok",
+      "changes_counted": false
+    },
+    {
+      "reason": "C13-R1",
+      "work_key": "arxiv:2503.16669",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2503.16669.pdf",
+      "sha256_expected": "773472cc847c856766e9c5bc0e5dd0d251a37d667c4bf72840a0afeade360fb7",
+      "sha256_actual": "773472cc847c856766e9c5bc0e5dd0d251a37d667c4bf72840a0afeade360fb7",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "arXiv v1 (20 Mar 2025); title and 8 authors match"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF pp.1-2, 6-8",
+        "note": "Abstract p.1; Sec 2.1 p.2; Table 1 p.6; tie-discard figures p.7; Table 2 p.8"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "7",
+          "found": true,
+          "page": "8",
+          "note": "Table 2 lists 7 systems"
+        },
+        {
+          "field": "finding",
+          "value": "0.14",
+          "found": true,
+          "page": "8",
+          "note": "FAD (VGGish) Kendall tau"
+        },
+        {
+          "field": "finding",
+          "value": "0.77",
+          "found": true,
+          "page": "8",
+          "note": "p value of FAD"
+        },
+        {
+          "field": "finding",
+          "value": "0.62",
+          "found": true,
+          "page": "8",
+          "note": "MAD tau"
+        },
+        {
+          "field": "finding",
+          "value": "0.07",
+          "found": true,
+          "page": "8",
+          "note": "MAD p value"
+        },
+        {
+          "field": "limitations",
+          "value": "7",
+          "found": true,
+          "page": "8",
+          "note": "7 systems"
+        },
+        {
+          "field": "limitations",
+          "value": "0.77",
+          "found": true,
+          "page": "8",
+          "note": ""
+        },
+        {
+          "field": "limitations",
+          "value": "0.07",
+          "found": true,
+          "page": "8",
+          "note": ""
+        },
+        {
+          "field": "limitations",
+          "value": "19-25%",
+          "found": true,
+          "page": "7",
+          "note": "ties 25% fidelity, 19% musicality"
+        },
+        {
+          "field": "counterevidence",
+          "value": "0.62",
+          "found": true,
+          "page": "8",
+          "note": ""
+        },
+        {
+          "field": "counterevidence",
+          "value": "0.07",
+          "found": true,
+          "page": "8",
+          "note": ""
+        },
+        {
+          "field": "counterevidence",
+          "value": "7",
+          "found": true,
+          "page": "8",
+          "note": ""
+        }
+      ],
+      "quotes": [
+        {
+          "field": "counterevidence",
+          "text": "diagnostic",
+          "found": false,
+          "page": "-"
+        },
+        {
+          "field": "counterevidence",
+          "text": "meaningless",
+          "found": false,
+          "page": "-"
+        }
+      ],
+      "entailment": {
+        "result": "ok",
+        "note": "standard FAD ranks systems almost independently of preference; per-desideratum failures in Table 1; single-quoted spans in the record are the auditor's own terms, not source quotations (quotes found=false, no defect)"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": true,
+        "result": "ok",
+        "note": ""
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "work not cited in the manuscript, so no reference entry is expected"
+      },
+      "defects": [],
+      "verdict": "ok",
+      "changes_counted": false
+    },
+    {
+      "reason": "C13-R1",
+      "work_key": "doi:10.1007/s10994-023-06309-w",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/doi-10.1007_s10994-023-06309-w.pdf",
+      "sha256_expected": "65509fcdd9dea45e3b6dffdc7ab3d711004384c9d0e873cc6feea722eae3fdc1",
+      "sha256_actual": "65509fcdd9dea45e3b6dffdc7ab3d711004384c9d0e873cc6feea722eae3fdc1",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "Machine Learning 112:1785-1822 (2023), published version; 4 authors match"
+      },
+      "locator": {
+        "result": "off_by_one",
+        "pages": "PDF p.3 (printed p.1787); PDF p.8 (printed p.1792)",
+        "note": "proxies and necessary-not-sufficient on p.1787 (Sect. 1); the feature-framework passage on p.1792 is in Sect. 2.2, not Sect. 3 (Sect. 3 is Hypotheses)"
+      },
+      "numbers": [],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "Sect. 1 states metric evaluation presupposes accurate proxies and is necessary but not sufficient"
+      },
+      "directness": {
+        "recorded": "indirect",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": true,
+        "result": "ok",
+        "note": ""
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "work not cited in the manuscript, so no reference entry is expected"
+      },
+      "defects": [
+        {
+          "n": 1,
+          "field": "locator",
+          "line": null,
+          "severity": "minor",
+          "current": "Sect. 1 (p. 1787); Sect. 3 review of metric-based evaluation (p. 1792)",
+          "problem": "p.1792 is in Sect. 2.2 'Evaluation of music generation systems'; Sect. 3 is 'Hypotheses'",
+          "fix": "Sect. 1 (p. 1787); Sect. 2.2 Evaluation of music generation systems (p. 1792)",
+          "fix_kind": "replace_locator",
+          "changes_counted": false
+        }
+      ],
+      "verdict": "minor",
+      "changes_counted": false
+    },
+    {
+      "reason": "C13-R1",
+      "work_key": "doi:10.1007/s10844-013-0249-4",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/repro-urbano-evalmir-jiis2013.pdf",
+      "sha256_expected": "02015c13742f5550912903c9b07ef98608c86875b3e7b245715810b000dd0cd2",
+      "sha256_actual": "02015c13742f5550912903c9b07ef98608c86875b3e7b245715810b000dd0cd2",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "accepted manuscript (JIIS; received 2012, accepted 2013); title and 3 authors match"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.7; PDF p.9; PDF p.11",
+        "note": "Sec 3.3 on p.7; Sec 4.1 on p.9 (measures better correlated with others than themselves; difference need not be noticeable); Sec 4.4 on p.11 (little correlation between system- and user-measures)"
+      },
+      "numbers": [],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "construct validity of system measures must be established against user measures"
+      },
+      "directness": {
+        "recorded": "indirect",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": true,
+        "result": "ok",
+        "note": ""
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "work not cited in the manuscript, so no reference entry is expected"
+      },
+      "defects": [],
+      "verdict": "ok",
+      "changes_counted": false
+    },
+    {
+      "reason": "C13-R2",
+      "work_key": "doi:10.1007/s00521-018-3849-7",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/yang-lerch2020.pdf",
+      "sha256_expected": "5420e9b38d82305acf7e4dc91101773b096666baf92de95247fa1764589e343c",
+      "sha256_actual": "5420e9b38d82305acf7e4dc91101773b096666baf92de95247fa1764589e343c",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "same postprint as the C13-R1 link; identity ok"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF pp.7-8",
+        "note": "Sec 4.1.2 and Table 2 on p.7; Fig. 3 on p.8"
+      },
+      "numbers": [],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "Sec 4.1.2: considerable differences in note count and IOI, higher intra-set distance for jazz, sparser folk PCTM"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "defect",
+        "note": "record has no music_domain field (recorded as false here); folk and jazz melody datasets, so true"
+      },
+      "manuscript": [
+        {
+          "line": 141,
+          "sentence": "Such checks are standard construct-validity practice, so our X6 is a methodological difference, not a new method, and it tests metrics that capture selected constructs only (Yang and Lerch 2020; Lerch et al. 2025).",
+          "verdict": "ok",
+          "note": "attributed part (metrics capture selected constructs only) matches the formative framing (Sec 1-2, 5)",
+          "fix": ""
+        },
+        {
+          "line": 260,
+          "sentence": "Metrics capture selected constructs only (Yang and Lerch 2020; Lerch et al. 2025), so we treat every metric as a diagnostic, not a quality measure.",
+          "verdict": "ok",
+          "note": "attributed part (metrics capture selected constructs only) matches the formative framing (Sec 1-2, 5)",
+          "fix": ""
+        },
+        {
+          "line": 638,
+          "sentence": "**Construct validity.** Every X3, X6 and X7 outcome is a symbolic metric that captures selected constructs only (Yang and Lerch 2020; Lerch et al. 2025), none validated against listeners, and our plan misassigned two of them.",
+          "verdict": "ok",
+          "note": "attributed part (metrics capture selected constructs only) matches the formative framing (Sec 1-2, 5)",
+          "fix": ""
+        },
+        {
+          "line": 845,
+          "sentence": "- Li-Chia Yang and Alexander Lerch (2020). On the evaluation of generative models in music. ...",
+          "verdict": "ok",
+          "note": "reference-list entry matched by the cites tool",
+          "fix": ""
+        },
+        {
+          "line": 1120,
+          "sentence": "Such checks are standard construct-validity practice, so our X6 and MG-287 tests are a methodological difference, not a new method; they test the system's own metrics, which capture selected constructs only (Yang and Lerch 2020; Lerch et al. 2025).",
+          "verdict": "ok",
+          "note": "attributed part (metrics capture selected constructs only) matches the formative framing (Sec 1-2, 5)",
+          "fix": ""
+        },
+        {
+          "line": 1330,
+          "sentence": "Metrics capture selected constructs only (Yang and Lerch 2020; Lerch et al. 2025), so we treat all metrics as diagnostics, not as quality measures: each needs a matched reference and can be exploited under strong optimisation, and agreement with listeners at the level of systems would not license judging the individual candidates that MidiGenesis ranks.",
+          "verdict": "ok",
+          "note": "attributed part (metrics capture selected constructs only) matches the formative framing (Sec 1-2, 5); the matched-reference and exploitation clauses are not attributed to this work",
+          "fix": ""
+        },
+        {
+          "line": 2020,
+          "sentence": "Metrics capture selected constructs only (Yang and Lerch 2020; Lerch et al. 2025), and no metric was validated against listeners.",
+          "verdict": "ok",
+          "note": "attributed part (metrics capture selected constructs only) matches the formative framing (Sec 1-2, 5)",
+          "fix": ""
+        }
+      ],
+      "not_cited": false,
+      "reference_entry": {
+        "line": 845,
+        "result": "ok",
+        "note": ""
+      },
+      "defects": [
+        {
+          "n": 1,
+          "field": "music_domain",
+          "line": null,
+          "severity": "minor",
+          "current": "(missing)",
+          "problem": "the record has no music_domain field although the source's material and task are music; counting is unaffected",
+          "fix": "true",
+          "fix_kind": "replace_text",
+          "changes_counted": false
+        }
+      ],
+      "verdict": "minor",
+      "changes_counted": false
+    },
+    {
+      "reason": "C13-R2",
+      "work_key": "arxiv:2008.01951",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/ismir2020-muspy.pdf",
+      "sha256_expected": "c9cea32c21645d0512cc451226d687d2b7c567866fb92953644902ef67a2f7c4",
+      "sha256_actual": "c9cea32c21645d0512cc451226d687d2b7c567866fb92953644902ef67a2f7c4",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "defect",
+        "note": "cached file is the ISMIR 2020 proceedings version (page header 'Proceedings of the 21st ISMIR Conference'), not arXiv v1 as recorded; title and 4 authors match"
+      },
+      "locator": {
+        "result": "off_by_one",
+        "pages": "PDF p.4; PDF p.5",
+        "note": "Sec 4 and Fig. 5 on p.4; Figs. 6-7 are on p.5"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "100",
+          "found": true,
+          "page": "4",
+          "note": "qpm peak in LMD"
+        },
+        {
+          "field": "finding",
+          "value": "120",
+          "found": true,
+          "page": "4",
+          "note": "qpm peak in LMD"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "length, tempo and key distributions differ greatly across datasets; default-tempo peaks attributed to notation software"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "defect",
+        "note": "record has no music_domain field (recorded as false here); symbolic music datasets, so true"
+      },
+      "manuscript": [
+        {
+          "line": 1113,
+          "sentence": "M6(GPT)3 reports MusPy statistics.",
+          "verdict": "false_match",
+          "note": "names the MusPy toolkit used by another system; attributes nothing to Dong et al. and is not a citation of the paper",
+          "fix": ""
+        },
+        {
+          "line": 1178,
+          "sentence": "| M6(GPT)3 | ... | Listening test + MusPy statistics | No |",
+          "verdict": "false_match",
+          "note": "table row naming the MusPy toolkit; not a citation of Dong et al.",
+          "fix": ""
+        }
+      ],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "work not cited in the manuscript, so no reference entry is expected"
+      },
+      "defects": [
+        {
+          "n": 1,
+          "field": "identity",
+          "line": null,
+          "severity": "minor",
+          "current": "preprint",
+          "problem": "the cached file is the ISMIR 2020 proceedings version, not the arXiv v1 preprint the record names",
+          "fix": "published (ISMIR 2020 proceedings version cached)",
+          "fix_kind": "replace_text",
+          "changes_counted": false
+        },
+        {
+          "n": 2,
+          "field": "locator",
+          "line": null,
+          "severity": "minor",
+          "current": "Sec 4 \"Dataset Analysis\", Figs. 5-7 (p. 4)",
+          "problem": "Figs. 6-7 are on PDF p.5, not p.4",
+          "fix": "Sec 4 \"Dataset Analysis\", Fig. 5 (p. 4) and Figs. 6-7 (p. 5)",
+          "fix_kind": "replace_locator",
+          "changes_counted": false
+        },
+        {
+          "n": 3,
+          "field": "limitations",
+          "line": null,
+          "severity": "minor",
+          "current": "Descriptive statistics only; ISMIR version not separately read.",
+          "problem": "the ISMIR version is the file that was read",
+          "fix": "Descriptive statistics only; the cached and read file is the ISMIR 2020 proceedings version.",
+          "fix_kind": "replace_text",
+          "changes_counted": false
+        },
+        {
+          "n": 4,
+          "field": "music_domain",
+          "line": null,
+          "severity": "minor",
+          "current": "(missing)",
+          "problem": "the record has no music_domain field although the source's material and task are music; counting is unaffected",
+          "fix": "true",
+          "fix_kind": "replace_text",
+          "changes_counted": false
+        }
+      ],
+      "verdict": "minor",
+      "changes_counted": false
+    },
+    {
+      "reason": "C13-R2",
+      "work_key": "ismir:2004-000240",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/ismir2004-000240-mckay.pdf",
+      "sha256_expected": "caf5d58ba9fe6b82966689ccee37cee4f8866d3a79a4b2b279940f3d1a73960d",
+      "sha256_actual": "caf5d58ba9fe6b82966689ccee37cee4f8866d3a79a4b2b279940f3d1a73960d",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "ISMIR 2004 paper; title and 2 authors match"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.3; PDF pp.4-5",
+        "note": "Sec 3 feature extraction (109 features) p.3; Sec 6 The Experiment p.4; Fig. 2 p.5"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "109",
+          "found": true,
+          "page": "1",
+          "note": "abstract and Sec 3"
+        },
+        {
+          "field": "finding",
+          "value": "950",
+          "found": true,
+          "page": "4",
+          "note": "Sec 6"
+        },
+        {
+          "field": "finding",
+          "value": "98%",
+          "found": true,
+          "page": "5",
+          "note": "root genres"
+        },
+        {
+          "field": "finding",
+          "value": "3",
+          "found": true,
+          "page": "5",
+          "note": "3 root genres"
+        },
+        {
+          "field": "finding",
+          "value": "90%",
+          "found": true,
+          "page": "5",
+          "note": "leaf genres"
+        },
+        {
+          "field": "finding",
+          "value": "9",
+          "found": true,
+          "page": "5",
+          "note": "9 leaf genres"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "high accuracy shows feature values differ systematically by genre"
+      },
+      "directness": {
+        "recorded": "indirect",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "defect",
+        "note": "record has no music_domain field (recorded as false here); MIDI genre classification, so true"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "work not cited in the manuscript, so no reference entry is expected"
+      },
+      "defects": [
+        {
+          "n": 1,
+          "field": "music_domain",
+          "line": null,
+          "severity": "minor",
+          "current": "(missing)",
+          "problem": "the record has no music_domain field although the source's material and task are music; counting is unaffected",
+          "fix": "true",
+          "fix_kind": "replace_text",
+          "changes_counted": false
+        }
+      ],
+      "verdict": "minor",
+      "changes_counted": false
+    },
+    {
+      "reason": "C13-R2",
+      "work_key": "arxiv:2304.08953",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/2304.08953.pdf",
+      "sha256_expected": "7ed46d941ac0a58d7a7cde597f92404a0fdaee9fd55d70006fd16662da0ebd31",
+      "sha256_actual": "7ed46d941ac0a58d7a7cde597f92404a0fdaee9fd55d70006fd16662da0ebd31",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "arXiv v2 (25 Apr 2023); title and 2 authors match"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.4; PDF p.5",
+        "note": "Sec 3.3 and Sec 4.1 (SI-x caveat) on p.4; Sec 5.2 Tables 2-4 on p.5"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "0.46",
+          "found": true,
+          "page": "5",
+          "note": "Table 2 Real 0.4637"
+        },
+        {
+          "field": "finding",
+          "value": "0.32",
+          "found": true,
+          "page": "5",
+          "note": "Table 3 Real 0.3228"
+        },
+        {
+          "field": "finding",
+          "value": "0.51",
+          "found": true,
+          "page": "5",
+          "note": "Table 4 Real 0.5069"
+        },
+        {
+          "field": "limitations",
+          "value": "20",
+          "found": true,
+          "page": "5",
+          "note": "20 songs per configuration"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "authors judge closeness to the real corpus, not direction"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": true,
+        "result": "ok",
+        "note": ""
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "work not cited in the manuscript, so no reference entry is expected"
+      },
+      "defects": [],
+      "verdict": "ok",
+      "changes_counted": false
+    },
+    {
+      "reason": "C13-R2",
+      "work_key": "arxiv:2412.07948",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/2412.07948.pdf",
+      "sha256_expected": "b5629baa2670db9aebde15988aa6372728c2a8fa3d6d3ca1d63e1f30679bf345",
+      "sha256_actual": "b5629baa2670db9aebde15988aa6372728c2a8fa3d6d3ca1d63e1f30679bf345",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "arXiv v2 (16 Jan 2025); title and 3 authors match"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.4; PDF p.6",
+        "note": "Tables 1 and 2 on p.4; Limitations on p.6"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "10,000",
+          "found": true,
+          "page": "4",
+          "note": "Table 2 caption"
+        },
+        {
+          "field": "finding",
+          "value": "33.05",
+          "found": true,
+          "page": "4",
+          "note": "Table 2 minimum"
+        },
+        {
+          "field": "finding",
+          "value": "159.63",
+          "found": true,
+          "page": "4",
+          "note": "Table 2 maximum"
+        },
+        {
+          "field": "finding",
+          "value": "17.97",
+          "found": true,
+          "page": "4",
+          "note": "Table 1 Folk V2/GPT-2 MIDI"
+        },
+        {
+          "field": "finding",
+          "value": "25.84",
+          "found": true,
+          "page": "4",
+          "note": "ABC"
+        },
+        {
+          "field": "finding",
+          "value": "751.41",
+          "found": true,
+          "page": "4",
+          "note": "POP909 MIDI"
+        },
+        {
+          "field": "finding",
+          "value": "478.39",
+          "found": true,
+          "page": "4",
+          "note": "MAESTRO MIDI"
+        },
+        {
+          "field": "finding",
+          "value": "522.44",
+          "found": true,
+          "page": "4",
+          "note": "POP909 ABC"
+        },
+        {
+          "field": "finding",
+          "value": "630.88",
+          "found": true,
+          "page": "4",
+          "note": "MAESTRO ABC"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "genre-subset spread and encoding-dependent ordering as stated"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": true,
+        "result": "ok",
+        "note": ""
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "work not cited in the manuscript, so no reference entry is expected"
+      },
+      "defects": [],
+      "verdict": "ok",
+      "changes_counted": false
+    },
+    {
+      "reason": "C13-R2",
+      "work_key": "arxiv:2311.01616",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/2311.01616.pdf",
+      "sha256_expected": "e1e1f6dc7bf03f648710390f877a00338cf16dfc46a6a663c8cf4aa2c4459e1a",
+      "sha256_actual": "e1e1f6dc7bf03f648710390f877a00338cf16dfc46a6a663c8cf4aa2c4459e1a",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "arXiv v2 (5 Mar 2024) of the ICASSP 2024 paper; title and 4 authors match"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF pp.1-4",
+        "note": "Sec 3.1-3.3 pp.1-2; Sec 4.3 genre-imbalance observation p.3; Sec 4.4 and Fig. 5 p.4"
+      },
+      "numbers": [],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "Fig. 5 PCC varies by reference set and embedding; Sec 4.3 says genre imbalance may bias scores"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": true,
+        "result": "ok",
+        "note": ""
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "work not cited in the manuscript, so no reference entry is expected"
+      },
+      "defects": [],
+      "verdict": "ok",
+      "changes_counted": false
+    },
+    {
+      "reason": "C13-R2",
+      "work_key": "arxiv:2607.13903",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/2607.13903.pdf",
+      "sha256_expected": "ffa4fcbfcd060531cb4a6284e51f84136fcaa182e261b6291d63609c2c29298b",
+      "sha256_actual": "ffa4fcbfcd060531cb4a6284e51f84136fcaa182e261b6291d63609c2c29298b",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "ISMIR 2026 proceedings version (arXiv v1); title and 6 authors match"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF pp.1-3",
+        "note": "abstract and contributions p.1; Sec 3.1 diagnostic setup p.2"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "10",
+          "found": true,
+          "page": "2",
+          "note": "10 genres, both sets"
+        },
+        {
+          "field": "finding",
+          "value": "50",
+          "found": true,
+          "page": "2",
+          "note": "MTG-Jamendo per genre"
+        },
+        {
+          "field": "finding",
+          "value": "100",
+          "found": true,
+          "page": "2",
+          "note": "M6 per genre"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "genre used as a proxy for aesthetics, overestimating pop"
+      },
+      "directness": {
+        "recorded": "indirect",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": true,
+        "result": "ok",
+        "note": ""
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "work not cited in the manuscript, so no reference entry is expected"
+      },
+      "defects": [],
+      "verdict": "ok",
+      "changes_counted": false
+    },
+    {
+      "reason": "C13-R3",
+      "work_key": "arxiv:2210.10760",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2210.10760.pdf",
+      "sha256_expected": "c793c551a1b027402f758cce0fbf6b400cf66d0df57d2875d275e73cfd58bfc9",
+      "sha256_actual": "c793c551a1b027402f758cce0fbf6b400cf66d0df57d2875d275e73cfd58bfc9",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "arXiv v1 (19 Oct 2022); title and 3 authors match; ICML 2023 per record"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF pp.1-3",
+        "note": "Sec 1 and Fig. 1"
+      },
+      "numbers": [],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "gold RM score rises then falls with KL distance; functional forms given"
+      },
+      "directness": {
+        "recorded": "indirect",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "ok",
+        "note": "record has no music_domain field (recorded as false here); language-model RLHF, so false is correct; no defect recorded"
+      },
+      "manuscript": [
+        {
+          "line": 598,
+          "sentence": "The earlier metric study recorded **11 failures** over 36 synthetic pieces, among them an energy-arc objective unknown on every piece and two metrics gameable under weak mutation; under strong optimisation a proxy can rise while the target falls (Gao et al. 2023; Jaques et al. 2017), and the product's evolutionary search iterates selection on such metrics (Appendix G.9).",
+          "verdict": "ok",
+          "note": "Sec 1, Fig. 1: gold reward rises then falls under proxy optimisation",
+          "fix": ""
+        },
+        {
+          "line": 779,
+          "sentence": "- Leo Gao, John Schulman and Jacob Hilton (2023). Scaling Laws for Reward Model Overoptimization. ICML 2023. arXiv:2210.10760.",
+          "verdict": "ok",
+          "note": "reference-list entry matched by the cites tool",
+          "fix": ""
+        },
+        {
+          "line": 1924,
+          "sentence": "Under strong optimization pressure, a proxy can rise while the target falls (Gao et al. 2023; Jaques et al. 2017); MG-287 applied only weak pressure (40 random single-metric mutations), so it shows that two metrics can be inflated, not that optimizing them harms anything.",
+          "verdict": "ok",
+          "note": "Sec 1, Fig. 1: gold reward rises then falls under proxy optimisation",
+          "fix": ""
+        }
+      ],
+      "not_cited": false,
+      "reference_entry": {
+        "line": 779,
+        "result": "ok",
+        "note": ""
+      },
+      "defects": [],
+      "verdict": "ok",
+      "changes_counted": false
+    },
+    {
+      "reason": "C13-R3",
+      "work_key": "arxiv:1611.02796",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-1611.02796.pdf",
+      "sha256_expected": "d94129173117c564b1be996032e95aa14317895d202031c1bcf49980664f5cd0",
+      "sha256_actual": "d94129173117c564b1be996032e95aa14317895d202031c1bcf49980664f5cd0",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "arXiv v9 with ICML 2017 PMLR 70 footer; title (Sequence Tutor) and 6 authors match"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF pp.6-7",
+        "note": "Sec 5.1 and Table 1 on p.6; Fig. 2 caption on p.7"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "-3.65",
+          "found": true,
+          "page": "6",
+          "note": "RL-only log p(a|s)"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "rule rewards optimised alone drive likelihood to about a random policy"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "defect",
+        "note": "record has no music_domain field (recorded as false here); melody generation, so true"
+      },
+      "manuscript": [
+        {
+          "line": 598,
+          "sentence": "The earlier metric study recorded **11 failures** over 36 synthetic pieces, among them an energy-arc objective unknown on every piece and two metrics gameable under weak mutation; under strong optimisation a proxy can rise while the target falls (Gao et al. 2023; Jaques et al. 2017), and the product's evolutionary search iterates selection on such metrics (Appendix G.9).",
+          "verdict": "ok",
+          "note": "Sec 5.1: RL-only model improves rule rewards while data log-likelihood falls to about random",
+          "fix": ""
+        },
+        {
+          "line": 1734,
+          "sentence": "Nondominated selection returns a set of trade-off alternatives where a weighted sum returns one point per weighting (Akhter et al. 2026; Freitas and Guimaraes 2011), and musically relevant objectives can conflict (Freitas and Guimaraes 2011; Jaques et al. 2017), though here the correlations were small.",
+          "verdict": "ok",
+          "note": "music-theory rewards conflict with the data-likelihood term (Sec 5.1, Fig. 2)",
+          "fix": ""
+        },
+        {
+          "line": 1924,
+          "sentence": "Under strong optimization pressure, a proxy can rise while the target falls (Gao et al. 2023; Jaques et al. 2017); MG-287 applied only weak pressure (40 random single-metric mutations), so it shows that two metrics can be inflated, not that optimizing them harms anything.",
+          "verdict": "ok",
+          "note": "Sec 5.1: RL-only model improves rule rewards while data log-likelihood falls to about random",
+          "fix": ""
+        }
+      ],
+      "not_cited": false,
+      "reference_entry": {
+        "line": 794,
+        "result": "ok",
+        "note": ""
+      },
+      "defects": [
+        {
+          "n": 1,
+          "field": "music_domain",
+          "line": null,
+          "severity": "minor",
+          "current": "(missing)",
+          "problem": "the record has no music_domain field although the source's material and task are music; counting is unaffected",
+          "fix": "true",
+          "fix_kind": "replace_text",
+          "changes_counted": false
+        }
+      ],
+      "verdict": "minor",
+      "changes_counted": false
+    },
+    {
+      "reason": "C13-R3",
+      "work_key": "arxiv:2201.03544",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2201.03544.pdf",
+      "sha256_expected": "2158d01ced6faf348f4ec292bfd9449300ba86c6bf422473aaaf3eb7b91da6ff",
+      "sha256_actual": "2158d01ced6faf348f4ec292bfd9449300ba86c6bf422473aaaf3eb7b91da6ff",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "arXiv v2 (14 Feb 2022); title and 3 authors match"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF pp.3-5",
+        "note": "Sec 3.2 p.3; Table 1 p.4 (5 misalignments, 4 phase transitions); Sec 4 and Fig. 2 p.5"
+      },
+      "numbers": [],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "more capable agents raise proxy and lower true reward for 5 of 9 proxies"
+      },
+      "directness": {
+        "recorded": "indirect",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "ok",
+        "note": ""
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "work not cited in the manuscript, so no reference entry is expected"
+      },
+      "defects": [],
+      "verdict": "ok",
+      "changes_counted": false
+    },
+    {
+      "reason": "C13-R3",
+      "work_key": "arxiv:2511.17879",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2511.17879.pdf",
+      "sha256_expected": "e31316d3620007b2b3c3ee25a7cfc4114899f3e04d56c7e6057cde59e7b519d7",
+      "sha256_actual": "e31316d3620007b2b3c3ee25a7cfc4114899f3e04d56c7e6057cde59e7b519d7",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "arXiv v4, ICLR 2026 camera-ready header; title and 9 authors match"
+      },
+      "locator": {
+        "result": "missing",
+        "pages": "PDF pp.1-3, 5, 6, 9, 15",
+        "note": "Sec 1/Fig. 1 pp.1-3 and Tables 1-2 p.15 hold the numbers; the repetition penalty is in Sec 3.4 (p.6) and the two-chords remark in Sec 5 (p.9), neither in the cited locator"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "0.368",
+          "found": true,
+          "page": "15",
+          "note": "Table 1 Online MLE harmony"
+        },
+        {
+          "field": "finding",
+          "value": "0.484",
+          "found": true,
+          "page": "15",
+          "note": "Table 1 ReaLchords harmony"
+        },
+        {
+          "field": "finding",
+          "value": "29.5",
+          "found": true,
+          "page": "15",
+          "note": "29.491"
+        },
+        {
+          "field": "finding",
+          "value": "21.0",
+          "found": true,
+          "page": "15",
+          "note": "20.968"
+        },
+        {
+          "field": "finding",
+          "value": "27.9",
+          "found": true,
+          "page": "15",
+          "note": "ground truth 27.922"
+        },
+        {
+          "field": "finding",
+          "value": "26.6",
+          "found": true,
+          "page": "15",
+          "note": "GAPT 26.645"
+        },
+        {
+          "field": "finding",
+          "value": "0.497",
+          "found": true,
+          "page": "15",
+          "note": "GAPT harmony"
+        }
+      ],
+      "quotes": [
+        {
+          "field": "entailment",
+          "text": "proxy up, unmeasured quality down",
+          "found": false,
+          "page": "-"
+        }
+      ],
+      "entailment": {
+        "result": "ok",
+        "note": "harmony up, diversity down under RL; GAPT restores diversity; single-quoted spans in the record are the auditor's own terms, not source quotations (quotes found=false, no defect)"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": true,
+        "result": "ok",
+        "note": ""
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "work not cited in the manuscript, so no reference entry is expected"
+      },
+      "defects": [
+        {
+          "n": 1,
+          "field": "finding",
+          "line": null,
+          "severity": "minor",
+          "current": "RL post-training of a melody-to-chord model against a learned coherence reward (plus rule penalties, including a repetition penalty) raised note-in-chord harmony from 0.368 to 0.484 while Vendi diversity fell from 29.5 to 21.0 (ground truth 27.9), and users described the model repeating the same two chords; a KL constraint was insufficient in their setting, and adversarial post-training (GAPT) restored diversity to 26.6 at harmony 0.497.",
+          "problem": "only one participant (P7, Sec 5, p.9) describes the same two chords; 'users described' overstates the count",
+          "fix": "RL post-training of a melody-to-chord model against a learned coherence reward (plus rule penalties, including a repetition penalty) raised note-in-chord harmony from 0.368 to 0.484 while Vendi diversity fell from 29.5 to 21.0 (ground truth 27.9), and one user-study participant (P7) said the model kept giving the same two chords; a KL constraint was insufficient in their setting, and adversarial post-training (GAPT) restored diversity to 26.6 at harmony 0.497.",
+          "fix_kind": "replace_text",
+          "changes_counted": false
+        },
+        {
+          "n": 2,
+          "field": "locator",
+          "line": null,
+          "severity": "minor",
+          "current": "Abstract; Sec. 1 and Fig. 1 (pp. 1-3); Sec. 3.2 (p. 5); Tables 1-2 (p. 15)",
+          "problem": "the repetition penalty (Sec 3.4, p.6) and the participant remark (Sec 5, p.9) are not at the cited locator",
+          "fix": "Abstract; Sec. 1 and Fig. 1 (pp. 1-3); Sec. 3.2 (p. 5); Sec. 3.4 repetition penalty (p. 6); Sec. 5 participant remark P7 (p. 9); Tables 1-2 (p. 15)",
+          "fix_kind": "replace_locator",
+          "changes_counted": false
+        }
+      ],
+      "verdict": "minor",
+      "changes_counted": false
+    },
+    {
+      "reason": "C13-R3",
+      "work_key": "arxiv:2406.03460",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2406.03460.pdf",
+      "sha256_expected": "528135b8625645c201beb7749254d0a8a6939ffa52b89226a7313f347a46b7b4",
+      "sha256_actual": "528135b8625645c201beb7749254d0a8a6939ffa52b89226a7313f347a46b7b4",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "arXiv v1 (5 Jun 2024) of the Interspeech 2024 paper; title and 4 authors match"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF pp.1-3",
+        "note": "abstract p.1; Table 1 and Fig. 2 p.3"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "3.82",
+          "found": true,
+          "page": "1",
+          "note": "abstract and Table 1 p.3"
+        },
+        {
+          "field": "finding",
+          "value": "10",
+          "found": true,
+          "page": "2",
+          "note": "10 audio experts"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "PESQ maximised while the listening experience was worst"
+      },
+      "directness": {
+        "recorded": "indirect",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "ok",
+        "note": ""
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "work not cited in the manuscript, so no reference entry is expected"
+      },
+      "defects": [],
+      "verdict": "ok",
+      "changes_counted": false
+    },
+    {
+      "reason": "C13-R4",
+      "work_key": "arxiv:2108.13264",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2108.13264.pdf",
+      "sha256_expected": "a6a5abb49e58a9e4a0be8556c8351ce8c3b52e70216bffc9fa80eac0823ec5ed",
+      "sha256_actual": "a6a5abb49e58a9e4a0be8556c8351ce8c3b52e70216bffc9fa80eac0823ec5ed",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "arXiv v4 with NeurIPS 2021 footer; title and 5 authors match"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF pp.1-2, 4",
+        "note": "abstract and Sec 1 pp.1-2; Sec 3 Atari 100k case study p.4"
+      },
+      "numbers": [],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "substantial discrepancies between point and interval conclusions"
+      },
+      "directness": {
+        "recorded": "indirect",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "ok",
+        "note": "record has no music_domain field (recorded as false here); RL benchmarks, so false is correct; no defect recorded"
+      },
+      "manuscript": [
+        {
+          "line": 1928,
+          "sentence": "The unknown values above change how the remaining results can be read (Agarwal et al. 2021; Sterne et al. 2009).",
+          "verdict": "major",
+          "note": "Agarwal et al. treat statistical uncertainty of point estimates from few runs; they say nothing about unknown (missing) values, which is what this sentence attributes to them (sentence spans lines 1927-1928)",
+          "fix": "The unknown values above change how the remaining results can be read (Sterne et al. 2009), and the unstable bootstrap rankings above show that point comparisons of these metrics need interval estimates (Agarwal et al. 2021)."
+        }
+      ],
+      "not_cited": false,
+      "reference_entry": {
+        "line": 752,
+        "result": "ok",
+        "note": ""
+      },
+      "defects": [
+        {
+          "n": 1,
+          "field": "manuscript",
+          "line": 1928,
+          "severity": "major",
+          "current": "The unknown values above change how the remaining results can be read (Agarwal et al. 2021; Sterne et al. 2009).",
+          "problem": "the sentence attributes to Agarwal et al. the point that unknown (missing) metric values change how results can be read; the paper addresses statistical uncertainty of point estimates, not missing values. The link record itself is accurate and still meets the counting rule",
+          "fix": "The unknown values above change how the remaining results can be read (Sterne et al. 2009), and the unstable bootstrap rankings above show that point comparisons of these metrics need interval estimates (Agarwal et al. 2021).",
+          "fix_kind": "replace_text",
+          "changes_counted": false
+        }
+      ],
+      "verdict": "major",
+      "changes_counted": false
+    },
+    {
+      "reason": "C13-R4",
+      "work_key": "doi:10.1136/bmj.b2393",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/doi_10.1136_bmj.b2393.xml",
+      "sha256_expected": "58689e026f25e0f6513aabecb6da45d16d3bbde3d071e284ffcfff2fbfb84d9d",
+      "sha256_actual": "58689e026f25e0f6513aabecb6da45d16d3bbde3d071e284ffcfff2fbfb84d9d",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "cached file is the PMC JATS XML (PMC2714692) of BMJ 2009;338:b2393; title and 8 authors match. No PDF exists; the XML was read as tag-stripped text, recorded as pdftotext because the enum has no XML value"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "XML (no pages)",
+        "note": "Box 1 Types of missing data; 'Consequences of missing data' section (complete cases may be biased under MAR; MAR vs MNAR indistinguishable; sensitivity analyses)"
+      },
+      "numbers": [],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "complete-case bias and the MAR/MNAR limits stated as recorded"
+      },
+      "directness": {
+        "recorded": "indirect",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "ok",
+        "note": "record has no music_domain field (recorded as false here); clinical statistics, so false is correct; no defect recorded"
+      },
+      "manuscript": [
+        {
+          "line": 1928,
+          "sentence": "The unknown values above change how the remaining results can be read (Agarwal et al. 2021; Sterne et al. 2009).",
+          "verdict": "ok",
+          "note": "complete-case bias under MAR and the MAR/MNAR limits support the unknown-values point (sentence spans lines 1927-1928)",
+          "fix": ""
+        }
+      ],
+      "not_cited": false,
+      "reference_entry": {
+        "line": 837,
+        "result": "ok",
+        "note": ""
+      },
+      "defects": [],
+      "verdict": "ok",
+      "changes_counted": false
+    },
+    {
+      "reason": "C13-R4",
+      "work_key": "ismir:2011-000023",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/ismir2011-000023.pdf",
+      "sha256_expected": "2518cbacbbb7c884795af89bca3294dd3afa413edfe703e9c0853893635fc5a7",
+      "sha256_actual": "2518cbacbbb7c884795af89bca3294dd3afa413edfe703e9c0853893635fc5a7",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "ISMIR 2011 proceedings pp.597-602; title and 4 authors match"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF pp.3-4 (printed pp.599-600)",
+        "note": "Sec 4 power on p.599 (57% AG Broad, 54% AG Fine); Fig. 1 and Sec 5 stability on p.600; no opposite-sign cases (p.600)"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "54-57%",
+          "found": true,
+          "page": "3 (printed 599)",
+          "note": "54% AGFine, 57% AGBroad"
+        },
+        {
+          "field": "finding",
+          "value": "100",
+          "found": true,
+          "page": "2 (printed 598)",
+          "note": "100 queries"
+        },
+        {
+          "field": "finding",
+          "value": "40",
+          "found": true,
+          "page": "4 (printed 600)",
+          "note": "about 4% conflicts at 40 or more queries"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "significance depends on query-set size"
+      },
+      "directness": {
+        "recorded": "indirect",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": true,
+        "result": "ok",
+        "note": ""
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "work not cited in the manuscript, so no reference entry is expected"
+      },
+      "defects": [],
+      "verdict": "ok",
+      "changes_counted": false
+    },
+    {
+      "reason": "C13-R4",
+      "work_key": "doi:10.1007/s10844-013-0249-4",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/repro-urbano-evalmir-jiis2013.pdf",
+      "sha256_expected": "02015c13742f5550912903c9b07ef98608c86875b3e7b245715810b000dd0cd2",
+      "sha256_actual": "02015c13742f5550912903c9b07ef98608c86875b3e7b245715810b000dd0cd2",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "same accepted manuscript as the C13-R1 link"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.9",
+        "note": "Sec 4.1 Conclusion Validity: population-mean estimate, CIs always, may be too wide, CI vs prediction interval"
+      },
+      "numbers": [],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "supports interval reporting"
+      },
+      "directness": {
+        "recorded": "indirect",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": true,
+        "result": "ok",
+        "note": ""
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "work not cited in the manuscript, so no reference entry is expected"
+      },
+      "defects": [],
+      "verdict": "ok",
+      "changes_counted": false
+    },
+    {
+      "reason": "C13-R4",
+      "work_key": "doi:10.1007/s10994-023-06309-w",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/doi-10.1007_s10994-023-06309-w.pdf",
+      "sha256_expected": "65509fcdd9dea45e3b6dffdc7ab3d711004384c9d0e873cc6feea722eae3fdc1",
+      "sha256_actual": "65509fcdd9dea45e3b6dffdc7ab3d711004384c9d0e873cc6feea722eae3fdc1",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "same published version as the C13-R1 link"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF pp.9-12 (printed pp.1793-1796); PDF pp.23-24 (printed pp.1807-1808)",
+        "note": "Sect. 2.3 starts p.1793, Table 1 on p.1796; Bayes factors 0.403/0.433 on p.1807; 'warrant following up' on p.1808"
+      },
+      "numbers": [
+        {
+          "field": "entailment",
+          "value": "0.403",
+          "found": true,
+          "page": "23 (printed 1807)",
+          "note": "hypothesis 8(a)"
+        },
+        {
+          "field": "entailment",
+          "value": "0.433",
+          "found": true,
+          "page": "23 (printed 1807)",
+          "note": "hypothesis 6(b)"
+        }
+      ],
+      "quotes": [
+        {
+          "field": "finding",
+          "text": "anecdotal",
+          "found": true,
+          "page": "12"
+        },
+        {
+          "field": "finding",
+          "text": "moderate",
+          "found": true,
+          "page": "12"
+        }
+      ],
+      "entailment": {
+        "result": "ok",
+        "note": "graded Bayes-factor evidence on listener ratings; supports quantifying uncertainty"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "defect",
+        "note": "the source measures uncertainty of listener ratings, not of metric values (as the record's own limitations say), so it is adjacent evidence for R4"
+      },
+      "music_domain": {
+        "recorded": true,
+        "result": "ok",
+        "note": ""
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "work not cited in the manuscript, so no reference entry is expected"
+      },
+      "defects": [
+        {
+          "n": 1,
+          "field": "directness",
+          "line": null,
+          "severity": "minor",
+          "current": "direct",
+          "problem": "the source quantifies uncertainty of listener ratings, not of metric values; for R4 this is adjacent (indirect) evidence; counting is unaffected",
+          "fix": "indirect",
+          "fix_kind": "replace_text",
+          "changes_counted": false
+        }
+      ],
+      "verdict": "minor",
+      "changes_counted": false
+    },
+    {
+      "reason": "C13-R4",
+      "work_key": "arxiv:2406.10229",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2406.10229.pdf",
+      "sha256_expected": "c27743bbd107d848e5588ba59c09085aee2ce437783de9135dd6095681ddf13c",
+      "sha256_actual": "c27743bbd107d848e5588ba59c09085aee2ce437783de9135dd6095681ddf13c",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "arXiv v1 (14 Jun 2024); title and 8 authors match"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF pp.2-4",
+        "note": "Sec 2 setup (10 seed runs) p.2; Sec 3 and Table 1 pp.3-4"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "10",
+          "found": true,
+          "page": "2",
+          "note": "ten 7B models"
+        },
+        {
+          "field": "finding",
+          "value": "7B",
+          "found": true,
+          "page": "2",
+          "note": ""
+        },
+        {
+          "field": "finding",
+          "value": "1-2",
+          "found": true,
+          "page": "4",
+          "note": "Table 1 seed SDs up to 2.15"
+        },
+        {
+          "field": "finding",
+          "value": "95%",
+          "found": true,
+          "page": "4",
+          "note": "95% CI column"
+        },
+        {
+          "field": "finding",
+          "value": "8.3",
+          "found": true,
+          "page": "4",
+          "note": "COPA CI 8.30"
+        },
+        {
+          "field": "finding",
+          "value": "2.15",
+          "found": true,
+          "page": "4",
+          "note": "COPA SD"
+        },
+        {
+          "field": "finding",
+          "value": "8.30",
+          "found": true,
+          "page": "4",
+          "note": "COPA CI"
+        },
+        {
+          "field": "limitations",
+          "value": "8.3",
+          "found": true,
+          "page": "4",
+          "note": ""
+        },
+        {
+          "field": "limitations",
+          "value": "1-2",
+          "found": true,
+          "page": "4",
+          "note": ""
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "seed variance can be large relative to differences"
+      },
+      "directness": {
+        "recorded": "indirect",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "ok",
+        "note": ""
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "work not cited in the manuscript, so no reference entry is expected"
+      },
+      "defects": [],
+      "verdict": "ok",
+      "changes_counted": false
+    },
+    {
+      "reason": "C13-R4",
+      "work_key": "arxiv:2610.34477",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/2610.34477.pdf",
+      "sha256_expected": "74a69ff717ee0230a55aafe19cfe8b6dd9d3e0b5849461827b1e19f8773802f2",
+      "sha256_actual": "74a69ff717ee0230a55aafe19cfe8b6dd9d3e0b5849461827b1e19f8773802f2",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "arXiv v1 (25 Oct 2026) preprint; title and 2 authors match"
+      },
+      "locator": {
+        "result": "missing",
+        "pages": "PDF pp.1-4; PDF p.13",
+        "note": "abstract p.1; Sec 3 (n=780, smallest per-genre symbolic subset) p.3; Table 1 p.4; the CLaMP 2 mode-drop counts 4/50 and 2/50 are in App. Table 6 (p.13), not Table 1"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "780",
+          "found": true,
+          "page": "3",
+          "note": "n per side"
+        },
+        {
+          "field": "finding",
+          "value": "4 of 20",
+          "found": true,
+          "page": "2",
+          "note": "Sec 1 and Sec 4.1"
+        },
+        {
+          "field": "finding",
+          "value": "4 of 50",
+          "found": true,
+          "page": "13",
+          "note": "Table 6 CLaMP 2 clean mean-matched, median"
+        },
+        {
+          "field": "finding",
+          "value": "2 of 50",
+          "found": true,
+          "page": "13",
+          "note": "Table 6, cubic"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "defaults miss rotations and mean-matched mode drops at 780 per side; authors ask for a stated sample budget"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": true,
+        "result": "ok",
+        "note": ""
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "work not cited in the manuscript, so no reference entry is expected"
+      },
+      "defects": [
+        {
+          "n": 1,
+          "field": "locator",
+          "line": null,
+          "severity": "minor",
+          "current": "Abstract; Sec. 3 (n = 780 per side, CLaMP 2 symbolic embeddings among five spaces); Table 1 (rejections at n = 780)",
+          "problem": "the CLaMP 2 mode-drop counts (4 of 50 median, 2 of 50 cubic) are in App. Table 6 (PDF p.13), not Table 1",
+          "fix": "Abstract; Sec. 3 (n = 780 per side, CLaMP 2 symbolic embeddings among five spaces); Table 1 (rejections at n = 780, p. 4); App. Table 6 (mode-drop battery, CLaMP 2 clean mean-matched, p. 13)",
+          "fix_kind": "replace_locator",
+          "changes_counted": false
+        }
+      ],
+      "verdict": "minor",
+      "changes_counted": false
+    },
+    {
+      "reason": "C13-R4",
+      "work_key": "arxiv:2311.01616",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/2311.01616.pdf",
+      "sha256_expected": "e1e1f6dc7bf03f648710390f877a00338cf16dfc46a6a663c8cf4aa2c4459e1a",
+      "sha256_actual": "e1e1f6dc7bf03f648710390f877a00338cf16dfc46a6a663c8cf4aa2c4459e1a",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "same arXiv v2 as the C13-R2 link"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF pp.2, 4",
+        "note": "Sec 3.3 and Fig. 1 p.2 (sample-size bias, extrapolation to infinite N); Sec 4.4 and Fig. 5 p.4"
+      },
+      "numbers": [
+        {
+          "field": "limitations",
+          "value": "10",
+          "found": true,
+          "page": "4",
+          "note": "10 participants"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "FAD sample-size bias varies by model and embedding"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": true,
+        "result": "ok",
+        "note": ""
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "work not cited in the manuscript, so no reference entry is expected"
+      },
+      "defects": [],
+      "verdict": "ok",
+      "changes_counted": false
+    },
+    {
+      "reason": "C13-R4",
+      "work_key": "arxiv:2606.20536",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/2606.20536.pdf",
+      "sha256_expected": "258b616c4718c94ef4569925816d0d6823a694d8ebc584067381f898f1d80297",
+      "sha256_actual": "258b616c4718c94ef4569925816d0d6823a694d8ebc584067381f898f1d80297",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "arXiv v1 (18 Jun 2026) preprint; title and 3 authors match"
+      },
+      "locator": {
+        "result": "missing",
+        "pages": "PDF p.1; PDF p.6; PDF p.8; PDF p.10",
+        "note": "3.2x, 1-2% band and 1.3% rule in the abstract; between-seed 1.3%, within-seed 0.4% and the 33.75-35.42 span are in Sec 4.1 (p.6); 0.74-2.06% over 76 cells in Sec 4.4 (p.8); neither section is in the cited locator"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "3.2",
+          "found": true,
+          "page": "1",
+          "note": "abstract (a)"
+        },
+        {
+          "field": "finding",
+          "value": "0.74-2.06%",
+          "found": true,
+          "page": "8",
+          "note": "Sec 4.4"
+        },
+        {
+          "field": "finding",
+          "value": "76",
+          "found": true,
+          "page": "8",
+          "note": "76 cells"
+        },
+        {
+          "field": "finding",
+          "value": "1.3%",
+          "found": true,
+          "page": "6",
+          "note": "between-seed CoV"
+        },
+        {
+          "field": "finding",
+          "value": "0.4%",
+          "found": true,
+          "page": "6",
+          "note": "within-seed CoV"
+        },
+        {
+          "field": "finding",
+          "value": "33.75-35.42",
+          "found": true,
+          "page": "6",
+          "note": "per-seed mean FIDs"
+        },
+        {
+          "field": "finding",
+          "value": "5%",
+          "found": true,
+          "page": "6",
+          "note": "derived: (35.42-33.75)/about 34.6 = 4.8%"
+        },
+        {
+          "field": "limitations",
+          "value": "2%",
+          "found": true,
+          "page": "10",
+          "note": "Advice for Practitioners item 2"
+        },
+        {
+          "field": "limitations",
+          "value": "5%",
+          "found": true,
+          "page": "6",
+          "note": "derived span as above"
+        },
+        {
+          "field": "counterevidence",
+          "value": "0.74-2.06%",
+          "found": true,
+          "page": "8",
+          "note": ""
+        },
+        {
+          "field": "counterevidence",
+          "value": "1.30%",
+          "found": true,
+          "page": "8",
+          "note": "median"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "seed variance small but real"
+      },
+      "directness": {
+        "recorded": "indirect",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "ok",
+        "note": ""
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "work not cited in the manuscript, so no reference entry is expected"
+      },
+      "defects": [
+        {
+          "n": 1,
+          "field": "locator",
+          "line": null,
+          "severity": "minor",
+          "current": "Abstract (findings a-d and protocol); Sec. 1",
+          "problem": "the CoV range, cell count, between/within CoV and per-seed span are in Sec 4.1 (p.6) and Sec 4.4 (p.8), not in the abstract or Sec 1",
+          "fix": "Abstract (findings a-d and protocol); Sec. 1; Sec. 4.1 (between- and within-seed CoV, per-seed FID span, p. 6); Sec. 4.4 (CoV 0.74-2.06% over 76 cells, p. 8)",
+          "fix_kind": "replace_locator",
+          "changes_counted": false
+        },
+        {
+          "n": 2,
+          "field": "limitations",
+          "line": null,
+          "severity": "minor",
+          "current": "Images, not music; FID only; preprint. The authors' rule treats FID gaps below about 2% as inconclusive (Sec. 6, item 2); 'gaps of a few percent can be seed artefacts' rests on the per-seed span (about 5% of the mean), a reading slightly beyond that threshold.",
+          "problem": "the 'below about 2% inconclusive' rule is item 2 of the 'Advice for Practitioners' box at the end of Sec 4 (p.10); the paper has no Sec. 6",
+          "fix": "Images, not music; FID only; preprint. The authors' rule treats FID gaps below about 2% as inconclusive (Advice for Practitioners, item 2, p. 10); 'gaps of a few percent can be seed artefacts' rests on the per-seed span (about 5% of the mean), a reading slightly beyond that threshold.",
+          "fix_kind": "replace_text",
+          "changes_counted": false
+        }
+      ],
+      "verdict": "minor",
+      "changes_counted": false
+    }
+  ],
+  "totals": {
+    "links": 27,
+    "ok": 15,
+    "minor": 11,
+    "major": 1,
+    "hash_failed": 0,
+    "changes_counted": 0,
+    "manuscript_checks": 31,
+    "manuscript_non_ok": 1
+  },
+  "engineering_opportunities": [
+    {
+      "title": "Report metric comparisons with sample budget and seed intervals",
+      "sources": [
+        {
+          "work_key": "arxiv:2610.34477",
+          "locator": "Abstract; Table 1 (p. 4)"
+        },
+        {
+          "work_key": "arxiv:2606.20536",
+          "locator": "Sec. 4.4 (p. 8); Advice for Practitioners (p. 10)"
+        }
+      ],
+      "gap": "current code: not checked",
+      "proposal": "Have metric comparison outputs state n per side and a bootstrap or multi-seed interval, and flag gaps inside the interval as inconclusive."
+    },
+    {
+      "title": "Corpus-matched reference bands per genre preset",
+      "sources": [
+        {
+          "work_key": "arxiv:2304.08953",
+          "locator": "Sec. 5.2, Tables 2-4 Real column (p. 5)"
+        },
+        {
+          "work_key": "arxiv:2412.07948",
+          "locator": "Table 2 (p. 4)"
+        }
+      ],
+      "gap": "current code: not checked",
+      "proposal": "Interpret each metric as distance to a genre-matched reference band instead of a higher-is-better value."
+    },
+    {
+      "title": "Diversity guard on metric-driven selection",
+      "sources": [
+        {
+          "work_key": "arxiv:2511.17879",
+          "locator": "Tables 1-2 (p. 15); Fig. 1 (p. 2)"
+        }
+      ],
+      "gap": "current code: not checked (the manuscript says the evolutionary search iterates selection on gameable metrics)",
+      "proposal": "Track a pool diversity measure during evolutionary search and stop or penalise when it falls below the reference-corpus level."
+    }
+  ]
+}
