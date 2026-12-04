@@ -3363,7 +3363,7 @@
    "kind": "engineering-support",
    "priority": "P1",
    "acceptance": "docs/lab/eng-support/source-register-validator-spec.md: inputs, layout decision with migration steps, duplicate rules (id, DOI, arXiv id, normalized title) with exact messages and exit codes, positive and negative fixtures, a replay result over the historic merges measured with git merge-tree, acceptance tests engineering can implement",
-   "status": "in_progress",
+   "status": "done",
    "evidence": [],
    "blockers": [],
    "spec": "specs/rp-174-source-register-validator"
