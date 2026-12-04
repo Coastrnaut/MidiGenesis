@@ -56,7 +56,7 @@
 - [X] T022 Run `R6RX='^^(governance\.r6_holdout_sealed)'` ctest and `ctest --preset windows-msvc-release -R "^(governance|docs)\."`; report failures that need built binaries as such (research-only: no native build, no core-release build)
 - [X] T023 Write .autonomy/evidence/MG-649/test-run.json (commands, exit codes, log sha256, revision) with the logs beside it
 - [X] T024 Checklist count: `grep -c "\- \[ \]" specs/649-mg-649-sealed-holdout-authoring/checklists/*.md` prints 0 for each file
-- [ ] T025 Final report (P9)
+- [X] T025 Final report (P9)
 
 ## Dependencies
 
