@@ -28,7 +28,7 @@ Three fixes, scripted providers only:
 3. **Deadlines and late answers (F5-03)**. `ProviderBudget::maxMillis` default becomes `kRoleDeadlineMs = 300000`
    (>= 120 s Claude, >= 300 s LM Studio preset `kLocalDefaultTimeoutMs`). An ok answer later than `maxMillis` is kept:
    `Provenance` gains `lateMillis` (0 = on time; set to the answer time when later than the deadline); the label appends
-   "; late answer kept (N ms, deadline M ms)" and the JSON gains `lateMillis` only when non-zero (existing provenance
+   "; late answer kept (N ms)" and the JSON gains `late_ms` only when non-zero (existing provenance
    fixtures keep their bytes). The tool-loop guard no longer turns a late ok turn into a `budget.time` timeout; it
    records the latest turn time and the role marks the result late. `ProviderBudget` gains an optional injected clock
    `std::function<std::int64_t()> nowMs` (null = steady clock) so the 90 s answer is simulated without waiting.
