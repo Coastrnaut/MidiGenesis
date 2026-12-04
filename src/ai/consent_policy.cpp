@@ -26,6 +26,11 @@ bool consentRequired(ProviderKind kind, bool remote, const ConsentPolicy& p, Pro
     return true;  // unknown kind: fail closed
 }
 
+bool consentRequired(ProviderKind kind, bool remote, const ConsentPolicy& p, const BindObservation& obs, ProviderAction action) {
+    (void)obs;  // T002 stub; T011 implements the bind check
+    return consentRequired(kind, remote, p, action);
+}
+
 ProviderCapabilities applyConsentPolicy(ProviderCapabilities c, const ConsentPolicy& p) {
     c.requiresConsent = c.requiresConsent || consentRequired(c.kind, c.remote, p);
     return c;

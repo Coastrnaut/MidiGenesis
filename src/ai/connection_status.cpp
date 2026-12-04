@@ -221,4 +221,22 @@ ConnectionTransition ConnectionStatusMachine::wentOffline() {
     return apply(n, a);
 }
 
+// MG-660 (R6-047) stubs (T002); implemented in T010/T013.
+AddressClass classifyAddress(std::string_view) { return AddressClass::Loopback; }
+std::string_view addressClassName(AddressClass c) {
+    switch (c) {
+        case AddressClass::Loopback: return "loopback";
+        case AddressClass::Wildcard: return "wildcard";
+        case AddressClass::NonLoopback: return "non_loopback";
+        case AddressClass::Invalid: return "invalid";
+    }
+    return "invalid";
+}
+std::vector<ConnectionWarning> localBindWarnings(const BindObservation&) { return {}; }
+const std::vector<std::string>& relayHostSuffixes() {
+    static const std::vector<std::string> v;
+    return v;
+}
+std::vector<ConnectionWarning> auditHosts(const std::vector<std::string>&) { return {}; }
+
 }  // namespace mg::ai

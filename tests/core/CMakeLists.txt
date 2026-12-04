@@ -210,3 +210,16 @@ set_tests_properties(core.prompt_tempo PROPERTIES PASS_REGULAR_EXPRESSION "promp
 mg_test_program(mg_core_tests melody_guard_sweep tools/melody_guard_sweep.cpp)
 target_link_libraries(melody_guard_sweep PRIVATE mg_core)
 mg_apply_flags(melody_guard_sweep)
+# MG-660 (R6-047): Qt-free privacy checks. core.r6_tool_result_redaction: planted secrets in tool answers and earlier
+# tool-call inputs never reach the recorded payload (JSON credential fields, third-party keys, cap, musical text kept).
+# core.r6_loopback_bind_check: non-loopback resolution or listening address warns and requires consent; relay hosts are
+# flagged (fixed observations, no network; every preset incl. core-only).
+foreach(_r6 IN ITEMS tool_result_redaction loopback_bind)
+    mg_test_program(mg_core_tests r6_${_r6}_check core_standalone/r6_${_r6}_check.cpp)
+    target_link_libraries(r6_${_r6}_check PRIVATE mg_core)
+    mg_apply_flags(r6_${_r6}_check)
+endforeach()
+add_test(NAME core.r6_tool_result_redaction COMMAND mg_core_tests r6_tool_result_redaction_check)
+set_tests_properties(core.r6_tool_result_redaction PROPERTIES PASS_REGULAR_EXPRESSION "r6_tool_result_redaction_check: OK")
+add_test(NAME core.r6_loopback_bind_check COMMAND mg_core_tests r6_loopback_bind_check)
+set_tests_properties(core.r6_loopback_bind_check PROPERTIES PASS_REGULAR_EXPRESSION "r6_loopback_bind_check: OK")
