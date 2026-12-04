@@ -1366,6 +1366,10 @@ if(Python3_FOUND)
     # parse back to the same records, dry-run extend on temporary ledger/plan copies validates (synthetic proposals)
     add_test(NAME governance.round6_bootstrap COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_round6_bootstrap.py")
     set_tests_properties(governance.round6_bootstrap PROPERTIES TIMEOUT 300)
+    # MG-649 (R6-245): sealed holdout hash file (72 files + set hash), brief-target schema, no holdout file in the
+    # repository, authoring record without instrument paths, R6-245 before batch 5; negative self-tests first
+    add_test(NAME governance.r6_holdout_sealed COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/holdout_sealed/check_holdout_sealed.py" --all)
+    set_tests_properties(governance.r6_holdout_sealed PROPERTIES LABELS governance PASS_REGULAR_EXPRESSION "holdout sealed: OK" TIMEOUT 300)
     # MG-140: research source register (offline structural check + negative cases on temp copies)
     add_test(NAME governance.research_register COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_research_check.py")
     # RP-174: one-file-per-entry source register (register/), duplicate and union-merge-damage validator, shim,
@@ -1575,6 +1579,8 @@ if(Python3_FOUND)
     include("${CMAKE_CURRENT_SOURCE_DIR}/round4_research.cmake")
     # Round 5 research notes (MG-613 onward).
     include("${CMAKE_CURRENT_SOURCE_DIR}/round5_research.cmake")
+    # MG-650 (R6-247) claims-code alignment checks (README, engines guide, MG-215 amendment).
+    include("${CMAKE_CURRENT_SOURCE_DIR}/r6/claims_docs/claims_docs.cmake")
 endif()
 
 # Catalog fixture/doc generator (explicit developer tool, not a test).
