@@ -305,8 +305,8 @@ class ValidatorScopeTest(unittest.TestCase):
 
     def test_declared_beyond_plan(self):
         d = copy.deepcopy(self.post)
-        d["round4"]["new_count"] = 70  # MG-612: the plan now defines MG-001..MG-643
-        self.assertIn("declares 651", "\n".join(self.errors(d)))
+        d["round4"]["new_count"] = 300  # MG-644: the plan now defines MG-001..MG-827
+        self.assertIn("declares 881", "\n".join(self.errors(d)))
 
     def test_round4_record_predecessor_drift(self):
         d = copy.deepcopy(self.post)
