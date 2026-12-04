@@ -78,11 +78,35 @@ std::string planSystemPrompt(const std::string& prompt);  // as above, plus the 
 std::string engineRepairHint(const Json& plan, const EngineCatalog& catalog);
 // Offline-safe planning: try the provider (if any) and fall back to the deterministic algorithmic planner.
 // MG-634: presetNote announces how the algorithmic planner chose its preset from the prompt (never a silent fallback).
-struct FallbackReport { bool usedProvider = false; std::string note; RetryReport retries; std::string presetNote; };
+// MG-064 fix (RP-164 X8): keyNote announces the key the algorithmic planner used: the stated key, or "key not stated;
+// using <key> (default of preset <id>)" when the prompt names none (never a silent default).
+struct FallbackReport { bool usedProvider = false; std::string note; RetryReport retries; std::string presetNote; std::string keyNote; };
 struct ConstraintSet;
 Result<SongPlan> planWithFallback(PlanProvider* provider, const std::string& prompt, int maxAttempts, std::uint64_t seed, FallbackReport* report = nullptr);
 
 // ---------------- MG-064 prompt compiler ----------------
+// Key grammar (MG-064 fix after research RP-164 X8, 2026-12-03). A key is a note letter A-G starting a word, an optional
+// accidental and a mode:
+//   accidental: "#", "♯", "♭", "b" ("Bb", "Eb"), or "sharp"/"flat" joined by nothing, spaces or a hyphen ("B-flat",
+//               "B flat", "F-sharp", "F sharp");
+//   mode:       a full mode word (major, minor, dorian, phrygian, lydian, mixolydian, aeolian, locrian; any case,
+//               optionally after spaces or a hyphen) is accepted anywhere, as the Round 1 grammar did ("e minor");
+//               short forms need the context rule below: "maj"/"min" after a space, or "m" joined to the note ("Em").
+//   bare tonic: a note with no mode word is a MAJOR key ("in E", "in C", "in B-flat").
+// Context rule for short forms and bare tonics (avoids false positives such as the article in "in a dark mood"): the
+// note letter is written as a capital and the previous word is "in", "key" or "key of" ("in E", "in Em", "key of A",
+// "key: F#"); a lowercase letter or any other previous word is not a key.
+// Round1 keeps the historical regex (full mode word required, no hyphen); the MG-286 comparative benchmark pins it so
+// its committed report stays reproducible. Every key Round1 finds, Current finds identically (tested).
+enum class PromptKeyGrammar { Round1, Current };
+struct StatedKey { KeySignature key; std::size_t offset = 0; std::string text; bool modeStated = false; };
+std::vector<StatedKey> statedKeysInPrompt(const std::string& prompt, PromptKeyGrammar grammar = PromptKeyGrammar::Current);
+std::string describeKey(const KeySignature& k, bool preferFlats = false);  // "E major", "Bb minor", "D mixolydian"
+struct KeyResolution {
+    bool stated = false;
+    std::string matched;       // the prompt text that stated the key ("" when none)
+    std::string announcement;  // "key E major (stated "in E")" or "key not stated in the prompt" (completed by the planner)
+};
 struct ConstraintSet {
     std::optional<std::string> genre;
     std::optional<double> tempo;
@@ -96,8 +120,12 @@ struct ConstraintSet {
     std::vector<std::string> conflicts;   // human-readable conflict flags
     std::vector<std::string> explicitChoices;
     gen::PresetResolution presetResolution;  // MG-634: how the prompt's genre words resolved (genre unset on fallback)
+    KeyResolution keyResolution;             // MG-064 fix: whether the prompt stated the key (never a silent default)
 };
-ConstraintSet compilePrompt(const std::string& prompt);
+ConstraintSet compilePrompt(const std::string& prompt, PromptKeyGrammar grammar = PromptKeyGrammar::Current);
+// The announced key line for a plan made from c: "prompt key: E major (stated "in E")" or
+// "notice: key not stated; using D minor (default of preset progressive_trance)".
+std::string keyAnnouncement(const ConstraintSet& c, const KeySignature& used, const std::string& preset);
 
 // ---------------- MG-065 hierarchical planner ----------------
 Result<SongPlan> planFromConstraints(const ConstraintSet& c, std::uint64_t seed);  // algorithmic, deterministic
