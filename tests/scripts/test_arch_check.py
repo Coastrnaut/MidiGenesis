@@ -183,6 +183,41 @@ class ArchCheckTest(unittest.TestCase):
         self.assertIn("src/pianoroll/p.cpp", r.stdout)
         self.assertIn("src/timeline/t.cpp", r.stdout)
 
+    def test_shell_is_core(self):
+        self.write("src/shell/s.cpp", "#include <QWidget>\n")
+        self.assertViolation("core-no-qt", "src/shell/s.cpp")
+
+    def test_studio_cli_links_storage_transitively(self):
+        self.write("src/CMakeLists.txt", BASE_CMAKE["src/CMakeLists.txt"]
+                   + "target_link_libraries(mg_studio_cli PUBLIC mg_core mg_mcp mg_ws_cli)\n"
+                   + "target_link_libraries(mg_ws_cli PUBLIC mg_core mg_workspace_qt)\n"
+                   + "target_link_libraries(midigenesis_studio_core PRIVATE mg_studio_cli mg_core)\n")
+        r = self.check()
+        self.assertEqual(r.returncode, 1, r.stdout)
+        self.assertIn("studio-cli-links-core-mcp-only target:mg_studio_cli mg_ws_cli", r.stdout)
+        self.assertIn("studio-cli-links-core-mcp-only target:midigenesis_studio_core mg_workspace_qt", r.stdout)
+
+    def test_studio_cli_core_and_mcp_links_pass(self):
+        self.write("src/CMakeLists.txt", BASE_CMAKE["src/CMakeLists.txt"]
+                   + "target_link_libraries(mg_studio_cli PUBLIC mg_core mg_mcp)\n"
+                   + "target_link_libraries(midigenesis_studio_core PRIVATE mg_studio_cli mg_core)\n")
+        r = self.check()
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
+    def test_visualhost_links_studio(self):
+        self.write("src/visualhost/CMakeLists.txt", "target_link_libraries(midigenesis_visualhost PRIVATE mg_qtsupport Qt6::Gui mg_gui)\n")
+        self.assertViolation("visualhost-links-no-studio", "mg_gui")
+
+    def test_visualhost_service_and_gui_links_pass(self):
+        self.write("src/visualhost/CMakeLists.txt", "target_link_libraries(midigenesis_visualhost PRIVATE mg_qtsupport Qt6::Gui)\n")
+        self.write("src/visualhost/main.cpp", '#include <QGuiApplication>\n#include "midigenesis/qt/projectm_library.h"\n')
+        r = self.check()
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
+    def test_visualhost_includes_widgets(self):
+        self.write("src/visualhost/main.cpp", "#include <QWidget>\n")
+        self.assertViolation("visualhost-no-studio", "src/visualhost/main.cpp")
+
     def test_storage_includes_widgets(self):
         self.write("src/workspace_qt/s.cpp", "#include <QWidget>\n")
         self.assertViolation("storage-no-gui-network", "src/workspace_qt/s.cpp")

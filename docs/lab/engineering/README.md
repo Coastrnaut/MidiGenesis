@@ -42,13 +42,19 @@ artifacts under `specs/` were left as written; they name the old paths as they w
 | `docs/licenses/review-register.md` | `docs/lab/engineering/licenses-review/review-register.md` | License review register |
 | `docs/licenses/distribution-claims.json` | `docs/lab/engineering/licenses-review/distribution-claims.json` | Claim register read by `distribution_check.py` |
 | `docs/pdf/.gitignore` | `docs/lab/pdf/.gitignore` | Ignore rule for the research PDF cache (PDFs are never committed) |
+| `docs/guides/owner-validation.md` | `docs/lab/owner/owner-validation.md` | Owner-only hardware and installation checks (read by `governance.owner_scripts`, `owner_walkthrough`, `final_reconcile`) |
+| `docs/guides/listening-loop.md` | `docs/lab/owner/listening-loop.md` | Owner blind listening loop (BLIND-LISTENING-R5 procedure) |
+| `docs/guides/regression-and-ci.md` | `docs/lab/engineering/process/regression-and-ci.md` | Regression gates and CI evidence process (MG-570) |
+| `docs/catalog/integration.md` | `docs/lab/catalog/integration.md` | Generated catalog integration report (MG-252; `catalog_tool integration-report`, `catalog.integration`) |
+| `docs/catalog/semantic-diversity.md` | `docs/lab/catalog/semantic-diversity.md` | Generated multi-seed diversity report (MG-253; `catalog_tool diversity-report`, `catalog.semantic_diversity`) |
 
 Kept in `docs/` because users or developers read them: `docs/licenses/THIRD_PARTY_NOTICES.md` (installed with the
 package) and `docs/licenses/dependencies.json` (named in package manifests and the SBOM), the guides, MGL, MCP,
-architecture, catalog, metrics catalog/registry/schema, orchestration, production, evolution, process and samples.
-`docs/guides/owner-validation.md` also stays: it is the owner's step-by-step guide, and the frozen ledger records of
-MG-299 cite it as real-validation evidence at that path (final reconciliation rule R5 checks its path and SHA-256). Its text is therefore unchanged and still names
-`docs/licenses/packaging-review.md`, now at `docs/lab/engineering/licenses-review/packaging-review.md`.
+architecture, catalog, metrics catalog/registry/schema, production, evolution, process and samples.
+`docs/lab/owner/owner-validation.md` is the owner's step-by-step guide; the ledger records of MG-299 and MG-351 cite it
+as real-validation evidence (final reconciliation rule R5 checks its path and SHA-256), so the move needs a matching
+ledger path and hash update by the lead. It still names `docs/licenses/packaging-review.md`, now at
+`docs/lab/engineering/licenses-review/packaging-review.md`.
 
 ## Notes
 
