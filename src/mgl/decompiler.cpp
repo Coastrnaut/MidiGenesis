@@ -41,7 +41,9 @@ const Kind kKinds[] = {
     {"mgl.decompile.chord", Severity::Warning, "chord(s) could not be placed as per-bar harmony; the harmony was dropped", "chords must split bars equally, use MGL chord symbols and cover every bar of a section"},
     {"mgl.decompile.pressure", Severity::Warning, "channel or polyphonic pressure event(s) are not expressible in MGL and were dropped", "convert pressure to a CC if it matters"},
     {"mgl.decompile.program_change", Severity::Warning, "program change(s) other than the track program at tick 0 were dropped", "split the track per program"},
-    {"mgl.decompile.overlap", Severity::Warning, "same-pitch overlapping note(s) were dropped (invalid in MIDI)", "shorten the earlier note"},
+    // MG-665: overlapping notes are kept in overflow lane tracks; the message lists the lanes (built in the report loop).
+    {"mgl.decompile.overlap", Severity::Note, "same-pitch overlapping note(s) were moved to overflow lane track(s)",
+     "each lane keeps the instrument and role of its track; shorten the earlier note to merge them"},
     {"mgl.decompile.duplicate_control", Severity::Warning, "duplicate controller or pitch-bend event(s) at the same tick were dropped (the last one is kept)", ""},
     {"mgl.decompile.lock", Severity::Note, "lock(s) are not carried by the plan (MGL v1 plans have no track, section or note locks)", "re-lock after compiling"},
     {"mgl.decompile.motif", Severity::Note, "motif definition(s) or motif tag(s) are not carried by the plan", ""},
@@ -344,7 +346,10 @@ static DecompileResult decompileImpl(const Composition& c) {
         }
     }
 
-    // tracks and exact-note patches
+    // tracks and exact-note patches. MG-665: a note overlapping an earlier note of the same pitch goes to the first
+    // overflow lane of its track where it fits; lanes are emitted after all original tracks.
+    struct LaneNotes { std::size_t track; std::vector<PatchOp> ops; };
+    std::vector<LaneNotes> lanes;
     for (std::size_t ti = 0; ti < c.tracks.size(); ++ti) {
         const Track& t = c.tracks[ti];
         const std::string tp = idx("tracks", ti);
@@ -362,7 +367,7 @@ static DecompileResult decompileImpl(const Composition& c) {
 
         struct Op { Tick tick; int order; std::size_t seq; PatchOp op; };
         std::vector<Op> ops;
-        // notes: sorted, same-pitch overlaps dropped (the earlier note wins)
+        // notes: sorted; lane 0 is the track itself, same-pitch overlaps go to overflow lanes 1..k (MG-665)
         std::vector<std::size_t> order(t.notes.size());
         std::iota(order.begin(), order.end(), 0);
         std::stable_sort(order.begin(), order.end(), [&](std::size_t a, std::size_t b) {
@@ -372,21 +377,29 @@ static DecompileResult decompileImpl(const Composition& c) {
             if (x.pitch != y.pitch) return x.pitch < y.pitch;
             return x.id < y.id;
         });
-        std::map<int, Tick> busyUntil;
+        std::vector<std::map<int, Tick>> busyUntil(1);
+        const std::size_t firstLane = lanes.size();
         for (std::size_t k : order) {
             const Note& n = t.notes[k];
             const std::string np = tp + "/notes/" + std::to_string(k);
             if (n.locked) count("mgl.decompile.lock", np);
             if (!n.motifId.empty()) count("mgl.decompile.motif", np);
-            auto busy = busyUntil.find(n.pitch);
-            if (busy != busyUntil.end() && n.start < busy->second) { count("mgl.decompile.overlap", np); continue; }
             auto dur = encodeDuration(n.duration, ppq);
             auto pos = tl.tickToPosition(n.start);
             if (!dur || !pos.ok() || n.pitch < 0 || n.pitch > 127 || n.velocity < 1 || n.velocity > 127 || n.start < 0) {
                 count("mgl.decompile.unrepresentable", np);
                 continue;
             }
-            busyUntil[n.pitch] = n.end();
+            std::size_t lane = 0;
+            for (; lane < busyUntil.size(); ++lane) {
+                auto busy = busyUntil[lane].find(n.pitch);
+                if (busy == busyUntil[lane].end() || n.start >= busy->second) break;
+            }
+            if (lane == busyUntil.size()) {
+                busyUntil.emplace_back();
+                lanes.push_back(LaneNotes{ti, {}});
+            }
+            busyUntil[lane][n.pitch] = n.end();
             PatchOp op;
             op.op = "note";
             op.pitch = pitchName(n.pitch);
@@ -394,6 +407,11 @@ static DecompileResult decompileImpl(const Composition& c) {
             op.length = *dur;
             op.velocity = n.velocity;
             if (n.articulation != Articulation::Normal) op.articulation = articulationName(n.articulation);
+            if (lane > 0) {  // notes arrive in (start, pitch, id) order, so each lane's ops are already sorted
+                count("mgl.decompile.overlap", np);
+                lanes[firstLane + lane - 1].ops.push_back(std::move(op));
+                continue;
+            }
             ops.push_back({n.start, 0, ops.size(), std::move(op)});
         }
         // controls: CC and pitch bend; the last event per (tick, kind, controller) wins
@@ -445,6 +463,21 @@ static DecompileResult decompileImpl(const Composition& c) {
         d.patches.push_back(std::move(ps));
     }
 
+    // MG-665 overflow lanes: after all original tracks, same role/channel/program, notes only.
+    for (auto& lane : lanes) {
+        TrackStmt ls = d.tracks[lane.track];  // engine-less: name, role, channel and program only
+        bool renamed = false;
+        ls.name = trackNames.make(ls.name + "_overlap", "T_", lane.track, renamed);
+        d.tracks.push_back(ls);
+        out.overflowLanes.push_back(OverflowLane{ls.name, lane.track});
+        PatchStmt ps;
+        ps.track = ls.name;
+        ps.from = 1;
+        ps.to = totalBars;
+        ps.ops = std::move(lane.ops);
+        d.patches.push_back(std::move(ps));
+    }
+
     // report: one diagnostic per kind, in a fixed order
     for (const auto& k : kKinds) {
         auto it = counters.find(k.code);
@@ -453,6 +486,9 @@ static DecompileResult decompileImpl(const Composition& c) {
         diag.severity = k.severity;
         diag.code = k.code;
         diag.message = std::to_string(it->second.count) + " " + k.what;
+        if (std::string(k.code) == "mgl.decompile.overlap") {
+            for (std::size_t i = 0; i < out.overflowLanes.size(); ++i) diag.message += (i ? ", " : " ") + out.overflowLanes[i].name;
+        }
         diag.path = it->second.firstPath;
         diag.hint = k.hint;
         out.diagnostics.push_back(std::move(diag));
@@ -493,7 +529,9 @@ static DecompileResult decompileMidiImpl(const std::vector<std::uint8_t>& smfByt
     return out;
 }
 
-RoundtripProjection roundtripProjection(const Composition& c) {
+RoundtripProjection roundtripProjection(const Composition& c) { return roundtripProjection(c, RoundtripOptions{}); }
+
+RoundtripProjection roundtripProjection(const Composition& c, const RoundtripOptions& options) {
     RoundtripProjection p;
     const TimeMap& tm = c.timeMap;
     p.ppq = tm.ppq();
@@ -525,10 +563,15 @@ RoundtripProjection roundtripProjection(const Composition& c) {
         std::map<int, Tick> busy;
         for (const Note* n : notes) {
             auto it = busy.find(n->pitch);
-            if (it != busy.end() && n->start < it->second) continue;
+            if (!options.keepOverlaps && it != busy.end() && n->start < it->second) continue;
             busy[n->pitch] = n->end();
             row.notes.push_back({n->start, n->duration, n->pitch, n->velocity, static_cast<int>(n->articulation)});
         }
+        if (options.keepOverlaps)  // MG-665: every note, in a total order independent of note ids and lanes
+            std::sort(row.notes.begin(), row.notes.end(), [](const auto& a, const auto& b) {
+                return std::tie(a.start, a.pitch, a.duration, a.velocity, a.articulation) <
+                       std::tie(b.start, b.pitch, b.duration, b.velocity, b.articulation);
+            });
         std::map<std::tuple<Tick, int, int>, RoundtripProjection::ControlRow> last;
         for (const auto& e : t.controls) {
             if (e.type != ControlType::ControlChange && e.type != ControlType::PitchBend) continue;
@@ -539,6 +582,26 @@ RoundtripProjection roundtripProjection(const Composition& c) {
         p.tracks.push_back(std::move(row));
     }
     return p;
+}
+
+Composition foldOverflowLanes(const Composition& compiled, const DecompileResult& r) {
+    Composition out = compiled;
+    auto findTrack = [&](const std::string& name) -> long {
+        for (std::size_t i = 0; i < out.tracks.size(); ++i)
+            if (out.tracks[i].name == name) return static_cast<long>(i);
+        return -1;
+    };
+    for (const auto& lane : r.overflowLanes) {
+        if (lane.track >= r.trackNames.size()) continue;
+        const long li = findTrack(lane.name), oi = findTrack(r.trackNames[lane.track]);
+        if (li < 0 || oi < 0 || li == oi) continue;
+        Track moved = std::move(out.tracks[static_cast<std::size_t>(li)]);
+        out.tracks.erase(out.tracks.begin() + li);
+        Track& owner = out.tracks[static_cast<std::size_t>(li < oi ? oi - 1 : oi)];
+        for (auto& n : moved.notes) owner.notes.push_back(std::move(n));
+        owner.sortEvents();
+    }
+    return out;
 }
 
 std::string RoundtripProjection::describe() const {
