@@ -55,7 +55,9 @@ MG-644 extension: once the Round 5 plan is archived (docs/lab/engineering/rounds
 IDs (MG-612..MG-643) must be defined there and the active autocreator.md is the Round 6 plan. A ledger that declares
 `round6` widens the scope to MG-001..MG-827 (rounds 1..6, round-6 spec directories; the Round 5 row and summary stop at
 MG-643); without it the Round 6 plan entries are reported as planned, never as integrity errors. A Round 6 summary is
-MG-827's work (R6-060).
+MG-827's work (R6-060). The Round 6 amendment rp178 (MG-828..MG-835, `ledger.py amend-round6`) widens the scope by the
+amendment records present (MG-001..MG-835 once appended; before that they are reported as planned); the Round 6 row
+spans MG-644..MG-835.
 
 This tool never contacts a network service, never creates tags or releases and never edits the ledger. It makes no
 claim about musical quality.
@@ -95,6 +97,9 @@ ROUND5_ARCHIVE = "docs/lab/engineering/rounds/archive/autocreator-round5.md"  # 
 ROUND6_FIRST = 644
 # MG-611: Round 4 owner amendments after MG-610 (owner chat 2026-12-02), as in scripts/ledger.py ROUND4_AMENDMENTS.
 ROUND4_AMENDMENTS = ("MG-611",)
+# Round 6 amendment rp178 after MG-827 (research handoff RP-178 2026-12-04, owner request to fix end-user bugs), as in
+# scripts/ledger.py ROUND6_AMENDMENTS (`ledger.py amend-round6`).
+ROUND6_AMENDMENTS = tuple(f"MG-{n}" for n in range(828, 836))
 # MG-610: owner hands-on checks still open at the end of Round 4, each mapped to the ledger IDs whose real-validation
 # sub-gates track it. A check is "pass" only when it maps to at least one sub-gate and every mapped sub-gate is pass or
 # not_applicable with a recorded note; otherwise it stays "owner-pending". A check with no mapped sub-gate (Ableton
@@ -316,6 +321,14 @@ class Reconciler:
             self.last = r6["baseline_count"] + r6["new_count"]
             self.expected = [f"MG-{i:03d}" for i in range(1, self.last + 1)]
             self.declared = f"ledger round6: {r6['baseline_count']} + {r6['new_count']}"
+            # Round 6 amendment rp178 (ledger.py amend-round6) widens the scope by the amendment records present, in
+            # order; the round6 block itself never changes.
+            ids = {f.get("id") for f in d["features"] if isinstance(f, dict)}
+            amended = [a for a in ROUND6_AMENDMENTS if a in ids]
+            if amended:
+                self.last += len(amended)
+                self.expected = [f"MG-{i:03d}" for i in range(1, self.last + 1)]
+                self.declared += f" + {len(amended)} amendment record(s) ({amended[0]}..{amended[-1]})"
         return d
 
     def home_of_planned(self, n: int) -> str | None:
@@ -539,7 +552,9 @@ class Reconciler:
                                   "count": len(self.planned),
                                   "plan": self.home_of_planned(int(self.planned[0][3:])),
                                   "note": "planned in the active plan; not in the ledger until the lead runs "
-                                          "`python scripts/ledger.py extend`"}
+                                          + ("`python scripts/ledger.py amend-round6`"
+                                             if set(self.planned) <= set(ROUND6_AMENDMENTS) else
+                                             "`python scripts/ledger.py extend`")}
             rep["out_of_scope"] = {"ids": "none", "count": 0, "states": {},
                                    "note": f"none: the ledger declares the Round 3 extension ({self.declared})"}
             rep.update(extras)

@@ -5,21 +5,26 @@ Proves that the Round 6 activation kept the cumulative plan and ledger consisten
 `python scripts/ledger.py extend --round 6`:
   * docs/lab/engineering/rounds/archive/autocreator-round5.md is byte-identical to autocreator.md at the Round 5 plan
     revision c74d5ff2 (git stores both with LF; a Windows checkout with CRLF compares equal after newline normalization);
-  * the six plan documents (round 1..5 archives and the active docs/lab/engineering/autocreator.md) define MG-001..MG-827
-    once each, each in its own range, each with a dependency line; the active plan's feature index has one row per
-    Round 6 ID whose name equals the entry heading;
+  * the six plan documents (round 1..5 archives and the active docs/lab/engineering/autocreator.md) define MG-001..MG-835
+    (the extend's MG-644..MG-827 plus the Round 6 amendment rp178, MG-828..MG-835) once each, each in its own range, each
+    with a dependency line; the active plan's feature index has one row per Round 6 ID whose name equals the heading;
   * every Round 6 entry of the active plan equals its entry in docs/lab/engineering/rounds/round6/round6-plan.md, and
-    that file's entries equal a fresh render of the research proposal docs/lab/round6/ledger-proposal.json
-    (scripts/round6_bootstrap.py, MG ids in the proposal's mg_order);
+    that file's entries equal a fresh render of the research proposal docs/lab/round6/ledger-proposal.json through the
+    frozen id map plus the amendment pairs (scripts/round6_bootstrap.py prepare_amended: MG-644..MG-827 never
+    renumbered; proposal predecessors of a frozen entry that name a later amended id are deferred, not applied);
   * the id map docs/lab/engineering/rounds/round6/id-map.json maps every proposal R6 id to exactly one MG id in
-    MG-644..MG-827 and back, equals the mapping recomputed from the proposal, and records the sha256 of
-    docs/lab/round6/experiments-r6.md (LF text) as the preregistration freeze reference;
+    MG-644..MG-835 and back; its frozen part equals the R6 id notes of the extend manifest, its amended part equals
+    round6_bootstrap.AMENDMENTS and the proposal, and it records the sha256 of docs/lab/round6/experiments-r6.md (LF
+    text) as the preregistration freeze reference;
   * the append manifest docs/lab/engineering/rounds/round6/ledger-append.json has counts 643/184/827 and 184 pending
-    records whose identity fields equal the plan and whose notes equal the id map (R6 id and proposal-only keys);
-  * the ledger is either pre-extend (exactly MG-001..MG-643, `round5` declared, no `round6`) or extended (`round6` block
-    valid, MG-001..MG-827, the 643 prior records unchanged against the ledger at round6.baseline_revision whose digest
-    they reproduce, with the earlier audits' allowance rules for later legitimate progress, and Round 6 identity fields
-    and notes equal to the manifest);
+    records whose identity fields equal the plan and whose notes equal the id map (R6 id and proposal-only keys); the
+    amendment manifest ledger-amend-rp178.json has counts 827/8/835 and 8 pending records (notes: id map plus the
+    amendment note);
+  * the ledger is pre-extend (exactly MG-001..MG-643, `round5` declared, no `round6`), extended (`round6` block valid,
+    MG-001..MG-827, the 643 prior records unchanged against the ledger at round6.baseline_revision whose digest they
+    reproduce, with the earlier audits' allowance rules for later legitimate progress, and Round 6 identity fields and
+    notes equal to the manifest) or amended (as extended, plus MG-828..MG-835 equal to the amendment manifest and a
+    `round6_amendments` entry for rp178, appended by `ledger.py amend-round6`);
   * Round 6 path rules over the active plan, docs/lab/engineering/rounds/round6/ and the research plan, prompts and
     preregistration in docs/lab/round6/: no retired `docs/round6/` path (text that names the retired path as the rule,
     "retired docs/round6/", is allowed), every path ending in `autocreator.md` is `docs/lab/engineering/autocreator.md`,
@@ -27,7 +32,7 @@ Proves that the Round 6 activation kept the cumulative plan and ledger consisten
     ledger-append.json, final-reconciliation.md) under docs/lab/round6/;
   * the ledger validator and the Round 5 migration audit pass (unless --no-validators).
 
-Usage: python -I scripts/round6_migration_check.py check [--ledger P] [--manifest P] [--id-map P] [--proposal P]
+Usage: python -I scripts/round6_migration_check.py check [--ledger P] [--manifest P] [--amend-manifest P] [--id-map P] [--proposal P]
        [--experiments P] [--plans R1 R2 R3 R4 R5 ACTIVE] [--round6-plan P] [--round5-source P | --round5-source-rev REV]
        [--baseline-ledger P] [--no-validators]
 Exit 0 OK, 1 problems found, 2 unreadable input or unavailable git revision.
@@ -61,15 +66,19 @@ EXPERIMENTS = f"{RESEARCH_DIR}/experiments-r6.md"
 OWNER_PLAN = f"{RESEARCH_DIR}/round6-plan.md"
 RESEARCH_TEXTS = (OWNER_PLAN, f"{RESEARCH_DIR}/prompts.md", EXPERIMENTS)
 MANIFEST_FORMAT = "midigenesis.round6.ledger_append_provenance"
+AMEND_MANIFEST = f"{ROUND6_DIR}/ledger-amend-rp178.json"
+AMEND_FORMAT = "midigenesis.round6.ledger_amendment_provenance"
 HIST, NEW, FIRST = 643, 184, 644
-TOTAL = HIST + NEW
+TOTAL = HIST + NEW  # 827: the extend (frozen)
+AMENDED = [m for _r6, m in boot.amendment_pairs()]  # MG-828..MG-835: Round 6 amendment rp178
+NEW_ALL, TOTAL_ALL = NEW + len(AMENDED), TOTAL + len(AMENDED)
 DEFAULT_PLANS = (("round1", "docs/lab/engineering/rounds/archive/autocreator-round1.md"),
                  ("round2", "docs/lab/engineering/rounds/archive/autocreator-round2.md"),
                  ("round3", "docs/lab/engineering/rounds/archive/autocreator-round3.md"),
                  ("round4", "docs/lab/engineering/rounds/archive/autocreator-round4.md"),
                  ("round5", ARCHIVE), ("active", ACTIVE))
 DOC_RANGES = {"round1": (1, 136), "round2": (137, 301), "round3": (302, 581), "round4": (582, 611),
-              "round5": (612, 643), "active": (FIRST, TOTAL)}
+              "round5": (612, 643), "active": (FIRST, TOTAL_ALL)}
 BLOCK = {"baseline_count": HIST, "new_count": NEW, "plan": ACTIVE, "historical_plan": ARCHIVE,
          "append_manifest": MANIFEST, "owner_plan": OWNER_PLAN}
 ROW = re.compile(r"^\| (MG-\d{3}) \| (.+?) \| (\w+) \|\s*$", re.M)
@@ -104,11 +113,11 @@ def section_body(text: str) -> str:
     return t[i:].rstrip("\n") if i >= 0 else ""
 
 
-def audit_plans(plans: list, round6_plan: str, proposal: dict, r: Report) -> dict:
+def audit_plans(plans: list, round6_plan: str, proposal: dict, r: Report, id_map: dict | None = None) -> dict:
     entries = []
     for doc, text in plans:
         entries.extend(rmc.parse_plan(doc, text))
-    ok = rmc.check_ids([e["id"] for e in entries], 1, TOTAL, "plans", r)
+    ok = rmc.check_ids([e["id"] for e in entries], 1, TOTAL_ALL, "plans", r)
     per_doc = Counter(e["doc"] for e in entries)
     for e in entries:
         lo, hi = DOC_RANGES.get(e["doc"], (0, -1))
@@ -138,27 +147,34 @@ def audit_plans(plans: list, round6_plan: str, proposal: dict, r: Report) -> dic
         if a and a.get("phase") != own_entries.get(fid, {}).get("phase"):
             r.problems.append(f"{fid} plan: phase differs from {ROUND6_PLAN}")
     for fid in sorted(set(act) - set(own)):
-        if FIRST <= num(fid) <= TOTAL:
+        if FIRST <= num(fid) <= TOTAL_ALL:
             r.problems.append(f"{fid} plan: not in {ROUND6_PLAN}")
-    if len(own) != NEW:
-        r.problems.append(f"{ROUND6_PLAN}: {len(own)} entries, expected {NEW}")
-    _mapping, es, errs = boot.prepare(proposal)
+    if len(own) != NEW_ALL:
+        r.problems.append(f"{ROUND6_PLAN}: {len(own)} entries, expected {NEW_ALL}")
+    _mapping, es, deferred, errs = boot.prepare_amended(proposal, id_map or {})
     if errs:
         r.problems.extend(f"proposal: {e}" for e in errs[:20])
-    elif section_body(boot.render_section(es)) != section_body(round6_plan):
-        r.problems.append(f"{ROUND6_PLAN} differs from a fresh render of {PROPOSAL}; regenerate with "
-                          "`python -I scripts/round6_bootstrap.py plan-section`")
+    elif section_body(boot.render_section(es, boot.amendment_intros())) != section_body(round6_plan):
+        r.problems.append(f"{ROUND6_PLAN} differs from a fresh render of {PROPOSAL} (frozen id map plus the "
+                          "amendment pairs); the frozen entries are never regenerated, amended entries come from "
+                          "`python -I scripts/round6_bootstrap.py amend-section`")
     else:
-        r.info.append(f"plan section: {len(es)} entries equal a fresh render of the proposal")
+        r.info.append(f"plan section: {len(es)} entries equal a fresh render of the proposal (frozen id map, "
+                      f"{len(AMENDED)} amended)")
+    if deferred and not errs:
+        held = sorted({d.split(" (")[1].split(")")[0] for d in deferred})
+        r.info.append(f"deferred: {len(deferred)} proposal predecessor(s) of frozen entries ({', '.join(held)}) name "
+                      "later amended ids; frozen predecessors kept")
     return {e["id"]: e for e in entries}
 
 
-def audit_id_map(id_map: dict, proposal: dict, experiments: bytes, r: Report) -> dict:
+def audit_id_map(id_map: dict, proposal: dict, experiments: bytes, r: Report, manifest: dict | None = None) -> dict:
     """Returns MG id -> expected notes."""
     feats = [f for f in id_map.get("features") or [] if isinstance(f, dict)]
     r6s, mgs = Counter(f.get("r6") for f in feats), Counter(f.get("mg") for f in feats)
     before = len(r.problems)
-    for k, v in (("format", "midigenesis.round6.id_map"), ("first", mg(FIRST)), ("count", NEW)):
+    for k, v in (("format", "midigenesis.round6.id_map"), ("first", mg(FIRST)), ("count", NEW_ALL),
+                 ("frozen_count", NEW)):
         if id_map.get(k) != v:
             r.problems.append(f"id map {k}: {id_map.get(k)!r}, expected {v!r}")
     for i, n in sorted(r6s.items(), key=lambda kv: str(kv[0])):
@@ -167,27 +183,46 @@ def audit_id_map(id_map: dict, proposal: dict, experiments: bytes, r: Report) ->
     for i, n in sorted(mgs.items(), key=lambda kv: str(kv[0])):
         if n > 1:
             r.problems.append(f"id map: MG id {i} appears {n} times")
-        if not (isinstance(i, str) and re.fullmatch(r"MG-\d{3}", i) and FIRST <= num(i) <= TOTAL):
-            r.problems.append(f"id map: MG id {i!r} outside {mg(FIRST)}..{mg(TOTAL)}")
-    want, errs = boot.assign_ids(proposal)
-    if errs:
-        r.problems.extend(f"proposal: {e}" for e in errs[:20])
-    for r6 in sorted(set(want) - set(r6s)):
-        r.problems.append(f"id map: proposal R6 id {r6} missing")
-    for r6 in sorted(set(r6s) - set(want), key=str):
-        r.problems.append(f"id map: R6 id {r6} not in the proposal")
+        if not (isinstance(i, str) and re.fullmatch(r"MG-\d{3}", i) and FIRST <= num(i) <= TOTAL_ALL):
+            r.problems.append(f"id map: MG id {i!r} outside {mg(FIRST)}..{mg(TOTAL_ALL)}")
     got = {f.get("r6"): f.get("mg") for f in feats}
-    diff = sorted(k for k in set(want) & set(got) if want[k] != got[k])
-    if diff:
-        r.problems.append(f"id map: {len(diff)} R6 id(s) map differently from the proposal mapping in mg_order "
-                          f"(differs from the proposal mapping, first {diff[0]}: {got[diff[0]]} vs {want[diff[0]]})")
+    pids = {f.get("id") for f in proposal.get("features") or []}
+    for r6 in sorted(pids - set(r6s), key=str):
+        r.problems.append(f"id map: proposal R6 id {r6} missing")
+    for r6 in sorted(set(r6s) - pids, key=str):
+        r.problems.append(f"id map: R6 id {r6} not in the proposal")
+    # frozen part: equal to the R6 id notes of the extend manifest (MG-644..MG-827 never renumbered)
+    if manifest is not None:
+        frozen = {}
+        for f in manifest.get("features") or []:
+            n = next((x for x in f.get("notes") or [] if str(x).startswith("R6 id: ")), None)
+            if n:
+                frozen[str(n)[7:]] = f.get("id")
+        diff = sorted(k for k in frozen if got.get(k) != frozen[k])
+        if diff:
+            r.problems.append(f"id map: {len(diff)} R6 id(s) map differently from the frozen extend mapping (R6 id "
+                              f"notes of {MANIFEST}), first {diff[0]}: {got.get(diff[0])} vs {frozen[diff[0]]}")
+    # amended part: equal to round6_bootstrap.AMENDMENTS, entries rendered from the proposal
+    for r6, m in boot.amendment_pairs():
+        if got.get(r6) != m:
+            r.problems.append(f"id map: amended {r6} maps to {got.get(r6)}, expected {m} (round6_bootstrap.AMENDMENTS)")
+    if len(r.problems) == before:
+        want = boot.amended_id_map(id_map, proposal)
+        wf = {e["r6"]: e for e in want["features"]}
+        for r6, _m in boot.amendment_pairs():
+            e = next((x for x in feats if x.get("r6") == r6), None)
+            if e is not None and canon(e) != canon(wf.get(r6)):
+                r.problems.append(f"id map: amended entry {r6} differs from the proposal (name, batch or proposal-only "
+                                  "keys)")
+        if canon(id_map.get("amendments")) != canon(want["amendments"]):
+            r.problems.append("id map: `amendments` header differs from round6_bootstrap.AMENDMENTS")
     sha = text_sha256(experiments)
     if id_map.get("experiments_r6_sha256") != sha:
         r.problems.append(f"id map experiments_r6_sha256 {id_map.get('experiments_r6_sha256')!r} is not the sha256 of "
                           f"{EXPERIMENTS} ({sha}); the preregistration freeze reference does not match")
     if len(r.problems) == before:
-        r.info.append(f"id map: {len(r6s)} R6 ids <-> {len(mgs)} MG ids, equal to the proposal mapping; freeze "
-                      f"reference sha256 {sha[:12]}")
+        r.info.append(f"id map: {len(r6s)} R6 ids <-> {len(mgs)} MG ids ({NEW} frozen, {len(AMENDED)} amended), equal "
+                      f"to the extend manifest and the amendment pairs; freeze reference sha256 {sha[:12]}")
     sys.path.insert(0, str(ROOT / "scripts"))
     import ledger  # noqa: E402  (note format only)
     return {f["mg"]: ledger.proposal_notes(f) for f in feats if isinstance(f.get("mg"), str) and f.get("r6")}
@@ -229,7 +264,28 @@ def audit_manifest(manifest: dict, plan: dict, notes: dict, r: Report) -> list:
     return mf
 
 
-def audit_ledger(ledger: dict, mf: list, plan: dict, notes: dict, baseline: dict | None, r: Report) -> str:
+def amend_notes(notes: dict) -> dict:
+    import ledger as L  # noqa: E402  (note format only)
+    return {fid: list(notes.get(fid) or []) + [L.AMENDMENT_NOTE] for fid in AMENDED}
+
+
+def audit_amend_manifest(manifest: dict, plan: dict, notes: dict, r: Report) -> list:
+    for k, v in (("format", AMEND_FORMAT), ("amendment", "rp178"), ("base_count", TOTAL),
+                 ("new_count", len(AMENDED)), ("cumulative_count", TOTAL_ALL)):
+        if manifest.get(k) != v:
+            r.problems.append(f"amendment manifest {k}: {manifest.get(k)!r}, expected {v!r}")
+    mf = manifest.get("features", [])
+    rmc.check_ids([f.get("id") for f in mf], TOTAL + 1, TOTAL_ALL, "amendment manifest", r)
+    for f in mf:
+        if f.get("state") != "pending" or f.get("evidence") or f.get("checks") or f.get("source_revision"):
+            r.problems.append(f"{f.get('id')} amendment manifest: state {f.get('state')!r} with evidence/checks, "
+                              "expected pending with none")
+    audit_round6_records(mf, plan, amend_notes(notes), "amendment manifest", r)
+    return mf
+
+
+def audit_ledger(ledger: dict, mf: list, plan: dict, notes: dict, baseline: dict | None, r: Report,
+                 amf: list | None = None) -> str:
     feats = ledger.get("features", [])
     ids = [f.get("id") for f in feats]
     block = ledger.get("round6")
@@ -238,7 +294,8 @@ def audit_ledger(ledger: dict, mf: list, plan: dict, notes: dict, baseline: dict
     if block is None:
         if rmc.check_ids(ids, 1, HIST, "ledger (pre-extend)", r):
             r.info.append(f"state: pre-extend ({HIST} records MG-001..MG-{HIST:03d}; MG-{FIRST}..MG-{TOTAL} planned, "
-                          f"appended by the lead with `python scripts/ledger.py extend --round 6`)")
+                          f"appended by the lead with `python scripts/ledger.py extend --round 6`, then "
+                          f"{AMENDED[0]}..{AMENDED[-1]} with `amend-round6`)")
         return "pre-extend"
     if not isinstance(block, dict):
         r.problems.append("round6: block is not an object")
@@ -249,8 +306,26 @@ def audit_ledger(ledger: dict, mf: list, plan: dict, notes: dict, baseline: dict
     rev = str(block.get("baseline_revision") or "")
     if not re.fullmatch(r"[0-9a-f]{40}", rev):
         r.problems.append(f"round6 baseline_revision: {rev!r} is not a full commit id")
-    if rmc.check_ids(ids, 1, TOTAL, "ledger (round6 declared)", r):
-        r.info.append(f"state: extended ({TOTAL} records MG-001..MG-{TOTAL:03d})")
+    amends = ledger.get("round6_amendments")
+    present = [i for i in AMENDED if i in ids]
+    state = "amended" if (amends is not None or present) else "extended"
+    if state == "amended":
+        rp = [a for a in amends or [] if isinstance(a, dict) and a.get("name") == "rp178"]
+        if len(rp) != 1 or len(amends or []) != 1:
+            r.problems.append(f"round6_amendments: expected exactly one entry rp178 (`ledger.py amend-round6`), got "
+                              f"{str(amends)[:200]}")
+        else:
+            want = {"ids": f"{AMENDED[0]}..{AMENDED[-1]}", "count": len(AMENDED), "base_count": TOTAL,
+                    "manifest": AMEND_MANIFEST, "plan": ACTIVE, "id_map": ID_MAP}
+            for k, v in want.items():
+                if rp[0].get(k) != v:
+                    r.problems.append(f"round6_amendments rp178 {k}: {rp[0].get(k)!r}, expected {v!r}")
+        if rmc.check_ids(ids, 1, TOTAL_ALL, "ledger (round6 amended)", r):
+            r.info.append(f"state: amended ({TOTAL_ALL} records MG-001..MG-{TOTAL_ALL:03d}; amendment rp178 "
+                          f"{AMENDED[0]}..{AMENDED[-1]})")
+    elif rmc.check_ids(ids, 1, TOTAL, "ledger (round6 declared)", r):
+        r.info.append(f"state: extended ({TOTAL} records MG-001..MG-{TOTAL:03d}; {AMENDED[0]}..{AMENDED[-1]} planned, "
+                      "appended by the lead with `python scripts/ledger.py amend-round6`)")
     cur = {}
     for f in feats:
         cur.setdefault(f.get("id"), f)
@@ -267,10 +342,14 @@ def audit_ledger(ledger: dict, mf: list, plan: dict, notes: dict, baseline: dict
     before = len(r.problems)
     audit_round6_records([cur[i] for i in (mg(n) for n in range(FIRST, TOTAL + 1)) if i in cur], plan, notes,
                          "ledger", r, ref={f.get("id"): f for f in mf})
+    if state == "amended":
+        audit_round6_records([cur[i] for i in AMENDED if i in cur], plan, amend_notes(notes), "ledger", r,
+                             ref={f.get("id"): f for f in amf or []})
     if len(r.problems) == before:
-        r.info.append(f"round6: {NEW} records match the manifest and the plan (identity fields and notes; progress "
+        r.info.append(f"round6: {NEW if state == 'extended' else NEW_ALL} records match the manifest"
+                      f"{'s' if state == 'amended' else ''} and the plan (identity fields and notes; progress "
                       "allowed)")
-    return "extended"
+    return state
 
 
 def path_texts(root: Path) -> dict:
@@ -303,7 +382,7 @@ def audit_paths(paths: dict, r: Report) -> None:
         hit = sorted(f for f in paths["files"] if f.startswith(f"{RESEARCH_DIR}/{out}"))
         if hit:
             r.problems.append(f"path: engineering output {hit[0]} is under {RESEARCH_DIR}/")
-    for need in (ID_MAP, MANIFEST):
+    for need in (ID_MAP, MANIFEST, AMEND_MANIFEST):
         if need not in paths["files"]:
             r.problems.append(f"path: {need} missing")
     if len(r.problems) == before:
@@ -313,13 +392,18 @@ def audit_paths(paths: dict, r: Report) -> None:
 
 def audit(ledger: dict, manifest: dict, id_map: dict, proposal: dict, experiments: bytes, plans: list,
           round6_plan: str, archive: bytes, source: bytes, baseline: dict | None = None,
-          paths: dict | None = None) -> Report:
+          paths: dict | None = None, amend_manifest: dict | None = None) -> Report:
     r = Report()
     audit_archive(archive, source, r)
-    plan = audit_plans(plans, round6_plan, proposal, r)
-    notes = audit_id_map(id_map, proposal, experiments, r)
+    plan = audit_plans(plans, round6_plan, proposal, r, id_map)
+    notes = audit_id_map(id_map, proposal, experiments, r, manifest)
     mf = audit_manifest(manifest, plan, notes, r)
-    r.state = audit_ledger(ledger, mf, plan, notes, baseline, r)
+    amf = None
+    if amend_manifest is None:
+        r.problems.append(f"amendment manifest {AMEND_MANIFEST} not given")
+    else:
+        amf = audit_amend_manifest(amend_manifest, plan, notes, r)
+    r.state = audit_ledger(ledger, mf, plan, notes, baseline, r, amf)
     if paths is not None:
         audit_paths(paths, r)
     return r
@@ -340,6 +424,7 @@ def main(argv=None) -> int:
     c = sub.add_parser("check")
     c.add_argument("--ledger", default=str(ROOT / ".autonomy" / "ledger.json"))
     c.add_argument("--manifest", default=str(ROOT / MANIFEST))
+    c.add_argument("--amend-manifest", default=str(ROOT / AMEND_MANIFEST))
     c.add_argument("--id-map", default=str(ROOT / ID_MAP))
     c.add_argument("--proposal", default=str(ROOT / PROPOSAL))
     c.add_argument("--experiments", default=str(ROOT / EXPERIMENTS))
@@ -355,6 +440,7 @@ def main(argv=None) -> int:
     try:
         ledger = rmc.read_json(Path(a.ledger))
         manifest = rmc.read_json(Path(a.manifest))
+        amend_manifest = rmc.read_json(Path(a.amend_manifest))
         id_map = rmc.read_json(Path(a.id_map))
         proposal = rmc.read_json(Path(a.proposal))
         experiments = read_bytes(Path(a.experiments))
@@ -375,7 +461,8 @@ def main(argv=None) -> int:
         print(f"FAIL: {e}")
         print("round6 migration: FAILED (1 problem)")
         return 2
-    r = audit(ledger, manifest, id_map, proposal, experiments, plans, round6_plan, archive, source, baseline, paths)
+    r = audit(ledger, manifest, id_map, proposal, experiments, plans, round6_plan, archive, source, baseline, paths,
+              amend_manifest)
     if a.no_validators:
         r.info.append("validators: skipped")
     else:
