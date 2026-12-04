@@ -1,0 +1,132 @@
+#pragma once
+// Studio command family `mg.studio.cli/1` (MG-662, R6-061). Contract: docs/cli/studio-cli.md and
+// specs/662-mg-662-studio-cli-core-command-family-json-envelope-exi/contracts/studio-cli.md.
+//
+// One Qt-free command core shared by two hosts: midigenesis_ws (persistent SQLite store, injected by
+// src/cli_ws/studio_host.cpp) and midigenesis_studio_core (in-memory store only). A request envelope
+// {command, params, base_revision?} is answered by one response envelope {schema, command, ok, result|error, revision,
+// content_hash, warnings, dry_run}. Exit codes come from ONE table (exitTable()); verdicts of checks that ran are
+// reported in result.outcome with exit 0. Offline: no provider, no network, no process launches.
+#include <cstdint>
+#include <functional>
+#include <iosfwd>
+#include <memory>
+#include <string>
+#include <string_view>
+#include <vector>
+
+#include "midigenesis/core/json.h"
+#include "midigenesis/core/result.h"
+#include "midigenesis/workspace/service.h"
+
+namespace mg::studio {
+
+inline constexpr const char* kEnvelopeSchema = "mg.studio.cli/1";
+inline constexpr std::size_t kMaxRequestBytes = 1024u * 1024u;
+
+// The one exit-code table of Round 6 (0 and 2-7 keep their midigenesis_ws meaning).
+enum ExitCode : int {
+    kExitOk = 0,
+    kExitInternal = 1,
+    kExitUsage = 2,
+    kExitIo = 3,
+    kExitParse = 4,
+    kExitValidation = 5,
+    kExitExport = 6,
+    kExitRefused = 7,
+    kExitConsent = 8,
+    kExitBudget = 9,
+    kExitProvider = 10,
+};
+
+struct ExitRow {
+    int code;
+    std::string_view key;      // meaning key; the same number must carry the same key in every binary
+    std::string_view meaning;  // one-line description
+};
+
+const std::vector<ExitRow>& exitTable();           // studio family: 0-10
+const std::vector<ExitRow>& legacyExitTable();     // midigenesis: 0, 2-6
+const std::vector<ExitRow>& workspaceExitTable();  // midigenesis_ws: 0, 2-7
+bool inExitTable(int code);
+
+// Exit code for an error code (total: every string maps to exactly one code of exitTable()). The workspace codes keep
+// the numbers midigenesis_ws always gave them (mg::wscli::exitCodeFor delegates here).
+int exitCodeFor(std::string_view errorCode);
+
+// Studio error codes (exact codes and `prefix.*` families) with their documented exit code.
+struct ErrorCodeRow {
+    std::string_view code;
+    int exit;
+};
+const std::vector<ErrorCodeRow>& studioErrorCodes();
+
+// ---------------- hosts ----------------
+struct ProjectAccess {
+    std::shared_ptr<void> hold;  // lock, guard, scratch folder: declared first, so it is released after the store
+    std::shared_ptr<ws::WorkspaceStore> store;
+};
+
+struct Host {
+    std::string program;  // shown in usage text
+    // Opens a persistent project directory. Empty: this host has no persistent store (studio.host.no_persistent_store).
+    // `write`: the command may write; `dryRun`: return a scratch copy, never the project itself.
+    std::function<Result<ProjectAccess>(const std::string& dir, bool write, bool dryRun)> openProject;
+};
+
+// ---------------- commands ----------------
+class Invocation;
+using Handler = std::function<Result<Json>(Invocation&)>;
+
+struct CommandRow {
+    std::string name;     // command words joined by one space: "info", "snapshot", "do", later "group verb"
+    std::string summary;  // one line
+    std::function<bool(const Json& params)> writes;  // may write the workspace (null: never)
+    bool needsPersistentStore = false;
+    std::vector<int> exitCodes;  // declared exit codes; every one must be in exitTable() and 0, 1, 2 are required
+    Handler handler;
+};
+
+class Registry {
+public:
+    void add(CommandRow row);
+    const std::vector<CommandRow>& rows() const { return rows_; }
+    // Longest registered name that is a prefix of `words` (word-wise); nullptr when none.
+    const CommandRow* match(const std::vector<std::string>& words, std::size_t* consumed = nullptr) const;
+    const CommandRow* find(std::string_view name) const;
+    // Errors: studio.registry.name (empty or duplicate), studio.registry.exit_code (code outside the table or 0/1/2
+    // missing), studio.registry.handler (no handler).
+    Status validate() const;
+
+private:
+    std::vector<CommandRow> rows_;
+};
+
+// info, snapshot, do (src/cli/studio_commands.cpp).
+void addBuiltinCommands(Registry& r);
+const Registry& builtinRegistry();
+
+// What a handler sees: the opened song, its params and the run options.
+class Invocation {
+public:
+    ws::WorkspaceService& service;
+    const Json& params;
+    bool dryRun = false;
+    std::string projectDir;  // empty in --input mode
+    std::vector<std::string> warnings;
+
+    Invocation(ws::WorkspaceService& s, const Json& p) : service(s), params(p) {}
+    // Branch the command addresses: params.branch, else "main".
+    std::string branch() const;
+    // Writes an output file: refused inside the project directory (studio.output.inside_project, 7), when it exists
+    // without params.overwrite (studio.output.exists, 7) or the parent folder is missing (studio.io.output, 3). In a
+    // dry run every check runs and nothing is written. Returns {format, bytes, sha256, written} (never the path).
+    Result<Json> writeOutput(const std::string& path, const std::string& bytes, const std::string& format);
+};
+
+// Runs `studio <command words> [options]` (args[0] must be "studio"). One envelope on `out` with --json; diagnostics
+// on `err`; `in` is read only by `--request -`. Returns the exit code.
+int run(const std::vector<std::string>& args, const Host& host, std::ostream& out, std::ostream& err, std::istream& in,
+        const Registry& registry = builtinRegistry());
+
+}  // namespace mg::studio

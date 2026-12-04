@@ -165,7 +165,9 @@ protected:
     bool eventFilter(QObject* o, QEvent* e) override {
         if (e->type() == QEvent::Show && run_) {
             auto* d = qobject_cast<QDialog*>(o);
-            if (d && d->isWindow()) {
+            // A progress dialog shows only when work outlasts its minimum duration (host load, a cold first run):
+            // it is not a decision, so it is not counted (pollModal ignores it for the same reason).
+            if (d && d->isWindow() && !qobject_cast<QProgressDialog*>(d)) {
                 if (cur_) ++cur_->c.dialogs;
                 else ++pendingDialogs_;  // opened by the studio itself (startup recovery prompt): goes to the step answering it
             }
@@ -956,6 +958,21 @@ QJsonArray Harness::runAll(int runs, const QString& only, bool* stable) {
                 } else if (pr.stepsJson() != firstSteps || pr.outcome != first.outcome) {
                     *stable = false;
                     std::fprintf(stderr, "ERROR %s run %d: counts or outcome differ from run 1\n", qPrintable(key), r + 1);
+                    // Name what differs, so an unstable run can be diagnosed from the gate log alone.
+                    const QJsonArray steps = pr.stepsJson();
+                    const qsizetype n = steps.size() > firstSteps.size() ? steps.size() : firstSteps.size();
+                    for (qsizetype i = 0; i < n; ++i) {
+                        const QJsonValue a = i < firstSteps.size() ? firstSteps.at(i) : QJsonValue();
+                        const QJsonValue b = i < steps.size() ? steps.at(i) : QJsonValue();
+                        if (a != b)
+                            std::fprintf(stderr, "  step %lld run 1: %s\n  step %lld run %d: %s\n", static_cast<long long>(i),
+                                         QJsonDocument(QJsonArray{a}).toJson(QJsonDocument::Compact).constData(),
+                                         static_cast<long long>(i), r + 1,
+                                         QJsonDocument(QJsonArray{b}).toJson(QJsonDocument::Compact).constData());
+                    }
+                    if (pr.outcome != first.outcome)
+                        std::fprintf(stderr, "  outcome run 1: %s, run %d: %s\n", qPrintable(first.outcome), r + 1,
+                                     qPrintable(pr.outcome));
                 }
                 if (pr.outcome == QStringLiteral("script_error")) first.outcome = pr.outcome;
             }
