@@ -59,6 +59,7 @@ def parse_entries(lines: list[str], head: re.Pattern) -> list[Entry]:
     entries: list[Entry] = []
     cur: Entry | None = None
     in_sources = False
+    last_key: str | None = None
     for no, raw in enumerate(lines, 1):
         line = raw.rstrip("\n")
         if line.startswith("#"):
@@ -67,12 +68,14 @@ def parse_entries(lines: list[str], head: re.Pattern) -> list[Entry]:
             if cur:
                 entries.append(cur)
             in_sources = False
+            last_key = None
             continue
         if cur is None:
             continue
         b = BULLET.match(line)
         if b:
             key, val = b.group(1).strip(), b.group(2).strip()
+            last_key = key if key not in cur.fields else None
             cur.fields.setdefault(key, val)
             in_sources = key == "Sources"
             continue
@@ -80,8 +83,13 @@ def parse_entries(lines: list[str], head: re.Pattern) -> list[Entry]:
         if s and in_sources:
             cur.sources.append(s.group(1).strip())
             continue
+        if line.startswith(" ") and line.strip() and last_key and not in_sources:
+            # Wrapped continuation of a single-line field.
+            cur.fields[last_key] = cur.fields[last_key] + " " + line.strip()
+            continue
         if line.strip() and not line.startswith(" "):
             in_sources = False
+            last_key = None
     return entries
 
 
@@ -332,6 +340,8 @@ def self_test() -> int:
             ("L without parts", "theme", _theme(Size="L"), False, "Size L must list parts"),
             ("constraint not ok", "theme", _theme(Constraints="C1 ok; C2 ok; C3 ok; C4 ok; C5 ok"), False,
              "lacks 'ok' for C6"),
+            ("wrapped constraints line", "theme", _theme(Constraints="C1 ok; C2 ok; C3 ok; C4 ok; C5 ok;\n  C6 ok"), True,
+             ""),
             ("too few theme entries", "theme", _theme(n=3), False, "needs >= 4"),
             ("too few new entries", "merged", _merged(n=11), False, "needs >= 12"),
             ("strengthens not counted", "merged", _merged(Placement="strengthens R6-002"), False, "needs >= 12"),
