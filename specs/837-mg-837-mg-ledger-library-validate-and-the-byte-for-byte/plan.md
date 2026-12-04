@@ -158,6 +158,7 @@ round-trip hashes), plus the command, exit code, log sha256 and revision of the 
   in `repr()` of non-ASCII strings.
 - K3: deep JSON nesting where Python raises `RecursionError` (about 1,000 levels) is not emulated.
 - K4: if `git` cannot be started at all Python raises, while `mg_ledger` sees a failed query.
+- K6 (analyze F1, LOW): tasks map to stories and files rather than FR ids (FR-002/003 → T003/T008/T010-T012, FR-004..007 → T009/T016/T018-T020, FR-008/009 → T013-T016, FR-010 → T007/T021, FR-012 → T023-T025).
 - K5 (analyze D1, LOW): the slot builds and tests Release only; Debug and the core presets are built by the lead's gate and CI (owner rules B6 and 2026-12-04).
 
 ## Complexity Tracking
