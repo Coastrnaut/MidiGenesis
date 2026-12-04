@@ -6,7 +6,8 @@
   core-test-release. The local gate no longer compiles Debug (CI does); build-debug and test-debug stay available
   as optional steps.
   Each run writes .autonomy/evidence/<Feature>/<RunId>/{<step>.log, manifest.json}.
-  -Resume <RunId> re-runs only steps that are missing or failed; passed steps keep their evidence.
+  -Resume <RunId> re-runs only steps that are missing or failed; passed steps keep their evidence. It reuses the step
+  list recorded in that run's manifest (requested_steps); -Steps given with -Resume must name the same list.
   A step is recorded as passed only if its process exit code is 0. Nothing is ever marked passed
   without a log file whose SHA-256 is recorded in the manifest.
 
@@ -127,6 +128,18 @@ if ($Resume -and (Test-Path $manifestPath)) {
     $manifest = Get-Content $manifestPath -Raw | ConvertFrom-Json
     if ($manifest.source_revision -ne $head) { throw "Resume refused: run $runId tested $($manifest.source_revision) but HEAD is $head (stale source)." }
     $stepResults = [System.Collections.ArrayList]@($manifest.steps)
+    # -Resume reuses the run's own step list (requested_steps; older manifests: the steps they recorded), so a resume
+    # without -Steps never falls back to the default list. An explicit -Steps must name the same list.
+    $recordedSteps = if ($manifest.requested_steps) { @($manifest.requested_steps) } else { @($manifest.steps | ForEach-Object { $_.name }) }
+    if ($PSBoundParameters.ContainsKey('Steps')) {
+        if (($Steps -join ',') -ne ($recordedSteps -join ',')) {
+            throw "Resume refused: run $runId was started with steps '$($recordedSteps -join ',')' but -Steps is '$($Steps -join ',')'. Omit -Steps to resume the run as started."
+        }
+    } else {
+        $Steps = $recordedSteps
+        foreach ($s in $Steps) { if (-not $known.Contains($s)) { throw "Resume refused: run $runId names unknown step '$s'" } }
+        Write-Host "[resume] run $runId steps: $($Steps -join ',')"
+    }
 } else {
     $stepResults = [System.Collections.ArrayList]@()
 }
@@ -149,7 +162,7 @@ if (Test-Path $cache) {
 
 function Write-Manifest {
     $m = [ordered]@{ feature = $Feature; run_id = $runId; source_revision = $head; worktree_dirty = $dirty
-                     kind = 'native-windows'; environment = $env_info; steps = $stepResults }
+                     kind = 'native-windows'; environment = $env_info; requested_steps = @($Steps); steps = $stepResults }
     if ($useGateWorktree) { $m.gate_worktree = $gateWorktreeField }
     $m | ConvertTo-Json -Depth 6 | Set-Content -Encoding utf8 $manifestPath
     Sync-Evidence

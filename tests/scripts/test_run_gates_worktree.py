@@ -3,7 +3,8 @@
 Runs the real script against a private temporary git repository (the script is copied into it; no build tool runs:
 only the `pass-probe` / `fail-probe` steps). Checks: a persistent detached gate worktree pinned at -Commit (default the
 current main), evidence mirrored into the main checkout with the pinned commit as source_revision, refusal to move a
-worktree that has tracked changes, and -Resume against the run's pinned commit after main moved on.
+worktree that has tracked changes, -Resume against the run's pinned commit after main moved on, and -Resume reusing
+the run's recorded step list (never the default list; a different -Steps is refused).
 """
 import hashlib
 import json
@@ -104,14 +105,41 @@ class RunGatesWorktreeTest(unittest.TestCase):
         self.assertIn("-Resume", r.stdout)
         [run] = self.runs()
         self.commit_main("three\n", "c3")  # main moves on while the failed gate is investigated
-        r = self.gates("-GateWorktree", "-Resume", run, "-Steps", "pass-probe")
-        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        r = self.gates("-GateWorktree", "-Resume", run)  # no -Steps: the run's own list, not the default list
+        self.assertEqual(r.returncode, 7, r.stdout + r.stderr)
         self.assertIn("[skip] pass-probe", r.stdout)
+        self.assertIn("[run ] cmd /c exit 7", r.stdout)
+        self.assertNotIn("cmake", r.stdout)
         self.assertEqual(git(self.gate, "rev-parse", "HEAD"), self.c2)
         self.assertEqual(self.manifest(run)["source_revision"], self.c2)
-        r = self.gates("-Commit", "main", "-Resume", run, "-Steps", "pass-probe")
+        self.assertEqual(self.manifest(run)["requested_steps"], ["pass-probe", "fail-probe"])
+        r = self.gates("-Commit", "main", "-Resume", run)
         self.assertNotEqual(r.returncode, 0)
         self.assertIn("Resume refused", r.stdout + r.stderr)
+
+    def test_classic_resume_reuses_the_recorded_step_list(self):
+        r = self.gates("-Steps", "pass-probe,fail-probe")
+        self.assertEqual(r.returncode, 7, r.stdout + r.stderr)
+        [run] = self.runs()
+        r = self.gates("-Resume", run)
+        self.assertEqual(r.returncode, 7, r.stdout + r.stderr)
+        self.assertIn(f"[resume] run {run} steps: pass-probe,fail-probe", r.stdout)
+        self.assertIn("[skip] pass-probe", r.stdout)
+        self.assertNotIn("cmake", r.stdout)  # the default list (configure, builds, tests) never runs
+        r = self.gates("-Resume", run, "-Steps", "pass-probe")
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("was started with steps 'pass-probe,fail-probe'", r.stdout + r.stderr)
+        r = self.gates("-Resume", run, "-Steps", "pass-probe,fail-probe")  # the same list is accepted
+        self.assertEqual(r.returncode, 7, r.stdout + r.stderr)
+        # an older manifest without requested_steps resumes with the steps it recorded
+        mp = self.main / ".autonomy" / "evidence" / "MG-999" / run / "manifest.json"
+        m = json.loads(mp.read_text(encoding="utf-8-sig"))
+        del m["requested_steps"]
+        mp.write_text(json.dumps(m), encoding="utf-8")
+        r = self.gates("-Resume", run)
+        self.assertEqual(r.returncode, 7, r.stdout + r.stderr)
+        self.assertIn("[skip] pass-probe", r.stdout)
+        self.assertNotIn("cmake", r.stdout)
 
     def test_unknown_commit_is_refused(self):
         r = self.gates("-Commit", "no-such-rev", "-Steps", "pass-probe")

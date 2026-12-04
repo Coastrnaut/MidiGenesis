@@ -47,8 +47,11 @@ powershell -ExecutionPolicy Bypass -File scripts/run-gates.ps1 -Feature MG-XXX -
   ancestor of the later `main`, so `ledger.py validate` accepts it. Stale evidence is judged by comparing the content
   of `spec.md`/`plan.md` at the pinned commit with HEAD, not by where HEAD is.
 - `-Resume <run>` takes the commit from that run's manifest. If `-Commit` names another commit, the resume is refused.
+- In both modes `-Resume <run>` also reuses the step list recorded in the run's manifest (`requested_steps`; older
+  manifests: the steps they recorded), so a resume without `-Steps` never falls back to the default list. If `-Steps`
+  is given with `-Resume`, it must name the same list, otherwise the resume is refused.
 - `governance.run_gates_worktree` runs the script on a temporary repository with the `pass-probe` and `fail-probe`
-  steps.
+  steps (gate worktree, pinned commit, refusals and the resume step list).
 
 ## 2. Check the recorded gate offline
 
