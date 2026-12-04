@@ -45,3 +45,9 @@ finding (only the pre-existing `lint.register.missing` on the PAD engine, RP-178
 - docs/mgl/model-reference.md, docs/mgl/coverage-matrix.md, docs/guides/song-and-album.md (generated reference blocks)
 - tests/core_standalone/songwriter_guide_check.cpp: planner prompt v3 budget 13300 -> 13600 bytes (+289 bytes of reference)
 - tests/unit/test_mgl_corpus.cpp: ex07_pickup allowed exactly one mgl.compile.pickup_empty (its pinned MIDI unchanged)
+
+## Final merge of main
+
+main fed79d96 merged afterwards (ledger and evidence of gate N, tests/qt/CMakeLists.txt RUN_SERIAL for test_sandbox; no source
+change). Re-configured; `ctest --preset windows-msvc-release -R "^(governance|docs)\." -j 8` exit 0 (169/169),
+governance-docs-after-final-merge.log sha256 530588e5747f0de6cc142f7b2641af2439808e2cb2ff579af9ec1187bb5ebe06. The full-suite result above (1292/1292) stands for the source tree.
