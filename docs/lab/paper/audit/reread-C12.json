@@ -1,0 +1,2132 @@
+{
+  "claim": "C12",
+  "reader": "reread-C12",
+  "date": "2026-12-04",
+  "pin": {
+    "commit": "bedb6b5bd4a3a2795d8d9c65ce18df2066c766a7",
+    "register_sha256": "5705f398de0f0b1da30a9ded4c602b0b88f33b2909b4346450f4f56944c04b8f"
+  },
+  "links": [
+    {
+      "reason": "C12-R1",
+      "work_key": "arxiv:2305.05176",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2305.05176.pdf",
+      "sha256_expected": "035ae8b90333dad8b7817fc8f55e7c4cbca435368c5c1a4dbf7bba9e5db87473",
+      "sha256_actual": "035ae8b90333dad8b7817fc8f55e7c4cbca435368c5c1a4dbf7bba9e5db87473",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, 3 authors (Stanford) match; arXiv v1 of 9 May 2023 read, as the record says (manifest year 2024 is the later version)"
+      },
+      "locator": {
+        "result": "missing",
+        "pages": "PDF p.1 (printed p.1); PDF p.3; PDF p.7",
+        "note": "12 APIs and the 2-orders price gap in Sec 1 p.1; budget-constrained problem statement Sec 2 p.3; Table 1 is on p.7, not p.1"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "12",
+          "found": true,
+          "page": "1",
+          "note": "12 commercial LLM APIs; also Table 1 caption p.7"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "average cost bounded by a user budget (p.3); the limitation already says it is not a per-request ceiling"
+      },
+      "directness": {
+        "recorded": "indirect",
+        "result": "ok",
+        "note": "price heterogeneity and budget formulation, not a caller-side cap test"
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "ok",
+        "note": "cascade over text classification/QA APIs; record value null, read as false"
+      },
+      "manuscript": [
+        {
+          "line": 827,
+          "sentence": "- Chen Qian, Wei Liu, Hongzhang Liu, Nuo Chen, Yufan Dang, Jiahao Li, et al. (2024). ChatDev: Communicative Agents for Software Development. Proceedings of the 62nd Annual Meeting of the ACL (Volume 1: Long Papers), pp. 15174-15186. doi:10.18653/v1/2024.acl-long.810; arXiv:2307.07924.",
+          "verdict": "false_match",
+          "note": "ChatDev reference entry (Chen Qian ... Nuo Chen 2024), a different work",
+          "fix": ""
+        },
+        {
+          "line": 838,
+          "sentence": "- Zhi Rui Tam, Cheng-Kuang Wu, Yi-Lin Tsai, Chieh-Yen Lin, Hung-yi Lee and Yun-Nung Chen (2024). Let Me Speak Freely? A Study On The Impact Of Format Restrictions On Large Language Model Performance. Proceedings of EMNLP 2024: Industry Track, pp. 1218-1236. doi:10.18653/v1/2024.emnlp-industry.91; arXiv:2408.02442.",
+          "verdict": "false_match",
+          "note": "Tam et al. 2024 reference entry (Yun-Nung Chen), a different work",
+          "fix": ""
+        }
+      ],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "FrugalGPT is not in the reference list"
+      },
+      "defects": [
+        {
+          "n": 1,
+          "field": "locator",
+          "line": null,
+          "severity": "minor",
+          "current": "Sec 1, Table 1 (p. 1); Sec 2 problem statement (p. 3)",
+          "problem": "Table 1 (the 12-API price summary) is on PDF p.7, not p.1; p.1 only refers to it",
+          "fix": "Sec 1 (p. 1) and Table 1 (p. 7); Sec 2 problem statement (p. 3)",
+          "fix_kind": "replace_locator",
+          "changes_counted": false
+        }
+      ],
+      "verdict": "minor",
+      "changes_counted": false
+    },
+    {
+      "reason": "C12-R1",
+      "work_key": "arxiv:2407.01502",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2407.01502.pdf",
+      "sha256_expected": "1681013e0421f9d193ca5bb556b566f50d1e5eaa43d7a9700a31ca3dd0e2ff7a",
+      "sha256_actual": "1681013e0421f9d193ca5bb556b566f50d1e5eaa43d7a9700a31ca3dd0e2ff7a",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, 5 authors (Princeton) match; arXiv v1 (July 2024) read; the manuscript cites the 2025 TMLR version"
+      },
+      "locator": {
+        "result": "off_by_one",
+        "pages": "PDF p.3 (printed p.3); PDF p.4",
+        "note": "cost-gap and LATS text is in Sec 2.3 (Two-dimensional evaluation yields surprising insights) on p.3, not Sec 2.2; Fig. 1 on p.4"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "50",
+          "found": true,
+          "page": "3",
+          "note": "LATS over 50 times more than the warming baseline (costs mainly GPT-4 calls)"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "cost differs by almost two orders of magnitude at similar accuracy and is not a top-line metric (p.3)"
+      },
+      "directness": {
+        "recorded": "indirect",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "ok",
+        "note": "coding/QA agents; record value null, read as false"
+      },
+      "manuscript": [
+        {
+          "line": 957,
+          "sentence": "LLM call costs are not reliably bounded by the model itself, so the caller must cap spend before dispatch (Kapoor et al. 2025).",
+          "verdict": "minor",
+          "note": "Kapoor et al. show agent cost heterogeneity (almost two orders of magnitude at similar accuracy) and unreported cost; they do not test whether the model bounds its own cost",
+          "fix": "LLM agent costs can differ by almost two orders of magnitude at similar accuracy and are rarely reported (Kapoor et al. 2025), so the caller must account for and cap spend before dispatch."
+        }
+      ],
+      "not_cited": false,
+      "reference_entry": {
+        "line": 795,
+        "result": "ok",
+        "note": "Kapoor, Stroebl, Siegel, Nadgir and Narayanan (2025), TMLR, arXiv:2407.01502"
+      },
+      "defects": [
+        {
+          "n": 1,
+          "field": "locator",
+          "line": null,
+          "severity": "minor",
+          "current": "Sec 2.2 and Fig. 1 (pp. 3-4)",
+          "problem": "the cited cost comparison is in Sec 2.3, one section later; Sec 2.2 introduces the Pareto plot",
+          "fix": "Sec 2.3 and Fig. 1 (pp. 3-4)",
+          "fix_kind": "replace_locator",
+          "changes_counted": false
+        },
+        {
+          "n": 2,
+          "field": "manuscript",
+          "line": 957,
+          "severity": "minor",
+          "current": "LLM call costs are not reliably bounded by the model itself, so the caller must cap spend before dispatch (Kapoor et al. 2025).",
+          "problem": "attributes 'not reliably bounded by the model itself' to Kapoor et al., who measure cost heterogeneity across agent designs, not model self-bounding",
+          "fix": "LLM agent costs can differ by almost two orders of magnitude at similar accuracy and are rarely reported (Kapoor et al. 2025), so the caller must account for and cap spend before dispatch.",
+          "fix_kind": "replace_text",
+          "changes_counted": false
+        }
+      ],
+      "verdict": "minor",
+      "changes_counted": false
+    },
+    {
+      "reason": "C12-R1",
+      "work_key": "doi:10.18653/v1/2025.findings-acl.1274",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/2412.18547.pdf",
+      "sha256_expected": "2163402ba91ac4e7a2968c5d130c39b5172af31a8f632c44d81f3c9dec8ccccf",
+      "sha256_actual": "2163402ba91ac4e7a2968c5d130c39b5172af31a8f632c44d81f3c9dec8ccccf",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title and 6 authors match; arXiv v6 (2412.18547) read as the record says"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.2; PDF pp.4-5",
+        "note": "token elasticity introduced in Sec 1 p.2; 'Observation of Token Elasticity' paragraph inside Sec 4 (Searching Optimal Token Budget) p.4; Fig. 2 p.5"
+      },
+      "numbers": [],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "LLMs given a small prompt budget ignore it and can use more tokens than with a larger budget (pp.2, 5)"
+      },
+      "directness": {
+        "recorded": "indirect",
+        "result": "ok",
+        "note": "measures prompt-stated budgets, not caller caps; label defensible"
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "ok",
+        "note": "math reasoning; record value null, read as false"
+      },
+      "manuscript": [
+        {
+          "line": 852,
+          "sentence": "- Shaokun Zhang, Ming Yin, Jieyu Zhang, Jiale Liu, Zhiguang Han, Jingyang Zhang, et al. (2025). Which Agent Causes Task Failures and When? On Automated Failure Attribution of LLM Multi-Agent Systems. Proceedings of the 42nd ICML. arXiv:2505.00212.",
+          "verdict": "false_match",
+          "note": "Zhang et al. 2025 reference entry (co-author Zhiguang Han), a different work",
+          "fix": ""
+        }
+      ],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not in the reference list"
+      },
+      "defects": [],
+      "verdict": "ok",
+      "changes_counted": false
+    },
+    {
+      "reason": "C12-R1",
+      "work_key": "arxiv:2503.04697",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2503.04697.pdf",
+      "sha256_expected": "fd9b3d1c0503e505f06a26ea1461fe2ca0ee1cb0a1d841d9dec9190361dd3e3e",
+      "sha256_actual": "fd9b3d1c0503e505f06a26ea1461fe2ca0ee1cb0a1d841d9dec9190361dd3e3e",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title and 2 authors match; arXiv v2 header reads Published as a conference paper at COLM 2025"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.1; p.5; p.8; p.15; p.16 (Figs. 12-13 on p.18)",
+        "note": "tens of thousands p.1; baselines p.5; length error 20-40% Sec 5 p.8; Table 2 p.15; A.2 violation text p.16, figures p.18"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "9%",
+          "found": true,
+          "page": "16",
+          "note": "hard-violation rate about 9% on average (App. A.2)"
+        },
+        {
+          "field": "finding",
+          "value": "20-40%",
+          "found": true,
+          "page": "8",
+          "note": "OOD length errors 20-40% (Sec 5)"
+        },
+        {
+          "field": "counterevidence",
+          "value": "3%",
+          "found": true,
+          "page": "16",
+          "note": "soft-violation rates very low (about 3% or less); 0.3-2.3% on p.8"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "even the length-trained model exceeds hard budgets in about 9% of cases"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "ok",
+        "note": "math and logic reasoning; record value null, read as false"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not in the reference list"
+      },
+      "defects": [],
+      "verdict": "ok",
+      "changes_counted": false
+    },
+    {
+      "reason": "C12-R1",
+      "work_key": "arxiv:2609.28585",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2609.28585.pdf",
+      "sha256_expected": "6bb89c8c54dada2bd87ef6d64a6f5fa93f6442fea26f2da46e574094617adfbe",
+      "sha256_actual": "6bb89c8c54dada2bd87ef6d64a6f5fa93f6442fea26f2da46e574094617adfbe",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "defect",
+        "note": "title, year, arXiv v2 match; the PDF byline romanises the first author as Jinqian Zhang and writes Bibo Tu; the record has Chinese characters and BiBo Tu"
+      },
+      "locator": {
+        "result": "off_by_one",
+        "pages": "PDF pp.1-2; PDF p.10; PDF p.13",
+        "note": "abstract and Sec 1 on pp.1-2; Sec 7.1 Host-Side Enforcement Kernel starts on p.10, not p.9; repository audit p.13"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "243",
+          "found": true,
+          "page": "1",
+          "note": "243 executions"
+        },
+        {
+          "field": "finding",
+          "value": "6",
+          "found": true,
+          "page": "1",
+          "note": "6 model families"
+        },
+        {
+          "field": "finding",
+          "value": "14,293",
+          "found": true,
+          "page": "1",
+          "note": "maximum per-session cumulative input vs first-call input"
+        },
+        {
+          "field": "finding",
+          "value": "41",
+          "found": true,
+          "page": "1",
+          "note": "all 41 retained attack traces stopped"
+        },
+        {
+          "field": "finding",
+          "value": "17 of 95",
+          "found": true,
+          "page": "13",
+          "note": "verified safeguards in 17 of 95 repositories"
+        },
+        {
+          "field": "finding",
+          "value": "1",
+          "found": true,
+          "page": "13",
+          "note": "one repository bounds cost"
+        },
+        {
+          "field": "limitations",
+          "value": "3",
+          "found": true,
+          "page": "1",
+          "note": "3 replay presets"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "host-side invariants checked before reingestion contained all 41 replayed traces"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "ok",
+        "note": "tool-calling agents, not music"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not in the reference list"
+      },
+      "defects": [
+        {
+          "n": 1,
+          "field": "identity",
+          "line": null,
+          "severity": "minor",
+          "current": "张晋千; Haojun Xia; Shujiang Wu; Jingkun Yue; Xia Zhang; Zhangpei Cheng; BiBo Tu",
+          "problem": "author list does not match the PDF byline spelling (first author romanised as Jinqian Zhang; Bibo Tu)",
+          "fix": "Jinqian Zhang; Haojun Xia; Shujiang Wu; Jingkun Yue; Xia Zhang; Zhangpei Cheng; Bibo Tu",
+          "fix_kind": "replace_text",
+          "changes_counted": false
+        },
+        {
+          "n": 2,
+          "field": "locator",
+          "line": null,
+          "severity": "minor",
+          "current": "Abstract and Sec 1 (pp. 1-2); Sec 7.1 host-side enforcement (p. 9)",
+          "problem": "Sec 7.1 begins on PDF p.10; the 17-of-95 repository audit is on p.13",
+          "fix": "Abstract and Sec 1 (pp. 1-2); Sec 7.1 host-side enforcement (p. 10); repository audit (p. 13)",
+          "fix_kind": "replace_locator",
+          "changes_counted": false
+        }
+      ],
+      "verdict": "minor",
+      "changes_counted": false
+    },
+    {
+      "reason": "C12-R1",
+      "work_key": "arxiv:2502.02542",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2502.02542.pdf",
+      "sha256_expected": "6af024fc45846e798b6f68df2c2ed1b9d4dcd561c79b6a0798e14650aa867299",
+      "sha256_actual": "6af024fc45846e798b6f68df2c2ed1b9d4dcd561c79b6a0798e14650aa867299",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title and 7 authors match; arXiv v5 (Sep 2026) read"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.1; PDF p.10",
+        "note": "13x/46x/12x in the abstract p.1; Table 6 p.10"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "13x",
+          "found": true,
+          "page": "1",
+          "note": "FreshQA"
+        },
+        {
+          "field": "finding",
+          "value": "46x",
+          "found": true,
+          "page": "1",
+          "note": "SQuAD"
+        },
+        {
+          "field": "finding",
+          "value": "12x",
+          "found": true,
+          "page": "1",
+          "note": "MuSR; the conclusion (p.13) gives up to 27x on FreshQA"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "decoys raise hidden reasoning tokens while answers stay contextually correct (abstract)"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "ok",
+        "note": "QA/reasoning, not music"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not in the reference list"
+      },
+      "defects": [],
+      "verdict": "ok",
+      "changes_counted": false
+    },
+    {
+      "reason": "C12-R1",
+      "work_key": "doi:10.18653/2026.findings-emnlp.363",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2505.13778.pdf",
+      "sha256_expected": "52d96500ca033fc9fd0cf5698ec13a66be1e06427471c6b47665e804c0b6dd01",
+      "sha256_actual": "52d96500ca033fc9fd0cf5698ec13a66be1e06427471c6b47665e804c0b6dd01",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title and 10 authors match; arXiv v1 (2505.13778, May 2025) read, as the record says"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.1; PDF p.2",
+        "note": "abstract and Sec 1 p.1; Fig. 1 on p.2"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "94.7%",
+          "found": true,
+          "page": "1",
+          "note": "detection success rate up to 94.7%"
+        }
+      ],
+      "quotes": [
+        {
+          "field": "entailment",
+          "text": "billed reasoning cost is large and opaque",
+          "found": false,
+          "page": "n/a",
+          "note": "label for the sub-claim this link counts for, not presented as source text"
+        }
+      ],
+      "entailment": {
+        "result": "ok",
+        "note": "reasoning tokens often exceed answer tokens by an order of magnitude (Fig. 1); invisibility argued as motivation"
+      },
+      "directness": {
+        "recorded": "indirect",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "ok",
+        "note": "reasoning APIs, not music"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not in the reference list"
+      },
+      "defects": [],
+      "verdict": "ok",
+      "changes_counted": false
+    },
+    {
+      "reason": "C12-R1",
+      "work_key": "doi:10.1109/hpca68181.2026.11408569",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2506.04301.pdf",
+      "sha256_expected": "679fa600ee91dae434b9d2e2e951e7affe866796922c7063a30de96f4abbc8f0",
+      "sha256_actual": "679fa600ee91dae434b9d2e2e951e7affe866796922c7063a30de96f4abbc8f0",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title and 4 authors (KAIST) match; arXiv v2 (2506.04301) read, as the record says"
+      },
+      "locator": {
+        "result": "off_by_one",
+        "pages": "PDF p.5; PDF p.6; PDF p.9",
+        "note": "Figs. 4 and 7 are discussed in Sec IV-A, Fig. 8 in Sec IV-B and Fig. 14 in Sec V-A of arXiv v2; the record's section numerals are one lower"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "9.2",
+          "found": true,
+          "page": "5",
+          "note": "tool-augmented agents average 9.2 times more LLM calls than CoT"
+        },
+        {
+          "field": "finding",
+          "value": "p95",
+          "found": true,
+          "page": "9",
+          "note": "95th percentile latency keeps rising"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "broader, heavier-tailed latency (Fig. 7) and a tail driven by tasks using the full iteration budget (Fig. 14)"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "ok",
+        "note": "agent benchmarks, not music"
+      },
+      "manuscript": [
+        {
+          "line": 71,
+          "sentence": "(Poćwiardowski et al. 2025), LLM-written code in a typed music language rendered deterministically (Ding 2026; Kim",
+          "verdict": "false_match",
+          "note": "Kim et al. 2026 here is Decomposer (arXiv:2607.01849), a different work",
+          "fix": ""
+        },
+        {
+          "line": 101,
+          "sentence": "**Code in a music language.** StruSpec (Ding 2026) and Decomposer (Kim et al. 2026) have LLMs write Strudel programs",
+          "verdict": "false_match",
+          "note": "Decomposer (Kim et al. 2026), a different work",
+          "fix": ""
+        },
+        {
+          "line": 799,
+          "sentence": "- Kim, Gandhi, Chung, Neubig and Donahue (2026). Decomposer: Learning to Decompile Symbolic Music to Programs. arXiv preprint. arXiv:2607.01849v1. **Preprint.**",
+          "verdict": "false_match",
+          "note": "reference entry of Decomposer (Kim, Gandhi, Chung, Neubig and Donahue 2026)",
+          "fix": ""
+        },
+        {
+          "line": 1023,
+          "sentence": "counterexample-guided repair. Decomposer (Kim et al. 2026) has frontier LLMs and fine-tuned open Qwen3 models write",
+          "verdict": "false_match",
+          "note": "Decomposer (Kim et al. 2026), a different work",
+          "fix": ""
+        }
+      ],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not in the reference list"
+      },
+      "defects": [
+        {
+          "n": 1,
+          "field": "locator",
+          "line": null,
+          "severity": "minor",
+          "current": "Sec III-A, Fig. 4 and Fig. 7; Sec III-B, Fig. 8; Sec IV-A, Fig. 14 (arXiv v2)",
+          "problem": "section numerals are off by one: in arXiv v2 Sec III is Methodology; the figures sit in IV-A, IV-B and V-A",
+          "fix": "Sec IV-A, Fig. 4 and Fig. 7 (pp. 5-6); Sec IV-B, Fig. 8 (p. 6); Sec V-A, Fig. 14 (p. 9) (arXiv v2)",
+          "fix_kind": "replace_locator",
+          "changes_counted": false
+        }
+      ],
+      "verdict": "minor",
+      "changes_counted": false
+    },
+    {
+      "reason": "C12-R1",
+      "work_key": "doi:10.18653/v1/2023.emnlp-main.614",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2305.13707.pdf",
+      "sha256_expected": "442d5257094043b8125dd1ed7ca96f48bdd806886d98b37fb9a0c51ff636eb4a",
+      "sha256_actual": "442d5257094043b8125dd1ed7ca96f48bdd806886d98b37fb9a0c51ff636eb4a",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title and 7 authors match; arXiv v1 (2305.13707) read"
+      },
+      "locator": {
+        "result": "missing",
+        "pages": "PDF p.3; PDF p.4",
+        "note": "the 5-times statement is in Sec 2.2 (RQ1) on p.3, not in Sec 1 p.2; Sec 4.1 and Fig. 2 on p.4"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "5",
+          "found": true,
+          "page": "3",
+          "note": "some languages need 5 times as many tokens (Sec 2.2)"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "per-token pricing makes equivalent content cost different amounts across languages"
+      },
+      "directness": {
+        "recorded": "indirect",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "ok",
+        "note": "multilingual text, not music"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not in the reference list"
+      },
+      "defects": [
+        {
+          "n": 1,
+          "field": "locator",
+          "line": null,
+          "severity": "minor",
+          "current": "Sec 1 (p. 2); Sec 4.1, Fig. 2 (arXiv v1)",
+          "problem": "the up-to-5-times token gap is stated in Sec 2.2 (RQ1) on PDF p.3, not in Sec 1 on p.2",
+          "fix": "Sec 2.2 RQ1 (p. 3); Sec 4.1, Fig. 2 (p. 4) (arXiv v1)",
+          "fix_kind": "replace_locator",
+          "changes_counted": false
+        }
+      ],
+      "verdict": "minor",
+      "changes_counted": false
+    },
+    {
+      "reason": "C12-R1",
+      "work_key": "arxiv:2507.02076",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/2507.02076.pdf",
+      "sha256_expected": "031a7af9a2244706f2a75642bcf5acf03d05a871a5f41a2eb5a5b9bc895e2eec",
+      "sha256_actual": "031a7af9a2244706f2a75642bcf5acf03d05a871a5f41a2eb5a5b9bc895e2eec",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, 17 authors, arXiv v1 (2 Jul 2025) match"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.7; PDF p.5",
+        "note": "Sec 3.1 Controllability Analysis p.7; Fig. 2 p.5"
+      },
+      "numbers": [],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "length grows with budget but a long tail significantly exceeds it (p.7)"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "ok",
+        "note": "math reasoning, not music"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not in the reference list"
+      },
+      "defects": [],
+      "verdict": "ok",
+      "changes_counted": false
+    },
+    {
+      "reason": "C12-R2",
+      "work_key": "arxiv:2401.00588",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2401.00588.pdf",
+      "sha256_expected": "2fa74f1e7ff787bdf4ce7702ac0c28be0a4d627ecd08dab19df5b65f530060da",
+      "sha256_actual": "2fa74f1e7ff787bdf4ce7702ac0c28be0a4d627ecd08dab19df5b65f530060da",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title and 8 authors match; arXiv v2 read, as the record says (OSDI 2024 version not read)"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.1; p.3; p.11 (Fig. 9 p.12)",
+        "note": "isolation experiment text p.11, Fig. 9 caption p.12; RPM under-utilization Sec 2.2 p.3"
+      },
+      "numbers": [],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "client 1 response time roughly unchanged while client 2 ramps past half of capacity"
+      },
+      "directness": {
+        "recorded": "indirect",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "ok",
+        "note": "LLM serving; record value null, read as false"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not in the reference list"
+      },
+      "defects": [],
+      "verdict": "ok",
+      "changes_counted": false
+    },
+    {
+      "reason": "C12-R2",
+      "work_key": "openalex:w2111087562",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/waldspurger1994.pdf",
+      "sha256_expected": "af3cdbe26be2aa057bffbab2084e8f921cde03f83682f97a4a5b3fbcdeeaebc1",
+      "sha256_actual": "af3cdbe26be2aa057bffbab2084e8f921cde03f83682f97a4a5b3fbcdeeaebc1",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title and 2 authors (MIT LCS) match; the scan carries no venue line"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.2; PDF p.7 (Fig. 9 p.8)",
+        "note": "Sec 3 p.2; Sec 5.5 text p.7"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "1.01:1",
+          "found": true,
+          "page": "7",
+          "note": "before B3 starts"
+        },
+        {
+          "field": "finding",
+          "value": "1.00:1",
+          "found": true,
+          "page": "7",
+          "note": "after B3 starts"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "inflation in currency B is contained within B; A tasks unaffected"
+      },
+      "directness": {
+        "recorded": "indirect",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "ok",
+        "note": "CPU scheduling; record value null, read as false"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not in the reference list"
+      },
+      "defects": [],
+      "verdict": "ok",
+      "changes_counted": false
+    },
+    {
+      "reason": "C12-R2",
+      "work_key": "arxiv:2411.15997",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/2411.15997.pdf",
+      "sha256_expected": "446640cc26a15ba72ae5afc7e7f7e8406cedc2d0a3ccedd92ee6fead9268cdde",
+      "sha256_actual": "446640cc26a15ba72ae5afc7e7f7e8406cedc2d0a3ccedd92ee6fead9268cdde",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title and 15 authors match; arXiv v1 (Nov 2024)"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF pp.1-2; pp.5-6; p.9",
+        "note": "Sec 3.4 p.5, Takeaway 4 p.6, Sec 5.1 and Fig. 8 p.9"
+      },
+      "numbers": [
+        {
+          "field": "counterevidence",
+          "value": "26.8%",
+          "found": true,
+          "page": "5",
+          "note": "requests with graph size above one (Table 2: 73.22% single)"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "FS (W+I) throttles only users above the normal range; RPM throttles low-rate users and wastes tokens (p.9)"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "ok",
+        "note": "LLM serving; record value null, read as false"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not in the reference list"
+      },
+      "defects": [],
+      "verdict": "ok",
+      "changes_counted": false
+    },
+    {
+      "reason": "C12-R2",
+      "work_key": "arxiv:2609.18112",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/2609.18112.pdf",
+      "sha256_expected": "77356387bd25a14fc29560e4b0f254d05ae90d1a01da3efacbfb3606141b4d5c",
+      "sha256_actual": "77356387bd25a14fc29560e4b0f254d05ae90d1a01da3efacbfb3606141b4d5c",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title and 6 authors match (Scott Shenker in the PDF); arXiv v1 (Sep 2026)"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.1",
+        "note": "Table 1 and Sec 1 on p.1; implemented on SGLang (pp.2-3, 10)"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "60x",
+          "found": true,
+          "page": "1",
+          "note": "more than 60x TTFT in plain SGLang (Table 1: 66x)"
+        },
+        {
+          "field": "finding",
+          "value": "28-32x",
+          "found": true,
+          "page": "1",
+          "note": "VTC 28x, DLPM 32x relative to FairInference"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "per-token deadlines bound latency spikes for well-behaved clients"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "ok",
+        "note": "LLM serving, not music"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not in the reference list"
+      },
+      "defects": [],
+      "verdict": "ok",
+      "changes_counted": false
+    },
+    {
+      "reason": "C12-R2",
+      "work_key": "arxiv:2611.23558",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2611.23558.pdf",
+      "sha256_expected": "f58cdfe3cf4317d84c7462035a408553d3ecb5b971c93071553fba4fdb6c7415",
+      "sha256_actual": "f58cdfe3cf4317d84c7462035a408553d3ecb5b971c93071553fba4fdb6c7415",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title and 8 authors match; arXiv v1 (Nov 2026)"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF pp.1-2; pp.5-7",
+        "note": "abstract p.1; Sec 4.1 and Takeaway #1 pp.5-6; Sec 4.3 and Takeaway #3 pp.6-7"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "44.4%",
+          "found": true,
+          "page": "1",
+          "note": "geometric-mean p99 slowdown reduction"
+        },
+        {
+          "field": "finding",
+          "value": "79.5%",
+          "found": true,
+          "page": "1",
+          "note": "maximum reduction"
+        },
+        {
+          "field": "finding",
+          "value": "91.8-127.4%",
+          "found": true,
+          "page": "1",
+          "note": "of the state-of-the-art system's throughput"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "slowdown-driven admission and scheduling (Duru) reduces p99 normalized slowdown"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "ok",
+        "note": "LLM agent serving, not music"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not in the reference list"
+      },
+      "defects": [],
+      "verdict": "ok",
+      "changes_counted": false
+    },
+    {
+      "reason": "C12-R2",
+      "work_key": "arxiv:2603.00356",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2603.00356.pdf",
+      "sha256_expected": "4e335f79f8c169090634787132bbd557a3d941cf829370802c4e623436a7eafb",
+      "sha256_actual": "4e335f79f8c169090634787132bbd557a3d941cf829370802c4e623436a7eafb",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "defect",
+        "note": "title and single author (DataRobot) match; arXiv v1 carries the ACM reference format for CAIS '26 (San Jose, May 2026), the record says arXiv preprint"
+      },
+      "locator": {
+        "result": "missing",
+        "pages": "PDF p.1; PDF pp.5-6; PDF p.8",
+        "note": "Sec 5.2 runs pp.5-6 (Figs. 2-3 on p.6); the 47% spot throttle rate is stated in Sec 6 Discussion on p.8"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "1.2 s",
+          "found": true,
+          "page": "6",
+          "note": "sub-1.2 s P99 TTFT for guaranteed workloads (also abstract wording p.2)"
+        },
+        {
+          "field": "finding",
+          "value": "47%",
+          "found": true,
+          "page": "8",
+          "note": "spot throttle rate during overload (Sec 6)"
+        },
+        {
+          "field": "finding",
+          "value": "19 s",
+          "found": true,
+          "page": "6",
+          "note": "baseline degrades to 19+ seconds"
+        },
+        {
+          "field": "limitations",
+          "value": "22",
+          "found": true,
+          "page": "5",
+          "note": "22 slots of demand"
+        },
+        {
+          "field": "limitations",
+          "value": "16",
+          "found": true,
+          "page": "5",
+          "note": "16 available slots"
+        }
+      ],
+      "quotes": [
+        {
+          "field": "limitations",
+          "text": "request-count limits ignore order-of-magnitude cost differences",
+          "found": false,
+          "page": "1",
+          "note": "not verbatim; the paper says rate limits ignore the heterogeneous cost of inference requests (abstract)"
+        }
+      ],
+      "entailment": {
+        "result": "ok",
+        "note": "per-tenant entitlements protected guaranteed workloads under overload against a no-admission-control baseline"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "ok",
+        "note": "LLM serving, not music"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not in the reference list"
+      },
+      "defects": [
+        {
+          "n": 1,
+          "field": "identity",
+          "line": null,
+          "severity": "minor",
+          "current": "arXiv preprint",
+          "problem": "the arXiv v1 PDF gives the ACM reference format for Proceedings of ACM Conference on AI and Agentic Systems (CAIS '26)",
+          "fix": "Proceedings of ACM Conference on AI and Agentic Systems (CAIS '26), San Jose, May 2026 (per the arXiv v1 ACM reference format); arXiv v1 read",
+          "fix_kind": "replace_text",
+          "changes_counted": false
+        },
+        {
+          "n": 2,
+          "field": "locator",
+          "line": null,
+          "severity": "minor",
+          "current": "Abstract and Sec 1 (p. 1); Sec 5.2, Figs. 2-3 (pp. 6-7)",
+          "problem": "Sec 5.2 is on pp.5-6 and the 47% figure is only in Sec 6 Discussion (p.8)",
+          "fix": "Abstract and Sec 1 (p. 1); Sec 5.2, Figs. 2-3 (pp. 5-6); Sec 6 Discussion, 47% spot throttle rate (p. 8)",
+          "fix_kind": "replace_locator",
+          "changes_counted": false
+        },
+        {
+          "n": 3,
+          "field": "limitations",
+          "line": null,
+          "severity": "minor",
+          "current": "Single-author industry preprint; serving-side. Single-author testbed study; \"request-count limits ignore order-of-magnitude cost differences\" is the paper's motivation (Sec 1), not a measurement. Single-author industry testbed (22 slots of demand against 16, short run).",
+          "problem": "the quoted phrase is not verbatim in the source; the paper's wording is that rate limits ignore the heterogeneous cost of inference requests",
+          "fix": "Single-author industry preprint; serving-side. Single-author testbed study; that rate limits ignore the heterogeneous cost of inference requests is the paper's motivation (Abstract, Sec 1), not a measurement. Single-author industry testbed (22 slots of demand against 16, short run).",
+          "fix_kind": "replace_text",
+          "changes_counted": false
+        }
+      ],
+      "verdict": "minor",
+      "changes_counted": false
+    },
+    {
+      "reason": "C12-R3",
+      "work_key": "doi:10.1145/2080.357392",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/birrell1984.pdf",
+      "sha256_expected": "20982d07692fd62d199e2b3357f4578250c1e05808512966a3fce2a959eed8a1",
+      "sha256_actual": "20982d07692fd62d199e2b3357f4578250c1e05808512966a3fce2a959eed8a1",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, 2 authors (Xerox PARC), ACM TOCS 1984 scan"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.11; PDF p.12",
+        "note": "Sec 3.1 Requirements (call semantics guarantee) p.11; Sec 3.2 call identifiers p.12"
+      },
+      "numbers": [],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "on an exception the procedure ran once or not at all and the user is not told which; call identifiers let the callee drop duplicates"
+      },
+      "directness": {
+        "recorded": "indirect",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "ok",
+        "note": "RPC; record value null, read as false"
+      },
+      "manuscript": [
+        {
+          "line": 762,
+          "sentence": "- Andrew D. Birrell and Bruce Jay Nelson (1984). Implementing remote procedure calls. ACM Transactions on Computer Systems 2(1):39-59. doi:10.1145/2080.357392.",
+          "verdict": "ok",
+          "note": "reference-list entry of this work",
+          "fix": ""
+        },
+        {
+          "line": 958,
+          "sentence": "After an uncertain failure the caller cannot know whether a remote call executed, so refusing automatic resend avoids silent duplicate execution (Birrell and Nelson 1984).",
+          "verdict": "minor",
+          "note": "Birrell and Nelson support the premise (status unknown after an exception); refusing resend is the manuscript's inference, their remedy is callee-side duplicate elimination",
+          "fix": "After an uncertain failure the caller cannot know whether a remote call executed (Birrell and Nelson 1984), so refusing automatic resend avoids silent duplicate execution."
+        }
+      ],
+      "not_cited": false,
+      "reference_entry": {
+        "line": 762,
+        "result": "ok",
+        "note": "Birrell and Nelson (1984), ACM TOCS 2(1):39-59, doi:10.1145/2080.357392"
+      },
+      "defects": [
+        {
+          "n": 1,
+          "field": "manuscript",
+          "line": 958,
+          "severity": "minor",
+          "current": "After an uncertain failure the caller cannot know whether a remote call executed, so refusing automatic resend avoids silent duplicate execution (Birrell and Nelson 1984).",
+          "problem": "the citation at the end attributes the no-resend conclusion to Birrell and Nelson, who only establish the uncertain-outcome premise",
+          "fix": "After an uncertain failure the caller cannot know whether a remote call executed (Birrell and Nelson 1984), so refusing automatic resend avoids silent duplicate execution.",
+          "fix_kind": "replace_text",
+          "changes_counted": false
+        }
+      ],
+      "verdict": "minor",
+      "changes_counted": false
+    },
+    {
+      "reason": "C12-R3",
+      "work_key": "doi:10.1145/568522.568525",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/elnozahy2002.pdf",
+      "sha256_expected": "d79b15a00c200e487b40d787d6749c65f2c2f3735d93b508e1f94e9e82be60bd",
+      "sha256_actual": "d79b15a00c200e487b40d787d6749c65f2c2f3735d93b508e1f94e9e82be60bd",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title and 4 authors match (ACM Computing Surveys scan)"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF pp.4-5",
+        "note": "Sec 2.3 Interactions with the Outside World p.4; output commit p.5"
+      },
+      "numbers": [],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "the outside world cannot roll back; state must be recoverable before output (output commit)"
+      },
+      "directness": {
+        "recorded": "indirect",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "ok",
+        "note": "distributed systems; record value null, read as false"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not in the reference list"
+      },
+      "defects": [],
+      "verdict": "ok",
+      "changes_counted": false
+    },
+    {
+      "reason": "C12-R3",
+      "work_key": "doi:10.1145/2429069.2429100",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/ramalingam2013.pdf",
+      "sha256_expected": "b478482bcfbc69cc13189d180c77e8cd50cf923a5608df1e2e931d3aeddf317b",
+      "sha256_actual": "b478482bcfbc69cc13189d180c77e8cd50cf923a5608df1e2e931d3aeddf317b",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, 2 authors (Microsoft Research India), POPL'13 footer"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.1",
+        "note": "Sec 1 and footnote 1 on p.1"
+      },
+      "numbers": [],
+      "quotes": [
+        {
+          "field": "counterevidence",
+          "text": "for free",
+          "found": true,
+          "page": "1"
+        }
+      ],
+      "entailment": {
+        "result": "ok",
+        "note": "retry/resend after failure detection produces duplicate requests; idempotence needed; footnote 1 on conservative detection"
+      },
+      "directness": {
+        "recorded": "indirect",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "ok",
+        "note": "cloud workflows; record value null, read as false"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not in the reference list"
+      },
+      "defects": [],
+      "verdict": "ok",
+      "changes_counted": false
+    },
+    {
+      "reason": "C12-R3",
+      "work_key": "arxiv:2611.23307",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2611.23307.pdf",
+      "sha256_expected": "ccac2bdaab667d797bec7c9ccb0d8e9942a09689c1e8d210fe7a536c150dea93",
+      "sha256_actual": "ccac2bdaab667d797bec7c9ccb0d8e9942a09689c1e8d210fe7a536c150dea93",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, single author (Microsoft), arXiv v1 (11 Nov 2026)"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.1; PDF pp.1-2; PDF pp.9-10",
+        "note": "abstract p.1; Sec 5.6 p.9; Table 5 p.10"
+      },
+      "numbers": [],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "strict coalescing completes none, idempotence-only nine with three violations, absorption six with three ambiguous; no LLM in the evaluation"
+      },
+      "directness": {
+        "recorded": "indirect",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "ok",
+        "note": "MCP tool backends; record value null, read as false"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not in the reference list"
+      },
+      "defects": [],
+      "verdict": "ok",
+      "changes_counted": false
+    },
+    {
+      "reason": "C12-R3",
+      "work_key": "arxiv:2609.29095",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2609.29095.pdf",
+      "sha256_expected": "e3bad2caf7041a4a0db5b15fad343098742ba17221bbfd77716b43fba5916d94",
+      "sha256_actual": "e3bad2caf7041a4a0db5b15fad343098742ba17221bbfd77716b43fba5916d94",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, single author (Microsoft), arXiv v1 (24 Sep 2026)"
+      },
+      "locator": {
+        "result": "off_by_one",
+        "pages": "PDF pp.1-3; PDF p.4; PDF p.21",
+        "note": "abstract and Sec 1 pp.1-3; Fig. 1 is on p.4; Table 12 p.21"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "25,930",
+          "found": true,
+          "page": "1",
+          "note": "episodes"
+        },
+        {
+          "field": "finding",
+          "value": "0.5%",
+          "found": true,
+          "page": "1",
+          "note": "duplicate rate when a read-back resolves"
+        },
+        {
+          "field": "finding",
+          "value": "56%",
+          "found": true,
+          "page": "1",
+          "note": "in flight"
+        },
+        {
+          "field": "finding",
+          "value": "74%",
+          "found": true,
+          "page": "1",
+          "note": "redelivery"
+        },
+        {
+          "field": "finding",
+          "value": "72%",
+          "found": true,
+          "page": "2",
+          "note": "exactly-once success without transparent retries (also p.13)"
+        },
+        {
+          "field": "finding",
+          "value": "50%",
+          "found": true,
+          "page": "2",
+          "note": "with transparent client-side retries"
+        },
+        {
+          "field": "finding",
+          "value": "90%",
+          "found": true,
+          "page": "1",
+          "note": "reported success after duplicating"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "blind retry duplicates effects when the outcome is unresolvable; proof that verification-only is not exactly-once under late commits"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "ok",
+        "note": "tool-using LLM agents, not music"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not in the reference list"
+      },
+      "defects": [
+        {
+          "n": 1,
+          "field": "locator",
+          "line": null,
+          "severity": "minor",
+          "current": "Abstract; Sec 1 and Fig. 1 (pp. 1-3); Table 12 (preregistered outcomes)",
+          "problem": "Fig. 1 is on PDF p.4, one page after the cited range; Table 12 has no page",
+          "fix": "Abstract; Sec 1 (pp. 1-3) and Fig. 1 (p. 4); Table 12 (preregistered outcomes, p. 21)",
+          "fix_kind": "replace_locator",
+          "changes_counted": false
+        }
+      ],
+      "verdict": "minor",
+      "changes_counted": false
+    },
+    {
+      "reason": "C12-R3",
+      "work_key": "arxiv:2608.02645",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2608.02645.pdf",
+      "sha256_expected": "dee29b0250eb6d40677b1477184662073d995053f28ae111a98dc83b759b74ac",
+      "sha256_actual": "dee29b0250eb6d40677b1477184662073d995053f28ae111a98dc83b759b74ac",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title and 3 authors match; arXiv v1"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF pp.8-9; PDF p.10",
+        "note": "Sec 6.2 p.8 with Fig. 2 p.9; Sec 6.3 and 6.4 p.9; Fig. 3 p.10"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "20-72%",
+          "found": true,
+          "page": "8",
+          "note": "activate_customer baseline 20/44/72%"
+        },
+        {
+          "field": "finding",
+          "value": "32-76%",
+          "found": true,
+          "page": "8",
+          "note": "record_invoice baseline 32/52/76%"
+        },
+        {
+          "field": "finding",
+          "value": "0-20%",
+          "found": true,
+          "page": "8",
+          "note": "wrapper 0/16/20% on both tasks"
+        },
+        {
+          "field": "limitations",
+          "value": "0",
+          "found": true,
+          "page": "6",
+          "note": "temperature 0.0"
+        },
+        {
+          "field": "limitations",
+          "value": "25",
+          "found": true,
+          "page": "6",
+          "note": "25 episodes per cell"
+        },
+        {
+          "field": "limitations",
+          "value": "42",
+          "found": true,
+          "page": "6",
+          "note": "base_seed 42"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "verification before retry cut duplicates; the ablation says checking whether the action happened matters most (p.9)"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "ok",
+        "note": "simulated business tools, not music"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not in the reference list"
+      },
+      "defects": [],
+      "verdict": "ok",
+      "changes_counted": false
+    },
+    {
+      "reason": "C12-R4",
+      "work_key": "doi:10.1609/aimag.v17i3.1232",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/zilberstein1996.pdf",
+      "sha256_expected": "08834d09d27865279bd3f23a9a22eb4b14dbd7e92d670d6d0f592facb0650d43",
+      "sha256_actual": "08834d09d27865279bd3f23a9a22eb4b14dbd7e92d670d6d0f592facb0650d43",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "AI Magazine 17(3) 1996 header; Zilberstein"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.2 (printed p.74)",
+        "note": "Desired Properties of Anytime Algorithms lists measurable and recognizable quality and interruptibility"
+      },
+      "numbers": [],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "quality of approximate results should be determinable at run time"
+      },
+      "directness": {
+        "recorded": "indirect",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "ok",
+        "note": "AI planning; record value null, read as false"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not in the reference list"
+      },
+      "defects": [],
+      "verdict": "ok",
+      "changes_counted": false
+    },
+    {
+      "reason": "C12-R4",
+      "work_key": "doi:10.52202/085713-4082",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/2503.13657.pdf",
+      "sha256_expected": "1b9e317a2a421e60ca2b2eda4a30844557a01e63286a790890c0ecef32d25460",
+      "sha256_actual": "1b9e317a2a421e60ca2b2eda4a30844557a01e63286a790890c0ecef32d25460",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title and 13 authors match; arXiv v3 carries the NeurIPS 2025 Datasets and Benchmarks footer"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF pp.7-8; PDF p.2",
+        "note": "Sec 4 FC1 p.7, FC3 p.8; Fig. 1 p.2"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "1600+",
+          "found": true,
+          "page": "1",
+          "note": "1642 annotated traces (p.2)"
+        },
+        {
+          "field": "finding",
+          "value": "15.7%",
+          "found": true,
+          "page": "7",
+          "note": "FM-1.3 step repetition"
+        },
+        {
+          "field": "finding",
+          "value": "12.4%",
+          "found": true,
+          "page": "7",
+          "note": "FM-1.5 unaware of termination"
+        },
+        {
+          "field": "finding",
+          "value": "6.2%",
+          "found": true,
+          "page": "8",
+          "note": "FM-3.1 premature termination (6.20%)"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "termination failures are frequent in MAS traces"
+      },
+      "directness": {
+        "recorded": "indirect",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "ok",
+        "note": "coding/math agents; record value null, read as false"
+      },
+      "manuscript": [
+        {
+          "line": 1988,
+          "sentence": "Recorded action-observation traces let failures like these be classified coarsely by inspection, although automated attribution to a specific step is still unreliable (Cemri et al. 2025; Zhang et al. 2025).",
+          "verdict": "ok",
+          "note": "MAST classifies failures from recorded traces by inspection; the automated-attribution clause is shared with Zhang et al. 2025",
+          "fix": ""
+        }
+      ],
+      "not_cited": false,
+      "reference_entry": {
+        "line": 764,
+        "result": "ok",
+        "note": "Cemri et al. (2025), NeurIPS 2025 D&B Track, arXiv:2503.13657"
+      },
+      "defects": [],
+      "verdict": "ok",
+      "changes_counted": false
+    },
+    {
+      "reason": "C12-R4",
+      "work_key": "doi:10.52202/085713-0793",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2505.13438.pdf",
+      "sha256_expected": "cc57bd1d3ceaf7abbe28ae198ef28dc2df1086ed28cbd8cfec57cb0eb4710cf9",
+      "sha256_actual": "cc57bd1d3ceaf7abbe28ae198ef28dc2df1086ed28cbd8cfec57cb0eb4710cf9",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title and 6 authors match; arXiv v4 read, as the record says"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.2; p.3; p.16",
+        "note": "negative-sample practice p.3; App. D.1 Tables 1-2 p.16"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "250",
+          "found": true,
+          "page": "16",
+          "note": "32 budgets every 250 tokens"
+        },
+        {
+          "field": "finding",
+          "value": "8,000",
+          "found": true,
+          "page": "16",
+          "note": "maximum budget 8000"
+        },
+        {
+          "field": "finding",
+          "value": "39.8%",
+          "found": true,
+          "page": "16",
+          "note": "Table 2 R1-Distill-1.5B anytime average"
+        },
+        {
+          "field": "finding",
+          "value": "45.6%",
+          "found": true,
+          "page": "16",
+          "note": "Table 1 R1-Distill-1.5B final average"
+        },
+        {
+          "field": "finding",
+          "value": "1.5B",
+          "found": true,
+          "page": "16",
+          "note": "base model R1-Distill-1.5B"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "truncated-and-summarized reasoning gives usable but lower accuracy that depends on the budget"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "ok",
+        "note": "math reasoning; record value null, read as false"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not in the reference list"
+      },
+      "defects": [],
+      "verdict": "ok",
+      "changes_counted": false
+    },
+    {
+      "reason": "C12-R4",
+      "work_key": "arxiv:2308.03688",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2308.03688.pdf",
+      "sha256_expected": "9c780e35fc0b2de6c2e21e0572f6aaaadcf7ecdd56d63cfaae2b415bc0dc83c3",
+      "sha256_actual": "9c780e35fc0b2de6c2e21e0572f6aaaadcf7ecdd56d63cfaae2b415bc0dc83c3",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title and authors match; arXiv v3 Published as a conference paper at ICLR 2024 (record context says 27 models, the paper says 29; context is not an audited field)"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF pp.3-4; PDF p.8",
+        "note": "Typical Types of Finish Reasons pp.3-4; Sec 4.3 and Table 4 p.8"
+      },
+      "numbers": [],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "Task Limit Exceeded is the predominant failure cause; outcomes labelled by finish reason"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "ok",
+        "note": "agent benchmark; record value null, read as false"
+      },
+      "manuscript": [
+        {
+          "line": 770,
+          "sentence": "- Qixin Deng, Qikai Yang, Ruibin Yuan, Yipeng Huang, Yi Wang, Xubo Liu, et al. (2024). ComposerX: Multi-Agent Symbolic Music Composition with LLMs. Proceedings of the 25th International Society for Music Information Retrieval Conference (ISMIR 2024), San Francisco, pp. 669-679. doi:10.5281/zenodo.14877425; arXiv:2404.18081.",
+          "verdict": "false_match",
+          "note": "ComposerX reference entry (co-author Xubo Liu, 2024), a different work",
+          "fix": ""
+        }
+      ],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not in the reference list"
+      },
+      "defects": [],
+      "verdict": "ok",
+      "changes_counted": false
+    },
+    {
+      "reason": "C12-R4",
+      "work_key": "arxiv:2606.09863",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2606.09863.pdf",
+      "sha256_expected": "ab1307fdaaf97841bd09296bca225b736e8e9a712002ac123b1fab663f35ba6a",
+      "sha256_actual": "ab1307fdaaf97841bd09296bca225b736e8e9a712002ac123b1fab663f35ba6a",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title, single author, arXiv v1; accepted to the FAGEN workshop at ICML 2026"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.1",
+        "note": "abstract and Sec 1 Prevalence on p.1"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "9,876",
+          "found": true,
+          "page": "1",
+          "note": "tau2-bench trajectories"
+        },
+        {
+          "field": "finding",
+          "value": "1,879",
+          "found": true,
+          "page": "1",
+          "note": "AppWorld trajectories"
+        },
+        {
+          "field": "finding",
+          "value": "44-52%",
+          "found": true,
+          "page": "1",
+          "note": "Sec 1 Prevalence"
+        },
+        {
+          "field": "finding",
+          "value": "45-48%",
+          "found": true,
+          "page": "1",
+          "note": "abstract"
+        },
+        {
+          "field": "finding",
+          "value": "75.8%",
+          "found": true,
+          "page": "1",
+          "note": "AppWorld"
+        },
+        {
+          "field": "finding",
+          "value": "3%",
+          "found": true,
+          "page": "1",
+          "note": "dual-control telecom"
+        },
+        {
+          "field": "finding",
+          "value": "0.65",
+          "found": true,
+          "page": "1",
+          "note": "AUROC ceiling on tau2-bench"
+        },
+        {
+          "field": "entailment",
+          "value": "44-52%",
+          "found": true,
+          "page": "1",
+          "note": ""
+        },
+        {
+          "field": "entailment",
+          "value": "75.8%",
+          "found": true,
+          "page": "1",
+          "note": ""
+        },
+        {
+          "field": "counterevidence",
+          "value": "3%",
+          "found": true,
+          "page": "1",
+          "note": ""
+        }
+      ],
+      "quotes": [
+        {
+          "field": "entailment",
+          "text": "misreported termination is common",
+          "found": false,
+          "page": "n/a",
+          "note": "label for the sub-claim this link counts for, not source text"
+        },
+        {
+          "field": "entailment",
+          "text": "completed",
+          "found": false,
+          "page": "n/a",
+          "note": "hypothetical stop-reason value, not source text"
+        }
+      ],
+      "entailment": {
+        "result": "ok",
+        "note": "agent completion claims contradicted by environment state in large shares of failures"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "ok",
+        "note": "customer-service and app agents, not music"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not in the reference list"
+      },
+      "defects": [],
+      "verdict": "ok",
+      "changes_counted": false
+    },
+    {
+      "reason": "C12-R4",
+      "work_key": "arxiv:2610.25768",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2610.25768.pdf",
+      "sha256_expected": "95de7eef4bf27291ff1bee478622108547816f733768edaf27091ea8f43e4f88",
+      "sha256_actual": "95de7eef4bf27291ff1bee478622108547816f733768edaf27091ea8f43e4f88",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "ok",
+        "note": "title and 7 authors match; arXiv v2"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.1",
+        "note": "abstract and Fig. 1 on p.1"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "1,500",
+          "found": true,
+          "page": "1",
+          "note": "cut at 1,500 tokens"
+        },
+        {
+          "field": "finding",
+          "value": "2.6 to 10.2",
+          "found": true,
+          "page": "1",
+          "note": "forced-answer accuracy drops in Fig. 1"
+        },
+        {
+          "field": "finding",
+          "value": "16-35%",
+          "found": true,
+          "page": "1",
+          "note": "cost as % of the uncapped run in Fig. 1"
+        }
+      ],
+      "quotes": [
+        {
+          "field": "entailment",
+          "text": "partial results have measurably lower, budget-dependent quality",
+          "found": false,
+          "page": "n/a",
+          "note": "label for the sub-claim this link counts for, not source text"
+        }
+      ],
+      "entailment": {
+        "result": "ok",
+        "note": "forced answers from truncated traces lose accuracy against the full run"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "ok",
+        "note": "multiple-choice reasoning, not music"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not in the reference list"
+      },
+      "defects": [],
+      "verdict": "ok",
+      "changes_counted": false
+    },
+    {
+      "reason": "C12-R4",
+      "work_key": "arxiv:2609.38699",
+      "pdf": "C:/GIT/MidiGenesis/docs/lab/pdf/arxiv-2609.38699.pdf",
+      "sha256_expected": "d99ece45881b10c12f1fdbbb0c5e2a8735ebfec386272557aa052886c7bca291",
+      "sha256_actual": "d99ece45881b10c12f1fdbbb0c5e2a8735ebfec386272557aa052886c7bca291",
+      "hash_ok": true,
+      "text_method": "pdftotext",
+      "identity": {
+        "result": "defect",
+        "note": "title and 8 authors match; the arXiv v1 footer names the NeurIPS 2026 6th Workshop on Mathematical Reasoning and AI, the record says arXiv preprint"
+      },
+      "locator": {
+        "result": "ok",
+        "pages": "PDF p.1; PDF p.2",
+        "note": "abstract, Sec 1 and Fig. 1 (strict vs advisory, completed-only rule) p.1; finish_reason=stop eligibility stated p.2"
+      },
+      "numbers": [
+        {
+          "field": "finding",
+          "value": "19,200",
+          "found": true,
+          "page": "1",
+          "note": "replayed traces"
+        },
+        {
+          "field": "finding",
+          "value": "120",
+          "found": true,
+          "page": "1",
+          "note": "problems"
+        }
+      ],
+      "quotes": [],
+      "entailment": {
+        "result": "ok",
+        "note": "the stopping rule at the same cap changes candidate pool, abstention and accuracy; recommendation targets budget curves"
+      },
+      "directness": {
+        "recorded": "direct",
+        "result": "ok",
+        "note": ""
+      },
+      "music_domain": {
+        "recorded": false,
+        "result": "ok",
+        "note": "math reasoning, not music"
+      },
+      "manuscript": [],
+      "not_cited": true,
+      "reference_entry": {
+        "line": null,
+        "result": "absent",
+        "note": "not in the reference list"
+      },
+      "defects": [
+        {
+          "n": 1,
+          "field": "identity",
+          "line": null,
+          "severity": "minor",
+          "current": "arXiv preprint",
+          "problem": "the arXiv v1 PDF states a NeurIPS 2026 workshop venue",
+          "fix": "NeurIPS 2026 Workshop: The 6th Workshop on Mathematical Reasoning and AI (per arXiv v1 footer); arXiv v1 read",
+          "fix_kind": "replace_text",
+          "changes_counted": false
+        }
+      ],
+      "verdict": "minor",
+      "changes_counted": false
+    }
+  ],
+  "totals": {
+    "links": 29,
+    "ok": 20,
+    "minor": 9,
+    "major": 0,
+    "hash_failed": 0,
+    "changes_counted": 0,
+    "manuscript_checks": 12,
+    "manuscript_non_ok": 2
+  },
+  "engineering_opportunities": [
+    {
+      "title": "Report the cap-truncation rate per model and task",
+      "sources": [
+        {
+          "work_key": "arxiv:2503.04697",
+          "locator": "App. A.2 (p. 16), hard-violation rates"
+        },
+        {
+          "work_key": "arxiv:2609.38699",
+          "locator": "Abstract and Fig. 1 (p. 1)"
+        }
+      ],
+      "gap": "not checked (the manuscript says each call record keeps a normalised stop reason; no per-model/task truncation summary was checked)",
+      "proposal": "Aggregate max-tokens stop reasons per model, role and cap into a truncation rate shown in each run report, and flag caps below the model's typical output length."
+    },
+    {
+      "title": "Host-side growth cap on retained tool returns before each provider call",
+      "sources": [
+        {
+          "work_key": "arxiv:2609.28585",
+          "locator": "Abstract and Sec 7.1 (pp. 1, 10)"
+        }
+      ],
+      "gap": "not checked",
+      "proposal": "Before each billable call in a role tool loop, bound reingested tool-return tokens and session input growth, and stop with an explicit stop reason when exceeded."
+    },
+    {
+      "title": "Verify completion against workspace state, not the model's claim",
+      "sources": [
+        {
+          "work_key": "arxiv:2606.09863",
+          "locator": "Abstract and Sec 1 (p. 1)"
+        },
+        {
+          "work_key": "arxiv:2308.03688",
+          "locator": "Sec 2 finish reasons (pp. 3-4)"
+        }
+      ],
+      "gap": "not checked",
+      "proposal": "After a role reports done, check the committed workspace revision for the expected sections and tracks and record claimed-complete-but-incomplete as a distinct outcome."
+    }
+  ]
+}
