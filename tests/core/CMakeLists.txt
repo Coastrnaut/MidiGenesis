@@ -359,3 +359,12 @@ foreach(_r6 IN ITEMS cancel_is_per_request role_late_answer_kept)
     add_test(NAME core.r6_${_r6} COMMAND mg_core_tests r6_${_r6}_check)
     set_tests_properties(core.r6_${_r6} PROPERTIES PASS_REGULAR_EXPRESSION "r6_${_r6}_check: OK" TIMEOUT 120)
 endforeach()
+
+# MG-834 (R6-258, RP-178 F5-08): each composer-session proposal names its author (provider only when the proposal's
+# content came from the provider's answer; offline engine; person) and the approval records it. Scripted mock provider,
+# in-memory workspace, Qt-free, every preset, no network, 0 USD.
+mg_test_program(mg_core_tests r6_approval_provenance_check r6/drafts_provenance/approval_provenance_check.cpp)
+target_link_libraries(r6_approval_provenance_check PRIVATE mg_core)
+mg_apply_flags(r6_approval_provenance_check)
+add_test(NAME core.r6_approval_provenance COMMAND mg_core_tests r6_approval_provenance_check)
+set_tests_properties(core.r6_approval_provenance PROPERTIES PASS_REGULAR_EXPRESSION "r6_approval_provenance_check: OK" TIMEOUT 300)
