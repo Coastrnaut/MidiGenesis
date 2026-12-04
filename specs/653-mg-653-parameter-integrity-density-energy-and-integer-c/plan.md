@@ -78,7 +78,7 @@ preview with that param removed and compares fingerprints; equal -> `cli.param_n
 ### D4 Tests
 
 - `tests/core_standalone/r6_energy_response_check.cpp`: for each drum engine: grid sweep 0.0..1.0 (step 0.1),
-  adjacent fingerprints differ (60 pairs), 0.1 vs 0.4 differ, mean velocity non-decreasing and v(1) > v(0), default
+  adjacent fingerprints differ (60 pairs), 0.1 vs 0.4 differ, total velocity non-decreasing, total and mean higher at 1.0 than at 0.0, default
   fingerprint equals the pinned pre-feature value (pins recorded from the build before the change), version == 2,
   description mentions the velocity response, `velocity` 0.5 vs 1.5 same onsets/keys and higher mean, `velocity` 1.0
   equals absent, `velocity` 3.0 refused `registry.param_range`, `velocity` is opt-in.

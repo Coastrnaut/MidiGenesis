@@ -678,14 +678,15 @@ int cmdPreview(const Args& a) {
     if (!p) return fail(p.error().code == "pipeline.stage_failed" ? 6 : 5, "[" + p.error().code + "] " + p.error().message);
     const auto info = infoR.value();
     // MG-653: a value other than the default whose output equals the default output is reported (never an error).
+    // A value whose effective value is the default itself (as given or after rounding) keeps its action.
     for (auto& e : params) {
-        if (e.action == "default") continue;
+        double def = 0.0;
+        for (const auto& s : info.params) if (s.name == e.name) def = s.def;
+        if (e.action == "default" || e.effective == def) continue;
         gen::PreviewRequest d = r;
         d.params.erase(e.name);
         auto q = gen::previewStrategy(d, fx);
         if (q && q.value().fingerprint == p.value().fingerprint) {
-            double def = 0.0;
-            for (const auto& s : info.params) if (s.name == e.name) def = s.def;
             e.action = "no_effect";
             e.code = "cli.param_no_effect";
             cli::warn(e.code, "parameter '" + e.name + "' = " + e.requestedText + " has no effect on this output (same as default " + cli::numberText(def) + ")");
