@@ -42,11 +42,11 @@
 
 ## Phase 6: Polish and evidence
 
-- [ ] T015 Build Release (belownormal, -j 8); test-count check `ctest --preset windows-msvc-release -N -R "^(gui\.r6_composer_respects_session_limits|gui\.r6_cost_panel_shows_spend|core\.r6_role_request_journalled)"` = 3; run the named tests
-- [ ] T016 Core-release build and tests: skipped in the slot (B6, gate covers); report so
-- [ ] T017 Merge main (commit at once), rebuild, full Release ctest (-j 8, belownormal); rerun load timeouts alone
-- [ ] T018 Write .autonomy/evidence/MG-833/spend-safety.md (commands, exit codes, log sha256, revision, red-before logs)
-- [ ] T019 Checklist count 0 (`grep -c "\- \[ \]" checklists/*.md`), final P9 report
+- [X] T015 Build Release (belownormal, -j 8); test-count check `ctest --preset windows-msvc-release -N -R "^(gui\.r6_composer_respects_session_limits|gui\.r6_cost_panel_shows_spend|core\.r6_role_request_journalled)"` = 3; run the named tests
+- [X] T016 Core-release build and tests: skipped in the slot (B6, gate covers); report so
+- [X] T017 Merge main (commit at once), rebuild, full Release ctest (-j 8, belownormal); rerun load timeouts alone
+- [X] T018 Write .autonomy/evidence/MG-833/spend-safety.md (commands, exit codes, log sha256, revision, red-before logs)
+- [X] T019 Checklist count 0 (`grep -c "\- \[ \]" checklists/*.md`), final P9 report
 
 ## Dependencies
 
