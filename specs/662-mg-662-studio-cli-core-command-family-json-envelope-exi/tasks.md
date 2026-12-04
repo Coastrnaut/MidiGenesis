@@ -63,11 +63,11 @@ Paths are relative to the slot root `C:\GIT\MidiGenesis\.claude\worktrees\slot-6
 - [X] T025 Re-run `cmake --preset windows-msvc`, build windows-msvc-release (below normal, -j 8); write the link lists and configure check output to .autonomy/evidence/MG-662/studio-core-link-check.txt
 - [X] T026 Test-count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_studio_envelope|core\.r6_studio_exit_codes|core\.r6_studio_dry_run|cli\.r6_studio_core|cli\.r6_studio_deterministic|core\.r6_studio_core_host|cli\.r6_studio_core_host_parity|cli\.r6_ws_starts_without_qt_path|core\.r6_exit_table_unified)"` reports Total Tests: 9
 - [X] T027 Run the named tests in windows-msvc-release (R6RX escaped) and governance/docs tests
-- [ ] T028 Core-release build and tests: skipped in the slot (B6, gate covers); record as such
-- [ ] T029 Merge main (commit at once), rebuild Release, run the full Release ctest (-j 8, below normal); rerun load-related timeouts alone
-- [ ] T030 Write evidence under .autonomy/evidence/MG-662/ (command, exit code, log sha256, revision; deterministic transcript)
-- [ ] T031 Confirm `grep -c "\- \[ \]" specs/662-mg-662-studio-cli-core-command-family-json-envelope-exi/checklists/*.md` prints 0 per file
-- [ ] T032 Final P9 report
+- [X] T028 Core-release build and tests: skipped in the slot (B6, gate covers); record as such
+- [X] T029 Merge main (commit at once), rebuild Release, run the full Release ctest (-j 8, below normal); rerun load-related timeouts alone
+- [X] T030 Write evidence under .autonomy/evidence/MG-662/ (command, exit code, log sha256, revision; deterministic transcript)
+- [X] T031 Confirm `grep -c "\- \[ \]" specs/662-mg-662-studio-cli-core-command-family-json-envelope-exi/checklists/*.md` prints 0 per file
+- [X] T032 Final P9 report
 
 ## Dependencies
 
