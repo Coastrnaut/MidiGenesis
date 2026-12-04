@@ -788,9 +788,13 @@ if(Python3_EXECUTABLE)
     add_test(NAME cli.r6_version_json
         COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/r6_version_json_check.py" ${_mg_r6vj_args})
     set_tests_properties(cli.r6_version_json PROPERTIES PASS_REGULAR_EXPRESSION "r6_version_json_check: OK" TIMEOUT 300)
+    find_package(Git QUIET)
     if(MIDIGENESIS_BUILD_QT)
         set_tests_properties(cli.r6_version_json PROPERTIES
             ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endif()
+    if(GIT_EXECUTABLE)
+        set_property(TEST cli.r6_version_json APPEND PROPERTY ENVIRONMENT "MG_GIT=${GIT_EXECUTABLE}")
     endif()
 endif()
 add_test(NAME cli.usage_exit_code COMMAND midigenesis)

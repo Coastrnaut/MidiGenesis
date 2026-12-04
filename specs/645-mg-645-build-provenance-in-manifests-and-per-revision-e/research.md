@@ -3,7 +3,8 @@
 ## R1 Where the `/fp` mode comes from
 - Decision: report the mode mg_core was compiled with from MSVC's predefined macros (`_M_FP_STRICT`, `_M_FP_FAST`,
   `_M_FP_PRECISE`; documented in Microsoft's "Predefined macros" reference), with the configured `/fp:<mode>` flag in the
-  generated header as the fallback for other compilers.
+  generated header as the fallback; MSVC without any /fp option or macro reports `precise`, its documented default
+  (measured: the default MSVC 19.51 build defines no `_M_FP_*` macro).
 - Rationale: the macro states the actual mode of the translation unit, so a probe tree that adds `/fp:fast` through a
   target option (not `CMAKE_CXX_FLAGS`) is still reported correctly.
 - Alternatives: only parsing `CMAKE_CXX_FLAGS` (misses target-level options); querying the compiler at run time (impossible).
