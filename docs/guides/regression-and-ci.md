@@ -63,3 +63,23 @@ the native gate. A pushed commit whose CI run was cancelled by a newer push has 
 Exit 0 and verdict `verified` only when all of sections 2 to 4 hold for one commit. Exit 1 lists every finding as
 `REFUSED ...`; exit 2 means the input could not be read or `git`/`gh`/`cmake` failed, which is never a pass. Keep the
 report, the list and the console output with the batch evidence.
+
+## 6. Ledger rules after a gate
+
+A spec or plan edit after the gated revision makes the evidence stale (`ledger.py validate`: "stale evidence"). A pure
+wording change does not need a new gate (owner, 2026-12-04):
+
+```powershell
+python -I scripts/ledger.py wording MG-XXX --note "clarified FR-004 wording; no requirement change"
+```
+
+`wording` is refused unless `spec.md` has exactly the same set of `FR-###` and `SC-###` identifiers as at the gated
+revision (the text may change, the identifiers may not). It stores the note with the git blob hashes of the current
+`spec.md` and `plan.md` (the hash of the working file, which equals the committed blob once the edit is committed, so
+the note can be made before or after committing the edit). `validate` then accepts the drift only while both files
+still have the noted hashes and the identifier set is unchanged; any further edit needs a new note, and a note made for
+another gated revision does not count.
+
+A feature that is `pass` is never moved back to another state: `ledger.py set MG-XXX <state>` is refused and points
+to a new MG ID or the next round. Only the owner can override it with `--reopen-owner "<reason>"`; the reason is kept
+as a note and appears in the owner review.
