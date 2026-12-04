@@ -2,9 +2,11 @@
 //
 //   <runner> <program> [args...]   run one test or check program (argv[0] stays the runner path)
 //   <runner> --list                print the program names of this runner
+// A direct run from a shell is headless: offscreen Qt platform, configured plugin folder, no dialogs (mg_headless.h).
 #include <cstdio>
 #include <cstring>
 
+#include "mg_headless.h"
 #include "mg_test_main.h"
 
 namespace mg::test {
@@ -20,6 +22,7 @@ Registration::Registration(const char* name, int (*fn)(int, char**)) { programs(
 }  // namespace mg::test
 
 int main(int argc, char** argv) {
+    mg::test::prepareHeadlessStart();  // before any program builds its Q*Application: no window or dialog (mg_headless.h)
     const auto& all = mg::test::programs();
     if (argc >= 2 && std::strcmp(argv[1], "--list") == 0) {
         for (const auto& p : all) std::printf("%s\n", p.name);
