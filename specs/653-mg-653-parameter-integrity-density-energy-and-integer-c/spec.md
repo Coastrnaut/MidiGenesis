@@ -153,7 +153,7 @@ An experiment runner keeps, next to each preview output, a machine-readable reco
 
 ### Key Entities
 
-- **Parameter record**: per preview run, the strategy id and version, seed, fingerprint, strict flag and the list of parameter/option entries.
+- **Parameter record**: per preview run, the strategy id and version, seed, fingerprint, strict flag and the list of parameter/option entries. It is always printed on standard output as one `param NAME requested=R effective=E action=A` line per entry (when any parameter or numeric option is given) and is written as JSON only with `--manifest`.
 - **Parameter entry**: name, kind (`param` or `option`), requested text and number, effective number, action (`as_given`, `default`, `rounded`, `no_effect`), warning code (empty when none).
 - **Energy grid**: the eleven energy levels 0.0, 0.1, ..., 1.0 used to check the drum response.
 
