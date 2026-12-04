@@ -26,7 +26,7 @@ scripts/agent_slot.ps1, scripts/premerge_check.py, cmake/agent_slot.cmake, an em
 tiny `project(NONE)` with configure presets `windows-msvc` and `windows-msvc-core`. Each step runs one script per
 repository; fixture edits are applied to both. Per step the record holds:
 
-- exit class (0 or non-zero; step 10 also the exact code),
+- exit class (0 or non-zero; step 9 also the exact code),
 - normalised output: `agent_slot:` lines, list lines, `UNTICKED` and `premerge_check check: OK|FAIL` lines, with the
   repository path replaced by `<R>`, CMake's 80-column wrapping joined and PowerShell's repeated error-record copies
   dropped (each message kept once),
@@ -58,7 +58,7 @@ repository; fixture edits are applied to both. Per step the record holds:
 | 19 | list | yes |
 | 20 | CORE option | no (documented) |
 
-(The table numbers steps as in parity-*.txt; the failing check is the step titled "check (failing pre-merge)".)
+Step numbers are those of parity-ps1.txt and parity-cmake.txt.
 
 ## The documented difference (step 20, CORE / -Core)
 
