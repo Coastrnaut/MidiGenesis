@@ -1,0 +1,2 @@
+# mismatch item 23 red phase (MG-163 follow-up): mg_core_tests mgl_core_check, base 932ff1ab
+CHECK failed: ref.find(needle) != std::string::npos (C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\core_standalone\mgl_check.cpp:321)

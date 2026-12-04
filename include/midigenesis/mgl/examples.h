@@ -15,7 +15,10 @@ struct ModelExample {
 
 // Pin history: MG-637 (plan directives realized; VOICING/CADENCE no-effect warning) replaced
 // e769d2191a6466759219a8a0241164f8bcd4475fa62e45369cd84a70d8e38d15 (MG-620/MG-617 text).
-inline constexpr const char* kModelReferenceSha256 = "822e59a627c92ca62c201bd8d7de88873d3abf0266cbb59381bce7a1a06a2d6a";
+// Paper/code mismatch item 23 (BPM, harmony LOCK and PATCH CLEAR as in docs/mgl/grammar.md; TENSION and CADENCE as
+// realised by the TENSION/CADENCE fix, VOICING alone no-effect) replaced
+// 822e59a627c92ca62c201bd8d7de88873d3abf0266cbb59381bce7a1a06a2d6a (MG-637 text).
+inline constexpr const char* kModelReferenceSha256 = "3df81414e56b0b927e58a4036ddecaf071c6ad1bc755c211cc14f8624c052a49";
 
 const std::vector<ModelExample>& modelExamples();
 std::string modelReference();

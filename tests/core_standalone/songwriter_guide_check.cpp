@@ -33,15 +33,19 @@ namespace {
 // MG-637 re-pin: ENERGY TO / VARIATION / DEVELOPMENT realization changed the model reference text (kModelReferenceSha256);
 // the plan.system and guide entries are unchanged. Previous pins: v1 3f74e62871e0a967db2dc51db5391f445a163c011820510a4e2b598537129070,
 // v2 40f9ca1dd74d2251ac817a77a83ef4010b49dbc96be095a00b8406d10f83c820, v3 80931bbe6da0213b8f4fc128810f07e25355a7cd5202b4d48b9e21c48a19dda0.
+// Paper/code mismatch item 23 re-pin: the model reference now states BPM, harmony LOCK and PATCH CLEAR as
+// docs/mgl/grammar.md does, and TENSION/CADENCE as realised (VOICING alone no-effect); plan.system and guide unchanged. MG-637 pins:
+// v1 a0ea615542d88ff8796befe01787454908b1a763b1425b766fa80a777913c14d, v2 a87c38237fb777881d292bd8be7bbfb33d7ef75be11490c2638f29845400eb6a,
+// v3 41fb70317c44595cf54a87ebf146d5b07924576d2b1b8d1a1d77f6a1b6f7ccdd.
 struct ComposedPin {
     const char* id;
     int version;
     const char* hash;
 };
 const ComposedPin kComposedPins[] = {
-    {"composed.plan.system", 1, "a0ea615542d88ff8796befe01787454908b1a763b1425b766fa80a777913c14d"},
-    {"composed.plan.system", 2, "a87c38237fb777881d292bd8be7bbfb33d7ef75be11490c2638f29845400eb6a"},
-    {"composed.plan.system", 3, "41fb70317c44595cf54a87ebf146d5b07924576d2b1b8d1a1d77f6a1b6f7ccdd"},
+    {"composed.plan.system", 1, "5fa0dbee5e61da82552d67bca22ca9372640ad1a87f03733fd13167bf0ec7428"},
+    {"composed.plan.system", 2, "839c54cc2f38b49535c45ea56c1b4ed733110af9078ab9efc9e5e3c6f04d4525"},
+    {"composed.plan.system", 3, "123208318ec18583f67d6ca8507652f925c606126deb0e08250d2eb036111ad8"},
 };
 
 // The commentary system prompt as every specialist built it inline before MG-628 (MG-206 text).
@@ -162,8 +166,9 @@ MG_TEST_MAIN(songwriter_guide_check) {
     {
         const std::string v3 = composedPlanSystemPrompt(3);
         // 12,000 at MG-628; 12,800 after the Round 5 model-reference additions (theme overrides, FOLLOW HARMONY): about
-        // 3,200 tokens, so system + 4,096 output + a brief still fit an 8,192-token local context.
-        SG_CHECK(v3.size() <= 12800);
+        // 3,200 tokens, so system + 4,096 output + a brief still fit an 8,192-token local context. 13,300 after mismatch
+        // item 23 (keyword rules, TENSION/CADENCE wording; 13,257 bytes): about 3,310 tokens, about 780 left for the brief.
+        SG_CHECK(v3.size() <= 13300);
         for (const auto& role : songwriterGuideRoles()) {
             const PromptEntry* e = songwriterRoleExcerpt(role);
             SG_CHECK(e != nullptr && e->text.size() <= 700 && e->labSource == "docs/lab/songwriter-guide.md");

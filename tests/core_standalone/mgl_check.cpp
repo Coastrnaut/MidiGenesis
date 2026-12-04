@@ -315,6 +315,10 @@ MG_TEST_MAIN(mgl_core_check) {
         auto ex = mg::mgl::parseText(mg::mgl::modelExamples().front().text);
         CHECK(ex.ok() && mg::mgl::compile(*ex.document).ok());
         CHECK(mg::sha256Hex(mg::mgl::modelReference()) == mg::mgl::kModelReferenceSha256);
+        // Paper/code mismatch item 23: the quick reference states BPM, CLEAR, LOCK and TENSION as docs/mgl/grammar.md does.
+        const std::string ref = mg::mgl::modelReference();
+        for (const char* needle : {"`TEMPO 96 BPM`", "CLEAR [NOTES|CONTROLS|ALL]", "`LOCK BARS a..b`", "TENSION t", "tension.curve_correlation"})
+            CHECK(ref.find(needle) != std::string::npos);
     }
 
     // MG-164: >= 100 counted constructs; a track plays a phrase; DENSITY 0 silences an engine cell.

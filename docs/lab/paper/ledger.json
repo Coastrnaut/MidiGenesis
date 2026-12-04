@@ -3275,7 +3275,7 @@
    "kind": "engineering-support",
    "priority": "P1",
    "acceptance": "docs/lab/eng-support/gate-time-profile.md with measured numbers (source log named per number), top-20 slowest tests, flaky list with run ids, and >=5 ranked proposals each with expected saving and acceptance criteria",
-   "status": "in_progress",
+   "status": "done",
    "evidence": [],
    "blockers": [],
    "spec": "specs/rp-166-gate-time-profile"
@@ -3286,7 +3286,7 @@
    "kind": "engineering-support",
    "priority": "P1",
    "acceptance": "docs/lab/eng-support/process-friction.md: counts per cause with commit or ledger references, top-5 time sinks, >=5 proposals each with acceptance criteria; no claim without a reference",
-   "status": "in_progress",
+   "status": "done",
    "evidence": [],
    "blockers": [],
    "spec": "specs/rp-167-process-friction"
@@ -3297,7 +3297,7 @@
    "kind": "engineering-support",
    "priority": "P1",
    "acceptance": "docs/lab/eng-support/claims-code-delta.md: each item with file:line evidence on a named origin/main commit, severity, and a proposed fix with acceptance test; open items in docs/lab/round6/paper-code-mismatches.md re-checked",
-   "status": "in_progress",
+   "status": "done",
    "evidence": [],
    "blockers": [],
    "spec": "specs/rp-168-claims-code-delta"
@@ -3308,7 +3308,7 @@
    "kind": "engineering-support",
    "priority": "P1",
    "acceptance": "docs/lab/eng-support/cli-scriptability.md: per-experiment step table (exists/missing, command tried, exit code), a consolidated list of missing commands with proposed syntax, JSON output fields and exit codes, mapped to R6 feature ids",
-   "status": "in_progress",
+   "status": "done",
    "evidence": [],
    "blockers": [],
    "spec": "specs/rp-169-cli-scriptability"
@@ -3319,7 +3319,7 @@
    "kind": "engineering-support",
    "priority": "P1",
    "acceptance": "docs/lab/eng-support/golden-churn.md: churn counts per fixture file over git history with commits, top churners, cost estimate, >=4 proposals with acceptance criteria",
-   "status": "in_progress",
+   "status": "done",
    "evidence": [],
    "blockers": [],
    "spec": "specs/rp-170-golden-churn"
@@ -3330,10 +3330,54 @@
    "kind": "engineering-support",
    "priority": "P1",
    "acceptance": "specs/rp-171-r6-prompt-dryrun/status.md lists every finding with the generator fix applied; build_proposal.py re-rendered; validate_round6.py 0 errors",
-   "status": "in_progress",
+   "status": "done",
    "evidence": [],
    "blockers": [],
    "spec": "specs/rp-171-r6-prompt-dryrun"
+  },
+  {
+   "id": "RP-172",
+   "title": "Slow Python check root causes: profile the slowest governance/docs/policy checks (threat_model, owner_scripts, *_negative and the top 15 over 60 s) and name the hot spots with concrete fixes",
+   "kind": "engineering-support",
+   "priority": "P1",
+   "acceptance": "docs/lab/eng-support/python-check-profile.md: per-check wall time measured in this worktree (cProfile top functions, file or subprocess counts), root cause per check, a fix with expected saving and an acceptance test; the governance.owner_scripts CI failure cause identified from logs",
+   "status": "done",
+   "evidence": [],
+   "blockers": [],
+   "spec": "specs/rp-172-python-check-profile"
+  },
+  {
+   "id": "RP-173",
+   "title": "Round 5 requirement-to-test traceability and coverage gaps: map every FR and success criterion of MG-612..643 specs to the test that checks it, and list src modules and CLI/MCP entry points with no direct test",
+   "kind": "engineering-support",
+   "priority": "P1",
+   "acceptance": "docs/lab/eng-support/r5-traceability.md: FR/SC table per feature (test name or 'none') with file:line; untested modules and entry points ranked by risk; >=5 proposed tests with acceptance criteria; audited origin/main commit named",
+   "status": "done",
+   "evidence": [],
+   "blockers": [],
+   "spec": "specs/rp-173-r5-traceability"
+  },
+  {
+   "id": "RP-174",
+   "title": "Source register duplicate-id validator spec (RP-167 P3): JSON Lines or one-file-per-entry layout for docs/lab/engineering/research/sources.json, merge=union for source-register.md, duplicate rules, messages, exit codes and a replay plan over the 117 historic conflicting merges",
+   "kind": "engineering-support",
+   "priority": "P1",
+   "acceptance": "docs/lab/eng-support/source-register-validator-spec.md: inputs, layout decision with migration steps, duplicate rules (id, DOI, arXiv id, normalized title) with exact messages and exit codes, positive and negative fixtures, a replay result over the historic merges measured with git merge-tree, acceptance tests engineering can implement",
+   "status": "done",
+   "evidence": [],
+   "blockers": [],
+   "spec": "specs/rp-174-source-register-validator"
+  },
+  {
+   "id": "RP-175",
+   "title": "Round 6 power and sample-size recheck after review-4 and RP-171: recompute power, margins and minimum detectable effects for every registered primary (one-sided), flag underpowered or trivial primaries, and check Holm m, fallbacks and support rules against the methods",
+   "kind": "analysis",
+   "priority": "P1",
+   "acceptance": "docs/lab/round6/power-recheck.md with a per-entry table (n, test, alpha, assumed effect source, power or MDE, verdict) computed by a committed script with fixed seeds; every flagged entry has a concrete generator-level fix proposal; no rendered file edited",
+   "status": "done",
+   "evidence": [],
+   "blockers": [],
+   "spec": "specs/rp-175-r6-power-recheck"
   }
  ],
  "baseline_note": "Pinned 2026-12-03 at origin/main 6e97dd06 (previous value aa2f8a9c did not match docs/research.md, which names 00e82f9b; changes since 00e82f9b are listed in baseline.md).",

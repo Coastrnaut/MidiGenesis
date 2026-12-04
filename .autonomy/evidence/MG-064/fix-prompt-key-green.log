@@ -1,0 +1,101 @@
+UpdateCTestConfiguration  from :C:/GIT/MidiGenesis/.claude/worktrees/slot-1/DartConfiguration.tcl
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-1/build/windows-msvc-core
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 79
+    Start  79: benchmark.comparative_report
+
+79:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+79: Test timeout computed to be: 900
+test 313
+    Start 313: cli.prompt_key_default
+
+313:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+313: Test timeout computed to be: 600
+test 310
+    Start 310: cli.prompt_preset_override
+
+310:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+310: Test timeout computed to be: 600
+test 312
+    Start 312: cli.prompt_key_flat
+
+312:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+312: Test timeout computed to be: 600
+test 311
+    Start 311: cli.prompt_key_bare
+
+311:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+311: Test timeout computed to be: 600
+test 308
+    Start 308: cli.prompt_preset_lofi
+
+308:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+308: Test timeout computed to be: 600
+test 309
+    Start 309: cli.prompt_preset_fallback
+
+309:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+309: Test timeout computed to be: 600
+test 28
+    Start  28: core.prompt_key
+
+28:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+28: Test timeout computed to be: 600
+test 293
+    Start 293: cli.prompt
+
+293:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+293: Test timeout computed to be: 600
+310: notice: key not stated; using F major (default of preset lofi_hiphop)
+310: prompt preset: lofi_hiphop overridden by --preset jazz
+310: wrote C:/GIT/MidiGenesis/.claude/worktrees/slot-1/build/windows-msvc-core/cli-artifacts/prompt_override.mid bars=32 tracks=4 notes=1097 seconds=103.784 engine=algorithmic
+312: prompt key: Bb minor (stated "in B-flat minor")
+312: prompt preset: funk (matched "funky")
+312: wrote C:/GIT/MidiGenesis/.claude/worktrees/slot-1/build/windows-msvc-core/cli-artifacts/prompt_key_flat.mid bars=80 tracks=2 notes=1604 seconds=184.615 engine=algorithmic
+313: notice: key not stated; using D minor (default of preset progressive_trance)
+313: notice: no genre word in the prompt matched a preset; using the default preset progressive_trance (see: midigenesis aliases)
+313: wrote C:/GIT/MidiGenesis/.claude/worktrees/slot-1/build/windows-msvc-core/cli-artifacts/prompt_key_default.mid bars=160 tracks=7 notes=6986 seconds=300 engine=algorithmic
+311: prompt key: E major (stated "in E")
+311: prompt preset: rock (matched "rock")
+311: wrote C:/GIT/MidiGenesis/.claude/worktrees/slot-1/build/windows-msvc-core/cli-artifacts/prompt_key_bare.mid bars=112 tracks=4 notes=3520 seconds=224 engine=algorithmic
+1/9 Test #310: cli.prompt_preset_override .......   Passed    0.06 sec
+2/9 Test #312: cli.prompt_key_flat ..............   Passed    0.06 sec
+3/9 Test #313: cli.prompt_key_default ...........   Passed    0.11 sec
+4/9 Test #311: cli.prompt_key_bare ..............   Passed    0.05 sec
+308: notice: key not stated; using F major (default of preset lofi_hiphop)
+308: prompt preset: lofi_hiphop (matched "lofi hip hop")
+308: wrote C:/GIT/MidiGenesis/.claude/worktrees/slot-1/build/windows-msvc-core/cli-artifacts/prompt_lofi.mid bars=64 tracks=4 notes=3079 seconds=207.568 engine=algorithmic
+5/9 Test #308: cli.prompt_preset_lofi ...........   Passed    0.04 sec
+309: notice: key not stated; using D minor (default of preset progressive_trance)
+309: notice: no genre word in the prompt matched a preset; using the default preset progressive_trance (see: midigenesis aliases)
+309: wrote C:/GIT/MidiGenesis/.claude/worktrees/slot-1/build/windows-msvc-core/cli-artifacts/prompt_sea.mid bars=160 tracks=7 notes=6986 seconds=300 engine=algorithmic
+28: tuning prompts with the stated key parsed: round1 18/30, current 30/30
+28: prompt_key_check: OK
+6/9 Test #309: cli.prompt_preset_fallback .......   Passed    0.04 sec
+7/9 Test  #28: core.prompt_key ..................   Passed    0.03 sec
+293: prompt key: C major (stated "in C major")
+293: prompt preset: ambient (matched "ambient")
+293: wrote C:/GIT/MidiGenesis/.claude/worktrees/slot-1/build/windows-msvc-core/cli-artifacts/prompt.mid bars=18 tracks=5 notes=145 seconds=61.7143 engine=algorithmic
+8/9 Test #293: cli.prompt .......................   Passed    0.03 sec
+79: comparative report: 360 cells, comparisons recomputed, 12 cells regenerated, 0 mismatches
+9/9 Test  #79: benchmark.comparative_report .....   Passed    5.50 sec
+
+The following tests passed:
+	cli.prompt_preset_override
+	cli.prompt_key_flat
+	cli.prompt_key_default
+	cli.prompt_key_bare
+	cli.prompt_preset_lofi
+	cli.prompt_preset_fallback
+	core.prompt_key
+	cli.prompt
+	benchmark.comparative_report
+
+100% tests passed out of 9
+
+Total Test time (real) =   5.56 sec

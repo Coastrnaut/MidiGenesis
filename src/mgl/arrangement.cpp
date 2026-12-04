@@ -200,6 +200,10 @@ std::vector<Diagnostic> checkArrangement(const Document& doc, const gen::Generat
                     } else if (spec->integer && value != std::floor(value)) {  // MG-621
                         sink.error("mgl.sem.param_integer", "parameter '" + name + "' = " + fmt(value) + " must be a whole number", op + "/params/" + name, t.loc,
                                    "use " + fmt(std::max(spec->min, std::floor(value))) + " or " + fmt(std::min(spec->max, std::ceil(value))));
+                    } else if (spec->truncated && value != std::floor(value)) {  // mismatch item 15: rounded down, never silently
+                        sink.warning("mgl.sem.param_truncated", "parameter '" + name + "' = " + fmt(value) + " is played as " + fmt(std::floor(value)) +
+                                     " (the engine rounds it down to a whole number)", op + "/params/" + name, t.loc,
+                                     "write " + fmt(std::max(spec->min, std::floor(value))) + " or " + fmt(std::min(spec->max, std::ceil(value))));
                     }
                 }
             }

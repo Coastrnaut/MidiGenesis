@@ -234,8 +234,8 @@ rationale, not an evaluated result (Appendices C.3 and E.4).
 
 ### 3.5 Roles and tools (implemented, tested-repo, observed)
 
-There are 20 role profiles; the coordinator runs 9 of them. Each role gets at most 20 strict MCP tools that only read,
-analyse or propose, and tool changes are staged as proposals. No role gets shell, network, file or code tools.
+There are 20 role profiles; the coordinator runs 9 of them. Each role gets at most 16 MCP tools that only read,
+analyse or propose (a provider request carries at most 20 strict tools), and tool changes are staged as proposals. No role gets shell, network, file or code tools.
 
 ### 3.6 Song workspace (implemented, tested-repo, tested-X4)
 
@@ -878,6 +878,7 @@ for completeness, because the album layer was merged after the pin rather than f
 | 2, 3, 19: resend, model pinning, capabilities | A durable retry policy, called only by tests, would retry HTTP 500, 502, 503 and 408 up to twice; Claude connect picked the newest Opus, with no requested-versus-served check; capability checks used declared capabilities (Section 3.4, Appendix E.4) | 3196e3e5: an uncertain outcome (500, 502, 503, 408, timeouts) is sent once and then held for the person; only rate limits and an unresolved host name before sending (proven unsent) are resent automatically; an optional pinned Claude model is used as is, and connect fails with `connect.pinned_unavailable` instead of falling back; the audit writes `requested_model` when the served id differs; capabilities are labelled declared, not probed | None: no experiment used a provider; X8 replayed recorded answers |
 | 8 (in part), 10 (in part): lineage and export | The engine version was stored per workspace, not per revision; MusicXML export dropped later tempo and key changes without notice (Section 3.8) | c7f9ed1c: workspace schema 9 stores `engine_version` per revision; MusicXML exports tempo and key changes and reports what it cannot write in `quality_report.json` and as CLI `musicxml_not_exported:` lines. Still open: the screen's stored provenance (item 8), MODULATE key changes and a MIDI overlap report (item 10) | None: no experiment used MusicXML or revision lineage |
 | 14: TENSION and CADENCE | Section TENSION was stored and measured but realised by no engine; CADENCE produced only a no-effect warning (Appendix G.10) | fecbe504: the MGL engines realise section TENSION (melody notes move toward tension or stable chord tones) and harmony CADENCE (the goal chord is voiced with the target on top and the root at the bottom); goldens re-pinned | None: no result uses TENSION or CADENCE as a realised control |
+| 11 (rest), 12 (route): adherence reach, plan tempo, revision loop | Adherence scorers ran only from test tools; an accepted plan's TEMPO and METER replaced the brief's without comparison; the critique/revision loop ran only through `real_validation` (Appendices G.9, G.10) | ae422378: `midigenesis adherence` and MCP `evaluate.adherence`; a differing plan tempo or metre is announced and the brief's value kept unless the person chooses the plan's; `midigenesis_ws compose` runs the offline full song with critique/revision rounds on draft branches; the reviser is still seeded regeneration | None for the pinned results; X8 scored the tempo each plan declared, which this build would replace with the brief's |
 
 ## Appendix B. Exploratory provider-run counts
 
@@ -1272,7 +1273,7 @@ mechanism.
 
 There are 20 role profiles. The coordinator's runnable list has 9 of them, so the melody, bass, rhythm, percussion,
 orchestrator, counterpoint, expression, form and genre specialists never run in the AI song flow. Each role gets a
-curated subset of at most 20 strict tools from the MCP registry. The tools only read, analyze or propose. Tool
+curated subset of at most 16 tools from the MCP registry (`kMaxRoleTools`; a provider request carries at most 20 strict tools). The tools only read, analyze or propose. Tool
 changes are staged as proposals. No role gets shell, network, file or code tools. In the baseline inventory
 (unpinned binary) the MCP server listed 70 tool contracts (65 distinct operations and 5 variants); the README states
 69. The paper build tree has no MCP server executable, so this count was not re-taken on the pinned build and the

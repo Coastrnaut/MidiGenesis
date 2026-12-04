@@ -156,6 +156,11 @@ class names in a spec are.
   (one agent per claim, disjoint files), refill at every agent notification, and never sit idle while
   `docs/lab/paper/ledger.json` has open features. Doc-only research agents are not bound by the engineering
   build-slot cap.
+- Offload findings to engineering (owner, 2026-12-04): as research runs and new findings arise, hand each verified,
+  actionable finding to the engineering session right away as a task: the finding, evidence (file:line, numbers, report
+  path on research/paper), the proposed change, an acceptance test and a suggested placement (chore now, new Round 6 MG
+  id, or owner decision). Add Round 6 items to the plan generator too, and reflect landed commits in the paper's post-pin
+  table and `docs/lab/round6/paper-code-mismatches.md`. Research still never implements product changes.
 
 ## Resume
 Read `.autonomy/ledger.json` → `current` feature and `next_action`, the latest

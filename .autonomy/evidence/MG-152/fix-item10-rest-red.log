@@ -1,0 +1,15 @@
+# Research mismatch item 10 (rest): MGL MODULATE writes song key changes - red phase (tests written before the implementation)
+# cmake --build --preset windows-msvc-release -j 8: EXIT 0; ctest --preset windows-msvc-release -R "^(test_mgl_compiler|core\.mgl_modulate_key)$"
+1/2 Test #238: test_mgl_compiler ................***Failed    0.67 sec
+2/2 Test #102: core.mgl_modulate_key ............***Failed  Required regular expression not found. Regex=[mgl_modulate_key_check: OK
+0% tests passed, 2 tests failed out of 2
+## mg_qt_tests test_mgl_compiler
+FAIL!  : TestMglCompiler::unrealizedHarmonyIntents() '!hasDiag(r.diagnostics, "mgl.compile.unrealized", "/harmonies/0/modulations")' returned FALSE. ()
+FAIL!  : TestMglCompiler::modulateWritesScoreKeyChanges() Compared values are not the same
+   Actual   : c.keyChanges
+   Expected : want
+PASS   : TestMglCompiler::recompilePreservesLocks()
+PASS   : TestMglCompiler::recompileRefusesLockConflicts()
+Totals: 23 passed, 2 failed, 0 skipped, 0 blacklisted, 374ms
+## mg_core_tests mgl_modulate_key_check tests/fixtures
+CHECK failed: ex->keyChanges.size() == 1 (C:\GIT\MidiGenesis\.claude\worktrees\slot-8\tests\core_standalone\mgl_modulate_key_check.cpp:56)
