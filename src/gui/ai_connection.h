@@ -96,6 +96,8 @@ public:
     // Claude accepted by the person in this session (set by the flow and by route()); read on worker threads.
     bool contactAllowedForClaude() const { return claudeAccepted_->load(); }
     void noteClaudeAccepted() { claudeAccepted_->store(true); }
+    // MG-828: a cancelled connection journey takes its Claude acceptance back (the key check refuses again).
+    void withdrawClaudeAccepted() { claudeAccepted_->store(false); }
 
     // ---- the provider route (GUI thread) ----
     // The configured provider as a factory chain, after the online-offer and consent checks: the person asked for AI
