@@ -39,10 +39,11 @@
 ## Phase 6: User Story 4 - checks green in both ledger states (P1)
 
 - [ ] T014 [P] [US4] Add tests to tests/scripts/test_round6_migration.py: pre-extend passes, extended passes with baseline, pre-extend with round6 block fails, tampered historical record and digest mismatch fail (US4-3), retired path, wrong autocreator path and engineering output under docs/lab/round6 fail while the "retired docs/round6/" rule text passes (US4-4), CLI exits 0/1/2, live repository passes
+- [ ] T014b [P] [US4] Add a test to tests/scripts/test_ledger_extend_round6.py: final reconciliation (scripts/final_reconcile.py) of an extended copy with `round6` widens the scope to MG-001..MG-827, reports round-6 spec directories and no R1 plan error; before the extend MG-644..MG-827 are reported as planned (US4-1, FR-007)
 - [ ] T015 [US4] Update tests/scripts/test_round5_migration.py for the `round5` document label and add an extended-with-round6 case (US4-2)
 - [ ] T016 [US4] Implement the ledger audit, path rules, validators and CLI in scripts/round6_migration_check.py (FR-006, FR-014)
 - [ ] T017 [US4] Scope scripts/round5_migration_check.py (Round 5 archive as fifth document, later records set aside when round6 is declared) and scripts/final_reconcile.py (plan6, ROUND6_FIRST, r5_last, round-6 spec directories, round6 scope) (FR-007)
-- [ ] T018 [US4] Accept MG-644..MG-827 in scripts/research_check.py and update tests/scripts/test_research_check.py if a case names the old range (FR-009); update the docstring of scripts/speckit_feature.py
+- [ ] T018 [US4] First add a case to tests/scripts/test_research_check.py (MG-700 accepted, MG-828 rejected), then accept MG-644..MG-827 in scripts/research_check.py (FR-009); update the docstring of scripts/speckit_feature.py
 - [ ] T019 [US4] Replace the two non-canonical `autocreator.md` mentions in docs/lab/engineering/rounds/round6/bootstrap-dry-run.md (FR-014)
 
 ## Phase 7: Polish and evidence

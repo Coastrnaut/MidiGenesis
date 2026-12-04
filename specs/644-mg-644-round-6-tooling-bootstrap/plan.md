@@ -131,5 +131,8 @@ extended copy), each with command, exit code, log sha256 and revision in `eviden
 
 ## Known issues
 
+- Analyze I1 (MEDIUM): regenerating round6-plan.md for the LF-normalized proposal hash changes only its header line; the entries other slots bind from stay byte-identical.
+- Analyze U1 (LOW): FR-010/FR-011 are constraints with no task of their own; T021's scope and the absence of any ledger or CLAUDE.md write in tasks.md cover them.
+
 - Generated-file freshness checks (evidence index, owner review) are stale between the lead's extend and the
   regeneration, as in Rounds 4 and 5.
