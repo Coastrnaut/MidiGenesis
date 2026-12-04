@@ -1,0 +1,32 @@
+{
+  "_comment": "MG-651 planted tool registry for governance.r6_mcp_interop_structural and governance.r6_update_goldens_report (served by fake_mcp_server.py; never a real tool set).",
+  "tools": [
+    {
+      "_meta": {"io.midigenesis/capabilities": ["score.read"], "io.midigenesis/sideEffect": "none", "io.midigenesis/version": 1},
+      "annotations": {"destructiveHint": false, "idempotentHint": true, "openWorldHint": false, "readOnlyHint": true},
+      "description": "Planted: summarises a planted score.",
+      "inputSchema": {"additionalProperties": false, "properties": {"project_id": {"pattern": "^p_[0-9a-f]{32}$", "type": "string"}}, "required": ["project_id"], "type": "object"},
+      "name": "planted.alpha",
+      "outputSchema": {"properties": {"bars": {"minimum": 0, "type": "integer"}}, "type": "object"},
+      "title": "Planted alpha"
+    },
+    {
+      "_meta": {"io.midigenesis/capabilities": ["score.read"], "io.midigenesis/sideEffect": "none", "io.midigenesis/version": 1},
+      "annotations": {"destructiveHint": false, "idempotentHint": true, "openWorldHint": false, "readOnlyHint": true},
+      "description": "Planted: lists planted sections.",
+      "inputSchema": {"additionalProperties": false, "properties": {"limit": {"maximum": 64, "minimum": 1, "type": "integer"}}, "type": "object"},
+      "name": "planted.beta",
+      "outputSchema": {"properties": {"sections": {"items": {"type": "string"}, "type": "array"}}, "type": "object"},
+      "title": "Planted beta"
+    },
+    {
+      "_meta": {"io.midigenesis/capabilities": ["candidate.write"], "io.midigenesis/sideEffect": "candidate_write", "io.midigenesis/version": 1},
+      "annotations": {"destructiveHint": false, "idempotentHint": false, "openWorldHint": false, "readOnlyHint": false},
+      "description": "Planted: proposes a planted candidate (velocity 0.5, tempo 1.25e2).",
+      "inputSchema": {"additionalProperties": false, "properties": {"scale": {"maximum": 2.5, "minimum": 0.25, "type": "number"}}, "type": "object"},
+      "name": "planted.gamma",
+      "outputSchema": {"properties": {"candidate_id": {"type": "string"}}, "type": "object"},
+      "title": "Planted gamma"
+    }
+  ]
+}
