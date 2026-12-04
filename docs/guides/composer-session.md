@@ -47,7 +47,7 @@ you approve a change.
 ## Offline by default; provider use only with consent
 
 "Use the selected provider" is off by default, and the session then runs fully offline. When you tick it, the provider
-selected in the Models panel is used as follows:
+selected in the Models panel (*AI providers > Setup*) is used as follows:
 
 - **Approved local endpoint**: used directly.
 - **Claude**: used only after you allow network use in the MG-171 consent dialog, for that destination and model. If

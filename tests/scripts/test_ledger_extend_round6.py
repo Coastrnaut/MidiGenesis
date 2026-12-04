@@ -29,7 +29,9 @@ import round6_bootstrap as B  # noqa: E402
 
 TOOL = ROOT / "scripts" / "ledger.py"
 R6_IDS = [f"MG-{i:03d}" for i in range(644, 828)]
-AMEND_IDS = [f"MG-{i:03d}" for i in range(828, 836)]
+AMEND_IDS = [f"MG-{i:03d}" for i in range(828, 836)]  # amendment rp178
+LAST = L.round6_planned_last()  # MG-835 with rp178 only; later amendments of the id map (cpptools, ...) extend it
+R6_LAST = f"MG-{LAST:03d}"
 AMEND_MANIFEST = ROOT / "docs" / "lab" / "engineering" / "rounds" / "round6" / "ledger-amend-rp178.json"
 ACTIVE_PLAN = ROOT / "docs" / "lab" / "engineering" / "autocreator.md"
 MANIFEST = ROOT / "docs" / "lab" / "engineering" / "rounds" / "round6" / "ledger-append.json"
@@ -91,9 +93,11 @@ class Fixture:
             post, errs = extend6(pre)
             if errs:
                 raise AssertionError("simulated extend refused: " + "; ".join(errs))
-            amended, errs = L.plan_amend6(post, L.parse_spec(), amend_manifest(), head())
-            if errs:
-                raise AssertionError("simulated amend refused: " + "; ".join(errs))
+            amended = post
+            for a in L.ROUND6_AMENDMENT_LIST:  # every amendment of the id map, in order
+                amended, errs = L.plan_amend6(amended, L.parse_spec(), amend_manifest(a["name"]), head(), a["name"])
+                if errs:
+                    raise AssertionError(f"simulated amend {a['name']} refused: " + "; ".join(errs))
             cls.cache = (pre, post, amended)
         return copy.deepcopy(cls.cache[0]), copy.deepcopy(cls.cache[1])
 
@@ -103,8 +107,8 @@ class Fixture:
         return copy.deepcopy(cls.cache[2])
 
 
-def amend_manifest() -> dict:
-    return json.loads(AMEND_MANIFEST.read_text(encoding="utf-8"))
+def amend_manifest(name: str = "rp178") -> dict:
+    return json.loads((AMEND_MANIFEST.parent / f"ledger-amend-{name}.json").read_text(encoding="utf-8"))
 
 
 class ExtendCliTest(unittest.TestCase):
@@ -281,7 +285,7 @@ class PlanAndReportsTest(unittest.TestCase):
         docs = [p.name for p in L.plan_docs()]
         self.assertEqual(docs, ["autocreator-round1.md", "autocreator-round2.md", "autocreator-round3.md",
                                 "autocreator-round4.md", "autocreator-round5.md", "autocreator.md"])
-        self.assertEqual([e["id"] for e in L.parse_spec()], [f"MG-{i:03d}" for i in range(1, 836)])
+        self.assertEqual([e["id"] for e in L.parse_spec()], [f"MG-{i:03d}" for i in range(1, LAST + 1)])
 
     def test_validate_both_states(self):  # US4-1
         self.assertEqual(L.validate(self.pre), [])
@@ -303,7 +307,7 @@ class PlanAndReportsTest(unittest.TestCase):
             r = final_reconcile.Reconciler(ROOT, head(), ledger_path=p).run()
             self.assertEqual([e for e in r["errors"] if e["rule"] == "R1"], [], r["errors"][:5])
             self.assertEqual(r["scope"]["last"], "MG-643")
-            self.assertEqual(r["planned"]["ids"], "MG-644..MG-835")
+            self.assertEqual(r["planned"]["ids"], f"MG-644..{R6_LAST}")
             self.assertEqual(r["planned"]["plan"], "docs/lab/engineering/autocreator.md")
             self.assertEqual(r["rounds"][4]["plan"], "docs/lab/engineering/rounds/archive/autocreator-round5.md")
             p.write_text(json.dumps(self.post), encoding="utf-8")
@@ -315,14 +319,14 @@ class PlanAndReportsTest(unittest.TestCase):
             self.assertEqual(r["rounds"][5]["plan"], "docs/lab/engineering/autocreator.md")
             self.assertEqual(r["round5"]["ids"], "MG-612..MG-643")
             self.assertIn("round6", r["spec_dirs"])
-            self.assertEqual(r["planned"]["ids"], "MG-828..MG-835")
+            self.assertEqual(r["planned"]["ids"], f"MG-828..{R6_LAST}")
             self.assertIn("amend-round6", r["planned"]["note"])
             p.write_text(json.dumps(Fixture.amended()), encoding="utf-8")
             r = final_reconcile.Reconciler(ROOT, head(), ledger_path=p).run()
             self.assertEqual([e for e in r["errors"] if e["rule"] == "R1"], [], r["errors"][:5])
-            self.assertEqual(r["scope"]["last"], "MG-835")
-            self.assertIn("8 amendment record(s) (MG-828..MG-835)", r["scope"]["declared_by"])
-            self.assertEqual([sum(x["states"].values()) for x in r["rounds"]], [136, 165, 280, 30, 32, 192])
+            self.assertEqual(r["scope"]["last"], R6_LAST)
+            self.assertIn(f"{LAST - 827} amendment record(s) (MG-828..{R6_LAST})", r["scope"]["declared_by"])
+            self.assertEqual([sum(x["states"].values()) for x in r["rounds"]], [136, 165, 280, 30, 32, LAST - 643])
             self.assertNotIn("planned", r)
 
 
@@ -344,7 +348,7 @@ class AmendRound6Test(unittest.TestCase):
         self.ledger.write_text(json.dumps(d, indent=2) + "\n", encoding="utf-8")
 
     def amend(self, *extra):
-        return run(self.ledger, "amend-round6", *extra, plan=self.plan)
+        return run(self.ledger, "amend-round6", "--amendment", "rp178", *extra, plan=self.plan)
 
     def test_appends_exactly_eight_and_keeps_existing_records(self):
         before = json.loads(self.ledger.read_text(encoding="utf-8"))
@@ -441,7 +445,7 @@ class AmendRound6CoreTest(unittest.TestCase):
 
     def refused(self, d, plan=None, *needles):
         before = canon(d)
-        out, errs = L.plan_amend6(d, self.plan if plan is None else plan, amend_manifest(), head())
+        out, errs = L.plan_amend6(d, self.plan if plan is None else plan, amend_manifest(), head(), "rp178")
         self.assertIsNone(out)
         for n in needles:
             self.assertIn(n, "\n".join(errs))
@@ -472,14 +476,15 @@ class AmendRound6CoreTest(unittest.TestCase):
         self.refused(copy.deepcopy(self.post), plan, "MG-833 is not defined in the plan")
 
     def test_mapping_matches_id_map_and_bootstrap(self):
-        self.assertEqual(list(L.ROUND6_AMENDMENTS), AMEND_IDS)
-        self.assertEqual([m for _r6, m in B.amendment_pairs()], AMEND_IDS)
-        self.assertEqual([r6 for r6, _m in B.amendment_pairs()], [f"R6-{n}" for n in range(252, 260)])
+        self.assertEqual(list(L.ROUND6_AMENDMENTS)[:8], AMEND_IDS)
+        self.assertEqual(L.ROUND6_AMENDMENT_LIST[0]["ids"], AMEND_IDS)
+        self.assertEqual([m for _r6, m in B.amendment_pairs()][:8], AMEND_IDS)
+        self.assertEqual([r6 for r6, _m in B.amendment_pairs(B.AMENDMENTS[:1])], [f"R6-{n}" for n in range(252, 260)])
         imap = json.loads(ID_MAP.read_text(encoding="utf-8"))
         got = {e["r6"]: e["mg"] for e in imap["features"]}
         for r6, m in B.amendment_pairs():
             self.assertEqual(got[r6], m)
-        self.assertEqual((imap["count"], imap["frozen_count"]), (192, 184))
+        self.assertEqual((imap["count"], imap["frozen_count"]), (184 + len(L.ROUND6_AMENDMENTS), 184))
         self.assertEqual(imap["amendments"][0]["name"], L.ROUND6_AMENDMENT["name"])
 
     def test_no_existing_mg_id_changes(self):
@@ -499,14 +504,14 @@ class AmendRound6CoreTest(unittest.TestCase):
     def test_validate_amended_state(self):
         d = Fixture.amended()
         self.assertEqual(L.validate(d), [])
-        self.assertEqual(L.declared_total(d), 835)
+        self.assertEqual(L.declared_total(d), LAST)
         self.assertEqual(L.declared_total(self.post), 827)
 
     def test_missing_amendment_record_after_declaration_rejected(self):
         d = Fixture.amended()
         d["features"].pop()
-        self.assertEqual(L.declared_total(d), 835)
-        self.assertIn("MG-001..MG-835", "\n".join(L.validate(d)))
+        self.assertEqual(L.declared_total(d), LAST)
+        self.assertIn(f"MG-001..{R6_LAST}", "\n".join(L.validate(d)))
 
     def test_owner_review_unchanged_by_amendment(self):
         a, b = L.render_owner_review(Fixture.amended()), L.render_owner_review(self.post)

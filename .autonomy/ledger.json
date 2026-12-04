@@ -65517,13 +65517,76 @@
       "spec_path": "specs/651-mg-651-stable-goldens-structural-mcp-oracle-one-update",
       "scope": "Make golden maintenance cheap without weakening determinism (RP-170 P1-P5): (P1) the MCP stdio interop test keeps exact checks on protocol shape (ids, jsonrpc, exactly one of result or error, line count, stderr) but compares `tools/list` as the sorted tool names plus one schema digest per tool, one tool per line, and masks embedded content hashes as `@VERSION@`-style tokens (`@MODEL_REF_SHA@`, `@SCHEMA_SHA@`) checked against the header constants; (P2) one `--update-goldens` front end (scripts/update_goldens.py) regenerates every golden class from the built binaries, needs `--reason`, refuses a dirty tree or a stale build and writes a diff report (old and new hashes, changed lines or tools, reason); (P3) tests/fixtures/pins-manifest.json labels every pinned hash in tests/ and include/ as `determinism` or `behaviour`: a determinism pin changes only by adding a new version with a reason (changing one in place fails), a behaviour pin gets a property or tolerance check beside its hash; (P4) a governance check fails when a commit modifies a fixture-class file without a product change in the same commit, a `Re-pin-cause: <sha or MG id>` line or a reason entry in the fixture, with a negative self-test per allowed form; (P5) derived files read kModelReferenceSha256 (include/midigenesis/mgl/examples.h) at test time instead of copying it, so a model-reference text edit changes exactly one checked-in hash. Scheduled right after the bootstrap; every later build feature that edits files under tests/ depends on it",
       "acceptance": "adding a tool to a planted registry changes exactly one golden line and a planted model-reference text edit changes exactly one checked-in hash; `update_goldens.py` without `--reason`, on a dirty tree or on a stale build exits non-zero and with a reason writes the diff report; the manifest lists every hash constant in tests/ and include/ with its class and an in-place change of a determinism pin fails; the re-pin cause check flags a planted commit without a cause and accepts each of the three allowed forms; the determinism pins stay exact and unchanged: cli.mgl_compile_deterministic_midi, cli.mgl_compile_deterministic_project, cli.mgl_corpus_reproduce, cli.reproduce and core.regression_library pass with tests/fixtures/regression/library_v*.txt, the corpus midi_sha256 pins and the exact.mgl oracle in oracle.json byte-identical; tests named here pass; `ctest --preset windows-msvc-release -R \"^(governance\\.r6_mcp_interop_structural|governance\\.r6_update_goldens_report|governance\\.r6_pin_manifest|governance\\.r6_repin_cause|governance\\.r6_model_ref_single_source|cli\\.mgl_compile_deterministic_midi|cli\\.mgl_compile_deterministic_project|cli\\.mgl_corpus_reproduce|cli\\.reproduce|core\\.regression_library)\"` passes",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "bf9b838a32275bf77917a84f3512dab3c50aef76",
       "started_utc": null,
-      "updated_utc": null,
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-04T18:19:33+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake --preset windows-msvc",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-663/20261204T175918Z/configure.log",
+          "log_sha256": "af6d0c1b34aed885a7bb70c734ceaf7997d57278b62cbff3807fdceb797b55e2",
+          "kind": "native-windows",
+          "run_id": "20261204T175918Z",
+          "tests": ".*"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake --build --preset windows-msvc-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-663/20261204T175918Z/build-release.log",
+          "log_sha256": "2bfef2a566f9a1a522527a8d343638521e9b48985988909126a75137df4282f1",
+          "kind": "native-windows",
+          "run_id": "20261204T175918Z",
+          "tests": ".*"
+        },
+        {
+          "name": "test-release",
+          "command": "ctest --preset windows-msvc-release",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-663/20261204T175918Z/test-release.log",
+          "log_sha256": "6d489b10a434ca50abb471888b99d0328437b933ef40614c4467f1a51951bbc6",
+          "kind": "native-windows",
+          "run_id": "20261204T175918Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-configure",
+          "command": "cmake --preset windows-msvc-core",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-663/20261204T175918Z/core-configure.log",
+          "log_sha256": "194e23ad45b5dced74a3436c99a2c749030a86076a168fd2ee533f0b2d183e2a",
+          "kind": "native-windows",
+          "run_id": "20261204T175918Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-build-release",
+          "command": "cmake --build --preset windows-msvc-core-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-663/20261204T175918Z/core-build-release.log",
+          "log_sha256": "9b26d4654e9e96f69c32704d8733de7e3358b39ce7bac7b4610ceae1f1d026d8",
+          "kind": "native-windows",
+          "run_id": "20261204T175918Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-test-release",
+          "command": "ctest --preset windows-msvc-core-release",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-663/20261204T175918Z/core-test-release.log",
+          "log_sha256": "1ae44571712be8948182554e9f535a7e323793951c531d60cd5ea413eba6ea1f",
+          "kind": "native-windows",
+          "run_id": "20261204T175918Z",
+          "tests": ".*"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-663/20261204T175918Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -66050,13 +66113,76 @@
       "spec_path": "specs/657-mg-657-pinned-model-id-in-audit-and-run-records",
       "scope": "Pinning an exact Claude model id is merged on main (selectPinnedModel and ClaudeConnector::setPinnedModel in src/ai/claude_connect.cpp, commits 62e208aa and 3196e3e5), so this feature only closes what remains: the pinned id, the pinned/newest selection reason and any capability probe result are written into every audit record and into the run records the studio CLI emits, and a test proves no call uses another model when a newer one is listed; when no pin is set the default (newest Opus, src/ai/claude_connect.cpp:229-243) is announced before the first call ('model not pinned; using <id>') and recorded as `selection: newest` (claims-code item 3, RP-168)",
       "acceptance": "Pinned id used for every call; no silent change when a newer model appears; an unpinned run prints the announcement and records `selection: newest`; `ctest --preset windows-msvc-release -R \"^(core\\.r6_pin_model)\"` passes",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
-      "started_utc": null,
-      "updated_utc": null,
-      "checks": [],
-      "evidence": [],
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "bf9b838a32275bf77917a84f3512dab3c50aef76",
+      "started_utc": "2026-12-04T14:35:00+00:00",
+      "updated_utc": "2026-12-04T18:20:02+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake --preset windows-msvc",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-663/20261204T175918Z/configure.log",
+          "log_sha256": "af6d0c1b34aed885a7bb70c734ceaf7997d57278b62cbff3807fdceb797b55e2",
+          "kind": "native-windows",
+          "run_id": "20261204T175918Z",
+          "tests": ".*"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake --build --preset windows-msvc-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-663/20261204T175918Z/build-release.log",
+          "log_sha256": "2bfef2a566f9a1a522527a8d343638521e9b48985988909126a75137df4282f1",
+          "kind": "native-windows",
+          "run_id": "20261204T175918Z",
+          "tests": ".*"
+        },
+        {
+          "name": "test-release",
+          "command": "ctest --preset windows-msvc-release",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-663/20261204T175918Z/test-release.log",
+          "log_sha256": "6d489b10a434ca50abb471888b99d0328437b933ef40614c4467f1a51951bbc6",
+          "kind": "native-windows",
+          "run_id": "20261204T175918Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-configure",
+          "command": "cmake --preset windows-msvc-core",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-663/20261204T175918Z/core-configure.log",
+          "log_sha256": "194e23ad45b5dced74a3436c99a2c749030a86076a168fd2ee533f0b2d183e2a",
+          "kind": "native-windows",
+          "run_id": "20261204T175918Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-build-release",
+          "command": "cmake --build --preset windows-msvc-core-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-663/20261204T175918Z/core-build-release.log",
+          "log_sha256": "9b26d4654e9e96f69c32704d8733de7e3358b39ce7bac7b4610ceae1f1d026d8",
+          "kind": "native-windows",
+          "run_id": "20261204T175918Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-test-release",
+          "command": "ctest --preset windows-msvc-core-release",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-663/20261204T175918Z/core-test-release.log",
+          "log_sha256": "1ae44571712be8948182554e9f535a7e323793951c531d60cd5ea413eba6ea1f",
+          "kind": "native-windows",
+          "run_id": "20261204T175918Z",
+          "tests": ".*"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-663/20261204T175918Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -66088,13 +66214,76 @@
       "spec_path": "specs/658-mg-658-test-hardening-round-5-requirements-without-a-di",
       "scope": "Add the direct tests that RP-173 (docs/lab/eng-support/r5-traceability.md, audited at origin/main b6f72f14) found missing for Round 5 requirements; engineering takes tests 1 and 6 of that report as a Round 5 chore, so this feature covers the rest: (a) core.lead_rule_idempotent (MG-621 FR-020): applying the lead rule twice gives the same notes and the result is identical across two runs; (b) governance.round5_journey_record_hygiene (MG-641 FR-006, SC-005): journey records hold no wall-clock timestamp and no absolute path, and regenerating the oracles twice gives identical bytes; (c) core.judge_mock_label_everywhere (MG-631 FR-012): every judge output produced by a mock carries the mock label in each output form; (d) core.theme_recurrence_known_answers (MG-615 FR-005/006): known-answer cases for `longform.theme_recurrence` (no recurrence, exact recurrence, transposed recurrence); (e) unit.mcp_mgl_registers_bounds (MG-638 FR-009): the `mgl.registers` MCP tool refuses input over its declared size limit with its documented error; (f) known-answer tests for src/analysis/metric_expressive.cpp and metric_groove.cpp on hand-computed fixtures",
       "acceptance": "each named test is registered in ctest, fails once on a planted defect of the behaviour it guards (recorded in the evidence) and passes on main; no product behaviour changes; tests named here pass; `ctest --preset windows-msvc-release -R \"^(core\\.lead_rule_idempotent|governance\\.round5_journey_record_hygiene|core\\.judge_mock_label_everywhere|core\\.theme_recurrence_known_answers|unit\\.mcp_mgl_registers_bounds|core\\.r6_metric_expressive_known_answers|core\\.r6_metric_groove_known_answers)\"` passes",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
-      "started_utc": null,
-      "updated_utc": null,
-      "checks": [],
-      "evidence": [],
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "bf9b838a32275bf77917a84f3512dab3c50aef76",
+      "started_utc": "2026-12-04T14:35:03+00:00",
+      "updated_utc": "2026-12-04T18:20:05+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake --preset windows-msvc",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-663/20261204T175918Z/configure.log",
+          "log_sha256": "af6d0c1b34aed885a7bb70c734ceaf7997d57278b62cbff3807fdceb797b55e2",
+          "kind": "native-windows",
+          "run_id": "20261204T175918Z",
+          "tests": ".*"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake --build --preset windows-msvc-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-663/20261204T175918Z/build-release.log",
+          "log_sha256": "2bfef2a566f9a1a522527a8d343638521e9b48985988909126a75137df4282f1",
+          "kind": "native-windows",
+          "run_id": "20261204T175918Z",
+          "tests": ".*"
+        },
+        {
+          "name": "test-release",
+          "command": "ctest --preset windows-msvc-release",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-663/20261204T175918Z/test-release.log",
+          "log_sha256": "6d489b10a434ca50abb471888b99d0328437b933ef40614c4467f1a51951bbc6",
+          "kind": "native-windows",
+          "run_id": "20261204T175918Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-configure",
+          "command": "cmake --preset windows-msvc-core",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-663/20261204T175918Z/core-configure.log",
+          "log_sha256": "194e23ad45b5dced74a3436c99a2c749030a86076a168fd2ee533f0b2d183e2a",
+          "kind": "native-windows",
+          "run_id": "20261204T175918Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-build-release",
+          "command": "cmake --build --preset windows-msvc-core-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-663/20261204T175918Z/core-build-release.log",
+          "log_sha256": "9b26d4654e9e96f69c32704d8733de7e3358b39ce7bac7b4610ceae1f1d026d8",
+          "kind": "native-windows",
+          "run_id": "20261204T175918Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-test-release",
+          "command": "ctest --preset windows-msvc-core-release",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-663/20261204T175918Z/core-test-release.log",
+          "log_sha256": "1ae44571712be8948182554e9f535a7e323793951c531d60cd5ea413eba6ea1f",
+          "kind": "native-windows",
+          "run_id": "20261204T175918Z",
+          "tests": ".*"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-663/20261204T175918Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -66224,13 +66413,76 @@
       "spec_path": "specs/660-mg-660-tool-result-redaction-and-loopback-bind-check",
       "scope": "Apply redaction and the turn cap to tool-result text; warn when a local model server listens on a non-loopback address, and make src/ai/consent_policy.cpp check the resolved bind address instead of trusting the profile kind (claims-code item 9, RP-168); audit allowlisted and user-added hosts for relay endpoints",
       "acceptance": "Planted secrets in tool results are redacted; non-loopback bind raises a warning; `ctest --preset windows-msvc-release -R \"^(core\\.r6_tool_result_redaction|core\\.r6_loopback_bind_check)\"` passes",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
-      "started_utc": null,
-      "updated_utc": null,
-      "checks": [],
-      "evidence": [],
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "bf9b838a32275bf77917a84f3512dab3c50aef76",
+      "started_utc": "2026-12-04T15:09:12+00:00",
+      "updated_utc": "2026-12-04T18:20:07+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake --preset windows-msvc",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-663/20261204T175918Z/configure.log",
+          "log_sha256": "af6d0c1b34aed885a7bb70c734ceaf7997d57278b62cbff3807fdceb797b55e2",
+          "kind": "native-windows",
+          "run_id": "20261204T175918Z",
+          "tests": ".*"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake --build --preset windows-msvc-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-663/20261204T175918Z/build-release.log",
+          "log_sha256": "2bfef2a566f9a1a522527a8d343638521e9b48985988909126a75137df4282f1",
+          "kind": "native-windows",
+          "run_id": "20261204T175918Z",
+          "tests": ".*"
+        },
+        {
+          "name": "test-release",
+          "command": "ctest --preset windows-msvc-release",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-663/20261204T175918Z/test-release.log",
+          "log_sha256": "6d489b10a434ca50abb471888b99d0328437b933ef40614c4467f1a51951bbc6",
+          "kind": "native-windows",
+          "run_id": "20261204T175918Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-configure",
+          "command": "cmake --preset windows-msvc-core",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-663/20261204T175918Z/core-configure.log",
+          "log_sha256": "194e23ad45b5dced74a3436c99a2c749030a86076a168fd2ee533f0b2d183e2a",
+          "kind": "native-windows",
+          "run_id": "20261204T175918Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-build-release",
+          "command": "cmake --build --preset windows-msvc-core-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-663/20261204T175918Z/core-build-release.log",
+          "log_sha256": "9b26d4654e9e96f69c32704d8733de7e3358b39ce7bac7b4610ceae1f1d026d8",
+          "kind": "native-windows",
+          "run_id": "20261204T175918Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-test-release",
+          "command": "ctest --preset windows-msvc-core-release",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-663/20261204T175918Z/core-test-release.log",
+          "log_sha256": "1ae44571712be8948182554e9f535a7e323793951c531d60cd5ea413eba6ea1f",
+          "kind": "native-windows",
+          "run_id": "20261204T175918Z",
+          "tests": ".*"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-663/20261204T175918Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -66260,13 +66512,76 @@
       "spec_path": "specs/661-mg-661-human-referenced-bands-and-style-band-diagnosis",
       "scope": "Store human-reference statistics as bands for matching metrics only, from a fixed, pre-listed reference set: the links already verified in docs/lab/paper/lit/C13.json, C15.json and C16.json whose numbers are already quoted there (copied into docs/lab/engineering/rounds/round6/style-bands-sources.json in the feature's first commit with the link key, quote and page or table); no new literature search, download or reading. A band is created only where the source's measure name maps to a registry metric through a fixed mapping table frozen in the same file; every other source is listed as `literature-only, not transcribed`. Diagnose a song against bands; treat genre ranges as soft everywhere (genre specialist included); label loop-vs-form discrimination as unvalidated",
       "acceptance": "Every band cites a pre-listed source and its measure; a band from a source outside the frozen list or with an unmapped measure is refused; genre specialist no longer treats ranges as hard; `ctest --preset windows-msvc-release -R \"^(core\\.r6_style_bands|core\\.r6_genre_soft_ranges|governance\\.r6_style_band_sources)\"` passes",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
-      "started_utc": null,
-      "updated_utc": null,
-      "checks": [],
-      "evidence": [],
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "bf9b838a32275bf77917a84f3512dab3c50aef76",
+      "started_utc": "2026-12-04T15:14:29+00:00",
+      "updated_utc": "2026-12-04T18:20:10+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake --preset windows-msvc",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-663/20261204T175918Z/configure.log",
+          "log_sha256": "af6d0c1b34aed885a7bb70c734ceaf7997d57278b62cbff3807fdceb797b55e2",
+          "kind": "native-windows",
+          "run_id": "20261204T175918Z",
+          "tests": ".*"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake --build --preset windows-msvc-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-663/20261204T175918Z/build-release.log",
+          "log_sha256": "2bfef2a566f9a1a522527a8d343638521e9b48985988909126a75137df4282f1",
+          "kind": "native-windows",
+          "run_id": "20261204T175918Z",
+          "tests": ".*"
+        },
+        {
+          "name": "test-release",
+          "command": "ctest --preset windows-msvc-release",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-663/20261204T175918Z/test-release.log",
+          "log_sha256": "6d489b10a434ca50abb471888b99d0328437b933ef40614c4467f1a51951bbc6",
+          "kind": "native-windows",
+          "run_id": "20261204T175918Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-configure",
+          "command": "cmake --preset windows-msvc-core",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-663/20261204T175918Z/core-configure.log",
+          "log_sha256": "194e23ad45b5dced74a3436c99a2c749030a86076a168fd2ee533f0b2d183e2a",
+          "kind": "native-windows",
+          "run_id": "20261204T175918Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-build-release",
+          "command": "cmake --build --preset windows-msvc-core-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-663/20261204T175918Z/core-build-release.log",
+          "log_sha256": "9b26d4654e9e96f69c32704d8733de7e3358b39ce7bac7b4610ceae1f1d026d8",
+          "kind": "native-windows",
+          "run_id": "20261204T175918Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-test-release",
+          "command": "ctest --preset windows-msvc-core-release",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-663/20261204T175918Z/core-test-release.log",
+          "log_sha256": "1ae44571712be8948182554e9f535a7e323793951c531d60cd5ea413eba6ea1f",
+          "kind": "native-windows",
+          "run_id": "20261204T175918Z",
+          "tests": ".*"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-663/20261204T175918Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -66299,13 +66614,76 @@
       "spec_path": "specs/662-mg-662-studio-cli-core-command-family-json-envelope-exi",
       "scope": "Add the `midigenesis_ws studio` command family as a small Qt-free core every later block builds on: request and response envelope `mg.studio.cli/1` (`{command, params, base_revision?}` -> `{ok, result|error{code,message}, revision, content_hash, warnings}`), `--json` (one JSON document on stdout, diagnostics on stderr), `--request file|-`, `--dry-run`, `--clock <utc>` and `--seed` for deterministic output (sorted keys, no wall-clock time unless asked), the one exit-code table of the round, owned here and extending the midigenesis_ws codes (0 ok, 1 internal error, 2 usage, 3 io, 4 parse, 5 validation, 6 export, 7 refused/stale/locked, 8 consent required, 9 budget, 10 provider failure without fallback); every later command maps its outcomes onto this table and reports verdicts (diverged, unbindable, violations found, stopped by budget, unsupported statements present) in a JSON `result.outcome` field with exit 0, never as new numeric codes (a code 11+ needs an amendment of this table); a registration table every later research instrument adds one row to (the only command table of Round 6: `midigenesis` keeps only its legacy commands); the first commands `studio info`, `studio snapshot` and `studio do <workspace command>` (pass-through to the shared contract executeCommand with the host bound as the person); and a second, Qt-free host executable `midigenesis_studio_core` (review finding N1: the windows-msvc-core presets set MIDIGENESIS_BUILD_QT=OFF, so midigenesis_ws and src/cli_ws are not built there): it links only mg_studio_cli and mg_core, is declared in src/CMakeLists.txt outside the MIDIGENESIS_BUILD_QT block so the core-only build produces it, runs the same command table on a MemoryWorkspaceStore loaded from an input MGL or workspace snapshot file and writes its outputs to explicit paths (no persistent project directory, no project lock), and refuses commands that need the persistent store with exit 7 `studio.host.no_persistent_store`; E01's core-only arm runs the studio commands through it, and midigenesis_ws keeps the full host. The studio CLI is a shipped product feature (R6-090 deliverable (d)), not experiment plumbing: it is listed in the user documentation (R6-072), versioned with the catalog (R6-062), keeps the studio's offline, consent, lock and approval rules, and is the interface the desktop operator session (R6-181, R6-196) and every experiment script call",
       "acceptance": "Envelope validates against docs/cli/schema/studio-envelope.schema.json; every error code maps to exactly one documented exit code and a registered command declaring a code outside the table fails core.r6_studio_exit_codes; `--dry-run` leaves the project byte-identical (file hashes before and after); two runs with the same `--clock` and `--seed` give byte-identical stdout and byte-identical workspace JSON files (every timestamp written from `--clock`, keys sorted; RP-169); one exit-code table documents both binaries (legacy `midigenesis` 0 and 2-6, workspace 0 and 2-7; a test fails when a legacy code and a studio code share a number with different meanings); midigenesis_ws and midigenesis_ws_mcp start with the Qt bin folder absent from PATH, because the release build deploys the Qt runtime next to them (windeployqt as a post-build step) or, where it cannot, prints a message naming the missing folder (cli.r6_ws_starts_without_qt_path); `midigenesis_studio_core --version --json` prints the R6-003 fields through the same helper; the same realise command on the same input gives byte-identical stdout and SMF through midigenesis_ws and through midigenesis_studio_core (cli.r6_studio_core_host_parity); midigenesis_studio_core builds in the windows-msvc-core presets and its direct link libraries are exactly mg_studio_cli and mg_core (allowlist check in src/CMakeLists.txt); mg_studio_cli links only mg_core and mg_mcp (new allowlist check in src/CMakeLists.txt) and the src/cli_ws/CMakeLists.txt allowlist is extended (`mg_ws_cli:^(mg_core|mg_workspace_qt|mg_studio_cli)$`) while `midigenesis` and mg_mcp keep their existing checks unchanged; tests named here pass; `ctest --preset windows-msvc-release -R \"^(core\\.r6_studio_envelope|core\\.r6_studio_exit_codes|core\\.r6_studio_dry_run|cli\\.r6_studio_core|cli\\.r6_studio_deterministic|core\\.r6_studio_core_host|cli\\.r6_studio_core_host_parity|cli\\.r6_ws_starts_without_qt_path|core\\.r6_exit_table_unified)\"` passes",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
-      "started_utc": null,
-      "updated_utc": null,
-      "checks": [],
-      "evidence": [],
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "bf9b838a32275bf77917a84f3512dab3c50aef76",
+      "started_utc": "2026-12-04T15:07:27+00:00",
+      "updated_utc": "2026-12-04T18:20:12+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake --preset windows-msvc",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-663/20261204T175918Z/configure.log",
+          "log_sha256": "af6d0c1b34aed885a7bb70c734ceaf7997d57278b62cbff3807fdceb797b55e2",
+          "kind": "native-windows",
+          "run_id": "20261204T175918Z",
+          "tests": ".*"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake --build --preset windows-msvc-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-663/20261204T175918Z/build-release.log",
+          "log_sha256": "2bfef2a566f9a1a522527a8d343638521e9b48985988909126a75137df4282f1",
+          "kind": "native-windows",
+          "run_id": "20261204T175918Z",
+          "tests": ".*"
+        },
+        {
+          "name": "test-release",
+          "command": "ctest --preset windows-msvc-release",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-663/20261204T175918Z/test-release.log",
+          "log_sha256": "6d489b10a434ca50abb471888b99d0328437b933ef40614c4467f1a51951bbc6",
+          "kind": "native-windows",
+          "run_id": "20261204T175918Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-configure",
+          "command": "cmake --preset windows-msvc-core",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-663/20261204T175918Z/core-configure.log",
+          "log_sha256": "194e23ad45b5dced74a3436c99a2c749030a86076a168fd2ee533f0b2d183e2a",
+          "kind": "native-windows",
+          "run_id": "20261204T175918Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-build-release",
+          "command": "cmake --build --preset windows-msvc-core-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-663/20261204T175918Z/core-build-release.log",
+          "log_sha256": "9b26d4654e9e96f69c32704d8733de7e3358b39ce7bac7b4610ceae1f1d026d8",
+          "kind": "native-windows",
+          "run_id": "20261204T175918Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-test-release",
+          "command": "ctest --preset windows-msvc-core-release",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-663/20261204T175918Z/core-test-release.log",
+          "log_sha256": "1ae44571712be8948182554e9f535a7e323793951c531d60cd5ea413eba6ea1f",
+          "kind": "native-windows",
+          "run_id": "20261204T175918Z",
+          "tests": ".*"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-663/20261204T175918Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -66337,13 +66715,76 @@
       "spec_path": "specs/663-mg-663-citation-integrity-check-in-the-release",
       "scope": "Offline, read-only check of the paper's sources, reusing the research tools' rules: recount counted links per reason from docs/lab/paper/lit/C##.json and lit/review-*.json with the same counting rule as docs/lab/paper/tools/integrate.py (`countable`: identity ok, locator checked, finding accurate, verdict supports; loaded from that file by path, not copied), compare with the summary in docs/lab/paper/sources.json and SOURCES.md, recompute sha256 of cached PDFs (docs/pdf/, gitignored) against each record's cache_sha256 as docs/lab/paper/tools/build_sources.py does in `--offline` mode, and check that every DOI and citation key in manuscript.md resolves to bibliography.bib and sources.json. No network; writes citation-integrity.json and .md under the run directory",
       "acceptance": "On fixtures: a review with `verdict: partial` is not counted, a changed cached byte is reported as hash-mismatch, a manuscript DOI absent from the bibliography fails; on the real paper the recount equals the sources.json summary (366 counted links at the time of writing, or the current value with any difference listed); an absent PDF cache is reported `cache absent` (not a failure) so CI without docs/pdf/ still runs; tests named here pass; `ctest --preset windows-msvc-release -R \"^(governance\\.r6_citations_recount|governance\\.r6_citations_cache_hashes|governance\\.r6_citations_keys)\"` passes",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
-      "started_utc": null,
-      "updated_utc": null,
-      "checks": [],
-      "evidence": [],
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "bf9b838a32275bf77917a84f3512dab3c50aef76",
+      "started_utc": "2026-12-04T15:43:44+00:00",
+      "updated_utc": "2026-12-04T18:20:14+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake --preset windows-msvc",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-663/20261204T175918Z/configure.log",
+          "log_sha256": "af6d0c1b34aed885a7bb70c734ceaf7997d57278b62cbff3807fdceb797b55e2",
+          "kind": "native-windows",
+          "run_id": "20261204T175918Z",
+          "tests": ".*"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake --build --preset windows-msvc-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-663/20261204T175918Z/build-release.log",
+          "log_sha256": "2bfef2a566f9a1a522527a8d343638521e9b48985988909126a75137df4282f1",
+          "kind": "native-windows",
+          "run_id": "20261204T175918Z",
+          "tests": ".*"
+        },
+        {
+          "name": "test-release",
+          "command": "ctest --preset windows-msvc-release",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-663/20261204T175918Z/test-release.log",
+          "log_sha256": "6d489b10a434ca50abb471888b99d0328437b933ef40614c4467f1a51951bbc6",
+          "kind": "native-windows",
+          "run_id": "20261204T175918Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-configure",
+          "command": "cmake --preset windows-msvc-core",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-663/20261204T175918Z/core-configure.log",
+          "log_sha256": "194e23ad45b5dced74a3436c99a2c749030a86076a168fd2ee533f0b2d183e2a",
+          "kind": "native-windows",
+          "run_id": "20261204T175918Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-build-release",
+          "command": "cmake --build --preset windows-msvc-core-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-663/20261204T175918Z/core-build-release.log",
+          "log_sha256": "9b26d4654e9e96f69c32704d8733de7e3358b39ce7bac7b4610ceae1f1d026d8",
+          "kind": "native-windows",
+          "run_id": "20261204T175918Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-test-release",
+          "command": "ctest --preset windows-msvc-core-release",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-663/20261204T175918Z/core-test-release.log",
+          "log_sha256": "1ae44571712be8948182554e9f535a7e323793951c531d60cd5ea413eba6ea1f",
+          "kind": "native-windows",
+          "run_id": "20261204T175918Z",
+          "tests": ".*"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-663/20261204T175918Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -66476,13 +66917,76 @@
       "spec_path": "specs/665-mg-665-lossless-decompile-of-same-pitch-overlapping-not",
       "scope": "src/mgl/decompiler.cpp today drops a note that overlaps an earlier note of the same pitch on the same track and reports `mgl.decompile.overlap` (X8: 8 notes lost in 2 of 183 recorded plans). Decompile such notes without loss: the overlapping note goes to an overflow lane of the same track (a sibling TRACK with the same instrument and role, named `<track>_overlap`), so compile(decompile(x)) has the same note events as x; `mgl.decompile.overlap` becomes a note naming the overflow lane instead of a drop. If engineering lands an equivalent fix first, this feature reduces to its tests",
       "acceptance": "The two X8 plans with overlaps roundtrip with identical note events; a planted same-pitch overlap fixture roundtrips identically; all existing decompile tests pass unchanged or with an explicit version note; `ctest --preset windows-msvc-release -R \"^(mgl\\.r6_decompile_overlap_lossless|mgl\\.decompile)\"` passes",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
-      "started_utc": null,
-      "updated_utc": null,
-      "checks": [],
-      "evidence": [],
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "bf9b838a32275bf77917a84f3512dab3c50aef76",
+      "started_utc": "2026-12-04T15:14:29+00:00",
+      "updated_utc": "2026-12-04T18:20:16+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake --preset windows-msvc",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-663/20261204T175918Z/configure.log",
+          "log_sha256": "af6d0c1b34aed885a7bb70c734ceaf7997d57278b62cbff3807fdceb797b55e2",
+          "kind": "native-windows",
+          "run_id": "20261204T175918Z",
+          "tests": ".*"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake --build --preset windows-msvc-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-663/20261204T175918Z/build-release.log",
+          "log_sha256": "2bfef2a566f9a1a522527a8d343638521e9b48985988909126a75137df4282f1",
+          "kind": "native-windows",
+          "run_id": "20261204T175918Z",
+          "tests": ".*"
+        },
+        {
+          "name": "test-release",
+          "command": "ctest --preset windows-msvc-release",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-663/20261204T175918Z/test-release.log",
+          "log_sha256": "6d489b10a434ca50abb471888b99d0328437b933ef40614c4467f1a51951bbc6",
+          "kind": "native-windows",
+          "run_id": "20261204T175918Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-configure",
+          "command": "cmake --preset windows-msvc-core",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-663/20261204T175918Z/core-configure.log",
+          "log_sha256": "194e23ad45b5dced74a3436c99a2c749030a86076a168fd2ee533f0b2d183e2a",
+          "kind": "native-windows",
+          "run_id": "20261204T175918Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-build-release",
+          "command": "cmake --build --preset windows-msvc-core-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-663/20261204T175918Z/core-build-release.log",
+          "log_sha256": "9b26d4654e9e96f69c32704d8733de7e3358b39ce7bac7b4610ceae1f1d026d8",
+          "kind": "native-windows",
+          "run_id": "20261204T175918Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-test-release",
+          "command": "ctest --preset windows-msvc-core-release",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-663/20261204T175918Z/core-test-release.log",
+          "log_sha256": "1ae44571712be8948182554e9f535a7e323793951c531d60cd5ea413eba6ea1f",
+          "kind": "native-windows",
+          "run_id": "20261204T175918Z",
+          "tests": ".*"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-663/20261204T175918Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -66740,13 +67244,76 @@
       "spec_path": "specs/672-mg-672-stored-round-5-critique-subset-read-through-the",
       "scope": "Select, through the recorded-plan corpus loader R6-220 (which replaces the cut cassette corpus; no second mining of the evidence), every stored critique text that has the fact list it was given: MG-642 stages S5a (critique) and S5b (critic diff) with S4 guard facts, MG-375 result files and any other critique the R6-220 census lists; freeze each item with its facts, source path, sha256 and redaction note as a manifest that references the R6-220 census rows; no new provider call; no raw transcript beyond what is already stored redacted",
       "acceptance": "Manifest lists every item with its R6-220 census row, source path and sha256; census rows of critique type that were not selected are listed with the reason; the item count is stated (small n is reported, not padded); `ctest --preset windows-msvc-release -R \"^(governance\\.r6_critique_stored_corpus)\"` passes",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
-      "started_utc": null,
-      "updated_utc": null,
-      "checks": [],
-      "evidence": [],
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "bf9b838a32275bf77917a84f3512dab3c50aef76",
+      "started_utc": "2026-12-04T16:13:18+00:00",
+      "updated_utc": "2026-12-04T18:20:18+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake --preset windows-msvc",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-663/20261204T175918Z/configure.log",
+          "log_sha256": "af6d0c1b34aed885a7bb70c734ceaf7997d57278b62cbff3807fdceb797b55e2",
+          "kind": "native-windows",
+          "run_id": "20261204T175918Z",
+          "tests": ".*"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake --build --preset windows-msvc-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-663/20261204T175918Z/build-release.log",
+          "log_sha256": "2bfef2a566f9a1a522527a8d343638521e9b48985988909126a75137df4282f1",
+          "kind": "native-windows",
+          "run_id": "20261204T175918Z",
+          "tests": ".*"
+        },
+        {
+          "name": "test-release",
+          "command": "ctest --preset windows-msvc-release",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-663/20261204T175918Z/test-release.log",
+          "log_sha256": "6d489b10a434ca50abb471888b99d0328437b933ef40614c4467f1a51951bbc6",
+          "kind": "native-windows",
+          "run_id": "20261204T175918Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-configure",
+          "command": "cmake --preset windows-msvc-core",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-663/20261204T175918Z/core-configure.log",
+          "log_sha256": "194e23ad45b5dced74a3436c99a2c749030a86076a168fd2ee533f0b2d183e2a",
+          "kind": "native-windows",
+          "run_id": "20261204T175918Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-build-release",
+          "command": "cmake --build --preset windows-msvc-core-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-663/20261204T175918Z/core-build-release.log",
+          "log_sha256": "9b26d4654e9e96f69c32704d8733de7e3358b39ce7bac7b4610ceae1f1d026d8",
+          "kind": "native-windows",
+          "run_id": "20261204T175918Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-test-release",
+          "command": "ctest --preset windows-msvc-core-release",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-663/20261204T175918Z/core-test-release.log",
+          "log_sha256": "1ae44571712be8948182554e9f535a7e323793951c531d60cd5ea413eba6ea1f",
+          "kind": "native-windows",
+          "run_id": "20261204T175918Z",
+          "tests": ".*"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-663/20261204T175918Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -73636,7 +74203,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-04T17:40:29+00:00",
+  "updated_utc": "2026-12-04T18:20:19+00:00",
   "round2": {
     "baseline_revision": "f8f8ea1c1a1ba59ed87d76928c127e06fc45ece8",
     "baseline_count": 136,

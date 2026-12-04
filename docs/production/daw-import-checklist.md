@@ -5,6 +5,11 @@ never perform or pass it: the CTest suite checks the files with an independent M
 (`oracle.production_midi`), while this check needs a person, a DAW and ears. Until the owner records a result in
 `.autonomy/evidence/MG-295/daw-import-record.json`, the DAW import is **pending human validation**.
 
+Status 2026-12-04: the record's `status` is still `pending_human_validation`. Two related runs exist: a REAPER 7.86
+import observed on 2026-12-01 (`.autonomy/evidence/MG-295/daw-import-reaper.md`) and an automated Ableton Live 12
+attempt on 2026-12-02 that imported nothing (`.autonomy/evidence/MG-295/ableton-20261202T0110Z/README.md`). Neither
+replaces the owner's Ableton check.
+
 ## What to import
 
 Each production export folder (`midigenesis midi-export ...` or File > Export production MIDI... in the studio)

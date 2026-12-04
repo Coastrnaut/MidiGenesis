@@ -142,7 +142,7 @@ Splitter (vertical): TimelineWidget, QWidget.
 | `dialog:QFileDialog:Export song` | source-scan | yes | function:MainWindow::MainWindow | src/gui/mainwindow.cpp | 0 |
 | `dialog:QFileDialog:FluidSynth library` | source-scan | yes | dock:instrumentPreviewDock | src/gui/instrument_preview.cpp | 0 |
 | `dialog:QFileDialog:Folder for the new song` | source-scan | yes | function:QuickStartWizard::QuickStartWizard | src/gui/quick_start_wizard.cpp | 0 |
-| `dialog:QFileDialog:Folder for the recovery copy` | live | yes | action:actionSaveRecoveryCopy | src/gui/mainwindow.cpp | 0 |
+| `dialog:QFileDialog:Folder for the recovery copy` | live | yes | action:actionSaveRecoveryCopy, function:MainWindow::saveRecoveryCopyInteractive | src/gui/mainwindow.cpp | 0 |
 | `dialog:QFileDialog:Load key file` | source-scan | yes | dock:dockModels | src/gui/panels.cpp | 0 |
 | `dialog:QFileDialog:New song workspace folder` | source-scan | yes | action:actionImportArchive, action:actionRestoreBackup | src/gui/mainwindow.cpp | 0 |
 | `dialog:QFileDialog:Open project` | live | yes | action:actionOpen | src/gui/mainwindow.cpp | 0 |
@@ -154,7 +154,7 @@ Splitter (vertical): TimelineWidget, QWidget.
 | `dialog:QInputDialog:Promote candidate` | source-scan | yes | function:MainWindow::promoteCandidateInteractive | src/gui/mainwindow.cpp | 0 |
 | `dialog:QInputDialog:Restore version` | source-scan | yes | function:MainWindow::restoreVersionInteractive | src/gui/mainwindow.cpp | 0 |
 | `dialog:QInputDialog:Switch branch` | source-scan | yes | function:MainWindow::switchBranchInteractive | src/gui/mainwindow.cpp | 0 |
-| `dialog:QMessageBox` | source-scan | yes | dock:dockComposerSession, function:ExportAssistantDialog::askReplace, function:MainWindow::MainWindow, function:TrackManagerPanel::confirmRemoval | src/gui/composer_session.cpp, src/gui/export_assistant_dialog.cpp, src/gui/mainwindow.cpp, src/gui/track_manager_panel.cpp | 0 |
+| `dialog:QMessageBox` | source-scan | yes | dock:dockComposerSession, function:ExportAssistantDialog::askReplace, function:MainWindow::MainWindow, function:MainWindow::askCloseAfterFailedSave, function:MainWindow::newSongCommand, function:TrackManagerPanel::confirmRemoval | src/gui/composer_session.cpp, src/gui/export_assistant_dialog.cpp, src/gui/mainwindow.cpp, src/gui/track_manager_panel.cpp | 0 |
 | `dialog:QMessageBox:About MidiGenesis` | live | yes | action:actionAbout | src/gui/mainwindow.cpp | 0 |
 | `dialog:QMessageBox:Backup status` | live | yes | action:actionBackupStatus | src/gui/mainwindow.cpp | 0 |
 | `dialog:QMessageBox:Cancel run` | source-scan | yes | function:SessionControlsBar::SessionControlsBar | src/gui/session_controls_bar.cpp | 0 |

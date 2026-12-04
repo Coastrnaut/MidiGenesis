@@ -1,0 +1,28 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-6/build/windows-msvc
+      Start 685: governance.r6_runner_bin_root
+      Start 684: governance.r6_runner_wrong_build
+      Start 686: governance.r6_claim_table_rules_frozen
+      Start 682: governance.r6_runner_method_gate
+      Start 687: governance.r6_runner_refuses_changed_hash
+      Start 681: governance.r6_runner
+      Start 688: governance.r6_runner_null_report
+      Start 683: governance.r6_runner_raw_p_only
+ 1/10 Test #683: governance.r6_runner_raw_p_only .............   Passed    2.75 sec
+      Start 689: governance.r6_stats_parity
+ 2/10 Test #688: governance.r6_runner_null_report ............   Passed    4.50 sec
+      Start  47: core.r6_stats_parity_reference
+ 3/10 Test  #47: core.r6_stats_parity_reference ..............   Passed    0.20 sec
+ 4/10 Test #681: governance.r6_runner ........................   Passed    5.58 sec
+ 5/10 Test #687: governance.r6_runner_refuses_changed_hash ...   Passed    5.93 sec
+ 6/10 Test #689: governance.r6_stats_parity ..................   Passed    3.51 sec
+ 7/10 Test #682: governance.r6_runner_method_gate ............   Passed    7.07 sec
+ 8/10 Test #686: governance.r6_claim_table_rules_frozen ......   Passed    8.26 sec
+ 9/10 Test #684: governance.r6_runner_wrong_build ............   Passed   10.47 sec
+10/10 Test #685: governance.r6_runner_bin_root ...............   Passed   14.87 sec
+
+100% tests passed out of 10
+
+Label Time Summary:
+governance    =  62.94 sec*proc (9 tests)
+
+Total Test time (real) =  15.30 sec

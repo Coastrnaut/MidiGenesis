@@ -1,5 +1,7 @@
 # ADR 0006: The CLI depends on the core only; the studio composes all layers
 
+Note (2026-12-04): the studio (`mg_gui`) now links `mg_qtsupport`, `mg_mcp` and `mg_workspace_qt`; the Qt-free studio command family (`mg_studio_cli`, host `midigenesis_studio_core`, MG-662) links only `mg_core` and `mg_mcp`.
+
 ## Status
 Accepted (2026-11-30, MG-143)
 
