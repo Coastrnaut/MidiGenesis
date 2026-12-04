@@ -17,9 +17,9 @@
      "venue": "Journal of New Music Research 50(1):37-51",
      "doi": "10.1080/09298215.2021.1873392",
      "arxiv": "2001.02360",
-     "openalex": "",
+     "openalex": "W3124507227",
      "url": "https://arxiv.org/abs/2001.02360",
-     "version": "published",
+     "version": "preprint (arXiv:2001.02360v3, author version of the JNMR article) read",
      "access": "full_text",
      "locator": "Sec 4 (metric definitions); Sec 5.2 and Table 1 (arXiv v3 pp. 11-12, 17-19)",
      "finding": "Defines chord tone to non-chord tone ratio, pitch consonance score and melody-chord tonal distance, all computed from a melody against its chord labels. On 9,226 melody/chord pairs these metrics separated harmonization methods (template/HMM high consonance, GA low) consistently with a 202-participant listening test.",
@@ -28,7 +28,8 @@
      "limitations": "Triads only, half-bar chords; authors advise using the metrics for insight, not to judge quality; human-composed values are the target, not a maximum.",
      "directness": "direct",
      "counterevidence": "Highest chord-tone fit (template, HMM) was judged 'too conservative': more fit is not better.",
-     "cache_sha256": "ee378f047ab702ea8a5d7c704a44bb80be19220e98d9ca5507b078e556bfb312"
+     "cache_sha256": "ee378f047ab702ea8a5d7c704a44bb80be19220e98d9ca5507b078e556bfb312",
+     "music_domain": true
     },
     {
      "work_key": "arxiv:2010.07518",
@@ -53,7 +54,8 @@
      "revision": 2,
      "directness_note": "Round 3: indirect -> direct. C15 directness definition (lead decision 2026-12-03, review-round3-C15): direct = measured on symbolic music or music generation; no generation test required.",
      "change": "round 3: directness indirect -> direct per review-round3-C15 (lead keeps the stated C15 definition)",
-     "review_status": "reviewed: supports, direct (directness restated for consistency, independent-review-round3-C15, 2026-12-03)"
+     "review_status": "reviewed: supports, direct (directness restated for consistency, independent-review-round3-C15, 2026-12-03)",
+     "music_domain": true
     },
     {
      "work_key": "doi:10.1109/access.2021.3065831",
@@ -63,7 +65,7 @@
      "venue": "IEEE Access 9:42071-42080",
      "doi": "10.1109/access.2021.3065831",
      "arxiv": "",
-     "openalex": "",
+     "openalex": "W3137883189",
      "url": "https://doi.org/10.1109/access.2021.3065831",
      "version": "published",
      "access": "full_text",
@@ -75,7 +77,8 @@
      "directness": "direct",
      "counterevidence": "Matching the human ratio (about 71%) rather than maximising it was the target; higher is not better.",
      "cache_sha256": "00c8629ed405df77d70f865912381e406c8ab40eb4805252b50590e839346b85",
-     "revision": 2
+     "revision": 2,
+     "music_domain": true
     },
     {
      "work_key": "arxiv:1907.05208",
@@ -85,7 +88,7 @@
      "venue": "Proc. 7th International Workshop on Musical Metacreation (MUME 2019), Charlotte (per arXiv comment)",
      "doi": "",
      "arxiv": "1907.05208",
-     "openalex": "",
+     "openalex": "W2962046549",
      "url": "https://arxiv.org/abs/1907.05208",
      "version": "published (arXiv v1 read)",
      "access": "full_text",
@@ -98,7 +101,8 @@
      "counterevidence": "Authors note MGEval improvements did not track the NLL trend and that better training fit did not necessarily improve musical properties.",
      "cache_sha256": "bf02ec37388c9f5b95e7a9f97f867c96ed1d44dc30a62e80794ded8085c8f373",
      "revision": 2,
-     "redteam_note": "RP-152: MGEval features are not chord-relative measures, so Genchel bears weakly on R1 in both directions; it stays partial (not counted) as a link and its contrary bearing is kept as a weak caveat."
+     "redteam_note": "RP-152: MGEval features are not chord-relative measures, so Genchel bears weakly on R1 in both directions; it stays partial (not counted) as a link and its contrary bearing is kept as a weak caveat.",
+     "music_domain": true
     },
     {
      "work_key": "doi:10.5334/tismir.357",
@@ -152,7 +156,7 @@
      "url": "https://doi.org/10.2197/ipsjjip.34.998",
      "version": "published",
      "access": "full_text",
-     "locator": "Abstract; Sec 2.2-2.3 (dataset and multi-expert annotation, p. 999); Sec 3.1-3.2 and Figs 5-7 (pp. 1000-1001); Sec 4.4, Table 2 (p. 1003)",
+     "locator": "Abstract (p. 998); Sec 2.2-2.3 (dataset and multi-expert annotation, pp. 999-1000); Sec 3.1-3.2 and Figs 5-7 (pp. 1000-1001); Sec 4.4 (p. 1003), Table 2 (p. 1004)",
      "finding": "Three music-theory experts annotated chord and non-chord tones (seven types) in 57 classical pieces (7,874 bars, 224,784 note events); 24,966 events (about 11.1%) are non-chord tones. Most non-chord-tone types (neighbour, passing, escape, anticipation) fall markedly less often at harmony onsets (Fig. 6), and non-chord tones other than suspensions are shorter on average than chord tones (Fig. 7). Given score and harmony, a Bayesian classifier labelled non-chord-tone types with weighted F1 0.68. A Transformer baseline reached weighted F1 0.28 (Table 2).",
      "entailment": "Given harmonic labels, the chord-tone versus non-chord-tone status of each note, and its metric and durational profile, is an explicit, annotatable and learnable quantity, supporting the claim that chord context defines measurable pitch relations.",
      "context": "Classical piano/orchestral scores (RWC Classical), expert annotation via a web tool.",
@@ -359,10 +363,10 @@
      "answer_type": "c"
     },
     {
-     "finding": "missed_contrary: Parncutt 2021 and Koops 2018 (chord-label ambiguity), unread",
-     "response": "No open-access full text; not verified, so not merged. Label ambiguity is conceded from read sources (MPB single annotator, NCT multiple valid readings, DeepChoir labels not authoritative, Reed).",
-     "action": "recorded as unread leads only; label validity added to revised_text",
-     "answer_type": "b"
+     "finding": "missed_contrary: Parncutt 2021 and Koops 2018 (chord-label ambiguity)",
+     "response": "Koops et al. 2018 read 2026-12-04 (CC BY publisher PDF, Sec 2.2, Fig. 2, p. 933) and merged as an indirect contrary: four expert annotators agreed only 0.76 on chord roots and about 0.73 on major/minor, and 0.77 with the Billboard consensus (as low as 0.19 for some songs); audio transcription by ear, not symbolic. Parncutt 2021 stays unread (no open access). Label ambiguity was already conceded from read sources (MPB single annotator, NCT multiple valid readings, DeepChoir labels not authoritative, Reed).",
+     "action": "Koops merged as indirect contrary (redteam-C15.json, screening-redteam-C15.csv); label validity already in revised_text; Parncutt remains an unread lead",
+     "answer_type": "c"
     },
     {
      "finding": "additional red-team evidence: Lehmkuhl et al. 2025",
@@ -434,9 +438,9 @@
      "venue": "IEEE Transactions on Multimedia 25:3495-3508",
      "doi": "10.1109/tmm.2022.3161851",
      "arxiv": "2111.04093",
-     "openalex": "",
+     "openalex": "W3213549365",
      "url": "https://arxiv.org/abs/2111.04093",
-     "version": "published",
+     "version": "preprint (arXiv:2111.04093) read; published in IEEE Transactions on Multimedia 25",
      "access": "full_text",
      "locator": "Sec VII-B, Table II (objective metrics); Sec VIII-C (listening-test discussion)",
      "finding": "Melody inconsistency was 0.13 for the theme-conditioned model vs 0.33 for the prompt-based baseline (0.09 in original pieces); theme inconsistency and uncontrollability, computed only against the seq2seq baseline, were 0.27 and 0.24 vs 1.01 and 1.10 (originals 0.05 and 0.04).",
@@ -446,7 +450,8 @@
      "directness": "direct",
      "counterevidence": "Authors report the model reproduces the theme but makes random variations and fails to develop it across the piece (Sec VIII-C); large gap to original pieces remains.",
      "cache_sha256": "4862b01ca8826cf418e9b1e1d7a14c77f88f60374f63f22561e27430f0d92c2a",
-     "revision": 2
+     "revision": 2,
+     "music_domain": true
     },
     {
      "work_key": "arxiv:2208.14345",
@@ -467,7 +472,8 @@
      "limitations": "Ablation evidence is a small listening preference test; accuracy metric is defined by the authors; repeating phrases alone (POP909_lm, 100% accuracy) still sounded poor.",
      "directness": "direct",
      "counterevidence": "Simply repeating phrases achieved perfect form accuracy but poor ratings.",
-     "cache_sha256": "9cd5d3fc4631e7b7e634e1b1214fc0016daf3370e4f28ab6baf2f6d39ae89bf9"
+     "cache_sha256": "9cd5d3fc4631e7b7e634e1b1214fc0016daf3370e4f28ab6baf2f6d39ae89bf9",
+     "music_domain": true
     },
     {
      "work_key": "ismir:2013-161",
@@ -477,7 +483,7 @@
      "venue": "Proc. 14th ISMIR Conference, Curitiba, pp. 549-554",
      "doi": "10.5281/zenodo.1416622",
      "arxiv": "",
-     "openalex": "",
+     "openalex": "W2206284551",
      "url": "https://archives.ismir.net/ismir2013/paper/000161.pdf",
      "version": "published",
      "access": "full_text",
@@ -489,7 +495,8 @@
      "directness": "direct",
      "counterevidence": "The paper states geometric methods cover only limited inexact repetition types.",
      "cache_sha256": "3d036fdd732c1b9b8628606fabe1c3307b59c2e0b63de8a2c3bec753d886eb8f",
-     "redteam_note": "RP-152: support limited to partial retrieval in small 2013 case studies (all ground-truth patterns found exactly for half the pieces; false-positive warning, Sec 4); 2025 discovery accuracy remains low (Wang et al.), so SIARCT-CFP shows detection is possible with error, not a check with known error."
+     "redteam_note": "RP-152: support limited to partial retrieval in small 2013 case studies (all ground-truth patterns found exactly for half the pieces; false-positive warning, Sec 4); 2025 discovery accuracy remains low (Wang et al.), so SIARCT-CFP shows detection is possible with error, not a check with known error.",
+     "music_domain": true
     },
     {
      "work_key": "doi:10.30535/mto.22.1.3",
@@ -507,7 +514,7 @@
      "finding": "Applying a Caplin-derived taxonomy to 482 main themes of Oscar-nominated scores (1930s-2015), 74% were grammatical themes (Example 36). The most frequent theme types (sentence, period, developing period, clause) restate the basic idea within the theme, which the author links to the basic idea serving as a leitmotif that must become familiar ([62], [69]).",
      "entailment": "Recurrence of a basic idea is a countable property of real themes: its restatement can be annotated and counted across a large repertoire, which supports the measurability of thematic recurrence only.",
      "context": "Manual phrase-structure analysis of film themes (one theme per film).",
-     "limitations": "Single-analyst labels without reliability statistics; the author calls the interpretations speculative and provisional ([57]); orchestral film themes, not generated MIDI; counts thematic types, not computed similarity; tests no conditioning or development operation. The measure is one analyst's categorical labels from film soundtracks, partly transcribed by ear (note 15), and the author concedes others may label boundary cases differently ([58]).",
+     "limitations": "Single-analyst labels without reliability statistics; the author calls the interpretations speculative and provisional ([57]); orchestral film themes, not generated MIDI; counts thematic types, not computed similarity; tests no conditioning or development operation. The measure is one analyst's categorical labels from film soundtracks, with examples that cite no source transcribed by the author (note 15), and the author concedes others may label boundary cases differently ([58]).",
      "directness": "indirect",
      "counterevidence": "From the 1990s discursive and motto themes become the majority ([66]); motto themes repeat a motive or ostinato throughout and never reach a responding second half ([4]), so they show recurrence without the phrase-level restatement-and-response of grammatical themes: recurrence is a style choice, and recurrence alone is not development.",
      "cache_sha256": "df73e3631830e1559274ee793f53faac76f7b6f8ad359afecdc9f1c8afb821bd",
@@ -629,9 +636,9 @@
      "answer_type": "c"
     },
     {
-     "finding": "missed_contrary: Tomasevic et al. 2021 (pattern-annotator agreement), unread",
-     "response": "No open-access full text; not verified or merged. The ground-truth concern is partly carried by Wang et al.'s own metric-limitation statement.",
-     "action": "recorded as an unread lead in screening",
+     "finding": "missed_contrary: Tomasevic et al. 2021 (pattern-annotator agreement)",
+     "response": "Read 2026-12-04 (CC BY version, University of Ljubljana repository, Sec 4.1, pp. 201-202) and merged as a direct contrary: pairwise F1 between annotators was 0.61/0.63 at a 5-crotchet tolerance and 0.40 at 1 crotchet, so the ground truth for transformed pattern occurrences is annotator-dependent. It bears on discovering occurrences without a known plan, not on checking a motif the system planned itself, so R2 stays narrowed rather than conceded; Wang et al.'s metric-limitation statement carries the same concern.",
+     "action": "Tomasevic merged as direct contrary (redteam-C15.json, screening-redteam-C15.csv); R2 verdict unchanged (narrow)",
      "answer_type": "c"
     },
     {
@@ -715,7 +722,8 @@
      "limitations": "One genre/corpus; descriptive.",
      "directness": "direct",
      "counterevidence": "none found",
-     "cache_sha256": "0932bc22d7905f683f6654806584677a5bedf659651e427c25d1ad7a82d74c5b"
+     "cache_sha256": "0932bc22d7905f683f6654806584677a5bedf659651e427c25d1ad7a82d74c5b",
+     "music_domain": true
     },
     {
      "work_key": "arxiv:2008.01307",
@@ -737,7 +745,8 @@
      "directness": "direct",
      "counterevidence": "Explicit structure tokens did not increase long-range repetition (Table 2), so supplying structure as input does not by itself realise it.",
      "cache_sha256": "81a86b0c0de4c56d58bb2ef4f77515fe3d248337c07a07160f5f868afee6ffe5",
-     "revision": 2
+     "revision": 2,
+     "music_domain": true
     },
     {
      "work_key": "arxiv:2208.14345",
@@ -758,7 +767,8 @@
      "limitations": "Subjective scores from 10 listeners.",
      "directness": "direct",
      "counterevidence": "Repetition alone deficient.",
-     "cache_sha256": "9cd5d3fc4631e7b7e634e1b1214fc0016daf3370e4f28ab6baf2f6d39ae89bf9"
+     "cache_sha256": "9cd5d3fc4631e7b7e634e1b1214fc0016daf3370e4f28ab6baf2f6d39ae89bf9",
+     "music_domain": true
     },
     {
      "work_key": "doi:10.30535/mto.22.1.3",
@@ -772,11 +782,11 @@
      "url": "https://doi.org/10.30535/mto.22.1.3",
      "version": "published",
      "access": "full_text",
-     "locator": "paras [7]-[8] (theme classes defined by repetition, variation, return or contrast; AA vs AB) and paras [60]-[61], Examples 37-38 (pp. 3 and 14 of 27)",
+     "locator": "paras [6]-[8] (theme classes defined by acceleration, return, variation or contrast; AA vs AB) and paras [59]-[61], Examples 36-38 (pp. 2-3 and 14-15 of 27)",
      "finding": "The taxonomy defines phrase-level theme classes by the operation at the start of the second half (sentence: acceleration; clause: variation; period: return; composite: contrast). Among the grammatical themes (74% of the 482 themes), the period, whose return of the basic idea is a large-scale repetition, is the most common class and the composite (contrast) the least common ([59]-[60], Example 37).",
      "entailment": "Repetition versus variation versus contrast at phrase level is an explicit, countable structural property of real themes, so it can be specified and checked in generated output.",
      "context": "Manual phrase-structure analysis of film themes (one theme per film).",
-     "limitations": "Single-analyst labels without reliability statistics; the author calls the interpretations speculative and provisional ([57]); orchestral film themes, not generated MIDI; counts thematic types, not computed similarity. Labels partly rest on soundtracks transcribed by ear (note 15), and the author concedes others may label boundary cases differently ([58]).",
+     "limitations": "Single-analyst labels without reliability statistics; the author calls the interpretations speculative and provisional ([57]); orchestral film themes, not generated MIDI; counts thematic types, not computed similarity. Examples that cite no source were transcribed by the author (note 15), and the author concedes others may label boundary cases differently ([58]).",
      "directness": "indirect",
      "counterevidence": "From the 1990s discursive and motto themes become the majority ([66]); motto themes repeat a motive or ostinato throughout and never reach a responding second half ([4]), so the four phrase classes do not apply to them and phrase-level repetition structure is a style choice, not a universal.",
      "cache_sha256": "df73e3631830e1559274ee793f53faac76f7b6f8ad359afecdc9f1c8afb821bd",
@@ -1122,7 +1132,7 @@
      "venue": "Proceedings of the 34th International Conference on Machine Learning (ICML), PMLR 70",
      "doi": "",
      "arxiv": "1612.01010",
-     "openalex": "",
+     "openalex": "W2560316200",
      "url": "https://arxiv.org/abs/1612.01010",
      "version": "published",
      "access": "full_text",
@@ -1135,7 +1145,8 @@
      "counterevidence": "none found",
      "cache_sha256": "be2bf8c5ba8f11333367b0b4e20b214093ca0acee4e0e11aab5462a192d183d7",
      "directness_note": "Round 3 (red team RP-152 directness dispute): relabelled direct under the C15 rule (measured on symbolic music or music generation); DeepBach is a symbolic generation system enforcing per-voice ranges during sampling. Accepted in review-round4-C15. Caveat: per-voice range restriction is enforcement by construction (a design property of the sampler), not a measurement; no collision, crossing or overlap outcome is reported, and the enforceability half of R4 rests on this one system.",
-     "review_status": "reviewed round 4 (independent-review-round4-C15, 2026-12-03): relabel to direct accepted (C15 rule: symbolic generation); caveat: enforcement by construction, not a measurement; confirmed review-round5-C15"
+     "review_status": "reviewed round 4 (independent-review-round4-C15, 2026-12-03): relabel to direct accepted (C15 rule: symbolic generation); caveat: enforcement by construction, not a measurement; confirmed review-round5-C15",
+     "music_domain": true
     },
     {
      "work_key": "doi:10.1525/mp.2021.38.5.473",
@@ -1145,7 +1156,7 @@
      "venue": "Music Perception 38(5):473-498",
      "doi": "10.1525/mp.2021.38.5.473",
      "arxiv": "",
-     "openalex": "",
+     "openalex": "W3172223392",
      "url": "https://mcgill.scholaris.ca/bitstreams/46be745e-fd1d-4085-8381-851b51c13bb9/download",
      "version": "published (author accepted manuscript read)",
      "access": "full_text",
@@ -1158,7 +1169,8 @@
      "counterevidence": "Timbral difference between streams can offset crossing; crossing was dropped from one model (Exp. 2).",
      "cache_sha256": "b196d74291e4b8c815f0d242f7a4dc9e0cf6c50dc987bfc5d6a1ad8e084f3f86",
      "revision": 2,
-     "redteam_note": "RP-152: pitch separation and crossing are covariates in a study whose main factor is timbre; the link supports \"partly\", not \"depends on\"."
+     "redteam_note": "RP-152: pitch separation and crossing are covariates in a study whose main factor is timbre; the link supports \"partly\", not \"depends on\".",
+     "music_domain": true
     },
     {
      "work_key": "doi:10.30535/mto.28.3.6",
@@ -1168,7 +1180,7 @@
      "venue": "Music Theory Online 28(3)",
      "doi": "10.30535/mto.28.3.6",
      "arxiv": "",
-     "openalex": "",
+     "openalex": "W4392836602",
      "url": "https://mtosmt.org/issues/mto.22.28.3/mto.22.28.3.mcadams.pdf",
      "version": "published",
      "access": "full_text",
@@ -1180,7 +1192,8 @@
      "directness": "indirect",
      "counterevidence": "Crossing is acceptable when timbres differ, so range bounds are a default, not a rule.",
      "cache_sha256": "b21ea4ce8ef83405dba9a83e8c07a13c998481c79d9eb581509f732a8cf0e34e",
-     "revision": 2
+     "revision": 2,
+     "music_domain": true
     },
     {
      "work_key": "doi:10.1038/s41598-025-16404-8",
@@ -1376,7 +1389,7 @@
    "how_it_compares": "Learned theme conditioning versus MidiGenesis's explicit THEME transformations; both measure theme recurrence."
   }
  ],
- "gaps": "No accessible full-text evidence that register constraints reduce collisions in generated music (Huron 2001 paywalled). Temperley (2007) not read. Pattern-discovery metrics have known precision issues. Most evidence is pop/jazz/classical Western corpora; register evidence is orchestral perception from one lab. Red team RP-152: no human-referenced per-style target bands are set (MidiGenesis bands are self-calibrated); no study measures segregation under single-timbre MIDI playback; Parncutt 2021, Koops 2018, Tomasevic 2021 and Huron 1989 are unread (no open access).",
+ "gaps": "No accessible full-text evidence that register constraints reduce collisions in generated music (Huron 2001 paywalled). Temperley (2007) not read. Pattern-discovery metrics have known precision issues. Most evidence is pop/jazz/classical Western corpora; register evidence is orchestral perception from one lab. Red team RP-152: no human-referenced per-style target bands are set (MidiGenesis bands are self-calibrated); no study measures segregation under single-timbre MIDI playback; Parncutt 2021 and Huron 1989 are unread (no open access); Koops 2018 and Tomasevic 2021 were read and merged as contraries on 2026-12-04.",
  "wording_log": [
   "2026-12-03 lead pass: C15-R1 note (Genchel paraphrase) and C15-R3 note (one generator family) revised; Genchel contrary bearing corrected; from review-round2-C15-C16-C18-C19.json",
   "2026-12-03 RP-096 (lead decision): narrowed to the studied generator family per round-2 review (C15-R3 revised_text: \"unconstrained generators tend to lack\" -> \"the one unconstrained generator family studied (the Jazz Transformer ...) fell short of\")",
@@ -1400,7 +1413,27 @@
   "2026-12-03 RP-097 (round 5, review-round5-C15): no C15-R4 wording change; answer_type added to every redteam_response item; DeepBach directness_note \"Awaiting re-review.\" removed",
   "2026-12-03 RP-132 (round 5, review-round5-C15): claim-level strongest_counterargument response band sentence \"the pop chord-tone band (0.81-0.97) sits above Choi's 71.42% and NCT's about 89% (compared like for like; MPB MAI is not a chord-tone ratio, corrected per review-round4-C15).\" -> proposed_r1_band_response; answer_type c added",
   "2026-12-03 code alignment (paper-code-mismatches, origin/main 753a1b38) RP-132 item 17 C15-R2.argument_note: replaced; previous wording: \"(MG-630)\"",
-  "2026-12-03 RP-095/RP-096 (round 6, review-round6-C15): C15-R2 argument_note '(MG-630, merged, not yet gated)' -> '(MG-630)' (gated 20261203T181655Z) and '; Within' -> '; within'; C15-R3 Chen locator 'Sec III-B and IV-D' -> 'Sec IV-B to IV-D'; C15-R3 round-5 redteam_response response 'Chen locator adds Sec III-B/IV-D, Table I' -> 'Chen locator adds Sec IV-B to IV-D, Table I (Sec III-B corrected per review-round6-C15)'; C15-R3 round-4 redteam_response response 'Chen re-read (Sec III-B, IV-D Table I, IV-E Fig. 10, Sec V)' -> 'Chen re-read (Sec IV-B to IV-D, Table I, IV-E Fig. 10, Sec V; III-B corrected per review-round6-C15)'"
+  "2026-12-03 RP-095/RP-096 (round 6, review-round6-C15): C15-R2 argument_note '(MG-630, merged, not yet gated)' -> '(MG-630)' (gated 20261203T181655Z) and '; Within' -> '; within'; C15-R3 Chen locator 'Sec III-B and IV-D' -> 'Sec IV-B to IV-D'; C15-R3 round-5 redteam_response response 'Chen locator adds Sec III-B/IV-D, Table I' -> 'Chen locator adds Sec IV-B to IV-D, Table I (Sec III-B corrected per review-round6-C15)'; C15-R3 round-4 redteam_response response 'Chen re-read (Sec III-B, IV-D Table I, IV-E Fig. 10, Sec V)' -> 'Chen re-read (Sec IV-B to IV-D, Table I, IV-E Fig. 10, Sec V; III-B corrected per review-round6-C15)'",
+  "2026-12-04 RP-152 T015: Koops et al. 2018 (indirect, R1) and Tomasevic et al. 2021 (direct, R2) read in open full text and merged as contraries; R1 and R2 red-team responses, gaps and unread_leads updated; verdicts unchanged",
+  "2026-12-04 RP-176 reread (audit/reread-C15.json): reasons[C15-R1] doi:10.1080/09298215.2021.1873392 version was: 'published'; now: 'preprint (arXiv:2001.02360v3, author version of the JNMR article) read'",
+  "2026-12-04 RP-176 reread (audit/reread-C15.json): reasons[C15-R2] doi:10.1109/tmm.2022.3161851 version was: 'published'; now: 'preprint (arXiv:2111.04093) read; published in IEEE Transactions on Multimedia 25'",
+  "2026-12-04 RP-176 reread (audit/reread-C15.json): reasons[C15-R1] doi:10.2197/ipsjjip.34.998 locator was: 'Abstract; Sec 2.2-2.3 (dataset and multi-expert annotation, p. 999); Sec 3.1-3.2 and Figs 5-7 (pp. 1000-1001); Sec 4.4, Table 2 (p. 1003)'; now: 'Abstract (p. 998); Sec 2.2-2.3 (dataset and multi-expert annotation, pp. 999-1000); Sec 3.1-3.2 and Figs 5-7 (pp. 1000-1001); Sec 4.4 (p. 1003), Table 2 (p. 1004)'",
+  "2026-12-04 RP-176 reread (audit/reread-C15.json): reasons[C15-R3] doi:10.30535/mto.22.1.3 locator was: 'paras [7]-[8] (theme classes defined by repetition, variation, return or contrast; AA vs AB) and paras [60]-[61], Examples 37-38 (pp. 3 and 14 of 27)'; now: 'paras [6]-[8] (theme classes defined by acceleration, return, variation or contrast; AA vs AB) and paras [59]-[61], Examples 36-38 (pp. 2-3 and 14-15 of 27)'",
+  "2026-12-04 RP-176 reread (audit/reread-C15.json): reasons[C15-R3] doi:10.30535/mto.22.1.3 limitations was: 'Single-analyst labels without reliability statistics; the author calls the interpretations speculative and provisional ([57]); orchestral film themes, not generated MIDI; counts thematic types, not computed similarity. Labels partly rest on soundtracks transcribed by ear (note 15), and the author concedes others may label boundary cases differently ([58]).'; now: 'Single-analyst labels without reliability statistics; the author calls the interpretations speculative and provisional ([57]); orchestral film themes, not generated MIDI; counts thematic types, not computed similarity. Examples that cite no source were transcribed by the author (note 15), and the author concedes others may label boundary cases differently ([58]).'",
+  "2026-12-04 RP-176 reread (audit/reread-C15.json): reasons[C15-R1] doi:10.1080/09298215.2021.1873392 music_domain was: '(missing)'; now: 'true'",
+  "2026-12-04 RP-176 reread (audit/reread-C15.json): reasons[C15-R1] arxiv:2010.07518 music_domain was: '(missing)'; now: 'true'",
+  "2026-12-04 RP-176 reread (audit/reread-C15.json): reasons[C15-R1] doi:10.1109/access.2021.3065831 music_domain was: '(missing)'; now: 'true'",
+  "2026-12-04 RP-176 reread (audit/reread-C15.json): reasons[C15-R2] doi:10.1109/tmm.2022.3161851 music_domain was: '(missing)'; now: 'true'",
+  "2026-12-04 RP-176 reread (audit/reread-C15.json): reasons[C15-R2] arxiv:2208.14345 music_domain was: '(missing)'; now: 'true'",
+  "2026-12-04 RP-176 reread (audit/reread-C15.json): reasons[C15-R2] ismir:2013-161 music_domain was: '(missing)'; now: 'true'",
+  "2026-12-04 RP-176 reread (audit/reread-C15.json): reasons[C15-R3] arxiv:2010.07518 music_domain was: '(missing)'; now: 'true'",
+  "2026-12-04 RP-176 reread (audit/reread-C15.json): reasons[C15-R3] arxiv:2008.01307 music_domain was: '(missing)'; now: 'true'",
+  "2026-12-04 RP-176 reread (audit/reread-C15.json): reasons[C15-R3] arxiv:2208.14345 music_domain was: '(missing)'; now: 'true'",
+  "2026-12-04 RP-176 reread (audit/reread-C15.json): reasons[C15-R4] arxiv:1612.01010 music_domain was: '(missing)'; now: 'true'",
+  "2026-12-04 RP-176 reread (audit/reread-C15.json): reasons[C15-R4] doi:10.1525/mp.2021.38.5.473 music_domain was: '(missing)'; now: 'true'",
+  "2026-12-04 RP-176 reread (audit/reread-C15.json): reasons[C15-R4] doi:10.30535/mto.28.3.6 music_domain was: '(missing)'; now: 'true'",
+  "2026-12-04 RP-176 reread (audit/reread-C15.json): reasons[C15-R1] arxiv:1907.05208 music_domain was: '(missing)'; now: 'true'",
+  "2026-12-04 RP-176 reread (lead, consistency with audit/reread-C15.json C15-R3 fix): reasons[C15-R2] doi:10.30535/mto.22.1.3 limitations was: 'Single-analyst labels without reliability statistics; the author calls the interpretations speculative and provisional ([57]); orchestral film themes, not generated MIDI; counts thematic types, not computed similarity; tests no conditioning or development operation. The measure is one analyst's categorical labels from film soundtracks, partly transcribed by ear (note 15), and the author concedes others may label boundary cases differently ([58]).'; now: 'Single-analyst labels without reliability statistics; the author calls the interpretations speculative and provisional ([57]); orchestral film themes, not generated MIDI; counts thematic types, not computed similarity; tests no conditioning or development operation. The measure is one analyst's categorical labels from film soundtracks, with examples that cite no source transcribed by the author (note 15), and the author concedes others may label boundary cases differently ([58]).'"
  ],
  "redteam_response": {
   "rp": "RP-152",
@@ -1418,8 +1451,6 @@
   },
   "unread_leads": [
    "Parncutt 2021",
-   "Koops et al. 2018",
-   "Tomasevic et al. 2021",
    "Huron 1989 (sought round 4: publisher PDF only, HTTP 403, no OA)"
   ],
   "merged": "12 contrary or link entries with merged_from \"redteam-RP-152\" and the DeepBach directness change were re-reviewed in review-round4-C15: DeepChoir, Wang-Kuo-Su, Yin, Li, Jhang, Ji and Lehmkuhl verified (Ji and Lehmkuhl with corrections), Music Transformer and Disbergen accurate in part (corrected), Chen et al. 2019 and Popescu et al. 2021 partial and not counted, DeepBach direct accepted.",

@@ -75,3 +75,4 @@ MVP = US1 (blind case with verified evidence); then US2 audit; then US3 and vali
 ## OpenAlex re-run (2026-12-03)
 
 - [X] T013 Redo the two anonymous identity calls with the bearer key (DOI filter now over all 25 evidence DOIs: 18 returned, every recorded ID matched; title search for Who&When: not in top 10), resolve Who&When by works/doi to W6948524426, add openalex_note to all 20 evidence entries and update search_note in lit/redteam-C11.json; 3 calls logged in lit/search-log-redteam-C11.jsonl
+- [X] T014 OpenAlex reconfirmation 2026-12-04 via the shared bearer-key client: DOI filter over the 18 distinct evidence DOIs (17 returned, all IDs match), works/doi for 2505.00212 (W6948524426), Who&When title search still not in top 10; noted in lit/redteam-C11.json search_note; no verdict change
