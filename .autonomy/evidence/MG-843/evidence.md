@@ -16,3 +16,10 @@ Revision tested: `119a6a17a` (branch feat/mg-843-oracles-part1; main 51984ce9d m
 Note: the before list was taken on 274242a9; the after list on the feature before merging 51984ce9d. The merged main added
 its own tests (1308 in the full run); the MG-843 diff is exactly governance.oracle_independence and
 governance.r6_oracle_metric_family_parity. Logs hold commands, counts and paths only (user name redacted); no credentials.
+
+## Rerun after the final merge of main (d526a434f, merge 0f47b82f7)
+
+| Step | Command | Exit | Log | sha256 |
+|------|---------|------|-----|--------|
+| configure + Release build | `cmake --preset windows-msvc`; `cmake --build --preset windows-msvc-release -j 8` | 0 / 0 | - | - |
+| full Release ctest | `ctest --preset windows-msvc-release -j 8` | 0 (1310/1310) | ctest-release-full-final.log | `d8a653fff720f3dbfc17c92b9c11eb3157a6e39a2434116ea5045489a4d6183f` |
