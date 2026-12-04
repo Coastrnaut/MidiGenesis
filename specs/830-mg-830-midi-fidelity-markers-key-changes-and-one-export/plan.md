@@ -136,8 +136,8 @@ with a reason.
   of that project + ws export (text and --json), album add-track of the plan + album export
   (`tests/fixtures/r6/midi_fidelity/album.json`); every path's `midi_rewritten:`/`midi_key_approximated:`/`export_drop:`
   lines are equal and non-empty. generate --out (progressive_trance seed 104, key A:lydian, --project) prints a
-  non-empty report equal to midi-export of its own project. A clean export (C major plan without overlaps) prints no
-  report line; a refused export (target exists) prints none and keeps its exit code.
+  non-empty report equal to midi-export of its own project. A clean export (`tests/fixtures/r6/midi_fidelity/clean_major.mgl`, C major, no overlaps) prints no
+  report line and its bytes equal the SMF export version 3 sha256 pinned from main fed79d96; a refused export (target exists) prints none and keeps its exit code.
 
 Evidence: `.autonomy/evidence/MG-830/midi-fidelity.md` (commands, exit codes, log sha256, revision).
 
@@ -194,6 +194,9 @@ per-area lists (core, cli, mcp).
 - Section gaps are not representable by start markers; an imported song closes gaps into the preceding section.
 - Studio CLI `snapshot --out FILE.mid`, `pipeline --out` and `preview --out` do not print the report yet (outside the
   six paths named by R6-254); a follow-up id can add them with the same helper.
+
+- The CLI test exports a one-track album; one report block per .mid file for several tracks is covered by code review
+  only (same loop).
 
 ## Complexity Tracking
 
