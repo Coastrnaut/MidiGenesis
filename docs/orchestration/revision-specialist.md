@@ -39,6 +39,23 @@ tolerance, unregistered objective, bad band or weight, failed critique), `orch.r
 `revisionProposal` returns an MG-202 transaction request authored by `revision_specialist`; nothing changes before
 user approval.
 
+## What the reviser is, and what it is not
+
+The reviser is **deterministic seeded regeneration** (generate and test), not located repair:
+
+- each patch re-runs the track's own planned engine over the finding's bars with a different seed
+  (`ctx.seed + 1000 x position + k`); it does not edit individual notes, does not reason about why the finding
+  occurred and does not target the cause (for example a specific interval or rhythm);
+- a variant is kept only by testing it afterwards: nothing outside the window changed, it is not a near copy, the
+  finding's deviation shrank and no guarded objective regressed. Up to `4 x candidatesPerFinding` seeds are tried;
+  when none passes, the finding is reported as infeasible;
+- the finding's deviation is measured against the piece's own median for that slice kind (MG-272 localization: the
+  bar, track or phrase value minus the median of the same kind), not against a brief or intent constraint. A
+  smaller deviation means the window moved towards the rest of the piece, not towards a stated goal;
+- the critic lists the intent constraints among its inputs but does not evaluate them; findings come from the
+  registered metrics only;
+- the same snapshot, critique, request and seed always give the same variants.
+
 ## Guarantees
 
 - Locked notes, tracks and sections are never changed (skips plus the lock invariant on every dry run); a locked note

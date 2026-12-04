@@ -64641,7 +64641,7 @@
     "baseline_count": 136,
     "new_count": 165,
     "plan": "autocreator.md",
-    "historical_plan": "docs/archive/autocreator-round1.md",
+    "historical_plan": "docs/lab/engineering/rounds/archive/autocreator-round1.md",
     "scope_note": "Historical MG-001..136 unchanged; new pending entries. MG-069..075 and MG-128 specialized-model scope superseded where applicable; historical gate and real validation remain unchanged."
   },
   "round3": {
@@ -64649,8 +64649,8 @@
     "baseline_count": 301,
     "new_count": 280,
     "plan": "autocreator.md",
-    "historical_plan": "docs/archive/autocreator-round2.md",
-    "append_manifest": "docs/round3/ledger-append.json",
+    "historical_plan": "docs/lab/engineering/rounds/archive/autocreator-round2.md",
+    "append_manifest": "docs/lab/engineering/rounds/round3/ledger-append.json",
     "scope_note": "Round 3 owner authorized; initial prior 301 records preserved; complete MG-301 before dependent work, and reconcile any concurrent prior-round commits without discarding evidence."
   },
   "round4": {
@@ -64659,9 +64659,9 @@
     "new_count": 29,
     "baseline_records_sha256": "da81e1ce5772889de038017170117b2181e181e1dd849dfd27008bc2d051ad09",
     "plan": "autocreator.md",
-    "historical_plan": "docs/archive/autocreator-round3.md",
-    "append_manifest": "docs/round4/ledger-append.json",
-    "owner_plan": "docs/round4/round4-plan.md",
+    "historical_plan": "docs/lab/engineering/rounds/archive/autocreator-round3.md",
+    "append_manifest": "docs/lab/engineering/rounds/round4/ledger-append.json",
+    "owner_plan": "docs/lab/engineering/rounds/round4/round4-plan.md",
     "scope_note": "Round 4 (AI-first studio) owner authorized 2026-12-01; the 581 prior records are preserved exactly as data (digest baseline_records_sha256 at baseline_revision); 29 new records appended pending by `ledger.py extend --round 4`; never re-append."
   },
   "round5": {
@@ -64670,9 +64670,9 @@
     "new_count": 32,
     "baseline_records_sha256": "a3cb953366e2b7fe0ef534c084d562eaa23493ee48b87f2c97ce35240d19114d",
     "plan": "autocreator.md",
-    "historical_plan": "docs/archive/autocreator-round4.md",
-    "append_manifest": "docs/round5/ledger-append.json",
-    "owner_plan": "docs/round5/round5-plan.md",
+    "historical_plan": "docs/lab/engineering/rounds/archive/autocreator-round4.md",
+    "append_manifest": "docs/lab/engineering/rounds/round5/ledger-append.json",
+    "owner_plan": "docs/lab/engineering/rounds/round5/round5-plan.md",
     "scope_note": "Round 5 (full songs and albums with Claude and Qwen) owner approved 2026-12-03; the 611 prior records (Round 4 owner amendment MG-611 included) are preserved exactly as data (digest baseline_records_sha256 at baseline_revision); 32 new records appended pending by `ledger.py extend --round 5`; never re-append."
   }
 }

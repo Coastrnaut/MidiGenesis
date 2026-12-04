@@ -1,6 +1,6 @@
 #pragma once
 // Round 4 Review hub (MG-600). Qt-free table (mg_core) of the Review page's sections, views and actions and of the route
-// from every MG-584 catalogue item homed on Review (docs/round4/ux/ia-catalogue.json) to the section, view or action that
+// from every MG-584 catalogue item homed on Review (docs/lab/engineering/rounds/round4/ux/ia-catalogue.json) to the section, view or action that
 // shows it. Contract: specs/600-mg-600-review-hub/contracts/review-hub.md.
 //
 // A step is one activation that changes what is shown: choosing a section is step 1; choosing a view or running a

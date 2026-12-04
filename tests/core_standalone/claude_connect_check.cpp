@@ -264,6 +264,67 @@ MG_TEST_MAIN(claude_connect_check) {
         check(!conn.commit(kFakeKey, v).connected && c.calls.empty(), "failed outcome not committed");
     }
 
+    // Fix 2026-12-03 (paper item 3): a pinned model replaces the newest-Opus default; the default is unchanged.
+    {
+        auto pinnedRun = [&](const std::string& pin, MockModels& m, RecordingCommit& c, ConnectResult* res) {
+            m.script = {okBody(kTwoOpusPage1), okBody(kTwoOpusPage2)};
+            ClaudeConnector conn(m, c);
+            conn.setPinnedModel(pin);
+            std::atomic<bool> cancel{false};
+            auto v = conn.validate(kFakeKey, true, cancel);
+            if (res) *res = conn.commit(kFakeKey, v);
+            return v;
+        };
+        {
+            MockModels m;
+            RecordingCommit c;
+            ConnectResult r;
+            auto v = pinnedRun("claude-opus-old", m, c, &r);
+            check(v.ok && v.selection.found && v.selection.pinned && v.selection.model.id == "claude-opus-old", "pinned model selected");
+            check(v.selection.reason.find("pinned") != std::string::npos, "pinned reason");
+            check(r.connected && r.pinned && r.model.id == "claude-opus-old", "pinned model committed");
+            check(c.calls.size() == 3 && c.calls[2] == "profile:claude-opus-old", "pinned profile applied");
+            check(r.statusText.find("pinned") != std::string::npos, "status names the pin");
+        }
+        {
+            MockModels m;
+            RecordingCommit c;
+            auto v = pinnedRun("  claude-sonnet-x ", m, c, nullptr);
+            check(v.ok && v.selection.pinned && !v.selection.isOpus && v.selection.model.id == "claude-sonnet-x",
+                  "a pinned non-Opus model is the person's choice (no NoOpus offer), trimmed");
+        }
+        {
+            MockModels m;
+            RecordingCommit c;
+            ConnectResult r;
+            auto v = pinnedRun("claude-opus-missing", m, c, &r);
+            check(!v.ok && v.error.kind == ConnectErrorKind::PinnedUnavailable && v.error.code == "connect.pinned_unavailable",
+                  "unlisted pin refused");
+            check(!v.selection.found && v.error.message.find("claude-opus-missing") != std::string::npos, "no silent fallback; pin named");
+            check(!r.connected && c.calls.empty(), "nothing committed for an unavailable pin");
+        }
+        {
+            MockModels m;
+            m.script = {okBody(page({model("opus-ret", "Claude Opus R", "2026-12-01T00:00:00Z", "opus", "retired"),
+                                     model("opus-act", "Claude Opus A", "2026-01-01T00:00:00Z", "opus")}, false, ""))};
+            RecordingCommit c;
+            ClaudeConnector conn(m, c);
+            conn.setPinnedModel("opus-ret");
+            std::atomic<bool> cancel{false};
+            auto v = conn.validate(kFakeKey, true, cancel);
+            check(!v.ok && v.error.kind == ConnectErrorKind::PinnedUnavailable, "retired pin refused");
+        }
+        {
+            MockModels m;
+            RecordingCommit c;
+            auto v = pinnedRun("", m, c, nullptr);
+            check(v.ok && !v.selection.pinned && v.selection.model.id == "claude-opus-new", "no pin: newest Opus as before");
+        }
+        check(connectErrorName(ConnectErrorKind::PinnedUnavailable) == "pinned_unavailable", "pinned error name");
+        auto all = parseModelsPage(kTwoOpusPage1, 0).value().models;
+        check(selectPinnedModel(all, "claude-sonnet-x").found && !selectPinnedModel(all, "nope").found, "selectPinnedModel");
+    }
+
     if (failures == 0) std::printf("claude_connect_check: OK\n");
     return failures == 0 ? 0 : 1;
 }

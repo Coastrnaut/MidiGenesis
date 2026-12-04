@@ -1,0 +1,273 @@
+# After merging main (81741fc6): configure, core Release + Release builds (0 warnings/errors, /W4 /WX), targeted ctest
+## core-release -R provider|retry|transport|anthropic|lmstudio|capab|audit|ai|governance|docs|resilien|budget|claude|connect|ux.
+ 1/42 Test #330: cli.campaign_clean ..............................   Passed    0.11 sec
+ 2/42 Test #331: cli.campaign_interrupted ........................   Passed    0.21 sec
+ 3/42 Test #249: ux.usability_baseline_negative ..................   Passed    1.01 sec
+ 4/42 Test #262: benchmark.round1_audit_unit .....................   Passed    2.07 sec
+ 5/42 Test  #75: core.provider_ops ...............................   Passed    0.12 sec
+ 6/42 Test #613: core.pairwise_judge .............................   Passed    0.48 sec
+ 7/42 Test #241: ux.glossary .....................................   Passed    0.48 sec
+ 8/42 Test #239: ux.capability_map ...............................   Passed    2.60 sec
+ 9/42 Test #619: core.batch_campaign .............................   Passed    0.20 sec
+10/42 Test #263: benchmark.round1_audit ..........................   Passed    0.26 sec
+11/42 Test #243: ux.wireframes ...................................   Passed    0.35 sec
+12/42 Test #181: ux.task_analysis ................................   Passed    0.16 sec
+13/42 Test #574: perf.frame_budget_checker .......................   Passed    0.23 sec
+14/42 Test #650: core.ai_activity ................................   Passed    0.21 sec
+15/42 Test #182: ux.task_analysis_negative .......................   Passed    3.24 sec
+16/42 Test #247: ux.trust_language ...............................   Passed    0.38 sec
+17/42 Test #332: cli.campaign_resume .............................   Passed    0.11 sec
+18/42 Test #135: core.connection_status ..........................   Passed    0.03 sec
+19/42 Test #575: perf.frame_budget_record ........................   Passed    0.29 sec
+20/42 Test #513: core.proposal_detail ............................   Passed    0.06 sec
+21/42 Test #532: core.workspace_journal_maintenance_standalone ...   Passed    0.14 sec
+22/42 Test #333: cli.campaign_resume_missing .....................   Passed    0.03 sec
+23/42 Test #603: core.ai_song_flow ...............................   Passed    0.03 sec
+24/42 Test #567: core.provider_handoff ...........................   Passed    0.08 sec
+25/42 Test  #67: core.retry_policy_standalone ....................   Passed    0.03 sec
+26/42 Test #479: core.workspace_agent_provider_standalone ........   Passed    0.06 sec
+27/42 Test  #15: core.claude_connect .............................   Passed    0.02 sec
+28/42 Test  #55: core.memory_budget_standalone ...................   Passed    0.07 sec
+29/42 Test  #14: core.provider_routing ...........................   Passed    0.02 sec
+30/42 Test #549: core.shell_transport ............................   Passed    0.06 sec
+31/42 Test #543: core.fault_autosave_uncertain_standalone ........   Passed    0.02 sec
+32/42 Test  #60: core.failover_policy_standalone .................   Passed    0.03 sec
+33/42 Test #523: core.ab_audition ................................   Passed    0.03 sec
+34/42 Test  #57: core.provider_budget_standalone .................   Passed    0.03 sec
+35/42 Test  #72: core.workspace_budget_link_standalone ...........   Passed    0.02 sec
+36/42 Test  #58: core.provider_audit_standalone ..................   Passed    0.02 sec
+37/42 Test  #74: core.transport_standalone .......................   Passed    0.02 sec
+38/42 Test #485: core.workspace_storage_budget_standalone ........   Passed    0.03 sec
+39/42 Test #248: ux.trust_language_negative ......................   Passed    4.66 sec
+40/42 Test #244: ux.wireframes_negative ..........................   Passed    5.94 sec
+41/42 Test #242: ux.glossary_negative ............................   Passed    6.96 sec
+42/42 Test #240: ux.capability_map_negative ......................   Passed   42.04 sec
+100% tests passed out of 42
+## release, same regex + real_validation|threat
+  1/226 Test  #791: cli.campaign_clean ..............................   Passed    0.06 sec
+  2/226 Test  #792: cli.campaign_interrupted ........................   Passed    0.26 sec
+  3/226 Test  #664: governance.final_reconcile_round4_negative ......   Passed   73.29 sec
+  4/226 Test #1142: governance.final_reconcile_round5_negative ......   Passed   78.95 sec
+  5/226 Test  #631: governance.round3_migration .....................   Passed   46.62 sec
+  6/226 Test  #633: governance.round4_migration .....................   Passed   51.08 sec
+  7/226 Test  #603: governance.baseline_negative ....................   Passed  172.12 sec
+  8/226 Test  #636: governance.round5_migration .....................   Passed   53.83 sec
+  9/226 Test  #600: governance.sbom .................................   Passed   52.36 sec
+ 10/226 Test  #882: governance.quality_gate .........................   Passed  186.83 sec
+ 11/226 Test  #601: governance.distribution .........................   Passed   37.46 sec
+ 12/226 Test  #679: docs.check ......................................   Passed   25.52 sec
+ 13/226 Test  #617: governance.architecture .........................   Passed   44.52 sec
+ 14/226 Test  #624: governance.round2_audit .........................   Passed  227.57 sec
+ 15/226 Test  #622: governance.protocol_negative ....................   Passed   17.91 sec
+ 16/226 Test  #621: governance.threat_model .........................   Passed   18.42 sec
+ 17/226 Test  #690: docs.round3_guides_negative .....................   Passed   20.45 sec
+ 18/226 Test  #699: ux.capability_map_negative ......................   Passed   64.98 sec
+ 19/226 Test  #639: governance.research_register ....................   Passed   18.92 sec
+ 20/226 Test  #606: governance.active_scope .........................   Passed    2.31 sec
+ 21/226 Test  #620: governance.threat_model_negative ................   Passed   23.58 sec
+ 22/226 Test  #616: governance.architecture_negative ................   Passed   15.69 sec
+ 23/226 Test  #612: governance.qt_forward_decl ......................   Passed   12.06 sec
+ 24/226 Test  #652: governance.evaluation_protocol_negative .........   Passed   10.70 sec
+ 25/226 Test  #628: governance.owner_scripts ........................   Passed    7.75 sec
+ 26/226 Test  #599: governance.ledger_validator .....................   Passed   17.19 sec
+ 27/226 Test  #660: governance.provider_privacy_negative ............   Passed    8.19 sec
+ 28/226 Test  #670: governance.handoff_negative .....................   Passed    7.47 sec
+ 29/226 Test #1133: governance.lab_bin_drop .........................   Passed   24.64 sec
+ 30/226 Test  #714: docs.guide_facts_negative .......................   Passed    8.03 sec
+ 31/226 Test  #716: docs.round4_research_negative ...................   Passed    7.91 sec
+ 32/226 Test  #662: governance.final_reconcile ......................   Passed   16.86 sec
+ 33/226 Test  #510: test_provider_studio ............................   Passed    9.21 sec
+ 34/226 Test  #602: governance.qt_attribution .......................   Passed    9.34 sec
+ 35/226 Test  #691: docs.check_negative .............................   Passed    8.91 sec
+ 36/226 Test  #885: governance.offline_probe_negative ...............   Passed    6.51 sec
+ 37/226 Test  #711: docs.guide_ai_composer ..........................   Passed    7.39 sec
+ 38/226 Test  #713: docs.guide_developer_architecture ...............   Passed    6.61 sec
+ 39/226 Test  #655: governance.accessibility_claims .................   Passed    3.55 sec
+ 40/226 Test  #712: docs.guide_privacy_security .....................   Passed    8.71 sec
+ 41/226 Test  #351: test_provider_local .............................   Passed    5.42 sec
+ 42/226 Test  #587: governance.screenshot_inventory_selftest ........   Passed    7.03 sec
+ 43/226 Test  #643: governance.research_backlog_negative ............   Passed   10.39 sec
+ 44/226 Test  #886: governance.evidence_map_negative ................   Passed    4.09 sec
+ 45/226 Test  #479: test_memory_budget ..............................   Passed    6.02 sec
+ 46/226 Test  #355: test_provider_smoke .............................   Passed    4.79 sec
+ 47/226 Test  #354: test_provider_settings ..........................   Passed    1.06 sec
+ 48/226 Test  #672: governance.release_docs_negative ................   Passed    3.98 sec
+ 49/226 Test  #615: governance.gate_evidence_negative ...............   Passed    8.80 sec
+ 50/226 Test  #377: governance.workspace_fault_oracle ...............   Passed    3.79 sec
+ 51/226 Test  #666: governance.ia_catalogue_negative ................   Passed    2.72 sec
+ 52/226 Test  #703: ux.wireframes_negative ..........................   Passed    9.89 sec
+ 53/226 Test #1141: docs.round5_handoff_negative ....................   Passed    2.21 sec
+ 54/226 Test  #508: test_provider_panel .............................   Passed    4.76 sec
+ 55/226 Test  #707: ux.trust_language_negative ......................   Passed    6.39 sec
+ 56/226 Test  #701: ux.glossary_negative ............................   Passed    9.82 sec
+ 57/226 Test #1135: docs.song_album_guide_negative ..................   Passed    2.76 sec
+ 58/226 Test  #721: benchmark.round1_audit_unit .....................   Passed    3.21 sec
+ 59/226 Test  #665: governance.ia_catalogue .........................   Passed    1.52 sec
+ 60/226 Test  #605: governance.active_scope_negative ................   Passed    3.65 sec
+ 61/226 Test  #618: governance.edit_paths_negative ..................   Passed    2.26 sec
+ 62/226 Test  #506: test_provider_entrypoints .......................   Passed    3.32 sec
+ 63/226 Test  #884: governance.offline_probe_selftest ...............   Passed    2.59 sec
+ 64/226 Test  #607: governance.ci_evidence ..........................   Passed    3.80 sec
+ 65/226 Test  #407: test_ai_connection_wiring .......................   Passed    2.21 sec
+ 66/226 Test  #303: test_staged_campaign ............................   Passed    2.05 sec
+ 67/226 Test  #683: docs.round3_guide_mg573 .........................   Passed    2.00 sec
+ 68/226 Test  #623: governance.protocol .............................   Passed    1.21 sec
+ 69/226 Test #1134: docs.song_album_guide_mg640 .....................   Passed    4.11 sec
+ 70/226 Test  #684: docs.round3_guide_mg574 .........................   Passed    1.72 sec
+ 71/226 Test  #689: docs.round4_guide_mg604 .........................   Passed    1.94 sec
+ 72/226 Test  #586: governance.screenshot_inventory .................   Passed    0.39 sec
+ 73/226 Test  #361: test_streaming_claude ...........................   Passed    1.46 sec
+ 74/226 Test  #641: ux.task_analysis_negative .......................   Passed    7.53 sec
+ 75/226 Test  #682: docs.round3_guide_mg572 .........................   Passed    1.38 sec
+ 76/226 Test  #648: governance.workspace_access .....................   Passed    0.83 sec
+ 77/226 Test  #626: governance.daw_reaper_reports ...................   Passed    0.99 sec
+ 78/226 Test  #686: docs.panel_reference_negative ...................   Passed    0.74 sec
+ 79/226 Test  #324: test_claude_messages ............................   Passed    1.08 sec
+ 80/226 Test  #604: governance.baseline_integrity ...................   Passed    0.88 sec
+ 81/226 Test  #614: governance.gate_evidence ........................   Passed    0.81 sec
+ 82/226 Test  #669: governance.handoff ..............................   Passed    0.39 sec
+ 83/226 Test  #654: governance.accessibility_review_negative ........   Passed    0.96 sec
+ 84/226 Test  #642: governance.research_backlog .....................   Passed    0.78 sec
+ 85/226 Test  #408: test_ai_settings_page ...........................   Passed    0.33 sec
+ 86/226 Test  #668: governance.release_readiness ....................   Passed    1.03 sec
+ 87/226 Test  #646: governance.workspace_schema_oracle ..............   Passed    0.86 sec
+ 88/226 Test  #350: test_provider_integration_gate ..................   Passed    0.96 sec
+ 89/226 Test  #611: governance.owner_walkthrough_negative ...........   Passed    1.15 sec
+ 90/226 Test  #698: ux.capability_map ...............................   Passed    1.34 sec
+ 91/226 Test  #609: governance.keyboard_journey_negative ............   Passed    1.12 sec
+ 92/226 Test #1140: docs.round5_handoff .............................   Passed    0.94 sec
+ 93/226 Test  #647: governance.workspace_envelope_oracle ............   Passed    0.51 sec
+ 94/226 Test  #378: test_provider_budget_sqlite .....................   Passed    0.69 sec
+ 95/226 Test  #887: governance.evidence_map .........................   Passed    0.49 sec
+ 96/226 Test  #708: ux.usability_baseline_negative ..................   Passed    1.19 sec
+ 97/226 Test  #429: test_connect_claude_dialog ......................   Passed    0.60 sec
+ 98/226 Test  #381: test_retry_policy_sqlite ........................   Passed    0.55 sec
+ 99/226 Test  #322: test_budget_http ................................   Passed    0.45 sec
+100/226 Test #1116: core.pairwise_judge .............................   Passed    0.64 sec
+101/226 Test  #323: test_claude_connect .............................   Passed    0.56 sec
+102/226 Test  #656: governance.accessibility_claims_negative ........   Passed    0.60 sec
+103/226 Test  #509: test_provider_parameters_panel ..................   Passed    0.33 sec
+104/226 Test  #352: test_provider_parameters ........................   Passed    0.60 sec
+105/226 Test  #685: docs.panel_reference ............................   Passed    0.24 sec
+106/226 Test  #625: governance.owner_review .........................   Passed    0.33 sec
+107/226 Test #1045: docs.artwork ....................................   Passed    0.30 sec
+108/226 Test  #645: governance.workspace_adr_negative ...............   Passed    0.24 sec
+109/226 Test  #150: test_campaign ...................................   Passed    0.80 sec
+110/226 Test  #658: governance.round4_accessibility_gate_negative ...   Passed    0.48 sec
+111/226 Test  #722: benchmark.round1_audit ..........................   Passed    0.38 sec
+112/226 Test  #651: governance.evaluation_protocol ..................   Passed    0.62 sec
+113/226 Test  #644: governance.workspace_adr ........................   Passed    0.65 sec
+114/226 Test  #718: docs.round5_research_negative ...................   Passed    0.64 sec
+115/226 Test  #589: ux.inventory_negative ...........................   Passed    1.05 sec
+116/226 Test  #619: governance.edit_paths ...........................   Passed    0.47 sec
+117/226 Test  #630: governance.baseline_report ......................   Passed    0.33 sec
+118/226 Test  #671: governance.release_docs .........................   Passed    0.50 sec
+119/226 Test  #394: governance.workspace_sqlite_oracle ..............   Passed    0.77 sec
+120/226 Test  #383: test_provider_audit_sqlite ......................   Passed    0.49 sec
+121/226 Test  #688: docs.round4_scripted_journeys_negative ..........   Passed    0.32 sec
+122/226 Test  #358: test_resilience_http ............................   Passed    0.36 sec
+123/226 Test  #717: docs.round5_research_mg613 ......................   Passed    0.25 sec
+124/226 Test  #700: ux.glossary .....................................   Passed    0.41 sec
+125/226 Test #1138: docs.round5_journey_oracles_negative ............   Passed    0.26 sec
+126/226 Test  #629: governance.owner_scripts_selftest ...............   Passed    0.40 sec
+127/226 Test  #659: governance.provider_privacy .....................   Passed    0.36 sec
+128/226 Test  #507: test_provider_handoff_dialog ....................   Passed    0.49 sec
+129/226 Test  #653: governance.accessibility_review .................   Passed    0.46 sec
+130/226 Test  #650: governance.workspace_access_negative_sql ........   Passed    0.55 sec
+131/226 Test  #715: docs.round4_research_mg583 ......................   Passed    0.51 sec
+132/226 Test  #657: governance.round4_accessibility_gate ............   Passed    0.69 sec
+133/226 Test  #687: docs.round4_scripted_journeys ...................   Passed    0.59 sec
+134/226 Test  #627: governance.daw_ableton_reports ..................   Passed    0.33 sec
+135/226 Test #1154: docs.online_offer_policy ........................   Passed    0.20 sec
+136/226 Test  #649: governance.workspace_access_negative ............   Passed    0.30 sec
+137/226 Test  #321: test_audit_replay ...............................   Passed    0.27 sec
+138/226 Test #1122: core.batch_campaign .............................   Passed    0.42 sec
+139/226 Test  #610: governance.owner_walkthrough ....................   Passed    0.21 sec
+140/226 Test  #348: test_provider_factory ...........................   Passed    0.26 sec
+141/226 Test  #144: test_audit ......................................   Passed    0.15 sec
+142/226 Test #1114: docs.songwriter_guide_ab_mg628 ..................   Passed    0.23 sec
+143/226 Test  #608: governance.keyboard_journey .....................   Passed    0.38 sec
+144/226 Test  #379: test_budget_link_sqlite .........................   Passed    0.19 sec
+145/226 Test  #148: test_budget .....................................   Passed    0.18 sec
+146/226 Test #1137: docs.round5_journey_oracles .....................   Passed    0.49 sec
+147/226 Test  #368: test_transport_service ..........................   Passed    0.42 sec
+148/226 Test #1064: perf.frame_budget_checker .......................   Passed    0.34 sec
+149/226 Test #1065: perf.frame_budget_record ........................   Passed    0.24 sec
+150/226 Test #1115: docs.songwriter_guide_ab_negative ...............   Passed    0.27 sec
+151/226 Test  #706: ux.trust_language ...............................   Passed    0.36 sec
+152/226 Test  #613: governance.qt_forward_decl_negative .............   Passed    0.36 sec
+153/226 Test #1112: docs.prompt_kit_ab_negative .....................   Passed    0.59 sec
+154/226 Test #1084: perf.memory_budget_record .......................   Passed    0.61 sec
+155/226 Test #1083: perf.memory_budget_checker ......................   Passed    0.39 sec
+156/226 Test  #640: ux.task_analysis ................................   Passed    0.47 sec
+157/226 Test   #55: core.memory_budget_standalone ...................   Passed    0.17 sec
+158/226 Test   #75: core.provider_ops ...............................   Passed    0.29 sec
+159/226 Test #1111: docs.prompt_kit_ab_mg625 ........................   Passed    0.43 sec
+160/226 Test  #367: test_transport_cache ............................   Passed    0.34 sec
+161/226 Test   #15: core.claude_connect .............................   Passed    0.11 sec
+162/226 Test #1158: core.ai_activity ................................   Passed    0.29 sec
+163/226 Test   #58: core.provider_audit_standalone ..................   Passed    0.32 sec
+164/226 Test  #353: test_provider_profiles_store ....................   Passed    0.27 sec
+165/226 Test  #279: test_paired_stats ...............................   Passed    0.53 sec
+166/226 Test  #702: ux.wireframes ...................................   Passed    0.80 sec
+167/226 Test   #67: core.retry_policy_standalone ....................   Passed    0.15 sec
+168/226 Test  #342: test_pairwise_judge_chain .......................   Passed    0.43 sec
+169/226 Test   #57: core.provider_budget_standalone .................   Passed    0.19 sec
+170/226 Test  #432: test_context_ai_actions .........................   Passed    0.37 sec
+171/226 Test  #363: test_structured_claude ..........................   Passed    0.21 sec
+172/226 Test   #72: core.workspace_budget_link_standalone ...........   Passed    0.22 sec
+173/226 Test #1105: core.ai_song_flow ...............................   Passed    0.29 sec
+174/226 Test  #504: test_proposal_detail_panel ......................   Passed    0.29 sec
+175/226 Test  #999: core.workspace_journal_maintenance_standalone ...   Passed    0.23 sec
+176/226 Test  #365: test_tool_use_claude ............................   Passed    0.24 sec
+177/226 Test #1036: core.shell_transport ............................   Passed    0.16 sec
+178/226 Test  #138: test_ai .........................................   Passed    0.52 sec
+179/226 Test  #359: test_response_isolation_chain ...................   Passed    0.32 sec
+180/226 Test  #320: test_ai_account .................................   Passed    0.23 sec
+181/226 Test #1057: core.provider_handoff ...........................   Passed    0.12 sec
+182/226 Test  #951: core.workspace_storage_budget_standalone ........   Passed    0.23 sec
+183/226 Test  #328: test_context_chain ..............................   Passed    0.17 sec
+184/226 Test  #288: test_provider_profile ...........................   Passed    0.27 sec
+185/226 Test  #793: cli.campaign_resume .............................   Passed    0.12 sec
+186/226 Test  #430: test_connection_status_indicator ................   Passed    0.29 sec
+187/226 Test  #292: test_resilience .................................   Passed    0.23 sec
+188/226 Test  #990: core.ab_audition ................................   Passed    0.14 sec
+189/226 Test  #945: core.workspace_agent_provider_standalone ........   Passed    0.06 sec
+190/226 Test   #60: core.failover_policy_standalone .................   Passed    0.03 sec
+191/226 Test  #287: test_provider_contract ..........................   Passed    0.17 sec
+192/226 Test  #349: test_provider_factory_outcome ...................   Passed    0.18 sec
+193/226 Test  #317: test_transport_state ............................   Passed    0.11 sec
+194/226 Test  #980: core.proposal_detail ............................   Passed    0.25 sec
+195/226 Test   #14: core.provider_routing ...........................   Passed    0.19 sec
+196/226 Test  #135: core.connection_status ..........................   Passed    0.21 sec
+197/226 Test   #74: core.transport_standalone .......................   Passed    0.11 sec
+198/226 Test #1027: core.fault_autosave_uncertain_standalone ........   Passed    0.17 sec
+199/226 Test  #794: cli.campaign_resume_missing .....................   Passed    0.14 sec
+200/226 Test  #680: docs.mgl_grammar_complete .......................   Passed    0.70 sec
+201/226 Test  #681: docs.mgl_grammar_complete_negative ..............   Passed    2.22 sec
+202/226 Test  #635: governance.ledger_extend_negative ...............   Passed  227.73 sec
+203/226 Test  #638: governance.ledger_extend_round5_negative ........   Passed  232.99 sec
+204/226 Test  #634: governance.round4_migration_negative ............   Passed  134.36 sec
+205/226 Test  #663: governance.final_reconcile_round3_negative ......   Passed   71.54 sec
+206/226 Test  #883: governance.quality_gate_negative ................   Passed   99.87 sec
+207/226 Test  #637: governance.round5_migration_negative ............   Passed   36.58 sec
+208/226 Test  #667: governance.release_readiness_negative ...........   Passed    7.43 sec
+209/226 Test  #632: governance.round3_migration_negative ............   Passed    4.90 sec
+210/226 Test  #661: governance.final_reconcile_negative .............   Passed   37.13 sec
+211/226 Test  #591: ux.usability_baseline ...........................   Passed   15.34 sec
+212/226 Test  #588: ux.screenshot_inventory_plan ....................   Passed   16.16 sec
+213/226 Test #1085: perf.memory_budget_smoke ........................   Passed    5.85 sec
+214/226 Test  #590: ux.inventory_drift ..............................   Passed    4.73 sec
+215/226 Test  #592: ux.studio2_first_song ...........................   Passed    2.15 sec
+216/226 Test  #406: test_ai_connection_e2e ..........................   Passed    3.09 sec
+217/226 Test #1077: perf.frame_budget_smoke .........................   Passed    2.38 sec
+218/226 Test  #453: test_key_audition ...............................   Passed    1.13 sec
+219/226 Test  #446: test_global_transport ...........................   Passed    2.07 sec
+220/226 Test  #409: test_ai_song_flow ...............................   Passed    1.51 sec
+221/226 Test  #357: test_real_validation_connect ....................   Passed    1.09 sec
+222/226 Test  #434: test_contrast_audit .............................   Passed    0.90 sec
+223/226 Test  #405: test_ai_activity_view ...........................   Passed    0.79 sec
+224/226 Test  #459: test_layered_roll_audition_bridge ...............   Passed    0.29 sec
+225/226 Test  #478: test_loop_region_audition .......................   Passed    0.22 sec
+226/226 Test  #395: test_ab_audition ................................   Passed    0.18 sec
+100% tests passed out of 226

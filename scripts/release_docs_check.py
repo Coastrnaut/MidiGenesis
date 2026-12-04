@@ -3,7 +3,7 @@
 
 Usage: python -I scripts/release_docs_check.py [--root DIR] [--self-test]
 
-Checks docs/release/packaging.md and README.md against the build files, the ledger and the owner scripts:
+Checks docs/lab/engineering/release/packaging.md and README.md against the build files, the ledger and the owner scripts:
   QT   the Qt module table (`| Qt6::<Module> | shipped/optional/test-only | ...`) equals the modules the build requests:
        cmake/MidiGenesisQt.cmake MG_QT_COMPONENTS (Test is test-only, the rest shipped), QUIET find_package components
        under src/ (optional) and under tests/ (test-only)
@@ -30,7 +30,7 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-PACKAGING = "docs/release/packaging.md"
+PACKAGING = "docs/lab/engineering/release/packaging.md"
 README = "README.md"
 LEDGER = ".autonomy/ledger.json"
 QT_CMAKE = "cmake/MidiGenesisQt.cmake"
@@ -54,7 +54,7 @@ CLAIMS = [
 NEGATION = re.compile(r"\b(not|never|no|pending|until|unless|without|owner-pending|has not|have not|nothing)\b", re.I)
 README_REQUIRED = [("research preview", re.compile(r"research preview", re.I)),
                    ("release hold", re.compile(r"\bon hold\b|\bHOLD\b"))]
-README_LINKS = ["docs/release/packaging.md", "docs/release/release-readiness.md", "docs/guides/quickstart.md",
+README_LINKS = ["docs/lab/engineering/release/packaging.md", "docs/lab/engineering/release/release-readiness.md", "docs/guides/quickstart.md",
                 "docs/guides/professional.md", "docs/guides/ai-composer.md", "docs/guides/privacy-security.md",
                 "docs/guides/workspace-format.md", "docs/guides/developer-architecture.md"]
 README_STALE = [re.compile(r"Studio 2\.0 is planned", re.I), re.compile(r"pending, not implemented", re.I),
@@ -273,7 +273,7 @@ def self_test() -> int:
         ("README research preview", "RDM", lambda r: replace_all(r, README, r"(?i)research preview", "preview build")),
         ("README stale planned", "RDM", lambda r: edit(r, README, "## Quick start", "Studio 2.0 is planned.\n\n## Quick start")),
         ("README never observed", "RDM", lambda r: edit(r, README, "## Quick start", "DAW import: never observed.\n\n## Quick start")),
-        ("README link missing", "RDM", lambda r: replace_all(r, README, r"\(docs/release/packaging\.md", "(docs/release/other.md")),
+        ("README link missing", "RDM", lambda r: replace_all(r, README, r"\(docs/lab/engineering/release/packaging\.md", "(docs/lab/engineering/release/other.md")),
     ]
     missed, ran = [], 0
     with tempfile.TemporaryDirectory(prefix="mg_release_docs_") as t:

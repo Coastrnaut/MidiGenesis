@@ -3,8 +3,8 @@
 
 Usage: python -I scripts/panel_reference.py [--root DIR] [--write]
 
-The MG-584 catalogue docs/round4/ux/ia-catalogue.json is the single source. Every item of kind page, area, dock, tab,
-panel or dialog gets exactly one entry in docs/round4/panel-reference.md: what it does, when you need it, where it lives
+The MG-584 catalogue docs/lab/engineering/rounds/round4/ux/ia-catalogue.json is the single source. Every item of kind page, area, dock, tab,
+panel or dialog gets exactly one entry in docs/lab/engineering/rounds/round4/panel-reference.md: what it does, when you need it, where it lives
 on the Studio tab pages and in the Panels tab, its keys, the studio help line, its state today and the Round 4 feature
 that moves it. Entries carry an explicit anchor "ref-" + the id lower-cased with every run of characters outside a-z
 and 0-9 replaced by "-" (the MG-599 help buttons link to it).
@@ -21,8 +21,8 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-CATALOGUE = Path("docs/round4/ux/ia-catalogue.json")
-REFERENCE = Path("docs/round4/panel-reference.md")
+CATALOGUE = Path("docs/lab/engineering/rounds/round4/ux/ia-catalogue.json")
+REFERENCE = Path("docs/lab/engineering/rounds/round4/panel-reference.md")
 
 KINDS = ("page", "area", "dock", "tab", "panel", "dialog")
 KIND_WORDS = {"page": "page", "area": "window area", "dock": "panel (dock)", "tab": "panel (tab inside a dock)",

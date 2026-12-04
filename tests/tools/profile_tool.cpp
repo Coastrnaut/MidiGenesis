@@ -58,7 +58,7 @@ using namespace mg;
 namespace {
 
 constexpr double kMiB = 1048576.0;
-const char* kDefaultBaseline = "docs/benchmarks/perf-baseline-v1.json";
+const char* kDefaultBaseline = "docs/lab/engineering/benchmarks/perf-baseline-v1.json";
 
 #ifdef NDEBUG
 constexpr bool kOptimized = true;

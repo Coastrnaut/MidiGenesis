@@ -216,7 +216,7 @@ add_test(NAME mcp.stdio_noise
     WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}")
 # The server must answer while stdin stays open (interactive MCP clients); piping a whole file would hide buffering bugs.
 find_package(Python3 3.10 COMPONENTS Interpreter)
-# MG-611: docs/round4/role-toolsets.md equals the document generated from the core role tool table.
+# MG-611: docs/lab/engineering/rounds/round4/role-toolsets.md equals the document generated from the core role tool table.
 if(Python3_EXECUTABLE)
     add_test(NAME core.role_toolsets_doc COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/role_toolsets_doc.py" check
              --exe $<TARGET_FILE:mg_core_tests> --program role_tool_use_check)
@@ -1124,7 +1124,7 @@ if(MIDIGENESIS_BUILD_QT)
     endif()
 
     # MG-302: baseline UX inventory. ux_inventory enumerates the live studio window offscreen (never shown, no
-    # network, temporary settings); scripts/ux_inventory.py regenerates docs/round3/ux/inventory.* and fails on drift.
+    # network, temporary settings); scripts/ux_inventory.py regenerates docs/lab/engineering/rounds/round3/ux/inventory.* and fails on drift.
     mg_test_program(mg_studio_tests ux_inventory tools/ux_inventory.cpp)
     target_link_libraries(ux_inventory PRIVATE mg_gui Qt6::Widgets Qt6::Network)
     set_target_properties(ux_inventory PROPERTIES AUTOMOC ON)
@@ -1161,7 +1161,7 @@ if(MIDIGENESIS_BUILD_QT)
 
     # MG-314: usability baseline (automated measurement, not user research). ux_baseline replays the MG-303 journeys on
     # the real studio window offscreen with QTest input; scripts/ux_baseline.py checks counts against the committed
-    # docs/round3/ux/usability-baseline.json (timings only against ceilings). RUN_SERIAL: it starts studio windows.
+    # docs/lab/engineering/rounds/round3/ux/usability-baseline.json (timings only against ceilings). RUN_SERIAL: it starts studio windows.
     mg_test_program(mg_studio_tests ux_baseline tools/ux_baseline.cpp)
     target_link_libraries(ux_baseline PRIVATE mg_gui Qt6::Widgets Qt6::Network Qt6::Test)
     set_target_properties(ux_baseline PROPERTIES AUTOMOC ON)
@@ -1448,6 +1448,11 @@ if(Python3_FOUND)
     # MG-606: Round 4 scripted journeys summary, rendered from the task success record (scripted, not a usability result).
     add_test(NAME docs.round4_scripted_journeys COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/round4_journeys_report.py")
     set_tests_properties(docs.round4_scripted_journeys PROPERTIES PASS_REGULAR_EXPRESSION "round4 scripted journeys: OK journeys=8 runs=3")
+    # Fix after MG-180 (research mismatch item 4): the documented audit/wire-log field lists equal the code's lists.
+    add_test(NAME docs.audit_fields COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/audit_fields_doc_check.py")
+    set_tests_properties(docs.audit_fields PROPERTIES PASS_REGULAR_EXPRESSION "audit_fields_doc_check: OK")
+    add_test(NAME docs.audit_fields_selftest COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/audit_fields_doc_check.py" --self-test)
+    set_tests_properties(docs.audit_fields_selftest PROPERTIES PASS_REGULAR_EXPRESSION "audit_fields_doc_check: self-test OK")
     add_test(NAME docs.round4_scripted_journeys_negative COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/round4_journeys_report.py" --self-test)
     set_tests_properties(docs.round4_scripted_journeys_negative PROPERTIES PASS_REGULAR_EXPRESSION "round4 scripted journeys selftest: all 5 defects detected")
     # MG-604: the AI-first quickstart (same file as MG-573) - eleven flow steps in order, no retired or obsolete menu
@@ -1855,7 +1860,7 @@ set_tests_properties(core.regression_repin_exists PROPERTIES FIXTURES_REQUIRED r
 # Default gate: generous ceilings only (p50 <= 100x Release-baseline p50 + 2 s for optimized builds, 1000x + 2 s for
 # Debug; peak working set <= 4x + 512 MiB), 1 warm-up + 3 repetitions, robust to concurrent builds. Tight budgets are
 # opt-in (-DMIDIGENESIS_PERF_BUDGETS=ON, Release configuration only, label "perf"). Baseline:
-# docs/benchmarks/perf-baseline-v1.json (machine recorded inside).
+# docs/lab/engineering/benchmarks/perf-baseline-v1.json (machine recorded inside).
 option(MIDIGENESIS_PERF_BUDGETS "Register the opt-in tight performance budget test (Release only)" OFF)
 mg_test_program(mg_core_tests profile_tool tools/profile_tool.cpp)
 target_link_libraries(profile_tool PRIVATE mg_core)
@@ -1873,7 +1878,7 @@ function(mg_perf_expect name expect args)
 endfunction()
 mg_perf_expect(run_unknown_workload 2 "run|${PROJECT_SOURCE_DIR}|no_such_workload|0|1" "-DREGEX=unknown workload")
 mg_perf_expect(run_bad_reps 2 "run|${PROJECT_SOURCE_DIR}|idle|0|0")
-mg_perf_expect(baseline_refuses_overwrite 3 "baseline|${PROJECT_SOURCE_DIR}|--out|${PROJECT_SOURCE_DIR}/docs/benchmarks/perf-baseline-v1.json|--revision|x|--load-note|ctest" "-DREGEX=never overwritten")
+mg_perf_expect(baseline_refuses_overwrite 3 "baseline|${PROJECT_SOURCE_DIR}|--out|${PROJECT_SOURCE_DIR}/docs/lab/engineering/benchmarks/perf-baseline-v1.json|--revision|x|--load-note|ctest" "-DREGEX=never overwritten")
 mg_perf_expect(baseline_requires_note 2 "baseline|${PROJECT_SOURCE_DIR}|--out|${CMAKE_BINARY_DIR}/perf-never-written.json" "-DABSENT=${CMAKE_BINARY_DIR}/perf-never-written.json")
 mg_perf_expect(run_deterministic_short 0 "run|${PROJECT_SOURCE_DIR}|compose_short|1|2" "-DREGEX=RESULT workload=compose_short .*hash=[0-9a-f]+")
 # Only meaningful in the unoptimized configuration: the tight tier must refuse (exit 2) instead of reporting a pass.

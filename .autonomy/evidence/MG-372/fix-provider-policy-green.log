@@ -1,0 +1,68 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-8/build/windows-msvc-core
+    Start 63: core.retry_policy_standalone
+    Start 71: core.provider_ops
+    Start 69: core.resume_routing_standalone
+1/3 Test #71: core.provider_ops ................   Passed    0.01 sec
+2/3 Test #63: core.retry_policy_standalone .....   Passed    0.11 sec
+3/3 Test #69: core.resume_routing_standalone ...   Passed    0.06 sec
+
+100% tests passed out of 3
+
+Total Test time (real) =   0.74 sec
+
+## full core-release suite
+100% tests passed out of 537
+## release targeted
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-8/build/windows-msvc
+      Start   51: core.memory_budget_standalone
+      Start   53: core.provider_budget_standalone
+      Start   63: core.retry_policy_standalone
+      Start   68: core.workspace_budget_link_standalone
+      Start   69: core.resume_routing_standalone
+      Start   71: core.provider_ops
+      Start  144: test_budget
+      Start  288: test_resilience
+ 1/24 Test   #53: core.provider_budget_standalone ............   Passed    0.13 sec
+ 2/24 Test   #68: core.workspace_budget_link_standalone ......   Passed    0.12 sec
+ 3/24 Test   #63: core.retry_policy_standalone ...............   Passed    0.12 sec
+ 4/24 Test   #71: core.provider_ops ..........................   Passed    0.11 sec
+ 5/24 Test   #51: core.memory_budget_standalone ..............   Passed    0.19 sec
+      Start  318: test_budget_http
+      Start  344: test_provider_factory
+      Start  345: test_provider_factory_outcome
+      Start  354: test_resilience_http
+      Start  374: test_provider_budget_sqlite
+ 6/24 Test   #69: core.resume_routing_standalone .............   Passed    0.15 sec
+ 7/24 Test  #288: test_resilience ............................   Passed    0.04 sec
+      Start  375: test_budget_link_sqlite
+      Start  376: test_resume_routing_sqlite
+ 8/24 Test  #345: test_provider_factory_outcome ..............   Passed    0.04 sec
+      Start  377: test_retry_policy_sqlite
+ 9/24 Test  #144: test_budget ................................   Passed    0.12 sec
+      Start  475: test_memory_budget
+10/24 Test  #375: test_budget_link_sqlite ....................   Passed    0.19 sec
+11/24 Test  #344: test_provider_factory ......................   Passed    0.22 sec
+      Start  944: core.workspace_storage_budget_standalone
+      Start 1057: perf.frame_budget_checker
+12/24 Test  #944: core.workspace_storage_budget_standalone ...   Passed    0.05 sec
+      Start 1058: perf.frame_budget_record
+13/24 Test  #354: test_resilience_http .......................   Passed    0.27 sec
+      Start 1076: perf.memory_budget_checker
+14/24 Test #1057: perf.frame_budget_checker ..................   Passed    0.15 sec
+      Start 1077: perf.memory_budget_record
+15/24 Test #1058: perf.frame_budget_record ...................   Passed    0.14 sec
+16/24 Test  #318: test_budget_http ...........................   Passed    0.42 sec
+17/24 Test #1076: perf.memory_budget_checker .................   Passed    0.13 sec
+18/24 Test  #377: test_retry_policy_sqlite ...................   Passed    0.42 sec
+19/24 Test #1077: perf.memory_budget_record ..................   Passed    0.14 sec
+20/24 Test  #374: test_provider_budget_sqlite ................   Passed    0.57 sec
+21/24 Test  #376: test_resume_routing_sqlite .................   Passed    2.42 sec
+22/24 Test  #475: test_memory_budget .........................   Passed    3.23 sec
+      Start 1070: perf.frame_budget_smoke
+23/24 Test #1070: perf.frame_budget_smoke ....................   Passed    2.33 sec
+      Start 1078: perf.memory_budget_smoke
+24/24 Test #1078: perf.memory_budget_smoke ...................   Passed    6.96 sec
+
+100% tests passed out of 24
+
+Total Test time (real) =  13.51 sec

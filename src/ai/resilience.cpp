@@ -27,6 +27,8 @@ bool contains(const std::vector<FailureKind>& v, FailureKind k) { return std::fi
 }  // namespace
 
 // ---------------- retry policy ----------------
+bool isAutoResendable(FailureKind k) { return k == FailureKind::RateLimited; }
+
 RetryPolicy resilientRetryPolicy() { return RetryPolicy{}; }
 
 RetryPolicy rateLimitOnlyPolicy(int maxRetries, int maxRetryWaitMs) {
@@ -48,7 +50,9 @@ Result<bool> validateRetryPolicy(const RetryPolicy& p) {
     if (!std::isfinite(p.jitter) || p.jitter < 0 || p.jitter > 1) return bad("jitter must be 0..1");
     if (p.maxRetryWaitMs < 0 || p.maxRetryWaitMs > 3600000) return bad("the maximum retry wait must be 0..3600000 ms");
     for (auto k : p.retryOn)
-        if (!isRetryable(k)) return bad("only transient failure kinds can be retried (" + failureKindName(k) + " is not)");
+        if (!isAutoResendable(k))
+            return bad("only rate limits are resent automatically; " + failureKindName(k) +
+                       " may already have been processed and is held for you instead");
     return true;
 }
 
@@ -61,7 +65,8 @@ std::int64_t backoffDelayMs(const RetryPolicy& p, int retryIndex) {
 
 RetryDecision decideRetry(const RetryPolicy& p, const ProviderFailure& f, int retriesSoFar, std::int64_t waitedMs) {
     RetryDecision d;
-    if (f.kind == FailureKind::None || f.kind == FailureKind::SpendLimit || !contains(p.retryOn, f.kind)) return d;
+    // Owner rule: never resend an uncertain outcome, even if a caller-built policy lists its kind.
+    if (f.kind == FailureKind::None || !isAutoResendable(f.kind) || !contains(p.retryOn, f.kind)) return d;
     if (!f.retryable) {
         d.note = " (the provider said not to retry; not retried)";
         return d;
@@ -115,9 +120,9 @@ FailureAdvice adviseFailure(const ProviderFailure& f) {
         case FailureKind::NotFound: set("Not found", "The model or endpoint was not found. Check the model id and the provider address.", true); break;
         case FailureKind::RateLimited: set("Rate limited", "The provider is limiting requests. MidiGenesis waits and retries a bounded number of times; try again later or lower the pace.", false); break;
         case FailureKind::SpendLimit: set("Spend limit reached", "A spend limit at the provider was reached; retrying does not help until it is raised or resets. Check the provider console.", true); break;
-        case FailureKind::Overloaded: set("Provider overloaded", "The provider is temporarily overloaded. MidiGenesis retries with backoff; try again later or use the offline engines.", false); break;
-        case FailureKind::ServerError: set("Provider error", "The provider had an internal error. MidiGenesis retries with backoff; if it persists, try later.", false); break;
-        case FailureKind::Timeout: set("Timed out", "The provider did not answer in time. Try again, raise the timeout or shorten the request.", false); break;
+        case FailureKind::Overloaded: set("Provider overloaded", "The provider is temporarily overloaded. MidiGenesis does not resend the request by itself; try again later or use the offline engines.", false); break;
+        case FailureKind::ServerError: set("Provider error", "The provider had an internal error and may already have processed the request, so MidiGenesis does not resend it by itself. Retry it yourself if you accept a possible second charge.", false); break;
+        case FailureKind::Timeout: set("Timed out", "The provider did not answer in time and may already have processed the request; it is not resent by itself. Retry it yourself, raise the timeout or shorten the request.", false); break;
         case FailureKind::Cancelled: set("Cancelled", "The request was cancelled; nothing more is sent.", false); break;
         case FailureKind::Network: set("Connection failed", "The provider could not be reached. Check that the server is running (for a local server) or the connection.", false); break;
         case FailureKind::MalformedResponse: set("Unreadable answer", "The provider's answer was not valid or not in the expected shape. Try again or choose another model.", false); break;

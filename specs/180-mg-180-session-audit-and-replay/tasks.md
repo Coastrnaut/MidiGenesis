@@ -47,3 +47,16 @@ MVP = US1 audit records; US2 replay is the acceptance; US3 storage/encryption; U
 ## Phase 8: Convergence
 
 - [X] T013 Add `test_audit::replayReportsRedactionAlteredAnswers` (a recorded answer containing a path is served redacted and `ReplayProvider::redactionAltered()` turns true) per US2/AC5 (partial)
+
+## Follow-up note (defect fix after the gate, 2026-12-03; spec.md, plan.md and contracts left unchanged)
+
+- Audit format is now version 2 (`kAuditFormatVersion = 2`): each record adds `stop_reason_raw` (the provider's own
+  stop reason) and `latency_ms` (steady-clock wall time around the wrapped provider call). Version 1 files still load;
+  their latency is unknown (omitted, never 0) and their raw stop reason empty. plan.md ("version 1", "new format,
+  version 1"), data-model.md and contracts/audit-api.md (`kAuditFormatVersion = 1`) describe the original format.
+- `ReplayProvider` already refused a request whose hash differs from the recorded one (`replay.diverged`, no answer
+  served, record not consumed); checks added in `core.provider_ops`. The developer tool's checkpoint replay
+  (`tests/tools/real_validation.cpp`) now does the same (`real.replay_diverged`; checkpoints without a request hash
+  are refused).
+- Recorded field lists `kAuditRecordFields` / `kAuditTranscriptFields` (and the wire-log lists in
+  `tests/tools/real_validation.h`) are documented in docs/guides/privacy-security.md and checked by `docs.audit_fields`.

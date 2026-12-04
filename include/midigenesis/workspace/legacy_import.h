@@ -1,6 +1,6 @@
 #pragma once
 // Legacy import (MG-333). Contract: specs/333-mg-333-legacy-import/contracts/legacy-import.md; decision:
-// docs/round3/adr/0001-workspace.md (imports create a new revision in a workspace and never overwrite the original).
+// docs/lab/engineering/rounds/round3/adr/0001-workspace.md (imports create a new revision in a workspace and never overwrite the original).
 // Reads a v1 .mgproj project, a standard MIDI file, an MGL plan or an MG-122 recovery journal with the existing legacy
 // readers (which stay the oracles), reports everything they do not carry over, and commits the result into a freshly
 // created workspace through the workspace service as the person. Sources are only read. Only the file name and the

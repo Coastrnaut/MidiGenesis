@@ -1,6 +1,6 @@
 #pragma once
 // Workbench bridge (MG-329). Contract: specs/329-mg-329-workbench-bridge/contracts/workbench-bridge.md; decision:
-// docs/round3/adr/0001-workspace.md ownership table (workbench proposals become persisted candidates; approve = commit
+// docs/lab/engineering/rounds/round3/adr/0001-workspace.md ownership table (workbench proposals become persisted candidates; approve = commit
 // request). The MG-293 offline workbench (orch::wb) is reused unchanged for proposals, preview, compare and revise.
 // A successful preview becomes a candidate version: its envelope (score, plan state, constraints, locks) is hashed (the
 // "preview hash") and, when the workspace is writable, persisted before it is shown as available - one agent_patch

@@ -13,7 +13,7 @@ TOOL = ROOT / "scripts" / "scope_check.py"
 class ScopeCheckTest(unittest.TestCase):
     def setUp(self):
         self.root = Path(tempfile.mkdtemp(prefix="mg_scope_"))
-        for d in ("src", "include/midigenesis", "scripts", "docs/guides", "docs/archive", "specs/001-x", ".autonomy"):
+        for d in ("src", "include/midigenesis", "scripts", "docs/guides", "docs/lab/engineering/rounds/archive", "specs/001-x", ".autonomy"):
             (self.root / d).mkdir(parents=True, exist_ok=True)
         (self.root / "src" / "ok.cpp").write_text("int composeSong();\n", encoding="utf-8")
 
@@ -54,7 +54,7 @@ class ScopeCheckTest(unittest.TestCase):
 
     def test_excluded_and_allowlisted_paths_pass(self):
         (self.root / "specs" / "001-x" / "spec.md").write_text("Text2midi history\n", encoding="utf-8")
-        (self.root / "docs" / "archive" / "old.json").write_text('{"name": "MIDI-LLM"}\n', encoding="utf-8")
+        (self.root / "docs" / "lab" / "engineering" / "rounds" / "archive" / "old.json").write_text('{"name": "MIDI-LLM"}\n', encoding="utf-8")
         (self.root / ".autonomy" / "log.txt").write_text("anticipatory\n", encoding="utf-8")
         (self.root / "scripts" / "ledger.py").write_text('LABEL = "real Text2midi inference"\n', encoding="utf-8")
         r = self.run_check()

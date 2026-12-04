@@ -62,6 +62,7 @@ private slots:
     void keyReplaceTestRemove();
     void detectOnOpenAndUseOffer();
     void localSaveAndRemove();
+    void pinnedModelIsSavedAndCleared();
     void privacyTextFollowsProvider();
     void outcomesArePostedAndKeyNeverShown();
 
@@ -140,6 +141,25 @@ void TestAiSettingsPage::detectOnOpenAndUseOffer() {
     QSettings st(dir_->filePath("settings.ini"), QSettings::IniFormat);
     QCOMPARE(loadProviderSettings(st).localModel, QString("qwen/qwen3.8-27b"));
     QVERIFY(page.privacyText().contains("127.0.0.1:1234"));
+}
+
+// Fix 2026-12-03: the pinned Claude model id is a setting beside the newest-Opus default.
+void TestAiSettingsPage::pinnedModelIsSavedAndCleared() {
+    AiSettingsPage page(deps());
+    auto* pin = page.findChild<QLineEdit*>("aiClaudePinnedModel");
+    QVERIFY(pin && pin->text().isEmpty());
+    QVERIFY(page.setPinnedModel(" claude-test-pin-1 ").contains("claude-test-pin-1"));
+    QCOMPARE(page.settings().claudePinnedModel, QString("claude-test-pin-1"));
+    {
+        QSettings st(dir_->filePath("settings.ini"), QSettings::IniFormat);
+        QCOMPARE(loadProviderSettings(st).claudePinnedModel, QString("claude-test-pin-1"));
+    }
+    QVERIFY(page.setPinnedModel("bad pin id").startsWith("The pinned model was not changed"));
+    QCOMPARE(page.settings().claudePinnedModel, QString("claude-test-pin-1"));
+    QVERIFY(page.setPinnedModel("").contains("newest Opus"));
+    QSettings st(dir_->filePath("settings.ini"), QSettings::IniFormat);
+    QVERIFY(loadProviderSettings(st).claudePinnedModel.isEmpty());
+    QVERIFY(pin->text().isEmpty());
 }
 
 void TestAiSettingsPage::localSaveAndRemove() {

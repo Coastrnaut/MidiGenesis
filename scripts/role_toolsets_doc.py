@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""MG-611 role tool sets document: generates or checks docs/round4/role-toolsets.md from the role tool table.
+"""MG-611 role tool sets document: generates or checks docs/lab/engineering/rounds/round4/role-toolsets.md from the role tool table.
 
 The table comes from the core itself (`role_tool_use_check --json` prints orch::roleToolSetsToJson()), so the document
 can never drift from the code; the rationale per role lives here and every provider role must have one.
@@ -14,7 +14,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-DOC = ROOT / "docs" / "round4" / "role-toolsets.md"
+DOC = ROOT / "docs" / "lab" / "engineering" / "rounds" / "round4" / "role-toolsets.md"
 
 KIND_TEXT = {
     "planning": "Planning roles shape the song (sections, tracks, engines, harmony plan). They read the song and its MGL plan, "

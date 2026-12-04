@@ -4,7 +4,7 @@
 Proves that the Round 3 activation (owner commit e637254 on baseline c8955b1) kept the cumulative plan and ledger
 consistent:
   * ledger and concatenated plans (round-1, round-2 and round-3 archives; MG-582: the Round 3 plan is archived as
-    docs/archive/autocreator-round3.md and the active autocreator.md is the Round 4 plan, audited by
+    docs/lab/engineering/rounds/archive/autocreator-round3.md and the active autocreator.md is the Round 4 plan, audited by
     round4_migration_check.py) hold exactly MG-001..MG-581, unique, contiguous, in order, each plan document holding
     its own range; ledger records after MG-581 are accepted only when the ledger declares `round4`;
   * MG-001..MG-301 equal the baseline records as canonical JSON, except MG-301 and records whose state changed with
@@ -35,21 +35,21 @@ ACTIVATION_REV = "e6372543a118af25b01db88145dc710e148ffac8"
 MANIFEST_FORMAT = "midigenesis.round3.ledger_append_provenance"
 HIST_COUNT, NEW_COUNT, TOTAL = 301, 280, 581
 DOC_RANGES = {"round1": (1, 136), "round2": (137, 301), "round3": (302, 581)}
-DEFAULT_PLANS = ("docs/archive/autocreator-round1.md", "docs/archive/autocreator-round2.md",
-                 "docs/archive/autocreator-round3.md")
+DEFAULT_PLANS = ("docs/lab/engineering/rounds/archive/autocreator-round1.md", "docs/lab/engineering/rounds/archive/autocreator-round2.md",
+                 "docs/lab/engineering/rounds/archive/autocreator-round3.md")
 IDENTITY = ("id", "name", "phase", "predecessors", "slug", "spec_path", "scope", "acceptance")
 PLAN_FIELDS = ("name", "phase", "predecessors", "slug", "scope", "acceptance")
 RESET_TARGETS = {"pass": {"pending", "in_progress", "blocked", "failed"},
                  "blocked": {"pending", "in_progress"}, "failed": {"pending", "in_progress"}}
 # Documented post-activation edits to the append manifest (and matching ledger entry) that the activation snapshot
 # comparison accepts and reports. Only free-text fields; never id, phase, predecessors, slug, spec_path or state.
-# 23e49f4: owner-approved neutral legal-clearance wording, documented in docs/round3/migration.md.
+# 23e49f4: owner-approved neutral legal-clearance wording, documented in docs/lab/engineering/rounds/round3/migration.md.
 WORDING_EDITS = {"MG-316": {"fields": ("acceptance",), "commit": "23e49f4"}}
 # Owner amendment 2026-12-01: curated per-role MCP tool use by in-app Claude/Qwen (autocreator.md section 6).
 WORDING_EDITS.update({fid: {"fields": ("scope", "acceptance"), "commit": "owner tool-use amendment 2026-12-01"}
                       for fid in ("MG-361", "MG-362", "MG-373", "MG-374", "MG-375", "MG-494", "MG-496")})
 WORDING_FIELDS = {"name", "scope", "acceptance"}
-MIGRATION_NOTE = "docs/round3/migration.md"
+MIGRATION_NOTE = "docs/lab/engineering/rounds/round3/migration.md"
 HEADING = re.compile(r"^#### (MG-\d{3}) — (.+)$")
 PHASE = re.compile(r"^### Phase — (.+)$")
 DEP = re.compile(r"^\*\*Dependency:\*\* ([^.]+)\. \*\*Spec slug:\*\* ([a-z0-9-]+)\. \*\*Scope:\*\* (.+?) "
@@ -149,7 +149,7 @@ def audit_plans(plans: list, r: Report) -> dict:
 ANNOTATION_FIELDS = {"divergence", "next_action", "updated_utc"}
 # Owner-authorized re-freezes of round-1 records whose original gate revision predates this repository's history
 # (so regated() cannot prove descent). Each entry names the decision and the evidence; the record must still be a
-# passing, re-recorded gate with every check exit 0 and its evidence files present (see docs/round3/migration.md).
+# passing, re-recorded gate with every check exit 0 and its evidence files present (see docs/lab/engineering/rounds/round3/migration.md).
 OWNER_REFREEZES = {"MG-104": {"decision": "owner 2026-12-01 \"Re-freeze and update\" (REAPER 7.86 import)",
                               "evidence": ".autonomy/evidence/MG-104/reaper-20261201T2020Z/README.md"}}
 
@@ -304,7 +304,7 @@ def audit_round3(cur: dict, mf: list, plan: dict, r: Report) -> None:
 
 
 def audit(ledger: dict, manifest: dict, baseline: dict, activation: dict, plans: list, note: str = "") -> Report:
-    """`manifest` is the current manifest; `note` is the text of docs/round3/migration.md (documents wording edits)."""
+    """`manifest` is the current manifest; `note` is the text of docs/lab/engineering/rounds/round3/migration.md (documents wording edits)."""
     r = Report()
     feats = ledger.get("features", [])
     ids = [f.get("id") for f in feats]
@@ -364,7 +364,7 @@ def main(argv=None) -> int:
     sub = ap.add_subparsers(dest="cmd", required=True)
     c = sub.add_parser("check")
     c.add_argument("--ledger", default=str(ROOT / ".autonomy" / "ledger.json"))
-    c.add_argument("--manifest", default=str(ROOT / "docs" / "round3" / "ledger-append.json"))
+    c.add_argument("--manifest", default=str(ROOT / "docs" / "lab" / "engineering" / "rounds" / "round3" / "ledger-append.json"))
     c.add_argument("--baseline-ledger")
     c.add_argument("--activation-ledger")
     c.add_argument("--baseline-rev", default=BASELINE_REV)

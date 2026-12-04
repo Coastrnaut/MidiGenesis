@@ -1,5 +1,5 @@
 // MG-602 Simple and Professional levels in a Studio 2.0 window (offscreen) over a real temporary song workspace.
-// - Per level against the catalogue (docs/round4/ux/ia-catalogue.json): at Simple every catalogued AI composer and
+// - Per level against the catalogue (docs/lab/engineering/rounds/round4/ux/ia-catalogue.json): at Simple every catalogued AI composer and
 //   Compare tab is shown exactly when the catalogue rule puts it at Simple; uncatalogued tabs (the MG-592 Compose with
 //   AI step tab) are shown; every open catalogued dock is Simple; Review hub sections and actions follow the same rule;
 //   at Professional every tab, section and action is shown.
@@ -55,7 +55,7 @@ QString qs(std::string_view s) { return QString::fromUtf8(s.data(), int(s.size()
 struct CatalogueRule {
     QHash<QString, bool> simple;  // catalogue id -> shown at Simple (rule over the catalogue facts)
     bool load() {
-        QFile f(QString(MG_DOCS_DIR) + "/round4/ux/ia-catalogue.json");
+        QFile f(QString(MG_DOCS_DIR) + "/lab/engineering/rounds/round4/ux/ia-catalogue.json");
         if (!f.open(QIODevice::ReadOnly)) return false;
         for (const auto& v : QJsonDocument::fromJson(f.readAll()).object().value("items").toArray()) {
             const auto o = v.toObject();

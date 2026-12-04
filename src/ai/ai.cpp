@@ -342,7 +342,7 @@ ConstraintSet compilePrompt(const std::string& prompt) {
     else if (s.find("simple") != std::string::npos) c.complexity = 0.2;
     if (c.genre && c.tempo) {
         auto p = gen::findPreset(*c.genre);
-        if (p && (*c.tempo < p.value().tempoMin * 0.9 || *c.tempo > p.value().tempoMax * 1.1))
+        if (p && gen::tempoRangeDeviation(p.value(), *c.tempo) > gen::kSoftRangeWarnDeviation)  // soft range: note only beyond 10%
             c.conflicts.push_back("tempo " + std::to_string(static_cast<int>(*c.tempo)) + " BPM is unusual for " + *c.genre + " (" +
                                   std::to_string(static_cast<int>(p.value().tempoMin)) + "-" + std::to_string(static_cast<int>(p.value().tempoMax)) + "); explicit choice kept");
     }

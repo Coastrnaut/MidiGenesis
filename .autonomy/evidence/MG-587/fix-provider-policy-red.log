@@ -1,0 +1,33 @@
+# Red phase, fix item 3 (pinned model beside the newest-Opus default; served vs requested model in the audit)
+# Interfaces declared with stubs only. Core Release build, ctest core-release.
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-8/build/windows-msvc-core
+    Start 71: core.provider_ops
+    Start 12: core.claude_connect
+1/2 Test #71: core.provider_ops ................***Failed  Required regular expression not found. Regex=[provider_ops_check: OK
+]  0.17 sec
+CHECK failed: a2.records[0].model == "check-model-20261201" && a2.records[0].requestedModel == "check-model" (C:\GIT\MidiGenesis\.claude\worktrees\slot-8\tests\core_standalone\provider_ops_check.cpp:143)
+
+2/2 Test #12: core.claude_connect ..............***Failed  Required regular expression not found. Regex=[claude_connect_check: OK
+]  0.09 sec
+FAIL pinned model selected
+FAIL pinned reason
+FAIL pinned model committed
+FAIL pinned profile applied
+FAIL status names the pin
+FAIL a pinned non-Opus model is the person's choice (no NoOpus offer), trimmed
+FAIL unlisted pin refused
+FAIL no silent fallback; pin named
+FAIL nothing committed for an unavailable pin
+FAIL retired pin refused
+FAIL pinned error name
+FAIL selectPinnedModel
+
+
+0% tests passed, 2 tests failed out of 2
+
+Total Test time (real) =   0.90 sec
+
+The following tests FAILED:
+	 12 - core.claude_connect (Failed)
+	 71 - core.provider_ops (Failed)
+Errors while running CTest

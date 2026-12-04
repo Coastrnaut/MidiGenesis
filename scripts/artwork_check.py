@@ -5,7 +5,7 @@ Usage: python -I scripts/artwork_check.py [--root DIR]
 Checks, offline and read-only:
   sources   no image, icon, cursor, font or Qt resource files under src/ and include/ (the studio draws its icons from
             the embedded MG-312 drawings; anything else would be artwork of unknown origin)
-  icons     docs/round3/design/icons holds exactly the icons named in docs/round3/design/tokens.json (icons.*.file),
+  icons     docs/lab/engineering/rounds/round3/design/icons holds exactly the icons named in docs/lab/engineering/rounds/round3/design/tokens.json (icons.*.file),
             each an SVG titled "(MidiGenesis original icon, MG-312)" with a 16x16 view box and only currentColor paint
 Exit 0 ok ("artwork check: ... 0 defects"), 1 defects (one 'ERROR <rule>: ...' line each).
 """
@@ -33,9 +33,9 @@ def check(root: Path):
                 scanned += 1
                 if p.suffix.lower() in BANNED:
                     errs.append(f"ERROR sources: {p.relative_to(root).as_posix()} is an artwork or resource file")
-    tokens = json.loads((root / "docs" / "round3" / "design" / "tokens.json").read_text(encoding="utf-8"))
+    tokens = json.loads((root / "docs" / "lab" / "engineering" / "rounds" / "round3" / "design" / "tokens.json").read_text(encoding="utf-8"))
     named = {v["file"] for v in tokens.get("icons", {}).values()}
-    icon_dir = root / "docs" / "round3" / "design" / "icons"
+    icon_dir = root / "docs" / "lab" / "engineering" / "rounds" / "round3" / "design" / "icons"
     present = {p.name for p in icon_dir.glob("*") if p.is_file()}
     for extra in sorted(present - named):
         errs.append(f"ERROR icons: {extra} is not a token icon")

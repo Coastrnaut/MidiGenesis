@@ -1,4 +1,4 @@
-// MG-599 panel help and guided empty states in both shells (offscreen). The oracle is docs/round4/ux/ia-catalogue.json
+// MG-599 panel help and guided empty states in both shells (offscreen). The oracle is docs/lab/engineering/rounds/round4/ux/ia-catalogue.json
 // read from the source tree (MG_SOURCE_DIR):
 // - every dock (minus Studio 2.0 consolidated placeholders) has a help header whose text is the catalogue help of the
 //   dock's catalogue owner (verbatim), and the dock still holds a scroll area with its panel inside (MG-402/MG-534);
@@ -56,7 +56,7 @@ struct Item {
 // id -> item, read from the source-tree catalogue
 QMap<QString, Item> sourceCatalogue() {
     QMap<QString, Item> out;
-    QFile f(QStringLiteral(MG_SOURCE_DIR "/docs/round4/ux/ia-catalogue.json"));
+    QFile f(QStringLiteral(MG_SOURCE_DIR "/docs/lab/engineering/rounds/round4/ux/ia-catalogue.json"));
     if (!f.open(QIODevice::ReadOnly)) return out;
     const QByteArray text = f.readAll();
     auto parsed = Json::parse(std::string_view(text.constData(), static_cast<std::size_t>(text.size())));

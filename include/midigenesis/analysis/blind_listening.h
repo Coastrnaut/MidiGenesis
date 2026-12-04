@@ -1,13 +1,13 @@
 #pragma once
 // MG-284 blind listening protocol tooling (no study is run here). Builds a blinded, randomized trial package that
-// follows the frozen MG-145 preregistration (docs/protocol/preregistration-v1.json): every stimulus is rendered by
+// follows the frozen MG-145 preregistration (docs/lab/engineering/protocol/preregistration-v1.json): every stimulus is rendered by
 // the same offline renderer and instrument set, trimmed to the same length and RMS loudness-matched; stimuli get
 // random codes from a seeded draw and the code-to-arm key is written separately (opened only after ratings are
 // locked); stimulus order is randomized independently per rater with no two consecutive stimuli sharing a prompt;
 // rating forms carry the preregistered 7-point scales R1 and R2. Filled forms are imported and joined with the key
 // into a long-format data export. The tool never creates participants or ratings: the manifest lists rater slots
 // only, and imported data carry their provenance ("owner-run" or "synthetic-test"); only owner-run data are
-// eligible as human evidence, and nothing here writes docs/protocol/human-evidence.json. Pure C++20, no Qt.
+// eligible as human evidence, and nothing here writes docs/lab/engineering/protocol/human-evidence.json. Pure C++20, no Qt.
 #include <cstdint>
 #include <map>
 #include <string>
@@ -24,7 +24,7 @@ inline constexpr const char* kManifestSchema = "midigenesis.blind-listening-mani
 inline constexpr const char* kKeySchema = "midigenesis.blind-listening-key";
 inline constexpr const char* kDataSchema = "midigenesis.blind-listening-data";
 inline constexpr int kProtocolVersion = 1;
-inline constexpr int kPreregistrationVersion = 1;   // docs/protocol/preregistration-v1.json
+inline constexpr int kPreregistrationVersion = 1;   // docs/lab/engineering/protocol/preregistration-v1.json
 inline constexpr int kRatingLevels = 7;
 inline constexpr std::size_t kMaxStimuli = 2000;
 inline constexpr int kMaxRaters = 500;

@@ -1,5 +1,5 @@
 // MG-250 genre profile catalog. Parameters are widely taught general-practice starting points (labelled per
-// profile with the research register entries that inform them, see docs/research/round2-musical-intelligence.md);
+// profile with the research register entries that inform them, see docs/lab/engineering/research/round2-musical-intelligence.md);
 // they are not definitions of a genre and make no authenticity or listening claim. Only existing engines are used.
 #include "midigenesis/generators/genre_profiles.h"
 
@@ -344,7 +344,7 @@ std::vector<GenreProfile> newProfiles() {
                       "mpc_58", 0.75, {0.3, 0.4, 0.2, 10, 0.3}, {"tempo 84-96 BPM", "heavy MPC-style swing", "looped minor seventh chords"}},
                      "popular", 4, 4, "strong MPC-style 16th swing, kick and snare backbeat", "minor seventh chords from the jazz grammar, two bars per chord", kGP));
     // ------------------------------------------------------------------ MG-635 popular-song presets
-    // Conventions cite the research register (docs/round5/research/genre-presets.md maps each one to its locator).
+    // Conventions cite the research register (docs/lab/engineering/rounds/round5/research/genre-presets.md maps each one to its locator).
     // Bands are attached by attachPopularSongBands() from the calibration recorded in .autonomy/evidence/MG-635/.
     v.push_back(make({"pop", "Pop", "Verse-prechorus-chorus song: backbeat drums, root-fifth bass, broken piano chords, a pad that thickens the choruses and a repeated hook melody.",
                       96, 124, 112, {0, "major"}, "intro:4,verse1:16,prechorus1:8,chorus1:16,verse2:16,prechorus2:8,chorus2:16,bridge:8,chorus3:16,outro:4", "pop", 1,

@@ -1,7 +1,7 @@
 #pragma once
 // Backup creation (MG-347). Contract: specs/347-mg-347-backup-creation/contracts/backup.md; decision: autocreator.md
 // section 5 item 5 ("Backups use online backup/consistent snapshot, verify hashes and integrity, never copy only live
-// DB"; "excludes keys and raw transcripts by default") and docs/round3/adr/0001-workspace.md "Durability and backup".
+// DB"; "excludes keys and raw transcripts by default") and docs/lab/engineering/rounds/round3/adr/0001-workspace.md "Durability and backup".
 // A backup is a consistent snapshot written by the store itself into a new file (SQLite: VACUUM INTO), never a copy of
 // the live database file. createBackup stages it in <root>/.staging-<name>/, scrubs the export-excluded transcript tables
 // from the copy only (unless asked to keep them), hashes the file, opens the copy read-only through the caller's opener,

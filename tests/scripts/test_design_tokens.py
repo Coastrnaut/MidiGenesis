@@ -16,9 +16,9 @@ import design_tokens as dt  # noqa: E402
 class DesignTokenTests(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp(prefix="mg312_"))
-        shutil.copytree(ROOT / "docs" / "round3" / "design", self.tmp / "docs" / "round3" / "design")
-        self.tok = self.tmp / "docs" / "round3" / "design" / "tokens.json"
-        self.icons = self.tmp / "docs" / "round3" / "design" / "icons"
+        shutil.copytree(ROOT / "docs" / "lab" / "engineering" / "rounds" / "round3" / "design", self.tmp / "docs" / "lab" / "engineering" / "rounds" / "round3" / "design")
+        self.tok = self.tmp / "docs" / "lab" / "engineering" / "rounds" / "round3" / "design" / "tokens.json"
+        self.icons = self.tmp / "docs" / "lab" / "engineering" / "rounds" / "round3" / "design" / "icons"
 
     def tearDown(self):
         shutil.rmtree(self.tmp, ignore_errors=True)

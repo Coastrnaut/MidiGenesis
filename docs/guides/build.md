@@ -10,7 +10,7 @@ MSVC. WSL, MinGW and 32-bit Qt kits are not supported, and configure refuses the
 |---|---|---|
 | Visual Studio | 2026 (generator `Visual Studio 18 2026`) or 2022 (`Visual Studio 17 2022`) | Workload *Desktop development with C++* (MSVC x64, Windows SDK) |
 | CMake | 3.25 or newer | The copy bundled with Visual Studio works |
-| Qt | 6.5 or newer, kit `msvc2022_64` (or newer `msvc20xx_64`) | Modules: Core, Gui, Widgets, Network, Multimedia, Sql, Test, Concurrent (Qt Multimedia is an add-on in the Qt installer); optional OpenGL and OpenGLWidgets for the accelerated piano roll (MG-429). Groups: [release and packaging](../release/packaging.md#3-qt-modules) |
+| Qt | 6.5 or newer, kit `msvc2022_64` (or newer `msvc20xx_64`) | Modules: Core, Gui, Widgets, Network, Multimedia, Sql, Test, Concurrent (Qt Multimedia is an add-on in the Qt installer); optional OpenGL and OpenGLWidgets for the accelerated piano roll (MG-429). Groups: [release and packaging](../lab/engineering/release/packaging.md#3-qt-modules) |
 | Python | 3.10 or newer, **optional** | Development tests only (ledger validator, independent oracles, package check). The product never needs Python |
 
 | Qt | 6.5 or newer, kit `msvc2022_64` (or newer `msvc20xx_64`) | Modules: Core, Gui, Widgets, Network, Multimedia, Sql, Test, Concurrent (Qt Multimedia is an add-on in the Qt installer) |
@@ -181,14 +181,14 @@ stays on hold (owner decision OD-4): no tag, no release.
 On the reference host, install, cpack and `check_package.py <prefix>` all exited 0 (`problems: 0`). A
 launch on a clean Windows VM without Qt or Visual Studio has not been done yet (MG-123 real-validation
 pending).
-Package contents, legal holds and the owner-only clean-VM checks: [release and packaging](../release/packaging.md).
+Package contents, legal holds and the owner-only clean-VM checks: [release and packaging](../lab/engineering/release/packaging.md).
 No release has been published (owner decision OD-4: hold).
 
 ## 6. Repository checks (contributors)
 
 ```powershell
 python scripts/ledger.py validate          # ledger invariants
-python scripts/feature_evidence.py --check # docs/guides/feature-evidence.md is up to date
+python scripts/feature_evidence.py --check # docs/lab/engineering/reports/feature-evidence.md is up to date
 ```
 
 ## 7. Research binary drop
