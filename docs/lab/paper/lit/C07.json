@@ -887,7 +887,7 @@
      "url": "https://zenodo.org/records/23117392",
      "version": "preprint",
      "access": "full_text",
-     "locator": "R1 manuscript Sec 2.2 (target scope, protected scope and exclusions per patch); Sec 3 (event-by-event protected-content comparison); Sec 3.1 table (0/73 scores with non-target changes); Sec 3.2 and VALIDATOR_DETECTION_REPORT.md (protected_edit 20/20)",
+     "locator": "R1 manuscript Sec 2.2 (target scope, protected scope and exclusions per patch); Sec 3 (event-by-event protected-content comparison); Sec 3.1 table (0/73 scores with non-target changes); Sec 3.2 (all 180 invalid patches rejected after one detector fix; the per-family protected_edit count is in an uncached report and was not read)",
      "finding": "Each patch declares a protected scope whose content is compared event by event after preview, and any difference rejects the patch. Constructed protected-scope edits were detected in 20/20 cases, and the validated pipeline produced no score with a measured non-target change (0/73), against 17/105 for full rewriting.",
      "entailment": "On music scores, declared protection of units outside the edit target measurably prevented changes to those units, which is the protection half of the reason.",
      "context": "Language-guided MusicXML editing: LLM (one DeepSeek alias) or local rules propose JSON ScorePatch transactions over a canonical score; 120 development tasks on 20 synthetic CC0 scores; constructed-fault study (180 mutations + 20 controls)",
@@ -1340,7 +1340,8 @@
   "2026-12-04 RP-176 reread (audit/reread-C07.json): reasons[C07-R3] doi:10.1145/192844.193011 music_domain was: 'null'; now: 'false' (brief rule 5: field absent, audit silent; not a music study)",
   "2026-12-04 RP-176 reread (audit/reread-C07.json): reasons[C07-R3] doi:10.1145/67544.66963 music_domain was: 'null'; now: 'false' (brief rule 5: field absent, audit silent; not a music study)",
   "2026-12-04 RP-176 reread (audit/reread-C07.json): reasons[C07-R3] doi:10.1145/568513.568515 music_domain was: 'null'; now: 'true' (brief rule 5: field absent, audit silent; studies music)",
-  "2026-12-04 RP-176 reread (audit/reread-C07.json): reasons[C07-R3] doi:10.1016/j.softx.2026.103158 music_domain was: 'null'; now: 'true' (brief rule 5: field absent, audit silent; studies music)"
+  "2026-12-04 RP-176 reread (audit/reread-C07.json): reasons[C07-R3] doi:10.1016/j.softx.2026.103158 music_domain was: 'null'; now: 'true' (brief rule 5: field absent, audit silent; studies music)",
+  "2026-12-04 RP-176 reread (lead, consistency with audit/reread-C07.json C07-R1 major defect): reasons[C07-R3] doi:10.1016/j.softx.2026.103158 locator was: 'R1 manuscript Sec 2.2 (target scope, protected scope and exclusions per patch); Sec 3 (event-by-event protected-content comparison); Sec 3.1 table (0/73 scores with non-target changes); Sec 3.2 and VALIDATOR_DETECTION_REPORT.md (protected_edit 20/20)'; now: 'R1 manuscript Sec 2.2 (target scope, protected scope and exclusions per patch); Sec 3 (event-by-event protected-content comparison); Sec 3.1 table (0/73 scores with non-target changes); Sec 3.2 (all 180 invalid patches rejected after one detector fix; the per-family protected_edit count is in an uncached report and was not read)'"
  ],
  "displaced_reasons": [
   {
