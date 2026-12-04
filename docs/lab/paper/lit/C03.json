@@ -2254,24 +2254,24 @@
     },
     {
      "work_key": "arxiv:2408.04667",
-     "title": "Non-Determinism of \"Deterministic\" LLM Settings",
+     "title": "Non-Determinism of \"Deterministic\" LLM System Settings in Hosted Environments",
      "authors": "Berk Atil; Sarp Aykent; Alexa Chittams; Lisheng Fu; Rebecca J. Passonneau; et al.",
-     "year": 2024,
-     "venue": "arXiv (DataCite DOI)",
-     "doi": "10.48550/arxiv.2408.04667",
+     "year": 2025,
+     "venue": "Proceedings of the 5th Workshop on Evaluation and Comparison of NLP Systems (Eval4NLP 2025), pp. 135-148 (arXiv 2408.04667)",
+     "doi": "10.18653/v1/2025.eval4nlp-1.12",
      "arxiv": "2408.04667",
-     "openalex": "W4402385990",
-     "url": "https://arxiv.org/abs/2408.04667",
-     "version": "preprint (arXiv)",
+     "openalex": "W7138462561",
+     "url": "https://aclanthology.org/2025.eval4nlp-1.12.pdf",
+     "version": "published",
      "access": "full_text",
-     "locator": "Abstract (PDF p.1); Fig. 1 (PDF p.2); Sec 5.1 (PDF p.3); Sec 8.1 (PDF p.8)",
+     "locator": "Abstract (PDF p.1); Fig. 1 (PDF p.2); Sec 4.2 'Models' (PDF p.3) and Sec 5 'Experimental Conditions' (PDF p.4); Sec 7.1 (PDF p.7) (published pagination, proc. pp. 135-148)",
      "finding": "Accuracy varied by up to 15% across naturally occurring runs, the best-to-worst possible gap reached 70%, and no model gave repeatable accuracy on all tasks, let alone identical strings.",
      "entailment": "contrary: fixed seeds did not make hosted LLM outputs repeatable.",
      "bearing": "Hosted LLMs set to be deterministic (temperature 0, fixed seed) varied by up to 15% in accuracy over 10 runs, so the hosted LLM plan stage is not reproducible by seed; local unoptimised inference was deterministic in the same paper.",
      "context": "Five LLMs configured to be deterministic (temperature 0, fixed seed where available), eight tasks, 10 runs each, zero- and few-shot.",
-     "limitations": "Text tasks, not music plans; hosted model versions of 2024; preprint.",
+     "limitations": "Text tasks, not music plans; hosted models as served in February 2025 (published Sec 5); workshop paper (Eval4NLP 2025).",
      "directness": "direct",
-     "counterevidence": "Sec 8.1: all five models were hosted behind APIs; Llama3-8b run on the authors' local GPUs without optimizations gave deterministic results, so the evidence covers hosted LLMs, not local unoptimised inference.",
+     "counterevidence": "Sec 7.1 (arXiv v5 Sec 8.1): all five models were hosted behind APIs; Llama3-8b run on the authors' local GPUs without optimizations gave deterministic results, so the evidence covers hosted LLMs, not local unoptimised inference.",
      "cache_sha256": "8aa6e2f2488397d0ce305e8c97461d55123f87dbaa440230424a87f59d024056",
      "cache_file": "arxiv-2408.04667.pdf",
      "source_url": "https://arxiv.org/pdf/2408.04667",
@@ -2279,6 +2279,7 @@
      "merged_from": "redteam-RP-140",
      "verification": "RP-046..049/RP-120 worker 2026-12-03: identity via DataCite (arXiv 2408.04667, 2024, Atil, Aykent, Chittams et al.) (OpenAlex not used: daily budget); docs/pdf/arxiv-2408.04667.pdf sha256 recomputed, equal; Abstract and Fig. 1 read: accuracy varies up to 15% across runs; best-worst gap up to 70%. Reviewed in review-C01-C02-C03-C17.json, review-rereview-C01-C02-C03-C17.json, review-round4-C03.json, review-round5-C03.json.",
      "round4_fix": "2026-12-03 per review-round4-C03.json: work_key aligned with C01 (arxiv:2408.04667); Sec 8.1 local-deterministic result added; locator extended.",
+     "published_check": "openalex verified 2026-12-04: W7138462561 (published version; separate record from the arXiv work W4402385990), title, year 2025 and DOI 10.18653/v1/2025.eval4nlp-1.12 agree with the published PDF (docs/lab/pdf/preprint-sweep/eval4nlp-2025.eval4nlp-1.12.pdf, OA cc-by, 14 pages = proc. pp. 135-148, sha256 d94638d0e14f1e936cb3c980427221a588628c53d5f8075b81206b2e9b56adc5); up to 15%, 10 runs, up to 70%, five models, eight tasks, temperature 0 / top-p 1 / fixed seed and the deterministic local Llama3-8b run re-read in it, all same as arXiv v5; locators remapped to the published numbering (PDF page N = proc. p. 134+N); cache_file/cache_sha256 stay the arXiv v5 copy first read. OpenAlex metadata names the 11th author 'Ziping Wu', the PDF 'Zhe Wu' (minor metadata mismatch). Earlier DataCite identity (verification field) refers to the arXiv record 10.48550/arxiv.2408.04667.",
      "music_domain": false
     }
    ],
@@ -2538,7 +2539,8 @@
    "previous": "conclusion said 'R1 stays 3 countable / 0 direct under the no-direct closure' and 'R1 stays 3 countable / 0 direct until the lead reviews them'; candidate read only in the 2012 working paper",
    "change": "stale count corrected: R1 lists 6 countable links, all supports and indirect (doi:10.1613/jair.3908, doi:10.1145/3108242, doi:10.1109/taffc.2017.2737984, thesis:anders2007-strasheela, doi:10.5281/zenodo.849479, doi:10.1023/A:1009897225381), matching the round-11 note and evidence-register.json (6 counted); the round-9 sentence now reads as history. Herremans and Sorensen 2013 accepted manuscript (author preprint) read with sha256 and page anchors; working-paper reading confirmed; recommendation recorded (direct, qualifies). No link, count, verdict, access, source_url, cache_sha256 or directness change of counted links."
   },
-  "2026-12-04 lead decision (T031/T032): doi:10.1016/j.eswa.2013.05.071 Herremans and Sorensen 2013 added to reasons[C03-R1].links as a direct link with stance qualifies (accepted manuscript sha256 7151e4f4...); R1 count 6 countable / 0 direct -> 7 countable / 1 direct"
+  "2026-12-04 lead decision (T031/T032): doi:10.1016/j.eswa.2013.05.071 Herremans and Sorensen 2013 added to reasons[C03-R1].links as a direct link with stance qualifies (accepted manuscript sha256 7151e4f4...); R1 count 6 countable / 0 direct -> 7 countable / 1 direct",
+  "2026-12-04 OpenAlex preprint sweep: Atil et al. (arXiv 2408.04667) works entry -> published Eval4NLP 2025 pp. 135-148 (title 'Non-Determinism of \"Deterministic\" LLM System Settings in Hosted Environments', year 2024 -> 2025, version preprint -> published, doi 10.18653/v1/2025.eval4nlp-1.12, openalex W7138462561); section locators remapped to the published numbering (arXiv Sec 5 -> 4/5, 7/7.1 -> 6/6.1, 8/8.1 -> 7/7.1); quoted numbers re-checked against the published PDF (all same); limitations 'hosted model versions of 2024' -> 'hosted models as served in February 2025' (published Sec 5 states the run dates)"
  ],
  "claim_contrary": [
   {
