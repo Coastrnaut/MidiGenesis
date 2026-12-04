@@ -79,7 +79,8 @@ def conflicts(a, b):
 def batches(feats):
     done = set(["MG-643"])
     # RP-171: the stable-goldens feature goes first among the ready features (earliest batch after the bootstrap).
-    left = sorted(feats, key=lambda f: rid(f["n"]) not in (GOLDENS, PROCESS_TOOLING))
+    # RP-173: the test-hardening feature goes next, so its tests exist before later features build on Round 5 behaviour.
+    left = sorted(feats, key=lambda f: 0 if rid(f["n"]) in (GOLDENS, PROCESS_TOOLING) else 1 if rid(f["n"]) == HARDENING else 2)
     out = []
     while left:
         cur, nb, nd = [], 0, 0
@@ -105,6 +106,8 @@ def batches(feats):
         left = [f for f in left if f not in cur]
     return out
 
+
+HARDENING = "R6-251"  # RP-173 test hardening, first batch its predecessors allow
 
 RELEASE_CORE = ["R6-076", "R6-078", "R6-080", "R6-081", "R6-083", "R6-086"]
 # D1 "Paper v2 evidence pack": besides the pipeline and every experiment, the pack needs the studio CLI shipped as a

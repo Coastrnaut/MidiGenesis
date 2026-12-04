@@ -164,3 +164,32 @@ F(250, "Process tooling: pre-merge freshness, ledger lint, per-area test lists, 
     "before those features start.")],
   "Scripts (stdlib, `python -I`), the slot script and the CMake test-list split; no product source change, so mg_core "
   "stays Qt-free; the core-release build and tests prove it and the test-name list proves the split lost nothing.")
+
+F(251, "Test hardening: Round 5 requirements without a direct test", "AE", [R + "001"], "T32", "build", "offline",
+  ["C20-R1", "C03-R2"], [],
+  ["tests/r6/hardening/", "tests/fixtures/r6/hardening/"],
+  "Add the direct tests that RP-173 (docs/lab/eng-support/r5-traceability.md, audited at origin/main b6f72f14) found "
+  "missing for Round 5 requirements; engineering takes tests 1 and 6 of that report as a Round 5 chore, so this "
+  "feature covers the rest: (a) core.lead_rule_idempotent (MG-621 FR-020): applying the lead rule twice gives the "
+  "same notes and the result is identical across two runs; (b) governance.round5_journey_record_hygiene (MG-641 "
+  "FR-006, SC-005): journey records hold no wall-clock timestamp and no absolute path, and regenerating the oracles "
+  "twice gives identical bytes; (c) core.judge_mock_label_everywhere (MG-631 FR-012): every judge output produced by "
+  "a mock carries the mock label in each output form; (d) core.theme_recurrence_known_answers (MG-615 FR-005/006): "
+  "known-answer cases for `longform.theme_recurrence` (no recurrence, exact recurrence, transposed recurrence); (e) "
+  "unit.mcp_mgl_registers_bounds (MG-638 FR-009): the `mgl.registers` MCP tool refuses input over its declared size "
+  "limit with its documented error; (f) known-answer tests for src/analysis/metric_expressive.cpp and "
+  "metric_groove.cpp on hand-computed fixtures",
+  ["core.lead_rule_idempotent", "governance.round5_journey_record_hygiene", "core.judge_mock_label_everywhere",
+   "core.theme_recurrence_known_answers", "unit.mcp_mgl_registers_bounds", "core.r6_metric_expressive_known_answers",
+   "core.r6_metric_groove_known_answers"],
+  "each named test is registered in ctest, fails once on a planted defect of the behaviour it guards (recorded in the "
+  "evidence) and passes on main; no product behaviour changes; tests named here pass",
+  [".autonomy/evidence/<MG>/planted-defects.md"],
+  "Behaviour: Round 5 requirements that had only indirect or no tests get a direct test that fails when the behaviour "
+  "breaks.",
+  "A named test still passes with its planted defect in place.",
+  "Hand-computed fixtures for the metrics and theme recurrence; two regenerations of the journey oracles; a mock judge.",
+  [("Why not in Round 5?", "Round 5 scope is frozen (owner, 2026-12-04); tests 1 and 6 of RP-173 go in as a chore."),
+   ("How is a direct test shown?", "Each test fails on a planted defect once; the planted diff and the failing output "
+    "are kept in the evidence file.")],
+  "Tests and fixtures only; no product source change, mg_core stays Qt-free; the core-release build and tests prove it.")

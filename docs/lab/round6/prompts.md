@@ -274,6 +274,7 @@ blockers: <none|text with resume instructions>
 - [R6-248 - Claims-code alignment: usage text and header comment](#r6-248) (T32, build)
 - [R6-249 - Stable goldens: structural MCP oracle, one update path, pin classes](#r6-249) (T6, build)
 - [R6-250 - Process tooling: pre-merge freshness, ledger lint, per-area test lists, spec freeze](#r6-250) (T1, build)
+- [R6-251 - Test hardening: Round 5 requirements without a direct test](#r6-251) (T32, build)
 
 <a id="r6-001"></a>
 
@@ -14538,4 +14539,80 @@ Count check: `ctest --preset windows-msvc-release -N -R "^(governance\.r6_premer
 
 ```text
 /speckit-converge {mg_id} (R6-250), preamble S8.
+```
+
+<a id="r6-251"></a>
+
+## R6-251 - Test hardening: Round 5 requirements without a direct test
+
+- **Brief**: theme T32 (Claims-code alignment); Round 6 claims-code alignment and stable goldens; kind build; cost offline; paper reasons C20-R1, C03-R2.
+- **Rules**: preamble (sha256 `e722a83f9f6045903023d923840a5c758e637f7a4846d51a65dd538c9fd12b7d`); GUI accessibility n/a; recorded LLM data no.
+- **Predecessors**: R6-001, R6-249, R6-250
+- **Tests (7)**: `core.lead_rule_idempotent`, `governance.round5_journey_record_hygiene`, `core.judge_mock_label_everywhere`, `core.theme_recurrence_known_answers`, `unit.mcp_mgl_registers_bounds`, `core.r6_metric_expressive_known_answers`, `core.r6_metric_groove_known_answers`
+
+### Spec Kit prompts
+
+#### 1. /speckit-specify
+
+```text
+/speckit-specify {mg_id} (R6-251) SPECIFY_FEATURE_DIRECTORY={spec_dir} (from Step 0; create no other directory), preamble S1. Test hardening: Round 5 requirements without a direct test.
+Why: theme T32 (Claims-code alignment); informs paper reasons C20-R1, C03-R2 (inventory.md; moves no claim reason).
+Who: experiment runners and agents scripting the studio CLI, and the lead verifying evidence.
+What must be true when done: Behaviour: Round 5 requirements that had only indirect or no tests get a direct test that fails when the behaviour breaks.
+Acceptance scenarios: each named test is registered in ctest, fails once on a planted defect of the behaviour it guards (recorded in the evidence) and passes on main; no product behaviour changes; tests named here pass.
+Failure that must be detectable: A named test still passes with its planted defect in place. Any of these means not done.
+```
+
+#### 2. /speckit-clarify
+
+```text
+/speckit-clarify {mg_id} (R6-251), preamble S2. Record these answers; ask nothing.
+Q1: Why not in Round 5? A: Round 5 scope is frozen (owner, 2026-12-04); tests 1 and 6 of RP-173 go in as a chore.
+Q2: How is a direct test shown? A: Each test fails on a planted defect once; the planted diff and the failing output are kept in the evidence file.
+Q3: Does this feature contact a provider or change offline behaviour? A: No. Offline only, zero outbound connections, 0 USD.
+```
+
+#### 3. /speckit-plan
+
+```text
+/speckit-plan {mg_id} (R6-251), preamble S3. Design: Add the direct tests that RP-173 (docs/lab/eng-support/r5-traceability.md, audited at origin/main b6f72f14) found missing for Round 5 requirements; engineering takes tests 1 and 6 of that report as a Round 5 chore, so this feature covers the rest: (a) core.lead_rule_idempotent (MG-621 FR-020): applying the lead rule twice gives the same notes and the result is identical across two runs; (b) governance.round5_journey_record_hygiene (MG-641 FR-006, SC-005): journey records hold no wall-clock timestamp and no absolute path, and regenerating the oracles twice gives identical bytes; (c) core.judge_mock_label_everywhere (MG-631 FR-012): every judge output produced by a mock carries the mock label in each output form; (d) core.theme_recurrence_known_answers (MG-615 FR-005/006): known-answer cases for `longform.theme_recurrence` (no recurrence, exact recurrence, transposed recurrence); (e) unit.mcp_mgl_registers_bounds (MG-638 FR-009): the `mgl.registers` MCP tool refuses input over its declared size limit with its documented error; (f) known-answer tests for src/analysis/metric_expressive.cpp and metric_groove.cpp on hand-computed fixtures. Tests and fixtures only; no product source change, mg_core stays Qt-free; the core-release build and tests prove it.
+Files: tests/r6/hardening/, tests/fixtures/r6/hardening/. Boundary (P2): no src/ code (scripts, tests and docs only).
+Data and fixtures: Hand-computed fixtures for the metrics and theme recurrence; two regenerations of the journey oracles; a mock judge.
+Deliverables: the files above. Evidence: .autonomy/evidence/{mg_id}/planted-defects.md.
+```
+
+#### 4. /speckit-checklist
+
+```text
+/speckit-checklist {mg_id} (R6-251), preamble S4. Domain sets: build.
+```
+
+##### 4.1 Checklist review (part of step 4, not a skill)
+
+Preamble S4.1 on `{spec_dir}/checklists/*.md` until 0 unchecked; commit WIP; then step 5.
+
+#### 5. /speckit-tasks
+
+```text
+/speckit-tasks {mg_id} (R6-251), preamble S5. Named tests (test-first): core.lead_rule_idempotent, governance.round5_journey_record_hygiene, core.judge_mock_label_everywhere, core.theme_recurrence_known_answers, unit.mcp_mgl_registers_bounds, core.r6_metric_expressive_known_answers, core.r6_metric_groove_known_answers.
+```
+
+#### 6. /speckit-analyze
+
+```text
+/speckit-analyze {mg_id} (R6-251), preamble S6.
+```
+
+#### 7. /speckit-implement
+
+```text
+/speckit-implement {mg_id} (R6-251), preamble S7 and P5.
+Build windows-msvc-release and windows-msvc-core-release (belownormal, -j 8, no Debug), then the core-release tests.
+Count check: `ctest --preset windows-msvc-release -N -R "^(core\.lead_rule_idempotent|governance\.round5_journey_record_hygiene|core\.judge_mock_label_everywhere|core\.theme_recurrence_known_answers|unit\.mcp_mgl_registers_bounds|core\.r6_metric_expressive_known_answers|core\.r6_metric_groove_known_answers)"` gives Total Tests: 7. Run with `R6RX='^^(core\.lead_rule_idempotent^|governance\.round5_journey_record_hygiene^|core\.judge_mock_label_everywhere^|core\.theme_recurrence_known_answers^|unit\.mcp_mgl_registers_bounds^|core\.r6_metric_expressive_known_answers^|core\.r6_metric_groove_known_answers)'`.
+```
+
+#### 8. /speckit-converge
+
+```text
+/speckit-converge {mg_id} (R6-251), preamble S8.
 ```
