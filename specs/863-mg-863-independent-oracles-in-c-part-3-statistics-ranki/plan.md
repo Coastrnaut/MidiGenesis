@@ -73,7 +73,8 @@ CTest pass expression. Shared step runner in `tests/oracles/stats/StatsSteps.cma
 Inputs: ORACLE, CORE (mg_core_tests), CLI (midigenesis), LAB, BUNDLE (CLI bundle), WORK, BASELINE
 (`tests/oracles/stats/parity-baseline.json`). Cases:
 1. calibration clean: exit 0, target count = baseline; planted `+1e-6` on a q50: exit 1, defect line; planted `+1e-12`:
-   exit 0; missing output: exit 2 naming the file.
+   exit 0; missing output: exit 2 naming the file (all kinds share one output reader, so this case stands for every
+   kind).
 2. ranking clean count; planted front change: exit 1.
 3. study clean count; planted p `+1e-6` on case 0: exit 1.
 4. validity clean count; planted rho `+1e-6` on case 0: exit 1.
@@ -136,6 +137,8 @@ fixed and seeded datasets, the eight lab songs and the 160-bar probe, the CLI re
   oracles is allowed; independence concerns the product only.
 
 ## Known issues
+
+- Analyze I1 (LOW): the contract abbreviates `--perturb <case>:<field>:<delta>` as `C:F:D`; same meaning.
 
 - Product metric descriptions (`src/analysis/*`, `docs/metrics/metric-registry.json`) still cite the removed
   `tests/oracles/*.py` paths; a later documentation pass with a product change updates them.
