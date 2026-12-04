@@ -1,0 +1,26 @@
+# mismatch item 15 red phase (MG-621/MG-041 follow-up): mg_core_tests chord_aware_engines_check, ParamSpec::truncated scaffold only, base 932ff1ab
+CHECK failed: hasCode(track, "mgl.sem.param_truncated", mgl::Severity::Warning) (C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\core_standalone\chord_aware_engines_check.cpp:483)
+drums_four_on_floor energy description lacks '0 to 0.5': pattern intensity
+CHECK failed: desc.find(phrase) != std::string::npos (C:\GIT\MidiGenesis\.claude\worktrees\slot-6\tests\core_standalone\chord_aware_engines_check.cpp:539)
+snap antecedent_consequent: strong-beat chord tones 1.000, motif recurrence 0.954 (off: 0.954, note snap: 0.954)
+snap motif_interpolation: strong-beat chord tones 1.000, motif recurrence 0.865 (off: 0.947, note snap: 0.865)
+snap motif_interval_contraction: strong-beat chord tones 1.000, motif recurrence 0.898 (off: 0.958, note snap: 0.898)
+snap motif_sequence_up: strong-beat chord tones 0.907, motif recurrence 0.595 (off: 0.849, note snap: 0.433)
+snap phrase_sentence: strong-beat chord tones 0.944, motif recurrence 0.666 (off: 0.611, note snap: 0.195)
+chord_snap declared on 29 motif/phrase engines
+step snap: ok
+search_cadence_target meter 4/4 bars 16 phrase_bars 3 fingerprint 977ccbc23ad7ca93
+search_cadence_target meter 4/4 bars 15 phrase_bars 2 fingerprint be4c5640d985d1d5
+search_cadence_target meter 3/4 bars 16 phrase_bars 2 fingerprint fcd8f77708c82668
+search_cadence_target meter 3/4 bars 16 phrase_bars 4 fingerprint 146b3c92a12a4374
+search_cadence_target meter 3/4 bars 12 phrase_bars 3 fingerprint 174c069c9e0a3f1b
+search_cadence_target meter 3/4 bars 8 phrase_bars 3 fingerprint 6bd1f965c63d2588
+step cadence_fold: ok
+step density_mode: ok
+step fractional: ok
+step span: ok
+step sentence_design: ok
+step truncated_density: FAILED
+step drum_energy: FAILED
+chord_aware_engines_check: 2 steps failed
+exit=0
