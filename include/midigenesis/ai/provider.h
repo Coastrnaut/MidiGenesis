@@ -79,6 +79,9 @@ struct StructuredRequest {
     std::string reasoning;
     // MG-611/MG-179: the song's tracks for the privacy layer (SongScopedProvider sets them); never serialised or hashed.
     std::vector<TrackAlias> songTracks;
+    // MG-833: the role that makes this request (0..32 printable characters, e.g. "lead_composer"); a label for the
+    // workspace provider ledger and audit only: never serialised to a provider and never hashed.
+    std::string role;
 };
 bool validReasoningSetting(std::string_view value);  // "", off, low, medium, high
 
