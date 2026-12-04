@@ -24,6 +24,9 @@ import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # python -I: make sibling modules importable
+import repo_files  # noqa: E402  (git ls-files based enumeration; never walks build trees or worktrees)
+
 ROOT = Path(__file__).resolve().parent.parent
 REPORT = Path("docs/lab/engineering/release/quality-gate.json")
 SUMMARY = Path("docs/lab/engineering/release/quality-gate.md")
@@ -139,11 +142,8 @@ def tracked_files(root):
             return [p for p in r.stdout.decode("utf-8").split("\0") if p], True
     except (OSError, subprocess.SubprocessError):
         pass
-    out = []
-    for p in root.rglob("*"):
-        if p.is_file() and not any(part in SKIP_DIRS for part in p.relative_to(root).parts):
-            out.append(p.relative_to(root).as_posix())
-    return sorted(out), False
+    # Not a git work tree top level (self-test temp roots): pruned walk, SKIP_DIRS at any depth.
+    return repo_files.list_files(root, untracked=False, use_git=False, skip_any=SKIP_DIRS, skip_top=())
 
 
 def read_text(path):
@@ -184,7 +184,8 @@ def scan_wording(root):
         if Path(rel).name.lower() == _KEY_FILE:
             continue
         text = read_text(root / rel)
-        if text is None:
+        # A per-line match implies a whole-text match, so files without one skip the line loop (speed only).
+        if text is None or not any(rx.search(text) for rx in TERMS):
             continue
         for i, line in enumerate(text.splitlines(), 1):
             for k, rx in enumerate(TERMS, 1):
@@ -212,7 +213,8 @@ def scan_secrets(root):
             hits.append(f"{rel}: credential file name (not opened)")
             continue
         text = read_text(root / rel)
-        if text is None:
+        # Every hit needs a key pattern on its line, which implies a whole-text match (speed only).
+        if text is None or not any(rx.search(text) for rx in _KEY_RES):
             continue
         lines = text.splitlines()
         for i, line in enumerate(lines, 1):

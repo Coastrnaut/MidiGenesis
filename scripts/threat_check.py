@@ -20,6 +20,9 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # python -I: make sibling modules importable
+import repo_files  # noqa: E402  (git ls-files based enumeration; never walks build trees or worktrees)
+
 REPO = Path(__file__).resolve().parent.parent
 REGISTER = Path("docs/lab/engineering/security/threat-register.json")
 MODEL = Path("docs/lab/engineering/security/threat-model.md")
@@ -89,14 +92,15 @@ def strip_code(text: str, keep_strings: bool = False) -> list:
 
 def registered_tests(root: Path):
     names, stems = set(), {}
-    for cm in root.rglob("CMakeLists.txt"):
+    cmakelists = repo_files.find(root, names="CMakeLists.txt")
+    for cm in cmakelists:
         rel = cm.relative_to(root).as_posix()
         if rel.startswith(("build/", ".claude/", "out/")):
             continue
         names.update(re.findall(r"add_test\s*\(\s*NAME\s+([A-Za-z0-9_.\-]+)", cm.read_text(encoding="utf-8", errors="replace")))
     # MG-576: Round 3 tests are registered in tests/*.cmake includes and by mg_add_qtest(<runner> <name> ...), which wraps
     # add_test(NAME ${name}); workspace QtTest suites live in tests/workspace_qt.
-    for cm in list(root.rglob("CMakeLists.txt")) + list((root / "tests").glob("*.cmake")):
+    for cm in list(cmakelists) + list((root / "tests").glob("*.cmake")):
         rel = cm.relative_to(root).as_posix()
         if rel.startswith(("build/", ".claude/", "out/")):
             continue
