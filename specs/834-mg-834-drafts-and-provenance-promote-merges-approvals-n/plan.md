@@ -147,6 +147,14 @@ plus the test logs.
   src/orchestration/collaborative_mode.cpp and src/orchestration/full_song_workflow.cpp (both mg_core).
 - `--preset pop` compose rounds still stop at `no_candidate` (no variant reduces the deviation); reported with detail,
   not changed (outside FR-010, which names the default song).
+- (analyze C1, MEDIUM) The GUI wiring of approvals and candidate saves (FR-008/FR-009) is covered through the shared
+  Qt-free `approvalProviderRef` helper and a bridge commit in `core.r6_approval_provenance`, not by an offscreen
+  composer-session run with a provider.
+- (analyze D1, MEDIUM) Compose review-stage outputs change because rounds now run; the plan, foundation and later
+  stages are unchanged; no stored fixture pins review output (existing compose suites must stay green).
+- (analyze D2, MEDIUM) The revision specialist's bars fallback lets other callers revise a window whose plan section was
+  renamed (previously skipped); covered by the revision and critique suites.
+- (analyze G1, LOW) The core-release build and tests are skipped in the slot (lead override B6; the gate covers them).
 
 ## Complexity Tracking
 
