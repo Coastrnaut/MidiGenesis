@@ -67,6 +67,7 @@ tests/fixtures/r6/holdout/sealed.sha256          # committed hash file (72 lines
 tests/r6/holdout_sealed/check_holdout_sealed.py  # governance check + negative self-tests (stdlib, python -I)
 tests/r6/holdout_sealed/seal_holdout.py          # authoring helper: hashes out/r6-holdout, validates sidecars, writes sealed.sha256
 tests/CMakeLists.txt                             # registers governance.r6_holdout_sealed
+.gitattributes                                   # tests/fixtures/r6/holdout/** -text (byte-exact hashes, also for R6-235's unsealed copies)
 .autonomy/evidence/MG-649/holdout-authoring.json # authoring record
 .autonomy/evidence/MG-649/test-run.json          # command, exit code, log sha256, revision
 {main}/out/r6-holdout/briefs/brief-NN.md         # 30 briefs (gitignored, never committed)
