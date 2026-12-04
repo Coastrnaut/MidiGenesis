@@ -150,6 +150,7 @@ public:
     ProviderCapabilities capabilities() const override { return inner_.capabilities(); }
     StructuredResponse send(const StructuredRequest& req) override;  // never throws
     void cancel() override { inner_.cancel(); }
+    void resetCancel() override { inner_.resetCancel(); }  // MG-832
     const std::vector<AccountNotice>& notices() const { return notices_; }
 
 private:

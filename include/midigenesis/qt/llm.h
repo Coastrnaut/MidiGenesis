@@ -112,6 +112,7 @@ public:
     mg::ai::ProviderCapabilities capabilities() const override;
     mg::ai::StructuredResponse send(const mg::ai::StructuredRequest& req) override;
     void cancel() override { cancelled_ = true; }
+    void resetCancel() override { cancelled_ = false; }  // MG-832: the next request may be sent
     const LlmEndpointConfig& config() const { return cfg_; }
     // Last request metadata for reproducibility manifests (no prompt text, no secrets).
     struct Telemetry { qint64 elapsedMs = 0; int httpStatus = 0; QString model; };

@@ -76,6 +76,7 @@ public:
     }
     mg::ai::StructuredResponse send(const mg::ai::StructuredRequest& req) override;
     void cancel() override { inner_.cancel(); }
+    void resetCancel() override { inner_.resetCancel(); }  // MG-832
     bool revoked() const { return revoked_; }
     int requestsSent() const { return sent_; }
     const ConsentRequest& request() const { return request_; }
