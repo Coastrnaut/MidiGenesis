@@ -200,7 +200,16 @@ int exportMatches(const Composition& c) {
         const Track& t = c.tracks[ti];
         std::vector<ControlEvent> got;
         bool skippedInitialProgram = false;
-        const bool hasInitialProgram = (t.channel & 0x0F) != kPercussionChannel || t.program != 0;
+        // Version note (chore RP-178 F3-05, SMF export version 3): at tick 0 the bank select controls come first, then
+        // the program, then the other controls (each group in score order); a tick-0 program change stored in the
+        // controls replaces the track's initial program change.
+        std::vector<ControlEvent> want = t.controls;
+        auto zeroEnd = std::find_if(want.begin(), want.end(), [](const ControlEvent& ce) { return ce.tick != 0; });
+        auto bankEnd = std::stable_partition(want.begin(), zeroEnd, [](const ControlEvent& ce) {
+            return ce.type == ControlType::ControlChange && (ce.a == 0 || ce.a == 32);
+        });
+        auto pcEnd = std::stable_partition(bankEnd, zeroEnd, [](const ControlEvent& ce) { return ce.type == ControlType::ProgramChange; });
+        const bool hasInitialProgram = ((t.channel & 0x0F) != kPercussionChannel || t.program != 0) && pcEnd == bankEnd;
         Tick lastNoteOnTick = -1;
         for (const auto& ev : tracks[ti + 1].events) {
             if (ev.isMeta() || ev.isSysEx()) continue;
@@ -220,7 +229,7 @@ int exportMatches(const Composition& c) {
             CHECK(lastNoteOnTick < ev.tick);  // controllers before note-ons at equal ticks
             got.push_back(ce);
         }
-        CHECK(got == t.controls);
+        CHECK(got == want);
     }
     exporter::ProductionOptions opt;
     CHECK(exporter::buildProductionSmf(c, opt).ok());

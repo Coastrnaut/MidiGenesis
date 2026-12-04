@@ -6,6 +6,7 @@ Synthetic proposals only (the research proposal changes on its own branch); the 
 are never written."""
 import copy
 import json
+import re
 import subprocess
 import sys
 import tempfile
@@ -158,6 +159,21 @@ class DryRunTest(unittest.TestCase):
             self.assertFalse((Path(tmp) / "ledger-round6-dryrun.json").exists())
 
 
+def without(prop: dict, drop: set) -> dict:
+    """A copy of the proposal without the R6 ids in `drop` (predecessors, mg_order, batches and counts adjusted)."""
+    p = copy.deepcopy(prop)
+    p["features"] = [f for f in p["features"] if f["id"] not in drop]
+    for f in p["features"]:  # a dependency on a dropped id did not exist before it was delivered
+        f["predecessors"] = [x for x in f.get("predecessors") or [] if x not in drop]
+    p["mg_order"] = [i for i in p.get("mg_order") or [] if i not in drop]
+    for b in p.get("batches") or []:
+        b["features"] = [i for i in b.get("features") or [] if i not in drop]
+    p["batches"] = [b for b in p.get("batches") or [] if b["features"]]
+    p["new_count"] = len(p["features"])
+    p["cumulative_count"] = p["historical_count"] + len(p["features"])
+    return p
+
+
 class AmendTest(unittest.TestCase):
     """Round 6 amendment mode on copies of the real proposal and id map: frozen ids kept, amended ids fixed."""
 
@@ -170,7 +186,7 @@ class AmendTest(unittest.TestCase):
         self.assertEqual(errs, [])
         for e in self.idmap["features"]:
             self.assertEqual(mapping[e["r6"]], e["mg"])
-        new = B.amendment_entries(es)
+        new = B.amendment_entries(es, B.AMENDMENTS[:1])  # rp178
         self.assertEqual([e["id"] for e in new], [f"MG-{n}" for n in range(828, 836)])
         self.assertEqual([e["r6"] for e in new], [f"R6-{n}" for n in range(252, 260)])
         self.assertTrue(all(e["phase"] == "Round 6 end-user fixes (RP-178 audit)" for e in new))
@@ -188,9 +204,11 @@ class AmendTest(unittest.TestCase):
     def test_new_entry_with_earlier_amended_predecessor_accepted(self):
         f = next(x for x in self.prop["features"] if x["id"] == "R6-259")
         f["predecessors"] = f["predecessors"] + ["R6-252", "R6-258"]
-        _m, es, _d, errs = B.prepare_amended(self.prop, self.idmap)
+        m, es, _d, errs = B.prepare_amended(self.prop, self.idmap)
         self.assertEqual(errs, [])
-        self.assertEqual(es[-1]["predecessors"][-2:], ["MG-828", "MG-834"])
+        e = next(x for x in es if x["id"] == m["R6-259"])  # not es[-1]: later amendments follow rp178
+        self.assertEqual(e["id"], "MG-835")
+        self.assertEqual(e["predecessors"][-2:], ["MG-828", "MG-834"])
 
     def test_gap_or_reused_id_refused(self):
         self.idmap["features"] = [e for e in self.idmap["features"] if int(e["mg"][3:]) <= 827]
@@ -214,32 +232,45 @@ class AmendTest(unittest.TestCase):
             self.assertEqual({n: (t / n).read_bytes() for n in before}, before)
 
     def test_apply_on_pre_amendment_copies(self):
-        """Removing the amendment from copies and re-applying reproduces the committed files (existing entries
-        byte-identical)."""
-        amended = {r6 for r6, _m in B.amendment_pairs()}
+        """Removing every applied amendment from copies and re-applying them one at a time, in order, reproduces the
+        committed files (existing entries byte-identical)."""
+        applied, errs = B.applied_amendments(self.idmap)
+        self.assertEqual(errs, [])
+        amended = {r6 for r6, _m in B.amendment_pairs(applied, self.prop)}
+        ids = {m for _r6, m in B.amendment_pairs(applied, self.prop)}
         base = {k: v for k, v in self.idmap.items() if k not in ("frozen_count", "amendments")}
-        base["count"] = 184
+        base["count"] = B.FROZEN_COUNT
         base["features"] = [e for e in self.idmap["features"] if e["r6"] not in amended]
+        phases = list(dict.fromkeys(e["phase"] for e in B.amendment_entries(
+            B.prepare_amended(self.prop, self.idmap)[1], applied, self.prop)))
 
         def strip(text):
             t = text.replace("\r\n", "\n")
-            t = t[:t.index("\n\n### Phase — Round 6 end-user fixes (RP-178 audit)")] + "\n"
-            return t
+            return t[:t.index(f"\n\n### Phase — {phases[0]}")] + "\n"
         with tempfile.TemporaryDirectory() as tmp:
             t = Path(tmp)
             (t / "id-map.json").write_text(json.dumps(base, indent=2) + "\n", encoding="utf-8", newline="\n")
             (t / "round6-plan.md").write_text(strip(B.ROUND6_PLAN.read_text(encoding="utf-8")), encoding="utf-8",
                                               newline="\n")
-            act = B.ACTIVE_PLAN.read_text(encoding="utf-8").replace("\r\n", "\n")
-            act = strip(act)
-            for n in range(828, 836):
-                act = "\n".join(l for l in act.split("\n") if not l.startswith(f"| MG-{n} |"))
-            act = act.replace("| Round 6 end-user fixes (RP-178 audit) | 8 |\n", "").replace("| Total | 192 |",
-                                                                                            "| Total | 184 |")
+            act = strip(B.ACTIVE_PLAN.read_text(encoding="utf-8"))
+            act = "\n".join(l for l in act.split("\n") if not any(l.startswith(f"| {m} |") for m in ids)
+                            and not any(l.startswith(f"| {ph} | ") for ph in phases))
+            act = re.sub(r"\| Total \| \d+ \|", f"| Total | {B.FROZEN_COUNT} |", act)
             (t / "autocreator.md").write_text(act, encoding="utf-8", newline="\n")
-            written, errs = B.apply_amendment(self.prop, t / "id-map.json", t / "round6-plan.md", t / "autocreator.md")
-            self.assertEqual(errs, [])
-            self.assertEqual(len(written), 3)
+            for k, a in enumerate(applied):  # default: the first declared amendment the id map does not list
+                # each amendment was applied before research delivered the later amendments' R6 ids
+                later = {r6 for x in B.resolve_amendments(self.prop, applied)[0][k + 1:] for r6, _m in x["map"]}
+                step = without(self.prop, later)
+                # the id map keeps the batch an amended id had when it was applied (research renumbers batches
+                # with every proposal; round6_migration_check ignores that drift), so give the copy those batches
+                for b in step["batches"]:
+                    b["features"] = [i for i in b["features"] if i not in amended]
+                step["batches"] = [b for b in step["batches"] if b["features"]] + [
+                    {"index": e["batch"], "features": [e["r6"]]} for e in self.idmap["features"] if e["r6"] in amended]
+                written, errs = B.apply_amendment(step, t / "id-map.json", t / "round6-plan.md",
+                                                  t / "autocreator.md")
+                self.assertEqual(errs, [], a["name"])
+                self.assertEqual(len(written), 3)
             for name, src in (("id-map.json", B.ID_MAP), ("round6-plan.md", B.ROUND6_PLAN),
                               ("autocreator.md", B.ACTIVE_PLAN)):
                 self.assertEqual((t / name).read_bytes().replace(b"\r\n", b"\n"),

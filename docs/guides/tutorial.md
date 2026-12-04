@@ -32,7 +32,8 @@ wrote ref.mid bars=160 tracks=7 notes=6970 seconds=300 engine=algorithmic
 - The same arguments and `--seed` always produce byte-identical MIDI.
 
 You can also start from a short text prompt. The command-line tool turns it into a request with the offline
-rule-based planner and never contacts a model:
+rule-based planner and never contacts a model. It first prints how it read the prompt (`prompt key:`, `prompt tempo:`
+and `prompt preset:` lines, not shown below), then the `wrote` line:
 
 ```console mg-verify
 $ midigenesis generate --prompt "calm ambient piece at 70 bpm in C major, 1 minute" --seed 3 --out prompt.mid
@@ -93,16 +94,17 @@ identical: identical canonical MIDI
 ```
 
 Add `--no-audio` to skip `preview.wav`. When notes of the same key overlap on a track, the MIDI writer (SMF export
-version 2) ends the earlier note one tick before the restart in the written file; `export` lists every such rewrite in
-`full_composition.mid` on a `midi_rewritten:` line (track, key, note ids and the old and new ticks), so the
-difference from the stored score is never silent. Every export also writes `export_report.json`, which lists each
+version 2) ends the earlier note one tick before the restart in the written file; `export` prints every such rewrite in
+`full_composition.mid` as a `midi_rewritten:` line (track, key, note ids and the old and new ticks) before the
+`bundle` line (about 280 lines for this song, not shown below), so the difference from the stored score is never silent. Every export also writes `export_report.json`, which lists each
 detail a written file drops, changes or fixes (tempo and key changes the score cannot hold, notes of one chord notated with
 one length, duplicate pitches, same-key overlaps and more) as one item with file, kind, track, tick and pitch; `export`
 prints its path and an `export_drop:` count per kind. Bundle contents: `full_composition.mid`, `tracks\NN_<role>.mid` (one file
 per track, all with the same tempo map), `variations\` (alternative melody, bass and arrangement), `score.musicxml`,
 `preview.wav`, `composition.json`, `chord_progression.json`, `musical_structure.json`, `quality_report.json`,
 `generation_settings.json`, `export_report.json` and `manifest.json` (SHA-256 of every file). The independent oracle `oracle.cli_bundle`
-checks this bundle in CTest. Importing into a DAW has not been observed yet ([DAW compatibility](daw-compatibility.md)).
+checks this bundle in CTest. An import into REAPER has been observed by an automated check; other DAWs have not been observed
+([DAW compatibility](daw-compatibility.md)).
 
 ### 4. Batch, audiovisual package
 
@@ -143,7 +145,7 @@ The catalog is described in [the strategy catalog](../catalog/README.md); plans 
 ## Part 2: the studio
 
 The studio walkthrough moved to the [quickstart](quickstart.md) (MG-573): it follows the Studio 2.0 layout that the
-studio opens with since MG-406 (Compose, Edit, Arrange, Analyze and History workspaces) and checks every menu name and
+studio opens with since MG-406 (the Create, Edit, Arrange and Review pages) and checks every menu name and
 key against the current command map. The classic layout described here before is still available with
 `--shell=classic`; its commands are listed in the [keyboard map](../lab/engineering/rounds/round3/ux/keyboard.md). How a song is stored,
 saved and restored is in the [workspace format guide](workspace-format.md).

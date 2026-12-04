@@ -30647,7 +30647,7 @@
           {
             "kind": "owner-step",
             "path": "docs/guides/owner-validation.md",
-            "sha256": "5010285ab4db2c2814131075f15d7e0f5d106d14dbe0b5584205e7adadaf1f5a"
+            "sha256": "dbeafce670a44cf31bbbc4a062da1abd40f3e488ee3a87a80aeb10351f63662f"
           }
         ],
         "note": "owner action: run scripts/owner/hyperv-clean-vm.ps1 as admin (dry run verified)"
@@ -35810,7 +35810,7 @@
           {
             "kind": "owner-step",
             "path": "docs/guides/owner-validation.md",
-            "sha256": "5010285ab4db2c2814131075f15d7e0f5d106d14dbe0b5584205e7adadaf1f5a"
+            "sha256": "dbeafce670a44cf31bbbc4a062da1abd40f3e488ee3a87a80aeb10351f63662f"
           }
         ],
         "note": "owner action: Stop-VM -TurnOff power-cut test automated in scripts/owner/hyperv-clean-vm.ps1 (guest caches lost; host and drive caches not cut); not run"
@@ -65517,13 +65517,76 @@
       "spec_path": "specs/651-mg-651-stable-goldens-structural-mcp-oracle-one-update",
       "scope": "Make golden maintenance cheap without weakening determinism (RP-170 P1-P5): (P1) the MCP stdio interop test keeps exact checks on protocol shape (ids, jsonrpc, exactly one of result or error, line count, stderr) but compares `tools/list` as the sorted tool names plus one schema digest per tool, one tool per line, and masks embedded content hashes as `@VERSION@`-style tokens (`@MODEL_REF_SHA@`, `@SCHEMA_SHA@`) checked against the header constants; (P2) one `--update-goldens` front end (scripts/update_goldens.py) regenerates every golden class from the built binaries, needs `--reason`, refuses a dirty tree or a stale build and writes a diff report (old and new hashes, changed lines or tools, reason); (P3) tests/fixtures/pins-manifest.json labels every pinned hash in tests/ and include/ as `determinism` or `behaviour`: a determinism pin changes only by adding a new version with a reason (changing one in place fails), a behaviour pin gets a property or tolerance check beside its hash; (P4) a governance check fails when a commit modifies a fixture-class file without a product change in the same commit, a `Re-pin-cause: <sha or MG id>` line or a reason entry in the fixture, with a negative self-test per allowed form; (P5) derived files read kModelReferenceSha256 (include/midigenesis/mgl/examples.h) at test time instead of copying it, so a model-reference text edit changes exactly one checked-in hash. Scheduled right after the bootstrap; every later build feature that edits files under tests/ depends on it",
       "acceptance": "adding a tool to a planted registry changes exactly one golden line and a planted model-reference text edit changes exactly one checked-in hash; `update_goldens.py` without `--reason`, on a dirty tree or on a stale build exits non-zero and with a reason writes the diff report; the manifest lists every hash constant in tests/ and include/ with its class and an in-place change of a determinism pin fails; the re-pin cause check flags a planted commit without a cause and accepts each of the three allowed forms; the determinism pins stay exact and unchanged: cli.mgl_compile_deterministic_midi, cli.mgl_compile_deterministic_project, cli.mgl_corpus_reproduce, cli.reproduce and core.regression_library pass with tests/fixtures/regression/library_v*.txt, the corpus midi_sha256 pins and the exact.mgl oracle in oracle.json byte-identical; tests named here pass; `ctest --preset windows-msvc-release -R \"^(governance\\.r6_mcp_interop_structural|governance\\.r6_update_goldens_report|governance\\.r6_pin_manifest|governance\\.r6_repin_cause|governance\\.r6_model_ref_single_source|cli\\.mgl_compile_deterministic_midi|cli\\.mgl_compile_deterministic_project|cli\\.mgl_corpus_reproduce|cli\\.reproduce|core\\.regression_library)\"` passes",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "bf9b838a32275bf77917a84f3512dab3c50aef76",
       "started_utc": null,
-      "updated_utc": null,
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-04T18:19:33+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake --preset windows-msvc",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-663/20261204T175918Z/configure.log",
+          "log_sha256": "af6d0c1b34aed885a7bb70c734ceaf7997d57278b62cbff3807fdceb797b55e2",
+          "kind": "native-windows",
+          "run_id": "20261204T175918Z",
+          "tests": ".*"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake --build --preset windows-msvc-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-663/20261204T175918Z/build-release.log",
+          "log_sha256": "2bfef2a566f9a1a522527a8d343638521e9b48985988909126a75137df4282f1",
+          "kind": "native-windows",
+          "run_id": "20261204T175918Z",
+          "tests": ".*"
+        },
+        {
+          "name": "test-release",
+          "command": "ctest --preset windows-msvc-release",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-663/20261204T175918Z/test-release.log",
+          "log_sha256": "6d489b10a434ca50abb471888b99d0328437b933ef40614c4467f1a51951bbc6",
+          "kind": "native-windows",
+          "run_id": "20261204T175918Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-configure",
+          "command": "cmake --preset windows-msvc-core",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-663/20261204T175918Z/core-configure.log",
+          "log_sha256": "194e23ad45b5dced74a3436c99a2c749030a86076a168fd2ee533f0b2d183e2a",
+          "kind": "native-windows",
+          "run_id": "20261204T175918Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-build-release",
+          "command": "cmake --build --preset windows-msvc-core-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-663/20261204T175918Z/core-build-release.log",
+          "log_sha256": "9b26d4654e9e96f69c32704d8733de7e3358b39ce7bac7b4610ceae1f1d026d8",
+          "kind": "native-windows",
+          "run_id": "20261204T175918Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-test-release",
+          "command": "ctest --preset windows-msvc-core-release",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-663/20261204T175918Z/core-test-release.log",
+          "log_sha256": "1ae44571712be8948182554e9f535a7e323793951c531d60cd5ea413eba6ea1f",
+          "kind": "native-windows",
+          "run_id": "20261204T175918Z",
+          "tests": ".*"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-663/20261204T175918Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -66050,13 +66113,76 @@
       "spec_path": "specs/657-mg-657-pinned-model-id-in-audit-and-run-records",
       "scope": "Pinning an exact Claude model id is merged on main (selectPinnedModel and ClaudeConnector::setPinnedModel in src/ai/claude_connect.cpp, commits 62e208aa and 3196e3e5), so this feature only closes what remains: the pinned id, the pinned/newest selection reason and any capability probe result are written into every audit record and into the run records the studio CLI emits, and a test proves no call uses another model when a newer one is listed; when no pin is set the default (newest Opus, src/ai/claude_connect.cpp:229-243) is announced before the first call ('model not pinned; using <id>') and recorded as `selection: newest` (claims-code item 3, RP-168)",
       "acceptance": "Pinned id used for every call; no silent change when a newer model appears; an unpinned run prints the announcement and records `selection: newest`; `ctest --preset windows-msvc-release -R \"^(core\\.r6_pin_model)\"` passes",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
-      "started_utc": null,
-      "updated_utc": null,
-      "checks": [],
-      "evidence": [],
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "bf9b838a32275bf77917a84f3512dab3c50aef76",
+      "started_utc": "2026-12-04T14:35:00+00:00",
+      "updated_utc": "2026-12-04T18:20:02+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake --preset windows-msvc",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-663/20261204T175918Z/configure.log",
+          "log_sha256": "af6d0c1b34aed885a7bb70c734ceaf7997d57278b62cbff3807fdceb797b55e2",
+          "kind": "native-windows",
+          "run_id": "20261204T175918Z",
+          "tests": ".*"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake --build --preset windows-msvc-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-663/20261204T175918Z/build-release.log",
+          "log_sha256": "2bfef2a566f9a1a522527a8d343638521e9b48985988909126a75137df4282f1",
+          "kind": "native-windows",
+          "run_id": "20261204T175918Z",
+          "tests": ".*"
+        },
+        {
+          "name": "test-release",
+          "command": "ctest --preset windows-msvc-release",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-663/20261204T175918Z/test-release.log",
+          "log_sha256": "6d489b10a434ca50abb471888b99d0328437b933ef40614c4467f1a51951bbc6",
+          "kind": "native-windows",
+          "run_id": "20261204T175918Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-configure",
+          "command": "cmake --preset windows-msvc-core",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-663/20261204T175918Z/core-configure.log",
+          "log_sha256": "194e23ad45b5dced74a3436c99a2c749030a86076a168fd2ee533f0b2d183e2a",
+          "kind": "native-windows",
+          "run_id": "20261204T175918Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-build-release",
+          "command": "cmake --build --preset windows-msvc-core-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-663/20261204T175918Z/core-build-release.log",
+          "log_sha256": "9b26d4654e9e96f69c32704d8733de7e3358b39ce7bac7b4610ceae1f1d026d8",
+          "kind": "native-windows",
+          "run_id": "20261204T175918Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-test-release",
+          "command": "ctest --preset windows-msvc-core-release",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-663/20261204T175918Z/core-test-release.log",
+          "log_sha256": "1ae44571712be8948182554e9f535a7e323793951c531d60cd5ea413eba6ea1f",
+          "kind": "native-windows",
+          "run_id": "20261204T175918Z",
+          "tests": ".*"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-663/20261204T175918Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -66088,13 +66214,76 @@
       "spec_path": "specs/658-mg-658-test-hardening-round-5-requirements-without-a-di",
       "scope": "Add the direct tests that RP-173 (docs/lab/eng-support/r5-traceability.md, audited at origin/main b6f72f14) found missing for Round 5 requirements; engineering takes tests 1 and 6 of that report as a Round 5 chore, so this feature covers the rest: (a) core.lead_rule_idempotent (MG-621 FR-020): applying the lead rule twice gives the same notes and the result is identical across two runs; (b) governance.round5_journey_record_hygiene (MG-641 FR-006, SC-005): journey records hold no wall-clock timestamp and no absolute path, and regenerating the oracles twice gives identical bytes; (c) core.judge_mock_label_everywhere (MG-631 FR-012): every judge output produced by a mock carries the mock label in each output form; (d) core.theme_recurrence_known_answers (MG-615 FR-005/006): known-answer cases for `longform.theme_recurrence` (no recurrence, exact recurrence, transposed recurrence); (e) unit.mcp_mgl_registers_bounds (MG-638 FR-009): the `mgl.registers` MCP tool refuses input over its declared size limit with its documented error; (f) known-answer tests for src/analysis/metric_expressive.cpp and metric_groove.cpp on hand-computed fixtures",
       "acceptance": "each named test is registered in ctest, fails once on a planted defect of the behaviour it guards (recorded in the evidence) and passes on main; no product behaviour changes; tests named here pass; `ctest --preset windows-msvc-release -R \"^(core\\.lead_rule_idempotent|governance\\.round5_journey_record_hygiene|core\\.judge_mock_label_everywhere|core\\.theme_recurrence_known_answers|unit\\.mcp_mgl_registers_bounds|core\\.r6_metric_expressive_known_answers|core\\.r6_metric_groove_known_answers)\"` passes",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
-      "started_utc": null,
-      "updated_utc": null,
-      "checks": [],
-      "evidence": [],
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "bf9b838a32275bf77917a84f3512dab3c50aef76",
+      "started_utc": "2026-12-04T14:35:03+00:00",
+      "updated_utc": "2026-12-04T18:20:05+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake --preset windows-msvc",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-663/20261204T175918Z/configure.log",
+          "log_sha256": "af6d0c1b34aed885a7bb70c734ceaf7997d57278b62cbff3807fdceb797b55e2",
+          "kind": "native-windows",
+          "run_id": "20261204T175918Z",
+          "tests": ".*"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake --build --preset windows-msvc-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-663/20261204T175918Z/build-release.log",
+          "log_sha256": "2bfef2a566f9a1a522527a8d343638521e9b48985988909126a75137df4282f1",
+          "kind": "native-windows",
+          "run_id": "20261204T175918Z",
+          "tests": ".*"
+        },
+        {
+          "name": "test-release",
+          "command": "ctest --preset windows-msvc-release",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-663/20261204T175918Z/test-release.log",
+          "log_sha256": "6d489b10a434ca50abb471888b99d0328437b933ef40614c4467f1a51951bbc6",
+          "kind": "native-windows",
+          "run_id": "20261204T175918Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-configure",
+          "command": "cmake --preset windows-msvc-core",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-663/20261204T175918Z/core-configure.log",
+          "log_sha256": "194e23ad45b5dced74a3436c99a2c749030a86076a168fd2ee533f0b2d183e2a",
+          "kind": "native-windows",
+          "run_id": "20261204T175918Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-build-release",
+          "command": "cmake --build --preset windows-msvc-core-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-663/20261204T175918Z/core-build-release.log",
+          "log_sha256": "9b26d4654e9e96f69c32704d8733de7e3358b39ce7bac7b4610ceae1f1d026d8",
+          "kind": "native-windows",
+          "run_id": "20261204T175918Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-test-release",
+          "command": "ctest --preset windows-msvc-core-release",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-663/20261204T175918Z/core-test-release.log",
+          "log_sha256": "1ae44571712be8948182554e9f535a7e323793951c531d60cd5ea413eba6ea1f",
+          "kind": "native-windows",
+          "run_id": "20261204T175918Z",
+          "tests": ".*"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-663/20261204T175918Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -66224,13 +66413,76 @@
       "spec_path": "specs/660-mg-660-tool-result-redaction-and-loopback-bind-check",
       "scope": "Apply redaction and the turn cap to tool-result text; warn when a local model server listens on a non-loopback address, and make src/ai/consent_policy.cpp check the resolved bind address instead of trusting the profile kind (claims-code item 9, RP-168); audit allowlisted and user-added hosts for relay endpoints",
       "acceptance": "Planted secrets in tool results are redacted; non-loopback bind raises a warning; `ctest --preset windows-msvc-release -R \"^(core\\.r6_tool_result_redaction|core\\.r6_loopback_bind_check)\"` passes",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
-      "started_utc": null,
-      "updated_utc": null,
-      "checks": [],
-      "evidence": [],
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "bf9b838a32275bf77917a84f3512dab3c50aef76",
+      "started_utc": "2026-12-04T15:09:12+00:00",
+      "updated_utc": "2026-12-04T18:20:07+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake --preset windows-msvc",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-663/20261204T175918Z/configure.log",
+          "log_sha256": "af6d0c1b34aed885a7bb70c734ceaf7997d57278b62cbff3807fdceb797b55e2",
+          "kind": "native-windows",
+          "run_id": "20261204T175918Z",
+          "tests": ".*"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake --build --preset windows-msvc-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-663/20261204T175918Z/build-release.log",
+          "log_sha256": "2bfef2a566f9a1a522527a8d343638521e9b48985988909126a75137df4282f1",
+          "kind": "native-windows",
+          "run_id": "20261204T175918Z",
+          "tests": ".*"
+        },
+        {
+          "name": "test-release",
+          "command": "ctest --preset windows-msvc-release",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-663/20261204T175918Z/test-release.log",
+          "log_sha256": "6d489b10a434ca50abb471888b99d0328437b933ef40614c4467f1a51951bbc6",
+          "kind": "native-windows",
+          "run_id": "20261204T175918Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-configure",
+          "command": "cmake --preset windows-msvc-core",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-663/20261204T175918Z/core-configure.log",
+          "log_sha256": "194e23ad45b5dced74a3436c99a2c749030a86076a168fd2ee533f0b2d183e2a",
+          "kind": "native-windows",
+          "run_id": "20261204T175918Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-build-release",
+          "command": "cmake --build --preset windows-msvc-core-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-663/20261204T175918Z/core-build-release.log",
+          "log_sha256": "9b26d4654e9e96f69c32704d8733de7e3358b39ce7bac7b4610ceae1f1d026d8",
+          "kind": "native-windows",
+          "run_id": "20261204T175918Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-test-release",
+          "command": "ctest --preset windows-msvc-core-release",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-663/20261204T175918Z/core-test-release.log",
+          "log_sha256": "1ae44571712be8948182554e9f535a7e323793951c531d60cd5ea413eba6ea1f",
+          "kind": "native-windows",
+          "run_id": "20261204T175918Z",
+          "tests": ".*"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-663/20261204T175918Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -66260,13 +66512,76 @@
       "spec_path": "specs/661-mg-661-human-referenced-bands-and-style-band-diagnosis",
       "scope": "Store human-reference statistics as bands for matching metrics only, from a fixed, pre-listed reference set: the links already verified in docs/lab/paper/lit/C13.json, C15.json and C16.json whose numbers are already quoted there (copied into docs/lab/engineering/rounds/round6/style-bands-sources.json in the feature's first commit with the link key, quote and page or table); no new literature search, download or reading. A band is created only where the source's measure name maps to a registry metric through a fixed mapping table frozen in the same file; every other source is listed as `literature-only, not transcribed`. Diagnose a song against bands; treat genre ranges as soft everywhere (genre specialist included); label loop-vs-form discrimination as unvalidated",
       "acceptance": "Every band cites a pre-listed source and its measure; a band from a source outside the frozen list or with an unmapped measure is refused; genre specialist no longer treats ranges as hard; `ctest --preset windows-msvc-release -R \"^(core\\.r6_style_bands|core\\.r6_genre_soft_ranges|governance\\.r6_style_band_sources)\"` passes",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
-      "started_utc": null,
-      "updated_utc": null,
-      "checks": [],
-      "evidence": [],
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "bf9b838a32275bf77917a84f3512dab3c50aef76",
+      "started_utc": "2026-12-04T15:14:29+00:00",
+      "updated_utc": "2026-12-04T18:20:10+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake --preset windows-msvc",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-663/20261204T175918Z/configure.log",
+          "log_sha256": "af6d0c1b34aed885a7bb70c734ceaf7997d57278b62cbff3807fdceb797b55e2",
+          "kind": "native-windows",
+          "run_id": "20261204T175918Z",
+          "tests": ".*"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake --build --preset windows-msvc-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-663/20261204T175918Z/build-release.log",
+          "log_sha256": "2bfef2a566f9a1a522527a8d343638521e9b48985988909126a75137df4282f1",
+          "kind": "native-windows",
+          "run_id": "20261204T175918Z",
+          "tests": ".*"
+        },
+        {
+          "name": "test-release",
+          "command": "ctest --preset windows-msvc-release",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-663/20261204T175918Z/test-release.log",
+          "log_sha256": "6d489b10a434ca50abb471888b99d0328437b933ef40614c4467f1a51951bbc6",
+          "kind": "native-windows",
+          "run_id": "20261204T175918Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-configure",
+          "command": "cmake --preset windows-msvc-core",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-663/20261204T175918Z/core-configure.log",
+          "log_sha256": "194e23ad45b5dced74a3436c99a2c749030a86076a168fd2ee533f0b2d183e2a",
+          "kind": "native-windows",
+          "run_id": "20261204T175918Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-build-release",
+          "command": "cmake --build --preset windows-msvc-core-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-663/20261204T175918Z/core-build-release.log",
+          "log_sha256": "9b26d4654e9e96f69c32704d8733de7e3358b39ce7bac7b4610ceae1f1d026d8",
+          "kind": "native-windows",
+          "run_id": "20261204T175918Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-test-release",
+          "command": "ctest --preset windows-msvc-core-release",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-663/20261204T175918Z/core-test-release.log",
+          "log_sha256": "1ae44571712be8948182554e9f535a7e323793951c531d60cd5ea413eba6ea1f",
+          "kind": "native-windows",
+          "run_id": "20261204T175918Z",
+          "tests": ".*"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-663/20261204T175918Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -66299,13 +66614,76 @@
       "spec_path": "specs/662-mg-662-studio-cli-core-command-family-json-envelope-exi",
       "scope": "Add the `midigenesis_ws studio` command family as a small Qt-free core every later block builds on: request and response envelope `mg.studio.cli/1` (`{command, params, base_revision?}` -> `{ok, result|error{code,message}, revision, content_hash, warnings}`), `--json` (one JSON document on stdout, diagnostics on stderr), `--request file|-`, `--dry-run`, `--clock <utc>` and `--seed` for deterministic output (sorted keys, no wall-clock time unless asked), the one exit-code table of the round, owned here and extending the midigenesis_ws codes (0 ok, 1 internal error, 2 usage, 3 io, 4 parse, 5 validation, 6 export, 7 refused/stale/locked, 8 consent required, 9 budget, 10 provider failure without fallback); every later command maps its outcomes onto this table and reports verdicts (diverged, unbindable, violations found, stopped by budget, unsupported statements present) in a JSON `result.outcome` field with exit 0, never as new numeric codes (a code 11+ needs an amendment of this table); a registration table every later research instrument adds one row to (the only command table of Round 6: `midigenesis` keeps only its legacy commands); the first commands `studio info`, `studio snapshot` and `studio do <workspace command>` (pass-through to the shared contract executeCommand with the host bound as the person); and a second, Qt-free host executable `midigenesis_studio_core` (review finding N1: the windows-msvc-core presets set MIDIGENESIS_BUILD_QT=OFF, so midigenesis_ws and src/cli_ws are not built there): it links only mg_studio_cli and mg_core, is declared in src/CMakeLists.txt outside the MIDIGENESIS_BUILD_QT block so the core-only build produces it, runs the same command table on a MemoryWorkspaceStore loaded from an input MGL or workspace snapshot file and writes its outputs to explicit paths (no persistent project directory, no project lock), and refuses commands that need the persistent store with exit 7 `studio.host.no_persistent_store`; E01's core-only arm runs the studio commands through it, and midigenesis_ws keeps the full host. The studio CLI is a shipped product feature (R6-090 deliverable (d)), not experiment plumbing: it is listed in the user documentation (R6-072), versioned with the catalog (R6-062), keeps the studio's offline, consent, lock and approval rules, and is the interface the desktop operator session (R6-181, R6-196) and every experiment script call",
       "acceptance": "Envelope validates against docs/cli/schema/studio-envelope.schema.json; every error code maps to exactly one documented exit code and a registered command declaring a code outside the table fails core.r6_studio_exit_codes; `--dry-run` leaves the project byte-identical (file hashes before and after); two runs with the same `--clock` and `--seed` give byte-identical stdout and byte-identical workspace JSON files (every timestamp written from `--clock`, keys sorted; RP-169); one exit-code table documents both binaries (legacy `midigenesis` 0 and 2-6, workspace 0 and 2-7; a test fails when a legacy code and a studio code share a number with different meanings); midigenesis_ws and midigenesis_ws_mcp start with the Qt bin folder absent from PATH, because the release build deploys the Qt runtime next to them (windeployqt as a post-build step) or, where it cannot, prints a message naming the missing folder (cli.r6_ws_starts_without_qt_path); `midigenesis_studio_core --version --json` prints the R6-003 fields through the same helper; the same realise command on the same input gives byte-identical stdout and SMF through midigenesis_ws and through midigenesis_studio_core (cli.r6_studio_core_host_parity); midigenesis_studio_core builds in the windows-msvc-core presets and its direct link libraries are exactly mg_studio_cli and mg_core (allowlist check in src/CMakeLists.txt); mg_studio_cli links only mg_core and mg_mcp (new allowlist check in src/CMakeLists.txt) and the src/cli_ws/CMakeLists.txt allowlist is extended (`mg_ws_cli:^(mg_core|mg_workspace_qt|mg_studio_cli)$`) while `midigenesis` and mg_mcp keep their existing checks unchanged; tests named here pass; `ctest --preset windows-msvc-release -R \"^(core\\.r6_studio_envelope|core\\.r6_studio_exit_codes|core\\.r6_studio_dry_run|cli\\.r6_studio_core|cli\\.r6_studio_deterministic|core\\.r6_studio_core_host|cli\\.r6_studio_core_host_parity|cli\\.r6_ws_starts_without_qt_path|core\\.r6_exit_table_unified)\"` passes",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
-      "started_utc": null,
-      "updated_utc": null,
-      "checks": [],
-      "evidence": [],
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "bf9b838a32275bf77917a84f3512dab3c50aef76",
+      "started_utc": "2026-12-04T15:07:27+00:00",
+      "updated_utc": "2026-12-04T18:20:12+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake --preset windows-msvc",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-663/20261204T175918Z/configure.log",
+          "log_sha256": "af6d0c1b34aed885a7bb70c734ceaf7997d57278b62cbff3807fdceb797b55e2",
+          "kind": "native-windows",
+          "run_id": "20261204T175918Z",
+          "tests": ".*"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake --build --preset windows-msvc-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-663/20261204T175918Z/build-release.log",
+          "log_sha256": "2bfef2a566f9a1a522527a8d343638521e9b48985988909126a75137df4282f1",
+          "kind": "native-windows",
+          "run_id": "20261204T175918Z",
+          "tests": ".*"
+        },
+        {
+          "name": "test-release",
+          "command": "ctest --preset windows-msvc-release",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-663/20261204T175918Z/test-release.log",
+          "log_sha256": "6d489b10a434ca50abb471888b99d0328437b933ef40614c4467f1a51951bbc6",
+          "kind": "native-windows",
+          "run_id": "20261204T175918Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-configure",
+          "command": "cmake --preset windows-msvc-core",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-663/20261204T175918Z/core-configure.log",
+          "log_sha256": "194e23ad45b5dced74a3436c99a2c749030a86076a168fd2ee533f0b2d183e2a",
+          "kind": "native-windows",
+          "run_id": "20261204T175918Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-build-release",
+          "command": "cmake --build --preset windows-msvc-core-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-663/20261204T175918Z/core-build-release.log",
+          "log_sha256": "9b26d4654e9e96f69c32704d8733de7e3358b39ce7bac7b4610ceae1f1d026d8",
+          "kind": "native-windows",
+          "run_id": "20261204T175918Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-test-release",
+          "command": "ctest --preset windows-msvc-core-release",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-663/20261204T175918Z/core-test-release.log",
+          "log_sha256": "1ae44571712be8948182554e9f535a7e323793951c531d60cd5ea413eba6ea1f",
+          "kind": "native-windows",
+          "run_id": "20261204T175918Z",
+          "tests": ".*"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-663/20261204T175918Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -66337,13 +66715,76 @@
       "spec_path": "specs/663-mg-663-citation-integrity-check-in-the-release",
       "scope": "Offline, read-only check of the paper's sources, reusing the research tools' rules: recount counted links per reason from docs/lab/paper/lit/C##.json and lit/review-*.json with the same counting rule as docs/lab/paper/tools/integrate.py (`countable`: identity ok, locator checked, finding accurate, verdict supports; loaded from that file by path, not copied), compare with the summary in docs/lab/paper/sources.json and SOURCES.md, recompute sha256 of cached PDFs (docs/pdf/, gitignored) against each record's cache_sha256 as docs/lab/paper/tools/build_sources.py does in `--offline` mode, and check that every DOI and citation key in manuscript.md resolves to bibliography.bib and sources.json. No network; writes citation-integrity.json and .md under the run directory",
       "acceptance": "On fixtures: a review with `verdict: partial` is not counted, a changed cached byte is reported as hash-mismatch, a manuscript DOI absent from the bibliography fails; on the real paper the recount equals the sources.json summary (366 counted links at the time of writing, or the current value with any difference listed); an absent PDF cache is reported `cache absent` (not a failure) so CI without docs/pdf/ still runs; tests named here pass; `ctest --preset windows-msvc-release -R \"^(governance\\.r6_citations_recount|governance\\.r6_citations_cache_hashes|governance\\.r6_citations_keys)\"` passes",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
-      "started_utc": null,
-      "updated_utc": null,
-      "checks": [],
-      "evidence": [],
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "bf9b838a32275bf77917a84f3512dab3c50aef76",
+      "started_utc": "2026-12-04T15:43:44+00:00",
+      "updated_utc": "2026-12-04T18:20:14+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake --preset windows-msvc",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-663/20261204T175918Z/configure.log",
+          "log_sha256": "af6d0c1b34aed885a7bb70c734ceaf7997d57278b62cbff3807fdceb797b55e2",
+          "kind": "native-windows",
+          "run_id": "20261204T175918Z",
+          "tests": ".*"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake --build --preset windows-msvc-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-663/20261204T175918Z/build-release.log",
+          "log_sha256": "2bfef2a566f9a1a522527a8d343638521e9b48985988909126a75137df4282f1",
+          "kind": "native-windows",
+          "run_id": "20261204T175918Z",
+          "tests": ".*"
+        },
+        {
+          "name": "test-release",
+          "command": "ctest --preset windows-msvc-release",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-663/20261204T175918Z/test-release.log",
+          "log_sha256": "6d489b10a434ca50abb471888b99d0328437b933ef40614c4467f1a51951bbc6",
+          "kind": "native-windows",
+          "run_id": "20261204T175918Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-configure",
+          "command": "cmake --preset windows-msvc-core",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-663/20261204T175918Z/core-configure.log",
+          "log_sha256": "194e23ad45b5dced74a3436c99a2c749030a86076a168fd2ee533f0b2d183e2a",
+          "kind": "native-windows",
+          "run_id": "20261204T175918Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-build-release",
+          "command": "cmake --build --preset windows-msvc-core-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-663/20261204T175918Z/core-build-release.log",
+          "log_sha256": "9b26d4654e9e96f69c32704d8733de7e3358b39ce7bac7b4610ceae1f1d026d8",
+          "kind": "native-windows",
+          "run_id": "20261204T175918Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-test-release",
+          "command": "ctest --preset windows-msvc-core-release",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-663/20261204T175918Z/core-test-release.log",
+          "log_sha256": "1ae44571712be8948182554e9f535a7e323793951c531d60cd5ea413eba6ea1f",
+          "kind": "native-windows",
+          "run_id": "20261204T175918Z",
+          "tests": ".*"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-663/20261204T175918Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -66476,13 +66917,76 @@
       "spec_path": "specs/665-mg-665-lossless-decompile-of-same-pitch-overlapping-not",
       "scope": "src/mgl/decompiler.cpp today drops a note that overlaps an earlier note of the same pitch on the same track and reports `mgl.decompile.overlap` (X8: 8 notes lost in 2 of 183 recorded plans). Decompile such notes without loss: the overlapping note goes to an overflow lane of the same track (a sibling TRACK with the same instrument and role, named `<track>_overlap`), so compile(decompile(x)) has the same note events as x; `mgl.decompile.overlap` becomes a note naming the overflow lane instead of a drop. If engineering lands an equivalent fix first, this feature reduces to its tests",
       "acceptance": "The two X8 plans with overlaps roundtrip with identical note events; a planted same-pitch overlap fixture roundtrips identically; all existing decompile tests pass unchanged or with an explicit version note; `ctest --preset windows-msvc-release -R \"^(mgl\\.r6_decompile_overlap_lossless|mgl\\.decompile)\"` passes",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
-      "started_utc": null,
-      "updated_utc": null,
-      "checks": [],
-      "evidence": [],
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "bf9b838a32275bf77917a84f3512dab3c50aef76",
+      "started_utc": "2026-12-04T15:14:29+00:00",
+      "updated_utc": "2026-12-04T18:20:16+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake --preset windows-msvc",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-663/20261204T175918Z/configure.log",
+          "log_sha256": "af6d0c1b34aed885a7bb70c734ceaf7997d57278b62cbff3807fdceb797b55e2",
+          "kind": "native-windows",
+          "run_id": "20261204T175918Z",
+          "tests": ".*"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake --build --preset windows-msvc-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-663/20261204T175918Z/build-release.log",
+          "log_sha256": "2bfef2a566f9a1a522527a8d343638521e9b48985988909126a75137df4282f1",
+          "kind": "native-windows",
+          "run_id": "20261204T175918Z",
+          "tests": ".*"
+        },
+        {
+          "name": "test-release",
+          "command": "ctest --preset windows-msvc-release",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-663/20261204T175918Z/test-release.log",
+          "log_sha256": "6d489b10a434ca50abb471888b99d0328437b933ef40614c4467f1a51951bbc6",
+          "kind": "native-windows",
+          "run_id": "20261204T175918Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-configure",
+          "command": "cmake --preset windows-msvc-core",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-663/20261204T175918Z/core-configure.log",
+          "log_sha256": "194e23ad45b5dced74a3436c99a2c749030a86076a168fd2ee533f0b2d183e2a",
+          "kind": "native-windows",
+          "run_id": "20261204T175918Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-build-release",
+          "command": "cmake --build --preset windows-msvc-core-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-663/20261204T175918Z/core-build-release.log",
+          "log_sha256": "9b26d4654e9e96f69c32704d8733de7e3358b39ce7bac7b4610ceae1f1d026d8",
+          "kind": "native-windows",
+          "run_id": "20261204T175918Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-test-release",
+          "command": "ctest --preset windows-msvc-core-release",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-663/20261204T175918Z/core-test-release.log",
+          "log_sha256": "1ae44571712be8948182554e9f535a7e323793951c531d60cd5ea413eba6ea1f",
+          "kind": "native-windows",
+          "run_id": "20261204T175918Z",
+          "tests": ".*"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-663/20261204T175918Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -66740,13 +67244,76 @@
       "spec_path": "specs/672-mg-672-stored-round-5-critique-subset-read-through-the",
       "scope": "Select, through the recorded-plan corpus loader R6-220 (which replaces the cut cassette corpus; no second mining of the evidence), every stored critique text that has the fact list it was given: MG-642 stages S5a (critique) and S5b (critic diff) with S4 guard facts, MG-375 result files and any other critique the R6-220 census lists; freeze each item with its facts, source path, sha256 and redaction note as a manifest that references the R6-220 census rows; no new provider call; no raw transcript beyond what is already stored redacted",
       "acceptance": "Manifest lists every item with its R6-220 census row, source path and sha256; census rows of critique type that were not selected are listed with the reason; the item count is stated (small n is reported, not padded); `ctest --preset windows-msvc-release -R \"^(governance\\.r6_critique_stored_corpus)\"` passes",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
-      "started_utc": null,
-      "updated_utc": null,
-      "checks": [],
-      "evidence": [],
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "bf9b838a32275bf77917a84f3512dab3c50aef76",
+      "started_utc": "2026-12-04T16:13:18+00:00",
+      "updated_utc": "2026-12-04T18:20:18+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake --preset windows-msvc",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-663/20261204T175918Z/configure.log",
+          "log_sha256": "af6d0c1b34aed885a7bb70c734ceaf7997d57278b62cbff3807fdceb797b55e2",
+          "kind": "native-windows",
+          "run_id": "20261204T175918Z",
+          "tests": ".*"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake --build --preset windows-msvc-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-663/20261204T175918Z/build-release.log",
+          "log_sha256": "2bfef2a566f9a1a522527a8d343638521e9b48985988909126a75137df4282f1",
+          "kind": "native-windows",
+          "run_id": "20261204T175918Z",
+          "tests": ".*"
+        },
+        {
+          "name": "test-release",
+          "command": "ctest --preset windows-msvc-release",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-663/20261204T175918Z/test-release.log",
+          "log_sha256": "6d489b10a434ca50abb471888b99d0328437b933ef40614c4467f1a51951bbc6",
+          "kind": "native-windows",
+          "run_id": "20261204T175918Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-configure",
+          "command": "cmake --preset windows-msvc-core",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-663/20261204T175918Z/core-configure.log",
+          "log_sha256": "194e23ad45b5dced74a3436c99a2c749030a86076a168fd2ee533f0b2d183e2a",
+          "kind": "native-windows",
+          "run_id": "20261204T175918Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-build-release",
+          "command": "cmake --build --preset windows-msvc-core-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-663/20261204T175918Z/core-build-release.log",
+          "log_sha256": "9b26d4654e9e96f69c32704d8733de7e3358b39ce7bac7b4610ceae1f1d026d8",
+          "kind": "native-windows",
+          "run_id": "20261204T175918Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-test-release",
+          "command": "ctest --preset windows-msvc-core-release",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-663/20261204T175918Z/core-test-release.log",
+          "log_sha256": "1ae44571712be8948182554e9f535a7e323793951c531d60cd5ea413eba6ea1f",
+          "kind": "native-windows",
+          "run_id": "20261204T175918Z",
+          "tests": ".*"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-663/20261204T175918Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -73634,9 +74201,1383 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-836",
+      "name": "mg_repo_check skeleton, portable helper layer and the first three checks",
+      "phase": "Round 6 portable C++ tooling (scripts consolidation)",
+      "predecessors": [
+        "MG-644",
+        "MG-652",
+        "MG-651"
+      ],
+      "slug": "mg-836-mg-repo-check-skeleton-portable-helper-layer-and",
+      "spec_path": "specs/836-mg-836-mg-repo-check-skeleton-portable-helper-layer-and",
+      "scope": "Create the Qt-free C++20 program `mg_repo_check` in tools/repo_check/ (a new top-level tools/ folder added with add_subdirectory; development tool, not installed) with a helper layer every later batch uses: repository-root discovery (walk up to CMakePresets.json; replaces the 76 `parent.parent` lookups), a tracked-file walk (`git ls-files` output passed in by the CTest driver, or a filesystem walk honouring .gitignore patterns used by repo_files.py), Markdown link, heading-anchor and table parsing, JSON through mg_core's Qt-free reader (include/midigenesis/core/json.h), a defect reporter that prints one `DEFECT <file>:<line> <text>` line per defect and exits 1, and a `--self-test` hook for planted cases. A CMake function `mg_add_repo_check(NAME <ctest name> CHECK <subcommand> [ARGS ...] [WILL_FAIL] [FIXTURE <dir>])` in cmake/MidiGenesisRepoCheck.cmake registers a check. Port scope_check.py, edit_paths_check.py and artwork_check.py as the first subcommands (keeping governance.active_scope, governance.edit_paths and docs.artwork). Lead convention from this merge: a new repository check is a mg_repo_check subcommand, never a new scripts/*.py; engineering amends the briefs of pending features that name a new non-experiment Python check (for example the end-user test-honesty check) to use a subcommand. `scripts/r6/**` (the Round 6 experiment and paper-evidence pipeline) stays Python under the owner's experiments exception. Parity before deletion: before a Python or PowerShell file is deleted, its C++ or CMake replacement is run beside it on the current tree and on every planted negative fixture of its tests, and both verdicts (exit code and the defect lines) are recorded in .autonomy/evidence/<MG>/parity.md; the old file is deleted in the same commit that switches its CTest registration; `ctest --preset windows-msvc-release -N` lists exactly the same test names before and after (the list diff is recorded). Portable rule (owner, docs/lab/process/scripts-consolidation-plan.md): standard C++20 plus CMake and CTest only; no windows.h, COM, .NET, Win32 calls, `cmd` or `powershell` in the new code or its CMake; running programs, timeouts, logs and hashes go through CMake (`execute_process`, `file(SHA256)`, `string(JSON)`) and CTest (`TIMEOUT`, fixtures, `WILL_FAIL`, `PASS_REGULAR_EXPRESSION`, `SKIP_RETURN_CODE`); Qt-free, offline, no download",
+      "acceptance": "mg_repo_check builds in the Release preset and the core preset is unaffected; the helper self-tests pass (root found from a nested folder, links and anchors parsed from a fixture page, a planted broken link reported with its line); the three ported checks keep their names and verdicts (parity record); governance.r6_repo_check_batch_parity compares the recorded parity files of every batch with the current registrations; tests named here pass; `ctest --preset windows-msvc-release -R \"^(governance\\.active_scope|governance\\.edit_paths|docs\\.artwork|governance\\.r6_repo_check_helpers|governance\\.r6_repo_check_batch_parity)\"` passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "R6 id: R6-260",
+        "R6 proposal speckit_prompts: docs/lab/round6/prompts.md#r6-260",
+        "R6 proposal paper_claims: [\"C20-R3\"]",
+        "R6 proposal theme: T34",
+        "R6 proposal experiments: []",
+        "R6 proposal evidence_expected: [\".autonomy/evidence/<MG>/parity.md\",\".autonomy/evidence/<MG>/ctest-names.diff\"]",
+        "R6 proposal files: [\"tools/repo_check/\",\"tools/CMakeLists.txt\",\"CMakeLists.txt\",\"cmake/MidiGenesisRepoCheck.cmake\",\"tests/repo_check/\",\"scripts/scope_check.py\",\"scripts/edit_paths_check.py\",\"scripts/artwork_check.py\",\"scripts/repo_files.py\"]",
+        "R6 proposal kind: build",
+        "R6 proposal cost: offline",
+        "R6 amendment cpptools: owner approval 2026-12-04 of the C++/CMake tooling consolidation (research Round 6 plan block A13, docs/lab/round6/prompts.md)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-837",
+      "name": "mg_ledger library, validate and the byte-for-byte differential harness",
+      "phase": "Round 6 portable C++ tooling (scripts consolidation)",
+      "predecessors": [
+        "MG-644",
+        "MG-652",
+        "MG-651"
+      ],
+      "slug": "mg-837-mg-ledger-library-validate-and-the-byte-for-byte",
+      "spec_path": "specs/837-mg-837-mg-ledger-library-validate-and-the-byte-for-byte",
+      "scope": "Create the Qt-free C++20 program `mg_ledger` in tools/ledger/ with a ledger library: load .autonomy/ledger.json, keep key order, and write it back byte-identical to scripts/ledger.py's writer (same indentation, separators, escaping and trailing newline). Port `ledger.py validate` (every rule, same messages). Add the differential harness the later mg_ledger features use: a `cmake -P` driver that copies the ledger and fixtures to a scratch folder, runs a command with ledger.py and with mg_ledger on separate copies, and compares the written files byte for byte and stdout line for line. ledger.py stays the live tool until R6-264 switches; nothing in CLAUDE.md changes here. Portable rule (owner, docs/lab/process/scripts-consolidation-plan.md): standard C++20 plus CMake and CTest only; no windows.h, COM, .NET, Win32 calls, `cmd` or `powershell` in the new code or its CMake; running programs, timeouts, logs and hashes go through CMake (`execute_process`, `file(SHA256)`, `string(JSON)`) and CTest (`TIMEOUT`, fixtures, `WILL_FAIL`, `PASS_REGULAR_EXPRESSION`, `SKIP_RETURN_CODE`); Qt-free, offline, no download",
+      "acceptance": "load-then-save of the real ledger and of the three historical ledger fixtures is byte-identical; `mg_ledger validate` and `ledger.py validate` give the same exit code and messages on the real ledger and on every planted invalid fixture of the existing ledger tests; tests named here pass; `ctest --preset windows-msvc-release -R \"^(governance\\.r6_ledger_cpp_roundtrip|governance\\.r6_ledger_cpp_validate_diff|governance\\.r6_ledger_cpp_negative)\"` passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "R6 id: R6-261",
+        "R6 proposal speckit_prompts: docs/lab/round6/prompts.md#r6-261",
+        "R6 proposal paper_claims: [\"C20-R3\"]",
+        "R6 proposal theme: T34",
+        "R6 proposal experiments: []",
+        "R6 proposal evidence_expected: [\".autonomy/evidence/<MG>/ledger-diff.md\"]",
+        "R6 proposal files: [\"tools/ledger/\",\"tools/CMakeLists.txt\",\"cmake/MidiGenesisLedger.cmake\",\"tests/ledger_cpp/\"]",
+        "R6 proposal kind: build",
+        "R6 proposal cost: offline",
+        "R6 amendment cpptools: owner approval 2026-12-04 of the C++/CMake tooling consolidation (research Round 6 plan block A13, docs/lab/round6/prompts.md)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-838",
+      "name": "mg_ledger record, set, extend, wording and lint",
+      "phase": "Round 6 portable C++ tooling (scripts consolidation)",
+      "predecessors": [
+        "MG-837",
+        "MG-651",
+        "MG-652"
+      ],
+      "slug": "mg-838-mg-ledger-record-set-extend-wording-and-lint",
+      "spec_path": "specs/838-mg-838-mg-ledger-record-set-extend-wording-and-lint",
+      "scope": "Port the writing commands of scripts/ledger.py to mg_ledger: record (reads the gate manifest; same schema), set (including the refusal of unticked checklists), extend, wording and lint (the R6-250 rules: reopen without reason, attempts without a run id, a pass feature whose spec changed). Each command is proven with the R6-261 differential harness on copies of the real ledger and the existing planted cases. ledger.py stays live until the cutover feature. Portable rule (owner, docs/lab/process/scripts-consolidation-plan.md): standard C++20 plus CMake and CTest only; no windows.h, COM, .NET, Win32 calls, `cmd` or `powershell` in the new code or its CMake; running programs, timeouts, logs and hashes go through CMake (`execute_process`, `file(SHA256)`, `string(JSON)`) and CTest (`TIMEOUT`, fixtures, `WILL_FAIL`, `PASS_REGULAR_EXPRESSION`, `SKIP_RETURN_CODE`); Qt-free, offline, no download",
+      "acceptance": "for record, set, extend, wording and lint the written ledger copies are byte-identical and the messages equal between ledger.py and mg_ledger on the real ledger, on a recorded gate manifest and on every planted case; tests named here pass; `ctest --preset windows-msvc-release -R \"^(governance\\.r6_ledger_cpp_record_diff|governance\\.r6_ledger_cpp_set_diff|governance\\.r6_ledger_cpp_lint_diff)\"` passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "R6 id: R6-262",
+        "R6 proposal speckit_prompts: docs/lab/round6/prompts.md#r6-262",
+        "R6 proposal paper_claims: [\"C20-R3\"]",
+        "R6 proposal theme: T34",
+        "R6 proposal experiments: []",
+        "R6 proposal evidence_expected: [\".autonomy/evidence/<MG>/ledger-diff.md\"]",
+        "R6 proposal files: [\"tools/ledger/\",\"tests/ledger_cpp/\"]",
+        "R6 proposal kind: build",
+        "R6 proposal cost: offline",
+        "R6 amendment cpptools: owner approval 2026-12-04 of the C++/CMake tooling consolidation (research Round 6 plan block A13, docs/lab/round6/prompts.md)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-839",
+      "name": "mg_ledger evidence, owner-review, baseline and CI evidence",
+      "phase": "Round 6 portable C++ tooling (scripts consolidation)",
+      "predecessors": [
+        "MG-837",
+        "MG-651",
+        "MG-652"
+      ],
+      "slug": "mg-839-mg-ledger-evidence-owner-review-baseline-and-ci",
+      "spec_path": "specs/839-mg-839-mg-ledger-evidence-owner-review-baseline-and-ci",
+      "scope": "Port scripts/feature_evidence.py (`mg_ledger evidence`, writes docs/lab/engineering/reports/feature-evidence.md), `ledger.py owner-review --write` (writes the owner-review page), scripts/baseline_check.py (governance.baseline_integrity, governance.baseline_report) and scripts/ci_evidence.py (`mg_ledger ci-evidence`; it reads a file the owner exports with `gh`, mg_ledger itself makes no network call). The generated pages are byte-identical to the Python output (differential harness). The Python harnesses under tests/scripts/ that drive the ported checks (the 'via harness' column of docs/lab/process/cleanup-2026-12/scripts-inventory.md) are folded in: a negative case becomes a fixture file plus a `WILL_FAIL` or `PASS_REGULAR_EXPRESSION` test, a multi-step case becomes a `cmake -P` driver; no harness stays in Python. Parity before deletion: before a Python or PowerShell file is deleted, its C++ or CMake replacement is run beside it on the current tree and on every planted negative fixture of its tests, and both verdicts (exit code and the defect lines) are recorded in .autonomy/evidence/<MG>/parity.md; the old file is deleted in the same commit that switches its CTest registration; `ctest --preset windows-msvc-release -N` lists exactly the same test names before and after (the list diff is recorded). Portable rule (owner, docs/lab/process/scripts-consolidation-plan.md): standard C++20 plus CMake and CTest only; no windows.h, COM, .NET, Win32 calls, `cmd` or `powershell` in the new code or its CMake; running programs, timeouts, logs and hashes go through CMake (`execute_process`, `file(SHA256)`, `string(JSON)`) and CTest (`TIMEOUT`, fixtures, `WILL_FAIL`, `PASS_REGULAR_EXPRESSION`, `SKIP_RETURN_CODE`); Qt-free, offline, no download",
+      "acceptance": "feature-evidence.md and owner-review.md written by mg_ledger are byte-identical to the Python output on the real ledger; the baseline and CI-evidence tests keep their names and verdicts; tests named here pass; `ctest --preset windows-msvc-release -R \"^(governance\\.owner_review|governance\\.baseline_integrity|governance\\.baseline_report|governance\\.ci_evidence|governance\\.r6_ledger_cpp_evidence_diff)\"` passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "R6 id: R6-263",
+        "R6 proposal speckit_prompts: docs/lab/round6/prompts.md#r6-263",
+        "R6 proposal paper_claims: [\"C20-R3\"]",
+        "R6 proposal theme: T34",
+        "R6 proposal experiments: []",
+        "R6 proposal evidence_expected: [\".autonomy/evidence/<MG>/ledger-diff.md\",\".autonomy/evidence/<MG>/parity.md\"]",
+        "R6 proposal files: [\"tools/ledger/\",\"tests/ledger_cpp/\",\"scripts/feature_evidence.py\",\"scripts/baseline_check.py\",\"scripts/ci_evidence.py\"]",
+        "R6 proposal kind: build",
+        "R6 proposal cost: offline",
+        "R6 amendment cpptools: owner approval 2026-12-04 of the C++/CMake tooling consolidation (research Round 6 plan block A13, docs/lab/round6/prompts.md)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-840",
+      "name": "mg_ledger bind, premerge, generated files, round bootstrap and the cutover",
+      "phase": "Round 6 portable C++ tooling (scripts consolidation)",
+      "predecessors": [
+        "MG-837",
+        "MG-838",
+        "MG-839",
+        "MG-651",
+        "MG-652"
+      ],
+      "slug": "mg-840-mg-ledger-bind-premerge-generated-files-round-bo",
+      "spec_path": "specs/840-mg-840-mg-ledger-bind-premerge-generated-files-round-bo",
+      "scope": "Port scripts/speckit_feature.py (`mg_ledger bind MG-NNN`), scripts/premerge_check.py (`mg_ledger premerge`, the R6-250 freshness, unticked-checklist and merge-order rules, under 10 s), scripts/generated_files.py and scripts/round6_bootstrap.py including the amend mode (`mg_ledger round bootstrap|amend`). Port the R6-250 tests under tests/r6/process/ to CTest fixtures. Then cut over: delete scripts/ledger.py and the ported scripts, and change the commands in CLAUDE.md (engineering-owned sections: the ledger, evidence, owner-review and Spec Kit binding lines, wording only, no rule change), CONTRIBUTING.md and docs/guides/build.md in the same commit, with the docs.* checks that assert those paths. The cutover lands between scheduled gates. The Python harnesses under tests/scripts/ that drive the ported checks (the 'via harness' column of docs/lab/process/cleanup-2026-12/scripts-inventory.md) are folded in: a negative case becomes a fixture file plus a `WILL_FAIL` or `PASS_REGULAR_EXPRESSION` test, a multi-step case becomes a `cmake -P` driver; no harness stays in Python. Parity before deletion: before a Python or PowerShell file is deleted, its C++ or CMake replacement is run beside it on the current tree and on every planted negative fixture of its tests, and both verdicts (exit code and the defect lines) are recorded in .autonomy/evidence/<MG>/parity.md; the old file is deleted in the same commit that switches its CTest registration; `ctest --preset windows-msvc-release -N` lists exactly the same test names before and after (the list diff is recorded). Portable rule (owner, docs/lab/process/scripts-consolidation-plan.md): standard C++20 plus CMake and CTest only; no windows.h, COM, .NET, Win32 calls, `cmd` or `powershell` in the new code or its CMake; running programs, timeouts, logs and hashes go through CMake (`execute_process`, `file(SHA256)`, `string(JSON)`) and CTest (`TIMEOUT`, fixtures, `WILL_FAIL`, `PASS_REGULAR_EXPRESSION`, `SKIP_RETURN_CODE`); Qt-free, offline, no download",
+      "acceptance": "bind, premerge, generated-files and round bootstrap/amend give byte-identical output to the Python tools on copies (differential harness); after the cutover no file under scripts/ is named in CLAUDE.md's ledger lines, the R6-250 tests keep their names and verdicts, premerge finishes in under 10 s on a clean branch; tests named here pass; `ctest --preset windows-msvc-release -R \"^(governance\\.r6_premerge_freshness|governance\\.r6_merge_order|governance\\.r6_ledger_lint|governance\\.r6_generated_files_regenerated|governance\\.round6_bootstrap|governance\\.ledger_extend_negative|governance\\.r6_ledger_cpp_bind_diff)\"` passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "R6 id: R6-264",
+        "R6 proposal speckit_prompts: docs/lab/round6/prompts.md#r6-264",
+        "R6 proposal paper_claims: [\"C20-R3\"]",
+        "R6 proposal theme: T34",
+        "R6 proposal experiments: []",
+        "R6 proposal evidence_expected: [\".autonomy/evidence/<MG>/ledger-diff.md\",\".autonomy/evidence/<MG>/parity.md\"]",
+        "R6 proposal files: [\"tools/ledger/\",\"tests/ledger_cpp/\",\"tests/r6/process/\",\"scripts/speckit_feature.py\",\"scripts/premerge_check.py\",\"scripts/generated_files.py\",\"scripts/round6_bootstrap.py\",\"scripts/ledger.py\",\"CLAUDE.md\",\"CONTRIBUTING.md\",\"docs/guides/build.md\"]",
+        "R6 proposal kind: build",
+        "R6 proposal cost: offline",
+        "R6 amendment cpptools: owner approval 2026-12-04 of the C++/CMake tooling consolidation (research Round 6 plan block A13, docs/lab/round6/prompts.md)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-841",
+      "name": "Gate workflow preset, job limits and the gate manifest in CMake",
+      "phase": "Round 6 portable C++ tooling (scripts consolidation)",
+      "predecessors": [
+        "MG-644",
+        "MG-652",
+        "MG-651"
+      ],
+      "slug": "mg-841-gate-workflow-preset-job-limits-and-the-gate-man",
+      "spec_path": "specs/841-mg-841-gate-workflow-preset-job-limits-and-the-gate-man",
+      "scope": "Add a `gate` workflow preset (`cmake --workflow --preset gate`: configure, Release build, Release tests, core configure, core Release build, core Release tests) and job limits through `CMAKE_BUILD_PARALLEL_LEVEL` or a job pool in place of `cmd //c start /belownormal`. Write cmake/gate.cmake (`cmake -P`) that runs the steps with execute_process into per-step logs, hashes them with file(SHA256), supports the worktree/commit pinning and resume of run-gates.ps1 (`git worktree add --detach` via execute_process), includes the repro step (clean rebuild, compare hashes; replaces check-repro.ps1) and the preflight step (compiler, CMake and Qt kit found; replaces preflight.ps1), and writes the gate manifest with string(JSON) using exactly the keys and order ledger.py record reads. run-gates.ps1 becomes a three-line wrapper calling the script until the close feature removes it. Proven with one shadow gate: old and new on the same commit, manifests equal apart from times and run ids. Runs only between scheduled gates. Portable rule (owner, docs/lab/process/scripts-consolidation-plan.md): standard C++20 plus CMake and CTest only; no windows.h, COM, .NET, Win32 calls, `cmd` or `powershell` in the new code or its CMake; running programs, timeouts, logs and hashes go through CMake (`execute_process`, `file(SHA256)`, `string(JSON)`) and CTest (`TIMEOUT`, fixtures, `WILL_FAIL`, `PASS_REGULAR_EXPRESSION`, `SKIP_RETURN_CODE`); Qt-free, offline, no download",
+      "acceptance": "`cmake --workflow --preset gate` runs all six steps; the shadow gate's two manifests have the same keys, order, step names, exit codes and log hashes for identical logs; a resumed gate skips completed steps; `ledger.py record` (or mg_ledger record once ported) accepts the new manifest; tests named here pass; `ctest --preset windows-msvc-release -R \"^(governance\\.run_gates_worktree|governance\\.r6_gate_workflow_manifest_equal|governance\\.r6_gate_workflow_resume)\"` passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "R6 id: R6-265",
+        "R6 proposal speckit_prompts: docs/lab/round6/prompts.md#r6-265",
+        "R6 proposal paper_claims: [\"C20-R3\"]",
+        "R6 proposal theme: T34",
+        "R6 proposal experiments: []",
+        "R6 proposal evidence_expected: [\".autonomy/evidence/<MG>/shadow-gate.md\"]",
+        "R6 proposal files: [\"CMakePresets.json\",\"cmake/gate.cmake\",\"scripts/run-gates.ps1\",\"scripts/check-repro.ps1\",\"scripts/preflight.ps1\",\"tests/governance/CMakeLists.txt\",\"tests/r6/gate_workflow/\"]",
+        "R6 proposal kind: build",
+        "R6 proposal cost: offline",
+        "R6 amendment cpptools: owner approval 2026-12-04 of the C++/CMake tooling consolidation (research Round 6 plan block A13, docs/lab/round6/prompts.md)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-842",
+      "name": "Build slots as a CMake script",
+      "phase": "Round 6 portable C++ tooling (scripts consolidation)",
+      "predecessors": [
+        "MG-841",
+        "MG-651",
+        "MG-652"
+      ],
+      "slug": "mg-842-build-slots-as-a-cmake-script",
+      "spec_path": "specs/842-mg-842-build-slots-as-a-cmake-script",
+      "scope": "Port scripts/agent_slot.ps1 to `cmake -P cmake/agent_slot.cmake -DSLOT=N -DACTION=prepare|release|check|list [-DBRANCH=b]`: git worktree and checkout through execute_process, the same refusal rules (dirty slot, failed pre-merge), configure with the Release preset (no core preset, owner rule B6), and the pre-merge call through a cache variable so it can use mg_ledger premerge after the cutover. agent_slot.ps1 becomes a three-line wrapper until the close feature. Runs only while no slot is mid-merge; slots in use keep working. Portable rule (owner, docs/lab/process/scripts-consolidation-plan.md): standard C++20 plus CMake and CTest only; no windows.h, COM, .NET, Win32 calls, `cmd` or `powershell` in the new code or its CMake; running programs, timeouts, logs and hashes go through CMake (`execute_process`, `file(SHA256)`, `string(JSON)`) and CTest (`TIMEOUT`, fixtures, `WILL_FAIL`, `PASS_REGULAR_EXPRESSION`, `SKIP_RETURN_CODE`); Qt-free, offline, no download",
+      "acceptance": "on a scratch clone, prepare/check/release/list produce the same git state and the same refusals as agent_slot.ps1 (dirty slot refused, failed pre-merge refused); tests named here pass; `ctest --preset windows-msvc-release -R \"^(governance\\.r6_agent_slot_cmake|governance\\.r6_agent_slot_refusals)\"` passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "R6 id: R6-266",
+        "R6 proposal speckit_prompts: docs/lab/round6/prompts.md#r6-266",
+        "R6 proposal paper_claims: [\"C20-R3\"]",
+        "R6 proposal theme: T34",
+        "R6 proposal experiments: []",
+        "R6 proposal evidence_expected: [\".autonomy/evidence/<MG>/slot-parity.md\"]",
+        "R6 proposal files: [\"cmake/agent_slot.cmake\",\"scripts/agent_slot.ps1\",\"tests/r6/agent_slot/\"]",
+        "R6 proposal kind: build",
+        "R6 proposal cost: offline",
+        "R6 amendment cpptools: owner approval 2026-12-04 of the C++/CMake tooling consolidation (research Round 6 plan block A13, docs/lab/round6/prompts.md)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-843",
+      "name": "Independent oracles in C++, part 1: metric families and the independence rule",
+      "phase": "Round 6 portable C++ tooling (scripts consolidation)",
+      "predecessors": [
+        "MG-836",
+        "MG-651",
+        "MG-652"
+      ],
+      "slug": "mg-843-independent-oracles-in-c-part-1-metric-families",
+      "spec_path": "specs/843-mg-843-independent-oracles-in-c-part-1-metric-families",
+      "scope": "Port tests/oracles/metric_family_oracle.py (1,517 lines) to a C++ oracle target that does not link mg_core, include its headers or copy its code (the oracle's value is that it shares nothing with the product). Add governance.oracle_independence: it reads each oracle target's link libraries and include directories from a CMake-generated list and fails on any mg_* library or include/midigenesis path. Keep the oracle's CTest names. The Python harnesses under tests/scripts/ that drive the ported checks (the 'via harness' column of docs/lab/process/cleanup-2026-12/scripts-inventory.md) are folded in: a negative case becomes a fixture file plus a `WILL_FAIL` or `PASS_REGULAR_EXPRESSION` test, a multi-step case becomes a `cmake -P` driver; no harness stays in Python. Parity before deletion: before a Python or PowerShell file is deleted, its C++ or CMake replacement is run beside it on the current tree and on every planted negative fixture of its tests, and both verdicts (exit code and the defect lines) are recorded in .autonomy/evidence/<MG>/parity.md; the old file is deleted in the same commit that switches its CTest registration; `ctest --preset windows-msvc-release -N` lists exactly the same test names before and after (the list diff is recorded). Portable rule (owner, docs/lab/process/scripts-consolidation-plan.md): standard C++20 plus CMake and CTest only; no windows.h, COM, .NET, Win32 calls, `cmd` or `powershell` in the new code or its CMake; running programs, timeouts, logs and hashes go through CMake (`execute_process`, `file(SHA256)`, `string(JSON)`) and CTest (`TIMEOUT`, fixtures, `WILL_FAIL`, `PASS_REGULAR_EXPRESSION`, `SKIP_RETURN_CODE`); Qt-free, offline, no download",
+      "acceptance": "the C++ metric-family oracle gives the same values (to the tolerance the Python oracle used) on every case of its tests; a planted mg_core link on an oracle target fails governance.oracle_independence; existing oracle test names pass; tests named here pass; `ctest --preset windows-msvc-release -R \"^(governance\\.oracle_independence|governance\\.r6_oracle_metric_family_parity)\"` passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "R6 id: R6-267",
+        "R6 proposal speckit_prompts: docs/lab/round6/prompts.md#r6-267",
+        "R6 proposal paper_claims: [\"C20-R3\"]",
+        "R6 proposal theme: T34",
+        "R6 proposal experiments: []",
+        "R6 proposal evidence_expected: [\".autonomy/evidence/<MG>/parity.md\"]",
+        "R6 proposal files: [\"tests/oracles/\",\"cmake/MidiGenesisOracles.cmake\",\"tests/oracles/metric_family_oracle.py\"]",
+        "R6 proposal kind: build",
+        "R6 proposal cost: offline",
+        "R6 amendment cpptools: owner approval 2026-12-04 of the C++/CMake tooling consolidation (research Round 6 plan block A13, docs/lab/round6/prompts.md)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-844",
+      "name": "Checks batch: UX inventory and capability",
+      "phase": "Round 6 portable C++ tooling (scripts consolidation)",
+      "predecessors": [
+        "MG-836",
+        "MG-651",
+        "MG-652"
+      ],
+      "slug": "mg-844-checks-batch-ux-inventory-and-capability",
+      "spec_path": "specs/844-mg-844-checks-batch-ux-inventory-and-capability",
+      "scope": "Port these checks to `mg_repo_check` subcommands (one subcommand per script, same options where the tests pass them, same defect wording where a test or a guide matches it) and switch their CTest registrations to the subcommand under the same test names: ux_inventory.py, ux_gui_inventory.py (library), ux_capability_check.py, ia_catalogue_check.py. ux_inventory's generator mode keeps writing the same inventory file byte for byte. The Python harnesses under tests/scripts/ that drive the ported checks (the 'via harness' column of docs/lab/process/cleanup-2026-12/scripts-inventory.md) are folded in: a negative case becomes a fixture file plus a `WILL_FAIL` or `PASS_REGULAR_EXPRESSION` test, a multi-step case becomes a `cmake -P` driver; no harness stays in Python. Parity before deletion: before a Python or PowerShell file is deleted, its C++ or CMake replacement is run beside it on the current tree and on every planted negative fixture of its tests, and both verdicts (exit code and the defect lines) are recorded in .autonomy/evidence/<MG>/parity.md; the old file is deleted in the same commit that switches its CTest registration; `ctest --preset windows-msvc-release -N` lists exactly the same test names before and after (the list diff is recorded). Portable rule (owner, docs/lab/process/scripts-consolidation-plan.md): standard C++20 plus CMake and CTest only; no windows.h, COM, .NET, Win32 calls, `cmd` or `powershell` in the new code or its CMake; running programs, timeouts, logs and hashes go through CMake (`execute_process`, `file(SHA256)`, `string(JSON)`) and CTest (`TIMEOUT`, fixtures, `WILL_FAIL`, `PASS_REGULAR_EXPRESSION`, `SKIP_RETURN_CODE`); Qt-free, offline, no download",
+      "acceptance": "every listed CTest name still exists and passes on main, each negative test still fails on its planted defect, the parity record shows identical verdicts for all 4 ported scripts, `git ls-files` no longer lists them or their harnesses, and governance.r6_repo_check_batch_parity passes; tests named here pass; `ctest --preset windows-msvc-release -R \"^(ux\\.inventory_drift|ux\\.capability_map|governance\\.ia_catalogue|governance\\.r6_repo_check_batch_parity)\"` passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "R6 id: R6-268",
+        "R6 proposal speckit_prompts: docs/lab/round6/prompts.md#r6-268",
+        "R6 proposal paper_claims: [\"C20-R3\"]",
+        "R6 proposal theme: T34",
+        "R6 proposal experiments: []",
+        "R6 proposal evidence_expected: [\".autonomy/evidence/<MG>/parity.md\"]",
+        "R6 proposal files: [\"tools/repo_check/\",\"tests/qt/CMakeLists.txt\",\"tests/round3_ux.cmake\",\"tests/governance/CMakeLists.txt\",\"scripts/ux_inventory.py\",\"scripts/ux_gui_inventory.py\",\"scripts/ux_capability_check.py\",\"scripts/ia_catalogue_check.py\"]",
+        "R6 proposal kind: build",
+        "R6 proposal cost: offline",
+        "R6 amendment cpptools: owner approval 2026-12-04 of the C++/CMake tooling consolidation (research Round 6 plan block A13, docs/lab/round6/prompts.md)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-845",
+      "name": "Checks batch: UX baseline, wireframes and design tokens",
+      "phase": "Round 6 portable C++ tooling (scripts consolidation)",
+      "predecessors": [
+        "MG-836",
+        "MG-651",
+        "MG-652"
+      ],
+      "slug": "mg-845-checks-batch-ux-baseline-wireframes-and-design-t",
+      "spec_path": "specs/845-mg-845-checks-batch-ux-baseline-wireframes-and-design-t",
+      "scope": "Port these checks to `mg_repo_check` subcommands (one subcommand per script, same options where the tests pass them, same defect wording where a test or a guide matches it) and switch their CTest registrations to the subcommand under the same test names: ux_baseline.py, ux_wireframes.py, design_tokens.py (also used by core.pianoroll tests via harness). The Python harnesses under tests/scripts/ that drive the ported checks (the 'via harness' column of docs/lab/process/cleanup-2026-12/scripts-inventory.md) are folded in: a negative case becomes a fixture file plus a `WILL_FAIL` or `PASS_REGULAR_EXPRESSION` test, a multi-step case becomes a `cmake -P` driver; no harness stays in Python. Parity before deletion: before a Python or PowerShell file is deleted, its C++ or CMake replacement is run beside it on the current tree and on every planted negative fixture of its tests, and both verdicts (exit code and the defect lines) are recorded in .autonomy/evidence/<MG>/parity.md; the old file is deleted in the same commit that switches its CTest registration; `ctest --preset windows-msvc-release -N` lists exactly the same test names before and after (the list diff is recorded). Portable rule (owner, docs/lab/process/scripts-consolidation-plan.md): standard C++20 plus CMake and CTest only; no windows.h, COM, .NET, Win32 calls, `cmd` or `powershell` in the new code or its CMake; running programs, timeouts, logs and hashes go through CMake (`execute_process`, `file(SHA256)`, `string(JSON)`) and CTest (`TIMEOUT`, fixtures, `WILL_FAIL`, `PASS_REGULAR_EXPRESSION`, `SKIP_RETURN_CODE`); Qt-free, offline, no download",
+      "acceptance": "every listed CTest name still exists and passes on main, each negative test still fails on its planted defect, the parity record shows identical verdicts for all 3 ported scripts, `git ls-files` no longer lists them or their harnesses, and governance.r6_repo_check_batch_parity passes; tests named here pass; `ctest --preset windows-msvc-release -R \"^(ux\\.usability_baseline|ux\\.wireframes|design\\.tokens|governance\\.r6_repo_check_batch_parity)\"` passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "R6 id: R6-269",
+        "R6 proposal speckit_prompts: docs/lab/round6/prompts.md#r6-269",
+        "R6 proposal paper_claims: [\"C20-R3\"]",
+        "R6 proposal theme: T34",
+        "R6 proposal experiments: []",
+        "R6 proposal evidence_expected: [\".autonomy/evidence/<MG>/parity.md\"]",
+        "R6 proposal files: [\"tools/repo_check/\",\"tests/qt/CMakeLists.txt\",\"tests/round3_ux.cmake\",\"scripts/ux_baseline.py\",\"scripts/ux_wireframes.py\",\"scripts/design_tokens.py\"]",
+        "R6 proposal kind: build",
+        "R6 proposal cost: offline",
+        "R6 amendment cpptools: owner approval 2026-12-04 of the C++/CMake tooling consolidation (research Round 6 plan block A13, docs/lab/round6/prompts.md)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-846",
+      "name": "Checks batch: UX glossary, trust language, task analysis, journeys and task success",
+      "phase": "Round 6 portable C++ tooling (scripts consolidation)",
+      "predecessors": [
+        "MG-836",
+        "MG-651",
+        "MG-652"
+      ],
+      "slug": "mg-846-checks-batch-ux-glossary-trust-language-task-ana",
+      "spec_path": "specs/846-mg-846-checks-batch-ux-glossary-trust-language-task-ana",
+      "scope": "Port these checks to `mg_repo_check` subcommands (one subcommand per script, same options where the tests pass them, same defect wording where a test or a guide matches it) and switch their CTest registrations to the subcommand under the same test names: ux_glossary_check.py, ux_trust_check.py, task_analysis_check.py, keyboard_journey_check.py, task_success_check.py. The Python harnesses under tests/scripts/ that drive the ported checks (the 'via harness' column of docs/lab/process/cleanup-2026-12/scripts-inventory.md) are folded in: a negative case becomes a fixture file plus a `WILL_FAIL` or `PASS_REGULAR_EXPRESSION` test, a multi-step case becomes a `cmake -P` driver; no harness stays in Python. Parity before deletion: before a Python or PowerShell file is deleted, its C++ or CMake replacement is run beside it on the current tree and on every planted negative fixture of its tests, and both verdicts (exit code and the defect lines) are recorded in .autonomy/evidence/<MG>/parity.md; the old file is deleted in the same commit that switches its CTest registration; `ctest --preset windows-msvc-release -N` lists exactly the same test names before and after (the list diff is recorded). Portable rule (owner, docs/lab/process/scripts-consolidation-plan.md): standard C++20 plus CMake and CTest only; no windows.h, COM, .NET, Win32 calls, `cmd` or `powershell` in the new code or its CMake; running programs, timeouts, logs and hashes go through CMake (`execute_process`, `file(SHA256)`, `string(JSON)`) and CTest (`TIMEOUT`, fixtures, `WILL_FAIL`, `PASS_REGULAR_EXPRESSION`, `SKIP_RETURN_CODE`); Qt-free, offline, no download",
+      "acceptance": "every listed CTest name still exists and passes on main, each negative test still fails on its planted defect, the parity record shows identical verdicts for all 5 ported scripts, `git ls-files` no longer lists them or their harnesses, and governance.r6_repo_check_batch_parity passes; tests named here pass; `ctest --preset windows-msvc-release -R \"^(ux\\.glossary|ux\\.trust_language|ux\\.task_analysis|governance\\.keyboard_journey|governance\\.keyboard_journey_negative|usability\\.autonomous_record|usability\\.collaborative_record|governance\\.r6_repo_check_batch_parity)\"` passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "R6 id: R6-270",
+        "R6 proposal speckit_prompts: docs/lab/round6/prompts.md#r6-270",
+        "R6 proposal paper_claims: [\"C20-R3\"]",
+        "R6 proposal theme: T34",
+        "R6 proposal experiments: []",
+        "R6 proposal evidence_expected: [\".autonomy/evidence/<MG>/parity.md\"]",
+        "R6 proposal files: [\"tools/repo_check/\",\"tests/round3_ux.cmake\",\"tests/governance/CMakeLists.txt\",\"tests/usability.cmake\",\"scripts/ux_glossary_check.py\",\"scripts/ux_trust_check.py\",\"scripts/task_analysis_check.py\",\"scripts/keyboard_journey_check.py\",\"scripts/task_success_check.py\"]",
+        "R6 proposal kind: build",
+        "R6 proposal cost: offline",
+        "R6 amendment cpptools: owner approval 2026-12-04 of the C++/CMake tooling consolidation (research Round 6 plan block A13, docs/lab/round6/prompts.md)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-847",
+      "name": "Checks batch: accessibility review, owner walkthrough and screenshot inventory",
+      "phase": "Round 6 portable C++ tooling (scripts consolidation)",
+      "predecessors": [
+        "MG-836",
+        "MG-651",
+        "MG-652"
+      ],
+      "slug": "mg-847-checks-batch-accessibility-review-owner-walkthro",
+      "spec_path": "specs/847-mg-847-checks-batch-accessibility-review-owner-walkthro",
+      "scope": "Port these checks to `mg_repo_check` subcommands (one subcommand per script, same options where the tests pass them, same defect wording where a test or a guide matches it) and switch their CTest registrations to the subcommand under the same test names: accessibility_review_check.py, owner_walkthrough_check.py, screenshot_inventory.py (its capture subcommand drives the studio only through a CTest driver with QT_QPA_PLATFORM=offscreen and a timeout). The Python harnesses under tests/scripts/ that drive the ported checks (the 'via harness' column of docs/lab/process/cleanup-2026-12/scripts-inventory.md) are folded in: a negative case becomes a fixture file plus a `WILL_FAIL` or `PASS_REGULAR_EXPRESSION` test, a multi-step case becomes a `cmake -P` driver; no harness stays in Python. Parity before deletion: before a Python or PowerShell file is deleted, its C++ or CMake replacement is run beside it on the current tree and on every planted negative fixture of its tests, and both verdicts (exit code and the defect lines) are recorded in .autonomy/evidence/<MG>/parity.md; the old file is deleted in the same commit that switches its CTest registration; `ctest --preset windows-msvc-release -N` lists exactly the same test names before and after (the list diff is recorded). Portable rule (owner, docs/lab/process/scripts-consolidation-plan.md): standard C++20 plus CMake and CTest only; no windows.h, COM, .NET, Win32 calls, `cmd` or `powershell` in the new code or its CMake; running programs, timeouts, logs and hashes go through CMake (`execute_process`, `file(SHA256)`, `string(JSON)`) and CTest (`TIMEOUT`, fixtures, `WILL_FAIL`, `PASS_REGULAR_EXPRESSION`, `SKIP_RETURN_CODE`); Qt-free, offline, no download",
+      "acceptance": "every listed CTest name still exists and passes on main, each negative test still fails on its planted defect, the parity record shows identical verdicts for all 3 ported scripts, `git ls-files` no longer lists them or their harnesses, and governance.r6_repo_check_batch_parity passes; tests named here pass; `ctest --preset windows-msvc-release -R \"^(governance\\.accessibility_review|governance\\.accessibility_review_negative|governance\\.owner_walkthrough|governance\\.owner_walkthrough_negative|governance\\.screenshot_inventory|governance\\.screenshot_inventory_selftest|governance\\.r6_repo_check_batch_parity)\"` passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "R6 id: R6-271",
+        "R6 proposal speckit_prompts: docs/lab/round6/prompts.md#r6-271",
+        "R6 proposal paper_claims: [\"C20-R3\"]",
+        "R6 proposal theme: T34",
+        "R6 proposal experiments: []",
+        "R6 proposal evidence_expected: [\".autonomy/evidence/<MG>/parity.md\"]",
+        "R6 proposal files: [\"tools/repo_check/\",\"tests/governance/CMakeLists.txt\",\"scripts/accessibility_review_check.py\",\"scripts/owner_walkthrough_check.py\",\"scripts/screenshot_inventory.py\"]",
+        "R6 proposal kind: build",
+        "R6 proposal cost: offline",
+        "R6 amendment cpptools: owner approval 2026-12-04 of the C++/CMake tooling consolidation (research Round 6 plan block A13, docs/lab/round6/prompts.md)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-848",
+      "name": "Checks batch: governance core (architecture, Qt-free core, privacy, threat model)",
+      "phase": "Round 6 portable C++ tooling (scripts consolidation)",
+      "predecessors": [
+        "MG-836",
+        "MG-651",
+        "MG-652"
+      ],
+      "slug": "mg-848-checks-batch-governance-core-architecture-qt-fre",
+      "spec_path": "specs/848-mg-848-checks-batch-governance-core-architecture-qt-fre",
+      "scope": "Port these checks to `mg_repo_check` subcommands (one subcommand per script, same options where the tests pass them, same defect wording where a test or a guide matches it) and switch their CTest registrations to the subcommand under the same test names: arch_check.py, qt_free_core_check.py, qt_forward_decl_check.py, workspace_access_check.py, accessibility_claims_check.py, provider_privacy_check.py, threat_check.py. governance.qt_free_core and governance.architecture are CLAUDE.md guards: their verdicts must not change, and the configure-time mg_core link check stays as it is. The Python harnesses under tests/scripts/ that drive the ported checks (the 'via harness' column of docs/lab/process/cleanup-2026-12/scripts-inventory.md) are folded in: a negative case becomes a fixture file plus a `WILL_FAIL` or `PASS_REGULAR_EXPRESSION` test, a multi-step case becomes a `cmake -P` driver; no harness stays in Python. Parity before deletion: before a Python or PowerShell file is deleted, its C++ or CMake replacement is run beside it on the current tree and on every planted negative fixture of its tests, and both verdicts (exit code and the defect lines) are recorded in .autonomy/evidence/<MG>/parity.md; the old file is deleted in the same commit that switches its CTest registration; `ctest --preset windows-msvc-release -N` lists exactly the same test names before and after (the list diff is recorded). Portable rule (owner, docs/lab/process/scripts-consolidation-plan.md): standard C++20 plus CMake and CTest only; no windows.h, COM, .NET, Win32 calls, `cmd` or `powershell` in the new code or its CMake; running programs, timeouts, logs and hashes go through CMake (`execute_process`, `file(SHA256)`, `string(JSON)`) and CTest (`TIMEOUT`, fixtures, `WILL_FAIL`, `PASS_REGULAR_EXPRESSION`, `SKIP_RETURN_CODE`); Qt-free, offline, no download",
+      "acceptance": "every listed CTest name still exists and passes on main, each negative test still fails on its planted defect, the parity record shows identical verdicts for all 7 ported scripts, `git ls-files` no longer lists them or their harnesses, and governance.r6_repo_check_batch_parity passes; tests named here pass; `ctest --preset windows-msvc-release -R \"^(governance\\.architecture|governance\\.architecture_negative|governance\\.qt_free_core|governance\\.qt_free_core_selftest|governance\\.qt_forward_decl|governance\\.qt_forward_decl_negative|governance\\.workspace_access|governance\\.workspace_access_negative|governance\\.accessibility_claims|governance\\.provider_privacy|governance\\.threat_model|governance\\.r6_repo_check_batch_parity)\"` passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "R6 id: R6-272",
+        "R6 proposal speckit_prompts: docs/lab/round6/prompts.md#r6-272",
+        "R6 proposal paper_claims: [\"C20-R3\"]",
+        "R6 proposal theme: T34",
+        "R6 proposal experiments: []",
+        "R6 proposal evidence_expected: [\".autonomy/evidence/<MG>/parity.md\"]",
+        "R6 proposal files: [\"tools/repo_check/\",\"tests/governance/CMakeLists.txt\",\"scripts/arch_check.py\",\"scripts/qt_free_core_check.py\",\"scripts/qt_forward_decl_check.py\",\"scripts/workspace_access_check.py\",\"scripts/accessibility_claims_check.py\",\"scripts/provider_privacy_check.py\",\"scripts/threat_check.py\"]",
+        "R6 proposal kind: build",
+        "R6 proposal cost: offline",
+        "R6 amendment cpptools: owner approval 2026-12-04 of the C++/CMake tooling consolidation (research Round 6 plan block A13, docs/lab/round6/prompts.md)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-849",
+      "name": "Checks batch: user guides (guide facts, audit facts, audit fields, song and album guide)",
+      "phase": "Round 6 portable C++ tooling (scripts consolidation)",
+      "predecessors": [
+        "MG-836",
+        "MG-651",
+        "MG-652"
+      ],
+      "slug": "mg-849-checks-batch-user-guides-guide-facts-audit-facts",
+      "spec_path": "specs/849-mg-849-checks-batch-user-guides-guide-facts-audit-facts",
+      "scope": "Port these checks to `mg_repo_check` subcommands (one subcommand per script, same options where the tests pass them, same defect wording where a test or a guide matches it) and switch their CTest registrations to the subcommand under the same test names: guide_facts_check.py, guide_audit_facts_check.py, audit_fields_doc_check.py, song_album_guide_check.py. song_album_guide_check's PENDING_IDS list is updated in the same commit (MG-636/637/638/641 passed). The Python harnesses under tests/scripts/ that drive the ported checks (the 'via harness' column of docs/lab/process/cleanup-2026-12/scripts-inventory.md) are folded in: a negative case becomes a fixture file plus a `WILL_FAIL` or `PASS_REGULAR_EXPRESSION` test, a multi-step case becomes a `cmake -P` driver; no harness stays in Python. Parity before deletion: before a Python or PowerShell file is deleted, its C++ or CMake replacement is run beside it on the current tree and on every planted negative fixture of its tests, and both verdicts (exit code and the defect lines) are recorded in .autonomy/evidence/<MG>/parity.md; the old file is deleted in the same commit that switches its CTest registration; `ctest --preset windows-msvc-release -N` lists exactly the same test names before and after (the list diff is recorded). Portable rule (owner, docs/lab/process/scripts-consolidation-plan.md): standard C++20 plus CMake and CTest only; no windows.h, COM, .NET, Win32 calls, `cmd` or `powershell` in the new code or its CMake; running programs, timeouts, logs and hashes go through CMake (`execute_process`, `file(SHA256)`, `string(JSON)`) and CTest (`TIMEOUT`, fixtures, `WILL_FAIL`, `PASS_REGULAR_EXPRESSION`, `SKIP_RETURN_CODE`); Qt-free, offline, no download",
+      "acceptance": "every listed CTest name still exists and passes on main, each negative test still fails on its planted defect, the parity record shows identical verdicts for all 4 ported scripts, `git ls-files` no longer lists them or their harnesses, and governance.r6_repo_check_batch_parity passes; tests named here pass; `ctest --preset windows-msvc-release -R \"^(docs\\.guide_ai_composer|docs\\.guide_developer_architecture|docs\\.guide_privacy_security|docs\\.guide_audit_facts|docs\\.guide_audit_facts_negative|docs\\.audit_fields|docs\\.audit_fields_selftest|docs\\.song_album_guide_mg640|docs\\.song_album_guide_negative|governance\\.r6_repo_check_batch_parity)\"` passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "R6 id: R6-273",
+        "R6 proposal speckit_prompts: docs/lab/round6/prompts.md#r6-273",
+        "R6 proposal paper_claims: [\"C20-R3\"]",
+        "R6 proposal theme: T34",
+        "R6 proposal experiments: []",
+        "R6 proposal evidence_expected: [\".autonomy/evidence/<MG>/parity.md\"]",
+        "R6 proposal files: [\"tools/repo_check/\",\"tests/governance/CMakeLists.txt\",\"tests/round5_song_album_guide.cmake\",\"scripts/guide_facts_check.py\",\"scripts/guide_audit_facts_check.py\",\"scripts/audit_fields_doc_check.py\",\"scripts/song_album_guide_check.py\"]",
+        "R6 proposal kind: build",
+        "R6 proposal cost: offline",
+        "R6 amendment cpptools: owner approval 2026-12-04 of the C++/CMake tooling consolidation (research Round 6 plan block A13, docs/lab/round6/prompts.md)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-850",
+      "name": "Checks batch: round 3-5 research and the round 3 guides",
+      "phase": "Round 6 portable C++ tooling (scripts consolidation)",
+      "predecessors": [
+        "MG-836",
+        "MG-651",
+        "MG-652"
+      ],
+      "slug": "mg-850-checks-batch-round-3-5-research-and-the-round-3",
+      "spec_path": "specs/850-mg-850-checks-batch-round-3-5-research-and-the-round-3",
+      "scope": "Port these checks to `mg_repo_check` subcommands (one subcommand per script, same options where the tests pass them, same defect wording where a test or a guide matches it) and switch their CTest registrations to the subcommand under the same test names: round3_research_check.py, round4_research_check.py, round5_research_check.py, round3_guides_check.py, and the source_register.py library they import (the C++ version lives in the helper layer). The Python harnesses under tests/scripts/ that drive the ported checks (the 'via harness' column of docs/lab/process/cleanup-2026-12/scripts-inventory.md) are folded in: a negative case becomes a fixture file plus a `WILL_FAIL` or `PASS_REGULAR_EXPRESSION` test, a multi-step case becomes a `cmake -P` driver; no harness stays in Python. Parity before deletion: before a Python or PowerShell file is deleted, its C++ or CMake replacement is run beside it on the current tree and on every planted negative fixture of its tests, and both verdicts (exit code and the defect lines) are recorded in .autonomy/evidence/<MG>/parity.md; the old file is deleted in the same commit that switches its CTest registration; `ctest --preset windows-msvc-release -N` lists exactly the same test names before and after (the list diff is recorded). Portable rule (owner, docs/lab/process/scripts-consolidation-plan.md): standard C++20 plus CMake and CTest only; no windows.h, COM, .NET, Win32 calls, `cmd` or `powershell` in the new code or its CMake; running programs, timeouts, logs and hashes go through CMake (`execute_process`, `file(SHA256)`, `string(JSON)`) and CTest (`TIMEOUT`, fixtures, `WILL_FAIL`, `PASS_REGULAR_EXPRESSION`, `SKIP_RETURN_CODE`); Qt-free, offline, no download",
+      "acceptance": "every listed CTest name still exists and passes on main, each negative test still fails on its planted defect, the parity record shows identical verdicts for all 5 ported scripts, `git ls-files` no longer lists them or their harnesses, and governance.r6_repo_check_batch_parity passes; tests named here pass; `ctest --preset windows-msvc-release -R \"^(research\\.round3_mg304|docs\\.round4_research_mg583|docs\\.round5_research_mg613|docs\\.round5_research_negative|docs\\.round4_guide_mg604|governance\\.r6_repo_check_batch_parity)\"` passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "R6 id: R6-274",
+        "R6 proposal speckit_prompts: docs/lab/round6/prompts.md#r6-274",
+        "R6 proposal paper_claims: [\"C20-R3\"]",
+        "R6 proposal theme: T34",
+        "R6 proposal experiments: []",
+        "R6 proposal evidence_expected: [\".autonomy/evidence/<MG>/parity.md\"]",
+        "R6 proposal files: [\"tools/repo_check/\",\"tests/round3_research.cmake\",\"tests/round4_research.cmake\",\"tests/round5_research.cmake\",\"tests/round3_guides.cmake\",\"scripts/round3_research_check.py\",\"scripts/round4_research_check.py\",\"scripts/round5_research_check.py\",\"scripts/round3_guides_check.py\",\"scripts/source_register.py\"]",
+        "R6 proposal kind: build",
+        "R6 proposal cost: offline",
+        "R6 amendment cpptools: owner approval 2026-12-04 of the C++/CMake tooling consolidation (research Round 6 plan block A13, docs/lab/round6/prompts.md)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-851",
+      "name": "Checks batch: handoffs and the evaluation protocol",
+      "phase": "Round 6 portable C++ tooling (scripts consolidation)",
+      "predecessors": [
+        "MG-836",
+        "MG-651",
+        "MG-652"
+      ],
+      "slug": "mg-851-checks-batch-handoffs-and-the-evaluation-protoco",
+      "spec_path": "specs/851-mg-851-checks-batch-handoffs-and-the-evaluation-protoco",
+      "scope": "Port these checks to `mg_repo_check` subcommands (one subcommand per script, same options where the tests pass them, same defect wording where a test or a guide matches it) and switch their CTest registrations to the subcommand under the same test names: handoff_check.py, round5_handoff_check.py, evaluation_protocol_check.py. The Python harnesses under tests/scripts/ that drive the ported checks (the 'via harness' column of docs/lab/process/cleanup-2026-12/scripts-inventory.md) are folded in: a negative case becomes a fixture file plus a `WILL_FAIL` or `PASS_REGULAR_EXPRESSION` test, a multi-step case becomes a `cmake -P` driver; no harness stays in Python. Parity before deletion: before a Python or PowerShell file is deleted, its C++ or CMake replacement is run beside it on the current tree and on every planted negative fixture of its tests, and both verdicts (exit code and the defect lines) are recorded in .autonomy/evidence/<MG>/parity.md; the old file is deleted in the same commit that switches its CTest registration; `ctest --preset windows-msvc-release -N` lists exactly the same test names before and after (the list diff is recorded). Portable rule (owner, docs/lab/process/scripts-consolidation-plan.md): standard C++20 plus CMake and CTest only; no windows.h, COM, .NET, Win32 calls, `cmd` or `powershell` in the new code or its CMake; running programs, timeouts, logs and hashes go through CMake (`execute_process`, `file(SHA256)`, `string(JSON)`) and CTest (`TIMEOUT`, fixtures, `WILL_FAIL`, `PASS_REGULAR_EXPRESSION`, `SKIP_RETURN_CODE`); Qt-free, offline, no download",
+      "acceptance": "every listed CTest name still exists and passes on main, each negative test still fails on its planted defect, the parity record shows identical verdicts for all 3 ported scripts, `git ls-files` no longer lists them or their harnesses, and governance.r6_repo_check_batch_parity passes; tests named here pass; `ctest --preset windows-msvc-release -R \"^(governance\\.handoff|governance\\.handoff_negative|docs\\.round5_handoff|docs\\.round5_handoff_negative|governance\\.evaluation_protocol|governance\\.r6_repo_check_batch_parity)\"` passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "R6 id: R6-275",
+        "R6 proposal speckit_prompts: docs/lab/round6/prompts.md#r6-275",
+        "R6 proposal paper_claims: [\"C20-R3\"]",
+        "R6 proposal theme: T34",
+        "R6 proposal experiments: []",
+        "R6 proposal evidence_expected: [\".autonomy/evidence/<MG>/parity.md\"]",
+        "R6 proposal files: [\"tools/repo_check/\",\"tests/governance/CMakeLists.txt\",\"tests/round5_handoff.cmake\",\"scripts/handoff_check.py\",\"scripts/round5_handoff_check.py\",\"scripts/evaluation_protocol_check.py\"]",
+        "R6 proposal kind: build",
+        "R6 proposal cost: offline",
+        "R6 amendment cpptools: owner approval 2026-12-04 of the C++/CMake tooling consolidation (research Round 6 plan block A13, docs/lab/round6/prompts.md)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-852",
+      "name": "Checks batch: performance report checks",
+      "phase": "Round 6 portable C++ tooling (scripts consolidation)",
+      "predecessors": [
+        "MG-836",
+        "MG-651",
+        "MG-652"
+      ],
+      "slug": "mg-852-checks-batch-performance-report-checks",
+      "spec_path": "specs/852-mg-852-checks-batch-performance-report-checks",
+      "scope": "Port these checks to `mg_repo_check` subcommands (one subcommand per script, same options where the tests pass them, same defect wording where a test or a guide matches it) and switch their CTest registrations to the subcommand under the same test names: frame_budget_check.py, interaction_latency_check.py, memory_budget_check.py, perf_baseline_check.py, performance_gate.py (run and compare), startup_resume_check.py, workspace_scale_check.py. The Python harnesses under tests/scripts/ that drive the ported checks (the 'via harness' column of docs/lab/process/cleanup-2026-12/scripts-inventory.md) are folded in: a negative case becomes a fixture file plus a `WILL_FAIL` or `PASS_REGULAR_EXPRESSION` test, a multi-step case becomes a `cmake -P` driver; no harness stays in Python. Parity before deletion: before a Python or PowerShell file is deleted, its C++ or CMake replacement is run beside it on the current tree and on every planted negative fixture of its tests, and both verdicts (exit code and the defect lines) are recorded in .autonomy/evidence/<MG>/parity.md; the old file is deleted in the same commit that switches its CTest registration; `ctest --preset windows-msvc-release -N` lists exactly the same test names before and after (the list diff is recorded). Portable rule (owner, docs/lab/process/scripts-consolidation-plan.md): standard C++20 plus CMake and CTest only; no windows.h, COM, .NET, Win32 calls, `cmd` or `powershell` in the new code or its CMake; running programs, timeouts, logs and hashes go through CMake (`execute_process`, `file(SHA256)`, `string(JSON)`) and CTest (`TIMEOUT`, fixtures, `WILL_FAIL`, `PASS_REGULAR_EXPRESSION`, `SKIP_RETURN_CODE`); Qt-free, offline, no download",
+      "acceptance": "every listed CTest name still exists and passes on main, each negative test still fails on its planted defect, the parity record shows identical verdicts for all 7 ported scripts, `git ls-files` no longer lists them or their harnesses, and governance.r6_repo_check_batch_parity passes; tests named here pass; `ctest --preset windows-msvc-release -R \"^(perf\\.studio_baseline_checker|perf\\.studio_baseline_record|perf\\.performance_gate_checker|perf\\.performance_gate_record|governance\\.r6_repo_check_batch_parity)\"` passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "R6 id: R6-276",
+        "R6 proposal speckit_prompts: docs/lab/round6/prompts.md#r6-276",
+        "R6 proposal paper_claims: [\"C20-R3\"]",
+        "R6 proposal theme: T34",
+        "R6 proposal experiments: []",
+        "R6 proposal evidence_expected: [\".autonomy/evidence/<MG>/parity.md\"]",
+        "R6 proposal files: [\"tools/repo_check/\",\"tests/performance.cmake\",\"tests/perf/\",\"scripts/frame_budget_check.py\",\"scripts/interaction_latency_check.py\",\"scripts/memory_budget_check.py\",\"scripts/perf_baseline_check.py\",\"scripts/performance_gate.py\",\"scripts/startup_resume_check.py\",\"scripts/workspace_scale_check.py\"]",
+        "R6 proposal kind: build",
+        "R6 proposal cost: offline",
+        "R6 amendment cpptools: owner approval 2026-12-04 of the C++/CMake tooling consolidation (research Round 6 plan block A13, docs/lab/round6/prompts.md)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-853",
+      "name": "Checks batch: docs check, MGL grammar, release docs and online-offer docs",
+      "phase": "Round 6 portable C++ tooling (scripts consolidation)",
+      "predecessors": [
+        "MG-836",
+        "MG-651",
+        "MG-652"
+      ],
+      "slug": "mg-853-checks-batch-docs-check-mgl-grammar-release-docs",
+      "spec_path": "specs/853-mg-853-checks-batch-docs-check-mgl-grammar-release-docs",
+      "scope": "Port these checks to `mg_repo_check` subcommands (one subcommand per script, same options where the tests pass them, same defect wording where a test or a guide matches it) and switch their CTest registrations to the subcommand under the same test names: docs_check.py (the program runs it verifies are executed by a `cmake -P` driver with execute_process; mg_repo_check compares the captured outputs), check_mgl_grammar_doc.py, release_docs_check.py, online_offer_docs_check.py. docs_check's sample regeneration keeps the sample files byte-identical. The Python harnesses under tests/scripts/ that drive the ported checks (the 'via harness' column of docs/lab/process/cleanup-2026-12/scripts-inventory.md) are folded in: a negative case becomes a fixture file plus a `WILL_FAIL` or `PASS_REGULAR_EXPRESSION` test, a multi-step case becomes a `cmake -P` driver; no harness stays in Python. Parity before deletion: before a Python or PowerShell file is deleted, its C++ or CMake replacement is run beside it on the current tree and on every planted negative fixture of its tests, and both verdicts (exit code and the defect lines) are recorded in .autonomy/evidence/<MG>/parity.md; the old file is deleted in the same commit that switches its CTest registration; `ctest --preset windows-msvc-release -N` lists exactly the same test names before and after (the list diff is recorded). Portable rule (owner, docs/lab/process/scripts-consolidation-plan.md): standard C++20 plus CMake and CTest only; no windows.h, COM, .NET, Win32 calls, `cmd` or `powershell` in the new code or its CMake; running programs, timeouts, logs and hashes go through CMake (`execute_process`, `file(SHA256)`, `string(JSON)`) and CTest (`TIMEOUT`, fixtures, `WILL_FAIL`, `PASS_REGULAR_EXPRESSION`, `SKIP_RETURN_CODE`); Qt-free, offline, no download",
+      "acceptance": "every listed CTest name still exists and passes on main, each negative test still fails on its planted defect, the parity record shows identical verdicts for all 4 ported scripts, `git ls-files` no longer lists them or their harnesses, and governance.r6_repo_check_batch_parity passes; tests named here pass; `ctest --preset windows-msvc-release -R \"^(docs\\.check|docs\\.mgl_grammar_complete|docs\\.mgl_grammar_complete_negative|governance\\.release_docs|governance\\.release_docs_negative|docs\\.online_offer_policy|governance\\.r6_repo_check_batch_parity)\"` passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "R6 id: R6-277",
+        "R6 proposal speckit_prompts: docs/lab/round6/prompts.md#r6-277",
+        "R6 proposal paper_claims: [\"C20-R3\"]",
+        "R6 proposal theme: T34",
+        "R6 proposal experiments: []",
+        "R6 proposal evidence_expected: [\".autonomy/evidence/<MG>/parity.md\"]",
+        "R6 proposal files: [\"tools/repo_check/\",\"tests/governance/CMakeLists.txt\",\"tests/round4_online.cmake\",\"scripts/docs_check.py\",\"scripts/check_mgl_grammar_doc.py\",\"scripts/release_docs_check.py\",\"scripts/online_offer_docs_check.py\"]",
+        "R6 proposal kind: build",
+        "R6 proposal cost: offline",
+        "R6 amendment cpptools: owner approval 2026-12-04 of the C++/CMake tooling consolidation (research Round 6 plan block A13, docs/lab/round6/prompts.md)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-854",
+      "name": "Checks batch: research register, source register and research review",
+      "phase": "Round 6 portable C++ tooling (scripts consolidation)",
+      "predecessors": [
+        "MG-836",
+        "MG-651",
+        "MG-652"
+      ],
+      "slug": "mg-854-checks-batch-research-register-source-register-a",
+      "spec_path": "specs/854-mg-854-checks-batch-research-register-source-register-a",
+      "scope": "Port these checks to `mg_repo_check` subcommands (one subcommand per script, same options where the tests pass them, same defect wording where a test or a guide matches it) and switch their CTest registrations to the subcommand under the same test names: research_check.py, source_register_check.py, research_review_check.py, protocol_check.py. The Python harnesses under tests/scripts/ that drive the ported checks (the 'via harness' column of docs/lab/process/cleanup-2026-12/scripts-inventory.md) are folded in: a negative case becomes a fixture file plus a `WILL_FAIL` or `PASS_REGULAR_EXPRESSION` test, a multi-step case becomes a `cmake -P` driver; no harness stays in Python. Parity before deletion: before a Python or PowerShell file is deleted, its C++ or CMake replacement is run beside it on the current tree and on every planted negative fixture of its tests, and both verdicts (exit code and the defect lines) are recorded in .autonomy/evidence/<MG>/parity.md; the old file is deleted in the same commit that switches its CTest registration; `ctest --preset windows-msvc-release -N` lists exactly the same test names before and after (the list diff is recorded). Portable rule (owner, docs/lab/process/scripts-consolidation-plan.md): standard C++20 plus CMake and CTest only; no windows.h, COM, .NET, Win32 calls, `cmd` or `powershell` in the new code or its CMake; running programs, timeouts, logs and hashes go through CMake (`execute_process`, `file(SHA256)`, `string(JSON)`) and CTest (`TIMEOUT`, fixtures, `WILL_FAIL`, `PASS_REGULAR_EXPRESSION`, `SKIP_RETURN_CODE`); Qt-free, offline, no download",
+      "acceptance": "every listed CTest name still exists and passes on main, each negative test still fails on its planted defect, the parity record shows identical verdicts for all 4 ported scripts, `git ls-files` no longer lists them or their harnesses, and governance.r6_repo_check_batch_parity passes; tests named here pass; `ctest --preset windows-msvc-release -R \"^(governance\\.research_register|governance\\.source_register_duplicates|research\\.review_gate|governance\\.protocol|governance\\.r6_repo_check_batch_parity)\"` passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "R6 id: R6-278",
+        "R6 proposal speckit_prompts: docs/lab/round6/prompts.md#r6-278",
+        "R6 proposal paper_claims: [\"C20-R3\"]",
+        "R6 proposal theme: T34",
+        "R6 proposal experiments: []",
+        "R6 proposal evidence_expected: [\".autonomy/evidence/<MG>/parity.md\"]",
+        "R6 proposal files: [\"tools/repo_check/\",\"tests/governance/CMakeLists.txt\",\"tests/round3_research.cmake\",\"scripts/research_check.py\",\"scripts/source_register_check.py\",\"scripts/research_review_check.py\",\"scripts/protocol_check.py\"]",
+        "R6 proposal kind: build",
+        "R6 proposal cost: offline",
+        "R6 amendment cpptools: owner approval 2026-12-04 of the C++/CMake tooling consolidation (research Round 6 plan block A13, docs/lab/round6/prompts.md)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-855",
+      "name": "Checks batch: round 4 and 5 doc checks (panel reference, A/B guides, journeys, accessibility gate)",
+      "phase": "Round 6 portable C++ tooling (scripts consolidation)",
+      "predecessors": [
+        "MG-836",
+        "MG-651",
+        "MG-652"
+      ],
+      "slug": "mg-855-checks-batch-round-4-and-5-doc-checks-panel-refe",
+      "spec_path": "specs/855-mg-855-checks-batch-round-4-and-5-doc-checks-panel-refe",
+      "scope": "Port these checks to `mg_repo_check` subcommands (one subcommand per script, same options where the tests pass them, same defect wording where a test or a guide matches it) and switch their CTest registrations to the subcommand under the same test names: panel_reference.py, prompt_kit_ab_check.py, songwriter_guide_ab_check.py, round4_journeys_report.py, round4_accessibility_gate_check.py. The Python harnesses under tests/scripts/ that drive the ported checks (the 'via harness' column of docs/lab/process/cleanup-2026-12/scripts-inventory.md) are folded in: a negative case becomes a fixture file plus a `WILL_FAIL` or `PASS_REGULAR_EXPRESSION` test, a multi-step case becomes a `cmake -P` driver; no harness stays in Python. Parity before deletion: before a Python or PowerShell file is deleted, its C++ or CMake replacement is run beside it on the current tree and on every planted negative fixture of its tests, and both verdicts (exit code and the defect lines) are recorded in .autonomy/evidence/<MG>/parity.md; the old file is deleted in the same commit that switches its CTest registration; `ctest --preset windows-msvc-release -N` lists exactly the same test names before and after (the list diff is recorded). Portable rule (owner, docs/lab/process/scripts-consolidation-plan.md): standard C++20 plus CMake and CTest only; no windows.h, COM, .NET, Win32 calls, `cmd` or `powershell` in the new code or its CMake; running programs, timeouts, logs and hashes go through CMake (`execute_process`, `file(SHA256)`, `string(JSON)`) and CTest (`TIMEOUT`, fixtures, `WILL_FAIL`, `PASS_REGULAR_EXPRESSION`, `SKIP_RETURN_CODE`); Qt-free, offline, no download",
+      "acceptance": "every listed CTest name still exists and passes on main, each negative test still fails on its planted defect, the parity record shows identical verdicts for all 5 ported scripts, `git ls-files` no longer lists them or their harnesses, and governance.r6_repo_check_batch_parity passes; tests named here pass; `ctest --preset windows-msvc-release -R \"^(docs\\.panel_reference|docs\\.prompt_kit_ab_mg625|docs\\.prompt_kit_ab_negative|docs\\.songwriter_guide_ab_mg628|docs\\.songwriter_guide_ab_negative|docs\\.round4_scripted_journeys|docs\\.round4_scripted_journeys_negative|governance\\.round4_accessibility_gate|governance\\.r6_repo_check_batch_parity)\"` passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "R6 id: R6-279",
+        "R6 proposal speckit_prompts: docs/lab/round6/prompts.md#r6-279",
+        "R6 proposal paper_claims: [\"C20-R3\"]",
+        "R6 proposal theme: T34",
+        "R6 proposal experiments: []",
+        "R6 proposal evidence_expected: [\".autonomy/evidence/<MG>/parity.md\"]",
+        "R6 proposal files: [\"tools/repo_check/\",\"tests/governance/CMakeLists.txt\",\"tests/round5_prompt_kit.cmake\",\"tests/round5_songwriter_guide.cmake\",\"scripts/panel_reference.py\",\"scripts/prompt_kit_ab_check.py\",\"scripts/songwriter_guide_ab_check.py\",\"scripts/round4_journeys_report.py\",\"scripts/round4_accessibility_gate_check.py\"]",
+        "R6 proposal kind: build",
+        "R6 proposal cost: offline",
+        "R6 amendment cpptools: owner approval 2026-12-04 of the C++/CMake tooling consolidation (research Round 6 plan block A13, docs/lab/round6/prompts.md)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-856",
+      "name": "Release tools: Qt attribution at install, package check, SBOM and distribution",
+      "phase": "Round 6 portable C++ tooling (scripts consolidation)",
+      "predecessors": [
+        "MG-836",
+        "MG-651",
+        "MG-652"
+      ],
+      "slug": "mg-856-release-tools-qt-attribution-at-install-package",
+      "spec_path": "specs/856-mg-856-release-tools-qt-attribution-at-install-package",
+      "scope": "Port these checks to `mg_repo_check` subcommands (one subcommand per script, same options where the tests pass them, same defect wording where a test or a guide matches it) and switch their CTest registrations to the subcommand under the same test names: check_package.py, sbom.py, distribution_check.py; qt_attribution.py becomes cmake/qt_attribution.cmake run by install(CODE) (cmake/MidiGenesisInstall.cmake:97), so packaging needs no Python. The installed attribution page, the SBOM and the package report are byte-identical to the Python output for the same install tree. The Python harnesses under tests/scripts/ that drive the ported checks (the 'via harness' column of docs/lab/process/cleanup-2026-12/scripts-inventory.md) are folded in: a negative case becomes a fixture file plus a `WILL_FAIL` or `PASS_REGULAR_EXPRESSION` test, a multi-step case becomes a `cmake -P` driver; no harness stays in Python. Parity before deletion: before a Python or PowerShell file is deleted, its C++ or CMake replacement is run beside it on the current tree and on every planted negative fixture of its tests, and both verdicts (exit code and the defect lines) are recorded in .autonomy/evidence/<MG>/parity.md; the old file is deleted in the same commit that switches its CTest registration; `ctest --preset windows-msvc-release -N` lists exactly the same test names before and after (the list diff is recorded). Portable rule (owner, docs/lab/process/scripts-consolidation-plan.md): standard C++20 plus CMake and CTest only; no windows.h, COM, .NET, Win32 calls, `cmd` or `powershell` in the new code or its CMake; running programs, timeouts, logs and hashes go through CMake (`execute_process`, `file(SHA256)`, `string(JSON)`) and CTest (`TIMEOUT`, fixtures, `WILL_FAIL`, `PASS_REGULAR_EXPRESSION`, `SKIP_RETURN_CODE`); Qt-free, offline, no download",
+      "acceptance": "an install with Python removed from PATH succeeds and writes the same attribution page, SBOM and package report as before (byte comparison recorded); the listed tests keep names and verdicts; tests named here pass; `ctest --preset windows-msvc-release -R \"^(governance\\.qt_attribution|governance\\.sbom|governance\\.distribution|governance\\.r6_install_without_python|governance\\.r6_repo_check_batch_parity)\"` passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "R6 id: R6-281",
+        "R6 proposal speckit_prompts: docs/lab/round6/prompts.md#r6-281",
+        "R6 proposal paper_claims: [\"C20-R3\"]",
+        "R6 proposal theme: T34",
+        "R6 proposal experiments: []",
+        "R6 proposal evidence_expected: [\".autonomy/evidence/<MG>/parity.md\"]",
+        "R6 proposal files: [\"tools/repo_check/\",\"cmake/MidiGenesisInstall.cmake\",\"cmake/qt_attribution.cmake\",\"tests/governance/CMakeLists.txt\",\"scripts/qt_attribution.py\",\"scripts/check_package.py\",\"scripts/sbom.py\",\"scripts/distribution_check.py\"]",
+        "R6 proposal kind: build",
+        "R6 proposal cost: offline",
+        "R6 amendment cpptools: owner approval 2026-12-04 of the C++/CMake tooling consolidation (research Round 6 plan block A13, docs/lab/round6/prompts.md)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-857",
+      "name": "Release tools: offline probe, release readiness and the release regression runner",
+      "phase": "Round 6 portable C++ tooling (scripts consolidation)",
+      "predecessors": [
+        "MG-836",
+        "MG-651",
+        "MG-652"
+      ],
+      "slug": "mg-857-release-tools-offline-probe-release-readiness-an",
+      "spec_path": "specs/857-mg-857-release-tools-offline-probe-release-readiness-an",
+      "scope": "Port these checks to `mg_repo_check` subcommands (one subcommand per script, same options where the tests pass them, same defect wording where a test or a guide matches it) and switch their CTest registrations to the subcommand under the same test names: offline_probe.py, release_readiness.py; release_regression.ps1 becomes cmake/release_regression.cmake (per-step TEMP/TMP through execute_process ENVIRONMENT, same manifest keys). The Python harnesses under tests/scripts/ that drive the ported checks (the 'via harness' column of docs/lab/process/cleanup-2026-12/scripts-inventory.md) are folded in: a negative case becomes a fixture file plus a `WILL_FAIL` or `PASS_REGULAR_EXPRESSION` test, a multi-step case becomes a `cmake -P` driver; no harness stays in Python. Parity before deletion: before a Python or PowerShell file is deleted, its C++ or CMake replacement is run beside it on the current tree and on every planted negative fixture of its tests, and both verdicts (exit code and the defect lines) are recorded in .autonomy/evidence/<MG>/parity.md; the old file is deleted in the same commit that switches its CTest registration; `ctest --preset windows-msvc-release -N` lists exactly the same test names before and after (the list diff is recorded). Portable rule (owner, docs/lab/process/scripts-consolidation-plan.md): standard C++20 plus CMake and CTest only; no windows.h, COM, .NET, Win32 calls, `cmd` or `powershell` in the new code or its CMake; running programs, timeouts, logs and hashes go through CMake (`execute_process`, `file(SHA256)`, `string(JSON)`) and CTest (`TIMEOUT`, fixtures, `WILL_FAIL`, `PASS_REGULAR_EXPRESSION`, `SKIP_RETURN_CODE`); Qt-free, offline, no download",
+      "acceptance": "every listed CTest name still exists and passes on main, each negative test still fails on its planted defect, the parity record shows identical verdicts for all 3 ported scripts, `git ls-files` no longer lists them or their harnesses, and governance.r6_repo_check_batch_parity passes; tests named here pass; `ctest --preset windows-msvc-release -R \"^(governance\\.offline_probe_selftest|release\\.offline_pre_acceptance|governance\\.release_readiness|governance\\.r6_repo_check_batch_parity)\"` passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "R6 id: R6-282",
+        "R6 proposal speckit_prompts: docs/lab/round6/prompts.md#r6-282",
+        "R6 proposal paper_claims: [\"C20-R3\"]",
+        "R6 proposal theme: T34",
+        "R6 proposal experiments: []",
+        "R6 proposal evidence_expected: [\".autonomy/evidence/<MG>/parity.md\"]",
+        "R6 proposal files: [\"tools/repo_check/\",\"cmake/release_regression.cmake\",\"tests/governance/CMakeLists.txt\",\"tests/regression/CMakeLists.txt\",\"scripts/offline_probe.py\",\"scripts/release_readiness.py\",\"scripts/release_regression.ps1\"]",
+        "R6 proposal kind: build",
+        "R6 proposal cost: offline",
+        "R6 amendment cpptools: owner approval 2026-12-04 of the C++/CMake tooling consolidation (research Round 6 plan block A13, docs/lab/round6/prompts.md)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-858",
+      "name": "Release tools: gate evidence and the quality gate",
+      "phase": "Round 6 portable C++ tooling (scripts consolidation)",
+      "predecessors": [
+        "MG-836",
+        "MG-651",
+        "MG-652"
+      ],
+      "slug": "mg-858-release-tools-gate-evidence-and-the-quality-gate",
+      "spec_path": "specs/858-mg-858-release-tools-gate-evidence-and-the-quality-gate",
+      "scope": "Port these checks to `mg_repo_check` subcommands (one subcommand per script, same options where the tests pass them, same defect wording where a test or a guide matches it) and switch their CTest registrations to the subcommand under the same test names: gate_evidence_check.py, quality_gate.py. The Python harnesses under tests/scripts/ that drive the ported checks (the 'via harness' column of docs/lab/process/cleanup-2026-12/scripts-inventory.md) are folded in: a negative case becomes a fixture file plus a `WILL_FAIL` or `PASS_REGULAR_EXPRESSION` test, a multi-step case becomes a `cmake -P` driver; no harness stays in Python. Parity before deletion: before a Python or PowerShell file is deleted, its C++ or CMake replacement is run beside it on the current tree and on every planted negative fixture of its tests, and both verdicts (exit code and the defect lines) are recorded in .autonomy/evidence/<MG>/parity.md; the old file is deleted in the same commit that switches its CTest registration; `ctest --preset windows-msvc-release -N` lists exactly the same test names before and after (the list diff is recorded). Portable rule (owner, docs/lab/process/scripts-consolidation-plan.md): standard C++20 plus CMake and CTest only; no windows.h, COM, .NET, Win32 calls, `cmd` or `powershell` in the new code or its CMake; running programs, timeouts, logs and hashes go through CMake (`execute_process`, `file(SHA256)`, `string(JSON)`) and CTest (`TIMEOUT`, fixtures, `WILL_FAIL`, `PASS_REGULAR_EXPRESSION`, `SKIP_RETURN_CODE`); Qt-free, offline, no download",
+      "acceptance": "every listed CTest name still exists and passes on main, each negative test still fails on its planted defect, the parity record shows identical verdicts for all 2 ported scripts, `git ls-files` no longer lists them or their harnesses, and governance.r6_repo_check_batch_parity passes; tests named here pass; `ctest --preset windows-msvc-release -R \"^(governance\\.gate_evidence|governance\\.gate_evidence_negative|governance\\.quality_gate|governance\\.r6_repo_check_batch_parity)\"` passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "R6 id: R6-283",
+        "R6 proposal speckit_prompts: docs/lab/round6/prompts.md#r6-283",
+        "R6 proposal paper_claims: [\"C20-R3\"]",
+        "R6 proposal theme: T34",
+        "R6 proposal experiments: []",
+        "R6 proposal evidence_expected: [\".autonomy/evidence/<MG>/parity.md\"]",
+        "R6 proposal files: [\"tools/repo_check/\",\"tests/governance/CMakeLists.txt\",\"tests/regression/CMakeLists.txt\",\"scripts/gate_evidence_check.py\",\"scripts/quality_gate.py\"]",
+        "R6 proposal kind: build",
+        "R6 proposal cost: offline",
+        "R6 amendment cpptools: owner approval 2026-12-04 of the C++/CMake tooling consolidation (research Round 6 plan block A13, docs/lab/round6/prompts.md)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-859",
+      "name": "Goldens, re-pin cause and lab binaries drop",
+      "phase": "Round 6 portable C++ tooling (scripts consolidation)",
+      "predecessors": [
+        "MG-836",
+        "MG-651",
+        "MG-652"
+      ],
+      "slug": "mg-859-goldens-re-pin-cause-and-lab-binaries-drop",
+      "spec_path": "specs/859-mg-859-goldens-re-pin-cause-and-lab-binaries-drop",
+      "scope": "Port these checks to `mg_repo_check` subcommands (one subcommand per script, same options where the tests pass them, same defect wording where a test or a guide matches it) and switch their CTest registrations to the subcommand under the same test names: update_goldens.py (`mg_repo_check goldens update`), repin_cause_check.py, lab_bin_drop.py; the R6-249 tests under tests/r6/goldens/ move to CTest fixtures. Starts only after R6-249 has passed. The Python harnesses under tests/scripts/ that drive the ported checks (the 'via harness' column of docs/lab/process/cleanup-2026-12/scripts-inventory.md) are folded in: a negative case becomes a fixture file plus a `WILL_FAIL` or `PASS_REGULAR_EXPRESSION` test, a multi-step case becomes a `cmake -P` driver; no harness stays in Python. Parity before deletion: before a Python or PowerShell file is deleted, its C++ or CMake replacement is run beside it on the current tree and on every planted negative fixture of its tests, and both verdicts (exit code and the defect lines) are recorded in .autonomy/evidence/<MG>/parity.md; the old file is deleted in the same commit that switches its CTest registration; `ctest --preset windows-msvc-release -N` lists exactly the same test names before and after (the list diff is recorded). Portable rule (owner, docs/lab/process/scripts-consolidation-plan.md): standard C++20 plus CMake and CTest only; no windows.h, COM, .NET, Win32 calls, `cmd` or `powershell` in the new code or its CMake; running programs, timeouts, logs and hashes go through CMake (`execute_process`, `file(SHA256)`, `string(JSON)`) and CTest (`TIMEOUT`, fixtures, `WILL_FAIL`, `PASS_REGULAR_EXPRESSION`, `SKIP_RETURN_CODE`); Qt-free, offline, no download",
+      "acceptance": "every listed CTest name still exists and passes on main, each negative test still fails on its planted defect, the parity record shows identical verdicts for all 3 ported scripts, `git ls-files` no longer lists them or their harnesses, and governance.r6_repo_check_batch_parity passes; tests named here pass; `ctest --preset windows-msvc-release -R \"^(governance\\.r6_update_goldens_report|governance\\.r6_repin_cause|governance\\.lab_bin_drop|governance\\.r6_repo_check_batch_parity)\"` passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "R6 id: R6-284",
+        "R6 proposal speckit_prompts: docs/lab/round6/prompts.md#r6-284",
+        "R6 proposal paper_claims: [\"C20-R3\"]",
+        "R6 proposal theme: T34",
+        "R6 proposal experiments: []",
+        "R6 proposal evidence_expected: [\".autonomy/evidence/<MG>/parity.md\"]",
+        "R6 proposal files: [\"tools/repo_check/\",\"tests/r6/goldens/\",\"tests/lab_bin.cmake\",\"scripts/update_goldens.py\",\"scripts/repin_cause_check.py\",\"scripts/lab_bin_drop.py\"]",
+        "R6 proposal kind: build",
+        "R6 proposal cost: offline",
+        "R6 amendment cpptools: owner approval 2026-12-04 of the C++/CMake tooling consolidation (research Round 6 plan block A13, docs/lab/round6/prompts.md)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-860",
+      "name": "MusicXML schema validation with libxml2",
+      "phase": "Round 6 portable C++ tooling (scripts consolidation)",
+      "predecessors": [
+        "MG-836",
+        "MG-651",
+        "MG-652"
+      ],
+      "slug": "mg-860-musicxml-schema-validation-with-libxml2",
+      "spec_path": "specs/860-mg-860-musicxml-schema-validation-with-libxml2",
+      "scope": "Replace scripts/validate_musicxml.ps1 (MSXML6 and .NET) with a small C++ validator against libxml2 (MIT), found with find_package(LibXml2) and never downloaded. When libxml2 is not installed the export.musicxml_xsd tests are skipped with a stated reason (SKIP_RETURN_CODE, reason printed), never passed. Record libxml2's license and source in docs/licenses (development dependency, not shipped). Keep the test names (export.musicxml_xsd, mcp.export_musicxml_xsd); the `_dotnet` variant is retired with a note in the parity record. Portable rule (owner, docs/lab/process/scripts-consolidation-plan.md): standard C++20 plus CMake and CTest only; no windows.h, COM, .NET, Win32 calls, `cmd` or `powershell` in the new code or its CMake; running programs, timeouts, logs and hashes go through CMake (`execute_process`, `file(SHA256)`, `string(JSON)`) and CTest (`TIMEOUT`, fixtures, `WILL_FAIL`, `PASS_REGULAR_EXPRESSION`, `SKIP_RETURN_CODE`); Qt-free, offline, no download",
+      "acceptance": "with libxml2 present, every MusicXML export that MSXML accepted is accepted and a planted invalid file is rejected with the element named; with libxml2 absent the tests report skipped with the reason; tests named here pass; `ctest --preset windows-msvc-release -R \"^(export\\.musicxml_xsd|mcp\\.export_musicxml_xsd|governance\\.r6_musicxml_xsd_skip_reason)\"` passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "R6 id: R6-285",
+        "R6 proposal speckit_prompts: docs/lab/round6/prompts.md#r6-285",
+        "R6 proposal paper_claims: [\"C20-R3\"]",
+        "R6 proposal theme: T34",
+        "R6 proposal experiments: []",
+        "R6 proposal evidence_expected: [\".autonomy/evidence/<MG>/parity.md\"]",
+        "R6 proposal files: [\"tests/cmake/musicxml_xsd_test.cmake\",\"tests/cmake/mcp_musicxml_xsd_test.cmake\",\"tools/musicxml_xsd/\",\"scripts/validate_musicxml.ps1\",\"docs/licenses/THIRD_PARTY_NOTICES.md\",\"docs/licenses/dependencies.json\"]",
+        "R6 proposal kind: build",
+        "R6 proposal cost: offline",
+        "R6 amendment cpptools: owner approval 2026-12-04 of the C++/CMake tooling consolidation (research Round 6 plan block A13, docs/lab/round6/prompts.md)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-861",
+      "name": "Independent oracles in C++, part 2: SMF reader, tempo map, visual feed and bundle",
+      "phase": "Round 6 portable C++ tooling (scripts consolidation)",
+      "predecessors": [
+        "MG-843",
+        "MG-651",
+        "MG-652"
+      ],
+      "slug": "mg-861-independent-oracles-in-c-part-2-smf-reader-tempo",
+      "spec_path": "specs/861-mg-861-independent-oracles-in-c-part-2-smf-reader-tempo",
+      "scope": "Port smf_reader_independent.py, tempo_map_oracle.py, visual_adapter.py, visual_feed_oracle.py and bundle_oracle.py to C++ oracle targets under the R6-267 independence rule (no mg_core link, include or copied code). The Python harnesses under tests/scripts/ that drive the ported checks (the 'via harness' column of docs/lab/process/cleanup-2026-12/scripts-inventory.md) are folded in: a negative case becomes a fixture file plus a `WILL_FAIL` or `PASS_REGULAR_EXPRESSION` test, a multi-step case becomes a `cmake -P` driver; no harness stays in Python. Parity before deletion: before a Python or PowerShell file is deleted, its C++ or CMake replacement is run beside it on the current tree and on every planted negative fixture of its tests, and both verdicts (exit code and the defect lines) are recorded in .autonomy/evidence/<MG>/parity.md; the old file is deleted in the same commit that switches its CTest registration; `ctest --preset windows-msvc-release -N` lists exactly the same test names before and after (the list diff is recorded). Portable rule (owner, docs/lab/process/scripts-consolidation-plan.md): standard C++20 plus CMake and CTest only; no windows.h, COM, .NET, Win32 calls, `cmd` or `powershell` in the new code or its CMake; running programs, timeouts, logs and hashes go through CMake (`execute_process`, `file(SHA256)`, `string(JSON)`) and CTest (`TIMEOUT`, fixtures, `WILL_FAIL`, `PASS_REGULAR_EXPRESSION`, `SKIP_RETURN_CODE`); Qt-free, offline, no download",
+      "acceptance": "each oracle gives identical results on every case of its tests, independence passes; tests named here pass; `ctest --preset windows-msvc-release -R \"^(governance\\.oracle_independence|governance\\.r6_oracle_smf_parity)\"` passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "R6 id: R6-286",
+        "R6 proposal speckit_prompts: docs/lab/round6/prompts.md#r6-286",
+        "R6 proposal paper_claims: [\"C20-R3\"]",
+        "R6 proposal theme: T34",
+        "R6 proposal experiments: []",
+        "R6 proposal evidence_expected: [\".autonomy/evidence/<MG>/parity.md\"]",
+        "R6 proposal files: [\"tests/oracles/\",\"tests/oracles/smf_reader_independent.py\",\"tests/oracles/tempo_map_oracle.py\",\"tests/oracles/visual_adapter.py\",\"tests/oracles/visual_feed_oracle.py\",\"tests/oracles/bundle_oracle.py\"]",
+        "R6 proposal kind: build",
+        "R6 proposal cost: offline",
+        "R6 amendment cpptools: owner approval 2026-12-04 of the C++/CMake tooling consolidation (research Round 6 plan block A13, docs/lab/round6/prompts.md)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-862",
+      "name": "Checks batch: metric validity table, role toolsets doc and DAW report comparers",
+      "phase": "Round 6 portable C++ tooling (scripts consolidation)",
+      "predecessors": [
+        "MG-836",
+        "MG-861",
+        "MG-651",
+        "MG-652"
+      ],
+      "slug": "mg-862-checks-batch-metric-validity-table-role-toolsets",
+      "spec_path": "specs/862-mg-862-checks-batch-metric-validity-table-role-toolsets",
+      "scope": "Port these checks to `mg_repo_check` subcommands (one subcommand per script, same options where the tests pass them, same defect wording where a test or a guide matches it) and switch their CTest registrations to the subcommand under the same test names: metric_validity_table.py (generator and check; generated table byte-identical), role_toolsets_doc.py (generated doc byte-identical), daw/reaper_report_compare.py and daw/ableton_report_compare.py (they compare stored DAW reports with an independent SMF reader: the C++ comparer uses the independent C++ SMF oracle (R6-286), not mg_core's reader). The Python harnesses under tests/scripts/ that drive the ported checks (the 'via harness' column of docs/lab/process/cleanup-2026-12/scripts-inventory.md) are folded in: a negative case becomes a fixture file plus a `WILL_FAIL` or `PASS_REGULAR_EXPRESSION` test, a multi-step case becomes a `cmake -P` driver; no harness stays in Python. Parity before deletion: before a Python or PowerShell file is deleted, its C++ or CMake replacement is run beside it on the current tree and on every planted negative fixture of its tests, and both verdicts (exit code and the defect lines) are recorded in .autonomy/evidence/<MG>/parity.md; the old file is deleted in the same commit that switches its CTest registration; `ctest --preset windows-msvc-release -N` lists exactly the same test names before and after (the list diff is recorded). Portable rule (owner, docs/lab/process/scripts-consolidation-plan.md): standard C++20 plus CMake and CTest only; no windows.h, COM, .NET, Win32 calls, `cmd` or `powershell` in the new code or its CMake; running programs, timeouts, logs and hashes go through CMake (`execute_process`, `file(SHA256)`, `string(JSON)`) and CTest (`TIMEOUT`, fixtures, `WILL_FAIL`, `PASS_REGULAR_EXPRESSION`, `SKIP_RETURN_CODE`); Qt-free, offline, no download",
+      "acceptance": "every listed CTest name still exists and passes on main, each negative test still fails on its planted defect, the parity record shows identical verdicts for all 4 ported scripts, `git ls-files` no longer lists them or their harnesses, and governance.r6_repo_check_batch_parity passes; tests named here pass; `ctest --preset windows-msvc-release -R \"^(governance\\.r6_metric_validity_table|core\\.role_toolsets_doc|governance\\.daw_reaper_reports|governance\\.daw_ableton_reports|governance\\.r6_repo_check_batch_parity)\"` passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "R6 id: R6-280",
+        "R6 proposal speckit_prompts: docs/lab/round6/prompts.md#r6-280",
+        "R6 proposal paper_claims: [\"C20-R3\"]",
+        "R6 proposal theme: T34",
+        "R6 proposal experiments: []",
+        "R6 proposal evidence_expected: [\".autonomy/evidence/<MG>/parity.md\"]",
+        "R6 proposal files: [\"tools/repo_check/\",\"tests/r6_metric_validity.cmake\",\"tests/mcp/CMakeLists.txt\",\"tests/governance/CMakeLists.txt\",\"scripts/metric_validity_table.py\",\"scripts/role_toolsets_doc.py\",\"scripts/daw/reaper_report_compare.py\",\"scripts/daw/ableton_report_compare.py\"]",
+        "R6 proposal kind: build",
+        "R6 proposal cost: offline",
+        "R6 amendment cpptools: owner approval 2026-12-04 of the C++/CMake tooling consolidation (research Round 6 plan block A13, docs/lab/round6/prompts.md)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-863",
+      "name": "Independent oracles in C++, part 3: statistics, ranking and small oracles",
+      "phase": "Round 6 portable C++ tooling (scripts consolidation)",
+      "predecessors": [
+        "MG-843",
+        "MG-651",
+        "MG-652"
+      ],
+      "slug": "mg-863-independent-oracles-in-c-part-3-statistics-ranki",
+      "spec_path": "specs/863-mg-863-independent-oracles-in-c-part-3-statistics-ranki",
+      "scope": "Port the remaining nine oracles (calibration, ranking, study statistics, validity statistics, song fit, reference song, math, Euclid, xoshiro) to C++ oracle targets under the R6-267 independence rule. The Python harnesses under tests/scripts/ that drive the ported checks (the 'via harness' column of docs/lab/process/cleanup-2026-12/scripts-inventory.md) are folded in: a negative case becomes a fixture file plus a `WILL_FAIL` or `PASS_REGULAR_EXPRESSION` test, a multi-step case becomes a `cmake -P` driver; no harness stays in Python. Parity before deletion: before a Python or PowerShell file is deleted, its C++ or CMake replacement is run beside it on the current tree and on every planted negative fixture of its tests, and both verdicts (exit code and the defect lines) are recorded in .autonomy/evidence/<MG>/parity.md; the old file is deleted in the same commit that switches its CTest registration; `ctest --preset windows-msvc-release -N` lists exactly the same test names before and after (the list diff is recorded). Portable rule (owner, docs/lab/process/scripts-consolidation-plan.md): standard C++20 plus CMake and CTest only; no windows.h, COM, .NET, Win32 calls, `cmd` or `powershell` in the new code or its CMake; running programs, timeouts, logs and hashes go through CMake (`execute_process`, `file(SHA256)`, `string(JSON)`) and CTest (`TIMEOUT`, fixtures, `WILL_FAIL`, `PASS_REGULAR_EXPRESSION`, `SKIP_RETURN_CODE`); Qt-free, offline, no download",
+      "acceptance": "each oracle gives identical results (statistics to the stated tolerance) on every case; independence passes; tests/oracles holds no .py file; tests named here pass; `ctest --preset windows-msvc-release -R \"^(governance\\.oracle_independence|governance\\.r6_oracle_stats_parity)\"` passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "R6 id: R6-287",
+        "R6 proposal speckit_prompts: docs/lab/round6/prompts.md#r6-287",
+        "R6 proposal paper_claims: [\"C20-R3\"]",
+        "R6 proposal theme: T34",
+        "R6 proposal experiments: []",
+        "R6 proposal evidence_expected: [\".autonomy/evidence/<MG>/parity.md\"]",
+        "R6 proposal files: [\"tests/oracles/\",\"tests/oracles/calibration_oracle.py\",\"tests/oracles/ranking_oracle.py\",\"tests/oracles/study_stats_oracle.py\",\"tests/oracles/validity_stats_oracle.py\",\"tests/oracles/song_fit_oracle.py\",\"tests/oracles/reference_song_check.py\",\"tests/oracles/math_oracle.py\",\"tests/oracles/euclid_oracle.py\",\"tests/oracles/xoshiro_oracle.py\"]",
+        "R6 proposal kind: build",
+        "R6 proposal cost: offline",
+        "R6 amendment cpptools: owner approval 2026-12-04 of the C++/CMake tooling consolidation (research Round 6 plan block A13, docs/lab/round6/prompts.md)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-864",
+      "name": "Performance, timing and campaign runners as CMake scripts",
+      "phase": "Round 6 portable C++ tooling (scripts consolidation)",
+      "predecessors": [
+        "MG-852"
+      ],
+      "slug": "mg-864-performance-timing-and-campaign-runners-as-cmake",
+      "spec_path": "specs/864-mg-864-performance-timing-and-campaign-runners-as-cmake",
+      "scope": "Port run-performance-gate.ps1, build_timing.ps1 and run-campaign.ps1 to `cmake -P` scripts: programs run with execute_process TIMEOUT, wall-clock times from CMake timestamps; host CPU-load sampling and nvidia-smi probing are dropped (stated in the guides) because they need operating-system APIs. Update the two guides and the docs checks that name these scripts in the same commit. Parity before deletion: before a Python or PowerShell file is deleted, its C++ or CMake replacement is run beside it on the current tree and on every planted negative fixture of its tests, and both verdicts (exit code and the defect lines) are recorded in .autonomy/evidence/<MG>/parity.md; the old file is deleted in the same commit that switches its CTest registration; `ctest --preset windows-msvc-release -N` lists exactly the same test names before and after (the list diff is recorded). Portable rule (owner, docs/lab/process/scripts-consolidation-plan.md): standard C++20 plus CMake and CTest only; no windows.h, COM, .NET, Win32 calls, `cmd` or `powershell` in the new code or its CMake; running programs, timeouts, logs and hashes go through CMake (`execute_process`, `file(SHA256)`, `string(JSON)`) and CTest (`TIMEOUT`, fixtures, `WILL_FAIL`, `PASS_REGULAR_EXPRESSION`, `SKIP_RETURN_CODE`); Qt-free, offline, no download",
+      "acceptance": "each CMake runner produces a report the R6-276 checks accept, with the same fields minus the dropped host sampling; the guides name the new commands and their docs checks pass; tests named here pass; `ctest --preset windows-msvc-release -R \"^(governance\\.r6_perf_runner_cmake|governance\\.r6_repo_check_batch_parity)\"` passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "R6 id: R6-288",
+        "R6 proposal speckit_prompts: docs/lab/round6/prompts.md#r6-288",
+        "R6 proposal paper_claims: [\"C20-R3\"]",
+        "R6 proposal theme: T34",
+        "R6 proposal experiments: []",
+        "R6 proposal evidence_expected: [\".autonomy/evidence/<MG>/parity.md\"]",
+        "R6 proposal files: [\"cmake/perf_gate.cmake\",\"cmake/build_timing.cmake\",\"cmake/campaign.cmake\",\"scripts/run-performance-gate.ps1\",\"scripts/build_timing.ps1\",\"scripts/run-campaign.ps1\",\"docs/guides/build.md\",\"docs/guides/campaigns.md\"]",
+        "R6 proposal kind: build",
+        "R6 proposal cost: offline",
+        "R6 amendment cpptools: owner approval 2026-12-04 of the C++/CMake tooling consolidation (research Round 6 plan block A13, docs/lab/round6/prompts.md)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-865",
+      "name": "DAW import runners and owner device checks as CMake scripts",
+      "phase": "Round 6 portable C++ tooling (scripts consolidation)",
+      "predecessors": [
+        "MG-862"
+      ],
+      "slug": "mg-865-daw-import-runners-and-owner-device-checks-as-cm",
+      "spec_path": "specs/865-mg-865-daw-import-runners-and-owner-device-checks-as-cm",
+      "scope": "Owner tools, outside the build and CTest runs: (1) REAPER: the Lua script quits REAPER itself when done, and cmake/owner/reaper_import.cmake starts `reaper -nosplash -new <script>` with execute_process TIMEOUT (no window handling); (2) Ableton: the Remote Script writes a done file and cmake/owner/ableton_import.cmake stages it and waits for that file with a timeout (no process polling); the Remote Script stays Python because Live runs it; (3) gpu-console and midi-device checks become cmake -P scripts (the remote-session check reads $ENV{SESSIONNAME}; the MIDI check runs midi_roundtrip_probe.exe); owner-common.ps1 is deleted; (4) owner_scripts_check.py is rewritten as a mg_repo_check subcommand that checks the CMake owner scripts and hyperv-clean-vm.ps1 (the one PowerShell exception, owner-only). Update the two guides and their docs checks. Parity before deletion: before a Python or PowerShell file is deleted, its C++ or CMake replacement is run beside it on the current tree and on every planted negative fixture of its tests, and both verdicts (exit code and the defect lines) are recorded in .autonomy/evidence/<MG>/parity.md; the old file is deleted in the same commit that switches its CTest registration; `ctest --preset windows-msvc-release -N` lists exactly the same test names before and after (the list diff is recorded). Portable rule (owner, docs/lab/process/scripts-consolidation-plan.md): standard C++20 plus CMake and CTest only; no windows.h, COM, .NET, Win32 calls, `cmd` or `powershell` in the new code or its CMake; running programs, timeouts, logs and hashes go through CMake (`execute_process`, `file(SHA256)`, `string(JSON)`) and CTest (`TIMEOUT`, fixtures, `WILL_FAIL`, `PASS_REGULAR_EXPRESSION`, `SKIP_RETURN_CODE`); Qt-free, offline, no download",
+      "acceptance": "the owner scripts parse and their dry-run mode prints the planned steps without starting REAPER, Live or the studio; scripts/owner and scripts/daw hold no .ps1 except hyperv-clean-vm.ps1; the guides name the new commands; tests named here pass; `ctest --preset windows-msvc-release -R \"^(governance\\.owner_scripts|governance\\.owner_scripts_selftest|governance\\.r6_owner_tools_cmake)\"` passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "R6 id: R6-289",
+        "R6 proposal speckit_prompts: docs/lab/round6/prompts.md#r6-289",
+        "R6 proposal paper_claims: [\"C20-R3\"]",
+        "R6 proposal theme: T34",
+        "R6 proposal experiments: []",
+        "R6 proposal evidence_expected: [\".autonomy/evidence/<MG>/parity.md\"]",
+        "R6 proposal files: [\"cmake/owner/\",\"scripts/daw/reaper_import_check.lua\",\"scripts/daw/ableton/MidiGenesisCheck/__init__.py\",\"scripts/daw/run_reaper_import.ps1\",\"scripts/daw/run_ableton_import.ps1\",\"scripts/owner/gpu-console-check.ps1\",\"scripts/owner/midi-device-check.ps1\",\"scripts/owner/owner-common.ps1\",\"scripts/owner_scripts_check.py\",\"docs/guides/daw-compatibility.md\",\"docs/guides/owner-validation.md\"]",
+        "R6 proposal kind: build",
+        "R6 proposal cost: offline",
+        "R6 amendment cpptools: owner approval 2026-12-04 of the C++/CMake tooling consolidation (research Round 6 plan block A13, docs/lab/round6/prompts.md)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-866",
+      "name": "Round 6 Python test folders to CTest: claims docs, hardening, holdout seal, fixture manifest, style bands",
+      "phase": "Round 6 portable C++ tooling (scripts consolidation)",
+      "predecessors": [
+        "MG-836",
+        "MG-662",
+        "MG-684",
+        "MG-685",
+        "MG-696",
+        "MG-688",
+        "MG-686",
+        "MG-689",
+        "MG-690",
+        "MG-691",
+        "MG-697",
+        "MG-732",
+        "MG-694",
+        "MG-731",
+        "MG-649",
+        "MG-650",
+        "MG-658",
+        "MG-651",
+        "MG-652"
+      ],
+      "slug": "mg-866-round-6-python-test-folders-to-ctest-claims-docs",
+      "spec_path": "specs/866-mg-866-round-6-python-test-folders-to-ctest-claims-docs",
+      "scope": "Port these checks to `mg_repo_check` subcommands (one subcommand per script, same options where the tests pass them, same defect wording where a test or a guide matches it) and switch their CTest registrations to the subcommand under the same test names: the Python checks and harnesses under tests/r6/claims_docs (check_claims_docs.py: readme-status, loopback and the other modes), tests/r6/hardening, tests/r6/holdout_sealed, tests/r6/fixture_manifest, tests/r6/style_bands, tests/r6/critique/stored and tests/cli/studio/core/studio_cli_check.py. Starts only after the features that own these folders have passed (predecessors). The Python harnesses under tests/scripts/ that drive the ported checks (the 'via harness' column of docs/lab/process/cleanup-2026-12/scripts-inventory.md) are folded in: a negative case becomes a fixture file plus a `WILL_FAIL` or `PASS_REGULAR_EXPRESSION` test, a multi-step case becomes a `cmake -P` driver; no harness stays in Python. Parity before deletion: before a Python or PowerShell file is deleted, its C++ or CMake replacement is run beside it on the current tree and on every planted negative fixture of its tests, and both verdicts (exit code and the defect lines) are recorded in .autonomy/evidence/<MG>/parity.md; the old file is deleted in the same commit that switches its CTest registration; `ctest --preset windows-msvc-release -N` lists exactly the same test names before and after (the list diff is recorded). Portable rule (owner, docs/lab/process/scripts-consolidation-plan.md): standard C++20 plus CMake and CTest only; no windows.h, COM, .NET, Win32 calls, `cmd` or `powershell` in the new code or its CMake; running programs, timeouts, logs and hashes go through CMake (`execute_process`, `file(SHA256)`, `string(JSON)`) and CTest (`TIMEOUT`, fixtures, `WILL_FAIL`, `PASS_REGULAR_EXPRESSION`, `SKIP_RETURN_CODE`); Qt-free, offline, no download",
+      "acceptance": "every CTest name registered for these folders still exists and passes, each negative still fails on its planted defect, the parity record covers every ported file, and these folders hold no .py file; tests named here pass; `ctest --preset windows-msvc-release -R \"^(governance\\.r6_readme_status|governance\\.r6_repo_check_batch_parity)\"` passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "R6 id: R6-290",
+        "R6 proposal speckit_prompts: docs/lab/round6/prompts.md#r6-290",
+        "R6 proposal paper_claims: [\"C20-R3\"]",
+        "R6 proposal theme: T34",
+        "R6 proposal experiments: []",
+        "R6 proposal evidence_expected: [\".autonomy/evidence/<MG>/parity.md\"]",
+        "R6 proposal files: [\"tools/repo_check/\",\"tests/r6/claims_docs/\",\"tests/r6/hardening/\",\"tests/r6/holdout_sealed/\",\"tests/r6/fixture_manifest/\",\"tests/r6/style_bands/\",\"tests/r6/critique/stored/\",\"tests/cli/studio/core/studio_cli_check.py\"]",
+        "R6 proposal kind: build",
+        "R6 proposal cost: offline",
+        "R6 amendment cpptools: owner approval 2026-12-04 of the C++/CMake tooling consolidation (research Round 6 plan block A13, docs/lab/round6/prompts.md)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-867",
+      "name": "Retire the round 3-5 migration audits and the R1/R2 frozen-history checks",
+      "phase": "Round 6 portable C++ tooling (scripts consolidation)",
+      "predecessors": [
+        "MG-836",
+        "MG-651",
+        "MG-652"
+      ],
+      "slug": "mg-867-retire-the-round-3-5-migration-audits-and-the-r1",
+      "spec_path": "specs/867-mg-867-retire-the-round-3-5-migration-audits-and-the-r1",
+      "scope": "Plan step 7, owner decision 2026-12-04 (\"Yes, retire them\", relayed by engineering): the round 3-5 migration audits (round3/4/5_migration_check.py) and the R1/R2 frozen-history checks (benchmark_audit.py, evidence_map.py, research_backlog.py, final_reconcile.py; about 5,300 lines) are retired with their tests, not ported. (1) On the feature's base commit run each one once and record in docs/lab/engineering/rounds/round6/retired-checks.md, per CTest name: last verdict, exit code, output sha256 (output files kept under .autonomy/evidence/<MG>/retired/), the commit and the script's blob hash. (2) In one commit delete the seven scripts, their harnesses under tests/scripts/ and their CTest registrations, and remove every reference to them from the remaining checks, CMake files and scripts (the ledger tools that import final_reconcile or baseline helpers keep working; anything still needed moves into mg_ledger or mg_repo_check). (3) round6_migration_check.py is still needed by Round 6: port it to a mg_repo_check subcommand under governance.round6_migration. The Python harnesses under tests/scripts/ that drive the ported checks (the 'via harness' column of docs/lab/process/cleanup-2026-12/scripts-inventory.md) are folded in: a negative case becomes a fixture file plus a `WILL_FAIL` or `PASS_REGULAR_EXPRESSION` test, a multi-step case becomes a `cmake -P` driver; no harness stays in Python. Parity before deletion: before a Python or PowerShell file is deleted, its C++ or CMake replacement is run beside it on the current tree and on every planted negative fixture of its tests, and both verdicts (exit code and the defect lines) are recorded in .autonomy/evidence/<MG>/parity.md; the old file is deleted in the same commit that switches its CTest registration; `ctest --preset windows-msvc-release -N` lists exactly the same test names before and after (the list diff is recorded). Portable rule (owner, docs/lab/process/scripts-consolidation-plan.md): standard C++20 plus CMake and CTest only; no windows.h, COM, .NET, Win32 calls, `cmd` or `powershell` in the new code or its CMake; running programs, timeouts, logs and hashes go through CMake (`execute_process`, `file(SHA256)`, `string(JSON)`) and CTest (`TIMEOUT`, fixtures, `WILL_FAIL`, `PASS_REGULAR_EXPRESSION`, `SKIP_RETURN_CODE`); Qt-free, offline, no download",
+      "acceptance": "retired-checks.md lists every retired CTest name with its last verdict, exit code, output sha256, commit and script blob hash, and the stored outputs match those hashes; `ctest -N` differs from the base commit by exactly the retired names; `git grep` finds no reference to the seven deleted scripts or their test names outside docs/lab, specs/ and .autonomy/; governance.round6_migration keeps its name and verdict in C++; tests named here pass; `ctest --preset windows-msvc-release -R \"^(governance\\.r6_retired_checks_recorded|governance\\.round6_migration|governance\\.r6_repo_check_batch_parity)\"` passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "R6 id: R6-291",
+        "R6 proposal speckit_prompts: docs/lab/round6/prompts.md#r6-291",
+        "R6 proposal paper_claims: [\"C20-R3\"]",
+        "R6 proposal theme: T34",
+        "R6 proposal experiments: []",
+        "R6 proposal evidence_expected: [\"docs/lab/engineering/rounds/round6/retired-checks.md\",\".autonomy/evidence/<MG>/retired/\",\".autonomy/evidence/<MG>/parity.md\"]",
+        "R6 proposal files: [\"tools/repo_check/\",\"scripts/round3_migration_check.py\",\"scripts/round4_migration_check.py\",\"scripts/round5_migration_check.py\",\"scripts/benchmark_audit.py\",\"scripts/evidence_map.py\",\"scripts/research_backlog.py\",\"scripts/final_reconcile.py\",\"scripts/round6_migration_check.py\",\"tests/governance/CMakeLists.txt\",\"tests/catalog/CMakeLists.txt\",\"tests/regression/CMakeLists.txt\",\"tests/scripts/\",\"docs/lab/engineering/rounds/round6/retired-checks.md\"]",
+        "R6 proposal kind: build",
+        "R6 proposal cost: offline",
+        "R6 amendment cpptools: owner approval 2026-12-04 of the C++/CMake tooling consolidation (research Round 6 plan block A13, docs/lab/round6/prompts.md)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-868",
+      "name": "Portability guard for the tooling",
+      "phase": "Round 6 portable C++ tooling (scripts consolidation)",
+      "predecessors": [
+        "MG-836",
+        "MG-837",
+        "MG-651",
+        "MG-652"
+      ],
+      "slug": "mg-868-portability-guard-for-the-tooling",
+      "spec_path": "specs/868-mg-868-portability-guard-for-the-tooling",
+      "scope": "Add governance.r6_tooling_portable: it scans tools/, tests/oracles/, cmake/*.cmake (except cmake/owner/) and the CTest drivers for windows.h, objbase.h, comdef.h, `#import`, Win32 calls, `cmd /c`, `cmd.exe`, `powershell` and Windows-only CMake commands, and fails on any hit outside an explicit allowlist (cmake/owner/ and scripts/owner/hyperv-clean-vm.ps1, each with a reason). Self-test with planted hits. Portable rule (owner, docs/lab/process/scripts-consolidation-plan.md): standard C++20 plus CMake and CTest only; no windows.h, COM, .NET, Win32 calls, `cmd` or `powershell` in the new code or its CMake; running programs, timeouts, logs and hashes go through CMake (`execute_process`, `file(SHA256)`, `string(JSON)`) and CTest (`TIMEOUT`, fixtures, `WILL_FAIL`, `PASS_REGULAR_EXPRESSION`, `SKIP_RETURN_CODE`); Qt-free, offline, no download",
+      "acceptance": "a planted windows.h include in tools/ and a planted `powershell` call in a CTest driver each fail the guard; the current tooling passes; tests named here pass; `ctest --preset windows-msvc-release -R \"^(governance\\.r6_tooling_portable|governance\\.r6_tooling_portable_selftest)\"` passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "R6 id: R6-292",
+        "R6 proposal speckit_prompts: docs/lab/round6/prompts.md#r6-292",
+        "R6 proposal paper_claims: [\"C20-R3\"]",
+        "R6 proposal theme: T34",
+        "R6 proposal experiments: []",
+        "R6 proposal evidence_expected: [\".autonomy/evidence/<MG>/portability.md\"]",
+        "R6 proposal files: [\"tools/repo_check/\",\"tests/governance/CMakeLists.txt\"]",
+        "R6 proposal kind: build",
+        "R6 proposal cost: offline",
+        "R6 amendment cpptools: owner approval 2026-12-04 of the C++/CMake tooling consolidation (research Round 6 plan block A13, docs/lab/round6/prompts.md)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-869",
+      "name": "Close: no Python or PowerShell tooling outside the allowed places, docs switched, wrappers removed",
+      "phase": "Round 6 portable C++ tooling (scripts consolidation)",
+      "predecessors": [
+        "MG-836",
+        "MG-837",
+        "MG-838",
+        "MG-839",
+        "MG-840",
+        "MG-841",
+        "MG-842",
+        "MG-843",
+        "MG-844",
+        "MG-845",
+        "MG-846",
+        "MG-847",
+        "MG-848",
+        "MG-849",
+        "MG-850",
+        "MG-851",
+        "MG-852",
+        "MG-853",
+        "MG-854",
+        "MG-855",
+        "MG-862",
+        "MG-856",
+        "MG-857",
+        "MG-858",
+        "MG-859",
+        "MG-860",
+        "MG-861",
+        "MG-863",
+        "MG-864",
+        "MG-865",
+        "MG-866",
+        "MG-867",
+        "MG-868",
+        "MG-651",
+        "MG-652"
+      ],
+      "slug": "mg-869-close-no-python-or-powershell-tooling-outside-th",
+      "spec_path": "specs/869-mg-869-close-no-python-or-powershell-tooling-outside-th",
+      "scope": "Add governance.r6_no_python_tooling: `git ls-files '*.py' '*.ps1'` may list only the allowed places, each with its reason: docs/lab/** (research and experiments), .specify/** (vendored Spec Kit), .autonomy/evidence/** (frozen evidence measurements), scripts/r6/** and the tests/r6 folders that test it (the Round 6 experiment and paper-evidence pipeline, owner's experiments exception), scripts/daw/ableton/** (Live runs it), scripts/owner/hyperv-clean-vm.ps1 (Hyper-V). Remove the run-gates.ps1 and agent_slot.ps1 wrappers and any `runpy` stubs; write scripts/README.md (what is left and why); switch CLAUDE.md (engineering sections, command names only), CONTRIBUTING.md and the guides to `cmake --workflow --preset gate`, `cmake -P cmake/agent_slot.cmake` and mg_ledger, with their docs checks. The guard then holds the rule for every later feature. Portable rule (owner, docs/lab/process/scripts-consolidation-plan.md): standard C++20 plus CMake and CTest only; no windows.h, COM, .NET, Win32 calls, `cmd` or `powershell` in the new code or its CMake; running programs, timeouts, logs and hashes go through CMake (`execute_process`, `file(SHA256)`, `string(JSON)`) and CTest (`TIMEOUT`, fixtures, `WILL_FAIL`, `PASS_REGULAR_EXPRESSION`, `SKIP_RETURN_CODE`); Qt-free, offline, no download",
+      "acceptance": "a planted scripts/new_check.py and a planted tests/foo/bar.ps1 fail the guard; the current tree passes; CLAUDE.md, CONTRIBUTING.md and the guides name no deleted script (docs checks pass); tests named here pass; `ctest --preset windows-msvc-release -R \"^(governance\\.r6_no_python_tooling|governance\\.r6_no_python_tooling_selftest)\"` passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "R6 id: R6-293",
+        "R6 proposal speckit_prompts: docs/lab/round6/prompts.md#r6-293",
+        "R6 proposal paper_claims: [\"C20-R3\"]",
+        "R6 proposal theme: T34",
+        "R6 proposal experiments: []",
+        "R6 proposal evidence_expected: [\".autonomy/evidence/<MG>/allowlist.md\"]",
+        "R6 proposal files: [\"tools/repo_check/\",\"tests/governance/CMakeLists.txt\",\"scripts/run-gates.ps1\",\"scripts/agent_slot.ps1\",\"scripts/README.md\",\"CLAUDE.md\",\"CONTRIBUTING.md\",\"docs/guides/build.md\",\"docs/guides/regression-and-ci.md\",\"docs/guides/developer-architecture.md\"]",
+        "R6 proposal kind: build",
+        "R6 proposal cost: offline",
+        "R6 amendment cpptools: owner approval 2026-12-04 of the C++/CMake tooling consolidation (research Round 6 plan block A13, docs/lab/round6/prompts.md)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-04T17:40:29+00:00",
+  "updated_utc": "2026-12-04T18:33:29+00:00",
   "round2": {
     "baseline_revision": "f8f8ea1c1a1ba59ed87d76928c127e06fc45ece8",
     "baseline_count": 136,
@@ -73698,6 +75639,19 @@
       "base_count": 827,
       "base_records_sha256": "fed25d967cd7567c6a1d33a99df8332cabe2f894a666465f1676fc71f2e80b8d",
       "manifest": "docs/lab/engineering/rounds/round6/ledger-amend-rp178.json",
+      "plan": "docs/lab/engineering/autocreator.md",
+      "id_map": "docs/lab/engineering/rounds/round6/id-map.json"
+    },
+    {
+      "name": "cpptools",
+      "date": "2026-12-04",
+      "ids": "MG-836..MG-869",
+      "count": 34,
+      "provenance": "owner approval 2026-12-04 of the C++/CMake tooling consolidation (research Round 6 plan block A13, docs/lab/round6/prompts.md)",
+      "base_revision": "b5eea59fc87fc50fb78c9f7bab7f19e42ee7d5a9",
+      "base_count": 835,
+      "base_records_sha256": "3d608eb92703fa1cbaf7f029e641bba4e4321728bff7ba2b3e1269f12d7345e5",
+      "manifest": "docs/lab/engineering/rounds/round6/ledger-amend-cpptools.json",
       "plan": "docs/lab/engineering/autocreator.md",
       "id_map": "docs/lab/engineering/rounds/round6/id-map.json"
     }

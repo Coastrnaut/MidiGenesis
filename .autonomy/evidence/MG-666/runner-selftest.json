@@ -1,0 +1,73 @@
+{
+  "core_release": "skipped (B6, gate covers)",
+  "feature": "MG-666",
+  "full_release_ctest": {
+    "command": "ctest --preset windows-msvc-release -j 8 (QT_QPA_PLATFORM=offscreen, below normal)",
+    "exit_code": 8,
+    "log": "20261204T182224Z/full-release-ctest.log",
+    "log_sha256": "825e2f00d15a77526aa7d2b6680ff37270a9e4baa9102cb7670bb43775858fc4",
+    "rerun_alone": "3/4 passed alone (test_key_file, test_professional_mode, governance.offline_probe_selftest load-related); governance.round6_migration still fails: round6-plan.md differs from a fresh render of docs/lab/round6/ledger-proposal.json, inherited from main 3ee8d675, files not touched by this branch",
+    "summary": "1265/1269 passed under full parallel load; failed: test_key_file, test_professional_mode, governance.round6_migration, governance.offline_probe_selftest; all ten MG-666 tests passed"
+  },
+  "mutation_red_checks": "each guard sabotaged in turn (freeze check, method gate, forbidden Holm key, build field check, rules check, not_estimable wording, manifest field, Wilcoxon p): the guarding test failed every time",
+  "named_tests": {
+    "command": "ctest --preset windows-msvc-release -R \"^(governance\\.r6_runner|governance\\.r6_runner_method_gate|governance\\.r6_runner_raw_p_only|governance\\.r6_runner_wrong_build|governance\\.r6_runner_bin_root|governance\\.r6_claim_table_rules_frozen|governance\\.r6_runner_refuses_changed_hash|governance\\.r6_runner_null_report|governance\\.r6_stats_parity|core\\.r6_stats_parity_reference)\" -j 8",
+    "exit_code": 0,
+    "log": "20261204T182224Z/named-tests.log",
+    "log_sha256": "a07abcf39d77d613d7831acd5c59198c41489a8b3c504ab0f90b025b80e58b30",
+    "tests": [
+      {
+        "name": "governance.r6_runner_raw_p_only",
+        "seconds": 2.75,
+        "status": "Passed"
+      },
+      {
+        "name": "governance.r6_runner_null_report",
+        "seconds": 4.5,
+        "status": "Passed"
+      },
+      {
+        "name": "core.r6_stats_parity_reference",
+        "seconds": 0.2,
+        "status": "Passed"
+      },
+      {
+        "name": "governance.r6_runner",
+        "seconds": 5.58,
+        "status": "Passed"
+      },
+      {
+        "name": "governance.r6_runner_refuses_changed_hash",
+        "seconds": 5.93,
+        "status": "Passed"
+      },
+      {
+        "name": "governance.r6_stats_parity",
+        "seconds": 3.51,
+        "status": "Passed"
+      },
+      {
+        "name": "governance.r6_runner_method_gate",
+        "seconds": 7.07,
+        "status": "Passed"
+      },
+      {
+        "name": "governance.r6_claim_table_rules_frozen",
+        "seconds": 8.26,
+        "status": "Passed"
+      },
+      {
+        "name": "governance.r6_runner_wrong_build",
+        "seconds": 10.47,
+        "status": "Passed"
+      },
+      {
+        "name": "governance.r6_runner_bin_root",
+        "seconds": 14.87,
+        "status": "Passed"
+      }
+    ]
+  },
+  "r6_id": "R6-002",
+  "revision": "4aa050ecd9c52b4be5686c8816ac4fae22719044"
+}

@@ -11,6 +11,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
 from source_register import load_register  # noqa: E402
+import ledger as L  # noqa: E402  (round6_planned_last)
 TOOL = ROOT / "scripts" / "research_check.py"
 REGISTER = ROOT / "docs" / "lab" / "engineering" / "research"
 
@@ -141,8 +142,9 @@ class ResearchCheckTest(unittest.TestCase):
         self.assertFails("MG-200")
 
     def test_unknown_feature_key(self):
-        self.d["feature_map"]["MG-836"] = {"sources": [], "rationale": "No external source needed: x."}
-        self.assertFails("MG-836")
+        beyond = f"MG-{L.round6_planned_last() + 1:03d}"  # after the last Round 6 amendment of the id map
+        self.d["feature_map"][beyond] = {"sources": [], "rationale": "No external source needed: x."}
+        self.assertFails(beyond)
 
     def test_round3_informs_without_feature_map_entry(self):
         self.src(0)["informs"].append("MG-450")
@@ -169,9 +171,10 @@ class ResearchCheckTest(unittest.TestCase):
         r = self.run_check()
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
 
-    def test_beyond_round6_feature_in_informs_rejected(self):  # Round 6 ends at MG-835 (amendment rp178)
-        self.src(0)["informs"].append("MG-836")
-        self.assertFails("MG-836")
+    def test_beyond_round6_feature_in_informs_rejected(self):  # Round 6 ends at its last id-map amendment id
+        beyond = f"MG-{L.round6_planned_last() + 1:03d}"
+        self.src(0)["informs"].append(beyond)
+        self.assertFails(beyond)
 
     def test_round6_feature_in_informs_accepted(self):  # MG-644
         self.src(0)["informs"].append("MG-700")
