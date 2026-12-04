@@ -361,3 +361,13 @@ add_test(NAME core.smf_bank_select_order COMMAND mg_core_tests smf_export_fideli
 add_test(NAME core.smf_declared_meta COMMAND mg_core_tests smf_export_fidelity_check declared_meta)
 set_tests_properties(core.smf_modal_key_signature core.smf_bank_select_order core.smf_declared_meta
                      PROPERTIES PASS_REGULAR_EXPRESSION "smf_export_fidelity_check: [a-z_]+ OK")
+
+# MG-832 (R6-256, RP-178 F5-01/F5-03): provider cancel is per request; a late ok role answer is kept with its tokens and
+# cost. Scripted providers only (tests/r6/provider_cancel), Qt-free, every preset, no network, 0 USD.
+foreach(_r6 IN ITEMS cancel_is_per_request role_late_answer_kept)
+    mg_test_program(mg_core_tests r6_${_r6}_check r6/provider_cancel/${_r6}_check.cpp)
+    target_link_libraries(r6_${_r6}_check PRIVATE mg_core)
+    mg_apply_flags(r6_${_r6}_check)
+    add_test(NAME core.r6_${_r6} COMMAND mg_core_tests r6_${_r6}_check)
+    set_tests_properties(core.r6_${_r6} PROPERTIES PASS_REGULAR_EXPRESSION "r6_${_r6}_check: OK" TIMEOUT 120)
+endforeach()

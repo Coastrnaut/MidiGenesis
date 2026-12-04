@@ -412,9 +412,10 @@ def registered_tests(root: Path, ctest, build_dir, config, tests_file=None):
         data = json.loads(r.stdout.decode("utf-8", "replace"))
         return {t["name"] for t in data.get("tests", [])}, "ctest"
     names = set()
-    for cm in [root / "CMakeLists.txt"] + repo_files.find(root, names="CMakeLists.txt", under=("tests", "src")):
+    for cm in ([root / "CMakeLists.txt"] + repo_files.find(root, names="CMakeLists.txt", under=("tests", "src"))
+               + sorted((root / "tests" / "repo_check").rglob("*.cmake"))):  # MG-836 mg_add_repo_check batches
         txt = cm.read_text(encoding="utf-8", errors="replace")
-        names |= set(re.findall(r"add_test\(\s*NAME\s+([A-Za-z0-9_.\-]+)", txt))
+        names |= set(re.findall(r"(?:add_test|mg_add_repo_check)\(\s*NAME\s+([A-Za-z0-9_.\-]+)", txt))
         names |= set(re.findall(r"mg_add_qtest\(\s*(?:mg_\w+_tests\s+)?([A-Za-z0-9_]+)", txt))
     for d in ("tests/unit", "tests/qt"):
         names |= {p.stem for p in (root / d).glob("test_*.cpp")}

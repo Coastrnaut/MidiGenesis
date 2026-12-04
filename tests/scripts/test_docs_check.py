@@ -5,11 +5,10 @@
 
 Builds small documentation trees in temporary directories, plants one defect class per tree and requires the
 checker to report exactly that class (exit 1); a clean tree must pass (exit 0) and a missing tool must exit 2.
-Removed-model terms come from scripts/scope_check.py (never written literally here).
+Removed-model terms come from tools/repo_check/data/removed-model-terms.txt (never written literally here).
 Prints `docs check selftest: all N defects detected` on success.
 """
 import hashlib
-import importlib.util
 import json
 import shutil
 import subprocess
@@ -22,10 +21,8 @@ CHECKER = REPO / "scripts" / "docs_check.py"
 
 
 def removed_term():
-    spec = importlib.util.spec_from_file_location("mg_scope_check", REPO / "scripts" / "scope_check.py")
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    return mod.TERMS[0]
+    terms = (REPO / "tools" / "repo_check" / "data" / "removed-model-terms.txt").read_text(encoding="utf-8").split()
+    return terms[0]
 
 
 def run(exe, root, only, extra=()):
