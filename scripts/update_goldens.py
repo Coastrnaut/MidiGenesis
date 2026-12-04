@@ -13,7 +13,8 @@ Classes (default: all, in this order):
   journeys   Round 5 journey oracles: `round5_journeys_check --write-oracles`.
   pins       tests/fixtures/pins-manifest.json (pin classes; a determinism value can never change in place).
 Refusals exit 2 and write nothing: missing or empty --reason, an unknown class, a dirty tree (git status --porcelain),
-a missing binary or one older than a tracked file of its input set (stale build). --mcp-server replaces the command that
+a missing binary or one whose last build (link time or MSBuild's last-build stamp) is older than a tracked file of
+its input set (stale build). --mcp-server replaces the command that
 serves MCP (planted tests); staleness is still judged on the build directory's midigenesis_mcp. On success the JSON
 diff report (schema mg.goldens.report/1) goes to --report (default out/goldens-report.json under the root). Offline:
 no network, no provider, no credentials; the report holds paths, hashes, counts, tool names, the reason and revision.
@@ -96,7 +97,15 @@ def binary(build_dir: Path, config: str, name: str) -> Path:
 def check_fresh(root: Path, exe: Path, with_tests: bool):
     if not exe.is_file():
         raise Refused(f"binary {exe.name} not found at {exe}; build first")
+    # The last build of the target counts, not only the last link: MSBuild leaves an up-to-date binary untouched but
+    # stamps <target>.tlog/<target>.lastbuildstate on every build of the project.
     t = exe.stat().st_mtime
+    name = exe.stem
+    build_dir = exe.parent.parent
+    for stamp in list(build_dir.glob(f"{name}.dir/*/{name}.tlog/{name}.lastbuildstate")) + \
+            list(build_dir.glob(f"*/{name}.dir/*/{name}.tlog/{name}.lastbuildstate")):
+        if stamp.parent.parent.name == exe.parent.name:
+            t = max(t, stamp.stat().st_mtime)
     newer = [p for p in input_set(tracked(root), with_tests) if (root / p).is_file() and (root / p).stat().st_mtime > t]
     if newer:
         raise Refused(f"stale build: {exe.name} ({exe}) is older than {len(newer)} tracked input(s), e.g. {newer[0]}; "
