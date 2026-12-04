@@ -136,6 +136,9 @@ tests/core/CMakeLists.txt                    # registration (core area)
 - Listening addresses can only be supplied by a caller that reads the OS connection table; the R6-078 self-check and
   R6-048 runner are the intended first consumers.
 
+- Analyze (round 1) MEDIUM E2: the "no lookup" rule (FR-010) is shown by design (the check takes strings only) and by the
+  US2-4 test (`localhost` without addresses stays unknown); there is no separate network-probe test in this feature.
+
 ## Complexity Tracking
 
 No violations.
