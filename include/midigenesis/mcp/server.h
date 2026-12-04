@@ -33,6 +33,9 @@ struct ServerOptions {
     // MG-331: song workspace the host binds for registerSongWorkspaceTools (song.*); the assistant acts as an agent
     // through the shared command contract and the workspace service, never through the database.
     ws::WorkspaceService* songWorkspace = nullptr;
+    // MG-654: the target branch the person named when starting the host (midigenesis_ws_mcp --grant-merge BRANCH); only
+    // then are song.merge / song.promote registered and project.mutate granted. Empty = no merge grant.
+    std::optional<std::string> songMergeTarget;
     // MG-196 (replaces the MG-195 grantExport flag): capabilities granted to this server. Default: read only. The user adds
     // candidate.write / export.render at launch (midigenesis_mcp --grant CAP); export tools run only with export.render.
     PermissionPolicy permissions;

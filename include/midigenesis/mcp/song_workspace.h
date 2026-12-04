@@ -17,12 +17,19 @@
 // Every operation runs through the shared command contract or the workspace service as the assistant agent bound by the
 // host (ws::hostActor(Host::Mcp)): arguments never carry an actor, a path, a file name or database text (closed input
 // schemas refuse extra fields), and the service refuses agent commits to main, approvals, lock changes, stale tokens
-// and locked material. There is no MCP tool that approves, restores, merges, changes locks or writes main; the person
-// approves candidates in the studio (StudioDocument::acceptStoredCandidate). Toolservice layer: no Qt, no network.
+// and locked material. There is no MCP tool that approves, restores or changes locks; the person approves candidates in
+// the studio (StudioDocument::acceptStoredCandidate). Toolservice layer: no Qt, no network.
+// MG-654 (R6-025): registerSongMergeTools adds song.merge and song.promote (project_mutation, project.mutate). A host
+// calls it only when the person started it naming a target branch (midigenesis_ws_mcp --grant-merge BRANCH, which also
+// sets ServerOptions::songMergeTarget and grants project.mutate); a call naming another branch is refused
+// (mcp.song.merge_target). They run the studio's merge and promotion checks and commit as the person against the
+// client's base_revision (stale refused), refusing conflicts; contract:
+// specs/654-mg-654-cli-and-mcp-promote-and-merge/contracts/mcp-promote-merge.md.
 #include "midigenesis/mcp/tool_registry.h"
 
 namespace mg::mcp {
 
 void registerSongWorkspaceTools(ToolRegistry& r);
+void registerSongMergeTools(ToolRegistry& r);  // MG-654: only under the person's --grant-merge
 
 }  // namespace mg::mcp

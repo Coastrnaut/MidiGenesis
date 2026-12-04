@@ -4,6 +4,8 @@
 #include <filesystem>
 #include <iostream>
 #include <algorithm>
+#include <cmath>
+#include <variant>
 #include <map>
 #include <sstream>
 #include <string>
@@ -28,6 +30,7 @@
 #include "midigenesis/generators/pipeline.h"
 #include "midigenesis/generators/strategy_browser.h"
 #include "midigenesis/midi/smf.h"
+#include "param_parse.h"
 
 using namespace mg;
 
@@ -62,7 +65,7 @@ int usage() {
     std::cout << "midigenesis " MIDIGENESIS_VERSION " - local-first algorithmic MIDI composition (offline)\n"
                  "usage:\n"
                  "  midigenesis --version [--json]   (--json: build provenance as one JSON object)\n"
-                 "  midigenesis generate [--preset ID | --prompt TEXT] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] [--strategy ROLE=ID[,ROLE=ID]] --out FILE.mid [--project FILE.mgproj]\n"
+                 "  midigenesis generate [--preset ID | --prompt TEXT] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] [--strategy ROLE=ID[,ROLE=ID]] [--strict] --out FILE.mid [--project FILE.mgproj]\n"
                  "  midigenesis validate FILE.mid\n"
                  "  midigenesis analyze FILE.mid|FILE.mgproj [--weights GENRE] [--all]   (--all: every catalogue metric, not only the 39 baseline ones)\n"
                  "  midigenesis render FILE.mid|FILE.mgproj --out FILE.wav\n"
@@ -77,7 +80,7 @@ int usage() {
                  "  midigenesis presets   (genre profiles accepted by generate --preset; last line is the total)\n"
                  "  midigenesis aliases [--resolve TEXT]   (prompt words that select a preset; last line is the total)\n"
                  "  midigenesis strategies [--search TEXT] [--category C] [--role R] [--seed-policy P] [--include-disabled] [--pins FILE]\n"
-                 "  midigenesis preview ID [--param K=V[,K=V]] [--seed N] [--pins FILE] [--role R] [--start-bar N] [--bars N] [--out FILE.mid]\n"
+                 "  midigenesis preview ID [--param K=V[,K=V]] [--seed N] [--pins FILE] [--role R] [--start-bar N] [--bars N] [--strict] [--manifest FILE.json] [--out FILE.mid]\n"
                  "  midigenesis pipeline PIPELINE.json [--seed N] [--project FILE.mgproj] [--out FILE.mid] [--json]\n"
                  "  midigenesis mgl validate|format|compile|inspect|revision|patch|decompile|registers ...   (run: midigenesis mgl)\n"
                  "  midigenesis judge flip --set SET.json (--mock KIND[,KIND] | --verdicts FILE.jsonl) [--policy tie|escalate] [--text]   (run: midigenesis judge)\n"
@@ -99,7 +102,13 @@ Result<Composition> loadAny(const std::string& path) {
 Result<gen::ComposeRequest> requestFrom(const Args& a) {
     using R = Result<gen::ComposeRequest>;
     gen::ComposeRequest r;
-    std::uint64_t seed = a.has("seed") ? std::stoull(a.get("seed")) : 1;
+    // MG-653: cmdGenerate has already checked --seed and --tempo with the shared parser (cli/param_parse.h).
+    std::uint64_t seed = 1;
+    if (a.has("seed")) {
+        auto v = cli::parseNumber(a.get("seed"));
+        if (!v || *v < 0) return R::fail("cli.seed", "--seed needs a whole number >= 0");
+        seed = static_cast<std::uint64_t>(std::floor(*v));
+    }
     if (a.has("prompt")) {
         auto plan = ai::planWithFallback(nullptr, a.get("prompt"), 1, seed);  // CLI never contacts a model
         if (!plan) return plan.error();
@@ -113,7 +122,7 @@ Result<gen::ComposeRequest> requestFrom(const Args& a) {
             r.meterDenominator = pr.meterDenominator;
         }
     }
-    if (a.has("tempo")) r.tempo = std::stod(a.get("tempo"));
+    if (a.has("tempo")) r.tempo = *cli::parseNumber(a.get("tempo"));
     if (a.has("key")) {
         std::string k = a.get("key");
         auto colon = k.find(':');
@@ -157,6 +166,14 @@ Result<gen::ComposeRequest> requestFrom(const Args& a) {
 
 int cmdGenerate(const Args& a) {
     if (!a.has("out")) return fail(2, "--out is required");
+    // MG-653: whole-number and numeric options are parsed completely; a fractional --seed warns or (--strict) fails.
+    const bool strict = a.has("strict");
+    if (a.has("seed")) {
+        auto s = cli::wholeOption("seed", a.get("seed"), strict, nullptr);
+        if (auto* f = std::get_if<cli::ParseFailure>(&s)) return fail(f->exitCode, f->message);
+        if (std::get<long long>(s) < 0) return fail(2, "--seed needs a whole number >= 0");
+    }
+    if (a.has("tempo") && !cli::parseNumber(a.get("tempo"))) return fail(2, "--tempo needs a complete finite number, got '" + a.get("tempo") + "'");
     auto req = requestFrom(a);
     if (!req) return fail(5, req.error().message);
     gen::ComposeReport report;
@@ -329,6 +346,10 @@ int exportOne(const Composition& c, const gen::ComposeRequest* req, const std::s
     for (const auto& u : b.value().musicXmlUnsupported) std::cout << "musicxml_not_exported: " << u << "\n";
     // SMF v2 same-key overlap rewrites in full_composition.mid (research mismatch item 10): listed, never silent.
     for (const auto& r : b.value().midiRewritten) std::cout << "midi_rewritten: " << r << "\n";
+    // MG-648 (R6-027): the export report sidecar lists every difference item by item; counts per kind, sorted.
+    const auto& dr = b.value().dropReport;
+    std::cout << "export_report: " << b.value().directory << "/export_report.json items=" << dr.items.size() << "\n";
+    for (const auto& [kind, n] : dr.counts()) std::cout << "export_drop: " << kind << "=" << n << "\n";
     return 0;
 }
 
@@ -598,24 +619,59 @@ int cmdPreview(const Args& a) {
     if (a.positional.size() != 1) return usage();
     gen::PreviewRequest r;
     r.strategy = a.positional[0];
+    const bool strict = a.has("strict");
+    cli::ParamRecord record;
+    record.strict = strict;
+    std::vector<cli::ParamEntry> options;
     std::map<std::string, std::uint64_t> pins;
     if (int rc = loadPins(a, pins)) return rc;
-    if (a.has("seed")) r.seed = std::stoull(a.get("seed"));
-    else if (auto it = pins.find(r.strategy); it != pins.end()) r.seed = it->second;
+    // MG-653: whole-number options are parsed completely; fractional values warn and are recorded (--strict: exit 5).
+    auto whole = [&](const char* name, long long& out) -> int {
+        auto v = cli::wholeOption(name, a.get(name), strict, &options);
+        if (auto* f = std::get_if<cli::ParseFailure>(&v)) return fail(f->exitCode, f->message);
+        out = std::get<long long>(v);
+        return 0;
+    };
+    if (a.has("seed")) {
+        long long v = 0;
+        if (int rc = whole("seed", v)) return rc;
+        if (v < 0) return fail(2, "--seed needs a whole number >= 0");
+        r.seed = static_cast<std::uint64_t>(v);
+    } else if (auto it = pins.find(r.strategy); it != pins.end()) r.seed = it->second;
     if (a.has("role")) {
         auto role = roleFromName(a.get("role"));
         if (!role) return fail(5, "unknown role '" + a.get("role") + "'");
         r.role = role.value();
     }
-    if (a.has("start-bar")) r.startBar = std::stoi(a.get("start-bar"));
-    if (a.has("bars")) r.bars = std::stoi(a.get("bars"));
+    if (a.has("start-bar")) {
+        long long v = 0;
+        if (int rc = whole("start-bar", v)) return rc;
+        r.startBar = static_cast<int>(std::clamp(v, -1LL, 1LL << 20));
+    }
+    if (a.has("bars")) {
+        long long v = 0;
+        if (int rc = whole("bars", v)) return rc;
+        r.bars = static_cast<int>(std::clamp(v, -1LL, 1LL << 20));
+    }
+    const auto infoR = gen::GeneratorRegistry::builtin().info(r.strategy);
+    std::vector<cli::ParamEntry> params;
     if (a.has("param")) {
-        std::stringstream ss(a.get("param"));
-        std::string item;
-        while (std::getline(ss, item, ',')) {
-            auto eq = item.find('=');
-            if (eq == std::string::npos || eq == 0 || eq + 1 == item.size()) return fail(2, "--param item '" + item + "' must be NAME=VALUE");
-            r.params[item.substr(0, eq)] = std::stod(item.substr(eq + 1));
+        auto items = cli::parseParamItems(a.get("param"));
+        if (auto* f = std::get_if<cli::ParseFailure>(&items)) return fail(f->exitCode, f->message);
+        for (const auto& item : std::get<std::vector<cli::ParamItem>>(items)) {
+            const gen::ParamSpec* spec = nullptr;
+            if (infoR)
+                for (const auto& p : infoR.value().params) if (p.name == item.name) spec = &p;
+            if (!spec) {  // unknown names keep the existing refusal path (registry.unknown_param, exit 5)
+                r.params[item.name] = item.value;
+                continue;
+            }
+            auto e = cli::resolveParam(*spec, item, strict);
+            if (auto* f = std::get_if<cli::ParseFailure>(&e)) return fail(f->exitCode, f->message);
+            auto entry = std::get<cli::ParamEntry>(e);
+            if (entry.action == "as_given" && entry.effective == spec->def) entry.action = "default";
+            r.params[item.name] = entry.effective;
+            params.push_back(entry);
         }
     }
     const gen::Context fx = gen::catalogFixtureContext();
@@ -625,14 +681,44 @@ int cmdPreview(const Args& a) {
     base.chords = fx.chords;
     auto p = gen::previewStrategy(r, fx);
     if (!p) return fail(p.error().code == "pipeline.stage_failed" ? 6 : 5, "[" + p.error().code + "] " + p.error().message);
-    const auto info = gen::GeneratorRegistry::builtin().info(r.strategy).value();
+    const auto info = infoR.value();
+    // MG-653: a value other than the default whose output equals the default output is reported (never an error).
+    // A value whose effective value is the default itself (as given or after rounding) keeps its action.
+    for (auto& e : params) {
+        double def = 0.0;
+        for (const auto& s : info.params) if (s.name == e.name) def = s.def;
+        if (e.action == "default" || e.effective == def) continue;
+        gen::PreviewRequest d = r;
+        d.params.erase(e.name);
+        auto q = gen::previewStrategy(d, fx);
+        if (q && q.value().fingerprint == p.value().fingerprint) {
+            e.action = "no_effect";
+            e.code = "cli.param_no_effect";
+            cli::warn(e.code, "parameter '" + e.name + "' = " + e.requestedText + " has no effect on this output (same as default " + cli::numberText(def) + ")");
+        }
+    }
     std::cout << "preview " << r.strategy << " v" << info.version << " role=" << roleName(p.value().role) << " seed=" << r.seed << " bars=" << r.startBar << "+" << r.bars
               << " notes=" << p.value().notes.size() << " sha256=" << p.value().fingerprint << "\n";
+    record.strategy = r.strategy;
+    record.strategyVersion = info.version;
+    record.seed = r.seed;
+    record.fingerprint = p.value().fingerprint;
+    record.entries = params;
+    for (const char* name : {"seed", "start-bar", "bars"})
+        for (const auto& o : options) if (o.name == name) record.entries.push_back(o);
+    if (a.has("manifest")) {
+        const std::string text = record.toJson().dump(1) + "\n";
+        auto st = midi::writeFileAtomic(a.get("manifest"), std::vector<std::uint8_t>(text.begin(), text.end()));
+        if (!st) return fail(3, st.error().message);
+    }
     if (a.has("out")) {
         auto st = midi::writeFileAtomic(a.get("out"), midi::writeSmf(midi::compositionToSmf(gen::previewComposition(p.value(), base))));
         if (!st) return fail(3, st.error().message);
         std::cout << "wrote " << a.get("out") << "\n";
     }
+    // One line per given value, after the existing preview/wrote lines that scripts parse.
+    for (const auto& e : record.entries)
+        std::cout << e.kind << " " << e.name << " requested=" << e.requestedText << " effective=" << cli::numberText(e.effective) << " action=" << e.action << "\n";
     return 0;
 }
 
