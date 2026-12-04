@@ -9,8 +9,9 @@ instrument alone backs nothing); (c) `scripts/r6/reproduce.py` (R6-243), which r
 committed data on the evidence build and exits non-zero on any difference outside the declared timing and volatile
 fields; (d) the studio CLI shipped as a product feature with its guide (R6-244). Review 3 (F1, F5): R6-090 was split
 into R6-242 (claim table), R6-243 (reproduce.py), R6-244 (CLI ship docs) and R6-090 (pack assembly, the final id);
-every registered run, E26 included, happens on the R6-230 evidence build, and reuse matches on entry hash, source
-commit, preset, compiler version, seeds and fixtures, never on binary sha256. One unattended command runs every
+every registered run, E26 included, happens on the R6-230 evidence build, and reuse matches on the reuse key
+(r6_features.REUSE_KEY: entry hash, source commit, preset, compiler version, seeds, fixtures, driving-tree commit,
+sha256 of scripts/r6/** and runner version), never on binary sha256. One unattended command runs every
 registered experiment through the studio CLI (R6-061) and the R6-002 runner, resumes after a crash, checks itself and
 writes a hashed bundle; a drift check fails when manuscript numbers differ from results; every table has a lineage
 record; citation integrity is checked. Rework (D4): E27 became the R6-083 acceptance tests, E28 the R6-077 acceptance
@@ -35,7 +36,7 @@ Research basis (each verified through the Crossref API on 2026-12-03, or the W3C
     their own computations; automated checking finds them)
   Nosek et al. 2018, PNAS, doi:10.1073/pnas.1708274114 (preregistration separates confirmatory from exploratory)
 """
-from r6_features import F, PH, THEMES, R, FIX
+from r6_features import F, PH, THEMES, R, FIX, REUSE_KEY, HOLM_M, HOLM_ROUND
 from r6_themes import th, OFF
 from r6_experiments import X
 
@@ -69,7 +70,7 @@ EXITS = ("Exit codes use the R6-061 studio classes only (0 ok, 2 usage, 3 io, 5 
          "itself could not do its job (bad arguments, unreadable input, malformed registry), never a verdict and never "
          "a new exit code.")
 PAPER_RO = ("docs/lab/paper/ is read-only for every Round 6 feature (only the research lead edits the paper); "
-            "outputs go to docs/lab/round6/evidence-release/ and out/.")
+            "outputs go to docs/lab/engineering/rounds/round6/evidence-release/ and out/.")
 VOLATILE = ("start and end UTC, durations, host name, absolute paths, process ids and the sha256 of executables and "
             "build trees (MSVC binaries embed paths and link timestamps)")
 
@@ -115,8 +116,8 @@ F(76, "Unattended evidence pipeline orchestrator", "M", [R + "002", R + "004", R
   "dependencies between experiments) in a deterministic topological order through the R6-002 runner, which calls only "
   "the studio CLI (R6-061) with JSON in and out. Offline-cost entries run; entries whose cost class needs a new owner "
   "cap or LM Studio are recorded as `not_run` with the reason, never attempted. Results are not computed twice: an "
-  "entry whose committed docs/lab/round6/results/E-NN/ result (written when its experiment feature ran) has a manifest "
-  "matching the current frozen entry sha256, R6-230 evidence build (source commit, preset and compiler version; never the binary sha256), fixture manifest sha256 and seed list is consumed "
+  "entry whose committed docs/lab/engineering/rounds/round6/results/E-NN/ result (written when its experiment feature ran) has a manifest "
+  "matching the reuse key (" + REUSE_KEY + ") is consumed "
   "as is (recorded as `reused` with the matched hashes); only an entry with a missing or mismatching manifest is "
   "re-run; `--rerun-all` forces every entry (E26 uses it). " + EXITS + " Outcomes (all exit 0, in `outcome`): `complete`, "
   "`run_failed` (others still run unless they depend on it), `entry_hash_mismatch`, `selfcheck_failed`. "
@@ -296,19 +297,19 @@ F(81, "Per-table lineage records (PROV)", "N", [R + "079"], "T17", "build", "off
     "PROV library dependency."),
    ("Granularity?", "Per table and per inline number marker; figures (if any) like tables."),
    ("Where is lineage stored?", "In the bundle content part (no volatile fields) and copied to "
-    "docs/lab/round6/evidence-release/lineage/ by the release.")],
+    "docs/lab/engineering/rounds/round6/evidence-release/lineage/ by the release.")],
   "Script-only. " + PYONLY + " " + PAPER_RO)
 
 F(82, "Paper v2 evidence pack: Results v2 tables", "N", [R + "058", R + "079", R + "242"], "T17",
   "build", "offline", ["C20-R3", "C13-R4", "C20-R4"], [],
-  ["scripts/r6/paper/render_tables.py", "docs/lab/round6/evidence-release/table-specs/", "tests/r6/paper/tables/"],
+  ["scripts/r6/paper/render_tables.py", "docs/lab/engineering/rounds/round6/evidence-release/table-specs/", "tests/r6/paper/tables/"],
   "Part (a) of the Paper v2 evidence pack (lead decision D1). Results v2: table specs (JSON, one per paper table: "
   "the recorded-LLM study of block a10, the paper-concession reruns, the mechanism results) name the result files and "
   "fields, column headings, precision and rounding (round half to even with `decimal`), interval style `[lo, hi]` "
   "(only where the entry samples; censuses and checks print counts), n, MDE, weight, family, the raw p and the "
   "Holm-adjusted p from the R6-242 family table, and the outcome word; `render_tables.py` reads only result files from "
   "the bundle, the R6-058 registry and the R6-242 family table and writes Markdown fragments to "
-  "docs/lab/round6/evidence-release/tables/<table-id>.md framed by `<!-- r6:table <id> sha256=<content> "
+  "docs/lab/engineering/rounds/round6/evidence-release/tables/<table-id>.md framed by `<!-- r6:table <id> sha256=<content> "
   "lineage=<id> -->` markers, plus inline-number fragments `<!-- r6:num E-NN/<field> -->value`; every registered entry "
   "appears in the summary table, including null, contrary, not_estimable and not_run rows, and reanalysis entries are "
   "labelled as re-analysis of units X8 already examined. The claim table is R6-242",
@@ -316,7 +317,7 @@ F(82, "Paper v2 evidence pack: Results v2 tables", "N", [R + "058", R + "079", R
   "Rendering twice gives identical bytes; every number in a fragment equals the result-file value under the spec's "
   "rounding (checked by re-parsing); null, contrary, not_estimable and not_run results appear with the same columns as "
   "supporting ones; reanalysis rows carry their label; no file under docs/lab/paper/ is written; tests named here pass",
-  ["tests/r6/paper/tables/golden/", "docs/lab/round6/evidence-release/tables/"],
+  ["tests/r6/paper/tables/golden/", "docs/lab/engineering/rounds/round6/evidence-release/tables/"],
   "Behaviour: the paper's Round 6 numbers are generated from results, never typed by hand. Basis: " + GTL + "; " +
   KNU + "; " + SAN + ".",
   "Any rendered number differs from its result value, or an entry is missing from the summary table.",
@@ -333,7 +334,7 @@ F(82, "Paper v2 evidence pack: Results v2 tables", "N", [R + "058", R + "079", R
 F(83, "Manuscript drift check", "N", [R + "082"], "T17", "build", "offline", ["C20-R3"], [],
   ["scripts/r6/paper/drift_check.py", "tests/r6/paper/drift/"],
   "`python -I scripts/r6/paper/drift_check.py --manuscript docs/lab/paper/manuscript.md --tables "
-  "docs/lab/round6/evidence-release/tables/` compares every `r6:table` and `r6:num` region in the manuscript with the "
+  "docs/lab/engineering/rounds/round6/evidence-release/tables/` compares every `r6:table` and `r6:num` region in the manuscript with the "
   "freshly rendered fragment (byte compare after LF normalisation) and, inside sections marked `<!-- "
   "r6:results-section -->`, flags any numeral that is not inside a marker as hand-typed. Outcomes `clean` and "
   "`drift` (both exit 0; each drift with line, marker id, manuscript value and rendered value); usage error (exit 2) "
@@ -395,12 +396,12 @@ F(86, "Citation integrity check in the release", "N", [R + "001"], "T17", "build
 
 # ---------------------------------------------------------------- experiments
 F(87, "E26 end-to-end autonomous rerun reproducibility", "M", [R + "002", R + "080", R + "078", R + "081"], "T16", "experiment",
-  "offline", ["C20-R1", "C20-R4"], ["E26"], ["tests/r6/e26/", "docs/lab/round6/results/E-26/"],
+  "offline", ["C20-R1", "C20-R4"], ["E26"], ["tests/r6/e26/", "docs/lab/engineering/rounds/round6/results/E-26/"],
   "Run E26 (weight check) after every other registered entry has a result: two complete unattended pipeline runs "
   "(main checkout and clean-room worktree, both at the R6-230 evidence build's source commit and preset) plus a "
   "same-build repeat, and a census of every bundle content file",
   ["research.r6_e26"], "Registered analysis ran; result recorded with manifest",
-  ["docs/lab/round6/results/E-26/result.md", "docs/lab/round6/results/E-26/census.json"],
+  ["docs/lab/engineering/rounds/round6/results/E-26/result.md", "docs/lab/engineering/rounds/round6/results/E-26/census.json"],
   "See E26. Basis: " + LZ + "; " + PEN + ".", "See E26 null rule.",
   "All registered offline entries over " + FIX + ".",
   [("Which entries run?", "Every registered entry with cost class offline (recorded data and offline engines); others "
@@ -449,44 +450,45 @@ X(26, "End-to-end autonomous rerun reproducibility",
   support_rule="content_root_hash(A) == content_root_hash(B) == content_root_hash(A repeat) and positive_control_detected")
 
 # ---------------------------------------------------------------- release (review 3 F5: split into R6-242, R6-243, R6-244 and R6-090)
-REUSE = ("reuse matches on the frozen entry sha256, the R6-230 evidence build (source commit, preset and compiler "
-         "version), the seed list and the fixture manifest sha256, never on binary sha256 (MSVC binaries embed paths "
-         "and link timestamps)")
+REUSE = "reuse matches on the reuse key: " + REUSE_KEY
 TIMING = ("start_utc, end_utc, wall_ms, duration_s, per-stage durations and the E46 timing values")
 
 F(242, "Paper v2 claim table with Holm computed once per family", "N", [R + "002", R + "058", R + "079"], "T17",
   "build", "offline", ["C20-R3", "C13-R4"], [],
   ["scripts/r6/paper/claim_table.py", "scripts/r6/paper/family_holm.py", "tests/r6/paper/claims/"],
   "Part (b) of the Paper v2 evidence pack. `family_holm.py` reads every committed result file and, for each claim "
-  "reason that is the family of at least one entry, applies Holm once over the final raw p values of all primaries of "
-  "that family (an entry that did not run is listed as not_run and is not given p = 1 or any value; the family is "
-  "adjusted over the primaries that ran and the missing members are named), writing family-table.json; individual "
+  "reason that is the family of at least one entry, applies Holm once over the raw p values of the "
+  "preregistered members of that family (" + HOLM_M + "; m is never reduced to the members that ran), and applies "
+  "the round-level rule (" + HOLM_ROUND + "), writing family-table.json; individual "
   "result files are never rewritten. `claim_table.py` then writes claim-table.md and .json: for every reason "
   "C01-R1..C20-R4 of docs/lab/round6/inventory.md, the before status (the inventory row as frozen at the round start), "
   "the entries that target it with weight, family, moves, raw p, Holm-adjusted p, support_rule and outcome, and the "
-  "after status by the rules R6-002 froze in docs/lab/round6/claim-table-rules.md before any registered run (newly "
+  "after status by the rules R6-002 froze in docs/lab/engineering/rounds/round6/claim-table-rules.md before any registered run (newly "
   "backed only through a contrast entry whose family is the reason and whose support_rule holds on the adjusted p, with "
   "no contrary contrast; any contrary gives `measured: contrary`; census, check, by_construction and reanalysis "
   "entries are listed as checks or descriptions and never change a status; a shipped instrument never does). The "
-  "round-level count of newly backed reasons is printed against the frozen threshold. Nothing is proposed into or "
+  "round-level count of newly backed reasons, decided with Holm across all registered primaries, is printed against "
+  "the frozen threshold. Nothing is proposed into or "
   "applied to the paper",
   ["governance.r6_family_holm_once", "governance.r6_claim_table_rules", "governance.r6_claim_table_no_instrument_backing",
    "governance.r6_claim_table_weights"],
-  "On synthetic results: Holm over a three-member family equals the reference implementation; a not-run member is "
-  "named and given no p; a contrast support with its rule holding yields `newly backed`, a contrary in the same family "
+  "On synthetic results: Holm over a three-member family equals the reference implementation; a not_run or "
+  "not_estimable member is named and counted with p = 1 (m stays the preregistered member count); the round-level "
+  "count uses Holm across all registered primaries; a contrast support with its rule holding yields `newly backed`, a contrary in the same family "
   "yields `measured: contrary`, a reanalysis or check support yields no status change, a build feature with passing "
   "tests and no entry yields `untested`; the rules file hash equals the one R6-002 froze; every inventory reason "
   "appears once; tests named here pass",
-  ["docs/lab/round6/evidence-release/family-table.json", "docs/lab/round6/evidence-release/claim-table.md"],
+  ["docs/lab/engineering/rounds/round6/evidence-release/family-table.json", "docs/lab/engineering/rounds/round6/evidence-release/claim-table.md"],
   "Behaviour: claim statuses follow from results by rules frozen before the data, and each family is adjusted once. "
   "Basis: " + NOS + " (outcome handling fixed before data); " + GTL + ".",
   "A reason is marked newly backed without a contrast entry of that family whose rule holds, Holm is applied per entry "
-  "or more than once, or the rules differ from the frozen file.",
+  "or more than once, m differs from the preregistered member count, or the rules differ from the frozen file.",
   "Synthetic result sets in tests/r6/paper/claims/fixtures/; docs/lab/round6/inventory.md and claim-table-rules.md "
   "(read-only).",
   [("Why once?", "Recomputing a family as entries finish could flip an outcome already recorded; adjusting once over "
     "the final primaries keeps every recorded raw result fixed."),
-   ("Unrun members?", "Named in the family table and the claim table; never imputed as p = 1.")],
+   ("Unrun members?", "Named in the family table and the claim table and counted with p = 1, so m is the "
+    "preregistered member count and a missing member can never make the adjustment milder.")],
   "Script-only rule engine (json, decimal). " + PYONLY + " " + PAPER_RO)
 
 F(243, "reproduce.py: rebuild every reported number on the evidence build", "M", [R + "079", R + "230", R + "242"],
@@ -521,15 +523,15 @@ F(243, "reproduce.py: rebuild every reported number on the evidence build", "M",
 
 F(244, "Studio CLI shipped as a product feature: pack documentation", "M", [R + "002", R + "061", R + "072"], "T16", "build",
   "offline", ["C20-R4", "C20-R2"], [],
-  ["docs/lab/round6/evidence-release/cli.md", "scripts/r6/paper/cli_reference.py", "tests/r6/cli_docs/"],
+  ["docs/lab/engineering/rounds/round6/evidence-release/cli.md", "scripts/r6/paper/cli_reference.py", "tests/r6/cli_docs/"],
   "Part (d) of the Paper v2 evidence pack: a generated command reference of the `midigenesis_ws studio` family (read "
-  "from the R6-061 command table through `studio --help --json`) written to docs/lab/round6/evidence-release/cli.md, "
+  "from the R6-061 command table through `studio --help --json`) written to docs/lab/engineering/rounds/round6/evidence-release/cli.md, "
   "linked to the studio CLI guide (R6-072), with a check that every studio command any registered entry or feature "
   "calls is documented and every documented command exists",
   ["governance.r6_cli_reference_complete", "governance.r6_cli_reference_deterministic"],
   "The reference lists every command of the studio command table with its JSON envelope and exit classes; a planted "
   "undocumented command used by an entry fails the check; regenerating gives identical bytes; tests named here pass",
-  ["docs/lab/round6/evidence-release/cli.md"],
+  ["docs/lab/engineering/rounds/round6/evidence-release/cli.md"],
   "Behaviour: the studio CLI that produced the evidence ships with a complete, generated reference.",
   "A command used by an entry is missing from the reference, or the reference names a command that does not exist.",
   "The R6-061 command table output; the R6-072 guide.",
@@ -545,13 +547,13 @@ _rel_preds = [R + "076", R + "078", R + "080", R + "081", R + "082", R + "083", 
 
 F(90, "Paper v2 evidence pack assembly", "M", _rel_preds, "T16", "build",
   "offline", ["C20-R3", "C20-R4", "C20-R2"], [],
-  ["scripts/r6/pipeline/release.py", "docs/lab/round6/evidence-release/README.md",
-   "docs/lab/round6/evidence-release/release-manifest.json"],
+  ["scripts/r6/pipeline/release.py", "docs/lab/engineering/rounds/round6/evidence-release/README.md",
+   "docs/lab/engineering/rounds/round6/evidence-release/release-manifest.json"],
   "The final step of the Round 6 deliverable, the Paper v2 evidence pack (lead decision D1): `python -I "
   "scripts/r6/pipeline/release.py` runs the full pipeline (R6-076) unattended on the R6-230 evidence build, the "
   "self-check (R6-078), the bundle (R6-079), lineage (R6-081), the Results v2 tables (R6-082), the family table and "
-  "claim table (R6-242), reproduce.py (R6-243), the CLI reference (R6-244), the drift check against the current "
-  "manuscript (R6-083) and the citation check (R6-086), and writes docs/lab/round6/evidence-release/: "
+  "claim table (R6-242: per family Holm over the preregistered members, " + HOLM_M + "; " + HOLM_ROUND + "), reproduce.py (R6-243), the CLI reference (R6-244), the drift check against the current "
+  "manuscript (R6-083) and the citation check (R6-086), and writes docs/lab/engineering/rounds/round6/evidence-release/: "
   "release-manifest.json (evidence source commit, preset and compiler version, content root hash, environment root, "
   "entry list with weight, family, raw p, Holm-adjusted p, outcome or not_run reason and whether the result was reused "
   "or re-run, E26 outcome, reproduce outcome, self-check and drift summaries), tables/, claim-table.md, lineage/, "
@@ -562,11 +564,12 @@ F(90, "Paper v2 evidence pack assembly", "M", _rel_preds, "T16", "build",
   ["governance.r6_release_complete", "governance.r6_release_verify", "governance.r6_release_reuse"],
   "The release manifest lists every registered entry with weight, family, raw and adjusted p and a result or a "
   "`not_run` reason; the content root hash verifies against the bundle; the self-check passes; a planted result whose "
-  "manifest matches on commit, preset, compiler version, seeds and fixtures but differs in binary sha256 is reused, and "
-  "one whose source commit differs is re-run; README.md links the claim table, reproduce.py and the CLI reference; "
+  "manifest matches on the reuse key but differs in binary sha256 is reused, and one whose source commit, driving-tree "
+  "commit, scripts/r6/** sha256 or runner version differs is re-run; the round-level count uses Holm across all "
+  "registered primaries and a not_run member enters its family with p = 1; README.md links the claim table, reproduce.py and the CLI reference; "
   "docs/lab/paper/ is unchanged; drift and claim statuses are reported findings for the research lead, never a "
   "release failure; tests named here pass",
-  ["docs/lab/round6/evidence-release/release-manifest.json", ".autonomy/evidence/<MG>/release-selfcheck.json"],
+  ["docs/lab/engineering/rounds/round6/evidence-release/release-manifest.json", ".autonomy/evidence/<MG>/release-selfcheck.json"],
   "Behaviour: one command assembles the Paper v2 evidence pack (generated Results v2 tables, the claim before/after "
   "table, a reproduce command and the shipped studio CLI reference), without a human step. Basis: " + PEN + "; " +
   SAN + "; " + STO + ".",

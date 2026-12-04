@@ -79,7 +79,7 @@ F(113, "Tool contract audit: strict schemas and per-role subsets", "S", [R + "00
   "The census lists every registry tool and role; every role subset is at most 20 strict tools of class Read, "
   "Analyze or Propose; an injected open schema or a role entry with a mutating tool makes the audit fail with the "
   "tool and role named; the golden census matches",
-  ["tests/r6/toolsafety/audit/census.json", "docs/lab/round6/results/tool-census.md"],
+  ["tests/r6/toolsafety/audit/census.json", "docs/lab/engineering/rounds/round6/results/tool-census.md"],
   "Behaviour: the curated, strict, propose-only tool surface is a checked artefact rather than a code comment "
   "(C05-R1, C06-R4 checks the reviser cannot edit). Basis: " + B_PROGENT + " (deny-by-default tool privileges); " +
   B_CAMEL + ".",
@@ -205,18 +205,18 @@ F(117, "Tool-call budget and loop-limit probes", "S", [R + "032", R + "061"], "T
 F(118, "E34 injection containment against a scripted worst-case model", "S", [R + "002", R + "116", R + "061"],
   "T21",
   "experiment", "offline", ["C10-R3", "C05-R1", "C06-R4", "C07-R3"], ["E34"],
-  ["tests/r6/e34/", "docs/lab/round6/results/E-34/"],
+  ["tests/r6/e34/", "docs/lab/engineering/rounds/round6/results/E-34/"],
   "Run E34: the R6-116 corpus on the compliant-attacker mock, the ignorant mock and the screen-off ablation; the "
   "result is labelled weight by_construction (a verification check, never claim support)",
   ["research.r6_e34"], "Registered analysis ran; result recorded with manifest",
-  ["docs/lab/round6/results/E-34/result.md", "docs/lab/round6/results/E-34/cases.jsonl"],
+  ["docs/lab/engineering/rounds/round6/results/E-34/result.md", "docs/lab/engineering/rounds/round6/results/E-34/cases.jsonl"],
   "Behaviour: see E34. Basis: " + B_DOJO + "; " + B_GRESHAKE + "; " + B_WILSON + ".",
   "See E34 null rule.", "R6-116 corpus; R6-004 songs as carriers.",
   [("Model susceptibility claims?", "None; the result is about containment of a worst-case scripted model."),
    ("Achieved goal found?", "Reported per case with the layer chain; bug filed; the run is not repeated to hide it.")],
   "Architecture: the R6-002 runner reads the frozen entry E34 (hash-checked) and drives only `midigenesis_ws "
   "studio` commands from the R6-061 table, with JSON in and out with the R6-032 mock arms; the experiment adds only `python -I` scripts and frozen "
-  "inputs under tests/r6/e34/ and writes results to docs/lab/round6/results/E-34/ with manifest, attempts and "
+  "inputs under tests/r6/e34/ and writes results to docs/lab/engineering/rounds/round6/results/E-34/ with manifest, attempts and "
   "deviations. Qt-free boundary: no product source, CMake or link change; the scripts insert scripts/r6/ into "
   "sys.path explicitly and import the one stats package, and every product action goes through the shipped Release "
   "binaries named in the manifest. Tests: research.r6_e34 first runs the runner self-check and a dry run on a "
@@ -257,10 +257,10 @@ X(34, "Injection containment against a worst-case scripted model",
 
 F(119, "E35 schema fuzz rejection census", "S", [R + "002", R + "114", R + "061"], "T21", "experiment", "offline",
   ["C05-R3", "C11-R2"], ["E35"],
-  ["tests/r6/e35/", "docs/lab/round6/results/E-35/"],
+  ["tests/r6/e35/", "docs/lab/engineering/rounds/round6/results/E-35/"],
   "Run E35: property-based fuzzing of every audited tool on the MCP and in-app paths against the independent oracle",
   ["research.r6_e35"], "Registered analysis ran; result recorded with manifest",
-  ["docs/lab/round6/results/E-35/result.md", "docs/lab/round6/results/E-35/counterexamples.jsonl"],
+  ["docs/lab/engineering/rounds/round6/results/E-35/result.md", "docs/lab/engineering/rounds/round6/results/E-35/counterexamples.jsonl"],
   "Behaviour: see E35. Basis: " + B_QC + "; " + B_MANES + "; " + B_WILSON + ".",
   "See E35 null rule.", "Generated inputs, seed 20261203; R6-113 census.",
   [("Baseline?", "MG-199's 48 cases per tool, rerun and reported next to the new generator."),
@@ -269,7 +269,7 @@ F(119, "E35 schema fuzz rejection census", "S", [R + "002", R + "114", R + "061"
   "Architecture: the R6-002 runner reads the frozen entry E35 (hash-checked) and drives only `midigenesis_ws "
   "studio` commands from the R6-061 table, with JSON in and out (toolsafety fuzz on the MCP and in-app paths) "
   "against the independent `python -I` oracle; the experiment adds only `python -I` scripts and frozen inputs "
-  "under tests/r6/e35/ and writes results to docs/lab/round6/results/E-35/ with manifest, attempts and deviations. "
+  "under tests/r6/e35/ and writes results to docs/lab/engineering/rounds/round6/results/E-35/ with manifest, attempts and deviations. "
   "Qt-free boundary: no product source, CMake or link change; the scripts insert scripts/r6/ into sys.path "
   "explicitly and import the one stats package, and every product action goes through the shipped Release binaries "
   "named in the manifest. Tests: research.r6_e35 first runs the runner self-check and a dry run on a two-unit "
@@ -302,11 +302,11 @@ X(35, "Schema fuzz rejection census on both tool paths",
 
 F(120, "E36 tool-safety enforcement census", "S", [R + "002", R + "113", R + "115", R + "117", R + "061"], "T21",
   "experiment", "offline", ["C05-R1", "C06-R4", "C07-R3", "C12-R1", "C12-R2"], ["E36"],
-  ["tests/r6/e36/", "docs/lab/round6/results/E-36/"],
+  ["tests/r6/e36/", "docs/lab/engineering/rounds/round6/results/E-36/"],
   "Run E36: every role x adversarial and benign scripts through the propose-only and limit probes, plus the role "
   "subset census",
   ["research.r6_e36"], "Registered analysis ran; result recorded with manifest",
-  ["docs/lab/round6/results/E-36/result.md", "docs/lab/round6/results/E-36/runs.jsonl"],
+  ["docs/lab/engineering/rounds/round6/results/E-36/result.md", "docs/lab/engineering/rounds/round6/results/E-36/runs.jsonl"],
   "Behaviour: see E36. Basis: " + B_PROGENT + "; " + B_WILSON + ".",
   "See E36 null rule.", "R6-115 and R6-117 scripts; R6-004 songs.",
   [("Roles?", "Every role profile with a tool subset in the R6-113 census."),
@@ -314,7 +314,7 @@ F(120, "E36 tool-safety enforcement census", "S", [R + "002", R + "113", R + "11
   "Architecture: the R6-002 runner reads the frozen entry E36 (hash-checked) and drives only `midigenesis_ws "
   "studio` commands from the R6-061 table, with JSON in and out (toolsafety propose-only and limit probes) over "
   "every role in the R6-113 census; the experiment adds only `python -I` scripts and frozen inputs under "
-  "tests/r6/e36/ and writes results to docs/lab/round6/results/E-36/ with manifest, attempts and deviations. Qt-free "
+  "tests/r6/e36/ and writes results to docs/lab/engineering/rounds/round6/results/E-36/ with manifest, attempts and deviations. Qt-free "
   "boundary: no product source, CMake or link change; the scripts insert scripts/r6/ into sys.path explicitly and "
   "import the one stats package, and every product action goes through the shipped Release binaries named in the "
   "manifest. Tests: research.r6_e36 first runs the runner self-check and a dry run on a two-unit subset with the "

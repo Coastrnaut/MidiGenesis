@@ -99,11 +99,13 @@ STATS_CONVENTIONS = [
 ]
 
 E = []
+# Build configuration per arm (review 4): named configurations of the R6-230 evidence build (r6_features.CONFIGS).
+DEFAULT_CONFIGS = "every arm: release"
 
 
 def X(i, title, rq, targets, features, design, units, primary, secondary, analysis, stopping, cost, falsifier,
       support, null, contrary, excl=EXCL, seeds=SEEDS, weight=None, family=None, methods=None, fallback=None,
-      moves=None, support_rule=None):
+      moves=None, support_rule=None, configs=None):
     """`support` is the 'back to the paper if supported' text; `support_rule` is the one-line predicate on the primary
     (review 3 F4). `family` is one claim reason Cxx-Rn and must be in `moves`; entries without an inferential p have
     family None and empty moves."""
@@ -111,13 +113,14 @@ def X(i, title, rq, targets, features, design, units, primary, secondary, analys
                   primary=primary, secondary=secondary, analysis=analysis, stopping=stopping, exclusions=excl,
                   seeds=seeds, cost=cost, falsifier=falsifier, support=support, null=null, contrary=contrary,
                   weight=weight, family=family, methods=list(methods or []), fallback=fallback,
-                  moves=list(moves or []), support_rule=support_rule))
+                  moves=list(moves or []), support_rule=support_rule,
+                  configs=configs or DEFAULT_CONFIGS))
 
 
 X(1, "X1b local determinism census and /fp ablation",
   "Is offline realisation byte-identical across repeated runs and across two build configurations of the installed MSVC toolchain on this machine, and does the /fp mode matter?",
   ["C20-R1", "C03-R4", "C20-R3"], ["R6-022"],
-  "Arms (all local, same machine, same installed toolchain): (1) the Release build of the R6-230 evidence build; (2) the Qt-free core-only Release build tree (second build configuration; the studio commands run through `midigenesis_studio_core`, the Qt-free studio host executable of R6-061 that links only mg_studio_cli and mg_core and is built in the windows-msvc-core presets, because the core tree has no midigenesis_ws); (3) a /fp:fast probe build (ablation). Baseline: arm 1 run twice (same-build repeat). A second toolchain or machine arm (CI runner or VS 2022 Build Tools side by side) is an optional extension (not part of pass; needs network, CI minutes or an install, so a separate owner decision).",
+  "Arms (all local, same machine, same installed toolchain): (1) the Release build of the R6-230 evidence build; (2) the Qt-free core-only Release build tree (second build configuration; the studio commands run through `midigenesis_studio_core`, the Qt-free studio host executable of R6-061 that links only mg_studio_cli and mg_core and is built in the windows-msvc-core presets, because the core tree has no midigenesis_ws); (3) the fp-fast-probe configuration of the R6-230 evidence build (/fp:fast ablation; built once by R6-230, never in a slot). Baseline: arm 1 run twice (same-build repeat). A second toolchain or machine arm (CI runner or VS 2022 Build Tools side by side) is an optional extension (not part of pass; needs network, CI minutes or an install, so a separate owner decision).",
   "All engine fixtures plus 24 R6-004 MGL songs x 3 seeds (census). " + CHECK,
   "SMF sha256 identity rate arm 1 vs arm 2 (two build configurations, same toolchain).",
   "Identity rate arm 1 repeat; identity rate arm 1 vs /fp:fast; metric-value identity (all registry metrics) arm 1 vs 2; per-engine mismatch list."
@@ -129,19 +132,20 @@ X(1, "X1b local determinism census and /fp ablation",
   "Not applicable for a census; an incomplete census is reported as incomplete and C20 keeps the one-build wording.",
   "C20-R1 narrows to one build configuration; mismatching engines are named in the paper.",
   weight="check", methods=[], fallback="descriptive", moves=[],
-  support_rule="identity_rate(arm1, arm2) == 1.0 and identity_rate(arm1, arm1 repeat) == 1.0")
+  support_rule="identity_rate(arm1, arm2) == 1.0 and identity_rate(arm1, arm1 repeat) == 1.0",
+  configs="arm 1 and its repeat: release; arm 2: core-release; arm 3 (/fp:fast ablation): fp-fast-probe")
 
 X(2, "Plan ablation suite: brief-level adherence and off-target effects (agent-written and recorded LLM plans)",
-  "When one plan element (flat form, THEME reuse, REGISTER) is removed downstream of the plan author, does adherence to the attributes the prompt states fall, and does the removal change fields the element is not meant to control (off-target effects)?",
+  "When one plan element (flat form, THEME reuse, REGISTER) is removed downstream of the plan author, does the realised song's adherence to the form the brief states (section count and order) fall, and does the removal change fields the element is not meant to control, realised key included (off-target effects)?",
   ["C02-R1", "C17-R1", "C15-R4", "C15-R3", "C20-R4"], ["R6-053"],
-  "Arms: full plan (baseline) vs three ablations, one element removed each: flat single SECTION (primary), THEME stripped, REGISTER off. FOLLOW HARMONY is not ablated (it occurs in 0 of the 183 recorded plans, so its n would be 0) and no engine-dependency ablation is run (it would need an engine change, which an experiment feature may not make). The S1 plans are units X8 examined for plan-level counts; no ablation contrast was computed on them before. Plus a looped-control arm (one section repeated) for the loop-vs-form check. Ablated files are mechanical MGL rewrites frozen as files with a sha256 manifest before the run; all runs through the studio CLI (R6-061: `studio reproduce`, `studio adherence`, `studio analyze`). Input strata (never pooled): (S1, primary) the accepted Claude-written MGL plans of MG-286 (.autonomy/evidence/MG-286/real-claude-20261201T2103Z/mgl/, claude-direct-mgl and claude-tools files, each checked against its cells.jsonl mgl_sha256 through the R6-220 corpus loader) scored against the frozen attribute sidecar of their tuning prompts (docs/lab/engineering/protocol/prompts/tuning.json, sidecar from R6-220); (S2) the accepted Qwen plans of .autonomy/evidence/MG-286/real-qwen-ctx66048-20261202T0220Z/mgl/; (S3) the 24 R6-004 songs and briefs (also LLM-written: authored by a Claude Code agent session, recorded in the R6-004 manifest). No provider call: every ablation sits after the last model turn. Manipulation check (weight by_construction, reported as a check and never as support): the element-specific field (section count for flat, motif recurrence for THEME, register collisions for REGISTER) drops under its own ablation. An element absent from a recorded plan cannot be ablated in that plan; the count per element is listed (the construct census E58 reports how often LLM plans use each element).",
-  "S1: unit = MG-286 prompt (P001..P030; mean over the accepted plans of that prompt), paired full vs ablated, n = prompts with at least one accepted Claude plan containing the element (stated per element). With n = 30 an exact Wilcoxon signed-rank test has about 0.8 power near a standardised paired effect of 0.55 at alpha 0.05 (one primary; THEME and REGISTER are secondaries); the MDE at the achieved n is reported per element. S2 and S3 as secondaries with their own n (S3: 24 songs x 5 seeds, unit = brief).",
-  "Prompt-level realised-key satisfaction in S1 (the realised key from estimateKey with KeyEvidence::NotesOnly under `studio adherence`, R6-007, against the key tonic and the mode where stated in the R6-220 sidecar), full minus flat-SECTION ablation. Only attributes the prompts state are scored (tempo, key, mode, metre; genre has no MGL field and is not estimable for plans); tempo and metre are declared by the plan and no ablation changes them, so they are reported as by_construction checks; no tuning prompt states a length or a section count, so neither is scored.",
-  "THEME and REGISTER ablations on the same realised-key measure (Holm within the entry). Off-target effects: for each ablation, the paired change in the registry metrics of the families the element does not control (harmony, register, rhythm, form), each tested for equivalence with TOST at margin 0.05 of the metric's range (an off-target change outside the margin is reported as an effect of the element); the manipulation check per element; the same primary in S2 (Qwen) and S3 (R6-004); loop-vs-form separation of repetition metrics (AUC with bootstrap CI); seam metrics."
+  "Arms: full plan (baseline) vs three ablations, one element removed each: flat single SECTION (primary), THEME stripped, REGISTER off. FOLLOW HARMONY is not ablated (it occurs in 0 of the 183 recorded plans, so its n would be 0) and no engine-dependency ablation is run (it would need an engine change, which an experiment feature may not make). The S1 plans are units X8 examined for plan-level counts; no ablation contrast was computed on them before. Plus a looped-control arm (one section repeated) for the loop-vs-form check. Ablated files are mechanical MGL rewrites frozen as files with a sha256 manifest before the run; all runs through the studio CLI (R6-061: `studio reproduce`, `studio adherence`, `studio analyze`). Input strata (never pooled): (S3, primary) the 24 R6-004 songs and briefs, whose briefs state section targets (count and order) as checkable fields (the songs are LLM-written too: authored by a Claude Code agent session, recorded in the R6-004 manifest); (S1) the accepted Claude-written MGL plans of MG-286 (.autonomy/evidence/MG-286/real-claude-20261201T2103Z/mgl/, claude-direct-mgl and claude-tools files, each checked against its cells.jsonl mgl_sha256 through the R6-220 corpus loader) scored against the frozen attribute sidecar of their tuning prompts (docs/lab/engineering/protocol/prompts/tuning.json, sidecar from R6-220); (S2) the accepted Qwen plans of .autonomy/evidence/MG-286/real-qwen-ctx66048-20261202T0220Z/mgl/. No tuning prompt states a section count or order, so the form-level primary is not estimable in S1 and S2, which carry the off-target secondaries. No provider call: every ablation sits after the last model turn. Manipulation check (weight by_construction, reported as a check and never as support): the element-specific plan field (declared section count for flat, motif recurrence for THEME, register collisions for REGISTER) drops under its own ablation. An element absent from a recorded plan cannot be ablated in that plan; the count per element is listed (the construct census E58 reports how often LLM plans use each element).",
+  "S3: unit = brief (mean over 5 seeds), n = 24 paired full vs flat. An exact one-sided Wilcoxon signed-rank test at n = 24 has about 0.8 power near a standardised paired effect of 0.55 at one-sided alpha 0.05 (one primary; THEME and REGISTER are secondaries); the MDE at the achieved n is reported. S1 (unit = MG-286 prompt, mean over the accepted plans of that prompt, n = prompts with at least one accepted Claude plan containing the element, stated per element) and S2 carry the off-target secondaries with their own n.",
+  "Brief-level form adherence in S3: share of the brief's section targets met by the realised song (section count equal to the target, and the section order equal to the brief's order, each scored by `studio adherence`, R6-007, on the realised score against the brief sidecar), full minus flat-SECTION ablation. The declared section count of the plan is the by_construction manipulation check, not the primary; the primary scores the realised song against the brief.",
+  "THEME and REGISTER ablations on the same form-level measure (Holm within the entry). Off-target equivalence: realised-key satisfaction (estimateKey with KeyEvidence::NotesOnly under `studio adherence`, R6-007, against the key tonic and the mode where stated; S1 against the R6-220 sidecar, S3 against the brief), full minus flat, tested for equivalence with TOST at margin 0.05 (a change outside the margin is reported as an off-target effect of flattening); tempo and metre are declared by the plan and are by_construction checks. Further off-target effects: for each ablation, the paired change in the registry metrics of the families the element does not control (harmony, register, rhythm, form), each tested for equivalence with TOST at margin 0.05 of the metric's range (an off-target change outside the margin is reported as an effect of the element); the manipulation check per element; the off-target secondaries in S1 (Claude) and S2 (Qwen); loop-vs-form separation of repetition metrics (AUC with bootstrap CI); seam metrics."
   " Red-team cases: RT-C15-1 a looped control (one section repeated) falls inside the shipped recurrence bands as often as the planned form (separation AUC <= 0.6, upheld); RT-C17-1 plan-shaped adherence is circular (it passes realisations whose notes were swapped across sections with plan tags kept at a rate > 0.1, upheld).",
-  "Exact Wilcoxon signed-rank (one-sided, full above flat) on paired prompt means for the primary, raw p recorded by the runner and adjusted once in R6-090 within family C02-R1; the same test for the THEME and REGISTER secondaries with Holm within the entry; Hodges-Lehmann shift with percentile bootstrap 95% CI (10,000, seed 20261203, prompts resampled); TOST for off-target equivalence; secondaries Holm within the entry; pre-named fallback if the runner refuses Wilcoxon: paired sign test.",
+  "Exact Wilcoxon signed-rank (one-sided, full above flat) on paired brief means for the primary, raw p recorded by the runner and adjusted once in R6-090 within family C02-R1; the same test for the THEME and REGISTER secondaries with Holm within the entry; Hodges-Lehmann shift with percentile bootstrap 95% CI (10,000, seed 20261203, briefs resampled); TOST for off-target equivalence; secondaries Holm within the entry; pre-named fallback if the runner refuses Wilcoxon: paired sign test.",
   "Fixed n (the stored plans and the frozen R6-004 set); no interim looks.", "offline",
-  "The flat ablation does not lower realised-key satisfaction in S1 (Holm-adjusted p >= 0.05 or CI includes 0), while the manipulation checks pass: the plan elements change their own fields but not what the prompt states.",
+  "The flat ablation does not lower brief-level form adherence in S3 (Holm-adjusted p >= 0.05 or CI includes 0), while the manipulation checks pass: the plan elements change their own declared fields but not how the realised song meets the brief.",
   "C02/C17/C15 may say which plan elements, as written by the recorded Claude version, measurably carry brief-level adherence, and name each element's off-target effects; the element-specific drop is reported as a construction check.",
   "C02-R1 says the elements change their own fields (by construction) without a distinguishable effect on brief-level adherence at the stated MDE; the paper drops any implied benefit for the brief.",
   "Removing an element raises brief-level adherence, or its off-target effects exceed the margin: reported; the element's role is questioned in the paper.",
@@ -149,7 +153,7 @@ X(2, "Plan ablation suite: brief-level adherence and off-target effects (agent-w
         "and are outside this entry (E57 scores them); no exclusion based on a metric value."),
   weight="contrast", family="C02-R1", moves=["C02-R1"],
   methods=["wilcoxon_signed_rank_exact", "hodges_lehmann", "percentile_bootstrap_ci", "tost", "mann_whitney_auc", "holm"],
-  fallback="sign_test", support_rule="holm_p < 0.05 and hl_shift(full - flat) > 0 on realised-key satisfaction")
+  fallback="sign_test", support_rule="holm_p < 0.05 and hl_shift(full - flat) > 0 on brief-level form adherence")
 
 X(3, "X3b compiled-song parameter adherence",
   "Do settable parameters (density, energy, swing, velocity, TENSION) move their measured counterparts monotonically, including fractional values?",
@@ -203,29 +207,29 @@ X(5, "Validator error rates",
   fallback="wilson_ci", support_rule="holm_p < 0.05 and false_pass_rate < 0.05")
 
 X(6, "X4b edit contracts under several principals",
-  "Do disjoint proposals from several principals commit without false refusal, and is no accepted change lost?",
+  "Do adjacent (lock-touching) proposals from several principals, which touch a locked unit's boundary but change no locked note, commit without false refusal, and is no accepted change lost?",
   ["C07-R3", "C07-R1", "C04-R4"], ["R6-031"],
   "Scripted CLI and MCP principals; disjoint, adjacent and overlapping proposals; locks on and off; semantic merge check on (R6-030). Every proposal is prepared against the current branch head; a stale-base refusal is a design property (src/workspace/service.cpp refuses every change whose base token differs from the branch head as `ws.service.stale`), documented in E60 and never counted here as a false refusal, so this entry measures the lock and scope checks (C07-R3).",
-  "300 proposal pairs per condition; lost-change census.",
-  "False-refusal rate for proposals disjoint from every lock and every concurrent change (refused by the lock or scope check although they touch no locked unit).",
-  "Lost accepted changes (census, expected 0); semantic flags per merge; stale-base refusals counted separately as the design property of E60."
+  "300 adjacent proposal pairs per condition (the primary population, drawn by a declared generator of boundary-touching edits on the R6-004 songs); 300 disjoint pairs for the check; lost-change census.",
+  "False-refusal rate for adjacent (lock-touching) proposals: refused by the lock or scope check although they change no locked note (the expected decision of every planted case is fixed in cases.json before the run).",
+  "Check (invariant 0, frozen here): false refusals of proposals disjoint from every lock and every concurrent change; lost accepted changes (census, expected 0); semantic flags per merge; stale-base refusals counted separately as the design property of E60."
   " Red-team case RT-C07-2: a part written against a since-changed harmony commits without refusal in more than half of the planted cases (semantic staleness; expected and conceded, now counted).",
-  "One-sided exact binomial test of the false-refusal rate against 0.1 (H1: below 0.1; each pair runs in a fresh workspace, so pairs are independent), raw p recorded by the runner and adjusted once in R6-090 within family C07-R3; Wilson intervals; lost changes as census; pre-named fallback: Wilson upper bound below 0.1.",
+  "One-sided exact binomial test of the adjacent false-refusal rate against 0.1 (H1: below 0.1; each pair runs in a fresh workspace, so pairs are independent), raw p recorded by the runner and adjusted once in R6-090 within family C07-R3; Wilson intervals; disjoint false refusals and lost changes as census checks; pre-named fallback: Wilson upper bound below 0.1.",
   "Fixed n.", "offline",
-  "Any lost accepted change, or false-refusal upper bound above 0.1.",
+  "Any lost accepted change or any false refusal of a disjoint proposal (the check), or an adjacent false-refusal upper bound above 0.1.",
   "C07 may report measured refusal cost.",
   "Report rates; claim unchanged.",
   "Lost change found: C07 corrected and a bug filed.",
   weight="contrast", family="C07-R3", moves=["C07-R3"], methods=["exact_binomial", "wilson_ci"],
-  fallback="wilson_ci", support_rule="holm_p < 0.05 and false_refusal_rate < 0.1")
+  fallback="wilson_ci", support_rule="holm_p < 0.05 and adjacent_false_refusal_rate < 0.1")
 
 X(7, "X5b MIDI export roundtrip",
-  "Which note, tempo and metre information survives export and re-import, measured by two comparison methods?",
+  "Which note, tempo and metre information survives export and re-import, measured by two comparison methods, and does compile-decompile-compile keep every note event of the recorded plans after the lossless decompile fix?",
   ["C08-R2", "C08-R4", "C08-R1"], ["R6-028"],
-  "Export SMF and MusicXML, re-import with MidiGenesis through the studio CLI; methods: exact event diff and onset/pitch F1. A third-party reader arm is an optional extension (not part of pass; no download in Round 6).",
-  "All engine fixtures plus R6-004 songs (census). " + CHECK,
+  "Export SMF and MusicXML, re-import with MidiGenesis through the studio CLI; methods: exact event diff and onset/pitch F1. Secondary checks (the former E66, X5 rerun): on the evidence build, which includes the lossless decompile fix R6-224, the accepted recorded plans (read through the R6-220 corpus loader with mgl_sha256 checked) and the R6-004 songs go through compile, decompile, compile (`studio reproduce`, R6-009) and through MIDI export with re-import, with the 2 plans that lost 8 notes in X8 listed first. A third-party reader arm is an optional extension (not part of pass; no download in Round 6).",
+  "All engine fixtures plus R6-004 songs (census); for the secondary checks, the R6-004 songs plus all accepted recorded plans (census). " + CHECK,
   "Fraction of notes round-tripped exactly (SMF).",
-  "Tempo and metre map identity; MusicXML note F1; drop-report agreement with R6-027."
+  "Tempo and metre map identity; MusicXML note F1; drop-report agreement with R6-027. Recorded plans (compile, decompile, compile; secondary check, invariant 0): count of items with a lost or added note event or a tempo or metre map difference, per path (decompile path, export path), onsets and pitches compared separately from durations and metre (C08-R2), the two X8 overlap plans by name."
   " Red-team cases: RT-C08-2 the exact event diff and onset/pitch F1 disagree on difference counts by more than 2x on any item (upheld); RT-C19-2 a reference or licence label is lost on some path (CLI, MCP, export) for any item (census, upheld by a single counterexample).",
   CHECK, "Census.", "offline",
   "Any unreported difference (present in the diff but absent from the drop report).",
@@ -342,7 +346,7 @@ X(17, "Seam baseline",
   "Do the boundary-aware engines improve seam measures that were frozen before the engines were built and that the engines cannot see?",
   ["C02-R3", "C17-R3"], ["R6-055"],
   "Arms: current engines (baseline) vs boundary-aware melody (R6-200) and transition (R6-201) engines; same plans and seeds; runs through the studio CLI. Measures are held out: R6-014 froze the seam metric contract before R6-200/R6-201 started, and the engines may not call the seam metrics or R6-217's cadence checker (governance check).",
-  "24 songs x 5 seeds; paired by song; same power argument as E02 for one contrast at alpha 0.05 (d about 0.6).",
+  "24 songs x 5 seeds; paired by song; same power argument as E02 for one contrast at one-sided alpha 0.05 (d about 0.55).",
   "Cadence-at-boundary rate on realised notes by R6-217's realised-notes cadence checker (notes-to-chord labeller in the R6-177 notes_only key, then theory::classifyCadence; authentic or half cadence at section ends), paired difference boundary-aware minus current.",
   "Pitch jump and density step at seams; harmonic continuity; within-section metrics unchanged (non-inferiority, margin 0.05).",
   "Exact Wilcoxon signed-rank (one-sided, boundary-aware above current) on paired song means, raw p recorded by the runner and adjusted once in R6-090 within family C17-R3; Hodges-Lehmann shift with percentile bootstrap CI; TOST non-inferiority (margin 0.05) for within-section metrics; Holm for secondaries; pre-named fallback: paired sign test. Both arms run on the R6-230 evidence build (R6-200 and R6-201 merged before the freeze; modes switched by studio flags).",

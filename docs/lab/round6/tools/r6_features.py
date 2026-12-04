@@ -50,32 +50,68 @@ def F(i, name, ph, preds, theme, kind, cost, reasons, exps, files, scope, tests,
 R = "R6-"
 FIX = "frozen R6-004 sets (24 briefs, seed family 20261203; 24 independent MGL songs; sha256 manifest)"
 
+# ---------------------------------------------------------------- shared rule text (blind review 4, 2026-12-03)
+# One source for every sentence that several features, the plan and the conventions must state word for word.
+ENG = "docs/lab/engineering/rounds/round6"  # engineering outputs: results/, evidence-build.json, id-map.json, ...
+AUTOCREATOR = "docs/lab/engineering/autocreator.md"
+EVIDENCE_ROOT = "out/r6-evidence/<commit>"
+# Named build configurations of the evidence build; every experiment entry declares one per arm.
+CONFIGS = {
+    "release": "windows-msvc-release preset (midigenesis_ws, midigenesis, midigenesis_ws_mcp)",
+    "core-release": "windows-msvc-core-release preset (Qt-free core tree; studio commands through midigenesis_studio_core)",
+    "fp-fast-probe": "windows-msvc-release preset configured with /fp:fast added to the MSVC compile flags (the E01 "
+                     "ablation tree; never used by any other arm)",
+}
+BACKING_RULE = ("A claim reason counts as newly backed only through a `contrast` entry with a claim family that lists "
+                "the reason in its moves and whose support predicate holds on the Holm-adjusted p")
+HOLM_M = ("Holm's m is the preregistered number of members: a member that ended not_run or not_estimable counts with "
+          "p = 1 and is named")
+HOLM_ROUND = ("Any round-level statement (such as at least ten reasons newly backed) uses Holm across all registered "
+              "primaries (m = the number of registered primaries with a claim family); the per-reason families stay "
+              "as they are")
+REUSE_KEY = ("entry sha256, evidence source commit, preset, compiler full version, seeds, fixture-set hash, the commit "
+             "of the driving tree, the sha256 of scripts/r6/** and the runner version (never on binary sha256: MSVC "
+             "binaries embed paths and link timestamps)")
+KEY_PARSER = ("two prompt-parser branches are explicit pre-freeze inputs: fix/r5-prompt-key-parser (commit 0770f7e8: "
+              "30/30 tuning prompts parse a key instead of 18/30, a bare tonic is major unless m or min follows, an "
+              "unstated key prints the notice 'key not stated; using <key> (default of preset X)'; the MG-286 "
+              "benchmark stays pinned to PromptKeyGrammar::Round1) is merged into main before the freeze, and "
+              "fix/r5-prompt-tempo-parser (tempo parsing with an announced default) is either merged into main or "
+              "excluded; evidence-build.json records `prompt_key_parser_fix: merged` with its merge commit and "
+              "`prompt_tempo_parser_fix: merged` or `excluded` with the commit checked, and the freeze refuses while "
+              "either branch is neither merged nor excluded")
+PTEXT_GRAMMAR = ("The parser-only P-text proxy runs under the prompt grammar of the evidence build (key-parser fix "
+                 "merged; tempo-parser fix as evidence-build.json records it), never PromptKeyGrammar::Round1, and the "
+                 "result names that grammar; pinned-build P-text counts are never reused. At the pinned build the "
+                 "P-text proxy scored 1/30 on tempo and 20/30 on key, so the proxy baseline changes after the freeze")
+NO_NEW_EXIT = "no new codes; verdicts go in result.outcome"
+
 # ---------------------------------------------------------------- A bootstrap and harness
 F(1, "Round 6 tooling bootstrap", "A", ["MG-643"], "T1", "research-only", "offline", [], [],
-  ["autocreator.md", "docs/lab/round6/", "scripts/ledger.py", "scripts/final_reconcile.py"],
-  "Archive the Round 5 plan, make the Round 6 plan active, extend the ledger with the Round 6 records (`ledger.py extend --round 6`) from docs/lab/round6/ledger-proposal.json with MG IDs assigned and proposal-only keys stripped or kept as notes, writes docs/lab/round6/id-map.json (every R6 id mapped to its MG id, one entry per feature, so result files, prompts and the paper can cite either), Spec Kit binding, evidence index, owner review, handoff and final reconciliation scope. Every Round 6 text already uses the docs/lab/round6/ paths (the plans live in docs/lab since the 2026-12-03 move), so there is no relocation step; a governance check finds no reference to the retired docs/round6/ path",
+  [AUTOCREATOR, ENG + "/", "scripts/ledger.py", "scripts/final_reconcile.py"],
+  "Lead feature (exempt from P2's ban on writes to shared state: it extends .autonomy/ledger.json, the evidence index and the owner review by design). Archive the Round 5 plan, make the Round 6 plan active in " + AUTOCREATOR + ", extend the ledger with the Round 6 records (`ledger.py extend --round 6`) from docs/lab/round6/ledger-proposal.json with MG IDs assigned and proposal-only keys stripped or kept as notes, write " + ENG + "/id-map.json (every R6 id mapped to its MG id, one entry per feature, so result files, prompts and the paper can cite either, plus the sha256 of docs/lab/round6/experiments-r6.md as the preregistration freeze reference), Spec Kit binding, evidence index, owner review, handoff and final reconciliation scope. Engineering outputs of the round (results/, evidence-build.json, id-map.json, claim-table-rules.md, evidence-release/, ledger-append.json, final-reconciliation.md) live under " + ENG + "/; the research plan, prompts and preregistration stay in docs/lab/round6/. A governance check finds no reference to the retired docs/round6/ path, no reference to the active plan other than " + AUTOCREATOR + ", and no engineering output path under docs/lab/round6/",
   ["governance.", "docs."],
-  "All prior records unchanged; the Round 6 records are pending with predecessors mapped to MG IDs; id-map.json maps every R6 id to exactly one MG id and back; every governance and docs check green",
-  ["docs/lab/round6/round6-plan.md", "docs/lab/round6/ledger-append.json", "docs/lab/round6/id-map.json", ".autonomy/evidence/<MG>/owner-review.md"],
+  "All prior records unchanged; the Round 6 records are pending with predecessors mapped to MG IDs; id-map.json maps every R6 id to exactly one MG id and back and records the sha256 of experiments-r6.md; every governance and docs check green",
+  [ENG + "/ledger-append.json", ENG + "/id-map.json", ".autonomy/evidence/<MG>/owner-review.md"],
   "Behaviour: the ledger accepts the Round 6 records without changing any historical record.",
   "Any historical record changes, or any Round 6 record fails `ledger.py validate`.",
-  "docs/lab/round6/ledger-proposal.json, docs/lab/round6/prompts.md, docs/lab/round6/experiments-r6.md",
+  "docs/lab/round6/ledger-proposal.json, docs/lab/round6/prompts.md, docs/lab/round6/experiments-r6.md, docs/lab/round6/round6-plan.md (read-only inputs)",
   [("Keep the proposal-only keys?", "Move them into `notes` as one line each; keep `speckit_prompts` as a note so agents find their prompts."),
-   ("Copy experiments-r6.md?", "Yes, to docs/lab/round6/experiments-r6.md unchanged; its sha256 is the preregistration freeze reference.")],
-  "Governance-only: Python under scripts/ with `python -I`, no C++ or CMake, so the Qt-free core is untouched; follow the Round 5 bootstrap (MG-612) pattern: `ledger.py extend` applies the proposal records once, maps R6 ids to MG ids and moves proposal-only keys into notes. Tests are the existing governance and docs checks plus a check that every historical record is byte-identical and that no Round 6 text names the retired docs/round6/ path.")
+   ("Copy experiments-r6.md?", "No: it already lives at docs/lab/round6/experiments-r6.md and is never copied onto itself; its sha256 is recorded in " + ENG + "/id-map.json as the preregistration freeze reference.")],
+  "Governance-only, run by the lead: Python under scripts/ with `python -I`, no C++ or CMake, so the Qt-free core is untouched; follow the Round 5 bootstrap (MG-612) pattern: `ledger.py extend` applies the proposal records once, maps R6 ids to MG ids and moves proposal-only keys into notes. Tests are the existing governance and docs checks plus a check that every historical record is byte-identical, that no Round 6 text names the retired docs/round6/ path, that every reference to the active plan is " + AUTOCREATOR + " and that the engineering outputs are under " + ENG + "/.")
 
 F(2, "Preregistered experiment runner", "A", [R + "001", R + "003", R + "061"], "T1", "build", "offline", ["C20-R3"], [],
-  ["scripts/r6/", "tests/r6/runner/", "docs/lab/round6/claim-table-rules.md"],
-  "One runner for every Round 6 experiment: reads the frozen entry E-NN from docs/lab/round6/experiments-r6.md, refuses to start when the entry's sha256 differs from the registered hash, writes a run manifest (entry hash, evidence source commit, preset, compiler full version and flags, engine version, seeds, fixture-set hash, start and end UTC; binary sha256 recorded as informational only), an attempt log with every exclusion and exit code, a deviation log, and a result file with the primary metric, interval, minimum detectable effect and an explicit `outcome: support|null|contrary|not_estimable|not_run`; `not_estimable` (the data the primary needs do not exist or a declared data gate was not met, for example no recorded responses for an arm; the source census of the recorded-plan corpus loader is the reason) and `not_run` (the runner refused to run the analysis, with a reason code such as `not_run: method_not_validated`, or an optional entry was not run) carry a reason and are never rendered as null or as 'not distinguished'. Before a confirmatory run (an entry whose primary is an inferential test, not a census) the runner checks every statistical method the entry names against the validated-methods list scripts/r6/stats/validated_methods.json, which the statistics-library validation feature (R6-127: unit tests against published reference values plus one cluster-bootstrap coverage simulation) writes; a method that is absent or marked failed is refused (`not_run: method_not_validated`, with the method named) and the entry's pre-named fallback method is used only as a logged deviation; censuses skip the check. The runner records each entry's `weight`, `family`, `moves`, `methods`, `fallback` and `support_rule` in the manifest and the raw p of each inferential primary only: it never computes Holm and never treats a member that has not run as p = 1 (Holm is computed once, in the evidence pack R6-090, over each family's final primaries, so no recorded outcome flips when another entry finishes). Evidence build: a registered run (not a dry or mock run) is refused as `not_run: wrong_build` unless the binaries it calls were built from the source commit and preset recorded by R6-230 with the same compiler version (matched on source commit, preset and compiler version, never on binary sha256). Claim-table rules: this feature freezes docs/lab/round6/claim-table-rules.md (sha256 recorded in the runner's frozen file before any registered run): the support threshold per entry is its `support_rule`; per reason, `newly backed` needs at least one contrast entry with that family whose rule holds on the Holm-adjusted p and no contrast entry of that family whose outcome is contrary; any contrary outcome gives `measured: contrary`; only null outcomes give `measured: null`; census, check, by_construction and reanalysis entries never change a status; the round-level threshold (at least ten reasons newly backed) is frozen in the same file; the runner refuses a registered run while the rules file is missing or its hash differs. The runner records compiler full version and flags from R6-003's `midigenesis --version --json`",
-  ["governance.r6_runner", "governance.r6_runner_method_gate", "governance.r6_runner_raw_p_only", "governance.r6_runner_wrong_build", "governance.r6_claim_table_rules_frozen", "governance.r6_runner_refuses_changed_hash", "governance.r6_runner_null_report",
+  ["scripts/r6/", "tests/r6/runner/", "docs/lab/engineering/rounds/round6/claim-table-rules.md"],
+  "One runner for every Round 6 experiment: reads the frozen entry E-NN from docs/lab/round6/experiments-r6.md, refuses to start when the entry's sha256 differs from the registered hash, writes a run manifest (entry hash, evidence source commit, preset, compiler full version and flags, engine version, seeds, fixture-set hash, start and end UTC; binary sha256 recorded as informational only), an attempt log with every exclusion and exit code, a deviation log, and a result file with the primary metric, interval, minimum detectable effect and an explicit `outcome: support|null|contrary|not_estimable|not_run`; `not_estimable` (the data the primary needs do not exist or a declared data gate was not met, for example no recorded responses for an arm; the source census of the recorded-plan corpus loader is the reason) and `not_run` (the runner refused to run the analysis, with a reason code such as `not_run: method_not_validated`, or an optional entry was not run) carry a reason and are never rendered as null or as 'not distinguished'. Before a confirmatory run (an entry whose primary is an inferential test, not a census) the runner checks every statistical method the entry names against the validated-methods list scripts/r6/stats/validated_methods.json, which the statistics-library validation feature (R6-127: unit tests against published reference values plus one cluster-bootstrap coverage simulation) writes; a method that is absent or marked failed is refused (`not_run: method_not_validated`, with the method named) and the entry's pre-named fallback method is used only as a logged deviation; censuses skip the check. The runner records each entry's `weight`, `family`, `moves`, `methods`, `fallback` and `support_rule` in the manifest and the raw p of each inferential primary only: it never computes Holm (Holm is computed once, in the evidence pack R6-090, over each family's preregistered members, so no recorded outcome flips when another entry finishes; " + HOLM_M + "). Evidence build: the runner takes `--bin-root " + EVIDENCE_ROOT + "` (the tree R6-230 built from a detached worktree at the freeze commit, with one subdirectory per named configuration: release, core-release, fp-fast-probe) and, before a registered run (not a dry or mock run), runs each binary it will call with `--version --json` and refuses the run as `not_run: wrong_build` unless source commit, preset (configuration) and compiler version equal the R6-230 record in " + ENG + "/evidence-build.json (never matched on binary sha256); each arm uses the configuration its entry declares. Claim-table rules: this feature freezes docs/lab/engineering/rounds/round6/claim-table-rules.md (sha256 recorded in the runner's frozen file before any registered run): the support threshold per entry is its `support_rule`; per reason, `newly backed` needs at least one contrast entry with that family whose rule holds on the Holm-adjusted p and no contrast entry of that family whose outcome is contrary; any contrary outcome gives `measured: contrary`; only null outcomes give `measured: null`; census, check, by_construction and reanalysis entries never change a status; the round-level threshold (at least ten reasons newly backed) is frozen in the same file with its multiplicity rule: " + HOLM_ROUND + "; " + HOLM_M + "; the runner refuses a registered run while the rules file is missing or its hash differs. The runner records compiler full version and flags from R6-003's `midigenesis --version --json`",
+  ["governance.r6_runner", "governance.r6_runner_method_gate", "governance.r6_runner_raw_p_only", "governance.r6_runner_wrong_build", "governance.r6_runner_bin_root", "governance.r6_claim_table_rules_frozen", "governance.r6_runner_refuses_changed_hash", "governance.r6_runner_null_report",
    "governance.r6_stats_parity", "core.r6_stats_parity_reference"],
-  "Runner refuses a changed entry hash; manifests carry all listed fields; a planted null fixture produces outcome=null with the MDE stated; a planted no-data fixture produces outcome=not_estimable with its reason and never the null wording;  a planted confirmatory entry naming a method absent from validated_methods.json is refused as `not_run: method_not_validated` with the method named; the result file of a planted inferential entry holds its raw p and no Holm-adjusted value; a planted registered run on binaries from another source commit is refused as `not_run: wrong_build`; a registered run without the frozen claim-table-rules.md is refused; the Python statistics equal the paired_stats.h values on the shared parity fixtures; tests named here pass",
+  "Runner refuses a changed entry hash; manifests carry all listed fields; a planted null fixture produces outcome=null with the MDE stated; a planted no-data fixture produces outcome=not_estimable with its reason and never the null wording;  a planted confirmatory entry naming a method absent from validated_methods.json is refused as `not_run: method_not_validated` with the method named; the result file of a planted inferential entry holds its raw p and no Holm-adjusted value; a planted registered run on binaries from another source commit is refused as `not_run: wrong_build`; a `--bin-root` whose binaries report another commit, preset or compiler version through `--version --json` is refused the same way; a registered run without the frozen claim-table-rules.md is refused; the Python statistics equal the paired_stats.h values on the shared parity fixtures; tests named here pass",
   ["scripts/r6/run_experiment.py", "tests/r6/runner/fixtures/", ".autonomy/evidence/<MG>/runner-selftest.json"],
   "Behaviour: every Round 6 run is reproducible from its manifest and cannot silently change its analysis after data are seen.",
   "The runner accepts a modified entry, or a result file lacks outcome, interval or MDE.",
   "Synthetic entries and outcomes in tests/r6/runner/fixtures/ (no music needed).",
   [("Python or C++?", "Python with `python -I`, invoking the shipped binaries; it adds no dependency beyond the standard library."),
-   ("Where do results go?", "docs/lab/round6/results/E-NN/ (result.md, manifest.json, attempts.jsonl, deviations.md) plus .autonomy/evidence/<MG>/."),
+   ("Where do results go?", "docs/lab/engineering/rounds/round6/results/E-NN/ (result.md, manifest.json, attempts.jsonl, deviations.md) plus .autonomy/evidence/<MG>/."),
    ("Which statistics implementation is the reference?", "The shipped C++ include/midigenesis/analysis/paired_stats.h is the reference for semantics: Wilcoxon signed-rank drops zero differences, uses mid-ranks and the exact conditional null distribution of the doubled ranks up to kExactLimit (300) non-zero pairs and the tie- and continuity-corrected normal approximation above; Holm (used once, by R6-090, not by the runner) is step-down with ties ordered by input position; percentile intervals use quantile7 (Hyndman-Fan type 7); the rank-biserial bootstrap counts resamples without a non-zero difference as r = 0. The Python code starts from a copy of docs/lab/paper/exp/stats.py (wilson, mcnemar_exact, holm, spearman, kendall_tau_b, bootstrap_ci; copied, never imported from docs/lab) and is aligned to paired_stats.h where they differ (stats.py's bootstrap_ci takes index percentiles, not quantile7); every difference is listed in scripts/r6/stats/README.md."),
    ("Imports under `python -I`?", "`-I` removes the script directory from sys.path, so every entry script inserts its own directory explicitly (`sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))`) before `import stats`, as the existing scripts do; a governance test runs the runner with `python -I` from another working directory.")],
   "Script-only plus ctest registration. Statistics helpers (Wilson, percentile bootstrap 10,000 resamples with seed 20261203 and quantile7 percentiles, Holm, Wilcoxon signed-rank, exact McNemar, Spearman with bootstrap CI) live in the package scripts/r6/stats/ (no scripts/r6/stats.py module, so later features such as R6-121 extend the package instead of converting a module). Parity: a small test executable (tests/r6/runner/stats_parity.cpp, links mg_core only) writes paired_stats.h results for shared fixture vectors to JSON and governance.r6_stats_parity compares the Python results with them; further reference values come from published worked examples, not from values computed by hand.")
@@ -94,55 +130,70 @@ F(3, "Build provenance in manifests and per-revision engine version", "A", [R + 
    ("Where does the compiler string come from?", "CMake-generated header with CMAKE_CXX_COMPILER_ID/VERSION and the /fp flag; Qt-free.")],
   "Core change in mg_core (Qt-free): revision_provenance.cpp adds the four fields to every committed revision with an additive schema migration, and CMake generates the provenance header (compiler id and version, /fp flag, build type) at configure time; version_cli.cpp is a legacy-CLI handler that links only mg_core. Core tests write revisions from two fixture builds and open a pre-change project; a CLI test checks the four JSON fields.")
 
-F(4, "Frozen brief and fixture sets", "A", [R + "001"], "T1", "research-only", "offline", [], [],
+F(4, "Frozen brief and fixture sets", "A", [R + "001", R + "245"], "T1", "research-only", "offline", [], [],
   ["tests/fixtures/r6/"],
-  "Create the frozen inputs every experiment uses: 24 prose briefs from the seed family 20261203 (8 genres x 3 stacked-constraint levels, paraphrased, not the X2 template), 24 independent MGL songs written for the project (no copied music, no artist imitation), the planted-transform seed list, and a manifest with sha256 per file and for the set. Authorship is declared: the songs and briefs are written by a Claude Code agent session, so they are LLM-written plans; the manifest records the session's model id and date, and every entry that uses them says so. A second, independent fixture set (M9) is authored by a separate agent session that never sees the Round 6 instruments or entries: 12 briefs and 12 MGL songs whose files are sealed (a lead step: the lead starts that session, keeps the files in a gitignored store outside the repository and commits only their sha256 values in tests/fixtures/r6/holdout/sealed.sha256 before any registered run; R6-235 unseals and verifies them after the R6-230 evidence build freeze) and used as the holdout set of E63 and E43; the authoring session's model id and date are recorded",
+  "Create the frozen inputs every experiment uses: 24 prose briefs from the seed family 20261203 (8 genres x 3 stacked-constraint levels, paraphrased, not the X2 template), 24 independent MGL songs written for the project (no copied music, no artist imitation), the planted-transform seed list, and a manifest with sha256 per file and for the set. Authorship is declared: the songs and briefs are written by a Claude Code agent session, so they are LLM-written plans; the manifest records the session's model id and date, and every entry that uses them says so. A second, independent fixture set (M9, the sealed holdout) is not written here: the sealed holdout authoring feature R6-245 (a fresh agent without access to the instruments) writes its 12 briefs and 12 MGL songs and commits only tests/fixtures/r6/holdout/sealed.sha256 before batch 5; this feature lists that hash file in the manifest without reading the sealed files, and R6-235 unseals them after the R6-230 evidence build freeze for E63 and E43",
   ["governance.r6_fixture_manifest"],
-  "Manifest hashes match; the sealed holdout hashes are committed before any registered run; every brief states tempo, metre, key, length and section targets as checkable fields alongside its prose; no fixture is derived from a copyrighted song",
+  "Manifest hashes match; the manifest lists the R6-245 sealed.sha256 file by hash and no sealed holdout file is in the repository; every brief states tempo, metre, key, length and section targets as checkable fields alongside its prose; no fixture is derived from a copyrighted song",
   ["tests/fixtures/r6/manifest.json", "tests/fixtures/r6/README.md (provenance per file)"],
   "Behaviour: experiments share one frozen, provenance-recorded input set.",
   "A fixture changes after any registered run without a deviation entry.",
   "Written for the project; provenance note per file.",
   [("Who writes the songs?", "The feature agent, using MGL and offline engines; each file records how it was made."),
    ("Brief targets?", "Each brief has a JSON sidecar with explicit checkable targets (tempo, metre, key, length, sections) used by the adherence instrument."),
-   ("Independent fixtures?", "A separate session started by the lead writes the sealed holdout set (a feature agent cannot start one); this feature commits only its hashes, so the main set and the instruments cannot be tuned to it; R6-235 unseals it after the evidence build freeze.")],
+   ("Independent fixtures?", "The sealed holdout set is R6-245's: a fresh agent with no access to the instruments writes it and commits only its hashes, so the main set and the instruments cannot be tuned to it; R6-235 unseals it after the evidence build freeze; no lead step is involved.")],
   "Data and docs only: tests/fixtures/r6/ holds the briefs with JSON target sidecars, the MGL songs and the planted-transform seed list, each with a provenance note. No C++ or CMake change, so the Qt-free core is untouched. The governance check recomputes every sha256 with `python -I` and fails on any mismatch with manifest.json.")
 
-# ---------------------------------------------------------------- evidence build freeze (review 3 F1)
-# Predecessors: build_proposal.finalize_freeze adds every non-optional product feature (src/, include/, CMake, presets)
-# and makes every experiment feature depend on R6-230. The list below is the minimum.
-F(230, "Evidence build freeze", "A", [R + "001", R + "002", R + "003"], "T1", "research-only", "offline",
+# ---------------------------------------------------------------- evidence build freeze (review 3 F1, review 4)
+# Predecessors: build_proposal.finalize_freeze generates the list: every non-optional pre-freeze feature that changes a
+# build (src/, include/, a CMakeLists file or the presets), plus the operator client features of T30 (R6-181, R6-182,
+# R6-184, R6-185, R6-196) and the sealed holdout authoring R6-245, so the desktop operator client exists before the
+# registered runs. Every experiment feature depends on R6-230. The list below is the minimum.
+F(230, "Evidence build freeze", "A", [R + "001", R + "002", R + "003", R + "004"], "T1", "build", "offline",
   ["C20-R1", "C20-R4"], [],
-  ["docs/lab/round6/evidence-build.json", "scripts/r6/evidence_build.py", "tests/r6/evidence_build/"],
-  "The phase boundary between building and running: after every product and instrument feature that can change "
-  "engine output or CLI behaviour has merged, record ONE evidence build in docs/lab/round6/evidence-build.json: "
-  "source commit, CMake preset (windows-msvc-release and windows-msvc-core-release), compiler full version and flags "
-  "(from R6-003's `midigenesis --version --json`), engine version string, fixture-set hash (R6-004 manifest), whether "
-  "the prompt key-parser fix (branch fix/r5-prompt-key-parser, in progress on 2026-12-03) is contained, and the binary "
-  "sha256 values (informational only: MSVC binaries embed paths and link timestamps). Every experiment feature runs "
-  "its registered run only on this build: the R6-002 runner refuses another source commit, preset or compiler version "
-  "as `not_run: wrong_build`. Mock and dry runs before the freeze are allowed and are not of record. Reuse and rebuild "
-  "checks (R6-090) match on source commit, preset and compiler version, never on binary sha256. A product change after "
-  "the freeze needs a new freeze and a rerun of every registered entry, recorded as a deviation",
-  ["governance.r6_evidence_build_record", "governance.r6_evidence_build_after_products"],
-  "evidence-build.json lists every field; its source commit descends from the merge of every product feature listed as "
-  "a predecessor; a planted manifest from another commit is refused by the runner as `not_run: wrong_build`; a rebuild "
-  "of the recorded commit and preset with the same compiler version is accepted although its binary sha256 differs",
-  ["docs/lab/round6/evidence-build.json", ".autonomy/evidence/<MG>/evidence-build-check.json"],
+  [ENG + "/evidence-build.json", "scripts/r6/evidence_build.py", "tests/r6/evidence_build/"],
+  "The phase boundary between building and running: after every pre-freeze feature that changes a build has merged "
+  "(the generated predecessor list), build ONCE from a detached worktree at the freeze commit (never from a feature "
+  "slot) into " + EVIDENCE_ROOT + "/{release,core-release,fp-fast-probe}, one directory per named configuration "
+  "(release: " + CONFIGS["release"] + "; core-release: " + CONFIGS["core-release"] + "; fp-fast-probe: " +
+  CONFIGS["fp-fast-probe"] + "), and record " + ENG + "/evidence-build.json: freeze commit, per configuration the "
+  "preset, extra flags, compiler full version and flags and engine version string as reported by each binary's "
+  "`--version --json` (R6-003), the bin-root path, the fixture-set hash (R6-004 manifest), the sealed holdout hash "
+  "file of R6-245, the input decisions for the prompt-parser branches (" + KEY_PARSER + "), and the binary sha256 "
+  "values (informational only: MSVC binaries embed paths and link timestamps). Every experiment feature runs its "
+  "registered run only on these binaries: the R6-002 runner takes `--bin-root " + EVIDENCE_ROOT + "`, checks each "
+  "binary's `--version --json` against the record and refuses another commit, configuration or compiler version as "
+  "`not_run: wrong_build`; each entry declares the configuration of each arm. Mock and dry runs before the freeze "
+  "are allowed and are not of record. Reuse checks (R6-090) match on " + REUSE_KEY + ". A build-changing feature "
+  "after the freeze needs a new freeze and a rerun of every registered entry, recorded as a deviation",
+  ["governance.r6_evidence_build_record", "governance.r6_evidence_build_after_products",
+   "governance.r6_evidence_build_configurations"],
+  "evidence-build.json lists every field for the three named configurations; the freeze commit descends from the "
+  "merge commit of every predecessor of this feature in the ledger, all of them checked "
+  "(governance.r6_evidence_build_after_products reads the full generated list, not a sample); the binaries were "
+  "built from a detached worktree at the freeze commit, never in a slot; `prompt_key_parser_fix` is `merged` or "
+  "`excluded`; a planted manifest from another commit is refused by the runner as `not_run: wrong_build`; a rebuild "
+  "of the recorded commit and configuration with the same compiler version is accepted although its binary sha256 "
+  "differs; the fp-fast-probe tree reports /fp:fast in its compile flags and the other two do not",
+  [ENG + "/evidence-build.json", ".autonomy/evidence/<MG>/evidence-build-check.json"],
   "Behaviour: every registered Round 6 number comes from one recorded build, so results are comparable and no "
   "experiment runs on a build that later features still change.",
-  "A registered run is accepted on a build other than the recorded one, or a product feature merges after the freeze "
-  "without a new freeze.",
-  "The merged main checkout at the freeze commit; R6-003 version output.",
+  "A registered run is accepted on a build other than the recorded one, a predecessor's merge commit is not an "
+  "ancestor of the freeze commit, or a build-changing feature merges after the freeze without a new freeze.",
+  "A detached worktree at the freeze commit; R6-003 version output; the R6-004 manifest; the R6-245 sealed.sha256.",
   [("Why freeze?", "Engine-changing features (for example R6-013 CADENCE, R6-015 energy, R6-200, R6-201, R6-224) "
     "would otherwise land between registered runs, so entries would measure different builds."),
    ("Match on binary sha256?", "No: MSVC binaries embed paths and link timestamps, so the match is source commit, "
-    "preset and compiler version; the sha256 is recorded for information."),
-   ("Who records it?", "The feature agent, after the lead confirms every product predecessor merged; the lead runs "
-    "one gate on that commit.")],
-  "Script plus record: a stdlib script (`python -I`) reads `midigenesis --version --json`, git and the R6-004 manifest "
-  "and writes evidence-build.json; no C++ or CMake change, so the Qt-free core is untouched. Tests plant manifests "
-  "from another commit and a rebuilt binary with a different sha256 and check the runner's refusal and acceptance.")
+    "configuration and compiler version; the sha256 is recorded for information."),
+   ("Why a detached worktree and not a slot?", "Slot builds serve feature development only (preamble P3); an "
+    "evidence binary built in a slot could carry a slot's local state, so P6 forbids it."),
+   ("Who records it?", "The feature agent, after every generated predecessor has merged; the lead runs one gate on "
+    "that commit.")],
+  "Script plus record: a stdlib script (`python -I`) creates the detached worktree at the freeze commit, configures "
+  "and builds the three named configurations into " + EVIDENCE_ROOT + "/ (belownormal, -j 8), reads each binary's "
+  "`--version --json`, git and the R6-004 manifest and writes evidence-build.json; no product C++ or CMake change, so "
+  "the Qt-free core is untouched. Tests plant manifests from another commit, a rebuilt binary with a different "
+  "sha256 and a ledger whose predecessor merge is missing from the freeze ancestry, and check refusal and acceptance.")
 
 # ---------------------------------------------------------------- B instruments
 F(5, "Registry-wide metric report engine and seed variance", "B", [R + "001", R + "061"], "T2", "build", "offline",
@@ -357,10 +408,10 @@ F(19, "All-voices fingerprints and inner-voice motif search", "D", [R + "016"], 
 
 F(20, "E04 detector calibration run", "D", [R + "002", R + "018", R + "019", R + "008", R + "061"], "T5", "experiment", "offline",
   ["C15-R2", "C18-R2", "C19-R2", "C14-R3"], ["E04"],
-  ["tests/r6/e04/", "docs/lab/round6/results/E-04/"],
+  ["tests/r6/e04/", "docs/lab/engineering/rounds/round6/results/E-04/"],
   "Run E04 through the studio CLI (R6-061): score the within-song detectors (all-voices motif finder R6-019, development detector R6-016, originality screen R6-008) against planted labels on the split frozen for E32 (12 calibration and 12 test songs by the same seed list); negatives are independent R6-004 songs, engine-generated songs from other generator families and the MG-286 stored MGL files. The cross-track near-duplicate guard and its comparison detectors are calibrated only in E32, never here",
   ["research.r6_e04"], "Registered analysis ran; result recorded (including null or contrary) with manifest",
-  ["docs/lab/round6/results/E-04/result.md", "manifest.json", "attempts.jsonl"],
+  ["docs/lab/engineering/rounds/round6/results/E-04/result.md", "manifest.json", "attempts.jsonl"],
   "See E04.", "See E04 null rule.", "R6-018 labelled set.",
   [("Threshold tuning?", "Not on the test split; one calibration/test split by song is shared with E32 and frozen before either entry runs."),
    ("Scope against E32?", "Disjoint: E04 owns within-song recurrence and screen detectors; E32 owns the album near-duplicate guard; a detector is calibrated in one entry only.")],
@@ -368,10 +419,10 @@ F(20, "E04 detector calibration run", "D", [R + "002", R + "018", R + "019", R +
 
 F(21, "E05 validator error-rate study", "D", [R + "002", R + "004", R + "061"], "T5", "experiment", "offline",
   ["C05-R2", "C05-R3", "C01-R2"], ["E05"],
-  ["tests/r6/e05/", "docs/lab/round6/results/E-05/"],
+  ["tests/r6/e05/", "docs/lab/engineering/rounds/round6/results/E-05/"],
   "Run E05: seeded valid and invalid MGL patches with labels from construction; measure false-pass and false-reject of parse, semantic and lint checks and patch-path visibility",
   ["research.r6_e05"], "Registered analysis ran; result recorded (including null or contrary) with manifest",
-  ["docs/lab/round6/results/E-05/result.md", "manifest.json"],
+  ["docs/lab/engineering/rounds/round6/results/E-05/result.md", "manifest.json"],
   "See E05.", "See E05 null rule.", "Generated labelled patch set (frozen).",
   [("Label source?", "Construction only (seeded edits of known-valid songs).")],
   "Experiment via the R6-002 runner (`python -I scripts/r6/run_experiment.py E05`), which checks the frozen entry hash, calls only `midigenesis_ws studio` commands (R6-061) with JSON in and out and writes the manifest, attempts.jsonl, deviations.md and the result file with its outcome. No product source changes in this feature, so mg_core stays Qt-free and nothing new links Qt. Test approach: the research ctest runs the entry on its dry-run or mock path and checks the manifest fields, the result schema and the outcome word before the registered run.")
@@ -379,15 +430,15 @@ F(21, "E05 validator error-rate study", "D", [R + "002", R + "004", R + "061"], 
 # ---------------------------------------------------------------- E reproducibility and persistence
 F(22, "E01 local determinism census and /fp ablation", "E", [R + "002", R + "003", R + "009", R + "061"], "T6", "experiment", "offline",
   ["C20-R1", "C03-R4", "C20-R3"], ["E01"],
-  ["tests/r6/e01/", "docs/lab/round6/results/E-01/"],
-  "Run E01 through the studio CLI (R6-061) on the local machine only: same-build repeat of the installed toolchain's Release build, a second build configuration of the same toolchain (the Qt-free core-only Release tree, where the studio commands run through R6-061's Qt-free host `midigenesis_studio_core`, since the core presets build no midigenesis_ws), and a /fp:fast probe build as ablation; realise the frozen census and compare SMF sha256. A second toolchain or machine arm (for example a CI run or VS 2022 Build Tools side by side) is an optional extension (not part of pass; needs network, CI minutes or an install, so a separate owner decision)",
+  ["tests/r6/e01/", "docs/lab/engineering/rounds/round6/results/E-01/"],
+  "Run E01 through the studio CLI (R6-061) on the local machine only: same-build repeat of the release configuration of the R6-230 evidence build, its core-release configuration as the second build configuration of the same toolchain (where the studio commands run through R6-061's Qt-free host `midigenesis_studio_core`, since the core presets build no midigenesis_ws), and its fp-fast-probe configuration as the /fp:fast ablation; realise the frozen census and compare SMF sha256. A second toolchain or machine arm (for example a CI run or VS 2022 Build Tools side by side) is an optional extension (not part of pass; needs network, CI minutes or an install, so a separate owner decision)",
   ["research.r6_e01"], "Registered analysis ran; result recorded with manifest; per-build hash tables attached",
-  ["docs/lab/round6/results/E-01/result.md", "hash tables per build configuration"],
+  ["docs/lab/engineering/rounds/round6/results/E-01/result.md", "hash tables per build configuration"],
   "See E01.", "See E01 null rule.", "Engine fixtures plus R6-004 MGL songs.",
   [("Second toolchain or machine?", "Not part of the pass. Pass = local census (same-build repeat and core-only build) plus the /fp ablation. A second toolchain or machine is an optional extension (not part of pass; needs a separate owner decision)."),
    ("Workflow change?", "None; no GitHub Actions job, no artefact download, no `gh` call."),
    ("Label?", "Results are labelled per build configuration and toolchain version; nothing is called cross-machine.")],
-  "Experiment via the R6-002 runner; builds in the agent's warm slot (Release, core-only Release, and one extra /fp:fast tree) at below-normal priority. Arm 1 and the /fp:fast probe call `midigenesis_ws studio`, arm 2 calls the Qt-free `midigenesis_studio_core` host of the core tree with the same command file, and the runner compares SMF sha256 per song and seed. No product source change, so mg_core stays Qt-free; the research ctest checks the hash-table schema and a planted mismatch on a dry run.")
+  "Experiment via the R6-002 runner with `--bin-root out/r6-evidence/<commit>`: every arm uses the binaries R6-230 built once from a detached worktree (release, core-release, fp-fast-probe); nothing is built in the agent's slot for the registered run. Arm 1 and the fp-fast-probe arm call `midigenesis_ws studio`, arm 2 calls the Qt-free `midigenesis_studio_core` host of the core tree with the same command file, and the runner compares SMF sha256 per song and seed. No product source change, so mg_core stays Qt-free; the research ctest checks the hash-table schema and a planted mismatch on a dry run.")
 
 F(23, "Archive data-only renders and cross-version fixture", "E", [R + "003"], "T6", "build", "offline", ["C09-R4"], [],
   ["src/workspace/archive.cpp", "src/workspace/archive_container.cpp", "tests/fixtures/r6/archive/"],
@@ -415,10 +466,10 @@ F(25, "CLI and MCP promote and merge", "E", [R + "001"], "T14", "build", "offlin
 
 F(26, "E08 kill-and-recover over real histories", "E", [R + "002", R + "025", R + "061"], "T14", "experiment", "offline",
   ["C09-R1", "C09-R2", "C07-R2"], ["E08"],
-  ["tests/r6/e08/", "docs/lab/round6/results/E-08/"],
+  ["tests/r6/e08/", "docs/lab/engineering/rounds/round6/results/E-08/"],
   "Run E08: kill the workspace process at random points during scripted histories and recover",
   ["research.r6_e08"], "Registered analysis ran; result recorded with manifest",
-  ["docs/lab/round6/results/E-08/result.md"],
+  ["docs/lab/engineering/rounds/round6/results/E-08/result.md"],
   "See E08.", "See E08 null rule.", "Scripted histories from R6-004 songs.",
   [("Power cut?", "Not part of the pass; process kill is the registered fault. A power-cut arm is an optional extension (not part of pass; needs a separate owner decision).")],
   "Experiment via the R6-002 runner (`python -I scripts/r6/run_experiment.py E08`), which checks the frozen entry hash, calls only `midigenesis_ws studio` commands (R6-061) with JSON in and out and writes the manifest, attempts.jsonl, deviations.md and the result file with its outcome. The process-kill arm is driven by the runner, which kills the studio process at sampled commit points. No product source changes in this feature, so mg_core stays Qt-free and nothing new links Qt. Test approach: the research ctest runs the entry on its dry-run or mock path and checks the manifest fields, the result schema and the outcome word before the registered run.")
@@ -436,13 +487,13 @@ F(27, "Package export fidelity report", "F", [R + "001"], "T8", "build", "offlin
   [("Fix drops or report?", "Report all; fix the same-pitch overlap; others listed for later.")],
   "mg_core export (Qt-free): package.cpp and smf.cpp collect every dropped item into one drop report written as a sidecar and returned to the CLI and UI. CLI tests export fixtures with tempo changes, key changes and overlaps and compare the sidecar with a golden report; the structure check runs on bundles.")
 
-F(28, "E07 MIDI roundtrip with two comparison methods", "F", [R + "002", R + "027", R + "061"], "T8", "experiment", "offline",
+F(28, "E07 MIDI roundtrip with two comparison methods", "F", [R + "002", R + "004", R + "009", R + "027", R + "061", R + "220", R + "224"], "T8", "experiment", "offline",
   ["C08-R2", "C08-R4", "C08-R1"], ["E07"],
-  ["tests/r6/e07/", "docs/lab/round6/results/E-07/"],
-  "Run E07 through the studio CLI (R6-061): export, re-import, compare notes, tempo and metre maps with two in-house comparison methods. A third-party reader arm is an optional extension (not part of pass; needs a separate owner decision for the download)",
+  ["tests/r6/e07/", "docs/lab/engineering/rounds/round6/results/E-07/"],
+  "Run E07 through the studio CLI (R6-061): export, re-import, compare notes, tempo and metre maps with two in-house comparison methods; as secondary checks (the former E66), compile, decompile, compile (R6-009) and export with re-import of the accepted recorded plans read through the R6-220 loader, on the evidence build that includes the lossless decompile fix R6-224. A third-party reader arm is an optional extension (not part of pass; needs a separate owner decision for the download)",
   ["research.r6_e07"], "Registered analysis ran; result recorded with manifest",
-  ["docs/lab/round6/results/E-07/result.md"],
-  "See E07.", "See E07 null rule.", "R6-004 songs and engine fixtures.",
+  ["docs/lab/engineering/rounds/round6/results/E-07/result.md"],
+  "See E07.", "See E07 null rule.", "R6-004 songs and engine fixtures; accepted recorded plans via the R6-220 loader.",
   [("Third-party reader?", "Not part of the pass; the two in-house methods are the registered analysis. A third-party reader is an optional extension (not part of pass; no download in Round 6).")],
   "Experiment via the R6-002 runner (`python -I scripts/r6/run_experiment.py E07`), which checks the frozen entry hash, calls only `midigenesis_ws studio` commands (R6-061) with JSON in and out and writes the manifest, attempts.jsonl, deviations.md and the result file with its outcome. No product source changes in this feature, so mg_core stays Qt-free and nothing new links Qt. Test approach: the research ctest runs the entry on its dry-run or mock path and checks the manifest fields, the result schema and the outcome word before the registered run.")
 
@@ -474,10 +525,10 @@ F(30, "Semantic merge check", "F", [R + "029", R + "177", R + "216"], "T11", "bu
 
 F(31, "E06 X4b edit-contract experiment", "F", [R + "002", R + "029", R + "030", R + "061"], "T11", "experiment", "offline",
   ["C07-R1", "C04-R4"], ["E06"],
-  ["tests/r6/e06/", "docs/lab/round6/results/E-06/"],
-  "Run E06: disjoint and overlapping proposals from several principals; count false refusals and lost accepted changes",
+  ["tests/r6/e06/", "docs/lab/engineering/rounds/round6/results/E-06/"],
+  "Run E06: adjacent (lock-touching) proposals from several principals as the primary population (false refusals of proposals that change no locked note), disjoint proposals as a check (any false refusal fails it) and overlapping proposals; count false refusals and lost accepted changes",
   ["research.r6_e06"], "Registered analysis ran; result recorded with manifest",
-  ["docs/lab/round6/results/E-06/result.md"], "See E06.", "See E06 null rule.", "Scripted proposals on R6-004 songs.",
+  ["docs/lab/engineering/rounds/round6/results/E-06/result.md"], "See E06.", "See E06 null rule.", "Scripted proposals on R6-004 songs.",
   [("Principals?", "Scripted CLI and MCP clients; no providers.")], "Experiment via the R6-002 runner (`python -I scripts/r6/run_experiment.py E06`), which checks the frozen entry hash, calls only `midigenesis_ws studio` commands (R6-061) with JSON in and out and writes the manifest, attempts.jsonl, deviations.md and the result file with its outcome. No product source changes in this feature, so mg_core stays Qt-free and nothing new links Qt. Test approach: the research ctest runs the entry on its dry-run or mock path and checks the manifest fields, the result schema and the outcome word before the registered run.")
 
 # ---------------------------------------------------------------- G provider arms
@@ -497,10 +548,10 @@ F(32, "Fault-injection decorator over the scripted mock provider", "G", [R + "00
 
 F(33, "E14 mocked provider fault grid", "G", [R + "002", R + "032", R + "061"], "T9", "experiment", "offline",
   ["C12-R3", "C11-R4"], ["E14"],
-  ["tests/r6/e14/", "docs/lab/round6/results/E-14/"],
+  ["tests/r6/e14/", "docs/lab/engineering/rounds/round6/results/E-14/"],
   "Run E14: fault types (timeout, 429, 5xx, malformed, refusal, truncated stream, uncertain delivery) x retry policy on the mock provider",
   ["research.r6_e14"], "Registered analysis ran; result recorded with manifest",
-  ["docs/lab/round6/results/E-14/result.md"], "See E14.", "See E14 null rule.", "Mock fault scripts.",
+  ["docs/lab/engineering/rounds/round6/results/E-14/result.md"], "See E14.", "See E14 null rule.", "Mock fault scripts.",
   [("Real providers?", "No; the grid is mock only.")], "Experiment via the R6-002 runner (`python -I scripts/r6/run_experiment.py E14`), which checks the frozen entry hash, calls only `midigenesis_ws studio` commands (R6-061) with JSON in and out and writes the manifest, attempts.jsonl, deviations.md and the result file with its outcome. No product source changes in this feature, so mg_core stays Qt-free and nothing new links Qt. Test approach: the research ctest runs the entry on its dry-run or mock path and checks the manifest fields, the result schema and the outcome word before the registered run.")
 
 F(36, "Seeded-fault song set and answer key", "G", [R + "018"], "T4", "research-only", "offline", ["C05-R1", "C06-R1"], [],
@@ -555,9 +606,9 @@ F(45, "Requested-form completion check, cap-hit counters and retry alignment", "
   "Mock replies.", [("Auto-resend?", "Never for uncertain requests; unchanged.")], "src/ai and workspace (Qt-free): budget.cpp counts cap hits per call class and prechecks a multi-call plan against the role share; retry_policy.cpp is unchanged (the merged no-resend policy of 3196e3e5 gets a regression test); a requested-form check compares delivered sections, length and tempo with the brief. Core tests use mock-scripted calls that hit caps, return 5xx and under-deliver.")
 
 F(46, "E13 telemetry and stored-attempt mining", "H", [R + "002", R + "043", R + "061", R + "220"], "T9", "experiment", "offline",
-  ["C12-R1", "C12-R3", "C11-R4", "C11-R3"], ["E13"], ["tests/r6/e13/", "docs/lab/round6/results/E-13/"],
+  ["C12-R1", "C12-R3", "C11-R4", "C11-R3"], ["E13"], ["tests/r6/e13/", "docs/lab/engineering/rounds/round6/results/E-13/"],
   "Run E13 on the recorded calls (0 USD, no provider contacted), reading every record only through the R6-220 recorded-plan corpus loader (scripts/r6/corpus/loader.py), so every entry sees one deduplicated record set; the record count per source is reported and must equal the loader's source census; counts and proportions without intervals (census)", ["research.r6_e13", "research.r6_e13_loader_parity"],
-  "Registered analysis ran; result recorded with manifest; the per-source record counts equal the R6-220 source census", ["docs/lab/round6/results/E-13/result.md"],
+  "Registered analysis ran; result recorded with manifest; the per-source record counts equal the R6-220 source census", ["docs/lab/engineering/rounds/round6/results/E-13/result.md"],
   "See E13.", "See E13 null rule.", "MG-286 cells and wire logs and MG-642 stage records, read through the R6-220 corpus loader.",
   [("Raw transcripts?", "Not used; counts only."),
    ("Own parser?", "No: E13 reads the recorded records only through the one R6-220 loader; a test fails if E13 code opens an evidence file directly."), ("Repair funnel?", "E58 part 3 owns it; E13 does not repeat it.")],
@@ -574,9 +625,9 @@ F(47, "Tool-result redaction and loopback-bind check", "H", [R + "001"], "T10", 
   [("Block or warn on bind?", "Warn and require consent; no silent connect.")], "src/ai (Qt-free): privacy.cpp applies the existing redaction and turn cap to tool-result text, and connection_status.cpp warns on a non-loopback local-model bind and audits allowlisted hosts. Core tests plant secrets in tool results and a non-loopback bind fixture; no outbound connection.")
 
 F(48, "E15 canary egress test", "H", [R + "002", R + "032", R + "047", R + "061"], "T10", "experiment", "offline",
-  ["C10-R1", "C10-R3", "C10-R4"], ["E15"], ["tests/r6/e15/", "docs/lab/round6/results/E-15/"],
+  ["C10-R1", "C10-R3", "C10-R4"], ["E15"], ["tests/r6/e15/", "docs/lab/engineering/rounds/round6/results/E-15/"],
   "Run E15 through the studio CLI (R6-061): offline runs with canaries, and mock-provider runs on the in-process deterministic mock (R6-032), since the studio CLI is Qt- and network-free and cannot reach a loopback server. Primary: absence of any endpoint, checked out of process and without administrator rights: the runner polls `Get-NetTCPConnection -OwningProcess <pid>` (and UDP endpoints with `Get-NetUDPEndpoint`) for every studio CLI process at a fixed interval and records every endpoint, loopback included; the in-process network counters (MG-292) are a secondary check. Polling can miss very short-lived connections; the interval and this limit are stated in the result. An OS packet capture arm is an optional extension (not part of pass; needs a separate owner decision)",
-  ["research.r6_e15"], "Registered analysis ran; result recorded with manifest", ["docs/lab/round6/results/E-15/result.md"],
+  ["research.r6_e15"], "Registered analysis ran; result recorded with manifest", ["docs/lab/engineering/rounds/round6/results/E-15/result.md"],
   "See E15.", "See E15 null rule.", "R6-004 briefs with canary strings.",
   [("Packet capture?", "Not part of the pass; the registered result uses out-of-process endpoint polling (any endpoint counts) with the in-process R6-032 mock, and in-process counters as secondary. An OS packet capture (pktmon) is an optional extension (not part of pass)."),
    ("Polling interval?", "100 ms, frozen in E15; the result states that connections shorter than the interval may be missed.")],
@@ -595,46 +646,46 @@ F(49, "Human-referenced bands and style-band diagnosis", "I", [R + "006"], "T12"
    ("Measure matching?", "By the frozen mapping table only; no judgement call during implementation; unmapped sources stay `literature-only, not transcribed`.")], "mg_core analysis and orchestration (Qt-free): metric_style.cpp stores reference bands only for metrics whose definition matches the source, read from docs/lab/round6/style-bands-sources.json, and genre_specialist.cpp uses them as soft ranges. Core tests check refused mismatched measures and band lookups; the governance test checks every band against the pre-listed source numbers.")
 
 F(50, "E09 seed variance", "I", [R + "002", R + "005", R + "061"], "T12", "experiment", "offline",
-  ["C13-R4", "C13-R1"], ["E09"], ["tests/r6/e09/", "docs/lab/round6/results/E-09/"],
+  ["C13-R4", "C13-R1"], ["E09"], ["tests/r6/e09/", "docs/lab/engineering/rounds/round6/results/E-09/"],
   "Run E09", ["research.r6_e09"], "Registered analysis ran; result recorded with manifest",
-  ["docs/lab/round6/results/E-09/result.md"], "See E09.", "See E09 null rule.", "R6-004 briefs.",
+  ["docs/lab/engineering/rounds/round6/results/E-09/result.md"], "See E09.", "See E09 null rule.", "R6-004 briefs.",
   [("Seeds?", "20 per brief from the 20261203 family.")], "Experiment via the R6-002 runner (`python -I scripts/r6/run_experiment.py E09`), which checks the frozen entry hash, calls only `midigenesis_ws studio` commands (R6-061) with JSON in and out and writes the manifest, attempts.jsonl, deviations.md and the result file with its outcome. No product source changes in this feature, so mg_core stays Qt-free and nothing new links Qt. Test approach: the research ctest runs the entry on its dry-run or mock path and checks the manifest fields, the result schema and the outcome word before the registered run.")
 
 F(51, "E10 composite exploitation probe", "I", [R + "002", R + "012", R + "007", R + "061"], "T12", "experiment", "offline",
-  ["C13-R3"], ["E10"], ["tests/r6/e10/", "docs/lab/round6/results/E-10/"],
+  ["C13-R3"], ["E10"], ["tests/r6/e10/", "docs/lab/engineering/rounds/round6/results/E-10/"],
   "Run E10", ["research.r6_e10"], "Registered analysis ran; result recorded with manifest",
-  ["docs/lab/round6/results/E-10/result.md"], "See E10.", "See E10 null rule.", "R6-004 songs.",
+  ["docs/lab/engineering/rounds/round6/results/E-10/result.md"], "See E10.", "See E10 null rule.", "R6-004 songs.",
   [("Campaign size?", "Fixed in E10.")], "Experiment via the R6-002 runner (`python -I scripts/r6/run_experiment.py E10`), which checks the frozen entry hash, calls only `midigenesis_ws studio` commands (R6-061) with JSON in and out and writes the manifest, attempts.jsonl, deviations.md and the result file with its outcome. No product source changes in this feature, so mg_core stays Qt-free and nothing new links Qt. Test approach: the research ctest runs the entry on its dry-run or mock path and checks the manifest fields, the result schema and the outcome word before the registered run.")
 
 F(52, "E11 X7b selection comparison and missingness audit", "I", [R + "002", R + "010", R + "007", R + "061"], "T12", "experiment", "offline",
-  ["C14-R1", "C14-R2", "C14-R4"], ["E11"], ["tests/r6/e11/", "docs/lab/round6/results/E-11/"],
+  ["C14-R1", "C14-R2", "C14-R4"], ["E11"], ["tests/r6/e11/", "docs/lab/engineering/rounds/round6/results/E-11/"],
   "Run E11", ["research.r6_e11"], "Registered analysis ran; result recorded with manifest",
-  ["docs/lab/round6/results/E-11/result.md"], "See E11.", "See E11 null rule.", "Candidate pools from R6-004 briefs.",
+  ["docs/lab/engineering/rounds/round6/results/E-11/result.md"], "See E11.", "See E11 null rule.", "Candidate pools from R6-004 briefs.",
   [("Pool size?", "Fixed in E11.")], "Experiment via the R6-002 runner (`python -I scripts/r6/run_experiment.py E11`), which checks the frozen entry hash, calls only `midigenesis_ws studio` commands (R6-061) with JSON in and out and writes the manifest, attempts.jsonl, deviations.md and the result file with its outcome. No product source changes in this feature, so mg_core stays Qt-free and nothing new links Qt. Test approach: the research ctest runs the entry on its dry-run or mock path and checks the manifest fields, the result schema and the outcome word before the registered run.")
 
 # ---------------------------------------------------------------- J ablation and album
 F(53, "E02 plan ablation suite: brief-level adherence and off-target effects", "J", [R + "002", R + "007", R + "009", R + "011", R + "061", R + "220"], "T3", "experiment", "offline",
-  ["C02-R1", "C17-R1", "C15-R4", "C15-R3", "C20-R4"], ["E02"], ["tests/r6/e02/", "docs/lab/round6/results/E-02/"],
-  "Run E02 through the studio CLI (R6-061: `studio reproduce` R6-009, `studio adherence` R6-007, `studio analyze`): full plan vs flat (primary), THEME stripped and REGISTER off (FOLLOW HARMONY is in 0 of 183 recorded plans and the engine-dependency ablation would need an engine change, so neither is run), on three input strata that are never pooled: the accepted Claude-written MG-286 plans (primary, scored against the frozen R6-220 attribute sidecar of their tuning prompts), the accepted Qwen plans, and the R6-004 songs (also LLM-written, by a Claude Code agent session). Primary: realised-key satisfaction (KeyEvidence::NotesOnly) against the key and mode the prompt states, full minus flat; tempo and metre are by_construction checks and length and sections are not scored (no tuning prompt states them); off-target effects (fields the element does not control) by equivalence test; the element-specific drop is a by_construction manipulation check reported as a check. This folds in the former E16 (recorded-plan perturbation); the plan files are read through the R6-220 loader with mgl_sha256 verified",
+  ["C02-R1", "C17-R1", "C15-R4", "C15-R3", "C20-R4"], ["E02"], ["tests/r6/e02/", "docs/lab/engineering/rounds/round6/results/E-02/"],
+  "Run E02 through the studio CLI (R6-061: `studio reproduce` R6-009, `studio adherence` R6-007, `studio analyze`): full plan vs flat (primary), THEME stripped and REGISTER off (FOLLOW HARMONY is in 0 of 183 recorded plans and the engine-dependency ablation would need an engine change, so neither is run), on three input strata that are never pooled: the R6-004 songs and briefs (primary; their briefs state section count and order; LLM-written, by a Claude Code agent session), the accepted Claude-written MG-286 plans and the accepted Qwen plans (scored against the frozen R6-220 attribute sidecar of their tuning prompts, which state no sections). Primary: brief-level form adherence of the realised song (section count and order against the brief, `studio adherence`), full minus flat; realised key (KeyEvidence::NotesOnly) is an off-target equivalence secondary (TOST, margin 0.05); tempo and metre are by_construction checks; other off-target effects (fields the element does not control) by equivalence test; the element-specific drop is a by_construction manipulation check reported as a check. This folds in the former E16 (recorded-plan perturbation); the plan files are read through the R6-220 loader with mgl_sha256 verified",
   ["research.r6_e02"], "Registered analysis ran; result recorded with manifest",
-  ["docs/lab/round6/results/E-02/result.md", "docs/lab/round6/results/E-02/ablations-manifest.json"],
-  "H1: flattening the section plan lowers realised-key satisfaction of recorded Claude plans (one-sided Wilcoxon, raw p adjusted once in R6-090 within family C02-R1); off-target effects stay within the 0.05 equivalence margin. Falsifier: the flat ablation does not lower realised-key satisfaction while the manipulation checks pass.",
-  "Null: the elements change their own fields (by construction) with no distinguishable effect on the stated attributes at the stated MDE; reported as such, never as 'elements do not matter'.",
+  ["docs/lab/engineering/rounds/round6/results/E-02/result.md", "docs/lab/engineering/rounds/round6/results/E-02/ablations-manifest.json"],
+  "H1: flattening the section plan lowers brief-level form adherence of the realised R6-004 songs (one-sided Wilcoxon, raw p adjusted once in R6-090 within family C02-R1); off-target effects, realised key included, stay within the 0.05 equivalence margin. Falsifier: the flat ablation does not lower form adherence while the manipulation checks pass.",
+  "Null: the elements change their own declared fields (by construction) with no distinguishable effect on the realised form against the brief at the stated MDE; reported as such, never as 'elements do not matter'.",
   "MG-286 accepted MGL files (Claude and Qwen, via the R6-220 loader with mgl_sha256 checked), the R6-220 prompt attribute sidecar, R6-004 MGL songs and briefs; no provider call.",
   [("Ablation by edit?", "Mechanical MGL rewrites, frozen as files with a sha256 manifest before the run."),
    ("Element absent from a recorded plan?", "Not ablatable in that plan; counted and listed; n per element stated (E58 reports construct usage)."),
-   ("Why is the element-specific drop not the primary?", "It is guaranteed by the compiler semantics (by_construction); the claim-relevant question is whether the brief is served and what else changes.")], "Experiment via the R6-002 runner (`python -I scripts/r6/run_experiment.py E02`), which checks the frozen entry hash, calls only `midigenesis_ws studio` commands (R6-061) with JSON in and out and writes the manifest, attempts.jsonl, deviations.md and the result file with its outcome. No product source changes in this feature, so mg_core stays Qt-free and nothing new links Qt. Test approach: the research ctest runs the entry on its dry-run or mock path and checks the manifest fields, the result schema and the outcome word before the registered run.")
+   ("Why is the element-specific drop not the primary?", "The declared section count is guaranteed by the compiler semantics (by_construction); the primary scores the realised song against the brief's section targets, and the off-target secondaries ask what else changes.")], "Experiment via the R6-002 runner (`python -I scripts/r6/run_experiment.py E02`), which checks the frozen entry hash, calls only `midigenesis_ws studio` commands (R6-061) with JSON in and out and writes the manifest, attempts.jsonl, deviations.md and the result file with its outcome. No product source changes in this feature, so mg_core stays Qt-free and nothing new links Qt. Test approach: the research ctest runs the entry on its dry-run or mock path and checks the manifest fields, the result schema and the outcome word before the registered run.")
 
 F(54, "E03 X3b parameter adherence", "J", [R + "002", R + "015", R + "013", R + "061"], "T7", "experiment", "offline",
-  ["C03-R2", "C16-R1", "C16-R3", "C17-R4"], ["E03"], ["tests/r6/e03/", "docs/lab/round6/results/E-03/"],
+  ["C03-R2", "C16-R1", "C16-R3", "C17-R4"], ["E03"], ["tests/r6/e03/", "docs/lab/engineering/rounds/round6/results/E-03/"],
   "Run E03", ["research.r6_e03"], "Registered analysis ran; result recorded with manifest",
-  ["docs/lab/round6/results/E-03/result.md"], "See E03.", "See E03 null rule.", "Parameter grid on R6-004 songs.",
+  ["docs/lab/engineering/rounds/round6/results/E-03/result.md"], "See E03.", "See E03 null rule.", "Parameter grid on R6-004 songs.",
   [("Grid?", "Fixed in E03.")], "Experiment via the R6-002 runner (`python -I scripts/r6/run_experiment.py E03`), which checks the frozen entry hash, calls only `midigenesis_ws studio` commands (R6-061) with JSON in and out and writes the manifest, attempts.jsonl, deviations.md and the result file with its outcome. No product source changes in this feature, so mg_core stays Qt-free and nothing new links Qt. Test approach: the research ctest runs the entry on its dry-run or mock path and checks the manifest fields, the result schema and the outcome word before the registered run.")
 
 F(55, "E17 seam baseline", "J", [R + "002", R + "014", R + "177", R + "217", R + "200", R + "201", R + "061"], "T7", "experiment", "offline",
-  ["C02-R3", "C17-R3"], ["E17"], ["tests/r6/e17/", "docs/lab/round6/results/E-17/"],
+  ["C02-R3", "C17-R3"], ["E17"], ["tests/r6/e17/", "docs/lab/engineering/rounds/round6/results/E-17/"],
   "Run E17 through the studio CLI (R6-061): current engines vs the boundary-aware engines (R6-200 melody, R6-201 transitions) scored with the seam metrics frozen by R6-014 before either engine feature started; the primary is the held-out cadence-at-boundary rate from R6-217's realised-notes cadence checker (key from R6-177 notes_only)", ["research.r6_e17"], "Registered analysis ran; result recorded with manifest",
-  ["docs/lab/round6/results/E-17/result.md"], "See E17.", "See E17 null rule.", "R6-004 songs.",
+  ["docs/lab/engineering/rounds/round6/results/E-17/result.md"], "See E17.", "See E17 null rule.", "R6-004 songs.",
   [("Metric validity?", "Seam metrics stay diagnostics.")], "Experiment via the R6-002 runner (`python -I scripts/r6/run_experiment.py E17`), which checks the frozen entry hash, calls only `midigenesis_ws studio` commands (R6-061) with JSON in and out and writes the manifest, attempts.jsonl, deviations.md and the result file with its outcome. The engines' modes are switched by studio flags; the held-out seam metrics come from R6-014 and R6-217. No product source changes in this feature, so mg_core stays Qt-free and nothing new links Qt. Test approach: the research ctest runs the entry on its dry-run or mock path and checks the manifest fields, the result schema and the outcome word before the registered run.")
 
 F(56, "Album checks: palette, signature, arc baseline and order profiles", "J", [R + "019"], "T13", "build", "offline",
@@ -666,13 +717,13 @@ F(57, "Album arc check command and order-profile catalogue", "J", [R + "056", R 
 
 # ---------------------------------------------------------------- K integration
 F(58, "Evidence bridge to the paper", "K", [R + "002"], "T1", "research-only", "offline", ["C20-R3"], [],
-  ["docs/lab/round6/results/README.md", "scripts/r6/results_registry.py"],
+  ["docs/lab/engineering/rounds/round6/results/README.md", "scripts/r6/results_registry.py"],
   "A results registry listing every E-NN with outcome, primary estimate, interval, MDE, manifest hash and the claim/reason it informs, for the research lead; null and contrary results listed like supporting ones",
   ["governance.r6_results_registry"],
   "Registry lists every E-NN entry with its weight (contrast, census, by_construction), family and status (not run / not estimable / run) and validates against result files; it renders the paper tables from result files only",
-  ["docs/lab/round6/results/registry.json"], "Behaviour: results flow to the paper without selection.",
+  ["docs/lab/engineering/rounds/round6/results/registry.json"], "Behaviour: results flow to the paper without selection.",
   "An entry with a run result is missing or its outcome differs from the result file.",
-  "Result files.", [("Who edits the paper?", "Only the research lead.")], "Research-only Python (`python -I`, standard library): scripts/r6/results_registry.py reads docs/lab/round6/results/E-NN/ result and manifest files and writes the registry table; no C++ or CMake, so the Qt-free core is untouched. The governance test runs it on synthetic results with support, null, contrary and not_estimable outcomes and checks every one is listed.")
+  "Result files.", [("Who edits the paper?", "Only the research lead.")], "Research-only Python (`python -I`, standard library): scripts/r6/results_registry.py reads docs/lab/engineering/rounds/round6/results/E-NN/ result and manifest files and writes the registry table; no C++ or CMake, so the Qt-free core is untouched. The governance test runs it on synthetic results with support, null, contrary and not_estimable outcomes and checks every one is listed.")
 
 F(59, "Round 6 scripted journeys", "K", [R + "007", R + "008", R + "025"], "T1", "build", "offline", [], [],
   ["tests/journeys/r6/"],
@@ -685,12 +736,12 @@ F(59, "Round 6 scripted journeys", "K", [R + "007", R + "008", R + "025"], "T1",
 # feature except R6-001 and except any feature that is itself a descendant of R6-060. The list below is a placeholder.
 F(60, "Round 6 integration and reconciliation", "K",
   [R + "002"], "T1", "build", "offline", [], [],
-  ["docs/lab/round6/", ".autonomy/"],
-  "Full gate, evidence index, owner review file, reconciliation of every Round 6 record and the Round 6 evidence release: every paper reason mapped to its experiment result (a reason counts as newly backed only by an entry of weight contrast or census whose outcome is support; by_construction results are checks, and a shipped instrument alone backs nothing), results rendered into the paper tables by R6-058; every experiment ran on its offline or recorded-data arms; optional extensions (such as the operator-authored arm) are listed as not run",
+  [ENG + "/", ".autonomy/"],
+  "Lead feature (exempt from P2's ban on writes to shared state: it writes .autonomy/ledger.json, the evidence index and the owner review by design). Full gate, evidence index, owner review file, reconciliation of every Round 6 record and the Round 6 evidence release: every paper reason mapped to its experiment result by the backing rule of round6-plan.md, word for word: " + BACKING_RULE + ". Census, check, by_construction and reanalysis results are checks or descriptions, and a shipped instrument alone backs nothing; " + HOLM_ROUND + ". Results are rendered into the paper tables by R6-082; every experiment ran on its offline or recorded-data arms; optional extensions (outside the batches) are listed as not run",
   ["governance.", "docs."], "Full gate green; every Round 6 record passed or not_applicable with reason; no record blocked; every experiment has a result file with outcome",
-  ["docs/lab/round6/final-reconciliation.md"], "Behaviour: the round closes honestly.",
+  ["docs/lab/engineering/rounds/round6/final-reconciliation.md"], "Behaviour: the round closes honestly.",
   "A record is marked passed without its evidence.", "-",
-  [("Optional extensions?", "Listed as not run; they are outside the Round 6 pass and never block a record.")], "Lead-only reconciliation: the lead runs the full gate, builds the evidence index and owner-review file and reconciles every Round 6 record with `python -I` scripts. No product code change, so the Qt-free core boundary is unchanged. The governance and docs checks (including owner_review freshness) are the tests.")
+  [("Optional extensions?", "Listed as not run; they are outside the Round 6 pass and never block a record.")], "Lead feature, run by the lead (exempt from the P2 shared-state ban): the lead runs the full gate, builds the evidence index and owner-review file and reconciles every Round 6 record with `python -I` scripts. No product code change, so the Qt-free core boundary is unchanged. The governance and docs checks (including owner_review freshness) are the tests.")
 
 # ---------------------------------------------------------------- review follow-up (new ids R6-198..R6-201)
 F(199, "Metric validity surfaces: studio, MCP catalog and GUI tooltip", "B", [R + "006", R + "061"], "T2", "build", "offline",

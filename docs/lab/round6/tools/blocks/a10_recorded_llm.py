@@ -2,11 +2,12 @@
 
 Lead decision D3 (2026-12-03): every Round 6 statement about LLM-written plans is measured on data that already exist,
 read through one recorded-plan corpus loader (R6-220), with no provider call. Feature ids R6-198 (moved here from
-phase G with its entry E56), R6-220..R6-227; experiments E56..E61. M-numbers refer to the D3 list:
+phase G with its entry E56), R6-220..R6-229, R6-235 and R6-245; experiments E56..E65. M-numbers refer to the D3 list:
 M1 LLM plan vs parser-only arms (E57, with the M4 shuffled-brief null and the M5 random valid-plan baseline as
 secondaries), M2 constructs, M3 seed variance, M6 repair funnel and M10 recompile census (E58), M7 and M11
 paper-concession reruns (E60, with the decompiler fix R6-224), M8 trivial-generator controls (E59), M9 independent
-fixtures (folded into R6-004 as a sealed holdout set), M12 operator-authored arm (E61, optional, never blocking).
+fixtures (the sealed holdout set, written by R6-245), M12 operator-authored arm (former E61 and R6-227, now only a
+row of the plan's Optional extensions table, outside the batches and the counts).
 
 Review 3 (2026-12-03, lead decisions F1-F5): the entries on units X8 already analysed (the 183 accepted plans and the 30
 tuning prompts) are weight `reanalysis`: descriptive, no family, never move a claim (E56, E57, E58), and each states the
@@ -15,13 +16,14 @@ route on the 10 MG-145 holdout prompts P031..P040 (docs/lab/engineering/protocol
 visible, so new units but not sealed ones; file hash fixed by holdout_sha256 in
 docs/lab/engineering/protocol/preregistration-v1.json; never used by an MG-286 cell) and on the R6-004 sealed briefs, which R6-235 unseals after the R6-230 evidence build freeze. E58 classifies every
 recorded-vs-current mismatch by cause on the evidence build. E59 is per provider with one import path for every arm.
-E60 is split into E60 (X4c stale-base refusal, by_construction), E64 (X6b), E65 (X2c) and E66 (X5 rerun), one feature
-each (R6-225, R6-228, R6-229, R6-236). E61 stays optional: the only entry that needs new model output (from the desktop
-operator session), so it is outside the autonomous pass.
+E60 is split into E60 (X4c stale-base refusal, by_construction), E64 (X6b) and E65 (X2c), one feature each (R6-225,
+R6-228, R6-229); the X5 rerun after R6-224 (former E66, R6-236) is merged into E07 as secondaries (review 4).
 Main baseline (c7f9ed1c, 2026-12-03): section and prompt key estimates read notes only (5133b933); no automatic resend
 of uncertain outcomes and a pinned Claude model (3196e3e5, 62e208aa); audit format v2 with per-call latency and raw stop
-reason (71c309d2); the prompt key-parser fix for hyphenated accidentals and bare tonics is in progress on branch
-fix/r5-prompt-key-parser (not merged); whether it is in the evidence build is recorded by R6-230.
+reason (71c309d2); the prompt key-parser fix (fix/r5-prompt-key-parser, commit 0770f7e8: 30/30 tuning prompts parse a
+key, was 18/30) is merged into main before the freeze; fix/r5-prompt-tempo-parser is merged or excluded; R6-230 records
+both in evidence-build.json. MG-286 stays pinned to PromptKeyGrammar::Round1, so pinned-build P-text counts are never
+reused by a Round 6 entry.
 
 Data read at C:/GIT/MidiGenesis (main, 2026-12-03), all committed and read-only:
 - .autonomy/evidence/MG-286/real-claude-20261201T2103Z/ (cells.jsonl: claude-direct-mgl 56 cells, 54 ok;
@@ -45,7 +47,7 @@ same key outcomes); tempo, key and metre were met per-protocol by 100% of both C
 comes only from the 2 failed claude-direct-mgl cells at seed 2026. E57 is therefore a descriptive re-measurement on the
 evidence build with a non-circular key check, never a confirmation.
 """
-from r6_features import F, PH, THEMES, R, FIX
+from r6_features import F, PH, THEMES, R, FIX, ENG, PTEXT_GRAMMAR
 from r6_themes import th, OFF
 from r6_experiments import X, CHECK
 
@@ -88,8 +90,8 @@ th("T31", "C01-R1, C01-R2, C01-R3, C02-R4, C05-R1, C06-R1, C11-R1, C12-R1, C13-R
    "held-out prompt states into the realisation on phrasings it was never tuned on (E63, the MG-145 holdout prompts and "
    "the R6-004 sealed briefs), the composite separates real songs from trivial generators with one import path for "
    "every arm (E59), and the concessions of the paper audit are re-measured with their missing controls (E60, E64, "
-   "E65, E66).",
-   "Matched-brief satisfaction of the parser-only route on held-out prompts is not above the deranged-brief null "
+   "E65; the X5 rerun is part of E07).",
+   "Held-out coverage of the parser-only route is more than 0.10 below its tuning rate (non-inferiority not shown) "
    "(E63); the composite cannot separate trivial generators from real songs (E59); a recorded plan realises "
    "differently on the evidence build for a cause no listed feature explains (E58, reported, not a claim test).",
    "Parser-only stand-ins P-text and P-hint and the current-build A0-A3 engines (R6-011); grammar-sampled random valid "
@@ -108,7 +110,7 @@ th("T31", "C01-R1, C01-R2, C01-R3, C02-R4, C05-R1, C06-R1, C11-R1, C12-R1, C13-R
 F(220, "Recorded-plan corpus loader and source census", "AD", [R + "001"], "T31", "build", "offline",
   ["C12-R1", "C11-R1", "C05-R1"], [],
   [LOADER, "scripts/r6/corpus/sources.json", ATTR, HATTR, "tests/r6/corpus/",
-   "docs/lab/round6/results/corpus-census.json"],
+   "docs/lab/engineering/rounds/round6/results/corpus-census.json"],
   "One stdlib Python loader (`python -I`) that is the only reader of recorded LLM data in Round 6: it yields one "
   "deduplicated record per recorded call or cell with source, provider, recorded model id and date, arm, prompt, seed, "
   "status, mgl_sha256, midi_sha256, requests, repairs, tokens, millis and stop reasons, from the sources listed in "
@@ -130,12 +132,12 @@ F(220, "Recorded-plan corpus loader and source census", "AD", [R + "001"], "T31"
   "specified; the attribute sidecar states key for 30 prompts and metre for 2 (P021 6/8, P028 7/8); the holdout "
   "sidecar states key for 10 prompts; the holdout file hash equals the preregistered holdout_sha256; no MG-286 cell "
   "uses P031..P040",
-  ["docs/lab/round6/results/corpus-census.json", ATTR, HATTR],
+  ["docs/lab/engineering/rounds/round6/results/corpus-census.json", ATTR, HATTR],
   "Behaviour: every Round 6 entry sees one verified, deduplicated recorded set and one frozen attribute table per "
   "prompt set.",
   "Any entry opens an evidence file directly, or the census differs from the files on disk.",
   "Committed MG-286, MG-375, MG-201 and MG-642 evidence (read-only); " + PROMPTS + "; " + HOLDOUT + ".",
-  [("Why one loader?", "So E02, E13, E29, E44, E56-E61, E63-E66 and the critique entries count the same records; a "
+  [("Why one loader?", "So E02, E13, E29, E44, E56-E60, E63-E65, E07 and the critique entries count the same records; a "
     "governance test fails if any scripts/r6 file other than the loader opens a path under .autonomy/evidence/."),
    ("Attributes from the LLM's own plan?", "No: attributes come from the prompt text and hints only, by a written "
     "rule, so the score cannot read the plan being scored."),
@@ -147,26 +149,53 @@ F(220, "Recorded-plan corpus loader and source census", "AD", [R + "001"], "T31"
   "Tests run the loader on a fixture tree copied from the cell and wire schemas and on the committed evidence, and "
   "compare the census with the X8 counts in " + X8 + ".")
 
-F(235, "Holdout unseal and verification after the evidence build freeze", "AD", [R + "004", R + "230"], "T31",
+F(245, "Sealed holdout authoring", "AD", [R + "001"], "T31", "research-only", "offline", [], [],
+  ["tests/fixtures/r6/holdout/sealed.sha256", "tests/r6/holdout_sealed/"],
+  "Research-only, done by a fresh agent the lead spawns with this prompt and no other context, and without access to "
+  "the instruments: it does not read scripts/r6/, docs/lab/round6/experiments-r6.md, docs/lab/round6/prompts.md beyond "
+  "its own section, the R6-004 set or any metric, adherence or theory code. Working only from the MGL language "
+  "documentation and the brief schema (tempo, metre, key, length and section targets as checkable fields beside the "
+  "prose), it writes 12 prose briefs with JSON target sidecars and 12 independent MGL songs (no copied music, no artist "
+  "imitation), records its model id and date, stores the files in the main checkout's gitignored out/r6-holdout/ "
+  "directory (outside every slot, so a slot reset cannot delete them) and commits only "
+  "tests/fixtures/r6/holdout/sealed.sha256 (one sha256 per file plus the set hash) before batch 5, that is before the "
+  "runner, any instrument feature or the evidence build freeze. R6-004 lists the hash file; R6-235 unseals the files "
+  "after R6-230",
+  ["governance.r6_holdout_sealed"],
+  "sealed.sha256 lists 24 file hashes and one set hash in the documented format; no holdout brief or song is in the "
+  "repository; the authoring note records model id, date and the list of files the agent was allowed to read; the "
+  "commit lands in a batch before batch 5; tests named here pass",
+  ["tests/fixtures/r6/holdout/sealed.sha256", ".autonomy/evidence/<MG>/holdout-authoring.json"],
+  "Behaviour: the round has one set of LLM-written units that no instrument or entry was tuned on (M9), and its "
+  "authoring is a feature with an owner, not a lead step.",
+  "A holdout file is committed, the hash file is missing before batch 5, or the agent read an instrument file.",
+  "Written for the project by the feature agent; provenance note in the authoring record.",
+  [("Who writes the set?", "A fresh feature agent with no instrument access; the lead only spawns it with this "
+    "section and the MGL documentation."),
+   ("Where are the files?", "In the main checkout's gitignored out/r6-holdout/; only their hashes are committed."),
+   ("Why before batch 5?", "So the set exists, sealed, before the runner and the instruments are written.")],
+  "Data plus a stdlib governance check (`python -I`) of the hash-file format and of the absence of holdout files "
+  "from the repository; no C++ or CMake, so the Qt-free core is untouched.")
+
+F(235, "Holdout unseal and verification after the evidence build freeze", "AD", [R + "004", R + "230", R + "245"], "T31",
   "research-only", "offline", [], [],
   ["tests/fixtures/r6/holdout/", "scripts/r6/corpus/unseal_holdout.py", "tests/r6/holdout/"],
-  "Unseal the R6-004 M9 sealed holdout set (12 briefs with target sidecars and 12 MGL songs, authored by a separate "
-  "session the lead started and kept by the lead outside the repository in a gitignored store, with only "
-  "tests/fixtures/r6/holdout/sealed.sha256 committed before any registered run): after R6-230 has recorded the "
-  "evidence build, copy the files into tests/fixtures/r6/holdout/, verify every file and the set against "
-  "sealed.sha256 and record the unseal commit; a file whose hash differs is never repaired and makes the set unusable "
-  "(`not_estimable: holdout_hash_mismatch` for the entries that use it). Users of the set: E63 (parser-only coverage "
-  "on held-out phrasings), R6-148 and E43, whose primary runs on this set; no instrument or engine feature may depend "
-  "on this feature",
+  "Unseal the sealed holdout set written by R6-245 (12 briefs with target sidecars and 12 MGL songs, kept in the main "
+  "checkout's gitignored out/r6-holdout/, with only tests/fixtures/r6/holdout/sealed.sha256 committed before batch 5): "
+  "after R6-230 has recorded the evidence build, copy the files into tests/fixtures/r6/holdout/, verify every file and "
+  "the set against sealed.sha256 and record the unseal commit; a file whose hash differs is never repaired and makes "
+  "the set unusable (`not_estimable: holdout_hash_mismatch` for the entries that use it). Users of the set: E63 "
+  "(parser-only coverage on held-out phrasings), R6-148 and E43, whose primary runs on this set; no instrument or "
+  "engine feature may depend on this feature",
   ["governance.r6_holdout_unsealed", "governance.r6_holdout_after_freeze"],
   "Every unsealed file matches sealed.sha256; the unseal commit descends from the R6-230 evidence build record; a "
   "planted hash mismatch is refused; no product or instrument feature lists this feature as a predecessor",
-  ["tests/fixtures/r6/holdout/sealed.sha256", ".autonomy/evidence/<MG>/holdout-unseal.json"],
+  [".autonomy/evidence/<MG>/holdout-unseal.json"],
   "Behaviour: the only new sealed LLM-written units of the round reach the entries after the build is frozen, so no "
   "instrument was tuned on them.",
   "A sealed file changes, or the set is unsealed before R6-230.",
-  "The sealed holdout files held by the lead; tests/fixtures/r6/holdout/sealed.sha256.",
-  [("Who unseals?", "A feature agent, after R6-230; the lead hands over the files from the gitignored store."),
+  "The R6-245 files in out/r6-holdout/; tests/fixtures/r6/holdout/sealed.sha256.",
+  [("Who unseals?", "A feature agent, after R6-230, reading out/r6-holdout/ of the main checkout."),
    ("Missing files?", "The entries that use the set record not_estimable with the reason; nothing else blocks.")],
   "Data plus a stdlib checker (`python -I`), no C++ or CMake, so the Qt-free core is untouched; the governance tests "
   "recompute the hashes and check the commit ancestry against the R6-230 record.")
@@ -174,7 +203,7 @@ F(235, "Holdout unseal and verification after the evidence build freeze", "AD", 
 F(198, "E56 descriptive re-analysis of the MG-286 recorded arms", "AD",
   [R + "002", R + "007", R + "009", R + "011", R + "061", R + "220"], "T31", "experiment", "offline",
   ["C05-R1", "C01-R2", "C02-R4", "C11-R1"], ["E56"],
-  ["tests/r6/e56/", "docs/lab/round6/results/E-56/"],
+  ["tests/r6/e56/", "docs/lab/engineering/rounds/round6/results/E-56/"],
   "Run E56 (weight reanalysis) on the recorded MG-286 cells read through the R6-220 loader, with no provider call: "
   "re-realise every accepted plan with its cell seed on the evidence build (`studio reproduce`, R6-009), score the "
   "realisation with `studio adherence` (R6-007, realised key from KeyEvidence::NotesOnly) against the prompt's stated "
@@ -183,8 +212,8 @@ F(198, "E56 descriptive re-analysis of the MG-286 recorded arms", "AD",
   ["research.r6_e56"],
   "Registered descriptive analysis ran on the stored cells with zero provider calls; integrity table and result "
   "recorded with manifest, the X8 counts and the stated limits",
-  ["docs/lab/round6/results/E-56/result.md", "docs/lab/round6/results/E-56/manifest.json",
-   "docs/lab/round6/results/E-56/integrity.json"],
+  ["docs/lab/engineering/rounds/round6/results/E-56/result.md", "docs/lab/engineering/rounds/round6/results/E-56/manifest.json",
+   "docs/lab/engineering/rounds/round6/results/E-56/integrity.json"],
   "See E56.", "See E56 null rule.",
   "Recorded MG-286 cells and plans via the R6-220 loader; " + PROMPTS + " and the R6-220 attribute sidecar.",
   [("Failed cells?", "Kept: intention-to-treat scores them 0; per-protocol (accepted plans only) is reported "
@@ -198,7 +227,7 @@ F(198, "E56 descriptive re-analysis of the MG-286 recorded arms", "AD",
 F(221, "E57 descriptive re-measurement: LLM plan vs parser-only route on the tuning prompts", "AD",
   [R + "002", R + "007", R + "009", R + "011", R + "061", R + "166", R + "220"], "T31", "experiment", "offline",
   ["C01-R1", "C01-R2", "C02-R4", "C13-R1"], ["E57"],
-  ["tests/r6/e57/", "scripts/r6/corpus/random_plans.py", "docs/lab/round6/results/E-57/"],
+  ["tests/r6/e57/", "scripts/r6/corpus/random_plans.py", "docs/lab/engineering/rounds/round6/results/E-57/"],
   "Run E57 (weight reanalysis): the accepted recorded plans of each LLM arm re-realised with their cell seeds "
   "(`studio reproduce`, R6-009) next to the parser-only stand-ins P-text and P-hint and the current-build A0-A3 engines "
   "(`studio lab arm`, R6-011) on the same 30 tuning prompts and seeds, all scored by `studio adherence` (R6-007, "
@@ -209,8 +238,8 @@ F(221, "E57 descriptive re-measurement: LLM plan vs parser-only route on the tun
   ["research.r6_e57"],
   "Registered descriptive analysis ran; ITT and per-protocol counts recorded separately per provider with manifest "
   "and the X8 counts",
-  ["docs/lab/round6/results/E-57/result.md", "docs/lab/round6/results/E-57/manifest.json",
-   "docs/lab/round6/results/E-57/derangement.json"],
+  ["docs/lab/engineering/rounds/round6/results/E-57/result.md", "docs/lab/engineering/rounds/round6/results/E-57/manifest.json",
+   "docs/lab/engineering/rounds/round6/results/E-57/derangement.json"],
   "See E57.", "See E57 null rule.",
   "Recorded MG-286 plans via the R6-220 loader; the attribute sidecar; 30 random valid plans per seed from the "
   "R6-166 grammar (sampler seed 20261203).",
@@ -218,41 +247,45 @@ F(221, "E57 descriptive re-measurement: LLM plan vs parser-only route on the tun
     "are re-run on the evidence build through R6-011 and labelled current-build engines, never the recorded arms."),
    ("Was the result seen before?", "Yes: X8 (RP-164) reported b = 10, c = 2 against P-text at seed 2026 on the same "
     "plans; the entry is descriptive, and the confirmatory test on new units is E63."),
-   ("Key-parser fix?", "The fix in progress on fix/r5-prompt-key-parser changes the P-text and P-hint arms if it is in "
-    "the evidence build; the result states which build ran (R6-230)."),
+   ("Prompt grammar?", PTEXT_GRAMMAR + "; the result states the grammar and the R6-230 parser-input record."),
    ("Genre?", "Not estimable for LLM arms (MGL has no genre field); reported for the stand-ins only."),
    ("Derangement fixed?", "Yes: one derangement drawn with seed 20261203 and committed before the run.")],
   RUNNER.format(n=57) + " The random-plan sampler is a stdlib script that expands the R6-166 grammar JSON with a "
   "fixed seed; its output files and sha256 values are written before scoring.")
 
 F(226, "E63 parser-only route on held-out phrasings", "AD",
-  [R + "002", R + "007", R + "011", R + "061", R + "220", R + "235"], "T31", "experiment", "offline",
-  ["C01-R3", "C01-R4"], ["E63"],
-  ["tests/r6/e63/", "docs/lab/round6/results/E-63/"],
+  [R + "002", R + "007", R + "011", R + "061", R + "220", R + "221", R + "235", R + "245"], "T31", "experiment",
+  "offline", ["C01-R3", "C01-R4"], ["E63"],
+  ["tests/r6/e63/", ENG + "/results/E-63/"],
   "Run E63: the parser-only stand-in P-text (`studio lab arm`, R6-011, prompt text only, no hints) realises each of the "
-  "10 held-out prompts P031..P040 of " + HOLDOUT + " (committed, never used by an MG-286 cell) and the 12 R6-004 sealed "
-  "briefs unsealed by R6-235, with three seeds of the 20261203 family; `studio adherence` (R6-007, "
-  "KeyEvidence::NotesOnly) scores each realisation against its own stated attributes (" + HATTR + " and the sealed "
-  "briefs' sidecars) and against the attributes of a fixed derangement of the prompts (the registered null)",
+  "10 held-out prompts P031..P040 of " + HOLDOUT + " (committed, never used by an MG-286 cell), the 12 sealed briefs "
+  "written by R6-245 and unsealed by R6-235, and the 30 tuning prompts as the comparator, with three seeds of the "
+  "20261203 family; `studio adherence` (R6-007, KeyEvidence::NotesOnly) scores each realisation against its own "
+  "stated attributes; the primary is non-inferiority of held-out coverage to the E57 tuning rate (margin 0.10), the "
+  "deranged-brief contrast a secondary. " + PTEXT_GRAMMAR,
   ["research.r6_e63"],
-  "Registered analysis ran on the evidence build after the holdout unseal; raw p, MDE and the per-attribute table "
-  "recorded with manifest",
-  ["docs/lab/round6/results/E-63/result.md", "docs/lab/round6/results/E-63/manifest.json",
-   "docs/lab/round6/results/E-63/derangement.json"],
+  "Registered analysis ran on the evidence build after the holdout unseal; raw p, the lower bound, the margin, the "
+  "grammar and the per-attribute table recorded with manifest",
+  [ENG + "/results/E-63/result.md", ENG + "/results/E-63/manifest.json", ENG + "/results/E-63/derangement.json"],
   "See E63.", "See E63 null rule.",
-  HOLDOUT + " (MG-145, hash in " + PREREG + "); the R6-004 sealed briefs; " + HATTR + ".",
+  HOLDOUT + " (MG-145, hash in " + PREREG + "); the R6-245 sealed briefs; " + HATTR + "; " + PROMPTS + ".",
   [("Why P-text and not P-hint?", "P-hint copies the tempo hint, which is also the scoring target, so its tempo is "
     "satisfied by construction; P-text reads only the prose."),
-   ("Are the units sealed?", "The 12 R6-004 briefs are sealed until R6-235; the 10 holdout.json prompts are committed "
+   ("Are the units sealed?", "The 12 R6-245 briefs are sealed until R6-235; the 10 holdout.json prompts are committed "
     "and visible (new units, not sealed), and the result reports both sources separately."),
-   ("Derangement fixed?", "Yes: one derangement over the 22 prompts drawn with seed 20261203 and committed before the "
-    "run.")],
-  RUNNER.format(n=63))
+   ("Which grammar?", "The evidence build's: key-parser fix merged, tempo-parser fix as recorded by R6-230; never "
+    "PromptKeyGrammar::Round1, and no pinned-build P-text count (1/30 tempo, 20/30 key at the pin) is reused."),
+   ("Why margin 0.10?", "About one stated attribute in ten, a quarter of the 0.40 key-coverage change the key-parser "
+    "fix made; smaller gaps are below what 22 prompts resolve.")],
+  RUNNER.format(n=63).split(" Test approach:")[0] + " Test approach: the research ctest runs the entry on a held-out-"
+  "prompt fixture (two committed held-out prompts with their sidecar rows, one planted sealed brief with its hash and "
+  "two tuning prompts as the comparator) and checks the manifest fields, the grammar label, the result schema and the "
+  "outcome word before the registered run.")
 
 F(222, "E58 recorded-plan re-analysis: recompile drift by cause, constructs, repair funnel and seed variance", "AD",
   [R + "002", R + "003", R + "005", R + "007", R + "009", R + "061", R + "166", R + "220"], "T31", "experiment",
   "offline", ["C20-R2", "C01-R2", "C06-R1", "C11-R1"], ["E58"],
-  ["tests/r6/e58/", "docs/lab/round6/results/E-58/"],
+  ["tests/r6/e58/", "docs/lab/engineering/rounds/round6/results/E-58/"],
   "Run E58 (weight reanalysis) on all accepted recorded plans on the evidence build: recompile each and compare with "
   "the recorded midi_sha256, classifying every mismatch by the cause list frozen in E58 before the run (R6-013 CADENCE "
   "realisation, R6-015 energy and density fix, export version-1 re-encoding as found by X8, any other engine-version "
@@ -261,8 +294,8 @@ F(222, "E58 recorded-plan re-analysis: recompile drift by cause, constructs, rep
   "each plan with five extra engine seeds to split metric and adherence variance into prompt and engine-seed parts",
   ["research.r6_e58"], "Registered descriptive analysis ran; counts and the mismatch-by-cause table recorded with "
   "manifest",
-  ["docs/lab/round6/results/E-58/result.md", "docs/lab/round6/results/E-58/constructs.json",
-   "docs/lab/round6/results/E-58/funnel.json", "docs/lab/round6/results/E-58/drift-causes.json"],
+  ["docs/lab/engineering/rounds/round6/results/E-58/result.md", "docs/lab/engineering/rounds/round6/results/E-58/constructs.json",
+   "docs/lab/engineering/rounds/round6/results/E-58/funnel.json", "docs/lab/engineering/rounds/round6/results/E-58/drift-causes.json"],
   "See E58.", "See E58 null rule.", "All accepted recorded plans via the R6-220 loader; R6-166 grammar export.",
   [("Drift found?", "Expected for plans whose constructs a Round 6 feature changed; every mismatch is classified by a "
     "listed cause with the first differing event, and only unexplained mismatches are reported against C20-R2."),
@@ -275,14 +308,14 @@ F(222, "E58 recorded-plan re-analysis: recompile drift by cause, constructs, rep
 F(223, "E59 trivial-generator controls for the headline metrics, per provider and one import path", "AD",
   [R + "002", R + "004", R + "005", R + "006", R + "061", R + "069", R + "220"], "T31", "experiment", "offline",
   ["C13-R1", "C13-R2", "C02-R4"], ["E59"],
-  ["tests/r6/e59/", "scripts/r6/controls/trivial.py", "docs/lab/round6/results/E-59/"],
+  ["tests/r6/e59/", "scripts/r6/controls/trivial.py", "docs/lab/engineering/rounds/round6/results/E-59/"],
   "Run E59: a stdlib script writes three trivial generators as SMF (a constant repeated chord, a diatonic arpeggio "
   "loop and uniform random notes, each at the R6-004 songs' lengths and tempi); every arm, references included (the "
   "R6-004 songs and the re-realised recorded plans exported to SMF), is imported into a fresh workspace through the "
   "same legacy MIDI import (src/workspace/legacy_import.cpp) and scored with `studio analyze` (R6-069) and the R6-005 "
   "metric report; the metric directions come from the R6-006 cards",
   ["research.r6_e59"], "Registered analysis ran; per-metric separation recorded per reference set with manifest",
-  ["docs/lab/round6/results/E-59/result.md", "docs/lab/round6/results/E-59/per-metric.json"],
+  ["docs/lab/engineering/rounds/round6/results/E-59/result.md", "docs/lab/engineering/rounds/round6/results/E-59/per-metric.json"],
   "See E59.", "See E59 null rule.",
   FIX + "; recorded plans via the R6-220 loader; trivial controls from scripts/r6/controls/trivial.py (seed 20261203).",
   [("Why trivial generators?", "A metric that ranks a constant chord or random notes like a song carries no "
@@ -323,7 +356,7 @@ EDIT_RUNNER = RUNNER.format(n=60).split(" Test approach:")[0]
 
 F(225, "E60 X4c stale-base refusal on planted edit cases", "AD",
   [R + "002", R + "004", R + "061", R + "067"], "T31", "experiment", "offline", ["C07-R1"], ["E60"],
-  ["tests/r6/e60/", "docs/lab/round6/results/E-60/"],
+  ["tests/r6/e60/", "docs/lab/engineering/rounds/round6/results/E-60/"],
   "Run E60 (weight by_construction), the X4 rerun the paper audit (docs/lab/paper/adversarial-review.md) asked for: "
   "planted edit cases frozen in cases.json before the run (control, stale-but-non-conflicting, stale-conflicting), "
   "randomised class order per workspace, run through `studio do` and the R6-067 edit-op commands; the stale-base "
@@ -331,7 +364,7 @@ F(225, "E60 X4c stale-base refusal on planted edit cases", "AD",
   "differs from the branch head is refused as `ws.service.stale`); lock-grain false refusals are E06's, not repeated",
   ["research.r6_e60"], "Registered run ended; refusal counts per class recorded with manifest and the documented "
   "property stated",
-  ["docs/lab/round6/results/E-60/result.md", "docs/lab/round6/results/E-60/cases.json"],
+  ["docs/lab/engineering/rounds/round6/results/E-60/result.md", "docs/lab/engineering/rounds/round6/results/E-60/cases.json"],
   "See E60.", "See E60 null rule.", FIX + "; planted edit cases frozen in cases.json before the run.",
   [("Why by_construction?", "service.cpp compares the whole branch head, so a stale base is refused whether or not it "
     "conflicts; the rate 1.0 is a design property, reported as such, never as a measured false-refusal rate."),
@@ -341,12 +374,12 @@ F(225, "E60 X4c stale-base refusal on planted edit cases", "AD",
 
 F(228, "E64 X6b metric null control and graded perturbations on varied material", "AD",
   [R + "002", R + "004", R + "005", R + "061", R + "069"], "T31", "experiment", "offline", ["C13-R1", "C13-R4"],
-  ["E64"], ["tests/r6/e64/", "docs/lab/round6/results/E-64/"],
+  ["E64"], ["tests/r6/e64/", "docs/lab/engineering/rounds/round6/results/E-64/"],
   "Run E64 (weight check), the X6 rerun with the controls the audit found missing: a null control (re-serialise only; "
   "no registry metric may move) and three graded perturbation strengths on the R6-004 songs, with the metrics expected "
   "to move listed before the run; scored with `studio analyze` (R6-069) and the R6-005 report",
   ["research.r6_e64"], "Registered run ended; null-control count and graded table recorded with manifest",
-  ["docs/lab/round6/results/E-64/result.md", "docs/lab/round6/results/E-64/perturbations.json"],
+  ["docs/lab/engineering/rounds/round6/results/E-64/result.md", "docs/lab/engineering/rounds/round6/results/E-64/perturbations.json"],
   "See E64.", "See E64 null rule.", FIX + "; perturbation scripts and strengths frozen before the run.",
   [("Why R6-004 songs and not the recorded plans?", "The recorded plans are units X8 already analysed; the R6-004 songs "
     "are varied, new material and avoid the fallback-preset concentration of X6."),
@@ -356,49 +389,17 @@ F(228, "E64 X6b metric null control and graded perturbations on varied material"
 
 F(229, "E65 X2c adherence over the non-default genre presets", "AD",
   [R + "002", R + "004", R + "007", R + "061"], "T31", "experiment", "offline", ["C02-R4", "C01-R1"], ["E65"],
-  ["tests/r6/e65/", "docs/lab/round6/results/E-65/"],
+  ["tests/r6/e65/", "docs/lab/engineering/rounds/round6/results/E-65/"],
   "Run E65 (weight check), the X2 rerun beyond the fallback preset: for each of the 23 non-default genre presets, the "
   "R6-004 briefs re-targeted to that preset are realised offline and scored with `studio adherence` (R6-007); the "
   "check fails on any silent fallback to another preset",
   ["research.r6_e65"], "Registered run ended; per-preset adherence and fallback counts recorded with manifest",
-  ["docs/lab/round6/results/E-65/result.md", "docs/lab/round6/results/E-65/per-preset.json"],
+  ["docs/lab/engineering/rounds/round6/results/E-65/result.md", "docs/lab/engineering/rounds/round6/results/E-65/per-preset.json"],
   "See E65.", "See E65 null rule.", FIX + "; the 23 non-default genre presets of the evidence build.",
   [("Why a check?", "Realisation is deterministic on a frozen set; the invariant is that a named preset is used, "
     "never silently replaced; per-preset pass rates are descriptive.")],
   EDIT_RUNNER.replace("E60", "E65") + " Test approach: the research ctest runs the entry on two presets and two briefs "
   "and checks the manifest fields, the result schema and the outcome word.")
-
-F(236, "E66 X5 roundtrip rerun after the lossless decompile fix", "AD",
-  [R + "002", R + "004", R + "009", R + "061", R + "220", R + "224"], "T31", "experiment", "offline",
-  ["C08-R1", "C08-R2"], ["E66"],
-  ["tests/r6/e66/", "docs/lab/round6/results/E-66/"],
-  "Run E66 (weight check): compile, decompile, compile and MIDI export with re-import (note events, tempo and metre "
-  "maps) on the R6-004 songs and the accepted recorded plans, on the evidence build that includes R6-224",
-  ["research.r6_e66"], "Registered run ended; loss and map-difference counts recorded with manifest",
-  ["docs/lab/round6/results/E-66/result.md", "docs/lab/round6/results/E-66/roundtrip.json"],
-  "See E66.", "See E66 null rule.", FIX + "; recorded plans via the R6-220 loader.",
-  [("Overlap with E07?", "E07 covers engine fixtures and two comparison methods; E66 is the X5 rerun after R6-224 on "
-    "the recorded plans that lost notes in X8.")],
-  RUNNER.format(n=66))
-
-F(227, "E61 operator-authored plans vs direct note lists (optional)", "AD",
-  [R + "002", R + "007", R + "009", R + "061", R + "181", R + "220"], "T31", "experiment", "offline",
-  ["C01-R1", "C01-R2"], ["E61"],
-  ["tests/r6/e61/", "docs/lab/round6/results/E-61/"],
-  "Optional and non-blocking, and the only Round 6 entry that needs new model output: a Claude desktop operator "
-  "session (started outside the autonomous pass) following the R6-181 guide writes, for each of the 30 tuning "
-  "prompts, one MGL plan and one direct note list (JSON notes rendered to SMF by a stdlib script and imported with the "
-  "legacy MIDI import); the operator session never sees the attribute sidecar or the scoring, and the scoring runs "
-  "afterwards through the R6-002 runner in a different session with `studio adherence` (R6-007). Labelled with the "
-  "session's model id and date, never pooled with the recorded API arms; no API spend. The outcome may be not_run "
-  "without blocking any feature, the pack or the round (exempt from the P6 rule that not_run blocks)",
-  ["research.r6_e61"], "Ran or recorded as not_run with its reason; never a predecessor of the evidence pack or the round integration",
-  ["docs/lab/round6/results/E-61/result.md"],
-  "See E61.", "See E61 null rule.", "30 tuning prompts and the R6-220 attribute sidecar; operator-written files.",
-  [("Why optional?", "It needs new model output from an operator session, which no feature agent can produce; "
-    "nothing in the Round 6 pass depends on it."),
-   ("Pooled with API arms?", "Never; it is a separate, labelled arm.")],
-  RUNNER.format(n=61), optional=True)
 
 # ---------------------------------------------------------------- AD experiments
 X(56, "Descriptive re-analysis of the MG-286 recorded arms (P001..P030)",
@@ -446,8 +447,8 @@ X(57, "LLM plan plus engines vs the parser-only route on the tuning prompts (des
   "and bare tonics). Arms per provider: the LLM arms (claude-direct-mgl, claude-tools; local-llm, local-llm-tools), "
   "each accepted plan re-realised with its cell seed (R6-009). Parser-only stand-ins on the evidence build (R6-011): "
   "P-text (the prompt text alone) and P-hint (adds the tempo hint and, when the genre hint names a preset, the "
-  "preset), as in X8 (" + X8 + "); the key-parser fix in progress on fix/r5-prompt-key-parser changes them if it is in "
-  "the evidence build, which R6-230 records; and A0-A3 re-run through bench::generateArm as current-build engines, "
+  "preset), as in X8 (" + X8 + "). " + PTEXT_GRAMMAR + " (the X8 counts above are stated for comparison only, "
+  "never reused as stand-in results); and A0-A3 re-run through bench::generateArm as current-build engines, "
   "never as the recorded arms. Controls: shuffled-brief (every LLM plan's realisation scored against the brief of a "
   "fixed derangement of the prompts, seed 20261203) and a random valid-plan baseline (30 plans per seed sampled from "
   "the R6-166 grammar export, each scored against every prompt). Scoring: R6-007 adherence against the R6-220 "
@@ -474,49 +475,57 @@ X(57, "LLM plan plus engines vs the parser-only route on the tuning prompts (des
   "A count that contradicts X8 is reported with its cause; no claim status changes.",
   excl=REC_EXCL, seeds=REC_SEEDS, weight="reanalysis", methods=["wilson_ci"], fallback="descriptive", moves=[])
 
-X(63, "Parser-only route on held-out phrasings: stated attributes vs a deranged-brief null (E57b)",
-  "On held-out prompts the parser was never tuned on, does the parser-only route (P-text) carry the key, mode, tempo "
-  "and metre the prompt states into the realised notes more often than the attributes of another prompt (a "
-  "deranged-brief null)?",
+X(63, "Parser-only route on held-out phrasings: non-inferiority of held-out coverage to the tuning rate (E57b)",
+  "On held-out prompts the parser was never tuned on, does the parser-only route (P-text) carry the attributes the "
+  "prompt states into the realised notes at a rate not more than 0.10 below its rate on the tuning prompts (the E57 "
+  "tuning rate), on the same evidence build and prompt grammar?",
   ["C01-R3", "C01-R4"], ["R6-226"],
   "New units from two sources, reported separately and together: (a) the 10 MG-145 held-out prompts P031..P040 (" +
   HOLDOUT + ", file hash equal to holdout_sha256 in " + PREREG + "); they are committed and visible, so they are new "
-  "units but not sealed ones, and no MG-286 cell used them; (b) the 12 R6-004 sealed briefs (authored by a separate "
-  "session, unsealed by R6-235 after the R6-230 freeze). Arm: P-text on the evidence build (`studio lab arm`, R6-011; "
-  "prompt text only, no hints, so the tempo target is not copied into the arm), three seeds of the 20261203 family per "
-  "prompt. Scoring: `studio adherence` (R6-007) against the prompt's own stated attributes (" + HATTR + " for "
-  "P031..P040: key tonic, mode where stated, tempo hint with the R6-007 tolerance; the sealed briefs' sidecars: key, "
-  "mode, tempo, metre), key from KeyEvidence::NotesOnly; null: the same realisation scored against the attributes of a "
-  "fixed derangement of the 22 prompts (seed 20261203, committed before the run). Whether the key-parser fix "
-  "(fix/r5-prompt-key-parser, in progress) is in the evidence build is recorded; the tuning prompts are not units of "
-  "this entry.",
-  "Unit = prompt (mean over 3 seeds), n = 22 paired (matched vs deranged). An exact one-sided Wilcoxon signed-rank "
-  "test at n = 22 has about 0.8 power near a standardised paired effect of 0.55 at alpha 0.05; the MDE at the achieved "
-  "n is stated before the run, and a null is reported as 'not distinguished at MDE d'.",
-  "Prompt-level stated-attribute satisfaction (share of the prompt's stated attributes met by the realisation), "
-  "matched minus deranged, P-text.",
-  "Per-attribute coverage (key tonic, mode, tempo, metre) on held-out prompts; held-out vs tuning key coverage of "
-  "P-text on the evidence build (Fisher exact, two-sided: the generalisation gap of the parser beyond the phrasings it "
-  "was developed on); the two sources separately; key misses classified (hyphenated accidentals, bare tonics, mode "
-  "words).",
-  "Exact Wilcoxon signed-rank (one-sided, matched above deranged) on paired prompt means, raw p recorded by the runner "
-  "and adjusted once in R6-090 within family C01-R3; Hodges-Lehmann shift with percentile bootstrap 95% CI (10,000, "
-  "seed 20261203, prompts resampled); Fisher exact and Wilson intervals for the secondaries with Holm within the entry; "
-  "pre-named fallback: paired sign test.",
-  "Fixed n (22 held-out prompts); single pass after the holdout unseal; no interim looks.", "offline",
-  "Matched satisfaction not above deranged satisfaction (Holm-adjusted p >= 0.05 or CI includes 0).",
+  "units but not sealed ones, and no MG-286 cell used them; (b) the 12 sealed briefs written by R6-245 and unsealed by "
+  "R6-235 after the R6-230 freeze. Arm: P-text on the evidence build (`studio lab arm`, R6-011; prompt text only, no "
+  "hints, so the tempo target is not copied into the arm), three seeds of the 20261203 family per prompt. Comparator: "
+  "the E57 tuning rate, i.e. P-text on the 30 tuning prompts of " + PROMPTS + " scored by the same rule, recomputed "
+  "here on the same build, grammar and seeds and checked equal to E57's P-text value at seed 2026 (R6-221). " +
+  PTEXT_GRAMMAR + "; this entry is registered for the merged key-parser state, and the tempo-parser state is the one "
+  "evidence-build.json records. Scoring: `studio adherence` (R6-007) against each prompt's own stated attributes (" +
+  HATTR + " for P031..P040 and the tuning sidecar for P001..P030: key tonic, mode where stated, tempo hint with the "
+  "R6-007 tolerance; the sealed briefs' sidecars: key, mode, tempo, metre), key from KeyEvidence::NotesOnly. "
+  "Secondary null: the same held-out realisations scored against the attributes of a fixed derangement of the 22 "
+  "held-out prompts (seed 20261203, committed before the run).",
+  "Unit = prompt (mean over 3 seeds); held-out n = 22, tuning n = 30 (independent prompt sets). Margin 0.10 absolute "
+  "on the stated-attribute satisfaction rate: about one stated attribute in ten, a quarter of the 0.40 key-coverage "
+  "change the key-parser fix produced on the tuning prompts (18/30 to 30/30), so a gap of the kind that motivated the "
+  "fix is detected, while a smaller gap is below what 22 prompts can resolve. Precision: the percentile bootstrap "
+  "interval of the difference has a half-width near 0.15 at these n, so non-inferiority is shown only when the "
+  "held-out rate is near or above the tuning rate; the MDE is stated before the run.",
+  "Non-inferiority of held-out coverage: prompt-level stated-attribute satisfaction of P-text on the 22 held-out "
+  "prompts minus the E57 tuning rate (P-text on the 30 tuning prompts), margin -0.10.",
+  "Matched minus deranged satisfaction on the held-out prompts (exact Wilcoxon signed-rank, one-sided, matched above "
+  "deranged); per-attribute coverage (key tonic, mode, tempo, metre) on held-out prompts; the two held-out sources "
+  "separately; key and tempo misses classified (hyphenated accidentals, bare tonics, mode words, announced default "
+  "used).",
+  "One-sided non-inferiority test at margin 0.10 (tost method, lower side only) on the difference of prompt-level "
+  "means, with the one-sided 95% percentile bootstrap lower bound (10,000, seed 20261203, prompts resampled within "
+  "each set), raw p recorded by the runner and adjusted once in R6-090 within family C01-R3; secondaries two-sided "
+  "unless stated, Holm within the entry (Wilcoxon and Hodges-Lehmann with bootstrap CI for the derangement contrast, "
+  "Wilson intervals per attribute); pre-named fallback: bootstrap lower bound above -0.10.",
+  "Fixed n (22 held-out and 30 tuning prompts); single pass after the holdout unseal; no interim looks.", "offline",
+  "Held-out coverage more than 0.10 below the tuning rate is not excluded (Holm-adjusted p >= 0.05 or the lower "
+  "bound at or below -0.10).",
   "C01-R3 may say that the parser-only step carried the stated attributes into the realised notes on held-out "
-  "phrasings, with per-attribute coverage and the generalisation gap to the tuning prompts.",
-  "C01-R3 says no transfer of stated attributes was distinguished on held-out phrasings at the stated MDE.",
-  "Matched satisfaction at or below the deranged null: C01-R3 is narrowed to the tuning phrasings and the parser's "
-  "held-out misses are listed.",
+  "phrasings at a rate within 0.10 of the tuning prompts, under the named grammar, with per-attribute coverage.",
+  "C01-R3 says non-inferiority on held-out phrasings was not shown at margin 0.10 with this n; the observed gap and "
+  "its interval are printed.",
+  "Held-out coverage is clearly below the tuning rate (upper bound below -0.10): C01-R3 is narrowed to the tuning "
+  "phrasings and the parser's held-out misses are listed.",
   excl=("Only pre-declared technical failures (crash with recorded exit code, timeout) are excluded and listed in "
         "attempts.jsonl; a sealed file whose hash differs makes that source not_estimable, never repaired; no "
         "exclusion based on a metric value."),
   weight="contrast", family="C01-R3", moves=["C01-R3"],
-  methods=["wilcoxon_signed_rank_exact", "hodges_lehmann", "percentile_bootstrap_ci", "fisher_exact", "wilson_ci",
-           "holm"],
-  fallback="sign_test", support_rule="holm_p < 0.05 and hl_shift(matched - deranged) > 0")
+  methods=["tost", "percentile_bootstrap_ci", "wilcoxon_signed_rank_exact", "hodges_lehmann", "wilson_ci", "holm"],
+  fallback="percentile_bootstrap_ci",
+  support_rule="holm_p < 0.05 and lower_95(heldout_rate - tuning_rate) > -0.10")
 
 X(58, "Recorded-plan re-analysis: recompile drift by cause, constructs, repair funnel and seed variance",
   "On the evidence build, which accepted recorded LLM plans realise differently from their recorded midi_sha256 and "
@@ -655,48 +664,3 @@ X(65, "X2c adherence over the non-default genre presets",
   "Not applicable (check).",
   "Silent fallbacks are named and filed as defects; the paper's genre wording is limited to presets that pass.",
   weight="check", methods=[], fallback="descriptive", moves=[], support_rule="silent_fallbacks == 0")
-
-X(66, "X5 roundtrip rerun after the lossless decompile fix",
-  "After R6-224, do compile-decompile-compile and MIDI export with re-import keep every note event and the tempo and "
-  "metre maps on the R6-004 songs and the recorded plans?",
-  ["C08-R1", "C08-R2"], ["R6-236"],
-  "On the evidence build (which includes R6-224): compile, decompile, compile; and MIDI export with re-import (note "
-  "events, tempo map, metre map) for the 24 R6-004 songs and the accepted recorded plans (" + REC + "), with the 2 "
-  "plans that lost 8 notes in X8 listed first.",
-  "24 songs plus all accepted recorded plans (census). " + CHECK,
-  "Count of items with a lost or added note event or a tempo or metre map difference after the roundtrip (invariant: "
-  "0).",
-  "Per-path counts (decompile path, export path); onsets and pitches compared separately from durations and metre "
-  "(C08-R2); the two X8 overlap plans by name.",
-  "Descriptive census: counts per item and path; no tests and no intervals.",
-  "Full census; no early stop.", "offline",
-  "Any lost or added note event, or any tempo or metre map difference.",
-  "C08-R1 may say the roundtrip keeps every note event and both maps on the tested set after the fix.",
-  "Not applicable (check).",
-  "Differences are listed by item and path; C08-R1 is narrowed to the paths that pass.",
-  excl=REC_EXCL, seeds=REC_SEEDS, weight="check", methods=[], fallback="descriptive", moves=[],
-  support_rule="lost_or_added_note_events == 0 and map_differences == 0")
-
-X(61, "Operator-authored plans vs direct note lists (optional)",
-  "Optional: for the 30 tuning prompts, do MGL plans written by a Claude desktop operator session meet the stated "
-  "attributes more often than direct note lists written by the same session?",
-  ["C01-R1", "C01-R2"], ["R6-227"],
-  "Optional and non-blocking, and the only Round 6 entry that needs new model output: it runs only if a desktop "
-  "operator session (outside the autonomous pass) writes the files; never a predecessor of the pack or the round, and "
-  "an outcome of not_run blocks nothing (exempt from the P6 not_run rule). One operator session (model id and date "
-  "recorded) following the R6-181 guide writes, per prompt, one MGL plan and one direct note list in a counterbalanced "
-  "order, without access to the attribute sidecar or the scoring; plans are realised with `studio reproduce` (R6-009), "
-  "note lists rendered to SMF and imported; both are scored afterwards by the R6-002 runner in a different session "
-  "with R6-007 against the R6-220 attribute sidecar. Never pooled with the recorded API arms; no API spend.",
-  "Unit = prompt, n = 30 paired; precision only, MDE stated before the run.",
-  "Prompt-level stated-attribute satisfaction, plan minus note list (descriptive paired difference).",
-  "Per-attribute satisfaction; registry metric values on both forms (descriptive); editing effort (statements vs notes written).",
-  "Paired differences with percentile bootstrap 95% CI (10,000, seed 20261203); descriptive only and outside every "
-  "claim family, since an optional entry that is not run must not enter a family.",
-  "Fixed n; single pass; may be not_run.", "offline",
-  "Plans not above note lists on stated attributes (CI includes 0).",
-  "C01 may cite an operator-authored contrast as an illustration, labelled with the model id and date; no claim "
-  "status changes.",
-  "Reported as no difference distinguished at the stated MDE.",
-  "Note lists meet the attributes more often: stated as a limitation of C01-R1.",
-  weight="contrast", methods=["percentile_bootstrap_ci"], fallback="descriptive", moves=[])

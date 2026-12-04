@@ -164,7 +164,7 @@ F(122, "Equivalence testing (TOST) and null-result wording guard", "V", [R + "12
     "0.3 SD of the between-unit SD for continuous metrics, 0.1 for correlations; the default used is recorded."),
    ("Alpha for TOST?", "0.05 per one-sided test (90% interval), family-adjusted when the entry places the equivalence "
     "test in a Holm family."),
-   ("Scope of the wording guard?", "docs/lab/round6/results/*/result.md and the generated table rows; the paper itself is "
+   ("Scope of the wording guard?", "docs/lab/engineering/rounds/round6/results/*/result.md and the generated table rows; the paper itself is "
     "read-only and is checked by the research lead."),
    ("Language?", "English patterns in a JSON list beside the script, extendable without code change.")],
   PYONLY + " " + STATS_ONLY)
@@ -369,16 +369,16 @@ F(127, "Statistics library validation", "V",
 
 F(128, "E39 specification curve over the final confirmatory primaries", "V",
   [R + "002", R + "061", R + "123", R + "125", R + "127"], "T23", "experiment", "offline",
-  ["C20-R3", "C14-R4", "C13-R4", "C13-R2"], ["E39"], ["tests/r6/e39/", "docs/lab/round6/results/E-39/"],
+  ["C20-R3", "C14-R4", "C13-R4", "C13-R2"], ["E39"], ["tests/r6/e39/", "docs/lab/engineering/rounds/round6/results/E-39/"],
   "Run E39 after the R6-230 evidence build and after every experiment feature whose entry has a claim family has "
   "recorded its registered run: descriptive specification curves for the final confirmatory primaries, that is every "
   "primary in a claim-reason family of the frozen R6-123 registry, over the analysis choices frozen in E39, from "
   "stored raw data only; reanalysis, census, check and by_construction entries are not included; weight census "
   "(descriptive), no family, no p-value, moves no claim reason",
   ["research.r6_e39"], "Registered analysis ran; result recorded (including null or contrary) with manifest",
-  ["docs/lab/round6/results/E-39/result.md", "docs/lab/round6/results/E-39/curves/", "docs/lab/round6/results/E-39/manifest.json"],
+  ["docs/lab/engineering/rounds/round6/results/E-39/result.md", "docs/lab/engineering/rounds/round6/results/E-39/curves/", "docs/lab/engineering/rounds/round6/results/E-39/manifest.json"],
   "See E39. Basis: " + STE + "; " + SCA + "; " + SILB + ".", "See E39 null rule.",
-  "Stored raw data of every final confirmatory primary under docs/lab/round6/results/ (hash-checked against their "
+  "Stored raw data of every final confirmatory primary under docs/lab/engineering/rounds/round6/results/ (hash-checked against their "
   "manifests, each produced on the R6-230 evidence build).",
   [("New runs?", "None: only re-analysis of stored raw data; a missing raw file makes that primary `not_run` in E39."),
    ("Which primaries?", "Exactly the primaries listed in the frozen R6-123 registry's claim-reason families (the final "
@@ -390,7 +390,7 @@ F(128, "E39 specification curve over the final confirmatory primaries", "V",
   "Architecture: the R6-002 runner reads the frozen entry E39 (hash-checked) and drives only "
   "scripts/r6/stats/multiverse.py over stored raw data of the final confirmatory primaries listed in the R6-123 "
   "registry (hash-checked against their manifests); no product binary is run; the experiment adds only `python -I` "
-  "scripts and frozen inputs under tests/r6/e39/ and writes results to docs/lab/round6/results/E-39/ with manifest, "
+  "scripts and frozen inputs under tests/r6/e39/ and writes results to docs/lab/engineering/rounds/round6/results/E-39/ with manifest, "
   "attempts and deviations. Qt-free boundary: no product source, CMake or link change; the scripts insert scripts/r6/ "
   "into sys.path explicitly and import the one stats package. Tests: research.r6_e39 first runs the runner self-check "
   "and a dry run on planted robust and fragile tables (labels must come out robust and fragile), then the registered "

@@ -393,13 +393,13 @@ F(173, "Agent-facing MGL studio commands and grammar bundle", "AA",
 
 F(174, "E49 MGL grammar-fuzz census", "AA", [R + "002", R + "004", R + "061", R + "167", R + "168", R + "173"],
   "T28", "experiment", "offline", ["C01-R2", "C05-R3", "C20-R3", "C03-R4"], ["E49"],
-  ["tests/r6/e49/", "docs/lab/round6/results/E-49/"],
+  ["tests/r6/e49/", "docs/lab/engineering/rounds/round6/results/E-49/"],
   "Run E49 through the R6-002 runner calling only `midigenesis_ws studio mgl fuzz --mode grammar|uniform|bytes` and "
   "`studio mgl roundtrip` (bytes mode is the MG-166 mutation baseline): valid derivations, invalid-by-construction "
   "mutants and seeds from R6-004 and stored Round 5 MGL through every stage with crash, time, diagnostic-bound, "
   "stability and round-trip checks",
   ["research.r6_e49"], "Registered analysis ran; result recorded (including null or contrary) with manifest",
-  ["docs/lab/round6/results/E-49/result.md", "docs/lab/round6/results/E-49/counterexamples/"],
+  ["docs/lab/engineering/rounds/round6/results/E-49/result.md", "docs/lab/engineering/rounds/round6/results/E-49/counterexamples/"],
   "See E49.", "See E49 null rule.", FIX + "; R6-167 generated sentences; stored Round 5 MGL as seeds.",
   [("Product bugs found?", "Reported as the result with shrunk inputs; fixes are separate bugs and never re-run into "
     "this entry."),
@@ -411,7 +411,7 @@ F(174, "E49 MGL grammar-fuzz census", "AA", [R + "002", R + "004", R + "061", R 
 F(175, "E50 diagnostic information and fix effectiveness in a repair loop", "AA",
   [R + "002", R + "032", R + "061", R + "170", R + "172", R + "173"], "T28", "experiment",
   "offline", ["C05-R3", "C06-R1", "C02-R4", "C01-R2"], ["E50"],
-  ["tests/r6/e50/", "docs/lab/round6/results/E-50/"],
+  ["tests/r6/e50/", "docs/lab/engineering/rounds/round6/results/E-50/"],
   "Run E50 through the R6-002 runner calling only `midigenesis_ws studio mgl repair` and `studio mgl validate`: "
   "seeded and mined errors under four diagnostic-information arms, scored for one-turn repair and collateral change. "
   "The primary runs on the mock provider (a frozen scripted mechanical repairer, R6-032) and is a mechanism result "
@@ -419,8 +419,8 @@ F(175, "E50 diagnostic information and fix effectiveness in a repair loop", "AA"
   "their funnel is E58 part 3 (block a10) on the MG-286 cells. A paid repairer is an optional extension (not part of pass; "
   "needs a new owner cap)",
   ["research.r6_e50"], "Registered analysis ran; result recorded (including null or contrary) with manifest",
-  ["docs/lab/round6/results/E-50/result.md", "docs/lab/round6/results/E-50/manifest.json",
-   "docs/lab/round6/results/E-50/per-code.json"],
+  ["docs/lab/engineering/rounds/round6/results/E-50/result.md", "docs/lab/engineering/rounds/round6/results/E-50/manifest.json",
+   "docs/lab/engineering/rounds/round6/results/E-50/per-code.json"],
   "See E50.", "See E50 null rule.",
   "R6-169 seeded error set (frozen) and R6-172 mined instances re-seeded into R6-004 songs.",
   [("What does the mock repairer show?", "Whether the diagnostic carries enough information for a fixed mechanical "
@@ -617,14 +617,14 @@ F(218, "Studio theory CLI", "AB", [R + "061", R + "177", R + "216", R + "217"], 
 F(179, "E51 theory-checker precision, recall and disagreement", "AB",
   [R + "002", R + "061", R + "178", R + "216", R + "217", R + "218"], "T29", "experiment", "offline",
   ["C15-R4", "C15-R1", "C13-R1", "C03-R1", "C02-R3", "C17-R3"], ["E51"],
-  ["tests/r6/e51/", "docs/lab/round6/results/E-51/"],
+  ["tests/r6/e51/", "docs/lab/engineering/rounds/round6/results/E-51/"],
   "Run E51 through the R6-002 runner calling only `midigenesis_ws studio theory check` and `studio theory "
   "export-notes`, plus the frozen reference checkers on the exported note lists, on the R6-176 test split and on "
   "unlabelled R6-004 songs and engine output: per-rule precision and recall against construction labels with Wilson "
   "intervals (the only accuracy measure), and product-reference agreement reported as descriptive "
   "inter-implementation agreement with categorised disagreements",
   ["research.r6_e51"], "Registered analysis ran; result recorded (including null or contrary) with manifest",
-  ["docs/lab/round6/results/E-51/result.md", "docs/lab/round6/results/E-51/disagreements.json"],
+  ["docs/lab/engineering/rounds/round6/results/E-51/result.md", "docs/lab/engineering/rounds/round6/results/E-51/disagreements.json"],
   "See E51.", "See E51 null rule.", "R6-176 test split (frozen); R6-004 songs; engine output from R6-004 briefs.",
   [("Disagreement adjudication on unlabelled songs?", "By the written definition applied by a third mechanical "
     "brute-force check; no listening and no judgement calls; categories are reported as counts, not as accuracy."),
@@ -635,12 +635,12 @@ F(179, "E51 theory-checker precision, recall and disagreement", "AB",
 F(180, "E52 key-estimation accuracy, agreement and chord-map circularity", "AB",
   [R + "002", R + "007", R + "061", R + "177", R + "178", R + "218"], "T29", "experiment", "offline",
   ["C01-R4", "C01-R3", "C13-R1", "C20-R2"], ["E52"],
-  ["tests/r6/e52/", "docs/lab/round6/results/E-52/"],
+  ["tests/r6/e52/", "docs/lab/engineering/rounds/round6/results/E-52/"],
   "Run E52 through the R6-002 runner calling only `midigenesis_ws studio theory key` in notes_only and shipped "
   "modes with three profile sets and both bass weights, plus the frozen reference key finder, on the 4,320 R6-176 "
   "key passages and the contradiction cases. It runs before any experiment that cites the realised-key check",
   ["research.r6_e52"], "Registered analysis ran; result recorded (including null or contrary) with manifest",
-  ["docs/lab/round6/results/E-52/result.md", "docs/lab/round6/results/E-52/manifest.json"],
+  ["docs/lab/engineering/rounds/round6/results/E-52/result.md", "docs/lab/engineering/rounds/round6/results/E-52/manifest.json"],
   "See E52.", "See E52 null rule.", "R6-176 key passages (frozen).",
   [("Modal passages?", "Scored for tonic only and reported separately; not in the primary."),
    ("Ambiguous relative pairs?", "Separate class; partial credit table reported, excluded from the primary."),
@@ -755,7 +755,7 @@ X(51, "Theory-checker precision, recall and disagreement",
   "cadence detection on realised notes.",
   "Undetermined rules are listed; the paper says their error rate is not established at this n.",
   "Failing rules are named, their cards and metric descriptions say so, and the paper stops citing them as checked.",
-  weight="contrast", methods=["wilson_ci", "cluster_bootstrap_ci", "cohen_kappa"], fallback="descriptive", moves=[],
+  weight="check", methods=["wilson_ci", "cluster_bootstrap_ci", "cohen_kappa"], fallback="descriptive", moves=[],
   support_rule="precision_lower >= 0.90 and recall_lower >= 0.90 per rule")
 
 X(52, "Key-estimation accuracy, agreement and chord-map circularity",
