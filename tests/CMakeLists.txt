@@ -45,6 +45,14 @@ mg_apply_flags(mgl_tension_cadence_check)
 add_test(NAME core.mgl_tension_cadence COMMAND mg_core_tests mgl_tension_cadence_check)
 set_tests_properties(core.mgl_tension_cadence PROPERTIES PASS_REGULAR_EXPRESSION "mgl_tension_cadence_check: OK")
 
+# MG-637 follow-up (research mismatch item 14, song-engine path): declared section tension carried by gen::FormSection from
+# MGL sections and plans and realized by composeSong (neutral byte identity, measured tonal tension proxy, bass on chord changes).
+mg_test_program(mg_core_tests song_tension_check core_standalone/song_tension_check.cpp)
+target_link_libraries(song_tension_check PRIVATE mg_core)
+mg_apply_flags(song_tension_check)
+add_test(NAME core.song_tension COMMAND mg_core_tests song_tension_check)
+set_tests_properties(core.song_tension PROPERTIES PASS_REGULAR_EXPRESSION "song_tension_check: OK")
+
 # MG-621: chord-aware melody engines (chord_snap, contour span, 3/4 cadence fold, DENSITY sustain mode and strong-beat
 # warning, fractional integer parameter refusal); Qt-free, every preset including the core-only one.
 mg_test_program(mg_core_tests chord_aware_engines_check core_standalone/chord_aware_engines_check.cpp)
@@ -615,6 +623,18 @@ target_link_libraries(production_midi_check PRIVATE mg_core)
 mg_apply_flags(production_midi_check)
 add_test(NAME core.production_midi COMMAND mg_core_tests production_midi_check)
 set_tests_properties(core.production_midi PROPERTIES PASS_REGULAR_EXPRESSION "production_midi_check: OK" RUN_SERIAL TRUE)
+# Research mismatch item 10 (C08): SMF v2 same-key overlap rewrites are reported to the caller (every preset).
+mg_test_program(mg_core_tests smf_overlap_report_check core_standalone/smf_overlap_report_check.cpp)
+target_link_libraries(smf_overlap_report_check PRIVATE mg_core)
+mg_apply_flags(smf_overlap_report_check)
+add_test(NAME core.smf_overlap_report COMMAND mg_core_tests smf_overlap_report_check)
+set_tests_properties(core.smf_overlap_report PROPERTIES PASS_REGULAR_EXPRESSION "smf_overlap_report_check: OK")
+# Research mismatch item 10 (C08): MGL MODULATE writes song key changes; notes unchanged (every preset).
+mg_test_program(mg_core_tests mgl_modulate_key_check core_standalone/mgl_modulate_key_check.cpp)
+target_link_libraries(mgl_modulate_key_check PRIVATE mg_core)
+mg_apply_flags(mgl_modulate_key_check)
+add_test(NAME core.mgl_modulate_key COMMAND mg_core_tests mgl_modulate_key_check "${MG_FIXTURE_DIR}")
+set_tests_properties(core.mgl_modulate_key PROPERTIES PASS_REGULAR_EXPRESSION "mgl_modulate_key_check: OK")
 add_test(NAME cli.midi_export COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_FILE:midigenesis>" "-DWORK=${MG_PROD_WORK}"
          "-DLANES=${MG_PROD_FIX}/lanes_expression.json" "-DMAP=${MG_PROD_FIX}/artmap_valid.json"
          -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/midi_export_test.cmake")
@@ -1643,6 +1663,12 @@ add_test(NAME cli.bad_preset COMMAND midigenesis generate --preset nope --out "$
 add_test(NAME cli.missing_file COMMAND midigenesis analyze "${MG_CLI_OUT}/does-not-exist.mgproj")
 set_tests_properties(cli.validate_generated cli.analyze cli.render cli.export PROPERTIES FIXTURES_REQUIRED cli_song)
 set_tests_properties(cli.export PROPERTIES FIXTURES_SETUP cli_bundle)
+# Research mismatch item 10 (C08): `export` prints every same-key overlap the SMF v2 writer rewrites (never silent).
+add_test(NAME cli.export_midi_rewritten_song COMMAND midigenesis generate --preset progressive_trance --seed 104 --out "${MG_CLI_OUT}/rewritten.mid" --project "${MG_CLI_OUT}/rewritten.mgproj")
+add_test(NAME cli.export_midi_rewritten COMMAND midigenesis export "${MG_CLI_OUT}/rewritten.mgproj" --dir "${MG_CLI_OUT}" --name Rewritten_cli --no-audio)
+set_tests_properties(cli.export_midi_rewritten_song PROPERTIES FIXTURES_SETUP cli_rewritten)
+set_tests_properties(cli.export_midi_rewritten PROPERTIES FIXTURES_REQUIRED cli_rewritten
+    PASS_REGULAR_EXPRESSION "midi_rewritten: track [0-9]+ '[^']*' key [0-9]+: note [0-9]+ at tick [0-9]+ ends at tick [0-9]+ instead of [0-9]+ before note")
 set_tests_properties(cli.reproduce PROPERTIES FIXTURES_REQUIRED cli_bundle PASS_REGULAR_EXPRESSION "identical")
 set_tests_properties(cli.analyze PROPERTIES PASS_REGULAR_EXPRESSION "\"harmony.scale_alignment\"")
 # MG-617: analyze reports which tracks formed the melody line.

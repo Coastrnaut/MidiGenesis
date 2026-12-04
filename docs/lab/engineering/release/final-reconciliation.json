@@ -1,7 +1,7 @@
 {
   "schema": "midigenesis.final_reconciliation",
   "version": 1,
-  "revision": "8b6f1a830199589eeb619448af819a49c2dc17ec",
+  "revision": "dbe635bb1e95c6dbd3f065dff106e7eb0821be89",
   "result": "incomplete",
   "plan_count": 643,
   "ledger_count": 643,
@@ -10,13 +10,12 @@
     "round2": 165,
     "round3": 280,
     "round4": 30,
-    "round5": 31
+    "round5": 32
   },
   "states": {
     "blocked": 2,
-    "in_progress": 1,
-    "pass": 637,
-    "pending": 3
+    "pass": 640,
+    "pending": 1
   },
   "not_passed": [
     {
@@ -32,24 +31,6 @@
       "spec_dir": null
     },
     {
-      "id": "MG-621",
-      "name": "Chord-aware melody engines",
-      "state": "in_progress",
-      "spec_dir": true
-    },
-    {
-      "id": "MG-638",
-      "name": "Whole-mix register planner",
-      "state": "pending",
-      "spec_dir": true
-    },
-    {
-      "id": "MG-639",
-      "name": "Build cache and project count",
-      "state": "pending",
-      "spec_dir": false
-    },
-    {
       "id": "MG-643",
       "name": "Round 5 integration and reconciliation",
       "state": "pending",
@@ -57,9 +38,9 @@
     }
   ],
   "evidence": {
-    "passed": 637,
-    "checks_verified": 4522,
-    "logs_verified": 424,
+    "passed": 640,
+    "checks_verified": 4540,
+    "logs_verified": 430,
     "real_passes": 16,
     "round1_outside_history": 130,
     "round1_revisions_outside_history": 15
@@ -488,17 +469,14 @@
     "note": "none: the ledger declares the Round 3 extension (ledger round5: 611 + 32)"
   },
   "history": {
-    "revision": "8b6f1a830199589eeb619448af819a49c2dc17ec",
-    "commits": 1781,
+    "revision": "dbe635bb1e95c6dbd3f065dff106e7eb0821be89",
+    "commits": 1968,
     "attribution_findings": 0,
     "wording_findings": 0
   },
   "errors": [],
   "next_actions": [
     "Lead: release readiness verdict is no-go (areas: workspace go, provider go, performance no-go, accessibility go, faults go, journeys go, docs go, ci no-go, licensing hold, round4 go, round5 pending); see docs/lab/engineering/release/release-readiness.md. Release stays on HOLD.",
-    "Lead: land, gate and record MG-621 (Chord-aware melody engines); ledger state is in_progress.",
-    "Lead: land, gate and record MG-638 (Whole-mix register planner); ledger state is pending.",
-    "Lead: land, gate and record MG-639 (Build cache and project count); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-643 (Round 5 integration and reconciliation); ledger state is pending.",
     "Lead: after the last feature is recorded on clean main, run `python -I scripts/final_reconcile.py verify --require-complete`, then `write`, commit the report and run `check`.",
     "Owner: MG-092 real-validation sub-gate 'real rendered audio comparison' is pending: Synth renders and descriptors are real computation; cross-engine listening comparison with approved instruments not yet performed",
@@ -593,12 +571,11 @@
       "ids": "MG-612..MG-643",
       "plan": "docs/lab/engineering/autocreator.md",
       "states": {
-        "in_progress": 1,
-        "pass": 28,
-        "pending": 3
+        "pass": 31,
+        "pending": 1
       },
-      "passed": 28,
-      "source_revisions": 2
+      "passed": 31,
+      "source_revisions": 3
     }
   ],
   "evidence_index": {
@@ -762,27 +739,11 @@
     "ids": "MG-612..MG-643",
     "count": 32,
     "states": {
-      "in_progress": 1,
-      "pass": 28,
-      "pending": 3
+      "pass": 31,
+      "pending": 1
     },
-    "passed": 28,
+    "passed": 31,
     "open": [
-      {
-        "id": "MG-621",
-        "name": "Chord-aware melody engines",
-        "state": "in_progress"
-      },
-      {
-        "id": "MG-638",
-        "name": "Whole-mix register planner",
-        "state": "pending"
-      },
-      {
-        "id": "MG-639",
-        "name": "Build cache and project count",
-        "state": "pending"
-      },
       {
         "id": "MG-643",
         "name": "Round 5 integration and reconciliation",

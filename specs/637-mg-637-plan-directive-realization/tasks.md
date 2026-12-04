@@ -83,3 +83,20 @@ superseded for CADENCE by this note, docs/mgl/grammar.md and include/midigenesis
   regenerated). docs/mgl/model-reference.md is generated from src/mgl/examples.cpp (owned by another change) and still
   says CADENCE does not change notes; flagged for the lead.
 - [x] F006 Green and regression: .autonomy/evidence/MG-637/fix-tension-cadence-green.log; moved pins listed there.
+
+## Follow-up 2026-12-03 (second): section tension on the song-engine path (research paper/code mismatch item 14)
+
+Defect fix; spec.md and plan.md are left unchanged. The MGL -> compose request -> composeSong path reported section
+TENSION as `mgl.compile.request_lossy`, so full songs from the song engine ignored it.
+
+- [x] F007 Red test `core.song_tension` (tests/core_standalone/song_tension_check.cpp):
+  .autonomy/evidence/MG-637/fix-song-tension-red.log.
+- [x] F008 `applyTension` moved unchanged to src/generators/tension.cpp (`gen::applyTension`, generators/tension.h);
+  the MGL compiler uses it through `using gen::applyTension` in mgl/directives.h.
+- [x] F009 `gen::FormSection::tension` and `ai::PlanSection::tension` (optional; absent = neutral 0.5, byte-identical
+  output). `toComposeRequest` carries MGL section TENSION (no lossy note for it); plan JSON accepts an optional section
+  `tension` 0..1 (refused outside the range, serialized only when present); `requestFromPlan` carries it; `planSections`
+  stores a declared value as the section's planned tension.
+- [x] F010 `composeSong` applies `gen::applyTension` to each section's engine notes when the section declares a tension
+  (the recurring song theme is not changed). Measured effect and per-preset limits in
+  .autonomy/evidence/MG-637/fix-song-tension-green.log.
