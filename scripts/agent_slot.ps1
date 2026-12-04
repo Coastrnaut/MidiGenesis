@@ -10,7 +10,9 @@
     scripts/agent_slot.ps1 -List                             # slots, their branch and whether they are clean
 
   The lead runs -Release before deleting the merged branch (`git branch -d <branch>`); the slot and its build trees
-  stay. A slot with uncommitted changes is refused, never cleaned. CMAKE_SUPPRESS_REGENERATION is ON in the presets,
+  stay. -Core also configures the Qt-free core tree; it is deprecated for agents (B6, owner 2026-12-03: agents build and
+  test only the Release tree, gates and CI build the core) and prints a warning, but still works for gate or manual use.
+  A slot with uncommitted changes is refused, never cleaned. CMAKE_SUPPRESS_REGENERATION is ON in the presets,
   so this script always re-runs the configure step (cheap when nothing changed; unchanged project files are kept).
 #>
 param(
@@ -43,6 +45,10 @@ if ($List) {
     exit 0
 }
 
+if ($Core) {
+    # B6 (owner, 2026-12-03): agents no longer build or test the Qt-free core presets; gates and CI build the core tree.
+    Write-Warning 'agent_slot: -Core is deprecated for agent slots (B6: agents do not build the core presets; gates and CI do). The core tree is still configured for gate or manual use.'
+}
 if ($Slot -lt 1 -or $Slot -gt 8) { throw 'agent_slot: -Slot must be 1..8' }
 $path = Get-SlotPath $Slot
 
