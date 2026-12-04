@@ -1,0 +1,81 @@
+﻿{
+    "feature":  "MG-655",
+    "run_id":  "20261204T150905Z",
+    "source_revision":  "65762f21f0ea4a7b28ccf412baf1b46ae28b6ad9",
+    "worktree_dirty":  false,
+    "kind":  "native-windows",
+    "environment":  {
+                        "os":  "Microsoft Windows NT 10.0.26300.0",
+                        "machine":  "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+                        "cmake":  "cmake version 4.4.0",
+                        "git":  "git version 2.55.0.windows.3",
+                        "powershell":  "5.1.26100.9818",
+                        "cxx_compiler":  null,
+                        "qt6_dir":  "Qt6_DIR:PATH=C:/Qt/6.11.1/msvc2022_64/lib/cmake/Qt6"
+                    },
+    "requested_steps":  [
+                            "configure",
+                            "build-release",
+                            "test-release",
+                            "core-configure",
+                            "core-build-release",
+                            "core-test-release"
+                        ],
+    "steps":  [
+                  {
+                      "name":  "configure",
+                      "command":  "cmake --preset windows-msvc",
+                      "exit_code":  0,
+                      "log":  ".autonomy/evidence/MG-655/20261204T150905Z/configure.log",
+                      "log_sha256":  "1ab472b18aeb0877f75231705c0efb11178254541154403ab8c698aab629503b",
+                      "duration_s":  71.53,
+                      "finished_utc":  "2026-12-04T15:10:18.0571671Z"
+                  },
+                  {
+                      "name":  "build-release",
+                      "command":  "cmake --build --preset windows-msvc-release -j 24",
+                      "exit_code":  0,
+                      "log":  ".autonomy/evidence/MG-655/20261204T150905Z/build-release.log",
+                      "log_sha256":  "428381a132a5164c1c73914284128c36d99177beaf08568483bd9fc3d93e8665",
+                      "duration_s":  547.98,
+                      "finished_utc":  "2026-12-04T15:19:26.1253884Z"
+                  },
+                  {
+                      "name":  "test-release",
+                      "command":  "ctest --preset windows-msvc-release",
+                      "exit_code":  0,
+                      "log":  ".autonomy/evidence/MG-655/20261204T150905Z/test-release.log",
+                      "log_sha256":  "0a301ececd547cdea0345e388861194459453d51a47ab9eebe98f5e14f4c10f3",
+                      "duration_s":  666.98,
+                      "finished_utc":  "2026-12-04T15:30:33.1296755Z"
+                  },
+                  {
+                      "name":  "core-configure",
+                      "command":  "cmake --preset windows-msvc-core",
+                      "exit_code":  0,
+                      "log":  ".autonomy/evidence/MG-655/20261204T150905Z/core-configure.log",
+                      "log_sha256":  "9275b8674831f23253caebe989dbb14d988f05ee1d115eff746adb33c5c377df",
+                      "duration_s":  18.33,
+                      "finished_utc":  "2026-12-04T15:30:51.4782910Z"
+                  },
+                  {
+                      "name":  "core-build-release",
+                      "command":  "cmake --build --preset windows-msvc-core-release -j 24",
+                      "exit_code":  0,
+                      "log":  ".autonomy/evidence/MG-655/20261204T150905Z/core-build-release.log",
+                      "log_sha256":  "1517e9c90b4210c3517299ab7bcae7f373b83904ed40134ccbf2671cc9b232e2",
+                      "duration_s":  486.01,
+                      "finished_utc":  "2026-12-04T15:38:57.5214008Z"
+                  },
+                  {
+                      "name":  "core-test-release",
+                      "command":  "ctest --preset windows-msvc-core-release",
+                      "exit_code":  0,
+                      "log":  ".autonomy/evidence/MG-655/20261204T150905Z/core-test-release.log",
+                      "log_sha256":  "302f9c643afa16294bd520ac36bab906969b67bf7138fbc18f8cdc11fc6f0130",
+                      "duration_s":  62.32,
+                      "finished_utc":  "2026-12-04T15:39:59.8585592Z"
+                  }
+              ],
+    "gate_worktree":  ".claude/worktrees/slot-2"
+}
