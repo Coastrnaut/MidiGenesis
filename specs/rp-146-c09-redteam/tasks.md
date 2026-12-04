@@ -65,3 +65,7 @@ MVP = US1 (blind case with logged and screened corpus). Then audit (US2) and cla
 - T009: 14 verified evidence items (13 opposing or mixed, 1 supporting for fairness); 3 have no DOI (USENIX, thesis) and are identified by OpenAlex plus the publisher or repository record.
 - T011: blind arguments were written to the scratchpad before Phase 2 and carried into `opposing_argument`.
 - T017: checker OK; two quotes are verbatim in the PDF but split by a ligature or two-column extraction, checked by reading.
+
+## OpenAlex re-run (2026-12-03)
+
+- [X] T018 Re-run the 36 unique preregistered OpenAlex queries (the 39 anonymous calls in lit/search-log-redteam-C09.jsonl) with the bearer key, page 1, per-page 10; compare counts and returned works with screening-redteam-C09.csv: all 36 counts equal and all 360 works already screened for the same reason, so base rates are unchanged; search_note in lit/redteam-C09.json updated and the 36 calls logged

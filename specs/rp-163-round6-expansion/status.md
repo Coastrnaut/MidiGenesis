@@ -74,3 +74,11 @@ An independent read-only review of the 194-feature plan (15 ranked findings: rep
 
 ## Independent review round 2 (2026-12-03)
 Second review findings N1-N22 and round-1 leftovers applied: Qt-free studio_core host (R6-061), alias clauses removed, cadence labeller in R6-217, E40 calibration enforced (R6-127 before 25 confirmatory features; runner refusal in R6-002), E12 removed (R6-057 build-only, E31 owns B-vs-C), verdicts exit 0, single metric-card surface (R6-199), E56 acceptance/drift rules, shared R6-108 census loader for E13/E45, E42 paraphrase typology (Bhagat & Hovy 2013, doi:10.1162/coli_a_00166), not_estimable vs not_run split, validator closure + DAG gate + calibration checks. Result: 207 features, 54 experiments, 38 batches, validator 0 errors, wording scan 0.
+
+## Reevaluation and rework (2026-12-03/04)
+Three independent critiques (paper, Round 6 ideas, Spec Kit prompts) led to a rework: recorded-LLM block first (R6-220..236, E56-E66),
+"Paper v2 evidence pack" deliverable, lean per-skill prompt template (shared preamble, correct spec-dir procedure, Qt-free list from
+src/CMakeLists.txt; prompts.md -47% on equal tables). A fresh review of the rework (grades C/C) led to review-3 fixes: frozen evidence
+build R6-230 before any registered run, machine-readable statistics contract (methods, fallback, reason-level families, moves,
+support rules; Holm once in R6-090), reanalysis/check weights, new units E63 + holdout unseal R6-235, release split R6-242..244,
+baseline refreshed to main d6ed945d. Result: 179 features, 44 experiments, 35 batches, validator 0 errors (commit 686fe3c9).

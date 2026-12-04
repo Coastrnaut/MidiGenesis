@@ -1,22 +1,23 @@
-"""Round 6 design block A2: autonomous production loop and album coherence (R6-091..R6-105, E29..E32).
+"""Round 6 design block A2: autonomous production loop and album coherence (R6-091..R6-105, E29, E31, E32).
 
 Research proposal only (research lead); engineering builds and runs these after the owner starts Round 6.
 Extends, without duplicating: R6-012 recurrence ceilings, R6-014 seam metrics, R6-016 development detector,
-R6-017 re-check gate, R6-037 revision arms and E21, R6-056 album checks. E31 owns the shared-bible vs independent-songs
+R6-017 re-check gate, R6-037 revision strategies, R6-056 album checks. Rework 2026-12-03 (lead D4): E21 (repair vs
+resample) and E30 (stop-rule ablation) are merged into E29 as its ablation R and its stop-rule curve; R6-098 is removed. E31 owns the shared-bible vs independent-songs
 contrast (formerly E12's), analysed once, paired by album brief. One detector library: the motif map (R6-099), the
 selection distance (R6-095) and the duplicate guard (R6-102) query R6-019 all-voices fingerprints, the R6-016
 development types, the R6-008 originality screen and the R6-219 representations; this block adds no second detector.
-Every feature is offline at 0 USD: LLM steps run on the deterministic mock provider (R6-032) and on the replay arm
-(R6-106 cassettes served by the R6-107 strict replay provider), which is coverage-gated on the E33 replay census
-(R6-112): only exact-bound cells run and coverage is reported. Offline-engine and mock results are pipeline or
-mechanism results, never model results. Experiments run through the R6-002 runner calling only
+Every feature is offline at 0 USD: plan steps come from frozen MGL plans (the R6-004 songs, or recorded LLM plans
+of MG-286 read through the R6-220 corpus loader); the deterministic mock provider (R6-032) is a test fixture only.
+Offline-engine results are mechanism results, never model results; no cassette or replay provider is used (the
+cassette stack is replaced by R6-220). Experiments run through the R6-002 runner calling only
 `midigenesis_ws studio <group> <verb>` commands (R6-061); exit codes are the R6-061 classes, verdicts go in the JSON
 `outcome` field.
 Every cited work was verified on 2026-12-03 via the Crossref, arXiv or DataCite API or is in docs/lab/paper/lit/*.json.
 """
 from r6_features import F, PH, THEMES, R, FIX
 from r6_themes import th, OFF
-from r6_experiments import X, SEEDS, PROVIDER, REPLAY
+from r6_experiments import X, SEEDS, PROVIDER
 
 PH.update({
     "O": "Round 6 autonomous production loop",
@@ -29,25 +30,23 @@ THEMES.update({
 
 th("T18", "C06-R1, C06-R2, C06-R3, C06-R4, C02-R4, C05-R1, C12-R4, C13-R3, C14-R2, C14-R3, C20-R2, C20-R4, C09-R3",
    "A bounded autonomous loop (plan, realise, check, locate fault, repair, select, stop) on a draft branch satisfies "
-   "more checked brief constraints than one-shot best-of-N at matched compute (E29), and a preregistered stop rule "
-   "(target reached, or patience 2, or 8 iterations, or budget) keeps final satisfaction within 0.05 of running to the "
-   "ceiling while spending less (E30).",
-   "E29: the loop does not beat matched best-of-N (Wilcoxon p >= 0.05 or the Hodges-Lehmann CI includes 0). E30: the "
-   "one-sided 95% lower bound of (default rule minus fixed-8) is below -0.05, or some constraint family reaches first "
-   "satisfaction after iteration 3 in at least 20% of runs (so the fixed bound of 3 rounds is wrong).",
+   "more checked brief constraints than one-shot best-of-N at matched compute (E29); its secondaries measure located "
+   "repair against resampling (the former E21) and the stop-rule curve (the former E30) on the same traces.",
+   "E29: the loop does not beat matched best-of-N (Wilcoxon p >= 0.05 or the Hodges-Lehmann CI includes 0). Secondary "
+   "(stop rule): the one-sided 95% lower bound of (default rule minus fixed-8) is below -0.05, or some constraint family "
+   "reaches first satisfaction after iteration 3 in at least 20% of runs.",
    "One-shot best-of-N with the same check and the same evaluation and call budget; single pass (N=1) as floor; "
    "ablations: loop with in-place resampling instead of located repair, loop with greedy single-best selection instead "
    "of the diversity archive; stop rules fixed-k (1, 2, 3, 4, 8), patience (1, 2, 3) x margin (0, 0.01), hindsight "
    "oracle stop.",
-   OFF + "; mock and replay arms only",
+   OFF + "; offline engines over frozen and recorded MGL plans",
    "Autonomous mode (MG-369) today enforces limits and staging but has no check-driven loop, no stop rule beyond "
    "calls, time and cost, no decision log per step and no anytime record; the paper's C06 bound on rounds is assumed, "
    "not measured, and resampling is the baseline the literature says to beat.",
    "Support: C06 may say that, as a mechanism with deterministic offline engines (not a model result), the bounded "
    "loop with located repair satisfied more checked (diagnostic) constraints than matched resampling, and cite the "
    "measured round curve per constraint family. Null: C06 keeps 'resampling is a competitive baseline' and reports "
-   "the measured tie with its MDE; a replay arm below the E33 coverage gate is reported as 'not estimable: no stored "
-   "responses for this arm', never as a tie. Contrary: C06 says matched best-of-N "
+   "the measured tie with its MDE. Contrary: C06 says matched best-of-N "
    "was better in MidiGenesis and the autonomous default is changed to best-of-N.")
 
 th("T19", "C18-R1, C18-R2, C18-R3, C18-R4, C17-R3, C02-R2, C19-R2",
@@ -72,23 +71,22 @@ th("T19", "C18-R1, C18-R2, C18-R3, C18-R4, C17-R3, C02-R2, C19-R2",
    "homogenises or links less; C18 reports it and the album loop stays opt-in.")
 
 AUTO_PREDS = [R + "061", R + "032"]
-MOCKQ = ("Provider calls?", "None live: the deterministic mock provider (R6-032, label mock) and the replay arm of "
-         "stored redacted Round 5 responses (R6-106 cassettes served by the R6-107 strict replay provider, label "
-         "replay; only cells the E33 replay census binds exactly run, the rest are missing cells), 0 USD, zero "
-         "outbound connections; mock and offline-engine outputs are pipeline or mechanism results, never model "
-         "results; a paid or live-local arm is an optional extension (not part of pass; needs a new owner cap).")
+MOCKQ = ("Provider calls?", "None: plans come from frozen MGL files (R6-004 songs or recorded LLM plans), the "
+         "deterministic mock provider (R6-032, label mock) is a test fixture only, 0 USD, zero outbound connections; "
+         "offline-engine outputs are mechanism results, never model results; a paid or live-local arm is an optional "
+         "extension (not part of pass; needs a new owner cap).")
 QTFREE = ("Qt-free: orchestration and composer are mg_core modules (src/CMakeLists.txt MG_CORE_MODULES), linked by the "
           "CLI without Qt; the GUI only reads the records through existing panels; new .cpp files are picked up by the "
           "module glob after re-running `cmake --preset`.")
 
 # ---------------------------------------------------------------- O autonomous production loop
 F(91, "Autonomous production loop controller", "O",
-  AUTO_PREDS + [R + "007", R + "017", R + "037", R + "012", R + "014", R + "107"], "T18", "build",
+  AUTO_PREDS + [R + "007", R + "017", R + "037", R + "012", R + "014"], "T18", "build",
   "offline", ["C06-R2", "C06-R4", "C02-R4", "C04-R3"], [],
   ["src/orchestration/autonomy_loop.cpp", "include/midigenesis/orchestration/autonomy_loop.h",
    "tests/r6/autonomy/loop/", "tests/r6/autonomy/scripts/"],
-  "A check-driven loop on top of autonomous mode (MG-369, src/orchestration/autonomous_mode.cpp): plan (offline "
-  "parser, mock or replay plan) -> realise (MGL compile and engines) -> check (R6-007 adherence fields plus R6-012 "
+  "A check-driven loop on top of autonomous mode (MG-369, src/orchestration/autonomous_mode.cpp): plan (a frozen "
+  "MGL plan file: an R6-004 song or a recorded LLM plan; a mock plan in tests) -> realise (MGL compile and engines) -> check (R6-007 adherence fields plus R6-012 "
   "recurrence ceiling and R6-014 seam diagnostics) -> locate the worst failed check -> repair (R6-037 located "
   "repair; resample only when the loop runs in the resample ablation) -> select -> stop; locator, selector and stop "
   "policy are narrow interfaces with simple defaults here (first failed check in lexicographic order, greedy best, "
@@ -115,7 +113,8 @@ F(91, "Autonomous production loop controller", "O",
     "fit) as hard constraints, then R6-012 and R6-014 diagnostics as guards; the MG-216 typicality findings are "
     "reported, not optimised."),
    ("Repair source?", "R6-037 located repair for the located fault; the deterministic revision specialist "
-    "(src/orchestration/revision_specialist.cpp) for engine faults; mock or replay for plan faults."),
+    "(src/orchestration/revision_specialist.cpp) for engine faults; plan faults are reported, not repaired by a "
+    "model (no provider call in Round 6)."),
    ("Where do results go?", "Draft branch of the autonomous session only, staged with checkpoints by the existing "
     "MG-368 rules; main changes only by the person's explicit promotion."),
    MOCKQ,
@@ -148,7 +147,7 @@ F(92, "Stop rules and anytime-quality curve", "O", [R + "091", R + "010"], "T18"
   "stopping criteria).",
   "A run stops without a named rule, the curve decreases, or the final point differs from the selected candidate.",
   "Scripted loops from R6-091 with known improvement sequences.",
-  [("Defaults?", "Target reached, or patience 2 with margin 0.01, or 8 iterations, or the budget; frozen before E30."),
+  [("Defaults?", "Target reached, or patience 2 with margin 0.01, or 8 iterations, or the budget; frozen before E29."),
    ("Objective for patience?", "Lexicographic: satisfied hard constraints, then guard violations (fewer is better), "
     "then the R6-010 Chebyshev score; a tie is no improvement."),
    ("Compute unit?", "One evaluation = one full realise plus check; provider calls and tokens recorded separately; "
@@ -161,7 +160,7 @@ F(92, "Stop rules and anytime-quality curve", "O", [R + "091", R + "010"], "T18"
 F(93, "Decision log and promotion guard", "O", [R + "091", R + "025"], "T18", "build", "offline",
   ["C20-R4", "C09-R3", "C07-R3"], [],
   ["src/orchestration/autonomy_log.cpp", "include/midigenesis/orchestration/autonomy_log.h",
-   "docs/round6/contracts/autonomy-decision-log.md", "tests/r6/autonomy/log/"],
+   "docs/lab/round6/contracts/autonomy-decision-log.md", "tests/r6/autonomy/log/"],
   "Every loop step writes one record (schema mg.auto.decision/1) to the workspace before its effect is shown: step "
   "kind, iteration, input and output revision hashes, check results per field, located fault, action and its "
   "arguments, candidates considered with selection reason, stop evaluation, provider label (offline, mock, replay) and "
@@ -172,7 +171,7 @@ F(93, "Decision log and promotion guard", "O", [R + "091", R + "025"], "T18", "b
   ["core.r6_auto_decision_log", "core.r6_auto_never_promotes", "core.r6_auto_log_chain"],
   "Each scripted run yields one record per step in order with an intact hash chain; a replayed log reproduces the "
   "draft revisions; a planted loop-side promote call is refused and logged; no record contains a planted secret",
-  ["tests/r6/autonomy/log/ ctest logs", "docs/round6/contracts/autonomy-decision-log.md"],
+  ["tests/r6/autonomy/log/ ctest logs", "docs/lab/round6/contracts/autonomy-decision-log.md"],
   "Behaviour: every autonomous decision is inspectable and replayable (C20-R4), and promotion stays a person's act "
   "(C09-R3, C07-R3). Basis: Cemri et al. 2025, doi:10.48550/arXiv.2503.13657 (failures of multi-agent LLM systems "
   "are diagnosed from execution traces, which requires complete step records).",
@@ -190,7 +189,7 @@ F(94, "Fault locator and failure taxonomy", "O", [R + "091", R + "018", R + "036
   "build", "offline",
   ["C05-R1", "C06-R1", "C12-R4"], [],
   ["src/orchestration/autonomy_faults.cpp", "include/midigenesis/orchestration/autonomy_faults.h",
-   "docs/round6/contracts/autonomy-failure-taxonomy.md", "tests/r6/autonomy/faults/"],
+   "docs/lab/round6/contracts/autonomy-failure-taxonomy.md", "tests/r6/autonomy/faults/"],
   "A frozen failure taxonomy with stable codes in two families. Musical-check faults: tempo/metre, key (realised), "
   "length, section count or order, chord fit, register collision, recurrence over ceiling (R6-012), seam (R6-014), "
   "palette and duplicate (album, R6-099..R6-102). Process faults: provider refusal, malformed reply, lint failure, "
@@ -202,7 +201,7 @@ F(94, "Fault locator and failure taxonomy", "O", [R + "091", R + "018", R + "036
   "Each planted musical fault from R6-018 and each process fault from the mock scripts is located to the planted "
   "place and code (exact match on the answer key); unknown failures get code `unclassified` and are counted, never "
   "dropped",
-  ["tests/r6/autonomy/faults/ ctest logs", "docs/round6/contracts/autonomy-failure-taxonomy.md"],
+  ["tests/r6/autonomy/faults/ ctest logs", "docs/lab/round6/contracts/autonomy-failure-taxonomy.md"],
   "Behaviour: the loop repairs a located fault rather than regenerating blindly, and every failure is counted by "
   "type (C05-R1, C06-R1, C12-R4). Basis: Tyen et al. 2024, doi:10.18653/v1/2024.findings-acl.826 (correction "
   "succeeds when the error location is given); Cemri et al. 2025, doi:10.48550/arXiv.2503.13657 (failure taxonomy "
@@ -212,8 +211,8 @@ F(94, "Fault locator and failure taxonomy", "O", [R + "091", R + "018", R + "036
   [("Taxonomy frozen when?", "Before E29; later codes are additions with a version bump, never renames."),
    ("Several failed checks?", "Locate all; repair the highest in the lexicographic order (hard constraint first, "
     "earliest bar first); the rest stay logged."),
-   ("Relation to R6-036?", "R6-036 scores diagnosis arms; this locator is the product component the loop uses and "
-    "is scored on the same answer keys.")],
+   ("Relation to R6-036?", "R6-036 is the labelled seeded-fault set; this locator is the product component the loop "
+    "uses and is scored on its answer key.")],
   "`mg::orch::FaultLocator` over adherence and metric results; no provider use. " + QTFREE)
 
 F(95, "Diversity-preserving candidate selection", "O", [R + "091", R + "010", R + "019"], "T18", "build", "offline",
@@ -254,17 +253,17 @@ STUDIO_EXITS = ("Exit codes are the R6-061 classes only (0 ok, 2 usage, 3 io, 4 
                 "never a new exit code.")
 
 F(96, "Studio CLI for autonomous runs", "O",
-  [R + "061", R + "092", R + "093", R + "094", R + "095", R + "107", R + "108"], "T18", "build",
+  [R + "061", R + "092", R + "093", R + "094", R + "095"], "T18", "build",
   "offline", ["C20-R2", "C20-R4"], [],
-  ["src/cli/studio_auto.cpp", "docs/round6/contracts/auto-cli.md", "tests/r6/autonomy/cli/"],
-  "Headless group `auto` in the R6-061 studio table: `midigenesis_ws studio auto run --brief <json> --provider "
-  "offline|mock|replay --budget <json> --stop <json> --arm loop|best-of-n|single|resample|greedy --seed N`, `studio "
+  ["src/cli/studio_auto.cpp", "docs/lab/round6/contracts/auto-cli.md", "tests/r6/autonomy/cli/"],
+  "Headless group `auto` in the R6-061 studio table: `midigenesis_ws studio auto run --brief <json> --plan <mgl> "
+  "--provider offline|mock --budget <json> --stop <json> --arm loop|best-of-n|single|resample|greedy --seed N`, `studio "
   "auto status`, `studio auto log`, `studio auto curve`, `studio auto faults`, `studio auto stop`; JSON in and out "
   "in the mg.studio.cli/1 envelope; batch mode through `studio run --script`. " + STUDIO_EXITS + " A budget that "
-  "exceeds the configured cap is refused before the run (exit 9); a replay cell with no exact-bound cassette (R6-108) "
-  "is refused with error code `replay.missing_cell` (exit 10), never synthesised; an internal failure is reported "
+  "exceeds the configured cap is refused before the run (exit 9); any provider other than offline or mock is refused "
+  "(exit 7, `orch.auto.provider_refused`); an internal failure is reported "
   "under the R6-061 class of the failing step with error code `orch.auto.internal`. No command promotes; arms used "
-  "by E29/E30 are flags of the same command so the runner calls only the studio CLI",
+  "by E29 are flags of the same command so the runner calls only the studio CLI",
   ["cli.r6_auto_run", "cli.r6_auto_exit_codes", "cli.r6_auto_batch", "cli.r6_auto_no_promote",
    "governance.r6_auto_dependency_direction"],
   "Every listed command returns schema-valid JSON on the scripted runs; every outcome value and error code maps to "
@@ -272,80 +271,59 @@ F(96, "Studio CLI for autonomous runs", "O",
   "reproduces byte-identical outputs on rerun; zero outbound connections (out-of-process connection poll of the "
   "child process); no command or flag promotes; no file under src/orchestration or any other mg_core module "
   "includes a src/cli header (governance scan)",
-  ["tests/r6/autonomy/cli/ transcripts", "docs/round6/contracts/auto-cli.md"],
+  ["tests/r6/autonomy/cli/ transcripts", "docs/lab/round6/contracts/auto-cli.md"],
   "Behaviour: a Claude Code session can script and execute autonomous runs and their experiments headless with "
   "JSON in and out through one fixed interface (C20-R2), with the decision log as the trail (C20-R4). Basis: owner "
   "requirement 4 for Round 6 (studio CLI) and inventory row C20-R2.",
   "A command needs the GUI, returns non-JSON, uses an exit code outside the R6-061 table, can promote, or mg_core "
   "depends on the CLI layer.",
-  "R6-091 mock scripts; R6-004 briefs; R6-108 cassettes for replay cells.",
+  "R6-091 mock scripts; R6-004 briefs and MGL songs.",
   [("Which binary?", "`midigenesis_ws studio`; `auto` is a command group registered in the R6-061 table by the "
     "handler file src/cli/studio_auto.cpp."),
    ("Where does the orchestration logic live?", "In mg_core (mg::orch::AutonomyLoop and its stop, log, locator and "
     "selector parts); the studio handler only parses JSON, calls that public API and serialises the result, so the "
     "dependency points from mg_studio_cli to mg_core and never back."),
-   ("Replay input?", "Cassette ids from the R6-108 builder, served by the strict R6-107 replay provider; a missing "
-    "cell is exit 10 with `replay.missing_cell`."),
+   ("Recorded LLM plans as input?", "Yes, as plain MGL files through `--plan`; the caller verifies their sha256 "
+    "(the recorded-plan corpus loader does in E29); the command itself never contacts a provider."),
    ("Why not exit 3/4/5 for budget stop, cancel and internal error?", "Those codes already mean io, parse and "
     "validation in the R6-061 table; a stop is a normal completed run whose verdict is in `outcome`."),
    MOCKQ],
   "Thin CLI adapter over the public mg_core API AutonomyLoop with JSON schemas in the contract; registered in the "
   "R6-061 table. " + CLI_QTFREE)
 
-F(97, "E29 autonomous loop vs one-shot best-of-N at matched compute", "O",
-  [R + "002", R + "004", R + "061", R + "096", R + "107", R + "112", R + "180"], "T18", "experiment", "offline",
-  ["C06-R1", "C06-R3", "C06-R4", "C02-R4"], ["E29"],
-  ["tests/r6/e29/", "docs/round6/results/E-29/"],
-  "Run E29 through the R6-002 runner calling only `midigenesis_ws studio auto run` (R6-096): loop vs best-of-N vs "
-  "single pass, with the resample and greedy ablations. Offline-engine arm: the primary, a pipeline/mechanism result "
-  "of the loop with deterministic engines, never reported as a model result. Mock arm: pipeline check. Replay arm: "
-  "coverage-gated on the E33 replay census (R6-112): only cells whose stored plan reply is exact-bound run, as a "
-  "separate stratum on the recorded briefs; coverage (bound cells over planned cells) is reported, and if fewer "
-  "cells bind than the entry's MDE needs the arm is `not_estimable` with the census as reason. A paid arm is an optional "
-  "extension (not part of pass; needs a new owner cap)",
-  ["research.r6_e29_mock", "research.r6_e29"],
-  "Registered analysis ran; result recorded with manifest",
-  ["docs/round6/results/E-29/result.md", "docs/round6/results/E-29/anytime-curves.json",
-   "docs/round6/results/E-29/replay-coverage.json"],
-  "See E29. Basis: Snell et al. 2024, doi:10.48550/arXiv.2408.03314 (best-of-N at matched test-time compute is the "
-  "baseline to beat); Madaan et al. 2023, doi:10.48550/arXiv.2303.17651.",
-  "See E29 null rule.",
-  FIX + "; E33-bound cassettes (R6-108) for the replay stratum.",
-  [("Budget?", "12 evaluations and at most 6 provider calls per song for every arm; recorded per run."),
-   ("Relation to E21?", "E21 compares revision strategies on single failed-constraint cases; E29 compares whole "
-    "autonomous runs from brief to stop and records anytime curves."),
-   ("Replay arm empty or tiny?", "Expected: Round 5 stored few reply bodies and none for R6-004 briefs. The arm is "
-    "then `not_estimable` or descriptive with its n, and the result says 'not estimable: no stored responses for this arm', "
-    "never 'not distinguished'."),
-   ("Why does E52 run first?", "The loop's hard constraints include the realised key from the single key module "
-    "(notes_only mode); its accuracy is measured before it drives a primary.")],
-  "Experiment via the R6-002 runner (`python -I scripts/r6/run_experiment.py E29`), which checks the frozen entry hash, calls only `midigenesis_ws studio` commands (R6-061) with JSON in and out and writes the manifest, attempts.jsonl, deviations.md and the result file with its outcome. The strict replay provider R6-107 serves only E33-bound cassettes. No product source changes in this feature, so mg_core stays Qt-free and nothing new links Qt. Test approach: the research ctest runs the entry on its dry-run or mock path and checks the manifest fields, the result schema and the outcome word before the registered run.")
-
-F(98, "E30 stop-rule ablation and round curves", "O",
-  [R + "002", R + "004", R + "061", R + "096", R + "107", R + "112", R + "180"], "T18",
-  "experiment", "offline", ["C06-R3", "C12-R4", "C02-R4"], ["E30"],
-  ["tests/r6/e30/", "docs/round6/results/E-30/"],
-  "Run E30 through the R6-002 runner calling only `midigenesis_ws studio auto run` and `studio auto curve` (R6-096): "
-  "full traces to the ceiling, stop rules applied to the frozen traces, a rerun census on the offline-engine arm "
-  "confirming that truncated traces equal full reruns with the rule active. The offline-engine primary is a "
-  "pipeline/mechanism result, never a model result; mock arm as pipeline check; replay plan steps coverage-gated on "
-  "the E33 census (R6-112): only exact-bound cells run, coverage is reported, below the needed n the arm is "
-  "`not_estimable`. A paid arm is an optional extension (not part of pass; needs a new owner cap)",
-  ["research.r6_e30_mock", "research.r6_e30"],
-  "Registered analysis ran; result recorded with manifest",
-  ["docs/round6/results/E-30/result.md", "docs/round6/results/E-30/round-curves.json",
-   "docs/round6/results/E-30/replay-coverage.json"],
-  "See E30. Basis: Hansen and Zilberstein 1996, doi:10.1145/242587.242593; Prechelt 1998, "
-  "doi:10.1007/3-540-49430-8_3.",
-  "See E30 null rule.",
-  FIX + "; E33-bound cassettes (R6-108) for the replay stratum.",
-  [("Why post hoc on traces?", "The loop is deterministic given seed and arm, so a stop rule only truncates the "
-    "trace; the rerun census (10% of cells, offline) checks this and any mismatch is a deviation."),
-   ("Current bound?", "kMaxWorkflowCritiqueRounds = 3 (include/midigenesis/orchestration/full_song_workflow.h) is the "
-    "fixed-3 arm."),
-   ("Replay arm below the gate?", "`not_estimable` with the E33 census as reason; reported as 'not estimable: no stored "
-    "responses for this arm'.")],
-  "Experiment via the R6-002 runner (`python -I scripts/r6/run_experiment.py E30`), which checks the frozen entry hash, calls only `midigenesis_ws studio` commands (R6-061) with JSON in and out and writes the manifest, attempts.jsonl, deviations.md and the result file with its outcome. The strict replay provider R6-107 serves only E33-bound cassettes. No product source changes in this feature, so mg_core stays Qt-free and nothing new links Qt. Test approach: the research ctest runs the entry on its dry-run or mock path and checks the manifest fields, the result schema and the outcome word before the registered run.")
+F(97, "E29 autonomous loop vs one-shot best-of-N at matched compute (with repair-vs-resample and stop-rule secondaries)", "O",
+  [R + "002", R + "004", R + "037", R + "061", R + "096", R + "220"], "T18", "experiment", "offline",
+  ["C06-R1", "C06-R3", "C06-R4", "C02-R4", "C12-R4"], ["E29"],
+  ["tests/r6/e29/", "docs/lab/engineering/rounds/round6/results/E-29/"],
+  "Run E29 through the R6-002 runner calling only `midigenesis_ws studio auto run` and `studio auto curve` (R6-096): "
+  "loop vs best-of-N vs single pass, with the resample (R) and greedy (G) ablations, on the R6-004 briefs (primary "
+  "stratum) and, as a descriptive stratum, starting from the accepted Claude-written MG-286 plans read through the "
+  "R6-220 loader. Offline engines only: a mechanism result of the loop, never a model result. Merged here (lead D4): "
+  "the former E21 (located repair vs resample on single failed-constraint cases, R6-037) and the former E30 "
+  "(stop rules applied to the full anytime traces, with a 10% rerun census) as secondaries of this one entry, so the "
+  "same traces are analysed once",
+  ["research.r6_e29_dry_run", "research.r6_e29"],
+  "Registered analysis ran; result recorded with manifest; anytime curves, stop-rule table and the failed-constraint "
+  "case table attached",
+  ["docs/lab/engineering/rounds/round6/results/E-29/result.md", "docs/lab/engineering/rounds/round6/results/E-29/anytime-curves.json",
+   "docs/lab/engineering/rounds/round6/results/E-29/stop-rules.json", "docs/lab/engineering/rounds/round6/results/E-29/repair-vs-resample.json"],
+  "H1: the loop satisfies more brief constraints than matched best-of-12 (Wilcoxon on paired brief rates, family C06). "
+  "Falsifier: L does not exceed O (p >= 0.05 or the CI includes 0). Basis: Snell et al. 2024, "
+  "doi:10.48550/arXiv.2408.03314 (best-of-N at matched test-time compute is the baseline to beat); Madaan et al. 2023, "
+  "doi:10.48550/arXiv.2303.17651; Hansen and Zilberstein 1996, doi:10.1145/242587.242593 (stop rules on anytime "
+  "traces).",
+  "Null: the offline loop and matched best-of-N are not distinguished at the stated MDE; C06 keeps 'resampling is a "
+  "competitive baseline'.",
+  FIX + "; R6-037 failed-constraint cases; accepted Claude-written MG-286 MGL plans via the R6-220 loader (descriptive "
+  "stratum).",
+  [("Budget?", "12 evaluations per song for every arm (the traces for the stop-rule secondary run to 24 evaluations); "
+    "recorded per run."),
+   ("Where did E21 and E30 go?", "Merged as secondaries of this entry: repair vs resample on 48 single failed-constraint "
+    "cases by round 2, and the stop-rule table on the same full traces; one registered primary."),
+   ("Model arm?", "None in Round 6: the recorded-plan stratum starts from stored LLM plans but every later step is "
+    "offline, so it is a mechanism result on LLM-written inputs; a live model arm is an optional extension (not part "
+    "of pass; needs a new owner cap).")],
+  "Experiment via the R6-002 runner (`python -I scripts/r6/run_experiment.py E29`), which checks the frozen entry hash, calls only `midigenesis_ws studio` commands (R6-061) with JSON in and out and writes the manifest, attempts.jsonl, deviations.md and the result file with its outcome. No product source changes in this feature, so mg_core stays Qt-free and nothing new links Qt. Test approach: the research ctest runs the entry on its dry-run path and checks the manifest fields, the result schema and the outcome word before the registered run.")
 
 # ---------------------------------------------------------------- P long-form and album coherence
 F(99, "Album motif map with chance baseline", "P", [R + "004", R + "016", R + "019", R + "056", R + "061"], "T19",
@@ -383,15 +361,16 @@ F(99, "Album motif map with chance baseline", "P", [R + "004", R + "016", R + "0
   "src/cli/studio_album_motifs.cpp (mg_studio_cli). " + QTFREE)
 
 F(100, "Song-to-song key, tempo and seam relations", "P",
-  [R + "006", R + "007", R + "014", R + "056", R + "061", R + "177", R + "180"], "T19", "build",
+  [R + "006", R + "007", R + "014", R + "056", R + "061"], "T19", "build",
   "offline", ["C18-R3", "C17-R3"], [],
   ["src/analysis/album_relations.cpp", "include/midigenesis/analysis/album_relations.h",
    "src/composer/autonomous_album_plan.cpp", "include/midigenesis/composer/autonomous_album_plan.h",
    "src/cli/studio_album_relations.cpp", "tests/r6/autonomy/album_relations/"],
   "An album relation plan (schema mg.album.relations/1, stored beside the bible): for each adjacent pair a key "
   "relation (same, relative, dominant or subdominant, step, free), a tempo relation (ratio band, half or double "
-  "time, free) and seam bands; checks use the realised key from the single key module (R6-177, notes_only mode, as "
-  "R6-007 uses it; notes, not the declared field) and "
+  "time, free) and seam bands; checks use the realised key from "
+  "estimateKey with KeyEvidence::NotesOnly (include/midigenesis/analysis/analysis.h, as R6-007 uses it; notes, not the "
+  "declared field) and "
   "realised tempo; song-to-song seam metrics compare the last bars of song i with the first bars of song i+1 "
   "(key distance on the circle of fifths and a profile distance, tempo ratio, density step, register jump, final "
   "cadence) reusing the R6-014 seam metrics at album scale; exposed as `midigenesis_ws studio album relations "
@@ -530,9 +509,9 @@ F(103, "Autonomous album production loop", "P",
   "through the existing src/workspace album code. " + QTFREE)
 
 F(104, "E31 album coherence: album loop vs shared bible vs independent songs", "P",
-  [R + "002", R + "004", R + "057", R + "061", R + "103", R + "096", R + "180"], "T19", "experiment", "offline",
+  [R + "002", R + "004", R + "057", R + "061", R + "103", R + "096"], "T19", "experiment", "offline",
   ["C18-R1", "C18-R2", "C18-R3", "C18-R4"], ["E31"],
-  ["tests/r6/e31/", "docs/round6/results/E-31/"],
+  ["tests/r6/e31/", "docs/lab/engineering/rounds/round6/results/E-31/"],
   "Run E31 through the R6-002 runner calling only `midigenesis_ws studio` commands (`auto album`, `album "
   "motif-map`, `album relations`, `album sequence`, `album duplicates`): album loop (A) vs shared bible (B) vs "
   "independent songs (C), plus all orders of the album-loop songs as sequence baseline. E31 owns the B-vs-C "
@@ -540,7 +519,7 @@ F(104, "E31 album coherence: album loop vs shared bible vs independent songs", "
   "Offline engines (a pipeline/mechanism result, not a model result); mock plan arm as pipeline check only",
   ["research.r6_e31"],
   "Registered analysis ran; result recorded with manifest",
-  ["docs/round6/results/E-31/result.md"],
+  ["docs/lab/engineering/rounds/round6/results/E-31/result.md"],
   "See E31. Basis: Neto et al. 2025, doi:10.1371/journal.pone.0316963; Tevet and Berant 2021, "
   "doi:10.18653/v1/2021.eacl-main.25 (diversity must be measured alongside quality proxies).",
   "See E31 null rule.",
@@ -558,14 +537,14 @@ F(104, "E31 album coherence: album loop vs shared bible vs independent songs", "
 F(105, "E32 near-duplicate guard calibration and album duplicate rate", "P",
   [R + "002", R + "004", R + "008", R + "018", R + "061", R + "102", R + "103"], "T19", "experiment", "offline",
   ["C18-R4", "C19-R2", "C18-R2"], ["E32"],
-  ["tests/r6/e32/", "docs/round6/results/E-32/"],
+  ["tests/r6/e32/", "docs/lab/engineering/rounds/round6/results/E-32/"],
   "Run E32 through the R6-002 runner calling only `midigenesis_ws studio album duplicates` and `studio auto album`: "
   "calibrate the R6-102 threshold on one split of "
   "planted near-duplicates and intended-reuse pairs, freeze it, measure recall and false flags on the other split, "
   "then count near-duplicate pairs in album-loop runs with the guard off and on",
   ["research.r6_e32"],
   "Registered analysis ran; result recorded with manifest",
-  ["docs/round6/results/E-32/result.md"],
+  ["docs/lab/engineering/rounds/round6/results/E-32/result.md"],
   "See E32. Basis: Broder 1997, doi:10.1109/SEQUEN.1997.666900; Yin et al. 2022, doi:10.1007/s42979-022-01220-y.",
   "See E32 null rule.",
   "R6-018 planted transforms on R6-004 songs; E31 album-loop seeds.",
@@ -574,79 +553,59 @@ F(105, "E32 near-duplicate guard calibration and album duplicate rate", "P",
 
 # ---------------------------------------------------------------- experiments
 AUTO_SEEDS = SEEDS + " " + PROVIDER
-REPLAY_GATED = ("Replay arm: coverage-gated on the E33 replay census (R6-112): only cells whose stored redacted Round 5 "
-                "reply is exact-bound to a cassette (R6-108) run, served by the strict replay provider (R6-107) through "
-                "the studio CLI, as a separate stratum on the recorded briefs (R6-004 briefs are new, so no stored reply "
-                "exists for them); coverage (bound cells over planned cells, per arm) is reported; if fewer cells bind "
-                "than the MDE below needs, the arm is `not_estimable` with the census as reason and reads 'not estimable: no "
-                "stored responses for this arm', never 'not distinguished'. Offline-engine and mock results are "
-                "pipeline/mechanism results, never model results.")
+RECORDED = ("Recorded-plan stratum (descriptive): the loop and best-of-N start from the accepted Claude-written MG-286 "
+            "plans (.autonomy/evidence/MG-286/real-claude-20261201T2103Z/mgl/, verified against cells.jsonl through the "
+            "R6-220 loader) instead of the R6-004 plans; every later step is offline, so it is a mechanism result on "
+            "LLM-written inputs, never a model result.")
 
-X(29, "Autonomous loop vs one-shot best-of-N at matched compute",
-  "Does the bounded autonomous loop (check, locate, repair, select, stop) satisfy more checked brief constraints than "
-  "one-shot best-of-N with the same check at the same evaluation and call budget?",
-  ["C06-R1", "C06-R3", "C06-R4", "C02-R4"], ["R6-097"],
-  "Arms (each with budget 12 evaluations and at most 6 provider calls per song): L full loop (R6-091 with R6-094 "
-  "locator, R6-037 located repair, R6-095 archive, R6-092 default stop); O one-shot best-of-12 (12 independent "
-  "realisations, same check, same lexicographic selection; baseline); S single pass (floor); ablations R (loop with "
-  "in-place resampling instead of located repair) and G (loop with greedy single-best selection). Provider arms: "
-  "offline engines (analysed; plan from the frozen MGL briefs; a pipeline/mechanism result of the loop with "
-  "deterministic engines, not a model result), mock (pipeline check, not analysed), replay (plan step from stored "
-  "redacted Round 5 plan replies; descriptive only). " + REPLAY_GATED,
-  "24 briefs x 5 seeds per arm; unit = brief (share of seeds fully satisfied); paired by brief. With n=24 the "
-  "Wilcoxon signed-rank test has about 0.8 power for a standardised paired effect of 0.6 at alpha 0.05 (one primary "
-  "contrast); the MDE at the achieved n is reported. Replay stratum: n = exact-bound cells from the E33 census, "
-  "reported with its coverage.",
-  "Brief-level full-satisfaction rate (all R6-007 hard fields: tempo, metre, realised key from the notes_only mode, "
-  "length, sections, chord fit hold at stop), offline-engine arm (mechanism result), L minus O.",
-  "Normalised area under the best-so-far satisfaction curve vs evaluations (anytime AUC); evaluations to first full "
-  "satisfaction; L vs R (value of location); L vs G (value of the diversity archive); L vs S; held-out guards not in "
-  "the objective (R6-012 recurrence-ceiling violations, R6-014 seam metrics) as exploitation checks; failure counts "
-  "per R6-094 code; replay-stratum rates with Wilson intervals, achieved n and coverage, only if the E33 gate is met.",
-  "Wilcoxon signed-rank on paired brief rates, Hodges-Lehmann shift with percentile bootstrap 95% CI (10,000, seed "
-  "20261203, briefs resampled); secondaries Holm within the entry; replay arm descriptive.",
-  "Fixed n; every brief x seed x arm cell runs once; no interim looks.", "offline",
+X(29, "Autonomous loop vs one-shot best-of-N at matched compute (with repair-vs-resample and stop-rule secondaries)",
+  "Does the bounded autonomous loop (check, locate, repair, select, stop) satisfy more checked note-level brief "
+  "constraints than one-shot best-of-N with the same check at the same evaluation budget, and on the same traces, does located repair "
+  "beat resampling and does the preregistered stop rule keep satisfaction while spending less?",
+  ["C06-R1", "C06-R3", "C06-R4", "C02-R4", "C12-R4"], ["R6-097"],
+  "Arms (budget 12 evaluations per song): L full loop (R6-091 with R6-094 locator, R6-037 located repair, R6-095 "
+  "archive, R6-092 default stop); O one-shot best-of-12 (12 independent realisations, same check, same lexicographic "
+  "selection; baseline); S single pass (floor); ablations R (loop with resampling instead of located repair, the former "
+  "E21 contrast) and G (greedy single-best selection). Offline engines from frozen MGL plans (a mechanism result, not a "
+  "model result). Stop-rule secondary (the former E30): each brief x seed also runs L to the ceiling (8 iterations or 24 "
+  "evaluations) with the full anytime trace; stop rules applied to the frozen traces: fixed-k for k in 1, 2, 3 (current "
+  "workflow bound kMaxWorkflowCritiqueRounds), 4, 8; patience 1, 2, 3 x margin 0, 0.01; default D (target, or "
+  "patience 2 at margin 0.01, or 8 iterations, or budget); hindsight oracle; a 10% rerun census with D active must "
+  "reproduce the truncated traces. Failed-constraint secondary (the former E21): 48 single failed-constraint cases "
+  "(R6-037; realised key and chord fit only) under located repair vs resample at matched budget, rounds "
+  "1..4. " + RECORDED,
+  "24 briefs x 5 seeds per arm; unit = brief (share of seeds fully satisfied); paired by brief. With n = 24 the "
+  "Wilcoxon signed-rank test has about 0.8 power for a standardised paired effect of 0.55 at one-sided alpha 0.05; the MDE at the "
+  "achieved n is reported before the run. Recorded-plan stratum: prompts with an accepted Claude plan "
+  "(n stated), descriptive.",
+  "Brief-level full-satisfaction rate on the note-level fields both strategies can change (realised key by "
+  "KeyEvidence::NotesOnly and chord fit hold at stop), L minus O. Plan-level fields (tempo, metre, length, sections) "
+  "are excluded from the primary and stated as such: they do not vary with the engine seed, so best-of-N over seeds "
+  "can never fix them while located repair edits the field directly, which would make L above O by construction; they "
+  "are reported as a by_construction check.",
+  "Anytime AUC (best-so-far satisfaction vs evaluations); evaluations to first full satisfaction; L vs R; L vs G; L vs "
+  "S; held-out guards not in the objective (R6-012 recurrence-ceiling violations, R6-014 seam metrics) as "
+  "exploitation checks; failure counts per R6-094 code; stop rules: D minus fixed-8 satisfaction (non-inferiority, "
+  "margin -0.05, one-sided bootstrap lower bound), evaluations saved, regret vs the oracle, share of runs per "
+  "constraint family whose first satisfaction falls after iteration 3; failed-constraint cases: restoration without "
+  "breaking another constraint by round 2, located repair vs resample (exact McNemar); recorded-plan stratum rates "
+  "(descriptive).",
+  "Exact Wilcoxon signed-rank on paired brief rates, Hodges-Lehmann shift with percentile bootstrap 95% CI (10,000, "
+  "seed 20261203, briefs resampled); raw p recorded by the runner and adjusted once in R6-090 within family C06-R1 for the primary (one-sided, L above O); secondaries Holm within the entry; "
+  "rerun census as counts; pre-named fallback if the runner refuses Wilcoxon: paired sign test.",
+  "Fixed n; every brief x seed x arm cell runs once; traces computed once; no interim looks.", "offline",
   "L does not exceed O: Wilcoxon p >= 0.05 or the Hodges-Lehmann CI includes 0.",
   "C06 may say that, as a mechanism with deterministic offline engines (not a model result), the bounded loop with "
-  "located repair satisfied more checked (diagnostic) brief constraints than matched best-of-N, with the anytime "
-  "curve; quality and model behaviour stay untested.",
-  "C06 keeps 'resampling is a competitive baseline' and reports the measured offline tie with its MDE; the loop "
-  "stays opt-in. A replay stratum below the E33 gate is reported as 'not estimable: no stored responses for this "
-  "arm', not as a tie.",
+  "located repair satisfied more checked (diagnostic) brief constraints than matched best-of-N, with the anytime curve "
+  "and the measured round curve per constraint family; quality and model behaviour stay untested.",
+  "C06 keeps 'resampling is a competitive baseline' and reports the measured offline tie with its MDE; the loop stays "
+  "opt-in; the fixed 3-round bound is replaced by the measured curve either way.",
   "O beats L: the paper says matched best-of-N was better in MidiGenesis; the autonomous default becomes best-of-N "
   "(engineering note) and C06 is narrowed.",
-  seeds=AUTO_SEEDS)
-
-X(30, "Stop-rule ablation and round curves per constraint family",
-  "Does the preregistered stop rule keep final constraint satisfaction while spending less than running to the "
-  "ceiling, and in which round does each constraint family first become satisfied?",
-  ["C06-R3", "C12-R4", "C02-R4"], ["R6-098"],
-  "Each brief x seed runs loop L once to the ceiling (8 iterations or 24 evaluations) with the full anytime trace. "
-  "Stop rules applied to the frozen traces: fixed-k for k in 1, 2, 3 (current workflow bound), 4, 8 (baseline); "
-  "patience 1, 2, 3 x margin 0, 0.01; target reached; preregistered default D (target reached, or patience 2 with "
-  "margin 0.01, or 8 iterations, or budget); hindsight oracle (best iteration). An offline rerun census reruns 10% of cells "
-  "with D active and requires decision logs identical to the truncated trace. Offline-engine arm analysed (a "
-  "pipeline/mechanism result, not a model result); mock as pipeline check; replay plan steps only where the E33 "
-  "census binds them. " + REPLAY_GATED,
-  "24 briefs x 5 seeds; unit = brief; paired by brief across rules (same traces). Precision: bootstrap CI "
-  "half-width for the D minus fixed-8 difference at most 0.05 expected with 120 traces; achieved half-width reported.",
-  "Brief-level full-satisfaction rate of D minus fixed-8 (non-inferiority, margin -0.05).",
-  "Evaluations saved by D vs fixed-8 (median ratio); regret vs the oracle; fixed-3 vs fixed-8; for each constraint "
-  "family (tempo/metre, key, length/sections, chord fit, guards) the share of runs whose first satisfaction falls "
-  "after iteration 3, with Wilson intervals; rerun-census identity rate.",
-  "One-sided 95% percentile bootstrap lower bound (10,000, seed 20261203, briefs resampled) of the D minus fixed-8 "
-  "difference compared with -0.05; secondaries Holm within the entry; round curves descriptive; census as in the "
-  "conventions.",
-  "Fixed n; traces computed once; no interim looks.", "offline",
-  "Lower bound below -0.05 (D loses satisfaction); secondary falsifier for the fixed bound: any family with at least "
-  "20% of first satisfactions after iteration 3 (Wilson lower bound above 0.2).",
-  "C06 may cite measured round curves per constraint family for the offline loop mechanism (not a model result) and "
-  "a stop rule that saves compute without measurable loss; the 3-round bound is replaced by the measured curve.",
-  "C06 keeps the bound as assumed and reports the measured offline curves with their intervals; a replay stratum "
-  "below the E33 gate reads 'not estimable: no stored responses for this arm'.",
-  "D loses satisfaction or a family keeps improving past round 3: C06 states the measured bound and the default "
-  "stop rule changes.",
-  seeds=AUTO_SEEDS)
+  seeds=AUTO_SEEDS,
+  weight="contrast", family="C06-R1", moves=["C06-R1"],
+  methods=["wilcoxon_signed_rank_exact", "hodges_lehmann", "percentile_bootstrap_ci", "exact_mcnemar", "holm"],
+  fallback="sign_test", support_rule="holm_p < 0.05 and hl_shift(L - O) > 0 on note-level full satisfaction")
 
 X(31, "Album coherence: album loop vs shared bible vs independent songs",
   "Does the autonomous album loop raise held-out cross-track motif links above chance relative to a shared bible "
@@ -663,7 +622,7 @@ X(31, "Album coherence: album loop vs shared bible vs independent songs",
   "from the objective but not an independent detector (stated as a limitation); a secondary uses the R6-219 contour "
   "representation, which the loop never reads.",
   "12 album briefs x 3 seeds x 6 tracks per arm; unit = album brief (seed mean); paired by album brief. Exact "
-  "Wilcoxon signed-rank with n=12 has about 0.8 power for a standardised paired effect near 0.9 at alpha 0.05; the "
+  "Wilcoxon signed-rank with n=12 has about 0.8 power for a standardised paired effect near 0.8 at one-sided alpha 0.05; the "
   "MDE at the achieved n is reported; at n = 12 the contrasts are precision-oriented and every null states the MDE.",
   "Held-out cross-track motif link rate minus its chance baseline (R6-099 chance procedure applied to the R6-019 "
   "detector), A minus B.",
@@ -673,9 +632,9 @@ X(31, "Album coherence: album loop vs shared bible vs independent songs",
   "signature, motif coverage over chance) for A, B and C; percentile of A's chosen order among all 720 orders; "
   "within-album diversity (mean pairwise fingerprint distance) A vs C as non-inferiority with margin 0.05; "
   "near-duplicate pairs per album (R6-102); evaluations used.",
-  "Exact Wilcoxon signed-rank on paired album means, Hodges-Lehmann shift with percentile bootstrap 95% CI (10,000, "
+  "Exact Wilcoxon signed-rank (one-sided, A above B) on paired album means for the primary, raw p recorded by the runner and adjusted once in R6-090 within family C18-R2; Hodges-Lehmann shift with percentile bootstrap 95% CI (10,000, "
   "seed 20261203, album briefs resampled); diversity non-inferiority by one-sided bootstrap lower bound; secondaries "
-  "Holm within the entry.",
+  "Holm within the entry; pre-named fallback: paired sign test.",
   "Fixed n; no interim looks.", "offline",
   "A not higher than B on the held-out link rate over chance (p >= 0.05 or CI includes 0), or A fails diversity "
   "non-inferiority against C.",
@@ -685,7 +644,10 @@ X(31, "Album coherence: album loop vs shared bible vs independent songs",
   "stated); the B vs C result is reported the same way.",
   "A links less or homogenises: reported; the album loop stays opt-in and C18 states the trade-off.",
   seeds=SEEDS + " Offline engines only; the mock plan arm is a pipeline check, never reported as a model result; no "
-  "provider call; zero outbound connections.")
+  "provider call; zero outbound connections.",
+  weight="contrast", family="C18-R2", moves=["C18-R2"],
+  methods=["wilcoxon_signed_rank_exact", "hodges_lehmann", "percentile_bootstrap_ci", "tost", "holm"],
+  fallback="sign_test", support_rule="holm_p < 0.05 and hl_shift(A - B) > 0 and diversity non-inferior to C")
 
 X(32, "Near-duplicate guard calibration and album duplicate rate",
   "Does the album near-duplicate guard find planted near-copies (transposed, re-rhythmed, re-voiced, section "
@@ -700,12 +662,13 @@ X(32, "Near-duplicate guard calibration and album duplicate rate",
   "Jaccard (src/analysis/diversity.cpp); all detectors come from the one shared library. Part 2: E31 arm-A albums rerun with the guard off vs on (same seeds) and arm C.",
   "Split by song: 12 calibration, 12 test songs; test set 12 x 5 = 60 planted positives and 60 intended-reuse "
   "negatives (Wilson half-width about 0.1 near 0.85); part 2: 12 album briefs x 3 seeds, unit = album brief, paired.",
-  "Recall of the frozen guard on test-split planted near-duplicates (Wilson 95% lower bound).",
+  "Recall of the frozen guard on test-split planted near-duplicates (per-song mean over the 12 test songs).",
   "False-flag rate on intended-reuse pairs (Wilson upper bound); recall per transform type; recall of the two "
   "comparison detectors on the same positives (exact McNemar vs the guard); near-duplicate pairs per album guard on "
-  "vs off (Wilcoxon signed-rank) and vs arm C.",
-  "Wilson intervals for rates; exact McNemar for detector comparisons; Wilcoxon signed-rank with Hodges-Lehmann CI "
-  "for part 2; Holm across secondaries.",
+  "vs off (Wilcoxon signed-rank) and vs arm C."
+  " Red-team case RT-C18-1: the album checks cannot separate an album built with a shared bible from an album of near-duplicate tracks (AUC <= 0.6, upheld).",
+  "One-sided t test on per-song recall means against 0.8 (12 test songs, cluster level), raw p recorded by the runner and adjusted once in R6-090 within family C18-R4; Wilson intervals for rates; exact McNemar for detector comparisons; Wilcoxon signed-rank with Hodges-Lehmann CI "
+  "for part 2; Holm across secondaries; pre-named fallback: sign test on per-song recall above 0.8.",
   "Fixed n; threshold frozen before the test split is read.", "offline",
   "Wilson lower bound of recall below 0.8, or the intended-reuse false-flag upper bound above 0.1.",
   "C18-R4 may cite a calibrated album duplication guard with stated recall and false-flag rate; C19-R2 may cite "
@@ -713,4 +676,7 @@ X(32, "Near-duplicate guard calibration and album duplicate rate",
   "C18-R4 keeps 'a pass bounds duplication only' with the measured intervals; the guard stays a diagnostic.",
   "The guard misses planted types or flags intended reuse: the types are named in the paper and the guard is not "
   "used for selection.",
-  seeds=SEEDS + " Offline only; no provider call; zero outbound connections.")
+  seeds=SEEDS + " Offline only; no provider call; zero outbound connections.",
+  weight="contrast", family="C18-R4", moves=["C18-R4"],
+  methods=["cluster_mean_t", "wilson_ci", "exact_mcnemar", "wilcoxon_signed_rank_exact", "hodges_lehmann", "mann_whitney_auc", "holm"],
+  fallback="sign_test", support_rule="holm_p < 0.05 and mean_song_recall > 0.8 and false_flag_upper <= 0.1")

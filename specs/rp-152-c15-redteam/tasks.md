@@ -58,4 +58,4 @@ MVP = US1 (blind case). Then US2 audit, then US3 assembly and validation.
 
 ## Phase 7: Convergence
 
-- [ ] T014 Resolve OpenAlex work IDs for all 11 included evidence items once the OpenAlex daily budget resets (no funds added), add DataCite arXiv-DOI identity lookups for huang2018-musictransformer (arXiv 1809.04281) and lehmkuhl2025-piano (arXiv 2511.07268), log each call to docs/lab/paper/lit/search-log-redteam-C15.jsonl and fill the `openalex` fields in docs/lab/paper/lit/redteam-C15.json per FR-005 (partial)
+- [X] T014 Resolve OpenAlex work IDs for all 11 included evidence items once the OpenAlex daily budget resets (no funds added), add DataCite arXiv-DOI identity lookups for huang2018-musictransformer (arXiv 1809.04281) and lehmkuhl2025-piano (arXiv 2511.07268), log each call to docs/lab/paper/lit/search-log-redteam-C15.jsonl and fill the `openalex` fields in docs/lab/paper/lit/redteam-C15.json per FR-005 (done 2026-12-03: 11/11 resolved, title exact; both DataCite lookups confirm; 18 calls logged)

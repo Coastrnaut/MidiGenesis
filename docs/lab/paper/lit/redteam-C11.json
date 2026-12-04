@@ -6,7 +6,7 @@
   "docs/lab/paper/lit/C11.json: claim_text, revised_claim, reasons[].text, reasons[].revised_text (C11-R1..R4)",
   "docs/lab/paper/scope.md"
  ],
- "search_note": "Authenticated OpenAlex quota was exhausted (HTTP 429, reset about 8.6 h) when the search started, so every preregistered query ran on Crossref (rows 20) plus DataCite arXiv (page size 10), giving at least 15 screened per query. Canonical works the keyword search missed were added by title or DOI lookups outside the preregistered set. These out-of-set lookups are recorded only in search-log-redteam-C11.jsonl (27 calls: 11 with source datacite-title, 16 with source datacite-doi, each tagged with the reason R1..R4 they served); screening-redteam-C11.csv does not mark them, and its rows do not distinguish lookup hits from preregistered hits. The anonymous OpenAlex tier was used only for identity, in two calls logged with reason verify: one DOI-filter call covering 22 included DOIs (source 'openalex-doi-filter (anonymous)') and one title search (source 'openalex-title (anonymous)'). The blind opposing drafts were frozen in the session scratchpad before any C11 source was read. SSRN full texts sit behind a bot check and were not fetched; SSRN works are abstract-only leads. Deviation note 2026-12-03: these two keyless OpenAlex calls were made against the owner rule (OpenAlex only with the bearer key; no keyless fallback after a 429). They are disclosed here and in docs/lab/paper/deviations.md item 19. They will be re-run with the bearer key when OpenAlex is available, and any result that differs will be replaced.",
+ "search_note": "Authenticated OpenAlex quota was exhausted (HTTP 429, reset about 8.6 h) when the search started, so every preregistered query ran on Crossref (rows 20) plus DataCite arXiv (page size 10), giving at least 15 screened per query. Canonical works the keyword search missed were added by title or DOI lookups outside the preregistered set. These out-of-set lookups are recorded only in search-log-redteam-C11.jsonl (27 calls: 11 with source datacite-title, 16 with source datacite-doi, each tagged with the reason R1..R4 they served); screening-redteam-C11.csv does not mark them, and its rows do not distinguish lookup hits from preregistered hits. The anonymous OpenAlex tier was used only for identity, in two calls logged with reason verify: one DOI-filter call covering 22 included DOIs (source 'openalex-doi-filter (anonymous)') and one title search (source 'openalex-title (anonymous)'). The blind opposing drafts were frozen in the session scratchpad before any C11 source was read. SSRN full texts sit behind a bot check and were not fetched; SSRN works are abstract-only leads. Deviation note 2026-12-03: these two keyless OpenAlex calls were made against the owner rule (OpenAlex only with the bearer key; no keyless fallback after a 429). They are disclosed here and in docs/lab/paper/deviations.md item 19. They will be re-run with the bearer key when OpenAlex is available, and any result that differs will be replaced. Re-run 2026-12-03 with the bearer key: the DOI filter now covered all 25 DOIs named by the evidence (published and arXiv DOIs; the anonymous call named 22) and returned 18 works; every recorded OpenAlex ID matched (titles and years agree; one published-versus-arXiv title variant noted on Let Me Speak Freely). The title search for Which Agent Causes Task Failures and When did not return the work in its top 10; a direct works/doi lookup resolved it to W6948524426, which fills the one openalex field the anonymous calls had left empty. No verdict or count changed.",
  "preregistered_queries": {
   "R1": [
    "large language model sensitivity to prompt formatting evaluation",
@@ -130,7 +130,8 @@
      "direct": true,
      "music_domain": false,
      "bearing": "Any single fixed format in a common contract is a treatment whose effect differs per model, so the contract itself is confounded with the provider arm (interaction), not neutral.",
-     "limitations": "Classification tasks with few-shot prompts; not agentic or music; already cited by C11 as contrary."
+     "limitations": "Classification tasks with few-shot prompts; not agentic or music; already cited by C11 as contrary.",
+     "openalex_note": "confirmed 2026-12-03 with the bearer key (DOI filter): title and year match, 4 authors"
     },
     {
      "work_key": "doi:10.1162/tacl_a_00681",
@@ -151,7 +152,8 @@
      "direct": true,
      "music_domain": false,
      "bearing": "Single-template comparisons do not support ranking claims; a common contract with one template fixes one draw from a distribution of rankings.",
-     "limitations": "Benchmarks are classic NLP tasks; already cited by C11 as contrary and conceded."
+     "limitations": "Benchmarks are classic NLP tasks; already cited by C11 as contrary and conceded.",
+     "openalex_note": "confirmed 2026-12-03 with the bearer key (DOI filter): title and year match, 6 authors"
     },
     {
      "work_key": "doi:10.48550/arxiv.2408.04667",
@@ -172,7 +174,8 @@
      "direct": true,
      "music_domain": false,
      "bearing": "Residual run-to-run variance sits below any contract; single-run comparisons through the layer confound provider with noise.",
-     "limitations": "Preprint; partly industry authors; C11 cites it as R4 contrary only."
+     "limitations": "Preprint; partly industry authors; C11 cites it as R4 contrary only.",
+     "openalex_note": "confirmed 2026-12-03 with the bearer key (DOI filter): title and year match, 13 authors"
     },
     {
      "work_key": "doi:10.21203/rs.3.rs-9776212/v1",
@@ -193,7 +196,8 @@
      "direct": true,
      "music_domain": false,
      "bearing": "Holding the client contract fixed does not hold the serving stack fixed: the same declared weights diverge across providers and runs, so a local-versus-remote difference measured through a common layer bundles model, precision, engine and nondeterminism.",
-     "limitations": "Single-author, non-peer-reviewed preprint; one snapshot (May 2026); 54 hand-written prompts; creative tasks scored by exact match only; open-weight models only (no closed provider)."
+     "limitations": "Single-author, non-peer-reviewed preprint; one snapshot (May 2026); 54 hand-written prompts; creative tasks scored by exact match only; open-weight models only (no closed provider).",
+     "openalex_note": "confirmed 2026-12-03 with the bearer key (DOI filter): title and year match, 1 authors"
     },
     {
      "work_key": "doi:10.18653/2026.nllp-1.17",
@@ -214,7 +218,8 @@
      "direct": true,
      "music_domain": false,
      "bearing": "The contract/harness around a model can shrink or reorder model gaps; the measured local-vs-remote gap is a property of the chosen contract, not of the arms alone.",
-     "limitations": "Single provider family (Claude); industrial workshop paper; same point as HAL (already cited by C11)."
+     "limitations": "Single provider family (Claude); industrial workshop paper; same point as HAL (already cited by C11).",
+     "openalex_note": "confirmed 2026-12-03 with the bearer key (DOI filter): title and year match, 3 authors"
     },
     {
      "work_key": "doi:10.48550/arxiv.2405.14782",
@@ -235,7 +240,8 @@
      "direct": false,
      "music_domain": false,
      "bearing": "SUPPORTS the need for shared, documented evaluation code (the paper's R1), but the same table shows any one shared style favours some models; included for representativeness.",
-     "limitations": "Open models scored locally (indirect under the C11 rule per round-3 review)."
+     "limitations": "Open models scored locally (indirect under the C11 rule per round-3 review).",
+     "openalex_note": "confirmed 2026-12-03 with the bearer key (DOI filter): title and year match, 30 authors"
     }
    ],
    "audit": {
@@ -284,7 +290,8 @@
      "direct": true,
      "music_domain": false,
      "bearing": "A declared-capable endpoint under a supported model name returned empty visible output, billed normally and raised no warning; a check against declared capabilities would pass these requests.",
-     "limitations": "Single-author, non-peer-reviewed preprint; one snapshot (May 2026); 54 hand-written prompts; creative tasks scored by exact match only; open-weight models only (no closed provider)."
+     "limitations": "Single-author, non-peer-reviewed preprint; one snapshot (May 2026); 54 hand-written prompts; creative tasks scored by exact match only; open-weight models only (no closed provider).",
+     "openalex_note": "confirmed 2026-12-03 with the bearer key (DOI filter): title and year match, 1 authors"
     },
     {
      "work_key": "doi:10.48550/arxiv.2504.04715",
@@ -305,7 +312,8 @@
      "direct": true,
      "music_domain": false,
      "bearing": "What is served under a declared name cannot be confirmed from the client; capability checks operate on declarations, not on the served model.",
-     "limitations": "Preprint; threat model partly simulated; C11 already cites it (under R1, where round 3 said it bears more on R2)."
+     "limitations": "Preprint; threat model partly simulated; C11 already cites it (under R1, where round 3 said it bears more on R2).",
+     "openalex_note": "confirmed 2026-12-03 with the bearer key (DOI filter): title and year match, 4 authors"
     },
     {
      "work_key": "doi:10.1145/3830454.3846660",
@@ -326,7 +334,8 @@
      "direct": true,
      "music_domain": false,
      "bearing": "For any OpenAI-compatible endpoint other than the vendor's own, the declared model name and capabilities are not reliable inputs to a capability check.",
-     "limitations": "Shadow/reseller APIs, not official vendor APIs or a local runtime; bears only if MidiGenesis admits compatible third-party endpoints."
+     "limitations": "Shadow/reseller APIs, not official vendor APIs or a local runtime; bears only if MidiGenesis admits compatible third-party endpoints.",
+     "openalex_note": "confirmed 2026-12-03 with the bearer key (DOI filter): title and year match, 6 authors"
     },
     {
      "work_key": "doi:10.48550/arxiv.2501.10868",
@@ -347,7 +356,8 @@
      "direct": true,
      "music_domain": false,
      "bearing": "MIXED: supports per-provider checks, but shows acceptance of a request is not evidence the feature works; checks must be empirical, not declarative.",
-     "limitations": "Empirical coverage measured with one small model; C11 cites it as support only."
+     "limitations": "Empirical coverage measured with one small model; C11 cites it as support only.",
+     "openalex_note": "confirmed 2026-12-03 with the bearer key (DOI filter): title and year match, 9 authors"
     },
     {
      "work_key": "doi:10.1162/99608f92.5317da47",
@@ -368,7 +378,8 @@
      "direct": true,
      "music_domain": false,
      "bearing": "MIXED: supports pinned-version checks, but for closed models a pinned alias may not be available or may be retired; checks cannot prevent drift they cannot see.",
-     "limitations": "2023 models; the code result is mostly formatting (used by C11 in both R2 and R4)."
+     "limitations": "2023 models; the code result is mostly formatting (used by C11 in both R2 and R4).",
+     "openalex_note": "confirmed 2026-12-03 with the bearer key (DOI filter): title and year match, 3 authors"
     }
    ],
    "audit": {
@@ -416,7 +427,8 @@
      "direct": false,
      "music_domain": false,
      "bearing": "Token-based cost records are not commensurable across a local and a remote model with different tokenizers; trade-offs must be normalised per task.",
-     "limitations": "About languages, not MGL; already cited by C11 as contrary and conceded."
+     "limitations": "About languages, not MGL; already cited by C11 as contrary and conceded.",
+     "openalex_note": "confirmed 2026-12-03 with the bearer key (DOI filter): title and year match, 4 authors"
     },
     {
      "work_key": "doi:10.18653/2026.findings-emnlp.363",
@@ -437,7 +449,8 @@
      "direct": false,
      "music_domain": false,
      "bearing": "The cost record for a remote reasoning model is the provider's statement, not a measurement; local token counts are measured, so the two arms' records differ in kind.",
-     "limitations": "Inflation is simulated, not observed; already conceded by C11."
+     "limitations": "Inflation is simulated, not observed; already conceded by C11.",
+     "openalex_note": "confirmed 2026-12-03 with the bearer key (DOI filter): title and year match, 10 authors"
     },
     {
      "work_key": "doi:10.48550/arxiv.2511.05502",
@@ -458,7 +471,8 @@
      "direct": true,
      "music_domain": false,
      "bearing": "Local latency is dominated by the runtime, so a local-vs-remote latency record compares runtimes and hardware, not models or locality.",
-     "limitations": "Industry preprint; one machine; Qwen-2.5 only; not peer reviewed."
+     "limitations": "Industry preprint; one machine; Qwen-2.5 only; not peer reviewed.",
+     "openalex_note": "confirmed 2026-12-03 with the bearer key (DOI filter): title and year match, 8 authors"
     },
     {
      "work_key": "doi:10.48550/arxiv.2402.18158",
@@ -479,7 +493,8 @@
      "direct": false,
      "music_domain": false,
      "bearing": "MIXED: 4-bit local models are usually close to full precision, but the precision of the local arm is a confound the cost-quality record must state; smaller local models at lower bits lose quality.",
-     "limitations": "Older open models; not agentic; no music."
+     "limitations": "Older open models; not agentic; no music.",
+     "openalex_note": "confirmed 2026-12-03 with the bearer key (DOI filter): title and year match, 9 authors"
     }
    ],
    "audit": {
@@ -528,7 +543,8 @@
      "direct": true,
      "music_domain": false,
      "bearing": "A serving-layer fault returned as a successful call with empty output (finish_reason length) is neither a transport error nor a composition error by surface signs; it would be booked as a model/task failure.",
-     "limitations": "Single-author, non-peer-reviewed preprint; one snapshot (May 2026); 54 hand-written prompts; creative tasks scored by exact match only; open-weight models only (no closed provider)."
+     "limitations": "Single-author, non-peer-reviewed preprint; one snapshot (May 2026); 54 hand-written prompts; creative tasks scored by exact match only; open-weight models only (no closed provider).",
+     "openalex_note": "confirmed 2026-12-03 with the bearer key (DOI filter): title and year match, 1 authors"
     },
     {
      "work_key": "doi:10.18653/v1/2024.emnlp-industry.91",
@@ -549,7 +565,8 @@
      "direct": true,
      "music_domain": false,
      "bearing": "Format demands degrade task quality model-dependently; separating parse failures does not remove the format's effect, which surfaces as task failure.",
-     "limitations": "Later critiques dispute size of effect; C11 cites it as support for R4."
+     "limitations": "Later critiques dispute size of effect; C11 cites it as support for R4.",
+     "openalex_note": "confirmed 2026-12-03 with the bearer key (DOI filter): W4404783537, 2024, 6 authors; the published EMNLP Industry title reads \"Let Me Speak Freely? A Study On The Impact Of Format Restrictions On Large Language Model Performance.\" while the record keeps the arXiv v-title of the version read; the arXiv preprint is W4406302175. Same work, no identity mismatch"
     },
     {
      "work_key": "doi:10.18653/2026.findings-emnlp.1963",
@@ -570,7 +587,8 @@
      "direct": true,
      "music_domain": false,
      "bearing": "The same format can turn into failures for one model and gains for another, so a format-failure category is partly a model property.",
-     "limitations": "Clinical MCQ, local open models; mechanistic focus."
+     "limitations": "Clinical MCQ, local open models; mechanistic focus.",
+     "openalex_note": "confirmed 2026-12-03 with the bearer key (DOI filter): title and year match, 5 authors"
     },
     {
      "work_key": "doi:10.48550/arxiv.2505.00212",
@@ -580,7 +598,7 @@
      "venue": "ICML 2025 (arXiv; not resolved in OpenAlex)",
      "doi": "10.48550/arXiv.2505.00212",
      "arxiv": "2505.00212",
-     "openalex": null,
+     "openalex": "W6948524426",
      "url": "https://arxiv.org/abs/2505.00212",
      "pdf_path": "docs/pdf/arxiv-2505.00212.pdf",
      "cache_sha256": "1d8b788987d06a6337fd923995e3e8c0514cc0a3cb5e758cf9510f4d7cc9032c",
@@ -591,7 +609,8 @@
      "direct": true,
      "music_domain": false,
      "bearing": "Root-cause attribution in multi-step LLM pipelines is hard even for annotated logs; category labels beyond obvious transport errors are approximate.",
-     "limitations": "Multi-agent step attribution, harder than an infra/format/task split; partial bearing."
+     "limitations": "Multi-agent step attribution, harder than an infra/format/task split; partial bearing.",
+     "openalex_note": "resolved 2026-12-03 with the bearer key via works/doi:10.48550/arxiv.2505.00212 (title exact, 2025); the DOI filter and the title search did not return it (the anonymous title search had left it unresolved); OpenAlex lists a second location, ICML 2025 (PMLR v267, zhang25cq), for the same work"
     },
     {
      "work_key": "doi:10.52202/085713-4082",
@@ -612,7 +631,8 @@
      "direct": true,
      "music_domain": false,
      "bearing": "SUPPORTS that non-model failure categories can be defined and annotated reliably; included for representativeness.",
-     "limitations": "Multi-agent systems; C11 cites it as a contrary (shared surface symptoms)."
+     "limitations": "Multi-agent systems; C11 cites it as a contrary (shared surface symptoms).",
+     "openalex_note": "confirmed 2026-12-03 with the bearer key (DOI filter): title and year match, 13 authors"
     }
    ],
    "audit": {
