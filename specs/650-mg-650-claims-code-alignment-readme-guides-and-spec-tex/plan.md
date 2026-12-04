@@ -188,6 +188,7 @@ tests/CMakeLists.txt                              # one include line
 
 - MG-644 (Round 6 bootstrap) and any later round activation must update the README status markers in the same change,
   or `governance.r6_readme_status` fails; lead to note in the MG-644 merge.
+- Analyze round 1 LOW: FR-013/FR-014 are boundary constraints without a dedicated check; T020 confirms them by diff.
 - The loopback check parses C++ text with regular expressions; it is deliberately strict (unclassifiable shape fails).
 
 ## Complexity Tracking
