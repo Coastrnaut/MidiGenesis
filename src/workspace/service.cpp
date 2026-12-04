@@ -509,16 +509,22 @@ Result<WorkspaceService::Prepared> WorkspaceService::prepare(StoreReader& rd, co
 
     // Locks: only a person's explicit lock change (or undo/redo/restore of one) may change the lock summary; locked
     // material that stays locked must be unchanged.
-    const auto before = lockKeys(base->locks);
-    const auto after = lockKeys(req.proposed.locks);
+    // MG-829: plus the identity keys of the locked tracks, so a lock change on one of several same-named tracks is seen
+    // and the person's unlock exempts exactly that track.
+    auto before = lockKeys(base->locks);
+    auto after = lockKeys(req.proposed.locks);
+    before.merge(orch::lockedTrackKeys(base->score));
+    after.merge(orch::lockedTrackKeys(req.proposed.score));
     std::vector<std::string> exempt;
     if (before != after) {
         if (caller.kind != ActorKind::User)
             return R::fail("ws.service.not_permitted", "only the person can lock or unlock material");
         if (req.kind != ChangeKind::LockChange && !isRestoreKind(req.kind))
             return R::fail("ws.service.locked", "lock changes need kind lock_change");
+        // MG-829: a track's lock change is exempted by its identity key only; the name key "track:<name>" of the summary
+        // never exempts, so renaming a locked track (its name leaves the summary) stays a change of locked material.
         for (const auto& k : before)
-            if (!after.count(k)) exempt.push_back(k);
+            if (!after.count(k) && k.rfind("track:", 0) != 0) exempt.push_back(k);
     }
     if (auto v = orch::lockViolations(base->score, req.proposed.score, exempt); !v.empty()) {
         // MG-443: region locks are named with the person's reason. MG-655: a locked section also names the notes sounding

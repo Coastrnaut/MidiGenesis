@@ -255,12 +255,36 @@ std::vector<RegionLock> lockedSectionRegions(const Composition& c) {
 
 bool noteSoundsIn(const Note& n, const RegionLock& l) { return l.end > l.start && overlaps(n.start, soundEnd(n.start, n.duration), l); }
 
+namespace {
+// MG-829: " (track <n> of <total>)" for a track violation key "<name>" (unique name) or "<name>#<n>" (shared name).
+std::string trackPosition(const Composition& c, const std::string& key) {
+    const std::string total = std::to_string(c.tracks.size());
+    std::size_t hits = 0, at = 0;
+    for (std::size_t i = 0; i < c.tracks.size(); ++i)
+        if (c.tracks[i].name == key) {
+            ++hits;
+            at = i;
+        }
+    if (hits == 1) return " (track " + std::to_string(at + 1) + " of " + total + ")";
+    const auto hash = key.rfind('#');
+    if (hash == std::string::npos || hash + 1 >= key.size()) return {};
+    std::size_t pos = 0;
+    for (std::size_t i = hash + 1; i < key.size(); ++i) {
+        if (key[i] < '0' || key[i] > '9' || pos > c.tracks.size()) return {};
+        pos = pos * 10 + static_cast<std::size_t>(key[i] - '0');
+    }
+    if (pos == 0 || pos > c.tracks.size() || c.tracks[pos - 1].name != key.substr(0, hash)) return {};
+    return " (track " + std::to_string(pos) + " of " + total + ")";
+}
+}  // namespace
+
 std::string describeLockViolations(const Composition& before, const std::vector<std::string>& violations) {
     auto locks = regionLocksOf(before);
     std::string out;
     for (const auto& v : violations) {
         if (!out.empty()) out += ", ";
         out += v;
+        if (v.rfind("track:", 0) == 0) out += trackPosition(before, v.substr(6));  // MG-829
         if (v.rfind("region:", 0) == 0 && locks.ok())
             for (const auto& l : locks.value())
                 if ("region:" + l.id == v) out += " (reason: " + l.reason + ")";

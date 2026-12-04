@@ -22,6 +22,7 @@ public:
     bool isMock() const override { return inner_.isMock(); }
     ProviderCapabilities capabilities() const override { return inner_.capabilities(); }
     void cancel() override { inner_.cancel(); }
+    void resetCancel() override { inner_.resetCancel(); }  // MG-832
     StructuredResponse send(const StructuredRequest& req) override {
         if (auto f = validateRequest(req, inner_.capabilities())) return failedResponse(inner_, *f);
         StructuredResponse r = inner_.send(req);
@@ -101,7 +102,11 @@ ProviderChain::~ProviderChain() {
 std::string ProviderChain::name() const { return top_->name(); }
 bool ProviderChain::isMock() const { return top_->isMock(); }
 mg::ai::ProviderCapabilities ProviderChain::capabilities() const { return top_->capabilities(); }
-void ProviderChain::cancel() { top_->cancel(); }
+void ProviderChain::cancel() {
+    cancelSeen_ = true;
+    top_->cancel();
+}
+void ProviderChain::resetCancel() { top_->resetCancel(); }
 
 mg::ai::StructuredResponse ProviderChain::send(const mg::ai::StructuredRequest& req) {
     // MG-590: the outcome observer (studio connection status) sees the start and the typed outcome; nothing else.
@@ -116,6 +121,7 @@ mg::ai::StructuredResponse ProviderChain::send(const mg::ai::StructuredRequest& 
     QElapsedTimer t;
     t.start();
     auto r = top_->send(req);
+    if (cancelSeen_.exchange(false)) top_->resetCancel();  // MG-832: the cancel stopped this request only
     lastWallMs_ = t.elapsed();
     if (outcome_) {
         outcome.finished = true;

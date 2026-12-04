@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <array>
 #include <optional>
+#include <set>
 
 namespace mg {
 
@@ -233,6 +234,30 @@ Result<Json> migrateCompositionJson(const Json& j) {
         out["schemaVersion"] = kSchemaVersion;
     }
     return out;
+}
+
+std::size_t assignMissingTrackIds(Composition& c) {
+    std::set<StableId> seen;
+    bool needed = false;
+    for (const auto& t : c.tracks)
+        if (t.id == 0 || !seen.insert(t.id).second) needed = true;
+    if (!needed) return 0;
+    StableId used = 0;
+    for (const auto& t : c.tracks) {
+        used = std::max(used, t.id);
+        for (const auto& n : t.notes) used = std::max(used, n.id);
+    }
+    if (c.nextId <= used) c.nextId = used + 1;
+    seen.clear();
+    std::size_t given = 0;
+    for (auto& t : c.tracks) {
+        if (t.id == 0 || !seen.insert(t.id).second) {
+            t.id = c.allocateId();
+            seen.insert(t.id);
+            ++given;
+        }
+    }
+    return given;
 }
 
 namespace {

@@ -569,14 +569,15 @@ void TestOrchLeadComposer::budgetExhausted() {
     QCOMPARE(mock.calls(), 0);
     QCOMPARE(p.provenance.source, orch::ProvenanceSource::Offline);
     QVERIFY(p.provenance.fallbackReason.find("budget") != std::string::npos);
-    // a time budget of zero discards even a valid answer
+    // MG-832 (RP-178 F5-03): an ok answer later than the time budget is kept and marked late, never discarded
     ai::ScriptedModelProvider mock2("scripted-lead", mockCaps(), {okText(kSuggestion)});
     ctx.provider = &mock2;
     ctx.budget.maxCalls = 1;
     ctx.budget.maxMillis = -1;
     const auto q = planOk(trance5(), ctx);
-    QCOMPARE(q.provenance.source, orch::ProvenanceSource::Offline);
-    QVERIFY(q.provenance.fallbackReason.find("time") != std::string::npos);
+    QCOMPARE(q.provenance.source, orch::ProvenanceSource::Mock);
+    QVERIFY(q.provenance.fallbackReason.empty());
+    QVERIFY(q.provenance.lateMillis >= 0);
 }
 
 MG_QTEST_GUILESS_MAIN(test_orch_lead_composer, TestOrchLeadComposer)
