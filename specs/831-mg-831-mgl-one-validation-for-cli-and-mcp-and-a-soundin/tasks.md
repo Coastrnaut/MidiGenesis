@@ -59,10 +59,10 @@ description: "Task list for MG-831 (R6-255): one MGL validation for CLI and MCP,
 
 ## Phase 5: Polish and cross-cutting
 
-- [ ] T017 Merge main (commit at once), Release build, test-count check `ctest --preset windows-msvc-release -N -R "^(unit\.r6_mcp_validate_matches_cli|core\.r6_mgl_pickup_sounds|docs\.r6_model_reference_pickup)"` = 3, run the named tests with the escaped R6RX
-- [ ] T018 Full Release ctest `-j 8` below-normal; rerun load timeouts alone; known main failures (governance.round6_migration, ledger_extend*_negative, round6_bootstrap, ledger_extend_round6, final_reconcile) reported, not fixed; core-release build/tests skipped (B6, the gate covers); `governance.r6_pin_manifest` green
-- [ ] T019 Write `.autonomy/evidence/MG-831/mgl-parity.md` (commands, exit codes, log sha256, revision, changed goldens) with the logs beside it
-- [ ] T020 Checklist count 0 (`grep -c "\- \[ \]" specs/831-*/checklists/*.md`), slot clean, P9 report
+- [X] T017 Merge main (commit at once), Release build, test-count check `ctest --preset windows-msvc-release -N -R "^(unit\.r6_mcp_validate_matches_cli|core\.r6_mgl_pickup_sounds|docs\.r6_model_reference_pickup)"` = 3, run the named tests with the escaped R6RX
+- [X] T018 Full Release ctest `-j 8` below-normal; rerun load timeouts alone; known main failures (governance.round6_migration, ledger_extend*_negative, round6_bootstrap, ledger_extend_round6, final_reconcile) reported, not fixed; core-release build/tests skipped (B6, the gate covers); `governance.r6_pin_manifest` green
+- [X] T019 Write `.autonomy/evidence/MG-831/mgl-parity.md` (commands, exit codes, log sha256, revision, changed goldens) with the logs beside it
+- [X] T020 Checklist count 0 (`grep -c "\- \[ \]" specs/831-*/checklists/*.md`), slot clean, P9 report
 
 ## Dependencies
 
