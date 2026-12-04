@@ -569,6 +569,12 @@ implementation contracts: [round2-musical-intelligence.md](round2-musical-intell
 
 **S101** Leonhard Euler (1741). *Solutio problematis ad geometriam situs pertinentis*. Commentarii academiae scientiarum Petropolitanae 8:128-140 (presented 1736); Euler Archive E53. No DOI; <https://scholarlycommons.pacific.edu/euler-works/53/>. Accessed 2026-11-30; verification: official page (Euler Archive record https://scholarlycommons.pacific.edu/euler-works/53/ (title, original source citation Commentarii vol. 8 pp. 128-140, published 1741)).
 
+- Claim (Euler Archive bibliographic record; the Latin text was not read): Euler's solution of the Königsberg bridges problem, the origin of the degree condition for traversing every edge exactly once (per title and standard attribution).
+- Limitations / opposing findings: Record-level verification only; the full characterisation (connected graph with all degrees even has a closed traversal) is completed by Hierholzer (S102), stated from standard usage.
+- Provenance / licence: 1741 original public domain; archive page cited, nothing reproduced.
+- Decision: MG-240: Eulerian traversal fails with graph.not_eulerian on odd degrees; the Königsberg multigraph is a test fixture.
+- Informs: MG-240
+
 **S111** Deb, K.; Pratap, A.; Agarwal, S.; Meyarivan, T. (2002). *A fast and elitist multiobjective genetic algorithm: NSGA-II*. IEEE Transactions on Evolutionary Computation 6(2):182-197. DOI 10.1109/4235.996017; <https://doi.org/10.1109/4235.996017>. Accessed 2026-11-30; verification: bibliographic record (https://api.crossref.org/works/10.1109/4235.996017).
 
 - Claim (title/scope; text not read): fast non-dominated sorting into Pareto fronts and a crowding distance preferring less crowded solutions within a front.
@@ -577,12 +583,6 @@ implementation contracts: [round2-musical-intelligence.md](round2-musical-intell
 - Decision: MG-274 ranks candidates by non-dominated fronts with crowding distance as tie-breaker; weights order only within a front; unknown objectives incomparable by default.
 - Informs: MG-274
 
-
-- Claim (Euler Archive bibliographic record; the Latin text was not read): Euler's solution of the Königsberg bridges problem, the origin of the degree condition for traversing every edge exactly once (per title and standard attribution).
-- Limitations / opposing findings: Record-level verification only; the full characterisation (connected graph with all degrees even has a closed traversal) is completed by Hierholzer (S102), stated from standard usage.
-- Provenance / licence: 1741 original public domain; archive page cited, nothing reproduced.
-- Decision: MG-240: Eulerian traversal fails with graph.not_eulerian on odd degrees; the Königsberg multigraph is a test fixture.
-- Informs: MG-240
 
 **S102** Carl Hierholzer; Chr. Wiener (1873). *Ueber die Möglichkeit, einen Linienzug ohne Wiederholung und ohne Unterbrechung zu umfahren*. Mathematische Annalen 6(1):30-32. DOI 10.1007/BF01442866; <https://doi.org/10.1007/BF01442866>. Accessed 2026-11-30; verification: bibliographic record (https://api.crossref.org/works/10.1007/BF01442866).
 
@@ -6380,8 +6380,6 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Test: tests/workspace_qt/test_fault_edit_race.cpp (everyInterleaving)
 - Decision: MG-565: all 21 interleavings of the two step sequences, with disjoint and colliding edits, are run deterministically.
 - Informs: MG-565
-
-### Round 3 concurrent edit race sources (MG-565)
 
 **S923** Sebastian Burckhardt, Pravesh Kothari, Madanlal Musuvathi, Santosh Nagarakatte (2010). *A Randomized Scheduler with Probabilistic Guarantees of Finding Bugs*. Microsoft Research technical report MSR-TR-2010-3 (also ASPLOS 2010). No DOI; <https://www.microsoft.com/en-us/research/publication/a-randomized-scheduler-with-probabilistic-guarantees-of-finding-bugs/>. Accessed 2026-12-01; verification: abstract (Read-only fetch of the Microsoft Research publication page (abstract) on 2026-12-01 (MG-565 research))
 
