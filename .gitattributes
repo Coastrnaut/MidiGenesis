@@ -28,3 +28,5 @@ tests/fixtures/r6_decompile_overlap/** -text
 # MG-659 (R6-004) frozen main fixture set: hashes in manifest.json are taken over the exact LF bytes
 tests/fixtures/r6/main/** -text
 tests/fixtures/r6/manifest.json -text
+# MG-837 mg_ledger writer corpus: the expected file is the exact LF output of json.dumps(indent=2) (byte compare)
+tests/ledger_cpp/fixtures/* -text
