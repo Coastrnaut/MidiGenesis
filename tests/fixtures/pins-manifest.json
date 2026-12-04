@@ -187,6 +187,11 @@
       "why": "MG-665: content hashes of the recorded source MGL files (input provenance)"
     },
     {
+      "glob": "tests/r6/mgl_parity/SOURCES.md",
+      "class": "input",
+      "why": "MG-831: content hashes of the RP-178 area-4 audit plans copied as the CLI/MCP parity corpus (input provenance)"
+    },
+    {
       "glob": "tests/r6/critique/stored/manifest.json",
       "class": "input",
       "why": "MG-672: content hashes of the stored critique sources and census (input integrity)"
