@@ -12,46 +12,46 @@ Audience: autonomous feature agent and the lead at merge. Depth: merge gate. Sco
 
 ## Requirement Completeness
 
-- [ ] CHK001 Does every behaviour of the spec (card per metric, `unchecked` default, the five `checked` metrics, the generated table) have at least one Given/When/Then acceptance scenario? [Completeness, Spec §User Stories 1-2]
-- [ ] CHK002 Are negative scenarios written as Given/When/Then for each detectable failure named in the input (missing card, uncited `checked`, stale table)? [Completeness, Spec §US1 AS4-5, §US2 AS2-3]
-- [ ] CHK003 Are all card fields (construct, evidence status, reference, known failure modes, interpretation) enumerated with their allowed content? [Completeness, Spec §FR-001..FR-003, data-model.md]
-- [ ] CHK004 Is the content of the generated table (columns, order, status counts) specified? [Completeness, Spec §FR-007]
-- [ ] CHK005 Are the requirements for the registry export carrying the card stated, including that existing fields stay unchanged? [Completeness, Spec §FR-006, §FR-010]
-- [ ] CHK006 Is the treatment of metrics that X6 tested but did not pass (misassigned, not measurable) specified? [Edge Case, Spec §Edge Cases]
+- [x] CHK001 Does every behaviour of the spec (card per metric, `unchecked` default, the five `checked` metrics, the generated table) have at least one Given/When/Then acceptance scenario? [Completeness, Spec §User Stories 1-2]
+- [x] CHK002 Are negative scenarios written as Given/When/Then for each detectable failure named in the input (missing card, uncited `checked`, stale table)? [Completeness, Spec §US1 AS4-5, §US2 AS2-3]
+- [x] CHK003 Are all card fields (construct, evidence status, reference, known failure modes, interpretation) enumerated with their allowed content? [Completeness, Spec §FR-001..FR-003, data-model.md]
+- [x] CHK004 Is the content of the generated table (columns, order, status counts) specified? [Completeness, Spec §FR-007]
+- [x] CHK005 Are the requirements for the registry export carrying the card stated, including that existing fields stay unchanged? [Completeness, Spec §FR-006, §FR-010]
+- [x] CHK006 Is the treatment of metrics that X6 tested but did not pass (misassigned, not measurable) specified? [Edge Case, Spec §Edge Cases]
 
 ## Requirement Clarity
 
-- [ ] CHK007 Are the success criteria measurable with concrete counts (100% of metrics, exactly 5 `checked`, byte-equal table)? [Clarity, Spec §SC-001..SC-003]
-- [ ] CHK008 Is "cited check" defined precisely enough to decide pass or fail (which documents count, what the reference must name)? [Clarity, Spec §FR-004, plan §Design]
-- [ ] CHK009 Is "construct" defined so that filling it introduces no new claim? [Clarity, Spec §Assumptions, research D5]
-- [ ] CHK010 Is `literature-only` defined, and is it stated when (if ever) it may be assigned in this feature? [Clarity, Spec §Edge Cases, research D3]
-- [ ] CHK011 Is "equals the registry content" defined (which export, which comparison, line endings)? [Clarity, Spec §SC-003, plan §Assumptions]
+- [x] CHK007 Are the success criteria measurable with concrete counts (100% of metrics, exactly 5 `checked`, byte-equal table)? [Clarity, Spec §SC-001..SC-003]
+- [x] CHK008 Is "cited check" defined precisely enough to decide pass or fail (which documents count, what the reference must name)? [Clarity, Spec §FR-004, plan §Design]
+- [x] CHK009 Is "construct" defined so that filling it introduces no new claim? [Clarity, Spec §Assumptions, research D5]
+- [x] CHK010 Is `literature-only` defined, and is it stated when (if ever) it may be assigned in this feature? [Clarity, Spec §Edge Cases, research D3]
+- [x] CHK011 Is "equals the registry content" defined (which export, which comparison, line endings)? [Clarity, Spec §SC-003, plan §Assumptions]
 
 ## Requirement Consistency
 
-- [ ] CHK012 Do the requirements agree with Clarification Q1 (status only from docs/lab/paper and the registry, no new search)? [Consistency, Spec §Clarifications, §FR-004..FR-005]
-- [ ] CHK013 Do the requirements agree with Clarification Q2 (card with the registry; catalog check reads it; MG-287 harness untouched)? [Consistency, Spec §FR-012, plan §Design]
-- [ ] CHK014 Is surface work (CLI, MCP, GUI) consistently excluded across spec, Clarification Q3 and plan? [Consistency, Spec §Assumptions]
-- [ ] CHK015 Do the plan Assumptions and the spec Edge Cases agree on the list of `checked` metrics and on `literature-only` being unused? [Consistency, plan §Assumptions]
+- [x] CHK012 Do the requirements agree with Clarification Q1 (status only from docs/lab/paper and the registry, no new search)? [Consistency, Spec §Clarifications, §FR-004..FR-005]
+- [x] CHK013 Do the requirements agree with Clarification Q2 (card with the registry; catalog check reads it; MG-287 harness untouched)? [Consistency, Spec §FR-012, plan §Design]
+- [x] CHK014 Is surface work (CLI, MCP, GUI) consistently excluded across spec, Clarification Q3 and plan? [Consistency, Spec §Assumptions]
+- [x] CHK015 Do the plan Assumptions and the spec Edge Cases agree on the list of `checked` metrics and on `literature-only` being unused? [Consistency, plan §Assumptions]
 
 ## Error and Exit-Code Semantics
 
-- [ ] CHK016 Are the failure outputs of both named tests specified (exit status, message naming the metric id or the differing line)? [Completeness, contracts/metric-card.md]
-- [ ] CHK017 Is it stated that the feature adds no new product exit code or diagnostic code (R6-061 table unchanged; no result.outcome verdict involved)? [Consistency, plan §Assumptions]
+- [x] CHK016 Are the failure outputs of both named tests specified (exit status, message naming the metric id or the differing line)? [Completeness, contracts/metric-card.md]
+- [x] CHK017 Is it stated that the feature adds no new product exit code or diagnostic code (R6-061 table unchanged; no result.outcome verdict involved)? [Consistency, plan §Assumptions]
 
 ## Traceability
 
-- [ ] CHK018 Does every acceptance scenario map to one of the named tests `core.r6_metric_validity` or `governance.r6_metric_validity_table`? [Traceability, Spec §US1-2]
-- [ ] CHK019 Is the evidence file for each acceptance item named (generated table, test logs under `.autonomy/evidence/MG-646/`)? [Traceability, Gap]
-- [ ] CHK020 Is each `checked` status traceable to a specific location in docs/lab/paper (experiments.md X6)? [Traceability, Spec §US1 AS3]
+- [x] CHK018 Does every acceptance scenario map to one of the named tests `core.r6_metric_validity` or `governance.r6_metric_validity_table`? [Traceability, Spec §US1-2]
+- [x] CHK019 Is the evidence file for each acceptance item named (generated table, test logs under `.autonomy/evidence/MG-646/`)? [Traceability, Gap]
+- [x] CHK020 Is each `checked` status traceable to a specific location in docs/lab/paper (experiments.md X6)? [Traceability, Spec §US1 AS3]
 
 ## Constraints
 
-- [ ] CHK021 Is the Qt-free core constraint stated for the card data? [Constraint, Spec §FR-011]
-- [ ] CHK022 Are offline default, zero outbound connections and 0 USD stated? [Constraint, Spec §Clarifications Q4, §FR-011]
-- [ ] CHK023 Is it stated that evidence contains no credentials or private paths? [Constraint, plan §Constitution Check VII]
-- [ ] CHK024 Is the generator constrained to run with `python -I`? [Constraint, Spec §FR-007]
-- [ ] CHK025 Is preservation of metric values, ids, order and the frozen baseline snapshot required? [Constraint, Spec §FR-010, §SC-005]
+- [x] CHK021 Is the Qt-free core constraint stated for the card data? [Constraint, Spec §FR-011]
+- [x] CHK022 Are offline default, zero outbound connections and 0 USD stated? [Constraint, Spec §Clarifications Q4, §FR-011]
+- [x] CHK023 Is it stated that evidence contains no credentials or private paths? [Constraint, plan §Constitution Check VII]
+- [x] CHK024 Is the generator constrained to run with `python -I`? [Constraint, Spec §FR-007]
+- [x] CHK025 Is preservation of metric values, ids, order and the frozen baseline snapshot required? [Constraint, Spec §FR-010, §SC-005]
 
 ## Notes
 
