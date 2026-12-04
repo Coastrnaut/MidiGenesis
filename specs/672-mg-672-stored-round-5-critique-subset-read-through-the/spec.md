@@ -24,6 +24,16 @@ changes (the MG-642 real-song stages S5a "First critique" and S5b "Final critiqu
 means a record identity yielded by the corpus loader together with its source id as listed in the committed R6-220
 source census.
 
+## Clarifications
+
+### Session 2026-12-04
+
+- Q: Too few items? → A: Report the count; E48 treats this arm as descriptive in any case.
+- Q: Credentials or request ids? → A: Never copied; request ids hashed.
+- Q: Labels? → A: None added by hand; the checker labels statements at run time in E48.
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound connections, 0 USD; LLM evidence only from recorded data (R6-220 corpus loader or stored responses) labelled with model and date; the mock arm is a pipeline check.
+- Q: Is the stored critique text copied into the manifest? → A: No (reversible lead decision, the conservative option under the privacy rule): each item is referenced by source path, a pointer into the source and the item sha256; E48 reads the text from the source through the loader-provided path and verifies the hash. Only the offline-measured guard facts are copied.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Frozen, provenance-recorded stored-critique subset (Priority: P1)
@@ -127,6 +137,10 @@ The lead relies on the governance test to fail when the subset is not trustworth
   scanned code uses a network or provider client; it MUST include negative self-tests for each.
 - **FR-009**: No product code changes: data, scripts, docs and test registration only; mg_core stays Qt-free and
   offline behaviour is unchanged.
+- **FR-010**: The manifest MUST carry no hand-made support, faithfulness or quality labels on items; statements are
+  labelled only at run time by the E48 checker.
+- **FR-011**: The feature MUST make zero outbound connections and spend 0 USD: no provider, network or LLM client is
+  used by its selection or check code.
 
 ### Key Entities
 
