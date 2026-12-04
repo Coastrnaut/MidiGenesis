@@ -121,6 +121,32 @@ else()
     message(STATUS "sccache_optin: real tree (${real_gen}) status ${real_status}, no launcher, no MSBuild props")
 endif()
 
+# 10. CI is the only place that downloads sccache: the workflow pins a version, checks the archive's SHA-256 before use
+#     and opts in through MIDIGENESIS_SCCACHE with the Ninja CI presets; no CMake file downloads it.
+set(workflow "${CMAKE_CURRENT_LIST_DIR}/../../.github/workflows/windows-ci.yml")
+if(EXISTS "${workflow}")
+    file(READ "${workflow}" wf)
+    foreach(re IN ITEMS "SCCACHE_VERSION: v[0-9]+[.][0-9]+[.][0-9]+"
+                        "SCCACHE_ZIP_SHA256: [0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]"
+                        "Get-FileHash -Algorithm SHA256"
+                        "-ne [$]env:SCCACHE_ZIP_SHA256"
+                        "MIDIGENESIS_SCCACHE: 'ON'"
+                        "SCCACHE_GHA_ENABLED: 'true'"
+                        "--preset windows-msvc-ci-ninja")
+        if(NOT wf MATCHES "${re}")
+            _mg_fail("sccache_optin: CI workflow lacks '${re}'")
+        endif()
+    endforeach()
+endif()
+file(GLOB_RECURSE cmake_files "${CMAKE_CURRENT_LIST_DIR}/../../cmake/*.cmake")
+list(APPEND cmake_files "${CMAKE_CURRENT_LIST_DIR}/../../CMakeLists.txt")
+foreach(f IN LISTS cmake_files)
+    file(READ "${f}" t)
+    if(t MATCHES "sccache[^\n]*(DOWNLOAD|https?://)|(DOWNLOAD|https?://)[^\n]*sccache")
+        _mg_fail("sccache_optin: ${f} downloads sccache; only CI may")
+    endif()
+endforeach()
+
 get_property(failures GLOBAL PROPERTY MG_BUILD_TEST_FAILURES)
 list(LENGTH failures n)
 if(n GREATER 0)
