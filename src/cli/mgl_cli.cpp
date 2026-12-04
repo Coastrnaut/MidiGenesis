@@ -18,6 +18,7 @@
 #include "midigenesis/midi/smf.h"
 #include "midigenesis/mgl/compiler.h"
 #include "midigenesis/mgl/decompiler.h"
+#include "midigenesis/mgl/editor.h"
 #include "midigenesis/mgl/coverage.h"
 #include "midigenesis/mgl/examples.h"
 #include "midigenesis/mgl/exit_codes.h"
@@ -207,10 +208,19 @@ std::optional<std::string> planText(const mgl::Document& d, bool json, const std
 int cmdValidate(const Args& a) {
     if (a.positional.size() != 1) return usage("validate takes exactly one PLAN");
     int ec = 0;
-    auto doc = loadPlan(a.positional[0], ec);
-    if (!doc) return ec;
-    auto r = mgl::previewCompile(*doc);
-    printDiagnostics(a.positional[0], r.diagnostics);
+    auto text = readInput(a.positional[0], ec);
+    if (!text) return ec;
+    // MG-831 (RP-178 F4-01): the one validation shared with MCP mgl.validate and the studio check: load (text or JSON)
+    // plus the generator-free compile stages, bounded once.
+    auto check = mgl::checkPlan(*text);
+    printDiagnostics(a.positional[0], check.diagnostics);
+    if (!check.document) {
+        CliExit e = mgl::cliExitCode(check.diagnostics);
+        if (e == CliExit::Ok) e = CliExit::Parse;
+        return code(e);
+    }
+    const mgl::Document* doc = &*check.document;
+    const mgl::PreviewReport& r = *check.preview;
     if (a.has("lint")) {  // MG-619: plan lint after validation (also when validation failed, so structural findings still show)
         const auto lint = mgl::lintPlan(*doc);
         if (a.has("json")) {

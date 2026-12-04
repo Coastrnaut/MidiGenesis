@@ -104,6 +104,10 @@ struct FullSongReport {
     std::string title;  // the composed song's title
     std::string finalBranch, finalRevision, finalHash;
     std::string critiqueStop;  // "" when no review stage
+    // MG-834 (R6-258, RP-178 F5-09): the stop's detail with the findings left ("" when no review stage) and the number of
+    // critique rounds evaluated (kept or rolled back). JSON critique_detail, rounds_run.
+    std::string critiqueDetail;
+    std::size_t roundsRun = 0;
     std::size_t tracks = 0;
     int bars = 0;
     double seconds = 0;

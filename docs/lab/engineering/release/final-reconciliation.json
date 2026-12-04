@@ -1,7 +1,7 @@
 {
   "schema": "midigenesis.final_reconciliation",
   "version": 1,
-  "revision": "e2325b10a91b5dc03a45d0c018b5c6fb231d799d",
+  "revision": "d526a434f1254416ea8d8b04c1c1e6dcd1622299",
   "result": "incomplete",
   "plan_count": 869,
   "ledger_count": 869,
@@ -11,12 +11,12 @@
     "round3": 280,
     "round4": 30,
     "round5": 32,
-    "round6": 29
+    "round6": 32
   },
   "states": {
     "blocked": 2,
-    "pass": 670,
-    "pending": 197
+    "pass": 673,
+    "pending": 194
   },
   "not_passed": [
     {
@@ -992,12 +992,6 @@
       "spec_dir": false
     },
     {
-      "id": "MG-831",
-      "name": "MGL: one validation for CLI and MCP, and a sounding PICKUP",
-      "state": "pending",
-      "spec_dir": false
-    },
-    {
       "id": "MG-833",
       "name": "Spend safety: limits, cost panel and request journal on every AI path",
       "state": "pending",
@@ -1016,12 +1010,6 @@
       "spec_dir": false
     },
     {
-      "id": "MG-837",
-      "name": "mg_ledger library, validate and the byte-for-byte differential harness",
-      "state": "pending",
-      "spec_dir": false
-    },
-    {
       "id": "MG-838",
       "name": "mg_ledger record, set, extend, wording and lint",
       "state": "pending",
@@ -1036,12 +1024,6 @@
     {
       "id": "MG-840",
       "name": "mg_ledger bind, premerge, generated files, round bootstrap and the cutover",
-      "state": "pending",
-      "spec_dir": false
-    },
-    {
-      "id": "MG-841",
-      "name": "Gate workflow preset, job limits and the gate manifest in CMake",
       "state": "pending",
       "spec_dir": false
     },
@@ -1215,9 +1197,9 @@
     }
   ],
   "evidence": {
-    "passed": 670,
-    "checks_verified": 4720,
-    "logs_verified": 484,
+    "passed": 673,
+    "checks_verified": 4738,
+    "logs_verified": 490,
     "real_passes": 16,
     "round1_outside_history": 130,
     "round1_revisions_outside_history": 15
@@ -1646,8 +1628,8 @@
     "note": "none: the ledger declares the Round 3 extension (ledger round6: 643 + 184 + 42 amendment record(s) (MG-828..MG-869))"
   },
   "history": {
-    "revision": "e2325b10a91b5dc03a45d0c018b5c6fb231d799d",
-    "commits": 2735,
+    "revision": "d526a434f1254416ea8d8b04c1c1e6dcd1622299",
+    "commits": 2802,
     "attribution_findings": 0,
     "wording_findings": 0
   },
@@ -1814,15 +1796,12 @@
     "Lead: land, gate and record MG-826 (Paper v2 evidence pack assembly); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-827 (Round 6 integration and reconciliation); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-830 (MIDI fidelity: markers, key changes and one export report for every MIDI path); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
-    "Lead: land, gate and record MG-831 (MGL: one validation for CLI and MCP, and a sounding PICKUP); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-833 (Spend safety: limits, cost panel and request journal on every AI path); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-834 (Drafts and provenance: promote merges, approvals name their author, compose rounds run); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-835 (Test-suite honesty and end-user failure-path tests); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
-    "Lead: land, gate and record MG-837 (mg_ledger library, validate and the byte-for-byte differential harness); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-838 (mg_ledger record, set, extend, wording and lint); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-839 (mg_ledger evidence, owner-review, baseline and CI evidence); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-840 (mg_ledger bind, premerge, generated files, round bootstrap and the cutover); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
-    "Lead: land, gate and record MG-841 (Gate workflow preset, job limits and the gate manifest in CMake); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-842 (Build slots as a CMake script); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-843 (Independent oracles in C++, part 1: metric families and the independence rule); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-844 (Checks batch: UX inventory and capability); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
@@ -1954,11 +1933,11 @@
       "ids": "MG-644..MG-869",
       "plan": "docs/lab/engineering/autocreator.md",
       "states": {
-        "pass": 29,
-        "pending": 197
+        "pass": 32,
+        "pending": 194
       },
-      "passed": 29,
-      "source_revisions": 8
+      "passed": 32,
+      "source_revisions": 9
     }
   ],
   "evidence_index": {

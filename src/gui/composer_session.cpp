@@ -476,8 +476,12 @@ bool ComposerSessionService::approveRow(int row) {
         return false;
     }
     const QString label = tr("Composer session: approve %1 (%2)").arg(q(p.id), q(p.role));
+    // MG-834 (RP-178 F5-08): the version records the author of this proposal (provider and model only when its content
+    // came from the provider's answer; "offline" for the offline engines; none for the person), not the session's provider.
+    const auto author = orch::approvalProviderRef(p.author, providerProfile_.toStdString(), providerModel_.toStdString());
     QString why;
-    if (!doc_->approve(res.snapshot->project.score, docBase_, label, &why, docBranch_, providerProfile_, providerModel_)) {  // one version / undo step, same checks as edits
+    if (!doc_->approve(res.snapshot->project.score, docBase_, label, &why, docBranch_, author ? q(author->profile) : QString(),
+                       author ? q(author->model) : QString())) {  // one version / undo step, same checks as edits
         note_ = tr("Not applied: %1 %2").arg(doc_->lastErrorCode(), why);
         afterDecision();
         return false;
@@ -610,9 +614,6 @@ std::vector<ComposerSessionService::ProposalRow> ComposerSessionService::proposa
     return rows;
 }
 
-std::optional<ws::ProviderRef> ComposerSessionService::providerRef() const {
-    return ws::makeProviderRef(providerProfile_.toStdString(), providerModel_.toStdString());
-}
 
 ws::SessionRecord ComposerSessionService::buildRecord() const {
     ws::SessionRecord r;
@@ -682,7 +683,8 @@ Status ComposerSessionService::persist() {
             auto env = ws::envelopeWithScore(bridge->head().envelope, result->project.score, reason);
             if (!env.ok()) continue;
             auto saved = ws::saveCandidate(*svc, bridge->head(), "session/" + p.id, env.value(), kSessionAgentRole, reason,
-                                           "composer session proposal " + p.id, providerRef());
+                                           "composer session proposal " + p.id,
+                                           orch::approvalProviderRef(p.author, providerProfile_.toStdString(), providerModel_.toStdString()));  // MG-834
             if (!saved.ok()) {
                 setStatus(status_ + tr(" (candidate %1 not saved: %2)").arg(q(p.id), q(saved.error().code)));
                 continue;

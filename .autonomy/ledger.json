@@ -74272,13 +74272,76 @@
       "spec_path": "specs/831-mg-831-mgl-one-validation-for-cli-and-mcp-and-a-soundin",
       "scope": "Close RP-178 F4-01 and F4-04 (docs/lab/eng-support/bug-audit/area-4-mgl.md). (1) MCP mgl.validate in midigenesis_mcp and midigenesis_ws_mcp runs the same compile-stage checks as `midigenesis mgl validate` (for example mgl.arr.too_many_tracks is an error in both), returns the same codes, severities, lines and hints, and states `ok:false` whenever the CLI would exit 5. (2) PICKUP places the pickup material in the pickup bar (or the reference states PATCH ... BAR 0 as the only way and the compiler warns when a THEME starts on the bar after a PICKUP); the model-reference pickup_melody example sounds its pickup note before the first downbeat",
       "acceptance": "for every plan in the RP-178 MGL corpus (53 mistake plans plus the guide examples) the MCP and CLI validate results agree on ok and on the set of (code, severity, line); the pickup_melody example compiles with its first note before bar 2's downbeat; tests named here pass; `ctest --preset windows-msvc-release -R \"^(unit\\.r6_mcp_validate_matches_cli|core\\.r6_mgl_pickup_sounds|docs\\.r6_model_reference_pickup)\"` passes",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
-      "started_utc": null,
-      "updated_utc": null,
-      "checks": [],
-      "evidence": [],
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "d526a434f1254416ea8d8b04c1c1e6dcd1622299",
+      "started_utc": "2026-12-04T18:29:05+00:00",
+      "updated_utc": "2026-12-04T23:15:05+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake --preset windows-msvc",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-831/20261204T225950Z/configure.log",
+          "log_sha256": "9be00bb6b1a8c0636d4f66893affe5ad5c88048378344a01d94c123ba43fb92f",
+          "kind": "native-windows",
+          "run_id": "20261204T225950Z",
+          "tests": ".*"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake --build --preset windows-msvc-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-831/20261204T225950Z/build-release.log",
+          "log_sha256": "591c5aa0e1b4050b6acfd3ba5863e13da6be828421b952197abd5c999caa5b67",
+          "kind": "native-windows",
+          "run_id": "20261204T225950Z",
+          "tests": ".*"
+        },
+        {
+          "name": "test-release",
+          "command": "ctest --preset windows-msvc-release --repeat until-pass:2",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-831/20261204T225950Z/test-release.log",
+          "log_sha256": "6fb75bcbe198e9fb3f3c92faf93d545ce5b8c5dfed65631fad66b349ebe7ce64",
+          "kind": "native-windows",
+          "run_id": "20261204T225950Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-configure",
+          "command": "cmake --preset windows-msvc-core",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-831/20261204T225950Z/core-configure.log",
+          "log_sha256": "d5ff45f808dd4a9d81be8857ece47d34cfeb641040a76a0539e0e185e99b3ac9",
+          "kind": "native-windows",
+          "run_id": "20261204T225950Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-build-release",
+          "command": "cmake --build --preset windows-msvc-core-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-831/20261204T225950Z/core-build-release.log",
+          "log_sha256": "64d96ccb9e3c6e034674a3fb359f6c9601e2e0dda64f2c40b3b80ac7d752dddf",
+          "kind": "native-windows",
+          "run_id": "20261204T225950Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-test-release",
+          "command": "ctest --preset windows-msvc-core-release --repeat until-pass:2",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-831/20261204T225950Z/core-test-release.log",
+          "log_sha256": "645370f203c55d365e6bfe907f940300a50ad31ef4f880717546afec83c80ec8",
+          "kind": "native-windows",
+          "run_id": "20261204T225950Z",
+          "tests": ".*"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-831/20261204T225950Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -74632,13 +74695,76 @@
       "spec_path": "specs/837-mg-837-mg-ledger-library-validate-and-the-byte-for-byte",
       "scope": "Create the Qt-free C++20 program `mg_ledger` in tools/ledger/ with a ledger library: load .autonomy/ledger.json, keep key order, and write it back byte-identical to scripts/ledger.py's writer (same indentation, separators, escaping and trailing newline). Port `ledger.py validate` (every rule, same messages). Add the differential harness the later mg_ledger features use: a `cmake -P` driver that copies the ledger and fixtures to a scratch folder, runs a command with ledger.py and with mg_ledger on separate copies, and compares the written files byte for byte and stdout line for line. ledger.py stays the live tool until R6-264 switches; nothing in CLAUDE.md changes here. Portable rule (owner, docs/lab/process/scripts-consolidation-plan.md): standard C++20 plus CMake and CTest only; no windows.h, COM, .NET, Win32 calls, `cmd` or `powershell` in the new code or its CMake; running programs, timeouts, logs and hashes go through CMake (`execute_process`, `file(SHA256)`, `string(JSON)`) and CTest (`TIMEOUT`, fixtures, `WILL_FAIL`, `PASS_REGULAR_EXPRESSION`, `SKIP_RETURN_CODE`); Qt-free, offline, no download",
       "acceptance": "load-then-save of the real ledger and of the three historical ledger fixtures is byte-identical; `mg_ledger validate` and `ledger.py validate` give the same exit code and messages on the real ledger and on every planted invalid fixture of the existing ledger tests; tests named here pass; `ctest --preset windows-msvc-release -R \"^(governance\\.r6_ledger_cpp_roundtrip|governance\\.r6_ledger_cpp_validate_diff|governance\\.r6_ledger_cpp_negative)\"` passes",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
-      "started_utc": null,
-      "updated_utc": null,
-      "checks": [],
-      "evidence": [],
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "d526a434f1254416ea8d8b04c1c1e6dcd1622299",
+      "started_utc": "2026-12-04T19:51:52+00:00",
+      "updated_utc": "2026-12-04T23:15:06+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake --preset windows-msvc",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-831/20261204T225950Z/configure.log",
+          "log_sha256": "9be00bb6b1a8c0636d4f66893affe5ad5c88048378344a01d94c123ba43fb92f",
+          "kind": "native-windows",
+          "run_id": "20261204T225950Z",
+          "tests": ".*"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake --build --preset windows-msvc-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-831/20261204T225950Z/build-release.log",
+          "log_sha256": "591c5aa0e1b4050b6acfd3ba5863e13da6be828421b952197abd5c999caa5b67",
+          "kind": "native-windows",
+          "run_id": "20261204T225950Z",
+          "tests": ".*"
+        },
+        {
+          "name": "test-release",
+          "command": "ctest --preset windows-msvc-release --repeat until-pass:2",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-831/20261204T225950Z/test-release.log",
+          "log_sha256": "6fb75bcbe198e9fb3f3c92faf93d545ce5b8c5dfed65631fad66b349ebe7ce64",
+          "kind": "native-windows",
+          "run_id": "20261204T225950Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-configure",
+          "command": "cmake --preset windows-msvc-core",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-831/20261204T225950Z/core-configure.log",
+          "log_sha256": "d5ff45f808dd4a9d81be8857ece47d34cfeb641040a76a0539e0e185e99b3ac9",
+          "kind": "native-windows",
+          "run_id": "20261204T225950Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-build-release",
+          "command": "cmake --build --preset windows-msvc-core-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-831/20261204T225950Z/core-build-release.log",
+          "log_sha256": "64d96ccb9e3c6e034674a3fb359f6c9601e2e0dda64f2c40b3b80ac7d752dddf",
+          "kind": "native-windows",
+          "run_id": "20261204T225950Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-test-release",
+          "command": "ctest --preset windows-msvc-core-release --repeat until-pass:2",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-831/20261204T225950Z/core-test-release.log",
+          "log_sha256": "645370f203c55d365e6bfe907f940300a50ad31ef4f880717546afec83c80ec8",
+          "kind": "native-windows",
+          "run_id": "20261204T225950Z",
+          "tests": ".*"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-831/20261204T225950Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -74790,13 +74916,76 @@
       "spec_path": "specs/841-mg-841-gate-workflow-preset-job-limits-and-the-gate-man",
       "scope": "Add a `gate` workflow preset (`cmake --workflow --preset gate`: configure, Release build, Release tests, core configure, core Release build, core Release tests) and job limits through `CMAKE_BUILD_PARALLEL_LEVEL` or a job pool in place of `cmd //c start /belownormal`. Write cmake/gate.cmake (`cmake -P`) that runs the steps with execute_process into per-step logs, hashes them with file(SHA256), supports the worktree/commit pinning and resume of run-gates.ps1 (`git worktree add --detach` via execute_process), includes the repro step (clean rebuild, compare hashes; replaces check-repro.ps1) and the preflight step (compiler, CMake and Qt kit found; replaces preflight.ps1), and writes the gate manifest with string(JSON) using exactly the keys and order ledger.py record reads. run-gates.ps1 becomes a three-line wrapper calling the script until the close feature removes it. Proven with one shadow gate: old and new on the same commit, manifests equal apart from times and run ids. Runs only between scheduled gates. Portable rule (owner, docs/lab/process/scripts-consolidation-plan.md): standard C++20 plus CMake and CTest only; no windows.h, COM, .NET, Win32 calls, `cmd` or `powershell` in the new code or its CMake; running programs, timeouts, logs and hashes go through CMake (`execute_process`, `file(SHA256)`, `string(JSON)`) and CTest (`TIMEOUT`, fixtures, `WILL_FAIL`, `PASS_REGULAR_EXPRESSION`, `SKIP_RETURN_CODE`); Qt-free, offline, no download",
       "acceptance": "`cmake --workflow --preset gate` runs all six steps; the shadow gate's two manifests have the same keys, order, step names, exit codes and log hashes for identical logs; a resumed gate skips completed steps; `ledger.py record` (or mg_ledger record once ported) accepts the new manifest; tests named here pass; `ctest --preset windows-msvc-release -R \"^(governance\\.run_gates_worktree|governance\\.r6_gate_workflow_manifest_equal|governance\\.r6_gate_workflow_resume)\"` passes",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
-      "started_utc": null,
-      "updated_utc": null,
-      "checks": [],
-      "evidence": [],
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "d526a434f1254416ea8d8b04c1c1e6dcd1622299",
+      "started_utc": "2026-12-04T20:02:26+00:00",
+      "updated_utc": "2026-12-04T23:15:08+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake --preset windows-msvc",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-831/20261204T225950Z/configure.log",
+          "log_sha256": "9be00bb6b1a8c0636d4f66893affe5ad5c88048378344a01d94c123ba43fb92f",
+          "kind": "native-windows",
+          "run_id": "20261204T225950Z",
+          "tests": ".*"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake --build --preset windows-msvc-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-831/20261204T225950Z/build-release.log",
+          "log_sha256": "591c5aa0e1b4050b6acfd3ba5863e13da6be828421b952197abd5c999caa5b67",
+          "kind": "native-windows",
+          "run_id": "20261204T225950Z",
+          "tests": ".*"
+        },
+        {
+          "name": "test-release",
+          "command": "ctest --preset windows-msvc-release --repeat until-pass:2",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-831/20261204T225950Z/test-release.log",
+          "log_sha256": "6fb75bcbe198e9fb3f3c92faf93d545ce5b8c5dfed65631fad66b349ebe7ce64",
+          "kind": "native-windows",
+          "run_id": "20261204T225950Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-configure",
+          "command": "cmake --preset windows-msvc-core",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-831/20261204T225950Z/core-configure.log",
+          "log_sha256": "d5ff45f808dd4a9d81be8857ece47d34cfeb641040a76a0539e0e185e99b3ac9",
+          "kind": "native-windows",
+          "run_id": "20261204T225950Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-build-release",
+          "command": "cmake --build --preset windows-msvc-core-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-831/20261204T225950Z/core-build-release.log",
+          "log_sha256": "64d96ccb9e3c6e034674a3fb359f6c9601e2e0dda64f2c40b3b80ac7d752dddf",
+          "kind": "native-windows",
+          "run_id": "20261204T225950Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-test-release",
+          "command": "ctest --preset windows-msvc-core-release --repeat until-pass:2",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-831/20261204T225950Z/core-test-release.log",
+          "log_sha256": "645370f203c55d365e6bfe907f940300a50ad31ef4f880717546afec83c80ec8",
+          "kind": "native-windows",
+          "run_id": "20261204T225950Z",
+          "tests": ".*"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-831/20261204T225950Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -75955,7 +76144,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-04T22:13:27+00:00",
+  "updated_utc": "2026-12-04T23:15:08+00:00",
   "round2": {
     "baseline_revision": "f8f8ea1c1a1ba59ed87d76928c127e06fc45ece8",
     "baseline_count": 136,

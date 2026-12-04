@@ -1,0 +1,56 @@
+UpdateCTestConfiguration  from :C:/GIT/MidiGenesis/.claude/worktrees/slot-4/DartConfiguration.tcl
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-4/build/windows-msvc
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 80
+    Start  80: unit.r6_mcp_validate_matches_cli
+
+80: Test command: C:\GIT\MidiGenesis\.claude\worktrees\slot-4\build\windows-msvc\Release\mg_core_tests.exe "r6_mcp_validate_parity" "C:/GIT/MidiGenesis/.claude/worktrees/slot-4/build/windows-msvc/Release/midigenesis.exe" "C:/GIT/MidiGenesis/.claude/worktrees/slot-4/tests/r6/mgl_parity/corpus" "C:/GIT/MidiGenesis/.claude/worktrees/slot-4" "C:/GIT/MidiGenesis/.claude/worktrees/slot-4/build/windows-msvc/tests/r6_mcp_validate_parity" "C:/GIT/MidiGenesis/.claude/worktrees/slot-4/build/windows-msvc/Release/midigenesis_mcp.exe" "C:/GIT/MidiGenesis/.claude/worktrees/slot-4/build/windows-msvc/Release/midigenesis_ws_mcp.exe" "C:/GIT/MidiGenesis/.claude/worktrees/slot-4/build/windows-msvc/Release/midigenesis_ws.exe"
+80: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/slot-4/build/windows-msvc/tests
+80: Environment variables: 
+80:  QT_QPA_PLATFORM=offscreen
+80:  QT_PLUGIN_PATH=C:/Qt/6.11.1/msvc2022_64/bin/../plugins
+80:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+80: Environment variable modifications: 
+80:  PATH=path_list_prepend:C:/Qt/6.11.1/msvc2022_64/bin
+80:  PATH=path_list_prepend:C:/Qt/6.11.1/msvc2022_64/bin
+80: Test timeout computed to be: 300
+test 982
+    Start 982: core.r6_mgl_pickup_sounds
+
+982: Test command: C:\GIT\MidiGenesis\.claude\worktrees\slot-4\build\windows-msvc\Release\mg_core_tests.exe "r6_mgl_pickup_sounds"
+982: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/slot-4/build/windows-msvc/tests
+982: Environment variables: 
+982:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+982: Environment variable modifications: 
+982:  PATH=path_list_prepend:C:/Qt/6.11.1/msvc2022_64/bin
+982: Test timeout computed to be: 300
+test 983
+    Start 983: docs.r6_model_reference_pickup
+
+983: Test command: C:\GIT\MidiGenesis\.claude\worktrees\slot-4\build\windows-msvc\Release\mg_core_tests.exe "r6_model_reference_pickup" "C:/GIT/MidiGenesis/.claude/worktrees/slot-4"
+983: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/slot-4/build/windows-msvc/tests
+983: Environment variables: 
+983:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+983: Environment variable modifications: 
+983:  PATH=path_list_prepend:C:/Qt/6.11.1/msvc2022_64/bin
+983: Test timeout computed to be: 300
+982: r6_mgl_pickup_sounds: OK
+1/3 Test #982: core.r6_mgl_pickup_sounds ..........   Passed    0.03 sec
+983: r6_model_reference_pickup: OK
+2/3 Test #983: docs.r6_model_reference_pickup .....   Passed    0.04 sec
+80: r6_mcp_validate_parity: OK sources=75 corpus=60 guide=14 hosts=2 compared=142
+3/3 Test  #80: unit.r6_mcp_validate_matches_cli ...   Passed    8.14 sec
+
+The following tests passed:
+	core.r6_mgl_pickup_sounds
+	docs.r6_model_reference_pickup
+	unit.r6_mcp_validate_matches_cli
+
+100% tests passed out of 3
+
+Total Test time (real) =   8.31 sec
