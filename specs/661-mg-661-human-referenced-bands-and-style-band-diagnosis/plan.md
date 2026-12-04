@@ -102,7 +102,9 @@ mapping row names an unlisted source or an unregistered metric id (registry ids 
 a band's source/measure/metric has no matching mapping row with definition_match true; quoted_low/quoted_high are not
 substrings of the source quote or low/high != quoted value / scale; a source's status is `band` without a band or a band's
 source is not `band`; the C++ built-in table (src/analysis/metric_style.cpp) lists a different number of bands or mapping
-rows than the file. It also runs the same checks on the planted fixture to prove each defect is detected. Prints
+rows than the file. A self-test applies the checks to mutated in-memory copies of the frozen file (a band whose number
+differs from its quote, a band from an unlisted source, a band on a mismatched mapping row) and requires each to be
+detected. Prints
 `style band sources: OK`.
 
 ### D6 Deliverable (FR-009)
@@ -166,6 +168,8 @@ docs/lab/engineering/rounds/round6/style-bands.md
 - Existing soft-range constants (10% info band, 25% full penalty) are reused.
 
 ## Known issues
+
+- Analyze (LOW): the Qt-free core build is not run in the slot (B6); the gate builds and tests the core.
 
 - With the frozen rule the production band set is empty; the useful product outcome is the soft-range behaviour and
   the explicit refusal record. Making a band possible needs a new registry metric (follow-up, new MG id).
