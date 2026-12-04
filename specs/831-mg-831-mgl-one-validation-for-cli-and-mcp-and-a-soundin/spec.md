@@ -10,6 +10,13 @@
 
 Source findings: RP-178 audit `docs/lab/eng-support/bug-audit/area-4-mgl.md`, F4-01 (MCP `mgl.validate` says ok for plans the compiler refuses) and F4-04 (PICKUP leaves the pickup bar silent; the model-reference `pickup_melody` example plays its pickup note on the downbeat).
 
+## Clarifications
+
+### Session 2026-12-04
+
+- Q: Does the MGL language change? → A: Only PICKUP placement; existing goldens that depend on it are re-pinned with the change listed. (Applied in FR-005, FR-006, FR-007, FR-008: the PICKUP change is where pickup notes are documented and warned about; the goldens procedure lists every re-pinned file.)
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound connections, 0 USD. (Applied in FR-009.)
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - One validation answer for the CLI and MCP (Priority: P1)
@@ -106,9 +113,11 @@ silent case closes F4-04 without changing the meaning of existing plans.
 - **FR-007**: Existing goldens or pinned hashes that change because of FR-005/FR-006 MUST be re-pinned through the MG-651
   goldens procedure (`scripts/update_goldens.py` with a reason) with every changed file listed; `governance.r6_pin_manifest`
   MUST stay green.
-- **FR-008**: The MGL language does not change: no new keyword, no change in where sections, themes or engines start, no
-  change in compiled notes of plans that do not use the edited example.
-- **FR-009**: The checks run offline with zero outbound connections and no provider calls; `mg_core` stays Qt-free.
+- **FR-008**: The only MGL language change is PICKUP placement as stated in FR-005 and FR-006 (pickup notes are placed with
+  PATCH on bar 0, the silent pickup is warned): no new keyword, no change in where sections, themes or engines start, no
+  change in compiled notes of any plan other than the edited reference example.
+- **FR-009**: The checks run offline with zero outbound connections, no provider calls and 0 USD spend; `mg_core` stays
+  Qt-free.
 
 ### Key Entities
 
