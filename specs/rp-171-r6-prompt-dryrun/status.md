@@ -67,3 +67,60 @@ Other untracked files (docs/lab/eng-support/, specs/rp-167-*, specs/rp-170-*) be
 ## Known issues
 
 - The dry-run was done on paper. The three evidence-tree builds of R6-230 and the R6-246 merge conflicts (115 main commits since the branch's merge base) were not executed.
+
+## Extra scope from the lead (after d74af13b)
+
+Sources: docs/lab/eng-support/cli-scriptability.md (RP-169), claims-code-delta.md (RP-168), golden-churn.md (RP-170) and process-friction.md (RP-167). Round 5 was frozen on 2026-12-03, so its open engineering items move into Round 6.
+
+### RP-169 studio CLI gaps U1-U7 and runner items
+
+| Item | Owner | Change |
+|------|-------|--------|
+| U2 plant, U3 detect, U4 rank | R6-011 | `studio lab plant|detect|rank` with the R6-061 JSON envelope and exit table; predecessors R6-010, R6-016, R6-018, R6-019 and R6-145 added; test cli.r6_studio_lab_plant_detect_rank |
+| U5 guarded campaign arm | R6-012 | `midigenesis campaign ... --guard on|off`, JSON {selected, ceiling, flagged[]}; test cli.r6_campaign_guard_flag |
+| U6 engine mode and seams | R6-200, R6-201, R6-014 | `--engine-mode default|boundary-aware` on `studio reproduce` and `midigenesis mgl compile` (R6-200 adds the flag, R6-201 adds transitions, R6-201 depends on R6-200); seam ids in `analyze --all`/`studio analyze` (R6-014) |
+| U7 audit export | R6-043 | `studio audit export --out F`, content-free, sorted; predecessor R6-061 |
+| U1 MusicXML re-import | R6-028 / E07 | no reader is added; the E07 MusicXML note F1 secondary is dropped and the design re-imports SMF only; R6-028 logs it as a pre-freeze deviation in results/E-07/deviations.md (RP-169 U1) |
+| `--version --json` on every CLI | R6-003, R6-061 | midigenesis, midigenesis_ws, midigenesis_ws_mcp (R6-003, one helper) and midigenesis_studio_core (R6-061, which now depends on R6-003); TREE_CHECK checks every CLI the runner calls |
+| byte-stable workspace JSON | R6-061 | byte-identical workspace JSON under `--clock`/`--seed` |
+| unified exit table | R6-061 | one table for legacy 0, 2-6 and workspace 0, 2-7; test core.r6_exit_table_unified |
+| Qt on PATH | R6-061, preamble P5, R6-182 | release build deploys the Qt runtime next to midigenesis_ws (windeployqt), or prints a message naming the missing folder (cli.r6_ws_starts_without_qt_path); P5 says how to put the Qt bin folder on PATH; op.py sets it for child processes |
+
+STUDIO_STEPS (r6_features.py) lists the experiment steps RP-169 found without a command. The plan prompt of each affected experiment renders them as "Studio steps (owning feature)": E04, E07, E10, E11, E13, E17, E31, E32, E43, E47, E51.
+
+### RP-168 claims-code alignment (new theme T32)
+
+- New **R6-247** (research-only): README status paragraph plus governance.r6_readme_status against the ledger (N6); README loopback wording matches probeAllowed (N8); engines.md "platform-independent" scoped to the same build, with a pointer to E01 and mismatch item 16 (N5); spec 215 soft-tempo amendment (item 5).
+- New **R6-248** (build): `album metrics` in the ws_cli usage (N9); the analysis.h:50 comment states the tested catalogue size (N10).
+- Folded into existing features: item 1 into R6-056 (palette and signature checked, more than one arc template); item 3 into R6-044 (unpinned default announced, `selection: newest`); item 8 into R6-008 (screenOriginality gets its product caller); item 9 into R6-047 (consent_policy checks the bind address).
+- Premises moved to the "fixed in Round 5" state: R6-005 (no longer the 39-metric list; item 13), R6-007 (adherence already reachable from CLI and MCP, ae422378, item 11), R6-011 (critique loop reachable through the compose route, ae422378, item 12), the R6-017 failure line and theme T4 (TEMPO divergence announced, ae422378), theme T2, and the a6 benchmark wording ("default metric set"). Items 10, 11, 12, 13, 15 and 23 get no feature. No experiment entry stated these premises.
+
+### RP-170 stable goldens: new R6-249 (batch 2, depends only on R6-001)
+
+- P1: structural MCP interop oracle (exact protocol shape, one line per tool with a schema digest, hashes masked as `@MODEL_REF_SHA@`/`@SCHEMA_SHA@`).
+- P2: `scripts/update_goldens.py` with a mandatory `--reason` and a diff report.
+- P3: pins-manifest.json with determinism and behaviour classes.
+- P4: re-pin cause check.
+- P5: derived files read kModelReferenceSha256 at test time.
+- These pins stay exact: cli.mgl_compile_deterministic_midi/_project, cli.mgl_corpus_reproduce, cli.reproduce, core.regression_library, the corpus midi_sha256 pins and the exact.mgl oracle (named tests and acceptance).
+- `finalize_goldens` makes every later build feature that edits tests/ depend on it.
+
+### RP-167 process tooling: new R6-250 (batch 2, depends only on R6-001)
+
+- P1: premerge_check.py refuses an edited gated spec or an unticked checklist and runs from `agent_slot.ps1 -Release`.
+- P2: `ledger.py lint` (reopen reason, attempts) and `started_utc` written at bind.
+- P4: per-area tests/<area>/CMakeLists.txt (same `ctest -N` name list), generated files regenerated, golden branches merged last.
+- P5: specs frozen at the gate, amendments in specs/<f>/amendments/NNN.md.
+- P3 is excluded.
+- Every later build feature that edits tests/ depends on it as well.
+
+### New validator checks (extra scope)
+
+- Every experiment CLI step (STUDIO_STEPS plus every backticked `studio <group> <verb>` in the entry or the feature text) names a command owned by a build feature in the experiment's predecessor closure.
+- R6-249 and R6-250 depend only on R6-001, are in batch 2, and precede every other build feature that edits tests/.
+
+I verified both checks with planted defects: an unowned `studio lab rank` and R6-248 without R6-249 each raised an error.
+
+### Counts after the extra scope
+
+**183 features** (+R6-247, R6-248, R6-249, R6-250 since the 179 of d74af13b), **34 batches**, **42 experiments**. Batch 2: R6-003 R6-006 R6-010 R6-027 R6-245 R6-247 R6-249 R6-250. validate_round6.py: errors 0.

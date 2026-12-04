@@ -87,6 +87,9 @@ R6_PATH = re.compile(r"docs/lab/round6/([A-Za-z0-9_][A-Za-z0-9_./-]*)")
 SHARED_OUT = re.compile(r"(\{main\}/)?out/r6-(evidence|holdout)\b")  # F4: shared outputs live in the main checkout
 FIELD_COUNT = re.compile(r"\b(\d+)-field\b|\ball (\d+) fields\b")  # F14: experiment entry field count
 KEY_PARSER_OWNER = "R6-246"  # F1: owner of the prompt key-parser merge
+PROCESS_TOOLING = "R6-250"  # RP-167 process tooling (same early batch)
+GOLDENS = "R6-249"  # RP-170 stable goldens: first after the bootstrap, before every build feature editing tests/
+STUDIO_CMD = re.compile(r"`(?:midigenesis_ws )?studio ([a-z][a-z-]*)(?: ([a-z][a-z-]*))?")
 VERSION_FEATURE = "R6-003"  # F2: produces the `--version --json` fields the runner and the freeze check
 BAD_AUTOCREATOR = re.compile(r"(?<!docs/lab/engineering/)\bautocreator\.md")
 RUNNER = "R6-002"  # preregistered runner; freezes the claim-table rules before any registered run (review 3 F4)
@@ -792,6 +795,49 @@ def main():
             err("the prompt key-parser merge owner %s is missing or does not precede %s" % (KEY_PARSER_OWNER, FREEZE))
         elif "fix/r5-prompt-key-parser" not in feature_text(tables[KEY_PARSER_OWNER]):
             err("%s does not name fix/r5-prompt-key-parser" % KEY_PARSER_OWNER)
+    # RP-171 (RP-170): the stable-goldens feature precedes every other build feature that edits tests/.
+    early = (GOLDENS, PROCESS_TOOLING)
+    bidx = {x: b["index"] for b in prop["batches"] for x in b["features"]}
+    for e in early:
+        if e not in byid:
+            err("early feature %s (stable goldens or process tooling) is missing" % e)
+            continue
+        if set(byid[e]["predecessors"]) - {"R6-001"}:
+            err("%s must depend only on the bootstrap R6-001" % e)
+        if bidx.get(e) != 2:
+            err("%s must be batched right after the bootstrap (batch 2), is in batch %s" % (e, bidx.get(e)))
+        for f in feats:
+            if (f["id"] not in early and f["kind"] == "build" and any(x.startswith("tests/") for x in f["files"])
+                    and e not in ancestors(f["id"])):
+                err("%s edits %s but does not depend on %s" % (
+                    f["id"], ", ".join(x for x in f["files"] if x.startswith("tests/")), e))
+    # RP-171 (RP-169): every experiment CLI step names a command owned by a build feature in the closure.
+    from r6_features import STUDIO_STEPS
+
+    def owns(i, frag):
+        """A build feature owns `studio <group> <verb>` when its text names the group with that verb within the next
+        400 characters (owners write alternations such as `studio validity metamorphic|levels|matrix`)."""
+        t = tables.get(i)
+        if not t or t["kind"] != "build":
+            return False
+        text = " ".join([t["scope"], t["plan"], t["accept"]])
+        w = frag.split()
+        if w[0] != "studio" or len(w) < 3:
+            return frag in text
+        head = "studio " + w[1]
+        return any(re.search(r"\b%s\b" % re.escape(w[2]), text[m.end():m.end() + 400])
+                   for m in re.finditer(re.escape(head) + r"\b", text))
+    for f in feats:
+        if f["kind"] != "experiment":
+            continue
+        anc = ancestors(f["id"])
+        steps = [c for x in f["experiments"] for c in STUDIO_STEPS.get(x, [])]
+        body = feature_text(tables[f["id"]]) + " " + " ".join(ent.get(x, "") for x in f["experiments"])
+        steps += ["studio " + " ".join(w for w in m if w) for m in STUDIO_CMD.findall(body)]
+        for c in sorted(set(steps)):
+            frag = c.replace(" ... ", " ").split(" --")[0] if c.startswith("studio") else c.split(" ... ")[-1]
+            if not any(owns(a, frag) for a in anc):
+                err("%s experiment step `%s` names no command owned by a build feature in its closure" % (f["id"], c))
     if VERSION_FEATURE in tables and "source commit" not in tables[VERSION_FEATURE]["accept"]:
         err("%s acceptance does not print the source commit the runner and %s check" % (VERSION_FEATURE, FREEZE))
     for name, body in rendered.items():

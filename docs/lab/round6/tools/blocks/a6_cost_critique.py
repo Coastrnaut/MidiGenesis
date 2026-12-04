@@ -429,7 +429,7 @@ X(46, "Performance scaling census of engines, analysis and the song pipeline",
   "check and no load-based refusal (Windows has no load average, and parallel agents and gates may share the "
   "machine), so every timing is labelled as taken without load control and the logical processor count is recorded; "
   "baseline: a same-host repeat of the whole census (described as a noise figure, not tested); ablation: analysis "
-  "restricted to the 39 default metrics vs `--all`. Run on the R6-230 evidence build only (the runner refuses another "
+  "restricted to the default metric set vs `--all`. Run on the R6-230 evidence build only (the runner refuses another "
   "source commit as `not_run: wrong_build`); the registered run is started outside ctest.",
   "35 grid cells x 7 stages x 30 timed iterations in one process per cell; 24 R6-004 songs as realism points. "
   "Descriptive: no population of hosts or loads is sampled, so no interval is read as a population estimate.",

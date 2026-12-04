@@ -3330,7 +3330,7 @@
    "kind": "engineering-support",
    "priority": "P1",
    "acceptance": "specs/rp-171-r6-prompt-dryrun/status.md lists every finding with the generator fix applied; build_proposal.py re-rendered; validate_round6.py 0 errors",
-   "status": "in_progress",
+   "status": "done",
    "evidence": [],
    "blockers": [],
    "spec": "specs/rp-171-r6-prompt-dryrun"
