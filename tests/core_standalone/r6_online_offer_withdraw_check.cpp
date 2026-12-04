@@ -16,6 +16,7 @@
 #define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s (%s:%d)\n", #x, __FILE__, __LINE__); return 1; } } while (0)
 
 using namespace mg::ai;
+using mg::Status;
 
 namespace {
 const ProviderTarget kClaude{"claude@api.anthropic.com", ProviderKind::Claude, true};
