@@ -237,7 +237,8 @@ reproduces published worked examples.
 - **FR-002**: The runner MUST parse the entry fields it records (weight, family, moves, methods, fallback, support
   predicate, build configuration per arm) and copy them unchanged into the manifest.
 - **FR-003**: The runner MUST write manifest.json, attempts.jsonl, deviations.md, result.json and result.md for every
-  run that passes argument parsing, including refused runs (outcome `not_run` with reason code).
+  run that passes argument parsing, including refused runs (outcome `not_run` with reason code); the only exception is
+  the refused overwrite of a recorded registered result, which writes nothing (Edge Cases).
 - **FR-004**: The manifest MUST hold every field of US2 scenario 1, including the reuse key fields (entry sha256,
   evidence source commit, preset, compiler full version, seeds, fixture-set sha256, driving commit, scripts/r6 sha256,
   runner version); binary sha256 MUST be marked informational and never used in a check.
@@ -257,7 +258,8 @@ reproduces published worked examples.
   mode, Qt flag or compiler version, a missing CLI or configuration, or a missing record.
 - **FR-010**: A registered run MUST be refused while claim-table-rules.md is missing or its sha256 differs from the
   frozen file (`not_run: rules_not_frozen`), and while the driving tree is dirty (`not_run: dirty_tree`).
-- **FR-011**: The runner MUST call product behaviour only through the studio CLI (`midigenesis_ws studio` or
+- **FR-011**: Apart from the `--version --json` build checks of FR-009, the runner MUST call product behaviour only
+  through the studio CLI (`midigenesis_ws studio` or
   `midigenesis_studio_core studio`) with `--json`, and log each call in attempts.jsonl.
 - **FR-012**: The runner MUST use only the R6-061 exit codes: 0 analysis ran (outcome support, null, contrary or
   not_estimable), 2 usage, 3 io, 5 validation of an analysis result, 7 refused (every not_run outcome, and an overwrite of
