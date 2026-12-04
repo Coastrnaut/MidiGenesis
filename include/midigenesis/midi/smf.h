@@ -28,6 +28,10 @@ struct SmfFile {
     int format = 1;
     int division = 480;  // PPQ (SMPTE division unsupported -> error)
     std::vector<RawTrack> tracks;
+    // SMF export version 3 (chore RP-178 F3-05): writeSmf keeps same-tick program changes and controllers in the order
+    // they were added (program changes share the controller rank), so a bank select stays before its program change.
+    // Off by default so every other SmfFile (versions 1 and 2) keeps its historical bytes.
+    bool bankSelectFirst = false;
 };
 
 struct ReadLimits {
@@ -46,7 +50,8 @@ void writeVlq(std::vector<std::uint8_t>& out, std::uint32_t value);
 Result<std::uint32_t> readVlq(const std::vector<std::uint8_t>& bytes, std::size_t& pos, std::size_t end);
 
 // Deterministic same-tick ordering rank: meta (tempo/meter) < program < CC < bend/pressure < note-off < note-on.
-int eventOrderRank(const RawEvent& e);
+// With `bankSelectFirst` (SMF export version 3) a program change shares the CC rank (same-tick order kept as added).
+int eventOrderRank(const RawEvent& e, bool bankSelectFirst = false);
 
 // ---- Score conversion ----
 // SMF export version (owner decision 2026-12-01 on the REAPER import findings: "Fix both, versioned").
@@ -54,9 +59,20 @@ int eventOrderRank(const RawEvent& e);
 //  V2: in the written file only, a note that starts while the previous note of the same key still sounds on the track
 //      ends that previous note one tick before the restart (keeping at least one tick); a unison double that cannot
 //      fit restarts one tick after the shortened note and keeps its own end. Note count is preserved and the stored
-//      composition is not changed. Every new export uses V2; V1 stays available to reproduce historical files.
-enum class SmfExportVersion { V1 = 1, V2 = 2 };
-inline constexpr int kSmfExportVersion = 2;
+//      composition is not changed. V1 stays available to reproduce historical files.
+//  V3 (chore RP-178, 2026-12-04; version note: files of modal songs, of songs with bank select and of songs that
+//      declare no key or tempo differ from V2, every other file is byte-identical to V2): V2 plus
+//      - F3-03: a mode is written with the key signature of its parent major scale (D dorian: 0 sharps/flats), with
+//        the minor flag for the minor-type modes (dorian, phrygian, locrian, and minor/aeolian/harmonic/melodic minor
+//        as before), plus a text event "mg:key <tonic> <scale>" at the same tick for every key the signature cannot
+//        name exactly; import reads it back when it agrees with the signature;
+//      - F3-05: a bank select (CC0/CC32) is written before the program change at the same tick;
+//      - OPP-14: no key signature at tick 0 when the song does not declare its key (Composition::keyDeclared false
+//        and the key still the default C major) and no tempo at tick 0 when it does not declare its tempo
+//        (tempoDeclared false and the tick-0 tempo still 120 qpm); SMF readers then apply the SMF defaults.
+//  Every new export uses V3; V1 and V2 stay available to reproduce the hashes manifests recorded with them.
+enum class SmfExportVersion { V1 = 1, V2 = 2, V3 = 3 };
+inline constexpr int kSmfExportVersion = 3;
 // One V2 rewrite of a same-key overlap (research mismatch item 10, C08: never silent). `track` is the 0-based score
 // track index; the earlier note ends at earlierNewEnd instead of earlierEnd; a unison double that could not fit also
 // restarts at laterNewStart instead of laterStart (equal when it keeps its start).
@@ -75,6 +91,8 @@ struct SmfKeyApprox {
     int bar = 0;
     KeySignature key;
     bool writtenMinor = false;
+    int sharpsFlats = 0;       // the written signature (negative: flats)
+    bool modeText = false;     // V3: the exact key is kept in an "mg:key" text event at the same tick
 };
 struct SmfExportReport {
     std::vector<SmfOverlapRewrite> rewrites;  // in track order, then in note order
@@ -84,8 +102,8 @@ struct SmfExportReport {
     std::vector<std::string> describe() const;
 };
 // `report` (optional) receives every rewrite the writer made; the written events are the same with or without it.
-SmfFile compositionToSmf(const Composition& c, SmfExportVersion version = SmfExportVersion::V2, SmfExportReport* report = nullptr);
-SmfExportVersion smfExportVersionFromInt(int v);  // 1 -> V1, anything else -> V2
+SmfFile compositionToSmf(const Composition& c, SmfExportVersion version = SmfExportVersion::V3, SmfExportReport* report = nullptr);
+SmfExportVersion smfExportVersionFromInt(int v);  // 1 -> V1, 2 -> V2, anything else -> V3 (current)
 // Stem and per-track files (version 2): names the tempo/conductor track (track 0) after the part on track 1, so the
 // first track name a DAW sees is the part's. No-op when the file has fewer than two tracks or the part has no name.
 void namePartFile(SmfFile& f);
