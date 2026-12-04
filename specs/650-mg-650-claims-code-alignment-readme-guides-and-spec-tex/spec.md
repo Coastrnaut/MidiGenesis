@@ -22,6 +22,7 @@ that no longer match what main does:
 - **Mismatch item 5** - the genre-specialist spec (MG-215) still defines the tempo target as met or missed by a hard
   range, while the code has used soft ranges with a graded penalty since commit a7b6f391.
 
+The audit rows belong to inventory gap G13 (paper text vs code drift; docs/lab/round6/inventory.md).
 This feature corrects the four statements and adds one automated check per statement, so a future change to the code
 or the ledger that makes a statement false again fails a named test.
 
@@ -147,8 +148,9 @@ commit (fails), and on a planted amendment whose stated thresholds differ from t
 - A ledger that declares no `roundN` section beyond Round 1: the expected round is Round 1.
 - Round 6 activation (MG-644) appends records and a `round6` section: the README check then fails until the README
   status is updated; this is the intended drift signal, stated in the plan's Known issues for the lead.
-- The README mentions earlier rounds by name elsewhere (feature list, history): only the marked status values are
-  compared, so historical mentions never fail the check.
+- The README mentions earlier rounds by name elsewhere (feature list, history): only the marked status values and the
+  per-round breakdown inside the Status section are compared, so mentions outside the Status section never fail the
+  check.
 - The policy source changes formatting (comments, ordering of cases): the check classifies each trigger by its case
   result, not by line number.
 - Pass counts change with every recorded feature: the README status check compares only the round name and the record
@@ -219,7 +221,7 @@ commit (fails), and on a planted amendment whose stated thresholds differ from t
 ## Assumptions
 
 - The latest declared round is the highest `roundN` section of the ledger (Round 1 when none); the record count is
-  the number of ledger feature records.
+  the number of ledger feature records, whatever their state (pass, pending, blocked).
 - Round 6 is planned (docs/lab/engineering/rounds/round6/round6-plan.md) but not declared in the ledger at the time of
   this feature; its bootstrap (MG-644) updates the README status when it declares Round 6.
 - The paper text (docs/lab/paper/) is out of scope; the research lead owns it.

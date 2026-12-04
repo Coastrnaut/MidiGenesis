@@ -72,7 +72,8 @@ the per-round breakdown "136 Round 1, 165 Round 2, 280 Round 3, 30 Round 4 (29 p
 MG-611), 32 Round 5". Expected values from the ledger: round = max N over top-level keys `round<N>` (1 when none);
 records = `len(features)`. The breakdown is also checked: Round 1 = `round2.baseline_count` (or the count when no
 round2), Round K>=2 = `round<K+1>.baseline_count - round<K>.baseline_count` for K below the latest, and the latest =
-`records - round<latest>.baseline_count`; the README must contain `<n> Round <K>` for every K. Only the marked
+`records - round<latest>.baseline_count`; the Status section of the README (from `## Status` to the next `## ` heading) must contain `<n> Round <K>` for
+every K. Only the marked
 values and the breakdown are compared, so historical mentions of earlier rounds never fail.
 Self-test (planted, temp copies): stale round "Round 4" (RS1), stale count 610 (RS2), markers removed (RS3), ledger
 with an added `round6` section and one extra record (RS4), breakdown count wrong (RS5), plus the two committed
@@ -167,6 +168,7 @@ tests/r6/claims_docs/check_claims_docs.py         # four checks + self-tests + e
 tests/r6/claims_docs/claims_docs.cmake            # four CTests
 tests/r6/claims_docs/fixtures/*.txt               # planted README status copies
 tests/CMakeLists.txt                              # one include line
+.autonomy/evidence/MG-650/claims-docs-check.json  # evidence (plus logs/*.log and the ctest logs)
 ```
 
 **Structure Decision**: one script, one include file, two fixtures; no product code.
