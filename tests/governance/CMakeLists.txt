@@ -349,6 +349,8 @@ if(Python3_FOUND)
     include("${CMAKE_CURRENT_SOURCE_DIR}/round5_research.cmake")
     # MG-650 (R6-247) claims-code alignment checks (README, engines guide, MG-215 amendment).
     include("${CMAKE_CURRENT_SOURCE_DIR}/r6/claims_docs/claims_docs.cmake")
+    # MG-663 (R6-086) citation integrity check in the release (offline, read-only; three governance tests).
+    include("${CMAKE_CURRENT_SOURCE_DIR}/r6/paper/citations/citations.cmake")
 endif()
 
 # MG-652 (R6-250): process tooling - pre-merge freshness, ledger lint, per-area test lists, generated files, merge order,
