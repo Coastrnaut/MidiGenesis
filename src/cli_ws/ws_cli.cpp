@@ -36,6 +36,7 @@
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace_qt/project_lock.h"
 #include "midigenesis/workspace_qt/sqlite_store.h"
+#include "option_table.h"
 #include "studio_host.h"
 
 namespace mg::wscli {
@@ -61,22 +62,58 @@ struct Args {
     }
 };
 
-// Flags that never take a value.
-const std::set<std::string> kFlags = {"json", "overwrite", "help", "version", "apply"};
+// RP-178 F6-01/F6-02 (+F2-03): one option table per command (the usage lines name them). An unknown option, or a
+// value option without a value ("--out" at the end, "--title --json"), is refused with exit 2 before anything is
+// opened or written, naming the option and the near match when there is one.
+using OptionTable = mg::cli::OptionTable;
 
-Args parseArgs(const std::vector<std::string>& a, std::size_t from) {
+const OptionTable* optionTableFor(const std::string& sub, const std::string& verb) {
+    static const std::map<std::string, OptionTable> commands = {
+        {"info", {{}, {"json"}}},
+        {"history", {{"branch", "limit"}, {"json"}}},
+        {"validate", {{}, {"json"}}},
+        {"export", {{"out", "branch", "revision", "format"}, {"overwrite", "json"}}},
+        {"create", {{"title"}, {"json"}}},
+        {"command", {{"request", "min-free-mb"}, {"json"}}},
+        {"import", {{"into", "journal", "format", "title", "seed", "min-free-mb"}, {"json"}}},
+        {"health", {{"min-free-mb"}, {"json"}}},
+        {"compose", {{"preset", "seed", "tempo", "key", "form", "title", "rounds", "min-free-mb"}, {"json"}}},
+        {"merge", {{"from", "into", "base", "min-free-mb"}, {"apply", "json"}}},
+        {"promote", {{"candidate", "hash", "into", "base", "min-free-mb"}, {"apply", "json"}}},
+    };
+    static const std::map<std::string, OptionTable> library = {
+        {"rebuild", {{"index", "root", "depth"}, {"json"}}},
+        {"list", {{"index", "recent"}, {"json"}}},
+        {"resolve", {{"index", "root", "depth"}, {"json"}}},
+        {"opened", {{"index"}, {"json"}}},
+        {"forget", {{"index"}, {"json"}}},
+    };
+    static const std::map<std::string, OptionTable> album = {
+        {"show", {{}, {"json"}}},
+        {"set", {{"file", "base", "reason", "min-free-mb"}, {"json"}}},
+        {"add-track", {{"mgl", "id", "title", "slot", "seed", "base", "min-free-mb"}, {"json"}}},
+        {"sequence", {{"base", "reason", "min-free-mb"}, {"apply", "json"}}},
+        {"check", {{}, {"json"}}},
+        {"metrics", {{}, {"json"}}},
+        {"history", {{}, {"json"}}},
+        {"export", {{"out"}, {"overwrite", "json"}}},
+    };
+    const std::map<std::string, OptionTable>& m = sub == "library" ? library : sub == "album" ? album : commands;
+    const std::string& key = (sub == "library" || sub == "album") ? verb : sub;
+    auto it = m.find(key);
+    return it == m.end() ? nullptr : &it->second;
+}
+
+// Parses with the command's table; `error` is set (and nothing else is trusted) when the command line is refused.
+Args parseArgs(const std::vector<std::string>& a, std::size_t from, const OptionTable& table, const std::string& command, std::string& error,
+               bool& help) {
+    const auto p = mg::cli::parseOptions(a, from, table, command);
     Args out;
-    for (std::size_t i = from; i < a.size(); ++i) {
-        const std::string& s = a[i];
-        if (s.size() > 2 && s.rfind("--", 0) == 0) {
-            std::string k = s.substr(2);
-            if (!kFlags.count(k) && i + 1 < a.size()) out.opts[k] = a[++i];
-            else out.opts[k] = "true";
-            out.all[k].push_back(out.opts[k]);
-        } else {
-            out.positional.push_back(s);
-        }
-    }
+    out.positional = p.positional;
+    out.opts = p.values;
+    out.all = p.all;
+    error = p.error;
+    help = p.help;
     return out;
 }
 
@@ -765,8 +802,17 @@ void printEntry(std::ostream& o, const LibraryEntry& e) {
 int cmdLibrary(Ctx& c, const std::vector<std::string>& args) {
     if (args.size() < 2) return usage(c.err);
     const std::string verb = args[1];
-    const Args a = parseArgs(args, 2);
-    c.json = a.has("json");
+    const OptionTable* table = optionTableFor("library", verb);
+    if (!table) return usage(c.err);
+    std::string error;
+    bool help = false;
+    const Args a = parseArgs(args, 2, *table, "library " + verb, error, help);
+    c.json = std::find(args.begin(), args.end(), "--json") != args.end();
+    if (help) {
+        usage(c.out);
+        return kExitOk;
+    }
+    if (!error.empty()) return refuse(c, {"ws.cli.usage", error}, kExitUsage);
     if (!a.has("index")) return refuse(c, {"ws.cli.usage", "--index FILE is required (the library file; it can be rebuilt any time)"}, kExitUsage);
     const std::string indexPath = a.get("index");
     auto roots = [&]() {
@@ -1026,7 +1072,16 @@ void removeTree(const fs::path& p) {
 int cmdAlbum(Ctx& c, const std::vector<std::string>& args) {
     if (args.size() < 2) return albumUsage(c.err);
     const std::string verb = args[1];
-    const Args a = parseArgs(args, 2);
+    const OptionTable* table = optionTableFor("album", verb);
+    if (!table) return albumUsage(c.err);
+    std::string error;
+    bool help = false;
+    const Args a = parseArgs(args, 2, *table, "album " + verb, error, help);
+    if (help) {
+        albumUsage(c.out);
+        return kExitOk;
+    }
+    if (!error.empty()) return refuse(c, {"ws.cli.usage", error}, kExitUsage);
     if (a.positional.size() != 1) return albumUsage(c.err);
     const std::string dir = a.positional[0];
     const bool write = verb == "set" || verb == "add-track" || (verb == "sequence" && a.has("apply"));
@@ -1309,10 +1364,6 @@ int cmdAlbum(Ctx& c, const std::vector<std::string>& args) {
 // never written: the person reviews the final draft (export --branch) and approves it in the studio.
 int cmdCompose(Ctx& c, const Args& a) {
     if (a.positional.size() != 1) return usage(c.err);
-    for (const auto& [k, v] : a.opts)
-        if (k != "preset" && k != "seed" && k != "tempo" && k != "key" && k != "form" && k != "title" && k != "rounds" && k != "min-free-mb" &&
-            k != "json")
-            return refuse(c, {"ws.cli.usage", "compose does not take --" + k}, kExitUsage);
     orch::FullSongOptions o;
     o.variant = orch::WorkflowVariant::Offline;  // no provider: the product route is offline only
     o.workers = 1;
@@ -1450,11 +1501,6 @@ bool isRevisionToken(const std::string& t) { return RevisionToken::parse(t).ok()
 int cmdMergeOrPromote(Ctx& c, const Args& a, bool promote) {
     const char* verb = promote ? "promote" : "merge";
     if (a.positional.size() != 1) return usage(c.err);
-    for (const auto& [k, v] : a.opts) {
-        const bool known = k == "into" || k == "base" || k == "apply" || k == "min-free-mb" || k == "json" ||
-                           (promote ? (k == "candidate" || k == "hash") : k == "from");
-        if (!known) return refuse(c, {"ws.cli.usage", std::string(verb) + " does not take --" + k}, kExitUsage);
-    }
     if (!a.has("into") || a.get("into").empty())
         return refuse(c, {"ws.cli.usage", std::string(verb) + " needs --into BRANCH naming the target branch (never defaulted)"}, kExitUsage);
     if (promote ? (!a.has("candidate") || !a.has("hash")) : !a.has("from"))
@@ -1646,8 +1692,28 @@ int run(const std::vector<std::string>& args, std::ostream& out, std::ostream& e
         return kExitOk;
     }
     if (sub == "studio") return studio::run(args, studioHost(), out, err, in);  // MG-662: Qt-free command family
-    const Args a = parseArgs(args, 1);
-    Ctx c{out, err, a.has("json")};
+    Ctx c{out, err, false};
+    if (sub == "library" || sub == "album") {
+        try {
+            return sub == "library" ? cmdLibrary(c, args) : cmdAlbum(c, args);
+        } catch (const std::exception& e) {
+            return refuse(c, {"ws.cli.internal", std::string("unexpected failure: ") + e.what() + "; nothing further was written"}, kExitIo);
+        }
+    }
+    const OptionTable* table = optionTableFor(sub, {});
+    if (!table) {
+        err << "error: unknown command '" << sub << "'\n";
+        return usage(err);
+    }
+    std::string error;
+    bool help = false;
+    const Args a = parseArgs(args, 1, *table, sub, error, help);
+    c.json = a.has("json") || (!error.empty() && std::find(args.begin(), args.end(), "--json") != args.end());
+    if (help) {
+        usage(out);
+        return kExitOk;
+    }
+    if (!error.empty()) return refuse(c, {"ws.cli.usage", error}, kExitUsage);
     try {
         if (sub == "info") return cmdInfo(c, a);
         if (sub == "history") return cmdHistory(c, a);
@@ -1656,9 +1722,7 @@ int run(const std::vector<std::string>& args, std::ostream& out, std::ostream& e
         if (sub == "create") return cmdCreate(c, a);
         if (sub == "command") return cmdCommand(c, a, in);
         if (sub == "import") return cmdImport(c, a);
-        if (sub == "library") return cmdLibrary(c, args);
         if (sub == "health") return cmdHealth(c, a);
-        if (sub == "album") return cmdAlbum(c, args);
         if (sub == "compose") return cmdCompose(c, a);
         if (sub == "merge") return cmdMergeOrPromote(c, a, false);
         if (sub == "promote") return cmdMergeOrPromote(c, a, true);
