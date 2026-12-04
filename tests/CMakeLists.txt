@@ -1305,6 +1305,10 @@ if(Python3_FOUND)
     set_tests_properties(governance.round5_migration_negative PROPERTIES TIMEOUT 600)
     add_test(NAME governance.ledger_extend_round5_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/mg_unittest_parallel.py" "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_ledger_extend_round5.py")
     set_tests_properties(governance.ledger_extend_round5_negative PROPERTIES TIMEOUT 600)
+    # Round 6 bootstrap preparation: R6 -> MG ids in the proposal mg_order (R6-number order refused), plan entries
+    # parse back to the same records, dry-run extend on temporary ledger/plan copies validates (synthetic proposals)
+    add_test(NAME governance.round6_bootstrap COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_round6_bootstrap.py")
+    set_tests_properties(governance.round6_bootstrap PROPERTIES TIMEOUT 300)
     # MG-140: research source register (offline structural check + negative cases on temp copies)
     add_test(NAME governance.research_register COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_research_check.py")
     # MG-303 task analysis: every journey step resolves to a committed MG-302 inventory id (Qt-free, both presets).
