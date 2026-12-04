@@ -55,6 +55,7 @@ MetricCatalogSummary summarizeCatalog(const std::vector<MetricSpec>& specs) {
         missing(m.unknownWhen, "unknown rule");
         missing(m.source, "source");
         missing(m.fixture, "fixture");
+        for (auto& p : metricCardProblems(m)) s.incomplete.push_back(std::move(p));  // MG-646 validity card
         if (m.direction.find("better") != std::string::npos) s.incomplete.push_back(id + ": direction claims better");
         if (!(m.targetLow >= 0.0 && m.targetLow <= m.targetHigh && m.targetHigh <= 1.0)) s.incomplete.push_back(id + ": bad target range");
         if (m.version < 1) s.incomplete.push_back(id + ": bad version");
