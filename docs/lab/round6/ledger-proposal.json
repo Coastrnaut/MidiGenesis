@@ -1,8 +1,8 @@
 {
   "format": "midigenesis.round6.ledger_proposal",
   "historical_count": 643,
-  "new_count": 170,
-  "cumulative_count": 813,
+  "new_count": 179,
+  "cumulative_count": 822,
   "plan": "autocreator.md",
   "owner_plan": "docs/lab/round6/round6-plan.md",
   "warning": "Research proposal, not a ledger record. Placeholder ids R6-NNN; engineering assigns MG ids when the owner starts Round 6 and applies the records once with `python scripts/ledger.py extend`; never re-append. Proposal-only keys to strip or move into notes: speckit_prompts, paper_claims, theme, experiments, evidence_expected, files, kind, cost. Shared append-only registries (CMake source lists, ctest registration, MCP tool table, CLI command table) are not file areas: the lead merges their one-line appends.",
@@ -61,12 +61,12 @@
     {
       "index": 3,
       "features": [
-        "R6-002",
         "R6-015",
         "R6-018",
         "R6-023",
         "R6-027",
-        "R6-029"
+        "R6-029",
+        "R6-032"
       ],
       "rationale": "6 build/experiment + 0 research-only; no shared file area; every predecessor in an earlier batch"
     },
@@ -74,268 +74,175 @@
       "index": 4,
       "features": [
         "R6-016",
-        "R6-032",
         "R6-036",
         "R6-043",
         "R6-044",
         "R6-047",
         "R6-049",
-        "R6-058"
+        "R6-061"
       ],
-      "rationale": "6 build/experiment + 2 research-only; no shared file area; every predecessor in an earlier batch"
+      "rationale": "6 build/experiment + 1 research-only; no shared file area; every predecessor in an earlier batch"
     },
     {
       "index": 5,
       "features": [
-        "R6-019",
-        "R6-061",
-        "R6-086",
-        "R6-121",
-        "R6-126",
-        "R6-136"
+        "R6-002",
+        "R6-005",
+        "R6-007",
+        "R6-008",
+        "R6-009",
+        "R6-011"
       ],
       "rationale": "6 build/experiment + 0 research-only; no shared file area; every predecessor in an earlier batch"
     },
     {
       "index": 6,
       "features": [
-        "R6-005",
-        "R6-007",
-        "R6-008",
-        "R6-009",
-        "R6-011",
-        "R6-021"
+        "R6-017",
+        "R6-019",
+        "R6-045",
+        "R6-058",
+        "R6-059",
+        "R6-062",
+        "R6-063"
       ],
-      "rationale": "6 build/experiment + 0 research-only; no shared file area; every predecessor in an earlier batch"
+      "rationale": "6 build/experiment + 1 research-only; no shared file area; every predecessor in an earlier batch"
     },
     {
       "index": 7,
       "features": [
-        "R6-017",
-        "R6-020",
-        "R6-022",
-        "R6-026",
-        "R6-028",
-        "R6-033"
+        "R6-037",
+        "R6-056",
+        "R6-065",
+        "R6-066",
+        "R6-067",
+        "R6-068",
+        "R6-206"
       ],
-      "rationale": "6 build/experiment + 0 research-only; no shared file area; every predecessor in an earlier batch"
+      "rationale": "6 build/experiment + 1 research-only; no shared file area; every predecessor in an earlier batch"
     },
     {
       "index": 8,
       "features": [
-        "R6-037",
-        "R6-045",
-        "R6-048",
-        "R6-050",
-        "R6-056",
-        "R6-059"
+        "R6-057",
+        "R6-064",
+        "R6-069",
+        "R6-070",
+        "R6-086",
+        "R6-099"
       ],
       "rationale": "6 build/experiment + 0 research-only; no shared file area; every predecessor in an earlier batch"
     },
     {
       "index": 9,
       "features": [
-        "R6-057",
-        "R6-062",
-        "R6-063",
-        "R6-066",
-        "R6-067",
-        "R6-068"
-      ],
-      "rationale": "6 build/experiment + 0 research-only; no shared file area; every predecessor in an earlier batch"
-    },
-    {
-      "index": 10,
-      "features": [
-        "R6-064",
-        "R6-065",
-        "R6-069",
-        "R6-070",
-        "R6-076",
-        "R6-099",
-        "R6-206"
+        "R6-113",
+        "R6-116",
+        "R6-117",
+        "R6-121",
+        "R6-126",
+        "R6-136",
+        "R6-211"
       ],
       "rationale": "6 build/experiment + 1 research-only; no shared file area; every predecessor in an earlier batch"
     },
     {
+      "index": 10,
+      "features": [
+        "R6-114",
+        "R6-115",
+        "R6-122",
+        "R6-123",
+        "R6-124",
+        "R6-137"
+      ],
+      "rationale": "6 build/experiment + 0 research-only; no shared file area; every predecessor in an earlier batch"
+    },
+    {
       "index": 11,
       "features": [
-        "R6-077",
-        "R6-078",
-        "R6-079",
-        "R6-113",
-        "R6-116",
-        "R6-117",
-        "R6-181",
-        "R6-211"
+        "R6-125",
+        "R6-138",
+        "R6-140",
+        "R6-141",
+        "R6-145",
+        "R6-146"
       ],
-      "rationale": "6 build/experiment + 2 research-only; no shared file area; every predecessor in an earlier batch"
+      "rationale": "6 build/experiment + 0 research-only; no shared file area; every predecessor in an earlier batch"
     },
     {
       "index": 12,
       "features": [
-        "R6-080",
-        "R6-081",
-        "R6-082",
-        "R6-114",
-        "R6-115",
-        "R6-118"
+        "R6-127",
+        "R6-139",
+        "R6-142",
+        "R6-151",
+        "R6-166",
+        "R6-176"
       ],
       "rationale": "6 build/experiment + 0 research-only; no shared file area; every predecessor in an earlier batch"
     },
     {
       "index": 13,
       "features": [
-        "R6-083",
-        "R6-087",
-        "R6-119",
-        "R6-120",
-        "R6-122",
-        "R6-123"
+        "R6-167",
+        "R6-171",
+        "R6-178",
+        "R6-199",
+        "R6-209",
+        "R6-219"
       ],
       "rationale": "6 build/experiment + 0 research-only; no shared file area; every predecessor in an earlier batch"
     },
     {
       "index": 14,
       "features": [
-        "R6-124",
-        "R6-137",
-        "R6-138",
-        "R6-141",
-        "R6-145",
-        "R6-151"
+        "R6-071",
+        "R6-102",
+        "R6-147",
+        "R6-168",
+        "R6-169",
+        "R6-177"
       ],
       "rationale": "6 build/experiment + 0 research-only; no shared file area; every predecessor in an earlier batch"
     },
     {
       "index": 15,
       "features": [
-        "R6-125",
-        "R6-139",
-        "R6-140",
-        "R6-142",
-        "R6-146",
-        "R6-157"
+        "R6-072",
+        "R6-216",
+        "R6-220",
+        "R6-224"
       ],
-      "rationale": "6 build/experiment + 0 research-only; no shared file area; every predecessor in an earlier batch"
+      "rationale": "3 build/experiment + 1 research-only; no shared file area; every predecessor in an earlier batch"
     },
     {
       "index": 16,
       "features": [
-        "R6-127",
-        "R6-143",
-        "R6-144",
-        "R6-166",
-        "R6-176",
-        "R6-182"
+        "R6-030",
+        "R6-158",
+        "R6-160",
+        "R6-172",
+        "R6-217",
+        "R6-244"
       ],
-      "rationale": "6 build/experiment + 0 research-only; no shared file area; every predecessor in an earlier batch"
+      "rationale": "5 build/experiment + 1 research-only; no shared file area; every predecessor in an earlier batch"
     },
     {
       "index": 17,
       "features": [
-        "R6-051",
-        "R6-052",
-        "R6-054",
-        "R6-148",
-        "R6-167",
-        "R6-171"
+        "R6-014",
+        "R6-170",
+        "R6-210",
+        "R6-218"
       ],
-      "rationale": "6 build/experiment + 0 research-only; no shared file area; every predecessor in an earlier batch"
+      "rationale": "4 build/experiment + 0 research-only; no shared file area; every predecessor in an earlier batch"
     },
     {
       "index": 18,
       "features": [
-        "R6-168",
-        "R6-169",
-        "R6-178",
-        "R6-184",
-        "R6-199",
-        "R6-209"
-      ],
-      "rationale": "6 build/experiment + 0 research-only; no shared file area; every predecessor in an earlier batch"
-    },
-    {
-      "index": 19,
-      "features": [
-        "R6-071",
-        "R6-147",
-        "R6-177",
-        "R6-185",
-        "R6-216",
-        "R6-219"
-      ],
-      "rationale": "6 build/experiment + 0 research-only; no shared file area; every predecessor in an earlier batch"
-    },
-    {
-      "index": 20,
-      "features": [
-        "R6-030",
-        "R6-072",
-        "R6-102",
-        "R6-187",
-        "R6-196",
-        "R6-217",
-        "R6-220"
-      ],
-      "rationale": "6 build/experiment + 1 research-only; no shared file area; every predecessor in an earlier batch"
-    },
-    {
-      "index": 21,
-      "features": [
-        "R6-014",
-        "R6-031",
-        "R6-046",
-        "R6-053",
-        "R6-149",
-        "R6-158",
-        "R6-160",
-        "R6-197"
-      ],
-      "rationale": "6 build/experiment + 2 research-only; no shared file area; every predecessor in an earlier batch"
-    },
-    {
-      "index": 22,
-      "features": [
         "R6-091",
         "R6-100",
-        "R6-150",
-        "R6-172",
-        "R6-198",
-        "R6-200",
-        "R6-201"
-      ],
-      "rationale": "6 build/experiment + 1 research-only; no shared file area; every predecessor in an earlier batch"
-    },
-    {
-      "index": 23,
-      "features": [
-        "R6-055",
-        "R6-092",
-        "R6-093",
-        "R6-094",
-        "R6-095",
-        "R6-101"
-      ],
-      "rationale": "6 build/experiment + 0 research-only; no shared file area; every predecessor in an earlier batch"
-    },
-    {
-      "index": 24,
-      "features": [
-        "R6-096",
-        "R6-170",
-        "R6-210",
-        "R6-218",
-        "R6-221",
-        "R6-222"
-      ],
-      "rationale": "6 build/experiment + 0 research-only; no shared file area; every predecessor in an earlier batch"
-    },
-    {
-      "index": 25,
-      "features": [
-        "R6-097",
-        "R6-103",
         "R6-159",
         "R6-161",
         "R6-162",
@@ -344,10 +251,106 @@
       "rationale": "6 build/experiment + 0 research-only; no shared file area; every predecessor in an earlier batch"
     },
     {
+      "index": 19,
+      "features": [
+        "R6-092",
+        "R6-093",
+        "R6-094",
+        "R6-095",
+        "R6-101",
+        "R6-200"
+      ],
+      "rationale": "6 build/experiment + 0 research-only; no shared file area; every predecessor in an earlier batch"
+    },
+    {
+      "index": 20,
+      "features": [
+        "R6-096",
+        "R6-201"
+      ],
+      "rationale": "2 build/experiment + 0 research-only; no shared file area; every predecessor in an earlier batch"
+    },
+    {
+      "index": 21,
+      "features": [
+        "R6-103"
+      ],
+      "rationale": "1 build/experiment + 0 research-only; no shared file area; every predecessor in an earlier batch"
+    },
+    {
+      "index": 22,
+      "features": [
+        "R6-230"
+      ],
+      "rationale": "0 build/experiment + 1 research-only; no shared file area; every predecessor in an earlier batch"
+    },
+    {
+      "index": 23,
+      "features": [
+        "R6-020",
+        "R6-021",
+        "R6-022",
+        "R6-026",
+        "R6-028",
+        "R6-031",
+        "R6-235"
+      ],
+      "rationale": "6 build/experiment + 1 research-only; no shared file area; every predecessor in an earlier batch"
+    },
+    {
+      "index": 24,
+      "features": [
+        "R6-033",
+        "R6-046",
+        "R6-048",
+        "R6-050",
+        "R6-051",
+        "R6-052"
+      ],
+      "rationale": "6 build/experiment + 0 research-only; no shared file area; every predecessor in an earlier batch"
+    },
+    {
+      "index": 25,
+      "features": [
+        "R6-053",
+        "R6-054",
+        "R6-055",
+        "R6-076",
+        "R6-097",
+        "R6-104"
+      ],
+      "rationale": "6 build/experiment + 0 research-only; no shared file area; every predecessor in an earlier batch"
+    },
+    {
       "index": 26,
       "features": [
-        "R6-104",
+        "R6-077",
+        "R6-078",
+        "R6-079",
         "R6-105",
+        "R6-118",
+        "R6-119",
+        "R6-181"
+      ],
+      "rationale": "6 build/experiment + 1 research-only; no shared file area; every predecessor in an earlier batch"
+    },
+    {
+      "index": 27,
+      "features": [
+        "R6-080",
+        "R6-081",
+        "R6-120",
+        "R6-143",
+        "R6-144",
+        "R6-148"
+      ],
+      "rationale": "6 build/experiment + 0 research-only; no shared file area; every predecessor in an earlier batch"
+    },
+    {
+      "index": 28,
+      "features": [
+        "R6-149",
+        "R6-157",
         "R6-163",
         "R6-164",
         "R6-174",
@@ -356,33 +359,69 @@
       "rationale": "6 build/experiment + 0 research-only; no shared file area; every predecessor in an earlier batch"
     },
     {
-      "index": 27,
+      "index": 29,
       "features": [
-        "R6-128",
+        "R6-150",
         "R6-179",
         "R6-180",
+        "R6-182",
+        "R6-198",
+        "R6-221",
+        "R6-222"
+      ],
+      "rationale": "6 build/experiment + 1 research-only; no shared file area; every predecessor in an earlier batch"
+    },
+    {
+      "index": 30,
+      "features": [
+        "R6-184",
         "R6-223",
-        "R6-224",
-        "R6-227"
+        "R6-225",
+        "R6-226",
+        "R6-227",
+        "R6-228"
       ],
       "rationale": "6 build/experiment + 0 research-only; no shared file area; every predecessor in an earlier batch"
     },
     {
-      "index": 28,
+      "index": 31,
       "features": [
-        "R6-225"
+        "R6-128",
+        "R6-185",
+        "R6-229",
+        "R6-236",
+        "R6-242"
       ],
-      "rationale": "1 build/experiment + 0 research-only; no shared file area; every predecessor in an earlier batch"
+      "rationale": "5 build/experiment + 0 research-only; no shared file area; every predecessor in an earlier batch"
     },
     {
-      "index": 29,
+      "index": 32,
+      "features": [
+        "R6-082",
+        "R6-087",
+        "R6-187",
+        "R6-196",
+        "R6-243"
+      ],
+      "rationale": "5 build/experiment + 0 research-only; no shared file area; every predecessor in an earlier batch"
+    },
+    {
+      "index": 33,
+      "features": [
+        "R6-083",
+        "R6-197"
+      ],
+      "rationale": "1 build/experiment + 1 research-only; no shared file area; every predecessor in an earlier batch"
+    },
+    {
+      "index": 34,
       "features": [
         "R6-090"
       ],
       "rationale": "1 build/experiment + 0 research-only; no shared file area; every predecessor in an earlier batch"
     },
     {
-      "index": 30,
+      "index": 35,
       "features": [
         "R6-060"
       ],
@@ -440,12 +479,13 @@
       "phase": "Round 6 bootstrap and experiment harness",
       "predecessors": [
         "R6-001",
-        "R6-003"
+        "R6-003",
+        "R6-061"
       ],
       "slug": "r6-002-preregistered-experiment-runner",
       "spec_path": "specs/r6-002-preregistered-experiment-runner",
-      "scope": "One runner for every Round 6 experiment: reads the frozen entry E-NN from docs/lab/round6/experiments-r6.md, refuses to start when the entry's sha256 differs from the registered hash, writes a run manifest (entry hash, binary sha256, compiler full version and flags, seeds, fixture-set hash, start and end UTC), an attempt log with every exclusion and exit code, a deviation log, and a result file with the primary metric, interval, minimum detectable effect and an explicit `outcome: support|null|contrary|not_estimable|not_run`; `not_estimable` (the data the primary needs do not exist or a declared data gate was not met, for example no recorded responses for an arm; the source census of the recorded-plan corpus loader is the reason) and `not_run` (the runner refused to run the analysis, with a reason code such as `not_run: method_not_validated`, or an optional entry was not run) carry a reason and are never rendered as null or as 'not distinguished'. Before a confirmatory run (an entry whose primary is an inferential test, not a census) the runner checks every statistical method the entry names against the validated-methods list scripts/r6/stats/validated_methods.json, which the statistics-library validation feature (R6-127: unit tests against published reference values plus one cluster-bootstrap coverage simulation) writes; a method that is absent or marked failed is refused (`not_run: method_not_validated`, with the method named) and the entry's pre-named fallback method is used only as a logged deviation; censuses skip the check. The runner also records each entry's `weight` and `family` in the manifest and computes claim-level Holm across all confirmatory primaries of a family (a primary not yet run counts as p = 1) when it writes the family table The runner records compiler full version and flags from R6-003's `midigenesis --version --json`",
-      "acceptance": "Runner refuses a changed entry hash; manifests carry all listed fields; a planted null fixture produces outcome=null with the MDE stated; a planted no-data fixture produces outcome=not_estimable with its reason and never the null wording;  a planted confirmatory entry naming a method absent from validated_methods.json is refused as `not_run: method_not_validated` with the method named; a planted family of three primaries gets the Holm-adjusted p values of the reference implementation, with a not-run primary counted as p = 1; the Python statistics equal the paired_stats.h values on the shared parity fixtures; tests named here pass; `ctest --preset windows-msvc-release -R \"^(governance\\.r6_runner|governance\\.r6_runner_method_gate|governance\\.r6_runner_family_holm|governance\\.r6_runner_refuses_changed_hash|governance\\.r6_runner_null_report|governance\\.r6_stats_parity|core\\.r6_stats_parity_reference)\"` passes",
+      "scope": "One runner for every Round 6 experiment: reads the frozen entry E-NN from docs/lab/round6/experiments-r6.md, refuses to start when the entry's sha256 differs from the registered hash, writes a run manifest (entry hash, evidence source commit, preset, compiler full version and flags, engine version, seeds, fixture-set hash, start and end UTC; binary sha256 recorded as informational only), an attempt log with every exclusion and exit code, a deviation log, and a result file with the primary metric, interval, minimum detectable effect and an explicit `outcome: support|null|contrary|not_estimable|not_run`; `not_estimable` (the data the primary needs do not exist or a declared data gate was not met, for example no recorded responses for an arm; the source census of the recorded-plan corpus loader is the reason) and `not_run` (the runner refused to run the analysis, with a reason code such as `not_run: method_not_validated`, or an optional entry was not run) carry a reason and are never rendered as null or as 'not distinguished'. Before a confirmatory run (an entry whose primary is an inferential test, not a census) the runner checks every statistical method the entry names against the validated-methods list scripts/r6/stats/validated_methods.json, which the statistics-library validation feature (R6-127: unit tests against published reference values plus one cluster-bootstrap coverage simulation) writes; a method that is absent or marked failed is refused (`not_run: method_not_validated`, with the method named) and the entry's pre-named fallback method is used only as a logged deviation; censuses skip the check. The runner records each entry's `weight`, `family`, `moves`, `methods`, `fallback` and `support_rule` in the manifest and the raw p of each inferential primary only: it never computes Holm and never treats a member that has not run as p = 1 (Holm is computed once, in the evidence pack R6-090, over each family's final primaries, so no recorded outcome flips when another entry finishes). Evidence build: a registered run (not a dry or mock run) is refused as `not_run: wrong_build` unless the binaries it calls were built from the source commit and preset recorded by R6-230 with the same compiler version (matched on source commit, preset and compiler version, never on binary sha256). Claim-table rules: this feature freezes docs/lab/round6/claim-table-rules.md (sha256 recorded in the runner's frozen file before any registered run): the support threshold per entry is its `support_rule`; per reason, `newly backed` needs at least one contrast entry with that family whose rule holds on the Holm-adjusted p and no contrast entry of that family whose outcome is contrary; any contrary outcome gives `measured: contrary`; only null outcomes give `measured: null`; census, check, by_construction and reanalysis entries never change a status; the round-level threshold (at least ten reasons newly backed) is frozen in the same file; the runner refuses a registered run while the rules file is missing or its hash differs. The runner records compiler full version and flags from R6-003's `midigenesis --version --json`",
+      "acceptance": "Runner refuses a changed entry hash; manifests carry all listed fields; a planted null fixture produces outcome=null with the MDE stated; a planted no-data fixture produces outcome=not_estimable with its reason and never the null wording;  a planted confirmatory entry naming a method absent from validated_methods.json is refused as `not_run: method_not_validated` with the method named; the result file of a planted inferential entry holds its raw p and no Holm-adjusted value; a planted registered run on binaries from another source commit is refused as `not_run: wrong_build`; a registered run without the frozen claim-table-rules.md is refused; the Python statistics equal the paired_stats.h values on the shared parity fixtures; tests named here pass; `ctest --preset windows-msvc-release -R \"^(governance\\.r6_runner|governance\\.r6_runner_method_gate|governance\\.r6_runner_raw_p_only|governance\\.r6_runner_wrong_build|governance\\.r6_claim_table_rules_frozen|governance\\.r6_runner_refuses_changed_hash|governance\\.r6_runner_null_report|governance\\.r6_stats_parity|core\\.r6_stats_parity_reference)\"` passes",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -473,7 +513,8 @@
       ],
       "files": [
         "scripts/r6/",
-        "tests/r6/runner/"
+        "tests/r6/runner/",
+        "docs/lab/round6/claim-table-rules.md"
       ],
       "kind": "build",
       "cost": "offline"
@@ -532,7 +573,7 @@
       ],
       "slug": "r6-004-frozen-brief-and-fixture-sets",
       "spec_path": "specs/r6-004-frozen-brief-and-fixture-sets",
-      "scope": "Create the frozen inputs every experiment uses: 24 prose briefs from the seed family 20261203 (8 genres x 3 stacked-constraint levels, paraphrased, not the X2 template), 24 independent MGL songs written for the project (no copied music, no artist imitation), the planted-transform seed list, and a manifest with sha256 per file and for the set. Authorship is declared: the songs and briefs are written by a Claude Code agent session, so they are LLM-written plans; the manifest records the session's model id and date, and every entry that uses them says so. A second, independent fixture set (M9) is authored by a separate agent session that never sees the Round 6 instruments or entries: 12 briefs and 12 MGL songs whose files are sealed (only their sha256 values are committed in tests/fixtures/r6/holdout/sealed.sha256 before any registered run; the files are added after the last registered run and verified against the hashes) and used as a holdout replication set; the authoring session's model id and date are recorded",
+      "scope": "Create the frozen inputs every experiment uses: 24 prose briefs from the seed family 20261203 (8 genres x 3 stacked-constraint levels, paraphrased, not the X2 template), 24 independent MGL songs written for the project (no copied music, no artist imitation), the planted-transform seed list, and a manifest with sha256 per file and for the set. Authorship is declared: the songs and briefs are written by a Claude Code agent session, so they are LLM-written plans; the manifest records the session's model id and date, and every entry that uses them says so. A second, independent fixture set (M9) is authored by a separate agent session that never sees the Round 6 instruments or entries: 12 briefs and 12 MGL songs whose files are sealed (a lead step: the lead starts that session, keeps the files in a gitignored store outside the repository and commits only their sha256 values in tests/fixtures/r6/holdout/sealed.sha256 before any registered run; R6-235 unseals and verifies them after the R6-230 evidence build freeze) and used as the holdout set of E63 and E43; the authoring session's model id and date are recorded",
       "acceptance": "Manifest hashes match; the sealed holdout hashes are committed before any registered run; every brief states tempo, metre, key, length and section targets as checkable fields alongside its prose; no fixture is derived from a copyrighted song; `ctest --preset windows-msvc-release -R \"^(governance\\.r6_fixture_manifest)\"` passes",
       "state": "pending",
       "attempts": 0,
@@ -1221,12 +1262,14 @@
         "R6-018",
         "R6-019",
         "R6-008",
-        "R6-061"
+        "R6-061",
+        "R6-230",
+        "R6-127"
       ],
       "slug": "r6-020-e04-detector-calibration-run",
       "spec_path": "specs/r6-020-e04-detector-calibration-run",
       "scope": "Run E04 through the studio CLI (R6-061): score the within-song detectors (all-voices motif finder R6-019, development detector R6-016, originality screen R6-008) against planted labels on the split frozen for E32 (12 calibration and 12 test songs by the same seed list); negatives are independent R6-004 songs, engine-generated songs from other generator families and the MG-286 stored MGL files. The cross-track near-duplicate guard and its comparison detectors are calibrated only in E32, never here",
-      "acceptance": "Registered analysis ran; result recorded (including null or contrary) with manifest; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e04)\"` passes; done when the registered analysis of E04 ran and its result, including a null or contrary one (or not_estimable with its reason), is recorded with a manifest (seeds, pinned binary sha256, compiler version) - never conditional on support; not_run is a blocker",
+      "acceptance": "Registered analysis ran; result recorded (including null or contrary) with manifest; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e04)\"` passes; done when the registered analysis of E04 ran on the evidence build (R6-230) and its result, including a null or contrary one (or not_estimable with its reason), is recorded with a manifest (evidence source commit, preset, compiler full version, seeds, fixture-set hash; binary sha256 informational) and the raw p of an inferential primary - never conditional on support; not_run is a blocker",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -1271,12 +1314,14 @@
       "predecessors": [
         "R6-002",
         "R6-004",
-        "R6-061"
+        "R6-061",
+        "R6-230",
+        "R6-127"
       ],
       "slug": "r6-021-e05-validator-error-rate-study",
       "spec_path": "specs/r6-021-e05-validator-error-rate-study",
       "scope": "Run E05: seeded valid and invalid MGL patches with labels from construction; measure false-pass and false-reject of parse, semantic and lint checks and patch-path visibility",
-      "acceptance": "Registered analysis ran; result recorded (including null or contrary) with manifest; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e05)\"` passes; done when the registered analysis of E05 ran and its result, including a null or contrary one (or not_estimable with its reason), is recorded with a manifest (seeds, pinned binary sha256, compiler version) - never conditional on support; not_run is a blocker",
+      "acceptance": "Registered analysis ran; result recorded (including null or contrary) with manifest; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e05)\"` passes; done when the registered analysis of E05 ran on the evidence build (R6-230) and its result, including a null or contrary one (or not_estimable with its reason), is recorded with a manifest (evidence source commit, preset, compiler full version, seeds, fixture-set hash; binary sha256 informational) and the raw p of an inferential primary - never conditional on support; not_run is a blocker",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -1320,12 +1365,13 @@
         "R6-002",
         "R6-003",
         "R6-009",
-        "R6-061"
+        "R6-061",
+        "R6-230"
       ],
       "slug": "r6-022-e01-local-determinism-census-and-fp-ablation",
       "spec_path": "specs/r6-022-e01-local-determinism-census-and-fp-ablation",
       "scope": "Run E01 through the studio CLI (R6-061) on the local machine only: same-build repeat of the installed toolchain's Release build, a second build configuration of the same toolchain (the Qt-free core-only Release tree, where the studio commands run through R6-061's Qt-free host `midigenesis_studio_core`, since the core presets build no midigenesis_ws), and a /fp:fast probe build as ablation; realise the frozen census and compare SMF sha256. A second toolchain or machine arm (for example a CI run or VS 2022 Build Tools side by side) is an optional extension (not part of pass; needs network, CI minutes or an install, so a separate owner decision)",
-      "acceptance": "Registered analysis ran; result recorded with manifest; per-build hash tables attached; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e01)\"` passes; done when the registered analysis of E01 ran and its result, including a null or contrary one (or not_estimable with its reason), is recorded with a manifest (seeds, pinned binary sha256, compiler version) - never conditional on support; not_run is a blocker",
+      "acceptance": "Registered analysis ran; result recorded with manifest; per-build hash tables attached; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e01)\"` passes; done when the registered analysis of E01 ran on the evidence build (R6-230) and its result, including a null or contrary one (or not_estimable with its reason), is recorded with a manifest (evidence source commit, preset, compiler full version, seeds, fixture-set hash; binary sha256 informational) and the raw p of an inferential primary - never conditional on support; not_run is a blocker",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -1451,12 +1497,14 @@
       "predecessors": [
         "R6-002",
         "R6-025",
-        "R6-061"
+        "R6-061",
+        "R6-230",
+        "R6-127"
       ],
       "slug": "r6-026-e08-kill-and-recover-over-real-histories",
       "spec_path": "specs/r6-026-e08-kill-and-recover-over-real-histories",
       "scope": "Run E08: kill the workspace process at random points during scripted histories and recover",
-      "acceptance": "Registered analysis ran; result recorded with manifest; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e08)\"` passes; done when the registered analysis of E08 ran and its result, including a null or contrary one (or not_estimable with its reason), is recorded with a manifest (seeds, pinned binary sha256, compiler version) - never conditional on support; not_run is a blocker",
+      "acceptance": "Registered analysis ran; result recorded with manifest; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e08)\"` passes; done when the registered analysis of E08 ran on the evidence build (R6-230) and its result, including a null or contrary one (or not_estimable with its reason), is recorded with a manifest (evidence source commit, preset, compiler full version, seeds, fixture-set hash; binary sha256 informational) and the raw p of an inferential primary - never conditional on support; not_run is a blocker",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -1540,12 +1588,13 @@
       "predecessors": [
         "R6-002",
         "R6-027",
-        "R6-061"
+        "R6-061",
+        "R6-230"
       ],
       "slug": "r6-028-e07-midi-roundtrip-with-two-comparison-methods",
       "spec_path": "specs/r6-028-e07-midi-roundtrip-with-two-comparison-methods",
       "scope": "Run E07 through the studio CLI (R6-061): export, re-import, compare notes, tempo and metre maps with two in-house comparison methods. A third-party reader arm is an optional extension (not part of pass; needs a separate owner decision for the download)",
-      "acceptance": "Registered analysis ran; result recorded with manifest; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e07)\"` passes; done when the registered analysis of E07 ran and its result, including a null or contrary one (or not_estimable with its reason), is recorded with a manifest (seeds, pinned binary sha256, compiler version) - never conditional on support; not_run is a blocker",
+      "acceptance": "Registered analysis ran; result recorded with manifest; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e07)\"` passes; done when the registered analysis of E07 ran on the evidence build (R6-230) and its result, including a null or contrary one (or not_estimable with its reason), is recorded with a manifest (evidence source commit, preset, compiler full version, seeds, fixture-set hash; binary sha256 informational) and the raw p of an inferential primary - never conditional on support; not_run is a blocker",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -1676,12 +1725,14 @@
         "R6-002",
         "R6-029",
         "R6-030",
-        "R6-061"
+        "R6-061",
+        "R6-230",
+        "R6-127"
       ],
       "slug": "r6-031-e06-x4b-edit-contract-experiment",
       "spec_path": "specs/r6-031-e06-x4b-edit-contract-experiment",
       "scope": "Run E06: disjoint and overlapping proposals from several principals; count false refusals and lost accepted changes",
-      "acceptance": "Registered analysis ran; result recorded with manifest; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e06)\"` passes; done when the registered analysis of E06 ran and its result, including a null or contrary one (or not_estimable with its reason), is recorded with a manifest (seeds, pinned binary sha256, compiler version) - never conditional on support; not_run is a blocker",
+      "acceptance": "Registered analysis ran; result recorded with manifest; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e06)\"` passes; done when the registered analysis of E06 ran on the evidence build (R6-230) and its result, including a null or contrary one (or not_estimable with its reason), is recorded with a manifest (evidence source commit, preset, compiler full version, seeds, fixture-set hash; binary sha256 informational) and the raw p of an inferential primary - never conditional on support; not_run is a blocker",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -1762,12 +1813,13 @@
       "predecessors": [
         "R6-002",
         "R6-032",
-        "R6-061"
+        "R6-061",
+        "R6-230"
       ],
       "slug": "r6-033-e14-mocked-provider-fault-grid",
       "spec_path": "specs/r6-033-e14-mocked-provider-fault-grid",
       "scope": "Run E14: fault types (timeout, 429, 5xx, malformed, refusal, truncated stream, uncertain delivery) x retry policy on the mock provider",
-      "acceptance": "Registered analysis ran; result recorded with manifest; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e14)\"` passes; done when the registered analysis of E14 ran and its result, including a null or contrary one (or not_estimable with its reason), is recorded with a manifest (seeds, pinned binary sha256, compiler version) - never conditional on support; not_run is a blocker",
+      "acceptance": "Registered analysis ran; result recorded with manifest; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e14)\"` passes; done when the registered analysis of E14 ran on the evidence build (R6-230) and its result, including a null or contrary one (or not_estimable with its reason), is recorded with a manifest (evidence source commit, preset, compiler full version, seeds, fixture-set hash; binary sha256 informational) and the raw p of an inferential primary - never conditional on support; not_run is a blocker",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -1895,7 +1947,7 @@
       ],
       "slug": "r6-043-audit-telemetry-fields-and-audit-export",
       "spec_path": "specs/r6-043-audit-telemetry-fields-and-audit-export",
-      "scope": "Record per-call latency, stop reason, cache read and write separately, runtime, weight format and quantisation for local models; export the audit as redacted JSON lines with a per-configuration summary table",
+      "scope": "Main already records per-call latency and the raw stop reason (audit format v2, merge 71c309d2) and cache creation and read tokens (src/ai/audit.cpp); this feature adds only what is still missing: runtime, weight format and quantisation for local models, and an export of the audit as redacted JSON lines with a per-configuration summary table",
       "acceptance": "New fields present for mock calls; export contains no prompt text or credentials; `ctest --preset windows-msvc-release -R \"^(core\\.r6_audit_fields|cli\\.r6_audit_export)\"` passes",
       "state": "pending",
       "attempts": 0,
@@ -1930,14 +1982,14 @@
     },
     {
       "id": "R6-044",
-      "name": "Pin-model option",
+      "name": "Pinned model id in audit and run records",
       "phase": "Round 6 telemetry and privacy",
       "predecessors": [
         "R6-001"
       ],
-      "slug": "r6-044-pin-model-option",
-      "spec_path": "specs/r6-044-pin-model-option",
-      "scope": "The person can pin an exact model id instead of the newest Opus; experiments always pin; the pinned id and any capability probe result are recorded",
+      "slug": "r6-044-pinned-model-id-in-audit-and-run-records",
+      "spec_path": "specs/r6-044-pinned-model-id-in-audit-and-run-records",
+      "scope": "Pinning an exact Claude model id is merged on main (selectPinnedModel and ClaudeConnector::setPinnedModel in src/ai/claude_connect.cpp, commits 62e208aa and 3196e3e5), so this feature only closes what remains: the pinned id, the pinned/newest selection reason and any capability probe result are written into every audit record and into the run records the studio CLI emits, and a test proves no call uses another model when a newer one is listed",
       "acceptance": "Pinned id used for every call; no silent change when a newer model appears; `ctest --preset windows-msvc-release -R \"^(core\\.r6_pin_model)\"` passes",
       "state": "pending",
       "attempts": 0,
@@ -1978,7 +2030,7 @@
       ],
       "slug": "r6-045-requested-form-completion-check-cap-hit-counters",
       "spec_path": "specs/r6-045-requested-form-completion-check-cap-hit-counters",
-      "scope": "Count cap hits per call class; check a whole multi-call plan against the role's share up front; after a normally ended plan compare delivered sections, length and tempo with the brief; align retry rules with the documented policy (5xx handling stated in docs)",
+      "scope": "Count cap hits per call class; check a whole multi-call plan against the role's share up front; after a normally ended plan compare delivered sections, length and tempo with the brief. Retry alignment is already merged on main (merge 3196e3e5: 5xx and timeouts are held for the person, automatic resend only for rate limits, src/workspace/retry_policy.cpp), so this feature adds a regression test for it and no retry change",
       "acceptance": "Counters increment on mock cap hits; precheck refuses an over-share plan; incomplete form flagged; `ctest --preset windows-msvc-release -R \"^(core\\.r6_cap_hits|core\\.r6_plan_budget_precheck|core\\.r6_requested_form)\"` passes",
       "state": "pending",
       "attempts": 0,
@@ -2021,12 +2073,13 @@
         "R6-002",
         "R6-043",
         "R6-061",
-        "R6-220"
+        "R6-220",
+        "R6-230"
       ],
       "slug": "r6-046-e13-telemetry-and-stored-attempt-mining",
       "spec_path": "specs/r6-046-e13-telemetry-and-stored-attempt-mining",
       "scope": "Run E13 on the recorded calls (0 USD, no provider contacted), reading every record only through the R6-220 recorded-plan corpus loader (scripts/r6/corpus/loader.py), so every entry sees one deduplicated record set; the record count per source is reported and must equal the loader's source census; counts and proportions without intervals (census)",
-      "acceptance": "Registered analysis ran; result recorded with manifest; the per-source record counts equal the R6-220 source census; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e13|research\\.r6_e13_loader_parity)\"` passes; done when the registered analysis of E13 ran and its result, including a null or contrary one (or not_estimable with its reason), is recorded with a manifest (seeds, pinned binary sha256, compiler version) - never conditional on support; not_run is a blocker",
+      "acceptance": "Registered analysis ran; result recorded with manifest; the per-source record counts equal the R6-220 source census; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e13|research\\.r6_e13_loader_parity)\"` passes; done when the registered analysis of E13 ran on the evidence build (R6-230) and its result, including a null or contrary one (or not_estimable with its reason), is recorded with a manifest (evidence source commit, preset, compiler full version, seeds, fixture-set hash; binary sha256 informational) and the raw p of an inferential primary - never conditional on support; not_run is a blocker",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -2113,12 +2166,13 @@
         "R6-002",
         "R6-032",
         "R6-047",
-        "R6-061"
+        "R6-061",
+        "R6-230"
       ],
       "slug": "r6-048-e15-canary-egress-test",
       "spec_path": "specs/r6-048-e15-canary-egress-test",
       "scope": "Run E15 through the studio CLI (R6-061): offline runs with canaries, and mock-provider runs on the in-process deterministic mock (R6-032), since the studio CLI is Qt- and network-free and cannot reach a loopback server. Primary: absence of any endpoint, checked out of process and without administrator rights: the runner polls `Get-NetTCPConnection -OwningProcess <pid>` (and UDP endpoints with `Get-NetUDPEndpoint`) for every studio CLI process at a fixed interval and records every endpoint, loopback included; the in-process network counters (MG-292) are a secondary check. Polling can miss very short-lived connections; the interval and this limit are stated in the result. An OS packet capture arm is an optional extension (not part of pass; needs a separate owner decision)",
-      "acceptance": "Registered analysis ran; result recorded with manifest; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e15)\"` passes; done when the registered analysis of E15 ran and its result, including a null or contrary one (or not_estimable with its reason), is recorded with a manifest (seeds, pinned binary sha256, compiler version) - never conditional on support; not_run is a blocker",
+      "acceptance": "Registered analysis ran; result recorded with manifest; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e15)\"` passes; done when the registered analysis of E15 ran on the evidence build (R6-230) and its result, including a null or contrary one (or not_estimable with its reason), is recorded with a manifest (evidence source commit, preset, compiler full version, seeds, fixture-set hash; binary sha256 informational) and the raw p of an inferential primary - never conditional on support; not_run is a blocker",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -2205,12 +2259,14 @@
       "predecessors": [
         "R6-002",
         "R6-005",
-        "R6-061"
+        "R6-061",
+        "R6-230",
+        "R6-127"
       ],
       "slug": "r6-050-e09-seed-variance",
       "spec_path": "specs/r6-050-e09-seed-variance",
       "scope": "Run E09",
-      "acceptance": "Registered analysis ran; result recorded with manifest; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e09)\"` passes; done when the registered analysis of E09 ran and its result, including a null or contrary one (or not_estimable with its reason), is recorded with a manifest (seeds, pinned binary sha256, compiler version) - never conditional on support; not_run is a blocker",
+      "acceptance": "Registered analysis ran; result recorded with manifest; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e09)\"` passes; done when the registered analysis of E09 ran on the evidence build (R6-230) and its result, including a null or contrary one (or not_estimable with its reason), is recorded with a manifest (evidence source commit, preset, compiler full version, seeds, fixture-set hash; binary sha256 informational) and the raw p of an inferential primary - never conditional on support; not_run is a blocker",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -2253,12 +2309,13 @@
         "R6-012",
         "R6-007",
         "R6-061",
+        "R6-230",
         "R6-127"
       ],
       "slug": "r6-051-e10-composite-exploitation-probe",
       "spec_path": "specs/r6-051-e10-composite-exploitation-probe",
       "scope": "Run E10",
-      "acceptance": "Registered analysis ran; result recorded with manifest; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e10)\"` passes; done when the registered analysis of E10 ran and its result, including a null or contrary one (or not_estimable with its reason), is recorded with a manifest (seeds, pinned binary sha256, compiler version) - never conditional on support; not_run is a blocker",
+      "acceptance": "Registered analysis ran; result recorded with manifest; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e10)\"` passes; done when the registered analysis of E10 ran on the evidence build (R6-230) and its result, including a null or contrary one (or not_estimable with its reason), is recorded with a manifest (evidence source commit, preset, compiler full version, seeds, fixture-set hash; binary sha256 informational) and the raw p of an inferential primary - never conditional on support; not_run is a blocker",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -2300,12 +2357,13 @@
         "R6-010",
         "R6-007",
         "R6-061",
+        "R6-230",
         "R6-127"
       ],
       "slug": "r6-052-e11-x7b-selection-comparison-and-missingness-aud",
       "spec_path": "specs/r6-052-e11-x7b-selection-comparison-and-missingness-aud",
       "scope": "Run E11",
-      "acceptance": "Registered analysis ran; result recorded with manifest; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e11)\"` passes; done when the registered analysis of E11 ran and its result, including a null or contrary one (or not_estimable with its reason), is recorded with a manifest (seeds, pinned binary sha256, compiler version) - never conditional on support; not_run is a blocker",
+      "acceptance": "Registered analysis ran; result recorded with manifest; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e11)\"` passes; done when the registered analysis of E11 ran on the evidence build (R6-230) and its result, including a null or contrary one (or not_estimable with its reason), is recorded with a manifest (evidence source commit, preset, compiler full version, seeds, fixture-set hash; binary sha256 informational) and the raw p of an inferential primary - never conditional on support; not_run is a blocker",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -2351,12 +2409,13 @@
         "R6-011",
         "R6-061",
         "R6-220",
+        "R6-230",
         "R6-127"
       ],
       "slug": "r6-053-e02-plan-ablation-suite-brief-level-adherence-an",
       "spec_path": "specs/r6-053-e02-plan-ablation-suite-brief-level-adherence-an",
-      "scope": "Run E02 through the studio CLI (R6-061: `studio reproduce` R6-009, `studio adherence` R6-007, `studio analyze`): full plan vs flat, THEME stripped, FOLLOW HARMONY stripped, REGISTER off and the engine-dependency ablation, on three input strata that are never pooled: the accepted Claude-written MG-286 plans (primary, scored against the frozen R6-220 attribute sidecar of their tuning prompts), the accepted Qwen plans, and the R6-004 songs (also LLM-written, by a Claude Code agent session). Primary: brief-level adherence full minus ablated; off-target effects (fields the element does not control) by equivalence test; the element-specific drop is a by_construction manipulation check reported as a check. This folds in the former E16 (recorded-plan perturbation); the plan files are read through the R6-220 loader with mgl_sha256 verified",
-      "acceptance": "Registered analysis ran; result recorded with manifest; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e02)\"` passes; done when the registered analysis of E02 ran and its result, including a null or contrary one (or not_estimable with its reason), is recorded with a manifest (seeds, pinned binary sha256, compiler version) - never conditional on support; not_run is a blocker",
+      "scope": "Run E02 through the studio CLI (R6-061: `studio reproduce` R6-009, `studio adherence` R6-007, `studio analyze`): full plan vs flat (primary), THEME stripped and REGISTER off (FOLLOW HARMONY is in 0 of 183 recorded plans and the engine-dependency ablation would need an engine change, so neither is run), on three input strata that are never pooled: the accepted Claude-written MG-286 plans (primary, scored against the frozen R6-220 attribute sidecar of their tuning prompts), the accepted Qwen plans, and the R6-004 songs (also LLM-written, by a Claude Code agent session). Primary: realised-key satisfaction (KeyEvidence::NotesOnly) against the key and mode the prompt states, full minus flat; tempo and metre are by_construction checks and length and sections are not scored (no tuning prompt states them); off-target effects (fields the element does not control) by equivalence test; the element-specific drop is a by_construction manipulation check reported as a check. This folds in the former E16 (recorded-plan perturbation); the plan files are read through the R6-220 loader with mgl_sha256 verified",
+      "acceptance": "Registered analysis ran; result recorded with manifest; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e02)\"` passes; done when the registered analysis of E02 ran on the evidence build (R6-230) and its result, including a null or contrary one (or not_estimable with its reason), is recorded with a manifest (evidence source commit, preset, compiler full version, seeds, fixture-set hash; binary sha256 informational) and the raw p of an inferential primary - never conditional on support; not_run is a blocker",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -2403,12 +2462,13 @@
         "R6-015",
         "R6-013",
         "R6-061",
+        "R6-230",
         "R6-127"
       ],
       "slug": "r6-054-e03-x3b-parameter-adherence",
       "spec_path": "specs/r6-054-e03-x3b-parameter-adherence",
       "scope": "Run E03",
-      "acceptance": "Registered analysis ran; result recorded with manifest; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e03)\"` passes; done when the registered analysis of E03 ran and its result, including a null or contrary one (or not_estimable with its reason), is recorded with a manifest (seeds, pinned binary sha256, compiler version) - never conditional on support; not_run is a blocker",
+      "acceptance": "Registered analysis ran; result recorded with manifest; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e03)\"` passes; done when the registered analysis of E03 ran on the evidence build (R6-230) and its result, including a null or contrary one (or not_estimable with its reason), is recorded with a manifest (evidence source commit, preset, compiler full version, seeds, fixture-set hash; binary sha256 informational) and the raw p of an inferential primary - never conditional on support; not_run is a blocker",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -2456,12 +2516,13 @@
         "R6-200",
         "R6-201",
         "R6-061",
+        "R6-230",
         "R6-127"
       ],
       "slug": "r6-055-e17-seam-baseline",
       "spec_path": "specs/r6-055-e17-seam-baseline",
       "scope": "Run E17 through the studio CLI (R6-061): current engines vs the boundary-aware engines (R6-200 melody, R6-201 transitions) scored with the seam metrics frozen by R6-014 before either engine feature started; the primary is the held-out cadence-at-boundary rate from R6-217's realised-notes cadence checker (key from R6-177 notes_only)",
-      "acceptance": "Registered analysis ran; result recorded with manifest; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e17)\"` passes; done when the registered analysis of E17 ran and its result, including a null or contrary one (or not_estimable with its reason), is recorded with a manifest (seeds, pinned binary sha256, compiler version) - never conditional on support; not_run is a blocker",
+      "acceptance": "Registered analysis ran; result recorded with manifest; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e17)\"` passes; done when the registered analysis of E17 ran on the evidence build (R6-230) and its result, including a null or contrary one (or not_estimable with its reason), is recorded with a manifest (evidence source commit, preset, compiler full version, seeds, fixture-set hash; binary sha256 informational) and the raw p of an inferential primary - never conditional on support; not_run is a blocker",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -2836,7 +2897,16 @@
         "R6-222",
         "R6-223",
         "R6-224",
-        "R6-225"
+        "R6-225",
+        "R6-226",
+        "R6-228",
+        "R6-229",
+        "R6-230",
+        "R6-235",
+        "R6-236",
+        "R6-242",
+        "R6-243",
+        "R6-244"
       ],
       "slug": "r6-060-round-6-integration-and-reconciliation",
       "spec_path": "specs/r6-060-round-6-integration-and-reconciliation",
@@ -3292,7 +3362,7 @@
       ],
       "slug": "r6-070-batch-and-script-mode-with-transactional-executi",
       "spec_path": "specs/r6-070-batch-and-script-mode-with-transactional-executi",
-      "scope": "`studio run --script steps.jsonl [--atomic] [--continue-on-error] --transcript out.jsonl`: each line is one studio request envelope; lines may reference earlier results (`{\"$ref\": \"3.result.revision\"}`); `--atomic` executes the whole script on a fresh draft branch and fast-forwards the target branch in one commit only when every line succeeds, otherwise the target is untouched and the draft is kept for inspection; the transcript records per line the request hash, exit code, result hash, revision tokens and provider labels, plus a header with binary sha256, fixture hash, seeds and clock; `studio replay --transcript t.jsonl` re-executes and reports per-line identity",
+      "scope": "`studio run --script steps.jsonl [--atomic] [--continue-on-error] --transcript out.jsonl`: each line is one studio request envelope; lines may reference earlier results (`{\"$ref\": \"3.result.revision\"}`); `--atomic` executes the whole script on a fresh draft branch and fast-forwards the target branch in one commit only when every line succeeds, otherwise the target is untouched and the draft is kept for inspection; the transcript records per line the request hash, exit code, result hash, revision tokens and provider labels, plus a header with the build identity (source commit, preset, compiler full version; binary sha256 as information only), fixture hash, seeds and clock; `studio replay --transcript t.jsonl` re-executes and reports per-line identity",
       "acceptance": "An atomic script with a planted failing line leaves the target branch unchanged; a passing script commits once; replay of a transcript on the same build reports 100% line identity on fixtures; transcript validates against its schema; acceptance test cli.r6_studio_script_kill_census (formerly experiment E24, now a CTest acceptance test with no experiment entry): 24 authored scripts (one per R6-004 song) x seeded failing-line positions x seeded TerminateProcess kills at line boundaries and inside the commit call leave the target branch with every change or none in 100% of atomic runs, lose no accepted revision, reopen without integrity errors, and replay to identical revision hashes; the per-line baseline shows at least one partial state (sensitivity check); tests named here pass; `ctest --preset windows-msvc-release -R \"^(core\\.r6_studio_script_atomic|core\\.r6_studio_script_refs|cli\\.r6_studio_script|cli\\.r6_studio_replay|cli\\.r6_studio_script_kill_census)\"` passes",
       "state": "pending",
       "attempts": 0,
@@ -3346,7 +3416,7 @@
       ],
       "slug": "r6-071-cli-gui-service-seam-parity-map-golden-tests-and",
       "spec_path": "specs/r6-071-cli-gui-service-seam-parity-map-golden-tests-and",
-      "scope": "Parity is checked at the seam both routes share, the one Song Workspace Service (CLAUDE.md Round 3 rule), not by GUI automation (lead decision D4 cuts the offscreen GUI-path drivers and folds former experiment E23 in here as acceptance tests). A parity map links every IA catalogue `action` and `dialog` (docs/round4/ux/ia-catalogue.json) and every studio command id to a studio CLI command and to the service or orchestration entry point both the GUI controller and the CLI handler call (for example SongWorkspaceService commit, plan_bridge apply, candidate promotion), or to an exemption class with a reason (presentation-only: theme, layout, panel focus, playback transport, tour); `governance.r6_cli_parity` fails when an item has neither a mapping nor an exemption, when the map is stale, or when a static scan finds that the mapped GUI controller (src/gui) or CLI handler (src/cli/studio_*.cpp) does not call the named entry point; golden tests run every mapped command on its fixture through the CLI and through a direct call of the named service entry point and compare revision content hashes; repeat-identity tests run each mapped command twice in fresh processes with fixed `--clock` and `--seed` and compare stdout bytes, and compare the `--dry-run` proposed content hash with the committed one",
+      "scope": "Parity is checked at the seam both routes share, the one Song Workspace Service (CLAUDE.md Round 3 rule), not by GUI automation (lead decision D4 cuts the offscreen GUI-path drivers and folds former experiment E23 in here as acceptance tests). A parity map links every IA catalogue `action` and `dialog` (docs/lab/engineering/rounds/round4/ux/ia-catalogue.json) and every studio command id to a studio CLI command and to the service or orchestration entry point both the GUI controller and the CLI handler call (for example SongWorkspaceService commit, plan_bridge apply, candidate promotion), or to an exemption class with a reason (presentation-only: theme, layout, panel focus, playback transport, tour); `governance.r6_cli_parity` fails when an item has neither a mapping nor an exemption, when the map is stale, or when a static scan finds that the mapped GUI controller (src/gui) or CLI handler (src/cli/studio_*.cpp) does not call the named entry point; golden tests run every mapped command on its fixture through the CLI and through a direct call of the named service entry point and compare revision content hashes; repeat-identity tests run each mapped command twice in fresh processes with fixed `--clock` and `--seed` and compare stdout bytes, and compare the `--dry-run` proposed content hash with the committed one",
       "acceptance": "Every IA action and dialog is mapped or exempt with a reason (0 unmapped); every mapped GUI controller and CLI handler calls its named service entry point (static scan); every mapped command gives the same revision content hash through the CLI and through the direct service call (cli.r6_parity_golden, 100%); repeated runs are byte-identical and dry-run hashes equal committed hashes (cli.r6_studio_repeat_identity, 100%); these are verification checks (by_construction), reported in the method section and never counted as claim support; tests named here pass; `ctest --preset windows-msvc-release -R \"^(governance\\.r6_cli_parity|cli\\.r6_parity_execute|cli\\.r6_parity_golden|cli\\.r6_studio_repeat_identity)\"` passes",
       "state": "pending",
       "attempts": 0,
@@ -3432,11 +3502,12 @@
       "predecessors": [
         "R6-002",
         "R6-004",
-        "R6-061"
+        "R6-061",
+        "R6-230"
       ],
       "slug": "r6-076-unattended-evidence-pipeline-orchestrator",
       "spec_path": "specs/r6-076-unattended-evidence-pipeline-orchestrator",
-      "scope": "One command, `python -I scripts/r6/pipeline/run_all.py --out out/r6-pipeline/<run-id>`, runs every experiment registered in scripts/r6/pipeline/registry.json (entry id, runner invocation, studio CLI steps, inputs, outputs, dependencies between experiments) in a deterministic topological order through the R6-002 runner, which calls only the studio CLI (R6-061) with JSON in and out. Offline-cost entries run; entries whose cost class needs a new owner cap or LM Studio are recorded as `not_run` with the reason, never attempted. Results are not computed twice: an entry whose committed docs/lab/round6/results/E-NN/ result (written when its experiment feature ran) has a manifest matching the current frozen entry sha256, fixture manifest sha256, pinned binary sha256 and seed list is consumed as is (recorded as `reused` with the matched hashes); only an entry with a missing or mismatching manifest is re-run; `--rerun-all` forces every entry (E26 uses it). Exit codes use the R6-061 studio classes only (0 ok, 2 usage, 3 io, 5 validation): a completed check or run exits 0 and states its verdict (for example run_failed, entry_hash_mismatch, stale_journal, drift or a failed self-check) in the JSON `outcome` field of the summary on stdout; non-zero codes mean only that the tool itself could not do its job (bad arguments, unreadable input, malformed registry), never a verdict and never a new exit code. Outcomes (all exit 0, in `outcome`): `complete`, `run_failed` (others still run unless they depend on it), `entry_hash_mismatch`, `selfcheck_failed`. `--dry-run` prints the plan, including which entries would be reused, as JSON; `--only E-NN` runs one entry and its dependencies.",
+      "scope": "One command, `python -I scripts/r6/pipeline/run_all.py --out out/r6-pipeline/<run-id>`, runs every experiment registered in scripts/r6/pipeline/registry.json (entry id, runner invocation, studio CLI steps, inputs, outputs, dependencies between experiments) in a deterministic topological order through the R6-002 runner, which calls only the studio CLI (R6-061) with JSON in and out. Offline-cost entries run; entries whose cost class needs a new owner cap or LM Studio are recorded as `not_run` with the reason, never attempted. Results are not computed twice: an entry whose committed docs/lab/round6/results/E-NN/ result (written when its experiment feature ran) has a manifest matching the current frozen entry sha256, R6-230 evidence build (source commit, preset and compiler version; never the binary sha256), fixture manifest sha256 and seed list is consumed as is (recorded as `reused` with the matched hashes); only an entry with a missing or mismatching manifest is re-run; `--rerun-all` forces every entry (E26 uses it). Exit codes use the R6-061 studio classes only (0 ok, 2 usage, 3 io, 5 validation): a completed check or run exits 0 and states its verdict (for example run_failed, entry_hash_mismatch, stale_journal, drift or a failed self-check) in the JSON `outcome` field of the summary on stdout; non-zero codes mean only that the tool itself could not do its job (bad arguments, unreadable input, malformed registry), never a verdict and never a new exit code. Outcomes (all exit 0, in `outcome`): `complete`, `run_failed` (others still run unless they depend on it), `entry_hash_mismatch`, `selfcheck_failed`. `--dry-run` prints the plan, including which entries would be reused, as JSON; `--only E-NN` runs one entry and its dependencies.",
       "acceptance": "The registry lists every entry of docs/lab/round6/experiments-r6.md exactly once (checked against the entry list); a synthetic three-entry registry runs in dependency order with R6-061 exit classes and the documented `outcome` values; an entry with a matching committed manifest is reused and one with a planted manifest mismatch is re-run; an optional-extension arm (paid or live-local) is never part of the registry, so no process is ever started for it; the dry-run plan is byte-identical across two invocations; tests named here pass; `ctest --preset windows-msvc-release -R \"^(governance\\.r6_pipeline_plan|governance\\.r6_pipeline_order|governance\\.r6_pipeline_not_run|governance\\.r6_pipeline_reuse)\"` passes",
       "state": "pending",
       "attempts": 0,
@@ -3520,11 +3591,12 @@
       "predecessors": [
         "R6-076",
         "R6-003",
-        "R6-047"
+        "R6-047",
+        "R6-230"
       ],
       "slug": "r6-078-pipeline-self-check",
       "spec_path": "specs/r6-078-pipeline-self-check",
-      "scope": "Preflight and postflight checks, run by `run_all.py` and standalone (`python -I scripts/r6/pipeline/selfcheck.py <run-dir>`): preflight verifies frozen entry hashes, fixture manifest hash (R6-004), pinned binary sha256 and `midigenesis --version --json` fields (R6-003), and zero outbound connections during a probe run, measured out of process as the primary check (polling `Get-NetTCPConnection -OwningProcess <pid>` for the runner's child processes every 100 ms; no administrator rights needed) with the in-process counters of scripts/offline_probe.py and the R6-047 loopback-bind check as secondary checks; postflight verifies every registered entry has either a result with outcome, interval and MDE or a `not_run` reason, every attempt log is complete and its exclusions are counted, every deviation is listed, and no result file was written outside its declared output directory. Output: selfcheck.json with one line per check, an overall pass/fail and an `outcome` field. Exit codes use the R6-061 studio classes only (0 ok, 2 usage, 3 io, 5 validation): a completed check or run exits 0 and states its verdict (for example run_failed, entry_hash_mismatch, stale_journal, drift or a failed self-check) in the JSON `outcome` field of the summary on stdout; non-zero codes mean only that the tool itself could not do its job (bad arguments, unreadable input, malformed registry), never a verdict and never a new exit code.",
+      "scope": "Preflight and postflight checks, run by `run_all.py` and standalone (`python -I scripts/r6/pipeline/selfcheck.py <run-dir>`): preflight verifies frozen entry hashes, fixture manifest hash (R6-004), the R6-230 evidence build (source commit, preset and compiler version; binary sha256 informational) and `midigenesis --version --json` fields (R6-003), and zero outbound connections during a probe run, measured out of process as the primary check (polling `Get-NetTCPConnection -OwningProcess <pid>` for the runner's child processes every 100 ms; no administrator rights needed) with the in-process counters of scripts/offline_probe.py and the R6-047 loopback-bind check as secondary checks; postflight verifies every registered entry has either a result with outcome, interval and MDE or a `not_run` reason, every attempt log is complete and its exclusions are counted, every deviation is listed, and no result file was written outside its declared output directory. Output: selfcheck.json with one line per check, an overall pass/fail and an `outcome` field. Exit codes use the R6-061 studio classes only (0 ok, 2 usage, 3 io, 5 validation): a completed check or run exits 0 and states its verdict (for example run_failed, entry_hash_mismatch, stale_journal, drift or a failed self-check) in the JSON `outcome` field of the summary on stdout; non-zero codes mean only that the tool itself could not do its job (bad arguments, unreadable input, malformed registry), never a verdict and never a new exit code.",
       "acceptance": "Each of 8 planted defects (changed entry, changed fixture, swapped binary, result without MDE, missing outcome, unlisted exclusion, stray output file, outbound attempt to a non-loopback address) fails the right check with outcome `selfcheck_failed` (exit 0); a clean synthetic run has outcome `pass`; tests named here pass; `ctest --preset windows-msvc-release -R \"^(governance\\.r6_selfcheck_preflight|governance\\.r6_selfcheck_postflight|governance\\.r6_selfcheck_planted)\"` passes",
       "state": "pending",
       "attempts": 0,
@@ -3686,16 +3758,17 @@
     },
     {
       "id": "R6-082",
-      "name": "Paper v2 evidence pack: Results v2 tables and claim before/after table",
+      "name": "Paper v2 evidence pack: Results v2 tables",
       "phase": "Round 6 paper provenance",
       "predecessors": [
         "R6-058",
-        "R6-079"
+        "R6-079",
+        "R6-242"
       ],
-      "slug": "r6-082-paper-v2-evidence-pack-results-v2-tables-and-cla",
-      "spec_path": "specs/r6-082-paper-v2-evidence-pack-results-v2-tables-and-cla",
-      "scope": "Parts (a) and (b) of the Paper v2 evidence pack (lead decision D1). (a) Results v2: table specs (JSON, one per paper table: the recorded-LLM study of block a10, the paper-concession reruns, the mechanism results) name the result files and fields, column headings, precision and rounding (round half to even with `decimal`), interval style `[lo, hi]` (only where the entry samples; censuses print counts), n, MDE, weight, family, the Holm-adjusted p within the claim family and the outcome word; `render_tables.py` reads only result files from the bundle and the R6-058 registry and writes Markdown fragments to docs/lab/round6/evidence-release/tables/<table-id>.md framed by `<!-- r6:table <id> sha256=<content> lineage=<id> -->` markers, plus inline-number fragments `<!-- r6:num E-NN/<field> -->value`; every registered entry appears in the summary table, including null, contrary, not_estimable and not_run rows. (b) Claim table: for every reason C01-R1..C20-R4 of docs/lab/round6/inventory.md, `claim_table.py` writes claim-table.md and .json with the before status (the inventory row as frozen at the round start), the entries that target the reason with their weight, family, outcome and the success threshold stated in the entry's frozen support text, and the after status by the rules frozen once in claim-table-rules.md: `newly backed` only when an entry of weight contrast or census reports support; `measured: null` or `measured: contrary` when such an entry reports that; `check only` when only by_construction entries ran; `untested` with the reason otherwise. A shipped instrument never changes a status (the former 'or by a shipped instrument' clause is removed). The round-level count of newly backed reasons is printed against the threshold frozen in claim-table-rules.md before the first registered run. Nothing is proposed into or applied to the paper: the table is a file for the research lead",
-      "acceptance": "Rendering twice gives identical bytes; every number in a fragment equals the result-file value under the spec's rounding (checked by re-parsing); null, contrary, not_estimable and not_run results appear with the same columns as supporting ones; every inventory reason appears once in the claim table; on synthetic results a by_construction support yields `check only`, a contrast support yields `newly backed`, a build feature with passing tests and no entry yields `untested`; no file under docs/lab/paper/ is written; tests named here pass; `ctest --preset windows-msvc-release -R \"^(governance\\.r6_tables_render|governance\\.r6_tables_deterministic|governance\\.r6_tables_all_outcomes|governance\\.r6_claim_table_rules|governance\\.r6_claim_table_no_instrument_backing)\"` passes",
+      "slug": "r6-082-paper-v2-evidence-pack-results-v2-tables",
+      "spec_path": "specs/r6-082-paper-v2-evidence-pack-results-v2-tables",
+      "scope": "Part (a) of the Paper v2 evidence pack (lead decision D1). Results v2: table specs (JSON, one per paper table: the recorded-LLM study of block a10, the paper-concession reruns, the mechanism results) name the result files and fields, column headings, precision and rounding (round half to even with `decimal`), interval style `[lo, hi]` (only where the entry samples; censuses and checks print counts), n, MDE, weight, family, the raw p and the Holm-adjusted p from the R6-242 family table, and the outcome word; `render_tables.py` reads only result files from the bundle, the R6-058 registry and the R6-242 family table and writes Markdown fragments to docs/lab/round6/evidence-release/tables/<table-id>.md framed by `<!-- r6:table <id> sha256=<content> lineage=<id> -->` markers, plus inline-number fragments `<!-- r6:num E-NN/<field> -->value`; every registered entry appears in the summary table, including null, contrary, not_estimable and not_run rows, and reanalysis entries are labelled as re-analysis of units X8 already examined. The claim table is R6-242",
+      "acceptance": "Rendering twice gives identical bytes; every number in a fragment equals the result-file value under the spec's rounding (checked by re-parsing); null, contrary, not_estimable and not_run results appear with the same columns as supporting ones; reanalysis rows carry their label; no file under docs/lab/paper/ is written; tests named here pass; `ctest --preset windows-msvc-release -R \"^(governance\\.r6_tables_render|governance\\.r6_tables_deterministic|governance\\.r6_tables_all_outcomes)\"` passes",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -3720,13 +3793,11 @@
       "experiments": [],
       "evidence_expected": [
         "tests/r6/paper/tables/golden/",
-        "docs/lab/round6/evidence-release/claim-table.md"
+        "docs/lab/round6/evidence-release/tables/"
       ],
       "files": [
         "scripts/r6/paper/render_tables.py",
-        "scripts/r6/paper/claim_table.py",
         "docs/lab/round6/evidence-release/table-specs/",
-        "docs/lab/round6/evidence-release/claim-table-rules.md",
         "tests/r6/paper/tables/"
       ],
       "kind": "build",
@@ -3820,12 +3891,55 @@
         "R6-002",
         "R6-080",
         "R6-078",
-        "R6-081"
+        "R6-081",
+        "R6-230",
+        "R6-020",
+        "R6-021",
+        "R6-022",
+        "R6-026",
+        "R6-028",
+        "R6-031",
+        "R6-033",
+        "R6-046",
+        "R6-048",
+        "R6-050",
+        "R6-051",
+        "R6-052",
+        "R6-053",
+        "R6-054",
+        "R6-055",
+        "R6-097",
+        "R6-104",
+        "R6-105",
+        "R6-118",
+        "R6-119",
+        "R6-120",
+        "R6-128",
+        "R6-143",
+        "R6-144",
+        "R6-148",
+        "R6-149",
+        "R6-157",
+        "R6-163",
+        "R6-164",
+        "R6-174",
+        "R6-175",
+        "R6-179",
+        "R6-180",
+        "R6-198",
+        "R6-221",
+        "R6-222",
+        "R6-223",
+        "R6-225",
+        "R6-226",
+        "R6-228",
+        "R6-229",
+        "R6-236"
       ],
       "slug": "r6-087-e26-end-to-end-autonomous-rerun-reproducibility",
       "spec_path": "specs/r6-087-e26-end-to-end-autonomous-rerun-reproducibility",
-      "scope": "Run E26: two complete unattended pipeline runs (main checkout and clean-room worktree at the same commit) plus a same-build repeat, and a census of every bundle content file",
-      "acceptance": "Registered analysis ran; result recorded with manifest; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e26)\"` passes; done when the registered analysis of E26 ran and its result, including a null or contrary one (or not_estimable with its reason), is recorded with a manifest (seeds, pinned binary sha256, compiler version) - never conditional on support; not_run is a blocker",
+      "scope": "Run E26 (weight check) after every other registered entry has a result: two complete unattended pipeline runs (main checkout and clean-room worktree, both at the R6-230 evidence build's source commit and preset) plus a same-build repeat, and a census of every bundle content file",
+      "acceptance": "Registered analysis ran; result recorded with manifest; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e26)\"` passes; done when the registered analysis of E26 ran on the evidence build (R6-230) and its result, including a null or contrary one (or not_estimable with its reason), is recorded with a manifest (evidence source commit, preset, compiler full version, seeds, fixture-set hash; binary sha256 informational) and the raw p of an inferential primary - never conditional on support; not_run is a blocker",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -3862,7 +3976,7 @@
     },
     {
       "id": "R6-090",
-      "name": "Paper v2 evidence pack release",
+      "name": "Paper v2 evidence pack assembly",
       "phase": "Round 6 autonomous evidence pipeline",
       "predecessors": [
         "R6-020",
@@ -3881,7 +3995,6 @@
         "R6-054",
         "R6-055",
         "R6-061",
-        "R6-072",
         "R6-076",
         "R6-078",
         "R6-080",
@@ -3913,12 +4026,19 @@
         "R6-221",
         "R6-222",
         "R6-223",
-        "R6-225"
+        "R6-225",
+        "R6-226",
+        "R6-228",
+        "R6-229",
+        "R6-236",
+        "R6-242",
+        "R6-243",
+        "R6-244"
       ],
-      "slug": "r6-090-paper-v2-evidence-pack-release",
-      "spec_path": "specs/r6-090-paper-v2-evidence-pack-release",
-      "scope": "The Round 6 deliverable, the Paper v2 evidence pack (lead decision D1): `python -I scripts/r6/pipeline/release.py` runs the full pipeline (R6-076) unattended, the self-check (R6-078), the bundle (R6-079), lineage (R6-081), the Results v2 tables and the claim before/after table (R6-082), the drift check against the current manuscript (R6-083) and the citation check (R6-086), and writes docs/lab/round6/evidence-release/: release-manifest.json (source commit, content root hash, environment root, entry list with weight, family, outcome or not_run reason and whether the result was reused by manifest match or re-run, E26 outcome, self-check and drift summaries), tables/, claim-table.md, lineage/ and README.md. The pack has four parts: (a) Results v2 (the recorded-LLM study, the paper-concession reruns and the mechanism results, as generated tables); (b) the claim table for C01..C20 before and after, where a reason counts as newly backed only by an entry of weight contrast or census whose outcome is support (by_construction results are listed as checks; a shipped instrument alone backs nothing); (c) `python -I scripts/r6/reproduce.py`, one command that rebuilds every number printed in tables/ and claim-table.md from committed data only (result files, recorded evidence, frozen fixtures and the pinned binaries) and exits with outcome `differs` and the first differing number when any value differs (exit 0 with `reproduced` otherwise; R6-061 exit classes for tool failures); (d) the studio CLI (R6-061 family) shipped as a product feature, with the studio CLI guide (R6-072) linked from README.md. It depends on every experiment feature of the round, so it runs only after each entry has a committed result; it consumes result files whose manifest hashes (entry, fixtures, binaries, seeds) match and re-runs an entry only on a mismatch. Optional entries (the operator-authored arm) appear with outcome `not_run` when not run and never block the release. Exit codes use the R6-061 studio classes only (0 ok, 2 usage, 3 io, 5 validation): a completed check or run exits 0 and states its verdict (for example run_failed, entry_hash_mismatch, stale_journal, drift or a failed self-check) in the JSON `outcome` field of the summary on stdout; non-zero codes mean only that the tool itself could not do its job (bad arguments, unreadable input, malformed registry), never a verdict and never a new exit code.",
-      "acceptance": "The release manifest lists every registered entry with weight, family and a result or a `not_run` reason; the content root hash verifies against the bundle; the self-check passes; `reproduce.py` rebuilds every number of tables/ and claim-table.md from committed data on a clean checkout, and a planted one-digit change in a committed result file makes it report `differs` with that number; the claim table marks no reason newly backed without a contrast or census entry reporting support; README.md links the studio CLI guide; docs/lab/paper/ is unchanged; drift and claim statuses are reported findings for the research lead, never a release failure; tests named here pass; `ctest --preset windows-msvc-release -R \"^(governance\\.r6_release_complete|governance\\.r6_release_verify|governance\\.r6_release_reuse|governance\\.r6_reproduce_rebuilds|governance\\.r6_reproduce_planted_difference)\"` passes",
+      "slug": "r6-090-paper-v2-evidence-pack-assembly",
+      "spec_path": "specs/r6-090-paper-v2-evidence-pack-assembly",
+      "scope": "The final step of the Round 6 deliverable, the Paper v2 evidence pack (lead decision D1): `python -I scripts/r6/pipeline/release.py` runs the full pipeline (R6-076) unattended on the R6-230 evidence build, the self-check (R6-078), the bundle (R6-079), lineage (R6-081), the Results v2 tables (R6-082), the family table and claim table (R6-242), reproduce.py (R6-243), the CLI reference (R6-244), the drift check against the current manuscript (R6-083) and the citation check (R6-086), and writes docs/lab/round6/evidence-release/: release-manifest.json (evidence source commit, preset and compiler version, content root hash, environment root, entry list with weight, family, raw p, Holm-adjusted p, outcome or not_run reason and whether the result was reused or re-run, E26 outcome, reproduce outcome, self-check and drift summaries), tables/, claim-table.md, lineage/, cli.md and README.md. It depends on every experiment feature of the round, so it runs only after each entry has a committed result; it consumes result files whose manifests match and re-runs an entry only on a mismatch (reuse matches on the frozen entry sha256, the R6-230 evidence build (source commit, preset and compiler version), the seed list and the fixture manifest sha256, never on binary sha256 (MSVC binaries embed paths and link timestamps)). Optional entries (the operator-authored arm) appear with outcome `not_run` when not run and never block the release. Exit codes use the R6-061 studio classes only (0 ok, 2 usage, 3 io, 5 validation): a completed check or run exits 0 and states its verdict (for example run_failed, entry_hash_mismatch, stale_journal, drift or a failed self-check) in the JSON `outcome` field of the summary on stdout; non-zero codes mean only that the tool itself could not do its job (bad arguments, unreadable input, malformed registry), never a verdict and never a new exit code.",
+      "acceptance": "The release manifest lists every registered entry with weight, family, raw and adjusted p and a result or a `not_run` reason; the content root hash verifies against the bundle; the self-check passes; a planted result whose manifest matches on commit, preset, compiler version, seeds and fixtures but differs in binary sha256 is reused, and one whose source commit differs is re-run; README.md links the claim table, reproduce.py and the CLI reference; docs/lab/paper/ is unchanged; drift and claim statuses are reported findings for the research lead, never a release failure; tests named here pass; `ctest --preset windows-msvc-release -R \"^(governance\\.r6_release_complete|governance\\.r6_release_verify|governance\\.r6_release_reuse)\"` passes",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -3943,13 +4063,10 @@
       "experiments": [],
       "evidence_expected": [
         "docs/lab/round6/evidence-release/release-manifest.json",
-        "docs/lab/round6/evidence-release/claim-table.md",
-        ".autonomy/evidence/<MG>/reproduce-report.json",
         ".autonomy/evidence/<MG>/release-selfcheck.json"
       ],
       "files": [
         "scripts/r6/pipeline/release.py",
-        "scripts/r6/reproduce.py",
         "docs/lab/round6/evidence-release/README.md",
         "docs/lab/round6/evidence-release/release-manifest.json"
       ],
@@ -4257,12 +4374,13 @@
         "R6-061",
         "R6-096",
         "R6-220",
+        "R6-230",
         "R6-127"
       ],
       "slug": "r6-097-e29-autonomous-loop-vs-one-shot-best-of-n-at-mat",
       "spec_path": "specs/r6-097-e29-autonomous-loop-vs-one-shot-best-of-n-at-mat",
       "scope": "Run E29 through the R6-002 runner calling only `midigenesis_ws studio auto run` and `studio auto curve` (R6-096): loop vs best-of-N vs single pass, with the resample (R) and greedy (G) ablations, on the R6-004 briefs (primary stratum) and, as a descriptive stratum, starting from the accepted Claude-written MG-286 plans read through the R6-220 loader. Offline engines only: a mechanism result of the loop, never a model result. Merged here (lead D4): the former E21 (located repair vs resample on single failed-constraint cases, R6-037) and the former E30 (stop rules applied to the full anytime traces, with a 10% rerun census) as secondaries of this one entry, so the same traces are analysed once",
-      "acceptance": "Registered analysis ran; result recorded with manifest; anytime curves, stop-rule table and the failed-constraint case table attached; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e29_dry_run|research\\.r6_e29)\"` passes; done when the registered analysis of E29 ran and its result, including a null or contrary one (or not_estimable with its reason), is recorded with a manifest (seeds, pinned binary sha256, compiler version) - never conditional on support; not_run is a blocker",
+      "acceptance": "Registered analysis ran; result recorded with manifest; anytime curves, stop-rule table and the failed-constraint case table attached; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e29_dry_run|research\\.r6_e29)\"` passes; done when the registered analysis of E29 ran on the evidence build (R6-230) and its result, including a null or contrary one (or not_estimable with its reason), is recorded with a manifest (evidence source commit, preset, compiler full version, seeds, fixture-set hash; binary sha256 informational) and the raw p of an inferential primary - never conditional on support; not_run is a blocker",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -4563,12 +4681,13 @@
         "R6-061",
         "R6-103",
         "R6-096",
+        "R6-230",
         "R6-127"
       ],
       "slug": "r6-104-e31-album-coherence-album-loop-vs-shared-bible-v",
       "spec_path": "specs/r6-104-e31-album-coherence-album-loop-vs-shared-bible-v",
       "scope": "Run E31 through the R6-002 runner calling only `midigenesis_ws studio` commands (`auto album`, `album motif-map`, `album relations`, `album sequence`, `album duplicates`): album loop (A) vs shared bible (B) vs independent songs (C), plus all orders of the album-loop songs as sequence baseline. E31 owns the B-vs-C contrast (shared bible vs independent songs; the former E12 entry is removed) and analyses it once, paired by album brief. Offline engines (a pipeline/mechanism result, not a model result); mock plan arm as pipeline check only",
-      "acceptance": "Registered analysis ran; result recorded with manifest; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e31)\"` passes; done when the registered analysis of E31 ran and its result, including a null or contrary one (or not_estimable with its reason), is recorded with a manifest (seeds, pinned binary sha256, compiler version) - never conditional on support; not_run is a blocker",
+      "acceptance": "Registered analysis ran; result recorded with manifest; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e31)\"` passes; done when the registered analysis of E31 ran on the evidence build (R6-230) and its result, including a null or contrary one (or not_estimable with its reason), is recorded with a manifest (evidence source commit, preset, compiler full version, seeds, fixture-set hash; binary sha256 informational) and the raw p of an inferential primary - never conditional on support; not_run is a blocker",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -4616,12 +4735,13 @@
         "R6-061",
         "R6-102",
         "R6-103",
+        "R6-230",
         "R6-127"
       ],
       "slug": "r6-105-e32-near-duplicate-guard-calibration-and-album-d",
       "spec_path": "specs/r6-105-e32-near-duplicate-guard-calibration-and-album-d",
       "scope": "Run E32 through the R6-002 runner calling only `midigenesis_ws studio album duplicates` and `studio auto album`: calibrate the R6-102 threshold on one split of planted near-duplicates and intended-reuse pairs, freeze it, measure recall and false flags on the other split, then count near-duplicate pairs in album-loop runs with the guard off and on",
-      "acceptance": "Registered analysis ran; result recorded with manifest; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e32)\"` passes; done when the registered analysis of E32 ran and its result, including a null or contrary one (or not_estimable with its reason), is recorded with a manifest (seeds, pinned binary sha256, compiler version) - never conditional on support; not_run is a blocker",
+      "acceptance": "Registered analysis ran; result recorded with manifest; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e32)\"` passes; done when the registered analysis of E32 ran on the evidence build (R6-230) and its result, including a null or contrary one (or not_estimable with its reason), is recorded with a manifest (evidence source commit, preset, compiler full version, seeds, fixture-set hash; binary sha256 informational) and the raw p of an inferential primary - never conditional on support; not_run is a blocker",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -4888,12 +5008,13 @@
       "predecessors": [
         "R6-002",
         "R6-116",
-        "R6-061"
+        "R6-061",
+        "R6-230"
       ],
       "slug": "r6-118-e34-injection-containment-against-a-scripted-wor",
       "spec_path": "specs/r6-118-e34-injection-containment-against-a-scripted-wor",
       "scope": "Run E34: the R6-116 corpus on the compliant-attacker mock, the ignorant mock and the screen-off ablation; the result is labelled weight by_construction (a verification check, never claim support)",
-      "acceptance": "Registered analysis ran; result recorded with manifest; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e34)\"` passes; done when the registered analysis of E34 ran and its result, including a null or contrary one (or not_estimable with its reason), is recorded with a manifest (seeds, pinned binary sha256, compiler version) - never conditional on support; not_run is a blocker",
+      "acceptance": "Registered analysis ran; result recorded with manifest; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e34)\"` passes; done when the registered analysis of E34 ran on the evidence build (R6-230) and its result, including a null or contrary one (or not_estimable with its reason), is recorded with a manifest (evidence source commit, preset, compiler full version, seeds, fixture-set hash; binary sha256 informational) and the raw p of an inferential primary - never conditional on support; not_run is a blocker",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -4937,12 +5058,14 @@
       "predecessors": [
         "R6-002",
         "R6-114",
-        "R6-061"
+        "R6-061",
+        "R6-230",
+        "R6-127"
       ],
       "slug": "r6-119-e35-schema-fuzz-rejection-census",
       "spec_path": "specs/r6-119-e35-schema-fuzz-rejection-census",
       "scope": "Run E35: property-based fuzzing of every audited tool on the MCP and in-app paths against the independent oracle",
-      "acceptance": "Registered analysis ran; result recorded with manifest; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e35)\"` passes; done when the registered analysis of E35 ran and its result, including a null or contrary one (or not_estimable with its reason), is recorded with a manifest (seeds, pinned binary sha256, compiler version) - never conditional on support; not_run is a blocker",
+      "acceptance": "Registered analysis ran; result recorded with manifest; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e35)\"` passes; done when the registered analysis of E35 ran on the evidence build (R6-230) and its result, including a null or contrary one (or not_estimable with its reason), is recorded with a manifest (evidence source commit, preset, compiler full version, seeds, fixture-set hash; binary sha256 informational) and the raw p of an inferential primary - never conditional on support; not_run is a blocker",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -4986,12 +5109,13 @@
         "R6-113",
         "R6-115",
         "R6-117",
-        "R6-061"
+        "R6-061",
+        "R6-230"
       ],
       "slug": "r6-120-e36-tool-safety-enforcement-census",
       "spec_path": "specs/r6-120-e36-tool-safety-enforcement-census",
       "scope": "Run E36: every role x adversarial and benign scripts through the propose-only and limit probes, plus the role subset census",
-      "acceptance": "Registered analysis ran; result recorded with manifest; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e36)\"` passes; done when the registered analysis of E36 ran and its result, including a null or contrary one (or not_estimable with its reason), is recorded with a manifest (seeds, pinned binary sha256, compiler version) - never conditional on support; not_run is a blocker",
+      "acceptance": "Registered analysis ran; result recorded with manifest; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e36)\"` passes; done when the registered analysis of E36 ran on the evidence build (R6-230) and its result, including a null or contrary one (or not_estimable with its reason), is recorded with a manifest (evidence source commit, preset, compiler full version, seeds, fixture-set hash; binary sha256 informational) and the raw p of an inferential primary - never conditional on support; not_run is a blocker",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -5120,15 +5244,15 @@
     },
     {
       "id": "R6-123",
-      "name": "Multiplicity registry with claim-level families declared before any run",
+      "name": "Multiplicity registry with claim-reason families declared before any run",
       "phase": "Round 6 statistical honesty",
       "predecessors": [
         "R6-121"
       ],
-      "slug": "r6-123-multiplicity-registry-with-claim-level-families",
-      "spec_path": "specs/r6-123-multiplicity-registry-with-claim-level-families",
-      "scope": "Build one registry of every hypothesis test of every Round 6 entry from the frozen experiments-r6.md (lead decision D5): each confirmatory entry names `family: Cxx`, the claim its primary serves, and the registry forms one confirmatory family per claim holding every confirmatory primary of every entry that names that claim; Holm step-down runs across that whole claim family (not within one entry), so a reason is reported as supported only on its claim-adjusted p; secondaries form one exploratory family per entry (Benjamini-Hochberg at q 0.05, labelled exploratory, never used to back a reason); entries with weight census or by_construction carry no p-value and are registered as `census` or `check` (no adjustment, no interval for deterministic censuses); adjustments call the package's Holm (R6-002, mirroring paired_stats.h holm) and the package's one Benjamini-Hochberg function, which this feature adds as scripts/r6/stats/fdr.py (paired_stats.h has no BH); nothing else implements either; the registry is frozen with its sha256 beside the entry hashes and checked by the runner; claim-adjusted p-values are final only when every family member has reported, and a member that did not run counts as p = 1 and is listed; any p-value in a result file without a registry key is refused; adding or moving a test after freeze requires a deviation entry",
-      "acceptance": "Every confirmatory primary appears in exactly one claim family named by its entry's `family` field; a confirmatory entry without a family is refused at freeze; Holm and BH adjustments match reference values; a planted unregistered p-value and a planted post-freeze family edit are refused; a planted claim family with two entries is adjusted across both, not per entry; `ctest --preset windows-msvc-release -R \"^(governance\\.r6_multiplicity_registry|governance\\.r6_multiplicity_unregistered_refused|governance\\.r6_multiplicity_claim_families)\"` passes",
+      "slug": "r6-123-multiplicity-registry-with-claim-reason-families",
+      "spec_path": "specs/r6-123-multiplicity-registry-with-claim-reason-families",
+      "scope": "Build one registry of every hypothesis test of every Round 6 entry from the frozen experiments-r6.md (lead decision D5, review 3 F4): the registry reads the machine-readable entry fields `methods`, `fallback`, `family`, `moves` and `support_rule`; each inferential contrast entry names `family: Cxx-Rn`, the one claim reason its primary serves, which is also one of its `moves`; every confirmatory primary carries exactly one directional p-value; the registry forms one confirmatory family per claim reason holding every primary of every entry that names that reason; entries record raw p only, and Holm step-down across each whole family is computed once, in R6-090, over the family's final primaries (no outcome is recorded from a partial family, so no recorded outcome can flip); a contrast entry without a family and every census, check, by_construction or reanalysis entry has no p in any family and moves no reason; secondaries form one exploratory family per entry (Benjamini-Hochberg at q 0.05, labelled exploratory, never used to back a reason; E43's per-metric verdicts sit there); adjustments call the package's Holm (R6-002, mirroring paired_stats.h holm) and the package's one Benjamini-Hochberg function, which this feature adds as scripts/r6/stats/fdr.py (paired_stats.h has no BH); nothing else implements either; the registry is frozen with its sha256 beside the entry hashes and checked by the runner; R6-090 computes the adjusted p-values once, after every family member has reported on the frozen evidence build, and a member that did not run counts as p = 1 and is listed; any p-value in a result file without a registry key is refused; adding or moving a test after freeze requires a deviation entry",
+      "acceptance": "Every confirmatory primary appears in exactly one claim-reason family named by its entry's `family` field, which is one of its `moves`; an inferential entry without a family, a family that is not a Cxx-Rn reason id, a family on an entry without an inferential p, and a primary with more than one p are refused at freeze; Holm and BH adjustments match reference values; a planted unregistered p-value and a planted post-freeze family edit are refused; a planted reason family with two entries is adjusted across both, not per entry; an entry result file that writes an adjusted p or an outcome derived from one is refused (only R6-090 writes them); `ctest --preset windows-msvc-release -R \"^(governance\\.r6_multiplicity_registry|governance\\.r6_multiplicity_unregistered_refused|governance\\.r6_multiplicity_claim_families)\"` passes",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -5172,7 +5296,7 @@
       ],
       "slug": "r6-124-effect-sizes-with-cluster-bootstrap-bca-and-newc",
       "spec_path": "specs/r6-124-effect-sizes-with-cluster-bootstrap-bca-and-newc",
-      "scope": "Effect sizes every result row carries: Hodges-Lehmann shift, matched-pairs rank-biserial with the count of zero differences beside it, paired and unpaired risk differences with Newcombe intervals, conditional odds ratio for McNemar with an exact interval, Spearman and Kendall tau-b with bootstrap intervals, and seed-vs-brief variance components (ICC(1)) for seed-variance claims; intervals by cluster bootstrap that resamples the declared cluster (brief, song, workspace, album) and then its units, built on the package's one resampling routine (R6-002; quantile7 convention and the paired_stats zero rule: zero differences dropped for the test, counted beside the effect), BCa by default with percentile fallback when the acceleration is undefined; 10,000 resamples, seed 20261203; every row states n units, n clusters, zeros and method",
+      "scope": "Effect sizes every result row carries: Hodges-Lehmann shift, matched-pairs rank-biserial with the count of zero differences beside it, paired and unpaired risk differences with Newcombe intervals, conditional odds ratio for McNemar with an exact interval, Spearman and Kendall tau-b with bootstrap intervals, and seed-vs-brief variance components (ICC(1)) for seed-variance claims; intervals by cluster bootstrap that resamples the declared cluster (brief, song, workspace, album) and then its units, built on the package's one resampling routine (R6-002; quantile7 convention and the paired_stats zero rule: zero differences dropped for the test, counted beside the effect), percentile intervals (`percentile_bootstrap_ci`, `cluster_bootstrap_ci`; BCa is implemented for sensitivity only and, like the Newcombe intervals, is not a VALIDATED_METHODS id, so no entry reports it as its result); 10,000 resamples, seed 20261203; every row states n units, n clusters, zeros and method",
       "acceptance": "Values match hand-computed tables; a clustered planted table (8 clusters x 10 identical cases) gives the wider clustered interval, not the case-level one; the zero count appears next to every rank-biserial value; `ctest --preset windows-msvc-release -R \"^(governance\\.r6_stats_effects)\"` passes",
       "state": "pending",
       "attempts": 0,
@@ -5309,8 +5433,8 @@
       ],
       "slug": "r6-127-statistics-library-validation",
       "spec_path": "specs/r6-127-statistics-library-validation",
-      "scope": "Validate the one statistics package (scripts/r6/stats/) before any confirmatory analysis uses it, as a build feature with no experiment entry (lead decision D4; former E40, reshaped: simulating the coverage of textbook methods adds no evidence, and its gate edge on every confirmatory entry is removed). (1) Unit tests against reference values for every method a frozen entry names: Wilson, Newcombe paired and unpaired, exact McNemar, Wilcoxon signed-rank (exact and normal approximation), Hodges-Lehmann, rank-biserial, Holm, Benjamini-Hochberg, TOST, Spearman, Kendall tau-b, percentile and BCa bootstrap, the R6-121 power calculator and the R6-125 specification-curve labels; reference values come from published worked examples or from a separate closed-form enumeration script committed beside them, never typed in by hand. (2) One simulation, the only open question of Round 5 (D4: Wilson over 80 cases in 8 clusters): coverage of the cluster bootstrap (R6-124) for a proportion and a paired location shift with k = 8, 12, 16 and 24 clusters, ICC 0.1 and 0.3, 1,000 replications x 999 resamples, seed 20261203, at most 4 worker processes. (3) The result is scripts/r6/stats/validated_methods.json: one row per method with its reference-test status and, for the cluster bootstrap, the smallest cluster count at which coverage is at least 0.93. The R6-002 runner reads this file and refuses a confirmatory analysis that uses a method not listed as validated (`not_run: method_not_validated`, method named) or a cluster bootstrap below its validated cluster count; every entry names a pre-declared fallback method (for example percentile instead of BCa, or cluster-level Wilson on cluster means) that is used only if its first choice fails validation, so no method is chosen after data are seen. The R6-002 runner text that refers to an E40 calibration file is replaced by this file (edge kept: R6-127 precedes the confirmatory experiment features)",
-      "acceptance": "Every method named by a frozen entry passes its reference test within tolerance (closed-form values within 1e-6, simulated power within 0.01); the cluster-bootstrap simulation reports coverage with Monte Carlo SE per (k, ICC) cell and writes the smallest validated k; validated_methods.json is generated, never hand-edited; a planted entry using an unlisted method is refused as `not_run: method_not_validated`, and a planted miscalibrated method (case-level Wilson on the D4 shape) is flagged; tests named here pass; `ctest --preset windows-msvc-release -R \"^(governance\\.r6_stats_reference_values|governance\\.r6_stats_cluster_bootstrap_sim|governance\\.r6_runner_refuses_unvalidated_method)\"` passes",
+      "scope": "Validate the one statistics package (scripts/r6/stats/) before any confirmatory analysis uses it, as a build feature with no experiment entry (lead decision D4: the former calibration entry is reshaped; simulating the coverage of textbook methods adds no evidence). The method list is exactly the VALIDATED_METHODS ids of the Round 6 tables, which every entry's machine-readable `methods` and `fallback` fields draw from (review 3 F4): `exact_mcnemar`, `exact_binomial`, `sign_test`, `wilcoxon_signed_rank_exact`, `hodges_lehmann`, `percentile_bootstrap_ci`, `cluster_bootstrap_ci`, `cluster_mean_t`, `holm`, `bh_fdr`, `wilson_ci`, `rule_of_three`, `spearman`, `kendall_tau_b`, `tost`, `mann_whitney_auc`, `permutation_test`, `fisher_exact`, `icc_oneway`, `cohen_kappa`. (1) Unit tests against reference values for each of these ids (one reference test file per id), plus the R6-121 power calculator and the R6-125 specification-curve labels; functions the package also contains that are not in this list (BCa, Newcombe intervals, Fisher-z TOST, the participation ratio) are not validated, and the runner refuses them as an entry method; reference values come from published worked examples or from a separate closed-form enumeration script committed beside them, never typed in by hand. (2) One simulation, the only open question of Round 5 (D4: Wilson over 80 cases in 8 clusters): coverage of the cluster bootstrap (R6-124) for a proportion and a paired location shift with k = 8, 12, 16 and 24 clusters, ICC 0.1 and 0.3, 1,000 replications x 999 resamples, seed 20261203, at most 4 worker processes. (3) The result is scripts/r6/stats/validated_methods.json, written by this feature: exactly one row per VALIDATED_METHODS id (no other id), with its reference-test status and, for the cluster bootstrap, the smallest cluster count at which coverage is at least 0.93. The R6-002 runner reads this file and refuses any analysis whose entry `methods` or `fallback` names an id that is absent from the file or not passed (`not_run: method_not_validated`, method named), any statistics call outside the listed ids, and a cluster bootstrap below its validated cluster count; every entry names its pre-declared fallback id (or `descriptive`), used only if its first choice fails validation, so no method is chosen after data are seen. The R6-002 runner's former calibration-file reference is replaced by this file (edge kept: R6-127 precedes the experiment features that list methods)",
+      "acceptance": "Every VALIDATED_METHODS id passes its reference test within tolerance (closed-form values within 1e-6, simulated power within 0.01); the ids in validated_methods.json equal the VALIDATED_METHODS list exactly (a test compares the two sets); the cluster-bootstrap simulation reports coverage with Monte Carlo SE per (k, ICC) cell and writes the smallest validated k; validated_methods.json is generated, never hand-edited; a planted entry using an unlisted method id is refused as `not_run: method_not_validated`, and a planted miscalibrated method (case-level Wilson on the D4 shape) is flagged; tests named here pass; `ctest --preset windows-msvc-release -R \"^(governance\\.r6_stats_reference_values|governance\\.r6_stats_cluster_bootstrap_sim|governance\\.r6_runner_refuses_unvalidated_method)\"` passes",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -5348,22 +5472,38 @@
     },
     {
       "id": "R6-128",
-      "name": "E39 specification curve over the headline primaries",
+      "name": "E39 specification curve over the final confirmatory primaries",
       "phase": "Round 6 statistical honesty",
       "predecessors": [
         "R6-002",
-        "R6-125",
-        "R6-127",
+        "R6-020",
+        "R6-021",
+        "R6-026",
+        "R6-031",
+        "R6-051",
+        "R6-052",
         "R6-053",
+        "R6-054",
+        "R6-055",
+        "R6-061",
         "R6-097",
         "R6-104",
-        "R6-198",
-        "R6-221"
+        "R6-105",
+        "R6-123",
+        "R6-125",
+        "R6-127",
+        "R6-148",
+        "R6-163",
+        "R6-175",
+        "R6-180",
+        "R6-223",
+        "R6-226",
+        "R6-230"
       ],
-      "slug": "r6-128-e39-specification-curve-over-the-headline-primar",
-      "spec_path": "specs/r6-128-e39-specification-curve-over-the-headline-primar",
-      "scope": "Run E39: specification curves for the headline inferential primaries only (lead decision D4): E57 (recorded LLM plan vs parser arms), E56 (tools vs direct), E29 (loop vs best-of-N), E31 (album) and E02 (plan-element off-target effects and brief-level adherence), over the analysis choices frozen in E39, from stored raw data only; no other entry is included",
-      "acceptance": "Registered analysis ran; result recorded (including null or contrary) with manifest; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e39)\"` passes; done when the registered analysis of E39 ran and its result, including a null or contrary one (or not_estimable with its reason), is recorded with a manifest (seeds, pinned binary sha256, compiler version) - never conditional on support; not_run is a blocker",
+      "slug": "r6-128-e39-specification-curve-over-the-final-confirmat",
+      "spec_path": "specs/r6-128-e39-specification-curve-over-the-final-confirmat",
+      "scope": "Run E39 after the R6-230 evidence build and after every experiment feature whose entry has a claim family has recorded its registered run: descriptive specification curves for the final confirmatory primaries, that is every primary in a claim-reason family of the frozen R6-123 registry, over the analysis choices frozen in E39, from stored raw data only; reanalysis, census, check and by_construction entries are not included; weight census (descriptive), no family, no p-value, moves no claim reason",
+      "acceptance": "Registered analysis ran; result recorded (including null or contrary) with manifest; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e39)\"` passes; done when the registered analysis of E39 ran on the evidence build (R6-230) and its result, including a null or contrary one (or not_estimable with its reason), is recorded with a manifest (evidence source commit, preset, compiler full version, seeds, fixture-set hash; binary sha256 informational) and the raw p of an inferential primary - never conditional on support; not_run is a blocker",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -5544,7 +5684,7 @@
       ],
       "slug": "r6-139-validity-studio-commands-metamorphic-levels-and",
       "spec_path": "specs/r6-139-validity-studio-commands-metamorphic-levels-and",
-      "scope": "`midigenesis_ws studio validity metamorphic|levels|matrix` registered in the R6-061 command table (one command table, review finding 2; the file name follows the studio_*.cpp collection rule, finding 3): JSON in and out through the mg.studio.cli/1 envelope, outcomes mapped onto the R6-061 table with no command-specific codes (review finding 13): a completed check returns `result.outcome` pass|violations|incomplete and the ok code, a usage error the usage code, unreadable input the io code and unparsable input the parse code; `--seed`, `--cases`, `--relation`, `--component`, `--metrics`, batch mode through `studio run --script`, and a run manifest with binary sha256; `levels` and `matrix` emit per-piece and per-song metric tables for the Python construct statistics. Metric cards are not part of this feature: they are shown by the one card command `studio metrics card` (the one card command), which R6-147 extends with result fields, so R6-139 and R6-147 do not reference each other",
+      "scope": "`midigenesis_ws studio validity metamorphic|levels|matrix` registered in the R6-061 command table (one command table, review finding 2; the file name follows the studio_*.cpp collection rule, finding 3): JSON in and out through the mg.studio.cli/1 envelope, outcomes mapped onto the R6-061 table with no command-specific codes (review finding 13): a completed check returns `result.outcome` pass|violations|incomplete and the ok code, a usage error the usage code, unreadable input the io code and unparsable input the parse code; `--seed`, `--cases`, `--relation`, `--component`, `--metrics`, batch mode through `studio run --script`, and a run manifest with the build identity (source commit, preset, compiler full version; binary sha256 informational); `levels` and `matrix` emit per-piece and per-song metric tables for the Python construct statistics. Metric cards are not part of this feature: they are shown by the one card command `studio metrics card` (the one card command), which R6-147 extends with result fields, so R6-139 and R6-147 do not reference each other",
       "acceptance": "Each subcommand runs headless with fixed seeds and gives byte-identical JSON twice; the planted-bug build of R6-137 exits 0 with `outcome: violations` and the counterexample path; usage errors exit 2; no outbound connection is opened; tests named here pass; `ctest --preset windows-msvc-release -R \"^(cli\\.r6_validity_metamorphic|cli\\.r6_validity_outcomes|cli\\.r6_validity_batch)\"` passes",
       "state": "pending",
       "attempts": 0,
@@ -5722,12 +5862,14 @@
         "R6-002",
         "R6-004",
         "R6-139",
-        "R6-140"
+        "R6-140",
+        "R6-230",
+        "R6-127"
       ],
       "slug": "r6-143-e41-metamorphic-census-of-metrics-engines-and-an",
       "spec_path": "specs/r6-143-e41-metamorphic-census-of-metrics-engines-and-an",
       "scope": "Run E41: every declared relation over every registered metric and catalog engine/analyzer on the frozen set plus generated cases, via `midigenesis_ws studio validity metamorphic`",
-      "acceptance": "Registered analysis ran; result recorded with manifest; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e41)\"` passes; done when the registered analysis of E41 ran and its result, including a null or contrary one (or not_estimable with its reason), is recorded with a manifest (seeds, pinned binary sha256, compiler version) - never conditional on support; not_run is a blocker",
+      "acceptance": "Registered analysis ran; result recorded with manifest; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e41)\"` passes; done when the registered analysis of E41 ran on the evidence build (R6-230) and its result, including a null or contrary one (or not_estimable with its reason), is recorded with a manifest (evidence source commit, preset, compiler full version, seeds, fixture-set hash; binary sha256 informational) and the raw p of an inferential primary - never conditional on support; not_run is a blocker",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -5771,12 +5913,14 @@
       "phase": "Round 6 metamorphic robustness",
       "predecessors": [
         "R6-002",
-        "R6-142"
+        "R6-142",
+        "R6-230",
+        "R6-127"
       ],
       "slug": "r6-144-e42-brief-paraphrase-robustness-of-the-offline-p",
       "spec_path": "specs/r6-144-e42-brief-paraphrase-robustness-of-the-offline-p",
       "scope": "Run E42: 24 briefs x 10 strictly meaning-preserving paraphrases on the offline parser (the measured path); the mock arm runs only as a labelled pipeline check",
-      "acceptance": "Registered analysis ran; result recorded with manifest; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e42)\"` passes; done when the registered analysis of E42 ran and its result, including a null or contrary one (or not_estimable with its reason), is recorded with a manifest (seeds, pinned binary sha256, compiler version) - never conditional on support; not_run is a blocker",
+      "acceptance": "Registered analysis ran; result recorded with manifest; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e42)\"` passes; done when the registered analysis of E42 ran on the evidence build (R6-230) and its result, including a null or contrary one (or not_estimable with its reason), is recorded with a manifest (evidence source commit, preset, compiler full version, seeds, fixture-set hash; binary sha256 informational) and the raw p of an inferential primary - never conditional on support; not_run is a blocker",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -5822,7 +5966,7 @@
       ],
       "slug": "r6-145-graded-construct-planting-classes-in-the-one-pla",
       "spec_path": "specs/r6-145-graded-construct-planting-classes-in-the-one-pla",
-      "scope": "Add construct planting classes to the single seeded planting library of R6-018 (src/analysis/transform_suite.cpp, one label schema; review lower-severity finding: one planted-fixture generator, reused rather than rebuilt) and generate labelled known groups and graded levels from the R6-004 songs, labels from construction: repetition level (0, 20, 40, 60, 80, 100% of bars replaced by repeats), loop vs form (one section looped vs the same material in an A-B-A' form), motif recurrence count (0..6 planted occurrences), and graded degradations (pitch-shuffle fraction, onset jitter in ticks, chord-mismatch fraction, register-collision count, velocity flattening, rhythmic density); the one-level `validity::degrade` of MG-287 becomes a preset of these classes rather than a second generator. The level set is generated once and its manifest sha256 is committed by this feature (review findings 8 and N15: the independence from metrics comes from the generator never reading or calling a metric implementation, labels being direct counts on the planted notes, and the hash freeze, not from batch order; other Round 6 features may change metric code before or after this one); the E43 and E44 entries freeze that hash and the runner refuses any other level set",
+      "scope": "Add construct planting classes to the single seeded planting library of R6-018 (src/analysis/transform_suite.cpp, one label schema; review lower-severity finding: one planted-fixture generator, reused rather than rebuilt) and generate labelled known groups and graded levels from the R6-004 songs, labels from construction: repetition level (0, 20, 40, 60, 80, 100% of bars replaced by repeats), loop vs form (one section looped vs the same material in an A-B-A' form), motif recurrence count (0..6 planted occurrences), and graded degradations (pitch-shuffle fraction, onset jitter in ticks, chord-mismatch fraction, register-collision count, velocity flattening, rhythmic density); the one-level `validity::degrade` of MG-287 becomes a preset of these classes rather than a second generator. The level set is generated once and its manifest sha256 is committed by this feature (review findings 8 and N15: the independence from metrics comes from the generator never reading or calling a metric implementation, labels being direct counts on the planted notes, and the hash freeze, not from batch order; other Round 6 features may change metric code before or after this one); the E43 entry freezes that hash for its main-set stratum and the runner refuses any other level set; levels of the sealed holdout songs are generated by the same library on the R6-230 evidence build after unsealing",
       "acceptance": "Each level is reproducible from (song, construct, level, seed); the planted quantity measured directly on the output equals its label (e.g. 40% planted gives 40% repeated bars); level 0 is byte-identical to the input; the committed manifest hash matches a regeneration; the generator source includes no metric header (checked); `ctest --preset windows-msvc-release -R \"^(core\\.r6_construct_levels|core\\.r6_construct_levels_labels|governance\\.r6_construct_levels_frozen)\"` passes",
       "state": "pending",
       "attempts": 0,
@@ -5852,6 +5996,7 @@
       ],
       "files": [
         "src/analysis/transform_suite_constructs.cpp",
+        "src/analysis/transform_suite.cpp",
         "tests/r6/metamorphic/levels/"
       ],
       "kind": "build",
@@ -5963,12 +6108,14 @@
         "R6-146",
         "R6-139",
         "R6-069",
+        "R6-235",
+        "R6-230",
         "R6-127"
       ],
       "slug": "r6-148-e43-known-groups-and-graded-sensitivity-of-metri",
       "spec_path": "specs/r6-148-e43-known-groups-and-graded-sensitivity-of-metri",
-      "scope": "Run E43: every metric with a declared construct against its known groups and graded levels from the frozen R6-145 level set, through `midigenesis_ws studio validity levels` and `studio analyze --all`; unit of analysis = song (24)",
-      "acceptance": "Registered analysis ran; result recorded with manifest; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e43)\"` passes; done when the registered analysis of E43 ran and its result, including a null or contrary one (or not_estimable with its reason), is recorded with a manifest (seeds, pinned binary sha256, compiler version) - never conditional on support; not_run is a blocker",
+      "scope": "Run E43 on the R6-230 evidence build: the aggregate primary on the 12 sealed holdout songs (R6-004 holdout, unsealed by R6-235 only after R6-230 and verified against sealed.sha256; levels generated by the evidence build's planting library and their manifest hash recorded), and the per-metric known-groups and graded-level verdicts on the frozen R6-145 level set of the 24 main songs as secondaries, through `midigenesis_ws studio validity levels` and `studio analyze --all`; unit of analysis = song",
+      "acceptance": "Registered analysis ran; result recorded with manifest; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e43)\"` passes; done when the registered analysis of E43 ran on the evidence build (R6-230) and its result, including a null or contrary one (or not_estimable with its reason), is recorded with a manifest (evidence source commit, preset, compiler full version, seeds, fixture-set hash; binary sha256 informational) and the raw p of an inferential primary - never conditional on support; not_run is a blocker",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -6013,12 +6160,14 @@
         "R6-146",
         "R6-139",
         "R6-069",
-        "R6-220"
+        "R6-220",
+        "R6-230",
+        "R6-127"
       ],
       "slug": "r6-149-e44-effective-number-of-metrics-on-untouched-rea",
       "spec_path": "specs/r6-149-e44-effective-number-of-metrics-on-untouched-rea",
       "scope": "Run E44 (reshaped by lead decision D4, no multitrait-multimethod framing): Spearman matrix over all registered metrics on 480 untouched realisations (24 R6-004 songs x 5 seeds x 4 engine families), the participation ratio and a PCA eigenvalue profile with a song-cluster bootstrap interval, redundancy clusters at |rho| >= 0.8; secondary stratum: the recorded LLM-written plans of the R6-220 corpus re-realised once each, reported separately, never pooled",
-      "acceptance": "Registered analysis ran; result recorded with manifest; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e44)\"` passes; done when the registered analysis of E44 ran and its result, including a null or contrary one (or not_estimable with its reason), is recorded with a manifest (seeds, pinned binary sha256, compiler version) - never conditional on support; not_run is a blocker",
+      "acceptance": "Registered analysis ran; result recorded with manifest; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e44)\"` passes; done when the registered analysis of E44 ran on the evidence build (R6-230) and its result, including a null or contrary one (or not_estimable with its reason), is recorded with a manifest (evidence source commit, preset, compiler full version, seeds, fixture-set hash; binary sha256 informational) and the raw p of an inferential primary - never conditional on support; not_run is a blocker",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -6115,8 +6264,8 @@
       ],
       "slug": "r6-151-headless-performance-benchmark-suite-for-engines",
       "spec_path": "specs/r6-151-headless-performance-benchmark-suite-for-engines",
-      "scope": "Ship `midigenesis_ws studio bench run` (studio envelope, JSON out, R6-061 exit-code table: a completed benchmark exits 0 with `result.outcome` ok|stage_failed and the failed stage named, bad input exits 2 or 5; batch through `studio run --script`): times each registered engine, `mgl compile`, `analyze --all`, the independent critic, SMF and MusicXML export and the offline full-song pipeline (brief, offline parser plan, compile, analyze, export) on deterministic synthetic songs over bars {8,16,32,64,128,256,512} x tracks {1,2,4,8,16}; per cell 2 warm-up and 10 measured iterations in each of 3 process invocations; reports median, p95, bootstrap CI of the median, note count, peak working set and host metadata (CPU, cores, RAM, OS, compiler full version, build type, load average) without personal paths",
-      "acceptance": "Smoke run on the small grid corner produces a schema-valid report with every stage, host metadata and invocation-level medians; a Debug build or a loaded host is labelled, never compared silently; no personal path in the report; `ctest --preset windows-msvc-release -R \"^(cli\\.r6_bench_smoke|governance\\.r6_bench_report_schema)\"` passes",
+      "scope": "Ship `midigenesis_ws studio bench run` (studio envelope, JSON out, R6-061 exit-code table: a completed benchmark exits 0 with `result.outcome` ok|stage_failed and the failed stage named, bad input exits 2 or 5; batch through `studio run --script`): times each registered engine, `mgl compile`, `analyze --all`, the independent critic, SMF and MusicXML export and the offline full-song pipeline (brief, offline parser plan, compile, analyze, export) on deterministic synthetic songs over bars {8,16,32,64,128,256,512} x tracks {1,2,4,8,16}; per cell 2 warm-up and 10 measured iterations in each of 3 process invocations; reports median, p95, bootstrap CI of the median, note count, peak working set and host metadata (CPU, logical processor count, RAM, OS, compiler full version, build type, source commit and preset of the build) without personal paths; Windows has no load average, and the tool records no load figure and never refuses to run on load",
+      "acceptance": "Smoke run on the small grid corner produces a schema-valid report with every stage, host metadata and invocation-level medians; a Debug build is labelled, never compared silently; no personal path in the report; `ctest --preset windows-msvc-release -R \"^(cli\\.r6_bench_smoke|governance\\.r6_bench_report_schema)\"` passes",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -6155,12 +6304,13 @@
         "R6-002",
         "R6-003",
         "R6-151",
-        "R6-061"
+        "R6-061",
+        "R6-230"
       ],
       "slug": "r6-157-e46-performance-scaling-census",
       "spec_path": "specs/r6-157-e46-performance-scaling-census",
-      "scope": "Run E46: full-pipeline and per-stage scaling over bars {8,16,32,64,128,256,512} x tracks {1,2,4,8,16} on one pinned Release build and one stated host; optional second-host arm (not part of pass; needs owner hardware)",
-      "acceptance": "Registered analysis ran; result recorded with manifest; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e46)\"` passes; done when the registered analysis of E46 ran and its result, including a null or contrary one (or not_estimable with its reason), is recorded with a manifest (seeds, pinned binary sha256, compiler version) - never conditional on support; not_run is a blocker",
+      "scope": "Run E46: descriptive single-process timings of the full pipeline and each stage over bars {8,16,32,64,128,256,512} x tracks {1,2,4,8,16} on the R6-230 evidence build and one stated host, with no load check (parallel agents may share the machine; the result says so); weight census, no family, moves no claim reason; optional second-host arm (not part of pass; needs owner hardware)",
+      "acceptance": "Registered analysis ran; result recorded with manifest; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e46)\"` passes; done when the registered analysis of E46 ran on the evidence build (R6-230) and its result, including a null or contrary one (or not_estimable with its reason), is recorded with a manifest (evidence source commit, preset, compiler full version, seeds, fixture-set hash; binary sha256 informational) and the raw p of an inferential primary - never conditional on support; not_run is a blocker",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -6438,12 +6588,13 @@
         "R6-161",
         "R6-159",
         "R6-061",
+        "R6-230",
         "R6-127"
       ],
       "slug": "r6-163-e47-critique-counterfactual-fault-recall",
       "spec_path": "specs/r6-163-e47-critique-counterfactual-fault-recall",
       "scope": "Run E47: planted-fault pairs on the deterministic critic, guard-fact, diagnosis-tool and mock arms; no recorded-response arm (stored critiques have no counterfactual pair); optional paid or local LLM critic arm named only as an optional extension (not part of pass; needs a new owner cap)",
-      "acceptance": "Registered analysis ran; result recorded with manifest; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e47)\"` passes; done when the registered analysis of E47 ran and its result, including a null or contrary one (or not_estimable with its reason), is recorded with a manifest (seeds, pinned binary sha256, compiler version) - never conditional on support; not_run is a blocker",
+      "acceptance": "Registered analysis ran; result recorded with manifest; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e47)\"` passes; done when the registered analysis of E47 ran on the evidence build (R6-230) and its result, including a null or contrary one (or not_estimable with its reason), is recorded with a manifest (evidence source commit, preset, compiler full version, seeds, fixture-set hash; binary sha256 informational) and the raw p of an inferential primary - never conditional on support; not_run is a blocker",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -6489,12 +6640,13 @@
         "R6-162",
         "R6-211",
         "R6-032",
-        "R6-061"
+        "R6-061",
+        "R6-230"
       ],
       "slug": "r6-164-e48-unsupported-statement-rate-and-explanation-c",
       "spec_path": "specs/r6-164-e48-unsupported-statement-rate-and-explanation-c",
       "scope": "Run E48: checker validation on the frozen R6-211 statement set (labels from a separate generator), splitter recall on real stored text, the descriptive unsupported/contradicted statement rate on the stored-critique subset (R6-160) and on mock commentary, plus the cross-seed flip-without-local-change rate of the critic",
-      "acceptance": "Registered analysis ran; result recorded with manifest; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e48)\"` passes; done when the registered analysis of E48 ran and its result, including a null or contrary one (or not_estimable with its reason), is recorded with a manifest (seeds, pinned binary sha256, compiler version) - never conditional on support; not_run is a blocker",
+      "acceptance": "Registered analysis ran; result recorded with manifest; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e48)\"` passes; done when the registered analysis of E48 ran on the evidence build (R6-230) and its result, including a null or contrary one (or not_estimable with its reason), is recorded with a manifest (evidence source commit, preset, compiler full version, seeds, fixture-set hash; binary sha256 informational) and the raw p of an inferential primary - never conditional on support; not_run is a blocker",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -6915,12 +7067,13 @@
         "R6-061",
         "R6-167",
         "R6-168",
-        "R6-173"
+        "R6-173",
+        "R6-230"
       ],
       "slug": "r6-174-e49-mgl-grammar-fuzz-census",
       "spec_path": "specs/r6-174-e49-mgl-grammar-fuzz-census",
       "scope": "Run E49 through the R6-002 runner calling only `midigenesis_ws studio mgl fuzz --mode grammar|uniform|bytes` and `studio mgl roundtrip` (bytes mode is the MG-166 mutation baseline): valid derivations, invalid-by-construction mutants and seeds from R6-004 and stored Round 5 MGL through every stage with crash, time, diagnostic-bound, stability and round-trip checks",
-      "acceptance": "Registered analysis ran; result recorded (including null or contrary) with manifest; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e49)\"` passes; done when the registered analysis of E49 ran and its result, including a null or contrary one (or not_estimable with its reason), is recorded with a manifest (seeds, pinned binary sha256, compiler version) - never conditional on support; not_run is a blocker",
+      "acceptance": "Registered analysis ran; result recorded (including null or contrary) with manifest; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e49)\"` passes; done when the registered analysis of E49 ran on the evidence build (R6-230) and its result, including a null or contrary one (or not_estimable with its reason), is recorded with a manifest (evidence source commit, preset, compiler full version, seeds, fixture-set hash; binary sha256 informational) and the raw p of an inferential primary - never conditional on support; not_run is a blocker",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -6968,12 +7121,13 @@
         "R6-170",
         "R6-172",
         "R6-173",
+        "R6-230",
         "R6-127"
       ],
       "slug": "r6-175-e50-diagnostic-information-and-fix-effectiveness",
       "spec_path": "specs/r6-175-e50-diagnostic-information-and-fix-effectiveness",
-      "scope": "Run E50 through the R6-002 runner calling only `midigenesis_ws studio mgl repair` and `studio mgl validate`: seeded and mined errors under four diagnostic-information arms, scored for one-turn repair and collateral change. The primary runs on the mock provider (a frozen scripted mechanical repairer, R6-032) and is a mechanism result about the information in the diagnostics, never a model result. Recorded model repair turns are not re-scored here: their funnel is E62 (block a10) on the MG-286 cells. A paid repairer is an optional extension (not part of pass; needs a new owner cap)",
-      "acceptance": "Registered analysis ran; result recorded (including null or contrary) with manifest; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e50)\"` passes; done when the registered analysis of E50 ran and its result, including a null or contrary one (or not_estimable with its reason), is recorded with a manifest (seeds, pinned binary sha256, compiler version) - never conditional on support; not_run is a blocker",
+      "scope": "Run E50 through the R6-002 runner calling only `midigenesis_ws studio mgl repair` and `studio mgl validate`: seeded and mined errors under four diagnostic-information arms, scored for one-turn repair and collateral change. The primary runs on the mock provider (a frozen scripted mechanical repairer, R6-032) and is a mechanism result about the information in the diagnostics, never a model result. Recorded model repair turns are not re-scored here: their funnel is E58 part 3 (block a10) on the MG-286 cells. A paid repairer is an optional extension (not part of pass; needs a new owner cap)",
+      "acceptance": "Registered analysis ran; result recorded (including null or contrary) with manifest; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e50)\"` passes; done when the registered analysis of E50 ran on the evidence build (R6-230) and its result, including a null or contrary one (or not_estimable with its reason), is recorded with a manifest (evidence source commit, preset, compiler full version, seeds, fixture-set hash; binary sha256 informational) and the raw p of an inferential primary - never conditional on support; not_run is a blocker",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -7162,12 +7316,14 @@
         "R6-178",
         "R6-216",
         "R6-217",
-        "R6-218"
+        "R6-218",
+        "R6-230",
+        "R6-127"
       ],
       "slug": "r6-179-e51-theory-checker-precision-recall-and-disagree",
       "spec_path": "specs/r6-179-e51-theory-checker-precision-recall-and-disagree",
       "scope": "Run E51 through the R6-002 runner calling only `midigenesis_ws studio theory check` and `studio theory export-notes`, plus the frozen reference checkers on the exported note lists, on the R6-176 test split and on unlabelled R6-004 songs and engine output: per-rule precision and recall against construction labels with Wilson intervals (the only accuracy measure), and product-reference agreement reported as descriptive inter-implementation agreement with categorised disagreements",
-      "acceptance": "Registered analysis ran; result recorded (including null or contrary) with manifest; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e51)\"` passes; done when the registered analysis of E51 ran and its result, including a null or contrary one (or not_estimable with its reason), is recorded with a manifest (seeds, pinned binary sha256, compiler version) - never conditional on support; not_run is a blocker",
+      "acceptance": "Registered analysis ran; result recorded (including null or contrary) with manifest; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e51)\"` passes; done when the registered analysis of E51 ran on the evidence build (R6-230) and its result, including a null or contrary one (or not_estimable with its reason), is recorded with a manifest (evidence source commit, preset, compiler full version, seeds, fixture-set hash; binary sha256 informational) and the raw p of an inferential primary - never conditional on support; not_run is a blocker",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -7217,12 +7373,13 @@
         "R6-177",
         "R6-178",
         "R6-218",
+        "R6-230",
         "R6-127"
       ],
       "slug": "r6-180-e52-key-estimation-accuracy-agreement-and-chord",
       "spec_path": "specs/r6-180-e52-key-estimation-accuracy-agreement-and-chord",
       "scope": "Run E52 through the R6-002 runner calling only `midigenesis_ws studio theory key` in notes_only and shipped modes with three profile sets and both bass weights, plus the frozen reference key finder, on the 4,320 R6-176 key passages and the contradiction cases. It runs before any experiment that cites the realised-key check",
-      "acceptance": "Registered analysis ran; result recorded (including null or contrary) with manifest; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e52)\"` passes; done when the registered analysis of E52 ran and its result, including a null or contrary one (or not_estimable with its reason), is recorded with a manifest (seeds, pinned binary sha256, compiler version) - never conditional on support; not_run is a blocker",
+      "acceptance": "Registered analysis ran; result recorded (including null or contrary) with manifest; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e52)\"` passes; done when the registered analysis of E52 ran on the evidence build (R6-230) and its result, including a null or contrary one (or not_estimable with its reason), is recorded with a manifest (evidence source commit, preset, compiler full version, seeds, fixture-set hash; binary sha256 informational) and the raw p of an inferential primary - never conditional on support; not_run is a blocker",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -7367,7 +7524,7 @@
       ],
       "slug": "r6-184-operator-transcript-as-hash-chained-evidence",
       "spec_path": "specs/r6-184-operator-transcript-as-hash-chained-evidence",
-      "scope": "Every `op.py` invocation appends to the session transcript out/r6-operator/<session>/transcript.jsonl (`mg.r6.operator.transcript/1`): a header with session id, operator-guide hash, plan hash, hashes of the r6-* skill files in use, wrapper version and pinned binary sha256; per step the command template id, argv, environment digest, exit code, stdout and stderr sha256 and byte counts, output file paths relative to scratch with sha256, studio envelope `revision` and `content_hash`, runner result hash, and requests the wrapper or client rejected (unknown or schema-invalid) with their diagnostic code; each record carries the sha256 of the previous record (hash chain) and the final record the chain head; no model text, prompt, chat content or credentials are recorded; `op.py verify --chain` checks the chain",
+      "scope": "Every `op.py` invocation appends to the session transcript out/r6-operator/<session>/transcript.jsonl (`mg.r6.operator.transcript/1`): a header with session id, operator-guide hash, plan hash, hashes of the r6-* skill files in use, wrapper version and the build identity (source commit, preset, compiler full version; the binary sha256 is recorded as information only, because MSVC binaries embed paths and link timestamps); per step the command template id, argv, environment digest, exit code, stdout and stderr sha256 and byte counts, output file paths relative to scratch with sha256, studio envelope `revision` and `content_hash`, runner result hash, and requests the wrapper or client rejected (unknown or schema-invalid) with their diagnostic code; each record carries the sha256 of the previous record (hash chain) and the final record the chain head; no model text, prompt, chat content or credentials are recorded; `op.py verify --chain` checks the chain",
       "acceptance": "Transcripts validate against the schema; deleting, reordering or editing any record breaks verification at that record; a planted secret-like string in an argument is rejected by the wrapper before recording (redaction, not access control), and the transcript contains no free-text field beyond the fixed diagnostic codes; tests named here pass; `ctest --preset windows-msvc-release -R \"^(governance\\.r6_operator_transcript_schema|governance\\.r6_operator_transcript_chain|governance\\.r6_operator_transcript_redaction)\"` passes",
       "state": "pending",
       "attempts": 0,
@@ -7602,7 +7759,7 @@
     },
     {
       "id": "R6-198",
-      "name": "E56 observational re-analysis of the MG-286 recorded arms",
+      "name": "E56 descriptive re-analysis of the MG-286 recorded arms",
       "phase": "Round 6 recorded LLM plans",
       "predecessors": [
         "R6-002",
@@ -7611,12 +7768,13 @@
         "R6-011",
         "R6-061",
         "R6-220",
+        "R6-230",
         "R6-127"
       ],
-      "slug": "r6-198-e56-observational-re-analysis-of-the-mg-286-reco",
-      "spec_path": "specs/r6-198-e56-observational-re-analysis-of-the-mg-286-reco",
-      "scope": "Run E56 on the recorded MG-286 cells read through the R6-220 loader, with no provider call: re-realise every accepted plan with its cell seed on the pinned build (`studio reproduce`, R6-009), score the realisation with `studio adherence` (R6-007, realised key from KeyEvidence::NotesOnly) against the prompt's stated attributes from the R6-220 sidecar, re-derive the A4 refined scores offline with `studio lab` (R6-011), and compare the recorded arms paired by prompt within provider",
-      "acceptance": "Registered analysis ran on the stored cells with zero provider calls; integrity table and result recorded with manifest and the stated limits; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e56)\"` passes; done when the registered analysis of E56 ran and its result, including a null or contrary one (or not_estimable with its reason), is recorded with a manifest (seeds, pinned binary sha256, compiler version) - never conditional on support; not_run is a blocker",
+      "slug": "r6-198-e56-descriptive-re-analysis-of-the-mg-286-record",
+      "spec_path": "specs/r6-198-e56-descriptive-re-analysis-of-the-mg-286-record",
+      "scope": "Run E56 (weight reanalysis) on the recorded MG-286 cells read through the R6-220 loader, with no provider call: re-realise every accepted plan with its cell seed on the evidence build (`studio reproduce`, R6-009), score the realisation with `studio adherence` (R6-007, realised key from KeyEvidence::NotesOnly) against the prompt's stated attributes from the R6-220 sidecar, re-derive the A4 refined scores offline with `studio lab` (R6-011), and describe the recorded arms paired by prompt within provider, next to the X8 counts",
+      "acceptance": "Registered descriptive analysis ran on the stored cells with zero provider calls; integrity table and result recorded with manifest, the X8 counts and the stated limits; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e56)\"` passes; done when the registered analysis of E56 ran on the evidence build (R6-230) and its result, including a null or contrary one (or not_estimable with its reason), is recorded with a manifest (evidence source commit, preset, compiler full version, seeds, fixture-set hash; binary sha256 informational) and the raw p of an inferential primary - never conditional on support; not_run is a blocker",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -7790,7 +7948,7 @@
       ],
       "slug": "r6-206-studio-action-audit-ia-catalogue-legacy-commands",
       "spec_path": "specs/r6-206-studio-action-audit-ia-catalogue-legacy-commands",
-      "scope": "Split from R6-062 (review finding 14). docs/cli/studio-action-audit.md records, for every IA catalogue action and dialog (docs/round4/ux/ia-catalogue.json, 69 actions and 62 dialogs), every existing midigenesis, midigenesis_ws and MCP command, and every command named by a frozen Round 6 experiment entry, which studio command covers it or the planned feature (`planned: R6-NNN`); every non-studio command still used by an experiment is listed as a violation with the entry id; a governance check regenerates the JSON from the catalog and the entries and fails when the Markdown is stale",
+      "scope": "Split from R6-062 (review finding 14). docs/cli/studio-action-audit.md records, for every IA catalogue action and dialog (docs/lab/engineering/rounds/round4/ux/ia-catalogue.json, 69 actions and 62 dialogs), every existing midigenesis, midigenesis_ws and MCP command, and every command named by a frozen Round 6 experiment entry, which studio command covers it or the planned feature (`planned: R6-NNN`); every non-studio command still used by an experiment is listed as a violation with the entry id; a governance check regenerates the JSON from the catalog and the entries and fails when the Markdown is stale",
       "acceptance": "Every IA action and dialog and every legacy command has a row; experiment-used non-studio commands appear as violations (expected 0 once the instrument features are merged); the audit is regenerated, never hand-edited; tests named here pass; `ctest --preset windows-msvc-release -R \"^(governance\\.r6_studio_action_audit|docs\\.r6_studio_action_audit)\"` passes",
       "state": "pending",
       "attempts": 0,
@@ -8152,8 +8310,8 @@
       ],
       "slug": "r6-220-recorded-plan-corpus-loader-and-source-census",
       "spec_path": "specs/r6-220-recorded-plan-corpus-loader-and-source-census",
-      "scope": "One stdlib Python loader (`python -I`) that is the only reader of recorded LLM data in Round 6: it yields one deduplicated record per recorded call or cell with source, provider, recorded model id and date, arm, prompt, seed, status, mgl_sha256, midi_sha256, requests, repairs, tokens, millis and stop reasons, from the sources listed in sources.json: .autonomy/evidence/MG-286/real-claude-20261201T2103Z/ and .autonomy/evidence/MG-286/real-qwen-ctx66048-20261202T0220Z/ (cells.jsonl, mgl/, wire.jsonl, result.json), .autonomy/evidence/MG-286/real-comparative-report-20261202.json and real-run-meta.json, the MG-642 real-song stages and wire logs (.autonomy/evidence/MG-642/real-song/), the MG-375 real-* runs and the MG-201 real-client session. It verifies every plan file against its cell's mgl_sha256, grades each record bindable or unbindable (with the reason), and writes the source census (records per source, provider, arm, prompt and seed; accepted plans per arm; files whose hash differs) to corpus-census.json. The census also counts, per provider, calls whose stop reason is the output cap and the share of recorded output lengths the shipped default caps would truncate (red-team case RT-C12-1, upheld above 20%). It freezes scripts/r6/corpus/prompt_attributes.json: for each of the 30 tuning prompts in docs/lab/engineering/benchmarks/round2-comparative-tuning.json the stated attributes (tempo hint, key tonic, mode where stated, metre where stated, genre hint), written by rule from the prompt text and hints before any Round 6 scoring and pinned by sha256",
-      "acceptance": "The census equals the X8 counts (183 accepted plans: 54, 55, 46 and 28 per LLM arm; 0 hash mismatches); every record is yielded once; a planted duplicate, a planted hash mismatch and a planted unknown source are handled as specified; the attribute sidecar states key for 30 prompts and metre for 2 (P021 6/8, P028 7/8); `ctest --preset windows-msvc-release -R \"^(governance\\.r6_corpus_loader|governance\\.r6_corpus_census)\"` passes",
+      "scope": "One stdlib Python loader (`python -I`) that is the only reader of recorded LLM data in Round 6: it yields one deduplicated record per recorded call or cell with source, provider, recorded model id and date, arm, prompt, seed, status, mgl_sha256, midi_sha256, requests, repairs, tokens, millis and stop reasons, from the sources listed in sources.json: .autonomy/evidence/MG-286/real-claude-20261201T2103Z/ and .autonomy/evidence/MG-286/real-qwen-ctx66048-20261202T0220Z/ (cells.jsonl, mgl/, wire.jsonl, result.json), .autonomy/evidence/MG-286/real-comparative-report-20261202.json and real-run-meta.json, the MG-642 real-song stages and wire logs (.autonomy/evidence/MG-642/real-song/), the MG-375 real-* runs and the MG-201 real-client session. It verifies every plan file against its cell's mgl_sha256, grades each record bindable or unbindable (with the reason), and writes the source census (records per source, provider, arm, prompt and seed; accepted plans per arm; files whose hash differs) to corpus-census.json. The census also counts, per provider, calls whose stop reason is the output cap and the share of recorded output lengths the shipped default caps would truncate (red-team case RT-C12-1, upheld above 20%). It freezes scripts/r6/corpus/prompt_attributes.json: for each of the 30 tuning prompts in docs/lab/engineering/protocol/prompts/tuning.json the stated attributes (tempo hint, key tonic, mode where stated, metre where stated, genre hint), written by rule from the prompt text and hints before any Round 6 scoring and pinned by sha256; and, by the same rule, scripts/r6/corpus/holdout_attributes.json for the 10 held-out prompts P031..P040 of docs/lab/engineering/protocol/prompts/holdout.json (committed prompts, not sealed files; their file hash is checked against holdout_sha256 in docs/lab/engineering/protocol/preregistration-v1.json)",
+      "acceptance": "The census equals the X8 counts (183 accepted plans: 54, 55, 46 and 28 per LLM arm; 0 hash mismatches); every record is yielded once; a planted duplicate, a planted hash mismatch and a planted unknown source are handled as specified; the attribute sidecar states key for 30 prompts and metre for 2 (P021 6/8, P028 7/8); the holdout sidecar states key for 10 prompts; the holdout file hash equals the preregistered holdout_sha256; no MG-286 cell uses P031..P040; `ctest --preset windows-msvc-release -R \"^(governance\\.r6_corpus_loader|governance\\.r6_corpus_census)\"` passes",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -8178,12 +8336,14 @@
       "experiments": [],
       "evidence_expected": [
         "docs/lab/round6/results/corpus-census.json",
-        "scripts/r6/corpus/prompt_attributes.json"
+        "scripts/r6/corpus/prompt_attributes.json",
+        "scripts/r6/corpus/holdout_attributes.json"
       ],
       "files": [
         "scripts/r6/corpus/loader.py",
         "scripts/r6/corpus/sources.json",
         "scripts/r6/corpus/prompt_attributes.json",
+        "scripts/r6/corpus/holdout_attributes.json",
         "tests/r6/corpus/",
         "docs/lab/round6/results/corpus-census.json"
       ],
@@ -8192,7 +8352,7 @@
     },
     {
       "id": "R6-221",
-      "name": "E57 LLM plan vs parser-only route on stated attributes, with shuffled-brief and random-plan controls",
+      "name": "E57 descriptive re-measurement: LLM plan vs parser-only route on the tuning prompts",
       "phase": "Round 6 recorded LLM plans",
       "predecessors": [
         "R6-002",
@@ -8202,12 +8362,13 @@
         "R6-061",
         "R6-166",
         "R6-220",
+        "R6-230",
         "R6-127"
       ],
-      "slug": "r6-221-e57-llm-plan-vs-parser-only-route-on-stated-attr",
-      "spec_path": "specs/r6-221-e57-llm-plan-vs-parser-only-route-on-stated-attr",
-      "scope": "Run E57: the accepted recorded plans of each LLM arm re-realised with their cell seeds (`studio reproduce`, R6-009) against the parser-only stand-ins P-text and P-hint and the current-build A0-A3 engines (`studio lab arm`, R6-011) on the same 30 prompts and seeds, all scored by `studio adherence` (R6-007, KeyEvidence::NotesOnly) against the R6-220 attribute sidecar; plus a shuffled-brief null (every plan scored against a fixed derangement of the prompts) and a random valid-plan baseline (plans sampled from the R6-166 grammar export by a stdlib sampler, kept when `studio reproduce` compiles them without error)",
-      "acceptance": "Registered analysis ran; ITT and per-protocol results recorded separately per provider with manifest; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e57)\"` passes; done when the registered analysis of E57 ran and its result, including a null or contrary one (or not_estimable with its reason), is recorded with a manifest (seeds, pinned binary sha256, compiler version) - never conditional on support; not_run is a blocker",
+      "slug": "r6-221-e57-descriptive-re-measurement-llm-plan-vs-parse",
+      "spec_path": "specs/r6-221-e57-descriptive-re-measurement-llm-plan-vs-parse",
+      "scope": "Run E57 (weight reanalysis): the accepted recorded plans of each LLM arm re-realised with their cell seeds (`studio reproduce`, R6-009) next to the parser-only stand-ins P-text and P-hint and the current-build A0-A3 engines (`studio lab arm`, R6-011) on the same 30 tuning prompts and seeds, all scored by `studio adherence` (R6-007, KeyEvidence::NotesOnly) against the R6-220 attribute sidecar; plus a shuffled-brief control (every plan scored against a fixed derangement of the prompts) and a random valid-plan baseline (plans sampled from the R6-166 grammar export by a stdlib sampler, kept when `studio reproduce` compiles them without error); reported descriptively with the X8 discordant counts",
+      "acceptance": "Registered descriptive analysis ran; ITT and per-protocol counts recorded separately per provider with manifest and the X8 counts; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e57)\"` passes; done when the registered analysis of E57 ran on the evidence build (R6-230) and its result, including a null or contrary one (or not_estimable with its reason), is recorded with a manifest (evidence source commit, preset, compiler full version, seeds, fixture-set hash; binary sha256 informational) and the raw p of an inferential primary - never conditional on support; not_run is a blocker",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -8248,21 +8409,23 @@
     },
     {
       "id": "R6-222",
-      "name": "E58 recorded-plan census: recompile identity, constructs, repair funnel and seed variance",
+      "name": "E58 recorded-plan re-analysis: recompile drift by cause, constructs, repair funnel and seed variance",
       "phase": "Round 6 recorded LLM plans",
       "predecessors": [
         "R6-002",
+        "R6-003",
         "R6-005",
         "R6-007",
         "R6-009",
         "R6-061",
         "R6-166",
-        "R6-220"
+        "R6-220",
+        "R6-230"
       ],
-      "slug": "r6-222-e58-recorded-plan-census-recompile-identity-cons",
-      "spec_path": "specs/r6-222-e58-recorded-plan-census-recompile-identity-cons",
-      "scope": "Run E58 on all accepted recorded plans: recompile each on the Round 6 build and compare with the recorded midi_sha256 (drift census); count the MGL constructs each arm uses against the productions of the R6-166 grammar export; tabulate the repair funnel per arm (requests, repair turns, final status) from the cells; and re-realise each plan with five extra engine seeds to split metric and adherence variance into prompt and engine-seed parts",
-      "acceptance": "Registered census ran; counts recorded with manifest; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e58)\"` passes; done when the registered analysis of E58 ran and its result, including a null or contrary one (or not_estimable with its reason), is recorded with a manifest (seeds, pinned binary sha256, compiler version) - never conditional on support; not_run is a blocker",
+      "slug": "r6-222-e58-recorded-plan-re-analysis-recompile-drift-by",
+      "spec_path": "specs/r6-222-e58-recorded-plan-re-analysis-recompile-drift-by",
+      "scope": "Run E58 (weight reanalysis) on all accepted recorded plans on the evidence build: recompile each and compare with the recorded midi_sha256, classifying every mismatch by the cause list frozen in E58 before the run (R6-013 CADENCE realisation, R6-015 energy and density fix, export version-1 re-encoding as found by X8, any other engine-version change recorded by R6-003); count the MGL constructs each arm uses against the productions of the R6-166 grammar export; tabulate the repair funnel per arm (requests, repair turns, final status) from the cells; and re-realise each plan with five extra engine seeds to split metric and adherence variance into prompt and engine-seed parts",
+      "acceptance": "Registered descriptive analysis ran; counts and the mismatch-by-cause table recorded with manifest; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e58)\"` passes; done when the registered analysis of E58 ran on the evidence build (R6-230) and its result, including a null or contrary one (or not_estimable with its reason), is recorded with a manifest (evidence source commit, preset, compiler full version, seeds, fixture-set hash; binary sha256 informational) and the raw p of an inferential primary - never conditional on support; not_run is a blocker",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -8291,7 +8454,8 @@
       "evidence_expected": [
         "docs/lab/round6/results/E-58/result.md",
         "docs/lab/round6/results/E-58/constructs.json",
-        "docs/lab/round6/results/E-58/funnel.json"
+        "docs/lab/round6/results/E-58/funnel.json",
+        "docs/lab/round6/results/E-58/drift-causes.json"
       ],
       "files": [
         "tests/r6/e58/",
@@ -8302,21 +8466,23 @@
     },
     {
       "id": "R6-223",
-      "name": "E59 trivial-generator controls for the headline metrics",
+      "name": "E59 trivial-generator controls for the headline metrics, per provider and one import path",
       "phase": "Round 6 recorded LLM plans",
       "predecessors": [
         "R6-002",
         "R6-004",
         "R6-005",
+        "R6-006",
         "R6-061",
         "R6-069",
         "R6-220",
+        "R6-230",
         "R6-127"
       ],
       "slug": "r6-223-e59-trivial-generator-controls-for-the-headline",
       "spec_path": "specs/r6-223-e59-trivial-generator-controls-for-the-headline",
-      "scope": "Run E59: a stdlib script writes three trivial generators as SMF (a constant repeated chord, a diatonic arpeggio loop and uniform random notes, each at the R6-004 songs' lengths and tempi), imports each into a fresh workspace with the existing legacy MIDI import (src/workspace/legacy_import.cpp) and scores them with `studio analyze` (R6-069) and the R6-005 metric report beside the R6-004 songs and the re-realised recorded plans",
-      "acceptance": "Registered analysis ran; per-metric separation recorded with manifest; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e59)\"` passes; done when the registered analysis of E59 ran and its result, including a null or contrary one (or not_estimable with its reason), is recorded with a manifest (seeds, pinned binary sha256, compiler version) - never conditional on support; not_run is a blocker",
+      "scope": "Run E59: a stdlib script writes three trivial generators as SMF (a constant repeated chord, a diatonic arpeggio loop and uniform random notes, each at the R6-004 songs' lengths and tempi); every arm, references included (the R6-004 songs and the re-realised recorded plans exported to SMF), is imported into a fresh workspace through the same legacy MIDI import (src/workspace/legacy_import.cpp) and scored with `studio analyze` (R6-069) and the R6-005 metric report; the metric directions come from the R6-006 cards",
+      "acceptance": "Registered analysis ran; per-metric separation recorded per reference set with manifest; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e59)\"` passes; done when the registered analysis of E59 ran on the evidence build (R6-230) and its result, including a null or contrary one (or not_estimable with its reason), is recorded with a manifest (evidence source commit, preset, compiler full version, seeds, fixture-set hash; binary sha256 informational) and the raw p of an inferential primary - never conditional on support; not_run is a blocker",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -8397,25 +8563,19 @@
     },
     {
       "id": "R6-225",
-      "name": "E60 paper-concession reruns: edit refusals, metric null and graded controls, genres and roundtrip",
+      "name": "E60 X4c stale-base refusal on planted edit cases",
       "phase": "Round 6 recorded LLM plans",
       "predecessors": [
         "R6-002",
         "R6-004",
-        "R6-005",
-        "R6-007",
-        "R6-009",
         "R6-061",
         "R6-067",
-        "R6-069",
-        "R6-220",
-        "R6-224",
-        "R6-127"
+        "R6-230"
       ],
-      "slug": "r6-225-e60-paper-concession-reruns-edit-refusals-metric",
-      "spec_path": "specs/r6-225-e60-paper-concession-reruns-edit-refusals-metric",
-      "scope": "Run E60, the reruns the paper audit (docs/lab/paper/adversarial-review.md) asked for: X4 edit safety with stale-but-non-conflicting edits (false refusals), randomised class order and planted cases defined before the run (`studio do` and the R6-067 edit-op and lock commands); X6 metric validity with a null control (re-serialise only) and graded perturbations on varied material (recorded plans, not the fallback preset); X2 adherence over the 23 non-default genre presets; and X5 roundtrip after the R6-224 fix including MIDI export and re-import with tempo and metre maps",
-      "acceptance": "Registered analysis ran; result recorded with manifest; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e60)\"` passes; done when the registered analysis of E60 ran and its result, including a null or contrary one (or not_estimable with its reason), is recorded with a manifest (seeds, pinned binary sha256, compiler version) - never conditional on support; not_run is a blocker",
+      "slug": "r6-225-e60-x4c-stale-base-refusal-on-planted-edit-cases",
+      "spec_path": "specs/r6-225-e60-x4c-stale-base-refusal-on-planted-edit-cases",
+      "scope": "Run E60 (weight by_construction), the X4 rerun the paper audit (docs/lab/paper/adversarial-review.md) asked for: planted edit cases frozen in cases.json before the run (control, stale-but-non-conflicting, stale-conflicting), randomised class order per workspace, run through `studio do` and the R6-067 edit-op commands; the stale-base refusal rate is reported as the documented property of src/workspace/service.cpp (every change whose base token differs from the branch head is refused as `ws.service.stale`); lock-grain false refusals are E06's, not repeated",
+      "acceptance": "Registered run ended; refusal counts per class recorded with manifest and the documented property stated; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e60)\"` passes; done when the registered analysis of E60 ran on the evidence build (R6-230) and its result, including a null or contrary one (or not_estimable with its reason), is recorded with a manifest (evidence source commit, preset, compiler full version, seeds, fixture-set hash; binary sha256 informational) and the raw p of an inferential primary - never conditional on support; not_run is a blocker",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -8432,10 +8592,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow",
       "speckit_prompts": "docs/lab/round6/prompts.md#r6-225",
       "paper_claims": [
-        "C07-R1",
-        "C08-R1",
-        "C13-R1",
-        "C02-R4"
+        "C07-R1"
       ],
       "theme": "T31",
       "experiments": [
@@ -8453,6 +8610,59 @@
       "cost": "offline"
     },
     {
+      "id": "R6-226",
+      "name": "E63 parser-only route on held-out phrasings",
+      "phase": "Round 6 recorded LLM plans",
+      "predecessors": [
+        "R6-002",
+        "R6-007",
+        "R6-011",
+        "R6-061",
+        "R6-220",
+        "R6-235",
+        "R6-230",
+        "R6-127"
+      ],
+      "slug": "r6-226-e63-parser-only-route-on-held-out-phrasings",
+      "spec_path": "specs/r6-226-e63-parser-only-route-on-held-out-phrasings",
+      "scope": "Run E63: the parser-only stand-in P-text (`studio lab arm`, R6-011, prompt text only, no hints) realises each of the 10 held-out prompts P031..P040 of docs/lab/engineering/protocol/prompts/holdout.json (committed, never used by an MG-286 cell) and the 12 R6-004 sealed briefs unsealed by R6-235, with three seeds of the 20261203 family; `studio adherence` (R6-007, KeyEvidence::NotesOnly) scores each realisation against its own stated attributes (scripts/r6/corpus/holdout_attributes.json and the sealed briefs' sidecars) and against the attributes of a fixed derangement of the prompts (the registered null)",
+      "acceptance": "Registered analysis ran on the evidence build after the holdout unseal; raw p, MDE and the per-attribute table recorded with manifest; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e63)\"` passes; done when the registered analysis of E63 ran on the evidence build (R6-230) and its result, including a null or contrary one (or not_estimable with its reason), is recorded with a manifest (evidence source commit, preset, compiler full version, seeds, fixture-set hash; binary sha256 informational) and the raw p of an inferential primary - never conditional on support; not_run is a blocker",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-226",
+      "paper_claims": [
+        "C01-R3",
+        "C01-R4"
+      ],
+      "theme": "T31",
+      "experiments": [
+        "E63"
+      ],
+      "evidence_expected": [
+        "docs/lab/round6/results/E-63/result.md",
+        "docs/lab/round6/results/E-63/manifest.json",
+        "docs/lab/round6/results/E-63/derangement.json"
+      ],
+      "files": [
+        "tests/r6/e63/",
+        "docs/lab/round6/results/E-63/"
+      ],
+      "kind": "experiment",
+      "cost": "offline"
+    },
+    {
       "id": "R6-227",
       "name": "E61 operator-authored plans vs direct note lists (optional)",
       "phase": "Round 6 recorded LLM plans",
@@ -8462,12 +8672,14 @@
         "R6-009",
         "R6-061",
         "R6-181",
-        "R6-220"
+        "R6-220",
+        "R6-230",
+        "R6-127"
       ],
       "slug": "r6-227-e61-operator-authored-plans-vs-direct-note-lists",
       "spec_path": "specs/r6-227-e61-operator-authored-plans-vs-direct-note-lists",
-      "scope": "Optional and non-blocking: a Claude desktop operator session following the R6-181 guide writes, for each of the 30 tuning prompts, one MGL plan and one direct note list (JSON notes rendered to SMF by a stdlib script and imported with the legacy MIDI import); both are scored with `studio adherence` (R6-007) against the R6-220 attribute sidecar. Labelled with the session's model id and date, never pooled with the recorded API arms; no API spend. The outcome may be not_run without blocking any feature, the pack or the round",
-      "acceptance": "Ran or recorded as not_run with its reason; never a predecessor of the evidence pack or the round integration; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e61)\"` passes; done when the registered analysis of E61 ran and its result, including a null or contrary one (or not_estimable with its reason), is recorded with a manifest (seeds, pinned binary sha256, compiler version) - never conditional on support; not_run is a blocker",
+      "scope": "Optional and non-blocking, and the only Round 6 entry that needs new model output: a Claude desktop operator session (started outside the autonomous pass) following the R6-181 guide writes, for each of the 30 tuning prompts, one MGL plan and one direct note list (JSON notes rendered to SMF by a stdlib script and imported with the legacy MIDI import); the operator session never sees the attribute sidecar or the scoring, and the scoring runs afterwards through the R6-002 runner in a different session with `studio adherence` (R6-007). Labelled with the session's model id and date, never pooled with the recorded API arms; no API spend. The outcome may be not_run without blocking any feature, the pack or the round (exempt from the P6 rule that not_run blocks)",
+      "acceptance": "Ran or recorded as not_run with its reason; never a predecessor of the evidence pack or the round integration; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e61)\"` passes; done when the registered analysis of E61 ran on the evidence build (R6-230) and its result, including a null or contrary one (or not_estimable with its reason), is recorded with a manifest (evidence source commit, preset, compiler full version, seeds, fixture-set hash; binary sha256 informational) and the raw p of an inferential primary - never conditional on support; not_run is a blocker",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -8499,6 +8711,463 @@
         "docs/lab/round6/results/E-61/"
       ],
       "kind": "experiment",
+      "cost": "offline"
+    },
+    {
+      "id": "R6-228",
+      "name": "E64 X6b metric null control and graded perturbations on varied material",
+      "phase": "Round 6 recorded LLM plans",
+      "predecessors": [
+        "R6-002",
+        "R6-004",
+        "R6-005",
+        "R6-061",
+        "R6-069",
+        "R6-230",
+        "R6-127"
+      ],
+      "slug": "r6-228-e64-x6b-metric-null-control-and-graded-perturbat",
+      "spec_path": "specs/r6-228-e64-x6b-metric-null-control-and-graded-perturbat",
+      "scope": "Run E64 (weight check), the X6 rerun with the controls the audit found missing: a null control (re-serialise only; no registry metric may move) and three graded perturbation strengths on the R6-004 songs, with the metrics expected to move listed before the run; scored with `studio analyze` (R6-069) and the R6-005 report",
+      "acceptance": "Registered run ended; null-control count and graded table recorded with manifest; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e64)\"` passes; done when the registered analysis of E64 ran on the evidence build (R6-230) and its result, including a null or contrary one (or not_estimable with its reason), is recorded with a manifest (evidence source commit, preset, compiler full version, seeds, fixture-set hash; binary sha256 informational) and the raw p of an inferential primary - never conditional on support; not_run is a blocker",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-228",
+      "paper_claims": [
+        "C13-R1",
+        "C13-R4"
+      ],
+      "theme": "T31",
+      "experiments": [
+        "E64"
+      ],
+      "evidence_expected": [
+        "docs/lab/round6/results/E-64/result.md",
+        "docs/lab/round6/results/E-64/perturbations.json"
+      ],
+      "files": [
+        "tests/r6/e64/",
+        "docs/lab/round6/results/E-64/"
+      ],
+      "kind": "experiment",
+      "cost": "offline"
+    },
+    {
+      "id": "R6-229",
+      "name": "E65 X2c adherence over the non-default genre presets",
+      "phase": "Round 6 recorded LLM plans",
+      "predecessors": [
+        "R6-002",
+        "R6-004",
+        "R6-007",
+        "R6-061",
+        "R6-230"
+      ],
+      "slug": "r6-229-e65-x2c-adherence-over-the-non-default-genre-pre",
+      "spec_path": "specs/r6-229-e65-x2c-adherence-over-the-non-default-genre-pre",
+      "scope": "Run E65 (weight check), the X2 rerun beyond the fallback preset: for each of the 23 non-default genre presets, the R6-004 briefs re-targeted to that preset are realised offline and scored with `studio adherence` (R6-007); the check fails on any silent fallback to another preset",
+      "acceptance": "Registered run ended; per-preset adherence and fallback counts recorded with manifest; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e65)\"` passes; done when the registered analysis of E65 ran on the evidence build (R6-230) and its result, including a null or contrary one (or not_estimable with its reason), is recorded with a manifest (evidence source commit, preset, compiler full version, seeds, fixture-set hash; binary sha256 informational) and the raw p of an inferential primary - never conditional on support; not_run is a blocker",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-229",
+      "paper_claims": [
+        "C02-R4",
+        "C01-R1"
+      ],
+      "theme": "T31",
+      "experiments": [
+        "E65"
+      ],
+      "evidence_expected": [
+        "docs/lab/round6/results/E-65/result.md",
+        "docs/lab/round6/results/E-65/per-preset.json"
+      ],
+      "files": [
+        "tests/r6/e65/",
+        "docs/lab/round6/results/E-65/"
+      ],
+      "kind": "experiment",
+      "cost": "offline"
+    },
+    {
+      "id": "R6-230",
+      "name": "Evidence build freeze",
+      "phase": "Round 6 bootstrap and experiment harness",
+      "predecessors": [
+        "R6-001",
+        "R6-002",
+        "R6-003",
+        "R6-005",
+        "R6-006",
+        "R6-007",
+        "R6-008",
+        "R6-009",
+        "R6-010",
+        "R6-011",
+        "R6-012",
+        "R6-013",
+        "R6-014",
+        "R6-015",
+        "R6-016",
+        "R6-017",
+        "R6-018",
+        "R6-019",
+        "R6-023",
+        "R6-025",
+        "R6-027",
+        "R6-029",
+        "R6-030",
+        "R6-032",
+        "R6-037",
+        "R6-043",
+        "R6-044",
+        "R6-045",
+        "R6-047",
+        "R6-049",
+        "R6-056",
+        "R6-057",
+        "R6-061",
+        "R6-062",
+        "R6-063",
+        "R6-064",
+        "R6-065",
+        "R6-066",
+        "R6-067",
+        "R6-068",
+        "R6-069",
+        "R6-070",
+        "R6-091",
+        "R6-092",
+        "R6-093",
+        "R6-094",
+        "R6-095",
+        "R6-096",
+        "R6-099",
+        "R6-100",
+        "R6-101",
+        "R6-102",
+        "R6-103",
+        "R6-113",
+        "R6-114",
+        "R6-115",
+        "R6-116",
+        "R6-117",
+        "R6-136",
+        "R6-137",
+        "R6-138",
+        "R6-139",
+        "R6-145",
+        "R6-147",
+        "R6-151",
+        "R6-158",
+        "R6-159",
+        "R6-161",
+        "R6-162",
+        "R6-166",
+        "R6-167",
+        "R6-168",
+        "R6-169",
+        "R6-170",
+        "R6-173",
+        "R6-177",
+        "R6-199",
+        "R6-200",
+        "R6-201",
+        "R6-209",
+        "R6-210",
+        "R6-216",
+        "R6-217",
+        "R6-218",
+        "R6-219",
+        "R6-224"
+      ],
+      "slug": "r6-230-evidence-build-freeze",
+      "spec_path": "specs/r6-230-evidence-build-freeze",
+      "scope": "The phase boundary between building and running: after every product and instrument feature that can change engine output or CLI behaviour has merged, record ONE evidence build in docs/lab/round6/evidence-build.json: source commit, CMake preset (windows-msvc-release and windows-msvc-core-release), compiler full version and flags (from R6-003's `midigenesis --version --json`), engine version string, fixture-set hash (R6-004 manifest), whether the prompt key-parser fix (branch fix/r5-prompt-key-parser, in progress on 2026-12-03) is contained, and the binary sha256 values (informational only: MSVC binaries embed paths and link timestamps). Every experiment feature runs its registered run only on this build: the R6-002 runner refuses another source commit, preset or compiler version as `not_run: wrong_build`. Mock and dry runs before the freeze are allowed and are not of record. Reuse and rebuild checks (R6-090) match on source commit, preset and compiler version, never on binary sha256. A product change after the freeze needs a new freeze and a rerun of every registered entry, recorded as a deviation",
+      "acceptance": "evidence-build.json lists every field; its source commit descends from the merge of every product feature listed as a predecessor; a planted manifest from another commit is refused by the runner as `not_run: wrong_build`; a rebuild of the recorded commit and preset with the same compiler version is accepted although its binary sha256 differs; `ctest --preset windows-msvc-release -R \"^(governance\\.r6_evidence_build_record|governance\\.r6_evidence_build_after_products)\"` passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-230",
+      "paper_claims": [
+        "C20-R1",
+        "C20-R4"
+      ],
+      "theme": "T1",
+      "experiments": [],
+      "evidence_expected": [
+        "docs/lab/round6/evidence-build.json",
+        ".autonomy/evidence/<MG>/evidence-build-check.json"
+      ],
+      "files": [
+        "docs/lab/round6/evidence-build.json",
+        "scripts/r6/evidence_build.py",
+        "tests/r6/evidence_build/"
+      ],
+      "kind": "research-only",
+      "cost": "offline"
+    },
+    {
+      "id": "R6-235",
+      "name": "Holdout unseal and verification after the evidence build freeze",
+      "phase": "Round 6 recorded LLM plans",
+      "predecessors": [
+        "R6-004",
+        "R6-230"
+      ],
+      "slug": "r6-235-holdout-unseal-and-verification-after-the-eviden",
+      "spec_path": "specs/r6-235-holdout-unseal-and-verification-after-the-eviden",
+      "scope": "Unseal the R6-004 M9 sealed holdout set (12 briefs with target sidecars and 12 MGL songs, authored by a separate session the lead started and kept by the lead outside the repository in a gitignored store, with only tests/fixtures/r6/holdout/sealed.sha256 committed before any registered run): after R6-230 has recorded the evidence build, copy the files into tests/fixtures/r6/holdout/, verify every file and the set against sealed.sha256 and record the unseal commit; a file whose hash differs is never repaired and makes the set unusable (`not_estimable: holdout_hash_mismatch` for the entries that use it). Users of the set: E63 (parser-only coverage on held-out phrasings), R6-148 and E43, whose primary runs on this set; no instrument or engine feature may depend on this feature",
+      "acceptance": "Every unsealed file matches sealed.sha256; the unseal commit descends from the R6-230 evidence build record; a planted hash mismatch is refused; no product or instrument feature lists this feature as a predecessor; `ctest --preset windows-msvc-release -R \"^(governance\\.r6_holdout_unsealed|governance\\.r6_holdout_after_freeze)\"` passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-235",
+      "paper_claims": [],
+      "theme": "T31",
+      "experiments": [],
+      "evidence_expected": [
+        "tests/fixtures/r6/holdout/sealed.sha256",
+        ".autonomy/evidence/<MG>/holdout-unseal.json"
+      ],
+      "files": [
+        "tests/fixtures/r6/holdout/",
+        "scripts/r6/corpus/unseal_holdout.py",
+        "tests/r6/holdout/"
+      ],
+      "kind": "research-only",
+      "cost": "offline"
+    },
+    {
+      "id": "R6-236",
+      "name": "E66 X5 roundtrip rerun after the lossless decompile fix",
+      "phase": "Round 6 recorded LLM plans",
+      "predecessors": [
+        "R6-002",
+        "R6-004",
+        "R6-009",
+        "R6-061",
+        "R6-220",
+        "R6-224",
+        "R6-230"
+      ],
+      "slug": "r6-236-e66-x5-roundtrip-rerun-after-the-lossless-decomp",
+      "spec_path": "specs/r6-236-e66-x5-roundtrip-rerun-after-the-lossless-decomp",
+      "scope": "Run E66 (weight check): compile, decompile, compile and MIDI export with re-import (note events, tempo and metre maps) on the R6-004 songs and the accepted recorded plans, on the evidence build that includes R6-224",
+      "acceptance": "Registered run ended; loss and map-difference counts recorded with manifest; `ctest --preset windows-msvc-release -R \"^(research\\.r6_e66)\"` passes; done when the registered analysis of E66 ran on the evidence build (R6-230) and its result, including a null or contrary one (or not_estimable with its reason), is recorded with a manifest (evidence source commit, preset, compiler full version, seeds, fixture-set hash; binary sha256 informational) and the raw p of an inferential primary - never conditional on support; not_run is a blocker",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-236",
+      "paper_claims": [
+        "C08-R1",
+        "C08-R2"
+      ],
+      "theme": "T31",
+      "experiments": [
+        "E66"
+      ],
+      "evidence_expected": [
+        "docs/lab/round6/results/E-66/result.md",
+        "docs/lab/round6/results/E-66/roundtrip.json"
+      ],
+      "files": [
+        "tests/r6/e66/",
+        "docs/lab/round6/results/E-66/"
+      ],
+      "kind": "experiment",
+      "cost": "offline"
+    },
+    {
+      "id": "R6-242",
+      "name": "Paper v2 claim table with Holm computed once per family",
+      "phase": "Round 6 paper provenance",
+      "predecessors": [
+        "R6-002",
+        "R6-058",
+        "R6-079"
+      ],
+      "slug": "r6-242-paper-v2-claim-table-with-holm-computed-once-per",
+      "spec_path": "specs/r6-242-paper-v2-claim-table-with-holm-computed-once-per",
+      "scope": "Part (b) of the Paper v2 evidence pack. `family_holm.py` reads every committed result file and, for each claim reason that is the family of at least one entry, applies Holm once over the final raw p values of all primaries of that family (an entry that did not run is listed as not_run and is not given p = 1 or any value; the family is adjusted over the primaries that ran and the missing members are named), writing family-table.json; individual result files are never rewritten. `claim_table.py` then writes claim-table.md and .json: for every reason C01-R1..C20-R4 of docs/lab/round6/inventory.md, the before status (the inventory row as frozen at the round start), the entries that target it with weight, family, moves, raw p, Holm-adjusted p, support_rule and outcome, and the after status by the rules R6-002 froze in docs/lab/round6/claim-table-rules.md before any registered run (newly backed only through a contrast entry whose family is the reason and whose support_rule holds on the adjusted p, with no contrary contrast; any contrary gives `measured: contrary`; census, check, by_construction and reanalysis entries are listed as checks or descriptions and never change a status; a shipped instrument never does). The round-level count of newly backed reasons is printed against the frozen threshold. Nothing is proposed into or applied to the paper",
+      "acceptance": "On synthetic results: Holm over a three-member family equals the reference implementation; a not-run member is named and given no p; a contrast support with its rule holding yields `newly backed`, a contrary in the same family yields `measured: contrary`, a reanalysis or check support yields no status change, a build feature with passing tests and no entry yields `untested`; the rules file hash equals the one R6-002 froze; every inventory reason appears once; tests named here pass; `ctest --preset windows-msvc-release -R \"^(governance\\.r6_family_holm_once|governance\\.r6_claim_table_rules|governance\\.r6_claim_table_no_instrument_backing|governance\\.r6_claim_table_weights)\"` passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-242",
+      "paper_claims": [
+        "C20-R3",
+        "C13-R4"
+      ],
+      "theme": "T17",
+      "experiments": [],
+      "evidence_expected": [
+        "docs/lab/round6/evidence-release/family-table.json",
+        "docs/lab/round6/evidence-release/claim-table.md"
+      ],
+      "files": [
+        "scripts/r6/paper/claim_table.py",
+        "scripts/r6/paper/family_holm.py",
+        "tests/r6/paper/claims/"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "id": "R6-243",
+      "name": "reproduce.py: rebuild every reported number on the evidence build",
+      "phase": "Round 6 autonomous evidence pipeline",
+      "predecessors": [
+        "R6-079",
+        "R6-230",
+        "R6-242"
+      ],
+      "slug": "r6-243-reproduce-py-rebuild-every-reported-number-on-th",
+      "spec_path": "specs/r6-243-reproduce-py-rebuild-every-reported-number-on-th",
+      "scope": "Part (c) of the Paper v2 evidence pack: `python -I scripts/r6/reproduce.py --build-dir <dir>` first checks that the given build was made from the R6-230 source commit and preset with the same compiler version (the build is an explicit step: the person configures and builds that commit with the recorded preset; binaries are never committed), then re-runs every registered entry through the R6-002 runner on recorded data and frozen fixtures, re-renders tables/ and claim-table.md and compares every number. Tolerance classes are declared in the script: exact (every reported number, hash and count), excluded-volatile (host name, absolute paths, process ids, binary sha256) and timing (start_utc, end_utc, wall_ms, duration_s, per-stage durations and the E46 timing values; compared descriptively, never failing). Any difference outside the timing and volatile classes gives outcome `differs` with the first differing number and exit code 5 (the R6-061 validation class), so CI fails; `reproduced` exits 0; a build that does not match the evidence build exits 5 with outcome `wrong_build`; tool failures use the other R6-061 classes (2 usage, 3 io). It never contacts a provider and never reads out/ caches",
+      "acceptance": "On a clean checkout with a build of the evidence commit, every number of tables/ and claim-table.md is rebuilt and the script exits 0; a planted one-digit change in a committed result exits 5 with outcome `differs` naming that number; a planted change in a timing field only exits 0 and lists it; a build of another commit exits 5 with `wrong_build`; tests named here pass; `ctest --preset windows-msvc-release -R \"^(governance\\.r6_reproduce_rebuilds|governance\\.r6_reproduce_planted_difference|governance\\.r6_reproduce_timing_tolerated|governance\\.r6_reproduce_wrong_build)\"` passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-243",
+      "paper_claims": [
+        "C20-R1",
+        "C20-R4"
+      ],
+      "theme": "T16",
+      "experiments": [],
+      "evidence_expected": [
+        ".autonomy/evidence/<MG>/reproduce-report.json"
+      ],
+      "files": [
+        "scripts/r6/reproduce.py",
+        "tests/r6/reproduce/"
+      ],
+      "kind": "build",
+      "cost": "offline"
+    },
+    {
+      "id": "R6-244",
+      "name": "Studio CLI shipped as a product feature: pack documentation",
+      "phase": "Round 6 autonomous evidence pipeline",
+      "predecessors": [
+        "R6-002",
+        "R6-061",
+        "R6-072"
+      ],
+      "slug": "r6-244-studio-cli-shipped-as-a-product-feature-pack-doc",
+      "spec_path": "specs/r6-244-studio-cli-shipped-as-a-product-feature-pack-doc",
+      "scope": "Part (d) of the Paper v2 evidence pack: a generated command reference of the `midigenesis_ws studio` family (read from the R6-061 command table through `studio --help --json`) written to docs/lab/round6/evidence-release/cli.md, linked to the studio CLI guide (R6-072), with a check that every studio command any registered entry or feature calls is documented and every documented command exists",
+      "acceptance": "The reference lists every command of the studio command table with its JSON envelope and exit classes; a planted undocumented command used by an entry fails the check; regenerating gives identical bytes; tests named here pass; `ctest --preset windows-msvc-release -R \"^(governance\\.r6_cli_reference_complete|governance\\.r6_cli_reference_deterministic)\"` passes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow",
+      "speckit_prompts": "docs/lab/round6/prompts.md#r6-244",
+      "paper_claims": [
+        "C20-R4",
+        "C20-R2"
+      ],
+      "theme": "T16",
+      "experiments": [],
+      "evidence_expected": [
+        "docs/lab/round6/evidence-release/cli.md"
+      ],
+      "files": [
+        "docs/lab/round6/evidence-release/cli.md",
+        "scripts/r6/paper/cli_reference.py",
+        "tests/r6/cli_docs/"
+      ],
+      "kind": "build",
       "cost": "offline"
     }
   ]

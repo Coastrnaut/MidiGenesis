@@ -32,7 +32,7 @@ Existing code this block extends (all verified in C:/GIT/MidiGenesis on 2026-12-
 include/midigenesis/ai/budget.h (user prices, pessimistic input bound ceil(chars/2)+16 per turn, attempt records, no
 shipped prices), include/midigenesis/ai/audit.h (AuditRecord has no latency field; manuscript Section 3.4 and
 paper-code-mismatches item 18 say latency is not recorded), src/workspace/cost_token_view.cpp (GUI-only cost view),
-scripts/performance_gate.py with docs/round3/performance/gate-manifest.json and tests/perf/ (MG-551 studio GUI gate:
+scripts/performance_gate.py with docs/lab/engineering/rounds/round3/performance/gate-manifest.json and tests/perf/ (MG-551 studio GUI gate:
 paint/edit/save/open journeys, not engines or the song pipeline), .autonomy/evidence/real-runs-20261201/spend.jsonl
 (1,471 dispatch and 1,470 result lines, with input_upper_estimate, max_tokens, worst_usd, reported tokens, wall_ms and
 charged_usd), .autonomy/evidence/MG-642/real-song/ (wire-claude.jsonl, stages S4 guard facts, S5a critique and S5b
@@ -76,20 +76,24 @@ NOCLAIM = ("Construct stated narrowly: support of critique statements by measure
 BENCH_GRID = "bars {8,16,32,64,128,256,512} x tracks {1,2,4,8,16}"
 
 th("T26", "C20-R4 (and manuscript limitation 13: no systems measurements)",
-   "The offline pipeline's wall time and memory scale near-linearly in notes on one pinned build and host, measured "
-   "by a repeatable census from the shipped CLI (E46).",
-   "E46: lower bound of the full-pipeline log-log slope interval above 1.2.",
-   "Per-stage scaling sweeps; same-host repeat of the whole census as noise floor; 39 default metrics vs `--all` as "
-   "ablation.",
+   "The offline pipeline's wall time and memory can be described against note count on the R6-230 evidence build and "
+   "one stated host, from single-process timings taken through the shipped CLI (E46, descriptive).",
+   "None as a claim test: E46 is descriptive (weight census, no family, moves no reason); a stage that is missing "
+   "from the timing report voids the run.",
+   "Per-stage scaling sweeps; same-host repeat of the whole census as a noise description; 39 default metrics vs "
+   "`--all` as ablation.",
    OFF, "The paper reports no systems measurements beyond command wall time.",
-   "E46 carries weight census: the paper replaces 'no systems measurements' with the measured scaling for the stated "
-   "host and build. Contrary: a stage is superlinear; reported and a bug is filed.")
+   "E46 carries weight census (descriptive): the paper may replace 'no systems measurements' with the described "
+   "timings for the stated host and build, labelled as single-process timings taken without load control (parallel "
+   "agents may share the machine); it never moves a claim reason. A stage that looks superlinear is named with its "
+   "range.")
 th("T27", "C04-R3, C05-R1, C06-R1, C06-R4",
    "Critique statements can be mapped to measured metric facts and locators; the independent critic mentions planted "
    "faults and stops after the fix (E47); the checker recovers the labels of statements from a separate frozen "
    "generator, stored and mock LLM critiques carry a described unsupported-statement rate with its n, and findings are "
    "stable when local facts are unchanged (E48).",
-   "E47: recall below 0.5 for a covered fault class or post-fix persistence upper bound above 0.2; E48: checker "
+   "E47: the song-level localisation advantage over the random-locator baseline does not support (Holm-adjusted p >= "
+   "0.05 in family C04-R3, or shift <= 0); E48: checker "
    "validation fails on the independently generated R6-211 set (recall of unsupported or contradicted statements below "
    "0.9 or false-flag rate above 0.02).",
    "Random-locator baseline; flag-threshold ablation (0.10/0.15/0.25); guard-fact detector arm; faithful vs planted-"
@@ -97,8 +101,9 @@ th("T27", "C04-R3, C05-R1, C06-R1, C06-R4",
    "critiques read through the R6-220 corpus loader, described with their n.",
    OFF, "The paper says LLM critic roles add nothing claimed beyond deterministic analyzers, yet no check verifies that "
    "critique text matches measurements, and the deterministic critic misled on 2 of 4 songs in the MCP trial.",
-   "Support (E47, weight contrast, family C06): C04/C06 cite measured fault recall with intervals; E48 (weight census) "
-   "describes the unsupported-statement rate with its n and never backs a reason on its own. Null: rates reported "
+   "Support (E47, weight contrast, family C04-R3, one song-level primary): C04-R3 cites the critic's localisation "
+   "advantage over a random locator with its interval; E48 (weight check) validates the checker against a frozen "
+   "threshold and describes the unsupported-statement rate with its n; it moves no claim reason. Null: rates reported "
    "with wide intervals and the claim says support is unmeasured beyond literal facts. Contrary: the critic misses "
    "planted faults or LLM critiques are mostly unsupported; C04-R3/C06-R4 are narrowed and the guard is made default.")
 
@@ -112,19 +117,21 @@ F(151, "Headless performance benchmark suite for engines, analysis and the song 
   "times each registered engine, `mgl compile`, `analyze --all`, the independent critic, SMF and MusicXML export and "
   "the offline full-song pipeline (brief, offline parser plan, compile, analyze, export) on deterministic synthetic "
   "songs over " + BENCH_GRID + "; per cell 2 warm-up and 10 measured iterations in each of 3 process invocations; "
-  "reports median, p95, bootstrap CI of the median, note count, peak working set and host metadata (CPU, cores, RAM, "
-  "OS, compiler full version, build type, load average) without personal paths",
+  "reports median, p95, bootstrap CI of the median, note count, peak working set and host metadata (CPU, logical "
+  "processor count, RAM, OS, compiler full version, build type, source commit and preset of the build) without "
+  "personal paths; Windows has no load average, and the tool records no load figure and never refuses to run on load",
   ["cli.r6_bench_smoke", "governance.r6_bench_report_schema"],
   "Smoke run on the small grid corner produces a schema-valid report with every stage, host metadata and "
-  "invocation-level medians; a Debug build or a loaded host is labelled, never compared silently; no personal path in "
+  "invocation-level medians; a Debug build is labelled, never compared silently; no personal path in "
   "the report",
   ["tests/r6/bench/smoke-report.json", "docs/lab/round6/bench/schema.md"],
   "Behaviour: engine, analysis and pipeline cost is measurable from the shipped CLI with repeated, invocation-aware "
   "timings (answers manuscript limitation 13, no systems measurements). " + B_BENCH,
   "A stage is missing from the report, a single-iteration timing is reported as a result, or host metadata is absent.",
   "Synthetic songs generated by seed (20261203 family) at each grid cell, plus the 24 " + FIX + " for realism checks.",
-  [("Why invocation-level repeats?", "Kalibera & Jones: variance arises between process runs, so 3 invocations x 10 "
-    "iterations with 2 warm-ups; counts are configurable but recorded."),
+  [("Why invocation-level repeats?", "Kalibera & Jones: variance arises between process runs, so the tool supports 3 "
+    "invocations x 10 iterations with 2 warm-ups as its default; counts are configurable and recorded (E46 uses one "
+    "process invocation per cell and says so)."),
    ("Memory measurement?", "Peak working set via the Windows process API in the studio handler only; mg_core stays "
     "free of OS and Qt calls."),
    ("GUI timings?", "Out of scope; the MG-551 studio gate (scripts/performance_gate.py) keeps GUI journeys."),
@@ -134,24 +141,35 @@ F(151, "Headless performance benchmark suite for engines, analysis and the song 
   "directly and serialises JSON; peak working set read through the Windows process API in that handler only; Python "
   "under scripts/r6/bench/ (`python -I`) validates reports and aggregates; mg_core (Qt-free) is unchanged.")
 
-F(157, "E46 performance scaling census", "Y", [R + "002", R + "003", R + "151", R + "061"], "T26", "experiment", "offline",
+F(157, "E46 performance scaling census", "Y", [R + "002", R + "003", R + "151", R + "061"], "T26",
+  "experiment", "offline",
   ["C20-R4"], ["E46"], ["tests/r6/e46/", "docs/lab/round6/results/E-46/"],
-  "Run E46: full-pipeline and per-stage scaling over " + BENCH_GRID + " on one pinned Release build and one stated "
-  "host; optional second-host arm (not part of pass; needs owner hardware)",
+  "Run E46: descriptive single-process timings of the full pipeline and each stage over " + BENCH_GRID + " on the "
+  "R6-230 evidence build and one stated host, with no load check (parallel agents may share the machine; the result "
+  "says so); weight census, no family, moves no claim reason; optional second-host arm (not part of pass; needs owner "
+  "hardware)",
   ["research.r6_e46"], "Registered analysis ran; result recorded with manifest",
   ["docs/lab/round6/results/E-46/result.md"], "See E46. " + B_BENCH, "See E46 null rule.",
   "Synthetic seeded songs per grid cell; the 24 R6-004 songs as realism points.",
   [("Host?", "The engineering machine, metadata recorded; results are per host."),
-   ("Load control?", "Runs refused when load is above 0.5 at start; logged as deviation if load rises mid-run."),
-   ("Build?", "Release only, pinned by sha256 with compiler full version and flags (R6-003); Debug is never timed.")],
+   ("Load control?", "None (lead decision F3): Windows has no load average and the parallel-slot regime never gives "
+    "an idle machine, so E46 is descriptive single-process timing; the logical processor count is recorded, no run "
+    "is refused or repeated because of load, and the result labels every timing as taken without load control."),
+   ("Build?", "The R6-230 evidence build (source commit, preset, compiler full version and flags; the runner refuses "
+    "another source commit as `not_run: wrong_build`); the binary sha256 is recorded as information only; Debug is "
+    "never timed."),
+   ("Registered run inside ctest?", "No: research.r6_e46 runs only the runner self-check and the dry run; the "
+    "registered run is started with `python -I scripts/r6/run_experiment.py E46` outside ctest, so the parallel test "
+    "jobs never share the timed process window.")],
   "Architecture: the R6-002 runner reads the frozen entry E46 (hash-checked) and drives only `midigenesis_ws "
-  "studio` commands from the R6-061 table, with JSON in and out (`studio bench run`) over the frozen grid, with "
-  "the host load check before each cell; the experiment adds only `python -I` scripts and frozen inputs under "
+  "studio` commands from the R6-061 table, with JSON in and out (`studio bench run`, one process invocation per "
+  "cell) over the frozen grid, without any load check; the experiment adds only `python -I` scripts and frozen inputs under "
   "tests/r6/e46/ and writes results to docs/lab/round6/results/E-46/ with manifest, attempts and deviations. Qt-free "
   "boundary: no product source, CMake or link change; the scripts insert scripts/r6/ into sys.path explicitly and "
   "import the one stats package, and every product action goes through the shipped Release binaries named in the "
-  "manifest. Tests: research.r6_e46 first runs the runner self-check and a dry run on a two-unit subset with the "
-  "mock provider (manifest complete, outcome field present), then the full registered run.")
+  "manifest. Tests: research.r6_e46 runs the runner self-check and a dry run on a two-unit subset with the "
+  "mock provider (manifest complete, outcome field present); the full registered run is started by the runner "
+  "outside ctest (timings taken inside a parallel ctest run would mix with other test processes).")
 
 # ---------------------------------------------------------------- Z critique faithfulness
 F(211, "Frozen critique statement generator for checker validation", "Z", [R + "004", R + "069"], "T27",
@@ -403,28 +421,34 @@ F(164, "E48 unsupported-statement rate and explanation consistency", "Z",
 
 # ---------------------------------------------------------------- experiments
 X(46, "Performance scaling census of engines, analysis and the song pipeline",
-  "How do wall time and peak memory of the offline engines, analysis, critic, export and full song pipeline scale with "
-  "bars and tracks on one pinned build and host (manuscript limitation 13)?",
+  "How do wall time and peak memory of the offline engines, analysis, critic, export and full song pipeline grow with "
+  "bars and tracks on the R6-230 evidence build and one stated host (manuscript limitation 13)? Descriptive.",
   ["C20-R4"], [R + "157"],
-  "Census over " + BENCH_GRID + " per stage and for the full pipeline; 2 warm-ups, 10 iterations x 3 process "
-  "invocations per cell (Kalibera & Jones 2013); baseline: same-host repeat of the whole census (noise floor); "
-  "ablation: analysis restricted to the 39 default metrics vs `--all`.",
-  "35 grid cells x 7 stages x 30 timed iterations; 24 R6-004 songs as realism points. Precision: bootstrap CI "
-  "half-width of each slope reported; cells whose invocation medians differ by more than 20% are flagged.",
-  "Log-log slope of full-pipeline median wall time against note count, with bootstrap 95% CI.",
+  "Descriptive census over " + BENCH_GRID + " per stage and for the full pipeline (lead decision F3): single-process "
+  "timing, one `studio bench run` process invocation per cell with 2 warm-ups and 30 measured iterations; no load "
+  "check and no load-based refusal (Windows has no load average, and parallel agents and gates may share the "
+  "machine), so every timing is labelled as taken without load control and the logical processor count is recorded; "
+  "baseline: a same-host repeat of the whole census (described as a noise figure, not tested); ablation: analysis "
+  "restricted to the 39 default metrics vs `--all`. Run on the R6-230 evidence build only (the runner refuses another "
+  "source commit as `not_run: wrong_build`); the registered run is started outside ctest.",
+  "35 grid cells x 7 stages x 30 timed iterations in one process per cell; 24 R6-004 songs as realism points. "
+  "Descriptive: no population of hosts or loads is sampled, so no interval is read as a population estimate.",
+  "Log-log slope of full-pipeline median wall time against note count (least squares over the 35 cell medians), "
+  "described with its range over the repeat census.",
   "Per-stage slopes; peak working set slope; time and memory at 160 bars x 8 tracks; stage share of total time; "
-  "repeat-census agreement (ratio of medians CI).",
-  "Least-squares slope on log medians per cell; percentile bootstrap (10,000, seed 20261203) resampling iterations within cells and "
-  "invocations; slopes reported with intervals and compared descriptively with 1.2, no hypothesis test (Georges et al. "
-  "2007 for CI reporting). Timings are repeated measurements on one host, so intervals describe measurement noise, "
-  "not a population of hosts.",
-  "Stop after the full census; a host load above 0.5 aborts and is logged.", "offline",
-  "Lower bound of the full-pipeline slope CI above 1.2 (superlinear), or any stage whose slope CI lies above 1.2.",
-  "The paper replaces 'no systems measurements' with the measured scaling for the stated host and build; C20 cites "
-  "the census as re-executable from its manifest.",
-  "Slopes are reported with intervals straddling 1.2; the paper says scaling was not distinguished from linear.",
-  "A stage is superlinear: named in the paper with its range and a bug is filed.",
-  weight="census")
+  "repeat-census ratio of medians per cell.",
+  "Least-squares slopes on log medians per cell, reported descriptively next to the repeat census; no hypothesis "
+  "test, no interval presented as inference and no comparison with a threshold (Georges et al. 2007 for reporting "
+  "repeated timings). Timings are single-process measurements on one host without load control.",
+  "Stop after the full census; no early stop and no abort on load.", "offline",
+  "None as a claim test (descriptive); the run is void if a stage is missing from the timing report or the build is "
+  "not the R6-230 evidence build.",
+  "The paper may replace 'no systems measurements' with the described single-process timings for the stated host and "
+  "build, labelled as taken without load control; this never moves a claim reason (descriptive census, no family).",
+  "Not applicable (descriptive).",
+  "A stage whose slope looks superlinear is named in the paper with its range and a bug is filed; no claim is moved.",
+  weight="census", methods=[], fallback="descriptive", moves=[],
+  support_rule="descriptive: slopes and timings reported for the stated host and build; void if a stage is missing; never moves a claim")
 
 X(47, "Critique counterfactual fault recall",
   "Does the independent critic mention a planted musical fault at its location and stop mentioning it after the fix?",
@@ -433,26 +457,39 @@ X(47, "Critique counterfactual fault recall",
   "threshold 0.15 (primary), thresholds 0.10/0.25 (ablation), guard-fact detector (brief bands), mock commentary "
   "carrying the findings (plumbing check). Baseline: random-locator critic (findings shuffled over bars, 1,000 "
   "permutations). No recorded-response stratum: stored critiques have no counterfactual pairs.",
-  "24 R6-004 songs x 6 fault classes x 2 sizes = 288 pairs; Wilson half-width about 0.14 per class at rate 0.5 "
-  "(n=48), about 0.06 overall.",
-  "Fault recall: share of faulted songs whose critique mentions the expected metric family at the planted locator, "
-  "per fault class at threshold 0.15.",
-  "Post-fix persistence rate; recall by fault size; recall vs random-locator baseline; guard-fact arm recall; "
+  "24 R6-004 songs x 6 fault classes x 2 sizes = 288 pairs; unit of analysis = song (24; each song contributes its "
+  "12 pairs). With 24 paired songs an exact one-sided Wilcoxon signed-rank test has about 0.8 power near a "
+  "standardised paired effect of 0.55 at alpha 0.05; the MDE at n = 24 is stated before the run. Per-class Wilson "
+  "half-width about 0.14 at rate 0.5 (n = 48), descriptive.",
+  "One primary: per song, fault recall at threshold 0.15 over its 12 planted pairs (share whose critique mentions the "
+  "expected metric family at the planted locator) minus the same song's expected recall under the random-locator "
+  "baseline; one one-sided exact Wilcoxon signed-rank test over the 24 song differences (one p-value).",
+  "Per-class fault recall with Wilson intervals; post-fix persistence rate; recall by fault size; recall vs random-locator baseline; guard-fact arm recall; "
   "threshold ablation; mock commentary carry-through rate. Registered secondary moved here from the cut red-team "
   "battery (one analysis, no second verdict ledger): RT-C05-1, the share of planted faults for which the "
   "deterministic diagnosis tool (MCP evaluate_diagnose) points away from the planted locator (counterargument upheld "
   "if above 0.25; the MCP trial misled on 2 of 4 songs).",
-  "Wilson 95% intervals per class (songs are sampled units); exact binomial test of recall > baseline per class; "
-  "the 6 class contrasts are confirmatory primaries of claim family C06 and are Holm-adjusted across that whole family "
-  "(with every other entry's C06 primary, R6-123 registry); persistence with Wilson intervals.",
+  "Primary: one-sided exact Wilcoxon signed-rank test on the 24 per-song differences (recall minus random-locator "
+  "expectation), Hodges-Lehmann shift with song-resampling percentile bootstrap 95% CI (10,000, seed 20261203); the "
+  "entry records its raw p only and joins family C04-R3, whose Holm adjustment is computed once in R6-090 over the "
+  "family's final primaries. Pre-named fallback if the runner refuses the Wilcoxon test: exact sign test on the same "
+  "24 differences. Secondaries (per-class recall vs baseline, persistence, threshold ablation, guard-fact arm, "
+  "RT-C05-1) form the entry's exploratory Benjamini-Hochberg family with Wilson intervals; they never move a claim.",
   "Fixed set; no interim looks.", "offline",
-  "Recall below 0.5 for a fault class whose metric is in the default critic set, or post-fix persistence upper Wilson "
-  "bound above 0.2.",
-  "C04/C06 may cite measured critic recall and persistence per fault class with intervals.",
-  "Rates reported with wide intervals; the paper says the critic's sensitivity is unmeasured beyond these classes.",
-  "The critic misses planted faults or keeps flagging fixed ones: C04-R3/C06-R4 are narrowed and the typicality "
-  "design is named as the cause where the guard-fact arm succeeds.",
-  weight="contrast", family="C06")
+  "The primary does not support (Holm-adjusted p >= 0.05 in family C04-R3, or Hodges-Lehmann shift <= 0): the critic "
+  "does not locate planted faults better than a random locator.",
+  "C04-R3 may cite that the deterministic critic locates planted faults above the random-locator rate (song-level "
+  "shift with interval); per-class recall and persistence are described with intervals as secondaries.",
+  "No location advantage distinguished at the stated MDE: the paper says the critic's localisation of planted faults "
+  "is not distinguished from a random locator at that MDE, beyond the per-class rates described.",
+  "The critic locates planted faults less often than the random locator (shift below 0 with the CI below 0), or keeps "
+  "flagging fixed ones: C04-R3 is narrowed and the typicality design is named as the cause where the guard-fact arm "
+  "succeeds.",
+  weight="contrast", family="C04-R3",
+  methods=["wilcoxon_signed_rank_exact", "hodges_lehmann", "percentile_bootstrap_ci", "wilson_ci", "exact_binomial",
+           "bh_fdr"],
+  fallback="sign_test", moves=["C04-R3"],
+  support_rule="holm_p < 0.05 (family C04-R3, computed in R6-090) and hodges_lehmann_shift > 0 over the 24 song differences")
 
 X(48, "Critique checker validity, stored-critique support and explanation consistency",
   "Does the critique checker recover the construction labels of statements written by a separate frozen generator, "
@@ -477,14 +514,16 @@ X(48, "Critique checker validity, stored-critique support and explanation consis
   "Counts and proportions for the validation rates on the frozen constructed set (a census, not a sample: no "
   "interval); stage 2 is described only if stage 1 passes (recall >= 0.9 and false-flag rate <= 0.02); stored-critique "
   "and mock rates as counts and proportions with their n, not tested against each other or against a threshold; the "
-  "flip-without-local-change rate as a count over songs. Limits stated: template statements are cleaner than free "
+  "flip-without-local-change rate as a count over songs; no p-value and no claim family. Limits stated: template statements are cleaner than free "
   "prose, and the stored set is too small for an inferential rate.",
   "Fixed sets; the stored-critique count is frozen at registration.", "offline",
   "Checker validation fails: recall below 0.9 or false-flag rate above 0.02 on the R6-211 set.",
   "C04/C05/C06 may cite a checker validated on independently generated statements, its real-text splitting recall, "
-  "the described share of stored critique statements backed by facts (with n) and the stability of findings.",
+  "the described share of stored critique statements backed by facts (with n) and the stability of findings; weight "
+  "check (pass/fail against the frozen validation thresholds): it validates an instrument and moves no claim reason.",
   "The paper reports the checker's validation and says the support of stored LLM critique text is described on a "
   "small n, not established.",
   "The checker fails validation, or stored critiques are mostly unsupported or findings flip without fact changes: "
   "C04-R3/C06-R4 narrowed; the commentary guard is proposed as default.",
-  weight="census")
+  weight="check", methods=[], fallback="descriptive", moves=[],
+  support_rule="check passes when checker recall >= 0.9 and false-flag rate <= 0.02 on the frozen R6-211 set (instrument validation; never moves a claim)")

@@ -24,7 +24,16 @@ preamble is rendered exactly once between its markers, its printed sha256 matche
 sha256 and repeats no preamble rule line; the preamble's Qt-free module list equals MG_CORE_MODULES in
 src/CMakeLists.txt; each section has the brief, the eight fenced skill prompts in order and the checklist review as step
 4.1; the implement prompt's count check equals the number of named tests; experiment sections cite their entry by id and
-the entry's sha256. Exit 1 on any error.
+the entry's sha256. Review 3 (2026-12-03): weights are contrast | census | check | by_construction | reanalysis; the
+statistics fields are machine-readable in the tables (methods, fallback, family = a claim reason Cxx-Rn, moves, support
+predicate): an inferential entry (weight contrast with a registered test) needs all five; the family is one of its moves;
+an entry without an inferential p has no family; a contrast entry without a family and every census, check,
+by_construction or reanalysis entry has empty moves; moves are among the entry's own reasons; methods and the fallback
+are ids of VALIDATED_METHODS in r6_experiments.py (fallback may be `descriptive`). Two phases (F1): the evidence build
+freeze R6-230 depends on every non-optional product feature (kind build touching src/, include/, a CMakeLists file or
+the presets) and every experiment feature depends on R6-230; R6-002 (which freezes the claim-table rules) is an
+ancestor of every experiment feature; E26's feature R6-087, when present, depends on every other non-optional
+experiment feature. Exit 1 on any error.
 """
 import hashlib
 import json
@@ -40,12 +49,13 @@ PENDING_KEYS = {"id", "name", "phase", "predecessors", "slug", "spec_path", "sco
 EXTRA = {"speckit_prompts", "paper_claims", "theme", "experiments", "evidence_expected", "files", "kind", "cost"}
 SKILLS = ["specify", "clarify", "plan", "checklist", "tasks", "analyze", "implement", "converge"]
 BRIEF = ["Brief", "Rules", "Predecessors", "Tests"]
-WEIGHTS = ("contrast", "census", "by_construction")
+WEIGHTS = ("contrast", "census", "check", "by_construction", "reanalysis")
+NON_MOVING = ("census", "check", "by_construction", "reanalysis")
 PRE_START, PRE_END = "<!-- preamble start -->", "<!-- preamble end -->"
-EXP_FIELDS = ["Research question", "Claims and reasons", "Evidence weight", "Claim family (Holm)", "Features",
-              "Design (arms, baselines, ablations)",
+EXP_FIELDS = ["Research question", "Claims and reasons", "Evidence weight", "Claim family (Holm)",
+              "Claim reasons it may move", "Features", "Design (arms, baselines, ablations)",
               "Units, sample size and power or precision", "Primary metric", "Secondary metrics", "Analysis plan",
-              "Stopping rule", "Exclusion rules", "Seeds and pinning", "Cost class", "Falsifier",
+              "Methods (R6-127 ids)", "Fallback method", "Support predicate", "Stopping rule", "Exclusion rules", "Seeds and pinning", "Cost class", "Falsifier",
               "Back to the paper if supported", "Back to the paper if null", "Back to the paper if contrary"]
 SPLIT = re.compile(r"(?<!\\)\|")
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -53,6 +63,10 @@ RID = re.compile(r"R6-\d{3}")
 STUDIO_CLI = "R6-061"
 CALIBRATION = "R6-127"  # statistics library validation (D4)
 RECORDED_ROOTS = ("R6-220",)  # recorded-plan corpus loader (D3/D4)
+FREEZE = "R6-230"  # evidence build freeze (review 3 F1)
+RUNNER = "R6-002"  # preregistered runner; freezes the claim-table rules before any registered run (review 3 F4)
+E26_FEATURE = "R6-087"  # E26 end-to-end rerun (review 3 finding 6)
+REASON = re.compile(r"C\d\d-R\d")
 CONFIRM = re.compile(r"Wilcoxon|McNemar|permutation test|TOST|one-sided|exact test|binomial test|Cochran|OLS|joint test",
                      re.I)
 BANNED = ("owner-run", "owner approval", "owner gate")
@@ -153,6 +167,77 @@ def core_modules():
     return m.group(1).split() if m else []
 
 
+def is_product(kind, files):
+    """A product feature can change engine output or CLI behaviour: kind build with files under src/ or include/, a
+    CMakeLists file or the CMake presets (shared with build_proposal.finalize_freeze)."""
+    return kind == "build" and any(p.startswith(("src/", "include/")) or "CMakeLists" in p or "CMakePresets" in p
+                                   for p in files)
+
+
+def load_experiments():
+    if HERE not in sys.path:
+        sys.path.insert(0, HERE)
+    import build_proposal  # noqa: E402
+    return {e["id"]: e for e in build_proposal.EXPERIMENTS}
+
+
+def validated_methods():
+    """VALIDATED_METHODS from r6_experiments.py (the R6-127 method id list), or None while the table lacks it."""
+    if HERE not in sys.path:
+        sys.path.insert(0, HERE)
+    import r6_experiments  # noqa: E402
+    v = getattr(r6_experiments, "VALIDATED_METHODS", None)
+    return None if v is None else set(v)
+
+
+def check_stats_contract(exps, flds_by):
+    """Review 3 F2/F4 rules on the machine-readable fields of each entry (from the tables)."""
+    import build_proposal  # noqa: E402  (already loaded by load_experiments)
+    vm = validated_methods()
+    if vm is None:
+        warn("TODO methods check skipped: r6_experiments.VALIDATED_METHODS not defined yet")
+    for x, e in sorted(exps.items()):
+        w = e.get("weight") or ""
+        fam = e.get("family") or ""
+        moves = list(e.get("moves") or [])
+        methods = list(e.get("methods") or [])
+        fb = e.get("fallback") or ""
+        rule = build_proposal.support_rule(e)
+        targets = set(e.get("targets") or [])
+        flds = flds_by.get(x, {"Units, sample size and power or precision": e.get("units", ""),
+                               "Analysis plan": e.get("analysis", "")})
+        infer = w == "contrast" and confirmatory(flds)
+        if infer:
+            miss = [k for k, v in (("methods", methods), ("fallback", fb), ("family", fam), ("support predicate", rule))
+                    if not v]
+            if miss:
+                err("%s has an inferential primary (contrast with a registered test) but lacks %s" % (x, ", ".join(miss)))
+        if fam:
+            if not infer:
+                err("%s has family %s but no inferential p (weight %s%s); only an inferential contrast has a family" % (
+                    x, fam, w or "-", "" if w != "contrast" else ", no registered test in the analysis plan"))
+            if not REASON.fullmatch(fam):
+                err("%s family '%s' is not a claim reason id Cxx-Rn" % (x, fam))
+            elif fam not in moves:
+                err("%s family %s is not one of its moves (%s)" % (x, fam, ", ".join(moves) or "none"))
+        if moves and w == "contrast" and not fam:
+            err("%s is a contrast without a family but lists moves %s (it cannot move a claim)" % (x, ", ".join(moves)))
+        if moves and w in NON_MOVING:
+            err("%s has weight %s but lists moves %s (only a contrast with a family moves claims)" % (
+                x, w, ", ".join(moves)))
+        for m in moves:
+            if not REASON.fullmatch(m):
+                err("%s move '%s' is not a claim reason id Cxx-Rn" % (x, m))
+            elif m not in targets:
+                err("%s move %s is not among its claims and reasons" % (x, m))
+        if vm is not None:
+            for m in methods:
+                if m not in vm:
+                    err("%s method '%s' is not in VALIDATED_METHODS (R6-127)" % (x, m))
+            if fb and fb != "descriptive" and fb not in vm:
+                err("%s fallback '%s' is neither descriptive nor in VALIDATED_METHODS (R6-127)" % (x, fb))
+
+
 def is_gui_files(files):
     return any(re.match(r"(src|include/midigenesis)/(qt|gui)/", p) for p in files)
 
@@ -176,7 +261,8 @@ def check_preamble(ptext):
         err("prompts.md preamble Qt-free module list differs from MG_CORE_MODULES in src/CMakeLists.txt")
     for kw in ("SPECIFY_FEATURE_NO_PERSIST=1", "speckit_feature.py", "not_estimable", "not_run", "Definition of done",
                "three failed repair attempts", "Final report", "seed", "sha256", "diagnostic", "owner cap",
-               "silent provider fallback", "belownormal", "call exit", "Checklist review".lower()):
+               "silent provider fallback", "belownormal", "call exit", "Checklist review".lower(), "wrong_build",
+               "evidence build", "raw p", "Mock and dry runs"):
         if kw.lower() not in body.lower():
             err("prompts.md preamble lacks " + kw)
     lines = [ln.lstrip("-0123456789. ").strip() for ln in body.split("\n")]
@@ -271,6 +357,9 @@ def main():
     for f in feats:
         if f["kind"] == "experiment" and STUDIO_CLI not in ancestors(f["id"]):
             err("%s experiment feature does not depend on the studio CLI %s" % (f["id"], STUDIO_CLI))
+        if f["kind"] == "experiment" and RUNNER in byid and RUNNER not in ancestors(f["id"]):
+            err("%s experiment feature does not depend on %s (claim-table rules frozen before any registered run)" % (
+                f["id"], RUNNER))
     desc = {i: set() for i in ids}
     for i in ids:
         for a in ancestors(i):
@@ -281,6 +370,30 @@ def main():
     def is_optional(i):
         t = tables.get(i)
         return bool(t) and (bool(t.get("optional")) or "optional" in t["name"].lower())
+    # Two phases, one evidence build (review 3 F1).
+    if FREEZE not in byid:
+        warn("TODO evidence build freeze %s not in the proposal yet; two-phase checks skipped" % FREEZE)
+    else:
+        fa = ancestors(FREEZE)
+        for f in feats:
+            if f["id"] == FREEZE:
+                continue
+            if f["kind"] == "experiment" and FREEZE not in ancestors(f["id"]):
+                err("%s experiment feature does not depend on the evidence build freeze %s" % (f["id"], FREEZE))
+            if is_product(f["kind"], f["files"]):
+                if is_optional(f["id"]):
+                    warn("%s optional product feature is outside the evidence build" % f["id"])
+                elif f["id"] not in fa:
+                    err("%s product feature (src/, include/, CMake) is not a predecessor of the evidence build freeze "
+                        "%s" % (f["id"], FREEZE))
+        if byid[FREEZE]["kind"] == "experiment":
+            err("%s must not be an experiment feature" % FREEZE)
+    if E26_FEATURE in byid:
+        ea = ancestors(E26_FEATURE)
+        miss = sorted(f["id"] for f in feats if f["kind"] == "experiment" and f["id"] != E26_FEATURE
+                      and f["id"] not in ea and f["id"] not in desc[E26_FEATURE] and not is_optional(f["id"]))
+        if miss:
+            err("%s (E26 rerun of every entry) does not depend on experiment features %s" % (E26_FEATURE, ", ".join(miss)))
     # R6-060 closes the round: every feature except R6-001, optional features and its own descendants is a predecessor.
     if "R6-060" in byid:
         want = {i for i in ids if i not in ("R6-001", "R6-060") and i not in desc["R6-060"] and not is_optional(i)}
@@ -413,6 +526,9 @@ def main():
                 err("%s Features field names unknown feature %s" % (e, fid))
     # Evidence weight (D2), claim families (D5), census intervals (D5), recorded data (D3/D4), readiness wording.
     hashes = entry_hashes(text)
+    exps = load_experiments()
+    check_stats_contract(exps, {e: dict(re.findall(r"^- \*\*([^*]+)\*\*: (.*)$", body, flags=re.M))
+                                for e, body in ent.items()})
     idx = dict(re.findall(r"^\| \[(E\d\d)\]\(#e\d\d\) \|.*\| `([0-9a-f]{64})` \|$", text, flags=re.M))
     for e in ent:
         if idx.get(e) != hashes.get(e):
@@ -422,14 +538,8 @@ def main():
         weight = flds.get("Evidence weight", "").strip()
         if weight and weight not in WEIGHTS:  # an empty weight is already reported as a missing field
             err("%s evidence weight '%s' is not one of %s (D2)" % (e, weight, "|".join(WEIGHTS)))
-        claims = {t.strip()[:3] for t in flds.get("Claims and reasons", "").split(",")}
-        family = flds.get("Claim family (Holm)", "").strip()
-        if confirmatory(flds):
-            if not re.fullmatch(r"C\d\d", family):
-                err("%s has a confirmatory primary but no claim family Cxx (D5), has '%s'" % (e, family))
-            elif family not in claims:
-                err("%s claim family %s is not one of its claims (%s)" % (e, family, ", ".join(sorted(claims))))
-        census = (weight == "census" or flds.get("Units, sample size and power or precision", "").startswith(
+        # Family, moves, methods, fallback and support predicate: check_stats_contract (review 3 F4) on the tables.
+        census = (weight in ("census", "check") or flds.get("Units, sample size and power or precision", "").startswith(
             "Descriptive census") or flds.get("Analysis plan", "").startswith("Descriptive census"))
         if census and re.search(r"wilson", flds.get("Analysis plan", ""), flags=re.I):
             err("%s is a census but its analysis plan states a Wilson interval (D5: counts and proportions only)" % e)
@@ -459,7 +569,8 @@ def main():
         if bad:
             err("%s (feature %s) names %s outside the feature's predecessor closure (add the edge or drop the name)" % (
                 e, fid, ", ".join(bad)))
-        if CALIBRATION in byid and fid != CALIBRATION and confirmatory(flds) and CALIBRATION not in ancestors(fid):
+        uses_methods = confirmatory(flds) or bool((exps.get(e) or {}).get("methods"))
+        if CALIBRATION in byid and fid != CALIBRATION and uses_methods and CALIBRATION not in ancestors(fid):
             err("%s has a confirmatory primary but its feature %s does not depend on the statistics library validation "
                 "%s" % (e, fid, CALIBRATION))
     named = {x for f in feats for x in f["experiments"]}
@@ -467,7 +578,8 @@ def main():
         err("experiments not 1:1: proposal-only %s, entries-only %s" % (sorted(named - set(ent)),
                                                                         sorted(set(ent) - named)))
     for kw in ("Freeze rule", "Holm", "Wilson", "No listening", "no human participants", "Evidence weight",
-               "Claim families"):
+               "Claim family (Holm)", "raw p", "computed once, in the evidence pack (R6-090)", "wrong_build",
+               "evidence build", "Claim-table rules", "binary sha256", "reanalysis", "check"):
         if kw.lower() not in text.lower():
             err("conventions miss " + kw)
     # prompts
@@ -556,7 +668,8 @@ def main():
             if plan.count("**%s**" % kw) < len(themes):
                 err("round6-plan.md: field %s not in every theme" % kw)
         for kw in ("Paper v2 evidence pack", "Full autonomy", "Scriptable studio CLI", STUDIO_CLI, "scripts/r6/reproduce.py",
-                   "`contrast` or `census`"):
+                   "only through a `contrast` entry with a claim family", "Holm is computed once", "evidence build",
+                   "never on binary sha256", "frozen in R6-002"):
             if kw not in plan:
                 err("round6-plan.md lacks " + kw)
         for bad in ("Owner gate", "Owner-gated", "or by a shipped, tested instrument"):

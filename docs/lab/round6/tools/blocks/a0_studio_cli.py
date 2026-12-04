@@ -23,7 +23,7 @@ Audit of studio actions an experiment needs (product code read 2026-12-03; paths
   merge), provider selection, consent and budget state (src/ai/consent_policy.cpp, src/workspace/provider_budget.cpp),
   mock and replay providers (ScriptedModelProvider in include/midigenesis/ai/provider.h, ReplayProvider in
   include/midigenesis/ai/audit.h) with no command-line selection.
-- Enumerable GUI action list for parity: docs/round4/ux/ia-catalogue.json (225 items, 69 `action`, 62 `dialog`),
+- Enumerable GUI action list for parity: docs/lab/engineering/rounds/round4/ux/ia-catalogue.json (225 items, 69 `action`, 62 `dialog`),
   embedded in mg_core via src/shell/ia_catalogue.cpp; studio command ids also go through src/shell/commands.cpp
   (CommandDispatcher with CommandSource::Script).
 - Qt boundary: `midigenesis` must link only mg_core (src/CMakeLists.txt check); `midigenesis_ws` links the Qt Core/Sql
@@ -211,7 +211,7 @@ F(206, "Studio action audit: IA catalogue, legacy commands and experiment instru
   "research-only", "offline", ["C20-R2", "C11-R1"], [],
   ["docs/cli/studio-action-audit.md", "docs/cli/studio-action-audit.json", "tests/cli/studio/audit/"],
   "Split from R6-062 (review finding 14). docs/cli/studio-action-audit.md records, for every IA catalogue action and "
-  "dialog (docs/round4/ux/ia-catalogue.json, 69 actions and 62 dialogs), every existing midigenesis, midigenesis_ws and "
+  "dialog (docs/lab/engineering/rounds/round4/ux/ia-catalogue.json, 69 actions and 62 dialogs), every existing midigenesis, midigenesis_ws and "
   "MCP command, and every command named by a frozen Round 6 experiment entry, which studio command covers it or the "
   "planned feature (`planned: R6-NNN`); every non-studio command still used by an experiment is listed as a "
   "violation with the entry id; a governance check regenerates the JSON from the catalog and the entries and fails "
@@ -225,14 +225,14 @@ F(206, "Studio action audit: IA catalogue, legacy commands and experiment instru
   "(C20-R2). Basis: Memon, Banerjee and Nagarajan 2003, doi:10.1109/WCRE.2003.1287256 (enumerate a GUI's actions "
   "automatically).",
   "An IA item, legacy command or experiment-used command has no row, or a violation is hidden.",
-  "docs/round4/ux/ia-catalogue.json; `studio --help --json`; frozen experiments-r6.md.",
+  "docs/lab/engineering/rounds/round4/ux/ia-catalogue.json; `studio --help --json`; frozen experiments-r6.md.",
   [("Who writes the audit?", "A `python -I` generator from the IA catalogue, the catalog and the entries; an action "
     "with no studio command yet is listed as `planned: R6-NNN`, never dropped."),
    ("Legacy `midigenesis` commands?", "Listed with their studio equivalent or `legacy only`; they stay available, but "
     "no Round 6 experiment may use one."),
    ("Native code?", "None; docs plus governance checks only.")],
   "Architecture: a `python -I` generator under tests/cli/studio/audit/ joins the IA catalogue "
-  "(docs/round4/ux/ia-catalogue.json), `midigenesis_ws studio --help --json`, the legacy command lists and the "
+  "(docs/lab/engineering/rounds/round4/ux/ia-catalogue.json), `midigenesis_ws studio --help --json`, the legacy command lists and the "
   "frozen experiment entries into docs/cli/studio-action-audit.json and renders the Markdown from it. Qt-free "
   "boundary: docs and governance checks only, no C++, CMake or link change. Tests: "
   "governance.r6_studio_action_audit regenerates the JSON and fails on a stale Markdown or a hidden violation; "
@@ -469,8 +469,8 @@ F(70, "Batch and script mode with transactional execution and transcript", "L", 
   "request envelope; lines may reference earlier results (`{\"$ref\": \"3.result.revision\"}`); `--atomic` executes "
   "the whole script on a fresh draft branch and fast-forwards the target branch in one commit only when every line "
   "succeeds, otherwise the target is untouched and the draft is kept for inspection; the transcript records per line "
-  "the request hash, exit code, result hash, revision tokens and provider labels, plus a header with binary sha256, "
-  "fixture hash, seeds and clock; `studio replay --transcript t.jsonl` re-executes and reports per-line identity",
+  "the request hash, exit code, result hash, revision tokens and provider labels, plus a header with the build identity "
+  "(source commit, preset, compiler full version; binary sha256 as information only), fixture hash, seeds and clock; `studio replay --transcript t.jsonl` re-executes and reports per-line identity",
   ["core.r6_studio_script_atomic", "core.r6_studio_script_refs", "cli.r6_studio_script", "cli.r6_studio_replay",
    "cli.r6_studio_script_kill_census"],
   "An atomic script with a planted failing line leaves the target branch unchanged; a passing script commits once; "
@@ -504,7 +504,7 @@ F(71, "CLI-GUI service-seam parity map, golden tests and repeat identity", "L",
   ["docs/cli/parity-map.json", "tests/cli/studio/parity/"],
   "Parity is checked at the seam both routes share, the one Song Workspace Service (CLAUDE.md Round 3 rule), not by "
   "GUI automation (lead decision D4 cuts the offscreen GUI-path drivers and folds former experiment E23 in here as "
-  "acceptance tests). A parity map links every IA catalogue `action` and `dialog` (docs/round4/ux/ia-catalogue.json) "
+  "acceptance tests). A parity map links every IA catalogue `action` and `dialog` (docs/lab/engineering/rounds/round4/ux/ia-catalogue.json) "
   "and every studio command id to a studio CLI command and to the service or orchestration entry point both the GUI "
   "controller and the CLI handler call (for example SongWorkspaceService commit, plan_bridge apply, candidate "
   "promotion), or to an exemption class with a reason (presentation-only: theme, layout, panel focus, playback "
@@ -528,7 +528,7 @@ F(71, "CLI-GUI service-seam parity map, golden tests and repeat identity", "L",
   "Collberg and Proebsting 2016, doi:10.1145/2812803 (repeatability must be checked by re-running).",
   "An IA action is neither mapped nor exempt, a mapped route calls a different service entry point, a golden hash "
   "differs, or a repeat differs.",
-  "docs/round4/ux/ia-catalogue.json; R6-004 songs; workspace fixtures; R6-032 mock scripts for provider actions.",
+  "docs/lab/engineering/rounds/round4/ux/ia-catalogue.json; R6-004 songs; workspace fixtures; R6-032 mock scripts for provider actions.",
   [("Exemptions?", "Only presentation-only items (theme, layout, focus, folding, playback transport, tour, about); each "
     "carries a one-line reason; anything that changes the song, provider state or files must map."),
    ("New IA items later?", "The governance check fails until the new item is mapped or exempt."),

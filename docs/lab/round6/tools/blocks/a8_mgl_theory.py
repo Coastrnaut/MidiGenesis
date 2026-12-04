@@ -56,13 +56,17 @@ block counts per diagnostic code), E41/R6-140 (transposition equivariance of ana
 against constructed labels). R6-177 extends the one key estimator (estimateKey with KeyEvidence) with profile sets and a
 bass-weight option; it is off the critical path (lead decision D4): R6-007 uses the existing KeyEvidence::NotesOnly and
 does not depend on R6-177; no second key estimator is built anywhere.
+Main baseline (c7f9ed1c): section and prompt key estimates already read notes only (merge 5133b933,
+src/analysis/structure_adherence.cpp and analysis.cpp call estimateKey with KeyEvidence::NotesOnly); the default
+estimateKey mode still multiplies the last chord-map root by 1.25 (src/analysis/analysis.cpp), so E52's
+chord-following secondary measures that default mode and its remaining callers.
 Review changes (2026-12-03): R6-177 split into R6-177 (key module), R6-216 (voice-leading checkers), R6-217 (harmony and
 cadence checkers) and R6-218 (studio theory CLI); every instrument is a `midigenesis_ws studio <group> <verb>` command
 (groups `mgl` and `theory`, handlers src/cli/studio_mgl.cpp and src/cli/studio_theory.cpp in mg_studio_cli); the
 reference checkers (R6-178) are built from a definitions spec frozen in R6-176 before any product checker exists, and
 their agreement with the product is reported as inter-implementation agreement, not accuracy. Rework 2026-12-03 (lead
 D4): the cassette stack is replaced by the R6-220 recorded-plan corpus loader; E50 has no replay arm (the recorded
-repair-turn funnel is E62 in block a10).
+repair-turn funnel is E58 part 3 in block a10).
 New files: src/mgl/grammar_export.cpp, src/mgl/grammar_fuzz.cpp, src/mgl/roundtrip_check.cpp, src/mgl/fixits.cpp,
 src/mgl/diagnostic_registry.cpp and their headers, src/analysis/key_estimate.cpp, src/theory/checkers_voice.cpp,
 src/theory/checkers_harmony.cpp, include/midigenesis/analysis/key_estimate.h, include/midigenesis/theory/checkers.h,
@@ -112,7 +116,7 @@ th("T28", "C01-R2, C05-R3, C05-R1, C06-R1, C02-R4, C03-R3, C03-R4, C11-R4, C20-R
    "A crash, timeout or unbounded diagnostic on any generated input, a grammar-derived sentence the parser rejects, a "
    "non-idempotent format (E49), or no repair gain from hints and fixes over locator-only diagnostics (E50).",
    "MG-166 byte-mutation fuzzer at matched case count; uniform (not coverage-guided) grammar expansion; locator-only "
-   "and code-only diagnostics as information ablations; the recorded repair-turn funnel is E62's (block a10) and is "
+   "and code-only diagnostics as information ablations; the recorded repair-turn funnel is E58 part 3 (block a10) and is "
    "not repeated here.",
    OFF,
    "C01-R2 rests on a typed, parse-checked plan making malformed output detectable, and C05-R3 on validation with fix "
@@ -335,7 +339,7 @@ F(172, "LLM-plan diagnostic taxonomy from stored Round 5 attempts", "AA", [R + "
   [("Too few records?", "Reported with n per cell; the table is observational and feeds the fix ranking only, never "
     "a rate claim on its own."),
    ("Why not scan the evidence tree directly?", "One loader: the R6-220 corpus loader already enumerates and hashes "
-    "every recorded source; this tool reads that list so counts agree with E13 and E62."),
+    "every recorded source; this tool reads that list so counts agree with E13 and E58."),
    ("Overlap with E13?", "E13 counts refusal and repair rates overall; this counts per diagnostic code and maps codes "
     "to the grammar."),
    ("Lint lines like `lint.range.role_gate | 33:1 | ...`?", "Parsed into code and locator; free text is not stored.")],
@@ -412,7 +416,7 @@ F(175, "E50 diagnostic information and fix effectiveness in a repair loop", "AA"
   "seeded and mined errors under four diagnostic-information arms, scored for one-turn repair and collateral change. "
   "The primary runs on the mock provider (a frozen scripted mechanical repairer, R6-032) and is a mechanism result "
   "about the information in the diagnostics, never a model result. Recorded model repair turns are not re-scored here: "
-  "their funnel is E62 (block a10) on the MG-286 cells. A paid repairer is an optional extension (not part of pass; "
+  "their funnel is E58 part 3 (block a10) on the MG-286 cells. A paid repairer is an optional extension (not part of pass; "
   "needs a new owner cap)",
   ["research.r6_e50"], "Registered analysis ran; result recorded (including null or contrary) with manifest",
   ["docs/lab/round6/results/E-50/result.md", "docs/lab/round6/results/E-50/manifest.json",
@@ -422,7 +426,7 @@ F(175, "E50 diagnostic information and fix effectiveness in a repair loop", "AA"
   [("What does the mock repairer show?", "Whether the diagnostic carries enough information for a fixed mechanical "
     "policy to repair; it is a property of the diagnostics, not of any language model."),
    ("Repairer policy frozen?", "Yes; its rules and sha256 are part of the entry, written before the run."),
-   ("Recorded repair turns?", "E62 owns the recorded funnel; this entry measures the diagnostics with a fixed "
+   ("Recorded repair turns?", "E58 part 3 owns the recorded funnel; this entry measures the diagnostics with a fixed "
     "mechanical policy only.")],
   "Experiment via the R6-002 runner (`python -I scripts/r6/run_experiment.py E50`), which checks the frozen entry hash, calls only `midigenesis_ws studio` commands (R6-061) with JSON in and out and writes the manifest, attempts.jsonl, deviations.md and the result file with its outcome. No product source changes in this feature, so mg_core stays Qt-free and nothing new links Qt. Test approach: the research ctest runs the entry on its dry-run or mock path and checks the manifest fields, the result schema and the outcome word before the registered run.")
 
@@ -675,7 +679,8 @@ X(49, "MGL grammar-fuzz census",
   "No failures: reported with the rule-of-three bound and the coverage reached; the claim states what was covered.",
   "Failures are listed by production and stage with shrunk inputs; C01-R2 is narrowed until fixed and re-measured "
   "under a new entry.",
-  weight="census")
+  weight="check", methods=[], fallback="descriptive", moves=[],
+  support_rule="crashes == 0 and timeouts == 0 and rejected_grammar_sentences == 0 and non_idempotent_formats == 0")
 
 X(50, "Diagnostic information and fix effectiveness (mechanical repairer)",
   "Does richer diagnostic information (locator, message, hint, machine-applicable fix) raise one-turn repair success "
@@ -687,31 +692,35 @@ X(50, "Diagnostic information and fix effectiveness (mechanical repairer)",
   "R6-032 mock provider (applies a fix if given; else parses `did you mean` and nearest-name hints; else edits the "
   "located token toward the nearest grammar-valid alternative; else deletes the located item); it measures the "
   "information content of diagnostics: the primary is a mechanism result, never a model result. Recorded model "
-  "repair turns are E62's census and are not repeated here. All steps run through `midigenesis_ws studio mgl "
+  "repair turns are E58 part 3's census and are not repeated here. All steps run through `midigenesis_ws studio mgl "
   "repair|validate` (R6-173). " + PROVIDER,
   "About 1,000 items x 4 arms, paired by item; unit = item, clustered by code; items are drawn by the declared seeding "
   "procedure, so intervals describe that item population. With 1,000 pairs McNemar has about 0.8 power to detect a "
-  "5-point difference when at least 8% of pairs are discordant at Holm-adjusted alpha 0.0167.",
+  "5-point difference when at least 8% of pairs are discordant at Holm-adjusted alpha 0.0167; the code-level primary has as many units as reachable codes (stated before the run).",
   "One-turn repair success (document validates with no error and the AST outside the seeded span is unchanged), "
-  "paired difference arm C minus arm B, with code-cluster bootstrap 95% CI.",
+  "paired difference arm C minus arm B per diagnostic code (code-level means, so items of one code are not treated as "
+  "independent), with code-cluster bootstrap 95% CI.",
   "D minus C and B minus A; collateral-change rate per arm; success per stage and per code; new-error rate.",
-  "Exact McNemar per contrast (C vs B, D vs C, B vs A), Holm across the 3 and within the C05 family; code-cluster "
-  "percentile bootstrap (10,000, seed 20261203) for differences (" + B_STAT + "); pre-named fallback if the runner "
-  "refuses the cluster bootstrap: item-level percentile bootstrap.",
+  "Primary: one-sided paired t test on code-level mean differences C minus B (cluster level), raw p recorded by the runner and adjusted once in R6-090 within family C05-R3; "
+  "code-cluster percentile bootstrap (10,000, seed 20261203) for the interval (" + B_STAT + "); secondaries D vs C and "
+  "B vs A by the same test, plus exact McNemar on items as a description, Holm within the entry; pre-named fallback: "
+  "sign test on code-level differences (still cluster level, never an item-level test).",
   "Fixed item set; no interim looks.", "offline",
-  "Arm C not better than arm B (Holm p >= 0.05 or CI includes 0) and arm D not better than arm C: hints and fixes "
+  "Arm C not better than arm B (Holm-adjusted p >= 0.05 or CI includes 0) and arm D not better than arm C: hints and fixes "
   "carry no repair information beyond the locator for a mechanical repairer.",
   "C05-R3 and C06-R1 may say hints and fixes measurably carry repair information for a mechanical repairer, with the "
-  "difference and interval; model repair stays E62's observational census.",
+  "difference and interval; model repair stays E58 part 3's descriptive reanalysis.",
   "No difference distinguished at the stated MDE: hints described as present but of unshown benefit for a mechanical "
   "repairer.",
   "Hints or fixes lower success or add collateral change: the codes involved are named, C05-R3 narrowed and the "
   "hint text filed for repair.",
-  seeds="Seeds from the 20261203 family listed in the manifest; binaries pinned by sha256 with compiler full version "
-        "and flags (R6-003); seeded item set and repairer policy pinned by sha256; entry hash checked by the R6-002 "
+  seeds="Seeds from the 20261203 family listed in the manifest; the R6-230 evidence build (source commit, preset and "
+        "compiler version; binary sha256 informational, R6-003); seeded item set and repairer policy pinned by sha256; entry hash checked by the R6-002 "
         "runner. Mock repairer (R6-032, 0 USD) only; no provider call; no silent provider fallback or switch. Optional "
         "extension (not part of pass; needs a new owner cap): a pinned paid or local model as repairer.",
-  weight="contrast", family="C05")
+  weight="contrast", family="C05-R3", moves=["C05-R3"],
+  methods=["cluster_mean_t", "cluster_bootstrap_ci", "exact_mcnemar", "holm"], fallback="sign_test",
+  support_rule="holm_p < 0.05 and mean_code_difference(C - B) > 0")
 
 X(51, "Theory-checker precision, recall and disagreement",
   "How accurately do the product's theory checkers find planted instances of " + RULES + ", and where do they "
@@ -746,7 +755,8 @@ X(51, "Theory-checker precision, recall and disagreement",
   "cadence detection on realised notes.",
   "Undetermined rules are listed; the paper says their error rate is not established at this n.",
   "Failing rules are named, their cards and metric descriptions say so, and the paper stops citing them as checked.",
-  weight="contrast")
+  weight="contrast", methods=["wilson_ci", "cluster_bootstrap_ci", "cohen_kappa"], fallback="descriptive", moves=[],
+  support_rule="precision_lower >= 0.90 and recall_lower >= 0.90 per rule")
 
 X(52, "Key-estimation accuracy, agreement and chord-map circularity",
   "How accurate is the shipped key estimate on constructed passages, does it agree with an independent key finder, "
@@ -761,13 +771,14 @@ X(52, "Key-estimation accuracy, agreement and chord-map circularity",
   "4,320 passages plus 720 contradiction cases; unit = passage, clustered by seed. Per class-length cell (n = 240) "
   "Wilson half-width <= 0.065; for the primary (clear class, 8 bars, n = 240) about 0.03 at accuracy 0.95.",
   "Exact key accuracy (tonic and mode) of the notes_only mode (Krumhansl-Kessler) on the clear diatonic class at 8 "
-  "bars, Wilson 95% interval.",
+  "bars (per-seed means over 10 seed clusters), with Wilson 95% interval.",
   "Accuracy per class and length per estimator; weighted score with partial credit (fifth 0.5, relative 0.3, "
   "parallel 0.2); Cohen's kappa shipped vs reference and notes-only vs reference; chord-following rate (share of "
   "contradiction cases where the estimate equals the chord-map key and not the notes' key) per estimator, for "
   "shipped as a property of estimateKey and its existing callers; shipped accuracy on the clear class; accuracy vs "
   "length curve.",
-  "Wilson intervals (" + B_STAT + "); paired exact McNemar notes_only vs shipped on contradiction cases and on the "
+  "Primary: one-sided t test of per-seed accuracy means against 0.90 (cluster level), raw p recorded by the runner and adjusted once in R6-090 within family C01-R4; pre-named "
+  "fallback: sign test on per-seed accuracy above 0.90. Wilson intervals (" + B_STAT + "); paired exact McNemar notes_only vs shipped on contradiction cases and on the "
   "clear class, Holm across the 2; seed-cluster percentile bootstrap (10,000, seed 20261203) for kappa.",
   "Fixed set; no interim looks.", "offline",
   "notes_only accuracy upper bound below 0.90 on the clear class, or a notes_only chord-following rate whose Wilson "
@@ -780,4 +791,6 @@ X(52, "Key-estimation accuracy, agreement and chord-map circularity",
   "failing classes and lengths as low confidence, and the realised-key wording in C01-R4 is narrowed to the classes "
   "where it holds; if the shipped mode follows the chord map, the paper names estimateKey as partly circular wherever "
   "it is cited.",
-  weight="contrast", family="C01")
+  weight="contrast", family="C01-R4", moves=["C01-R4"],
+  methods=["cluster_mean_t", "wilson_ci", "exact_mcnemar", "cluster_bootstrap_ci", "cohen_kappa", "holm"],
+  fallback="sign_test", support_rule="holm_p < 0.05 and notes_only_clear_accuracy > 0.90 and chord_following_upper <= 0.10")

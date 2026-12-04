@@ -21,10 +21,10 @@ th("T2", "C01-R3, C01-R4, C04-R2, C17-R3, C03-R3, C20-R2, C13-R1, C13-R4, C19-R2
    OFF, "Closes G2 (library- and test-only capabilities) and makes the X-series experiments runnable by any user through the one studio command table.",
    "Support: claims may say the checks are product features. Null: claims say library or test-harness only. Contrary: a check fails planted cases and the claim is narrowed.")
 th("T3", "C02-R1, C17-R1, C15-R4, C15-R3, C20-R4",
-   "Removing a plan element (form, THEME reuse, FOLLOW HARMONY, REGISTER, engine dependency) downstream of the plan author lowers brief-level adherence of recorded Claude-written plans, and its effects on fields it does not control stay within an equivalence margin (E02, which folds in the former recorded-plan perturbation E16).",
-   "No ablation lowers brief-level adherence (Holm p >= 0.05 or CI includes 0) while the by_construction manipulation checks pass.",
-   "Full plan as baseline; five single-element ablations; looped-control arm; three input strata never pooled (recorded Claude plans, recorded Qwen plans, R6-004 songs).",
-   OFF, "G4: the plan layer is the paper's central mechanism and has never been ablated; the element-specific drop alone is guaranteed by the compiler, so the test is brief-level adherence and off-target change.",
+   "Removing a plan element (flat form as the primary, THEME reuse, REGISTER; FOLLOW HARMONY is absent from all 183 recorded plans and an engine-dependency ablation would need an engine change, so neither is run) downstream of the plan author lowers realised-key satisfaction against the key the prompt states in recorded Claude-written plans (tempo and metre are declared by the plan and are by_construction checks; no prompt states length or sections), and its effects on fields it does not control stay within an equivalence margin (E02, which folds in the former recorded-plan perturbation E16).",
+   "The flat ablation does not lower realised-key satisfaction (Holm-adjusted p >= 0.05 or CI includes 0) while the by_construction manipulation checks pass.",
+   "Full plan as baseline; three single-element ablations; looped-control arm; three input strata never pooled (recorded Claude plans, recorded Qwen plans, R6-004 songs).",
+   OFF, "G4: the plan layer is the paper's central mechanism and has never been ablated; the element-specific drop alone is guaranteed by the compiler, so the test is adherence to the attributes the prompt states and off-target change.",
    "Support: name the elements that carry brief adherence in recorded LLM plans. Null: elements change their own fields by construction with no distinguishable brief-level effect at the MDE. Contrary: removal helps or has large off-target effects; the element is questioned in the paper.")
 th("T4", "C06-R1..R4, C02-R4, C05-R1, C12-R4, C01-R3",
    "Provider faults end in documented states on a scripted mock (E14 uses R6-032), revisions cannot silently undo satisfied brief constraints (R6-017), and the loop's revision strategies (located repair and resample, R6-037) and the seeded-fault answer key (R6-036) exist for the E29 loop and the fault locator.",
@@ -45,7 +45,7 @@ th("T6", "C20-R1, C20-R4, C03-R4, C19-R1, C09-R4",
    "Same-build repeat; core-only build configuration; /fp:fast probe build as ablation.",
    OFF + "; a second toolchain or machine is an optional extension (not part of pass)",
    "G5: repeatability rests on one machine and one build; the compiler is not recorded.",
-   "Support: C20 states identity across repeats and two build configurations of one recorded toolchain. Null: n/a (census). Contrary: C20 narrows to one build configuration and names the engines.")
+   "Support: C20 states identity across repeats and two build configurations of one recorded toolchain (a check on the R6-230 evidence build). Null: n/a (check). Contrary: C20 narrows to one build configuration and names the engines.")
 th("T7", "C17-R2, C17-R4, C02-R2, C02-R3, C15-R2, C03-R2, C16-R1, C16-R3, C17-R3, C13-R3",
    "Declared plan fields (TENSION, CADENCE, recurrence ceiling) and parameters are realised or reported; parameters act monotonically (E03); boundary-aware engines improve held-out seam measures frozen before the engines were built (E17).",
    "Median Spearman rho < 0.9 or a dead zone (E03); no seam improvement (E17); any declared field silently ignored.",

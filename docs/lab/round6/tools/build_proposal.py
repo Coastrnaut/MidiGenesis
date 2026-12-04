@@ -130,8 +130,8 @@ def finalize_release(feats):
     table predecessors, plus the pipeline features RELEASE_CORE, the studio CLI and the recorded-plan corpus (PACK_CORE),
     the owner of scripts/r6/reproduce.py, plus every experiment feature that is not optional; any candidate that itself
     depends on R6-090 is left out (it would be a cycle). R6-060 is finalized afterwards and so follows R6-090. A claim
-    reason counts as newly backed in the pack only through an entry of evidence weight contrast or census whose outcome
-    is support; by_construction entries are reported as checks."""
+    reason counts as newly backed in the pack only through a contrast entry with a claim family that lists the reason in
+    its moves and whose support predicate holds on the Holm-adjusted p computed once in R6-090."""
     by = {rid(f["n"]): f for f in feats}
     if "R6-090" not in by:
         return
@@ -144,13 +144,61 @@ def finalize_release(feats):
 
 
 CALIBRATION = "R6-127"  # statistics library validation (D4 reshape of the former E40 calibration entry)
+FREEZE = "R6-230"  # evidence build freeze (review 3 F1): one recorded build between the build phase and the run phase
+RUNNER = "R6-002"  # preregistered runner; its frozen file also freezes the claim-table rules (review 3 F4)
+E26_FEATURE = "R6-087"  # E26 end-to-end rerun; placed after every other experiment feature (review 3 finding 6)
+MOVING_WEIGHT = "contrast"  # the only evidence weight that can move a claim reason (with a family, review 3 F2/F4)
 
 
 def confirmatory_entries():
-    """Entries with a confirmatory primary (an inferential test, not a census), by the validator's shared rule."""
+    """Entries that use a statistical method R6-127 must validate: an inferential primary by the validator's shared rule,
+    or any entry that lists methods."""
     import validate_round6
-    return {e["id"] for e in EXPERIMENTS if validate_round6.confirmatory(
+    return {e["id"] for e in EXPERIMENTS if e.get("methods") or validate_round6.confirmatory(
         {"Units, sample size and power or precision": e["units"], "Analysis plan": e["analysis"]})}
+
+
+def finalize_freeze(feats):
+    """Review 3 F1 (two phases, one frozen evidence build): R6-230 records the one evidence build. It depends on every
+    product feature (kind build, files under src/ or include/, a CMakeLists file or the presets; experiment and
+    research-only features never change the build), and every experiment feature depends on it, so every registered run
+    happens on that build. A product feature that already descends from an experiment feature cannot precede R6-230
+    without a cycle; it is left out with a warning and the validator reports it. Optional features never gate R6-230."""
+    import validate_round6
+    by = {rid(f["n"]): f for f in feats}
+    if FREEZE not in by:
+        print("WARNING %s (evidence build freeze) is not in the tables yet; freeze edges skipped" % FREEZE)
+        return
+    exps = {i for i, f in by.items() if f["kind"] == "experiment"}
+    want, late = set(by[FREEZE]["preds"]), []
+    for i, f in by.items():
+        if i == FREEZE or optional(f) or not validate_round6.is_product(f["kind"], f["files"]):
+            continue
+        if _reaches(by, i, FREEZE, set()) or any(_reaches(by, i, x, set()) for x in exps):
+            late.append(i)
+            continue
+        want.add(i)
+    by[FREEZE]["preds"] = sorted(want)
+    if late:
+        print("WARNING product features after an experiment or after %s, not frozen into the evidence build: %s" % (
+            FREEZE, " ".join(sorted(late))))
+    for i in sorted(exps):
+        f = by[i]
+        if FREEZE in f["preds"] or _reaches(by, FREEZE, i, set()):
+            continue
+        f["preds"] = f["preds"] + [FREEZE]
+
+
+def finalize_e26(feats):
+    """Review 3 finding 6: E26 reruns every registered entry, so its feature (R6-087) depends on every other non-optional
+    experiment feature (skipping its own descendants). When the tables fold E26 into R6-090 and drop R6-087, nothing is
+    needed: R6-090 already depends on every experiment feature."""
+    by = {rid(f["n"]): f for f in feats}
+    if E26_FEATURE not in by:
+        return
+    add = [i for i, f in sorted(by.items()) if f["kind"] == "experiment" and i != E26_FEATURE and not optional(f)
+           and i not in by[E26_FEATURE]["preds"] and not _reaches(by, i, E26_FEATURE, set())]
+    by[E26_FEATURE]["preds"] = by[E26_FEATURE]["preds"] + add
 
 
 def finalize_calibration(feats):
@@ -195,9 +243,11 @@ def record(f):
     slug = "r6-%03d-%s" % (f["n"], slugify(f["name"]))
     acc = f["accept"] + '; `ctest --preset windows-msvc-release -R "%s"` passes' % ctest_regex(f["tests"])
     if f["experiments"]:
-        acc += ("; done when the registered analysis of %s ran and its result, including a null or contrary one (or "
-                "not_estimable with its reason), is recorded with a manifest (seeds, pinned binary sha256, compiler "
-                "version) - never conditional on support; not_run is a blocker" % ", ".join(f["experiments"]))
+        acc += ("; done when the registered analysis of %s ran on the evidence build (%s) and its result, including a "
+                "null or contrary one (or not_estimable with its reason), is recorded with a manifest (evidence source "
+                "commit, preset, compiler full version, seeds, fixture-set hash; binary sha256 informational) and the raw "
+                "p of an inferential primary - never conditional on support; not_run is a blocker" % (
+                    ", ".join(f["experiments"]), FREEZE))
     return {
         "id": i, "name": f["name"], "phase": f["phase"], "predecessors": f["preds"], "slug": slug,
         "spec_path": "specs/" + slug, "scope": f["scope"], "acceptance": acc, "state": "pending", "attempts": 0,
@@ -237,14 +287,49 @@ def render_proposal(feats, bl):
 
 # ------------------------------------------------------------------ experiments-r6.md
 FIELDS = [("rq", "Research question"), ("targets", "Claims and reasons"), ("weight", "Evidence weight"),
-          ("family", "Claim family (Holm)"), ("features", "Features"),
+          ("family", "Claim family (Holm)"), ("moves", "Claim reasons it may move"), ("features", "Features"),
           ("design", "Design (arms, baselines, ablations)"), ("units", "Units, sample size and power or precision"),
           ("primary", "Primary metric"), ("secondary", "Secondary metrics"), ("analysis", "Analysis plan"),
+          ("methods", "Methods (R6-127 ids)"), ("fallback", "Fallback method"), ("support_rule", "Support predicate"),
           ("stopping", "Stopping rule"), ("exclusions", "Exclusion rules"), ("seeds", "Seeds and pinning"),
-          ("cost", "Cost class"), ("falsifier", "Falsifier"), ("support", "Back to the paper if supported"),
+          ("cost", "Cost class"), ("falsifier", "Falsifier"), ("back_support", "Back to the paper if supported"),
           ("null", "Back to the paper if null"), ("contrary", "Back to the paper if contrary")]
-WEIGHTS = ("contrast", "census", "by_construction")
-NO_FAMILY = "none (not confirmatory)"
+# Evidence weights (lead decisions D2 and review 3 F2/F4). Only `contrast` with a family can move claim reasons.
+WEIGHT_TEXT = {
+    "contrast": "a registered inferential comparison between arms, or against a registered null or baseline, on sampled "
+                "units, with exactly one directional p for the primary; with a claim family it may move the claim "
+                "reasons listed in its `moves` field, without a family it moves nothing",
+    "census": "descriptive counts and proportions over a frozen set; no interval, no p, never moves a claim reason",
+    "check": "pass or fail of an invariant against a threshold frozen before the run (a verification census); reported "
+             "as a check, never moves a claim reason",
+    "by_construction": "the result follows from how the instrument or the input is built (for example a planted "
+                       "transform it is designed to find); reported as a check, never moves a claim reason",
+    "reanalysis": "re-analysis of units already analysed before Round 6 (for example X8's 183 recorded plans and the 30 "
+                  "tuning prompts); descriptive, no family, never moves a claim reason",
+}
+WEIGHTS = tuple(WEIGHT_TEXT)
+NO_FAMILY = "none (no inferential p)"
+NO_MOVES = "none (cannot move a claim reason)"
+BACK_KEYS = ("back_support", "if_support", "supported")  # back-to-the-paper text when `support` holds the predicate
+RULE_KEYS = ("support_rule", "support_predicate", "predicate")  # one-line support predicate on the primary
+
+
+def back_support(e):
+    """'Back to the paper if supported' text: `support` unless the table stores it under one of BACK_KEYS."""
+    for k in BACK_KEYS:
+        if e.get(k):
+            return e[k]
+    return e.get("support") or ""
+
+
+def support_rule(e):
+    """One-line support predicate on the primary (review 3 F4), e.g. 'holm_p < 0.05 and effect > 0'."""
+    for k in RULE_KEYS:
+        if e.get(k):
+            return e[k]
+    if any(e.get(k) for k in BACK_KEYS):  # the table moved the back-to-paper text, so `support` is the predicate
+        return e.get("support") or ""
+    return ""
 ENTRY_RULE = ("entry sha256 = sha256 of the UTF-8 text from the entry's `## Exx` line up to, not including, the next line "
               "starting with `## `, with trailing newlines removed")
 
@@ -264,12 +349,11 @@ def entry_hashes(text):
 
 
 def _field(e, k):
-    v = e.get(k)
-    if k == "family" and not v:
-        return NO_FAMILY
-    if v is None:
-        return ""
-    return ", ".join(v) if isinstance(v, list) else v
+    v = back_support(e) if k == "back_support" else support_rule(e) if k == "support_rule" else e.get(k)
+    if not v:
+        return {"family": NO_FAMILY, "moves": NO_MOVES, "methods": "none", "fallback": "none",
+                "support_rule": "none"}.get(k, "")
+    return ", ".join(v) if isinstance(v, (list, tuple)) else v
 
 
 def render_entries():
@@ -293,63 +377,81 @@ def render_experiments():
          "feature's prompt); the R6-002 runner recomputes it and refuses a run whose entry hash differs; every later "
          "change is a logged deviation in `deviations.md` of the entry's result directory, reported with the result."
          % ENTRY_RULE,
-         "- Evidence weight (lead decision D2): `contrast` (a registered comparison between arms or against a null or "
-         "baseline), `census` (a complete count over a frozen set) or `by_construction` (the result follows from how "
-         "the instrument is built, for example a planted transform it is designed to find). A claim reason counts as "
-         "newly backed in the Paper v2 evidence pack only through an entry of weight contrast or census whose outcome "
-         "is support; by_construction results are reported as checks and never move a claim.",
-         "- Alpha 0.05 two-sided. One primary metric per experiment; secondaries are Holm-corrected within the entry. "
-         "Claim families (D5): every confirmatory entry names its family `Cxx` (the claim it serves); Holm runs across "
-         "all confirmatory primaries of the same family, applied by the R6-002 runner.",
+         "- Evidence weight (lead decision D2, review 3): %s. A claim reason counts as newly backed in the Paper v2 "
+         "evidence pack only through a `contrast` entry with a claim family that lists the reason in its `moves` field "
+         "and whose support predicate holds on the Holm-adjusted p; census, check, by_construction and reanalysis "
+         "entries are reported as descriptions or checks and never move a claim." % "; ".join(
+             "`%s` (%s)" % (k, v) for k, v in WEIGHT_TEXT.items()),
+         "- Statistics contract (machine-readable, review 3 F4): every entry states `Methods (R6-127 ids)` (the method "
+         "ids of the R6-127 validated list it uses), `Fallback method` (a validated method id or `descriptive`, used only "
+         "as a logged deviation when the runner refuses the first method), `Claim family (Holm)` (a claim reason such as "
+         "C13-R3, never a whole claim), `Claim reasons it may move` and `Support predicate` (one line on the primary, for "
+         "example `holm_p < 0.05 and effect > 0`). An entry with an inferential primary (weight contrast and a registered "
+         "test) needs all five; an entry without an inferential p has no family; a contrast entry without a family and "
+         "every census, check, by_construction or reanalysis entry moves nothing. The family is one of the entry's moves.",
+         "- Alpha 0.05 two-sided. One primary metric and one p per primary; secondaries are Holm-corrected within the "
+         "entry. Each result file records the raw p of its primary only (and the raw outcome of the support predicate "
+         "evaluated on it). Holm across a claim family is computed once, in the evidence pack (R6-090), over the final "
+         "primaries of every member of the family (R6-090 runs after every experiment feature, so no member is missing); "
+         "no recorded result is ever re-evaluated or edited, and the pack reports the adjusted decision beside the raw p.",
+         "- Claim-table rules (the support thresholds and how a reason aggregates the outcomes of several entries) are "
+         "frozen in the R6-002 runner's frozen file before any registered run; R6-002 precedes every experiment feature.",
          "- Sampled proportions: Wilson 95% intervals. Medians and differences: percentile bootstrap, 10,000 resamples, "
          "seed 20261203. Units are fixed before the run and resampled as clusters where items share a song or brief.",
-         "- Deterministic censuses of frozen sets report counts and proportions without intervals (a census is not a "
-         "sample); any single mismatch falsifies.",
+         "- Deterministic censuses and checks of frozen sets report counts and proportions without intervals (a census is "
+         "not a sample); a check states its invariant and frozen threshold.",
          "- Metrics are diagnostics, not quality judgements. No listening judgements, no human participants, no "
          "fabricated listening. Independent fixtures only; no copied music; no artist imitation.",
-         "- Every result states the outcome, the estimate (with interval where the entry samples) and the minimum "
-         "detectable effect at the achieved n; null and contrary results are reported like supporting ones.",
+         "- Every result states the outcome, the estimate (with interval where the entry samples), the raw p where the "
+         "primary is inferential and the minimum detectable effect at the achieved n; null and contrary results are "
+         "reported like supporting ones.",
          "- LLM evidence: a deterministic mock arm checks the pipeline only and is never reported as a model result. "
          "Model evidence comes only from recorded data read through the recorded-plan corpus loader (R6-220: the MG-286 "
          "cells, plans and reports and the MG-642 stages) or stored responses, at 0 USD with zero outbound connections; "
          "it covers the recorded model versions, prompts and dates only and is labelled with them; a cell without a "
-         "recording is missing, never synthesised. Pair arms within provider; report intention-to-treat (all cells, "
-         "failures scored as failures) and per-protocol (accepted only) separately. A paid or live-local arm is an "
-         "optional extension (not part of pass; needs a new owner cap). No silent provider fallback; no automatic "
-         "resend of uncertain requests.",
+         "recording is missing, never synthesised. Units X8 already analysed are `reanalysis`. Pair arms within "
+         "provider; report intention-to-treat (all cells, failures scored as failures) and per-protocol (accepted only) "
+         "separately. A paid or live-local arm is an optional extension (not part of pass; needs a new owner cap). No "
+         "silent provider fallback; no automatic resend of uncertain requests.",
          "- Outcomes: `support`, `null` (the analysis ran on data and found no effect at the stated MDE), `contrary`, "
          "`not_estimable` (the data the primary needs do not exist, for example no recording for an arm or a declared "
          "data gate not met; reported with the reason and the coverage table, never as null or 'not distinguished') "
-         "or `not_run` (the R6-002 runner refused the analysis, for example `not_run: method_not_validated`). "
-         "support, null, contrary and not_estimable complete the feature; not_run is a blocker naming what is missing.",
-         "- Validated methods first: every entry with a confirmatory primary (an inferential test, not a census) runs "
-         "after the statistics library validation (R6-127) has validated the methods it uses; build_proposal.py makes "
-         "R6-127 a predecessor of each such entry's feature, and the R6-002 runner refuses a method R6-127 has not "
-         "validated.",
+         "or `not_run` (the R6-002 runner refused the analysis, for example `not_run: method_not_validated` or "
+         "`not_run: wrong_build`). support, null, contrary and not_estimable complete the feature; not_run is a blocker "
+         "naming what is missing.",
+         "- Validated methods first: every entry that lists methods or has an inferential primary runs after the "
+         "statistics library validation (R6-127) has validated its methods; build_proposal.py makes R6-127 a predecessor "
+         "of each such entry's feature, and the R6-002 runner refuses a method R6-127 has not validated.",
          "- Units: n counts distinct cases (briefs, songs, prompts, cells); repeats of a deterministic run are a "
          "determinism check reported separately, never extra trials.",
-         "- Run of record: each experiment feature's registered run, made from a clean committed tree after merging "
-         "main (the manifest records the revision, binary sha256 and build tree; a run from a dirty tree is a dry run), "
-         "is the run of record; the evidence pack re-executes it and reuses outputs by hash when inputs match, and "
-         "reports any difference as a finding.",
+         "- Two phases, one evidence build (review 3 F1): every product feature that can change engine output or CLI "
+         "behaviour merges first; then %s records the one evidence build (source commit, preset, compiler full version "
+         "and flags, engine version, fixture-set hash; binary sha256 informational only). Every experiment feature "
+         "depends on %s and makes its registered run, the run of record, only on binaries built from that source commit "
+         "with that preset and compiler version, from a clean committed tree after merging main; the runner refuses any "
+         "other build (`not_run: wrong_build`). Mock and dry runs before the freeze are allowed and are never of record. "
+         "The evidence pack (R6-090) reuses a result when its manifest matches on entry sha256, evidence source commit, "
+         "preset, compiler version, seeds and fixture-set hash (never on binary sha256: MSVC binaries embed paths and link "
+         "timestamps) and otherwise re-runs the entry on the evidence build; any difference is a finding. E26 reruns "
+         "every registered entry on that build after all other experiment features." % (FREEZE, FREEZE),
          "- Approvals: no entry waits for a person; every decision a product step would ask for (accepting a plan value, "
          "a flagged merge, an order profile) is an explicit flag or field named in the entry and recorded in the manifest.",
          "- Studio CLI: every run goes through the R6-002 runner, which calls only the studio CLI (R6-061) with JSON in "
          "and out and stable exit codes, so a Claude Code session can script every entry end to end.",
          "- Offline default: zero outbound connections in offline entries; mg_core stays Qt-free.", ""]
-    L += ["## Index", "", "| Entry | Title | Weight | Family | Features | Cost | Entry sha256 |",
-          "|---|---|---|---|---|---|---|"]
+    L += ["## Index", "", "| Entry | Title | Weight | Family | Moves | Features | Cost | Entry sha256 |",
+          "|---|---|---|---|---|---|---|---|"]
     for e in EXPERIMENTS:
-        L.append("| [%s](#%s) | %s | %s | %s | %s | %s | `%s` |" % (
+        L.append("| [%s](#%s) | %s | %s | %s | %s | %s | %s | `%s` |" % (
             e["id"], e["id"].lower(), e["title"], e.get("weight") or "MISSING", e.get("family") or "-",
-            ", ".join(e["features"]), e["cost"], hashes.get(e["id"], "")))
+            ", ".join(e.get("moves") or []) or "-", ", ".join(e["features"]), e["cost"], hashes.get(e["id"], "")))
     L.append("")
     L += body
     L += ["## Back to the paper (summary)", "", "| Entry | Weight | Claims/reasons | Support | Null | Contrary |",
           "|---|---|---|---|---|---|"]
     for e in EXPERIMENTS:
         L.append("| %s | %s | %s | %s | %s | %s |" % (e["id"], e.get("weight") or "MISSING", ", ".join(e["targets"]),
-                                                    e["support"], e["null"], e["contrary"]))
+                                                    back_support(e), e["null"], e["contrary"]))
     return "\n".join(L) + "\n", hashes
 
 
@@ -500,17 +602,22 @@ def build_preamble():
         "- Read the entry verbatim before /speckit-plan. Copy its Primary metric, Analysis plan, Stopping rule, "
         "Exclusion rules and Seeds and pinning fields unchanged into plan.md section `Registered analysis`; an intended "
         "difference is a deviation in `%s/results/E-NN/deviations.md`, never a plan edit." % R6_DOCS,
-        "- Run with `python -I scripts/r6/run_experiment.py Exx` (studio CLI only, JSON in and out). The registered run "
-        "is made only from a clean committed tree after merging main (`git status --porcelain` empty); the manifest "
-        "records `git rev-parse HEAD`, the binary sha256, the build tree, the compiler version, seeds, the fixture "
-        "manifest hash and the entry sha256. A run from a dirty tree is a dry run and never the result.",
+        "- Run with `python -I scripts/r6/run_experiment.py Exx` (studio CLI only, JSON in and out). Registered runs "
+        "happen only on the evidence build that %s records: binaries built from its source commit with its preset and "
+        "compiler version (the runner refuses any other build: `not_run: wrong_build`), driven from a clean committed "
+        "tree after merging main (`git status --porcelain` empty). Mock and dry runs before the freeze are allowed and "
+        "never of record. The manifest records the evidence source commit, preset, compiler full version, `git rev-parse "
+        "HEAD` of the driving tree, seeds, the fixture manifest hash, the entry sha256 and the binary sha256 "
+        "(informational). A run from a dirty tree or another build is a dry run and never the result." % FREEZE,
         "- Outcomes: `support`, `null`, `contrary` and `not_estimable` (with reason and coverage table) complete the "
         "feature; record the outcome, never re-run to change it, list every deviation. `not_run` (for example "
         "`method_not_validated`, `freeze_mismatch`, a missing predecessor output) does not complete it: stop and report "
         "a blocker naming the missing predecessor.",
-        "- Evidence weight: only `contrast` or `census` entries with outcome support can move a claim reason; "
-        "`by_construction` results are reported as checks. Confirmatory entries name their claim family; Holm runs "
-        "across the family in the runner.",
+        "- Evidence weight (contrast, census, check, by_construction, reanalysis): only a `contrast` entry with a claim "
+        "family can move claim reasons, and only those in its `moves` field; the others are descriptions or checks. "
+        "Record the raw p of the primary only (and the raw outcome of the entry's support predicate); Holm runs once, in "
+        "the evidence pack R6-090, over each family's final primaries. Use only the methods in the entry's `Methods` "
+        "field, and its `Fallback method` only as a logged deviation.",
         "- LLM evidence only from recorded data (R6-220 corpus loader or stored responses), labelled `recorded <model> "
         "<date>`; missing cells are counted and listed, never synthesised; the mock arm is a pipeline check only.",
         "- Report the paper consequence by quoting the entry's `Back to the paper if <outcome>` field; never edit "
@@ -525,7 +632,8 @@ def build_preamble():
         "and tests pass (research-only: the governance and docs tests pass).",
         "4. Evidence files exist under `.autonomy/evidence/{mg_id}/` with command, exit code, log sha256 and revision.",
         "5. Build features: every acceptance scenario holds; behaviour not achieved means not done. Experiments: a "
-        "result file with outcome, estimate (interval where sampled) and MDE, weight and family.",
+        "result file with outcome, estimate (interval where sampled), raw p where inferential, MDE, weight, family and "
+        "the evidence build source commit.",
         "6. Work committed, main merged, slot clean (`git status --porcelain` empty).",
         "",
         "### P8 Blocker rule",
@@ -545,8 +653,8 @@ def build_preamble():
         "tests: count check <listed>/<named>; release <passed>/<total> exit <code>; core-release build exit <code>, "
         "tests <passed>/<total>",
         "evidence: <path> sha256 <hash> ...",
-        "outcome (experiments): <support|null|contrary|not_estimable|not_run> estimate <x> interval <ci> MDE <m> "
-        "weight <w> family <Cxx|->; paper: \"<quoted Back-to-the-paper field>\"",
+        "outcome (experiments): <support|null|contrary|not_estimable|not_run> estimate <x> interval <ci> raw p <p|-> "
+        "MDE <m> weight <w> family <Cxx-Rn|-> evidence build <commit>; paper: \"<quoted Back-to-the-paper field>\"",
         "deviations: <none|list>; known issues (MEDIUM/LOW): <none|list>",
         "blockers: <none|text with resume instructions>",
         "```",
@@ -562,7 +670,8 @@ DOMAIN_SETS = {
              "default, privacy, no credentials in evidence)",
     "experiment": "the build set plus preregistration fidelity (spec and plan cite the entry id and sha256 and do not "
                   "restate its statistics), outcome taxonomy (support, null, contrary, not_estimable, not_run and their "
-                  "dispositions), evidence weight and claim family stated, exclusions, seeds and pinning referenced, "
+                  "dispositions), evidence weight, claim family, moves, methods, fallback and support predicate cited "
+                  "from the entry, registered run on the evidence build, exclusions, seeds and pinning referenced, "
                   "metrics as diagnostics (no listening or participant wording)",
     "recorded": "recorded-data provenance (source paths and hashes, model and date labels, missing cells never "
                 "synthesised, intention-to-treat and per-protocol separate)",
@@ -722,8 +831,9 @@ def prompts(f, ctx):
         tests_txt = "Named tests (test-first): %s." % ", ".join(exact)
     lines = ["%s %s" % (head("tasks", "S5"), tests_txt)]
     if exps:
-        lines.append("Experiment order: freeze check of %s, mock or dry run, registered run from a clean tree, analysis "
-                     "exactly as registered, result file (outcome, estimate, interval where sampled, MDE)." % ", ".join(exps))
+        lines.append("Experiment order: freeze check of %s, mock or dry run, registered run on the evidence build (%s) "
+                     "from a clean tree, analysis exactly as registered, result file (outcome, estimate, interval where "
+                     "sampled, raw p, MDE)." % (", ".join(exps), FREEZE))
     p["tasks"] = "\n".join(lines)
     p["analyze"] = "%s%s" % (head("analyze", "S6"), (" Compare plan.md `Registered analysis` with %s." % ", ".join(exps))
                              if exps else "")
@@ -775,9 +885,10 @@ def render_prompts(feats, hashes):
                  "- **Tests (%d)**: %s" % (len(f["tests"]), ", ".join("`%s`" % t for t in f["tests"]))]
         if f["experiments"]:
             e0 = [EXP.get(x, {}) for x in f["experiments"]]
-            brief.append("- **Experiment**: %s; weight %s; family %s" % (
+            brief.append("- **Experiment**: %s; weight %s; family %s; moves %s" % (
                 ", ".join(entry_ref(x, hashes) for x in f["experiments"]),
-                ", ".join(e.get("weight") or "MISSING" for e in e0), ", ".join(e.get("family") or "-" for e in e0)))
+                ", ".join(e.get("weight") or "MISSING" for e in e0), ", ".join(e.get("family") or "-" for e in e0),
+                "; ".join(", ".join(e.get("moves") or []) or "-" for e in e0)))
         L += ['<a id="%s"></a>' % anchor(f), "", "## %s - %s" % (i, f["name"]), ""] + brief + ["",
               "### Spec Kit prompts", ""]
         for k, s in enumerate(SKILLS, 1):
@@ -830,12 +941,18 @@ def render_plan(feats, bl, gap):
          "Round 6 ends with the Paper v2 evidence pack (lead decision D1), produced by R6-090 and reconciled by R6-060: "
          "(a) Results v2: the recorded-LLM study (block A10 on the MG-286 cells through the R6-220 corpus loader), the "
          "paper-concession reruns and the mechanism results, null and contrary ones included; (b) a claim table for "
-         "C01..C20 (inventory.md rows C01-R1..C20-R4), before and after, where each entry states in its frozen text "
-         "which claim reasons it can move and its success threshold; (c) `scripts/r6/reproduce.py`, which rebuilds "
-         "every reported number from committed data and fails on any difference; (d) the studio CLI (R6-061) shipped as "
-         "a product feature with docs. A claim reason counts as newly backed only through an entry of evidence weight "
-         "`contrast` or `census` whose outcome is support; `by_construction` results are reported as checks and never "
-         "move a claim. Results reach the paper's tables through the evidence bridge (R6-058) and the results-to-paper "
+         "C01..C20 (inventory.md rows C01-R1..C20-R4), before and after, where each entry states in machine-readable "
+         "fields which claim reasons it can move (`moves`), its claim family (a claim reason) and its support predicate, "
+         "and the claim-table rules (thresholds, how a reason aggregates several entries) are frozen in R6-002 before any "
+         "registered run; (c) `scripts/r6/reproduce.py`, which rebuilds every reported number from committed data and "
+         "fails on any difference; (d) the studio CLI (R6-061) shipped as a product feature with docs. A claim reason "
+         "counts as newly backed only through a `contrast` entry with a claim family that lists the reason in its moves "
+         "and whose support predicate holds on the Holm-adjusted p; entries record raw p only and Holm is computed once, "
+         "in R6-090, over each family's final primaries. `census`, `check`, `by_construction` and `reanalysis` results "
+         "are descriptions or checks and never move a claim. Two phases, one evidence build: product features merge "
+         "first, " + FREEZE + " records the evidence build (source commit, preset, compiler version), and every "
+         "registered run, E26 and the pack run on it; R6-090 reuses a result on a match of entry hash, source commit, "
+         "preset, compiler version, seeds and fixtures, never on binary sha256. Results reach the paper's tables through the evidence bridge (R6-058) and the results-to-paper "
          "generator (R6-082) as proposals for the research lead. Nothing in the pack depends on a listening judgement, "
          "a participant, or a model call made during Round 6.", "",
          "## Rules for every feature", "",
@@ -858,7 +975,7 @@ def render_plan(feats, bl, gap):
              len(feats), feats[0]["n"], feats[-1]["n"], n_exp_feat, n_inst, len(T), len(bl)),
          "- Experiments: %d preregistered entries, all offline (0 USD)." % len(EXPERIMENTS),
          "- Baseline: Round 5 merged code; root predecessor MG-643.",
-         "- Round 5 status: 29/32 pass at 85739b61 (MG-638, MG-639, MG-643 pending). Passing a gate is not an "
+         "- Round 5 status: 28/32 pass on main at d6ed945d (2026-12-04; MG-621 reopened, MG-638, MG-639, MG-643 pending; a batch gate is running). Main already has the pinned model with no fallback and no-resend of uncertain requests (3196e3e5), audit v2 with latency (71c309d2), the notes-only key estimate (5133b933) and engine_version per revision (c7f9ed1c); the prompt key-parser fix is in progress. Passing a gate is not an "
          "evaluation; nothing in this plan treats it as evidence for a claim.",
          "- Inputs: `inventory.md` (RP-158: 20 claims x 4 reasons vs code). Artefacts: `ledger-proposal.json` (RP-160), "
          "`prompts.md` (RP-161, one file, eight Spec Kit prompts per feature), `experiments-r6.md` (RP-162). All four "
@@ -867,8 +984,8 @@ def render_plan(feats, bl, gap):
          "## Golden principles (binding for every Round 6 feature)", "",
          "1. Preregister: every experiment has a frozen entry (per-entry sha256 in the experiments index, checked by the runner before the first run); deviations are logged.",
          "2. State the falsifier; include baselines and ablations (plan vs no plan; procedural vs learned vs checked-LLM realiser).",
-         "3. Fixed seeds, pinned builds, sha256 hashes and manifests; the compiler is recorded.",
-         "4. Report null and contrary results like supporting ones; a feature is done when its analysis ran, not when it supports; only contrast or census entries with outcome support move a claim reason.",
+         "3. Fixed seeds, one frozen evidence build (" + FREEZE + ": source commit, preset, compiler version) for every registered run, sha256 hashes and manifests; mock and dry runs before the freeze are never of record.",
+         "4. Report null and contrary results like supporting ones; a feature is done when its analysis ran, not when it supports; only a contrast entry with a claim family moves the claim reasons it lists, decided on the Holm-adjusted p in R6-090.",
          "5. No fabricated listening and no human-participant study; metrics are diagnostics, not quality judgements.",
          "6. Independent fixtures, no copied music, no artist imitation.",
          "7. Measure before claiming benefit (new modes stay opt-in until their experiment reports).",
@@ -940,13 +1057,15 @@ def render_plan(feats, bl, gap):
           "- Detector error rates are against planted transforms from our own fixtures, not human-annotated corpora.",
           "- Human-reference bands use published statistics with their own definitions; mismatched measures are refused, "
           "so some metrics will have no band.",
-          "- The plan assumes Round 5 as gated at 85739b61; any Round 5 change after that is a divergence to note.", ""]
+          "- The plan assumes main as of d6ed945d; any later Round 5 change is a divergence to note.", ""]
     return "\n".join(L)
 
 
 def main():
     feats = sorted(FEATURES, key=lambda f: f["n"])
+    finalize_freeze(feats)
     finalize_calibration(feats)
+    finalize_e26(feats)
     finalize_release(feats)
     finalize_integration(feats)
     bl = batches(feats)

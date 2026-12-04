@@ -559,8 +559,8 @@ RECORDED = ("Recorded-plan stratum (descriptive): the loop and best-of-N start f
             "LLM-written inputs, never a model result.")
 
 X(29, "Autonomous loop vs one-shot best-of-N at matched compute (with repair-vs-resample and stop-rule secondaries)",
-  "Does the bounded autonomous loop (check, locate, repair, select, stop) satisfy more checked brief constraints than "
-  "one-shot best-of-N with the same check at the same evaluation budget, and on the same traces, does located repair "
+  "Does the bounded autonomous loop (check, locate, repair, select, stop) satisfy more checked note-level brief "
+  "constraints than one-shot best-of-N with the same check at the same evaluation budget, and on the same traces, does located repair "
   "beat resampling and does the preregistered stop rule keep satisfaction while spending less?",
   ["C06-R1", "C06-R3", "C06-R4", "C02-R4", "C12-R4"], ["R6-097"],
   "Arms (budget 12 evaluations per song): L full loop (R6-091 with R6-094 locator, R6-037 located repair, R6-095 "
@@ -572,14 +572,17 @@ X(29, "Autonomous loop vs one-shot best-of-N at matched compute (with repair-vs-
   "workflow bound kMaxWorkflowCritiqueRounds), 4, 8; patience 1, 2, 3 x margin 0, 0.01; default D (target, or "
   "patience 2 at margin 0.01, or 8 iterations, or budget); hindsight oracle; a 10% rerun census with D active must "
   "reproduce the truncated traces. Failed-constraint secondary (the former E21): 48 single failed-constraint cases "
-  "(R6-037; tempo/metre, key, length/sections, chord fit) under located repair vs resample at matched budget, rounds "
+  "(R6-037; realised key and chord fit only) under located repair vs resample at matched budget, rounds "
   "1..4. " + RECORDED,
   "24 briefs x 5 seeds per arm; unit = brief (share of seeds fully satisfied); paired by brief. With n = 24 the "
   "Wilcoxon signed-rank test has about 0.8 power for a standardised paired effect of 0.6 at alpha 0.05; the MDE at the "
-  "achieved n is reported before Holm in the C06 family. Recorded-plan stratum: prompts with an accepted Claude plan "
+  "achieved n is reported before the run. Recorded-plan stratum: prompts with an accepted Claude plan "
   "(n stated), descriptive.",
-  "Brief-level full-satisfaction rate (all R6-007 hard fields: tempo, metre, realised key by KeyEvidence::NotesOnly, "
-  "length, sections, chord fit hold at stop), L minus O.",
+  "Brief-level full-satisfaction rate on the note-level fields both strategies can change (realised key by "
+  "KeyEvidence::NotesOnly and chord fit hold at stop), L minus O. Plan-level fields (tempo, metre, length, sections) "
+  "are excluded from the primary and stated as such: they do not vary with the engine seed, so best-of-N over seeds "
+  "can never fix them while located repair edits the field directly, which would make L above O by construction; they "
+  "are reported as a by_construction check.",
   "Anytime AUC (best-so-far satisfaction vs evaluations); evaluations to first full satisfaction; L vs R; L vs G; L vs "
   "S; held-out guards not in the objective (R6-012 recurrence-ceiling violations, R6-014 seam metrics) as "
   "exploitation checks; failure counts per R6-094 code; stop rules: D minus fixed-8 satisfaction (non-inferiority, "
@@ -588,7 +591,7 @@ X(29, "Autonomous loop vs one-shot best-of-N at matched compute (with repair-vs-
   "breaking another constraint by round 2, located repair vs resample (exact McNemar); recorded-plan stratum rates "
   "(descriptive).",
   "Exact Wilcoxon signed-rank on paired brief rates, Hodges-Lehmann shift with percentile bootstrap 95% CI (10,000, "
-  "seed 20261203, briefs resampled); Holm within the C06 family for the primary; secondaries Holm within the entry; "
+  "seed 20261203, briefs resampled); raw p recorded by the runner and adjusted once in R6-090 within family C06-R1 for the primary (one-sided, L above O); secondaries Holm within the entry; "
   "rerun census as counts; pre-named fallback if the runner refuses Wilcoxon: paired sign test.",
   "Fixed n; every brief x seed x arm cell runs once; traces computed once; no interim looks.", "offline",
   "L does not exceed O: Wilcoxon p >= 0.05 or the Hodges-Lehmann CI includes 0.",
@@ -600,7 +603,9 @@ X(29, "Autonomous loop vs one-shot best-of-N at matched compute (with repair-vs-
   "O beats L: the paper says matched best-of-N was better in MidiGenesis; the autonomous default becomes best-of-N "
   "(engineering note) and C06 is narrowed.",
   seeds=AUTO_SEEDS,
-  weight="contrast", family="C06")
+  weight="contrast", family="C06-R1", moves=["C06-R1"],
+  methods=["wilcoxon_signed_rank_exact", "hodges_lehmann", "percentile_bootstrap_ci", "exact_mcnemar", "holm"],
+  fallback="sign_test", support_rule="holm_p < 0.05 and hl_shift(L - O) > 0 on note-level full satisfaction")
 
 X(31, "Album coherence: album loop vs shared bible vs independent songs",
   "Does the autonomous album loop raise held-out cross-track motif links above chance relative to a shared bible "
@@ -627,9 +632,9 @@ X(31, "Album coherence: album loop vs shared bible vs independent songs",
   "signature, motif coverage over chance) for A, B and C; percentile of A's chosen order among all 720 orders; "
   "within-album diversity (mean pairwise fingerprint distance) A vs C as non-inferiority with margin 0.05; "
   "near-duplicate pairs per album (R6-102); evaluations used.",
-  "Exact Wilcoxon signed-rank on paired album means, Hodges-Lehmann shift with percentile bootstrap 95% CI (10,000, "
+  "Exact Wilcoxon signed-rank (one-sided, A above B) on paired album means for the primary, raw p recorded by the runner and adjusted once in R6-090 within family C18-R1; Hodges-Lehmann shift with percentile bootstrap 95% CI (10,000, "
   "seed 20261203, album briefs resampled); diversity non-inferiority by one-sided bootstrap lower bound; secondaries "
-  "Holm within the entry.",
+  "Holm within the entry; pre-named fallback: paired sign test.",
   "Fixed n; no interim looks.", "offline",
   "A not higher than B on the held-out link rate over chance (p >= 0.05 or CI includes 0), or A fails diversity "
   "non-inferiority against C.",
@@ -640,7 +645,9 @@ X(31, "Album coherence: album loop vs shared bible vs independent songs",
   "A links less or homogenises: reported; the album loop stays opt-in and C18 states the trade-off.",
   seeds=SEEDS + " Offline engines only; the mock plan arm is a pipeline check, never reported as a model result; no "
   "provider call; zero outbound connections.",
-  weight="contrast", family="C18")
+  weight="contrast", family="C18-R1", moves=["C18-R1"],
+  methods=["wilcoxon_signed_rank_exact", "hodges_lehmann", "percentile_bootstrap_ci", "tost", "holm"],
+  fallback="sign_test", support_rule="holm_p < 0.05 and hl_shift(A - B) > 0 and diversity non-inferior to C")
 
 X(32, "Near-duplicate guard calibration and album duplicate rate",
   "Does the album near-duplicate guard find planted near-copies (transposed, re-rhythmed, re-voiced, section "
@@ -655,13 +662,13 @@ X(32, "Near-duplicate guard calibration and album duplicate rate",
   "Jaccard (src/analysis/diversity.cpp); all detectors come from the one shared library. Part 2: E31 arm-A albums rerun with the guard off vs on (same seeds) and arm C.",
   "Split by song: 12 calibration, 12 test songs; test set 12 x 5 = 60 planted positives and 60 intended-reuse "
   "negatives (Wilson half-width about 0.1 near 0.85); part 2: 12 album briefs x 3 seeds, unit = album brief, paired.",
-  "Recall of the frozen guard on test-split planted near-duplicates (Wilson 95% lower bound).",
+  "Recall of the frozen guard on test-split planted near-duplicates (per-song mean over the 12 test songs).",
   "False-flag rate on intended-reuse pairs (Wilson upper bound); recall per transform type; recall of the two "
   "comparison detectors on the same positives (exact McNemar vs the guard); near-duplicate pairs per album guard on "
   "vs off (Wilcoxon signed-rank) and vs arm C."
   " Red-team case RT-C18-1: the album checks cannot separate an album built with a shared bible from an album of near-duplicate tracks (AUC <= 0.6, upheld).",
-  "Wilson intervals for rates; exact McNemar for detector comparisons; Wilcoxon signed-rank with Hodges-Lehmann CI "
-  "for part 2; Holm across secondaries.",
+  "One-sided t test on per-song recall means against 0.8 (12 test songs, cluster level), raw p recorded by the runner and adjusted once in R6-090 within family C18-R4; Wilson intervals for rates; exact McNemar for detector comparisons; Wilcoxon signed-rank with Hodges-Lehmann CI "
+  "for part 2; Holm across secondaries; pre-named fallback: sign test on per-song recall above 0.8.",
   "Fixed n; threshold frozen before the test split is read.", "offline",
   "Wilson lower bound of recall below 0.8, or the intended-reuse false-flag upper bound above 0.1.",
   "C18-R4 may cite a calibrated album duplication guard with stated recall and false-flag rate; C19-R2 may cite "
@@ -670,4 +677,6 @@ X(32, "Near-duplicate guard calibration and album duplicate rate",
   "The guard misses planted types or flags intended reuse: the types are named in the paper and the guard is not "
   "used for selection.",
   seeds=SEEDS + " Offline only; no provider call; zero outbound connections.",
-  weight="contrast", family="C18")
+  weight="contrast", family="C18-R4", moves=["C18-R4"],
+  methods=["cluster_mean_t", "wilson_ci", "exact_mcnemar", "wilcoxon_signed_rank_exact", "hodges_lehmann", "mann_whitney_auc", "holm"],
+  fallback="sign_test", support_rule="holm_p < 0.05 and mean_song_recall > 0.8 and false_flag_upper <= 0.1")
