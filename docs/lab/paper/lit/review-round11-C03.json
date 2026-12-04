@@ -1,0 +1,138 @@
+{
+ "reviewer": "independent-review-round11-C03",
+ "date": "2026-12-03",
+ "scope": "Independent second review of four pre-LLM symbolic-music-language candidates proposed by the RP-165 finding-12 literature agent (prellm/candidates.json) and cleared for access by the lead: Anders 2007 (Strasheela thesis), Keller and Morrison 2007 (SMC'07, Zenodo), Pachet and Roy 2001 (Constraints 6(1), author preprint), Hudak 2012 (The Haskell School of Music, draft v2.4). Rejected by the lead on access and not reviewed: Anders and Miranda 2011 (mailing-list copy), Steedman 1984 (JSTOR rehost); identity-only candidates stay uncited. Sorts after review-round10-C03.json. No other C03 entry is re-reviewed.",
+ "method": "Read C03.json (claim, R1-R4 revised texts, links, notes, argument notes) and argument-nodes/C03.md. Identity: Crossref works/10.1023/A:1009897225381 and works/10.1017/9781108241861; DataCite dois/10.5281/zenodo.849479; thesis and draft from their title pages (no DOI). OpenAlex not called. Cached files hashed (all four equal to the recorded cache_sha256); all four source URLs re-fetched into a new empty scratch folder with a plain User-Agent (HTTP 200 each) and hashed again, equal. Text extracted with pdftotext -layout. Read in full: Pachet and Roy, Keller and Morrison. Read for the thesis: title page, abstract, Sec 1.1-1.2, 2.6, 9.3, 11.1-11.2; for the draft: preface, Sec 1.8, 11.1-11.3. Verdict and directness are my own, applying the C03 definition (direct only if the work itself measures the mechanism on symbolic music; design descriptions and narrative surveys are indirect).",
+ "full_text": [
+  {
+   "work_key": "thesis:anders2007-strasheela",
+   "source_url": "https://strasheela.sourceforge.net/documents/TorstenAnders-PhDThesis.pdf",
+   "cache_file": "C:/GIT/MidiGenesis/docs/lab/pdf/thesis_anders2007-strasheela.pdf",
+   "sha256": "666e214699d4a0159be765e579e749c43229102b398296b3ab20c7576cf67fc1",
+   "bytes": 3665711,
+   "pages": 244,
+   "read": "located sections"
+  },
+  {
+   "work_key": "doi:10.5281/zenodo.849479",
+   "source_url": "https://zenodo.org/records/849479/files/smc_2007_055.pdf",
+   "cache_file": "C:/GIT/MidiGenesis/docs/lab/pdf/doi_10.5281_zenodo.849479.pdf",
+   "sha256": "31c72697ce1692236f3475cd9f5112943094d925585ace8985e584c522ccc842",
+   "bytes": 411879,
+   "pages": 8,
+   "read": "yes, in full"
+  },
+  {
+   "work_key": "doi:10.1023/A:1009897225381",
+   "source_url": "https://www.francoispachet.fr/wp-content/uploads/2021/01/pachet-01-Musical_Harmonization_with_Constraints.pdf",
+   "cache_file": "C:/GIT/MidiGenesis/docs/lab/pdf/doi_10.1023_A_1009897225381.pdf",
+   "sha256": "2eedc6cebaca66733133e1e41b2ae52f773f10c56a92eec32909052480a6200e",
+   "bytes": 77934,
+   "pages": 11,
+   "read": "yes, in full"
+  },
+  {
+   "work_key": "book:hudak2012-hsom-draft",
+   "source_url": "https://www.cs.yale.edu/homes/hudak/Papers/HSoM.pdf",
+   "cache_file": "C:/GIT/MidiGenesis/docs/lab/pdf/book_hudak2012-hsom-draft.pdf",
+   "sha256": "8852c76d227ed2d44edb4273d52f592f2955b985fa86ad93d81466dc65f82a19",
+   "bytes": 2430291,
+   "pages": 353,
+   "read": "located sections"
+  }
+ ],
+ "links": [
+  {
+   "reason": "C03-R1",
+   "work_key": "thesis:anders2007-strasheela",
+   "reviewer": "independent-review-round11-C03",
+   "identity": "ok (no DOI; PDF title page: title as recorded, Torsten Anders, School of Music & Sonic Arts, Queen's University Belfast, PhD in Music (Music Technology), 13 February 2007; author-hosted on the Strasheela project site at SourceForge)",
+   "locator_checked": "yes (Abstract p.iii; Sec 1.2 pp.2-3; Sec 2.6 pp.24-25; Sec 9.3 pp.183-185; Sec 11.1-11.2 pp.203-205)",
+   "finding_accurate": "yes (for the finding text in the C03.json link: Sec 1.2 p.3 states that a CSP solution is consistent with all constraints and the program generates music complying with the modelled theory; Sec 11.2 pp.204-205 states the need for full formalisation, partly informal theories and rules that mostly express preferences)",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes: source re-fetched to a fresh folder, sha256 666e2146... equal to the cached copy; copied to C:/GIT/MidiGenesis/docs/lab/pdf/thesis_anders2007-strasheela.pdf (gitignored)",
+   "notes": "Own reading. Supports R1 (hold by construction; hand-formalisation cost) but as a design description, so indirect under the C03 definition (no measured rule-satisfaction rate; review-round4-C03.json MorpheuS rule). The first reviewer's record leaned on Sec 2.6 (text format vs data abstraction): accurate in substance, though the thesis does not literally 'recommend' text as I/O over an internal model; it notes that some systems (ENP) combine both and describes Strasheela doing so (Sec 5.3, Sec 5.6). Sec 2.6 bears on MGL design discussion, not on any C03 reason, so the link rests on Sec 1.2 and 11.2. Extra finding for the lead: Sec 9.3 p.184 reports the prototype's random value ordering is indeterministic, a qualifier for R4's 'by design' (reproducibility must be engineered); not added as contrary here."
+  },
+  {
+   "reason": "C03-R1",
+   "work_key": "doi:10.5281/zenodo.849479",
+   "reviewer": "independent-review-round11-C03",
+   "identity": "ok (DataCite 10.5281/zenodo.849479: 'A Grammatical Approach To Automatic Improvisation', Keller, Robert M.; Morrison, David R.; 2007; Zenodo; CC BY 4.0; IsPartOf ISSN 2518-3672 and ISBN 978-960-6608-75-9; PDF running head SMC'07, 11-13 July 2007, Lefkada; pages 330-337)",
+   "locator_checked": "yes (Sec I-III p.330; Sec IV-V p.331; Sec VI-VIII p.332; Sec IX-XI pp.332-334; Sec XII-XV pp.334-335; Sec XVI-XVII p.336)",
+   "finding_accurate": "yes (for the finding text in the C03.json link; P(N) productions fit N beats, Sec XI p.333; approach tones force a chord tone, Sec IX p.333; range, interval and leap-probability controls, Sec X p.333; weights 'derived empirically by adjusting', Sec XI p.334; evaluation 'mostly subjective', Sec XV p.335)",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes: source re-fetched to a fresh folder, sha256 31c72697... equal to the cached copy; copied to C:/GIT/MidiGenesis/docs/lab/pdf/doi_10.5281_zenodo.849479.pdf (gitignored)",
+   "notes": "Own reading. Supports R1 weakly and indirectly: a design description of a training-free grammar realiser whose written structure holds by construction, with hand-tuned weights; no compliance is measured, and only some written controls are hard (interval limits admit a leap probability), so it must not be cited for 'all constraints hold'. The first reviewer's 90% figure is accurate only for the earlier random-pitch tool with uniform eighth notes and no repeated notes (Sec V); it is not evidence about the grammar. Not counted as R2 support: syncopation-by-weights is a design statement, never measured."
+  },
+  {
+   "reason": "C03-R1",
+   "work_key": "doi:10.1023/A:1009897225381",
+   "reviewer": "independent-review-round11-C03",
+   "identity": "ok (Crossref 10.1023/A:1009897225381: 'Musical Harmonization with Constraints: A Survey', Francois Pachet, Pierre Roy, Constraints 6(1) 7-19, 2001-01, Springer; the preprint header gives the same citation)",
+   "locator_checked": "yes (read in full: Sec 1.1-1.4, 2.1-2.5, 3; unpaginated preprint, so locators are sections)",
+   "finding_accurate": "yes (for the finding text in the C03.json link; Sec 1.1 last paragraph: respecting the rules does not guarantee musically meaningful or interesting results, rules 'merely syntactic'; Sec 1.4: rules as constraints holding in all solutions; Sec 2.4: entering the rules explicitly is a hard task; Sec 3: technical problem solved, nice melodies unsolved because such rules are not known)",
+   "verdict": "supports",
+   "directness": "indirect",
+   "full_text": "yes: source re-fetched to a fresh folder, sha256 2eedc6ce... equal to the cached copy; copied to C:/GIT/MidiGenesis/docs/lab/pdf/doi_10.1023_A_1009897225381.pdf (gitignored)",
+   "notes": "Own reading. The first reviewer marked it direct; I label it indirect because it is a narrative survey that tests no mechanism itself (C03 round-2/RP-046 rule applied to Fernandez and Vico and Herremans et al.). It is the clearest literature statement of R1's quality caveat. Also relevant at claim level: Sec 2.3 describes building a harmonisation plan first and then realising chords with a simple constraint system (Henz et al. 1996; Zimmermann 2001), a pre-LLM plan-then-realise pattern; not used as evidence for any reason. Access note: the author-site copy ends with a third-party repository footer ('View publication stats'); the lead accepted it as the author's copy."
+  }
+ ],
+ "not_added": [
+  {
+   "work_key": "book:hudak2012-hsom-draft",
+   "title": "The Haskell School of Music: From Signals to Symphonies (Version 2.4, 22 February 2012, author draft)",
+   "identity": "ok for the draft (title page: Paul Hudak, Yale University, Version 2.4 (February 22, 2012)); the later book is Crossref 10.1017/9781108241861 (Hudak and Quick, The Haskell School of Music, Cambridge University Press, 2018-09-21), not read",
+   "source_url": "https://www.cs.yale.edu/homes/hudak/Papers/HSoM.pdf",
+   "cache_sha256": "8852c76d227ed2d44edb4273d52f592f2955b985fa86ad93d81466dc65f82a19",
+   "locator_checked": "yes (Preface pp.xiv-xv; Sec 1.8 pp.22-23; Sec 11.1 pp.163-165; Sec 11.3 pp.168-169)",
+   "finding_accurate": "yes (Euterpea succeeds Haskore; music as a Haskell data type with sequential (:+:) and parallel (:=:) composition; Sec 11.1 defines musical equivalence as equal performance including duration; Sec 11.3 lists axioms such as associativity of both compositions and rest 0 as a zero, allowing meaning-preserving transformations)",
+   "verdict": "irrelevant",
+   "directness": "n/a",
+   "added": "no",
+   "notes": "Accurate, but it bears on no C03 reason: it is about an embedded music language and its algebraic semantics, not about constraints held by a realiser (R1), measured parameter control (R2), checkable constraints vs LLMs (R3) or seeded reproducibility (R4). Citable as related work for prior symbolic music languages (and possibly C01's canonical-equivalence discussion) without counting. Cite as the 2012 draft, not the 2018 book. The draft's front matter says all rights reserved; the lead accepted the author-hosted copy for reading. Copied to C:/GIT/MidiGenesis/docs/lab/pdf/book_hudak2012-hsom-draft.pdf (gitignored) for the record."
+  }
+ ],
+ "contrary_reviews": [],
+ "missed_contrary": [],
+ "reasons": [
+  {
+   "id": "C03-R1",
+   "countable_links": 6,
+   "direct_links": 0,
+   "comment": "Three links added (Anders 2007, Keller and Morrison 2007, Pachet and Roy 2001), all supports and indirect: R1 goes from 3 to 6 countable, still 0 direct, so the no-direct closure stands. Pachet and Roy is the strongest literature statement of both R1 halves (rules hold in every solution; compliance is syntactic, not quality; encoding rules is hard)."
+  }
+ ],
+ "argument_notes": [
+  {
+   "reason": "C03-R1",
+   "verdict": "follows; optional addition",
+   "comment": "Optional sentence for the argument note: 'Pre-LLM constraint and grammar systems state the same property and its limits: a solution satisfies every written rule (Anders 2007), harmonisation under textbook rules is technically solved yet rule compliance is only syntactic and rules are hard to enter (Pachet and Roy 2001), and a hand-weighted grammar realiser keeps its written structure while its quality was judged only informally (Keller and Morrison 2007).'"
+  }
+ ],
+ "claims": [
+  {
+   "id": "C03",
+   "comment": "Round 11: three pre-LLM works added to C03-R1 as supports, indirect (R1 6 countable, 0 direct); Hudak 2012 HSoM draft accurate but irrelevant to C03's reasons (related work only). Side finding: Anders 2007 Sec 9.3 shows a procedural engine's randomised search is not reproducible unless built to be, a qualifier for R4. Counts: R1 6/0, R2 4/4, R3 4/1, R4 6/0 (R2-R4 unchanged)."
+  }
+ ],
+ "totals": {
+  "links_reviewed": 4,
+  "supports": 3,
+  "partial": 0,
+  "irrelevant": 1,
+  "added": 3,
+  "contrary_entries_reviewed": 0,
+  "closest_work_reviewed": 0,
+  "directness_changed": [
+   "doi:10.1023/A:1009897225381 direct -> indirect (first reviewer's label; narrative survey)",
+   "thesis:anders2007-strasheela direct -> indirect (design description)",
+   "doi:10.5281/zenodo.849479 direct -> indirect (design description)"
+  ],
+  "missed_works": 0,
+  "false_statements_found": 0,
+  "locator_fixes": 1
+ },
+ "integrate_py_note": "Each links entry has identity 'ok...', locator_checked 'yes...', finding_accurate 'yes...' and verdict 'supports'; the C03.json links carry access full_text, revision 3, source_url and cache_sha256, so integrate.py counts all three for C03-R1."
+}
