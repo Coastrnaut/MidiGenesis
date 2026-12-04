@@ -71,8 +71,8 @@ A schedule file with an unknown fault class, a call number below 1, an HTTP stat
 - A schedule that names a call number larger than the number of calls made: the unused entries are reported as not reached, never silently dropped.
 - Malformed output: the call succeeds at the transport level but its text is not the authored reply (so downstream validation must catch it); the record still names the fault.
 - Truncated stream: partial output is discarded and the call fails with the same failure code the real stream decoder uses for an incomplete stream.
-- Cancellation before a call: the call fails as cancelled and no fault is consumed.
-- Requests the authored mock would refuse as invalid are refused the same way; faults never hide request validation.
+- Cancellation before a call: the call fails as cancelled, labelled mock; it is not a counted call, consumes no fault and no authored reply, and writes no fault record.
+- Requests the authored mock would refuse as invalid are refused the same way, labelled mock; faults never hide request validation, and an invalid request is not a counted call (no fault consumed, no record).
 
 ## Requirements *(mandatory)*
 
@@ -80,9 +80,9 @@ A schedule file with an unknown fault class, a call number below 1, an HTTP stat
 
 - **FR-001**: The system MUST provide a fault-injection provider that wraps the existing scripted mock provider and returns, per call, either the authored reply or the fault the schedule declares for that call.
 - **FR-002**: The fault classes MUST be exactly: `refusal`, `malformed_output`, `truncated_stream`, `timeout`, `rate_limited` (HTTP 429), `server_error` (HTTP 500-599, default 500), `uncertain_delivery`, `latency` and `usage`; each failing class maps to one existing provider failure kind and a stable failure code (no new failure kinds).
-- **FR-003**: Faults MUST come from a declared schedule (a JSON file or the same JSON in memory) listing entries with a 1-based call number, a fault class and optional parameters (HTTP status, simulated latency in ms, reported input/output tokens, malformed text); an empty schedule means no faults.
-- **FR-004**: The provider MUST always report itself as a mock, stamp every response as mock with provider kind `mock`, and keep a cost of exactly 0 USD on every call; it MUST NOT contact any network or wait in real time (latency is simulated and recorded only).
-- **FR-005**: The provider MUST keep one fault record per call (call number, fault class or `none`, failure kind and code, HTTP status, simulated latency, reported usage, cost 0 USD, delivery outcome `delivered`, `failed` or `uncertain`, label `mock`) and export the records as JSON in call order.
+- **FR-003**: Faults MUST come from a declared schedule (a JSON file or the same JSON in memory) listing entries with a 1-based call number (calls are counted in send order, only requests that pass validation and are not cancelled count), a fault class and optional parameters (HTTP status, simulated latency in ms, reported input/output tokens, malformed text); an empty schedule means no faults.
+- **FR-004**: The provider MUST always report itself as a mock, stamp every response (success and failure) as mock with provider kind `mock` (the label `mock` means: the response's mock flag is true and its provider kind is `mock`; a fault record's `label` field is `mock`; an audit record of the session audit recorder has `mock: true` and provider kind `mock`), and keep a cost of exactly 0 USD on every call; it MUST NOT contact any network or wait in real time (latency is simulated and recorded only).
+- **FR-005**: The provider MUST keep one fault record per call (call number, fault class or `none`, failure kind and code, HTTP status, simulated latency, reported usage, cost 0 USD, delivery outcome `delivered`, `failed` or `uncertain`, label `mock`) and export the records as JSON in call order; records hold no prompt text, answer bodies or credentials.
 - **FR-006**: Given the same authored replies and schedule, the responses and the fault-record JSON MUST be identical on every run.
 - **FR-007**: An `uncertain_delivery` call MUST be reported as uncertain and never resent by the provider; the provider performs no retries of any kind.
 - **FR-008**: Loading a schedule MUST refuse unknown fault classes, call numbers below 1, duplicate call numbers, HTTP statuses outside the class's range, negative latency or token counts and any declared cost other than 0, each with a stable error code naming the entry.
@@ -91,6 +91,7 @@ A schedule file with an unknown fault class, a call number below 1, an HTTP stat
 - **FR-011**: A label check MUST report any response or record that lacks the mock label as a failure (the detectable failure of this feature).
 - **FR-012**: The feature MUST stay in the Qt-free, network-free core: it runs in-process only, makes zero outbound connections and adds no new reply or replay logic (authored replies come from the existing scripted mock, recorded replies only from the existing replay provider).
 - **FR-013**: The feature MUST NOT contact any provider or change offline behaviour: the offline default, provider selection, consent and budget behaviour of the studio stay exactly as before, and every dry run costs 0 USD.
+- **FR-014**: An injected fault MUST be a provider response outcome only: the feature adds no provider failure kind, no CLI command, no process exit code and no verdict field; consumers see faults exactly as they see real provider failures.
 
 ### Key Entities
 
@@ -112,6 +113,7 @@ A schedule file with an unknown fault class, a call number below 1, an HTTP stat
 
 - Dry runs use authored replies only; recorded replies come only from the existing replay provider, which this feature does not change.
 - The provider is used in-process by experiment runners and tests; studio CLI exposure of providers is a later feature (R6-063).
+- No studio CLI surface, exit codes or `result.outcome` verdicts are added here (R6-061 table unchanged).
 - Simulated latency is reported in records and audit-compatible fields; it is never slept.
 - Out of scope (preamble P2): Debug builds, paid or live-local provider calls, ledger and paper edits.
 
