@@ -30,7 +30,8 @@
      "counterevidence": "Same work notes local-first gives up the easy real-time collaboration and cross-device access of cloud apps (Sec 1-2), a utility cost.",
      "cache_sha256": "60c6e47c3b648fbe73c1613f28251bd5c3f4c3ecd534127653684ee3194c9aa2",
      "revision": 2,
-     "change": "locator given in proceedings pages (reviewer)"
+     "change": "locator given in proceedings pages (reviewer)",
+     "music_domain": false
     },
     {
      "work_key": "doi:10.1109/TSE.2008.88",
@@ -53,7 +54,8 @@
      "counterevidence": "none found",
      "cache_sha256": "5c59dfba8a936ddec09721d339702c9d485663afdf4afe859db69f1bdc5d8746",
      "revision": 2,
-     "change": "relabelled indirect (reviewer): normative privacy-engineering framework"
+     "change": "relabelled indirect (reviewer): normative privacy-engineering framework",
+     "music_domain": false
     },
     {
      "work_key": "doi:10.1007/978-3-642-55415-5_38",
@@ -74,7 +76,8 @@
      "limitations": "Normative strategy catalogue; no empirical evaluation; the paper itself notes no design patterns were known for SEPARATE (Sec 6.2).",
      "directness": "indirect",
      "counterevidence": "none found",
-     "cache_sha256": "ae9ae91720f011ac516708876e49ae9753d0bc08e01ccb23ae5f46832dafb350"
+     "cache_sha256": "ae9ae91720f011ac516708876e49ae9753d0bc08e01ccb23ae5f46832dafb350",
+     "music_domain": false
     },
     {
      "work_key": "doi:10.18653/v1/2025.naacl-long.173",
@@ -100,7 +103,8 @@
      "source_url": "https://arxiv.org/pdf/2410.17127",
      "revision": 3,
      "change": "added in evidence round 2 (RP-038..RP-117 ev2-e worker); full text read from cached arXiv PDF at the locator",
-     "lead_fix": "page range added to venue; finding no longer presents the definitional 100 as a measurement; entailment marked hybrid, per review-round2-C10-C11-C12-C14.json; round 3: 88.2 to 77.2 attributed to redaction of the remote query (review-round3-C10.json)"
+     "lead_fix": "page range added to venue; finding no longer presents the definitional 100 as a measurement; entailment marked hybrid, per review-round2-C10-C11-C12-C14.json; round 3: 88.2 to 77.2 attributed to redaction of the remote query (review-round3-C10.json)",
+     "music_domain": false
     },
     {
      "work_key": "arxiv:2604.12064",
@@ -584,7 +588,8 @@
      "counterevidence": "none found",
      "cache_sha256": "ae9ae91720f011ac516708876e49ae9753d0bc08e01ccb23ae5f46832dafb350",
      "revision": 2,
-     "change": "relabelled indirect (reviewer): normative principle, no measured bound"
+     "change": "relabelled indirect (reviewer): normative principle, no measured bound",
+     "music_domain": false
     },
     {
      "work_key": "arxiv:2310.07298",
@@ -600,12 +605,13 @@
      "access": "full_text",
      "locator": "Sec 5, Fig. 4 (p. 7) and Sec 6, Table 3 (p. 8)",
      "finding": "GPT-4 inferred personal attributes (location, income, sex and others) from real Reddit comments with 85.5% top-1 accuracy; after text anonymization with an industry tool, location accuracy only fell from 86% to 55%.",
-     "entailment": "Shows that any free text included in a request leaks inferable personal attributes, so excluding non-essential text (minimization) matters more than redaction alone.",
+     "entailment": "Shows that free text included in a request can leak inferable personal attributes, and that anonymizing the retained text only partly removes them (Table 3), so minimization limits what is sent but not what can be inferred from what remains.",
      "context": "PersonalReddit dataset of 520 profiles; adversarial attribute inference by 9 LLMs.",
      "limitations": "Attacker deliberately prompts for inference; a provider processing musical briefs is a different threat model; text is social media, not music plans.",
      "directness": "indirect",
      "counterevidence": "Same work shows anonymization of retained text is only partly effective (Table 3), so minimization of scope, not redaction, is needed; no evidence that minimal structured payloads are leak-free.",
-     "cache_sha256": "1acb05f148494739ba962d1387b0b7da09521313458906c4911bd689a2419e2c"
+     "cache_sha256": "1acb05f148494739ba962d1387b0b7da09521313458906c4911bd689a2419e2c",
+     "music_domain": false
     },
     {
      "work_key": "doi:10.1145/3613904.3642385",
@@ -627,7 +633,8 @@
      "directness": "indirect",
      "counterevidence": "none found",
      "cache_sha256": "8397538ea7bbe340c9406b1f8454dd177656de95692c62b95ed9df8aaf68ae76",
-     "lead_fix": "directness settled indirect (lead, round 4): matches the counting reviewer (review-C10-C12-C13-C14.json, used by integrate.py); under the C10 rule (mechanism tested in LLM agents or applications) a qualitative content analysis of human-written ShareGPT chats tests no minimization mechanism and the excess-data point rests on one example; supersedes the round-3 relabel to direct"
+     "lead_fix": "directness settled indirect (lead, round 4): matches the counting reviewer (review-C10-C12-C13-C14.json, used by integrate.py); under the C10 rule (mechanism tested in LLM agents or applications) a qualitative content analysis of human-written ShareGPT chats tests no minimization mechanism and the excess-data point rests on one example; supersedes the round-3 relabel to direct",
+     "music_domain": false
     },
     {
      "work_key": "doi:10.18653/v1/2025.findings-acl.1343",
@@ -653,7 +660,8 @@
      "source_url": "https://arxiv.org/pdf/2502.18509",
      "revision": 3,
      "change": "added in evidence round 2 (RP-038..RP-117 ev2-e worker); full text read from cached arXiv PDF at the locator",
-     "lead_fix": "finding marked LLM-judged and judge-filtered; utility figure attributed to BERTScore with metric-artefact caveat, per review-round2-C10-C11-C12-C14.json"
+     "lead_fix": "finding marked LLM-judged and judge-filtered; utility figure attributed to BERTScore with metric-artefact caveat, per review-round2-C10-C11-C12-C14.json",
+     "music_domain": false
     },
     {
      "work_key": "doi:10.1145/3730567.3732912",
@@ -745,7 +753,7 @@
      "access": "full_text",
      "locator": "Abstract and Sec 1 (p. 1)",
      "finding": "From 240 synthetic multi-turn mental-health conversations, validated against real counseling transcripts, LLM inference recovered 33-41% of each 21-attribute user profile; 239 of 240 conversations exposed at least one sensitive attribute and 45.0% exposed all six.",
-     "entailment": "Shows that ordinary free text sent to an LLM carries inferable personal information beyond what is stated, so minimizing what is sent limits what the recipient learns.",
+     "entailment": "Shows that free text in (synthetic) mental-health conversations sent to an LLM carries inferable personal information beyond what is stated, so minimizing what is sent limits what the recipient can learn.",
      "context": "Profile-recovery framework with LLM inference over synthetic conversations sampled from a national health survey.",
      "limitations": "Synthetic conversations, health domain, preprint; musical prompts carry far less personal text.",
      "directness": "indirect",
@@ -1108,7 +1116,8 @@
      "limitations": "General principles, not an empirical test; read from a course-hosted HTML copy of the Proc. IEEE paper.",
      "directness": "indirect",
      "counterevidence": "none found",
-     "cache_sha256": "a05a95aa3951626594df2c92f468483ba00ca9d5c2f34cd5a0bd146e3913d30b"
+     "cache_sha256": "a05a95aa3951626594df2c92f468483ba00ca9d5c2f34cd5a0bd146e3913d30b",
+     "music_domain": false
     },
     {
      "work_key": "doi:10.1145/3605764.3623985",
@@ -1129,7 +1138,8 @@
      "limitations": "MidiGenesis models have no web tools; the transferable point is that unrestricted egress is the leak path.",
      "directness": "indirect",
      "counterevidence": "none found",
-     "cache_sha256": "428e23e8c7e4f89310e113e38d082b3f65548a8b887188ebc536099061800e81"
+     "cache_sha256": "428e23e8c7e4f89310e113e38d082b3f65548a8b887188ebc536099061800e81",
+     "music_domain": false
     },
     {
      "work_key": "arxiv:2503.18813",
@@ -1151,7 +1161,8 @@
      "directness": "direct",
      "counterevidence": "Reports utility degradation (77% vs 84% tasks) and notes that capability systems need ecosystem participation (p. 23).",
      "cache_sha256": "c3719f6ce73eecf45e3764debef8a3d8ff8c9233b37d128c558b694ec3790cc7",
-     "lead_fix": "directness per C10 rule (lead, round 3); CaMeL policies are evaluated on LLM agents in AgentDojo"
+     "lead_fix": "directness per C10 rule (lead, round 3); CaMeL policies are evaluated on LLM agents in AgentDojo",
+     "music_domain": false
     },
     {
      "work_key": "arxiv:2504.11703",
@@ -1177,7 +1188,8 @@
      "source_url": "https://arxiv.org/pdf/2504.11703",
      "revision": 3,
      "change": "added in evidence round 2 (RP-038..RP-117 ev2-e worker); full text read from cached arXiv PDF at the locator",
-     "lead_fix": "inbox-exfiltration example marked as illustrative, not measured, per review-round2-C10-C11-C12-C14.json"
+     "lead_fix": "inbox-exfiltration example marked as illustrative, not measured, per review-round2-C10-C11-C12-C14.json",
+     "music_domain": false
     },
     {
      "work_key": "doi:10.1109/eit68936.2026.11670372",
@@ -1255,7 +1267,7 @@
     },
     {
      "work_key": "doi:10.14722/ndss.2025.241131",
-     "title": "IsolateGPT: An Execution Isolation Architecture for LLM-Based Systems",
+     "title": "IsolateGPT: An Execution Isolation Architecture for LLM-Based Agentic Systems",
      "authors": "Yuhao Wu; Franziska Roesner; Tadayoshi Kohno; Ning Zhang; Umar Iqbal",
      "year": 2025,
      "venue": "Network and Distributed System Security Symposium",
@@ -1621,7 +1633,8 @@
      "directness": "indirect",
      "counterevidence": "none found",
      "cache_sha256": "dfe3ab44254afce46828df573994211b2f992dbfcb29db40a2b9c5113233d25d",
-     "lead_fix": "directness settled indirect (lead, round 4): matches the counting reviewers (review-C10-C12-C13-C14.json; review-rereview for Zhang), used by integrate.py; under the C10 rule (mechanism tested in LLM agents or applications) a content analysis of general chatbot logs measures what transcripts contain but tests no retention mechanism; Tran et al. and Grosse and Ebert stay direct as reviewed surveys of LLM-application users; supersedes the round-3 relabel to direct"
+     "lead_fix": "directness settled indirect (lead, round 4): matches the counting reviewers (review-C10-C12-C13-C14.json; review-rereview for Zhang), used by integrate.py; under the C10 rule (mechanism tested in LLM agents or applications) a content analysis of general chatbot logs measures what transcripts contain but tests no retention mechanism; Tran et al. and Grosse and Ebert stay direct as reviewed surveys of LLM-application users; supersedes the round-3 relabel to direct",
+     "music_domain": false
     },
     {
      "work_key": "doi:10.1145/3613904.3642385",
@@ -1645,7 +1658,8 @@
      "cache_sha256": "8397538ea7bbe340c9406b1f8454dd177656de95692c62b95ed9df8aaf68ae76",
      "revision": 2,
      "change": "locator and finding replaced (reviewer: Sec 5.5.2 concern came from 2 of 19 interviewees and concerns provider training); now cites the ShareGPT content analysis, which supports the narrowed reason",
-     "lead_fix": "directness settled indirect (lead, round 4): matches the counting reviewers (review-C10-C12-C13-C14.json; review-rereview for Zhang), used by integrate.py; under the C10 rule (mechanism tested in LLM agents or applications) a content analysis of general chatbot logs measures what transcripts contain but tests no retention mechanism; Tran et al. and Grosse and Ebert stay direct as reviewed surveys of LLM-application users; supersedes the round-3 relabel to direct"
+     "lead_fix": "directness settled indirect (lead, round 4): matches the counting reviewers (review-C10-C12-C13-C14.json; review-rereview for Zhang), used by integrate.py; under the C10 rule (mechanism tested in LLM agents or applications) a content analysis of general chatbot logs measures what transcripts contain but tests no retention mechanism; Tran et al. and Grosse and Ebert stay direct as reviewed surveys of LLM-application users; supersedes the round-3 relabel to direct",
+     "music_domain": false
     },
     {
      "work_key": "doi:10.1609/aies.v8i3.36735",
@@ -1670,7 +1684,8 @@
      "cache_file": "out/paper-cache/arxiv-2508.06760.pdf",
      "source_url": "https://arxiv.org/pdf/2508.06760",
      "revision": 3,
-     "change": "added in evidence round 2 (RP-038..RP-117 ev2-e worker); full text read from cached arXiv PDF at the locator"
+     "change": "added in evidence round 2 (RP-038..RP-117 ev2-e worker); full text read from cached arXiv PDF at the locator",
+     "music_domain": false
     },
     {
      "work_key": "doi:10.18653/v1/2025.acl-long.1227",
@@ -2180,7 +2195,25 @@
   "2026-12-04 independent re-review round 12 (review-round12-C10.json) C10-R2 redteam_response RT2-11.action: \"1 contrary entry added (AgentDoxx, re-reviewed 2026-12-04: partial (fixed)); W4399640955 and W4415795387 not read (same finding as Staab et al.)\". Previous wording: \"1 contrary entry added (AgentDoxx, awaiting re-review); W4399640955 and W4415795387 not read (same finding as Staab et al.)\"",
   "2026-12-04 independent re-review round 12 (review-round12-C10.json) C10-R4 redteam_response RT4-12.answer: \"Read in full. New point: under the default configuration of the one tested LM Studio installation (0.4.21, Linux; logSensitiveData on) prompt plaintext stayed in a wrapper-managed plaintext log for days (Ibrahim et al.), a retained store the MidiGenesis opt-in transcript control does not govern when the local Qwen arm is used. Proposed narrower wording (not yet applied to revised_text): \"...; it does not limit provider-side retention or a local model server's own prompt log (Ibrahim et al. 2026: in the one tested installation, LM Studio 0.4.21 on Linux, the default configuration kept prompts in a plaintext log), and the content of MidiGenesis composition transcripts is unmeasured.\" Hoovered up (7.1% opted out; misbeliefs about deletion) and King et al. (consumer chats trained on by default, two of six kept indefinitely) bear on provider-side retention, already conceded; Tracking Conversations is third-party tracking, counted under R1.\". Previous wording: \"Read in full. New point: under the tested LM Studio default (logSensitiveData on) prompt plaintext stayed in a wrapper-managed log for days (Ibrahim et al.), a retained store the MidiGenesis opt-in transcript control does not govern when the local Qwen arm is used. Proposed narrower wording (not yet applied to revised_text): \"...; it does not limit provider-side retention or a local model server's own prompt log (Ibrahim et al. 2026: LM Studio's tested default kept prompts in a plaintext log), and the content of MidiGenesis composition transcripts is unmeasured.\" Hoovered up (7.1% opted out; misbeliefs about deletion) and King et al. (consumer chats trained on by default, two of six kept indefinitely) bear on provider-side retention, already conceded; Tracking Conversations is third-party tracking, counted under R1.\"",
   "2026-12-04 independent re-review round 12 (review-round12-C10.json) C10-R4 redteam_response RT4-12.action: \"1 contrary entry added (Illusion of Local Privacy, re-reviewed 2026-12-04: partial (fixed)); revised_text qualifier proposed to the lead; Hoovered up, King et al. and Tracking Conversations (for R4) read, not counted here\". Previous wording: \"1 contrary entry added (Illusion of Local Privacy, awaiting re-review); revised_text qualifier proposed to the lead; Hoovered up, King et al. and Tracking Conversations (for R4) read, not counted here\"",
-  "2026-12-04 lead: RT1-10.action and the Illusion of Local Privacy contrary note reworded from 'counted under C10-R4' to 'C10-R4 contrary entry, not a counted link' (citation audit; it is contrary evidence, not in the evidence register)"
+  "2026-12-04 lead: RT1-10.action and the Illusion of Local Privacy contrary note reworded from 'counted under C10-R4' to 'C10-R4 contrary entry, not a counted link' (citation audit; it is contrary evidence, not in the evidence register)",
+  "2026-12-04 RP-176 reread (audit/reread-C10.json): reasons[C10-R2] arxiv:2310.07298 entailment was: 'Shows that any free text included in a request leaks inferable personal attributes, so excluding non-essential text (minimization) matters more than redaction alone.'; now: 'Shows that free text included in a request can leak inferable personal attributes, and that anonymizing the retained text only partly removes them (Table 3), so minimization limits what is sent but not what can be inferred from what remains.'",
+  "2026-12-04 RP-176 reread (audit/reread-C10.json): reasons[C10-R2] arxiv:2610.41045 entailment was: 'Shows that ordinary free text sent to an LLM carries inferable personal information beyond what is stated, so minimizing what is sent limits what the recipient learns.'; now: 'Shows that free text in (synthetic) mental-health conversations sent to an LLM carries inferable personal information beyond what is stated, so minimizing what is sent limits what the recipient can learn.'",
+  "2026-12-04 RP-176 reread (audit/reread-C10.json): reasons[C10-R3] doi:10.14722/ndss.2025.241131 title was: 'IsolateGPT: An Execution Isolation Architecture for LLM-Based Systems'; now: 'IsolateGPT: An Execution Isolation Architecture for LLM-Based Agentic Systems'",
+  "2026-12-04 RP-176 reread (audit/reread-C10.json): reasons[C10-R1] doi:10.1145/3359591.3359737 music_domain was: 'absent'; now: 'false'",
+  "2026-12-04 RP-176 reread (audit/reread-C10.json): reasons[C10-R1] doi:10.1109/TSE.2008.88 music_domain was: 'absent'; now: 'false'",
+  "2026-12-04 RP-176 reread (audit/reread-C10.json): reasons[C10-R1] doi:10.1007/978-3-642-55415-5_38 music_domain was: 'absent'; now: 'false'",
+  "2026-12-04 RP-176 reread (audit/reread-C10.json): reasons[C10-R1] doi:10.18653/v1/2025.naacl-long.173 music_domain was: 'absent'; now: 'false'",
+  "2026-12-04 RP-176 reread (audit/reread-C10.json): reasons[C10-R2] doi:10.1007/978-3-642-55415-5_38 music_domain was: 'absent'; now: 'false'",
+  "2026-12-04 RP-176 reread (audit/reread-C10.json): reasons[C10-R2] arxiv:2310.07298 music_domain was: 'absent'; now: 'false'",
+  "2026-12-04 RP-176 reread (audit/reread-C10.json): reasons[C10-R2] doi:10.1145/3613904.3642385 music_domain was: 'absent'; now: 'false'",
+  "2026-12-04 RP-176 reread (audit/reread-C10.json): reasons[C10-R2] doi:10.18653/v1/2025.findings-acl.1343 music_domain was: 'absent'; now: 'false'",
+  "2026-12-04 RP-176 reread (audit/reread-C10.json): reasons[C10-R3] doi:10.1109/PROC.1975.9939 music_domain was: 'absent'; now: 'false'",
+  "2026-12-04 RP-176 reread (audit/reread-C10.json): reasons[C10-R3] doi:10.1145/3605764.3623985 music_domain was: 'absent'; now: 'false'",
+  "2026-12-04 RP-176 reread (audit/reread-C10.json): reasons[C10-R3] arxiv:2503.18813 music_domain was: 'absent'; now: 'false'",
+  "2026-12-04 RP-176 reread (audit/reread-C10.json): reasons[C10-R3] arxiv:2504.11703 music_domain was: 'absent'; now: 'false'",
+  "2026-12-04 RP-176 reread (audit/reread-C10.json): reasons[C10-R4] arxiv:2407.11438 music_domain was: 'absent'; now: 'false'",
+  "2026-12-04 RP-176 reread (audit/reread-C10.json): reasons[C10-R4] doi:10.1145/3613904.3642385 music_domain was: 'absent'; now: 'false'",
+  "2026-12-04 RP-176 reread (audit/reread-C10.json): reasons[C10-R4] doi:10.1609/aies.v8i3.36735 music_domain was: 'absent'; now: 'false'"
  ],
  "redteam_response": {
   "source": "lit/redteam-C10.json (RP-147), claim level",
