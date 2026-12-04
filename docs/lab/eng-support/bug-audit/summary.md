@@ -153,6 +153,11 @@ New with unsaved changes, W7-73 close-after-failed-save dialog wording (F2-01), 
 Regenerate/Vary/Revise from the main window. Suite defects: F7-01 CLI error tests accept any non-zero exit; F7-02 approval
 tests skip instead of fail. Lead L7-04: 557 PASS_REGULAR_EXPRESSION settings make CTest ignore the exit code.
 
+The happy paths in the guides are mostly tested; the failure and edge paths are not. The 117 flows the other seven area
+auditors walked (mostly error, recovery and edge paths) are 45 covered, 56 partial, 14 none and 2 recorded otherwise
+(verification.md, coverage addendum, with a proposed test per gap). "Fully tested for end users" therefore needs tests for
+the failure paths first: the 30 blocker/major findings above were all on paths no test exercises the way a user does.
+
 ## Leads not verified (28)
 
 - L1-01 Enter anywhere on the start screen (except the recent list) accepts AI
