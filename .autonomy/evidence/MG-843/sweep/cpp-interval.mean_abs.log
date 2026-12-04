@@ -1,0 +1,3 @@
+reference_trance: interval.mean_abs oracle=2.8602383531960998 C++={'confidence': 1.0, 'id': 'interval.mean_abs', 'raw': 2.8602393531961, 'unknown': False, 'value': 0.23835319609967498}
+metric_family_oracle: 894 values checked over 7 fixtures, 1 mismatches
+exit 1

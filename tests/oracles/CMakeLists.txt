@@ -24,7 +24,7 @@ mg_add_oracle_target(mg_oracle_planted_link LIST planted EXCLUDE_FROM_ALL SOURCE
     "${CMAKE_CURRENT_SOURCE_DIR}/oracles/planted/planted_oracle.cpp")
 target_link_libraries(mg_oracle_planted_link PRIVATE mg_core)
 mg_add_oracle_target(mg_oracle_planted_include LIST planted EXCLUDE_FROM_ALL SOURCES
-    "${CMAKE_CURRENT_SOURCE_DIR}/oracles/planted/planted_include.cpp")
+    "${CMAKE_CURRENT_SOURCE_DIR}/oracles/planted/include_case/planted_include.cpp")
 target_include_directories(mg_oracle_planted_include PRIVATE "${PROJECT_SOURCE_DIR}/include")
 
 add_test(NAME governance.oracle_independence COMMAND ${CMAKE_COMMAND}
