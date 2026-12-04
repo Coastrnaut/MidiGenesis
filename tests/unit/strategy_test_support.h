@@ -128,7 +128,9 @@ inline void verifyBaselineFingerprints() {
         auto out = reg.run(s.id, catalogFixtureInput(s), RandomStream(kCatalogFixtureSeed));
         QVERIFY2(out.ok(), s.id.c_str());
         QVERIFY2(fx[s.id]["sha256"].asString() == catalogFingerprint(out.value()), (s.id + " baseline fingerprint changed").c_str());
-        QCOMPARE(s.version, 1);
+        // MG-653 (R6-015): the six drum engines are version 2 (energy now scales velocities; outputs at non-default
+        // energies changed) while their default-parameter fingerprints above stay frozen.
+        QCOMPARE(s.version, s.id.rfind("drums_", 0) == 0 ? 2 : 1);
         ++checked;
     }
     QCOMPARE(checked, 118);

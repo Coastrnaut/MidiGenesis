@@ -516,7 +516,8 @@ int checkTruncatedDensity() {
 }
 
 // The drum `energy` description states exactly which energy ranges change the pattern: every value from 0 to 0.5 plays
-// the same base pattern, and the output changes only at the thresholds the description names.
+// the same base pattern, and the pattern changes only at the thresholds the description names (MG-653: velocities move
+// with every value; that response is checked by core.r6_energy_response).
 int checkDrumEnergy() {
     gen::Context ctx = gen::catalogFixtureContext();
     struct Case { const char* style; std::vector<const char*> phrases; int levels; };
@@ -545,7 +546,11 @@ int checkDrumEnergy() {
             bool ok = false;
             StrategyInput in = input(ctx, 4, 35, 81, {{"energy", e}});
             in.role = TrackRole::Drums;
-            const std::string fp = gen::catalogFingerprint(runOk(id, in, 7, ok));
+            // MG-653: energy now also scales velocities continuously, so the pattern (onsets and keys, velocity
+            // ignored) is what the threshold description documents.
+            std::vector<Note> pattern = runOk(id, in, 7, ok);
+            for (auto& n : pattern) n.velocity = 100;
+            const std::string fp = gen::catalogFingerprint(pattern);
             CHECK(ok);
             if (k == 0) base = fp;
             if (e <= 0.5 + 1e-9) CHECK(fp == base);
