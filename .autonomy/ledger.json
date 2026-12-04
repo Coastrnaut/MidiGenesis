@@ -65490,13 +65490,76 @@
       "spec_path": "specs/652-mg-652-process-tooling-pre-merge-freshness-ledger-lint",
       "scope": "Engineering process tooling from RP-167 (docs/lab/eng-support/process-friction.md), without P3 (source registers, an engineering chore): (P1) scripts/premerge_check.py compares each recorded feature's spec, plan and checklist blob hashes on a branch with those at its ledger `source_revision`, refuses the merge when a gated spec changed, lists checklists that still contain `- [ ]`, and runs in under 10 s; `agent_slot.ps1 -Release` runs it before a slot is released, so it is part of the lead's merge step without a manual call; (P2) `ledger.py lint` flags a pass-to-non-pass transition without a `notes` reason, an attempts increase without a gate run id and a pass feature whose spec directory changed after `source_revision`, and `speckit_feature.py` writes `started_utc` when it binds a feature; (P4) tests are registered in per-area `tests/<area>/CMakeLists.txt` files that the top-level tests/CMakeLists.txt only includes, generated files (the UX inventory, feature evidence, owner review, golden fixtures) are regenerated after a merge and never resolved by hand, and premerge_check.py prints a batch merge order with golden-touching branches last; (P5) a gated spec stays byte-identical and later amendments go into specs/<feature>/amendments/NNN.md, referenced in the ledger notes; the rules are written in docs/lab/engineering/rounds/round6/process-rules.md. Scheduled in the same early batch as the stable-goldens feature; every later build feature that edits tests/ registers its tests in a per-area list",
       "acceptance": "premerge_check.py exits non-zero on a replay of `d119dc5bfe^` (an edited gated spec) and on a planted unticked checklist item, exits 0 on a clean branch and finishes in under 10 s; `ledger.py lint` reports every planted reopen without a reason and accepts one with a reason, and a newly bound feature has a non-null `started_utc`; after the split `ctest --preset windows-msvc-release -N` lists exactly the same test names as before and the top-level tests/CMakeLists.txt holds no add_test line; the generated-files check fails on a hand-edited UX inventory and passes on the regenerated one; the merge order puts every planted golden-touching branch after the others; a planted edit of a gated spec fails governance.r6_spec_frozen_at_gate while an amendments/NNN.md file referenced in the notes passes; tests named here pass; `ctest --preset windows-msvc-release -R \"^(governance\\.r6_premerge_freshness|governance\\.r6_ledger_lint|governance\\.r6_test_lists_per_area|governance\\.r6_generated_files_regenerated|governance\\.r6_merge_order|governance\\.r6_spec_frozen_at_gate)\"` passes",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
-      "started_utc": null,
-      "updated_utc": null,
-      "checks": [],
-      "evidence": [],
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "d497da9ad4f2cbf5621194f17a3f0b1905bdc865",
+      "started_utc": "2026-12-04T05:36:18+00:00",
+      "updated_utc": "2026-12-04T14:49:49+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake --preset windows-msvc",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-652/20261204T143454Z/configure.log",
+          "log_sha256": "91a39ac63e7437a073566959f68e42c0aff8a577c9f244e48dbb6e8a2cad91a6",
+          "kind": "native-windows",
+          "run_id": "20261204T143454Z",
+          "tests": ".*"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake --build --preset windows-msvc-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-652/20261204T143454Z/build-release.log",
+          "log_sha256": "fbdca008234a3d7a33b5f36ebe7717e3a8990379a2eeb099f9d9dfa5b372ead2",
+          "kind": "native-windows",
+          "run_id": "20261204T143454Z",
+          "tests": ".*"
+        },
+        {
+          "name": "test-release",
+          "command": "ctest --preset windows-msvc-release",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-652/20261204T143454Z/test-release.log",
+          "log_sha256": "04d08cf991b7ecaaf5e19033c7f4b3b0d37b861203c72a0616c5c90a15a94f26",
+          "kind": "native-windows",
+          "run_id": "20261204T143454Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-configure",
+          "command": "cmake --preset windows-msvc-core",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-652/20261204T143454Z/core-configure.log",
+          "log_sha256": "0f590743f72646c0761f0a21ce8039edcec79bfda3c5c55f55bb3a06c912dfa1",
+          "kind": "native-windows",
+          "run_id": "20261204T143454Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-build-release",
+          "command": "cmake --build --preset windows-msvc-core-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-652/20261204T143454Z/core-build-release.log",
+          "log_sha256": "218ad14c7b9cb8659faf526d63d8f3f4b73b354a703313fe79c77ae734ac4849",
+          "kind": "native-windows",
+          "run_id": "20261204T143454Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-test-release",
+          "command": "ctest --preset windows-msvc-core-release",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-652/20261204T143454Z/core-test-release.log",
+          "log_sha256": "bf337974028350025e8929b3665f9c833477c686b7de2331e9c75d9284d89baf",
+          "kind": "native-windows",
+          "run_id": "20261204T143454Z",
+          "tests": ".*"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-652/20261204T143454Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -65636,15 +65699,78 @@
       "spec_path": "specs/656-mg-656-fault-injection-decorator-over-the-scripted-mock",
       "scope": "A thin decorator over the existing ScriptedModelProvider (include/midigenesis/ai/provider.h; authored scripted replies, isMock() true) that injects refusals, malformed output, truncated streams, timeouts, 429/5xx, uncertain delivery, latency and cost on a declared schedule for experiment dry runs. It replays nothing: authored replies come from ScriptedModelProvider and recorded replies only from the existing ReplayProvider (include/midigenesis/ai/audit.h) and its strict extension; MockProvider (include/midigenesis/ai/ai.h) stays unchanged. The decorated provider never counts as a real model and is labelled `mock` in every manifest",
       "acceptance": "Dry runs of every provider arm complete at 0 USD with label `mock`; mock results are never reported as model results; `ctest --preset windows-msvc-release -R \"^(core\\.r6_mock_provider)\"` passes",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "d497da9ad4f2cbf5621194f17a3f0b1905bdc865",
       "started_utc": null,
-      "updated_utc": null,
-      "checks": [],
-      "evidence": [],
+      "updated_utc": "2026-12-04T14:50:35+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake --preset windows-msvc",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-652/20261204T143454Z/configure.log",
+          "log_sha256": "91a39ac63e7437a073566959f68e42c0aff8a577c9f244e48dbb6e8a2cad91a6",
+          "kind": "native-windows",
+          "run_id": "20261204T143454Z",
+          "tests": ".*"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake --build --preset windows-msvc-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-652/20261204T143454Z/build-release.log",
+          "log_sha256": "fbdca008234a3d7a33b5f36ebe7717e3a8990379a2eeb099f9d9dfa5b372ead2",
+          "kind": "native-windows",
+          "run_id": "20261204T143454Z",
+          "tests": ".*"
+        },
+        {
+          "name": "test-release",
+          "command": "ctest --preset windows-msvc-release",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-652/20261204T143454Z/test-release.log",
+          "log_sha256": "04d08cf991b7ecaaf5e19033c7f4b3b0d37b861203c72a0616c5c90a15a94f26",
+          "kind": "native-windows",
+          "run_id": "20261204T143454Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-configure",
+          "command": "cmake --preset windows-msvc-core",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-652/20261204T143454Z/core-configure.log",
+          "log_sha256": "0f590743f72646c0761f0a21ce8039edcec79bfda3c5c55f55bb3a06c912dfa1",
+          "kind": "native-windows",
+          "run_id": "20261204T143454Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-build-release",
+          "command": "cmake --build --preset windows-msvc-core-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-652/20261204T143454Z/core-build-release.log",
+          "log_sha256": "218ad14c7b9cb8659faf526d63d8f3f4b73b354a703313fe79c77ae734ac4849",
+          "kind": "native-windows",
+          "run_id": "20261204T143454Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-test-release",
+          "command": "ctest --preset windows-msvc-core-release",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-652/20261204T143454Z/core-test-release.log",
+          "log_sha256": "bf337974028350025e8929b3665f9c833477c686b7de2331e9c75d9284d89baf",
+          "kind": "native-windows",
+          "run_id": "20261204T143454Z",
+          "tests": ".*"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-652/20261204T143454Z/manifest.json"
+      ],
       "blocker": null,
-      "divergence": null,
+      "divergence": "Predecessor MG-651 (stable goldens) is built and tested but not yet gated: it is re-merging main after the MG-652 test split. MG-656 touches only src/ai/fault_injection_provider.*, its own test and tests/r6_mock_provider.cmake, disjoint from MG-651's golden and pin files; MG-656 passed the full gate 20261204T143454Z at d497da9a without MG-651.",
       "notes": [
         "R6 id: R6-032",
         "R6 proposal speckit_prompts: docs/lab/round6/prompts.md#r6-032",
@@ -72820,7 +72946,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-04T07:34:45+00:00",
+  "updated_utc": "2026-12-04T14:50:36+00:00",
   "round2": {
     "baseline_revision": "f8f8ea1c1a1ba59ed87d76928c127e06fc45ece8",
     "baseline_count": 136,
