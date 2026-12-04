@@ -43,8 +43,9 @@ Existing product state read at C:/GIT/MidiGenesis (main, 2026-12-03):
   tones, parallel perfect intervals) in src/analysis/metric_voice.cpp with a Python oracle in
   tests/oracles/metric_family_oracle.py; theory::checkFirstSpecies, checkInstrument and classifyCadence in src/theory/;
   estimateKey (Krumhansl-Schmuckler with Krumhansl-Kessler profiles) in src/analysis/analysis.cpp, which multiplies the
-  pitch class of the last chord-map root by 1.25, so the "realised key" reads the declared chord map (a circularity
-  R6-007 must not inherit); theorist cadence findings in src/orchestration/theorist.cpp. None has a measured error rate.
+  pitch class of the last chord-map root by 1.25 in its default KeyEvidence::NotesAndFinalChord mode, so that value
+  reads the declared chord map; KeyEvidence::NotesOnly (include/midigenesis/analysis/analysis.h, on main since
+  5133b933) ignores the chord map and is what the R6-007 adherence instrument uses; theorist cadence findings in src/orchestration/theorist.cpp. None has a measured error rate.
 - Stored Round 5 LLM attempts with diagnostics: .autonomy/evidence/MG-642/real-song/ (stages/*.json including
   S1.turn1.refused.json, wire-claude.jsonl, wire-qwen.jsonl) and docs/lab/p1/RESULTS.md (refusals with codes such as
   mgl.sem.duplicate_name and mgl.arr.too_many_tracks). The corpus is small; counts are observational.
@@ -52,15 +53,16 @@ Existing product state read at C:/GIT/MidiGenesis (main, 2026-12-03):
 Does not overlap: E05/R6-021 (validator false-pass/false-reject on seeded patches; this block measures parser crash
 freedom, round trips, diagnostic information and fix effectiveness), E13/R6-046 (overall refusal and repair rates; this
 block counts per diagnostic code), E41/R6-140 (transposition equivariance of analyzers; this block measures accuracy
-against constructed labels). R6-177 owns the single key-estimate module (shipped and notes_only modes, profile sets,
-documented bass weight and final-root boost); R6-007's realised-key check uses its notes_only mode and depends on it;
-no second key estimator is built anywhere.
+against constructed labels). R6-177 extends the one key estimator (estimateKey with KeyEvidence) with profile sets and a
+bass-weight option; it is off the critical path (lead decision D4): R6-007 uses the existing KeyEvidence::NotesOnly and
+does not depend on R6-177; no second key estimator is built anywhere.
 Review changes (2026-12-03): R6-177 split into R6-177 (key module), R6-216 (voice-leading checkers), R6-217 (harmony and
 cadence checkers) and R6-218 (studio theory CLI); every instrument is a `midigenesis_ws studio <group> <verb>` command
 (groups `mgl` and `theory`, handlers src/cli/studio_mgl.cpp and src/cli/studio_theory.cpp in mg_studio_cli); the
 reference checkers (R6-178) are built from a definitions spec frozen in R6-176 before any product checker exists, and
-their agreement with the product is reported as inter-implementation agreement, not accuracy; E50's replay arm is
-coverage-gated on the E33 census.
+their agreement with the product is reported as inter-implementation agreement, not accuracy. Rework 2026-12-03 (lead
+D4): the cassette stack is replaced by the R6-220 recorded-plan corpus loader; E50 has no replay arm (the recorded
+repair-turn funnel is E62 in block a10).
 New files: src/mgl/grammar_export.cpp, src/mgl/grammar_fuzz.cpp, src/mgl/roundtrip_check.cpp, src/mgl/fixits.cpp,
 src/mgl/diagnostic_registry.cpp and their headers, src/analysis/key_estimate.cpp, src/theory/checkers_voice.cpp,
 src/theory/checkers_harmony.cpp, include/midigenesis/analysis/key_estimate.h, include/midigenesis/theory/checkers.h,
@@ -94,7 +96,7 @@ RULES = ("parallel fifths, parallel octaves and unisons, hidden (direct) fifths 
          "crossing, spacing wider than an octave between adjacent upper voices, range against the instrument profile, "
          "unresolved leading tone, unresolved chordal seventh, and cadence type at phrase ends (authentic perfect and "
          "imperfect, half, plagal, deceptive)")
-STORED = ("the records yielded by the R6-108 census loader scripts/r6/census/loader.py, and only the sources that "
+STORED = ("the records yielded by the R6-220 corpus loader scripts/r6/corpus/loader.py, and only the sources its "
           "census lists: MG-642 real-song stages and wire logs, MG-375 and MG-286 wire logs, the MG-201 session "
           "transcript, the stored MG-624 refused plan .autonomy/evidence/MG-642/real-song/stages/S1.turn1.refused.json "
           "and the refusal rows of docs/lab/p1/RESULTS.md; records the census grades unbindable are still read for "
@@ -110,8 +112,8 @@ th("T28", "C01-R2, C05-R3, C05-R1, C06-R1, C02-R4, C03-R3, C03-R4, C11-R4, C20-R
    "A crash, timeout or unbounded diagnostic on any generated input, a grammar-derived sentence the parser rejects, a "
    "non-idempotent format (E49), or no repair gain from hints and fixes over locator-only diagnostics (E50).",
    "MG-166 byte-mutation fuzzer at matched case count; uniform (not coverage-guided) grammar expansion; locator-only "
-   "and code-only diagnostics as information ablations; stored Round 5 repair turns as an observational replay "
-   "stratum, run only for cells the E33 census binds exactly (coverage reported).",
+   "and code-only diagnostics as information ablations; the recorded repair-turn funnel is E62's (block a10) and is "
+   "not repeated here.",
    OFF,
    "C01-R2 rests on a typed, parse-checked plan making malformed output detectable, and C05-R3 on validation with fix "
    "hints; neither the parser's robustness beyond mutation nor the value of hints has been measured, and the text "
@@ -124,7 +126,7 @@ th("T29", "C15-R1, C15-R4, C03-R1, C03-R3, C02-R3, C17-R3, C13-R1, C01-R3, C01-R
    "The music-theory checks MidiGenesis uses (" + RULES + ", and key estimation) report located instances with measured "
    "precision and recall against labels known by construction (E51); a reference implementation built earlier from a "
    "frozen definitions spec gives a descriptive inter-implementation agreement figure, not an accuracy; and the "
-   "single key module's notes_only mode, which R6-007 uses, is accurate on constructed passages and does not follow "
+   "notes-only key estimate (KeyEvidence::NotesOnly, which R6-007 uses; R6-177 wraps it byte-identically) is accurate on constructed passages and does not follow "
    "the declared chord map, while the shipped mode's chord-map dependence is measured (E52). " + B_VL + "; " + B_KEY +
    ".",
    "Any rule whose precision or recall upper Wilson bound is below 0.90 against construction labels (E51), notes_only "
@@ -239,7 +241,7 @@ F(169, "Diagnostic code registry and diagnostic-quality census", "AA", [R + "167
   "Every code emitted anywhere in src/mgl is in the registry (source scan); every registered code has a seed or an "
   "`unreachable` note; the census reports Q1..Q4 rates per code and per stage with Wilson intervals; tests named here "
   "pass",
-  ["docs/mgl/grammar/diagnostics.json", "docs/round6/mgl-diagnostic-quality.md generated table"],
+  ["docs/mgl/grammar/diagnostics.json", "docs/lab/round6/mgl-diagnostic-quality.md generated table"],
   "Behaviour: every MGL error has a registered code and a measured share of located, hinted diagnostics, so 'fix "
   "hints' in C05-R3 is a number (C05-R3, C06-R1). " + B_DIAG + ".",
   "A code is emitted that the registry lacks, or Q2 is scored without a seeded span.",
@@ -272,7 +274,7 @@ F(170, "Machine-applicable fixes for the most frequent diagnostics", "AA", [R + 
   "For each of the 12+ codes, at least 95% of seeded instances receive a fix and applying it removes the diagnostic "
   "without introducing a new error; existing diagnostic text and codes are unchanged (golden test); the JSON output "
   "adds fields only",
-  ["tests/r6/mgl/fixits/results.json", "docs/round6/contracts/mgl-fixits.md"],
+  ["tests/r6/mgl/fixits/results.json", "docs/lab/round6/contracts/mgl-fixits.md"],
   "Behaviour: the most frequent MGL errors come with a fix a tool or model can apply exactly, offered not applied "
   "(C06-R1, C05-R3). " + B_DIAG + "; " + B_REPAIR + ".",
   "An offered fix leaves the diagnostic or introduces a new error.",
@@ -312,10 +314,10 @@ F(171, "MGL semantic versioning contract and migration test corpus", "AA", [R + 
   "Governance plus mg_core tests: Python diff tool with `python -I`; corpus run through the existing parser and "
   "compiler; no new runtime code beyond tests.")
 
-F(172, "LLM-plan diagnostic taxonomy from stored Round 5 attempts", "AA", [R + "108", R + "169"], "T28", "build",
+F(172, "LLM-plan diagnostic taxonomy from stored Round 5 attempts", "AA", [R + "220", R + "169"], "T28", "build",
   "offline",
   ["C01-R2", "C11-R4", "C06-R1"], [],
-  ["scripts/r6/mgl/mine_diagnostics.py", "tests/r6/mgl/taxonomy/", "docs/round6/mgl-error-taxonomy.md"],
+  ["scripts/r6/mgl/mine_diagnostics.py", "tests/r6/mgl/taxonomy/", "docs/lab/round6/mgl-error-taxonomy.md"],
   "Mine every stored redacted Round 5 attempt that carries MGL diagnostics (" + STORED + ") at 0 USD and with no "
   "provider call: per attempt the provider and recorded model id, stage, turn (first or repair), each diagnostic "
   "code with its R6-169 registry stage and grammar production, and whether the next turn removed it; output a "
@@ -325,22 +327,22 @@ F(172, "LLM-plan diagnostic taxonomy from stored Round 5 attempts", "AA", [R + "
   ["governance.r6_mgl_mine_diagnostics", "governance.r6_mgl_mine_diagnostics_redaction"],
   "Runs on the stored records offline; every record is counted (with diagnostics, without, unreadable); output is "
   "deterministic; a planted record with an unredacted canary string makes the tool refuse; tests named here pass",
-  ["docs/round6/mgl-error-taxonomy.md", "tests/r6/mgl/taxonomy/taxonomy.json"],
+  ["docs/lab/round6/mgl-error-taxonomy.md", "tests/r6/mgl/taxonomy/taxonomy.json"],
   "Behaviour: the diagnostics agents actually hit are counted per code and provider, so fixes and grammar work "
   "target observed failures (C01-R2, C11-R4). " + B_REPAIR + ".",
   "A stored record is skipped silently, or a code is counted without a registry entry.",
   "Stored redacted Round 5 attempts only; no new calls.",
   [("Too few records?", "Reported with n per cell; the table is observational and feeds the fix ranking only, never "
     "a rate claim on its own."),
-   ("Why not scan the evidence tree directly?", "One loader: the R6-108 cassette census already enumerates and grades "
-    "every stored Round 5 exchange; this tool reads that list so counts agree with E33."),
+   ("Why not scan the evidence tree directly?", "One loader: the R6-220 corpus loader already enumerates and hashes "
+    "every recorded source; this tool reads that list so counts agree with E13 and E62."),
    ("Overlap with E13?", "E13 counts refusal and repair rates overall; this counts per diagnostic code and maps codes "
     "to the grammar."),
    ("Lint lines like `lint.range.role_gate | 33:1 | ...`?", "Parsed into code and locator; free text is not stored.")],
   "Governance-only: Python under scripts/r6/mgl/ with `python -I`, standard library only, no C++ or CMake, so the "
-  "Qt-free core is untouched. mine_diagnostics.py iterates the R6-108 loader's records, parses each diagnostic line "
+  "Qt-free core is untouched. mine_diagnostics.py iterates the R6-220 loader's records, parses each diagnostic line "
   "into code and locator, joins codes to the R6-169 registry and writes the taxonomy table. Tests run it on a small "
-  "cassette fixture with planted diagnostics, a record without diagnostics and a planted unredacted canary that must "
+  "fixture copied from the record schema with planted diagnostics, a record without diagnostics and a planted unredacted canary that must "
   "make the tool refuse.")
 
 STUDIO_EXITS = ("Exit codes are the R6-061 classes only (0 ok, 2 usage, 3 io, 4 parse, 5 validation, 7 refused, 8 "
@@ -351,16 +353,16 @@ CLI_QTFREE = ("Qt-free: the handler lives in the mg_studio_cli library (src/cli/
               "`midigenesis` commands are unchanged.")
 
 F(173, "Agent-facing MGL studio commands and grammar bundle", "AA",
-  [R + "032", R + "061", R + "107", R + "166", R + "167", R + "168", R + "169", R + "170"], "T28", "build",
+  [R + "032", R + "061", R + "166", R + "167", R + "168", R + "169", R + "170"], "T28", "build",
   "offline", ["C05-R1", "C01-R2", "C03-R3"], [],
   ["src/cli/studio_mgl.cpp", "src/mcp/mgl_tools.cpp", "tests/r6/mgl/cli/", "docs/mgl/README.md"],
   "Group `mgl` in the R6-061 studio table, so every MGL instrument an experiment uses is a `midigenesis_ws studio mgl "
   "<verb>` command: `grammar --format ebnf|json`, `diagnostics --list|--explain <code>`, `fuzz --mode "
   "grammar|uniform|bytes` (bytes calls the MG-166 robustness API in src/mgl/robustness.cpp, so the baseline runs "
   "through the same CLI), `roundtrip` (the five properties), `validate --fixes` (diagnostics with the optional fix "
-  "fields) and `repair --provider mock|replay --info code|locator|hint|fix` (one repair turn: the document and its "
-  "diagnostics at the chosen information level go to the mock provider (R6-032) or to the strict replay provider "
-  "(R6-107), the reply is validated and scored; never a live provider). JSON in and out in the mg.studio.cli/1 "
+  "fields) and `repair --provider mock --info code|locator|hint|fix` (one repair turn: the document and its "
+  "diagnostics at the chosen information level go to the frozen mechanical repairer scripted on the mock provider "
+  "(R6-032), the reply is validated and scored; never a live provider). JSON in and out in the mg.studio.cli/1 "
   "envelope, batch mode through `studio run --script`, run manifest. " + STUDIO_EXITS + " One read-only MCP tool "
   "`mgl_grammar` returns the grammar JSON and the registry entry for a code (within the 20-tool role subsets); "
   "docs/mgl/README.md points to the bundle so a Claude Code session can write valid MGL from the grammar instead of "
@@ -369,10 +371,9 @@ F(173, "Agent-facing MGL studio commands and grammar bundle", "AA",
    "mcp.r6_mgl_grammar_tool"],
   "Outputs are byte-identical to the committed docs/mgl/grammar files; `--explain` covers every registered code; "
   "`fuzz --mode bytes` gives the same case results as the legacy `midigenesis mgl fuzz` on the same seed; `repair` "
-  "refuses any provider other than mock or replay (exit 7) and a replay cell without an exact-bound cassette (exit "
-  "10, `replay.missing_cell`); the MCP tool is read-only and offline; every outcome maps to an R6-061 exit class; no "
+  "refuses any provider other than mock (exit 7); the MCP tool is read-only and offline; every outcome maps to an R6-061 exit class; no "
   "outbound connection",
-  ["cli.r6_mgl_grammar golden output", "docs/round6/contracts/mgl-studio-cli.md"],
+  ["cli.r6_mgl_grammar golden output", "docs/lab/round6/contracts/mgl-studio-cli.md"],
   "Behaviour: an agent can fetch the complete grammar and an explanation of any diagnostic, and experiments can fuzz, "
   "round-trip, validate and run repair turns, all through the studio CLI or MCP (C05-R1, C01-R2).",
   "The CLI or MCP grammar differs from the committed file, a code has no explanation, an experiment step needs a "
@@ -388,13 +389,13 @@ F(173, "Agent-facing MGL studio commands and grammar bundle", "AA",
 
 F(174, "E49 MGL grammar-fuzz census", "AA", [R + "002", R + "004", R + "061", R + "167", R + "168", R + "173"],
   "T28", "experiment", "offline", ["C01-R2", "C05-R3", "C20-R3", "C03-R4"], ["E49"],
-  ["tests/r6/e49/", "docs/round6/results/E-49/"],
+  ["tests/r6/e49/", "docs/lab/round6/results/E-49/"],
   "Run E49 through the R6-002 runner calling only `midigenesis_ws studio mgl fuzz --mode grammar|uniform|bytes` and "
   "`studio mgl roundtrip` (bytes mode is the MG-166 mutation baseline): valid derivations, invalid-by-construction "
   "mutants and seeds from R6-004 and stored Round 5 MGL through every stage with crash, time, diagnostic-bound, "
   "stability and round-trip checks",
   ["research.r6_e49"], "Registered analysis ran; result recorded (including null or contrary) with manifest",
-  ["docs/round6/results/E-49/result.md", "docs/round6/results/E-49/counterexamples/"],
+  ["docs/lab/round6/results/E-49/result.md", "docs/lab/round6/results/E-49/counterexamples/"],
   "See E49.", "See E49 null rule.", FIX + "; R6-167 generated sentences; stored Round 5 MGL as seeds.",
   [("Product bugs found?", "Reported as the result with shrunk inputs; fixes are separate bugs and never re-run into "
     "this entry."),
@@ -404,35 +405,32 @@ F(174, "E49 MGL grammar-fuzz census", "AA", [R + "002", R + "004", R + "061", R 
   "Experiment via the R6-002 runner (`python -I scripts/r6/run_experiment.py E49`), which checks the frozen entry hash, calls only `midigenesis_ws studio` commands (R6-061) with JSON in and out and writes the manifest, attempts.jsonl, deviations.md and the result file with its outcome. No product source changes in this feature, so mg_core stays Qt-free and nothing new links Qt. Test approach: the research ctest runs the entry on its dry-run or mock path and checks the manifest fields, the result schema and the outcome word before the registered run.")
 
 F(175, "E50 diagnostic information and fix effectiveness in a repair loop", "AA",
-  [R + "002", R + "032", R + "061", R + "107", R + "112", R + "170", R + "172", R + "173"], "T28", "experiment",
+  [R + "002", R + "032", R + "061", R + "170", R + "172", R + "173"], "T28", "experiment",
   "offline", ["C05-R3", "C06-R1", "C02-R4", "C01-R2"], ["E50"],
-  ["tests/r6/e50/", "docs/round6/results/E-50/"],
+  ["tests/r6/e50/", "docs/lab/round6/results/E-50/"],
   "Run E50 through the R6-002 runner calling only `midigenesis_ws studio mgl repair` and `studio mgl validate`: "
   "seeded and mined errors under four diagnostic-information arms, scored for one-turn repair and collateral change. "
   "The primary runs on the mock provider (a frozen scripted mechanical repairer, R6-032) and is a mechanism result "
-  "about the information in the diagnostics, never a model result. The replay arm (stored Round 5 repair turns) is "
-  "coverage-gated on the E33 census (R6-112): only exact-bound turns run, coverage is reported, and below the "
-  "stated minimum it is `not_estimable`; it is descriptive only. A paid arm is an optional extension (not part of pass; "
+  "about the information in the diagnostics, never a model result. Recorded model repair turns are not re-scored here: "
+  "their funnel is E62 (block a10) on the MG-286 cells. A paid repairer is an optional extension (not part of pass; "
   "needs a new owner cap)",
   ["research.r6_e50"], "Registered analysis ran; result recorded (including null or contrary) with manifest",
-  ["docs/round6/results/E-50/result.md", "docs/round6/results/E-50/manifest.json",
-   "docs/round6/results/E-50/replay-coverage.json"],
+  ["docs/lab/round6/results/E-50/result.md", "docs/lab/round6/results/E-50/manifest.json",
+   "docs/lab/round6/results/E-50/per-code.json"],
   "See E50.", "See E50 null rule.",
-  "R6-169 seeded error set (frozen), R6-172 mined instances, E33-bound stored redacted Round 5 repair turns.",
+  "R6-169 seeded error set (frozen) and R6-172 mined instances re-seeded into R6-004 songs.",
   [("What does the mock repairer show?", "Whether the diagnostic carries enough information for a fixed mechanical "
     "policy to repair; it is a property of the diagnostics, not of any language model."),
    ("Repairer policy frozen?", "Yes; its rules and sha256 are part of the entry, written before the run."),
-   ("Replay arm resend?", "Never; recorded responses are re-executed through the CLI only."),
-   ("Replay arm nearly empty?", "Expected (a handful of stored repair turns, mostly metadata-only logs); reported "
-    "with its n and coverage, and as 'not estimable: no stored responses for this arm' when below the minimum, never "
-    "as 'not distinguished'.")],
+   ("Recorded repair turns?", "E62 owns the recorded funnel; this entry measures the diagnostics with a fixed "
+    "mechanical policy only.")],
   "Experiment via the R6-002 runner (`python -I scripts/r6/run_experiment.py E50`), which checks the frozen entry hash, calls only `midigenesis_ws studio` commands (R6-061) with JSON in and out and writes the manifest, attempts.jsonl, deviations.md and the result file with its outcome. No product source changes in this feature, so mg_core stays Qt-free and nothing new links Qt. Test approach: the research ctest runs the entry on its dry-run or mock path and checks the manifest fields, the result schema and the outcome word before the registered run.")
 
 # ---------------------------------------------------------------- AB theory checker validation
-DEFS = "docs/round6/contracts/theory-definitions.md"
+DEFS = "docs/lab/round6/contracts/theory-definitions.md"
 F(176, "Frozen theory definitions spec and constructed labelled fixtures", "AB", [R + "001", R + "004"], "T29", "build",
   "offline", ["C15-R1", "C15-R4", "C13-R1"], [],
-  ["tests/r6/theory/fixtures/", "scripts/r6/theory/make_fixtures.py", "docs/round6/contracts/theory-fixtures.md",
+  ["tests/r6/theory/fixtures/", "scripts/r6/theory/make_fixtures.py", "docs/lab/round6/contracts/theory-fixtures.md",
    DEFS],
   "First, a written definitions spec (" + DEFS + ") stating every rule (" + RULES + ") and the key-finding procedure "
   "from cited sources only (Huron 2001 for the voice-leading rules; Krumhansl and Kessler 1982, Temperley 1999 and "
@@ -453,7 +451,7 @@ F(176, "Frozen theory definitions spec and constructed labelled fixtures", "AB",
   "is in the manifest and the governance check fails if it changes; at least 200 positives and 200 hard negatives "
   "per rule in the test split and 4,320 key passages; every label carries its construction parameters; manifest "
   "hashes match; no passage is derived from an existing piece",
-  ["tests/r6/theory/fixtures/manifest.json", DEFS, "docs/round6/contracts/theory-fixtures.md"],
+  ["tests/r6/theory/fixtures/manifest.json", DEFS, "docs/lab/round6/contracts/theory-fixtures.md"],
   "Behaviour: every theory rule and the key estimate can be scored against labels known by construction, including "
   "near misses, under definitions fixed before any checker exists (C15-R4, C13-R1). " + B_VL + "; " + B_KEY + ".",
   "A label disagrees with its construction parameters, a rule lacks hard negatives, or the definitions spec changes "
@@ -474,7 +472,7 @@ F(176, "Frozen theory definitions spec and constructed labelled fixtures", "AB",
 
 F(178, "Reference theory checkers built from the frozen definitions spec", "AB", [R + "176"], "T29", "build",
   "offline", ["C13-R1", "C15-R4", "C20-R2"], [],
-  ["tests/r6/theory/reference/", "docs/round6/contracts/theory-reference-protocol.md"],
+  ["tests/r6/theory/reference/", "docs/lab/round6/contracts/theory-reference-protocol.md"],
   "A separate implementation of every rule and the key procedure in Python (standard library only, no third-party "
   "package), written only from the frozen definitions spec (" + DEFS + ") and its cited sources. It is built before "
   "any product checker exists (the product checker, key-module and theory-CLI features depend on this one), so its "
@@ -487,7 +485,7 @@ F(178, "Reference theory checkers built from the frozen definitions spec", "AB",
   "Every rule passes the hand-worked examples of the definitions spec and the R6-176 development split labels; "
   "outputs follow the shared finding schema; the protocol lists the sources read; the frozen hashes match; tests "
   "named here pass",
-  ["tests/r6/theory/reference/", "docs/round6/contracts/theory-reference-protocol.md"],
+  ["tests/r6/theory/reference/", "docs/lab/round6/contracts/theory-reference-protocol.md"],
   "Behaviour: each product checker gets a second implementation fixed in advance, so disagreement analysis is not "
   "the product agreeing with itself after the fact (C13-R1, C20-R2). Both are written by agents from the same "
   "spec, so independence is procedural (frozen spec, build order, no code access, separate tests), not a different "
@@ -508,21 +506,24 @@ F(177, "Single key-estimate module with shipped and notes-only modes", "AB", [R 
   "T29", "build", "offline", ["C01-R4", "C01-R3", "C13-R1", "C03-R3"], [],
   ["src/analysis/key_estimate.cpp", "include/midigenesis/analysis/key_estimate.h", "src/analysis/analysis.cpp",
    "tests/r6/theory/key/"],
-  "The one key estimator of the product (review findings 12 and 14): `mg::analysis::estimateKeyWith(composition, "
-  "KeyOptions)` with `mode = shipped | notes_only` and `profile = kk | temperley | as` (Krumhansl-Kessler, Temperley "
+  "Extends the one key estimator of the product, which already has the two evidence modes on main "
+  "(`estimateKey(composition, KeyEvidence)` with NotesAndFinalChord and NotesOnly, include/midigenesis/analysis/analysis.h, "
+  "5133b933): `mg::analysis::estimateKeyWith(composition, KeyOptions)` with `mode = shipped | notes_only` mapping "
+  "byte-identically onto those two KeyEvidence values and `profile = kk | temperley | as` (Krumhansl-Kessler, Temperley "
   "1999, Albrecht-Shanahan 2013; published values entered with their source) and duration weighting. Its two "
   "deviations from pure pitch-class counting are documented parameters: `bass_weight` (2.0 in both modes by default, "
   "as shipped; it reads the track role, not the chord map; 1.0 selectable) and `final_root_boost` (x1.25 on the "
   "pitch class of the last chord-map root; shipped mode only, absent in notes_only). `estimateKey` "
   "(src/analysis/analysis.cpp) becomes a wrapper for the shipped mode with byte-identical results. The mode is "
-  "selectable by every caller; R6-007's realised-key check uses notes_only and depends on this feature; cadence "
-  "checks and album relations call the same module, so no second key estimator exists",
+  "selectable by every caller; the adherence instrument keeps calling KeyEvidence::NotesOnly directly and does not "
+  "wait for this feature (lead decision D4: off the critical path); cadence checks call the same module, so no "
+  "second key estimator exists",
   ["core.r6_key_modes", "core.r6_key_shipped_equivalence", "core.r6_key_notes_only_ignores_chords"],
   "The shipped mode returns exactly estimateKey's result on every existing golden and on the R6-004 songs; changing "
   "only the chord map leaves the notes_only result byte-identical; each profile set reproduces the published profile "
   "values; bass_weight and final_root_boost appear in every result's metadata; no existing metric value or golden "
   "changes",
-  ["tests/r6/theory/key/ ctest logs", "docs/round6/contracts/key-estimate.md"],
+  ["tests/r6/theory/key/ ctest logs", "docs/lab/round6/contracts/key-estimate.md"],
   "Behaviour: one key module whose chord-map dependence is an explicit, selectable mode, so the realised-key check "
   "can be non-circular and every caller states which mode it used (C01-R4, C03-R3). " + B_KEY + ".",
   "The notes_only mode changes when only the chord map changes, the shipped mode differs from estimateKey, or a "
@@ -588,7 +589,7 @@ F(217, "Located harmony and cadence checkers", "AB", [R + "177", R + "216"], "T2
 
 F(218, "Studio theory CLI", "AB", [R + "061", R + "177", R + "216", R + "217"], "T29", "build", "offline",
   ["C20-R2", "C15-R4", "C01-R4"], [],
-  ["src/cli/studio_theory.cpp", "docs/round6/contracts/theory-checkers.md", "tests/r6/theory/cli/"],
+  ["src/cli/studio_theory.cpp", "docs/lab/round6/contracts/theory-checkers.md", "tests/r6/theory/cli/"],
   "Split from the former R6-177: group `theory` in the R6-061 studio table: `midigenesis_ws studio theory check "
   "--rules <ids|all> --json`, `studio theory key --mode shipped|notes_only --profile kk|temperley|as --bass-weight "
   "<w> --json` and `studio theory export-notes --json` (the plain JSON note list the reference checkers read) over "
@@ -598,7 +599,7 @@ F(218, "Studio theory CLI", "AB", [R + "061", R + "177", R + "216", R + "217"], 
   "Outputs equal the mg_core checker and key-module results on the R6-004 songs (golden reports); `export-notes` on a "
   "fixture SMF equals the fixture's note-list file; every outcome maps to an R6-061 exit class; no outbound "
   "connection",
-  ["cli.r6_theory_check golden reports", "docs/round6/contracts/theory-checkers.md"],
+  ["cli.r6_theory_check golden reports", "docs/lab/round6/contracts/theory-checkers.md"],
   "Behaviour: theory checks and the key modes are reachable headless through the one studio command table, so E51 "
   "and E52 run only through the studio CLI (C20-R2).",
   "A theory or key instrument used by an experiment is reachable only outside the studio family, or the CLI result "
@@ -612,14 +613,14 @@ F(218, "Studio theory CLI", "AB", [R + "061", R + "177", R + "216", R + "217"], 
 F(179, "E51 theory-checker precision, recall and disagreement", "AB",
   [R + "002", R + "061", R + "178", R + "216", R + "217", R + "218"], "T29", "experiment", "offline",
   ["C15-R4", "C15-R1", "C13-R1", "C03-R1", "C02-R3", "C17-R3"], ["E51"],
-  ["tests/r6/e51/", "docs/round6/results/E-51/"],
+  ["tests/r6/e51/", "docs/lab/round6/results/E-51/"],
   "Run E51 through the R6-002 runner calling only `midigenesis_ws studio theory check` and `studio theory "
   "export-notes`, plus the frozen reference checkers on the exported note lists, on the R6-176 test split and on "
   "unlabelled R6-004 songs and engine output: per-rule precision and recall against construction labels with Wilson "
   "intervals (the only accuracy measure), and product-reference agreement reported as descriptive "
   "inter-implementation agreement with categorised disagreements",
   ["research.r6_e51"], "Registered analysis ran; result recorded (including null or contrary) with manifest",
-  ["docs/round6/results/E-51/result.md", "docs/round6/results/E-51/disagreements.json"],
+  ["docs/lab/round6/results/E-51/result.md", "docs/lab/round6/results/E-51/disagreements.json"],
   "See E51.", "See E51 null rule.", "R6-176 test split (frozen); R6-004 songs; engine output from R6-004 briefs.",
   [("Disagreement adjudication on unlabelled songs?", "By the written definition applied by a third mechanical "
     "brute-force check; no listening and no judgement calls; categories are reported as counts, not as accuracy."),
@@ -630,17 +631,17 @@ F(179, "E51 theory-checker precision, recall and disagreement", "AB",
 F(180, "E52 key-estimation accuracy, agreement and chord-map circularity", "AB",
   [R + "002", R + "007", R + "061", R + "177", R + "178", R + "218"], "T29", "experiment", "offline",
   ["C01-R4", "C01-R3", "C13-R1", "C20-R2"], ["E52"],
-  ["tests/r6/e52/", "docs/round6/results/E-52/"],
+  ["tests/r6/e52/", "docs/lab/round6/results/E-52/"],
   "Run E52 through the R6-002 runner calling only `midigenesis_ws studio theory key` in notes_only and shipped "
   "modes with three profile sets and both bass weights, plus the frozen reference key finder, on the 4,320 R6-176 "
   "key passages and the contradiction cases. It runs before any experiment that cites the realised-key check",
   ["research.r6_e52"], "Registered analysis ran; result recorded (including null or contrary) with manifest",
-  ["docs/round6/results/E-52/result.md", "docs/round6/results/E-52/manifest.json"],
+  ["docs/lab/round6/results/E-52/result.md", "docs/lab/round6/results/E-52/manifest.json"],
   "See E52.", "See E52 null rule.", "R6-176 key passages (frozen).",
   [("Modal passages?", "Scored for tonic only and reported separately; not in the primary."),
    ("Ambiguous relative pairs?", "Separate class; partial credit table reported, excluded from the primary."),
-   ("Consequence for R6-007?", "None to its design: R6-007 already uses the notes_only mode of the single key module "
-    "(R6-177). E52 measures that mode; classes where it misses keys are reported by R6-007 as low confidence, and "
+   ("Consequence for R6-007?", "None to its design: R6-007 already uses KeyEvidence::NotesOnly, which R6-177's "
+    "notes_only mode reproduces byte for byte. E52 measures that mode; classes where it misses keys are reported by R6-007 as low confidence, and "
     "the shipped mode's chord-following is reported as a property of estimateKey and its existing callers.")],
   "Experiment via the R6-002 runner (`python -I scripts/r6/run_experiment.py E52`), which checks the frozen entry hash, calls only `midigenesis_ws studio` commands (R6-061) with JSON in and out and writes the manifest, attempts.jsonl, deviations.md and the result file with its outcome. No product source changes in this feature, so mg_core stays Qt-free and nothing new links Qt. Test approach: the research ctest runs the entry on its dry-run or mock path and checks the manifest fields, the result schema and the outcome word before the registered run.")
 
@@ -656,14 +657,14 @@ X(49, "MGL grammar-fuzz census",
   "`midigenesis_ws studio mgl` commands (R6-173).",
   "20,000 valid derivations, 20,000 invalid mutants (2,000 per class), 20,000 baseline mutants and 20,000 uniform "
   "derivations; unit = case. With zero failures in 60,000 cases of arms 1-3, the failure rate is bounded below "
-  "5e-5 (rule of three); per mutation class, Wilson half-width <= 0.01 at a rate of 0.95.",
+  "5e-5 (rule of three, stated as a bound for the declared generator, not an interval); counts per mutation class.",
   "Bounded-failure rate: share of all cases with no exception, no stage over the 2 s per-case budget and bounded "
-  "sanitized diagnostics, with Wilson 95% interval and the rule-of-three bound when no failure occurs.",
+  "sanitized diagnostics, as a count and proportion, with the rule-of-three bound stated when no failure occurs.",
   "Grammar-parser agreement (valid derivations rejected = grammar drift); invalid-mutant rejection rate and "
   "expected-code match per class; diagnostic stability under rerun and whitespace and comment perturbation; "
   "round-trip property rates P1-P5; production and alternative coverage per arm; p99 time vs input size (log-log "
   "slope with bootstrap CI; slope above 1.2 flagged as superlinear); distinct findings per arm.",
-  "Census with Wilson intervals (" + B_STAT + "); arms compared descriptively on coverage and distinct findings; "
+  "Census: counts and proportions per arm and mutation class, no intervals and no tests; arms compared descriptively on coverage and distinct findings; "
   "every finding shrunk and listed with seed; no hypothesis tests.",
   "Fixed case counts; no early stop; a run that exhausts `--max-seconds` is reported as incomplete, never as a pass.",
   "offline",
@@ -673,47 +674,44 @@ X(49, "MGL grammar-fuzz census",
   "and that formatting round-trips at that n.",
   "No failures: reported with the rule-of-three bound and the coverage reached; the claim states what was covered.",
   "Failures are listed by production and stage with shrunk inputs; C01-R2 is narrowed until fixed and re-measured "
-  "under a new entry.")
+  "under a new entry.",
+  weight="census")
 
-X(50, "Diagnostic information and fix effectiveness (mock and replay)",
+X(50, "Diagnostic information and fix effectiveness (mechanical repairer)",
   "Does richer diagnostic information (locator, message, hint, machine-applicable fix) raise one-turn repair success "
-  "of invalid MGL without collateral change, and which codes do recorded model repair turns fail to remove?",
+  "of invalid MGL by a frozen mechanical repairer without collateral change?",
   ["C05-R3", "C06-R1", "C02-R4", "C01-R2"], ["R6-175"],
   "Items: seeded errors from the R6-169 census (each reachable code, 25 items) plus mined error instances from "
   "R6-172 re-seeded into R6-004 songs. Arms (information given to the repairer, within item): A code only; B code, "
-  "locator and message; C B plus hint; D C plus R6-170 fix. Mock arm: a frozen mechanical repairer scripted on the "
+  "locator and message; C B plus hint; D C plus R6-170 fix. The repairer is a frozen mechanical policy scripted on the "
   "R6-032 mock provider (applies a fix if given; else parses `did you mean` and nearest-name hints; else edits the "
   "located token toward the nearest grammar-valid alternative; else deletes the located item); it measures the "
-  "information content of diagnostics: the primary is a mechanism result, never a model result. Replay arm "
-  "(observational, descriptive only): stored Round 5 repair turns where diagnostics were fed back, scored per code "
-  "for removal in the next turn; coverage-gated on the E33 replay census (R6-112): only turns exact-bound to a "
-  "cassette run (strict replay provider R6-107), coverage is reported, and with fewer than 10 bound turns the arm is "
-  "`not_estimable` with the census as reason. All steps run through `midigenesis_ws studio mgl repair|validate` (R6-173). "
-  + PROVIDER,
-  "About 1,000 items x 4 arms, paired by item; unit = item, clustered by code. With 1,000 pairs McNemar has about "
-  "0.8 power to detect a 5-point difference when at least 8% of pairs are discordant at Holm-adjusted alpha 0.0167. "
-  "Replay: every E33-bound stored repair turn (census; expected a handful; n and coverage reported per code).",
+  "information content of diagnostics: the primary is a mechanism result, never a model result. Recorded model "
+  "repair turns are E62's census and are not repeated here. All steps run through `midigenesis_ws studio mgl "
+  "repair|validate` (R6-173). " + PROVIDER,
+  "About 1,000 items x 4 arms, paired by item; unit = item, clustered by code; items are drawn by the declared seeding "
+  "procedure, so intervals describe that item population. With 1,000 pairs McNemar has about 0.8 power to detect a "
+  "5-point difference when at least 8% of pairs are discordant at Holm-adjusted alpha 0.0167.",
   "One-turn repair success (document validates with no error and the AST outside the seeded span is unchanged), "
   "paired difference arm C minus arm B, with code-cluster bootstrap 95% CI.",
-  "D minus C and B minus A; collateral-change rate per arm; success per stage and per code; new-error rate; replay "
-  "removal rate per code with Wilson intervals, split by whether the code had a hint.",
-  "Exact McNemar per contrast (C vs B, D vs C, B vs A), Holm across the 3 at alpha 0.05; code-cluster percentile "
-  "bootstrap (10,000, seed 20261203) for differences; replay arm descriptive with Wilson intervals (" + B_STAT + ").",
+  "D minus C and B minus A; collateral-change rate per arm; success per stage and per code; new-error rate.",
+  "Exact McNemar per contrast (C vs B, D vs C, B vs A), Holm across the 3 and within the C05 family; code-cluster "
+  "percentile bootstrap (10,000, seed 20261203) for differences (" + B_STAT + "); pre-named fallback if the runner "
+  "refuses the cluster bootstrap: item-level percentile bootstrap.",
   "Fixed item set; no interim looks.", "offline",
   "Arm C not better than arm B (Holm p >= 0.05 or CI includes 0) and arm D not better than arm C: hints and fixes "
   "carry no repair information beyond the locator for a mechanical repairer.",
-  "C05-R3 and C06-R1 may say hints and fixes measurably carry repair information, with the difference and interval; "
-  "C02-R4 may cite replay removal rates per code as observational.",
-  "No difference distinguishable on the mock arm (measured, with its interval): hints described as present but of "
-  "unshown benefit for a mechanical repairer; the replay table is reported as observational with its n, or as 'not "
-  "estimable: no stored responses for this arm' when below the gate, never as 'not distinguished'.",
+  "C05-R3 and C06-R1 may say hints and fixes measurably carry repair information for a mechanical repairer, with the "
+  "difference and interval; model repair stays E62's observational census.",
+  "No difference distinguished at the stated MDE: hints described as present but of unshown benefit for a mechanical "
+  "repairer.",
   "Hints or fixes lower success or add collateral change: the codes involved are named, C05-R3 narrowed and the "
   "hint text filed for repair.",
   seeds="Seeds from the 20261203 family listed in the manifest; binaries pinned by sha256 with compiler full version "
-        "and flags (R6-003); seeded item set and repairer policy pinned by sha256; stored-response set pinned by "
-        "manifest hash; entry hash checked by the R6-002 runner. Mock arm (R6-032, 0 USD) and replay only; recorded "
-        "responses are never resent; no silent provider fallback or switch. Optional extension (not part of pass; "
-        "needs a new owner cap): a pinned paid or local model as repairer.")
+        "and flags (R6-003); seeded item set and repairer policy pinned by sha256; entry hash checked by the R6-002 "
+        "runner. Mock repairer (R6-032, 0 USD) only; no provider call; no silent provider fallback or switch. Optional "
+        "extension (not part of pass; needs a new owner cap): a pinned paid or local model as repairer.",
+  weight="contrast", family="C05")
 
 X(51, "Theory-checker precision, recall and disagreement",
   "How accurately do the product's theory checkers find planted instances of " + RULES + ", and where do they "
@@ -747,7 +745,8 @@ X(51, "Theory-checker precision, recall and disagreement",
   "C15-R4 and C03-R3 may cite per-rule precision and recall with intervals; C02-R3 and C17-R3 may cite measured "
   "cadence detection on realised notes.",
   "Undetermined rules are listed; the paper says their error rate is not established at this n.",
-  "Failing rules are named, their cards and metric descriptions say so, and the paper stops citing them as checked.")
+  "Failing rules are named, their cards and metric descriptions say so, and the paper stops citing them as checked.",
+  weight="contrast")
 
 X(52, "Key-estimation accuracy, agreement and chord-map circularity",
   "How accurate is the shipped key estimate on constructed passages, does it agree with an independent key finder, "
@@ -780,4 +779,5 @@ X(52, "Key-estimation accuracy, agreement and chord-map circularity",
   "notes_only misses keys or follows the chord map: R6-007 keeps the notes_only mode (no mode switch) and reports the "
   "failing classes and lengths as low confidence, and the realised-key wording in C01-R4 is narrowed to the classes "
   "where it holds; if the shipped mode follows the chord map, the paper names estimateKey as partly circular wherever "
-  "it is cited.")
+  "it is cited.",
+  weight="contrast", family="C01")

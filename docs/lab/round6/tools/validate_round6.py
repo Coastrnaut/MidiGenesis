@@ -9,15 +9,24 @@ experiment feature depends (transitively) on the studio CLI core R6-061; each ex
 experiment feature and vice versa. Feature and experiment ids may be non-contiguous but must be unique and sorted.
 Unresolved predecessors are errors. Review rules (2026-12-03): R6-060 depends on every feature that is not its own
 descendant (R6-001 reached transitively); a feature's text may name only R6 ids in its predecessor closure or among its
-descendants (errors for the base tables and ids R6-198..R6-205, warnings for block features); every experiment whose
-design uses a replay arm states its coverage gate on the E33 census or names the explicit dataset path it reads
-(`.autonomy/evidence/MG-NNN/...`; a bare MG id is not enough), and a gate on E33 is also checked in the DAG: the census
-owner R6-112 must be an ancestor of the entry's feature; readiness entries report `not estimable`, never 'not
-distinguished'; exit codes declared by a feature must not redefine the R6-061 table (codes 11+ may be added). Second
-review (2026-12-03): the R6 ids named in an experiment entry (every field) must lie in its feature's predecessor closure
-or among its descendants, like feature text; every entry with a confirmatory primary (an inferential test, not a
-census) has the E40 calibration feature R6-127 in its feature's ancestry. Exit 1 on any error.
+descendants (errors for the base tables and ids R6-198..R6-205, warnings for block features); readiness entries report
+`not estimable`, never 'not distinguished'; exit codes declared by a feature must not redefine the R6-061 table (codes
+11+ may be added). Second review (2026-12-03): the R6 ids named in an experiment entry (every field) must lie in its
+feature's predecessor closure or among its descendants, like feature text; every entry with a confirmatory primary (an
+inferential test, not a census) has the statistics library validation R6-127 in its feature's ancestry.
+Rework decisions (lead, 2026-12-03): every entry has an evidence weight (contrast | census | by_construction, D2);
+every confirmatory entry names its claim family Cxx, one of its own claims (D5); census entries state no Wilson
+interval (D5); the Index sha256 of each entry matches the entry text; an entry whose arms read recorded LLM data has the
+recorded-plan corpus loader R6-220 in its feature's ancestry (replaces the E33
+replay-census gate); R6-090 (Paper v2 evidence pack, D1) depends on every non-optional experiment feature and on the
+studio CLI; round6-plan.md names the pack and has no "shipped instrument" clause. prompts.md (prompt template): the
+preamble is rendered exactly once between its markers, its printed sha256 matches, every feature section references that
+sha256 and repeats no preamble rule line; the preamble's Qt-free module list equals MG_CORE_MODULES in
+src/CMakeLists.txt; each section has the brief, the eight fenced skill prompts in order and the checklist review as step
+4.1; the implement prompt's count check equals the number of named tests; experiment sections cite their entry by id and
+the entry's sha256. Exit 1 on any error.
 """
+import hashlib
 import json
 import os
 import re
@@ -30,9 +39,11 @@ PENDING_KEYS = {"id", "name", "phase", "predecessors", "slug", "spec_path", "sco
                 "real_validation", "next_action"}
 EXTRA = {"speckit_prompts", "paper_claims", "theme", "experiments", "evidence_expected", "files", "kind", "cost"}
 SKILLS = ["specify", "clarify", "plan", "checklist", "tasks", "analyze", "implement", "converge"]
-BRIEF = ["Goal", "Paper claims served", "Phase, kind, cost, predecessors", "Files and area",
-         "Preregistered hypothesis and analysis", "Acceptance tests", "Data and fixtures", "Null result", "Constraints"]
-EXP_FIELDS = ["Research question", "Claims and reasons", "Features", "Design (arms, baselines, ablations)",
+BRIEF = ["Brief", "Rules", "Predecessors", "Tests"]
+WEIGHTS = ("contrast", "census", "by_construction")
+PRE_START, PRE_END = "<!-- preamble start -->", "<!-- preamble end -->"
+EXP_FIELDS = ["Research question", "Claims and reasons", "Evidence weight", "Claim family (Holm)", "Features",
+              "Design (arms, baselines, ablations)",
               "Units, sample size and power or precision", "Primary metric", "Secondary metrics", "Analysis plan",
               "Stopping rule", "Exclusion rules", "Seeds and pinning", "Cost class", "Falsifier",
               "Back to the paper if supported", "Back to the paper if null", "Back to the paper if contrary"]
@@ -40,9 +51,8 @@ SPLIT = re.compile(r"(?<!\\)\|")
 HERE = os.path.dirname(os.path.abspath(__file__))
 RID = re.compile(r"R6-\d{3}")
 STUDIO_CLI = "R6-061"
-CENSUS_OWNER = "R6-112"  # E33 replay census
-CALIBRATION = "R6-127"  # E40 statistical-method calibration
-DATASET = re.compile(r"\.autonomy/evidence/MG-\d{3}/")
+CALIBRATION = "R6-127"  # statistics library validation (D4)
+RECORDED_ROOTS = ("R6-220",)  # recorded-plan corpus loader (D3/D4)
 CONFIRM = re.compile(r"Wilcoxon|McNemar|permutation test|TOST|one-sided|exact test|binomial test|Cochran|OLS|joint test",
                      re.I)
 BANNED = ("owner-run", "owner approval", "owner gate")
@@ -88,7 +98,7 @@ def studio_exit_table(f):
 
 def confirmatory(fields):
     """An entry has a confirmatory primary when its analysis plan names an inferential test and it is not a census.
-    Shared with build_proposal.py, which adds R6-127 (E40) as a predecessor of every such entry's feature."""
+    Shared with build_proposal.py, which adds R6-127 (statistics library validation) as a predecessor of every such entry's feature."""
     units = fields.get("Units, sample size and power or precision", "")
     analysis = fields.get("Analysis plan", "")
     if units.startswith("Descriptive census") or analysis.startswith("Descriptive census"):
@@ -118,9 +128,67 @@ def conflicts(a, b):
     return any(x == y or x.startswith(y.rstrip("/") + "/") or y.startswith(x.rstrip("/") + "/") for x in a for y in b)
 
 
+RECORDED_RX = re.compile(r"\breplay (arm|stratum|cell)|\(replay\)|replay of stored|recorded (LLM |redacted |Round 5 |"
+                         r"MG-286 )?(plans?|responses?|cells?|transcripts?|runs?)\b|cells\.jsonl", re.I)
+
+
+def entry_hashes(text):
+    """Per-entry sha256: UTF-8 text from the `## Exx` line up to, not including, the next `## ` line, trailing newlines
+    removed (the rule printed in experiments-r6.md and prompts.md; build_proposal.py computes the same)."""
+    out, cur, buf = {}, None, []
+    for line in text.split("\n") + ["## END"]:
+        if line.startswith("## "):
+            if cur:
+                out[cur] = hashlib.sha256("\n".join(buf).rstrip("\n").encode("utf-8")).hexdigest()
+            m = re.fullmatch(r"## (E\d\d)\s*", line)
+            cur, buf = (m.group(1), [line]) if m else (None, [])
+        elif cur:
+            buf.append(line)
+    return out
+
+
+def core_modules():
+    text = read(os.path.join(REPO, "src", "CMakeLists.txt"))
+    m = re.search(r"set\(MG_CORE_MODULES ([^)]*)\)", text)
+    return m.group(1).split() if m else []
+
+
+def is_gui_files(files):
+    return any(re.match(r"(src|include/midigenesis)/(qt|gui)/", p) for p in files)
+
+
+def check_preamble(ptext):
+    """The preamble appears exactly once between its markers; its printed sha256 matches; it names the Qt-free modules
+    of MG_CORE_MODULES. Returns {"sha", "lines"} (lines = rule lines no feature section may repeat) or None."""
+    if ptext.count(PRE_START) != 1 or ptext.count(PRE_END) != 1:
+        err("prompts.md must contain the preamble markers exactly once")
+        return None
+    body = ptext.split(PRE_START + "\n", 1)[1].split("\n" + PRE_END, 1)[0]
+    sha = hashlib.sha256(body.encode("utf-8")).hexdigest()
+    m = re.search(r"Preamble sha256: `([0-9a-f]{64})`", ptext)
+    if not m or m.group(1) != sha:
+        err("prompts.md preamble sha256 is missing or does not match the preamble text")
+    if ptext.count(body) != 1:
+        err("prompts.md repeats the preamble")
+    mods = core_modules()
+    m = re.search(r"mg_core modules (.+?) are pure C\+\+20", body)
+    if not mods or not m or [x.strip() for x in m.group(1).split(",")] != mods:
+        err("prompts.md preamble Qt-free module list differs from MG_CORE_MODULES in src/CMakeLists.txt")
+    for kw in ("SPECIFY_FEATURE_NO_PERSIST=1", "speckit_feature.py", "not_estimable", "not_run", "Definition of done",
+               "three failed repair attempts", "Final report", "seed", "sha256", "diagnostic", "owner cap",
+               "silent provider fallback", "belownormal", "call exit", "Checklist review".lower()):
+        if kw.lower() not in body.lower():
+            err("prompts.md preamble lacks " + kw)
+    lines = [ln.lstrip("-0123456789. ").strip() for ln in body.split("\n")]
+    return {"sha": sha, "lines": [ln for ln in lines if len(ln) > 80]}
+
+
 def main():
     prop = json.loads(read(os.path.join(ROOT, "ledger-proposal.json")))
-    r5 = json.loads(read(os.path.join(REPO, "docs", "round5", "ledger-append.json")))
+    r5p = os.path.join(REPO, "docs", "round5", "ledger-append.json")
+    if not os.path.exists(r5p):  # after the owner-approved move of the round plans into docs/lab
+        r5p = os.path.join(REPO, "docs", "lab", "engineering", "rounds", "round5", "ledger-append.json")
+    r5 = json.loads(read(r5p))
     for k in ("format", "historical_count", "new_count", "cumulative_count", "plan", "warning", "features"):
         if k not in prop:
             err("wrapper missing " + k)
@@ -208,22 +276,32 @@ def main():
         for a in ancestors(i):
             if a in desc:
                 desc[a].add(i)
-    # R6-060 closes the round: every feature except R6-001 and its own descendants is a predecessor (finding 7).
+    tables = load_tables()
+
+    def is_optional(i):
+        t = tables.get(i)
+        return bool(t) and (bool(t.get("optional")) or "optional" in t["name"].lower())
+    # R6-060 closes the round: every feature except R6-001, optional features and its own descendants is a predecessor.
     if "R6-060" in byid:
-        want = {i for i in ids if i not in ("R6-001", "R6-060") and i not in desc["R6-060"]}
+        want = {i for i in ids if i not in ("R6-001", "R6-060") and i not in desc["R6-060"] and not is_optional(i)}
         have = set(byid["R6-060"]["predecessors"])
         if want - have:
             err("R6-060 misses predecessors: %s" % ", ".join(sorted(want - have)))
         if have - want - {"MG-643"}:
             err("R6-060 has unexpected predecessors: %s" % ", ".join(sorted(have - want)))
-    # R6-090 (evidence release) depends on every experiment feature that is not its own descendant.
+    # R6-090 (Paper v2 evidence pack, D1) depends on every non-optional experiment feature that is not its own
+    # descendant, and on the studio CLI shipped as a product feature; it never waits on an optional feature.
     if "R6-090" in byid:
         miss = sorted(f["id"] for f in feats if f["kind"] == "experiment" and f["id"] not in desc["R6-090"]
-                      and f["id"] not in byid["R6-090"]["predecessors"])
+                      and f["id"] not in byid["R6-090"]["predecessors"] and not is_optional(f["id"]))
         if miss:
             err("R6-090 misses experiment predecessors: %s" % ", ".join(miss))
+        if STUDIO_CLI in byid and STUDIO_CLI not in ancestors("R6-090"):
+            err("R6-090 (Paper v2 evidence pack) does not depend on the studio CLI %s" % STUDIO_CLI)
+        opt = sorted(i for i in ancestors("R6-090") if is_optional(i))
+        if opt:
+            err("R6-090 depends on optional features %s (they must never gate the pack)" % ", ".join(opt))
     # Named ids outside the predecessor closure (finding 7): a feature may name its ancestors and its descendants.
-    tables = load_tables()
     for i in ids:
         if i in ("R6-060",) or i not in tables:
             continue
@@ -333,30 +411,43 @@ def main():
         for fid in listed:
             if fid not in byid:
                 err("%s Features field names unknown feature %s" % (e, fid))
-    # Replay arms must be coverage-gated (finding 1); readiness entries never report 'not distinguished'.
+    # Evidence weight (D2), claim families (D5), census intervals (D5), recorded data (D3/D4), readiness wording.
+    hashes = entry_hashes(text)
+    idx = dict(re.findall(r"^\| \[(E\d\d)\]\(#e\d\d\) \|.*\| `([0-9a-f]{64})` \|$", text, flags=re.M))
+    for e in ent:
+        if idx.get(e) != hashes.get(e):
+            err("%s Index entry sha256 does not match the entry text" % e)
     for e, body in ent.items():
-        fld = {}
-        for fl in ("Design (arms, baselines, ablations)", "Units, sample size and power or precision", "Analysis plan",
-                   "Stopping rule", "Back to the paper if null"):
-            m = re.search(r"^- \*\*%s\*\*: (.+)$" % re.escape(fl), body, flags=re.M)
-            fld[fl] = m.group(1) if m else ""
-        design = fld["Design (arms, baselines, ablations)"]
-        gate_txt = " ".join(fld[k] for k in fld if k != "Back to the paper if null")
-        design = re.sub(r"replay arm (is )?not applicable|no replay arm", "", design, flags=re.I)
-        if e != "E33" and re.search(r"\breplay (arm|stratum|cell)|\(replay\)|replay of stored", design, flags=re.I):
-            gated_e33 = "E33" in gate_txt
-            if not gated_e33 and not DATASET.search(gate_txt):
-                err("%s uses a replay arm but states no coverage gate on E33 or an explicit dataset path" % e)
-            if gated_e33:
-                for fid in owners.get(e, []):
-                    if CENSUS_OWNER in byid and CENSUS_OWNER not in ancestors(fid):
-                        err("%s is gated on E33 but its feature %s does not depend on the census owner %s" % (
-                            e, fid, CENSUS_OWNER))
+        flds = dict(re.findall(r"^- \*\*([^*]+)\*\*: (.*)$", body, flags=re.M))
+        weight = flds.get("Evidence weight", "").strip()
+        if weight and weight not in WEIGHTS:  # an empty weight is already reported as a missing field
+            err("%s evidence weight '%s' is not one of %s (D2)" % (e, weight, "|".join(WEIGHTS)))
+        claims = {t.strip()[:3] for t in flds.get("Claims and reasons", "").split(",")}
+        family = flds.get("Claim family (Holm)", "").strip()
+        if confirmatory(flds):
+            if not re.fullmatch(r"C\d\d", family):
+                err("%s has a confirmatory primary but no claim family Cxx (D5), has '%s'" % (e, family))
+            elif family not in claims:
+                err("%s claim family %s is not one of its claims (%s)" % (e, family, ", ".join(sorted(claims))))
+        census = (weight == "census" or flds.get("Units, sample size and power or precision", "").startswith(
+            "Descriptive census") or flds.get("Analysis plan", "").startswith("Descriptive census"))
+        if census and re.search(r"wilson", flds.get("Analysis plan", ""), flags=re.I):
+            err("%s is a census but its analysis plan states a Wilson interval (D5: counts and proportions only)" % e)
+        design = re.sub(r"replay arm (is )?not applicable|no replay arm|no recorded", "",
+                        flds.get("Design (arms, baselines, ablations)", ""), flags=re.I)
+        if RECORDED_RX.search(design):
+            for fid in owners.get(e, []):
+                roots = [r for r in RECORDED_ROOTS if r in byid]
+                if not roots:
+                    warn("%s reads recorded data but neither %s exists yet" % (e, " nor ".join(RECORDED_ROOTS)))
+                elif fid not in roots and not set(roots) & ancestors(fid):
+                    err("%s reads recorded LLM data but its feature %s does not depend on the corpus loader %s" % (
+                        e, fid, " or ".join(roots)))
         if "readiness entry" in design.lower():
-            null = fld["Back to the paper if null"].lower()
+            null = flds.get("Back to the paper if null", "").lower()
             if "not estimable" not in null or "not distinguished" in null.replace("never reported as 'not distinguished'", ""):
                 err("%s is a readiness entry but its null text is not the 'not estimable' wording" % e)
-    # Entry text closure (second review N10) and calibration before confirmatory analyses (N5).
+    # Entry text closure (second review N10) and validated methods before confirmatory analyses (N5, D4).
     for e, body in ent.items():
         fs = owners.get(e, [])
         if len(fs) != 1 or fs[0] not in byid:
@@ -369,17 +460,19 @@ def main():
             err("%s (feature %s) names %s outside the feature's predecessor closure (add the edge or drop the name)" % (
                 e, fid, ", ".join(bad)))
         if CALIBRATION in byid and fid != CALIBRATION and confirmatory(flds) and CALIBRATION not in ancestors(fid):
-            err("%s has a confirmatory primary but its feature %s does not depend on the calibration feature %s (E40)" % (
-                e, fid, CALIBRATION))
+            err("%s has a confirmatory primary but its feature %s does not depend on the statistics library validation "
+                "%s" % (e, fid, CALIBRATION))
     named = {x for f in feats for x in f["experiments"]}
     if named != set(ent):
         err("experiments not 1:1: proposal-only %s, entries-only %s" % (sorted(named - set(ent)),
                                                                         sorted(set(ent) - named)))
-    for kw in ("Freeze rule", "Holm", "Wilson", "No listening", "no human participants"):
+    for kw in ("Freeze rule", "Holm", "Wilson", "No listening", "no human participants", "Evidence weight",
+               "Claim families"):
         if kw.lower() not in text.lower():
             err("conventions miss " + kw)
     # prompts
     ptext = read(os.path.join(ROOT, "prompts.md"))
+    pre = check_preamble(ptext)
     secs = re.split(r"^## (R6-\d{3}) - .*$", ptext, flags=re.M)
     sec = {secs[k]: secs[k + 1] for k in range(1, len(secs) - 1, 2)}
     if list(sec) != ids:
@@ -390,39 +483,61 @@ def main():
             continue
         if '<a id="%s"></a>' % f["speckit_prompts"].split("#")[1] not in ptext:
             err(i + " anchor missing")
-        for h in BRIEF:
-            if not re.search(r"^- \*\*%s\*\*: \S" % re.escape(h), body, flags=re.M):
+        for h in BRIEF + (["Experiment"] if f["experiments"] else []):
+            if not re.search(r"^- \*\*%s[^*]*\*\*: \S" % re.escape(h), body, flags=re.M):
                 err("%s brief missing %s" % (i, h))
+        if pre and "preamble (sha256 `%s`)" % pre["sha"] not in body:
+            err("%s does not reference the preamble by its sha256" % i)
+        if pre:
+            rep_lines = [ln for ln in pre["lines"] if ln in body]
+            if rep_lines:
+                err("%s repeats preamble text: %s" % (i, rep_lines[0][:70]))
         heads = re.findall(r"^#### (\d)\. /speckit-(\w+)$", body, flags=re.M)
         if [s for _, s in heads] != SKILLS or [int(n) for n, _ in heads] != list(range(1, 9)):
             err(i + " prompts not the eight skills in order")
+        if not re.search(r"^#### 4\. /speckit-checklist$.*^##### 4\.1 Checklist review.*^#### 5\. /speckit-tasks$",
+                         body, flags=re.M | re.S):
+            err(i + " lacks the checklist review as step 4.1 between checklist and tasks")
         blocks = re.findall(r"```text\n(.*?)\n```", body, flags=re.S)
         if len(blocks) != 8:
             err(i + " needs 8 fenced prompts")
         for s, b in zip(SKILLS, blocks):
-            if not b.startswith("/speckit-%s %s" % (s, i)):
-                err("%s prompt %s does not start with its command and id" % (i, s))
-        if len(blocks) == 8:
-            impl = blocks[6]
-            if f["kind"] == "research-only":
-                if "governance|docs" not in impl:
-                    err(i + " research-only implement lacks governance/docs ctest")
-            else:
-                for kw in ("windows-msvc-release", "windows-msvc-core-release", "-j 8", "belownormal",
-                           "no Debug core build"):
-                    if kw not in impl:
-                        err("%s implement prompt lacks %s" % (i, kw))
-            if "100% ticked" not in blocks[3]:
-                err(i + " checklist prompt lacks the checklist rule")
-            if f["experiments"]:
-                low = body.lower()
-                for kw in ("seed", "sha256", "diagnostic", "null", "owner cap", "silent provider fallback"):
-                    if kw not in low:
-                        err("%s experiment prompts lack %s" % (i, kw))
-                for x in f["experiments"]:
-                    if x not in blocks[5]:
-                        err("%s analyze prompt does not compare with %s" % (i, x))
-    for bad in ("Co-Authored-By", "Generated with", "Owner gate"):
+            if not b.startswith("/speckit-%s {mg_id} (%s)" % (s, i)):
+                err("%s prompt %s does not start with its command, {mg_id} and R6 id" % (i, s))
+        if len(blocks) != 8:
+            continue
+        if "SPECIFY_FEATURE_DIRECTORY={spec_dir}" not in blocks[0]:
+            err(i + " specify prompt does not pass SPECIFY_FEATURE_DIRECTORY")
+        if blocks[1].count("\nQ") > 5:
+            err(i + " clarify prompt has more than 5 questions")
+        impl = blocks[6]
+        if f["kind"] == "research-only":
+            for kw in ("governance|docs", "cmake --preset windows-msvc"):
+                if kw not in impl:
+                    err("%s research-only implement lacks %s" % (i, kw))
+        else:
+            for kw in ("windows-msvc-release", "windows-msvc-core-release", "-j 8", "belownormal", "no Debug"):
+                if kw not in impl:
+                    err("%s implement prompt lacks %s" % (i, kw))
+        m = re.search(r"Total Tests: (\d+)\.", impl)
+        exact = [t for t in tables[i]["tests"] if not t.endswith(".")] if i in tables else []
+        if i in tables and len(exact) == len(tables[i]["tests"]):
+            if not m or int(m.group(1)) != len(exact):
+                err("%s implement count check does not equal its %d named tests" % (i, len(exact)))
+        if "R6RX=" not in impl or "-N -R" not in impl:
+            err(i + " implement prompt lacks the count check or the escaped run regex")
+        if pre and is_gui_files(f["files"]) != ("gui" in blocks[3]):
+            err("%s checklist accessibility domain does not match its GUI files" % i)
+        if f["experiments"]:
+            for x in f["experiments"]:
+                want = "%s (experiments-r6.md#%s, entry sha256 `%s`)" % (x, x.lower(), hashes.get(x, "?"))
+                if want not in body:
+                    err("%s does not cite %s with its current entry sha256" % (i, x))
+                if x not in blocks[5]:
+                    err("%s analyze prompt does not compare with %s" % (i, x))
+                if "run_experiment.py %s" % x not in impl:
+                    err("%s implement prompt does not run %s" % (i, x))
+    for bad in ("Co-Authored-By", "Generated with", "Owner gate", "or by a shipped, tested instrument"):
         for name, t in (("prompts.md", ptext), ("experiments-r6.md", text)):
             if bad.lower() in t.lower():
                 err("%s contains %s" % (name, bad))
@@ -440,10 +555,11 @@ def main():
                    "Results back to the paper"):
             if plan.count("**%s**" % kw) < len(themes):
                 err("round6-plan.md: field %s not in every theme" % kw)
-        for kw in ("Round 6 evidence release", "Full autonomy", "Scriptable studio CLI", STUDIO_CLI):
+        for kw in ("Paper v2 evidence pack", "Full autonomy", "Scriptable studio CLI", STUDIO_CLI, "scripts/r6/reproduce.py",
+                   "`contrast` or `census`"):
             if kw not in plan:
                 err("round6-plan.md lacks " + kw)
-        for bad in ("Owner gate", "Owner-gated"):
+        for bad in ("Owner gate", "Owner-gated", "or by a shipped, tested instrument"):
             if bad in plan:
                 err("round6-plan.md contains " + bad)
     print("features %d, batches %d, experiments %d, prompt sections %d, gapped reasons %d covered %d" % (
