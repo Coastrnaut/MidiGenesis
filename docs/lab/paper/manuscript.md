@@ -236,8 +236,11 @@ analyse or propose (a provider request carries at most 20 strict tools), and too
 ### 3.6 Song workspace (implemented, tested-repo, tested-X4)
 
 The workspace holds the score with persistent revisions and branches; commits are atomic and validated. A commit
-naming an older base revision is refused (`ws.service.stale`), and so is a commit that changes a locked track
-(`ws.service.locked`). An edit supplies a whole replacement score; no operation names a track or note by reference.
+naming an older base revision is refused (`ws.service.stale`), and so is a commit that changes a locked item
+(`ws.service.locked`): lock checks at commit cover locked tracks, notes, chords, section records and bar-range regions.
+Locks bind roles, not authenticated callers: only the person may change a lock, and the command line and the GUI
+always act as the person, so a script or an agent with shell access can unlock and then edit (a fix is planned after
+the pin). An edit supplies a whole replacement score; no operation names a track or note by reference.
 Section locks guarded only section metadata, so a whole-score edit to a locked section's notes passed; X4 did not
 test section locks. A request journal, checkpoints, startup recovery and portable archives are covered by 13
 repository tests, not by experiments here. The mechanisms are standard in transaction work, where commit-time
@@ -251,16 +254,19 @@ The metric registry lists 110 metrics (unpinned inventory), of which the command
 module sorts candidates into non-dominated fronts, orders each front by a weighted preference score and breaks ties by
 crowding distance, so crowding does not keep diversity in the order itself. Components treat unknown objective values
 by four different rules, and the command-line `campaign` evolves on the composite score alone. The composite is a
-fixed weighted sum with a weight profile chosen by the genre preset. The analyzer reads only the first lead track, and
+fixed weighted sum with a weight profile chosen by the genre preset; the profiles were written by hand, encode the
+developers' preferences and are not fitted to listeners. The analyzer reads only the first lead track, and
 theme recurrence reads 0 for MGL songs. Metrics capture selected constructs only (Yang and Lerch 2020; Lerch et al.
 2025), so we treat every metric as a diagnostic, not a quality measure. The pitch measures assume twelve-tone equal
 temperament, major or minor functional tonality, chord labels and a regular metre.
 
 ### 3.8 Reproduction and export (implemented, tested-repo, tested-X1)
 
-An export bundle can be replayed with `reproduce`. MusicXML export drops percussion with a notice, and drops later
-tempo changes, key changes and duplicate pitches without one; MIDI export rewrites same-pitch overlaps without a
-count. We claim neither deterministic nor lossless roundtrip through these formats.
+An export bundle can be replayed with `reproduce`. MusicXML export drops percussion with a notice, and without one
+writes only the first tempo and one key, drops duplicate pitches and gives every chord note the longest member's
+duration; MIDI export rewrites same-pitch overlaps without a count. No export was opened in a DAW or notation editor.
+Exported MIDI carries no provenance, AI-involvement or licence marking and MusicXML names only the software;
+provenance stays in the bundle's separate files. We claim neither deterministic nor lossless roundtrip through these formats.
 
 ### 3.9 Not implemented
 
@@ -414,7 +420,8 @@ edit was the same velocity change to one note, and every commit came from one co
 
 The 240 faults exercise 12 fault types and four refusal paths, and each class is narrower than its name: each stale
 edit also reverts every intervening commit, so any check refuses it; the lock is a flag inside the submitted score;
-56 invalid edits are range checks; and all controls ran before any lock existed, so false refusals are unmeasured. X4 therefore does not separate this design from a simpler whole-score check, and
+56 invalid edits are range checks; all controls ran before any lock existed, so false refusals are unmeasured; and
+X4's command-line principal is the person by construction, so X4 cannot show that locks hold against an agent. X4 therefore does not separate this design from a simpler whole-score check, and
 persistent locks across actors remain design only.
 
 ### 5.5 X5: Roundtrip compile, decompile, compile
@@ -583,7 +590,7 @@ Table 8 gives, per experiment, the design limit, the post hoc finding it hid and
 | X4 | Stale edits revert intervening commits; controls before any lock | - | Disjoint, adjacent and overlapping proposals from several principals, locks on and off, false-refusal rate |
 | X5 | MIDI export and re-import not run | Engines emit same-pitch overlaps in 22 of 24 projects | Export roundtrip with two comparison methods |
 | X6 | No identity re-serialisation; one blunt shuffle; one preset dominates | Two metrics misassigned by the plan | Graded planted levels with an untouched baseline and constant and random control metrics |
-| X7 | Random-ranking expectation 0.70 next to a floor of 0.59; pools of 10 | Endpoint indistinguishable from random | Four rankers on 48 pools of 32 candidates |
+| X7 | Random-ranking expectation 0.70 next to a floor of 0.59; pools of 10 | Endpoint indistinguishable from random | Four rankers on 48 pools of 32 candidates; with five independent objectives 20.2 of 32 are non-dominated by chance, so the secondary non-dominated-share endpoint needs two or three objectives with measured conflict |
 
 ### 5.10 Earlier negative results
 
@@ -622,7 +629,7 @@ design documents needed 23 corrections once the code was read (Appendix G.10).
 Eight arms of the analysis plan could not run (Appendix H, Table H1). Five need provider calls under an approved cap or
 a product feature: direct-notation LLM writing against MGL plus engines and against engines only, roles against a
 budget-matched single agent, tool-grounded diagnosis, a matched Claude-Qwen comparison with pinned model versions, and
-an album-level plan (the pinned build had no album layer). Three are deferred: persistence under crash injection, a
+an album-level plan (the pinned build had no album layer; the album claim C18 is a design proposal). Three are deferred: persistence under crash injection, a
 traffic-capture test of the network boundary and originality screening error rates. X8 covers a sliver of the first
 arm at no cost, recorded plans against the offline parser on declared attributes; the direct-notes arm remains
 blocked.
@@ -665,7 +672,7 @@ Beyond the threats above (full list of the earlier limitations in Appendix I.2):
    apart.
 2. **No language model was run;** X8 replays one recorded, accepted answer per cell (Section 5.8).
 3. **The prose parser** caused the X2 ceiling, mapped 18 of 23 non-default genres to one preset and, in X8, missed keys
-   in two phrasing classes.
+   in two phrasing classes; an unrecognised genre name falls back to the default preset without notice.
 4. **Metrics:** two misassigned, one failed velocity invariance, two were gameable in the earlier metric study, and 71
    of 110 (gap fill among them) cannot be reached from the command line.
 5. **X4** has one principal, sequential command-line edits and no false-refusal measure, which SeraEdit's R1 manuscript
@@ -701,6 +708,8 @@ Beyond the threats above (full list of the earlier limitations in Appendix I.2):
 - **Not cross-machine or LLM-level determinism** (X1, X8: one machine).
 - **Not a privacy guarantee, edit safety beyond X4, or safety for AI-proposed edits.**
 - **Not that the plan/engine separation causes any result.** No ablation tested it.
+- **Not that realised plans have long-range structure.** No long-range structure measure was computed on realised
+  plans against a human reference, and the plan route was not compared with learned full-song generators.
 - **Not that generated melodies are free of memorised material.** MGL's `THEME ... MOTIF` carries literal pitch
   sequences written by the model (137 of the 183 replayed plans contain one), and the compiler realises them; the
   only screen compares output with a user-approved library, not with any model's training material.
@@ -950,7 +959,8 @@ are not evidence that it works. Each paragraph follows the revised reason wordin
 **C.1 Plan language.** Explicit intermediate attributes give a generator checkable targets. The comparisons with
 direct LLM note writing are three preprints whose mechanisms are not isolated: MuseCoco on 21 unmatched prompts (Lu
 et al. 2023), the twelve-tone harness (C. Dai et al. 2026) and Text2Score (Section 2.1). See also von Rütte et al. (2023)
-for fine-grained attribute control without an LLM comparison. For general-purpose LLMs without music training, a
+for fine-grained attribute control without an LLM comparison. Music-trained generators are the stronger comparator class; they lie outside our comparison by design, and nothing
+here shows that plans beat them. For general-purpose LLMs without music training, a
 plan's expected advantage lies mainly where direct writing fails structurally: validity, and bar-duration and
 bar-count bookkeeping (Section 2.1). A plan-free LLM reads an explicitly requested key and time signature as well.
 Checking or verifier training can raise adherence without a plan. The plan's fidelity to the brief is lossy and
@@ -967,7 +977,8 @@ positions marks boundaries more often than its ablations, though still less clea
 produce recurrence. Section plans therefore state targets that can be checked outside the generator; whether
 LLM-authored plans improve brief adherence or the music is untested.
 
-**C.2 Engines.** In small studies, some explicit parameters of training-free procedural generators, such as affect
+**C.2 Engines.** "Training-free" here describes the engines only; the planner is a pretrained LLM whose training data
+we do not know. In small studies, some explicit parameters of training-free procedural generators, such as affect
 settings or target tension profiles, shifted output as intended (Herremans and Chew 2019; Wallis et al. 2011; Agres
 et al. 2023). Parameters interact, and such checks certify compliance, not quality. The one direct measurement we found splits
 the same way: in a training-free counterpoint generator, the rules written as hard constraints held by construction,
