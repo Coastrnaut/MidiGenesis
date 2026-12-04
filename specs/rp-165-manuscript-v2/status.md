@@ -144,3 +144,5 @@ Checks run: node_words.py; ms word counter; every reference entry cited and the 
 forbidden terms in edited files; no HTML comment in the manuscript; CRLF kept in CRLF files.
 
 - 2026-12-04 (UTC): the same overstatement was also removed from the generated `exp/x8-results.md` (x8_analyze.py line 590), and the prompts path in x8_analyze.py/x8_run.py now points at docs/lab/engineering/protocol. On regeneration only that sentence and the script hash in the manifest changed.
+
+- 2026-12-04 (UTC), finding #16: provenance notes were removed from 34 of the 95 reference entries; 31 are recorded word for word in lit/*.json, and Poćwiardowski and Yu are recorded in other words. The one note recorded nowhere else: Khatua et al. 2026, "publication venue not verified" (it is still listed as an arXiv preprint). Appendix J.3 now points to lit/*.json; the EMNLP DOI for MusicAgent (from C03.json) was added.
