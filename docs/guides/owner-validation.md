@@ -58,7 +58,7 @@ powershell -ExecutionPolicy Bypass -File scripts\owner\hyperv-clean-vm.ps1 -Acce
   cut is reported as inconclusive, not as a pass.
 - Afterwards the VM and its disk are removed (the ISO stays in `-VmRoot\iso`). With `-KeepVm` it stays running and
   you choose a password for `mgtest` at a prompt, so you can do the interactive part of the clean-install procedure
-  (`docs/licenses/packaging-review.md`: create a project, generate, play, export MIDI) by hand.
+  (`docs/lab/engineering/licenses-review/packaging-review.md`: create a project, generate, play, export MIDI) by hand.
 - Proves: the ZIP starts on a clean Windows 11 without developer tools; acknowledged saves survive a power cut of the
   guest, whose own caches are lost.
 - Does not prove: physical drive caches (the virtual disk lives on the host, which keeps running), other Windows

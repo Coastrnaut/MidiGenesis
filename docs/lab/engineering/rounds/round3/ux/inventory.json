@@ -1992,7 +1992,8 @@
       "title": "Folder for the recovery copy",
       "modal": true,
       "entries": [
-        "action:actionSaveRecoveryCopy"
+        "action:actionSaveRecoveryCopy",
+        "function:MainWindow::saveRecoveryCopyInteractive"
       ],
       "files": [
         "src/gui/mainwindow.cpp"
@@ -2165,6 +2166,8 @@
         "dock:dockComposerSession",
         "function:ExportAssistantDialog::askReplace",
         "function:MainWindow::MainWindow",
+        "function:MainWindow::askCloseAfterFailedSave",
+        "function:MainWindow::newSongCommand",
         "function:TrackManagerPanel::confirmRemoval"
       ],
       "files": [

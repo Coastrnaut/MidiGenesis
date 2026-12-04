@@ -114,6 +114,12 @@ struct Composition {
     std::string title = "Untitled";
     TimeMap timeMap{480};
     KeySignature key;
+    // Chore RP-178 OPP-14: whether the song itself declares its initial key (`key`) and its initial tempo (the tick-0
+    // tempo of `timeMap`), or only carries the defaults (C major, 120 qpm). SMF import clears them when the file has
+    // no key signature / tempo event at tick 0, and SMF export then writes no such event (readers apply the SMF
+    // default). Serialized only when false, so every existing document and its hash stay unchanged.
+    bool keyDeclared = true;
+    bool tempoDeclared = true;
     std::vector<KeyChange> keyChanges;
     std::vector<Section> sections;
     std::vector<ChordEvent> chords;

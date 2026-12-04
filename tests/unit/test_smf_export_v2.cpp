@@ -88,7 +88,9 @@ std::vector<std::uint8_t> readAll(const fs::path& p) { return midi::readFileByte
 class TestSmfExportV2 : public QObject {
     Q_OBJECT
 private slots:
-    void versionConstant() { QCOMPARE(midi::kSmfExportVersion, 2); }
+    // Version note (chore RP-178, 2026-12-04): the current SMF export version is 3 (V2 plus the parent-scale modal key
+    // signature, bank select before program, no invented key/tempo); V2 bytes are unchanged and still selectable.
+    void versionConstant() { QCOMPARE(midi::kSmfExportVersion, 3); }
 
     void overlapsResolvedOneTickBeforeRestart() {
         const auto c = overlapFixture();
@@ -204,7 +206,7 @@ private slots:
         const auto metaBytes = readAll(root / "stems.json");
         auto meta = Json::parse(std::string(metaBytes.begin(), metaBytes.end())).value();
         QCOMPARE(meta["version"].asInt(), std::int64_t(2));
-        QCOMPARE(meta["smf_export_version"].asInt(), std::int64_t(2));
+        QCOMPARE(meta["smf_export_version"].asInt(), std::int64_t(3));  // version note: 2 -> 3 (chore RP-178)
         int checked = 0;
         for (const auto& e : fs::directory_iterator(root / "stems")) {
             const auto bytes = readAll(e.path());
@@ -238,14 +240,14 @@ private slots:
         QCOMPARE(checked, static_cast<int>(c.tracks.size()));
         const auto man = readAll(root / "manifest.json");
         auto m = Json::parse(std::string(man.begin(), man.end())).value();
-        QCOMPARE(m["midiExportVersion"].asInt(), std::int64_t(2));
+        QCOMPARE(m["midiExportVersion"].asInt(), std::int64_t(3));  // version note: 2 -> 3 (chore RP-178)
     }
 
     void reproducibilityManifestNamesTheVersion() {
         gen::ComposeRequest r; r.preset = "synthwave"; r.seed = 21;
         auto c = gen::composeSong(r).value();
         auto m = exporter::reproducibilityManifest(c, &r, {{"compiler", "test"}});
-        QCOMPARE(m["midiExportVersion"].asInt(), std::int64_t(2));
+        QCOMPARE(m["midiExportVersion"].asInt(), std::int64_t(3));  // version note: 2 -> 3 (chore RP-178)
         const std::string v2 = sha256Hex(midi::writeSmf(midi::compositionToSmf(c)));
         QVERIFY(exporter::reproduce(m, v2).identical);
         // a manifest written before the version field reproduces with the version 1 writer

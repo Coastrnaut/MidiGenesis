@@ -100,7 +100,9 @@ a model, and its output always reports `engine=algorithmic`.
 Round 2 uses general-purpose language models as planners for MidiGenesis' own engines; see
 [API and MCP setup](api-mcp-setup.md) and [provider operations](provider-operations.md).
 
-- **Providers.** In the studio's *Models* panel choose a network mode (*Local only* or *Approved remote*), then
+- **Providers.** **File > Connect AI...** connects Claude with your key or offers a model on this computer. For the
+  advanced settings, in the studio's *Models* panel (*AI providers > Setup*) choose a network mode (*Local only
+  (this machine)* or *Approved remote providers (HTTPS allowlist)*), then
   Claude (official API, key in Windows Credential Manager or a key file you keep) or a local OpenAI-compatible server
   such as LM Studio. Accepting a URL does not contact it; each destination and model asks for consent first.
 - **What a model does.** *Generate > Compose...* with a prompt sends a minimised, previewable request and receives a
@@ -108,8 +110,8 @@ Round 2 uses general-purpose language models as planners for MidiGenesis' own en
   at most one follow-up turn, and composed by the engines. If no valid plan arrives, the offline rule-based planner
   is used instead; there is never a silent switch to another provider.
 - **Mock versus real.** Mock providers report `isMock() == true` and the provenance `mock`; they are used only in
-  tests and never count as real model results. A real local-model run is recorded (MG-128); a real Claude smoke run
-  is owner-run and pending (MG-181).
+  tests and never count as real model results. A real local-model run is recorded (MG-128); one owner-approved real
+  smoke run with Claude and the local Qwen model is recorded (MG-181), and one full song was made with both (MG-642).
 - **MCP.** The `midigenesis_mcp` server lets an MCP host call MidiGenesis tools directly ([API and MCP setup](api-mcp-setup.md)).
 - **Specialized neural music models were removed in round 2** (MG-138). MidiGenesis does not ship, download or
   connect symbolic-music neural models and has no model tokenizer. The historical round-1 candidate list is kept in
@@ -136,7 +138,8 @@ into the MidiGenesis process.
 - Host API (`include/midigenesis/qt/extensions.h`): `discoverExtensions(dir)` only reads manifests.
   `ExtensionHost::enable()` starts a process, and only after an explicit enable. It refuses invalid
   manifests and API versions that do not match. Returned notes are validated. Tested by `test_extensions`.
-- The installer copies the sample to `bin\extensions\sample_extension\`. In 0.1.0 the studio has no menu
-  for enabling extensions. The SDK is a C++ API for now.
+- The installer copies the sample to `bin\extensions\sample_extension\`. In the studio, **Tools > Extensions...**
+  lists the extensions found and enables one, and **Tools > Generate into selected track (extension)** runs an
+  enabled extension on the selection.
 - Experimental algorithms from the discovery lab run in an AppContainer/Job Object sandbox (256 MiB, 5 s
   CPU; `test_sandbox`).

@@ -8,8 +8,10 @@
 An open-source, local-first music composition engine for generating original, editable multitrack MIDI
 using music theory, procedural algorithms, optional language models and evolutionary refinement.
 
-It has four parts: a Qt-free C++20 core (`mg_core`), a command-line tool (`midigenesis`), a Qt 6 Widgets studio
-(`midigenesis_studio`) and a local MCP server (`midigenesis_mcp`). Composition is offline and deterministic: the
+It has four main parts: a Qt-free C++20 core (`mg_core`), a command-line tool (`midigenesis`), a Qt 6 Widgets studio
+(`midigenesis_studio`) and a local MCP server (`midigenesis_mcp`). The install also ships the song-workspace
+command line (`midigenesis_ws`), the song-workspace MCP server (`midigenesis_ws_mcp`) and the optional projectM
+visualiser host (`midigenesis_visualhost`). Composition is offline and deterministic: the
 same request and seed give byte-identical MIDI with the same build. Nothing is downloaded and, by default, no
 outbound connection is made: a plain launch contacts nothing, opening AI settings checks only this computer (a
 loopback probe for a local model server such as LM Studio), and remote providers are contacted only after you accept
@@ -48,13 +50,13 @@ AI generation and choose an explicitly allowlisted HTTPS provider such as the Cl
 
 **Research preview**, version 0.1.0, native Windows x64. **No release has been published: distribution is on hold**
 (owner decision OD-4); nothing is tagged or uploaded. The latest declared round in
-[`.autonomy/ledger.json`](.autonomy/ledger.json) is <!--status:round-->Round 6 (the Paper v2 evidence pack, MG-644..MG-835,
+[`.autonomy/ledger.json`](.autonomy/ledger.json) is <!--status:round-->Round 6 (the Paper v2 evidence pack, MG-644..MG-869,
 [Round 6 plan](docs/lab/engineering/autocreator.md), entries in
 [round6-plan.md](docs/lab/engineering/rounds/round6/round6-plan.md)); the ledger holds
-<!--status:records-->835 cumulative records: 136 Round 1, 165 Round 2, 280 Round 3 (Studio 2.0,
+<!--status:records-->869 cumulative records: 136 Round 1, 165 Round 2, 280 Round 3 (Studio 2.0,
 [archived plan](docs/lab/engineering/rounds/archive/autocreator-round3.md)), 30 Round 4 (the AI-first studio: 29 plan
 features and the owner amendment MG-611), 32 Round 5 ([Round 5 plan](docs/lab/engineering/rounds/round5/round5-plan.md))
-and 192 Round 6 (184 planned plus 8 end-user fixes MG-828..MG-835 from the RP-178 audit). Rounds 2 to 5 are implemented and gated and Round 6 is active; two Round 1 records
+and 226 Round 6 (184 planned plus 8 end-user fixes MG-828..MG-835 from the RP-178 audit and 34 C++/CMake tooling features MG-836..MG-869). Rounds 2 to 5 are implemented and gated and Round 6 is active; two Round 1 records
 are blocked (MG-010 withdrawn by the owner, MG-135 the release candidate on hold). Every feature with its tests and
 evidence is listed in [feature evidence](docs/lab/engineering/reports/feature-evidence.md), the owner's open decisions in the
 [owner review](docs/lab/engineering/rounds/round2/owner-review.md), the per-area engineering verdict in the
@@ -66,8 +68,8 @@ its latest recorded verdict is in the release readiness report.
 
 | Area | State |
 |---|---|
-| Not yet started | Round 6 is planned but not active ([Round 6 plan](docs/lab/engineering/rounds/round6/round6-plan.md)); Rounds 4 and 5 are complete in the ledger; see the live feature evidence |
-| Real provider runs | Owner-approved smoke runs with Claude and local Qwen are recorded (MG-181, MG-298, MG-496); the full real-model comparison (MG-375) and listening are separate checks |
+| Still in progress | Round 6 is active and most of its features are still pending ([Round 6 plan](docs/lab/engineering/rounds/round6/round6-plan.md)); Rounds 4 and 5 are complete in the ledger; see the live feature evidence |
+| Real provider runs | Owner-approved smoke runs with Claude and local Qwen are recorded (MG-181, MG-298, MG-496), and the owner-approved plan-only versus tool-use full-song comparison with both (MG-375) is recorded as measurements only, with no quality claim; no listening was done |
 | Musical quality | Metrics are explained estimates, not judgements; no listening study was run and none is claimed |
 | DAW import | REAPER 7.86 import observed (MG-104, MG-295); other DAWs are not checked. See [DAW compatibility](docs/guides/daw-compatibility.md) |
 | Packaging | The release candidate on a clean machine is blocked (MG-135); clean-VM and device checks are owner-only and pending ([release and packaging](docs/lab/engineering/release/packaging.md)) |
@@ -133,8 +135,9 @@ generated MGL pages, sample hashes, links, and the rule that no removed model is
 
 ## Contributing
 
-Contributions are welcome. Please discuss significant changes first, follow the engineering specifications,
-and include tests and dependency/license provenance. If you change the ledger, regenerate the evidence table
+Contributions are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md): build and test, the repository checks,
+how a feature is made and where the documentation lives. Please discuss significant changes first and include tests
+and dependency/license provenance. If you change the ledger, regenerate the evidence table
 with `python scripts/feature_evidence.py`. If you change documented commands or counts, run the documentation
 checker (`ctest --preset windows-msvc-release -R "^docs\."`).
 
