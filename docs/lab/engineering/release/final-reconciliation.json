@@ -1,7 +1,7 @@
 {
   "schema": "midigenesis.final_reconciliation",
   "version": 1,
-  "revision": "7be640c2209ca2f92fc35eae6c15f224e649e9e2",
+  "revision": "e2325b10a91b5dc03a45d0c018b5c6fb231d799d",
   "result": "incomplete",
   "plan_count": 869,
   "ledger_count": 869,
@@ -11,12 +11,12 @@
     "round3": 280,
     "round4": 30,
     "round5": 32,
-    "round6": 25
+    "round6": 29
   },
   "states": {
     "blocked": 2,
-    "pass": 666,
-    "pending": 201
+    "pass": 670,
+    "pending": 197
   },
   "not_passed": [
     {
@@ -986,18 +986,6 @@
       "spec_dir": false
     },
     {
-      "id": "MG-828",
-      "name": "Start-screen connection: explain local detection, cancel restores the offer",
-      "state": "pending",
-      "spec_dir": false
-    },
-    {
-      "id": "MG-829",
-      "name": "Locks by track identity, not track name",
-      "state": "pending",
-      "spec_dir": false
-    },
-    {
       "id": "MG-830",
       "name": "MIDI fidelity: markers, key changes and one export report for every MIDI path",
       "state": "pending",
@@ -1006,12 +994,6 @@
     {
       "id": "MG-831",
       "name": "MGL: one validation for CLI and MCP, and a sounding PICKUP",
-      "state": "pending",
-      "spec_dir": false
-    },
-    {
-      "id": "MG-832",
-      "name": "Provider cancel and timeouts: one cancel stops one request, paid answers are kept",
       "state": "pending",
       "spec_dir": false
     },
@@ -1030,12 +1012,6 @@
     {
       "id": "MG-835",
       "name": "Test-suite honesty and end-user failure-path tests",
-      "state": "pending",
-      "spec_dir": false
-    },
-    {
-      "id": "MG-836",
-      "name": "mg_repo_check skeleton, portable helper layer and the first three checks",
       "state": "pending",
       "spec_dir": false
     },
@@ -1239,9 +1215,9 @@
     }
   ],
   "evidence": {
-    "passed": 666,
-    "checks_verified": 4696,
-    "logs_verified": 478,
+    "passed": 670,
+    "checks_verified": 4720,
+    "logs_verified": 484,
     "real_passes": 16,
     "round1_outside_history": 130,
     "round1_revisions_outside_history": 15
@@ -1670,8 +1646,8 @@
     "note": "none: the ledger declares the Round 3 extension (ledger round6: 643 + 184 + 42 amendment record(s) (MG-828..MG-869))"
   },
   "history": {
-    "revision": "7be640c2209ca2f92fc35eae6c15f224e649e9e2",
-    "commits": 2654,
+    "revision": "e2325b10a91b5dc03a45d0c018b5c6fb231d799d",
+    "commits": 2735,
     "attribution_findings": 0,
     "wording_findings": 0
   },
@@ -1837,15 +1813,11 @@
     "Lead: land, gate and record MG-825 (E26 end-to-end autonomous rerun reproducibility); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-826 (Paper v2 evidence pack assembly); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-827 (Round 6 integration and reconciliation); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
-    "Lead: land, gate and record MG-828 (Start-screen connection: explain local detection, cancel restores the offer); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
-    "Lead: land, gate and record MG-829 (Locks by track identity, not track name); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-830 (MIDI fidelity: markers, key changes and one export report for every MIDI path); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-831 (MGL: one validation for CLI and MCP, and a sounding PICKUP); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
-    "Lead: land, gate and record MG-832 (Provider cancel and timeouts: one cancel stops one request, paid answers are kept); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-833 (Spend safety: limits, cost panel and request journal on every AI path); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-834 (Drafts and provenance: promote merges, approvals name their author, compose rounds run); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-835 (Test-suite honesty and end-user failure-path tests); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
-    "Lead: land, gate and record MG-836 (mg_repo_check skeleton, portable helper layer and the first three checks); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-837 (mg_ledger library, validate and the byte-for-byte differential harness); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-838 (mg_ledger record, set, extend, wording and lint); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-839 (mg_ledger evidence, owner-review, baseline and CI evidence); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
@@ -1982,11 +1954,11 @@
       "ids": "MG-644..MG-869",
       "plan": "docs/lab/engineering/autocreator.md",
       "states": {
-        "pass": 25,
-        "pending": 201
+        "pass": 29,
+        "pending": 197
       },
-      "passed": 25,
-      "source_revisions": 7
+      "passed": 29,
+      "source_revisions": 8
     }
   ],
   "evidence_index": {
