@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "midigenesis.r6.brief_targets.v1",
+  "title": "Round 6 brief targets (MG-649 / R6-245)",
+  "description": "Checkable targets beside a prose brief. Each target holds its value and stated_in_text: true when the brief prose states the target, false when only this sidecar gives it. Shared by the R6-245 sealed holdout sidecars and the R6-004 frozen brief sidecars.",
+  "type": "object",
+  "required": ["schema", "brief_id", "tempo_bpm", "metre", "key", "length_bars", "sections"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {"const": "midigenesis.r6.brief_targets.v1"},
+    "brief_id": {"type": "string", "pattern": "^[A-Za-z0-9_-]+$"},
+    "tempo_bpm": {
+      "type": "object",
+      "required": ["value", "stated_in_text"],
+      "additionalProperties": false,
+      "properties": {
+        "value": {"type": "integer", "minimum": 30, "maximum": 300},
+        "stated_in_text": {"type": "boolean"}
+      }
+    },
+    "metre": {
+      "type": "object",
+      "required": ["value", "stated_in_text"],
+      "additionalProperties": false,
+      "properties": {
+        "value": {"type": "string", "pattern": "^[1-9][0-9]?/(1|2|4|8|16)$"},
+        "stated_in_text": {"type": "boolean"}
+      }
+    },
+    "key": {
+      "type": "object",
+      "required": ["value", "stated_in_text"],
+      "additionalProperties": false,
+      "properties": {
+        "value": {"type": "string", "pattern": "^[A-G](#|b)? (major|minor|dorian|phrygian|lydian|mixolydian|locrian)$"},
+        "stated_in_text": {"type": "boolean"}
+      }
+    },
+    "length_bars": {
+      "type": "object",
+      "required": ["value", "stated_in_text"],
+      "additionalProperties": false,
+      "properties": {
+        "value": {"type": "integer", "minimum": 1, "maximum": 512},
+        "stated_in_text": {"type": "boolean"}
+      }
+    },
+    "sections": {
+      "type": "object",
+      "required": ["value", "stated_in_text"],
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["name", "bars"],
+            "additionalProperties": false,
+            "properties": {
+              "name": {"type": "string", "pattern": "^\\S.*$"},
+              "bars": {"type": "integer", "minimum": 1}
+            }
+          }
+        },
+        "stated_in_text": {"type": "boolean"}
+      }
+    },
+    "hints": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "genre": {"type": "string"},
+        "mood": {"type": "string"}
+      }
+    }
+  }
+}

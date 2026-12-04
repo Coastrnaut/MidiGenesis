@@ -17,3 +17,6 @@ docs/lab/engineering/rounds/round4/panel-reference.md text eol=lf
 # (scripts/source_register_check.py, CTest governance.source_register_duplicates, reports union-merge damage)
 docs/lab/engineering/research/register/** text eol=lf
 docs/lab/engineering/research/source-register.md text eol=lf merge=union
+# MG-649 sealed holdout: the hash file (and R6-235's unsealed copies) must stay byte-exact; the shared schema is LF
+tests/fixtures/r6/holdout/** -text
+tests/fixtures/r6/brief-targets.schema.json text eol=lf
