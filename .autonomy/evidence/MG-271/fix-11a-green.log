@@ -1,0 +1,36 @@
+# fix 11a green: Release build + core-only Release build clean (/W4 /WX, no warnings); targeted tests below
+## Release (windows-msvc-release)
+ 1/18 Test #1150: core.brief_adherence .............   Passed    0.29 sec
+ 2/18 Test   #38: mcp.stdio_purity_negative ........   Passed    0.08 sec
+ 3/18 Test   #29: mcp.stdio_bad_grant ..............   Passed    0.08 sec
+ 4/18 Test   #39: mcp.stdio_bad_root ...............   Passed    0.13 sec
+ 5/18 Test   #31: mcp.stdio_grant_project_mutate ...   Passed    0.12 sec
+ 6/18 Test   #30: mcp.stdio_resources ..............   Passed    0.13 sec
+ 7/18 Test  #306: test_structure_adherence .........   Passed    0.25 sec
+ 8/18 Test   #44: mcp.tool_catalog_current .........   Passed    0.16 sec
+ 9/18 Test   #40: mcp.stdio_usage ..................   Passed    0.10 sec
+10/18 Test   #33: mcp.stdio_modern .................   Passed    0.24 sec
+11/18 Test   #36: mcp.stdio_interactive ............   Passed    0.25 sec
+12/18 Test   #32: mcp.stdio_legacy .................   Passed    0.24 sec
+13/18 Test   #34: mcp.stdio_noise ..................   Passed    0.28 sec
+14/18 Test #1151: cli.adherence ....................   Passed    0.69 sec
+15/18 Test #1137: docs.song_album_guide_mg640 ......   Passed    0.99 sec
+16/18 Test #1138: docs.song_album_guide_negative ...   Passed    1.03 sec
+17/18 Test  #693: docs.check_negative ..............   Passed    4.67 sec
+18/18 Test  #679: docs.check .......................   Passed   19.41 sec
+100% tests passed out of 18
+## Core-only Release (windows-msvc-core-release)
+ 1/13 Test  #31: mcp.stdio_grant_project_mutate ...   Passed    0.08 sec
+ 2/13 Test  #30: mcp.stdio_resources ..............   Passed    0.18 sec
+ 3/13 Test  #40: mcp.stdio_usage ..................   Passed    0.13 sec
+ 4/13 Test  #38: mcp.stdio_purity_negative ........   Passed    0.13 sec
+ 5/13 Test  #29: mcp.stdio_bad_grant ..............   Passed    0.12 sec
+ 6/13 Test  #39: mcp.stdio_bad_root ...............   Passed    0.11 sec
+ 7/13 Test  #44: mcp.tool_catalog_current .........   Passed    0.16 sec
+ 8/13 Test  #32: mcp.stdio_legacy .................   Passed    0.19 sec
+ 9/13 Test  #33: mcp.stdio_modern .................   Passed    0.18 sec
+10/13 Test  #36: mcp.stdio_interactive ............   Passed    0.22 sec
+11/13 Test #644: core.brief_adherence .............   Passed    0.44 sec
+12/13 Test  #34: mcp.stdio_noise ..................   Passed    0.43 sec
+13/13 Test #645: cli.adherence ....................   Passed    0.74 sec
+100% tests passed out of 13

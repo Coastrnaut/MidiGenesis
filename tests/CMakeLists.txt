@@ -37,6 +37,13 @@ target_link_libraries(mgl_directives_check PRIVATE mg_core)
 mg_apply_flags(mgl_directives_check)
 add_test(NAME core.mgl_directives COMMAND mg_core_tests mgl_directives_check "${MG_FIXTURE_DIR}")
 set_tests_properties(core.mgl_directives PROPERTIES PASS_REGULAR_EXPRESSION "mgl_directives_check: OK")
+# MG-637 follow-up (research mismatch item 14): section TENSION and harmony CADENCE realized in ENGINE notes (exact
+# oracle, measured tonal tension proxy over fixed seeds, cadence arrival/approach/bass root, remaining no-effect cases).
+mg_test_program(mg_core_tests mgl_tension_cadence_check core_standalone/mgl_tension_cadence_check.cpp)
+target_link_libraries(mgl_tension_cadence_check PRIVATE mg_core)
+mg_apply_flags(mgl_tension_cadence_check)
+add_test(NAME core.mgl_tension_cadence COMMAND mg_core_tests mgl_tension_cadence_check)
+set_tests_properties(core.mgl_tension_cadence PROPERTIES PASS_REGULAR_EXPRESSION "mgl_tension_cadence_check: OK")
 
 # MG-621: chord-aware melody engines (chord_snap, contour span, 3/4 cadence fold, DENSITY sustain mode and strong-beat
 # warning, fractional integer parameter refusal); Qt-free, every preset including the core-only one.
@@ -2076,6 +2083,9 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/round5_journeys.cmake")
 include("${CMAKE_CURRENT_SOURCE_DIR}/round5_handoff.cmake")
 # Round 5 whole-mix register planner (MG-638): Qt-free check and CLI smoke in every preset.
 include("${CMAKE_CURRENT_SOURCE_DIR}/round5_register_planner.cmake")
+# Research mismatch items 11a and 12: brief adherence and the full-song revision loop as product routes.
+include("${CMAKE_CURRENT_SOURCE_DIR}/brief_adherence.cmake")
+include("${CMAKE_CURRENT_SOURCE_DIR}/revision_route.cmake")
 
 # Round 3 candidate comparison feedback (MG-502..MG-506): Qt-free checks in every preset.
 include("${CMAKE_CURRENT_SOURCE_DIR}/candidate_feedback.cmake")

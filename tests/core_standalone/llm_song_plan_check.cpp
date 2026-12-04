@@ -126,7 +126,9 @@ MG_TEST_MAIN(llm_song_plan_check) {
         auto ok = checkLlmPlanReply(mglText, base);
         LP_CHECK(ok.ok && ok.reasons.empty());
         LP_CHECK(ok.draft.sections.size() == 2 && ok.draft.sections[0].label == "A" && ok.draft.sections[0].bars == 8);
-        LP_CHECK(ok.draft.brief.tempoBpm == 96 && ok.draft.brief.key == "A minor");
+        // Research mismatch item 11b: the brief's tempo (120) is kept; the plan's TEMPO 96 is a recorded divergence.
+        LP_CHECK(ok.draft.brief.tempoBpm == base.brief.tempoBpm && ok.draft.brief.key == "A minor");
+        LP_CHECK(ok.divergences.size() == 1 && ok.divergences[0].field == kDivergenceTempo && ok.divergences[0].plan == "96");
         LP_CHECK(ok.draft.name == "Minimal form");
         LP_CHECK(ok.draft.brief.prompt == base.brief.prompt && ok.draft.brief.instruments == base.brief.instruments);
         LP_CHECK(ok.draft.brief.constraints == base.brief.constraints && ok.draft.brief.mood == base.brief.mood);
