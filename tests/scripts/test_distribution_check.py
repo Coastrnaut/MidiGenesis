@@ -17,6 +17,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 TOOL = ROOT / "scripts" / "distribution_check.py"
 LIC = Path("docs") / "licenses"
+LICREV = Path("docs") / "lab" / "engineering" / "licenses-review"
+REVIEW_DOCS = {"distribution-claims.json", "packaging-review.md"}
+
+
+def lic_dir(name):
+    return LICREV if name in REVIEW_DOCS else LIC
 DOCS = ["distribution-claims.json", "dependencies.json", "THIRD_PARTY_NOTICES.md", "packaging-review.md"]
 
 PACKAGE_FILES = [
@@ -61,9 +67,10 @@ class Fixture:
     def __init__(self):
         self.dir = Path(tempfile.mkdtemp(prefix="mg_dist_"))
         (self.dir / LIC).mkdir(parents=True)
+        (self.dir / LICREV).mkdir(parents=True)
         for name in DOCS:
-            shutil.copy2(ROOT / LIC / name, self.dir / LIC / name)
-        claims = json.loads((ROOT / LIC / "distribution-claims.json").read_text(encoding="utf-8"))
+            shutil.copy2(ROOT / lic_dir(name) / name, self.dir / lic_dir(name) / name)
+        claims = json.loads((ROOT / LICREV / "distribution-claims.json").read_text(encoding="utf-8"))
         for c in claims["claims"]:
             for ev in c.get("evidence", []):
                 src = ROOT / ev
@@ -73,7 +80,7 @@ class Fixture:
                     shutil.copy2(src, dst)
 
     def path(self, name):
-        return self.dir / LIC / name
+        return self.dir / lic_dir(name) / name
 
     def text(self, name):
         return self.path(name).read_text(encoding="utf-8")
@@ -151,14 +158,14 @@ class LiveRepository(unittest.TestCase):
         self.assertNotIn("FAIL", out)
 
     def test_clean_install_claim_is_pending(self):
-        data = json.loads((ROOT / LIC / "distribution-claims.json").read_text(encoding="utf-8"))
+        data = json.loads((ROOT / LICREV / "distribution-claims.json").read_text(encoding="utf-8"))
         human = [c for c in data["claims"] if c.get("human_validation")]
         self.assertTrue(human, "a clean-install claim must exist")
         for c in human:
             self.assertEqual(c["status"], "pending-human-validation", c["id"])
 
     def test_owner_decisions_2026_11_30_applied(self):
-        data = json.loads((ROOT / LIC / "distribution-claims.json").read_text(encoding="utf-8"))
+        data = json.loads((ROOT / LICREV / "distribution-claims.json").read_text(encoding="utf-8"))
         by_od = {c["owner_decision"]: c for c in data["claims"] if c.get("owner_decision")}
         self.assertEqual(by_od["OD-1"]["status"], "verified")   # written offer
         self.assertEqual(by_od["OD-4"]["status"], "on-hold")    # no tag, no release, no publication

@@ -9,6 +9,11 @@
 // modified). User intent is protected: locked material and tracks the user protects are never revised, track-wide
 // findings are skipped (no minimal window), and nothing is applied without MG-202 approval. Offline, deterministic and
 // bounded. Part of mg_core (ADR 0003).
+// What the reviser is (research mismatch item 12): deterministic seeded regeneration, generate and test. Each variant
+// re-runs the track's planned engine over the window with another seed and is kept only if the re-measured finding
+// shrank; it never edits individual notes or targets the cause of a finding (located repair is not implemented). The
+// finding's deviation is relative to the piece's own median for that slice kind (MG-272 localization), not to a brief
+// or intent constraint. See docs/orchestration/revision-specialist.md.
 #include <cstddef>
 #include <cstdint>
 #include <map>

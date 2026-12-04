@@ -44,7 +44,7 @@ class Fixture:
                                  capture_output=True)
             if src.returncode:
                 raise unittest.SkipTest("Round 3 plan revision unavailable (full history needed)")
-            man = json.loads((ROOT / "docs" / "round4" / "ledger-append.json").read_text(encoding="utf-8"))
+            man = json.loads((ROOT / "docs" / "lab" / "engineering" / "rounds" / "round4" / "ledger-append.json").read_text(encoding="utf-8"))
             pre = pre_extend_ledger()
             post, errs = L.plan_extend(pre, L.parse_spec(), man, head())
             if errs:
@@ -273,7 +273,7 @@ class AuditTest(unittest.TestCase):
     # --- MG-612: Round 5 records after MG-611 are accepted only while the ledger declares round5 ---
     def round5_extended(self):
         self.amended()
-        man = json.loads((ROOT / "docs" / "round5" / "ledger-append.json").read_text(encoding="utf-8"))
+        man = json.loads((ROOT / "docs" / "lab" / "engineering" / "rounds" / "round5" / "ledger-append.json").read_text(encoding="utf-8"))
         out, errs = L.plan_extend(self.ledger, L.parse_spec(), man, head(), L.ROUNDS[5])
         self.assertEqual(errs, [])
         self.ledger = out

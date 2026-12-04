@@ -1,6 +1,6 @@
 #pragma once
 // Stable workspace identity (MG-318). Contract: specs/318-mg-318-stable-workspace-identity/contracts/identity-api.md;
-// decision: docs/round3/adr/0001-workspace.md ("Identity, hashing and authorization").
+// decision: docs/lab/engineering/rounds/round3/adr/0001-workspace.md ("Identity, hashing and authorization").
 // Typed RFC 9562 version-7 UUIDs printed as "<prefix>_<lowercase 8-4-4-4-12>". IDs are minted once and never derived
 // from names, titles, paths or content, so they survive rename, reopen, export/import and concurrent sessions. They are
 // unique identifiers, never authorization: holding an ID grants nothing. Part of mg_core: no Qt, no network.

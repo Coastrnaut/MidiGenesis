@@ -3,13 +3,13 @@
 
 Proves that the Round 4 activation kept the cumulative plan and ledger consistent, before and after the lead's
 `python scripts/ledger.py extend --round 4`:
-  * docs/archive/autocreator-round3.md is byte-identical to autocreator.md at the Round 3 plan revision 04ae2f5c (git
+  * docs/lab/engineering/rounds/archive/autocreator-round3.md is byte-identical to autocreator.md at the Round 3 plan revision 04ae2f5c (git
     stores both with LF; a Windows checkout with CRLF compares equal after newline normalization);
   * the four plan documents (round 1, 2, 3 archives and the active autocreator.md) define MG-001..MG-610 once each,
     each in its own range, each with a dependency line; the active plan's feature index has one row per Round 4 ID;
   * every Round 4 entry (heading, dependency line, prompt block, post-gate line, phase) equals the owner's plan
-    docs/round4/round4-plan.md after normalizing the heading separator ("-" to the cumulative em dash);
-  * the provenance manifest docs/round4/ledger-append.json has counts 581/29/610 and 29 pending records equal to the
+    docs/lab/engineering/rounds/round4/round4-plan.md after normalizing the heading separator ("-" to the cumulative em dash);
+  * the provenance manifest docs/lab/engineering/rounds/round4/ledger-append.json has counts 581/29/610 and 29 pending records equal to the
     plan's identity fields;
   * owner amendments (AMENDMENTS: MG-611, owner chat 2026-12-02) are appended after the original 29 entries in both
     plans and as pending ledger records after MG-610; the manifest, the round4 block and the original entries never
@@ -19,7 +19,7 @@ Proves that the Round 4 activation kept the cumulative plan and ledger consisten
     reproduce, with the Round 3 audit's allowance rules for later legitimate progress, and Round 4 identity fields
     equal to the manifest and the plan);
   * the ledger validator and the Round 3 migration audit pass (unless --no-validators).
-MG-612 (Round 5 activation): the Round 4 plan moved byte-identical to docs/archive/autocreator-round4.md and the active
+MG-612 (Round 5 activation): the Round 4 plan moved byte-identical to docs/lab/engineering/rounds/archive/autocreator-round4.md and the active
 autocreator.md is the Round 5 plan (audited by round5_migration_check.py). The fourth plan document read here is that
 archive when it exists (else autocreator.md, for older checkouts); ledger records after MG-611 are set aside when the
 ledger declares `round5`, and are unexpected otherwise. The ledger's `round4` block keeps `plan: autocreator.md`, a
@@ -44,20 +44,20 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import round3_migration_check as rmc  # noqa: E402  (independent of ledger.py; shares the Round 3 allowance rules)
 
 ROUND3_SOURCE_REV = "04ae2f5c70f6558185d76107b3bf067eefb6828f"
-ARCHIVE = "docs/archive/autocreator-round3.md"
-OWNER_PLAN = "docs/round4/round4-plan.md"
-MANIFEST = "docs/round4/ledger-append.json"
+ARCHIVE = "docs/lab/engineering/rounds/archive/autocreator-round3.md"
+OWNER_PLAN = "docs/lab/engineering/rounds/round4/round4-plan.md"
+MANIFEST = "docs/lab/engineering/rounds/round4/ledger-append.json"
 MANIFEST_FORMAT = "midigenesis.round4.ledger_append_provenance"
 HIST, NEW, FIRST = 581, 29, 582
-MANIFEST_LAST = 610  # the original 29 entries (docs/round4/ledger-append.json); never changes
+MANIFEST_LAST = 610  # the original 29 entries (docs/lab/engineering/rounds/round4/ledger-append.json); never changes
 # Owner amendments after the original Round 4 plan: ID -> date of the owner's chat request. Each is appended once to both
 # plan documents (after MG-610) and as one pending ledger record (`ledger.py amend-round4`); never part of the manifest.
 AMENDMENTS = {"MG-611": "2026-12-02"}
 TOTAL = MANIFEST_LAST + len(AMENDMENTS)
-ROUND4_ARCHIVE = "docs/archive/autocreator-round4.md"  # MG-612: the Round 4 plan, archived at the Round 5 activation
-DEFAULT_PLANS = (("round1", "docs/archive/autocreator-round1.md"), ("round2", "docs/archive/autocreator-round2.md"),
+ROUND4_ARCHIVE = "docs/lab/engineering/rounds/archive/autocreator-round4.md"  # MG-612: the Round 4 plan, archived at the Round 5 activation
+DEFAULT_PLANS = (("round1", "docs/lab/engineering/rounds/archive/autocreator-round1.md"), ("round2", "docs/lab/engineering/rounds/archive/autocreator-round2.md"),
                  ("round3", ARCHIVE),
-                 ("round4", ROUND4_ARCHIVE if (ROOT / ROUND4_ARCHIVE).is_file() else "autocreator.md"))
+                 ("round4", ROUND4_ARCHIVE if (ROOT / ROUND4_ARCHIVE).is_file() else "docs/lab/engineering/autocreator.md"))
 DOC_RANGES = {"round1": (1, 136), "round2": (137, 301), "round3": (302, 581), "round4": (582, TOTAL)}
 BLOCK = {"baseline_count": HIST, "new_count": NEW, "plan": "autocreator.md", "historical_plan": ARCHIVE,
          "append_manifest": MANIFEST}

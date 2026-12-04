@@ -8,4 +8,4 @@ docs/samples/*.mgl -text
 # MG-319 workspace schema migrations: pinned SHA-256 over the exact LF bytes
 src/workspace/schema/*.sql -text
 # MG-605 generated panel reference: the checker compares exact LF bytes with a fresh render
-docs/round4/panel-reference.md text eol=lf
+docs/lab/engineering/rounds/round4/panel-reference.md text eol=lf

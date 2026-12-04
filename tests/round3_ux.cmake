@@ -6,7 +6,7 @@ add_test(NAME ux.capability_map COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOUR
 set_tests_properties(ux.capability_map PROPERTIES PASS_REGULAR_EXPRESSION "capability map: [0-9]+ mapped, [0-9]+ extracted, 0 orphans, 0 stale, 0 defects")
 add_test(NAME ux.capability_map_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_ux_capability_check.py")
 
-# MG-310: glossary, label consistency across docs/round3/ux and sample workflows; negative self-test.
+# MG-310: glossary, label consistency across docs/lab/engineering/rounds/round3/ux and sample workflows; negative self-test.
 add_test(NAME ux.glossary COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/ux_glossary_check.py")
 set_tests_properties(ux.glossary PROPERTIES PASS_REGULAR_EXPRESSION "glossary: 17/17 terms, [0-9]+ workflows, [0-9]+ files scanned, 0 defects")
 add_test(NAME ux.glossary_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_ux_glossary_check.py")

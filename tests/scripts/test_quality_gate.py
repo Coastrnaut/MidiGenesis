@@ -15,7 +15,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 TOOL = ROOT / "scripts" / "quality_gate.py"
-REPORT = ROOT / "docs" / "release" / "quality-gate.json"
+REPORT = ROOT / "docs" / "lab" / "engineering" / "release" / "quality-gate.json"
 TERM_A = "pat" + "ent"
 TERM_B = "I" + "P pol" + "icy"
 

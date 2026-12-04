@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""MG-317: offline structural check of the Round 3 workspace ADR (docs/round3/adr/0001-workspace.md).
+"""MG-317: offline structural check of the Round 3 workspace ADR (docs/lab/engineering/rounds/round3/adr/0001-workspace.md).
 
 Usage: python -I scripts/workspace_adr_check.py [--adr PATH] [--sources PATH]
 Contract: specs/317-mg-317-workspace-adr/contracts/adr-structure.md.
@@ -13,8 +13,8 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-DEFAULT_ADR = ROOT / "docs" / "round3" / "adr" / "0001-workspace.md"
-DEFAULT_SOURCES = ROOT / "docs" / "research" / "sources.json"
+DEFAULT_ADR = ROOT / "docs" / "lab" / "engineering" / "rounds" / "round3" / "adr" / "0001-workspace.md"
+DEFAULT_SOURCES = ROOT / "docs" / "lab" / "engineering" / "research" / "sources.json"
 
 SECTIONS = ("Context", "Sequencing divergence", "Local availability", "Alternatives", "Decision",
             "Ownership of musical state", "Commit path", "Durability and backup",

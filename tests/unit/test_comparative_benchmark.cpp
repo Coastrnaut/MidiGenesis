@@ -15,7 +15,7 @@ using namespace mg;
 using namespace mg::bench;
 
 namespace {
-std::string docsPath(const std::string& rel) { return pathToUtf8(std::filesystem::path(MG_FIXTURE_DIR) / ".." / ".." / "docs" / rel); }
+std::string docsPath(const std::string& rel) { return pathToUtf8(std::filesystem::path(MG_FIXTURE_DIR) / ".." / ".." / "docs" / "lab" / "engineering" / rel); }
 
 std::string promptJson(const std::string& set) {
     return "{\"schema\": \"midigenesis.prompts\", \"set\": \"" + set + "\", \"prompts\": ["

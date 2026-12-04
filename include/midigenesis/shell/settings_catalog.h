@@ -1,7 +1,7 @@
 #pragma once
 // Round 4 Settings window (MG-601). Qt-free table (mg_core) of the one Settings window: five sections (AI, Audio and
 // MIDI, Appearance, Keyboard, Advanced) and their entries. Every former settings place is one entry in exactly the
-// section the MG-584 catalogue (docs/round4/ux/ia-catalogue.json) names as its Settings home, and every catalogue item
+// section the MG-584 catalogue (docs/lab/engineering/rounds/round4/ux/ia-catalogue.json) names as its Settings home, and every catalogue item
 // homed in Settings is served by exactly one entry (no duplicate settings paths). Every entry is searchable by its
 // label, section and keywords. Contract: specs/601-mg-601-settings-consolidation/contracts/settings-window.md.
 #include <cstdint>

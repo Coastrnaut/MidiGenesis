@@ -120,5 +120,5 @@ The catalog is described in [the strategy catalog](../catalog/README.md); plans 
 The studio walkthrough moved to the [quickstart](quickstart.md) (MG-573): it follows the Studio 2.0 layout that the
 studio opens with since MG-406 (Compose, Edit, Arrange, Analyze and History workspaces) and checks every menu name and
 key against the current command map. The classic layout described here before is still available with
-`--shell=classic`; its commands are listed in the [keyboard map](../round3/ux/keyboard.md). How a song is stored,
+`--shell=classic`; its commands are listed in the [keyboard map](../lab/engineering/rounds/round3/ux/keyboard.md). How a song is stored,
 saved and restored is in the [workspace format guide](workspace-format.md).

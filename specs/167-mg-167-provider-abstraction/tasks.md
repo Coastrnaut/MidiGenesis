@@ -55,3 +55,7 @@ small capability refinement. Every story is validated by its own test slots in t
 ## Phase 8: Convergence
 
 - [X] T015 Add an oversize (> 4 MiB) response body case expecting `malformed_response` to `tests/qt/test_provider_local.cpp` `malformedResponses` per Spec Edge Cases (partial)
+
+## Follow-up: declared capabilities (fix 2026-12-03, paper/code mismatch item 19)
+
+- [X] T900 Follow-up note (spec.md/plan.md left unchanged to keep the gated evidence): provider capabilities are declared by the adapter, never probed. Refusals read "this provider does not declare tool use / structured output / system prompt support"; `describeCapabilities` says "(declared, not probed)"; the Models panel and Provider studio label "Declared capabilities"; the serialized key `capabilities` (session audit, provider profile) keeps its name with the documented meaning "declared". No probe was added. Tests: core.provider_ops (declaredCapabilityStep), test_provider_settings::capabilitiesPerProvider; red log .autonomy/evidence/MG-167/fix-provider-policy-red.log

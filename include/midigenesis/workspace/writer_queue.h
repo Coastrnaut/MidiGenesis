@@ -1,6 +1,6 @@
 #pragma once
 // Single writer queue (MG-324). Contract: specs/324-mg-324-single-writer-queue/contracts/writer-queue.md; decision:
-// docs/round3/adr/0001-workspace.md ("Commit path": single serialized writer on a thread-owned connection).
+// docs/lab/engineering/rounds/round3/adr/0001-workspace.md ("Commit path": single serialized writer on a thread-owned connection).
 // Thread and transaction rules:
 // - One writer thread per workspace. It calls the storage factory and WorkspaceService::open itself, so a thread-owned
 //   connection (MG-323) is created, used and destroyed on that thread only.

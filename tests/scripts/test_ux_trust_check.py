@@ -16,8 +16,8 @@ import ux_trust_check as tc  # noqa: E402
 class TrustLanguageTests(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp(prefix="mg313_"))
-        shutil.copytree(ROOT / "docs" / "round3" / "ux", self.tmp / "docs" / "round3" / "ux")
-        self.msgs = self.tmp / "docs" / "round3" / "ux" / "messages.json"
+        shutil.copytree(ROOT / "docs" / "lab" / "engineering" / "rounds" / "round3" / "ux", self.tmp / "docs" / "lab" / "engineering" / "rounds" / "round3" / "ux")
+        self.msgs = self.tmp / "docs" / "lab" / "engineering" / "rounds" / "round3" / "ux" / "messages.json"
 
     def tearDown(self):
         shutil.rmtree(self.tmp, ignore_errors=True)

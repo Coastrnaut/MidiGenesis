@@ -2,7 +2,7 @@
 // MG-531 accessible arrangement (Qt-free, module `arrange`). Contract: specs/531-mg-531-accessible-arrangement/contracts.
 //
 // - timelineKeyEquivalents(): every pointer gesture of the arrangement timeline view with the keys that reach the same
-//   end state (the keyboard reference in docs/round3/ux/keyboard.md must equal this table; a GUI test checks it).
+//   end state (the keyboard reference in docs/lab/engineering/rounds/round3/ux/keyboard.md must equal this table; a GUI test checks it).
 // - cellStatusText(): the words a screen reader hears for one track x section cell: the track, its position among the
 //   tracks, the section and its bars, and the AI work recorded there by the MG-444 overlay (stored status words and
 //   exact note counts only, never a progress estimate).

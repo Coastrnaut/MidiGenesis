@@ -9,6 +9,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <optional>
 #include <set>
 #include <string>
 #include <tuple>
@@ -16,6 +17,7 @@
 
 #include "midigenesis/ai/provider.h"
 #include "midigenesis/generators/genre_profiles.h"
+#include "midigenesis/generators/song.h"
 #include "midigenesis/mgl/compiler.h"
 #include "midigenesis/mgl/parser.h"
 #include "midigenesis/orchestration/genre_specialist.h"
@@ -117,6 +119,7 @@ class TestOrchGenre : public QObject {
 private slots:
     void roleProfile();
     void houseTargets();
+    void softTempoRange();
     void metricTargets();
     void unknownProfile();
     void harmonicRhythmUnknown();
@@ -139,6 +142,55 @@ private slots:
 void TestOrchGenre::roleProfile() {
     const auto* p = orch::findRoleProfile("genre_specialist");
     QVERIFY(p && p->proposesChanges);
+}
+
+// Research mismatch item 5: genre ranges are soft. A tempo outside the profile range is a graded penalty proportional
+// to its relative distance from the nearest bound (full penalty at gen::kSoftRangeFullDeviation), an info finding up
+// to gen::kSoftRangeWarnDeviation and a warning beyond; it never zeroes the target or rejects the piece.
+void TestOrchGenre::softTempoRange() {
+    const auto prof = gen::findGenreProfile("house").value();  // 118-128 BPM
+    QCOMPARE(gen::rangeDeviation(120.0, 118.0, 128.0), 0.0);
+    QVERIFY(std::abs(gen::rangeDeviation(100.0, 118.0, 128.0) - 18.0 / 118.0) < 1e-12);
+    QVERIFY(std::abs(gen::rangeDeviation(140.8, 118.0, 128.0) - 0.1) < 1e-12);
+    QCOMPARE(gen::softRangePenalty(0.0), 0.0);
+    QVERIFY(std::abs(gen::softRangePenalty(gen::kSoftRangeFullDeviation / 2) - 0.5) < 1e-12);
+    QCOMPARE(gen::softRangePenalty(1.0), 1.0);
+    QVERIFY(std::abs(gen::tempoRangeDeviation(prof.preset, 100.0) - 18.0 / 118.0) < 1e-12);
+    auto at = [&](int bpm) {
+        std::string text = kFixture;
+        text.replace(text.find("TEMPO 100"), 9, "TEMPO " + std::to_string(bpm));
+        orch::GenreOptions o;
+        o.profile = "house";
+        return orch::analyseGenre(snap(projectFrom(text)), o);
+    };
+    const auto in = at(124), near = at(116), far = at(100);
+    QCOMPARE(target(in, "tempo")->penalty, 0.0);
+    QCOMPARE(target(near, "tempo")->status, std::string("missed"));
+    QVERIFY(std::abs(target(near, "tempo")->deviation - 2.0 / 118.0) < 1e-5  /* tempo map stores microseconds per quarter */);
+    QVERIFY(std::abs(target(near, "tempo")->penalty - gen::softRangePenalty(2.0 / 118.0)) < 1e-4);
+    QVERIFY(target(near, "tempo")->penalty > 0.0 && target(near, "tempo")->penalty < target(far, "tempo")->penalty);
+    QVERIFY(target(far, "tempo")->penalty < 1.0);
+    auto sev = [&](const orch::GenreReview& r) {
+        for (const auto& f : r.findings)
+            if (f.code == "genre.target_missed" && f.target == "tempo") return std::optional<orch::FindingSeverity>(f.severity);
+        return std::optional<orch::FindingSeverity>();
+    };
+    QVERIFY(!sev(in));
+    QCOMPARE(*sev(near), orch::FindingSeverity::Info);      // 1.7% outside: a note, not a warning
+    QCOMPARE(*sev(far), orch::FindingSeverity::Warning);    // 15% outside: a warning, still graded
+    // the profile score is graded: a tempo just outside the range costs little, a far one more, never everything
+    const auto houseOf = [&](int bpm) {
+        std::string text = kFixture;
+        text.replace(text.find("TEMPO 100"), 9, "TEMPO " + std::to_string(bpm));
+        for (const auto& m : orch::rankGenreProfiles(snap(projectFrom(text))))
+            if (m.profile == "house") return m;
+        return orch::GenreMatch{};
+    };
+    const auto mIn = houseOf(124), mNear = houseOf(116), mFar = houseOf(100);
+    QVERIFY(mIn.score > mNear.score && mNear.score > mFar.score);
+    const int n = mNear.met + mNear.missed;
+    QVERIFY(std::abs(mNear.score - std::round((mIn.met - 1 + (1.0 - target(near, "tempo")->penalty)) / n * 10000.0) / 10000.0) < 1e-9);
+    QVERIFY(mFar.score > static_cast<double>(mFar.met) / n);  // partial credit, not a hard miss
 }
 
 void TestOrchGenre::houseTargets() {

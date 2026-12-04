@@ -5,7 +5,7 @@
   python -I scripts/protocol_check.py freeze VERSION [--by NAME] [--root DIR]
   python -I scripts/protocol_check.py manifest FILE [--root DIR]
 
-check   validates docs/protocol: version index and frozen-version hashes, preregistration fields, outcomes
+check   validates docs/lab/engineering/protocol: version index and frozen-version hashes, preregistration fields, outcomes
         against docs/metrics/metric-registry.json, arms, analysis plan, original prompt sets (disjoint by id
         and normalised text, sizes, holdout fraction), the holdout hash commitment, holdout leaks into the
         declared tuning paths, the human-evidence record (pending = no studies; only owner-run studies) and, when
@@ -23,7 +23,7 @@ import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
-PROTO = Path("docs/protocol")
+PROTO = Path("docs/lab/engineering/protocol")
 REQUIRED = ["schema", "version", "predecessor", "rationale", "hypotheses", "outcomes", "human_scales", "arms",
             "blinding", "sample_size", "analysis", "prompts", "holdout_sha256", "tuning_paths"]
 ANALYSIS = ["test", "alpha", "correction", "effect_size", "bootstrap_resamples"]

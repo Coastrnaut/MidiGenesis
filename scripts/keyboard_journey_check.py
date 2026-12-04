@@ -4,7 +4,7 @@
 Usage: python -I scripts/keyboard_journey_check.py [--root DIR]
        python -I scripts/keyboard_journey_check.py --self-test
 
-Reads docs/round3/evaluation/keyboard-journey.md (and docs/round3/evaluation/records/KB*.md if any). Rejects:
+Reads docs/lab/engineering/rounds/round3/evaluation/keyboard-journey.md (and docs/lab/engineering/rounds/round3/evaluation/records/KB*.md if any). Rejects:
   * a missing required section or the evidence-status marker sentence;
   * a step catalogue that is not exactly KJ-01..KJ-21 (unique, each with a journey reference W1, W3, NR2 or NR5);
   * automated-result rows whose evidence class is not `automated`, or whose shell is not classic/studio2, or a missing
@@ -29,8 +29,8 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-DOC = Path("docs/round3/evaluation/keyboard-journey.md")
-REC_DIR = Path("docs/round3/evaluation/records")
+DOC = Path("docs/lab/engineering/rounds/round3/evaluation/keyboard-journey.md")
+REC_DIR = Path("docs/lab/engineering/rounds/round3/evaluation/records")
 SECTIONS = ("## Status", "## How to run", "## Step catalogue", "## Automated result", "## Failure register",
             "## Owner checks", "## Owner record form", "## Automated evidence relied on", "## Limitations",
             "## Forbidden claims", "## Evidence status")

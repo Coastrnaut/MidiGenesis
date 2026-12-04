@@ -37,7 +37,7 @@ $ midigenesis aliases --resolve "jazz and rock fusion"
 
 `midigenesis analyze FILE` scores the composite with the project's recorded preset; every one of the 57 presets has a
 weight profile (`basis` authored, derived from a related authored profile, or neutral; see
-docs/round5/research/prompt-aliases.md). A file without a recorded preset is scored with the default profile and the
+docs/lab/engineering/rounds/round5/research/prompt-aliases.md). A file without a recorded preset is scored with the default profile and the
 output says so in `profileNote`; an unknown `--weights` name prints `compositeError`.
 
 ## Alias table

@@ -52,7 +52,7 @@ std::string_view centralPage(Workspace w) {
 }
 
 std::vector<std::string_view> defaultPanels(Workspace w, Level l) {
-    // MG-596 page table (docs/round4/ux/ia-catalogue.json homes; specs/596-mg-596-main-window-layout-redesign/data-model.md).
+    // MG-596 page table (docs/lab/engineering/rounds/round4/ux/ia-catalogue.json homes; specs/596-mg-596-main-window-layout-redesign/data-model.md).
     // Compose = Create, Analyze = Review (hub sections), History = Review > History. The MGL plan, Generators, Roles and AI
     // providers are anchored only in the Panels tab (pages.h panelsTabOnlyDock); the docks whose content the Review hub
     // adopts are shown in Review, not by a layout (reviewHubDock); a panel may show on several pages.

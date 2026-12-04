@@ -3,12 +3,12 @@
 
   python -I scripts/threat_check.py [--root DIR] [--write]
 
-1. Validates docs/security/threat-register.json: required fields, STRIDE category, low/medium/high scale,
+1. Validates docs/lab/engineering/security/threat-register.json: required fields, STRIDE category, low/medium/high scale,
    >= 20 threats covering all six categories and every required area; each implemented mitigation cites
    registered CTest names (explicit `add_test(NAME x` or a QtTest stem tests/{unit,qt,gui}/test_*.cpp,
    optionally `stem::function` which must exist as `void function(` in that file); each planned mitigation
    names a future feature MG-137..MG-301.
-2. Regenerates docs/security/threat-model.md (--write) or fails STALE when it differs from the register.
+2. Regenerates docs/lab/engineering/security/threat-model.md (--write) or fails STALE when it differs from the register.
 3. Surface policy over tool/orchestration/MGL/provider/AI code (comments and strings ignored): no command
    shell calls ever; process launches and network transports only where surface_allowlist names the file,
    the call and a justification; unused allowlist entries fail.
@@ -21,8 +21,8 @@ import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
-REGISTER = Path("docs/security/threat-register.json")
-MODEL = Path("docs/security/threat-model.md")
+REGISTER = Path("docs/lab/engineering/security/threat-register.json")
+MODEL = Path("docs/lab/engineering/security/threat-model.md")
 CATEGORIES = {"S": "Spoofing", "T": "Tampering", "R": "Repudiation", "I": "Information disclosure",
               "D": "Denial of service", "E": "Elevation of privilege"}
 AREAS = ["prompts", "model-output", "tool-calls", "provider-endpoints", "secrets-logs",
@@ -180,7 +180,7 @@ def render_model(reg: dict) -> str:
     threats = reg.get("threats", [])
     open_ = [t for t in threats if effective_status(t) == "planned"]
     L = ["# MidiGenesis threat model", "",
-         "Generated from `docs/security/threat-register.json` by `python -I scripts/threat_check.py --write`.",
+         "Generated from `docs/lab/engineering/security/threat-register.json` by `python -I scripts/threat_check.py --write`.",
          "Do not edit by hand; CTest `governance.threat_model` fails when this file is stale.", "",
          "Likelihood and impact use a three-level scale (low, medium, high) for prioritising only; they are",
          "not a quantitative risk score. An entry's status is its weakest mitigation: it is `implemented` only",
@@ -274,7 +274,7 @@ def check_surface(reg: dict, root: Path, problems: list) -> int:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--root")
-    ap.add_argument("--write", action="store_true", help="regenerate docs/security/threat-model.md")
+    ap.add_argument("--write", action="store_true", help="regenerate docs/lab/engineering/security/threat-model.md")
     a = ap.parse_args()
     root = Path(a.root).resolve() if a.root else REPO
     try:

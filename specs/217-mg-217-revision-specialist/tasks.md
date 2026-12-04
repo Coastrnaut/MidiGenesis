@@ -47,3 +47,9 @@ MVP = US1 + US2 + US4 (minimal, non-regressing, lock-respecting patches); then v
 ## Phase 7: Convergence
 
 - [X] T012 Align specs/217-mg-217-revision-specialist/spec.md Clarifications Q1 with the implemented selection: without requested ids, track-wide findings are skipped (listed) before maxFindings applies, so the bound counts only findings with a bar window per spec Clarifications Q1 (contradicts)
+
+## Follow-up: what the reviser is (research mismatch item 12, 2026-12-03)
+
+Documentation fix after the gate; spec.md and plan.md are unchanged.
+
+- [X] T013 Document that the reviser is deterministic seeded regeneration (generate and test), not located note repair; the finding's deviation is relative to the piece's own median (MG-272), not a brief constraint; the critic lists intent constraints as an input but does not evaluate them: docs/orchestration/revision-specialist.md "What the reviser is, and what it is not", docs/orchestration/critique-iteration.md, docs/guides/ai-composer.md, header comments in revision_specialist.h and critique_iteration.h

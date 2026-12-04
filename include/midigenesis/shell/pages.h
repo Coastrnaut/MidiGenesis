@@ -1,7 +1,7 @@
 #pragma once
 // Round 4 Studio tab task pages and top-level tabs (MG-596, MG-597). Qt-free (mg_core).
 //
-// docs/round4/ux/information-architecture.md section 2 with the owner decisions of 2026-12-02:
+// docs/lab/engineering/rounds/round4/ux/information-architecture.md section 2 with the owner decisions of 2026-12-02:
 // - The Studio tab has four task pages: Create (Ctrl+1), Edit (Ctrl+2), Arrange (Ctrl+3) and Review (Ctrl+4). One
 //   Review page absorbs the earlier Analyze and History workspaces; Ctrl+5 opens Review > History.
 // - The five MG-393 workspaces stay the persisted view state (ids "compose", "edit", "arrange", "analyze", "history",
