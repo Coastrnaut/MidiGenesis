@@ -38,6 +38,7 @@ int runMglCommand(int argc, char** argv);  // src/cli/mgl_cli.cpp (MG-161)
 int runJudgeCommand(int argc, char** argv);  // src/cli/judge_cli.cpp (MG-631)
 int runListenCommand(int argc, char** argv);  // src/cli/listen_cli.cpp (MG-632)
 int runAdherenceCommand(int argc, char** argv);  // src/cli/adherence_cli.cpp (research mismatch item 11a)
+int runVersionCommand(int argc, char** argv);  // src/cli/version_cli.cpp (MG-645: --version [--json])
 
 namespace {
 struct Args {
@@ -63,8 +64,10 @@ int fail(int code, const std::string& msg) { std::cerr << "error: " << msg << "\
 int usage() {
     std::cout << "midigenesis " MIDIGENESIS_VERSION " - local-first algorithmic MIDI composition (offline)\n"
                  "usage:\n"
-                 "  midigenesis --version\n"
-                 "  midigenesis generate [--preset ID | --prompt TEXT] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] [--strategy ROLE=ID[,ROLE=ID]] [--strict] --out FILE.mid [--project FILE.mgproj]\n"
+                 "  midigenesis --version [--json]   (--json: build provenance as one JSON object)
+"
+                 "  midigenesis generate [--preset ID | --prompt TEXT] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] [--strategy ROLE=ID[,ROLE=ID]] [--strict] --out FILE.mid [--project FILE.mgproj]
+"
                  "  midigenesis validate FILE.mid\n"
                  "  midigenesis analyze FILE.mid|FILE.mgproj [--weights GENRE] [--all]   (--all: every catalogue metric, not only the 39 baseline ones)\n"
                  "  midigenesis render FILE.mid|FILE.mgproj --out FILE.wav\n"
@@ -766,7 +769,7 @@ int cmdPipeline(const Args& a) {
 int main(int argc, char** argv) {
     if (argc < 2) return usage();
     std::string cmd = argv[1];
-    if (cmd == "--version") { std::cout << "midigenesis " MIDIGENESIS_VERSION "\n"; return 0; }
+    if (cmd == "--version") return runVersionCommand(argc, argv);
     if (cmd == "mgl") {
         try {
             return runMglCommand(argc, argv);

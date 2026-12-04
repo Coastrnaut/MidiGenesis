@@ -1,0 +1,5 @@
+midigenesis: {"buildType":"Release","compiler":"MSVC 19.51.36260.0","engineVersion":"midigenesis 0.1.0","fpMode":"precise","qt":true,"sourceCommit":"c2e69d92141f438433a33af09aab9602520ff31a"}
+midigenesis_ws: {"buildType":"Release","compiler":"MSVC 19.51.36260.0","engineVersion":"midigenesis 0.1.0","fpMode":"precise","qt":true,"sourceCommit":"c2e69d92141f438433a33af09aab9602520ff31a"}
+midigenesis_ws_mcp: {"buildType":"Release","compiler":"MSVC 19.51.36260.0","engineVersion":"midigenesis 0.1.0","fpMode":"precise","qt":true,"sourceCommit":"c2e69d92141f438433a33af09aab9602520ff31a"}
+capture: clean=520e3e6c43c124475aa9816a907e0013d9355742 dirty=520e3e6c43c124475aa9816a907e0013d9355742-dirty outside=unknown
+manifest build: {"buildType": "Release", "compiler": "MSVC 19.51.36260.0", "engineVersion": "midigenesis 0.1.0", "fpMode": "precise", "qt": true, "sourceCommit": "c2e69d92141f438433a33af09aab9602520ff31a"}
