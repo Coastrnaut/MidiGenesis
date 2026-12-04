@@ -33,7 +33,9 @@ Research basis (each DOI verified through the Crossref API on 2026-12-03):
 """
 from r6_features import F, PH, THEMES, R, FIX
 from r6_themes import th, OFF
-from r6_experiments import X
+from r6_experiments import X, VALIDATED_METHODS
+
+VM_LIST = ", ".join("`%s`" % m for m in VALIDATED_METHODS)
 
 PH.update({"V": "Round 6 statistical honesty"})
 THEMES.update({"T23": "Statistical honesty tooling"})
@@ -67,15 +69,15 @@ STATS_ONLY = ("Pure functions over JSON tables; no CLI call, no file outside the
 # ---------------------------------------------------------------- themes
 th("T23", "C20-R3, C13-R4, C13-R2, C14-R1, C14-R4 (and the statistics of every Round 6 result)",
    "Every Round 6 result is sized a priori with its minimum detectable effect, states a null as 'equivalent within a "
-   "declared margin' or 'inconclusive', is corrected within claim-level multiplicity families declared before any run "
-   "(Holm across all confirmatory primaries serving the same claim), carries an effect size with a (cluster) bootstrap "
+   "declared margin' or 'inconclusive', is corrected within claim-reason multiplicity families declared before any run "
+   "(Holm across all confirmatory primaries serving the same claim reason, computed once in R6-090), carries an effect size with a (cluster) bootstrap "
    "interval where units are sampled and plain counts where a frozen set is censused, has an automatically generated "
-   "deviation report, and uses only statistical methods the library validation (R6-127) passed; the headline primaries "
+   "deviation report, and uses only statistical methods the library validation (R6-127) passed; the final confirmatory primaries "
    "carry a specification curve (E39).",
    "A method used by a confirmatory entry that R6-127 did not validate; a validated method whose reference test fails; "
-   "cluster-bootstrap coverage below 0.93 at the cluster counts Round 6 uses; a planted deviation class missed; a "
-   "confirmatory primary without a claim family; or a headline primary for which fewer than half of the declared "
-   "specifications agree in sign with it.",
+   "cluster-bootstrap coverage below 0.93 at the cluster counts Round 6 uses; a planted deviation class missed; or an "
+   "inferential primary without a claim-reason family. (E39's fragile labels are descriptive and qualify results; "
+   "they are not a falsifier of the tooling.)",
    "Round 5 practice (paper exp/stats.py: Wilson, exact Wilcoxon and McNemar, Holm, Spearman, percentile bootstrap; "
    "no Newcombe interval, no clustered interval, no equivalence test, no claim-level families) as the comparison point; "
    "the adversarial review's ten undisclosed deviations D1-D10 as planted classes; reference values from published "
@@ -87,7 +89,7 @@ th("T23", "C20-R3, C13-R4, C13-R2, C14-R1, C14-R4 (and the statistics of every R
    "were expected across the round. Basis: " + LAK17 + "; " + FAUL + "; " + EF87 + "; " + STE + "; " + SCA + "; " +
    NOS + ". Shared, tested tooling makes every theme's statistics honest once instead of per script.",
    "Support: the method section states power, margins, claim families and validated methods per result, and the "
-   "headline primaries carry a robustness label. Null: not applicable (tooling). Contrary: a method that fails "
+   "final confirmatory primaries carry a robustness label. Null: not applicable (tooling). Contrary: a method that fails "
    "validation is never used; the entry names its pre-declared fallback method; fragile primaries are reported as "
    "fragile next to their result.")
 
@@ -167,46 +169,58 @@ F(122, "Equivalence testing (TOST) and null-result wording guard", "V", [R + "12
    ("Language?", "English patterns in a JSON list beside the script, extendable without code change.")],
   PYONLY + " " + STATS_ONLY)
 
-F(123, "Multiplicity registry with claim-level families declared before any run", "V", [R + "121"], "T23", "build",
+F(123, "Multiplicity registry with claim-reason families declared before any run", "V", [R + "121"], "T23", "build",
   "offline", ["C20-R3", "C14-R1"], [],
   ["scripts/r6/stats/fdr.py", "scripts/r6/stats/registry/build_registry.py", "scripts/r6/stats/registry/multiplicity.json",
    "scripts/r6/stats/tests/test_multiplicity.py"],
   "Build one registry of every hypothesis test of every Round 6 entry from the frozen experiments-r6.md (lead decision "
-  "D5): each confirmatory entry names `family: Cxx`, the claim its primary serves, and the registry forms one "
-  "confirmatory family per claim holding every confirmatory primary of every entry that names that claim; Holm "
-  "step-down runs across that whole claim family (not within one entry), so a reason is reported as supported only on "
-  "its claim-adjusted p; secondaries form one exploratory family per entry (Benjamini-Hochberg at q 0.05, labelled "
-  "exploratory, never used to back a reason); entries with weight census or by_construction carry no p-value and are "
-  "registered as `census` or `check` (no adjustment, no interval for deterministic censuses); adjustments call the "
+  "D5, review 3 F4): the registry reads the machine-readable entry fields `methods`, `fallback`, `family`, `moves` "
+  "and `support_rule`; each inferential contrast entry names `family: Cxx-Rn`, the one claim reason its primary "
+  "serves, which is also one of its `moves`; every confirmatory primary carries exactly one directional p-value; the "
+  "registry forms one confirmatory family per claim reason holding every primary of every entry that names that "
+  "reason; entries record raw p only, and Holm step-down across each whole family is computed once, in R6-090, over "
+  "the family's final primaries (no outcome is recorded from a partial family, so no recorded outcome can flip); a "
+  "contrast entry without a family and every census, check, by_construction or reanalysis entry has no p in any family "
+  "and moves no reason; secondaries form one exploratory family per entry (Benjamini-Hochberg at q 0.05, labelled "
+  "exploratory, never used to back a reason; E43's per-metric verdicts sit there); adjustments call the "
   "package's Holm (R6-002, mirroring paired_stats.h holm) and the package's one Benjamini-Hochberg function, which "
   "this feature adds as scripts/r6/stats/fdr.py (paired_stats.h has no BH); nothing else implements either; the "
-  "registry is frozen with its sha256 beside the entry hashes and checked by the runner; claim-adjusted p-values are "
-  "final only when every family member has reported, and a member that did not run counts as p = 1 and is listed; "
-  "any p-value in a result file without a registry key is refused; adding or moving a test after freeze requires a "
+  "registry is frozen with its sha256 beside the entry hashes and checked by the runner; R6-090 computes the "
+  "adjusted p-values once, after every family member has reported on the frozen evidence build, and a member that "
+  "did not run counts as p = 1 and is listed; any p-value in a result file without a registry key is refused; adding or moving a test after freeze requires a "
   "deviation entry",
   ["governance.r6_multiplicity_registry", "governance.r6_multiplicity_unregistered_refused",
    "governance.r6_multiplicity_claim_families"],
-  "Every confirmatory primary appears in exactly one claim family named by its entry's `family` field; a confirmatory "
-  "entry without a family is refused at freeze; Holm and BH adjustments match reference values; a planted "
-  "unregistered p-value and a planted post-freeze family edit are refused; a planted claim family with two entries is "
-  "adjusted across both, not per entry",
+  "Every confirmatory primary appears in exactly one claim-reason family named by its entry's `family` field, which is "
+  "one of its `moves`; an inferential entry without a family, a family that is not a Cxx-Rn reason id, a family on an "
+  "entry without an inferential p, and a primary with more than one p are refused at freeze; Holm and BH adjustments "
+  "match reference values; a planted unregistered p-value and a planted post-freeze family edit are refused; a planted "
+  "reason family with two entries is adjusted across both, not per entry; an entry result file that writes an "
+  "adjusted p or an outcome derived from one is refused (only R6-090 writes them)",
   ["scripts/r6/stats/registry/multiplicity.json", ".autonomy/evidence/<MG>/registry-hash.txt"],
-  "Behaviour: the multiplicity families of the whole round are declared per claim before any data and cannot change "
-  "silently, so the number of false supports per claim is controlled (C20-R3; C14-R1's per-pair conflict tests sit in "
+  "Behaviour: the multiplicity families of the whole round are declared per claim reason before any data and cannot "
+  "change silently, so the number of false supports per reason is controlled (C20-R3; C14-R1's per-pair conflict tests sit in "
   "one family). Basis: " + BH + "; " + SIMM + ".",
   "A result reports an adjusted p from a family not in the frozen registry, a confirmatory primary is adjusted only "
-  "within its entry, or the registry changes after freeze without a deviation entry.",
+  "within its entry, an entry writes its own adjusted p, or the registry changes after freeze without a deviation "
+  "entry.",
   "The frozen experiments-r6.md entries; planted result files.",
   [("Entries added by later blocks?", "The registry is rebuilt and refrozen only before the first registered run; after "
     "that, a new confirmatory entry joins its claim family with a logged deviation and the family is re-adjusted."),
-   ("Why Holm per claim?", "A reason is marked supported in the claim table when its entries support it; per-claim "
-    "family-wise control keeps the chance of a false support per claim at 0.05 (D5), which per-entry Holm did not."),
-   ("Census entries?", "Deterministic censuses carry no p-value and no interval; they report counts and proportions "
-    "and are registered as `census`."),
+   ("Why Holm per claim reason?", "A reason is marked supported in the claim table only through an inferential "
+    "contrast whose family is that reason; per-reason family-wise control keeps the chance of a false support per "
+    "reason at 0.05 (review 3 F4), which per-entry Holm did not, and families per reason keep one entry from spending "
+    "another reason's alpha."),
+   ("When are adjusted p computed?", "Once, in R6-090, over each family's final primaries; entries record raw p only, "
+    "so no outcome recorded earlier changes later."),
+   ("Census entries?", "Descriptive censuses (`census`), threshold checks (`check`), by_construction checks and "
+    "re-analyses of already analysed units (`reanalysis`) carry no p in any family and move no reason; they are "
+    "registered with their weight."),
    ("Red-team cases?", "None as a separate family: each former red-team `own` case is a registered secondary of the "
     "entry that owns its data and sits in that entry's exploratory family."),
-   ("Format?", "JSON: entry id, test id, family id (Cxx for confirmatory, Enn-secondary for exploratory), method, alpha "
-    "or q, role (primary, secondary), weight (contrast, census, by_construction).")],
+   ("Format?", "JSON: entry id, test id, family id (Cxx-Rn for confirmatory, Enn-secondary for exploratory), method "
+    "(an R6-127 id), fallback, alpha or q, role (primary, secondary), weight (contrast, census, check, by_construction, "
+    "reanalysis), moves and support_rule.")],
   PYONLY + " " + STATS_ONLY)
 
 F(124, "Effect sizes with cluster bootstrap, BCa and Newcombe intervals", "V", [R + "121"], "T23", "build", "offline",
@@ -217,8 +231,9 @@ F(124, "Effect sizes with cluster bootstrap, BCa and Newcombe intervals", "V", [
   "McNemar with an exact interval, Spearman and Kendall tau-b with bootstrap intervals, and seed-vs-brief variance "
   "components (ICC(1)) for seed-variance claims; intervals by cluster bootstrap that resamples the declared cluster "
   "(brief, song, workspace, album) and then its units, built on the package's one resampling routine (R6-002; quantile7 "
-  "convention and the paired_stats zero rule: zero differences dropped for the test, counted beside the effect), BCa "
-  "by default with percentile fallback when the acceleration is undefined; 10,000 resamples, seed 20261203; every row "
+  "convention and the paired_stats zero rule: zero differences dropped for the test, counted beside the effect), "
+  "percentile intervals (`percentile_bootstrap_ci`, `cluster_bootstrap_ci`; BCa is implemented for sensitivity only "
+  "and, like the Newcombe intervals, is not a VALIDATED_METHODS id, so no entry reports it as its result); 10,000 resamples, seed 20261203; every row "
   "states n units, n clusters, zeros and method",
   ["governance.r6_stats_effects"],
   "Values match hand-computed tables; a clustered planted table (8 clusters x 10 identical cases) gives the wider "
@@ -232,8 +247,9 @@ F(124, "Effect sizes with cluster bootstrap, BCa and Newcombe intervals", "V", [
   [("Overlap with R6-146?", "None in code: R6-146 owns AUC, Cliff's delta and MTMM; this feature owns paired and "
     "clustered effects; both import resampling and Holm from the one package (R6-002) and R6-146 depends on this "
     "feature, so it never builds against an older module."),
-   ("Why BCa?", "Better coverage for skewed statistics at n about 24; R6-127 validates it against reference values and "
-    "each entry names percentile as its pre-declared fallback if BCa is not validated."),
+   ("Why BCa?", "Better coverage for skewed statistics at n about 24; BCa and the Newcombe intervals are not in the "
+    "VALIDATED_METHODS list (review 3 F4), so the package may contain them but no Round 6 entry uses them and the "
+    "runner refuses them; entries use `percentile_bootstrap_ci` or `cluster_bootstrap_ci`."),
    ("Kendall or Spearman for objective conflict?", "Both, Kendall tau-b primary (ties are common in metric values)."),
    ("Zero differences?", "Wilcoxon convention (dropped) for the test, Pratt variant reported as a sensitivity "
     "specification (R6-125).")],
@@ -254,7 +270,7 @@ F(125, "Multiverse and specification-curve engine", "V", [R + "124", R + "123"],
   "A planted robust table is labelled robust, a planted fragile one (effect present under one unknown-value policy "
   "only) fragile; the engine never changes the primary result or writes outside the entry's results folder",
   ["scripts/r6/stats/tests/multiverse_reference.json"],
-  "Behaviour: every headline Round 6 primary can be shown with how much it depends on analysis choices, including the "
+  "Behaviour: every final confirmatory Round 6 primary can be shown with how much it depends on analysis choices, including the "
   "unknown-value policy (C14-R4) and the reference used (C13-R2). Basis: " + STE + "; " + SCA + "; " + SILB + ".",
   "A planted fragile result is labelled robust, or the engine alters the frozen primary.",
   "Synthetic raw tables with known robustness.",
@@ -305,29 +321,32 @@ F(127, "Statistics library validation", "V",
   ["scripts/r6/stats/validate/", "scripts/r6/stats/validated_methods.json", "scripts/r6/stats/tests/test_reference_values.py",
    "scripts/r6/stats/tests/sim_cluster_bootstrap.py"],
   "Validate the one statistics package (scripts/r6/stats/) before any confirmatory analysis uses it, as a build feature "
-  "with no experiment entry (lead decision D4; former E40, reshaped: simulating the coverage of textbook methods adds "
-  "no evidence, and its gate edge on every confirmatory entry is removed). (1) Unit tests against reference values "
-  "for every method a frozen entry names: Wilson, Newcombe paired and unpaired, exact McNemar, Wilcoxon signed-rank "
-  "(exact and normal approximation), Hodges-Lehmann, rank-biserial, Holm, Benjamini-Hochberg, TOST, Spearman, Kendall "
-  "tau-b, percentile and BCa bootstrap, the R6-121 power calculator and the R6-125 specification-curve labels; "
+  "with no experiment entry (lead decision D4: the former calibration entry is reshaped; simulating the coverage of "
+  "textbook methods adds no evidence). The method list is exactly the VALIDATED_METHODS ids of the Round 6 tables, "
+  "which every entry's machine-readable `methods` and `fallback` fields draw from (review 3 F4): " + VM_LIST + ". "
+  "(1) Unit tests against reference values for each of these ids (one reference test file per id), plus the R6-121 "
+  "power calculator and the R6-125 specification-curve labels; functions the package also contains that are not in "
+  "this list (BCa, Newcombe intervals, Fisher-z TOST, the participation ratio) are not validated, and the runner "
+  "refuses them as an entry method; "
   "reference values come from published worked examples or from a separate closed-form enumeration script committed "
   "beside them, never typed in by hand. (2) One simulation, the only open question of Round 5 (D4: Wilson over 80 cases "
   "in 8 clusters): coverage of the cluster bootstrap (R6-124) for a proportion and a paired location shift with k = 8, "
   "12, 16 and 24 clusters, ICC 0.1 and 0.3, 1,000 replications x 999 resamples, seed 20261203, at most 4 worker "
-  "processes. (3) The result is scripts/r6/stats/validated_methods.json: one row per method with its reference-test "
-  "status and, for the cluster bootstrap, the smallest cluster count at which coverage is at least 0.93. The R6-002 "
-  "runner reads this file and refuses a confirmatory analysis that uses a method not listed as validated (`not_run: "
-  "method_not_validated`, method named) or a cluster bootstrap below its validated cluster count; every entry names a "
-  "pre-declared fallback method (for example percentile instead of BCa, or cluster-level Wilson on cluster means) that "
-  "is used only if its first choice fails validation, so no method is chosen after data are seen. The R6-002 runner "
-  "text that refers to an E40 calibration file is replaced by this file (edge kept: R6-127 precedes the confirmatory "
-  "experiment features)",
+  "processes. (3) The result is scripts/r6/stats/validated_methods.json, written by this feature: exactly one row per "
+  "VALIDATED_METHODS id (no other id), with its reference-test status and, for the cluster bootstrap, the smallest "
+  "cluster count at which coverage is at least 0.93. The R6-002 runner reads this file and refuses any analysis whose "
+  "entry `methods` or `fallback` names an id that is absent from the file or not passed (`not_run: "
+  "method_not_validated`, method named), any statistics call outside the listed ids, and a cluster bootstrap below its "
+  "validated cluster count; every entry names its pre-declared fallback id (or `descriptive`), used only if its first "
+  "choice fails validation, so no method is chosen after data are seen. The R6-002 runner's former calibration-file "
+  "reference is replaced by this file (edge kept: R6-127 precedes the experiment features that list methods)",
   ["governance.r6_stats_reference_values", "governance.r6_stats_cluster_bootstrap_sim",
    "governance.r6_runner_refuses_unvalidated_method"],
-  "Every method named by a frozen entry passes its reference test within tolerance (closed-form values within 1e-6, "
-  "simulated power within 0.01); the cluster-bootstrap simulation reports coverage with Monte Carlo SE per (k, ICC) "
-  "cell and writes the smallest validated k; validated_methods.json is generated, never hand-edited; a planted entry "
-  "using an unlisted method is refused as `not_run: method_not_validated`, and a planted miscalibrated method "
+  "Every VALIDATED_METHODS id passes its reference test within tolerance (closed-form values within 1e-6, simulated "
+  "power within 0.01); the ids in validated_methods.json equal the VALIDATED_METHODS list exactly (a test compares "
+  "the two sets); the cluster-bootstrap simulation reports coverage with Monte Carlo SE per (k, ICC) cell and writes "
+  "the smallest validated k; validated_methods.json is generated, never hand-edited; a planted entry using an "
+  "unlisted method id is refused as `not_run: method_not_validated`, and a planted miscalibrated method "
   "(case-level Wilson on the D4 shape) is flagged; tests named here pass",
   ["scripts/r6/stats/validated_methods.json", ".autonomy/evidence/<MG>/stats-validation.json",
    ".autonomy/evidence/<MG>/cluster-bootstrap-coverage.json"],
@@ -348,60 +367,75 @@ F(127, "Statistics library validation", "V",
     "validates the Python package the runner uses.")],
   PYONLY + " " + STATS_ONLY)
 
-F(128, "E39 specification curve over the headline primaries", "V",
-  [R + "002", R + "125", R + "127", R + "053", R + "097", R + "104", R + "198", R + "221"], "T23", "experiment", "offline",
+F(128, "E39 specification curve over the final confirmatory primaries", "V",
+  [R + "002", R + "061", R + "123", R + "125", R + "127"], "T23", "experiment", "offline",
   ["C20-R3", "C14-R4", "C13-R4", "C13-R2"], ["E39"], ["tests/r6/e39/", "docs/lab/round6/results/E-39/"],
-  "Run E39: specification curves for the headline inferential primaries only (lead decision D4): E57 (recorded LLM plan "
-  "vs parser arms), E56 (tools vs direct), E29 (loop vs best-of-N), E31 (album) and E02 (plan-element off-target "
-  "effects and brief-level adherence), over the analysis choices frozen in E39, from stored raw data only; no other "
-  "entry is included",
+  "Run E39 after the R6-230 evidence build and after every experiment feature whose entry has a claim family has "
+  "recorded its registered run: descriptive specification curves for the final confirmatory primaries, that is every "
+  "primary in a claim-reason family of the frozen R6-123 registry, over the analysis choices frozen in E39, from "
+  "stored raw data only; reanalysis, census, check and by_construction entries are not included; weight census "
+  "(descriptive), no family, no p-value, moves no claim reason",
   ["research.r6_e39"], "Registered analysis ran; result recorded (including null or contrary) with manifest",
   ["docs/lab/round6/results/E-39/result.md", "docs/lab/round6/results/E-39/curves/", "docs/lab/round6/results/E-39/manifest.json"],
   "See E39. Basis: " + STE + "; " + SCA + "; " + SILB + ".", "See E39 null rule.",
-  "Stored raw data of E57, E56, E29, E31 and E02 under docs/lab/round6/results/ (hash-checked against their manifests).",
+  "Stored raw data of every final confirmatory primary under docs/lab/round6/results/ (hash-checked against their "
+  "manifests, each produced on the R6-230 evidence build).",
   [("New runs?", "None: only re-analysis of stored raw data; a missing raw file makes that primary `not_run` in E39."),
-   ("Why only the headline primaries?", "A multiverse over censuses is meaningless and over every entry multiplies "
+   ("Which primaries?", "Exactly the primaries listed in the frozen R6-123 registry's claim-reason families (the final "
+    "family table); the list is read from the registry, never chosen after results are seen."),
+   ("Why only the confirmatory primaries?", "A multiverse over censuses is meaningless and over every entry multiplies "
     "analyses; the specification curve is kept for the inferential primaries the paper leads with (D4)."),
-   ("Does a fragile label change the entry's outcome?", "No: the frozen outcome stands; the label is reported beside it.")],
+   ("Does a fragile label change the entry's outcome?", "No: the frozen outcome and R6-090's Holm adjustment stand; the "
+    "label is reported beside them and never adds a p-value to any family.")],
   "Architecture: the R6-002 runner reads the frozen entry E39 (hash-checked) and drives only "
-  "scripts/r6/stats/multiverse.py over stored raw data of the five headline entries (hash-checked against their "
-  "manifests); no product binary is run; the experiment adds only `python -I` scripts and frozen inputs under "
-  "tests/r6/e39/ and writes results to docs/lab/round6/results/E-39/ with manifest, attempts and deviations. Qt-free "
-  "boundary: no product source, CMake or link change; the scripts insert scripts/r6/ into sys.path explicitly and "
-  "import the one stats package. Tests: research.r6_e39 first runs the runner self-check and a dry run on planted "
-  "robust and fragile tables (labels must come out robust and fragile), then the registered run.")
+  "scripts/r6/stats/multiverse.py over stored raw data of the final confirmatory primaries listed in the R6-123 "
+  "registry (hash-checked against their manifests); no product binary is run; the experiment adds only `python -I` "
+  "scripts and frozen inputs under tests/r6/e39/ and writes results to docs/lab/round6/results/E-39/ with manifest, "
+  "attempts and deviations. Qt-free boundary: no product source, CMake or link change; the scripts insert scripts/r6/ "
+  "into sys.path explicitly and import the one stats package. Tests: research.r6_e39 first runs the runner self-check "
+  "and a dry run on planted robust and fragile tables (labels must come out robust and fragile), then the registered "
+  "run.")
 
 # ---------------------------------------------------------------- preregistration entries
 SIMSEEDS = ("Seed 20261203 for every simulation stream (one `random.Random` per cell, seeded from the cell id); "
             "scripts pinned by sha256 in the manifest; the multiplicity registry hash (R6-123) recorded; no CLI run, no "
             "provider, no network.")
 
-X(39, "Specification curve over the headline primaries",
-  "How much do the headline inferential primaries of Round 6 depend on defensible analysis choices that were not the "
-  "preregistered ones?",
+X(39, "Specification curve over the final confirmatory primaries",
+  "How much do the final confirmatory primaries of Round 6 depend on defensible analysis choices that were not the "
+  "preregistered ones? Descriptive.",
   ["C20-R3", "C14-R4", "C13-R4", "C13-R2"], [R + "128"],
   "Specification curves over the frozen choice dimensions: unit aggregation (seed mean, seed median, first seed only), "
-  "zero handling (drop, Pratt), exclusions (as registered; technical failures counted as failures, which for E57 is the "
-  "intention-to-treat vs per-protocol split), unknown-value policy (exclude, pessimistic, incomparable), test (Wilcoxon, "
-  "sign test, permutation of the mean), interval (BCa, percentile). Primaries: E57, E56, E29, E31 and E02 only (the "
-  "headline inferential primaries; no census and no other entry). Baseline: the frozen primary specification. "
-  "Positive controls: a planted robust and a planted fragile table.",
+  "zero handling (drop, Pratt), exclusions (as registered; technical failures counted as failures, which for recorded "
+  "LLM data is the intention-to-treat vs per-protocol split), unknown-value policy (exclude, pessimistic, "
+  "incomparable), test (Wilcoxon, sign test, permutation of the mean), interval (percentile, cluster percentile); a dimension that "
+  "does not apply to a primary is skipped and listed. Primaries: every primary in a claim-reason family of the frozen "
+  "R6-123 registry (the final family table), each produced on the R6-230 evidence build; reanalysis, census, check and "
+  "by_construction entries are excluded. Runs after the evidence build and after every listed primary has recorded "
+  "its registered run. Baseline: the frozen primary specification. Positive controls: a planted robust and a planted "
+  "fragile table.",
   "Every specification of the full factorial (at most 3 x 2 x 2 x 3 x 3 x 2 = 216 per primary; above 512 a seeded "
-  "stratified sample of 512) over the stored raw data; no new CLI run; precision-only (descriptive sensitivity analysis).",
+  "stratified sample of 512) over the stored raw data; no new CLI run; descriptive sensitivity analysis.",
   "Share of specifications agreeing in sign with the frozen primary result, per primary (robust >= 0.9; fragile < 0.5).",
-  "Share significant at the entry's own claim-adjusted level; median effect and its range; the single choice dimension "
-  "that moves the effect most; outcome label changes (support/null/contrary) across specifications.",
-  "Descriptive specification curves only; no p-value is computed here and none enters any claim family. The frozen "
-  "primary outcome is never replaced; the robustness label is reported beside it.",
-  "Stop after every available headline primary is analysed; no early stop.", "offline",
-  "Any headline primary labelled fragile (fewer than half of its specifications agree in sign).",
-  "The paper may state that each named headline primary is robust across the declared analysis choices, citing the "
-  "share; the label qualifies the owning entry's result and never backs a claim reason on its own.",
-  "Mixed labels are reported per primary; the paper adds the choice dimension that moves the effect next to the result.",
+  "Share of specifications with raw p < 0.05; median effect and its range; the single choice dimension that moves the "
+  "effect most; outcome label changes (support/null/contrary) across specifications.",
+  "Descriptive specification curves only (weight census): no p-value is reported as a result here, none enters any "
+  "claim family, and the entry moves no claim reason. The frozen primary outcome and R6-090's Holm adjustment are "
+  "never replaced; the robustness label is reported beside them.",
+  "Stop after every listed primary is analysed; no early stop.", "offline",
+  "None as a claim test (descriptive); the run is void if a planted control is mislabelled.",
+  "The paper may state, beside each confirmatory result, whether it is robust, mixed or fragile across the declared "
+  "analysis choices, citing the share; the label qualifies the owning entry's result and never backs a claim reason "
+  "(descriptive census, no family).",
+  "Not applicable (descriptive); mixed labels are reported per primary with the choice dimension that moves the "
+  "effect.",
   "Fragile primaries are reported as fragile beside their frozen outcome, and claims citing them are proposed for "
-  "narrowing.",
+  "narrowing by the research lead; E39 itself moves nothing.",
   excl="No exclusion beyond those of the source entries; a source entry whose raw data are missing or fail their "
        "manifest hash is `not_run` in E39 and listed; no exclusion based on a metric value.",
   seeds=SIMSEEDS.replace("no CLI run", "re-analysis of stored raw data only (hash-checked against each source "
                          "manifest), no CLI run"),
-  weight="census")
+  weight="census", methods=["percentile_bootstrap_ci", "cluster_bootstrap_ci", "wilcoxon_signed_rank_exact",
+                            "sign_test", "permutation_test"],
+  fallback="descriptive", moves=[],
+  support_rule="descriptive: robustness label per primary (robust if same-sign share >= 0.9, fragile if < 0.5); never moves a claim")

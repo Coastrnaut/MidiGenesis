@@ -226,7 +226,8 @@ F(184, "Operator transcript as hash-chained evidence", "AC", [R + "182", R + "07
    "tests/r6/operator/transcript/"],
   "Every `op.py` invocation appends to the session transcript out/r6-operator/<session>/transcript.jsonl "
   "(`mg.r6.operator.transcript/1`): a header with session id, operator-guide hash, plan hash, hashes of the r6-* skill files in use, "
-  "wrapper version and pinned binary sha256; per step the command template id, argv, environment digest, exit code, "
+  "wrapper version and the build identity (source commit, preset, compiler full version; the binary sha256 is "
+  "recorded as information only, because MSVC binaries embed paths and link timestamps); per step the command template id, argv, environment digest, exit code, "
   "stdout and stderr sha256 and byte counts, output file paths relative to scratch with sha256, studio envelope "
   "`revision` and `content_hash`, runner result hash, and requests the wrapper or client rejected (unknown or schema-invalid) with their diagnostic code; each record "
   "carries the sha256 of the previous record (hash chain) and the final record the chain head; no model text, prompt, "
@@ -270,9 +271,10 @@ F(185, "Deterministic agent-free operator replay", "AC", [R + "184", R + "070", 
   "Replay of an unmodified transcript differs on a non-volatile field, or a planted nondeterministic step passes.",
   "Fixture transcripts from R6-184 tests; planted nondeterministic stub and edited fixture.",
   [("What may differ?", "Only the frozen volatile list shared with R6-079; anything else is a mismatch."),
-   ("Different build?", "Replay pins the binary sha256 from the header and refuses (exit 7, diagnostic `replay.build_mismatch`) on a "
-    "different build "
-    "unless `--cross-build` is given, which labels the report cross-build and never counts as identity evidence."),
+   ("Different build?", "Replay compares the build identity in the header (source commit, preset, compiler full "
+    "version, as for the R6-230 evidence build; never the binary sha256, which is informational) and refuses (exit 7, "
+    "diagnostic `replay.build_mismatch`) on a different build unless `--cross-build` is given, which labels the report "
+    "cross-build and never counts as identity evidence."),
    ("Rejected requests?", "Replayed as rejections: the replay checks the same request is rejected with the same "
     "diagnostic code."),
    NOAGENT_Q],
@@ -429,3 +431,25 @@ F(197, "Desktop-app operator walkthrough", "AC", [R + "187", R + "196"], "T30", 
   "under tests/r6/operator/walkthrough/ checks every command against the op.py verb table and the catalog. Qt-free "
   "boundary: docs only, no C++ or CMake, and no .claude/ settings file is created or changed (owner decision: no "
   "safety guard). Tests: docs.r6_operator_desktop_walkthrough and docs.r6_operator_walkthrough_no_settings.")
+
+
+# ---------------------------------------------------------------- E39 predecessors (review 3, R6-128)
+# a9 is the last block build_proposal.py loads (filename order), so every entry of every block exists here. E39 (R6-128)
+# runs over the final confirmatory primaries: it depends on the experiment feature of every entry that names a
+# claim-reason family. Computed here, deterministically, so the edge list never drifts from the tables; a central
+# finalize step in build_proposal.py may replace this hook.
+def _e39_preds():
+    from r6_features import FEATURES
+    from r6_experiments import E
+    fams = {x["id"] for x in E if x.get("family")}
+    by = {f["n"]: f for f in FEATURES}
+    if 128 not in by:
+        return
+    want = set(by[128]["preds"])
+    for f in FEATURES:
+        if f["n"] != 128 and f["kind"] == "experiment" and not f.get("optional") and fams & set(f["experiments"]):
+            want.add(R + "%03d" % f["n"])
+    by[128]["preds"] = sorted(want)
+
+
+_e39_preds()
