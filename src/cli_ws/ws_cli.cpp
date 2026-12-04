@@ -24,10 +24,14 @@
 #include "midigenesis/orchestration/full_song_workflow.h"
 #include "midigenesis/theory/theory.h"
 #include "midigenesis/workspace/album_store.h"
+#include "midigenesis/workspace/branch_switch.h"
+#include "midigenesis/workspace/candidate_promotion.h"
 #include "midigenesis/workspace/commands.h"
+#include "midigenesis/workspace/document_bridge.h"
 #include "midigenesis/workspace/health.h"
 #include "midigenesis/workspace/legacy_import.h"
 #include "midigenesis/workspace/library_index.h"
+#include "midigenesis/workspace/selective_merge.h"
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace_qt/project_lock.h"
 #include "midigenesis/workspace_qt/sqlite_store.h"
@@ -112,6 +116,9 @@ int usage(std::ostream& o) {
          "  midigenesis_ws album show|set|add-track|sequence|check|history|export DIR ...   (MG-629; `album` alone lists the options)\n"
          "  midigenesis_ws compose DIR [--preset ID] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] [--title TEXT] [--rounds 0..3]\n"
          "                 [--min-free-mb N] [--json]   (full song + critique/revision rounds offline, as draft branches; main unchanged)\n"
+         "  midigenesis_ws merge DIR --from SOURCE --into BRANCH [--base TOKEN --apply] [--min-free-mb N] [--json]\n"
+         "  midigenesis_ws promote DIR --candidate REV --hash HASH --into BRANCH [--base TOKEN --apply] [--min-free-mb N] [--json]\n"
+         "                 (MG-654: preview without --apply; --apply commits as you against the reviewed target token)\n"
          "exit codes: 0 ok, 2 usage, 3 I/O, 4 parse, 5 validation, 6 export, 7 refused (in use, stale, locked, read-only, busy, existing target)\n";
     return kExitUsage;
 }
@@ -1387,6 +1394,177 @@ int cmdCompose(Ctx& c, const Args& a) {
     return mainUnchanged ? kExitOk : kExitValidation;
 }
 
+// ---------------- merge / promote (MG-654, R6-025) ----------------
+// The studio's "Merge from branch" (stageMerge + commitMerge) and "Promote candidate" (stagePromotion +
+// commitPromotion) as scripted, explicit person actions: the target branch is always named (--into), a preview writes
+// nothing, and --apply commits the staged envelope as the person on a DocumentBridge of the target against the token
+// the person reviewed (--base), so the service's single compare-and-commit refuses a moved target (ws.service.stale) and
+// locked material (ws.service.locked). Conflicts (locked material and plan changes included) are reported and refused.
+// Contract: specs/654-mg-654-cli-and-mcp-promote-and-merge/contracts/cli-promote-merge.md.
+Json stagedJson(const StagedMerge& s) {
+    Json j = Json::object();
+    Json target = Json::object();
+    target["branch"] = Json(s.target.name);
+    target["branch_id"] = Json(s.target.id.str());
+    target["revision"] = Json(s.currentRevision.str());
+    target["token"] = Json(s.currentToken);
+    j["target"] = target;
+    j["incoming_revision"] = Json(s.incomingRevision.str());
+    j["ancestor_revision"] = Json(s.baseRevision.str());
+    JsonArray taken;
+    for (const auto& t : s.applied) taken.emplace_back(t);
+    j["taken"] = Json(std::move(taken));
+    JsonArray conflicts;
+    for (const auto& cf : s.conflicts) {
+        Json o = Json::object();
+        o["kind"] = Json(std::string(mergeItemKindName(cf.kind)));
+        o["identity"] = Json(cf.identity);
+        o["reason"] = Json(cf.reason);
+        conflicts.push_back(std::move(o));
+    }
+    j["conflicts"] = Json(std::move(conflicts));
+    JsonArray ren;
+    for (const auto& [from, to] : s.renumbered) {
+        Json o = Json::object();
+        o["from"] = Json(static_cast<std::int64_t>(from));
+        o["to"] = Json(static_cast<std::int64_t>(to));
+        ren.push_back(std::move(o));
+    }
+    j["renumbered"] = Json(std::move(ren));
+    return j;
+}
+
+void printStaged(std::ostream& o, const StagedMerge& s) {
+    o << "target " << s.target.name << " at " << s.currentRevision.str() << " (token " << s.currentToken << ")\n"
+      << "incoming " << s.incomingRevision.str() << ", common ancestor " << s.baseRevision.str() << "\n"
+      << s.applied.size() << " change(s) taken, " << s.conflicts.size() << " conflict(s)\n";
+    for (const auto& cf : s.conflicts) o << "  conflict " << mergeItemKindName(cf.kind) << " " << cf.identity << ": " << cf.reason << "\n";
+}
+
+bool isRevisionToken(const std::string& t) { return RevisionToken::parse(t).ok(); }
+
+int cmdMergeOrPromote(Ctx& c, const Args& a, bool promote) {
+    const char* verb = promote ? "promote" : "merge";
+    if (a.positional.size() != 1) return usage(c.err);
+    for (const auto& [k, v] : a.opts) {
+        const bool known = k == "into" || k == "base" || k == "apply" || k == "min-free-mb" || k == "json" ||
+                           (promote ? (k == "candidate" || k == "hash") : k == "from");
+        if (!known) return refuse(c, {"ws.cli.usage", std::string(verb) + " does not take --" + k}, kExitUsage);
+    }
+    if (!a.has("into") || a.get("into").empty())
+        return refuse(c, {"ws.cli.usage", std::string(verb) + " needs --into BRANCH naming the target branch (never defaulted)"}, kExitUsage);
+    if (promote ? (!a.has("candidate") || !a.has("hash")) : !a.has("from"))
+        return refuse(c, {"ws.cli.usage", promote ? "promote needs --candidate REV and --hash HASH" : "merge needs --from SOURCE"}, kExitUsage);
+    const bool apply = a.has("apply");
+    if (apply && !a.has("base"))
+        return refuse(c, {"ws.cli.usage", "--apply needs --base TOKEN, the target token you reviewed (from the preview); nothing was written"}, kExitUsage);
+    if (apply && !isRevisionToken(a.get("base")))
+        return refuse(c, {"ws.bridge.token", "--base is not a revision token; nothing was written"}, kExitUsage);
+    const std::string dir = a.positional[0], into = a.get("into");
+
+    OpenedWorkspace opened;  // declared first: the store closes before the lock is released
+    std::shared_ptr<WorkspaceStore> store;
+    std::unique_ptr<HealthGuardedStore> guard;
+    WorkspaceStore* target = nullptr;
+    if (apply) {
+        auto o = openForWrite(dir);
+        if (!o.ok()) return refuse(c, o.error());
+        opened = std::move(o).take();
+        store = opened.store;
+        auto g = guardedStore(*opened.store, dir, a);
+        if (!g.ok()) return refuse(c, g.error(), kExitUsage);
+        guard = std::move(g).take();
+        if (auto refusal = guard->recheck(guardIntegrity(*opened.store)); !refusal.ok()) return refuse(c, refusal.error());
+        target = guard.get();
+    } else {
+        auto o = openReadOnly(dir);
+        if (!o.ok()) return refuse(c, o.error());
+        store = std::shared_ptr<WorkspaceStore>(std::move(o).take());
+        target = store.get();
+    }
+    auto svc = WorkspaceService::open(*target);
+    if (!svc.ok()) return refuse(c, svc.error());
+
+    std::optional<StagedPromotion> promotion;
+    StagedMerge staged;
+    if (promote) {
+        auto s = stagePromotion(svc.value(), into, a.get("candidate"), a.get("hash"));
+        if (!s.ok()) return refuse(c, s.error());
+        promotion = std::move(s).take();
+        staged = promotion->merge;
+    } else {
+        auto s = stageMerge(svc.value(), into, a.get("from"), MergeScope{});
+        if (!s.ok()) return refuse(c, s.error());
+        staged = std::move(s).take();
+    }
+    Json report = stagedJson(staged);
+    report["schema"] = Json("mg.ws.merge/1");
+    report["operation"] = Json(std::string(verb));
+    report["applied"] = Json(false);
+    if (promotion) {
+        Json cand = Json::object();
+        cand["revision"] = Json(promotion->candidate.str());
+        cand["hash"] = Json(promotion->candidateHash);
+        cand["author"] = Json(promotion->author);
+        report["candidate"] = cand;
+    }
+    auto emitRefusal = [&](const Error& e) {
+        if (c.json) {
+            report["ok"] = Json(false);
+            Json er = Json::object();
+            er["code"] = Json(e.code);
+            er["message"] = Json(e.message);
+            report["error"] = er;
+            c.out << report.dump(1) << "\n";
+            return exitCodeFor(e.code);
+        }
+        printStaged(c.out, staged);
+        return refuse(c, e);
+    };
+    if (!apply) {
+        report["ok"] = Json(true);
+        if (c.json) c.out << report.dump(1) << "\n";
+        else {
+            printStaged(c.out, staged);
+            c.out << "preview only; nothing was written. Apply with: --base " << staged.currentToken << " --apply\n";
+        }
+        return kExitOk;
+    }
+    if (!staged.clean())
+        return emitRefusal({"ws.merge.conflicts", std::to_string(staged.conflicts.size()) +
+                                                      " conflict(s) must be resolved in the studio before merging; nothing was written"});
+    auto bridge = DocumentBridge::attach(svc.value(), into);
+    if (!bridge.ok()) return emitRefusal(bridge.error());
+    if (auto g = requireOrigin(bridge->head().branch, staged.target.id, staged.target.name); !g.ok()) return emitRefusal(g.error());
+    // The commit is prepared against the token the person reviewed: the service refuses it as stale when the target moved.
+    staged.currentToken = a.get("base");
+    Result<CommitResult> committed = Error{"ws.cli.internal", "not committed"};
+    if (promotion) {
+        StagedPromotion p = *promotion;
+        p.merge = staged;
+        committed = commitPromotion(bridge.value(), p, "promote candidate");
+    } else {
+        committed = commitMerge(bridge.value(), staged, "Merge from " + a.get("from"));
+    }
+    if (!committed.ok()) return emitRefusal(committed.error());
+    auto snap = svc->snapshotAt(committed->revision.str());
+    if (!snap.ok()) return refuse(c, snap.error());
+    Json result = Json::object();
+    result["revision"] = Json(committed->revision.str());
+    result["token"] = Json(committed->token.str());
+    result["sequence"] = Json(static_cast<std::int64_t>(committed->sequence));
+    result["envelope_hash"] = Json(snap->revision.envelopeHash);
+    result["score_hash"] = Json(snap->revision.scoreHash);
+    report["result"] = result;
+    report["applied"] = Json(true);
+    report["ok"] = Json(true);
+    if (c.json) c.out << report.dump(1) << "\n";
+    else
+        c.out << (promote ? "promoted candidate " : "merged ") << (promote ? promotion->candidate.str() : a.get("from")) << " into " << into
+              << " as version #" << committed->sequence << " " << committed->revision.str() << "\n";
+    return kExitOk;
+}
+
 bool isWriteCommand(std::string_view name) {
     return name == "branch.create" || name == "change.commit" || name == "revision.restore" || name == "checkpoint.create";
 }
@@ -1444,9 +1622,13 @@ int exitCodeFor(const std::string& code) {
     static const std::set<std::string> refused = {"ws.service.stale",    "ws.service.locked",  "ws.service.not_permitted", "ws.service.read_only",
                                                   "ws.service.noop",     "ws.service.exists",  "ws.store.read_only",       "ws.store.busy",
                                                   "ws.cli.in_use",       "ws.cli.exists",      "ws.cli.inside_workspace",  "ws.service.merge",
-                                                  "ws.import.not_empty"};
+                                                  "ws.import.not_empty",
+                                                  // MG-654 merge / promote (mappings only, no new exit code)
+                                                  "ws.merge.conflicts", "ws.merge.nothing", "ws.merge.locked", "ws.promote.hash",
+                                                  "ws.promote.candidate", "ws.bridge.branch", "ws.bridge.noop"};
     static const std::set<std::string> usageCodes = {"ws.cli.usage", "ws.service.branch", "ws.service.revision", "ws.service.limit",
-                                                     "ws.service.name", "ws.service.text"};
+                                                     "ws.service.name", "ws.service.text", "ws.merge.unknown", "ws.merge.scope",
+                                                     "ws.bridge.token"};
     if (refused.count(code)) return kExitRefused;
     // MG-629 album layer.
     if (code == "ws.album.stale" || code == "ws.album.not_permitted" || code == "ws.album.noop" || code == "ws.album.none") return kExitRefused;
@@ -1455,6 +1637,7 @@ int exitCodeFor(const std::string& code) {
     if (code.rfind("ws.album.export", 0) == 0) return kExitExport;
     if (code.rfind("ws.album.", 0) == 0) return kExitValidation;
     if (usageCodes.count(code)) return kExitUsage;
+    if (code == "ws.merge.no_ancestor" || code == "ws.merge.track") return kExitValidation;
     if (code.rfind("ws.command.", 0) == 0) return kExitParse;
     if (code.rfind("ws.blob.", 0) == 0 || code.rfind("ws.envelope.", 0) == 0 || code == "ws.store.corrupt") return kExitValidation;
     if (code == "ws.cli.export") return kExitExport;
@@ -1490,6 +1673,8 @@ int run(const std::vector<std::string>& args, std::ostream& out, std::ostream& e
         if (sub == "health") return cmdHealth(c, a);
         if (sub == "album") return cmdAlbum(c, args);
         if (sub == "compose") return cmdCompose(c, a);
+        if (sub == "merge") return cmdMergeOrPromote(c, a, false);
+        if (sub == "promote") return cmdMergeOrPromote(c, a, true);
     } catch (const std::exception& e) {
         return refuse(c, {"ws.cli.internal", std::string("unexpected failure: ") + e.what() + "; nothing further was written"}, kExitIo);
     }

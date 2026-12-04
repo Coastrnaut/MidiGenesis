@@ -1,7 +1,8 @@
 // MG-331 song-workspace MCP tools. See include/midigenesis/mcp/song_workspace.h and
 // specs/331-mg-331-mcp-bridge/contracts/song-workspace-tools.md. Every call goes through the shared workspace command
 // contract (mg.workspace.command/1) or the workspace service with the host-bound assistant actor; no argument names a
-// file, a path, an actor or a database statement, and no tool approves, restores, merges or changes locks.
+// file, a path, an actor or a database statement, and no tool approves, restores or changes locks. MG-654: song.merge and
+// song.promote (registerSongMergeTools) merge only into the branch the person named at host launch (--grant-merge).
 #include "midigenesis/mcp/song_workspace.h"
 
 #include <atomic>
@@ -14,7 +15,9 @@
 #include "midigenesis/midi/smf.h"
 #include "midigenesis/orchestration/full_song_workflow.h"
 #include "midigenesis/theory/theory.h"
+#include "midigenesis/workspace/branch_switch.h"
 #include "midigenesis/workspace/candidate_promotion.h"
+#include "midigenesis/workspace/document_bridge.h"
 #include "midigenesis/workspace/plan_bridge.h"
 #include "midigenesis/workspace/commands.h"
 #include "midigenesis/workspace/workbench_bridge.h"
@@ -246,6 +249,120 @@ ToolOutcome composeDraft(const Json& a, ToolContext& ctx) {
     return ok(std::move(out));
 }
 
+// ---------------- MG-654 (R6-025): song.merge / song.promote under the person's launch grant ----------------
+// The studio's merge and promotion (stageMerge/commitMerge, stagePromotion/commitPromotion) for a scripted client. The
+// host registers these tools and grants project.mutate only when the person started it with --grant-merge BRANCH; a
+// call must name that branch as `into`. Commits are the person's (DocumentBridge, Actor::user()) prepared against the
+// target token the client read (base_revision), so a moved target is refused as stale by the service; conflicts
+// (locked material and plan changes included) are reported and refused; nothing is written on any refusal.
+Json mergeReport(const ws::StagedMerge& s, const char* operation) {
+    Json j = Json::object();
+    j["operation"] = Json(operation);
+    j["applied"] = Json(false);
+    Json target = Json::object();
+    target["branch"] = Json(s.target.name);
+    target["branch_id"] = Json(s.target.id.str());
+    target["revision"] = Json(s.currentRevision.str());
+    target["token"] = Json(s.currentToken);
+    j["target"] = target;
+    j["incoming_revision"] = Json(s.incomingRevision.str());
+    j["ancestor_revision"] = Json(s.baseRevision.str());
+    JsonArray taken;
+    for (const auto& t : s.applied) taken.emplace_back(t);
+    j["taken"] = Json(std::move(taken));
+    JsonArray conflicts;
+    for (const auto& c : s.conflicts) {
+        Json o = Json::object();
+        o["kind"] = Json(std::string(ws::mergeItemKindName(c.kind)));
+        o["identity"] = Json(c.identity);
+        o["reason"] = Json(c.reason);
+        conflicts.push_back(std::move(o));
+    }
+    j["conflicts"] = Json(std::move(conflicts));
+    JsonArray ren;
+    for (const auto& [from, to] : s.renumbered) {
+        Json o = Json::object();
+        o["from"] = Json(static_cast<std::int64_t>(from));
+        o["to"] = Json(static_cast<std::int64_t>(to));
+        ren.push_back(std::move(o));
+    }
+    j["renumbered"] = Json(std::move(ren));
+    return j;
+}
+
+// A refusal that keeps the staged report (conflicts) in the structured result.
+ToolOutcome refusedWith(const Error& e, Json report) {
+    ToolOutcome o = errorOutcome(e.code + ": " + e.message);
+    o.structured["report"] = std::move(report);
+    return o;
+}
+
+ToolOutcome mergeOrPromote(const Json& a, ToolContext& ctx, bool promote) {
+    if (!ctx.songWorkspace) return noSong();
+    auto& svc = *ctx.songWorkspace;
+    const std::string into = a["into"].asString();
+    if (!ctx.songMergeTarget || into != *ctx.songMergeTarget)
+        return fail("mcp.song.merge_target", "the person allowed merges only into '" + ctx.songMergeTarget.value_or(std::string()) +
+                                                 "' when starting this server; nothing was written");
+    const bool apply = a["apply"].asBool(false);
+    const std::string base = a["base_revision"].asString();
+    if (apply && base.empty())
+        return fail("mcp.song.base_required", "applying needs base_revision, the target token you read; nothing was written");
+    if (apply && svc.readOnly()) return errorOutcome("ws.service.read_only: the song workspace is open read-only");
+    std::optional<ws::StagedPromotion> promotion;
+    ws::StagedMerge staged;
+    if (promote) {
+        auto st = ws::stagePromotion(svc, into, a["candidate_revision"].asString(), a["candidate_hash"].asString());
+        if (!st.ok()) return fail(st.error());
+        promotion = std::move(st).take();
+        staged = promotion->merge;
+    } else {
+        auto st = ws::stageMerge(svc, into, a["from"].asString(), ws::MergeScope{});
+        if (!st.ok()) return fail(st.error());
+        staged = std::move(st).take();
+    }
+    Json report = mergeReport(staged, promote ? "promote" : "merge");
+    if (promotion) {
+        Json cand = Json::object();
+        cand["revision"] = Json(promotion->candidate.str());
+        cand["hash"] = Json(promotion->candidateHash);
+        cand["author"] = Json(promotion->author);
+        report["candidate"] = cand;
+    }
+    if (!apply) return ok(std::move(report));
+    if (!staged.clean())
+        return refusedWith({"ws.merge.conflicts", std::to_string(staged.conflicts.size()) +
+                                                      " conflict(s) must be resolved in the studio before merging; nothing was written"},
+                           std::move(report));
+    auto bridge = ws::DocumentBridge::attach(svc, into);
+    if (!bridge.ok()) return fail(bridge.error());
+    if (auto g = ws::requireOrigin(bridge->head().branch, staged.target.id, staged.target.name); !g.ok()) return fail(g.error());
+    staged.currentToken = base;  // the service refuses the commit as stale when the target moved since the client read it
+    Result<ws::CommitResult> committed = Error{"mcp.song.internal", "not committed"};
+    if (promotion) {
+        ws::StagedPromotion p = *promotion;
+        p.merge = staged;
+        committed = ws::commitPromotion(bridge.value(), p, "promote candidate (MCP, launch grant)");
+    } else {
+        committed = ws::commitMerge(bridge.value(), staged, "Merge from " + a["from"].asString() + " (MCP, launch grant)");
+    }
+    if (!committed.ok()) return refusedWith(committed.error(), std::move(report));
+    auto snap = svc.snapshotAt(committed->revision.str());
+    if (!snap.ok()) return fail(snap.error());
+    Json result = Json::object();
+    result["revision"] = Json(committed->revision.str());
+    result["token"] = Json(committed->token.str());
+    result["sequence"] = Json(static_cast<std::int64_t>(committed->sequence));
+    result["envelope_hash"] = Json(snap->revision.envelopeHash);
+    result["score_hash"] = Json(snap->revision.scoreHash);
+    report["result"] = result;
+    report["applied"] = Json(true);
+    return ok(std::move(report));
+}
+
+ToolOutcome mergeTool(const Json& a, ToolContext& ctx) { return mergeOrPromote(a, ctx, false); }
+ToolOutcome promoteTool(const Json& a, ToolContext& ctx) { return mergeOrPromote(a, ctx, true); }
+
 }  // namespace
 
 void registerSongWorkspaceTools(ToolRegistry& r) {
@@ -317,6 +434,41 @@ void registerSongWorkspaceTools(ToolRegistry& r) {
               "critique_stop":{"type":"string"},"stages":{"type":"integer"},"tracks":{"type":"integer"},"bars":{"type":"integer"},"notes":{"type":"integer"},
               "provider_calls":{"type":"integer","enum":[0]},"note":{"type":"string"}}})J"),
             {"candidate.write"}, SideEffect::CandidateWrite, composeDraft);
+}
+
+void registerSongMergeTools(ToolRegistry& r) {
+    Json into = parse(R"J({"type":"string","minLength":1,"maxLength":128,"pattern":"^[A-Za-z0-9_./-]+$","description":"target branch; must be the branch the person named with --grant-merge"})J");
+    Json token = parse(kRevisionTokenSchema);
+    Json apply = parse(R"J({"type":"boolean","description":"commit the merge (default false: preview only, nothing written)"})J");
+    Json out = parse(R"J({"type":"object","required":["operation","applied","target","incoming_revision","ancestor_revision","taken","conflicts","renumbered"],"properties":{
+      "operation":{"type":"string","enum":["merge","promote"]},"applied":{"type":"boolean"},"target":{"type":"object"},
+      "incoming_revision":{"type":"string"},"ancestor_revision":{"type":"string"},"taken":{"type":"array"},"conflicts":{"type":"array"},
+      "renumbered":{"type":"array"},"candidate":{"type":"object"},"result":{"type":"object"}}})J");
+    addTool(r, "song.merge", "Merge a branch into the granted branch",
+            "Stages the studio's three-way merge of `from` (branch, revision id or named version) into `into` and reports the "
+            "items taken, the conflicts (locked material and plan changes are conflicts) and the target token. With apply it "
+            "commits as the person against base_revision (the target token you read): a moved target is refused "
+            "(ws.service.stale), conflicts are refused (ws.merge.conflicts), and nothing is written on a refusal. Available "
+            "only when the person started the server with --grant-merge naming `into` (project.mutate).",
+            objectSchema({{"from", stringSchema(1, 160, "source: branch name, revision id or named version")},
+                          {"into", into},
+                          {"base_revision", token},
+                          {"apply", apply}},
+                         {"from", "into"}),
+            out, {"project.mutate"}, SideEffect::ProjectMutation, mergeTool);
+    addTool(r, "song.promote", "Promote an assistant candidate into the granted branch",
+            "Verifies that candidate_revision is an assistant's version with content candidate_hash, stages it against `into` "
+            "like the studio's Promote candidate and reports the changes and conflicts. With apply it commits as the person "
+            "(kind merge, decision promote) against base_revision; stale targets, conflicts, a wrong hash "
+            "(ws.promote.hash) or a non-assistant version (ws.promote.candidate) are refused with nothing written. Available "
+            "only when the person started the server with --grant-merge naming `into` (project.mutate).",
+            objectSchema({{"candidate_revision", parse(R"J({"type":"string","minLength":40,"maxLength":40,"pattern":"^rev_[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$","description":"candidate revision"})J")},
+                          {"candidate_hash", parse(R"J({"type":"string","minLength":64,"maxLength":64,"pattern":"^[0-9a-f]{64}$","description":"candidate content hash"})J")},
+                          {"into", into},
+                          {"base_revision", token},
+                          {"apply", apply}},
+                         {"candidate_revision", "candidate_hash", "into"}),
+            out, {"project.mutate"}, SideEffect::ProjectMutation, promoteTool);
 }
 
 }  // namespace mg::mcp
