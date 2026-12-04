@@ -557,7 +557,7 @@
      "locator": "Sec 2.1 (MUSTER subscores; Supplementary Table A.1); Sec 4.2.1",
      "method": "230 piano recordings (23 works, 30 performers); 24 pipelines = 8 audio-to-MIDI models x 3 MIDI-to-score converters (music21, MuseScore, MIDI2ScoreTransformer); notation similarity by OMR-NED and MUSTER, playback similarity validated by a listening study with >100 participants.",
      "finding": "MUSTER structure subscores tracked OMR-NED (correlations 0.94, 0.81, 0.81; coefficient symbol lost in text extraction) while MeanER and OnsetER tracked human playback preference (0.79, 0.84) far more than OMR-NED did (0.38, 0.50); the authors state that choosing a different sub-score changes the conclusion.",
-     "quote": "Choosing a different sub-score therefore changes the conclusion",
+     "quote": "Choosing a different subscore therefore changes the conclusion",
      "direct": true,
      "music_domain": true,
      "bearing": "Opposes: canonical comparison yields counts, but which count is \"the loss\" is a choice that changes conclusions.",
