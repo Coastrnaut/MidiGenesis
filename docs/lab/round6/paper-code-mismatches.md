@@ -17,9 +17,19 @@ the paper, should change, the item is also planned as a Round 6 feature (R6 them
    and retries up to twice (`src/workspace/retry_policy.cpp:60-63`, `:94`; `include/midigenesis/workspace/retry_policy.h:45`).
    Its runner `runWithRetryPolicy` has no caller in `src/` (tests only). Either say "on reachable paths" or engineering
    removes it. [T9]
+   Status: fixed on main at 3196e3e5 (2026-12-04 UTC; merged 2026-12-03 19:05 -05:00): an uncertain outcome
+   (HTTP 500, 502, 503, 408, client timeouts, 504) is sent once and then held for the person (the MG-341 decision),
+   in both the shipped classifier (`src/ai/resilience.cpp`) and the workspace retry policy
+   (`src/workspace/retry_policy.cpp`, `include/midigenesis/workspace/retry_policy.h`); only rate limits, and an
+   unresolved host name before sending (proven unsent), are resent automatically. The paper keeps the pinned-build
+   description (manuscript Section 3.4, Appendix E.4) and lists the change in Appendix A.
 3. **C11 "pinned versions only":** the Claude connect step picks the newest Opus available to the key
    (`src/ai/claude_connect.cpp:229-245`). The audit has no requested-vs-served model check. Narrow the wording to
    "versions recorded" or wait for a pin option. [T9]
+   Status: fixed on main at 3196e3e5 (2026-12-04 UTC): an optional pinned Claude model in the provider settings is
+   used as is; connect fails with `connect.pinned_unavailable` when the key cannot use it and never falls back to
+   another model (`src/ai/claude_connect.cpp`); the audit writes `requested_model` when the served model id differs
+   (`include/midigenesis/ai/audit.h`, `kAuditRecordOptionalFields`). Manuscript Appendix A.
 4. **C20 "recorded (what was sent and received)" vs C09:** by default the provider audit stores hashes and the musical
    result; transcripts are off (`include/midigenesis/workspace/transcripts.h:40`, `src/workspace/transcripts.cpp:64`).
    C09's wording matches the code; C20 should say "hashes and musical results recorded; full prompts and replies only
@@ -59,6 +69,10 @@ the paper, should change, the item is also planned as a Round 6 feature (R6 them
    not per revision. The screen half of C19 is a library function only (`src/analysis/analysis.cpp:622-640`, tests are
    its only callers), the reference's provenance label is checked but not stored, only its source name (`:615-619`), and the report carries no threshold or detector id
    (`include/midigenesis/analysis/analysis.h:84-86`). [T2/T5]
+   Status: engine-version part fixed on main at c7f9ed1c (2026-12-04 UTC): workspace schema 9
+   (`src/workspace/schema/0009_revision_engine_version.sql`) stores `engine_version` per revision; revisions written
+   before the migration read back with an unknown engine version. The screen half (library-only screen, provenance
+   label not stored, no threshold or detector id) is unchanged. Manuscript Appendix A (item 8, in part).
 9. **C10:** `sanitizeRequest` redacts and caps system and turn text and tool descriptions, but not tool-result content
    (`src/ai/privacy.cpp:250-258`). The "withheld categories" statement holds for prompts and turns only; nothing checks
    that the local server binds to loopback. [T10]
@@ -70,6 +84,11 @@ the paper, should change, the item is also planned as a Round 6 feature (R6 them
     changes, within-chord duration differences and duplicate pitches (`src/export/package.cpp:223`, `:229`, `:244`,
     `:249-250`), and SMF v2 rewrites same-pitch overlaps without notice (`src/midi/smf.cpp:231-245`). The structure
     check runs only in the MCP export tool (`src/mcp/export_tools.cpp:116`). List these as known drops. [T8]
+    Status: partly fixed on main at c7f9ed1c (2026-12-04 UTC): MusicXML export writes tempo changes after the start
+    and key changes, and lists what it still cannot write (MusicXmlReport::unsupported) in `quality_report.json`
+    (`musicxmlUnsupported`, plus `musicxmlStructureIssues`) and as `musicxml_not_exported:` lines from CLI `export`
+    (`src/export/package.cpp`, `src/cli/main.cpp`). Still open: key changes from MODULATE and a report of the
+    same-pitch overlaps that SMF v2 rewrites. Manuscript Appendix A (item 10, in part).
 
 ## B. Statements whose scope should be stated
 
@@ -128,6 +147,9 @@ the paper, should change, the item is also planned as a Round 6 feature (R6 them
     (`src/ai/provider.cpp:184-187`), the provider's model list (`src/ai/claude_connect.cpp:175`) and a documented Claude
     capability table (`src/ai/model_parameters.cpp:94-123`); `src/ai` runs no capability probe. The paper now says no
     probe is shipped (manuscript Section 3.4; C11 round 7 issue 4). [T9]
+    Status: fixed on main at 3196e3e5 (2026-12-04 UTC): capability checks and their refusal messages are labelled as
+    declared by the adapter, never probed (`src/ai/provider.cpp`, `include/midigenesis/ai/audit.h`); no probe was
+    added. Manuscript Appendix A.
 20. **C07 section locks vs whole-score edits** (extends item 7): `change.commit` replaces the whole score, and the
     commit-time section lock compares only the Section record (`src/orchestration/state.cpp:363-369`), so a whole-score
     edit can change notes inside a locked section unless a region lock covers them. Engineering has accepted this as a
@@ -183,6 +205,14 @@ the paper, should change, the item is also planned as a Round 6 feature (R6 them
     (2026-12-03): `docs/mgl/grammar.md` documents all 53 lexer keywords with validated examples, checked by
     `scripts/check_mgl_grammar_doc.py` (CTest `docs.mgl_grammar_complete`), and `docs/mgl/README.md` points to it;
     `docs/mgl/model-reference.md` is generated by `src/mgl/examples.cpp` and still lacks BPM, CLEAR, LOCK and TENSION.
+
+## Paths after the repository cleanup (2026-12-04 UTC)
+
+Engineering documents moved to `docs/lab/engineering/` at c9a05d51 (autocreator.md, round folders, benchmarks,
+protocol, release, research, reports, metric studies) and the PDF cache to `docs/lab/pdf/`. The paper files
+(manuscript, deviations, argument map and nodes) cite none of the moved engineering documents; deviation 20's
+`docs/pdf/` is noted in a dated line under that entry. `docs/metrics/ranking.md`, `docs/guides/*`, `docs/mgl/*` and
+`docs/orchestration/*` did not move.
 
 ## Already known to you (no action from this note)
 - argument-map.md lines 27 and 32-33 lack the one-machine scope (review-round4-C20).

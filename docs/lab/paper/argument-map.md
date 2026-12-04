@@ -10,15 +10,20 @@ wording it replaces claimed timing, density and velocity parameters and cost and
 nodes and experiments do not test (velocity has no pinned parameter; boundaries are design only). Checked against the
 20 nodes' Claim (final): no comparative or quality claim beyond the nodes.
 
-On one machine and the pinned build, MidiGenesis's deterministic substrate turns recorded LLM-written plans into
-reproducible artefacts: all 183 plans that Claude and Qwen wrote in an earlier benchmark validated and compiled,
-realised byte-identically on rerun and identically to the output recorded on the earlier build, survived
-decompilation and recompilation except for 8 same-pitch overlapping notes, and, in all 176 plans scored for stated
-attributes, declared the stated key, the stated metre where there was one, and the hinted tempo (X8, descriptive, one
-recorded sample per cell, 30 development prompts). Around this, seven offline tests (X1-X7) show that the engines
+Revised 2026-12-04 (RP-165 pass 3) to match the split thesis of the manuscript: substrate claims apart from what the
+models wrote, with the acceptance denominator and repair turns.
+
+On one machine and the pinned build, MidiGenesis's deterministic substrate makes the realisation of recorded
+LLM-written plans reproducible: all 183 plans that an earlier build had accepted from Claude and Qwen (of 229 recorded
+cells, after up to two validator-guided repair turns; the product allows one) remained valid, realised
+byte-identically on rerun and identically to the output recorded on the earlier build (10 changed core files apart),
+and survived decompilation and recompilation except for 8 same-pitch overlapping notes. Separately, as a description
+of the model output rather than of the substrate, the 176 plans scored copied the stated key and the hinted tempo into
+their metadata, and the 10 whose prompt stated a metre copied it; the compiler does not check these against the brief
+(X8, descriptive, one recorded sample per cell, 30 development prompts). Around this, seven offline tests (X1-X7) show that the engines
 repeat for fixed inputs, that the command-line workspace refuses stale-token, locked-flag and invalid whole-score
 edits at the granularity it checks, and that explicit plan fields and parameters such as `density` are checkable
-targets, with the design limits stated in the manuscript (Section 5.9). Untested: velocity control through MGL, cost
+targets (integer `density` levels gave distinct outputs; fractional levels were truncated), with the design limits stated in the manuscript (Section 5.9). Untested: velocity control through MGL, cost
 and network boundaries (design only), persistent locks across actors, whether LLM-written plans beat direct note
 writing, whether roles or tools help, and how models compare. LLM outputs are recorded, not reproducible. Symbolic
 metrics serve as diagnostics of selected constructs (C13, open), so the thesis claims no better music, quality or
@@ -29,9 +34,9 @@ as shown.
 
 | Pillar | Claims | Role in the thesis |
 |---|---|---|
-| P1 Plan, then realise | C01, C02, C03, C17 | A typed plan with procedural engines gives checkable targets and long-form structure without training a model |
+| P1 Plan, then realise | C01, C02, C03, C17 | A typed plan with procedural engines states checkable targets without training a model; whether it yields long-form structure is untested (X8 counts the constructs models wrote, not their effect) |
 | P2 Musical control surfaces | C15, C16, C18 | Harmony, motifs, rhythm and expression are explicit, so they are settable and measurable; the album layer (C18) is merged but not evaluated, so album constraints are stated and checkable only |
-| P3 Grounded collaboration | C04, C05, C06 | Roles, executable tools and bounded revision act on observable facts, not unsupported judgements |
+| P3 Grounded collaboration | C04, C05, C06 | Roles, executable tools and bounded revision are designed to act on observable facts rather than unsupported judgements; no experiment tests roles, tools or revision (design only) |
 | P4 Safe, recorded state | C07, C08, C09, C20 | Transactions, open formats and versioning keep accepted work intact at the checked granularity; pinned artifacts, stable interfaces and recorded trails can make the deterministic offline path (seeded generation, MGL compilation, export, metrics) re-executable and inspectable (tested on one machine and one build); LLM results are recorded, not reproducible; repetition is not replication, robustness or correctness |
 | P5 Bounded operation and honest evaluation | C10, C11, C12, C13, C14, C19 | Privacy, provider, budget and rights boundaries, and metrics treated as diagnostics with trade-offs kept |
 
@@ -45,7 +50,7 @@ on both sides with inverse labels, and every non-inferential link uses "relates 
   can use; C06 states it too.
 - **P1 + P4 → re-execution:** the deterministic offline path (seeded generation, MGL compilation, export, metrics; X1)
   plus pinned artifacts (C20, on which C03 depends) gave byte-identical output for a fixed plan and seed on one machine
-  and one build (X8: also 183 recorded LLM-written plans, identical to an earlier build's hashes). C20 claims re-execution and inspection of that path only; LLM results are recorded, not
+  and one build (X8: also the 183 LLM-written plans an earlier build had accepted, identical to that build's hashes). C20 claims re-execution and inspection of that path only; LLM results are recorded, not
   reproducible; no cross-machine test exists; repetition is not replication, robustness or correctness.
 - **P3 needs P4:** revision is bounded because state is versioned and edits are contracted (C06 depends on C09; C04
   and C05 depend on C07; C07 supports C06; each stated on both sides).
