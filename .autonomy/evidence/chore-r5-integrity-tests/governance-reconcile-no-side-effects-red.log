@@ -1,0 +1,14 @@
+ran scripts/final_reconcile.py verify: exit 1, 1 side effect(s)
+ran scripts/final_reconcile.py check: exit 1, 0 side effect(s)
+ran scripts/release_readiness.py verify: exit 1, 1 side effect(s)
+ran scripts/release_readiness.py check: exit 0, 0 side effect(s)
+ran scripts/round5_handoff_check.py: exit 1, 1 side effect(s)
+ran scripts/round5_handoff_check.py --self-test: exit 1, 1 side effect(s)
+ran scripts/round5_migration_check.py check: exit 0, 0 side effect(s)
+ERROR lint: src/mgl/lint.cpp:9: file/OS/network header: #include <fstream>  // PLANTED DEFECT
+ERROR lint: src/mgl/lint.cpp:9: file stream: #include <fstream>  // PLANTED DEFECT
+ERROR scripts/final_reconcile.py verify: git side effect in final_reconcile.py: git tag would create or delete a tag: git tag rp173-planted-defect
+ERROR scripts/release_readiness.py verify: write side effect in release_readiness.py: C:\GIT\MidiGenesis\.claude\worktrees\slot-4\.autonomy\ledger.json (w)
+ERROR scripts/round5_handoff_check.py: network side effect in round5_handoff_check.py: socket connect
+ERROR scripts/round5_handoff_check.py --self-test: network side effect in round5_handoff_check.py: socket connect
+reconcile no side effects: FAIL (6 error(s))

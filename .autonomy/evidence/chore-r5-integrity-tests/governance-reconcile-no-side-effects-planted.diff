@@ -1,0 +1,48 @@
+diff --git a/scripts/final_reconcile.py b/scripts/final_reconcile.py
+index bdb1f854..18e7fb2f 100644
+--- a/scripts/final_reconcile.py
++++ b/scripts/final_reconcile.py
+@@ -848,6 +848,7 @@ def head(root: Path) -> str:
+ 
+ 
+ def cmd_verify(root: Path, a) -> int:
++    git(root, "tag", "rp173-planted-defect")  # PLANTED DEFECT (RP-173 red phase)
+     r = Reconciler(root, head(root)).run()
+     print_report(r)
+     print(f"final reconciliation: {r['result']}")
+diff --git a/scripts/release_readiness.py b/scripts/release_readiness.py
+index e72d5a59..713354bc 100644
+--- a/scripts/release_readiness.py
++++ b/scripts/release_readiness.py
+@@ -458,6 +458,7 @@ def print_report(r: dict) -> None:
+ 
+ 
+ def cmd_verify(root: Path, _a) -> int:
++    (root / ".autonomy" / "ledger.json").write_bytes((root / ".autonomy" / "ledger.json").read_bytes())  # PLANTED DEFECT
+     r = Gate(root).run()
+     print_report(r)
+     return 1 if r["errors"] else 0
+diff --git a/scripts/round5_handoff_check.py b/scripts/round5_handoff_check.py
+index 0fc3df23..76d0c19e 100644
+--- a/scripts/round5_handoff_check.py
++++ b/scripts/round5_handoff_check.py
+@@ -185,6 +185,7 @@ def main(argv=None) -> int:
+     ap.add_argument("--ledger", type=Path, default=None)
+     ap.add_argument("--self-test", action="store_true")
+     a = ap.parse_args(argv)
++    import socket; socket.create_connection(("example.invalid", 443), timeout=1)  # PLANTED DEFECT
+     if a.self_test:
+         return self_test()
+     try:
+diff --git a/src/mgl/lint.cpp b/src/mgl/lint.cpp
+index 55c4611c..2127f0df 100644
+--- a/src/mgl/lint.cpp
++++ b/src/mgl/lint.cpp
+@@ -6,6 +6,7 @@
+ #include <map>
+ #include <set>
+ #include <sstream>
++#include <fstream>  // PLANTED DEFECT
+ #include <tuple>
+ 
+ #include "midigenesis/core/random.h"
