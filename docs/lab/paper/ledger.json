@@ -3367,6 +3367,17 @@
    "evidence": [],
    "blockers": [],
    "spec": "specs/rp-174-source-register-validator"
+  },
+  {
+   "id": "RP-175",
+   "title": "Round 6 power and sample-size recheck after review-4 and RP-171: recompute power, margins and minimum detectable effects for every registered primary (one-sided), flag underpowered or trivial primaries, and check Holm m, fallbacks and support rules against the methods",
+   "kind": "analysis",
+   "priority": "P1",
+   "acceptance": "docs/lab/round6/power-recheck.md with a per-entry table (n, test, alpha, assumed effect source, power or MDE, verdict) computed by a committed script with fixed seeds; every flagged entry has a concrete generator-level fix proposal; no rendered file edited",
+   "status": "in_progress",
+   "evidence": [],
+   "blockers": [],
+   "spec": "specs/rp-175-r6-power-recheck"
   }
  ],
  "baseline_note": "Pinned 2026-12-03 at origin/main 6e97dd06 (previous value aa2f8a9c did not match docs/research.md, which names 00e82f9b; changes since 00e82f9b are listed in baseline.md).",
