@@ -1,0 +1,121 @@
+{
+ "reviewer": "independent-review-round7-C13",
+ "date": "2026-12-04",
+ "scope": "Independent re-review of one red-team merge: MusicRL (Cideron et al., ICML 2024, arXiv 2402.04229), merged into C13-R3 contrary by RP-150 T014 (merged_from redteam-RP-150-T014), and its answer RT3-14 (type c) plus the C13.md qualifier. No other C13 entry is re-reviewed. Follows review-round6-C13.json.",
+ "method": "Cached PDF C:/GIT/MidiGenesis/docs/lab/pdf/2402.04229.pdf re-hashed (sha256 cf418918748f13b8d242046d2b1ceade7a7b44cc8c698e270e585d32ad254703, equal to the record); copied into an empty scratch folder and converted with pdftotext -layout; Abstract, Fig. 1, Sec. 3.2, 3.3, 4.1-4.4, 5.1, 5.2, Table 1 and App. B (Figs. 7-8 captions) read. Identity: arXiv API (one version, v1 2024-02-06, 14 authors, no journal_ref), DataCite 10.48550/arXiv.2402.04229 (title, 14 creators, Cideron first, 2024), OpenAlex W4391632167 with the bearer header (title, 2024, 14 authorships, locations International Conference on Machine Learning and arXiv). C13-R3 revised_text, argument_note, RT3-14 and docs/lab/paper/argument-nodes/C13.md read.",
+ "links": [],
+ "contrary_reviews": [
+  {
+   "reason": "C13-R3",
+   "work_key": "arxiv:2402.04229",
+   "reviewer": "independent-review-round7-C13",
+   "identity": "ok (arXiv API v1, DataCite and OpenAlex W4391632167 agree on title, 14 authors, Cideron first, 2024; ICML venue from OpenAlex location only, PMLR volume not independently checked; only arXiv v1 exists and was read)",
+   "locator_checked": "yes (Sec. 3.2 KL-regularised REINFORCE; Sec. 4.2 'under 2000' steps before over-optimising the user-preference reward, around 10,000 for the others; Sec. 4.4 checkpoints chosen by inspecting metrics and listening: 10,000 / 2000 / 1000 steps; Sec. 5.1 Fig. 8 and Fig. 7 statements; Sec. 5.2 and Fig. 1 win rates; Table 1 MOS)",
+   "accurate": "partly",
+   "verdict": "contrary (mixed)",
+   "directness": "direct",
+   "music_domain": "audio text-to-music generation (MusicLM tokens)",
+   "notes": "Correct: KL-regularised REINFORCE (Sec. 3.2); rewards MuLan cosine, quality MOS predictor, user-preference reward model from 300,000 pairs; win rates 83% (65.0 win / 22.1 tie / 12.9 loss), 74% and 87% against MusicLM; 303 ratings per comparison (101 prompts x 3 raters); 'statistically significant according to a post-hoc analysis using the Wilcoxon signed-rank test'; Table 1 MOS 3.07 (MusicLM), 3.54, 3.54, 3.82; Sec. 5.1 'after 10,000 finetuning steps on the quality reward, the reward model trained on user preference begins assigning lower scores'; 'over-optimizing the user preference reward model can drastically reduce the MuLan score' (Fig. 7). Errors or omissions: (1) 'the authors stopped the user-preference stage at 1000-2000 steps' is wrong for MusicRL-U, which was trained 5000 steps with the 2000-step checkpoint selected; MusicRL-RU was trained 1000 steps; (2) raters are 'selected' for more than 6 years of listening experience and English fluency, not described as experts; (3) win rate is wins/(wins+losses), ties excluded, which the finding should say since it reads higher than the raw 65% win share; (4) the over-optimisation arm is proxy judged by proxy, and the judging user-preference reward model is only 60% accurate on held-out pairs (Sec. 3.3); no listening test was run on over-optimised checkpoints; (5) the Fig. 8 caption says training on the other rewards slightly improves the user-preference score, while the Sec. 5.1 text says it falls after 10,000 quality-reward steps; the figure is not readable in text extraction, so the decline rests on the authors' sentence; (6) cache_file 'docs/pdf/2402.04229.pdf' does not exist; the cached copy is docs/lab/pdf/2402.04229.pdf. Bearing: the listener gains are real and listener-judged, but their checkpoints were chosen by listening, a human guard beyond the KL anchor; that strengthens, not weakens, the R3 narrowing (gains under moderate, checked pressure). Directness: direct for R3 (optimisation against learned music proxies), audio not symbolic, as the entry already says."
+  }
+ ],
+ "missed_contrary": [],
+ "reasons": [
+  {
+   "id": "C13-R3",
+   "comment": "Counts unchanged (5 counted links, 2 direct). MusicRL fits both halves of the narrowed revised_text: the listener gains fit 'under moderate, KL-anchored pressure several music studies report listener-judged gains', and the over-optimisation fits 'raise the proxy while lowering what it does not measure (learned reward models ...)'. It does not show diversity collapse, so it adds nothing to the music-RL parenthesis; no change to revised_text is needed."
+  }
+ ],
+ "argument_notes": [
+  {
+   "reason": "C13-R3",
+   "comment": "The MusicRL clauses ('MusicRL, audio, 74-87% listener win rates'; 'MusicRL, where extended training over-optimised one learned reward as judged by another') are accurate. Optional sharpening: '74-87% listener win rates, ties excluded, at checkpoints chosen by listening'."
+  }
+ ],
+ "redteam_answer_check": [
+  {
+   "id": "RT3-14 (T014, second entry with this id)",
+   "answer_type": "c",
+   "honest": "yes, with two caveats",
+   "comment": "The narrowed R3 wording does already cover the case; the verdict is unchanged. Caveats: (1) 'the narrowed R3 already says exactly this' slightly overstates; MusicRL fits the learned-reward clause and the moderate-pressure clause, not the diversity-collapse parenthesis, and its over-optimisation evidence is model-judged; (2) the id RT3-14 is used twice in redteam_response (the round-4 premise correction and this T014 merge); the T014 answer should be renumbered RT3-15 so the record is unambiguous."
+  }
+ ],
+ "node_review": {
+  "file": "docs/lab/paper/argument-nodes/C13.md",
+  "comment": "Qualifier 'MusicRL, which over-optimised when trained longer' overstates: the decline was measured only by a second learned reward (60% accurate), the paper's Fig. 8 caption is in tension with the text, and no listener judged the over-optimised checkpoints. Replacement: 'MusicRL, where longer training lowered a second learned reward'."
+ },
+ "issues": [
+  {
+   "n": 1,
+   "field": "reasons[2].contrary[9].finding (MusicRL, arxiv:2402.04229)",
+   "severity": "fix",
+   "problem": "'the authors stopped the user-preference stage at 1000-2000 steps' is inaccurate (MusicRL-U trained 5000 steps, checkpoint at 2000 selected; MusicRL-RU trained 1000); 'expert raters' not the paper's term; win-rate definition omitted.",
+   "wording": "KL-regularised RL of MusicLM against learned rewards (text adherence via MuLan, a quality predictor, a reward model trained on 300,000 user preferences) produced models that selected raters (over 6 years of listening experience) preferred to the base model (win rates, ties excluded: MusicRL-R 83%, MusicRL-U 74%, MusicRL-RU 87%; 303 ratings per comparison; significant by a post-hoc Wilcoxon signed-rank test; MOS 3.07 to 3.54-3.82). The same paper reports over-optimisation as training is extended, judged by other learned rewards: past 10,000 steps on the quality reward the user-preference reward model's scores fell, and over-optimising the user-preference reward drastically reduced the MuLan score; the authors note over-optimisation of the user-preference reward within about 2000 steps and selected checkpoints at 2000 (MusicRL-U, trained 5000) and 1000 (MusicRL-RU) steps by metrics and listening."
+  },
+  {
+   "n": 2,
+   "field": "reasons[2].contrary[9].limitations",
+   "severity": "fix",
+   "problem": "omits the 60% accuracy of the judging reward model and the Fig. 8 caption/text tension.",
+   "wording": "Audio, not symbolic; the over-optimisation evidence is one learned reward judged by another (the user-preference reward model is 60% accurate on held-out pairs), with no listening test of over-optimised checkpoints, and the Fig. 8 caption (other rewards slightly improve the user-preference score) is in tension with the Sec. 5.1 text; checkpoints were chosen by listening; arXiv v1 read."
+  },
+  {
+   "n": 3,
+   "field": "reasons[2].contrary[9].cache_file",
+   "severity": "fix",
+   "problem": "path does not exist",
+   "wording": "docs/lab/pdf/2402.04229.pdf"
+  },
+  {
+   "n": 4,
+   "field": "docs/lab/paper/argument-nodes/C13.md Qualifiers",
+   "severity": "fix",
+   "problem": "'which over-optimised when trained longer' states a model-judged decline as a fact about the music",
+   "wording": "MusicRL, where longer training lowered a second learned reward"
+  },
+  {
+   "n": 5,
+   "field": "redteam_response RT3-14 (T014 entry)",
+   "severity": "minor (bookkeeping)",
+   "problem": "duplicate id RT3-14; 'exactly' overstates",
+   "wording": "renumber to RT3-15; response: '... the narrowed R3 already covers it (learned-reward and moderate-pressure clauses; no diversity collapse shown), so revised_text and the verdict are unchanged.'"
+  },
+  {
+   "n": 6,
+   "field": "other C13 contrary/link entries",
+   "severity": "minor (bookkeeping)",
+   "problem": "15 other red-team merges still carry review_status 'awaiting re-review' although review-round4/5-C13 reviewed them and the wording_log records the round-5 fixes as applied",
+   "wording": "set them to 'reviewed' with a pointer to review-round5-C13 when closing"
+  }
+ ],
+ "closure": {
+  "verdict": "MusicRL stays a contrary (mixed), direct audio entry; C13-R3 revised_text needs no change. RP-088 and RP-130 can close once fixes 1-4 are applied (text only, no verdict or count change) and the bookkeeping in 5-6 is done; no further re-review is needed for those text fixes if the proposed wording is adopted verbatim.",
+  "new_red_team_needed": "no"
+ },
+ "totals": {
+  "links_reviewed": 0,
+  "supports": 0,
+  "partial": 0,
+  "contrary_entries_reviewed": 1,
+  "closest_work_reviewed": 0,
+  "directness_changed": [],
+  "missed_works": 0,
+  "false_statements_found": 1,
+  "locator_fixes": 1
+ },
+ "full_text": {
+  "source_url": "https://arxiv.org/pdf/2402.04229",
+  "cache_file": "docs/lab/pdf/2402.04229.pdf",
+  "sha256": "cf418918748f13b8d242046d2b1ceade7a7b44cc8c698e270e585d32ad254703",
+  "bytes": 1043841,
+  "format": "PDF, arXiv v1",
+  "read": "yes: Abstract, Sec. 3.2-3.3, 4, 5.1-5.2, Table 1, App. B captions"
+ },
+ "claims_note": "No claim-level change: C13 claim wording and counts unchanged.",
+ "applied": {
+  "date": "2026-12-04",
+  "by": "independent-review-round7-C13 at the coordinator's request",
+  "fixes": "1-4 applied verbatim (finding, limitations, cache_file in C13.json; qualifier in argument-nodes/C13.md, node 273 words); issue 5: T014 answer renumbered RT3-15 and \"exactly this\" replaced; optional argument_note sharpening applied; issue 6: 15 red-team merges set to reviewed (14 via review-round5-C13, Retkowski 2412.07948 via review-round4-C13 with round 5 covering later changes), each checked against wording_log and a field diff from commit 95ea8fc7 (only music_domain and verified changed since); MusicRL entry review_status reviewed.",
+  "unconfirmed": [],
+  "residual": "Six historical redteam_response/note texts still say a merge is awaiting re-review (lines of RT1/RT2/RT4 responses and the C13-R4 note); they record the state at merge time and were left as written."
+ }
+}

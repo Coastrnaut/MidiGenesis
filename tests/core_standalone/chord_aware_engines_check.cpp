@@ -473,6 +473,89 @@ int checkSentenceDesign() {
     CHECK(failures == 0);
     return 0;
 }
+
+// ---- Paper/code mismatch item 15 (MG-621 / MG-041 follow-up) ----
+// A fractional contour `density` keeps its historical rounding down (fixture hashes unchanged) but is no longer silent:
+// validation warns mgl.sem.param_truncated, and the parameter description states the rounding.
+int checkTruncatedDensity() {
+    const std::string body = "ENGINE contour_arch; ROLE LEAD; REGISTER C4..C6; ";
+    auto track = validateText(plan(body + "PARAM density = 2.5"));
+    CHECK(hasCode(track, "mgl.sem.param_truncated", mgl::Severity::Warning));
+    CHECK(!mgl::hasErrors(track));
+    bool told = false;
+    for (const auto& d : track)
+        if (d.code == "mgl.sem.param_truncated")
+            told = d.message.find("density") != std::string::npos && d.message.find("as 2") != std::string::npos && d.hint.find("2 or 3") != std::string::npos &&
+                   d.path == "/tracks/0/params/density";
+    CHECK(told);
+    auto inBlock = validateText(plan(body + "IN B { PARAM density = 1.5 }"));
+    CHECK(hasCode(inBlock, "mgl.sem.param_truncated", mgl::Severity::Warning) && !mgl::hasErrors(inBlock));
+    auto whole = validateText(plan(body + "PARAM density = 3"));
+    CHECK(!hasCode(whole, "mgl.sem.param_truncated", mgl::Severity::Warning) && !mgl::hasErrors(whole));
+    auto high = validateText(plan(body + "PARAM density = 4.5"));
+    CHECK(hasCode(high, "mgl.sem.param_range", mgl::Severity::Error) && !hasCode(high, "mgl.sem.param_truncated", mgl::Severity::Warning));
+    auto low = validateText(plan(body + "PARAM density = 0.5"));
+    CHECK(hasCode(low, "mgl.sem.param_range", mgl::Severity::Error));
+    // The rounding itself is unchanged: 2.5 compiles to exactly the notes of 2.
+    auto frac = compileText(plan(body + "PARAM density = 2.5"));
+    auto two = compileText(plan(body + "PARAM density = 2"));
+    CHECK(frac.ok() && two.ok());
+    const Track* a = lead(*frac.composition);
+    const Track* b = lead(*two.composition);
+    CHECK(a && b && !a->notes.empty() && a->notes.size() == b->notes.size());
+    for (std::size_t i = 0; i < a->notes.size(); ++i)
+        CHECK(a->notes[i].start == b->notes[i].start && a->notes[i].pitch == b->notes[i].pitch && a->notes[i].duration == b->notes[i].duration &&
+              a->notes[i].velocity == b->notes[i].velocity);
+    auto info = GeneratorRegistry::builtin().info("contour_arch");
+    CHECK(info.ok());
+    bool described = false;
+    for (const auto& p : info.value().params)
+        if (p.name == "density") described = p.truncated && !p.integer && p.description.find("rounded down") != std::string::npos;
+    CHECK(described);
+    return 0;
+}
+
+// The drum `energy` description states exactly which energy ranges change the pattern: every value from 0 to 0.5 plays
+// the same base pattern, and the output changes only at the thresholds the description names.
+int checkDrumEnergy() {
+    gen::Context ctx = gen::catalogFixtureContext();
+    struct Case { const char* style; std::vector<const char*> phrases; int levels; };
+    const Case cases[] = {
+        {"four_on_floor", {"0 to 0.5", "above 0.5", "above 0.6", "above 0.8"}, 4},
+        {"breakbeat", {"0 to 0.5", "above 0.5", "above 0.6"}, 3},
+        {"half_time", {"0 to 0.5", "above 0.5"}, 2},
+        {"rock", {"0 to 0.5", "above 0.5", "above 0.6"}, 3},
+        {"broken_beat", {"0 to 0.5", "above 0.5", "only"}, 2},
+        {"ambient_pulse", {"0 to 0.5", "above 0.5", "only"}, 2},
+    };
+    for (const auto& c : cases) {
+        const std::string id = std::string("drums_") + c.style;
+        auto info = GeneratorRegistry::builtin().info(id);
+        CHECK(info.ok());
+        std::string desc;
+        for (const auto& p : info.value().params) if (p.name == "energy") desc = p.description;
+        for (const char* phrase : c.phrases) {
+            if (desc.find(phrase) == std::string::npos) std::fprintf(stderr, "%s energy description lacks '%s': %s\n", id.c_str(), phrase, desc.c_str());
+            CHECK(desc.find(phrase) != std::string::npos);
+        }
+        std::set<std::string> distinct;
+        std::string base;
+        for (int k = 0; k <= 20; ++k) {
+            const double e = k * 0.05;
+            bool ok = false;
+            StrategyInput in = input(ctx, 4, 35, 81, {{"energy", e}});
+            in.role = TrackRole::Drums;
+            const std::string fp = gen::catalogFingerprint(runOk(id, in, 7, ok));
+            CHECK(ok);
+            if (k == 0) base = fp;
+            if (e <= 0.5 + 1e-9) CHECK(fp == base);
+            distinct.insert(fp);
+        }
+        std::printf("drum energy %s: %zu distinct patterns over 0..1\n", c.style, distinct.size());
+        CHECK(static_cast<int>(distinct.size()) == c.levels);
+    }
+    return 0;
+}
 }  // namespace
 
 MG_TEST_MAIN(chord_aware_engines_check) {
@@ -480,7 +563,8 @@ MG_TEST_MAIN(chord_aware_engines_check) {
     struct Step { const char* name; int (*fn)(); };
     const Step steps[] = {{"snap", checkSnap}, {"cadence_fold", checkCadenceFold}, {"density_mode", checkDensityMode},
                           {"fractional", checkFractional}, {"span", checkSpan},
-                          {"sentence_design", checkSentenceDesign}};
+                          {"sentence_design", checkSentenceDesign}, {"truncated_density", checkTruncatedDensity},
+                          {"drum_energy", checkDrumEnergy}};
     for (const auto& s : steps) {
         int r = s.fn();
         std::printf("step %s: %s\n", s.name, r == 0 ? "ok" : "FAILED");

@@ -138,6 +138,17 @@ ctest --preset windows-msvc-core-debug
 This builds `mg_core`, the CLI and the core tests with `MIDIGENESIS_BUILD_QT=OFF`. It proves that the
 composition core never links Qt (MG-009).
 
+Day-to-day work does not need this build (build change B6): two fast guards keep the contract checked in the main
+tree. At configure time, `cmake/MidiGenesisQtFreeGuard.cmake` walks the whole link closure of `mg_core` (direct,
+interface, imported and generator-expression links) and stops with an error naming the chain if any Qt target or
+network library (Winsock, WinHTTP, WinINet, Qt Network, libcurl, OpenSSL and similar) is reachable; `build.qt_free_core_guard`
+configures a scratch project with fake link graphs to prove that it fires. The test `governance.qt_free_core`
+(`python -I scripts/qt_free_core_check.py`) refuses any Qt or network `#include` in the `mg_core` sources (every module
+in `MG_CORE_MODULES` of `src/CMakeLists.txt`) and in `include/midigenesis/` except `qt/`, `gui/` and `workspace_qt/`;
+`governance.qt_free_core_selftest` plants such includes in a temporary copy and expects each to be refused. The full
+Qt-free core build and its tests still run in every regression gate (Release core build) and in CI (also the Debug core
+build).
+
 ## 5. Install and package
 
 Install puts the CLI, the studio, the workspace CLI `midigenesis_ws`, the MCP server `midigenesis_mcp`, the Qt

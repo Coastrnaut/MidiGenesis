@@ -138,7 +138,7 @@
      "cache_file": "arxiv-2605.06627.pdf",
      "merged_from": "redteam-RP-145",
      "revision": 3,
-     "review_status": "awaiting re-review",
+     "review_status": "reviewed (review-round7-C08: round4 fixes (208 MuseScore score files vs 94 human performance files; writer vs parser fault not separated) applied, confirmed in round 5; quote, 65/4, 25/32, 208/94, ATEPP 30, GiantMIDI 9, PERiScoPe 92, Aria-MIDI 5,501 re-read in Sec 3.3.1 and 3.3.6)",
      "verified_by": "RP-145 reconcile 2026-12-03: identity Crossref/OpenAlex (bearer) and DataCite; sha256 of docs/pdf copy recomputed; locator re-read with pdftotext -layout",
      "round4_fix": "review-round4-C08.json: 208 score files are MuseScore exports, the 94 performance files are not; writer vs parser fault not separated."
     },
@@ -164,7 +164,7 @@
      "cache_file": "arxiv-2608.21678.pdf",
      "merged_from": "redteam-RP-145",
      "revision": 3,
-     "review_status": "awaiting re-review",
+     "review_status": "reviewed (review-round7-C08: round4 reframing (statement, not a measured rate; MusicXML, not MIDI) applied, confirmed in round 5; 212,406/222,820 (95.33%), 20.1 per song, Sec 1 MIDI-omits sentence and quote re-read)",
      "verified_by": "RP-145 reconcile 2026-12-03: identity Crossref/OpenAlex (bearer) and DataCite; sha256 of docs/pdf copy recomputed; locator re-read with pdftotext -layout",
      "round4_fix": "review-round4-C08.json: statement, not a measured rate; MusicXML, not MIDI."
     },
@@ -190,7 +190,7 @@
      "cache_file": "arxiv-2409.10831.pdf",
      "merged_from": "redteam-RP-145",
      "revision": 3,
-     "review_status": "awaiting re-review",
+     "review_status": "reviewed (review-round7-C08: round4 fix (displaced into annotations, not deleted) applied, confirmed in round 5; Sec III.A quote re-read)",
      "verified_by": "RP-145 reconcile 2026-12-03: identity Crossref/OpenAlex (bearer) and DataCite; sha256 of docs/pdf copy recomputed; locator re-read with pdftotext -layout",
      "round4_fix": "review-round4-C08.json: design-level statement, no rate; displaced, not deleted."
     },
@@ -216,7 +216,7 @@
      "cache_file": "arxiv-2608.04511.pdf",
      "merged_from": "redteam-RP-145",
      "revision": 3,
-     "review_status": "awaiting re-review",
+     "review_status": "reviewed (review-round7-C08: round 4 found it accurate with no fix; re-read: 24 pipelines, 230 recordings, 23 works, 30 performers, 106 listening participants, M21 band 96.07-96.90 (text: 96.1-96.9), Tkun+M2ST 86.61, quote verbatim across a line-break hyphen (\"differ- ences\"))",
      "verified_by": "RP-145 reconcile 2026-12-03: identity Crossref/OpenAlex (bearer) and DataCite; sha256 of docs/pdf copy recomputed; locator re-read with pdftotext -layout"
     },
     {
@@ -241,7 +241,7 @@
      "cache_file": "arxiv-2410.00210.pdf",
      "merged_from": "redteam-RP-145",
      "revision": 3,
-     "review_status": "awaiting re-review",
+     "review_status": "reviewed (review-round7-C08: round4 limitations fix (Table 3 use, not Table 5) applied, confirmed in round 5; Table 3 numbers 23.35/20.64, 29.87/26.74, 9.69/15.34 re-read)",
      "verified_by": "RP-145 reconcile 2026-12-03: identity Crossref/OpenAlex (bearer) and DataCite; sha256 of docs/pdf copy recomputed; locator re-read with pdftotext -layout",
      "round4_fix": "review-round4-C08.json: limitations no longer copied from the Table 5 use."
     }
@@ -452,12 +452,12 @@
      "cache_file": "arxiv-2410.00210.pdf",
      "merged_from": "redteam-RP-145",
      "revision": 3,
-     "review_status": "awaiting re-review",
+     "review_status": "reviewed (review-round7-C08: round4 Table 5 correction (Ours row; 0.00 MusicXML row is the reference) and source_url applied; round 5 confirmed (link countable; this round does not override that link review); numbers re-read)",
      "verified_by": "RP-145 reconcile 2026-12-03: identity Crossref/OpenAlex (bearer) and DataCite; sha256 of docs/pdf copy recomputed; locator re-read with pdftotext -layout",
      "entailment": "Supports only the narrowed duration clause: on a score-to-MIDI-to-score path most notes survived (about 3-5% missing or extra) while 13.63% of notated durations were wrong, so durations must be checked separately from onsets and pitches. It does not test that tick fields fix onset order, because ScoreSimilarity missing/extra mixes pitch and onset errors.",
      "counterevidence": "Same row: 13.63% duration and 3.41% staff errors; stems not representable in MIDI. The narrowed reason disclaims notated-duration preservation.",
      "source_url": "https://arxiv.org/pdf/2410.00210",
-     "source_url_note": "arXiv API (2026-12-03) lists v1 as the only version; the cached docs/pdf/arxiv-2410.00210.pdf is stamped arXiv:2410.00210v1 (sha256 e7c1cfa0... recomputed), so the unversioned PDF URL serves the cached version.",
+     "source_url_note": "arXiv API (2026-12-03) lists v1 as the only version; the cached docs/lab/pdf/arxiv-2410.00210.pdf is stamped arXiv:2410.00210v1 (sha256 e7c1cfa0... recomputed), so the unversioned PDF URL serves the cached version.",
      "round4_fix": "review-round4-C08.json: 0.00 MusicXML row is the reference, not the authors' tokenization (Ours 2.64/0.40/3.72/0.01/1.54); source_url added; supports the duration clause only."
     }
    ],
@@ -500,7 +500,7 @@
      "cache_file": "arxiv-2410.00210.pdf",
      "merged_from": "redteam-RP-145",
      "revision": 3,
-     "review_status": "awaiting re-review",
+     "review_status": "reviewed (review-round7-C08: round4 fix (Table 5 misreading corrected; bearing targets the original reading) applied, confirmed in round 5; numbers re-read)",
      "verified_by": "RP-145 reconcile 2026-12-03: identity Crossref/OpenAlex (bearer) and DataCite; sha256 of docs/pdf copy recomputed; locator re-read with pdftotext -layout",
      "source_url": "https://arxiv.org/pdf/2410.00210",
      "round4_fix": "review-round4-C08.json: Table 5 misreading corrected; bearing targets the original reading."
@@ -527,7 +527,7 @@
      "cache_file": "arxiv-2605.06627.pdf",
      "merged_from": "redteam-RP-145",
      "revision": 3,
-     "review_status": "awaiting re-review",
+     "review_status": "reviewed (review-round7-C08: round4 fix (208 score vs 94 performance files) applied, confirmed in round 5 (R1 copy review covers both copies); Sec 3.3.1/3.3.6 re-read)",
      "verified_by": "RP-145 reconcile 2026-12-03: identity Crossref/OpenAlex (bearer) and DataCite; sha256 of docs/pdf copy recomputed; locator re-read with pdftotext -layout",
      "round4_fix": "review-round4-C08.json: 208 score files are MuseScore exports, 94 performance files are not."
     }
@@ -687,12 +687,12 @@
      "cache_file": "arxiv-2410.00210.pdf",
      "merged_from": "redteam-RP-145",
      "revision": 3,
-     "review_status": "awaiting re-review",
+     "review_status": "reviewed (review-round7-C08: round4 correction (Ours 2.64/0.40/3.72/0.01/1.54 vs MIDI 3.04/4.64/13.63/3.41) applied; round 5 confirmed countable and its Octuple wording fix (17.51 duration, 16.34 staff) is applied (wording_log RP-068); this round does not override that link review)",
      "verified_by": "RP-145 reconcile 2026-12-03: identity Crossref/OpenAlex (bearer) and DataCite; sha256 of docs/pdf copy recomputed; locator re-read with pdftotext -layout",
      "entailment": "Measured, in weaker form: on the same scores a MusicXML-derived encoding had fewer duration (3.72% vs 13.63%) and staff (0.01% vs 3.41%) errors than MuseScore-made MIDI and carried stems MIDI cannot hold (1.54% stem error), which supports the \"structure MIDI lacks\" clause; it had fewer errors, not none.",
      "counterevidence": "Same table: the MusicXML-derived tokenization still had 2.64% missing notes and 1.54% stem errors; Octuple (MIDI-like) tokens lost far more than the MusicXML-derived tokenization (17.51% duration, 16.34% staff); nothing here tests reader-to-reader agreement on MusicXML.",
      "source_url": "https://arxiv.org/pdf/2410.00210",
-     "source_url_note": "arXiv API (2026-12-03) lists v1 as the only version; the cached docs/pdf/arxiv-2410.00210.pdf is stamped arXiv:2410.00210v1 (sha256 e7c1cfa0... recomputed), so the unversioned PDF URL serves the cached version.",
+     "source_url_note": "arXiv API (2026-12-03) lists v1 as the only version; the cached docs/lab/pdf/arxiv-2410.00210.pdf is stamped arXiv:2410.00210v1 (sha256 e7c1cfa0... recomputed), so the unversioned PDF URL serves the cached version.",
      "round4_fix": "review-round4-C08.json: 0.00 MusicXML row is the reference; corrected to Ours 2.64/0.40/3.72/0.01/1.54 vs MIDI 3.04/4.64/13.63/3.41; source_url added; fewer errors, not none."
     }
    ],
@@ -754,7 +754,7 @@
      "cache_file": "paradacabaleiro2020-conversion-failure.pdf",
      "merged_from": "redteam-RP-145",
      "revision": 3,
-     "review_status": "awaiting re-review",
+     "review_status": "reviewed (review-round7-C08: round4 fix (\"lost by standard converters\", **kern format-limit caveat) applied, confirmed in round 5; p. 106-107 items 1-5 and quote re-read)",
      "verified_by": "RP-145 reconcile 2026-12-03: identity Crossref/OpenAlex (bearer) and DataCite; sha256 of docs/pdf copy recomputed; locator re-read with pdftotext -layout",
      "round4_fix": "review-round4-C08.json: \"silently lost\" overstated for format-limited items; now \"lost by standard converters\"."
     },
@@ -780,7 +780,7 @@
      "cache_file": "arxiv-2409.10831.pdf",
      "merged_from": "redteam-RP-145",
      "revision": 3,
-     "review_status": "awaiting re-review",
+     "review_status": "reviewed (review-round7-C08: round 4 found the mixed bearing right, no fix; Sec III.A re-read)",
      "verified_by": "RP-145 reconcile 2026-12-03: identity Crossref/OpenAlex (bearer) and DataCite; sha256 of docs/pdf copy recomputed; locator re-read with pdftotext -layout"
     },
     {
@@ -805,7 +805,7 @@
      "cache_file": "arxiv-2608.21678.pdf",
      "merged_from": "redteam-RP-145",
      "revision": 3,
-     "review_status": "awaiting re-review",
+     "review_status": "reviewed (review-round7-C08: round 4 found it accurate and correctly placed, no fix; numbers and quote re-read)",
      "verified_by": "RP-145 reconcile 2026-12-03: identity Crossref/OpenAlex (bearer) and DataCite; sha256 of docs/pdf copy recomputed; locator re-read with pdftotext -layout"
     },
     {
@@ -831,8 +831,41 @@
      "cache_path": "out/paper-cache/zenodo-23117392/ms/paper/softwarex/revisions/2026-10_minor_r1/manuscript/seraedit_softwarex.md (inside manuscript snapshot zip sha256 1b5b1205...f391)",
      "merged_from": "redteam-RP-145",
      "revision": 3,
-     "review_status": "awaiting re-review",
+     "review_status": "reviewed (review-round7-C08: round 4 found it accurate (no text fix); re-read the R1 manuscript: Abstract l. 23 quote verbatim, Sec 3.2 ll. 289-305 (9 families x 20 sources, 180 invalid + 20 controls, 3/20 rejected, 15%, export/representation limitation), eight checks incl. MusicXML round-trip fidelity (l. 98-100); manuscript sha256 a06d02d8... and snapshot zip 1b5b1205...f391 recomputed; Crossref SoftwareX 36:103158 (2026, Gao) re-checked; contrary, not counted, cache stays in gitignored out/)",
      "verified_by": "RP-145 reconcile 2026-12-03: identity Crossref (SoftwareX, Gao) and OpenAlex W7224076700; manuscript sha256 recomputed; Sec 3.2 read (red team listed it as a lead only)"
+    },
+    {
+     "work_key": "gere2025-notationerrors",
+     "title": "Detecting Notational Errors in Digital Music Scores",
+     "authors": "Léo Géré; Nicolas Audebert; Florent Jacquemard",
+     "year": 2025,
+     "venue": "arXiv preprint 2510.02746 (cs.MM), Oct 2025",
+     "doi": "10.48550/arxiv.2510.02746",
+     "arxiv": "2510.02746",
+     "openalex": "W4416369344",
+     "url": "https://arxiv.org/pdf/2510.02746",
+     "version": "preprint",
+     "access": "full_text",
+     "locator": "Abstract; Sec 1 and Fig. 1 (one erroneous MusicXML file rendered by MuseScore 4.5.2, Dorico 6.0.22, Verovio 4.2.0); Sec 2.1.2 (redundant duration fields; MuseScore up to 4.4 writes a default 480 divisions for unusual tuplets); Sec 4.2 and Table 2; Sec 5",
+     "method": "Two-step check of the 235 ASAP MusicXML piano scores parsed with Partitura: consistency of notated type against timeline duration, then a token state machine for contextual notation rules (measure overflow, same-voice overlap, duplicate chord notes).",
+     "finding": "65 of 235 scores (28%) had type/duration inconsistencies in 692 of 36,496 bars (1.9%), mostly rounding from ill-chosen divisions or invisible notes added for MIDI playback; 35 of the remaining 170 failed the contextual check (32 rule violations, 2 only partly parsed, 1 with two parts); 100 of 235 (about 42%) were flagged overall, and one erroneous file renders differently in three programs.",
+     "bearing": "Opposes (narrows) R3: MusicXML can carry notated structure, but its redundant duration fields can disagree, exporters write lossy divisions, and programs resolve the conflict differently, so \"MusicXML encodes structure MIDI lacks\" holds only for a validated file and a named reader.",
+     "limitations": "Human-encoded ASAP scores (described by the authors as not written by professionals), not generator exports; arXiv preprint (8 pages including references plus 2 appendix pages); flags include acknowledged false positives (free-played passages); tool and rules by the authors.",
+     "directness": "direct",
+     "quote": "the specification does not enforce any consistency between those",
+     "cache_sha256": "c30c7bd06f405600725089ca0d350fa85645c48933268454399519ba1162d428",
+     "cache_path": "docs/lab/pdf/arxiv-2510.02746.pdf",
+     "music_domain": true,
+     "merged_from": "redteam-OpenAlex-rerun",
+     "review_status": "reviewed (review-round6-C08: valid contrary, direct; identity and numbers ok; locator, contextual-error breakdown and page-count limitation corrected)",
+     "verified_by": "OpenAlex rerun 2026-12-03: identity OpenAlex W4416369344; open-access PDF read; sha256 recorded",
+     "verified": {
+      "identity": "OpenAlex W4416369344 (bearer header) and arXiv API 2510.02746v1: title and authors Géré; Audebert; Jacquemard match",
+      "hash_match": true,
+      "locator_read": "docs/lab/pdf/arxiv-2510.02746.pdf sha256 c30c7bd0... recomputed, matches; Abstract, Sec 1, 2.1.2, 4.2, Table 2 and Sec 5 read",
+      "by": "independent-review-round6-C08",
+      "date": "2026-12-04"
+     }
     }
    ],
    "note": "Narrowed to the notated structure MusicXML carries and MIDI lacks, plus MusPy's qualitative point (Sec 3.1, Table 2) that MusicXML is weaker on playback data; that clause was briefly dropped as unsourced and restored in round 3. Encoding Matters (revision 3) is recorded as a contrary qualifier: faithfulness depends on encoder and software.",
@@ -891,6 +924,11 @@
      "response": "None has been shown. MidiGenesis writes MusicXML 4.0 (src/export/package.cpp toMusicXml) and lists most of what it drops (percussion tracks, velocities/dynamics, controllers, legato, overlapping notes truncated, timing below 1/32); tempo changes after the first tick, key changes and within-chord duration differences are dropped without a notice, and duplicate pitches at one onset are deduplicated. checkMusicXmlStructure runs in the MCP export tool and unit tests, not on package export. No third-party reader (MuseScore, music21, Partitura, Verovio) re-import was run. The claim is limited to what the format can encode; reader fidelity is future work.",
      "action": "concede",
      "answer_type": "c"
+    },
+    {
+     "finding": "OpenAlex rerun (T015): Géré et al. 2025 flag 100 of 235 ASAP MusicXML scores (about 42%), 65 (28%) for duration type versus timeline duration conflicts; MuseScore, Dorico and Verovio render the same faulty file differently.",
+     "response": "Narrowed, already within the claim: C08 claims only that named tools read the files and that differences are enumerable for a named tool and metric. The qualifier now states that MusicXML duration fields conflicted in 28% of 235 ASAP scores, so a MusicXML reading counts only after structural validation (checkMusicXmlStructure for our exports) and for a named reader.",
+     "action": "node qualifier extended (argument-nodes/C08.md)"
     }
    ],
    "review_response": [
@@ -1150,7 +1188,7 @@
      "cache_file": "arxiv-2610.38545.pdf",
      "merged_from": "redteam-RP-145",
      "revision": 3,
-     "review_status": "awaiting re-review",
+     "review_status": "reviewed (review-round7-C08: round4 (2.1-4.4x, DCML1 1 vs 1) and round5 (six of seven pairs) fixes applied (wording_log RP-069); Table 1 counts re-read from text extraction (1/1, 19/54, 73/320, 304/772, 432/1166, 633/1322, 323/858, 645/>15m))",
      "verified_by": "RP-145 reconcile 2026-12-03: identity Crossref/OpenAlex (bearer) and DataCite; sha256 of docs/pdf copy recomputed; locator re-read with pdftotext -layout",
      "round4_fix": "review-round4-C08.json: ratio range 2.1-4.4x (1322/633 = 2.09); DCML1 min pair (1 vs 1) added.",
      "round5_fix": "review-round5-C08.json: Table 1 has seven pairs with results from both tools; six differ (2.1-4.4x) and one agrees, so \"five of six listed pairs\" became \"six of seven pairs\" (the round-4 review withdrew its own count)."
@@ -1170,17 +1208,18 @@
      "method": "685-page benchmark; a Sheet Music Transformer baseline evaluated with SER and the new MusicDiff-based OMR-NED on the same predictions.",
      "finding": "On the same Sheet Music Transformer predictions, OMR-NED was 1.1-2.3 times SER across the eight Table 2 rows (above 2x only for quartet kern, 92.3 vs 39.8), and the gap between the kern and ekern encodings was 1.0 point under OMR-NED (quartet 92.3 vs 93.3) but 43.1 points under SER (39.8 vs 82.9); both metrics put kern ahead of ekern in all four textures. The authors call measuring OMR performance an open problem, and MusicDiff needs parseable scores.",
      "bearing": "Opposes reading a count as the loss: the magnitude (up to 2.3x) and especially the size of an encoding difference (quartet: 1 vs 43 points) depend on the metric. Checked against Table 2: both metrics order kern ahead of ekern in every texture, so the red team's \"ranked encodings oppositely\" overstates, and its \">2x by metric\" holds for one of eight rows only; the disagreement is in magnitude and gap size, not order.",
-     "limitations": "OMR evaluation, not generator export; the metric authors promote OMR-NED. Screened but not used by C08 (gaps).",
+     "limitations": "OMR evaluation, not generator export; the metric authors promote OMR-NED. Screened but not used as a link in rounds 1-3; merged as C08-R4 contrary in the RP-145 reconcile (C08 gaps).",
      "directness": "direct",
      "quote": "Measuring OMR performance remains an open problem",
      "cache_sha256": "336f44dd11c2abdc10b2f9115d74d1481cc06aad55817c8cca1716b711812ef7",
      "cache_file": "arxiv-2506.10488.pdf",
      "merged_from": "redteam-RP-145",
      "revision": 3,
-     "review_status": "awaiting re-review",
+     "review_status": "reviewed (review-round7-C08: round4 (1.1-2.3x, 1 vs 43 points) and round5 (quartet only) fixes applied in finding and bearing; quote re-read across hyphen; limitations updated in round 7 to match gaps (merged as contrary in RP-145))",
      "verified_by": "RP-145 reconcile 2026-12-03: identity Crossref/OpenAlex (bearer) and DataCite; sha256 of docs/pdf copy recomputed; locator re-read with pdftotext -layout",
      "round4_fix": "review-round4-C08.json: \"more than twofold\" replaced by 1.1-2.3x and the 1 vs 43 point encoding gap; order rebuttal kept.",
-     "round5_fix": "review-round5-C08.json: the 1.0 vs 43.1 point kern-ekern gap is the quartet texture only (monophony 4.7 vs 8.7, pianoform 19.8 vs 23.7, other 4.1 vs 12.2); \"quartet\" added wherever the gap is cited."
+     "round5_fix": "review-round5-C08.json: the 1.0 vs 43.1 point kern-ekern gap is the quartet texture only (monophony 4.7 vs 8.7, pianoform 19.8 vs 23.7, other 4.1 vs 12.2); \"quartet\" added wherever the gap is cited.",
+     "round7_fix": "review-round7-C08.json: limitations brought in line with gaps (screened but not used in rounds 1-3, merged as contrary in RP-145)."
     },
     {
      "work_key": "doi:10.48550/arxiv.2608.04511",
@@ -1199,13 +1238,14 @@
      "bearing": "Opposes: canonical comparison yields counts, but which count is reported as \"the loss\" changes the conclusion, so the metric must be named and a second one checked.",
      "limitations": "Preprint; MIDI inputs are transcribed performances (unquantized), so converter differences are likely larger than for quantized generator MIDI; OMR-NED is itself one of the contested metrics.",
      "directness": "direct",
-     "quote": "Choosing a different sub-score therefore changes the conclusion",
+     "quote": "Choosing a different subscore therefore changes the conclusion",
      "cache_sha256": "5330410d2f5725cc59c9525925d61ad8379044e8f78cd3a7ee68e60d6d46b948",
      "cache_file": "arxiv-2608.04511.pdf",
      "merged_from": "redteam-RP-145",
      "revision": 3,
-     "review_status": "awaiting re-review",
-     "verified_by": "RP-145 reconcile 2026-12-03: identity Crossref/OpenAlex (bearer) and DataCite; sha256 of docs/pdf copy recomputed; locator re-read with pdftotext -layout"
+     "review_status": "reviewed (review-round7-C08: round 4 found it exact; round 7 corrected the quote spelling to the source (\"subscore\", the hyphen was a line break); correlations 0.94/0.81/0.81, 0.79/0.84 vs 0.38/0.50 re-read in Sec 2.1)",
+     "verified_by": "RP-145 reconcile 2026-12-03: identity Crossref/OpenAlex (bearer) and DataCite; sha256 of docs/pdf copy recomputed; locator re-read with pdftotext -layout",
+     "round7_fix": "review-round7-C08.json: quote spelling is \"subscore\" in the source (Sec 2.1; \"sub-\" at a line break in the PDF)."
     },
     {
      "work_key": "doi:10.1007/s10032-024-00485-8",
@@ -1222,17 +1262,18 @@
      "method": "Position and framework paper with a typeset dataset and a metric set.",
      "finding": "OMR datasets and output formats are mutually incompatible and MIDI encodes only playback information; the authors argue that single summary metrics make definite conclusions about models very hard and that comparisons only make sense over a standardised set of primitives.",
      "bearing": "Mixed: supports a canonical representation as the precondition for measurement (the reason) and opposes reading one summary count as the loss.",
-     "limitations": "Position argument with its own proposed format; C08 gaps says it was screened but not used.",
+     "limitations": "Position argument with its own proposed format; screened but not used as a link in rounds 1-3; merged as C08-R4 contrary in the RP-145 reconcile (C08 gaps).",
      "directness": "indirect",
      "quote": "definite conclusions about the underlying models are very hard to make",
      "cache_sha256": "03f3a2b728f2ada877374c3498a3223a997bb7e86695d4fa8f17d362b497f203",
      "cache_file": "torras2024-ijdar-omr-eval.pdf",
      "merged_from": "redteam-RP-145",
      "revision": 3,
-     "review_status": "awaiting re-review",
+     "review_status": "reviewed (review-round7-C08: round4 fix (directness indirect; \"argue\", not a finding) applied, confirmed in round 5; quote re-read p. 381-383; limitations updated in round 7 to match gaps)",
      "verified_by": "RP-145 reconcile 2026-12-03: identity Crossref/OpenAlex (bearer) and DataCite; sha256 of docs/pdf copy recomputed; locator re-read with pdftotext -layout",
      "directness_note": "Position statement (the authors' belief, argued against a single-value proposal), not a measurement; review-round4-C08.json.",
-     "round4_fix": "review-round4-C08.json: directness indirect; \"argue\", not a finding."
+     "round4_fix": "review-round4-C08.json: directness indirect; \"argue\", not a finding.",
+     "round7_fix": "review-round7-C08.json: limitations brought in line with gaps (screened but not used in rounds 1-3, merged as contrary in RP-145)."
     }
    ],
    "note": "Original: 'Because canonicalization makes losses measurable.' Review counted only Foscarin (McLeod/MV2H and mir_eval are weak analogies). Two OMR-evaluation works were added that canonize MusicXML before comparison and measure differences (Hajic jr. et al. 2016; Mayer et al. 2024). Narrowed to state that counts track human judgement only moderately and require well-formed files. The paper's own roundtrip experiment, labelled as such, remains the main evidence for MidiGenesis exports.",
@@ -1378,7 +1419,9 @@
   "2026-12-03 RP-125 (review-round5-C08.json) redteam_response CL-02.response (SMB, optional consistency fix): \"the size of an encoding gap (1 vs 43 points)\" -> \"the size of an encoding gap (quartet texture: 1 vs 43 points)\"; previous wording: \"Conceded on the facts that hold (MusPy expression text, converter dominance, 13.63% duration loss, TSM-diff vs MusicDiff 2.1-4.4x on six of seven pairs). Not conceded: the red team's \">2x by metric\" is itself overstated, since OMR-NED is 1.1-2.3 times SER (above 2x in 1 of 8 Sheet Music Benchmark rows) and both metrics order the encodings the same; the real metric dependence is the size of an encoding gap (1 vs 43 points). Answer: the claim is reduced to what survives, namely that differences are enumerable for a named tool and metric, which each of those studies itself demonstrates; for MidiGenesis MIDI and MusicXML exports this is a proposal, not a result, and the node says so.\"",
   "2026-12-03 RP-125 (review-round5-C08.json) counterargument: \"two score-diff tools differ 2.1-4.4x on five of six listed pairs (Wang and Jacquemard 2026), and OMR-NED and SER differ up to 2.3x in magnitude and 1 vs 43 points in the size of an encoding gap\" -> \"two score-diff tools differ 2.1-4.4x on six of seven pairs (Wang and Jacquemard 2026), and OMR-NED and SER differ up to 2.3x in magnitude and, in the quartet texture, 1 vs 43 points in the size of an encoding gap\"; previous wording: \"Deterministic roundtrip is a property of a specific exporter/importer pair, not of the formats, and the loss count is a property of the comparison tool and metric: converters render the same MIDI into different notation (Wang et al. 2026), MusPy does not parse most MusicXML expression text (Long et al. 2026), two score-diff tools differ 2.1-4.4x on five of six listed pairs (Wang and Jacquemard 2026), and OMR-NED and SER differ up to 2.3x in magnitude and 1 vs 43 points in the size of an encoding gap (Sheet Music Benchmark). Cross-tool inspection can therefore surface tool artefacts rather than musical differences.\"",
   "2026-12-03 RP-125 (review-round5-C08.json) revised_claim: \"tempo changes after the first bar\" -> \"tempo changes after the first tick\"; previous wording: \"Editable symbolic outputs in standard formats (MIDI, MusicXML) use formats that named tools read, and roundtrip differences can be enumerated after normalisation for a named comparison tool and metric. Neither format holds all the information (MIDI lacks notated structure; MusicXML is weaker on playback data), readers and converters differ in what they keep from the same file, and loss counts change with the comparison tool and metric, so results hold only for a named tool pair and metric. Deterministic or lossless roundtrip is not a format property and is not claimed: the only roundtrip measured in this paper is MGL compile-decompile-compile (X5, identical in 21 of 44), and no MIDI or MusicXML export and re-import was run. The MidiGenesis bundle MusicXML export also drops content without listing it among the unsupported features it reports (tempo changes after the first bar, key changes, differing durations within one chord, duplicate pitches), MIDI export version 2 rewrites same-pitch overlaps without a per-file count, and the MusicXML structure check runs only in the MCP export tool; these are known drops, not enumerated differences.\"",
-  "2026-12-03 RP-125 (review-round5-C08.json) gaps: \"src/midi/smf.cpp:231-245\" -> \"src/midi/smf.cpp:231-251, applied at :317\"; previous wording: \"No peer-reviewed study measuring MIDI/MusicXML roundtrip losses of generated material was found; for human scores, Beyer and Dai 2024 (Table 5) measured a MusicXML-to-MIDI (MuseScore 4.0)-to-score reconstruction (13.63% durations, 3.04% missing, 4.64% extra, 3.41% staff), added in the RP-145 reconcile; C08-R4 support comes from score-diff and OMR evaluation work, and the paper's own roundtrip experiment must be labelled as repository evidence. Good's MusicXML papers were not obtained in full; MIDI and MusicXML specifications are standards and are not counted. Partitura read as arXiv text (published MEC 2022 PDF not accessible). Torras et al. 2024 (IJDAR, unified OMR representation) and the Sheet Music Benchmark were screened but not used in rounds 1-3; the RP-145 reconcile merged both as C08-R4 contrary evidence. Evidence round 2 (worker ev2-d, 2026-12-03): all four reasons already had 3 countable links with at least 1 direct, so no links were added; argument notes added. Code alignment (2026-12-03, origin/main): bundle MusicXML export writes tempo and key only at bar 1, gives each chord one duration and removes duplicate pitches, without adding these to its unsupported list (src/export/package.cpp:223, :229, :244, :249-250; the list is built at :186-310); SMF v2 resolves same-pitch overlaps (src/midi/smf.cpp:231-245) without a count; checkMusicXmlStructure runs only in the MCP export tool (src/mcp/export_tools.cpp:116).\""
+  "2026-12-03 RP-125 (review-round5-C08.json) gaps: \"src/midi/smf.cpp:231-245\" -> \"src/midi/smf.cpp:231-251, applied at :317\"; previous wording: \"No peer-reviewed study measuring MIDI/MusicXML roundtrip losses of generated material was found; for human scores, Beyer and Dai 2024 (Table 5) measured a MusicXML-to-MIDI (MuseScore 4.0)-to-score reconstruction (13.63% durations, 3.04% missing, 4.64% extra, 3.41% staff), added in the RP-145 reconcile; C08-R4 support comes from score-diff and OMR evaluation work, and the paper's own roundtrip experiment must be labelled as repository evidence. Good's MusicXML papers were not obtained in full; MIDI and MusicXML specifications are standards and are not counted. Partitura read as arXiv text (published MEC 2022 PDF not accessible). Torras et al. 2024 (IJDAR, unified OMR representation) and the Sheet Music Benchmark were screened but not used in rounds 1-3; the RP-145 reconcile merged both as C08-R4 contrary evidence. Evidence round 2 (worker ev2-d, 2026-12-03): all four reasons already had 3 countable links with at least 1 direct, so no links were added; argument notes added. Code alignment (2026-12-03, origin/main): bundle MusicXML export writes tempo and key only at bar 1, gives each chord one duration and removes duplicate pitches, without adding these to its unsupported list (src/export/package.cpp:223, :229, :244, :249-250; the list is built at :186-310); SMF v2 resolves same-pitch overlaps (src/midi/smf.cpp:231-245) without a count; checkMusicXmlStructure runs only in the MCP export tool (src/mcp/export_tools.cpp:116).\"",
+  "2026-12-04 review-round6-C08: Géré et al. contrary reviewed; finding, locator and limitations corrected; node qualifier '42%' -> '28%' (42% is all flagged errors, 28% the duration conflicts); X8 added to node Experiments; cache paths docs/pdf -> docs/lab/pdf.",
+  "2026-12-04 review-round7-C08: the 17 RP-145 reconcile entries marked 'awaiting re-review' checked against rounds 4-5 and the sources and flipped to reviewed; Wang et al. 2026 C08-R4 contrary quote \"Choosing a different sub-score therefore changes the conclusion\" -> \"Choosing a different subscore therefore changes the conclusion\" (source spelling); Sheet Music Benchmark limitations \"Screened but not used by C08 (gaps).\" and Torras et al. limitations \"C08 gaps says it was screened but not used.\" -> \"screened but not used as a link in rounds 1-3; merged as C08-R4 contrary in the RP-145 reconcile (C08 gaps).\"; no verdict, directness or link change, per-reason counts unchanged."
  ],
  "redteam_response": [
   {

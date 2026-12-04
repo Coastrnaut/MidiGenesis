@@ -1,0 +1,24 @@
+# mismatch item 15 green (MG-621/MG-041 follow-up)
+## mg_core_tests chord_aware_engines_check
+step snap: ok
+step cadence_fold: ok
+step density_mode: ok
+step fractional: ok
+span contour_arch: stepwise default 0.028, span 7 0.557
+span contour_wave: stepwise default 0.042, span 4 0.510
+step span: ok
+step sentence_design: ok
+step truncated_density: ok
+drum energy four_on_floor: 4 distinct patterns over 0..1
+drum energy breakbeat: 3 distinct patterns over 0..1
+drum energy half_time: 2 distinct patterns over 0..1
+drum energy rock: 3 distinct patterns over 0..1
+drum energy broken_beat: 2 distinct patterns over 0..1
+drum energy ambient_pulse: 2 distinct patterns over 0..1
+step drum_energy: ok
+chord_aware_engines_check: OK
+## ctest --preset windows-msvc-release -R (catalog|density|drum|mgl|chord_aware|generator|engine|mcp|docs.|governance.) -j 8
+99% tests passed, 1 tests failed out of 285
+Total Test time (real) = 1584.00 sec
+	  5 - core.mgl_standalone (Failed)
+core.mgl_standalone fails only on the item 23 red check (mgl_check.cpp model-reference needles), fixed in the next commit.

@@ -1,0 +1,88 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-1/build/windows-msvc-core
+    Start 28: core.prompt_key
+1/1 Test #28: core.prompt_key ..................***Failed  Required regular expression not found. Regex=[prompt_key_check: OK
+]  0.09 sec
+FAIL P004 'Lazy late-night jazz trio feel in F, walking bass and brushed drums' -> 5 major (got no key)
+FAIL P004 key resolution says stated with the matched text
+FAIL P007 'Driving rock verse in E with power-chord guitar and steady eighth-note bass' -> 4 major (got no key)
+FAIL P007 key resolution says stated with the matched text
+FAIL P008 'Funky clavinet riff in B-flat minor over syncopated kick and slap bass' -> 10 minor (got no key)
+FAIL P008 key resolution says stated with the matched text
+FAIL P010 'A chorale-like hymn in E-flat major in four clean voices' -> 3 major (got no key)
+FAIL P010 key resolution says stated with the matched text
+FAIL P011 'Minimalist pulsing marimba patterns in C that slowly shift phase' -> 0 major (got no key)
+FAIL P011 key resolution says stated with the matched text
+FAIL P012 'Dark electronic drone in F-sharp minor with sparse metallic percussion' -> 6 minor (got no key)
+FAIL P012 key resolution says stated with the matched text
+FAIL P013 'Bossa-style guitar comping in D with a soft flute melody' -> 2 major (got no key)
+FAIL P013 key resolution says stated with the matched text
+FAIL P014 'Heroic brass fanfare in B-flat major that modulates up a step for the finale' -> 10 major (got no key)
+FAIL P014 key resolution says stated with the matched text
+FAIL P017 'Swing big-band shout chorus in A-flat with call and response sections' -> 8 major (got no key)
+FAIL P017 key resolution says stated with the matched text
+FAIL P018 'Reggae one-drop groove in G with offbeat skank chords' -> 7 major (got no key)
+FAIL P018 key resolution says stated with the matched text
+FAIL P024 'Gospel-tinged piano groove in F with rich seventh chords and organ pad' -> 5 major (got no key)
+FAIL P024 key resolution says stated with the matched text
+FAIL P030 'Lo-fi study loop in E-flat major with swung hats and mellow keys' -> 3 major (got no key)
+FAIL P030 key resolution says stated with the matched text
+tuning prompts with the stated key parsed: round1 18/30, current 18/30
+FAIL X01 'jazz ballad in Bb' -> 10 major (got no key)
+FAIL X01 key resolution says stated with the matched text
+FAIL X02 'slow groove in B♭ minor' -> 10 minor (got no key)
+FAIL X02 key resolution says stated with the matched text
+FAIL X03 'anthem in F♯ major' -> 6 major (got no key)
+FAIL X03 key resolution says stated with the matched text
+FAIL X06 'dance tune in F#' -> 6 major (got no key)
+FAIL X06 key resolution says stated with the matched text
+FAIL X07 'pop song in Em at 120 bpm' -> 4 minor (got no key)
+FAIL X07 key resolution says stated with the matched text
+FAIL X08 'trap beat in F#m' -> 6 minor (got no key)
+FAIL X08 key resolution says stated with the matched text
+FAIL X09 'ballad in Ebm' -> 3 minor (got no key)
+FAIL X09 key resolution says stated with the matched text
+FAIL X10 'calm piano in C, about two minutes' -> 0 major (got no key)
+FAIL X10 key resolution says stated with the matched text
+FAIL X11 'a waltz in the key of A' -> 9 major (got no key)
+FAIL X11 key resolution says stated with the matched text
+FAIL X12 'folk song, key: G' -> 7 major (got no key)
+FAIL X12 key resolution says stated with the matched text
+FAIL X13 'groove in D min with brass' -> 2 minor (got no key)
+FAIL X13 key resolution says stated with the matched text
+FAIL X14 'theme in G maj for strings' -> 7 major (got no key)
+FAIL X14 key resolution says stated with the matched text
+FAIL X15 'hymn in B-sharp major' -> 0 major (got no key)
+FAIL X15 key resolution says stated with the matched text
+FAIL X16 'lament in E-Flat Minor' -> 3 minor (got no key)
+FAIL X16 key resolution says stated with the matched text
+FAIL X17 'song in E by the sea' -> 4 major (got no key)
+FAIL X17 key resolution says stated with the matched text
+FAIL X18 'techno in A.' -> 9 major (got no key)
+FAIL X18 key resolution says stated with the matched text
+FAIL X19 'jig in C-sharp dorian' -> 1 dorian (got no key)
+FAIL X19 key resolution says stated with the matched text
+FAIL X21 'ambient in B' -> 11 major (got no key)
+FAIL X21 key resolution says stated with the matched text
+FAIL announced default for 'a song in a dark mood': '' want 'notice: key not stated; using D minor (default of preset progressive_trance)'
+FAIL announced default for 'dark progressive trance at 128 bpm': '' want 'notice: key not stated; using D minor (default of preset progressive_trance)'
+FAIL announced default for 'I am in love with this groove': '' want 'notice: key not stated; using D minor (default of preset progressive_trance)'
+FAIL announced default for 'be calm in bed': '' want 'notice: key not stated; using D minor (default of preset progressive_trance)'
+FAIL announced default for 'music in c for kids': '' want 'notice: key not stated; using D minor (default of preset progressive_trance)'
+FAIL announced default for 'a song about the sea': '' want 'notice: key not stated; using D minor (default of preset progressive_trance)'
+FAIL announced default for 'a piece in g, slow': '' want 'notice: key not stated; using D minor (default of preset progressive_trance)'
+FAIL announced default for 'played in A4 register': '' want 'notice: key not stated; using D minor (default of preset progressive_trance)'
+FAIL announced default for 'in Eb7 voicings': '' want 'notice: key not stated; using D minor (default of preset progressive_trance)'
+FAIL announced default for 'a beat in the style of a': '' want 'notice: key not stated; using D minor (default of preset progressive_trance)'
+FAIL announced default for '': '' want 'notice: key not stated; using D minor (default of preset progressive_trance)'
+FAIL P007 key note: ''
+FAIL P008 key note: ''
+prompt_key_check: 73 failures
+
+
+0% tests passed, 1 tests failed out of 1
+
+Total Test time (real) =   0.76 sec
+
+The following tests FAILED:
+	 28 - core.prompt_key (Failed)
+Errors while running CTest

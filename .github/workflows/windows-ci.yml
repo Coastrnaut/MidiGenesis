@@ -1,10 +1,21 @@
 # Windows CI (MG-008). Native MSVC x64 only; no secrets are used or required.
 # Qt is acquired explicitly from the official Qt archives by install-qt-action (pinned version) and cached.
 name: windows-ci
+# Owner 2026-12-04 (speed-up B): docs-only pushes (research docs, research specs, top-level *.md) do not start the
+# 2-hour run; any other file in the push still runs it. Manual runs stay available.
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - 'docs/lab/**'
+      - 'specs/rp-*/**'
+      - '*.md'
   pull_request:
+    paths-ignore:
+      - 'docs/lab/**'
+      - 'specs/rp-*/**'
+      - '*.md'
+  workflow_dispatch:
 permissions:
   contents: read
 # One run per ref at a time; a newer push replaces a queued (not yet started) run, a started run finishes.

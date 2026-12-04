@@ -2,8 +2,8 @@
  "schema": "midigenesis.paper.ledger.v1",
  "scope": "computational-only; no participant research",
  "baseline": "6e97dd06f563ef370748d0d44026196355d76552",
- "current": "RP-164",
- "next_action": "RP-164 X8 recorded-plan study and RP-165 manuscript v2 (audit 2026-12-03); C13 RP-086..089/130/150 wait on OpenAlex",
+ "current": "RP-165",
+ "next_action": "RP-165 final independent review of manuscript pass 3; RP-031 stays blocked (provider runs need a new owner cap)",
  "features": [
   {
    "id": "RP-001",
@@ -1743,7 +1743,7 @@
     "direct": 2
    },
    "acceptance": "Raise C13-R1 from 2 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 2 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "implemented_awaiting_review",
+   "status": "done",
    "evidence": [],
    "blockers": [],
    "progress": {
@@ -1757,7 +1757,8 @@
      "claim-evidence-matrix.csv",
      "lit/C13.json"
     ],
-    "speckit": "round-4 fixes applied; R3 premise corrected; merges awaiting re-review"
+    "speckit": "round-4 fixes applied; R3 premise corrected; merges awaiting re-review",
+    "closed": "2026-12-04 OpenAlex rerun (RP-150 T014) + identity/cache completion; MusicRL re-reviewed (review-round7-C13)"
    },
    "spec": "specs/rp-086-c13-r1-evidence"
   },
@@ -1771,7 +1772,7 @@
     "direct": 2
    },
    "acceptance": "Raise C13-R2 from 2 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 2 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "implemented_awaiting_review",
+   "status": "done",
    "evidence": [],
    "blockers": [],
    "progress": {
@@ -1785,7 +1786,8 @@
      "claim-evidence-matrix.csv",
      "lit/C13.json"
     ],
-    "speckit": "round-4 fixes applied; R3 premise corrected; merges awaiting re-review"
+    "speckit": "round-4 fixes applied; R3 premise corrected; merges awaiting re-review",
+    "closed": "2026-12-04 OpenAlex rerun (RP-150 T014) + identity/cache completion; MusicRL re-reviewed (review-round7-C13)"
    },
    "spec": "specs/rp-087-c13-r2-evidence"
   },
@@ -1799,7 +1801,7 @@
     "direct": 1
    },
    "acceptance": "Raise C13-R3 from 2 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 1 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "implemented_awaiting_review",
+   "status": "done",
    "evidence": [],
    "blockers": [],
    "progress": {
@@ -1813,7 +1815,8 @@
      "claim-evidence-matrix.csv",
      "lit/C13.json"
     ],
-    "speckit": "round-4 fixes applied; R3 premise corrected; merges awaiting re-review"
+    "speckit": "round-4 fixes applied; R3 premise corrected; merges awaiting re-review",
+    "closed": "2026-12-04 OpenAlex rerun (RP-150 T014) + identity/cache completion; MusicRL re-reviewed (review-round7-C13)"
    },
    "spec": "specs/rp-088-c13-r3-evidence"
   },
@@ -1827,7 +1830,7 @@
     "direct": 0
    },
    "acceptance": "Raise C13-R4 from 2 to >=3 verified full-text links (target 3), with >=1 direct link if any exists (currently 0 direct); otherwise record the searches that show none. Add an argument note: how the links jointly entail the reason, and the strongest counterevidence answered or conceded. Each new link: identity checked (Crossref/DataCite/arXiv), lawful open-access full text downloaded and cached under out/paper-cache with sha256 and source URL, locator read, own paraphrase, directness and counterevidence recorded; search log and screening updated; independent re-review passes; tools/integrate.py rerun.",
-   "status": "implemented_awaiting_review",
+   "status": "done",
    "evidence": [],
    "blockers": [],
    "progress": {
@@ -1841,7 +1844,8 @@
      "claim-evidence-matrix.csv",
      "lit/C13.json"
     ],
-    "speckit": "round-4 fixes applied; R3 premise corrected; merges awaiting re-review"
+    "speckit": "round-4 fixes applied; R3 premise corrected; merges awaiting re-review",
+    "closed": "2026-12-04 OpenAlex rerun (RP-150 T014) + identity/cache completion; MusicRL re-reviewed (review-round7-C13)"
    },
    "spec": "specs/rp-089-c13-r4-evidence"
   },
@@ -2827,14 +2831,15 @@
    "kind": "argument",
    "priority": "P1",
    "acceptance": "After the C13 evidence tasks: write the claim's argument in argument-map.md - claim as finally worded, warrant (why the four reasons together entail it), scope qualifiers, the strongest counterargument from counterarguments.md with rebuttal or concession, the experiment results (X1-X7) that bear on it, and its links to other claims (which claims it supports or depends on) in the combined thesis. Independent adversarial check of the node; manuscript sentences updated to match. Every finding of the red team RP-150 (lit/redteam-C13.json) is answered in the node and in lit/C13.json (rebuttal with evidence, narrowed wording, concession or dropped reason); the node may not close while a finding is unanswered.",
-   "status": "implemented_awaiting_review",
+   "status": "done",
    "evidence": [],
    "blockers": [
     "RP-150 red team"
    ],
    "spec": "specs/rp-130-c13-argument",
    "progress": {
-    "speckit": "round-4 fixes applied; R3 premise corrected; merges awaiting re-review"
+    "speckit": "round-4 fixes applied; R3 premise corrected; merges awaiting re-review",
+    "closed": "2026-12-04 OpenAlex rerun (RP-150 T014) + identity/cache completion; MusicRL re-reviewed (review-round7-C13)"
    }
   },
   {
@@ -3123,12 +3128,13 @@
    "kind": "redteam",
    "priority": "P1",
    "acceptance": "An agent that did not build C13 argues the opposite. Blind phase: from the claim and four reason texts only (no lit/C13.json links, notes or argument node), state the negation per reason, preregister the queries before running them (OpenAlex, Crossref, arXiv via OpenAlex; at least 8 queries per reason incl. failure, null-result and replication terms), log every query with hit counts, screen the top hits per query with recorded include/exclude reasons, read open-access full text, and build the strongest opposing case per reason from verified evidence (identity, sha256 of docs/pdf copy, locator, quote under 15 words). Unblinded phase: audit C13's selection against the red-team corpus - missed or screened-out contrary works, unrepresentative or cherry-picked links, overstated directness, base rates - and give a verdict per reason (stands / narrow / concede / drop) with proposed wording. Output lit/redteam-C13.json, lit/search-log-redteam-C13.jsonl, lit/screening-redteam-C13.csv. Every finding must be answered in RP-130 (rebut with evidence, narrow, concede or drop) before RP-130 closes.",
-   "status": "implemented_awaiting_reconcile",
+   "status": "done",
    "evidence": [],
    "blockers": [],
    "spec": "specs/rp-150-c13-redteam",
    "progress": {
-    "speckit": "red team done (T014 OpenAlex rerun open); findings to C13"
+    "speckit": "red team done (T014 OpenAlex rerun open); findings to C13",
+    "closed": "2026-12-04 OpenAlex rerun (RP-150 T014) + identity/cache completion; MusicRL re-reviewed (review-round7-C13)"
    }
   },
   {
@@ -3235,11 +3241,18 @@
    "kind": "experiment",
    "priority": "P0",
    "acceptance": "Analysis plan committed (exp/x8-plan.md, sha256 in the commit message) before any run; pinned binaries d5590d71/69333a75 verified by sha256; 0 USD, zero outbound connections, no model call; results per arm and provider in exp results with counts (census, no Wilson intervals for deterministic outcomes) and paired contrasts within provider only; recorded-vs-current midi_sha256 identity reported; nulls and not_estimable reported as such; full Spec Kit run under specs/rp-164-x8-recorded-plans with 0 unchecked checklist items.",
-   "status": "in_progress",
-   "evidence": [],
+   "status": "done",
+   "evidence": [
+    "docs/lab/paper/exp/x8-results.md",
+    "docs/lab/paper/exp/x8-results.json",
+    "scratchpad x8-verify.md (independent verification: sound with fixes, fixes applied fd2fef82)"
+   ],
    "blockers": [],
    "spec": "specs/rp-164-x8-recorded-plans",
-   "progress": {}
+   "progress": {
+    "speckit": "all eight skills; checklists 42/42; tasks T001-T018 ticked",
+    "commits": "582394f2 plan before run; 9b3b7127 results; fd2fef82 verification fixes"
+   }
   },
   {
    "id": "RP-165",
@@ -3247,13 +3260,124 @@
    "kind": "writing",
    "priority": "P0",
    "acceptance": "Every audit finding answered (fixed, or rebutted with evidence) in specs/rp-165-manuscript-v2/status.md; deviation count and pinned-build scope consistent; no claim verdict or evidence count changed without an integrate.py rerun; nodes <=275 words; T10 scan 0.",
-   "status": "in_progress",
+   "status": "done",
    "evidence": [],
-   "blockers": [
-    "RP-164 for the reframing and X8 sections"
-   ],
+   "blockers": [],
    "spec": "specs/rp-165-manuscript-v2",
-   "progress": {}
+   "progress": {
+    "passes": "pass 1 63e2d3e5, pass 2 6b2eeb7c, pass 3 686fe3c9^",
+    "reviews": "reeval-paper (23 findings), review-ms-v2 (20 findings) all answered in specs/rp-165-manuscript-v2/status.md"
+   }
+  },
+  {
+   "id": "RP-166",
+   "title": "Gate and CI time and flakiness profile: per-step and per-test wall time from recent gate logs and windows-ci runs, slowest tests, flaky or cancelled runs, RUN_SERIAL candidates; ranked speed proposals for engineering",
+   "kind": "engineering-support",
+   "priority": "P1",
+   "acceptance": "docs/lab/eng-support/gate-time-profile.md with measured numbers (source log named per number), top-20 slowest tests, flaky list with run ids, and >=5 ranked proposals each with expected saving and acceptance criteria",
+   "status": "done",
+   "evidence": [],
+   "blockers": [],
+   "spec": "specs/rp-166-gate-time-profile"
+  },
+  {
+   "id": "RP-167",
+   "title": "Engineering process friction from the ledger and git history: attempts per feature, re-gates, stale-evidence and checklist failures, merge conflicts, golden re-pins; root causes and process proposals",
+   "kind": "engineering-support",
+   "priority": "P1",
+   "acceptance": "docs/lab/eng-support/process-friction.md: counts per cause with commit or ledger references, top-5 time sinks, >=5 proposals each with acceptance criteria; no claim without a reference",
+   "status": "done",
+   "evidence": [],
+   "blockers": [],
+   "spec": "specs/rp-167-process-friction"
+  },
+  {
+   "id": "RP-168",
+   "title": "Claims-versus-code delta audit on current origin/main: verify the open paper-code-mismatch items, and find new mismatches between docs (docs/, specs contracts, CLI help, MCP tool descriptions) and code",
+   "kind": "engineering-support",
+   "priority": "P1",
+   "acceptance": "docs/lab/eng-support/claims-code-delta.md: each item with file:line evidence on a named origin/main commit, severity, and a proposed fix with acceptance test; open items in docs/lab/round6/paper-code-mismatches.md re-checked",
+   "status": "done",
+   "evidence": [],
+   "blockers": [],
+   "spec": "specs/rp-168-claims-code-delta"
+  },
+  {
+   "id": "RP-169",
+   "title": "Studio CLI scriptability matrix for the Round 6 experiments: for each experiments-r6.md entry, which steps the existing midigenesis/midigenesis_ws CLIs already run (verified by running them), which are missing, and a minimal CLI contract for the gaps",
+   "kind": "engineering-support",
+   "priority": "P1",
+   "acceptance": "docs/lab/eng-support/cli-scriptability.md: per-experiment step table (exists/missing, command tried, exit code), a consolidated list of missing commands with proposed syntax, JSON output fields and exit codes, mapped to R6 feature ids",
+   "status": "done",
+   "evidence": [],
+   "blockers": [],
+   "spec": "specs/rp-169-cli-scriptability"
+  },
+  {
+   "id": "RP-170",
+   "title": "Golden and fixture churn: how often goldens, oracles and pinned hashes are re-pinned per merge, which tests cause it, and proposals for more stable oracles (property or tolerance oracles, generated goldens)",
+   "kind": "engineering-support",
+   "priority": "P1",
+   "acceptance": "docs/lab/eng-support/golden-churn.md: churn counts per fixture file over git history with commits, top churners, cost estimate, >=4 proposals with acceptance criteria",
+   "status": "done",
+   "evidence": [],
+   "blockers": [],
+   "spec": "specs/rp-170-golden-churn"
+  },
+  {
+   "id": "RP-171",
+   "title": "Round 6 prompt dry-run: walk 6 representative Round 6 feature prompts through S1-S4.1 on paper to find ambiguity, missing inputs, impossible steps or conflicts with the repo, and fix them in the generator",
+   "kind": "engineering-support",
+   "priority": "P1",
+   "acceptance": "specs/rp-171-r6-prompt-dryrun/status.md lists every finding with the generator fix applied; build_proposal.py re-rendered; validate_round6.py 0 errors",
+   "status": "done",
+   "evidence": [],
+   "blockers": [],
+   "spec": "specs/rp-171-r6-prompt-dryrun"
+  },
+  {
+   "id": "RP-172",
+   "title": "Slow Python check root causes: profile the slowest governance/docs/policy checks (threat_model, owner_scripts, *_negative and the top 15 over 60 s) and name the hot spots with concrete fixes",
+   "kind": "engineering-support",
+   "priority": "P1",
+   "acceptance": "docs/lab/eng-support/python-check-profile.md: per-check wall time measured in this worktree (cProfile top functions, file or subprocess counts), root cause per check, a fix with expected saving and an acceptance test; the governance.owner_scripts CI failure cause identified from logs",
+   "status": "done",
+   "evidence": [],
+   "blockers": [],
+   "spec": "specs/rp-172-python-check-profile"
+  },
+  {
+   "id": "RP-173",
+   "title": "Round 5 requirement-to-test traceability and coverage gaps: map every FR and success criterion of MG-612..643 specs to the test that checks it, and list src modules and CLI/MCP entry points with no direct test",
+   "kind": "engineering-support",
+   "priority": "P1",
+   "acceptance": "docs/lab/eng-support/r5-traceability.md: FR/SC table per feature (test name or 'none') with file:line; untested modules and entry points ranked by risk; >=5 proposed tests with acceptance criteria; audited origin/main commit named",
+   "status": "done",
+   "evidence": [],
+   "blockers": [],
+   "spec": "specs/rp-173-r5-traceability"
+  },
+  {
+   "id": "RP-174",
+   "title": "Source register duplicate-id validator spec (RP-167 P3): JSON Lines or one-file-per-entry layout for docs/lab/engineering/research/sources.json, merge=union for source-register.md, duplicate rules, messages, exit codes and a replay plan over the 117 historic conflicting merges",
+   "kind": "engineering-support",
+   "priority": "P1",
+   "acceptance": "docs/lab/eng-support/source-register-validator-spec.md: inputs, layout decision with migration steps, duplicate rules (id, DOI, arXiv id, normalized title) with exact messages and exit codes, positive and negative fixtures, a replay result over the historic merges measured with git merge-tree, acceptance tests engineering can implement",
+   "status": "done",
+   "evidence": [],
+   "blockers": [],
+   "spec": "specs/rp-174-source-register-validator"
+  },
+  {
+   "id": "RP-175",
+   "title": "Round 6 power and sample-size recheck after review-4 and RP-171: recompute power, margins and minimum detectable effects for every registered primary (one-sided), flag underpowered or trivial primaries, and check Holm m, fallbacks and support rules against the methods",
+   "kind": "analysis",
+   "priority": "P1",
+   "acceptance": "docs/lab/round6/power-recheck.md with a per-entry table (n, test, alpha, assumed effect source, power or MDE, verdict) computed by a committed script with fixed seeds; every flagged entry has a concrete generator-level fix proposal; no rendered file edited",
+   "status": "done",
+   "evidence": [],
+   "blockers": [],
+   "spec": "specs/rp-175-r6-power-recheck"
   }
  ],
  "baseline_note": "Pinned 2026-12-03 at origin/main 6e97dd06 (previous value aa2f8a9c did not match docs/research.md, which names 00e82f9b; changes since 00e82f9b are listed in baseline.md).",
