@@ -52,7 +52,7 @@ the code it guards and fails (does not compile / reports FAIL) without it.
 
 ## Phase 6: Factory registration (FR-010) and polish
 
-- [ ] T018 Test in `tests/core_standalone/r6_mock_provider_check.cpp`: `faultInjectionProviderFactory` returns a fresh provider per call (each restarts at call 1), assignable to `mg::orchestration::ProviderFactory`; the existing `ScriptedModelProvider` behaviour is unchanged when used directly
+- [ ] T018 Test in `tests/core_standalone/r6_mock_provider_check.cpp`: `faultInjectionProviderFactory` returns a fresh provider per call (each restarts at call 1), assignable to `mg::orch::ProviderFactory`; the existing `ScriptedModelProvider` behaviour is unchanged when used directly
 - [ ] T019 Implement `faultInjectionProviderFactory` in `src/ai/fault_injection_provider.cpp`
 - [ ] T020 Build `windows-msvc-release` (below-normal priority, `-j 8`); core-release build/tests skipped in the slot (lead override B6; the gate covers them)
 - [ ] T021 Test-count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_mock_provider)"` reports Total Tests: 1; run it with `R6RX='^^(core\.r6_mock_provider)'`

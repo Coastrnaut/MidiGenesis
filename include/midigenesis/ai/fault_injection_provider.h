@@ -106,7 +106,7 @@ std::vector<std::string> mockLabelViolations(const StructuredResponse& r);
 std::vector<std::string> mockLabelViolations(const Json& faultRecords);
 std::vector<std::string> mockLabelViolations(const SessionAudit& audit);
 
-// Provider-factory registration: the same function type as orchestration::ProviderFactory; every call builds a fresh
+// Provider-factory registration: the same function type as mg::orch::ProviderFactory; every call builds a fresh
 // ScriptedModelProvider over the authored replies and a fresh decorator (starting at call 1). caps.kind is forced to Mock.
 using ModelProviderFactory = std::function<std::unique_ptr<ModelProvider>()>;
 ModelProviderFactory faultInjectionProviderFactory(std::string name, ProviderCapabilities caps, std::vector<StructuredResponse> authoredReplies,

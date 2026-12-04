@@ -313,7 +313,7 @@ MG_TEST_MAIN_ARGS(r6_mock_provider_check, int argc, char** argv) {
 
     // ---- FR-010: provider factory registration ----
     {
-        orchestration::ProviderFactory f = faultInjectionProviderFactory("t4-dry-run", scriptedCaps(), replies, sched);
+        orch::ProviderFactory f = faultInjectionProviderFactory("t4-dry-run", scriptedCaps(), replies, sched);
         auto a = f();
         auto b = f();
         check(a && b && a.get() != b.get(), "factory builds fresh providers");
