@@ -55,11 +55,11 @@ implementation it guards.
 ## Phase 6: Polish & Cross-Cutting
 
 - [X] T016 [P] Write docs/lab/engineering/rounds/round6/style-bands.md (reference set, matching rule, mapping table, 0 bands result, refusal codes, soft ranges, labels, follow-up proposal)
-- [ ] T017 Merge main into the slot (resolve and commit at once), rebuild windows-msvc-release
-- [ ] T018 Test-count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_style_bands|core\.r6_genre_soft_ranges|governance\.r6_style_band_sources)"` reports Total Tests: 3
-- [ ] T019 Run the three named tests and the full Release ctest (-j 8, below-normal); core-release build and tests skipped (B6, gate covers)
-- [ ] T020 Write evidence under .autonomy/evidence/MG-661/<UTC stamp>/ (commands, exit codes, log sha256, revision) and commit
-- [ ] T021 Confirm `grep -c "\- \[ \]" specs/661-mg-661-human-referenced-bands-and-style-band-diagnosis/checklists/*.md` prints 0 for every file; prepare the P9 report
+- [X] T017 Merge main into the slot (resolve and commit at once), rebuild windows-msvc-release
+- [X] T018 Test-count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_style_bands|core\.r6_genre_soft_ranges|governance\.r6_style_band_sources)"` reports Total Tests: 3
+- [X] T019 Run the three named tests and the full Release ctest (-j 8, below-normal); core-release build and tests skipped (B6, gate covers)
+- [X] T020 Write evidence under .autonomy/evidence/MG-661/<UTC stamp>/ (commands, exit codes, log sha256, revision) and commit
+- [X] T021 Confirm `grep -c "\- \[ \]" specs/661-mg-661-human-referenced-bands-and-style-band-diagnosis/checklists/*.md` prints 0 for every file; prepare the P9 report
 
 ## Dependencies & Execution Order
 
