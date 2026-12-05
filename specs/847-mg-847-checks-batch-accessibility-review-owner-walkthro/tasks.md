@@ -46,9 +46,9 @@ it exists; the Python verdict on the same input is the oracle.
 - [X] T020 Test-count check: `ctest --preset windows-msvc-release -N -R "<section regex>"` reports the 7 named tests; record the listed names (the section regex is a prefix match, so extra matches are listed and explained)
 - [X] T021 Run the named tests plus ux.screenshot_inventory_plan, governance.accessibility_claims(_negative) and the Round 4 accessibility gate tests; log .autonomy/evidence/MG-847/named-tests.log
 - [X] T022 Core-release build and tests: skipped (B6, gate covers)
-- [ ] T023 Merge main, Release build, full Release ctest (-j 8, below normal), rerun load failures alone; .autonomy/evidence/MG-847/full-release-ctest.log
-- [ ] T024 Write .autonomy/evidence/MG-847/summary.md (command, exit code, log sha256, revision); grep committed files for user home paths
-- [ ] T025 Checklist count 0 (`grep -c "\- \[ \]" checklists/*.md`), final P9 report
+- [X] T023 Merge main, Release build, full Release ctest (-j 8, below normal), rerun load failures alone; .autonomy/evidence/MG-847/full-release-ctest.log
+- [X] T024 Write .autonomy/evidence/MG-847/summary.md (command, exit code, log sha256, revision); grep committed files for user home paths
+- [X] T025 Checklist count 0 (`grep -c "\- \[ \]" checklists/*.md`), final P9 report
 
 ## Dependencies
 
