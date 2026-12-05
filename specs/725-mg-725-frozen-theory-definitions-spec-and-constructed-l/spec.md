@@ -159,7 +159,8 @@ core MIDI reader, the core MGL compiler and the core JSON reader and compares th
   identifier of some libraries names the Kostka-Payne 2007 profile, and claim no SATB range values.
 - **FR-005**: The sha256 of the definitions document MUST be recorded in the fixture manifest before any fixture is
   generated; `governance.r6_theory_definitions_frozen` MUST fail when the document's hash differs from the manifest or
-  when a rule section lacks a source or a worked example.
+  when a rule section lacks a source or a worked example. A later feature never edits the frozen document: a different
+  definition is a new document with a new rule id or version under its own MG id.
 - **FR-006**: A seeded generator MUST build small constructed passages in three textures (two-voice, four-voice
   chorale, pop melody-chords-bass) with planted positives and hard negatives for every rule, and key passages and
   contradiction cases, from parameters alone; no passage may be derived from an existing piece.
@@ -183,7 +184,13 @@ core MIDI reader, the core MGL compiler and the core JSON reader and compares th
 - **FR-013**: `core.r6_theory_fixtures_load` MUST load the committed development split through the core MIDI, MGL and
   JSON readers and fail when the formats disagree or a label refers to a voice or tick that does not exist.
 - **FR-014**: All generation and checks MUST run offline, with no provider call and no outbound connection; Python runs
-  with `python -I` and the standard library only; the Qt-free core stays Qt-free.
+  with `python -I` and the standard library only; the Qt-free core stays Qt-free. Fixtures, labels, manifest and
+  evidence contain no credential, user home path or personal data.
+- **FR-015**: The feature adds no studio CLI command, exit code or diagnostic code; the checks report pass or fail
+  through their test output (`theory definitions frozen: OK`, `theory fixtures manifest: OK`,
+  `r6_theory_fixtures_load_check: OK`) and name each failing file, passage or rule.
+- **FR-016**: The test runs are recorded as evidence under `.autonomy/evidence/MG-725/` (command, exit code, log sha256,
+  source revision).
 
 ### Key Entities
 
@@ -220,6 +227,9 @@ core MIDI reader, the core MGL compiler and the core JSON reader and compares th
 - The research input RP-183 (docs/lab/eng-support/theory-definitions/) is the literature basis; the frozen document
   cites primary sources directly and states which were read only as metadata.
 - Labels never depend on a key-profile value, so the Albrecht-Shanahan value gap does not block this feature.
+- The development split is committed; the test split and the key set are regenerated on demand byte-identically and
+  pinned by group and set hashes in the manifest (reversible lead decision D8), so "manifest hashes match" is checked by
+  regeneration.
 - Fixture range profiles are constructed conventions, not claims about real instruments (one profile follows Huron's
   registral compass).
 - No provider, no network, no spend (0 USD); no listening or participant step.

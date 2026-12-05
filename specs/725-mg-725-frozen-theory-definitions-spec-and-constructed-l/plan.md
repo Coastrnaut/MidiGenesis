@@ -51,7 +51,7 @@ memory) under 5 minutes on a slot machine with at most 4 worker processes; test 
 **Constraints**: offline, 0 USD, no provider; no `src/` change (Qt-free core untouched); Python only in
 `scripts/experiments/` (`mg_repo_check no-python-tooling`); deterministic bytes (fixed PRNG, sorted JSON, LF).
 
-**Scale/Scope**: 9 rules x (>= 200 positives + >= 200 hard negatives) in the test split; 4,320 key passages; 576
+**Scale/Scope**: 9 rules x (240 positives + 240 hard negatives, cases round-robin) in the test split (minimum 200 each); 4,320 key passages; 576
 contradiction cases; development split of 216 rule passages, 144 key passages, 24 contradiction cases and the worked
 examples of the definitions spec.
 
@@ -162,6 +162,13 @@ fixtures exactly as the product does.
 - `--self-test` plants: a definitions byte change, a label moved off its construction location, a rule with its hard
   negatives removed, a changed fixture byte, an unlisted file, a key label in a wrong key, a passage with an unplanted
   instance; each must be reported.
+
+### Exit codes and evidence
+
+No studio CLI command, exit code or diagnostic code is added. `validity.py theory check*` exits 0 with its OK line or 1
+with one `FAIL <what>: <passage, file or rule>` line per finding (2 on unreadable input). Evidence: the named-test and
+full-suite logs under `.autonomy/evidence/MG-725/` with command, exit code, log sha256 and revision. No credential, user
+home path or personal data in fixtures, labels, manifest or evidence.
 
 ### Core test (tests/r6/theory/theory_fixtures_load_check.cpp)
 
