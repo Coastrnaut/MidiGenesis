@@ -57,4 +57,4 @@ Coverage FR 13/13, SC 6/6, 0 critical. Fixed: A1 SC-005 length check added to T0
 
 ## Phase 8: Convergence
 
-- [ ] T016 Resolve a random sample of re-pointed tokens with `git cat-file -t` (each must name a commit reachable from HEAD or origin/main) and record the result in specs/rp-187-commit-repoint/status.md per US1 independent test (partial)
+- [X] T016 Resolve a random sample of re-pointed tokens with `git cat-file -t` (each must name a commit reachable from HEAD or origin/main) and record the result in specs/rp-187-commit-repoint/status.md per US1 independent test (partial)

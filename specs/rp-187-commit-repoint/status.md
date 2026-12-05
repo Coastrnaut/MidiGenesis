@@ -46,6 +46,8 @@ id (SC-003 check: 0 lines).
   file, over every tracked file): no research manifest records a hash of a changed file; manifests re-hashed: 0
   (none needed). The only hits are in engineering's evidence-release/citation-integrity.json (snapshot of 57 lit review
   files at its run).
+- Resolution check (T016): 100 of 663 distinct re-pointed tokens sampled at random; 100 resolve with `git cat-file -t`
+  to a commit and 100 are reachable from HEAD or origin/main.
 - Content check: for the pin and 60 random map pairs, old and new commits differ only under `.autonomy/evidence`,
   `.autonomy/checkpoints` and `.autonomy/logs`.
 - No edit under docs/lab/engineering/**, docs/lab/paper/ledger.json, the 14 RP-185 scripts or .specify/feature.json.
