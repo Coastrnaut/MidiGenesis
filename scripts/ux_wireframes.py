@@ -15,10 +15,38 @@ import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-import ux_capability_check  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
+
+# Private copy of the capability-map table parser of the former scripts/ux_capability_check.py (MG-844 ported that
+# check to `mg_repo_check ux-capability`); this script only reads the rows.
+HEADER = ["Object", "Kind", "Current location", "Workspace", "Level", "Discovery path", "Steps", "Notes"]
+ROW = re.compile(r"^\|\s*`([^`]+)`\s*\|")
+
+
+def parse_map(text):
+    rows, errs, header_ok = [], [], False
+    for n, line in enumerate(text.splitlines(), 1):
+        s = line.strip()
+        if s.startswith("| Object |"):
+            cells = [c.strip() for c in s.strip("|").split("|")]
+            header_ok = cells == HEADER
+            if not header_ok:
+                errs.append(f"ERROR field header: line {n} must be '| {' | '.join(HEADER)} |'")
+            continue
+        m = ROW.match(s)
+        if not m:
+            continue
+        cells = [c.strip() for c in s.strip("|").split("|")]
+        if len(cells) != len(HEADER):
+            errs.append(f"ERROR field {m.group(1)}: line {n} has {len(cells)} cells, expected {len(HEADER)}")
+            continue
+        rows.append({"object": m.group(1), "kind": cells[1], "current": cells[2], "workspace": cells[3],
+                     "level": cells[4], "path": cells[5], "steps": cells[6], "notes": cells[7], "line": n})
+    if not header_ok:
+        errs.append("ERROR field header: capability table header not found")
+    return rows, errs
+
 SIZES = [(1280, 720), (1920, 1080)]
 SCREENS = ["compose", "edit", "arrange", "analyze", "history", "first-run", "recovery"]
 WORKSPACES = ["compose", "edit", "arrange", "analyze", "history"]
@@ -328,7 +356,7 @@ def all_text(el):
 def check(root):
     sp, wd, doc, cmap = paths(root)
     spec = json.loads(sp.read_text(encoding="utf-8"))
-    rows, _ = ux_capability_check.parse_map(cmap.read_text(encoding="utf-8"))
+    rows, _ = parse_map(cmap.read_text(encoding="utf-8"))
     caps = {r["object"] for r in rows}
     errs, nann = [], 0
     fresh = rendered(spec)

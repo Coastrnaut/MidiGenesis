@@ -1,0 +1,27 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc
+      Start 784: ux.wireframes_negative
+      Start 810: governance.r6_generated_files_regenerated
+      Start 822: governance.r6_repo_check_helpers
+      Start 823: governance.r6_repo_check_batch_parity
+      Start 830: ux.capability_map_negative
+      Start 783: ux.wireframes
+      Start 832: governance.ia_catalogue_negative
+      Start 829: ux.capability_map
+ 1/11 Test #783: ux.wireframes ...............................   Passed    0.14 sec
+      Start 831: governance.ia_catalogue
+ 2/11 Test #823: governance.r6_repo_check_batch_parity .......   Passed    0.37 sec
+      Start 833: ux.inventory_negative
+ 3/11 Test #829: ux.capability_map ...........................   Passed    0.38 sec
+ 4/11 Test #831: governance.ia_catalogue .....................   Passed    0.28 sec
+ 5/11 Test #833: ux.inventory_negative .......................   Passed    0.51 sec
+ 6/11 Test #810: governance.r6_generated_files_regenerated ...   Passed    0.91 sec
+ 7/11 Test #832: governance.ia_catalogue_negative ............   Passed    1.02 sec
+ 8/11 Test #830: ux.capability_map_negative ..................   Passed    2.64 sec
+ 9/11 Test #784: ux.wireframes_negative ......................   Passed    3.14 sec
+10/11 Test #822: governance.r6_repo_check_helpers ............   Passed    3.25 sec
+      Start 834: ux.inventory_drift
+11/11 Test #834: ux.inventory_drift ..........................   Passed    2.70 sec
+
+100% tests passed out of 11
+
+Total Test time (real) =   6.09 sec
