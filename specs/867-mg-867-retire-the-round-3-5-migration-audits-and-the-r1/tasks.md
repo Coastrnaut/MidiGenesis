@@ -43,11 +43,11 @@ governance.r6_repo_check_batch_parity; each guarded behaviour gets a planted neg
 
 ## Phase 6: Polish and evidence
 
-- [ ] T016 Test-count check `ctest --preset windows-msvc-release -N -R "^(governance\.r6_retired_checks_recorded|governance\.round6_migration|governance\.r6_repo_check_batch_parity)"` = 3 (.autonomy/evidence/MG-867/count-check.txt)
-- [ ] T017 Run the named tests (named-tests.log) and the touched suites (governance.round6_bootstrap, governance.ledger_extend*, governance.reconcile_no_side_effects, governance.release_readiness*, governance.handoff*, docs.round5_handoff*, governance.round6_amend_sequence, governance.r6_test_lists_per_area)
-- [ ] T018 Core-release build and tests: skipped (B6, gate covers)
-- [ ] T019 Merge main, Release build, full Release ctest (full-release-ctest.log; rerun load timeouts alone), write .autonomy/evidence/MG-867/summary.md (command, exit code, log sha256, revision)
-- [ ] T020 Checklist count 0 for every file in checklists/; final P9 report
+- [X] T016 Test-count check `ctest --preset windows-msvc-release -N -R "^(governance\.r6_retired_checks_recorded|governance\.round6_migration|governance\.r6_repo_check_batch_parity)"` = 3 (.autonomy/evidence/MG-867/count-check.txt)
+- [X] T017 Run the named tests (named-tests.log) and the touched suites (governance.round6_bootstrap, governance.ledger_extend*, governance.reconcile_no_side_effects, governance.release_readiness*, governance.handoff*, docs.round5_handoff*, governance.round6_amend_sequence, governance.r6_test_lists_per_area)
+- [X] T018 Core-release build and tests: skipped (B6, gate covers)
+- [X] T019 Merge main, Release build, full Release ctest (full-release-ctest.log; rerun load timeouts alone), write .autonomy/evidence/MG-867/summary.md (command, exit code, log sha256, revision)
+- [X] T020 Checklist count 0 for every file in checklists/; final P9 report
 
 ## Dependencies
 
