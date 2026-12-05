@@ -6,7 +6,7 @@ Folded into existing features instead of new ones: item 1 (album palette, signat
 item 3 (default model announced) into R6-044, item 8 (screenOriginality product caller) into R6-008, item 9
 (loopback bind) into R6-047; the CLI items U1-U7, `--version --json`, byte-stable workspace JSON, the unified exit
 table and the Qt deployment into R6-003, R6-011, R6-012, R6-014, R6-043, R6-061, R6-200 and R6-201. Items 10, 11,
-12, 13, 15 and 23 are done or finishing in Round 5 (11/12 in ae422378) and get no feature.
+12, 13, 15 and 23 are done or finishing in Round 5 (11/12 in c6c4fc05) and get no feature.
 """
 from r6_features import F, PH, THEMES, R
 from r6_themes import th, OFF
@@ -19,7 +19,7 @@ th("T32", "C10-R1, C11-R2, C13-R1, C16-R1, C18-R1, C19-R1, C20-R1",
    "does, and a governance check keeps the README status in step with the ledger.",
    "A statement the RP-168 audit listed still differs from the code after the round, or the README status check passes "
    "while the README and the ledger disagree.",
-   "The RP-168 audit on origin/main fc24fa1b (items 1, 3, 5, 8, 9 and findings N5, N6, N8, N9, N10) as the baseline list.",
+   "The RP-168 audit on origin/main 1e7fa694 (items 1, 3, 5, 8, 9 and findings N5, N6, N8, N9, N10) as the baseline list.",
    OFF, "Round 5 is frozen; the remaining claims-code gaps are small and user-visible, and the paper cites several of "
         "these statements.",
    "Support: the paper may quote the README and guides as current. Null: not applicable (alignment features). "
@@ -155,7 +155,7 @@ F(250, "Process tooling: pre-merge freshness, ledger lint, per-area test lists, 
   "registration and generated files stop producing merge conflicts.",
   "A merge of an edited gated spec or an unticked checklist passes the check, a reopen without a reason passes the "
   "lint, or a test disappears in the CMake split.",
-  "Replays of Round 5 commits named in process-friction.md (d119dc5bfe, a340866519, 127f75a2c7, f15a9bb396) and planted "
+  "Replays of Round 5 commits named in process-friction.md (f1176d624e, ef73eb9090, 36ad0cc3b9, d753dad924) and planted "
   "branches, ledgers and specs in tests/r6/process/.",
   [("Does the feature touch the ledger itself?", "No: it adds the lint and the bind-time field; the lead still writes "
     "ledger records (P2 of the preamble)."),
