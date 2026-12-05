@@ -81,3 +81,7 @@ Setup (T001-T003) -> Foundational (T004-T007) -> US1 (T008-T009) and US2 (T010-T
 ## Implementation strategy
 
 MVP is US1 + US2 (the planted hits fail); US3 makes the guard usable on the real tree. Commit WIP after each phase.
+
+## Phase 7: Convergence
+
+- [ ] T020 Print the allowlist reason on every ALLOWED line (`ALLOWED <file>:<line> [<rule>] <text> (<reason>)`) and assert it in the allow-used planted case in tools/repo_check/checks/tooling_portable.cpp per US3/AC4 and contracts/tooling-portable.md (partial)
