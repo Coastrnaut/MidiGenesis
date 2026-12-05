@@ -27,11 +27,11 @@ Referee assignment (each claim read by two new referees; Clarifications):
 
 ## Phase 3: User Story 2 - Fact audit (P1)
 
-- [ ] T007 [P] [US2] Fact-audit agent slice A (abstract, sec 1-2) -> review2/fact-audit-A.json
-- [ ] T008 [P] [US2] Fact-audit agent slice B (sec 3, Appendix C) -> review2/fact-audit-B.json
-- [ ] T009 [P] [US2] Fact-audit agent slice C (sec 4-5) -> review2/fact-audit-C.json
-- [ ] T010 [P] [US2] Fact-audit agent slice D (sec 6-10, statements, Appendix A-B) -> review2/fact-audit-D.json
-- [ ] T011 [P] [US2] Fact-audit agent slice E (Appendix D, references) -> review2/fact-audit-E.json
+- [ ] T007 [P] [US2] Fact-audit agent slice A (abstract, sec 1-2, Appendix D) -> review2/fact-audit-A.json
+- [ ] T008 [P] [US2] Fact-audit agent slice B (sec 3, Appendix C, E) -> review2/fact-audit-B.json
+- [ ] T009 [P] [US2] Fact-audit agent slice C (sec 4-5, Appendix F) -> review2/fact-audit-C.json
+- [ ] T010 [P] [US2] Fact-audit agent slice D (Appendix G results detail) -> review2/fact-audit-D.json
+- [ ] T011 [P] [US2] Fact-audit agent slice E (sec 6-10, statements, references, Appendix A, B, H, I, J) -> review2/fact-audit-E.json
 - [ ] T012 [US2] Lead applies fixes in manuscript.md (and wording_log in lit/CXX.json where claim wording changes); writes review2/fact-fixes.md with one row per wrong or unverifiable entry
 
 ## Phase 4: User Story 3 - Second review wave (P1)
