@@ -51,7 +51,8 @@ CHECKS: dict[str, tuple[str, list[str], bool, float | None]] = {
     "governance.round5_migration_negative": ("tests/scripts/test_round5_migration.py", [], True, 41.9),
     # ux.capability_map_negative (38.4 s at RP-166) left the Python set: MG-844 (f8231a59) ported the UX checks
     # to C++ (mg_repo_check), same CTest names
-    "governance.owner_scripts": ("scripts/owner_scripts_check.py", [], False, None),
+    # governance.owner_scripts left the Python set: MG-865 replaced scripts/owner_scripts_check.py with
+    # `mg_repo_check owner-scripts`, same CTest name
 }
 
 
