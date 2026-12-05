@@ -17,7 +17,7 @@ inline std::string readText(const std::string& path) {
     return ss.str();
 }
 
-// Revisions listed on the "Supported revisions:" line of docs/mcp/protocol.md (comma separated, backticks ignored).
+// Revisions listed on the "Supported revisions:" line of docs/mcp/README.md and docs/lab/reference/mcp/protocol.md (comma separated, backticks ignored).
 inline std::vector<std::string> documentedRevisions(const std::string& markdown) {
     std::vector<std::string> out;
     std::istringstream in(markdown);

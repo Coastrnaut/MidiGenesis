@@ -37,8 +37,8 @@ ledger and the generated reports ([final reconciliation](../../release/final-rec
 - Agents over MCP: compile a candidate from MGL text, keep refine results, export an approved candidate (MG-626); MCP
   usability fixes (MG-627).
 - Albums and range: an album layer with a bible, arc sequencing and folder export (MG-629); prompt aliases with an
-  announced fallback and analysis weights for every preset (MG-634, `docs/guides/prompt-aliases.md`); five genre
-  presets with cited conventions (MG-635).
+  announced fallback and analysis weights for every preset (MG-634,
+  `docs/lab/reference/guides/prompt-aliases.md`, moved by RP-186); five genre presets with cited conventions (MG-635).
 - Governance: Round 5 tooling bootstrap (MG-612, `docs/lab/engineering/rounds/round5/migration.md`), research register and design note
   (MG-613, `docs/lab/engineering/rounds/round5/research/song-craft-register.md`), and the Round 5 summary in the final reconciliation plus
   this checked handoff (MG-643).

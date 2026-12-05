@@ -68,7 +68,7 @@ set_tests_properties(oracle.visual_feed_alignment PROPERTIES FIXTURES_REQUIRED v
 
 # MG-295: production MIDI export (Qt-free, every preset). Reference export via the CLI, checked by an independent
 # standard-library SMF reader written from the SMF 1.0 structure (not the product reader). The real DAW import is
-# human-only (docs/production/daw-import-checklist.md) and never a CTest result.
+# human-only (docs/lab/reference/production/daw-import-checklist.md) and never a CTest result.
 set(MG_PROD_FIX "${MG_FIXTURE_DIR}/production")
 set(MG_PROD_WORK "${CMAKE_CURRENT_BINARY_DIR}/production_midi")
 mg_test_program(mg_core_tests production_midi_check core_standalone/production_midi_check.cpp)

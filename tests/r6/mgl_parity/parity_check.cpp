@@ -1,6 +1,6 @@
 // MG-831 (R6-255, RP-178 F4-01): `midigenesis mgl validate` and the MCP tool mgl.validate (midigenesis_mcp and, in Qt
 // builds, midigenesis_ws_mcp) give one validation answer. Runs the shipped executables over the RP-178 area-4 corpus
-// (tests/r6/mgl_parity/corpus), every `mgl` block of docs/mgl/grammar.md and docs/mgl/model-reference.md that starts with
+// (tests/r6/mgl_parity/corpus), every `mgl` block of docs/mgl/grammar.md and docs/lab/reference/mgl/model-reference.md that starts with
 // `MGL 1`, docs/samples/morning_canon.mgl and one generated oversize source. For every source the transport can carry,
 // MCP ok equals (CLI exit == 0) and the sorted formatDiagnostic strings built from the MCP diagnostics (severity, code,
 // message, path, line, column, hint) equal the sorted CLI diagnostic lines. Empty and oversize sources are refused by
@@ -214,7 +214,7 @@ MG_TEST_MAIN_ARGS(r6_mcp_validate_parity, int argc, char** argv) {
         sources.push_back({"corpus/" + p.filename().string(), p, readBytes(p)});
         ++corpusCount;
     }
-    for (const char* doc : {"docs/mgl/grammar.md", "docs/mgl/model-reference.md"}) {
+    for (const char* doc : {"docs/mgl/grammar.md", "docs/lab/reference/mgl/model-reference.md"}) {
         const auto blocks = mglBlocks(readBytes(root / doc));
         for (std::size_t i = 0; i < blocks.size(); ++i) {
             const fs::path f = work / "src" / (fs::path(doc).stem().string() + "_" + std::to_string(i + 1) + ".mgl");

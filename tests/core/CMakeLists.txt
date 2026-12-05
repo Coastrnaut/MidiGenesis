@@ -296,7 +296,7 @@ add_test(NAME core.r6_studio_envelope COMMAND mg_core_tests r6_studio_core_check
 add_test(NAME core.r6_studio_exit_codes COMMAND mg_core_tests r6_studio_core_check exit_codes "${_mg_r6_song}" "${_mg_r6_work}/exit_codes")
 add_test(NAME core.r6_studio_dry_run COMMAND mg_core_tests r6_studio_core_check dry_run "${_mg_r6_song}" "${_mg_r6_work}/dry_run")
 add_test(NAME core.r6_studio_core_host COMMAND mg_core_tests r6_studio_core_check core_host "${_mg_r6_song}" "${_mg_r6_work}/core_host")
-add_test(NAME core.r6_exit_table_unified COMMAND mg_core_tests r6_studio_core_check exit_table "${PROJECT_SOURCE_DIR}/docs/cli/studio-cli.md")
+add_test(NAME core.r6_exit_table_unified COMMAND mg_core_tests r6_studio_core_check exit_table "${PROJECT_SOURCE_DIR}/docs/cli/README.md")
 set_tests_properties(core.r6_studio_envelope core.r6_studio_exit_codes core.r6_studio_dry_run core.r6_studio_core_host
                      core.r6_exit_table_unified PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_core_check: OK")
 # MG-666 (R6-002): statistics parity program (links mg_core only, every preset): paired_stats.h against published worked

@@ -1,4 +1,4 @@
-// MG-198 host configuration generator (see header and docs/mcp/host-configuration.md). Facts used (official pages accessed
+// MG-198 host configuration generator (see header and docs/mcp/README.md; full original docs/lab/reference/mcp/host-configuration.md). Facts used (official pages accessed
 // 2026-11-30): Claude Code `claude mcp add [options] <name> -- <command> [args...]`, scopes local/project/user, `.mcp.json`
 // `mcpServers` entries with `type` stdio; Claude Desktop `%APPDATA%\Claude\claude_desktop_config.json` with `mcpServers` entries,
 // absolute paths, full restart, logs in `%APPDATA%\Claude\logs`. Observed with Claude Code 2.1.312: tool names reach the model as
@@ -197,7 +197,7 @@ Result<HostConfigOutput> renderHostConfig(const HostConfigRequest& request, cons
     HostConfigOutput out;
     if (looksLikeBuildTree(request.exe))
         out.warnings.push_back("the executable lies in a build tree; install a copy first (Windows locks a running executable, so a "
-                               "rebuild fails while a host keeps the server open): see docs/mcp/host-configuration.md");
+                               "rebuild fails while a host keeps the server open): see docs/mcp/README.md");
     if (request.roots.empty())
         out.warnings.push_back("no --root given: the server will list no projects");
 

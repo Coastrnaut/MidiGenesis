@@ -417,7 +417,7 @@ Receiving folders for moves:
 ### docs/architecture/portability.md
 
 - lab (1):
-  - `docs/lab/engineering/reports/final-report.md:98:- **Platforms:** Windows x64 MSVC is the only built and tested platform. See [portability.md](../../../architecture/portability.md).`
+  - `docs/lab/engineering/reports/final-report.md:98:- **Platforms:** Windows x64 MSVC is the only built and tested platform. See [portability.md](../../reference/architecture/portability.md).`
 
 ### docs/catalog/README.md
 
@@ -1055,7 +1055,7 @@ Receiving folders for moves:
 - docs/other (1):
   - `docs/metrics/README.md:14:| [calibration.md](calibration.md), [ranking.md](ranking.md) | Calibration bands and multiobjective ranking |`
 - lab (2):
-  - `docs/lab/engineering/metrics-studies/round2-families.md:507:symbolic metrics are documented in [calibration.md](../../../metrics/calibration.md). The MG-261 advisory style table is unchanged;`
+  - `docs/lab/engineering/metrics-studies/round2-families.md:507:symbolic metrics are documented in [calibration.md](../../reference/metrics/calibration.md). The MG-261 advisory style table is unchanged;`
   - `docs/lab/engineering/research/round2-musical-intelligence.md:108:- **MG-273 Metric calibration:** Use original/admissible reference music, genre-specific target distributions and sensitivity sweeps. G`
 
 ### docs/metrics/evaluation-view.md
@@ -1063,7 +1063,7 @@ Receiving folders for moves:
 - docs/other (1):
   - `docs/metrics/README.md:15:| [evaluation-view.md](evaluation-view.md) | The studio's Evaluation dock (self-similarity, tension and energy curves) |`
 - lab (1):
-  - `docs/lab/engineering/metrics-studies/round2-families.md:531:[evaluation-view.md](../../../metrics/evaluation-view.md).`
+  - `docs/lab/engineering/metrics-studies/round2-families.md:531:[evaluation-view.md](../../reference/metrics/evaluation-view.md).`
 
 ### docs/metrics/metric-catalog.md
 
@@ -1071,9 +1071,9 @@ Receiving folders for moves:
   - `docs/metrics/README.md:10:| [metric-catalog.md](metric-catalog.md) | Every registered metric: formula, units, target range, scope, confidence, when it is unknown, overlap, source (generated; 'core.met`
   - `docs/metrics/README.md:40:without '--all'. The metrics are documented in [metric-catalog.md](metric-catalog.md) and`
 - lab (4):
-  - `docs/lab/engineering/metrics-studies/baseline-audit.md:6:in the generated [metric-catalog.md](../../../metrics/metric-catalog.md) and [metric-registry.json](../../../metrics/metric-registry.json)`
-  - `docs/lab/engineering/metrics-studies/round2-families.md:4:[metric-catalog.md](../../../metrics/metric-catalog.md). Every new metric reports a raw value in physical units, a`
-  - `docs/lab/engineering/metrics-studies/round2-families.md:524:[metric-catalog.md](../../../metrics/metric-catalog.md#catalog-target-mg-275). Metric values are estimates of measurable properties,`
+  - `docs/lab/engineering/metrics-studies/baseline-audit.md:6:in the generated [metric-catalog.md](../../reference/metrics/metric-catalog.md) and [metric-registry.json](../../../metrics/metric-registry.json)`
+  - `docs/lab/engineering/metrics-studies/round2-families.md:4:[metric-catalog.md](../../reference/metrics/metric-catalog.md). Every new metric reports a raw value in physical units, a`
+  - `docs/lab/engineering/metrics-studies/round2-families.md:524:[metric-catalog.md](../../reference/metrics/metric-catalog.md#catalog-target-mg-275). Metric values are estimates of measurable properties,`
   - `docs/lab/engineering/rounds/round5/research/song-level-metrics.md:5:catalogue: 'docs/metrics/metric-catalog.md'); this note records why each exists, where its rules come from and its`
 
 ### docs/metrics/preferences.md
@@ -1088,7 +1088,7 @@ Receiving folders for moves:
 - docs/other (1):
   - `docs/metrics/README.md:14:| [calibration.md](calibration.md), [ranking.md](ranking.md) | Calibration bands and multiobjective ranking |`
 - lab (4):
-  - `docs/lab/engineering/metrics-studies/round2-families.md:513:vectors are documented in [ranking.md](../../../metrics/ranking.md). The round-1 composite score and weight profiles are unchanged.`
+  - `docs/lab/engineering/metrics-studies/round2-families.md:513:vectors are documented in [ranking.md](../../reference/metrics/ranking.md). The round-1 composite score and weight profiles are unchanged.`
   - `docs/lab/engineering/research/round2-musical-intelligence.md:109:- **MG-274 Multiobjective ranking:** Implement Pareto front, diversity archive, normalized metrics and preference-aware scoring. Gate: `
   - `docs/lab/round6/paper-code-mismatches.md:55:   Status: docs fixed, no behaviour change (6bb94756, merged 872a6615, 2026-12-03): 'docs/metrics/ranking.md' and`
   - `docs/lab/round6/paper-code-mismatches.md:247:'docs/pdf/' is noted in a dated line under that entry. 'docs/metrics/ranking.md', 'docs/guides/*', 'docs/mgl/*' and`
@@ -1465,7 +1465,7 @@ Receiving folders for moves:
   - `docs/metrics/metric-schema-v1.json:5:  "description": "Schema of docs/metrics/metric-registry.json, generated by metric_tool from src/analysis/metric_registry.cpp. Metric values are explained estimate`
   - `docs/metrics/README.md:11:| [metric-registry.json](metric-registry.json), [metric-schema-v1.json](metric-schema-v1.json) | Machine-readable registry and its schema |`
 - lab (2):
-  - `docs/lab/engineering/metrics-studies/baseline-audit.md:6:in the generated [metric-catalog.md](../../../metrics/metric-catalog.md) and [metric-registry.json](../../../metrics/metric-registry.json)`
+  - `docs/lab/engineering/metrics-studies/baseline-audit.md:6:in the generated [metric-catalog.md](../../reference/metrics/metric-catalog.md) and [metric-registry.json](../../../metrics/metric-registry.json)`
   - `docs/lab/engineering/rounds/round6/metric-validity.md:3:Generated by 'python -I scripts/metric_validity_table.py write' from 'docs/metrics/metric-registry.json' (the registry export, kept equal to 'sr`
 
 ### docs/metrics/metric-schema-v1.json

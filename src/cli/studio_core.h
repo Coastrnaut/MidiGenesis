@@ -1,5 +1,5 @@
 #pragma once
-// Studio command family `mg.studio.cli/1` (MG-662, R6-061). Contract: docs/cli/studio-cli.md and
+// Studio command family `mg.studio.cli/1` (MG-662, R6-061). Contract: docs/cli/README.md (full original docs/lab/reference/cli/studio-cli.md) and
 // specs/662-mg-662-studio-cli-core-command-family-json-envelope-exi/contracts/studio-cli.md.
 //
 // One Qt-free command core shared by two hosts: midigenesis_ws (persistent SQLite store, injected by
@@ -79,7 +79,7 @@ class Invocation;
 using Handler = std::function<Result<Json>(Invocation&)>;
 
 // Catalog record of a command (MG-684, R6-062): what `studio --help --json` prints for it. Contract:
-// docs/cli/command-catalog.md and specs/684-mg-684-machine-readable-command-catalog-from-the-regist/contracts/.
+// docs/lab/reference/cli/command-catalog.md and specs/684-mg-684-machine-readable-command-catalog-from-the-regist/contracts/.
 // Every command fills it in its own registration row; a row without it is listed as incomplete and fails
 // core.r6_studio_catalog_schema. Schemas use the draft 2020-12 subset of mg::mcp::checkSchema.
 struct CatalogExample {
