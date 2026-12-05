@@ -69556,13 +69556,76 @@
       "spec_path": "specs/724-mg-724-machine-readable-mgl-text-grammar-generated-from",
       "scope": "Publish the complete MGL version 1 text grammar (plan and patch languages) in two forms generated from one Qt-free production table in mg_core: ISO 14977-style EBNF (docs/mgl/grammar/mgl-1.ebnf) and a JSON grammar (`midigenesis.mgl.grammar.v1`: productions, terminals with lexical patterns, singleton and repeat limits, keyword list, the diagnostic code each production can raise, the AST node it builds, and the schema revision); a conformance test ties the table to the lexer and parser so the grammar cannot drift: every keyword the lexer accepts appears in a production, every production is exercised by at least one sentence that parses, and the MG-149 contract EBNF is superseded by a pointer to the generated file",
       "acceptance": "Keyword coverage 51 of 51 (today 31 of 51 in the MG-149 EBNF); one parsing sentence per production; the generated files are byte-identical to the committed ones (stale check); the JSON grammar validates against its own schema; tests named here pass; `ctest --preset windows-msvc-release -R \"^(core\\.r6_mgl_grammar_export|core\\.r6_mgl_grammar_conformance|governance\\.r6_mgl_grammar_fresh)\"` passes",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
-      "started_utc": null,
-      "updated_utc": null,
-      "checks": [],
-      "evidence": [],
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "7da147a1eeb95a43b5472d31fc45b4d3e0e3430f",
+      "started_utc": "2026-12-05T14:41:25+00:00",
+      "updated_utc": "2026-12-05T16:37:20+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake --preset windows-msvc",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-724/20261205T161424Z/configure.log",
+          "log_sha256": "c865ec6940a45e8c8f1e1ea936d655ca4c29b710b6eedfe3573c37e1bf430788",
+          "kind": "native-windows",
+          "run_id": "20261205T161424Z",
+          "tests": ".*"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake --build --preset windows-msvc-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-724/20261205T161424Z/build-release.log",
+          "log_sha256": "b1d40e4b9f328899fa956629ca75e22d7b885c3a0e5ac13505f6f2470785daa4",
+          "kind": "native-windows",
+          "run_id": "20261205T161424Z",
+          "tests": ".*"
+        },
+        {
+          "name": "test-release",
+          "command": "ctest --preset windows-msvc-release --repeat until-pass:2",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-724/20261205T161424Z/test-release.log",
+          "log_sha256": "3a81e719dcfb87c4322de818751d50d44bc37d93dc35e795a069a37d7a895fdf",
+          "kind": "native-windows",
+          "run_id": "20261205T161424Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-configure",
+          "command": "cmake --preset windows-msvc-core",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-724/20261205T161424Z/core-configure.log",
+          "log_sha256": "f8d72370a44f09e7e74fc8fa0621d8c03b0b001fcabcae2c42c1442003b11d33",
+          "kind": "native-windows",
+          "run_id": "20261205T161424Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-build-release",
+          "command": "cmake --build --preset windows-msvc-core-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-724/20261205T161424Z/core-build-release.log",
+          "log_sha256": "d30e9eb1b59b52602b35ebb8c2cb47618d8ca192c3d063b76d4d81261910e3c4",
+          "kind": "native-windows",
+          "run_id": "20261205T161424Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-test-release",
+          "command": "ctest --preset windows-msvc-core-release --repeat until-pass:2",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-724/20261205T161424Z/core-test-release.log",
+          "log_sha256": "3a527ccea6c5cedb25551c40277a1e1f66446096a90d015c866273beadf9ed1f",
+          "kind": "native-windows",
+          "run_id": "20261205T161424Z",
+          "tests": ".*"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-724/20261205T161424Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -78286,7 +78349,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-05T16:15:15+00:00",
+  "updated_utc": "2026-12-05T16:37:41+00:00",
   "round2": {
     "baseline_revision": "f8f8ea1c1a1ba59ed87d76928c127e06fc45ece8",
     "baseline_count": 136,
