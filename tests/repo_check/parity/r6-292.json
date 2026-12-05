@@ -1,0 +1,16 @@
+{
+  "batch": "R6-292",
+  "mg": "MG-868",
+  "note": "new check (portability guard), no old tool replaced; evidence in .autonomy/evidence/MG-868/portability.md",
+  "checks": [
+    {
+      "check": "tooling-portable",
+      "tests": [
+        "governance.r6_tooling_portable",
+        "governance.r6_tooling_portable_selftest"
+      ],
+      "replaces": [],
+      "cases": []
+    }
+  ]
+}
