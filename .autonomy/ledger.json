@@ -76200,13 +76200,76 @@
       "spec_path": "specs/861-mg-861-independent-oracles-in-c-part-2-smf-reader-tempo",
       "scope": "Port smf_reader_independent.py, tempo_map_oracle.py, visual_adapter.py, visual_feed_oracle.py and bundle_oracle.py to C++ oracle targets under the R6-267 independence rule (no mg_core link, include or copied code). The Python harnesses under tests/scripts/ that drive the ported checks (the 'via harness' column of docs/lab/process/cleanup-2026-12/scripts-inventory.md) are folded in: a negative case becomes a fixture file plus a `WILL_FAIL` or `PASS_REGULAR_EXPRESSION` test, a multi-step case becomes a `cmake -P` driver; no harness stays in Python. Parity before deletion: before a Python or PowerShell file is deleted, its C++ or CMake replacement is run beside it on the current tree and on every planted negative fixture of its tests, and both verdicts (exit code and the defect lines) are recorded in .autonomy/evidence/<MG>/parity.md; the old file is deleted in the same commit that switches its CTest registration; `ctest --preset windows-msvc-release -N` lists exactly the same test names before and after (the list diff is recorded). Portable rule (owner, docs/lab/process/scripts-consolidation-plan.md): standard C++20 plus CMake and CTest only; no windows.h, COM, .NET, Win32 calls, `cmd` or `powershell` in the new code or its CMake; running programs, timeouts, logs and hashes go through CMake (`execute_process`, `file(SHA256)`, `string(JSON)`) and CTest (`TIMEOUT`, fixtures, `WILL_FAIL`, `PASS_REGULAR_EXPRESSION`, `SKIP_RETURN_CODE`); Qt-free, offline, no download",
       "acceptance": "each oracle gives identical results on every case of its tests, independence passes; tests named here pass; `ctest --preset windows-msvc-release -R \"^(governance\\.oracle_independence|governance\\.r6_oracle_smf_parity)\"` passes",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
-      "started_utc": null,
-      "updated_utc": null,
-      "checks": [],
-      "evidence": [],
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "0c3c4dfa638539fef8d0811432fdbbc080d49cf9",
+      "started_utc": "2026-12-04T23:36:16+00:00",
+      "updated_utc": "2026-12-05T01:45:12+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake --preset windows-msvc",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-861/20261205T012640Z/configure.log",
+          "log_sha256": "e452976034dac56e3b0f62ff32ba82aa9471fede669c61b12b209dbe9c279c21",
+          "kind": "native-windows",
+          "run_id": "20261205T012640Z",
+          "tests": ".*"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake --build --preset windows-msvc-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-861/20261205T012640Z/build-release.log",
+          "log_sha256": "7f9bbc49fec9e86fd8e813ecea105ce79abd72c1e26866e4f38aee6c149188f1",
+          "kind": "native-windows",
+          "run_id": "20261205T012640Z",
+          "tests": ".*"
+        },
+        {
+          "name": "test-release",
+          "command": "ctest --preset windows-msvc-release --repeat until-pass:2",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-861/20261205T012640Z/test-release.log",
+          "log_sha256": "2e7510ccbe620a1e3b7bebbc8ea6bcf7b9898fa359040bf312e011bde04358d3",
+          "kind": "native-windows",
+          "run_id": "20261205T012640Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-configure",
+          "command": "cmake --preset windows-msvc-core",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-861/20261205T012640Z/core-configure.log",
+          "log_sha256": "6a37962d0401a62f7ec907487365dec811f534fa80d0666e48af10fce1545e4a",
+          "kind": "native-windows",
+          "run_id": "20261205T012640Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-build-release",
+          "command": "cmake --build --preset windows-msvc-core-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-861/20261205T012640Z/core-build-release.log",
+          "log_sha256": "fc5bd342d1ef36852e14d2787a5dd15d0ddea4d77f78cfe55e44575b4e72baf0",
+          "kind": "native-windows",
+          "run_id": "20261205T012640Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-test-release",
+          "command": "ctest --preset windows-msvc-core-release --repeat until-pass:2",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-861/20261205T012640Z/core-test-release.log",
+          "log_sha256": "600d1a6daf0e0057460f95c5aa8cf3dd457da4c25a1d6d1eba39f55dca3eb029",
+          "kind": "native-windows",
+          "run_id": "20261205T012640Z",
+          "tests": ".*"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-861/20261205T012640Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -76585,7 +76648,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-05T01:27:09+00:00",
+  "updated_utc": "2026-12-05T01:45:13+00:00",
   "round2": {
     "baseline_revision": "f8f8ea1c1a1ba59ed87d76928c127e06fc45ece8",
     "baseline_count": 136,
