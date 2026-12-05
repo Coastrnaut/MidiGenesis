@@ -585,7 +585,6 @@ governance.round2_audit
 governance.round4_accessibility_gate
 governance.round4_accessibility_gate_negative
 governance.round6_bootstrap
-governance.run_gates_worktree
 governance.sbom
 governance.screenshot_inventory
 governance.screenshot_inventory_selftest

@@ -28,7 +28,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
-sys.path.insert(0, str(REPO / "scripts"))
+sys.path.insert(0, str(HERE))  # private copy of the former scripts/ file-list helper (MG-869; MG-866 ports both)
 import repo_files  # noqa: E402
 
 HASH_FILE = "tests/fixtures/r6/holdout/sealed.sha256"

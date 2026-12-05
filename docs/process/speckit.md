@@ -22,7 +22,7 @@ tasks, analyze, implement, converge) before its gate (CLAUDE.md, "Spec Kit").
 | converge | /speckit-converge | check_prerequisites.py (installed; used for gap re-assessment) |
 
 ## Feature binding
-`python -I scripts/speckit_feature.py MG-XXX` creates `specs/NNN-mg-xxx-slug/` via
+`mg_ledger bind MG-XXX` creates `specs/NNN-mg-xxx-slug/` via
 `create_new_feature.py --number NNN --short-name <slug>`, writes `.specify/feature.json`, and runs
 `setup_plan.py`/`setup_tasks.py`. Spec Kit creates no git branches. Since Round 3, feature agents work on their own
 branch in a worktree or build slot and the lead merges it into `main` (CLAUDE.md); originally work was committed on
@@ -36,5 +36,5 @@ branch in a worktree or build slot and the lead merges it into `main` (CLAUDE.md
   scripts, templates and artifact set); reversible questions are answered with documented defaults
   under the owner's autonomy instruction, and reviewer-owned checklists stay unchecked for human review.
 - Superseded 2026-12-03: feature agents now evaluate and tick every checklist item (fixing the spec or plan where
-  an item is not met) after `/speckit-checklist` and before `/speckit-analyze`; `ledger.py set pass` refuses
+  an item is not met) after `/speckit-checklist` and before `/speckit-analyze`; `mg_ledger set ... pass` refuses
   unchecked items.
