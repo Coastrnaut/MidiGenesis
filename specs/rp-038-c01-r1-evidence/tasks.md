@@ -6,7 +6,7 @@ Paths are relative to `docs/lab/paper/` unless they start with `specs/` or `docs
 Format: `- [ ] T### [P] [US#] description path`. No test tasks beyond the quickstart checks (research-only).
 
 ## Phase 1: Setup
-- [X] T001 Create scratch dir C:/Users/rpanc/AppData/Local/Temp/claude/86cb68cd55a1d0bc/11a82ecd-8dae-4e3c-9afd-47feb53dc079/scratchpad/sk-c01/ for extracted text and registry responses (never inside the repo)
+- [X] T001 Create scratch dir %USERPROFILE%/AppData/Local/Temp/claude/86cb68cd55a1d0bc/11a82ecd-8dae-4e3c-9afd-47feb53dc079/scratchpad/sk-c01/ for extracted text and registry responses (never inside the repo)
 
 ## Phase 2: Foundational
 - [X] T002 Re-read lit/C01.json after "proceed" and record C01-R1's current links (3, 1 direct) and contrary keys as the pre-merge snapshot in the scratch dir (guards against concurrent edits)

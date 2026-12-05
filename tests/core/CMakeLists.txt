@@ -6,6 +6,13 @@ mg_test_program(mg_core_tests core_standalone_check core_standalone/main.cpp)
 target_link_libraries(core_standalone_check PRIVATE mg_core)
 mg_apply_flags(core_standalone_check)
 add_test(NAME core.standalone COMMAND mg_core_tests core_standalone_check)
+# RP-179 (C20): portable sin/cos/log against committed correctly rounded references within the documented bounds,
+# bit-exact goldens of the functions and RandomStream::gaussian, and the five affected strategies' fingerprints.
+mg_test_program(mg_core_tests portable_math_check core_standalone/portable_math_check.cpp)
+target_link_libraries(portable_math_check PRIVATE mg_core)
+mg_apply_flags(portable_math_check)
+add_test(NAME core.portable_math COMMAND mg_core_tests portable_math_check "${MG_FIXTURE_DIR}")
+set_tests_properties(core.portable_math PROPERTIES PASS_REGULAR_EXPRESSION "portable_math_check: OK")
 
 # MG-147+: Qt-free MGL check, built and run in every preset including the core-only one.
 mg_test_program(mg_core_tests mgl_core_check core_standalone/mgl_check.cpp)

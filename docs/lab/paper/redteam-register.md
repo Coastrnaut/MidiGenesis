@@ -4,11 +4,11 @@ Per claim: contrary entries (claim_contrary, reasons[].contrary, displaced_reaso
 
 ## C01
 
-- Contrary entries: 36 (claim 0, reason 32, displaced 4); named in a review file: 25; removed_contrary: 0
-- Red-team answers (129 items): a 9, b 46, c 70, d 5 (combined 1); no answer_type 0
+- Contrary entries: 39 (claim 0, reason 35, displaced 4); named in a review file: 25; removed_contrary: 0
+- Red-team answers (132 items): a 9, b 49, c 70, d 5 (combined 1); no answer_type 0
 - Review-response answers (0 items): a 0, b 0, c 0, d 0; no answer_type 0
 - Claim-level CL- items (19): a 2, b 8, c 8, d 1; no answer_type 0
-- wording_log entries: 32
+- wording_log entries: 38
 
 | Level | Scope | Work | Stance | review_status | Reviewed by |
 |---|---|---|---|---|---|
@@ -24,6 +24,9 @@ Per claim: contrary entries (claim_contrary, reasons[].contrary, displaced_reaso
 | reason | C01-R2 | Verifier-Guided Twelve-Tone Composition: A Generate-Verify-Repair Harness for Symbolic Mus (doi:10.48550/arxiv.2607.11334) | - | - | review-round4-C01.json, review-round5-C01.json |
 | reason | C01-R2 | The Hidden Cost of Structured Generation in LLMs: Draft-Conditioned Constrained Decoding (doi:10.48550/arxiv.2603.03305) | - | - | review-round4-C01.json, review-round5-C01.json, review-round6-C01.json |
 | reason | C01-R2 | Can LLMs understand LilyPond? A benchmark for symbolic music generation and understanding (doi:10.48550/arxiv.2606.08722) | - | - | review-round4-C01.json, review-round5-C01.json |
+| reason | C01-R2 | Type-Constrained Code Generation with Language Models (doi:10.1145/3729274) | - | - | none |
+| reason | C01-R2 | Grammar Prompting for Domain-Specific Language Generation with Large Language Models (arxiv:2305.19234) | - | - | none |
+| reason | C01-R2 | JSONSchemaBench: A Rigorous Benchmark of Structured Outputs for Language Models (arxiv:2501.10868) | - | - | none |
 | reason | C01-R3 | Do Language Models Need Music Supervision? Verifiable Rewards for Multi-Constraint Symboli (doi:10.48550/arxiv.2609.23665) | - | - | review-round4-C01.json, review-round5-C01.json, review-round6-C01.json |
 | reason | C01-R3 | Verifier-Guided Twelve-Tone Composition: A Generate-Verify-Repair Harness for Symbolic Mus (doi:10.48550/arxiv.2607.11334) | - | - | review-round4-C01.json, review-round5-C01.json, review-round6-C01.json |
 | reason | C01-R3 | Grammar-Aligned Decoding (doi:10.52202/079017-0774) | - | - | none |
@@ -52,10 +55,10 @@ Per claim: contrary entries (claim_contrary, reasons[].contrary, displaced_reaso
 ## C02
 
 - Contrary entries: 22 (claim 0, reason 22, displaced 0); named in a review file: 12; removed_contrary: 0
-- Red-team answers (45 items): a 1, b 13, c 31, d 0; no answer_type 0
+- Red-team answers (46 items): a 2, b 13, c 31, d 0; no answer_type 0
 - Review-response answers (16 items): a 0, b 1, c 15, d 0; no answer_type 0
 - Claim-level CL- items (0): a 0, b 0, c 0, d 0; no answer_type 0
-- wording_log entries: 24
+- wording_log entries: 27
 
 | Level | Scope | Work | Stance | review_status | Reviewed by |
 |---|---|---|---|---|---|
@@ -85,10 +88,10 @@ Per claim: contrary entries (claim_contrary, reasons[].contrary, displaced_reaso
 ## C03
 
 - Contrary entries: 32 (claim 5, reason 26, displaced 1); named in a review file: 26; removed_contrary: 0
-- Red-team answers (86 items): a 3, b 23, c 60, d 2 (combined 2); no answer_type 0
+- Red-team answers (88 items): a 3, b 23, c 62, d 2 (combined 2); no answer_type 0
 - Review-response answers (0 items): a 0, b 0, c 0, d 0; no answer_type 0
 - Claim-level CL- items (17): a 0, b 4, c 14, d 0 (combined 1); no answer_type 0
-- wording_log entries: 30
+- wording_log entries: 32
 
 | Level | Scope | Work | Stance | review_status | Reviewed by |
 |---|---|---|---|---|---|
@@ -127,11 +130,11 @@ Per claim: contrary entries (claim_contrary, reasons[].contrary, displaced_reaso
 
 ## C04
 
-- Contrary entries: 32 (claim 0, reason 32, displaced 0); named in a review file: 22; removed_contrary: 0
-- Red-team answers (51 items): a 0, b 18, c 29, d 4; no answer_type 0
+- Contrary entries: 33 (claim 0, reason 33, displaced 0); named in a review file: 22; removed_contrary: 0
+- Red-team answers (53 items): a 0, b 20, c 29, d 4; no answer_type 0
 - Review-response answers (24 items): a 0, b 9, c 15, d 0; no answer_type 0
 - Claim-level CL- items (3): a 0, b 1, c 2, d 0; no answer_type 0
-- wording_log entries: 80
+- wording_log entries: 82
 
 | Level | Scope | Work | Stance | review_status | Reviewed by |
 |---|---|---|---|---|---|
@@ -167,14 +170,15 @@ Per claim: contrary entries (claim_contrary, reasons[].contrary, displaced_reaso
 | reason | C04-R4 | NP-Bench (Muku 2026), sequential-dependency scenarios (arxiv:2610.07261) | - | - | none |
 | reason | C04-R4 | CodeCRDT: Observation-Driven Coordination for Multi-Agent LLM Code Generation (arxiv:2510.18893) | - | - | review-round3-C04.json |
 | reason | C04-R4 | Predicting Merge Conflicts in Collaborative Software Development (doi:10.1109/esem.2019.8870173) | - | - | review-round4-C04.json, review-round5-C04.json |
+| reason | C04-R4 | Verified three-way program merge (doi:10.1145/3276535) | - | - | none |
 
 ## C05
 
 - Contrary entries: 31 (claim 0, reason 31, displaced 0); named in a review file: 27; removed_contrary: 0
-- Red-team answers (50 items): a 3, b 19, c 27, d 1; no answer_type 0
+- Red-team answers (52 items): a 3, b 21, c 27, d 1; no answer_type 0
 - Review-response answers (24 items): a 1, b 9, c 14, d 0; no answer_type 0
 - Claim-level CL- items (0): a 0, b 0, c 0, d 0; no answer_type 0
-- wording_log entries: 127
+- wording_log entries: 130
 
 | Level | Scope | Work | Stance | review_status | Reviewed by |
 |---|---|---|---|---|---|
@@ -213,10 +217,10 @@ Per claim: contrary entries (claim_contrary, reasons[].contrary, displaced_reaso
 ## C06
 
 - Contrary entries: 29 (claim 0, reason 29, displaced 0); named in a review file: 18; removed_contrary: 0
-- Red-team answers (71 items): a 4, b 20, c 47, d 0; no answer_type 0
+- Red-team answers (74 items): a 4, b 22, c 48, d 0; no answer_type 0
 - Review-response answers (0 items): a 0, b 0, c 0, d 0; no answer_type 0
 - Claim-level CL- items (8): a 0, b 3, c 5, d 0; no answer_type 0
-- wording_log entries: 48
+- wording_log entries: 50
 
 | Level | Scope | Work | Stance | review_status | Reviewed by |
 |---|---|---|---|---|---|
@@ -252,11 +256,11 @@ Per claim: contrary entries (claim_contrary, reasons[].contrary, displaced_reaso
 
 ## C07
 
-- Contrary entries: 33 (claim 0, reason 29, displaced 4); named in a review file: 17; removed_contrary: 0
-- Red-team answers (67 items): a 2, b 18, c 43, d 4; no answer_type 0
+- Contrary entries: 34 (claim 0, reason 30, displaced 4); named in a review file: 17; removed_contrary: 0
+- Red-team answers (70 items): a 2, b 20, c 44, d 4; no answer_type 0
 - Review-response answers (0 items): a 0, b 0, c 0, d 0; no answer_type 0
 - Claim-level CL- items (18): a 0, b 8, c 9, d 1; no answer_type 0
-- wording_log entries: 57
+- wording_log entries: 61
 
 | Level | Scope | Work | Stance | review_status | Reviewed by |
 |---|---|---|---|---|---|
@@ -273,6 +277,7 @@ Per claim: contrary entries (claim_contrary, reasons[].contrary, displaced_reaso
 | reason | C07-R1 | RevGuard: Transactional, Version-Bound Contracts for LLM Document Editing (arxiv:2611.40161) | - | - | none |
 | reason | C07-R1 | CoAgent: Concurrency Control for Multi-Agent Systems (arxiv:2606.15376) | - | - | none |
 | reason | C07-R1 | Verified Detection and Prevention of Concurrency Anomalies in Multi-Agent Large Language M (arxiv:2606.17182) | - | - | none |
+| reason | C07-R1 | Verified three-way program merge (doi:10.1145/3276535) | - | - | none |
 | reason | C07-R2 | Principles of transaction-oriented database recovery (doi:10.1145/289.291) | - | - | none |
 | reason | C07-R2 | The Transaction Concept: Virtues and Limitations (url:jimgray.azurewebsites.net/papers/thetransactionconcept.pdf) | - | - | none |
 | reason | C07-R2 | All File Systems Are Not Created Equal: On the Complexity of Crafting Crash-Consistent App (url:usenix.org/conference/osdi14/technical-sessions/presentation/pillai) | - | reviewed (review-round4-C07) | review-round4-C07.json |
@@ -296,11 +301,11 @@ Per claim: contrary entries (claim_contrary, reasons[].contrary, displaced_reaso
 
 ## C08
 
-- Contrary entries: 23 (claim 0, reason 23, displaced 0); named in a review file: 17; removed_contrary: 0
-- Red-team answers (48 items): a 1, b 24, c 22, d 2 (combined 1); no answer_type 0
+- Contrary entries: 24 (claim 0, reason 24, displaced 0); named in a review file: 17; removed_contrary: 0
+- Red-team answers (49 items): a 1, b 25, c 22, d 2 (combined 1); no answer_type 0
 - Review-response answers (8 items): a 0, b 5, c 3, d 0; no answer_type 0
 - Claim-level CL- items (3): a 0, b 2, c 1, d 0; no answer_type 0
-- wording_log entries: 62
+- wording_log entries: 64
 
 | Level | Scope | Work | Stance | review_status | Reviewed by |
 |---|---|---|---|---|---|
@@ -327,14 +332,15 @@ Per claim: contrary entries (claim_contrary, reasons[].contrary, displaced_reaso
 | reason | C08-R4 | Sheet Music Benchmark: Standardized Optical Music Recognition Evaluation (doi:10.48550/arxiv.2506.10488) | - | reviewed (review-round7-C08: round4 (1.1-2.3x, 1 vs 43 points) and round5 (quart | review-round4-C08.json, review-round5-C08.json, review-round7-C08.json |
 | reason | C08-R4 | A Dual Evaluation for Music Transcription (doi:10.48550/arxiv.2608.04511) | - | reviewed (review-round7-C08: round 4 found it exact; round 7 corrected the quote | review-round4-C08.json, review-round7-C08.json |
 | reason | C08-R4 | A unified representation framework for the evaluation of Optical Music Recognition systems (doi:10.1007/s10032-024-00485-8) | - | reviewed (review-round7-C08: round4 fix (directness indirect; "argue", not a fin | review-round4-C08.json, review-round5-C08.json, review-round7-C08.json |
+| reason | C08-R4 | Quotient lenses (doi:10.1145/1411204.1411257) | - | - | none |
 
 ## C09
 
 - Contrary entries: 24 (claim 0, reason 24, displaced 0); named in a review file: 20; removed_contrary: 0
-- Red-team answers (54 items): a 0, b 20, c 30, d 4; no answer_type 0
+- Red-team answers (56 items): a 0, b 22, c 30, d 4; no answer_type 0
 - Review-response answers (0 items): a 0, b 0, c 0, d 0; no answer_type 0
 - Claim-level CL- items (3): a 0, b 2, c 1, d 0; no answer_type 0
-- wording_log entries: 65
+- wording_log entries: 68
 
 | Level | Scope | Work | Stance | review_status | Reviewed by |
 |---|---|---|---|---|---|
@@ -366,10 +372,10 @@ Per claim: contrary entries (claim_contrary, reasons[].contrary, displaced_reaso
 ## C10
 
 - Contrary entries: 26 (claim 0, reason 26, displaced 0); named in a review file: 21; removed_contrary: 0
-- Red-team answers (49 items): a 2, b 21, c 26, d 0; no answer_type 0
+- Red-team answers (51 items): a 2, b 23, c 26, d 0; no answer_type 0
 - Review-response answers (18 items): a 0, b 8, c 10, d 0; no answer_type 0
 - Claim-level CL- items (3): a 0, b 2, c 1, d 0; no answer_type 0
-- wording_log entries: 86
+- wording_log entries: 87
 
 | Level | Scope | Work | Stance | review_status | Reviewed by |
 |---|---|---|---|---|---|
@@ -402,11 +408,11 @@ Per claim: contrary entries (claim_contrary, reasons[].contrary, displaced_reaso
 
 ## C11
 
-- Contrary entries: 22 (claim 0, reason 22, displaced 0); named in a review file: 14; removed_contrary: 0
-- Red-team answers (49 items): a 0, b 19, c 30, d 0; no answer_type 0
+- Contrary entries: 23 (claim 0, reason 23, displaced 0); named in a review file: 14; removed_contrary: 0
+- Red-team answers (51 items): a 0, b 20, c 31, d 0; no answer_type 0
 - Review-response answers (0 items): a 0, b 0, c 0, d 0; no answer_type 0
-- Claim-level CL- items (14): a 0, b 8, c 6, d 0; no answer_type 0
-- wording_log entries: 89
+- Claim-level CL- items (15): a 0, b 8, c 7, d 0; no answer_type 0
+- wording_log entries: 97
 
 | Level | Scope | Work | Stance | review_status | Reviewed by |
 |---|---|---|---|---|---|
@@ -421,6 +427,7 @@ Per claim: contrary entries (claim_contrary, reasons[].contrary, displaced_reaso
 | reason | C11-R2 | Are You Getting What You Pay For? Auditing Model Substitution in LLM APIs (arxiv:2504.04715) | - | - | review-round5-C11.json, review-round6-C11.json |
 | reason | C11-R2 | Same Weights, Different Words: Measuring Inter-Provider Divergence and Temperature-Zero No (doi:10.21203/rs.3.rs-9776212/v1) | - | awaiting re-review | review-round5-C11.json, review-round6-C11.json |
 | reason | C11-R2 | Real Money, Fake Models: Deceptive Model Claims in Shadow APIs (doi:10.1145/3830454.3846660) | - | awaiting re-review | review-round5-C11.json, review-round6-C11.json |
+| reason | C11-R2 | Reflections on the Reproducibility of Commercial LLM Performance in Empirical Software Eng (arxiv:2510.25506) | - | - | none |
 | reason | C11-R3 | Single-Agent LLMs Outperform Multi-Agent Systems on Multi-Hop Reasoning Under Equal Thinki (arxiv:2604.02460) | - | - | none |
 | reason | C11-R3 | Holistic Evaluation of Language Models (arxiv:2211.09110) | - | - | none |
 | reason | C11-R3 | Language Model Tokenizers Introduce Unfairness Between Languages (Petrov et al., NeurIPS 3 (doi:10.52202/075280-1608) | - | - | none |
@@ -435,11 +442,11 @@ Per claim: contrary entries (claim_contrary, reasons[].contrary, displaced_reaso
 
 ## C12
 
-- Contrary entries: 32 (claim 0, reason 32, displaced 0); named in a review file: 25; removed_contrary: 0
-- Red-team answers (47 items): a 1, b 12, c 34, d 0; no answer_type 0
+- Contrary entries: 33 (claim 0, reason 33, displaced 0); named in a review file: 25; removed_contrary: 0
+- Red-team answers (48 items): a 1, b 12, c 35, d 0; no answer_type 0
 - Review-response answers (0 items): a 0, b 0, c 0, d 0; no answer_type 0
 - Claim-level CL- items (4): a 0, b 2, c 2, d 0; no answer_type 0
-- wording_log entries: 88
+- wording_log entries: 91
 
 | Level | Scope | Work | Stance | review_status | Reviewed by |
 |---|---|---|---|---|---|
@@ -466,6 +473,7 @@ Per claim: contrary entries (claim_contrary, reasons[].contrary, displaced_reaso
 | reason | C12-R3 | Resilient Microservices: A Systematic Review of Recovery Patterns, Strategies, and Evaluat (arxiv:2512.16959) | - | reviewed: mixed, kept as contrary after round-4 corrections (independent-review- | review-round4-C12.json, review-round5-C12.json, review-round6-C12.json |
 | reason | C12-R3 | Idempotency Is Not Recovery: A Fault-Injection Study of Language-Model Agent Tool Actions  (arxiv:2611.23353) | - | - | none |
 | reason | C12-R3 | Retry Is Not Replay: Exactly-Once Recovery for Streaming LLM Inference (Rajshekar Medipall (doi:10.5281/zenodo.23377447) | - | - | none |
+| reason | C12-R3 | It's All About Speed: AI's Impact on Workflow in Music Production (arxiv:2605.29931) | - | - | none |
 | reason | C12-R4 | Using anytime algorithms in intelligent systems (doi:10.1609/aimag.v17i3.1232) | - | - | none |
 | reason | C12-R4 | From Confident Closing to Silent Failure: Characterizing False Success in LLM Agents (arxiv:2606.09863) | - | reviewed: accepted as contrary (independent-review-round3-C12, 2026-12-03) | review-round3-C12.json |
 | reason | C12-R4 | When May an Agent Stop? Evidence-Carrying Termination for Tool-Using LLMs (arxiv:2608.23623) | - | reviewed: accepted as contrary after round-4 corrections (independent-review-rou | review-round4-C12.json, review-round5-C12.json |
@@ -478,11 +486,11 @@ Per claim: contrary entries (claim_contrary, reasons[].contrary, displaced_reaso
 
 ## C13
 
-- Contrary entries: 18 (claim 0, reason 18, displaced 0); named in a review file: 14; removed_contrary: 2
-- Red-team answers (59 items): a 7, b 19, c 33, d 0; no answer_type 0
+- Contrary entries: 21 (claim 0, reason 21, displaced 0); named in a review file: 14; removed_contrary: 2
+- Red-team answers (61 items): a 7, b 21, c 33, d 0; no answer_type 0
 - Review-response answers (13 items): a 0, b 1, c 12, d 0; no answer_type 0
 - Claim-level CL- items (5): a 0, b 2, c 3, d 0; no answer_type 0
-- wording_log entries: 68
+- wording_log entries: 70
 
 | Level | Scope | Work | Stance | review_status | Reviewed by |
 |---|---|---|---|---|---|
@@ -494,6 +502,9 @@ Per claim: contrary entries (claim_contrary, reasons[].contrary, displaced_reaso
 | reason | C13-R1 | Adapting Frechet Audio Distance for Generative Music Evaluation (arxiv:2311.01616) | - | reviewed | review-round4-C13.json, review-round5-C13.json |
 | reason | C13-R1 | How Far Can Pretrained LLMs Go in Symbolic Music? Controlled Comparisons of Supervised and (acl:2026.nlp4musa-1.5) | - | - | none |
 | reason | C13-R1 | Equivalence Tests: A Practical Primer for t Tests, Correlations, and Meta-Analyses (Lakens (doi:10.1177/1948550617697177) | - | - | none |
+| reason | C13-R1 | Some Empirical Criteria for Attributing Creativity to a Computer Program (doi:10.1007/s11023-007-9066-2) | - | - | none |
+| reason | C13-R1 | Computational Creativity and Music Generation Systems: An Introduction to the State of the (doi:10.3389/frai.2020.00014) | - | - | none |
+| reason | C13-R1 | Evaluating AI Musical Creativity: Towards a Quantitative Multi-Dimensional Framework Based (arxiv:2611.14634) | - | - | none |
 | reason | C13-R3 | Defining and Characterizing Reward Hacking (Skalse et al., NeurIPS 2022) (doi:10.52202/068431-0687) | - | - | review-round3-C13.json |
 | reason | C13-R3 | Is Best-of-N the Best of Them? Coverage, Scaling, and Optimality in Inference-Time Alignme (arxiv:2503.21878) | - | - | review-round3-C13.json |
 | reason | C13-R3 | NotaGen: Advancing Musicality in Symbolic Music Generation with Large Language Model Train (doi:10.24963/ijcai.2025/1134) | - | - | review-round3-C13.json |
@@ -508,10 +519,10 @@ Per claim: contrary entries (claim_contrary, reasons[].contrary, displaced_reaso
 ## C14
 
 - Contrary entries: 18 (claim 0, reason 18, displaced 0); named in a review file: 12; removed_contrary: 1
-- Red-team answers (46 items): a 2, b 22, c 22, d 0; no answer_type 0
+- Red-team answers (48 items): a 2, b 24, c 22, d 0; no answer_type 0
 - Review-response answers (8 items): a 0, b 3, c 5, d 0; no answer_type 0
 - Claim-level CL- items (0): a 0, b 0, c 0, d 0; no answer_type 0
-- wording_log entries: 33
+- wording_log entries: 34
 
 | Level | Scope | Work | Stance | review_status | Reviewed by |
 |---|---|---|---|---|---|
@@ -536,11 +547,11 @@ Per claim: contrary entries (claim_contrary, reasons[].contrary, displaced_reaso
 
 ## C15
 
-- Contrary entries: 18 (claim 0, reason 18, displaced 0); named in a review file: 12; removed_contrary: 0
-- Red-team answers (57 items): a 5, b 19, c 31, d 2; no answer_type 0
+- Contrary entries: 20 (claim 0, reason 20, displaced 0); named in a review file: 12; removed_contrary: 0
+- Red-team answers (59 items): a 5, b 20, c 32, d 2; no answer_type 0
 - Review-response answers (0 items): a 0, b 0, c 0, d 0; no answer_type 0
 - Claim-level CL- items (3): a 1, b 2, c 0, d 0; no answer_type 0
-- wording_log entries: 46
+- wording_log entries: 48
 
 | Level | Scope | Work | Stance | review_status | Reviewed by |
 |---|---|---|---|---|---|
@@ -552,6 +563,7 @@ Per claim: contrary entries (claim_contrary, reasons[].contrary, displaced_reaso
 | reason | C15-R1 | A Survey on Deep Learning for Symbolic Music Generation: Representations, Algorithms, Eval (doi:10.1145/3597493) | - | reviewed round 4 (independent-review-round4-C15, 2026-12-03): accurate; locator  | review-round4-C15.json, review-round5-C15.json |
 | reason | C15-R1 | Generating Piano Music with Transformers: A Comparative Study of Scale, Data, and Metrics (arxiv:2511.07268) | - | reviewed round 4 (independent-review-round4-C15, 2026-12-03): accurate partly; l | review-round4-C15.json, review-round5-C15.json |
 | reason | C15-R1 | Missing Melodies: AI Music Generation and its "Nearly" Complete Omission of the Global Sou (doi:10.1609/aies.v9i3.43269) | - | - | none |
+| reason | C15-R1 | Imposing Higher-Level Structure in Polyphonic Music Generation using Convolutional Restric (arxiv:1612.04742) | - | - | none |
 | reason | C15-R2 | SIARCT-CFP: Improving Precision and the Discovery of Inexact Musical Patterns in Point-Set (ismir:2013-161) | - | - | none |
 | reason | C15-R2 | Theme Transformer (doi:10.1109/tmm.2022.3161851) | - | - | none |
 | reason | C15-R2 | Improving Motif Discovery of Symbolic Polyphonic Music with Motif Note Identification (doi:10.5334/tismir.250) | - | reviewed round 4 (independent-review-round4-C15, 2026-12-03): accurate; locator  | review-round4-C15.json, review-round5-C15.json |
@@ -562,14 +574,15 @@ Per claim: contrary entries (claim_contrary, reasons[].contrary, displaced_reaso
 | reason | C15-R3 | Repetition In Repetition Out: Towards Understanding Neural Text Degeneration from the Data (doi:10.52202/075280-3187) | - | reviewed round 4 (independent-review-round4-C15, 2026-12-03): accurate; text onl | review-round4-C15.json, review-round5-C15.json |
 | reason | C15-R4 | Assessing Top-Down and Bottom-Up Contributions to Auditory Stream Segregation and Integrat (doi:10.3389/fnins.2018.00121) | - | reviewed round 4 (independent-review-round4-C15, 2026-12-03): accurate partly; t | review-round4-C15.json, review-round5-C15.json |
 | reason | C15-R4 | Rivalry between pitch and timbre in auditory stream segregation (doi:10.1371/journal.pone.0323964) | - | reviewed round 4 (independent-review-round4-C15, 2026-12-03): accurate; extreme- | review-round4-C15.json, review-round5-C15.json |
+| reason | C15-R4 | On the Development and Practice of AI Technology for Contemporary Popular Music Production (doi:10.5334/tismir.100) | - | - | none |
 
 ## C16
 
-- Contrary entries: 27 (claim 0, reason 27, displaced 0); named in a review file: 23; removed_contrary: 0
-- Red-team answers (79 items): a 1, b 17, c 60, d 1; no answer_type 0
+- Contrary entries: 29 (claim 0, reason 29, displaced 0); named in a review file: 24; removed_contrary: 0
+- Red-team answers (83 items): a 1, b 20, c 61, d 1; no answer_type 0
 - Review-response answers (0 items): a 0, b 0, c 0, d 0; no answer_type 0
 - Claim-level CL- items (7): a 0, b 3, c 4, d 0; no answer_type 0
-- wording_log entries: 46
+- wording_log entries: 51
 
 | Level | Scope | Work | Stance | review_status | Reviewed by |
 |---|---|---|---|---|---|
@@ -595,6 +608,8 @@ Per claim: contrary entries (claim_contrary, reasons[].contrary, displaced_reaso
 | reason | C16-R3 | The Effect of Expert Performance Microtiming on Listeners' Experience of Groove in Swing o (doi:10.3389/fpsyg.2016.01487) | - | - | review-round3-C16.json |
 | reason | C16-R3 | Computational Models of Expressive Music Performance: A Comprehensive and Critical Review (doi:10.3389/fdigh.2018.00025) | - | reviewed (review rounds 4-5) | review-round4-C16.json |
 | reason | C16-R3 | Pop Music Transformer: Beat-based Modeling and Generation of Expressive Pop Piano Composit (doi:10.1145/3394171.3413671) | - | reviewed (review rounds 4-5) | review-round4-C16.json |
+| reason | C16-R3 | Computational Models of Expressive Music Performance: A Comprehensive and Critical Review (doi:10.3389/fdigh.2018.00025) | - | - | review-round4-C16.json |
+| reason | C16-R3 | MusPyExpress: Extending MusPy with Enhanced Expression Text Support (arxiv:2608.21678) | - | - | none |
 | reason | C16-R4 | Syncopation creates the sensation of groove in synthesized music examples (doi:10.3389/fpsyg.2014.01036) | - | - | none |
 | reason | C16-R4 | Dance Music Classification: A Tempo-Based Approach (ismir:2004-151) | - | - | review-round2-C15-C16-C18-C19.json, review-round5-C16.json, review-round6-C16.json |
 | reason | C16-R4 | The GTZAN dataset: Its contents, its faults, their effects on evaluation, and its future u (arxiv:1306.1461) | - | reviewed (review rounds 4-5) | review-round4-C16.json, review-round5-C16.json |
@@ -603,11 +618,11 @@ Per claim: contrary entries (claim_contrary, reasons[].contrary, displaced_reaso
 
 ## C17
 
-- Contrary entries: 22 (claim 0, reason 22, displaced 0); named in a review file: 16; removed_contrary: 0
-- Red-team answers (44 items): a 2, b 19, c 24, d 0 (combined 1); no answer_type 0
+- Contrary entries: 27 (claim 0, reason 27, displaced 0); named in a review file: 16; removed_contrary: 0
+- Red-team answers (48 items): a 2, b 23, c 24, d 0 (combined 1); no answer_type 0
 - Review-response answers (12 items): a 0, b 4, c 5, d 3; no answer_type 0
 - Claim-level CL- items (4): a 0, b 2, c 2, d 0; no answer_type 0
-- wording_log entries: 58
+- wording_log entries: 61
 
 | Level | Scope | Work | Stance | review_status | Reviewed by |
 |---|---|---|---|---|---|
@@ -621,10 +636,14 @@ Per claim: contrary entries (claim_contrary, reasons[].contrary, displaced_reaso
 | reason | C17-R1 | Segment-Factorized Full-Song Generation on Symbolic Piano Music (Chen, Tan, Yang; NeurIPS  (arxiv:2510.05881) | - | - | none |
 | reason | C17-R1 | PhraseVAE and PhraseLDM: Latent Diffusion for Full-Song Multitrack Symbolic Music Generati (arxiv:2512.11348) | - | - | none |
 | reason | C17-R1 | Anchored Cyclic Generation: A Novel Paradigm for Long-Sequence Symbolic Music Generation ( (arxiv:2604.05343) | - | - | none |
+| reason | C17-R1 | On the Development and Practice of AI Technology for Contemporary Popular Music Production (doi:10.5334/tismir.100) | - | - | none |
+| reason | C17-R1 | Workflow-Based Evaluation of Music Generation Systems (arxiv:2507.01022) | - | - | none |
 | reason | C17-R2 | Museformer: Transformer with Fine- and Coarse-Grained Attention for Music Generation (arxiv:2210.10349) | - | reviewed: contrary, sentence confirmed, bearing narrowed to an anecdote (indepen | review-round4-C17.json, review-round6-C17.json |
 | reason | C17-R2 | The Curious Case of Neural Text Degeneration (arxiv:1904.09751) | - | reviewed: contrary, numbers confirmed, bearing narrowed to greedy or beam decodi | review-round4-C17.json, review-round6-C17.json |
 | reason | C17-R2 | Repetition In Repetition Out: Towards Understanding Neural Text Degeneration from the Data (doi:10.52202/075280-3187) | - | reviewed: contrary, quotes confirmed, music bearing marked as extrapolation (ind | review-round4-C17.json, review-round6-C17.json |
 | reason | C17-R2 | Developing and evaluating computational models of musical style (doi:10.1017/s0890060414000687) | - | reviewed: contrary (weak null), direct, never counted; Table 3 p. 38 (independen | review-round7-C17.json |
+| reason | C17-R2 | On and On: Repetition as Process and Pleasure in Electronic Dance Music (doi:10.30535/mto.11.4.2) | - | - | none |
+| reason | C17-R2 | On Creativity, Music's AI Completeness, and Four Challenges for Artificial Musical Creativ (doi:10.5334/tismir.104) | - | - | none |
 | reason | C17-R3 | Embracing Ambiguity in the Analysis of Form in Pop/Rock Music, 1982-1991 (doi:10.30535/mto.23.3.4) | - | reviewed: contrary, accurate; bearing softened to a limit (independent-review-ro | review-round3-C17.json |
 | reason | C17-R3 | Evaluating Hierarchical Structure in Music Annotations (doi:10.3389/fpsyg.2017.01337) | - | reviewed: contrary, accurate; genre mix and SPAM difficulty sampling added (inde | review-round4-C17.json, review-round6-C17.json |
 | reason | C17-R4 | Music FaderNets: Controllable Music Generation Based On High-Level Features via Low-Level  (arxiv:2007.15474) | - | - | none |
@@ -633,14 +652,15 @@ Per claim: contrary entries (claim_contrary, reasons[].contrary, displaced_reaso
 | reason | C17-R4 | TenseMusic: An automatic prediction model for musical tension (doi:10.31234/osf.io/xck3w) | - | reviewed: contrary, numbers confirmed; version preprint; bearing narrowed to lou | review-round4-C17.json, review-round6-C17.json |
 | reason | C17-R4 | MuseMorphose: Full-Song and Fine-Grained Piano Music Style Transfer With One Transformer V (doi:10.1109/taslp.2023.3270726) | mixed | reviewed: numbers confirmed; bearing narrowed to training objective; mixed rathe | review-round4-C17.json, review-round6-C17.json |
 | reason | C17-R4 | An Exploration of Controllability in Symbolic Music Infilling (doi:10.1109/access.2025.3554648) | mixed | reviewed: mixed, accurate; balancing half added (independent-review-round5-C17,  | review-round5-C17.json, review-round6-C17.json |
+| reason | C17-R4 | The Functions of Continuous Processes in Contemporary Electronic Dance Music (doi:10.30535/mto.27.2.7) | - | - | none |
 
 ## C18
 
-- Contrary entries: 19 (claim 0, reason 19, displaced 0); named in a review file: 15; removed_contrary: 0
-- Red-team answers (56 items): a 1, b 20, c 35, d 0; no answer_type 0
+- Contrary entries: 20 (claim 0, reason 20, displaced 0); named in a review file: 15; removed_contrary: 0
+- Red-team answers (57 items): a 1, b 20, c 36, d 0; no answer_type 0
 - Review-response answers (0 items): a 0, b 0, c 0, d 0; no answer_type 0
 - Claim-level CL- items (7): a 0, b 5, c 2, d 0; no answer_type 0
-- wording_log entries: 49
+- wording_log entries: 50
 
 | Level | Scope | Work | Stance | review_status | Reviewed by |
 |---|---|---|---|---|---|
@@ -651,6 +671,7 @@ Per claim: contrary entries (claim_contrary, reasons[].contrary, displaced_reaso
 | reason | C18-R2 | Understanding and Compressing Music with Maximal Transformable Patterns (doi:10.1007/978-3-031-34732-0_24) | - | - | none |
 | reason | C18-R2 | In Search of the Consensus Among Musical Pattern Discovery Algorithms (doi:10.5281/zenodo.1417105) | - | reviewed (review-round4-C18: valid contrary, finding was wrong (range misreporte | review-round4-C18.json, review-round5-C18.json |
 | reason | C18-R2 | Improving Motif Discovery of Symbolic Polyphonic Music with Motif Note Identification (doi:10.5334/tismir.250) | - | reviewed (review-round5-C18: finding correct; bearing ratio corrected to 3-9x) | review-round4-C18.json, review-round5-C18.json, review-round6-C18.json |
+| reason | C18-R2 | The Concept Album as Visual-Sonic-Textual Spectacle: The Transmedial Storyworld of Coldpla (doi:10.5429/2079-3871(2016)v6i2.6en) | - | - | none |
 | reason | C18-R3 | An album is a story: Feature arcs in sequences of tracks (doi:10.1371/journal.pone.0316963) | - | - | review-round3-C18.json |
 | reason | C18-R3 | Empirical Analysis of Track Selection and Ordering in Electronic Dance Music Using Audio F (ismir:2013-210) | - | - | none |
 | reason | C18-R3 | Order, context and popularity bias in next-song recommendations (doi:10.1007/s13735-019-00169-8) | - | reviewed (round 3): valid contrary, weak | review-round3-C18.json |
@@ -666,11 +687,11 @@ Per claim: contrary entries (claim_contrary, reasons[].contrary, displaced_reaso
 
 ## C19
 
-- Contrary entries: 20 (claim 0, reason 20, displaced 0); named in a review file: 19; removed_contrary: 0
-- Red-team answers (49 items): a 4, b 15, c 30, d 0; no answer_type 0
+- Contrary entries: 27 (claim 0, reason 27, displaced 0); named in a review file: 19; removed_contrary: 0
+- Red-team answers (56 items): a 4, b 20, c 32, d 0; no answer_type 0
 - Review-response answers (60 items): a 0, b 10, c 50, d 0; no answer_type 0
 - Claim-level CL- items (4): a 0, b 2, c 2, d 0; no answer_type 0
-- wording_log entries: 59
+- wording_log entries: 63
 
 | Level | Scope | Work | Stance | review_status | Reviewed by |
 |---|---|---|---|---|---|
@@ -679,6 +700,8 @@ Per claim: contrary entries (claim_contrary, reasons[].contrary, displaced_reaso
 | reason | C19-R1 | Extracting memorized pieces of (copyrighted) books from open-weight language models (doi:10.48550/arxiv.2505.12546) | - | reviewed (review-round3-C19) | review-round3-C19.json |
 | reason | C19-R1 | Influence Functions in Deep Learning Are Fragile (doi:10.48550/arxiv.2006.14651) | - | reviewed (review-round3-C19) | review-round3-C19.json |
 | reason | C19-R1 | The Files are in the Computer: On Copyright, Memorization, and Generative AI (arxiv:2404.12590) | - | - | none |
+| reason | C19-R1 | Verifying Provenance of Digital Media: Why the C2PA Specifications Fall Short (arxiv:2604.24890) | - | - | none |
+| reason | C19-R1 | Who Asked for This? Inline Annotations as Authoring Transactions for Provenance in Agentic (arxiv:2609.40126) | - | - | none |
 | reason | C19-R2 | Symbolic Melodic Similarity: State of the Art and Future Challenges (doi:10.1162/comj_a_00359) | - | - | review-round4-C19.json, review-round5-C19.json |
 | reason | C19-R2 | On Inter-rater Agreement in Audio Music Similarity (doi:10.5281/zenodo.1416969) | - | reviewed (review-round3-C19) | review-round3-C19.json |
 | reason | C19-R2 | Agreement among human and automated estimates of similarity in a global music sample (doi:10.31234/osf.io/76fmq) | - | reviewed (review-round3-C19) | review-round3-C19.json |
@@ -687,21 +710,26 @@ Per claim: contrary entries (claim_contrary, reasons[].contrary, displaced_reaso
 | reason | C19-R2 | Towards Assessing Data Replication in Music Generation with Music Similarity Metrics on Ra (doi:10.48550/arxiv.2407.14364) | - | reviewed (review-round3-C19) | review-round3-C19.json |
 | reason | C19-R2 | Attribution-by-design: Ensuring Inference-Time Provenance in Generative Music Systems (arxiv:2510.08062) | - | reviewed (review-round3-C19) | review-round4-C19.json, review-round5-C19.json |
 | reason | C19-R2 | Computational Copyright: Towards A Royalty Model for Music Generative AI (arxiv:2312.06646) | - | reviewed (review-round3-C19) | review-round4-C19.json, review-round5-C19.json |
+| reason | C19-R2 | MelodySim: Measuring Melody-aware Music Similarity for Plagiarism Detection (arxiv:2505.20979) | - | - | none |
+| reason | C19-R2 | Towards AI-Generated Music Plagiarism Detection as a Version Identification Problem (arxiv:2610.09075) | - | - | none |
+| reason | C19-R2 | Music Plagiarism Detection: Problem Formulation and a Segment-based Solution (arxiv:2601.21260) | - | - | none |
 | reason | C19-R3 | A large-scale audit of dataset licensing and attribution in AI (doi:10.1038/s42256-024-00878-8) | - | - | review-round4-C19.json, review-round5-C19.json |
 | reason | C19-R3 | Sound Check: Auditing Recent Audio Dataset Practices (doi:10.1609/aies.v8i1.36528) | - | - | review-round2-C15-C16-C18-C19.json, review-round3-C19.json, review-round5-C19.json |
 | reason | C19-R3 | An Empirical Analysis of Machine Learning Model and Dataset Documentation, Supply Chain, a (doi:10.1145/3776739) | - | reviewed (review-round3-C19) | review-round3-C19.json |
 | reason | C19-R3 | How Do Data Owners Say No? A Case Study of Data Consent Mechanisms in Web-Scraped Vision-L (doi:10.1609/aaai.v40i45.41225) | - | reviewed (review-round3-C19) | review-round3-C19.json |
 | reason | C19-R3 | Systematic analysis of 32,111 AI model cards characterizes documentation practice in AI (doi:10.1038/s42256-024-00857-z) | - | reviewed (review-round3-C19) | review-round3-C19.json |
+| reason | C19-R3 | Transparency as Architecture: Structural Compliance Gaps in EU AI Act Article 50 II (arxiv:2603.26983) | - | - | none |
+| reason | C19-R3 | Missing the Mark: Adoption of Watermarking for Generative AI Systems in Practice and Impli (doi:10.1002/poi3.70041) | - | - | none |
 | reason | C19-R4 | A Statistical Analysis of the Relationship between Harmonic Surprise and Preference in Pop (doi:10.3389/fnhum.2017.00263) | - | reviewed (review-round3-C19) | review-round3-C19.json, review-round4-C19.json |
 | reason | C19-R4 | Familiarity and Novelty in Aesthetic Preference: The Effects of the Properties of the Artw (doi:10.3389/fpsyg.2021.694927) | - | reviewed (review-round3-C19) | review-round3-C19.json |
 
 ## C20
 
-- Contrary entries: 26 (claim 0, reason 26, displaced 0); named in a review file: 21; removed_contrary: 0
-- Red-team answers (67 items): a 1, b 13, c 50, d 3; no answer_type 0
+- Contrary entries: 29 (claim 0, reason 29, displaced 0); named in a review file: 21; removed_contrary: 0
+- Red-team answers (75 items): a 3, b 17, c 54, d 3 (combined 2); no answer_type 0
 - Review-response answers (51 items): a 0, b 0, c 50, d 1; no answer_type 0
 - Claim-level CL- items (7): a 0, b 2, c 5, d 0; no answer_type 0
-- wording_log entries: 52
+- wording_log entries: 56
 
 | Level | Scope | Work | Stance | review_status | Reviewed by |
 |---|---|---|---|---|---|
@@ -715,6 +743,7 @@ Per claim: contrary entries (claim_contrary, reasons[].contrary, displaced_reaso
 | reason | C20-R1 | How Is ChatGPT's Behavior Changing Over Time? (doi:10.1162/99608f92.5317da47) | - | awaiting re-review | review-round3-C20.json, review-round4-C20.json |
 | reason | C20-R1 | Reproducibility of neuroimaging analyses across operating systems (Glatard et al.; Frontie (doi:10.3389/fninf.2015.00012) | - | - | none |
 | reason | C20-R1 | The pitfalls of verifying floating-point computations (David Monniaux; ACM TOPLAS 30(3):12 (doi:10.1145/1353445.1353446) | - | - | none |
+| reason | C20-R1 | The Devil Is in the Command Line: Associating the Compiler Flags With the Binary and Build (arxiv:2312.13463) | - | - | none |
 | reason | C20-R2 | mir_eval: A Transparent Implementation of Common MIR Metrics (url:colinraffel.com/publications/ismir2014mir_eval.pdf) | - | - | none |
 | reason | C20-R2 | Lessons from the Trenches on Reproducible Evaluation of Language Models (doi:10.48550/arxiv.2405.14782) | - | awaiting re-review | review-round3-C20.json |
 | reason | C20-R2 | Implementation Matters in Deep Policy Gradients: A Case Study on PPO and TRPO (doi:10.48550/arxiv.2005.12729) | - | awaiting re-review | review-round3-C20.json |
@@ -731,3 +760,5 @@ Per claim: contrary entries (claim_contrary, reasons[].contrary, displaced_reaso
 | reason | C20-R4 | Systematic analysis of 32,111 AI model cards characterizes documentation practice in AI (doi:10.1038/s42256-024-00857-z) | - | awaiting re-review | review-round3-C20.json, review-round4-C20.json |
 | reason | C20-R4 | Leakage and the reproducibility crisis in machine-learning-based science (doi:10.1016/j.patter.2023.100804) | - | awaiting re-review | review-round3-C20.json, review-round4-C20.json, review-round5-C20.json |
 | reason | C20-R4 | State of the Art: Reproducibility in Artificial Intelligence (doi:10.1609/aaai.v32i1.11503) | - | awaiting re-review | review-round4-C20.json, review-round5-C20.json |
+| reason | C20-R4 | Introducing the FAIR Principles for research software (doi:10.1038/s41597-022-01710-x) | - | - | none |
+| reason | C20-R4 | Packaging research artefacts with RO-Crate (doi:10.3233/ds-210053) | - | - | none |

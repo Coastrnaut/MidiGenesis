@@ -1,0 +1,371 @@
+{
+  "field": "rse",
+  "reviewer_persona": "Research software engineering and open-science reproducibility referee (JOSS / ReScience C / ACM REP / artifact-evaluation committee): computational reproducibility studies, FAIR research software, provenance packaging (W3C PROV, RO-Crate, BagIt), LLM-evaluation nondeterminism, ACM badge criteria.",
+  "claims_covered": [
+    "C01",
+    "C05",
+    "C09",
+    "C10",
+    "C11",
+    "C12",
+    "C14",
+    "C20"
+  ],
+  "summary": "The paper is unusually candid about what it does not reproduce, and the record-and-replay design of X8 (183 recorded LLM plans re-realised byte-identically, with plans, hashes and wire logs under version control) is the right answer to LLM nondeterminism. The reproducibility statement and artifact manifest, however, are not yet at the level an artifact-evaluation committee would badge, and some scope statements are inaccurate. (1) The paper locates libm dependence in the Gaussian sampler's one strategy and four chaotic engines, but at the pin the default song humanisation (song.h:49 humanize = true; song.cpp:298 -> rhythm_arrangement.cpp:661-671) calls the Gaussian sampler and std::sin for every non-drum track, and contour_wave (std::sin), used 25 times in the recorded MG-286 plans, plus groove, melodic-expectation, math and spectral engines call log/exp/sin/cos/pow; so X1's 72 generate pairs and part of X8 depend on the runtime math library. (2) The one-machine limitation is partly self-imposed: the CI already re-executes pinned-hash tests on a second machine with a second OS build, compiler and Qt version (windows-2022, VS2022, Qt 6.8.3 vs Windows 11 26300, VS2026 19.51, Qt 6.11.1), which the paper undersells as 'two compilers on one operating system'; making the X1/X8 census a CI job would turn the proposal into a result at near-zero cost. (3) The artifact manifest omits X8, lists the X4 command as '(pending)', records no compiler, SDK, UCRT or CMake version, uses mixed and absolute paths, has no generator in the repository, and points to outputs held only on the authors' disk with no archival identifier. (4) I re-verified the manifest on this checkout: inputs 2/2, scripts 12/12, outputs 11/11 and both executables match, but 0 of 20 fixture hashes match, because the hashes are of the LF repository blobs while Git for Windows' default autocrlf checkout has CRLF files and .gitattributes does not pin docs/lab/ep-pilot, songs or songs2. (5) Recorded LLM-run metadata lacks sampling parameters and, for Qwen, the weights checksum and runtime version, which C11's 'recorded configuration' argument needs. None of these overturns a result; all are fixable before submission and most by documentation.",
+  "strengths": [
+    "Terminology is defined explicitly (repeatability in ACM 2016 terms, methods reproducibility in Goodman et al.'s, with Plesser) and the claim never slides into reproduction by others; 'LLM results are recorded, not reproducible' is stated in C20, sec 5.1 and the conclusion.",
+    "X8 is a sound record-and-replay design: the 183 accepted plans, cells.jsonl and wire.jsonl are committed under .autonomy/evidence/MG-286 (209 tracked files, all 183 .mgl present), every plan matched its recorded hash, and the MIDI export version change was reconciled through a versioned re-encoder rather than hidden.",
+    "The manifest is largely verifiable: on this checkout the briefs, analysis plan, 12 scripts, 11 run outputs and both executables match their SHA-256 entries exactly.",
+    "Departures are logged append-only (22 deviations), including the unrecorded compiler version (18) and the unlogged analyze runs (9), and the X1 'generic property' framing avoids presenting seeded repetition as a contribution.",
+    "C12 records the price basis with its source and read date (real-run-meta.json), so spend figures can be recomputed from token counts.",
+    "C09, C10 and C11 are labelled design rationale with their untested parts named; the paper does not claim crash safety, traffic minimisation or comparability benefits it has not measured."
+  ],
+  "recommendation": "major",
+  "grade_proposals": {
+    "C01": "B: unchanged; X8 is replay of recorded output, which is the reproducible part; add the missing sampling and runtime metadata (rse-07) so the comparative arms can be repeated.",
+    "C05": "B: unchanged as a literature claim; state that MidiGenesis's default record (hashes, usage, accepted results; failed attempts keep only an error string) does not support the trace-based failure classification the claim describes (rse-08).",
+    "C09": "C: design rationale; a second-machine archive round trip on the CI runner would be the cheapest step toward a measured R4 (rse-09).",
+    "C10": "C: unchanged; the manifest's 'network: none' is a declaration, already conceded by the deferred traffic capture.",
+    "C11": "C: stays design rationale; 'recorded configurations' must include sampling parameters, local weights checksum and runtime version, otherwise the recorded configuration is incomplete (rse-07, major, unanswered until fixed).",
+    "C12": "B: unchanged; no new objection from this lens.",
+    "C14": "B: unchanged; X7 values from unlogged analyze runs are already disclosed (deviation 9) and the script regenerates them.",
+    "C20": "B if rse-01..rse-04 are answered (corrected libm scope, CI cross-machine census or corrected wording, complete manifest with an archival identifier, fixture hashes that verify on a default checkout); D under the rubric while they remain unanswered. Not A: R3 and R4 are conceded and only the authors have re-executed."
+  },
+  "questions": [
+    "Which presets used by the 24 briefs have non-zero humanize options, and does the X1 prose path therefore call RandomStream::gaussian and std::sin for every non-drum track?",
+    "Do the CI pinned-hash tests (tests/unit/test_mgl_corpus.cpp, corpus fixtures with contour_wave) run on every push, and has any CI run failed only on a hash mismatch? If not, may the paper report CI as a second machine, OS build, compiler and Qt version?",
+    "Were the X1 and X5 fixtures compiled from LF or CRLF working copies, and does the MGL compiler produce identical output for both?",
+    "Where will the run outputs (out/paper-exp/run1, out/paper-exp/x8) be deposited for review and after acceptance, and under which persistent identifier?",
+    "How was artifact-manifest.json produced, and why does it not include X8 (whose own manifest uses absolute C:/GIT/MidiGenesis paths)?",
+    "What temperature/top-p did the MG-286 harness send (or leave at provider default), and which LM Studio and llama.cpp runtime versions and GGUF file served qwen/qwen3.8-27b Q4_K_M?"
+  ],
+  "objections": [
+    {
+      "id": "rse-01",
+      "target": "C20-R1; sec 5.1; sec 8 limitation 10; sec 7.1 'Determinism across machines'",
+      "severity": "major",
+      "kind": "overclaim",
+      "text": "The paper localises runtime-library dependence to 'the Gaussian sampler and four chaotic engines' and says whether any X1 piece used them 'was not verified'. At the pin the dependence is much wider and reaches the tested paths. Song generation humanises every non-drum track by default (include/midigenesis/generators/song.h:49 'bool humanize = true'; src/generators/song.cpp:298), and humanize (src/generators/rhythm_arrangement.cpp:661-671) draws three Gaussian variates per note (RandomStream::gaussian, std::log and std::cos at src/core/random.cpp:69-73) and computes a std::sin phrase arc before std::lround; the MGL pipeline's humanize transform does the same (src/generators/pipeline.cpp:491-499). Further calls: Contour::Wave uses std::sin (src/generators/melody.cpp:45), and contour_wave appears 25 times as an ENGINE in the recorded MG-286 plans that X8 replays; groove algorithms draw Gaussian variates (groove_algorithms.cpp:105-109); melodic_expectation.cpp:132-136 (log, exp), math_engines.cpp:379-387 (log, exp, pow) and spectral_mappings.cpp:48-166 (sin, cos). So X1's 72 generate pairs and part of X8 depend on the UCRT's transcendental functions, which are not correctly rounded in binary64 (errors up to 2.4 ULP measured for one library) and differ between implementations. The practical risk is uneven: a single non-iterated sin or log followed by lround flips a tick or velocity only when a value lies within a few ULP of a rounding boundary, while iterated chaotic maps amplify differences. The conclusion 'byte identity is expected only for the same binary and runtime library' stays correct, but the description of which code depends on the runtime is wrong.",
+      "basis": [
+        "arxiv:2509.05666",
+        "arxiv:2402.07530",
+        "reasoning"
+      ],
+      "prior_status": "answer_insufficient",
+      "prior_ref": "systems-03",
+      "proposed_answer": "narrow",
+      "proposed_wording": "The offline path calls library transcendental functions throughout: default humanisation (Gaussian timing, velocity and gate offsets and a sine phrase arc on every non-drum track), the wave contour, groove, expectation, spectral and math engines, and four chaotic engines. IEEE 754 does not fix these functions, so byte identity is expected only for the same binary and runtime library; non-iterated uses change output only near rounding boundaries, iterated chaotic maps can diverge. X1's generate pairs and X8 plans using contour_wave depend on this library."
+    },
+    {
+      "id": "rse-02",
+      "target": "C20 (claim text, R1); Reproducibility statement; sec 8 limitation 1; Table 8 X1 rerun",
+      "severity": "major",
+      "kind": "missing comparison",
+      "text": "The one-machine limitation is partly self-imposed and the existing cross-machine evidence is mis-described. The CI (.github/workflows/windows-ci.yml at the pin) runs on a GitHub windows-2022 runner with Visual Studio 2022 and Qt 6.8.3, while the paper's runs used Windows 11 build 26300, MSVC 19.51 (Visual Studio 2026) and Qt 6.11.1. When CI is green, the pinned SMF fingerprints of the MGL corpus (tests/unit/test_mgl_corpus.cpp; the corpus uses contour_wave, hence std::sin) are reproduced on a second machine, a second Windows build (and so very probably a second UCRT build), a second compiler and a second Qt version. The paper calls this 'weak evidence across two compilers on one operating system'. It is more than that, and it shows a cheap route to the experiment the paper only proposes: run the X1 census and the X8 measures 1-4 as a CI job against committed reference hashes. That would still be the same team (repeatability under a varied environment, not reproduction by others), but it would replace 'proposed' with a measured cross-machine, cross-compiler, cross-runtime result for the deterministic path. Note also that the chaotic engines tested in tests/unit/test_dynamical_systems.cpp compare against in-test reference recomputation with a 1e-4 tolerance on the same machine, so they cannot detect cross-runtime drift; only pinned-hash tests can.",
+      "basis": [
+        "arxiv:2402.07530",
+        "arxiv:2312.13463",
+        "reasoning"
+      ],
+      "prior_status": "answer_insufficient",
+      "prior_ref": "stats-09",
+      "proposed_answer": "narrow",
+      "proposed_wording": "CI builds (windows-2022 runner, Visual Studio 2022, Qt 6.8.3) and the study build (Windows 11 26300, MSVC 19.51, Qt 6.11.1) pass the same pinned MIDI fingerprints for the MGL corpus when CI is green: a same-team observation across two machines, Windows builds, compilers and Qt versions for those fixtures only. Running the X1 and X8 censuses in CI against committed hashes is planned (or: reported in Appendix G.1)."
+    },
+    {
+      "id": "rse-03",
+      "target": "Reproducibility statement and artifact availability; artifact-manifest.json; C20-R1, C20-R4",
+      "severity": "major",
+      "kind": "method",
+      "text": "As an artifact the study would not receive 'Artifacts Available' and would struggle for 'Functional'. (a) No persistent identifier or archival deposit: the repository URL is withheld, the release tag is held, and the X1-X7 and X8 run outputs live only in the gitignored out/ directory on the authors' disk (out/ is ignored by .gitignore:71). GitHub and similar hosts are not archives; in a survey of SE papers about 14% of artifact URLs were already dead (26.47% for 2014 papers), and FAIR4RS asks for a globally unique, persistent identifier per version (F1, F1.2) and detailed provenance (R1.2). An anonymised deposit (for example a Zenodo record or a Software Heritage snapshot at the pin, with a BagIt or RO-Crate manifest) is possible during double-blind review. (b) The manifest omits X8 entirely; X8 has a separate manifest inside out/paper-exp/x8/manifest.json and exp/x8-results.json whose 187 input keys are absolute paths on the authors' machine (C:/GIT/MidiGenesis/.autonomy/evidence/...). (c) The X4 command is recorded as 'python -I docs/lab/paper/exp/x4_run.py (pending)' although X4 outputs are hashed. (d) The environment block has no compiler version (deviation 18), no Windows SDK, UCRT, CMake or Qt build provenance; Qt is found 'via CMAKE_PREFIX_PATH, QTDIR or the default Qt installer root' (CMakePresets.json), so no lock pins it. (e) No script in the repository writes artifact-manifest.json, so the manifest's own provenance is undocumented. (f) Paths mix bare names, out/... prefixes and backslash keys ('docs/lab/paper/exp\\x12_run.py'). Conceding that 'outside readers cannot yet re-execute' (stats-05) answers whether others have reproduced the work; it does not answer whether the artifact is complete and durable, which is what an evaluation committee checks first.",
+      "basis": [
+        "doi:10.1038/s41597-022-01710-x",
+        "arxiv:2008.01046",
+        "doi:10.3233/DS-210053",
+        "arxiv:2512.00651"
+      ],
+      "prior_status": "answer_insufficient",
+      "prior_ref": "stats-05",
+      "proposed_answer": "concede",
+      "proposed_wording": "Before submission: one manifest (generated by a committed script) covering X1-X8 with repository-relative paths, exact commands for every experiment, and the full toolchain (MSVC 19.51.36260.0, Windows SDK, UCRT and CMake versions, Qt 6.11.1 source and hash); source at the pin, scripts and all run outputs deposited in an archive with a persistent identifier (anonymised for review). If this cannot be done, state in the reproducibility statement that the run outputs are held only by the authors and have no archival identifier."
+    },
+    {
+      "id": "rse-04",
+      "target": "artifact-manifest.json 'fixtures'; sec 4.2 'The manifest hashes the briefs, plan, scripts, fixtures and outputs'; C20-R1",
+      "severity": "major",
+      "kind": "method",
+      "text": "On a default Windows checkout the manifest's fixture hashes fail. I recomputed every manifest entry on this checkout: briefs and plan 2/2, scripts 12/12, outputs 11/11 and both executables match, but 0 of 20 fixtures match. The 20 hashes are SHA-256 of the LF repository blobs (01_ignition.mgl: de3a22ef... equals the hash of 'git show 6e97dd06:docs/lab/ep-pilot/01_ignition.mgl'), while with core.autocrlf=true, the Git for Windows default and the setting of this checkout, the working files carry CRLF (01_ignition.mgl has 39 CRLF lines; its file hash is c3fe38b1...). After CRLF-to-LF normalisation all 20 match. The repository's .gitattributes protects other evidence with -text (.autonomy/**, MusicXML and r6_export fixtures) but not docs/lab/ep-pilot, docs/lab/songs or docs/lab/songs2. Moreover x12_run.py compiles whatever the working tree holds and records no per-fixture input hash at run time (x12_run.py:64-79), so the bytes X1 and X5 actually compiled are not recorded; if the MGL compiler is line-ending-insensitive this is harmless for the results, but an evaluator's first checksum pass fails on 20 entries and the paper does not say which line endings were compiled.",
+      "basis": [
+        "reasoning"
+      ],
+      "prior_status": "new",
+      "prior_ref": "",
+      "proposed_answer": "concede",
+      "proposed_wording": "Add 'docs/lab/ep-pilot/*.mgl docs/lab/songs/*.mgl docs/lab/songs2/*.mgl -text' (or eol=lf) to .gitattributes as a post-pin engineering chore, record in the manifest that fixture hashes are of the LF repository blobs, and have the run scripts hash each input as read. State in deviations which line endings X1 and X5 compiled."
+    },
+    {
+      "id": "rse-05",
+      "target": "C20-R1; sec 5.1 X1; Table 8 (X1 rerun); sec 10 future work 4",
+      "severity": "minor",
+      "kind": "method",
+      "text": "X1 recorded no output hashes for its 60 MGL-fixture compiles: x1_pairs.jsonl rows hold only booleans (identical_bytes, identical_events), and the .mid files exist only under the gitignored out/paper-exp/run1/mgl. The 72 prose outputs have hashes in x2_runs.jsonl (mid_sha256), and X8 compares with recorded hashes, but the fixture half of X1 has no committed reference against which a second machine could be compared. A cross-machine rerun therefore cannot test the X1 fixture results without first re-establishing a reference on the original machine.",
+      "basis": [
+        "reasoning"
+      ],
+      "prior_status": "new",
+      "prior_ref": "",
+      "proposed_answer": "concede",
+      "proposed_wording": "Commit a table of SHA-256 for every X1 output (prose and fixture, per seed) beside x8-results.json so cross-machine reruns compare against a fixed reference."
+    },
+    {
+      "id": "rse-06",
+      "target": "Reproducibility statement ('independent verification'); sec 5.8 'An independent verification reran the analysis'",
+      "severity": "minor",
+      "kind": "overclaim",
+      "text": "The verification of X8 was a separate agent session of the same project on the same workstation, build and inputs. In ACM terms that is repeatability (same team, same setup); calling it 'independent' in a reproducibility statement invites the reading of reproduction by others, which the paper elsewhere disclaims. The statement on AI assistance already discloses that it was an agent session (ethics-03), but the word remains in sec 5.8 and the reproducibility statement. Agent-run reproduction is also not yet a validated check: on CORE-Bench the best agent reproduced 21% of the hardest tasks (Sec 4), so an agent's success is a useful smoke test, not an independence guarantee.",
+      "basis": [
+        "arxiv:2409.11363",
+        "arxiv:2510.25506"
+      ],
+      "prior_status": "answer_insufficient",
+      "prior_ref": "ethics-03",
+      "proposed_answer": "narrow",
+      "proposed_wording": "A second agent session on the same machine and build reran the analysis and reproduced both result files byte for byte (a same-team repetition, not an independent reproduction)."
+    },
+    {
+      "id": "rse-07",
+      "target": "C11-R2, C11 (claim text 'recorded model versions'); C01 (X8 inputs); sec 5.8 Inputs; Appendix H RQ11",
+      "severity": "major",
+      "kind": "construct validity",
+      "text": "C11 rests on recording configurations so that comparisons are interpretable, and X8 and the planned RQ11 arms rest on the MG-286 records. Those records omit configuration fields that reproducibility studies of LLM research find decisive. The MG-286 wire.jsonl dispatch and result events record model name, max_tokens, token counts and response_model ('claude-opus-5-5'), but no sampling parameters (temperature, top-p/top-k, or a statement that provider defaults applied); real-run-meta.json names the local model as 'qwen/qwen3.8-27b (Q4_K_M) in LM Studio' with context length 66048, but no GGUF file checksum and no LM Studio or llama.cpp runtime version, although the paper itself (sec E.4) cites behaviour specific to an LM Studio version. In a reproduction attempt of 85 LLM-centric SE papers, none of the 5 executable studies reproduced fully; deprecated models blocked at least four; only a third reported temperature, 16% top-p/top-k and one in four the context window. A preprint audit of 640 LLM-for-SE papers found versioning smells in 32.2% (missing model identifiers among them). Agents-05 added that recorded names can be aliases; it did not address the absent sampling and local-runtime fields, and on GPUs the same weights at temperature 0 still vary in token probabilities (most in the 0.1-0.9 range), so the runtime and hardware must be part of the record.",
+      "basis": [
+        "arxiv:2510.25506",
+        "arxiv:2512.00651",
+        "arxiv:2601.06118"
+      ],
+      "prior_status": "answer_insufficient",
+      "prior_ref": "agents-05",
+      "proposed_answer": "concede",
+      "proposed_wording": "C11 and sec 5.8: the MG-286 records hold model name, served model name, token limits and usage, not sampling parameters, the local weights checksum or the LM Studio/llama.cpp version; future arms (RQ11) record all of them per call. Engineering task: add these fields to the dispatch record."
+    },
+    {
+      "id": "rse-08",
+      "target": "C05-R4; C20-R4; C01-R2 (agents-02 concession)",
+      "severity": "minor",
+      "kind": "framing",
+      "text": "C05-R4 argues that recorded traces let people classify failures, and C20-R4 that derivation trails make inspection possible. MidiGenesis's default record keeps request and response hashes, usage and the validated musical result; full prompts and replies only in opt-in transcripts, off by default. The MG-286 record keeps the 183 accepted plans but, for the 46 failed cells, only an error string (cells.jsonl 'error', empty mgl_sha256), which is why agents-02 had to concede that the Qwen failures could not be classified as syntactic or semantic. So the platform's default trail does not support the trace-based failure classification the claims cite, and C20-R4's 'recorded derivation trails' cover accepted outputs, not failures. This is a reasonable privacy trade-off (C10-R4), but the claims should say so.",
+      "basis": [
+        "reasoning"
+      ],
+      "prior_status": "new",
+      "prior_ref": "",
+      "proposed_answer": "narrow",
+      "proposed_wording": "C20-R4 (and a note in C05): by default MidiGenesis keeps hashes, usage and accepted results, not the text of rejected attempts, so failures can be counted and coded by error message but not classified from traces unless opt-in transcripts were on."
+    },
+    {
+      "id": "rse-09",
+      "target": "C09-R4",
+      "severity": "minor",
+      "kind": "missing comparison",
+      "text": "C09-R4 says transfer of a data-only snapshot to a second machine is untested. The CI runner is a second machine that already builds the product; exporting an archive in CI and importing it locally (or the reverse), with a hash comparison of the restored score, would test transfer across machines, OS builds and app builds cheaply. For long-term reading, the archive should also carry its schema version and schema description inside the package, as RO-Crate-style packaging recommends (already counted on C09-R4), rather than depending on external documentation.",
+      "basis": [
+        "doi:10.3233/DS-210053",
+        "reasoning"
+      ],
+      "prior_status": "new",
+      "prior_ref": "",
+      "proposed_answer": "narrow",
+      "proposed_wording": "Transfer is untested beyond one machine; a CI export with a local import is the planned first test, and the archive embeds its schema version and description."
+    },
+    {
+      "id": "rse-10",
+      "target": "C14 (X7 evidence); sec 7 Internal validity",
+      "severity": "minor",
+      "kind": "method",
+      "text": "X6 and X7 values, on which C14's X7 sentence rests, come from 360 analyze invocations that were not logged (deviation 9), so the command log does not cover their provenance. Because x567_run.py is hashed and reruns them deterministically, the values are regenerable; the gap is recorded and disclosed. Recorded here only so that the artifact appendix lists the unlogged step.",
+      "basis": [
+        "reasoning"
+      ],
+      "prior_status": "already_answered",
+      "prior_ref": "manuscript sec 7 Internal validity; deviations.md item 9",
+      "proposed_answer": "defend",
+      "proposed_wording": ""
+    },
+    {
+      "id": "rse-11",
+      "target": "C10; artifact-manifest.json 'network'",
+      "severity": "minor",
+      "kind": "method",
+      "text": "The manifest states 'network: none; no provider calls in X experiments', and X8's manifest records provider_calls 0 as a constant from code inspection. Both are declarations, not observations; no egress capture accompanied the runs. C10 already concedes that traffic capture is deferred and names an OS egress capture as the cheapest test, so this is answered; an artifact appendix should label the field as declared.",
+      "basis": [
+        "reasoning"
+      ],
+      "prior_status": "already_answered",
+      "prior_ref": "systems-07; manuscript sec 10 future work 5",
+      "proposed_answer": "defend",
+      "proposed_wording": ""
+    }
+  ],
+  "candidates": [
+    {
+      "work_key": "arxiv:2510.25506",
+      "title": "Reflections on the Reproducibility of Commercial LLM Performance in Empirical Software Engineering Studies",
+      "authors": "Angermeir, Amougou, Kreitz, Bauer, Linhuber, Fucci, Moyon C., Mendez, Gorschek",
+      "year": 2026,
+      "venue": "ICSE 2026 (doi:10.1145/3744916.3773207)",
+      "type": "conference",
+      "access": "full_text",
+      "url": "https://arxiv.org/pdf/2510.25506",
+      "locator": "Abstract; Sec 4.2 RQ2 and Table 2; Sec 5 Discussion ('Of all studies, eight failed to even name...'; 'ACM Badges and Reproducibility')",
+      "finding": "Of 85 LLM-centric ICSE/ASE 2024 papers, 18 had artifacts and used OpenAI models; 5 were sufficiently complete and executable and none reproduced fully (2 partially). Main impediments: incomplete artifacts, missing reporting, dependency versions, and deprecated models (at least four studies). Only a third reported temperature, 16% top-p/top-k, one in four context window; half of Reusable-badged artifacts failed ACM criteria a year later.",
+      "side": "support",
+      "target": "C11-R2",
+      "directness": "indirect",
+      "how_found": "search:reproducibility of LLM-based software engineering research artifacts"
+    },
+    {
+      "work_key": "arxiv:2512.00651",
+      "title": "Large Language Models for Software Engineering: A Reproducibility Crisis",
+      "authors": "Siddiq, Islam-Gomes, Sekerak, Santos",
+      "year": 2025,
+      "venue": "arXiv",
+      "type": "preprint",
+      "access": "full_text",
+      "url": "https://arxiv.org/pdf/2512.00651",
+      "locator": "Abstract; Sec 4.1.1 and Table 3; Sec 5.1.3 Versioning smells; Sec 5.1.4 Environment and tooling smells",
+      "finding": "Manual annotation of 640 LLM-for-SE papers (2020-2025): versioning smells (unpinned dependencies, missing model identifiers, 'latest model release') in 32.2%, rising from 12.5% in 2022 to over 40% in 2024-2025; environment and tooling smells in 21.1%; only 33 papers gave Docker support and 572 did not mention hardware; badges signal artifact presence, not execution fidelity. Preprint; does not establish a result.",
+      "side": "support",
+      "target": "C20-R4",
+      "directness": "indirect",
+      "how_found": "search:reproducibility of LLM-based software engineering research artifacts"
+    },
+    {
+      "work_key": "arxiv:2008.01046",
+      "title": "Understanding and Improving Artifact Sharing in Software Engineering Research",
+      "authors": "Timperley, Herckis, Le Goues, Hilton",
+      "year": 2021,
+      "venue": "Empirical Software Engineering (doi:10.1007/s10664-021-09973-5)",
+      "type": "journal",
+      "access": "full_text",
+      "url": "https://arxiv.org/pdf/2008.01046",
+      "locator": "Sec 4 publication survey (C7 Hosting, Fig. 3); author survey (153 researchers)",
+      "finding": "Across ICSE, FSE, ASE and EMSE papers about 14% of artifacts were inaccessible at the URL given in the paper (26.47% of 2014 artifacts, 5.43% of 2018); being unable to access an artifact was the second most reported user challenge (82 users); general hosts such as GitHub or Google Drive are not long-term archives.",
+      "side": "support",
+      "target": "C20-R1",
+      "directness": "indirect",
+      "how_found": "search:retrospective study artifact evaluation software engineering availability"
+    },
+    {
+      "work_key": "doi:10.1038/s41597-022-01710-x",
+      "title": "Introducing the FAIR Principles for research software",
+      "authors": "Barker, Chue Hong, Katz, Lamprecht, Martinez-Ortiz, Psomopoulos, Harrow, Castro, Gruenpeter, Martinez, Honeyman",
+      "year": 2022,
+      "venue": "Scientific Data",
+      "type": "journal",
+      "access": "full_text",
+      "url": "https://www.nature.com/articles/s41597-022-01710-x.pdf",
+      "locator": "Table/list of FAIR4RS principles: F1, F1.2, A1, R1.1, R1.2, R3",
+      "finding": "Community principles (not an empirical result): research software is assigned a globally unique and persistent identifier, with distinct identifiers per version (F1, F1.2), is retrievable by identifier over an open protocol (A1), has a clear licence (R1.1) and is associated with detailed provenance (R1.2).",
+      "side": "support",
+      "target": "C20-R4",
+      "directness": "indirect",
+      "how_found": "search:FAIR principles for research software"
+    },
+    {
+      "work_key": "doi:10.3233/DS-210053",
+      "title": "Packaging research artefacts with RO-Crate",
+      "authors": "Soiland-Reyes, Sefton, Crosas, Castro, Coppens, Fernandez, Garijo, Gruening, La Rosa, Leo, O Carragain, Portier, Trisovic, RO-Crate Community, Groth, Goble",
+      "year": 2022,
+      "venue": "Data Science",
+      "type": "journal",
+      "access": "full_text",
+      "url": "https://arxiv.org/pdf/2108.06503",
+      "locator": "Sec 2 (JSON-LD metadata, provenance, BagIt for checksums); Sec 4 Workflow Run profile (W3C PROV, CWLProv)",
+      "finding": "Design and adoption paper: RO-Crate packages files with JSON-LD (schema.org) metadata describing each file's role, provenance of software used to create files, and optional W3C PROV traces; transport-level checksums are delegated to BagIt manifests. Already counted on C09-R4; cited here as the standard a manifest like artifact-manifest.json could follow.",
+      "side": "support",
+      "target": "C20-R4",
+      "directness": "indirect",
+      "how_found": "search:RO-Crate packaging research data with metadata"
+    },
+    {
+      "work_key": "arxiv:2409.11363",
+      "title": "CORE-Bench: Fostering the Credibility of Published Research Through a Computational Reproducibility Agent Benchmark",
+      "authors": "Siegel, Kapoor, Nadgir, Stroebl, Narayanan",
+      "year": 2024,
+      "venue": "Transactions on Machine Learning Research",
+      "type": "journal",
+      "access": "full_text",
+      "url": "https://arxiv.org/pdf/2409.11363",
+      "locator": "Abstract; Sec 4 results table (CORE-Bench-Easy/Medium/Hard)",
+      "finding": "On 270 tasks from 90 papers requiring agents to install dependencies, run code and report results, the best agent (CORE-Agent with GPT-4o) solved 60.00% of Easy, 57.78% of Medium and 21.48% of Hard tasks; agent-run reproduction is far from reliable.",
+      "side": "contrary",
+      "target": "C20-R1",
+      "directness": "indirect",
+      "how_found": "search:agents reproduce computational results of papers benchmark"
+    },
+    {
+      "work_key": "arxiv:2509.05666",
+      "title": "Accuracy of Mathematical Functions in Julia",
+      "authors": "Mikaitis, Giordano, Rizyal",
+      "year": 2026,
+      "venue": "ACM journal article (doi:10.1145/3860891)",
+      "type": "journal",
+      "access": "full_text",
+      "url": "https://arxiv.org/pdf/2509.05666",
+      "locator": "Abstract; Sec 2 (glibc note, CORE-MATH, RLIBM; aside on Glatard et al.)",
+      "finding": "Basic arithmetic is correctly rounded but elementary functions generally are not, so separate implementations can return different results for the same input; Julia 1.12.7's functions showed 0.49 to 2.4 ULP error in binary32/binary64, only sqrt correctly rounded in binary64; glibc's test suite flags only errors above 9 ULP; correctly rounded libraries (CORE-MATH) exist.",
+      "side": "support",
+      "target": "C20-R1",
+      "directness": "indirect",
+      "how_found": "cites:W1979051296"
+    },
+    {
+      "work_key": "arxiv:2402.07530",
+      "title": "Reproducibility, Replicability and Repeatability: A survey of reproducible research with a focus on high performance computing",
+      "authors": "Antunes, Hill",
+      "year": 2024,
+      "venue": "Computer Science Review",
+      "type": "journal",
+      "access": "full_text",
+      "url": "https://arxiv.org/pdf/2402.07530",
+      "locator": "Sec 2 definitions (bitwise repeatability on the same machine); Sec 5.5 (compilers and library versions); Sec on Guix/Nix (hash of all build inputs)",
+      "finding": "Review: different compiler or library versions can lose bitwise reproducibility, and any library update can do so; bitwise run-to-run identity is expected on the same machine for the same program; functional package managers (Guix, Nix) identify every build by a hash over compilers, libraries, scripts and environment.",
+      "side": "support",
+      "target": "C20-R1",
+      "directness": "indirect",
+      "how_found": "search:repeatability in computer systems research Collberg Proebsting"
+    },
+    {
+      "work_key": "arxiv:2312.13463",
+      "title": "The Devil Is in the Command Line: Associating the Compiler Flags With the Binary and Build Metadata",
+      "authors": "Kudrjavets, Kumar, Thomas, Rastogi",
+      "year": 2024,
+      "venue": "ICSE 2024 (short industry paper)",
+      "type": "position",
+      "access": "full_text",
+      "url": "https://arxiv.org/pdf/2312.13463",
+      "locator": "Sec 2 Industry challenges (1)-(3); Sec 2.1 Non-deterministic builds; Sec 4",
+      "finding": "Position from industry experience: differences between developer machines and build servers (OS, compiler version, environment, flags) cause stealthy defects, compilers and link order can produce non-identical binaries, and no common build or CI system records how a binary was compiled; the authors propose storing compiler flags and versions as build metadata.",
+      "side": "support",
+      "target": "C20-R1",
+      "directness": "indirect",
+      "how_found": "search:Windows reproducible build MSVC deterministic binaries"
+    },
+    {
+      "work_key": "arxiv:2601.06118",
+      "title": "Beyond Reproducibility: Token Probabilities Expose Large Language Model Nondeterminism",
+      "authors": "Fu, Martinez, Conde, Arriaga, Reviriego, Qi, Liu",
+      "year": 2026,
+      "venue": "IEEE Transactions on Computers (doi:10.1109/tc.2026.3732142)",
+      "type": "journal",
+      "access": "full_text",
+      "url": "https://arxiv.org/pdf/2601.06118",
+      "locator": "Abstract; results on token-probability variation",
+      "finding": "LLMs run on GPUs are nondeterministic even at temperature 0 because floating-point operation order varies with concurrent work; across the evaluated models the variation of token probabilities is significant for probabilities between 0.1 and 0.9 and small near 0 or 1, with similar trends across models.",
+      "side": "support",
+      "target": "C11-R1",
+      "directness": "indirect",
+      "how_found": "search:reproducibility large language model evaluation nondeterminism inference"
+    }
+  ]
+}

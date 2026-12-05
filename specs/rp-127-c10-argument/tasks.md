@@ -4,7 +4,7 @@
 quickstart.md)
 
 **Paths**: relative to `docs/lab/paper/` unless they start with `specs/`. Scratch work goes in
-`C:/Users/rpanc/AppData/Local/Temp/claude/86cb68cd55a1d0bc/11a82ecd-8dae-4e3c-9afd-47feb53dc079/scratchpad/sk-c10/`.
+`%USERPROFILE%/AppData/Local/Temp/claude/86cb68cd55a1d0bc/11a82ecd-8dae-4e3c-9afd-47feb53dc079/scratchpad/sk-c10/`.
 
 **Tests**: none requested (research feature). Validation follows quickstart.md.
 

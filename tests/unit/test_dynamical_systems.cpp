@@ -407,7 +407,8 @@ void TestDynamicalSystems::registryContracts() {
         auto info = GeneratorRegistry::builtin().info(id);
         QVERIFY2(info.ok(), id.c_str());
         QCOMPARE(info.value().category, std::string("chaos"));
-        QCOMPARE(info.value().version, 1);
+        // RP-179 (C20): ds_ikeda_dynamics is version 2 (portable sin/cos changed its fixture output).
+        QCOMPARE(info.value().version, id == "ds_ikeda_dynamics" ? 2 : 1);
         QVERIFY(info.value().roles.front() == TrackRole::Lead);
         QVERIFY(info.value().provenance.find("original implementation") != std::string::npos);
     }
