@@ -10,12 +10,14 @@ ported it from Python) never runs a gate, never writes the ledger and never trig
 From a clean merged `main`:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File scripts/run-gates.ps1 -Feature MG-XXX `
-    -Steps "configure,build-release,test-release,core-configure,core-build-release,core-test-release"
+cmake -DGATE_ACTION=run -DGATE_FEATURE=MG-XXX `
+    -DGATE_STEPS=configure,build-release,test-release,core-configure,core-build-release,core-test-release -P cmake/gate.cmake
+# or, with the inputs in MG_GATE_* environment variables (MG_GATE_FEATURE, MG_GATE_STEPS, ...):
+cmake --workflow --preset gate
 ```
 
-`run-gates.ps1` writes `.autonomy/evidence/MG-XXX/<run>/manifest.json` with the exact commit, the dirty flag, and per
-step the command, exit code, log path and log SHA-256. These six steps are also the default when `-Steps` is omitted.
+The gate runner `cmake/gate.cmake` (MG-841; the PowerShell runner was removed by MG-869) writes `.autonomy/evidence/MG-XXX/<run>/manifest.json` with the exact commit, the dirty flag, and per
+step the command, exit code, log path and log SHA-256. These six steps are also the default when `GATE_STEPS` is omitted.
 The local gate does not compile Debug (owner, 2026-12-04): the CI `build-debug` job is the Debug compile check, and
 `build-debug` stays available as an optional step. Debug tests are not run (owner rule).
 
@@ -26,16 +28,16 @@ persistent worktree, pinned at one commit (owner, 2026-12-04):
 
 ```powershell
 # pin at the current main HEAD, default worktree .claude/worktrees/gate
-powershell -ExecutionPolicy Bypass -File scripts/run-gates.ps1 -Feature MG-XXX -GateWorktree
+cmake -DGATE_ACTION=run -DGATE_FEATURE=MG-XXX -DGATE_WORKTREE=ON -P cmake/gate.cmake
 # pin at a given commit and/or use another worktree path
-powershell -ExecutionPolicy Bypass -File scripts/run-gates.ps1 -Feature MG-XXX -Commit <sha> -Worktree <path> -Steps ...
+cmake -DGATE_ACTION=run -DGATE_FEATURE=MG-XXX -DGATE_COMMIT=<sha> -DGATE_WORKTREE=<path> -DGATE_STEPS=... -P cmake/gate.cmake
 # resume a failed run at the commit it tested, wherever main is now
-powershell -ExecutionPolicy Bypass -File scripts/run-gates.ps1 -Feature MG-XXX -GateWorktree -Resume <run>
+cmake -DGATE_ACTION=run -DGATE_FEATURE=MG-XXX -DGATE_WORKTREE=ON -DGATE_RESUME=<run> -P cmake/gate.cmake
 ```
 
-- Any of `-GateWorktree`, `-Worktree <path>` or `-Commit <rev>` selects this mode. `-Commit` defaults to `main`
-  (resolved to its full commit when the gate starts); `-Worktree` defaults to `.claude/worktrees/gate` of the checkout
-  that runs the script.
+- `GATE_WORKTREE=ON`, `GATE_WORKTREE=<path>` or `GATE_COMMIT=<rev>` selects this mode. `GATE_COMMIT` defaults to
+  `main` (resolved to its full commit when the gate starts); the worktree defaults to `.claude/worktrees/gate` of the
+  checkout that runs the script.
 - The first run creates the worktree (`git worktree add --detach`), so its first build is cold. Later runs reuse it and
   its `build/` trees: `git checkout --detach <commit>` rewrites only the files that differ, so builds are incremental.
   A worktree with tracked changes is never moved; the gate refuses instead.
@@ -44,15 +46,18 @@ powershell -ExecutionPolicy Bypass -File scripts/run-gates.ps1 -Feature MG-XXX -
   hashes. The manifest's `source_revision` is the pinned commit, `worktree_dirty` is measured in the gate worktree,
   and `gate_worktree` names the worktree.
 - The script prints the record command, run in this checkout:
-  `python -I scripts/ledger.py record MG-XXX .autonomy/evidence/MG-XXX/<run>/manifest.json`. The pinned commit is an
-  ancestor of the later `main`, so `ledger.py validate` accepts it. Stale evidence is judged by comparing the content
+  `mg_ledger record MG-XXX .autonomy/evidence/MG-XXX/<run>/manifest.json`. The pinned commit is an
+  ancestor of the later `main`, so `mg_ledger validate` accepts it. Stale evidence is judged by comparing the content
   of `spec.md`/`plan.md` at the pinned commit with HEAD, not by where HEAD is.
-- `-Resume <run>` takes the commit from that run's manifest. If `-Commit` names another commit, the resume is refused.
-- In both modes `-Resume <run>` also reuses the step list recorded in the run's manifest (`requested_steps`; older
-  manifests: the steps they recorded), so a resume without `-Steps` never falls back to the default list. If `-Steps`
-  is given with `-Resume`, it must name the same list, otherwise the resume is refused.
-- `governance.run_gates_worktree` runs the script on a temporary repository with the `pass-probe` and `fail-probe`
-  steps (gate worktree, pinned commit, refusals and the resume step list).
+- `GATE_RESUME=<run>` takes the commit from that run's manifest. If `GATE_COMMIT` names another commit, the resume is
+  refused.
+- In both modes `GATE_RESUME=<run>` also reuses the step list recorded in the run's manifest (`requested_steps`; older
+  manifests: the steps they recorded), so a resume without `GATE_STEPS` never falls back to the default list. If
+  `GATE_STEPS` is given with `GATE_RESUME`, it must name the same list, otherwise the resume is refused.
+- `governance.r6_gate_workflow_manifest_equal` and `governance.r6_gate_workflow_resume` run the runner on temporary
+  repositories with the `pass-probe` and `fail-probe` steps (gate worktree, pinned commit, refusals and the resume step
+  list). The harness of the former PowerShell runner was retired by MG-869
+  (docs/lab/engineering/rounds/round6/retired-checks-mg869.md).
 
 ## 2. Check the recorded gate offline
 
@@ -117,11 +122,11 @@ report, the list and the console output with the batch evidence.
 
 ## 6. Ledger rules after a gate
 
-A spec or plan edit after the gated revision makes the evidence stale (`ledger.py validate`: "stale evidence"). A pure
+A spec or plan edit after the gated revision makes the evidence stale (`mg_ledger validate`: "stale evidence"). A pure
 wording change does not need a new gate (owner, 2026-12-04):
 
 ```powershell
-python -I scripts/ledger.py wording MG-XXX --note "clarified FR-004 wording; no requirement change"
+mg_ledger wording MG-XXX --note "clarified FR-004 wording; no requirement change"
 ```
 
 `wording` is refused unless `spec.md` has exactly the same set of `FR-###` and `SC-###` identifiers as at the gated
@@ -131,6 +136,6 @@ the note can be made before or after committing the edit). `validate` then accep
 still have the noted hashes and the identifier set is unchanged; any further edit needs a new note, and a note made for
 another gated revision does not count.
 
-A feature that is `pass` is never moved back to another state: `ledger.py set MG-XXX <state>` is refused and points
+A feature that is `pass` is never moved back to another state: `mg_ledger set MG-XXX <state>` is refused and points
 to a new MG ID or the next round. Only the owner can override it with `--reopen-owner "<reason>"`; the reason is kept
 as a note and appears in the owner review.

@@ -5,8 +5,9 @@
 //   mg_repo_check daw-reaper-reports RUN_ROOT|RUN_DIR [--write]
 //   mg_repo_check daw-ableton-reports RUN_ROOT|RUN_DIR [--write]
 //
-// Each report is the JSON that a DAW wrote after importing one MIDI file (REAPER: scripts/daw/reaper_import_check.lua;
-// Ableton Live: the MIDI Remote Script scripts/daw/ableton/MidiGenesisCheck, per mode "session" / "arrangement").
+// Each report is the JSON that a DAW wrote after importing one MIDI file (REAPER:
+// docs/lab/engineering/owner-tools/daw/reaper_import_check.lua; Ableton Live: the MIDI Remote Script
+// docs/lab/engineering/owner-tools/daw/ableton/MidiGenesisCheck, per mode "session" / "arrangement").
 // The comparer re-reads the same MIDI file with the independent SMF reader of the file-format oracles
 // (tests/oracles/fileformat/smf.cpp, MG-861; written from the SMF 1.0 structure, never the product reader) and
 // compares, per file:

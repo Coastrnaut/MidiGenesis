@@ -1,6 +1,6 @@
 # Batch R6-278 (MG-854): research register, source register, research review and experimental protocol checks;
 # parity record tests/repo_check/parity/r6-278.json. The register reader is tools/repo_check/helpers/source_register.h
-# (scripts/source_register.py stays for its other importers).
+# (the Python source register reader was removed by MG-869).
 # A literal "(" is written [(]: a backslash escape does not survive the mg_add_repo_check argument list.
 # MG-140: research source register coverage of every active feature and its Markdown view (was
 # scripts/research_check.py); the test runs the committed register plus the planted cases of the former

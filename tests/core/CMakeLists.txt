@@ -109,6 +109,14 @@ target_link_libraries(r6_pin_model_check PRIVATE mg_core)
 mg_apply_flags(r6_pin_model_check)
 add_test(NAME core.r6_pin_model COMMAND mg_core_tests r6_pin_model_check "${CMAKE_CURRENT_SOURCE_DIR}/r6/pin_model")
 set_tests_properties(core.r6_pin_model PROPERTIES PASS_REGULAR_EXPRESSION "r6_pin_model_check: OK")
+# MG-677 (R6-043): Qt-free check core.r6_audit_fields: local-model telemetry fields on every audit record written from
+# mock calls (provider_class, runtime, weight_format, quantisation beside the format 2 fields), redaction, older audits,
+# and the content-free, deterministic exportAudit (every preset incl. core-only; mock only, 0 USD).
+mg_test_program(mg_core_tests r6_audit_fields_check ${PROJECT_SOURCE_DIR}/tests/r6/audit/r6_audit_fields_check.cpp)
+target_link_libraries(r6_audit_fields_check PRIVATE mg_core)
+mg_apply_flags(r6_audit_fields_check)
+add_test(NAME core.r6_audit_fields COMMAND mg_core_tests r6_audit_fields_check)
+set_tests_properties(core.r6_audit_fields PROPERTIES PASS_REGULAR_EXPRESSION "r6_audit_fields_check: OK")
 # MG-588: Qt-free automatic provider parameters (derivation, family table, overrides; every preset incl. core-only).
 mg_test_program(mg_core_tests model_parameters_check core_standalone/model_parameters_check.cpp)
 target_link_libraries(model_parameters_check PRIVATE mg_core)

@@ -236,7 +236,16 @@ built with the normal presets, never installed). Each check is a subcommand regi
 runs them. `mg_repo_check list` names the subcommands and `mg_repo_check self-test` runs the shared helper tests. A new
 repository check is a `mg_repo_check` subcommand (one file in `tools/repo_check/checks/`, its registration in
 `tests/repo_check/batches/`, its parity record in `tests/repo_check/parity/`), never a new `scripts/*.py`; the Round 6
-experiment pipeline `scripts/r6/` stays Python.
+experiment pipeline `scripts/r6/` stays Python. `governance.r6_no_python_tooling` (MG-869) fails on any Python or
+PowerShell file outside the allowed places listed in [scripts/README.md](../../scripts/README.md).
+
+The engineering runners are CMake scripts: the batch gate `cmake --workflow --preset gate` (or `cmake
+-DGATE_ACTION=run -DGATE_FEATURE=MG-NNN -P cmake/gate.cmake`), the warm build slots `cmake -DSLOT=N -DBRANCH=<branch>
+-P cmake/agent_slot.cmake` (default pre-merge check `mg_ledger premerge`), and the machine-wide build token
+`cmake -DMODE=try -P cmake/build_token.cmake -- <full build or full ctest command>` (at most 5 at once; exit 2 when all
+tokens are taken). From PowerShell: `cmake -DMODE=try -P cmake/build_token.cmake -- cmd /c "start /belownormal /wait /b
+cmake --build --preset windows-msvc-release -j 8"`; from Git Bash write `cmd //c` (MSYS rewrites `cmd /c` into a path,
+so nothing runs and the token step exits 0).
 
 ## 7. Research binary drop
 

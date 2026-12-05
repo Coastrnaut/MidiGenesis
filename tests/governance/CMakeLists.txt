@@ -9,11 +9,8 @@ if(Python3_FOUND)
     add_test(NAME governance.ledger_validator COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_ledger.py")
     # Owner 2026-12-04 (process speed-up item 4): wording notes for spec/plan edits after the gate (private temp git repo).
     add_test(NAME governance.ledger_wording COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_ledger_wording.py")
-    # Owner 2026-12-04 (process speed-up item 1): run-gates.ps1 gate worktree mode on a private temporary repository.
-    add_test(NAME governance.run_gates_worktree COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_run_gates_worktree.py")
-    # MG-841 (R6-265): the same scenarios on cmake/gate.cmake, the live old-vs-new manifest comparison and
-    # `ledger.py record` on the new manifest.
-    set_tests_properties(governance.run_gates_worktree PROPERTIES TIMEOUT 600 ENVIRONMENT "MG_CMAKE=${CMAKE_COMMAND}")
+    # MG-869 (R6-293): the gate worktree harness of the deleted PowerShell gate runner is retired; last verdict in
+    # docs/lab/engineering/rounds/round6/retired-checks-mg869.md. cmake/gate.cmake worktree mode: governance.r6_gate_workflow_*.
     # MG-133 governance.sbom: mg_repo_check sbom, tests/repo_check/batches/r6-281.cmake (MG-856).
     # MG-299 governance.distribution: mg_repo_check distribution, tests/repo_check/batches/r6-281.cmake (MG-856).
     # OD-3 governance.qt_attribution: mg_repo_check qt-attribution (with the check-package cases),
@@ -37,7 +34,7 @@ if(Python3_FOUND)
     # MG-104/MG-295/MG-526 governance.daw_reaper_reports and governance.daw_ableton_reports: mg_repo_check
     # daw-reaper-reports / daw-ableton-reports, tests/repo_check/batches/r6-280.cmake (MG-862).
     # governance.owner_scripts / governance.owner_scripts_selftest: mg_repo_check owner-scripts (cmake/owner/*.cmake and
-    # hyperv-clean-vm.ps1), tests/repo_check/batches/r6-289.cmake (MG-865).
+    # docs/lab/engineering/owner-tools/hyperv-clean-vm.ps1), tests/repo_check/batches/r6-289.cmake (MG-865).
     # MG-868 governance.r6_tooling_portable(_selftest): mg_repo_check tooling-portable (portability guard for tools/,
     # tests/oracles/, cmake/*.cmake and the CTest drivers), tests/repo_check/batches/r6-292.cmake (MG-868).
     # MG-137 governance.baseline_report: mg_ledger baseline report --check-stale, tests/ledger_cpp/CMakeLists.txt (MG-839).
@@ -112,12 +109,7 @@ if(Python3_FOUND)
     # and governance.source_register_negative: mg_repo_check source-register; tests/repo_check/batches/r6-278.cmake (MG-854).
     # MG-303 ux.task_analysis(_negative): mg_repo_check task-analysis, tests/repo_check/batches/r6-270.cmake (MG-846).
     # MG-867 (R6-291): the MG-290 research backlog check is retired; last verdicts in docs/lab/engineering/rounds/round6/retired-checks.md.
-    # MG-317: Round 3 workspace ADR (alternatives, single authority, ownership table, rules) and its negative fixture.
-    add_test(NAME governance.workspace_adr COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/workspace_adr_check.py")
-    set_tests_properties(governance.workspace_adr PROPERTIES PASS_REGULAR_EXPRESSION "workspace_adr_check: OK")
-    add_test(NAME governance.workspace_adr_negative COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/workspace_adr_check.py"
-             --adr "${MG_FIXTURE_DIR}/workspace/adr_negative.md")
-    set_tests_properties(governance.workspace_adr_negative PROPERTIES WILL_FAIL TRUE)
+    # MG-317 governance.workspace_adr(_negative): mg_repo_check workspace-adr, tests/repo_check/batches/r6-293.cmake (MG-869).
     # MG-319: independent SQLite oracle (Python sqlite3, test-time only) executes the schema, seed and negative fixtures.
     add_test(NAME governance.workspace_schema_oracle COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_workspace_schema.py")
     set_tests_properties(governance.workspace_schema_oracle PROPERTIES PASS_REGULAR_EXPRESSION "workspace_schema_oracle: OK")
@@ -250,13 +242,8 @@ add_test(NAME governance.r6_gate_workflow_resume
 set_tests_properties(governance.r6_gate_workflow_resume PROPERTIES TIMEOUT 600
                      PASS_REGULAR_EXPRESSION "r6_gate_workflow_resume: OK" FAIL_REGULAR_EXPRESSION "FAIL ")
 # MG-842 (R6-266): warm build slots with cmake/agent_slot.cmake on private scratch repositories (never the real slots).
-# The refusals test runs the default pre-merge command (scripts/premerge_check.py) through MG_PYTHON; without a Python
-# it exits 77 and CTest reports it as skipped, never as passed.
-if(Python3_EXECUTABLE)
-    set(_mg842_env "MG_PYTHON=${Python3_EXECUTABLE}")
-else()
-    set(_mg842_env "MG_PYTHON=")
-endif()
+# The refusals test runs the default pre-merge command (`mg_ledger premerge`, MG-869) through MG_LEDGER; no Python.
+set(_mg842_env "MG_LEDGER=$<TARGET_FILE:mg_ledger>")
 foreach(_mg842_t cmake refusals)
     add_test(NAME governance.r6_agent_slot_${_mg842_t}
              COMMAND "${CMAKE_COMMAND}" "-DROOT=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_agent_slot_${_mg842_t}"

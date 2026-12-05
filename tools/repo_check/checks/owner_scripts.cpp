@@ -1,9 +1,10 @@
 // owner-scripts (CTest governance.owner_scripts / governance.owner_scripts_selftest; MG-865, R6-289; successor of
 // scripts/owner_scripts_check.py). Static checks of the owner tooling:
 //   1. the owner CMake scripts cmake/owner/{owner_common,reaper_import,ableton_import,gpu_console_check,
-//      midi_device_check}.cmake and scripts/owner/hyperv-clean-vm.ps1 exist;
-//   2. scripts/owner/ and scripts/daw/ hold no .ps1 except hyperv-clean-vm.ps1, and the files this feature replaced
-//      are gone;
+//      midi_device_check}.cmake and docs/lab/engineering/owner-tools/hyperv-clean-vm.ps1 exist (owner request
+//      2026-12-05, MG-869: the owner tools moved from scripts/owner and scripts/daw to docs/lab/engineering/owner-tools);
+//   2. docs/lab/engineering/owner-tools/ (and the former scripts/owner/ and scripts/daw/) hold no .ps1 except
+//      hyperv-clean-vm.ps1, and the files this feature replaced are gone;
 //   3. every CMake script stays portable (no PowerShell, cmd, windows.h, file(DOWNLOAD/UPLOAD), user-profile path);
 //      every runner offers DRY_RUN with its "<name>: DRY RUN OK" line; the GPU check refuses a Remote Desktop session
 //      before it looks up or runs any benchmark and sets QT_OPENGL=desktop; the MIDI check accepts only the kinds
@@ -39,7 +40,8 @@ const OwnerScript kCMake[] = {
     {"gpu_console_check.cmake", "gpu-console-check"},
     {"midi_device_check.cmake", "midi-device-check"},
 };
-constexpr const char* kHyperV = "scripts/owner/hyperv-clean-vm.ps1";
+constexpr const char* kOwnerTools = "docs/lab/engineering/owner-tools/";
+constexpr const char* kHyperV = "docs/lab/engineering/owner-tools/hyperv-clean-vm.ps1";
 constexpr const char* kOwnerDoc = "docs/lab/owner/owner-validation.md";
 constexpr const char* kDawDoc = "docs/guides/daw-compatibility.md";
 constexpr const char* kPackaging = "docs/lab/engineering/release/packaging.md";
@@ -232,7 +234,8 @@ std::vector<std::string> problems(const Context& ctx) {
     if (const auto hv = readText(ctx.root / pathFromUtf8(kHyperV))) hypervProblems(*hv, out);
     else out.push_back(std::string("missing ") + kHyperV);
     for (const auto& rel : listFiles(ctx.root, ctx.files)) {
-        const bool ownerOrDaw = rel.rfind("scripts/owner/", 0) == 0 || rel.rfind("scripts/daw/", 0) == 0;
+        const bool ownerOrDaw = rel.rfind(kOwnerTools, 0) == 0 || rel.rfind("scripts/owner/", 0) == 0 ||
+                                rel.rfind("scripts/daw/", 0) == 0;
         if (ownerOrDaw && asciiLower(pySuffix(rel)) == ".ps1" && rel != kHyperV)
             out.push_back(rel + ": PowerShell file outside the hyperv-clean-vm.ps1 exception");
         else if (!ownerOrDaw && rel == "scripts/owner_scripts_check.py")
@@ -363,6 +366,12 @@ void selfTest(Cases& c, const Context& ctx) {
                  "a .ps1 in scripts/daw must be reported");
         c.expect("python-check-left", o.contains("ERROR scripts/owner_scripts_check.py: replaced by mg_repo_check owner-scripts"),
                  "the replaced Python check must be reported");
+    }
+    {
+        const std::string stray = std::string(kOwnerTools) + "daw/run_x.ps1";
+        const auto o = plant("stray_ps1_owner_tools", {}, {stray});
+        c.expect("stray-ps1-owner-tools", o.exit == 1 && o.contains("ERROR " + stray + ": PowerShell file outside"),
+                 "a .ps1 in docs/lab/engineering/owner-tools other than hyperv-clean-vm.ps1 must be reported");
     }
     {
         TempTree t("owner_missing");
