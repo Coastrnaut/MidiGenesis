@@ -55,7 +55,7 @@ Named tests: `core.r6_mgl_grammar_export`, `core.r6_mgl_grammar_conformance`, `g
 - [X] T024 Full Release ctest (`ctest --preset windows-msvc-release -j 8 --timeout 900`, below-normal); rerun load-related timeouts alone and record both counts
 - [X] T025 Write .autonomy/evidence/MG-724/<UTC>/summary.md with command, exit code, log sha256 and revision for every log; redact any user home path
 - [X] T026 Checklist count: `grep -c "\- \[ \]" specs/724-mg-724-machine-readable-mgl-text-grammar-generated-from/checklists/*.md` prints 0 for each file
-- [ ] T027 Final P9 report to the lead (slot clean, last commit, main merged)
+- [X] T027 Final P9 report to the lead (slot clean, last commit, main merged)
 
 ## Dependencies
 
