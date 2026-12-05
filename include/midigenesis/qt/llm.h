@@ -5,6 +5,7 @@
 #include <QString>
 #include <QUrl>
 #include <QByteArray>
+#include <QIODevice>
 #include <QtNetwork/qtnetworkglobal.h>
 #if QT_CONFIG(ssl)
 #include <QSslConfiguration>
@@ -80,13 +81,24 @@ struct GuardedHttpResult {
     bool idleTimedOut = false;  // MG-175: no bytes for idleTimeoutMs while streaming
     bool stoppedByReader = false;  // MG-175: onChunk returned false (the reader had what it needed or failed)
     qint64 streamedBytes = 0;
+    // RP-179 (C12-R3): the whole request body was handed to the connection (uploadProgress reached the body size).
+    // A transport error after that has an uncertain outcome (net.uncertain_delivery): the request may have been
+    // processed and charged, so it is recorded as sent and never resent.
+    bool uploadComplete = false;
+    // RP-179: Qt tried to resend the request after the connection dropped and the one-shot body refused the rewind
+    // (QNetworkReply::ContentReSendError); also an uncertain outcome. A POST is never written twice.
+    bool resendRefused = false;
     QString errorString;
     qint64 elapsedMs = 0;
     int timeoutMs = 0;
 };
 GuardedHttpResult guardedPostJson(const GuardedHttpRequest& r, const std::atomic<bool>& cancel);
-// Typed failure for policy refusal, cancellation, timeout, oversize, redirect or unreachable; nullopt for a
-// completed exchange (including HTTP >= 400, which each adapter parses itself).
+// RP-179 (C12-R3): the upload device behind every provider POST. Open for reading, random access; reset() and
+// backward seeks fail once any byte was read, so Qt's HTTP stack cannot write the request a second time (a resend it
+// attempts ends with QNetworkReply::ContentReSendError instead). The caller owns it (or gives it a parent).
+QIODevice* newOneShotUploadBody(const QByteArray& body, QObject* parent = nullptr);
+// Typed failure for policy refusal, cancellation, timeout, oversize, redirect, unreachable (net.unreachable) or a
+// connection lost after the whole body was sent (net.uncertain_delivery, kind Network); nullopt for a completed exchange (including HTTP >= 400, which each adapter parses itself).
 std::optional<mg::ai::ProviderFailure> transportFailure(const GuardedHttpResult& r);
 // MG-177/178: transportFailure() or, for HTTP >= 400, the typed failure from an OpenAI-compatible error body.
 std::optional<mg::ai::ProviderFailure> compatibleFailure(const GuardedHttpResult& r);
