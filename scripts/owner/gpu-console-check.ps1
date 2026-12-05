@@ -7,7 +7,7 @@
   be hardware evidence). Prints the GPU(s) and driver versions, then runs on the real windows platform plugin:
     - roll_render_bench --frames 60      (raster vs OpenGL paint of the same draw list, image comparison)
     - test_layered_roll_accel            (refusal rules, hit-test parity, context-loss fallback)
-    - frame_budget_bench --frames 120 --runs 3 and scripts/frame_budget_check.py --record
+    - frame_budget_bench --frames 120 --runs 3 and mg_repo_check frame-budget --record
   QT_OPENGL=desktop is set so Qt uses the installed GPU driver and never silently loads its software fallback; if the
   renderer reported is still a software one (llvmpipe, GDI Generic, Microsoft Basic Render), the run is labelled
   software_gl and is NOT hardware evidence.

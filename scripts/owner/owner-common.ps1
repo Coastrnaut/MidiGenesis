@@ -148,11 +148,11 @@ function Invoke-OwnerRenderBenchmarks {
         Set-Content -LiteralPath (Join-Path $OutDir 'frame-budget.log') -Value (ConvertTo-OwnerRedacted $r.Output) -Encoding UTF8
         Write-OwnerLog $Log (ConvertTo-OwnerRedacted $r.Output)
         $summary.frame_budget = "exit $($r.ExitCode)"
-        $py = Get-Command python -ErrorAction SilentlyContinue
-        if ($py -and (Test-Path -LiteralPath $report)) {
-            $checker = Join-Path (Get-OwnerRepoRoot) 'scripts\frame_budget_check.py'
-            $c = Invoke-OwnerProcess -Exe $py.Source -Arguments @('-I', $checker, $report, '--record') -TimeoutSec 120
-            Write-OwnerLog $Log "frame_budget_check --record: exit $($c.ExitCode) $($c.Output.Trim())"
+        # MG-852: the frame-budget report checker is the mg_repo_check subcommand frame-budget (was a Python script).
+        $checker = Find-OwnerBuildTool -BuildDir $BuildDir -Name 'mg_repo_check'
+        if ($checker -and (Test-Path -LiteralPath $report)) {
+            $c = Invoke-OwnerProcess -Exe $checker -Arguments @('frame-budget', '--root', (Get-OwnerRepoRoot), $report, '--record') -TimeoutSec 120
+            Write-OwnerLog $Log "mg_repo_check frame-budget --record: exit $($c.ExitCode) $($c.Output.Trim())"
             $summary.frame_budget += "; checker exit $($c.ExitCode)"
         }
     }

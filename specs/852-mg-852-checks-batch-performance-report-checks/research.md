@@ -39,5 +39,5 @@
 ## R6 Callers
 
 - `tests/perf/*_smoke.cmake` (6), `scripts/run-performance-gate.ps1` (MG-864 will replace it), `scripts/owner/
-  owner-common.ps1`, `scripts/owner/gpu-console-check.ps1` (comment), `docs/lab/owner/owner-validation.md` (owner
-  instruction). No `tests/scripts/` harness exists for these scripts.
+  owner-common.ps1`, `scripts/owner/gpu-console-check.ps1` (comment) (`docs/lab/owner/owner-validation.md` is research-owned:
+  handed to the research session). No `tests/scripts/` harness exists for these scripts.

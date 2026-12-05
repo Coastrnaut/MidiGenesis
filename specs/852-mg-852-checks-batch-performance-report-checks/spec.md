@@ -226,5 +226,7 @@ passes.
   parity set; no report is re-measured (no timing claim comes from CTest).
 - Smoke tests run studio benchmarks offscreen through CTest only; the slot never runs Qt binaries directly.
 - MG-864 later replaces the PowerShell benchmark runner; this feature only points it at the new subcommand.
-- Historical docs that name the old scripts (research write-ups, inventories, plans) stay as written; only live
-  instructions (runner, owner scripts, owner guide) are updated.
+- Historical docs that name the old scripts (research write-ups, inventories, plans) stay as written. Live
+  instructions outside docs/lab (runner, owner scripts) are updated; docs/lab outside docs/lab/engineering is
+  research-owned, so the owner guide `docs/lab/owner/owner-validation.md` (one mention of the frame-budget script) is
+  handed to the research session rather than edited here.

@@ -1,7 +1,7 @@
 <#
 .SYNOPSIS
   MG-551 performance gate: runs every benchmark of docs/lab/engineering/rounds/round3/performance/gate-manifest.json from the Release build
-  into a new run folder, then compares the run with the recorded baselines (scripts/performance_gate.py run).
+  into a new run folder, then compares the run with the recorded baselines (mg_repo_check performance-gate run; MG-852).
 .PARAMETER Quick
   Reduced counts for a fast reproduction check; the folder name and commands.txt say "quick" and the values are not
   comparable with full-run baselines.
@@ -71,9 +71,10 @@ foreach ($prop in $manifest.reports.PSObject.Properties) {
 }
 Remove-Item Env:QT_QPA_PLATFORM -ErrorAction SilentlyContinue
 Set-Content -Encoding utf8 (Join-Path $dir "commands.txt") $commands
-python -I scripts/performance_gate.py run $dir
+$repoCheck = Join-Path $Build "mg_repo_check.exe"
+& $repoCheck performance-gate --root $repo run $dir
 $gateExit = $LASTEXITCODE
-python -I scripts/performance_gate.py check (Join-Path $dir "gate.json")
+& $repoCheck performance-gate --root $repo check (Join-Path $dir "gate.json")
 $checkExit = $LASTEXITCODE
 Add-Content -Encoding utf8 (Join-Path $dir "commands.txt") "performance_gate run -> exit $gateExit; check -> exit $checkExit"
 Write-Output "gate folder: $dir (run exit $gateExit, check exit $checkExit)"

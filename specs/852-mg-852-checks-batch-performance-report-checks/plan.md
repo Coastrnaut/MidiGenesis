@@ -87,7 +87,7 @@ tests/performance.cmake            # old Python registrations removed (pointer c
                                    # mg_repo_check path and subcommand instead of Python and the script
 tests/perf/*_smoke.cmake (6)       # call `<mg_repo_check> <subcommand> --root <src> <report> --smoke`
 scripts/run-performance-gate.ps1   # calls `mg_repo_check performance-gate run|check` from the build folder
-scripts/owner/owner-common.ps1, scripts/owner/gpu-console-check.ps1, docs/lab/owner/owner-validation.md
+scripts/owner/owner-common.ps1, scripts/owner/gpu-console-check.ps1
                                    # frame-budget record check through mg_repo_check
 ```
 
@@ -163,3 +163,5 @@ scripts/owner/owner-common.ps1, scripts/owner/gpu-console-check.ps1, docs/lab/ow
 - Analyze A2 (LOW): the smoke tests and the checker/record tests were guarded by `if(Python3_EXECUTABLE)`; the guard is
   dropped for the switched tests (Python is no longer needed), which changes the test list only on a host without
   Python, never on the presets' hosts.
+- `docs/lab/owner/owner-validation.md` (research-owned) still names the deleted frame-budget script in one sentence; the
+  change (`mg_repo_check frame-budget --record`) is handed to the research session in the final report.
