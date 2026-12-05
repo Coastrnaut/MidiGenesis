@@ -69,7 +69,11 @@ foreach(dir IN LISTS FIXTURE_DIRS)
     foreach(f IN LISTS fixtures)
         get_filename_component(name "${f}" NAME)
         get_filename_component(stem "${f}" NAME_WE)
-        file(SHA256 "${f}" in_hash)
+        # The table pins the LF bytes git stores (.gitattributes eol=lf); a checkout made before that rule may still hold
+        # CRLF, so hash the text with CRLF folded to LF (same value as the stored blob in both cases).
+        file(READ "${f}" in_text)
+        string(REPLACE "\r\n" "\n" in_text "${in_text}")
+        string(SHA256 in_hash "${in_text}")
         foreach(s IN LISTS SEEDS)
             set(key "compile\t${dir}/${name}\t${s}")
             run_one("${key}" "${WORK}/compile_${stem}_s${s}" mgl compile "${f}" --seed ${s})
