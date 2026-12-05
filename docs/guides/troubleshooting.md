@@ -107,5 +107,5 @@ current workspace and level.
   These tests are optional for users.
 - A generator mismatch error (`Visual Studio 18 2026` not found): use the `windows-msvc-vs2022` preset on
   Visual Studio 2022.
-- To check the ledger and the evidence table: `python scripts/ledger.py validate` and
-  `python scripts/feature_evidence.py --check`.
+- To check the ledger and the evidence table: `build/windows-msvc/Release/mg_ledger.exe validate` and
+  `build/windows-msvc/Release/mg_ledger.exe evidence --check`.
