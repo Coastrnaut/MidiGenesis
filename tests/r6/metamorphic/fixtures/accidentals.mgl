@@ -1,0 +1,20 @@
+MGL 1
+// MG-707 (R6-136) metamorphic fixture, written for the project (no copied music): engine-free; sharps, flats,
+// naturals at the octave edges (B, C, E, F), a double accidental, slash chords, a repeat group, an interval motif,
+// a transform axis, registers and patch notes, so enharmonic respelling touches every spelling site.
+COMPOSITION "Respell Study"
+PPQ 480
+TEMPO 96
+KEY D_MAJOR
+METER 4/4
+SECTION A 4 BARS
+SECTION B 4 BARS
+HARMONY main { D | F#m/C# | [ Bb | Eb/G ] x2 | C | E/G# | Fmaj7 | B7 }
+THEME T1 { MOTIF F#4 G#4 Bb4 C5 Db5 E5 F5 B4 Cb5 R; RHYTHM 1/4 1/4 1/8 1/8 1/4 1/4 1/4 1/4 1/2 1/2 }
+THEME T2 { INTERVALS C#5 -2 -1 R 3; RHYTHM 1/4 1/4 1/4 1/4 1/4 }
+THEME T3 FROM T1 { TRANSFORM INVERT Eb5; TRANSFORM TRANSPOSE -12 }
+THEME T4 { MOTIF A4 C##5 E5 R; RHYTHM 1/4 1/4 1/4 1/4 }
+TRACK LEAD { ROLE LEAD; REGISTER Bb3..C6; THEME T1; CHANNEL 1; PROGRAM 73; IN B { THEME T2 } }
+TRACK ALTO { ROLE STRINGS; REGISTER E3..F5; THEME T3; CHANNEL 2; PROGRAM 48; SECTIONS B }
+TRACK HORN { ROLE BRASS; THEME T4; CHANNEL 3; PROGRAM 60 }
+PATCH TRACK LEAD BARS 2..2 { NOTE G#4 AT BAR 2 BEAT 2 LENGTH 1/8 VELOCITY 90; NOTE Fb4 AT BAR 2 BEAT 3 LENGTH 1/8 VELOCITY 80; NOTE B#3 AT BAR 2 BEAT 4 LENGTH 1/4 VELOCITY 85 }
