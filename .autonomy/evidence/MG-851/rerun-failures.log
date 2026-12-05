@@ -1,0 +1,9 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-8/build/windows-msvc
+    Start  753: governance.r6_premerge_freshness
+1/2 Test  #753: governance.r6_premerge_freshness ...   Passed   27.01 sec
+    Start 1229: core.project_large_import
+2/2 Test #1229: core.project_large_import ..........   Passed    6.59 sec
+
+100% tests passed out of 2
+
+Total Test time (real) =  33.71 sec
