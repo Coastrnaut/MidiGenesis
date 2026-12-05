@@ -9,11 +9,8 @@ if(Python3_FOUND)
     add_test(NAME governance.ledger_validator COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_ledger.py")
     # Owner 2026-12-04 (process speed-up item 4): wording notes for spec/plan edits after the gate (private temp git repo).
     add_test(NAME governance.ledger_wording COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_ledger_wording.py")
-    # Owner 2026-12-04 (process speed-up item 1): run-gates.ps1 gate worktree mode on a private temporary repository.
-    add_test(NAME governance.run_gates_worktree COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_run_gates_worktree.py")
-    # MG-841 (R6-265): the same scenarios on cmake/gate.cmake, the live old-vs-new manifest comparison and
-    # `ledger.py record` on the new manifest.
-    set_tests_properties(governance.run_gates_worktree PROPERTIES TIMEOUT 600 ENVIRONMENT "MG_CMAKE=${CMAKE_COMMAND}")
+    # MG-869 (R6-293): the gate worktree harness of the deleted PowerShell gate runner is retired; last verdict in
+    # docs/lab/engineering/rounds/round6/retired-checks-mg869.md. cmake/gate.cmake worktree mode: governance.r6_gate_workflow_*.
     # MG-133 governance.sbom: mg_repo_check sbom, tests/repo_check/batches/r6-281.cmake (MG-856).
     # MG-299 governance.distribution: mg_repo_check distribution, tests/repo_check/batches/r6-281.cmake (MG-856).
     # OD-3 governance.qt_attribution: mg_repo_check qt-attribution (with the check-package cases),
