@@ -67879,13 +67879,76 @@
       "spec_path": "specs/684-mg-684-machine-readable-command-catalog-from-the-regist",
       "scope": "`midigenesis_ws studio --help --json` (and `studio <group> --help --json`) prints a catalog generated at run time from the R6-061 registration table, so every instrument group a later feature registers (corpus, toolsafety, validity, bench, critique, analyze, adherence, reproduce, lab, theory, mgl and the rest) appears without a catalog edit: per command its id, summary, parameter JSON Schema, output schema including the `result.outcome` values, side-effect class (read | propose | write | provider), whether it needs consent, budget or a base revision, the R6-061 exit codes it can return and at least one runnable example; a governance check reads every frozen experiment entry (docs/lab/round6/experiments-r6.md; the entry list is derived from the file's `## Enn` entry headers at run time, never a fixed range) and every feature's instrument text, and fails when an entry names a studio command that is not registered (unless its owning feature is still pending, then it is listed as `planned: R6-NNN`) or names a non-legacy `midigenesis <cmd>` research command instead of a studio command",
       "acceptance": "Catalog lists every registered command (count equals the registration table at run time, checked again at every gate as later features register groups); every entry has parameter and output schemas, outcome values, side-effect class, exit codes from the R6-061 table only and an example; docs/cli/command-catalog.md is regenerated from the catalog and the governance check fails when stale; governance.r6_studio_catalog_covers_entries fails on a planted entry naming an unregistered command and on a planted `midigenesis bench` reference; acceptance test cli.r6_studio_catalog_sufficiency (formerly experiment E25, now a CTest acceptance test with no experiment entry): a fixed catalog-only client (no LLM) runs every catalogued command's documented example and gets the documented exit code and schema-valid output (100%), and each schema-derived invalid input (required argument missing, one wrong type) returns the documented usage or validation code; the schema-only ablation (examples removed) success rate is reported in the test log, not asserted; tests named here pass; `ctest --preset windows-msvc-release -R \"^(core\\.r6_studio_catalog_schema|cli\\.r6_studio_help_json|governance\\.r6_studio_catalog_docs|governance\\.r6_studio_catalog_covers_entries|cli\\.r6_studio_catalog_sufficiency)\"` passes",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
-      "started_utc": null,
-      "updated_utc": null,
-      "checks": [],
-      "evidence": [],
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "f9c0868705c95ad6788fc48ddca88ff3f6eb3ad7",
+      "started_utc": "2026-12-05T14:41:27+00:00",
+      "updated_utc": "2026-12-05T15:59:41+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake --preset windows-msvc",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-684/20261205T154003Z/configure.log",
+          "log_sha256": "8781f76b110b5ebf19b91fe49ced0ac9c517439e653891119321fbffc2fffe62",
+          "kind": "native-windows",
+          "run_id": "20261205T154003Z",
+          "tests": ".*"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake --build --preset windows-msvc-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-684/20261205T154003Z/build-release.log",
+          "log_sha256": "4c7e6fcbbfa13d496341f60dcc1a027df9c4d024eb6e8b9816e499fe32b5fbe8",
+          "kind": "native-windows",
+          "run_id": "20261205T154003Z",
+          "tests": ".*"
+        },
+        {
+          "name": "test-release",
+          "command": "ctest --preset windows-msvc-release --repeat until-pass:2",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-684/20261205T154003Z/test-release.log",
+          "log_sha256": "1281c47fcc5a915fad7742061fb89f009b58613e2086b6526cc5e1d655178070",
+          "kind": "native-windows",
+          "run_id": "20261205T154003Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-configure",
+          "command": "cmake --preset windows-msvc-core",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-684/20261205T154003Z/core-configure.log",
+          "log_sha256": "8b927acf6aba11066350e28aa5b5ce3516708180dfd259c0358cf78782a2f4b2",
+          "kind": "native-windows",
+          "run_id": "20261205T154003Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-build-release",
+          "command": "cmake --build --preset windows-msvc-core-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-684/20261205T154003Z/core-build-release.log",
+          "log_sha256": "fafcee59f1e8c64c5afc518b48a84f0e702012f55d82afd2aaac789ff2468f74",
+          "kind": "native-windows",
+          "run_id": "20261205T154003Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-test-release",
+          "command": "ctest --preset windows-msvc-core-release --repeat until-pass:2",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-684/20261205T154003Z/core-test-release.log",
+          "log_sha256": "f21b7dd08b529e350d7abd6201a6ecef494f665f6521a63be5f4e02ea174f1de",
+          "kind": "native-windows",
+          "run_id": "20261205T154003Z",
+          "tests": ".*"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-684/20261205T154003Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -78160,7 +78223,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-05T14:50:15+00:00",
+  "updated_utc": "2026-12-05T16:00:09+00:00",
   "round2": {
     "baseline_revision": "f8f8ea1c1a1ba59ed87d76928c127e06fc45ece8",
     "baseline_count": 136,
