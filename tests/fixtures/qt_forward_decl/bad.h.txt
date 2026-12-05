@@ -1,4 +1,4 @@
-// Negative fixture for scripts/qt_forward_decl_check.py --self-test (not compiled).
+// Negative fixture for mg_repo_check qt-forward-decl --self-test (not compiled).
 // Every line marked with the EXPECT tag must be reported; nothing else may be.
 #pragma once
 #include <QWidget>
