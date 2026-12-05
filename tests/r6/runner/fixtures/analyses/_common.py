@@ -1,5 +1,5 @@
-"""Shared helper of the planted analyses (MG-666 tests): a paired contrast summarised with the scripts/r6/stats
-package. The runner puts scripts/r6 on sys.path before it loads an analysis."""
+"""Shared helper of the planted analyses (MG-666 tests): a paired contrast summarised with the scripts/experiments/stats
+module. The runner puts scripts/experiments on sys.path before it loads an analysis."""
 import stats as S
 
 

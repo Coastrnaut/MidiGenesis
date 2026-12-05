@@ -87,7 +87,7 @@ if(Python3_FOUND)
     # regeneration equality, facts/hashes/census rows, not-selected coverage; planted failures and a network scan
     add_test(NAME governance.r6_critique_stored_corpus COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/critique/stored/test_critique_stored_corpus.py")
     set_tests_properties(governance.r6_critique_stored_corpus PROPERTIES LABELS governance PASS_REGULAR_EXPRESSION "critique stored corpus: OK" TIMEOUT 300)
-    # MG-666 (R6-002): preregistered experiment runner (scripts/r6/run_experiment.py) on planted roots: frozen entry hash,
+    # MG-666 (R6-002): preregistered experiment runner (scripts/experiments/run_experiment.py) on planted roots: frozen entry hash,
     # manifest/attempt/deviation/result files, outcome wording, method gate, raw p only, evidence-build checks through
     # --version --json, frozen claim-table rules; statistics parity with paired_stats.h (program r6_stats_parity)
     set(_mg_r6_runner_bins --midigenesis "$<TARGET_FILE:midigenesis>" --studio-core "$<TARGET_FILE:midigenesis_studio_core>")
