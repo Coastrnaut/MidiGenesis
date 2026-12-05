@@ -1,113 +1,154 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Portability guard for the tooling
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `feat/mg-868-tooling-portability-guard` | **Date**: 2026-12-05 | **Spec**: [spec.md](spec.md)
+**Input**: Feature specification from `specs/868-mg-868-portability-guard-for-the-tooling/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Add the repository check `tooling-portable` to the `mg_repo_check` program and register it as CTest
+`governance.r6_tooling_portable` (the scan of the repository) and `governance.r6_tooling_portable_selftest` (planted
+hits and planted non-hits). The check lexes each guarded file (C++ or CMake) so comments and C++ string literals are
+not scanned, applies nine hit rules, and compares the hits with an explicit file allowlist kept in the check's source.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: C++20 (MSVC 2022 x64), CMake 3.28+ and CTest
+**Primary Dependencies**: standard library only, plus the existing `mg_repo_check` helper layer (file list, Reporter,
+TempTree, runCaptured); no Qt, no network, no process start
+**Storage**: none (reads files; writes nothing to the repository; the self-test writes only to its TempTree)
+**Testing**: CTest through `mg_add_repo_check` (cmake/RepoCheckDriver.cmake passes the `git ls-files` list)
+**Target Platform**: Windows x64 (the check itself is portable C++)
+**Project Type**: repository tooling (one subcommand of an existing program)
+**Performance Goals**: under 5 s on the repository (about 470 guarded files); hand-written lexers, std::regex only on
+short tokens
+**Constraints**: Qt-free, offline, standard C++20; the check must pass its own rule (it is under tools/)
+**Scale/Scope**: one new source file, one batch registration file, one parity record, one pointer comment
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+## Design
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+### Guarded files (from the file list; `listFiles`)
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+| Area | Selection | Lexer |
+|---|---|---|
+| `tools/**` | C++ (`.cpp .cc .cxx .h .hpp .hh .ipp .inl`), CMake (`CMakeLists.txt`, `*.cmake`, `*.cmake.in`), script files | C++ / CMake |
+| `tests/oracles/**` | same | C++ / CMake |
+| `cmake/*.cmake` | top level only (so `cmake/owner/` is out of scope) | CMake |
+| CTest drivers | every CMake file under `tests/`; C++ under `tests/repo_check/drivers/` | CMake / C++ |
+| any guarded area | `.ps1 .psm1 .psd1 .bat .cmd .vbs` | file rule only |
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+### Rules
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+| Id | Language | Hit |
+|---|---|---|
+| `win-header` | C++ | `#include <x>` / `"x"` whose base name (case-insensitive) is a Windows or COM header: windows.h, winsock2.h, ws2tcpip.h, iphlpapi.h, tlhelp32.h, psapi.h, shellapi.h, shlobj.h, shlwapi.h, objbase.h, combaseapi.h, comdef.h, comutil.h, comip.h, oleauto.h, ole2.h, wincrypt.h, winreg.h, winbase.h, winuser.h, wtypes.h, processthreadsapi.h, synchapi.h, winternl.h, atlbase.h, atlcomcli.h, wrl.h, wbemidl.h, winhttp.h, wininet.h, dbghelp.h, userenv.h, direct.h excluded (CRT) |
+| `import-directive` | C++ | `#import` or `#using` directive (COM type library or .NET assembly) |
+| `msvc-pragma-lib` | C++ | `#pragma comment(lib` |
+| `win32-call` | C++ | an identifier followed by `(` from the Win32/COM list (CreateProcessA/W, ShellExecute*, WinExec, CoInitialize(Ex), CoCreateInstance, CoUninitialize, LoadLibrary*, GetProcAddress, FreeLibrary, RegOpenKeyEx*, RegQueryValueEx*, RegGetValue*, CreateToolhelp32Snapshot, Process32First/Next(W), GetExtendedTcpTable, GetExtendedUdpTable, WSAStartup, WaitForSingleObject, CreatePipe, CreateFileA/W, CloseHandle, GetModuleFileNameA/W, OpenProcess, TerminateProcess, MultiByteToWideChar, WideCharToMultiByte, SetConsoleOutputCP, GetStdHandle, SetConsoleMode, GetEnvironmentVariableA/W, SHGetKnownFolderPath, SHGetFolderPathA/W) or the .NET `gcnew` keyword |
+| `shell-launch` | C++ | `system`, `_wsystem`, `popen`, `_popen`, `_wpopen`, `_spawn*`, `_wspawn*`, `_exec*`, `_wexec*`, `execv*`, `execl*`, `posix_spawn*`, `fork` followed by `(`, not a member call (`.`/`->` before it) |
+| `shell-command` | CMake | an argument (unquoted, quoted or bracket) whose first whitespace-separated word is `powershell`, `pwsh`, `cmd.exe`, `wmic`, `taskkill` or `tasklist` (optionally with `.exe` and a path prefix), or ends in `.ps1`, `.bat`, `.cmd`, `.vbs`; or `cmd`/`cmd.exe` followed by a `/c` or `/k` argument |
+| `win-cmake` | CMake | `include_external_msproject(`, `WINDOWS_REGISTRY`, a `[HKEY_` registry path |
+| `win-import-lib` | CMake | an argument of `target_link_libraries`/`link_libraries` equal (case-insensitive, optional `.lib`) to a Windows system library: kernel32, user32, advapi32, shell32, ole32, oleaut32, uuid, ws2_32, iphlpapi, wininet, winhttp, wbemuuid, comsuppw, psapi, shlwapi, userenv, dbghelp, crypt32, bcrypt, ntdll |
+| `shell-script-file` | any | a guarded file with a Windows shell script suffix |
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+### Lexers
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+- C++: one pass that keeps line numbers. `//` and `/* */` comments, string literals (with prefixes `L u U u8` and
+  escapes), raw strings `R"d(...)d"` and character literals become blanks (a `'` after a digit or letter is a digit
+  separator / part of a prefix rule). A `#` that is the first non-blank of a logical line starts a directive; the
+  directive text (continued over `\` newlines, comments removed, its own `"header"` kept) is returned separately so
+  includes and pragmas are matched on directives only. Code identifiers are matched on the blanked code.
+- CMake: one pass producing command invocations `name(args...)` with line numbers; `#` line comments and
+  `#[[...]]`/`#[=[...]=]` bracket comments are dropped; quoted arguments keep their content with escapes resolved
+  loosely; bracket arguments keep their content. `_WIN32`/`WIN32` conditions are ordinary `if` arguments and match no
+  rule.
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
+### Allowlist (in `tooling_portable.cpp`)
 
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+| File | Rules | Kind | Reason |
+|---|---|---|---|
+| `tools/repo_check/checks/offline_probe_os.cpp` | win-header, win32-call | permanent | MG-857: the offline observer must read the OS network-connection and process tables and start the observed program with its handles, which portable C++ cannot do; the Win32 calls are confined to this file and a non-Windows stub reports "observer unavailable" |
+| `tools/repo_check/CMakeLists.txt` | win-import-lib | permanent | links iphlpapi and ws2_32 (inside `if(WIN32)`) for offline_probe_os.cpp only |
+| `tools/ledger/process.cpp` | shell-launch | permanent | C++20 has no process API; mg_ledger starts git through the C library popen in this one file (MG-837); follow-up candidate |
+| `tests/cmake/musicxml_xsd_test.cmake`, `tests/cmake/mcp_musicxml_xsd_test.cmake` | shell-command | temporary (MG-860) | still call PowerShell for the MSXML/.NET XSD validator until MG-860 replaces it with the libxml2 validator; present only while those files call PowerShell |
+| `cmake/owner/` | - | exclusion (out of scope) | owner-only scripts with their own portability check (governance.owner_scripts, MG-865) |
+| `scripts/owner/hyperv-clean-vm.ps1` | - | exclusion (out of scope) | the one PowerShell exception: Hyper-V has no portable interface (MG-865) |
+
+A permanent entry whose file is missing or no longer hits any of its rules is a defect (`stale allowlist entry`). A
+temporary entry is reported as `resolved` when unused and never fails.
+
+### Output contract
+
+See [contracts/tooling-portable.md](contracts/tooling-portable.md).
+
+### Files
+
+- `tools/repo_check/checks/tooling_portable.cpp` (new; picked up by the checks glob of tools/repo_check/CMakeLists.txt
+  or added to its list)
+- `tests/repo_check/batches/r6-292.cmake` (new; the two `mg_add_repo_check` registrations, the per-batch pattern of
+  tests/repo_check/CMakeLists.txt)
+- `tests/repo_check/parity/r6-292.json` (new; required by governance.r6_repo_check_batch_parity for every registration;
+  a new check replaces nothing, so `replaces` is empty)
+- `tests/governance/CMakeLists.txt` (pointer comment to the batch file, as for the other moved governance tests)
+- `.autonomy/evidence/MG-868/portability.md` (evidence)
+
+## Assumptions
+
+- Lead decisions (reversible), recorded in spec Assumptions and the allowlist reasons: offline_probe_os.cpp and its
+  import libraries; tools/ledger/process.cpp for popen.
+- C++ string literals are data: checks such as owner-scripts and threat-model carry the patterns they detect. A real
+  call from C++ needs a launching function, which `shell-launch` catches. Recommended over scanning literals, which
+  would force allowlisting every check that tests for shell strings.
+- `_WIN32` conditionals that choose portable behaviour are allowed (the owner rule forbids Windows APIs and shells,
+  not platform-aware standard C++).
+- `tests/repo_check/drivers/*.cpp` count as CTest drivers; other C++ test sources under `tests/` are product tests,
+  not tooling, and are out of scope.
+- Registration lives in a batch file (tests/repo_check/batches/r6-292.cmake) and tests/governance/CMakeLists.txt gets
+  a pointer comment, so concurrent features editing the governance list conflict minimally.
+- Checks not needed elsewhere: Python and PowerShell files outside the guarded area are MG-869's guard.
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+- I Native Windows toolchain: unchanged; the check is portable C++20 built by the existing presets. PASS
+- II Offline, Qt-free core: the check links mg_core (Qt-free JSON) only, opens no connection, starts no process. PASS
+- V Test-first: the self-test with planted hits and non-hits is written before the rules. PASS
+- VII Provenance, privacy, license: no credentials, no home paths in evidence; MIT unchanged. PASS
+- No attribution, no src/ change, no ledger write. PASS
 
-[Gates determined based on constitution file]
+Post-design re-check: PASS (no new dependency, no network, no Qt).
 
 ## Project Structure
 
 ### Documentation (this feature)
 
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/868-mg-868-portability-guard-for-the-tooling/
+├── plan.md
+├── research.md
+├── data-model.md
+├── quickstart.md
+├── contracts/tooling-portable.md
+├── checklists/
+└── tasks.md
 ```
 
 ### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
 
 ```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
+tools/repo_check/checks/tooling_portable.cpp
+tests/repo_check/batches/r6-292.cmake
+tests/repo_check/parity/r6-292.json
+tests/governance/CMakeLists.txt   (pointer comment)
 ```
 
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: one subcommand in the existing mg_repo_check program, registered by its own batch file.
+
+## Known issues
+
+- Heuristic lexers: a CMake argument built by string concatenation (`set(p "power")` + `"${p}shell"`) is not detected;
+  accepted, the guard targets ordinary code, not adversarial obfuscation.
+- `tools/ledger/process.cpp` keeps a shell-launching call (popen); making mg_ledger start git without the shell is a
+  follow-up for the lead.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
