@@ -71,8 +71,8 @@ of the former harness; `governance.r6_repo_check_batch_parity` checks the commit
    notice statement, bundled optional asset, missing or empty license text, stale notices, SBOM mismatch),
    **When** the self-test runs, **Then** the new tool refuses it with the same exit code and defect line as the
    former tool.
-3. **Given** the test list before and after the change, **When** `ctest -N` is compared, **Then** the names are
-   identical (diff recorded).
+3. **Given** the test list before and after the change, **When** `ctest -N` is compared, **Then** every former
+   name is still present and the only added name is `governance.r6_install_without_python` (diff recorded).
 4. **Given** each replaced Python file, **When** it is deleted, **Then** its C++/CMake replacement has been run
    beside it on the current tree and on every planted case and both verdicts are recorded.
 
@@ -134,7 +134,8 @@ ZIP and launch handling is exercised by `governance.r6_install_without_python` o
   the CMake program folder (plus the system folders for launch checks); no Python interpreter can be found.
 - **FR-009**: A parity record MUST list, for every replaced file, the old and new verdict on the current tree and
   on every planted case; `governance.r6_repo_check_batch_parity` MUST pass; each old file MUST be deleted in the
-  same commit that switches its test registration, and the `ctest -N` names MUST be unchanged.
+  same commit that switches its test registration, and no `ctest -N` name MUST be lost (the one added name is
+  `governance.r6_install_without_python`).
 - **FR-010**: The new code MUST be portable standard C++20 plus CMake/CTest, Qt-free, offline, with no
   Windows-only headers or calls and no `cmd` or `powershell`; nothing is downloaded, tagged, published or
   uploaded (release on hold, OD-4).

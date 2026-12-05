@@ -22,7 +22,7 @@ governance.r6_repo_check_batch_parity.
 - [ ] T005 [US1] Implement `qt-attribution generate` and `check` with the Python tables and messages in tools/repo_check/checks/qt_attribution.cpp, plus `--plant DIR`
 - [ ] T006 [US1] Write cmake/qt_attribution.cmake (inputs MG_QT_ATTRIBUTION_TOOL, MG_QT_DOCS, MG_QT_PACKAGE, MG_QT_ROOT; OD-3 FATAL_ERROR on failure)
 - [ ] T007 [US1] Write the golden fixture tests/repo_check/r6-281/ (synthetic Qt docs, mini repository root, package file list) and generate the expected page, SBOM and package report with the Python tools (python -I) before deletion
-- [ ] T008 [US1] Write tests/repo_check/drivers/r6-281-install-without-python.cmake (PATH = CMake folder only; page, SBOM, report byte comparison; install rules contain no Python; launch and ZIP cases with the stand-in) and tests/repo_check/drivers/package_standin.cpp; register governance.r6_install_without_python in tests/repo_check/batches/r6-281.cmake; it fails before T009
+- [ ] T008 [US1] Write tests/repo_check/drivers/r6-281-install-without-python.cmake (PATH = CMake folder and the system folder only; page, SBOM, report byte comparison; install rules contain no Python; launch and ZIP cases with the stand-in) and tests/repo_check/drivers/package_standin.cpp; register governance.r6_install_without_python in tests/repo_check/batches/r6-281.cmake; it fails before T009
 - [ ] T009 [US1] Switch cmake/MidiGenesisInstall.cmake to install(CODE) including cmake/qt_attribution.cmake with `$<TARGET_FILE:mg_repo_check>`; warning when the tool or docs are missing
 
 ## Phase 4: User Story 2 - Release checks keep names, verdicts and wording (P1)
@@ -44,7 +44,7 @@ governance.r6_repo_check_batch_parity.
 ## Phase 6: Polish
 
 - [ ] T018 Portability scan of new files (no windows.h, Win32, cmd, powershell) in .autonomy/evidence/MG-856/portability.log
-- [ ] T019 `ctest -N` names after; diff against before in .autonomy/evidence/MG-856/ctest-names.diff (must be empty)
+- [ ] T019 `ctest -N` names after; diff against before in .autonomy/evidence/MG-856/ctest-names-diff.txt (no lost name; only addition governance.r6_install_without_python)
 - [ ] T020 Test-count check (5 named tests) and run them in windows-msvc-release; log .autonomy/evidence/MG-856/named-tests.log
 - [ ] T021 Core-release build and tests: skipped (B6, gate covers)
 - [ ] T022 Merge main, Release build, full Release ctest (-j 8, below normal); rerun load failures alone; evidence summary .autonomy/evidence/MG-856/summary.md (command, exit code, log sha256, revision; no home paths)

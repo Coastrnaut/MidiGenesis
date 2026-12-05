@@ -160,6 +160,11 @@ scripts/feature_evidence.py, tools/ledger/reports.cpp, docs that name the old co
   the Unicode spaces as whitespace and every non-ASCII code point as a word character. Differences can only appear
   for unusual non-ASCII text next to a matched phrase; none occurs in the live tree or the fixtures.
 - Analyze round 1: U1 (LOW) launch-results format lives in contracts/cli.md only.
+- Launch path deviations (cmake/check_package.cmake, recorded in parity.md context): a launch that times out or ends
+  with an abnormal Windows status is recorded with CMake's text result (for example "Process terminated due to
+  timeout") and becomes a problem line instead of a Python exception; ZIP members with a drive prefix are refused as
+  unsafe as well (stricter); the driver's own FAIL lines for ZIP refusal go to stderr (CMake `message`), the report and
+  summary line still come from `check-package` on stdout.
 - html.unescape covers numeric references and a fixed named-entity subset (all entities found in the Qt 6.11.1
   attribution pages plus common ones); an unknown named entity is left unchanged.
 
