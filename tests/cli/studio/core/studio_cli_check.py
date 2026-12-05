@@ -126,7 +126,7 @@ def mode_core(a, schema):
     code, out, err = run(a.ws, "studio", "info", "--project", proj, "--base-revision", head, "--json")
     expect(code == 0, "matching base revision refused")
     # Read commands open SQLite read-only: the database and lock files keep their bytes (the -wal/-shm companion files
-    # are SQLite's own and may change, docs/guides/workspace-cli.md "Safety rules").
+    # are SQLite's own and may change, docs/cli/README.md "Safety rules").
     after = tree_hashes(proj)
     for k in ("workspace.sqlite", "workspace.lock"):
         expect(before.get(k) == after.get(k), f"read commands changed {k}")

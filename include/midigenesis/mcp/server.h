@@ -1,6 +1,6 @@
 #pragma once
 // MCP stdio server core (MG-184). Contract: specs/184-mg-184-mcp-stdio-transport/contracts/server.md; protocol pin and
-// compatibility matrix: docs/mcp/protocol.md. Transport-independent message handler: one JSON-RPC line in, at most one
+// compatibility matrix: docs/lab/reference/mcp/protocol.md. Transport-independent message handler: one JSON-RPC line in, at most one
 // response line out (never a request). Dual-era: per-request `_meta` 2026-07-28 (stateless) and legacy 2025-11-25 after
 // `initialize`. Diagnostics go to a log sink (stderr in the executable), never to the protocol stream.
 // Toolservice layer: no Qt, no sockets, no process launches, no file access.

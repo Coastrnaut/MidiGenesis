@@ -1,22 +1,9 @@
 # Troubleshooting
 
-## CLI exit codes
+## CLI errors
 
-Every failure prints `error: <message>` on stderr. The codes are defined in
-[src/cli/main.cpp](../../src/cli/main.cpp). The examples in this table were reproduced against the 0.1.0
-Release build.
-
-| Code | Meaning | Example that triggers it | What to do |
-|---|---|---|---|
-| 0 | success | any successful command (`validate` may still print warnings) | - |
-| 2 | usage | `midigenesis` with no arguments; `generate --preset jazz` without `--out` (`--out is required`); non-numeric `--seed` (`--seed needs a whole number, got 'abc'`) | run `midigenesis` to see the usage text |
-| 3 | I/O | `analyze missing.mgproj` (`cannot read '...'`); output folder not writable | check the path and permissions; quote paths with spaces |
-| 4 | parse | `validate song.wav` (`[midi.bad_header] missing MThd chunk`); `batch` on a file without `"schema": "midigenesis.batch"` | pass a Standard MIDI File or `.mgproj`; check the JSON of the batch config |
-| 5 | validation | `generate --preset nope` (`unknown preset 'nope'`); `validate` found errors; `reproduce` printed `not reproduced` | run `midigenesis presets` or see [engines](engines.md#genre-presets-and-profiles) for valid presets. A failed `reproduce` means a different engine version or edited files |
-| 6 | generation/export | composing or rendering failed; `export` could not write a bundle; any `batch` item failed (`batch done=N failed=M`) | read the `item '...' failed:` lines; try another `--form` or seed |
-
-Warnings such as `warning [score.overlap] same-pitch overlap` come from `validate`. They describe the
-material and do not make the command fail.
+Every command-line failure prints `error: <message>` on stderr and exits with a non-zero code. The codes and what to
+do about each are listed in [Exit codes](../cli/README.md#exit-codes).
 
 ## Qt not found at configure
 
@@ -44,21 +31,21 @@ Delete `build\windows-msvc` and configure again after changing Qt kits. CMake ca
   - Build tree: set `$env:QT_PLUGIN_PATH = "C:\Qt\<ver>\msvc2022_64\plugins"`.
   - Do not set `QT_QPA_PLATFORM=offscreen` globally. The tests use it, and it hides the window.
 - **`MSVCP140.dll` / `VCRUNTIME140.dll` missing** on another machine: use the install or ZIP, which ships
-  the VC++ runtime. A run on a clean VM has not been verified yet (MG-123).
+  the VC++ runtime. A run on a clean machine has not been verified yet.
 
 ## No sound from preview
 
 The preview renders with the built-in oscillator synth and plays on the default output device. The
 status bar says `Nothing to preview: no unmuted track has notes` when every track with notes is muted, or
 when solo excludes them. Check the default device in Windows sound settings. Audibility on local speakers
-has not been confirmed by a person yet (MG-099 real-validation pending). As an alternative,
+has not been confirmed by a person yet. As an alternative,
 `midigenesis render song.mgproj --out song.wav` writes a WAV you can play in any player.
 
 ## After a crash
 
 Start the studio again and open the song as usual. Do not delete any file first: the studio offers to recover.
 
-**Song workspaces** (a song folder, the default since Round 3). When the last session of a song did not close
+**Song workspaces** (a song folder, the default). When the last session of a song did not close
 normally, the studio checks it before anything is written and asks **Recover song** with three choices:
 
 - **Recover** (the default) keeps every stored version and draft. Requests that may have been sent are marked
@@ -67,8 +54,8 @@ normally, the studio checks it before anything is written and asks **Recover son
 - **Open read-only** shows the song without changing it.
 - **Export...** saves a copy of the song as a `.mgproj` file that you choose.
 
-The details are in [After a crash](workspace-format.md#after-a-crash) of the workspace format page
-(tested by `test_studio_recovery` and `core.workspace_recovery_standalone`).
+In the studio, see [Recovery](professional.md#recovery) in the professional guide. The storage details are in
+[workspace-format.md#after-a-crash](../lab/reference/guides/workspace-format.md#after-a-crash).
 
 **Classic projects** (`.mgproj` without a song folder) use the recovery journal:
 
@@ -76,8 +63,8 @@ The details are in [After a crash](workspace-format.md#after-a-crash) of the wor
 - While the document has unsaved changes, the studio appends a snapshot every 60 s. Each record carries a
   SHA-256 hash, and a torn or corrupt tail is ignored. On a normal close, the journal is cleared.
 - When the studio starts and finds a journal, it asks *A recovery journal was found. Restore the last autosaved
-  state?* **Yes** restores the newest valid snapshot and the status bar says so; **No** discards the journal
-  (tested by `test_studio`). Save often with `Ctrl+S`.
+  state?* **Yes** restores the newest valid snapshot and the status bar says so; **No** discards the journal.
+  Save often with `Ctrl+S`.
 - Do not delete `recovery.mgj` before you have started the studio once after a crash; it is the only copy of the
   unsaved changes. To discard it, answer **No** at the prompt.
 
@@ -107,5 +94,3 @@ current workspace and level.
   These tests are optional for users.
 - A generator mismatch error (`Visual Studio 18 2026` not found): use the `windows-msvc-vs2022` preset on
   Visual Studio 2022.
-- To check the ledger and the evidence table: `build/windows-msvc/Release/mg_ledger.exe validate` and
-  `build/windows-msvc/Release/mg_ledger.exe evidence --check`.

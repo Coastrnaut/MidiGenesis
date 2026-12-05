@@ -1,4 +1,4 @@
-// MG-184 MCP stdio server core (see header and docs/mcp/protocol.md "Version selection").
+// MG-184 MCP stdio server core (see header and docs/lab/reference/mcp/protocol.md "Version selection").
 #include "midigenesis/mcp/server.h"
 
 #include <set>
