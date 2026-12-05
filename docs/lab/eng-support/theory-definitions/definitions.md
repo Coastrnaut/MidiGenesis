@@ -469,6 +469,24 @@ DC at 2:1 (doubled third in vi, as in Hutchinson 26.7). Checked: T-B 7 -> 3 cont
 
 ## 10. `key.estimate`: key-finding procedure
 
+**Definition.** Given a passage (all voices, or a selected subset such as melody only), build a 12-element pitch-class
+vector, compare it with each of the 24 rotated key profiles of one profile set by the chosen matching function, and
+return the best key with its score, the runner-up, the margin and tie flags (10.3, 10.4). The profile set, matching
+function, input weighting and any product deviations (MG-736: `bass_weight`, `final_root_boost`) are parameters
+recorded in every result.
+
+**Sources.** [KK1982] (metadata-only), [Temperley1999] (metadata and abstract), [AS2013] (metadata and abstract);
+values from open implementations [music21], [Essentia], [partitura], [justkeydding]; procedure descriptions from
+[partitura] and [Yust]. See 10.1-10.3 for which claim rests on which source.
+
+**Disagreements.** (a) Matching by correlation (KK, Temperley) versus Euclidean distance (AS); (b) duration input
+versus segment presence (Temperley 1999); (c) the label "temperley" names different profiles in different libraries;
+(d) two unexplained Albrecht-Shanahan variants. Recommendations, engineering decides, are given in 10.1, 10.3 and 10.4.
+
+**Worked example.** The C major scale C4 D4 E4 F4 G4 A4 B4 in quarter notes followed by C5 held 2 beats gives the
+duration vector (C=3, D=1, E=1, F=1, G=1, A=1, B=1, others 0). With `kk` and Pearson correlation the best key is C major
+(r = 0.9061), runner-up A minor (0.7142), margin 0.1919; more cases in 10.4.
+
 ### 10.1 Profiles
 
 Index 0 is the tonic, then ascending semitones (for C: C, C#, D, Eb, E, F, F#, G, Ab, A, Bb, B). Keys are obtained by
