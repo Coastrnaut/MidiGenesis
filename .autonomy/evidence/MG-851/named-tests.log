@@ -1,0 +1,31 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-8/build/windows-msvc
+      Start 676: governance.ledger_extend_round5_negative
+      Start 673: governance.ledger_extend_negative
+ 1/13 Test #673: governance.ledger_extend_negative ..........   Passed   31.52 sec
+      Start 712: governance.reconcile_no_side_effects
+      Start 833: governance.evaluation_protocol_negative
+      Start 825: governance.provider_privacy_negative
+      Start 829: governance.handoff_negative
+ 2/13 Test #676: governance.ledger_extend_round5_negative ...   Passed   31.69 sec
+      Start 772: governance.r6_repo_check_helpers
+      Start 831: docs.round5_handoff_negative
+      Start 832: governance.evaluation_protocol
+      Start 828: governance.handoff
+ 3/13 Test #828: governance.handoff .........................   Passed    0.50 sec
+      Start 830: docs.round5_handoff
+ 4/13 Test #832: governance.evaluation_protocol .............   Passed    0.52 sec
+      Start 824: governance.provider_privacy
+ 5/13 Test #830: docs.round5_handoff ........................   Passed    0.52 sec
+      Start 773: governance.r6_repo_check_batch_parity
+ 6/13 Test #824: governance.provider_privacy ................   Passed    0.59 sec
+ 7/13 Test #773: governance.r6_repo_check_batch_parity ......   Passed    0.71 sec
+ 8/13 Test #831: docs.round5_handoff_negative ...............   Passed    2.04 sec
+ 9/13 Test #825: governance.provider_privacy_negative .......   Passed    4.31 sec
+10/13 Test #833: governance.evaluation_protocol_negative ....   Passed    4.87 sec
+11/13 Test #829: governance.handoff_negative ................   Passed    7.45 sec
+12/13 Test #712: governance.reconcile_no_side_effects .......   Passed   17.10 sec
+13/13 Test #772: governance.r6_repo_check_helpers ...........   Passed   50.98 sec
+
+100% tests passed out of 13
+
+Total Test time (real) =  82.81 sec

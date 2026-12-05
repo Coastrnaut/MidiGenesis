@@ -1,0 +1,10 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-8/build/windows-msvc
+  Test #773: governance.r6_repo_check_batch_parity
+  Test #828: governance.handoff
+  Test #829: governance.handoff_negative
+  Test #830: docs.round5_handoff
+  Test #831: docs.round5_handoff_negative
+  Test #832: governance.evaluation_protocol
+  Test #833: governance.evaluation_protocol_negative
+
+Total Tests: 7
