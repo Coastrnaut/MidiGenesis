@@ -61,7 +61,8 @@ def main() -> int:
                 if arm == "prose":  # X1: an independent second process with identical input
                     ok2, mid2, proj2, rec2 = gen(exe, args, base + "_rerun", log)
                     if ok2:
-                        songs.keep(mid2, arm, b["brief_id"] + "_rerun", s, command=command_of(rec2["argv"]), sources=[proj2])
+                        songs.keep(mid2, arm, b["brief_id"] + "_rerun", s, command=command_of(rec2["argv"]),
+                                   sources=[proj2])
                     pr = {"kind": "generate", "input": f"{b['brief_id']}_prose", "seed": s, "ok": ok and ok2}
                     if ok and ok2:
                         pr["identical_bytes"] = sha256(mid) == sha256(mid2)

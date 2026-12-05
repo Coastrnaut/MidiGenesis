@@ -3,7 +3,7 @@
 Same layout and index columns as engineering's runner (scripts/experiments/run_experiment.py, keep_song):
 
     out/experiments/<experiment>/<run-utc>/songs/<arm>/<unit>_s<seed>.mid   (+ .mgl / .mgproj sources beside it)
-    out/experiments/<experiment>/<run-utc>/songs/index.csv                  file,kind,experiment,arm,unit,seed,model,sha256,command
+    out/experiments/<experiment>/<run-utc>/songs/index.csv   (file,kind,experiment,arm,unit,seed,model,sha256,command)
 
 Each run gets its own <run-utc> folder (a second run in the same second gets <run-utc>-2), a taken file name gets
 _2, _3, and nothing here ever overwrites or deletes a file. out/ is gitignored: commit paths and hashes, never MIDI.

@@ -133,7 +133,8 @@ def main() -> int:
         opt = dict(zip(argv, argv[1:]))
         if opt.get("--out", "").endswith(".mid"):  # keep the song with its .mgl/.mgproj (RP-185)
             sources = [WORK / x for x in argv[2:] if x.endswith((".mgl", ".mgproj"))]
-            songs.keep(WORK / opt["--out"], "probe", name, opt.get("--seed", "na"), command=command_of(argv), sources=sources)
+            songs.keep(WORK / opt["--out"], "probe", name, opt.get("--seed", "na"), command=command_of(argv),
+                       sources=sources)
         print(f"{name:22s} exit={r['exit']:3d} json={r['stdout_json']!s:5s} {r['stdout_first'] or r['stderr_first']}")
     # determinism checks on bytes
     det = {}
