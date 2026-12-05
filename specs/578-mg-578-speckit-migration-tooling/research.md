@@ -4,7 +4,7 @@ No external sources (no source-ID range assigned; the subject is the repository'
 
 ## D1 Baseline and activation data source
 
-- Decision: `git show <rev>:.autonomy/ledger.json` at `2aa68f9` (baseline) and `de63700` (activation), with file overrides for tests.
+- Decision: `git show <rev>:.autonomy/ledger.json` at `c8955b1` (baseline) and `e637254` (activation), with file overrides for tests.
 - Rationale: the commits are the authoritative, immutable record; `baseline_check.py` already reads git blobs the same way; hosted CI uses `fetch-depth: 0`.
 - Alternatives: commit a snapshot copy of the baseline ledger (duplicates 1 MB of data and could itself be edited); rejected.
 
@@ -22,7 +22,7 @@ No external sources (no source-ID range assigned; the subject is the repository'
 
 ## D4 Round 3 comparison split
 
-- Decision: activation ledger vs current manifest = exact equality except documented free-text wording edits (FR-015, MG-316 at 51e085d); current ledger vs manifest = identity fields only; current ledger vs plan = predecessors, slug, scope (plus name, phase, acceptance as a bonus).
+- Decision: activation ledger vs current manifest = exact equality except documented free-text wording edits (FR-015, MG-316 at 23e49f4); current ledger vs manifest = identity fields only; current ledger vs plan = predecessors, slug, scope (plus name, phase, acceptance as a bonus).
 - Rationale: proves the append happened once and correctly, without freezing Round 3 progress.
 
 ## D5 Validator change coverage

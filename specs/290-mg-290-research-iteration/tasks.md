@@ -32,9 +32,9 @@
 
 ## Phase 5: User Story 3 - Before/after deltas and next experiments (P2)
 
-**Goal**: honest iteration record. **Independent test**: `check` verifies after values (and before values from `db37450`).
+**Goal**: honest iteration record. **Independent test**: `check` verifies after values (and before values from `2b960d1`).
 
-- [X] T012 [US3] Run `research_backlog.py extract --before db37450` to fill iteration IT-1 in docs/research/round2-backlog.json; `check` reports 0 mismatches (FR-008, SC-003)
+- [X] T012 [US3] Run `research_backlog.py extract --before 2b960d1` to fill iteration IT-1 in docs/research/round2-backlog.json; `check` reports 0 mismatches (FR-008, SC-003)
 - [X] T013 [US3] Write docs/research/round2-iteration-1.md: claims with counterevidence, before/after tables, reported-not-fixed chord-map defect with module, next experiments, statement that no holdout and no human data were used (FR-009)
 - [X] T014 [US3] Add "Updated by MG-290" sections to docs/benchmarks/round2-comparative-tuning.md and docs/metrics/validity-study.md and a pointer in docs/research/round2-musical-intelligence.md (FR-007, FR-009)
 

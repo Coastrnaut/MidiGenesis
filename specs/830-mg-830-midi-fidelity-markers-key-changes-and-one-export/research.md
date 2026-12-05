@@ -31,7 +31,7 @@ No NEEDS CLARIFICATION remained in the Technical Context. Decisions:
 - Decision: an original 8-bar MGL plan in A lydian whose pad engine yields exactly one same-pitch overlap at seed 1.
 - Rationale: MGL refuses hand-written same-pitch overlaps (`mgl.patch.overlap`), and album export needs a plan; a plan
   feeds mgl compile, album add-track and (via `--project`) midi-export and ws import with the same song.
-- Measured (slot build at e106da62): seed 1 -> 1 rewrite (`track 1 'PAD' key 83: note 10 at tick 1920 ends at tick 2879
+- Measured (slot build at fed79d96): seed 1 -> 1 rewrite (`track 1 'PAD' key 83: note 10 at tick 1920 ends at tick 2879
   instead of 3840 before note 11 at tick 2880`) and 1 key approximation (A lydian).
 
 ## R6 MCP schema change

@@ -42,4 +42,4 @@ Setup -> Foundational -> US1 -> US3 -> US2 -> Polish (US2 and US3 touch the same
 
 MVP = US1 (the acceptance guarantee); US3 and US2 complete the display requirements in the same commit set.
 
-- Lead verification 2026-12-01: all tasks confirmed implemented (commit 2415d29; core.pianoroll_ghosts and test_layered_roll_raster pass in gate MG-436/20261201T012226Z; red-phase.log and verification.log present); boxes had been left unticked by the agent.
+- Lead verification 2026-12-01: all tasks confirmed implemented (commit 1c74098; core.pianoroll_ghosts and test_layered_roll_raster pass in gate MG-436/20261201T012226Z; red-phase.log and verification.log present); boxes had been left unticked by the agent.

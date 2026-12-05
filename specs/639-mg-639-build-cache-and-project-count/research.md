@@ -6,7 +6,7 @@ S1125 CMake `CMAKE_MSVC_DEBUG_INFORMATION_FORMAT`; see docs/round5/research/song
 ## R1 - Where the project count comes from
 
 - Decision: remove Qt code-generation helper projects from test programs that do not need them.
-- Rationale: inspection of the configured full tree at 0d8d4a91 (`build/windows-msvc/MidiGenesis.slnx`) found 2305
+- Rationale: inspection of the configured full tree at df3281c4 (`build/windows-msvc/MidiGenesis.slnx`) found 2305
   projects: 771 compiled or utility targets and 766 `<target>_autogen` plus 766 `<target>_autogen_timestamp_deps`
   helper projects. `qt_standard_project_setup()` turns AUTOMOC/AUTOUIC on globally, so every target, including the
   250 Qt-free programs of `mg_core_tests`, gets two helpers. In the built tree only `mg_gui`, `mg_qtsupport` and the

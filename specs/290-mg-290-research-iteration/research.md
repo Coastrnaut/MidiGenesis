@@ -34,7 +34,7 @@ S005 (implication-realization: reversal after large intervals, the basis of gap 
   `viaMgl`) was rejected: it would change what arms A1/A2 measure rather than fix the pipeline.
 
 ### D3 Before/after provenance
-- **Decision**: before values come from the reports committed at `db37450`; `research_backlog.py extract` reads them
+- **Decision**: before values come from the reports committed at `2b960d1`; `research_backlog.py extract` reads them
   via `git show` and the regenerated reports from the working tree, writing the iteration record. `check` verifies
   after values always and before values whenever git can read the revision.
 - **Alternatives**: copy the 160 KB pre-fix report into the tree (duplication; rejected).

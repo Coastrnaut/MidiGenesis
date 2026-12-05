@@ -34,7 +34,7 @@
 - Left unchecked for lead review (Round 3 agent rule). Agent self-validation: no [NEEDS CLARIFICATION] markers;
   all mandatory sections present; FR-001..FR-012 each map to an acceptance scenario or edge case.
 - Known deviation: this is a governance-tooling feature, so the spec names repository artifacts (ledger, manifest,
-  plan archives, revisions 2aa68f9/de63700, CTest entry names) that are the subject matter, not implementation
+  plan archives, revisions c8955b1/e637254, CTest entry names) that are the subject matter, not implementation
   choices. Language and library choices are deferred to plan.md.
 - Items marked incomplete require spec updates before `/speckit-clarify` or `/speckit-plan`
 - Lead review 2026-11-30 (independent of the author): items confirmed against spec.md; no [NEEDS CLARIFICATION] markers.

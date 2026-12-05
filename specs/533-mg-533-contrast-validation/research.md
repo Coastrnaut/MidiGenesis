@@ -20,7 +20,7 @@
 
 ## Baseline palette (replaced by MG-533)
 
-`MainWindow::applyTheme` before MG-533 (commit 59a86aec, `src/gui/mainwindow.cpp` lines 659-672), kept here as the
+`MainWindow::applyTheme` before MG-533 (commit 34fe5d0a, `src/gui/mainwindow.cpp` lines 659-672), kept here as the
 record the MG-308 contrast rows C01-C07 and C13 cite:
 
 ```cpp

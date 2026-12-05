@@ -49,7 +49,7 @@
 
 - [x] CHK022 - Is the assumption that CI has full git history recorded with its verification source? [Assumption, Spec §Assumptions]
 - [x] CHK023 - Is the dependency on the existing validators (baseline digest check, ledger validate) and their own authority documented without duplicating them? [Dependency, Spec §FR-008]
-- [x] CHK024 - Is the provenance of the implementation (activation commit de63700, not this feature) stated so evidence is not misattributed? [Traceability, Spec §Background]
+- [x] CHK024 - Is the provenance of the implementation (activation commit e637254, not this feature) stated so evidence is not misattributed? [Traceability, Spec §Background]
 
 ## Notes
 

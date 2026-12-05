@@ -35,4 +35,4 @@ Lifecycle: created once before the repair; never edited; consumed by MG-620.
 
 ## Hash change record (evidence only, `.autonomy/evidence/MG-616/hash-changes.md`)
 
-song, old `midi_sha256` (main 80828ab5), new `midi_sha256`, reason (which lines changed and which rule failed).
+song, old `midi_sha256` (main 01480aaf), new `midi_sha256`, reason (which lines changed and which rule failed).

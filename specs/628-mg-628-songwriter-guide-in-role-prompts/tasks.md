@@ -11,7 +11,7 @@
 
 ## Phase 2: Foundational (red phase)
 
-- [X] T002 Write tests/core_standalone/songwriter_guide_check.cpp pinning SHA-256 of composed planner system prompts v1 and v2 (oracle from main ee966d21, via `llmPlanRequest(...).system`), the historical commentary system text for a fixed title, and `mgl::kModelReferenceSha256`; then the not-yet-existing v3/role-prompt/excerpt scenarios (FR-004..FR-008, NFR-002/003)
+- [X] T002 Write tests/core_standalone/songwriter_guide_check.cpp pinning SHA-256 of composed planner system prompts v1 and v2 (oracle from main 450e5a69, via `llmPlanRequest(...).system`), the historical commentary system text for a fixed title, and `mgl::kModelReferenceSha256`; then the not-yet-existing v3/role-prompt/excerpt scenarios (FR-004..FR-008, NFR-002/003)
 - [X] T003 Build Release, run `ctest -R core.songwriter_guide` before any source change; save the failing log and the captured v1/v2 hashes to .autonomy/evidence/MG-628/red-phase.log
 
 ## Phase 3: User Story 2 - Prompt versions are reproducible and pinned (P1)

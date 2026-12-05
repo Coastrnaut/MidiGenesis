@@ -1,6 +1,6 @@
 # Quickstart: MG-652
 
-1. `python -I scripts/premerge_check.py check --branch f1176d624e^ --base 2ca3a4c8^` → exit 1, `STALE MG-202 .../spec.md`.
+1. `python -I scripts/premerge_check.py check --branch d119dc5bfe^ --base 8c9fb5a5^` → exit 1, `STALE MG-202 .../spec.md`.
 2. In a slot before merging: `scripts/agent_slot.ps1 -Slot N -Check` → exit 0 on a clean branch.
 3. `python -I scripts/premerge_check.py order feat/a feat/b ...` → golden-touching branches last.
 4. After a ledger write: `python -I scripts/ledger.py lint` → exit 0.

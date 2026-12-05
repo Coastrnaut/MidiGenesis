@@ -18,7 +18,7 @@
 **Goal**: archive Round 5, Round 6 active. **Independent test**: governance.round6_migration archive/plan cases.
 
 - [x] T004 [P] [US1] Write tests in tests/scripts/test_round6_migration.py: archive identical and one-byte drift (US1-1, US1-4), CRLF archive accepted, active plan 184 IDs in order, missing/duplicated ID, entry drift from round6-plan.md, round6-plan.md stale against the proposal, index row missing or name drift (US1-2, US1-4), six documents in range and a Round 5 ID in the active plan (US1-3)
-- [x] T005 [US1] Write docs/lab/engineering/rounds/archive/autocreator-round5.md from `git cat-file -p 267597a3:autocreator.md` (FR-001)
+- [x] T005 [US1] Write docs/lab/engineering/rounds/archive/autocreator-round5.md from `git cat-file -p c74d5ff2:autocreator.md` (FR-001)
 - [x] T006 [US1] Rewrite docs/lab/engineering/autocreator.md as the Round 6 plan: header, sections 1-5 from docs/lab/round6/round6-plan.md, section 6 index, section 7 = entries of docs/lab/engineering/rounds/round6/round6-plan.md (FR-002)
 - [x] T007 [US1] Implement the archive, plan and index audits in scripts/round6_migration_check.py
 

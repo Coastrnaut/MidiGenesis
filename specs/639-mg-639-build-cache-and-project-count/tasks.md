@@ -18,7 +18,7 @@ the runner changes. The full Release and core Release suites are the no-behaviou
 ## Phase 1: Setup
 
 - [X] T001 Measuring script with host-load sampling and refusal of preset trees in scripts/build_timing.ps1 (FR-009)
-- [X] T002 Before measurement at 0d8d4a91: full and core presets in fresh dirs build/mg639-before-full and build/mg639-before-core, results in .autonomy/evidence/MG-639/<stamp>-before/ (FR-010, SC-004)
+- [X] T002 Before measurement at df3281c4: full and core presets in fresh dirs build/mg639-before-full and build/mg639-before-core, results in .autonomy/evidence/MG-639/<stamp>-before/ (FR-010, SC-004)
 - [X] T003 Before baselines: save `ctest -N` of both before trees and `mg_core_tests|mg_qt_tests|mg_studio_tests --list` of the before full tree to .autonomy/evidence/MG-639/<stamp>-before/ (FR-008)
 
 ## Phase 2: Foundational
@@ -69,7 +69,7 @@ the runner changes. The full Release and core Release suites are the no-behaviou
 - [X] T020 Multi-ToolTask settings in mg_apply_flags with option MIDIGENESIS_VS_PARALLEL_COMPILE and cache MIDIGENESIS_VS_COMPILE_PROCESSES in cmake/MidiGenesisCompilerFlags.cmake (FR-014)
 - [X] T021 Test build.parallel_compile (tests/cmake/parallel_compile_test.cmake, registered in tests/build.cmake for Visual Studio generators) checking the generated mg_core project, incl. negative runs (FR-014)
 - [X] T022 Qt code generation off for every target that links no Qt in cmake/MidiGenesisAutogen.cmake, called at the end of CMakeLists.txt (FR-016)
-- [X] T023 Measuring script: below-normal priority, -j 8 default, touch-ast step (include/midigenesis/mgl/ast.h), -Config/-Target/-SourceRoot/-ConfigureArgs in scripts/build_timing.ps1; re-measure before at 0d8d4a91 from a local clone build/b0 (full, core; the Debug mg_core subset was cancelled by the owner rule of 2026-12-03: no Debug core builds outside CI) (FR-015)
+- [X] T023 Measuring script: below-normal priority, -j 8 default, touch-ast step (include/midigenesis/mgl/ast.h), -Config/-Target/-SourceRoot/-ConfigureArgs in scripts/build_timing.ps1; re-measure before at df3281c4 from a local clone build/b0 (full, core; the Debug mg_core subset was cancelled by the owner rule of 2026-12-03: no Debug core builds outside CI) (FR-015)
 - [X] T024 After measurements with the same steps (full, core), plus a cold Release mg_core build (core-release preset) with Multi-ToolTask ON and with MIDIGENESIS_VS_PARALLEL_COMPILE=OFF to isolate its effect on the critical path (FR-015)
 - [X] T025 Test scripts print OK only when no check failed (SEND_ERROR does not stop -P scripts; PASS_REGULAR_EXPRESSION would otherwise hide failures) in tests/cmake/*_test.cmake
 

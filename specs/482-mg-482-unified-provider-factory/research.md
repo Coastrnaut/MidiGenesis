@@ -2,7 +2,7 @@
 
 Sources and the full paraphrase table: [docs/round3/research/mg-482-unified-provider-factory.md](../../docs/round3/research/mg-482-unified-provider-factory.md) (S400-S403).
 
-## R1 Current outbound paths (inspected at base 2cd3530)
+## R1 Current outbound paths (inspected at base ffcaa6c)
 
 | Path | File | Layers today |
 |---|---|---|

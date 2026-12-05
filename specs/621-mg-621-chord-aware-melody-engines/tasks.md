@@ -98,7 +98,7 @@ MVP = Phase 1-3 (snap with its measurement). Then US2 (a bug fix), US4 and US3 (
 
 - [X] T027 Describe `chord_snap`, `span`, `density_mode`, whole-number parameters and the strong-beat note in docs/mgl/README.md (the SHA-256-pinned model reference stays unchanged) per FR-012 (partial)
 
-## Phase 11: Lead follow-up (merge of main 7ae18e20, snap consistency attempt)
+## Phase 11: Lead follow-up (merge of main 924c01fb, snap consistency attempt)
 
 - [X] T028 Merge main (MG-615/616/618/619/622 and fixture fixes) into the branch; re-run CMake (new sources); regenerate the MCP interop fixtures tests/fixtures/mcp/interop/legacy_2025-11-25.expected.jsonl and resources_2026-07-28.expected.jsonl from the server's actual output (only the engine-catalog resource size changes, 42623 -> 44550, from the new parameters; version kept as @VERSION@)
 - [X] T029 Re-count `mgl.compile.density_strong_beats` notes on the repaired corpus (ambient_tidal_glass 4, house_night_signal 5; 2 of 9 songs; 0 on the 8 lint songs)
@@ -117,7 +117,7 @@ MVP = Phase 1-3 (snap with its measurement). Then US2 (a bug fix), US4 and US3 (
 Goal: phrase_sentence (and phrase_compound_period) meet SC-006 with `chord_snap = 1` at defaults. Independent test:
 measure_snap.py plus measure_sentence_guards.py on the four lab songs x seeds 1-3, and the core design check.
 
-- [X] T036 [US6] Record the pre-change binary (build/windows-msvc/Release/midigenesis.exe at 86b21b79) copy and its sha256 under out/ and in .autonomy/evidence/MG-621/redesign-baseline.txt for the snap-off identity comparison
+- [X] T036 [US6] Record the pre-change binary (build/windows-msvc/Release/midigenesis.exe at 2970799e) copy and its sha256 under out/ and in .autonomy/evidence/MG-621/redesign-baseline.txt for the snap-off identity comparison
 - [X] T037 [US6] Add the design check (basic idea reused by a later sentence of the same call, fragments restating the basic idea's opening with the same semitone or scale-step pattern, no two consecutive fragments with equal pitches, at most 1 consecutive bar copy) and the phrase_sentence timing-check exemption to tests/core_standalone/chord_aware_engines_check.cpp; build and record the red-phase log .autonomy/evidence/MG-621/red-phase-redesign.log
 - [X] T038 [US6] Add `SentenceTheme` and the optional `theme` argument of `realize` to include/midigenesis/generators/phrase_architecture.h ("set: false until the first sentence of the engine call has been fitted"; "cell: the first basic-idea statement after the D8 fit")
 - [X] T039 [US6] Implement the sentence design path in src/generators/phrase_architecture.cpp: theme from the D8 fit of the first sentence, `placeStatement` with the hybrid exact (-12..12, in scale) / scale-step (-3..3) shift scored on strong-beat chord tones inside the call span (exact on ties, then smaller shift, then down), F1/F2/F3 fragments with the anti-loop rule, approach line for any remaining cadential body, one theme per engine call in the strategy lambda; snap off untouched

@@ -1,7 +1,7 @@
 # Research: MG-582 Round 4 tooling bootstrap
 
 No external sources are needed (tooling over repository data). Decisions follow the Round 3 precedent
-(activation commit `de63700`, MG-578 audit `scripts/round3_migration_check.py`).
+(activation commit `e637254`, MG-578 audit `scripts/round3_migration_check.py`).
 
 ## R1 Who writes the ledger
 - **Decision**: An `extend` subcommand in `scripts/ledger.py`; the lead runs it once on main.

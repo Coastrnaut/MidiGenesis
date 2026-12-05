@@ -1,6 +1,6 @@
 # Research: MG-309 Information architecture
 
-## R1 Current capability inventory (source of truth: code at de63700)
+## R1 Current capability inventory (source of truth: code at e637254)
 
 - Decision: enumerate from `src/gui/*.cpp` text: `setObjectName` literals plus helper literals (`dock`, `act` in mainwindow.cpp; `makeTable`/`button` in composer_session.cpp and generator_browser.cpp; `named` in composer_workbench.cpp, instrument_preview.cpp, provider_studio.cpp; `button` in mgl_editor.cpp; `spin` in panels.cpp). Result: 235 named objects (23 actions, 14 docks, 1 window, 196 controls, 1 family `generatorParam_*`), 0 unknown naming sites.
 - Rationale: the lead asked for a checker against actions/docks/objectNames found in src/gui; object names are also what `QMainWindow::saveState` keys docks by (S383), so they are the stable identity a later shell must keep.

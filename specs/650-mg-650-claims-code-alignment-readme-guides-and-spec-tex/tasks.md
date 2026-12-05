@@ -43,9 +43,9 @@
 
 ## Phase 6: User Story 4 - Spec 215 soft-tempo amendment (P2)
 
-**Goal**: spec 215 carries the soft-range amendment with 872a6615. **Independent test**: `docs.r6_spec215_soft_tempo`.
+**Goal**: spec 215 carries the soft-range amendment with a7b6f391. **Independent test**: `docs.r6_spec215_soft_tempo`.
 
-- [X] T014 [US4] Implement `spec215` in tests/r6/claims_docs/check_claims_docs.py: SA1 amendment file specs/215-mg-215-genre-specialist/amendments/001.md exists, SA2 `872a6615`, SA3/SA4 thresholds equal `kSoftRangeFullDeviation`/`kSoftRangeWarnDeviation` from include/midigenesis/generators/song.h (as percent or decimal), SA5 original spec.md tempo text present, SA6 "soft"
+- [X] T014 [US4] Implement `spec215` in tests/r6/claims_docs/check_claims_docs.py: SA1 amendment file specs/215-mg-215-genre-specialist/amendments/001.md exists, SA2 `a7b6f391`, SA3/SA4 thresholds equal `kSoftRangeFullDeviation`/`kSoftRangeWarnDeviation` from include/midigenesis/generators/song.h (as percent or decimal), SA5 original spec.md tempo text present, SA6 "soft"
 - [X] T015 [US4] Add planted cases (commit removed, 25% -> 30%, 10% -> 15%, original spec line rewritten, amendment deleted); run spec215 red (SA1) in .autonomy/evidence/MG-650/logs/red-spec215.log
 - [X] T016 [US4] Write specs/215-mg-215-genre-specialist/amendments/001.md per plan §(4) (spec.md stays byte-identical); run spec215 green
 
