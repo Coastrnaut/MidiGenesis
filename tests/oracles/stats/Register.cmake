@@ -22,3 +22,26 @@ add_test(NAME governance.r6_oracle_stats_parity COMMAND ${CMAKE_COMMAND}
     "-DROOT=${PROJECT_SOURCE_DIR}" -P "${MG_STATS_ORACLE_DIR}/StatsParity.cmake")
 set_tests_properties(governance.r6_oracle_stats_parity PROPERTIES TIMEOUT 1200 FIXTURES_REQUIRED cli_bundle
     PASS_REGULAR_EXPRESSION "oracle stats parity: 18/18 cases")
+
+# mg_oracle_stats_check(<test> <kind> <product program> [<sub-program>]): plan, product steps and check through the driver.
+function(mg_oracle_stats_check test kind tool)
+    set(program "")
+    if(ARGC GREATER 3)
+        set(program "-DPROGRAM=${ARGV3}")
+    endif()
+    add_test(NAME ${test} COMMAND ${CMAKE_COMMAND} "-DORACLE=$<TARGET_FILE:mg_oracle_stats>" -DKIND=${kind} "-DTOOL=${tool}" ${program}
+        "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/stats_oracle_${kind}" -P "${MG_STATS_ORACLE_DIR}/StatsOracle.cmake")
+endfunction()
+
+# MG-273: independent recomputation of calibration quantiles, bands and held-out coverage.
+mg_oracle_stats_check(oracle.metric_calibration calibration "$<TARGET_FILE:mg_core_tests>" metric_tool)
+set_tests_properties(oracle.metric_calibration PROPERTIES PASS_REGULAR_EXPRESSION "targets, 0 mismatches" TIMEOUT 600)
+# MG-274: brute-force Pareto dominance and front oracle on synthetic objective vectors.
+mg_oracle_stats_check(oracle.multiobjective_ranking ranking "$<TARGET_FILE:mg_core_tests>" metric_tool)
+set_tests_properties(oracle.multiobjective_ranking PROPERTIES PASS_REGULAR_EXPRESSION "policies, 0 mismatches")
+# MG-285: brute-force signed-rank enumeration and Holm oracle on constructed differences (no ratings).
+mg_oracle_stats_check(oracle.study_statistics study "$<TARGET_FILE:mg_core_tests>" study_tool)
+set_tests_properties(oracle.study_statistics PROPERTIES PASS_REGULAR_EXPRESSION "cases, 0 mismatches")
+# MG-287: independent Spearman, Kendall tau-b and Krippendorff alpha oracle on constructed data (no ratings).
+mg_oracle_stats_check(oracle.validity_statistics validity "$<TARGET_FILE:mg_core_tests>" validity_tool)
+set_tests_properties(oracle.validity_statistics PROPERTIES PASS_REGULAR_EXPRESSION "cases, 0 mismatches")
