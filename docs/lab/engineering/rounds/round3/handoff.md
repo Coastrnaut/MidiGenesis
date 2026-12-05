@@ -111,16 +111,16 @@ Nothing here has been performed by automation.
 |---|---|---|
 | MG-092 | real rendered audio comparison | cross-engine listening with approved instruments |
 | MG-099 | real audio device smoke | local speaker test (the remote-session smoke is not audibility) |
-| MG-123 | clean Windows VM launch | run `scripts/owner/hyperv-clean-vm.ps1` as administrator (try `-DryRun` first) or the Windows Sandbox procedure in `docs/lab/engineering/release/packaging.md` |
+| MG-123 | clean Windows VM launch | run `docs/lab/engineering/owner-tools/hyperv-clean-vm.ps1` as administrator (try `-DryRun` first) or the Windows Sandbox procedure in `docs/lab/engineering/release/packaging.md` |
 | MG-127 | human listening review | owner listening, optional (no participant study) |
 | MG-129 | real overnight campaign | an overnight real campaign run |
 | MG-135 | clean machine install | clean-machine install of the release ZIP, then the release decision (OD-4) |
 | MG-286 | real model and human comparison | real-model arms in progress in another agent session; human comparison not required (owner decision) |
 | MG-294 | real speaker and approved instrument validation | owner listening session with FluidSynth and the approved SoundFont |
-| MG-299 | clean Windows VM | `scripts/owner/hyperv-clean-vm.ps1` (same run as MG-123) |
+| MG-299 | clean Windows VM | `docs/lab/engineering/owner-tools/hyperv-clean-vm.ps1` (same run as MG-123) |
 | MG-302 | native actual GUI screenshot inventory | owner review of the native screenshot inventory or record not applicable with a reason |
 | MG-314 | native measured task baseline | owner-timed task baseline or record not applicable with a reason |
-| MG-351 | optional hardware power-cut validation | `scripts/owner/hyperv-clean-vm.ps1` power-cycle step (virtual power cut; physical cut optional) |
+| MG-351 | optional hardware power-cut validation | `docs/lab/engineering/owner-tools/hyperv-clean-vm.ps1` power-cycle step (virtual power cut; physical cut optional) |
 | MG-375 | approved real Claude/Qwen full-song run | full 140-window comparison in progress in another agent session (reduced 7-window run recorded); within the 30 USD cap |
 | MG-429 | native GPU and remote desktop evidence | `cmake -P cmake/owner/gpu_console_check.cmake` at the physical console on a quiet host |
 | MG-431 | native visual/interaction smoke | interactive visual check of the layered roll by a person |

@@ -123,8 +123,8 @@ The earlier owner sub-gates (MG-092 .. MG-579) remain listed in the Round 3 hand
 | LISTENING | Listening with approved instruments and speakers (MG-092, MG-127, MG-294) | owner listening session |
 | MIDI-DEVICE | Actual MIDI input and output device (MG-521, MG-523) | install loopMIDI, run `cmake -P cmake/owner/midi_device_check.cmake` |
 | GPU-CONSOLE | GPU at the physical console (MG-429) | run `cmake -P cmake/owner/gpu_console_check.cmake` on a quiet host |
-| CLEAN-VM | Clean Windows VM (MG-123, MG-299, MG-579) | run `scripts/owner/hyperv-clean-vm.ps1` as administrator (try `-DryRun` first) |
-| POWER-CUT | Power-cut recovery (MG-351) | power-cycle step of `scripts/owner/hyperv-clean-vm.ps1` |
+| CLEAN-VM | Clean Windows VM (MG-123, MG-299, MG-579) | run `docs/lab/engineering/owner-tools/hyperv-clean-vm.ps1` as administrator (try `-DryRun` first) |
+| POWER-CUT | Power-cut recovery (MG-351) | power-cycle step of `docs/lab/engineering/owner-tools/hyperv-clean-vm.ps1` |
 | ABLETON-IMPORT | Ableton Live manual import (no ledger sub-gate; MG-295 note) | import the production exports per `docs/production/daw-import-checklist.md` and record what was observed |
 | OD-4 | publication hold | lift only by explicit authorization; nothing is tagged or published until then |
 

@@ -2,8 +2,6 @@
 
 Access date for every entry: 2026-11-30. Machine-readable source of truth: [register/](register/header.json), one JSON file per source
 (`register/sources/S<id>.json`) and per feature (`register/feature-map/MG-<id>.json`); read it with
-`load_register()` in `scripts/source_register.py`. Validate with `mg_repo_check research-register` (CTest
-`governance.research_register`) and `mg_repo_check source-register` (CTest
 `sreg::loadRegister()` in `tools/repo_check/helpers/source_register.h`. Validate with `mg_repo_check research-register`
 (CTest `governance.research_register`) and `mg_repo_check source-register` (CTest
 `governance.source_register_duplicates`). Merge main right before taking new S-ids. Initial survey and
