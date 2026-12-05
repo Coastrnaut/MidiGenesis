@@ -1,5 +1,6 @@
 # mg_ledger: Qt-free, portable C++20 port of scripts/ledger.py (MG-837, R6-261: load, byte-identical save and
-# `validate`; MG-838, R6-262: record, set, wording, lint and extend; later features add the rest). It links neither
+# `validate`; MG-838, R6-262: record, set, wording, lint and extend; MG-839, R6-263: evidence, owner-review, baseline,
+# ci-evidence; later features add the rest). It links neither
 # Qt nor mg_core: the ordered JSON value keeps key order, integer text and lone surrogates, which the core JSON (sorted std::map) does not. Never installed.
 # Portable rule (owner 2026-12-04): standard C++20 only; no Windows-only headers, COM, .NET or Win32 calls. git is started through
 # the C library popen (process.cpp), the only platform branch.
@@ -14,7 +15,13 @@ add_library(mg_ledger_lib STATIC
     canon.cpp
     clock.cpp
     output.cpp
-    commands.cpp)
+    commands.cpp
+    # MG-839 (R6-263): evidence, owner-review, baseline and ci-evidence commands
+    pyjson.cpp
+    reports.cpp
+    baseline.cpp
+    ci_evidence.cpp
+    reports_cli.cpp)
 target_include_directories(mg_ledger_lib PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_features(mg_ledger_lib PUBLIC cxx_std_20)
 mg_apply_flags(mg_ledger_lib)
