@@ -10,7 +10,7 @@
 
 **Research basis**: docs/lab/engineering-plan.md EP-16 ("Recorded but not generated (coverage matrix)"; acceptance "Each is realized, or the plan editor marks it as having no effect").
 
-**Predecessor / divergence**: MG-636 (per-section engine fallback) is finished on its branch but not yet merged into main or recorded in the ledger. This feature is built on top of the MG-636 branch merged with main (MG-617, MG-620, MG-621, MG-628, MG-632, MG-634); the lead records both. Update at the checklist review: MG-636 has since been merged into main (7c4713aa) and this branch was merged with that main (8def9133); the note stays for the record.
+**Predecessor / divergence**: MG-636 (per-section engine fallback) is finished on its branch but not yet merged into main or recorded in the ledger. This feature is built on top of the MG-636 branch merged with main (MG-617, MG-620, MG-621, MG-628, MG-632, MG-634); the lead records both. Update at the checklist review: MG-636 has since been merged into main (471c0db1) and this branch was merged with that main (8def9133); the note stays for the record.
 
 ## Clarifications
 

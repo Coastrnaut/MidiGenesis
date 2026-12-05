@@ -10,7 +10,7 @@
 
 ## Background
 
-The Round 5 traceability audit (RP-173, `docs/lab/eng-support/r5-traceability.md`, audited commit `44c59d65`) found Round 5
+The Round 5 traceability audit (RP-173, `docs/lab/eng-support/r5-traceability.md`, audited commit `b6f72f14`) found Round 5
 requirements that are met by the product but that no test asserts directly. A paper claim or an experiment that leans
 on such a requirement has no test that would turn red if the behaviour broke. This feature adds the missing direct
 tests. It changes no product behaviour. Two items of the audit (T1 resume-commits-once and T6 reconcile without side

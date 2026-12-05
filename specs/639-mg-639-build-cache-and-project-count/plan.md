@@ -121,7 +121,7 @@ generation off for all targets that link no Qt. Measurements follow the lead's 2
 
 ## Proof of acceptance
 
-- Before: tree at 0d8d4a91 measured with `scripts/build_timing.ps1` for both presets (fresh dirs `build/mg639-before-*`).
+- Before: tree at df3281c4 measured with `scripts/build_timing.ps1` for both presets (fresh dirs `build/mg639-before-*`).
 - After: same script and steps on the feature head (fresh dirs `build/mg639-after-*`).
 - Equality: `ctest -N` output and each runner's `--list` diffed before/after (identical).
 - Suites: full Release ctest and core Release ctest on the after tree.

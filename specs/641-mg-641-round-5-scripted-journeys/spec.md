@@ -26,7 +26,7 @@ check) will spend real provider budget on exactly these stages; MG-641 proves th
 labelled mocks, before any money is spent.
 
 Divergence note: the plan's conservative predecessor MG-640 (song and album guide) is not started, and MG-620, MG-621,
-MG-628, MG-632..MG-639 are not on main yet. The journeys are built on what main has at 0d8d4a91 and are designed so a
+MG-628, MG-632..MG-639 are not on main yet. The journeys are built on what main has at df3281c4 and are designed so a
 later feature adds a step (or regenerates an oracle) without restructuring them.
 
 ## Clarifications
@@ -232,7 +232,7 @@ temporary folder and is discarded. Product data formats are owned by their featu
 
 ## Assumptions
 
-- Main at 0d8d4a91 provides the surfaces listed in FR-003; later Round 5 features that change engines, prompts or
+- Main at df3281c4 provides the surfaces listed in FR-003; later Round 5 features that change engines, prompts or
   metrics will change hashes and regenerate the affected oracles in their own commits.
 - The album journey uses the MG-629 album fixtures (project-authored, original) rather than four planner runs.
 - The critic's diff is applied by the scripted person (the product checks diffs but leaves applying them to the

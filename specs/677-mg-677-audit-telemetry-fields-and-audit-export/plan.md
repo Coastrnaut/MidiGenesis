@@ -6,7 +6,7 @@
 
 ## Summary
 
-Main already records per-call latency and the raw stop reason (audit format 2, merge 791e516d) and the cache-creation
+Main already records per-call latency and the raw stop reason (audit format 2, merge 71c309d2) and the cache-creation
 and cache-read token counts (src/ai/audit.cpp). This feature adds only what is still missing:
 
 1. Four always-written record fields in the Qt-free session audit: `provider_class`, `runtime`, `weight_format`,

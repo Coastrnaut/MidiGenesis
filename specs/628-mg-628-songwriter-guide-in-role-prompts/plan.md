@@ -84,7 +84,7 @@ Data migration: none (recorded request digests of old runs stay valid; new speci
 ## Fixture / oracle
 
 - Oracle for byte-for-byte reproduction: SHA-256 of `composedPlanSystemPrompt(1)` / `(2)` and of the v1 role prompt for
-  a fixed title, captured from main (ee966d21) in the red phase before any source change, plus the unchanged
+  a fixed title, captured from main (450e5a69) in the red phase before any source change, plus the unchanged
   `mgl::kModelReferenceSha256` and all 19 MG-625 pins.
 - Specialist fixture: the MG-614 four-track MGL plan pattern, recording mock provider (no network).
 

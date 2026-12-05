@@ -144,7 +144,7 @@ validator, the Round 3, 4 and 5 migration audits, the final reconciliation and t
 
 ## Assumptions
 
-- The Round 5 plan revision is 267597a3 (the MG-612 commit); `docs/lab/engineering/autocreator.md` at HEAD is the same blob (moved, unchanged).
+- The Round 5 plan revision is c74d5ff2 (the MG-612 commit); `docs/lab/engineering/autocreator.md` at HEAD is the same blob (moved, unchanged).
 - The proposal-only keys also stay in the id map; each plan entry carries a research id and Spec Kit prompts reference line, from which the record notes are built (Clarification Q1).
 - Round 6 declares no real-validation sub-gate (owner: every Round 6 feature agent-completable).
 - Traceability: ledger record MG-644 (research id R6-001, theme T1); the proposal lists no paper claim reasons for it, so no inventory.md row applies.

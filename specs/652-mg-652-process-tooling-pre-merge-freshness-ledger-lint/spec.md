@@ -29,19 +29,19 @@ bootstrap) may still be unmerged; this feature only needs the Round 6 plan entry
 Before the lead merges a feature branch, it runs one pre-merge check (`python -I scripts/premerge_check.py check`).
 The check compares the spec, plan and checklist files of every recorded (pass) feature the branch touches with the
 files at that feature's gated revision, and lists every checklist the branch changes that still holds an open item
-(`- [ ]`). In Round 5 these two cases caused 23 second gates and one revert (`f1176d624e`); the check catches them
+(`- [ ]`). In Round 5 these two cases caused 23 second gates and one revert (`d119dc5bfe`); the check catches them
 before the merge, in under 10 seconds. The slot-release step of the lead (`agent_slot.ps1 -Release`) runs the same
 check, so it is part of the merge routine without a separate call.
 
 **Why this priority**: second gates are the largest avoidable cost of Round 5 (median 10.4 h start-to-pass against
 6.3 h for one-gate features).
 
-**Independent Test**: `governance.r6_premerge_freshness` replays the historical branch state `f1176d624e^` and planted
+**Independent Test**: `governance.r6_premerge_freshness` replays the historical branch state `d119dc5bfe^` and planted
 branches in a private temporary repository.
 
 **Acceptance Scenarios**:
 
-1. **Given** the repository at `f1176d624e^` (the gated MG-202 spec edited after its gate), **When** the check runs on
+1. **Given** the repository at `d119dc5bfe^` (the gated MG-202 spec edited after its gate), **When** the check runs on
    that state against the revision before the edit, **Then** it exits non-zero and names MG-202 and `spec.md` with the
    code `STALE`.
 2. **Given** a planted branch that adds an open item `- [ ]` to a feature checklist, **When** the check runs, **Then** it
@@ -89,7 +89,7 @@ After a feature's gate its spec directory stays byte-identical. Later amendments
 `specs/<feature>/amendments/NNN.md` and are named in the feature's ledger notes. The rules are written in
 `docs/lab/engineering/rounds/round6/process-rules.md`.
 
-**Why this priority**: a changed gated spec silently makes its evidence stale (MG-342, MG-621, revert `f1176d624e`).
+**Why this priority**: a changed gated spec silently makes its evidence stale (MG-342, MG-621, revert `d119dc5bfe`).
 
 **Independent Test**: `governance.r6_spec_frozen_at_gate` runs the frozen-spec check on planted features in a private
 temporary repository and on the repository itself.
@@ -209,7 +209,7 @@ pre-merge check prints a batch merge order (`premerge_check.py order`) that puts
 
 ### Measurable Outcomes
 
-- **SC-001**: The historical replay `f1176d624e^` and a planted unticked checklist are refused (non-zero exit) and a
+- **SC-001**: The historical replay `d119dc5bfe^` and a planted unticked checklist are refused (non-zero exit) and a
   clean branch passes, each in under 10 seconds.
 - **SC-002**: 100% of planted reopens without a reason are reported and 0 reopens with a reason are reported.
 - **SC-003**: The test name list before and after the split is identical (0 missing, 0 added) and the top-level test

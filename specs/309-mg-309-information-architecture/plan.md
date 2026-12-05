@@ -32,7 +32,7 @@ No GUI code changes in this feature.
 
 **Constraints**: offline, no network, no Qt, no edits to GUI behaviour; no fabricated usability claims.
 
-**Scale/Scope**: 235 named objects at baseline de63700 (23 actions, 14 docks, 1 window, 196 controls, 1 control family; research R1) plus 5 dialogs and 7 menus mapped as unnamed surfaces. Accepted AI-first route keywords for Professional rows: `View`, `menu`, `level switch`, `command search`, `Ctrl+`.
+**Scale/Scope**: 235 named objects at baseline e637254 (23 actions, 14 docks, 1 window, 196 controls, 1 control family; research R1) plus 5 dialogs and 7 menus mapped as unnamed surfaces. Accepted AI-first route keywords for Professional rows: `View`, `menu`, `level switch`, `command search`, `Ctrl+`.
 
 ## Constitution Check
 

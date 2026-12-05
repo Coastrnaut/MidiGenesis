@@ -162,8 +162,8 @@ round-trip hashes), plus the command, exit code, log sha256 and revision of the 
 - K3: deep JSON nesting where Python raises `RecursionError` (about 1,000 levels) is not emulated.
 - K4: if `git` cannot be started at all Python raises, while `mg_ledger` sees a failed query.
 - K6 (analyze F1, LOW): tasks map to stories and files rather than FR ids (FR-002/003 → T003/T008/T010-T012, FR-004..007 → T009/T016/T018-T020, FR-008/009 → T013-T016, FR-010 → T007/T021, FR-012 → T023-T025).
-- K7 (found at the merge of main 3f9b04c2): the live ledger is not always in ledger.py's writer form (commit
-  14285769 left `ö` and `–` as raw UTF-8). `governance.r6_ledger_cpp_roundtrip` therefore compares the
+- K7 (found at the merge of main 41ea7c72): the live ledger is not always in ledger.py's writer form (commit
+  a79775e4 left `ö` and `–` as raw UTF-8). `governance.r6_ledger_cpp_roundtrip` therefore compares the
   live ledger's round trip with ledger.py's writer form of the same data (`tests/ledger_cpp/writer_form.py`, run
   with `python -I`; FR-002) and prints a NOTE when the file itself differs; the historical ledgers and the corpus are
   still compared with their own bytes. The SHA-256 literal of case 07 is built with `string(REPEAT)` so the pin scan

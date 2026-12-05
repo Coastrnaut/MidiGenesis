@@ -230,5 +230,5 @@ planner, MG-641 journeys, MG-642 real song check) must be marked as not yet avai
   estimates only.
 - The studio path (Compose with AI, Approve plan and generate) is already documented and checked in the quickstart;
   the chapter links to it rather than repeating screenshots.
-- The guide describes main at 2c8ff09e (MG-612..MG-632, MG-634, MG-635).
+- The guide describes main at d94fcab1 (MG-612..MG-632, MG-634, MG-635).
 - Divergence: predecessor MG-639 (build cache) is not merged; the guide does not depend on it.

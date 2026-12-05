@@ -13,7 +13,7 @@ without touching any existing record. Add `scripts/round4_migration_check.py` (p
 Round 3 audit and research review at the archive, and scope final reconciliation, handoff, owner review and
 evidence index to the declared round. Negative suites run against temporary copies; the lead runs the one write.
 
-Pre-implementation observation (read-only, 2026-12-01, HEAD `fbfda16b`): the live ledger holds MG-001..MG-581
+Pre-implementation observation (read-only, 2026-12-01, HEAD `04ae2f5c`): the live ledger holds MG-001..MG-581
 (579 pass, 2 blocked) with `round2`/`round3` blocks; `autocreator.md` is the Round 3 plan (5206 lines); the
 owner's Round 4 plan defines MG-582..MG-610 with hyphen headings; `ledger.py validate` requires ledger IDs to equal
 all plan IDs, so activating the Round 4 plan without a scope rule would break it before the extend.
@@ -73,7 +73,7 @@ real_validation (`REAL_GATES` → pending with scope, evidence [], note null; el
 "bind feature and execute actual SpecKit workflow".
 
 ### D4 Round 4 audit `scripts/round4_migration_check.py check [--ledger] [--manifest] [--plans R1 R2 R3 ACTIVE] [--round4-plan P] [--baseline-ledger P] [--no-validators]`
-Independent parser (not importing `ledger.py` for the oracle). Checks: archive bytes == `git show fbfda16b:autocreator.md`
+Independent parser (not importing `ledger.py` for the oracle). Checks: archive bytes == `git show 04ae2f5c:autocreator.md`
 (`--round3-source P` override); four docs define MG-001..MG-610 each in its range; active entries equal
 `docs/round4/round4-plan.md` (name, phase, dependency line, prompt block, post-gate) after heading normalization;
 manifest header/records equal the plan; ledger state: pre-extend (581, no round4, prefix of plan) or post-extend

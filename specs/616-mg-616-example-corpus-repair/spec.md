@@ -32,7 +32,7 @@ Answered autonomously with documented, reversible defaults (Round 5 agent rules;
 - Q: Which songs may change at all? → A: Only songs failing the gate, the range rule or the degenerate-lead rule;
   every other song keeps its bytes and fingerprint.
 - Q: How are hash changes recorded for later re-pinning if a parallel feature (MG-615, MG-621) also changes compiled
-  bytes? → A: The manifest pins this branch's output; the evidence table lists old hash (main 80828ab5), new hash and
+  bytes? → A: The manifest pins this branch's output; the evidence table lists old hash (main 01480aaf), new hash and
   reason; on a merge conflict the lead re-pins by compiling at seed 1 and the reasons stay valid.
 - Q (lead, after MG-619 plan lint merged): must the repaired songs lint clean? → A: Yes for every non-theme rule: the
   nine songs and ex11 get REGISTERs on every melodic engine track (one sustained harmony part per band) and report no
@@ -182,7 +182,7 @@ pre-repair copy compiles to the old pop fingerprint.
 
 ### Measurable Outcomes
 
-- **SC-001**: 9 of 9 corpus songs pass the hard gate (before: 6 of 9 measured at seed 1 on main 80828ab5: lofi, jazz and
+- **SC-001**: 9 of 9 corpus songs pass the hard gate (before: 6 of 9 measured at seed 1 on main 01480aaf: lofi, jazz and
   cinematic fail on bass range; the research trial inspected 4 songs and found 2).
 - **SC-002**: 100% of lead-role tracks in the corpus span at most 24 semitones (before: 7 of 9 songs have a lead
   spanning 34-60 semitones; the pop lead spans 60).

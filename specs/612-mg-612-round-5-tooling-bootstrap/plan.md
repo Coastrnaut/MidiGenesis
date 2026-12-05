@@ -13,9 +13,9 @@ against `docs/round5/ledger-append.json`, while `extend --round 4` keeps its beh
 MG-611; scope final reconciliation, handoff, owner review, evidence index, release readiness and research register
 to the declared round. Negative suites run on temporary copies; the lead runs the one ledger write.
 
-Pre-implementation observation (read-only, 2026-12-02, HEAD `149f07e4`): the live ledger holds MG-001..MG-611
+Pre-implementation observation (read-only, 2026-12-02, HEAD `37ce0575`): the live ledger holds MG-001..MG-611
 (609 pass, 2 blocked) with `round2`/`round3`/`round4` blocks (round4: 581 + 29; MG-611 appended by `amend-round4`);
-`autocreator.md` is the Round 4 plan (631 lines, same blob at 52df08b1 and 149f07e4); the owner's Round 5 plan
+`autocreator.md` is the Round 4 plan (631 lines, same blob at 9c033419 and 37ce0575); the owner's Round 5 plan
 defines MG-612..MG-643 with hyphen headings. `ledger.declared_total` adds the Round 4 amendments to the largest block
 total, so a `round5` block (611 + 32) would yield 644: it must add amendments only while `round4` is the newest block.
 `round4_records` takes every plan entry after 581, so once Round 5 entries are in the plan it must stop at MG-610.
@@ -74,7 +74,7 @@ spend cap". `amend-round4` refuses once `round5` is declared.
 
 ### D4 Round 5 audit `scripts/round5_migration_check.py check [--ledger] [--manifest] [--plans R1 R2 R3 R4 ACTIVE] [--round5-plan P] [--round4-source P | --round4-source-rev REV] [--baseline-ledger P] [--no-validators]`
 Reuses parsing helpers from `round3_migration_check` / `round4_migration_check` (Report, check_ids, parse_plan,
-entry_blocks, normalize_owner, audit_historical). Checks: archive == `git show 52df08b1:autocreator.md` (newline
+entry_blocks, normalize_owner, audit_historical). Checks: archive == `git show 9c033419:autocreator.md` (newline
 normalized); five docs define MG-001..MG-643 each in its range with dependency lines; active feature index one row
 per Round 5 ID with matching names; active entries equal the owner plan (heading normalized) including phase;
 owner plan has exactly 32 entries; manifest header 611/32/643 and pending records equal the plan identity; ledger

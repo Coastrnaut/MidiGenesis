@@ -199,7 +199,7 @@ complete once they pass, owner checks never counted as passed, missing mapped ID
 - The plan acceptance "every Round 5 record is pass or an explicit owner hold" is met by lead steps, not claimed here:
   the lead runs one gate on clean main with this feature merged and records MG-643 last; this work prepares the
   documents and tools and records nothing.
-- At the close-out re-check (base `b55f8e41`, 2026-12-04) the ledger records 31 of 32 Round 5 IDs as pass; the
+- At the close-out re-check (base `67d3a1d2`, 2026-12-04) the ledger records 31 of 32 Round 5 IDs as pass; the
   handoff rows say `pass` for those and `in progress` for MG-643, which the lead changes at record time (the checker
   reports the stale row as an information line until then). At first writing (2026-12-03) no Round 5 record existed and
   merged rows said `merged, record pending`.

@@ -10,7 +10,7 @@ Close RP-178 F3-01, F3-02 and F3-04 (`docs/lab/eng-support/bug-audit/area-3-midi
 markers into song sections (or reports each one it cannot use) instead of skipping them (`src/midi/smf.cpp`, pass 2
 skip list). (2) Import keeps key signatures of any track as the song key or song key changes, reads the `mg:key` text
 of SMF export version 3 at every key, reports conflicts and never invents a key (the chore chore/rp178-smf-export,
-3eae81d8, landed first: undeclared key/tempo are not written). (3) Every MIDI export path (ws export, generate --out,
+96a25022, landed first: undeclared key/tempo are not written). (3) Every MIDI export path (ws export, generate --out,
 midi-export, mgl compile, album export, MCP `export.midi` and `song.export`) computes the SMF export report and shows the
 same lines the legacy bundle shows (same-pitch overlap rewrites, key approximations): on stderr for the CLIs and as
 result fields for MCP. Item 3 extends passed MG-648 under this new id; it does not reopen it.
@@ -139,7 +139,7 @@ with a reason.
   (`tests/fixtures/r6/midi_fidelity/album.json`); every path's `midi_rewritten:`/`midi_key_approximated:`/`export_drop:`
   lines are equal and non-empty. generate --out (progressive_trance seed 104, key A:lydian, --project) prints a
   non-empty report equal to midi-export of its own project. A clean export (`tests/fixtures/r6/midi_fidelity/clean_major.mgl`, C major, no overlaps) prints no
-  report line and its bytes equal the SMF export version 3 sha256 pinned from main e106da62; a refused export (target exists) prints none and keeps its exit code.
+  report line and its bytes equal the SMF export version 3 sha256 pinned from main fed79d96; a refused export (target exists) prints none and keeps its exit code.
 
 Evidence: `.autonomy/evidence/MG-830/midi-fidelity.md` (commands, exit codes, log sha256, revision).
 

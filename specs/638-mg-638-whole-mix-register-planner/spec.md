@@ -15,7 +15,7 @@ from two accompaniment parts sharing a band; a sustained pad above the lead cut 
 docs/lab/songwriter-guide.md "Arrangement and registers".
 
 **Divergence note**: the Round 5 plan names MG-637 (plan directive realization) as the conservative predecessor.
-This feature was built from main `0d8d4a91` (which contains MG-617, MG-619, MG-623 and MG-627) while MG-637 was not
+This feature was built from main `df3281c4` (which contains MG-617, MG-619, MG-623 and MG-627) while MG-637 was not
 started and MG-636 was in progress in another slot; it touches neither the directive realization nor the per-section
 engine fallback, so neither blocks it. Before merge the branch took in main with MG-637 merged (directive realization
 changes compiled notes), and the lab measurement (SC-001) was re-run on the merged build.

@@ -6,7 +6,7 @@
 
 **Status**: Draft
 
-**Input**: Round 5 plan entry MG-614 (docs/round5/round5-plan.md, acceptance as corrected on main in 149f07e4): "Add the
+**Input**: Round 5 plan entry MG-614 (docs/round5/round5-plan.md, acceptance as corrected on main in 37ce0575): "Add the
 melody, bass, rhythm/percussion, orchestrator and form/genre roles to the coordinator's runnable roles and stage them per
 track in the AI song flow, each with its MG-611 tool set, sharing the generation call budget fairly (research EP-1).
 Acceptance: A mocked-provider AI song run invokes each specialist role for its track with tool access and the guard
