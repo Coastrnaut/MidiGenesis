@@ -64,4 +64,4 @@ MVP = US1 (install without Python). Then US2 parity and deletion, then US3 calle
 
 ## Phase 7: Convergence
 
-- [ ] T024 Align SC-003 in spec.md with FR-009 (no name lost, the one added name is governance.r6_install_without_python) per SC-003 (contradicts)
+- [X] T024 Align SC-003 in spec.md with FR-009 (no name lost, the one added name is governance.r6_install_without_python) per SC-003 (contradicts)
