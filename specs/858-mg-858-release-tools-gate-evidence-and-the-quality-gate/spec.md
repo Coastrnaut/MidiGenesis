@@ -188,6 +188,9 @@ tests/scripts/test_quality_gate.py` prints nothing; `governance.r6_repo_check_ba
   docs/lab outside docs/lab/engineering are not edited and are listed in the report.
 - **FR-009**: The new code and its CMake MUST be standard C++20, CMake and CTest only: no Windows-only headers or
   calls, no `cmd` or `powershell`, no Qt, no network, no download; `mg_repo_check` itself starts no process.
+- **FR-010**: The feature MUST contact no provider and change no offline behaviour: every CTest run makes zero
+  outbound connections and spends 0 USD. The only networked path of the old tool, the read-only hosted CI query
+  through the owner's `gh` CLI, stays opt-in (an explicit `--ci` request of a person) and is never used by a test.
 
 ### Key Entities
 
