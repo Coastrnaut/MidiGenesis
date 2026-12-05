@@ -31,6 +31,9 @@ JSON form -> `key.unknown_option`. No estimate is computed on error.
 | final_root_boost | double or null | null in `notes_only` |
 | final_root_boost_applied | bool | true only in `shipped` with a non-empty chord map |
 
+Undefined input (`defined` false): key C major (tonic 0, major), score 0.0, for every option combination (the Pearson
+path yields this today; the Euclidean path returns it without computing). It is a flagged result, not an error.
+
 Relationship: `estimateKey(c, ev)` returns `KeyEstimate{result.key, result.score}` of the matching mode with default
 options.
 

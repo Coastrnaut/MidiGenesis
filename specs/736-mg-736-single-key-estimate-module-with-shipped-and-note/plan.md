@@ -56,8 +56,8 @@ golden or metric value changes.
 **Scale/Scope**: 3 profile sets x 2 modes x 12 values; equivalence set 24 + 415 (+360 MGL compilations) + 7
 compositions, each in both modes.
 
-**Evidence**: `.autonomy/evidence/MG-736/` holds, per named test, the command, exit code, ctest log sha256 and the
-revision; plus the slot's full Release ctest log (`.autonomy/evidence/MG-736/release-full.log`) and the core-release
+**Evidence**: `.autonomy/evidence/MG-736/` holds, per named test, `<test name>.log` and a record of the command, exit
+code, log sha256 and the revision; plus the slot's full Release ctest log (`.autonomy/evidence/MG-736/release-full.log`) and the core-release
 log.
 
 ## Constitution Check
@@ -144,6 +144,19 @@ plan entry names (tests/r6/theory/key/), registered like the other R6 core check
   definitions.
 - **Profiles**: `keyProfile(Profile, mode)` exposes the 12 values; a `ProfileInfo` gives the citation and status
   (`agreed_implementations` for kk and temperley, `unverified` for as).
+
+## Test approach
+
+- Test-first: capture the golden record from the unchanged `estimateKey` (equivalence program `capture` mode) and write
+  the three checks so they fail (module absent) before key_estimate.cpp exists.
+- Oracles: the pre-change golden record (US1), self-comparison across chord-map variants (US2), the contract profile
+  table and the worked examples 12a-12d of the frozen theory definitions (US3), and a source scan with a planted-copy
+  negative self-test (single estimator).
+- Independence rule B5 (spec FR-018, binding): no file under tests/r6/theory/reference/** and none of MG-728's
+  reading-decision notes is opened, read or copied by anyone working on MG-736. The MG-728 reference may be used only
+  through its `check` CLI (MG-728 contracts/reference-cli.md) as an external subprocess oracle in tests; the three named
+  tests do not use it, and any optional comparison is reported as inter-implementation agreement, not accuracy.
+  Product code never depends on it.
 
 ## Assumptions
 

@@ -56,5 +56,11 @@ JSON form (`toJson`), example for `notes_only` defaults:
  "score":0.90,"tied":false,"tied_keys":[{"mode":"major","tonic":0}]}
 ```
 
+Documented differences from the frozen theory definitions, section 12 (plain procedure): (1) `bass_weight` defaults
+to 2.0 in both modes (plain procedure 1.0; pass 1.0 to get it); (2) the reported key follows the first strictly better
+score in tonic order, major before minor, while `tied_keys` follows D7 (1e-9, lowest tonic, major first); they differ
+only when a later key beats an earlier one by less than 1e-9; (3) undefined input reports C major, score 0 with
+`defined` false and a reason instead of key null.
+
 Invariant: in `notes_only`, `toJson(estimateKeyWith(c, o)).dump()` is identical for any two compositions that differ
 only in their chord map.
