@@ -1,0 +1,390 @@
+UpdateCTestConfiguration  from :<slot>/DartConfiguration.tcl
+Test project <slot>/build/windows-msvc
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 960
+    Start 960: cli.r6_studio_help_json
+
+960: Test command: <slot>\build\windows-msvc\Release\mg_core_tests.exe "r6_studio_catalog_check" "help_json" "<slot>/build/windows-msvc/Release/midigenesis_ws.exe" "<slot>/build/windows-msvc/Release/midigenesis_studio_core.exe" "<slot>/build/windows-msvc/tests/r6_studio_help_json"
+960: Working Directory: <slot>/build/windows-msvc/tests
+960: Environment variables: 
+960:  PATH=C:/Qt/6.11.1/msvc2022_64/bin;%USERPROFILE%\bin
+960:  C:\Program Files\Git\mingw64\bin
+960:  C:\Program Files\Git\usr\local\bin
+960:  C:\Program Files\Git\usr\bin
+960:  C:\Program Files\Git\usr\bin
+960:  C:\Program Files\Git\mingw64\bin
+960:  C:\Program Files\Git\usr\bin
+960:  %USERPROFILE%\bin
+960:  C:\Program Files\Eclipse Adoptium\jdk-25.0.5.8-hotspot\bin
+960:  C:\WINDOWS\system32
+960:  C:\WINDOWS
+960:  C:\WINDOWS\System32\Wbem
+960:  C:\WINDOWS\System32\WindowsPowerShell\v1.0
+960:  C:\WINDOWS\System32\OpenSSH
+960:  C:\Program Files\NVIDIA Corporation\NVIDIA App\NvDLISR
+960:  C:\Program Files (x86)\NVIDIA Corporation\PhysX\Common
+960:  C:\Program Files\Git\cmd
+960:  C:\Program Files\CMake\bin
+960:  C:\Program Files (x86)\Windows Kits\10\Windows Performance Toolkit
+960:  C:\Development\ghidra_12.2_PUBLIC\support
+960:  C:\Development\craft-anything
+960:  C:\Program Files\GitHub CLI
+960:  C:\Program Files\dotnet
+960:  C:\Program Files\WSL
+960:  %USERPROFILE%\AppData\Local\Programs\Python\Python312\Scripts
+960:  %USERPROFILE%\AppData\Local\Programs\Python\Python312
+960:  %USERPROFILE%\AppData\Local\Programs\Python\Launcher
+960:  %USERPROFILE%\.cargo\bin
+960:  %USERPROFILE%\.local\bin
+960:  %USERPROFILE%\AppData\Local\hermes\bin
+960:  %USERPROFILE%\AppData\Local\Microsoft\WindowsApps
+960:  %USERPROFILE%\AppData\Local\GitHubDesktop\bin
+960:  %USERPROFILE%\.lmstudio\bin
+960:  %USERPROFILE%\AppData\Local\hermes\node
+960:  %USERPROFILE%\AppData\Local\Microsoft\WinGet\Packages\BurntSushi.ripgrep.MSVC_Microsoft.Winget.Source_8wekyb3d8bbwe\ripgrep-15.2.0-x86_64-pc-windows-msvc
+960:  %USERPROFILE%\AppData\Local\Microsoft\WinGet\Packages\Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe\ffmpeg-8.1.2-full_build\bin
+960:  %USERPROFILE%\AppData\Local\Microsoft\WinGet\Packages\Microsoft.NuGet_Microsoft.Winget.Source_8wekyb3d8bbwe
+960:  %USERPROFILE%\AppData\Local\Programs\MiKTeX\miktex\bin\x64
+960:  %USERPROFILE%\AppData\Local\Programs\Cua\cua-driver\bin
+960:  C:\AMDDesignTools\2026.1\Vivado\bin
+960:  %USERPROFILE%\AppData\Local\Microsoft\WinGet\Packages\astral-sh.uv_Microsoft.Winget.Source_8wekyb3d8bbwe
+960:  %USERPROFILE%\.dotnet\tools
+960:  %USERPROFILE%\AppData\Local\Google\Cloud SDK\google-cloud-sdk\bin
+960:  %USERPROFILE%\AppData\Local\Microsoft\WinGet\Packages\PHP.PHP.8.4_Microsoft.Winget.Source_8wekyb3d8bbwe
+960:  %USERPROFILE%\AppData\Local\Programs\Python\Python313
+960:  %USERPROFILE%\AppData\Local\Programs\Python\Python312
+960:  C:\Program Files\Git\mingw64\bin
+960:  C:\Program Files\GitHub CLI
+960:  C:\Program Files\Git\usr\bin\vendor_perl
+960:  C:\Program Files\Git\usr\bin\core_perl
+960:  QT_PLUGIN_PATH=C:/Qt/6.11.1/msvc2022_64/bin/../plugins
+960:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+960: Environment variable modifications: 
+960:  PATH=path_list_prepend:C:/Qt/6.11.1/msvc2022_64/bin
+960: Test timeout computed to be: 600
+test 961
+    Start 961: cli.r6_studio_catalog_sufficiency
+
+961: Test command: <slot>\build\windows-msvc\Release\mg_core_tests.exe "r6_studio_catalog_check" "sufficiency" "<slot>/build/windows-msvc/Release/midigenesis_ws.exe" "<slot>/build/windows-msvc/Release/midigenesis_studio_core.exe" "<slot>/tests/fixtures/mgl/valid/reference_plan.json" "<slot>/build/windows-msvc/tests/r6_studio_catalog_sufficiency"
+961: Working Directory: <slot>/build/windows-msvc/tests
+961: Environment variables: 
+961:  PATH=C:/Qt/6.11.1/msvc2022_64/bin;%USERPROFILE%\bin
+961:  C:\Program Files\Git\mingw64\bin
+961:  C:\Program Files\Git\usr\local\bin
+961:  C:\Program Files\Git\usr\bin
+961:  C:\Program Files\Git\usr\bin
+961:  C:\Program Files\Git\mingw64\bin
+961:  C:\Program Files\Git\usr\bin
+961:  %USERPROFILE%\bin
+961:  C:\Program Files\Eclipse Adoptium\jdk-25.0.5.8-hotspot\bin
+961:  C:\WINDOWS\system32
+961:  C:\WINDOWS
+961:  C:\WINDOWS\System32\Wbem
+961:  C:\WINDOWS\System32\WindowsPowerShell\v1.0
+961:  C:\WINDOWS\System32\OpenSSH
+961:  C:\Program Files\NVIDIA Corporation\NVIDIA App\NvDLISR
+961:  C:\Program Files (x86)\NVIDIA Corporation\PhysX\Common
+961:  C:\Program Files\Git\cmd
+961:  C:\Program Files\CMake\bin
+961:  C:\Program Files (x86)\Windows Kits\10\Windows Performance Toolkit
+961:  C:\Development\ghidra_12.2_PUBLIC\support
+961:  C:\Development\craft-anything
+961:  C:\Program Files\GitHub CLI
+961:  C:\Program Files\dotnet
+961:  C:\Program Files\WSL
+961:  %USERPROFILE%\AppData\Local\Programs\Python\Python312\Scripts
+961:  %USERPROFILE%\AppData\Local\Programs\Python\Python312
+961:  %USERPROFILE%\AppData\Local\Programs\Python\Launcher
+961:  %USERPROFILE%\.cargo\bin
+961:  %USERPROFILE%\.local\bin
+961:  %USERPROFILE%\AppData\Local\hermes\bin
+961:  %USERPROFILE%\AppData\Local\Microsoft\WindowsApps
+961:  %USERPROFILE%\AppData\Local\GitHubDesktop\bin
+961:  %USERPROFILE%\.lmstudio\bin
+961:  %USERPROFILE%\AppData\Local\hermes\node
+961:  %USERPROFILE%\AppData\Local\Microsoft\WinGet\Packages\BurntSushi.ripgrep.MSVC_Microsoft.Winget.Source_8wekyb3d8bbwe\ripgrep-15.2.0-x86_64-pc-windows-msvc
+961:  %USERPROFILE%\AppData\Local\Microsoft\WinGet\Packages\Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe\ffmpeg-8.1.2-full_build\bin
+961:  %USERPROFILE%\AppData\Local\Microsoft\WinGet\Packages\Microsoft.NuGet_Microsoft.Winget.Source_8wekyb3d8bbwe
+961:  %USERPROFILE%\AppData\Local\Programs\MiKTeX\miktex\bin\x64
+961:  %USERPROFILE%\AppData\Local\Programs\Cua\cua-driver\bin
+961:  C:\AMDDesignTools\2026.1\Vivado\bin
+961:  %USERPROFILE%\AppData\Local\Microsoft\WinGet\Packages\astral-sh.uv_Microsoft.Winget.Source_8wekyb3d8bbwe
+961:  %USERPROFILE%\.dotnet\tools
+961:  %USERPROFILE%\AppData\Local\Google\Cloud SDK\google-cloud-sdk\bin
+961:  %USERPROFILE%\AppData\Local\Microsoft\WinGet\Packages\PHP.PHP.8.4_Microsoft.Winget.Source_8wekyb3d8bbwe
+961:  %USERPROFILE%\AppData\Local\Programs\Python\Python313
+961:  %USERPROFILE%\AppData\Local\Programs\Python\Python312
+961:  C:\Program Files\Git\mingw64\bin
+961:  C:\Program Files\GitHub CLI
+961:  C:\Program Files\Git\usr\bin\vendor_perl
+961:  C:\Program Files\Git\usr\bin\core_perl
+961:  QT_PLUGIN_PATH=C:/Qt/6.11.1/msvc2022_64/bin/../plugins
+961:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+961: Environment variable modifications: 
+961:  PATH=path_list_prepend:C:/Qt/6.11.1/msvc2022_64/bin
+961: Test timeout computed to be: 600
+test 957
+    Start 957: core.r6_studio_catalog_schema
+
+957: Test command: <slot>\build\windows-msvc\Release\mg_core_tests.exe "r6_studio_catalog_check" "schema" "<slot>/docs/cli/schema/studio-catalog.schema.json" "<slot>/tests/fixtures/mgl/valid/reference_plan.json" "<slot>/build/windows-msvc/tests/r6_studio_catalog_schema"
+957: Working Directory: <slot>/build/windows-msvc/tests
+957: Environment variables: 
+957:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+957: Environment variable modifications: 
+957:  PATH=path_list_prepend:C:/Qt/6.11.1/msvc2022_64/bin
+957: Test timeout computed to be: 900
+test 959
+    Start 959: governance.r6_studio_catalog_covers_entries
+
+959: Test command: <slot>\build\windows-msvc\Release\mg_core_tests.exe "r6_studio_catalog_check" "covers" "<slot>" "<slot>/tests/cli/studio/catalog/planted" "--report" "<slot>/build/windows-msvc/tests/r6_studio_catalog_covers.txt"
+959: Working Directory: <slot>/build/windows-msvc/tests
+959: Environment variables: 
+959:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+959: Environment variable modifications: 
+959:  PATH=path_list_prepend:C:/Qt/6.11.1/msvc2022_64/bin
+959: Test timeout computed to be: 900
+test 958
+    Start 958: governance.r6_studio_catalog_docs
+
+958: Test command: <slot>\build\windows-msvc\Release\mg_core_tests.exe "r6_studio_catalog_check" "docs" "<slot>/docs/cli/command-catalog.md"
+958: Working Directory: <slot>/build/windows-msvc/tests
+958: Environment variables: 
+958:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+958: Environment variable modifications: 
+958:  PATH=path_list_prepend:C:/Qt/6.11.1/msvc2022_64/bin
+958: Test timeout computed to be: 900
+958: r6_studio_catalog_check: OK docs
+1/5 Test #958: governance.r6_studio_catalog_docs .............   Passed    0.02 sec
+957: r6_studio_catalog_check: OK schema
+2/5 Test #957: core.r6_studio_catalog_schema .................   Passed    0.04 sec
+959: E02 studio reproduce: planned: R6-053
+959: E02 studio adherence: planned: R6-053
+959: E02 studio analyze: planned: R6-053
+959: E07 studio reproduce: planned: R6-028
+959: E42 studio song create: planned: R6-144
+959: E46 studio bench run: planned: R6-157
+959: E49 studio mgl fuzz: planned: R6-174
+959: E49 studio mgl: planned: R6-174
+959: E50 studio mgl repair: planned: R6-175
+959: E50 studio mgl validate: planned: R6-175
+959: E51 studio theory check: planned: R6-179
+959: E52 studio theory key: planned: R6-180
+959: E59 studio analyze: planned: R6-223
+959: E60 studio do: registered
+959: E63 studio lab arm: planned: R6-226
+959: E63 studio adherence: planned: R6-226
+959: E64 studio analyze: planned: R6-228
+959: E65 studio adherence: planned: R6-229
+959: R6-005/plan midigenesis analyze: registered
+959: R6-005/plan studio analyze seeds: planned: R6-005
+959: R6-005/plan studio analyze: planned: R6-005
+959: R6-007/plan studio adherence: planned: R6-007
+959: R6-008/plan studio screen: planned: R6-008
+959: R6-009/plan studio reproduce: planned: R6-009
+959: R6-009/plan midigenesis reproduce: registered
+959: R6-011/plan studio lab: planned: R6-011
+959: R6-011/plan studio lab arm: planned: R6-011
+959: R6-011/plan midigenesis generate: registered
+959: R6-011/plan studio lab plant: planned: R6-011
+959: R6-011/plan studio lab detect: planned: R6-011
+959: R6-011/plan studio lab rank: planned: R6-011
+959: R6-012/plan midigenesis campaign: registered
+959: R6-014/plan midigenesis analyze: registered
+959: R6-014/plan studio analyze: planned: R6-014
+959: R6-020/plan studio lab plant: planned: R6-020
+959: R6-020/plan studio lab detect: planned: R6-020
+959: R6-028/plan studio reproduce: planned: R6-028
+959: R6-030/plan studio branch merge: planned: R6-030
+959: R6-043/plan studio audit export: planned: R6-043
+959: R6-046/plan studio audit export: planned: R6-046
+959: R6-051/plan midigenesis campaign: registered
+959: R6-052/plan studio lab rank: planned: R6-052
+959: R6-053/plan studio reproduce: planned: R6-053
+959: R6-053/plan studio adherence: planned: R6-053
+959: R6-053/plan studio analyze: planned: R6-053
+959: R6-055/plan studio reproduce: planned: R6-055
+959: R6-055/plan studio analyze: planned: R6-055
+959: R6-057/plan studio album arc: planned: R6-057
+959: R6-061/plan studio info: registered
+959: R6-061/plan studio snapshot: registered
+959: R6-061/plan studio do: registered
+959: R6-063/plan studio provider list: planned: R6-063
+959: R6-063/plan studio provider show: planned: R6-063
+959: R6-063/plan studio provider select: planned: R6-063
+959: R6-063/plan studio consent show: planned: R6-063
+959: R6-063/plan studio consent record: planned: R6-063
+959: R6-063/plan studio budget show: planned: R6-063
+959: R6-063/plan studio budget check: planned: R6-063
+959: R6-064/plan studio song create: planned: R6-064
+959: R6-064/plan studio song status: planned: R6-064
+959: R6-065/plan studio role list: planned: R6-065
+959: R6-065/plan studio role show: planned: R6-065
+959: R6-065/plan studio role run: planned: R6-065
+959: R6-065/plan studio proposals list: planned: R6-065
+959: R6-065/plan studio proposals show: planned: R6-065
+959: R6-065/plan studio proposals accept: planned: R6-065
+959: R6-065/plan studio proposals reject: planned: R6-065
+959: R6-066/plan studio plan show: planned: R6-066
+959: R6-066/plan studio plan diff: planned: R6-066
+959: R6-066/plan studio plan apply: planned: R6-066
+959: R6-066/plan studio plan lint: planned: R6-066
+959: R6-067/plan studio edit apply: planned: R6-067
+959: R6-067/plan studio lock add: planned: R6-067
+959: R6-067/plan studio lock remove: planned: R6-067
+959: R6-067/plan studio lock list: planned: R6-067
+959: R6-068/plan studio branch list: planned: R6-068
+959: R6-068/plan studio branch create: planned: R6-068
+959: R6-068/plan studio branch switch: planned: R6-068
+959: R6-068/plan studio branch promote: planned: R6-068
+959: R6-068/plan studio branch merge: planned: R6-068
+959: R6-068/plan studio branch diff: planned: R6-068
+959: R6-068/plan studio revision restore: planned: R6-068
+959: R6-068/plan studio revision show: planned: R6-068
+959: R6-068/plan studio history list: planned: R6-068
+959: R6-068/plan studio history search: planned: R6-068
+959: R6-069/plan studio album create: planned: R6-069
+959: R6-069/plan studio album add-track: planned: R6-069
+959: R6-069/plan studio album order: planned: R6-069
+959: R6-069/plan studio album check: planned: R6-069
+959: R6-069/plan studio album export: planned: R6-069
+959: R6-069/plan studio export: planned: R6-069
+959: R6-069/plan studio analyze: planned: R6-069
+959: R6-069/plan studio metrics: planned: R6-069
+959: R6-070/plan studio run: planned: R6-070
+959: R6-070/plan studio replay: planned: R6-070
+959: R6-094/plan studio auto faults: planned: R6-094
+959: R6-096/plan studio auto run: planned: R6-096
+959: R6-096/plan studio auto status: planned: R6-096
+959: R6-096/plan studio auto log: planned: R6-096
+959: R6-096/plan studio auto curve: planned: R6-096
+959: R6-096/plan studio auto faults: planned: R6-096
+959: R6-096/plan studio auto stop: planned: R6-096
+959: R6-096/plan studio run: planned: R6-096
+959: R6-097/plan studio auto run: planned: R6-097
+959: R6-097/plan studio auto curve: planned: R6-097
+959: R6-099/plan studio album motif-map: planned: R6-099
+959: R6-100/plan studio album relations: planned: R6-100
+959: R6-101/plan studio album sequence: planned: R6-101
+959: R6-102/plan studio album duplicates: planned: R6-102
+959: R6-103/plan studio auto album: planned: R6-103
+959: R6-104/plan studio lab detect: planned: R6-104
+959: R6-105/plan studio album duplicates: planned: R6-105
+959: R6-105/plan studio auto album: planned: R6-105
+959: R6-105/plan studio lab plant: planned: R6-105
+959: R6-113/plan studio toolsafety audit: planned: R6-113
+959: R6-114/plan studio toolsafety fuzz: planned: R6-114
+959: R6-115/plan studio toolsafety propose-only: planned: R6-115
+959: R6-116/plan studio toolsafety inject: planned: R6-116
+959: R6-117/plan studio toolsafety limits: planned: R6-117
+959: R6-138/plan studio metrics card: planned: R6-138
+959: R6-139/plan studio validity metamorphic: planned: R6-139
+959: R6-139/plan studio validity levels: planned: R6-139
+959: R6-139/plan studio validity matrix: planned: R6-139
+959: R6-139/plan studio run: planned: R6-139
+959: R6-139/plan studio metrics card: planned: R6-139
+959: R6-142/plan studio song create: planned: R6-142
+959: R6-143/plan studio validity metamorphic: planned: R6-143
+959: R6-144/plan studio song create: planned: R6-144
+959: R6-145/plan studio validity levels: planned: R6-145
+959: R6-146/plan studio validity levels: planned: R6-146
+959: R6-146/plan studio validity matrix: planned: R6-146
+959: R6-147/plan studio metrics card: planned: R6-147
+959: R6-147/plan studio validity cards: planned: R6-147
+959: R6-148/plan studio validity levels: planned: R6-148
+959: R6-148/plan studio analyze: planned: R6-148
+959: R6-148/plan studio lab plant: planned: R6-148
+959: R6-149/plan studio validity matrix: planned: R6-149
+959: R6-149/plan studio analyze: planned: R6-149
+959: R6-150/plan studio metrics card: planned: R6-150
+959: R6-151/plan studio bench run: planned: R6-151
+959: R6-151/plan studio run: planned: R6-151
+959: R6-157/plan studio bench run: planned: R6-157
+959: R6-159/plan studio critique check: planned: R6-159
+959: R6-159/plan studio run: planned: R6-159
+959: R6-161/plan studio critique counterfactual: planned: R6-161
+959: R6-162/plan studio critique consistency: planned: R6-162
+959: R6-163/plan studio critique check: planned: R6-163
+959: R6-163/plan studio critique counterfactual: planned: R6-163
+959: R6-163/plan studio lab plant: planned: R6-163
+959: R6-164/plan studio critique check: planned: R6-164
+959: R6-164/plan studio critique consistency: planned: R6-164
+959: R6-170/plan midigenesis mgl: registered
+959: R6-173/plan studio mgl: planned: R6-173
+959: R6-173/plan studio run: planned: R6-173
+959: R6-174/plan studio mgl fuzz: planned: R6-174
+959: R6-174/plan studio mgl roundtrip: planned: R6-174
+959: R6-175/plan studio mgl repair: planned: R6-175
+959: R6-175/plan studio mgl validate: planned: R6-175
+959: R6-179/plan studio theory check: planned: R6-179
+959: R6-179/plan studio theory export-notes: planned: R6-179
+959: R6-179/plan studio lab plant: planned: R6-179
+959: R6-180/plan studio theory key: planned: R6-180
+959: R6-182/plan studio provider select: planned: R6-182
+959: R6-185/plan studio replay: planned: R6-185
+959: R6-196/plan studio provider select: planned: R6-196
+959: R6-198/plan studio reproduce: planned: R6-198
+959: R6-198/plan studio adherence: planned: R6-198
+959: R6-198/plan studio lab: planned: R6-198
+959: R6-199/plan studio metrics card: planned: R6-199
+959: R6-200/plan studio reproduce: planned: R6-200
+959: R6-200/plan midigenesis mgl: registered
+959: R6-201/plan studio reproduce: planned: R6-201
+959: R6-201/plan midigenesis mgl: registered
+959: R6-209/plan studio critique run: planned: R6-209
+959: R6-209/plan studio critique show: planned: R6-209
+959: R6-210/plan studio analyze: planned: R6-210
+959: R6-211/plan studio analyze: planned: R6-211
+959: R6-218/plan studio theory check: planned: R6-218
+959: R6-218/plan studio theory key: planned: R6-218
+959: R6-218/plan studio theory export-notes: planned: R6-218
+959: R6-218/plan studio run: planned: R6-218
+959: R6-221/plan studio reproduce: planned: R6-221
+959: R6-221/plan studio lab arm: planned: R6-221
+959: R6-221/plan studio adherence: planned: R6-221
+959: R6-223/plan studio analyze: planned: R6-223
+959: R6-225/plan studio do: registered
+959: R6-226/plan studio lab arm: planned: R6-226
+959: R6-226/plan studio adherence: planned: R6-226
+959: R6-228/plan studio analyze: planned: R6-228
+959: R6-229/plan studio adherence: planned: R6-229
+959: R6-255/plan midigenesis mgl: registered
+959: covers entries: 42 entries, 226 feature sections, 191 references, 176 planned, 0 defects
+959: planted:
+959: E01 studio nosuch run: DEFECT not registered and every owner has passed
+959: E02 midigenesis bench: DEFECT `midigenesis bench` is not a legacy midigenesis command; use a studio command
+959: E03 studio planned thing: planned: R6-902
+959: E03 studio alt one: planned: R6-902
+959: E03 studio alt two: planned: R6-902
+959: E04 studio info: registered
+959: E04 studio do branch.list: registered
+959: E04 midigenesis analyze: registered
+959: R6-901/plan studio ghost cmd: DEFECT not registered and every owner has passed
+959: R6-901/plan studio info: registered
+959: R6-902/plan studio ghost cmd: planned: R6-902
+959: covers entries: 4 entries, 2 feature sections, 11 references, 4 planned, 3 defects
+959: r6_studio_catalog_check: OK covers
+3/5 Test #959: governance.r6_studio_catalog_covers_entries ...   Passed    0.05 sec
+960: r6_studio_catalog_check: OK help_json
+4/5 Test #960: cli.r6_studio_help_json .......................   Passed    0.56 sec
+961: examples (midigenesis_ws): 3/3
+961: examples (midigenesis_studio_core): 3/3, skipped (persistent project): 0
+961: invalid inputs: 4/4
+961: schema-only ablation: 2/3
+961: r6_studio_catalog_check: OK sufficiency
+5/5 Test #961: cli.r6_studio_catalog_sufficiency .............   Passed    0.80 sec
+
+The following tests passed:
+	governance.r6_studio_catalog_docs
+	core.r6_studio_catalog_schema
+	governance.r6_studio_catalog_covers_entries
+	cli.r6_studio_help_json
+	cli.r6_studio_catalog_sufficiency
+
+100% tests passed out of 5
+
+Total Test time (real) =   0.93 sec
