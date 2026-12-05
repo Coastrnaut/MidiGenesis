@@ -43,7 +43,7 @@ it exists; the Python verdict on the same input is the oracle.
 
 ## Phase 7: Polish
 
-- [ ] T020 Test-count check: `ctest --preset windows-msvc-release -N -R "<section regex>"` lists the 7 named tests (prefix regex also lists ux-free extras only if matched; record)
+- [ ] T020 Test-count check: `ctest --preset windows-msvc-release -N -R "<section regex>"` reports the 7 named tests; record the listed names (the section regex is a prefix match, so extra matches are listed and explained)
 - [ ] T021 Run the named tests plus ux.screenshot_inventory_plan, governance.accessibility_claims(_negative) and the Round 4 accessibility gate tests; log .autonomy/evidence/MG-847/named-tests.log
 - [ ] T022 Core-release build and tests: skipped (B6, gate covers)
 - [ ] T023 Merge main, Release build, full Release ctest (-j 8, below normal), rerun load failures alone; .autonomy/evidence/MG-847/full-release-ctest.log
