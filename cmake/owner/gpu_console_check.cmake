@@ -9,7 +9,7 @@
 # real windows platform plugin, through the consolidated Release test runners:
 #   - roll_render_bench --frames <FRAMES>   (raster vs OpenGL paint of the same draw list, image comparison)
 #   - test_layered_roll_accel               (refusal rules, hit-test parity, context-loss fallback)
-#   - frame_budget_bench --frames <BUDGET_FRAMES> --runs <BUDGET_RUNS>, then scripts/frame_budget_check.py --record
+#   - frame_budget_bench --frames <BUDGET_FRAMES> --runs <BUDGET_RUNS>, then mg_repo_check frame-budget --record
 # QT_OPENGL=desktop is set so Qt uses the installed GPU driver and never silently loads its software fallback; a
 # software renderer reported by the benchmark (llvmpipe, softpipe, GDI Generic, Basic Render, SwiftShader, WARP) is
 # labelled software_gl and is NOT hardware evidence. OS and CPU come from CMake's host query; the GPU and driver are
@@ -149,9 +149,11 @@ function(owner_run_benchmarks)
         file(WRITE "${out}/frame-budget.log" "${red}")
         owner_log("${log}" "${text}")
         set(s_budget "exit ${rc}")
-        find_program(py NAMES python python3)
-        if(py AND EXISTS "${report}")
-            owner_run(crc ctext 120 "${py}" -I "${OWNER_REPO_ROOT}/scripts/frame_budget_check.py" "${report}" --record)
+        # MG-852: the report checker is mg_repo_check frame-budget (was scripts/frame_budget_check.py).
+        find_program(repo_check NAMES mg_repo_check PATHS "${BUILD_DIR}/Release" "${BUILD_DIR}"
+            NO_DEFAULT_PATH NO_CACHE)
+        if(repo_check AND EXISTS "${report}")
+            owner_run(crc ctext 120 "${repo_check}" frame-budget --root "${OWNER_REPO_ROOT}" "${report}" --record)
             string(STRIP "${ctext}" ctext)
             owner_log("${log}" "frame_budget_check --record: exit ${crc} ${ctext}")
             string(APPEND s_budget "; checker exit ${crc}")
