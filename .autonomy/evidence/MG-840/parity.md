@@ -269,3 +269,20 @@ Reading of the scan: no Windows-only header (windows.h, objbase.h, comdef.h), no
 name. The `cmd` hits are variable names. The `_WIN32` branches select the C runtime's popen spelling
 (`_popen`/`_wpopen` vs POSIX `popen`) and the platform line ending (Python's os.linesep), the platform branch already
 accepted for MG-837 (process.cpp); `CMAKE_HOST_WIN32` in round_diff.cmake picks the platform line ending of the copies.
+
+## Addendum after merging main (afb656620)
+
+MG-844 (on main) deleted scripts/ux_inventory.py and moved `render_md` into scripts/generated_files.py. The cutover
+keeps generated_files.py deleted (conflict resolved by deletion). The generated-files tables above were recorded before
+the merge against the Python renderer of that time. After the merge, governance.r6_generated_files_regenerated renders
+two planted edge-case inventories to golden Markdown (tests/r6/process/fixtures/generated/edge*.md), which the last
+Python `render_md` (scripts/generated_files.py at main afb656620^2) wrote before deletion; mg_ledger's check passes on
+both (cases golden_render_edge, golden_render_edge-actionable). `generated-files list` names the MG-844 UX driver
+(`cmake -DMODE=generate ... -P tests/repo_check/r6-268/ux_inventory_driver.cmake`) for the two UX rows, as main's Python
+list did.
+
+## Test names
+
+ctest-names-before.txt (1326, at the start, before main merge) vs ctest-names-after.txt (1329, at f5425e14d9429009cd22dce95c8f840c6a985e4d): added
+governance.r6_ledger_cpp_bind_diff (this feature) and governance.r6_oracle_smf_parity, governance.r6_oracle_stats_parity
+(from main, tests/oracles/, merged in afb656620). Nothing removed or renamed.
