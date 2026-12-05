@@ -174,7 +174,7 @@ Every rule of `docs/architecture/dependency-rules.json`, with the ADR that decid
 
 ## Source facts
 
-Checked by `python -I scripts/guide_facts_check.py --guide developer-architecture` (CTest
+Checked by `mg_repo_check guide-facts --guide developer-architecture` (CTest
 `docs.guide_developer_architecture`).
 
 | Claim | File | Symbol | Test | Code |
