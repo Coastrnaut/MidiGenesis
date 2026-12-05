@@ -63,6 +63,10 @@ passes, and the parity record shows equal verdicts for old and new on the curren
    `OK: inventory matches the live studio (...)`.
 4. **Given** the UX inventory generator mode is run on the same live enumeration, **When** it writes the inventory JSON
    and Markdown, **Then** both files are byte-identical to the ones the Python generator wrote from that enumeration.
+5. **Given** staged screenshot captures with a manifest, **When** the screenshots mode runs, **Then** captures of at
+   most 200 KB are copied to the committed screenshot folder and larger ones to the evidence folder, the manifest lists
+   both with their location, and a capture whose sha256 differs from its manifest entry stops the run with
+   `ERROR hash mismatch for <file>` (exit 2) before any committed file is replaced.
 
 ---
 
@@ -118,7 +122,8 @@ their three harnesses; the before/after `ctest -N` name lists are identical.
    registration of this batch has a record whose old and new verdicts (exit code, defect count, defect digest) are
    equal, every replaced file is absent, and the test passes.
 2. **Given** the old and new name lists of `ctest --preset windows-msvc-release -N`, **When** they are compared,
-   **Then** the diff is empty and is recorded in the evidence.
+   **Then** the diff is empty and is recorded in `.autonomy/evidence/MG-844/ctest-names.diff` (lists in
+   `ctest-names-before.txt` and `ctest-names-after.txt`).
 3. **Given** a ported script, **When** its replacement lands, **Then** the script and its harness are deleted in the
    same commit that switches the CTest registration.
 4. **Given** the two Python scripts that are outside this batch but used a function of a deleted script (the generated
@@ -130,9 +135,27 @@ their three harnesses; the before/after `ctest -N` name lists are identical.
 - The studio is not built (core-only preset): `ux.inventory_drift` and `ux.inventory_negative` are not registered, as
   before; the Qt-free capability and IA checks register in every preset where they did before.
 - The committed inventory JSON is unreadable: the drift check reports `DRIFT cannot read ...` and exits 1.
-- A live enumeration fails or exits non-zero: the drift test fails with the tool's exit code; nothing is written.
+- A live enumeration fails, exits non-zero or exceeds its time limit (300 s per run): the drift test fails naming the
+  tool's exit code; nothing is written.
 - Inputs that cannot be read (map, IA document, catalogue): exit 2 for the capability check, a `DEFECT input` line for
   the IA catalogue check, exactly as before.
+
+### Traceability
+
+| Scenario | CTest | Evidence |
+|---|---|---|
+| US1-1 | ux.capability_map | parity.md (ux-capability current-tree) |
+| US1-2 | governance.ia_catalogue | parity.md (ia-catalogue current-tree) |
+| US1-3 | ux.inventory_drift | parity.md (ux-inventory current-tree), named-tests.log |
+| US1-4, US1-5 | ux.inventory_negative (planted generate and screenshot cases) | parity.md (ux-inventory generate byte comparison) |
+| US2-1 | ux.capability_map_negative | parity.md (ux-capability planted cases) |
+| US2-2 | governance.ia_catalogue_negative | parity.md (ia-catalogue planted cases) |
+| US2-3, US2-4 | ux.inventory_negative | parity.md (ux-inventory planted cases) |
+| US3-1 | governance.r6_repo_check_batch_parity | tests/repo_check/parity/r6-268.json |
+| US3-2, US3-3 | (ctest -N) | ctest-names.diff, git log of the switch commit |
+| US3-4 | governance.r6_generated_files_regenerated, ux.wireframes, ux.wireframes_negative | full-release-ctest.log |
+
+All evidence files live under `.autonomy/evidence/MG-844/`.
 
 ## Requirements *(mandatory)*
 
