@@ -10,49 +10,49 @@
 
 ## Requirement Completeness
 
-- [ ] CHK001 Does every one of the seven relations have at least one Given/When/Then scenario covering its transform or round trip? [Completeness, Spec §User Story 1, §User Story 2]
-- [ ] CHK002 Are negative scenarios specified for the failure line (a transform failing its inverse, a change outside the declared parts)? [Completeness, Spec §US1-AS5, §US2-AS5]
-- [ ] CHK003 Is the parameter range of every relation stated (transposition amounts, tempo factors, shift units, permutation constraints, respelling modes)? [Completeness, Spec §FR-004..FR-010, Plan §Relations]
-- [ ] CHK004 Is the full list of component classes defined, with one expectation kind per relation and class? [Completeness, Spec §FR-002, Plan §Component classes]
-- [ ] CHK005 Is the footprint (parts a relation may change) defined for every relation, including the MGL-level relations? [Completeness, Spec §FR-002, §FR-012, Plan §Footprints]
-- [ ] CHK006 Are the case outcomes (`applied`, `identity`, `inapplicable`) and every inapplicable reason defined? [Completeness, Spec §Key Entities, Plan §Interfaces, Contract]
+- [x] CHK001 Does every one of the seven relations have at least one Given/When/Then scenario covering its transform or round trip? [Completeness, Spec §User Story 1, §User Story 2]
+- [x] CHK002 Are negative scenarios specified for the failure line (a transform failing its inverse, a change outside the declared parts)? [Completeness, Spec §US1-AS6, §US2-AS5]
+- [x] CHK003 Is the parameter range of every relation stated (transposition amounts, tempo factors, shift units, permutation constraints, respelling modes)? [Completeness, Spec §FR-004..FR-010, Plan §Relations]
+- [x] CHK004 Is the full list of component classes defined, with one expectation kind per relation and class? [Completeness, Spec §FR-002, Plan §Component classes]
+- [x] CHK005 Is the footprint (parts a relation may change) defined for every relation, including the MGL-level relations? [Completeness, Spec §FR-002, §FR-012, Plan §Footprints]
+- [x] CHK006 Are the case outcomes (`applied`, `identity`, `inapplicable`) and every inapplicable reason defined? [Completeness, Spec §Key Entities, Plan §Interfaces, Contract]
 
 ## Requirement Clarity
 
-- [ ] CHK007 Is "byte-identical SMF" tied to a stated export version and fixture set (24 R6-004 songs plus named constructed fixtures)? [Clarity, Spec §FR-011, Plan §Assumptions]
-- [ ] CHK008 Is "engine-free case" defined so that it can be decided for any song? [Clarity, Spec §Assumptions, Plan §Assumptions]
-- [ ] CHK009 Are the four expectation kinds defined with tolerances where values are real-valued? [Clarity, Spec §FR-003, Plan §Component classes]
-- [ ] CHK010 Is "sub-beat" defined numerically (relative to the beat length of the song)? [Clarity, Spec §FR-006, Plan §Relations]
-- [ ] CHK011 Is the enharmonic twin of every spelling defined, including naturals, double accidentals and octave boundaries? [Clarity, Spec §FR-009, Plan §Relations]
-- [ ] CHK012 Is "tempo exactly restorable" defined (rounding rule and MIDI tempo range)? [Clarity, Spec §FR-005, Spec §Edge Cases]
+- [x] CHK007 Is "byte-identical SMF" tied to a stated export version and fixture set (24 R6-004 songs plus named constructed fixtures)? [Clarity, Spec §FR-011, Plan §Assumptions]
+- [x] CHK008 Is "engine-free case" defined so that it can be decided for any song? [Clarity, Spec §Assumptions, Plan §Assumptions]
+- [x] CHK009 Are the four expectation kinds defined with tolerances where values are real-valued? [Clarity, Spec §FR-003, Plan §Component classes]
+- [x] CHK010 Is "sub-beat" defined numerically (relative to the beat length of the song)? [Clarity, Spec §FR-006, Plan §Relations]
+- [x] CHK011 Is the enharmonic twin of every spelling defined, including naturals, double accidentals and octave boundaries? [Clarity, Spec §FR-009, Plan §Relations]
+- [x] CHK012 Is "tempo exactly restorable" defined (rounding rule and MIDI tempo range)? [Clarity, Spec §FR-005, Spec §Edge Cases]
 
 ## Requirement Consistency
 
-- [ ] CHK013 Do the time-shift expectations in the requirements match Clarification Q2 (sub-beat: metre-position known-change, pitch-only invariant; whole bars: bar-relative invariant)? [Consistency, Spec §Clarifications, §FR-006, Plan §Component classes]
-- [ ] CHK014 Does the tempo grid in the requirements match Clarification Q3 (x0.5, x0.75, x1.5, x2; ticks unchanged)? [Consistency, Spec §FR-005]
-- [ ] CHK015 Does the respelling scope match Clarification Q4 (MGL level; identity on the score of record)? [Consistency, Spec §FR-009, Plan §Relations]
-- [ ] CHK016 Does the section reorder scope in the plan Assumptions agree with FR-010 (first section kept first; section-local permute; recurrence undeclared)? [Consistency, Spec §FR-010, Plan §Assumptions]
-- [ ] CHK017 Are the drum-channel rules consistent between transposition (drums untouched) and channel remap (channel 10 fixed, never entered)? [Consistency, Spec §FR-004, §FR-008, §Edge Cases]
+- [x] CHK013 Do the time-shift expectations in the requirements match Clarification Q2 (sub-beat: metre-position known-change, pitch-only invariant; whole bars: bar-relative invariant)? [Consistency, Spec §Clarifications, §FR-006, Plan §Component classes]
+- [x] CHK014 Does the tempo grid in the requirements match Clarification Q3 (x0.5, x0.75, x1.5, x2; ticks unchanged)? [Consistency, Spec §FR-005]
+- [x] CHK015 Does the respelling scope match Clarification Q4 (MGL level; identity on the score of record)? [Consistency, Spec §FR-009, Plan §Relations]
+- [x] CHK016 Does the section reorder scope in the plan Assumptions agree with FR-010 (first section kept first; section-local permute; recurrence undeclared)? [Consistency, Spec §FR-010, Plan §Assumptions]
+- [x] CHK017 Are the drum-channel rules consistent between transposition (drums untouched) and channel remap (channel 10 fixed, never entered)? [Consistency, Spec §FR-004, §FR-008, §Edge Cases]
 
 ## Error and Exit-Code Semantics
 
-- [ ] CHK018 Is it stated that the feature adds no exit code, CLI command or MCP tool, and that verdicts belong in an experiment's result.outcome? [Error semantics, Spec §Assumptions, Contract §Reason codes]
-- [ ] CHK019 Are invalid parameters (non-permutation, channel 10 moved, first section moved, non-sub-beat offset) distinguished from inapplicable cases? [Error semantics, Plan §Interfaces, Contract]
-- [ ] CHK020 Is it required that inapplicable cases are never counted as passes and never clamped or coerced? [Error semantics, Spec §US2-AS2, §FR-004, §FR-011]
+- [x] CHK018 Is it stated that the feature adds no exit code, CLI command or MCP tool, and that verdicts belong in an experiment's result.outcome? [Error semantics, Spec §Assumptions, Contract §Reason codes]
+- [x] CHK019 Are invalid parameters (non-permutation, channel 10 moved, first section moved, non-sub-beat offset) distinguished from inapplicable cases? [Error semantics, Plan §Interfaces, Contract]
+- [x] CHK020 Is it required that inapplicable cases are never counted as passes and never clamped or coerced? [Error semantics, Spec §US2-AS2, §FR-004, §FR-011]
 
 ## Acceptance Criteria and Traceability
 
-- [ ] CHK021 Does every acceptance scenario map to one of the two named tests? [Traceability, Spec §Independent Test lines, Plan §Tests]
-- [ ] CHK022 Are the evidence files named (test logs under the feature's evidence folder, the contract document)? [Traceability, Spec §FR-014, §FR-015, Plan §Evidence]
-- [ ] CHK023 Are success criteria measurable with explicit counts or percentages (7/7 relations, 100% applicable round trips, 0 channel-10 moves, 3/3 planted faults)? [Measurability, Spec §SC-001..SC-006]
-- [ ] CHK024 Is a minimum coverage stated so that a relation cannot pass with zero applicable cases? [Measurability, Gap, Plan §Tests]
+- [x] CHK021 Does every acceptance scenario map to one of the two named tests? [Traceability, Spec §Independent Test lines, Plan §Tests]
+- [x] CHK022 Are the evidence files named (test logs under the feature's evidence folder, the contract document)? [Traceability, Spec §FR-014, §FR-015, Plan §Evidence]
+- [x] CHK023 Are success criteria measurable with explicit counts or percentages (7/7 relations, 100% applicable round trips, 0 channel-10 moves, 3/3 planted faults)? [Measurability, Spec §SC-001..SC-006]
+- [x] CHK024 Is a minimum coverage stated so that a relation cannot pass with zero applicable cases? [Measurability, Gap, Plan §Tests]
 
 ## Constraints
 
-- [ ] CHK025 Is the Qt-free core constraint stated as a requirement and provable by the core-only build? [Constraints, Spec §FR-013, §SC-006]
-- [ ] CHK026 Are offline operation, zero outbound connections and 0 USD stated? [Constraints, Spec §Clarifications Q5, §FR-013, §Assumptions]
-- [ ] CHK027 Is it stated that fixtures are written for the project (no copied music) and that evidence logs contain no credentials or user paths? [Constraints, Plan §Constitution Check, Gap]
-- [ ] CHK028 Is determinism (same input and parameters give the same output, no clock or randomness) required? [Constraints, Spec §FR-013]
+- [x] CHK025 Is the Qt-free core constraint stated as a requirement and provable by the core-only build? [Constraints, Spec §FR-013, §SC-006]
+- [x] CHK026 Are offline operation, zero outbound connections and 0 USD stated? [Constraints, Spec §Clarifications Q5, §FR-013, §Assumptions]
+- [x] CHK027 Is it stated that fixtures are written for the project (no copied music) and that evidence logs contain no credentials or user paths? [Constraints, Plan §Constitution Check, Gap]
+- [x] CHK028 Is determinism (same input and parameters give the same output, no clock or randomness) required? [Constraints, Spec §FR-013]
 
 ## Notes
 
