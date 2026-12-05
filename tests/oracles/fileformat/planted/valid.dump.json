@@ -1,0 +1,111 @@
+{
+ "format": 1,
+ "division": 480,
+ "tracks": [
+  [
+   {
+    "tick": 0,
+    "kind": "meta",
+    "type": 81,
+    "data": "07a120"
+   },
+   {
+    "tick": 0,
+    "kind": "meta",
+    "type": 88,
+    "data": "03021808"
+   },
+   {
+    "tick": 0,
+    "kind": "meta",
+    "type": 47,
+    "data": ""
+   }
+  ],
+  [
+   {
+    "tick": 0,
+    "kind": "note_on",
+    "ch": 0,
+    "key": 60,
+    "vel": 100
+   },
+   {
+    "tick": 480,
+    "kind": "note_off",
+    "ch": 0,
+    "key": 60
+   },
+   {
+    "tick": 480,
+    "kind": "cc",
+    "ch": 0,
+    "num": 7,
+    "value": 100
+   },
+   {
+    "tick": 480,
+    "kind": "bend",
+    "ch": 0,
+    "value": 0
+   },
+   {
+    "tick": 480,
+    "kind": "pressure",
+    "ch": 0,
+    "value": 16
+   },
+   {
+    "tick": 480,
+    "kind": "sysex",
+    "data": "7e0009"
+   },
+   {
+    "tick": 480,
+    "kind": "meta",
+    "type": 3,
+    "data": "4c656164"
+   },
+   {
+    "tick": 480,
+    "kind": "program",
+    "ch": 0,
+    "value": 5
+   },
+   {
+    "tick": 608,
+    "kind": "note_off",
+    "ch": 0,
+    "key": 60
+   },
+   {
+    "tick": 608,
+    "kind": "meta",
+    "type": 47,
+    "data": ""
+   }
+  ],
+  [
+   {
+    "tick": 0,
+    "kind": "poly",
+    "ch": 1,
+    "key": 64,
+    "value": 34
+   },
+   {
+    "tick": 0,
+    "kind": "cc",
+    "ch": 1,
+    "num": 11,
+    "value": 80
+   },
+   {
+    "tick": 0,
+    "kind": "meta",
+    "type": 47,
+    "data": ""
+   }
+  ]
+ ]
+}
