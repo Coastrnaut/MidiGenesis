@@ -11,7 +11,7 @@
 // win-import-lib (CMake); shell-script-file (any guarded file). Comments are never scanned; C++ string and character
 // literals are data (checks carry the patterns they detect), a real call from C++ needs a launching function, which
 // is the shell-launch rule. `_WIN32` conditionals that only pick portable behaviour match no rule.
-// Output: ALLOWED/RESOLVED lines, then "tooling portable: OK (...)" (exit 0); one "DEFECT <file>:<line> [<rule>] <text>"
+// Output: ALLOWED lines (with the entry reason) and RESOLVED lines, then "tooling portable: OK (...)" (exit 0); one "DEFECT <file>:<line> [<rule>] <text>"
 // line per hit outside the allowlist and per stale permanent entry (exit 1); exit 2 when a guarded file cannot be read.
 #include <algorithm>
 #include <cctype>
@@ -605,7 +605,8 @@ Scan scanTree(const std::vector<std::string>& files, const Reader& read, const s
             if (allow[k].file == h.file && allow[k].rules.count(h.rule)) {
                 used[k] = true;
                 ok = true;
-                allowedLines.push_back("ALLOWED " + h.file + ":" + std::to_string(h.line) + " [" + h.rule + "] " + h.text);
+                allowedLines.push_back("ALLOWED " + h.file + ":" + std::to_string(h.line) + " [" + h.rule + "] " + h.text + " (" +
+                                       allow[k].reason + ")");
                 break;
             }
         }
@@ -809,7 +810,7 @@ void selfTest(Cases& c, const Context&) {
     {
         const Scan s = plantScan({{"tools/x/os.cpp", "#include <windows.h>\nvoid f(){ CloseHandle(h); }\n"}}, allow);
         c.expect("allow-used",
-                 s.exit == kExitOk && hasLine(s, "ALLOWED tools/x/os.cpp:1 [win-header] windows.h") &&
+                 s.exit == kExitOk && hasLine(s, "ALLOWED tools/x/os.cpp:1 [win-header] windows.h (planted reason)") &&
                      hasLine(s, "ALLOWED tools/x/os.cpp:2 [win32-call] CloseHandle") &&
                      hasLine(s, "RESOLVED tests/x/old.cmake (temporary, MG-000)") && hasLine(s, "(1 files, 2 allowlisted hits)"),
                  "allowed hits are listed and pass; an unused temporary entry is resolved");

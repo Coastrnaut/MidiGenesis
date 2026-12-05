@@ -144,7 +144,7 @@ self-test pass.
 - **FR-001**: The repository check `tooling-portable` (CTest `governance.r6_tooling_portable`) MUST scan the guarded
   area defined in Context and exit 1 with one `DEFECT <file>:<line> [<rule>] <text>` line per hit outside the
   allowlist (and one `DEFECT <file>:1 stale allowlist entry (<rules>)` line per stale permanent entry); exit 0
-  otherwise, listing each allowlisted hit as `ALLOWED <file>:<line> [<rule>] <text>` and each unused temporary entry as
+  otherwise, listing each allowlisted hit as `ALLOWED <file>:<line> [<rule>] <text> (<reason>)` and each unused temporary entry as
   `RESOLVED <file>`, then `tooling portable: OK (<n> files, <a> allowlisted hits)`; exit 2 when a guarded file cannot
   be read. These are the existing mg_repo_check exit codes; no new code is introduced.
 - **FR-002**: The check MUST recognise the hit rules `win-header`, `import-directive`, `msvc-pragma-lib`,
