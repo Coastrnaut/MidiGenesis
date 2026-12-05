@@ -165,11 +165,8 @@ if(Python3_FOUND)
     # MG-315 governance.evaluation_protocol(_negative): mg_repo_check evaluation-protocol, tests/repo_check/batches/r6-275.cmake (MG-851).
     # MG-540 governance.accessibility_review(_negative): mg_repo_check accessibility-review, tests/repo_check/batches/r6-271.cmake (MG-847).
     # MG-541 governance.accessibility_claims(_negative): mg_repo_check accessibility-claims, tests/repo_check/batches/r6-272.cmake (MG-848).
-    # MG-608: Round 4 accessibility gate report (surfaces from the gate test, owner rows pending, no unsupported claims).
-    add_test(NAME governance.round4_accessibility_gate COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/round4_accessibility_gate_check.py")
-    set_tests_properties(governance.round4_accessibility_gate PROPERTIES PASS_REGULAR_EXPRESSION "round4 accessibility gate: OK surfaces=18")
-    add_test(NAME governance.round4_accessibility_gate_negative COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/round4_accessibility_gate_check.py" --self-test)
-    set_tests_properties(governance.round4_accessibility_gate_negative PROPERTIES PASS_REGULAR_EXPRESSION "round4 accessibility gate selftest: all 6 defects detected")
+    # MG-608 governance.round4_accessibility_gate(_negative): mg_repo_check round4-accessibility-gate,
+    # tests/repo_check/batches/r6-279.cmake (MG-855).
     # MG-495 governance.provider_privacy(_negative): mg_repo_check provider-privacy, tests/repo_check/batches/r6-272.cmake (MG-848).
     # MG-301: final reconciliation (negative suite on synthetic temp repositories; live integrity verify, where
     # pending features are listed as next actions and only integrity errors fail)
@@ -232,14 +229,8 @@ if(Python3_FOUND)
     set_tests_properties(docs.mgl_grammar_complete_negative PROPERTIES TIMEOUT 300
         PASS_REGULAR_EXPRESSION "mgl grammar doc selftest: all [0-9]+ defects detected")
     # MG-572..MG-574 docs.round3_guide_*: mg_repo_check round3-guides, tests/repo_check/batches/r6-274.cmake (MG-850).
-    # MG-605: panel reference generated from the MG-584 IA catalogue; fails on an undocumented, extra or stale entry.
-    add_test(NAME docs.panel_reference COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/panel_reference.py")
-    set_tests_properties(docs.panel_reference PROPERTIES PASS_REGULAR_EXPRESSION "panel reference: [0-9]+ entries, [0-9]+ groups, 0 defects")
-    add_test(NAME docs.panel_reference_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_panel_reference.py")
-    set_tests_properties(docs.panel_reference_negative PROPERTIES PASS_REGULAR_EXPRESSION "panel reference selftest: all [0-9]+ defects detected")
-    # MG-606: Round 4 scripted journeys summary, rendered from the task success record (scripted, not a usability result).
-    add_test(NAME docs.round4_scripted_journeys COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/round4_journeys_report.py")
-    set_tests_properties(docs.round4_scripted_journeys PROPERTIES PASS_REGULAR_EXPRESSION "round4 scripted journeys: OK journeys=8 runs=3")
+    # MG-605 docs.panel_reference(_negative) and MG-606 docs.round4_scripted_journeys(_negative): mg_repo_check
+    # panel-reference and round4-journeys, tests/repo_check/batches/r6-279.cmake (MG-855).
     # Fix after MG-180 (research mismatch item 4): the documented audit/wire-log field lists equal the code's lists.
     add_test(NAME docs.audit_fields COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/audit_fields_doc_check.py")
     set_tests_properties(docs.audit_fields PROPERTIES PASS_REGULAR_EXPRESSION "audit_fields_doc_check: OK")
@@ -251,8 +242,6 @@ if(Python3_FOUND)
     set_tests_properties(docs.guide_audit_facts PROPERTIES PASS_REGULAR_EXPRESSION "guide audit facts: [0-9]+ checks, 0 defects")
     add_test(NAME docs.guide_audit_facts_negative COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/guide_audit_facts_check.py" --self-test)
     set_tests_properties(docs.guide_audit_facts_negative PROPERTIES PASS_REGULAR_EXPRESSION "guide audit facts selftest: all [0-9]+ defects detected")
-    add_test(NAME docs.round4_scripted_journeys_negative COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/round4_journeys_report.py" --self-test)
-    set_tests_properties(docs.round4_scripted_journeys_negative PROPERTIES PASS_REGULAR_EXPRESSION "round4 scripted journeys selftest: all 5 defects detected")
     # MG-604 docs.round4_guide_mg604 and docs.round3_guides_negative: mg_repo_check round3-guides,
     # tests/repo_check/batches/r6-274.cmake (MG-850).
     add_test(NAME docs.check_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_docs_check.py" $<TARGET_FILE:midigenesis>)
