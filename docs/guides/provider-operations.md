@@ -50,7 +50,7 @@ connect flows (MG-587..591) and the start screen (MG-586) call this policy; the 
 `python -I scripts/offline_probe.py pre-acceptance` checks the launched studio with the offer pending.
 
 A source check enforces this: only the factory may create the Claude or OpenAI-compatible adapters, and only the
-guarded transport may create network objects (`python -I scripts/arch_check.py`, ADR 0007).
+guarded transport may create network objects (`mg_repo_check architecture`, ADR 0007).
 
 ### Provider profiles and role routing (MG-483, MG-484)
 
