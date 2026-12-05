@@ -111,3 +111,20 @@ FAIL performance-gate/planted/incomplete-claimed: not refused with: complete mus
 FAIL performance-gate/planted/personal-path: not refused with: personal path
 performance-gate self-test: 9 of 15 cases failed
 exit 1
+
+== green run after the port (Release mg_repo_check, <subcommand> --self-test, then each --selftest tests/fixtures/perf)
+perf-baseline self-test: OK (17 cases)
+perf_baseline_check: selftest OK cases=12
+frame-budget self-test: OK (17 cases)
+frame_budget_check: selftest OK cases=10
+interaction-latency self-test: OK (24 cases)
+interaction_latency_check: selftest OK cases=18
+workspace-scale self-test: OK (16 cases)
+workspace_scale_check: selftest OK cases=10
+memory-budget self-test: OK (14 cases)
+memory_budget_check: selftest OK cases=8
+startup-resume self-test: OK (15 cases)
+startup_resume_check: selftest OK cases=10
+performance-gate self-test: OK (15 cases)
+performance_gate: selftest OK cases=6
+all 14 runs exit 0: yes
