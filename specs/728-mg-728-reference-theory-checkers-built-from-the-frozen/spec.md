@@ -8,6 +8,18 @@
 
 **Input**: User description: "MG-728 (R6-178) Reference theory checkers built from the frozen definitions spec. Why: theme T29 (Music-theory checker validation); informs paper reasons C13-R1, C15-R4, C20-R2 (moves no claim reason). Who: experiment runners and agents scripting the studio CLI, and the lead verifying evidence. Behaviour: each product checker gets a second implementation fixed in advance, so disagreement analysis is not the product agreeing with itself after the fact (C13-R1, C20-R2). Both are written by agents from the same spec, so independence is procedural (frozen spec, build order, no code access, separate tests), not a different human author; agreement with the product is therefore reported as inter-implementation agreement, never as accuracy. Basis: Huron 2001, doi:10.1525/mp.2001.19.1.1; Krumhansl & Kessler 1982, doi:10.1037/0033-295X.89.4.334; Temperley 1999, doi:10.2307/40285812; Albrecht & Shanahan 2013, doi:10.1525/mp.2013.31.1.59. Acceptance: every rule passes the hand-worked examples of the definitions spec and the R6-176 development split labels; outputs follow the shared finding schema; the protocol lists the sources read; the frozen hashes match; tests named here pass. Failure that must be detectable: the reference reads product code, changes after it is frozen, or fails a hand-worked example."
 
+## Clarifications
+
+### Session 2026-12-05
+
+- Q: Why is the reference written in Python? → A: A different language and a separate code base from the C++ checkers reduce shared mistakes; the standard library keeps it offline.
+- Q: May the reference use a third-party music library? → A: No: standard library only, no option (no download and no licence decision).
+- Q: What happens when the reference disagrees with the definitions spec? → A: The spec wins; both implementations are scored against construction labels in E51, which is the only accuracy measure.
+- Q: How does the reference relate to tests/oracles? → A: Independent of the existing oracle, which predates Round 6 and serves as a third, external anchor; E51 reports three-way agreement where the oracle covers a rule. The reference author never reads the oracle.
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound connections, 0 USD.
+- Q: Which key profile is the default for scoring key passages? → A: `kk` with Pearson matching (lead decision, reversible); `temperley` is also scored and reported; `as` is computed but never scored as published (definitions 12.1 GAP).
+- Q: What severity does a `key.estimate` result carry, which the definitions do not state? → A: `warning`, as in the R6-176 labels (lead decision, reversible; severity is not part of matching).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A second, independent implementation of every rule (Priority: P1)
