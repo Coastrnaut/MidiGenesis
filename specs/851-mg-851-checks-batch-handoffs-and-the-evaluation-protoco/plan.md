@@ -172,6 +172,11 @@ tests/repo_check/parity/r6-275.json
 - Historical engineering docs (round handoffs, protocol README, autocreator) still cite the deleted Python commands;
   changing them would change the checks' inputs and is out of scope (A6).
 
+- Analyze I1 (MEDIUM): the prompt's count regex is unanchored at the end, so `governance\.evaluation_protocol` also
+  matches `governance.evaluation_protocol_negative`; the count check lists 7 tests (the 6 named plus the batch's seventh)
+  and the evidence lists all 7 names.
+- Analyze U1 (LOW): tasks phases 3-5 serve US1 and US2 together (one subcommand per phase).
+
 ## Complexity Tracking
 
 No constitution violations.
