@@ -25,7 +25,7 @@ case is shown to fail on its planted defect.
 **Goal**: the three checks run as subcommands with unchanged lines; negatives fail on every planted defect.
 **Independent test**: `ctest -R "^(ux\.capability_map|governance\.ia_catalogue)(_negative)?$"` and `ux.inventory_negative` pass.
 
-- [ ] T006 [P] [US2] Planted cases of tests/scripts/test_ux_capability_check.py (19 cases) as the selfTest and `--plant DIR` writer of tools/repo_check/checks/ux_capability.cpp
+- [ ] T006 [P] [US2] Planted cases of tests/scripts/test_ux_capability_check.py (20 cases: baseline plus 19 planted) as the selfTest and `--plant DIR` writer of tools/repo_check/checks/ux_capability.cpp
 - [ ] T007 [US1] `ux-capability [--map] [--ia]` rules (header, rows, duplicate, field, stale, orphan, reach, alias, inventory cross-check, IA sections) in tools/repo_check/checks/ux_capability.cpp
 - [ ] T008 [P] [US2] Planted cases of tests/scripts/test_ia_catalogue_check.py (28 mutations, stale Markdown, 3 input defects, valid catalogue) with the line `ia catalogue selftest: all N defects detected` in tools/repo_check/checks/ia_catalogue.cpp
 - [ ] T009 [US1] `ia-catalogue [--gui-inventory] [--write-md]` (inventory union, tab tables, item rules, reachable, owners, render, stale_md) in tools/repo_check/checks/ia_catalogue.cpp
@@ -44,7 +44,7 @@ case is shown to fail on its planted defect.
 - [ ] T016 [US3] Private copies: `render_md` in scripts/generated_files.py (and tests/r6/process/test_generated_files.py uses it), `parse_map` in scripts/ux_wireframes.py
 - [ ] T017 [US3] Delete scripts/ux_inventory.py, scripts/ux_gui_inventory.py, scripts/ux_capability_check.py, scripts/ia_catalogue_check.py, tests/scripts/test_ux_inventory.py, tests/scripts/test_ux_capability_check.py, tests/scripts/test_ia_catalogue_check.py in the same commit as T015
 - [ ] T018 [US3] Reconfigure; record names after in .autonomy/evidence/MG-844/ctest-names-after.txt and the diff in .autonomy/evidence/MG-844/ctest-names.diff (empty)
-- [ ] T019 [US3] Update references to the deleted scripts in source comments and docs that name them as live tools (src/gui comments keep working names; docs/lab/process/cleanup-2026-12/scripts-inventory.md row notes) without changing generated files
+- [ ] T019 [US3] Update references to the deleted scripts in non-generated docs that name them as live tools (docs/lab/process/cleanup-2026-12/scripts-inventory.md notes); src/ comments stay unchanged (boundary: no src/ change; Known issue in plan.md)
 
 ## Phase 5: Polish and evidence
 
