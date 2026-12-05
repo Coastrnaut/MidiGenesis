@@ -3,7 +3,7 @@
 ```bash
 cmake --preset windows-msvc
 cmake --build --preset windows-msvc-release --target mg_ledger
-B=build/windows-msvc/tools/ledger/Release/mg_ledger.exe
+B=build/windows-msvc/Release/mg_ledger.exe
 $B premerge check --branch HEAD --base main      # expect OK or findings, < 10 s
 $B premerge order feat/a feat/b
 $B generated-files check                         # expect "generated_files check: OK"

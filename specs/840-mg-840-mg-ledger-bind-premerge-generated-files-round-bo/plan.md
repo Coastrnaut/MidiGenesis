@@ -95,7 +95,7 @@ build tree. Registration: literal `add_test(NAME ...)` lines so the static test-
 
 - CLAUDE.md engineering lines 4, 5 and the Spec Kit binding line: `mg_ledger validate`, `mg_ledger evidence`,
   `mg_ledger owner-review --write`, `mg_ledger bind MG-XXX`, with the binary path
-  `build/windows-msvc/tools/ledger/Release/mg_ledger.exe` (built by the Release build or
+  `build/windows-msvc/Release/mg_ledger.exe` (built by the Release build or
   `cmake --build --preset windows-msvc-release --target mg_ledger`). Command names only, no rule wording change (Q1).
 - CONTRIBUTING.md and docs/guides/build.md: the same commands; the docs.* checks asserting those strings change in the
   same commit.

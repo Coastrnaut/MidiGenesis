@@ -1,6 +1,6 @@
 # CLI contract: MG-840 mg_ledger commands
 
-Binary: `build/windows-msvc/tools/ledger/Release/mg_ledger.exe` (Release build). Global option `--root DIR`
+Binary: `build/windows-msvc/Release/mg_ledger.exe` (Release build). Global option `--root DIR`
 (repository root; default: the directory holding `.git` above the working directory).
 
 | Command | Replaces | Exit codes | Output |
