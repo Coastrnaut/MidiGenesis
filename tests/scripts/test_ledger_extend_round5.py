@@ -418,24 +418,25 @@ class ReportsTest(unittest.TestCase):
             self.assertTrue(any("MG-612..MG-643" in i for i in info), info)
 
     def test_release_readiness_both_states(self):
-        import release_readiness
-        saved = release_readiness.LEDGER
-        try:
-            with tempfile.TemporaryDirectory() as tmp:
-                p = Path(tmp) / "ledger.json"
-                results = []
-                for d in (self.pre, self.post):
-                    p.write_text(json.dumps(d), encoding="utf-8")
-                    release_readiness.LEDGER = str(p)
-                    g = release_readiness.summary(ROOT)
-                    self.assertEqual(g["errors"], [], g["errors"][:5])
-                    results.append(g)
-                post_areas = dict(results[1]["areas"])
-                self.assertEqual(post_areas.pop("round5", None), "pending")
-                self.assertNotIn("round5", results[0]["areas"])
-                self.assertEqual(results[0]["areas"], post_areas, "Round 5 records do not change the other areas")
-        finally:
-            release_readiness.LEDGER = saved
+        # MG-857: the gate is `mg_repo_check release-readiness summary --ledger <file>` (binary from MG_REPO_CHECK_EXE)
+        exe = os.environ.get("MG_REPO_CHECK_EXE")
+        if not exe:
+            self.fail("MG_REPO_CHECK_EXE is not set (run through CTest): release-readiness summary not checked")
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp) / "ledger.json"
+            results = []
+            for d in (self.pre, self.post):
+                p.write_text(json.dumps(d), encoding="utf-8")
+                r = subprocess.run([exe, "release-readiness", "summary", "--root", str(ROOT), "--ledger", str(p)],
+                                   capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=300)
+                self.assertEqual(r.returncode, 0, r.stderr[-500:])
+                g = json.loads(r.stdout)
+                self.assertEqual(g["errors"], [], g["errors"][:5])
+                results.append(g)
+            post_areas = dict(results[1]["areas"])
+            self.assertEqual(post_areas.pop("round5", None), "pending")
+            self.assertNotIn("round5", results[0]["areas"])
+            self.assertEqual(results[0]["areas"], post_areas, "Round 5 records do not change the other areas")
 
     def test_final_reconciliation_both_states(self):
         with tempfile.TemporaryDirectory() as tmp:

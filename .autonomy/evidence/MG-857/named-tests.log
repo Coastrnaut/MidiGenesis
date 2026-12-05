@@ -1,0 +1,23 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-7/build/windows-msvc
+    Start 726: governance.r6_repo_check_helpers
+    Start 859: governance.release_readiness_negative
+    Start 857: release.offline_smoke
+    Start 856: governance.offline_probe_negative
+1/9 Test #859: governance.release_readiness_negative ...   Passed    3.16 sec
+    Start 855: governance.offline_probe_selftest
+2/9 Test #856: governance.offline_probe_negative .......   Passed    4.32 sec
+    Start 860: governance.release_readiness
+3/9 Test #860: governance.release_readiness ............   Passed    0.67 sec
+    Start 727: governance.r6_repo_check_batch_parity
+4/9 Test #855: governance.offline_probe_selftest .......   Passed    2.05 sec
+    Start 833: docs.online_offer_policy
+5/9 Test #727: governance.r6_repo_check_batch_parity ...   Passed    0.55 sec
+6/9 Test #833: docs.online_offer_policy ................   Passed    0.36 sec
+7/9 Test #857: release.offline_smoke ...................   Passed    6.44 sec
+8/9 Test #726: governance.r6_repo_check_helpers ........   Passed   79.37 sec
+    Start 858: release.offline_pre_acceptance
+9/9 Test #858: release.offline_pre_acceptance ..........   Passed    2.82 sec
+
+100% tests passed out of 9
+
+Total Test time (real) =  82.42 sec

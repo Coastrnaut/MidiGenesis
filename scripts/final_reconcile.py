@@ -68,6 +68,7 @@ import argparse
 import collections
 import hashlib
 import json
+import os
 import re
 import subprocess
 import sys
@@ -654,19 +655,41 @@ class Reconciler:
         evidence_index = {"path": EVIDENCE_INDEX, "ids_listed": len(set(self.expected) & listed),
                           "missing": missing[:50], "fresh": self.generator_check("feature_evidence.py", "--check")}
         owner_review = {"path": OWNER_REVIEW, "fresh": self.generator_check("ledger.py", "owner-review", "--check")}
-        import release_readiness  # noqa: E402  (MG-571, same folder; imported late because it imports this module)
         try:
-            g = release_readiness.summary(self.root)
+            g = release_readiness_summary(self.root)
             readiness = {"available": True, "verdict": g["verdict"], "decision": g["decision"], "areas": g["areas"],
                          "owner_pending": g["owner_pending"], "errors": len(g["errors"])}
             if g["errors"]:
                 self.err("R12", "MG-571", f"release readiness gate reports {len(g['errors'])} integrity error(s): "
                                           + "; ".join(g["errors"][:5]))
-        except release_readiness.Fatal as e:
+        except ReadinessUnavailable as e:
             readiness = {"available": False, "reason": str(e)}
         return {"scope": {"first": "MG-001", "last": f"MG-{self.last:03d}", "declared_by": self.declared},
                 "rounds": rounds, "evidence_index": evidence_index, "owner_review": owner_review,
                 "readiness": readiness}
+
+
+class ReadinessUnavailable(Exception):
+    """The release readiness gate could not run (a missing input, or the native tool is not available)."""
+
+
+def release_readiness_summary(root: Path) -> dict:
+    """MG-571 compact summary from `mg_repo_check release-readiness summary` (MG-857 moved the gate to C++; the binary
+    path comes from MG_REPO_CHECK_EXE, set by CTest). Read-only: the tool reads the repository and prints one JSON line;
+    exit 2 is a missing input, reported as unavailable like the former Fatal."""
+    exe = os.environ.get("MG_REPO_CHECK_EXE", "")
+    if not exe:
+        raise ReadinessUnavailable("missing input: MG_REPO_CHECK_EXE is not set (the mg_repo_check binary that runs "
+                                   "`release-readiness summary`)")
+    try:
+        r = subprocess.run([exe, "release-readiness", "summary", "--root", str(root)], capture_output=True, text=True,
+                           encoding="utf-8", errors="replace", timeout=300)
+    except (OSError, subprocess.TimeoutExpired) as e:
+        raise ReadinessUnavailable(f"mg_repo_check release-readiness summary could not run: {e}") from None
+    if r.returncode != 0:
+        msg = (r.stderr.strip().splitlines() or [f"exit {r.returncode}"])[-1]
+        raise ReadinessUnavailable(msg.removeprefix("release readiness: error: "))
+    return json.loads(r.stdout)
 
 
 def next_actions(errors, open_feats, real_rows, blocked, extras=None) -> list[str]:

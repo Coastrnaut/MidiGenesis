@@ -1,0 +1,93 @@
+#pragma once
+// Platform layer of `mg_repo_check offline-probe` (MG-857, R6-282). The offline proof has to read the operating
+// system's connection tables (TCP and UDP rows with their owning process) and its process tree, start the watched
+// program with captured output, and run a loopback proxy sink. Standard C++ offers none of that, so this interface is
+// the one place where the tooling depends on the operating system (reversible lead decision, plan A1): the Windows
+// implementation in offline_probe_os.cpp uses the same system calls the former scripts/offline_probe.py made through
+// ctypes; on other hosts every call reports the observer unavailable (exit 2), as the Python tool did off Windows.
+#include <filesystem>
+#include <memory>
+#include <optional>
+#include <set>
+#include <stdexcept>
+#include <string>
+#include <utility>
+#include <vector>
+
+namespace mg::repo_check::offline {
+
+// The connection tables cannot be read; never treated as a clean result.
+struct Unavailable : std::runtime_error {
+    using std::runtime_error::runtime_error;
+};
+
+struct Row {
+    std::string proto;  // tcp4 | tcp6 | udp4 | udp6
+    unsigned long pid = 0;
+    std::string state;  // TCP state name ("" for UDP)
+    std::string local;
+    int lport = 0;
+    std::string remote;  // "" for UDP
+    int rport = 0;
+};
+
+class Observer {
+public:
+    Observer();  // throws Unavailable
+    ~Observer();
+    Observer(const Observer&) = delete;
+    Observer& operator=(const Observer&) = delete;
+    std::vector<Row> rows();                            // every TCP/UDP row on the machine; throws Unavailable
+    std::set<unsigned long> descendants(unsigned long root);  // root plus every live descendant (creation-time rule)
+
+private:
+    struct Impl;
+    std::unique_ptr<Impl> impl_;
+};
+
+using Env = std::vector<std::pair<std::string, std::string>>;
+
+class Child {
+public:
+    // Starts argv (argv[0] resolved like the C runtime / Python's subprocess: the parent's PATH); env nullopt
+    // inherits the environment, an empty cwd inherits the folder. stdin is the null device. Throws std::runtime_error
+    // when the program cannot be started.
+    Child(const std::vector<std::string>& argv, const std::optional<Env>& env, const std::filesystem::path& cwd);
+    ~Child();
+    Child(const Child&) = delete;
+    Child& operator=(const Child&) = delete;
+    unsigned long pid() const;
+    bool wait(double seconds);  // false on timeout
+    void kill();                // terminate with exit code 1 (Python Popen.kill) and wait
+    long long exitCode() const;
+    std::string out();  // all captured stdout bytes (after the program ended)
+    std::string err();
+
+private:
+    struct Impl;
+    std::unique_ptr<Impl> impl_;
+};
+
+// Loopback TCP listener that counts and immediately closes every connection.
+class ProxySink {
+public:
+    ProxySink();  // binds 127.0.0.1:0 and starts accepting; throws Unavailable
+    ~ProxySink();
+    ProxySink(const ProxySink&) = delete;
+    ProxySink& operator=(const ProxySink&) = delete;
+    int port() const;
+    int attempts() const;
+
+private:
+    struct Impl;
+    std::unique_ptr<Impl> impl_;
+};
+
+Env currentEnvironment();  // names upper-cased on Windows (Python os.environ)
+std::string selfPath();    // path of this program
+char pathSeparator();      // os.pathsep
+// Helper programs for the self-test and the CTest driver (replace the Python one-liners of the old tests).
+int childSeeded();                    // listens on loopback, connects to itself, holds both sockets 0.4 s
+bool connectOnce(int port, double timeoutSeconds);  // one loopback connection to port (then reads until closed)
+
+}  // namespace mg::repo_check::offline
