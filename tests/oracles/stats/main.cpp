@@ -50,14 +50,14 @@ oracle::Perturb parsePerturb(const std::string& spec) {
 int run(const std::vector<std::string>& a) {
     using namespace oracle;
     if (a.empty()) return usage("missing command");
-    const std::string& cmd = a[0];
+    const std::string& command = a[0];
     const std::vector<std::string> rest(a.begin() + 1, a.end());
-    if (cmd == "math") return rest.empty() ? mathReference() : usage("math takes no arguments");
-    if (cmd == "euclid") return euclidReference(rest);
-    if (cmd == "xoshiro") return rest.size() <= 1 ? xoshiroReference(rest) : usage("xoshiro takes at most one seed");
-    if (cmd == "reference-song") return rest.size() == 1 ? referenceSong(rest[0]) : usage("reference-song needs <bundle>");
-    if (cmd != "plan" && cmd != "check") return usage("unknown command " + cmd);
-    if (rest.size() < 2) return usage(cmd + " needs <kind> <work>");
+    if (command == "math") return rest.empty() ? mathReference() : usage("math takes no arguments");
+    if (command == "euclid") return euclidReference(rest);
+    if (command == "xoshiro") return rest.size() <= 1 ? xoshiroReference(rest) : usage("xoshiro takes at most one seed");
+    if (command == "reference-song") return rest.size() == 1 ? referenceSong(rest[0]) : usage("reference-song needs <bundle>");
+    if (command != "plan" && command != "check") return usage("unknown command " + command);
+    if (rest.size() < 2) return usage(command + " needs <kind> <work>");
     const std::string& kind = rest[0];
     Options o;
     o.work = rest[1];
@@ -67,10 +67,10 @@ int run(const std::vector<std::string>& a) {
         const std::string& val = rest[++i];
         if (opt == "--lab") o.lab = val;
         else if (opt == "--only") o.only = val;
-        else if (opt == "--perturb" && cmd == "check") o.perturbs.push_back(parsePerturb(val));
+        else if (opt == "--perturb" && command == "check") o.perturbs.push_back(parsePerturb(val));
         else return usage("unknown option " + opt);
     }
-    if (cmd == "plan") {
+    if (command == "plan") {
         std::error_code ec;
         std::filesystem::create_directories(o.work, ec);
         std::vector<Step> steps;
