@@ -22,7 +22,7 @@ Three rules run through the whole chapter:
 
 - **Offline by default.** Nothing connects to any provider until you choose AI and accept. The studio starts with
   the offer to compose with AI, and composing offline is always one choice away; the
-  [quickstart](quickstart.md) shows the start screen, the connection dialog and every menu key.
+  [quickstart](../../../guides/quickstart.md) shows the start screen, the connection dialog and every menu key.
 - **Consent first.** Before the first request to Claude (or any server on another computer) the studio says what will
   be sent, to whom and why, and records your answer. A local LM Studio model is found on the loopback address only.
 - **Budget.** Every request first reserves its worst-case cost in the song workspace, in one save, before anything is
@@ -107,7 +107,7 @@ every seed, so spend variants on hook and engine options rather than seeds. When
 (for example a 2-bar intro below its minimum length), the compile uses a fallback and prints a
 `warning mgl.compile.engine_fallback` line naming the section, track, engine and reason;
 `midigenesis catalog ID` lists each engine's `min_section_bars=` and `min_register_span=`. Motif and phrase engines accept
-`PARAM chord_snap = 1` to move off-chord strong-beat notes to chord tones (see the [MGL guide](../mgl/README.md)).
+`PARAM chord_snap = 1` to move off-chord strong-beat notes to chord tones (see the [MGL guide](../../../mgl/README.md)).
 
 ```console mg-verify
 $ midigenesis mgl compile samples/morning_canon.mgl --seed 303 --out song.mid --project song.mgproj
@@ -168,7 +168,7 @@ Narrow the choice to two versions, then listen blind:
    `midigenesis listen package --variants VARIANTS.json --out out/listen/song1 --key out/listen-keys/song1.json`
    and keep the key away from the listening folder.
 3. Fill the sheet and rank with `midigenesis listen rank --key out/listen-keys/song1.json --sheet out/listen/song1/sheet.csv --text`
-   ([listening loop](../lab/owner/listening-loop.md)). This is the only quality judgement in the chapter.
+   ([listening loop](../../owner/listening-loop.md)). This is the only quality judgement in the chapter.
 
 ### S8 Export
 
@@ -312,9 +312,9 @@ the driver `tests/repo_check/r6-273/song_album_driver.cmake`
 
 ## Related
 
-- [Quickstart](quickstart.md), [AI composer guide](ai-composer.md), [MGL guide](../mgl/README.md),
+- [Quickstart](../../../guides/quickstart.md), [AI composer guide](../../../guides/ai-composer.md), [MGL guide](../../../mgl/README.md),
   [MCP protocol](../mcp/protocol.md), [workspace command line](workspace-cli.md),
-  [pairwise judge](pairwise-judge.md), [listening loop](../lab/owner/listening-loop.md), [prompt aliases](prompt-aliases.md),
+  [pairwise judge](pairwise-judge.md), [listening loop](../../owner/listening-loop.md), [prompt aliases](prompt-aliases.md),
   [genre profiles](genre-profiles.md).
 - Research: `docs/lab/production-strategy.md` and `docs/lab/engineering-plan.md`.
 - Specification: `specs/640-mg-640-song-and-album-guide/`.

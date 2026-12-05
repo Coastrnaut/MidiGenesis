@@ -15,7 +15,7 @@ registered, that the schema table below equals the migration files and that ever
 A song workspace is a folder (the studio and the command line both accept any folder name; examples use
 `song.mgworkspace`). It must be on a local drive: the database's write-ahead journal needs local shared memory, and
 network shares and cloud-sync folders can lose writes or break the lock (ADR
-[R3-0001](../lab/engineering/rounds/round3/adr/0001-workspace.md#durability-and-backup)). Use the portable archive to move a song.
+[R3-0001](../../engineering/rounds/round3/adr/0001-workspace.md#durability-and-backup)). Use the portable archive to move a song.
 
 | Entry | What it is | Written by |
 |---|---|---|
@@ -217,6 +217,6 @@ process by CTest `workspace.ws_cli_process`; damaged-copy validation (exit 5) by
 ## Related
 
 - [Workspace command line](workspace-cli.md): every `midigenesis_ws` command and exit code.
-- [Troubleshooting](troubleshooting.md).
-- [ADR R3-0001](../lab/engineering/rounds/round3/adr/0001-workspace.md): why one SQLite workspace, durability and identity rules.
+- [Troubleshooting](../../../guides/troubleshooting.md).
+- [ADR R3-0001](../../engineering/rounds/round3/adr/0001-workspace.md): why one SQLite workspace, durability and identity rules.
 - AI composer sessions, privacy and the developer architecture have their own guides (MG-575..MG-577).

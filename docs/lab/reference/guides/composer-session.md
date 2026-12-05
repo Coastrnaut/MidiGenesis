@@ -4,7 +4,7 @@ The studio's **Composer session** dock is the front end of the MG-218 coordinato
 `src/gui/composer_session.h` and `src/gui/composer_session.cpp`.
 
 For song sessions of a workspace project (modes, role routing, what is saved when, interrupted work), see the
-[AI composer guide](ai-composer.md).
+[AI composer guide](../../../guides/ai-composer.md).
 
 ## Starting a session
 

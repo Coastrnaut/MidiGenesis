@@ -8,7 +8,7 @@ approved compatible HTTPS host). Every provider request goes through the same gu
 reported as real model results. Real-model validation is owner-run (MG-181).
 
 For a task-oriented overview (local or cloud, modes, role routing, what is saved when, interrupted work), read the
-[AI composer guide](ai-composer.md) first.
+[AI composer guide](../../../guides/ai-composer.md) first.
 
 ## One provider pipeline for every request (MG-482)
 
