@@ -1,0 +1,42 @@
+# MG-854 red run: the four self-tests with the check bodies stubbed out (temporary build, reverted; not committed code)
+# revision under test: 17629f161c8a1d618f7da66532e46b64f5c0262e plus a stub returning no findings in each check body
+## mg_repo_check research-register --self-test
+FAIL research-register/too few sources: exit 0, first line: categories: algorithmic=1, cognition=9, evaluation=8, mir-features=5, rhythm=9, theory=7
+FAIL research-register/empty required field: exit 0, first line: categories: accessibility=43, algorithmic=33, api-spec=208, cognition=12, daw-practice=43, design-system=16, evaluation=42, format-spec=32, hci=95, legal-license=16, math-stochastic=25, mir-features=10, orchestration=13, protocol=10, rhythm=13, security=25, theory=14
+FAIL research-register/missing required field: exit 0, first line: categories: accessibility=43, algorithmic=33, api-spec=208, cognition=12, daw-practice=43, design-system=16, evaluation=42, format-spec=32, hci=95, legal-license=16, math-stochastic=25, mir-features=10, orchestration=13, protocol=10, rhythm=13, security=25, theory=14
+FAIL research-register/duplicate id: exit 0, first line: categories: accessibility=43, algorithmic=33, api-spec=208, cognition=12, daw-practice=43, design-system=16, evaluation=42, format-spec=32, hci=95, legal-license=16, math-stochastic=25, mir-features=10, orchestration=13, protocol=10, rhythm=13, security=25, theory=14
+FAIL research-register/bad id format: exit 0, first line: categories: accessibility=43, algorithmic=33, api-spec=208, cognition=12, daw-practice=43, design-system=16, evaluation=42, format-spec=32, hci=95, legal-license=16, math-stochastic=25, mir-features=10, orchestration=13, protocol=10, rhythm=13, security=25, theory=14
+FAIL research-register/five digit id rejected: exit 0, first line: categories: accessibility=43, algorithmic=33, api-spec=208, cognition=12, daw-practice=43, design-system=16, evaluation=42, format-spec=32, hci=95, legal-license=16, math-stochastic=25, mir-features=10, orchestration=13, protocol=10, rhythm=13, security=25, theory=14
+FAIL research-register/duplicate doi: exit 0, first line: categories: accessibility=43, algorithmic=33, api-spec=208, cognition=12, daw-practice=43, design-system=16, evaluation=42, format-spec=32, hci=95, legal-license=16, math-stochastic=25, mir-features=10, orchestration=13, protocol=10, rhythm=13, security=25, theory=14
+FAIL research-register/malformed doi: exit 0, first line: categories: accessibility=43, algorithmic=33, api-spec=208, cognition=12, daw-practice=43, design-system=16, evaluation=42, format-spec=32, hci=95, legal-license=16, math-stochastic=25, mir-features=10, orchestration=13, protocol=10, rhythm=13, security=25, theory=14
+exit: 1
+## mg_repo_check source-register --self-test
+FAIL source-register/fixture neg_dup_id: got 
+FAIL source-register/fixture neg_dup_doi: got 
+FAIL source-register/fixture neg_dup_arxiv: got 
+FAIL source-register/fixture warn_title: got 
+FAIL source-register/fixture neg_two_headers: got 
+FAIL source-register/fixture neg_dup_feature: got 
+FAIL source-register/fixture neg_md_dup_entry: got 
+FAIL source-register/fixture neg_md_dup_row: got 
+exit: 1
+## mg_repo_check research-review --self-test
+FAIL limit missing: expected ERROR fields, got none
+FAIL access date malformed: expected ERROR fields, got none
+FAIL fewer than 40 verified: expected ERROR count, got none
+FAIL duplicate URLs inflate count: expected ERROR count, got none
+FAIL plan source removed (DPAPI): expected ERROR plan-source, got none
+FAIL clearance wording in a source: expected ERROR clearance, got none
+FAIL co-creation study only bibliographic: expected ERROR cocreation, got none
+FAIL decision row D-306 missing: expected ERROR decision, got none
+exit: 1
+## mg_repo_check protocol --self-test
+FAIL 1_edited_frozen_version: exit 0, expected 1
+FAIL protocol/1_edited_frozen_version: exit 0
+FAIL 2_holdout_hash_mismatch: exit 0, expected 1
+FAIL protocol/2_holdout_hash_mismatch: exit 0
+FAIL 3a_holdout_id_leak: exit 0, expected 1
+FAIL protocol/3a_holdout_id_leak: exit 0
+FAIL 3b_holdout_text_leak: exit 0, expected 1
+FAIL protocol/3b_holdout_text_leak: exit 0
+exit: 1

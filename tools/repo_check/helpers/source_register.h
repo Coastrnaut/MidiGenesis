@@ -141,6 +141,16 @@ inline std::optional<py::Value> loadRegister(fs::path p, std::string* error) {
     return parseFile(p, error);
 }
 
+// load_register(path)["sources"] for the checks that only read the entries (provider-privacy, evaluation-protocol;
+// MG-854 merged MG-851's gov::loadSources reader into this one). Throws std::runtime_error with the Python-style text.
+inline std::vector<py::Value> loadSources(const fs::path& p) {
+    std::string err;
+    const auto reg = loadRegister(p, &err);
+    if (!reg) throw std::runtime_error(err);
+    const py::Value* s = reg->isObj() ? reg->find("sources") : nullptr;
+    return s && s->isArr() ? s->items() : std::vector<py::Value>{};
+}
+
 // json.dumps(register, ensure_ascii=False, indent=2): the legacy single-file form planted trees use.
 inline std::string legacyText(const py::Value& reg) { return py::dumps(reg, 2, false); }
 

@@ -1,6 +1,6 @@
 {
   "schema": "midigenesis.human-evidence",
   "status": "pending",
-  "note": "Owner-run listening studies only (MG-284/MG-285). No results exist; machine-authored entries are refused by scripts/protocol_check.py.",
+  "note": "Owner-run listening studies only (MG-284/MG-285). No results exist; machine-authored entries are refused by mg_repo_check protocol.",
   "studies": []
 }
