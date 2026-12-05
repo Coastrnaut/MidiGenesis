@@ -370,7 +370,7 @@ Json reportToJson(const CampaignReport& r) {
     j["jobs"] = jobs;
     if (!bestId.empty()) j["bestJob"] = Json(JsonObject{{"id", Json(bestId)}, {"score", Json(best)}});
     j["note"] = "Wall and CPU times are measured for this process on this machine (CPU = process user+kernel time). "
-                "The engine runs on the CPU only; GPU usage is not measured here (scripts/run-campaign.ps1 samples it externally). "
+                "The engine runs on the CPU only; GPU usage is not measured. "
                 "Scores are explained metric estimates, not aesthetic judgements.";
     return j;
 }
