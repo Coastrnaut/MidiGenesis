@@ -39,6 +39,13 @@ deterministic output; stdlib only. Two side changes outside the reference direct
 no-python-tooling` allowlist gains a permanent entry for tests/r6/theory/reference/ (tools/repo_check, C++), and the
 pins manifest gains a rule for the definitions hash literal in the reference (class `input`).
 
+**Boundary note (lead decision, reversible)**: the prompts' "no C++ or CMake" means no product code and no new build
+target: the three `add_test` lines and the one allowlist entry in the existing `mg_repo_check` tool are the tooling
+consequences of placing Python under tests/, not product changes; `src/` is untouched.
+
+**Evidence**: the slot's full Release ctest log and the batch gate log hold the three tests; the `dev` mode prints one
+line per rule (passages checked, mismatches) and per key profile (correct of total) into the CTest log.
+
 **Scale/Scope**: 10 procedures, 31 worked-example passages plus 4 key examples, 415 development passages.
 
 ## Constitution Check

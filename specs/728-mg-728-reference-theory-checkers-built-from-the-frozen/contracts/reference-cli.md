@@ -6,7 +6,7 @@ internals.
 ## Commands
 
 - `python -I tests/r6/theory/reference/theory_reference.py check NOTES.json [--profile kk|temperley|as]`
-  writes one `mg.theory.reference_result/1` object (sorted keys, LF) to stdout. Exit 0 ok; 2 usage; 3 io (unreadable
+  writes one `mg.theory.reference_result/1` object (sorted keys, LF) to stdout. Exit codes from the R6-061 table: 0 ok; 2 usage; 3 io (unreadable
   file); 5 validation (note list not `mg.theory.notes/1` or a field missing; the field is named on stderr).
 - `python -I tests/r6/theory/reference/test_theory_reference.py selftest` -> `theory reference selftest: OK`
 - `python -I tests/r6/theory/reference/test_theory_reference.py dev` -> `theory reference: OK`
