@@ -41,7 +41,9 @@ def main():
         cwd = props.get("WORKING_DIRECTORY", str(ROOT))
         p = subprocess.run(t["command"], cwd=cwd, env=env, capture_output=True,
                            timeout=int(float(props.get("TIMEOUT", 1500))))
-        text = (p.stdout + p.stderr).decode("utf-8", "replace").replace("\r\n", "\n")
+        text = (p.stdout + p.stderr).decode("utf-8", "replace")
+        while "\r\n" in text:  # a child's text-mode CRLF piped through another CRLF layer arrives as CR CR LF
+            text = text.replace("\r\n", "\n")
         text = HOME.sub("%USERPROFILE%", text)
         data = text.encode("utf-8")
         rel = f".autonomy/evidence/MG-867/retired/{name}.log"

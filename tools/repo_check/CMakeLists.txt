@@ -14,7 +14,10 @@ add_executable(mg_repo_check
     helpers/selftest.cpp
     ${MG_REPO_CHECK_CHECKS})
 target_include_directories(mg_repo_check PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
-target_link_libraries(mg_repo_check PRIVATE mg_core)
+# MG-867 (R6-291): the Round 6 migration audit (checks/round6_migration.cpp) uses the ordered Python-semantics JSON, the
+# round6_bootstrap ports and the in-process ledger validator of mg_ledger_lib (tools/ledger; Qt-free, no process start
+# on that path).
+target_link_libraries(mg_repo_check PRIVATE mg_core mg_ledger_lib)
 mg_apply_flags(mg_repo_check)
 # MG-862 (R6-280): the DAW report comparers (checks/daw_reports.cpp) read MIDI with the independent SMF reader of the
 # file-format oracles (MG-861), never mg_core's reader; both sources are standard C++ only.

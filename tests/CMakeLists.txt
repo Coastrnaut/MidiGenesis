@@ -164,7 +164,6 @@ if(Python3_EXECUTABLE)
         governance.final_reconcile_negative governance.ledger_extend_negative
         governance.round4_migration_negative governance.round3_migration_negative governance.release_readiness_negative
         governance.round5_migration_negative governance.ledger_extend_round5_negative governance.ledger_extend_round6
-        governance.round6_migration
         PROPERTIES PROCESSORS 4)
 endif()
 

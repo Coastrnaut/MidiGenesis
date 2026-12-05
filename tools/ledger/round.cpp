@@ -1587,4 +1587,70 @@ int runAmendRound6(const std::vector<std::string>& args, const std::optional<std
     return rc;
 }
 
+// ------------------------------------------------------------------------------------------------- MG-867 facade
+// (R6-291): the round6_bootstrap functions the Round 6 migration audit (mg_repo_check round6-migration) calls.
+
+R6Scope round6Scope(const Value& idMap, const Value& proposal) {
+    R6Scope s;
+    auto [applied, errs] = appliedAmendments(idMap, AMENDMENTS());
+    auto [resolved, rerrs] = resolveAmendments(&proposal, applied, false);
+    s.errors = errs;
+    s.errors.insert(s.errors.end(), rerrs.begin(), rerrs.end());
+    for (const auto& a : applied) s.appliedNames.push_back(a.name);
+    for (const auto& a : resolved) s.resolved.push_back(R6Amendment{a.name, a.date, a.provenance, a.map});
+    return s;
+}
+
+namespace {
+std::vector<Decl> declsNamed(const std::vector<std::string>& names) {
+    std::vector<Decl> out;
+    for (const auto& a : AMENDMENTS())
+        if (std::find(names.begin(), names.end(), a.name) != names.end()) out.push_back(a);
+    return out;
+}
+Ctx facadeCtx(const fs::path& root) {
+    Ctx c;
+    c.paths.root = root;
+    c.paths.ledger = root / ".autonomy" / "ledger.json";
+    c.paths.spec = root / "docs" / "lab" / "engineering" / "autocreator.md";
+    c.paths.idMap = root / "docs" / "lab" / "engineering" / "rounds" / "round6" / "id-map.json";
+    c.rootUtf8 = pathToUtf8(root);
+    return c;
+}
+}  // namespace
+
+R6Render round6RenderAmended(const fs::path& root, const Value& proposal, const Value& idMap) {
+    R6Render r;
+    const Ctx c = facadeCtx(root);
+    AmendCtx ac{c, std::nullopt};
+    const R6Scope s = round6Scope(idMap, proposal);
+    const std::vector<Decl> applied = declsNamed(s.appliedNames);
+    PreparedAmended pa = prepareAmended(ac, proposal, idMap, applied, false);
+    r.errors = s.errors;
+    r.errors.insert(r.errors.end(), pa.errs.begin(), pa.errs.end());
+    r.deferred = pa.deferred;
+    r.entries = pa.es.size();
+    if (r.errors.empty()) {
+        std::vector<Decl> resolved;
+        for (const auto& a : s.resolved) {
+            Decl d;
+            d.name = a.name;
+            d.date = a.date;
+            d.provenance = a.provenance;
+            d.hasMap = true;
+            d.map = a.pairs;
+            resolved.push_back(d);
+        }
+        r.section = renderSection(pa.es, ac.intros(resolved, &proposal, false));
+    }
+    return r;
+}
+
+Value round6AmendedIdMap(const fs::path& root, const Value& idMap, const Value& proposal,
+                         const std::vector<std::string>& appliedNames) {
+    const Ctx c = facadeCtx(root);
+    AmendCtx ac{c, std::nullopt};
+    return amendedIdMap(ac, idMap, proposal, declsNamed(appliedNames));
+}
+
 }  // namespace mgledger
