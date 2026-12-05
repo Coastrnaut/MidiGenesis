@@ -1,0 +1,179 @@
+// MG-667 (R6-005): the one registry-wide metric report engine and the seed-variance aggregation. Qt-free, no I/O.
+// Contract: docs/lab/engineering/rounds/round6/contracts/analyze-seeds.md.
+#include "midigenesis/analysis/registry_report.h"
+
+#include <algorithm>
+#include <cmath>
+
+#include "midigenesis/analysis/paired_stats.h"
+#include "midigenesis/core/random.h"
+
+namespace mg::analysis {
+
+namespace {
+
+Json numberOrNull(const std::optional<double>& v) {
+    return v && std::isfinite(*v) ? Json(*v) : Json();
+}
+
+}  // namespace
+
+RegistryReport registryReport(const Composition& c) {
+    RegistryReport r;
+    r.registrySize = metricCount();
+    r.values = computeAllMetrics(c);  // the only host-facing caller (core.r6_registry_report scans the hosts)
+    r.entries.reserve(r.values.size());
+    for (const auto& v : r.values) {
+        const MetricSpec* s = findMetricSpec(v.id);
+        r.entries.push_back({v.id, s ? s->family : std::string(), s ? kindName(s->kind) : std::string()});
+    }
+    return r;
+}
+
+Json registryReportToJson(const RegistryReport& r) {
+    Json j = Json::object();
+    j["schema"] = kRegistryReportSchema;
+    j["interpretation"] = kMetricInterpretation;
+    j["count"] = Json(static_cast<std::uint64_t>(r.count()));
+    j["registry_size"] = Json(static_cast<std::uint64_t>(r.registrySize));
+    Json ms = Json::array();
+    for (std::size_t i = 0; i < r.values.size(); ++i) {
+        const auto& v = r.values[i];
+        const bool known = !v.unknown && std::isfinite(v.value);
+        Json e = Json::object();
+        e["id"] = v.id;
+        e["family"] = i < r.entries.size() ? r.entries[i].family : std::string();
+        e["kind"] = i < r.entries.size() ? r.entries[i].kind : std::string();
+        e["value"] = known ? Json(v.value) : Json();
+        e["raw"] = known && std::isfinite(v.raw) ? Json(v.raw) : Json();
+        e["units"] = v.units;
+        e["confidence"] = std::isfinite(v.confidence) ? Json(v.confidence) : Json();
+        e["unknown"] = !known;
+        e["explanation"] = v.explanation;
+        ms.push(std::move(e));
+    }
+    j["metrics"] = ms;
+    return j;
+}
+
+SeedMetricStats summarizeSeedValues(const std::vector<std::optional<double>>& values, const BootstrapSettings& settings) {
+    SeedMetricStats s;
+    std::vector<double> known;
+    for (const auto& v : values) {
+        if (v && std::isfinite(*v))
+            known.push_back(*v);
+        else
+            ++s.unknown;
+    }
+    s.known = known.size();
+    if (known.empty()) return s;
+    double sum = 0.0;
+    for (double x : known) sum += x;
+    const double mean = sum / static_cast<double>(known.size());
+    s.mean = mean;
+    if (known.size() < 2) return s;
+    double ss = 0.0;
+    for (double x : known) ss += (x - mean) * (x - mean);
+    s.sd = std::sqrt(ss / static_cast<double>(known.size() - 1));
+    // Percentile bootstrap of the mean: a fresh stream per metric so each interval is reproducible on its own.
+    RandomStream rng(settings.seed);
+    const int last = static_cast<int>(known.size()) - 1;
+    std::vector<double> means;
+    means.reserve(static_cast<std::size_t>(std::max(settings.resamples, 0)));
+    for (int k = 0; k < settings.resamples; ++k) {
+        double t = 0.0;
+        for (std::size_t i = 0; i < known.size(); ++i) t += known[static_cast<std::size_t>(rng.range(0, last))];
+        means.push_back(t / static_cast<double>(known.size()));
+    }
+    if (means.empty()) {
+        s.ciLow = s.ciHigh = mean;
+        return s;
+    }
+    const double tail = (1.0 - settings.level) / 2.0;
+    s.ciLow = stats::quantile7(means, tail);
+    s.ciHigh = stats::quantile7(means, 1.0 - tail);
+    return s;
+}
+
+Result<SeedVariance> seedVariance(const SeedRealise& realise, int n, const BootstrapSettings& settings) {
+    if (n < 1 || n > kMaxSeedVarianceN)
+        return Result<SeedVariance>::fail("analysis.seeds.n", "the number of seeds must be from 1 to " + std::to_string(kMaxSeedVarianceN) +
+                                                                  " (got " + std::to_string(n) + ")");
+    if (!realise) return Result<SeedVariance>::fail("analysis.seeds.realise", "no realisation function was given");
+    SeedVariance out;
+    out.bootstrap = settings;
+    out.registrySize = metricCount();
+    std::vector<RegistryReport> reports;
+    reports.reserve(static_cast<std::size_t>(n));
+    for (int i = 1; i <= n; ++i) {
+        const auto seed = static_cast<std::uint64_t>(i);
+        auto r = realise(seed);
+        if (!r.ok()) return Result<SeedVariance>(r.error());
+        out.seeds.push_back(seed);
+        out.scoreHashes.push_back(r->scoreHash);
+        reports.push_back(registryReport(r->score));
+    }
+    const auto& reg = metricRegistry();
+    out.metrics.reserve(reg.size());
+    for (std::size_t m = 0; m < reg.size(); ++m) {
+        std::vector<std::optional<double>> vals;
+        vals.reserve(reports.size());
+        for (const auto& rep : reports) {
+            if (m < rep.values.size() && rep.values[m].id == reg[m].id && !rep.values[m].unknown)
+                vals.emplace_back(rep.values[m].value);
+            else
+                vals.emplace_back(std::nullopt);
+        }
+        SeedMetricStats s = summarizeSeedValues(vals, settings);
+        s.id = reg[m].id;
+        s.family = reg[m].family;
+        s.kind = kindName(reg[m].kind);
+        out.metrics.push_back(std::move(s));
+    }
+    return out;
+}
+
+Json seedVarianceToJson(const SeedVariance& v) {
+    Json j = Json::object();
+    j["schema"] = kAnalyzeSeedsSchema;
+    j["interpretation"] = kMetricInterpretation;
+    Json seeds = Json::array();
+    Json reals = Json::array();
+    for (std::size_t i = 0; i < v.seeds.size(); ++i) {
+        seeds.push(Json(v.seeds[i]));
+        Json r = Json::object();
+        r["seed"] = Json(v.seeds[i]);
+        r["score_hash"] = i < v.scoreHashes.size() ? v.scoreHashes[i] : std::string();
+        reals.push(std::move(r));
+    }
+    j["seeds"] = seeds;
+    j["realisations"] = reals;
+    Json b = Json::object();
+    b["seed"] = Json(v.bootstrap.seed);
+    b["resamples"] = Json(v.bootstrap.resamples);
+    b["level"] = Json(v.bootstrap.level);
+    b["quantile"] = "type7";
+    b["statistic"] = "mean";
+    j["bootstrap"] = b;
+    j["registry_size"] = Json(static_cast<std::uint64_t>(v.registrySize));
+    j["metric_count"] = Json(static_cast<std::uint64_t>(v.metrics.size()));
+    Json ms = Json::array();
+    for (const auto& m : v.metrics) {
+        Json e = Json::object();
+        e["id"] = m.id;
+        e["family"] = m.family;
+        e["kind"] = m.kind;
+        e["known"] = Json(static_cast<std::uint64_t>(m.known));
+        e["unknown"] = Json(static_cast<std::uint64_t>(m.unknown));
+        e["unknown_all"] = m.known == 0;
+        e["mean"] = numberOrNull(m.mean);
+        e["sd"] = numberOrNull(m.sd);
+        e["ci_low"] = numberOrNull(m.ciLow);
+        e["ci_high"] = numberOrNull(m.ciHigh);
+        ms.push(std::move(e));
+    }
+    j["metrics"] = ms;
+    return j;
+}
+
+}  // namespace mg::analysis

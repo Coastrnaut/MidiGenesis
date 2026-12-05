@@ -14,6 +14,7 @@
 #include "midigenesis/ai/ai.h"
 #include "midigenesis/analysis/analysis.h"
 #include "midigenesis/analysis/metric_registry.h"
+#include "midigenesis/analysis/registry_report.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/core/validate.h"
@@ -279,7 +280,7 @@ int cmdAnalyze(const Args& a) {
         return e;
     };
     if (all) {
-        const auto values = analysis::computeAllMetrics(c.value());
+        const auto values = analysis::registryReport(c.value()).values;  // MG-667: the one registry-wide engine
         for (const auto& r : values) m[r.id] = entry(r.value, r.unknown, r.confidence, r.explanation);
         out["metricCount"] = static_cast<std::int64_t>(values.size());
     } else {
