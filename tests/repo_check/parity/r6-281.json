@@ -1,0 +1,1487 @@
+{
+  "batch": "R6-281",
+  "mg": "MG-856",
+  "note": "exit codes, defect counts and the first 16 hex digits of the sha256 of the sorted defect lines; full table in .autonomy/evidence/MG-856/parity.md. check-package/* cases run inside governance.qt_attribution (the qt-attribution self-test calls them); governance.r6_install_without_python is a cmake -P driver.",
+  "checks": [
+    {
+      "check": "qt-attribution",
+      "tests": [
+        "governance.qt_attribution"
+      ],
+      "replaces": [
+        "scripts/qt_attribution.py",
+        "tests/scripts/test_qt_attribution.py",
+        "scripts/check_package.py"
+      ],
+      "cases": [
+        {
+          "case": "current-tree",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "current-tree-generate",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "check_passes_with_docs",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "deterministic",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "generates_complete_page",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "missing_page_fails_check",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "8591b3db4afd1d92"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "8591b3db4afd1d92"
+          }
+        },
+        {
+          "case": "page_without_license_text_refuses_generation",
+          "old": {
+            "exit": 2,
+            "defects": 1,
+            "defects_digest": "db65089608d13e37"
+          },
+          "new": {
+            "exit": 2,
+            "defects": 1,
+            "defects_digest": "db65089608d13e37"
+          }
+        },
+        {
+          "case": "removed_component_section_fails_check",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "a06ad6fa06abe3ee"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "a06ad6fa06abe3ee"
+          }
+        },
+        {
+          "case": "stale_page_fails_docs_check",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "95c0f9aca62c4b8f"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "95c0f9aca62c4b8f"
+          }
+        },
+        {
+          "case": "uncovered_plugin_fails_check",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "ae74ed982baada3a"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "ae74ed982baada3a"
+          }
+        },
+        {
+          "case": "uncovered_qt_dll_fails_check",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "86bf44acf6254744"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "86bf44acf6254744"
+          }
+        },
+        {
+          "case": "unknown_qt_file_refuses_generation",
+          "old": {
+            "exit": 2,
+            "defects": 1,
+            "defects_digest": "ccec66ea0cc0c51b"
+          },
+          "new": {
+            "exit": 2,
+            "defects": 1,
+            "defects_digest": "ccec66ea0cc0c51b"
+          }
+        },
+        {
+          "case": "check-package/current-tree",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "check-package/package_complete_passes",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "check-package/package_developer_qt_path",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "abc84695ba25be69"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "abc84695ba25be69"
+          }
+        },
+        {
+          "case": "check-package/package_excluded_component",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "fed27df65b1937fb"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "fed27df65b1937fb"
+          }
+        },
+        {
+          "case": "check-package/package_forbidden_suffix",
+          "old": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "9c2a6996864084b6"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "9c2a6996864084b6"
+          }
+        },
+        {
+          "case": "check-package/package_missing_attribution_page",
+          "old": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "81c068289faef4f5"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "81c068289faef4f5"
+          }
+        },
+        {
+          "case": "check-package/package_missing_GNU-FDL-1.3.txt",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "d88608528d56449d"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "d88608528d56449d"
+          }
+        },
+        {
+          "case": "check-package/package_missing_midigenesis_mcp.exe",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "044469921377a2dd"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "044469921377a2dd"
+          }
+        },
+        {
+          "case": "check-package/package_missing_midigenesis_visualhost.exe",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "fe79816478a9a866"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "fe79816478a9a866"
+          }
+        },
+        {
+          "case": "check-package/package_missing_midigenesis_ws.exe",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "84c3e0ab461c8130"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "84c3e0ab461c8130"
+          }
+        },
+        {
+          "case": "check-package/package_missing_midigenesis_ws_mcp.exe",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "743abef39ce00d12"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "743abef39ce00d12"
+          }
+        },
+        {
+          "case": "check-package/package_missing_platform_plugin",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "cccbcb16888edb04"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "cccbcb16888edb04"
+          }
+        },
+        {
+          "case": "check-package/package_missing_vcruntime140.dll",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "6bf42f95d11d7c2c"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "6bf42f95d11d7c2c"
+          }
+        },
+        {
+          "case": "check-package/package_uncovered_plugin",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "ae74ed982baada3a"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "ae74ed982baada3a"
+          }
+        }
+      ]
+    },
+    {
+      "check": "sbom",
+      "tests": [
+        "governance.sbom"
+      ],
+      "replaces": [
+        "scripts/sbom.py",
+        "tests/scripts/test_sbom.py"
+      ],
+      "cases": [
+        {
+          "case": "current-tree",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "current-tree-package",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "foreign_license_text_in_source",
+          "old": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "3724abb6f77f0857"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "3724abb6f77f0857"
+          }
+        },
+        {
+          "case": "mapped_package_tree_passes",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "never_mapped_1",
+          "old": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "b19f41e0cb0069de"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "b19f41e0cb0069de"
+          }
+        },
+        {
+          "case": "never_mapped_2",
+          "old": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "a53ab92e10c3daa4"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "a53ab92e10c3daa4"
+          }
+        },
+        {
+          "case": "never_mapped_3",
+          "old": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "31478c1bd635f8d7"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "31478c1bd635f8d7"
+          }
+        },
+        {
+          "case": "never_mapped_4",
+          "old": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "cd4bccf58ad6d0cf"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "cd4bccf58ad6d0cf"
+          }
+        },
+        {
+          "case": "output_is_deterministic",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "repository_mode_lists_mit_source",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "spdx_required_fields",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "sqlite_driver_carries_sqlite_notice",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "unknown_dll_holds_distribution",
+          "old": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "247e14dafed85da0"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "247e14dafed85da0"
+          }
+        }
+      ]
+    },
+    {
+      "check": "distribution",
+      "tests": [
+        "governance.distribution"
+      ],
+      "replaces": [
+        "scripts/distribution_check.py",
+        "tests/scripts/test_distribution_check.py"
+      ],
+      "cases": [
+        {
+          "case": "current-tree",
+          "old": {
+            "exit": 0,
+            "defects": 2,
+            "defects_digest": "48243d952367a221"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 2,
+            "defects_digest": "48243d952367a221"
+          }
+        },
+        {
+          "case": "current-tree-package",
+          "old": {
+            "exit": 0,
+            "defects": 2,
+            "defects_digest": "48243d952367a221"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 2,
+            "defects_digest": "48243d952367a221"
+          }
+        },
+        {
+          "case": "live_committed_documents",
+          "old": {
+            "exit": 0,
+            "defects": 2,
+            "defects_digest": "48243d952367a221"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 2,
+            "defects_digest": "48243d952367a221"
+          }
+        },
+        {
+          "case": "live_report_file",
+          "old": {
+            "exit": 0,
+            "defects": 2,
+            "defects_digest": "48243d952367a221"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 2,
+            "defects_digest": "48243d952367a221"
+          }
+        },
+        {
+          "case": "notices_email_address_refused",
+          "old": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "8c69a4b5c2b45356"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "8c69a4b5c2b45356"
+          }
+        },
+        {
+          "case": "notices_lgpl_heading_missing",
+          "old": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "5ef76430c98bbe4f"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "5ef76430c98bbe4f"
+          }
+        },
+        {
+          "case": "notices_lgpl_statement_corresponding_source_mechanism_status",
+          "old": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "f85e448e7475f9a5"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "f85e448e7475f9a5"
+          }
+        },
+        {
+          "case": "notices_lgpl_statement_dynamic_linking",
+          "old": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "08af58ee0c98d289"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "08af58ee0c98d289"
+          }
+        },
+        {
+          "case": "notices_lgpl_statement_ffmpeg_source_location",
+          "old": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "c970bae68e199c92"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "c970bae68e199c92"
+          }
+        },
+        {
+          "case": "notices_lgpl_statement_ffmpeg_version",
+          "old": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "c89c0f19bb6f5f2d"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "c89c0f19bb6f5f2d"
+          }
+        },
+        {
+          "case": "notices_lgpl_statement_license_texts_location",
+          "old": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "6606ee154c6f1c87"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "6606ee154c6f1c87"
+          }
+        },
+        {
+          "case": "notices_lgpl_statement_qt_source_location",
+          "old": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "4e78c46788eb67a1"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "4e78c46788eb67a1"
+          }
+        },
+        {
+          "case": "notices_lgpl_statement_qt_version",
+          "old": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "589ef4c51af3bbf4"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "589ef4c51af3bbf4"
+          }
+        },
+        {
+          "case": "notices_lgpl_statement_relinking",
+          "old": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "59610c5a51add997"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "59610c5a51add997"
+          }
+        },
+        {
+          "case": "notices_lgpl_statement_replaceable_dlls",
+          "old": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "0a476dbb90e61e71"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "0a476dbb90e61e71"
+          }
+        },
+        {
+          "case": "notices_lgpl_statement_unmodified_libraries",
+          "old": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "7d850956d3275002"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "7d850956d3275002"
+          }
+        },
+        {
+          "case": "notices_offer_element_any_third_party",
+          "old": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "dec14f2651191919"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "dec14f2651191919"
+          }
+        },
+        {
+          "case": "notices_offer_element_complete_corresponding_source",
+          "old": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "482ab07b151a78ab"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "482ab07b151a78ab"
+          }
+        },
+        {
+          "case": "notices_offer_element_cost_limit",
+          "old": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "3d72056546625fec"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "3d72056546625fec"
+          }
+        },
+        {
+          "case": "notices_offer_element_exact_ffmpeg_version",
+          "old": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "8cafaa6f2e915888"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "8cafaa6f2e915888"
+          }
+        },
+        {
+          "case": "notices_offer_element_exact_qt_version",
+          "old": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "6732bcc803bbb3d1"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "6732bcc803bbb3d1"
+          }
+        },
+        {
+          "case": "notices_offer_element_measured_from_the_last_distribution",
+          "old": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "a29b8d6d9917e6a4"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "a29b8d6d9917e6a4"
+          }
+        },
+        {
+          "case": "notices_offer_element_offer_duration",
+          "old": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "47236c2c9d7c3787"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "47236c2c9d7c3787"
+          }
+        },
+        {
+          "case": "notices_offer_element_request_by_issue",
+          "old": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "034e57980accecfc"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "034e57980accecfc"
+          }
+        },
+        {
+          "case": "notices_offer_element_request_channel",
+          "old": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "59a5cb5f5782c3b9"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "59a5cb5f5782c3b9"
+          }
+        },
+        {
+          "case": "notices_runtime_dependency_absent_from_notices",
+          "old": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "f4ce5832761a4517"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "f4ce5832761a4517"
+          }
+        },
+        {
+          "case": "notices_written_offer_claimed_while_decision_open",
+          "old": {
+            "exit": 1,
+            "defects": 4,
+            "defects_digest": "8d6ce5b15f847c89"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 4,
+            "defects_digest": "8d6ce5b15f847c89"
+          }
+        },
+        {
+          "case": "notices_written_offer_section_required",
+          "old": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "45e3d2f4f9c072c9"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "45e3d2f4f9c072c9"
+          }
+        },
+        {
+          "case": "package_bundled_asset_in_manifest",
+          "old": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "5420c82546a71f75"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "5420c82546a71f75"
+          }
+        },
+        {
+          "case": "package_bundled_bin_claude_api_txt",
+          "old": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "a63f57118f639152"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "a63f57118f639152"
+          }
+        },
+        {
+          "case": "package_bundled_bin_glew32_dll",
+          "old": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "5420c82546a71f75"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "5420c82546a71f75"
+          }
+        },
+        {
+          "case": "package_bundled_bin_libfluidsynth_3_dll",
+          "old": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "358ba65d0e9e4d82"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "358ba65d0e9e4d82"
+          }
+        },
+        {
+          "case": "package_bundled_bin_models_qwen_gguf",
+          "old": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "bc8431deb987fb78"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "bc8431deb987fb78"
+          }
+        },
+        {
+          "case": "package_bundled_bin_projectm_4_dll",
+          "old": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "a599d126b08d2c73"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "a599d126b08d2c73"
+          }
+        },
+        {
+          "case": "package_bundled_bin_sdl3_dll",
+          "old": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "3014f2c83a4d519a"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "3014f2c83a4d519a"
+          }
+        },
+        {
+          "case": "package_bundled_bin_sndfile_dll",
+          "old": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "c8de6020a1149f60"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "c8de6020a1149f60"
+          }
+        },
+        {
+          "case": "package_bundled_bin_soundfonts_fluidr3_gm_sf2",
+          "old": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "b4e40209e877b511"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "b4e40209e877b511"
+          }
+        },
+        {
+          "case": "package_bundled_deep_nested_libfluidsynth_3_dll",
+          "old": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "b8d9a301f8295520"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "b8d9a301f8295520"
+          }
+        },
+        {
+          "case": "package_bundled_share_presets_idle_milk",
+          "old": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "a61d4059a7ba591f"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "a61d4059a7ba591f"
+          }
+        },
+        {
+          "case": "package_complete_manifest_and_sbom_pass",
+          "old": {
+            "exit": 0,
+            "defects": 2,
+            "defects_digest": "48243d952367a221"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 2,
+            "defects_digest": "48243d952367a221"
+          }
+        },
+        {
+          "case": "package_complete_tree_passes",
+          "old": {
+            "exit": 0,
+            "defects": 2,
+            "defects_digest": "48243d952367a221"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 2,
+            "defects_digest": "48243d952367a221"
+          }
+        },
+        {
+          "case": "package_empty_license_text",
+          "old": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "9306cc0a7cd09edb"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "9306cc0a7cd09edb"
+          }
+        },
+        {
+          "case": "package_missing_license_text",
+          "old": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "8cf0528dd5a27e0b"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "8cf0528dd5a27e0b"
+          }
+        },
+        {
+          "case": "package_sbom_hash_mismatch",
+          "old": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "7fdef7b840e6891f"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "7fdef7b840e6891f"
+          }
+        },
+        {
+          "case": "package_sbom_missing_file",
+          "old": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "8b74267fb15921f8"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "8b74267fb15921f8"
+          }
+        },
+        {
+          "case": "package_sbom_noassertion",
+          "old": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "ee330070edecfad2"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "ee330070edecfad2"
+          }
+        },
+        {
+          "case": "package_sbom_requires_package",
+          "old": {
+            "exit": 2,
+            "defects": 1,
+            "defects_digest": "a15989628ffb245e"
+          },
+          "new": {
+            "exit": 2,
+            "defects": 1,
+            "defects_digest": "a15989628ffb245e"
+          }
+        },
+        {
+          "case": "package_shipped_family_absent_from_notices",
+          "old": {
+            "exit": 1,
+            "defects": 4,
+            "defects_digest": "e25bae09f5af9dc3"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 4,
+            "defects_digest": "e25bae09f5af9dc3"
+          }
+        },
+        {
+          "case": "package_stale_notices",
+          "old": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "80f7fe5b6c29e0fe"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "80f7fe5b6c29e0fe"
+          }
+        },
+        {
+          "case": "package_unreadable_manifest",
+          "old": {
+            "exit": 2,
+            "defects": 1,
+            "defects_digest": "83695bfef820d426"
+          },
+          "new": {
+            "exit": 2,
+            "defects": 1,
+            "defects_digest": "83695bfef820d426"
+          }
+        },
+        {
+          "case": "register_clean_install_verified_without_evidence",
+          "old": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "6d0e56650dd2163f"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "6d0e56650dd2163f"
+          }
+        },
+        {
+          "case": "register_clean_install_with_other_status",
+          "old": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "ea017c41cf0745ee"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "ea017c41cf0745ee"
+          }
+        },
+        {
+          "case": "register_decided_owner_decision_not_listed_in_review",
+          "old": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "d84c68d9a9941f69"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "d84c68d9a9941f69"
+          }
+        },
+        {
+          "case": "register_decided_owner_decision_without_date",
+          "old": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "c8bd1e6ee8742f17"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "c8bd1e6ee8742f17"
+          }
+        },
+        {
+          "case": "register_duplicate_id",
+          "old": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "58e1dd6763900eb2"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "58e1dd6763900eb2"
+          }
+        },
+        {
+          "case": "register_not_shipped_without_patterns",
+          "old": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "de4787a454740bcc"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "de4787a454740bcc"
+          }
+        },
+        {
+          "case": "register_notice_term_missing",
+          "old": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "45efb073058f5c85"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "45efb073058f5c85"
+          }
+        },
+        {
+          "case": "register_on_hold_without_owner_decision",
+          "old": {
+            "exit": 1,
+            "defects": 4,
+            "defects_digest": "7a5e566b56823f43"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 4,
+            "defects_digest": "7a5e566b56823f43"
+          }
+        },
+        {
+          "case": "register_on_hold_without_revisit",
+          "old": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "ccc346b8cf13ebc2"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "ccc346b8cf13ebc2"
+          }
+        },
+        {
+          "case": "register_open_decision_not_listed_in_review",
+          "old": {
+            "exit": 1,
+            "defects": 5,
+            "defects_digest": "6ca34515645857b0"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 5,
+            "defects_digest": "6ca34515645857b0"
+          }
+        },
+        {
+          "case": "register_open_decision_without_identifier",
+          "old": {
+            "exit": 1,
+            "defects": 5,
+            "defects_digest": "4804db8623501f28"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 5,
+            "defects_digest": "4804db8623501f28"
+          }
+        },
+        {
+          "case": "register_review_lists_decision_without_open_claim",
+          "old": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "0506a286a9539a85"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "0506a286a9539a85"
+          }
+        },
+        {
+          "case": "register_review_lists_open_decision_as_decided",
+          "old": {
+            "exit": 1,
+            "defects": 4,
+            "defects_digest": "f9d8bde55cef6503"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 4,
+            "defects_digest": "f9d8bde55cef6503"
+          }
+        },
+        {
+          "case": "register_runtime_dependency_without_notice_term",
+          "old": {
+            "exit": 1,
+            "defects": 6,
+            "defects_digest": "fc04f74d9fa1bf81"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 6,
+            "defects_digest": "fc04f74d9fa1bf81"
+          }
+        },
+        {
+          "case": "register_uncovered_external_service",
+          "old": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "c30d08fe4d8e711a"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "c30d08fe4d8e711a"
+          }
+        },
+        {
+          "case": "register_uncovered_optional_dependency",
+          "old": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "38cab76e9930825b"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "38cab76e9930825b"
+          }
+        },
+        {
+          "case": "register_uncovered_runtime_dependency",
+          "old": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "0fc447cb8abb317a"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "0fc447cb8abb317a"
+          }
+        },
+        {
+          "case": "register_unknown_status",
+          "old": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "c93548edb68f8767"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "c93548edb68f8767"
+          }
+        },
+        {
+          "case": "register_unresolved_status",
+          "old": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "0475c8df6c7431c6"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "0475c8df6c7431c6"
+          }
+        },
+        {
+          "case": "register_verified_without_any_evidence",
+          "old": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "60bf60e480e1e95a"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "60bf60e480e1e95a"
+          }
+        },
+        {
+          "case": "register_verified_without_existing_evidence",
+          "old": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "63bbce2be6aa7722"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "63bbce2be6aa7722"
+          }
+        },
+        {
+          "case": "register_wrong_schema",
+          "old": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "7a6a7cf8662495a5"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 3,
+            "defects_digest": "7a6a7cf8662495a5"
+          }
+        }
+      ]
+    }
+  ]
+}
