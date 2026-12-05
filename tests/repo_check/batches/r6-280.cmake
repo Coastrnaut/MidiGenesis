@@ -6,3 +6,16 @@
 mg_add_repo_check(NAME governance.r6_metric_validity_table CHECK metric-validity-table ARGS check
     PASS_REGULAR_EXPRESSION "metric validity table: OK")
 set_tests_properties(governance.r6_metric_validity_table PROPERTIES TIMEOUT 120)
+# MG-611: docs/lab/engineering/rounds/round4/role-toolsets.md equals the document generated from the core role tool
+# table (was scripts/role_toolsets_doc.py). The batch driver runs `mg_core_tests role_tool_use_check --json` through
+# execute_process and passes the saved table to the subcommand; the registration joins MG_REPO_CHECK_REGISTRATIONS so
+# governance.r6_repo_check_batch_parity sees it.
+add_test(NAME core.role_toolsets_doc
+    COMMAND ${CMAKE_COMMAND}
+        "-DMG_RC_EXE=$<TARGET_FILE:mg_repo_check>"
+        "-DMG_RC_ROOT=${PROJECT_SOURCE_DIR}"
+        "-DMG_RC_TOOL=$<TARGET_FILE:mg_core_tests>"
+        "-DMG_RC_WORK=${CMAKE_BINARY_DIR}/repo_check/core.role_toolsets_doc"
+        -P "${CMAKE_CURRENT_SOURCE_DIR}/repo_check/drivers/r6-280-role-toolsets.cmake")
+set_tests_properties(core.role_toolsets_doc PROPERTIES PASS_REGULAR_EXPRESSION "role toolsets doc: OK" TIMEOUT 300)
+set_property(GLOBAL APPEND PROPERTY MG_REPO_CHECK_REGISTRATIONS "core.role_toolsets_doc\trole-toolsets-doc")
