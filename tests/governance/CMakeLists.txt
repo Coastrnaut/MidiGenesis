@@ -109,12 +109,7 @@ if(Python3_FOUND)
     # and governance.source_register_negative: mg_repo_check source-register; tests/repo_check/batches/r6-278.cmake (MG-854).
     # MG-303 ux.task_analysis(_negative): mg_repo_check task-analysis, tests/repo_check/batches/r6-270.cmake (MG-846).
     # MG-867 (R6-291): the MG-290 research backlog check is retired; last verdicts in docs/lab/engineering/rounds/round6/retired-checks.md.
-    # MG-317: Round 3 workspace ADR (alternatives, single authority, ownership table, rules) and its negative fixture.
-    add_test(NAME governance.workspace_adr COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/workspace_adr_check.py")
-    set_tests_properties(governance.workspace_adr PROPERTIES PASS_REGULAR_EXPRESSION "workspace_adr_check: OK")
-    add_test(NAME governance.workspace_adr_negative COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/workspace_adr_check.py"
-             --adr "${MG_FIXTURE_DIR}/workspace/adr_negative.md")
-    set_tests_properties(governance.workspace_adr_negative PROPERTIES WILL_FAIL TRUE)
+    # MG-317 governance.workspace_adr(_negative): mg_repo_check workspace-adr, tests/repo_check/batches/r6-293.cmake (MG-869).
     # MG-319: independent SQLite oracle (Python sqlite3, test-time only) executes the schema, seed and negative fixtures.
     add_test(NAME governance.workspace_schema_oracle COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_workspace_schema.py")
     set_tests_properties(governance.workspace_schema_oracle PROPERTIES PASS_REGULAR_EXPRESSION "workspace_schema_oracle: OK")

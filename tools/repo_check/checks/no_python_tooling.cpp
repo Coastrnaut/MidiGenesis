@@ -1,0 +1,393 @@
+// no-python-tooling (CTest governance.r6_no_python_tooling / governance.r6_no_python_tooling_selftest; MG-869, R6-293).
+// Closes the Round 6 tooling consolidation (owner, docs/lab/process/scripts-consolidation-plan.md): the repository's
+// tooling is C++ and CMake. Every tracked Python or PowerShell file (.py .pyw .ps1 .psm1 .psd1, any letter case) must
+// sit in an allowed place listed below with its reason; a temporary entry names the feature that removes its files.
+//
+//   mg_repo_check no-python-tooling [--root DIR] [--files FILE] [--self-test]
+//
+// Rules: not-allowed (a Python or PowerShell file outside every entry), stale (a permanent single-file entry whose
+// file is gone), deleted-script-in-docs (a guarded doc names a script MG-869 deleted, as a whole word), readme
+// (scripts/README.md missing, or not naming a Python or PowerShell file left directly in scripts/ or a scripts/
+// subfolder that still holds one). Output: DEFECT lines, then ALLOWED / PENDING / RESOLVED lines, then
+// "no python tooling: OK (<t> files, <a> allowed, <p> pending)" (exit 0) or "no python tooling: FAIL (<d> defects)"
+// (exit 1); exit 2 when the file list or a guarded doc cannot be read. Read-only, offline, no process start.
+//
+// Divergences (spec Context): MG-869 was pulled forward by the owner on 2026-12-05 ahead of MG-866, and split by the
+// lead into MG-869 (this), MG-869b and MG-869c; their files carry temporary entries until those features land.
+#include <algorithm>
+#include <functional>
+#include <optional>
+#include <iostream>
+#include <map>
+#include <set>
+#include <string>
+#include <vector>
+
+#include "repo_check.h"
+
+namespace mg::repo_check {
+namespace {
+
+enum class Kind { Permanent, Temporary };
+
+struct Entry {
+    std::string path;       // a folder ends with '/'; "specs/rp-" is the prefix of the research feature folders
+    Kind kind = Kind::Permanent;
+    std::string successor;  // temporary entries: MG-866, MG-869b or MG-869c (port)
+    std::string reason;
+};
+
+bool startsWith(std::string_view s, std::string_view p) { return s.substr(0, p.size()) == p; }
+bool endsWith(std::string_view s, std::string_view p) { return s.size() >= p.size() && s.substr(s.size() - p.size()) == p; }
+
+bool isFolder(const Entry& e) { return endsWith(e.path, "/"); }
+bool isPrefix(const Entry& e) { return e.path == "specs/rp-"; }
+
+bool matches(const Entry& e, const std::string& rel) {
+    if (isPrefix(e)) {  // specs/rp-<feature>/... : the research feature folder must be a whole component
+        if (!startsWith(rel, e.path)) return false;
+        const auto slash = rel.find('/', e.path.size());
+        return slash != std::string::npos && slash > e.path.size();
+    }
+    if (isFolder(e)) return startsWith(rel, e.path);
+    return rel == e.path;
+}
+
+const char* const kPending866 =
+    "Round 6 Python test folder that MG-866 ports to mg_repo_check (owner 2026-12-05: MG-869 pulled forward ahead of "
+    "MG-866, which still waits on its product predecessors)";
+const char* const kPending869b =
+    "ledger-family script or harness: MG-869b removes it with the differential tests and Python harnesses that run it "
+    "(successor mg_ledger)";
+const char* const kPending869c =
+    "Python test harness: MG-869c ports it to C++/CMake (owner C++-first rule: port, not allowlist)";
+
+// Lead decisions (MG-869, reversible). Permanent entries are the allowed places of the plan entry; temporary entries
+// list what the follow-up features remove. A successor deletes its entries when it lands.
+const std::vector<Entry>& realAllowlist() {
+    static const std::vector<Entry> list = [] {
+        std::vector<Entry> l = {
+            {"docs/lab/", Kind::Permanent, "", "research and experiments (research-owned)"},
+            {".specify/", Kind::Permanent, "", "vendored Spec Kit"},
+            {".autonomy/evidence/", Kind::Permanent, "", "frozen evidence measurements"},
+            {"scripts/r6/", Kind::Permanent, "",
+             "Round 6 experiment and paper-evidence pipeline (owner's experiments exception)"},
+            {"tests/r6/runner/", Kind::Permanent, "", "tests of the Round 6 experiment runner in scripts/r6/"},
+            {"tests/r6/corpus/", Kind::Permanent, "", "tests of the Round 6 corpus loader in scripts/r6/corpus/"},
+            {"tests/r6/paper/", Kind::Permanent, "", "tests of the paper citation integrity check in scripts/r6/paper/"},
+            {"scripts/daw/ableton/", Kind::Permanent, "", "Ableton Live Remote Script (Live runs Python)"},
+            {"scripts/owner/hyperv-clean-vm.ps1", Kind::Permanent, "",
+             "owner-only Hyper-V clean-VM check (Hyper-V has no portable interface)"},
+            {"specs/rp-", Kind::Permanent, "",
+             "research-owned Spec Kit features (specs/rp-*/), never run by the build or CTest"},
+            {"tests/r6/claims_docs/", Kind::Temporary, "MG-866", kPending866},
+            {"tests/r6/hardening/", Kind::Temporary, "MG-866", kPending866},
+            {"tests/r6/holdout_sealed/", Kind::Temporary, "MG-866", kPending866},
+            {"tests/r6/fixture_manifest/", Kind::Temporary, "MG-866", kPending866},
+            {"tests/r6/style_bands/", Kind::Temporary, "MG-866", kPending866},
+            {"tests/r6/critique/stored/", Kind::Temporary, "MG-866", kPending866},
+            {"tests/cli/studio/core/studio_cli_check.py", Kind::Temporary, "MG-866", kPending866},
+        };
+        for (const char* f : {"scripts/ledger.py", "scripts/feature_evidence.py", "scripts/speckit_feature.py",
+                              "scripts/round6_bootstrap.py", "scripts/baseline_check.py", "scripts/premerge_check.py",
+                              "tests/ledger_cpp/fixed_now.py", "tests/ledger_cpp/writer_form.py",
+                              "tests/scripts/test_ledger.py", "tests/scripts/test_ledger_wording.py",
+                              "tests/scripts/test_ledger_extend.py", "tests/scripts/test_ledger_extend_round5.py",
+                              "tests/scripts/test_ledger_extend_round6.py", "tests/scripts/test_round2_audit.py",
+                              "tests/scripts/test_round6_amend_sequence.py"})
+            l.push_back({f, Kind::Temporary, "MG-869b", kPending869b});
+        for (const char* f : {"tests/scripts/adherence_cli_check.py", "tests/scripts/album_cli_check.py",
+                              "tests/scripts/analyze_all_check.py", "tests/scripts/cli_option_check.py",
+                              "tests/scripts/compose_cli_check.py", "tests/scripts/mcp_adversarial_fixture.py",
+                              "tests/scripts/mcp_end_to_end.py", "tests/scripts/mcp_interactive_check.py",
+                              "tests/scripts/mg_unittest_parallel.py", "tests/scripts/midi_info.py",
+                              "tests/scripts/pianoroll_drums_oracle.py", "tests/scripts/pianoroll_keyboard_oracle.py",
+                              "tests/scripts/r6_export_report_check.py", "tests/scripts/r6_version_json_check.py",
+                              "tests/scripts/round5_cli_journey.py", "tests/scripts/round5_journey_oracles.py",
+                              "tests/scripts/test_baseline_tool.py", "tests/scripts/test_reconcile_no_side_effects.py",
+                              "tests/scripts/test_workspace_envelope.py", "tests/scripts/test_workspace_fault_oracle.py",
+                              "tests/scripts/test_workspace_schema.py", "tests/scripts/test_workspace_sqlite_oracle.py",
+                              "tests/scripts/timeline_readonly_check.py", "tests/scripts/ws_cli_check.py",
+                              "tests/r6/process/planted.py", "tests/r6/process/test_test_lists_per_area.py"})
+            l.push_back({f, Kind::Temporary, "MG-869c (port)", kPending869c});
+        return l;
+    }();
+    return list;
+}
+
+// Scripts deleted from scripts/ by MG-869 (successor in parentheses): run-gates.ps1, preflight.ps1, check-repro.ps1
+// (cmake --workflow --preset gate, cmake -P cmake/gate.cmake), agent_slot.ps1 (cmake -P cmake/agent_slot.cmake),
+// workspace_adr_check.py (mg_repo_check workspace-adr), source_register.py (helpers/source_register.h),
+// register_layout_measure.py (none, no caller), repo_files.py (helpers/files.cpp; a private copy stays with its one
+// MG-866 importer).
+const std::vector<std::string>& deletedScripts() {
+    static const std::vector<std::string> d = {"run-gates.ps1",          "preflight.ps1",     "check-repro.ps1",
+                                               "agent_slot.ps1",         "workspace_adr_check.py", "source_register.py",
+                                               "register_layout_measure.py", "repo_files.py"};
+    return d;
+}
+
+bool isPyOrPs(const std::string& rel) {
+    const std::string l = asciiLower(rel);
+    for (const char* e : {".py", ".pyw", ".ps1", ".psm1", ".psd1"})
+        if (endsWith(l, e)) return true;
+    return false;
+}
+
+bool guardedDoc(const std::string& rel) {
+    if (rel == "CLAUDE.md" || rel == "CONTRIBUTING.md" || rel == "README.md") return true;
+    if (!endsWith(asciiLower(rel), ".md")) return false;
+    return startsWith(rel, "docs/guides/") || startsWith(rel, "docs/process/") || startsWith(rel, "docs/architecture/");
+}
+
+bool wordChar(char c) {
+    return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '_';
+}
+
+// The deleted script names a line mentions as whole words (not preceded by a word character, '-' or '.', not
+// followed by a word character).
+std::vector<std::string> deletedNamesIn(const std::string& line) {
+    std::vector<std::string> out;
+    for (const auto& name : deletedScripts()) {
+        std::size_t pos = 0;
+        while ((pos = line.find(name, pos)) != std::string::npos) {
+            const bool before = pos == 0 || !(wordChar(line[pos - 1]) || line[pos - 1] == '-' || line[pos - 1] == '.');
+            const std::size_t end = pos + name.size();
+            const bool after = end >= line.size() || !wordChar(line[end]);
+            if (before && after) {
+                out.push_back(name);
+                break;
+            }
+            pos = end;
+        }
+    }
+    return out;
+}
+
+using Reader = std::function<std::optional<std::string>(const std::string&)>;
+
+struct Result {
+    int exit = kExitOk;
+    std::vector<std::string> lines;
+};
+
+Result scan(const std::vector<std::string>& files, const Reader& read, const std::vector<Entry>& allow) {
+    Result r;
+    std::vector<std::string> defects, info;
+    std::map<std::size_t, std::size_t> count;  // entry index -> files
+    std::size_t total = 0, allowed = 0, pending = 0;
+    const std::set<std::string> fileSet(files.begin(), files.end());
+    for (const auto& f : files) {
+        if (!isPyOrPs(f)) continue;
+        ++total;
+        std::size_t hit = allow.size();
+        for (std::size_t i = 0; i < allow.size() && hit == allow.size(); ++i)
+            if (allow[i].kind == Kind::Permanent && matches(allow[i], f)) hit = i;
+        for (std::size_t i = 0; i < allow.size() && hit == allow.size(); ++i)
+            if (allow[i].kind == Kind::Temporary && matches(allow[i], f)) hit = i;
+        if (hit == allow.size()) {
+            defects.push_back("DEFECT " + f + ":1 [not-allowed] Python or PowerShell file outside the allowed places "
+                                               "(port it to mg_repo_check, mg_ledger or a cmake -P script)");
+            continue;
+        }
+        ++count[hit];
+        if (allow[hit].kind == Kind::Permanent) ++allowed;
+        else ++pending;
+    }
+    for (std::size_t i = 0; i < allow.size(); ++i) {
+        const Entry& e = allow[i];
+        const std::size_t n = count.count(i) ? count[i] : 0;
+        if (e.kind == Kind::Permanent) {
+            if (!isFolder(e) && !isPrefix(e) && !fileSet.count(e.path))
+                defects.push_back("DEFECT " + e.path + ":1 [stale] stale allowlist entry (" + e.reason + ")");
+            else if (n) info.push_back("ALLOWED " + e.path + " (" + std::to_string(n) + " files): " + e.reason);
+        } else if (n) {
+            info.push_back("PENDING " + e.successor + " " + e.path + " (" + std::to_string(n) + " files): " + e.reason);
+        } else {
+            info.push_back("RESOLVED " + e.path + " (" + e.successor + "): remove this temporary entry");
+        }
+    }
+    // Docs rule.
+    for (const auto& f : files) {
+        if (!guardedDoc(f)) continue;
+        const auto text = read(f);
+        if (!text) {
+            r.lines.push_back("ERROR cannot read guarded doc " + f);
+            r.exit = kExitError;
+            return r;
+        }
+        int n = 0;
+        for (const auto& line : splitLines(*text)) {
+            ++n;
+            for (const auto& name : deletedNamesIn(line))
+                defects.push_back("DEFECT " + f + ":" + std::to_string(n) + " [deleted-script-in-docs] names deleted script " +
+                                  name);
+        }
+    }
+    // README rule.
+    if (!fileSet.count("scripts/README.md")) {
+        defects.push_back("DEFECT scripts/README.md:1 [readme] scripts/README.md missing");
+    } else {
+        const auto text = read("scripts/README.md");
+        if (!text) {
+            r.lines.push_back("ERROR cannot read scripts/README.md");
+            r.exit = kExitError;
+            return r;
+        }
+        std::set<std::string> need;
+        for (const auto& f : files) {
+            if (!isPyOrPs(f) || !startsWith(f, "scripts/")) continue;
+            const auto slash = f.find('/', 8);
+            need.insert(slash == std::string::npos ? f : f.substr(0, slash + 1));
+        }
+        for (const auto& n : need)
+            if (text->find(n) == std::string::npos)
+                defects.push_back("DEFECT scripts/README.md:1 [readme] does not name " + n);
+    }
+    r.lines = defects;
+    r.lines.insert(r.lines.end(), info.begin(), info.end());
+    if (defects.empty()) {
+        r.lines.push_back("no python tooling: OK (" + std::to_string(total) + " files, " + std::to_string(allowed) +
+                          " allowed, " + std::to_string(pending) + " pending)");
+    } else {
+        r.lines.push_back("no python tooling: FAIL (" + std::to_string(defects.size()) + " defects)");
+        r.exit = kExitDefects;
+    }
+    return r;
+}
+
+int run(const Context& ctx) {
+    if (ctx.files && !readText(*ctx.files)) {
+        std::cout << "ERROR cannot read the file list " << utf8(*ctx.files) << "\n";
+        return kExitError;
+    }
+    const auto files = listFiles(ctx.root, ctx.files);
+    const Reader read = [&](const std::string& rel) { return readText(ctx.root / pathFromUtf8(rel)); };
+    const Result r = scan(files, read, realAllowlist());
+    for (const auto& l : r.lines) std::cout << l << "\n";
+    return r.exit;
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// self-test (planted trees; nothing planted is ever committed)
+
+const char* const kReadme =
+    "scripts/r6/ scripts/daw/ scripts/owner/ scripts/ledger.py scripts/feature_evidence.py scripts/speckit_feature.py "
+    "scripts/round6_bootstrap.py scripts/baseline_check.py scripts/premerge_check.py\n";
+
+Outcome runTree(const std::vector<std::pair<std::string, std::string>>& planted, bool withReadme = true) {
+    TempTree t("no_python_tooling");
+    if (withReadme) t.write("scripts/README.md", kReadme);
+    t.write("scripts/owner/hyperv-clean-vm.ps1", "# owner\n");
+    for (const auto& [rel, text] : planted) t.write(rel, text);
+    Context k;
+    k.root = t.root();
+    return runCaptured(&run, k);
+}
+
+void selfTest(Cases& c, const Context&) {
+    // User story 1: not allowed.
+    const std::pair<const char*, const char*> bad[] = {
+        {"scripts/new_check.py", "planted-scripts-py"},  {"tests/foo/bar.ps1", "planted-tests-ps1"},
+        {"tools/x/Run.PS1", "planted-upper-case"},       {"tests/x/helper.psm1", "planted-psm1"},
+        {"scripts/ledger2.py", "planted-next-to-file-entry"}, {"docs/labx/a.py", "planted-look-alike-folder"},
+        {"scripts/r6x.py", "planted-look-alike-r6"},     {"specs/rp-x.py", "planted-rp-prefix-not-folder"},
+    };
+    for (const auto& [rel, name] : bad) {
+        const auto o = runTree({{rel, "x = 1\n"}});
+        c.expect(name, o.exit == kExitDefects && o.contains(std::string("DEFECT ") + rel + ":1 [not-allowed]") &&
+                           o.contains("no python tooling: FAIL"),
+                 std::string("a planted ") + rel + " must fail the guard");
+    }
+    // User story 2: allowed places pass.
+    {
+        const auto o = runTree({{"docs/lab/x/tool.py", ""},
+                                {"scripts/r6/x.py", ""},
+                                {".specify/scripts/python/x.py", ""},
+                                {"scripts/daw/ableton/x/__init__.py", ""},
+                                {"tests/r6/runner/x.py", ""},
+                                {"tests/r6/corpus/x.py", ""},
+                                {"tests/r6/paper/x/y.py", ""},
+                                {".autonomy/evidence/MG-1/x.py", ""},
+                                {"specs/rp-001-x/contracts/y.py", ""},
+                                {"tests/r6/hardening/x.py", ""},
+                                {"scripts/ledger.py", ""},
+                                {"tests/scripts/ws_cli_check.py", ""},
+                                {"tools/x/a.pyc", ""},
+                                {"tests/x/notes.md", "python x.py\n"}});
+        c.expect("allowed-places-pass", o.exit == kExitOk &&
+                                            o.contains("no python tooling: OK (13 files, 10 allowed, 3 pending)"),
+                 "permanent places pass; temporary entries pass as pending; .pyc and .md are ignored");
+        c.expect("allowed-line", o.contains("ALLOWED docs/lab/ (1 files): research and experiments"), "ALLOWED line with reason");
+        c.expect("pending-866", o.contains("PENDING MG-866 tests/r6/hardening/ (1 files)"), "PENDING MG-866 line");
+        c.expect("pending-869b", o.contains("PENDING MG-869b scripts/ledger.py (1 files)"), "PENDING MG-869b line");
+        c.expect("pending-869c", o.contains("PENDING MG-869c (port) tests/scripts/ws_cli_check.py (1 files)"),
+                 "PENDING MG-869c (port) line");
+        c.expect("resolved", o.contains("RESOLVED tests/r6/claims_docs/ (MG-866)"), "an empty temporary entry is RESOLVED");
+    }
+    // Stale permanent file entry.
+    {
+        TempTree t("no_python_tooling");
+        t.write("scripts/README.md", kReadme);
+        Context k;
+        k.root = t.root();
+        const auto o = runCaptured(&run, k);
+        c.expect("stale-hyperv", o.exit == kExitDefects && o.contains("DEFECT scripts/owner/hyperv-clean-vm.ps1:1 [stale]"),
+                 "a missing permanent file entry is stale");
+    }
+    // User story 3: docs and README.
+    {
+        const auto o = runTree({{"docs/guides/x.md", "intro\nrun `scripts/run-gates.ps1 -Feature MG-1`\n"},
+                                {"CLAUDE.md", "prepare with agent_slot.ps1 -Slot 2\n"}});
+        c.expect("docs-hit-guide", o.exit == kExitDefects &&
+                                       o.contains("DEFECT docs/guides/x.md:2 [deleted-script-in-docs] names deleted script run-gates.ps1"),
+                 "a guide naming a deleted script fails");
+        c.expect("docs-hit-claude", o.contains("DEFECT CLAUDE.md:1 [deleted-script-in-docs] names deleted script agent_slot.ps1"),
+                 "CLAUDE.md naming a deleted script fails");
+    }
+    {
+        const auto o = runTree({{"docs/guides/x.md", "cmake -P cmake/agent_slot.cmake; mg_repo_check workspace-adr; my-repo_files.pyx\n"},
+                                {"docs/lab/x.md", "scripts/run-gates.ps1\n"},
+                                {"docs/process/y.md", "my_run-gates.ps1 and myrepo_files.py\n"}});
+        c.expect("docs-non-hits", o.exit == kExitOk, "successor names, docs/lab pages and longer words are not hits");
+    }
+    {
+        const auto o = runTree({}, false);
+        c.expect("readme-missing", o.exit == kExitDefects && o.contains("DEFECT scripts/README.md:1 [readme] scripts/README.md missing"),
+                 "a missing scripts/README.md fails");
+    }
+    {
+        const auto o = runTree({{"scripts/README.md", "scripts/owner/ only\n"}, {"scripts/ledger.py", ""}}, false);
+        c.expect("readme-omits", o.exit == kExitDefects && o.contains("DEFECT scripts/README.md:1 [readme] does not name scripts/ledger.py"),
+                 "a README that omits a remaining file fails");
+    }
+    // Input error: unreadable file list.
+    {
+        TempTree t("no_python_tooling");
+        Context k;
+        k.root = t.root();
+        k.files = t.root() / "missing-list.txt";
+        const auto o = runCaptured(&run, k);
+        c.expect("unreadable-list", o.exit == kExitError && o.contains("ERROR cannot read the file list"),
+                 "an unreadable file list exits 2");
+    }
+    // The real allowlist is well formed: unique paths, reasons, temporary entries with a known successor.
+    {
+        std::set<std::string> seen;
+        bool ok = true;
+        for (const auto& e : realAllowlist()) {
+            ok = ok && seen.insert(e.path).second && !e.reason.empty();
+            if (e.kind == Kind::Temporary)
+                ok = ok && (e.successor == "MG-866" || e.successor == "MG-869b" || e.successor == "MG-869c (port)");
+        }
+        c.expect("allowlist-well-formed", ok, "unique paths, reasons, known successors");
+    }
+}
+
+}  // namespace
+
+MG_REPO_CHECK(no_python_tooling, "no-python-tooling",
+              "no Python or PowerShell tooling outside the allowed places; docs name no deleted script (MG-869)", run,
+              selfTest);
+
+}  // namespace mg::repo_check
