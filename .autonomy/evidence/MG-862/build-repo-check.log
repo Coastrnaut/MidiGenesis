@@ -1,0 +1,9 @@
+MSBuild version 18.11.1-1.26513.3+940033be3 for .NET Framework
+
+  mg_core.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-4\build\windows-msvc\src\Release\mg_core.lib
+  sha256.cpp
+  daw_reports.cpp
+  smf.cpp
+  role_toolsets_doc.cpp
+  metric_validity_table.cpp
+  mg_repo_check.vcxproj -> C:\GIT\MidiGenesis\.claude\worktrees\slot-4\build\windows-msvc\Release\mg_repo_check.exe
