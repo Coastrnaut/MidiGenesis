@@ -1,7 +1,7 @@
 # Per-area test list: repository checks of mg_repo_check (MG-836, R6-260). Included by tests/CMakeLists.txt with
 # include(), so CMAKE_CURRENT_SOURCE_DIR is tests/. Each porting batch adds its own list in repo_check/batches/
 # (picked up below in sorted order) and its parity record in repo_check/parity/; no shared file is edited.
-# A new repository check is a mg_repo_check subcommand, never a new scripts/*.py (scripts/r6/** excepted).
+# A new repository check is a mg_repo_check subcommand, never a new scripts/*.py (scripts/experiments/** excepted).
 
 # Helper self-tests plus the planted cases of every registered subcommand.
 mg_add_repo_check(NAME governance.r6_repo_check_helpers CHECK self-test

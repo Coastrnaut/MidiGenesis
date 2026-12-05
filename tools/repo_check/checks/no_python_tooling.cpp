@@ -77,11 +77,11 @@ const std::vector<Entry>& realAllowlist() {
             {"docs/lab/", Kind::Permanent, "", "research and experiments (research-owned)"},
             {".specify/", Kind::Permanent, "", "vendored Spec Kit"},
             {".autonomy/evidence/", Kind::Permanent, "", "frozen evidence measurements"},
-            {"scripts/r6/", Kind::Permanent, "",
+            {"scripts/experiments/", Kind::Permanent, "",
              "Round 6 experiment and paper-evidence pipeline (owner's experiments exception)"},
-            {"tests/r6/runner/", Kind::Permanent, "", "tests of the Round 6 experiment runner in scripts/r6/"},
-            {"tests/r6/corpus/", Kind::Permanent, "", "tests of the Round 6 corpus loader in scripts/r6/corpus/"},
-            {"tests/r6/paper/", Kind::Permanent, "", "tests of the paper citation integrity check in scripts/r6/paper/"},
+            {"tests/r6/runner/", Kind::Permanent, "", "tests of the Round 6 experiment runner in scripts/experiments/"},
+            {"tests/r6/corpus/", Kind::Permanent, "", "tests of the Round 6 corpus loader in scripts/experiments/"},
+            {"tests/r6/paper/", Kind::Permanent, "", "tests of the paper citation integrity check in scripts/experiments/"},
             {"specs/rp-", Kind::Permanent, "",
              "research-owned Spec Kit features (specs/rp-*/), never run by the build or CTest"},
             {"tests/r6/claims_docs/", Kind::Temporary, "MG-866", kPending866},
@@ -276,7 +276,7 @@ int run(const Context& ctx) {
 // self-test (planted trees; nothing planted is ever committed)
 
 const char* const kReadme =
-    "scripts/r6/ scripts/ledger.py scripts/feature_evidence.py scripts/speckit_feature.py "
+    "scripts/experiments/ scripts/ledger.py scripts/feature_evidence.py scripts/speckit_feature.py "
     "scripts/round6_bootstrap.py scripts/baseline_check.py scripts/premerge_check.py\n";
 
 Outcome runTree(const std::vector<std::pair<std::string, std::string>>& planted, bool withReadme = true) {
@@ -297,6 +297,7 @@ void selfTest(Cases& c, const Context&) {
         {"scripts/ledger2.py", "planted-next-to-file-entry"}, {"docs/labx/a.py", "planted-look-alike-folder"},
         {"scripts/r6x.py", "planted-look-alike-r6"},     {"specs/rp-x.py", "planted-rp-prefix-not-folder"},
         {"scripts/daw/ableton/x/__init__.py", "planted-former-daw-folder"}, {"scripts/owner/x.ps1", "planted-former-owner-folder"},
+        {"scripts/r6/x.py", "planted-former-r6-folder"},
     };
     for (const auto& [rel, name] : bad) {
         const auto o = runTree({{rel, "x = 1\n"}});
@@ -307,7 +308,7 @@ void selfTest(Cases& c, const Context&) {
     // User story 2: allowed places pass.
     {
         const auto o = runTree({{"docs/lab/x/tool.py", ""},
-                                {"scripts/r6/x.py", ""},
+                                {"scripts/experiments/x.py", ""},
                                 {".specify/scripts/python/x.py", ""},
                                 {"docs/lab/engineering/owner-tools/daw/ableton/x/__init__.py", ""},
                                 {"tests/r6/runner/x.py", ""},
@@ -362,7 +363,7 @@ void selfTest(Cases& c, const Context&) {
                  "a missing scripts/README.md fails");
     }
     {
-        const auto o = runTree({{"scripts/README.md", "scripts/r6/ only\n"}, {"scripts/ledger.py", ""}}, false);
+        const auto o = runTree({{"scripts/README.md", "scripts/experiments/ only\n"}, {"scripts/ledger.py", ""}}, false);
         c.expect("readme-omits", o.exit == kExitDefects && o.contains("DEFECT scripts/README.md:1 [readme] does not name scripts/ledger.py"),
                  "a README that omits a remaining file fails");
     }
