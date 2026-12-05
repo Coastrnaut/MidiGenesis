@@ -2,8 +2,8 @@
  "schema": "midigenesis.paper.ledger.v1",
  "scope": "computational-only; no participant research",
  "baseline": "6e97dd06f563ef370748d0d44026196355d76552",
- "current": null,
- "next_action": "RP-180 done. Await engineering commit ids for RP-179/RP-180 chores (Table A1 and paper-code-mismatches rows).",
+ "current": "RP-181",
+ "next_action": "RP-181: Spec Kit flow, classify lines, update instructions, table, checks",
  "features": [
   {
    "id": "RP-001",
@@ -3468,6 +3468,17 @@
    ],
    "blockers": [],
    "spec": "specs/rp-180-review-wave-fact-audit"
+  },
+  {
+   "id": "RP-181",
+   "title": "Stale script instructions in research-owned docs/lab: classify the 1086 lines naming 204 deleted scripts as historical (kept) or run-instructions (updated to the C++/CMake successor)",
+   "kind": "cleanup",
+   "priority": "P2",
+   "acceptance": "specs/rp-181-stale-script-refs: docs/lab/process/stale-script-refs-rp181.md classifying every listed line (historical/updated/noted) with per-file counts; every run-instruction for a deleted script names its successor; no change to the manuscript, lit/, measured results or fixtures; governance/docs ctest passes or is stated as not run; 0 unticked checklist items",
+   "status": "in_progress",
+   "evidence": [],
+   "blockers": [],
+   "spec": "specs/rp-181-stale-script-refs"
   }
  ],
  "baseline_note": "Pinned 2026-12-03 at origin/main 6e97dd06 (previous value aa2f8a9c did not match docs/research.md, which names 00e82f9b; changes since 00e82f9b are listed in baseline.md).",
@@ -4215,6 +4226,11 @@
    "date": "2026-12-05",
    "feature": "RP-180",
    "event": "done: citation health (0 retracted), fact audit (30 wrong fixed), five new referees (49 objections answered), 7 links, regrade A 0 B 15 C 5 D 0, manuscript 7.1"
+  },
+  {
+   "date": "2026-12-05",
+   "feature": "RP-181",
+   "event": "started: engineering list of stale script references in research-owned docs/lab (owner: do it here)"
   }
  ]
 }
