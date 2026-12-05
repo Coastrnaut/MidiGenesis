@@ -1096,9 +1096,9 @@ Appendices C-I keep the detailed text of the first revision, moved out of the ma
 ## Appendix A. Changes after the pinned build
 
 Every experiment ran on the pinned build `6e97dd06`, which Section 3 describes. The rows below record behaviour and
-documentation that changed on the main branch afterwards (the first ten rows 2026-12-03, the next eight 2026-12-04 and the last three 2026-12-05, UTC), from the
+documentation that changed on the main branch afterwards (the first ten rows 2026-12-03, the next eight 2026-12-04 and the last four 2026-12-05, UTC), from the
 claims-versus-code audit (Section 5.12; item numbers refer to its list in Appendix G.10). None of them changes an X1-X8
-number. The 21 rows cover 21 audit item numbers and six changes without one; 20 rows are fixes, and after the
+number. The 22 rows cover 21 audit item numbers and seven changes without one; 21 rows are fixes, and after the
 later rows only items 8 and 13 remain partly open. Item 1 is listed for completeness, because the album layer was merged
 after the pin rather than fixed.
 
@@ -1127,6 +1127,7 @@ after the pin rather than fixed.
 | (C12-R3) resend by the HTTP library | The application does not resend an uncertain request; whether the HTTP library below it resends on HTTP/1.1 was untested (Section 3.4) | 00289d6b (merged 2bd9dc0c): provider POSTs use a one-shot upload body the library cannot rewind, so a transport loss after the body was sent is reported as `net.uncertain_delivery`, with no resend and no provider switch; a 401-challenge control shows the library does resend without it. On Qt 6.11.1 over Windows loopback, the drop-after-body case delivered one POST even before the fix | None: no experiment called a provider |
 | (reproducibility) fixture line endings | The fixture hashes are of LF files and failed on a default Windows checkout that converts them to CRLF (0 of 20); three manifest entries were hashed as CRLF working-copy bytes (reproducibility statement) | 81d9f14a: `.gitattributes` keeps the MGL fixtures, the experiment scripts, `briefs.json` and `preregistration.json` LF on every checkout; on a fresh CRLF-converting clone the manifest fixtures match 20 of 20 and the scripts 10 of 12; the other two scripts and `briefs.json` had been hashed as CRLF bytes and were re-recorded as their stored LF bytes (contents unchanged) | None: the hashed contents are unchanged |
 | (reproducibility) X1 census in CI | X1 kept booleans, not output hashes, for the fixture compiles; running the census in CI was future work (reproducibility statement) | 81d9f14a: CTest `regression.x1_census` and a negative test pin 132 output hashes (20 fixtures by seeds 1-3 compiled, 24 briefs by seeds 1-3 generated) for the current main build, not the pinned one; the seed-1 compile outputs equal the recorded renders | None for the pinned X1 counts; the table pins a later build |
+| (limitation 10) library transcendental functions | The Gaussian sampler and four chaotic engines called the C math library (`log`, `sin`, `cos`), whose results can differ between runtime versions, so X1 identity held for one runtime library (Section 5.1, limitation 10) | 65f65e1d: a portable implementation (fdlibm/musl algorithms, no fused multiply-add, error at most 2.3e-16) replaces `sin`, `cos`, `log` and the Box-Muller step in the Gaussian sampler and the four chaotic engines, checked against 600 reference values and bit-exact goldens (`core.portable_math`); `ds_ikeda_dynamics` output changed and was re-pinned as version 2. Other generator files that call the C library were not part of this change | None for the pinned results; the X1 scope statement describes the pinned build |
 
 ## Appendix B. Exploratory provider-run counts
 
