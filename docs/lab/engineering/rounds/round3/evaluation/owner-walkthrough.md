@@ -6,7 +6,7 @@ Prepared, not performed: every item below is `pending` until the owner fills a r
 owner) using the studio on their own machine; it is not a participant study, and none is required (owner decision
 OD-E1 in [protocol.md](protocol.md#owner-decisions)). An owner record shows what the owner did and thought on one
 build; it does not show what other musicians would find. This page is the entry point; the detailed steps stay in the
-documents it links. Validate with `python -I scripts/owner_walkthrough_check.py` (CTest `governance.owner_walkthrough`,
+documents it links. Validate with `mg_repo_check owner-walkthrough` (CTest `governance.owner_walkthrough`,
 negative self-test `governance.owner_walkthrough_negative`).
 
 ## Before you start

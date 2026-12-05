@@ -5,7 +5,7 @@ options under the slot's gitignored out/mg847-parity/, so the Python script and 
 A verdict is the exit code plus the sorted defect lines (lines starting with the prefixes of the check: `ERROR`, the
 summary or self-test lines). Digest = first 16 hex digits of sha256 over the sorted lines joined with LF.
 Paths of planted roots are the slot's own (no user home path); any home path would be redacted to %USERPROFILE%.
-Result: 25 of 25 cases identical.
+Result: 50 of 50 cases identical.
 
 
 ## accessibility-review
@@ -90,4 +90,94 @@ Defect lines per case (identical for old and new unless marked):
 - extra-record_bad_name:
   - `ERROR NRx-notes.md: record name must be <NR|HC><n>-YYYY-MM-DD.md`
   - `ERROR NRx-notes.md: unsupported claim (users loved): Our users loved it.`
+
+## owner-walkthrough
+
+| Case | Old exit | New exit | Old defects | New defects | Old digest | New digest | Same |
+|---|---|---|---|---|---|---|---|
+| current-tree | 0 | 0 | 1 | 1 | 3d71cf380b798dcb | 3d71cf380b798dcb | yes |
+| self-test | 0 | 0 | 1 | 1 | 91266d4834cb32a2 | 91266d4834cb32a2 | yes |
+| bad_item_id | 1 | 1 | 2 | 2 | a85829984648d4c4 | a85829984648d4c4 | yes |
+| claim | 1 | 1 | 1 | 1 | 3c1f2890ded0291a | 3c1f2890ded0291a | yes |
+| clean_copy | 0 | 0 | 1 | 1 | 3d71cf380b798dcb | 3d71cf380b798dcb | yes |
+| email | 1 | 1 | 1 | 1 | 7c85b0448dc5c6da | 7c85b0448dc5c6da | yes |
+| feedback_bad_date | 1 | 1 | 1 | 1 | ba5b416c6e718288 | ba5b416c6e718288 | yes |
+| feedback_without_source | 1 | 1 | 1 | 1 | f885594ce4ff7cba | f885594ce4ff7cba | yes |
+| guide_link | 1 | 1 | 1 | 1 | 4263b48b740c50e8 | 4263b48b740c50e8 | yes |
+| marker | 1 | 1 | 1 | 1 | 1f24981e13e2220d | 1f24981e13e2220d | yes |
+| missing_item | 1 | 1 | 1 | 1 | 60bc53a5a6d3a38e | 60bc53a5a6d3a38e | yes |
+| missing_reference | 1 | 1 | 1 | 1 | cfdbf1c4775d2f72 | cfdbf1c4775d2f72 | yes |
+| missing_section | 1 | 1 | 1 | 1 | f43e1164e8c7f488 | f43e1164e8c7f488 | yes |
+| no_feedback_statement | 1 | 1 | 1 | 1 | 8b170b66763ced9f | 8b170b66763ced9f | yes |
+| performed_without_record | 1 | 1 | 1 | 1 | 48882e9ec04288bc | 48882e9ec04288bc | yes |
+| profile_path | 1 | 1 | 1 | 1 | b43716f381e11fa0 | b43716f381e11fa0 | yes |
+| status_not_pending | 1 | 1 | 1 | 1 | 417a23d60481b475 | 417a23d60481b475 | yes |
+| time_estimate | 1 | 1 | 1 | 1 | c294e8e4996c3e28 | c294e8e4996c3e28 | yes |
+| extra-duplicate_id | 1 | 1 | 2 | 2 | bcdbdf2ac051e02f | bcdbdf2ac051e02f | yes |
+| extra-feedback_record_missing | 1 | 1 | 3 | 3 | c5fa78e5ebdef68d | c5fa78e5ebdef68d | yes |
+| extra-feedback_valid | 0 | 0 | 1 | 1 | 31ddbf2a54230c3d | 31ddbf2a54230c3d | yes |
+| extra-missing_doc | 2 | 2 | 1 | 1 | cdb19084d168b4d7 | cdb19084d168b4d7 | yes |
+| extra-negated_claims | 0 | 0 | 1 | 1 | 3d71cf380b798dcb | 3d71cf380b798dcb | yes |
+| extra-short_row | 1 | 1 | 2 | 2 | 91153f3641178c26 | 91153f3641178c26 | yes |
+| extra-two_claims_one_sentence | 1 | 1 | 3 | 3 | 61467acce4d5359d | 61467acce4d5359d | yes |
+
+Defect lines per case (identical for old and new unless marked):
+
+- current-tree:
+  - `owner_walkthrough_check: OK (18 items, 0 feedback entries)`
+- self-test:
+  - `owner_walkthrough_check self-test: OK (15 planted defects detected)`
+- bad_item_id:
+  - `ERROR docs/lab/engineering/rounds/round3/evaluation/owner-walkthrough.md: Part A - Personal audition: invalid or duplicate item ID 'XX2' (expected AU<n>)`
+  - `ERROR docs/lab/engineering/rounds/round3/evaluation/owner-walkthrough.md: Part A - Personal audition: item AU2 missing`
+- claim:
+  - `ERROR docs/lab/engineering/rounds/round3/evaluation/owner-walkthrough.md: unsupported claim 'Users found the checklist easy.'`
+- clean_copy:
+  - `owner_walkthrough_check: OK (18 items, 0 feedback entries)`
+- email:
+  - `ERROR docs/lab/engineering/rounds/round3/evaluation/owner-walkthrough.md: e-mail address`
+- feedback_bad_date:
+  - `ERROR docs/lab/engineering/rounds/round3/evaluation/owner-walkthrough.md: owner feedback: date 'yesterday' is not YYYY-MM-DD`
+- feedback_without_source:
+  - `ERROR docs/lab/engineering/rounds/round3/evaluation/owner-walkthrough.md: owner feedback: source 'chat' must be records/<file> or 'owner message YYYY-MM-DD'`
+- guide_link:
+  - `ERROR docs/lab/engineering/rounds/round3/evaluation/owner-walkthrough.md: Part D must link to docs/lab/owner/owner-validation.md`
+- marker:
+  - `ERROR docs/lab/engineering/rounds/round3/evaluation/owner-walkthrough.md: evidence status marker sentence missing`
+- missing_item:
+  - `ERROR docs/lab/engineering/rounds/round3/evaluation/owner-walkthrough.md: Part D - Hardware and installation: item HW3 missing`
+- missing_reference:
+  - `ERROR docs/lab/engineering/rounds/round3/evaluation/owner-walkthrough.md: item US1: reference missing or not found (C:/GIT/MidiGenesis/.claude/worktrees/slot-3/out/mg847-parity/owner/missing_reference/docs/lab/engineering/rounds/round3/evaluation/no-such-file.md)`
+- missing_section:
+  - `ERROR docs/lab/engineering/rounds/round3/evaluation/owner-walkthrough.md: missing section '## Record form'`
+- no_feedback_statement:
+  - `ERROR docs/lab/engineering/rounds/round3/evaluation/owner-walkthrough.md: owner feedback: state that no feedback has been given, or list dated entries`
+- performed_without_record:
+  - `ERROR docs/lab/engineering/rounds/round3/evaluation/owner-walkthrough.md: item AU1: record AU1-2027-01-01.md does not exist`
+- profile_path:
+  - `ERROR docs/lab/engineering/rounds/round3/evaluation/owner-walkthrough.md: user-profile path`
+- status_not_pending:
+  - `ERROR docs/lab/engineering/rounds/round3/evaluation/owner-walkthrough.md: item AC2: status must be pending, not performed (reason) or performed (see records/<file>)`
+- time_estimate:
+  - `ERROR docs/lab/engineering/rounds/round3/evaluation/owner-walkthrough.md: Part A - Personal audition: time estimate line missing`
+- extra-duplicate_id:
+  - `ERROR docs/lab/engineering/rounds/round3/evaluation/owner-walkthrough.md: Part C - Accessibility: invalid or duplicate item ID 'AC1' (expected AC<n>)`
+  - `ERROR docs/lab/engineering/rounds/round3/evaluation/owner-walkthrough.md: Part C - Accessibility: item AC3 missing`
+- extra-feedback_record_missing:
+  - `ERROR docs/lab/engineering/rounds/round3/evaluation/owner-walkthrough.md: owner feedback row needs Date, Source, Owner's words: 2027-01-03 | x`
+  - `ERROR docs/lab/engineering/rounds/round3/evaluation/owner-walkthrough.md: owner feedback: record nope.md does not exist`
+  - `ERROR docs/lab/engineering/rounds/round3/evaluation/owner-walkthrough.md: owner feedback: the owner's words are empty`
+- extra-feedback_valid:
+  - `owner_walkthrough_check: OK (18 items, 2 feedback entries)`
+- extra-missing_doc:
+  - `ERROR docs/lab/engineering/rounds/round3/evaluation/owner-walkthrough.md: unreadable ([Errno 2] No such file or directory: 'C:\\GIT\\MidiGenesis\\.claude\\worktrees\\slot-3\\out\\mg847-parity\\owner-extra\\missing_doc\\docs\\lab\\engineering\\rounds\\round3\\evaluation\\owner-walkthrough.md')`
+- extra-negated_claims:
+  - `owner_walkthrough_check: OK (18 items, 0 feedback entries)`
+- extra-short_row:
+  - `ERROR docs/lab/engineering/rounds/round3/evaluation/owner-walkthrough.md: Part B - Usability walkthrough: item US2 missing`
+  - `ERROR docs/lab/engineering/rounds/round3/evaluation/owner-walkthrough.md: Part B - Usability walkthrough: row needs 5 cells (ID, Do, Write down, Reference, Status): US2 | only | three`
+- extra-two_claims_one_sentence:
+  - `ERROR docs/lab/engineering/rounds/round3/evaluation/owner-walkthrough.md: unsupported claim 'Our users said it sounds professional and users rated it.'`
+  - `ERROR docs/lab/engineering/rounds/round3/evaluation/owner-walkthrough.md: unsupported claim 'Our users said it sounds professional and users rated it.'`
+  - `ERROR docs/lab/engineering/rounds/round3/evaluation/owner-walkthrough.md: unsupported claim 'Our users said it sounds professional and users rated it.'`
 

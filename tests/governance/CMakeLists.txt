@@ -30,11 +30,7 @@ if(Python3_FOUND)
     set_tests_properties(governance.keyboard_journey PROPERTIES PASS_REGULAR_EXPRESSION "keyboard_journey_check: OK")
     add_test(NAME governance.keyboard_journey_negative COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/keyboard_journey_check.py" --self-test)
     set_tests_properties(governance.keyboard_journey_negative PROPERTIES PASS_REGULAR_EXPRESSION "self-test: OK")
-    # MG-569: owner walkthrough checklist (items pending, references exist, feedback dated and sourced, wording)
-    add_test(NAME governance.owner_walkthrough COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/owner_walkthrough_check.py")
-    set_tests_properties(governance.owner_walkthrough PROPERTIES PASS_REGULAR_EXPRESSION "owner_walkthrough_check: OK")
-    add_test(NAME governance.owner_walkthrough_negative COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/owner_walkthrough_check.py" --self-test)
-    set_tests_properties(governance.owner_walkthrough_negative PROPERTIES PASS_REGULAR_EXPRESSION "self-test: OK")
+    # MG-569 governance.owner_walkthrough(_negative): mg_repo_check owner-walkthrough, tests/repo_check/batches/r6-271.cmake (MG-847).
     # CI fix (Qt 6.8): no elaborated 'class QXxx*' inside a namespace (it declares a namespace-local QXxx when no Qt
     # header pre-declared ::QXxx); the self-test runs the planted and clean fixtures of tests/fixtures/qt_forward_decl
     add_test(NAME governance.qt_forward_decl COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/qt_forward_decl_check.py")
