@@ -58,3 +58,7 @@ T004, T005, T007, T009, T011, T012, T015 touch disjoint files and can run togeth
 ## Implementation strategy
 
 MVP = Phase 2 + US1 (songs kept); then US2 (destructive steps); then verification.
+
+## Phase 7: Convergence
+
+- [ ] T023 Keep each pair song right after generation, before rendering, in docs/lab/cookbook/listening_pairs.py, so a failed render cannot skip keeping per FR-001 (partial)
