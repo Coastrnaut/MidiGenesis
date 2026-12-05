@@ -135,3 +135,19 @@ code is added; experiments report verdicts in their own result.outcome.
 - Respelling: KEY, modulation tonics and roman numerals are not respelled; double accidentals and names without a
   valid twin are left unchanged and counted.
 - Offline only: zero outbound connections, no provider, 0 USD.
+
+## Observed coverage (core.r6_metamorphic_inverse, 2026-12-05)
+
+Set: 24 R6-004 songs, 4 constructed fixtures, 1 in-test score (29 scores). Every applicable case round-trips to a
+byte-identical SMF; every grid value has at least one applied case.
+
+- transpose +/-1..11: 29/29 applied for every amount.
+- tempo_scale: x0.5 and x0.75 29/29; x1.5 and x2 15/29 (14 `tempo_scale.not_invertible`: the rounded tempo of those
+  songs cannot be restored exactly).
+- time_shift: positive whole-bar and sub-beat shifts 29/29 (ppq/2 is not a sub-beat in the two 6/8 songs); negative
+  shifts apply only where the start is empty (the in-test score); MGL songs start their first section at bar 1, so they
+  are `time_shift.before_start`.
+- track_reorder, channel_remap: every permutation tried applies (channel 10 never left or entered).
+- enharmonic_respell: black_keys 23 applied / 5 identity, full 28 applied; respelled twice = the original document;
+  the engine-free fixtures and also all 24 R6-004 songs (with engines) compile to a byte-identical SMF.
+- section_reorder: every rotation and the reversal that exists for a song applies (3 two-section songs: identity).
