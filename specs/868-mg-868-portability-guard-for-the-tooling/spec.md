@@ -1,131 +1,189 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: Portability guard for the tooling
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `feat/mg-868-tooling-portability-guard`
 
-**Created**: [DATE]
+**Created**: 2026-12-05
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: User description: "MG-868 (R6-292) Portability guard for the tooling. Why: theme T34 (Portable C++
+tooling); informs paper reasons C20-R3 (inventory.md; moves no claim reason). Who: people and agents using the
+MidiGenesis CLI and MCP tools, and experiment runners. Behaviour: the tooling stays portable as it is written.
+Acceptance: a planted windows.h include in tools/ and a planted `powershell` call in a CTest driver each fail the
+guard; the current tooling passes; tests named here pass. Failure that must be detectable: a Windows API or shell call
+enters the tooling unnoticed."
+
+## Context
+
+The owner asked (2026-12-04, docs/lab/process/scripts-consolidation-plan.md) that repository tooling be portable:
+standard C++20 plus CMake and CTest only, with no Windows-only headers, COM, .NET, Win32 calls, `cmd` or `powershell`
+in the new code or its CMake. Running programs, timeouts, logs and hashes go through CMake and CTest. Round 6 features
+MG-836..MG-867 move the old Python and PowerShell tools into the `mg_repo_check` and `mg_ledger` programs and CMake
+scripts. Nothing yet stops a later change from bringing a Windows API or a shell call back. This feature adds a
+repository check that holds the rule as the tooling is written.
+
+The guarded area ("the tooling") is:
+
+- everything under `tools/` (C++ sources and headers, CMake files, and any script file);
+- `tests/oracles/` (the independent oracles);
+- the top-level CMake modules and scripts `cmake/*.cmake` (the owner-only scripts in `cmake/owner/` are excluded);
+- the CTest drivers: every CMake file under `tests/` (test registrations and the `cmake -P` scripts tests run), plus
+  the C++ helper programs in `tests/repo_check/drivers/`.
+
+A "hit" is one of: a Windows or COM header include, a `#import`/`#using` directive or MSVC library pragma, a Win32 or
+COM API call, a shell-launching call (`system`, `popen` and their CRT variants, process spawn/exec families), a
+`cmd /c`, `cmd.exe`, `powershell` or `pwsh` program call in CMake, a Windows-only CMake command (registry queries,
+`include_external_msproject`), a Windows system import library linked from CMake, or a Windows shell script file
+(`.ps1`, `.psm1`, `.bat`, `.cmd`, `.vbs`) in the guarded area. Comments and text that merely state the rule (for
+example "no cmd or powershell") are not hits; text inside C++ string literals is data (checks legitimately carry the
+patterns they detect) and is not a hit, because a real call needs one of the launching functions, which is a hit.
+
+## Clarifications
+
+### Session 2026-12-05
+
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound
+  connections, 0 USD.
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+### User Story 1 - A Windows API enters the tooling and the guard fails (Priority: P1)
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+A developer or agent adds `#include <windows.h>` (or a Win32 call, or a shell-launching call) to a C++ file under
+`tools/`. The batch gate runs `governance.r6_tooling_portable`, which fails and names the file, the line and the rule.
 
-### User Story 1 - [Brief Title] (Priority: P1)
+**Why this priority**: this is the failure the feature exists to detect.
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: the planted cases of `governance.r6_tooling_portable_selftest` (a temporary tree with the planted
+file) fail the check with the expected file, line and rule.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a tree whose `tools/x/planted.cpp` contains `#include <windows.h>`, **When** the guard runs, **Then** it
+   exits 1 and reports `tools/x/planted.cpp:<line>` with rule `win-header`.
+2. **Given** a C++ file under `tools/` that calls `CreateProcessW(...)` or `CoCreateInstance(...)`, **When** the guard
+   runs, **Then** it exits 1 with rule `win32-call`.
+3. **Given** a C++ file under `tools/` or `tests/oracles/` that calls `std::system(...)`, `popen(...)` or `_wpopen(...)`,
+   **When** the guard runs, **Then** it exits 1 with rule `shell-launch`.
+4. **Given** a C++ file with `#import "x.tlb"` or `#pragma comment(lib, "ole32")`, **When** the guard runs, **Then**
+   it exits 1 with rule `import-directive` or `msvc-pragma-lib`.
 
 ---
 
-### User Story 2 - [Brief Title] (Priority: P2)
+### User Story 2 - A shell call enters a CTest driver and the guard fails (Priority: P1)
 
-[Describe this user journey in plain language]
+A developer or agent writes `execute_process(COMMAND powershell -NoProfile ...)` in a CTest driver (or `cmd /c`,
+`cmd.exe`, `pwsh`, a registry query or a Windows import library in the guarded CMake). The guard fails and names the
+file, the line and the rule.
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: shell calls in CMake are the second half of the owner's portable rule.
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: planted CMake cases of the self-test.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a tree whose `tests/x/driver.cmake` contains `execute_process(COMMAND powershell -NoProfile -File a.ps1)`,
+   **When** the guard runs, **Then** it exits 1 and reports `tests/x/driver.cmake:<line>` with rule `shell-command`.
+2. **Given** a guarded CMake file with `execute_process(COMMAND cmd /c dir)` or `"C:/Windows/System32/cmd.exe"` as a
+   command, **When** the guard runs, **Then** it exits 1 with rule `shell-command`.
+3. **Given** a guarded CMake file with `cmake_host_system_information(RESULT r QUERY WINDOWS_REGISTRY "HKLM/X")` or
+   `include_external_msproject(...)`, **When** the guard runs, **Then** it exits 1 with rule `win-cmake`.
+4. **Given** a guarded CMake file with `target_link_libraries(t PRIVATE ws2_32)`, **When** the guard runs, **Then** it
+   exits 1 with rule `win-import-lib`.
+5. **Given** a file `tools/x/run.ps1` or `tests/oracles/x.bat`, **When** the guard runs, **Then** it exits 1 with rule
+   `shell-script-file`.
 
 ---
 
-### User Story 3 - [Brief Title] (Priority: P3)
+### User Story 3 - Rule statements and the current tooling pass (Priority: P1)
 
-[Describe this user journey in plain language]
+The gate runs the guard on the current tree; it passes. Comments that state the rule, `_WIN32` conditionals that only
+choose portable behaviour, manifest keys such as `"powershell": "not used"` and patterns inside C++ string literals are
+not hits. The few files that genuinely need the operating system are on an explicit allowlist, each with a reason.
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: a guard that fails on the current tree or on rule comments would be switched off.
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: `governance.r6_tooling_portable` passes on the repository; planted non-hit cases of the
+self-test pass.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** the current repository tree, **When** `governance.r6_tooling_portable` runs, **Then** it exits 0 and prints
+   `tooling portable: OK` with the number of files scanned and the allowlisted hits.
+2. **Given** a tree with the comments `// no windows.h, no Win32 calls`, `# Portable: no cmd or powershell` and
+   `#[[ cmd /c is forbidden ]]`, **When** the guard runs, **Then** it exits 0.
+3. **Given** a tree with `#if defined(_WIN32)` choosing a line ending, a C++ string literal `"powershell -NoProfile"`
+   used as test data, and `string(APPEND t "\"powershell\": \"not used\"")` in CMake, **When** the guard runs, **Then**
+   it exits 0.
+4. **Given** an allowlisted file that hits one of its allowed rules, **When** the guard runs, **Then** it exits 0 and
+   lists the hit as allowed with its reason; **Given** the same file hitting a rule its entry does not allow, **Then**
+   it exits 1.
+5. **Given** a permanent allowlist entry whose file no longer exists or no longer hits, **When** the guard runs,
+   **Then** it exits 1 with `stale allowlist entry` (the allowlist stays as small as the tree needs).
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- A file outside the guarded area (for example `src/` or `scripts/owner/hyperv-clean-vm.ps1`) is never scanned.
+- `cmake/owner/` files are excluded by scope, recorded with a reason in the allowlist table.
+- A line-continued directive (`#include \` + newline) and raw string literals spanning lines keep correct line numbers.
+- Member calls such as `obj.system(...)` or identifiers such as `GATE_ENV_POWERSHELL` and a CMake variable named
+  `cmd` are not hits.
+- A temporary allowlist entry (for a file another in-flight feature removes) does not fail when its file is gone.
+- The list of files comes from the CTest driver (git file list); without it the tree is walked.
+- Unreadable file: reported as an input error (exit 2), never silently skipped.
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: The repository check `tooling-portable` (CTest `governance.r6_tooling_portable`) MUST scan the guarded
+  area defined in Context and exit 1 with one `DEFECT <file>:<line> [<rule>] <text>` line per hit outside the
+  allowlist; exit 0 with `tooling portable: OK (<n> files, <a> allowlisted hits)` otherwise; exit 2 on input errors.
+- **FR-002**: The check MUST recognise the hit rules `win-header`, `import-directive`, `msvc-pragma-lib`,
+  `win32-call`, `shell-launch` (C++), `shell-command`, `win-cmake`, `win-import-lib` (CMake) and `shell-script-file`
+  (any file), as defined in Context.
+- **FR-003**: The check MUST ignore C++ and CMake comments (line and block/bracket comments), C++ string and character
+  literal contents, and `_WIN32`/`WIN32` conditionals that only select behaviour.
+- **FR-004**: The allowlist MUST be explicit and in the check's source: whole files only (no directories), each entry
+  naming the rules it allows and a reason. Permanent entries that are stale fail the check; temporary entries name the
+  feature that removes them and do not fail when resolved. The out-of-scope exclusions `cmake/owner/` and
+  `scripts/owner/hyperv-clean-vm.ps1` are listed with their reasons.
+- **FR-005**: The self-test (CTest `governance.r6_tooling_portable_selftest`) MUST plant at least one hit per rule
+  (including a `windows.h` include in `tools/` and a `powershell` call in a CTest driver) and the non-hit cases of
+  User Story 3, and pass only when every case gives the expected verdict.
+- **FR-006**: The check MUST be standard C++20 inside `mg_repo_check` (Qt-free, offline, starts no process, writes
+  nothing to the repository) and finish in under 5 seconds on the repository on the gate machine.
+- **FR-007**: The evidence file `.autonomy/evidence/MG-868/portability.md` MUST record the scan result on the merged
+  tree, the allowlist with reasons, and every hit found in the current tree with its disposition (allowlisted, made
+  portable or follow-up).
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Hit**: file, line, rule id, matched text.
+- **Allowlist entry**: file path, allowed rule ids, reason, kind (permanent, temporary with successor feature, or
+  out-of-scope exclusion).
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
 ### Measurable Outcomes
 
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: 100% of the planted hit cases (at least one per rule, 9 rules) fail the guard with the expected rule,
+  and 100% of the planted non-hit cases pass.
+- **SC-002**: The guard passes on the current tree with an allowlist of at most 5 permanent file entries.
+- **SC-003**: Both named tests are listed by the test-count check (2 of 2) and pass in the Release suite.
+- **SC-004**: The guard completes in under 5 seconds on the repository.
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- Lead decision (reversible): `tools/repo_check/checks/offline_probe_os.cpp` is allowlisted (MG-857: the offline
+  observer must read the OS connection and process tables, which portable C++ cannot; the Win32 calls stay confined to
+  this one file with a non-Windows stub reporting "observer unavailable"), together with
+  `tools/repo_check/CMakeLists.txt` for the import libraries that file needs.
+- Lead decision (reversible): `tools/ledger/process.cpp` is allowlisted for `shell-launch`: C++20 has no process API,
+  and mg_ledger starts git through the C library `popen` in this one file (MG-837). Moving git calls out of mg_ledger is
+  a follow-up, not part of this feature.
+- `_WIN32` conditionals that only emulate platform behaviour (case-insensitive globbing, line endings) are portable C++
+  and not hits.
+- The two MusicXML XSD test drivers that still call PowerShell are replaced by MG-860; until then they may need a
+  temporary allowlist entry naming MG-860.
+- Out of scope (P2): Debug builds, src/ product code, the ledger, docs/lab/paper/, pushes and releases.
