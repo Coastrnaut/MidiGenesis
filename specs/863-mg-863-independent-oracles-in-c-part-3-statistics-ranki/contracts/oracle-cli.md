@@ -9,7 +9,7 @@
 | `check validity <work> [...]` | `<k> cases, <m> mismatches` | 0 / 1 / 2 |
 | `check song-fit <work> --lab D [--only S] [...]` | per-value lines, `compared values: <n>, worst delta: <w>, tolerance: 0.02`, `song_fit_oracle: OK` | 0 / 1 / 2 |
 | `reference-song <bundle>` | JSON report with `problems` | 0 / 1 / 2 |
-| `math` | the seven reference lines of the former math oracle | 0 |
+| `math` | the eight reference lines of the former math oracle | 0 |
 | `euclid k,n ...` | `E(k,n)=x..x.` per argument | 0 / 2 |
 | `xoshiro [seed]` | three hex outputs | 0 / 2 |
 

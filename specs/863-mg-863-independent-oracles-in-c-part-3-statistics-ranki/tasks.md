@@ -73,4 +73,4 @@ MVP = US1 (four statistics oracles, the largest risk); then US2; US3 closes the 
 
 ## Phase 7: Convergence
 
-- [ ] T026 Correct the `math` row of contracts/oracle-cli.md to "the eight reference lines" (the output matches the former oracle and the parity baseline) per plan: contract (contradicts)
+- [X] T026 Correct the `math` row of contracts/oracle-cli.md to "the eight reference lines" (the output matches the former oracle and the parity baseline) per plan: contract (contradicts)
