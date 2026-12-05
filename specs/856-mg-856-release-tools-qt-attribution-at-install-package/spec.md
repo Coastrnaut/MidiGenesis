@@ -8,6 +8,13 @@
 
 **Input**: User description: "MG-856 (R6-281) Release tools: Qt attribution at install, package check, SBOM and distribution. Why: theme T34 (Portable C++ tooling); informs paper reasons C20-R3 (inventory.md; moves no claim reason). Who: people and agents using the MidiGenesis CLI and MCP tools, and experiment runners. Behaviour: packaging needs only CMake and the C++ tools. Acceptance: an install with Python removed from PATH succeeds and writes the same attribution page, SBOM and package report as before (byte comparison recorded); the listed tests keep names and verdicts; tests named here pass. Failure that must be detectable: an install needs Python or a release file changes."
 
+## Clarifications
+
+### Session 2026-12-04
+
+- Q: Is Qt documentation still needed? → A: Yes, as today (owner OD-3); only the tool that reads it changes.
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound connections, 0 USD.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Install and package without Python (Priority: P1)
@@ -154,8 +161,8 @@ ZIP and launch handling is exercised by `governance.r6_install_without_python` o
 
 ## Assumptions
 
-- Qt documentation stays required at install time (owner decision OD-3); only the tool that reads it changes.
-- The feature is offline only, zero outbound connections, 0 USD; no provider is contacted.
+- Qt documentation stays required at install time (owner decision OD-3, see Clarifications); only the tool that reads it changes.
+- The feature is offline only, zero outbound connections, 0 USD; no provider is contacted (see Clarifications).
 - The release stays on hold (OD-4): no tag, release, upload or publication.
 - The former Python tools are the reference for byte identity; intentional wording updates that only rename the
   tool in a hint are recorded as deviations.
