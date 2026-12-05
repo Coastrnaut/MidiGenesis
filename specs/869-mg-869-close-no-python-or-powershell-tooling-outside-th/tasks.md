@@ -61,11 +61,11 @@ Existing suites kept green: `governance.workspace_adr`, `governance.workspace_ad
 
 ## Phase 8: Polish and evidence
 
-- [ ] T022 Re-run `cmake --preset windows-msvc`, build Release, test-count check `ctest --preset windows-msvc-release -N -R "^(governance\.r6_no_python_tooling|governance\.r6_no_python_tooling_selftest)"` = 2
-- [ ] T023 Run the named tests and the kept suites (regex in quickstart.md) in windows-msvc-release; core-release skipped (B6, the gate covers it); record the guard's wall time (FR-012, under 5 s) from the ctest log
+- [X] T022 Re-run `cmake --preset windows-msvc`, build Release, test-count check `ctest --preset windows-msvc-release -N -R "^(governance\.r6_no_python_tooling|governance\.r6_no_python_tooling_selftest)"` = 2
+- [X] T023 Run the named tests and the kept suites (regex in quickstart.md) in windows-msvc-release; core-release skipped (B6, the gate covers it); record the guard's wall time (FR-012, under 5 s) from the ctest log
 - [X] T024 Write .autonomy/evidence/MG-869/allowlist.md (guard output, allowlist with reasons, pending files with successors, docs/lab references to deleted scripts; command, exit code, log sha256, revision; no home paths)
-- [ ] T025 Merge main (committed at once), Release build and full Release ctest -j 8 (below normal, --timeout 900); rerun load timeouts alone; record counts in the evidence
-- [ ] T026 Checklist count 0 (`grep -c "\- \[ \]" checklists/*.md`), slot clean, final report (P9)
+- [X] T025 Merge main (committed at once), Release build and full Release ctest -j 8 (below normal, --timeout 900); rerun load timeouts alone; record counts in the evidence
+- [X] T026 Checklist count 0 (`grep -c "\- \[ \]" checklists/*.md`), slot clean, final report (P9)
 
 ## Dependencies
 
