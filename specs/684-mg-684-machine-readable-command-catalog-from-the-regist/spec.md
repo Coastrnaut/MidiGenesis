@@ -19,6 +19,16 @@ success. This feature makes the catalog machine-readable, keeps the user documen
 coverage check so no frozen experiment entry names an instrument outside the one command table. It informs paper reasons
 C20-R2 and C11-R1 and moves no claim reason.
 
+## Clarifications
+
+### Session 2026-12-05
+
+- Q: Which schema dialect do the catalog's parameter and output schemas use? → A: The JSON Schema draft 2020-12 subset already used by the MCP schema validator; no new dependency.
+- Q: Is the catalog format stable? → A: Versioned `mg.studio.catalog/1`; additions bump the minor field; removals need a deprecation entry.
+- Q: How do later command groups get into the catalog? → A: Each is registered by its own studio_<group> registration row; the catalog is never edited per group, and the coverage check and `cli.r6_studio_catalog_sufficiency` rerun at every gate, so a missing experiment action means a feature broke the rule.
+- Q: Why is catalog sufficiency an acceptance test and not an experiment? → A: It measures the tool itself and is expected to hold by construction (lead decision D4); it is an acceptance test that fails the gate, not a preregistered entry.
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound connections, 0 USD.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Discover every studio command from the CLI (Priority: P1)
