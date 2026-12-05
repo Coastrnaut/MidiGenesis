@@ -132,8 +132,9 @@ plan documents, including the refusal cases.
 ### User Story 5 - Cutover of the docs and tests (Priority: P3)
 
 After the ports are proven, CLAUDE.md's ledger lines (validate, evidence, owner review, Spec Kit binding),
-CONTRIBUTING.md and docs/guides/build.md name `mg_ledger` commands; the R6-250 tests and governance.ledger_extend_negative
-keep their CTest names and verdicts but run on `mg_ledger`; every Python file this feature retires is deleted only after
+CONTRIBUTING.md and docs/guides/build.md name `mg_ledger` commands; the R6-250 tests keep their CTest names and
+verdicts but run on `mg_ledger`, and governance.ledger_extend_negative runs its binding cases on `mg_ledger bind` (its
+extend cases keep testing ledger.py while that file stays); every Python file this feature retires is deleted only after
 its parity is recorded.
 
 **Why this priority**: it is the visible switch; it depends on Stories 1-4.
@@ -185,8 +186,9 @@ lines for `scripts/`.
   difference; they never write the live ledger, the real generated reports or real specs.
 - **FR-007**: The R6-250 tests (governance.r6_premerge_freshness, governance.r6_merge_order, governance.r6_ledger_lint,
   governance.r6_generated_files_regenerated, governance.r6_spec_frozen_at_gate), governance.round6_bootstrap and
-  governance.ledger_extend_negative MUST keep their names and verdicts; the folded Python harnesses become CTest
-  fixtures or `cmake -P` drivers.
+  governance.ledger_extend_negative MUST keep their names and verdicts; the Python harnesses of the R6-250 tests and of
+  governance.round6_bootstrap become `cmake -P` drivers; governance.ledger_extend_negative keeps its Python harness while
+  scripts/ledger.py stays, with its binding cases run on `mg_ledger bind`.
 - **FR-008**: The new governance.r6_ledger_cpp_bind_diff MUST be the only added CTest name; the before/after name lists
   and their diff MUST be recorded.
 - **FR-009**: A Python file MUST be deleted only in the commit that switches its CTest registration, after its
