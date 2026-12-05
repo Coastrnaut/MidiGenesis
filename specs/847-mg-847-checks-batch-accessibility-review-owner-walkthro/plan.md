@@ -1,113 +1,134 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Checks batch: accessibility review, owner walkthrough and screenshot inventory
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `feat/mg-847-checks-a11y-walkthrough` | **Date**: 2026-12-04 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/847-mg-847-checks-batch-accessibility-review-owner-walkthro/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Port `scripts/accessibility_review_check.py`, `scripts/owner_walkthrough_check.py` and `scripts/screenshot_inventory.py`
+to `mg_repo_check` subcommands (`accessibility-review`, `owner-walkthrough`, `screenshot-inventory`), switch their
+CTest registrations (tests/governance/CMakeLists.txt, tests/qt/CMakeLists.txt) to the subcommands under the same names
+and pass expressions in the batch list `tests/repo_check/batches/r6-271.cmake`, move the process-starting parts of the
+screenshot inventory (dry-run plan, native capture) into the CMake driver `tests/repo_check/r6-271/screenshot_driver.cmake`,
+fold the scripts' built-in self-tests into planted cases, record parity old vs new on the current tree and on every
+planted fixture, then delete the three Python files in the switch commit.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: C++20 (MSVC today; portable standard library only), CMake >= 3.25 script mode, CTest
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: MG-836 `mg_repo_check` framework (registry, helpers, `mg_add_repo_check`); MG-844
+`checks/ux_json.h` (order-preserving Python-compatible JSON reader/writer) for the screenshot manifest; std::regex
+(ECMAScript) for the scripts' regular expressions; a std-only SHA-256 (as in MG-861/863 oracles) and a tiny PNG writer
+(stored-deflate zlib, CRC-32, Adler-32) for the synthetic self-test captures
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: files only (two Markdown documents, records folder, screenshot manifests and PNGs)
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: CTest; planted self-tests inside the subcommands (`--self-test` / `self-test` mode); `cmake -P` driver for
+`ux.screenshot_inventory_plan`
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Windows x64 now; code must stay portable (no Windows-only API)
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: repository tooling (one CLI program)
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: each check under 10 s on the current tree; plan test within its 600 s timeout
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: Qt-free, offline, no process start from C++, no `cmd`/`powershell`, same defect lines
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: about 1,450 lines of Python; no separate harness exists for these scripts (checked: `git grep` over
+tests/ finds only the CMake registrations)
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+| Principle | Status |
+|---|---|
+| I Native Windows toolchain | Pass: MSVC + CMake presets; code is portable standard C++20 |
+| II Offline, deterministic core | Pass: no network, no provider; mg_core untouched (no src/ change) |
+| III Modular, safe integrations | Pass: tooling only |
+| V Test-first, evidence-backed | Pass: planted self-tests ported with each check; parity before deletion |
+| VI Honest quality | Pass: parity measured on real runs of both tools |
+| VII Provenance, privacy | Pass: no credentials; privacy defects (e-mail, profile path) keep being detected; evidence paths redacted |
 
-[Gates determined based on constitution file]
+Re-checked after design: no violation.
 
 ## Project Structure
 
 ### Documentation (this feature)
 
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/847-mg-847-checks-batch-accessibility-review-owner-walkthro/
+├── plan.md, research.md, data-model.md, quickstart.md
+├── contracts/cli.md
+├── checklists/
+└── tasks.md
 ```
 
 ### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
 
 ```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
+tools/repo_check/checks/
+├── accessibility_review.cpp     # accessibility-review (MG-540 rules, 16 planted cases)
+├── owner_walkthrough.cpp        # owner-walkthrough (MG-569 rules, 15 planted cases)
+├── screenshot_inventory.cpp     # screenshot-inventory build|check|plan-check|self-test (11 planted cases)
+├── py_regex.h / py_regex.cpp    # Python-like helpers shared by this batch: re.split on sentence boundaries, sections()
+└── sha256_png.h / .cpp          # std-only SHA-256 and the tiny PNG writer of the self-test
+tests/repo_check/batches/r6-271.cmake        # the seven registrations
+tests/repo_check/parity/r6-271.json          # verdicts old vs new
+tests/repo_check/r6-271/screenshot_driver.cmake  # plan-run (CTest, offscreen) and capture (manual) modes
+tests/governance/CMakeLists.txt  # four Python registrations removed (pointer comment)
+tests/qt/CMakeLists.txt          # three Python registrations removed (pointer comment)
+scripts/accessibility_claims_check.py, scripts/round4_accessibility_gate_check.py  # private copy of CLAIMS/NEG_RE
+docs (accessibility-review.md, owner-walkthrough.md, records/README.md, round4/screenshots.md): command names updated
 ```
 
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: one check file per script, as the MG-836 framework requires; shared Python-compatibility code
+reuses MG-844's ux_json and adds only what is missing.
 
-## Complexity Tracking
+## Design
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
+1. `accessibility-review [--root DIR] [--self-test]`: the same constants (sections, scripts, fields, record fields,
+   claim and forbidden patterns, negation, e-mail and profile regexes) and the same order of checks as the script.
+   Python `re.split(r"(?<=[.!?])\s+|\n")` (lookbehind, not in ECMAScript) is implemented by hand. Records glob
+   `records/*.md` starting with NR/HC, sorted. Exit 0/1/2, lines `ERROR <file>: ...`, summary
+   `accessibility review: OK (8 scripts, N expected announcements, L limitations, R records)`. Self-test: 16 planted
+   documents in a temp tree under the build/temp dir, plus the clean copy; prints
+   `accessibility review selftest: all 16 defects detected`.
+2. `owner-walkthrough [--root DIR] [--self-test]`: same rules (parts, items, references resolved relative to the
+   document folder, status, feedback rows, forbidden patterns case-insensitive, Part D guide link). Self-test mirrors
+   every link and path target as an empty file and plants 15 defects; prints
+   `owner_walkthrough_check self-test: OK (15 planted defects detected)`.
+3. `screenshot-inventory build|check|plan-check|self-test`: manifest JSON read and written with ux_json (insertion
+   order, `indent=2, ensure_ascii=False`), REASONS/R4_REASONS/UNHOSTED_PANELS tables copied verbatim, SHA-256 of files,
+   `PATH_LEAK` check on the raw manifest text. `build` refuses a dry-run plan and hash mismatches exactly as before
+   (Python `sys.exit(msg)` prints msg to stderr and exits 1). Self-test builds the synthetic capture with the tiny PNG
+   writer and runs the 9 manifest and 2 plan defects.
+4. CMake driver `screenshot_driver.cmake`: `MODE=plan-run` removes and recreates OUT, runs
+   `<tool> screenshot_inventory --out OUT --dry-run --round4-only --timeout-s 540` with `QT_QPA_PLATFORM=offscreen` and
+   `execute_process(TIMEOUT 580)`, prints the tail of the output and `tool exit=<rc>`, then runs
+   `mg_repo_check screenshot-inventory plan-check --plan OUT/plan.json`. `MODE=capture` (a person runs it on purpose,
+   never a CTest) uses `QT_QPA_PLATFORM=windows`, neutral TMP/TEMP and pick folders under build/screenshot-scratch,
+   a timeout of at most 900 s, and writes `capture-run.json` (`exit`, `registry_changed_and_restored: []`, last 20
+   output lines) with `string(JSON)`.
+5. Registrations: `mg_add_repo_check` for the four governance tests and the two screenshot checks (the latter inside
+   `if(MIDIGENESIS_BUILD_QT)` as before), `add_test` + driver for `ux.screenshot_inventory_plan` with the same
+   properties (RUN_SERIAL, TIMEOUT 600, PASS_REGULAR_EXPRESSION, ENVIRONMENT), recorded in
+   `MG_REPO_CHECK_REGISTRATIONS`.
 
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+## Assumptions
+
+- Python `re` and ECMAScript regex agree on the patterns used (character classes, `\b`, alternation, `(?:...)`) for
+  ASCII input; the only lookbehind (sentence split) is hand-written. Recommended default; parity runs confirm it.
+- The `screenshot-inventory` options keep the Python names; the `capture` and `plan-run` modes move to the CMake driver
+  because they start processes (FR-004); `--tool/--program/--raw/--out/--timeout` become driver `-D` variables.
+- The Python checks outside this batch (accessibility claims MG-848, Round 4 accessibility gate MG-855) receive a
+  private verbatim copy of `CLAIMS` and `NEG_RE` (reversible; their batches port them later).
+- The capture registry snapshot (`reg` calls) is dropped as not portable; the tool isolates all settings in temporary
+  INI files (manifest `isolation` field), so nothing is lost in practice. Reversible lead decision.
+- The `governance.owner_walkthrough_negative` and `governance.accessibility_review_negative` tests use
+  `mg_add_repo_check ... ARGS --self-test`, so the framework's own self-test runner prints its summary; the check's
+  self-test function prints the historical line itself so the old pass expressions still match.
+
+## Known issues
+
+- None yet.
