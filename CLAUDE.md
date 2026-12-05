@@ -51,7 +51,8 @@ Engineering plans, round folders, release, security, research register and repor
   `cmake --workflow --preset gate`), whose default steps are configure, build-release, test-release, core-configure,
   core-build-release, core-test-release (owner 2026-12-04: the local gate no longer builds Debug; CI keeps the Debug compile check for the full and the core
   build. Owner 2026-12-03: core tests run on the Release core build). CI skips docs-only pushes (docs/lab/**,
-  specs/rp-*/**, top-level *.md) and caches compiles with sccache on CI only. Round 5 scope is frozen (owner
+  specs/rp-*/**, top-level *.md) and caches compiles with sccache (owner 2026-12-05: local Ninja agent builds use
+  sccache too, see the slot rules; this reverses the Dec 4 CI-only decision). Round 5 scope is frozen (owner
   2026-12-04): new fixes get Round 6 IDs. After each merge run `ctest --preset windows-msvc-release -R
   "^(governance|docs)\." -j 8` on main. Test presets run ctest in parallel (`jobs` 16); mark any test that shares
   files with others `RUN_SERIAL`.
@@ -79,8 +80,10 @@ Engineering plans, round folders, release, security, research register and repor
   6. A failing batch gate still blocks the whole batch (per-feature recording despite unrelated failures rejected).
   7. Features estimated over 3 h are split; the largest are scheduled first.
   8. A change to a passed feature becomes a new MG ID (or next round), never a reopen.
-  9. sccache with one shared cache dir across slots, opt-in, installed by hand by the owner; the build never
-     downloads it.
+  9. sccache with one shared cache dir across slots, installed by hand by the owner; the build never downloads it.
+     Owner 2026-12-05: active for local Ninja builds (`windows-msvc-ninja` presets, MIDIGENESIS_SCCACHE ON); the
+     shared cache lives in `<main>/.sccache` (gitignored, used by every slot, worktree and gate); the VS
+     `windows-msvc` preset stays for the IDE.
 - **Throughput rules (owner, 2026-12-04 evening, all five approved)**:
   1. Tooling first: every build slot goes to the C++/CMake tooling batches (MG-838..869), ledger/gate pieces
      (MG-838..842) first, then the check batches. No new Round 6 product features or product chores start until the
@@ -95,7 +98,12 @@ Engineering plans, round folders, release, security, research register and repor
   `cmake --build` or full `ctest` runs: agents run them through the machine-wide build token
   (`cmake -P cmake/build_token.cmake -- <command>`, tokens under `.claude/worktrees/build-tokens/`, released when the
   process ends; `-DMODE=try` returns 2 when all are taken so the agent keeps doing Spec Kit work). `-j 8` below-normal
-  stays; gates take no token and keep priority. Priority lane after MG-869 (owner 2026-12-05): repo cleanups and
+  stays; gates take no token and keep priority. Agent builds and tests (owner 2026-12-05, Ninja + sccache), from the
+  slot root: `cmake -P cmake/msvc_env.cmake -- cmake -P cmake/build_token.cmake -- cmd //c "start /belownormal /wait
+  /b cmake --build --preset agent-ninja-release & call exit %^errorlevel%"` and the same wrapper for `ctest --preset
+  agent-ninja-release` (outputs in build/windows-msvc-ninja/Release; msvc_env loads the developer environment).
+  Gates move to the Ninja presets only after one batch gate has passed on VS with the Ninja merge in place.
+  Priority lane after MG-869 (owner 2026-12-05): repo cleanups and
   documentation updates, then product features.
   3. Gate ctest reruns a failure once (`--repeat until-pass:2`); a test that passes only on the rerun goes to the run's
      `known-flaky.txt` and gets a follow-up fix (RUN_SERIAL, timeout or isolation). A test that fails twice still blocks
@@ -107,7 +115,8 @@ Engineering plans, round folders, release, security, research register and repor
      merges, gates and assignments.
 - **Warm build slots (owner, 2026-12-03)**: build-heavy agents work in persistent slots
   (`.claude/worktrees/slot-1..8`) instead of fresh worktrees, so their builds are incremental. The lead prepares a
-  slot with `cmake -DSLOT=N -DBRANCH=<branch> -P cmake/agent_slot.cmake` (no `CORE`, see B6), spawns the agent without worktree isolation and
+  slot with `cmake -P cmake/msvc_env.cmake -- cmake -DSLOT=N -DBRANCH=<branch> -DCONFIGURE_PRESET=windows-msvc-ninja
+  -P cmake/agent_slot.cmake` (no `CORE`, see B6; owner 2026-12-05 Ninja + sccache), spawns the agent without worktree isolation and
   tells it to work only in that slot's absolute path. After merging, the lead runs `cmake -DSLOT=N -DACTION=release -P
   cmake/agent_slot.cmake` (its default pre-merge check is `mg_ledger premerge`) and deletes the branch; the slot and
   its build trees stay (`-DACTION=list` shows the slots). `CMAKE_SUPPRESS_REGENERATION`

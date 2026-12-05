@@ -271,8 +271,8 @@ private slots:
     }
 
     void documentedInGuide() {
-        std::ifstream in(std::string(MG_FIXTURE_DIR) + "/../../docs/guides/genre-profiles.md");
-        QVERIFY2(in.good(), "docs/guides/genre-profiles.md missing");
+        std::ifstream in(std::string(MG_FIXTURE_DIR) + "/../../docs/lab/reference/guides/genre-profiles.md");
+        QVERIFY2(in.good(), "docs/lab/reference/guides/genre-profiles.md missing");
         std::stringstream ss;
         ss << in.rdbuf();
         std::string doc = ss.str();

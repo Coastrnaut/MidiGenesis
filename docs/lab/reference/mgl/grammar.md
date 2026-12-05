@@ -1,0 +1,354 @@
+# MGL 1 text grammar
+
+This page is the complete reference for the text form of MGL 1: every reserved keyword of the lexer
+(`src/mgl/lexer.cpp`) and every statement and item form the parser accepts (`src/mgl/parser.cpp`). It is written
+for people who write plans by hand and for developers who change the language. The rules and worked examples given
+to models are in [model-reference.md](model-reference.md); how each construct is realized (compiled, validated or
+recorded only) is in [coverage-matrix.md](coverage-matrix.md); the JSON form is defined by
+[mgl-1.schema.json](../../../mgl/mgl-1.schema.json).
+
+The machine-readable grammar generated from the parser's production table is `docs/mgl/grammar/mgl-1.ebnf`
+([mgl-1.ebnf](../../../mgl/grammar/mgl-1.ebnf), JSON form [mgl-1.grammar.json](../../../mgl/grammar/mgl-1.grammar.json); MG-724,
+`midigenesis mgl grammar`); CTest `core.r6_mgl_grammar_conformance` proves it covers every lexer keyword and that a
+sentence of every production parses. This page explains the grammar for people.
+
+The original MG-149 grammar contract (`specs/149-mg-149-parser-and-ast/contracts/text-grammar.md`) is kept as a
+historical record; it predates the MG-152..MG-155 and later additions and names only part of the keywords. This page
+supersedes it. The checker `mg_repo_check mgl-grammar-doc` (CTest `docs.mgl_grammar_complete`) fails when a
+lexer keyword is missing here, and validates every `mgl` example below with `midigenesis mgl validate`.
+
+## Lexical rules
+
+- Source is UTF-8 (an optional BOM is ignored). Outside strings and comments only ASCII is allowed
+  (`mgl.lex.non_ascii`).
+- Comments: `// to the end of the line` and `/* block */` (block comments do not nest).
+- Statements are separated by line breaks or `;`. Inside `{ }` items are separated by `;`.
+- Keywords are reserved words written in UPPERCASE exactly (`TRACK`, not `track`). A word that is not in the keyword
+  list is an identifier. Enumerated values (`VERSE`, `STACCATO`, `DROP2`, `SNAP` ...) are identifiers and may be
+  written in either case; they are stored lowercase.
+- Names (sections, harmonies, themes, phrases, tracks, parameters) are identifiers of 1..64 ASCII letters, digits
+  or `_`, starting with a letter or `_`. A keyword may also be used as a name where the grammar expects a name.
+- Numbers: integers (`128`, `-2`), decimals (`0.35`) and fractions. Fractions are durations or ratios: `1/4`,
+  `1/8.` (dotted), `1/2..` (double dotted), `1/8t` and `1/8t3:2` (tuplets). Fractions cannot be negative.
+- Strings are `"double quoted"` on one line (escapes `\n`, `\t`, `\r`, `\"`, `\\` and `\u{XXXX}`).
+- Symbols: pitches (`C4` = MIDI 60, `F#3`, `Bb-1`), chords (`Dm7`, `Bb/D`, `Gsus4`, `Bm7b5`) and roman numerals (`ii`,
+  `V7/V`, `#iv`, `bVII`).
+- Punctuation: `{ } [ ] ; , | = ..`. Anything else (`$`, `` ` ``, `\`, `&`, `<`, `>`, `!`) is
+  `mgl.lex.unexpected_char`: MGL has no expressions, paths or shell syntax.
+
+## Document
+
+```text
+document  = "MGL" Integer { [";"] statement } [";"] EOF ;
+statement = composition | ppq | pickup | tempo | key | meter | section | harmony
+          | theme | phrase | track | patch ;
+```
+
+The first statement must be the header `MGL 1` (`mgl.parse.missing_header`; other versions are
+`mgl.parse.unsupported_version` and are never migrated silently). `COMPOSITION`, `PPQ`, `PICKUP` and `KEY` may
+appear only once (`mgl.parse.duplicate_statement`). The canonical order written by `midigenesis mgl format` is
+COMPOSITION, PPQ, PICKUP, KEY, TEMPO, METER, SECTION, HARMONY, THEME, PHRASE, TRACK, PATCH.
+
+Shared operands:
+
+```text
+name     = Identifier | Keyword ;          word  = Identifier | Keyword (stored lowercase) ;
+number   = Integer | Decimal ;             pitch = Identifier | Symbol (scientific pitch) ;
+duration = Fraction ;                      beat  = Integer | Fraction (1-based, no dots or tuplets) ;
+position = "BAR" Integer [ "BEAT" beat ] ;
+range    = "BAR" Integer | "BARS" Integer ".." Integer ;
+```
+
+## Header and global statements
+
+```text
+composition = "COMPOSITION" String ;
+ppq         = "PPQ" Integer ;                          (pulses per quarter note)
+pickup      = "PICKUP" duration ;                      (anacrusis before bar 1)
+tempo       = "TEMPO" number [ "BPM" ] [ "AT" position ] ;
+key         = "KEY" TONIC_MODE ;                       (D_MINOR, F#_DORIAN, Bb_MAJOR)
+meter       = "METER" N/D [ "AT" "BAR" Integer ] ;
+```
+
+`TEMPO` without `AT` sets the starting tempo; `BPM` is an optional unit word. `METER` takes digits only
+(`6/8`, not `6/8.`).
+
+```mgl
+MGL 1
+/* A block comment. */
+COMPOSITION "Header demo" // the title
+PPQ 960
+PICKUP 1/8
+KEY F#_DORIAN
+TEMPO 96 BPM
+TEMPO 104 AT BAR 3 BEAT 3
+TEMPO 88.5 BPM AT BAR 5
+METER 4/4
+METER 7/8 AT BAR 5
+SECTION INTRO 4 BARS { TYPE INTRO; ENERGY 0.2 TO 0.6; TENSION 0.3; HARMONY loop }
+SECTION OUTRO 1 BAR { TYPE OUTRO; ENERGY 0.4 }
+HARMONY loop { F#m | E | D | C#m }
+TRACK PAD { ENGINE pad_voice_led; ROLE PAD }
+```
+
+## SECTION
+
+```text
+section = "SECTION" name Integer ( "BARS" | "BAR" ) [ "{" sitem { ";" sitem } [";"] "}" ] ;
+sitem   = "TYPE" word
+        | "ENERGY" number [ "TO" number ]
+        | "TENSION" number
+        | "HARMONY" name ;
+```
+
+Sections run in order from bar 1 and define the form. `TYPE` is the section type (`INTRO`, `VERSE`, `CHORUS`,
+`BRIDGE`, `OUTRO` ...). `ENERGY a TO b` ramps note velocities across the section. `TENSION` (0..1) is stored on the
+section (the planned curve that `tension.curve_correlation` measures against) and shapes the ENGINE notes of the
+section; 0.5 is neutral, and a section without `TENSION` plays exactly as one with `TENSION 0.5`. With d = TENSION - 0.5:
+
+- dynamics: every velocity is scaled by 1 + 0.3 d (TENSION 1: +15 %, TENSION 0: -15 %);
+- pitch content (pitched tracks, not drums): a seeded share of 0.5 x 2|d| of the notes moves by one or two semitones,
+  above 0.5 to a tension tone (a scale tone outside the sounding chord and the tonic triad), below 0.5 to a stable
+  tone (a chord tone in the tonic triad). Bass notes on a chord change keep their pitch.
+
+Higher TENSION therefore raises the tonal tension proxy (MG-262) of the section and lower TENSION lowers it. THEME,
+PHRASE and PATCH notes are written material and are not changed. The compose request projection of a plan carries
+TENSION as the section's declared tension (no `mgl.compile.request_lossy` note) and the song engine applies the same
+rule to that section's engine notes. `HARMONY` selects the named harmony the section plays
+(default `main`). Each item may appear once (`mgl.parse.duplicate_item`). The example above shows every section item.
+
+## HARMONY
+
+```text
+harmony = "HARMONY" [ name ] "{" bars { ";" hitem } [";"] "}" ;
+bars    = elem { "|" elem } ;
+elem    = chord { chord } | "[" bars "]" [ x<N> ] ;   (x2, x4 ...; N >= 1, default 1)
+hitem   = "VOICING" ( CLOSE | OPEN | DROP2 | DROP3 | SPREAD )
+        | "CADENCE" ( AUTHENTIC | HALF | PLAGAL | DECEPTIVE ) [ "AT" "BAR" Integer ]
+        | "MODULATE" TONIC_MODE "AT" "BAR" Integer
+        | "LOCK" range ;
+```
+
+The default harmony name is `main`. Bars are separated by `|`; several chords in one bar split it evenly.
+`[ ... ] x2` repeats a group (groups nest at most 8 deep, `mgl.parse.too_deep`). Harmony bar numbers in
+`CADENCE`, `MODULATE` and `LOCK` count the expanded progression from 1.
+
+- `VOICING` is recorded; validation warns `mgl.compile.no_effect` because engines voice the chords.
+- `CADENCE` (repeatable) is checked against the chords at the given bar (default: the last bar) and shapes the ENGINE
+  notes on the last chord of that bar every time a section plays it. The target is the tonic for AUTHENTIC, PLAGAL
+  and DECEPTIVE (DECEPTIVE: the tonic of the preceding dominant, a tone of the deceptive chord) and the dominant's
+  root or fifth for HALF. Lead, winds and brass tracks land their last note of the cadence chord on the nearest
+  target pitch and hold it to the chord's end; for AUTHENTIC and DECEPTIVE the note before it steps in from the
+  leading tone or scale degree 2. Bass tracks play the chord root at the start of the cadence chord and, except for
+  HALF, of the chord before it. Chord, pad and other pitched tracks put the target on top and the root at the bottom of
+  the cadence chord's attack. Drums, THEME, PHRASE and PATCH notes are not changed. Validation warns
+  `mgl.compile.no_effect` only when no section playing the harmony reaches a goal bar with a pitched ENGINE track.
+- `MODULATE` (repeatable) changes the key from the given bar on, so later roman numerals resolve in the new key. The
+  compiler also writes a song key change (MIDI key signature, MusicXML key, project key map) at the score bar where the
+  key in force changes, including the return to the plan key when a progression cycles; a change at the first bar sets
+  the song key. The notes do not depend on these key changes.
+- `LOCK BAR n` or `LOCK BARS a..b` (repeatable) protects harmony bars from changes by tools and agents.
+
+```mgl
+MGL 1
+KEY C_MAJOR
+SECTION A 6 BARS
+HARMONY main { [ C | Am ] x2 | F G | C; VOICING DROP2; CADENCE AUTHENTIC AT BAR 6; LOCK BAR 1; LOCK BARS 5..6 }
+HARMONY turn { I | vi | IV | V7; CADENCE HALF; MODULATE G_MAJOR AT BAR 3 }
+TRACK KEYS { ENGINE comp_block; ROLE PIANO }
+```
+
+## THEME
+
+```text
+theme     = "THEME" name [ "FROM" name ] "{" titem { ";" titem } [";"] "}" ;
+titem     = "MOTIF" ( pitch | "R" ) { pitch | "R" }
+          | "INTERVALS" pitch ( Integer | "R" ) { Integer | "R" }
+          | "RHYTHM" duration { duration }
+          | "DEVELOPMENT" ( NONE | SEQUENTIAL | INVERSION | RETROGRADE | RETROGRADE_INVERSION
+                          | AUGMENTATION | DIMINUTION | FRAGMENTATION )
+          | "TRANSFORM" transform ;
+transform = TRANSPOSE Integer | INVERT pitch | RETROGRADE | AUGMENT ratio | DIMINISH ratio
+          | FRAGMENT Integer ".." Integer ;
+ratio     = Integer | Fraction (positive, no dots or tuplets) ;
+```
+
+`MOTIF` lists pitches (`R` is a rest); `INTERVALS` gives a start pitch and semitone steps from the previous
+sounding pitch (-127..127, `R` is a rest). `RHYTHM` gives one duration per motif item. `FROM` derives a theme from
+another; `TRANSFORM` is repeatable and applied in order. `DEVELOPMENT` develops every second statement of the theme
+when a track plays it. `MOTIF`, `INTERVALS`, `RHYTHM` and `DEVELOPMENT` may appear once each.
+
+## PHRASE
+
+```text
+phrase = "PHRASE" name "{" pitem { ";" pitem } [";"] "}" ;
+pitem  = "REST" duration | name { transform } ;
+```
+
+A phrase concatenates themes and other phrases, each optionally transformed (transform words follow the name
+without `TRANSFORM`), with `REST` gaps. A track plays a phrase with `THEME <phrase>`.
+
+```mgl
+MGL 1
+KEY D_MINOR
+SECTION A 8 BARS
+THEME MAIN { MOTIF D5 F5 R A5 G5; RHYTHM 1/4 1/8 1/8 1/4 1/4; DEVELOPMENT SEQUENTIAL }
+THEME CELL { INTERVALS D5 3 R -4 2; RHYTHM 1/8 1/8 1/8 1/8 1/8 }
+THEME VAR FROM MAIN { TRANSFORM TRANSPOSE -2; TRANSFORM INVERT D5; TRANSFORM AUGMENT 3/2; TRANSFORM FRAGMENT 1..3 }
+THEME BACK FROM CELL { TRANSFORM RETROGRADE; TRANSFORM DIMINISH 2 }
+PHRASE LINE { MAIN; REST 1/4; CELL TRANSPOSE 5 RETROGRADE; VAR; BACK }
+TRACK LEAD { ROLE LEAD; THEME MAIN }
+TRACK ANSWER { ROLE LEAD; THEME LINE }
+```
+
+## TRACK
+
+```text
+track = "TRACK" name "{" kitem { ";" kitem } [";"] "}" ;
+kitem = "ENGINE" Identifier
+      | "ROLE" word
+      | "FOLLOW" ( "HARMONY" [ Identifier [ SNAP | TRANSPOSE ] ] | "TRACK" name )
+      | "REGISTER" pitch ".." pitch
+      | "THEME" name
+      | "VARIATION" number
+      | "PARAM" Identifier "=" number
+      | "SECTIONS" name { "," name }
+      | "CHANNEL" Integer
+      | "PROGRAM" Integer
+      | "INSTRUMENT" name
+      | "DENSITY" number
+      | "IN" name "{" oitem { ";" oitem } [";"] "}" ;
+oitem = "ENGINE" Identifier | "THEME" name | "DENSITY" number | "VARIATION" number
+      | "PARAM" Identifier "=" number | "MUTE" ;
+```
+
+- `ENGINE` names a registered generator; a track without an engine plays its `THEME` (a theme or a phrase) or stays
+  empty unless patched.
+- `ROLE` is the musical role (`BASS`, `LEAD`, `PAD`, `PIANO`, `DRUMS`, `ARPEGGIO` ...). `REGISTER low..high` bounds
+  the pitches. `CHANNEL` is the MIDI channel 1..16, `PROGRAM` the GM program 0..127, `INSTRUMENT` an instrument by
+  name (`electric_bass`, `synth_lead`).
+- `FOLLOW HARMONY [name [SNAP|TRANSPOSE]]` on a theme track bends the theme to the chords (SNAP moves strong-beat
+  notes to chord tones, TRANSPOSE moves the theme with each chord root). `FOLLOW TRACK t` and FOLLOW on engine
+  tracks are recorded only.
+- `VARIATION v` moves about v/2 of engine notes to neighbouring chord tones; `DENSITY` (0..1) thins engine notes;
+  `PARAM name = value` sets an engine parameter (repeatable, each name once).
+- `SECTIONS a, b` limits the track to those sections. `IN <section> { ... }` overrides the engine, theme, density,
+  variation or parameters in one section, or silences it with `MUTE`. `IN` and `PARAM` are repeatable; every other
+  item may appear once.
+
+```mgl
+MGL 1
+KEY A_MINOR
+TEMPO 100
+SECTION VERSE 4 BARS { TYPE VERSE }
+SECTION CHORUS 4 BARS { TYPE CHORUS }
+HARMONY main { Am | F | C | G }
+THEME HOOK { MOTIF A4 C5 E5 D5; RHYTHM 1/4 1/4 1/4 1/4 }
+THEME TUNE { MOTIF E4 G4 A4 G4; RHYTHM 1/4 1/4 1/4 1/4 }
+TRACK BASS { ENGINE bass_octave; ROLE BASS; REGISTER A1..A2; CHANNEL 2; PROGRAM 33; DENSITY 0.8; VARIATION 0.2; SECTIONS VERSE, CHORUS; IN CHORUS { DENSITY 1 } }
+TRACK LEAD { ROLE LEAD; THEME TUNE; INSTRUMENT synth_lead; FOLLOW HARMONY main SNAP; IN CHORUS { THEME HOOK } }
+TRACK LINE { ENGINE contour_arch; ROLE LEAD; PARAM rest = 0.1; IN VERSE { MUTE }; IN CHORUS { ENGINE contour_wave; VARIATION 0.4; PARAM rest = 0.2 } }
+TRACK ARP { ENGINE arp_up; ROLE ARPEGGIO; FOLLOW TRACK BASS }
+```
+
+## PATCH
+
+```text
+patch = "PATCH" "TRACK" name range "{" op { ";" op } [";"] "}" ;
+op    = "CLEAR" [ NOTES | CONTROLS | ALL ]
+      | "NOTE" pitch "AT" position "LENGTH" duration [ "VELOCITY" Integer ] [ "ARTICULATION" art ]
+      | "VELOCITY" Integer
+      | "ARTICULATION" art
+      | "CC" Integer "=" Integer "AT" position
+      | "BEND" Integer "AT" position ;
+art   = NORMAL | STACCATO | LEGATO | ACCENT | TENUTO | MARCATO ;
+```
+
+A patch writes exact events into a bar region of a track after generation; locked material is never changed.
+`CLEAR` alone clears everything in the region (`ALL`). `VELOCITY` (1..127) and `ARTICULATION` without `NOTE` apply to
+every note of the region. `CC n = v` writes controller n (0..127) with value v (0..127); `BEND` writes a pitch bend
+-8192..8191. A patch needs at least one operation.
+
+```mgl
+MGL 1
+TEMPO 100
+SECTION A 4 BARS
+TRACK LEAD { ROLE LEAD; PROGRAM 73 }
+PATCH TRACK LEAD BARS 1..2 { CLEAR NOTES; NOTE C5 AT BAR 1 LENGTH 1/4 VELOCITY 96 ARTICULATION ACCENT; NOTE E5 AT BAR 1 BEAT 2 LENGTH 1/8t3:2; CC 64 = 127 AT BAR 2; BEND -512 AT BAR 2 BEAT 3 }
+PATCH TRACK LEAD BAR 1 { VELOCITY 80; ARTICULATION LEGATO }
+PATCH TRACK LEAD BAR 3 { CLEAR }
+```
+
+## Keyword index
+
+All 53 reserved keywords of `src/mgl/lexer.cpp`, with where each is used.
+
+| Keyword | Used in |
+|---|---|
+| `ARTICULATION` | PATCH operation and NOTE option |
+| `AT` | TEMPO, METER, CADENCE, MODULATE, NOTE, CC, BEND positions |
+| `BAR` | positions, SECTION length (`1 BAR`), LOCK and PATCH ranges |
+| `BARS` | SECTION length, LOCK and PATCH ranges |
+| `BEAT` | positions (`AT BAR n BEAT b`) |
+| `BEND` | PATCH pitch bend |
+| `BPM` | optional unit after TEMPO |
+| `CADENCE` | HARMONY item |
+| `CC` | PATCH controller event |
+| `CHANNEL` | TRACK item |
+| `CLEAR` | PATCH operation |
+| `COMPOSITION` | statement (title) |
+| `DENSITY` | TRACK item and IN override |
+| `DEVELOPMENT` | THEME item |
+| `ENERGY` | SECTION item |
+| `ENGINE` | TRACK item and IN override |
+| `FOLLOW` | TRACK item |
+| `FROM` | THEME derivation |
+| `HARMONY` | statement, SECTION item, FOLLOW target |
+| `IN` | TRACK section override |
+| `INSTRUMENT` | TRACK item |
+| `INTERVALS` | THEME item |
+| `KEY` | statement |
+| `LENGTH` | PATCH NOTE duration |
+| `LOCK` | HARMONY item |
+| `METER` | statement |
+| `MGL` | header |
+| `MODULATE` | HARMONY item |
+| `MOTIF` | THEME item |
+| `MUTE` | IN override |
+| `NOTE` | PATCH operation |
+| `PARAM` | TRACK item and IN override |
+| `PATCH` | statement |
+| `PHRASE` | statement |
+| `PICKUP` | statement |
+| `PPQ` | statement |
+| `PROGRAM` | TRACK item |
+| `REGISTER` | TRACK item |
+| `REST` | PHRASE item |
+| `RHYTHM` | THEME item |
+| `ROLE` | TRACK item |
+| `SECTION` | statement |
+| `SECTIONS` | TRACK item |
+| `TEMPO` | statement |
+| `TENSION` | SECTION item |
+| `THEME` | statement, TRACK item and IN override |
+| `TO` | SECTION ENERGY ramp |
+| `TRACK` | statement, FOLLOW target, PATCH target |
+| `TRANSFORM` | THEME item |
+| `TYPE` | SECTION item |
+| `VARIATION` | TRACK item and IN override |
+| `VELOCITY` | PATCH operation and NOTE option |
+| `VOICING` | HARMONY item |
+
+Contextual words that are not reserved (identifiers, any case): the enum values listed above, the repeat count
+`x<N>`, `R` (rest), `SNAP`/`TRANSPOSE` after `FOLLOW HARMONY name`, the transform operations and `NOTES`,
+`CONTROLS`, `ALL` after `CLEAR`.
+
+## Diagnostics
+
+Parse errors carry codes such as `mgl.parse.expected`, `mgl.parse.unexpected_token`,
+`mgl.parse.duplicate_statement`, `mgl.parse.duplicate_item`, `mgl.parse.unclosed_block`, `mgl.parse.too_deep`,
+`mgl.parse.bad_repeat`, `mgl.parse.bad_key`, `mgl.parse.bad_meter`, `mgl.parse.bad_duration`,
+`mgl.parse.bad_beat`, `mgl.parse.bad_pitch`, `mgl.parse.bad_chord`, `mgl.parse.bad_enum`,
+`mgl.parse.bad_identifier` and `mgl.parse.bad_interval`, plus the `mgl.lex.*` codes. Statement errors resynchronize
+at the next statement keyword or a later line; item errors at `;`, `}`, the next item keyword or a later line.
+After parsing, the document is re-validated against the schema and the semantic rules (`midigenesis mgl validate`).

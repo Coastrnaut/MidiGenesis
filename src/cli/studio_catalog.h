@@ -1,7 +1,7 @@
 #pragma once
 // Machine-readable studio command catalog (MG-684, R6-062). Built at run time from the one studio registration table
 // (Registry rows and their CatalogInfo), so a command a later feature registers appears without a catalog edit.
-// `studio --help --json` prints it inside the mg.studio.cli/1 envelope (command "help"); docs/cli/command-catalog.md is
+// `studio --help --json` prints it inside the mg.studio.cli/1 envelope (command "help"); docs/lab/reference/cli/command-catalog.md is
 // generated from catalogMarkdown(). Qt-free, network-free.
 #include <string>
 #include <vector>
@@ -29,7 +29,7 @@ int catalogMinor(const Registry& registry);
 std::vector<std::string> catalogDefects(const Registry& registry);
 // Missing or invalid fields of one row (the `missing` list of its entry).
 std::vector<std::string> entryProblems(const CommandRow& row);
-// Host-independent page text of docs/cli/command-catalog.md.
+// Host-independent page text of docs/lab/reference/cli/command-catalog.md.
 std::string catalogMarkdown(const Registry& registry);
 // Validates params against the row's parameter schema (no schema: ok). Failure: studio.usage.params naming the pointer.
 Status validateParams(const CommandRow& row, const Json& params);
