@@ -51,6 +51,10 @@ const std::vector<AllowEntry>& realAllowlist() {
          "runs the PowerShell MSXML/.NET XSD validator until MG-860 replaces it with the libxml2 validator"},
         {"tests/cmake/mcp_musicxml_xsd_test.cmake", {"shell-command"}, Kind::Temporary, "MG-860",
          "runs the PowerShell MSXML/.NET XSD validator until MG-860 replaces it with the libxml2 validator"},
+        {"tests/cli/CMakeLists.txt", {"shell-command"}, Kind::Temporary, "MG-860",
+         "passes scripts/validate_musicxml.ps1 to the XSD test driver until MG-860 replaces it"},
+        {"tests/mcp/CMakeLists.txt", {"shell-command"}, Kind::Temporary, "MG-860",
+         "passes scripts/validate_musicxml.ps1 to the XSD test driver until MG-860 replaces it"},
     };
     return list;
 }
@@ -484,10 +488,10 @@ std::vector<std::string> words(const std::string& s) {
 }
 
 // A Windows shell or Windows-only program named by a command word (path prefix allowed), or a script run as one.
-std::string shellProgram(const std::string& word) {
+std::string shellProgram(const std::string& word, bool scripts) {
     std::string b = asciiLower(baseName(word));
     for (const char* e : {".ps1", ".bat", ".cmd", ".vbs"})
-        if (endsWith(b, e) && b.size() > std::string_view(e).size()) return b;
+        if (scripts && endsWith(b, e) && b.size() > std::string_view(e).size()) return b;
     if (b == "cmd.exe") return b;
     if (endsWith(b, ".exe")) b.resize(b.size() - 4);
     for (const char* p : {"powershell", "pwsh", "wmic", "taskkill", "tasklist"})
@@ -511,18 +515,37 @@ const std::set<std::string>& winLibs() {
     return s;
 }
 
+// Build files of the tooling itself (its programs and drivers). The CMake files of the product test programs under
+// tests/ are CTest drivers for the shell rules, but which system libraries a product test program links is product
+// build (native Windows by the constitution), not tooling.
+bool toolingBuild(const std::string& rel) {
+    return startsWith(rel, "tools/") || startsWith(rel, "tests/oracles/") || startsWith(rel, "tests/repo_check/") ||
+           startsWith(rel, "cmake/");
+}
+
+// Commands that only read, write, test or print a path: a script file named there is data, not a command.
+bool pathDataCommand(const std::string& name) {
+    static const std::set<std::string> s = {"file",    "if",         "elseif", "while", "string", "list",
+                                            "message", "cmake_path", "get_filename_component", "configure_file",
+                                            "install"};
+    return s.count(name) > 0;
+}
+
 void scanCMake(const std::string& rel, const std::string& text, std::vector<Hit>& hits) {
     const Lines lines(text);
+    const bool tooling = toolingBuild(rel);
     for (const auto& cmd : lexCMake(text)) {
         if (cmd.name == "include_external_msproject")
             hits.push_back({rel, lines.at(cmd.pos), "win-cmake", "include_external_msproject"});
-        const bool link = cmd.name == "target_link_libraries" || cmd.name == "link_libraries";
+        const bool link = tooling && (cmd.name == "target_link_libraries" || cmd.name == "link_libraries");
+        const bool pathData = pathDataCommand(cmd.name);
         for (std::size_t k = 0; k < cmd.args.size(); ++k) {
             const CArg& a = cmd.args[k];
             const int line = lines.at(a.pos);
             const auto w = words(a.text);
             if (!w.empty()) {
-                const std::string prog = shellProgram(w.front());
+                // a script file counts as a command only as a one-word argument (a sentence naming env.cmd is a message)
+                const std::string prog = shellProgram(w.front(), !pathData && w.size() == 1);
                 if (!prog.empty()) hits.push_back({rel, line, "shell-command", prog});
                 else if (isCmdWord(w.front()) &&
                          ((w.size() > 1 && isSlashC(w[1])) ||
@@ -677,7 +700,7 @@ void selfTest(Cases& c, const Context&) {
          "DEFECT tools/x/l.cpp:1 [msvc-pragma-lib] #pragma comment(lib"},
         // User story 2: CMake and script files
         {"shell-command-powershell-driver", "tests/x/driver.cmake",
-         "# driver\nexecute_process(COMMAND powershell -NoProfile -File a.ps1\n    RESULT_VARIABLE rc)\n",
+         "# driver\nexecute_process(COMMAND powershell -NoProfile -Command Get-Date\n    RESULT_VARIABLE rc)\n",
          "DEFECT tests/x/driver.cmake:2 [shell-command] powershell"},
         {"shell-command-pwsh-registration", "tests/x/CMakeLists.txt", "add_test(NAME t COMMAND pwsh.exe -c 1)\n",
          "DEFECT tests/x/CMakeLists.txt:1 [shell-command] pwsh"},
@@ -690,6 +713,9 @@ void selfTest(Cases& c, const Context&) {
          "DEFECT tests/oracles/z.cmake:1 [shell-command] cmd.exe"},
         {"shell-command-script", "tests/cmake/x.cmake", "set(SCRIPT \"${ROOT}/scripts/validate.ps1\")\n",
          "DEFECT tests/cmake/x.cmake:1 [shell-command] validate.ps1"},
+        {"shell-command-script-define", "tests/cli/CMakeLists.txt",
+         "add_test(NAME t COMMAND ${CMAKE_COMMAND} \"-DSCRIPT=${ROOT}/scripts/check.ps1\" -P d.cmake)\n",
+         "DEFECT tests/cli/CMakeLists.txt:1 [shell-command] check.ps1"},
         {"win-cmake-registry", "cmake/reg.cmake",
          "cmake_host_system_information(RESULT r QUERY WINDOWS_REGISTRY \"HKLM/SOFTWARE/X\")\n",
          "DEFECT cmake/reg.cmake:1 [win-cmake] WINDOWS_REGISTRY"},
@@ -734,6 +760,9 @@ void selfTest(Cases& c, const Context&) {
              "const char* planted = \"execute_process(COMMAND powershell -NoProfile)\";\n"
              "const char* raw = R\"x(#include <windows.h>\nvoid f(){ system(\"cmd /c dir\"); CreateProcessW(); }\n)x\";\n"
              "const char ch = '\"'; int big = 1'000'000; auto w = L\"popen(\";\n"},
+            {"tests/x/paths.cmake",
+             "file(READ \"${out}/env.cmd\" t)\nif(NOT EXISTS \"${out}/env.ps1\")\n  message(FATAL_ERROR \"x\")\nendif()\n"
+             "target_link_libraries(test_perf PRIVATE mg_core psapi)\nfail(\"env.cmd must name the Qt bin directory\")\n"},
             {"cmake/data.cmake",
              "set(GATE_ENV_POWERSHELL \"not used (cmake -P gate runner)\")\n"
              "string(APPEND _t \"    \\\"powershell\\\": ${_q},\\n\")\n"
