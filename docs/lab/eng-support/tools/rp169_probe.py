@@ -5,6 +5,8 @@ under out/eng-support/rp169/work, and records for each: argv, exit code, whether
 document, and the first stdout/stderr line. Writes out/eng-support/rp169/probe.json.
 
 Offline only: no provider flag is ever passed, no network command exists in the list. Run with `python -I`.
+Songs (.mid written by a step) are kept in out/experiments/rp169-probe/<run-utc>/songs/ (RP-185); an earlier work
+folder is renamed to work.<utc>, never deleted.
 Usage: python -I docs/lab/eng-support/tools/rp169_probe.py [--bin DIR] [--qt-bin DIR]
 """
 from __future__ import annotations
@@ -18,6 +20,9 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[4]
+sys.path.insert(0, str(ROOT / "docs" / "lab"))
+from keep_songs import Songs, command_of, set_aside  # noqa: E402
+
 OUT = ROOT / "out" / "eng-support" / "rp169"
 WORK = OUT / "work"
 FORBIDDEN = ("--provider", "--claude", "--qwen", "--api", "--endpoint", "--online", "--lmstudio")
@@ -48,8 +53,7 @@ def main() -> int:
     ws = str(Path(a.bin) / "midigenesis_ws.exe")
     env = dict(os.environ)
     env["PATH"] = a.qt_bin + os.pathsep + env.get("PATH", "")
-    if WORK.exists():
-        shutil.rmtree(WORK)
+    set_aside(WORK)  # keep an earlier run's work folder (RP-185)
     WORK.mkdir(parents=True)
     plan_src = ROOT / "docs" / "lab" / "ep-pilot" / "01_ignition.mgl"
     shutil.copy(plan_src, WORK / "plan.mgl")
@@ -120,11 +124,17 @@ def main() -> int:
         ("mg_registers", [mg, "mgl", "registers", "plan.mgl"]),
     ]
     results = []
+    songs = Songs("rp169-probe")
     for name, argv in steps:
         r = run(env, argv)
         r["name"] = name
         r["argv"] = ["midigenesis.exe" if x == mg else "midigenesis_ws.exe" if x == ws else x for x in argv]
         results.append(r)
+        opt = dict(zip(argv, argv[1:]))
+        if opt.get("--out", "").endswith(".mid"):  # keep the song with its .mgl/.mgproj (RP-185)
+            sources = [WORK / x for x in argv[2:] if x.endswith((".mgl", ".mgproj"))]
+            songs.keep(WORK / opt["--out"], "probe", name, opt.get("--seed", "na"), command=command_of(argv),
+                       sources=sources)
         print(f"{name:22s} exit={r['exit']:3d} json={r['stdout_json']!s:5s} {r['stdout_first'] or r['stderr_first']}")
     # determinism checks on bytes
     det = {}
