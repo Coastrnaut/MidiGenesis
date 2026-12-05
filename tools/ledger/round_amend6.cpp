@@ -469,7 +469,7 @@ int amendRound6Core(const Paths& P, const AmendRound6Args& a, std::vector<std::s
                 continue;
             }
             if (canon(*cur) != canon(parse(*text))) {
-                lines.push_back("STALE " + manShown + " differs from the plan; run `ledger.py amend-round6 --amendment " +
+                lines.push_back("STALE " + manShown + " differs from the plan; run `mg_ledger amend-round6 --amendment " +
                                 am->name + " --write-manifest`");
                 rc = 1;
                 continue;
@@ -523,7 +523,7 @@ int amendRound6Core(const Paths& P, const AmendRound6Args& a, std::vector<std::s
     saveLedger(P.ledger, *out, L.crlf, nowIso());
     lines.push_back("amended round 6: " + n + " records appended pending (" + span + ", amendment " + am->name + "); " +
                     std::to_string(am->baseCount) + " prior records unchanged");
-    lines.push_back("next: python -I scripts/feature_evidence.py; python scripts/ledger.py owner-review --write; "
+    lines.push_back("next: mg_ledger evidence; mg_ledger owner-review --write; "
                     "ctest --preset windows-msvc-release -R governance.round6_migration");
     return 0;
 }

@@ -182,10 +182,10 @@ if(Python3_FOUND)
     add_test(NAME governance.r6_premerge_freshness COMMAND ${CMAKE_COMMAND} "-DMG_LEDGER=$<TARGET_FILE:mg_ledger>"
              "-DPYTHON=${Python3_EXECUTABLE}" "-DREPO=${PROJECT_SOURCE_DIR}"
              "-DSCRATCH=${CMAKE_BINARY_DIR}/r6_process/premerge_freshness" -P "${_mg652}/premerge_freshness.cmake")
-    # MG-840 (R6-264): ledger lint and generated files run on mg_ledger (cmake -P drivers; Python only as the reference
-    # oracle beside it).
+    # MG-840 (R6-264): ledger lint and generated files run on mg_ledger (cmake -P drivers). MG-870: ledger lint no
+    # longer runs the retired Python ledger tool beside it.
     add_test(NAME governance.r6_ledger_lint COMMAND ${CMAKE_COMMAND} "-DMG_LEDGER=$<TARGET_FILE:mg_ledger>"
-             "-DPYTHON=${Python3_EXECUTABLE}" "-DREPO=${PROJECT_SOURCE_DIR}"
+             "-DREPO=${PROJECT_SOURCE_DIR}"
              "-DSCRATCH=${CMAKE_BINARY_DIR}/r6_process/ledger_lint" -P "${_mg652}/ledger_lint.cmake")
     add_test(NAME governance.r6_test_lists_per_area COMMAND ${Python3_EXECUTABLE} -I "${_mg652}/test_test_lists_per_area.py"
              --ctest "${CMAKE_CTEST_COMMAND}" --build-dir "${CMAKE_BINARY_DIR}" --config $<CONFIG>

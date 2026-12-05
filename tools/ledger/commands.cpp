@@ -1086,7 +1086,7 @@ int cmdExtend(const Paths& P, const ExtendArgs& a) {
             return 1;
         }
         if (canon(*cur) != canon(man)) {
-            printLine("STALE " + manShown + " differs from the plan; run `ledger.py extend --round " +
+            printLine("STALE " + manShown + " differs from the plan; run `mg_ledger extend --round " +
                       std::to_string(cfg.round) + " --write-manifest`");
             return 1;
         }
@@ -1137,7 +1137,7 @@ int cmdExtend(const Paths& P, const ExtendArgs& a) {
     saveLedger(P.ledger, *out, L.crlf, nowIso());
     printLine("extended round " + std::to_string(cfg.round) + ": " + std::to_string(newCount) + " records appended (" +
               span + "); " + std::to_string(cfg.baseline) + " prior records unchanged");
-    printLine(std::string("next: python -I scripts/feature_evidence.py; python scripts/ledger.py owner-review --write; ") +
+    printLine(std::string("next: mg_ledger evidence; mg_ledger owner-review --write; ") +
               cfg.audit);  // MG-867: the audit command itself (round 3-5 audits retired)
     return 0;
 }

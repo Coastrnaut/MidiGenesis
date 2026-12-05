@@ -197,7 +197,8 @@ mg_repo_check, is sent to an mg_ledger command, never to a deleted script.
 
 - **FR-001**: The eleven deleted files MUST be removed, and no CTest registration, CMake file under `cmake/` or
   `tests/`, or guarded doc MUST run or name `scripts/ledger.py`, `scripts/feature_evidence.py`, `fixed_now.py` or
-  `writer_form.py` (comments describing which Python code a C++ function was ported from are allowed in C++ sources).
+  `writer_form.py` (comments recording which retired Python function or test a C++ function or a test case reproduces are
+  allowed; they name provenance, not a command to run).
 - **FR-002**: mg_ledger MUST provide `current ID`, `real ID STATE [--note TEXT] [--evidence PATH] [--kind KIND]` and
   `summary` with the exit codes, printed lines and ledger writes of the `ledger.py` commands of the same names on the
   pinned commit. `init` and `amend-round4` are not ported (both only refuse on the current ledger).

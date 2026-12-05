@@ -78,7 +78,7 @@ int cmdEvidence(const std::vector<std::string>& args, const std::optional<fs::pa
         if (check) {
             std::string current = readTextUtf8(page).value_or(std::string());
             if (current != text) {
-                std::fprintf(stderr, "%s is out of date; run python scripts/feature_evidence.py\n",
+                std::fprintf(stderr, "%s is out of date; run mg_ledger evidence\n",
                              shown(p->root, page, kEvidenceRel, false).c_str());
                 return 1;
             }

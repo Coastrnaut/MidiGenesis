@@ -990,7 +990,7 @@ string auditLedger(const Inputs& x, const vector<Value>& mf, const PlanMap& plan
     if (!block || block->isNull()) {
         if (checkIds(ids, 1, HIST, "ledger (pre-extend)", r))
             r.info.push_back("state: pre-extend (643 records MG-001..MG-643; MG-644..MG-827 planned, appended by the lead "
-                             "with `python scripts/ledger.py extend --round 6`, then " + span(S.amended) +
+                             "with `mg_ledger extend --round 6`, then " + span(S.amended) +
                              " with `amend-round6`)");
         return "pre-extend";
     }
@@ -1021,7 +1021,7 @@ string auditLedger(const Inputs& x, const vector<Value>& mf, const PlanMap& plan
         const string got = mgledger::pySliceTo(str(amendsV), 200);
         if (!amendsV.isArray() || entries.empty())
             r.problems.push_back("round6_amendments: " + span(present) +
-                                 " present but no amendment is recorded (`ledger.py amend-round6`), got " + got);
+                                 " present but no amendment is recorded (`mg_ledger amend-round6`), got " + got);
         vector<Value> names;
         for (const auto& e : entries) names.push_back(e.isObject() ? get(e, "name") : Value{});
         bool same = names.size() <= ams.size();
@@ -1030,7 +1030,7 @@ string auditLedger(const Inputs& x, const vector<Value>& mf, const PlanMap& plan
             vector<string> all;
             for (const auto& a : ams) all.push_back(a.name);
             r.problems.push_back("round6_amendments: expected the amendments " + repr(strList(all)) +
-                                 " in order (`ledger.py amend-round6`), got " + got);
+                                 " in order (`mg_ledger amend-round6`), got " + got);
         } else {
             for (size_t i = 0; i < names.size(); ++i) done.push_back(&ams[i]);
             for (size_t i = 0; i < done.size(); ++i) {
@@ -1059,11 +1059,11 @@ string auditLedger(const Inputs& x, const vector<Value>& mf, const PlanMap& plan
                              ")" +
                              (planned.empty() ? string()
                                               : "; " + span(planned) +
-                                                    " planned, appended by the lead with `python scripts/ledger.py amend-round6`"));
+                                                    " planned, appended by the lead with `mg_ledger amend-round6`"));
         }
     } else if (checkIds(ids, 1, TOTAL, "ledger (round6 declared)", r)) {
         r.info.push_back("state: extended (827 records MG-001..MG-827; " + span(S.amended) +
-                         " planned, appended by the lead with `python scripts/ledger.py amend-round6`)");
+                         " planned, appended by the lead with `mg_ledger amend-round6`)");
     }
     std::map<string, Value> cur;
     for (const auto& f : feats) cur.emplace(str(get(f, "id")), f);
