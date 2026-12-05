@@ -1,0 +1,81 @@
+reason,claim,direct,counted,conceded,design_property,reason_grade_now,claim_grade_now,class,family_entries,listing_entries,family,support_predicate,rules,family_outcomes,holm_p,claim_table_status,fallback_used,e39_label,e26_identical,listing_failures,grade_if_support_robust,grade_if_support_mixed,grade_if_null,grade_if_contrary,grade_if_not_run,grade_if_listing_fail,effect,reason_grade_after,claim_grade_after
+C01-R1,C01,5,5,no,no,A,B,listing-only,,E42 E57 E65,,,W-1..W-3,,,,,,,,n/a (no family entry),n/a (no family entry),n/a (no family entry),n/a (no family entry),A (claim B),B (claim B),,,
+C01-R2,C01,2,5,no,no,A,B,listing-only,,E05 E49 E50 E56 E57 E58,,,W-1..W-3 L-1..L-2 OPT,,,,,,,,n/a (no family entry),n/a (no family entry),n/a (no family entry),n/a (no family entry),A (claim B),B (claim B),,,
+C01-R3,C01,1,5,yes,no,B,B,family,E63,E42 E52,C01-R3,E63: holm_p < 0.05 and lower_95(heldout_rate - tuning_rate) > -0.15,O-1..O-6 M-1..M-4 W-1..W-3 L-1..L-2,,,,,,,,B (claim B),B (claim B),B (claim B),C (claim C),B (claim B),B (claim B),,,
+C01-R4,C01,4,4,no,no,A,B,family,E52,E63,C01-R4,E52: holm_p < 0.05 and notes_only_clear_accuracy > 0.90,O-1..O-6 M-1..M-4 L-1..L-2,,,,,,,,A (claim B),A (claim B),B (claim B),C (claim C),A (claim B),B (claim B),,,
+C02-R1,C02,5,5,no,no,A,B,family,E02,,C02-R1,E02: holm_p < 0.05 and hl_shift(full - flat) > 0 on notes-only brief-level form adherence,O-1..O-6 M-1..M-4,,,,,,,,A (claim B),A (claim B),B (claim B),C (claim C),A (claim B),n/a,,,
+C02-R2,C02,3,3,no,no,A,B,unmapped,,,,,U-1,,,,,,,,unmoved by Round 6,unmoved by Round 6,unmoved by Round 6,unmoved by Round 6,unmoved by Round 6,unmoved by Round 6,unmoved by Round 6,A,(G-2 over the claim's reasons)
+C02-R3,C02,4,5,no,no,A,B,listing-only,,E17 E51,,,W-1..W-3 L-1..L-2,,,,,,,,n/a (no family entry),n/a (no family entry),n/a (no family entry),n/a (no family entry),A (claim B),B (claim B),,,
+C02-R4,C02,6,7,no,no,A,B,listing-only,,E29 E50 E56 E57 E59 E65,,,W-1..W-3 L-1..L-2 OPT,,,,,,,,n/a (no family entry),n/a (no family entry),n/a (no family entry),n/a (no family entry),A (claim B),B (claim B),,,
+C03-R1,C03,1,7,no,no,B,B,listing-only,,E41 E51,,,W-1..W-3,,,,,,,,n/a (no family entry),n/a (no family entry),n/a (no family entry),n/a (no family entry),B (claim B),B (claim B),,,
+C03-R2,C03,4,4,no,no,A,B,listing-only,,E03,,,L-1..L-2,,,,,,,,n/a (no family entry),n/a (no family entry),n/a (no family entry),n/a (no family entry),A (claim B),B (claim B),,,
+C03-R3,C03,1,4,no,no,B,B,listing-only,,E42,,,W-1..W-3,,,,,,,,n/a (no family entry),n/a (no family entry),n/a (no family entry),n/a (no family entry),B (claim B),B (claim B),,,
+C03-R4,C03,0,6,no,no,B,B,listing-only,,E01 E49,,,W-1..W-3 OPT,,,,,,,,n/a (no family entry),n/a (no family entry),n/a (no family entry),n/a (no family entry),B (claim B),B (claim B),,,
+C04-R1,C04,2,7,no,no,A,B,unmapped,,,,,U-1,,,,,,,,unmoved by Round 6,unmoved by Round 6,unmoved by Round 6,unmoved by Round 6,unmoved by Round 6,unmoved by Round 6,unmoved by Round 6,A,(G-2 over the claim's reasons)
+C04-R2,C04,3,8,no,no,A,B,unmapped,,,,,U-1,,,,,,,,unmoved by Round 6,unmoved by Round 6,unmoved by Round 6,unmoved by Round 6,unmoved by Round 6,unmoved by Round 6,unmoved by Round 6,A,(G-2 over the claim's reasons)
+C04-R3,C04,1,4,no,no,B,B,family,E47,E48,C04-R3,"E47: holm_p < 0.05 (family C04-R3, computed in R6-090) and hodges_lehmann_shift > 0 over the 24 song differences",O-1..O-6 M-1..M-4 W-1..W-3,,,,,,,,A (claim A),B (claim B),B (claim B),C (claim C),B (claim B),B (claim B),,,
+C04-R4,C04,2,3,no,no,A,B,listing-only,,E06,,,L-1..L-2,,,,,,,,n/a (no family entry),n/a (no family entry),n/a (no family entry),n/a (no family entry),A (claim B),B (claim B),,,
+C05-R1,C05,1,4,yes,no,B,B,listing-only,,E34 E36 E48 E56,,,W-1..W-3,,,,,,,,n/a (no family entry),n/a (no family entry),n/a (no family entry),n/a (no family entry),B (claim B),B (claim B),,,
+C05-R2,C05,2,3,no,no,A,B,family,E05,,C05-R2,E05: holm_p < 0.05 and false_pass_rate < 0.05,O-1..O-6 M-1..M-4,,,,,,,,A (claim B),A (claim B),B (claim B),C (claim C),A (claim B),n/a,,,
+C05-R3,C05,4,5,no,no,A,B,family,E50,E05 E35 E49,C05-R3,E50: holm_p < 0.05 and mean_code_difference(C - B) > 0,O-1..O-6 M-1..M-4 W-1..W-3 L-1..L-2 OPT,,,,,,,,A (claim B),A (claim B),B (claim B),C (claim C),A (claim B),B (claim B),,,
+C05-R4,C05,4,4,yes,no,B,B,unmapped,,,,,U-1,,,,,,,,unmoved by Round 6,unmoved by Round 6,unmoved by Round 6,unmoved by Round 6,unmoved by Round 6,unmoved by Round 6,unmoved by Round 6,B,(G-2 over the claim's reasons)
+C06-R1,C06,3,3,no,no,A,B,family,E29,E47 E50 E58,C06-R1,E29: holm_p < 0.05 and hl_shift(L - O) > 0 on the anytime AUC (evaluations 1-12),O-1..O-6 M-1..M-4 W-1..W-3 L-1..L-2 OPT,,,,,,,,A (claim B),A (claim B),B (claim B),C (claim C),A (claim B),B (claim B),,,
+C06-R2,C06,5,6,yes,no,B,B,unmapped,,,,,U-1,,,,,,,,unmoved by Round 6,unmoved by Round 6,unmoved by Round 6,unmoved by Round 6,unmoved by Round 6,unmoved by Round 6,unmoved by Round 6,B,(G-2 over the claim's reasons)
+C06-R3,C06,6,8,no,no,A,B,listing-only,,E29,,,L-1..L-2 OPT,,,,,,,,n/a (no family entry),n/a (no family entry),n/a (no family entry),n/a (no family entry),A (claim B),B (claim B),,,
+C06-R4,C06,4,5,no,no,A,B,listing-only,,E29 E34 E36 E47 E48,,,W-1..W-3 L-1..L-2 OPT,,,,,,,,n/a (no family entry),n/a (no family entry),n/a (no family entry),n/a (no family entry),A (claim B),B (claim B),,,
+C07-R1,C07,1,4,no,no,B,C,listing-only,,E06 E60,,,W-1..W-3 L-1..L-2,,,,,,,,n/a (no family entry),n/a (no family entry),n/a (no family entry),n/a (no family entry),B (claim C),B (claim C),,,
+C07-R2,C07,1,5,no,yes,C,C,listing-only,,E08,,,L-1..L-2 OPT,,,,,,,,n/a (no family entry),n/a (no family entry),n/a (no family entry),n/a (no family entry),C (claim C),C (claim C),,,
+C07-R3,C07,0,3,no,no,C,C,family,E06,E34 E36,C07-R3,E06: holm_p < 0.05 and adjacent_false_refusal_rate < 0.1,O-1..O-6 M-1..M-4 W-1..W-3,,,,,,,,B (claim C),C (claim C),C (claim C),C (claim C),C (claim C),C (claim C),,,
+C07-R4,C07,2,4,no,no,A,C,unmapped,,,,,U-1,,,,,,,,unmoved by Round 6,unmoved by Round 6,unmoved by Round 6,unmoved by Round 6,unmoved by Round 6,unmoved by Round 6,unmoved by Round 6,A,(G-2 over the claim's reasons)
+C08-R1,C08,1,3,no,no,B,B,listing-only,,E07,,,W-1..W-3 OPT,,,,,,,,n/a (no family entry),n/a (no family entry),n/a (no family entry),n/a (no family entry),B (claim B),B (claim B),,,
+C08-R2,C08,1,4,no,no,B,B,listing-only,,E07,,,W-1..W-3 OPT,,,,,,,,n/a (no family entry),n/a (no family entry),n/a (no family entry),n/a (no family entry),B (claim B),B (claim B),,,
+C08-R3,C08,1,4,no,no,B,B,unmapped,,,,,U-1,,,,,,,,unmoved by Round 6,unmoved by Round 6,unmoved by Round 6,unmoved by Round 6,unmoved by Round 6,unmoved by Round 6,unmoved by Round 6,B,(G-2 over the claim's reasons)
+C08-R4,C08,4,4,yes,no,B,B,listing-only,,E07,,,W-1..W-3 OPT,,,,,,,,n/a (no family entry),n/a (no family entry),n/a (no family entry),n/a (no family entry),B (claim B),B (claim B),,,
+C09-R1,C09,0,3,no,no,C,C,family,E08,,C09-R1,E08: holm_p < 0.05 and loss_count == 0,O-1..O-6 M-1..M-4 OPT,,,,,,,,B (claim C),C (claim C),C (claim C),C (claim C),C (claim C),n/a,,,
+C09-R2,C09,3,5,no,no,A,C,listing-only,,E08,,,L-1..L-2 OPT,,,,,,,,n/a (no family entry),n/a (no family entry),n/a (no family entry),n/a (no family entry),A (claim C),B (claim C),,,
+C09-R3,C09,2,4,no,no,A,C,unmapped,,,,,U-1,,,,,,,,unmoved by Round 6,unmoved by Round 6,unmoved by Round 6,unmoved by Round 6,unmoved by Round 6,unmoved by Round 6,unmoved by Round 6,A,(G-2 over the claim's reasons)
+C09-R4,C09,0,3,no,no,C,C,unmapped,,,,,U-1,,,,,,,,unmoved by Round 6,unmoved by Round 6,unmoved by Round 6,unmoved by Round 6,unmoved by Round 6,unmoved by Round 6,unmoved by Round 6,C,(G-2 over the claim's reasons)
+C10-R1,C10,3,6,no,no,A,C,listing-only,,E15,,,W-1..W-3 OPT,,,,,,,,n/a (no family entry),n/a (no family entry),n/a (no family entry),n/a (no family entry),A (claim C),B (claim C),,,
+C10-R2,C10,2,6,no,no,A,C,unmapped,,,,,U-1,,,,,,,,unmoved by Round 6,unmoved by Round 6,unmoved by Round 6,unmoved by Round 6,unmoved by Round 6,unmoved by Round 6,unmoved by Round 6,A,(G-2 over the claim's reasons)
+C10-R3,C10,6,8,no,no,A,C,listing-only,,E15 E34,,,W-1..W-3 OPT,,,,,,,,n/a (no family entry),n/a (no family entry),n/a (no family entry),n/a (no family entry),A (claim C),B (claim C),,,
+C10-R4,C10,2,4,no,no,A,C,listing-only,,E15,,,W-1..W-3 OPT,,,,,,,,n/a (no family entry),n/a (no family entry),n/a (no family entry),n/a (no family entry),A (claim C),B (claim C),,,
+C11-R1,C11,2,6,no,no,A,C,listing-only,,E56 E58,,,W-1..W-3,,,,,,,,n/a (no family entry),n/a (no family entry),n/a (no family entry),n/a (no family entry),A (claim C),B (claim C),,,
+C11-R2,C11,4,5,yes,no,B,C,listing-only,,E35,,,W-1..W-3,,,,,,,,n/a (no family entry),n/a (no family entry),n/a (no family entry),n/a (no family entry),B (claim C),B (claim C),,,
+C11-R3,C11,3,4,no,no,A,C,listing-only,,E13,,,W-1..W-3,,,,,,,,n/a (no family entry),n/a (no family entry),n/a (no family entry),n/a (no family entry),A (claim C),B (claim C),,,
+C11-R4,C11,3,4,no,no,A,C,listing-only,,E13 E14,,,W-1..W-3,,,,,,,,n/a (no family entry),n/a (no family entry),n/a (no family entry),n/a (no family entry),A (claim C),B (claim C),,,
+C12-R1,C12,5,10,yes,no,B,B,listing-only,,E13 E36,,,W-1..W-3,,,,,,,,n/a (no family entry),n/a (no family entry),n/a (no family entry),n/a (no family entry),B (claim B),B (claim B),,,
+C12-R2,C12,4,6,no,no,A,B,listing-only,,E36,,,W-1..W-3,,,,,,,,n/a (no family entry),n/a (no family entry),n/a (no family entry),n/a (no family entry),A (claim B),B (claim B),,,
+C12-R3,C12,2,6,yes,no,B,B,listing-only,,E13 E14,,,W-1..W-3,,,,,,,,n/a (no family entry),n/a (no family entry),n/a (no family entry),n/a (no family entry),B (claim B),B (claim B),,,
+C12-R4,C12,5,7,no,no,A,B,listing-only,,E29,,,L-1..L-2 OPT,,,,,,,,n/a (no family entry),n/a (no family entry),n/a (no family entry),n/a (no family entry),A (claim B),B (claim B),,,
+C13-R1,C13,1,8,yes,no,B,B,family,E43 E59,E09 E41 E44 E51 E52 E57 E64,C13-R1,"E43: holm_p < 0.05 (family C13-R1, computed in R6-090) and hodges_lehmann_shift > 0 on the 12 holdout songs || E59: holm_p < 0.05 and composite_auc > 0.75 against every trivial generator",O-1..O-6 M-1..M-4 C-2 W-1..W-3 L-1..L-2,,,,,,,,B (claim B),B (claim B),B (claim B),C (claim C),B (claim B),B (claim B),,,
+C13-R2,C13,5,7,no,no,A,B,listing-only,,E39 E59,,,W-1..W-3 L-1..L-2,,,,,,,,n/a (no family entry),n/a (no family entry),n/a (no family entry),n/a (no family entry),A (claim B),B (claim B),,,
+C13-R3,C13,2,5,no,no,A,B,family,E10,,C13-R3,E10: holm_p < 0.05 and hl_shift(unguarded_share - random_share) > 0,O-1..O-6 M-1..M-4,,,,,,,,A (claim B),A (claim B),B (claim B),C (claim C),A (claim B),n/a,,,
+C13-R4,C13,3,9,no,no,A,B,listing-only,,E09 E39 E44 E64,,,W-1..W-3,,,,,,,,n/a (no family entry),n/a (no family entry),n/a (no family entry),n/a (no family entry),A (claim B),B (claim B),,,
+C14-R1,C14,1,2,no,no,B,B,listing-only,,E11 E44,,,W-1..W-3,,,,,,,,n/a (no family entry),n/a (no family entry),n/a (no family entry),n/a (no family entry),B (claim B),B (claim B),,,
+C14-R2,C14,2,5,no,no,A,B,listing-only,,E11 E44,,,W-1..W-3,,,,,,,,n/a (no family entry),n/a (no family entry),n/a (no family entry),n/a (no family entry),A (claim B),B (claim B),,,
+C14-R3,C14,1,4,no,no,B,B,listing-only,,E04,,,L-1..L-2,,,,,,,,n/a (no family entry),n/a (no family entry),n/a (no family entry),n/a (no family entry),B (claim B),B (claim B),,,
+C14-R4,C14,0,4,no,no,B,B,listing-only,,E11 E39,,,W-1..W-3,,,,,,,,n/a (no family entry),n/a (no family entry),n/a (no family entry),n/a (no family entry),B (claim B),B (claim B),,,
+C15-R1,C15,5,5,no,no,A,B,listing-only,,E51,,,W-1..W-3,,,,,,,,n/a (no family entry),n/a (no family entry),n/a (no family entry),n/a (no family entry),A (claim B),B (claim B),,,
+C15-R2,C15,4,4,no,no,A,B,family,E04,E43,C15-R2,E04: holm_p < 0.05 and mean_song_recall > 0.8,O-1..O-6 M-1..M-4 L-1..L-2,,,,,,,,A (claim B),A (claim B),B (claim B),C (claim C),A (claim B),B (claim B),,,
+C15-R3,C15,3,5,no,no,A,B,listing-only,,E02 E43,,,L-1..L-2,,,,,,,,n/a (no family entry),n/a (no family entry),n/a (no family entry),n/a (no family entry),A (claim B),B (claim B),,,
+C15-R4,C15,2,3,no,no,A,B,listing-only,,E02 E41 E51,,,W-1..W-3 L-1..L-2,,,,,,,,n/a (no family entry),n/a (no family entry),n/a (no family entry),n/a (no family entry),A (claim B),B (claim B),,,
+C16-R1,C16,4,4,no,no,A,B,family,E03,,C16-R1,E03: holm_p < 0.05 and median_rho > 0.9 for every parameter (intersection-union p),O-1..O-6 M-1..M-4,,,,,,,,A (claim B),A (claim B),B (claim B),C (claim C),A (claim B),n/a,,,
+C16-R2,C16,3,4,no,no,A,B,unmapped,,,,,U-1,,,,,,,,unmoved by Round 6,unmoved by Round 6,unmoved by Round 6,unmoved by Round 6,unmoved by Round 6,unmoved by Round 6,unmoved by Round 6,A,(G-2 over the claim's reasons)
+C16-R3,C16,2,4,no,no,A,B,listing-only,,E03,,,L-1..L-2,,,,,,,,n/a (no family entry),n/a (no family entry),n/a (no family entry),n/a (no family entry),A (claim B),B (claim B),,,
+C16-R4,C16,2,6,no,no,A,B,unmapped,,,,,U-1,,,,,,,,unmoved by Round 6,unmoved by Round 6,unmoved by Round 6,unmoved by Round 6,unmoved by Round 6,unmoved by Round 6,unmoved by Round 6,A,(G-2 over the claim's reasons)
+C17-R1,C17,4,5,no,no,A,B,listing-only,,E02,,,L-1..L-2,,,,,,,,n/a (no family entry),n/a (no family entry),n/a (no family entry),n/a (no family entry),A (claim B),B (claim B),,,
+C17-R2,C17,1,3,yes,no,B,B,listing-only,,E43,,,L-1..L-2,,,,,,,,n/a (no family entry),n/a (no family entry),n/a (no family entry),n/a (no family entry),B (claim B),B (claim B),,,
+C17-R3,C17,5,7,no,no,A,B,family,E17,E51,C17-R3,E17: holm_p < 0.05 and hl_shift(boundary-aware - current) > 0,O-1..O-6 M-1..M-4 W-1..W-3,,,,,,,,A (claim B),A (claim B),B (claim B),C (claim C),A (claim B),B (claim B),,,
+C17-R4,C17,3,3,no,no,A,B,listing-only,,E03,,,L-1..L-2,,,,,,,,n/a (no family entry),n/a (no family entry),n/a (no family entry),n/a (no family entry),A (claim B),B (claim B),,,
+C18-R1,C18,3,4,no,no,A,C,listing-only,,E31,,,L-1..L-2,,,,,,,,n/a (no family entry),n/a (no family entry),n/a (no family entry),n/a (no family entry),A (claim C),B (claim C),,,
+C18-R2,C18,2,4,no,no,A,C,family,E31,E04 E32,C18-R2,E31: holm_p < 0.05 and hl_shift(A - B) > 0,O-1..O-6 M-1..M-4 L-1..L-2,,,,,,,,A (claim C),A (claim C),B (claim C),C (claim C),A (claim C),B (claim C),,,
+C18-R3,C18,0,4,no,no,C,C,listing-only,,E31,,,L-1..L-2,,,,,,,,n/a (no family entry),n/a (no family entry),n/a (no family entry),n/a (no family entry),C (claim C),C (claim C),,,
+C18-R4,C18,4,5,no,no,A,C,family,E32,E31,C18-R4,E32: holm_p < 0.05 and mean_song_recall > 0.8 and false_flag_upper <= 0.1,O-1..O-6 M-1..M-4 L-1..L-2,,,,,,,,A (claim C),A (claim C),B (claim C),C (claim C),A (claim C),B (claim C),,,
+C19-R1,C19,0,3,no,no,B,B,unmapped,,,,,U-1,,,,,,,,unmoved by Round 6,unmoved by Round 6,unmoved by Round 6,unmoved by Round 6,unmoved by Round 6,unmoved by Round 6,unmoved by Round 6,B,(G-2 over the claim's reasons)
+C19-R2,C19,3,3,no,no,A,B,listing-only,,E04 E32,,,L-1..L-2,,,,,,,,n/a (no family entry),n/a (no family entry),n/a (no family entry),n/a (no family entry),A (claim B),B (claim B),,,
+C19-R3,C19,1,4,yes,no,B,B,unmapped,,,,,U-1,,,,,,,,unmoved by Round 6,unmoved by Round 6,unmoved by Round 6,unmoved by Round 6,unmoved by Round 6,unmoved by Round 6,unmoved by Round 6,B,(G-2 over the claim's reasons)
+C19-R4,C19,4,7,no,no,A,B,unmapped,,,,,U-1,,,,,,,,unmoved by Round 6,unmoved by Round 6,unmoved by Round 6,unmoved by Round 6,unmoved by Round 6,unmoved by Round 6,unmoved by Round 6,A,(G-2 over the claim's reasons)
+C20-R1,C20,3,8,yes,no,B,B,listing-only,,E01 E26,,,W-1..W-3 OPT,,,,,,,,n/a (no family entry),n/a (no family entry),n/a (no family entry),n/a (no family entry),B (claim B),B (claim B),,,
+C20-R2,C20,4,4,no,no,A,B,listing-only,,E41 E52 E58,,,W-1..W-3 L-1..L-2,,,,,,,,n/a (no family entry),n/a (no family entry),n/a (no family entry),n/a (no family entry),A (claim B),B (claim B),,,
+C20-R3,C20,4,4,yes,no,B,B,listing-only,,E01 E26 E39 E41 E49,,,W-1..W-3 OPT,,,,,,,,n/a (no family entry),n/a (no family entry),n/a (no family entry),n/a (no family entry),B (claim B),B (claim B),,,
+C20-R4,C20,2,7,yes,no,B,B,listing-only,,E02 E26 E46,,,W-1..W-3 L-1..L-2,,,,,,,,n/a (no family entry),n/a (no family entry),n/a (no family entry),n/a (no family entry),B (claim B),B (claim B),,,
