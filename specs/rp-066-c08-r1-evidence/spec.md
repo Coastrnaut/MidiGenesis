@@ -16,7 +16,7 @@ lit/C08.json, lit/search-log-C08.jsonl, lit/screening-C08.csv."
 ## Context and baseline
 
 Umbrella: `specs/rp-001-evidence-round2` (definitions reused unchanged). Baseline in `docs/lab/paper/lit/C08.json`
-(after the review-fix pass f274dff4): C08-R1 status `narrowed`, 3 counted full-text links, all `direct` in
+(after the review-fix pass 560379dd): C08-R1 status `narrowed`, 3 counted full-text links, all `direct` in
 `claim-evidence-matrix.csv` (authoritative reviewer labels): Raffel and Ellis 2016 (MIDIfesto, ISMIR), Dong et al. 2020
 (MusPy, arXiv 2008.01951), Cancino-Chacón et al. 2022 (Partitura, arXiv 2206.01071). Contrary: the MIDIfesto's own
 metadata measurements (key events often a default C major). The round-2 review (`lit/review-round2-C07-C08-C09-C20.json`)

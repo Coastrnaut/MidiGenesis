@@ -1,6 +1,6 @@
 # RP-171 status: Round 6 prompt dry-run
 
-Status: done (lead commits). Baseline: origin/main fc24fa1b (after `git fetch`). Spec Kit: specify, clarify, plan, checklist (+review), tasks, analyze (0 CRITICAL/HIGH), implement and converge (converged) all ran.
+Status: done (lead commits). Baseline: origin/main 1e7fa694 (after `git fetch`). Spec Kit: specify, clarify, plan, checklist (+review), tasks, analyze (0 CRITICAL/HIGH), implement and converge (converged) all ran.
 
 Sampled sections: R6-230 (evidence build freeze), R6-245 (sealed holdout authoring), R6-066 (a0 studio CLI: plan edit and MGL apply), R6-196 (T30 Python studio client), R6-221 (experiment E57), R6-090 (release pack).
 
@@ -10,7 +10,7 @@ Class S is feature-specific, T is template-wide (each T finding got a validator 
 
 | ID | Section | Finding | Fix (generator) | Validator check |
 |----|---------|---------|-----------------|-----------------|
-| F1 | R6-230 | `fix/r5-prompt-key-parser` (0770f7e8) is not merged into origin/main and no feature owns the merge, so the freeze would wait for a person | New feature **R6-246** merges the branch (named tests core.prompt_key, cli.prompt_key_bare/default/flat from the branch), records the tempo branch 16d16a5c (red phase only) as `excluded` in parser-inputs.json; R6-230 copies it (blocks/a10_recorded_llm.py, r6_features.KEY_PARSER) | S: owner present, precedes R6-230, names the branch |
+| F1 | R6-230 | `fix/r5-prompt-key-parser` (4effd7d0) is not merged into origin/main and no feature owns the merge, so the freeze would wait for a person | New feature **R6-246** merges the branch (named tests core.prompt_key, cli.prompt_key_bare/default/flat from the branch), records the tempo branch e0ccb5c0 (red phase only) as `excluded` in parser-inputs.json; R6-230 copies it (blocks/a10_recorded_llm.py, r6_features.KEY_PARSER) | S: owner present, precedes R6-230, names the branch |
 | F2 | R6-230, R6-002, P6 | Runner checks "each binary's `--version --json`", but R6-003 only adds it to `midigenesis` and prints no source commit | R6-003 also prints the source commit (configure time, `-dirty`) and the Qt flag; the runner and freeze identify each configuration tree by its `midigenesis --version --json` (TREE_CHECK) | S: R6-003 acceptance names the source commit |
 | F3 | R6-230 | release and fp-fast-probe share configure preset windows-msvc (binaryDir build/windows-msvc); build presets cannot write to out/r6-evidence | CONFIGS: `cmake --preset <configure> -B <tree>`, `cmake --build <tree> --config Release`; fp-fast-probe via CXXFLAGS=/fp:fast at first configure | none (S) |
 | F4 | R6-230/235/245, P6, all experiments | `out/r6-evidence/<commit>` and `out/r6-holdout/` were relative, so each slot would resolve its own copy; R6-245 writing to the main checkout contradicted P1 ("work only in {slot}") | P1 `{main}` placeholder plus the one exception for the two shared gitignored dirs; EVIDENCE_ROOT and HOLDOUT_DIR use `{main}/` | T: every such path carries `{main}/` |
@@ -68,7 +68,7 @@ Other untracked files (docs/lab/eng-support/, specs/rp-167-*, specs/rp-170-*) be
 
 - The dry-run was done on paper. The three evidence-tree builds of R6-230 and the R6-246 merge conflicts (115 main commits since the branch's merge base) were not executed.
 
-## Extra scope from the lead (after d74af13b)
+## Extra scope from the lead (after 3e72c1f3)
 
 Sources: docs/lab/eng-support/cli-scriptability.md (RP-169), claims-code-delta.md (RP-168), golden-churn.md (RP-170) and process-friction.md (RP-167). Round 5 was frozen on 2026-12-03, so its open engineering items move into Round 6.
 
@@ -93,7 +93,7 @@ STUDIO_STEPS (r6_features.py) lists the experiment steps RP-169 found without a 
 - New **R6-247** (research-only): README status paragraph plus governance.r6_readme_status against the ledger (N6); README loopback wording matches probeAllowed (N8); engines.md "platform-independent" scoped to the same build, with a pointer to E01 and mismatch item 16 (N5); spec 215 soft-tempo amendment (item 5).
 - New **R6-248** (build): `album metrics` in the ws_cli usage (N9); the analysis.h:50 comment states the tested catalogue size (N10).
 - Folded into existing features: item 1 into R6-056 (palette and signature checked, more than one arc template); item 3 into R6-044 (unpinned default announced, `selection: newest`); item 8 into R6-008 (screenOriginality gets its product caller); item 9 into R6-047 (consent_policy checks the bind address).
-- Premises moved to the "fixed in Round 5" state: R6-005 (no longer the 39-metric list; item 13), R6-007 (adherence already reachable from CLI and MCP, ae422378, item 11), R6-011 (critique loop reachable through the compose route, ae422378, item 12), the R6-017 failure line and theme T4 (TEMPO divergence announced, ae422378), theme T2, and the a6 benchmark wording ("default metric set"). Items 10, 11, 12, 13, 15 and 23 get no feature. No experiment entry stated these premises.
+- Premises moved to the "fixed in Round 5" state: R6-005 (no longer the 39-metric list; item 13), R6-007 (adherence already reachable from CLI and MCP, c6c4fc05, item 11), R6-011 (critique loop reachable through the compose route, c6c4fc05, item 12), the R6-017 failure line and theme T4 (TEMPO divergence announced, c6c4fc05), theme T2, and the a6 benchmark wording ("default metric set"). Items 10, 11, 12, 13, 15 and 23 get no feature. No experiment entry stated these premises.
 
 ### RP-170 stable goldens: new R6-249 (batch 2, depends only on R6-001)
 
@@ -123,4 +123,4 @@ I verified both checks with planted defects: an unowned `studio lab rank` and R6
 
 ### Counts after the extra scope
 
-**183 features** (+R6-247, R6-248, R6-249, R6-250 since the 179 of d74af13b), **34 batches**, **42 experiments**. Batch 2: R6-003 R6-006 R6-010 R6-027 R6-245 R6-247 R6-249 R6-250. validate_round6.py: errors 0.
+**183 features** (+R6-247, R6-248, R6-249, R6-250 since the 179 of 3e72c1f3), **34 batches**, **42 experiments**. Batch 2: R6-003 R6-006 R6-010 R6-027 R6-245 R6-247 R6-249 R6-250. validate_round6.py: errors 0.

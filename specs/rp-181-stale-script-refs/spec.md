@@ -10,7 +10,7 @@ instructions that tell a reader to run a deleted script need the new command.
 ## Context
 
 Engineering replaced the repository's Python and PowerShell checks with C++ and CMake tools and deleted the old
-scripts. Product code was cleaned on main (a8c8e4273), and MG-869 (e9bd49e26) deleted the last gate and slot scripts
+scripts. Product code was cleaned on main (88dce8095), and MG-869 (157ad8dca) deleted the last gate and slot scripts
 and moved the DAW and Hyper-V owner scripts. Engineering's scan lists 1086 lines in research-owned files (everything
 under `docs/lab` except `docs/lab/engineering`) that name a deleted script. Most of these lines record what was run,
 what an inventory found or what a plan proposed; they are history and stay as written. A reader who follows a line
@@ -105,13 +105,13 @@ listed with its file and line.
   `old` was replaced by `new` in MG-NNN)" or "(2026-12-05: `old` was retired in MG-NNN)", naming the tool subcommand,
   CMake script or CTest name.
 - **FR-004**: Lines classified as history or protected MUST be byte-identical after the cleanup, compared with the same
-  file at research/paper commit eac7a8875 (the revision at which the scan was taken up); a line that moved only because a
+  file at research/paper commit 882619313 (the revision at which the scan was taken up); a line that moved only because a
   note was inserted above it counts as unchanged.
 - **FR-005**: The cleanup MUST NOT edit the manuscript, `docs/lab/paper/lit/`, measured result files, fixtures, JSON
   data files, engineering-owned `docs/lab/engineering/`, or code behaviour of research tools.
 - **FR-006**: Successors MUST be taken, in this order, from the rename map (`docs/lab/process/cpp-tooling-renames.md`),
   the port parity records (`tests/repo_check/parity/*.json`) and the feature specs named there, as they stand on
-  origin/main 2a5a225ee (fetched 2026-12-05); MG-869 (e9bd49e26) for the gate, slot and owner scripts.
+  origin/main 19af21125 (fetched 2026-12-05); MG-869 (157ad8dca) for the gate, slot and owner scripts.
 - **FR-007**: A report `docs/lab/process/stale-script-refs-rp181.md` MUST give per-file counts per class, list every
   updated and noted line, and state the classification rule.
 - **FR-008**: The docs/governance checks that read research documents MUST pass after the edits, or the report MUST

@@ -13,7 +13,7 @@ no product change (FR-010).
 ## Technical Context
 
 **Language/Version**: Markdown deliverables; shell (Git Bash) and `python -I` helper commands for reproductions
-**Primary Dependencies**: Release programs copied to `out/rp178/bin/` (built from main 04c1082c, 2026-12-04 11:19),
+**Primary Dependencies**: Release programs copied to `out/rp178/bin/` (built from main 3c6faaa9, 2026-12-04 11:19),
 Qt 6.11.1 msvc2022_64 runtime on PATH (`C:/Qt/6.11.1/msvc2022_64/bin`), the repository tests and docs read-only
 **Storage**: area files in `docs/lab/eng-support/bug-audit/`; scratch in gitignored `out/rp178/<area>/`
 **Testing**: finding-format check (quickstart step 3); `grep -c "\- \[ \]"` on checklists; quality gate scan

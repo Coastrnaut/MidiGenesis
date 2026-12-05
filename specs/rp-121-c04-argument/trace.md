@@ -27,12 +27,12 @@ rows with `counted = True` (row numbers are file lines), `counterarguments.md` Â
 | Experiments | Concurrent agents and semantic clashes are untested | `experiments.md` X4 notes ("one command-line principal"); C04-R4 redteam_response RT4-02 |
 | Edges | depends on C05 (tool-grounded critics) | `argument-map.md` C05 claim; C04-R3 revised_text (deterministic analyzers) |
 | Edges | depends on C07 (spatial conflicts only) | `argument-map.md` C07 claim (revision-aware edit contracts); C04-R4 revised_text (spatial scope); review-round4 node_review edges |
-| Edges | qualified by C10 (consent) (commit e78113c6, RP-002 edges reconciliation) | `argument-map.md` C10 claim (explicit offline and remote boundaries; consent bounds provider use); `argument-nodes/C10.md` Edges "qualifies C04-C06 (consent bounds provider use; reciprocated)" |
+| Edges | qualified by C10 (consent) (commit 9c99dd5e, RP-002 edges reconciliation) | `argument-map.md` C10 claim (explicit offline and remote boundaries; consent bounds provider use); `argument-nodes/C10.md` Edges "qualifies C04-C06 (consent bounds provider use; reciprocated)" |
 | Edges | qualified by C12 | `argument-map.md` C12 claim (budget reservation and bounded calls) |
 | Edges | qualified by C13 | `argument-map.md` C13 claim (symbolic metrics are diagnostics) |
 
 ## Edge decisions
-- Kept: C05, C07 (depends on); C10 (from commit e78113c6, 2026-12-03, reciprocating C10's "qualifies C04-C06"), C12, C13 (qualified by). None of them depends on C04, so there is no circular support.
+- Kept: C05, C07 (depends on); C10 (from commit 9c99dd5e, 2026-12-03, reciprocating C10's "qualifies C04-C06"), C12, C13 (qualified by). None of them depends on C04, so there is no circular support.
 - Not proposed: C06 (sibling in pillar P3, no dependency either way); C09 (versioned persistence bears on C04 only
   through C07); C11 (provider boundaries bound cost but are not premises of C04); C10 was listed here until the 2026-12-03 edges reconciliation added "qualified by C10 (consent)". The pillar-level
   dependencies in `argument-map.md` (P3 needs P4 and P5) remain with the lead's merge.

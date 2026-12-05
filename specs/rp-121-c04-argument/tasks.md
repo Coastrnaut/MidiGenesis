@@ -80,7 +80,7 @@ MVP = the six-field node (US1 + US2 together, as the node is one block); then tr
 ## Phase 12: Warrant joining clause (RP-002 FR-002, checklist review 2026-12-03)
 
 - [X] T035 Add the FR-002 joining clause to the Warrant of docs/lab/paper/argument-nodes/C04.md (RP-002 T046): "Jointly: R1 partitions, R2 plans, R3 checks and R4 spatially separates the work, structuring it for one agent or several." (revised_claim sentence 1; C04-R1..R4 revised_text); no trims needed; six fields 252 -> 272 (RP-002 rule: six field lines, bold labels included; heading, bullet markers, Check excluded); Edges unchanged
-- [X] T036 Add trace.md rows for the joining clause and for the Edges entry "qualified by C10 (consent)" (commit e78113c6); update Edge decisions (C10 moved from not proposed to kept) and the Word count section
+- [X] T036 Add trace.md rows for the joining clause and for the Edges entry "qualified by C10 (consent)" (commit 9c99dd5e); update Edge decisions (C10 moved from not proposed to kept) and the Word count section
 
 ## Phase 13: Joining-clause review (independent reviewer, 2026-12-03)
 

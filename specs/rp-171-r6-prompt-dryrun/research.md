@@ -1,10 +1,10 @@
 # Research: findings of the dry-run (RP-171)
 
-Baseline origin/main fc24fa1b. Class: S = feature-specific, T = template-wide (gets a validator check).
+Baseline origin/main 1e7fa694. Class: S = feature-specific, T = template-wide (gets a validator check).
 
 | ID | Section | Property | Evidence | Class | Decision (fix) |
 |----|---------|----------|----------|-------|----------------|
-| F1 | R6-230 | completability | `fix/r5-prompt-key-parser` (0770f7e8) is not an ancestor of origin/main; no feature owns its merge; R6-230 must refuse until `merged` | S | New feature R6-246 merges it (pre-freeze product feature, so it precedes R6-230); tempo branch 16d16a5c is red phase only, default `excluded`, recorded by R6-246; validator: the owner of the key-parser merge precedes R6-230 |
+| F1 | R6-230 | completability | `fix/r5-prompt-key-parser` (4effd7d0) is not an ancestor of origin/main; no feature owns its merge; R6-230 must refuse until `merged` | S | New feature R6-246 merges it (pre-freeze product feature, so it precedes R6-230); tempo branch e0ccb5c0 is red phase only, default `excluded`, recorded by R6-246; validator: the owner of the key-parser merge precedes R6-230 |
 | F2 | R6-230, R6-002, P6 | provision | R6-003 prints `midigenesis --version --json` with 4 fields, no source commit; the runner checks "each binary" (midigenesis_ws, midigenesis_studio_core have no such flag) | S | R6-003 adds source commit and Qt flag; the runner and R6-230 check each configuration tree through its `midigenesis --version --json`; validator: R6-003 acceptance names the source commit |
 | F3 | R6-230 | existence | CMakePresets: release and fp-fast-probe both use configure preset windows-msvc (binaryDir build/windows-msvc); build presets cannot target out/r6-evidence | S | CONFIGS text: `cmake --preset <configure> -B <dir>`, `cmake --build <dir> --config Release`; fp-fast-probe via CXXFLAGS=/fp:fast at first configure |
 | F4 | R6-230, R6-245, R6-235, P6, every experiment | contradiction | `out/r6-evidence/<commit>` and `out/r6-holdout/` are relative; each agent works in its own slot (P1) so the paths resolve to different trees | T | P1 `{main}` placeholder (the main checkout) and an explicit exception for the two shared gitignored dirs; validator: every such path is prefixed `{main}/` |

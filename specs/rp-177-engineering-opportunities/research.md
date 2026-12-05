@@ -35,7 +35,7 @@
 
 ## R6 Code tree
 
-- Decision: gap references read from the research/paper worktree at its HEAD commit (recorded); pin 6e97dd06 allowed
+- Decision: gap references read from the research/paper worktree at its HEAD commit (recorded); pin f30c9b8d allowed
   when named.
 - Rationale: the worktree tracks main; the main checkout is shared and must not be touched.
 

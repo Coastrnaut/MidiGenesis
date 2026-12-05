@@ -159,7 +159,7 @@ register has round-2 grades for all 20 claims; manuscript Section 7.1 covers bot
   changes, and the claim-strength register MUST record round-2 grades for all 20 claims on the same rubric.
 - **FR-010**: Manuscript Section 7.1 MUST describe both simulated review waves and the fact audit, and state that they
   were done by LLM agents, not people.
-- **FR-011**: Measured results stay attributed to the pinned build 6e97dd06; no experiment reruns, no paid model calls,
+- **FR-011**: Measured results stay attributed to the pinned build f30c9b8d; no experiment reruns, no paid model calls,
   open-access full text only, no paywall or bot-check bypass, no Semantic Scholar, quotes under 15 words.
 - **FR-012**: The ledger entry RP-180, the task list and the status file MUST be updated as work lands.
 
@@ -192,6 +192,6 @@ register has round-2 grades for all 20 claims; manuscript Section 7.1 covers bot
   USD and a keyword search 0.001 USD (measured in RP-179).
 - The RP-179 briefs, rubric, counting rule and answer types are reused; round-16 verifier files follow the round-15
   format.
-- Fact-audit agents may read the pinned code with `git show 6e97dd06:<path>` and the committed experiment data; they do
+- Fact-audit agents may read the pinned code with `git show f30c9b8d:<path>` and the committed experiment data; they do
   not rebuild or rerun anything.
 - Referees are LLM agents with assigned lenses, as in RP-179; the manuscript says so.

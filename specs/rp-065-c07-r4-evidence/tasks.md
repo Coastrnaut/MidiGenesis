@@ -54,7 +54,7 @@ MVP = US1 (count and derivative status). US2 is record hygiene.
 - [X] T013 Rewrite the garbled first sentence of claim-level `gaps` and add that stale refusal is whole-score granularity in SeraEdit and X4, so refusals of stale but disjoint, mergeable proposals (Bailis et al., by analogy) are unmeasured, per review-round3-C07.json claim_level_review.gaps (partial)
 - [X] T014 Add to the C07-R4 Agrawal et al. 1987 contrary `bearing` the balance point that optimistic control did best at low, interactive load (Sec 7), with a `lead_fix` marker, per review-round3-C07.json contrary_reviews[1] (partial)
 - [X] T015 Append a `wording_log` line recording the round-3 fixes, including that the earlier closest_work edit misattributed CC BY 4.0 to the Zenodo deposit, per review-round3-C07.json claim_level_review.wording_log (missing)
-- [X] T016 Lead: re-check the round-3 claim-level and C07-R4 fixes, then rerun `docs/lab/paper/tools/integrate.py` (missing; owned by the lead) — done: lit/review-round4-C07.json and review-round5-C07.json (closure), fixes ad170529; ledger RP-065 done ef1b3dff
+- [X] T016 Lead: re-check the round-3 claim-level and C07-R4 fixes, then rerun `docs/lab/paper/tools/integrate.py` (missing; owned by the lead) — done: lit/review-round4-C07.json and review-round5-C07.json (closure), fixes 72ebf06c; ledger RP-065 done ac8ee31f
 
 ## Phase 7: Convergence
 

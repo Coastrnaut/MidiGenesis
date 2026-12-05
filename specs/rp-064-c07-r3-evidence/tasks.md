@@ -57,7 +57,7 @@ MVP = US1 (removes the contradiction). US2 confirms the reviewed note; US3 only 
 - [X] T011 Add the reviewer-proposed one-line `no_direct_search` string to C07-R3 in `docs/lab/paper/lit/C07.json` (persistent user-set lock sub-question; 4 OpenAlex queries RP-064 plus 2 reviewer queries), per review-round3-C07.json no_direct_search_review C07-R3 and FR-005 (missing)
 - [X] T012 Screen arXiv 2609.34994 for C07-R3/R4: identity via OpenAlex (W7214754139); if open access, cache the PDF in `docs/pdf/` with sha256, read the locator, and either add it as a C07-R3 link (revision 3, music_domain true, unreviewed, full link fields) or record the exclusion reason; log queries in `docs/lab/paper/lit/search-log-C07.jsonl` and a row in `docs/lab/paper/lit/screening-C07.csv`, per review-round3-C07.json missed_candidates and FR-004/FR-005 (missing)
 - [X] T013 Add to C07-R3 `argument_note` that the persistent-lock gap rests on a logged search (RP-064), staying at 4 sentences, per review-round3-C07.json argument_notes C07-R3 (partial)
-- [X] T014 Lead: re-check the round-3 C07-R3 fixes and any merged candidate, then rerun `docs/lab/paper/tools/integrate.py` (missing; owned by the lead) — done: lit/review-round4-C07.json and review-round5-C07.json (closure), fixes cb69a200 and ad170529; ledger RP-064 done ef1b3dff
+- [X] T014 Lead: re-check the round-3 C07-R3 fixes and any merged candidate, then rerun `docs/lab/paper/tools/integrate.py` (missing; owned by the lead) — done: lit/review-round4-C07.json and review-round5-C07.json (closure), fixes 45c6ae69 and 72ebf06c; ledger RP-064 done ac8ee31f
 
 ## Phase 9: Convergence
 
@@ -82,7 +82,7 @@ MVP = US1 (removes the contradiction). US2 confirms the reviewed note; US3 only 
 
 ## Phase 11: Convergence
 
-- [X] T030 Re-read origin/main (a3408665) src/orchestration/state.cpp:333-369, src/mgl/transaction.cpp:93-103, src/workspace/service.cpp:508-524 and include/midigenesis/core/score.h:67-76, then narrow the Governance Decay (doi:10.48550/arxiv.2606.22528) contrary `bearing` in C07-R3 with the reviewer's section-grain wording, logging the previous wording, per review-round5-C07 W2 and code_citation_audit.errors[1] (contradicts)
+- [X] T030 Re-read origin/main (ef73eb90) src/orchestration/state.cpp:333-369, src/mgl/transaction.cpp:93-103, src/workspace/service.cpp:508-524 and include/midigenesis/core/score.h:67-76, then narrow the Governance Decay (doi:10.48550/arxiv.2606.22528) contrary `bearing` in C07-R3 with the reviewer's section-grain wording, logging the previous wording, per review-round5-C07 W2 and code_citation_audit.errors[1] (contradicts)
 - [X] T031 Add the section-grain caveat to C07-R3 `argument_note` ('(for a locked section only its record; its notes through MGL operations or a region lock)'), logging the previous wording, per review-round5-C07 W3 and argument_notes[2] (partial)
 - [X] T032 Rewrite the C07-R3 `revised_text` parenthesis so it says the notes of a locked section are protected only by MGL region operations or a region lock and an envelope-level proposal that changes them is accepted, logging the previous wording, per review-round5-C07 W4 and code_citation_audit.errors[0] (contradicts)
 - [X] T033 Add 'reviewed (review-round4-C07)' suffixes to the two C07-R3 link `change` fields (MOODS, SeraEdit) that still say 'needs independent re-review', per review-round5-C07 W9 (partial)

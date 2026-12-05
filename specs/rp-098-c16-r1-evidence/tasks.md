@@ -10,7 +10,7 @@ Every shell command sets `SPECIFY_FEATURE_DIRECTORY=specs/rp-098-c16-r1-evidence
 - [X] T001 Create scratch dir %USERPROFILE%/AppData/Local/Temp/claude/86cb68cd55a1d0bc/11a82ecd-8dae-4e3c-9afd-47feb53dc079/scratchpad/sk-c16/ for extracted text and registry responses (never inside the repo)
 
 ## Phase 2: Foundational
-- [X] T002 Re-read lit/C16.json after "proceed" (review-fix commit f274dff4 or later) and save C16-R1's links (3 counted, 3 direct), contrary keys and argument_note as the pre-merge snapshot in the scratch dir
+- [X] T002 Re-read lit/C16.json after "proceed" (review-fix commit 560379dd or later) and save C16-R1's links (3 counted, 3 direct), contrary keys and argument_note as the pre-merge snapshot in the scratch dir
 
 ## Phase 3: User Story 1 - Scout candidate verified and merged or dropped (P1)
 Goal: BEAT verified and merged into C16-R1.links, or dropped with a logged reason.

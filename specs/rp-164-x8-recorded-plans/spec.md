@@ -154,7 +154,7 @@ arm's plan files.
 
 ## Assumptions
 
-- Pinned build 6e97dd06 binaries in the research worktree are the reference; MG-286 plans were generated earlier
+- Pinned build f30c9b8d binaries in the research worktree are the reference; MG-286 plans were generated earlier
   (2026-12-01/02) on a different build.
 - The CLI compile path is the reference realiser; its engine fallback default may differ from the benchmark's
   (fallbacks are counted from compiler output).
