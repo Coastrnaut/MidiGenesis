@@ -1,131 +1,184 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: Adherence instrument in the studio CLI and MCP
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `feat/mg-668-adherence-instrument`
 
-**Created**: [DATE]
+**Created**: 2026-12-05
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: MG-668 (R6-007), theme T2 (Research instruments in CLI and MCP); informs paper reasons C01-R3, C01-R4, C04-R2,
+C17-R3 (inventory.md; moves no claim reason). Spec Kit prompts: docs/lab/round6/prompts.md#r6-007.
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+### User Story 1 - Check a song against its plan and brief from the studio CLI (Priority: P1)
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+An experiment runner or agent has a brief (the checkable targets of a prose brief), the MGL plan written for it and a
+realised song. They run `midigenesis_ws studio adherence --brief <json> --plan <mgl> --score <file> --json` and get one
+`mg.studio.cli/1` envelope whose result lists, field by field, whether the plan meets the brief (tempo, metre, key,
+length, sections) and whether the song meets the plan (tempo, metre, key, length, sections, chords), each with pass or
+fail and a numeric margin, plus a realised-key check from the notes only, the shipped key estimate labelled `shipped`
+beside it, and chord fit per track.
 
-### User Story 1 - [Brief Title] (Priority: P1)
+**Why this priority**: every Round 6 experiment that measures adherence (E02, E03) needs this one scriptable command
+with JSON in and out; without it no adherence number can be produced through the studio CLI.
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: `cli.r6_studio_adherence` runs the command on the frozen R6-004 fixtures (brief sidecar, plan,
+song realised from the plan) and on planted variants, and compares golden reports.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** the R6-004 brief sidecar main-01, its plan main-01.mgl and a song realised from that plan, **When** the
+   command runs with `--json`, **Then** the exit code is 0, `result.outcome` is `pass`, and every stated field of
+   `plan_vs_brief` and `score_vs_plan` has `pass: true` and margin 0 (length within one bar).
+2. **Given** a plan whose TEMPO differs from the brief's tempo by +8 BPM, **When** the command runs, **Then**
+   `plan_vs_brief.tempo` has `pass: false` and margin `+8`, and the metre, key, length and sections fields still pass.
+3. **Given** a song whose tempo differs from the plan, **When** the command runs, **Then** `score_vs_plan.tempo` fails
+   with the signed BPM margin and no other `score_vs_plan` field fails.
+4. **Given** a song whose notes are transposed away from the plan key while its chord map and declared key are kept,
+   **When** the command runs, **Then** `score_vs_plan.key` fails with the tonic distance as margin, and the declared key
+   (still equal to the plan) does not make it pass.
+5. **Given** a song whose section count differs from the plan while its total length stays the same, **When** the
+   command runs, **Then** `score_vs_plan.sections` fails with the count difference as margin and `score_vs_plan.length`
+   passes.
+6. **Given** a song whose chord map alone differs from the plan's chords, **When** the command runs, **Then**
+   `score_vs_plan.chords` fails with the number of mismatching chords as margin, and the realised key equals the realised
+   key of the unchanged song.
+7. **Given** a missing `--plan`, an unreadable brief file, a brief that is not valid JSON or a plan that does not
+   load, **When** the command runs, **Then** it exits with the R6-061 table code (2 usage, 3 I/O, 4 parse, 5 validation),
+   `ok` is false, the error code is named and no report is printed.
 
 ---
 
-### User Story 2 - [Brief Title] (Priority: P2)
+### User Story 2 - Ask the same question over MCP (Priority: P2)
 
-[Describe this user journey in plain language]
+An agent connected over MCP calls the existing read-only tool `evaluate.adherence` on an opened project or candidate,
+giving the plan as MGL text (and optionally a brief). The result carries the same per-field report as the CLI. No second
+adherence tool is added; calls without a plan behave exactly as before.
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: in-app and external agents check their own work through MCP; one tool keeps the role tool
+subsets within their 20-tool limit.
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: `mcp.r6_evaluate_adherence` calls the tool on a project opened from a plan, with matching and
+planted inputs, and checks the per-field verdicts, the unchanged legacy output and the refusals.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a project opened from plan P, **When** `evaluate.adherence` is called with `plan` = P's text, **Then** the
+   result holds an `instrument` object whose `score_vs_plan` fields all pass and whose `realised_key` and `shipped` keys
+   are both present and labelled.
+2. **Given** the same project, **When** it is called with `plan` = P with a changed TEMPO, **Then**
+   `instrument.score_vs_plan.tempo` fails with the signed margin.
+3. **Given** a call with `brief` or `mgl` only (no `plan`), **When** it runs, **Then** the output is the existing
+   adherence document with no `instrument` object (backward compatible).
+4. **Given** a call with both `brief` and `mgl`, an unknown field, or neither `brief`, `mgl` nor `plan`, **When** it
+   runs, **Then** the call is refused and the project revision is unchanged.
 
 ---
 
-### User Story 3 - [Brief Title] (Priority: P3)
+### User Story 3 - Trust the realised-key check (Priority: P1)
 
-[Describe this user journey in plain language]
+A researcher must be sure that the key the song is judged in comes from the notes, not from what the song or its chord
+map declares.
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: a key check that reads the declared key or the chord map is circular and makes the adherence
+claim worthless; the failure line of this feature names it.
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: `core.r6_adherence_planted` builds planted variants in process and checks the key fields.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** a song and a copy with only its chord map changed, **When** both are checked, **Then** the realised key
+   (`realised_key`, notes only) and its confidence are identical, while the `shipped` estimate is reported separately and
+   labelled `shipped`.
+2. **Given** a song and a copy with only its declared key changed, **When** both are checked, **Then** the realised key
+   and the `score_vs_plan.key` verdict are identical.
+3. **Given** a song transposed by two semitones, **When** it is checked against the original plan, **Then**
+   `score_vs_plan.key` fails.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- The brief prose does not state a field (for example a level-1 brief without a stated length): the field is still
+  compared when the sidecar holds a value, and the sidecar's `stated_in_text` flag is copied into the field; a field
+  the brief does not give at all is reported `given: false` with `pass: null` and `margin: null` and never counts as a
+  failure.
+- No `--brief`: `plan_vs_brief` is absent and only `score_vs_plan` is judged.
+- The score has no chord map (for example a plain MIDI file): `score_vs_plan.chords` and the per-track chord fit are
+  reported as not estimable (`pass: null`) with a reason, never as 0 or as pass.
+- A track without pitched notes or a drum track: left out of chord fit.
+- A plan in a mode other than major or minor (dorian, mixolydian, lydian, phrygian, locrian): the realised-key check
+  compares the estimate's scale pitch-class set with the plan mode's set, because the notes-only estimate knows only
+  major and minor; the rule used is named in the report.
+- `--score` together with `--project` or `--input`: refused as a usage error.
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: The studio command `studio adherence` MUST be available on `midigenesis_ws` and on the Qt-free host
+  `midigenesis_studio_core`, follow the R6-061 envelope and exit-code conventions, and add no alias to the legacy
+  `midigenesis` executable.
+- **FR-002**: `--plan FILE` (an MGL plan, text or JSON) MUST be required; `--brief FILE` MUST be optional and accept a
+  brief-targets sidecar (`midigenesis.r6.brief_targets.v1`) or a `midigenesis.brief/1` object; `--score FILE` (or
+  `--input FILE`, or `--project DIR`) names the song.
+- **FR-003**: The report MUST compare plan vs brief on tempo, metre, key, length and sections, and score vs plan on
+  tempo, metre, key, length, sections and chords; every field MUST carry `requested`, `actual`, `pass` (true, false or
+  null when not stated or not estimable), a signed numeric `margin` (or null) with its unit, and the tolerance applied.
+- **FR-004**: Tolerances MUST be: tempo within 0.5 BPM (the shipped prompt-adherence rule), metre exact, declared key
+  exact (tonic and mode family), length within one bar, sections exact (count and bars per section), chords exact
+  (root and pitch-class set per plan chord). They MUST be documented per field in
+  docs/lab/engineering/rounds/round6/contracts/adherence.md.
+- **FR-005**: The score's key verdict MUST come only from the notes-only realised estimate; it MUST NOT read the
+  score's declared key nor its chord map. The report MUST give that estimate's key and confidence as `realised_key`.
+- **FR-006**: The shipped key estimate (notes plus final-chord emphasis) MUST be reported beside it, labelled
+  `shipped`, and MUST NOT feed any verdict.
+- **FR-007**: The report MUST give chord fit per pitched, non-drum track: share of sounding time on chord tones, share of
+  strong-beat notes on chord tones and share of time in scale, with a pass verdict against a documented threshold marked
+  uncalibrated.
+- **FR-008**: The command and the MCP route MUST wrap the existing prompt adherence and structure adherence checks
+  and the existing key estimator; this feature MUST NOT add a key estimator nor change those checks' results.
+- **FR-009**: `result.outcome` MUST be `pass` when every judged field passes and `fail` otherwise; a fail is a verdict
+  with exit 0, never an error exit.
+- **FR-010**: The MCP tool `evaluate.adherence` MUST accept an optional `plan` (MGL text) and then add the same report
+  as `instrument`; without `plan` its output MUST stay as before; no second adherence tool is registered.
+- **FR-011**: The command and the tool MUST be read-only, deterministic (same inputs give byte-identical JSON),
+  offline (no provider, no network) and 0 USD; reports MUST name input files by last path component and sha256 only,
+  never by directory.
+- **FR-012**: Errors MUST use the R6-061 exit-code table without new codes: missing or invalid parameters
+  `studio.usage.params` (2), `--score` with `--project`/`--input` `studio.usage.song` (2), unreadable brief or plan
+  `studio.io.brief`/`studio.io.plan` (3), brief not valid JSON or not a known brief `studio.parse.brief` (4), plan
+  that does not load or compile `studio.validation.plan` (5).
+- **FR-013**: The command MUST be listed in the studio command catalog with a closed parameter schema, a result schema,
+  side effect `read` and run examples.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Brief targets**: tempo (BPM), metre, key, length (bars or seconds), ordered sections (name, bars), each stated or
+  not.
+- **Plan**: the MGL plan's declared tempo, metre, key, sections and harmony; realised once to obtain its chord map and
+  length.
+- **Field verdict**: field name, given, requested, actual, pass, margin, unit, tolerance, stated_in_text (brief only).
+- **Key evidence**: realised (notes only) key with confidence, and the shipped estimate with confidence, labelled.
+- **Track chord fit**: track, role, chord-tone time share, strong-beat chord-tone share, in-scale share, verdict.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
 ### Measurable Outcomes
 
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: Each of the four planted mismatches (tempo, key, section count, chord) is reported as a failure on exactly
+  its own field in 4 of 4 cases, and the unplanted baseline passes on every field.
+- **SC-002**: Changing only the chord map of a song changes the realised key and its confidence in 0 of the checked
+  songs; changing only the declared key changes the key verdict in 0 of them.
+- **SC-003**: Two runs with the same inputs give byte-identical reports on both studio hosts.
+- **SC-004**: The three named tests `cli.r6_studio_adherence`, `mcp.r6_evaluate_adherence`, `core.r6_adherence_planted`
+  pass, and the existing adherence tests stay green.
+- **SC-005**: The MCP tool count stays the same as before this feature.
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- R6-004 frozen fixtures (tests/fixtures/r6/main) are the planted bases; planted variants are made in the tests, never
+  committed as new frozen fixtures.
+- The plan's chord map does not depend on the realisation seed; the plan is realised with seed 1.
+- Brief section names and plan section names are compared after case folding and treating space and underscore alike;
+  a name difference is reported but does not fail the field (bars and count decide).
+- Offline only, zero outbound connections, 0 USD; no provider is contacted.
