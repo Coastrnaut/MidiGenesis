@@ -2,8 +2,8 @@
  "schema": "midigenesis.paper.ledger.v1",
  "scope": "computational-only; no participant research",
  "baseline": "6e97dd06f563ef370748d0d44026196355d76552",
- "current": "RP-181",
- "next_action": "RP-179 chores and RP-180 follow-ups; add Table A1 / mismatch rows as engineering sends commit ids",
+ "current": "RP-182",
+ "next_action": "RP-182: Spec Kit flow, path map, regenerate proposal, validate",
  "features": [
   {
    "id": "RP-001",
@@ -3482,6 +3482,17 @@
    ],
    "blockers": [],
    "spec": "specs/rp-181-stale-script-refs"
+  },
+  {
+   "id": "RP-182",
+   "title": "Switch research-owned Round 6 plan text and tools from scripts/r6 to the flat scripts/experiments layout (main d1175cdc0): map every named existing and planned scripts/r6 path to an existing module or a minimal new flat file, regenerate the proposal, keep frozen experiment entries unchanged",
+   "kind": "cleanup",
+   "priority": "P1",
+   "acceptance": "specs/rp-182-experiments-paths: a mapping table docs/lab/round6/experiments-path-map.md covering every scripts/r6 path named in research-owned files; generator sources, prompts.md, ledger-proposal.json and round6-plan.md name only scripts/experiments paths outside frozen entries; frozen entry hashes unchanged (freeze check and validate_round6.py 0 errors); eng-support live paths switched; 0 unticked checklist items",
+   "status": "in_progress",
+   "evidence": [],
+   "blockers": [],
+   "spec": "specs/rp-182-experiments-paths"
   }
  ],
  "baseline_note": "Pinned 2026-12-03 at origin/main 6e97dd06 (previous value aa2f8a9c did not match docs/research.md, which names 00e82f9b; changes since 00e82f9b are listed in baseline.md).",
@@ -4244,6 +4255,11 @@
    "date": "2026-12-05",
    "feature": "RP-180",
    "event": "post-pin: engineering merged RP-180 #1 (eol=lf .gitattributes) and #7 (regression.x1_census) at main 81d9f14a; research re-recorded 3 CRLF-hashed manifest entries as LF (c26270ad); Table A1 rows 20-21, mismatch item 27"
+  },
+  {
+   "date": "2026-12-05",
+   "feature": "RP-182",
+   "event": "started: engineering request after main d1175cdc0 (scripts/r6 -> scripts/experiments)"
   }
  ]
 }
