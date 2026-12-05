@@ -22,6 +22,27 @@ Several things the guide must name are delivered by later features that depend o
 R6-063), `studio replay` (MG-697, R6-070) and the r6-* project skills (MG-810, R6-187). The guide names them as the
 plan states and marks each one as planned with its MG id until its source exists.
 
+## Clarifications
+
+### Session 2026-12-05
+
+- Q: Is the guide enforced? → A: No. No safety guard is used (owner decision 2026-12-03): no hook, settings entry,
+  marker file or command-refusing profile; the session works under the desktop app's ordinary permission prompts. An
+  operator trail is cited only when its transcript chain verifies, its entry was frozen, its agent-free replay (R6-185)
+  is identical and its result equals the agent-free pipeline result; that checks outcomes, not behaviour, and the
+  pipeline stays the source of record.
+- Q: May the research session commit? → A: Yes, its own docs/lab/** files on its own branch with ordinary git and the
+  app's normal prompts. Product-side results under docs/lab/engineering/rounds/round6/results/ are committed by the
+  engineering lead after replay and pipeline comparison.
+- Q: Where do studio write commands run? → A: Only against the scratch copy of the fixture project the plan names
+  (`--project out/r6-operator/<session>/proj`), never the repository's fixtures, so replay can recreate the state.
+- Q: Does operator evidence involve spending or going online? → A: No. The client and op.py offer `studio provider
+  select` only with `mock:` or `replay:` arguments and have no verb that records consent, raises a budget or opens a
+  non-loopback connection; a trail is cited only when every recorded provider call used a mock or replay arm. A paid or
+  live-local operator run is an optional extension (not part of pass; needs a new owner cap).
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound
+  connections, 0 USD.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A research session follows one written procedure (Priority: P1)
@@ -100,7 +121,9 @@ against `.claude/skills/<name>/SKILL.md`, files against the repository tree.
 - **FR-004**: The guide MUST tell the session to write experiment scripts, MGL test songs, preregistration drafts and
   write-ups under docs/lab/** of its own worktree, to run studio write commands only against the scratch copy
   `out/r6-operator/<session>/proj`, and to leave product code, tests and frozen Round 6 entries to the engineering
-  session.
+  session. The session may commit its own docs/lab/** files on its own branch; product-side results under
+  docs/lab/engineering/rounds/round6/results/ are committed by the engineering lead after replay and pipeline
+  comparison.
 - **FR-005**: The guide MUST tell the session to reach the studio through scripts/experiments/studio.py or `python -I
   scripts/experiments/studio.py op` so every call is recorded, and that direct binary calls are not recorded and do not
   count as operator evidence.
