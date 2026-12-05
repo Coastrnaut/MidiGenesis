@@ -185,6 +185,12 @@ plan entry names (tests/r6/theory/key/), registered like the other R6 core check
 ## Known issues
 
 - `as` profile values unverified against Albrecht & Shanahan 2013 (frozen definitions GAP); flagged in every result.
+- Analyze round 1 (2026-12-05): 0 CRITICAL, 0 HIGH. MEDIUM M1 (FR-016 call sites not named in a task) fixed in T009.
+  MEDIUM M2: the R6-177 implement prompt asks the agent to build windows-msvc-core-release, but CLAUDE.md rule B6
+  (owner 2026-12-03) forbids agent core builds; B6 wins, the lead's gate builds and tests core-release (T023). LOW L1:
+  the equivalence loader reads MG-725 fixtures under tests/r6/theory/fixtures/, which are not MG-728 reference files
+  (FR-018 not affected). LOW L2: FR-001 names cadence and theory checks that do not exist yet in the product; the
+  source scan (T016g) is what guards them.
 - Research construct-validity red-team of this spec is pending (lead, 2026-12-05); findings that arrive before
   implement are folded in as spec edits before the gate.
 
