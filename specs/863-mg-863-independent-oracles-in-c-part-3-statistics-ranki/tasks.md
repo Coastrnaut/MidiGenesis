@@ -70,3 +70,7 @@ US3 (T018-T020) -> Polish. T012 needs T011; T017 needs T016.
 ## Implementation strategy
 
 MVP = US1 (four statistics oracles, the largest risk); then US2; US3 closes the feature.
+
+## Phase 7: Convergence
+
+- [ ] T026 Correct the `math` row of contracts/oracle-cli.md to "the eight reference lines" (the output matches the former oracle and the parity baseline) per plan: contract (contradicts)
