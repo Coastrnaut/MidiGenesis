@@ -214,7 +214,8 @@ needed for either.
 - **FR-004**: A permanent single-file entry whose file does not exist MUST be a defect (`stale allowlist entry`).
 - **FR-005**: The check MUST report a defect `[deleted-script-in-docs]` for every line of a guarded doc that names a
   deleted script of this feature by file name as a whole word, and a defect when `scripts/README.md` is missing or does
-  not name every Python or PowerShell file left directly in `scripts/` or its non-r6 subfolders.
+  not name, by its path, every Python or PowerShell file left directly in `scripts/` and every subfolder of `scripts/`
+  that still holds one (for example `scripts/r6/`).
 - **FR-006**: The self-test (CTest `governance.r6_no_python_tooling_selftest`) MUST plant the cases of User Stories 1-3
   and pass only when every case gives its expected verdict.
 - **FR-007**: The subcommand `workspace-adr` MUST reproduce `scripts/workspace_adr_check.py` (options `--adr` and
@@ -242,8 +243,9 @@ needed for either.
   follow the portable rule (no `cmd`, `powershell`, Windows-only CMake commands).
 - **FR-013**: The evidence `.autonomy/evidence/MG-869/allowlist.md` MUST record the guard's output on the merged tree,
   the allowlist with reasons, every file that is neither ported nor in a permanent place with its pending successor,
-  and every `docs/lab` reference to a deleted script (for research). Evidence carries no credentials and no user home
-  paths.
+  and every `docs/lab` reference to a deleted script (for research); `.autonomy/evidence/MG-869/parity.md` MUST record
+  the workspace ADR parity cases. Every evidence file names the command, its exit code, the sha256 of its log and the
+  revision it ran on. Evidence carries no credentials and no user home paths.
 
 ### Key Entities
 
