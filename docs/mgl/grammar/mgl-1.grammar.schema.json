@@ -1,0 +1,213 @@
+{
+  "$defs": {
+    "production": {
+      "additionalProperties": false,
+      "properties": {
+        "ast": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "codes": {
+          "items": {
+            "pattern": "^mgl\\.[a-z_]+\\.[a-z_]+$",
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "context": {
+          "pattern": "%s",
+          "type": "string"
+        },
+        "follow": {
+          "items": {
+            "pattern": "^(mgl|lint)\\.[a-z_]+\\.[a-z_]+$",
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "kind": {
+          "enum": [
+            "start",
+            "statement",
+            "item",
+            "operand",
+            "value"
+          ]
+        },
+        "limits": {
+          "additionalProperties": {
+            "enum": [
+              "once",
+              "once_per_document",
+              "repeatable"
+            ]
+          },
+          "propertyNames": {
+            "pattern": "^[A-Z]+$",
+            "type": "string"
+          },
+          "type": "object"
+        },
+        "name": {
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "type": "string"
+        },
+        "note": {
+          "type": "string"
+        },
+        "rhs": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "sentences": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "type": "array"
+        }
+      },
+      "required": [
+        "name",
+        "kind",
+        "rhs",
+        "ast",
+        "codes",
+        "follow",
+        "limits",
+        "context",
+        "sentences",
+        "note"
+      ],
+      "type": "object"
+    },
+    "terminal": {
+      "additionalProperties": false,
+      "properties": {
+        "codes": {
+          "items": {
+            "pattern": "^mgl\\.lex\\.[a-z_]+$",
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "examples": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "limit": {
+          "type": "string"
+        },
+        "name": {
+          "enum": [
+            "Integer",
+            "Decimal",
+            "Fraction",
+            "String",
+            "Identifier",
+            "Symbol",
+            "Keyword"
+          ]
+        },
+        "pattern": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "pattern",
+        "limit",
+        "codes",
+        "examples"
+      ],
+      "type": "object"
+    }
+  },
+  "$id": "urn:midigenesis:mgl:grammar:1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "grammar": {
+      "const": "midigenesis.mgl.grammar.v1",
+      "type": "string"
+    },
+    "keywords": {
+      "items": {
+        "pattern": "^[A-Z]+$",
+        "type": "string"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "language": {
+      "const": "MGL 1",
+      "type": "string"
+    },
+    "notation": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "type": "object"
+    },
+    "productions": {
+      "items": {
+        "$ref": "#/$defs/production"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "punctuation": {
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "revision": {
+      "const": 1,
+      "type": "integer"
+    },
+    "semantics": {
+      "type": "string"
+    },
+    "start": {
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "table_sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "terminals": {
+      "items": {
+        "$ref": "#/$defs/terminal"
+      },
+      "minItems": 1,
+      "type": "array"
+    }
+  },
+  "required": [
+    "grammar",
+    "revision",
+    "table_sha256",
+    "language",
+    "start",
+    "notation",
+    "keywords",
+    "punctuation",
+    "semantics",
+    "terminals",
+    "productions"
+  ],
+  "title": "MGL 1 text grammar (midigenesis.mgl.grammar.v1)",
+  "type": "object"
+}
