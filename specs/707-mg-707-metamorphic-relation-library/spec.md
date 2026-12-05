@@ -8,6 +8,16 @@
 
 **Input**: User description: "MG-707 (R6-136) Metamorphic relation library. Why: theme T24 (Metamorphic and property-based robustness); informs paper reasons C13-R1, C20-R2, C03-R1 (inventory.md; moves no claim reason). Who: people and agents using the MidiGenesis CLI and MCP tools, and experiment runners. What must be true when done: Behaviour: every metamorphic relation used in Round 6 is one named, inverse-checked transform with a declared expectation (C13-R1, C20-R2). Basis: Chen et al. 2018, doi:10.1145/3143561; Segura et al. 2016, doi:10.1109/TSE.2016.2532875. Acceptance scenarios: Every relation round-trips through its inverse to a byte-identical SMF on the R6-004 songs; drum channel 10 is never remapped; enharmonic respelling of every MGL note and chord spelling compiles to the same SMF in the engine-free case; tests named here pass. Failure that must be detectable: A transform fails its own inverse round trip, or changes anything other than what it declares. Any of these means not done."
 
+## Clarifications
+
+### Session 2026-12-05
+
+- Q: Which transposition range? → A: +/-1..11 semitones; notes leaving MIDI 0..127 make the case `inapplicable`, counted, never clamped silently.
+- Q: Sub-beat time shift? → A: Declared `known-change` for metre-position metrics and `invariant` for pitch-only metrics; whole-bar shifts are `invariant` for bar-relative metrics.
+- Q: Tempo scaling grid? → A: x0.5, x0.75, x1.5, x2 on the tempo map only; tick positions unchanged.
+- Q: Enharmonic respelling where? → A: MGL level (note names and chord symbols) because the score of record stores MIDI numbers; the score-of-record case is the identity.
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound connections, 0 USD.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Every relation is a named transform with a declared expectation (Priority: P1)
@@ -106,7 +116,8 @@ every parameter value of its declared grid followed by its inverse, exports both
 - **FR-005**: Tempo scaling MUST accept the factors x0.5, x0.75, x1.5 and x2, change only the tempo map, keep every tick
   position, and report `inapplicable` when a scaled tempo is not exactly representable.
 - **FR-006**: Time shift MUST support whole-bar shifts and sub-beat offsets, and report `inapplicable` when a shift
-  would move an event before the song start.
+  would move an event before the song start. A sub-beat shift MUST declare metre-position values `known-change` and
+  pitch-only values `invariant`; a whole-bar shift MUST declare bar-relative values `invariant`.
 - **FR-007**: Track reorder MUST permute the order of tracks without changing any track's content.
 - **FR-008**: Channel remap MUST permute the MIDI channels of pitched tracks and MUST never move a track off or onto
   channel 10 (the drum channel).
@@ -154,5 +165,6 @@ every parameter value of its declared grid followed by its inverse, exports both
 - The R6-004 songs are the 24 MGL songs under tests/fixtures/r6/main/songs (MG-659); they are read, never changed.
 - "Engine-free case" means songs whose tracks play only written material (themes, phrases, patches), with no
   generator engine; constructed fixtures cover it, and engine songs are also checked and their result reported.
-- The relations do not contact any provider and spend nothing (0 USD); no CLI or MCP command is added by this feature
+- The relations run offline only, with zero outbound connections, contact no provider and spend nothing (0 USD); no
+  offline behaviour of the product changes; no CLI or MCP command is added by this feature
   (a later feature may expose the catalogue).
