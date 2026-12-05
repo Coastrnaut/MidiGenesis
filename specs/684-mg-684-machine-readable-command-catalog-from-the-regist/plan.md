@@ -176,6 +176,22 @@ counted and printed. Pass line `r6_studio_catalog_check: OK` only at 100% exampl
 - docs/cli/command-catalog.md (generated).
 - docs/cli/studio-cli.md: one short paragraph pointing to `--help --json`, the catalog page and `studio.usage.params`.
 
+### D10 Traceability and evidence
+
+| Acceptance scenario | Named test |
+|---------------------|------------|
+| Story 1 sc. 1, 2, 3 | core.r6_studio_catalog_schema (count, completeness, planted incomplete rows) |
+| Story 1 sc. 1, 4, 5, 6 | cli.r6_studio_help_json (both hosts, group filter, unknown word, text help) |
+| Story 2 sc. 1, 2, 3 | governance.r6_studio_catalog_docs (committed page, planted stale page, planted higher minor) |
+| Story 3 sc. 1-5 | governance.r6_studio_catalog_covers_entries (repository run plus planted P1-P5) |
+| Story 4 sc. 1-5 | cli.r6_studio_catalog_sufficiency (examples, required-missing, wrong-type, ablation line, core host skips) |
+| FR-006 refusal before work | core.r6_studio_catalog_schema (in-process params refusal) and cli.r6_studio_catalog_sufficiency |
+
+Evidence under `.autonomy/evidence/MG-684/<utc>/`: `summary.md` (command, exit code, log sha256, revision for each named
+test and for the full Release ctest), `named-tests.log`, `full-ctest.log`, `help-ws.json` (golden of
+`midigenesis_ws studio --help --json`, no paths inside), `covers-report.txt` (coverage check output). No user paths
+(redacted to %USERPROFILE% if any appear; sha256 recomputed after redaction), no credentials.
+
 ## Project Structure
 
 ### Documentation (this feature)
