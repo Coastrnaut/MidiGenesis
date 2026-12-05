@@ -1,0 +1,3 @@
+steps: 20; differing steps: 1
+  ## step 20: CORE option (documented B6 difference)
+parity: OK

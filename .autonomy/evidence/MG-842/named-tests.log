@@ -1,0 +1,10 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-7/build/windows-msvc
+    Start 823: governance.r6_agent_slot_refusals
+    Start 822: governance.r6_agent_slot_cmake
+1/2 Test #822: governance.r6_agent_slot_cmake ......   Passed    3.95 sec
+2/2 Test #823: governance.r6_agent_slot_refusals ...   Passed    6.22 sec
+
+100% tests passed out of 2
+
+Total Test time (real) =   6.35 sec
+exit 0
