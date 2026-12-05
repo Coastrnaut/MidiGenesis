@@ -258,13 +258,28 @@ CheckResult check(const fs::path& repo, const std::string& branch, const std::st
     res.scope = scope.size();
     const std::vector<std::string> branchSpecs =
         nonEmptyLines(premergeGit(repo, {"ls-tree", "-r", "--name-only", bsha, "--", "specs/"}));
+    // One `git ls-tree` per distinct gated revision (all its spec paths as pathspecs) instead of one per feature:
+    // under parallel load a process per feature pushed the repository check past the 10 s hook limit (gate AD
+    // known-flaky, governance.r6_premerge_freshness). trackedDocs() filters each listing by its feature's spec path.
+    std::map<std::string, std::vector<std::string>> specsByRev;
+    for (const Value* f : scope) {
+        const std::string rev = pyStr(pyItem(*f, "source_revision"));
+        if (!rev.empty()) specsByRev[rev].push_back(reqStr(pyGet(*f, "spec_path"), "spec_path") + "/");
+    }
+    std::map<std::string, std::vector<std::string>> pathsByRev;
+    for (const auto& [rev, specs] : specsByRev) {
+        std::vector<std::string> args = {"ls-tree", "-r", "--name-only", rev, "--"};
+        args.insert(args.end(), specs.begin(), specs.end());
+        pathsByRev[rev] = nonEmptyLines(gitNoCheck(repo, args));
+    }
+    static const std::vector<std::string> kNoPaths;
     std::vector<std::string> queries;
     std::vector<std::pair<const Value*, std::string>> keys;
     for (const Value* f : scope) {
         const std::string& sp = reqStr(pyGet(*f, "spec_path"), "spec_path");
         const std::string rev = pyStr(pyItem(*f, "source_revision"));
-        const std::vector<std::string> revPaths =
-            nonEmptyLines(gitNoCheck(repo, {"ls-tree", "-r", "--name-only", rev, "--", sp + "/"}));
+        const auto found = pathsByRev.find(rev);
+        const std::vector<std::string>& revPaths = found == pathsByRev.end() ? kNoPaths : found->second;
         std::set<std::string> docs;
         for (auto& r : trackedDocs(branchSpecs, sp)) docs.insert(r);
         for (auto& r : trackedDocs(revPaths, sp)) docs.insert(r);

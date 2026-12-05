@@ -1,0 +1,130 @@
+# MG-852 red run: planted over-budget and fixture cases with every rule body stubbed (RED-STUB), 525ed93ff+stubs
+$ mg_repo_check perf-baseline --self-test
+FAIL perf-baseline/baseline_debug.json/strict: accepted=True, expected False
+FAIL perf-baseline/baseline_missing_journey.json/smoke: accepted=True, expected False
+FAIL perf-baseline/baseline_missing_journey.json/strict: accepted=True, expected False
+FAIL perf-baseline/baseline_bad_stats.json/smoke: accepted=True, expected False
+FAIL perf-baseline/baseline_bad_stats.json/strict: accepted=True, expected False
+FAIL perf-baseline/baseline_missing_metadata.json/smoke: accepted=True, expected False
+FAIL perf-baseline/baseline_missing_metadata.json/strict: accepted=True, expected False
+FAIL perf-baseline/planted/p95-above-max: planted report not refused with: requires 0 <= p50 <= p95 <= max
+FAIL perf-baseline/planted/debug-baseline: planted report not refused with: a baseline must come from a Release build
+FAIL perf-baseline/planted/too-few-reps: planted report not refused with: reps must be >= 10
+FAIL perf-baseline/planted/loaded-host-hidden: planted report not refused with: loaded_host disagrees
+FAIL perf-baseline/planted/personal-path: planted report not refused with: personal path
+FAIL perf-baseline/planted/failed-journey: planted report not refused with: status 'failed'
+perf-baseline self-test: 13 of 17 cases failed
+exit 1
+$ mg_repo_check frame-budget --self-test
+FAIL frame-budget/frame_budget_missing_row.json/smoke: accepted=True, expected False
+FAIL frame-budget/frame_budget_missing_row.json/strict: accepted=True, expected False
+FAIL frame-budget/frame_budget_bad_label.json/smoke: accepted=True, expected False
+FAIL frame-budget/frame_budget_bad_label.json/strict: accepted=True, expected False
+FAIL frame-budget/frame_budget_bad_runs.json/smoke: accepted=True, expected False
+FAIL frame-budget/frame_budget_bad_runs.json/strict: accepted=True, expected False
+FAIL frame-budget/frame_budget_no_overlay.json/smoke: accepted=True, expected False
+FAIL frame-budget/frame_budget_no_overlay.json/strict: accepted=True, expected False
+FAIL frame-budget/planted/over-16.7-labelled-met: planted report not refused with: meets_16_7 disagrees with p95 20.0
+FAIL frame-budget/planted/over-33-labelled-met: planted report not refused with: meets_33 disagrees with p95 40.0
+FAIL frame-budget/planted/record-two-runs: planted report not refused with: a recorded report needs 3 runs
+FAIL frame-budget/planted/record-debug: planted report not refused with: must come from a Release build
+FAIL frame-budget/planted/record-few-frames: planted report not refused with: needs >= 120 frames per run
+FAIL frame-budget/planted/targets-relaxed: planted report not refused with: targets_ms must be [16.7, 33.0]
+frame-budget self-test: 14 of 17 cases failed
+exit 1
+$ mg_repo_check interaction-latency --self-test
+FAIL interaction-latency/interaction_latency_missing_row.json/smoke: accepted=True, expected False
+FAIL interaction-latency/interaction_latency_missing_row.json/strict: accepted=True, expected False
+FAIL interaction-latency/interaction_latency_bad_label.json/smoke: accepted=True, expected False
+FAIL interaction-latency/interaction_latency_bad_label.json/strict: accepted=True, expected False
+FAIL interaction-latency/interaction_latency_label_on_core.json/smoke: accepted=True, expected False
+FAIL interaction-latency/interaction_latency_label_on_core.json/strict: accepted=True, expected False
+FAIL interaction-latency/interaction_latency_unverified.json/smoke: accepted=True, expected False
+FAIL interaction-latency/interaction_latency_unverified.json/strict: accepted=True, expected False
+FAIL interaction-latency/interaction_latency_v2_missing_store_row.json/smoke: accepted=True, expected False
+FAIL interaction-latency/interaction_latency_v2_missing_store_row.json/strict: accepted=True, expected False
+FAIL interaction-latency/interaction_latency_v2_bad_store_label.json/smoke: accepted=True, expected False
+FAIL interaction-latency/interaction_latency_v2_bad_store_label.json/strict: accepted=True, expected False
+FAIL interaction-latency/interaction_latency_v2_no_store_mode.json/smoke: accepted=True, expected False
+FAIL interaction-latency/interaction_latency_v2_no_store_mode.json/strict: accepted=True, expected False
+FAIL interaction-latency/planted/click-over-100-labelled-met: planted report not refused with: meets_100 disagrees with p95 150.0
+FAIL interaction-latency/planted/commit-over-100-labelled-met: planted report not refused with: meets_100 disagrees with p95 250.0
+FAIL interaction-latency/planted/target-relaxed: planted report not refused with: target_ms must be 100
+FAIL interaction-latency/planted/target-dropped-on-drag: planted report not refused with: target_applies must be True
+FAIL interaction-latency/planted/record-debug: planted report not refused with: must come from a Release build
+interaction-latency self-test: 19 of 24 cases failed
+exit 1
+$ mg_repo_check workspace-scale --self-test
+FAIL workspace-scale/workspace_scale_scan.json/smoke: accepted=True, expected False
+FAIL workspace-scale/workspace_scale_scan.json/strict: accepted=True, expected False
+FAIL workspace-scale/workspace_scale_pruned.json/smoke: accepted=True, expected False
+FAIL workspace-scale/workspace_scale_pruned.json/strict: accepted=True, expected False
+FAIL workspace-scale/workspace_scale_wal.json/smoke: accepted=True, expected False
+FAIL workspace-scale/workspace_scale_wal.json/strict: accepted=True, expected False
+FAIL workspace-scale/workspace_scale_ratio.json/smoke: accepted=True, expected False
+FAIL workspace-scale/workspace_scale_ratio.json/strict: accepted=True, expected False
+FAIL workspace-scale/planted/memory-ratio-over-1.25-labelled-ok: planted report not refused with: memory_ratio_ok disagrees with memory_ratio
+FAIL workspace-scale/planted/wal-not-folded: planted report not refused with: write-ahead log not empty
+FAIL workspace-scale/planted/lookup-p95-above-max: planted report not refused with: needs 0 <= p50 <= p95 <= max
+FAIL workspace-scale/planted/record-one-size: planted report not refused with: a recorded report needs sizes 1000 and 5000
+FAIL workspace-scale/planted/temp-btree-sort: planted report not refused with: sorts through a temporary B-tree
+workspace-scale self-test: 13 of 16 cases failed
+exit 1
+$ mg_repo_check memory-budget --self-test
+FAIL memory-budget/memory_budget_cap_violated.json/smoke: accepted=True, expected False
+FAIL memory-budget/memory_budget_cap_violated.json/strict: accepted=True, expected False
+FAIL memory-budget/memory_budget_bad_slope.json/smoke: accepted=True, expected False
+FAIL memory-budget/memory_budget_bad_slope.json/strict: accepted=True, expected False
+FAIL memory-budget/memory_budget_missing_row.json/smoke: accepted=True, expected False
+FAIL memory-budget/memory_budget_missing_row.json/strict: accepted=True, expected False
+FAIL memory-budget/planted/retained-per-version-record: planted report not refused with: memory is retained per version
+FAIL memory-budget/planted/retained-labelled-ok: planted report not refused with: retained_ok disagrees
+FAIL memory-budget/planted/history-over-cap: planted report not refused with: the history exceeded its cap
+FAIL memory-budget/planted/estimate-off-by-3x: planted report not refused with: estimate not within a factor of 2
+FAIL memory-budget/planted/audio-cache-not-refused: planted report not refused with: must be refused
+memory-budget self-test: 11 of 14 cases failed
+exit 1
+$ mg_repo_check startup-resume --self-test
+FAIL startup-resume/startup_resume_missing_row.json/smoke: accepted=True, expected False
+FAIL startup-resume/startup_resume_missing_row.json/strict: accepted=True, expected False
+FAIL startup-resume/startup_resume_bad_p95.json/smoke: accepted=True, expected False
+FAIL startup-resume/startup_resume_bad_p95.json/strict: accepted=True, expected False
+FAIL startup-resume/startup_resume_promised.json/smoke: accepted=True, expected False
+FAIL startup-resume/startup_resume_promised.json/strict: accepted=True, expected False
+FAIL startup-resume/startup_resume_no_recovery.json/smoke: accepted=True, expected False
+FAIL startup-resume/startup_resume_no_recovery.json/strict: accepted=True, expected False
+FAIL startup-resume/planted/speed-label: planted report not refused with: the report states measured times only
+FAIL startup-resume/planted/p95-understated: planted report not refused with: p95_ms must be the nearest-rank value
+FAIL startup-resume/planted/failure-hidden-as-ok: planted report not refused with: status ok requires every run to pass
+FAIL startup-resume/planted/record-three-runs: planted report not refused with: a recorded report needs 5 runs from a Release build
+startup-resume self-test: 12 of 15 cases failed
+exit 1
+$ mg_repo_check performance-gate --self-test
+FAIL performance-gate/fixture/performance_gate_no_host.json: accepted=True, expected False
+FAIL performance-gate/fixture/performance_gate_missing_metric.json: accepted=True, expected False
+FAIL performance-gate/fixture/performance_gate_false_target.json: accepted=True, expected False
+FAIL performance-gate/fixture/performance_gate_hidden_regression.json: accepted=True, expected False
+FAIL performance-gate/planted/hidden-regression: not refused with: regression flag disagrees with the rule
+FAIL performance-gate/planted/target-claimed-over-budget: not refused with: target results disagree with the value or the manifest
+FAIL performance-gate/planted/regression-not-listed: not refused with: regression not listed
+FAIL performance-gate/planted/incomplete-claimed: not refused with: complete must be true only when nothing is missing
+FAIL performance-gate/planted/personal-path: not refused with: personal path
+performance-gate self-test: 9 of 15 cases failed
+exit 1
+
+== green run after the port (Release mg_repo_check, <subcommand> --self-test, then each --selftest tests/fixtures/perf)
+perf-baseline self-test: OK (17 cases)
+perf_baseline_check: selftest OK cases=12
+frame-budget self-test: OK (17 cases)
+frame_budget_check: selftest OK cases=10
+interaction-latency self-test: OK (24 cases)
+interaction_latency_check: selftest OK cases=18
+workspace-scale self-test: OK (16 cases)
+workspace_scale_check: selftest OK cases=10
+memory-budget self-test: OK (14 cases)
+memory_budget_check: selftest OK cases=8
+startup-resume self-test: OK (15 cases)
+startup_resume_check: selftest OK cases=10
+performance-gate self-test: OK (15 cases)
+performance_gate: selftest OK cases=6
+all 14 runs exit 0: yes

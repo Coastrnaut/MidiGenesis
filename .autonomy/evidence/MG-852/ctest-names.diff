@@ -1,0 +1,1 @@
+# MG-852: ctest -N --preset windows-msvc-release name list before vs after the switch (1329 tests each); empty diff below means identical names
