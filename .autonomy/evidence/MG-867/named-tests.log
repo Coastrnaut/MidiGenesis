@@ -1,0 +1,96 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-6/build/windows-msvc
+      Start 703: governance.r6_repo_check_helpers
+      Start 844: governance.quality_gate
+      Start 683: governance.reconcile_no_side_effects
+      Start 663: governance.ledger_extend_round6
+      Start 662: governance.round6_bootstrap
+ 1/19 Test #683: governance.reconcile_no_side_effects .......   Passed    4.05 sec
+      Start 840: governance.release_readiness_negative
+ 2/19 Test #840: governance.release_readiness_negative ......   Passed    1.27 sec
+      Start 857: governance.round6_migration
+ 3/19 Test #663: governance.ledger_extend_round6 ............   Passed   22.28 sec
+      Start 660: governance.ledger_extend_negative
+ 4/19 Test #660: governance.ledger_extend_negative ..........   Passed    4.44 sec
+      Start 661: governance.ledger_extend_round5_negative
+ 5/19 Test #661: governance.ledger_extend_round5_negative ...   Passed    4.02 sec
+      Start 845: governance.quality_gate_negative
+ 6/19 Test #857: governance.round6_migration ................   Passed   28.53 sec
+      Start 783: governance.handoff_negative
+ 7/19 Test #662: governance.round6_bootstrap ................   Passed   35.50 sec
+      Start 856: governance.r6_retired_checks_recorded
+ 8/19 Test #783: governance.handoff_negative ................   Passed    4.04 sec
+      Start 785: docs.round5_handoff_negative
+ 9/19 Test #785: docs.round5_handoff_negative ...............   Passed    0.82 sec
+      Start 693: governance.r6_test_lists_per_area
+10/19 Test #693: governance.r6_test_lists_per_area ..........   Passed    0.50 sec
+      Start 841: governance.release_readiness
+11/19 Test #841: governance.release_readiness ...............   Passed    0.38 sec
+      Start 784: docs.round5_handoff
+12/19 Test #784: docs.round5_handoff ........................   Passed    0.25 sec
+      Start 782: governance.handoff
+13/19 Test #782: governance.handoff .........................   Passed    0.23 sec
+      Start 704: governance.r6_repo_check_batch_parity
+14/19 Test #704: governance.r6_repo_check_batch_parity ......   Passed    0.30 sec
+      Start 664: governance.round6_amend_sequence
+15/19 Test #664: governance.round6_amend_sequence ...........   Passed    0.13 sec
+16/19 Test #856: governance.r6_retired_checks_recorded ......   Passed   10.28 sec
+17/19 Test #703: governance.r6_repo_check_helpers ...........***Failed  Required regular expression not found. Regex=[repo_check self-test: OK
+] 68.14 sec
+accessibility claims selftest: all 7 claims detected, 5 allowed texts accepted
+accessibility review selftest: all 16 defects detected
+audit_fields_doc_check: self-test OK
+evaluation protocol selftest: all 25 defects detected
+guide audit facts selftest: all 12 defects detected
+guide facts selftest: all 45 defects detected
+handoff selftest: all 28 defects detected
+ia catalogue selftest: all 32 defects detected
+mgl grammar doc selftest: all 3 defects detected
+owner_walkthrough_check self-test: OK (15 planted defects detected)
+panel reference selftest: all 15 defects detected
+self-test: 12/12 mutations detected
+protocol selftest: 25/25 cases passed
+provider privacy selftest: all 21 defects detected
+FAIL quality-gate/run/report-shape: report shape differs
+release docs selftest: all 21 defects detected
+research register: OK: 650 sources, 165/165 features covered (140 by source, 25 by rationale)
+research register selftest: 40/40 cases passed
+research review negative: 20/20 mutations rejected, 0 failures
+round3 guides selftest: all 48 defects detected
+round3 research selftest: all 36 defects detected
+round4 accessibility gate selftest: all 6 defects detected
+round4 scripted journeys selftest: all 5 defects detected
+round4 research negative: 24/24 mutations rejected, 0 failures
+round5 handoff selftest: all 18 defects detected
+round5 research negative: 20/20 mutations rejected, 0 failures
+built MG-609 manifest: shots=60 committed=60 inventory=0/73 round4=5/138
+defect hash mismatch: detected ['hash or size mismatch: classic-window-window-dark-1.png']
+defect missing reason: detected ['page:start not captured and no reason recorded']
+defect absolute path: detected ['manifest contains an absolute or user-profile path']
+defect owner review not pending: detected ['human visual review must stay owner-pending (MG-609)']
+defect missing Round 4 surface: detected ['Round 4 surface local_offer has no shot']
+defect missing theme: detected ["Round 4 surface command_palette lacks themes ['dark']"]
+defect uncommitted PNG present: detected ['PNG files not listed as committed in the manifest']
+defect budget exceeded: detected ['committed PNGs exceed the 10 byte budget']
+defect dry-run entry in a manifest: detected ['shot classic-window-window-dark-1.png is a dry-run plan entry, not a capture']
+defect plan missing surface: detected ['Round 4 surface guided_tour not planned']
+defect plan wrote an image: detected ['the dry-run wrote an image']
+screenshot_inventory selftest: all 11 defects detected
+self-test: 16/16 mutations detected
+source register live: source register: 0 errors, 10 warnings
+source register selftest: 49/49 cases passed
+repo_check self-test: 1 of 1492 cases failed
+CMake Error at C:/GIT/MidiGenesis/.claude/worktrees/slot-6/cmake/RepoCheckDriver.cmake:32 (message):
+  mg_repo_check self-test exited with 1
+
+
+
+18/19 Test #844: governance.quality_gate ....................   Passed   80.89 sec
+19/19 Test #845: governance.quality_gate_negative ...........   Passed   50.40 sec
+
+95% tests passed, 1 tests failed out of 19
+
+Total Test time (real) =  81.33 sec
+
+The following tests FAILED:
+	703 - governance.r6_repo_check_helpers (Failed)
+Errors while running CTest
