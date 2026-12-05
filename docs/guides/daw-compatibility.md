@@ -55,7 +55,8 @@ without REAPER, and requires the newest run to be version 2 with no findings.
    This launches REAPER once, minimized, with a 300 s cap. It answers REAPER's "MIDI File Import" question with expand
    tracks, tempo map and markers, and REAPER is terminated as soon as the reports are written.
 2. Put the inputs (with `inputs/manifest.json`) and `reports/` in `.autonomy/evidence/MG-104/reaper-<timestamp>/`,
-   then run `python -I scripts/daw/reaper_report_compare.py <run dir> --write`.
+   then run `mg_repo_check daw-reaper-reports <run dir> --write` (the repository check program built with the tests;
+   CTest `governance.daw_reaper_reports` checks every committed run).
 
 ## Manual check procedure (per DAW)
 1. Export a bundle of the reference song with `midigenesis export <project> --dir <dir> --name <name>`
