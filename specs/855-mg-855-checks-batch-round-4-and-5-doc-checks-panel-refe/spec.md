@@ -72,7 +72,8 @@ passes, and the parity record shows equal verdicts for old and new on the curren
 7. **Given** a missing or unreadable input (catalogue, record, protocol), **When** the subcommand runs, **Then** it
    reports the same verdict as before: `DEFECT input catalogue: ...` with exit 1 (panel reference), `round4 scripted
    journeys: cannot read the record (...)` with exit 2 (journeys), `prompt kit A/B MG-625: protocol missing (...)` with
-   exit 1 (prompt kit).
+   exit 1 (prompt kit), `ERROR docs/lab/engineering/rounds/round4/accessibility-gate.md: missing` with exit 1 (gate); an
+   unknown option prints the usage text with exit 2 (journeys, gate).
 
 ---
 

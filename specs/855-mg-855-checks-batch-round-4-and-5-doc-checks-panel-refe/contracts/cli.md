@@ -17,10 +17,12 @@ Every subcommand takes `--root DIR`, `--self-test` and `--plant DIR` (writes the
 
 ## round4-journeys
 `mg_repo_check round4-journeys [--root DIR] [--write] [--record R] [--doc D]`
-- `DEFECT <class> ...` lines (exit 1) or `round4 scripted journeys: OK journeys=J runs=R`; unreadable record: exit 2.
+- `DEFECT <class> ...` lines (exit 1) or `round4 scripted journeys: OK journeys=J runs=R`; unreadable record:
+  `round4 scripted journeys: cannot read the record (<ExceptionClass>)`, exit 2; unknown option: usage text, exit 2.
 - `--self-test`: `round4 scripted journeys selftest: all 5 defects detected`.
 
 ## round4-accessibility-gate
 `mg_repo_check round4-accessibility-gate [--root DIR]`
-- `ERROR ...` lines (exit 1) or `round4 accessibility gate: OK surfaces=N`.
+- `ERROR ...` lines (exit 1) or `round4 accessibility gate: OK surfaces=N`; missing report:
+  `ERROR docs/lab/engineering/rounds/round4/accessibility-gate.md: missing` (exit 1); unknown option: usage text, exit 2.
 - `--self-test`: `round4 accessibility gate selftest: all 6 defects detected`.
