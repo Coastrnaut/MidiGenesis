@@ -1065,7 +1065,8 @@ void selfTest(Cases& c, const Context&) {
              "run output: " + join(r.lines, " | "));
     const auto repText = py::readText(t.root() / kReport);
     const auto rep = repText ? py::loads(*repText) : std::nullopt;
-    c.expect("run/report-shape", rep && (*rep)["test_run"]["total"].integer() == 28 && (*rep)["test_run"]["not_run"].size() == 1 &&
+    // 27 recorded tests: the mapped criterion tests (MG-867 removed the retired backlog check from T05) plus three
+    c.expect("run/report-shape", rep && (*rep)["test_run"]["total"].integer() == 27 && (*rep)["test_run"]["not_run"].size() == 1 &&
                                      (*rep)["probe"].isNull() && (*rep)["scan_scope"]["T10"].str() == "5 walked files; commit messages not available",
              "report shape differs");
     ctx.args = {"check"};
