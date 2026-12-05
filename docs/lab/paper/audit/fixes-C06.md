@@ -1,7 +1,7 @@
 # RP-176 fixes for C06
 
 Source audit: docs/lab/paper/audit/reread-C06.json (21 links, 0 major, 6 minor link verdicts, 0 counted changes).
-lit/C06.json was byte-identical to the pin bedb6b5b before these fixes, so every record fix is "applied".
+lit/C06.json was byte-identical to the pin 541a5aa6 before these fixes, so every record fix is "applied".
 Every link already ends with an explicit boolean music_domain; no music_domain change was needed.
 
 | # | reason | work_key | field | outcome (applied/adapted/obsolete/declined) | note |

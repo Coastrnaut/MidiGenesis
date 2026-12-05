@@ -1,6 +1,6 @@
 # RP-176 re-read audit: summary
 
-Pin: commit bedb6b5bd4a3, evidence-register sha256 5705f398de0f, 373 counted links (2026-12-04).
+Pin: commit 541a5aa63529, evidence-register sha256 5705f398de0f, 373 counted links (2026-12-04).
 Every counted link was re-read in full from its cached, hash-verified file by one reader per claim (20 readers),
 against its link record and every manuscript sentence that cites it. Contract: specs/rp-176-reread-audit/.
 

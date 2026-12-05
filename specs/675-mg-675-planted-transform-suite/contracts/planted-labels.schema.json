@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "midigenesis.r6.planted_labels.v1",
+  "title": "Planted-transform label document (MG-675, R6-018)",
+  "type": "object",
+  "required": ["schema", "generator", "song", "input_sha256", "output_sha256", "transform", "level", "seed", "params", "ppq", "source", "occurrences", "changes"],
+  "properties": {
+    "schema": { "const": "midigenesis.r6.planted_labels.v1" },
+    "generator": {
+      "type": "object",
+      "required": ["name", "version"],
+      "properties": { "name": { "const": "transform_suite" }, "version": { "type": "integer", "minimum": 1 } }
+    },
+    "song": { "type": "string" },
+    "input_sha256": { "$ref": "#/$defs/sha" },
+    "output_sha256": { "$ref": "#/$defs/sha" },
+    "transform": { "enum": ["transpose", "re_rhythm", "ornament", "inner_voice", "reharmonise", "fragment", "augment"] },
+    "level": { "type": "integer", "minimum": 1, "maximum": 4 },
+    "seed": { "type": "integer" },
+    "params": { "type": "object" },
+    "ppq": { "type": "integer", "minimum": 1 },
+    "source": {
+      "type": "object",
+      "required": ["track", "track_id", "bar", "beat", "bars", "start_tick", "end_tick", "notes"],
+      "properties": {
+        "track": { "type": "string" }, "track_id": { "type": "integer" },
+        "bar": { "type": "integer", "minimum": 1 }, "beat": { "type": "integer", "minimum": 1 }, "bars": { "enum": [1, 2, 4] },
+        "start_tick": { "type": "integer" }, "end_tick": { "type": "integer" },
+        "notes": { "type": "array", "items": { "$ref": "#/$defs/note" } }
+      }
+    },
+    "occurrences": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["type", "track", "track_id", "bar", "beat", "bar_last", "start_tick", "end_tick", "section", "notes"],
+        "properties": {
+          "type": { "type": "string" }, "track": { "type": "string" }, "track_id": { "type": "integer" },
+          "bar": { "type": "integer", "minimum": 1 }, "beat": { "type": "integer", "minimum": 1 },
+          "bar_last": { "type": "integer", "minimum": 1 },
+          "start_tick": { "type": "integer" }, "end_tick": { "type": "integer" }, "section": { "type": "string" },
+          "notes": {
+            "type": "array",
+            "items": {
+              "allOf": [ { "$ref": "#/$defs/note" } ],
+              "required": ["role"],
+              "properties": { "role": { "enum": ["motif", "ornament"] } }
+            }
+          }
+        }
+      }
+    },
+    "changes": {
+      "type": "object",
+      "required": ["removed_notes", "chords_replaced", "moved_notes"],
+      "properties": {
+        "removed_notes": { "type": "array" },
+        "chords_replaced": { "type": "array" },
+        "moved_notes": { "type": "array" }
+      }
+    }
+  },
+  "$defs": {
+    "sha": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "note": {
+      "type": "object",
+      "required": ["start", "duration", "pitch", "velocity"],
+      "properties": {
+        "start": { "type": "integer", "minimum": 0 }, "duration": { "type": "integer", "minimum": 1 },
+        "pitch": { "type": "integer", "minimum": 0, "maximum": 127 }, "velocity": { "type": "integer", "minimum": 1, "maximum": 127 }
+      }
+    }
+  }
+}

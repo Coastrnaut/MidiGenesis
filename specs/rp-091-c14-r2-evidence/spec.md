@@ -17,7 +17,7 @@ closure counts only counted links."
 ## Context and baseline
 
 Umbrella: `specs/rp-001-evidence-round2` (definitions reused unchanged). Baseline in `docs/lab/paper/lit/C14.json`
-(after f274dff4): C14-R2 status `narrowed`. Counted links in `claim-evidence-matrix.csv`: Akhter et al. 2024 (arXiv
+(after 560379dd): C14-R2 status `narrowed`. Counted links in `claim-evidence-matrix.csv`: Akhter et al. 2024 (arXiv
 2405.01480, weighted sum cannot reach non-convex Pareto points; labelled direct in the matrix), Freitas and Guimaraes
 2011 (multiobjective harmonizer returns a set of trade-off harmonies, indirect), Kapoor et al. 2025 (AI Agents That
 Matter, single-metric ranking hides cheaper agents; supports only the first conjunct, indirect). Contrary entries:

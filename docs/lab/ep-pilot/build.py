@@ -2,15 +2,20 @@
 Static plan checks (theme length vs harmony loop, bars summed, notes crossing bar lines), compile seeds 1-3,
 guards per seed (gate, register collisions, lead strong-beat chord tones via ../songs/fit.py, stepwise and
 interval entropy over ALL lead tracks merged, chorus peak above verse), album checks (arc, motif recurrence,
-neighbours), seed-1 renders and MIDI copies.
+neighbours) and seed-1 renders. Every compiled song (seeds 1-3) is kept in out/experiments/ep-pilot/<run-utc>/songs/
+(RP-185, docs/lab/keep_songs.py); the committed midi/ folder holds the pilot's original seed-1 files and is no longer
+written.
 Usage: python -I build.py OUT_DIR [--no-render]"""
-import json, math, os, re, shutil, subprocess, sys
+import json, math, os, re, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 from fractions import Fraction as F
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 B = os.path.normpath(os.path.join(HERE, "..", "..", "..", "build", "windows-msvc", "Release", "midigenesis.exe"))
 FIT = os.path.normpath(os.path.join(HERE, "..", "songs", "fit.py"))
+sys.path.insert(0, os.path.join(HERE, ".."))
+from keep_songs import Songs, command_of  # noqa: E402
+SONGS = None  # set in main(): this run's kept songs
 SEEDS = [1, 2, 3]
 TRACKS = ["01_ignition", "02_long_watch", "03_squall_line", "04_first_light"]
 # arc template slots (BIBLE.md section 5)
@@ -232,6 +237,7 @@ def one_seed(out, name, seed):
     c = run(["mgl", "compile", path, "--seed", str(seed), "--out", mid, "--project", proj])
     if c.returncode:
         return {"seed": seed, "error": (c.stdout + c.stderr)[-400:]}
+    SONGS.keep(mid, "ep", name, seed, command=command_of(c.args), sources=[path, proj])
     a = json.loads(run(["analyze", proj]).stdout)
     f = json.loads(subprocess.run([sys.executable, "-I", FIT, proj], capture_output=True, text=True).stdout)
     p = load(proj)
@@ -263,7 +269,9 @@ def one_seed(out, name, seed):
 
 
 def main(out, render=True):
+    global SONGS
     os.makedirs(out, exist_ok=True)
+    SONGS = Songs("ep-pilot")
     plans, summary = {}, {"tracks": {}, "album": {}}
     for name in TRACKS:
         plan = parse(os.path.join(HERE, name + ".mgl"))
@@ -286,11 +294,6 @@ def main(out, render=True):
         with ThreadPoolExecutor(4) as ex:
             for n, rc in ex.map(rend, TRACKS):
                 summary["tracks"][n]["render_s1"] = rc == 0
-    os.makedirs(os.path.join(HERE, "midi"), exist_ok=True)
-    for n in TRACKS:
-        src = os.path.join(out, f"{n}_s1.mid")
-        if os.path.exists(src):
-            shutil.copyfile(src, os.path.join(HERE, "midi", f"{n}_s1.mid"))
     # album checks
     rows = []
     for n in TRACKS:

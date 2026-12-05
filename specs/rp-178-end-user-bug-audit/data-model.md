@@ -8,7 +8,7 @@
 - **Lead** (`L<area>-<nn>`): suspicion, why not verified, what would verify it.
 - **Flow** (`W<area>-<nn>`): name, steps, walked {yes | code-only | not exercisable}, coverage {covered: tests |
   partial: missing part | none: proposed test}.
-- **Area file**: header (area, auditor, tree commit, program build 04c1082c, date), flows, findings, leads.
+- **Area file**: header (area, auditor, tree commit, program build 3c6faaa9, date), flows, findings, leads.
 - **Summary**: counts by severity × area, coverage totals, leads, handoff table (finding, placement, date sent,
   engineering reply).
 State: Finding draft → verified (auditor) → lead outcome → handed over → engineering reply recorded.

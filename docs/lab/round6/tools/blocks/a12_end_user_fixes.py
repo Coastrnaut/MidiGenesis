@@ -19,7 +19,7 @@ th("T33", "C07-R3, C08-R1, C08-R4, C09-R3, C10-R1, C11-R3, C12-R1, C12-R3, C12-R
    "as the owner rules and the guides say, and each one is held by a test that fails when it regresses.",
    "A finding of the RP-178 audit still reproduces with its own reproduction after the round, or its named test passes "
    "with the defect planted back.",
-   "The RP-178 audit on research/paper 78e708ea (main 7ab065e2): 103 verified findings, area files and the lead's "
+   "The RP-178 audit on research/paper b12537c8 (main f75e3cb3): 103 verified findings, area files and the lead's "
    "verification table as the baseline list; the full suite (1187 studio tests) passed with all of them present.",
    OFF, "The owner asked for the software to be easy and fully tested for end users (2026-12-04); the audit found the "
         "failure paths mostly untested (45 of 117 covered) and several owner-rule gaps on cancel, spend and drafts.",

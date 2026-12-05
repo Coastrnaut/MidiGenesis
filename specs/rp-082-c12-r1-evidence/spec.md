@@ -31,7 +31,7 @@ Reason C12-R1 (status narrowed) has 4 counted full-text links, 1 direct (matrix 
 
 Contrary items already recorded: FrugalGPT (routing as alternative), BATS App. C.1 (caps rarely bind for strong
 models). Round-2 review verdict on the note: did not fully follow (BATS attribution and budget figure); the review-fix
-pass (commit f274dff4) rewrote it as argument_note_revision 3.
+pass (commit 560379dd) rewrote it as argument_note_revision 3.
 
 Open candidates for this reason:
 

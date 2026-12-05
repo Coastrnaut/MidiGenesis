@@ -127,7 +127,7 @@ std::vector<std::regex> compile(const std::vector<Value>& pats) {
 }
 
 std::size_t checkAdrs(const fs::path& root, const Value& rules, std::vector<std::string>& problems) {
-    const fs::path adrDir = root / "docs" / "architecture" / "adr";
+    const fs::path adrDir = root / "docs" / "lab" / "reference" / "architecture" / "adr";
     std::map<std::string, fs::path> adrs;  // sorted(adrs.items()) by stem
     for (const auto& p : gov::globExt(adrDir, ".md")) adrs[utf8(p.stem())] = p;
     std::vector<Value> all = list(rules, "include_rules");
@@ -284,7 +284,7 @@ using Edit = std::function<void(const fs::path&)>;
 
 void setUp(const fs::path& d, const fs::path& repo) {
     gov::copyFile(repo / pathFromUtf8(kRules), d / pathFromUtf8(kRules));
-    py::copyTree(repo / "docs" / "architecture" / "adr", d / "docs" / "architecture" / "adr");
+    py::copyTree(repo / "docs" / "lab" / "reference" / "architecture" / "adr", d / "docs" / "lab" / "reference" / "architecture" / "adr");
     gov::writeFile(d, "src/CMakeLists.txt", kBaseSrc);
     gov::writeFile(d, "src/qt/CMakeLists.txt", "target_link_libraries(mg_qtsupport PUBLIC mg_core Qt6::Core Qt6::Network)\n");
     gov::writeFile(d, "src/gui/CMakeLists.txt",
@@ -369,11 +369,11 @@ std::vector<gov::Plant> plants() {
                               {"src/gui/x.cpp", "// store.grant(r, s) only in comments\nbool granted = true;\n"}})));
     p.push_back(plant("construct_rule_must_be_listed_in_adr", 1,
                       P{"ADR 0007-unified-provider-factory", "network-objects-transport-only"}, [](const fs::path& d) {
-                          replaceIn(d / "docs" / "architecture" / "adr" / "0007-unified-provider-factory.md",
+                          replaceIn(d / "docs" / "lab" / "reference" / "architecture" / "adr" / "0007-unified-provider-factory.md",
                                     "- network-objects-transport-only", "");
                       }));
     p.push_back(plant("adr_must_be_accepted", 1, P{"ADR", "0001"}, [](const fs::path& d) {
-        for (const auto& f : gov::globExt(d / "docs" / "architecture" / "adr", ".md"))
+        for (const auto& f : gov::globExt(d / "docs" / "lab" / "reference" / "architecture" / "adr", ".md"))
             if (utf8(f.filename()).rfind("0001-", 0) == 0) {
                 replaceIn(f, "Accepted", "Proposed");
                 break;

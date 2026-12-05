@@ -2,6 +2,8 @@
 
 Reads the workspace SQLite read-only, takes the head revision of branch `main` (or --branch), writes the score blob
 as a .mgproj (header line with contentSha256 over the body, then the JSON), then calls the CLI `midi-export`.
+The exported song (OUTDIR/NAME/NAME.mid) is also kept with its .mgproj in out/experiments/p1-extract/<run-utc>/songs/
+(RP-185, docs/lab/keep_songs.py), so a rerun that rewrites OUTDIR/NAME.mgproj loses nothing.
 
 usage: python -I extract.py WORK/aisong.sqlite OUTDIR NAME [--branch main] [--exe PATH]
 """
@@ -12,6 +14,9 @@ import os
 import sqlite3
 import subprocess
 import sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+from keep_songs import Songs, command_of  # noqa: E402
 
 
 def main() -> int:
@@ -55,6 +60,9 @@ def main() -> int:
         capture_output=True, text=True,
     )
     print(r.stdout.strip() or r.stderr.strip())
+    if r.returncode == 0:
+        Songs("p1-extract").keep(os.path.join(a.outdir, a.name, a.name + ".mid"), a.branch, a.name, "na",
+                                 command=command_of(r.args), sources=[proj])
     return r.returncode
 
 

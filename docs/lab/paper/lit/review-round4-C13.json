@@ -1,7 +1,7 @@
 {
  "reviewer": "independent-review-round4-C13",
  "date": "2026-12-03",
- "scope": "Round-4 independent re-review of C13 (RP-086..RP-089, RP-130), commit acee1bad answering red team RP-150: every revision-3 entry merged in that commit (links: FMD, Gui in R2 and R4, Zhang, Radzikowski; contrary: Lehmkuhl, Grotschla, MuQ-Eval, Gui in R1, SMART, ReaLchords, rubric optimisation, MusicRLVR, Khattar, Dufour), the Lerch survey and Yang-Lerch relabels, the MuQ-Eval directness dispute, the Beirami KL arithmetic, the claim that no MidiGenesis metric is embedding-based, every red-team finding, the provenance fields integrate.py requires, all four argument_notes and argument-nodes/C13.md. Sorts after review-round3-*, so its verdicts override earlier ones for the same reason+work_key.",
+ "scope": "Round-4 independent re-review of C13 (RP-086..RP-089, RP-130), commit a03eb636 answering red team RP-150: every revision-3 entry merged in that commit (links: FMD, Gui in R2 and R4, Zhang, Radzikowski; contrary: Lehmkuhl, Grotschla, MuQ-Eval, Gui in R1, SMART, ReaLchords, rubric optimisation, MusicRLVR, Khattar, Dufour), the Lerch survey and Yang-Lerch relabels, the MuQ-Eval directness dispute, the Beirami KL arithmetic, the claim that no MidiGenesis metric is embedding-based, every red-team finding, the provenance fields integrate.py requires, all four argument_notes and argument-nodes/C13.md. Sorts after review-round3-*, so its verdicts override earlier ones for the same reason+work_key.",
  "method": "Identity via DataCite (13 arXiv DOIs: titles, creator counts, first and last authors, years) and Crossref (2 ICASSP DOIs); OpenAlex with the bearer header returned 429 daily_budget, no keyless call made. Every cached PDF in C:/GIT/MidiGenesis/docs/pdf re-hashed (sha256): all match. Text extracted with pdftotext -layout; tables and figures whose extraction misaligned (Lehmkuhl Table 1, Grotschla Figs. 3 and 5, Gui Fig. 5, ReaLchords Table 1, Radzikowski Table 1) read on rendered pages. Every locator read by the reviewer. src/analysis and src/evolution in the worktree read for the metric and optimisation claims. Directness for C13 = the cited finding was measured on symbolic music or on music-generation outputs; positions, surveys and measurements on real recordings or other domains are indirect; music_domain recorded separately.",
  "links": [
   {
@@ -258,7 +258,7 @@
    "id": "C13-R3",
    "countable_links": 5,
    "direct_links": 2,
-   "comment": "Unchanged membership: Gao, Pan, PESQetarian (indirect), Sequence Tutor, Wu 2026 (direct); acee1bad changed only their limitations, accurately. The narrowing rests on contrary entries that are partly misreported (ReaLchords, MusicRLVR) and on a false description of MidiGenesis (selection-only, ten candidates)."
+   "comment": "Unchanged membership: Gao, Pan, PESQetarian (indirect), Sequence Tutor, Wu 2026 (direct); a03eb636 changed only their limitations, accurately. The narrowing rests on contrary entries that are partly misreported (ReaLchords, MusicRLVR) and on a false description of MidiGenesis (selection-only, ten candidates)."
   },
   {
    "id": "C13-R4",
@@ -293,7 +293,7 @@
   {
    "reason": "all",
    "verdict": "n/a",
-   "comment": "No reason carries a no_direct_search string after acee1bad (all four null). The three new search-log lines (OpenAlex 429, DataCite 13 lookups, Crossref 2 lookups) match what I reproduced: OpenAlex again returned 429 daily_budget with the bearer header; DataCite and Crossref identities match (titles, first authors, author counts, years)."
+   "comment": "No reason carries a no_direct_search string after a03eb636 (all four null). The three new search-log lines (OpenAlex 429, DataCite 13 lookups, Crossref 2 lookups) match what I reproduced: OpenAlex again returned 429 daily_budget with the bearer header; DataCite and Crossref identities match (titles, first authors, author counts, years)."
   }
  ],
  "redteam_answer_check": [
@@ -364,7 +364,7 @@
  "claims": [
   {
    "id": "C13",
-   "comment": "Round 4 (acee1bad): every red-team finding has an answer, but three rest on misread sources (Lehmkuhl overstated, Grotschla misreported, Radzikowski mode-drop figure) and R3's answer rests on a false premise (MidiGenesis is not selection-only: it ships iterated evolutionary and local search on its metrics). Counts R1 6/1, R2 6/4, R3 5/2, R4 7/2 before fixes."
+   "comment": "Round 4 (a03eb636): every red-team finding has an answer, but three rest on misread sources (Lehmkuhl overstated, Grotschla misreported, Radzikowski mode-drop figure) and R3's answer rests on a false premise (MidiGenesis is not selection-only: it ships iterated evolutionary and local search on its metrics). Counts R1 6/1, R2 6/4, R3 5/2, R4 7/2 before fixes."
   }
  ],
  "totals": {

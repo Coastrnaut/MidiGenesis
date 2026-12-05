@@ -1,5 +1,5 @@
 # RP-178 area 6: command-line and tool-server usability
-Tree: research/paper 78e708ea (main 7ab065e2) | Programs: Release build of 2026-12-04 11:19 (reports source 46d75dd-dirty; main was 04c1082c) | Date: 2026-12-04 | Auditor: area 6
+Tree: research/paper b12537c8 (main f75e3cb3) | Programs: Release build of 2026-12-04 11:19 (reports source a77af73-dirty; main was 3c6faaa9) | Date: 2026-12-04 | Auditor: area 6
 
 Programs: midigenesis.exe (legacy CLI), midigenesis_ws.exe (workspace CLI), midigenesis_studio.exe (command-line
 options only, offscreen), midigenesis_mcp.exe and midigenesis_ws_mcp.exe (stdio MCP). Every run used `timeout`, a
@@ -242,6 +242,6 @@ unknown options and missing values (src/cli/mgl_cli.cpp:70-82): the model the ot
 
 ## Environment notes
 - All programs ran with `PATH=/c/Qt/6.11.1/msvc2022_64/bin:$PATH`, `timeout` (120 s CLI, 20 s studio, 60-110 s MCP drivers), scratch APPDATA/LOCALAPPDATA/USERPROFILE/HOME/TEMP/TMP under out/rp178/area6/profile. No run hit its timeout except the studio help runs (F6-03), which are expected to run until killed.
-- `--version --json` of the copied binaries reports `sourceCommit 46d75dd897f54341e29eb00b82c9519c5277a260-dirty`, not the 04c1082c named in the brief: the copies were built from a dirty tree at another commit. Findings refer to the source in this tree; line numbers are from research/paper 78e708ea.
+- `--version --json` of the copied binaries reports `sourceCommit a77af7308e57eea29dae7bc9392877e2f2ab1ae3-dirty`, not the 3c6faaa9 named in the brief: the copies were built from a dirty tree at another commit. Findings refer to the source in this tree; line numbers are from research/paper b12537c8.
 - The studio was observed only offscreen; no window was shown on the desktop.
 - Driver scripts and outputs: out/rp178/area6/drive.py, tl.py, calls.py, tools_midigenesis_mcp.json, tools_midigenesis_ws_mcp.json.

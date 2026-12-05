@@ -114,7 +114,7 @@ Counts (reviewer simulation): C12-R3 counted 6, direct 2; unchanged.
 
 ## Round 6 (review-round6-C12, 2026-12-03)
 
-- Code read at origin/main a3408665 (git show, read-only): src/ai/keyfile.cpp:373-392 AccountFailoverProvider::send
+- Code read at origin/main ef73eb90 (git show, read-only): src/ai/keyfile.cpp:373-392 AccountFailoverProvider::send
   resends to the next key-file account after an unusable-key failure (401/403) with a notice, at most pool size - 1
   times; usage limits are not switched (:406-418). src/workspace/retry_policy.cpp:60-63 ServerError 0/500/502/503 is
   Transient only if `retryable`; :72-76 timeout, 504, network and cut streams are Ambiguous -> AskPerson (:95); :94

@@ -4,7 +4,7 @@
 //   r6_studio_core_check exit_codes  <fixture-song> <scratch-dir>
 //   r6_studio_core_check dry_run     <fixture-song> <scratch-dir>
 //   r6_studio_core_check core_host   <fixture-song> <scratch-dir>
-//   r6_studio_core_check exit_table  <docs/cli/studio-cli.md>
+//   r6_studio_core_check exit_table  <docs/cli/README.md>
 // Prints "r6_studio_core_check: OK <mode>" on success.
 #include "mg_test_main.h"
 

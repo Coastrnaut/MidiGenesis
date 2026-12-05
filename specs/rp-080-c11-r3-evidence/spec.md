@@ -148,6 +148,6 @@ its label in the matrix.
 
 ## Assumptions
 
-- The note's current wording was revised by the review-fix pass (commit f274dff4); Phase B re-reads it before deciding.
+- The note's current wording was revised by the review-fix pass (commit 560379dd); Phase B re-reads it before deciding.
 - `music_domain` is added only to the merged CoIn item (false); existing links are not changed.
 - Implementation starts only after the lead's "proceed".

@@ -16,7 +16,7 @@ candidate after verification; writes only lit/C08.json, lit/search-log-C08.jsonl
 ## Context and baseline
 
 Umbrella: `specs/rp-001-evidence-round2` (definitions reused unchanged). Baseline in `docs/lab/paper/lit/C08.json`
-(after the review-fix pass f274dff4): C08-R2 status `narrowed`, 3 counted full-text links: Raffel and Ellis 2016
+(after the review-fix pass 560379dd): C08-R2 status `narrowed`, 3 counted full-text links: Raffel and Ellis 2016
 (MIDIfesto, Sec 2.3 'Meter', Sec 4.2; `direct`), Huang and Yang 2020 (Pop Music Transformer, ACM MM; `indirect`),
 Fradet et al. 2023 (time and duration tokenization, arXiv 2310.08497; `indirect`), labels as in
 `claim-evidence-matrix.csv` (authoritative). Contrary: Huang and Yang (time-shift keeps order but leaves meter

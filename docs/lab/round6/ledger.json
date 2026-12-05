@@ -1,7 +1,7 @@
 {
  "schema": "midigenesis.paper.ledger.v1",
  "scope": "computational-only; no participant research; Round 6 planning (research side, proposals only, no product changes)",
- "baseline": "089194fa",
+ "baseline": "f008bc68",
  "current": "RP-159..RP-163 implemented, awaiting research-lead review",
  "next_action": "Research lead reviews round6-plan.md, ledger-proposal.json, prompts.md and experiments-r6.md; owner decides whether to start Round 6",
  "features": [
@@ -129,7 +129,7 @@
    }
   }
  ],
- "baseline_note": "Branch claude/research-round6-plan-582249 cut from 089194fa (research/paper line) on 2026-12-03.",
+ "baseline_note": "Branch claude/research-round6-plan-582249 cut from f008bc68 (research/paper line) on 2026-12-03.",
  "history": [
   {
    "date": "2026-12-03",

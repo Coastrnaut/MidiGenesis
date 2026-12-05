@@ -51,7 +51,7 @@ MVP = US1 + US2 (verified merge). US3 follows in the same pass over C08-R2.
 
 ## Phase 7: Convergence
 
-- [X] T011 Lead: independently re-review the revision-3 mirdata (Bittner et al. 2019) link in C08-R2 (identity incl. concept vs version DOI, locator Sec. 4.2 pp. 101-102, directness indirect as an audio-annotation analogy) and rerun `tools/integrate.py` so `docs/lab/paper/claim-evidence-matrix.csv` reflects the verdict per FR-010 (partial) — done: lit/review-round3-C08.json (mirdata supports; version DOI fixed in bb1a8900) and review-round4-C08.json (partial); matrix row shows independent-review-round4-C08 partial; ledger RP-067 done 28db304c
+- [X] T011 Lead: independently re-review the revision-3 mirdata (Bittner et al. 2019) link in C08-R2 (identity incl. concept vs version DOI, locator Sec. 4.2 pp. 101-102, directness indirect as an audio-annotation analogy) and rerun `tools/integrate.py` so `docs/lab/paper/claim-evidence-matrix.csv` reflects the verdict per FR-010 (partial) — done: lit/review-round3-C08.json (mirdata supports; version DOI fixed in 213f6491) and review-round4-C08.json (partial); matrix row shows independent-review-round4-C08 partial; ledger RP-067 done c984103d
 
 ## Phase 8: Convergence
 

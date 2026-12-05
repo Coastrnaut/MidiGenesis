@@ -28,7 +28,7 @@ JSON validation of every new file, a coverage check that every manuscript sectio
 **Project Type**: research documentation.
 **Performance Goals**: pass spend <= 0.80 USD; each referee <= 0.10; data build + lead + verifiers <= 0.30.
 **Constraints**: key only as bearer header, never logged; floor 0.03 USD daily; open access only; quotes under 15 words;
-results attributed to pin 6e97dd06; no product, MG or product-spec changes; no paid model calls; no T10 terms; no
+results attributed to pin f30c9b8d; no product, MG or product-spec changes; no paid model calls; no T10 terms; no
 attribution lines; 20 claims x 4 reasons kept.
 **Scale/Scope**: 665 register works (645 with an identifier, 611 with an index id), 310 counted works, 2421 manuscript
 lines in 5 audit slices, 5 referees x 8 claims.

@@ -305,7 +305,7 @@ std::string usageText(const Host& host, const Registry& reg) {
       << "commands:\n";
     for (const auto& r : reg.rows()) o << "  " << r.name << "  - " << r.summary << "\n";
     o << "exit codes: 0 ok, 1 internal, 2 usage, 3 I/O, 4 parse, 5 validation, 6 export, 7 refused, 8 consent required, 9 budget, "
-         "10 provider failure (see docs/cli/studio-cli.md)\n";
+         "10 provider failure (see docs/cli/README.md#exit-codes)\n";
     return o.str();
 }
 

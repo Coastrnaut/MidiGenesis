@@ -18,7 +18,7 @@ Umbrella: `specs/rp-002-argument-nodes` (node = six-field block of about 250 wor
 `argument-map.md` row C14 (task RP-131) is `pending`; C14 sits in pillar P5 "Bounded operation and honest evaluation"
 with C10-C13 and C19, with the provisional edge "P3 needs P5: diagnoses rest on metrics that are diagnostics (C05, C06
 -> C13). Selection keeps trade-offs (C14)". The map's known weak points list "C14: in X7 the composite score was no
-better than a random ranking". The current revised claim in `lit/C14.json` (after f274dff4) is conditional: when
+better than a random ranking". The current revised claim in `lit/C14.json` (after 560379dd) is conditional: when
 objectives genuinely conflict and are few, Pareto search with diversity maintenance can retain trade-offs a fixed
 weighted sum discards; with many objectives dominance stops discriminating (Allmendinger et al. 2022); other
 scalarizations (Chebyshev, epsilon-constraint) reach non-convex points, so "single score" means a weighted sum; and X7

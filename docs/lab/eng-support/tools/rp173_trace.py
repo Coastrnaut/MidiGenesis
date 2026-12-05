@@ -41,7 +41,7 @@ GENERIC_TERMS = {"none", "true", "false", "json", "text", "name", "notes", "seed
                  "error", "warning", "ok", "id", "ids", "kind", "role", "roles", "mode", "path", "file", "help"}
 
 # Hand review (RP-173 FR-005/FR-007): rows read at the audited commit. Each entry replaces the automatic class; the
-# automatic class is kept in "auto_class". Evidence lines were read with git show at b6f72f14.
+# automatic class is kept in "auto_class". Evidence lines were read with git show at 44c59d65.
 HAND = {
     ("MG-624", "FR-002"): ("direct", "tests/core_standalone/refused_plan_check.cpp:114",
                            "extracted MGL kept, raw reply not stored (:132); size bound exercised at :160"),

@@ -70,7 +70,7 @@ checks. One file written; no git writes; `.specify/feature.json` untouched.
 
 ## Phase 11: Code alignment (paper-code-mismatches item(s) 3, 2026-12-03)
 
-**Goal**: paper text for C11 matches the code on origin/main (753a1b38). **Independent test**: each stated code fact has a file:line on origin/main; no unchanged statement contradicts it.
+**Goal**: paper text for C11 matches the code on origin/main (e0efad1c). **Independent test**: each stated code fact has a file:line on origin/main; no unchanged statement contradicts it.
 
 - [X] T031 Verify the code facts of paper-code-mismatches item(s) 3 (docs/lab/round6/paper-code-mismatches.md) at origin/main and record file:line: src/ai/claude_connect.cpp:229-245 (newest Opus selected), no requested-vs-served model check
 - [X] T032 Correct `docs/lab/paper/lit/C11.json` to match the code, neutrally and without product promises: `revised_claim`, C11-R2 `revised_text` and `argument_note` (pinned -> recorded model version), `gaps`; add a `wording_log` entry per change with the previous wording; do not change links, verdicts, access, source_url, cache_sha256, directness or review files
@@ -81,7 +81,7 @@ checks. One file written; no git writes; `.specify/feature.json` untouched.
 ## Phase 12: Convergence
 - [X] T036 revised_claim: "per-call cost records (latency is not yet recorded per call)"; latency clause "any latency report states the configuration and reported cache counts and stays descriptive"; "served Claude model"; gaps: per-call latency sentence and the loopback-only smoke-evidence comparison (src/ai/smoke_evidence.cpp:232-235), per lit/review-round7-C11.json issues 3 and 6 (contradicts)
 - [X] T037 Node Claim (final): "per-call cost records (latency unrecorded)" (word-neutral, six fields <= 275); Open items "counts after round 7 ... (unchanged since round 5)", per review-round7 node_review and issue 9 (contradicts)
-- [X] T038 Re-run T031's independent test after T036-T037 and RP-079..RP-081 Phase 11 (no unchanged statement contradicts origin/main a3408665); record claim-level redteam_response items for review-round7 issues 1-10 with answer_type; report the latency and probe mismatches and the manuscript §3.4 check to the lead (paper-code-mismatches.md and manuscript.md are lead-owned), per review-round7 issue 10 (partial)
+- [X] T038 Re-run T031's independent test after T036-T037 and RP-079..RP-081 Phase 11 (no unchanged statement contradicts origin/main ef73eb90); record claim-level redteam_response items for review-round7 issues 1-10 with answer_type; report the latency and probe mismatches and the manuscript §3.4 check to the lead (paper-code-mismatches.md and manuscript.md are lead-owned), per review-round7 issue 10 (partial)
 
 ## Phase 13: Joining clause in the Warrant (RP-002 FR-002, 2026-12-03)
 

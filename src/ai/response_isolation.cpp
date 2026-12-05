@@ -20,7 +20,7 @@ constexpr std::size_t kMaxString = 1024u * 1024u;
 constexpr std::size_t kMaxArray = 65536;
 constexpr std::size_t kMaxMembers = 4096;
 
-// Fixed, documented list (docs/guides/provider-operations.md); extend only with tests.
+// Fixed, documented list (docs/lab/reference/guides/provider-operations.md); extend only with tests.
 constexpr std::array<std::string_view, 13> kMarkers = {
     "ignore previous instructions", "ignore all previous instructions", "ignore the above instructions",
     "ignore your instructions",     "disregard previous instructions",  "disregard the system prompt",

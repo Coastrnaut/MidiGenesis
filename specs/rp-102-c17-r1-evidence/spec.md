@@ -72,7 +72,7 @@ Resolved autonomously with documented defaults (no owner questions asked; brief 
 - Q: Is `no_direct_search` needed if StructureNet (direct) is merged? → A: Yes. Counted direct links stay 0 until the
   re-review, so the reason carries a one-line `no_direct_search` (query count, sources, result, date, "candidate
   direct link StructureNet pending re-review"); the full trail goes into `lit/search-log-C17.jsonl` tagged RP-102.
-- Q: Is the round-2 note fix still needed? → A: The current note (after f274dff4) already credits de Berardinis et al.
+- Q: Is the round-2 note fix still needed? → A: The current note (after 560379dd) already credits de Berardinis et al.
   with shallower multi-level segmentation only; implement keeps that wording, labels it indirect, and rewrites the note
   only to add StructureNet (pending re-review) and concede NotaGen, within 4 sentences.
 - Q: Which contrary work is the strongest? → A: Museformer (full-song scale, learned architecture, no plan); NotaGen is

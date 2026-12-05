@@ -234,7 +234,7 @@ def main() -> int:
         a = json.loads(l)
         if a["argv"][1:3] == ["mgl", "decompile"]:
             rid = os.path.basename(a["argv"][3])[:-len("_a.mgproj")]
-            # Pinned build: the decompiler dropped same-pitch overlaps (warning). From main 7ab065e2 (MG-665) the
+            # Pinned build: the decompiler dropped same-pitch overlaps (warning). From main f75e3cb3 (MG-665) the
             # same code is a note and the notes are moved to `<track>_overlap` lanes, not lost: count those as moved.
             text = a["stderr"] + a["stdout"]
             n = sum(int(x) for x in re.findall(r"mgl\.decompile\.overlap: (\d+) same-pitch", text))
@@ -610,9 +610,9 @@ def render_md(res):
           "Construct usage is what the models wrote, not what the compiler realised (see the `mgl.compile.unrealized` "
           "counts above); it is not evidence of an effect on the music."]
     L += ["", "## Deviations and post hoc additions", "",
-          "- `x8_analyze.py` was written after the run and first committed together with the results (9b3b7127, about "
+          "- `x8_analyze.py` was written after the run and first committed together with the results (826ebb78, about "
           "3.5 minutes after the last command); the scoring rules were fixed by `x8-plan.md`, committed before the run. A "
-          "later edit (3252e59f) only added a duplicate-key guard and changed no number; the edits after independent "
+          "later edit (6d4ae1f1) only added a duplicate-key guard and changed no number; the edits after independent "
           "verification changed presentation and added the post hoc items below.",
           "- Post hoc, not in the plan: the per-arm satisfied-counts table; the P-text key-miss list and bare-tonic "
           "analysis; the single exploratory key p per pairing (replacing the 128 uncorrected p values of the first "

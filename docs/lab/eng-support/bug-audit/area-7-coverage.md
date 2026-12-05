@@ -1,5 +1,5 @@
 # RP-178 area 7: end-user test-coverage map
-Tree: research/paper 78e708ea (main 7ab065e2) | Programs: Release build of 2026-12-04 11:19 (reports source 46d75dd-dirty; main was 04c1082c) | Date: 2026-12-04 | Auditor: area 7
+Tree: research/paper b12537c8 (main f75e3cb3) | Programs: Release build of 2026-12-04 11:19 (reports source a77af73-dirty; main was 3c6faaa9) | Date: 2026-12-04 | Auditor: area 7
 
 Method. Flows come from docs/guides (quickstart, tutorial, song-and-album, workspace-cli, ai-composer,
 composer-session, api-mcp-setup, troubleshooting, professional, privacy-security, workspace-format, listening-loop,

@@ -10,7 +10,7 @@ Scratch: %USERPROFILE%/AppData/Local/Temp/claude/86cb68cd55a1d0bc/11a82ecd-8dae-
 - [X] T001 Create the scratch subdir sk-c18/r1/ for extracted PDF text and registry responses (never inside the repo)
 
 ## Phase 2: Foundational
-- [X] T002 After "proceed", re-read lit/C18.json (review-fix pass f274dff4 and any later edits) and save a snapshot of reason C18-R1 (links: Kell and Tzanetakis, Flexer 2007, Mandel and Ellis, Nasrullah and Zhao; contrary: Kim et al. 2006; argument_note) to sk-c18/r1/pre.json
+- [X] T002 After "proceed", re-read lit/C18.json (review-fix pass 560379dd and any later edits) and save a snapshot of reason C18-R1 (links: Kell and Tzanetakis, Flexer 2007, Mandel and Ellis, Nasrullah and Zhao; contrary: Kim et al. 2006; argument_note) to sk-c18/r1/pre.json
 
 ## Phase 3: User Story 1 - Evidence complete and verified (P1)
 Goal: Flexer and Schnitzer 2009 verified and merged into C18-R1.links, or dropped with a logged reason.

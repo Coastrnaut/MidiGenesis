@@ -3,7 +3,7 @@
 The 39 round-1 metrics (`metricCatalog()` / `computeMetrics()` in `src/analysis/analysis.cpp`) are the
 frozen baseline. Their IDs, order, formulas and values are unchanged by round 2. Per-metric formula, units,
 direction, advisory target range, scope, confidence rule, unknown conditions, kind and overlap class are
-in the generated [metric-catalog.md](../../../metrics/metric-catalog.md) and [metric-registry.json](../../../metrics/metric-registry.json)
+in the generated [metric-catalog.md](../../reference/metrics/metric-catalog.md) and [metric-registry.json](../../../metrics/metric-registry.json)
 (schema: [metric-schema-v1.json](../../../metrics/metric-schema-v1.json)).
 
 **Metric values are explained estimates of measurable properties, not measures of musical taste or

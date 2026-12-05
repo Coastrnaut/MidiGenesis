@@ -11,7 +11,7 @@ the thesis, pillars, dependency structure, Edges tables and status table.
 
 | Task | RP ID | Ledger | Status | Evidence |
 |---|---|---|---|---|
-| T001 Combined-thesis skeleton with pillars P1-P5, provisional dep | all | - | done | argument-map.md skeleton (168771da) |
+| T001 Combined-thesis skeleton with pillars P1-P5, provisional dep | all | - | done | argument-map.md skeleton (24dbae3d) |
 | T002 Add the node block template (contracts/argument-node.md) and | all | - | done (deviation) | adversarial-review.md "Round 2 (node checks)" section; node template = contracts/argument-node.md, nodes in argument-nodes/C##.md (T044), so argument-map.md carries no inline template |
 | T003 Build a per-claim source pack index (matrix rows, counterarg | all | - | done | specs/rp-002-argument-nodes/source-packs.md (index, 2026-12-03) |
 | T004 [US1] C01 node (RP-118): "Structured planning and determinis | RP-118 | done | done | see tasks.md note |
@@ -42,7 +42,7 @@ the thesis, pillars, dependency structure, Edges tables and status table.
 | T029 [US2] Final combined-thesis wording plus abstract/introducti | all | - | open | lead only; needs all 20 nodes passed (C13 open) and manuscript.md |
 | T030 Trace audit of at least 5 nodes (SC-002) recorded in specs/r | all | - | done | trace audit below: 5 nodes, 0 untraced |
 | T031 Close RP-118..RP-137 in ledger.json with evidence paths and  | RP-118..RP-137 | 19 done, RP-130 open | open | ledger.json is the lead's; RP-130 open |
-| T032, T034-T036 | see tasks.md | - | done | 708d9805 (T032); Phase 8 (T034-T036) |
+| T032, T034-T036 | see tasks.md | - | done | 9eeed0d5 (T032); Phase 8 (T034-T036) |
 | T033 independent review of checklists/argumentation.md | - | - | done | 18 of 18 ticked 2026-12-03; spec.md Clarifications "Checklist review 2026-12-03"; plan.md storage update |
 | T037-T041 Phase 9 edge reconciliation | all | - | done | argument-nodes C01, C04-C07, C09, C13-C16; argument-map.md Dependency structure and Edges |
 | T042 owners of C02, C10, C18, C20 | - | - | open | C02, C10, C20 met (2026-12-03 working tree); C18 Edges still says "related to C19 (proposed)" |
@@ -63,7 +63,7 @@ the thesis, pillars, dependency structure, Edges tables and status table.
 Auditor: research agent that wrote none of the nodes. Sample: one node per pillar, chosen by the auditor: P1 C02, P2
 C15, P3 C04, P4 C08, P5 C10 (C15 read from the working tree while another agent had uncommitted edits in it; the
 others at the committed version). Method: every named work in the six fields checked against counted rows of
-claim-evidence-matrix.csv (4edc693b) for that claim, or against counterarguments.md `## C##`, lit/C##.json contrary
+claim-evidence-matrix.csv (3dc20cd6) for that claim, or against counterarguments.md `## C##`, lit/C##.json contrary
 entries or lit/redteam-C##.json; every number checked by string match in lit/C##.json or counterarguments.md; every X
 number checked against experiments.md.
 
@@ -114,4 +114,4 @@ Sentences checked per claim (manuscript.md section: verdict; rewrite). SC-005 = 
   tracing of LLM-imported material; labels checked for form only).
 - C20: §1 Contrib. 4, §5.1, §9, §10: narrowed (inspection possible, not practised) and added (LLM results recorded,
   not reproducible; repetition is not replication).
-Follow-ups (tasks.md T060), 2026-12-03: (a) combined thesis in argument-map.md replaced by the audited draft, marked draft until C13 closes (T029); (b) C01 Claim reads "the compiler's advantage is untested" (node 275); (d) CooperBench cited in §2.2 (Khatua2026cooperbench, counted C04-R4 link); Tran and Kiela, OneFlow and the 8B tool-calling result are R1 contrary entries, not counted links, so uncited with source comments (integrate.py behaves as designed); (e) C06 one-pass and test-only loop verified at pin 6e97dd06. Open: (c) §5.8 Jaques citation waits for C13 (T061); product name "Originality screening" kept.
+Follow-ups (tasks.md T060), 2026-12-03: (a) combined thesis in argument-map.md replaced by the audited draft, marked draft until C13 closes (T029); (b) C01 Claim reads "the compiler's advantage is untested" (node 275); (d) CooperBench cited in §2.2 (Khatua2026cooperbench, counted C04-R4 link); Tran and Kiela, OneFlow and the 8B tool-calling result are R1 contrary entries, not counted links, so uncited with source comments (integrate.py behaves as designed); (e) C06 one-pass and test-only loop verified at pin f30c9b8d. Open: (c) §5.8 Jaques citation waits for C13 (T061); product name "Originality screening" kept.
