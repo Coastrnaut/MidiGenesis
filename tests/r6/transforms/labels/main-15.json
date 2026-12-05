@@ -1,0 +1,3328 @@
+{
+ "compile_seed": 20261203,
+ "generator_version": 1,
+ "input_sha256": "fe2642d0c18a68ae3d4b0498dd69bab9c90cd2a652c0d1bc1a6217e30c04fd49",
+ "plantings": [
+  {
+   "changes": {
+    "chords_replaced": [],
+    "moved_notes": [],
+    "removed_notes": []
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "fe2642d0c18a68ae3d4b0498dd69bab9c90cd2a652c0d1bc1a6217e30c04fd49",
+   "level": 1,
+   "occurrences": [
+    {
+     "bar": 8,
+     "bar_last": 9,
+     "beat": 1,
+     "end_tick": 16800,
+     "notes": [
+      {
+       "duration": 960,
+       "pitch": 65,
+       "role": "motif",
+       "start": 13440,
+       "velocity": 90
+      },
+      {
+       "duration": 960,
+       "pitch": 68,
+       "role": "motif",
+       "start": 14400,
+       "velocity": 90
+      },
+      {
+       "duration": 1440,
+       "pitch": 66,
+       "role": "motif",
+       "start": 15360,
+       "velocity": 90
+      }
+     ],
+     "section": "DRIFT_1",
+     "start_tick": 13440,
+     "track": "MELODY",
+     "track_id": 3,
+     "type": "transpose"
+    }
+   ],
+   "output_sha256": "0f71dd49b81232b406d115b9ba8cae06f83cc87a945deca6e9b53fe220c93dd7",
+   "params": {
+    "semitones": -2
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20262218,
+   "song": "main-15",
+   "source": {
+    "bar": 29,
+    "bars": 2,
+    "beat": 1,
+    "end_tick": 57600,
+    "notes": [
+     {
+      "duration": 960,
+      "pitch": 67,
+      "start": 53760,
+      "velocity": 90
+     },
+     {
+      "duration": 960,
+      "pitch": 70,
+      "start": 54720,
+      "velocity": 90
+     },
+     {
+      "duration": 1440,
+      "pitch": 68,
+      "start": 55680,
+      "velocity": 90
+     }
+    ],
+    "start_tick": 53760,
+    "track": "MELODY",
+    "track_id": 3
+   },
+   "transform": "transpose"
+  },
+  {
+   "changes": {
+    "chords_replaced": [],
+    "moved_notes": [],
+    "removed_notes": []
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "fe2642d0c18a68ae3d4b0498dd69bab9c90cd2a652c0d1bc1a6217e30c04fd49",
+   "level": 2,
+   "occurrences": [
+    {
+     "bar": 8,
+     "bar_last": 9,
+     "beat": 1,
+     "end_tick": 16800,
+     "notes": [
+      {
+       "duration": 960,
+       "pitch": 63,
+       "role": "motif",
+       "start": 13440,
+       "velocity": 90
+      },
+      {
+       "duration": 960,
+       "pitch": 66,
+       "role": "motif",
+       "start": 14400,
+       "velocity": 90
+      },
+      {
+       "duration": 1440,
+       "pitch": 64,
+       "role": "motif",
+       "start": 15360,
+       "velocity": 90
+      }
+     ],
+     "section": "DRIFT_1",
+     "start_tick": 13440,
+     "track": "MELODY",
+     "track_id": 3,
+     "type": "transpose"
+    }
+   ],
+   "output_sha256": "3a9f775ceb1ad293464daaed214dcf4e5c5ec76d35ef65caee4f28cef918cc57",
+   "params": {
+    "semitones": -4
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20262218,
+   "song": "main-15",
+   "source": {
+    "bar": 29,
+    "bars": 2,
+    "beat": 1,
+    "end_tick": 57600,
+    "notes": [
+     {
+      "duration": 960,
+      "pitch": 67,
+      "start": 53760,
+      "velocity": 90
+     },
+     {
+      "duration": 960,
+      "pitch": 70,
+      "start": 54720,
+      "velocity": 90
+     },
+     {
+      "duration": 1440,
+      "pitch": 68,
+      "start": 55680,
+      "velocity": 90
+     }
+    ],
+    "start_tick": 53760,
+    "track": "MELODY",
+    "track_id": 3
+   },
+   "transform": "transpose"
+  },
+  {
+   "changes": {
+    "chords_replaced": [],
+    "moved_notes": [],
+    "removed_notes": []
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "fe2642d0c18a68ae3d4b0498dd69bab9c90cd2a652c0d1bc1a6217e30c04fd49",
+   "level": 3,
+   "occurrences": [
+    {
+     "bar": 8,
+     "bar_last": 9,
+     "beat": 1,
+     "end_tick": 16800,
+     "notes": [
+      {
+       "duration": 960,
+       "pitch": 62,
+       "role": "motif",
+       "start": 13440,
+       "velocity": 90
+      },
+      {
+       "duration": 960,
+       "pitch": 65,
+       "role": "motif",
+       "start": 14400,
+       "velocity": 90
+      },
+      {
+       "duration": 1440,
+       "pitch": 63,
+       "role": "motif",
+       "start": 15360,
+       "velocity": 90
+      }
+     ],
+     "section": "DRIFT_1",
+     "start_tick": 13440,
+     "track": "MELODY",
+     "track_id": 3,
+     "type": "transpose"
+    }
+   ],
+   "output_sha256": "9766016964d2d707d4976989c88e97a9fbc725a204208d640020a2c55055f0fb",
+   "params": {
+    "semitones": -5
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20262218,
+   "song": "main-15",
+   "source": {
+    "bar": 29,
+    "bars": 2,
+    "beat": 1,
+    "end_tick": 57600,
+    "notes": [
+     {
+      "duration": 960,
+      "pitch": 67,
+      "start": 53760,
+      "velocity": 90
+     },
+     {
+      "duration": 960,
+      "pitch": 70,
+      "start": 54720,
+      "velocity": 90
+     },
+     {
+      "duration": 1440,
+      "pitch": 68,
+      "start": 55680,
+      "velocity": 90
+     }
+    ],
+    "start_tick": 53760,
+    "track": "MELODY",
+    "track_id": 3
+   },
+   "transform": "transpose"
+  },
+  {
+   "changes": {
+    "chords_replaced": [],
+    "moved_notes": [],
+    "removed_notes": []
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "fe2642d0c18a68ae3d4b0498dd69bab9c90cd2a652c0d1bc1a6217e30c04fd49",
+   "level": 4,
+   "occurrences": [
+    {
+     "bar": 8,
+     "bar_last": 9,
+     "beat": 1,
+     "end_tick": 16800,
+     "notes": [
+      {
+       "duration": 960,
+       "pitch": 60,
+       "role": "motif",
+       "start": 13440,
+       "velocity": 90
+      },
+      {
+       "duration": 960,
+       "pitch": 63,
+       "role": "motif",
+       "start": 14400,
+       "velocity": 90
+      },
+      {
+       "duration": 1440,
+       "pitch": 61,
+       "role": "motif",
+       "start": 15360,
+       "velocity": 90
+      }
+     ],
+     "section": "DRIFT_1",
+     "start_tick": 13440,
+     "track": "MELODY",
+     "track_id": 3,
+     "type": "transpose"
+    }
+   ],
+   "output_sha256": "7efbe66d3a4c742bac703e883e15aee374bebabe652a8dc94cc0dad844a55b91",
+   "params": {
+    "semitones": -7
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20262218,
+   "song": "main-15",
+   "source": {
+    "bar": 29,
+    "bars": 2,
+    "beat": 1,
+    "end_tick": 57600,
+    "notes": [
+     {
+      "duration": 960,
+      "pitch": 67,
+      "start": 53760,
+      "velocity": 90
+     },
+     {
+      "duration": 960,
+      "pitch": 70,
+      "start": 54720,
+      "velocity": 90
+     },
+     {
+      "duration": 1440,
+      "pitch": 68,
+      "start": 55680,
+      "velocity": 90
+     }
+    ],
+    "start_tick": 53760,
+    "track": "MELODY",
+    "track_id": 3
+   },
+   "transform": "transpose"
+  },
+  {
+   "changes": {
+    "chords_replaced": [],
+    "moved_notes": [],
+    "removed_notes": [
+     {
+      "duration": 960,
+      "pitch": 67,
+      "start": 34560,
+      "track": "MELODY",
+      "track_id": 3,
+      "velocity": 90
+     },
+     {
+      "duration": 960,
+      "pitch": 70,
+      "start": 35520,
+      "track": "MELODY",
+      "track_id": 3,
+      "velocity": 90
+     },
+     {
+      "duration": 1440,
+      "pitch": 70,
+      "start": 36480,
+      "track": "MELODY",
+      "track_id": 3,
+      "velocity": 90
+     }
+    ]
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "fe2642d0c18a68ae3d4b0498dd69bab9c90cd2a652c0d1bc1a6217e30c04fd49",
+   "level": 1,
+   "occurrences": [
+    {
+     "bar": 19,
+     "bar_last": 20,
+     "beat": 1,
+     "end_tick": 37680,
+     "notes": [
+      {
+       "duration": 1920,
+       "pitch": 70,
+       "role": "motif",
+       "start": 34560,
+       "velocity": 90
+      },
+      {
+       "duration": 960,
+       "pitch": 67,
+       "role": "motif",
+       "start": 36480,
+       "velocity": 90
+      },
+      {
+       "duration": 240,
+       "pitch": 70,
+       "role": "motif",
+       "start": 37440,
+       "velocity": 90
+      }
+     ],
+     "section": "BLOOM",
+     "start_tick": 34560,
+     "track": "MELODY",
+     "track_id": 3,
+     "type": "re_rhythm"
+    }
+   ],
+   "output_sha256": "070cd3801ebb45a01630b055d7deac6babb2ca02b33acdc2a714e4d564bf0bc3",
+   "params": {
+    "changed": 1,
+    "fraction": "1/4",
+    "ioi_set": [
+     240,
+     480,
+     720,
+     960
+    ]
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20263218,
+   "song": "main-15",
+   "source": {
+    "bar": 28,
+    "bars": 2,
+    "beat": 1,
+    "end_tick": 55680,
+    "notes": [
+     {
+      "duration": 1440,
+      "pitch": 70,
+      "start": 51840,
+      "velocity": 90
+     },
+     {
+      "duration": 960,
+      "pitch": 67,
+      "start": 53760,
+      "velocity": 90
+     },
+     {
+      "duration": 960,
+      "pitch": 70,
+      "start": 54720,
+      "velocity": 90
+     }
+    ],
+    "start_tick": 51840,
+    "track": "MELODY",
+    "track_id": 3
+   },
+   "transform": "re_rhythm"
+  },
+  {
+   "changes": {
+    "chords_replaced": [],
+    "moved_notes": [],
+    "removed_notes": []
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "fe2642d0c18a68ae3d4b0498dd69bab9c90cd2a652c0d1bc1a6217e30c04fd49",
+   "level": 2,
+   "occurrences": [
+    {
+     "bar": 1,
+     "bar_last": 1,
+     "beat": 1,
+     "end_tick": 1440,
+     "notes": [
+      {
+       "duration": 240,
+       "pitch": 70,
+       "role": "motif",
+       "start": 0,
+       "velocity": 90
+      },
+      {
+       "duration": 960,
+       "pitch": 67,
+       "role": "motif",
+       "start": 240,
+       "velocity": 90
+      },
+      {
+       "duration": 240,
+       "pitch": 70,
+       "role": "motif",
+       "start": 1200,
+       "velocity": 90
+      }
+     ],
+     "section": "DRIFT_1",
+     "start_tick": 0,
+     "track": "MELODY",
+     "track_id": 3,
+     "type": "re_rhythm"
+    }
+   ],
+   "output_sha256": "3d805f90858432853e87827e7b65b97a00c28ba4f066c8e79e9fa3d616e4607c",
+   "params": {
+    "changed": 2,
+    "fraction": "2/4",
+    "ioi_set": [
+     240,
+     480,
+     720,
+     960
+    ]
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20263218,
+   "song": "main-15",
+   "source": {
+    "bar": 28,
+    "bars": 2,
+    "beat": 1,
+    "end_tick": 55680,
+    "notes": [
+     {
+      "duration": 1440,
+      "pitch": 70,
+      "start": 51840,
+      "velocity": 90
+     },
+     {
+      "duration": 960,
+      "pitch": 67,
+      "start": 53760,
+      "velocity": 90
+     },
+     {
+      "duration": 960,
+      "pitch": 70,
+      "start": 54720,
+      "velocity": 90
+     }
+    ],
+    "start_tick": 51840,
+    "track": "MELODY",
+    "track_id": 3
+   },
+   "transform": "re_rhythm"
+  },
+  {
+   "changes": {
+    "chords_replaced": [],
+    "moved_notes": [],
+    "removed_notes": []
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "fe2642d0c18a68ae3d4b0498dd69bab9c90cd2a652c0d1bc1a6217e30c04fd49",
+   "level": 3,
+   "occurrences": [
+    {
+     "bar": 1,
+     "bar_last": 1,
+     "beat": 1,
+     "end_tick": 720,
+     "notes": [
+      {
+       "duration": 240,
+       "pitch": 70,
+       "role": "motif",
+       "start": 0,
+       "velocity": 90
+      },
+      {
+       "duration": 240,
+       "pitch": 67,
+       "role": "motif",
+       "start": 240,
+       "velocity": 90
+      },
+      {
+       "duration": 240,
+       "pitch": 70,
+       "role": "motif",
+       "start": 480,
+       "velocity": 90
+      }
+     ],
+     "section": "DRIFT_1",
+     "start_tick": 0,
+     "track": "MELODY",
+     "track_id": 3,
+     "type": "re_rhythm"
+    }
+   ],
+   "output_sha256": "1af8a5c99236331d9faf02f837b51facbd69829935d35202bb7a186f56c6430a",
+   "params": {
+    "changed": 3,
+    "fraction": "3/4",
+    "ioi_set": [
+     240,
+     480,
+     720,
+     960
+    ]
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20263218,
+   "song": "main-15",
+   "source": {
+    "bar": 28,
+    "bars": 2,
+    "beat": 1,
+    "end_tick": 55680,
+    "notes": [
+     {
+      "duration": 1440,
+      "pitch": 70,
+      "start": 51840,
+      "velocity": 90
+     },
+     {
+      "duration": 960,
+      "pitch": 67,
+      "start": 53760,
+      "velocity": 90
+     },
+     {
+      "duration": 960,
+      "pitch": 70,
+      "start": 54720,
+      "velocity": 90
+     }
+    ],
+    "start_tick": 51840,
+    "track": "MELODY",
+    "track_id": 3
+   },
+   "transform": "re_rhythm"
+  },
+  {
+   "changes": {
+    "chords_replaced": [],
+    "moved_notes": [],
+    "removed_notes": []
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "fe2642d0c18a68ae3d4b0498dd69bab9c90cd2a652c0d1bc1a6217e30c04fd49",
+   "level": 4,
+   "occurrences": [
+    {
+     "bar": 1,
+     "bar_last": 1,
+     "beat": 1,
+     "end_tick": 720,
+     "notes": [
+      {
+       "duration": 240,
+       "pitch": 70,
+       "role": "motif",
+       "start": 0,
+       "velocity": 90
+      },
+      {
+       "duration": 240,
+       "pitch": 67,
+       "role": "motif",
+       "start": 240,
+       "velocity": 90
+      },
+      {
+       "duration": 240,
+       "pitch": 70,
+       "role": "motif",
+       "start": 480,
+       "velocity": 90
+      }
+     ],
+     "section": "DRIFT_1",
+     "start_tick": 0,
+     "track": "MELODY",
+     "track_id": 3,
+     "type": "re_rhythm"
+    }
+   ],
+   "output_sha256": "1af8a5c99236331d9faf02f837b51facbd69829935d35202bb7a186f56c6430a",
+   "params": {
+    "changed": 3,
+    "fraction": "4/4",
+    "ioi_set": [
+     240,
+     480,
+     720,
+     960
+    ]
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20263218,
+   "song": "main-15",
+   "source": {
+    "bar": 28,
+    "bars": 2,
+    "beat": 1,
+    "end_tick": 55680,
+    "notes": [
+     {
+      "duration": 1440,
+      "pitch": 70,
+      "start": 51840,
+      "velocity": 90
+     },
+     {
+      "duration": 960,
+      "pitch": 67,
+      "start": 53760,
+      "velocity": 90
+     },
+     {
+      "duration": 960,
+      "pitch": 70,
+      "start": 54720,
+      "velocity": 90
+     }
+    ],
+    "start_tick": 51840,
+    "track": "MELODY",
+    "track_id": 3
+   },
+   "transform": "re_rhythm"
+  },
+  {
+   "changes": {
+    "chords_replaced": [],
+    "moved_notes": [],
+    "removed_notes": []
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "fe2642d0c18a68ae3d4b0498dd69bab9c90cd2a652c0d1bc1a6217e30c04fd49",
+   "level": 1,
+   "occurrences": [
+    {
+     "bar": 9,
+     "bar_last": 10,
+     "beat": 1,
+     "end_tick": 18720,
+     "notes": [
+      {
+       "duration": 120,
+       "pitch": 69,
+       "role": "ornament",
+       "start": 15360,
+       "velocity": 90
+      },
+      {
+       "duration": 840,
+       "pitch": 67,
+       "role": "motif",
+       "start": 15480,
+       "velocity": 90
+      },
+      {
+       "duration": 960,
+       "pitch": 70,
+       "role": "motif",
+       "start": 16320,
+       "velocity": 90
+      },
+      {
+       "duration": 1440,
+       "pitch": 68,
+       "role": "motif",
+       "start": 17280,
+       "velocity": 90
+      }
+     ],
+     "section": "DRIFT_1",
+     "start_tick": 15360,
+     "track": "MELODY",
+     "track_id": 3,
+     "type": "ornament"
+    }
+   ],
+   "output_sha256": "9d5ff09e5dc19b17a4c73545fe6da17ed844c8688517683ff3df16722fde11c7",
+   "params": {
+    "grace_ticks": 120,
+    "neighbour_semitones": 2,
+    "ornaments": 1
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20264218,
+   "song": "main-15",
+   "source": {
+    "bar": 17,
+    "bars": 2,
+    "beat": 1,
+    "end_tick": 34560,
+    "notes": [
+     {
+      "duration": 960,
+      "pitch": 67,
+      "start": 30720,
+      "velocity": 90
+     },
+     {
+      "duration": 960,
+      "pitch": 70,
+      "start": 31680,
+      "velocity": 90
+     },
+     {
+      "duration": 1440,
+      "pitch": 68,
+      "start": 32640,
+      "velocity": 90
+     }
+    ],
+    "start_tick": 30720,
+    "track": "MELODY",
+    "track_id": 3
+   },
+   "transform": "ornament"
+  },
+  {
+   "changes": {
+    "chords_replaced": [],
+    "moved_notes": [],
+    "removed_notes": []
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "fe2642d0c18a68ae3d4b0498dd69bab9c90cd2a652c0d1bc1a6217e30c04fd49",
+   "level": 2,
+   "occurrences": [
+    {
+     "bar": 9,
+     "bar_last": 10,
+     "beat": 1,
+     "end_tick": 18720,
+     "notes": [
+      {
+       "duration": 120,
+       "pitch": 69,
+       "role": "ornament",
+       "start": 15360,
+       "velocity": 90
+      },
+      {
+       "duration": 840,
+       "pitch": 67,
+       "role": "motif",
+       "start": 15480,
+       "velocity": 90
+      },
+      {
+       "duration": 960,
+       "pitch": 70,
+       "role": "motif",
+       "start": 16320,
+       "velocity": 90
+      },
+      {
+       "duration": 120,
+       "pitch": 70,
+       "role": "ornament",
+       "start": 17280,
+       "velocity": 90
+      },
+      {
+       "duration": 1320,
+       "pitch": 68,
+       "role": "motif",
+       "start": 17400,
+       "velocity": 90
+      }
+     ],
+     "section": "DRIFT_1",
+     "start_tick": 15360,
+     "track": "MELODY",
+     "track_id": 3,
+     "type": "ornament"
+    }
+   ],
+   "output_sha256": "a3698d288db04d319e49d7d87a9d1161e45b627afdaab8bc24ab18f41060236d",
+   "params": {
+    "grace_ticks": 120,
+    "neighbour_semitones": 2,
+    "ornaments": 2
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20264218,
+   "song": "main-15",
+   "source": {
+    "bar": 17,
+    "bars": 2,
+    "beat": 1,
+    "end_tick": 34560,
+    "notes": [
+     {
+      "duration": 960,
+      "pitch": 67,
+      "start": 30720,
+      "velocity": 90
+     },
+     {
+      "duration": 960,
+      "pitch": 70,
+      "start": 31680,
+      "velocity": 90
+     },
+     {
+      "duration": 1440,
+      "pitch": 68,
+      "start": 32640,
+      "velocity": 90
+     }
+    ],
+    "start_tick": 30720,
+    "track": "MELODY",
+    "track_id": 3
+   },
+   "transform": "ornament"
+  },
+  {
+   "changes": {
+    "chords_replaced": [],
+    "moved_notes": [],
+    "removed_notes": []
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "fe2642d0c18a68ae3d4b0498dd69bab9c90cd2a652c0d1bc1a6217e30c04fd49",
+   "level": 3,
+   "occurrences": [
+    {
+     "bar": 9,
+     "bar_last": 10,
+     "beat": 1,
+     "end_tick": 18720,
+     "notes": [
+      {
+       "duration": 120,
+       "pitch": 69,
+       "role": "ornament",
+       "start": 15360,
+       "velocity": 90
+      },
+      {
+       "duration": 840,
+       "pitch": 67,
+       "role": "motif",
+       "start": 15480,
+       "velocity": 90
+      },
+      {
+       "duration": 120,
+       "pitch": 72,
+       "role": "ornament",
+       "start": 16320,
+       "velocity": 90
+      },
+      {
+       "duration": 840,
+       "pitch": 70,
+       "role": "motif",
+       "start": 16440,
+       "velocity": 90
+      },
+      {
+       "duration": 120,
+       "pitch": 70,
+       "role": "ornament",
+       "start": 17280,
+       "velocity": 90
+      },
+      {
+       "duration": 1320,
+       "pitch": 68,
+       "role": "motif",
+       "start": 17400,
+       "velocity": 90
+      }
+     ],
+     "section": "DRIFT_1",
+     "start_tick": 15360,
+     "track": "MELODY",
+     "track_id": 3,
+     "type": "ornament"
+    }
+   ],
+   "output_sha256": "62a0fac8f4035552377d7595d1e2f090c3b754454263508e7414dce250e799fa",
+   "params": {
+    "grace_ticks": 120,
+    "neighbour_semitones": 2,
+    "ornaments": 3
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20264218,
+   "song": "main-15",
+   "source": {
+    "bar": 17,
+    "bars": 2,
+    "beat": 1,
+    "end_tick": 34560,
+    "notes": [
+     {
+      "duration": 960,
+      "pitch": 67,
+      "start": 30720,
+      "velocity": 90
+     },
+     {
+      "duration": 960,
+      "pitch": 70,
+      "start": 31680,
+      "velocity": 90
+     },
+     {
+      "duration": 1440,
+      "pitch": 68,
+      "start": 32640,
+      "velocity": 90
+     }
+    ],
+    "start_tick": 30720,
+    "track": "MELODY",
+    "track_id": 3
+   },
+   "transform": "ornament"
+  },
+  {
+   "changes": {
+    "chords_replaced": [],
+    "moved_notes": [],
+    "removed_notes": []
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "fe2642d0c18a68ae3d4b0498dd69bab9c90cd2a652c0d1bc1a6217e30c04fd49",
+   "level": 4,
+   "occurrences": [
+    {
+     "bar": 9,
+     "bar_last": 12,
+     "beat": 1,
+     "end_tick": 23040,
+     "notes": [
+      {
+       "duration": 120,
+       "pitch": 69,
+       "role": "ornament",
+       "start": 17280,
+       "velocity": 90
+      },
+      {
+       "duration": 840,
+       "pitch": 67,
+       "role": "motif",
+       "start": 17400,
+       "velocity": 90
+      },
+      {
+       "duration": 120,
+       "pitch": 72,
+       "role": "ornament",
+       "start": 18240,
+       "velocity": 90
+      },
+      {
+       "duration": 840,
+       "pitch": 70,
+       "role": "motif",
+       "start": 18360,
+       "velocity": 90
+      },
+      {
+       "duration": 120,
+       "pitch": 70,
+       "role": "ornament",
+       "start": 19200,
+       "velocity": 90
+      },
+      {
+       "duration": 1320,
+       "pitch": 68,
+       "role": "motif",
+       "start": 19320,
+       "velocity": 90
+      },
+      {
+       "duration": 960,
+       "pitch": 67,
+       "role": "motif",
+       "start": 21120,
+       "velocity": 90
+      },
+      {
+       "duration": 120,
+       "pitch": 72,
+       "role": "ornament",
+       "start": 22080,
+       "velocity": 90
+      },
+      {
+       "duration": 840,
+       "pitch": 70,
+       "role": "motif",
+       "start": 22200,
+       "velocity": 90
+      }
+     ],
+     "section": "DRIFT_1",
+     "start_tick": 15360,
+     "track": "MELODY",
+     "track_id": 3,
+     "type": "ornament"
+    }
+   ],
+   "output_sha256": "8d8741926027fae3d18a4408a506d1bee2f84ecfcc63c7be0f9457200a9b43b9",
+   "params": {
+    "grace_ticks": 120,
+    "neighbour_semitones": 2,
+    "ornaments": 4
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20264218,
+   "song": "main-15",
+   "source": {
+    "bar": 16,
+    "bars": 4,
+    "beat": 1,
+    "end_tick": 36480,
+    "notes": [
+     {
+      "duration": 960,
+      "pitch": 67,
+      "start": 30720,
+      "velocity": 90
+     },
+     {
+      "duration": 960,
+      "pitch": 70,
+      "start": 31680,
+      "velocity": 90
+     },
+     {
+      "duration": 1440,
+      "pitch": 68,
+      "start": 32640,
+      "velocity": 90
+     },
+     {
+      "duration": 960,
+      "pitch": 67,
+      "start": 34560,
+      "velocity": 90
+     },
+     {
+      "duration": 960,
+      "pitch": 70,
+      "start": 35520,
+      "velocity": 90
+     }
+    ],
+    "start_tick": 28800,
+    "track": "MELODY",
+    "track_id": 3
+   },
+   "transform": "ornament"
+  },
+  {
+   "changes": {
+    "chords_replaced": [],
+    "moved_notes": [],
+    "removed_notes": [
+     {
+      "duration": 1920,
+      "pitch": 38,
+      "start": 51840,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 57
+     },
+     {
+      "duration": 1920,
+      "pitch": 58,
+      "start": 51840,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 65
+     },
+     {
+      "duration": 1920,
+      "pitch": 65,
+      "start": 51840,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 58
+     },
+     {
+      "duration": 1920,
+      "pitch": 86,
+      "start": 51840,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 59
+     },
+     {
+      "duration": 1920,
+      "pitch": 39,
+      "start": 53760,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 54
+     },
+     {
+      "duration": 1920,
+      "pitch": 58,
+      "start": 53760,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 62
+     },
+     {
+      "duration": 1920,
+      "pitch": 67,
+      "start": 53760,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 56
+     },
+     {
+      "duration": 1920,
+      "pitch": 75,
+      "start": 53760,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 58
+     }
+    ]
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "fe2642d0c18a68ae3d4b0498dd69bab9c90cd2a652c0d1bc1a6217e30c04fd49",
+   "level": 1,
+   "occurrences": [
+    {
+     "bar": 28,
+     "bar_last": 29,
+     "beat": 1,
+     "end_tick": 55200,
+     "notes": [
+      {
+       "duration": 960,
+       "pitch": 67,
+       "role": "motif",
+       "start": 51840,
+       "velocity": 59
+      },
+      {
+       "duration": 960,
+       "pitch": 70,
+       "role": "motif",
+       "start": 52800,
+       "velocity": 59
+      },
+      {
+       "duration": 1440,
+       "pitch": 70,
+       "role": "motif",
+       "start": 53760,
+       "velocity": 59
+      }
+     ],
+     "section": "BLOOM",
+     "start_tick": 51840,
+     "track": "PAD",
+     "track_id": 1,
+     "type": "inner_voice"
+    }
+   ],
+   "output_sha256": "c59a1424fb61957744f19dbc11fc65f11e7ef5925126a954078388bf76200920",
+   "params": {
+    "octave_shift": 0,
+    "velocity_offset": 0
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20265218,
+   "song": "main-15",
+   "source": {
+    "bar": 19,
+    "bars": 2,
+    "beat": 1,
+    "end_tick": 38400,
+    "notes": [
+     {
+      "duration": 960,
+      "pitch": 67,
+      "start": 34560,
+      "velocity": 90
+     },
+     {
+      "duration": 960,
+      "pitch": 70,
+      "start": 35520,
+      "velocity": 90
+     },
+     {
+      "duration": 1440,
+      "pitch": 70,
+      "start": 36480,
+      "velocity": 90
+     }
+    ],
+    "start_tick": 34560,
+    "track": "MELODY",
+    "track_id": 3
+   },
+   "transform": "inner_voice"
+  },
+  {
+   "changes": {
+    "chords_replaced": [],
+    "moved_notes": [],
+    "removed_notes": [
+     {
+      "duration": 1920,
+      "pitch": 38,
+      "start": 51840,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 57
+     },
+     {
+      "duration": 1920,
+      "pitch": 58,
+      "start": 51840,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 65
+     },
+     {
+      "duration": 1920,
+      "pitch": 65,
+      "start": 51840,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 58
+     },
+     {
+      "duration": 1920,
+      "pitch": 86,
+      "start": 51840,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 59
+     },
+     {
+      "duration": 1920,
+      "pitch": 39,
+      "start": 53760,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 54
+     },
+     {
+      "duration": 1920,
+      "pitch": 58,
+      "start": 53760,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 62
+     },
+     {
+      "duration": 1920,
+      "pitch": 67,
+      "start": 53760,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 56
+     },
+     {
+      "duration": 1920,
+      "pitch": 75,
+      "start": 53760,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 58
+     }
+    ]
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "fe2642d0c18a68ae3d4b0498dd69bab9c90cd2a652c0d1bc1a6217e30c04fd49",
+   "level": 2,
+   "occurrences": [
+    {
+     "bar": 28,
+     "bar_last": 29,
+     "beat": 1,
+     "end_tick": 55200,
+     "notes": [
+      {
+       "duration": 960,
+       "pitch": 67,
+       "role": "motif",
+       "start": 51840,
+       "velocity": 49
+      },
+      {
+       "duration": 960,
+       "pitch": 70,
+       "role": "motif",
+       "start": 52800,
+       "velocity": 49
+      },
+      {
+       "duration": 1440,
+       "pitch": 70,
+       "role": "motif",
+       "start": 53760,
+       "velocity": 49
+      }
+     ],
+     "section": "BLOOM",
+     "start_tick": 51840,
+     "track": "PAD",
+     "track_id": 1,
+     "type": "inner_voice"
+    }
+   ],
+   "output_sha256": "a7ba9404af5df4a64c9c84e47b3b3b948d2ee96d8f9ddee969d81ad057f0abc9",
+   "params": {
+    "octave_shift": 0,
+    "velocity_offset": -10
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20265218,
+   "song": "main-15",
+   "source": {
+    "bar": 19,
+    "bars": 2,
+    "beat": 1,
+    "end_tick": 38400,
+    "notes": [
+     {
+      "duration": 960,
+      "pitch": 67,
+      "start": 34560,
+      "velocity": 90
+     },
+     {
+      "duration": 960,
+      "pitch": 70,
+      "start": 35520,
+      "velocity": 90
+     },
+     {
+      "duration": 1440,
+      "pitch": 70,
+      "start": 36480,
+      "velocity": 90
+     }
+    ],
+    "start_tick": 34560,
+    "track": "MELODY",
+    "track_id": 3
+   },
+   "transform": "inner_voice"
+  },
+  {
+   "changes": {
+    "chords_replaced": [],
+    "moved_notes": [],
+    "removed_notes": [
+     {
+      "duration": 1920,
+      "pitch": 38,
+      "start": 51840,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 57
+     },
+     {
+      "duration": 1920,
+      "pitch": 58,
+      "start": 51840,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 65
+     },
+     {
+      "duration": 1920,
+      "pitch": 65,
+      "start": 51840,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 58
+     },
+     {
+      "duration": 1920,
+      "pitch": 86,
+      "start": 51840,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 59
+     },
+     {
+      "duration": 1920,
+      "pitch": 39,
+      "start": 53760,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 54
+     },
+     {
+      "duration": 1920,
+      "pitch": 58,
+      "start": 53760,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 62
+     },
+     {
+      "duration": 1920,
+      "pitch": 67,
+      "start": 53760,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 56
+     },
+     {
+      "duration": 1920,
+      "pitch": 75,
+      "start": 53760,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 58
+     }
+    ]
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "fe2642d0c18a68ae3d4b0498dd69bab9c90cd2a652c0d1bc1a6217e30c04fd49",
+   "level": 3,
+   "occurrences": [
+    {
+     "bar": 28,
+     "bar_last": 29,
+     "beat": 1,
+     "end_tick": 55200,
+     "notes": [
+      {
+       "duration": 960,
+       "pitch": 67,
+       "role": "motif",
+       "start": 51840,
+       "velocity": 39
+      },
+      {
+       "duration": 960,
+       "pitch": 70,
+       "role": "motif",
+       "start": 52800,
+       "velocity": 39
+      },
+      {
+       "duration": 1440,
+       "pitch": 70,
+       "role": "motif",
+       "start": 53760,
+       "velocity": 39
+      }
+     ],
+     "section": "BLOOM",
+     "start_tick": 51840,
+     "track": "PAD",
+     "track_id": 1,
+     "type": "inner_voice"
+    }
+   ],
+   "output_sha256": "f05e30b0b382ba9ded7be23f6013416657c043885fa3871096ba4291198c696f",
+   "params": {
+    "octave_shift": 0,
+    "velocity_offset": -20
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20265218,
+   "song": "main-15",
+   "source": {
+    "bar": 19,
+    "bars": 2,
+    "beat": 1,
+    "end_tick": 38400,
+    "notes": [
+     {
+      "duration": 960,
+      "pitch": 67,
+      "start": 34560,
+      "velocity": 90
+     },
+     {
+      "duration": 960,
+      "pitch": 70,
+      "start": 35520,
+      "velocity": 90
+     },
+     {
+      "duration": 1440,
+      "pitch": 70,
+      "start": 36480,
+      "velocity": 90
+     }
+    ],
+    "start_tick": 34560,
+    "track": "MELODY",
+    "track_id": 3
+   },
+   "transform": "inner_voice"
+  },
+  {
+   "changes": {
+    "chords_replaced": [],
+    "moved_notes": [],
+    "removed_notes": [
+     {
+      "duration": 1920,
+      "pitch": 38,
+      "start": 51840,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 57
+     },
+     {
+      "duration": 1920,
+      "pitch": 58,
+      "start": 51840,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 65
+     },
+     {
+      "duration": 1920,
+      "pitch": 65,
+      "start": 51840,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 58
+     },
+     {
+      "duration": 1920,
+      "pitch": 86,
+      "start": 51840,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 59
+     },
+     {
+      "duration": 1920,
+      "pitch": 39,
+      "start": 53760,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 54
+     },
+     {
+      "duration": 1920,
+      "pitch": 58,
+      "start": 53760,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 62
+     },
+     {
+      "duration": 1920,
+      "pitch": 67,
+      "start": 53760,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 56
+     },
+     {
+      "duration": 1920,
+      "pitch": 75,
+      "start": 53760,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 58
+     }
+    ]
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "fe2642d0c18a68ae3d4b0498dd69bab9c90cd2a652c0d1bc1a6217e30c04fd49",
+   "level": 4,
+   "occurrences": [
+    {
+     "bar": 28,
+     "bar_last": 29,
+     "beat": 1,
+     "end_tick": 55200,
+     "notes": [
+      {
+       "duration": 960,
+       "pitch": 67,
+       "role": "motif",
+       "start": 51840,
+       "velocity": 29
+      },
+      {
+       "duration": 960,
+       "pitch": 70,
+       "role": "motif",
+       "start": 52800,
+       "velocity": 29
+      },
+      {
+       "duration": 1440,
+       "pitch": 70,
+       "role": "motif",
+       "start": 53760,
+       "velocity": 29
+      }
+     ],
+     "section": "BLOOM",
+     "start_tick": 51840,
+     "track": "PAD",
+     "track_id": 1,
+     "type": "inner_voice"
+    }
+   ],
+   "output_sha256": "2dcc0e4d934ae122b8f4c972687e08c9cf338d2b2e92b1d262b710edfe7717fc",
+   "params": {
+    "octave_shift": 0,
+    "velocity_offset": -30
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20265218,
+   "song": "main-15",
+   "source": {
+    "bar": 19,
+    "bars": 2,
+    "beat": 1,
+    "end_tick": 38400,
+    "notes": [
+     {
+      "duration": 960,
+      "pitch": 67,
+      "start": 34560,
+      "velocity": 90
+     },
+     {
+      "duration": 960,
+      "pitch": 70,
+      "start": 35520,
+      "velocity": 90
+     },
+     {
+      "duration": 1440,
+      "pitch": 70,
+      "start": 36480,
+      "velocity": 90
+     }
+    ],
+    "start_tick": 34560,
+    "track": "MELODY",
+    "track_id": 3
+   },
+   "transform": "inner_voice"
+  },
+  {
+   "changes": {
+    "chords_replaced": [
+     {
+      "duration": 1920,
+      "from": "Eb",
+      "root_from": 3,
+      "root_to": 0,
+      "start": 7680,
+      "to": "C"
+     },
+     {
+      "duration": 1920,
+      "from": "Ab",
+      "root_from": 8,
+      "root_to": 5,
+      "start": 9600,
+      "to": "F"
+     }
+    ],
+    "moved_notes": [
+     {
+      "duration": 1920,
+      "pitch_from": 39,
+      "pitch_to": 40,
+      "start": 7680,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 63
+     },
+     {
+      "duration": 1920,
+      "pitch_from": 58,
+      "pitch_to": 60,
+      "start": 7680,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 58
+     },
+     {
+      "duration": 1920,
+      "pitch_from": 75,
+      "pitch_to": 76,
+      "start": 7680,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 62
+     },
+     {
+      "duration": 960,
+      "pitch_from": 87,
+      "pitch_to": 88,
+      "start": 8640,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 45
+     },
+     {
+      "duration": 1920,
+      "pitch_from": 39,
+      "pitch_to": 41,
+      "start": 9600,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 57
+     },
+     {
+      "duration": 1920,
+      "pitch_from": 68,
+      "pitch_to": 69,
+      "start": 9600,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 62
+     },
+     {
+      "duration": 1920,
+      "pitch_from": 75,
+      "pitch_to": 77,
+      "start": 9600,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 63
+     },
+     {
+      "duration": 960,
+      "pitch_from": 80,
+      "pitch_to": 81,
+      "start": 10560,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 45
+     }
+    ],
+    "removed_notes": []
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "fe2642d0c18a68ae3d4b0498dd69bab9c90cd2a652c0d1bc1a6217e30c04fd49",
+   "level": 1,
+   "occurrences": [
+    {
+     "bar": 5,
+     "bar_last": 6,
+     "beat": 1,
+     "end_tick": 11520,
+     "notes": [
+      {
+       "duration": 1440,
+       "pitch": 68,
+       "role": "motif",
+       "start": 7680,
+       "velocity": 90
+      },
+      {
+       "duration": 960,
+       "pitch": 67,
+       "role": "motif",
+       "start": 9600,
+       "velocity": 90
+      },
+      {
+       "duration": 960,
+       "pitch": 70,
+       "role": "motif",
+       "start": 10560,
+       "velocity": 90
+      }
+     ],
+     "section": "DRIFT_1",
+     "start_tick": 7680,
+     "track": "MELODY",
+     "track_id": 3,
+     "type": "reharmonise"
+    }
+   ],
+   "output_sha256": "b68d0cd204539094afc187ece74c564d8cb05fefa76776103ec422956097c54c",
+   "params": {
+    "root_shift": 9,
+    "substitution": "relative"
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20266218,
+   "song": "main-15",
+   "source": {
+    "bar": 22,
+    "bars": 2,
+    "beat": 1,
+    "end_tick": 44160,
+    "notes": [
+     {
+      "duration": 1440,
+      "pitch": 68,
+      "start": 40320,
+      "velocity": 90
+     },
+     {
+      "duration": 960,
+      "pitch": 67,
+      "start": 42240,
+      "velocity": 90
+     },
+     {
+      "duration": 960,
+      "pitch": 70,
+      "start": 43200,
+      "velocity": 90
+     }
+    ],
+    "start_tick": 40320,
+    "track": "MELODY",
+    "track_id": 3
+   },
+   "transform": "reharmonise"
+  },
+  {
+   "changes": {
+    "chords_replaced": [
+     {
+      "duration": 1920,
+      "from": "Eb",
+      "root_from": 3,
+      "root_to": 7,
+      "start": 7680,
+      "to": "G"
+     },
+     {
+      "duration": 1920,
+      "from": "Ab",
+      "root_from": 8,
+      "root_to": 0,
+      "start": 9600,
+      "to": "C"
+     }
+    ],
+    "moved_notes": [
+     {
+      "duration": 1920,
+      "pitch_from": 39,
+      "pitch_to": 38,
+      "start": 7680,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 63
+     },
+     {
+      "duration": 1920,
+      "pitch_from": 58,
+      "pitch_to": 59,
+      "start": 7680,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 58
+     },
+     {
+      "duration": 1920,
+      "pitch_from": 75,
+      "pitch_to": 74,
+      "start": 7680,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 62
+     },
+     {
+      "duration": 960,
+      "pitch_from": 87,
+      "pitch_to": 86,
+      "start": 8640,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 45
+     },
+     {
+      "duration": 1920,
+      "pitch_from": 39,
+      "pitch_to": 40,
+      "start": 9600,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 57
+     },
+     {
+      "duration": 1920,
+      "pitch_from": 68,
+      "pitch_to": 67,
+      "start": 9600,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 62
+     },
+     {
+      "duration": 1920,
+      "pitch_from": 75,
+      "pitch_to": 76,
+      "start": 9600,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 63
+     },
+     {
+      "duration": 960,
+      "pitch_from": 80,
+      "pitch_to": 79,
+      "start": 10560,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 45
+     }
+    ],
+    "removed_notes": []
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "fe2642d0c18a68ae3d4b0498dd69bab9c90cd2a652c0d1bc1a6217e30c04fd49",
+   "level": 2,
+   "occurrences": [
+    {
+     "bar": 5,
+     "bar_last": 6,
+     "beat": 1,
+     "end_tick": 11520,
+     "notes": [
+      {
+       "duration": 1440,
+       "pitch": 68,
+       "role": "motif",
+       "start": 7680,
+       "velocity": 90
+      },
+      {
+       "duration": 960,
+       "pitch": 67,
+       "role": "motif",
+       "start": 9600,
+       "velocity": 90
+      },
+      {
+       "duration": 960,
+       "pitch": 70,
+       "role": "motif",
+       "start": 10560,
+       "velocity": 90
+      }
+     ],
+     "section": "DRIFT_1",
+     "start_tick": 7680,
+     "track": "MELODY",
+     "track_id": 3,
+     "type": "reharmonise"
+    }
+   ],
+   "output_sha256": "3a721faa3029e2ed5ceff66846605f0842270f9c1c3f1bbdb589d2b2922b4018",
+   "params": {
+    "root_shift": 4,
+    "substitution": "mediant"
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20266218,
+   "song": "main-15",
+   "source": {
+    "bar": 22,
+    "bars": 2,
+    "beat": 1,
+    "end_tick": 44160,
+    "notes": [
+     {
+      "duration": 1440,
+      "pitch": 68,
+      "start": 40320,
+      "velocity": 90
+     },
+     {
+      "duration": 960,
+      "pitch": 67,
+      "start": 42240,
+      "velocity": 90
+     },
+     {
+      "duration": 960,
+      "pitch": 70,
+      "start": 43200,
+      "velocity": 90
+     }
+    ],
+    "start_tick": 40320,
+    "track": "MELODY",
+    "track_id": 3
+   },
+   "transform": "reharmonise"
+  },
+  {
+   "changes": {
+    "chords_replaced": [
+     {
+      "duration": 1920,
+      "from": "Eb",
+      "root_from": 3,
+      "root_to": 8,
+      "start": 7680,
+      "to": "G#"
+     },
+     {
+      "duration": 1920,
+      "from": "Ab",
+      "root_from": 8,
+      "root_to": 1,
+      "start": 9600,
+      "to": "C#"
+     }
+    ],
+    "moved_notes": [
+     {
+      "duration": 1920,
+      "pitch_from": 58,
+      "pitch_to": 56,
+      "start": 7680,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 58
+     },
+     {
+      "duration": 1920,
+      "pitch_from": 67,
+      "pitch_to": 68,
+      "start": 7680,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 64
+     },
+     {
+      "duration": 1920,
+      "pitch_from": 39,
+      "pitch_to": 37,
+      "start": 9600,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 57
+     },
+     {
+      "duration": 1920,
+      "pitch_from": 60,
+      "pitch_to": 61,
+      "start": 9600,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 60
+     },
+     {
+      "duration": 1920,
+      "pitch_from": 75,
+      "pitch_to": 73,
+      "start": 9600,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 63
+     }
+    ],
+    "removed_notes": []
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "fe2642d0c18a68ae3d4b0498dd69bab9c90cd2a652c0d1bc1a6217e30c04fd49",
+   "level": 3,
+   "occurrences": [
+    {
+     "bar": 5,
+     "bar_last": 6,
+     "beat": 1,
+     "end_tick": 11520,
+     "notes": [
+      {
+       "duration": 1440,
+       "pitch": 68,
+       "role": "motif",
+       "start": 7680,
+       "velocity": 90
+      },
+      {
+       "duration": 960,
+       "pitch": 67,
+       "role": "motif",
+       "start": 9600,
+       "velocity": 90
+      },
+      {
+       "duration": 960,
+       "pitch": 70,
+       "role": "motif",
+       "start": 10560,
+       "velocity": 90
+      }
+     ],
+     "section": "DRIFT_1",
+     "start_tick": 7680,
+     "track": "MELODY",
+     "track_id": 3,
+     "type": "reharmonise"
+    }
+   ],
+   "output_sha256": "9ca78d258d30edb76ebd0e7c9bebf000c7669a87cd8531c3c7d1ae7e7cb704ce",
+   "params": {
+    "root_shift": 5,
+    "substitution": "subdominant"
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20266218,
+   "song": "main-15",
+   "source": {
+    "bar": 22,
+    "bars": 2,
+    "beat": 1,
+    "end_tick": 44160,
+    "notes": [
+     {
+      "duration": 1440,
+      "pitch": 68,
+      "start": 40320,
+      "velocity": 90
+     },
+     {
+      "duration": 960,
+      "pitch": 67,
+      "start": 42240,
+      "velocity": 90
+     },
+     {
+      "duration": 960,
+      "pitch": 70,
+      "start": 43200,
+      "velocity": 90
+     }
+    ],
+    "start_tick": 40320,
+    "track": "MELODY",
+    "track_id": 3
+   },
+   "transform": "reharmonise"
+  },
+  {
+   "changes": {
+    "chords_replaced": [
+     {
+      "duration": 1920,
+      "from": "Eb",
+      "root_from": 3,
+      "root_to": 9,
+      "start": 7680,
+      "to": "A"
+     },
+     {
+      "duration": 1920,
+      "from": "Ab",
+      "root_from": 8,
+      "root_to": 2,
+      "start": 9600,
+      "to": "D"
+     }
+    ],
+    "moved_notes": [
+     {
+      "duration": 1920,
+      "pitch_from": 39,
+      "pitch_to": 40,
+      "start": 7680,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 63
+     },
+     {
+      "duration": 1920,
+      "pitch_from": 58,
+      "pitch_to": 57,
+      "start": 7680,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 58
+     },
+     {
+      "duration": 1920,
+      "pitch_from": 67,
+      "pitch_to": 69,
+      "start": 7680,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 64
+     },
+     {
+      "duration": 1920,
+      "pitch_from": 75,
+      "pitch_to": 76,
+      "start": 7680,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 62
+     },
+     {
+      "duration": 960,
+      "pitch_from": 87,
+      "pitch_to": 88,
+      "start": 8640,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 45
+     },
+     {
+      "duration": 1920,
+      "pitch_from": 39,
+      "pitch_to": 38,
+      "start": 9600,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 57
+     },
+     {
+      "duration": 1920,
+      "pitch_from": 60,
+      "pitch_to": 62,
+      "start": 9600,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 60
+     },
+     {
+      "duration": 1920,
+      "pitch_from": 68,
+      "pitch_to": 69,
+      "start": 9600,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 62
+     },
+     {
+      "duration": 1920,
+      "pitch_from": 75,
+      "pitch_to": 74,
+      "start": 9600,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 63
+     },
+     {
+      "duration": 960,
+      "pitch_from": 80,
+      "pitch_to": 81,
+      "start": 10560,
+      "track": "PAD",
+      "track_id": 1,
+      "velocity": 45
+     }
+    ],
+    "removed_notes": []
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "fe2642d0c18a68ae3d4b0498dd69bab9c90cd2a652c0d1bc1a6217e30c04fd49",
+   "level": 4,
+   "occurrences": [
+    {
+     "bar": 5,
+     "bar_last": 6,
+     "beat": 1,
+     "end_tick": 11520,
+     "notes": [
+      {
+       "duration": 1440,
+       "pitch": 68,
+       "role": "motif",
+       "start": 7680,
+       "velocity": 90
+      },
+      {
+       "duration": 960,
+       "pitch": 67,
+       "role": "motif",
+       "start": 9600,
+       "velocity": 90
+      },
+      {
+       "duration": 960,
+       "pitch": 70,
+       "role": "motif",
+       "start": 10560,
+       "velocity": 90
+      }
+     ],
+     "section": "DRIFT_1",
+     "start_tick": 7680,
+     "track": "MELODY",
+     "track_id": 3,
+     "type": "reharmonise"
+    }
+   ],
+   "output_sha256": "119544be0cbdd186c96338d2fdbb293032688034b1083974d3645b0f4657458f",
+   "params": {
+    "root_shift": 6,
+    "substitution": "tritone"
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20266218,
+   "song": "main-15",
+   "source": {
+    "bar": 22,
+    "bars": 2,
+    "beat": 1,
+    "end_tick": 44160,
+    "notes": [
+     {
+      "duration": 1440,
+      "pitch": 68,
+      "start": 40320,
+      "velocity": 90
+     },
+     {
+      "duration": 960,
+      "pitch": 67,
+      "start": 42240,
+      "velocity": 90
+     },
+     {
+      "duration": 960,
+      "pitch": 70,
+      "start": 43200,
+      "velocity": 90
+     }
+    ],
+    "start_tick": 40320,
+    "track": "MELODY",
+    "track_id": 3
+   },
+   "transform": "reharmonise"
+  },
+  {
+   "changes": {
+    "chords_replaced": [],
+    "moved_notes": [],
+    "removed_notes": [
+     {
+      "duration": 960,
+      "pitch": 67,
+      "start": 53760,
+      "track": "MELODY",
+      "track_id": 3,
+      "velocity": 90
+     },
+     {
+      "duration": 960,
+      "pitch": 70,
+      "start": 54720,
+      "track": "MELODY",
+      "track_id": 3,
+      "velocity": 90
+     },
+     {
+      "duration": 1440,
+      "pitch": 68,
+      "start": 55680,
+      "track": "MELODY",
+      "track_id": 3,
+      "velocity": 90
+     }
+    ]
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "fe2642d0c18a68ae3d4b0498dd69bab9c90cd2a652c0d1bc1a6217e30c04fd49",
+   "level": 1,
+   "occurrences": [
+    {
+     "bar": 29,
+     "bar_last": 30,
+     "beat": 1,
+     "end_tick": 56160,
+     "notes": [
+      {
+       "duration": 960,
+       "pitch": 70,
+       "role": "motif",
+       "start": 53760,
+       "velocity": 90
+      },
+      {
+       "duration": 1440,
+       "pitch": 70,
+       "role": "motif",
+       "start": 54720,
+       "velocity": 90
+      }
+     ],
+     "section": "BLOOM",
+     "start_tick": 53760,
+     "track": "MELODY",
+     "track_id": 3,
+     "type": "fragment"
+    }
+   ],
+   "output_sha256": "94127def2312fd24a5a33e8517b138a84b1a1326a82ebacd0b979f5718b3e975",
+   "params": {
+    "keep": "3/4",
+    "kept_notes": 2,
+    "offset": 1
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20267218,
+   "song": "main-15",
+   "source": {
+    "bar": 23,
+    "bars": 2,
+    "beat": 1,
+    "end_tick": 46080,
+    "notes": [
+     {
+      "duration": 960,
+      "pitch": 67,
+      "start": 42240,
+      "velocity": 90
+     },
+     {
+      "duration": 960,
+      "pitch": 70,
+      "start": 43200,
+      "velocity": 90
+     },
+     {
+      "duration": 1440,
+      "pitch": 70,
+      "start": 44160,
+      "velocity": 90
+     }
+    ],
+    "start_tick": 42240,
+    "track": "MELODY",
+    "track_id": 3
+   },
+   "transform": "fragment"
+  },
+  {
+   "changes": {
+    "chords_replaced": [],
+    "moved_notes": [],
+    "removed_notes": [
+     {
+      "duration": 960,
+      "pitch": 67,
+      "start": 53760,
+      "track": "MELODY",
+      "track_id": 3,
+      "velocity": 90
+     },
+     {
+      "duration": 960,
+      "pitch": 70,
+      "start": 54720,
+      "track": "MELODY",
+      "track_id": 3,
+      "velocity": 90
+     },
+     {
+      "duration": 1440,
+      "pitch": 68,
+      "start": 55680,
+      "track": "MELODY",
+      "track_id": 3,
+      "velocity": 90
+     }
+    ]
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "fe2642d0c18a68ae3d4b0498dd69bab9c90cd2a652c0d1bc1a6217e30c04fd49",
+   "level": 2,
+   "occurrences": [
+    {
+     "bar": 29,
+     "bar_last": 30,
+     "beat": 1,
+     "end_tick": 56160,
+     "notes": [
+      {
+       "duration": 960,
+       "pitch": 70,
+       "role": "motif",
+       "start": 53760,
+       "velocity": 90
+      },
+      {
+       "duration": 1440,
+       "pitch": 70,
+       "role": "motif",
+       "start": 54720,
+       "velocity": 90
+      }
+     ],
+     "section": "BLOOM",
+     "start_tick": 53760,
+     "track": "MELODY",
+     "track_id": 3,
+     "type": "fragment"
+    }
+   ],
+   "output_sha256": "94127def2312fd24a5a33e8517b138a84b1a1326a82ebacd0b979f5718b3e975",
+   "params": {
+    "keep": "2/3",
+    "kept_notes": 2,
+    "offset": 1
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20267218,
+   "song": "main-15",
+   "source": {
+    "bar": 23,
+    "bars": 2,
+    "beat": 1,
+    "end_tick": 46080,
+    "notes": [
+     {
+      "duration": 960,
+      "pitch": 67,
+      "start": 42240,
+      "velocity": 90
+     },
+     {
+      "duration": 960,
+      "pitch": 70,
+      "start": 43200,
+      "velocity": 90
+     },
+     {
+      "duration": 1440,
+      "pitch": 70,
+      "start": 44160,
+      "velocity": 90
+     }
+    ],
+    "start_tick": 42240,
+    "track": "MELODY",
+    "track_id": 3
+   },
+   "transform": "fragment"
+  },
+  {
+   "changes": {
+    "chords_replaced": [],
+    "moved_notes": [],
+    "removed_notes": [
+     {
+      "duration": 960,
+      "pitch": 67,
+      "start": 53760,
+      "track": "MELODY",
+      "track_id": 3,
+      "velocity": 90
+     },
+     {
+      "duration": 960,
+      "pitch": 70,
+      "start": 54720,
+      "track": "MELODY",
+      "track_id": 3,
+      "velocity": 90
+     },
+     {
+      "duration": 1440,
+      "pitch": 68,
+      "start": 55680,
+      "track": "MELODY",
+      "track_id": 3,
+      "velocity": 90
+     }
+    ]
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "fe2642d0c18a68ae3d4b0498dd69bab9c90cd2a652c0d1bc1a6217e30c04fd49",
+   "level": 3,
+   "occurrences": [
+    {
+     "bar": 29,
+     "bar_last": 30,
+     "beat": 1,
+     "end_tick": 56160,
+     "notes": [
+      {
+       "duration": 960,
+       "pitch": 70,
+       "role": "motif",
+       "start": 53760,
+       "velocity": 90
+      },
+      {
+       "duration": 1440,
+       "pitch": 70,
+       "role": "motif",
+       "start": 54720,
+       "velocity": 90
+      }
+     ],
+     "section": "BLOOM",
+     "start_tick": 53760,
+     "track": "MELODY",
+     "track_id": 3,
+     "type": "fragment"
+    }
+   ],
+   "output_sha256": "94127def2312fd24a5a33e8517b138a84b1a1326a82ebacd0b979f5718b3e975",
+   "params": {
+    "keep": "1/2",
+    "kept_notes": 2,
+    "offset": 1
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20267218,
+   "song": "main-15",
+   "source": {
+    "bar": 23,
+    "bars": 2,
+    "beat": 1,
+    "end_tick": 46080,
+    "notes": [
+     {
+      "duration": 960,
+      "pitch": 67,
+      "start": 42240,
+      "velocity": 90
+     },
+     {
+      "duration": 960,
+      "pitch": 70,
+      "start": 43200,
+      "velocity": 90
+     },
+     {
+      "duration": 1440,
+      "pitch": 70,
+      "start": 44160,
+      "velocity": 90
+     }
+    ],
+    "start_tick": 42240,
+    "track": "MELODY",
+    "track_id": 3
+   },
+   "transform": "fragment"
+  },
+  {
+   "changes": {
+    "chords_replaced": [],
+    "moved_notes": [],
+    "removed_notes": [
+     {
+      "duration": 960,
+      "pitch": 67,
+      "start": 53760,
+      "track": "MELODY",
+      "track_id": 3,
+      "velocity": 90
+     },
+     {
+      "duration": 960,
+      "pitch": 70,
+      "start": 54720,
+      "track": "MELODY",
+      "track_id": 3,
+      "velocity": 90
+     },
+     {
+      "duration": 1440,
+      "pitch": 68,
+      "start": 55680,
+      "track": "MELODY",
+      "track_id": 3,
+      "velocity": 90
+     }
+    ]
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "fe2642d0c18a68ae3d4b0498dd69bab9c90cd2a652c0d1bc1a6217e30c04fd49",
+   "level": 4,
+   "occurrences": [
+    {
+     "bar": 29,
+     "bar_last": 30,
+     "beat": 1,
+     "end_tick": 56160,
+     "notes": [
+      {
+       "duration": 960,
+       "pitch": 70,
+       "role": "motif",
+       "start": 53760,
+       "velocity": 90
+      },
+      {
+       "duration": 1440,
+       "pitch": 70,
+       "role": "motif",
+       "start": 54720,
+       "velocity": 90
+      }
+     ],
+     "section": "BLOOM",
+     "start_tick": 53760,
+     "track": "MELODY",
+     "track_id": 3,
+     "type": "fragment"
+    }
+   ],
+   "output_sha256": "94127def2312fd24a5a33e8517b138a84b1a1326a82ebacd0b979f5718b3e975",
+   "params": {
+    "keep": "1/3",
+    "kept_notes": 2,
+    "offset": 1
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20267218,
+   "song": "main-15",
+   "source": {
+    "bar": 23,
+    "bars": 2,
+    "beat": 1,
+    "end_tick": 46080,
+    "notes": [
+     {
+      "duration": 960,
+      "pitch": 67,
+      "start": 42240,
+      "velocity": 90
+     },
+     {
+      "duration": 960,
+      "pitch": 70,
+      "start": 43200,
+      "velocity": 90
+     },
+     {
+      "duration": 1440,
+      "pitch": 70,
+      "start": 44160,
+      "velocity": 90
+     }
+    ],
+    "start_tick": 42240,
+    "track": "MELODY",
+    "track_id": 3
+   },
+   "transform": "fragment"
+  },
+  {
+   "changes": {
+    "chords_replaced": [],
+    "moved_notes": [],
+    "removed_notes": []
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "fe2642d0c18a68ae3d4b0498dd69bab9c90cd2a652c0d1bc1a6217e30c04fd49",
+   "level": 1,
+   "occurrences": [
+    {
+     "bar": 1,
+     "bar_last": 3,
+     "beat": 1,
+     "end_tick": 5040,
+     "notes": [
+      {
+       "duration": 1440,
+       "pitch": 67,
+       "role": "motif",
+       "start": 0,
+       "velocity": 90
+      },
+      {
+       "duration": 1440,
+       "pitch": 70,
+       "role": "motif",
+       "start": 1440,
+       "velocity": 90
+      },
+      {
+       "duration": 2160,
+       "pitch": 68,
+       "role": "motif",
+       "start": 2880,
+       "velocity": 90
+      }
+     ],
+     "section": "DRIFT_1",
+     "start_tick": 0,
+     "track": "MELODY",
+     "track_id": 3,
+     "type": "augment"
+    }
+   ],
+   "output_sha256": "aa724a4aaf0b0fa8cc527dffbd9da5f006e7238fbf62aa42c6ab8b70cf0e374a",
+   "params": {
+    "factor": "3/2"
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20268218,
+   "song": "main-15",
+   "source": {
+    "bar": 29,
+    "bars": 2,
+    "beat": 1,
+    "end_tick": 57600,
+    "notes": [
+     {
+      "duration": 960,
+      "pitch": 67,
+      "start": 53760,
+      "velocity": 90
+     },
+     {
+      "duration": 960,
+      "pitch": 70,
+      "start": 54720,
+      "velocity": 90
+     },
+     {
+      "duration": 1440,
+      "pitch": 68,
+      "start": 55680,
+      "velocity": 90
+     }
+    ],
+    "start_tick": 53760,
+    "track": "MELODY",
+    "track_id": 3
+   },
+   "transform": "augment"
+  },
+  {
+   "changes": {
+    "chords_replaced": [],
+    "moved_notes": [],
+    "removed_notes": []
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "fe2642d0c18a68ae3d4b0498dd69bab9c90cd2a652c0d1bc1a6217e30c04fd49",
+   "level": 2,
+   "occurrences": [
+    {
+     "bar": 1,
+     "bar_last": 4,
+     "beat": 1,
+     "end_tick": 6720,
+     "notes": [
+      {
+       "duration": 1920,
+       "pitch": 67,
+       "role": "motif",
+       "start": 0,
+       "velocity": 90
+      },
+      {
+       "duration": 1920,
+       "pitch": 70,
+       "role": "motif",
+       "start": 1920,
+       "velocity": 90
+      },
+      {
+       "duration": 2880,
+       "pitch": 68,
+       "role": "motif",
+       "start": 3840,
+       "velocity": 90
+      }
+     ],
+     "section": "DRIFT_1",
+     "start_tick": 0,
+     "track": "MELODY",
+     "track_id": 3,
+     "type": "augment"
+    }
+   ],
+   "output_sha256": "3f8d075f81d09974b539f2ec3c0251d80eaefaa0e5a42032902a2688f343cc33",
+   "params": {
+    "factor": "2/1"
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20268218,
+   "song": "main-15",
+   "source": {
+    "bar": 29,
+    "bars": 2,
+    "beat": 1,
+    "end_tick": 57600,
+    "notes": [
+     {
+      "duration": 960,
+      "pitch": 67,
+      "start": 53760,
+      "velocity": 90
+     },
+     {
+      "duration": 960,
+      "pitch": 70,
+      "start": 54720,
+      "velocity": 90
+     },
+     {
+      "duration": 1440,
+      "pitch": 68,
+      "start": 55680,
+      "velocity": 90
+     }
+    ],
+    "start_tick": 53760,
+    "track": "MELODY",
+    "track_id": 3
+   },
+   "transform": "augment"
+  },
+  {
+   "changes": {
+    "chords_replaced": [],
+    "moved_notes": [],
+    "removed_notes": []
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "fe2642d0c18a68ae3d4b0498dd69bab9c90cd2a652c0d1bc1a6217e30c04fd49",
+   "level": 3,
+   "occurrences": [
+    {
+     "bar": 9,
+     "bar_last": 13,
+     "beat": 1,
+     "end_tick": 23760,
+     "notes": [
+      {
+       "duration": 2400,
+       "pitch": 67,
+       "role": "motif",
+       "start": 15360,
+       "velocity": 90
+      },
+      {
+       "duration": 2400,
+       "pitch": 70,
+       "role": "motif",
+       "start": 17760,
+       "velocity": 90
+      },
+      {
+       "duration": 3600,
+       "pitch": 68,
+       "role": "motif",
+       "start": 20160,
+       "velocity": 90
+      }
+     ],
+     "section": "DRIFT_1",
+     "start_tick": 15360,
+     "track": "MELODY",
+     "track_id": 3,
+     "type": "augment"
+    }
+   ],
+   "output_sha256": "856f4f994fafcde9ff6f08fef6b32ab632f00d2ba9aab7cb8b4547e15046d8d4",
+   "params": {
+    "factor": "5/2"
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20268218,
+   "song": "main-15",
+   "source": {
+    "bar": 29,
+    "bars": 2,
+    "beat": 1,
+    "end_tick": 57600,
+    "notes": [
+     {
+      "duration": 960,
+      "pitch": 67,
+      "start": 53760,
+      "velocity": 90
+     },
+     {
+      "duration": 960,
+      "pitch": 70,
+      "start": 54720,
+      "velocity": 90
+     },
+     {
+      "duration": 1440,
+      "pitch": 68,
+      "start": 55680,
+      "velocity": 90
+     }
+    ],
+    "start_tick": 53760,
+    "track": "MELODY",
+    "track_id": 3
+   },
+   "transform": "augment"
+  },
+  {
+   "changes": {
+    "chords_replaced": [],
+    "moved_notes": [],
+    "removed_notes": [
+     {
+      "duration": 960,
+      "pitch": 67,
+      "start": 30720,
+      "track": "MELODY",
+      "track_id": 3,
+      "velocity": 90
+     },
+     {
+      "duration": 960,
+      "pitch": 70,
+      "start": 31680,
+      "track": "MELODY",
+      "track_id": 3,
+      "velocity": 90
+     },
+     {
+      "duration": 1440,
+      "pitch": 68,
+      "start": 32640,
+      "track": "MELODY",
+      "track_id": 3,
+      "velocity": 90
+     }
+    ]
+   },
+   "generator": {
+    "name": "transform_suite",
+    "version": 1
+   },
+   "input_sha256": "fe2642d0c18a68ae3d4b0498dd69bab9c90cd2a652c0d1bc1a6217e30c04fd49",
+   "level": 4,
+   "occurrences": [
+    {
+     "bar": 13,
+     "bar_last": 18,
+     "beat": 1,
+     "end_tick": 33120,
+     "notes": [
+      {
+       "duration": 2880,
+       "pitch": 67,
+       "role": "motif",
+       "start": 23040,
+       "velocity": 90
+      },
+      {
+       "duration": 2880,
+       "pitch": 70,
+       "role": "motif",
+       "start": 25920,
+       "velocity": 90
+      },
+      {
+       "duration": 4320,
+       "pitch": 68,
+       "role": "motif",
+       "start": 28800,
+       "velocity": 90
+      }
+     ],
+     "section": "DRIFT_1",
+     "start_tick": 23040,
+     "track": "MELODY",
+     "track_id": 3,
+     "type": "augment"
+    }
+   ],
+   "output_sha256": "be215d76814ab668fff7d89f2957ae1d43a1f167d1597c5c979c6de99d595a93",
+   "params": {
+    "factor": "3/1"
+   },
+   "ppq": 480,
+   "schema": "midigenesis.r6.planted_labels.v1",
+   "seed": 20268218,
+   "song": "main-15",
+   "source": {
+    "bar": 29,
+    "bars": 2,
+    "beat": 1,
+    "end_tick": 57600,
+    "notes": [
+     {
+      "duration": 960,
+      "pitch": 67,
+      "start": 53760,
+      "velocity": 90
+     },
+     {
+      "duration": 960,
+      "pitch": 70,
+      "start": 54720,
+      "velocity": 90
+     },
+     {
+      "duration": 1440,
+      "pitch": 68,
+      "start": 55680,
+      "velocity": 90
+     }
+    ],
+    "start_tick": 53760,
+    "track": "MELODY",
+    "track_id": 3
+   },
+   "transform": "augment"
+  }
+ ],
+ "schema": "midigenesis.r6.planted_set.v1",
+ "seed_list": "tests/fixtures/r6/main/planted-transform-seeds.json",
+ "song": "main-15",
+ "song_file": "tests/fixtures/r6/main/songs/main-15.mgl"
+}
