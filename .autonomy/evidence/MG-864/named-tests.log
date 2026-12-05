@@ -1,0 +1,11 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-1/build/windows-msvc
+    Start 865: governance.r6_perf_runner_cmake
+    Start 817: docs.check
+    Start 717: governance.r6_repo_check_batch_parity
+1/3 Test #717: governance.r6_repo_check_batch_parity ...   Passed    0.82 sec
+2/3 Test #817: docs.check ..............................   Passed   21.96 sec
+3/3 Test #865: governance.r6_perf_runner_cmake .........   Passed   30.57 sec
+
+100% tests passed out of 3
+
+Total Test time (real) =  30.72 sec

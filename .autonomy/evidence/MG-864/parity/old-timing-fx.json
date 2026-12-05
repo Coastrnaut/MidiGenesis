@@ -1,0 +1,218 @@
+﻿{
+    "label":  "fx",
+    "preset":  "windows-msvc",
+    "configuration":  "Release",
+    "target":  "",
+    "configure_args":  "",
+    "jobs":  8,
+    "priority":  "belownormal",
+    "source_revision":  "73b1714916227424d8c6de6d7c44d9167d1f70ca",
+    "source_dirty":  true,
+    "binary_dir":  "C:\\GIT\\MidiGenesis\\.claude\\worktrees\\slot-1\\out\\mg864-parity\\tp-old\\b",
+    "logical_processors":  32,
+    "vs_projects":  4,
+    "autogen_projects":  0,
+    "compiler_cache_status":  null,
+    "steps":  [
+                  {
+                      "step":  "configure",
+                      "command":  "C:\\Program Files\\CMake\\bin\\cmake.exe --preset windows-msvc -B C:\\GIT\\MidiGenesis\\.claude\\worktrees\\slot-1\\out\\mg864-parity\\tp-old\\b",
+                      "exit_code":  0,
+                      "started_utc":  "2026-12-05T06:11:47Z",
+                      "seconds":  0.7,
+                      "host_before":  {
+                                          "cpu_load_percent":  64,
+                                          "cl":  1,
+                                          "link":  1,
+                                          "msbuild":  32
+                                      },
+                      "host_after":  {
+                                         "cpu_load_percent":  54,
+                                         "cl":  1,
+                                         "link":  0,
+                                         "msbuild":  31
+                                     },
+                      "samples":  1,
+                      "cpu_load_mean":  64,
+                      "cpu_load_max":  64,
+                      "cl_max":  1,
+                      "msbuild_max":  32,
+                      "log":  "fx-configure.log"
+                  },
+                  {
+                      "step":  "clean-build",
+                      "command":  "C:\\Program Files\\CMake\\bin\\cmake.exe --build C:\\GIT\\MidiGenesis\\.claude\\worktrees\\slot-1\\out\\mg864-parity\\tp-old\\b --config Release -j 8",
+                      "exit_code":  0,
+                      "started_utc":  "2026-12-05T06:11:51Z",
+                      "seconds":  6.3,
+                      "host_before":  {
+                                          "cpu_load_percent":  68,
+                                          "cl":  1,
+                                          "link":  0,
+                                          "msbuild":  31
+                                      },
+                      "host_after":  {
+                                         "cpu_load_percent":  60,
+                                         "cl":  1,
+                                         "link":  0,
+                                         "msbuild":  31
+                                     },
+                      "samples":  1,
+                      "cpu_load_mean":  62,
+                      "cpu_load_max":  62,
+                      "cl_max":  1,
+                      "msbuild_max":  32,
+                      "log":  "fx-clean-build.log"
+                  },
+                  {
+                      "step":  "noop-build",
+                      "command":  "C:\\Program Files\\CMake\\bin\\cmake.exe --build C:\\GIT\\MidiGenesis\\.claude\\worktrees\\slot-1\\out\\mg864-parity\\tp-old\\b --config Release -j 8",
+                      "exit_code":  0,
+                      "started_utc":  "2026-12-05T06:12:01Z",
+                      "seconds":  2.8,
+                      "host_before":  {
+                                          "cpu_load_percent":  68,
+                                          "cl":  1,
+                                          "link":  0,
+                                          "msbuild":  31
+                                      },
+                      "host_after":  {
+                                         "cpu_load_percent":  62,
+                                         "cl":  1,
+                                         "link":  0,
+                                         "msbuild":  31
+                                     },
+                      "samples":  1,
+                      "cpu_load_mean":  68,
+                      "cpu_load_max":  68,
+                      "cl_max":  1,
+                      "msbuild_max":  31,
+                      "log":  "fx-noop-build.log"
+                  },
+                  {
+                      "step":  "touch-test",
+                      "command":  "C:\\Program Files\\CMake\\bin\\cmake.exe --build C:\\GIT\\MidiGenesis\\.claude\\worktrees\\slot-1\\out\\mg864-parity\\tp-old\\b --config Release -j 8",
+                      "exit_code":  0,
+                      "started_utc":  "2026-12-05T06:12:06Z",
+                      "seconds":  1.6,
+                      "host_before":  {
+                                          "cpu_load_percent":  73,
+                                          "cl":  1,
+                                          "link":  0,
+                                          "msbuild":  31
+                                      },
+                      "host_after":  {
+                                         "cpu_load_percent":  70,
+                                         "cl":  1,
+                                         "link":  0,
+                                         "msbuild":  31
+                                     },
+                      "samples":  1,
+                      "cpu_load_mean":  63,
+                      "cpu_load_max":  63,
+                      "cl_max":  1,
+                      "msbuild_max":  32,
+                      "log":  "fx-touch-test.log"
+                  },
+                  {
+                      "step":  "touch-core",
+                      "command":  "C:\\Program Files\\CMake\\bin\\cmake.exe --build C:\\GIT\\MidiGenesis\\.claude\\worktrees\\slot-1\\out\\mg864-parity\\tp-old\\b --config Release -j 8",
+                      "exit_code":  0,
+                      "started_utc":  "2026-12-05T06:12:11Z",
+                      "seconds":  1.7,
+                      "host_before":  {
+                                          "cpu_load_percent":  56,
+                                          "cl":  1,
+                                          "link":  0,
+                                          "msbuild":  31
+                                      },
+                      "host_after":  {
+                                         "cpu_load_percent":  74,
+                                         "cl":  1,
+                                         "link":  0,
+                                         "msbuild":  31
+                                     },
+                      "samples":  1,
+                      "cpu_load_mean":  62,
+                      "cpu_load_max":  62,
+                      "cl_max":  1,
+                      "msbuild_max":  31,
+                      "log":  "fx-touch-core.log"
+                  },
+                  {
+                      "step":  "touch-ast",
+                      "command":  "C:\\Program Files\\CMake\\bin\\cmake.exe --build C:\\GIT\\MidiGenesis\\.claude\\worktrees\\slot-1\\out\\mg864-parity\\tp-old\\b --config Release -j 8",
+                      "exit_code":  0,
+                      "started_utc":  "2026-12-05T06:12:15Z",
+                      "seconds":  2.8,
+                      "host_before":  {
+                                          "cpu_load_percent":  57,
+                                          "cl":  1,
+                                          "link":  0,
+                                          "msbuild":  31
+                                      },
+                      "host_after":  {
+                                         "cpu_load_percent":  77,
+                                         "cl":  1,
+                                         "link":  0,
+                                         "msbuild":  31
+                                     },
+                      "samples":  1,
+                      "cpu_load_mean":  62,
+                      "cpu_load_max":  62,
+                      "cl_max":  1,
+                      "msbuild_max":  31,
+                      "log":  "fx-touch-ast.log"
+                  },
+                  {
+                      "step":  "ctest-list",
+                      "command":  "C:\\Program Files\\CMake\\bin\\ctest.exe --test-dir C:\\GIT\\MidiGenesis\\.claude\\worktrees\\slot-1\\out\\mg864-parity\\tp-old\\b -C Release -N",
+                      "exit_code":  0,
+                      "started_utc":  "2026-12-05T06:12:21Z",
+                      "seconds":  0.3,
+                      "host_before":  {
+                                          "cpu_load_percent":  64,
+                                          "cl":  1,
+                                          "link":  0,
+                                          "msbuild":  31
+                                      },
+                      "host_after":  {
+                                         "cpu_load_percent":  76,
+                                         "cl":  1,
+                                         "link":  0,
+                                         "msbuild":  31
+                                     },
+                      "samples":  1,
+                      "cpu_load_mean":  54,
+                      "cpu_load_max":  54,
+                      "cl_max":  1,
+                      "msbuild_max":  31,
+                      "log":  "fx-ctest-list.log"
+                  },
+                  {
+                      "step":  "ctest",
+                      "command":  "C:\\Program Files\\CMake\\bin\\ctest.exe --test-dir C:\\GIT\\MidiGenesis\\.claude\\worktrees\\slot-1\\out\\mg864-parity\\tp-old\\b -C Release -j 8 --timeout 600 --output-on-failure --no-tests=error",
+                      "exit_code":  0,
+                      "started_utc":  "2026-12-05T06:12:25Z",
+                      "seconds":  1,
+                      "host_before":  {
+                                          "cpu_load_percent":  67,
+                                          "cl":  1,
+                                          "link":  0,
+                                          "msbuild":  31
+                                      },
+                      "host_after":  {
+                                         "cpu_load_percent":  71,
+                                         "cl":  1,
+                                         "link":  0,
+                                         "msbuild":  31
+                                     },
+                      "samples":  1,
+                      "cpu_load_mean":  70,
+                      "cpu_load_max":  70,
+                      "cl_max":  1,
+                      "msbuild_max":  31,
+                      "log":  "fx-ctest.log"
+                  }
+              ]
+}

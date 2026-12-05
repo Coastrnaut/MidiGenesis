@@ -1,0 +1,5 @@
+Qt bin folder: C:/Qt/6.11.1/msvc2022_64/bin
+studio: 0 (8.4 s)
+performance_gate: run run-20261205T061305Z-quick: 60 metrics, regressions 0, missing 54, complete False
+performance_gate: OK metrics=60 regressions=0
+gate folder: C:/GIT/MidiGenesis/.claude/worktrees/slot-1/out/mg864-parity/new-real/run-20261205T061305Z-quick (run exit 1, check exit 0)

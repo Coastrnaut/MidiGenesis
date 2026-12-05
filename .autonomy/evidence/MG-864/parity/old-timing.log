@@ -1,0 +1,9 @@
+configure          exit=0      0.7 s  load mean 64% max 64%  cl max 1
+clean-build        exit=0      6.3 s  load mean 62% max 62%  cl max 1
+noop-build         exit=0      2.8 s  load mean 68% max 68%  cl max 1
+touch-test         exit=0      1.6 s  load mean 63% max 63%  cl max 1
+touch-core         exit=0      1.7 s  load mean 62% max 62%  cl max 1
+touch-ast          exit=0      2.8 s  load mean 62% max 62%  cl max 1
+ctest-list         exit=0      0.3 s  load mean 54% max 54%  cl max 1
+ctest              exit=0      1.0 s  load mean 70% max 70%  cl max 1
+wrote C:\GIT\MidiGenesis\.claude\worktrees\slot-1\out\mg864-parity\tp-old\timing\fx.json (projects=4 autogen=0)

@@ -1,0 +1,26 @@
+{
+  "label": "fx",
+  "preset": "windows-msvc",
+  "configuration": "Release",
+  "target": "",
+  "configure_args": "",
+  "jobs": 8,
+  "priority": "inherited",
+  "source_revision": "73b1714916227424d8c6de6d7c44d9167d1f70ca",
+  "source_dirty": true,
+  "binary_dir": "C:/GIT/MidiGenesis/.claude/worktrees/slot-1/out/mg864-parity/tp-new/b",
+  "logical_processors": 32,
+  "vs_projects": 4,
+  "autogen_projects": 0,
+  "compiler_cache_status": null,
+  "steps": [
+    {"step": "configure", "command": "C:/Program Files/CMake/bin/cmake.exe --preset windows-msvc -B C:/GIT/MidiGenesis/.claude/worktrees/slot-1/out/mg864-parity/tp-new/b", "exit_code": 0, "started_utc": "2026-12-05T06:12:28Z", "seconds": 1.2, "log": "fx-configure.log"},
+    {"step": "clean-build", "command": "C:/Program Files/CMake/bin/cmake.exe --build C:/GIT/MidiGenesis/.claude/worktrees/slot-1/out/mg864-parity/tp-new/b --config Release -j 8", "exit_code": 0, "started_utc": "2026-12-05T06:12:30Z", "seconds": 2.6, "log": "fx-clean-build.log"},
+    {"step": "noop-build", "command": "C:/Program Files/CMake/bin/cmake.exe --build C:/GIT/MidiGenesis/.claude/worktrees/slot-1/out/mg864-parity/tp-new/b --config Release -j 8", "exit_code": 0, "started_utc": "2026-12-05T06:12:32Z", "seconds": 1.1, "log": "fx-noop-build.log"},
+    {"step": "touch-test", "command": "C:/Program Files/CMake/bin/cmake.exe --build C:/GIT/MidiGenesis/.claude/worktrees/slot-1/out/mg864-parity/tp-new/b --config Release -j 8", "exit_code": 0, "started_utc": "2026-12-05T06:12:33Z", "seconds": 1.2, "log": "fx-touch-test.log"},
+    {"step": "touch-core", "command": "C:/Program Files/CMake/bin/cmake.exe --build C:/GIT/MidiGenesis/.claude/worktrees/slot-1/out/mg864-parity/tp-new/b --config Release -j 8", "exit_code": 0, "started_utc": "2026-12-05T06:12:34Z", "seconds": 0.7, "log": "fx-touch-core.log"},
+    {"step": "touch-ast", "command": "C:/Program Files/CMake/bin/cmake.exe --build C:/GIT/MidiGenesis/.claude/worktrees/slot-1/out/mg864-parity/tp-new/b --config Release -j 8", "exit_code": 0, "started_utc": "2026-12-05T06:12:35Z", "seconds": 1.1, "log": "fx-touch-ast.log"},
+    {"step": "ctest-list", "command": "C:/Program Files/CMake/bin/ctest.exe --test-dir C:/GIT/MidiGenesis/.claude/worktrees/slot-1/out/mg864-parity/tp-new/b -C Release -N", "exit_code": 0, "started_utc": "2026-12-05T06:12:36Z", "seconds": 0.1, "log": "fx-ctest-list.log"},
+    {"step": "ctest", "command": "C:/Program Files/CMake/bin/ctest.exe --test-dir C:/GIT/MidiGenesis/.claude/worktrees/slot-1/out/mg864-parity/tp-new/b -C Release -j 8 --timeout 600 --output-on-failure --no-tests=error", "exit_code": 0, "started_utc": "2026-12-05T06:12:36Z", "seconds": 0.2, "log": "fx-ctest.log"}
+  ]
+}

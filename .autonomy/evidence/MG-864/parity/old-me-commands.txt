@@ -1,0 +1,8 @@
+﻿# MG-551 performance gate run-20261205T061118Z, revision 73b171491+working-tree, build C:/GIT/MidiGenesis/.claude/worktrees/slot-1/build/windows-msvc/repo_check/governance.r6_perf_runner_cmake/build-empty, mode full
+studio_baseline baseline --out C:\GIT\MidiGenesis\.claude\worktrees\slot-1\out\mg864-parity\old-me\run-20261205T061118Z\studio.json --revision 73b171491+working-tree  (QT_QPA_PLATFORM=offscreen) -> missing executable
+frame_budget_bench --out C:\GIT\MidiGenesis\.claude\worktrees\slot-1\out\mg864-parity\old-me\run-20261205T061118Z\frame-budget.json  (QT_QPA_PLATFORM=windows) -> missing executable
+interaction_latency_bench --out C:\GIT\MidiGenesis\.claude\worktrees\slot-1\out\mg864-parity\old-me\run-20261205T061118Z\latency.json  (QT_QPA_PLATFORM=offscreen) -> missing executable
+workspace_scale_bench --out C:\GIT\MidiGenesis\.claude\worktrees\slot-1\out\mg864-parity\old-me\run-20261205T061118Z\scale.json --sizes 1000,5000 --samples 100  (QT_QPA_PLATFORM=offscreen) -> missing executable
+memory_budget_bench --out C:\GIT\MidiGenesis\.claude\worktrees\slot-1\out\mg864-parity\old-me\run-20261205T061118Z\memory.json  (QT_QPA_PLATFORM=offscreen) -> missing executable
+startup_resume_bench --out C:\GIT\MidiGenesis\.claude\worktrees\slot-1\out\mg864-parity\old-me\run-20261205T061118Z\startup.json  (QT_QPA_PLATFORM=offscreen) -> missing executable
+performance_gate run -> exit 1; check -> exit 1

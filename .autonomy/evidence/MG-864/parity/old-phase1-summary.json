@@ -1,0 +1,45 @@
+﻿{
+    "schema":  "midigenesis.campaign-measurement",
+    "label":  "phase1",
+    "startedUtc":  "2026-12-05T06:12:53Z",
+    "command":  "midigenesis campaign \"tests/fixtures/campaign_small.json\" --dir \"out/mg864-parity/camp-old\" --max-jobs 1",
+    "exitCode":  0,
+    "wallSecondsMeasuredByScript":  1.044,
+    "processCpuSecondsAtExit":  0.031,
+    "averageCpuPercentOfMachineOverWall":  0.094,
+    "logicalProcessors":  32,
+    "sampleIntervalMs":  1000,
+    "cpuPercentOfMachineSamples":  null,
+    "peakWorkingSetMiBSampled":  0,
+    "nvidiaSmiAvailable":  true,
+    "gpuName":  "NVIDIA RTX A6000",
+    "gpuUtilPercentSamples":  null,
+    "gpuMemUsedMiBSamples":  null,
+    "campaignReport":  {
+                           "status":  "interrupted",
+                           "stopReason":  "max_jobs",
+                           "jobsCompleted":  1,
+                           "jobsTotal":  4,
+                           "jobsRunThisSession":  1,
+                           "resumed":  false,
+                           "session":  {
+                                           "cpuKernelSeconds":  0.0,
+                                           "cpuTimeSource":  "GetProcessTimes",
+                                           "cpuUserSeconds":  0.0,
+                                           "jobsRun":  1,
+                                           "startedUtc":  "2026-12-05T06:12:53Z",
+                                           "stopReason":  "max_jobs",
+                                           "wallSeconds":  0.0103494
+                                       },
+                           "totals":  {
+                                          "cpuKernelSeconds":  0.0,
+                                          "cpuUserSeconds":  0.0,
+                                          "wallSeconds":  0.0103494
+                                      }
+                       },
+    "notes":  [
+                  "All values are measured during this run; nothing is extrapolated.",
+                  "CPU samples are deltas of the campaign process TotalProcessorTime per interval; samples are taken only while the process runs, so a run shorter than one interval has no samples.",
+                  "GPU values come from nvidia-smi and are device-wide (all processes). The MidiGenesis engine does not use the GPU."
+              ]
+}

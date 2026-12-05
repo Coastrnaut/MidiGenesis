@@ -1,0 +1,4 @@
+Qt bin folder: none (inherited PATH)
+performance_gate: run run-20261205T061119Z: 60 metrics, regressions 0, missing 60, complete False
+ERROR host metadata missing
+gate folder: C:/GIT/MidiGenesis/.claude/worktrees/slot-1/out/mg864-parity/new-me/run-20261205T061119Z (run exit 1, check exit 1)
