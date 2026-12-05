@@ -1,0 +1,6 @@
+ux-glossary self-test: 15 of 16 cases failed
+ux-trust self-test: OK (24 cases)
+task-analysis self-test: 13 of 14 cases failed
+keyboard-journey self-test: 16 of 18 cases failed
+task-success self-test: 1 of 4 cases failed
+ux-trust self-test: 22 of 24 cases failed

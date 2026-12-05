@@ -5,7 +5,7 @@
 Automated part run on the offscreen platform (evidence class: automated). Owner part prepared, not performed: every
 owner check below is `pending`. This is automation and an owner checklist, not a usability study; no
 human-participant study is required (owner decision OD-E1 in [protocol.md](protocol.md)). Validate with
-`python -I scripts/keyboard_journey_check.py` (CTest `governance.keyboard_journey`, negative self-test
+`mg_repo_check keyboard-journey` (CTest `governance.keyboard_journey`, negative self-test
 `governance.keyboard_journey_negative`); the journey is CTest `test_keyboard_journey`. Feature notes:
 [specs/568-mg-568-accessibility-usability-test](../../../../../../specs/568-mg-568-accessibility-usability-test/spec.md).
 

@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "note": "MG-313 design copy (not yet used by the GUI). Every message declares the state it is shown in; scripts/ux_trust_check.py refuses claims the state does not justify.",
+ "note": "MG-313 design copy (not yet used by the GUI). Every message declares the state it is shown in; mg_repo_check ux-trust refuses claims the state does not justify.",
  "labels": [
   {"domain": "save", "label": "Saved", "meaning": "The latest change is on disk in the project folder and survives a restart.", "actions": [], "forbidden": ["shown before the save transaction completes"]},
   {"domain": "save", "label": "Saving", "meaning": "The studio is writing the latest change now.", "actions": [], "forbidden": ["implying the change is safe yet"]},

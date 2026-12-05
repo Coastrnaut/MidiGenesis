@@ -17,7 +17,7 @@
   "provenance_license": "Cited and paraphrased only; no text copied.",
   "design_hypothesis": "Scripted journey times are only comparable between builds and journeys measured by the same harness on the same host; reporting the median and range of a few runs (and keeping failed runs apart through their outcome) avoids implying an absolute human task time.",
   "alternatives": "Arithmetic mean of runs (rejected: sensitive to one slow run under host load); a single run (rejected: no spread).",
-  "test": "scripts/task_success_check.py (time statistics recomputed from runs; timing null in counts-only reports); usability.task_success_record",
+  "test": "mg_repo_check task-success (time statistics recomputed from runs; timing null in counts-only reports); usability.task_success_record",
   "decision": "MG-552: per journey the report gives median, minimum and maximum of the timed runs with the host load, and labels the times as scripted measurements, not human task times.",
   "informs": [
     "MG-552"
