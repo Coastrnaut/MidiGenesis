@@ -8,11 +8,8 @@ mg_apply_flags(online_offer_check)
 add_test(NAME core.online_offer COMMAND mg_core_tests online_offer_check)
 set_tests_properties(core.online_offer PROPERTIES PASS_REGULAR_EXPRESSION "online_offer_check: OK" TIMEOUT 300)
 
-if(Python3_FOUND)
-    # MG-585: the constitution and the privacy, provider and composer guides state the online-offer default.
-    add_test(NAME docs.online_offer_policy COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/online_offer_docs_check.py")
-    set_tests_properties(docs.online_offer_policy PROPERTIES PASS_REGULAR_EXPRESSION "online offer docs: OK" TIMEOUT 60)
-endif()
+# MG-585: docs.online_offer_policy moved to tests/repo_check/batches/r6-277.cmake (mg_repo_check online-offer-docs,
+# MG-853).
 
 if(MIDIGENESIS_BUILD_QT AND Python3_FOUND AND WIN32)
     # MG-585: the launched studio with the AI offer pending (not accepted) opens no outbound connection.

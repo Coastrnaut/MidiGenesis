@@ -189,37 +189,13 @@ if(Python3_FOUND)
     set_tests_properties(governance.reconcile_no_side_effects PROPERTIES PASS_REGULAR_EXPRESSION "reconcile no side effects: OK" TIMEOUT 600
         ENVIRONMENT "MG_REPO_CHECK_EXE=$<TARGET_FILE:mg_repo_check>")
     # MG-581 governance.handoff(_negative): mg_repo_check handoff, tests/repo_check/batches/r6-275.cmake (MG-851).
-    # MG-579: release and packaging documentation (Qt modules equal the build, owner decisions, owner-only checks
-    # separated, README accuracy, no publication claim)
-    add_test(NAME governance.release_docs COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/release_docs_check.py")
-    set_tests_properties(governance.release_docs PROPERTIES PASS_REGULAR_EXPRESSION "release docs: OK")
-    add_test(NAME governance.release_docs_negative COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/release_docs_check.py" --self-test)
-    set_tests_properties(governance.release_docs_negative PROPERTIES PASS_REGULAR_EXPRESSION "release docs selftest: all [0-9]+ defects detected" TIMEOUT 300)
+    # MG-579: governance.release_docs and governance.release_docs_negative moved to tests/repo_check/batches/r6-277.cmake
+    # (mg_repo_check release-docs, MG-853).
 
     # MG-304..MG-308 research.round3_*: mg_repo_check round3-research, tests/repo_check/batches/r6-274.cmake (MG-850).
-    # MG-300: documentation checker driven by the built tools (verified examples, count markers, generated MGL pages,
-    # removed-model rule, internal links, sample compositions) and its negative self-test.
-    # midigenesis_ws needs Qt (mg_workspace_qt): the Qt-free core preset has no such target and skips the CLI examples.
-    set(_mg_docs_ws_args)
-    if(TARGET midigenesis_ws)
-        set(_mg_docs_ws_args --ws $<TARGET_FILE:midigenesis_ws>)
-    endif()
-    add_test(NAME docs.check COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/docs_check.py"
-        --midigenesis $<TARGET_FILE:midigenesis> --mcp $<TARGET_FILE:midigenesis_mcp> --metric-tool $<TARGET_FILE:mg_core_tests> --program metric_tool
-        ${_mg_docs_ws_args})
-    set_tests_properties(docs.check PROPERTIES TIMEOUT 900 PASS_REGULAR_EXPRESSION "docs check: [0-9]+ blocks/[0-9]+ commands verified, .*[^0-9] 0 defects")
-    # MG-572: midigenesis_ws (mg_workspace_qt) needs the Qt runtime and its SQL driver plugin, as workspace.ws_cli_process.
-    set_tests_properties(docs.check PROPERTIES ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
-    # MG-149 follow-up: docs/mgl/grammar.md names every lexer keyword (src/mgl/lexer.cpp) and every mgl example in it
-    # validates with the built CLI; negative self-test injects one defect per rule.
-    add_test(NAME docs.mgl_grammar_complete COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/check_mgl_grammar_doc.py"
-        --midigenesis $<TARGET_FILE:midigenesis>)
-    set_tests_properties(docs.mgl_grammar_complete PROPERTIES TIMEOUT 300
-        PASS_REGULAR_EXPRESSION "mgl grammar doc: OK keywords=[0-9]+ examples=[0-9]+ validated=[1-9]")
-    add_test(NAME docs.mgl_grammar_complete_negative COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/check_mgl_grammar_doc.py"
-        --midigenesis $<TARGET_FILE:midigenesis> --self-test)
-    set_tests_properties(docs.mgl_grammar_complete_negative PROPERTIES TIMEOUT 300
-        PASS_REGULAR_EXPRESSION "mgl grammar doc selftest: all [0-9]+ defects detected")
+    # MG-300, MG-149: docs.check, docs.check_negative, docs.mgl_grammar_complete and docs.mgl_grammar_complete_negative
+    # moved to tests/repo_check/batches/r6-277.cmake (mg_repo_check docs-check and mgl-grammar-doc through the job driver,
+    # MG-853).
     # MG-572..MG-574 docs.round3_guide_*: mg_repo_check round3-guides, tests/repo_check/batches/r6-274.cmake (MG-850).
     # MG-605 docs.panel_reference(_negative) and MG-606 docs.round4_scripted_journeys(_negative): mg_repo_check
     # panel-reference and round4-journeys, tests/repo_check/batches/r6-279.cmake (MG-855).
@@ -227,8 +203,6 @@ if(Python3_FOUND)
     # (mg_repo_check audit-fields and guide-audit-facts, MG-849).
     # MG-604 docs.round4_guide_mg604 and docs.round3_guides_negative: mg_repo_check round3-guides,
     # tests/repo_check/batches/r6-274.cmake (MG-850).
-    add_test(NAME docs.check_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_docs_check.py" $<TARGET_FILE:midigenesis>)
-    set_tests_properties(docs.check_negative PROPERTIES TIMEOUT 900 PASS_REGULAR_EXPRESSION "docs check selftest: all [0-9]+ defects detected")
     # MG-019: oracle.rng_reference moved to tests/oracles/stats/Register.cmake (C++ oracle, MG-863).
     # test_ledger.py writes a private .autonomy/evidence/_selftest-<pid>-<id>.log per case; baseline_negative copies
     # cited .autonomy evidence. The lock keeps the two apart without serializing the whole suite (baseline_negative
