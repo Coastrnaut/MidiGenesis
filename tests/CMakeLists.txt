@@ -162,9 +162,21 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/qt_headless.cmake")
 if(Python3_EXECUTABLE)
     set_tests_properties(governance.quality_gate_negative governance.final_reconcile_round3_negative governance.round2_audit
         governance.final_reconcile_negative governance.ledger_extend_negative
-        governance.round4_migration_negative governance.round3_migration_negative governance.release_readiness_negative
+        governance.round4_migration_negative governance.round3_migration_negative
         governance.round5_migration_negative governance.ledger_extend_round5_negative governance.ledger_extend_round6
         PROPERTIES PROCESSORS 4)
+endif()
+
+# MG-857 (R6-282): scripts/final_reconcile.py reads the MG-571 readiness summary from `mg_repo_check release-readiness
+# summary` (binary path in MG_REPO_CHECK_EXE); the tests that run the reconciliation get that path.
+if(Python3_EXECUTABLE)
+    foreach(_mg857_t governance.final_reconcile governance.final_reconcile_negative governance.final_reconcile_round3_negative
+            governance.final_reconcile_round4_negative governance.final_reconcile_round5_negative governance.ledger_extend_round6)
+        if(TEST ${_mg857_t})
+            set_property(TEST ${_mg857_t} APPEND PROPERTY ENVIRONMENT "MG_REPO_CHECK_EXE=$<TARGET_FILE:mg_repo_check>")
+        endif()
+    endforeach()
+    unset(_mg857_t)
 endif()
 
 # Link every mg_test_program into its runner (mg_core_tests, mg_qt_tests, mg_studio_tests).

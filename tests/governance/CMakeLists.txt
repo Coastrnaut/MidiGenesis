@@ -176,12 +176,7 @@ if(Python3_FOUND)
     add_test(NAME governance.final_reconcile_round4_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_final_reconcile_round4.py")
     set_tests_properties(governance.final_reconcile_round4_negative PROPERTIES TIMEOUT 900)
     # MG-584: governance.ia_catalogue(_negative) moved to tests/repo_check/batches/r6-268.cmake (MG-844).
-    # MG-571: release readiness gate (negative suite on synthetic temp repositories; live verify: one status per area,
-    # owner-pending listed, release always HOLD; only integrity errors fail)
-    add_test(NAME governance.release_readiness_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/mg_unittest_parallel.py" "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_release_readiness.py")
-    set_tests_properties(governance.release_readiness_negative PROPERTIES TIMEOUT 600)
-    add_test(NAME governance.release_readiness COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/release_readiness.py" verify)
-    set_tests_properties(governance.release_readiness PROPERTIES PASS_REGULAR_EXPRESSION "release readiness integrity: OK[\r\n]+release readiness: (go|pending|no-go). release: HOLD \\(OD-4\\)" TIMEOUT 300)
+    # MG-571 governance.release_readiness(_negative): mg_repo_check release-readiness, tests/repo_check/batches/r6-282.cmake (MG-857).
     # RP-173 integrity (MG-643 FR-010, MG-619 FR-016): final_reconcile, release_readiness and the Round 5 handoff and
     # migration checks run under a guard that refuses sockets, ref-writing git commands and writes outside temp; tags
     # and the ledger byte-identical afterwards; the plan lint sources use no file or network API.
