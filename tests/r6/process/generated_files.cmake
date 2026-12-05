@@ -169,8 +169,6 @@ _restore()
 
 # 6. test_list_names_every_kind (the ledger-derived and golden-fixture commands name the ported mg_ledger commands)
 set(_subst
-    "python -I scripts/feature_evidence.py|mg_ledger evidence"
-    "python -I scripts/ledger.py owner-review --write|mg_ledger owner-review --write"
     "python -I scripts/premerge_check.py order ...|mg_ledger premerge order ...")
 _case(list 0 "golden-fixtures\ttests/fixtures/**\t" list)
 set(_subst "")

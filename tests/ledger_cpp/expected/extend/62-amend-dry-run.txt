@@ -1,0 +1,4 @@
+exit 0
+ledger unchanged
+--- stdout
+dry run: would append 34 records (MG-836..MG-869) as Round 6 amendment cpptools; validator: 0 errors; nothing written

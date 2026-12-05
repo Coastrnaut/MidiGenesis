@@ -1,0 +1,7 @@
+exit 0
+ledger unchanged
+--- stdout
+current: MG-582
+<line dropped>
+states: {"blocked": 2, "pass": 711, "pending": 156}
+real-validation: {"not_applicable": 829, "pass": 16, "pending": 24}

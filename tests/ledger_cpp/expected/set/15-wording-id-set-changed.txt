@@ -1,0 +1,4 @@
+exit 1
+ledger unchanged
+--- stdout
+REFUSED MG-327: FR/SC id set changed (added FR-013, FR-014); a requirement change is not wording: re-gate (or use a new MG ID)

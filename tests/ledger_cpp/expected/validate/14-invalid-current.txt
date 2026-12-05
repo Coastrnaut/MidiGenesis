@@ -1,0 +1,5 @@
+exit 1
+ledger unchanged
+--- stdout
+ERROR current feature invalid
+1 violation(s)

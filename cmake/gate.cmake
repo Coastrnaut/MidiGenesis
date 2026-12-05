@@ -8,7 +8,7 @@
 # Default steps (owner, 2026-12-04): configure, build-release, test-release, core-configure, core-build-release,
 # core-test-release (no Debug; CI keeps the Debug compile check). Each run writes
 # .autonomy/evidence/<feature>/<run id>/{<step>.log, manifest.json}. The manifest keeps the keys, key order and
-# log_sha256 meaning of run-gates.ps1 manifests (`ledger.py record` reads them): a step is passed only with exit code 0
+# log_sha256 meaning of run-gates.ps1 manifests (`mg_ledger record` reads them): a step is passed only with exit code 0
 # and a log whose SHA-256 (lowercase, of the raw log bytes) is recorded. Resume re-runs only missing or failed steps
 # and reuses the run's recorded step list. Worktree mode pins a persistent detached gate worktree (default
 # .claude/worktrees/gate) and mirrors the run directory into the invoking checkout after every step.
@@ -326,15 +326,28 @@ function(_gate_step_command step repo out_display out_argv)
         set(disp cmake -DMG_PKG_ZIP=build/windows-msvc/package/MidiGenesis-0.1.0-win64.zip
             -DMG_PKG_MANIFEST=build/zip-manifest.json -DMG_PKG_LAUNCH=ON -P cmake/check_package.cmake)
     elseif(step STREQUAL "ledger")
-        find_program(_GATE_PY NAMES python3 python)
-        set(disp python -I scripts/ledger.py validate)
-        set(argv ${disp})
-        list(REMOVE_AT argv 0)
-        if(_GATE_PY)
-            list(PREPEND argv "${_GATE_PY}")
-        else()
-            list(PREPEND argv python)
+        # MG-870: mg_ledger validate (the checkout's Release build, else MG_LEDGER, else the PATH)
+        set(disp mg_ledger validate)
+        set(_gate_ml "")
+        foreach(c "${repo}/build/windows-msvc/Release/mg_ledger.exe" "${repo}/build/windows-msvc/Release/mg_ledger")
+            if(_gate_ml STREQUAL "" AND EXISTS "${c}")
+                set(_gate_ml "${c}")
+            endif()
+        endforeach()
+        if(_gate_ml STREQUAL "" AND DEFINED ENV{MG_LEDGER})
+            if(EXISTS "$ENV{MG_LEDGER}")
+                set(_gate_ml "$ENV{MG_LEDGER}")
+            endif()
         endif()
+        if(_gate_ml STREQUAL "")
+            find_program(_GATE_MG_LEDGER NAMES mg_ledger)
+            if(_GATE_MG_LEDGER)
+                set(_gate_ml "${_GATE_MG_LEDGER}")
+            else()
+                set(_gate_ml mg_ledger)  # not found: the step fails and its log names the command
+            endif()
+        endif()
+        set(argv "${_gate_ml}" --root "${repo}" validate)
     else()
         _gate_fail("Unknown step '${step}'. Known: ${_GATE_KNOWN_STEPS}")
     endif()
@@ -718,7 +731,7 @@ macro(_gate_finish)
     _gate_write_manifest()
     if(GATE_USE_WT)
         message("All steps passed at ${GATE_HEAD} in the gate worktree. Manifest (main checkout): ${GATE_MAIN_RUN_DIR}/manifest.json")
-        message("Record: python -I scripts/ledger.py record ${GATE_FEATURE} ${_gate_rel_run_dir}/manifest.json")
+        message("Record: mg_ledger record ${GATE_FEATURE} ${_gate_rel_run_dir}/manifest.json --tests <regex>")
     else()
         message("All steps passed. Manifest: ${GATE_RUN_DIR}/manifest.json")
     endif()

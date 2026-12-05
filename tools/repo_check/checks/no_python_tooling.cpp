@@ -14,6 +14,8 @@
 //
 // Divergences (spec Context): MG-869 was pulled forward by the owner on 2026-12-05 ahead of MG-866, and split by the
 // lead into MG-869 (this), MG-869b and MG-869c; their files carry temporary entries until those features land.
+// MG-869b became MG-870 (scripts/ledger.py, scripts/feature_evidence.py and their Python harnesses, deleted) and, after
+// the lead's split of 2026-12-05, MG-873 (the four remaining ledger-family scripts, pending below).
 #include <algorithm>
 #include <functional>
 #include <optional>
@@ -33,7 +35,7 @@ enum class Kind { Permanent, Temporary };
 struct Entry {
     std::string path;       // a folder ends with '/'; "specs/rp-" is the prefix of the research feature folders
     Kind kind = Kind::Permanent;
-    std::string successor;  // temporary entries: MG-866, MG-869b or MG-869c (port)
+    std::string successor;  // temporary entries: MG-866, MG-873 or MG-869c (port)
     std::string reason;
 };
 
@@ -56,9 +58,9 @@ bool matches(const Entry& e, const std::string& rel) {
 const char* const kPending866 =
     "Round 6 Python test folder that MG-866 ports to mg_repo_check (owner 2026-12-05: MG-869 pulled forward ahead of "
     "MG-866, which still waits on its product predecessors)";
-const char* const kPending869b =
-    "ledger-family script or harness: MG-869b removes it with the differential tests and Python harnesses that run it "
-    "(successor mg_ledger)";
+const char* const kPending873 =
+    "ledger-family script: MG-873 (part B of MG-869b; part A, MG-870, retired ledger.py and feature_evidence.py) "
+    "removes it with its differential side (successor mg_ledger)";
 const char* const kPending869c =
     "Python test harness: MG-869c ports it to C++/CMake (owner C++-first rule: port, not allowlist)";
 
@@ -92,14 +94,9 @@ const std::vector<Entry>& realAllowlist() {
             {"tests/r6/critique/stored/", Kind::Temporary, "MG-866", kPending866},
             {"tests/cli/studio/core/studio_cli_check.py", Kind::Temporary, "MG-866", kPending866},
         };
-        for (const char* f : {"scripts/ledger.py", "scripts/feature_evidence.py", "scripts/speckit_feature.py",
-                              "scripts/round6_bootstrap.py", "scripts/baseline_check.py", "scripts/premerge_check.py",
-                              "tests/ledger_cpp/fixed_now.py", "tests/ledger_cpp/writer_form.py",
-                              "tests/scripts/test_ledger.py", "tests/scripts/test_ledger_wording.py",
-                              "tests/scripts/test_ledger_extend.py", "tests/scripts/test_ledger_extend_round5.py",
-                              "tests/scripts/test_ledger_extend_round6.py", "tests/scripts/test_round2_audit.py",
-                              "tests/scripts/test_round6_amend_sequence.py"})
-            l.push_back({f, Kind::Temporary, "MG-869b", kPending869b});
+        for (const char* f : {"scripts/speckit_feature.py", "scripts/round6_bootstrap.py", "scripts/baseline_check.py",
+                              "scripts/premerge_check.py"})
+            l.push_back({f, Kind::Temporary, "MG-873", kPending873});
         for (const char* f : {"tests/scripts/adherence_cli_check.py", "tests/scripts/album_cli_check.py",
                               "tests/scripts/analyze_all_check.py", "tests/scripts/cli_option_check.py",
                               "tests/scripts/compose_cli_check.py", "tests/scripts/mcp_adversarial_fixture.py",
@@ -123,11 +120,12 @@ const std::vector<Entry>& realAllowlist() {
 // (cmake --workflow --preset gate, cmake -P cmake/gate.cmake), agent_slot.ps1 (cmake -P cmake/agent_slot.cmake),
 // workspace_adr_check.py (mg_repo_check workspace-adr), source_register.py (helpers/source_register.h),
 // register_layout_measure.py (none, no caller), repo_files.py (helpers/files.cpp; a private copy stays with its one
-// MG-866 importer).
+// MG-866 importer). Deleted by MG-870: ledger.py and feature_evidence.py (mg_ledger).
 const std::vector<std::string>& deletedScripts() {
     static const std::vector<std::string> d = {"run-gates.ps1",          "preflight.ps1",     "check-repro.ps1",
                                                "agent_slot.ps1",         "workspace_adr_check.py", "source_register.py",
-                                               "register_layout_measure.py", "repo_files.py"};
+                                               "register_layout_measure.py", "repo_files.py", "ledger.py",
+                                               "feature_evidence.py"};
     return d;
 }
 
@@ -280,8 +278,8 @@ int run(const Context& ctx) {
 // self-test (planted trees; nothing planted is ever committed)
 
 const char* const kReadme =
-    "scripts/experiments/ scripts/ledger.py scripts/feature_evidence.py scripts/speckit_feature.py "
-    "scripts/round6_bootstrap.py scripts/baseline_check.py scripts/premerge_check.py\n";
+    "scripts/experiments/ scripts/speckit_feature.py scripts/round6_bootstrap.py scripts/baseline_check.py "
+    "scripts/premerge_check.py\n";
 
 Outcome runTree(const std::vector<std::pair<std::string, std::string>>& planted, bool withReadme = true) {
     TempTree t("no_python_tooling");
@@ -298,10 +296,12 @@ void selfTest(Cases& c, const Context&) {
     const std::pair<const char*, const char*> bad[] = {
         {"scripts/new_check.py", "planted-scripts-py"},  {"tests/foo/bar.ps1", "planted-tests-ps1"},
         {"tools/x/Run.PS1", "planted-upper-case"},       {"tests/x/helper.psm1", "planted-psm1"},
-        {"scripts/ledger2.py", "planted-next-to-file-entry"}, {"docs/labx/a.py", "planted-look-alike-folder"},
+        {"scripts/premerge_check2.py", "planted-next-to-file-entry"}, {"docs/labx/a.py", "planted-look-alike-folder"},
         {"scripts/r6x.py", "planted-look-alike-r6"},     {"specs/rp-x.py", "planted-rp-prefix-not-folder"},
         {"scripts/daw/ableton/x/__init__.py", "planted-former-daw-folder"}, {"scripts/owner/x.ps1", "planted-former-owner-folder"},
         {"scripts/r6/x.py", "planted-former-r6-folder"},
+        {"scripts/ledger.py", "planted-deleted-ledger-py"}, {"scripts/feature_evidence.py", "planted-deleted-feature-evidence"},
+        {"tests/scripts/test_ledger.py", "planted-deleted-harness"},
     };
     for (const auto& [rel, name] : bad) {
         const auto o = runTree({{rel, "x = 1\n"}});
@@ -321,7 +321,7 @@ void selfTest(Cases& c, const Context&) {
                                 {".autonomy/evidence/MG-1/x.py", ""},
                                 {"specs/rp-001-x/contracts/y.py", ""},
                                 {"tests/r6/hardening/x.py", ""},
-                                {"scripts/ledger.py", ""},
+                                {"scripts/premerge_check.py", ""},
                                 {"tests/scripts/ws_cli_check.py", ""},
                                 {"tools/x/a.pyc", ""},
                                 {"tests/x/notes.md", "python x.py\n"}});
@@ -330,7 +330,7 @@ void selfTest(Cases& c, const Context&) {
                  "permanent places pass; temporary entries pass as pending; .pyc and .md are ignored");
         c.expect("allowed-line", o.contains("ALLOWED docs/lab/ (1 files): research and experiments"), "ALLOWED line with reason");
         c.expect("pending-866", o.contains("PENDING MG-866 tests/r6/hardening/ (1 files)"), "PENDING MG-866 line");
-        c.expect("pending-869b", o.contains("PENDING MG-869b scripts/ledger.py (1 files)"), "PENDING MG-869b line");
+        c.expect("pending-873", o.contains("PENDING MG-873 scripts/premerge_check.py (1 files)"), "PENDING MG-873 line");
         c.expect("pending-869c", o.contains("PENDING MG-869c (port) tests/scripts/ws_cli_check.py (1 files)"),
                  "PENDING MG-869c (port) line");
         c.expect("resolved", o.contains("RESOLVED tests/r6/claims_docs/ (MG-866)"), "an empty temporary entry is RESOLVED");
@@ -360,6 +360,20 @@ void selfTest(Cases& c, const Context&) {
                  "the Spec Kit process page (moved to docs/lab/process by RP-186) naming a deleted script fails");
     }
     {
+        const auto o = runTree({{"docs/guides/z.md", "validate with python -I scripts/ledger.py validate\n"},
+                                {"CONTRIBUTING.md", "regenerate with feature_evidence.py\n"}});
+        c.expect("docs-hit-ledger-py", o.exit == kExitDefects &&
+                                           o.contains("DEFECT docs/guides/z.md:1 [deleted-script-in-docs] names deleted script ledger.py"),
+                 "a guide naming ledger.py fails (MG-870)");
+        c.expect("docs-hit-feature-evidence",
+                 o.contains("DEFECT CONTRIBUTING.md:1 [deleted-script-in-docs] names deleted script feature_evidence.py"),
+                 "a guarded doc naming feature_evidence.py fails (MG-870)");
+    }
+    {
+        const auto o = runTree({{"docs/guides/z.md", "mg_ledger validate; test_ledger.py history; mg_ledger.pyx\n"}});
+        c.expect("docs-non-hits-ledger", o.exit == kExitOk, "mg_ledger and longer names are not hits for ledger.py");
+    }
+    {
         const auto o = runTree({{"docs/guides/x.md", "cmake -P cmake/agent_slot.cmake; mg_repo_check workspace-adr; my-repo_files.pyx\n"},
                                 {"docs/lab/x.md", "scripts/run-gates.ps1\n"},
                                 {"docs/lab/process/speckit.md","my_run-gates.ps1 and myrepo_files.py\n"}});
@@ -371,8 +385,8 @@ void selfTest(Cases& c, const Context&) {
                  "a missing scripts/README.md fails");
     }
     {
-        const auto o = runTree({{"scripts/README.md", "scripts/experiments/ only\n"}, {"scripts/ledger.py", ""}}, false);
-        c.expect("readme-omits", o.exit == kExitDefects && o.contains("DEFECT scripts/README.md:1 [readme] does not name scripts/ledger.py"),
+        const auto o = runTree({{"scripts/README.md", "scripts/experiments/ only\n"}, {"scripts/baseline_check.py", ""}}, false);
+        c.expect("readme-omits", o.exit == kExitDefects && o.contains("DEFECT scripts/README.md:1 [readme] does not name scripts/baseline_check.py"),
                  "a README that omits a remaining file fails");
     }
     // Input error: unreadable file list.
@@ -392,7 +406,7 @@ void selfTest(Cases& c, const Context&) {
         for (const auto& e : realAllowlist()) {
             ok = ok && seen.insert(e.path).second && !e.reason.empty();
             if (e.kind == Kind::Temporary)
-                ok = ok && (e.successor == "MG-866" || e.successor == "MG-869b" || e.successor == "MG-869c (port)");
+                ok = ok && (e.successor == "MG-866" || e.successor == "MG-873" || e.successor == "MG-869c (port)");
         }
         c.expect("allowlist-well-formed", ok, "unique paths, reasons, known successors");
     }

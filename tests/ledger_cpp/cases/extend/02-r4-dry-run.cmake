@@ -1,0 +1,7 @@
+# test_ledger_extend.py test_dry_run_writes_nothing.
+include("${CMAKE_CURRENT_LIST_DIR}/../_mg870.cmake")
+mg870_pre_round4()
+set(CASE_ARGS extend --round 4 --dry-run)
+set(EXPECT "dry run")
+set(EXPECT_EXIT 0)
+set(EXPECT_UNCHANGED ON)

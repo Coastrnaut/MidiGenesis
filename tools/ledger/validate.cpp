@@ -745,7 +745,7 @@ void Validator::round2Rules(const Value& f, bool haveGit) {
 
 std::string Validator::wordingDriftProblem(const Value& f, const std::string& rev, const std::string& sp) {
     const Value* note = pyGet(f, "wording_note");
-    if (!truthyOpt(note)) return "a wording-only change needs `ledger.py wording ID --note TEXT`; otherwise re-gate";
+    if (!truthyOpt(note)) return "a wording-only change needs `mg_ledger wording ID --note TEXT`; otherwise re-gate";
     const Value* nrev = pyGet(*note, "source_revision");
     Value revV = Value::str(rev);
     if (!eqOpt(nrev, &revV))

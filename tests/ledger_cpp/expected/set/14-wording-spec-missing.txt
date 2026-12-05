@@ -1,0 +1,4 @@
+exit 1
+ledger unchanged
+--- stdout
+REFUSED MG-327: spec.md is missing at gated revision e452217092; a requirement change is not wording: re-gate (or use a new MG ID)
