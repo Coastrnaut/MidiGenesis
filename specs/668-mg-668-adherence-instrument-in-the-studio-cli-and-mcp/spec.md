@@ -9,6 +9,28 @@
 **Input**: MG-668 (R6-007), theme T2 (Research instruments in CLI and MCP); informs paper reasons C01-R3, C01-R4, C04-R2,
 C17-R3 (inventory.md; moves no claim reason). Spec Kit prompts: docs/lab/round6/prompts.md#r6-007.
 
+## Clarifications
+
+### Session 2026-12-05
+
+- Q: Which tolerances decide each field? → A: Tempo exact, metre exact, key by the notes-only realised estimate with
+  confidence, length +/- one bar; documented per field in docs/lab/engineering/rounds/round6/contracts/adherence.md.
+  Applied: "tempo exact" means equal within the 0.5 BPM rounding allowance of the shipped prompt-adherence rule (a MIDI
+  file stores tempo in whole microseconds per quarter note, so a stated BPM need not survive a round trip bit for bit);
+  any planted tempo change of 1 BPM or more fails. Declared plan key vs brief key is exact (both are declarations);
+  the song's key is judged only by the notes-only realised estimate (FR-005).
+- Q: Which key evidence is the default for the realised-key check? → A: KeyEvidence::NotesOnly for the realised-key
+  check from the first release, so no later switch is needed; the NotesAndFinalChord value is printed beside it,
+  labelled `shipped`. Key accuracy is measured later by the theory-checker block; it does not change this default.
+- Q: Does this feature change promptAdherence or evaluateStructureAdherence? → A: No; both are already public mg_core
+  API and stay unchanged; this feature adds wrappers only.
+- Q: What does this feature add to the MCP tool budget? → A: Adds one read-only tool; still within the role subsets'
+  20-tool limit. Applied (reconciled with the plan scope "adds no second MCP tool when the existing one can carry the
+  new fields"): the one read-only tool is the existing `evaluate.adherence`, extended with an optional `plan`; the
+  registered tool count does not change (SC-005).
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound
+  connections, 0 USD.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Check a song against its plan and brief from the studio CLI (Priority: P1)
