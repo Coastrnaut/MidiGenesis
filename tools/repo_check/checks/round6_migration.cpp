@@ -529,7 +529,7 @@ PlanMap auditPlans(const Inputs& x, Report& r, const Scope& S) {
     } else {
         r.info.push_back("plan section: " + std::to_string(rr.entries) +
                          " entries equal a fresh render of the proposal (frozen id map, " +
-                         std::to_string(S.amended.size()) + " amended)");
+                         std::to_string(S.amended.size() - S.engineering.size()) + " amended)");
     }
     if (!rr.deferred.empty() && errs.empty()) {
         std::set<string> held;
@@ -709,7 +709,7 @@ Notes auditIdMap(const Inputs& x, Report& r, const Scope& S) {
                              sha + "); the preregistration freeze reference does not match");
     if (r.problems.size() == before)
         r.info.push_back("id map: " + std::to_string(r6s.size()) + " R6 ids <-> " + std::to_string(mgs.size()) + " MG ids (" +
-                         std::to_string(NEW) + " frozen, " + std::to_string(S.amended.size()) +
+                         std::to_string(NEW) + " frozen, " + std::to_string(S.amended.size() - S.engineering.size()) +
                          " amended), equal to the extend manifest and the amendment pairs; freeze reference sha256 " +
                          sha.substr(0, 12));
     Notes notes;
@@ -1609,7 +1609,7 @@ void selfTest(Cases& c, const Context& ctx) {
     F.base.baseline.reset();
     F.base.rewriteBaseline.reset();
     const Scope S0 = scope(F.base.idMap, F.base.proposal);
-    const long long last = S0.totalAll, n6 = last - HIST, na = last - TOTAL;
+    const long long last = S0.totalAll, n6 = S0.newAll, na = S0.newAll - NEW;  // MG-870: R6 ids only
     const string first6 = S0.amendments.empty() || S0.amendments[0].ids.empty() ? string() : S0.amendments[0].ids.front();
 
     auto extended = [](Inputs& x, const Fixture& f) {
