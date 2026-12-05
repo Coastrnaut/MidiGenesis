@@ -40,7 +40,7 @@ Delete `build\windows-msvc` and configure again after changing Qt kits. CMake ca
   (`cmake --install ...`, see the [build guide](build.md#5-install-and-package)).
 - **`no Qt platform plugin could be initialized`** / **`Could not find the Qt platform plugin "windows"`**:
   - Installed copy: `plugins\platforms\qwindows.dll` must exist next to `bin\`, and `bin\qt.conf` must be
-    present. Reinstall, or run `python -I scripts/check_package.py <prefix>`, which reports missing files.
+    present. Reinstall, or run `cmake -DMG_PKG_PREFIX=<prefix> -P cmake/check_package.cmake`, which reports missing files.
   - Build tree: set `$env:QT_PLUGIN_PATH = "C:\Qt\<ver>\msvc2022_64\plugins"`.
   - Do not set `QT_QPA_PLATFORM=offscreen` globally. The tests use it, and it hides the window.
 - **`MSVCP140.dll` / `VCRUNTIME140.dll` missing** on another machine: use the install or ZIP, which ships

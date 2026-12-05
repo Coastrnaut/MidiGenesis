@@ -1,0 +1,203 @@
+{
+  "schema": "midigenesis.package-manifest",
+  "version": 1,
+  "source": "pkg",
+  "file_count": 38,
+  "total_bytes": 15031,
+  "launch_checks": [],
+  "clean_path_launch": false,
+  "gui_launch_skipped": false,
+  "problems": [],
+  "files": [
+    {
+      "path": "bin/avcodec-61.dll",
+      "bytes": 28,
+      "sha256": "d0828916144281b9f9a51ab80ad9cdc669884cbe5595d055625335b2f1722065"
+    },
+    {
+      "path": "bin/avutil-59.dll",
+      "bytes": 27,
+      "sha256": "40e7461857d2e9a1d74d4ff85c9010134d5dea0937af3a602e88ea051e4ffda5"
+    },
+    {
+      "path": "bin/extensions/sample_extension/extension.json",
+      "bytes": 56,
+      "sha256": "d14d9dd2a30f7d86c2be355487d4e72d5e569528ca653d6096c8c4cdb32e7121"
+    },
+    {
+      "path": "bin/extensions/sample_extension/sample_extension.exe",
+      "bytes": 62,
+      "sha256": "f7c1dcfbbc221fe88dcb59b8594837941b2943f6ab1c39db8d7fa295a510ef11"
+    },
+    {
+      "path": "bin/midigenesis.exe",
+      "bytes": 29,
+      "sha256": "2a837a142b8ef5e2da7b4cc4da5070d399561a58a3b75e5d64b313aa6bd07569"
+    },
+    {
+      "path": "bin/midigenesis_mcp.exe",
+      "bytes": 33,
+      "sha256": "0e14d9ab156fdd231d33e5031533d449f5e4a4384cb56f1c96a2dd6308746b26"
+    },
+    {
+      "path": "bin/midigenesis_studio.exe",
+      "bytes": 36,
+      "sha256": "881c85c57ce167e4116ff9904f98f5c464dc368386c5ebc3ae8d633ff13c8763"
+    },
+    {
+      "path": "bin/midigenesis_visualhost.exe",
+      "bytes": 40,
+      "sha256": "0f6120ecaaaa3bd1e997de7114febf34f9910a76cd32168043bb923ff428b2fe"
+    },
+    {
+      "path": "bin/midigenesis_ws.exe",
+      "bytes": 32,
+      "sha256": "50e64ae55fa92e2b603990d80a0c2fcf6ac59b115c115b6cf3be77bfb2bc1425"
+    },
+    {
+      "path": "bin/midigenesis_ws_mcp.exe",
+      "bytes": 36,
+      "sha256": "2e0c259112c5fdae7ea11c9c9b46fb5224b2d7836abed7f4d44d7a31d026e8a5"
+    },
+    {
+      "path": "bin/msvcp140.dll",
+      "bytes": 26,
+      "sha256": "8899323a698cfe55f82d7e57632c1069ef97a18dc88faa203037b8817322fc2a"
+    },
+    {
+      "path": "bin/Qt6Core.dll",
+      "bytes": 25,
+      "sha256": "f75e7a7fbf02a4e42bdb162beb4187f1e4bf529cf4a8a4dbeb9ab7e0c7fe276d"
+    },
+    {
+      "path": "bin/Qt6Gui.dll",
+      "bytes": 24,
+      "sha256": "b05a1b822f6ca2e46adb9f6485bdd63e4b877f5592eabf231b45696816dbd10d"
+    },
+    {
+      "path": "bin/Qt6Multimedia.dll",
+      "bytes": 31,
+      "sha256": "de583cc678cf3d5fd0a1ec5b79064cab3b34492a9e0c344486ca841854242a8f"
+    },
+    {
+      "path": "bin/Qt6Network.dll",
+      "bytes": 28,
+      "sha256": "a15a6e7c851f8d22f30bb5478b3496c686b500a9d7894bd32e044cf613f9f52c"
+    },
+    {
+      "path": "bin/Qt6OpenGL.dll",
+      "bytes": 27,
+      "sha256": "e1fd1d1753dbdacfa5e85079ca7df364d4bdfb57656197e685b649bf9edbcac6"
+    },
+    {
+      "path": "bin/Qt6OpenGLWidgets.dll",
+      "bytes": 34,
+      "sha256": "e7e7f7ed7bd3e49bc50ce129e07e95c00e6528215787911aa03b3d6bd10aaa55"
+    },
+    {
+      "path": "bin/Qt6Sql.dll",
+      "bytes": 24,
+      "sha256": "cc6aebb222ae151ad6366b3c0920065225f2f6928443a89525526c5370273629"
+    },
+    {
+      "path": "bin/Qt6Svg.dll",
+      "bytes": 24,
+      "sha256": "63975946c6ea9c5fb30997c9679c7368527fe64997c2fe3e71a1a02d937194c6"
+    },
+    {
+      "path": "bin/Qt6Widgets.dll",
+      "bytes": 28,
+      "sha256": "6f5b5909524dd916eab2fd5f9501a23fb6d0744f4f0f8125809d45ac68ec54b8"
+    },
+    {
+      "path": "bin/vcruntime140.dll",
+      "bytes": 30,
+      "sha256": "2367c2ba2bcf27a87909c286cf295e3e9711adfda2c58d1e4942bce980e01168"
+    },
+    {
+      "path": "plugins/generic/qtuiotouchplugin.dll",
+      "bytes": 46,
+      "sha256": "dc18a1483f2602c94a04d545d6614f218670d16d0418096a625a1182c5aca0fa"
+    },
+    {
+      "path": "plugins/iconengines/qsvgicon.dll",
+      "bytes": 42,
+      "sha256": "d124c1d591d45a109df2abd7f063987ead7301532ef28ba31f8d22174c07ec74"
+    },
+    {
+      "path": "plugins/imageformats/qjpeg.dll",
+      "bytes": 40,
+      "sha256": "527c3bbf5ecf4603d298adfe21e1ddd18d259db5fc68b68fa52ee8fcdfdff67c"
+    },
+    {
+      "path": "plugins/imageformats/qsvg.dll",
+      "bytes": 39,
+      "sha256": "18c856f0d9fdc97e423057e20f50f29751c12667b1f17ede478d27377963214e"
+    },
+    {
+      "path": "plugins/multimedia/ffmpegmediaplugin.dll",
+      "bytes": 50,
+      "sha256": "eef4716fbd5674cd59fe22ac703825a1528092108e382ba78118efa5865ccf7a"
+    },
+    {
+      "path": "plugins/networkinformation/qnetworklistmanager.dll",
+      "bytes": 60,
+      "sha256": "a764d4402df659b5f6390bd801c8b4560fad18b2f783d3448ab0cd82e19788a5"
+    },
+    {
+      "path": "plugins/platforms/qwindows.dll",
+      "bytes": 40,
+      "sha256": "1437b53b291c5e7b8300daab7ad4cbcafdd0dfc5486c2ed29c24ca849d615b90"
+    },
+    {
+      "path": "plugins/sqldrivers/qsqlite.dll",
+      "bytes": 40,
+      "sha256": "1fe09bbac8550b3b43a8109cada9784cbefc652e3f4dad183cc5da757a46842e"
+    },
+    {
+      "path": "plugins/styles/qmodernwindowsstyle.dll",
+      "bytes": 48,
+      "sha256": "25d1c7a8796029de32f1d48ed73f563cb1087c7ee6d1d8a428c4971c302403d9"
+    },
+    {
+      "path": "plugins/tls/qschannelbackend.dll",
+      "bytes": 42,
+      "sha256": "07b64815d87020f6c5aefa226937870878bc9f5b78d09a23b37a2ea4e060f732"
+    },
+    {
+      "path": "share/midigenesis/LICENSE",
+      "bytes": 35,
+      "sha256": "6a72073f2a49cea0d03ebffb2c58a6707e06cc46bb02ba5e859991fe147cf09f"
+    },
+    {
+      "path": "share/midigenesis/licenses/FFmpeg-LGPL-2.1-or-later.txt",
+      "bytes": 65,
+      "sha256": "abbba73abd4774b3086e571a70d7c04079617339e8a4b21999d74b3a4ff53940"
+    },
+    {
+      "path": "share/midigenesis/licenses/GNU-FDL-1.3.txt",
+      "bytes": 52,
+      "sha256": "4d902412984cf31c03843d6b5a8d41d119fa3ede02047f752f4c98e8ad6b95f2"
+    },
+    {
+      "path": "share/midigenesis/licenses/Qt-LICENSE-LGPL3-GPL3.txt",
+      "bytes": 62,
+      "sha256": "980fc6b6836c5e0bb914682d963f6ec9cb0b32dae266bd9f624418fae0984da1"
+    },
+    {
+      "path": "share/midigenesis/licenses/Qt-third-party-attributions.html",
+      "bytes": 13603,
+      "sha256": "1ba28b806dce254697b2f7376c47be3f1842c7a91d8e3ea58fd8177b222f49e3"
+    },
+    {
+      "path": "share/midigenesis/README.md",
+      "bytes": 37,
+      "sha256": "6dad03a198834ed3281780dc848b950405ce48c9f44db55e8f0c62c2971a4049"
+    },
+    {
+      "path": "share/midigenesis/THIRD_PARTY_NOTICES.md",
+      "bytes": 50,
+      "sha256": "442d3db605f1c474f9ed285e2807fe0da098d09ccee5412cdbbc64014c86a101"
+    }
+  ]
+}

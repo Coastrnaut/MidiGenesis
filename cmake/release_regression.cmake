@@ -210,8 +210,9 @@ macro(step_command name)
         set(step_cmd "${CMAKE_CPACK_COMMAND}" --config build/windows-msvc/CPackConfig.cmake -C Release -B "${cpack_dir}")
     elseif("${name}" STREQUAL "package-check")
         find_zip(zip)
-        set(step_cmd "${MG_RR_PY}" -I scripts/check_package.py --zip "${zip}" --manifest "${OUT_DIR}/package-manifest.json"
-            --launch)
+        # MG-856: scripts/check_package.py became cmake/check_package.cmake (merge of MG-856 into MG-857's runner)
+        set(step_cmd "${CMAKE_COMMAND}" "-DMG_PKG_ZIP=${zip}" "-DMG_PKG_MANIFEST=${OUT_DIR}/package-manifest.json"
+            -DMG_PKG_LAUNCH=ON -P cmake/check_package.cmake)
     elseif("${name}" STREQUAL "offline-smoke")
         find_zip(zip)
         find_mcp(mcp)
