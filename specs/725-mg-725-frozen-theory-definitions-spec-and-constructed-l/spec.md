@@ -8,6 +8,16 @@
 
 **Input**: User description: "MG-725 (R6-176) Frozen theory definitions spec and constructed labelled fixtures. Why: theme T29 (Music-theory checker validation); informs paper reasons C15-R1, C15-R4, C13-R1 (inventory.md; moves no claim reason). Who: experiment runners and agents scripting the studio CLI, and the lead verifying evidence. Behaviour: every theory rule and the key estimate can be scored against labels known by construction, including near misses, under definitions fixed before any checker exists (C15-R4, C13-R1). Basis: Huron 2001, doi:10.1525/mp.2001.19.1.1; Krumhansl & Kessler 1982, doi:10.1037/0033-295X.89.4.334; Temperley 1999, doi:10.2307/40285812; Albrecht & Shanahan 2013, doi:10.1525/mp.2013.31.1.59. Acceptance: the definitions spec cites a source for every rule and has at least one hand-worked example per rule; its sha256 is in the manifest and the governance check fails if it changes; at least 200 positives and 200 hard negatives per rule in the test split and 4,320 key passages; every label carries its construction parameters; manifest hashes match; no passage is derived from an existing piece. Failure that must be detectable: a label disagrees with its construction parameters, a rule lacks hard negatives, or the definitions spec changes after it is frozen."
 
+## Clarifications
+
+### Session 2026-12-05
+
+- Q: Who decides the labels? → A: The construction: each planted instance is created by an operation with a known rule label; no checker output is used as a label.
+- Q: Definition source? → A: Only the cited works above, with page or section locators; a rule the sources do not define precisely gets an explicit documented convention, marked as a convention.
+- Q: Accidental instances? → A: Generation rejects passages containing unplanted instances by an exhaustive brute-force check of the definition, recorded per passage.
+- Q: MGL or SMF? → A: SMF and plain JSON note lists for checkers, MGL where the passage is expressible, so CLI and MCP paths are tested.
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound connections, 0 USD.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - One frozen definition of every theory rule (Priority: P1)
@@ -140,7 +150,8 @@ core MIDI reader, the core MGL compiler and the core JSON reader and compares th
   (inputs, condition, location, evidence), cite at least one source with a page or section locator for each, and give
   at least one hand-worked example per rule.
 - **FR-002**: Rule details that no cited source fixes MUST be stated as explicit conventions and marked as such; source
-  disagreements MUST be stated with the chosen reading.
+  disagreements MUST be stated with the chosen reading. The seven readings research left to engineering are fixed by the
+  reversible lead decisions D1-D7 (Assumptions) and the document states each one.
 - **FR-003**: The definitions document MUST define the shared located-finding format (rule id, subtype, tracks, voices,
   bar, beat, tick, severity, evidence, label source) used by every later checker and by the fixture labels.
 - **FR-004**: The definitions document MUST name key profiles by work and year with their values and provenance,
@@ -156,13 +167,15 @@ core MIDI reader, the core MGL compiler and the core JSON reader and compares th
   named near misses MUST appear in both splits; the development split MUST be disjoint in seeds from the test split.
 - **FR-008**: The key set MUST hold 4,320 passages (24 keys x 6 classes x 3 lengths x 10 variants); contradiction cases
   MUST be outside that count.
-- **FR-009**: Labels MUST come from construction only; each label MUST carry its construction parameters, its expected
+- **FR-009**: Labels MUST come from construction only (no checker output is ever used as a label); each label MUST carry its construction parameters, its expected
   findings in the shared format with `label_source: construction`, the rules expected absent, and the number of
   rejected draws.
-- **FR-010**: Every generated passage MUST be checked by an exhaustive implementation of the frozen definitions to
-  contain exactly its planted instances; a passage with an unplanted instance MUST be rejected.
-- **FR-011**: Every passage MUST be written as a standard MIDI file and a plain JSON note list, plus an MGL plan where
-  expressible, with the label file beside them.
+- **FR-010**: Every generated passage MUST be checked by an exhaustive brute-force implementation of the frozen
+  definitions to contain exactly its planted instances; a passage with an unplanted instance MUST be rejected and the
+  draw repeated, and the number of rejected draws MUST be recorded in the passage's label.
+- **FR-011**: Every passage MUST be written as a standard MIDI file and a plain JSON note list for checkers, plus an
+  MGL plan where the passage is expressible (so the CLI and MCP paths can be tested), with the label file beside them;
+  a label states when no MGL form exists.
 - **FR-012**: A manifest MUST record the definitions sha256, the generator's sha256, the seeds, the per-rule and per-class
   counts, and hashes of every generated file grouped so that a changed passage is located;
   `governance.r6_theory_fixtures_manifest` MUST regenerate both splits and the key set and fail on any hash or count
@@ -209,4 +222,21 @@ core MIDI reader, the core MGL compiler and the core JSON reader and compares th
 - Labels never depend on a key-profile value, so the Albrecht-Shanahan value gap does not block this feature.
 - Fixture range profiles are constructed conventions, not claims about real instruments (one profile follows Huron's
   registral compass).
-- No provider, no network, no spend; no listening or participant step.
+- No provider, no network, no spend (0 USD); no listening or participant step.
+- Reversible lead decisions (2026-12-05) on the seven readings RP-183 left to engineering; each is stated in the
+  definitions document, and labels that would change under the other reading carry a `reading_dependent` tag:
+  - **D1 crossing persistence**: a voice crossing needs at least 2 consecutive inverted onsets of the pair; a single
+    inverted onset is not a finding, so `hn.crossing_one_onset` stays a hard negative (tag: `strict`).
+  - **D2 hidden-interval exception**: Huron 2001: no finding when at least one of the two outer voices moves by step;
+    a case where only the lower voice steps is a near miss tagged `upper_step`.
+  - **D3 IAC breadth**: the broad reading (Hutchinson): inverted dominant, leading-tone chord or tonic not in the top
+    voice still give an IAC, with `iac_reason` listing why, so the narrower Open Music Theory reading is recoverable.
+  - **D4 parallel only**: fifths and octaves count only in parallel (similar) motion; contrary-motion consecutive fifths
+    and octaves are hard negatives tagged `consecutive`; no separate consecutive rule in this feature.
+  - **D5 rests**: any rest in either voice between two onsets breaks the pair (convention).
+  - **D6 matching**: Pearson correlation for the Krumhansl-Kessler and Temperley profiles; Euclidean distance over
+    distributions normalised to sum 1 for Albrecht-Shanahan (the published AS procedure, per its abstract). No label
+    depends on this choice.
+  - **D7 ties and flat input**: scores compared after rounding to 1e-9; all tied keys reported with `tied: true`; the
+    reported key is the lowest tonic pitch class, major before minor; a flat or empty distribution gives `key: null`
+    with reason `flat_distribution` or `empty`.
