@@ -93,14 +93,14 @@ table with a new path and a reason.
 
 ### Functional Requirements
 
-- **FR-001**: A mapping table MUST list every distinct `scripts/r6` path named in research-owned files at the start of
-  the work, each with its new path (or "kept: frozen" / "kept: record") and a one-line reason.
+- **FR-001**: A mapping table MUST list every distinct `scripts/r6` path named in research-owned files (everything under
+  `docs/lab` except `docs/lab/engineering`) at research/paper commit 46411ebe3, each with its new path (or "kept: frozen" / "kept: record") and a one-line reason.
 - **FR-002**: New paths MUST follow the clarified rule: existing module first, `eNN/analysis.py` for per-experiment
   scripts, `tests/r6/` for tests, and at most three new flat modules in `scripts/experiments/`.
 - **FR-003**: The plan generator sources MUST be switched so that regenerated `prompts.md`, `ledger-proposal.json` and
   `round6-plan.md` name no `scripts/r6/` path outside dated records (text carrying a date or commit as a record of what
   happened), for started and unstarted features alike.
-- **FR-004**: Frozen experiment entries MUST stay byte-identical (entry hashes equal before and after); a dated note in
+- **FR-004**: Frozen experiment entries (each `## Exx` block of `experiments-r6.md` as hashed by the plan validator) MUST stay byte-identical (entry hashes equal before and after); a dated note in
   the experiments preamble MUST state that the mapping table applies to paths inside frozen entries.
 - **FR-005**: Regeneration MUST be deterministic and the plan validator MUST report 0 errors.
 - **FR-006**: The two live paths in `docs/lab/eng-support` (cli-scriptability.md:140, tools/rp169_report.py:112) MUST
@@ -110,6 +110,10 @@ table with a new path and a reason.
 - **FR-008**: A file list naming several old paths that map to one new path MUST list it once.
 - **FR-009**: The ledger entry RP-182, the task list and the status file MUST be updated as work lands; engineering
   receives the table path and commit id.
+- **FR-010**: Every feature whose batch or batch position changes on regeneration MUST be listed in the mapping table's
+  report with its old and new batch, because engineering's MG numbering follows the batches; started features
+  (those with an MG id in the plan's order) MUST keep their batch, and a mapping that would move one is changed
+  instead (recorded in the table).
 
 ### Key Entities
 
