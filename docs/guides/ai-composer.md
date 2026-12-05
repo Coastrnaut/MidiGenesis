@@ -271,7 +271,7 @@ Mock providers in tests are labelled "protocol test, not a real model" and are n
 ## Source facts
 
 Each row names where the statement is implemented and a test that covers it (checked by
-`python -I scripts/guide_facts_check.py --guide ai-composer`, CTest `docs.guide_ai_composer`).
+`mg_repo_check guide-facts --guide ai-composer`, CTest `docs.guide_ai_composer`).
 
 | Claim | File | Symbol | Test | Code |
 |---|---|---|---|---|

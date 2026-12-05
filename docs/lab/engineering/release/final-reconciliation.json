@@ -1,7 +1,7 @@
 {
   "schema": "midigenesis.final_reconciliation",
   "version": 1,
-  "revision": "582c3d14a60054ed0c046a4ca38592155a5127fa",
+  "revision": "8ea7715c08394a0349dad507e85f99b08a878187",
   "result": "incomplete",
   "plan_count": 869,
   "ledger_count": 869,
@@ -11,12 +11,12 @@
     "round3": 280,
     "round4": 30,
     "round5": 32,
-    "round6": 50
+    "round6": 52
   },
   "states": {
     "blocked": 2,
-    "pass": 691,
-    "pending": 176
+    "pass": 692,
+    "pending": 175
   },
   "not_passed": [
     {
@@ -995,13 +995,7 @@
       "id": "MG-849",
       "name": "Checks batch: user guides (guide facts, audit facts, audit fields, song and album guide)",
       "state": "pending",
-      "spec_dir": false
-    },
-    {
-      "id": "MG-851",
-      "name": "Checks batch: handoffs and the evaluation protocol",
-      "state": "pending",
-      "spec_dir": false
+      "spec_dir": true
     },
     {
       "id": "MG-852",
@@ -1089,9 +1083,9 @@
     }
   ],
   "evidence": {
-    "passed": 691,
-    "checks_verified": 4846,
-    "logs_verified": 550,
+    "passed": 692,
+    "checks_verified": 4852,
+    "logs_verified": 556,
     "real_passes": 16,
     "round1_outside_history": 130,
     "round1_revisions_outside_history": 15
@@ -1520,8 +1514,8 @@
     "note": "none: the ledger declares the Round 3 extension (ledger round6: 643 + 184 + 42 amendment record(s) (MG-828..MG-869))"
   },
   "history": {
-    "revision": "582c3d14a60054ed0c046a4ca38592155a5127fa",
-    "commits": 3180,
+    "revision": "8ea7715c08394a0349dad507e85f99b08a878187",
+    "commits": 3216,
     "attribution_findings": 0,
     "wording_findings": 0
   },
@@ -1688,8 +1682,7 @@
     "Lead: land, gate and record MG-826 (Paper v2 evidence pack assembly); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-827 (Round 6 integration and reconciliation); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-835 (Test-suite honesty and end-user failure-path tests); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
-    "Lead: land, gate and record MG-849 (Checks batch: user guides (guide facts, audit facts, audit fields, song and album guide)); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
-    "Lead: land, gate and record MG-851 (Checks batch: handoffs and the evaluation protocol); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-849 (Checks batch: user guides (guide facts, audit facts, audit fields, song and album guide)); ledger state is pending.",
     "Lead: land, gate and record MG-852 (Checks batch: performance report checks); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-853 (Checks batch: docs check, MGL grammar, release docs and online-offer docs); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-854 (Checks batch: research register, source register and research review); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
@@ -1807,11 +1800,11 @@
       "ids": "MG-644..MG-869",
       "plan": "docs/lab/engineering/autocreator.md",
       "states": {
-        "pass": 50,
-        "pending": 176
+        "pass": 51,
+        "pending": 175
       },
-      "passed": 50,
-      "source_revisions": 19
+      "passed": 51,
+      "source_revisions": 20
     }
   ],
   "evidence_index": {
