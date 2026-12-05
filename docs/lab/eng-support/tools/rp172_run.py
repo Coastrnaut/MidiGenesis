@@ -49,7 +49,8 @@ CHECKS: dict[str, tuple[str, list[str], bool, float | None]] = {
     "governance.final_reconcile_round4_negative": ("tests/scripts/test_final_reconcile_round4.py", [], False, 46.2),
     "governance.final_reconcile_negative": ("tests/scripts/test_final_reconcile.py", [], True, 45.1),
     "governance.round5_migration_negative": ("tests/scripts/test_round5_migration.py", [], True, 41.9),
-    "ux.capability_map_negative": ("tests/scripts/test_ux_capability_check.py", [], False, 38.4),
+    # ux.capability_map_negative (38.4 s at RP-166) left the Python set: MG-844 (f8231a59) ported the UX checks
+    # to C++ (mg_repo_check), same CTest names
     "governance.owner_scripts": ("scripts/owner_scripts_check.py", [], False, None),
 }
 

@@ -29,13 +29,12 @@ target_compile_definitions(pianoroll_palette_check PRIVATE MG_TOKENS_FILE="${PRO
 mg_apply_flags(pianoroll_palette_check)
 add_test(NAME core.pianoroll_palette COMMAND mg_core_tests pianoroll_palette_check)
 set_tests_properties(core.pianoroll_palette PROPERTIES PASS_REGULAR_EXPRESSION "pianoroll_palette_check: OK" TIMEOUT 300)
-# Independent oracle: the MG-312 Python reference checker recomputes every dumped value.
-find_package(Python3 3.10 COMPONENTS Interpreter)
-if(Python3_EXECUTABLE)
-    add_test(NAME core.pianoroll_palette_oracle
-             COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/pianoroll_palette_oracle.py" $<TARGET_FILE:mg_core_tests> --program pianoroll_palette_check)
-    set_tests_properties(core.pianoroll_palette_oracle PROPERTIES PASS_REGULAR_EXPRESSION "palette oracle: [0-9]+ values compared, 0 mismatches" TIMEOUT 300)
-endif()
+# Independent oracle: the MG-312 reference checker (mg_repo_check design-tokens oracle, MG-845) recomputes every dumped
+# value of `pianoroll_palette_check --dump`.
+include("${PROJECT_SOURCE_DIR}/cmake/MidiGenesisRepoToolCheck.cmake")
+mg_add_repo_tool_check(NAME core.pianoroll_palette_oracle CHECK design-tokens
+    TOOL $<TARGET_FILE:mg_core_tests> TOOL_ARGS pianoroll_palette_check --dump ARGS oracle
+    PASS_REGULAR_EXPRESSION "palette oracle: [0-9]+ values compared, 0 mismatches" TIMEOUT 300)
 
 # MG-411: multi-track rendering - committed drawn-note fixture (layer, track, note, rectangle, paint order), layer
 # stacking with shared styles, hidden layers, front-most drawn note equal to hit testing, bounded batching.

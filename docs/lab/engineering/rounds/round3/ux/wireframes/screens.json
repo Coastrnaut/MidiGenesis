@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "note": "Hand-written layout specifications for the MG-311 conceptual wireframes (not built UI). Render with: python -I scripts/ux_wireframes.py render",
+ "note": "Hand-written layout specifications for the MG-311 conceptual wireframes (not built UI). Render with: mg_repo_check ux-wireframes render",
  "screens": [
   {
    "id": "compose",

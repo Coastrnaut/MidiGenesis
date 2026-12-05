@@ -1,7 +1,7 @@
 {
   "schema": "midigenesis.final_reconciliation",
   "version": 1,
-  "revision": "0c3c4dfa638539fef8d0811432fdbbc080d49cf9",
+  "revision": "9e3c236cfc89a7138739cac935dd3b36e77c23f6",
   "result": "incomplete",
   "plan_count": 869,
   "ledger_count": 869,
@@ -11,12 +11,12 @@
     "round3": 280,
     "round4": 30,
     "round5": 32,
-    "round6": 40
+    "round6": 43
   },
   "states": {
     "blocked": 2,
-    "pass": 680,
-    "pending": 187
+    "pass": 684,
+    "pending": 183
   },
   "not_passed": [
     {
@@ -998,18 +998,6 @@
       "spec_dir": false
     },
     {
-      "id": "MG-844",
-      "name": "Checks batch: UX inventory and capability",
-      "state": "pending",
-      "spec_dir": false
-    },
-    {
-      "id": "MG-845",
-      "name": "Checks batch: UX baseline, wireframes and design tokens",
-      "state": "pending",
-      "spec_dir": false
-    },
-    {
       "id": "MG-846",
       "name": "Checks batch: UX glossary, trust language, task analysis, journeys and task success",
       "state": "pending",
@@ -1100,20 +1088,8 @@
       "spec_dir": false
     },
     {
-      "id": "MG-861",
-      "name": "Independent oracles in C++, part 2: SMF reader, tempo map, visual feed and bundle",
-      "state": "pending",
-      "spec_dir": true
-    },
-    {
       "id": "MG-862",
       "name": "Checks batch: metric validity table, role toolsets doc and DAW report comparers",
-      "state": "pending",
-      "spec_dir": false
-    },
-    {
-      "id": "MG-863",
-      "name": "Independent oracles in C++, part 3: statistics, ranking and small oracles",
       "state": "pending",
       "spec_dir": false
     },
@@ -1155,9 +1131,9 @@
     }
   ],
   "evidence": {
-    "passed": 680,
-    "checks_verified": 4780,
-    "logs_verified": 502,
+    "passed": 684,
+    "checks_verified": 4804,
+    "logs_verified": 520,
     "real_passes": 16,
     "round1_outside_history": 130,
     "round1_revisions_outside_history": 15
@@ -1586,8 +1562,8 @@
     "note": "none: the ledger declares the Round 3 extension (ledger round6: 643 + 184 + 42 amendment record(s) (MG-828..MG-869))"
   },
   "history": {
-    "revision": "0c3c4dfa638539fef8d0811432fdbbc080d49cf9",
-    "commits": 2979,
+    "revision": "9e3c236cfc89a7138739cac935dd3b36e77c23f6",
+    "commits": 3048,
     "attribution_findings": 0,
     "wording_findings": 0
   },
@@ -1755,8 +1731,6 @@
     "Lead: land, gate and record MG-827 (Round 6 integration and reconciliation); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-835 (Test-suite honesty and end-user failure-path tests); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-840 (mg_ledger bind, premerge, generated files, round bootstrap and the cutover); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
-    "Lead: land, gate and record MG-844 (Checks batch: UX inventory and capability); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
-    "Lead: land, gate and record MG-845 (Checks batch: UX baseline, wireframes and design tokens); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-846 (Checks batch: UX glossary, trust language, task analysis, journeys and task success); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-847 (Checks batch: accessibility review, owner walkthrough and screenshot inventory); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-848 (Checks batch: governance core (architecture, Qt-free core, privacy, threat model)); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
@@ -1772,9 +1746,7 @@
     "Lead: land, gate and record MG-858 (Release tools: gate evidence and the quality gate); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-859 (Goldens, re-pin cause and lab binaries drop); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-860 (MusicXML schema validation with libxml2); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
-    "Lead: land, gate and record MG-861 (Independent oracles in C++, part 2: SMF reader, tempo map, visual feed and bundle); ledger state is pending.",
     "Lead: land, gate and record MG-862 (Checks batch: metric validity table, role toolsets doc and DAW report comparers); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
-    "Lead: land, gate and record MG-863 (Independent oracles in C++, part 3: statistics, ranking and small oracles); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-864 (Performance, timing and campaign runners as CMake scripts); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-865 (DAW import runners and owner device checks as CMake scripts); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-866 (Round 6 Python test folders to CTest: claims docs, hardening, holdout seal, fixture manifest, style bands); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
@@ -1884,11 +1856,11 @@
       "ids": "MG-644..MG-869",
       "plan": "docs/lab/engineering/autocreator.md",
       "states": {
-        "pass": 39,
-        "pending": 187
+        "pass": 43,
+        "pending": 183
       },
-      "passed": 39,
-      "source_revisions": 11
+      "passed": 43,
+      "source_revisions": 14
     }
   ],
   "evidence_index": {

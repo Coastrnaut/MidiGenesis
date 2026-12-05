@@ -5,7 +5,7 @@ and recovery at 1280x720 and 1920x1080. They are not screenshots, not evidence o
 anything shown exists today. All shapes are original; no third-party artwork, templates or screenshots are used.
 
 Source of truth: the hand-written layout specifications in [wireframes/screens.json](wireframes/screens.json).
-`python -I scripts/ux_wireframes.py render` draws them; `python -I scripts/ux_wireframes.py check` (CTest
+`mg_repo_check ux-wireframes render` draws them; `mg_repo_check ux-wireframes check` (CTest
 `ux.wireframes`) validates size, the conceptual label, header elements, callout/annotation matching, capability
 references against [capability-map.md](capability-map.md), required keywords, minimum 12 px text, neutral greys and
 that every SVG equals a fresh render (no hand-edited drift). Labels follow the MG-310 glossary.

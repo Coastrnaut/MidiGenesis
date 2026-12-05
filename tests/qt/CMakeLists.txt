@@ -391,19 +391,19 @@ if(MIDIGENESIS_BUILD_QT)
     # ux.inventory_drift and ux.inventory_negative: tests/repo_check/batches/r6-268.cmake (MG-844).
 
     # MG-314: usability baseline (automated measurement, not user research). ux_baseline replays the MG-303 journeys on
-    # the real studio window offscreen with QTest input; scripts/ux_baseline.py checks counts against the committed
-    # docs/lab/engineering/rounds/round3/ux/usability-baseline.json (timings only against ceilings). RUN_SERIAL: it starts studio windows.
+    # the real studio window offscreen with QTest input; mg_repo_check ux-baseline (MG-845) checks counts against the
+    # committed docs/lab/engineering/rounds/round3/ux/usability-baseline.json (timings only against ceilings). RUN_SERIAL: it starts studio windows.
     mg_test_program(mg_studio_tests ux_baseline tools/ux_baseline.cpp)
     target_link_libraries(ux_baseline PRIVATE mg_gui Qt6::Widgets Qt6::Network Qt6::Test)
     set_target_properties(ux_baseline PROPERTIES AUTOMOC ON)
     mg_apply_flags(ux_baseline)
-    if(Python3_EXECUTABLE)
-        add_test(NAME ux.usability_baseline COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/ux_baseline.py" check
-                 --tool $<TARGET_FILE:mg_studio_tests> --program ux_baseline --plan "${CMAKE_CURRENT_SOURCE_DIR}/fixtures/mgl/workbench/plan.mgl" --runs 3)
-        set_tests_properties(ux.usability_baseline PROPERTIES RUN_SERIAL TRUE TIMEOUT 300
-            PASS_REGULAR_EXPRESSION "usability baseline: 12 plans, 5 probes, 3 runs, 0 defects" ENVIRONMENT
-            "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
-    endif()
+    include("${PROJECT_SOURCE_DIR}/cmake/MidiGenesisRepoToolCheck.cmake")
+    mg_add_repo_tool_check(NAME ux.usability_baseline CHECK ux-baseline
+        TOOL $<TARGET_FILE:mg_studio_tests> TOOL_ARGS ux_baseline --plan "${CMAKE_CURRENT_SOURCE_DIR}/fixtures/mgl/workbench/plan.mgl" --runs 3
+        ARGS check --runs 3
+        PASS_REGULAR_EXPRESSION "usability baseline: 12 plans, 5 probes, 3 runs, 0 defects" TIMEOUT 300)
+    set_tests_properties(ux.usability_baseline PROPERTIES RUN_SERIAL TRUE ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-394: Studio 2.0 first-song journey (Simple mode) after project setup, <= 3 primary actions, 3 stable runs.
     # Separate tool mode so the committed classic baseline above is unchanged. Automated measurement, not user research.
     add_test(NAME ux.studio2_first_song COMMAND mg_studio_tests ux_baseline --plan "${CMAKE_CURRENT_SOURCE_DIR}/fixtures/mgl/workbench/plan.mgl"
