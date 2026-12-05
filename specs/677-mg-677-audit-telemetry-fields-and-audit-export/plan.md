@@ -84,12 +84,15 @@ Re-check after design: no violation; no complexity tracking needed.
   other rows stay valid); in `run()`, a song-optional row without `--project`/`--input` runs on an empty in-memory
   workspace and reports `revision`/`content_hash` null (documented already: "null when no song could be opened").
 - Audit argument: the first positional word after the command (`params.args[0]`) or `params.audit` (request form).
-  Missing: `studio.usage.audit` (2). `--out` missing: `studio.usage.out` (2). Read failure or over 64 MiB:
+  Missing: `studio.usage.audit` (2). `--out` missing: refused by the MG-684 parameter-schema check with `studio.usage.params` (2) before the handler runs. Read failure or over 64 MiB:
   `studio.io.audit` (3). `MGAUDIT1 dpapi` file: `studio.io.audit_encrypted` (3; decryption needs the Qt/DPAPI layer
   and the person, never done here). Plain header with a wrong sha256, invalid JSON or not a session audit:
   `studio.parse.audit` (4).
 - Optional `params.prices`: array of `{model, input_per_mtok, output_per_mtok, cache_write_per_mtok,
-  cache_read_per_mtok}`; invalid: `studio.usage.prices` (2).
+  cache_read_per_mtok}`; invalid: `studio.usage.params` (schema) or `studio.usage.prices` (price-table rule) (2).
+- MG-684 catalog record (`row.catalog`): closed parameter schema (args, audit, out, overwrite, prices; `out` required),
+  output schema, outcome `exported`, side effect `read`, base revision `none`, two `--json` run examples. The catalog
+  placeholders name no audit file, so the examples show the documented refusals (exit 3 missing audit, exit 2 no audit).
 - Output through `Invocation::writeOutput` (format `jsonl`): missing folder or write failure 3, existing target 7
   without `--overwrite`, dry run writes nothing.
 - Envelope result: `{outcome: "exported", records, overflow, calls, summary, output}`; overflow > 0 adds a warning.
@@ -137,6 +140,8 @@ export golden sha256, full Release ctest log summary.
 - Analyze E1 (MEDIUM): SC-005 (zero outbound connections) holds by construction (mock providers and local files only);
   no test polls sockets for this feature.
 - Analyze B1 (LOW): the performance goal is informational, not tested.
+- Catalog (LOW): no success run example in the MG-684 catalog, because no placeholder names an audit file; an
+  `{audit}` placeholder would be a catalog change (MG-684 owner), not part of this feature.
 
 ## Project Structure
 

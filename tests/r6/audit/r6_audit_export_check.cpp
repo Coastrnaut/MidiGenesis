@@ -257,7 +257,7 @@ MG_TEST_MAIN_ARGS(r6_audit_export_check, int argc, char** argv) {
     Run r5 = run(exe, "studio audit export --out " + q(work / "out" / "d.jsonl") + " --json", errFile);
     check(r5.exit == 2 && env(r5)["error"]["code"].asString() == "studio.usage.audit", "no audit argument exits 2");
     Run r5b = run(exe, "studio audit export " + q(raw) + " --json", errFile);
-    check(r5b.exit == 2 && env(r5b)["error"]["code"].asString() == "studio.usage.out", "no --out exits 2");
+    check(r5b.exit == 2 && env(r5b)["error"]["code"].asString() == "studio.usage.params", "no --out exits 2 (parameter schema)");
 
     // US2-6
     Run r6 = run(exe, "studio audit export " + q(work / "absent.json") + " --out " + q(work / "out" / "e.jsonl") + " --json", errFile);
@@ -299,7 +299,7 @@ MG_TEST_MAIN_ARGS(r6_audit_export_check, int argc, char** argv) {
           "priced cloud usd estimate");
     Run r7b = run(exe, "studio audit export " + q(raw) + " --out " + q(work / "out" / "i.jsonl") + " --params \"{\\\"prices\\\":[{\\\"model\\\":\\\"\\\"}]}\" --json",
                   errFile);
-    check(r7b.exit == 2 && env(r7b)["error"]["code"].asString() == "studio.usage.prices", "invalid prices exit 2");
+    check(r7b.exit == 2 && env(r7b)["error"]["code"].asString() == "studio.usage.params", "invalid prices exit 2 (parameter schema)");
 
     // US2-8: existing output and dry run
     const std::string before = readFile(out1);

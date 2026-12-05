@@ -15,8 +15,8 @@ song option was given. Call and summary objects: data-model.md (without the `lin
 | Case | Error code | Exit |
 |---|---|---|
 | no AUDIT | studio.usage.audit | 2 |
-| no --out | studio.usage.out | 2 |
-| invalid prices | studio.usage.prices | 2 |
+| no --out (parameter schema, MG-684) | studio.usage.params | 2 |
+| invalid prices (schema; studio.usage.prices for what the schema cannot express) | studio.usage.params | 2 |
 | AUDIT missing/unreadable/over 64 MiB | studio.io.audit | 3 |
 | AUDIT DPAPI-encrypted | studio.io.audit_encrypted | 3 |
 | output folder missing / write failed | studio.io.output | 3 |

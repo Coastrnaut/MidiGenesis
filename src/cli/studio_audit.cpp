@@ -96,6 +96,52 @@ Result<Json> cmdAuditExport(Invocation& inv) {
 
 }  // namespace
 
+namespace {
+
+// Catalog record (MG-684): literal JSON; a literal that does not parse leaves the record incomplete, which
+// core.r6_studio_catalog_schema reports.
+Json schemaOf(const char* text) {
+    auto j = Json::parse(text);
+    return j.ok() ? j.value() : Json();
+}
+
+CatalogInfo auditExportCatalog() {
+    CatalogInfo c;
+    c.params = schemaOf(R"({"type": "object", "additionalProperties": false, "required": ["out"], "properties": {
+        "args": {"type": "array", "minItems": 1, "maxItems": 1, "items": {"type": "string", "minLength": 1, "maxLength": 4096},
+                 "description": "the audit file (positional word): raw session audit JSON or an MGAUDIT1 plain file"},
+        "audit": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "the audit file (request form)"},
+        "out": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "output JSON-lines file"},
+        "overwrite": {"type": "boolean", "description": "replace an existing output file"},
+        "prices": {"type": "array", "maxItems": 256, "description": "user prices per million tokens; without one a non-mock call's usd is null",
+                   "items": {"type": "object", "additionalProperties": false, "required": ["model"], "properties": {
+                       "model": {"type": "string", "minLength": 1, "maxLength": 256},
+                       "input_per_mtok": {"type": "number", "minimum": 0}, "output_per_mtok": {"type": "number", "minimum": 0},
+                       "cache_write_per_mtok": {"type": "number", "minimum": 0}, "cache_read_per_mtok": {"type": "number", "minimum": 0}}}}}})");
+    c.output = schemaOf(R"({"type": "object", "required": ["outcome", "records", "overflow", "calls", "summary", "output"], "properties": {
+        "outcome": {"type": "string", "enum": ["exported"]},
+        "records": {"type": "integer", "minimum": 0}, "overflow": {"type": "integer", "minimum": 0},
+        "calls": {"type": "array", "items": {"type": "object", "required": ["seq", "provider", "class", "model", "runtime", "weight_format",
+            "quantisation", "stop_reason", "stop_reason_raw", "failure_code", "failure_kind", "tokens", "usd", "millis", "tool_count"]}},
+        "summary": {"type": "array", "items": {"type": "object", "required": ["configuration", "calls", "failures", "tokens", "usd",
+            "usd_unknown_calls", "millis_total", "millis_known_calls", "stop_reasons"]}},
+        "output": {"type": "object", "required": ["format", "bytes", "sha256", "written"], "properties": {
+            "format": {"type": "string"}, "bytes": {"type": "integer", "minimum": 0}, "sha256": {"type": "string"},
+            "written": {"type": "boolean"}}}}})");
+    c.outcomes = {"exported"};
+    c.sideEffect = "read";  // the audit is only read; --out writes a new file
+    c.baseRevision = "none";
+    // The catalog placeholders name no audit file, so the run examples show the documented refusals; a real run is
+    // `studio audit export AUDIT.json --out {outdir}/calls.jsonl --json` (docs/cli/studio-cli.md).
+    c.examples = {{{"studio", "audit", "export", "{outdir}/no-such-audit.json", "--out", "{outdir}/calls.jsonl", "--json"}, 3,
+                   "an audit file that does not exist is refused with studio.io.audit and nothing is written"},
+                  {{"studio", "audit", "export", "--out", "{outdir}/calls.jsonl", "--json"}, 2,
+                   "without the audit file argument the command is refused with studio.usage.audit"}};
+    return c;
+}
+
+}  // namespace
+
 void addAuditCommands(Registry& r) {
     CommandRow row{"audit export",
                    "the session audit as content-free JSON lines with a per-configuration summary (--out FILE; no song needed)",
@@ -103,6 +149,7 @@ void addAuditCommands(Registry& r) {
                    false,
                    {0, 1, 2, 3, 4, 7},
                    cmdAuditExport};
+    row.catalog = auditExportCatalog();
     row.songOptional = true;
     r.add(std::move(row));
 }
