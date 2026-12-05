@@ -46,14 +46,14 @@ Goal: `ux.usability_baseline`, `ux.usability_baseline_negative` unchanged. Indep
 - [x] T015 [US3] Red test: a parity record with one differing verdict makes `governance.r6_repo_check_batch_parity` fail (log `.autonomy/evidence/MG-845/red-batch-parity.log`)
 - [x] T016 [US3] Switch commit: registrations in `tests/repo_check/batches/r6-269.cmake`, `tests/round3_ux.cmake`, `tests/qt/CMakeLists.txt`, `tests/pianoroll.cmake`; delete the 7 Python files; parity record; same commit
 - [x] T017 [US3] Reconfigure; `ctest -N` names after as `ctest-names-after.txt`, `ctest-names.diff` empty; current-tree `ux.usability_baseline` new verdict from `ctest -V`
-- [ ] T018 Wording commit: generated sections and prose name the replacement commands (design-system.md, usability-baseline.md, wireframes.md, screens.json/tokens.json notes, palette check comments, scripts inventory if checked); regenerate with the new commands; checks stay green
+- [x] T018 Wording commit: generated sections and prose name the replacement commands (design-system.md, usability-baseline.md, wireframes.md, screens.json/tokens.json notes, palette check comments, scripts inventory if checked); regenerate with the new commands; checks stay green
 
 ## Phase 7: Polish
 
-- [ ] T019 Portability scan of the new files (no windows.h, Win32, COM, cmd, powershell) logged in `.autonomy/evidence/MG-845/portability.log`
-- [ ] T020 Test-count check: `ctest --preset windows-msvc-release -N -R "^(ux\.usability_baseline|ux\.wireframes|design\.tokens|governance\.r6_repo_check_batch_parity)"` lists the 4 named tests plus the 3 kept `_negative` tests (Total Tests: 7); the `$`-anchored regex gives Total Tests: 4; record both (SC-001)
-- [ ] T021 Run the named tests plus kept harness tests (Release); core-release build and tests skipped (B6, gate covers)
-- [ ] T022 Merge main, Release build, full Release ctest `-j 8` below normal; evidence summary `.autonomy/evidence/MG-845/summary.md` (command, exit, log sha256, revision); scan evidence for personal paths (FR-013)
+- [x] T019 Portability scan of the new files (no windows.h, Win32, COM, cmd, powershell) logged in `.autonomy/evidence/MG-845/portability.log`
+- [x] T020 Test-count check: `ctest --preset windows-msvc-release -N -R "^(ux\.usability_baseline|ux\.wireframes|design\.tokens|governance\.r6_repo_check_batch_parity)"` lists the 4 named tests plus the 3 kept `_negative` tests (Total Tests: 7); the `$`-anchored regex gives Total Tests: 4; record both (SC-001)
+- [x] T021 Run the named tests plus kept harness tests (Release); core-release build and tests skipped (B6, gate covers)
+- [x] T022 Merge main, Release build, full Release ctest `-j 8` below normal; evidence summary `.autonomy/evidence/MG-845/summary.md` (command, exit, log sha256, revision); scan evidence for personal paths (FR-013)
 - [ ] T023 Checklist count 0 for every file; P9 report
 
 ## Dependencies
