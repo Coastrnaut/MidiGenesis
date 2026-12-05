@@ -58,7 +58,7 @@ under the existing governance.r6_repo_check_helpers.
 
 ## Phase 6: Polish and verification
 
-- [ ] T023 Portability scan of the new files (no windows.h, Win32, COM, cmd, powershell) into .autonomy/evidence/MG-862/portability.txt
+- [ ] T023 Portability and offline scan of the new files (no windows.h, Win32, COM, cmd, powershell; no socket, http or network header or call, FR-011) into .autonomy/evidence/MG-862/portability.txt
 - [ ] T024 Test-count check: `ctest --preset windows-msvc-release -N -R "^(governance\.r6_metric_validity_table|core\.role_toolsets_doc|governance\.daw_reaper_reports|governance\.daw_ableton_reports|governance\.r6_repo_check_batch_parity)"` gives Total Tests: 5; run them plus governance.r6_repo_check_helpers; log to .autonomy/evidence/MG-862/named-tests.log
 - [ ] T025 Core-release build and tests: skipped (B6, gate covers)
 - [ ] T026 Merge main (commit at once), Release build, full Release ctest -j 8 (below-normal); rerun load-related timeouts alone; logs in .autonomy/evidence/MG-862/
