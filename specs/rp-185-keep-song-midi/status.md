@@ -21,7 +21,7 @@
 ## Verification (offline, 0 USD)
 
 - `out/rp185/test_keep.py` (throwaway, gitignored): layout, header, sha256, `_2` names, two runs in one second (`-2`),
-  4 threads x 100 songs (100 rows, 100 files, no clash), missing song gives no row, project-only song, `set_aside` on
+  100 songs kept from 4 threads (100 rows, 100 files, no clash), missing song gives no row, project-only song, `set_aside` on
   files (twice in one second) and a folder: `ok`.
 - `python -I -m py_compile` of the 16 changed Python files: ok; every diff read against FR-007 (working output paths
   and contents unchanged; keeps are added copies).
