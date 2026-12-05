@@ -256,6 +256,12 @@ the paper, should change, the item is also planned as a Round 6 feature (R6 them
     c26270ad re-recorded `briefs.json`, `x12_analyze.py` and `posthoc_x3_levels.py` as their stored LF bytes. Table A1
     has both rows; the pinned reproducibility wording stays.
 
+28. **Library transcendental functions** (limitation 10, Section 5.1; RP-179 C20): the Gaussian sampler and four
+    chaotic engines called the C math library. Status 2026-12-05 (UTC): main 65f65e1d adds portable `sin`, `cos`, `log`
+    and Box-Muller (fdlibm/musl, no FMA, <=2.3e-16; CTest `core.portable_math`, 600 references plus bit-exact goldens);
+    `ds_ikeda_dynamics` re-pinned as version 2. Other generator files calling the C library are unchanged. Table A1 row;
+    the pinned limitation wording stays.
+
 ## Paths after the repository cleanup (2026-12-04 UTC)
 
 Engineering documents moved to `docs/lab/engineering/` at c9a05d51 (autocreator.md, round folders, benchmarks,

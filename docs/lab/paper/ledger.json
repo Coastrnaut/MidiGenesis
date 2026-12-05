@@ -4268,6 +4268,11 @@
    "date": "2026-12-05",
    "feature": "RP-182",
    "event": "done: 85 scripts/r6 paths mapped (3 new modules: evidence, studio, validity; grammar_diff to C++); generated plan names no scripts/r6 path outside frozen entries; 42/42 entry hashes unchanged and equal to main frozen.json; 56 batches and mg_order unchanged (shared modules not file conflicts); validator 0 errors; regeneration deterministic"
+  },
+  {
+   "date": "2026-12-05",
+   "feature": "RP-179",
+   "event": "post-pin: portable math (RP-179 C20) merged on main 65f65e1d; Table A1 row 22, mismatch item 28"
   }
  ]
 }
