@@ -1,8 +1,22 @@
-# Stale toolset caches (chore 2026-12-05). The windows-msvc presets select the v143 toolset (the Visual Studio 2022
-# compiler that CI uses) because the Visual Studio 2026 compiler (MSVC 14.5x) never emits C4127. CMake refuses to
-# configure a build tree whose cache was made with another toolset, so the gate and the slot script drop such a cache
-# (CMakeCache.txt and CMakeFiles/) before they configure. The build outputs stay; the next build recompiles.
+# Compiler pinning (chore 2026-12-05). CI builds with the Visual Studio 2022 compiler (MSVC 14.44, cl 19.44); the
+# Visual Studio 2026 compiler (MSVC 14.5x) never emits C4127, so local /W4 /WX builds passed code that CI rejects.
+# Local builds therefore use the same compiler: the Visual Studio presets select toolset v143, and the Ninja presets
+# load vcvars64 with -vcvars_ver=<MSVC tools version> (cmake/msvc_env.cmake, knob below).
+#
+# CMake refuses to configure a Visual Studio build tree whose cache was made with another toolset, and a Ninja build
+# tree keeps the absolute path of the cl.exe it found first. So the gate and the slot script drop such a cache
+# (CMakeCache.txt and CMakeFiles/) before they configure: each tree gets one fresh configure and one cold rebuild.
 # Standard CMake only; usable from scripts (cmake -P) and projects.
+
+# The MSVC tools version local builds use (the single knob): environment variable MG_MSVC_TOOLS_VERSION, else 14.44.
+set(MG_MSVC_TOOLS_VERSION_DEFAULT "14.44")
+function(mg_msvc_tools_version out)
+    if(NOT "$ENV{MG_MSVC_TOOLS_VERSION}" STREQUAL "")
+        set(${out} "$ENV{MG_MSVC_TOOLS_VERSION}" PARENT_SCOPE)
+    else()
+        set(${out} "${MG_MSVC_TOOLS_VERSION_DEFAULT}" PARENT_SCOPE)
+    endif()
+endfunction()
 
 # Toolset value of configure preset <preset> in <repo>/CMakePresets.json, following "inherits" (empty if none).
 function(mg_preset_toolset out repo preset)
@@ -52,12 +66,17 @@ function(mg_preset_toolset out repo preset)
     endwhile()
 endfunction()
 
-# Removes <build_dir>/CMakeCache.txt and <build_dir>/CMakeFiles when the cache records a generator toolset other than
-# <toolset>. Sets <out> to a message when it removed them, else to "".
+# Removes <build_dir>/CMakeCache.txt and <build_dir>/CMakeFiles when a Visual Studio tree's cache records a generator
+# toolset other than <toolset>. Sets <out> to a message when it removed them, else to "".
 function(mg_drop_stale_toolset_cache out build_dir toolset)
     set(${out} "" PARENT_SCOPE)
     set(_cache "${build_dir}/CMakeCache.txt")
     if(NOT EXISTS "${_cache}")
+        return()
+    endif()
+    # Only Visual Studio trees take the toolset; the Ninja presets keep it external (the compiler check covers them).
+    file(STRINGS "${_cache}" _gen REGEX "^CMAKE_GENERATOR:" LIMIT_COUNT 1)
+    if(NOT _gen MATCHES "=Visual Studio")
         return()
     endif()
     file(STRINGS "${_cache}" _line REGEX "^CMAKE_GENERATOR_TOOLSET:" LIMIT_COUNT 1)
@@ -73,9 +92,46 @@ function(mg_drop_stale_toolset_cache out build_dir toolset)
     set(${out} "dropped the CMake cache of ${build_dir} (toolset '${_cached}', preset wants '${toolset}')" PARENT_SCOPE)
 endfunction()
 
-# Both together for configure preset <preset> of <repo>, whose build tree is <repo>/build/<preset> by convention.
+# Removes <build_dir>/CMakeCache.txt and <build_dir>/CMakeFiles when the tree is a Ninja tree whose C++ compiler is not
+# from MSVC tools <tools_version> (path .../VC/Tools/MSVC/<tools_version>...). Sets <out> to a message when it removed
+# them, else to "".
+function(mg_drop_stale_compiler_cache out build_dir tools_version)
+    set(${out} "" PARENT_SCOPE)
+    set(_cache "${build_dir}/CMakeCache.txt")
+    if(NOT EXISTS "${_cache}")
+        return()
+    endif()
+    file(STRINGS "${_cache}" _gen REGEX "^CMAKE_GENERATOR:" LIMIT_COUNT 1)
+    if(NOT _gen MATCHES "=Ninja")
+        return()
+    endif()
+    file(GLOB _info "${build_dir}/CMakeFiles/*/CMakeCXXCompiler.cmake")
+    set(_cl "")
+    foreach(_f IN LISTS _info)
+        file(STRINGS "${_f}" _line REGEX "^set[(]CMAKE_CXX_COMPILER \"" LIMIT_COUNT 1)
+        if(_line MATCHES "\"([^\"]*)\"")
+            set(_cl "${CMAKE_MATCH_1}")
+        endif()
+    endforeach()
+    string(REPLACE "\\" "/" _cl "${_cl}")
+    string(TOLOWER "${_cl}" _cl_lower)
+    string(TOLOWER "/msvc/${tools_version}" _want)
+    string(FIND "${_cl_lower}" "${_want}" _at)
+    if(NOT _at EQUAL -1)
+        return()
+    endif()
+    file(REMOVE "${_cache}")
+    file(REMOVE_RECURSE "${build_dir}/CMakeFiles")
+    set(${out} "dropped the CMake cache of ${build_dir} (compiler '${_cl}', wanted MSVC ${tools_version})" PARENT_SCOPE)
+endfunction()
+
+# Both checks for configure preset <preset> of <repo>, whose build tree is <repo>/build/<preset> by convention.
 function(mg_prepare_toolset_cache out repo preset)
     mg_preset_toolset(_ts "${repo}" "${preset}")
     mg_drop_stale_toolset_cache(_msg "${repo}/build/${preset}" "${_ts}")
+    if(_msg STREQUAL "")
+        mg_msvc_tools_version(_ver)
+        mg_drop_stale_compiler_cache(_msg "${repo}/build/${preset}" "${_ver}")
+    endif()
     set(${out} "${_msg}" PARENT_SCOPE)
 endfunction()

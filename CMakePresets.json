@@ -82,10 +82,14 @@
       "name": "windows-msvc-ninja",
       "inherits": "windows-msvc",
       "displayName": "Windows x64 MSVC (Ninja Multi-Config, local; agents and gates)",
-      "description": "Same build as windows-msvc with the Ninja Multi-Config generator: fast up-to-date checks and file-level parallelism, and the opt-in sccache compiler cache (used only when sccache is installed by hand). Needs the MSVC x64 developer environment: run cmake, builds and ctest through cmake -P cmake/msvc_env.cmake -- <command>. The Visual Studio preset windows-msvc stays for opening the solution in the IDE.",
+      "description": "Same build as windows-msvc with the Ninja Multi-Config generator: fast up-to-date checks and file-level parallelism, and the opt-in sccache compiler cache (used only when sccache is installed by hand). Needs the MSVC x64 developer environment: run cmake, builds and ctest through cmake -P cmake/msvc_env.cmake -- <command>, which loads the CI compiler (MSVC 14.44, knob MG_MSVC_TOOLS_VERSION). The Visual Studio preset windows-msvc stays for opening the solution in the IDE.",
       "generator": "Ninja Multi-Config",
       "architecture": {
         "value": "x64",
+        "strategy": "external"
+      },
+      "toolset": {
+        "value": "v143",
         "strategy": "external"
       },
       "binaryDir": "${sourceDir}/build/windows-msvc-ninja",
