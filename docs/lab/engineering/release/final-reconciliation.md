@@ -3,7 +3,7 @@
 Generated from the repository state by `python -I scripts/final_reconcile.py write`; verify with `check`.
 Do not edit by hand.
 
-**Result: incomplete** at revision `73a2ec02b1`.
+**Result: incomplete** at revision `961f0ca40a`.
 
 ## Release hold
 
@@ -361,7 +361,7 @@ Tags present: none.
 
 ## Commit history
 
-Revision `73a2ec02b1`; commits: 3357; attribution findings: 0; forbidden-wording findings: 0.
+Revision `961f0ca40a`; commits: 3364; attribution findings: 0; forbidden-wording findings: 0.
 
 ## Integrity errors
 

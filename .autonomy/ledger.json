@@ -30647,7 +30647,7 @@
           {
             "kind": "owner-step",
             "path": "docs/lab/owner/owner-validation.md",
-            "sha256": "971b1f553478695fbe0d3ffae4c8653d4fc29d7c820be4b19c5b5a9e7f76b182"
+            "sha256": "00de9877f3493aa22e7d1d6b05af425df625200875eafe9b599e75afa572e3c4"
           }
         ],
         "note": "owner action: run scripts/owner/hyperv-clean-vm.ps1 as admin (dry run verified)"
@@ -35810,7 +35810,7 @@
           {
             "kind": "owner-step",
             "path": "docs/lab/owner/owner-validation.md",
-            "sha256": "971b1f553478695fbe0d3ffae4c8653d4fc29d7c820be4b19c5b5a9e7f76b182"
+            "sha256": "00de9877f3493aa22e7d1d6b05af425df625200875eafe9b599e75afa572e3c4"
           }
         ],
         "note": "owner action: Stop-VM -TurnOff power-cut test automated in scripts/owner/hyperv-clean-vm.ps1 (guest caches lost; host and drive caches not cut); not run"
@@ -77908,7 +77908,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-05T06:45:24+00:00",
+  "updated_utc": "2026-12-05T06:49:13+00:00",
   "round2": {
     "baseline_revision": "f8f8ea1c1a1ba59ed87d76928c127e06fc45ece8",
     "baseline_count": 136,

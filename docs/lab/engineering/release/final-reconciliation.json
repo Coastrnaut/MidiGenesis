@@ -1,7 +1,7 @@
 {
   "schema": "midigenesis.final_reconciliation",
   "version": 1,
-  "revision": "73a2ec02b1ea0e7d2643faea31f90674f0d8f74b",
+  "revision": "961f0ca40aa45063ea6e1ba3a9f467b55375e41d",
   "result": "incomplete",
   "plan_count": 869,
   "ledger_count": 869,
@@ -1460,8 +1460,8 @@
     "note": "none: the ledger declares the Round 3 extension (ledger round6: 643 + 184 + 42 amendment record(s) (MG-828..MG-869))"
   },
   "history": {
-    "revision": "73a2ec02b1ea0e7d2643faea31f90674f0d8f74b",
-    "commits": 3357,
+    "revision": "961f0ca40aa45063ea6e1ba3a9f467b55375e41d",
+    "commits": 3364,
     "attribution_findings": 0,
     "wording_findings": 0
   },
