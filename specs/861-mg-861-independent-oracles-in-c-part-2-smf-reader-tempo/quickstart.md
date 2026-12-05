@@ -3,7 +3,7 @@
 ```bash
 cmake --preset windows-msvc
 cmake --build --preset windows-msvc-release -j 8
-ctest --preset windows-msvc-release -N -R "^(governance\.oracle_independence|governance\.r6_oracle_smf_parity)"   # Total Tests: 2
+ctest --preset windows-msvc-release -N -R "^(governance\.oracle_independence|governance\.r6_oracle_smf_parity)"   # the 2 named tests (plus the 4 fixture-setup tests ctest lists for FIXTURES_REQUIRED; add -FA ".*" to list only the 2)
 ctest --preset windows-msvc-release -R "^(governance\.oracle_independence|governance\.r6_oracle_smf_parity)$" -j 8
 ctest --preset windows-msvc-release -R "^oracle\.(production_midi|smf_reader_selftest|tempo_map|visual_|export_bundle|cli_bundle)" -j 8
 ```
