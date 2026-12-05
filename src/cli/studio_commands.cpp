@@ -1,5 +1,6 @@
 // Built-in studio commands (MG-662, R6-061): info, snapshot, do. Later features add one studio_<name>.cpp each and
-// one row through their own add function called from addBuiltinCommands. Qt-free.
+// one row through their own add function called from addBuiltinCommands; every row fills its catalog record (MG-684:
+// row.catalog, see studio_core.h) and then regenerates docs/cli/command-catalog.md. Qt-free.
 #include <filesystem>
 
 #include "studio_core.h"
@@ -119,12 +120,87 @@ Result<Json> cmdDo(Invocation& inv) {
 
 }  // namespace
 
+namespace {
+
+// Catalog records (MG-684, R6-062): parsed from literal JSON; a literal that does not parse leaves the record incomplete,
+// which core.r6_studio_catalog_schema reports.
+Json schemaOf(const char* text) {
+    auto j = Json::parse(text);
+    return j.ok() ? j.value() : Json();
+}
+
+const char* kHeadProps =
+    R"("branch": {"type": "string"}, "revision": {"type": "string"}, "sequence": {"type": "integer", "minimum": 0},
+       "content_hash": {"type": "string"})";
+
+CatalogInfo infoCatalog() {
+    CatalogInfo c;
+    c.params = schemaOf(R"({"type": "object", "additionalProperties": false, "properties": {
+        "branch": {"type": "string", "minLength": 1, "maxLength": 256, "description": "branch name or id, default main"}}})");
+    c.output = schemaOf((std::string(R"({"type": "object", "required": ["workspace", "branches", "head"], "properties": {
+        "workspace": {"type": "object", "required": ["id", "title", "createdAt", "schemaVersion"], "properties": {
+            "id": {"type": "string"}, "title": {"type": "string"}, "createdAt": {"type": "string"}, "schemaVersion": {"type": "integer"}}},
+        "branches": {"type": "array", "items": {"type": "object", "required": ["id", "name", "kind"], "properties": {
+            "id": {"type": "string"}, "name": {"type": "string"}, "kind": {"type": "string"}}}},
+        "head": {"type": "object", "required": ["branch", "revision", "sequence", "content_hash"], "properties": {)") +
+                         kHeadProps + "}}}}")
+                            .c_str());
+    c.sideEffect = "read";
+    c.examples = {{{"studio", "info", "--input", "{song}", "--json"}, 0, "identity, branches and head of the song loaded from a file"}};
+    return c;
+}
+
+CatalogInfo snapshotCatalog() {
+    CatalogInfo c;
+    c.params = schemaOf(R"({"type": "object", "additionalProperties": false, "properties": {
+        "branch": {"type": "string", "minLength": 1, "maxLength": 256, "description": "branch name or id, default main"},
+        "revision": {"type": "string", "minLength": 1, "maxLength": 256, "description": "revision token instead of a branch head"},
+        "out": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "output file outside the project"},
+        "format": {"type": "string", "enum": ["mid", "mgproj", "json"], "description": "output format, default from the file name"},
+        "overwrite": {"type": "boolean", "description": "replace an existing output file"}}})");
+    c.output = schemaOf((std::string(R"({"type": "object", "required": ["branch", "revision", "sequence", "content_hash", "score_hash", "tracks", "notes"],
+        "properties": {)") +
+                         kHeadProps + R"(, "score_hash": {"type": "string"}, "tracks": {"type": "integer", "minimum": 0},
+        "notes": {"type": "integer", "minimum": 0},
+        "output": {"type": "object", "required": ["format", "bytes", "sha256", "written"], "properties": {
+            "format": {"type": "string"}, "bytes": {"type": "integer", "minimum": 0}, "sha256": {"type": "string"},
+            "written": {"type": "boolean"}}}}})")
+                            .c_str());
+    c.sideEffect = "read";  // the song is never changed; --out writes a copy outside the project
+    c.examples = {{{"studio", "snapshot", "--input", "{song}", "--out", "{outdir}/song.mid", "--json"}, 0,
+                   "realise the head as a Standard MIDI File in a new output file"}};
+    return c;
+}
+
+CatalogInfo doCatalog() {
+    CatalogInfo c;
+    c.params = schemaOf(R"({"type": "object", "additionalProperties": false, "required": ["command"], "properties": {
+        "command": {"type": "string", "minLength": 1, "maxLength": 64, "description": "mg.workspace.command/1 command name, e.g. branch.list"},
+        "params": {"type": "object", "description": "that command's own params"},
+        "args": {"type": "array", "maxItems": 16, "items": {"type": "string", "maxLength": 256}},
+        "branch": {"type": "string", "minLength": 1, "maxLength": 256, "description": "branch whose head the envelope reports"}}})");
+    c.output = schemaOf(R"({"type": "object", "description": "the workspace command's result object"})");
+    c.sideEffect = "write";  // a writing workspace command (branch.create, change.commit, ...) changes the song
+    c.examples = {{{"studio", "do", "branch.list", "--input", "{song}", "--json"}, 0, "run the read-only workspace command branch.list"}};
+    return c;
+}
+
+CommandRow withCatalog(CommandRow row, CatalogInfo info) {
+    row.catalog = std::move(info);
+    return row;
+}
+
+}  // namespace
+
 void addBuiltinCommands(Registry& r) {
-    r.add({"info", "workspace identity, branches and the head of the addressed branch", nullptr, false, {0, 1, 2, 3, 4, 5, 7}, cmdInfo});
-    r.add({"snapshot", "head (or --revision) summary; --out FILE realises it as SMF, score JSON or project file", nullptr, false,
-           {0, 1, 2, 3, 4, 5, 6, 7}, cmdSnapshot});
-    r.add({"do", "run one mg.workspace.command/1 command as the person (--params: its params)",
-           [](const Json& params) { return isWriteCommand(doCommandName(params)); }, false, {0, 1, 2, 3, 4, 5, 7}, cmdDo});
+    r.add(withCatalog({"info", "workspace identity, branches and the head of the addressed branch", nullptr, false, {0, 1, 2, 3, 4, 5, 7}, cmdInfo},
+                      infoCatalog()));
+    r.add(withCatalog({"snapshot", "head (or --revision) summary; --out FILE realises it as SMF, score JSON or project file", nullptr, false,
+                       {0, 1, 2, 3, 4, 5, 6, 7}, cmdSnapshot},
+                      snapshotCatalog()));
+    r.add(withCatalog({"do", "run one mg.workspace.command/1 command as the person (--params: its params)",
+                       [](const Json& params) { return isWriteCommand(doCommandName(params)); }, false, {0, 1, 2, 3, 4, 5, 7}, cmdDo},
+                      doCatalog()));
 }
 
 }  // namespace mg::studio
