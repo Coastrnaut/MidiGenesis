@@ -15,8 +15,8 @@ contracts/corpus-gate-test.md, quickstart)
 
 ## Phase 2: Foundational (blocking)
 
-- [x] T004 Copy the unchanged pre-repair pop song to tests/fixtures/round5/pre-repair/pop_bright_window.mgl before any corpus edit (commit 5764bdd3)
-- [x] T005 Write tests/fixtures/round5/pre-repair/pre_repair.json: version 1, source commit 01480aaf, seed 1, `text_sha256` = "SHA-256 of the plan text with CR removed (LF bytes as stored in git)", `midi_sha256` = the pre-repair corpus pin 3f25f949...
+- [x] T004 Copy the unchanged pre-repair pop song to tests/fixtures/round5/pre-repair/pop_bright_window.mgl before any corpus edit (commit 50f66b50)
+- [x] T005 Write tests/fixtures/round5/pre-repair/pre_repair.json: version 1, source commit 80828ab5, seed 1, `text_sha256` = "SHA-256 of the plan text with CR removed (LF bytes as stored in git)", `midi_sha256` = the pre-repair corpus pin 3f25f949...
 - [x] T006 Write the evidence measurer .autonomy/evidence/MG-616/measure.py (+ summ.py) using the fit.py/melody.py definitions; record the baseline in .autonomy/evidence/MG-616/before.json
 
 ## Phase 3: User Story 1 + 2 - every song passes its gate; leads within two octaves (P1)
@@ -51,7 +51,7 @@ contracts/corpus-gate-test.md, quickstart)
 - [x] T019 [US3] Add slot `preRepairPopCopyIsPinned` to tests/unit/test_mgl_corpus.cpp (text hash, MIDI pin, negative oracle: pre-repair lead span > 24)
 - [x] T020 [US3] Update `midi_sha256` of every changed song in tests/fixtures/mgl/corpus/corpus.json from the seed-1 compile (same bytes as the test's `midiSha`)
 - [x] T020a [US3] Add slot `changedPinsRecordOldHashAndReason` to tests/unit/test_mgl_corpus.cpp and record `previous_midi_sha256` + `pin_change` beside each changed pin in tests/fixtures/mgl/corpus/corpus.json (10 entries)
-- [x] T021 [US3] Write .autonomy/evidence/MG-616/hash-changes.md: song, old hash (main 01480aaf), new hash, reason; list unchanged entries (exercises)
+- [x] T021 [US3] Write .autonomy/evidence/MG-616/hash-changes.md: song, old hash (main 80828ab5), new hash, reason; list unchanged entries (exercises)
 - [x] T022 [US3] Confirm other pins: tests/CMakeLists.txt `cli.mgl_corpus_*` (two-run compare, no hash) and docs/benchmarks/perf-baseline-v1.json (timing only) unaffected; note in hash-changes.md
 
 ## Phase 5: Polish and verification
@@ -59,7 +59,7 @@ contracts/corpus-gate-test.md, quickstart)
 - [x] T023 Record after-measurements .autonomy/evidence/MG-616/after.json and a per-song before/after table .autonomy/evidence/MG-616/before-after.md (gate, lead span, stepwise, entropy, strong-beat chord tones); cite before.json as the gate negative oracle (lofi, jazz, cinematic fail through the same `hardGate`)
 - [x] T024 Build Release (`cmake --build --preset windows-msvc-release -j 16`), run `ctest --preset windows-msvc-release -R "test_mgl_corpus|test_mgl_robustness|test_mgl_schema|cli.mgl_corpus|cli.mgl_fuzz" -j 16` (existing slots cover FR-010 originality and NFR-002 determinism); log .autonomy/evidence/MG-616/ctest-release.log
 - [x] T025 Qt-free core: `cmake --preset windows-msvc-core`, `cmake --build --preset windows-msvc-core-release -j 16`, `ctest --preset windows-msvc-core-release -R "mgl" -j 16` (55/55; `test_mgl_corpus` is QtTest and runs in the Release suite only); log ctest-core.log
-- [x] T026 Run `ctest --preset windows-msvc-release -R "^(governance|docs)\." -j 16` (repo hygiene, docs); log ctest-governance.log (98/103 pass; the 5 failures are ledger-count tests broken on main d967bd4b by the Round 5 ledger extension and read no file of this branch)
+- [x] T026 Run `ctest --preset windows-msvc-release -R "^(governance|docs)\." -j 16` (repo hygiene, docs); log ctest-governance.log (98/103 pass; the 5 failures are ledger-count tests broken on main 992bf4df by the Round 5 ledger extension and read no file of this branch)
 - [x] T027 Grep for any other reader of corpus songs (tests/docs/examples) and confirm no stale expectation (e.g. docs quoting corpus engines)
 - [x] T028 Commit scoped changes on feat/mg-616-corpus-repair; merge main again before the final commit and rerun T024 targets
 

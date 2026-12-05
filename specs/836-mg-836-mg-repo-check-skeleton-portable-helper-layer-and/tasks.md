@@ -8,7 +8,7 @@ governance.active_scope_negative and governance.edit_paths_negative).
 
 ## Phase 1: Setup
 
-- [X] T001 Record the before list: `ctest --preset windows-msvc-release -N` names (sorted) of the slot at main 3f9fc896 into the scratch file used for `.autonomy/evidence/MG-836/ctest-names.diff`
+- [X] T001 Record the before list: `ctest --preset windows-msvc-release -N` names (sorted) of the slot at main 819c2f3f into the scratch file used for `.autonomy/evidence/MG-836/ctest-names.diff`
 - [X] T002 Create tools/CMakeLists.txt (add_subdirectory(repo_check)) and tools/repo_check/CMakeLists.txt (mg_repo_check executable from main.cpp, helpers/*.cpp and a sorted glob of checks/*.cpp; links mg_core only; mg_apply_flags; not installed); add `include(MidiGenesisRepoCheck)` and `add_subdirectory(tools)` (when MIDIGENESIS_BUILD_TESTS) to CMakeLists.txt before tests
 - [X] T003 Create cmake/MidiGenesisRepoCheck.cmake: `mg_add_repo_check(NAME <ctest name> CHECK <subcommand> [ARGS ...] [WILL_FAIL] [FIXTURE <dir>] [PASS_REGULAR_EXPRESSION <rx>])`, TIMEOUT 300, global registration property, deferred write of `<build>/repo_check/registrations.txt` (`<name>\t<check>` per line)
 - [X] T004 Create cmake/RepoCheckDriver.cmake (`cmake -P`): optional `git -c core.quotepath=off ls-files -z --cached --others --exclude-standard` into the per-test list file through execute_process, then run mg_repo_check with output passed through; non-zero exit -> message(FATAL_ERROR); no cmd or powershell

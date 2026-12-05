@@ -6,7 +6,7 @@
 
 ## Phase 1: Setup
 
-- [X] T001 Bind the feature with `scripts/speckit_feature.py` (MG-612 bound from `docs/round5/round5-plan.md`) and record a preflight note in `.autonomy/evidence/MG-612/preflight.txt` (HEAD, ledger count 611, state counts, autocreator.md blob at 9c033419 and HEAD, pre-existing binary-dependent failures in the slot)
+- [X] T001 Bind the feature with `scripts/speckit_feature.py` (MG-612 bound from `docs/round5/round5-plan.md`) and record a preflight note in `.autonomy/evidence/MG-612/preflight.txt` (HEAD, ledger count 611, state counts, autocreator.md blob at 52df08b1 and HEAD, pre-existing binary-dependent failures in the slot)
 
 ## Phase 2: Foundational (tests first)
 
@@ -19,7 +19,7 @@
 **Independent test**: archive byte comparison; the active plan's MG-612..MG-643 equal the owner plan.
 
 - [X] T005 [US1] Copy `autocreator.md` byte for byte to `docs/archive/autocreator-round4.md` (FR-001)
-- [X] T006 [US1] Write the Round 5 `autocreator.md`: title, revision line, intro (609 pass / 2 blocked of 611 at 9c033419, Round 1..4 archive links), sections 1..6, section 7 entries generated from `docs/round5/round5-plan.md` with em dash headings (FR-002, FR-003)
+- [X] T006 [US1] Write the Round 5 `autocreator.md`: title, revision line, intro (609 pass / 2 blocked of 611 at 52df08b1, Round 1..4 archive links), sections 1..6, section 7 entries generated from `docs/round5/round5-plan.md` with em dash headings (FR-002, FR-003)
 
 ## Phase 4: User Story 2 - Safe extend command (P1)
 

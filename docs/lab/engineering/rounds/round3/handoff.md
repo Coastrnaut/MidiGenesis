@@ -10,7 +10,7 @@ are reported as information. Current numbers always come from the ledger and the
 
 ## Status
 
-- **MidiGenesis is a research preview.** Version 0.1.0, native Windows x64. Written on source revision `6709f185`
+- **MidiGenesis is a research preview.** Version 0.1.0, native Windows x64. Written on source revision `436505e0`
   (branch of the MG-571..MG-581 closing agent, merged with main at that point).
 - **Release: HOLD.** Owner decision OD-4 (2026-11-30, reaffirmed 2026-12-01): no tag, no release, no publication. See
   [release and packaging](../../release/packaging.md) and the [release readiness report](../../release/release-readiness.md).
@@ -142,7 +142,7 @@ Collected from the Round 3 evidence and divergence notes; each row cites where i
 
 | Topic | Limitation | Evidence |
 |---|---|---|
-| CI Qt version | The hosted CI workflow went back to Qt 6.8.3 (commit 82906c99: aqtinstall 3.3.0 cannot read the Qt 6.11 repository layout) while native gates and the package use Qt 6.11.1; the owner decision of 2026-12-01 was to test 6.11.1 and the CI guide still says so, so CI does not test the shipped Qt version. | `.github/workflows/windows-ci.yml` `docs/lab/engineering/process/regression-and-ci.md` |
+| CI Qt version | The hosted CI workflow went back to Qt 6.8.3 (commit 2f72788f: aqtinstall 3.3.0 cannot read the Qt 6.11 repository layout) while native gates and the package use Qt 6.11.1; the owner decision of 2026-12-01 was to test 6.11.1 and the CI guide still says so, so CI does not test the shipped Qt version. | `.github/workflows/windows-ci.yml` `docs/lab/engineering/process/regression-and-ci.md` |
 | CI verdict | The newest recorded CI verification (MG-461 gate commit) was refused: 3 accessibility GUI tests failed or crashed on the hosted runner while passing natively; later runs failed installing Qt. | `.autonomy/evidence/MG-570/verify-MG-461-20261201T165902Z.json` |
 | Performance targets | On the development host (not a designated reference host, loaded by parallel builds), notes1m frame and commit p95 miss the 33 ms and 100 ms targets, notes100k zoom misses 33 ms, studio rows are "different settings" (offscreen vs windows baseline); the 1M-note import row stays failed until re-measured. | `docs/lab/engineering/rounds/round3/performance/gate.md` `docs/lab/engineering/rounds/round3/performance/gate-manifest.json` |
 | Accessibility findings | Keyboard journey findings KJ-F1..KJ-F7 closed in a 2026-12-02 follow-up (classic roll note cursor and track keys, keyboard-reachable Reject, keyboard reference focus); the owner keyboard pass KB1 and Narrator checks stay pending; Axe.Windows reports 5 / 35 rule errors from Qt's UIA bridge. | `docs/lab/engineering/rounds/round3/evaluation/keyboard-journey.md` `.autonomy/evidence/MG-541/README.md` |

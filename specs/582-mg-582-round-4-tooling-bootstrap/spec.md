@@ -13,7 +13,7 @@
 The owner started Round 4 (AI-first studio) on 2026-12-01 with the standalone plan `docs/round4/round4-plan.md`:
 29 features MG-582..MG-610 in the entry format of the Round 3 AutoCreator section 9 (heading, one
 dependency/slug/scope/acceptance line, eight Spec Kit prompts, post-gate line). Round 3 ended with 581 ledger
-records (579 pass, 2 owner-held blocked). The Round 3 activation (owner commit `e637254`) archived the previous plan,
+records (579 pass, 2 owner-held blocked). The Round 3 activation (owner commit `de63700`) archived the previous plan,
 replaced the root `autocreator.md` and appended records with a provenance manifest; MG-578 then audited that
 migration with `scripts/round3_migration_check.py`. This feature performs the equivalent migration for Round 4
 as tooling, so that the lead can apply the ledger extension with one command, and every governance check stays
@@ -148,7 +148,7 @@ records, identity drift, tampered round4 block) are each detected with a message
 
 ### Functional Requirements
 
-- **FR-001**: `docs/archive/autocreator-round3.md` MUST be byte-identical to `autocreator.md` at the Round 3 plan revision (the parent of this feature's archive commit, `04ae2f5c`).
+- **FR-001**: `docs/archive/autocreator-round3.md` MUST be byte-identical to `autocreator.md` at the Round 3 plan revision (the parent of this feature's archive commit, `fbfda16b`).
 - **FR-002**: The active `autocreator.md` MUST be the Round 4 specification: owner decisions, baseline, design principles, the cumulative rules still in force (with pointers to the archived detail), gate targets, an ID-range table, a feature index with one row per ID, and the 29 entries with their prompt blocks and post-gate lines, in the same entry format as the earlier plans.
 - **FR-003**: The 29 entries' name, phase, dependency, slug, scope, acceptance and prompt blocks MUST equal `docs/round4/round4-plan.md` (the heading separator normalized to the em dash used by earlier plans).
 - **FR-004**: `scripts/ledger.py` MUST read the cumulative plan from the round 1, 2 and 3 archives plus the active plan.

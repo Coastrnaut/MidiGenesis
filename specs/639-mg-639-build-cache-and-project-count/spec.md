@@ -18,7 +18,7 @@ documentation (S1123) and the build-system pages on compiler launchers (S1124) a
 (S1125), and records the open limitation that the launcher mechanism is documented for Makefile and Ninja generators
 only, while the project's presets use the Visual Studio generator.
 
-Commit 72276ead consolidated 732 test and check programs into three runner executables; each program is still built
+Commit 48614f65 consolidated 732 test and check programs into three runner executables; each program is still built
 as its own project. On the Qt build every such project additionally carries two Qt code-generation helper projects,
 including the programs that never use Qt or never need generated meta-object code.
 
@@ -35,7 +35,7 @@ it changes only the build description, a measuring script and documentation, and
   and a compiler cache are unaffected.
 - Q: How are the timings taken after the lead's policy change to -j 8 at below-normal priority? → A: All compared
   before/after pairs are re-measured under that policy; the earlier -j 16 normal-priority before run is kept for
-  reference only. The before tree is a local clone at df3281c4 inside the slot's ignored build directory so the slot
+  reference only. The before tree is a local clone at 0d8d4a91 inside the slot's ignored build directory so the slot
   can be edited meanwhile.
 
 ### Session 2026-12-03

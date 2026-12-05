@@ -17,7 +17,7 @@ One small core fix and one research artifact set.
    pin the new reports.
 3. **Backlog + iteration record**: `docs/research/round2-backlog.json` (schema `midigenesis.research_backlog` v1)
    with every MG-286/MG-287 finding as an item, plus iteration 1's before/after record extracted from the pre-fix
-   revision `2b960d1` and the regenerated reports by `scripts/research_backlog.py extract`. `check` validates the
+   revision `db37450` and the regenerated reports by `scripts/research_backlog.py extract`. `check` validates the
    schema, evidence paths, source ids (against `docs/research/sources.json`), statuses, and that the recorded
    "after" values equal the committed reports (and "before" values equal the reports at the recorded revision when
    git can read it). Report: `docs/research/round2-iteration-1.md`. CTests `governance.research_backlog` and

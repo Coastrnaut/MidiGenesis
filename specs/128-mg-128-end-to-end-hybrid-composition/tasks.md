@@ -13,7 +13,7 @@
 - [x] T005 Test `tests/qt/test_hybrid_run.cpp` against the 127.0.0.1 mock: evidence writer/parser round trip, usage and reasoning-token capture, no reasoning text stored, repair then fallback, unlisted model blocked, non-loopback refused
 - [x] T006 Rerun guide in `docs/guides/provider-operations.md` ("Real local run: end-to-end hybrid composition (MG-128)")
 - [x] T007 Real run with `qwen/qwen3.8-27b` on LM Studio 127.0.0.1:1234; evidence in `.autonomy/evidence/MG-128/real-run/20261130T180734Z/` (3/3 fell back offline: semantic rejection of invented engine ids; finding recorded there)
-- [x] T008 Rerun after the MG-173 engine-catalogue amendment (same model, briefs, seeds, settings; revision `a90a9d2`); evidence in `.autonomy/evidence/MG-128/real-run/20261130T190306Z/` (3/3 accepted on the first attempt, no repair; before/after comparison in `owner-approval-and-findings.md`)
+- [x] T008 Rerun after the MG-173 engine-catalogue amendment (same model, briefs, seeds, settings; revision `4c9adc3`); evidence in `.autonomy/evidence/MG-128/real-run/20261130T190306Z/` (3/3 accepted on the first attempt, no repair; before/after comparison in `owner-approval-and-findings.md`)
 
 ## Dependencies
 

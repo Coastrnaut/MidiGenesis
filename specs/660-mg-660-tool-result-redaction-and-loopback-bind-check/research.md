@@ -3,7 +3,7 @@
 ## R1 What still leaks from tool answers
 - Decision: extend the shared `redactText` with JSON credential fields and four third-party key formats, and redact
   string values of earlier tool-call inputs.
-- Rationale: MG-611 (926478c7) already redacts and caps tool answers, but the `api_key\s*[=:]` pattern does not match
+- Rationale: MG-611 (6a3fe843) already redacts and caps tool answers, but the `api_key\s*[=:]` pattern does not match
   JSON (`"api_key": "..."`, the quote sits between name and colon), `sk-` keys other than `sk-ant-` are not covered, and
   tool-call inputs only get track-name aliasing.
 - Alternatives: a separate tool-answer redactor (rejected: two paths drift; the spec requires the same path).

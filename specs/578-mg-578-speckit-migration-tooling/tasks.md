@@ -49,9 +49,9 @@
 - [X] T015 Run configure, Debug and Release builds, targeted `ctest --preset windows-msvc-release -R "governance\.(round3_migration|ledger_validator|baseline|owner_review|round2_audit)"`, the Qt-free core configure/build and targeted core ctest; save logs to .autonomy/evidence/MG-578/
 - [X] T016 Confirm `git status --short .autonomy/ledger.json docs/round3/ledger-append.json` is empty and the audit runs under 30 s; recorded in .autonomy/evidence/MG-578/audit-run.log (SC-003, SC-004)
 
-## Phase 8: Lead update (owner-approved wording edit 23e49f4)
+## Phase 8: Lead update (owner-approved wording edit 51e085d)
 
-- [X] T017 [US3] Merge main; compare the ledger with the CURRENT manifest and accept/report the documented MG-316 wording edit against the e637254 snapshot (WORDING_EDITS + docs/round3/migration.md note) in scripts/round3_migration_check.py (FR-005, FR-015)
+- [X] T017 [US3] Merge main; compare the ledger with the CURRENT manifest and accept/report the documented MG-316 wording edit against the de63700 snapshot (WORDING_EDITS + docs/round3/migration.md note) in scripts/round3_migration_check.py (FR-005, FR-015)
 - [X] T018 [US3] Tests: live audit reports exactly one allowed MG-316 wording edit; missing migration note fails; slug change on MG-316 fails; undocumented wording edit on MG-317 fails; ledger reverting to the activation wording fails, in tests/scripts/test_round3_migration.py (FR-015)
 
 ## Dependencies

@@ -7,7 +7,7 @@
 ## Summary
 
 Add seven direct tests for Round 5 requirements that RP-173 (`docs/lab/eng-support/r5-traceability.md`, audited at
-`b6f72f14`) classified as indirect or untested, excluding T1 and T6 of its proposal table (a Round 5 chore). Tests,
+`44c59d65`) classified as indirect or untested, excluding T1 and T6 of its proposal table (a Round 5 chore). Tests,
 fixtures and test registration only; no file under `src/` or `include/` changes. Each test is shown to be direct by a
 planted defect: a temporary, uncommitted edit of the guarded product code (or committed fixture), a build, the failing
 test output, a revert and the passing output, all recorded in `.autonomy/evidence/MG-658/planted-defects.md`.

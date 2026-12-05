@@ -9,7 +9,7 @@ paper reason C11-R2, moves no claim reason).
 ## Summary
 
 Pinning an exact Claude model id is already on main (`selectPinnedModel`, `ClaudeConnector::setPinnedModel` in
-src/ai/claude_connect.cpp, commits 62e208aa and 3196e3e5). This feature closes what remains:
+src/ai/claude_connect.cpp, commits 46b50a0f and dde52f17). This feature closes what remains:
 
 1. A Qt-free **model selection record** (`ModelSelectionRecord`, src/ai/claude_connect.cpp) with the selection reason
    (`pinned` | `newest` | `best_available` | `none`), the selected id, the pinned id, the human reason, the announcement

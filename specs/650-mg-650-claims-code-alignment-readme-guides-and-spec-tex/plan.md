@@ -14,7 +14,7 @@ per statement, registered as a CTest in the Release suite:
 | 1 | N6 | README status: Round 4 pending, 610 records (README.md:48-52, :63) | README.md | `governance.r6_readme_status` |
 | 2 | N8 | "networking is off until you choose a mode" vs the loopback probe on `AiSettingsOpened` (src/qt/local_detect.cpp:33) | README.md | `docs.r6_readme_loopback_wording` |
 | 3 | N5 | "platform-independent" randomness and byte-identical MIDI vs `std::sin/exp/pow/log` in src/generators | docs/guides/engines.md | `docs.r6_engines_determinism_scope` |
-| 4 | item 5 | MG-215 spec.md:17 hard tempo range vs soft ranges since a7b6f391 | specs/215-mg-215-genre-specialist/amendments/001.md | `docs.r6_spec215_soft_tempo` |
+| 4 | item 5 | MG-215 spec.md:17 hard tempo range vs soft ranges since 872a6615 | specs/215-mg-215-genre-specialist/amendments/001.md | `docs.r6_spec215_soft_tempo` |
 
 No C++, no product CMake target, no src/ change: the Qt-free core is untouched.
 
@@ -121,10 +121,10 @@ the Round 6 E01 census (docs/lab/round6/experiments-r6.md) and mismatch item 16 
 Round 6 process rule (R6-250 / lead instruction): a gated spec stays byte-identical, amendments go into
 `specs/<feature>/amendments/NNN.md`. So `specs/215-mg-215-genre-specialist/spec.md` is not edited; the amendment is
 `specs/215-mg-215-genre-specialist/amendments/001.md` (title, date 2026-12-04, amends spec.md Clarifications Q1 tempo
-and harmonic rhythm definitions, commit a7b6f391, soft-range definitions: deviation formula, penalty
+and harmonic rhythm definitions, commit 872a6615, soft-range definitions: deviation formula, penalty
 min(1, deviation / 0.25), info up to 10% and warning beyond, ranking score (met + sum(1 - penalty)) / (met + missed),
 0.01% bound tolerance, reference docs/orchestration/genre-specialist.md "Soft ranges").
-The check: (SA1) amendment exists; (SA2) names `a7b6f391`; (SA3) states the full-penalty deviation equal to
+The check: (SA1) amendment exists; (SA2) names `872a6615`; (SA3) states the full-penalty deviation equal to
 `kSoftRangeFullDeviation` and (SA4) the warning band equal to `kSoftRangeWarnDeviation`, both read from
 include/midigenesis/generators/song.h (written as "25%" / "0.25" and "10%" / "0.10"); (SA5) spec.md still contains the
 original tempo definition substring "every tempo of the score's tempo map lies in [tempoMin, tempoMax]" (historical

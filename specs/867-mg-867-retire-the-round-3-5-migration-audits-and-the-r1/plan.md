@@ -48,7 +48,7 @@ no attribution, no home paths in committed evidence.
 
 ### D1 Recording the retired checks (before deletion)
 
-On the base commit (main 2ec72406d merged into the branch, Release build configured and built) each of the 17 retired
+On the base commit (main 90d6852d4 merged into the branch, Release build configured and built) each of the 17 retired
 CTest names is run once with its registered command line (taken from `ctest --show-only=json-v1`, which records the
 command, working directory and environment of each test), stdout and stderr captured together into
 `.autonomy/evidence/MG-867/retired/<ctest name>.log`. The CTest verdict (pass when exit 0 and, if the test has a

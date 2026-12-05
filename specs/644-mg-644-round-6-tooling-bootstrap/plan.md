@@ -52,7 +52,7 @@ Post-design re-check: unchanged, no violations.
 ## Design
 
 1. **Archive** (FR-001): write `docs/lab/engineering/rounds/archive/autocreator-round5.md` from the blob
-   `git cat-file -p c74d5ff2:autocreator.md` (identical to HEAD:docs/lab/engineering/autocreator.md, blob b052a384).
+   `git cat-file -p 267597a3:autocreator.md` (identical to HEAD:docs/lab/engineering/autocreator.md, blob b052a384).
 2. **Active plan** (FR-002): `docs/lab/engineering/autocreator.md` = Round 6 header (title, planning line naming the
    184-feature campaign MG-644–MG-827, links to the archives, the research plan, the id map and the round folder),
    sections 1-5 (mission and decisions, baseline end of Round 5, golden principles and rules for every feature from
@@ -121,7 +121,7 @@ extended copy), each with command, exit code, log sha256 and revision in `eviden
 
 ## Assumptions
 
-- Round 5 plan revision c74d5ff2 (blob b052a384 equals HEAD's active plan).
+- Round 5 plan revision 267597a3 (blob b052a384 equals HEAD's active plan).
 - Proposal-only keys go to notes (Clarification Q1) and stay in the id map too.
 - No Round 6 real-validation sub-gate (owner: every Round 6 feature agent-completable); `REAL_GATES` unchanged.
 - Notes prefixes `R6 id:` / `R6 proposal ` are reserved for proposal data and excluded from the owner review's

@@ -19,7 +19,7 @@
 
 ## R3 - Historical gates
 
-- **Decision**: Reuse MG-578 `governance.round3_migration` (MG-001..301 preserved vs c8955b1) and MG-137
+- **Decision**: Reuse MG-578 `governance.round3_migration` (MG-001..301 preserved vs 2aa68f9) and MG-137
   `governance.baseline_integrity`; MG-336 records their results.
 
 ## Sources

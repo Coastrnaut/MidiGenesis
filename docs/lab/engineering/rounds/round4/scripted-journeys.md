@@ -12,7 +12,7 @@ Mocks: a scripted Claude model list and a scripted Claude adapter at the provide
 
 ## Record
 
-- Build: Release, Qt 6.11.1, platform offscreen, source revision `36a12213`
+- Build: Release, Qt 6.11.1, platform offscreen, source revision `95246ab1`
 - Runs per journey: 3; timed: yes
 - Host: 32 logical processors; busy fraction before the timed runs 0.020696617869762735; busy fraction of all processors over 1 s before the timed runs; other checkouts may build concurrently on this host, so times carry that load
 

@@ -1,7 +1,7 @@
 # Research: MG-612 Round 5 tooling bootstrap
 
 No external sources are needed (tooling over repository data). Decisions follow the MG-582 precedent (commit
-`ff92bd98`, `specs/582-mg-582-round-4-tooling-bootstrap/`) and the MG-611 amendment mechanism.
+`6c2f2988`, `specs/582-mg-582-round-4-tooling-bootstrap/`) and the MG-611 amendment mechanism.
 
 ## R1 One extend implementation for every round
 - **Decision**: Turn the MG-582 extend into a per-round configuration (`ROUNDS = {4: ROUND4, 5: ROUND5}`) with the Round 4 call signatures kept as defaults.

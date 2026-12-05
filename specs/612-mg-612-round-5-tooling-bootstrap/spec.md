@@ -34,7 +34,7 @@ owner approved Round 5 in chat ("approve round 5") and the plan names `extend --
 - Q: What do the generated reports show before the extend? → A: Exactly what they show today: the owner review title, the evidence index layout and the final reconciliation change only once the ledger declares `round5`; before that, MG-612..MG-643 are reported as planned, not appended.
 - Q: The Round 4 owner checks and handoff (docs/round4/handoff.md) — what scope? → A: The Round 4 handoff covers MG-582..MG-611; Round 5 records after it are information lines, as Round 4 records were for the Round 3 handoff. A Round 5 handoff document is MG-643's work, not this feature's.
 - Q: May `ledger.py amend-round4` still append a Round 4 owner amendment once `round5` is declared? → A: No. Once `round5` is declared the Round 4 amendment list is frozen (MG-611 is in the Round 5 baseline); `amend-round4` is refused with a message naming `round5`. Round 5 owner amendments, if any, are a later feature's work.
-- Q: Which revision is the archive's source, given the owner plan commit 37ce0575 landed after 9c033419? → A: 9c033419 (the plan revision named by the lead); `autocreator.md` is the same blob at 9c033419 and 37ce0575, so the archive check uses 9c033419. The active Round 5 entries are built from the owner plan at 37ce0575 or later (the version on this branch) and the Round 5 audit compares against whatever `docs/round5/round5-plan.md` holds, so later owner wording edits surface as audit failures until regenerated.
+- Q: Which revision is the archive's source, given the owner plan commit 149f07e4 landed after 52df08b1? → A: 52df08b1 (the plan revision named by the lead); `autocreator.md` is the same blob at 52df08b1 and 149f07e4, so the archive check uses 52df08b1. The active Round 5 entries are built from the owner plan at 149f07e4 or later (the version on this branch) and the Round 5 audit compares against whatever `docs/round5/round5-plan.md` holds, so later owner wording edits surface as audit failures until regenerated.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -53,7 +53,7 @@ active plan and find exactly MG-612..MG-643 with entries equal to `docs/round5/r
 
 **Acceptance Scenarios**:
 
-1. **Given** the repository after this feature, **When** `docs/archive/autocreator-round4.md` is compared with `autocreator.md` at the Round 4 plan revision (9c033419), **Then** the bytes are identical.
+1. **Given** the repository after this feature, **When** `docs/archive/autocreator-round4.md` is compared with `autocreator.md` at the Round 4 plan revision (52df08b1), **Then** the bytes are identical.
 2. **Given** the active `autocreator.md`, **When** its feature entries are parsed, **Then** it defines exactly 32 IDs MG-612..MG-643, each once, in order, each with a dependency/slug/scope/acceptance line and a prompt block, matching the owner's Round 5 plan entry by entry after heading-separator normalization.
 3. **Given** the five plan documents (round 1..4 archives plus the active plan), **When** they are concatenated, **Then** they define MG-001..MG-643 exactly once each, each in its own document's range.
 
@@ -134,8 +134,8 @@ records match the manifest and active plan in their identity fields.
 
 ### Functional Requirements
 
-- **FR-001**: `docs/archive/autocreator-round4.md` MUST be byte-identical (after newline normalization) to `autocreator.md` at the Round 4 plan revision 9c033419.
-- **FR-002**: The active `autocreator.md` MUST be the Round 5 specification in the cumulative format: title, revision line, intro with baseline counts (609 pass, 2 blocked of 611 at 9c033419) and links to the Round 1..4 archives; sections 1 mission and owner decisions, 2 baseline, 3 design principles, 4 cumulative rules in force (Round 4 list plus Round 4 additions), 5 gate targets and execution order, 6 ordered feature index with phase table, 7 the 32 entries.
+- **FR-001**: `docs/archive/autocreator-round4.md` MUST be byte-identical (after newline normalization) to `autocreator.md` at the Round 4 plan revision 52df08b1.
+- **FR-002**: The active `autocreator.md` MUST be the Round 5 specification in the cumulative format: title, revision line, intro with baseline counts (609 pass, 2 blocked of 611 at 52df08b1) and links to the Round 1..4 archives; sections 1 mission and owner decisions, 2 baseline, 3 design principles, 4 cumulative rules in force (Round 4 list plus Round 4 additions), 5 gate targets and execution order, 6 ordered feature index with phase table, 7 the 32 entries.
 - **FR-003**: The 32 entries (heading, dependency line, prompt block, post-gate line, phase) MUST equal `docs/round5/round5-plan.md` after normalizing the heading separator to the em dash.
 - **FR-004**: `scripts/ledger.py` MUST read the cumulative plan from the round 1..4 archives plus the active plan (the Round 4 archive only when present).
 - **FR-005**: The validator MUST accept a ledger whose IDs are exactly the plan's first N IDs where N is the cumulative count of its newest round block (owner amendments widen N only while `round4` is the newest block); records beyond or short of N fail.

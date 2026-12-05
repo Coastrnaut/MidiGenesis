@@ -1,6 +1,6 @@
 # Research: MG-650 Claims-code alignment
 
-All facts checked on the feature branch base 529200f6 (main), 2026-12-04.
+All facts checked on the feature branch base 97d859f6 (main), 2026-12-04.
 
 ## R1 README status source
 
@@ -29,7 +29,7 @@ All facts checked on the feature branch base 529200f6 (main), 2026-12-04.
 
 ## R4 Spec 215 soft ranges
 
-- Facts: commit a7b6f391 (merge, 2026-12-03) made ranges soft: `gen::rangeDeviation`, `gen::softRangePenalty`
+- Facts: commit 872a6615 (merge, 2026-12-03) made ranges soft: `gen::rangeDeviation`, `gen::softRangePenalty`
   = min(1, deviation / `kSoftRangeFullDeviation` 0.25), warning beyond `kSoftRangeWarnDeviation` 0.10
   (include/midigenesis/generators/song.h:41-47); docs/orchestration/genre-specialist.md "Soft ranges".
 - Decision: amendment file `specs/215-mg-215-genre-specialist/amendments/001.md` (Round 6 rule: gated spec.md stays

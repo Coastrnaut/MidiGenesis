@@ -6,7 +6,7 @@
 
 **Status**: Draft
 
-**Input**: User description: "MG-650 (R6-247) Claims-code alignment: README, guides and spec text. Why: theme T32 (Claims-code alignment); informs paper reasons C16-R1, C20-R1, C10-R1 (inventory.md; moves no claim reason). Who: the engineering lead, feature agents and the research lead. Behaviour: the README, the engine guide and the genre-specialist spec say what main does, and the README status cannot drift from the ledger unnoticed. Acceptance: governance.r6_readme_status fails on a planted README with a stale round or count and passes on the updated one; the README loopback sentence names only the triggers probeAllowed allows; engines.md no longer says platform-independent without the same-build scope; spec 215 carries the soft-range amendment with commit a7b6f391; tests named here pass. Failure that must be detectable: a listed statement still disagrees with the code, or the README status check misses a planted stale count."
+**Input**: User description: "MG-650 (R6-247) Claims-code alignment: README, guides and spec text. Why: theme T32 (Claims-code alignment); informs paper reasons C16-R1, C20-R1, C10-R1 (inventory.md; moves no claim reason). Who: the engineering lead, feature agents and the research lead. Behaviour: the README, the engine guide and the genre-specialist spec say what main does, and the README status cannot drift from the ledger unnoticed. Acceptance: governance.r6_readme_status fails on a planted README with a stale round or count and passes on the updated one; the README loopback sentence names only the triggers probeAllowed allows; engines.md no longer says platform-independent without the same-build scope; spec 215 carries the soft-range amendment with commit 872a6615; tests named here pass. Failure that must be detectable: a listed statement still disagrees with the code, or the README status check misses a planted stale count."
 
 ## Background
 
@@ -20,7 +20,7 @@ that no longer match what main does:
 - **N5** - the engines guide calls the randomness "platform-independent" and the MIDI byte-identical, while several
   generators use floating-point library functions whose results can differ between compilers.
 - **Mismatch item 5** - the genre-specialist spec (MG-215) still defines the tempo target as met or missed by a hard
-  range, while the code has used soft ranges with a graded penalty since commit a7b6f391.
+  range, while the code has used soft ranges with a graded penalty since commit 872a6615.
 
 The audit rows belong to inventory gap G13 (paper text vs code drift; docs/lab/round6/inventory.md).
 This feature corrects the four statements and adds one automated check per statement, so a future change to the code
@@ -123,7 +123,7 @@ still says "platform-independent" without the same-build scope (fails).
 ### User Story 4 - Genre-specialist spec records the soft ranges (Priority: P2)
 
 A reader of the MG-215 specification finds, next to the original hard-range definition (kept unchanged and readable),
-an appended amendment that states the soft ranges as main implements them since commit a7b6f391: the deviation
+an appended amendment that states the soft ranges as main implements them since commit 872a6615: the deviation
 outside a range, the graded penalty that reaches a full target at 25% outside, the info-versus-warning band at 10%,
 and the ranking credit a missed range target keeps.
 
@@ -136,7 +136,7 @@ commit (fails), and on a planted amendment whose stated thresholds differ from t
 
 1. **Given** the amendment and the current code constants, **When** `docs.r6_spec215_soft_tempo` runs, **Then** it
    exits 0 and reports the commit and the two thresholds it matched.
-2. **Given** an amendment that omits commit a7b6f391, **When** the check runs, **Then** it exits non-zero.
+2. **Given** an amendment that omits commit 872a6615, **When** the check runs, **Then** it exits non-zero.
 3. **Given** an amendment whose stated penalty or warning threshold differs from the code, **When** the check runs,
    **Then** it exits non-zero naming the threshold.
 4. **Given** a specification whose original tempo definition was removed or rewritten, **When** the check runs,
@@ -183,7 +183,7 @@ commit (fails), and on a planted amendment whose stated thresholds differ from t
   use floating-point library functions, and MUST include planted negative cases.
 - **FR-009**: The MG-215 specification MUST gain an appended amendment, in its spec directory as
   `amendments/001.md` (Round 6 rule: a gated spec stays byte-identical), that states the soft ranges with commit
-  a7b6f391; `spec.md` itself stays unchanged.
+  872a6615; `spec.md` itself stays unchanged.
 - **FR-010**: `docs.r6_spec215_soft_tempo` MUST check that the amendment exists, names the commit, states the penalty
   and warning thresholds equal to the code constants, and that the original tempo definition is still present; it MUST
   include planted negative cases.

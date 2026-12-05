@@ -6,12 +6,12 @@
 
 **Status**: Draft
 
-**Input**: User description: "MG-578 SpecKit migration tooling: Archive previous active plan, append 280 IDs preserving original records and update validators/index. Define prioritized user journeys, functional and nonfunctional requirements, non-goals, error states, data ownership and acceptance: Exact contiguous IDs, original historical records unchanged; no resetting statuses. Preserve existing functionality and approved Round 3 decisions. Context: executed early as the Round 3 bootstrap prerequisite (autocreator.md section 7). The migration itself (archive docs/archive/autocreator-round2.md, ledger append MG-302..MG-581 with provenance manifest docs/round3/ledger-append.json, ledger.py/baseline_check.py/test_ledger.py updates) already landed in owner activation commit e637254 against baseline c8955b1; this feature audits it with an executable stdlib-only checker scripts/round3_migration_check.py and CTest governance.round3_migration plus negative tests, and verifies test coverage of ledger.py REAL_GATES/NON_MOCK_KINDS and the owner-review title. Must not modify .autonomy/ledger.json or the manifest."
+**Input**: User description: "MG-578 SpecKit migration tooling: Archive previous active plan, append 280 IDs preserving original records and update validators/index. Define prioritized user journeys, functional and nonfunctional requirements, non-goals, error states, data ownership and acceptance: Exact contiguous IDs, original historical records unchanged; no resetting statuses. Preserve existing functionality and approved Round 3 decisions. Context: executed early as the Round 3 bootstrap prerequisite (autocreator.md section 7). The migration itself (archive docs/archive/autocreator-round2.md, ledger append MG-302..MG-581 with provenance manifest docs/round3/ledger-append.json, ledger.py/baseline_check.py/test_ledger.py updates) already landed in owner activation commit de63700 against baseline 2aa68f9; this feature audits it with an executable stdlib-only checker scripts/round3_migration_check.py and CTest governance.round3_migration plus negative tests, and verifies test coverage of ledger.py REAL_GATES/NON_MOCK_KINDS and the owner-review title. Must not modify .autonomy/ledger.json or the manifest."
 
 ## Background
 
-The Round 3 migration was performed by the owner in the activation commit `e637254` on top of the
-authorized baseline `c8955b1` (298 pass, 1 pending, 2 blocked, 0 failed among MG-001..MG-301). That commit
+The Round 3 migration was performed by the owner in the activation commit `de63700` on top of the
+authorized baseline `2aa68f9` (298 pass, 1 pending, 2 blocked, 0 failed among MG-001..MG-301). That commit
 archived the Round 2 plan to `docs/archive/autocreator-round2.md`, replaced the root `autocreator.md` with the
 standalone Round 3 plan (MG-302..MG-581), appended 280 pending records to the execution ledger, stored the
 appended records as an immutable provenance manifest (`docs/round3/ledger-append.json`) and extended the ledger
@@ -26,9 +26,9 @@ not perform the migration a second time.
 
 Autonomous run: documented reversible defaults, not owner approvals. No owner blocker identified.
 
-- Q: How does the audit treat the owner-approved wording edit pushed after activation (commit 23e49f4: MG-316 acceptance in the manifest, ledger and plan)? → A: Lead instruction 2026-11-30: compare the ledger with the CURRENT manifest; against the e637254 snapshot, accept and report only the documented free-text edit (FR-015); never reintroduce the earlier wording.
+- Q: How does the audit treat the owner-approved wording edit pushed after activation (commit 51e085d: MG-316 acceptance in the manifest, ledger and plan)? → A: Lead instruction 2026-11-30: compare the ledger with the CURRENT manifest; against the de63700 snapshot, accept and report only the documented free-text edit (FR-015); never reintroduce the earlier wording.
 
-- Q: Where does the audit read the baseline and activation ledgers from, and what happens when they are not reachable? → A: From git (`git show <rev>:.autonomy/ledger.json`) at the baseline `c8955b1` and activation `e637254` revisions; tests may pass replacement files. If git or a revision is unavailable the audit fails with a message naming the revision (no silent pass). The hosted CI checkout already uses full history (`fetch-depth: 0`).
+- Q: Where does the audit read the baseline and activation ledgers from, and what happens when they are not reachable? → A: From git (`git show <rev>:.autonomy/ledger.json`) at the baseline `2aa68f9` and activation `de63700` revisions; tests may pass replacement files. If git or a revision is unavailable the audit fails with a message naming the revision (no silent pass). The hosted CI checkout already uses full history (`fetch-depth: 0`).
 - Q: What exactly is "canonical JSON" for record comparison? → A: The record serialized with sorted keys, compact separators and non-ASCII preserved; two records are equal only if these strings are identical. Nothing is ignored.
 - Q: When a historical record legitimately progresses, which fields may differ? → A: Only if its `state` changed and its `evidence` list strictly extends the baseline list (baseline entries kept as a prefix, at least one new entry). In that case progress fields may differ, but identity fields (id, name, phase, predecessors, slug, spec_path, scope, acceptance) must still be identical. MG-301 is the only record allowed to differ without that rule; its identity fields must still match.
 - Q: What counts as a status reset? → A: A baseline `pass` becoming any other state, or a baseline `blocked`/`failed` becoming `pending`/`in_progress`. Moves between `blocked` and `failed`, or to `pass`, are progress (still subject to the evidence rule above).
@@ -128,7 +128,7 @@ new non-mock evidence kinds, the cumulative owner-review title).
 - **FR-002**: The audit MUST verify the concatenation of the round-1 archive, round-2 archive and active plan declares exactly MG-001..MG-581, unique, contiguous and in order; round-1 archive MUST contribute MG-001..MG-136, round-2 archive MG-137..MG-301 and the active plan MG-302..MG-581.
 - **FR-003**: The audit MUST compare the canonical JSON (sorted keys, compact separators) of each record MG-001..MG-301 at the baseline revision against the current ledger and fail on any difference, except: (a) MG-301 may differ; (b) a record may differ when its state changed and its evidence list strictly extends the baseline evidence list (baseline entries kept as a prefix, at least one new entry). In both exceptions the identity fields (id, name, phase, predecessors, slug, spec_path, scope, acceptance) MUST remain identical. Every allowed difference MUST be listed explicitly in the output as an `allowed:` line.
 - **FR-004**: The audit MUST fail on any status reset of a historical record: a baseline `pass` may never become anything else, and a baseline `blocked` or `failed` may never become `pending` or `in_progress`. This applies to MG-301 as well.
-- **FR-015**: A post-activation edit to the manifest is accepted only when it is listed in the audit's documented-edit table (ID and free-text fields among name, scope, acceptance), the ID is named in `docs/round3/migration.md` together with the phrase "wording edit", and it is reported as an `allowed:` line. Identifiers, dependencies, slugs, spec paths and states may never differ. Failure messages never echo free text (so reworded phrases are not reintroduced into logs). Currently one entry: MG-316 acceptance, owner-approved neutral legal-clearance wording, commit 23e49f4.
+- **FR-015**: A post-activation edit to the manifest is accepted only when it is listed in the audit's documented-edit table (ID and free-text fields among name, scope, acceptance), the ID is named in `docs/round3/migration.md` together with the phrase "wording edit", and it is reported as an `allowed:` line. Identifiers, dependencies, slugs, spec paths and states may never differ. Failure messages never echo free text (so reworded phrases are not reintroduced into logs). Currently one entry: MG-316 acceptance, owner-approved neutral legal-clearance wording, commit 51e085d.
 - **FR-013**: The audit MUST read baseline and activation ledgers from git at the fixed revisions by default, accept replacement files for tests, and fail (never pass) when a revision is unavailable.
 - **FR-014**: The audit MUST end with `round3 migration: OK` and exit 0, or `round3 migration: FAILED (N problems)` and exit 1 (exit 2 when an input is unreadable or a git revision is unavailable), with each problem on a `FAIL:` line naming the ID and field.
 - **FR-005**: The audit MUST verify MG-302..MG-581 in the ledger at the activation revision equal the current manifest entries exactly (canonical JSON), all with state pending and empty evidence and checks, except documented post-activation wording edits (FR-015); and that the manifest header counts are 301/280/581 with the activation baseline revision.
@@ -155,8 +155,8 @@ new non-mock evidence kinds, the cumulative owner-review title).
 
 ### Key Entities
 
-- **Activation baseline**: revision `c8955b1` whose ledger holds the 301 historical records.
-- **Activation revision**: revision `e637254` whose ledger first holds 581 records.
+- **Activation baseline**: revision `2aa68f9` whose ledger holds the 301 historical records.
+- **Activation revision**: revision `de63700` whose ledger first holds 581 records.
 - **Append manifest**: `docs/round3/ledger-append.json`, provenance of the 280 appended records.
 - **Plan sources**: round-1 archive, round-2 archive, active plan.
 - **Allowed change**: a historical record difference permitted by FR-003, always reported.
@@ -172,6 +172,6 @@ new non-mock evidence kinds, the cumulative owner-review title).
 
 ## Assumptions
 
-- The baseline (`c8955b1`) and activation (`e637254`) revisions are reachable in the local clone and in hosted CI (`windows-ci` checks out with `fetch-depth: 0`).
+- The baseline (`2aa68f9`) and activation (`de63700`) revisions are reachable in the local clone and in hosted CI (`windows-ci` checks out with `fetch-depth: 0`).
 - "Allowed later differences" for historical records follow FR-003; any other difference is a failure until the lead explicitly documents it.
 - The audit compares Round 3 records against the manifest using the ledger at the activation revision (exact equality) and against the current ledger for identity fields only, so later legitimate progress on Round 3 features does not break the audit.

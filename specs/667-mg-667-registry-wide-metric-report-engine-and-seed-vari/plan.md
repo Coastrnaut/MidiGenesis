@@ -7,7 +7,7 @@
 ## Summary
 
 One Qt-free mg_core engine owns every registry-wide metric report: `registryReport(composition)` evaluates every
-registered metric (118 on fc24fa1b and on the current main) with its family, kind and unknown status, and a
+registered metric (118 on 1e7fa694 and on the current main) with its family, kind and unknown status, and a
 seed-variance aggregation regenerates N seeds of a generator spec and reports per-metric known/unknown counts, mean,
 sample SD and a 95% percentile bootstrap interval of the mean. The legacy `midigenesis analyze --all` (widened in
 Round 5, paper/code mismatch item 13) is rewired to the engine with byte-identical output. The only new command is

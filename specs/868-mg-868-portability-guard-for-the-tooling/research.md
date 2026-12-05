@@ -18,7 +18,7 @@
   `"\"powershell\": ..."` and `"powershell=not used ..."` and a variable named `cmd`.
 - Alternatives: a plain substring grep (rejected: 20+ comment and manifest-key false positives in the current tree).
 
-## R3 Current tree survey (main 953d9ffd5)
+## R3 Current tree survey (main 7132b439e)
 | File | Rule | Disposition |
 |---|---|---|
 | tools/repo_check/checks/offline_probe_os.cpp | win-header, win32-call | allowlist (lead decision, MG-857) |

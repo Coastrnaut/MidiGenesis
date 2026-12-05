@@ -15,7 +15,7 @@
 - Valid when `libm_files == 0`, or ED1-ED3 hold.
 
 ## SpecAmendment
-- `path` = specs/215-mg-215-genre-specialist/amendments/001.md, `commit` = a7b6f391, `full_deviation` and
+- `path` = specs/215-mg-215-genre-specialist/amendments/001.md, `commit` = 872a6615, `full_deviation` and
   `warn_deviation` (must equal song.h constants), `original_line_present` (bool).
 
 ## EvidenceRecord (claims-docs-check.json)

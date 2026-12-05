@@ -16,7 +16,7 @@ Regenerating the reports (one-off, minutes; tuning set only):
 ```powershell
 build\windows-msvc\tests\Release\compare_tool.exe run --repo . --out docs\benchmarks\round2-comparative-tuning.json
 build\windows-msvc\tests\Release\validity_tool.exe run . --out docs\metrics\validity-study.json
-python -I scripts/research_backlog.py extract --before 2b960d1
+python -I scripts/research_backlog.py extract --before db37450
 ```
 
 Report: `docs/research/round2-iteration-1.md`.

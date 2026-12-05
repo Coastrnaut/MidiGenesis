@@ -5,8 +5,8 @@ All entities are read-only inputs; the audit produces only a report.
 | Entity | Source | Key fields used | Rules |
 |---|---|---|---|
 | Ledger record | `.autonomy/ledger.json` `features[]` | id, name, phase, predecessors, slug, spec_path, scope, acceptance (identity); state, evidence, checks (progress) | IDs MG-001..MG-581, unique, ordered |
-| Baseline ledger | git `c8955b1` | `features[]` (301) | reference for MG-001..MG-301 |
-| Activation ledger | git `e637254` | `features[]` (581) | MG-302..MG-581 must equal the current manifest, except documented wording edits |
+| Baseline ledger | git `2aa68f9` | `features[]` (301) | reference for MG-001..MG-301 |
+| Activation ledger | git `de63700` | `features[]` (581) | MG-302..MG-581 must equal the current manifest, except documented wording edits |
 | Append manifest | `docs/round3/ledger-append.json` | format, baseline_commit, historical_count=301, new_count=280, cumulative_count=581, features[] (280) | all pending, evidence and checks empty; equals activation except documented wording edits (`WORDING_EDITS`) |
 | Plan entry | `docs/archive/autocreator-round1.md`, `docs/archive/autocreator-round2.md`, `autocreator.md` | `#### MG-NNN — Name`, phase heading, `**Dependency:** ... **Spec slug:** ... **Scope:** ... **Acceptance:** ...` | round1 = 001..136, round2 = 137..301, active = 302..581 |
 | Report | audit output | problems[] (`FAIL:`), allowed[] (`allowed:`), info[] | exit 0 iff problems empty |

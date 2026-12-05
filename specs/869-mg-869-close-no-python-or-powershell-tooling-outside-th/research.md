@@ -1,6 +1,6 @@
 # Research: MG-869 (reduced)
 
-## R1 Where the remaining Python and PowerShell lives (inventory at c325a0463)
+## R1 Where the remaining Python and PowerShell lives (inventory at 177d0c630)
 - Decision: classify every tracked .py/.ps1 into permanent places, MG-866 folders, MG-869b files and MG-869c (port)
   files; nothing unexplained.
 - Rationale: the guard must pass on the tree while making every pending file visible.

@@ -4,8 +4,8 @@
 python -I scripts/round3_migration_check.py check
     [--ledger PATH]             default .autonomy/ledger.json
     [--manifest PATH]           default docs/round3/ledger-append.json
-    [--baseline-ledger PATH]    default: git show c8955b1:.autonomy/ledger.json
-    [--activation-ledger PATH]  default: git show e637254:.autonomy/ledger.json
+    [--baseline-ledger PATH]    default: git show 2aa68f9:.autonomy/ledger.json
+    [--activation-ledger PATH]  default: git show de63700:.autonomy/ledger.json
     [--baseline-rev REV]        default 2aa68f9010aff5d81500ea148ff8e408392b360b (used when --baseline-ledger absent)
     [--activation-rev REV]      default de63700c063321275f2438b0f6ac4f28ac1b3232 (used when --activation-ledger absent)
     [--plans R1 R2 ACTIVE]      default: docs/archive/autocreator-round1.md docs/archive/autocreator-round2.md autocreator.md

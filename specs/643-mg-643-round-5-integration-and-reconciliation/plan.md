@@ -76,7 +76,7 @@ folder); a separate Round 5 checker instead of growing `handoff_check.py` (clari
    `--root`, `--ledger`, `--self-test`; prints `round5 handoff: OK (...)` or `ERROR R5H<n> ...`.
 3. `docs/lab/engineering/rounds/round5/handoff.md`: sections per FR-001; statuses from the ledger and the merged history at writing time.
 
-4. Close-out (2026-12-04, base `67d3a1d2`, Round 5 scope frozen by the owner): bring the handoff current (31 of 32
+4. Close-out (2026-12-04, base `b55f8e41`, Round 5 scope frozen by the owner): bring the handoff current (31 of 32
    pass, owner holds, current gate steps), move paths to `docs/lab/engineering/`, and prove with a scratch ledger copy
    that the reconciliation reports `complete` and the checker stays OK once MG-643 is pass; no tool change needed.
    Evidence and the lead's record-time commands: `.autonomy/evidence/MG-643/README.md`.

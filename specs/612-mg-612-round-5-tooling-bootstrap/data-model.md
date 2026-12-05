@@ -6,7 +6,7 @@
 | docs/archive/autocreator-round1.md | MG-001..MG-136 | `#### MG-xxx — Title` |
 | docs/archive/autocreator-round2.md | MG-137..MG-301 | same |
 | docs/archive/autocreator-round3.md | MG-302..MG-581 | same |
-| docs/archive/autocreator-round4.md | MG-582..MG-611 | same (byte-identical to the Round 4 `autocreator.md` at 9c033419) |
+| docs/archive/autocreator-round4.md | MG-582..MG-611 | same (byte-identical to the Round 4 `autocreator.md` at 52df08b1) |
 | autocreator.md | MG-612..MG-643 | same (owner hyphen normalized) |
 
 Entry format unchanged from MG-582 (heading, dependency line, eight-prompt block, post-gate line).

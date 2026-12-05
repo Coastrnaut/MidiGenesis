@@ -39,4 +39,4 @@ MVP = edit-path check; then rules; then the regression evidence.
 
 ## Phase 6: Convergence
 
-- [X] T012 Merge main (which fixes the keyboard reference row, 3b3c1c4), resolve register and test-registration conflicts, rebuild Release and rerun test_keyboard_action_map, governance.* and research.* with logs in .autonomy/evidence/MG-336/ per US3/AC2 (partial)
+- [X] T012 Merge main (which fixes the keyboard reference row, 851f5d5), resolve register and test-registration conflicts, rebuild Release and rerun test_keyboard_action_map, governance.* and research.* with logs in .autonomy/evidence/MG-336/ per US3/AC2 (partial)

@@ -168,7 +168,7 @@ docs/lab/engineering/rounds/round6/process-rules.md
 
 | Test | Module | Covers |
 |---|---|---|
-| governance.r6_premerge_freshness | test_premerge_freshness.py | US1 1-4 (historical replay `d119dc5bfe^` vs `8c9fb5a5^`, planted unticked and clean branches in a temp repo, under 10 s, `agent_slot.ps1 -Check` refusal on a planted slot) |
+| governance.r6_premerge_freshness | test_premerge_freshness.py | US1 1-4 (historical replay `f1176d624e^` vs `2ca3a4c8^`, planted unticked and clean branches in a temp repo, under 10 s, `agent_slot.ps1 -Check` refusal on a planted slot) |
 | governance.r6_ledger_lint | test_ledger_lint.py | US2 1-5 (planted ledger pairs, start record, set copies started_utc) |
 | governance.r6_test_lists_per_area | test_test_lists_per_area.py | US4 1-2 (repo files, planted copies, snapshot vs ctest -N) |
 | governance.r6_generated_files_regenerated | test_generated_files.py | US4 3 (hand-edited and regenerated UX inventory copies) |
@@ -179,10 +179,10 @@ Every module also asserts the negative case of its spec failure line.
 
 ## Data and fixtures
 
-- Historical replays from process-friction.md: `d119dc5bfe^` (MG-202 spec edited after its gate by `8c9fb5a5`), and the
-  merge commits `a340866519` (re-gate after checklist fixes), `127f75a2c7` (tests/CMakeLists.txt conflict) and
-  `f15a9bb396` (UX inventory conflict), used in the evidence file as illustrations (the order and generated-file rules
-  would have routed them); only `d119dc5bfe^` is a pass/fail test input.
+- Historical replays from process-friction.md: `f1176d624e^` (MG-202 spec edited after its gate by `2ca3a4c8`), and the
+  merge commits `ef73eb9090` (re-gate after checklist fixes), `36ad0cc3b9` (tests/CMakeLists.txt conflict) and
+  `d753dad924` (UX inventory conflict), used in the evidence file as illustrations (the order and generated-file rules
+  would have routed them); only `f1176d624e^` is a pass/fail test input.
 - Planted branches, ledgers and specs are built at test time in private temporary git repositories by
   `tests/r6/process/planted.py` (no committed binary fixtures).
 

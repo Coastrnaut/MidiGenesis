@@ -7,7 +7,7 @@
 - Rationale: the Round 5 plan names it as the strategy every feature serves; MG-613 registered it.
 - Alternatives: writing new stages (rejected: research owns the method).
 
-## R2 What exists on main (d94fcab1)
+## R2 What exists on main (2c8ff09e)
 
 - Decision: describe only shipped features: specialist roles (MG-614), theme recurrence (MG-615), whole-melody and
   song metrics (MG-617, MG-623), gate reasons (MG-618), `mgl validate --lint` (MG-619), harmony-aware themes and

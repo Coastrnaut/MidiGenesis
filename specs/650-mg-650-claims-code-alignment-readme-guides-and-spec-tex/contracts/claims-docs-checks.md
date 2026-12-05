@@ -7,7 +7,7 @@ Command: `python -I tests/r6/claims_docs/check_claims_docs.py <sub> [--root DIR]
 | `readme-status` | `governance.r6_readme_status` | `--readme`, `--ledger` | `r6_readme_status: OK round [0-9]+ records [0-9]+; self-test [0-9]+/[0-9]+ planted rejected` |
 | `loopback` | `docs.r6_readme_loopback_wording` | `--readme`, `--policy` | `r6_readme_loopback_wording: OK [0-9]+ triggers; self-test [0-9]+/[0-9]+ planted rejected` |
 | `engines` | `docs.r6_engines_determinism_scope` | `--guide`, `--generators` | `r6_engines_determinism_scope: OK [0-9]+ libm files; self-test [0-9]+/[0-9]+ planted rejected` |
-| `spec215` | `docs.r6_spec215_soft_tempo` | `--spec`, `--amendment`, `--constants` | `r6_spec215_soft_tempo: OK commit a7b6f391 full [0-9.]+ warn [0-9.]+; self-test [0-9]+/[0-9]+ planted rejected` |
+| `spec215` | `docs.r6_spec215_soft_tempo` | `--spec`, `--amendment`, `--constants` | `r6_spec215_soft_tempo: OK commit 872a6615 full [0-9.]+ warn [0-9.]+; self-test [0-9]+/[0-9]+ planted rejected` |
 | `evidence` | (not a test) | `--out P` | writes the evidence JSON; exit 0 only when all four pass |
 
 Before its OK line, `loopback` prints one line per trigger: `trigger <Name> <never|always|after_acceptance> "<README phrase>"`;

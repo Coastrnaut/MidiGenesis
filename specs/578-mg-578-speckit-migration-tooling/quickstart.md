@@ -1,6 +1,6 @@
 # Quickstart: MG-578 migration audit
 
-Prerequisites: a full-history clone (revisions `c8955b1` and `e637254` present), Python 3.10+, `git` on PATH.
+Prerequisites: a full-history clone (revisions `2aa68f9` and `de63700` present), Python 3.10+, `git` on PATH.
 
 1. Live audit: `python -I scripts/round3_migration_check.py check` → ends with `round3 migration: OK`, exit 0.
 2. Negative tests: `python -I tests/scripts/test_round3_migration.py` → all tests pass (each plants one defect in an in-memory or temp copy and expects a `FAIL:` naming the ID).

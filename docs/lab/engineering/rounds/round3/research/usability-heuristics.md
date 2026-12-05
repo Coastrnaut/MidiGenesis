@@ -32,7 +32,7 @@ between primary and secondary information; C8 make important information salient
 
 ## Method
 
-One evaluator (this agent) inspected the source of the reviewed revision e637254 (src/gui unchanged at the commit
+One evaluator (this agent) inspected the source of the reviewed revision de63700 (src/gui unchanged at the commit
 that adds this note) against H1-H10 (S313, read with S314) and C1-C8 (S315). Inspection mode: reading the Qt Widgets
 code paths that build menus, docks, dialogs and editors and reasoning about their behaviour, including Qt default
 behaviour where stated. No interactive session was run and no screenshot was taken. Every finding cites the file and
