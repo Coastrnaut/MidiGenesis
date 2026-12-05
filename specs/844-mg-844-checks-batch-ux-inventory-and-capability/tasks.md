@@ -48,11 +48,11 @@ case is shown to fail on its planted defect.
 
 ## Phase 5: Polish and evidence
 
-- [ ] T020 Test-count check `ctest --preset windows-msvc-release -N -R "^(ux\.inventory_drift|ux\.capability_map|governance\.ia_catalogue|governance\.r6_repo_check_batch_parity)"` = Total Tests 4 (strict anchors check per name), log in .autonomy/evidence/MG-844/named-tests.log with the run of the named tests and the three negative tests
+- [X] T020 Test-count check `ctest --preset windows-msvc-release -N -R "^(ux\.inventory_drift|ux\.capability_map|governance\.ia_catalogue|governance\.r6_repo_check_batch_parity)"` = Total Tests 4 (strict anchors check per name), log in .autonomy/evidence/MG-844/named-tests.log with the run of the named tests and the three negative tests
 - [X] T021 Portability scan (no windows.h, Win32, cmd, powershell in the new files) into .autonomy/evidence/MG-844/portability.log
 - [X] T022 Core-release build and tests: skipped (B6, gate covers)
-- [ ] T023 Merge main, Release build, full Release ctest (-j 8, below normal) into .autonomy/evidence/MG-844/full-release-ctest.log; rerun load timeouts alone
-- [ ] T024 Evidence summary .autonomy/evidence/MG-844/summary.md (commands, exit codes, log sha256, revision); checklist count 0; P9 report
+- [X] T023 Merge main, Release build, full Release ctest (-j 8, below normal) into .autonomy/evidence/MG-844/full-release-ctest.log; rerun load timeouts alone
+- [X] T024 Evidence summary .autonomy/evidence/MG-844/summary.md (commands, exit codes, log sha256, revision); checklist count 0; P9 report
 
 ## Dependencies
 
