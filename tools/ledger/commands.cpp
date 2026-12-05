@@ -673,7 +673,7 @@ std::optional<RoundCfg> roundCfg(long long r, const Paths& P) {
                         "docs/lab/engineering/rounds/archive/autocreator-round3.md",
                         "docs/lab/engineering/rounds/round4/ledger-append.json",
                         "docs/lab/engineering/rounds/round4/round4-plan.md",
-                        "midigenesis.round4.ledger_append_provenance", "", "python scripts/ledger.py validate",
+                        "midigenesis.round4.ledger_append_provenance", "", "mg_ledger validate",
                         "Round 4 (AI-first studio) owner authorized 2026-12-01; the 581 prior records are preserved "
                         "exactly as data (digest baseline_records_sha256 at baseline_revision); 29 new records "
                         "appended pending by `ledger.py extend --round 4`; never re-append.",
@@ -683,7 +683,7 @@ std::optional<RoundCfg> roundCfg(long long r, const Paths& P) {
                         "docs/lab/engineering/rounds/archive/autocreator-round4.md",
                         "docs/lab/engineering/rounds/round5/ledger-append.json",
                         "docs/lab/engineering/rounds/round5/round5-plan.md",
-                        "midigenesis.round5.ledger_append_provenance", "round4", "python scripts/ledger.py validate",
+                        "midigenesis.round5.ledger_append_provenance", "round4", "mg_ledger validate",
                         "Round 5 (full songs and albums with Claude and Qwen) owner approved 2026-12-03; the 611 "
                         "prior records (Round 4 owner amendment MG-611 included) are preserved exactly as data "
                         "(digest baseline_records_sha256 at baseline_revision); 32 new records appended pending by "
