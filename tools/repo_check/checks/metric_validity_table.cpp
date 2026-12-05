@@ -136,12 +136,12 @@ std::string firstDifference(const std::string& expected, const std::string& actu
 std::vector<std::string> compare(const V& exp, const std::optional<std::string>& committed) {
     auto problems = cardProblems(exp.get("metrics"));
     if (!problems.empty()) return problems;
-    if (!committed) return {std::string(kTableRel) + " is missing; run python -I scripts/metric_validity_table.py write"};
+    if (!committed) return {std::string(kTableRel) + " is missing; run mg_repo_check metric-validity-table write"};
     const std::string fresh = render(exp);
     const std::string have = replaceAll(*committed, "\r\n", "\n");
     if (have != fresh)
         return {std::string(kTableRel) + " is stale (" + firstDifference(fresh, have) +
-                "); run python -I scripts/metric_validity_table.py write"};
+                "); run mg_repo_check metric-validity-table write"};
     return {};
 }
 
@@ -252,7 +252,7 @@ int run(const Context& ctx) {
         return kExitOk;
     }
     if (cmd != "check") {
-        std::cout << "usage: metric_validity_table.py [check|write]\n";
+        std::cout << "usage: metric-validity-table [check|write]\n";
         return kExitError;
     }
     auto committed = readText(ctx.root / pathFromUtf8(kTableRel));
@@ -321,7 +321,7 @@ void selfTest(Cases& c, const Context&) {
                                     s.contains("metric validity table: FAILED (1 problem(s))"),
                  "edited table must be stale");
         t.remove(kTableRel);
-        c.expect("missing-table", check(t).contains(std::string(kTableRel) + " is missing; run python -I scripts/metric_validity_table.py write"),
+        c.expect("missing-table", check(t).contains(std::string(kTableRel) + " is missing; run mg_repo_check metric-validity-table write"),
                  "missing table");
     }
     struct Bad {
