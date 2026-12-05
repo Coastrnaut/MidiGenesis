@@ -217,7 +217,8 @@ int run(const Context& ctx) {
     }
     const auto cur = readText(docPath);
     if (!cur) {
-        std::cout << "FAIL: " << shown << " unreadable ([Errno 2] No such file or directory: '" << shown << "')\n";
+        // Python prints the OSError text: "[Errno 2] No such file or directory: " + repr(path)
+        std::cout << "FAIL: " << shown << " unreadable ([Errno 2] No such file or directory: " << strRepr(shown) << ")\n";
         return kExitDefects;
     }
     std::string have = universalNewlines(*cur);
