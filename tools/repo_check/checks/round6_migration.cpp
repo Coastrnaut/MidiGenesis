@@ -360,6 +360,7 @@ struct Scope {
     vector<string> appliedNames;
     vector<Am> amendments;
     vector<string> amended, errors;
+    std::set<string> engineering;  // MG ids of engineering amendments: ledger records without an R6 plan entry
     long long newAll = NEW, totalAll = TOTAL;
 };
 
@@ -376,6 +377,7 @@ Scope scope(const Value& idMap, const Value& proposal) {
         m.provenance = a.provenance;
         for (const auto& [r6, id] : a.pairs) m.ids.push_back(id);
         m.ids.insert(m.ids.end(), a.mgOnly.begin(), a.mgOnly.end());  // MG-870: engineering amendment MG ids
+        s.engineering.insert(a.mgOnly.begin(), a.mgOnly.end());
         m.pairs = a.pairs;
         m.baseCount = base;
         m.manifest = string(ROUND6_DIR) + "/ledger-amend-" + a.name + ".json";
@@ -384,7 +386,7 @@ Scope scope(const Value& idMap, const Value& proposal) {
         s.amendments.push_back(m);
     }
     for (const auto& a : s.amendments) s.amended.insert(s.amended.end(), a.ids.begin(), a.ids.end());
-    s.newAll = NEW + static_cast<long long>(s.amended.size());
+    s.newAll = NEW + static_cast<long long>(s.amended.size() - s.engineering.size());
     s.totalAll = TOTAL + static_cast<long long>(s.amended.size());
     return s;
 }
@@ -498,7 +500,8 @@ PlanMap auditPlans(const Inputs& x, Report& r, const Scope& S) {
     for (const auto& [fid, b] : act)
         if (!own.count(fid)) extra.insert(fid);
     for (const auto& fid : extra)
-        if (FIRST <= num(fid) && num(fid) <= S.totalAll) r.problems.push_back(fid + " plan: not in " + ROUND6_PLAN);
+        if (FIRST <= num(fid) && num(fid) <= S.totalAll && !S.engineering.count(fid))
+            r.problems.push_back(fid + " plan: not in " + ROUND6_PLAN);
     if (static_cast<long long>(own.size()) != S.newAll)
         r.problems.push_back(string(ROUND6_PLAN) + ": " + std::to_string(own.size()) + " entries, expected " +
                              std::to_string(S.newAll));
