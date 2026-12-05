@@ -90,13 +90,13 @@ CatalogInfo adherenceCatalog() {
         "failed_fields": {"type": "array", "items": {"type": "string"}},
         "plan_vs_brief": {"type": "object", "description": "tempo, metre, key, length, sections: {given, requested, actual, pass, margin, unit, tolerance, stated_in_text?}"},
         "brief_source": {"type": "string"},
-        "score_vs_plan": {"type": "object", "required": ["tempo", "metre", "key", "length", "sections", "chords"],
+        "score_vs_plan": {"type": "object",
             "description": "each field {given, requested, actual, pass (bool or null), margin (actual - requested, or null), unit, tolerance}"},
-        "realised_key": {"type": "object", "required": ["evidence", "key", "confidence", "rule"]},
-        "shipped": {"type": "object", "required": ["evidence", "key", "confidence", "label"]},
+        "realised_key": {"type": "object", "description": "evidence notes_only, key, confidence, rule"},
+        "shipped": {"type": "object", "description": "evidence notes_and_final_chord, key, confidence, label shipped"},
         "declared_key": {"type": "string"},
-        "chord_fit": {"type": "object", "required": ["threshold", "threshold_status", "in_outcome", "tracks"]},
-        "inputs": {"type": "object", "required": ["plan"]},
+        "chord_fit": {"type": "object", "description": "threshold, threshold_status uncalibrated, in_outcome false, tracks"},
+        "inputs": {"type": "object", "description": "plan and brief: {file, sha256}"},
         "note": {"type": "string"}}})js");
     c.outcomes = {"pass", "fail"};
     c.sideEffect = "read";  // reads the plan, brief and song; writes nothing
