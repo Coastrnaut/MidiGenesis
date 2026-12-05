@@ -16,4 +16,5 @@ an automated structural inventory, not user research. No human evaluated the UI 
 
 Deviation from the initial plan (both platforms for captures): offscreen captures were taken and inspected on
 2026-11-30; their text rendered as boxes on this host, so only `windows`-platform captures are committed. The
-`--platforms` option of `scripts/ux_inventory.py screenshots` can still produce offscreen captures.
+`-DMODE=screenshots -DPLATFORMS=...` run of `tests/repo_check/r6-268/ux_inventory_driver.cmake` can still produce
+offscreen captures.

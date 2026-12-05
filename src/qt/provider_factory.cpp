@@ -291,6 +291,10 @@ Result<std::unique_ptr<ProviderChain>> ProviderFactory::build(ProviderChainOptio
     {
         auto b = std::make_unique<BudgetedProvider>(*cur, limits, std::move(o.prices), std::move(o.approver));
         b->setDefaultModel(chain->planModel_);
+        // RP-179 C12-R1: a real adapter at a non-loopback destination is billable; without a price it needs the
+        // person's recorded approval (budget.price_missing otherwise, nothing sent).
+        const bool billableDestination = o.claude ? !endpointIsLoopback(o.claude->baseUrl) : remote;
+        b->setUnpricedAdmission({billableDestination && !mockAdapter, o.unpricedApproved});
         if (o.accountLabel) b->setAccountLabel(std::move(o.accountLabel));
         if (o.retryOwner == RetryOwner::DurablePolicy) {
             RetryPolicy none;  // MG-177 loop disabled: one call per send

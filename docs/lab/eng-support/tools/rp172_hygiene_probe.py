@@ -10,6 +10,9 @@ tool counts directories and files per top-level entry with os.scandir (no file c
 `rglob("CMakeLists.txt")` per top-level entry, and counts `git ls-files` entries and their total bytes (the
 hygiene secret scan reads every tracked file). Default roots: this worktree and the shared checkout
 (C:/GIT/MidiGenesis), both read-only. Output: JSON to --out (default out/eng-support/rp172/tree_probe.json).
+
+Note 2026-12-05: the three Python checkers named above were ported to C++ (MG-848, MG-849); the probe itself
+only walks directories and still runs. Map: docs/lab/process/cpp-tooling-renames.md.
 """
 from __future__ import annotations
 

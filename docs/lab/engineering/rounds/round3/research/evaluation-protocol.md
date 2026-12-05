@@ -2,7 +2,7 @@
 
 Round 3 research note. Access date for every source: 2026-11-30 (read-only page fetches). The protocol itself is
 [docs/lab/engineering/rounds/round3/evaluation/protocol.md](../evaluation/protocol.md); validate with
-`python -I scripts/evaluation_protocol_check.py` (CTest `governance.evaluation_protocol`).
+`mg_repo_check evaluation-protocol` (CTest `governance.evaluation_protocol`).
 
 ## Scope and non-goals
 

@@ -101,8 +101,8 @@ const char* kPlan = "MGL 1\nCOMPOSITION \"Late check\"\nPPQ 96\nTEMPO 100\nKEY C
 
 MG_TEST_MAIN(r6_role_late_answer_kept_check) {
     // US3 scenario 4: the default deadline is no shorter than either provider timeout.
-    LA_CHECK(kRoleDeadlineMs >= 120000);  // Claude adapter timeout
-    LA_CHECK(kRoleDeadlineMs >= 300000);  // LM Studio preset (kLocalDefaultTimeoutMs)
+    static_assert(kRoleDeadlineMs >= 120000, "role deadline shorter than the Claude adapter timeout");
+    static_assert(kRoleDeadlineMs >= 300000, "role deadline shorter than the LM Studio preset (kLocalDefaultTimeoutMs)");
     LA_CHECK(ProviderBudget{}.maxMillis == kRoleDeadlineMs);
 
     // US3 scenarios 1-2: a 90 s answer at the default deadline is used with its tokens; the ledger has its cost.

@@ -45,7 +45,7 @@ loader, which R6-158 and R6-160 read instead of re-mining).
 New files: src/orchestration/critique_check*.cpp,
 include/midigenesis/orchestration/critique_check*.h, src/cli/studio_bench.cpp,
 src/cli/studio_critique_*.cpp, src/mcp/critique_check_tools.cpp (a read-only product MCP tool over mg_core, not a
-probe), scripts/r6/bench/, tests/r6/bench/, tests/r6/critique/. Review fixes: every CLI front end is a
+probe), scripts/experiments/evidence.py, tests/r6/bench/, tests/r6/critique/. Review fixes: every CLI front end is a
 `midigenesis_ws studio <group> <verb>` command registered in the R6-061 table (finding 2), in a file named
 src/cli/studio_*.cpp that src/cli/studio_sources.cmake collects with no CMake edit (finding 3); verdicts travel in
 `result.outcome` under the one R6-061 exit-code table (finding 13); R6-158 is split into the statement splitter
@@ -110,7 +110,7 @@ th("T27", "C04-R3, C05-R1, C06-R1, C06-R4",
 # ---------------------------------------------------------------- Y performance and cost model
 F(151, "Headless performance benchmark suite for engines, analysis and the song pipeline", "Y",
   [R + "001", R + "004", R + "005", R + "061"], "T26", "build", "offline", [], [],
-  ["src/cli/studio_bench.cpp", "scripts/r6/bench/", "tests/r6/bench/"],
+  ["src/cli/studio_bench.cpp", "scripts/experiments/evidence.py", "tests/r6/bench/"],
   "Ship `midigenesis_ws studio bench run` (studio envelope, JSON out, R6-061 exit-code table: a completed benchmark "
   "exits 0 with `result.outcome` ok|stage_failed and the failed stage named, bad input exits 2 or 5; batch through "
   "`studio run --script`): "
@@ -139,7 +139,7 @@ F(151, "Headless performance benchmark suite for engines, analysis and the song 
     "global state.")],
   "Architecture: studio handler (src/cli/studio_bench.cpp in mg_studio_cli, Qt-free) calls mg_core entry points "
   "directly and serialises JSON; peak working set read through the Windows process API in that handler only; Python "
-  "under scripts/r6/bench/ (`python -I`) validates reports and aggregates; mg_core (Qt-free) is unchanged.")
+  "under scripts/experiments/evidence.py (`python -I`) validates reports and aggregates; mg_core (Qt-free) is unchanged.")
 
 F(157, "E46 performance scaling census", "Y", [R + "002", R + "003", R + "151", R + "061"], "T26",
   "experiment", "offline",
@@ -159,13 +159,13 @@ F(157, "E46 performance scaling census", "Y", [R + "002", R + "003", R + "151", 
     "another source commit as `not_run: wrong_build`); the binary sha256 is recorded as information only; Debug is "
     "never timed."),
    ("Registered run inside ctest?", "No: research.r6_e46 runs only the runner self-check and the dry run; the "
-    "registered run is started with `python -I scripts/r6/run_experiment.py E46` outside ctest, so the parallel test "
+    "registered run is started with `python -I scripts/experiments/run_experiment.py E46` outside ctest, so the parallel test "
     "jobs never share the timed process window.")],
   "Architecture: the R6-002 runner reads the frozen entry E46 (hash-checked) and drives only `midigenesis_ws "
   "studio` commands from the R6-061 table, with JSON in and out (`studio bench run`, one process invocation per "
   "cell) over the frozen grid, without any load check; the experiment adds only `python -I` scripts and frozen inputs under "
   "tests/r6/e46/ and writes results to docs/lab/engineering/rounds/round6/results/E-46/ with manifest, attempts and deviations. Qt-free "
-  "boundary: no product source, CMake or link change; the scripts insert scripts/r6/ into sys.path explicitly and "
+  "boundary: no product source, CMake or link change; the scripts insert scripts/experiments/ into sys.path explicitly and "
   "import the one stats package, and every product action goes through the shipped Release binaries named in the "
   "manifest. Tests: research.r6_e46 runs the runner self-check and a dry run on a two-unit subset with the "
   "mock provider (manifest complete, outcome field present); the full registered run is started by the runner "
@@ -174,7 +174,7 @@ F(157, "E46 performance scaling census", "Y", [R + "002", R + "003", R + "151", 
 # ---------------------------------------------------------------- Z critique faithfulness
 F(211, "Frozen critique statement generator for checker validation", "Z", [R + "004", R + "069"], "T27",
   "research-only", "offline", ["C04-R3", "C06-R4"], [],
-  ["scripts/r6/critique_statements/generate.py", "scripts/r6/critique_statements/templates.json",
+  ["scripts/experiments/validity.py", "scripts/experiments/critique_templates.json",
    "tests/r6/critique/validation_set/"],
   "Added for review findings 8 and 14: a deterministic template generator, written and frozen before any checker "
   "code exists (R6-158 and R6-210 depend on it) and by a different feature agent than the checker, writes the E48 "
@@ -196,8 +196,8 @@ F(211, "Frozen critique statement generator for checker validation", "Z", [R + "
   [("Why a separate feature?", "So the agent that writes the checker never writes the statements it is scored on."),
    ("Limits?", "Template statements are cleaner than free model prose; E48 therefore also reports the splitter's "
     "recall on real stored text (R6-158) and treats stored critiques descriptively."),
-   ("Language?", "English; `python -I`, standard library only, explicit sys.path insert for scripts/r6/.")],
-  "Architecture: a `python -I` standard-library generator (scripts/r6/critique_statements/generate.py with "
+   ("Language?", "English; `python -I`, standard library only, explicit sys.path insert for scripts/experiments/.")],
+  "Architecture: a `python -I` standard-library generator (scripts/experiments/validity.py with "
   "templates.json) writes the 600-statement E48 validation set from measured facts of the R6-004 songs and a "
   "sha256 manifest, frozen before any checker code exists. Qt-free boundary: no C++ or CMake; facts come from "
   "`studio analyze --all` output files. Tests: governance.r6_critique_validation_set checks byte-identical "
@@ -388,7 +388,7 @@ F(163, "E47 critique counterfactual fault recall", "Z", [R + "002", R + "161", R
   "studio` commands from the R6-061 table, with JSON in and out (`studio critique check|counterfactual`) on the "
   "frozen songs and fault classes; the experiment adds only `python -I` scripts and frozen inputs under "
   "tests/r6/e47/ and writes results to docs/lab/engineering/rounds/round6/results/E-47/ with manifest, attempts and deviations. Qt-free "
-  "boundary: no product source, CMake or link change; the scripts insert scripts/r6/ into sys.path explicitly and "
+  "boundary: no product source, CMake or link change; the scripts insert scripts/experiments/ into sys.path explicitly and "
   "import the one stats package, and every product action goes through the shipped Release binaries named in the "
   "manifest. Tests: research.r6_e47 first runs the runner self-check and a dry run on a two-unit subset with the "
   "mock provider (manifest complete, outcome field present), then the full registered run.")
@@ -413,7 +413,7 @@ F(164, "E48 unsupported-statement rate and explanation consistency", "Z",
   "studio` commands from the R6-061 table, with JSON in and out (`studio critique check|consistency`) on the "
   "frozen R6-211 validation set, then the stored-critique subset; the experiment adds only `python -I` scripts and "
   "frozen inputs under tests/r6/e48/ and writes results to docs/lab/engineering/rounds/round6/results/E-48/ with manifest, attempts and "
-  "deviations. Qt-free boundary: no product source, CMake or link change; the scripts insert scripts/r6/ into "
+  "deviations. Qt-free boundary: no product source, CMake or link change; the scripts insert scripts/experiments/ into "
   "sys.path explicitly and import the one stats package, and every product action goes through the shipped Release "
   "binaries named in the manifest. Tests: research.r6_e48 first runs the runner self-check and a dry run on a "
   "two-unit subset with the mock provider (manifest complete, outcome field present), then the full registered "

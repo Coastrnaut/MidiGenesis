@@ -32,6 +32,9 @@ struct StudioProviderPrefs {
     bool shareTitle = false;
     bool shareTrackNames = false;
     bool inspectPayload = false;           // MG-487: show the exact payload and approve it before each studio request
+    // RP-179 C12-R1: the person's explicit, recorded approval to send to a billable model that has no price (cost then
+    // unknown, never zero). Off by default: without a price such a request is refused with budget.price_missing.
+    bool allowUnpricedBillable = false;
 };
 
 // Blank -> unknown (nullopt). Codes: price.invalid (not a finite number), price.range (< 0 or > 1e6).
@@ -47,9 +50,10 @@ mg::ai::BudgetLimits budgetLimitsFor(const StudioProviderPrefs& p);
 // MG-833 (RP-178 F5-04): the limits of a studio AI chain (composer session, AI song flow): the stricter of each Provider
 // Studio limit and the optional derived limit (0 = unlimited), with no automatic rate-limit retry (no resend).
 mg::ai::BudgetLimits studioChainLimits(const StudioProviderPrefs& p, const std::optional<mg::ai::BudgetLimits>& derived = std::nullopt);
-// Worst-case output cost of one request (maxOutputTokens at the output price), e.g.
-// "0.015000 USD (worst-case output estimate from your prices)", or "unknown (<reason>)". Input cost is not included
-// because the input size is only known when a request is built.
+// Preflight estimate of the output cost of one request (maxOutputTokens at the output price), e.g.
+// "0.015000 USD (preflight estimate of the output side from your prices and max_tokens, not a provider count)", or
+// "unknown (<reason>)". Input cost is not included because the input size is only known when a request is built. An
+// estimate (RP-179 C12-R1): recorded spend uses the usage the provider reports.
 QString worstCaseCostText(const StudioProviderPrefs& p, const QString& model, int maxOutputTokens);
 
 }  // namespace mg::qt

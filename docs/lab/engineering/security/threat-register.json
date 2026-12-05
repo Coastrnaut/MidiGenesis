@@ -2,7 +2,7 @@
   "schema": "midigenesis.threat-register",
   "version": 1,
   "scale": ["low", "medium", "high"],
-  "note": "MG-144. Checked by scripts/threat_check.py (CTest governance.threat_model). An implemented mitigation must cite registered CTest names (stem::function pins one QtTest function); a planned one names the round-2 feature that will deliver it. Nothing here is claimed beyond what the cited tests prove.",
+  "note": "MG-144. Checked by mg_repo_check threat-model (CTest governance.threat_model). An implemented mitigation must cite registered CTest names (stem::function pins one QtTest function); a planned one names the round-2 feature that will deliver it. Nothing here is claimed beyond what the cited tests prove.",
   "surface_allowlist": [
     {"file": "src/qt/sandbox.cpp", "call": "CreateProcess", "justification": "launches a manifest-approved local extension executable suspended inside an AppContainer and Job Object with no network capability (test_sandbox)"},
     {"file": "src/qt/worker.cpp", "call": "QProcess", "justification": "starts the sandboxed local worker host from a validated manifest path; program is never taken from prompts, model output or tool arguments (test_worker_host)"},

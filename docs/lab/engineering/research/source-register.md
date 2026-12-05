@@ -1646,7 +1646,7 @@ Added 2026-11-30 for transport, tempo/meter playback, instrument preview selecto
 
 ### Round 3 human factors and DAW research (MG-304..MG-308) (31)
 
-Round 3 entries carry the extra fields method, alternatives and test; they inform Round 3 features only and are validated per feature by `python -I scripts/round3_research_check.py`.
+Round 3 entries carry the extra fields method, alternatives and test; they inform Round 3 features only and are validated per feature by `mg_repo_check round3-research`.
 
 **S310** Saleema Amershi; Dan Weld; Mihaela Vorvoreanu; Adam Fourney; Besmira Nushi; Penny Collisson; Jina Suh; Shamsi Iqbal; Paul N. Bennett; Kori Inkpen; Jaime Teevan; Ruth Kikin-Gil; Eric Horvitz (2019). *Guidelines for Human-AI Interaction*. Proceedings of the 2019 CHI Conference on Human Factors in Computing Systems (CHI 2019), ACM. DOI 10.1145/3290605.3300233; <https://www.microsoft.com/en-us/research/publication/guidelines-for-human-ai-interaction/>. Accessed 2026-11-30; verification: full text (Crossref record for the DOI; Microsoft Research publication page (abstract); author-hosted camera-ready full text on the Microsoft Research site (Sections 1-8, Tables 1-4). The ACM Digital Library page refused automated access (HTTP 403) and was not read.).
 

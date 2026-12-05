@@ -50,9 +50,42 @@ struct CostEstimate {
 CostEstimate estimateCost(const TokenUsage& u, const PriceTable& prices, const std::string& model);
 std::string formatCost(const CostEstimate& c);  // "0.033000 USD (estimate from user prices)" | "unknown (<reason>)"
 
-// Pessimistic input-token bound before sending: ceil(chars / 2) + 16 per turn, system prompt, tool definitions and
-// output schema included. A labeled estimate, not a provider count.
+// Input-token estimate before sending: ceil(chars / 2) + 16 per turn, system prompt, tool definitions and output schema
+// included. A labeled estimate from a character heuristic, not a provider count and not a guaranteed bound (RP-179
+// C12-R1): the recorded MG-286 Claude requests reported up to about 20 % more input tokens than this estimate
+// (core.budget_estimate_vs_recorded). The name is kept for compatibility.
 std::int64_t estimateInputTokensUpperBound(const StructuredRequest& req);
+
+// RP-179 C12-R1: what the preflight admits a request on. Every number is an estimate made before sending: the input
+// side from estimateInputTokensUpperBound, the output side from the request's max_tokens, the cost from the person's
+// prices. Recorded spend comes later from the usage the provider reports (or, when none is reported, from this
+// estimate, labelled so). `providerCount` is always false here.
+inline constexpr const char* kPreflightEstimateLabel =
+    "preflight estimate (input tokens from a character heuristic, not a provider count; cost from your prices); "
+    "recorded spend uses the provider's reported usage";
+// Documented tolerance of the input estimate against provider-reported input tokens: |reported / estimate - 1| <= 0.25.
+// Requests outside it are reported as deviations (core.budget_estimate_vs_recorded).
+inline constexpr double kPreflightInputTolerance = 0.25;
+struct PreflightEstimate {
+    std::int64_t inputTokens = 0;   // estimate, not a provider count
+    std::int64_t outputTokens = 0;  // the request's max_tokens (0 when unset)
+    CostEstimate cost;              // from the person's prices; unknown without a complete price
+    bool providerCount = false;
+    std::string label = kPreflightEstimateLabel;
+};
+PreflightEstimate preflightEstimate(const StructuredRequest& req, const PriceTable& prices, const std::string& model);
+
+// RP-179 C12-R1: admission of a billable request without a configured price. A request is billable when it goes to a
+// real (non-mock) provider at a destination other than this machine. When no complete price (input and output) is
+// configured for its model, the preflight cost cannot be estimated, so the request is refused before anything is sent
+// with kPriceMissingCode unless the person recorded an explicit approval to send without a price (never automatic and
+// never taken from an over-cap approver). An approved attempt is marked approvedUnpriced in the ledger and its cost
+// stays "unknown", never zero. Default: not billable (core callers opt in; the shared provider factory sets it).
+inline constexpr const char* kPriceMissingCode = "budget.price_missing";
+struct UnpricedAdmission {
+    bool billable = false;
+    bool approvedByPerson = false;
+};
 
 // ---------------- limits ----------------
 struct BudgetLimits {
@@ -109,6 +142,7 @@ struct AttemptRecord {
     std::int64_t chargedOutput = 0;
     CostEstimate cost;
     bool approvedOverCap = false;
+    bool approvedUnpriced = false;  // RP-179 C12-R1: sent without a configured price on the person's recorded approval
     std::string failureCode;  // empty on success
     std::int64_t waitBeforeMs = 0;  // pace or retry wait before this attempt
     std::string account;      // key-file account e-mail the attempt used (MG-169 amendment); empty otherwise
@@ -175,8 +209,12 @@ public:
     void setRetryPolicy(RetryPolicy p) { policy_ = std::move(p); }
     // Key-file amendment: called for every attempt to attribute it to the active account (e.g. AccountPool::activeEmail).
     void setAccountLabel(std::function<std::string()> label) { accountLabel_ = std::move(label); }
+    // RP-179 C12-R1: see UnpricedAdmission (refusal code kPriceMissingCode).
+    void setUnpricedAdmission(UnpricedAdmission a) { unpriced_ = a; }
+    const UnpricedAdmission& unpricedAdmission() const { return unpriced_; }
 
 private:
+    UnpricedAdmission unpriced_;
     std::function<std::string()> accountLabel_;
     std::optional<RetryPolicy> policy_;
     std::string defaultModel_;
@@ -193,10 +231,11 @@ private:
     BudgetLedger ledger_;
 
     StructuredResponse sendOnce(const StructuredRequest& req);
-    std::optional<ProviderFailure> preflight(const StructuredRequest& req, const std::string& model, int retryIndex, bool* approved);
+    std::optional<ProviderFailure> preflight(const StructuredRequest& req, const std::string& model, int retryIndex, bool* approved,
+                                             bool* approvedUnpriced);
     std::optional<ProviderFailure> pace(std::int64_t* waited);
     void recordResult(const StructuredRequest& req, const std::string& model, int retryIndex, bool approved, std::int64_t waited,
-                      const StructuredResponse& r);
+                      const StructuredResponse& r, bool approvedUnpriced = false);
 };
 
 // True when a failure happened before the provider could have transmitted anything (policy, consent, credential,

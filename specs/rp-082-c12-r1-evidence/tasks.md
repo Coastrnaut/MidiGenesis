@@ -9,7 +9,7 @@ Single writer: RP-082 → RP-083 → RP-084 → RP-085 edit `C12.json` serially 
 
 All paths are relative to `C:/GIT/MidiGenesis`. Shell commands set `SPECIFY_FEATURE_DIRECTORY=specs/rp-082-c12-r1-evidence`
 and `SPECIFY_FEATURE_NO_PERSIST=1`; Python runs with `-I`; scratch (backups and temporary text only) in
-`C:/Users/rpanc/AppData/Local/Temp/claude/86cb68cd55a1d0bc/11a82ecd-8dae-4e3c-9afd-47feb53dc079/scratchpad/sk-c12/`;
+`%USERPROFILE%/AppData/Local/Temp/claude/86cb68cd55a1d0bc/11a82ecd-8dae-4e3c-9afd-47feb53dc079/scratchpad/sk-c12/`;
 the audit trace lives in `specs/rp-082-c12-r1-evidence/verification.md`.
 
 ## Phase 1: Setup

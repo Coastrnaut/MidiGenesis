@@ -37,6 +37,7 @@
 #include "midigenesis/ai/ai.h"
 #include "midigenesis/qt/keyfile.h"
 #include "midigenesis/qt/llm.h"
+#include "midigenesis/qt/studioprefs.h"  // RP-179 C12-R1
 
 namespace mg::gui {
 
@@ -830,6 +831,12 @@ QString ModelManager::testConnection() {
     qt::ProviderChainOptions o;  // MG-482: shared pipeline (MG-486: a status check; refused without a consent source when required)
     o.entry = qt::ProviderEntryPoint::ModelsConnectionTest;
     o.local = *cfg;
+    {  // RP-179 C12-R1: a non-loopback endpoint is billable; the studio prices and recorded unpriced approval apply
+        std::unique_ptr<QSettings> st(settingsFile_.isEmpty() ? new QSettings() : new QSettings(settingsFile_, QSettings::IniFormat));
+        const qt::StudioProviderPrefs sp = qt::loadStudioProviderPrefs(*st);
+        o.prices = qt::priceTableFor(sp);
+        o.unpricedApproved = sp.allowUnpricedBillable;
+    }
     auto built = factory_->build(std::move(o));
     if (!built) {
         testResult_->setText(tr("Not contacted: %1.").arg(QString::fromStdString(built.error().message)));

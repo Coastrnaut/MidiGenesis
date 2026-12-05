@@ -1,4 +1,4 @@
-"""MG-663 (R6-086) tests for the citation integrity check (scripts/r6/paper/citation_integrity.py).
+"""MG-663 (R6-086) tests for the citation integrity check (scripts/experiments/citations.py).
 
 usage: python -I tests/r6/paper/citations/test_citations.py recount|cache|keys [--update-golden]
 
@@ -22,7 +22,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[3]
-SCRIPT = REPO / "scripts" / "r6" / "paper" / "citation_integrity.py"
+SCRIPT = REPO / "scripts" / "experiments" / "citations.py"
 FIXTURE = HERE / "fixtures" / "paper"
 GOLDEN = HERE / "report-golden.json"
 REAL_PAPER = REPO / "docs" / "lab" / "paper"

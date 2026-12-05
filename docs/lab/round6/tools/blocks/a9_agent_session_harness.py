@@ -20,16 +20,16 @@ This block designs the layer that makes such a session's results reproducible an
 It builds on, and does not duplicate:
   R6-061..R6-075 (block A0): the `midigenesis_ws studio` command family, its catalog (R6-062), provider/consent/budget
     commands (R6-063), script mode with transcript and `studio replay` (R6-070);
-  R6-076..R6-090 (block A1): the unattended pipeline `scripts/r6/pipeline/run_all.py` with its registry (R6-076), the
+  R6-076..R6-090 (block A1): the unattended pipeline `scripts/experiments/evidence.py` with its registry (R6-076), the
     hashed evidence bundle (R6-079) and the evidence release (R6-090);
-  R6-002 runner `scripts/r6/run_experiment.py`, R6-004 frozen fixtures, R6-032 mock provider.
+  R6-002 runner `scripts/experiments/run_experiment.py`, R6-004 frozen fixtures, R6-032 mock provider.
 
 Design in one paragraph. The session works normally: it reads and writes its worktree, writes experiment scripts, MGL
 test songs, preregistration drafts and results write-ups under docs/lab/**, and runs `python -I` scripts, with the
 desktop app's ordinary permission prompts. What makes its results count as evidence is recording, freezing and
-replay, not refusal. Its scripts reach the studio through the stdlib Python studio client scripts/r6/studio_client.py
+replay, not refusal. Its scripts reach the studio through the stdlib Python studio client scripts/experiments/studio.py
 (R6-196), which records every studio call (command id, arguments digest, exit code, envelope and revision hashes) into
-a hash-chained transcript (R6-184); `python -I scripts/r6/operator/op.py <verb>` (R6-182) is a convenience entry point
+a hash-chained transcript (R6-184); `python -I scripts/experiments/studio.py op <verb>` (R6-182) is a convenience entry point
 for the same steps (plan, run, replay, verify, new-experiment, freeze). `op.py plan` prints the R6-002 runner dry-run command
 list before a run; experiments are scaffolded (`op.py new-experiment`) and frozen by hash
 (`op.py freeze`), after which the R6-002 runner refuses a changed frozen entry (preregistration integrity); an
@@ -80,9 +80,9 @@ CP = "Collberg and Proebsting 2016, doi:10.1145/2812803"
 SAN = "Sandve et al. 2013, doi:10.1371/journal.pcbi.1003285"
 NOS = "Nosek et al. 2018, doi:10.1073/pnas.1708274114"
 PIN = "Pineau et al. 2021, arXiv:2003.12206"
-OPERATOR = "`python -I scripts/r6/operator/op.py`"
+OPERATOR = "`python -I scripts/experiments/studio.py op`"
 VOLATILE = ("start and end UTC, durations, host name, absolute paths, process ids and executable sha256 of build "
-            "trees; a frozen list in scripts/r6/operator/volatile.json, which the evidence bundle reuses)")
+            "trees; a frozen list in scripts/experiments/studio_volatile.json, which the evidence bundle reuses)")
 PYONLY = ("Python 3 standard library only, run with `python -I`; no C++ or CMake change except the ctest registration "
           "inside the feature's own tests/r6/operator/ directory; mg_core (src/core, midi, theory, generators, analysis, "
           "evolution, export) is untouched and stays Qt-free; the operator scripts call the product only as child "
@@ -139,7 +139,7 @@ F(181, "Operator guide for research sessions (written contract, no enforcement)"
   "Write a short operator guide for a research Claude Code session (" + DESKTOP + "): what it should do so its results "
   "can count as evidence. Work offline with the mock (R6-032) and replay providers only; write experiment scripts, MGL "
   "test songs, preregistration drafts and results write-ups under docs/lab/** of its own worktree; reach the studio from "
-  "scripts through scripts/r6/studio_client.py (R6-196) so every call is recorded, or through " + OPERATOR + "; "
+  "scripts through scripts/experiments/studio.py (R6-196) so every call is recorded, or through " + OPERATOR + "; "
   "scaffold with `op.py new-experiment`, fill all " + str(len(ENTRY_FIELD_LABELS)) + " fields, freeze with `op.py freeze` before the first run and never "
   "edit a frozen entry (a change is a new entry); show the dry-run plan (`op.py plan`) before running; after a run verify the "
   "transcript chain, replay it agent-free (R6-185) and report hashes and outcomes as the runner wrote them; stop and "
@@ -175,7 +175,7 @@ F(181, "Operator guide for research sessions (written contract, no enforcement)"
 F(182, "Operator wrapper: convenience entry point for recorded runs", "AC",
   [R + "181", R + "002", R + "061", R + "062"], "T30",
   "build", "offline", ["C20-R4", "C20-R2", "C12-R3"], [],
-  ["scripts/r6/operator/op.py", "scripts/r6/operator/commands.py", "docs/lab/engineering/rounds/round6/operator/op-cli.md",
+  ["scripts/experiments/studio.py", "scripts/experiments/studio.py", "docs/lab/engineering/rounds/round6/operator/op-cli.md",
    "tests/r6/operator/wrapper/"],
   OPERATOR + " with verbs `plan`, `run`, `status`, `replay`, `verify` and `report` (every child process it starts gets the Qt bin folder prepended to PATH as preamble P5 describes, so midigenesis_ws never fails to start for a missing Qt DLL; later features add verbs to the "
   "same table: `new-experiment`/`freeze`; `plan` prints the R6-002 runner's dry-run command list for the entry (`run_experiment.py --dry-run`), with "
@@ -186,7 +186,7 @@ F(182, "Operator wrapper: convenience entry point for recorded runs", "AC",
   "request template); 3 io; 5 validation (schema-invalid argument, field named in the diagnostic); 7 refused/stale "
   "(replay on a different build without `--cross-build`); 1 internal error for a bug in "
   "op.py itself. It is a convenience entry "
-  "point, not a capability gate: it runs the R6-002 runner, the agent-free pipeline script (scripts/r6/pipeline/run_all.py, once it exists) and `midigenesis_ws studio` commands "
+  "point, not a capability gate: it runs the R6-002 runner, the agent-free pipeline script (scripts/experiments/evidence.py, once it exists) and `midigenesis_ws studio` commands "
   "from a table of argv templates so that the transcript and replay know "
   "the exact command; arguments are checked against the catalog schema so a typo fails early with the field named; "
   "children are started with an argv list (shell=False), the plan's pinned binary paths, offline defaults and the "
@@ -224,7 +224,7 @@ F(182, "Operator wrapper: convenience entry point for recorded runs", "AC",
 
 F(184, "Operator transcript as hash-chained evidence", "AC", [R + "182", R + "070"], "T30", "build", "offline",
   ["C20-R4", "C19-R1"], [],
-  ["scripts/r6/operator/transcript.py", "docs/lab/engineering/rounds/round6/operator/schema/transcript.schema.json",
+  ["scripts/experiments/studio.py", "docs/lab/engineering/rounds/round6/operator/schema/transcript.schema.json",
    "tests/r6/operator/transcript/"],
   "Every `op.py` invocation appends to the session transcript out/r6-operator/<session>/transcript.jsonl "
   "(`mg.r6.operator.transcript/1`): a header with session id, operator-guide hash, plan hash, hashes of the r6-* skill files in use, "
@@ -254,8 +254,8 @@ F(184, "Operator transcript as hash-chained evidence", "AC", [R + "182", R + "07
 
 F(185, "Deterministic agent-free operator replay", "AC", [R + "184", R + "070"], "T30", "build", "offline",
   ["C20-R1", "C20-R4", "C20-R3"], [],
-  ["scripts/r6/operator/replay.py", "docs/lab/engineering/rounds/round6/operator/replay.md", "tests/r6/operator/replay/"],
-  "`python -I scripts/r6/operator/replay.py <transcript.jsonl> --fresh <dir>` (also `op.py replay`) verifies the "
+  ["scripts/experiments/studio.py", "docs/lab/engineering/rounds/round6/operator/replay.md", "tests/r6/operator/replay/"],
+  "`python -I scripts/experiments/studio.py replay <transcript.jsonl> --fresh <dir>` (also `op.py replay`) verifies the "
   "chain, recreates the scratch directory from the plan's inputs (fixture copies by sha256), and re-executes the "
   "recorded argv list in order with no agent, through the same command templates; per step it compares exit code, "
   "stdout sha256, output file sha256, studio revision content hash and runner result hash, ignoring only the frozen "
@@ -272,7 +272,7 @@ F(185, "Deterministic agent-free operator replay", "AC", [R + "184", R + "070"],
   " (record and replay for re-execution); " + CP + " (repeatability is shown by re-running).",
   "Replay of an unmodified transcript differs on a non-volatile field, or a planted nondeterministic step passes.",
   "Fixture transcripts from R6-184 tests; planted nondeterministic stub and edited fixture.",
-  [("What may differ?", "Only the frozen volatile list in scripts/r6/operator/volatile.json (later reused by the evidence bundle); anything else is a mismatch."),
+  [("What may differ?", "Only the frozen volatile list in scripts/experiments/studio_volatile.json (later reused by the evidence bundle); anything else is a mismatch."),
    ("Different build?", "Replay compares the build identity in the header (source commit, preset, compiler full "
     "version, as for the R6-230 evidence build; never the binary sha256, which is informational) and refuses (exit 7, "
     "diagnostic `replay.build_mismatch`) on a different build unless `--cross-build` is given, which labels the report "
@@ -322,16 +322,16 @@ F(187, "Project Claude Code skills: experiment-family runbooks", "AC",
 F(196, "Python studio client and experiment scaffold for research sessions", "AC",
   [R + "002", R + "004", R + "032", R + "061", R + "062", R + "070", R + "072", R + "182", R + "184", R + "185"],
   "T30", "build", "offline", ["C20-R3", "C20-R4", "C20-R2"], [],
-  ["scripts/r6/studio_client.py", "scripts/r6/studio_api.py", "scripts/r6/run_experiment.py", "scripts/r6/operator/scaffold.py",
-   "scripts/r6/operator/script_lint.py", "scripts/r6/operator/templates/", "docs/lab/engineering/rounds/round6/operator/studio-client.md",
+  ["scripts/experiments/studio.py", "scripts/experiments/studio.py", "scripts/experiments/run_experiment.py", "scripts/experiments/studio.py",
+   "scripts/experiments/studio.py", "scripts/experiments/studio_templates/", "docs/lab/engineering/rounds/round6/operator/studio-client.md",
    ".claude/skills/r6-new-experiment/SKILL.md", "tests/r6/operator/client/", "tests/r6/operator/scaffold/",
    "tests/r6/operator/driver/"],
   "A stdlib-only client the research session's own scripts import (run with `python -I`; the template inserts the "
-  "repository's scripts/r6 directory into sys.path explicitly because -I drops the script directory): "
-  "scripts/r6/studio_client.py opens a session through the wrapper's command-template module in-process (same "
+  "repository's scripts/experiments directory into sys.path explicitly because -I drops the script directory): "
+  "scripts/experiments/studio.py opens a session through the wrapper's command-template module in-process (same "
   "templates, transcript and diagnostic codes as op.py), loads the R6-062 catalog from `midigenesis_ws studio --help "
   "--json` and validates every request against its closed schema so a mistake fails early with the field named; "
-  "scripts/r6/studio_api.py holds typed wrappers (one function per catalogued R6-061 studio command, dataclass results "
+  "scripts/experiments/studio.py holds typed wrappers (one function per catalogued R6-061 studio command, dataclass results "
   "over the `mg.studio.cli/1` envelope, StudioError carrying exit code and diagnostic code) generated from the catalog "
   "and checked against it; provider arguments accept `mock:` and `replay:` (operator evidence is offline); every call "
   "(command id, arguments digest, exit code, envelope sha256, revision content hash) is appended to the operator "
@@ -340,7 +340,7 @@ F(196, "Python studio client and experiment scaffold for research sessions", "AC
   "docs/lab/round6/experiments-r6.md (" + ENTRY_FIELDS_TEXT + "), run.py from a template that uses the client, fixtures.json (fixture paths and sha256, R6-004 sets or new "
   "MGL test songs under the experiment folder) and results/. `op.py freeze <name>` refuses unless every field is "
   "filled, cost class is offline and fixture hashes match (preregistration integrity), runs the reproducibility lint "
-  "(scripts/r6/operator/script_lint.py, an AST scan of run.py and its local imports for unseeded random, wall-clock "
+  "(scripts/experiments/studio.py, an AST scan of run.py and its local imports for unseeded random, wall-clock "
   "reads, file reads not listed in fixtures.json, subprocess or socket use that would bypass the recorded client, and "
   "hash-order-dependent output) and records its findings without refusing, then writes prereg.lock.json with the "
   "sha256 of prereg.md, run.py and fixtures.json and the lint findings; the R6-002 runner then executes it "

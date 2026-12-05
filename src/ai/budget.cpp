@@ -90,6 +90,18 @@ std::int64_t estimateInputTokensUpperBound(const StructuredRequest& req) {
     return static_cast<std::int64_t>((chars + 1) / 2) + 16 * turns;
 }
 
+PreflightEstimate preflightEstimate(const StructuredRequest& req, const PriceTable& prices, const std::string& model) {
+    PreflightEstimate e;
+    e.inputTokens = estimateInputTokensUpperBound(req);
+    e.outputTokens = req.maxTokens > 0 ? req.maxTokens : 0;
+    TokenUsage worst;
+    worst.inputTokens = e.inputTokens;
+    worst.outputTokens = e.outputTokens;
+    e.cost = estimateCost(worst, prices, model);
+    if (e.cost.known) e.cost.reason = "preflight estimate from user prices and token estimates";
+    return e;
+}
+
 // ---------------- limits ----------------
 BudgetLimits stricterLimits(const BudgetLimits& a, const BudgetLimits& b) {
     auto lim = [](auto x, auto y) { return x <= 0 ? y : (y <= 0 ? x : std::min(x, y)); };
@@ -202,7 +214,8 @@ std::string BudgetLedger::summary() const {
     for (const auto& a : attempts_) {
         s += "\n#" + std::to_string(a.sequence) + " retry=" + std::to_string(a.retryIndex) + (a.sent ? " sent" : " not-sent") +
              " in=" + std::to_string(a.chargedInput) + " out=" + std::to_string(a.chargedOutput) + (a.usageReported ? "" : " (usage not reported)") +
-             " cost=" + formatCost(a.cost) + (a.approvedOverCap ? " approved-over-cap" : "") + (a.failureCode.empty() ? "" : " failure=" + a.failureCode) +
+             " cost=" + formatCost(a.cost) + (a.approvedOverCap ? " approved-over-cap" : "") + (a.approvedUnpriced ? " approved-unpriced" : "") +
+             (a.failureCode.empty() ? "" : " failure=" + a.failureCode) +
              (a.account.empty() ? "" : " account=" + a.account);
     }
     return s;
@@ -250,10 +263,25 @@ void BudgetedProvider::resetCancel() {
     inner_.resetCancel();
 }
 
-std::optional<ProviderFailure> BudgetedProvider::preflight(const StructuredRequest& req, const std::string& model, int retryIndex, bool* approved) {
+std::optional<ProviderFailure> BudgetedProvider::preflight(const StructuredRequest& req, const std::string& model, int retryIndex, bool* approved,
+                                                           bool* approvedUnpriced) {
     const auto& t = ledger_.totals();
-    const std::int64_t in = estimateInputTokensUpperBound(req);
-    const std::int64_t out = req.maxTokens > 0 ? req.maxTokens : 0;
+    const PreflightEstimate est = preflightEstimate(req, prices_, model);
+    const std::int64_t in = est.inputTokens;
+    const std::int64_t out = est.outputTokens;
+    // RP-179 C12-R1: a billable request without a complete price is not admitted silently. Only the person's recorded
+    // approval admits it (the over-cap approver is not asked); nothing is sent otherwise and nothing is retried.
+    *approvedUnpriced = false;
+    if (unpriced_.billable && !est.cost.known) {
+        if (!unpriced_.approvedByPerson)
+            return makeFailure(FailureKind::LimitExceeded, kPriceMissingCode,
+                               "no price is configured for the billable model '" + (model.empty() ? std::string("(none)") : model) + "' (" +
+                                   est.cost.reason +
+                                   "): the preflight cost estimate cannot be made and the spend would be unknown. Enter the model's input and "
+                                   "output prices (Provider studio, Cost and budget), or explicitly approve sending without a price there; "
+                                   "nothing was sent");
+        *approvedUnpriced = true;
+    }
     std::vector<OverCapRequest> crossed;
     auto cross = [&](BudgetDimension d, double limit, double used, double worst, std::string reason) {
         crossed.push_back({d, limit, used, worst, retryIndex, std::move(reason)});
@@ -270,10 +298,7 @@ std::optional<ProviderFailure> BudgetedProvider::preflight(const StructuredReque
         cross(BudgetDimension::TotalTokens, static_cast<double>(limits_.maxTotalTokens), static_cast<double>(t.inputTokens + t.outputTokens),
               static_cast<double>(in + out), "this request could exceed the total-token limit");
     if (limits_.maxCost > 0) {
-        TokenUsage worst;
-        worst.inputTokens = in;
-        worst.outputTokens = out;
-        const auto c = estimateCost(worst, prices_, model);
+        const auto& c = est.cost;
         if (!c.known)
             cross(BudgetDimension::Cost, limits_.maxCost, t.knownCost, 0, "cost unknown: " + c.reason + "; the cost limit cannot be enforced");
         else if (t.unknownCostAttempts > 0)
@@ -314,11 +339,12 @@ std::optional<ProviderFailure> BudgetedProvider::pace(std::int64_t* waited) {
 }
 
 void BudgetedProvider::recordResult(const StructuredRequest& req, const std::string& model, int retryIndex, bool approved, std::int64_t waited,
-                                    const StructuredResponse& r) {
+                                    const StructuredResponse& r, bool approvedUnpriced) {
     AttemptRecord a;
     a.retryIndex = retryIndex;
     a.model = model;
     a.approvedOverCap = approved;
+    a.approvedUnpriced = approvedUnpriced;
     a.waitBeforeMs = waited;
     if (accountLabel_) a.account = accountLabel_();
     a.failureCode = r.ok ? std::string() : r.failure.code;
@@ -370,12 +396,13 @@ StructuredResponse BudgetedProvider::sendOnce(const StructuredRequest& req) {
         };
         if (cancelled_) return refuse(makeFailure(FailureKind::Cancelled, "budget.cancelled", "cancelled before request; nothing was sent"));
         bool approved = false;
-        if (auto f = preflight(req, model, retry, &approved)) return refuse(*f);
+        bool approvedUnpriced = false;
+        if (auto f = preflight(req, model, retry, &approved, &approvedUnpriced)) return refuse(*f);
         std::int64_t paced = 0;
         if (auto f = pace(&paced)) return refuse(*f);
         waitBefore += paced;
         auto r = inner_.send(req);
-        recordResult(req, pricingModel(req, &r), retry, approved, waitBefore, r);
+        recordResult(req, pricingModel(req, &r), retry, approved, waitBefore, r, approvedUnpriced);
         if (r.ok && !r.model.empty()) learnedModel_ = r.model;
         if (ledger_.attempts().back().sent) sendTimes_.push_back(clock_.nowMs());
         if (r.ok) return r;

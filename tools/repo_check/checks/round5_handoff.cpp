@@ -39,7 +39,7 @@ const char* const kHoldNames[] = {"OD-4", "MG-642", "MG-621", "MG-609"};
 // MG-867: the final reconciliation command is no longer required (retired; docs/lab/engineering/rounds/round6/
 // retired-checks.md).
 const char* const kResume[] = {"git pull --ff-only origin main", "python scripts/ledger.py validate",
-                               "python -I scripts/round5_handoff_check.py"};
+                               "mg_repo_check round5-handoff"};
 const char* const kPromptNames[] = {"CLAUDE.md", ".autonomy/ledger.json",
                                     "docs/lab/engineering/rounds/round5/round5-plan.md"};
 // ROUND5_OWNER_CHECKS keys of the retired final reconciliation (verbatim copy, in order; MG-867).
@@ -268,7 +268,7 @@ std::string fixtureHandoff(const std::map<long long, std::string>& statuses) {
            "| MG-642 | real run under the 91.711733 USD hard cap |\n| MG-621 | held until the redesign is merged |\n"
            "| MG-609 | visual review |\n" +
            keys +
-           "\n\n## Known follow-ups\n\n1. Something in `scripts/round5_handoff_check.py`.\n\n## Resume\n\n```powershell\n" +
+           "\n\n## Known follow-ups\n\n1. Something in `tools/repo_check/checks/round5_handoff.cpp`.\n\n## Resume\n\n```powershell\n" +
            resume +
            "\n```\n\n## One-shot prompt for the next session\n\n```text\nRead CLAUDE.md, .autonomy/ledger.json and "
            "docs/lab/engineering/rounds/round5/round5-plan.md.\n```\n\n## Future backlog\n\n1. Next round.\n";
@@ -298,7 +298,7 @@ void buildFixture(const fs::path& root) {
     r5.set("new_count", py::Value::integer(kFixNew));
     doc.set("round5", r5);
     ho::writeLedger(root / pathFromUtf8(kLedger), doc);
-    for (const char* rel : {"docs/lab/engineering/rounds/round5/round5-plan.md", "scripts/round5_handoff_check.py"})
+    for (const char* rel : {"docs/lab/engineering/rounds/round5/round5-plan.md", "tools/repo_check/checks/round5_handoff.cpp"})
         py::writeText(root / pathFromUtf8(rel), "x\n");
     py::writeText(root / pathFromUtf8(kHandoff5), fixtureHandoff(statuses));
 }
@@ -352,11 +352,11 @@ std::vector<gov::Plant> plants() {
         {"owner_hold_OD-4_dropped", "R5H5", edit("| OD-4 | release hold |\n", "")},
         {"MG-642_cap_amount_dropped", "R5H5", edit("91.711733 USD hard cap", "hard cap")},
         {"owner_check_key_dropped", "R5H5", edit(std::string("| ") + kRound5OwnerChecks[1] + " |", "| other |")},
-        {"resume_command_dropped", "R5H6", edit("python -I scripts/round5_handoff_check.py\n", "")},
+        {"resume_command_dropped", "R5H6", edit("mg_repo_check round5-handoff\n", "")},
         {"prompt_attribution", "R5H6",
          edit("docs/lab/engineering/rounds/round5/round5-plan.md.\n```",
               std::string("docs/lab/engineering/rounds/round5/round5-plan.md.\n") + "Co-" + "Authored-" + "By: x\n```")},
-        {"missing_cited_path", "R5H7", edit("`scripts/round5_handoff_check.py`", "`scripts/nope.py`")},
+        {"missing_cited_path", "R5H7", edit("`tools/repo_check/checks/round5_handoff.cpp`", "`scripts/nope.py`")},
         {"e-mail_address", "R5H8", edit("## Future backlog\n", "## Future backlog\n\nWrite to " + mail + ".\n")},
         {"user-profile_path", "R5H8", edit("## Future backlog\n", "## Future backlog\n\nSee " + profile + "\\notes.\n")},
     };

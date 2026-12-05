@@ -82,7 +82,8 @@ ENG_OUTPUT_UNDER_R6 = re.compile(r"docs/lab/round6/(results\b|evidence-build\.js
                                  r"evidence-release\b)")
 # RP-171 checks (Round 6 prompt dry-run). Research inputs are the only docs/lab/round6/ paths a feature may name (F13).
 R6_RESEARCH_INPUTS = ("experiments-r6.md", "prompts.md", "ledger-proposal.json", "round6-plan.md", "inventory.md",
-                      "tools/", "ledger.json", "paper-code-mismatches.md")
+                      "tools/", "ledger.json", "paper-code-mismatches.md",
+                      "experiments-path-map.md")  # RP-182: old scripts/r6 path -> current file
 R6_PATH = re.compile(r"docs/lab/round6/([A-Za-z0-9_][A-Za-z0-9_./-]*)")
 SHARED_OUT = re.compile(r"(\{main\}/)?out/r6-(evidence|holdout)\b")  # F4: shared outputs live in the main checkout
 FIELD_COUNT = re.compile(r"\b(\d+)-field\b|\ball (\d+) fields\b")  # F14: experiment entry field count
@@ -166,7 +167,12 @@ def gapped_reasons():
     return out
 
 
+SHARED_MODULES = {"scripts/experiments/%s.py" % m for m in ("stats", "corpus", "evidence", "studio", "validity")}  # RP-182
+
+
 def conflicts(a, b):
+    a = [x for x in a if x not in SHARED_MODULES]
+    b = [y for y in b if y not in SHARED_MODULES]
     return any(x == y or x.startswith(y.rstrip("/") + "/") or y.startswith(x.rstrip("/") + "/") for x in a for y in b)
 
 
@@ -925,7 +931,7 @@ def main():
                    "Results back to the paper"):
             if plan.count("**%s**" % kw) < len(themes):
                 err("round6-plan.md: field %s not in every theme" % kw)
-        for kw in ("Paper v2 evidence pack", "Full autonomy", "Scriptable studio CLI", STUDIO_CLI, "scripts/r6/reproduce.py",
+        for kw in ("Paper v2 evidence pack", "Full autonomy", "Scriptable studio CLI", STUDIO_CLI, "scripts/experiments/evidence.py",
                    "only through a `contrast` entry with a claim family", "Holm is computed once", "evidence build",
                    "never on binary sha256", "frozen in R6-002"):
             if kw not in plan:

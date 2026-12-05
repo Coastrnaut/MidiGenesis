@@ -13,20 +13,20 @@
   "compiler": "MSVC (CMake CXX compiler id MSVC)"
  },
  "inputs": {
-  "docs/lab/paper/exp/briefs.json": "6e44663ca11ef42f2f4fadb72d061c4967b72345ad0f4da223e1d29f6761f737",
+  "docs/lab/paper/exp/briefs.json": "3b1a61af473c1be0c3090b3daa37a0fc33b7ee4049acc3cdb88ad2ff5a124c72",
   "docs/lab/paper/preregistration.json": "b99cfe4e87efb6008f293278597ce3d9f7d6f698185512d6dacd5e4fc11953f7"
  },
  "scripts": {
   "docs/lab/paper/exp\\briefs.py": "96b6fa836c74057a1d8ebb14f45c20e69a7473469a8b1e0c324b700cdff21906",
   "docs/lab/paper/exp\\common.py": "bf1b876d9c198cbde19ed9dec408f48e11a54a5085df9e7ab570a703196f8719",
   "docs/lab/paper/exp\\stats.py": "1b924fc97b0ed661fa45735186d7a7e13becb7b5b8717274e85e4e3ddf71d095",
-  "docs/lab/paper/exp\\x12_analyze.py": "e163b2e1189e6281460e1cbecec5071076f54fda732074bb2483c3866f0a06e5",
+  "docs/lab/paper/exp\\x12_analyze.py": "909c6c018ea436f074d6c8533731b2952e59044058f12ee61574f922bd2d87d8",
   "docs/lab/paper/exp\\x12_run.py": "4a0bdc8907cc537a0f2296e4422d17609243701884bad33aed9f60c0bc1d6bef",
   "docs/lab/paper/exp\\x3_run.py": "2e9109f8368a61b4b8ac59f3e612dcd3f3d18480e80b170da8e6bd9adb048c6e",
   "docs/lab/paper/exp\\x567_run.py": "4d8286a48a3ec129ef0507275dc66448add50b5e83da9140c4832dfea2587028",
   "docs/lab/paper/exp\\x4_run.py": "232453de0f0bf7599a993cb171b0dc9a94e15033b0811c85fda07c384f5b2ef0",
   "docs/lab/paper/exp\\posthoc_genre.py": "9775001367e374f8ae4e763ee3eee2b78bd3f916f4ce74bfb92c3d2d8c2d8d43",
-  "docs/lab/paper/exp\\posthoc_x3_levels.py": "58915060a5cda4902c1c2144d6464dc79e8ba00a0c5f2373ea6b3d88b453f071",
+  "docs/lab/paper/exp\\posthoc_x3_levels.py": "52b1e6540760123c82eb66b5554129cccc9e98e78b7f1bb3b466e9856e729686",
   "docs/lab/paper/exp\\posthoc_x5_losses.py": "e49b9eb1269f97212b838ff5e05b4c8cd02b44edf2fd2c2f579dc31813b407e6",
   "docs/lab/paper/exp\\posthoc_x7_null.py": "a82705d56961bf4935db28bfeb4286256c123ee6703a4b56a869410279a9d39f"
  },

@@ -7,8 +7,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import plant as P  # noqa: E402
-from runner import entry as E  # noqa: E402
-from runner import freeze  # noqa: E402
+import freeze  # noqa: E402
 
 NAME = "r6_runner_refuses_changed_hash"
 
@@ -38,9 +37,9 @@ def main():
         if [c["step"] for c in man["checks"]] != ["entry_hash"] or man["checks"][0]["status"] != "fail":
             f.append(f"analysis or later checks ran after a freeze mismatch: {man['checks']}")
         # entry and Index edited together: still refused by the frozen file
-        new = E.sha256_text(E.entry_texts(planted.replace("\r\n", "\n"))["E94"])
-        old = E.entry_texts(text.replace("\r\n", "\n"))["E94"]
-        exp.write_text(planted.replace(E.sha256_text(old), new), encoding="utf-8")
+        new = freeze.sha256_text(freeze.entry_texts(planted.replace("\r\n", "\n"))["E94"])
+        old = freeze.entry_texts(text.replace("\r\n", "\n"))["E94"]
+        exp.write_text(planted.replace(freeze.sha256_text(old), new), encoding="utf-8")
         r = pl.run("E94", "--dry-run")
         if r.returncode != 7 or "freeze_mismatch" not in r.stdout:
             f.append(f"entry + Index edit not refused by the frozen file: exit {r.returncode} {r.stdout}")

@@ -9,7 +9,7 @@ Format: `- [ ] T### [P] [US#] description path`. No test tasks beyond the quicks
 - [X] T001 Create directory argument-nodes/ if missing (only C11.md is written there by this feature)
 
 ## Phase 2: Foundational
-- [X] T002 [P] Collect the counted C11 links (`counted=True`) from claim-evidence-matrix.csv (rows starting `C11,`) into a trace table C:/Users/rpanc/AppData/Local/Temp/claude/86cb68cd55a1d0bc/11a82ecd-8dae-4e3c-9afd-47feb53dc079/scratchpad/sk-c11/trace-C11.md
+- [X] T002 [P] Collect the counted C11 links (`counted=True`) from claim-evidence-matrix.csv (rows starting `C11,`) into a trace table %USERPROFILE%/AppData/Local/Temp/claude/86cb68cd55a1d0bc/11a82ecd-8dae-4e3c-9afd-47feb53dc079/scratchpad/sk-c11/trace-C11.md
 - [X] T003 [P] Read the final C11 revised_claim, reason texts and argument notes from lit/C11.json (after RP-078..081) and the C11 section of counterarguments.md; add to the trace table; list merged-but-unreviewed items separately as "pending"
 - [X] T004 [P] Read experiments.md: Sec 1 (no X experiment includes a language model; RQ11 matched Claude vs Qwen blocked), X1 (72/72 and 60/60; fixed build, input, seed, one machine) and Sec 4 P1a figures; add to the trace table
 - [X] T005 [P] Read revised claims of C04, C10, C12, C13, C20 in lit/C##.json and the provisional P5 edges in argument-map.md (read only)

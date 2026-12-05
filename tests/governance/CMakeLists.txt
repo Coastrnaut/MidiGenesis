@@ -87,7 +87,7 @@ if(Python3_FOUND)
     # regeneration equality, facts/hashes/census rows, not-selected coverage; planted failures and a network scan
     add_test(NAME governance.r6_critique_stored_corpus COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/critique/stored/test_critique_stored_corpus.py")
     set_tests_properties(governance.r6_critique_stored_corpus PROPERTIES LABELS governance PASS_REGULAR_EXPRESSION "critique stored corpus: OK" TIMEOUT 300)
-    # MG-666 (R6-002): preregistered experiment runner (scripts/r6/run_experiment.py) on planted roots: frozen entry hash,
+    # MG-666 (R6-002): preregistered experiment runner (scripts/experiments/run_experiment.py) on planted roots: frozen entry hash,
     # manifest/attempt/deviation/result files, outcome wording, method gate, raw p only, evidence-build checks through
     # --version --json, frozen claim-table rules; statistics parity with paired_stats.h (program r6_stats_parity)
     set(_mg_r6_runner_bins --midigenesis "$<TARGET_FILE:midigenesis>" --studio-core "$<TARGET_FILE:midigenesis_studio_core>")
@@ -241,6 +241,13 @@ add_test(NAME governance.r6_gate_workflow_resume
                  -P "${CMAKE_CURRENT_SOURCE_DIR}/r6/gate_workflow/resume_test.cmake")
 set_tests_properties(governance.r6_gate_workflow_resume PROPERTIES TIMEOUT 600
                      PASS_REGULAR_EXPRESSION "r6_gate_workflow_resume: OK" FAIL_REGULAR_EXPRESSION "FAIL ")
+# Gate step logs are committed evidence: cmake/gate.cmake redacts the home folder to %USERPROFILE% (lead chore 2026-12-05,
+# after gate AQ's configure logs carried it).
+add_test(NAME governance.r6_gate_redact_home
+         COMMAND "${CMAKE_COMMAND}" "-DROOT=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_gate_redact_home"
+                 -P "${CMAKE_CURRENT_LIST_DIR}/r6/gate_workflow/redact_home_test.cmake")
+set_tests_properties(governance.r6_gate_redact_home PROPERTIES TIMEOUT 120
+                     PASS_REGULAR_EXPRESSION "r6_gate_redact_home: OK" FAIL_REGULAR_EXPRESSION "FAIL ")
 # MG-842 (R6-266): warm build slots with cmake/agent_slot.cmake on private scratch repositories (never the real slots).
 # The refusals test runs the default pre-merge command (`mg_ledger premerge`, MG-869) through MG_LEDGER; no Python.
 set(_mg842_env "MG_LEDGER=$<TARGET_FILE:mg_ledger>")

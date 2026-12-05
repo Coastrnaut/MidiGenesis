@@ -1,0 +1,38 @@
+# scripts/experiments
+
+Python for the Round 6 experiments and paper evidence (owner's experiments exception: experiment code may stay
+Python; repository tooling is C++). Standard library only; run every script with `python -I`.
+
+| File | What it does |
+|---|---|
+| `run_experiment.py` | Runs one frozen experiment entry: `python -I scripts/experiments/run_experiment.py Exx [--dry-run] [--bin-root DIR]`. An entry's analysis lives in `eNN/analysis.py` beside it. |
+| `freeze.py` | Reads the entries of docs/lab/round6/experiments-r6.md and keeps `frozen.json` (add-only): `--check`, `--write`. |
+| `stats.py` | Statistics with the same results as `include/midigenesis/analysis/paired_stats.h`. |
+| `corpus.py` | The single reader of recorded LLM data (`corpus_sources.json`) and the source census; keeps the frozen prompt attribute sidecars `prompt_attributes.json` and `holdout_attributes.json`. |
+| `citations.py` | Offline citation integrity check of the paper. |
+
+The runner refuses a confirmatory method not marked validated in `validated_methods.json` (written by R6-127). It
+records raw p only; Holm runs once, in the evidence pack (R6-090). Tests: `ctest --preset windows-msvc-release -R
+"^governance\.r6_(runner|claim_table|stats_parity|corpus|critique_stored|citations)"`.
+
+## stats.py and the paper's docs/lab/paper/exp/stats.py
+
+`stats.py` started from a copy of the paper's `stats.py` (copied, never imported) and follows `paired_stats.h`:
+
+| Function | paper stats.py | stats.py |
+|---|---|---|
+| `wilcoxon_signed_rank` | exact two-sided p by integer counts for every n | exact p from the doubled-rank distribution (as the C++) up to 300 non-zero pairs, corrected normal approximation above; one-sided p too; non-finite differences ignored |
+| `bootstrap_ci` | `random.Random(seed)`, index percentiles | core RandomStream (xoshiro256**), quantile7 percentiles, `level` |
+| `holm` | list of p | cells `(id, p or None)`, None = not run (p = 1); adjusted p and step-down rejection |
+| `median` | middle value(s) | quantile7 at 0.5 (same values) |
+| `mcnemar_exact` | two-sided | adds one-sided `alternative` |
+| `spearman` | as is | also nan when the lengths differ |
+| new | - | `RandomStream`, `quantile7`, `mean`, `rank_biserial`, `bootstrap_rank_biserial`, `spearman_bootstrap_ci` |
+
+Published worked examples the C++ reference is checked against (`core.r6_stats_parity_reference`, fixtures in
+tests/r6/runner/fixtures/): Wilcoxon one-sided paired test on the Hollander and Wolfe depression data (V = 40,
+p = 0.01953); exact Wilcoxon critical values for n = 10 (0.05 -> 10, 0.025 -> 8, 0.01 -> 5, 0.005 -> 3); the
+Holm-Bonferroni example p = 0.01, 0.04, 0.03, 0.005 at alpha 0.05 (H1 and H4 rejected); quantile type 7 of 1..10
+(Hyndman and Fan 1996, doi:10.2307/2684934: 1, 3.25, 5.5, 7.75, 10); Wilson intervals of Newcombe 1998 Table I
+(81/263 -> 0.2553-0.3662, 15/148 -> 0.0624-0.1605, 0/20 -> 0-0.1611, 1/29 -> 0.0061-0.1718).
+`governance.r6_stats_parity` checks that stats.py equals the C++ values.

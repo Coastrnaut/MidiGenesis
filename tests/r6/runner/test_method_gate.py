@@ -34,7 +34,7 @@ def main():
             f.append(f"fallback deviation not logged: {dev_md}")
         if man.get("methods_refused") != ["unvalidated_test"] or man.get("method_gate") != "checked":
             f.append(f"manifest method gate: {man.get('method_gate')} {man.get('methods_refused')}")
-        vm = pl.root / "scripts/r6/stats/validated_methods.json"
+        vm = pl.root / "scripts/experiments/validated_methods.json"
         doc = json.loads(vm.read_text(encoding="utf-8"))
         doc["methods"]["sign_test"]["status"] = "failed"
         vm.write_text(json.dumps(doc), encoding="utf-8")

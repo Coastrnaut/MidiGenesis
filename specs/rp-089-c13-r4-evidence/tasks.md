@@ -4,7 +4,7 @@
 **Prerequisites**: Phase B only after the lead's "proceed" (another agent edits lit/C13.json).
 Paths are relative to `docs/lab/paper/` unless they start with `specs/` or `docs/pdf/`.
 Format: `- [ ] T### [P] [US#] description path`. No test tasks beyond the quickstart checks (research-only).
-Scratch: C:/Users/rpanc/AppData/Local/Temp/claude/86cb68cd55a1d0bc/11a82ecd-8dae-4e3c-9afd-47feb53dc079/scratchpad/sk-c13/
+Scratch: %USERPROFILE%/AppData/Local/Temp/claude/86cb68cd55a1d0bc/11a82ecd-8dae-4e3c-9afd-47feb53dc079/scratchpad/sk-c13/
 
 ## Phase 1: Setup
 - [X] T001 Create the scratch subdir sk-c13/r4/ for extracted PDF text and registry responses (never inside the repo)

@@ -17,7 +17,7 @@ on any guide that names a deleted script. What is still here, and why:
 
 | Path | Why it is here |
 |---|---|
-| `scripts/r6/` | Round 6 experiment and paper-evidence pipeline (owner's experiments exception); stays Python. |
+| `scripts/experiments/` | Round 6 experiment and paper-evidence pipeline (owner's experiments exception); stays Python, in five flat modules (renamed from `scripts/r6/` on 2026-12-05). |
 | `scripts/ledger.py` | Pending MG-869b (successor `mg_ledger`); the differential tests that compare against it move to fixtures there. |
 | `scripts/feature_evidence.py` | Pending MG-869b (successor `mg_ledger evidence`). |
 | `scripts/speckit_feature.py` | Pending MG-869b (successor `mg_ledger bind`). |

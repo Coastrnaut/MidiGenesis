@@ -82,7 +82,7 @@ F(260, "mg_repo_check skeleton, portable helper layer and the first three checks
   "edit_paths_check.py and artwork_check.py as the first subcommands (keeping governance.active_scope, "
   "governance.edit_paths and docs.artwork). Lead convention from this merge: a new repository check is a "
   "mg_repo_check subcommand, never a new scripts/*.py; engineering amends the briefs of pending features that name a "
-  "new non-experiment Python check (for example the end-user test-honesty check) to use a subcommand. `scripts/r6/**` (the "
+  "new non-experiment Python check (for example the end-user test-honesty check) to use a subcommand. `scripts/experiments/**` (the "
   "Round 6 experiment and paper-evidence pipeline) stays Python under the owner's experiments exception. " + PARITY +
   " " + PORTABLE,
   ["governance.active_scope", "governance.edit_paths", "docs.artwork", "governance.r6_repo_check_helpers",
@@ -573,7 +573,7 @@ F(290, "Round 6 Python test folders to CTest: claims docs, hardening, holdout se
   [".autonomy/evidence/<MG>/parity.md"],
   "Behaviour: the Round 6 governance tests are C++ and CTest.", "A verdict differs.",
   "The current tree and the planted negatives of each folder.",
-  [("Which tests/r6 folders stay Python?", "Only those that test the scripts/r6 experiment pipeline (paper, corpus, "
+  [("Which tests/r6 folders stay Python?", "Only those that test the scripts/experiments experiment pipeline (paper, corpus, "
     "and the critique statement generator tests); the close test lists them with the reason.")],
   "Tests and registrations only.")
 
@@ -630,7 +630,7 @@ F(293, "Close: no Python or PowerShell tooling outside the allowed places, docs 
    "docs/guides/developer-architecture.md"],
   "Add governance.r6_no_python_tooling: `git ls-files '*.py' '*.ps1'` may list only the allowed places, each with "
   "its reason: docs/lab/** (research and experiments), .specify/** (vendored Spec Kit), .autonomy/evidence/** "
-  "(frozen evidence measurements), scripts/r6/** and the tests/r6 folders that test it (the Round 6 experiment and "
+  "(frozen evidence measurements), scripts/experiments/** and the tests/r6 folders that test it (the Round 6 experiment and "
   "paper-evidence pipeline, owner's experiments exception), scripts/daw/ableton/** (Live runs it), "
   "scripts/owner/hyperv-clean-vm.ps1 (Hyper-V). Remove "
   "the run-gates.ps1 and agent_slot.ps1 wrappers and any `runpy` stubs; write scripts/README.md (what is left and "
@@ -642,6 +642,6 @@ F(293, "Close: no Python or PowerShell tooling outside the allowed places, docs 
   [".autonomy/evidence/<MG>/allowlist.md"],
   "Behaviour: the repository's tooling is C++ and CMake, and a test keeps it so.",
   "A new Python or PowerShell tool lands outside the allowed places unnoticed.",
-  "Planted files.", [("Is Round 6 experiment code affected?", "No: scripts/r6/** stays Python under the owner's "
+  "Planted files.", [("Is Round 6 experiment code affected?", "No: scripts/experiments/** stays Python under the owner's "
                       "experiments exception.")],
   "Checks, docs and wrapper removal; no product source change.")

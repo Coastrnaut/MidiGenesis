@@ -1,5 +1,5 @@
 # MG-663 (R6-086) citation integrity check in the release: offline, read-only recount of the paper's counted links,
-# sha256 of cached copies and manuscript identifier resolution (scripts/r6/paper/citation_integrity.py). Stdlib Python
+# sha256 of cached copies and manuscript identifier resolution (scripts/experiments/citations.py). Stdlib Python
 # run with `python -I`; sockets are made to fail inside the tests and the paper directory is hashed before and after.
 # Included from tests/governance/CMakeLists.txt inside the Python3 guard (Release suite only, governance. prefix).
 set(_mg663_test "${PROJECT_SOURCE_DIR}/tests/r6/paper/citations/test_citations.py")

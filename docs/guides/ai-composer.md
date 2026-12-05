@@ -172,12 +172,21 @@ contain a cycle is refused. The progress map shows each task's real state; no pr
 - **Prices are yours.** MidiGenesis ships no prices. Enter per-million-token prices from your provider's pricing page.
   Without a price, cost is shown as unknown. With a cost limit set in a workspace project, a request with an unknown
   price is refused; the older in-memory budget asks for your approval instead.
-- **Reserve before sending.** With a workspace project, every attempt first reserves its worst case (one request, an
-  input estimate, the full output limit and, with a price, the worst-case cost) in the project, in one save. If any
-  session or role limit could be crossed, the attempt is not sent (`budget.persistent_refused`). If the reservation
-  cannot be saved, nothing is sent either (`budget.persistent_unavailable`).
-- **Settle after the answer.** Reported usage replaces the reservation. Without reported usage, an attempt that was sent
-  stays charged at its reservation.
+- **No price, no silent send.** A request to a billable model (Claude, or a compatible server that is not on this
+  computer) whose model has no input and output price is refused before sending with `budget.price_missing`; nothing is
+  sent and nothing is retried. Tick "Send to a billable model without a price" in Provider studio (Cost and budget) to
+  allow such requests on purpose; the setting is saved, off by default, and each request it lets through is marked
+  `approved-unpriced` with an unknown cost. A local LM Studio server on this computer is not billable.
+- **The check before sending is an estimate.** Limits are checked against a preflight estimate: an input estimate from
+  the length of the text (about one token per two characters, not a count from the provider), the full output limit
+  and, with a price, the cost of both. The provider can count more input tokens than the estimate (up to about 20 % more
+  in the recorded MG-286 Claude run), so a limit can be passed by that much.
+- **Reserve before sending.** With a workspace project, every attempt first reserves its preflight estimate (one
+  request, the input estimate, the full output limit and, with a price, the estimated cost) in the project, in one save.
+  If any session or role limit could be crossed, the attempt is not sent (`budget.persistent_refused`). If the
+  reservation cannot be saved, nothing is sent either (`budget.persistent_unavailable`).
+- **Settle after the answer.** The recorded spend uses the usage the provider reports, priced with your prices; it
+  replaces the reservation. Without reported usage, an attempt that was sent stays charged at its reservation.
 - **Cost and token view.** It lists every attempt of a budget period with where each number comes from (reported by the
   provider, or the reservation as an estimate) and the remaining caps per session, role and provider. Totals that
   include an unknown cost are lower bounds. Restarting the app or switching provider does not reset it; only an
@@ -309,6 +318,8 @@ Each row names where the statement is implemented and a test that covers it (che
 | Prerequisite kinds of each task kind | `src/orchestration/task_dag.cpp` | `prerequisiteKinds` | `core.orchestration_tasks` | - |
 | The song plan per section | `include/midigenesis/orchestration/task_dag.h` | `planSongDag` | `core.orchestration_tasks` | - |
 | Budget reservation refused before sending | `src/workspace/provider_budget.cpp` | `budget.persistent_refused` | `tests/workspace_qt/test_provider_budget_sqlite.cpp::twoHandlesCannotOverspend` | `budget.persistent_refused` |
+| A billable request without a price is refused unless the person allows it | `src/ai/budget.cpp` | `kPriceMissingCode` | `core.budget_price_missing_admission` | `budget.price_missing` |
+| The spend preflight is an estimate, not a provider count | `include/midigenesis/ai/budget.h` | `kPreflightEstimateLabel` | `core.budget_estimate_vs_recorded` | - |
 | No send when the reservation cannot be saved | `src/workspace/provider_budget.cpp` | `budget.persistent_unavailable` | `core.provider_budget_standalone` | `budget.persistent_unavailable` |
 | Renewal opens a new budget period | `include/midigenesis/workspace/provider_budget.h` | `renewSession` | `tests/workspace_qt/test_resume_routing_sqlite.cpp::retryChainAndRenewalOnFile` | - |
 | The cost and token view reads stored rows only | `include/midigenesis/workspace/cost_token_view.h` | `costTokenView` | `core.cost_token_view` | - |

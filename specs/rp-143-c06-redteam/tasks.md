@@ -1,7 +1,7 @@
 # Tasks: RP-143 Red team C06
 
 **Input**: specs/rp-143-c06-redteam/ (spec.md, plan.md, research.md, data-model.md, contracts/, quickstart.md)
-Scratch: `C:/Users/rpanc/AppData/Local/Temp/claude/86cb68cd55a1d0bc/11a82ecd-8dae-4e3c-9afd-47feb53dc079/scratchpad/redteam-c06` (S below). Lit dir: docs/lab/paper/lit (L below).
+Scratch: `%USERPROFILE%/AppData/Local/Temp/claude/86cb68cd55a1d0bc/11a82ecd-8dae-4e3c-9afd-47feb53dc079/scratchpad/redteam-c06` (S below). Lit dir: docs/lab/paper/lit (L below).
 
 ## Phase 1: Setup
 
