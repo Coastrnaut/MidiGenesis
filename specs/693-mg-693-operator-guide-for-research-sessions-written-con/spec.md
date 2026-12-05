@@ -92,10 +92,12 @@ against `.claude/skills/<name>/SKILL.md`, files against the repository tree.
    it; **When** the source already lists the name, **Then** the test fails and asks for the row to be marked `exists`
    (a stale planned marker).
 3. **Given** a command mentioned in the guide text (an `op.py <verb>`, a code span starting with `studio `, a
-   `/r6-*` or `speckit-*` skill name, or a `scripts/experiments/*.py` path) that has no row in the table, **When** the
+   code span that is exactly a skill name `r6-*` or `speckit-*`, optionally with a leading `/`, or a
+   `scripts/experiments/*.py` path) that has no row in the table, **When** the
    test runs, **Then** it fails and names the mention.
-4. **Given** planted guides (a missing command marked `exists`, an untabled mention, a missing required topic, a missing
-   no-guard statement), **When** the test's self-test runs, **Then** every planted guide is rejected.
+4. **Given** the seven planted guides of the contract (a missing command marked `exists`, an existing command marked
+   planned, an untabled `op.py` mention, the freeze heading removed, the replay heading removed, the no-guard statement
+   removed, a malformed status), **When** the test's self-test runs, **Then** all seven are rejected.
 
 ### Edge Cases
 
@@ -111,7 +113,7 @@ against `.claude/skills/<name>/SKILL.md`, files against the repository tree.
 ### Functional Requirements
 
 - **FR-001**: The guide MUST live at docs/lab/engineering/rounds/round6/operator/operator-contract.md and be short (at
-  most about two printed pages of procedure plus the command table).
+  most 150 lines in total, command table included).
 - **FR-002**: The guide MUST state who it is for (a research Claude Code session in the desktop app Code tab or a
   terminal `claude` session on the research worktree) and that neither needs a flag, a hook or a `.claude/` settings
   change.
@@ -159,13 +161,15 @@ against `.claude/skills/<name>/SKILL.md`, files against the repository tree.
 
 ### Measurable Outcomes
 
-- **SC-001**: The guide contains all six required topics (offline providers, recording through the client, freeze before
-  run, plan, replay, stop rule) and the no-guard statement: 7 of 7 present.
+- **SC-001**: The guide contains the seven required topic headings of data-model.md (offline providers, where work
+  goes, recording through the client, scaffold and freeze before the first run, plan then run, verify/replay/report,
+  stop rule) and the no-guard statement: 8 of 8 present.
 - **SC-002**: 100% of the commands, verbs, skills and script files named in the guide text have a table row, and 100% of
   rows resolve as their status says.
-- **SC-003**: The self-test rejects 100% of its planted guides (at least 6).
+- **SC-003**: The self-test rejects 100% of its planted guides (7 of 7).
 - **SC-004**: `ctest --preset windows-msvc-release -R "^(docs\.r6_operator_guide_commands)"` passes, and the count check
-  `-N` gives Total Tests: 1.
+  `-N` gives Total Tests: 1. Evidence: the ctest log of that run (Release preset), recorded with the feature's gate
+  manifest.
 
 ## Assumptions
 

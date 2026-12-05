@@ -17,7 +17,8 @@ Rows end at the first non-table line after the header.
 - `op.py <verb>` anywhere in the text (verb = `[a-z][a-z-]*`) -> row kind `op.py verb`.
 - An inline code span beginning `studio ` -> command name = following words up to the first token that starts with `-`,
   contains `<`, `:` , `{`, `/` or `.`; must equal a `studio command` row name.
-- A word `r6-[a-z-]+` or `speckit-[a-z]+` used as a skill -> row kind `skill`.
+- An inline code span that is exactly `r6-[a-z-]+` or `speckit-[a-z]+`, optionally with a leading `/` -> row kind
+  `skill` (paths such as `out/r6-operator/...` are not skill mentions).
 - `scripts/experiments/<name>.py` -> row kind `file`.
 The command table itself and fenced code blocks are not scanned for mentions.
 
