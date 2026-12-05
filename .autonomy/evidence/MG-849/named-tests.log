@@ -1,0 +1,29 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-7/build/windows-msvc
+      Start  751: governance.r6_repo_check_helpers
+      Start  807: docs.guide_ai_composer
+      Start  810: docs.guide_facts_negative
+      Start  808: docs.guide_privacy_security
+      Start  809: docs.guide_developer_architecture
+      Start 1282: docs.song_album_guide_mg640
+      Start 1283: docs.song_album_guide_negative
+      Start  811: docs.audit_fields
+ 1/12 Test  #811: docs.audit_fields .......................   Passed    0.37 sec
+      Start  813: docs.guide_audit_facts
+ 2/12 Test  #813: docs.guide_audit_facts ..................   Passed    0.33 sec
+      Start  752: governance.r6_repo_check_batch_parity
+ 3/12 Test #1282: docs.song_album_guide_mg640 .............   Passed    1.04 sec
+      Start  814: docs.guide_audit_facts_negative
+ 4/12 Test #1283: docs.song_album_guide_negative ..........   Passed    1.35 sec
+ 5/12 Test  #807: docs.guide_ai_composer ..................   Passed    1.37 sec
+ 6/12 Test  #809: docs.guide_developer_architecture .......   Passed    1.36 sec
+      Start  812: docs.audit_fields_selftest
+ 7/12 Test  #808: docs.guide_privacy_security .............   Passed    1.37 sec
+ 8/12 Test  #752: governance.r6_repo_check_batch_parity ...   Passed    0.70 sec
+ 9/12 Test  #810: docs.guide_facts_negative ...............   Passed    1.49 sec
+10/12 Test  #812: docs.audit_fields_selftest ..............   Passed    0.28 sec
+11/12 Test  #814: docs.guide_audit_facts_negative .........   Passed    0.59 sec
+12/12 Test  #751: governance.r6_repo_check_helpers ........   Passed   37.40 sec
+
+100% tests passed out of 12
+
+Total Test time (real) =  37.52 sec
