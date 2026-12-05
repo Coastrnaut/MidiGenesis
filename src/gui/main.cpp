@@ -23,7 +23,7 @@ int main(int argc, char** argv) {
     // --smoke-test: start, show the window, exit 0 (used by CTest startup check). It never prompts, so the
     // recovery-journal offer is skipped in that mode only.
     // MG-585 --smoke-offer-pending: the smoke start with the AI offer pending (nothing accepted). It prints the
-    // online-offer policy state line on stdout and stays up 1.5 s so scripts/offline_probe.py pre-acceptance can prove
+    // online-offer policy state line on stdout and stays up 1.5 s so `mg_repo_check offline-probe pre-acceptance` can prove
     // that no outbound connection is opened before the person accepts. The stored choice is read, never written.
     const bool offerPending = QApplication::arguments().contains("--smoke-offer-pending");
     const bool smokeTest = offerPending || QApplication::arguments().contains("--smoke-test");
