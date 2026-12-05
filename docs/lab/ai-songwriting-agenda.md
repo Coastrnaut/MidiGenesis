@@ -4,7 +4,7 @@ Goal: enable and teach an AI (Claude in-app, Claude Code over MCP/CLI, local Qwe
 strong songs as MIDI. This is a working agenda, not a ledger feature; items that become work get MG ids through the
 normal Spec Kit flow.
 
-## 1. What I verified today (Release build, main at 64842f2f)
+## 1. What I verified today (Release build, main at 3eb22738)
 
 | # | Probe | Result |
 |---|-------|--------|

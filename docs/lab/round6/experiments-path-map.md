@@ -1,9 +1,9 @@
 # scripts/r6 → scripts/experiments path map (RP-182)
 
-Date: 2026-12-05. Spec: `specs/rp-182-experiments-paths/`. Main d1175cdc0 renamed `scripts/r6` to `scripts/experiments`
+Date: 2026-12-05. Spec: `specs/rp-182-experiments-paths/`. Main 4a585afd5 renamed `scripts/r6` to `scripts/experiments`
 with five flat modules (`run_experiment.py`, `corpus.py`, `citations.py`, `stats.py`, `freeze.py`) and flat data files.
 This table gives the current or planned file for every `scripts/r6` path named in research-owned files (everything
-under `docs/lab` except `docs/lab/engineering`) at research/paper 46411ebe3: 85 distinct paths. Engineering applies the
+under `docs/lab` except `docs/lab/engineering`) at research/paper ec3710900: 85 distinct paths. Engineering applies the
 same table to its plan at the amendment window.
 
 ## Rules
@@ -40,14 +40,14 @@ same table to its plan at the amendment window.
 | `scripts/r6/critique_statements/generate.py` | `scripts/experiments/validity.py` | new module: validity, controls and fixtures (research D1) |
 | `scripts/r6/stats/tests/planted_deviations/` | `tests/r6/stats/planted_deviations/` | planned test data; tests live under tests/r6 |
 | `scripts/r6/stats/tests/tost_reference.json` | `tests/r6/stats/tost_reference.json` | planned test reference |
-| `scripts/r6/corpus/holdout_attributes.json` | `scripts/experiments/holdout_attributes.json` | moved by main d1175cdc0 |
+| `scripts/r6/corpus/holdout_attributes.json` | `scripts/experiments/holdout_attributes.json` | moved by main 4a585afd5 |
 | `scripts/r6/stats/tests/test_multiverse.py` | `tests/r6/stats/test_multiverse.py` | planned test |
 | `scripts/r6/validity/cards_from_results.py` | `scripts/experiments/validity.py` | validity |
-| `scripts/r6/corpus/prompt_attributes.json` | `scripts/experiments/prompt_attributes.json` | moved by main d1175cdc0 |
+| `scripts/r6/corpus/prompt_attributes.json` | `scripts/experiments/prompt_attributes.json` | moved by main 4a585afd5 |
 | `scripts/r6/stats/tests/test_deviation.py` | `tests/r6/stats/test_deviation.py` | planned test |
-| `scripts/r6/stats/validated_methods.json` | `scripts/experiments/validated_methods.json` | location fixed by main d1175cdc0 |
+| `scripts/r6/stats/validated_methods.json` | `scripts/experiments/validated_methods.json` | location fixed by main 4a585afd5 |
 | `scripts/r6/validity/brief_robustness.py` | `scripts/experiments/validity.py` | validity |
-| `scripts/r6/paper/citation_integrity.py` | `scripts/experiments/citations.py` | became citations.py (main d1175cdc0) |
+| `scripts/r6/paper/citation_integrity.py` | `scripts/experiments/citations.py` | became citations.py (main 4a585afd5) |
 | `scripts/r6/stats/tests/test_effects.py` | `tests/r6/stats/test_effects.py` | planned test |
 | `scripts/r6/stats/tests/test_wording.py` | `tests/r6/stats/test_wording.py` | planned test |
 | `scripts/r6/validity/construct_stats.py` | `scripts/experiments/validity.py` | validity |
@@ -67,14 +67,14 @@ same table to its plan at the amendment window.
 | `scripts/r6/validity/paraphrase.py` | `scripts/experiments/validity.py` | validity |
 | `scripts/r6/pipeline/cleanroom.py` | `scripts/experiments/evidence.py` | evidence pack |
 | `scripts/r6/pipeline/selfcheck.py` | `scripts/experiments/evidence.py` | evidence pack |
-| `scripts/r6/e02/segment_notes.py` | `scripts/experiments/e02/analysis.py` | per-experiment analysis (main d1175cdc0 layout) |
+| `scripts/r6/e02/segment_notes.py` | `scripts/experiments/e02/analysis.py` | per-experiment analysis (main 4a585afd5 layout) |
 | `scripts/r6/operator/commands.py` | `scripts/experiments/studio.py` | new module: driving the studio CLI (research D1) |
 | `scripts/r6/operator/scaffold.py` | `scripts/experiments/studio.py` | studio driver |
 | `scripts/r6/paper/claim_table.py` | `scripts/experiments/evidence.py` | new module: evidence pack and paper outputs (research D1) |
 | `scripts/r6/paper/drift_check.py` | `scripts/experiments/evidence.py` | paper output check |
 | `scripts/r6/paper/family_holm.py` | `scripts/experiments/stats.py` | Holm is statistics |
 | `scripts/r6/controls/trivial.py` | `scripts/experiments/validity.py` | trivial control generators |
-| `scripts/r6/corpus/sources.json` | `scripts/experiments/corpus_sources.json` | renamed by main d1175cdc0 |
+| `scripts/r6/corpus/sources.json` | `scripts/experiments/corpus_sources.json` | renamed by main 4a585afd5 |
 | `scripts/r6/mgl/grammar_diff.py` | `tools/repo_check/checks/mgl_grammar_diff.cpp` | a repository check behind CTest governance.r6_mgl_grammar_diff, so C++ under the owner's C++-first rule (an mg_repo_check check; research D2) |
 | `scripts/r6/operator/templates/` | `scripts/experiments/studio_templates/` | data folder beside studio.py |
 | `scripts/r6/pipeline/journal.py` | `scripts/experiments/evidence.py` | evidence pack |
@@ -87,14 +87,14 @@ same table to its plan at the amendment window.
 | `scripts/r6/pipeline/bundle.py` | `scripts/experiments/evidence.py` | evidence pack |
 | `scripts/r6/stats/deviation.py` | `scripts/experiments/stats.py` | statistics: existing module |
 | `scripts/r6/evidence_build.py` | `scripts/experiments/evidence.py` | evidence pack |
-| `scripts/r6/run_experiment.py` | `scripts/experiments/run_experiment.py` | moved by main d1175cdc0 |
-| `scripts/r6/corpus/loader.py` | `scripts/experiments/corpus.py` | became corpus.py (main d1175cdc0) |
+| `scripts/r6/run_experiment.py` | `scripts/experiments/run_experiment.py` | moved by main 4a585afd5 |
+| `scripts/r6/corpus/loader.py` | `scripts/experiments/corpus.py` | became corpus.py (main 4a585afd5) |
 | `scripts/r6/paper/lineage.py` | `scripts/experiments/evidence.py` | paper output |
 | `scripts/r6/stats/effects.py` | `scripts/experiments/stats.py` | statistics: existing module |
 | `scripts/r6/stats/wording.py` | `scripts/experiments/stats.py` | statistics: existing module |
 | `scripts/r6/studio_client.py` | `scripts/experiments/studio.py` | studio driver |
 | `scripts/r6/validity/mtmm.py` | `scripts/experiments/validity.py` | validity |
-| `scripts/r6/stats/README.md` | `scripts/experiments/README.md` | one README for the folder (main d1175cdc0) |
+| `scripts/r6/stats/README.md` | `scripts/experiments/README.md` | one README for the folder (main 4a585afd5) |
 | `scripts/r6/stats/validate/` | `tests/r6/stats/validate/` | method validation fixtures are tests |
 | `scripts/r6/operator/op.py` | `scripts/experiments/studio.py` | studio driver |
 | `scripts/r6/stats/power.py` | `scripts/experiments/stats.py` | statistics: existing module |
@@ -111,8 +111,8 @@ same table to its plan at the amendment window.
 | `scripts/r6/stats/` | `scripts/experiments/stats.py` | the stats package became one module |
 | `scripts/r6/mgl/` | `scripts/experiments/corpus.py` | only mine_diagnostics stays Python (research D2) |
 | `scripts/r6/pip` | kept: record | truncated name inside a dated inventory table |
-| `scripts/r6/` | `scripts/experiments/` | folder renamed by main d1175cdc0 |
-| `scripts/r6` | `scripts/experiments` | folder renamed by main d1175cdc0 |
+| `scripts/r6/` | `scripts/experiments/` | folder renamed by main 4a585afd5 |
+| `scripts/r6` | `scripts/experiments` | folder renamed by main 4a585afd5 |
 
 ## Plan generator changes
 
