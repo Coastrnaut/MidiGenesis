@@ -54,7 +54,7 @@ Existing suites kept green: `governance.workspace_adr`, `governance.workspace_ad
 
 **Independent test**: docs rule of `governance.r6_no_python_tooling` and its self-test cases.
 
-- [ ] T018 [US3] Add self-test cases first: a planted `docs/guides/x.md` and `CLAUDE.md` line naming `scripts/run-gates.ps1` / `agent_slot.ps1` fail with `[deleted-script-in-docs]`; `cmake/agent_slot.cmake` does not; missing scripts/README.md fails; a README that omits a remaining file fails
+- [ ] T018 [US3] Add self-test cases first: a planted `docs/guides/x.md` and `CLAUDE.md` line naming `scripts/run-gates.ps1` / `agent_slot.ps1` fail with `[deleted-script-in-docs]`; `cmake/agent_slot.cmake` does not; missing scripts/README.md fails; a README that omits a remaining file fails; an unreadable file list exits 2 with an input error
 - [ ] T019 [US3] Implement the docs rule and the README rule in tools/repo_check/checks/no_python_tooling.cpp
 - [ ] T020 [US3] Write scripts/README.md (what is left and why; each remaining file or folder with its allowlist reason or pending successor)
 - [ ] T021 [US3] Switch CLAUDE.md engineering sections (gate rule, cycle-time rule 1, warm slots, throughput rule 1 sentence on MG-869 pulled forward 2026-12-05), CONTRIBUTING.md, README.md, docs/guides/build.md, docs/guides/troubleshooting.md, docs/guides/developer-architecture.md, docs/process/speckit.md, docs/architecture/portability.md and docs/lab/engineering/process/regression-and-ci.md to the successor commands
@@ -62,7 +62,7 @@ Existing suites kept green: `governance.workspace_adr`, `governance.workspace_ad
 ## Phase 8: Polish and evidence
 
 - [ ] T022 Re-run `cmake --preset windows-msvc`, build Release, test-count check `ctest --preset windows-msvc-release -N -R "^(governance\.r6_no_python_tooling|governance\.r6_no_python_tooling_selftest)"` = 2
-- [ ] T023 Run the named tests and the kept suites (regex in quickstart.md) in windows-msvc-release; core-release skipped (B6, the gate covers it)
+- [ ] T023 Run the named tests and the kept suites (regex in quickstart.md) in windows-msvc-release; core-release skipped (B6, the gate covers it); record the guard's wall time (FR-012, under 5 s) from the ctest log
 - [ ] T024 Write .autonomy/evidence/MG-869/allowlist.md (guard output, allowlist with reasons, pending files with successors, docs/lab references to deleted scripts; command, exit code, log sha256, revision; no home paths)
 - [ ] T025 Merge main (committed at once), Release build and full Release ctest -j 8 (below normal, --timeout 900); rerun load timeouts alone; record counts in the evidence
 - [ ] T026 Checklist count 0 (`grep -c "\- \[ \]" checklists/*.md`), slot clean, final report (P9)

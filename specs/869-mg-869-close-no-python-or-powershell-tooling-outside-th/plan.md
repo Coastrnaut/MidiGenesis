@@ -186,7 +186,8 @@ docs/lab/engineering/rounds/round6/retired-checks-mg869.md (new)
 
 ## Known issues
 
-- None yet.
+- Analyze round 1 (LOW): the plan's file count (about 260) is an estimate; the exact inventory is in
+  .autonomy/evidence/MG-869/inventory-base.txt.
 
 ## Complexity Tracking
 
