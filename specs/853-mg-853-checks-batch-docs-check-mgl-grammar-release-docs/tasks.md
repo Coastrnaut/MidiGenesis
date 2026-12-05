@@ -25,14 +25,14 @@ Independent test: `ctest --preset windows-msvc-release -R "^(docs\.check|docs\.c
 - [ ] T010 [US1] Port mgl-grammar-doc G1/G2 and G3 through jobs in tools/repo_check/checks/mgl_grammar_doc.cpp
 - [ ] T011 [P] [US2] Write the docs-check self-test (clean tree, 11 plants, missing tool; folds tests/scripts/test_docs_check.py) in tools/repo_check/checks/docs_check.cpp
 - [ ] T012 [US1] Port docs-check sections examples, counts, generated, models, links, samples and --write-samples in tools/repo_check/checks/docs_check.cpp
-- [ ] T013 [US1] Register docs.check, docs.check_negative, docs.mgl_grammar_complete, docs.mgl_grammar_complete_negative, governance.release_docs, governance.release_docs_negative and docs.online_offer_policy in tests/repo_check/batches/r6-277.cmake under temporary names first (parity runs), same pass expressions, timeouts and docs.check environment
+- [ ] T013 [US1] Write the eight final registrations in tests/repo_check/batches/r6-277.cmake (same pass expressions, timeouts and docs.check environment) but keep them inactive until T016; parity runs call the driver and program directly (no temporary test names, so `ctest -N` never changes)
 - [ ] T014 [US2] Break each check on purpose once (skip a rule) and record that its negative test fails (red log .autonomy/evidence/MG-853/red-planted.log), then restore
 
 ## Phase 4: User Story 3 - parity before deletion (P1)
 
 Independent test: `ctest --preset windows-msvc-release -R "^governance\.r6_repo_check_batch_parity$"`; `git ls-files` lists none of the five files.
 
-- [ ] T015 [US3] Write .autonomy/evidence/MG-853/parity_run.py (evidence tool) running old and new side by side on the current tree and every planted case under out/mg853/parity; write .autonomy/evidence/MG-853/parity.md and tests/repo_check/parity/r6-277.json
+- [ ] T015 [US3] Write .autonomy/evidence/MG-853/parity_run.py (evidence tool) running old and new side by side on the current tree and every planted case under out/mg853/parity; include a `--write-samples` case on a copy (committed samples and manifest byte-identical, SC-003); write .autonomy/evidence/MG-853/parity.md and tests/repo_check/parity/r6-277.json
 - [ ] T016 [US3] In one commit: switch the eight registrations to their final names (remove the old blocks from tests/governance/CMakeLists.txt and tests/round4_online.cmake, pointer comments), delete scripts/docs_check.py, scripts/check_mgl_grammar_doc.py, scripts/release_docs_check.py, scripts/online_offer_docs_check.py and tests/scripts/test_docs_check.py
 - [ ] T017 [US3] Update README.md, docs/guides/tutorial.md, docs/mgl/grammar.md, docs/samples/README.md and .specify/memory/constitution.md to name the CTest and subcommand instead of the deleted scripts
 - [ ] T018 [US3] Record after list and diff: .autonomy/evidence/MG-853/ctest-names-after.txt and ctest-names.diff (empty)
