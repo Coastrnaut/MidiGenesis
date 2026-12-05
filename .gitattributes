@@ -40,3 +40,5 @@ tests/oracles/fileformat/planted/*.json -text
 tests/oracles/fileformat/parity-baseline.json -text
 # MG-856 install-without-python fixture: golden outputs of the former Python tools are compared byte for byte
 tests/repo_check/r6-281/** -text
+# MG-667 registry report goldens (legacy analyze --all and studio analyze seeds) are compared byte-exactly
+tests/fixtures/r6_registry_report/* -text

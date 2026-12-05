@@ -73,7 +73,9 @@ each other and with a committed golden envelope; `core.r6_seed_variance` checks 
 **Acceptance Scenarios**:
 
 1. **Given** a valid MGL plan and `--n 5`, **When** `studio analyze seeds --spec <plan> --n 5 --json` runs twice with
-   the same arguments, **Then** both runs exit 0 and print byte-identical output equal to the committed golden envelope.
+   the same arguments, **Then** both runs exit 0 and their `result` objects are byte-identical; **and when** both runs
+   also pass the R6-061 determinism options `--clock` and `--seed`, **Then** the whole envelopes are byte-identical and
+   equal the committed golden envelope, and `midigenesis_studio_core` prints the same bytes as `midigenesis_ws`.
 2. **Given** the same command, **When** its result is read, **Then** it lists exactly R metrics in registry order, the
    seeds used (1..5), one score hash per realisation, the bootstrap settings (seed 20261203, 10,000 resamples, quantile
    type 7, 95% level) and the label `diagnostic, not quality`.
