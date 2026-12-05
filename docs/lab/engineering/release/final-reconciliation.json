@@ -1,7 +1,7 @@
 {
   "schema": "midigenesis.final_reconciliation",
   "version": 1,
-  "revision": "fe384dbf134671b0f5514f2a652091ffb8fe2018",
+  "revision": "b4ea8364f9758d632a87c7960921f82bad1a8e47",
   "result": "incomplete",
   "plan_count": 869,
   "ledger_count": 869,
@@ -11,12 +11,12 @@
     "round3": 280,
     "round4": 30,
     "round5": 32,
-    "round6": 47
+    "round6": 48
   },
   "states": {
     "blocked": 2,
-    "pass": 686,
-    "pending": 181
+    "pass": 688,
+    "pending": 179
   },
   "not_passed": [
     {
@@ -992,22 +992,10 @@
       "spec_dir": false
     },
     {
-      "id": "MG-846",
-      "name": "Checks batch: UX glossary, trust language, task analysis, journeys and task success",
-      "state": "pending",
-      "spec_dir": true
-    },
-    {
-      "id": "MG-847",
-      "name": "Checks batch: accessibility review, owner walkthrough and screenshot inventory",
-      "state": "pending",
-      "spec_dir": true
-    },
-    {
       "id": "MG-848",
       "name": "Checks batch: governance core (architecture, Qt-free core, privacy, threat model)",
       "state": "pending",
-      "spec_dir": false
+      "spec_dir": true
     },
     {
       "id": "MG-849",
@@ -1119,9 +1107,9 @@
     }
   ],
   "evidence": {
-    "passed": 686,
-    "checks_verified": 4816,
-    "logs_verified": 532,
+    "passed": 688,
+    "checks_verified": 4828,
+    "logs_verified": 538,
     "real_passes": 16,
     "round1_outside_history": 130,
     "round1_revisions_outside_history": 15
@@ -1550,8 +1538,8 @@
     "note": "none: the ledger declares the Round 3 extension (ledger round6: 643 + 184 + 42 amendment record(s) (MG-828..MG-869))"
   },
   "history": {
-    "revision": "fe384dbf134671b0f5514f2a652091ffb8fe2018",
-    "commits": 3123,
+    "revision": "b4ea8364f9758d632a87c7960921f82bad1a8e47",
+    "commits": 3141,
     "attribution_findings": 0,
     "wording_findings": 0
   },
@@ -1718,9 +1706,7 @@
     "Lead: land, gate and record MG-826 (Paper v2 evidence pack assembly); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-827 (Round 6 integration and reconciliation); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-835 (Test-suite honesty and end-user failure-path tests); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
-    "Lead: land, gate and record MG-846 (Checks batch: UX glossary, trust language, task analysis, journeys and task success); ledger state is pending.",
-    "Lead: land, gate and record MG-847 (Checks batch: accessibility review, owner walkthrough and screenshot inventory); ledger state is pending.",
-    "Lead: land, gate and record MG-848 (Checks batch: governance core (architecture, Qt-free core, privacy, threat model)); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
+    "Lead: land, gate and record MG-848 (Checks batch: governance core (architecture, Qt-free core, privacy, threat model)); ledger state is pending.",
     "Lead: land, gate and record MG-849 (Checks batch: user guides (guide facts, audit facts, audit fields, song and album guide)); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-850 (Checks batch: round 3-5 research and the round 3 guides); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-851 (Checks batch: handoffs and the evaluation protocol); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
@@ -1842,11 +1828,11 @@
       "ids": "MG-644..MG-869",
       "plan": "docs/lab/engineering/autocreator.md",
       "states": {
-        "pass": 45,
-        "pending": 181
+        "pass": 47,
+        "pending": 179
       },
-      "passed": 45,
-      "source_revisions": 16
+      "passed": 47,
+      "source_revisions": 17
     }
   ],
   "evidence_index": {
