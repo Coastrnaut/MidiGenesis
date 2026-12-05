@@ -817,14 +817,15 @@ void registerEvaluationTools(ToolRegistry& r) {
                         "structure items (sections by order with bars, energy, roles, motif return and key; song roles and excluded "
                         "pitch classes), each hard or soft with requested and actual values and, for structure items, the exact "
                         "region. Give exactly one of brief (fields; a prompt text is compiled offline) or mgl (an MGL plan). Scores "
-                        "weigh hard items 2 and soft items 1. With plan (the song's MGL plan; the brief is then optional) the result "
-                        "adds instrument: per-field pass and margin for plan vs brief (tempo, metre, key, length, sections) and score "
-                        "vs plan (tempo, metre, key, length, sections, chords); the score's key is judged by the notes-only realised "
-                        "estimate, the shipped estimate is shown beside it labelled shipped; chord fit per track.") + measuring,
+                        "weigh hard items 2 and soft items 1. Optional plan (MGL; brief then optional) adds instrument: per-field pass and "
+                        "margin, plan vs brief and score vs plan, notes-only key, chord fit.") + measuring,
             std::move(ain),
             parse(R"({"type":"object","required":["revision","assessment"],"properties":{
               "revision":{"type":"string"},
-              "instrument":{"type":"object","required":["schema","outcome","failed_fields","score_vs_plan","realised_key","shipped","chord_fit"]},
+              "instrument":{"type":"object","required":["schema","outcome","failed_fields","score_vs_plan","realised_key","shipped","chord_fit"],"properties":{
+                "schema":{"type":"string"},"outcome":{"type":"string","enum":["pass","fail"]},"failed_fields":{"type":"array","items":{"type":"string"}},
+                "plan_vs_brief":{"type":"object"},"score_vs_plan":{"type":"object"},"realised_key":{"type":"object"},"shipped":{"type":"object"},
+                "chord_fit":{"type":"object"}}},
               "adherence":{"type":"object","required":["schema","source","note"],"properties":{
                 "schema":{"type":"string"},"source":{"type":"string","enum":["json","mgl"]},"note":{"type":"string"},
                 "prompt":{"type":"object"},"structure":{"type":"object"}}},

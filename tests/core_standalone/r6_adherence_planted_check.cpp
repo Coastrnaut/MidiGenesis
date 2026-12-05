@@ -13,6 +13,7 @@
 #include <sstream>
 #include <string>
 
+#include "midigenesis/analysis/analysis.h"
 #include "midigenesis/analysis/brief_adherence.h"
 #include "midigenesis/mgl/compiler.h"
 #include "midigenesis/mgl/editor.h"

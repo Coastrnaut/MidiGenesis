@@ -697,7 +697,7 @@ Result<Json> adherenceInstrumentJson(const AdherenceTargets* brief, const Instru
     q.tempo = pt.tempo;
     q.meter = pt.metre;
     const AdherenceReport pr = promptAdherence(q, score);
-    const double bpm = score.timeMap.bpmAt(0);
+    const double bpm = std::round(score.timeMap.bpmAt(0) * 1000.0) / 1000.0;  // MIDI stores whole microseconds per quarter
     if (const AdherenceItem* it = promptItem(pr, "tempo"))
         svp["tempo"] = fieldJson(true, numText(*pt.tempo), numText(round6(bpm)), it->satisfied, bpm - *pt.tempo, "bpm", "abs(margin) <= 0.5 BPM");
     else
