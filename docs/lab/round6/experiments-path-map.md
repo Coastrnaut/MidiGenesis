@@ -150,3 +150,14 @@ Every `scripts/r6` string left in `docs/lab/round6` and `docs/lab/eng-support` a
 - `docs/lab/round6/tools/validate_round6.py:86`: RP-182 comment
 
 Dated records elsewhere (the RP-181 report, process inventories, the paper ledger) keep their names as written.
+
+## Commit ids in frozen text (RP-187, 2026-12-05)
+
+Engineering rewrote the repository history on 2026-12-05; content is identical at the new commit ids (except the
+`.autonomy` evidence, checkpoint and log folders, now local only). RP-187 re-pointed research-owned commit ids to the
+new ids. `experiments-r6.md` (its entries are frozen by `scripts/experiments/frozen.json` and the whole file is the
+preregistration freeze reference in engineering's `id-map.json`) and `ledger-proposal.json` (its sha256 heads
+engineering's rendered Round 6 plan, and its feature text is copied into the engineering ledger) keep their bytes, so
+the ids in them, and the same proposal text that `build_proposal.py` renders into `prompts.md` and `round6-plan.md`,
+are pre-rewrite ids, resolvable through engineering's old-to-new map (kept outside the repository). Counts:
+`specs/rp-187-commit-repoint/status.md`.

@@ -81,3 +81,13 @@ strengthen a claim:
   (step 2) before substitution.
 - **R-11 Reason grades.** claim-strength.md grades claims only; reason grades are derived with the same rubric and
   the derivation is calibrated to reproduce all 20 claim grades (G-4).
+
+## Commit ids after the 2026-12-05 history rewrite (RP-187)
+
+2026-12-05: engineering rewrote the repository history (owner-directed), so every commit has a new id; file content
+is identical at the new ids except `.autonomy/evidence`, `.autonomy/checkpoints` and `.autonomy/logs`, which left the
+history and are kept local only. RP-187 re-pointed the commit ids in research-owned files to the new ids at the same
+length. Frozen text was not edited: `docs/lab/paper/preregistration.json`, `docs/lab/paper/exp/x8-plan.md` and
+`decision-rules.md` (which cites no commit) keep their bytes and hashes, so the ids in them are pre-rewrite ids,
+resolvable through engineering's old-to-new map (kept outside the repository). The paper pin in those
+files is the same build as the re-pointed pin in the manuscript. Counts: `specs/rp-187-commit-repoint/status.md`.
