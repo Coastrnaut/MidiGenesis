@@ -1,0 +1,23 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-4/build/windows-msvc
+    Start 765: governance.r6_pin_manifest
+    Start 835: governance.owner_scripts
+    Start 834: governance.r6_owner_tools_cmake
+    Start 811: governance.owner_walkthrough_negative
+    Start 836: governance.owner_scripts_selftest
+    Start 775: governance.r6_repo_check_batch_parity
+    Start 810: governance.owner_walkthrough
+1/7 Test #775: governance.r6_repo_check_batch_parity ...   Passed    0.39 sec
+2/7 Test #810: governance.owner_walkthrough ............   Passed    0.39 sec
+3/7 Test #811: governance.owner_walkthrough_negative ...   Passed    0.62 sec
+4/7 Test #835: governance.owner_scripts ................   Passed    0.91 sec
+5/7 Test #836: governance.owner_scripts_selftest .......   Passed    1.91 sec
+6/7 Test #765: governance.r6_pin_manifest ..............   Passed    3.68 sec
+7/7 Test #834: governance.r6_owner_tools_cmake .........   Passed    4.89 sec
+
+100% tests passed out of 7
+
+Label Time Summary:
+governance    =   3.68 sec*proc (1 test)
+r6            =   3.68 sec*proc (1 test)
+
+Total Test time (real) =   5.01 sec

@@ -51,12 +51,28 @@ without REAPER, and requires the newest run to be version 2 with no findings.
 
 ### Re-running the REAPER check
 1. Make the exports, write a jobs file (`<input .mid>` TAB `<output .json>` per line), then run
-   `powershell -NoProfile -File scripts/daw/run_reaper_import.ps1 -Reaper <reaper.exe> -Jobs <jobs.tsv> -OutDir <dir>`.
-   This launches REAPER once, minimized, with a 300 s cap. It answers REAPER's "MIDI File Import" question with expand
-   tracks, tempo map and markers, and REAPER is terminated as soon as the reports are written.
+   `cmake -DREAPER=<reaper.exe> -DJOBS=<jobs.tsv> -DOUT_DIR=<dir> -P cmake/owner/reaper_import.cmake`
+   (add `-DDRY_RUN=ON` to see the plan without starting REAPER). This starts REAPER once with a 300 s cap
+   (`-DTIMEOUT`, at most 300). The import script writes the reports and a done marker, then quits REAPER itself
+   without saving; if REAPER does not exit, the timeout stops it. The runner does not drive REAPER's windows: set
+   REAPER's "MIDI File Import" question once to expand tracks, import the tempo map and import markers (tick all three
+   and "Don't ask again"), or answer it by hand while the run waits. Without REAPER the runner prints `SKIPPED`
+   (exit 4) and starts nothing.
 2. Put the inputs (with `inputs/manifest.json`) and `reports/` in `.autonomy/evidence/MG-104/reaper-<timestamp>/`,
    then run `mg_repo_check daw-reaper-reports <run dir> --write` (the repository check program built with the tests;
    CTest `governance.daw_reaper_reports` checks every committed run).
+
+### Re-running the Ableton Live check
+1. Stage the Remote Script and a scratch project with the inputs (`<run>/inputs/manifest.json` lists the MIDI files
+   and their sha256): `cmake -DACTION=stage -DOUT_DIR=<run dir> -DINPUTS=<run>/inputs -DPROJECT_DIR=<new scratch dir>
+   -P cmake/owner/ableton_import.cmake`. Every sha256 is checked before anything is created; without Live's default
+   Set the runner prints `SKIPPED` (exit 4).
+2. Start Live, open `<scratch dir>/MidiGenesisCheck.als`, select `MidiGenesisCheck` as a Control Surface (Settings >
+   Link, Tempo & MIDI), and wait: `cmake -DACTION=wait -DOUT_DIR=<run dir> -P cmake/owner/ableton_import.cmake`
+   (at most 1800 s).
+3. Close Live with "Don't Save", then `cmake -DACTION=cleanup -DOUT_DIR=<run dir> -DPROJECT_DIR=<scratch dir>
+   -P cmake/owner/ableton_import.cmake` removes the staged script and the scratch project.
+4. Compare with `mg_repo_check daw-ableton-reports <run dir> --write` (CTest `governance.daw_ableton_reports`).
 
 ## Manual check procedure (per DAW)
 1. Export a bundle of the reference song with `midigenesis export <project> --dir <dir> --name <name>`
