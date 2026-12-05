@@ -2,7 +2,7 @@
  "schema": "midigenesis.paper.ledger.v1",
  "scope": "computational-only; no participant research",
  "baseline": "f30c9b8df05c47f5569f60d12fd0d29c05294b0a",
- "current": "RP-186",
+ "current": null,
  "next_action": "RP-179 chores and RP-180 follow-ups; Table A1 rows as engineering sends commit ids; pause for the .autonomy history rewrite when engineering asks",
  "features": [
   {
@@ -3550,8 +3550,13 @@
    "kind": "research",
    "priority": "P1",
    "acceptance": "Every move by git mv; every markdown link valid; MCP Supported revisions line byte-identical; check strings listed in the plan survive in their new location; no edit under src/, cmake/, CMake files, presets, tests/, .claude/, .specify/, specs/ except specs/rp-186-*; engineering follow-up list committed in docs/lab; checklists 0 unticked.",
-   "status": "in_progress",
-   "evidence": [],
+   "status": "done",
+   "evidence": [
+    "branch research/doc-layout tip f33a6f9b (11 commits on main 14bfa905a), merged by engineering together with its follow-up",
+    "public docs 62 pages / 10,141 lines -> 15 pages / 2,426 lines incl. README and CONTRIBUTING; 38 moved, 12 merged, 13 trimmed (full copies under docs/lab/reference/)",
+    "docs/lab/process/rp186-engineering-followup.md: 132 references (slot A 84, slot B 48)",
+    "specs/rp-186-doc-layout: checklists 16/16 + 22/22, tasks 23/23"
+   ],
    "blockers": [],
    "spec": "specs/rp-186-doc-layout",
    "description": "Owner assignment 2026-12-05 (PM relay, confirmed and widened in the research session): move every markdown file that is not standard for a project like this into docs/lab and trim the kept public docs in place. Plan out/rp186 (gitignored): 38 moves to docs/lab/reference/<path>, 12 merges, 14 hand-written public pages plus the generated MCP tool catalog (about 2,280 lines from about 10,100). Branch research/doc-layout from main; engineering follows with 123 code references (file:line to new path) in two slots and merges all together between gates."
@@ -4419,6 +4424,11 @@
    "date": "2026-12-05",
    "feature": "RP-187",
    "event": "owner instruction (engineering session, relayed by the engineering lead): re-point the remaining frozen citations and delete the map; 72 ids in 14 files re-pointed (frozen or hash-pinned files and the generator text that renders them); proof map-substituted old bytes == new bytes for every file; 42 entry hashes and decision-rules sha256 unchanged; preregistration.json and x8-plan.md hashes updated in artifact-manifest.json and x8-results.json"
+  },
+  {
+   "date": "2026-12-05",
+   "feature": "RP-186",
+   "event": "research side done on research/doc-layout (f33a6f9b); engineering merges it with its two follow-up slots between gates; about 10 docs/governance checks fail on the branch alone until then"
   }
  ]
 }
