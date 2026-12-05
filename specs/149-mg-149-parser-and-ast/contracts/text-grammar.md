@@ -1,5 +1,8 @@
 # MGL text grammar, version 1 (EBNF over MG-148 tokens)
 
+> Superseded (MG-724): the authoritative generated grammar is `docs/mgl/grammar/mgl-1.ebnf` (JSON form
+> `docs/mgl/grammar/mgl-1.grammar.json`, printed by `midigenesis mgl grammar`).
+
 > Historical MG-149 contract. The complete current grammar (all lexer keywords) is [docs/mgl/grammar.md](../../../docs/mgl/grammar.md).
 
 ```text

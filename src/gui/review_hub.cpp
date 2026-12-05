@@ -27,7 +27,7 @@ namespace {
 QString qs(std::string_view s) { return QString::fromUtf8(s.data(), int(s.size())); }
 constexpr int kBarColumns = 4;
 // Generated names of the hub families reviewPage_*, reviewActions_*, reviewAction_*, reviewViews_*, reviewView_*,
-// reviewPlaceholder_* and reviewShowHere_* (ux_gui_inventory.py dynamic families).
+// reviewPlaceholder_* and reviewShowHere_* (`mg_repo_check ux-gui-inventory` dynamic families).
 void nameObject(QObject* o, const QString& n) { o->setObjectName(n); }
 QString whatOf(const rv::Action& a) {
     switch (a.kind) {

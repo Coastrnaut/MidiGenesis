@@ -1,6 +1,6 @@
 // MG-323: SQLite workspace store over Qt Sql (QSQLITE). See include/midigenesis/workspace_qt/sqlite_store.h and
 // specs/323-mg-323-sqlite-adapter/contracts/sqlite-store.md. Every statement carrying values goes through runSql() with
-// a constant SQL text and bound parameters (scripts/workspace_access_check.py rejects concatenation in those calls).
+// a constant SQL text and bound parameters (`mg_repo_check workspace-access` rejects concatenation in those calls).
 #include "midigenesis/workspace_qt/sqlite_store.h"
 
 #include <QFileInfo>
