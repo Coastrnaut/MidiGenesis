@@ -57,8 +57,8 @@ governance.quality_gate, governance.r6_repo_check_batch_parity; kept name govern
 - [x] T017 Grep the new files for Windows-only headers, `cmd`, `powershell` and process starts in C++ (FR-009) and for network calls (FR-010: no socket/HTTP code; `gh` only under CI=ON in cmake/GateEvidence.cmake); record in .autonomy/evidence/MG-858/portable-grep.txt
 - [x] T018 Test-count check: `ctest --preset windows-msvc-release -N -R "^(governance\.gate_evidence|governance\.gate_evidence_negative|governance\.quality_gate|governance\.r6_repo_check_batch_parity)"` (named 4; the regex prefix also lists governance.quality_gate_negative) and run the named tests plus governance.quality_gate_negative and governance.r6_repo_check_helpers
 - [x] T019 Core-release build and tests: skipped (B6, the lead's gate covers them)
-- [ ] T020 Merge main, Release build, full Release ctest (-j 8, below normal); evidence under .autonomy/evidence/MG-858/ (command, exit code, log sha256, revision)
-- [ ] T021 Checklist count 0 in specs/858-mg-858-release-tools-gate-evidence-and-the-quality-gate/checklists/*.md; slot clean; P9 report
+- [x] T020 Merge main, Release build, full Release ctest (-j 8, below normal); evidence under .autonomy/evidence/MG-858/ (command, exit code, log sha256, revision)
+- [x] T021 Checklist count 0 in specs/858-mg-858-release-tools-gate-evidence-and-the-quality-gate/checklists/*.md; slot clean; P9 report
 
 ## Dependencies
 
