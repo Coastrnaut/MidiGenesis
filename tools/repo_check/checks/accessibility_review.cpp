@@ -51,8 +51,8 @@ const std::set<std::string> kShells = {"studio2", "both"};
 const std::vector<std::string> kCategories = {"automated-finding", "platform", "design"};
 constexpr std::size_t kMinRows = 20;
 
-// The claim patterns, verbatim Python source (printed inside defect lines). Two other checks keep a private copy
-// until their own batches port them (scripts/accessibility_claims_check.py, scripts/round4_accessibility_gate_check.py).
+// The claim patterns, verbatim Python source (printed inside defect lines). Other checks keep a private copy
+// (checks/accessibility_claims.cpp, MG-848; checks/round4_accessibility_gate.cpp, MG-855).
 const std::vector<std::string> kClaims = {
     R"(\bwcag(?:\s*2(?:\.\d)?)?[\s-]+(?:compliant|conformant|certified|compliance)\b)",
     R"(\bfully accessible\b)",
