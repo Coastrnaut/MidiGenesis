@@ -34,10 +34,14 @@ A "hit" is one of: a Windows or COM header include, a `#import`/`#using` directi
 COM API call, a shell-launching call (`system`, `popen` and their CRT variants, process spawn/exec families), a
 `cmd /c`, `cmd.exe`, `powershell` or `pwsh` program call (or another Windows-only command-line program such as
 `wmic`, `taskkill`, `tasklist`, or a `.ps1`/`.bat`/`.cmd`/`.vbs` script run as a command) in CMake, a Windows-only CMake command (registry queries,
-`include_external_msproject`), a Windows system import library linked from CMake, or a Windows shell script file
+`include_external_msproject`), a Windows system import library linked from the tooling's own CMake (tools/,
+tests/oracles/, tests/repo_check/, cmake/; which system libraries a product test program under tests/ links is product
+build, not tooling), or a Windows shell script file
 (`.ps1`, `.psm1`, `.bat`, `.cmd`, `.vbs`) in the guarded area. Comments and text that merely state the rule (for
 example "no cmd or powershell") are not hits; text inside C++ string literals is data (checks legitimately carry the
-patterns they detect) and is not a hit, because a real call needs one of the launching functions, which is a hit.
+patterns they detect) and is not a hit, because a real call needs one of the launching functions, which is a hit. A
+script file named in CMake counts as a command only as a one-word argument outside the path-data commands (`file`,
+`if`, `string`, `message` and the like); a sentence or a path that is only read or tested is data.
 
 ## Clarifications
 
@@ -192,6 +196,8 @@ self-test pass.
   a follow-up, not part of this feature.
 - `_WIN32` conditionals that only emulate platform behaviour (case-insensitive globbing, line endings) are portable C++
   and not hits.
-- The two MusicXML XSD test drivers that still call PowerShell are replaced by MG-860; until then they may need a
-  temporary allowlist entry naming MG-860.
+- The two MusicXML XSD test drivers that still call PowerShell (tests/cmake/musicxml_xsd_test.cmake,
+  tests/cmake/mcp_musicxml_xsd_test.cmake) and the two registrations that pass scripts/validate_musicxml.ps1 to them
+  (tests/cli/CMakeLists.txt, tests/mcp/CMakeLists.txt) are replaced by MG-860; until then they hold temporary allowlist
+  entries naming MG-860.
 - Out of scope (P2): Debug builds, src/ product code, the ledger, docs/lab/paper/, pushes and releases.

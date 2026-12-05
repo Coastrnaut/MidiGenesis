@@ -27,6 +27,9 @@
 | tests/cmake/musicxml_xsd_test.cmake, tests/cmake/mcp_musicxml_xsd_test.cmake | shell-command (powershell) | temporary allowlist until MG-860 |
 | `_WIN32` conditionals in tools/ledger and tools/repo_check (15) | none | portable behaviour choice |
 | comments "no cmd or powershell" (about 20) | none | rule statements |
+| tests/cli/CMakeLists.txt, tests/mcp/CMakeLists.txt | shell-command (`-DSCRIPT=.../validate_musicxml.ps1`) | temporary allowlist until MG-860 |
+| tests/performance.cmake, tests/regression/CMakeLists.txt (psapi), tests/fault_storage.cmake (advapi32), tests/qt_headless.cmake (user32) | none (product test programs, not tooling build) | out of win-import-lib scope |
+| tests/repo_check/r6-284/lab_bin_driver.cmake (env.cmd, env.ps1 read and tested) | none (path data) | not a command |
 
 ## R4 Registration
 - Decision: tests/repo_check/batches/r6-292.cmake with `mg_add_repo_check`, a parity record with empty `replaces`,
