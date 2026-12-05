@@ -1,7 +1,7 @@
 {
  "reviewer": "independent-review-round3-C15",
  "date": "2026-12-03",
- "scope": "Round-3 independent re-review of C15 (RP-094..RP-097, RP-132), commit 772e26de. Covers every revision-3 entry in links and contrary (MPB Corpus, Classical NCT, Richards 2016 in R2 and R3, van Balen et al. 2013, Bogaard et al. 2025; Reed 2022 contrary; Genchel contrary unchanged since round 2), the R3 narrowing to the studied generator family, the absent no_direct_search strings and the 14 search-log additions, all four argument_notes, argument-nodes/C15.md and its trace, the matrix counts and the ledger baselines. Also restates Dai et al. 2020 (C15-R1) directness for consistency with the C15 definition. Sorts after review-round2-*, so its verdicts override earlier ones for the same reason and work_key.",
+ "scope": "Round-3 independent re-review of C15 (RP-094..RP-097, RP-132), commit a1dc8656. Covers every revision-3 entry in links and contrary (MPB Corpus, Classical NCT, Richards 2016 in R2 and R3, van Balen et al. 2013, Bogaard et al. 2025; Reed 2022 contrary; Genchel contrary unchanged since round 2), the R3 narrowing to the studied generator family, the absent no_direct_search strings and the 14 search-log additions, all four argument_notes, argument-nodes/C15.md and its trace, the matrix counts and the ledger baselines. Also restates Dai et al. 2020 (C15-R1) directness for consistency with the C15 definition. Sorts after review-round2-*, so its verdicts override earlier ones for the same reason and work_key.",
  "method": "Identity via Crossref (5 DOIs), DataCite (10.5281/zenodo.1415623) and OpenAlex with the bearer header (6 work IDs); all match the records. sha256 recomputed for the 6 docs/pdf copies named in the revision-3 entries plus arxiv-2010.07518.pdf: all 7 match. Text extracted with pdftotext -layout; every locator of the new items read by the reviewer (MPB Sec 3.3-4, 5.4, Table 6; NCT Sec 2.2-3.2, 4.4, Table 2; Reed [1.1.1]-[1.2.6], [3.2.1]; Richards [4]-[8], [55]-[69], notes 15 and 46; van Balen Sec 2-5, Table 1; Bogaard Participants, Methods stimuli, Exp. 2 exploratory analysis, General discussion). Directness for C15 = measured on symbolic music or music generation, applied literally.",
  "links": [
   {
@@ -106,7 +106,7 @@
    "identity": "ok (prior rounds)",
    "locator_checked": "not re-read (unchanged since round 2)",
    "accurate": "yes (round 2)",
-   "notes": "Bearing unchanged in 772e26de; round-2 caveat already applied."
+   "notes": "Bearing unchanged in a1dc8656; round-2 caveat already applied."
   }
  ],
  "reasons": [
@@ -161,7 +161,7 @@
   {
    "reason": "C15-R1",
    "verdict": "not needed",
-   "comment": "C15.json records no no_direct_search for any reason; each reason has at least one countable direct link (R4 only one: Fischer). The 14 search-log lines added in 772e26de are identity lookups (Crossref, OpenAlex, DataCite), not gap searches; all agree with my own lookups. The PLOS One 2014 multi-part study (10.1371/journal.pone.0084085) was screened out for R4 with a sound reason (timing and attention, not pitch separation); its full text was not re-read here."
+   "comment": "C15.json records no no_direct_search for any reason; each reason has at least one countable direct link (R4 only one: Fischer). The 14 search-log lines added in a1dc8656 are identity lookups (Crossref, OpenAlex, DataCite), not gap searches; all agree with my own lookups. The PLOS One 2014 multi-part study (10.1371/journal.pone.0084085) was screened out for R4 with a sound reason (timing and attention, not pitch separation); its full text was not re-read here."
   },
   {
    "reason": "C15-R4",
@@ -179,7 +179,7 @@
    "Qualifiers: 'Western pop, jazz, classical corpora' should add Brazilian popular music (MPB) and film themes (Richards).",
    "Counterargument: the concession 'good melodies depart from chords' now has counted support (NCT about 11% non-chord tones; MPB inflections about one fifth, MAI 0.58-0.74) and Reed's contrary; cite them, and concede that chord-tone ratio is a proxy for expert chord-relative status.",
    "Counterargument omits MeloForm's 100% control with poorer listening scores, the clearest in-scope evidence that meeting a repetition target is not merit.",
-   "Edges: 'Depends on C01 ... confirmed' matches C01.md at 772e26de and HEAD, but the uncommitted working-tree C01.md now reads 'supports C15, C16, C18 (proposed: plan layer)'; if that edit lands, C15's 'confirmed' is stale. 'Qualified by C13' is not reciprocated in C13.md (which qualifies only C05 and C06); add it there or mark it proposed. C17 does list 'supported by C15', so that edge is reciprocal. C02's 'supports C15 (to confirm)' is still open, as the node says.",
+   "Edges: 'Depends on C01 ... confirmed' matches C01.md at a1dc8656 and HEAD, but the uncommitted working-tree C01.md now reads 'supports C15, C16, C18 (proposed: plan layer)'; if that edit lands, C15's 'confirmed' is stale. 'Qualified by C13' is not reciprocated in C13.md (which qualifies only C05 and C06); add it there or mark it proposed. C17 does list 'supported by C15', so that edge is reciprocal. C02's 'supports C15 (to confirm)' is still open, as the node says.",
    "Open items line still says the merged links 'await the lead's re-review'; update after integration."
   ]
  },
@@ -215,7 +215,7 @@
  "stale_ledger_baselines": [
   "RP-094 title is 'Evidence C15-R1: same' (the literal revised_text placeholder), not the reason text 'Because chord context defines measurable pitch relations'.",
   "RP-094..RP-097 acceptance 'Raise from 3 to >=3 (target 3)' is already met by the baseline, so it tests nothing.",
-  "RP-094..RP-097 progress.open still says 'merge and re-review scout candidates', which 772e26de did; progress.reviewed still points to lit/review-round2-*.json.",
+  "RP-094..RP-097 progress.open still says 'merge and re-review scout candidates', which a1dc8656 did; progress.reviewed still points to lit/review-round2-*.json.",
   "After this review: RP-094 5 verified / 5 direct (baseline 3/2); RP-095 3/3 (unchanged); RP-096 4/3 (baseline 3/3); RP-097 3/1 (unchanged).",
   "RP-132 title still uses the original claim 'can improve defined melody-structure measures', which the revised claim now explicitly denies; argument-map.md row C15 has the same stale text. RP-132 acceptance says 'write the claim's argument in argument-map.md' while the node lives in argument-nodes/C15.md.",
   "RP-132 blocker RP-152 (red team) is still open, so the node cannot close regardless of this review."

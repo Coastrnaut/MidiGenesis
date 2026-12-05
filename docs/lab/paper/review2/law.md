@@ -10,7 +10,7 @@ gives no legal advice. Where it names a legal question, it asks the authors to s
 
 ## Claims covered
 
-C03, C06, C08, C10, C13, C18, C19, C20 (as revised after RP-179, at pin 6e97dd06). Each objection's prior status is
+C03, C06, C08, C10, C13, C18, C19, C20 (as revised after RP-179, at pin f30c9b8d). Each objection's prior status is
 checked against `peer-review/objections.md`. The RP-179 ethics report (ethics-01, ethics-09) is the one closest to
 this lens.
 
@@ -263,4 +263,4 @@ None needs a new paid model run.
   - Galajda and Hua 2026: no open-access copy.
   - AI-tribution: bot-check.
   - The first three are listed as abstract_only and support no finding.
-- **Code checked at pin 6e97dd06:** analysis.cpp:539-583, smf.cpp:264-298, package.cpp:191, service.h:33-45 and 84.
+- **Code checked at pin f30c9b8d:** analysis.cpp:539-583, smf.cpp:264-298, package.cpp:191, service.h:33-45 and 84.

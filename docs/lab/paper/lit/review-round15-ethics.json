@@ -1,8 +1,8 @@
 {
  "reviewer": "independent-review-round15-ethics",
  "date": "2026-12-04",
- "scope": "RP-179 T013 independent verification of the ethics referee's 10 candidates (docs/lab/paper/peer-review/ethics.json and ethics.md) and of five objection premises (ethics-01, -02, -03, -05, -09) against the repository at pin 6e97dd06 and the manuscript.",
- "method": "Identity by free OpenAlex lookups (python -I -X utf8 tools/oa.py --who verifier-ethics get, 20 calls, 0 USD). Full text downloaded independently into out/rp179/verify/ethics/ from the OpenAlex OA URLs (arXiv 4 s apart; TISMIR proof PDFs from the article pages; no bot-check bypass) and read with pdftotext -layout at the cited locators; numbers checked against the text. Repository facts read only with git show 6e97dd06:<path> and the current manuscript.md, ledger.json and specs. No keyword searches, no paid calls, no edits outside this file.",
+ "scope": "RP-179 T013 independent verification of the ethics referee's 10 candidates (docs/lab/paper/peer-review/ethics.json and ethics.md) and of five objection premises (ethics-01, -02, -03, -05, -09) against the repository at pin f30c9b8d and the manuscript.",
+ "method": "Identity by free OpenAlex lookups (python -I -X utf8 tools/oa.py --who verifier-ethics get, 20 calls, 0 USD). Full text downloaded independently into out/rp179/verify/ethics/ from the OpenAlex OA URLs (arXiv 4 s apart; TISMIR proof PDFs from the article pages; no bot-check bypass) and read with pdftotext -layout at the cited locators; numbers checked against the text. Repository facts read only with git show f30c9b8d:<path> and the current manuscript.md, ledger.json and specs. No keyword searches, no paid calls, no edits outside this file.",
  "full_text": [
   {
    "work_key": "doi:10.1007/s42979-022-01220-y",
@@ -227,16 +227,16 @@
   {
    "objection": "ethics-01",
    "check": "MGL THEME/MOTIF carries literal pitch sequences realised by the compiler at the pin; Table G8c counts.",
-   "result": "At 6e97dd06 docs/mgl/coverage-matrix.md marks theme.motif ('MOTIF D5 F5 A5', pitch sequence in scientific pitch notation), theme.rhythm and theme.intervals as 'compiled'; engine-less tracks tile a declared theme. Table G8c (manuscript.md:1846) gives THEME (= MOTIF = RHYTHM) in 54/54, 40/55, 26/46 and 17/28 plans: 54+40+26+17 = 137 of 54+55+46+28 = 183. The manuscript does mention that plans 'may carry explicit theme notes' and that 'a direct-notes path also exists' (manuscript.md:1040, 1141), but nowhere treats them as a route for model-memorised material.",
+   "result": "At f30c9b8d docs/mgl/coverage-matrix.md marks theme.motif ('MOTIF D5 F5 A5', pitch sequence in scientific pitch notation), theme.rhythm and theme.intervals as 'compiled'; engine-less tracks tile a declared theme. Table G8c (manuscript.md:1846) gives THEME (= MOTIF = RHYTHM) in 54/54, 40/55, 26/46 and 17/28 plans: 54+40+26+17 = 137 of 54+55+46+28 = 183. The manuscript does mention that plans 'may carry explicit theme notes' and that 'a direct-notes path also exists' (manuscript.md:1040, 1141), but nowhere treats them as a route for model-memorised material.",
    "verdict": "holds",
-   "file_line": "git show 6e97dd06:docs/mgl/coverage-matrix.md:34-41; docs/lab/paper/manuscript.md:1833-1846, 1040, 1141"
+   "file_line": "git show f30c9b8d:docs/mgl/coverage-matrix.md:34-41; docs/lab/paper/manuscript.md:1833-1846, 1040, 1141"
   },
   {
    "objection": "ethics-02",
    "check": "52 genre profiles all Euro-American; 12-TET scales; no microtonal support; parser mapped 18 of 23 genre names to progressive_trance.",
    "result": "genre_profiles.cpp at the pin defines 10 base presets (lines 33-42) plus 42 added profiles (v.push_back, lines 58-304) = 52, all Western popular, art, jazz, folk and experimental idioms; 'Euro-American' must be read as including Latin American idioms (bossa nova, Latin jazz) and African-American jazz and blues. scales_chords.cpp lists pitch-class sets 0..11 only (hirajoshi and in_sen as 12-TET sets, lines 33-34) and user scales must lie in 0..11. No tuning table, microtonal scale or engine exists; spectral mappings quantise partials to equal temperament (include/midigenesis/generators/spectral_mappings.h:3-4). One precision: scores and production export carry pitch-bend control lanes that a person can draw (core/score.h:31, export/production_midi.cpp:52-60), so 'no microtonal support' holds for engines, scales, metrics and MGL, not for manual pitch bends. The 18-of-23 fallback is recorded in manuscript sec 5.2 (manuscript.md:379-380), Appendix (1507-1511), Table line 576 and sec 8 item 3 (659), computed by exp/posthoc_genre.py (deviation 12); the code defaults silently: planFromConstraints uses c.genre.value_or(\"progressive_trance\") with no conflict message (src/ai/ai.cpp:361).",
    "verdict": "holds",
-   "file_line": "git show 6e97dd06:src/generators/genre_profiles.cpp:33-42,58-304; 6e97dd06:src/theory/scales_chords.cpp:33-34,48-54; 6e97dd06:src/ai/ai.cpp:361; docs/lab/paper/manuscript.md:379-380,659"
+   "file_line": "git show f30c9b8d:src/generators/genre_profiles.cpp:33-42,58-304; f30c9b8d:src/theory/scales_chords.cpp:33-34,48-54; f30c9b8d:src/ai/ai.cpp:361; docs/lab/paper/manuscript.md:379-380,659"
   },
   {
    "objection": "ethics-03",
@@ -250,14 +250,14 @@
    "check": "song.notes at the pin returns pitch, timing, velocity and track names to the provider without redaction; what the C10 claim text says about content categories.",
    "result": "At the pin notes() (song_tools.cpp:167-200) returns per note bar, tick_in_bar, duration, pitch, velocity and locked, plus the track name, capped at kSongToolMaxNotes = 200 per call (song_tools.h:25); summary() (118-131) returns key, tempo, metre and track names. sanitizeRequest redacts the system text, turn text and tool descriptions only (privacy.cpp:250-258); tool results are only clipped (toolloop.cpp:183). The C10 claim still says 'fewer content categories sent' (lit/C10.json:4; manuscript.md:943). Two corrections: song.notes is offered to 11 of the 20 role tool sets (melody, rhythm, bass, percussion, counterpoint, expression and transition specialists, independent critic, harmonic and rhythmic analysts, mix-texture reviewer), not to 'every role'; song.summary to 17 of 20 (role_tools.cpp:31-75). And sec 3.4 does state that 'tool results were not redacted' (manuscript.md:224; Appendix 1237-1239 names track names reaching the provider through song.summary and song.notes), though neither it nor the C10 claim says that the note content of the work in progress was sent.",
    "verdict": "holds",
-   "file_line": "git show 6e97dd06:src/orchestration/song_tools.cpp:118-131,167-200; 6e97dd06:src/ai/privacy.cpp:250-258; 6e97dd06:src/ai/toolloop.cpp:183; 6e97dd06:src/orchestration/role_tools.cpp:31-75; docs/lab/paper/manuscript.md:224,943,1237-1239"
+   "file_line": "git show f30c9b8d:src/orchestration/song_tools.cpp:118-131,167-200; f30c9b8d:src/ai/privacy.cpp:250-258; f30c9b8d:src/ai/toolloop.cpp:183; f30c9b8d:src/orchestration/role_tools.cpp:31-75; docs/lab/paper/manuscript.md:224,943,1237-1239"
   },
   {
    "objection": "ethics-09",
    "check": "Whether exported MIDI carries any provenance or AI-involvement marking at the pin.",
    "result": "compositionToSmf (smf.cpp:266-298) writes the title as a track-name meta event (0x03), time signatures (0x58), tempos (0x51), key signatures (0x59), section labels as markers (0x06) and per-track names; no text (0x01) or copyright-notice (0x02) meta event, no generator, provenance, AI-involvement or licence marking. Production MIDI export adds articulation/controller lanes only (export/production_midi.cpp). The MusicXML writer in the export package names the software ('<software>MidiGenesis version</software>', export/package.cpp:191), which identifies the tool but not AI involvement or declared licences. Provenance and the AI session audit travel only in the export bundle's separate files.",
    "verdict": "holds",
-   "file_line": "git show 6e97dd06:src/midi/smf.cpp:266-298; 6e97dd06:src/export/package.cpp:191"
+   "file_line": "git show f30c9b8d:src/midi/smf.cpp:266-298; f30c9b8d:src/export/package.cpp:191"
   },
   {
    "objection": "ethics-01 (basis)",

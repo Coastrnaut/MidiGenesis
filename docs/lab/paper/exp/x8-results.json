@@ -2917,7 +2917,7 @@
   },
   "last_command_utc": "2026-12-03T23:55:14Z",
   "nonzero_exit_commands": 0,
-  "plan_commit": "582394f21c3706941ce496ee42bb42eaf65ecad6",
+  "plan_commit": "0f939fecbe82f257efeb2e5bfd19aea18ea62b63",
   "plan_commit_time": "2026-12-03T18:53:39-05:00",
   "presets": 52,
   "provider_calls": 0,

@@ -1,7 +1,7 @@
 {
  "schema": "midigenesis.paper.manifest.v1",
- "source_sha": "6e97dd06f563ef370748d0d44026196355d76552",
- "worktree_head_at_run": "c3d16288 (paper docs only on top of the pin; source diff empty)",
+ "source_sha": "f30c9b8df05c47f5569f60d12fd0d29c05294b0a",
+ "worktree_head_at_run": "c35938de (paper docs only on top of the pin; source diff empty)",
  "executables": {
   "build/windows-msvc/Release/midigenesis.exe": "d5590d71cc7a0a892859617780ce7884d2b655ed5f3c4d27b0dcfc7dbe5f67b7",
   "build/windows-msvc/Release/midigenesis_ws.exe": "69333a7542cf4e28f24ae5fbb7b989f1f5e6beee280eb569f89e361be0e83371"

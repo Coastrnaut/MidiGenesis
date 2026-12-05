@@ -1,7 +1,7 @@
 {
  "reviewer": "independent-review-round5-C04",
  "date": "2026-12-03",
- "scope": "Round-5 independent re-review of C04 (RP-050..RP-053, RP-121) covering everything changed in lit/C04.json and argument-nodes/C04.md since review-round4-C04.json was committed (44b87bb6): the round-4 fixes of commit e1f1aa75 (restructured revised_claim and counterargument; ComposerX directness lead_fix; CoComposer margins; CooperBench Qwen3 exception; OneFlow, code review, Spark to Fire, PARTNR limitations; Valmeekam verifier clause and OpenAlex check; AECP moved from C04-R2.contrary to C04-R2.links; MAST unified on Fig. 1 v3 in R2 and R3; CooperBench R2 locator; R2 and R3 revised_text rewordings; Olausson entailment; Zhang heterogeneity; Du removal note; R4 revised_text with CooperBench Fig. 5b; CooperBench R4 finding, locator and limitations; Owhadi-Kareshk narrowed; all four argument_notes; 8 round4_completion entries in redteam_response; node). Commit 1d809e76 (paper-code alignment) does not touch C04 files; code facts already in the C04 text were re-checked against origin/main a3408665. File name sorts after review-round4-*, so its link verdicts override earlier ones per reason and work_key.",
+ "scope": "Round-5 independent re-review of C04 (RP-050..RP-053, RP-121) covering everything changed in lit/C04.json and argument-nodes/C04.md since review-round4-C04.json was committed (07e1133e): the round-4 fixes of commit 25acccc9 (restructured revised_claim and counterargument; ComposerX directness lead_fix; CoComposer margins; CooperBench Qwen3 exception; OneFlow, code review, Spark to Fire, PARTNR limitations; Valmeekam verifier clause and OpenAlex check; AECP moved from C04-R2.contrary to C04-R2.links; MAST unified on Fig. 1 v3 in R2 and R3; CooperBench R2 locator; R2 and R3 revised_text rewordings; Olausson entailment; Zhang heterogeneity; Du removal note; R4 revised_text with CooperBench Fig. 5b; CooperBench R4 finding, locator and limitations; Owhadi-Kareshk narrowed; all four argument_notes; 8 round4_completion entries in redteam_response; node). Commit b58910aa (paper-code alignment) does not touch C04 files; code facts already in the C04 text were re-checked against origin/main ef73eb90. File name sorts after review-round4-*, so its link verdicts override earlier ones per reason and work_key.",
  "method": "Identity: OpenAlex with the bearer key header for W7133237860 (Valmeekam), W7220709587 (AECP), W7125231248 (CooperBench), W4396819664 (ComposerX), W7134087660 (Spark to Fire), W4404344627 (PARTNR): all 200, titles, years, author counts and arXiv ids match (no 429). DataCite for 10.48550/arXiv.2610.06481, 10.48550/arXiv.2601.13295, 10.48550/arXiv.2509.00132 and 10.5281/zenodo.14877425 (title, year, creator count and first creator match). sha256 of the docs/pdf copies recomputed for 16 files: every one matches its record (ComposerX record hash 2d03b3ea... is arxiv-2404.18081.pdf; CoComposer e191fb0d... matches the lead_fix). Text via pdftotext -layout; every locator below read by this reviewer. Counting simulated with tools/integrate.py functions (countable + full_text + the revision>=3 provenance rule) over all lit/review-*.json with this file added. Code facts checked with git show origin/main. C04 directness = mechanism tested in LLM agents or applications.",
  "links": [
   {
@@ -205,7 +205,7 @@
    "comment": "Simulated now: NP-Bench (direct), Brun et al. (indirect). CooperBench is verified and supports but is not counted until source_url is added; then 3/2. The gate (>=2) holds either way, but the node's R4 warrant cites CooperBench, which stays uncounted until the fix."
   }
  ],
- "matrix_check": "claim-evidence-matrix.csv (regenerated in 02433925) gives C04 R1 7/1, R2 7/2, R3 4/1, R4 2/1, identical to the simulation without this file. With this file: R1 7/2, R2 7/2, R3 4/1, R4 2/1. With this file and the two source_url fixes: R1 7/2, R2 8/3, R3 4/1, R4 3/2. Round 4's predicted R4 3/2 (and the conditional R2 8/3) did not apply the revision>=3 provenance rule.",
+ "matrix_check": "claim-evidence-matrix.csv (regenerated in a85208a6) gives C04 R1 7/1, R2 7/2, R3 4/1, R4 2/1, identical to the simulation without this file. With this file: R1 7/2, R2 7/2, R3 4/1, R4 2/1. With this file and the two source_url fixes: R1 7/2, R2 8/3, R3 4/1, R4 3/2. Round 4's predicted R4 3/2 (and the conditional R2 8/3) did not apply the revision>=3 provenance rule.",
  "argument_notes": [
   {
    "reason": "C04-R1",
@@ -255,8 +255,8 @@
   "comment": "The restructured head (four mechanisms structure a task within one agent or several) is supported by R1-R4, because each reason gives one mechanism with counted links. The qualifier 'separate specialized agents add nothing demonstrated' fails against two items the claim itself cites (AECP; Kim et al. Finance +80.8% at matched compute). Replace with 'separate specialized agents gained over one agent only under specific conditions' and list them."
  },
  "code_alignment": {
-  "commit_1d809e76": "No C04 file changed in 1d809e76 (it touches C06-C08, C10-C15, C17-C19, experiments.md and handoff.md).",
-  "checked_against": "origin/main a3408665",
+  "commit_b58910aa": "No C04 file changed in b58910aa (it touches C06-C08, C10-C15, C17-C19, experiments.md and handoff.md).",
+  "checked_against": "origin/main ef73eb90",
   "facts": [
    {
     "text": "MidiGenesis checks revisions: stale edits refused (R2 and R4 notes, node X4 line)",
@@ -309,7 +309,7 @@
  "claims": [
   {
    "id": "C04",
-   "comment": "Round 5 (after the round-4 fixes of e1f1aa75): 4 changed links and 12 changed contrary entries verified (OpenAlex with the bearer key for 6 works, DataCite for 4, all hashes match, locators read). Countable after this review R1-R4 7, 7, 4, 2 (direct 2, 2, 1, 1); after adding source_url to AECP and CooperBench: 7, 8, 4, 3 (direct 2, 3, 1, 2). Fix before closure: source_url on AECP (R2) and CooperBench (R4); claim and node 'add nothing demonstrated' vs AECP and Kim et al. Finance; counterargument and node treat Kim as parity or loss and code review as matched; Zhang heterogeneity overstated. Advised: R2 'free-form plans' and 'only harness-checked'; R4 Fig. 5b 'four of five models' and channel vs scope; OneFlow finding vs its limitation. Minor: CoComposer '10-point' source, n = 20 and GPT-4o backbone; CooperBench Qwen3 exception is a significance exception; stale red-team base answers. No reason replaced or materially reworded without a red team since RP-141; no new red team needed."
+   "comment": "Round 5 (after the round-4 fixes of 25acccc9): 4 changed links and 12 changed contrary entries verified (OpenAlex with the bearer key for 6 works, DataCite for 4, all hashes match, locators read). Countable after this review R1-R4 7, 7, 4, 2 (direct 2, 2, 1, 1); after adding source_url to AECP and CooperBench: 7, 8, 4, 3 (direct 2, 3, 1, 2). Fix before closure: source_url on AECP (R2) and CooperBench (R4); claim and node 'add nothing demonstrated' vs AECP and Kim et al. Finance; counterargument and node treat Kim as parity or loss and code review as matched; Zhang heterogeneity overstated. Advised: R2 'free-form plans' and 'only harness-checked'; R4 Fig. 5b 'four of five models' and channel vs scope; OneFlow finding vs its limitation. Minor: CoComposer '10-point' source, n = 20 and GPT-4o backbone; CooperBench Qwen3 exception is a significance exception; stale red-team base answers. No reason replaced or materially reworded without a red team since RP-141; no new red team needed."
   }
  ],
  "issues": [

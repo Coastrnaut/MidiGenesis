@@ -106,7 +106,7 @@
    "line": 1634,
    "text": "LLM results recorded by default as hashes and musical result; text only with opt-in transcripts",
    "kind": "code_statement",
-   "source_checked": "include/midigenesis/workspace/transcripts.h:40@6e97dd06 (TranscriptSettings.enabled = false)",
+   "source_checked": "include/midigenesis/workspace/transcripts.h:40@f30c9b8d (TranscriptSettings.enabled = false)",
    "verdict": "verified",
    "correct_value": null,
    "note": ""
@@ -227,7 +227,7 @@
    "line": 1670,
    "text": "P1a: default Tempo: 120 BPM line overrode the prose tempo; fixed after the pin (Appendix A)",
    "kind": "other_fact",
-   "source_checked": "docs/lab/p1/RESULTS.md F-P1-1; git: 6e97dd06 is an ancestor of 115ed397 (EP-25 fix, 2026-12-02 23:30 -0500); Table A1 row manuscript.md:1018",
+   "source_checked": "docs/lab/p1/RESULTS.md F-P1-1; git: f30c9b8d is an ancestor of 08892d1e (EP-25 fix, 2026-12-02 23:30 -0500); Table A1 row manuscript.md:1018",
    "verdict": "verified",
    "correct_value": null,
    "note": ""
@@ -238,7 +238,7 @@
    "line": 1675,
    "text": "density exposed by 6 strategies, all contour_* lead engines; integer, catalog min 1, max 4",
    "kind": "code_statement",
-   "source_checked": "src/generators/catalog.cpp:181,233-238@6e97dd06 (kDensity 1..4; six contour shapes, only users of kDensity); out/paper-exp/run1/x3_results.json rows min/max 1.0/4.0",
+   "source_checked": "src/generators/catalog.cpp:181,233-238@f30c9b8d (kDensity 1..4; six contour shapes, only users of kDensity); out/paper-exp/run1/x3_results.json rows min/max 1.0/4.0",
    "verdict": "verified",
    "correct_value": null,
    "note": ""
@@ -249,7 +249,7 @@
    "line": 1677,
    "text": "levels mapped to 1.6, 2.2, 2.8, 3.4 and truncated to 1, 2, 2, 3 without warning (deviation 13)",
    "kind": "code_statement",
-   "source_checked": "src/generators/catalog.cpp:244@6e97dd06 (static_cast<int>(in.param(\"density\"))); out/paper-exp/run1/posthoc/posthoc_x3_levels.json#preregistered_level_to_value; deviations.md entry 13",
+   "source_checked": "src/generators/catalog.cpp:244@f30c9b8d (static_cast<int>(in.param(\"density\"))); out/paper-exp/run1/posthoc/posthoc_x3_levels.json#preregistered_level_to_value; deviations.md entry 13",
    "verdict": "verified",
    "correct_value": null,
    "note": ""
@@ -469,7 +469,7 @@
    "line": 1751,
    "text": "MIDI export rewrites these overlaps without a count; the decompiler drops them with a counted warning",
    "kind": "code_statement",
-   "source_checked": "src/midi/smf.cpp:231-249,317@6e97dd06 (resolveSameKeyOverlaps, no diagnostic); include/midigenesis/midi/smf.h:53-57@6e97dd06; out/paper-exp/run1/posthoc/decompile/*.messages.txt (mgl.decompile.overlap with counts)",
+   "source_checked": "src/midi/smf.cpp:231-249,317@f30c9b8d (resolveSameKeyOverlaps, no diagnostic); include/midigenesis/midi/smf.h:53-57@f30c9b8d; out/paper-exp/run1/posthoc/decompile/*.messages.txt (mgl.decompile.overlap with counts)",
    "verdict": "verified",
    "correct_value": null,
    "note": ""
@@ -535,7 +535,7 @@
    "line": 1770,
    "text": "01_ignition gets the same 'recorded engines kept' note and is identical; chord splits act on chord symbols",
    "kind": "other_fact",
-   "source_checked": "out/paper-exp/run1/x567_results.json#X5.rows[0]; src/mgl/decompiler.cpp:52,305@6e97dd06 (chord_split counted over 'chords')",
+   "source_checked": "out/paper-exp/run1/x567_results.json#X5.rows[0]; src/mgl/decompiler.cpp:52,305@f30c9b8d (chord_split counted over 'chords')",
    "verdict": "verified",
    "correct_value": null,
    "note": ""
@@ -797,9 +797,9 @@
    "id": "D-072",
    "section": "G.8",
    "line": 1874,
-   "text": "Plan commit 582394f2 (2026-12-03T18:53:39-05:00); first command 23:54:48Z, last 23:55:14Z; 1,036 commands, 0 non-zero",
+   "text": "Plan commit 0f939fec (2026-12-03T18:53:39-05:00); first command 23:54:48Z, last 23:55:14Z; 1,036 commands, 0 non-zero",
    "kind": "number",
-   "source_checked": "git log 582394f2; out/paper-exp/x8/manifest.json (first/last_command_utc, commands 1036, nonzero 0); attempts.jsonl recomputed",
+   "source_checked": "git log 0f939fec; out/paper-exp/x8/manifest.json (first/last_command_utc, commands 1036, nonzero 0); attempts.jsonl recomputed",
    "verdict": "verified",
    "correct_value": null,
    "note": ""
@@ -843,7 +843,7 @@
    "line": 1885,
    "text": "generateRealArm increments repairs before each new attempt, sends 'Answer again with the complete corrected MGL 1 document only', maxRepairs = 2; requests = repairs + 1 for direct cells",
    "kind": "code_statement",
-   "source_checked": "src/evolution/comparative_benchmark.cpp:499,529-578@15ddf6f1; MG-286 real-run-meta.json matched_budget.repairs 2; cells.jsonl requests - repairs = 1 for all direct cells",
+   "source_checked": "src/evolution/comparative_benchmark.cpp:499,529-578@d1a4b24a; MG-286 real-run-meta.json matched_budget.repairs 2; cells.jsonl requests - repairs = 1 for all direct cells",
    "verdict": "verified",
    "correct_value": null,
    "note": ""
@@ -854,7 +854,7 @@
    "line": 1888,
    "text": "tool arms: mgl_check inside the loop is not a repair; a tool-loop failure ends the cell without a repair turn",
    "kind": "code_statement",
-   "source_checked": "src/evolution/comparative_benchmark.cpp:423,541-551@15ddf6f1",
+   "source_checked": "src/evolution/comparative_benchmark.cpp:423,541-551@d1a4b24a",
    "verdict": "verified",
    "correct_value": null,
    "note": ""
@@ -863,9 +863,9 @@
    "id": "D-078",
    "section": "G.8",
    "line": 1890,
-   "text": "kMaxLlmPlanRepairTurns = 1 in include/midigenesis/orchestration/llm_song_plan.h at 6e97dd06",
+   "text": "kMaxLlmPlanRepairTurns = 1 in include/midigenesis/orchestration/llm_song_plan.h at f30c9b8d",
    "kind": "code_statement",
-   "source_checked": "include/midigenesis/orchestration/llm_song_plan.h:49@6e97dd06",
+   "source_checked": "include/midigenesis/orchestration/llm_song_plan.h:49@f30c9b8d",
    "verdict": "verified",
    "correct_value": null,
    "note": ""
@@ -885,9 +885,9 @@
    "id": "D-080",
    "section": "G.8",
    "line": 1895,
-   "text": "Claude first request 2026-12-01 21:43:34 UTC, one minute after 15ddf6f1; Qwen 2026-12-02 11:37-18:08 UTC; head 4bfaadf0 to 2f289c59",
+   "text": "Claude first request 2026-12-01 21:43:34 UTC, one minute after d1a4b24a; Qwen 2026-12-02 11:37-18:08 UTC; head df6fd00a to cb7a4656",
    "kind": "number",
-   "source_checked": "MG-286 real-claude wire.jsonl first dispatch 21:43:34.293Z; git 15ddf6f1 2026-12-01T16:42:30-05:00; real-qwen wire.jsonl 11:37:47Z-18:08:09Z; git 4bfaadf0 06:52Z, 2f289c59 14:52Z",
+   "source_checked": "MG-286 real-claude wire.jsonl first dispatch 21:43:34.293Z; git d1a4b24a 2026-12-01T16:42:30-05:00; real-qwen wire.jsonl 11:37:47Z-18:08:09Z; git df6fd00a 06:52Z, cb7a4656 14:52Z",
    "verdict": "verified",
    "correct_value": null,
    "note": ""
@@ -896,7 +896,7 @@
    "id": "D-081",
    "section": "G.8",
    "line": 1897,
-   "text": "diff 15ddf6f1..4bfaadf0 -- src empty; ..2f289c59 touches only full_song_workflow.cpp",
+   "text": "diff d1a4b24a..df6fd00a -- src empty; ..cb7a4656 touches only full_song_workflow.cpp",
    "kind": "code_statement",
    "source_checked": "git diff --stat (recomputed)",
    "verdict": "verified",
@@ -909,7 +909,7 @@
    "line": 1898,
    "text": "10 files changed, 164 insertions, 19 deletions (per-file counts listed); no change under mgl, generators, theory, analysis, arrange or cli",
    "kind": "number",
-   "source_checked": "git diff --stat 15ddf6f1 6e97dd06 over the listed paths (recomputed; every per-file count matches)",
+   "source_checked": "git diff --stat d1a4b24a f30c9b8d over the listed paths (recomputed; every per-file count matches)",
    "verdict": "verified",
    "correct_value": null,
    "note": ""
@@ -918,9 +918,9 @@
    "id": "D-083",
    "section": "G.8",
    "line": 1903,
-   "text": "non-merge commits 884a10d5 (SMF v2; benchmark hash pinned to v1), 667f9405, 638aedf8",
+   "text": "non-merge commits 522bafc3 (SMF v2; benchmark hash pinned to v1), 679fb3ca, df653226",
    "kind": "code_statement",
-   "source_checked": "git log --no-merges 15ddf6f1..6e97dd06 over the listed paths; comparative_benchmark.cpp diff pins midiHash to SmfExportVersion::V1",
+   "source_checked": "git log --no-merges d1a4b24a..f30c9b8d over the listed paths; comparative_benchmark.cpp diff pins midiHash to SmfExportVersion::V1",
    "verdict": "verified",
    "correct_value": null,
    "note": ""
@@ -953,10 +953,10 @@
    "line": 1910,
    "text": "analysis script first committed with the results, about 3.5 minutes after the last command",
    "kind": "number",
-   "source_checked": "git log --diff-filter=A exp/x8_analyze.py: 9b3b7127 at 2026-12-03T18:58:21-05:00 (23:58:21Z); last command 23:55:14Z (out/paper-exp/x8/manifest.json)",
+   "source_checked": "git log --diff-filter=A exp/x8_analyze.py: 826ebb78 at 2026-12-03T18:58:21-05:00 (23:58:21Z); last command 23:55:14Z (out/paper-exp/x8/manifest.json)",
    "verdict": "wrong",
    "correct_value": "about 3 minutes (3 min 7 s)",
-   "note": "Same figure in deviations.md entry 22, exp/x8-results.md:114 and manuscript.md:1551 (slice C); the later edit 3252e59f (18:58:56-05:00) is not the first commit"
+   "note": "Same figure in deviations.md entry 22, exp/x8-results.md:114 and manuscript.md:1551 (slice C); the later edit 6d4ae1f1 (18:58:56-05:00) is not the first commit"
   },
   {
    "id": "D-087",
@@ -964,7 +964,7 @@
    "line": 1911,
    "text": "later edit added only a duplicate-key guard (deviation 22); post hoc list; 128 uncorrected p values replaced; tempo p vs P-text removed",
    "kind": "other_fact",
-   "source_checked": "deviations.md entry 22; git 3252e59f subject; exp/x8-results.md:115",
+   "source_checked": "deviations.md entry 22; git 6d4ae1f1 subject; exp/x8-results.md:115",
    "verdict": "verified",
    "correct_value": null,
    "note": ""
@@ -1140,7 +1140,7 @@
    "line": 2034,
    "text": "reviser reseeds a window against its distance from the song's own median (revision_specialist.cpp:192-214, localization.cpp:136-147)",
    "kind": "code_statement",
-   "source_checked": "src/orchestration/revision_specialist.cpp:192-214@6e97dd06 (seeded RegeneratePhrase); src/analysis/localization.cpp:136-147@6e97dd06 (median per slice kind; deviation = value - median)",
+   "source_checked": "src/orchestration/revision_specialist.cpp:192-214@f30c9b8d (seeded RegeneratePhrase); src/analysis/localization.cpp:136-147@f30c9b8d (median per slice kind; deviation = value - median)",
    "verdict": "verified",
    "correct_value": null,
    "note": ""
@@ -1151,7 +1151,7 @@
    "line": 2035,
    "text": "default studio session runs one pass; multi-round loop runs only in tests",
    "kind": "code_statement",
-   "source_checked": "include/midigenesis/orchestration/full_song_workflow.h:77@6e97dd06 (critiqueRounds = 1); session_service maxRevisionRounds stored in policy only; paper-code-mismatches.md item 12 (loop reachable only through real_validation fullsong)",
+   "source_checked": "include/midigenesis/orchestration/full_song_workflow.h:77@f30c9b8d (critiqueRounds = 1); session_service maxRevisionRounds stored in policy only; paper-code-mismatches.md item 12 (loop reachable only through real_validation fullsong)",
    "verdict": "verified",
    "correct_value": null,
    "note": ""
@@ -1162,10 +1162,10 @@
    "line": 2036,
    "text": "a later documentation-only change is listed in Appendix A",
    "kind": "other_fact",
-   "source_checked": "manuscript.md:1015 (Table A1 row 12, b17e7f04)",
+   "source_checked": "manuscript.md:1015 (Table A1 row 12, 184cb886)",
    "verdict": "verified",
    "correct_value": null,
-   "note": "Table A1 also has a later row (manuscript.md:1023, ae422378) adding a product route (midigenesis_ws compose) for the loop; 'documentation-only' describes only the first change. Suggest naming both rows"
+   "note": "Table A1 also has a later row (manuscript.md:1023, c6c4fc05) adding a product route (midigenesis_ws compose) for the loop; 'documentation-only' describes only the first change. Suggest naming both rows"
   },
   {
    "id": "D-106",
@@ -1237,7 +1237,7 @@
    "id": "D-112",
    "section": "G.10",
    "line": 2061,
-   "text": "inventory and re-reads at commits 089194fa to 85739b61; list in paper-code-mismatches.md",
+   "text": "inventory and re-reads at commits f008bc68 to b7fdcf55; list in paper-code-mismatches.md",
    "kind": "other_fact",
    "source_checked": "docs/lab/round6/paper-code-mismatches.md:3-4,149,189",
    "verdict": "verified",
@@ -1285,7 +1285,7 @@
    "kind": "number",
    "source_checked": "paper-code-mismatches.md statuses; manuscript.md Table A1 rows :1022, :1023, :1026",
    "verdict": "wrong",
-   "correct_value": "Of items 1-23, 20 are fixed on main (in part: 8, 10, 13); only 1, 16 and 17 remain open (and the rest of 13). Items 11 and 23 are now fully fixed (ae422378; 5d3fecfe), 13 in part and 15 fixed (5d3fecfe), 14 fixed (fecbe504, fc36fd36), all 2026-12-04 UTC; added items 24 (7e3a7591) and 25 (7ab065e2) are also fixed",
+   "correct_value": "Of items 1-23, 20 are fixed on main (in part: 8, 10, 13); only 1, 16 and 17 remain open (and the rest of 13). Items 11 and 23 are now fully fixed (c6c4fc05; c68c9b4d), 13 in part and 15 fixed (c68c9b4d), 14 fixed (5189a7a7, c9b11ec8), all 2026-12-04 UTC; added items 24 (1fe09d72) and 25 (f75e3cb3) are also fixed",
    "note": "Internal inconsistency: Table A1 (manuscript.md:1022-1026, slice E) already lists 11 (rest), 12 (route), 13, 14, 15 and 23 (rest) as changed after the pin, while G.10 still calls 13, 14 and 15 open and 11 and 23 partial. The 12/5 behaviour/documentation split needs recounting too"
   },
   {
@@ -1316,7 +1316,7 @@
    "line": 2089,
    "text": "None used the pinned build of X1-X7; the P1a Claude arm ran on a build with a post-pin prompt fix",
    "kind": "other_fact",
-   "source_checked": "git: 6e97dd06 (2026-12-02 22:57 -0500) is an ancestor of 115ed397 (EP-25, 23:30); P1a Claude results 3f71c7e7 after it; P1a Qwen results 64c5e13b (22:19 -0500) before the pin",
+   "source_checked": "git: f30c9b8d (2026-12-02 22:57 -0500) is an ancestor of 08892d1e (EP-25, 23:30); P1a Claude results b5474266 after it; P1a Qwen results bf22ee74 (22:19 -0500) before the pin",
    "verdict": "verified",
    "correct_value": null,
    "note": ""

@@ -2,7 +2,7 @@
 
 Built before the Round 6 evidence pack (R6-090) exists, so that the Paper v2 update after results land is
 substitution and branch selection, and so that the grading rules were fixed before any result was seen. Nothing here
-contains a Round 6 result. The manuscript (`../manuscript.md`, pinned to build 6e97dd06) is not changed by this
+contains a Round 6 result. The manuscript (`../manuscript.md`, pinned to build f30c9b8d) is not changed by this
 pre-build.
 
 ## Contents

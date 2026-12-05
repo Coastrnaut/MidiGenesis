@@ -22,7 +22,7 @@ and `specs/rp-176-reread-audit/contracts/reread-file.md`.
 ## 2. Inputs at the pin
 
 - Manifest: `docs/lab/paper/audit/manifest.json`. `_pin` holds `commit`
-  (`bedb6b5bd4a3a2795d8d9c65ce18df2066c766a7`) and `register_sha256`
+  (`541a5aa63529c2e68a7f053bdf3e2947de6f44e3`) and `register_sha256`
   (`5705f398de0f0b1da30a9ded4c602b0b88f33b2909b4346450f4f56944c04b8f`). The array under key `CXX` lists your counted
   links: `reason`, `work_key`, `title`, `authors`, `year`, `pdf` (absolute path), `pdf_exists`, `sha256`, `sha_ok`.
   Audit exactly these (reason, work_key) pairs, each once, and nothing else. A work listed under two reasons is two
@@ -30,14 +30,14 @@ and `specs/rp-176-reread-audit/contracts/reread-file.md`.
 - Link records at the pin (read them from git, not from the working file, which the lead may edit later):
 
   ```text
-  git -C C:/GIT/MidiGenesis/.claude/worktrees/research-paper show bedb6b5bd4a3a2795d8d9c65ce18df2066c766a7:docs/lab/paper/lit/CXX.json
+  git -C C:/GIT/MidiGenesis/.claude/worktrees/research-paper show 541a5aa63529c2e68a7f053bdf3e2947de6f44e3:docs/lab/paper/lit/CXX.json
   ```
 
   The record of a link is `reasons[i].links[j]` with `reasons[i].id == reason` and `links[j].work_key == work_key`.
   It carries `locator`, `finding`, `entailment`, `context`, `limitations`, `counterevidence`, `directness`,
   `music_domain`, `title`, `authors`, `year`, `venue`, `version`. The reason text is `reasons[i].revised_text` (or
   `text` when there is no revised text). Ignore `displaced_reasons` (not counted).
-- Manuscript at the pin: `git -C <worktree> show bedb6b5bd4a3a2795d8d9c65ce18df2066c766a7:docs/lab/paper/manuscript.md`
+- Manuscript at the pin: `git -C <worktree> show 541a5aa63529c2e68a7f053bdf3e2947de6f44e3:docs/lab/paper/manuscript.md`
   (identical to the working file at the pin; line numbers in your file always refer to this pinned text). The
   reference list is the section `## References` (from line 747; appendices start at line 857).
 - PDFs: at the absolute paths in the manifest (`C:/GIT/MidiGenesis/docs/lab/pdf/...`). They are read-only: never move,
@@ -145,7 +145,7 @@ Defects are numbered `n` = 1, 2, ... within each link.
   "claim": "C01",
   "reader": "reread-C01",
   "date": "2026-12-04",
-  "pin": {"commit": "bedb6b5bd4a3a2795d8d9c65ce18df2066c766a7",
+  "pin": {"commit": "541a5aa63529c2e68a7f053bdf3e2947de6f44e3",
           "register_sha256": "5705f398de0f0b1da30a9ded4c602b0b88f33b2909b4346450f4f56944c04b8f"},
   "links": [
     {

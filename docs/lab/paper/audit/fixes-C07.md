@@ -1,6 +1,6 @@
 # RP-176 fixes for C07
 
-Source: docs/lab/paper/audit/reread-C07.json (pin bedb6b5b). lit/C07.json was byte-identical to the pinned text, so
+Source: docs/lab/paper/audit/reread-C07.json (pin 541a5aa6). lit/C07.json was byte-identical to the pinned text, so
 every record fix was applied as written. Page, number and wording checks were made against the cached full texts
 (kung1981.pdf, cs_0701157.pdf, gray1981.pdf, zenodo-23117392-seraedit_softwarex.md).
 

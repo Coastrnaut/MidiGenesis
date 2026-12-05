@@ -1,6 +1,6 @@
 # RP-176 fixes for C02
 
-Source audit: docs/lab/paper/audit/reread-C02.json (pin bedb6b5b). lit/C02.json was unchanged since the pin, so every
+Source audit: docs/lab/paper/audit/reread-C02.json (pin 541a5aa6). lit/C02.json was unchanged since the pin, so every
 record fix was applied as written. Fixes are logged in C02.json `wording_log`.
 
 | # | reason | work_key | field | outcome (applied/adapted/obsolete/declined) | note |
