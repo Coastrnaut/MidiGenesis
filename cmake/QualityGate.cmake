@@ -123,7 +123,7 @@ elseif(NOT MODE STREQUAL "scan")
 endif()
 
 execute_process(COMMAND "${MG_RC_EXE}" quality-gate ${MODE} --root "${root_abs}" ${args} ${mode_args} ${probe_args}
-    RESULT_VARIABLE rc)
+    RESULT_VARIABLE rc ENCODING UTF-8)  # mg_repo_check writes UTF-8 (CMake would decode the OEM code page)
 if(NOT rc EQUAL 0)
     message(FATAL_ERROR "mg_repo_check quality-gate ${MODE} exited with ${rc}")
 endif()

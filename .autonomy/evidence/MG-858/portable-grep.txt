@@ -1,0 +1,21 @@
+# MG-858 portable-rule grep (FR-009, FR-010); revision 1493331f6 + working tree
+# files: tools/repo_check/checks/gate_evidence.cpp tools/repo_check/checks/quality_gate.cpp tools/repo_check/checks/r6_283_util.h cmake/GateEvidence.cmake cmake/QualityGate.cmake tests/repo_check/batches/r6-283.cmake
+
+## Windows-only headers/APIs, cmd, powershell: grep -nE "windows\.h|<Windows|winsock|CreateProcess|ShellExecute|_popen|popen\(|system\(|cmd(\.exe)?[ /]|powershell|pwsh|COM|CoInitialize|WinHttp|URLDownload" (expect none)
+cmake/GateEvidence.cmake:17:# (FATAL_ERROR naming it when non-zero). Portable: execute_process, file() and string() only; no cmd or powershell.
+(only hit: the comment that states the rule; no code)
+
+## process starts in C++ (std::system, spawn, exec, fork; expect none)
+(none)
+
+## network (sockets, HTTP, curl; expect none in C++; gh only under CI=ON in GateEvidence.cmake)
+(none outside the planted example.invalid CI URL)
+
+## gh calls in CMake (must be inside if(MODE STREQUAL "verify" AND CI))
+198:        find_program(GH NAMES gh)
+206:    execute_process(COMMAND "${GH}" run list --workflow windows-ci --commit "${rev}" --limit 20
+243:        execute_process(COMMAND "${GH}" run view "${pick}" --json databaseId,headSha,status,conclusion,workflowName,url,jobs
+195:if(MODE STREQUAL "verify" AND CI)
+
+## Qt includes (expect none)
+(none)

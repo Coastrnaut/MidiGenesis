@@ -76,7 +76,20 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from ledger import NON_MOCK_KINDS, REAL_GATES, ROUND6_AMENDMENTS as _R6_AMENDMENTS, declared_amendment_ids  # noqa: E402
-from quality_gate import ATTRIBUTION, TERMS  # noqa: E402  (forbidden terms are assembled from fragments there)
+
+# Forbidden wording and attribution lines, assembled from fragments so this file never contains them (the same patterns
+# as `mg_repo_check quality-gate scan`; were imported from scripts/quality_gate.py before MG-858 ported it to C++).
+_TERM_PARTS = (("pat", "ent"), ("i", "p", " pol", "icy"))
+_ATTRIBUTION_PARTS = (("co-auth", "ored-by"), ("generated with ", "claude ", "code"))
+
+
+def _rx(parts):
+    words = "".join(parts).split(" ")
+    return re.compile(r"\b" + r"\s+".join(re.escape(w) for w in words), re.IGNORECASE)
+
+
+TERMS = [_rx(p) for p in _TERM_PARTS]
+ATTRIBUTION = [_rx(p) for p in _ATTRIBUTION_PARTS]
 
 SCHEMA = "midigenesis.final_reconciliation"
 LAST_ID = 301

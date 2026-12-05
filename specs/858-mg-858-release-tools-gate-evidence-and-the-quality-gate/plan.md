@@ -184,3 +184,10 @@ deleted: scripts/gate_evidence_check.py, scripts/quality_gate.py, tests/scripts/
 - Analyze A3/A5 (LOW): the count-check regex is a prefix and also lists governance.quality_gate_negative (5 listed
   for 4 named, all present); FR-010 is verified by the T017 grep.
 - argparse usage error texts are not reproduced byte for byte; usage errors still exit 2.
+- Output encoding and newlines (found by parity, verdicts unaffected): gate_evidence_check.py wrote its verify `--out`
+  report with the platform newline (CRLF on Windows; quality_gate.py already wrote LF) and the scripts printed in the
+  locale code page (cp1252 here); the port writes LF and UTF-8 on every platform, and the drivers pass `ENCODING UTF-8`
+  to execute_process so CMake does not re-decode the output in the OEM code page. parity.md compares files after newline
+  normalization and decodes each side in its own encoding.
+- The ctest-list driver mode prints its progress lines via CMake `message()` (standard error) instead of standard
+  output; same text, identical list file; no test runs this lead step.

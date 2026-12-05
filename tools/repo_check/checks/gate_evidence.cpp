@@ -231,7 +231,7 @@ ManifestResult checkManifest(const fs::path& root, const fs::path& mpath, const 
     auto m = readJsonFile(mpath, err);
     const std::string rel = utf8(mpath);
     if (!m) {
-        findings.push_back(rel + ": unreadable manifest (" + err + ")");
+        findings.push_back(nativeStr(mpath) + ": unreadable manifest (" + err + ")");  // str(Path): native separators
         return out;
     }
     const Value& mv = *m;
