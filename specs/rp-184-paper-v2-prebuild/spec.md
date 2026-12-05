@@ -65,8 +65,10 @@ Autonomous run: every question resolved with the recommended default (reversible
 - Q: What about reasons a contrast entry lists in "Claims and reasons" but not in its family/moves? → A: Treated like a
   non-contrast listing: never strengthened; the entry's frozen contrary narrowing, if triggered, flags the reason
   conceded.
-- Q: Which outcome dominates when one reason has several mapped entries? → A: Apply every entry, then take the lowest
-  resulting reason grade (fall over weaken over hold over strengthen); links from supports are still added and reported.
+- Q: Which outcome dominates when one reason has several mapped entries? → A: Every entry's effect is applied to one
+  reason state (links added, conceded flag, fallen flag), then the grade is computed once from that state: any fall
+  gives the fall grade; otherwise concessions apply on top of the links that supports added; an unaffected entry
+  changes nothing (it never cancels a support).
 
 ## User Scenarios & Testing *(mandatory)*
 
