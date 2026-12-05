@@ -1,0 +1,23 @@
+later rounds: 288 records after MG-581 (ledger declares round4)
+ids: ledger 581 MG-001..MG-581 contiguous
+ids: plans 581 contiguous (round1 136, round2 165, round3 280)
+historical: 301 records, 294 unchanged, 7 allowed, 0 not accepted
+round3: 8 documented manifest wording edit(s) since activation
+round3: 280 records match the current manifest (activation snapshot plus documented edits); identity and plan fields match
+validators: baseline_check ok; ledger validate ok
+allowed: MG-104 owner-authorized re-freeze: owner 2026-12-01 "Re-freeze and update" (REAPER 7.86 import) (changed: attempts, checks, evidence, real_validation, source_revision, updated_utc)
+allowed: MG-142 re-gated pass: newer gate at a1aa918261 descends from a1aa918261, all checks exit 0 (changed: real_validation)
+allowed: MG-286 re-gated pass: newer gate at c3ea15399f descends from 2b960d1189, all checks exit 0 (changed: attempts, checks, evidence, real_validation, source_revision, updated_utc)
+allowed: MG-295 re-gated pass: newer gate at 2e3b6dd10f descends from d824273235, all checks exit 0 (changed: attempts, checks, evidence, real_validation, source_revision, updated_utc)
+allowed: MG-299 re-gated pass: newer gate at 4e2936d2c3 descends from d824273235, all checks exit 0 (changed: attempts, checks, evidence, next_action, real_validation, source_revision, updated_utc)
+allowed: MG-300 lead annotation only (changed: divergence, updated_utc)
+allowed: MG-301 final reconciliation record may progress (changed: attempts, checks, evidence, source_revision, state, updated_utc)
+allowed: MG-316 documented wording edit since activation in acceptance (commit 23e49f4, docs/lab/engineering/rounds/round3/migration.md)
+allowed: MG-361 documented wording edit since activation in acceptance, scope (commit owner tool-use amendment 2026-12-01, docs/lab/engineering/rounds/round3/migration.md)
+allowed: MG-362 documented wording edit since activation in acceptance, scope (commit owner tool-use amendment 2026-12-01, docs/lab/engineering/rounds/round3/migration.md)
+allowed: MG-373 documented wording edit since activation in acceptance, scope (commit owner tool-use amendment 2026-12-01, docs/lab/engineering/rounds/round3/migration.md)
+allowed: MG-374 documented wording edit since activation in acceptance, scope (commit owner tool-use amendment 2026-12-01, docs/lab/engineering/rounds/round3/migration.md)
+allowed: MG-375 documented wording edit since activation in acceptance, scope (commit owner tool-use amendment 2026-12-01, docs/lab/engineering/rounds/round3/migration.md)
+allowed: MG-494 documented wording edit since activation in acceptance, scope (commit owner tool-use amendment 2026-12-01, docs/lab/engineering/rounds/round3/migration.md)
+allowed: MG-496 documented wording edit since activation in acceptance, scope (commit owner tool-use amendment 2026-12-01, docs/lab/engineering/rounds/round3/migration.md)
+round3 migration: OK (2.8s)

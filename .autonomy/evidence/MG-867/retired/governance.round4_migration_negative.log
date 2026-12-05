@@ -1,0 +1,67 @@
+===== worker 1/4: 11 cases, exit 0
+test_active_entry_drift_from_owner_plan (test_round4_migration.AuditTest.test_active_entry_drift_from_owner_plan) ... ok
+test_amended_passes (test_round4_migration.AuditTest.test_amended_passes) ... ok
+test_archive_byte_drift (test_round4_migration.AuditTest.test_archive_byte_drift) ... ok
+test_extended_annotation_allowed (test_round4_migration.AuditTest.test_extended_annotation_allowed) ... ok
+test_extended_reappended (test_round4_migration.AuditTest.test_extended_reappended) ... ok
+test_extended_status_reset (test_round4_migration.AuditTest.test_extended_status_reset) ... ok
+test_manifest_drift (test_round4_migration.AuditTest.test_manifest_drift) ... ok
+test_pre_extend_passes (test_round4_migration.AuditTest.test_pre_extend_passes) ... ok
+test_round4_id_duplicated (test_round4_migration.AuditTest.test_round4_id_duplicated) ... ok
+test_cli_extended_ok_from_git_baseline (test_round4_migration.CliTest.test_cli_extended_ok_from_git_baseline) ... skipped 'HEAD ledger already extended'
+test_cli_unknown_revision_exits_2 (test_round4_migration.CliTest.test_cli_unknown_revision_exits_2) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 2.061s
+
+OK (skipped=1)
+===== worker 2/4: 11 cases, exit 0
+test_active_prompt_block_drift (test_round4_migration.AuditTest.test_active_prompt_block_drift) ... ok
+test_amended_reappended (test_round4_migration.AuditTest.test_amended_reappended) ... ok
+test_archive_checkout_line_endings_accepted (test_round4_migration.AuditTest.test_archive_checkout_line_endings_accepted) ... ok
+test_extended_count_mismatch (test_round4_migration.AuditTest.test_extended_count_mismatch) ... ok
+test_extended_round4_block_fields (test_round4_migration.AuditTest.test_extended_round4_block_fields) ... ok
+test_extended_tampered_historical_record (test_round4_migration.AuditTest.test_extended_tampered_historical_record) ... ok
+test_manifest_header (test_round4_migration.AuditTest.test_manifest_header) ... ok
+test_pre_extend_with_partial_append_fails (test_round4_migration.AuditTest.test_pre_extend_with_partial_append_fails) ... ok
+test_round4_id_missing_from_active_plan (test_round4_migration.AuditTest.test_round4_id_missing_from_active_plan) ... ok
+test_cli_extended_ok_with_baseline_file (test_round4_migration.CliTest.test_cli_extended_ok_with_baseline_file) ... ok
+test_cli_unreadable_exits_2 (test_round4_migration.CliTest.test_cli_unreadable_exits_2) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 2.213s
+
+OK
+===== worker 3/4: 10 cases, exit 0
+test_amend_refusals (test_round4_migration.AuditTest.test_amend_refusals) ... ok
+test_amendment_missing_from_owner_plan (test_round4_migration.AuditTest.test_amendment_missing_from_owner_plan) ... ok
+test_archive_single_character_drift (test_round4_migration.AuditTest.test_archive_single_character_drift) ... ok
+test_extended_digest_mismatch (test_round4_migration.AuditTest.test_extended_digest_mismatch) ... ok
+test_extended_round4_identity_drift (test_round4_migration.AuditTest.test_extended_round4_identity_drift) ... ok
+test_extended_without_baseline_fails (test_round4_migration.AuditTest.test_extended_without_baseline_fails) ... ok
+test_manifest_record_not_pending (test_round4_migration.AuditTest.test_manifest_record_not_pending) ... ok
+test_pre_extend_with_round4_block_fails (test_round4_migration.AuditTest.test_pre_extend_with_round4_block_fails) ... ok
+test_round5_records_accepted_with_declaration (test_round4_migration.AuditTest.test_round5_records_accepted_with_declaration) ... ok
+test_cli_pre_extend_ok (test_round4_migration.CliTest.test_cli_pre_extend_ok) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 3.329s
+
+OK
+===== worker 4/4: 10 cases, exit 0
+test_amended_identity_drift (test_round4_migration.AuditTest.test_amended_identity_drift) ... ok
+test_amendment_not_in_manifest (test_round4_migration.AuditTest.test_amendment_not_in_manifest) ... ok
+test_extended_amendment_planned_reported (test_round4_migration.AuditTest.test_extended_amendment_planned_reported) ... ok
+test_extended_passes (test_round4_migration.AuditTest.test_extended_passes) ... ok
+test_extended_round4_progress_allowed (test_round4_migration.AuditTest.test_extended_round4_progress_allowed) ... ok
+test_feature_index_row_missing (test_round4_migration.AuditTest.test_feature_index_row_missing) ... ok
+test_pre_extend_missing_record_fails (test_round4_migration.AuditTest.test_pre_extend_missing_record_fails) ... ok
+test_round3_entry_in_active_plan (test_round4_migration.AuditTest.test_round3_entry_in_active_plan) ... ok
+test_round5_records_without_declaration_fail (test_round4_migration.AuditTest.test_round5_records_without_declaration_fail) ... ok
+test_cli_tampered_exits_1 (test_round4_migration.CliTest.test_cli_tampered_exits_1) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 3.354s
+
+OK
+mg_unittest_parallel: test_round4_migration.py: 42 cases in 4 workers, 3.6 s: OK

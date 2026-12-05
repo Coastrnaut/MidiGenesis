@@ -1,0 +1,16 @@
+test_blocked_round5_feature_listed (__main__.FinalReconcileRound5SummaryTest.test_blocked_round5_feature_listed) ... ok
+test_complete_once_every_round5_record_passes (__main__.FinalReconcileRound5SummaryTest.test_complete_once_every_round5_record_passes) ... ok
+test_ledger_unchanged_by_round5_summary (__main__.FinalReconcileRound5SummaryTest.test_ledger_unchanged_by_round5_summary) ... ok
+test_live_like_state_lists_open_round5_records (__main__.FinalReconcileRound5SummaryTest.test_live_like_state_lists_open_round5_records) ... ok
+test_markdown_section_and_next_actions (__main__.FinalReconcileRound5SummaryTest.test_markdown_section_and_next_actions) ... ok
+test_no_round5_summary_without_declaration (__main__.FinalReconcileRound5SummaryTest.test_no_round5_summary_without_declaration) ... ok
+test_owner_check_id_missing_from_ledger_is_r13 (__main__.FinalReconcileRound5SummaryTest.test_owner_check_id_missing_from_ledger_is_r13) ... ok
+test_owner_checks_fixed_list_and_never_counted_while_pending (__main__.FinalReconcileRound5SummaryTest.test_owner_checks_fixed_list_and_never_counted_while_pending) ... ok
+test_r5_scope_is_643_and_incomplete (__main__.FinalReconcileRound5SummaryTest.test_r5_scope_is_643_and_incomplete) ... ok
+test_real_run_subgate_pending_keeps_check_pending (__main__.FinalReconcileRound5SummaryTest.test_real_run_subgate_pending_keeps_check_pending) ... ok
+test_round4_summary_stops_at_611 (__main__.FinalReconcileRound5SummaryTest.test_round4_summary_stops_at_611) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 23.218s
+
+OK
