@@ -151,7 +151,7 @@ int usage(std::ostream& o) {
          "  midigenesis_ws export DIR --out FILE [--branch NAME|ID | --revision ID] [--format mid|mgproj|json] [--overwrite] [--json]\n"
          "  midigenesis_ws command DIR --request FILE|- [--min-free-mb N]   (mg.workspace.command/1 request; response on stdout)\n"
          "  midigenesis_ws import [SOURCE] --into DIR [--journal FILE] [--format mgproj|midi|mgl] [--title TEXT] [--seed N] [--min-free-mb N] [--json]\n"
-         "  midigenesis_ws library rebuild|list|resolve|opened|forget ... --index FILE   (see docs/guides/workspace-cli.md)\n"
+         "  midigenesis_ws library rebuild|list|resolve|opened|forget ... --index FILE   (see docs/cli/README.md)\n"
          "  midigenesis_ws health DIR [--min-free-mb N] [--json]\n"
          "  midigenesis_ws album show|set|add-track|sequence|check|history|export DIR ...   (MG-629; `album` alone lists the options)\n"
          "  midigenesis_ws compose DIR [--preset ID] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] [--title TEXT] [--rounds 0..3]\n"

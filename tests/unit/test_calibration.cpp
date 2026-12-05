@@ -181,7 +181,7 @@ private slots:
             n += t.heldOutKnown;
         }
         QCOMPARE(*p.heldOutCoverage, double(in) / double(n));
-        // stated expectation for these synthetic pieces (measured value recorded in docs/metrics/calibration.md)
+        // stated expectation for these synthetic pieces (measured value recorded in docs/lab/reference/metrics/calibration.md)
         QVERIFY2(*p.heldOutCoverage >= 0.5, std::to_string(*p.heldOutCoverage).c_str());
     }
     void duplicateReferenceRefused() {
