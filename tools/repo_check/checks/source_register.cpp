@@ -610,7 +610,7 @@ int validate(const Context& ctx, std::ostream& out, std::ostream& err) {
             if (!v) return kExitError;
             if (*v != "text" && *v != "json") {
                 err << "ERROR usage: argument --format: invalid choice: " << py::reprString(*v)
-                    << " (choose from 'text', 'json')\n";
+                    << " (choose from text, json)\n";
                 return kExitError;
             }
             format = *v;

@@ -931,7 +931,7 @@ int run(const Context& ctx) {
             if (a.size() > 2) return usage("unrecognized arguments: " + a[2]);
             return cmdManifest(ctx.root, pathFromUtf8(a[1]));
         }
-        return usage("argument cmd: invalid choice: '" + cmd + "' (choose from 'check', 'freeze', 'manifest')");
+        return usage("argument cmd: invalid choice: '" + cmd + "' (choose from check, freeze, manifest)");
     } catch (const ProtocolError& e) {
         std::cout << "error: " << e.what() << "\n";
         return kExitError;

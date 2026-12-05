@@ -1,0 +1,11 @@
+# MG-854 portability grep: windows.h, Win32 API, COM, cmd, powershell in the new/changed files
+command: grep -nEi 'windows\.h|<win|winapi|CreateProcess|CoInitialize|IUnknown|cmd\.exe|cmd /c|cmd //c|powershell' <files>
+file: tools/repo_check/checks/research_register.cpp
+file: tools/repo_check/checks/source_register.cpp
+file: tools/repo_check/checks/research_review.cpp
+file: tools/repo_check/checks/protocol.cpp
+file: tools/repo_check/checks/r6_278_util.h
+file: tools/repo_check/helpers/source_register.h
+file: tests/repo_check/batches/r6-278.cmake
+file: tests/repo_check/r6-278/merge_driver.cmake
+hits: 0
