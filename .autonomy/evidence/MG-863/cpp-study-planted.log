@@ -1,0 +1,2 @@
+MISMATCH signed-rank case 0 [1, 2, 3, 4, 5, 6]: tool {'pairs': 6, 'zeros': 0, 'n': 6, 'w_plus': 21, 'w_minus': 0, 'p': 0.031251, 'exact': True, 'r': 1} oracle {'n': 6, 'zeros': 0, 'w_plus': 21.0, 'w_minus': 0.0, 'p': 0.03125, 'r': 1.0}
+105 cases, 1 mismatches

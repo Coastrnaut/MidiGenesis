@@ -1,0 +1,50 @@
+{
+  "bundle": "C:\\Users\\rpanc\\AppData\\Local\\Temp\\claude\\86cb68cd55a1d0bc\\36cdff1d-b476-4cdf-bfb6-4a06fa5c8f47\\scratchpad\\mg863\\w\\refbad",
+  "tempo_us_per_quarter": 468750,
+  "meter": [
+    4,
+    4
+  ],
+  "sections": [
+    [
+      "intro",
+      16
+    ],
+    [
+      "build",
+      32
+    ],
+    [
+      "theme",
+      32
+    ],
+    [
+      "breakdown",
+      16
+    ],
+    [
+      "climax",
+      48
+    ],
+    [
+      "outro",
+      16
+    ]
+  ],
+  "roles": [
+    "drums",
+    "bass",
+    "piano",
+    "lead",
+    "strings",
+    "pad",
+    "arpeggio"
+  ],
+  "wav_seconds": 301.0,
+  "motif_recurrence": 0.36086956521739133,
+  "composite": 0.7161273154477183,
+  "listening_review": "pending (no human review performed)",
+  "problems": [
+    "bar count is not 160"
+  ]
+}
