@@ -14,7 +14,7 @@ Supported revisions: `2026-07-28`, `2025-11-25`
 
 Transport: **stdio only** — newline-delimited UTF-8 JSON-RPC 2.0, one message per line, stdout carries nothing but protocol
 messages, diagnostics go to stderr, the server exits on stdin end-of-file. There is no HTTP, Streamable HTTP, SSE or
-WebSocket transport and no listening socket (ADR 0005; `scripts/threat_check.py` forbids sockets and process launches in
+WebSocket transport and no listening socket (ADR 0005; `mg_repo_check threat-model` forbids sockets and process launches in
 `src/mcp`). JSON-RPC batches (arrays) are refused with `-32600`.
 
 ## Official sources (accessed 2026-11-30, development machine only)

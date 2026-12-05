@@ -1,0 +1,37 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc
+      Start 815: governance.qt_free_core_selftest
+      Start 826: governance.threat_model_negative
+      Start 812: governance.architecture
+      Start 813: governance.architecture_negative
+      Start 816: governance.qt_forward_decl
+      Start 825: governance.threat_model
+      Start 824: governance.provider_privacy_negative
+      Start 821: governance.accessibility_claims
+ 1/16 Test #821: governance.accessibility_claims ............   Passed    0.63 sec
+      Start 814: governance.qt_free_core
+ 2/16 Test #816: governance.qt_forward_decl .................   Passed    0.81 sec
+      Start 818: governance.workspace_access
+ 3/16 Test #826: governance.threat_model_negative ...........   Passed    0.94 sec
+      Start 822: governance.accessibility_claims_negative
+ 4/16 Test #814: governance.qt_free_core ....................   Passed    0.47 sec
+      Start 823: governance.provider_privacy
+ 5/16 Test #822: governance.accessibility_claims_negative ...   Passed    0.31 sec
+      Start 795: governance.r6_repo_check_batch_parity
+ 6/16 Test #825: governance.threat_model ....................   Passed    1.30 sec
+      Start 819: governance.workspace_access_negative
+ 7/16 Test #818: governance.workspace_access ................   Passed    0.49 sec
+      Start 817: governance.qt_forward_decl_negative
+ 8/16 Test #819: governance.workspace_access_negative .......   Passed    0.04 sec
+      Start 820: governance.workspace_access_negative_sql
+ 9/16 Test #820: governance.workspace_access_negative_sql ...   Passed    0.03 sec
+10/16 Test #823: governance.provider_privacy ................   Passed    0.32 sec
+11/16 Test #795: governance.r6_repo_check_batch_parity ......   Passed    0.27 sec
+12/16 Test #817: governance.qt_forward_decl_negative ........   Passed    0.23 sec
+13/16 Test #813: governance.architecture_negative ...........   Passed    1.71 sec
+14/16 Test #812: governance.architecture ....................   Passed    1.80 sec
+15/16 Test #824: governance.provider_privacy_negative .......   Passed    2.70 sec
+16/16 Test #815: governance.qt_free_core_selftest ...........   Passed    9.03 sec
+
+100% tests passed out of 16
+
+Total Test time (real) =   9.14 sec
