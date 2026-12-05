@@ -71,8 +71,8 @@ tools/repo_check/checks/
 ├── accessibility_review.cpp     # accessibility-review (MG-540 rules, 16 planted cases)
 ├── owner_walkthrough.cpp        # owner-walkthrough (MG-569 rules, 15 planted cases)
 ├── screenshot_inventory.cpp     # screenshot-inventory build|check|plan-check|self-test (11 planted cases)
-├── py_regex.h / py_regex.cpp    # Python-like helpers shared by this batch: re.split on sentence boundaries, sections()
-└── sha256_png.h / .cpp          # std-only SHA-256 and the tiny PNG writer of the self-test
+├── a11y_text.h / a11y_text.cpp  # Python-like helpers shared by this batch: sentence split, sections(), table_rows()
+└── shot_util.h / shot_util.cpp  # std-only SHA-256 and the tiny PNG writer of the self-test
 tests/repo_check/batches/r6-271.cmake        # the seven registrations
 tests/repo_check/parity/r6-271.json          # verdicts old vs new
 tests/repo_check/r6-271/screenshot_driver.cmake  # plan-run (CTest, offscreen) and capture (manual) modes
@@ -131,4 +131,5 @@ reuses MG-844's ux_json and adds only what is missing.
 
 ## Known issues
 
-- None yet.
+- LOW (analyze U1): `screenshot-inventory self-test` is a mode; its cases are also registered as the check's
+  selfTest so governance.r6_repo_check_helpers runs them; kept fast (synthetic 6x4 PNGs).
