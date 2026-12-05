@@ -175,7 +175,7 @@ All evidence files live under `.autonomy/evidence/MG-853/`.
   validations MUST still be executed with the built tools on every run; the program runs happen in the test's CMake
   driver and the subcommand compares the captured exit codes, output and written files.
 - **FR-004**: The CTest registrations MUST keep the eight names listed in the Context table and their pass expressions
-  and timeouts; `ctest -N` MUST list the same names before and after.
+  and timeouts (`governance.release_docs`, which had no own timeout, gets the framework's 300 s); `ctest -N` MUST list the same names before and after.
 - **FR-005**: The negative cases of the docs checker harness MUST become planted cases run by `docs.check_negative`;
   the self-tests inside the grammar and release scripts MUST keep every case.
 - **FR-006**: A parity record (tests/repo_check/parity/r6-277.json, plus the full defect lines in the evidence
