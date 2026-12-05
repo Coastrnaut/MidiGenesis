@@ -268,7 +268,8 @@ diff request.
 ## Reference (generated)
 
 Every MCP tool, metric and preset this chapter names, with its entry in the live catalogues. Regenerate with
-`python -I scripts/song_album_guide_check.py ... --write`.
+the driver `tests/repo_check/r6-273/song_album_driver.cmake`
+(`cmake -P` with `-DWRITE=ON`).
 
 <!-- mg640:generated:start -->
 | Kind | Name | Live catalogue entry |

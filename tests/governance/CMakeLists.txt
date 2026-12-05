@@ -232,17 +232,8 @@ if(Python3_FOUND)
     # MG-606: Round 4 scripted journeys summary, rendered from the task success record (scripted, not a usability result).
     add_test(NAME docs.round4_scripted_journeys COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/round4_journeys_report.py")
     set_tests_properties(docs.round4_scripted_journeys PROPERTIES PASS_REGULAR_EXPRESSION "round4 scripted journeys: OK journeys=8 runs=3")
-    # Fix after MG-180 (research mismatch item 4): the documented audit/wire-log field lists equal the code's lists.
-    add_test(NAME docs.audit_fields COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/audit_fields_doc_check.py")
-    set_tests_properties(docs.audit_fields PROPERTIES PASS_REGULAR_EXPRESSION "audit_fields_doc_check: OK")
-    add_test(NAME docs.audit_fields_selftest COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/audit_fields_doc_check.py" --self-test)
-    set_tests_properties(docs.audit_fields_selftest PROPERTIES PASS_REGULAR_EXPRESSION "audit_fields_doc_check: self-test OK")
-    # RP-178 bug audit F8-02/F8-03: the song budget cites the recorded real song run and is not below its cost; the
-    # troubleshooting page describes the real crash recovery (workspace prompt, journal prompt) cited to code and tests.
-    add_test(NAME docs.guide_audit_facts COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/guide_audit_facts_check.py")
-    set_tests_properties(docs.guide_audit_facts PROPERTIES PASS_REGULAR_EXPRESSION "guide audit facts: [0-9]+ checks, 0 defects")
-    add_test(NAME docs.guide_audit_facts_negative COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/guide_audit_facts_check.py" --self-test)
-    set_tests_properties(docs.guide_audit_facts_negative PROPERTIES PASS_REGULAR_EXPRESSION "guide audit facts selftest: all [0-9]+ defects detected")
+    # docs.audit_fields(_selftest) and docs.guide_audit_facts(_negative) moved to tests/repo_check/batches/r6-273.cmake
+    # (mg_repo_check audit-fields and guide-audit-facts, MG-849).
     add_test(NAME docs.round4_scripted_journeys_negative COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/round4_journeys_report.py" --self-test)
     set_tests_properties(docs.round4_scripted_journeys_negative PROPERTIES PASS_REGULAR_EXPRESSION "round4 scripted journeys selftest: all 5 defects detected")
     # MG-604 docs.round4_guide_mg604 and docs.round3_guides_negative: mg_repo_check round3-guides,
@@ -261,8 +252,8 @@ if(Python3_FOUND)
     include("${CMAKE_CURRENT_SOURCE_DIR}/round3_ux.cmake")
     # Round 3 research review gate (MG-316) research.review_gate(_negative): mg_repo_check research-review,
     # tests/repo_check/batches/r6-278.cmake (MG-854).
-    # Round 3 documentation guides (MG-575..MG-577).
-    include("${CMAKE_CURRENT_SOURCE_DIR}/round3_guides.cmake")
+    # Round 3 documentation guides (MG-575..MG-577): moved to tests/repo_check/batches/r6-273.cmake (mg_repo_check
+    # guide-facts, MG-849).
     # Round 4 and Round 5 research notes (MG-583, MG-613): tests/repo_check/batches/r6-274.cmake (MG-850).
     # MG-650 (R6-247) claims-code alignment checks (README, engines guide, MG-215 amendment).
     include("${CMAKE_CURRENT_SOURCE_DIR}/r6/claims_docs/claims_docs.cmake")
@@ -297,6 +288,10 @@ if(Python3_FOUND)
              "-DPYTHON=${Python3_EXECUTABLE}" "-DREPO=${PROJECT_SOURCE_DIR}"
              "-DSCRATCH=${CMAKE_BINARY_DIR}/r6_process/spec_frozen" -P "${_mg652}/spec_frozen.cmake")
     set_tests_properties(governance.r6_premerge_freshness governance.r6_ledger_lint PROPERTIES TIMEOUT 300)
+    # Throughput rule 3 follow-up (gate AA known-flaky, 2026-12-04): the repository_slot_hook_args and
+    # repository_head_fast cases time a real pre-merge check against the 10 s hook limit (MG-842); under parallel ctest
+    # load it measured 10.2 s. Run alone so the wall-clock budget keeps its full strength.
+    set_tests_properties(governance.r6_premerge_freshness PROPERTIES RUN_SERIAL TRUE)
 endif()
 
 # MG-651 (R6-249) stable goldens: structural MCP oracle, one update path, pin classes, re-pin causes (one include block).
