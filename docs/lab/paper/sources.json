@@ -1,6 +1,6 @@
 {
  "schema": "midigenesis.paper.sources.v1",
- "generated": "2026-12-04",
+ "generated": "2026-12-05",
  "cache_roots": [
   "docs/lab/pdf",
   ".claude/worktrees/research-paper/out/paper-cache"
@@ -13,52 +13,53 @@
   "evidence-register.json"
  ],
  "summary": {
-  "works": 665,
-  "works_with_counted_link": 310,
+  "works": 697,
+  "works_with_counted_link": 317,
   "compared_systems": 16,
-  "links_total": 485,
-  "contrary_entries": 496,
-  "counted_links": 385,
-  "counted_links_with_pdf_url": 367,
+  "links_total": 493,
+  "contrary_entries": 527,
+  "counted_links": 392,
+  "counted_links_with_pdf_url": 374,
   "counted_links_hash_verified": 1,
   "verdicts": {
-   "counted": 385,
-   "contrary": 496,
+   "counted": 392,
+   "contrary": 527,
+   "not_counted": 1,
    "partial": 98,
    "unreviewed": 2
   },
-  "full_text": 602,
-  "with_pdf_url": 616,
+  "full_text": 620,
+  "with_pdf_url": 639,
   "pdf_url_method": {
-   "manual": 114,
-   "arxiv": 300,
-   "none": 49,
+   "manual": 115,
+   "arxiv": 321,
+   "none": 58,
    "cache-match": 149,
-   "openalex-oa": 53
+   "openalex-oa": 54
   },
   "cache_status": {
-   "hash-not-found": 608,
-   "not-cached": 48,
+   "hash-not-found": 621,
+   "not-cached": 67,
    "hash-verified": 9
   },
   "hash_verified": 9,
   "cache_root": {
-   "none": 656,
+   "none": 688,
    "docs/lab/pdf": 9
   },
   "venue_type": {
-   "conference": 288,
-   "other": 58,
-   "preprint": 214,
-   "journal": 99,
+   "conference": 292,
+   "other": 62,
+   "preprint": 229,
+   "journal": 108,
    "book/chapter": 6
   },
-  "preprint_share": 0.322,
+  "preprint_share": 0.329,
   "round": {
-   "1": 204,
-   "2": 461
+   "1": 208,
+   "2": 489
   },
-  "with_license": 358
+  "with_license": 360
  },
  "works": [
   {
@@ -584,6 +585,55 @@
      "review_verdict": "supports",
      "directness": "direct",
      "round": 1
+    }
+   ],
+   "round": 1,
+   "compared_system": false
+  },
+  {
+   "work_key": "arxiv:1612.04742",
+   "bibkey": "Lattner2018imposing",
+   "authors": "Stefan Lattner; Maarten Grachten; Gerhard Widmer",
+   "title": "Imposing Higher-Level Structure in Polyphonic Music Generation using Convolutional Restricted Boltzmann Machines and Constraints",
+   "year": 2018,
+   "venue": "Journal of Creative Music Systems (2018)",
+   "venue_type": "journal",
+   "version": "journal article (JCMS 2018), read as arXiv v4",
+   "doi": "10.5920/jcms.2018.01",
+   "arxiv": "1612.04742",
+   "openalex": "W2579406683",
+   "landing_url": "https://arxiv.org/abs/1612.04742",
+   "pdf_url": "https://arxiv.org/pdf/1612.04742v4",
+   "pdf_url_method": "arxiv",
+   "pdf_url_none_reason": "",
+   "license": null,
+   "oa_status": null,
+   "access": "full_text",
+   "cache_file": "",
+   "cache_root": "",
+   "cache_sha256": "",
+   "cache_sha256_all": [],
+   "sha_match": "missing",
+   "cache_status": "not-cached",
+   "expected_sha256": null,
+   "arxiv_version_check": null,
+   "source_urls": [],
+   "used_in": [
+    {
+     "claim": "C02",
+     "reason": "C02-R1",
+     "verdict": "counted",
+     "review_verdict": "supports",
+     "directness": "direct",
+     "round": 1
+    },
+    {
+     "claim": "C15",
+     "reason": "C15-R1",
+     "verdict": "contrary",
+     "review_verdict": null,
+     "directness": "indirect",
+     "round": 2
     }
    ],
    "round": 1,
@@ -1271,6 +1321,51 @@
     }
    ],
    "round": 1,
+   "compared_system": false
+  },
+  {
+   "work_key": "arxiv:2008.01046",
+   "bibkey": "Timperley2021understanding",
+   "authors": "Christopher S. Timperley; Lauren Herckis; Claire Le Goues; Michael Hilton",
+   "title": "Understanding and Improving Artifact Sharing in Software Engineering Research",
+   "year": 2021,
+   "venue": "Empirical Software Engineering (doi:10.1007/s10664-021-09973-5); read as arXiv v2",
+   "venue_type": "preprint",
+   "version": "arXiv v2 preprint of the journal article",
+   "doi": "10.1007/s10664-021-09973-5",
+   "arxiv": "2008.01046",
+   "openalex": "W3047010584",
+   "landing_url": "https://arxiv.org/abs/2008.01046",
+   "pdf_url": "https://arxiv.org/pdf/2008.01046v2",
+   "pdf_url_method": "arxiv",
+   "pdf_url_none_reason": "",
+   "license": null,
+   "oa_status": null,
+   "access": "full_text",
+   "cache_file": "",
+   "cache_root": "",
+   "cache_sha256": "cb8e214c5cb54e3a5f73ab39d87c3b8f02117b65d155a4f5b36ac9dc32384084",
+   "cache_sha256_all": [
+    "cb8e214c5cb54e3a5f73ab39d87c3b8f02117b65d155a4f5b36ac9dc32384084"
+   ],
+   "sha_match": false,
+   "cache_status": "hash-not-found",
+   "expected_sha256": null,
+   "arxiv_version_check": null,
+   "source_urls": [
+    "https://arxiv.org/pdf/2008.01046"
+   ],
+   "used_in": [
+    {
+     "claim": "C20",
+     "reason": "C20-R1",
+     "verdict": "counted",
+     "review_verdict": "supports",
+     "directness": "indirect",
+     "round": 2
+    }
+   ],
+   "round": 2,
    "compared_system": false
   },
   {
@@ -2001,7 +2096,7 @@
    "work_key": "arxiv:2201.10936",
    "bibkey": "Rtte2023figaro",
    "authors": "Dimitri von Rütte; Luca Biggio; Yannic Kilcher; Thomas Hofmann",
-   "title": "FIGARO: Controllable Music Generation using Expert and Learned Features",
+   "title": "FIGARO: Controllable Music Generation using Learned and Expert Features",
    "year": 2023,
    "venue": "ICLR 2023 (International Conference on Learning Representations)",
    "venue_type": "conference",
@@ -3527,6 +3622,47 @@
    "compared_system": false
   },
   {
+   "work_key": "arxiv:2305.19234",
+   "bibkey": null,
+   "authors": "",
+   "title": "Grammar Prompting for Domain-Specific Language Generation with Large Language Models",
+   "year": "",
+   "venue": "arXiv preprint",
+   "venue_type": "preprint",
+   "version": "",
+   "doi": "",
+   "arxiv": "2305.19234",
+   "openalex": "",
+   "landing_url": "https://arxiv.org/abs/2305.19234",
+   "pdf_url": "https://arxiv.org/pdf/2305.19234",
+   "pdf_url_method": "arxiv",
+   "pdf_url_none_reason": "",
+   "license": null,
+   "oa_status": null,
+   "access": "abstract_only",
+   "cache_file": "",
+   "cache_root": "",
+   "cache_sha256": "",
+   "cache_sha256_all": [],
+   "sha_match": "missing",
+   "cache_status": "not-cached",
+   "expected_sha256": null,
+   "arxiv_version_check": null,
+   "source_urls": [],
+   "used_in": [
+    {
+     "claim": "C01",
+     "reason": "C01-R2",
+     "verdict": "contrary",
+     "review_verdict": null,
+     "directness": null,
+     "round": 2
+    }
+   ],
+   "round": 2,
+   "compared_system": false
+  },
+  {
    "work_key": "arxiv:2306.00110",
    "bibkey": "Lu2023musecoco",
    "authors": "Peiling Lu; Xin Xu; Chenfei Kang; Botao Yu; Chengyi Xing; Xu Tan; Jiang Bian",
@@ -4611,6 +4747,51 @@
    "compared_system": false
   },
   {
+   "work_key": "arxiv:2312.13463",
+   "bibkey": null,
+   "authors": "Gunnar Kudrjavets; Aditya Kumar; Jeff Thomas; Ayushi Rastogi",
+   "title": "The Devil Is in the Command Line: Associating the Compiler Flags With the Binary and Build Metadata",
+   "year": 2024,
+   "venue": "ICSE 2024 (3-page industry paper); read as arXiv v1",
+   "venue_type": "preprint",
+   "version": "arXiv v1",
+   "doi": "",
+   "arxiv": "2312.13463",
+   "openalex": "",
+   "landing_url": "https://arxiv.org/abs/2312.13463",
+   "pdf_url": "https://arxiv.org/pdf/2312.13463v1",
+   "pdf_url_method": "arxiv",
+   "pdf_url_none_reason": "",
+   "license": null,
+   "oa_status": null,
+   "access": "abstract_only",
+   "cache_file": "",
+   "cache_root": "",
+   "cache_sha256": "9579fc725c7f1acd6c3bfb4ca8d371fdc7fc52272ad136dac82d0042c160695b",
+   "cache_sha256_all": [
+    "9579fc725c7f1acd6c3bfb4ca8d371fdc7fc52272ad136dac82d0042c160695b"
+   ],
+   "sha_match": false,
+   "cache_status": "hash-not-found",
+   "expected_sha256": null,
+   "arxiv_version_check": null,
+   "source_urls": [
+    "https://arxiv.org/pdf/2312.13463"
+   ],
+   "used_in": [
+    {
+     "claim": "C20",
+     "reason": "C20-R1",
+     "verdict": "contrary",
+     "review_verdict": null,
+     "directness": "indirect",
+     "round": 2
+    }
+   ],
+   "round": 2,
+   "compared_system": false
+  },
+  {
    "work_key": "arxiv:2401.00588",
    "bibkey": "Sheng2024fairness",
    "authors": "Ying Sheng; Shiyi Cao; Dacheng Li; Banghua Zhu; Zhuohan Li; Danyang Zhuo; Joseph E. Gonzalez; Ion Stoica",
@@ -4816,6 +4997,51 @@
      "verdict": "contrary",
      "review_verdict": null,
      "directness": "direct",
+     "round": 2
+    }
+   ],
+   "round": 2,
+   "compared_system": false
+  },
+  {
+   "work_key": "arxiv:2402.07530",
+   "bibkey": "Antunes2024reproducibility",
+   "authors": "Antunes; Hill",
+   "title": "Reproducibility, Replicability and Repeatability: A survey of reproducible research with a focus on high performance computing",
+   "year": 2024,
+   "venue": "Computer Science Review (per the PDF header); read as arXiv 2402.07530",
+   "venue_type": "preprint",
+   "version": "arXiv preprint (PDF header names Computer Science Review)",
+   "doi": "",
+   "arxiv": "2402.07530",
+   "openalex": "",
+   "landing_url": "https://arxiv.org/abs/2402.07530",
+   "pdf_url": "https://arxiv.org/pdf/2402.07530",
+   "pdf_url_method": "arxiv",
+   "pdf_url_none_reason": "",
+   "license": null,
+   "oa_status": null,
+   "access": "full_text",
+   "cache_file": "",
+   "cache_root": "",
+   "cache_sha256": "8556d6ef318f223540f276bf73fd355e1f0c8f9cc6646acc33d65905bb8c10ae",
+   "cache_sha256_all": [
+    "8556d6ef318f223540f276bf73fd355e1f0c8f9cc6646acc33d65905bb8c10ae"
+   ],
+   "sha_match": false,
+   "cache_status": "hash-not-found",
+   "expected_sha256": null,
+   "arxiv_version_check": null,
+   "source_urls": [
+    "https://arxiv.org/pdf/2402.07530"
+   ],
+   "used_in": [
+    {
+     "claim": "C20",
+     "reason": "C20-R1",
+     "verdict": "counted",
+     "review_verdict": "supports",
+     "directness": "indirect",
      "round": 2
     }
    ],
@@ -5485,7 +5711,7 @@
   {
    "work_key": "arxiv:2405.14782",
    "bibkey": "Biderman2024lessons",
-   "authors": "Stella Biderman; Hailey Schoelkopf; Lintang Sutawika; Baber Abbasi; Jessica Zosa Forde; Leo Gao; Jonathan Tow; Alham Fikri Aji; Pawan Sasanka Ammanamanchi; Sidney Black; Jordan Clive; Anthony DiPofi; Julen Etxaniz; Benjamin Fattori; Charles Foster; Jeffrey Hsu; Mimansa Jaiswal; Wilson Y. Lee; Haonan Li; Charles Lovering; Niklas Muennighoff; Ellie Pavlick; Jason Phang; Aviya Skowron; Samson Tan; Xiangru Tang; Kevin A. Wang; Genta Indra Winata; François Yvon; Andy Zou",
+   "authors": "Stella Biderman; Hailey Schoelkopf; Lintang Sutawika; Leo Gao; Jonathan Tow; Baber Abbasi; Jessica Zosa Forde; Alham Fikri Aji; Pawan Sasanka Ammanamanchi; Sidney Black; Jordan Clive; Anthony DiPofi; Julen Etxaniz; Benjamin Fattori; Charles Foster; Jeffrey Hsu; Mimansa Jaiswal; Wilson Y. Lee; Haonan Li; Charles Lovering; Niklas Muennighoff; Ellie Pavlick; Jason Phang; Aviya Skowron; Samson Tan; Xiangru Tang; Kevin A. Wang; Genta Indra Winata; François Yvon; Andy Zou",
    "title": "Lessons from the Trenches on Reproducible Evaluation of Language Models",
    "year": 2024,
    "venue": "arXiv preprint (v3, 31 May 2026)",
@@ -7121,6 +7347,14 @@
    "source_urls": [],
    "used_in": [
     {
+     "claim": "C01",
+     "reason": "C01-R2",
+     "verdict": "contrary",
+     "review_verdict": null,
+     "directness": null,
+     "round": 2
+    },
+    {
      "claim": "C11",
      "reason": "C11-R2",
      "verdict": "counted",
@@ -8032,6 +8266,51 @@
    "compared_system": false
   },
   {
+   "work_key": "arxiv:2505.20979",
+   "bibkey": null,
+   "authors": "Tongyu Lu; Charlotta-Marlena Geist; Jan Melechovsky; Abhinaba Roy; Dorien Herremans",
+   "title": "MelodySim: Measuring Melody-aware Music Similarity for Plagiarism Detection",
+   "year": 2025,
+   "venue": "arXiv preprint",
+   "venue_type": "preprint",
+   "version": "arXiv preprint",
+   "doi": "",
+   "arxiv": "2505.20979",
+   "openalex": "",
+   "landing_url": "https://arxiv.org/abs/2505.20979",
+   "pdf_url": "https://arxiv.org/pdf/2505.20979",
+   "pdf_url_method": "arxiv",
+   "pdf_url_none_reason": "",
+   "license": null,
+   "oa_status": null,
+   "access": "abstract_only",
+   "cache_file": "",
+   "cache_root": "",
+   "cache_sha256": "f71cb6eb85a16603023800f1b50b54c15488f94754dc38b4dc4294f1a853d34f",
+   "cache_sha256_all": [
+    "f71cb6eb85a16603023800f1b50b54c15488f94754dc38b4dc4294f1a853d34f"
+   ],
+   "sha_match": false,
+   "cache_status": "hash-not-found",
+   "expected_sha256": null,
+   "arxiv_version_check": null,
+   "source_urls": [
+    "https://arxiv.org/pdf/2505.20979"
+   ],
+   "used_in": [
+    {
+     "claim": "C19",
+     "reason": "C19-R2",
+     "verdict": "contrary",
+     "review_verdict": null,
+     "directness": "indirect",
+     "round": 2
+    }
+   ],
+   "round": 2,
+   "compared_system": false
+  },
+  {
    "work_key": "arxiv:2506.14723",
    "bibkey": null,
    "authors": "Yusong Wu; Tim Cooijmans; Kyle Kastner; Adam Roberts; Ian Simon; Alexander Scarlatos; Chris Donahue; Cassie Tarakajian; Shayegan Omidshafiei; Aaron C. Courville; Pablo Samuel Castro; Natasha Jaques; Cheng-Zhi Anna Huang",
@@ -8153,6 +8432,47 @@
    "source_urls": [
     "https://arxiv.org/pdf/2506.23094"
    ],
+   "used_in": [
+    {
+     "claim": "C17",
+     "reason": "C17-R1",
+     "verdict": "contrary",
+     "review_verdict": null,
+     "directness": "indirect",
+     "round": 2
+    }
+   ],
+   "round": 2,
+   "compared_system": false
+  },
+  {
+   "work_key": "arxiv:2507.01022",
+   "bibkey": null,
+   "authors": "Shayan Dadman; Bernt Arild Bremdal; Andreas Bergsland",
+   "title": "Workflow-Based Evaluation of Music Generation Systems",
+   "year": 2025,
+   "venue": "arXiv preprint",
+   "venue_type": "preprint",
+   "version": "",
+   "doi": "",
+   "arxiv": "2507.01022",
+   "openalex": "",
+   "landing_url": "https://arxiv.org/abs/2507.01022",
+   "pdf_url": "https://arxiv.org/pdf/2507.01022",
+   "pdf_url_method": "arxiv",
+   "pdf_url_none_reason": "",
+   "license": null,
+   "oa_status": null,
+   "access": "full_text",
+   "cache_file": "",
+   "cache_root": "",
+   "cache_sha256": "",
+   "cache_sha256_all": [],
+   "sha_match": "missing",
+   "cache_status": "not-cached",
+   "expected_sha256": null,
+   "arxiv_version_check": null,
+   "source_urls": [],
    "used_in": [
     {
      "claim": "C17",
@@ -8412,6 +8732,51 @@
      "verdict": "contrary",
      "review_verdict": null,
      "directness": "direct",
+     "round": 2
+    }
+   ],
+   "round": 2,
+   "compared_system": false
+  },
+  {
+   "work_key": "arxiv:2509.05666",
+   "bibkey": "Mikaitis2026accuracy",
+   "authors": "Mikaitis; Giordano; Rizyal",
+   "title": "Accuracy of Mathematical Functions in Julia",
+   "year": 2026,
+   "venue": "ACM Transactions on Mathematical Software (doi:10.1145/3860891); read as arXiv v2",
+   "venue_type": "journal",
+   "version": "arXiv v2 preprint of the journal article",
+   "doi": "10.1145/3860891",
+   "arxiv": "2509.05666",
+   "openalex": "W4414763761",
+   "landing_url": "https://arxiv.org/abs/2509.05666",
+   "pdf_url": "https://arxiv.org/pdf/2509.05666v2",
+   "pdf_url_method": "arxiv",
+   "pdf_url_none_reason": "",
+   "license": null,
+   "oa_status": null,
+   "access": "full_text",
+   "cache_file": "",
+   "cache_root": "",
+   "cache_sha256": "0582e0882d4577c941791a1e20ae927df4375a467e9effc5e5463e9fb56fc30a",
+   "cache_sha256_all": [
+    "0582e0882d4577c941791a1e20ae927df4375a467e9effc5e5463e9fb56fc30a"
+   ],
+   "sha_match": false,
+   "cache_status": "hash-not-found",
+   "expected_sha256": null,
+   "arxiv_version_check": null,
+   "source_urls": [
+    "https://arxiv.org/pdf/2509.05666"
+   ],
+   "used_in": [
+    {
+     "claim": "C20",
+     "reason": "C20-R1",
+     "verdict": "counted",
+     "review_verdict": "supports",
+     "directness": "indirect",
      "round": 2
     }
    ],
@@ -8875,6 +9240,47 @@
    "compared_system": false
   },
   {
+   "work_key": "arxiv:2510.25506",
+   "bibkey": null,
+   "authors": "Angermeir; Amougou; Kreitz; Bauer; Linhuber; Fucci; Moyon C.; Mendez; Gorschek",
+   "title": "Reflections on the Reproducibility of Commercial LLM Performance in Empirical Software Engineering Studies",
+   "year": 2026,
+   "venue": "ICSE 2026 (doi:10.1145/3744916.3773207)",
+   "venue_type": "other",
+   "version": "conference paper, read as the arXiv copy",
+   "doi": "10.1145/3744916.3773207",
+   "arxiv": "2510.25506",
+   "openalex": "W7105974136",
+   "landing_url": "https://arxiv.org/pdf/2510.25506",
+   "pdf_url": "https://arxiv.org/pdf/2510.25506",
+   "pdf_url_method": "arxiv",
+   "pdf_url_none_reason": "",
+   "license": null,
+   "oa_status": null,
+   "access": "full_text",
+   "cache_file": "",
+   "cache_root": "",
+   "cache_sha256": "",
+   "cache_sha256_all": [],
+   "sha_match": "missing",
+   "cache_status": "not-cached",
+   "expected_sha256": null,
+   "arxiv_version_check": null,
+   "source_urls": [],
+   "used_in": [
+    {
+     "claim": "C11",
+     "reason": "C11-R2",
+     "verdict": "contrary",
+     "review_verdict": null,
+     "directness": "indirect",
+     "round": 2
+    }
+   ],
+   "round": 2,
+   "compared_system": false
+  },
+  {
    "work_key": "arxiv:2510.27275",
    "bibkey": null,
    "authors": "Kathrin Grosse; Nico Ebert",
@@ -9252,6 +9658,51 @@
    "compared_system": false
   },
   {
+   "work_key": "arxiv:2512.00651",
+   "bibkey": "Siddiq2025large",
+   "authors": "Siddiq; Islam-Gomes; Sekerak; Santos",
+   "title": "Large Language Models for Software Engineering: A Reproducibility Crisis",
+   "year": 2025,
+   "venue": "arXiv preprint (University of Notre Dame; no venue)",
+   "venue_type": "preprint",
+   "version": "arXiv v1 preprint",
+   "doi": "",
+   "arxiv": "2512.00651",
+   "openalex": "",
+   "landing_url": "https://arxiv.org/abs/2512.00651",
+   "pdf_url": "https://arxiv.org/pdf/2512.00651v1",
+   "pdf_url_method": "arxiv",
+   "pdf_url_none_reason": "",
+   "license": null,
+   "oa_status": null,
+   "access": "full_text",
+   "cache_file": "",
+   "cache_root": "",
+   "cache_sha256": "1e97b22723d0367817d707628488abd613d44fa34118e66d6d72138e2d92a491",
+   "cache_sha256_all": [
+    "1e97b22723d0367817d707628488abd613d44fa34118e66d6d72138e2d92a491"
+   ],
+   "sha_match": false,
+   "cache_status": "hash-not-found",
+   "expected_sha256": null,
+   "arxiv_version_check": null,
+   "source_urls": [
+    "https://arxiv.org/pdf/2512.00651"
+   ],
+   "used_in": [
+    {
+     "claim": "C20",
+     "reason": "C20-R4",
+     "verdict": "counted",
+     "review_verdict": "supports",
+     "directness": "indirect",
+     "round": 2
+    }
+   ],
+   "round": 2,
+   "compared_system": false
+  },
+  {
    "work_key": "arxiv:2512.03289",
    "bibkey": null,
    "authors": "Aaron C. Elkins; Sanchit Singh; Adrian Kieback; Sawyer Blankenship; Uyiosa Philip Amadasun; Aman R. Chadha",
@@ -9475,6 +9926,49 @@
    "compared_system": false
   },
   {
+   "work_key": "arxiv:2601.06118",
+   "bibkey": "Fu2026beyond",
+   "authors": "Fu; Martinez; Conde; Arriaga; Reviriego; Qi; Liu",
+   "title": "Beyond Reproducibility: Token Probabilities Expose Large Language Model Nondeterminism",
+   "year": 2026,
+   "venue": "IEEE Transactions on Computers (doi:10.1109/tc.2026.3732142)",
+   "venue_type": "journal",
+   "version": "journal article, read as the arXiv copy",
+   "doi": "10.1109/tc.2026.3732142",
+   "arxiv": "2601.06118",
+   "openalex": "W7123666280",
+   "landing_url": "https://arxiv.org/pdf/2601.06118",
+   "pdf_url": "https://arxiv.org/pdf/2601.06118",
+   "pdf_url_method": "arxiv",
+   "pdf_url_none_reason": "",
+   "license": null,
+   "oa_status": null,
+   "access": "full_text",
+   "cache_file": "",
+   "cache_root": "",
+   "cache_sha256": "",
+   "cache_sha256_all": [],
+   "sha_match": "missing",
+   "cache_status": "not-cached",
+   "expected_sha256": null,
+   "arxiv_version_check": null,
+   "source_urls": [
+    "https://arxiv.org/pdf/2601.06118"
+   ],
+   "used_in": [
+    {
+     "claim": "C11",
+     "reason": "C11-R1",
+     "verdict": "counted",
+     "review_verdict": "supports",
+     "directness": "indirect",
+     "round": 1
+    }
+   ],
+   "round": 1,
+   "compared_system": false
+  },
+  {
    "work_key": "arxiv:2601.12307",
    "bibkey": null,
    "authors": "Xu, Jiawei; Koesdwiady, Arief; Bei, Sisong; Han, Yan; Huang, Baixiang; Wang, Dakuo; Chen, Yutong; Wang, Zheshen; Wang, Peihao; Li, Pan; Ding, Ying",
@@ -9572,6 +10066,51 @@
      "verdict": "counted",
      "review_verdict": "supports",
      "directness": "direct",
+     "round": 2
+    }
+   ],
+   "round": 2,
+   "compared_system": false
+  },
+  {
+   "work_key": "arxiv:2601.21260",
+   "bibkey": null,
+   "authors": "Seonghyeon Go; Yumin Kim",
+   "title": "Music Plagiarism Detection: Problem Formulation and a Segment-based Solution",
+   "year": 2026,
+   "venue": "arXiv preprint (ICASSP 2026 per the authors' repository)",
+   "venue_type": "preprint",
+   "version": "arXiv v2 preprint",
+   "doi": "",
+   "arxiv": "2601.21260",
+   "openalex": "",
+   "landing_url": "https://arxiv.org/abs/2601.21260",
+   "pdf_url": "https://arxiv.org/pdf/2601.21260v2",
+   "pdf_url_method": "arxiv",
+   "pdf_url_none_reason": "",
+   "license": null,
+   "oa_status": null,
+   "access": "abstract_only",
+   "cache_file": "",
+   "cache_root": "",
+   "cache_sha256": "b9a4bf3781acbd9ef20a1a2b6ed42706ae299fdb9c663b4e07b575906703c003",
+   "cache_sha256_all": [
+    "b9a4bf3781acbd9ef20a1a2b6ed42706ae299fdb9c663b4e07b575906703c003"
+   ],
+   "sha_match": false,
+   "cache_status": "hash-not-found",
+   "expected_sha256": null,
+   "arxiv_version_check": null,
+   "source_urls": [
+    "https://arxiv.org/pdf/2601.21260"
+   ],
+   "used_in": [
+    {
+     "claim": "C19",
+     "reason": "C19-R2",
+     "verdict": "contrary",
+     "review_verdict": null,
+     "directness": "indirect",
      "round": 2
     }
    ],
@@ -9773,6 +10312,51 @@
      "verdict": "contrary",
      "review_verdict": null,
      "directness": "direct",
+     "round": 2
+    }
+   ],
+   "round": 2,
+   "compared_system": false
+  },
+  {
+   "work_key": "arxiv:2603.26983",
+   "bibkey": null,
+   "authors": "Vera Schmitt; Niklas Kruse; Premtim Sahitaj; Julius Schoening",
+   "title": "Transparency as Architecture: Structural Compliance Gaps in EU AI Act Article 50 II",
+   "year": 2026,
+   "venue": "LREC 2026 workshop paper (DOI 10.63317/5hwpjzkvb4wf; read as arXiv v1)",
+   "venue_type": "preprint",
+   "version": "workshop paper (arXiv v1 read)",
+   "doi": "",
+   "arxiv": "2603.26983",
+   "openalex": "",
+   "landing_url": "https://arxiv.org/abs/2603.26983",
+   "pdf_url": "https://arxiv.org/pdf/2603.26983v1",
+   "pdf_url_method": "arxiv",
+   "pdf_url_none_reason": "",
+   "license": null,
+   "oa_status": null,
+   "access": "abstract_only",
+   "cache_file": "",
+   "cache_root": "",
+   "cache_sha256": "cd3746ed3686821837f845da0b4d8592fa5c11964f9f57a9f74a8b4f9511290c",
+   "cache_sha256_all": [
+    "cd3746ed3686821837f845da0b4d8592fa5c11964f9f57a9f74a8b4f9511290c"
+   ],
+   "sha_match": false,
+   "cache_status": "hash-not-found",
+   "expected_sha256": null,
+   "arxiv_version_check": null,
+   "source_urls": [
+    "https://arxiv.org/pdf/2603.26983"
+   ],
+   "used_in": [
+    {
+     "claim": "C19",
+     "reason": "C19-R3",
+     "verdict": "contrary",
+     "review_verdict": null,
+     "directness": "indirect",
      "round": 2
     }
    ],
@@ -10181,6 +10765,51 @@
    "compared_system": false
   },
   {
+   "work_key": "arxiv:2604.24890",
+   "bibkey": null,
+   "authors": "Enis Golaszewski; Neal Krawetz; Alan T. Sherman; Edward Zieglar; et al. (11 authors)",
+   "title": "Verifying Provenance of Digital Media: Why the C2PA Specifications Fall Short",
+   "year": 2026,
+   "venue": "arXiv preprint (7-page white paper summarising a larger study)",
+   "venue_type": "preprint",
+   "version": "arXiv preprint (dated April 23, 2026)",
+   "doi": "",
+   "arxiv": "2604.24890",
+   "openalex": "",
+   "landing_url": "https://arxiv.org/abs/2604.24890",
+   "pdf_url": "https://arxiv.org/pdf/2604.24890",
+   "pdf_url_method": "arxiv",
+   "pdf_url_none_reason": "",
+   "license": null,
+   "oa_status": null,
+   "access": "abstract_only",
+   "cache_file": "",
+   "cache_root": "",
+   "cache_sha256": "177d9eec94c7e6a30e37ed4204be4715117885f30593b67c3fcfa8e69ce77ae1",
+   "cache_sha256_all": [
+    "177d9eec94c7e6a30e37ed4204be4715117885f30593b67c3fcfa8e69ce77ae1"
+   ],
+   "sha_match": false,
+   "cache_status": "hash-not-found",
+   "expected_sha256": null,
+   "arxiv_version_check": null,
+   "source_urls": [
+    "https://arxiv.org/pdf/2604.24890"
+   ],
+   "used_in": [
+    {
+     "claim": "C19",
+     "reason": "C19-R1",
+     "verdict": "contrary",
+     "review_verdict": null,
+     "directness": "indirect",
+     "round": 2
+    }
+   ],
+   "round": 2,
+   "compared_system": false
+  },
+  {
    "work_key": "arxiv:2605.12270",
    "bibkey": null,
    "authors": "Yanjie Jiang; Yian Huang; Guancheng Wang; Junjie Chen; Hui Liu; Lionel Briand",
@@ -10309,6 +10938,47 @@
    ],
    "round": 2,
    "compared_system": "Text2Score"
+  },
+  {
+   "work_key": "arxiv:2605.29931",
+   "bibkey": null,
+   "authors": "Finn McClellan; Fabio Morreale",
+   "title": "It's All About Speed: AI's Impact on Workflow in Music Production",
+   "year": 2025,
+   "venue": "AES International Conference on Machine Learning and AI for Audio, London 2025 (peer-reviewed; arXiv copy 2026)",
+   "venue_type": "conference",
+   "version": "arXiv copy of the conference paper",
+   "doi": "",
+   "arxiv": "2605.29931",
+   "openalex": "",
+   "landing_url": "https://arxiv.org/abs/2605.29931",
+   "pdf_url": "https://arxiv.org/pdf/2605.29931",
+   "pdf_url_method": "arxiv",
+   "pdf_url_none_reason": "",
+   "license": null,
+   "oa_status": null,
+   "access": "abstract_only",
+   "cache_file": "",
+   "cache_root": "",
+   "cache_sha256": "",
+   "cache_sha256_all": [],
+   "sha_match": "missing",
+   "cache_status": "not-cached",
+   "expected_sha256": null,
+   "arxiv_version_check": null,
+   "source_urls": [],
+   "used_in": [
+    {
+     "claim": "C12",
+     "reason": "C12-R3",
+     "verdict": "contrary",
+     "review_verdict": null,
+     "directness": "indirect",
+     "round": 2
+    }
+   ],
+   "round": 2,
+   "compared_system": false
   },
   {
    "work_key": "arxiv:2606.09780",
@@ -11218,6 +11888,47 @@
    "compared_system": false
   },
   {
+   "work_key": "arxiv:2608.21678",
+   "bibkey": null,
+   "authors": "Phillip Long; Hao-Wen Dong; Julian McAuley; Zachary Novack",
+   "title": "MusPyExpress: Extending MusPy with Enhanced Expression Text Support",
+   "year": 2026,
+   "venue": "arXiv preprint (PDF footer: NeurIPS 2025 Workshop: AI for Music)",
+   "venue_type": "conference",
+   "version": "",
+   "doi": "",
+   "arxiv": "2608.21678",
+   "openalex": "W7204174426",
+   "landing_url": "https://arxiv.org/abs/2608.21678",
+   "pdf_url": "https://arxiv.org/pdf/2608.21678",
+   "pdf_url_method": "arxiv",
+   "pdf_url_none_reason": "",
+   "license": "cc-by",
+   "oa_status": "green",
+   "access": "full_text",
+   "cache_file": "",
+   "cache_root": "",
+   "cache_sha256": "",
+   "cache_sha256_all": [],
+   "sha_match": "missing",
+   "cache_status": "not-cached",
+   "expected_sha256": null,
+   "arxiv_version_check": null,
+   "source_urls": [],
+   "used_in": [
+    {
+     "claim": "C16",
+     "reason": "C16-R3",
+     "verdict": "contrary",
+     "review_verdict": null,
+     "directness": "indirect",
+     "round": 2
+    }
+   ],
+   "round": 2,
+   "compared_system": false
+  },
+  {
    "work_key": "arxiv:2608.23623",
    "bibkey": null,
    "authors": "Jason Liu",
@@ -11507,7 +12218,7 @@
   {
    "work_key": "arxiv:2609.20812",
    "bibkey": null,
-   "authors": "Nolan Smyth; Yorguin-Jose Mantilla-Ramos; Alberto Tosato; et al. (9 authors)",
+   "authors": "Nolan Smyth; Yorguin-Jose Mantilla-Ramos; Pascal Jr Tikeng Notsawo; Saskia Helbling; Alberto Tosato; et al. (9 authors)",
    "title": "Quantifying Overclaiming Propensity in Frontier LLM Agents",
    "year": 2026,
    "venue": "arXiv preprint (v3, cs.SE)",
@@ -11609,6 +12320,47 @@
     }
    ],
    "round": 2,
+   "compared_system": false
+  },
+  {
+   "work_key": "arxiv:2609.23742",
+   "bibkey": null,
+   "authors": "Akash Chavan",
+   "title": "Constrained Decoding Eliminates Structural Failures in Small LLMs but Reveals a Scale-Dependent Semantic Gap",
+   "year": 2026,
+   "venue": "arXiv",
+   "venue_type": "preprint",
+   "version": "arXiv v1 preprint (single author, 6 pages)",
+   "doi": "",
+   "arxiv": "2609.23742",
+   "openalex": "",
+   "landing_url": "https://arxiv.org/abs/2609.23742",
+   "pdf_url": "https://arxiv.org/pdf/2609.23742v1",
+   "pdf_url_method": "arxiv",
+   "pdf_url_none_reason": "",
+   "license": null,
+   "oa_status": null,
+   "access": "full_text",
+   "cache_file": "",
+   "cache_root": "",
+   "cache_sha256": "",
+   "cache_sha256_all": [],
+   "sha_match": "missing",
+   "cache_status": "not-cached",
+   "expected_sha256": null,
+   "arxiv_version_check": null,
+   "source_urls": [],
+   "used_in": [
+    {
+     "claim": "C01",
+     "reason": "C01-R2",
+     "verdict": "not_counted",
+     "review_verdict": "supports",
+     "directness": "indirect",
+     "round": 1
+    }
+   ],
+   "round": 1,
    "compared_system": false
   },
   {
@@ -12033,6 +12785,51 @@
    "compared_system": false
   },
   {
+   "work_key": "arxiv:2609.40126",
+   "bibkey": null,
+   "authors": "Chang Xiao",
+   "title": "Who Asked for This? Inline Annotations as Authoring Transactions for Provenance in Agentic Authoring",
+   "year": 2026,
+   "venue": "arXiv preprint",
+   "venue_type": "preprint",
+   "version": "arXiv preprint",
+   "doi": "",
+   "arxiv": "2609.40126",
+   "openalex": "",
+   "landing_url": "https://arxiv.org/abs/2609.40126",
+   "pdf_url": "https://arxiv.org/pdf/2609.40126",
+   "pdf_url_method": "arxiv",
+   "pdf_url_none_reason": "",
+   "license": null,
+   "oa_status": null,
+   "access": "abstract_only",
+   "cache_file": "",
+   "cache_root": "",
+   "cache_sha256": "f7e66e9ac64e4a15f6a2959f68cc9e861df4ee7a4bf0ff24cdcee22bc31210d3",
+   "cache_sha256_all": [
+    "f7e66e9ac64e4a15f6a2959f68cc9e861df4ee7a4bf0ff24cdcee22bc31210d3"
+   ],
+   "sha_match": false,
+   "cache_status": "hash-not-found",
+   "expected_sha256": null,
+   "arxiv_version_check": null,
+   "source_urls": [
+    "https://arxiv.org/pdf/2609.40126"
+   ],
+   "used_in": [
+    {
+     "claim": "C19",
+     "reason": "C19-R1",
+     "verdict": "contrary",
+     "review_verdict": null,
+     "directness": "indirect",
+     "round": 2
+    }
+   ],
+   "round": 2,
+   "compared_system": false
+  },
+  {
    "work_key": "arxiv:2610.02837",
    "bibkey": "Fathi2026how",
    "authors": "Amir Fathi",
@@ -12225,6 +13022,51 @@
      "verdict": "contrary",
      "review_verdict": null,
      "directness": null,
+     "round": 2
+    }
+   ],
+   "round": 2,
+   "compared_system": false
+  },
+  {
+   "work_key": "arxiv:2610.09075",
+   "bibkey": null,
+   "authors": "Fotis Koutsikos; Ioannis Prokopiou; Spyridon Kantarelis; Vassilis Lyberatos; Pantelis Vikatos; Athanasios Aidinis; Themos Stafylakis; Athanasios Voulodimos; Giorgos Stamou",
+   "title": "Towards AI-Generated Music Plagiarism Detection as a Version Identification Problem",
+   "year": 2026,
+   "venue": "arXiv preprint (five pages)",
+   "venue_type": "preprint",
+   "version": "arXiv preprint",
+   "doi": "",
+   "arxiv": "2610.09075",
+   "openalex": "",
+   "landing_url": "https://arxiv.org/abs/2610.09075",
+   "pdf_url": "https://arxiv.org/pdf/2610.09075",
+   "pdf_url_method": "arxiv",
+   "pdf_url_none_reason": "",
+   "license": null,
+   "oa_status": null,
+   "access": "abstract_only",
+   "cache_file": "",
+   "cache_root": "",
+   "cache_sha256": "25e7380b2fbf0a8351a7983a6146b88a9b364bc7bfc049e3c2bd79832c7b9328",
+   "cache_sha256_all": [
+    "25e7380b2fbf0a8351a7983a6146b88a9b364bc7bfc049e3c2bd79832c7b9328"
+   ],
+   "sha_match": false,
+   "cache_status": "hash-not-found",
+   "expected_sha256": null,
+   "arxiv_version_check": null,
+   "source_urls": [
+    "https://arxiv.org/pdf/2610.09075"
+   ],
+   "used_in": [
+    {
+     "claim": "C19",
+     "reason": "C19-R2",
+     "verdict": "contrary",
+     "review_verdict": null,
+     "directness": "indirect",
      "round": 2
     }
    ],
@@ -12680,6 +13522,47 @@
     {
      "claim": "C10",
      "reason": "C10-R3",
+     "verdict": "contrary",
+     "review_verdict": null,
+     "directness": "indirect",
+     "round": 2
+    }
+   ],
+   "round": 2,
+   "compared_system": false
+  },
+  {
+   "work_key": "arxiv:2611.14634",
+   "bibkey": null,
+   "authors": "Hindy Rossignol; Giorgio Franceschelli; Mirco Musolesi",
+   "title": "Evaluating AI Musical Creativity: Towards a Quantitative Multi-Dimensional Framework Based on Value, Novelty, and Surprise",
+   "year": 2026,
+   "venue": "arXiv preprint 2611.14634",
+   "venue_type": "preprint",
+   "version": "arXiv v1 preprint",
+   "doi": "",
+   "arxiv": "2611.14634",
+   "openalex": "W7226028398",
+   "landing_url": "https://arxiv.org/abs/2611.14634",
+   "pdf_url": "https://arxiv.org/pdf/2611.14634v1",
+   "pdf_url_method": "arxiv",
+   "pdf_url_none_reason": "",
+   "license": null,
+   "oa_status": null,
+   "access": "full_text",
+   "cache_file": "",
+   "cache_root": "",
+   "cache_sha256": "",
+   "cache_sha256_all": [],
+   "sha_match": "missing",
+   "cache_status": "not-cached",
+   "expected_sha256": null,
+   "arxiv_version_check": null,
+   "source_urls": [],
+   "used_in": [
+    {
+     "claim": "C13",
+     "reason": "C13-R1",
      "verdict": "contrary",
      "review_verdict": null,
      "directness": "indirect",
@@ -13430,6 +14313,49 @@
      "reason": "C19-R1",
      "verdict": "counted",
      "review_verdict": "supports",
+     "directness": "indirect",
+     "round": 2
+    }
+   ],
+   "round": 2,
+   "compared_system": false
+  },
+  {
+   "work_key": "doi:10.1002/poi3.70041",
+   "bibkey": null,
+   "authors": "Bram Rijsbosch; Gijs van Dijck; Konrad Kollnig",
+   "title": "Missing the Mark: Adoption of Watermarking for Generative AI Systems in Practice and Implications under the new EU AI Act",
+   "year": 2026,
+   "venue": "Policy & Internet (read as arXiv 2503.18156v3, 8 Oct 2025; the published PDF was not read)",
+   "venue_type": "preprint",
+   "version": "arXiv v3 preprint of the journal article",
+   "doi": "10.1002/poi3.70041",
+   "arxiv": "",
+   "openalex": "",
+   "landing_url": "https://doi.org/10.1002/poi3.70041",
+   "pdf_url": "",
+   "pdf_url_method": "none",
+   "pdf_url_none_reason": "DOI not found in OpenAlex",
+   "license": null,
+   "oa_status": null,
+   "access": "abstract_only",
+   "cache_file": "",
+   "cache_root": "",
+   "cache_sha256": "",
+   "cache_sha256_all": [],
+   "sha_match": "missing",
+   "cache_status": "not-cached",
+   "expected_sha256": null,
+   "arxiv_version_check": null,
+   "source_urls": [
+    "https://arxiv.org/pdf/2503.18156"
+   ],
+   "used_in": [
+    {
+     "claim": "C19",
+     "reason": "C19-R3",
+     "verdict": "contrary",
+     "review_verdict": null,
      "directness": "indirect",
      "round": 2
     }
@@ -14722,9 +15648,9 @@
    "authors": "Graeme Ritchie",
    "title": "Some Empirical Criteria for Attributing Creativity to a Computer Program",
    "year": 2007,
-   "venue": "Minds and Machines 17:67-99 (author repository copy read; its own page numbering)",
+   "venue": "Minds and Machines 17:67-99",
    "venue_type": "other",
-   "version": "published",
+   "version": "published (journal article; author repository copy with own pagination)",
    "doi": "10.1007/s11023-007-9066-2",
    "arxiv": "",
    "openalex": "W2170238612",
@@ -14747,6 +15673,14 @@
    "arxiv_version_check": null,
    "source_urls": [],
    "used_in": [
+    {
+     "claim": "C13",
+     "reason": "C13-R1",
+     "verdict": "contrary",
+     "review_verdict": null,
+     "directness": "indirect",
+     "round": 2
+    },
     {
      "claim": "C19",
      "reason": "C19-R4",
@@ -15420,6 +16354,51 @@
     }
    ],
    "round": 1,
+   "compared_system": false
+  },
+  {
+   "work_key": "doi:10.1038/s41597-022-01710-x",
+   "bibkey": null,
+   "authors": "Michelle Barker; Neil P. Chue Hong; Daniel S. Katz; Anna-Lena Lamprecht; Carlos Martinez-Ortiz; Fotis Psomopoulos; Jennifer Harrow; Leyla Jael Castro; Morane Gruenpeter; Paula Andrea Martinez; Tom Honeyman",
+   "title": "Introducing the FAIR Principles for research software",
+   "year": 2022,
+   "venue": "Scientific Data 9",
+   "venue_type": "other",
+   "version": "published",
+   "doi": "10.1038/s41597-022-01710-x",
+   "arxiv": "",
+   "openalex": "",
+   "landing_url": "https://doi.org/10.1038/s41597-022-01710-x",
+   "pdf_url": "https://www.nature.com/articles/s41597-022-01710-x.pdf",
+   "pdf_url_method": "manual",
+   "pdf_url_none_reason": "",
+   "license": null,
+   "oa_status": null,
+   "access": "abstract_only",
+   "cache_file": "",
+   "cache_root": "",
+   "cache_sha256": "c7a3e3b3218b034c758f4a247dc5dedf4e0090853f79f83297feca55cb778762",
+   "cache_sha256_all": [
+    "c7a3e3b3218b034c758f4a247dc5dedf4e0090853f79f83297feca55cb778762"
+   ],
+   "sha_match": false,
+   "cache_status": "hash-not-found",
+   "expected_sha256": null,
+   "arxiv_version_check": null,
+   "source_urls": [
+    "https://www.nature.com/articles/s41597-022-01710-x.pdf"
+   ],
+   "used_in": [
+    {
+     "claim": "C20",
+     "reason": "C20-R4",
+     "verdict": "contrary",
+     "review_verdict": null,
+     "directness": "indirect",
+     "round": 2
+    }
+   ],
+   "round": 2,
    "compared_system": false
   },
   {
@@ -18146,6 +19125,47 @@
    "compared_system": false
   },
   {
+   "work_key": "doi:10.1145/1411204.1411257",
+   "bibkey": null,
+   "authors": "",
+   "title": "Quotient lenses",
+   "year": "",
+   "venue": "",
+   "venue_type": "other",
+   "version": "",
+   "doi": "10.1145/1411204.1411257",
+   "arxiv": "",
+   "openalex": "",
+   "landing_url": "https://doi.org/10.1145/1411204.1411257",
+   "pdf_url": "",
+   "pdf_url_method": "none",
+   "pdf_url_none_reason": "DOI not found in OpenAlex",
+   "license": null,
+   "oa_status": null,
+   "access": "abstract_only",
+   "cache_file": "",
+   "cache_root": "",
+   "cache_sha256": "",
+   "cache_sha256_all": [],
+   "sha_match": "missing",
+   "cache_status": "not-cached",
+   "expected_sha256": null,
+   "arxiv_version_check": null,
+   "source_urls": [],
+   "used_in": [
+    {
+     "claim": "C08",
+     "reason": "C08-R4",
+     "verdict": "contrary",
+     "review_verdict": null,
+     "directness": null,
+     "round": 2
+    }
+   ],
+   "round": 2,
+   "compared_system": false
+  },
+  {
    "work_key": "doi:10.1145/192844.193011",
    "bibkey": "Greenberg1994real",
    "authors": "Saul Greenberg; David Marwood",
@@ -18911,6 +19931,57 @@
      "verdict": "counted",
      "review_verdict": "supports",
      "directness": "direct",
+     "round": 2
+    }
+   ],
+   "round": 2,
+   "compared_system": false
+  },
+  {
+   "work_key": "doi:10.1145/3276535",
+   "bibkey": null,
+   "authors": "Marcelo Sousa; Isil Dillig; Shuvendu K. Lahiri",
+   "title": "Verified three-way program merge",
+   "year": 2018,
+   "venue": "Proceedings of the ACM on Programming Languages 2 (OOPSLA 2018)",
+   "venue_type": "conference",
+   "version": "read as arXiv 1802.06551 v1 ('Verifying Semantic Conflict-Freedom in Three-Way Program Merges'), a pre-publication version; numbers not checked against the published version",
+   "doi": "10.1145/3276535",
+   "arxiv": "",
+   "openalex": "",
+   "landing_url": "https://doi.org/10.1145/3276535",
+   "pdf_url": "",
+   "pdf_url_method": "none",
+   "pdf_url_none_reason": "DOI not found in OpenAlex",
+   "license": null,
+   "oa_status": null,
+   "access": "abstract_only",
+   "cache_file": "",
+   "cache_root": "",
+   "cache_sha256": "f1000ee180d0e025a37b24eafaa158622821d47145eb13f3cd029e27f3267c87",
+   "cache_sha256_all": [
+    "f1000ee180d0e025a37b24eafaa158622821d47145eb13f3cd029e27f3267c87"
+   ],
+   "sha_match": false,
+   "cache_status": "hash-not-found",
+   "expected_sha256": null,
+   "arxiv_version_check": null,
+   "source_urls": [],
+   "used_in": [
+    {
+     "claim": "C04",
+     "reason": "C04-R4",
+     "verdict": "contrary",
+     "review_verdict": null,
+     "directness": "indirect",
+     "round": 2
+    },
+    {
+     "claim": "C07",
+     "reason": "C07-R1",
+     "verdict": "contrary",
+     "review_verdict": null,
+     "directness": "indirect",
      "round": 2
     }
    ],
@@ -20411,6 +21482,47 @@
    "compared_system": false
   },
   {
+   "work_key": "doi:10.1145/3689728",
+   "bibkey": "Blinn2024statically",
+   "authors": "Andrew Blinn; Xiang Li; June Hyung Kim; Cyrus Omar",
+   "title": "Statically Contextualizing Large Language Models with Typed Holes",
+   "year": 2024,
+   "venue": "Proceedings of the ACM on Programming Languages 8 (OOPSLA2), Article 288",
+   "venue_type": "conference",
+   "version": "journal article (PACMPL, OOPSLA 2024), read as arXiv v1",
+   "doi": "10.1145/3689728",
+   "arxiv": "2409.00921",
+   "openalex": "W4402954209",
+   "landing_url": "https://arxiv.org/abs/2409.00921",
+   "pdf_url": "https://arxiv.org/pdf/2409.00921v1",
+   "pdf_url_method": "arxiv",
+   "pdf_url_none_reason": "",
+   "license": null,
+   "oa_status": null,
+   "access": "full_text",
+   "cache_file": "",
+   "cache_root": "",
+   "cache_sha256": "",
+   "cache_sha256_all": [],
+   "sha_match": "missing",
+   "cache_status": "not-cached",
+   "expected_sha256": null,
+   "arxiv_version_check": null,
+   "source_urls": [],
+   "used_in": [
+    {
+     "claim": "C05",
+     "reason": "C05-R1",
+     "verdict": "counted",
+     "review_verdict": "supports",
+     "directness": "indirect",
+     "round": 1
+    }
+   ],
+   "round": 1,
+   "compared_system": false
+  },
+  {
    "work_key": "doi:10.1145/3697010",
    "bibkey": null,
    "authors": "Shuyin Ouyang; Jie M. Zhang; Mark Harman; Meng Wang",
@@ -20599,6 +21711,47 @@
      "verdict": "contrary",
      "review_verdict": null,
      "directness": "indirect",
+     "round": 2
+    }
+   ],
+   "round": 2,
+   "compared_system": false
+  },
+  {
+   "work_key": "doi:10.1145/3729274",
+   "bibkey": null,
+   "authors": "",
+   "title": "Type-Constrained Code Generation with Language Models",
+   "year": "",
+   "venue": "",
+   "venue_type": "other",
+   "version": "",
+   "doi": "10.1145/3729274",
+   "arxiv": "",
+   "openalex": "",
+   "landing_url": "https://doi.org/10.1145/3729274",
+   "pdf_url": "",
+   "pdf_url_method": "none",
+   "pdf_url_none_reason": "DOI not found in OpenAlex",
+   "license": null,
+   "oa_status": null,
+   "access": "abstract_only",
+   "cache_file": "",
+   "cache_root": "",
+   "cache_sha256": "",
+   "cache_sha256_all": [],
+   "sha_match": "missing",
+   "cache_status": "not-cached",
+   "expected_sha256": null,
+   "arxiv_version_check": null,
+   "source_urls": [],
+   "used_in": [
+    {
+     "claim": "C01",
+     "reason": "C01-R2",
+     "verdict": "contrary",
+     "review_verdict": null,
+     "directness": null,
      "round": 2
     }
    ],
@@ -25239,6 +26392,47 @@
    "compared_system": false
   },
   {
+   "work_key": "doi:10.30535/mto.11.4.2",
+   "bibkey": null,
+   "authors": "Luis-Manuel Garcia",
+   "title": "On and On: Repetition as Process and Pleasure in Electronic Dance Music",
+   "year": 2005,
+   "venue": "Music Theory Online 11(4)",
+   "venue_type": "journal",
+   "version": "",
+   "doi": "10.30535/mto.11.4.2",
+   "arxiv": "",
+   "openalex": "",
+   "landing_url": "https://doi.org/10.30535/mto.11.4.2",
+   "pdf_url": "",
+   "pdf_url_method": "none",
+   "pdf_url_none_reason": "DOI not found in OpenAlex",
+   "license": null,
+   "oa_status": null,
+   "access": "full_text",
+   "cache_file": "",
+   "cache_root": "",
+   "cache_sha256": "",
+   "cache_sha256_all": [],
+   "sha_match": "missing",
+   "cache_status": "not-cached",
+   "expected_sha256": null,
+   "arxiv_version_check": null,
+   "source_urls": [],
+   "used_in": [
+    {
+     "claim": "C17",
+     "reason": "C17-R2",
+     "verdict": "contrary",
+     "review_verdict": null,
+     "directness": "indirect",
+     "round": 2
+    }
+   ],
+   "round": 2,
+   "compared_system": false
+  },
+  {
    "work_key": "doi:10.30535/mto.17.1.8",
    "bibkey": "Temperley2011the",
    "authors": "David Temperley",
@@ -25378,6 +26572,47 @@
     {
      "claim": "C17",
      "reason": "C17-R3",
+     "verdict": "contrary",
+     "review_verdict": null,
+     "directness": "indirect",
+     "round": 2
+    }
+   ],
+   "round": 2,
+   "compared_system": false
+  },
+  {
+   "work_key": "doi:10.30535/mto.27.2.7",
+   "bibkey": null,
+   "authors": "Jeremy W. Smith",
+   "title": "The Functions of Continuous Processes in Contemporary Electronic Dance Music",
+   "year": 2021,
+   "venue": "Music Theory Online 27(2)",
+   "venue_type": "journal",
+   "version": "",
+   "doi": "10.30535/mto.27.2.7",
+   "arxiv": "",
+   "openalex": "",
+   "landing_url": "https://doi.org/10.30535/mto.27.2.7",
+   "pdf_url": "",
+   "pdf_url_method": "none",
+   "pdf_url_none_reason": "DOI not found in OpenAlex",
+   "license": null,
+   "oa_status": null,
+   "access": "full_text",
+   "cache_file": "",
+   "cache_root": "",
+   "cache_sha256": "",
+   "cache_sha256_all": [],
+   "sha_match": "missing",
+   "cache_status": "not-cached",
+   "expected_sha256": null,
+   "arxiv_version_check": null,
+   "source_urls": [],
+   "used_in": [
+    {
+     "claim": "C17",
+     "reason": "C17-R4",
      "verdict": "contrary",
      "review_verdict": null,
      "directness": "indirect",
@@ -25768,7 +27003,9 @@
    "cache_status": "hash-not-found",
    "expected_sha256": null,
    "arxiv_version_check": null,
-   "source_urls": [],
+   "source_urls": [
+    "https://arxiv.org/pdf/2108.06503"
+   ],
    "used_in": [
     {
      "claim": "C09",
@@ -25785,6 +27022,14 @@
      "review_verdict": null,
      "directness": null,
      "round": 1
+    },
+    {
+     "claim": "C20",
+     "reason": "C20-R4",
+     "verdict": "contrary",
+     "review_verdict": null,
+     "directness": "indirect",
+     "round": 2
     }
    ],
    "round": 1,
@@ -25935,6 +27180,14 @@
      "verdict": "contrary",
      "review_verdict": null,
      "directness": "indirect",
+     "round": 2
+    },
+    {
+     "claim": "C16",
+     "reason": "C16-R3",
+     "verdict": "contrary",
+     "review_verdict": null,
+     "directness": "direct",
      "round": 2
     }
    ],
@@ -26555,6 +27808,47 @@
      "verdict": "counted",
      "review_verdict": "supports",
      "directness": "direct",
+     "round": 2
+    }
+   ],
+   "round": 2,
+   "compared_system": false
+  },
+  {
+   "work_key": "doi:10.3389/frai.2020.00014",
+   "bibkey": null,
+   "authors": "Filippo Carnovalini; Antonio Roda",
+   "title": "Computational Creativity and Music Generation Systems: An Introduction to the State of the Art",
+   "year": 2020,
+   "venue": "Frontiers in Artificial Intelligence 3:14",
+   "venue_type": "journal",
+   "version": "published (review article)",
+   "doi": "10.3389/frai.2020.00014",
+   "arxiv": "",
+   "openalex": "W3014731244",
+   "landing_url": "https://www.frontiersin.org/articles/10.3389/frai.2020.00014/pdf",
+   "pdf_url": "https://www.frontiersin.org/articles/10.3389/frai.2020.00014/pdf",
+   "pdf_url_method": "openalex-oa",
+   "pdf_url_none_reason": "",
+   "license": "cc-by",
+   "oa_status": "gold",
+   "access": "full_text",
+   "cache_file": "",
+   "cache_root": "",
+   "cache_sha256": "",
+   "cache_sha256_all": [],
+   "sha_match": "missing",
+   "cache_status": "not-cached",
+   "expected_sha256": null,
+   "arxiv_version_check": null,
+   "source_urls": [],
+   "used_in": [
+    {
+     "claim": "C13",
+     "reason": "C13-R1",
+     "verdict": "contrary",
+     "review_verdict": null,
+     "directness": "indirect",
      "round": 2
     }
    ],
@@ -31487,6 +32781,96 @@
    "compared_system": false
   },
   {
+   "work_key": "doi:10.5334/tismir.100",
+   "bibkey": null,
+   "authors": "Emmanuel Deruty; Maarten Grachten; Stefan Lattner; Javier Nistal; Cyran Aouameur",
+   "title": "On the Development and Practice of AI Technology for Contemporary Popular Music Production",
+   "year": 2022,
+   "venue": "Transactions of the International Society for Music Information Retrieval 5(1)",
+   "venue_type": "journal",
+   "version": "published (overview article)",
+   "doi": "10.5334/tismir.100",
+   "arxiv": "",
+   "openalex": "W4210870666",
+   "landing_url": "https://doi.org/10.5334/tismir.100",
+   "pdf_url": "",
+   "pdf_url_method": "none",
+   "pdf_url_none_reason": "DOI not found in OpenAlex",
+   "license": null,
+   "oa_status": null,
+   "access": "full_text",
+   "cache_file": "",
+   "cache_root": "",
+   "cache_sha256": "",
+   "cache_sha256_all": [],
+   "sha_match": "missing",
+   "cache_status": "not-cached",
+   "expected_sha256": null,
+   "arxiv_version_check": null,
+   "source_urls": [],
+   "used_in": [
+    {
+     "claim": "C15",
+     "reason": "C15-R4",
+     "verdict": "contrary",
+     "review_verdict": null,
+     "directness": "indirect",
+     "round": 2
+    },
+    {
+     "claim": "C17",
+     "reason": "C17-R1",
+     "verdict": "contrary",
+     "review_verdict": null,
+     "directness": "indirect",
+     "round": 2
+    }
+   ],
+   "round": 2,
+   "compared_system": false
+  },
+  {
+   "work_key": "doi:10.5334/tismir.104",
+   "bibkey": null,
+   "authors": "Martin Rohrmeier",
+   "title": "On Creativity, Music's AI Completeness, and Four Challenges for Artificial Musical Creativity",
+   "year": 2022,
+   "venue": "Transactions of the International Society for Music Information Retrieval 5(1)",
+   "venue_type": "journal",
+   "version": "",
+   "doi": "10.5334/tismir.104",
+   "arxiv": "",
+   "openalex": "",
+   "landing_url": "https://doi.org/10.5334/tismir.104",
+   "pdf_url": "",
+   "pdf_url_method": "none",
+   "pdf_url_none_reason": "DOI not found in OpenAlex",
+   "license": null,
+   "oa_status": null,
+   "access": "full_text",
+   "cache_file": "",
+   "cache_root": "",
+   "cache_sha256": "",
+   "cache_sha256_all": [],
+   "sha_match": "missing",
+   "cache_status": "not-cached",
+   "expected_sha256": null,
+   "arxiv_version_check": null,
+   "source_urls": [],
+   "used_in": [
+    {
+     "claim": "C17",
+     "reason": "C17-R2",
+     "verdict": "contrary",
+     "review_verdict": null,
+     "directness": "indirect",
+     "round": 2
+    }
+   ],
+   "round": 2,
+   "compared_system": false
+  },
+  {
    "work_key": "doi:10.5334/tismir.116",
    "bibkey": "Krause2021towards",
    "authors": "Michael Krause; Meinard Müller; Christof Weiß",
@@ -31951,6 +33335,47 @@
      "verdict": "contrary",
      "review_verdict": null,
      "directness": "direct",
+     "round": 2
+    }
+   ],
+   "round": 2,
+   "compared_system": false
+  },
+  {
+   "work_key": "doi:10.5429/2079-3871(2016)v6i2.6en",
+   "bibkey": null,
+   "authors": "Lori A. Burns",
+   "title": "The Concept Album as Visual-Sonic-Textual Spectacle: The Transmedial Storyworld of Coldplay's Mylo Xyloto",
+   "year": 2016,
+   "venue": "IASPM Journal 6(2)",
+   "venue_type": "journal",
+   "version": "",
+   "doi": "10.5429/2079-3871(2016)v6i2.6en",
+   "arxiv": "",
+   "openalex": "",
+   "landing_url": "https://doi.org/10.5429/2079-3871(2016)v6i2.6en",
+   "pdf_url": "",
+   "pdf_url_method": "none",
+   "pdf_url_none_reason": "DOI not found in OpenAlex",
+   "license": null,
+   "oa_status": null,
+   "access": "full_text",
+   "cache_file": "",
+   "cache_root": "",
+   "cache_sha256": "",
+   "cache_sha256_all": [],
+   "sha_match": "missing",
+   "cache_status": "not-cached",
+   "expected_sha256": null,
+   "arxiv_version_check": null,
+   "source_urls": [],
+   "used_in": [
+    {
+     "claim": "C18",
+     "reason": "C18-R2",
+     "verdict": "contrary",
+     "review_verdict": null,
+     "directness": "indirect",
      "round": 2
     }
    ],

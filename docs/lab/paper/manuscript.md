@@ -227,8 +227,8 @@ revisions.
 MGL describes sections, arrangement, harmony and metre timelines, named themes and motifs, engine choices with
 parameters, patches and explicit notes. The pinned build lists 126 constructs: 101 change the compiled notes, 9 are
 validated only and 16 are recorded only. The first figure is generous by at least one, because `section.tension` is
-measured by a metric but read by no engine. Energy ramps, variation, development and voicing are kept in the plan but
-change no notes, and cadence goals are only validated; X8 counts how often model-written plans use such constructs.
+measured by a metric but read by no engine. Energy ramp ends, the DEVELOPMENT and VARIATION intents and voicing are kept in the
+plan but change no notes (explicit theme transforms do, on engine-less theme tracks), and cadence goals are only validated; X8 counts how often model-written plans use such constructs.
 The written grammar contract of the pinned build named 32 of the 53 lexer keywords. A validator checks semantics: syntax, name resolution and parameter ranges are
 checked, but parameters are reals with ranges rather than types (an integer such as PARAM density is truncated), and an
 engine precondition can still fail at compile after validation (diagnostic P019); "validated" means this and no more. The
@@ -791,7 +791,8 @@ Beyond the threats above (full list of the earlier limitations in Appendix I.2):
    equal-tempered pitch-class sets; the key and chord-tone metrics assume functional tonality; there is no tuning
    table or microtonal engine. Results and metrics say nothing about other traditions.
 10. **Platform dependence of determinism:** the Gaussian sampler, the four chaotic maps and at least six further
-   generator files call the C math library (for example `log`, `exp`, `pow`, `sin`, `cos`), whose results can differ between runtime versions; X1's identity holds for one machine at
+   generator files call the C math library (for example `log`, `exp`, `pow`, `sin`, `cos`), whose results can differ between runtime versions; these calls reach default humanisation and
+   `contour_wave`, so X1's `generate` pairs and X8's plans depend on them. X1's identity holds for one machine at
    one update level.
 11. **Lock authority:** locks bind roles, not authenticated callers; every command-line call acts as the person, who
    may unlock, so an agent with shell access can clear a lock.
@@ -799,6 +800,8 @@ Beyond the threats above (full list of the earlier limitations in Appendix I.2):
 13. **Selection toward typical output:** guard bands, a reviser that rejects guarded regressions and ranking on the same
    measures favour output close to the band, typical within the style; no novelty or surprise measure balances them, and
    this selection pressure is unmeasured.
+14. **How much the plan determines** the music is unmeasured; a plan-sensitivity analysis (vary one plan field, hold
+   the seed) is future work.
 
 ---
 
@@ -821,11 +824,17 @@ Beyond the threats above (full list of the earlier limitations in Appendix I.2):
   plans against a human reference, and the plan route was not compared with learned full-song generators.
 - **Not that generated melodies are free of memorised material.** MGL's `THEME ... MOTIF` carries literal pitch
   sequences written by the model (137 of the 183 replayed plans contain one), and the compiler realises them; the
-  only screen compares output with a user-approved library, not with any model's training material.
-- **Not tamper-evident provenance.** The record is inspectable by its user, but it lives in a user-writable file.
+  only screen compares output with a user-approved library, not with any model's training material. The 137 sequences
+  were not screened against any melody collection; an offline screen against public-domain tune corpora would give a
+  lower bound only.
+- **Not tamper-evident provenance or note-level attribution.** The record is inspectable by its user, but it lives in a
+  user-writable file; the model label is kept only on agent patches and approvals, and records are per revision of the
+  whole score, so they do not show which notes a person or a model wrote.
 - **Not originality or legal non-infringement.** Similarity screens can flag near-literal overlap with stated
   references (Yin et al. 2022; Malandrino et al. 2022); but see Velardo et al. (2016): melodic similarity has no
-  agreed definition or shared ground truth. The screen was not tested here.
+  agreed definition or shared ground truth. Similarity and diversity measures are corpus-relative diagnostics, not legal
+  tests; a similarity screen is not a sound check and must not become a revision target. The screen was not tested
+  here.
 
 ---
 
@@ -877,6 +886,8 @@ through default humanisation. This is agreement across two toolchains on one ope
 cross-machine study (deviation 18); we did not check whether any CI run failed on a hash alone, and running the X1
 census in CI is future work.
 
+The fixture hashes are of files with LF line endings and fail on a default Windows checkout that converts them to
+CRLF (0 of 20; 20 of 20 after LF normalisation), and X1 kept booleans, not output hashes, for the fixture compiles.
 The artifact is not yet ready for an artifact evaluation. Known gaps, to be closed before submission: no persistent
 identifier; run outputs in a folder outside version control; X8 outside `artifact-manifest.json` and recorded with
 absolute paths; the X4 command line not filled in; no compiler version recorded; and no generator for the manifest.
@@ -1115,7 +1126,9 @@ LLM-written form plans. The support is not uniform: in Zou et al. (2022), a gene
 al. 2023; Herremans and Chew 2019); recurrence is not development. In real pop songs, phrase and section boundaries are marked by cadential harmony and long notes (S. Dai et al. 2020), and the melodic tonic is more frequent at phrase ends than elsewhere (S. Dai et al. 2022). A generator given explicit phrase
 positions marks boundaries more often than its ablations, though still less clearly than real songs (Naruse et al.
 2022). The same generator did not make phrases with a repeated label alike, so naming a section does not by itself
-produce recurrence. Section plans therefore state targets that can be checked outside the generator; whether
+produce recurrence. Section plans therefore state schematic targets (section sequence, recurrence, boundaries, length) and
+arrangement targets (tracks, density, static energy per section) that can be checked outside the generator; formal
+functions, dramaturgy and arrangement automation lie outside them; whether
 LLM-authored plans improve brief adherence or the music is untested.
 
 **C.2 Engines.** "Training-free" here describes the engines only; the planner is a pretrained LLM whose training data
@@ -1391,7 +1404,8 @@ parameters, patches and explicit notes. The pinned build lists 126 constructs (`
 the compiled notes, 9 are validated only, and 16 are recorded only. The first figure is generous by at least one:
 `section.tension` is counted as compiled because it is stored on the section and measured by a metric
 (`tension.curve_correlation`), but no engine reads it, so it changes no notes. Recorded constructs, such as energy
-ramps, variation, development and voicing, are kept in the plan but do not change notes; cadence goals are only
+ramp ends, the DEVELOPMENT and VARIATION intents and voicing, are kept in the plan but do not change notes (explicit theme
+transforms such as TRANSFORM and THEME B FROM A do, on engine-less theme tracks); cadence goals are only
 validated against a harmony's last two chords. In the pinned build the written grammar contract (MG-149) named 32 of
 the 53 lexer keywords, so there was no single written grammar of the accepted language. A validator checks
 semantics, and the compiler takes a seed. A decompiler turns a project back into MGL. Material the plan cannot carry
@@ -1577,7 +1591,8 @@ summary:
    setup commits, all accepted).
 8. **Internal preregistration; X4 harness committed after the X4 run** (Section 4.1).
 9. **Unlogged analyze runs.** X6 and X7 values come from 360 second `analyze` runs that were not logged and whose
-   return codes were not checked; the 360 logged runs of the same commands all exited 0.
+   return codes were not checked; the 360 logged runs of the same commands all exited 0. A reproduction must rerun
+   these 360 commands with logging.
 10. **Accent alignment misassigned** to the X6 "should drop" list, like interval entropy.
 11. **Newcombe intervals** for differences of proportions were promised and are computed only post hoc.
 12. **X2 genre fallback** (post hoc): the prose arm recognised 5 of 23 non-default genre names (6 of 24 briefs
@@ -1751,10 +1766,12 @@ engine, and the test does not establish whether `density` gives finer control th
 
 Measured in isolated 8-bar previews, `energy` is a weak, thresholded control of density and does not control
 velocity. Velocity
-and timing carry performance variation (Gillick et al. 2019; Cancino-Chacón et al. 2018; Oore et al. 2020), so this
+and timing, with articulation, which MidiGenesis does not measure, carry performance variation (Gillick et al. 2019; Cancino-Chacón et al. 2018; Oore et al. 2020), so this
 dimension is left uncontrolled by `energy`. A monotone response, where it exists, is not evidence that the change is
 musically useful: in a deterministic engine, explicit parameters make attributes settable and measurable by
-construction, and the targets they meet are style- and tempo-relative ranges set by hand.
+construction, in the sense that each accepted value maps deterministically. The distinct levels are not stated to the
+plan author: the X8 plans wrote 6 of 21 PARAM energy values and 468 of 899 section ENERGY values at 0.5 or lower,
+where drum output is identical, and the targets they meet are style- and tempo-relative ranges set by hand.
 
 ### G.4 X4: Transactional edit safety (RQ07)
 
@@ -1881,7 +1898,8 @@ These are construct checks only. No metric here is a quality measure.
 ### G.7 X7: Pareto vs a single score (RQ14)
 
 For each brief, the pool was 10 prose-arm generations (seeds 1-10), scored on five objectives: chord-tone ratio,
-motif recurrence, groove consistency, role separation, and the negative of register collisions.
+motif recurrence, groove consistency, role separation, and the negative of register collisions (pitch-range
+overlaps and part crossings in the score; tuning of pitched drums and spectral masking after rendering are outside it).
 
 The composite score is the `analyze` composite: a fixed weighted sum over the analyzer's metrics, with a weight
 profile chosen by the project's genre preset. Because of the genre fallback (Section 5.2), 190 of the 240 composites
@@ -2186,7 +2204,7 @@ Three are deferred.
 | RQ18: album-level shared plan | Not run | The pinned build had no album layer; one has since been merged on the main branch (Appendix A), so the offline arms (shared bible vs independent songs vs shuffled order) can run at 0 USD, off the pinned build. In that layer the album palette and harmonic signature are stored but never checked, and there is one fixed arc template, so the order profile is not user-chosen; a provider cap is needed only for an LLM-planned shared-plan arm; such arms could check album-level constraints, not perceived coherence, heard links or diversity |
 | RQ09: persistence under crash injection | Deferred | A paper harness for crash injection and archive roundtrip beyond the existing repository tests, which we cite as tests, not as paper experiments |
 | RQ10: network boundary | Deferred | A traffic-capture setup around the command line and MCP server, with canary payloads; even then, no privacy guarantee |
-| RQ19: reference-overlap screening error rates | Deferred | A command-line or harness entry point to the core screening (a product change), synthetic positive and negative controls, and lawful reference material; even then, the screen sees only user-chosen references |
+| RQ19: reference-overlap screening error rates | Deferred | A command-line or harness entry point to the core screening (a product change), synthetic positive and negative controls, a commonness-weighted baseline, adjudicated cases and a stated operating point, and lawful reference material; even then, the screen sees only user-chosen references |
 
 In the existing logs, any comparison across these arms is confounded by model, settings, prompt version and run
 count. We therefore report them only as exploratory observations (Section 5.11).

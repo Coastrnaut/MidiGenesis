@@ -138,6 +138,33 @@
     },
     {
      "level": "reason",
+     "scope": "C01-R2",
+     "work_key": "doi:10.1145/3729274",
+     "title": "Type-Constrained Code Generation with Language Models",
+     "stance": null,
+     "review_status": null,
+     "reviewed_by": []
+    },
+    {
+     "level": "reason",
+     "scope": "C01-R2",
+     "work_key": "arxiv:2305.19234",
+     "title": "Grammar Prompting for Domain-Specific Language Generation with Large Language Models",
+     "stance": null,
+     "review_status": null,
+     "reviewed_by": []
+    },
+    {
+     "level": "reason",
+     "scope": "C01-R2",
+     "work_key": "arxiv:2501.10868",
+     "title": "JSONSchemaBench: A Rigorous Benchmark of Structured Outputs for Language Models",
+     "stance": null,
+     "review_status": null,
+     "reviewed_by": []
+    },
+    {
+     "level": "reason",
      "scope": "C01-R3",
      "work_key": "doi:10.48550/arxiv.2609.23665",
      "title": "Do Language Models Need Music Supervision? Verifiable Rewards for Multi-Constraint Symboli",
@@ -404,12 +431,12 @@
    "removed_contrary": 0,
    "redteam": {
     "a": 9,
-    "b": 46,
+    "b": 49,
     "c": 70,
     "d": 5,
     "combined": 1,
     "none": 0,
-    "items": 129
+    "items": 132
    },
    "review": {
     "a": 0,
@@ -430,7 +457,7 @@
     "items": 19
    },
    "unanswered": [],
-   "wording_log": 32,
+   "wording_log": 38,
    "unknown_shapes": []
   },
   {
@@ -669,13 +696,13 @@
    ],
    "removed_contrary": 0,
    "redteam": {
-    "a": 1,
+    "a": 2,
     "b": 13,
     "c": 31,
     "d": 0,
     "combined": 0,
     "none": 0,
-    "items": 45
+    "items": 46
    },
    "review": {
     "a": 0,
@@ -696,7 +723,7 @@
     "items": 0
    },
    "unanswered": [],
-   "wording_log": 24,
+   "wording_log": 27,
    "unknown_shapes": []
   },
   {
@@ -1067,11 +1094,11 @@
    "redteam": {
     "a": 3,
     "b": 23,
-    "c": 60,
+    "c": 62,
     "d": 2,
     "combined": 2,
     "none": 0,
-    "items": 86
+    "items": 88
    },
    "review": {
     "a": 0,
@@ -1092,7 +1119,7 @@
     "items": 17
    },
    "unanswered": [],
-   "wording_log": 30,
+   "wording_log": 32,
    "unknown_shapes": []
   },
   {
@@ -1444,17 +1471,26 @@
       "review-round4-C04.json",
       "review-round5-C04.json"
      ]
+    },
+    {
+     "level": "reason",
+     "scope": "C04-R4",
+     "work_key": "doi:10.1145/3276535",
+     "title": "Verified three-way program merge",
+     "stance": null,
+     "review_status": null,
+     "reviewed_by": []
     }
    ],
    "removed_contrary": 0,
    "redteam": {
     "a": 0,
-    "b": 18,
+    "b": 20,
     "c": 29,
     "d": 4,
     "combined": 0,
     "none": 0,
-    "items": 51
+    "items": 53
    },
    "review": {
     "a": 0,
@@ -1475,7 +1511,7 @@
     "items": 3
    },
    "unanswered": [],
-   "wording_log": 80,
+   "wording_log": 82,
    "unknown_shapes": []
   },
   {
@@ -1848,12 +1884,12 @@
    "removed_contrary": 0,
    "redteam": {
     "a": 3,
-    "b": 19,
+    "b": 21,
     "c": 27,
     "d": 1,
     "combined": 0,
     "none": 0,
-    "items": 50
+    "items": 52
    },
    "review": {
     "a": 1,
@@ -1874,7 +1910,7 @@
     "items": 0
    },
    "unanswered": [],
-   "wording_log": 127,
+   "wording_log": 130,
    "unknown_shapes": []
   },
   {
@@ -2194,12 +2230,12 @@
    "removed_contrary": 0,
    "redteam": {
     "a": 4,
-    "b": 20,
-    "c": 47,
+    "b": 22,
+    "c": 48,
     "d": 0,
     "combined": 0,
     "none": 0,
-    "items": 71
+    "items": 74
    },
    "review": {
     "a": 0,
@@ -2220,7 +2256,7 @@
     "items": 8
    },
    "unanswered": [],
-   "wording_log": 48,
+   "wording_log": 50,
    "unknown_shapes": []
   },
   {
@@ -2351,6 +2387,15 @@
      "scope": "C07-R1",
      "work_key": "arxiv:2606.17182",
      "title": "Verified Detection and Prevention of Concurrency Anomalies in Multi-Agent Large Language M",
+     "stance": null,
+     "review_status": null,
+     "reviewed_by": []
+    },
+    {
+     "level": "reason",
+     "scope": "C07-R1",
+     "work_key": "doi:10.1145/3276535",
+     "title": "Verified three-way program merge",
      "stance": null,
      "review_status": null,
      "reviewed_by": []
@@ -2564,12 +2609,12 @@
    "removed_contrary": 0,
    "redteam": {
     "a": 2,
-    "b": 18,
-    "c": 43,
+    "b": 20,
+    "c": 44,
     "d": 4,
     "combined": 0,
     "none": 0,
-    "items": 67
+    "items": 70
    },
    "review": {
     "a": 0,
@@ -2590,7 +2635,7 @@
     "items": 18
    },
    "unanswered": [],
-   "wording_log": 57,
+   "wording_log": 61,
    "unknown_shapes": []
   },
   {
@@ -2860,17 +2905,26 @@
       "review-round5-C08.json",
       "review-round7-C08.json"
      ]
+    },
+    {
+     "level": "reason",
+     "scope": "C08-R4",
+     "work_key": "doi:10.1145/1411204.1411257",
+     "title": "Quotient lenses",
+     "stance": null,
+     "review_status": null,
+     "reviewed_by": []
     }
    ],
    "removed_contrary": 0,
    "redteam": {
     "a": 1,
-    "b": 24,
+    "b": 25,
     "c": 22,
     "d": 2,
     "combined": 1,
     "none": 0,
-    "items": 48
+    "items": 49
    },
    "review": {
     "a": 0,
@@ -2891,7 +2945,7 @@
     "items": 3
    },
    "unanswered": [],
-   "wording_log": 62,
+   "wording_log": 64,
    "unknown_shapes": []
   },
   {
@@ -3164,12 +3218,12 @@
    "removed_contrary": 0,
    "redteam": {
     "a": 0,
-    "b": 20,
+    "b": 22,
     "c": 30,
     "d": 4,
     "combined": 0,
     "none": 0,
-    "items": 54
+    "items": 56
    },
    "review": {
     "a": 0,
@@ -3190,7 +3244,7 @@
     "items": 3
    },
    "unanswered": [],
-   "wording_log": 65,
+   "wording_log": 68,
    "unknown_shapes": []
   },
   {
@@ -3483,12 +3537,12 @@
    "removed_contrary": 0,
    "redteam": {
     "a": 2,
-    "b": 21,
+    "b": 23,
     "c": 26,
     "d": 0,
     "combined": 0,
     "none": 0,
-    "items": 49
+    "items": 51
    },
    "review": {
     "a": 0,
@@ -3509,7 +3563,7 @@
     "items": 3
    },
    "unanswered": [],
-   "wording_log": 86,
+   "wording_log": 87,
    "unknown_shapes": []
   },
   {
@@ -3638,6 +3692,15 @@
     },
     {
      "level": "reason",
+     "scope": "C11-R2",
+     "work_key": "arxiv:2510.25506",
+     "title": "Reflections on the Reproducibility of Commercial LLM Performance in Empirical Software Eng",
+     "stance": null,
+     "review_status": null,
+     "reviewed_by": []
+    },
+    {
+     "level": "reason",
      "scope": "C11-R3",
      "work_key": "arxiv:2604.02460",
      "title": "Single-Agent LLMs Outperform Multi-Agent Systems on Multi-Hop Reasoning Under Equal Thinki",
@@ -3760,12 +3823,12 @@
    "removed_contrary": 0,
    "redteam": {
     "a": 0,
-    "b": 19,
-    "c": 30,
+    "b": 20,
+    "c": 31,
     "d": 0,
     "combined": 0,
     "none": 0,
-    "items": 49
+    "items": 51
    },
    "review": {
     "a": 0,
@@ -3779,14 +3842,14 @@
    "claim_level_CL": {
     "a": 0,
     "b": 8,
-    "c": 6,
+    "c": 7,
     "d": 0,
     "combined": 0,
     "none": 0,
-    "items": 14
+    "items": 15
    },
    "unanswered": [],
-   "wording_log": 89,
+   "wording_log": 97,
    "unknown_shapes": []
   },
   {
@@ -4051,6 +4114,15 @@
     },
     {
      "level": "reason",
+     "scope": "C12-R3",
+     "work_key": "arxiv:2605.29931",
+     "title": "It's All About Speed: AI's Impact on Workflow in Music Production",
+     "stance": null,
+     "review_status": null,
+     "reviewed_by": []
+    },
+    {
+     "level": "reason",
      "scope": "C12-R4",
      "work_key": "doi:10.1609/aimag.v17i3.1232",
      "title": "Using anytime algorithms in intelligent systems",
@@ -4154,11 +4226,11 @@
    "redteam": {
     "a": 1,
     "b": 12,
-    "c": 34,
+    "c": 35,
     "d": 0,
     "combined": 0,
     "none": 0,
-    "items": 47
+    "items": 48
    },
    "review": {
     "a": 0,
@@ -4179,7 +4251,7 @@
     "items": 4
    },
    "unanswered": [],
-   "wording_log": 88,
+   "wording_log": 91,
    "unknown_shapes": []
   },
   {
@@ -4265,6 +4337,33 @@
      "scope": "C13-R1",
      "work_key": "doi:10.1177/1948550617697177",
      "title": "Equivalence Tests: A Practical Primer for t Tests, Correlations, and Meta-Analyses (Lakens",
+     "stance": null,
+     "review_status": null,
+     "reviewed_by": []
+    },
+    {
+     "level": "reason",
+     "scope": "C13-R1",
+     "work_key": "doi:10.1007/s11023-007-9066-2",
+     "title": "Some Empirical Criteria for Attributing Creativity to a Computer Program",
+     "stance": null,
+     "review_status": null,
+     "reviewed_by": []
+    },
+    {
+     "level": "reason",
+     "scope": "C13-R1",
+     "work_key": "doi:10.3389/frai.2020.00014",
+     "title": "Computational Creativity and Music Generation Systems: An Introduction to the State of the",
+     "stance": null,
+     "review_status": null,
+     "reviewed_by": []
+    },
+    {
+     "level": "reason",
+     "scope": "C13-R1",
+     "work_key": "arxiv:2611.14634",
+     "title": "Evaluating AI Musical Creativity: Towards a Quantitative Multi-Dimensional Framework Based",
      "stance": null,
      "review_status": null,
      "reviewed_by": []
@@ -4388,12 +4487,12 @@
    "removed_contrary": 2,
    "redteam": {
     "a": 7,
-    "b": 19,
+    "b": 21,
     "c": 33,
     "d": 0,
     "combined": 0,
     "none": 0,
-    "items": 59
+    "items": 61
    },
    "review": {
     "a": 0,
@@ -4414,7 +4513,7 @@
     "items": 5
    },
    "unanswered": [],
-   "wording_log": 68,
+   "wording_log": 70,
    "unknown_shapes": []
   },
   {
@@ -4624,12 +4723,12 @@
    "removed_contrary": 1,
    "redteam": {
     "a": 2,
-    "b": 22,
+    "b": 24,
     "c": 22,
     "d": 0,
     "combined": 0,
     "none": 0,
-    "items": 46
+    "items": 48
    },
    "review": {
     "a": 0,
@@ -4650,7 +4749,7 @@
     "items": 0
    },
    "unanswered": [],
-   "wording_log": 33,
+   "wording_log": 34,
    "unknown_shapes": []
   },
   {
@@ -4740,6 +4839,15 @@
      "scope": "C15-R1",
      "work_key": "doi:10.1609/aies.v9i3.43269",
      "title": "Missing Melodies: AI Music Generation and its \"Nearly\" Complete Omission of the Global Sou",
+     "stance": null,
+     "review_status": null,
+     "reviewed_by": []
+    },
+    {
+     "level": "reason",
+     "scope": "C15-R1",
+     "work_key": "arxiv:1612.04742",
+     "title": "Imposing Higher-Level Structure in Polyphonic Music Generation using Convolutional Restric",
      "stance": null,
      "review_status": null,
      "reviewed_by": []
@@ -4855,17 +4963,26 @@
       "review-round4-C15.json",
       "review-round5-C15.json"
      ]
+    },
+    {
+     "level": "reason",
+     "scope": "C15-R4",
+     "work_key": "doi:10.5334/tismir.100",
+     "title": "On the Development and Practice of AI Technology for Contemporary Popular Music Production",
+     "stance": null,
+     "review_status": null,
+     "reviewed_by": []
     }
    ],
    "removed_contrary": 0,
    "redteam": {
     "a": 5,
-    "b": 19,
-    "c": 31,
+    "b": 20,
+    "c": 32,
     "d": 2,
     "combined": 0,
     "none": 0,
-    "items": 57
+    "items": 59
    },
    "review": {
     "a": 0,
@@ -4886,7 +5003,7 @@
     "items": 3
    },
    "unanswered": [],
-   "wording_log": 46,
+   "wording_log": 48,
    "unknown_shapes": []
   },
   {
@@ -5143,6 +5260,26 @@
     },
     {
      "level": "reason",
+     "scope": "C16-R3",
+     "work_key": "doi:10.3389/fdigh.2018.00025",
+     "title": "Computational Models of Expressive Music Performance: A Comprehensive and Critical Review",
+     "stance": null,
+     "review_status": null,
+     "reviewed_by": [
+      "review-round4-C16.json"
+     ]
+    },
+    {
+     "level": "reason",
+     "scope": "C16-R3",
+     "work_key": "arxiv:2608.21678",
+     "title": "MusPyExpress: Extending MusPy with Enhanced Expression Text Support",
+     "stance": null,
+     "review_status": null,
+     "reviewed_by": []
+    },
+    {
+     "level": "reason",
      "scope": "C16-R4",
      "work_key": "doi:10.3389/fpsyg.2014.01036",
      "title": "Syncopation creates the sensation of groove in synthesized music examples",
@@ -5203,12 +5340,12 @@
    "removed_contrary": 0,
    "redteam": {
     "a": 1,
-    "b": 17,
-    "c": 60,
+    "b": 20,
+    "c": 61,
     "d": 1,
     "combined": 0,
     "none": 0,
-    "items": 79
+    "items": 83
    },
    "review": {
     "a": 0,
@@ -5229,7 +5366,7 @@
     "items": 7
    },
    "unanswered": [],
-   "wording_log": 46,
+   "wording_log": 51,
    "unknown_shapes": []
   },
   {
@@ -5343,6 +5480,24 @@
     },
     {
      "level": "reason",
+     "scope": "C17-R1",
+     "work_key": "doi:10.5334/tismir.100",
+     "title": "On the Development and Practice of AI Technology for Contemporary Popular Music Production",
+     "stance": null,
+     "review_status": null,
+     "reviewed_by": []
+    },
+    {
+     "level": "reason",
+     "scope": "C17-R1",
+     "work_key": "arxiv:2507.01022",
+     "title": "Workflow-Based Evaluation of Music Generation Systems",
+     "stance": null,
+     "review_status": null,
+     "reviewed_by": []
+    },
+    {
+     "level": "reason",
      "scope": "C17-R2",
      "work_key": "arxiv:2210.10349",
      "title": "Museformer: Transformer with Fine- and Coarse-Grained Attention for Music Generation",
@@ -5387,6 +5542,24 @@
      "reviewed_by": [
       "review-round7-C17.json"
      ]
+    },
+    {
+     "level": "reason",
+     "scope": "C17-R2",
+     "work_key": "doi:10.30535/mto.11.4.2",
+     "title": "On and On: Repetition as Process and Pleasure in Electronic Dance Music",
+     "stance": null,
+     "review_status": null,
+     "reviewed_by": []
+    },
+    {
+     "level": "reason",
+     "scope": "C17-R2",
+     "work_key": "doi:10.5334/tismir.104",
+     "title": "On Creativity, Music's AI Completeness, and Four Challenges for Artificial Musical Creativ",
+     "stance": null,
+     "review_status": null,
+     "reviewed_by": []
     },
     {
      "level": "reason",
@@ -5476,17 +5649,26 @@
       "review-round5-C17.json",
       "review-round6-C17.json"
      ]
+    },
+    {
+     "level": "reason",
+     "scope": "C17-R4",
+     "work_key": "doi:10.30535/mto.27.2.7",
+     "title": "The Functions of Continuous Processes in Contemporary Electronic Dance Music",
+     "stance": null,
+     "review_status": null,
+     "reviewed_by": []
     }
    ],
    "removed_contrary": 0,
    "redteam": {
     "a": 2,
-    "b": 19,
+    "b": 23,
     "c": 24,
     "d": 0,
     "combined": 1,
     "none": 0,
-    "items": 44
+    "items": 48
    },
    "review": {
     "a": 0,
@@ -5507,7 +5689,7 @@
     "items": 4
    },
    "unanswered": [],
-   "wording_log": 58,
+   "wording_log": 61,
    "unknown_shapes": []
   },
   {
@@ -5590,6 +5772,15 @@
       "review-round5-C18.json",
       "review-round6-C18.json"
      ]
+    },
+    {
+     "level": "reason",
+     "scope": "C18-R2",
+     "work_key": "doi:10.5429/2079-3871(2016)v6i2.6en",
+     "title": "The Concept Album as Visual-Sonic-Textual Spectacle: The Transmedial Storyworld of Coldpla",
+     "stance": null,
+     "review_status": null,
+     "reviewed_by": []
     },
     {
      "level": "reason",
@@ -5733,11 +5924,11 @@
    "redteam": {
     "a": 1,
     "b": 20,
-    "c": 35,
+    "c": 36,
     "d": 0,
     "combined": 0,
     "none": 0,
-    "items": 56
+    "items": 57
    },
    "review": {
     "a": 0,
@@ -5758,7 +5949,7 @@
     "items": 7
    },
    "unanswered": [],
-   "wording_log": 49,
+   "wording_log": 50,
    "unknown_shapes": []
   },
   {
@@ -5815,6 +6006,24 @@
      "scope": "C19-R1",
      "work_key": "arxiv:2404.12590",
      "title": "The Files are in the Computer: On Copyright, Memorization, and Generative AI",
+     "stance": null,
+     "review_status": null,
+     "reviewed_by": []
+    },
+    {
+     "level": "reason",
+     "scope": "C19-R1",
+     "work_key": "arxiv:2604.24890",
+     "title": "Verifying Provenance of Digital Media: Why the C2PA Specifications Fall Short",
+     "stance": null,
+     "review_status": null,
+     "reviewed_by": []
+    },
+    {
+     "level": "reason",
+     "scope": "C19-R1",
+     "work_key": "arxiv:2609.40126",
+     "title": "Who Asked for This? Inline Annotations as Authoring Transactions for Provenance in Agentic",
      "stance": null,
      "review_status": null,
      "reviewed_by": []
@@ -5915,6 +6124,33 @@
     },
     {
      "level": "reason",
+     "scope": "C19-R2",
+     "work_key": "arxiv:2505.20979",
+     "title": "MelodySim: Measuring Melody-aware Music Similarity for Plagiarism Detection",
+     "stance": null,
+     "review_status": null,
+     "reviewed_by": []
+    },
+    {
+     "level": "reason",
+     "scope": "C19-R2",
+     "work_key": "arxiv:2610.09075",
+     "title": "Towards AI-Generated Music Plagiarism Detection as a Version Identification Problem",
+     "stance": null,
+     "review_status": null,
+     "reviewed_by": []
+    },
+    {
+     "level": "reason",
+     "scope": "C19-R2",
+     "work_key": "arxiv:2601.21260",
+     "title": "Music Plagiarism Detection: Problem Formulation and a Segment-based Solution",
+     "stance": null,
+     "review_status": null,
+     "reviewed_by": []
+    },
+    {
+     "level": "reason",
      "scope": "C19-R3",
      "work_key": "doi:10.1038/s42256-024-00878-8",
      "title": "A large-scale audit of dataset licensing and attribution in AI",
@@ -5973,6 +6209,24 @@
     },
     {
      "level": "reason",
+     "scope": "C19-R3",
+     "work_key": "arxiv:2603.26983",
+     "title": "Transparency as Architecture: Structural Compliance Gaps in EU AI Act Article 50 II",
+     "stance": null,
+     "review_status": null,
+     "reviewed_by": []
+    },
+    {
+     "level": "reason",
+     "scope": "C19-R3",
+     "work_key": "doi:10.1002/poi3.70041",
+     "title": "Missing the Mark: Adoption of Watermarking for Generative AI Systems in Practice and Impli",
+     "stance": null,
+     "review_status": null,
+     "reviewed_by": []
+    },
+    {
+     "level": "reason",
      "scope": "C19-R4",
      "work_key": "doi:10.3389/fnhum.2017.00263",
      "title": "A Statistical Analysis of the Relationship between Harmonic Surprise and Preference in Pop",
@@ -5998,12 +6252,12 @@
    "removed_contrary": 0,
    "redteam": {
     "a": 4,
-    "b": 15,
-    "c": 30,
+    "b": 20,
+    "c": 32,
     "d": 0,
     "combined": 0,
     "none": 0,
-    "items": 49
+    "items": 56
    },
    "review": {
     "a": 0,
@@ -6024,7 +6278,7 @@
     "items": 4
    },
    "unanswered": [],
-   "wording_log": 59,
+   "wording_log": 63,
    "unknown_shapes": []
   },
   {
@@ -6137,6 +6391,15 @@
      "scope": "C20-R1",
      "work_key": "doi:10.1145/1353445.1353446",
      "title": "The pitfalls of verifying floating-point computations (David Monniaux; ACM TOPLAS 30(3):12",
+     "stance": null,
+     "review_status": null,
+     "reviewed_by": []
+    },
+    {
+     "level": "reason",
+     "scope": "C20-R1",
+     "work_key": "arxiv:2312.13463",
+     "title": "The Devil Is in the Command Line: Associating the Compiler Flags With the Binary and Build",
      "stance": null,
      "review_status": null,
      "reviewed_by": []
@@ -6321,17 +6584,35 @@
       "review-round4-C20.json",
       "review-round5-C20.json"
      ]
+    },
+    {
+     "level": "reason",
+     "scope": "C20-R4",
+     "work_key": "doi:10.1038/s41597-022-01710-x",
+     "title": "Introducing the FAIR Principles for research software",
+     "stance": null,
+     "review_status": null,
+     "reviewed_by": []
+    },
+    {
+     "level": "reason",
+     "scope": "C20-R4",
+     "work_key": "doi:10.3233/ds-210053",
+     "title": "Packaging research artefacts with RO-Crate",
+     "stance": null,
+     "review_status": null,
+     "reviewed_by": []
     }
    ],
    "removed_contrary": 0,
    "redteam": {
-    "a": 1,
-    "b": 13,
-    "c": 50,
+    "a": 3,
+    "b": 17,
+    "c": 54,
     "d": 3,
-    "combined": 0,
+    "combined": 2,
     "none": 0,
-    "items": 67
+    "items": 75
    },
    "review": {
     "a": 0,
@@ -6352,7 +6633,7 @@
     "items": 7
    },
    "unanswered": [],
-   "wording_log": 52,
+   "wording_log": 56,
    "unknown_shapes": []
   }
  ]
