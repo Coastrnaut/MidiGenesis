@@ -67,7 +67,7 @@ normally, the studio checks it before anything is written and asks **Recover son
 - **Open read-only** shows the song without changing it.
 - **Export...** saves a copy of the song as a `.mgproj` file that you choose.
 
-The details are in [After a crash](workspace-format.md#after-a-crash) of the workspace format page
+The details are in [After a crash](../lab/reference/guides/workspace-format.md#after-a-crash) of the workspace format page
 (tested by `test_studio_recovery` and `core.workspace_recovery_standalone`).
 
 **Classic projects** (`.mgproj` without a song folder) use the recovery journal:

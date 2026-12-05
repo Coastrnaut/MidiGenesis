@@ -3,8 +3,8 @@
 This page is the complete reference for the text form of MGL 1: every reserved keyword of the lexer
 (`src/mgl/lexer.cpp`) and every statement and item form the parser accepts (`src/mgl/parser.cpp`). It is written
 for people who write plans by hand and for developers who change the language. The rules and worked examples given
-to models are in [model-reference.md](model-reference.md); how each construct is realized (compiled, validated or
-recorded only) is in [coverage-matrix.md](coverage-matrix.md); the JSON form is defined by
+to models are in [model-reference.md](../lab/reference/mgl/model-reference.md); how each construct is realized (compiled, validated or
+recorded only) is in [coverage-matrix.md](../lab/reference/mgl/coverage-matrix.md); the JSON form is defined by
 [mgl-1.schema.json](mgl-1.schema.json).
 
 The machine-readable grammar generated from the parser's production table is `docs/mgl/grammar/mgl-1.ebnf`

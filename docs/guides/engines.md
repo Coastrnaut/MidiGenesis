@@ -10,7 +10,7 @@ The catalog holds <!--count:strategies-->292 strategies; each is a distinct, ver
 roles, parameter ranges, provenance and a fixture hash. `midigenesis catalog` lists them as `id`, `category`, version
 and name, `midigenesis catalog ID` describes one and runs it on the catalog fixture, and `midigenesis strategies`
 searches them by text, category, role and seed policy. The full table is
-[docs/catalog/strategies.md](../catalog/strategies.md); the [catalog overview](../catalog/README.md) has worked
+[docs/catalog/strategies.md](../lab/reference/catalog/strategies.md); the [catalog overview](../lab/reference/catalog/README.md) has worked
 examples. `test_catalog` checks every strategy and that no two are aliases (no two produce the same output from the
 same random stream); the semantic-diversity check compares them across seeds and contexts.
 
@@ -26,7 +26,7 @@ same random stream); the semantic-diversity check compares them across seeds and
 | Form, energy, orchestration, expression | form, energy, transition, orchestration, idiom, expression | form builders, energy arcs, risers and fills, orchestration textures, instrument idioms, dynamics |
 
 Pick a strategy for a role when composing with `generate --strategy ROLE=ID[,ROLE=ID]`, preview one with
-`midigenesis preview ID`, or chain several with a [generator pipeline](generator-pipelines.md).
+`midigenesis preview ID`, or chain several with a [generator pipeline](../lab/reference/guides/generator-pipelines.md).
 
 ```console mg-verify
 $ midigenesis generate --preset techno --form a:8 --seed 4 --strategy lead=contour_wave --out lead.mid
@@ -39,7 +39,7 @@ track lead strategy=contour_wave notes=...
 
 `--preset` accepts <!--count:presets-->57 genre profiles: the 10 historical presets below (unchanged since round 1)
 and the profiles added in MG-250 and MG-635, each with its family, metre, tempo range, form and the strategy for each role.
-`midigenesis presets` lists them (id, family, metre, default tempo, name); [genre profiles](genre-profiles.md)
+`midigenesis presets` lists them (id, family, metre, default tempo, name); [genre profiles](../lab/reference/guides/genre-profiles.md)
 documents every one. Profiles describe generic stylistic conventions; none names or imitates an artist or a work.
 
 ```console mg-verify
@@ -67,7 +67,7 @@ wrote waltz.mid bars=8 ...
 | `experimental` | chaotic melodies, automaton harmony, Euclidean percussion |
 
 `generation_settings.json` in every bundle records which strategy played each role, for example
-`"lead": "contour_arch"`. [Arrangement templates](arrangement-templates.md) describe the section forms.
+`"lead": "contour_arch"`. [Arrangement templates](../lab/reference/guides/arrangement-templates.md) describe the section forms.
 
 ## Determinism, seeds and reproduction
 
@@ -98,7 +98,7 @@ a model, and its output always reports `engine=algorithmic`.
 ## Optional language models (off by default)
 
 Round 2 uses general-purpose language models as planners for MidiGenesis' own engines; see
-[API and MCP setup](api-mcp-setup.md) and [provider operations](provider-operations.md).
+[API and MCP setup](api-mcp-setup.md) and [provider operations](../lab/reference/guides/provider-operations.md).
 
 - **Providers.** **File > Connect AI...** connects Claude with your key or offers a model on this computer. For the
   advanced settings, in the studio's *Models* panel (*AI providers > Setup*) choose a network mode (*Local only

@@ -78,7 +78,7 @@ take the project lock and are refused while another session holds it.
 
 Every registered command and its contract (parameter and output schemas, outcome values, side-effect class, needs,
 exit codes and runnable examples) is listed by `studio --help --json` (one envelope, command `help`; `studio <group>
---help --json` lists one group) and in the generated [command catalog](command-catalog.md). Parameters that do not match
+--help --json` lists one group) and in the generated [command catalog](../lab/reference/cli/command-catalog.md). Parameters that do not match
 the command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
 
 ## Exit codes

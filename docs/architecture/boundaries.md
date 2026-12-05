@@ -60,11 +60,11 @@ enforced by `mg_repo_check architecture` (CTest `governance.architecture`, every
 
 Decisions and their rules:
 
-- [ADR 0001](adr/0001-qt-free-network-free-core.md): the core is Qt-free and network-free.
-- [ADR 0002](adr/0002-mgl-in-core.md): MGL lives in the core.
-- [ADR 0003](adr/0003-orchestration-state-in-core.md): orchestration state lives in the core; providers are reached through an interface.
-- [ADR 0004](adr/0004-provider-transport-in-service-layer.md): provider transport lives in the Qt service layer.
-- [ADR 0005](adr/0005-mcp-tool-service-process.md): the MCP tool service is a separate headless process.
-- [ADR 0006](adr/0006-cli-and-studio-composition.md): the CLI uses the core only; the studio composes all layers.
-- [ADR 0007](adr/0007-unified-provider-factory.md): one provider factory builds every outbound model request.
-- [ADR 0008](adr/0008-workspace-single-authority.md): one authority for song versions; storage and workspace CLI layers.
+- [ADR 0001](../lab/reference/architecture/adr/0001-qt-free-network-free-core.md): the core is Qt-free and network-free.
+- [ADR 0002](../lab/reference/architecture/adr/0002-mgl-in-core.md): MGL lives in the core.
+- [ADR 0003](../lab/reference/architecture/adr/0003-orchestration-state-in-core.md): orchestration state lives in the core; providers are reached through an interface.
+- [ADR 0004](../lab/reference/architecture/adr/0004-provider-transport-in-service-layer.md): provider transport lives in the Qt service layer.
+- [ADR 0005](../lab/reference/architecture/adr/0005-mcp-tool-service-process.md): the MCP tool service is a separate headless process.
+- [ADR 0006](../lab/reference/architecture/adr/0006-cli-and-studio-composition.md): the CLI uses the core only; the studio composes all layers.
+- [ADR 0007](../lab/reference/architecture/adr/0007-unified-provider-factory.md): one provider factory builds every outbound model request.
+- [ADR 0008](../lab/reference/architecture/adr/0008-workspace-single-authority.md): one authority for song versions; storage and workspace CLI layers.

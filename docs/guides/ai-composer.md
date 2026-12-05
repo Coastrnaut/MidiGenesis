@@ -21,8 +21,8 @@ Compose offline one key away (Alt+O). Choosing offline is announced and remember
 **Don't show this again** (`ui/startScreen/dontShowAgain`) skips the screen on later starts, and File > Start screen...
 brings it back. Escape closes it without choosing anything. Every choice works with the keyboard alone.
 
-For the full reference of every provider layer, see [provider operations](provider-operations.md). For what each
-provider says it keeps, see the [provider privacy notice](provider-privacy-notice.md).
+For the full reference of every provider layer, see [provider operations](../lab/reference/guides/provider-operations.md). For what each
+provider says it keeps, see the [provider privacy notice](../lab/reference/guides/provider-privacy-notice.md).
 
 ## Local or cloud
 
@@ -270,9 +270,9 @@ Mock providers in tests are labelled "protocol test, not a real model" and are n
 
 ## Related guides
 
-- [Provider operations](provider-operations.md): every pipeline layer, budgets, failover, audit, transcripts and resume
-  in reference depth, including [resume after an interruption](provider-operations.md#resume-after-an-interruption-mg-494).
-- [Provider privacy notice](provider-privacy-notice.md): recipients and what each provider says it keeps.
+- [Provider operations](../lab/reference/guides/provider-operations.md): every pipeline layer, budgets, failover, audit, transcripts and resume
+  in reference depth, including [resume after an interruption](../lab/reference/guides/provider-operations.md#resume-after-an-interruption-mg-494).
+- [Provider privacy notice](../lab/reference/guides/provider-privacy-notice.md): recipients and what each provider says it keeps.
 - [Composer session panel](composer-session.md): the older in-memory session dock.
 - [Workspace command line](workspace-cli.md): workspace projects from the command line.
 - [API and MCP setup](api-mcp-setup.md): enabling providers and the MCP tool server.

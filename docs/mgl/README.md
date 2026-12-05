@@ -7,8 +7,8 @@ models and the MCP tools exchange with MidiGenesis; they never contain URLs, pat
 | Page | Contents | Produced by |
 |---|---|---|
 | [grammar.md](grammar.md) | Complete text grammar: every keyword (including `BPM`, `CLEAR`, `LOCK`, `TENSION`) and statement form with a validated example | written by hand, checked by `docs.mgl_grammar_complete` |
-| [model-reference.md](model-reference.md) | Rules and eight worked examples (the quick reference given to models) | `midigenesis mgl examples` |
-| [coverage-matrix.md](coverage-matrix.md) | Every construct with its realization (compiled, validated or recorded) | `midigenesis mgl coverage` |
+| [model-reference.md](../lab/reference/mgl/model-reference.md) | Rules and eight worked examples (the quick reference given to models) | `midigenesis mgl examples` |
+| [coverage-matrix.md](../lab/reference/mgl/coverage-matrix.md) | Every construct with its realization (compiled, validated or recorded) | `midigenesis mgl coverage` |
 | [mgl-1.schema.json](mgl-1.schema.json) | JSON Schema of the JSON form of MGL 1 | `midigenesis mgl schema` |
 
 The last three pages are generated; the documentation checker regenerates them with the built tool and fails when a
@@ -173,5 +173,5 @@ the choice as `melodySource` and says "no Lead-role track" when there is none.
 
 - The studio's MGL editor (MG-162) edits, validates and previews plans.
 - The MCP server exposes `mgl.validate`, `mgl.lint`, `mgl.format`, `mgl.registers` and `mgl.compile_candidate` and the transactional edit tools ([API and MCP setup](../guides/api-mcp-setup.md)).
-- Model providers receive [model-reference.md](model-reference.md) as the language description.
+- Model providers receive [model-reference.md](../lab/reference/mgl/model-reference.md) as the language description.
 - Locks are respected: `PATCH` and compile never change locked tracks, chords or notes.

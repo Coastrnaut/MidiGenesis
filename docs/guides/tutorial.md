@@ -108,7 +108,7 @@ per track, all with the same tempo map), `variations\` (alternative melody, bass
 `preview.wav`, `composition.json`, `chord_progression.json`, `musical_structure.json`, `quality_report.json`,
 `generation_settings.json`, `export_report.json` and `manifest.json` (SHA-256 of every file). The independent oracle `oracle.cli_bundle`
 checks this bundle in CTest. An import into REAPER has been observed by an automated check; other DAWs have not been observed
-([DAW compatibility](daw-compatibility.md)).
+([DAW compatibility](../lab/reference/guides/daw-compatibility.md)).
 
 ### 4. Batch, audiovisual package
 
@@ -123,7 +123,7 @@ batch done=3 failed=0
 See [examples/](../../examples/README.md) for the config format. Batch bundles skip `preview.wav`.
 
 `av` writes an audiovisual package (MIDI, preview audio, visual events) plus the frame-accurate visual feed used by
-the projectM bridge ([visual bridge](visual-bridge.md)):
+the projectM bridge ([visual bridge](../lab/reference/guides/visual-bridge.md)):
 
 ```console mg-verify
 $ midigenesis generate --preset ambient --form a:4,b:4 --seed 9 --out short.mid --project short.mgproj
@@ -143,7 +143,7 @@ $ midigenesis presets
 57 presets
 ```
 
-The catalog is described in [the strategy catalog](../catalog/README.md); plans in MGL are covered in the
+The catalog is described in [the strategy catalog](../lab/reference/catalog/README.md); plans in MGL are covered in the
 [MGL reference](../mgl/README.md), and short pieces made this way are in [sample compositions](../samples/README.md).
 
 ## Part 2: the studio
@@ -152,4 +152,4 @@ The studio walkthrough moved to the [quickstart](quickstart.md) (MG-573): it fol
 studio opens with since MG-406 (the Create, Edit, Arrange and Review pages) and checks every menu name and
 key against the current command map. The classic layout described here before is still available with
 `--shell=classic`; its commands are listed in the [keyboard map](../lab/engineering/rounds/round3/ux/keyboard.md). How a song is stored,
-saved and restored is in the [workspace format guide](workspace-format.md).
+saved and restored is in the [workspace format guide](../lab/reference/guides/workspace-format.md).

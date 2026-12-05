@@ -2,7 +2,7 @@
 
 MG-574. The piano roll, the arrangement timeline, versions and branches, alternatives and shortcuts for people who
 edit in depth. Start with the [quickstart](quickstart.md) if you have not made a song yet. How songs are stored is in
-the [workspace format guide](workspace-format.md); AI composer sessions with providers have their own guide (MG-575).
+the [workspace format guide](../lab/reference/guides/workspace-format.md); AI composer sessions with providers have their own guide (MG-575).
 
 Every workflow below names the automated tests that exercise it. CTest `docs.round3_guide_mg574` fails when a
 workflow cites no registered test, when a menu path is not in the studio's current command map, or when a key in a

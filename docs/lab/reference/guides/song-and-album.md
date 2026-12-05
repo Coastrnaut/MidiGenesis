@@ -22,7 +22,7 @@ Three rules run through the whole chapter:
 
 - **Offline by default.** Nothing connects to any provider until you choose AI and accept. The studio starts with
   the offer to compose with AI, and composing offline is always one choice away; the
-  [quickstart](quickstart.md) shows the start screen, the connection dialog and every menu key.
+  [quickstart](../../../guides/quickstart.md) shows the start screen, the connection dialog and every menu key.
 - **Consent first.** Before the first request to Claude (or any server on another computer) the studio says what will
   be sent, to whom and why, and records your answer. A local LM Studio model is found on the loopback address only.
 - **Budget.** Every request first reserves its worst-case cost in the song workspace, in one save, before anything is
@@ -107,7 +107,7 @@ every seed, so spend variants on hook and engine options rather than seeds. When
 (for example a 2-bar intro below its minimum length), the compile uses a fallback and prints a
 `warning mgl.compile.engine_fallback` line naming the section, track, engine and reason;
 `midigenesis catalog ID` lists each engine's `min_section_bars=` and `min_register_span=`. Motif and phrase engines accept
-`PARAM chord_snap = 1` to move off-chord strong-beat notes to chord tones (see the [MGL guide](../mgl/README.md)).
+`PARAM chord_snap = 1` to move off-chord strong-beat notes to chord tones (see the [MGL guide](../../../mgl/README.md)).
 
 ```console mg-verify
 $ midigenesis mgl compile samples/morning_canon.mgl --seed 303 --out song.mid --project song.mgproj
@@ -137,7 +137,7 @@ Measure the compiled song and read the numbers as alarms:
   the collisions before and after; in the studio **Tools > Register planner...** applies the suggestion as one undo
   step and leaves locked tracks alone; over MCP `mgl.registers`.
 - Against the brief: `midigenesis adherence song.mid --brief brief.json` (or the plan `.mgl`) lists every tempo, key,
-  meter, section, role and pitch-class item as met or not, with its region ([tutorial](tutorial.md)); over MCP
+  meter, section, role and pitch-class item as met or not, with its region ([tutorial](../../../guides/tutorial.md)); over MCP
   `evaluate.adherence`.
 
 ### S5 Critique
@@ -152,7 +152,7 @@ change is a candidate: it waits for your approval and never touches locked mater
 Repeat S3 to S5 at most 3 times, keep the best version and stop when no check improves. Offline, without a model,
 `midigenesis_ws compose DIR --rounds 3` composes a song in a workspace and runs up to 3 critique/revision rounds itself,
 each kept round a draft candidate (over MCP `song.compose_draft`); see the
-[workspace command line](workspace-cli.md#composing-a-song-with-revision-rounds). `evolve.refine` previews a
+[workspace command line](../../../guides/workspace-cli.md#composing-a-song-with-revision-rounds). `evolve.refine` previews a
 bounded refinement and `evolve.refine_keep` keeps its best state as a candidate; `evolve.search` and `evolve.rank`
 use the melody guard bands by default and can require that the gate passes. Every revision is a candidate you
 approve or reject in the Approvals tab.
@@ -168,7 +168,7 @@ Narrow the choice to two versions, then listen blind:
    `midigenesis listen package --variants VARIANTS.json --out out/listen/song1 --key out/listen-keys/song1.json`
    and keep the key away from the listening folder.
 3. Fill the sheet and rank with `midigenesis listen rank --key out/listen-keys/song1.json --sheet out/listen/song1/sheet.csv --text`
-   ([listening loop](../lab/owner/listening-loop.md)). This is the only quality judgement in the chapter.
+   ([listening loop](../../owner/listening-loop.md)). This is the only quality judgement in the chapter.
 
 ### S8 Export
 
@@ -182,7 +182,7 @@ only after you approved it in the studio; no MCP tool writes a file.
 
 An album lives in one song workspace: a bible (album motifs as MGL THEME bodies, a harmonic signature, an instrument
 palette, a tempo band and a key set) and an ordered track list. Each track is a branch `album-<id>`. The format and
-every command are in the [workspace command line guide](workspace-cli.md#albums-mg-629); a 4-track example is
+every command are in the [workspace command line guide](../../../guides/workspace-cli.md#albums-mg-629); a 4-track example is
 `tests/fixtures/album/album.json`.
 
 ### Create the workspace and the bible
@@ -225,7 +225,7 @@ tracks, with the listening loop of S7 (`midigenesis listen package` and `midigen
 ## Claude Code over MCP
 
 Claude Code (or another MCP host) can run the offline parts of the stages itself, acting as the planner and critic.
-Register `midigenesis_mcp` as shown in [registering the server](../mcp/host-configuration.md); for a song workspace use
+Register `midigenesis_mcp` as shown in [registering the server](../../../mcp/host-configuration.md); for a song workspace use
 `midigenesis_ws_mcp --workspace out/song1 --grant-propose`. The servers have no shell, file or network tools.
 
 - Read: `workspace.open_session`, `workspace.open_project`, `score.summary`, `score.sections`, `song.read`.
@@ -312,9 +312,9 @@ the driver `tests/repo_check/r6-273/song_album_driver.cmake`
 
 ## Related
 
-- [Quickstart](quickstart.md), [AI composer guide](ai-composer.md), [MGL guide](../mgl/README.md),
-  [MCP protocol](../mcp/protocol.md), [workspace command line](workspace-cli.md),
-  [pairwise judge](pairwise-judge.md), [listening loop](../lab/owner/listening-loop.md), [prompt aliases](prompt-aliases.md),
+- [Quickstart](../../../guides/quickstart.md), [AI composer guide](../../../guides/ai-composer.md), [MGL guide](../../../mgl/README.md),
+  [MCP protocol](../mcp/protocol.md), [workspace command line](../../../guides/workspace-cli.md),
+  [pairwise judge](pairwise-judge.md), [listening loop](../../owner/listening-loop.md), [prompt aliases](prompt-aliases.md),
   [genre profiles](genre-profiles.md).
 - Research: `docs/lab/production-strategy.md` and `docs/lab/engineering-plan.md`.
 - Specification: `specs/640-mg-640-song-and-album-guide/`.

@@ -8,7 +8,7 @@ main; each statement is listed with its source and test under "Source facts". Th
 
 MidiGenesis does not promise how long anyone keeps anything. It tells you what it stores itself, what it deletes when
 you ask, and where copies can remain. What a provider keeps is the provider's own statement, quoted with sources in the
-[provider privacy notice](provider-privacy-notice.md).
+[provider privacy notice](../lab/reference/guides/provider-privacy-notice.md).
 
 ## Provider data flow
 
@@ -118,7 +118,7 @@ them or until the provider's own rules apply.
 **Local server log.** With the local server (LM Studio), LM Studio may keep its own log of your prompts and replies
 (its `logSensitiveData` server setting); MidiGenesis's transcript, redaction and deletion settings do not cover that
 log. The consent text and the privacy summary state this and show whether the setting reads as on, off or unknown;
-see the [provider privacy notice](provider-privacy-notice.md#local-server-on-this-computer-lm-studio-and-qwen-example).
+see the [provider privacy notice](../lab/reference/guides/provider-privacy-notice.md#local-server-on-this-computer-lm-studio-and-qwen-example).
 
 ## Archives, backups and exports
 
@@ -206,8 +206,8 @@ owned by MG-150 in the register, so the generated model lists them as open. This
 ## Related documents
 
 - [AI composer guide](ai-composer.md): local or cloud, modes, what is saved and when.
-- [Provider privacy notice](provider-privacy-notice.md): recipients and what each provider says it keeps.
-- [Provider operations](provider-operations.md): every pipeline layer in reference depth.
+- [Provider privacy notice](../lab/reference/guides/provider-privacy-notice.md): recipients and what each provider says it keeps.
+- [Provider operations](../lab/reference/guides/provider-operations.md): every pipeline layer in reference depth.
 - [Threat model](../lab/engineering/security/threat-model.md) and [security reference](../lab/engineering/security/security.md).
 
 ## Source facts

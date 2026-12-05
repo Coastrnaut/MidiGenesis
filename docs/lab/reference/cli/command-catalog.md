@@ -2,7 +2,7 @@
 
 Generated from the studio registration table by `mg_core_tests r6_studio_catalog_check docs docs/cli/command-catalog.md --write` (MG-684, R6-062); do not edit by hand. `governance.r6_studio_catalog_docs` fails when this page is stale.
 
-The same catalog is machine-readable: `midigenesis_ws studio --help --json` or `midigenesis_studio_core studio --help --json` (one `mg.studio.cli/1` envelope, command `help`, result schema [studio-catalog.schema.json](schema/studio-catalog.schema.json)); `studio <group> --help --json` lists one group.
+The same catalog is machine-readable: `midigenesis_ws studio --help --json` or `midigenesis_studio_core studio --help --json` (one `mg.studio.cli/1` envelope, command `help`, result schema [studio-catalog.schema.json](../../../cli/schema/studio-catalog.schema.json)); `studio <group> --help --json` lists one group.
 
 Catalog version: mg.studio.catalog/1 minor 5
 

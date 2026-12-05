@@ -5,7 +5,7 @@ reading and writing `.mgproj`, MIDI and JSON files). `midigenesis_ws` opens song
 same workspace service, project lock and command format as the studio. It makes no network connections.
 
 How a workspace is stored (folder, schema by migration, versions, recovery, backups, portable archive, upgrades)
-and the restore procedure are in the [workspace format guide](workspace-format.md).
+and the restore procedure are in the [workspace format guide](../lab/reference/guides/workspace-format.md).
 
 ## Commands
 

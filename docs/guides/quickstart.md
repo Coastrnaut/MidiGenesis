@@ -198,6 +198,6 @@ Tested by `test_offline_fallback_panel`, `core.offline_fallback`, `test_start_sc
 ## Next steps
 
 - [AI composer guide](ai-composer.md): modes, roles and providers, consent, cost, what is saved and interrupted work.
-- [Making a full song and an album](song-and-album.md): the song stages, guards, budget, blind listening and the album.
+- [Making a full song and an album](../lab/reference/guides/song-and-album.md): the song stages, guards, budget, blind listening and the album.
 - [Professional guide](professional.md): the piano roll in depth, arrangement, versions, alternatives and shortcuts.
 - [Privacy and security guide](privacy-security.md) and [troubleshooting](troubleshooting.md).
