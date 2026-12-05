@@ -2,8 +2,8 @@
  "schema": "midigenesis.paper.ledger.v1",
  "scope": "computational-only; no participant research",
  "baseline": "6e97dd06f563ef370748d0d44026196355d76552",
- "current": "RP-179",
- "next_action": "RP-179 done; next: add Table A1 / paper-code-mismatches rows when engineering reports commits for the six RP-179 chores (qnam-no-resend, cli-lock-actor, portable-math-determinism, budget-estimate-honesty, musicxml-fidelity)",
+ "current": "RP-180",
+ "next_action": "RP-180: Spec Kit flow, oa.py pass support and citation-health data, fact-check agents, five referees, verifiers, answers, integration, regrade",
  "features": [
   {
    "id": "RP-001",
@@ -3447,6 +3447,17 @@
    ],
    "blockers": [],
    "spec": "specs/rp-179-peer-review-panel"
+  },
+  {
+   "id": "RP-180",
+   "title": "Second review wave and fact audit: citation-health data for every cited work from OpenAlex (retractions, versions of record for preprints, citation counts, newest citing works), an independent fact check of every number, citation-attributed finding and code statement in the manuscript, and five new referee lenses (computational creativity and composition practice, programming languages and DSL design, research software and reproducibility, music copyright and licensing, DAW and music-production practice) with forward-citation chasing seeded by the citation-health data; independent verifiers; answers, integration, regrading and manuscript update",
+   "kind": "review",
+   "priority": "P1",
+   "acceptance": "specs/rp-180-review-wave-fact-audit: docs/lab/paper/review2/ with citation-health.json/.md covering every work in sources.json (retracted 0 or flagged, preprints with a found version of record listed), fact-check reports covering every manuscript section with each wrong statement fixed or justified, five referee reports, lit/review-round16-*.json verifications, every new objection answered with a type, claim-strength.md round-2 grades, manuscript 7.1 updated, metered OpenAlex spend within the pass cap, 0 unticked checklist items",
+   "status": "in_progress",
+   "evidence": [],
+   "blockers": [],
+   "spec": "specs/rp-180-review-wave-fact-audit"
   }
  ],
  "baseline_note": "Pinned 2026-12-03 at origin/main 6e97dd06 (previous value aa2f8a9c did not match docs/research.md, which names 00e82f9b; changes since 00e82f9b are listed in baseline.md).",
@@ -4184,6 +4195,11 @@
    "date": "2026-12-04",
    "feature": "RP-179",
    "event": "done: peer-review panel answered; grades 4/11/5/0 -> 3/12/5/0; 13 links, 30 contrary entries; manuscript 7.1"
+  },
+  {
+   "date": "2026-12-05",
+   "feature": "RP-180",
+   "event": "started: second review wave and fact audit (owner request: more counterarguments, review the facts again, use OpenAlex to build more data)"
   }
  ]
 }
