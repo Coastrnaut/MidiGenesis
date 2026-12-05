@@ -95,7 +95,7 @@ no-op build, touch build, ctest list, ctest) and compares the report's field nam
    priority, source_revision, source_dirty, binary_dir, logical_processors, vs_projects, autogen_projects,
    compiler_cache_status, steps`, each step holding `step, command, exit_code, started_utc, seconds, log`.
 2. **Given** a binary folder that is the preset's own build tree, a configure step on a folder that already holds a
-   CMake cache, an unknown step name or an unknown preset, **When** the timing runner runs, **Then** it refuses with
+   CMake cache, an unknown step name, an unknown preset or a missing touch file, **When** the timing runner runs, **Then** it refuses with
    exit 2 and builds nothing.
 3. **Given** a failing configure or clean-build step, **When** the timing runner runs, **Then** it stops after that
    step, still writes the report, and exits 1; any other failed step also gives exit 1.
@@ -124,6 +124,9 @@ it, and compares the summary field names with the recorded field list.
    `midigenesis campaign --resume <dir>` and the summary's `campaignReport` shows the resumed session.
 3. **Given** no configuration without `RESUME`, or no `midigenesis` program found, **When** the campaign runner runs,
    **Then** it refuses with exit 2 and starts nothing.
+4. **Given** a campaign that runs longer than the runner's timeout, **When** the campaign runner runs, **Then** the
+   campaign is stopped, the summary's `exitCode` is null with a note that it was stopped at the timeout, and the
+   runner exits 1.
 
 ---
 
