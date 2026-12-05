@@ -30,7 +30,6 @@ const std::set<std::string> kExcluded = {
     "tests/scripts/test_scope_check.py",
 };
 const std::vector<std::pair<std::string, std::string>> kAllowlist = {
-    {"scripts/ledger.py", "historical real-validation gate labels for MG-070..MG-074 (round-1 records)"},
     {"CLAUDE.md", "states the removal rule for agents"},
     {"docs/lab/engineering/research/round2-musical-intelligence.md", "round-2 policy statement naming the removed scope"},
 };
@@ -155,7 +154,7 @@ void selfTest(Cases& c, const Context& ctx) {
         t.write("specs/001-x/spec.md", capitalised(terms[0]) + " history\n");
         t.write("docs/lab/engineering/rounds/archive/old.json", "{\"name\": \"" + upper(terms[1]) + "\"}\n");
         t.write(".autonomy/log.txt", terms[5] + "\n");
-        t.write("scripts/ledger.py", "LABEL = \"real " + capitalised(terms[0]) + " inference\"\n");
+        t.write("CLAUDE.md","LABEL = \"real " + capitalised(terms[0]) + " inference\"\n");
         t.write("src/build/generated.cpp", "// " + terms[0] + "\n");
         const auto o = runOn(t);
         c.expect("excluded-and-allowlisted-paths-pass", o.exit == 0, "excluded or allowlisted path was flagged");
