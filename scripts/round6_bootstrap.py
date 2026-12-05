@@ -731,7 +731,14 @@ def cmd_plan_section(a) -> int:
     return 0
 
 
+def _retired(successor: str) -> int:
+    """MG-870 retired scripts/ledger.py, which this subcommand ran; MG-873 retires this script."""
+    print(f"REFUSED this subcommand ran scripts/ledger.py, retired by MG-870; use `{successor}`")
+    return 2
+
+
 def cmd_dry_run(a) -> int:
+    return _retired("mg_ledger round bootstrap dry-run --workdir DIR")
     rc, rep = dry_run(load_proposal(a.proposal), Path(a.ledger), Path(a.workdir), experiments=beside(a.proposal))
     for e in rep["errors"]:
         print("REFUSED", e)
@@ -797,6 +804,7 @@ def cmd_amend_apply(a) -> int:
 
 
 def cmd_amend_dry_run(a) -> int:
+    return _retired("mg_ledger round amend dry-run --workdir DIR")
     rc, rep = amend_dry_run(Path(a.ledger), Path(a.workdir), manifest_path=a.manifest, name=a.amendment,
                             id_map_path=a.id_map)
     print("amend-round6:", rep["amend_out"])
