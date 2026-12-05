@@ -87,7 +87,9 @@ class Names(unittest.TestCase):
                             "--show-only=json-v1"], capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stderr)
         listed = {t["name"] for t in json.loads(r.stdout)["tests"]}
-        missing = sorted(set(names) - listed)
+        # build.parallel_compile checks the Visual Studio project file, so only VS-generator trees register it.
+        generator_only = {"build.parallel_compile"}
+        missing = sorted(set(names) - listed - generator_only)
         self.assertEqual(missing, [], f"{len(missing)} test(s) of the snapshot are no longer registered")
 
 
