@@ -67,14 +67,14 @@ if(MIDIGENESIS_BUILD_QT)
     mg_apply_flags(bench_tool)
 endif()
 
-# Independent oracle over the reference bundle written by test_export (fixture ordering).
-if(MIDIGENESIS_BUILD_QT AND Python3_FOUND)
+# Independent oracle over the reference bundle written by test_export (fixture ordering); C++ oracles since MG-861.
+if(MIDIGENESIS_BUILD_QT)
     set_tests_properties(test_export PROPERTIES FIXTURES_SETUP export_bundle)
-    add_test(NAME oracle.export_bundle COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/oracles/bundle_oracle.py" "${CMAKE_BINARY_DIR}/artifacts/Composition_ref")
+    add_test(NAME oracle.export_bundle COMMAND mg_oracle_bundle "${CMAKE_BINARY_DIR}/artifacts/Composition_ref")
     set_tests_properties(oracle.export_bundle PROPERTIES FIXTURES_REQUIRED export_bundle)
     # MG-295: exact keyswitch / clamp / mixed-chord / lane re-derivation on the articulation fixture.
     set_tests_properties(test_production_midi PROPERTIES FIXTURES_SETUP production_ref)
-    add_test(NAME oracle.production_midi_fixture COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/oracles/smf_reader_independent.py"
+    add_test(NAME oracle.production_midi_fixture COMMAND mg_oracle_smf
              "${CMAKE_BINARY_DIR}/artifacts/production_ref/fixture" --project "${CMAKE_BINARY_DIR}/artifacts/production_ref/fixture.mgproj"
              --lanes "${MG_FIXTURE_DIR}/production/lanes_expression.json")
     set_tests_properties(oracle.production_midi_fixture PROPERTIES FIXTURES_REQUIRED production_ref
