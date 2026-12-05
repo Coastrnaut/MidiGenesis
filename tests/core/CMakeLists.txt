@@ -293,7 +293,7 @@ add_test(NAME core.r6_exit_table_unified COMMAND mg_core_tests r6_studio_core_ch
 set_tests_properties(core.r6_studio_envelope core.r6_studio_exit_codes core.r6_studio_dry_run core.r6_studio_core_host
                      core.r6_exit_table_unified PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_core_check: OK")
 # MG-666 (R6-002): statistics parity program (links mg_core only, every preset): paired_stats.h against published worked
-# examples here; governance.r6_stats_parity compares the Python package scripts/r6/stats with its `write` output.
+# examples here; governance.r6_stats_parity compares the Python module scripts/experiments/stats.py with its `write` output.
 mg_test_program(mg_core_tests r6_stats_parity r6/runner/stats_parity.cpp)
 target_link_libraries(r6_stats_parity PRIVATE mg_core)
 mg_apply_flags(r6_stats_parity)

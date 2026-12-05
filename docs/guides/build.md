@@ -236,7 +236,7 @@ built with the normal presets, never installed). Each check is a subcommand regi
 runs them. `mg_repo_check list` names the subcommands and `mg_repo_check self-test` runs the shared helper tests. A new
 repository check is a `mg_repo_check` subcommand (one file in `tools/repo_check/checks/`, its registration in
 `tests/repo_check/batches/`, its parity record in `tests/repo_check/parity/`), never a new `scripts/*.py`; the Round 6
-experiment pipeline `scripts/r6/` stays Python. `governance.r6_no_python_tooling` (MG-869) fails on any Python or
+experiment pipeline `scripts/experiments/` stays Python. `governance.r6_no_python_tooling` (MG-869) fails on any Python or
 PowerShell file outside the allowed places listed in [scripts/README.md](../../scripts/README.md).
 
 The engineering runners are CMake scripts: the batch gate `cmake --workflow --preset gate` (or `cmake
