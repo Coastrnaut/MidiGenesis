@@ -15,8 +15,7 @@ if(Python3_FOUND)
     # `ledger.py record` on the new manifest.
     set_tests_properties(governance.run_gates_worktree PROPERTIES TIMEOUT 600 ENVIRONMENT "MG_CMAKE=${CMAKE_COMMAND}")
     # MG-133 governance.sbom: mg_repo_check sbom, tests/repo_check/batches/r6-281.cmake (MG-856).
-    # MG-299: distribution claim register, bundled optional assets, license texts, LGPL relinking/source text, SBOM
-    add_test(NAME governance.distribution COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_distribution_check.py")
+    # MG-299 governance.distribution: mg_repo_check distribution, tests/repo_check/batches/r6-281.cmake (MG-856).
     # OD-3 governance.qt_attribution: mg_repo_check qt-attribution (with the check-package cases),
     # tests/repo_check/batches/r6-281.cmake (MG-856).
     # MG-137 governance.baseline_negative / baseline_integrity: mg_ledger baseline, tests/ledger_cpp/CMakeLists.txt (MG-839).
