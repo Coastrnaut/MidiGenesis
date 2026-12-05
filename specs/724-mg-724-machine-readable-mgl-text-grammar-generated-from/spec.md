@@ -155,6 +155,8 @@ hand-written reference page point to the generated files.
 
 - **FR-001**: The system MUST hold one production table for MGL version 1 (plan language with start symbol `document` and
   the patch statement with start symbol `patch`) in the Qt-free core, from which both published forms are generated.
+  `patch` is also one alternative of `statement` inside `document` (the parser has one entry point), so a PATCH statement
+  is valid both alone as a start symbol and inside a plan.
 - **FR-002**: The system MUST generate an ISO 14977-style EBNF text with a header carrying the grammar id
   `midigenesis.mgl.grammar.v1`, the revision, the table sha256 and the quoting convention (keyword terminals in double
   quotes, identifier values in single quotes).
@@ -165,7 +167,10 @@ hand-written reference page point to the generated files.
 - **FR-004**: The system MUST publish a JSON Schema for the grammar format and the JSON grammar MUST validate against it
   with 0 diagnostics.
 - **FR-005**: `midigenesis mgl grammar [--json | --schema] [--out FILE]` MUST print or write the EBNF (default), the JSON
-  grammar or its schema; any other option or a positional argument MUST exit 2 with usage. No new exit code.
+  grammar or its schema; `--json` together with `--schema`, any other option or a positional argument MUST exit 2 with
+  usage; a file that cannot be written with `--out` MUST exit 3 (existing I/O code). No new exit code. The command reads
+  no input and its result is the printed or written text; the checks report plain pass/fail lines of their CTest
+  programs. No studio JSON envelope or `result.outcome` value is involved or changed.
 - **FR-006**: Every keyword the lexer reserves MUST appear as a keyword terminal in at least one production, and every
   keyword terminal in the table MUST be a lexer keyword.
 - **FR-007**: Every production MUST have at least one sentence; every sentence MUST parse with 0 error diagnostics; the
@@ -178,7 +183,7 @@ hand-written reference page point to the generated files.
 - **FR-011**: The MG-149 contract EBNF and `docs/mgl/grammar.md` MUST point to the generated grammar as the authoritative
   grammar; the parser keeps its recursive-descent code unchanged in behaviour.
 - **FR-012**: The checks MUST include planted-defect self-checks for missing keyword, production without sentence,
-  non-parsing sentence, dangling non-terminal and stale file, each detected.
+  non-parsing sentence, dangling non-terminal, stale file and missing superseded pointer (six defects), each detected.
 - **FR-013**: The feature MUST work offline with zero outbound connections and 0 USD; no provider is contacted, no
   credentials or user paths appear in any output or evidence.
 
@@ -200,7 +205,7 @@ hand-written reference page point to the generated files.
 - **SC-003**: The three committed grammar files are byte-identical to the export (`fresh 3/3`).
 - **SC-004**: The JSON grammar validates against its schema with 0 diagnostics; the planted negative case yields at least
   one diagnostic.
-- **SC-005**: All five planted defects of FR-012 are detected.
+- **SC-005**: All six planted defects of FR-012 are detected.
 - **SC-006**: `ctest --preset windows-msvc-release -R "^(core\.r6_mgl_grammar_export|core\.r6_mgl_grammar_conformance|governance\.r6_mgl_grammar_fresh)"`
   lists 3 tests and all pass; evidence logs are written under `.autonomy/evidence/MG-724/`.
 
