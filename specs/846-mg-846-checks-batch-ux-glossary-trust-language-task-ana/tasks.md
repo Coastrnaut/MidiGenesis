@@ -51,7 +51,7 @@ Independent test: `ctest -R "^governance\.r6_repo_check_batch_parity$"`; `git ls
 - [x] T022 Run the named tests and the 16 switched tests plus the smoke (Qt, via ctest) in windows-msvc-release; then the full Release ctest (-j 8, below normal); rerun load timeouts alone
 - [x] T023 Core-release build and tests: skipped (B6, the lead's gate covers)
 - [x] T024 Write .autonomy/evidence/MG-846/summary.md (command, exit code, log sha256, revision per log); checklist count 0
-- [ ] T025 Final report (P9)
+- [x] T025 Final report (P9)
 
 ## Dependencies
 
@@ -62,3 +62,7 @@ parallel to each other.
 ## Implementation strategy
 
 MVP: the glossary check end to end (T004, T009). Then the other four in parallel files, then parity and the switch.
+
+## Phase 7: Convergence
+
+- [x] T026 Copy the configure, Release build, named-test, full-suite and rerun logs from out/mg846/ into .autonomy/evidence/MG-846/logs/ (no home paths) and point summary.md at them per FR-009 (partial)
