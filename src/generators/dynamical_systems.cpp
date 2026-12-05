@@ -268,9 +268,15 @@ void registerDynamicalSystemStrategies(GeneratorRegistry& r) {
         {"ds_standard_map_two_voice", "Standard-map two voice",
          "Dyads from the Chirikov standard map: angle in the lower voice, momentum in the upper voice.", "Chirikov (1979) standard map"},
     };
+    // RP-179 (C20): the Thomas, Ikeda, circle-map and standard-map engines use mg::pmath sin/cos (bit-identical on every
+    // conforming platform) instead of the C library. Only ds_ikeda_dynamics changed its catalog fixture output, so it is
+    // version 2 (v1 fixture sha256 ad63fb7e62844daa7e5c3556f96e282d2effde2cb5d7568a515c5a45a2dc434c, computed with the
+    // MSVC UCRT std::sin/std::cos); the other three kept their fixture bytes and stay version 1.
     for (const auto& d : defs) {
         std::string id = d.id;
-        addStrategy(r, makeInfo(d.id, d.name, "chaos", {TrackRole::Lead}, d.desc, std::string(d.src) + "; original implementation"),
+        StrategyInfo info = makeInfo(d.id, d.name, "chaos", {TrackRole::Lead}, d.desc, std::string(d.src) + "; original implementation");
+        if (id == "ds_ikeda_dynamics") info.version = 2;
+        addStrategy(r, std::move(info),
                     [id](const StrategyInput& in, RandomStream& rng) -> RV { return dynamicalStrategy(id, in, rng); });
     }
 }

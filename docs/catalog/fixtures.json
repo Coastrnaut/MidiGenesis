@@ -491,37 +491,37 @@
    "notes": 47,
    "provenance": "Genre drum conventions; original patterns",
    "sha256": "5b6f861b9cdb3b0577a3af0ff9672a43a21d61039ecb7c362357e5b75347b79e",
-   "version": 1
+   "version": 2
   },
   "drums_breakbeat": {
    "notes": 116,
    "provenance": "Genre drum conventions; original patterns",
    "sha256": "3192ff64b4270a2c707b563311d967d39546feefa5e763e113b1f2c387e981d4",
-   "version": 1
+   "version": 2
   },
   "drums_broken_beat": {
    "notes": 131,
    "provenance": "Genre drum conventions; original patterns",
    "sha256": "aef716b53845b12fce17d7c123da3a188e483010ada3635a9c740c9415393047",
-   "version": 1
+   "version": 2
   },
   "drums_four_on_floor": {
    "notes": 110,
    "provenance": "Genre drum conventions; original patterns",
    "sha256": "2e79c0ec33b201a0f988c3269a2f41bbe5411b5133005d2b9b3e55b8743e25e7",
-   "version": 1
+   "version": 2
   },
   "drums_half_time": {
    "notes": 105,
    "provenance": "Genre drum conventions; original patterns",
    "sha256": "78aa33a8a103a18ab3df20d39bca0319c1d9647dffec93fd8b9a139a62732d6a",
-   "version": 1
+   "version": 2
   },
   "drums_rock": {
    "notes": 122,
    "provenance": "Genre drum conventions; original patterns",
    "sha256": "eb24748b85c9ee1fad119d71a20db712e554a600492725f1e4d13629ec439b6e",
-   "version": 1
+   "version": 2
   },
   "ds_circle_map_lock": {
    "notes": 38,
@@ -532,8 +532,8 @@
   "ds_ikeda_dynamics": {
    "notes": 64,
    "provenance": "Ikeda (1979) ring-cavity map, planar form (Hammel, Jones, Moloney 1985); original implementation",
-   "sha256": "ad63fb7e62844daa7e5c3556f96e282d2effde2cb5d7568a515c5a45a2dc434c",
-   "version": 1
+   "sha256": "81053f18092299abbbba440112b7b5ee9bf5a3e635b7fbe6a821e8be6d25c879",
+   "version": 2
   },
   "ds_rossler_spikes": {
    "notes": 70,
