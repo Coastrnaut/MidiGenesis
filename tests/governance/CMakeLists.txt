@@ -39,9 +39,7 @@ if(Python3_FOUND)
     # B6 governance.qt_free_core(_selftest): mg_repo_check qt-free-core, tests/repo_check/batches/r6-272.cmake (MG-848).
     # MG-336 governance.edit_paths(_negative): mg_repo_check edit-paths, tests/repo_check/batches/r6-260.cmake (MG-836).
     # MG-144 governance.threat_model(_negative): mg_repo_check threat-model, tests/repo_check/batches/r6-272.cmake (MG-848).
-    # MG-145: frozen preregistration, sealed holdout, reproducibility manifest and pending human evidence
-    add_test(NAME governance.protocol_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_protocol_check.py")
-    add_test(NAME governance.protocol COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/protocol_check.py" check)
+    # MG-145 governance.protocol(_negative): mg_repo_check protocol, tests/repo_check/batches/r6-278.cmake (MG-854).
     # MG-146: round-2 gate audit (fabricated/stale passes, spec completeness, dependency chain) and owner review
     add_test(NAME governance.round2_audit COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/mg_unittest_parallel.py" "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_round2_audit.py")
     # MG-146 governance.owner_review: mg_ledger owner-review --check, tests/ledger_cpp/CMakeLists.txt (MG-839).
@@ -134,14 +132,8 @@ if(Python3_FOUND)
     add_test(NAME governance.r6_stats_parity COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/runner/test_stats_parity.py"
              --core-tests "$<TARGET_FILE:mg_core_tests>")
     set_tests_properties(governance.r6_stats_parity PROPERTIES LABELS governance PASS_REGULAR_EXPRESSION "r6_stats_parity: OK" TIMEOUT 300)
-    # MG-140: research source register (offline structural check + negative cases on temp copies)
-    add_test(NAME governance.research_register COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_research_check.py")
-    # RP-174: one-file-per-entry source register (register/), duplicate and union-merge-damage validator, shim,
-    # migration round trip and temp-repo merge cases.
-    add_test(NAME governance.source_register_duplicates COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/source_register_check.py")
-    set_tests_properties(governance.source_register_duplicates PROPERTIES LABELS governance PASS_REGULAR_EXPRESSION "source register: 0 errors, [0-9]+ warnings")
-    add_test(NAME governance.source_register_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_source_register_check.py")
-    set_tests_properties(governance.source_register_negative PROPERTIES LABELS governance TIMEOUT 300)
+    # MG-140 governance.research_register: mg_repo_check research-register; RP-174 governance.source_register_duplicates
+    # and governance.source_register_negative: mg_repo_check source-register; tests/repo_check/batches/r6-278.cmake (MG-854).
     # MG-303 ux.task_analysis(_negative): mg_repo_check task-analysis, tests/repo_check/batches/r6-270.cmake (MG-846).
     # MG-290: research backlog (items, evidence, sources, before/after measurements against the committed reports)
     add_test(NAME governance.research_backlog COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/research_backlog.py" check)
@@ -258,8 +250,8 @@ if(Python3_FOUND)
     # and oracle.validity_statistics moved to tests/oracles/stats/Register.cmake (C++ oracle, MG-863).
     # Round 3 UX/design document checks (MG-309..MG-313).
     include("${CMAKE_CURRENT_SOURCE_DIR}/round3_ux.cmake")
-    # Round 3 research review gate (MG-316).
-    include("${CMAKE_CURRENT_SOURCE_DIR}/round3_research.cmake")
+    # Round 3 research review gate (MG-316) research.review_gate(_negative): mg_repo_check research-review,
+    # tests/repo_check/batches/r6-278.cmake (MG-854).
     # Round 3 documentation guides (MG-575..MG-577): moved to tests/repo_check/batches/r6-273.cmake (mg_repo_check
     # guide-facts, MG-849).
     # Round 4 and Round 5 research notes (MG-583, MG-613): tests/repo_check/batches/r6-274.cmake (MG-850).
