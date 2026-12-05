@@ -4329,6 +4329,11 @@
    "date": "2026-12-05",
    "feature": "RP-184",
    "event": "done: Paper v2 prebuild (frozen decision rules, regrade worksheet 80 reasons, sections 5-7 draft with 486 placeholders, red-team and fact-check briefs); tail after R6-090 about one working day"
+  },
+  {
+   "date": "2026-12-05",
+   "feature": "RP-031",
+   "event": "owner rule (engineering session, relayed by the engineering lead): every experiment keeps every produced song as a .mid for DAW import; research runs (RP-031 P2, listening sets, paper experiments) write out/experiments/<id>/<run-utc>/songs/<arm>/<unit>_s<seed>.mid with .mgl/.mgproj where present and songs/index.csv (arm, unit, seed, model, sha256); nothing overwritten or deleted; only paths and hashes committed"
   }
  ]
 }
