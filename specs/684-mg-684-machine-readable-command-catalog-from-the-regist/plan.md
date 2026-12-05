@@ -87,8 +87,12 @@ gate (the spec's detectable failure). Filling the record is one designated-membe
   regenerate command, version line `Catalog version: mg.studio.catalog/1 minor N`, exit-code table, placeholder table,
   one section per command: summary, side effect, needs, exit codes, outcomes, parameter and output schema as JSON code
   blocks, examples).
-- `Status validateParams(const CommandRow&, const Json&)`: when `catalog.params` is an object, `mg::mcp::validate`;
-  issues -> `studio.usage.params` with the first issue's pointer and message.
+- `Status validateParams(const CommandRow&, const Json&)`: when `catalog.params` is a closed object schema, the mg_core
+  JSON-Schema validator (`mg::ai::validateJsonSchema`, a superset of the MCP subset); issues -> `studio.usage.params` with
+  the first issue's pointer and message. src/cli may not include `midigenesis/mcp/` headers (architecture rule
+  cli-core-only, ADR 0006), so the in-library completeness check covers structure only (closed object root, typed output)
+  and core.r6_studio_catalog_schema asserts with `mg::mcp::checkSchema` that every catalog schema stays inside the MCP
+  subset (Clarification Q1).
 
 ### D3 Changes in run() (src/cli/studio_core.cpp, minimal)
 
@@ -238,6 +242,10 @@ globs studio_*.cpp, so studio_catalog.cpp needs no CMake source edit (re-configu
   host-specific example inputs.
 
 ## Known issues
+
+- Implementation note: a first draft included the MCP validator header in src/cli and failed governance.architecture
+  (rule cli-core-only); fixed at the cause by using the mg_core validator at run time and keeping the subset assertion in
+  the test program. The architecture rule is unchanged.
 
 - Concurrent branches (MG-667, MG-677, MG-707, MG-724) that register studio rows without a catalog record will fail
   `core.r6_studio_catalog_schema`, `governance.r6_studio_catalog_docs` and `cli.r6_studio_catalog_sufficiency` once both
