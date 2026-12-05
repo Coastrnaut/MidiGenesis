@@ -154,7 +154,9 @@ tests/repo_check/parity/r6-279.json
   the repository root, which is what `--root` names.
 - A2: The self-tests mutate copies of the live documents of the repository the program runs on (`--root`), as the
   Python scripts did with their own repository.
-- A3: The MG-540 claim patterns stay a private verbatim copy (as in the Python script).
+- A3: The MG-540 claim patterns stay a private verbatim copy (as in the Python script); the source is `kClaims` in
+  `tools/repo_check/checks/accessibility_review.cpp` (MG-847, the port of the MG-540 accessibility review check), so a
+  drift is found by comparing the two lists.
 - A4: The generated documents keep their `python -I scripts/...` generator lines (byte-identical render, spec
   Assumptions); historical specs, evidence and research-owned files that cite the scripts are not edited.
 - A5: Inputs that made the Python scripts crash with a traceback (for example a missing MG-628 protocol, a catalogue
