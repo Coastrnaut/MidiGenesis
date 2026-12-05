@@ -116,6 +116,7 @@ def main(argv):
     recs = cache["records"]
     gaps = []
     stopped = None
+    lookup_stopped = None
 
     def keyed(w):
         return {"openalex": norm_oa(w.get("openalex")), "doi": norm_doi(w.get("doi")), "arxiv": norm_arxiv(w.get("arxiv"))}
@@ -148,7 +149,7 @@ def main(argv):
                             recs[k] = one if one.get("id") else None
                     save_cache(cache)
         except Refused as e:
-            stopped = "batch lookups refused: " + str(e)
+            stopped = lookup_stopped = "batch lookups refused: " + str(e)
 
     def record_for(w):
         ids = keyed(w)
@@ -214,7 +215,8 @@ def main(argv):
         if not any(ids.values()):
             row["not_looked_up_reason"] = "no identifier in the register"
         elif rec is None:
-            row["not_looked_up_reason"] = "not returned by the index" if not stopped else "not covered: " + stopped
+            row["not_looked_up_reason"] = ("not returned by the index" if not lookup_stopped
+                                           else "not covered: " + lookup_stopped)
         else:
             row.update({"oa_id": rec["id"], "oa_type": rec.get("type"), "oa_publication_date": rec.get("publication_date"),
                         "is_retracted": rec.get("is_retracted"), "cited_by_count": rec.get("cited_by")})
@@ -234,12 +236,15 @@ def main(argv):
                 rt = norm_title(r.get("title"))
                 if not rt or r.get("type") == "preprint" or (rec and r.get("id") == rec.get("id")):
                     continue
-                title_ok = rt == tn or (len(min(rt, tn, key=len)) > 20 and (rt in tn or tn in rt))
-                name_ok = bool(sn) and sn in norm_title(r.get("authors"))
+                short, long_ = sorted((rt, tn), key=len)
+                # same title, or the same title with a subtitle added or dropped (prefix covering >= 60 %)
+                title_ok = rt == tn or (long_.startswith(short) and len(short) >= 0.6 * len(long_))
+                near = short in long_ and len(short) > 20
+                name_ok = bool(sn) and sn == surname(r.get("authors"))
                 if title_ok and name_ok:
                     best = dict(r, match="accepted")
                     break
-                if title_ok and best is None:
+                if (title_ok or near) and best is None:
                     best = dict(r, match="needs_check")
             if best:
                 row["vor_candidate"] = {k: best.get(k) for k in ("id", "doi", "title", "year", "venue", "type", "authors",
@@ -253,6 +258,8 @@ def main(argv):
     seeds = sorted([r for r in rows if r["citing"] and r["citing"]["recent"]],
                    key=lambda r: -len(r["citing"]["recent"]))
     not_looked = [r for r in rows if not r["looked_up"]]
+    vor_not_searched = [w["work_key"] for w in works if is_preprint(w) and w["work_key"] not in cache["vor"]
+                        and not (record_for(w) and published_location(record_for(w)))]
     summary = {"works": len(rows), "with_identifier": sum(1 for r in rows if any(r["ids"].values())),
                "looked_up": sum(1 for r in rows if r["looked_up"]), "not_looked_up": len(not_looked),
                "counted": len(counted), "counted_with_citing_page": sum(1 for r in rows if r["counted"] and r["citing"]),
@@ -260,7 +267,8 @@ def main(argv):
                "vor_found": [r["work_key"] for r in vor_found], "vor_needs_check": [r["work_key"] for r in vor_check],
                "recent_citing_seeds": [{"work_key": r["work_key"], "claims": r["claims"], "recent": len(r["citing"]["recent"])}
                                        for r in seeds],
-               "vor_searches_this_run": searches, "stopped": stopped,
+               "vor_not_searched": vor_not_searched, "vor_searches_this_run": searches,
+               "vor_searches_total": len(cache["vor"]), "stopped": stopped,
                "pass_budget": budget, "generated": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
     os.makedirs(os.path.dirname(OUT_JSON), exist_ok=True)
     with open(OUT_JSON, "w", encoding="utf-8", newline="\n") as f:
@@ -293,6 +301,7 @@ def write_md(s, rows, retracted, vor_found, vor_check, seeds, not_looked):
          "| Retracted | %d |" % len(retracted), "| Preprints with a version of record found | %d |" % len(vor_found),
          "| Version-of-record candidates needing a check | %d |" % len(vor_check),
          "| Counted works with citing works from %d on | %d |" % (RECENT_YEAR, len(seeds)),
+         "| Register preprints without a version-of-record search | %d |" % len(s["vor_not_searched"]),
          "| Collection stopped | %s |" % (s["stopped"] or "no"), "",
          "## Retracted works", ""]
     L += ["None of the looked-up works is marked retracted by the index." ] if not retracted else \
