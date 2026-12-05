@@ -257,16 +257,31 @@ wrapped around any provider:
 | duration | wall-clock time since the session started |
 | requests per minute | local pace; waits (cancellable) instead of refusing |
 
-- **Checked before sending.** Each attempt is compared with its worst case (one more request, a
-  pessimistic input estimate of about one token per two characters, the full `max_tokens` output and
-  the cost of both). If any limit could be crossed, the attempt is **not sent** unless an approver
-  explicitly allows that one attempt; without an approver it is refused with `limit_exceeded`
-  (`budget.requests`, `budget.cost`, ...).
+- **Checked before sending, on an estimate.** Each attempt is compared with its preflight estimate
+  (one more request, an input estimate of about one token per two characters, the full `max_tokens`
+  output and the cost of both from your prices). The preflight figures are **estimates, not provider
+  counts**: the input estimate is a character heuristic and is not a guaranteed upper bound (in the
+  recorded MG-286 Claude run the provider reported up to about 20 % more input tokens than the
+  estimate; CTest `core.budget_estimate_vs_recorded` checks the documented tolerance of +/-25 % and
+  reports such deviations). If any limit could be crossed, the attempt is **not sent** unless an
+  approver explicitly allows that one attempt; without an approver it is refused with
+  `limit_exceeded` (`budget.requests`, `budget.cost`, ...).
+- **Recorded spend comes from the provider.** After the exchange the ledger charges the tokens the
+  provider reported (input, cache creation, cache read and output), priced with your prices. Only
+  when the provider reports no usage is the preflight estimate charged, labeled "usage not reported".
 - **Prices are yours.** MidiGenesis ships no prices and no model ids. Enter the per-million-token
   prices from your provider's pricing page (for Claude: the official pricing page) for the exact
   model id you use. Without a price the cost reads `unknown (no price configured for model ...)`,
   never zero; with a cost limit set, an unknown price needs approval ("cost unknown").
-- **The ledger** lists every attempt: sent or not, retry index, reported tokens (or the worst case,
+- **No silent send without a price (RP-179 C12-R1).** A request to a billable model (a real provider
+  at a destination other than this computer: Claude, or a non-loopback compatible endpoint) whose
+  model has no input and output price is refused before sending with `budget.price_missing`.
+  Nothing is sent, nothing is retried and no other provider is tried. It is sent only when you
+  explicitly allow it in Provider studio (Cost and budget, "Send to a billable model without a
+  price"); that setting is stored, off by default, and every attempt it admits is marked
+  `approved-unpriced` in the ledger with an unknown cost. Approving an over-cap request does not
+  count as this approval. Loopback servers (LM Studio) and scripted mocks are not billable.
+- **The ledger** lists every attempt: sent or not, retry index, reported tokens (or the preflight estimate,
   labeled "usage not reported", when the provider reports none), and the estimated or unknown cost.
   Error responses with no usage are counted as requests and assumed not billed. The ledger holds
   counts and codes only, never prompt text or keys. It is a local estimate: your provider's console
@@ -291,8 +306,9 @@ project, so they survive closing the app and hold across every chain working on 
   arranger may use 5 requests"). Limits: requests, input tokens, output tokens and cost in micro-units of your price
   currency. 0 means unlimited. A role budget never lifts the session limit.
 - **Reserve before sending.** When a chain is built with a workspace budget binding (factory layer
-  `persistent_budget`, directly below `budget`), every attempt reserves its worst case first: one request, the
-  pessimistic input estimate, the full `max_tokens` and, when you entered a price, the worst-case cost rounded up.
+  `persistent_budget`, directly below `budget`), every attempt reserves its preflight estimate first: one request, the
+  input estimate (a character heuristic, not a provider count), the full `max_tokens` and, when you entered a price,
+  the estimated cost rounded up.
   The reservation is one workspace write transaction. The check counts charges plus open reservations plus this one,
   so calls that race through the writer queue, or through two store handles, cannot overspend. Refused attempts are
   never sent (`budget.persistent_refused`). If the reservation cannot be stored (read-only workspace, disk error),
