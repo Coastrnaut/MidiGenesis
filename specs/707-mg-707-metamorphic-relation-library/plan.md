@@ -39,7 +39,7 @@ Release on the gate machine; each transform is linear in the event count.
 **Constraints**: Qt-free, offline, deterministic (no clock, no randomness: parameters are explicit), no clamping, no
 silent coercion; inapplicable cases reported with a reason.
 
-**Scale/Scope**: 7 relations, 15 component classes, 24 R6-004 songs plus 4 constructed fixtures.
+**Scale/Scope**: 7 relations, 15 component classes, 24 R6-004 songs plus 4 constructed MGL fixtures and in-test constructed scores (e.g. a score without sections and with empty leading bars, so negative whole-bar shifts have applied cases).
 
 ## Constitution Check
 
