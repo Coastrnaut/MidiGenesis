@@ -10,7 +10,7 @@ description: "Task list for RP-157 Red team C20"
 
 **Tests**: no code tests; validation per quickstart.md (parse, columns, sha256, quote length).
 
-S = scratchpad `C:/Users/rpanc/AppData/Local/Temp/claude/86cb68cd55a1d0bc/11a82ecd-8dae-4e3c-9afd-47feb53dc079/scratchpad/redteam-c20/`
+S = scratchpad `%USERPROFILE%/AppData/Local/Temp/claude/86cb68cd55a1d0bc/11a82ecd-8dae-4e3c-9afd-47feb53dc079/scratchpad/redteam-c20/`
 
 ## Phase 1: Setup
 

@@ -6,7 +6,7 @@ Paths are relative to `docs/lab/paper/` unless they start with `specs/` or `docs
 Format: `- [ ] T### [P] [US#] description path`. No test tasks beyond the quickstart checks (research-only).
 
 ## Phase 1: Setup
-- [X] T001 Use scratch dir C:/Users/rpanc/AppData/Local/Temp/claude/86cb68cd55a1d0bc/11a82ecd-8dae-4e3c-9afd-47feb53dc079/scratchpad/sk-c01/ for extracted text and registry responses
+- [X] T001 Use scratch dir %USERPROFILE%/AppData/Local/Temp/claude/86cb68cd55a1d0bc/11a82ecd-8dae-4e3c-9afd-47feb53dc079/scratchpad/sk-c01/ for extracted text and registry responses
 
 ## Phase 2: Foundational
 - [X] T002 Re-read lit/C01.json and snapshot C01-R4's four links (DeepBach, AMT, MMM, SketchNet) with work_key, DOI and arXiv IDs to the scratch dir

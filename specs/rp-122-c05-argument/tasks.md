@@ -13,7 +13,7 @@ implemented
 **Tests**: No automated tests requested; validation is the quickstart checks (T011).
 
 **Organization**: by user story. `SCRATCH` =
-`C:/Users/rpanc/AppData/Local/Temp/claude/86cb68cd55a1d0bc/11a82ecd-8dae-4e3c-9afd-47feb53dc079/scratchpad/sk-c05/`.
+`%USERPROFILE%/AppData/Local/Temp/claude/86cb68cd55a1d0bc/11a82ecd-8dae-4e3c-9afd-47feb53dc079/scratchpad/sk-c05/`.
 The only repository write is `docs/lab/paper/argument-nodes/C05.md`; `argument-map.md` is not edited; no git writes.
 
 ## Phase 1: Setup
