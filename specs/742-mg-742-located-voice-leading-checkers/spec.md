@@ -18,6 +18,16 @@ implementation does not start until MG-728 is reported done. MG-725 (frozen defi
 `docs/lab/engineering/rounds/round6/contracts/theory-definitions.md`, sha256
 `c89e75d8ad9bfc4b3fac3832c6d2a9055f0bce514c21495b20d8357051a6a9a8`, finding schema in its section 15) is on main.
 
+## Clarifications
+
+### Session 2026-12-05
+
+- Q: Does this feature change existing metrics? → A: No; the checkers sit beside them and a test proves equal rates (FR-006, FR-008, User Story 2).
+- Q: May the product side read the reference checkers? → A: Allowed only as a black box (their outputs on the development split, through the `check` command); the reference code is frozen and is not edited, and its code and reading-decision notes are never opened (FR-011, User Story 3).
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound connections, 0 USD (FR-012).
+- Q: Which voice.* metrics must equal a rate derived from located findings? → A: The four that are rates of a rule this feature checks (`voice.parallel_perfect_rate`, `voice.crossing_rate`, `voice.spacing_wide_rate`, `voice.unresolved_tendency`); `voice.assignment_cost` (a mean displacement) and `voice.outer_contrary_motion` (a share of contrary motion, not a violation) are not rates of any rule and are only checked unchanged (lead decision, reversible).
+- Q: Does this feature add the performed-MIDI preprocessing step that definitions section 16 defers (snapping onsets, bridging short rests before D5)? → A: No; exact ticks are compared as the definitions' input-scope convention states, and the preprocessing step goes to a follow-up MG id in the next amendment window (lead decision, reversible; recorded in plan Known issues).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Each voice-leading rule reports where it fires (Priority: P1)
