@@ -68830,13 +68830,76 @@
       "spec_path": "specs/707-mg-707-metamorphic-relation-library",
       "scope": "A Qt-free library of score transforms with declared expectations: transposition (+/-1..11 semitones), tempo scaling (x0.5..x2), time shift (whole bars and sub-beat offsets), track reorder, MIDI channel remap (drum channel 10 held fixed), enharmonic respelling (MGL note and chord spellings) and section reorder (MGL SECTION order). Each relation has a typed transform on Composition (and, for spelling and section order, on the MGL document), an inverse where one exists, and an expectation kind per component class: `invariant` (value unchanged within tolerance), `equivariant` (output moves by the stated map, e.g. pitch +k, seconds x1/s, per-track values permuted), `known-change` (direction stated) or `undeclared` (no claim)",
       "acceptance": "Every relation round-trips through its inverse to a byte-identical SMF on the R6-004 songs; drum channel 10 is never remapped; enharmonic respelling of every MGL note and chord spelling compiles to the same SMF in the engine-free case; tests named here pass; `ctest --preset windows-msvc-release -R \"^(core\\.r6_metamorphic_transforms|core\\.r6_metamorphic_inverse)\"` passes",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
-      "started_utc": null,
-      "updated_utc": null,
-      "checks": [],
-      "evidence": [],
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "b5fb1eeaaf61fc1a41c0c196cd8ff44cf41ac1f2",
+      "started_utc": "2026-12-05T14:41:28+00:00",
+      "updated_utc": "2026-12-05T16:14:29+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake --preset windows-msvc",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-707/20261205T155929Z/configure.log",
+          "log_sha256": "0bf8e3ca416345bb2c7fb2d1e5e2a2491444c47ab728dd568548e3ba4da32d49",
+          "kind": "native-windows",
+          "run_id": "20261205T155929Z",
+          "tests": ".*"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake --build --preset windows-msvc-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-707/20261205T155929Z/build-release.log",
+          "log_sha256": "b4dbc2edca3f53977cf0a69f4d0adf7e3daff8f1c14f266e3343ea6923b087e2",
+          "kind": "native-windows",
+          "run_id": "20261205T155929Z",
+          "tests": ".*"
+        },
+        {
+          "name": "test-release",
+          "command": "ctest --preset windows-msvc-release --repeat until-pass:2",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-707/20261205T155929Z/test-release.log",
+          "log_sha256": "cba594c662459edfb6676b8aca8a779072123927b123939549fa03088eb65ecd",
+          "kind": "native-windows",
+          "run_id": "20261205T155929Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-configure",
+          "command": "cmake --preset windows-msvc-core",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-707/20261205T155929Z/core-configure.log",
+          "log_sha256": "9401f7b1f70865db709bad80bee66d0b14fc4240d5506d956a85077be349d986",
+          "kind": "native-windows",
+          "run_id": "20261205T155929Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-build-release",
+          "command": "cmake --build --preset windows-msvc-core-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-707/20261205T155929Z/core-build-release.log",
+          "log_sha256": "fa4cf45255b08ed382cfa444bd105ecc330750189d62c75aa0df44cee52385d9",
+          "kind": "native-windows",
+          "run_id": "20261205T155929Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-test-release",
+          "command": "ctest --preset windows-msvc-core-release --repeat until-pass:2",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-707/20261205T155929Z/core-test-release.log",
+          "log_sha256": "54c77e68a4621b92ba3bdc775fbda4bcf5ac0502c0dffe293df0b3c811c65c51",
+          "kind": "native-windows",
+          "run_id": "20261205T155929Z",
+          "tests": ".*"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-707/20261205T155929Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -78223,7 +78286,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-05T16:00:09+00:00",
+  "updated_utc": "2026-12-05T16:15:15+00:00",
   "round2": {
     "baseline_revision": "f8f8ea1c1a1ba59ed87d76928c127e06fc45ece8",
     "baseline_count": 136,
