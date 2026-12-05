@@ -1,0 +1,12 @@
+archive: byte-identical to autocreator.md at 04ae2f5 (1012707 committed bytes)
+ids: plans 611 contiguous (round1 136, round2 165, round3 280, round4 30)
+later rounds: 258 records after MG-611 (ledger declares round5)
+state: extended (611 records MG-001..MG-611)
+historical: 581 records, 577 unchanged, 4 allowed, 0 not accepted
+round4: 29 records match the manifest and the plan, 1 owner amendment(s) match the plan (identity fields; progress allowed)
+validators: ledger validate ok; round3 migration ok
+allowed: MG-286 re-gated pass: newer gate at c3ea15399f descends from 2b960d1189, all checks exit 0 (changed: attempts, checks, evidence, real_validation, source_revision, updated_utc)
+allowed: MG-299 re-gated pass: newer gate at 4e2936d2c3 descends from 4e2936d2c3, all checks exit 0 (changed: real_validation)
+allowed: MG-351 re-gated pass: newer gate at 7198360f28 descends from 7198360f28, all checks exit 0 (changed: real_validation)
+allowed: MG-375 re-gated pass: newer gate at c3ea15399f descends from 7198360f28, all checks exit 0 (changed: attempts, checks, evidence, real_validation, source_revision, updated_utc)
+round4 migration: OK (extended) (1.5s)

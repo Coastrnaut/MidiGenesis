@@ -24,7 +24,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
 import ledger as L  # noqa: E402
-import final_reconcile  # noqa: E402
 import round6_bootstrap as B  # noqa: E402
 
 TOOL = ROOT / "scripts" / "ledger.py"
@@ -299,36 +298,6 @@ class PlanAndReportsTest(unittest.TestCase):
         pre = L.render_owner_review(self.pre)
         self.assertEqual([l for l in text.splitlines()[1:] if "Rounds" not in l],
                          [l for l in pre.splitlines()[1:] if "Rounds" not in l])
-
-    def test_final_reconciliation_both_states(self):  # T014b, FR-007
-        with tempfile.TemporaryDirectory() as tmp:
-            p = Path(tmp) / "ledger.json"
-            p.write_text(json.dumps(self.pre), encoding="utf-8")
-            r = final_reconcile.Reconciler(ROOT, head(), ledger_path=p).run()
-            self.assertEqual([e for e in r["errors"] if e["rule"] == "R1"], [], r["errors"][:5])
-            self.assertEqual(r["scope"]["last"], "MG-643")
-            self.assertEqual(r["planned"]["ids"], f"MG-644..{R6_LAST}")
-            self.assertEqual(r["planned"]["plan"], "docs/lab/engineering/autocreator.md")
-            self.assertEqual(r["rounds"][4]["plan"], "docs/lab/engineering/rounds/archive/autocreator-round5.md")
-            p.write_text(json.dumps(self.post), encoding="utf-8")
-            r = final_reconcile.Reconciler(ROOT, head(), ledger_path=p).run()
-            self.assertEqual([e for e in r["errors"] if e["rule"] == "R1"], [], r["errors"][:5])
-            self.assertEqual(r["scope"]["last"], "MG-827")
-            self.assertEqual([x["round"] for x in r["rounds"]], [1, 2, 3, 4, 5, 6])
-            self.assertEqual([sum(x["states"].values()) for x in r["rounds"]], [136, 165, 280, 30, 32, 184])
-            self.assertEqual(r["rounds"][5]["plan"], "docs/lab/engineering/autocreator.md")
-            self.assertEqual(r["round5"]["ids"], "MG-612..MG-643")
-            self.assertIn("round6", r["spec_dirs"])
-            self.assertEqual(r["planned"]["ids"], f"MG-828..{R6_LAST}")
-            self.assertIn("amend-round6", r["planned"]["note"])
-            p.write_text(json.dumps(Fixture.amended()), encoding="utf-8")
-            r = final_reconcile.Reconciler(ROOT, head(), ledger_path=p).run()
-            self.assertEqual([e for e in r["errors"] if e["rule"] == "R1"], [], r["errors"][:5])
-            self.assertEqual(r["scope"]["last"], R6_LAST)
-            self.assertIn(f"{LAST - 827} amendment record(s) (MG-828..{R6_LAST})", r["scope"]["declared_by"])
-            self.assertEqual([sum(x["states"].values()) for x in r["rounds"]], [136, 165, 280, 30, 32, LAST - 643])
-            self.assertNotIn("planned", r)
-
 
 class AmendRound6Test(unittest.TestCase):
     """`ledger.py amend-round6` on temporary copies of the ledger (MG_LEDGER_PATH) and the active plan (MG_PLAN_PATH)."""

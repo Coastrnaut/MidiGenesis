@@ -14,7 +14,12 @@ add_executable(mg_repo_check
     helpers/selftest.cpp
     ${MG_REPO_CHECK_CHECKS})
 target_include_directories(mg_repo_check PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
-target_link_libraries(mg_repo_check PRIVATE mg_core)
+# MG-867 (R6-291): the Round 6 migration audit (checks/round6_migration.cpp) uses the ordered Python-semantics JSON, the
+# round6_bootstrap ports and the in-process ledger validator of mg_ledger_lib (tools/ledger; Qt-free, no process start
+# on that path). Link only: its headers are included as "ledger/<name>.h" from tools/, because its include folder holds a
+# process.h that would shadow the CRT <process.h> (needed by <thread>).
+target_link_libraries(mg_repo_check PRIVATE mg_core $<LINK_ONLY:mg_ledger_lib>)
+target_include_directories(mg_repo_check PRIVATE "${PROJECT_SOURCE_DIR}/tools")
 mg_apply_flags(mg_repo_check)
 # MG-857 (R6-282): the offline probe's platform layer (checks/offline_probe_os.cpp, the one allowlisted OS-specific file
 # of the tooling) reads the connection tables and runs a loopback proxy sink; elsewhere it reports "observer unavailable".

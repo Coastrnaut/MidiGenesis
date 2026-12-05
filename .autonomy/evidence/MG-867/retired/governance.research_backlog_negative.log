@@ -1,0 +1,15 @@
+test_committed_backlog_passes (__main__.ResearchBacklogTest.test_committed_backlog_passes) ... ok
+test_fixed_without_iteration (__main__.ResearchBacklogTest.test_fixed_without_iteration) ... ok
+test_holdout_is_never_evidence (__main__.ResearchBacklogTest.test_holdout_is_never_evidence) ... ok
+test_missing_counterevidence (__main__.ResearchBacklogTest.test_missing_counterevidence) ... ok
+test_missing_evidence_file (__main__.ResearchBacklogTest.test_missing_evidence_file) ... ok
+test_tampered_after_value (__main__.ResearchBacklogTest.test_tampered_after_value) ... ok
+test_tampered_data_statement (__main__.ResearchBacklogTest.test_tampered_data_statement) ... ok
+test_unknown_status (__main__.ResearchBacklogTest.test_unknown_status) ... ok
+test_unregistered_source (__main__.ResearchBacklogTest.test_unregistered_source) ... ok
+test_unresolvable_pointer (__main__.ResearchBacklogTest.test_unresolvable_pointer) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 3.352s
+
+OK

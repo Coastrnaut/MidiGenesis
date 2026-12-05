@@ -81,10 +81,5 @@ set_tests_properties(core.quality_probe PROPERTIES PASS_REGULAR_EXPRESSION "qual
 # ---- MG-297 offline release regression: fast parts only (the full run is cmake/release_regression.cmake, opt-in) ----
 # governance.offline_probe_selftest, governance.offline_probe_negative and release.offline_smoke: mg_repo_check
 # offline-probe, tests/repo_check/batches/r6-282.cmake (MG-857).
-if(Python3_FOUND)
-    add_test(NAME governance.evidence_map_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_evidence_map.py")
-    set_tests_properties(governance.evidence_map_negative PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "test_evidence_map: OK")
-    # Default mode: every passed round-2 feature must have intact evidence; pending IDs are listed, not failed.
-    add_test(NAME governance.evidence_map COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/evidence_map.py" check)
-    set_tests_properties(governance.evidence_map PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "evidence map: OK")
-endif()
+# MG-867 (R6-291): the round-2 evidence map check is retired; last verdicts in
+# docs/lab/engineering/rounds/round6/retired-checks.md.

@@ -1,8 +1,6 @@
 # options: QT=ON
 benchmark.comparative_reduced
 benchmark.comparative_report
-benchmark.round1_audit
-benchmark.round1_audit_unit
 benchmark.round1_baseline
 benchmark.round1_tool_mutation
 build.autogen_guard
@@ -539,13 +537,6 @@ governance.edit_paths
 governance.edit_paths_negative
 governance.evaluation_protocol
 governance.evaluation_protocol_negative
-governance.evidence_map
-governance.evidence_map_negative
-governance.final_reconcile
-governance.final_reconcile_negative
-governance.final_reconcile_round3_negative
-governance.final_reconcile_round4_negative
-governance.final_reconcile_round5_negative
 governance.gate_evidence
 governance.gate_evidence_negative
 governance.handoff
@@ -589,18 +580,10 @@ governance.release_docs
 governance.release_docs_negative
 governance.release_readiness
 governance.release_readiness_negative
-governance.research_backlog
-governance.research_backlog_negative
 governance.research_register
 governance.round2_audit
-governance.round3_migration
-governance.round3_migration_negative
 governance.round4_accessibility_gate
 governance.round4_accessibility_gate_negative
-governance.round4_migration
-governance.round4_migration_negative
-governance.round5_migration
-governance.round5_migration_negative
 governance.round6_bootstrap
 governance.run_gates_worktree
 governance.sbom

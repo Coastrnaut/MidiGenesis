@@ -1,0 +1,43 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-6/build/windows-msvc
+      Start 703: governance.r6_repo_check_helpers
+      Start 844: governance.quality_gate
+      Start 683: governance.reconcile_no_side_effects
+      Start 663: governance.ledger_extend_round6
+      Start 662: governance.round6_bootstrap
+ 1/19 Test #683: governance.reconcile_no_side_effects .......   Passed    2.35 sec
+      Start 857: governance.round6_migration
+ 2/19 Test #844: governance.quality_gate ....................   Passed    4.51 sec
+      Start 840: governance.release_readiness_negative
+ 3/19 Test #840: governance.release_readiness_negative ......   Passed    1.34 sec
+      Start 783: governance.handoff_negative
+ 4/19 Test #663: governance.ledger_extend_round6 ............   Passed    8.90 sec
+      Start 660: governance.ledger_extend_negative
+ 5/19 Test #783: governance.handoff_negative ................   Passed    5.03 sec
+      Start 856: governance.r6_retired_checks_recorded
+ 6/19 Test #856: governance.r6_retired_checks_recorded ......   Passed    0.95 sec
+      Start 785: docs.round5_handoff_negative
+ 7/19 Test #785: docs.round5_handoff_negative ...............   Passed    0.93 sec
+      Start 693: governance.r6_test_lists_per_area
+ 8/19 Test #693: governance.r6_test_lists_per_area ..........   Passed    0.42 sec
+      Start 841: governance.release_readiness
+ 9/19 Test #841: governance.release_readiness ...............   Passed    0.37 sec
+      Start 784: docs.round5_handoff
+10/19 Test #784: docs.round5_handoff ........................   Passed    0.30 sec
+      Start 782: governance.handoff
+11/19 Test #782: governance.handoff .........................   Passed    0.24 sec
+      Start 704: governance.r6_repo_check_batch_parity
+12/19 Test #704: governance.r6_repo_check_batch_parity ......   Passed    0.20 sec
+      Start 664: governance.round6_amend_sequence
+13/19 Test #664: governance.round6_amend_sequence ...........   Passed    0.13 sec
+14/19 Test #660: governance.ledger_extend_negative ..........   Passed    6.08 sec
+      Start 845: governance.quality_gate_negative
+15/19 Test #845: governance.quality_gate_negative ...........   Passed    3.98 sec
+      Start 661: governance.ledger_extend_round5_negative
+16/19 Test #661: governance.ledger_extend_round5_negative ...   Passed    5.07 sec
+17/19 Test #662: governance.round6_bootstrap ................   Passed   26.65 sec
+18/19 Test #857: governance.round6_migration ................   Passed   28.63 sec
+19/19 Test #703: governance.r6_repo_check_helpers ...........   Passed  104.64 sec
+
+100% tests passed out of 19
+
+Total Test time (real) = 104.75 sec

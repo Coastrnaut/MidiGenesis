@@ -25,9 +25,13 @@ sys.path.insert(0, str(ROOT / "scripts"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import ledger as L  # noqa: E402
 import round6_bootstrap as B  # noqa: E402
-import round6_migration_check as r6  # noqa: E402
 
 TOOL = ROOT / "scripts" / "ledger.py"
+# MG-867: the Round 6 migration audit is `mg_repo_check round6-migration` (binary path in MG_REPO_CHECK_EXE)
+REPO_CHECK = os.environ.get("MG_REPO_CHECK_EXE", "")
+ROUND5_SOURCE_REV = "c74d5ff2c7f9b44a746c947f4c60d25822e3b42e"
+PLAN_DOCS = [f"docs/lab/engineering/rounds/archive/autocreator-round{n}.md" for n in range(1, 6)]
+AMEND_MANIFEST = "docs/lab/engineering/rounds/round6/ledger-amend-rp178.json"
 BOOT = ROOT / "scripts" / "round6_bootstrap.py"
 NAME = "cpptools"
 EXTRA = 3
@@ -333,46 +337,55 @@ class AmendLedgerTest(unittest.TestCase):
         self.assertIn(f"MG-001..{last}", v.stdout)
 
     def test_migration_audit_on_amended_copies(self):
+        if not REPO_CHECK:
+            self.skipTest("MG_REPO_CHECK_EXE not set (run through ctest)")
         self.assertEqual(self.amend("--amendment", NAME).returncode, 0)
         d = self.load()
-        src = subprocess.run(["git", "show", f"{r6.ROUND5_SOURCE_REV}:autocreator.md"], cwd=ROOT, capture_output=True)
+        src = subprocess.run(["git", "show", f"{ROUND5_SOURCE_REV}:autocreator.md"], cwd=ROOT, capture_output=True)
         base = subprocess.run(["git", "show", f"{d['round6']['baseline_revision']}:.autonomy/ledger.json"], cwd=ROOT,
                               capture_output=True)
         if src.returncode or base.returncode:
             self.skipTest("git history unavailable")
         f = self.s["files"]
-        idmap = json.loads(f["id_map"].read_text(encoding="utf-8"))
-        plans = [(n, f["act"].read_text(encoding="utf-8") if n == "active" else (ROOT / p).read_text(encoding="utf-8"))
-                 for n, p in r6.DEFAULT_PLANS]
-        manifests = {"rp178": json.loads((ROOT / r6.AMEND_MANIFEST).read_text(encoding="utf-8")),
-                     NAME: json.loads(f["manifest"].read_text(encoding="utf-8"))}
+        work = Path(tempfile.mkdtemp(prefix="mg-amend-seq-audit-"))
+        self.addCleanup(shutil.rmtree, work, True)
+        (work / "src.md").write_bytes(src.stdout)
+        (work / "base.json").write_bytes(base.stdout)
 
-        def audit(ledger, ms=manifests):
-            return r6.audit(ledger, json.loads((ROOT / r6.MANIFEST).read_text(encoding="utf-8")), idmap,
-                            self.s["prop"], (ROOT / r6.EXPERIMENTS).read_bytes(), plans,
-                            f["own"].read_text(encoding="utf-8"), (ROOT / r6.ARCHIVE).read_bytes(), src.stdout,
-                            baseline=json.loads(base.stdout.decode("utf-8")), amend_manifest=ms)
-        r = audit(d)
-        self.assertEqual(r.problems, [], "\n".join(r.problems))
+        def audit(ledger, manifests=(str(ROOT / AMEND_MANIFEST), str(f["manifest"]))):
+            lp = work / "ledger.json"
+            lp.write_text(json.dumps(ledger, indent=2) + "\n", encoding="utf-8")
+            args = [REPO_CHECK, "round6-migration", "--root", str(ROOT), "--ledger", str(lp), "--id-map",
+                    str(f["id_map"]), "--proposal", str(f["prop"]), "--round6-plan", str(f["own"]),
+                    "--plans", *[str(ROOT / p) for p in PLAN_DOCS], str(f["act"]),
+                    "--round5-source", str(work / "src.md"), "--baseline-ledger", str(work / "base.json"),
+                    "--no-validators", "--no-paths"]
+            for m in manifests:
+                args += ["--amend-manifest", m]
+            r = subprocess.run(args, cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace")
+            problems = [line[6:] for line in r.stdout.splitlines() if line.startswith("FAIL: ")]
+            return r, problems
+
+        r, problems = audit(d)
+        self.assertEqual(problems, [], r.stdout)
         n = len(d["features"])
         self.assertIn(f"state: amended ({n} records MG-001..{mgid(n)}; amendment rp178 MG-828..MG-835, amendment "
-                      f"{NAME} {self.ids[0]}..{self.ids[-1]})", "\n".join(r.info))
-        r = audit(self.s["ledger"])  # the ledger before amend-round6: cpptools planned
-        self.assertEqual(r.problems, [], "\n".join(r.problems))
-        self.assertIn(f"{self.ids[0]}..{self.ids[-1]} planned", "\n".join(r.info))
+                      f"{NAME} {self.ids[0]}..{self.ids[-1]})", r.stdout)
+        r, problems = audit(self.s["ledger"])  # the ledger before amend-round6: cpptools planned
+        self.assertEqual(problems, [], r.stdout)
+        self.assertIn(f"{self.ids[0]}..{self.ids[-1]} planned", r.stdout)
         bad = copy.deepcopy(d)
         bad["round6_amendments"] = bad["round6_amendments"][::-1]
-        self.assertTrue(any("round6_amendments" in p for p in audit(bad).problems))
+        self.assertTrue(any("round6_amendments" in p for p in audit(bad)[1]))
         self.assertTrue(any(f"ledger-amend-{NAME}.json not given" in p
-                            for p in audit(d, {"rp178": manifests["rp178"]}).problems))
+                            for p in audit(d, (str(ROOT / AMEND_MANIFEST),))[1]))
 
 
 class PreAmendHelpersTest(unittest.TestCase):
     """The other suites derive their pre-extend ledgers from the repository ledger: with several amendments applied
     they must drop every amendment block and record."""
 
-    MODULES = ("test_ledger_extend", "test_ledger_extend_round5", "test_ledger_extend_round6", "test_round4_migration",
-               "test_round5_migration", "test_round6_migration")
+    MODULES = ("test_ledger_extend", "test_ledger_extend_round5", "test_ledger_extend_round6")
 
     def test_helpers_drop_every_amendment_block(self):
         s = Setup.get()

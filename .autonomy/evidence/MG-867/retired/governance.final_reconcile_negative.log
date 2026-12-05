@@ -1,0 +1,78 @@
+===== worker 1/4: 14 cases, exit 0
+test_attribution_trailer_rejected (test_final_reconcile.FinalReconcileTest.test_attribution_trailer_rejected) ... ok
+test_check_scans_commits_after_report (test_final_reconcile.FinalReconcileTest.test_check_scans_commits_after_report) ... ok
+test_forbidden_wording_rejected (test_final_reconcile.FinalReconcileTest.test_forbidden_wording_rejected) ... ok
+test_ledger_name_mismatch (test_final_reconcile.FinalReconcileTest.test_ledger_name_mismatch) ... ok
+test_missing_plan (test_final_reconcile.FinalReconcileTest.test_missing_plan) ... ok
+test_next_actions_cover_pending_features (test_final_reconcile.FinalReconcileTest.test_next_actions_cover_pending_features) ... ok
+test_pass_without_native_check (test_final_reconcile.FinalReconcileTest.test_pass_without_native_check) ... ok
+test_pending_subgate_is_owner_action_not_error (test_final_reconcile.FinalReconcileTest.test_pending_subgate_is_owner_action_not_error) ... ok
+test_real_kind_with_mock_json_flag (test_final_reconcile.FinalReconcileTest.test_real_kind_with_mock_json_flag) ... ok
+test_real_pass_without_evidence (test_final_reconcile.FinalReconcileTest.test_real_pass_without_evidence) ... ok
+test_require_complete_passes_when_everything_landed (test_final_reconcile.FinalReconcileTest.test_require_complete_passes_when_everything_landed) ... ok
+test_round2_spec_dir_missing_for_blocked (test_final_reconcile.FinalReconcileTest.test_round2_spec_dir_missing_for_blocked) ... ok
+test_tag_present_rejected (test_final_reconcile.FinalReconcileTest.test_tag_present_rejected) ... ok
+test_write_commit_check_and_stale (test_final_reconcile.FinalReconcileTest.test_write_commit_check_and_stale) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 13.111s
+
+OK
+===== worker 2/4: 13 cases, exit 0
+test_blocked_subgate_needs_note (test_final_reconcile.FinalReconcileTest.test_blocked_subgate_needs_note) ... ok
+test_check_without_report (test_final_reconcile.FinalReconcileTest.test_check_without_report) ... ok
+test_history_summary_counts (test_final_reconcile.FinalReconcileTest.test_history_summary_counts) ... ok
+test_ledger_out_of_order (test_final_reconcile.FinalReconcileTest.test_ledger_out_of_order) ... ok
+test_missing_plan_heading (test_final_reconcile.FinalReconcileTest.test_missing_plan_heading) ... ok
+test_nonzero_exit (test_final_reconcile.FinalReconcileTest.test_nonzero_exit) ... ok
+test_pass_without_revision (test_final_reconcile.FinalReconcileTest.test_pass_without_revision) ... ok
+test_real_evidence_digest_mismatch (test_final_reconcile.FinalReconcileTest.test_real_evidence_digest_mismatch) ... ok
+test_real_kind_with_mock_path (test_final_reconcile.FinalReconcileTest.test_real_kind_with_mock_path) ... ok
+test_release_hold_and_blocked_listed (test_final_reconcile.FinalReconcileTest.test_release_hold_and_blocked_listed) ... ok
+test_round1_bad_log_still_fails (test_final_reconcile.FinalReconcileTest.test_round1_bad_log_still_fails) ... ok
+test_round3_plan_does_not_replace_round2 (test_final_reconcile.FinalReconcileTest.test_round3_plan_does_not_replace_round2) ... ok
+test_tool_is_offline_and_never_publishes (test_final_reconcile.FinalReconcileTest.test_tool_is_offline_and_never_publishes) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 9.679s
+
+OK
+===== worker 3/4: 13 cases, exit 0
+test_blocked_without_blocker_text (test_final_reconcile.FinalReconcileTest.test_blocked_without_blocker_text) ... ok
+test_clean_fixture_is_incomplete_and_lists_pending (test_final_reconcile.FinalReconcileTest.test_clean_fixture_is_incomplete_and_lists_pending) ... ok
+test_ledger_duplicate_id (test_final_reconcile.FinalReconcileTest.test_ledger_duplicate_id) ... ok
+test_mg135_pass_rejected (test_final_reconcile.FinalReconcileTest.test_mg135_pass_rejected) ... ok
+test_missing_round1_heading (test_final_reconcile.FinalReconcileTest.test_missing_round1_heading) ... ok
+test_not_applicable_without_reason (test_final_reconcile.FinalReconcileTest.test_not_applicable_without_reason) ... ok
+test_passed_feature_without_spec_dir (test_final_reconcile.FinalReconcileTest.test_passed_feature_without_spec_dir) ... ok
+test_real_evidence_missing_file (test_final_reconcile.FinalReconcileTest.test_real_evidence_missing_file) ... ok
+test_real_pass_with_build_kind_only (test_final_reconcile.FinalReconcileTest.test_real_pass_with_build_kind_only) ... ok
+test_report_makes_no_quality_claim (test_final_reconcile.FinalReconcileTest.test_report_makes_no_quality_claim) ... ok
+test_round1_revision_outside_history_is_reported_not_failed (test_final_reconcile.FinalReconcileTest.test_round1_revision_outside_history_is_reported_not_failed) ... ok
+test_round3_records_are_out_of_scope (test_final_reconcile.FinalReconcileTest.test_round3_records_are_out_of_scope) ... ok
+test_unknown_revision_round2 (test_final_reconcile.FinalReconcileTest.test_unknown_revision_round2) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 10.161s
+
+OK
+===== worker 4/4: 13 cases, exit 0
+test_changed_log (test_final_reconcile.FinalReconcileTest.test_changed_log) ... ok
+test_duplicated_table_row (test_final_reconcile.FinalReconcileTest.test_duplicated_table_row) ... ok
+test_ledger_missing_id (test_final_reconcile.FinalReconcileTest.test_ledger_missing_id) ... ok
+test_missing_log (test_final_reconcile.FinalReconcileTest.test_missing_log) ... ok
+test_mock_labelled_real_on_pending_subgate (test_final_reconcile.FinalReconcileTest.test_mock_labelled_real_on_pending_subgate) ... ok
+test_pass_without_checks (test_final_reconcile.FinalReconcileTest.test_pass_without_checks) ... ok
+test_pending_feature_without_spec_dir_is_next_action (test_final_reconcile.FinalReconcileTest.test_pending_feature_without_spec_dir_is_next_action) ... ok
+test_real_kind_with_fake_provider (test_final_reconcile.FinalReconcileTest.test_real_kind_with_fake_provider) ... ok
+test_real_pass_with_mock_kind (test_final_reconcile.FinalReconcileTest.test_real_pass_with_mock_kind) ... ok
+test_require_complete_fails_while_pending (test_final_reconcile.FinalReconcileTest.test_require_complete_fails_while_pending) ... ok
+test_round2_spec_dir_duplicated (test_final_reconcile.FinalReconcileTest.test_round2_spec_dir_duplicated) ... ok
+test_round3_state_never_fails (test_final_reconcile.FinalReconcileTest.test_round3_state_never_fails) ... ok
+test_unreadable_ledger (test_final_reconcile.FinalReconcileTest.test_unreadable_ledger) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 9.837s
+
+OK
+mg_unittest_parallel: test_final_reconcile.py: 53 cases in 4 workers, 13.3 s: OK

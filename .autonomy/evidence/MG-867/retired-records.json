@@ -1,0 +1,172 @@
+[
+  {
+    "name": "benchmark.round1_audit",
+    "script": "scripts/benchmark_audit.py",
+    "verdict": "pass",
+    "exit": 0,
+    "sha256": "056c293d29a897941887274a7ac3694816964c8629abff499f03402cb786e81e",
+    "output": ".autonomy/evidence/MG-867/retired/benchmark.round1_audit.log",
+    "commit": "2ec72406d6040c7cd7301bfc69e026ab1dbc9117",
+    "blob": "69a355599526f22689b0507e07a1c77cf6114efa"
+  },
+  {
+    "name": "benchmark.round1_audit_unit",
+    "script": "scripts/benchmark_audit.py",
+    "verdict": "pass",
+    "exit": 0,
+    "sha256": "9ce4a74d6d159c589eb0cee529353f656ee40e5f04861b6f55770af9563aedf9",
+    "output": ".autonomy/evidence/MG-867/retired/benchmark.round1_audit_unit.log",
+    "commit": "2ec72406d6040c7cd7301bfc69e026ab1dbc9117",
+    "blob": "69a355599526f22689b0507e07a1c77cf6114efa"
+  },
+  {
+    "name": "governance.evidence_map",
+    "script": "scripts/evidence_map.py",
+    "verdict": "pass",
+    "exit": 0,
+    "sha256": "e46d4098d67c981b2c68a9d1df6bd705b3471eb57713881e20dfb40748fdde9f",
+    "output": ".autonomy/evidence/MG-867/retired/governance.evidence_map.log",
+    "commit": "2ec72406d6040c7cd7301bfc69e026ab1dbc9117",
+    "blob": "2b4b340d9036e79625408adf75603d28b50b89c0"
+  },
+  {
+    "name": "governance.evidence_map_negative",
+    "script": "scripts/evidence_map.py",
+    "verdict": "pass",
+    "exit": 0,
+    "sha256": "b56c77743fa1741ec66589bbefe67b89947562a4129a2d44e5248b5e6b5057d0",
+    "output": ".autonomy/evidence/MG-867/retired/governance.evidence_map_negative.log",
+    "commit": "2ec72406d6040c7cd7301bfc69e026ab1dbc9117",
+    "blob": "2b4b340d9036e79625408adf75603d28b50b89c0"
+  },
+  {
+    "name": "governance.final_reconcile",
+    "script": "scripts/final_reconcile.py",
+    "verdict": "pass",
+    "exit": 0,
+    "sha256": "a35e7e04c2465165de779c151020b75e0c4aacbda2da65128a5749a12e8b5351",
+    "output": ".autonomy/evidence/MG-867/retired/governance.final_reconcile.log",
+    "commit": "2ec72406d6040c7cd7301bfc69e026ab1dbc9117",
+    "blob": "f60d543f43e1cf8d256d111805fa9e22cfffb2e5"
+  },
+  {
+    "name": "governance.final_reconcile_negative",
+    "script": "scripts/final_reconcile.py",
+    "verdict": "pass",
+    "exit": 0,
+    "sha256": "d4a65768efff124021ab543d1e355e87b61de56729f15b2f8350e2cb71264433",
+    "output": ".autonomy/evidence/MG-867/retired/governance.final_reconcile_negative.log",
+    "commit": "2ec72406d6040c7cd7301bfc69e026ab1dbc9117",
+    "blob": "f60d543f43e1cf8d256d111805fa9e22cfffb2e5"
+  },
+  {
+    "name": "governance.final_reconcile_round3_negative",
+    "script": "scripts/final_reconcile.py",
+    "verdict": "pass",
+    "exit": 0,
+    "sha256": "0559d47759acaa00916ca0c42e06909b73cba86063b750e41bce42603cc4fbab",
+    "output": ".autonomy/evidence/MG-867/retired/governance.final_reconcile_round3_negative.log",
+    "commit": "2ec72406d6040c7cd7301bfc69e026ab1dbc9117",
+    "blob": "f60d543f43e1cf8d256d111805fa9e22cfffb2e5"
+  },
+  {
+    "name": "governance.final_reconcile_round4_negative",
+    "script": "scripts/final_reconcile.py",
+    "verdict": "pass",
+    "exit": 0,
+    "sha256": "4367743f85e8edc9aa4b20736dc7e9eaed533f967f9959d3c2c266ddcd27c6cc",
+    "output": ".autonomy/evidence/MG-867/retired/governance.final_reconcile_round4_negative.log",
+    "commit": "2ec72406d6040c7cd7301bfc69e026ab1dbc9117",
+    "blob": "f60d543f43e1cf8d256d111805fa9e22cfffb2e5"
+  },
+  {
+    "name": "governance.final_reconcile_round5_negative",
+    "script": "scripts/final_reconcile.py",
+    "verdict": "pass",
+    "exit": 0,
+    "sha256": "1276f7aa9396dbc8c7b1d5b3e785c2d27e2c8289bd98f39fa20fcff56e8de0f1",
+    "output": ".autonomy/evidence/MG-867/retired/governance.final_reconcile_round5_negative.log",
+    "commit": "2ec72406d6040c7cd7301bfc69e026ab1dbc9117",
+    "blob": "f60d543f43e1cf8d256d111805fa9e22cfffb2e5"
+  },
+  {
+    "name": "governance.research_backlog",
+    "script": "scripts/research_backlog.py",
+    "verdict": "pass",
+    "exit": 0,
+    "sha256": "a02d14f71e012f897927acc8efd5dfaee3b8b8c4a8d55fe41da91a266e7000b6",
+    "output": ".autonomy/evidence/MG-867/retired/governance.research_backlog.log",
+    "commit": "2ec72406d6040c7cd7301bfc69e026ab1dbc9117",
+    "blob": "860193d35a7035ff8e4ab021657bc3005934f41b"
+  },
+  {
+    "name": "governance.research_backlog_negative",
+    "script": "scripts/research_backlog.py",
+    "verdict": "pass",
+    "exit": 0,
+    "sha256": "07b572ffe2a0dc738baa45f142c1775c86046771cf47ea7894a110136485c1f9",
+    "output": ".autonomy/evidence/MG-867/retired/governance.research_backlog_negative.log",
+    "commit": "2ec72406d6040c7cd7301bfc69e026ab1dbc9117",
+    "blob": "860193d35a7035ff8e4ab021657bc3005934f41b"
+  },
+  {
+    "name": "governance.round3_migration",
+    "script": "scripts/round3_migration_check.py",
+    "verdict": "pass",
+    "exit": 0,
+    "sha256": "17961506cc281effaa4921db8aa592676a4a43ce64ff37e8febea2c22f5c47e0",
+    "output": ".autonomy/evidence/MG-867/retired/governance.round3_migration.log",
+    "commit": "2ec72406d6040c7cd7301bfc69e026ab1dbc9117",
+    "blob": "b2e13963fc2534b80fbc2cb68f9871b12934ed30"
+  },
+  {
+    "name": "governance.round3_migration_negative",
+    "script": "scripts/round3_migration_check.py",
+    "verdict": "pass",
+    "exit": 0,
+    "sha256": "4e467f6ab35fbc441be207c0627bda6d78c38e00d56b7d34735a1cd5a434e2a1",
+    "output": ".autonomy/evidence/MG-867/retired/governance.round3_migration_negative.log",
+    "commit": "2ec72406d6040c7cd7301bfc69e026ab1dbc9117",
+    "blob": "b2e13963fc2534b80fbc2cb68f9871b12934ed30"
+  },
+  {
+    "name": "governance.round4_migration",
+    "script": "scripts/round4_migration_check.py",
+    "verdict": "pass",
+    "exit": 0,
+    "sha256": "0597e6dc18665317f7bf650d7732eaa3b740f1459783aaff985701907b6576c2",
+    "output": ".autonomy/evidence/MG-867/retired/governance.round4_migration.log",
+    "commit": "2ec72406d6040c7cd7301bfc69e026ab1dbc9117",
+    "blob": "706c202a90d9536487181001f783622150bd231d"
+  },
+  {
+    "name": "governance.round4_migration_negative",
+    "script": "scripts/round4_migration_check.py",
+    "verdict": "pass",
+    "exit": 0,
+    "sha256": "0a1c08ad1489667c5a4c79af943ea5905064ff75a40746a26b18a85a5d5e3ac1",
+    "output": ".autonomy/evidence/MG-867/retired/governance.round4_migration_negative.log",
+    "commit": "2ec72406d6040c7cd7301bfc69e026ab1dbc9117",
+    "blob": "706c202a90d9536487181001f783622150bd231d"
+  },
+  {
+    "name": "governance.round5_migration",
+    "script": "scripts/round5_migration_check.py",
+    "verdict": "pass",
+    "exit": 0,
+    "sha256": "41b33acbc871daed2ef99e0abba3708e8f199607e1cd22827400f013276010be",
+    "output": ".autonomy/evidence/MG-867/retired/governance.round5_migration.log",
+    "commit": "2ec72406d6040c7cd7301bfc69e026ab1dbc9117",
+    "blob": "f4d27313022ec7f52eb7204471c39ae08c3b5197"
+  },
+  {
+    "name": "governance.round5_migration_negative",
+    "script": "scripts/round5_migration_check.py",
+    "verdict": "pass",
+    "exit": 0,
+    "sha256": "e501f06eb2fba82a633d6cadae3aaa5add2802458a12b34386fa9302fa2c840d",
+    "output": ".autonomy/evidence/MG-867/retired/governance.round5_migration_negative.log",
+    "commit": "2ec72406d6040c7cd7301bfc69e026ab1dbc9117",
+    "blob": "f4d27313022ec7f52eb7204471c39ae08c3b5197"
+  }
+]

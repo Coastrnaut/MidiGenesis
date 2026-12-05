@@ -460,12 +460,11 @@
   },
   {
    "id": "T05",
-   "title": "Research register, research backlog, protocol, threat model, ledger and scope checks clean",
+   "title": "Research register, protocol, threat model, ledger and scope checks clean",
    "kind": "automatic",
    "status": "pass",
    "evidence": [
     "governance.research_register",
-    "governance.research_backlog",
     "governance.protocol",
     "governance.threat_model",
     "governance.ledger_validator",
@@ -473,7 +472,7 @@
     "governance.active_scope",
     "governance.architecture"
    ],
-   "detail": "8 of 8 mapped tests passed",
+   "detail": "7 of 7 mapped tests passed",
    "problems": [],
    "static": false
   },

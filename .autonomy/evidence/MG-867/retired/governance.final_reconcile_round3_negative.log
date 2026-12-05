@@ -1,0 +1,92 @@
+===== worker 1/4: 17 cases, exit 0
+test_all_passed_is_complete (test_final_reconcile_round3.FinalReconcileRound3Test.test_all_passed_is_complete) ... ok
+test_inconsistent_round3_count (test_final_reconcile_round3.FinalReconcileRound3Test.test_inconsistent_round3_count) ... ok
+test_readiness_summary_and_hold (test_final_reconcile_round3.FinalReconcileRound3Test.test_readiness_summary_and_hold) ... ok
+test_round3_duplicate_ledger_id (test_final_reconcile_round3.FinalReconcileRound3Test.test_round3_duplicate_ledger_id) ... ok
+test_round3_name_mismatch (test_final_reconcile_round3.FinalReconcileRound3Test.test_round3_name_mismatch) ... ok
+test_round3_pass_unknown_revision (test_final_reconcile_round3.FinalReconcileRound3Test.test_round3_pass_unknown_revision) ... ok
+test_round3_real_pass_with_mock_evidence (test_final_reconcile_round3.FinalReconcileRound3Test.test_round3_real_pass_with_mock_evidence) ... ok
+test_stale_index_and_owner_review_are_next_actions (test_final_reconcile_round3.FinalReconcileRound3Test.test_stale_index_and_owner_review_are_next_actions) ... ok
+test_duplicated_planned_id_is_an_error (test_final_reconcile_round3.FinalReconcileRound4LayoutTest.test_duplicated_planned_id_is_an_error) ... ok
+test_extended_missing_round4_record_fails (test_final_reconcile_round3.FinalReconcileRound4LayoutTest.test_extended_missing_round4_record_fails) ... ok
+test_ledger_never_modified (test_final_reconcile_round3.FinalReconcileRound4LayoutTest.test_ledger_never_modified) ... ok
+test_release_candidate_pass_still_rejected (test_final_reconcile_round3.FinalReconcileRound4LayoutTest.test_release_candidate_pass_still_rejected) ... ok
+test_round3_heading_in_archive (test_final_reconcile_round3.FinalReconcileRound4LayoutTest.test_round3_heading_in_archive) ... ok
+test_round3_out_of_order (test_final_reconcile_round3.FinalReconcileRound4LayoutTest.test_round3_out_of_order) ... ok
+test_round3_pass_without_checks (test_final_reconcile_round3.FinalReconcileRound4LayoutTest.test_round3_pass_without_checks) ... ok
+test_round3_table_row_missing (test_final_reconcile_round3.FinalReconcileRound4LayoutTest.test_round3_table_row_missing) ... ok
+test_stale_index_and_owner_review_are_next_actions (test_final_reconcile_round3.FinalReconcileRound4LayoutTest.test_stale_index_and_owner_review_are_next_actions) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 34.823s
+
+OK
+===== worker 2/4: 17 cases, exit 0
+test_every_pending_round3_feature_listed (test_final_reconcile_round3.FinalReconcileRound3Test.test_every_pending_round3_feature_listed) ... ok
+test_index_freshness_not_checked_without_generators (test_final_reconcile_round3.FinalReconcileRound3Test.test_index_freshness_not_checked_without_generators) ... ok
+test_readiness_unavailable_reported (test_final_reconcile_round3.FinalReconcileRound3Test.test_readiness_unavailable_reported) ... ok
+test_round3_heading_duplicated (test_final_reconcile_round3.FinalReconcileRound3Test.test_round3_heading_duplicated) ... ok
+test_round3_out_of_order (test_final_reconcile_round3.FinalReconcileRound3Test.test_round3_out_of_order) ... ok
+test_round3_pass_without_checks (test_final_reconcile_round3.FinalReconcileRound3Test.test_round3_pass_without_checks) ... ok
+test_round3_table_row_missing (test_final_reconcile_round3.FinalReconcileRound3Test.test_round3_table_row_missing) ... ok
+test_without_round3_block_scope_is_301 (test_final_reconcile_round3.FinalReconcileRound3Test.test_without_round3_block_scope_is_301) ... ok
+test_every_pending_round3_feature_listed (test_final_reconcile_round3.FinalReconcileRound4LayoutTest.test_every_pending_round3_feature_listed) ... ok
+test_extended_scope_610_with_four_rounds (test_final_reconcile_round3.FinalReconcileRound4LayoutTest.test_extended_scope_610_with_four_rounds) ... ok
+test_readiness_integrity_errors_fail (test_final_reconcile_round3.FinalReconcileRound4LayoutTest.test_readiness_integrity_errors_fail) ... ok
+test_require_complete_fails_while_round3_pending (test_final_reconcile_round3.FinalReconcileRound4LayoutTest.test_require_complete_fails_while_round3_pending) ... ok
+test_round3_id_must_live_in_archive (test_final_reconcile_round3.FinalReconcileRound4LayoutTest.test_round3_id_must_live_in_archive) ... ok
+test_round3_owner_subgates_are_owner_actions (test_final_reconcile_round3.FinalReconcileRound4LayoutTest.test_round3_owner_subgates_are_owner_actions) ... ok
+test_round3_passed_without_spec_dir (test_final_reconcile_round3.FinalReconcileRound4LayoutTest.test_round3_passed_without_spec_dir) ... ok
+test_round4_planned_not_errors_before_extend (test_final_reconcile_round3.FinalReconcileRound4LayoutTest.test_round4_planned_not_errors_before_extend) ... ok
+test_without_round3_block_scope_is_301 (test_final_reconcile_round3.FinalReconcileRound4LayoutTest.test_without_round3_block_scope_is_301) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 36.019s
+
+OK
+===== worker 3/4: 17 cases, exit 0
+test_evidence_index_missing_file (test_final_reconcile_round3.FinalReconcileRound3Test.test_evidence_index_missing_file) ... ok
+test_ledger_never_modified (test_final_reconcile_round3.FinalReconcileRound3Test.test_ledger_never_modified) ... ok
+test_release_candidate_pass_still_rejected (test_final_reconcile_round3.FinalReconcileRound3Test.test_release_candidate_pass_still_rejected) ... ok
+test_round3_heading_in_archive (test_final_reconcile_round3.FinalReconcileRound3Test.test_round3_heading_in_archive) ... ok
+test_round3_owner_subgates_are_owner_actions (test_final_reconcile_round3.FinalReconcileRound3Test.test_round3_owner_subgates_are_owner_actions) ... ok
+test_round3_passed_without_spec_dir (test_final_reconcile_round3.FinalReconcileRound3Test.test_round3_passed_without_spec_dir) ... ok
+test_round_summaries_and_revisions (test_final_reconcile_round3.FinalReconcileRound3Test.test_round_summaries_and_revisions) ... ok
+test_write_check_round_trip_and_title (test_final_reconcile_round3.FinalReconcileRound3Test.test_write_check_round_trip_and_title) ... ok
+test_evidence_index_missing_file (test_final_reconcile_round3.FinalReconcileRound4LayoutTest.test_evidence_index_missing_file) ... ok
+test_inconsistent_round3_count (test_final_reconcile_round3.FinalReconcileRound4LayoutTest.test_inconsistent_round3_count) ... ok
+test_readiness_summary_and_hold (test_final_reconcile_round3.FinalReconcileRound4LayoutTest.test_readiness_summary_and_hold) ... ok
+test_round3_duplicate_ledger_id (test_final_reconcile_round3.FinalReconcileRound4LayoutTest.test_round3_duplicate_ledger_id) ... ok
+test_round3_missing_ledger_id (test_final_reconcile_round3.FinalReconcileRound4LayoutTest.test_round3_missing_ledger_id) ... ok
+test_round3_pass_changed_log (test_final_reconcile_round3.FinalReconcileRound4LayoutTest.test_round3_pass_changed_log) ... ok
+test_round3_pending_without_spec_dir_is_next_action (test_final_reconcile_round3.FinalReconcileRound4LayoutTest.test_round3_pending_without_spec_dir_is_next_action) ... ok
+test_round_summaries_and_revisions (test_final_reconcile_round3.FinalReconcileRound4LayoutTest.test_round_summaries_and_revisions) ... ok
+test_write_check_round_trip_and_title (test_final_reconcile_round3.FinalReconcileRound4LayoutTest.test_write_check_round_trip_and_title) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 36.073s
+
+OK
+===== worker 4/4: 16 cases, exit 0
+test_evidence_index_missing_id (test_final_reconcile_round3.FinalReconcileRound3Test.test_evidence_index_missing_id) ... ok
+test_readiness_integrity_errors_fail (test_final_reconcile_round3.FinalReconcileRound3Test.test_readiness_integrity_errors_fail) ... ok
+test_require_complete_fails_while_round3_pending (test_final_reconcile_round3.FinalReconcileRound3Test.test_require_complete_fails_while_round3_pending) ... ok
+test_round3_missing_ledger_id (test_final_reconcile_round3.FinalReconcileRound3Test.test_round3_missing_ledger_id) ... ok
+test_round3_pass_changed_log (test_final_reconcile_round3.FinalReconcileRound3Test.test_round3_pass_changed_log) ... ok
+test_round3_pending_without_spec_dir_is_next_action (test_final_reconcile_round3.FinalReconcileRound3Test.test_round3_pending_without_spec_dir_is_next_action) ... ok
+test_scope_is_581_and_incomplete (test_final_reconcile_round3.FinalReconcileRound3Test.test_scope_is_581_and_incomplete) ... ok
+test_all_passed_is_complete (test_final_reconcile_round3.FinalReconcileRound4LayoutTest.test_all_passed_is_complete) ... ok
+test_evidence_index_missing_id (test_final_reconcile_round3.FinalReconcileRound4LayoutTest.test_evidence_index_missing_id) ... ok
+test_index_freshness_not_checked_without_generators (test_final_reconcile_round3.FinalReconcileRound4LayoutTest.test_index_freshness_not_checked_without_generators) ... ok
+test_readiness_unavailable_reported (test_final_reconcile_round3.FinalReconcileRound4LayoutTest.test_readiness_unavailable_reported) ... ok
+test_round3_heading_duplicated (test_final_reconcile_round3.FinalReconcileRound4LayoutTest.test_round3_heading_duplicated) ... ok
+test_round3_name_mismatch (test_final_reconcile_round3.FinalReconcileRound4LayoutTest.test_round3_name_mismatch) ... ok
+test_round3_pass_unknown_revision (test_final_reconcile_round3.FinalReconcileRound4LayoutTest.test_round3_pass_unknown_revision) ... ok
+test_round3_real_pass_with_mock_evidence (test_final_reconcile_round3.FinalReconcileRound4LayoutTest.test_round3_real_pass_with_mock_evidence) ... ok
+test_scope_is_581_and_incomplete (test_final_reconcile_round3.FinalReconcileRound4LayoutTest.test_scope_is_581_and_incomplete) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 33.905s
+
+OK
+mg_unittest_parallel: test_final_reconcile_round3.py: 67 cases in 4 workers, 36.3 s: OK

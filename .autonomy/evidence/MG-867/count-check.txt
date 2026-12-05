@@ -1,0 +1,6 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-6/build/windows-msvc
+  Test #704: governance.r6_repo_check_batch_parity
+  Test #856: governance.r6_retired_checks_recorded
+  Test #857: governance.round6_migration
+
+Total Tests: 3

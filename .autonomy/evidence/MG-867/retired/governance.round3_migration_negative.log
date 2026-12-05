@@ -1,0 +1,66 @@
+===== worker 1/4: 11 cases, exit 0
+test_activation_record_differs_from_manifest (test_round3_migration.AuditTest.test_activation_record_differs_from_manifest) ... ok
+test_lead_annotation_only_is_allowed (test_round3_migration.AuditTest.test_lead_annotation_only_is_allowed) ... ok
+test_mg301_identity_change_fails (test_round3_migration.AuditTest.test_mg301_identity_change_fails) ... ok
+test_owner_refreeze_without_its_evidence_fails (test_round3_migration.AuditTest.test_owner_refreeze_without_its_evidence_fails) ... ok
+test_reappended_manifest (test_round3_migration.AuditTest.test_reappended_manifest) ... ok
+test_round3_predecessor_drift (test_round3_migration.AuditTest.test_round3_predecessor_drift) ... ok
+test_state_change_dropping_baseline_evidence_fails (test_round3_migration.AuditTest.test_state_change_dropping_baseline_evidence_fails) ... ok
+test_status_reset_pass_to_pending (test_round3_migration.AuditTest.test_status_reset_pass_to_pending) ... ok
+test_wording_edit_allowance_is_limited_to_text_fields (test_round3_migration.AuditTest.test_wording_edit_allowance_is_limited_to_text_fields) ... ok
+test_cli_unreadable_input_exits_2 (test_round3_migration.CliTest.test_cli_unreadable_input_exits_2) ... ok
+test_round3_real_gates_match_ledger_records (test_round3_migration.Round3LedgerChangesTest.test_round3_real_gates_match_ledger_records) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 2.995s
+
+OK
+===== worker 2/4: 10 cases, exit 0
+test_activation_record_not_pending (test_round3_migration.AuditTest.test_activation_record_not_pending) ... ok
+test_ledger_must_follow_current_manifest (test_round3_migration.AuditTest.test_ledger_must_follow_current_manifest) ... ok
+test_mg301_progress_is_allowed_and_reported (test_round3_migration.AuditTest.test_mg301_progress_is_allowed_and_reported) ... ok
+test_plan_entry_in_wrong_document (test_round3_migration.AuditTest.test_plan_entry_in_wrong_document) ... ok
+test_refreeze_of_unlisted_record_fails (test_round3_migration.AuditTest.test_refreeze_of_unlisted_record_fails) ... ok
+test_round3_progress_passes (test_round3_migration.AuditTest.test_round3_progress_passes) ... ok
+test_state_change_with_extended_evidence_is_allowed (test_round3_migration.AuditTest.test_state_change_with_extended_evidence_is_allowed) ... ok
+test_tampered_historical_record (test_round3_migration.AuditTest.test_tampered_historical_record) ... ok
+test_cli_ok (test_round3_migration.CliTest.test_cli_ok) ... ok
+test_new_kinds_satisfy_real_validation_pass_and_mock_does_not (test_round3_migration.Round3LedgerChangesTest.test_new_kinds_satisfy_real_validation_pass_and_mock_does_not) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 3.478s
+
+OK
+===== worker 3/4: 10 cases, exit 0
+test_documented_wording_edit_requires_migration_note (test_round3_migration.AuditTest.test_documented_wording_edit_requires_migration_note) ... ok
+test_live_repository_passes (test_round3_migration.AuditTest.test_live_repository_passes) ... ok
+test_missing_id (test_round3_migration.AuditTest.test_missing_id) ... ok
+test_plan_entry_without_dependency_line (test_round3_migration.AuditTest.test_plan_entry_without_dependency_line) ... ok
+test_regate_from_unrelated_revision_fails (test_round3_migration.AuditTest.test_regate_from_unrelated_revision_fails) ... ok
+test_round3_slug_drift (test_round3_migration.AuditTest.test_round3_slug_drift) ... ok
+test_state_change_without_new_evidence_fails (test_round3_migration.AuditTest.test_state_change_without_new_evidence_fails) ... ok
+test_tampered_progress_field_without_state_change (test_round3_migration.AuditTest.test_tampered_progress_field_without_state_change) ... ok
+test_cli_tampered_exits_1 (test_round3_migration.CliTest.test_cli_tampered_exits_1) ... ok
+test_new_non_mock_kinds_present (test_round3_migration.Round3LedgerChangesTest.test_new_non_mock_kinds_present) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 3.155s
+
+OK
+===== worker 4/4: 10 cases, exit 0
+test_duplicate_id (test_round3_migration.AuditTest.test_duplicate_id) ... ok
+test_manifest_header_tampered (test_round3_migration.AuditTest.test_manifest_header_tampered) ... ok
+test_out_of_order (test_round3_migration.AuditTest.test_out_of_order) ... ok
+test_plan_scope_drift (test_round3_migration.AuditTest.test_plan_scope_drift) ... ok
+test_regate_with_failed_check_fails (test_round3_migration.AuditTest.test_regate_with_failed_check_fails) ... ok
+test_round4_records_accepted_only_with_round4_block (test_round3_migration.AuditTest.test_round4_records_accepted_only_with_round4_block) ... ok
+test_status_reset_blocked_to_pending (test_round3_migration.AuditTest.test_status_reset_blocked_to_pending) ... ok
+test_undocumented_wording_edit_on_other_record_fails (test_round3_migration.AuditTest.test_undocumented_wording_edit_on_other_record_fails) ... ok
+test_cli_unknown_revision_exits_2 (test_round3_migration.CliTest.test_cli_unknown_revision_exits_2) ... ok
+test_owner_review_title_is_cumulative (test_round3_migration.Round3LedgerChangesTest.test_owner_review_title_is_cumulative) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 3.137s
+
+OK
+mg_unittest_parallel: test_round3_migration.py: 41 cases in 4 workers, 3.7 s: OK

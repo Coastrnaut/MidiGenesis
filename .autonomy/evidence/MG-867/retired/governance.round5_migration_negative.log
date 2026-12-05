@@ -1,0 +1,63 @@
+===== worker 1/4: 10 cases, exit 0
+test_active_entry_drift_from_owner_plan (test_round5_migration.AuditTest.test_active_entry_drift_from_owner_plan) ... ok
+test_archive_checkout_line_endings_accepted (test_round5_migration.AuditTest.test_archive_checkout_line_endings_accepted) ... ok
+test_extended_count_mismatch (test_round5_migration.AuditTest.test_extended_count_mismatch) ... ok
+test_extended_round5_block_fields (test_round5_migration.AuditTest.test_extended_round5_block_fields) ... ok
+test_extended_tampered_historical_record (test_round5_migration.AuditTest.test_extended_tampered_historical_record) ... ok
+test_manifest_drift (test_round5_migration.AuditTest.test_manifest_drift) ... ok
+test_pre_extend_missing_record_fails (test_round5_migration.AuditTest.test_pre_extend_missing_record_fails) ... ok
+test_pre_extend_without_round4_fails (test_round5_migration.AuditTest.test_pre_extend_without_round4_fails) ... ok
+test_cli_bad_source_revision_exits_2 (test_round5_migration.CliTest.test_cli_bad_source_revision_exits_2) ... ok
+test_cli_unreadable_exits_2 (test_round5_migration.CliTest.test_cli_unreadable_exits_2) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 1.555s
+
+OK
+===== worker 2/4: 10 cases, exit 0
+test_active_phase_drift (test_round5_migration.AuditTest.test_active_phase_drift) ... ok
+test_archive_single_character_drift (test_round5_migration.AuditTest.test_archive_single_character_drift) ... ok
+test_extended_digest_mismatch (test_round5_migration.AuditTest.test_extended_digest_mismatch) ... ok
+test_extended_round5_identity_drift (test_round5_migration.AuditTest.test_extended_round5_identity_drift) ... ok
+test_extended_without_baseline_fails (test_round5_migration.AuditTest.test_extended_without_baseline_fails) ... ok
+test_manifest_header (test_round5_migration.AuditTest.test_manifest_header) ... ok
+test_pre_extend_passes (test_round5_migration.AuditTest.test_pre_extend_passes) ... ok
+test_round4_entry_in_active_plan (test_round5_migration.AuditTest.test_round4_entry_in_active_plan) ... ok
+test_cli_extended_ok_with_baseline_file (test_round5_migration.CliTest.test_cli_extended_ok_with_baseline_file) ... ok
+test_live_repository_passes (test_round5_migration.CliTest.test_live_repository_passes) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 3.354s
+
+OK
+===== worker 3/4: 9 cases, exit 0
+test_active_prompt_block_drift (test_round5_migration.AuditTest.test_active_prompt_block_drift) ... ok
+test_extended_annotation_allowed (test_round5_migration.AuditTest.test_extended_annotation_allowed) ... ok
+test_extended_passes (test_round5_migration.AuditTest.test_extended_passes) ... ok
+test_extended_round5_progress_allowed (test_round5_migration.AuditTest.test_extended_round5_progress_allowed) ... ok
+test_feature_index_row_missing (test_round5_migration.AuditTest.test_feature_index_row_missing) ... ok
+test_manifest_record_not_pending (test_round5_migration.AuditTest.test_manifest_record_not_pending) ... ok
+test_pre_extend_with_partial_append_fails (test_round5_migration.AuditTest.test_pre_extend_with_partial_append_fails) ... ok
+test_round5_id_duplicated (test_round5_migration.AuditTest.test_round5_id_duplicated) ... ok
+test_cli_pre_extend_ok (test_round5_migration.CliTest.test_cli_pre_extend_ok) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 1.419s
+
+OK
+===== worker 4/4: 9 cases, exit 0
+test_archive_byte_drift (test_round5_migration.AuditTest.test_archive_byte_drift) ... ok
+test_extended_bad_revision (test_round5_migration.AuditTest.test_extended_bad_revision) ... ok
+test_extended_reappended (test_round5_migration.AuditTest.test_extended_reappended) ... ok
+test_extended_status_reset (test_round5_migration.AuditTest.test_extended_status_reset) ... ok
+test_feature_index_row_name_drift (test_round5_migration.AuditTest.test_feature_index_row_name_drift) ... ok
+test_owner_plan_entry_missing (test_round5_migration.AuditTest.test_owner_plan_entry_missing) ... ok
+test_pre_extend_with_round5_block_fails (test_round5_migration.AuditTest.test_pre_extend_with_round5_block_fails) ... ok
+test_round5_id_missing_from_active_plan (test_round5_migration.AuditTest.test_round5_id_missing_from_active_plan) ... ok
+test_cli_tampered_exits_1 (test_round5_migration.CliTest.test_cli_tampered_exits_1) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 1.470s
+
+OK
+mg_unittest_parallel: test_round5_migration.py: 38 cases in 4 workers, 3.5 s: OK

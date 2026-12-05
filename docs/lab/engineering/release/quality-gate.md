@@ -14,7 +14,7 @@ Recorded test run: Release, 390 of 390 passed, 0 failed, 0 not run; base revisio
 | T02 | Catalog targets: >= 250 strategies, >= 100 metrics, 20 role profiles | pass | strategies: catalog.integration (target 250); metrics 110 (target 100); role profiles 20 (target 20) | - |
 | T03 | Regression library unchanged or versioned; historical baselines reproduce | pass | 4 of 4 mapped tests passed | - |
 | T04 | Performance within the default-gate ceilings | pass | 2 of 2 mapped tests passed | - |
-| T05 | Research register, research backlog, protocol, threat model, ledger and scope checks clean | pass | 8 of 8 mapped tests passed | - |
+| T05 | Research register, protocol, threat model, ledger and scope checks clean | pass | 7 of 7 mapped tests passed | - |
 | T06 | Comparative benchmark and metric validity reports reproduce | pass | 2 of 2 mapped tests passed | - |
 | T07 | Exported MusicXML validates against the official schema | pass | 1 of 1 mapped tests passed | - |
 | T08 | MCP stdio server is interactive (modern, legacy and interactive sessions) | pass | 3 of 3 mapped tests passed | - |

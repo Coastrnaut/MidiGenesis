@@ -1,0 +1,17 @@
+# git diff --stat main...HEAD -- .autonomy/ledger.json specs/ docs/lab/ (main 17546753e8777639b933dc14c3334c08a60585a8, HEAD f55807fc999c99c579cd045f0a256c5b562384f4)
+ docs/lab/engineering/release/quality-gate.json     |   5 +-
+ docs/lab/engineering/release/quality-gate.md       |   2 +-
+ .../engineering/rounds/round6/retired-checks.md    |  35 ++++
+ .../checklists/build.md                            |  49 +++++
+ .../checklists/requirements.md                     |  36 ++++
+ .../contracts/cli.md                               |  22 +++
+ .../data-model.md                                  |  24 +++
+ .../plan.md                                        | 205 +++++++++++++++++++++
+ .../quickstart.md                                  |  12 ++
+ .../research.md                                    |  37 ++++
+ .../spec.md                                        | 185 +++++++++++++++++++
+ .../started.json                                   |   4 +
+ .../tasks.md                                       |  59 ++++++
+ 13 files changed, 671 insertions(+), 4 deletions(-)
+
+Only this feature's spec folder, the new record page retired-checks.md and the quality gate report (T05 recomputed, a generated report) change; the ledger and every other docs/lab record are unchanged.

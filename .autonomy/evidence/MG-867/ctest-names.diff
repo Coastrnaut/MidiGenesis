@@ -1,0 +1,27 @@
+# sort(ctest-names-before.txt) vs sort(ctest-names-after.txt): before = base commit 2ec72406 (1330 names), after = feature after the final merge of main 17546753e (1318 names).
+# MG-867 changes: the 17 retired names removed and governance.r6_retired_checks_recorded added.
+# Other lines come from features merged to main meanwhile (registered in main's tree; MG-867 does not touch tests/cli): governance.r6_install_without_python, governance.r6_musicxml_xsd_skip_reason, governance.r6_perf_runner_cmake, governance.r6_tooling_portable(_selftest) added; export.musicxml_xsd_dotnet retired by MG-860.
+< benchmark.round1_audit
+< benchmark.round1_audit_unit
+< export.musicxml_xsd_dotnet
+< governance.evidence_map
+< governance.evidence_map_negative
+< governance.final_reconcile
+< governance.final_reconcile_negative
+< governance.final_reconcile_round3_negative
+< governance.final_reconcile_round4_negative
+< governance.final_reconcile_round5_negative
+> governance.r6_install_without_python
+> governance.r6_musicxml_xsd_skip_reason
+> governance.r6_perf_runner_cmake
+> governance.r6_retired_checks_recorded
+> governance.r6_tooling_portable
+> governance.r6_tooling_portable_selftest
+< governance.research_backlog
+< governance.research_backlog_negative
+< governance.round3_migration
+< governance.round3_migration_negative
+< governance.round4_migration
+< governance.round4_migration_negative
+< governance.round5_migration
+< governance.round5_migration_negative
