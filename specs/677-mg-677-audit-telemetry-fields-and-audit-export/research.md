@@ -29,7 +29,7 @@
 - Alternatives: require a dummy `--input` (rejected: misleading for experiment runners); a separate binary (rejected:
   R6-061 says one command family).
 
-## R7 Encrypted audits
+## R6 Encrypted audits
 - Decision: refuse `MGAUDIT1 dpapi` files with `studio.io.audit_encrypted` (3).
 - Rationale: DPAPI lives in the Qt layer (src/qt/auditstore.cpp) and decrypting is a per-user act; the Qt-free host
   must not do it.
