@@ -200,6 +200,17 @@ if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core AND Python3_EXECUTAB
         PASS_REGULAR_EXPRESSION "studio_cli_check: OK" TIMEOUT 600
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
+# MG-667 (R6-005): `studio analyze seeds` on both studio hosts (byte-identical golden, negative cases) and the legacy
+# `midigenesis analyze --all` output unchanged against goldens captured before the registry report engine (cmake -P).
+if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core AND TARGET midigenesis)
+    add_test(NAME cli.r6_studio_analyze_seeds
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DCORE=$<TARGET_FILE:midigenesis_studio_core>"
+                "-DLEGACY=$<TARGET_FILE:midigenesis>" "-DFIXTURES=${MG_FIXTURE_DIR}" "-DGOLDEN_DIR=${MG_FIXTURE_DIR}/r6_registry_report"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_studio_analyze_seeds"
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/analyze_seeds/r6_studio_analyze_seeds.cmake")
+    set_tests_properties(cli.r6_studio_analyze_seeds PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_analyze_seeds: OK" TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
 if(TARGET midigenesis_ws AND TARGET midigenesis_ws_mcp)
     add_test(NAME cli.r6_ws_starts_without_qt_path
         COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DWS_MCP=$<TARGET_FILE:midigenesis_ws_mcp>"
