@@ -36,7 +36,9 @@ struct AllowEntry {
 };
 
 // Lead decisions (MG-868, reversible). Keep this list as small as the tree needs: a permanent entry whose file is gone
-// or no longer hits one of its rules is a defect.
+// or no longer hits one of its rules is a defect. A temporary entry (Kind::Temporary plus the successor feature) is for
+// a file another feature is about to replace; it never fails once resolved and is then removed. (The four MG-860
+// entries for the PowerShell MusicXML XSD drivers were removed once MG-860 merged.)
 const std::vector<AllowEntry>& realAllowlist() {
     static const std::vector<AllowEntry> list = {
         {"tools/repo_check/checks/offline_probe_os.cpp", {"win-header", "win32-call"}, Kind::Permanent, "",
@@ -47,14 +49,6 @@ const std::vector<AllowEntry>& realAllowlist() {
          "links iphlpapi and ws2_32 (inside if(WIN32)) for offline_probe_os.cpp only"},
         {"tools/ledger/process.cpp", {"shell-launch"}, Kind::Permanent, "",
          "C++20 has no process API; mg_ledger starts git through the C library popen in this one file (MG-837)"},
-        {"tests/cmake/musicxml_xsd_test.cmake", {"shell-command"}, Kind::Temporary, "MG-860",
-         "runs the PowerShell MSXML/.NET XSD validator until MG-860 replaces it with the libxml2 validator"},
-        {"tests/cmake/mcp_musicxml_xsd_test.cmake", {"shell-command"}, Kind::Temporary, "MG-860",
-         "runs the PowerShell MSXML/.NET XSD validator until MG-860 replaces it with the libxml2 validator"},
-        {"tests/cli/CMakeLists.txt", {"shell-command"}, Kind::Temporary, "MG-860",
-         "passes scripts/validate_musicxml.ps1 to the XSD test driver until MG-860 replaces it"},
-        {"tests/mcp/CMakeLists.txt", {"shell-command"}, Kind::Temporary, "MG-860",
-         "passes scripts/validate_musicxml.ps1 to the XSD test driver until MG-860 replaces it"},
     };
     return list;
 }
