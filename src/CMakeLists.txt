@@ -113,7 +113,7 @@ target_link_libraries(midigenesis PRIVATE mg_core)
 mg_apply_flags(midigenesis)
 
 # MG-182+: MCP tool service (toolservice layer, ADR 0005). Links the core only: no Qt, no sockets, no process launches
-# (scripts/threat_check.py surface policy). The stdio executable midigenesis_mcp is src/mcp/main.cpp.
+# (`mg_repo_check threat-model` surface policy). The stdio executable midigenesis_mcp is src/mcp/main.cpp.
 file(GLOB MG_MCP_SOURCES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/mcp/*.cpp")
 list(FILTER MG_MCP_SOURCES EXCLUDE REGEX "/main\\.cpp$")
 file(GLOB MG_MCP_HEADERS CONFIGURE_DEPENDS "${PROJECT_SOURCE_DIR}/include/midigenesis/mcp/*.h")

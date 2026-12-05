@@ -36,7 +36,7 @@ namespace st = mg::shell::settings;
 namespace {
 QString qs(std::string_view s) { return QString::fromUtf8(s.data(), int(s.size())); }
 // Generated names of the families settingsSection_*, settingsEntry_*, settingsControl_* and settingsPageHost_*
-// (ux_gui_inventory.py dynamic families).
+// (`mg_repo_check ux-gui-inventory` dynamic families).
 void nameObject(QObject* o, const QString& n) { o->setObjectName(n); }
 }  // namespace
 
