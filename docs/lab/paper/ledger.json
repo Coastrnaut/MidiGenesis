@@ -3530,13 +3530,15 @@
   {
    "id": "RP-185",
    "title": "Research scripts keep every song as .mid (owner keep-every-MIDI rule)",
-   "kind": "",
-   "priority": "",
-   "acceptance": "",
+   "kind": "research",
+   "priority": "high",
+   "acceptance": "Every listed script writes each song to out/experiments/<id>/<run-utc>/songs/<arm>/<unit>_s<seed>.mid (sources kept) with songs/index.csv (arm, unit, seed, model, sha256); two reruns leave both runs intact; no script deletes .mid/.mgproj/.mgl or clears logs; nothing under out/ committed; checklists 0 unticked.",
    "status": "pending",
    "evidence": [],
-   "blockers": [],
-   "spec": "",
+   "blockers": [
+    "starts after the 2026-12-05 history rewrite and the owner-confirmed worktree reset"
+   ],
+   "spec": "specs/rp-185-keep-song-midi",
    "description": "Owner rule 2026-12-05 (relayed by engineering): every experiment keeps every song as .mid for DAW import. Engineering listed research-owned scripts that lose MIDI. Delete: docs/lab/cookbook/sweep.py (31-56), cookbook/listening_pairs.py (34), eng-support/tools/rp169_probe.py (rmtree line 52). Overwrite on rerun: paper/exp/x3_run.py, x8_run.py (also clears jsonl, line 70), x12_run.py, x567_run.py, posthoc_x3_levels.py, params/sweep.py, songs/build.py, songs2/build.py, ep-pilot/build.py, mg621-sentence/sentence_lab.py, reference_recurrence.py. Switch each to out/experiments/<id>/<run-utc>/songs/<arm>/<unit>_s<seed>.mid with sources and songs/index.csv (arm, unit, seed, model, sha256); never overwrite or delete; commit only paths and hashes. Starts after the 2026-12-05 history rewrite."
   }
  ],
