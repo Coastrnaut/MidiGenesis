@@ -232,7 +232,9 @@ change no notes, and cadence goals are only validated; X8 counts how often model
 The written grammar contract of the pinned build named 32 of the 53 lexer keywords. A validator checks semantics: syntax, name resolution and parameter ranges are
 checked, but parameters are reals with ranges rather than types (an integer such as PARAM density is truncated), and an
 engine precondition can still fail at compile after validation (diagnostic P019); "validated" means this and no more. The
-compiler takes a seed, and a decompiler turns a project back into MGL, dropping same-pitch overlapping notes with a
+compiler takes a seed; each track-section cell has its own random substream keyed by the two names, so edits to other
+cells should not change its stream (untested), while renaming a track or section changes its notes. A decompiler turns
+a project back into MGL, dropping same-pitch overlapping notes with a
 counted warning. The repository has 78 MGL-named tests. The layer exists to give the generator checkable targets and
 to expose malformed model output to a validator (Lu et al. 2023; Yuan et al. 2024); but see Tam et al. (2024), where
 strict output formats lowered LLM accuracy on reasoning tasks. Whether LLM-written MGL is better than LLM-written
@@ -269,7 +271,9 @@ analyse or propose (a provider request carries at most 20 strict tools), and too
 ### 3.6 Song workspace (implemented, tested-repo, tested-X4)
 
 The workspace holds the score with persistent revisions and branches; commits are atomic and validated. A commit
-naming an older base revision is refused (`ws.service.stale`), and so is a commit that changes a locked item
+naming an older base revision is refused (`ws.service.stale`); the check compares the whole branch head, so the
+guarantee is designed for turn-taking or branch-based work: agents work on draft branches, and promotion to a moved
+branch uses a three-way merge whose behaviour under interleaved editing is untested. So is a commit that changes a locked item
 (`ws.service.locked`): lock checks at commit cover locked tracks, notes, chords, section records and bar-range regions.
 Locks bind roles, not authenticated callers: only the person may change a lock, and the command line and the GUI
 always act as the person, so a script or an agent with shell access can unlock and then edit (a fix is planned after
@@ -1133,7 +1137,8 @@ which 11 of 20 role tool sets include. Minimization does not bound what can be i
 consent the accepted provider receives what is sent under its own retention and training terms, which consent does
 not cover. Consent records the person's agreement to send; it does not record that the person holds the rights to the
 material sent. Caps, per-role shares and at-most-once dispatch bound the request count and each call's declared output by
-construction; the money bound is an estimate, and overruns are recorded after the call. They expose detectable incompleteness through stop reasons. They cost completion and throughput and miss
+construction; the money bound is an estimate, and overruns are recorded after the call. They expose detectable incompleteness through stop reasons. They cost completion, throughput and interactive latency (unmeasured: the pinned audit records
+no latency) and miss
 runs that end normally but incomplete, which agents often produce and report as complete (Smyth et al. 2026; Yang et
 al. 2026), and no gain in overall predictability was measured. The
 common task contract, capability checks and per-call records can make comparisons of stated configurations (model
@@ -1152,7 +1157,8 @@ transactions with crash recovery are designed to return storage to the last tran
 the device, file system, fsync handling and transaction scope behave as assumed (Haerder and Reuter 1983).
 Never-overwriting revision history keeps earlier stored states addressable (Maddox et al. 2016). The history records
 workspace changes, not their causes, and restoring a stored state is not regenerating it. These are design properties
-checked by repository tests.
+checked by repository tests. Archive transfer is between MidiGenesis installations and was tested on one machine;
+history, branches, locks and provenance do not survive export to a DAW.
 
 ## Appendix D. Related work in full
 
@@ -2174,7 +2180,7 @@ Three are deferred.
 | Arm | Status | What is needed to run it |
 |---|---|---|
 | RQ01: direct-notation LLM vs MGL plus engines vs engines only | Blocked (provider) | An owner-approved provider cap; matched briefs, model versions, token budgets and repair turns per arm; the existing direct-notes path (8-bar windows) as the comparison arm; brief adherence scored as in X2 but on free-form prose |
-| RQ04: role agents vs a single generalist | Blocked (provider) | A cap; a budget-matched single agent following the same role partition, and uncoordinated-role baselines (published role gains were not budget-matched: Deng et al. 2024; Qian et al. 2024); ideally the coordinator running more than 9 of the 20 roles |
+| RQ04: role agents vs a single generalist | Blocked (provider) | A cap; a budget-matched single agent following the same role partition, and uncoordinated-role baselines (published role gains were not budget-matched: Deng et al. 2024; Qian et al. 2024); coordination measured between generated parts (onset alignment against shuffled pairings; pitch-range overlap); ideally the coordinator running more than 9 of the 20 roles |
 | RQ05: LLM tool-grounded diagnosis | Blocked (provider) | A cap; offline seeded faults (constructible now); three arms: no tools, precomputed facts, tool calls; scoring of supported vs unsupported diagnoses |
 | RQ11: matched Claude vs Qwen | Blocked (provider and LM Studio time) | A cap and local compute time; pinned model versions (at the pin the connect step selected the newest Opus; main now has an optional pinned model and records the requested model when the served id differs (Appendix A)); one prompt contract with multiple prompt variants (Liang et al. 2023; Biderman et al. 2024); several runs per cell; recorded sampling parameters, weights checksum and runtime version, which the MG-286 records lack; results compare stated configurations (model, precision, runtime, hardware), not local against hosted execution, which needs the same open weights run both ways |
 | RQ18: album-level shared plan | Not run | The pinned build had no album layer; one has since been merged on the main branch (Appendix A), so the offline arms (shared bible vs independent songs vs shuffled order) can run at 0 USD, off the pinned build. In that layer the album palette and harmonic signature are stored but never checked, and there is one fixed arc template, so the order profile is not user-chosen; a provider cap is needed only for an LLM-planned shared-plan arm; such arms could check album-level constraints, not perceived coherence, heard links or diversity |
