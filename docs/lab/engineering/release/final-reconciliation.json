@@ -1,7 +1,7 @@
 {
   "schema": "midigenesis.final_reconciliation",
   "version": 1,
-  "revision": "bb2fc0baf44c523173a84489745a4885aac552d5",
+  "revision": "9e3c236cfc89a7138739cac935dd3b36e77c23f6",
   "result": "incomplete",
   "plan_count": 869,
   "ledger_count": 869,
@@ -15,8 +15,8 @@
   },
   "states": {
     "blocked": 2,
-    "pass": 683,
-    "pending": 184
+    "pass": 684,
+    "pending": 183
   },
   "not_passed": [
     {
@@ -998,12 +998,6 @@
       "spec_dir": false
     },
     {
-      "id": "MG-845",
-      "name": "Checks batch: UX baseline, wireframes and design tokens",
-      "state": "pending",
-      "spec_dir": true
-    },
-    {
       "id": "MG-846",
       "name": "Checks batch: UX glossary, trust language, task analysis, journeys and task success",
       "state": "pending",
@@ -1137,9 +1131,9 @@
     }
   ],
   "evidence": {
-    "passed": 683,
-    "checks_verified": 4798,
-    "logs_verified": 514,
+    "passed": 684,
+    "checks_verified": 4804,
+    "logs_verified": 520,
     "real_passes": 16,
     "round1_outside_history": 130,
     "round1_revisions_outside_history": 15
@@ -1568,8 +1562,8 @@
     "note": "none: the ledger declares the Round 3 extension (ledger round6: 643 + 184 + 42 amendment record(s) (MG-828..MG-869))"
   },
   "history": {
-    "revision": "bb2fc0baf44c523173a84489745a4885aac552d5",
-    "commits": 3047,
+    "revision": "9e3c236cfc89a7138739cac935dd3b36e77c23f6",
+    "commits": 3048,
     "attribution_findings": 0,
     "wording_findings": 0
   },
@@ -1737,7 +1731,6 @@
     "Lead: land, gate and record MG-827 (Round 6 integration and reconciliation); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-835 (Test-suite honesty and end-user failure-path tests); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-840 (mg_ledger bind, premerge, generated files, round bootstrap and the cutover); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
-    "Lead: land, gate and record MG-845 (Checks batch: UX baseline, wireframes and design tokens); ledger state is pending.",
     "Lead: land, gate and record MG-846 (Checks batch: UX glossary, trust language, task analysis, journeys and task success); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-847 (Checks batch: accessibility review, owner walkthrough and screenshot inventory); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-848 (Checks batch: governance core (architecture, Qt-free core, privacy, threat model)); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
@@ -1863,11 +1856,11 @@
       "ids": "MG-644..MG-869",
       "plan": "docs/lab/engineering/autocreator.md",
       "states": {
-        "pass": 42,
-        "pending": 184
+        "pass": 43,
+        "pending": 183
       },
-      "passed": 42,
-      "source_revisions": 13
+      "passed": 43,
+      "source_revisions": 14
     }
   ],
   "evidence_index": {
