@@ -32,5 +32,6 @@ captures=<ok>/<n> dirty=<b> pruned=<n>`; stderr `lab_bin_drop: REFUSED <text>` (
 `mg_repo_check lab-bin imports FILE` -> one DLL name per line, or `not a PE image` (exit 1).
 
 ## mg_repo_check model-ref-single-source
-`model-ref-single-source [--root DIR] [--files LIST] [--self-test]` -> `model-ref single source: OK` (0) or
-`model-ref single source: FAIL <text>` (1).
+`model-ref-single-source [--root DIR] [--files LIST] [--with-planted] [--self-test]` ->
+`governance.r6_model_ref_single_source: OK` (0) or `governance.r6_model_ref_single_source: FAIL <text>` (1), the
+former test's lines; `--with-planted` adds the planted copy cases (the CTest registration passes it).
