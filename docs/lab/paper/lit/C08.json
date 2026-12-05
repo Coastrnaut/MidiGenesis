@@ -1,12 +1,12 @@
 {
  "claim": "C08",
  "claim_text": "Editable symbolic outputs can support deterministic roundtrip and cross-tool inspection.",
- "revised_claim": "Editable symbolic outputs in standard formats (MIDI, MusicXML) use formats that named tools read, and roundtrip differences can be enumerated after normalisation for a named comparison tool and metric. Neither format holds all the information (MIDI lacks notated structure; MusicXML is weaker on playback data), readers and converters differ in what they keep from the same file, and loss counts change with the comparison tool and metric, so results hold only for a named tool pair and metric. Deterministic or lossless roundtrip is not a format property and is not claimed: the only roundtrip measured in this paper is MGL compile-decompile-compile (X5, identical in 21 of 44), and no MIDI or MusicXML export and re-import was run. The MidiGenesis bundle MusicXML export also drops content without listing it among the unsupported features it reports (tempo changes after the first tick, key changes, differing durations within one chord, duplicate pitches), MIDI export version 2 rewrites same-pitch overlaps without a per-file count, and the MusicXML structure check runs only in the MCP export tool; these are known drops, not enumerated differences.",
+ "revised_claim": "Symbolic outputs in standard formats (MIDI, MusicXML) use formats that named tools read in general, and roundtrip differences can be enumerated after normalisation for a named comparison tool and metric. This is format-level support only: no MidiGenesis export was read back by another tool or opened in a DAW or notation editor, so whether a musician can continue the work there is untested. Neither format holds all the information (MIDI lacks notated structure; MusicXML is weaker on playback data), readers and converters differ in what they keep from the same file, and loss counts change with the comparison tool and metric, so results hold only for a named tool pair and metric. Deterministic or lossless roundtrip is not a format property and is not claimed: the only roundtrip measured in this paper is MGL compile-decompile-compile (X5, identical in 21 of 44), and no MIDI or MusicXML export and re-import was run. At the pin the MidiGenesis bundle MusicXML export writes only the first tempo and one key, gives every note of a chord the longest member's duration and removes duplicate pitches, without listing these among the unsupported features it reports (a fix is planned after the pin), MIDI export version 2 rewrites same-pitch overlaps without a per-file count, and the MusicXML structure check runs only in the MCP export tool; these are known drops, not enumerated differences.",
  "reasons": [
   {
    "id": "C08-R1",
    "text": "Because standard MIDI events support exchange.",
-   "revised_text": "Because standard MIDI note, timing and tempo events are a pervasive interchange layer read by common toolkits (MusPy, Partitura) and written by at least one (MusPy); beyond that layer what survives depends on the writer and the reader: meta-information (key, meter, track names) is often absent or defaulted, notation-program exports can carry malformed events (implausible time signatures, zero-length notes), and converters render the same MIDI into different notation, so cross-tool inspection must name its tools.",
+   "revised_text": "Because standard MIDI note, timing and tempo events are a pervasive interchange layer read by common toolkits (MusPy, Partitura) and written by at least one (MusPy); beyond that layer what survives depends on the writer and the reader: meta-information (key, meter, track names) is often absent or defaulted, notation-program exports can carry malformed events (implausible time signatures, zero-length notes), and converters render the same MIDI into different notation, so cross-tool inspection must name its tools. This is format-level support only: no MidiGenesis export was read back by a named tool or opened in a DAW or notation editor in this paper.",
    "status": "narrowed",
    "links": [
     {
@@ -324,6 +324,12 @@
      "response": "They do not, as far as the evidence goes: the claim is limited to the note, timing and tempo layer read by named tools (MusPy, Partitura as readers in the literature). The paper has run no MIDI or MusicXML re-import with any second tool; X5 is MGL compile-decompile-compile only (21/44 identical). Beyond that layer the paper claims nothing.",
      "action": "concede; narrow",
      "answer_type": "b"
+    },
+    {
+     "finding": "RP-179 systems-09 (systems referee): C08-R1 is supported at the format level only; no MidiGenesis export was read back by any named tool.",
+     "response": "Conceded in R1 and in the claim: format-level support only; no export was read back by a named tool.",
+     "action": "reasons[C08-R1].revised_text",
+     "answer_type": "c"
     }
    ]
   },
@@ -943,7 +949,8 @@
     {
      "finding": "OpenAlex rerun (T015): Géré et al. 2025 flag 100 of 235 ASAP MusicXML scores (about 42%), 65 (28%) for duration type versus timeline duration conflicts; MuseScore, Dorico and Verovio render the same faulty file differently.",
      "response": "Narrowed, already within the claim: C08 claims only that named tools read the files and that differences are enumerable for a named tool and metric. The qualifier now states that MusicXML duration fields conflicted in 28% of 235 ASAP scores, so a MusicXML reading counts only after structural validation (checkMusicXmlStructure for our exports) and for a named reader.",
-     "action": "node qualifier extended (argument-nodes/C08.md)"
+     "action": "node qualifier extended (argument-nodes/C08.md)",
+     "answer_type": "b"
     }
    ],
    "review_response": [
@@ -1470,7 +1477,9 @@
   "2026-12-04 RP-176 reread (audit/reread-C08.json): reasons[C08-R4] doi:10.1007/978-3-031-70552-6_4 music_domain was: '(missing)'; now: 'true'",
   "2026-12-04 RP-176 reread (audit/reread-C08.json): reasons[C08-R4] doi:10.1145/3273024.3273027 music_domain was: '(missing)'; now: 'true'",
   "2026-12-04 RP-176 reread (audit/reread-C08.json): reasons[C08-R4] url:music-encoding.org/conference/abstracts/abstracts_mec2019/The%20effects%20of%20translation%20between%20the%20Humdrum%20%20Lilypond%20%20MEI%20%20and%20MusicXML.pdf music_domain was: '(missing)'; now: 'true (field absent and not named by the audit; set true because the work studies music)'",
-  "2026-12-04 RP-176 reread (audit/reread-C08.json): reasons[C08-R4] doi:10.1038/s41597-025-04976-z music_domain was: '(missing)'; now: 'true (field absent and not named by the audit; set true because the work studies music)'"
+  "2026-12-04 RP-176 reread (audit/reread-C08.json): reasons[C08-R4] doi:10.1038/s41597-025-04976-z music_domain was: '(missing)'; now: 'true (field absent and not named by the audit; set true because the work studies music)'",
+  "2026-12-04 RP-179 hci-03: revised_claim was: 'Editable symbolic outputs in standard formats (MIDI, MusicXML) use formats that named tools read, and roundtrip differences can be enumerated after normalisation for a named comparison tool and metric. Neither format holds all the information (MIDI lacks notated structure; MusicXML is weaker on playback data), readers and converters differ in what they keep from the same file, and loss counts change with the comparison tool and metric, so results hold only for a named tool pair and metric. Deterministic or lossless roundtrip is not a format property and is not claimed: the only roundtrip measured in this paper is MGL compile-decompile-compile (X5, identical in 21 of 44), and no MIDI or MusicXML export and re-import was run. The MidiGenesis bundle MusicXML export also drops content without listing it among the unsupported features it reports (tempo changes after the first tick, key changes, differing durations within one chord, duplicate pitches), MIDI export version 2 rewrites same-pitch overlaps without a per-file count, and the MusicXML structure check runs only in the MCP export tool; these are known drops, not enumerated differences.'; now: 'Symbolic outputs in standard formats (MIDI, MusicXML) use formats that named tools read in general, and roundtrip differences can be enumerated after normalisation for a named comparison tool and metric. This is format-level support only: no MidiGenesis export was read back by another tool or opened in a DAW or notation editor, so whether a musician can continue the work there is untested. Neither format holds all the information (MIDI lacks notated structure; MusicXML is weaker on playback data), readers and converters differ in what they keep from the same file, and loss counts change with the comparison tool and metric, so results hold only for a named tool pair and metric. Deterministic or lossless roundtrip is not a format property and is not claimed: the only roundtrip measured in this paper is MGL compile-decompile-compile (X5, identical in 21 of 44), and no MIDI or MusicXML export and re-import was run. At the pin the MidiGenesis bundle MusicXML export writes only the first tempo and one key, gives every note of a chord the longest member's duration and removes duplicate pitches, without listing these among the unsupported features it reports (a fix is planned after the pin), MIDI export version 2 rewrites same-pitch overlaps without a per-file count, and the MusicXML structure check runs only in the MCP export tool; these are known drops, not enumerated differences.'",
+  "2026-12-04 RP-179 systems-09, hci-03: reasons[C08-R1].revised_text was: 'Because standard MIDI note, timing and tempo events are a pervasive interchange layer read by common toolkits (MusPy, Partitura) and written by at least one (MusPy); beyond that layer what survives depends on the writer and the reader: meta-information (key, meter, track names) is often absent or defaulted, notation-program exports can carry malformed events (implausible time signatures, zero-length notes), and converters render the same MIDI into different notation, so cross-tool inspection must name its tools.'; now: 'Because standard MIDI note, timing and tempo events are a pervasive interchange layer read by common toolkits (MusPy, Partitura) and written by at least one (MusPy); beyond that layer what survives depends on the writer and the reader: meta-information (key, meter, track names) is often absent or defaulted, notation-program exports can carry malformed events (implausible time signatures, zero-length notes), and converters render the same MIDI into different notation, so cross-tool inspection must name its tools. This is format-level support only: no MidiGenesis export was read back by a named tool or opened in a DAW or notation editor in this paper.'"
  ],
  "redteam_response": [
   {
@@ -1493,6 +1502,12 @@
    "response": "Adopted with small changes: \"comparison tool and metric\" made explicit, the format-coverage sentence kept from round 3, and the X5 sentence extended with \"no MIDI or MusicXML export and re-import was run\". Round 4: \"let named tools read the same material\" became \"use formats that named tools read\", since no MidiGenesis export was re-read by a named tool.",
    "action": "adopt",
    "answer_type": "b"
+  },
+  {
+   "finding": "RP-179 hci-03 (hci referee): 'Editable' is a workflow property, yet no export was opened in a DAW or notation editor and the MusicXML export silently drops items a musician would notice.",
+   "response": "Narrowed and conceded: 'Editable' removed from the revised claim (standard-format outputs); the claim says no export was opened in a DAW or notation editor; the MusicXML drops are stated as verified at the pin (src/export/package.cpp:223-229, 244, 249-250: first tempo only, one key, chord notes given the longest member's duration, duplicate pitches removed, no notice). Dadman et al. 2025 was found irrelevant by the verifier (rates generators, not exported files) and is not added. A fix is planned after the pin.",
+   "action": "revised_claim; reasons[C08-R1].revised_text",
+   "answer_type": "b+c"
   }
  ],
  "review_response": [
