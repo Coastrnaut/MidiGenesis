@@ -158,7 +158,7 @@ see the [provider privacy notice](provider-privacy-notice.md#local-server-on-thi
 
 The session audit and the developer wire log store hashes, identities, counts, timings and outcomes by default. Prompt
 and answer text is stored only when you switch transcripts on, and then redacted. The lists below are the exact JSON
-fields written; `python -I scripts/audit_fields_doc_check.py` (CTest `docs.audit_fields`) fails when they differ from
+fields written; `mg_repo_check audit-fields` (CTest `docs.audit_fields`) fails when they differ from
 the lists in `include/midigenesis/ai/audit.h` and `tests/tools/real_validation.h`, and `core.provider_ops` and
 `test_real_validation_connect` check the lists against the JSON actually written.
 
@@ -212,7 +212,7 @@ owned by MG-150 in the register, so the generated model lists them as open. This
 
 ## Source facts
 
-Checked by `python -I scripts/guide_facts_check.py --guide privacy-security` (CTest `docs.guide_privacy_security`).
+Checked by `mg_repo_check guide-facts --guide privacy-security` (CTest `docs.guide_privacy_security`).
 
 | Claim | File | Symbol | Test | Code |
 |---|---|---|---|---|
