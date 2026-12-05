@@ -58,10 +58,10 @@ Paths are relative to the slot `C:\GIT\MidiGenesis\.claude\worktrees\slot-7`.
 ## Phase 8: Polish
 
 - [X] T022 Portability scan of the new code and CMake (windows.h, objbase.h, comdef.h, powershell, cmd, WIN32) recorded in parity.md
-- [ ] T023 Test-count check: `ctest --preset windows-msvc-release -N -R "<named regex>"` gives Total Tests: 7; record ctest-names-after.txt and the diff (only governance.r6_ledger_cpp_bind_diff added)
-- [ ] T024 Run the 7 named tests in windows-msvc-release (below normal, -j 8); core-release build and tests skipped (B6, gate covers)
-- [ ] T025 Write .autonomy/evidence/MG-840/ledger-diff.md and test logs (command, exit code, log sha256, revision)
-- [ ] T026 Merge main (commit at once), Release build, full Release ctest; rerun load timeouts alone; checklists 0 unchecked; P9 report
+- [X] T023 Test-count check: `ctest --preset windows-msvc-release -N -R "<named regex>"` gives Total Tests: 7; record ctest-names-after.txt and the diff (only governance.r6_ledger_cpp_bind_diff added)
+- [X] T024 Run the 7 named tests in windows-msvc-release (below normal, -j 8); core-release build and tests skipped (B6, gate covers)
+- [X] T025 Write .autonomy/evidence/MG-840/ledger-diff.md and test logs (command, exit code, log sha256, revision)
+- [X] T026 Merge main (commit at once), Release build, full Release ctest; rerun load timeouts alone; checklists 0 unchecked; P9 report
 
 ## Dependencies
 
