@@ -17,8 +17,15 @@ The package is an install tree plus a ZIP made from it (no installer, no code si
 cmake --build --preset windows-msvc-release
 cmake --install build/windows-msvc --config Release --prefix C:\MidiGenesis   # absolute path
 cpack --config build/windows-msvc/CPackConfig.cmake -C Release                # -> build/windows-msvc/package/MidiGenesis-0.1.0-win64.zip
-python -I scripts/check_package.py --zip build/windows-msvc/package/MidiGenesis-0.1.0-win64.zip
+cmake -DMG_PKG_ZIP=build/windows-msvc/package/MidiGenesis-0.1.0-win64.zip -DMG_PKG_MANIFEST=build/zip-manifest.json -DMG_PKG_LAUNCH=ON -P cmake/check_package.cmake
+build/windows-msvc/Release/mg_repo_check.exe sbom --package C:\MidiGenesis --out build/sbom.spdx.json
+build/windows-msvc/Release/mg_repo_check.exe distribution --package C:\MidiGenesis --sbom build/sbom.spdx.json
 ```
+
+`cmake/check_package.cmake` (with `-DMG_PKG_PREFIX=<dir>` for an install tree) runs `mg_repo_check check-package` and,
+with `-DMG_PKG_LAUNCH=ON`, starts every program with a PATH holding only `bin\` and System32. The batch gate's
+`package`, `package-check` and `zip-check` steps (`cmake/gate.cmake`) run the same commands. These replaced the former
+Python scripts `check_package.py`, `sbom.py` and `distribution_check.py` (MG-856).
 
 Install rules: `cmake/MidiGenesisInstall.cmake`. Qt runtime files are deployed by `qt_generate_deploy_app_script`
 (windeployqt) with `--no-opengl-sw --no-system-d3d-compiler` and only the SQLite SQL driver (the other SQL drivers are
@@ -36,18 +43,24 @@ Never shipped (each a `not-shipped` claim in `docs/lab/engineering/licenses-revi
 SoundFonts, libprojectM and presets, GLEW, model weights, API keys or key files, account data, raw provider
 transcripts, `opengl32sw.dll`, `d3dcompiler_47.dll`, unused SQL drivers.
 
-### Known gaps (Round 3)
+### Staged package check (2026-12-05)
 
-- The song workspace command line `midigenesis_ws.exe` (MG-332) and the MCP server `midigenesis_mcp.exe` are built but
-  **not installed** in the package; only `midigenesis.exe` and `midigenesis_studio.exe` are. Adding them needs new
-  install rules, a staged package rebuild, `check_package.py`, `sbom.py` and `distribution_check.py` re-runs; recorded
-  as a backlog item in the [Round 3 handoff](../rounds/round3/handoff.md) (MG-581). Closed: both ship since the owner
-  decision of 2026-12-01 ("Add both tools, keep DLLs"); since the RP-178 audit (F8-04) the workspace MCP server
-  `midigenesis_ws_mcp.exe` and the optional visualiser host `midigenesis_visualhost.exe` are installed too (each with
-  its own windeployqt step), required by `check_package.py`, started by `--launch` and mapped by `sbom.py`
-  (CTest `governance.qt_attribution`). A staged package with them has not been rebuilt yet.
-- No package was rebuilt for this document. The optional OpenGL modules (below) are expected to add `Qt6OpenGL.dll` and
-  `Qt6OpenGLWidgets.dll` to `bin\` when the Qt kit provides them; this is unverified until the next staged package check.
+The Round 3 known gaps are closed. A package was staged from main `81d9f14af` (Qt 6.11.1, MSVC x64) on the development
+host and checked with the commands of section 1:
+
+- **All six programs are installed** and start: `midigenesis.exe --version` and `catalog`, `midigenesis_ws.exe`,
+  `midigenesis_mcp.exe` and `midigenesis_ws_mcp.exe` with `--version`, and `midigenesis_studio.exe --smoke-test` exit 0;
+  `midigenesis_visualhost.exe` without arguments exits 2 (usage), as expected. The workspace command line and the MCP
+  server ship since the owner decision of 2026-12-01 ("Add both tools, keep DLLs", recorded as a backlog item in the
+  [Round 3 handoff](../rounds/round3/handoff.md), MG-581); the workspace MCP server and the visualiser host ship since
+  the RP-178 audit (F8-04).
+- **The optional OpenGL modules are deployed**: `Qt6OpenGL.dll` and `Qt6OpenGLWidgets.dll` are in `bin\`.
+- Package check of the install tree and of the ZIP: 84 files, 109,107,152 bytes, 0 problems. The ZIP is 46,007,284
+  bytes, SHA-256 `f8033076f2663a33636641252c873974f29f03ec87bf3b72cfc375eedc24d7d4` (local only, not published).
+- SBOM: 13 packages, 1366 files, 0 unresolved. Distribution check: passes; it reports OD-4 as the remaining hold and
+  the clean Windows install (DC-17) as pending human validation.
+
+This is development-host evidence only, not clean-machine evidence (section 5 and the owner-only checks).
 
 ## 3. Qt modules
 
@@ -82,9 +95,11 @@ From the [packaging review](../licenses-review/packaging-review.md); nothing new
   folder and allowed by Microsoft's distributable-code list (S200). Microsoft recommends central deployment through the
   Visual C++ Redistributable package because app-local DLLs are not serviced by Windows Update (S971); shipping
   `vc_redist.x64.exe` instead is an option for the owner, not decided here.
-- **OD-3** Qt third-party attribution completeness: **open**. The shipped overview page names 59 of the 62 deployed
-  attribution pages but not the per-module copyright texts; options and the record are in the packaging review. The
-  optional OpenGL modules add two Qt modules to that review.
+- **OD-3** Qt third-party attribution completeness: decided by the owner on 2026-12-01, **"Generate full page"**. The
+  install generates `share\midigenesis\licenses\Qt-third-party-attributions.html` from the deployed release tree and
+  the Qt documentation installed with Qt: every shipped Qt DLL and plugin with its module (the optional OpenGL modules
+  included) and every third-party component listed for those modules, with copyright notices and full license texts.
+  An unmapped Qt DLL or plugin stops the install (CTest `governance.qt_attribution`).
 - **OD-4** Publication of a binary package and the `v0.1.0` tag: **hold**. No tag, no release, no upload, no
   publication by automation; reaffirmed 2026-12-01.
 - **OD-5** Local model: Qwen (`qwen/qwen3.8-27b` in LM Studio) is named as the **tested example** with its Apache-2.0
@@ -94,10 +109,12 @@ The MIT license of the original code is unchanged.
 
 ## 5. Automated checks on the development host (not clean-machine evidence)
 
-- `check_package.py <prefix>` and `--zip`, and `--launch` with a PATH holding only `bin\` and System32, passed on the
-  development host for the MG-123/MG-299 package (Qt and toolchain removed from PATH). That is not a clean machine.
-- `scripts/sbom.py`, `scripts/distribution_check.py` (CTest `governance.distribution`) and the notices check passed for
-  the MG-299 staged package; they must be re-run on a freshly staged package before any release (section 7).
+- The package check of the install tree and the ZIP, with every program started from a PATH holding only `bin\` and
+  System32, passed on the development host for the package staged on 2026-12-05 (section 2; Qt and toolchain removed
+  from PATH). That is not a clean machine.
+- `mg_repo_check sbom --package` and `mg_repo_check distribution` (CTest `governance.sbom`, `governance.distribution`)
+  passed for the same staged package; they must be re-run on a freshly staged package from the gated release commit
+  before any release (last section).
 
 ## Owner-only checks
 
@@ -128,8 +145,9 @@ Hyper-V script) or anything about sound.
 
 ## Before any release (owner authorization first)
 
-1. Owner authorizes a release (lifts OD-4) and closes OD-3.
-2. Staged package rebuilt from a gated commit; `check_package.py --launch`, `sbom.py --package`, `distribution_check.py`
-   and the notices check re-run; re-verify the Microsoft distributable list (S200 is a living page).
+1. Owner authorizes a release (lifts OD-4); counsel review of OD-1 is still advised.
+2. Staged package rebuilt from a gated commit; `cmake/check_package.cmake` with `-DMG_PKG_LAUNCH=ON`,
+   `mg_repo_check sbom --package`, `mg_repo_check distribution` and the notices check re-run; re-verify the Microsoft
+   distributable list (S200 is a living page).
 3. Clean-VM check above recorded with real evidence.
 4. Only then a tag and a release, created by the owner.
