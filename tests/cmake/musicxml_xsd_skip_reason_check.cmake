@@ -103,7 +103,8 @@ function(_props_verdict json out)
   endforeach()
   set(${out} "${problem}" PARENT_SCOPE)
 endfunction()
-execute_process(COMMAND "${CTEST}" --test-dir "${BUILD_DIR}" -C "${CONFIG}" -N --show-only=json-v1
+# -R keeps the listing small (string(JSON) re-reads the whole text on every call); it still includes any _dotnet test.
+execute_process(COMMAND "${CTEST}" --test-dir "${BUILD_DIR}" -C "${CONFIG}" -N --show-only=json-v1 -R "musicxml_xsd"
                 RESULT_VARIABLE rc OUTPUT_VARIABLE _json ERROR_VARIABLE err TIMEOUT 120)
 if(NOT rc EQUAL 0)
   _fail("ctest --show-only=json-v1 failed (${rc}): ${err}")
