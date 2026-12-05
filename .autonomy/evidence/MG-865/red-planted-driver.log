@@ -1,0 +1,16 @@
+FAIL reaper.dry_run: exit 1, expected 0; output lacks /reaper_import: DRY RUN OK/; exists: C:/GIT/MidiGenesis/.claude/worktrees/slot-4/out/mg865/mut/work/reaper-dry.marker; exists: C:/GIT/MidiGenesis/.claude/worktrees/slot-4/out/mg865/mut/work/reaper-dry; output:
+02:41:04Z start C:/GIT/MidiGenesis/.claude/worktrees/slot-4/build/windows-msvc/Release/mg_owner_standin.exe -nosplash -new C:/GIT/MidiGenesis/.claude/worktrees/slot-4/out/mg865/mut/scripts/daw/reaper_import_check.lua (timeout 300 s, 1 job(s))
+02:41:04Z outcome exited 0 after 0 s
+
+FAIL midi.dry_run: exit 2, expected 0; output lacks /midi-device-check: DRY RUN OK/; output:
+mg_qt_tests with the midi_roundtrip_probe program not found under C:/GIT/MidiGenesis/.claude/worktrees/slot-4/out/mg865/mut/work/emptybuild. Build first:
+  cmake --preset windows-msvc; cmake --build --preset windows-msvc-release -j 16 --target mg_qt_tests
+
+FAIL midi.dry_run_starts_nothing: exit 2, expected 0; output lacks /midi-device-check: DRY RUN OK/; exists: C:/GIT/MidiGenesis/.claude/worktrees/slot-4/out/mg865/mut/work/midi-dry.marker; output:
+mg_qt_tests with the midi_roundtrip_probe program not found under C:/GIT/MidiGenesis/.claude/worktrees/slot-4/out/mg865/mut/work/fakebuild. Build first:
+  cmake --preset windows-msvc; cmake --build --preset windows-msvc-release -j 16 --target mg_qt_tests
+
+CMake Error at tests/repo_check/drivers/r6-289-owner-tools.cmake:199 (message):
+  owner tools cmake: 3 of 31 cases failed
+
+
