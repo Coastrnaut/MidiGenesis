@@ -42,7 +42,7 @@ parity cases.
 **Goal**: one implementation, no lost test name. **Independent test**: `governance.r6_repo_check_batch_parity`.
 
 - [ ] T014 [US3] In one commit: add tests/repo_check/batches/r6-276.cmake (16 registrations, old pass expressions, TIMEOUT 120, Qt condition kept for memory-budget and startup-resume), remove the old registrations from tests/performance.cmake (pointer comments), switch the six smoke drivers tests/perf/*_smoke.cmake and their add_test calls to `-DCHECK=$<TARGET_FILE:mg_repo_check> -DSUB=... -DROOT=...`, and delete the seven scripts
-- [ ] T015 [US3] Point scripts/run-performance-gate.ps1, scripts/owner/owner-common.ps1, scripts/owner/gpu-console-check.ps1 and docs/lab/owner/owner-validation.md at the subcommands; `git grep` shows no live caller of a deleted script
+- [ ] T015 [US3] Point scripts/run-performance-gate.ps1, scripts/owner/owner-common.ps1, and scripts/owner/gpu-console-check.ps1 at the subcommands (docs/lab/owner/owner-validation.md is research-owned: named in the report); `git grep` shows no live caller of a deleted script
 - [ ] T016 [US3] Re-run `cmake --preset windows-msvc`, write the sorted name list after the port and commit the diff as .autonomy/evidence/MG-852/ctest-names.diff (must be empty)
 
 ## Phase 6: Polish and verification
