@@ -183,7 +183,8 @@ hand-written reference page point to the generated files.
 - **FR-011**: The MG-149 contract EBNF and `docs/mgl/grammar.md` MUST point to the generated grammar as the authoritative
   grammar; the parser keeps its recursive-descent code unchanged in behaviour.
 - **FR-012**: The checks MUST include planted-defect self-checks for missing keyword, production without sentence,
-  non-parsing sentence, dangling non-terminal, stale file and missing superseded pointer (six defects), each detected.
+  non-parsing sentence, keyword not exercised by a production's sentences, dangling non-terminal, stale file and missing
+  superseded pointer (seven defects), each detected.
 - **FR-013**: The feature MUST work offline with zero outbound connections and 0 USD; no provider is contacted, no
   credentials or user paths appear in any output or evidence.
 
@@ -205,7 +206,7 @@ hand-written reference page point to the generated files.
 - **SC-003**: The three committed grammar files are byte-identical to the export (`fresh 3/3`).
 - **SC-004**: The JSON grammar validates against its schema with 0 diagnostics; the planted negative case yields at least
   one diagnostic.
-- **SC-005**: All six planted defects of FR-012 are detected.
+- **SC-005**: All seven planted defects of FR-012 are detected.
 - **SC-006**: `ctest --preset windows-msvc-release -R "^(core\.r6_mgl_grammar_export|core\.r6_mgl_grammar_conformance|governance\.r6_mgl_grammar_fresh)"`
   lists 3 tests and all pass; evidence logs are written under `.autonomy/evidence/MG-724/`.
 
