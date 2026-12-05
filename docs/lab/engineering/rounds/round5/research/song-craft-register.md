@@ -3,7 +3,7 @@
 Design note for Round 5 (MG-612..MG-643): every Round 5 decision traced to a published source in the register
 (`docs/lab/engineering/research/sources.json`, IDs S1100..S1128 added here, older IDs reused) or to a lab measurement recorded by the
 research lead under `docs/lab/`, with its limits and the test the owning feature uses. Checked by
-`python -I scripts/round5_research_check.py` (CTest `docs.round5_research_mg613`, negative self-test
+`mg_repo_check round5-research` (CTest `docs.round5_research_mg613`, negative self-test
 `docs.round5_research_negative`).
 
 ## Scope and method
