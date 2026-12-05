@@ -32,7 +32,8 @@
 # depend on the growing plan).
 # Normalization of stdout: CRLF as LF; the line `info: local evidence not available ...` removed (local evidence is
 # gitignored, so it depends on the machine); the output folder as @SIDE@, the case folder as @CASE@, the repository
-# as @REPO@ and its HEAD revision as @HEAD@ (each in its plain and native forms).
+# as @REPO@ and its HEAD revision as @HEAD@ (each in its plain and native forms). In the ledger change the HEAD revision
+# becomes @HEAD@ and a case folder inside the repository its relative path @CASE@.
 cmake_minimum_required(VERSION 3.28)
 foreach(_v MG_LEDGER REPO SCRATCH EXPECTED)
     if(NOT DEFINED ${_v} OR "${${_v}}" STREQUAL "")
@@ -88,6 +89,12 @@ function(_mg_ledger_change before after out_sha out_lines diff_file)
     string(REGEX REPLACE "(^|\n)(diff --git|index |--- |\\+\\+\\+ |@@ |new file mode|old mode|new mode)[^\n]*" "" d "${d}")
     string(REGEX REPLACE "^\n+" "" d "${d}")
     string(REPLACE "${HEAD}" "@HEAD@" d "${d}")  # extend records the baseline revision (HEAD)
+    # record writes repository-relative evidence paths; a case folder inside the repository (record/05) depends on
+    # where the build tree and the scratch folder are, so its relative path becomes @CASE@ like in stdout
+    file(RELATIVE_PATH case_rel "${REPO}" "${CASE_DIR}")
+    if(NOT case_rel MATCHES "^\\.\\.")
+        string(REPLACE "${case_rel}" "@CASE@" d "${d}")
+    endif()
     file(WRITE "${diff_file}" "${d}")
     string(SHA256 h "${d}")
     string(REGEX MATCHALL "\n" nl "${d}")
