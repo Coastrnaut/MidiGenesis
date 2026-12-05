@@ -184,7 +184,8 @@ A repository check keeps the owner tooling honest: CTest `governance.owner_scrip
 - **FR-013**: Before each PowerShell or Python file is deleted, its replacement MUST be run beside it on the current
   tree and on every planted negative case, with both verdicts recorded in `.autonomy/evidence/MG-865/parity.md`; the
   file is deleted in the same commit that switches its CTest registration, and the `ctest -N` name list MUST be
-  identical before and after (diff recorded in `.autonomy/evidence/MG-865/ctest-names.diff`).
+  identical before and after the switch commit (no name lost or renamed); over the whole feature the only difference
+  is the one added test `governance.r6_owner_tools_cmake` (diff recorded in `.autonomy/evidence/MG-865/ctest-names.diff`).
 - **FR-014**: The guides (`docs/guides/daw-compatibility.md`, `docs/lab/owner/owner-validation.md`) and the release
   packaging table (`docs/lab/engineering/release/packaging.md`) MUST name the new commands.
 - **FR-015**: Real DAW and device runs stay with the owner; agents and CTest run only dry runs and stand-in runs.
@@ -208,7 +209,8 @@ A repository check keeps the owner tooling honest: CTest `governance.owner_scrip
 - **SC-003**: 0 `.ps1` files under `scripts/owner/` and `scripts/daw/` other than `hyperv-clean-vm.ps1`.
 - **SC-004**: 0 references to a deleted script in the two guides and the packaging table.
 - **SC-005**: The parity record lists every replaced file with equal verdicts or a stated, intended difference; the
-  `ctest -N` name diff is empty.
+  `ctest -N` name diff of the switch commit is empty and the feature diff is exactly the added
+  `governance.r6_owner_tools_cmake`.
 
 ## Assumptions
 

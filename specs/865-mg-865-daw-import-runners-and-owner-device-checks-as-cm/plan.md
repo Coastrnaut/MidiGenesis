@@ -145,7 +145,8 @@ Deleted: `scripts/daw/run_reaper_import.ps1`, `scripts/daw/run_ableton_import.ps
 - each PowerShell runner beside its CMake successor on dry runs and negative paths in a scratch folder under `out/`
   (stand-in REAPER, scratch APPDATA, empty build folder, `SESSIONNAME=RDP-Tcp#0`).
 Results: `parity.md` (both verdicts, intended differences listed) and `tests/repo_check/parity/r6-289.json`.
-`ctest -N` names before/after and their diff go to the evidence folder.
+`ctest -N` names before/after and their diff go to the evidence folder: the switch commit loses and renames no name;
+over the whole feature the only difference is the added `governance.r6_owner_tools_cmake`.
 
 ## Assumptions
 
@@ -167,6 +168,11 @@ Results: `parity.md` (both verdicts, intended differences listed) and `tests/rep
   parse and dry run of `hyperv-clean-vm.ps1` in CTest.
 - The REAPER quit path and the Live paths cannot be exercised without the DAWs; they are covered by stand-in runs and
   stay owner-verified.
+- Analyze (MEDIUM): US2 scenario 4 (tools built: evidence folder, redaction, QT_OPENGL, software label) needs the
+  Release benchmark/probe programs and a GPU or MIDI port; CTest covers it statically (owner-scripts rules for
+  QT_OPENGL and the refusal order) and the refusal/not-built cases (no evidence written); the full path stays
+  owner-verified.
+- Analyze (LOW): FR-016 (no credentials) holds by construction (no script reads secrets); no dedicated test.
 
 ## Project Structure
 
