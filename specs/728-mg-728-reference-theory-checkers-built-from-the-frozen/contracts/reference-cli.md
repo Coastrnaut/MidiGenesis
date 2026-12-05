@@ -1,13 +1,19 @@
 # Contract: reference theory checker (MG-728)
 
-Frozen with the reference when MG-728 closes. Successors (MG-736, MG-742, MG-753, E51) call it; they never import its
-internals.
+Frozen with the reference when MG-728 closes. Successors (MG-736, MG-742, MG-753, E51) call the `check` command only.
+Independence rule (red-team B5): the product checker features and their agents never open
+`tests/r6/theory/reference/**` or the protocol's reading-decisions and adjudication sections, and record this in their
+specs; the MG-728 author writes none of them. They read this contract and the frozen definitions only.
 
 ## Commands
 
 - `python -I tests/r6/theory/reference/theory_reference.py check NOTES.json [--profile kk|temperley|as]`
-  writes one `mg.theory.reference_result/1` object (sorted keys, LF) to stdout. Exit codes from the R6-061 table: 0 ok; 2 usage; 3 io (unreadable
-  file); 5 validation (note list not `mg.theory.notes/1` or a field missing; the field is named on stderr).
+  writes one `mg.theory.reference_result/1` object (sorted keys, LF) to stdout. Exit codes from the R6-061 table: 0 ok;
+  1 internal error (a bug in the reference, never a verdict); 2 usage; 3 io (unreadable file); 5 validation (the field
+  is named on stderr): not JSON; schema not `mg.theory.notes/1`; ppq not 480; meter not [4, 4]; no voice; a missing or
+  mistyped field; tick < 0; dur <= 0; pitch outside 0..127; notes of a voice unsorted or overlapping; duplicate voice
+  names; range low > high; chord spans unsorted or overlapping; a phrase end that is not a chord-span onset; key mode
+  other than major or minor.
 - `python -I tests/r6/theory/reference/test_theory_reference.py selftest` -> `theory reference selftest: OK`
 - `python -I tests/r6/theory/reference/test_theory_reference.py dev` -> `theory reference: OK`
 - `python -I tests/r6/theory/reference/test_theory_reference.py frozen` -> `theory reference frozen: OK`
@@ -37,18 +43,22 @@ internals.
 | vl.range | pitch, low, high |
 | vl.unresolved_leading_tone, vl.unresolved_seventh | key, pitch (the LT or seventh), resolution pitch or null, chords [ending roman, starting roman] |
 | cad.type | key, penultimate, final, bass [pen, fin], top, iac_reason (sorted), none_reason |
-| key.estimate | see data-model.md, Key evidence |
+| key.estimate | see data-model.md, Key evidence; `as` results carry `profile_status: unverified` and are never presented as published values; the chord map is never an input |
 
 ## Matching and scoring (dev mode, used by E51 as well)
 
 Two findings match when rule_id, subtype, voices and tick are equal, and for `cad.type` also iac_reason and
 none_reason. Rule passages: findings of each `expected` rule equal the expected list (as a multiset), no finding of any
-`expected_absent` rule, and the rule-level not-applicable set equals `rules_not_applicable`. Worked examples: findings
-of every rule except `key.estimate` equal `expected`. Key and contradiction passages: `key.estimate` over all voices is
-correct by definitions section 12.
+`expected_absent` rule, and the rule-level not-applicable dict `{rule: reason}` equals `rules_not_applicable`. A rule
+present in `expected` is scored by `expected` only; `expected_absent` applies to the rules not in `expected` (the 12
+cadence hard negatives list cad.type in both). Pass = 0 mismatches outside the known-label-defects list (by passage id,
+each with its deciding definitions sentence and an adjudication row in the protocol). Worked examples: findings
+of every rule except `key.estimate` equal `expected`. Key and contradiction passages: one `key.estimate` over all
+voices; its correctness by definitions section 12 is counted per profile and reported (not a pass condition).
 
 ## Not applicable
 
 Rule level (`tick: null`): `no_chord_map` (chords empty) and `no_key` (key null) for vl.unresolved_leading_tone,
-vl.unresolved_seventh and cad.type; `no_phrase_end` for cad.type. Location level (`tick` set): `unknown_chord` for a
+vl.unresolved_seventh and cad.type; `no_phrase_end` for cad.type; `no_upper_pair` for
+vl.spacing_upper with fewer than three voices (MG-725 fixture convention). Location level (`tick` set): `unknown_chord` for a
 boundary or phrase end that touches an unknown span.
