@@ -1,0 +1,39 @@
+UpdateCTestConfiguration  from :C:/GIT/MidiGenesis/.claude/worktrees/slot-1/DartConfiguration.tcl
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-1/build/windows-msvc
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 826
+    Start 826: governance.r6_repo_check_batch_parity
+
+826: Test command: "C:\Program Files\CMake\bin\cmake.exe" "-DMG_RC_EXE=C:/GIT/MidiGenesis/.claude/worktrees/slot-1/build/windows-msvc/Release/mg_repo_check.exe" "-DMG_RC_CHECK=batch-parity" "-DMG_RC_ROOT=C:/GIT/MidiGenesis/.claude/worktrees/slot-1" "-DMG_RC_LIST=C:/GIT/MidiGenesis/.claude/worktrees/slot-1/build/windows-msvc/repo_check/governance.r6_repo_check_batch_parity.files" "-DMG_RC_GIT=C:/Program Files/Git/mingw64/bin/git.exe" "-DMG_RC_ARGC=2" "-DMG_RC_ARG0=--registrations" "-DMG_RC_ARG1=C:/GIT/MidiGenesis/.claude/worktrees/slot-1/build/windows-msvc/repo_check/registrations.txt" "-P" "C:/GIT/MidiGenesis/.claude/worktrees/slot-1/cmake/RepoCheckDriver.cmake"
+826: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/slot-1/build/windows-msvc/tests
+826: Environment variables: 
+826:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+826: Environment variable modifications: 
+826:  PATH=path_list_prepend:C:/Qt/6.11.1/msvc2022_64/bin
+826: Test timeout computed to be: 300
+826: DEFECT tests/repo_check/parity/r6-269.json:501 check ux-wireframes case wrong_size: old and new verdicts differ
+826: CMake Error at C:/GIT/MidiGenesis/.claude/worktrees/slot-1/cmake/RepoCheckDriver.cmake:32 (message):
+826:   mg_repo_check batch-parity exited with 1
+826: 
+826: 
+1/1 Test #826: governance.r6_repo_check_batch_parity ...***Failed  Required regular expression not found. Regex=[batch parity: OK
+]  0.33 sec
+DEFECT tests/repo_check/parity/r6-269.json:501 check ux-wireframes case wrong_size: old and new verdicts differ
+CMake Error at C:/GIT/MidiGenesis/.claude/worktrees/slot-1/cmake/RepoCheckDriver.cmake:32 (message):
+  mg_repo_check batch-parity exited with 1
+
+
+
+
+0% tests passed, 1 tests failed out of 1
+
+Total Test time (real) =   0.48 sec
+
+The following tests FAILED:
+	826 - governance.r6_repo_check_batch_parity (Failed)
+Errors while running CTest
