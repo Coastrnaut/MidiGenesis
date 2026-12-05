@@ -149,7 +149,9 @@ count log, named-test log, full Release ctest log, each with command, exit code,
 
 ## Known issues
 
-- None at plan time.
+- LOW (analyze C3): FR-013 (no legacy alias) has no dedicated task; it holds by construction (the legacy option table
+  is not edited) and the legacy goldens in `cli.r6_studio_analyze_seeds` would catch an output change.
+- LOW (analyze F1/C2): wording of FR-005 and the dry-run check were fixed in the analyze remediation.
 
 ## Project Structure
 

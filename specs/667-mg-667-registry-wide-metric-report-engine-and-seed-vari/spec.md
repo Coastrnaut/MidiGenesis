@@ -117,7 +117,7 @@ each other and with a committed golden envelope; `core.r6_seed_variance` checks 
   is a defect detected by `core.r6_registry_report`.
 - **FR-004**: The legacy `midigenesis analyze --all` MUST obtain its metric entries from the engine and MUST keep its
   output byte-identical; the default `midigenesis analyze` output MUST not change.
-- **FR-005**: No CLI, workspace CLI or MCP host MUST evaluate the whole registry except through the engine; the scan in
+- **FR-005**: CLI, workspace CLI and MCP hosts MUST NOT evaluate the whole registry except through the engine; the scan in
   `core.r6_registry_report` fails when another host source calls the registry-wide computation directly.
 - **FR-006**: The system MUST provide a seed-variance aggregation that, for N realisations of one generator spec,
   reports per metric, over its normalized value (0..1), the known count, unknown count, mean, sample standard
@@ -149,10 +149,11 @@ each other and with a committed golden envelope; `core.r6_seed_variance` checks 
 
 ### Measurable Outcomes
 
-- **SC-001**: For every bundled fixture song the report holds exactly as many entries as there are registered metrics
+- **SC-001**: For each of the 7 metric reference fixture songs and an empty song the report holds exactly as many entries as there are registered metrics
   (118 at the time of writing), 0 missing and 0 extra.
-- **SC-002**: Two runs of `studio analyze seeds --spec <fixture plan> --n 5 --json` produce byte-identical output that
-  equals the committed golden envelope (0 differing bytes).
+- **SC-002**: Two runs of `studio analyze seeds --spec <fixture plan> --n 5 --json` produce byte-identical `result`
+  objects, and with `--clock` and `--seed` byte-identical envelopes that equal the committed golden envelope on both hosts
+  (0 differing bytes).
 - **SC-003**: 0 unknown metric values are rendered as 0 in the report or the seed-variance summary.
 - **SC-004**: 0 host sources outside the engine evaluate the whole registry (scan result), and the legacy
   `analyze --all` output on the fixture songs is unchanged (0 differing bytes against the pre-feature output).
