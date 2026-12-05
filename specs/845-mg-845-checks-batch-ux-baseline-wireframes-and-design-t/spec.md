@@ -139,6 +139,7 @@ tests/scripts/test_design_tokens.py tests/scripts/pianoroll_palette_oracle.py` p
 - **FR-009**: The CTest name list (`ctest -N`) MUST be identical before and after the switch, with the diff recorded.
 - **FR-010**: New code and CMake MUST be portable standard C++20 plus CMake/CTest: no Windows-only headers or calls, no
   `cmd` or `powershell`, Qt-free, offline, no download; no `src/` change.
+- **FR-012**: The feature MUST NOT contact any provider or network endpoint and MUST NOT change offline behaviour: zero outbound connections, 0 USD (Clarification 2026-12-05).
 - **FR-011**: Documentation that names the deleted scripts as the way to run or regenerate these checks MUST name the
   replacement command instead.
 
@@ -161,6 +162,10 @@ tests/scripts/test_design_tokens.py tests/scripts/pianoroll_palette_oracle.py` p
 - **SC-005**: The full Release test suite passes after the final merge of main.
 
 ## Clarifications
+
+### Session 2026-12-05
+
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound connections, 0 USD.
 
 ## Assumptions
 
