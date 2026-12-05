@@ -2,7 +2,7 @@
  "schema": "midigenesis.paper.ledger.v1",
  "scope": "computational-only; no participant research",
  "baseline": "6e97dd06f563ef370748d0d44026196355d76552",
- "current": "RP-182",
+ "current": "RP-183, RP-184",
  "next_action": "RP-179 chores and RP-180 follow-ups; Table A1 rows as engineering sends commit ids; pause for the .autonomy history rewrite when engineering asks",
  "features": [
   {
@@ -3496,6 +3496,28 @@
    ],
    "blockers": [],
    "spec": "specs/rp-182-experiments-paths"
+  },
+  {
+   "id": "RP-183",
+   "title": "MG-725 research input: literature-sourced theory definitions (voice-leading rules, cadence types, key-finding profiles) with hand-worked examples, a hard-negative catalogue and proposed constructed-fixture cases with expected labels, for the Round 6 critical-path head (R6-176)",
+   "kind": "research",
+   "priority": "P1",
+   "acceptance": "specs/rp-183-theory-definitions-input: docs/lab/eng-support/theory-definitions/ with one definition per MG-725 rule and the key procedure, each citing an open-access or bibliographically verified source, >=1 hand-worked example per rule, the hard negatives MG-725 names, proposed fixture cases with expected labels; source register entries; no src/, specs/mg-*, MG ids or engineering-owned files; 0 unticked checklist items",
+   "status": "in_progress",
+   "evidence": [],
+   "blockers": [],
+   "spec": "specs/rp-183-theory-definitions-input"
+  },
+  {
+   "id": "RP-184",
+   "title": "Paper v2 pre-build before the R6-090 evidence pack: preregistered claim decision rules, 20x4 regrade worksheet keyed to frozen entries and Holm families, sections 5-7 drafted against the evidence-pack schema with marked placeholders, red-team and fact-check briefs",
+   "kind": "paper",
+   "priority": "P1",
+   "acceptance": "specs/rp-184-paper-v2-prebuild: docs/lab/paper/v2/ with decision rules committed before any Round 6 result exists, a worksheet covering all 80 reasons mapped to frozen entries/families or marked unmoved, section drafts whose every number is a placeholder tied to a schema field, red-team and fact-check briefs; manuscript.md unchanged; 0 unticked checklist items",
+   "status": "in_progress",
+   "evidence": [],
+   "blockers": [],
+   "spec": "specs/rp-184-paper-v2-prebuild"
   }
  ],
  "baseline_note": "Pinned 2026-12-03 at origin/main 6e97dd06 (previous value aa2f8a9c did not match docs/research.md, which names 00e82f9b; changes since 00e82f9b are listed in baseline.md).",
@@ -4273,6 +4295,16 @@
    "date": "2026-12-05",
    "feature": "RP-179",
    "event": "post-pin: portable math (RP-179 C20) merged on main 65f65e1d; Table A1 row 22, mismatch item 28"
+  },
+  {
+   "date": "2026-12-05",
+   "feature": "RP-183",
+   "event": "started: Round 6 PM proposal (shorten the critical path and the post-R6-090 tail); research input only"
+  },
+  {
+   "date": "2026-12-05",
+   "feature": "RP-184",
+   "event": "started: Round 6 PM proposal (shorten the critical path and the post-R6-090 tail); research input only"
   }
  ]
 }
