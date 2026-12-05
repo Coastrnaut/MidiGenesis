@@ -1,0 +1,21 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-8/build/windows-msvc
+    Start 937: governance.baseline_negative
+    Start 939: governance.r6_ledger_cpp_evidence_diff
+    Start 938: governance.ci_evidence
+    Start 936: governance.baseline_report
+    Start 935: governance.baseline_integrity
+    Start 934: governance.owner_review
+1/6 Test #934: governance.owner_review ..................   Passed    0.16 sec
+2/6 Test #936: governance.baseline_report ...............   Passed    0.28 sec
+3/6 Test #938: governance.ci_evidence ...................   Passed    0.50 sec
+4/6 Test #935: governance.baseline_integrity ............   Passed    1.31 sec
+5/6 Test #937: governance.baseline_negative .............   Passed    5.66 sec
+6/6 Test #939: governance.r6_ledger_cpp_evidence_diff ...   Passed   27.67 sec
+
+100% tests passed out of 6
+
+Label Time Summary:
+governance    =  35.59 sec*proc (6 tests)
+ledger_cpp    =  35.59 sec*proc (6 tests)
+
+Total Test time (real) =  27.91 sec
