@@ -164,7 +164,9 @@ in cmake/ beside agent_slot.cmake and gate.cmake.
 
 ## Known issues
 
-- None yet (filled by /speckit-analyze).
+- F1 (LOW): the spec writes `--class`, the front end takes `-DCLASS=`; contracts/commands.md maps every Python option to
+  its front-end variable.
+- U1 (LOW): clock and OS-exception texts keep their shape only (A5).
 
 ## Complexity Tracking
 
