@@ -63,7 +63,7 @@ Story goal: parity recorded, scripts deleted in the switch commit, names unchang
 - [X] T023 Test-count check: `ctest --preset windows-msvc-release -N -R "<section regex>"` gives Total Tests: 10
 - [X] T024 Merge main (committed at once), build Release, run the named tests (`named-tests.log`) and the full Release ctest (`full-release-ctest.log`); core-release skipped (B6, gate covers)
 - [X] T025 Write `.autonomy/evidence/MG-849/summary.md` (command, exit code, log sha256, revision per log); grep committed evidence for user home paths; checklist count 0
-- [ ] T026 Final report (P9)
+- [X] T026 Final report (P9)
 
 ## Dependencies
 
