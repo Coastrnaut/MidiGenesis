@@ -47,7 +47,7 @@ EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
 PROFILE_RE = re.compile(r"[A-Za-z]:[\\/]" + "[Uu]" + r"sers[\\/]|/" + "ho" + r"me/[a-z]|/" + "Us" + r"ers/[A-Za-z]")
 STATUS_RE = re.compile(r"^(pending|not performed \(.+\)|performed \(see records/([A-Za-z0-9-]+\.md)\))$")
 LINK_RE = re.compile(r"\]\(([^)#\s]+)(?:#[^)]*)?\)")
-PATH_RE = re.compile(r"`((?:docs|scripts|tests|src|specs)/[^`\s]+)`")
+PATH_RE = re.compile(r"`((?:docs|scripts|tests|src|specs|cmake)/[^`\s]+)`")
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 ESTIMATE_RE = re.compile(r"^\*\*Time \(estimate\):\*\*", re.M)
 

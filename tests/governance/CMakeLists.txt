@@ -69,10 +69,8 @@ if(Python3_FOUND)
     # MG-146 governance.owner_review: mg_ledger owner-review --check, tests/ledger_cpp/CMakeLists.txt (MG-839).
     # MG-104/MG-295/MG-526 governance.daw_reaper_reports and governance.daw_ableton_reports: mg_repo_check
     # daw-reaper-reports / daw-ableton-reports, tests/repo_check/batches/r6-280.cmake (MG-862).
-    # Owner validation scripts (scripts/owner): PowerShell parse, safety rules and side-effect-free dry runs.
-    add_test(NAME governance.owner_scripts COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/owner_scripts_check.py")
-    set_tests_properties(governance.owner_scripts PROPERTIES PASS_REGULAR_EXPRESSION "owner_scripts_check: OK" TIMEOUT 600)
-    add_test(NAME governance.owner_scripts_selftest COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/owner_scripts_check.py" --self-test)
+    # governance.owner_scripts / governance.owner_scripts_selftest: mg_repo_check owner-scripts (cmake/owner/*.cmake and
+    # hyperv-clean-vm.ps1), tests/repo_check/batches/r6-289.cmake (MG-865).
     # MG-137 governance.baseline_report: mg_ledger baseline report --check-stale, tests/ledger_cpp/CMakeLists.txt (MG-839).
     # MG-578: Round 3 migration audit (contiguous 581 IDs, MG-001..301 preserved vs c8955b1 with no status reset,
     # MG-302..581 equal the append manifest and plan; also runs baseline_check and ledger validate) and its negative tests

@@ -16,3 +16,8 @@ add_test(NAME governance.r6_owner_tools_cmake
         -P "${CMAKE_CURRENT_SOURCE_DIR}/repo_check/drivers/r6-289-owner-tools.cmake")
 set_tests_properties(governance.r6_owner_tools_cmake PROPERTIES PASS_REGULAR_EXPRESSION "owner tools cmake: OK"
     TIMEOUT 300)
+# Owner scripts check in C++ (successor of scripts/owner_scripts_check.py): CMake owner scripts portable with dry
+# runs, hyperv-clean-vm.ps1 safety rules, guides current; and its planted negative cases.
+mg_add_repo_check(NAME governance.owner_scripts CHECK owner-scripts PASS_REGULAR_EXPRESSION "owner_scripts_check: OK")
+mg_add_repo_check(NAME governance.owner_scripts_selftest CHECK owner-scripts ARGS --self-test
+    PASS_REGULAR_EXPRESSION "owner-scripts self-test: OK")
