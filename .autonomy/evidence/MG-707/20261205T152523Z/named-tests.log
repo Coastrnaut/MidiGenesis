@@ -1,0 +1,111 @@
+UpdateCTestConfiguration  from :C:/GIT/MidiGenesis/.claude/worktrees/slot-6/DartConfiguration.tcl
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-6/build/windows-msvc
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 69
+    Start 69: core.r6_metamorphic_inverse
+
+69: Test command: C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\windows-msvc\Release\mg_core_tests.exe "r6_metamorphic_inverse_check" "C:/GIT/MidiGenesis/.claude/worktrees/slot-6/tests/fixtures/r6/main/songs" "C:/GIT/MidiGenesis/.claude/worktrees/slot-6/tests/r6/metamorphic/fixtures"
+69: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/slot-6/build/windows-msvc/tests
+69: Environment variables: 
+69:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+69: Environment variable modifications: 
+69:  PATH=path_list_prepend:C:/Qt/6.11.1/msvc2022_64/bin
+69: Test timeout computed to be: 900
+test 68
+    Start 68: core.r6_metamorphic_transforms
+
+68: Test command: C:\GIT\MidiGenesis\.claude\worktrees\slot-6\build\windows-msvc\Release\mg_core_tests.exe "r6_metamorphic_transforms_check" "C:/GIT/MidiGenesis/.claude/worktrees/slot-6/tests/fixtures/r6/main/songs" "C:/GIT/MidiGenesis/.claude/worktrees/slot-6/tests/r6/metamorphic/fixtures"
+68: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/slot-6/build/windows-msvc/tests
+68: Environment variables: 
+68:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+68: Environment variable modifications: 
+68:  PATH=path_list_prepend:C:/Qt/6.11.1/msvc2022_64/bin
+68: Test timeout computed to be: 900
+68: transforms: applied 351, identity 0, inapplicable 84
+68: respell R6-004 songs (with engines): 24/24 byte-identical SMF
+68: r6_metamorphic_transforms_check: OK
+1/2 Test #68: core.r6_metamorphic_transforms ...   Passed    0.41 sec
+69: relation | grid value: applied / identity / inapplicable (reasons)
+69:   channel_remap | rotation 1: 29 / 0 / 0
+69:   channel_remap | rotation 10: 29 / 0 / 0
+69:   channel_remap | rotation 11: 29 / 0 / 0
+69:   channel_remap | rotation 12: 29 / 0 / 0
+69:   channel_remap | rotation 13: 29 / 0 / 0
+69:   channel_remap | rotation 14: 29 / 0 / 0
+69:   channel_remap | rotation 2: 29 / 0 / 0
+69:   channel_remap | rotation 3: 29 / 0 / 0
+69:   channel_remap | rotation 4: 29 / 0 / 0
+69:   channel_remap | rotation 5: 29 / 0 / 0
+69:   channel_remap | rotation 6: 29 / 0 / 0
+69:   channel_remap | rotation 7: 29 / 0 / 0
+69:   channel_remap | rotation 8: 29 / 0 / 0
+69:   channel_remap | rotation 9: 29 / 0 / 0
+69:   channel_remap | swap 1<->2: 28 / 1 / 0
+69:   enharmonic_respell | black_keys: 23 / 5 / 0
+69:   enharmonic_respell | full: 28 / 0 / 0
+69:   section_reorder | reversal: 25 / 3 / 0
+69:   section_reorder | rotation 1: 25 / 0 / 0
+69:   section_reorder | rotation 2: 22 / 0 / 0
+69:   section_reorder | rotation 3: 14 / 0 / 0
+69:   section_reorder | rotation 4: 8 / 0 / 0
+69:   section_reorder | rotation 5: 3 / 0 / 0
+69:   tempo_scale | 1/2: 29 / 0 / 0
+69:   tempo_scale | 2/1: 15 / 0 / 14 tempo_scale.not_invertible=14
+69:   tempo_scale | 3/2: 15 / 0 / 14 tempo_scale.not_invertible=14
+69:   tempo_scale | 3/4: 29 / 0 / 0
+69:   time_shift | bars +1: 29 / 0 / 0
+69:   time_shift | bars +2: 29 / 0 / 0
+69:   time_shift | bars +4: 29 / 0 / 0
+69:   time_shift | bars -1: 1 / 0 / 28 time_shift.before_start=28
+69:   time_shift | bars -2: 1 / 0 / 28 time_shift.before_start=28
+69:   time_shift | bars -4: 1 / 0 / 28 time_shift.before_start=28
+69:   time_shift | ticks +ppq/2: 27 / 0 / 2 time_shift.not_sub_beat (beat too short for this song)=2
+69:   time_shift | ticks +ppq/3: 29 / 0 / 0
+69:   time_shift | ticks +ppq/4: 29 / 0 / 0
+69:   time_shift | ticks -ppq/2: 1 / 0 / 28 time_shift.before_start=26 time_shift.not_sub_beat (beat too short for this song)=2
+69:   time_shift | ticks -ppq/3: 1 / 0 / 28 time_shift.before_start=28
+69:   time_shift | ticks -ppq/4: 1 / 0 / 28 time_shift.before_start=28
+69:   track_reorder | reversal: 29 / 0 / 0
+69:   track_reorder | rotation 1: 29 / 0 / 0
+69:   track_reorder | rotation 2: 27 / 0 / 0
+69:   track_reorder | rotation 3: 20 / 0 / 0
+69:   track_reorder | rotation 4: 7 / 0 / 0
+69:   transpose | +1: 29 / 0 / 0
+69:   transpose | +10: 29 / 0 / 0
+69:   transpose | +11: 29 / 0 / 0
+69:   transpose | +2: 29 / 0 / 0
+69:   transpose | +3: 29 / 0 / 0
+69:   transpose | +4: 29 / 0 / 0
+69:   transpose | +5: 29 / 0 / 0
+69:   transpose | +6: 29 / 0 / 0
+69:   transpose | +7: 29 / 0 / 0
+69:   transpose | +8: 29 / 0 / 0
+69:   transpose | +9: 29 / 0 / 0
+69:   transpose | -1: 29 / 0 / 0
+69:   transpose | -10: 29 / 0 / 0
+69:   transpose | -11: 29 / 0 / 0
+69:   transpose | -2: 29 / 0 / 0
+69:   transpose | -3: 29 / 0 / 0
+69:   transpose | -4: 29 / 0 / 0
+69:   transpose | -5: 29 / 0 / 0
+69:   transpose | -6: 29 / 0 / 0
+69:   transpose | -7: 29 / 0 / 0
+69:   transpose | -8: 29 / 0 / 0
+69:   transpose | -9: 29 / 0 / 0
+69: grid values: 66
+69: planted broken inverse detected: relation transpose, parameter +5 with a broken inverse (-4), song lead-score
+69: r6_metamorphic_inverse_check: OK
+2/2 Test #69: core.r6_metamorphic_inverse ......   Passed    1.22 sec
+
+The following tests passed:
+	core.r6_metamorphic_transforms
+	core.r6_metamorphic_inverse
+
+100% tests passed out of 2
+
+Total Test time (real) =   1.43 sec
