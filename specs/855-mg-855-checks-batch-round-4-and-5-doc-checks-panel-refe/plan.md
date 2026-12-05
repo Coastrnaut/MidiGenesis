@@ -170,6 +170,8 @@ tests/repo_check/parity/r6-279.json
   `governance\.round4_accessibility_gate` also match their `_negative` tests: the count check lists 11 tests (the 9
   named plus the batch's 2 other tests); the evidence lists all 11 names.
 
+- Analyze U1 (LOW): tasks phases 3-7 serve US1 and US2 together (one subcommand per phase).
+
 ## Complexity Tracking
 
 No constitution violations.
