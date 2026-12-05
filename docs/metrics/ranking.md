@@ -1,6 +1,6 @@
 # Multiobjective ranking (MG-274, `mg.ranking.v1`)
 
-API: `include/midigenesis/analysis/ranking.h` (Qt-free). Independent oracle: `tests/oracles/ranking_oracle.py`
+API: `include/midigenesis/analysis/ranking.h` (Qt-free). Independent oracle: `mg_oracle_stats check ranking` (`tests/oracles/stats/`, C++ since MG-863)
 (CTest `oracle.multiobjective_ranking`, via `metric_tool rank-synthetic`).
 
 Ranking exposes trade-offs between chosen objectives instead of collapsing them into one number. A front is a set
