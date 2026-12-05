@@ -1,4 +1,4 @@
-// Positive fixture for scripts/qt_forward_decl_check.py --self-test (not compiled): nothing may be reported.
+// Positive fixture for mg_repo_check qt-forward-decl --self-test (not compiled): nothing may be reported.
 #pragma once
 #include <QWidget>
 #define MAKE_LABEL(x) class QLabel* x

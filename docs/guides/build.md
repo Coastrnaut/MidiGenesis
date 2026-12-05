@@ -162,7 +162,7 @@ tree. At configure time, `cmake/MidiGenesisQtFreeGuard.cmake` walks the whole li
 interface, imported and generator-expression links) and stops with an error naming the chain if any Qt target or
 network library (Winsock, WinHTTP, WinINet, Qt Network, libcurl, OpenSSL and similar) is reachable; `build.qt_free_core_guard`
 configures a scratch project with fake link graphs to prove that it fires. The test `governance.qt_free_core`
-(`python -I scripts/qt_free_core_check.py`) refuses any Qt or network `#include` in the `mg_core` sources (every module
+(`mg_repo_check qt-free-core`) refuses any Qt or network `#include` in the `mg_core` sources (every module
 in `MG_CORE_MODULES` of `src/CMakeLists.txt`) and in `include/midigenesis/` except `qt/`, `gui/` and `workspace_qt/`;
 `governance.qt_free_core_selftest` plants such includes in a temporary copy and expects each to be refused. The full
 Qt-free core build and its tests still run in every regression gate (Release core build) and in CI (also the Debug core
@@ -219,8 +219,10 @@ No release has been published (owner decision OD-4: hold).
 ## 6. Repository checks (contributors)
 
 ```powershell
-python scripts/ledger.py validate          # ledger invariants
-python scripts/feature_evidence.py --check # docs/lab/engineering/reports/feature-evidence.md is up to date
+build/windows-msvc/Release/mg_ledger.exe validate          # ledger invariants (mg_ledger: tools/ledger, built by the Release build)
+build/windows-msvc/Release/mg_ledger.exe evidence --check  # docs/lab/engineering/reports/feature-evidence.md is up to date
+build/windows-msvc/Release/mg_ledger.exe premerge check    # before a merge: stale gated specs, open checklist items
+build/windows-msvc/Release/mg_ledger.exe generated-files check  # generated files equal their regeneration
 ```
 
 Repository and documentation checks move into one portable C++20 program, `mg_repo_check` (`tools/repo_check/`,

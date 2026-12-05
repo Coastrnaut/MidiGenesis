@@ -16,7 +16,7 @@ Every guide carries a `## Source facts` table (Claim | File | Symbol | Test | Co
   path           every backticked repository path (src/, include/, tests/, scripts/, docs/, specs/, .autonomy/) exists
   link           every relative Markdown link resolves (anchors must match a heading slug of the target)
   adr            every "ADR 000N" / "ADR R3-000N" names an existing ADR file
-  claim          blanket privacy/retention phrases (provider_privacy_check.py list) only when attributed to a provider
+  claim          blanket privacy/retention phrases (provider privacy check list) only when attributed to a provider
   secret         no e-mail address, user-profile path or key-shaped text
   wording        none of the words excluded by the repository wording policy
 plus the guide-specific rules registered in GUIDES (MG-576 threat items, MG-577 dependency rules).
@@ -24,7 +24,6 @@ Output: `ERROR <file>:<line> <class>: <detail>` per finding and a summary line. 
 No network, no subprocess, no writes.
 """
 import argparse
-import importlib.util
 import json
 import re
 import sys
@@ -165,19 +164,24 @@ PROFILE_RE = re.compile(r"[A-Za-z]:[\\/]" + "[Uu]" + r"sers[\\/]|/" + "ho" + r"m
 KEY_RE = re.compile("sk" + r"-ant-[A-Za-z0-9]{3,}-[A-Za-z0-9_-]{20,}")
 WORDING = ("pat" + "ent", "ip " + "policy")
 ATTRIB_RE = re.compile(r"\b(states?|stated|says|said|calls|according to|describes|documents)\b|\"", re.I)
+# Private copy of the blanket phrase list of the provider privacy check (tools/repo_check/checks/provider_privacy.cpp,
+# formerly scripts/provider_privacy_check.py; MG-848 ported that check to C++). Keep both lists identical.
+BLANKET = ("zero retention", "zero data retention", "zero-retention", "zero-data-retention", "never stored",
+           "never retained", "never logged", "never kept", "never saved", "fully private", "completely private",
+           "100% private", "totally private", "entirely private", "private by design", "guaranteed privacy",
+           "privacy guaranteed", "guaranteed private", "no data leaves", "no data ever leaves", "nothing leaves",
+           "never leaves", "nothing is stored", "nothing is retained", "nothing is kept", "stays on this computer",
+           "stay on this computer", "stays on your computer", "stay on your computer", "stays local", "stay local",
+           "stays on the device", "stay on the device", "not used for training")
 FALLBACK_BLANKET = ("zero retention", "never stored", "fully private", "never leaves", "stays on this computer")
 
 
 def load_blanket(root: Path):
-    """The blanket phrase list of provider_privacy_check.py (one list for the repository)."""
-    p = root / "scripts" / "provider_privacy_check.py"
-    try:
-        spec = importlib.util.spec_from_file_location("mg_provider_privacy_check", p)
-        mod = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(mod)
-        return tuple(mod.BLANKET)
-    except Exception:  # noqa: BLE001 - fall back to a minimal list rather than skip the rule
-        return FALLBACK_BLANKET
+    """The full blanket list when root holds the provider privacy check (the repository); the minimal list otherwise
+    (planted self-test roots), as when the list was loaded from scripts/provider_privacy_check.py."""
+    if (root / "tools" / "repo_check" / "checks" / "provider_privacy.cpp").is_file():
+        return BLANKET
+    return FALLBACK_BLANKET
 
 
 class Repo:

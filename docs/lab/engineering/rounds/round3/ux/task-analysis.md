@@ -5,7 +5,7 @@
 inventory from MG-302 ([inventory.md](inventory.md), [baseline review](baseline-review.md)) and
 confirmed in the source code what each control does. **No participants took part and nothing was
 timed.** Step counts describe the UI as built. They are not observed user behaviour. The check
-`python -I scripts/task_analysis_check.py` (CTest `ux.task_analysis`) confirms that every step and
+`mg_repo_check task-analysis` (CTest `ux.task_analysis`) confirms that every step and
 failure point names a real inventory id and that every count below matches the tables.
 
 **User levels.** A *novice* knows music but has never used MidiGenesis. They find features through menus and
