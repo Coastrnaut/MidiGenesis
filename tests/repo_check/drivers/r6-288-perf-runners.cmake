@@ -159,6 +159,9 @@ foreach(i RANGE 0 ${rlast})
     string(JSON rfile GET "${manifest}" reports ${key} file)
     string(JSON base GET "${manifest}" reports ${key} baseline_file)
     list(APPEND BENCHES "${bench}")
+    # Owner 2026-12-05: .autonomy/evidence/ is local only (not in git); the recorded baselines have tracked byte copies
+    # under tests/fixtures/records/.
+    string(REGEX REPLACE "^\\.autonomy/evidence/" "tests/fixtures/records/" base "${base}")
     file(COPY_FILE "${MG_ROOT}/${base}" "${R}/${rfile}")
 endforeach()
 list(LENGTH BENCHES NB)

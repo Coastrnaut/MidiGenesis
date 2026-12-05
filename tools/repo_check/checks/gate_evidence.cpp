@@ -298,7 +298,8 @@ ManifestResult checkManifest(const fs::path& root, const fs::path& mpath, const 
 }
 
 // Paths of the latest `count` gate manifests referenced by passing ledger records (sorted run ids).
-std::vector<std::string> latestManifests(const fs::path& root, long long count, std::string& err, bool& ok) {
+std::vector<std::string> latestManifests(const fs::path& root, long long count, std::string& err, bool& ok,
+                                         std::size_t* absent = nullptr) {
     ok = false;
     auto led = readJsonFile(root / ".autonomy" / "ledger.json", err);
     if (!led) return {};
@@ -316,9 +317,10 @@ std::vector<std::string> latestManifests(const fs::path& root, long long count, 
                 fs::path parent = pathFromUtf8(log).parent_path();
                 const std::string man = parent.empty() ? std::string("manifest.json") : utf8(parent) + "/manifest.json";
                 std::error_code ec;
-                if (std::regex_match(rid.str(), kRunRe) && log.rfind(".autonomy/evidence/", 0) == 0 &&
-                    fs::is_regular_file(root / pathFromUtf8(man), ec))
-                    runs[rid.str()] = man;
+                if (std::regex_match(rid.str(), kRunRe) && log.rfind(".autonomy/evidence/", 0) == 0) {
+                    if (fs::is_regular_file(root / pathFromUtf8(man), ec)) runs[rid.str()] = man;
+                    else if (absent) ++*absent;  // .autonomy/evidence/ is local only (owner 2026-12-05)
+                }
             }
         }
     } catch (const py::Error& e) {
@@ -605,13 +607,21 @@ std::string posix(const std::string& p) { return utf8(pathFromUtf8(p)); }
 
 int cmdManifests(const fs::path& root, const Args& a, const std::set<std::string>& known) {
     std::vector<std::string> paths = a.manifests;
+    std::size_t absent = 0;
     if (paths.empty()) {
         std::string err;
         bool ok = false;
-        paths = latestManifests(root, a.latest, err, ok);
+        paths = latestManifests(root, a.latest, err, ok, &absent);
         if (!ok) {
             std::cout << "ERROR ledger unreadable (" << err << ")\n";
             return kExitError;
+        }
+        if (paths.empty() && absent) {
+            // Owner 2026-12-05: gate evidence is local only (not in git); a fresh clone or CI has none to verify.
+            std::cout << "info: local evidence not available for " << absent
+                      << " recorded check(s); nothing to verify in this checkout\n"
+                      << "gate_evidence_check manifests: OK (0 manifest(s))\n";
+            return kExitOk;
         }
     }
     if (paths.empty()) {
@@ -1006,6 +1016,14 @@ void selfTest(Cases& c, const Context&) {
         c.expect("manifests/unreadable-ledger", o4.exit == 2 && o4.contains("ERROR ledger unreadable ("), "unreadable ledger not exit 2");
         ctx.args = {"manifests"};
         c.expect("manifests/no-known-commits", runCaptured(&run, ctx).exit == 2, "missing --known-commits not exit 2");
+        // Owner 2026-12-05: a recorded pass whose run folder is absent locally (fresh clone, CI) is not a refusal.
+        t.write(".autonomy/ledger.json",
+                R"({"features": [{"id": "MG-997", "state": "pass", "checks": [{"run_id": "20990103T000000Z", "log": ".autonomy/evidence/MG-997/20990103T000000Z/test-release.log"}]}]})");
+        ctx.args = {"manifests", "--known-commits", utf8(t.root() / "known.txt")};
+        const Outcome o5 = runCaptured(&run, ctx);
+        c.expect("manifests/absent-local-evidence", o5.exit == 0 && o5.contains("local evidence not available for 1") &&
+                                                        o5.contains("gate_evidence_check manifests: OK (0 manifest(s))"),
+                 "absent local evidence must pass with an info line");
         // A manifest with a BOM is read (utf-8-sig) like the script did.
         const auto text = py::readText(b.man).value_or("");
         py::writeText(b.man, "\xEF\xBB\xBF" + text);

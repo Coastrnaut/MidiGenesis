@@ -1,0 +1,107 @@
+{
+  "schema": "midigenesis.gate-evidence",
+  "version": 1,
+  "manifest": "C:/GIT/MidiGenesis/.claude/worktrees/agent-a8137c48468a0858c/.autonomy/evidence/MG-461/20261201T165902Z/manifest.json",
+  "feature": "MG-461",
+  "run_id": "20261201T165902Z",
+  "source_revision": "10b70b669f5f214a8bbad957b470e74fde90dbe6",
+  "steps": [
+    {
+      "name": "configure",
+      "command": "cmake --preset windows-msvc",
+      "exit_code": 0,
+      "log": ".autonomy/evidence/MG-461/20261201T165902Z/configure.log",
+      "log_sha256": "6994ac01cadca201f45e9598cd27bde8028e2042225d69b33258d0378c70abfc"
+    },
+    {
+      "name": "build-debug",
+      "command": "cmake --build --preset windows-msvc-debug -j 24",
+      "exit_code": 0,
+      "log": ".autonomy/evidence/MG-461/20261201T165902Z/build-debug.log",
+      "log_sha256": "30e287c14aea1c2bdfd0ae513fd2ae118c1671f1bcf629531ae2e4deb3a9ca10"
+    },
+    {
+      "name": "build-release",
+      "command": "cmake --build --preset windows-msvc-release -j 24",
+      "exit_code": 0,
+      "log": ".autonomy/evidence/MG-461/20261201T165902Z/build-release.log",
+      "log_sha256": "e34915421a2cdcbca3b6f65ec222e8b56f90153f6f8bf1d99c921d9575ec7fe5"
+    },
+    {
+      "name": "test-release",
+      "command": "ctest --preset windows-msvc-release",
+      "exit_code": 0,
+      "log": ".autonomy/evidence/MG-461/20261201T165902Z/test-release.log",
+      "log_sha256": "91f81b47809dbf4ff2193f8f156315c545474a995ecbbf9b554861b04a07fce4"
+    },
+    {
+      "name": "core-configure",
+      "command": "cmake --preset windows-msvc-core",
+      "exit_code": 0,
+      "log": ".autonomy/evidence/MG-461/20261201T165902Z/core-configure.log",
+      "log_sha256": "ce401cc1996e0756e10b4f48d2e8a4d1e3a6ccb20e1411fd5fe04f1ef08c1ff9"
+    },
+    {
+      "name": "core-build",
+      "command": "cmake --build --preset windows-msvc-core-debug -j 24",
+      "exit_code": 0,
+      "log": ".autonomy/evidence/MG-461/20261201T165902Z/core-build.log",
+      "log_sha256": "d65e6e4c9612e9c266731328b864f0fc083dd6e012911140c47f804950e95ff7"
+    },
+    {
+      "name": "core-test",
+      "command": "ctest --preset windows-msvc-core-debug",
+      "exit_code": 0,
+      "log": ".autonomy/evidence/MG-461/20261201T165902Z/core-test.log",
+      "log_sha256": "2fb3d3426919a391e96c45ff1bb56d2f4d66c90c2837a2e77a0a03f4b131c2e5"
+    }
+  ],
+  "tests": {
+    "test-release": 837,
+    "core-test": 389
+  },
+  "ctest_list": {
+    "file": ".autonomy/evidence/MG-570/ctest-list-10b70b66.txt",
+    "sha256": "376ce6fdfeec153fdd98c4be413797d1ec3793a264b3029059f88d1e3b1ece0a",
+    "revision": "10b70b669f5f214a8bbad957b470e74fde90dbe6",
+    "presets": {
+      "windows-msvc-release": 837,
+      "windows-msvc-core-debug": 389,
+      "windows-msvc-core-release": 388
+    }
+  },
+  "ci": {
+    "run_id": 46697726807,
+    "head_sha": "10b70b669f5f214a8bbad957b470e74fde90dbe6",
+    "status": "completed",
+    "conclusion": "failure",
+    "url": "https://github.com/Coastrnaut/MidiGenesis/actions/runs/46697726807",
+    "jobs": [
+      {
+        "name": "build-debug",
+        "conclusion": "success"
+      },
+      {
+        "name": "build-test",
+        "conclusion": "failure"
+      }
+    ],
+    "other_runs": [],
+    "log_sha256": "b1261d5d50051a5e95ffbf754b6734441d3faca15db0fccc9a9b6360d4fce1e4",
+    "tests": 837
+  },
+  "findings": [
+    "ci: run 46697726807 conclusion failure",
+    "ci: job build-test failure (steps: Test Release (headless))",
+    "ci: step 'Test Release (headless)' failure",
+    "ci test log: summary 99% passed, 3 failed",
+    "ci test log: not passed: test_accessibility_review, test_accessible_alerts, test_layered_roll_accessibility",
+    "ci test log: not-run/skipped/failed line: 389/837 Test #391: test_layered_roll_accessibility ....................***Exception: SegFault  0.81 sec",
+    "ci test log: not-run/skipped/failed line: 763/837 Test #355: test_accessibility_review ..........................***Failed    0.56 sec",
+    "ci test log: not-run/skipped/failed line: 764/837 Test #356: test_accessible_alerts .............................***Exception: SegFault  0.73 sec",
+    "ci test log: not-run/skipped/failed line: 355 - test_accessibility_review (Failed)",
+    "ci test log: not-run/skipped/failed line: 356 - test_accessible_alerts (SEGFAULT)",
+    "ci test log: not-run/skipped/failed line: 391 - test_layered_roll_accessibility (SEGFAULT)"
+  ],
+  "verdict": "refused"
+}

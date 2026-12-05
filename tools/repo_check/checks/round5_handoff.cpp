@@ -223,6 +223,8 @@ Result check(const fs::path& root, const std::optional<fs::path>& ledger) {
     for (const auto& p : cited) {
         std::string q = p;
         while (!q.empty() && std::string("/.,;:").find(q.back()) != std::string::npos) q.pop_back();
+        // Owner 2026-12-05: evidence and checkpoints are local only (not in git); checked where present.
+        if (q.rfind(".autonomy/evidence/", 0) == 0 || q.rfind(".autonomy/checkpoints", 0) == 0) continue;
         if (!fs::exists(root / pathFromUtf8(q), ec)) errs.push_back("ERROR R5H7 cited path " + p + " does not exist");
     }
     int i = 0;

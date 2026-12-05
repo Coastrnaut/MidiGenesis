@@ -58,7 +58,7 @@ set_tests_properties(governance.owner_review PROPERTIES PASS_REGULAR_EXPRESSION 
     LABELS "governance;ledger_cpp")
 add_test(NAME governance.baseline_integrity COMMAND mg_ledger --root "${PROJECT_SOURCE_DIR}" baseline check)
 set_tests_properties(governance.baseline_integrity PROPERTIES
-    PASS_REGULAR_EXPRESSION "136/136 historical records unchanged; evidence [0-9]+ checked, 0 missing, 0 mismatched"
+    PASS_REGULAR_EXPRESSION "136/136 historical records unchanged; evidence [0-9]+ checked, [0-9]+ not available locally, 0 mismatched"
     TIMEOUT 300 LABELS "governance;ledger_cpp")
 add_test(NAME governance.baseline_report COMMAND mg_ledger --root "${PROJECT_SOURCE_DIR}" baseline report --check-stale)
 set_tests_properties(governance.baseline_report PROPERTIES PASS_REGULAR_EXPRESSION "reconciliation report current"

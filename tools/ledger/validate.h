@@ -13,7 +13,12 @@
 namespace mgledger {
 
 // The violation messages in ledger.py order (UTF-8). Throws PythonError where ledger.py raises.
-std::vector<std::string> validateLedger(const Value& d, const Paths& paths);
+// Owner 2026-12-05: .autonomy/evidence/ is local only (gitignored, not in git). A recorded evidence log or manifest that
+// is absent locally is no violation (fresh clone, CI); a present file is still hash-checked. `absent` (when given)
+// receives the number of absent references.
+std::vector<std::string> validateLedger(const Value& d, const Paths& paths, size_t* absent = nullptr);
+// The info line `validate` prints when recorded evidence files are absent locally (n > 0).
+std::string absentEvidenceNote(size_t n);
 
 // ledger.py _git_run(): exit code and stdout decoded with the locale code page and stripped (MG-838: shared with the
 // wording and extend commands). Throws PythonError where Python's decoding raises.

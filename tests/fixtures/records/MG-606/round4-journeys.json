@@ -1,0 +1,2820 @@
+{
+    "build_config": "Release",
+    "counts_only": false,
+    "host": {
+        "busy_fraction_before": 0.020696617869762735,
+        "cpu": "Intel(R) Core(TM) i9-14900K",
+        "load_note": "busy fraction of all processors over 1 s before the timed runs; other checkouts may build concurrently on this host, so times carry that load",
+        "logical_cpus": 32
+    },
+    "journeys": [
+        {
+            "feature": "MG-606",
+            "gaps": [
+            ],
+            "goal": "First launch without a song: the start screen appears; compose offline; nothing is contacted",
+            "id": "r4_start_offline",
+            "runs": [
+                {
+                    "acceptance": [
+                        {
+                            "condition": "nothing_contacted",
+                            "evidence": "after Compose offline: 0 loopback connection(s), 0 model-list request(s), 0 provider chain(s)",
+                            "status": "met"
+                        }
+                    ],
+                    "elapsed_ms": 21.245,
+                    "errors": [
+                    ],
+                    "index": 0,
+                    "oracles": [
+                        {
+                            "detail": "start screen shown, offer pending: 0 loopback connection(s), 0 model-list request(s), 0 provider chain(s)",
+                            "name": "nothing contacted",
+                            "ok": true
+                        },
+                        {
+                            "detail": "offline",
+                            "name": "offline mode",
+                            "ok": true
+                        },
+                        {
+                            "detail": "1 announcement(s)",
+                            "name": "offline choice announced",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "keyboard in the song description",
+                            "ok": true
+                        },
+                        {
+                            "detail": "1 primary action(s)",
+                            "name": "composing in at most 3 primary actions",
+                            "ok": true
+                        },
+                        {
+                            "detail": "after Compose offline: 0 loopback connection(s), 0 model-list request(s), 0 provider chain(s)",
+                            "name": "nothing contacted",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "no network object",
+                            "ok": true
+                        }
+                    ],
+                    "outcome": "completed",
+                    "steps": [
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 1,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "start screen on launch; focus on Compose with AI (recommended)",
+                            "id": "launch_start_screen",
+                            "method": "launch",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "composing state reached offline",
+                            "id": "compose_offline",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        }
+                    ],
+                    "totals": {
+                        "clicks": 1,
+                        "dialogs": 1,
+                        "key_chords": 0,
+                        "keystrokes": 0,
+                        "primary": 1,
+                        "steps": 2,
+                        "typed_chars": 0
+                    }
+                },
+                {
+                    "acceptance": [
+                        {
+                            "condition": "nothing_contacted",
+                            "evidence": "after Compose offline: 0 loopback connection(s), 0 model-list request(s), 0 provider chain(s)",
+                            "status": "met"
+                        }
+                    ],
+                    "elapsed_ms": 19.8681,
+                    "errors": [
+                    ],
+                    "index": 1,
+                    "oracles": [
+                        {
+                            "detail": "start screen shown, offer pending: 0 loopback connection(s), 0 model-list request(s), 0 provider chain(s)",
+                            "name": "nothing contacted",
+                            "ok": true
+                        },
+                        {
+                            "detail": "offline",
+                            "name": "offline mode",
+                            "ok": true
+                        },
+                        {
+                            "detail": "1 announcement(s)",
+                            "name": "offline choice announced",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "keyboard in the song description",
+                            "ok": true
+                        },
+                        {
+                            "detail": "1 primary action(s)",
+                            "name": "composing in at most 3 primary actions",
+                            "ok": true
+                        },
+                        {
+                            "detail": "after Compose offline: 0 loopback connection(s), 0 model-list request(s), 0 provider chain(s)",
+                            "name": "nothing contacted",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "no network object",
+                            "ok": true
+                        }
+                    ],
+                    "outcome": "completed",
+                    "steps": [
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 1,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "start screen on launch; focus on Compose with AI (recommended)",
+                            "id": "launch_start_screen",
+                            "method": "launch",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "composing state reached offline",
+                            "id": "compose_offline",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        }
+                    ],
+                    "totals": {
+                        "clicks": 1,
+                        "dialogs": 1,
+                        "key_chords": 0,
+                        "keystrokes": 0,
+                        "primary": 1,
+                        "steps": 2,
+                        "typed_chars": 0
+                    }
+                },
+                {
+                    "acceptance": [
+                        {
+                            "condition": "nothing_contacted",
+                            "evidence": "after Compose offline: 0 loopback connection(s), 0 model-list request(s), 0 provider chain(s)",
+                            "status": "met"
+                        }
+                    ],
+                    "elapsed_ms": 20.0738,
+                    "errors": [
+                    ],
+                    "index": 2,
+                    "oracles": [
+                        {
+                            "detail": "start screen shown, offer pending: 0 loopback connection(s), 0 model-list request(s), 0 provider chain(s)",
+                            "name": "nothing contacted",
+                            "ok": true
+                        },
+                        {
+                            "detail": "offline",
+                            "name": "offline mode",
+                            "ok": true
+                        },
+                        {
+                            "detail": "1 announcement(s)",
+                            "name": "offline choice announced",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "keyboard in the song description",
+                            "ok": true
+                        },
+                        {
+                            "detail": "1 primary action(s)",
+                            "name": "composing in at most 3 primary actions",
+                            "ok": true
+                        },
+                        {
+                            "detail": "after Compose offline: 0 loopback connection(s), 0 model-list request(s), 0 provider chain(s)",
+                            "name": "nothing contacted",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "no network object",
+                            "ok": true
+                        }
+                    ],
+                    "outcome": "completed",
+                    "steps": [
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 1,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "start screen on launch; focus on Compose with AI (recommended)",
+                            "id": "launch_start_screen",
+                            "method": "launch",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "composing state reached offline",
+                            "id": "compose_offline",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        }
+                    ],
+                    "totals": {
+                        "clicks": 1,
+                        "dialogs": 1,
+                        "key_chords": 0,
+                        "keystrokes": 0,
+                        "primary": 1,
+                        "steps": 2,
+                        "typed_chars": 0
+                    }
+                }
+            ],
+            "stats": {
+                "attempted_steps": 6,
+                "completed": 3,
+                "completion_rate": 1,
+                "counts_stable": true,
+                "error_steps": 0,
+                "gap_steps": 0,
+                "interactions": {
+                    "clicks": 1,
+                    "dialogs": 1,
+                    "key_chords": 0,
+                    "keystrokes": 0,
+                    "primary": 1,
+                    "steps": 2,
+                    "typed_chars": 0
+                },
+                "refused_expected": 0,
+                "runs": 3,
+                "step_error_rate": 0,
+                "time_ms": {
+                    "max": 21.245,
+                    "median": 20.0738,
+                    "min": 19.8681
+                }
+            },
+            "title": "Round 4 start screen, compose offline"
+        },
+        {
+            "feature": "MG-606",
+            "gaps": [
+            ],
+            "goal": "Start screen > Compose with AI > Connect Claude with a pasted fake key (MOCK model list)",
+            "id": "r4_claude_connect",
+            "runs": [
+                {
+                    "acceptance": [
+                        {
+                            "condition": "connected_with_consent",
+                            "evidence": "mode connected, consent recorded, model claude-opus-mock-8 (MOCK)",
+                            "status": "met"
+                        }
+                    ],
+                    "elapsed_ms": 110.0065,
+                    "errors": [
+                    ],
+                    "index": 0,
+                    "oracles": [
+                        {
+                            "detail": "3 loopback connection(s), all after Compose with AI",
+                            "name": "probed only after acceptance",
+                            "ok": true
+                        },
+                        {
+                            "detail": "claude-opus-mock-8",
+                            "name": "newest MOCK Opus chosen",
+                            "ok": true
+                        },
+                        {
+                            "detail": "1",
+                            "name": "model list asked once",
+                            "ok": true
+                        },
+                        {
+                            "detail": "1 item(s) held; settings file contains the key: 0",
+                            "name": "key only in the run's credential store",
+                            "ok": true
+                        },
+                        {
+                            "detail": "0 request(s) to the MOCK adapter; 1 chain(s) prepared",
+                            "name": "nothing sent to Claude by connecting",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "no network object",
+                            "ok": true
+                        }
+                    ],
+                    "outcome": "completed",
+                    "steps": [
+                        {
+                            "counts": {
+                                "clicks": 2,
+                                "dialogs": 1,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "File > Start screen...",
+                            "id": "start_screen",
+                            "method": "menu",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 1,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Compose with AI: loopback probe found no model; Connect Claude opened",
+                            "id": "compose_ai",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 1,
+                                "keystrokes": 2,
+                                "typed_chars": 0
+                            },
+                            "detail": "fake key pasted (not echoed)",
+                            "id": "paste_key",
+                            "method": "keys",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "connected (MOCK model list)",
+                            "id": "connect",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        }
+                    ],
+                    "totals": {
+                        "clicks": 4,
+                        "dialogs": 2,
+                        "key_chords": 1,
+                        "keystrokes": 2,
+                        "primary": 2,
+                        "steps": 4,
+                        "typed_chars": 0
+                    }
+                },
+                {
+                    "acceptance": [
+                        {
+                            "condition": "connected_with_consent",
+                            "evidence": "mode connected, consent recorded, model claude-opus-mock-8 (MOCK)",
+                            "status": "met"
+                        }
+                    ],
+                    "elapsed_ms": 115.3893,
+                    "errors": [
+                    ],
+                    "index": 1,
+                    "oracles": [
+                        {
+                            "detail": "3 loopback connection(s), all after Compose with AI",
+                            "name": "probed only after acceptance",
+                            "ok": true
+                        },
+                        {
+                            "detail": "claude-opus-mock-8",
+                            "name": "newest MOCK Opus chosen",
+                            "ok": true
+                        },
+                        {
+                            "detail": "1",
+                            "name": "model list asked once",
+                            "ok": true
+                        },
+                        {
+                            "detail": "1 item(s) held; settings file contains the key: 0",
+                            "name": "key only in the run's credential store",
+                            "ok": true
+                        },
+                        {
+                            "detail": "0 request(s) to the MOCK adapter; 1 chain(s) prepared",
+                            "name": "nothing sent to Claude by connecting",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "no network object",
+                            "ok": true
+                        }
+                    ],
+                    "outcome": "completed",
+                    "steps": [
+                        {
+                            "counts": {
+                                "clicks": 2,
+                                "dialogs": 1,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "File > Start screen...",
+                            "id": "start_screen",
+                            "method": "menu",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 1,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Compose with AI: loopback probe found no model; Connect Claude opened",
+                            "id": "compose_ai",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 1,
+                                "keystrokes": 2,
+                                "typed_chars": 0
+                            },
+                            "detail": "fake key pasted (not echoed)",
+                            "id": "paste_key",
+                            "method": "keys",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "connected (MOCK model list)",
+                            "id": "connect",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        }
+                    ],
+                    "totals": {
+                        "clicks": 4,
+                        "dialogs": 2,
+                        "key_chords": 1,
+                        "keystrokes": 2,
+                        "primary": 2,
+                        "steps": 4,
+                        "typed_chars": 0
+                    }
+                },
+                {
+                    "acceptance": [
+                        {
+                            "condition": "connected_with_consent",
+                            "evidence": "mode connected, consent recorded, model claude-opus-mock-8 (MOCK)",
+                            "status": "met"
+                        }
+                    ],
+                    "elapsed_ms": 118.4654,
+                    "errors": [
+                    ],
+                    "index": 2,
+                    "oracles": [
+                        {
+                            "detail": "3 loopback connection(s), all after Compose with AI",
+                            "name": "probed only after acceptance",
+                            "ok": true
+                        },
+                        {
+                            "detail": "claude-opus-mock-8",
+                            "name": "newest MOCK Opus chosen",
+                            "ok": true
+                        },
+                        {
+                            "detail": "1",
+                            "name": "model list asked once",
+                            "ok": true
+                        },
+                        {
+                            "detail": "1 item(s) held; settings file contains the key: 0",
+                            "name": "key only in the run's credential store",
+                            "ok": true
+                        },
+                        {
+                            "detail": "0 request(s) to the MOCK adapter; 1 chain(s) prepared",
+                            "name": "nothing sent to Claude by connecting",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "no network object",
+                            "ok": true
+                        }
+                    ],
+                    "outcome": "completed",
+                    "steps": [
+                        {
+                            "counts": {
+                                "clicks": 2,
+                                "dialogs": 1,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "File > Start screen...",
+                            "id": "start_screen",
+                            "method": "menu",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 1,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Compose with AI: loopback probe found no model; Connect Claude opened",
+                            "id": "compose_ai",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 1,
+                                "keystrokes": 2,
+                                "typed_chars": 0
+                            },
+                            "detail": "fake key pasted (not echoed)",
+                            "id": "paste_key",
+                            "method": "keys",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "connected (MOCK model list)",
+                            "id": "connect",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        }
+                    ],
+                    "totals": {
+                        "clicks": 4,
+                        "dialogs": 2,
+                        "key_chords": 1,
+                        "keystrokes": 2,
+                        "primary": 2,
+                        "steps": 4,
+                        "typed_chars": 0
+                    }
+                }
+            ],
+            "stats": {
+                "attempted_steps": 12,
+                "completed": 3,
+                "completion_rate": 1,
+                "counts_stable": true,
+                "error_steps": 0,
+                "gap_steps": 0,
+                "interactions": {
+                    "clicks": 4,
+                    "dialogs": 2,
+                    "key_chords": 1,
+                    "keystrokes": 2,
+                    "primary": 2,
+                    "steps": 4,
+                    "typed_chars": 0
+                },
+                "refused_expected": 0,
+                "runs": 3,
+                "step_error_rate": 0,
+                "time_ms": {
+                    "max": 118.4654,
+                    "median": 115.3893,
+                    "min": 110.0065
+                }
+            },
+            "title": "Round 4 Claude connect (MOCK)"
+        },
+        {
+            "feature": "MG-606",
+            "gaps": [
+            ],
+            "goal": "Start screen > Compose with AI > use the detected local model (MOCK loopback server)",
+            "id": "r4_local_detect",
+            "runs": [
+                {
+                    "acceptance": [
+                        {
+                            "condition": "loopback_only",
+                            "evidence": "1 request(s) to the MOCK loopback port, first: GET /api/v1/models HTTP/; endpoint on 127.0.0.1 (random port, never 1234)",
+                            "status": "met"
+                        }
+                    ],
+                    "elapsed_ms": 104.2651,
+                    "errors": [
+                    ],
+                    "index": 0,
+                    "oracles": [
+                        {
+                            "detail": "",
+                            "name": "local target, not remote",
+                            "ok": true
+                        },
+                        {
+                            "detail": "66048",
+                            "name": "derived context from the loaded model",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "Claude never asked",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "nothing stored as a credential",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "no network object",
+                            "ok": true
+                        }
+                    ],
+                    "outcome": "completed",
+                    "steps": [
+                        {
+                            "counts": {
+                                "clicks": 2,
+                                "dialogs": 1,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "File > Start screen...",
+                            "id": "start_screen",
+                            "method": "menu",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 1,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "the loaded MOCK model is offered by name",
+                            "id": "compose_ai",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "local model in use",
+                            "id": "use_local",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        }
+                    ],
+                    "totals": {
+                        "clicks": 4,
+                        "dialogs": 2,
+                        "key_chords": 0,
+                        "keystrokes": 0,
+                        "primary": 2,
+                        "steps": 3,
+                        "typed_chars": 0
+                    }
+                },
+                {
+                    "acceptance": [
+                        {
+                            "condition": "loopback_only",
+                            "evidence": "1 request(s) to the MOCK loopback port, first: GET /api/v1/models HTTP/; endpoint on 127.0.0.1 (random port, never 1234)",
+                            "status": "met"
+                        }
+                    ],
+                    "elapsed_ms": 123.3626,
+                    "errors": [
+                    ],
+                    "index": 1,
+                    "oracles": [
+                        {
+                            "detail": "",
+                            "name": "local target, not remote",
+                            "ok": true
+                        },
+                        {
+                            "detail": "66048",
+                            "name": "derived context from the loaded model",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "Claude never asked",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "nothing stored as a credential",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "no network object",
+                            "ok": true
+                        }
+                    ],
+                    "outcome": "completed",
+                    "steps": [
+                        {
+                            "counts": {
+                                "clicks": 2,
+                                "dialogs": 1,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "File > Start screen...",
+                            "id": "start_screen",
+                            "method": "menu",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 1,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "the loaded MOCK model is offered by name",
+                            "id": "compose_ai",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "local model in use",
+                            "id": "use_local",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        }
+                    ],
+                    "totals": {
+                        "clicks": 4,
+                        "dialogs": 2,
+                        "key_chords": 0,
+                        "keystrokes": 0,
+                        "primary": 2,
+                        "steps": 3,
+                        "typed_chars": 0
+                    }
+                },
+                {
+                    "acceptance": [
+                        {
+                            "condition": "loopback_only",
+                            "evidence": "1 request(s) to the MOCK loopback port, first: GET /api/v1/models HTTP/; endpoint on 127.0.0.1 (random port, never 1234)",
+                            "status": "met"
+                        }
+                    ],
+                    "elapsed_ms": 118.4096,
+                    "errors": [
+                    ],
+                    "index": 2,
+                    "oracles": [
+                        {
+                            "detail": "",
+                            "name": "local target, not remote",
+                            "ok": true
+                        },
+                        {
+                            "detail": "66048",
+                            "name": "derived context from the loaded model",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "Claude never asked",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "nothing stored as a credential",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "no network object",
+                            "ok": true
+                        }
+                    ],
+                    "outcome": "completed",
+                    "steps": [
+                        {
+                            "counts": {
+                                "clicks": 2,
+                                "dialogs": 1,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "File > Start screen...",
+                            "id": "start_screen",
+                            "method": "menu",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 1,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "the loaded MOCK model is offered by name",
+                            "id": "compose_ai",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "local model in use",
+                            "id": "use_local",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        }
+                    ],
+                    "totals": {
+                        "clicks": 4,
+                        "dialogs": 2,
+                        "key_chords": 0,
+                        "keystrokes": 0,
+                        "primary": 2,
+                        "steps": 3,
+                        "typed_chars": 0
+                    }
+                }
+            ],
+            "stats": {
+                "attempted_steps": 9,
+                "completed": 3,
+                "completion_rate": 1,
+                "counts_stable": true,
+                "error_steps": 0,
+                "gap_steps": 0,
+                "interactions": {
+                    "clicks": 4,
+                    "dialogs": 2,
+                    "key_chords": 0,
+                    "keystrokes": 0,
+                    "primary": 2,
+                    "steps": 3,
+                    "typed_chars": 0
+                },
+                "refused_expected": 0,
+                "runs": 3,
+                "step_error_rate": 0,
+                "time_ms": {
+                    "max": 123.3626,
+                    "median": 118.4096,
+                    "min": 104.2651
+                }
+            },
+            "title": "Round 4 local model detect (MOCK loopback)"
+        },
+        {
+            "feature": "MG-606",
+            "gaps": [
+            ],
+            "goal": "Connect Claude fails (MOCK); the fallback is announced; continue offline",
+            "id": "r4_fallback",
+            "runs": [
+                {
+                    "acceptance": [
+                        {
+                            "condition": "fallback_announced_once",
+                            "evidence": "1 announcement(s), reason connection_failed, shown in words on the start screen",
+                            "status": "met"
+                        }
+                    ],
+                    "elapsed_ms": 72.0319,
+                    "errors": [
+                    ],
+                    "index": 0,
+                    "oracles": [
+                        {
+                            "detail": "fallback",
+                            "name": "fallback mode",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "focus on Compose offline",
+                            "ok": true
+                        },
+                        {
+                            "detail": "offline",
+                            "name": "offline mode",
+                            "ok": true
+                        },
+                        {
+                            "detail": "1 model-list request(s)",
+                            "name": "never resent",
+                            "ok": true
+                        },
+                        {
+                            "detail": "0",
+                            "name": "nothing stored after the failed check",
+                            "ok": true
+                        },
+                        {
+                            "detail": "0",
+                            "name": "nothing sent to Claude",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "no network object",
+                            "ok": true
+                        }
+                    ],
+                    "outcome": "completed",
+                    "steps": [
+                        {
+                            "counts": {
+                                "clicks": 2,
+                                "dialogs": 1,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "File > Start screen...",
+                            "id": "start_screen",
+                            "method": "menu",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 1,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Connect Claude opened",
+                            "id": "compose_ai",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 1,
+                                "keystrokes": 2,
+                                "typed_chars": 0
+                            },
+                            "detail": "fake key pasted",
+                            "id": "paste_key",
+                            "method": "keys",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "the MOCK model list failed; the fallback is announced on the start screen",
+                            "id": "connect",
+                            "method": "click",
+                            "outcome": "refused_expected",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "composing offline",
+                            "id": "continue_offline",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        }
+                    ],
+                    "totals": {
+                        "clicks": 5,
+                        "dialogs": 2,
+                        "key_chords": 1,
+                        "keystrokes": 2,
+                        "primary": 3,
+                        "steps": 5,
+                        "typed_chars": 0
+                    }
+                },
+                {
+                    "acceptance": [
+                        {
+                            "condition": "fallback_announced_once",
+                            "evidence": "1 announcement(s), reason connection_failed, shown in words on the start screen",
+                            "status": "met"
+                        }
+                    ],
+                    "elapsed_ms": 73.3617,
+                    "errors": [
+                    ],
+                    "index": 1,
+                    "oracles": [
+                        {
+                            "detail": "fallback",
+                            "name": "fallback mode",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "focus on Compose offline",
+                            "ok": true
+                        },
+                        {
+                            "detail": "offline",
+                            "name": "offline mode",
+                            "ok": true
+                        },
+                        {
+                            "detail": "1 model-list request(s)",
+                            "name": "never resent",
+                            "ok": true
+                        },
+                        {
+                            "detail": "0",
+                            "name": "nothing stored after the failed check",
+                            "ok": true
+                        },
+                        {
+                            "detail": "0",
+                            "name": "nothing sent to Claude",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "no network object",
+                            "ok": true
+                        }
+                    ],
+                    "outcome": "completed",
+                    "steps": [
+                        {
+                            "counts": {
+                                "clicks": 2,
+                                "dialogs": 1,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "File > Start screen...",
+                            "id": "start_screen",
+                            "method": "menu",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 1,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Connect Claude opened",
+                            "id": "compose_ai",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 1,
+                                "keystrokes": 2,
+                                "typed_chars": 0
+                            },
+                            "detail": "fake key pasted",
+                            "id": "paste_key",
+                            "method": "keys",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "the MOCK model list failed; the fallback is announced on the start screen",
+                            "id": "connect",
+                            "method": "click",
+                            "outcome": "refused_expected",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "composing offline",
+                            "id": "continue_offline",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        }
+                    ],
+                    "totals": {
+                        "clicks": 5,
+                        "dialogs": 2,
+                        "key_chords": 1,
+                        "keystrokes": 2,
+                        "primary": 3,
+                        "steps": 5,
+                        "typed_chars": 0
+                    }
+                },
+                {
+                    "acceptance": [
+                        {
+                            "condition": "fallback_announced_once",
+                            "evidence": "1 announcement(s), reason connection_failed, shown in words on the start screen",
+                            "status": "met"
+                        }
+                    ],
+                    "elapsed_ms": 306.415,
+                    "errors": [
+                    ],
+                    "index": 2,
+                    "oracles": [
+                        {
+                            "detail": "fallback",
+                            "name": "fallback mode",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "focus on Compose offline",
+                            "ok": true
+                        },
+                        {
+                            "detail": "offline",
+                            "name": "offline mode",
+                            "ok": true
+                        },
+                        {
+                            "detail": "1 model-list request(s)",
+                            "name": "never resent",
+                            "ok": true
+                        },
+                        {
+                            "detail": "0",
+                            "name": "nothing stored after the failed check",
+                            "ok": true
+                        },
+                        {
+                            "detail": "0",
+                            "name": "nothing sent to Claude",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "no network object",
+                            "ok": true
+                        }
+                    ],
+                    "outcome": "completed",
+                    "steps": [
+                        {
+                            "counts": {
+                                "clicks": 2,
+                                "dialogs": 1,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "File > Start screen...",
+                            "id": "start_screen",
+                            "method": "menu",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 1,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Connect Claude opened",
+                            "id": "compose_ai",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 1,
+                                "keystrokes": 2,
+                                "typed_chars": 0
+                            },
+                            "detail": "fake key pasted",
+                            "id": "paste_key",
+                            "method": "keys",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "the MOCK model list failed; the fallback is announced on the start screen",
+                            "id": "connect",
+                            "method": "click",
+                            "outcome": "refused_expected",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "composing offline",
+                            "id": "continue_offline",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        }
+                    ],
+                    "totals": {
+                        "clicks": 5,
+                        "dialogs": 2,
+                        "key_chords": 1,
+                        "keystrokes": 2,
+                        "primary": 3,
+                        "steps": 5,
+                        "typed_chars": 0
+                    }
+                }
+            ],
+            "stats": {
+                "attempted_steps": 15,
+                "completed": 3,
+                "completion_rate": 1,
+                "counts_stable": true,
+                "error_steps": 0,
+                "gap_steps": 0,
+                "interactions": {
+                    "clicks": 5,
+                    "dialogs": 2,
+                    "key_chords": 1,
+                    "keystrokes": 2,
+                    "primary": 3,
+                    "steps": 5,
+                    "typed_chars": 0
+                },
+                "refused_expected": 3,
+                "runs": 3,
+                "step_error_rate": 0,
+                "time_ms": {
+                    "max": 306.415,
+                    "median": 73.3617,
+                    "min": 72.0319
+                }
+            },
+            "title": "Round 4 announced offline fallback"
+        },
+        {
+            "feature": "MG-606",
+            "gaps": [
+            ],
+            "goal": "Brief, AI plan, plan approval, generation through the roles, approve one staged change",
+            "id": "r4_ai_song",
+            "runs": [
+                {
+                    "acceptance": [
+                        {
+                            "condition": "main_unchanged_until_approval",
+                            "evidence": "main head unchanged after generation: yes; first approvable staged change: row 0",
+                            "status": "met"
+                        }
+                    ],
+                    "elapsed_ms": 235.4096,
+                    "errors": [
+                    ],
+                    "index": 0,
+                    "oracles": [
+                        {
+                            "detail": "2 -> 3",
+                            "name": "one new committed version after approval",
+                            "ok": true
+                        },
+                        {
+                            "detail": "8 loopback request(s); Claude model list asked 0 time(s)",
+                            "name": "plan request to the MOCK loopback server only",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "no network object",
+                            "ok": true
+                        }
+                    ],
+                    "outcome": "completed",
+                    "steps": [
+                        {
+                            "counts": {
+                                "clicks": 2,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "File > Compose with AI: the AI composer opens at the brief",
+                            "id": "compose_with_ai",
+                            "method": "menu",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 35,
+                                "typed_chars": 35
+                            },
+                            "detail": "brief typed",
+                            "id": "brief",
+                            "method": "type",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 2,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "AI plan shown for review (MOCK provider, labelled)",
+                            "id": "ask_plan",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 2,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "generated through the roles; changes wait for approval",
+                            "id": "approve_plan",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Show the changes: the Session tab",
+                            "id": "show_changes",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "staged change selected",
+                            "id": "select_change",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "approved: the song has a new version",
+                            "id": "approve_change",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        }
+                    ],
+                    "totals": {
+                        "clicks": 10,
+                        "dialogs": 0,
+                        "key_chords": 0,
+                        "keystrokes": 35,
+                        "primary": 4,
+                        "steps": 7,
+                        "typed_chars": 35
+                    }
+                },
+                {
+                    "acceptance": [
+                        {
+                            "condition": "main_unchanged_until_approval",
+                            "evidence": "main head unchanged after generation: yes; first approvable staged change: row 0",
+                            "status": "met"
+                        }
+                    ],
+                    "elapsed_ms": 229.834,
+                    "errors": [
+                    ],
+                    "index": 1,
+                    "oracles": [
+                        {
+                            "detail": "2 -> 3",
+                            "name": "one new committed version after approval",
+                            "ok": true
+                        },
+                        {
+                            "detail": "8 loopback request(s); Claude model list asked 0 time(s)",
+                            "name": "plan request to the MOCK loopback server only",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "no network object",
+                            "ok": true
+                        }
+                    ],
+                    "outcome": "completed",
+                    "steps": [
+                        {
+                            "counts": {
+                                "clicks": 2,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "File > Compose with AI: the AI composer opens at the brief",
+                            "id": "compose_with_ai",
+                            "method": "menu",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 35,
+                                "typed_chars": 35
+                            },
+                            "detail": "brief typed",
+                            "id": "brief",
+                            "method": "type",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 2,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "AI plan shown for review (MOCK provider, labelled)",
+                            "id": "ask_plan",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 2,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "generated through the roles; changes wait for approval",
+                            "id": "approve_plan",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Show the changes: the Session tab",
+                            "id": "show_changes",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "staged change selected",
+                            "id": "select_change",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "approved: the song has a new version",
+                            "id": "approve_change",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        }
+                    ],
+                    "totals": {
+                        "clicks": 10,
+                        "dialogs": 0,
+                        "key_chords": 0,
+                        "keystrokes": 35,
+                        "primary": 4,
+                        "steps": 7,
+                        "typed_chars": 35
+                    }
+                },
+                {
+                    "acceptance": [
+                        {
+                            "condition": "main_unchanged_until_approval",
+                            "evidence": "main head unchanged after generation: yes; first approvable staged change: row 0",
+                            "status": "met"
+                        }
+                    ],
+                    "elapsed_ms": 235.5149,
+                    "errors": [
+                    ],
+                    "index": 2,
+                    "oracles": [
+                        {
+                            "detail": "2 -> 3",
+                            "name": "one new committed version after approval",
+                            "ok": true
+                        },
+                        {
+                            "detail": "8 loopback request(s); Claude model list asked 0 time(s)",
+                            "name": "plan request to the MOCK loopback server only",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "no network object",
+                            "ok": true
+                        }
+                    ],
+                    "outcome": "completed",
+                    "steps": [
+                        {
+                            "counts": {
+                                "clicks": 2,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "File > Compose with AI: the AI composer opens at the brief",
+                            "id": "compose_with_ai",
+                            "method": "menu",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 35,
+                                "typed_chars": 35
+                            },
+                            "detail": "brief typed",
+                            "id": "brief",
+                            "method": "type",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 2,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "AI plan shown for review (MOCK provider, labelled)",
+                            "id": "ask_plan",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 2,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "generated through the roles; changes wait for approval",
+                            "id": "approve_plan",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Show the changes: the Session tab",
+                            "id": "show_changes",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "staged change selected",
+                            "id": "select_change",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "approved: the song has a new version",
+                            "id": "approve_change",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        }
+                    ],
+                    "totals": {
+                        "clicks": 10,
+                        "dialogs": 0,
+                        "key_chords": 0,
+                        "keystrokes": 35,
+                        "primary": 4,
+                        "steps": 7,
+                        "typed_chars": 35
+                    }
+                }
+            ],
+            "stats": {
+                "attempted_steps": 21,
+                "completed": 3,
+                "completion_rate": 1,
+                "counts_stable": true,
+                "error_steps": 0,
+                "gap_steps": 0,
+                "interactions": {
+                    "clicks": 10,
+                    "dialogs": 0,
+                    "key_chords": 0,
+                    "keystrokes": 35,
+                    "primary": 4,
+                    "steps": 7,
+                    "typed_chars": 35
+                },
+                "refused_expected": 0,
+                "runs": 3,
+                "step_error_rate": 0,
+                "time_ms": {
+                    "max": 235.5149,
+                    "median": 235.4096,
+                    "min": 229.834
+                }
+            },
+            "title": "Round 4 AI song creation (MOCK local model)"
+        },
+        {
+            "feature": "MG-606",
+            "gaps": [
+            ],
+            "goal": "AI song with a tool-capable MOCK provider: tools on by default, tool calls answered, proposals staged",
+            "id": "r4_tool_loop",
+            "runs": [
+                {
+                    "acceptance": [
+                        {
+                            "condition": "tool_loop_offered",
+                            "evidence": "13 MOCK request(s): 12 offered tools, 6 tool call(s) answered by the studio and returned in 6 follow-up(s); log says tool loop offered (protocol test)",
+                            "status": "met"
+                        }
+                    ],
+                    "elapsed_ms": 184.3886,
+                    "errors": [
+                    ],
+                    "index": 0,
+                    "oracles": [
+                        {
+                            "detail": "Let the AI use musical tools (tool-capable providers only; more requests, about 2x the cost)",
+                            "name": "tools switch on by default with the cost note",
+                            "ok": true
+                        },
+                        {
+                            "detail": "first approvable row 0",
+                            "name": "proposals staged for approval",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "main unchanged until approval",
+                            "ok": true
+                        },
+                        {
+                            "detail": "12 role provider call(s)",
+                            "name": "within the 12-call generation budget",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "no network object",
+                            "ok": true
+                        }
+                    ],
+                    "outcome": "completed",
+                    "steps": [
+                        {
+                            "counts": {
+                                "clicks": 2,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "File > Compose with AI: the AI composer opens at the brief",
+                            "id": "compose_with_ai",
+                            "method": "menu",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 35,
+                                "typed_chars": 35
+                            },
+                            "detail": "brief typed",
+                            "id": "brief",
+                            "method": "type",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 2,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "AI plan shown for review (MOCK provider, labelled)",
+                            "id": "ask_plan",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 2,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "generated through the roles; changes wait for approval",
+                            "id": "approve_plan",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        }
+                    ],
+                    "totals": {
+                        "clicks": 7,
+                        "dialogs": 0,
+                        "key_chords": 0,
+                        "keystrokes": 35,
+                        "primary": 3,
+                        "steps": 4,
+                        "typed_chars": 35
+                    }
+                },
+                {
+                    "acceptance": [
+                        {
+                            "condition": "tool_loop_offered",
+                            "evidence": "13 MOCK request(s): 12 offered tools, 6 tool call(s) answered by the studio and returned in 6 follow-up(s); log says tool loop offered (protocol test)",
+                            "status": "met"
+                        }
+                    ],
+                    "elapsed_ms": 187.4784,
+                    "errors": [
+                    ],
+                    "index": 1,
+                    "oracles": [
+                        {
+                            "detail": "Let the AI use musical tools (tool-capable providers only; more requests, about 2x the cost)",
+                            "name": "tools switch on by default with the cost note",
+                            "ok": true
+                        },
+                        {
+                            "detail": "first approvable row 0",
+                            "name": "proposals staged for approval",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "main unchanged until approval",
+                            "ok": true
+                        },
+                        {
+                            "detail": "12 role provider call(s)",
+                            "name": "within the 12-call generation budget",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "no network object",
+                            "ok": true
+                        }
+                    ],
+                    "outcome": "completed",
+                    "steps": [
+                        {
+                            "counts": {
+                                "clicks": 2,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "File > Compose with AI: the AI composer opens at the brief",
+                            "id": "compose_with_ai",
+                            "method": "menu",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 35,
+                                "typed_chars": 35
+                            },
+                            "detail": "brief typed",
+                            "id": "brief",
+                            "method": "type",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 2,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "AI plan shown for review (MOCK provider, labelled)",
+                            "id": "ask_plan",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 2,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "generated through the roles; changes wait for approval",
+                            "id": "approve_plan",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        }
+                    ],
+                    "totals": {
+                        "clicks": 7,
+                        "dialogs": 0,
+                        "key_chords": 0,
+                        "keystrokes": 35,
+                        "primary": 3,
+                        "steps": 4,
+                        "typed_chars": 35
+                    }
+                },
+                {
+                    "acceptance": [
+                        {
+                            "condition": "tool_loop_offered",
+                            "evidence": "13 MOCK request(s): 12 offered tools, 6 tool call(s) answered by the studio and returned in 6 follow-up(s); log says tool loop offered (protocol test)",
+                            "status": "met"
+                        }
+                    ],
+                    "elapsed_ms": 190.3103,
+                    "errors": [
+                    ],
+                    "index": 2,
+                    "oracles": [
+                        {
+                            "detail": "Let the AI use musical tools (tool-capable providers only; more requests, about 2x the cost)",
+                            "name": "tools switch on by default with the cost note",
+                            "ok": true
+                        },
+                        {
+                            "detail": "first approvable row 0",
+                            "name": "proposals staged for approval",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "main unchanged until approval",
+                            "ok": true
+                        },
+                        {
+                            "detail": "12 role provider call(s)",
+                            "name": "within the 12-call generation budget",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "no network object",
+                            "ok": true
+                        }
+                    ],
+                    "outcome": "completed",
+                    "steps": [
+                        {
+                            "counts": {
+                                "clicks": 2,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "File > Compose with AI: the AI composer opens at the brief",
+                            "id": "compose_with_ai",
+                            "method": "menu",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 35,
+                                "typed_chars": 35
+                            },
+                            "detail": "brief typed",
+                            "id": "brief",
+                            "method": "type",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 2,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "AI plan shown for review (MOCK provider, labelled)",
+                            "id": "ask_plan",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 2,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "generated through the roles; changes wait for approval",
+                            "id": "approve_plan",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        }
+                    ],
+                    "totals": {
+                        "clicks": 7,
+                        "dialogs": 0,
+                        "key_chords": 0,
+                        "keystrokes": 35,
+                        "primary": 3,
+                        "steps": 4,
+                        "typed_chars": 35
+                    }
+                }
+            ],
+            "stats": {
+                "attempted_steps": 12,
+                "completed": 3,
+                "completion_rate": 1,
+                "counts_stable": true,
+                "error_steps": 0,
+                "gap_steps": 0,
+                "interactions": {
+                    "clicks": 7,
+                    "dialogs": 0,
+                    "key_chords": 0,
+                    "keystrokes": 35,
+                    "primary": 3,
+                    "steps": 4,
+                    "typed_chars": 35
+                },
+                "refused_expected": 0,
+                "runs": 3,
+                "step_error_rate": 0,
+                "time_ms": {
+                    "max": 190.3103,
+                    "median": 187.4784,
+                    "min": 184.3886
+                }
+            },
+            "title": "Round 4 AI song with the role tool loop (MG-611, MOCK)"
+        },
+        {
+            "feature": "MG-606",
+            "gaps": [
+            ],
+            "goal": "Ctrl+Tab to Panels, open a panel, Ctrl+Tab back; nothing in the song changes",
+            "id": "r4_tabs",
+            "runs": [
+                {
+                    "acceptance": [
+                    ],
+                    "elapsed_ms": 38.4966,
+                    "errors": [
+                    ],
+                    "index": 0,
+                    "oracles": [
+                        {
+                            "detail": "",
+                            "name": "song unchanged by switching",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "revision unchanged by switching",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "transport unchanged by switching",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "no network object",
+                            "ok": true
+                        }
+                    ],
+                    "outcome": "completed",
+                    "steps": [
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 1,
+                                "keystrokes": 2,
+                                "typed_chars": 0
+                            },
+                            "detail": "Ctrl+Tab: Panels tab",
+                            "id": "to_panels",
+                            "method": "keys",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "panel dock:dockMgl opened with its help header",
+                            "id": "open_panel",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 1,
+                                "keystrokes": 2,
+                                "typed_chars": 0
+                            },
+                            "detail": "Ctrl+Tab: Studio tab",
+                            "id": "to_studio",
+                            "method": "keys",
+                            "outcome": "ok",
+                            "primary": true
+                        }
+                    ],
+                    "totals": {
+                        "clicks": 1,
+                        "dialogs": 0,
+                        "key_chords": 2,
+                        "keystrokes": 4,
+                        "primary": 3,
+                        "steps": 3,
+                        "typed_chars": 0
+                    }
+                },
+                {
+                    "acceptance": [
+                    ],
+                    "elapsed_ms": 39.2775,
+                    "errors": [
+                    ],
+                    "index": 1,
+                    "oracles": [
+                        {
+                            "detail": "",
+                            "name": "song unchanged by switching",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "revision unchanged by switching",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "transport unchanged by switching",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "no network object",
+                            "ok": true
+                        }
+                    ],
+                    "outcome": "completed",
+                    "steps": [
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 1,
+                                "keystrokes": 2,
+                                "typed_chars": 0
+                            },
+                            "detail": "Ctrl+Tab: Panels tab",
+                            "id": "to_panels",
+                            "method": "keys",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "panel dock:dockMgl opened with its help header",
+                            "id": "open_panel",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 1,
+                                "keystrokes": 2,
+                                "typed_chars": 0
+                            },
+                            "detail": "Ctrl+Tab: Studio tab",
+                            "id": "to_studio",
+                            "method": "keys",
+                            "outcome": "ok",
+                            "primary": true
+                        }
+                    ],
+                    "totals": {
+                        "clicks": 1,
+                        "dialogs": 0,
+                        "key_chords": 2,
+                        "keystrokes": 4,
+                        "primary": 3,
+                        "steps": 3,
+                        "typed_chars": 0
+                    }
+                },
+                {
+                    "acceptance": [
+                    ],
+                    "elapsed_ms": 39.7362,
+                    "errors": [
+                    ],
+                    "index": 2,
+                    "oracles": [
+                        {
+                            "detail": "",
+                            "name": "song unchanged by switching",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "revision unchanged by switching",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "transport unchanged by switching",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "no network object",
+                            "ok": true
+                        }
+                    ],
+                    "outcome": "completed",
+                    "steps": [
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 1,
+                                "keystrokes": 2,
+                                "typed_chars": 0
+                            },
+                            "detail": "Ctrl+Tab: Panels tab",
+                            "id": "to_panels",
+                            "method": "keys",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "panel dock:dockMgl opened with its help header",
+                            "id": "open_panel",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 1,
+                                "keystrokes": 2,
+                                "typed_chars": 0
+                            },
+                            "detail": "Ctrl+Tab: Studio tab",
+                            "id": "to_studio",
+                            "method": "keys",
+                            "outcome": "ok",
+                            "primary": true
+                        }
+                    ],
+                    "totals": {
+                        "clicks": 1,
+                        "dialogs": 0,
+                        "key_chords": 2,
+                        "keystrokes": 4,
+                        "primary": 3,
+                        "steps": 3,
+                        "typed_chars": 0
+                    }
+                }
+            ],
+            "stats": {
+                "attempted_steps": 9,
+                "completed": 3,
+                "completion_rate": 1,
+                "counts_stable": true,
+                "error_steps": 0,
+                "gap_steps": 0,
+                "interactions": {
+                    "clicks": 1,
+                    "dialogs": 0,
+                    "key_chords": 2,
+                    "keystrokes": 4,
+                    "primary": 3,
+                    "steps": 3,
+                    "typed_chars": 0
+                },
+                "refused_expected": 0,
+                "runs": 3,
+                "step_error_rate": 0,
+                "time_ms": {
+                    "max": 39.7362,
+                    "median": 39.2775,
+                    "min": 38.4966
+                }
+            },
+            "title": "Round 4 Studio and Panels tabs"
+        },
+        {
+            "feature": "MG-606",
+            "gaps": [
+            ],
+            "goal": "Ctrl+4 Review (Approvals), Ctrl+5 History, Ctrl+4 back",
+            "id": "r4_review",
+            "runs": [
+                {
+                    "acceptance": [
+                    ],
+                    "elapsed_ms": 63.8389,
+                    "errors": [
+                    ],
+                    "index": 0,
+                    "oracles": [
+                        {
+                            "detail": "",
+                            "name": "revision unchanged by navigation",
+                            "ok": true
+                        },
+                        {
+                            "detail": "7",
+                            "name": "review sections listed",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "no network object",
+                            "ok": true
+                        }
+                    ],
+                    "outcome": "completed",
+                    "steps": [
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 1,
+                                "keystrokes": 2,
+                                "typed_chars": 0
+                            },
+                            "detail": "Ctrl+4: Review page, Approvals",
+                            "id": "review",
+                            "method": "keys",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 1,
+                                "keystrokes": 2,
+                                "typed_chars": 0
+                            },
+                            "detail": "Ctrl+5: Review > History",
+                            "id": "history",
+                            "method": "keys",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 1,
+                                "keystrokes": 2,
+                                "typed_chars": 0
+                            },
+                            "detail": "Ctrl+4 from History: Approvals",
+                            "id": "back_to_approvals",
+                            "method": "keys",
+                            "outcome": "ok",
+                            "primary": true
+                        }
+                    ],
+                    "totals": {
+                        "clicks": 0,
+                        "dialogs": 0,
+                        "key_chords": 3,
+                        "keystrokes": 6,
+                        "primary": 3,
+                        "steps": 3,
+                        "typed_chars": 0
+                    }
+                },
+                {
+                    "acceptance": [
+                    ],
+                    "elapsed_ms": 63.4622,
+                    "errors": [
+                    ],
+                    "index": 1,
+                    "oracles": [
+                        {
+                            "detail": "",
+                            "name": "revision unchanged by navigation",
+                            "ok": true
+                        },
+                        {
+                            "detail": "7",
+                            "name": "review sections listed",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "no network object",
+                            "ok": true
+                        }
+                    ],
+                    "outcome": "completed",
+                    "steps": [
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 1,
+                                "keystrokes": 2,
+                                "typed_chars": 0
+                            },
+                            "detail": "Ctrl+4: Review page, Approvals",
+                            "id": "review",
+                            "method": "keys",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 1,
+                                "keystrokes": 2,
+                                "typed_chars": 0
+                            },
+                            "detail": "Ctrl+5: Review > History",
+                            "id": "history",
+                            "method": "keys",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 1,
+                                "keystrokes": 2,
+                                "typed_chars": 0
+                            },
+                            "detail": "Ctrl+4 from History: Approvals",
+                            "id": "back_to_approvals",
+                            "method": "keys",
+                            "outcome": "ok",
+                            "primary": true
+                        }
+                    ],
+                    "totals": {
+                        "clicks": 0,
+                        "dialogs": 0,
+                        "key_chords": 3,
+                        "keystrokes": 6,
+                        "primary": 3,
+                        "steps": 3,
+                        "typed_chars": 0
+                    }
+                },
+                {
+                    "acceptance": [
+                    ],
+                    "elapsed_ms": 65.8473,
+                    "errors": [
+                    ],
+                    "index": 2,
+                    "oracles": [
+                        {
+                            "detail": "",
+                            "name": "revision unchanged by navigation",
+                            "ok": true
+                        },
+                        {
+                            "detail": "7",
+                            "name": "review sections listed",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "no network object",
+                            "ok": true
+                        }
+                    ],
+                    "outcome": "completed",
+                    "steps": [
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 1,
+                                "keystrokes": 2,
+                                "typed_chars": 0
+                            },
+                            "detail": "Ctrl+4: Review page, Approvals",
+                            "id": "review",
+                            "method": "keys",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 1,
+                                "keystrokes": 2,
+                                "typed_chars": 0
+                            },
+                            "detail": "Ctrl+5: Review > History",
+                            "id": "history",
+                            "method": "keys",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 1,
+                                "keystrokes": 2,
+                                "typed_chars": 0
+                            },
+                            "detail": "Ctrl+4 from History: Approvals",
+                            "id": "back_to_approvals",
+                            "method": "keys",
+                            "outcome": "ok",
+                            "primary": true
+                        }
+                    ],
+                    "totals": {
+                        "clicks": 0,
+                        "dialogs": 0,
+                        "key_chords": 3,
+                        "keystrokes": 6,
+                        "primary": 3,
+                        "steps": 3,
+                        "typed_chars": 0
+                    }
+                }
+            ],
+            "stats": {
+                "attempted_steps": 9,
+                "completed": 3,
+                "completion_rate": 1,
+                "counts_stable": true,
+                "error_steps": 0,
+                "gap_steps": 0,
+                "interactions": {
+                    "clicks": 0,
+                    "dialogs": 0,
+                    "key_chords": 3,
+                    "keystrokes": 6,
+                    "primary": 3,
+                    "steps": 3,
+                    "typed_chars": 0
+                },
+                "refused_expected": 0,
+                "runs": 3,
+                "step_error_rate": 0,
+                "time_ms": {
+                    "max": 65.8473,
+                    "median": 63.8389,
+                    "min": 63.4622
+                }
+            },
+            "title": "Round 4 Review page"
+        }
+    ],
+    "label": "scripted automation of the UI; not a usability result",
+    "method": "Each journey run opens the real studio window (Studio 2.0 shell, offscreen platform) on a new song workspace folder with temporary settings, an empty credential store, no audio device and no network; preconditions are prepared untimed by direct calls; the timed part delivers synthetic QTest mouse and key events to the real controls and answers modal dialogs inside their own event loop; oracles read the committed workspace state. Counts follow the MG-303/MG-314 conventions. Timing is a monotonic clock from the first counted step to the end of the oracles.",
+    "platform": "offscreen",
+    "qt_version": "6.11.1",
+    "runs": 3,
+    "schema": "mg.task.success.v1",
+    "scripted": true,
+    "source_revision": "36a12213"
+}
