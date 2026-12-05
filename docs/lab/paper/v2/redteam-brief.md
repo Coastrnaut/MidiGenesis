@@ -54,6 +54,12 @@ Each objection receives an answer code as in RP-179/RP-180 (a: rebutted with ver
 conceded). A major objection left unanswered sets its reason to D (decision-rules.md C-4). Answers that change wording
 beyond a kept branch are logged in `deviation-log.md`.
 
+## Pass criterion
+
+The red team is complete when all four lenses have reported. Paper v2 passes the red team when every objection has a
+recorded answer code (a, b or c) and no major objection is left unanswered; otherwise the affected reasons are graded D
+(C-4) until answered.
+
 ## Forbidden
 
 No provider calls or paid searches; no edits to the manuscript, the pack, the frozen entries or the rules; no new

@@ -53,4 +53,4 @@ text tail.
 
 ## Phase 7: Convergence
 
-- [ ] T015 Add an explicit pass criterion to `docs/lab/paper/v2/redteam-brief.md` per FR-008 (partial)
+- [X] T015 Add an explicit pass criterion to `docs/lab/paper/v2/redteam-brief.md` per FR-008 (partial)

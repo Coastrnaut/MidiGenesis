@@ -21,7 +21,8 @@
   round 2 claim grades; reachable by rule: only C04 can rise (B to A); worst case nine claims to C, none to D;
   `check_v2.py` OK (ids, placeholder equality, branch counts, no unexplained decimals, no quote over 15 words,
   decision-rules.md unchanged since the freeze commit).
-- Spec Kit: specify, clarify (10 decisions), plan, checklist (requirements 16/16, review 26/26), tasks (14/14),
+- Spec Kit: specify, clarify (10 decisions), plan, checklist (requirements 16/16, review 26/26), tasks (15/15; T015 from converge),
   analyze (0 critical, 0 high), implement, converge.
 - Analyze notes: FR-001..FR-010 and SC-001..SC-005 each covered by at least one task; one low note (deviation-log.md
   named in Clarifications, not in an FR).
+- Converge: one partial finding (FR-008, red-team pass criterion) appended as T015 and implemented; second converge pass clean.
