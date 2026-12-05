@@ -1,7 +1,7 @@
 # MG-304 Human-AI guidelines: traceability for Studio 2.0
 
 Round 3 research note. Access date for every source: 2026-11-30. Validate with
-`python -I scripts/round3_research_check.py --feature MG-304` (CTest `research.round3_mg304`).
+`mg_repo_check round3-research --feature MG-304` (CTest `research.round3_mg304`).
 
 ## Scope and non-goals
 

@@ -62,7 +62,104 @@ param(
     [switch]$DryRun
 )
 $ErrorActionPreference = 'Stop'
-. (Join-Path $PSScriptRoot 'owner-common.ps1')
+# Helpers formerly dot-sourced from scripts/owner/owner-common.ps1 (deleted by MG-865: the other owner checks are
+# CMake scripts in cmake/owner/; this script is the one PowerShell exception). Functions only; nothing downloads.
+function Get-OwnerRepoRoot {
+    return (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
+}
+
+function New-OwnerEvidenceDir {
+    param([Parameter(Mandatory = $true)][string]$Id, [string]$Root = '', [string]$Stamp = '')
+    if (-not $Root) { $Root = Join-Path (Get-OwnerRepoRoot) '.autonomy\evidence' }
+    if (-not $Stamp) { $Stamp = (Get-Date).ToUniversalTime().ToString('yyyyMMddTHHmmssZ') }
+    $dir = Join-Path (Join-Path $Root $Id) ("owner-" + $Stamp)
+    $n = 1
+    while (Test-Path -LiteralPath $dir) { $n++; $dir = Join-Path (Join-Path $Root $Id) ("owner-" + $Stamp + "-" + $n) }
+    New-Item -ItemType Directory -Path $dir -Force | Out-Null
+    return $dir
+}
+
+# Replace the user's profile folder and machine-specific roots by placeholders so evidence files can be committed.
+function ConvertTo-OwnerRedacted {
+    param([AllowEmptyString()][string]$Text)
+    if ($null -eq $Text) { return '' }
+    $out = $Text
+    foreach ($pair in @(@($env:USERPROFILE, '%USERPROFILE%'), @($env:LOCALAPPDATA, '%LOCALAPPDATA%'), @($env:APPDATA, '%APPDATA%'))) {
+        if ($pair[0]) {
+            $out = $out.Replace($pair[0], $pair[1]).Replace($pair[0].Replace('\', '/'), $pair[1])
+        }
+    }
+    if ($env:USERNAME) { $out = $out -replace ('(?i)\\Users\\' + [regex]::Escape($env:USERNAME) + '(\\|\b)'), '\Users\%USERNAME%$1' }
+    return $out
+}
+
+function Write-OwnerLog {
+    param([Parameter(Mandatory = $true)][string]$Path, [AllowEmptyString()][string]$Text = '')
+    $line = ConvertTo-OwnerRedacted $Text
+    Write-Host $line
+    Add-Content -LiteralPath $Path -Value $line -Encoding UTF8
+}
+
+function Test-OwnerAdmin {
+    $id = [Security.Principal.WindowsIdentity]::GetCurrent()
+    return (New-Object Security.Principal.WindowsPrincipal($id)).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
+}
+
+# Qt bin folder of the configured build (CMakeCache MG_QT_BIN_DIR), or '' when not found.
+function Get-OwnerQtBin {
+    param([Parameter(Mandatory = $true)][string]$BuildDir)
+    $cache = Join-Path $BuildDir 'CMakeCache.txt'
+    if (-not (Test-Path -LiteralPath $cache)) { return '' }
+    $line = Select-String -LiteralPath $cache -Pattern '^MG_QT_BIN_DIR:[A-Z]+=(.+)$' | Select-Object -First 1
+    if ($line) { return ($line.Matches[0].Groups[1].Value -replace '/', '\') }
+    return ''
+}
+
+function Get-OwnerHostFacts {
+    $os = Get-CimInstance Win32_OperatingSystem -ErrorAction SilentlyContinue
+    $cpu = Get-CimInstance Win32_Processor -ErrorAction SilentlyContinue | Select-Object -First 1
+    $gpus = @(Get-CimInstance Win32_VideoController -ErrorAction SilentlyContinue | ForEach-Object {
+            [pscustomobject]@{ Name = $_.Name; DriverVersion = $_.DriverVersion; DriverDate = [string]$_.DriverDate; Status = $_.Status }
+        })
+    return [pscustomobject]@{
+        Os = if ($os) { "$($os.Caption) $($os.Version) build $($os.BuildNumber)" } else { 'unknown' }
+        Cpu = if ($cpu) { $cpu.Name.Trim() } else { 'unknown' }
+        Gpus = $gpus
+    }
+}
+
+function Get-OwnerSha256 {
+    param([Parameter(Mandatory = $true)][string]$Path)
+    # .NET instead of Get-FileHash: Windows PowerShell started from PowerShell 7 inherits its PSModulePath and cannot
+    # autoload Get-FileHash (Microsoft.PowerShell.Utility), and the owner scripts must work from either shell.
+    $stream = [System.IO.File]::OpenRead($ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Path))
+    try {
+        $sha = [System.Security.Cryptography.SHA256]::Create()
+        try { $bytes = $sha.ComputeHash($stream) } finally { $sha.Dispose() }
+    } finally { $stream.Dispose() }
+    return -join ($bytes | ForEach-Object { $_.ToString('x2') })
+}
+
+# Release build tool (tests/tools or tests/gui target) by name under the build folder, or '' when it is not built.
+function Find-OwnerBuildTool {
+    param([Parameter(Mandatory = $true)][string]$BuildDir, [Parameter(Mandatory = $true)][string]$Name)
+    $hit = Get-ChildItem -LiteralPath $BuildDir -Recurse -Filter ($Name + '.exe') -ErrorAction SilentlyContinue |
+        Where-Object { $_.DirectoryName -match '\\Release$' } | Select-Object -First 1
+    if ($hit) { return $hit.FullName }
+    return ''
+}
+
+# Test and tool programs under tests/ are linked into the consolidated runners (mg_core_tests, mg_qt_tests,
+# mg_studio_tests) and run as `<runner> <program> [args]`. Returns @{ Exe = runner path; Program = name } for the Release
+# runner that holds $Name, or $null when it is not built.
+function Find-OwnerTestProgram {
+    param([Parameter(Mandatory = $true)][string]$BuildDir, [Parameter(Mandatory = $true)][string]$Name)
+    foreach ($runner in 'mg_core_tests', 'mg_qt_tests', 'mg_studio_tests') {
+        $exe = Find-OwnerBuildTool -BuildDir $BuildDir -Name $runner
+        if ($exe -and (@(& $exe --list 2>$null) -contains $Name)) { return [pscustomobject]@{ Exe = $exe; Program = $Name } }
+    }
+    return $null
+}
 
 $repo = Get-OwnerRepoRoot
 if (-not $BuildDir) { $BuildDir = Join-Path $repo 'build\windows-msvc' }

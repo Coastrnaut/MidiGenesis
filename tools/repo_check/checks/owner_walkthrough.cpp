@@ -70,7 +70,7 @@ struct Res {
                           R"(ers/[A-Za-z])");
         status = compile(R"((pending|not performed \(.+\)|performed \(see records/([A-Za-z0-9-]+\.md)\)))");
         link = compile(R"(\]\(([^)#\s]+)(?:#[^)]*)?\))");
-        path = compile(R"(`((?:docs|scripts|tests|src|specs)/[^`\s]+)`)");
+        path = compile(R"(`((?:docs|scripts|tests|src|specs|cmake)/[^`\s]+)`)");
         date = compile(R"(\d{4}-\d{2}-\d{2})");
         recSrc = compile(R"(records/([A-Za-z0-9-]+\.md))");
         ownerMsg = compile(R"(owner message \d{4}-\d{2}-\d{2})");

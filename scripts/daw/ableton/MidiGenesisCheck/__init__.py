@@ -4,7 +4,7 @@
 # reference for Max for Live describes the objects and properties used here, and Live's own bundled scripts show the
 # Python side. Everything below sticks to properties that reference names.
 #
-# Staged by scripts/daw/run_ableton_import.ps1 (with config.json) into a user Remote Scripts folder; the MIDI files
+# Staged by cmake/owner/ableton_import.cmake (with config.json) into a user Remote Scripts folder; the MIDI files
 # sit next to a scratch copy of Live's built-in default Set, which the runner opens, so they appear under the
 # Browser's Current Project. When Live selects "MidiGenesisCheck" as a Control Surface, the script starts and, for
 # every input file and every configured mode:
