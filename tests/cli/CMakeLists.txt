@@ -22,6 +22,24 @@ add_test(NAME export.musicxml_xsd_dotnet
             "-DSCRIPT=${PROJECT_SOURCE_DIR}/scripts/validate_musicxml.ps1" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/musicxml_xsd_dotnet"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/musicxml_xsd_test.cmake")
 set_tests_properties(export.musicxml_xsd_dotnet PROPERTIES PASS_REGULAR_EXPRESSION "musicxml_xsd: OK \\(dotnet\\)")
+# MG-860 (R6-285): guard that a missing libxml2 makes the two MusicXML schema tests a skip with a reason, never a pass;
+# also scans the validator and drivers for non-portable calls, checks the license records and, when the validator was
+# built, runs it on the planted fixtures under tests/fixtures/musicxml/.
+get_property(_mg860_skip GLOBAL PROPERTY MG_MUSICXML_XSD_SKIP_REASON)
+if(TARGET mg_musicxml_xsd)
+  set(_mg860_validator_arg "-DVALIDATOR=$<TARGET_FILE:mg_musicxml_xsd>")
+else()
+  set(_mg860_validator_arg "-DSKIP_REASON=${_mg860_skip}")
+endif()
+add_test(NAME governance.r6_musicxml_xsd_skip_reason
+    COMMAND ${CMAKE_COMMAND} "-DCLI_DRIVER=${CMAKE_CURRENT_SOURCE_DIR}/cmake/musicxml_xsd_test.cmake"
+            "-DMCP_DRIVER=${CMAKE_CURRENT_SOURCE_DIR}/cmake/mcp_musicxml_xsd_test.cmake" "-DCTEST=${CMAKE_CTEST_COMMAND}"
+            "-DBUILD_DIR=${CMAKE_BINARY_DIR}" "-DCONFIG=$<CONFIG>" "-DSRC=${PROJECT_SOURCE_DIR}"
+            "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/musicxml_xsd_skip_reason" "-DXSD=${MG_FIXTURE_DIR}/musicxml/xsd-4.0"
+            "-DFIXTURES=${MG_FIXTURE_DIR}/musicxml" "${_mg860_validator_arg}"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/musicxml_xsd_skip_reason_check.cmake")
+set_tests_properties(governance.r6_musicxml_xsd_skip_reason PROPERTIES
+    PASS_REGULAR_EXPRESSION "r6_musicxml_xsd_skip_reason: OK" TIMEOUT 300)
 # MG-250: `generate --preset <genre profile>` uses the profile's metre (3/4 waltz, 6/8 jig), historical presets stay 4/4.
 if(Python3_EXECUTABLE)
   foreach(_pm "jazz_waltz|3/4" "celtic_jig|6/8" "synthwave|4/4")
