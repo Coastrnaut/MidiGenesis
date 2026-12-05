@@ -1,6 +1,6 @@
 #pragma once
 // MGL text parser (MG-149): recursive descent over the MG-148 token stream producing the MG-147 Document.
-// Grammar: specs/149-mg-149-parser-and-ast/contracts/text-grammar.md. Bounded nesting, panic-mode recovery
+// Grammar: docs/mgl/grammar/mgl-1.ebnf (generated from grammar_export.cpp, MG-724; was the MG-149 contract). Bounded nesting, panic-mode recovery
 // with multiple diagnostics, final re-validation through the JSON schema loader (one rule set for text and
 // JSON). Part of mg_core: no Qt, no I/O.
 #include <cstddef>
