@@ -2,13 +2,7 @@
 # CMAKE_CURRENT_SOURCE_DIR is tests/ and CMAKE_CURRENT_BINARY_DIR is the tests build directory. Moved verbatim
 # from tests/CMakeLists.txt; register new tests of this area here.
 
-# MG-623: parity with the research lab prototype docs/lab/songs/fit.py on the eight lab songs (read-only) and the
-# 160-bar probe section-contrast confidence; writes only under the build tree.
-if(Python3_FOUND)
-    add_test(NAME oracle.song_fit COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/oracles/song_fit_oracle.py"
-             --cli "$<TARGET_FILE:midigenesis>" --lab "${PROJECT_SOURCE_DIR}/docs/lab/songs" --work "${CMAKE_CURRENT_BINARY_DIR}/song_fit_oracle")
-    set_tests_properties(oracle.song_fit PROPERTIES PASS_REGULAR_EXPRESSION "song_fit_oracle: OK" TIMEOUT 600)
-endif()
+# MG-623: oracle.song_fit moved to tests/oracles/stats/Register.cmake (C++ oracle, MG-863).
 
 # MG-843 (R6-267): independent C++ oracles. Oracle targets use only the C++ standard library and never link, include or
 # copy product code; cmake/MidiGenesisOracles.cmake writes the build-generated target lists that
@@ -80,3 +74,6 @@ add_test(NAME governance.r6_oracle_smf_parity COMMAND ${CMAKE_COMMAND}
 set_tests_properties(governance.r6_oracle_smf_parity PROPERTIES TIMEOUT 600
     FIXTURES_REQUIRED "production_midi_pkg;visual_feed_pkg;cli_bundle"
     PASS_REGULAR_EXPRESSION "oracle smf parity: 23/23 cases")
+
+# MG-863 (R6-287): statistics, ranking and small oracles in C++ (target mg_oracle_stats and its tests).
+include("${CMAKE_CURRENT_SOURCE_DIR}/oracles/stats/Register.cmake")

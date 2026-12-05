@@ -1,0 +1,25 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-1/build/windows-msvc
+      Start  654: ux.usability_baseline
+ 1/10 Test  #654: ux.usability_baseline ...................   Passed   20.69 sec
+      Start  833: ux.wireframes_negative
+      Start  835: design.tokens_negative
+      Start  836: ux.usability_baseline_negative
+      Start  825: governance.r6_repo_check_helpers
+      Start 1045: core.pianoroll_palette_oracle
+      Start  832: ux.wireframes
+      Start  834: design.tokens
+      Start  826: governance.r6_repo_check_batch_parity
+ 2/10 Test  #834: design.tokens ...........................   Passed    0.42 sec
+      Start 1044: core.pianoroll_palette
+ 3/10 Test  #832: ux.wireframes ...........................   Passed    0.65 sec
+ 4/10 Test  #826: governance.r6_repo_check_batch_parity ...   Passed    0.63 sec
+ 5/10 Test  #836: ux.usability_baseline_negative ..........   Passed    0.67 sec
+ 6/10 Test #1044: core.pianoroll_palette ..................   Passed    0.02 sec
+ 7/10 Test #1045: core.pianoroll_palette_oracle ...........   Passed    0.73 sec
+ 8/10 Test  #835: design.tokens_negative ..................   Passed    3.08 sec
+ 9/10 Test  #833: ux.wireframes_negative ..................   Passed    4.65 sec
+10/10 Test  #825: governance.r6_repo_check_helpers ........   Passed    7.46 sec
+
+100% tests passed out of 10
+
+Total Test time (real) =  28.32 sec

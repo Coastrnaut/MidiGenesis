@@ -1,0 +1,12 @@
+{
+  "bundle": "C:/GIT/MidiGenesis/.claude/worktrees/slot-3/build/windows-msvc/cli-artifacts/Composition_cli",
+  "tempo_us_per_quarter": 468750,
+  "meter": [4, 4],
+  "sections": [["intro", 16], ["build", 32], ["theme", 32], ["breakdown", 16], ["climax", 48], ["outro", 16]],
+  "roles": ["drums", "bass", "piano", "lead", "strings", "pad", "arpeggio"],
+  "wav_seconds": 301.0,
+  "motif_recurrence": 0.36086956521739133,
+  "composite": 0.7161273154477183,
+  "listening_review": "pending (no human review performed)",
+  "problems": []
+}

@@ -1,0 +1,78 @@
+UpdateCTestConfiguration  from :C:/GIT/MidiGenesis/.claude/worktrees/slot-5/DartConfiguration.tcl
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 203
+    Start 203: test_campaign
+
+203: Test command: C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc\Release\mg_qt_tests.exe "test_campaign"
+203: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc/tests
+203: Environment variables: 
+203:  PATH=C:/Qt/6.11.1/msvc2022_64/bin;%USERPROFILE%\bin
+203:  C:\Program Files\Git\mingw64\bin
+203:  C:\Program Files\Git\usr\local\bin
+203:  C:\Program Files\Git\usr\bin
+203:  C:\Program Files\Git\usr\bin
+203:  C:\Program Files\Git\mingw64\bin
+203:  C:\Program Files\Git\usr\bin
+203:  %USERPROFILE%\bin
+203:  C:\Program Files\Eclipse Adoptium\jdk-25.0.5.8-hotspot\bin
+203:  C:\WINDOWS\system32
+203:  C:\WINDOWS
+203:  C:\WINDOWS\System32\Wbem
+203:  C:\WINDOWS\System32\WindowsPowerShell\v1.0
+203:  C:\WINDOWS\System32\OpenSSH
+203:  C:\Program Files\NVIDIA Corporation\NVIDIA App\NvDLISR
+203:  C:\Program Files (x86)\NVIDIA Corporation\PhysX\Common
+203:  C:\Program Files\Git\cmd
+203:  C:\Program Files\CMake\bin
+203:  C:\Program Files (x86)\Windows Kits\10\Windows Performance Toolkit
+203:  C:\Development\ghidra_12.2_PUBLIC\support
+203:  C:\Development\craft-anything
+203:  C:\Program Files\GitHub CLI
+203:  C:\Program Files\dotnet
+203:  C:\Program Files\WSL
+203:  %USERPROFILE%\AppData\Local\Programs\Python\Python312\Scripts
+203:  %USERPROFILE%\AppData\Local\Programs\Python\Python312
+203:  %USERPROFILE%\AppData\Local\Programs\Python\Launcher
+203:  %USERPROFILE%\.cargo\bin
+203:  %USERPROFILE%\.local\bin
+203:  %USERPROFILE%\AppData\Local\hermes\bin
+203:  %USERPROFILE%\AppData\Local\Microsoft\WindowsApps
+203:  %USERPROFILE%\AppData\Local\GitHubDesktop\bin
+203:  %USERPROFILE%\.lmstudio\bin
+203:  %USERPROFILE%\AppData\Local\hermes\node
+203:  %USERPROFILE%\AppData\Local\Microsoft\WinGet\Packages\BurntSushi.ripgrep.MSVC_Microsoft.Winget.Source_8wekyb3d8bbwe\ripgrep-15.2.0-x86_64-pc-windows-msvc
+203:  %USERPROFILE%\AppData\Local\Microsoft\WinGet\Packages\Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe\ffmpeg-8.1.2-full_build\bin
+203:  %USERPROFILE%\AppData\Local\Microsoft\WinGet\Packages\Microsoft.NuGet_Microsoft.Winget.Source_8wekyb3d8bbwe
+203:  %USERPROFILE%\AppData\Local\Programs\MiKTeX\miktex\bin\x64
+203:  %USERPROFILE%\AppData\Local\Programs\Cua\cua-driver\bin
+203:  C:\AMDDesignTools\2026.1\Vivado\bin
+203:  %USERPROFILE%\AppData\Local\Microsoft\WinGet\Packages\astral-sh.uv_Microsoft.Winget.Source_8wekyb3d8bbwe
+203:  %USERPROFILE%\.dotnet\tools
+203:  %USERPROFILE%\AppData\Local\Google\Cloud SDK\google-cloud-sdk\bin
+203:  %USERPROFILE%\AppData\Local\Microsoft\WinGet\Packages\PHP.PHP.8.4_Microsoft.Winget.Source_8wekyb3d8bbwe
+203:  %USERPROFILE%\AppData\Local\Programs\Python\Python313
+203:  %USERPROFILE%\AppData\Local\Programs\Python\Python312
+203:  C:\Program Files\Git\mingw64\bin
+203:  C:\Program Files\GitHub CLI
+203:  C:\Program Files\Git\usr\bin\vendor_perl
+203:  C:\Program Files\Git\usr\bin\core_perl
+203:  QT_QPA_PLATFORM=offscreen
+203:  QT_PLUGIN_PATH=C:/Qt/6.11.1/msvc2022_64/bin/../plugins
+203:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+203: Environment variable modifications: 
+203:  PATH=path_list_prepend:C:/Qt/6.11.1/msvc2022_64/bin
+203: Test timeout computed to be: 600
+1/1 Test #203: test_campaign ....................   Passed    0.27 sec
+
+The following tests passed:
+	test_campaign
+
+100% tests passed out of 1
+
+Total Test time (real) =   0.39 sec

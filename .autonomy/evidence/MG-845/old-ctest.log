@@ -1,0 +1,192 @@
+UpdateCTestConfiguration  from :C:/GIT/MidiGenesis/.claude/worktrees/slot-1/DartConfiguration.tcl
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-1/build/windows-msvc
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 654
+    Start  654: ux.usability_baseline
+
+654: Test command: <home>\AppData\Local\Programs\Python\Python312\python.exe "-I" "C:/GIT/MidiGenesis/.claude/worktrees/slot-1/scripts/ux_baseline.py" "check" "--tool" "C:/GIT/MidiGenesis/.claude/worktrees/slot-1/build/windows-msvc/Release/mg_studio_tests.exe" "--program" "ux_baseline" "--plan" "C:/GIT/MidiGenesis/.claude/worktrees/slot-1/tests/fixtures/mgl/workbench/plan.mgl" "--runs" "3"
+654: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/slot-1/build/windows-msvc/tests
+654: Environment variables: 
+654:  PATH=C:/Qt/6.11.1/msvc2022_64/bin;<home>\bin
+654:  C:\Program Files\Git\mingw64\bin
+654:  C:\Program Files\Git\usr\local\bin
+654:  C:\Program Files\Git\usr\bin
+654:  C:\Program Files\Git\usr\bin
+654:  C:\Program Files\Git\mingw64\bin
+654:  C:\Program Files\Git\usr\bin
+654:  <home>\bin
+654:  C:\Program Files\Eclipse Adoptium\jdk-25.0.5.8-hotspot\bin
+654:  C:\WINDOWS\system32
+654:  C:\WINDOWS
+654:  C:\WINDOWS\System32\Wbem
+654:  C:\WINDOWS\System32\WindowsPowerShell\v1.0
+654:  C:\WINDOWS\System32\OpenSSH
+654:  C:\Program Files\NVIDIA Corporation\NVIDIA App\NvDLISR
+654:  C:\Program Files (x86)\NVIDIA Corporation\PhysX\Common
+654:  C:\Program Files\Git\cmd
+654:  C:\Program Files\CMake\bin
+654:  C:\Program Files (x86)\Windows Kits\10\Windows Performance Toolkit
+654:  C:\Development\ghidra_12.2_PUBLIC\support
+654:  C:\Development\craft-anything
+654:  C:\Program Files\GitHub CLI
+654:  C:\Program Files\dotnet
+654:  C:\Program Files\WSL
+654:  <home>\AppData\Local\Programs\Python\Python312\Scripts
+654:  <home>\AppData\Local\Programs\Python\Python312
+654:  <home>\AppData\Local\Programs\Python\Launcher
+654:  <home>\.cargo\bin
+654:  <home>\.local\bin
+654:  <home>\AppData\Local\hermes\bin
+654:  <home>\AppData\Local\Microsoft\WindowsApps
+654:  <home>\AppData\Local\GitHubDesktop\bin
+654:  <home>\.lmstudio\bin
+654:  <home>\AppData\Local\hermes\node
+654:  <home>\AppData\Local\Microsoft\WinGet\Packages\BurntSushi.ripgrep.MSVC_Microsoft.Winget.Source_8wekyb3d8bbwe\ripgrep-15.2.0-x86_64-pc-windows-msvc
+654:  <home>\AppData\Local\Microsoft\WinGet\Packages\Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe\ffmpeg-8.1.2-full_build\bin
+654:  <home>\AppData\Local\Microsoft\WinGet\Packages\Microsoft.NuGet_Microsoft.Winget.Source_8wekyb3d8bbwe
+654:  <home>\AppData\Local\Programs\MiKTeX\miktex\bin\x64
+654:  <home>\AppData\Local\Programs\Cua\cua-driver\bin
+654:  C:\AMDDesignTools\2026.1\Vivado\bin
+654:  <home>\AppData\Local\Microsoft\WinGet\Packages\astral-sh.uv_Microsoft.Winget.Source_8wekyb3d8bbwe
+654:  <home>\.dotnet\tools
+654:  <home>\AppData\Local\Google\Cloud SDK\google-cloud-sdk\bin
+654:  <home>\AppData\Local\Microsoft\WinGet\Packages\PHP.PHP.8.4_Microsoft.Winget.Source_8wekyb3d8bbwe
+654:  <home>\AppData\Local\Programs\Python\Python313
+654:  <home>\AppData\Local\Programs\Python\Python312
+654:  C:\Program Files\Git\mingw64\bin
+654:  C:\Program Files\GitHub CLI
+654:  C:\Program Files\Git\usr\bin\vendor_perl
+654:  C:\Program Files\Git\usr\bin\core_perl
+654:  QT_QPA_PLATFORM=offscreen
+654:  QT_PLUGIN_PATH=C:/Qt/6.11.1/msvc2022_64/bin/../plugins
+654:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+654: Environment variable modifications: 
+654:  PATH=path_list_prepend:C:/Qt/6.11.1/msvc2022_64/bin
+654: Test timeout computed to be: 300
+654: usability baseline: 12 plans, 5 probes, 3 runs, 0 defects
+1/7 Test  #654: ux.usability_baseline ............   Passed   21.41 sec
+test 790
+    Start  790: ux.wireframes_negative
+
+790: Test command: <home>\AppData\Local\Programs\Python\Python312\python.exe "-I" "C:/GIT/MidiGenesis/.claude/worktrees/slot-1/tests/scripts/test_ux_wireframes.py"
+790: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/slot-1/build/windows-msvc/tests
+790: Environment variables: 
+790:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+790: Environment variable modifications: 
+790:  PATH=path_list_prepend:C:/Qt/6.11.1/msvc2022_64/bin
+790: Test timeout computed to be: 600
+test 792
+    Start  792: design.tokens_negative
+
+792: Test command: <home>\AppData\Local\Programs\Python\Python312\python.exe "-I" "C:/GIT/MidiGenesis/.claude/worktrees/slot-1/tests/scripts/test_design_tokens.py"
+792: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/slot-1/build/windows-msvc/tests
+792: Environment variables: 
+792:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+792: Environment variable modifications: 
+792:  PATH=path_list_prepend:C:/Qt/6.11.1/msvc2022_64/bin
+792: Test timeout computed to be: 600
+test 795
+    Start  795: ux.usability_baseline_negative
+
+795: Test command: <home>\AppData\Local\Programs\Python\Python312\python.exe "-I" "C:/GIT/MidiGenesis/.claude/worktrees/slot-1/tests/scripts/test_ux_baseline.py"
+795: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/slot-1/build/windows-msvc/tests
+795: Environment variables: 
+795:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+795: Environment variable modifications: 
+795:  PATH=path_list_prepend:C:/Qt/6.11.1/msvc2022_64/bin
+795: Test timeout computed to be: 600
+test 1045
+    Start 1045: core.pianoroll_palette_oracle
+
+1045: Test command: <home>\AppData\Local\Programs\Python\Python312\python.exe "-I" "C:/GIT/MidiGenesis/.claude/worktrees/slot-1/tests/scripts/pianoroll_palette_oracle.py" "C:/GIT/MidiGenesis/.claude/worktrees/slot-1/build/windows-msvc/Release/mg_core_tests.exe" "--program" "pianoroll_palette_check"
+1045: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/slot-1/build/windows-msvc/tests
+1045: Environment variables: 
+1045:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+1045: Environment variable modifications: 
+1045:  PATH=path_list_prepend:C:/Qt/6.11.1/msvc2022_64/bin
+1045: Test timeout computed to be: 300
+test 789
+    Start  789: ux.wireframes
+
+789: Test command: <home>\AppData\Local\Programs\Python\Python312\python.exe "-I" "C:/GIT/MidiGenesis/.claude/worktrees/slot-1/scripts/ux_wireframes.py" "check"
+789: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/slot-1/build/windows-msvc/tests
+789: Environment variables: 
+789:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+789: Environment variable modifications: 
+789:  PATH=path_list_prepend:C:/Qt/6.11.1/msvc2022_64/bin
+789: Test timeout computed to be: 600
+test 791
+    Start  791: design.tokens
+
+791: Test command: <home>\AppData\Local\Programs\Python\Python312\python.exe "-I" "C:/GIT/MidiGenesis/.claude/worktrees/slot-1/scripts/design_tokens.py" "check"
+791: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/slot-1/build/windows-msvc/tests
+791: Environment variables: 
+791:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+791: Environment variable modifications: 
+791:  PATH=path_list_prepend:C:/Qt/6.11.1/msvc2022_64/bin
+791: Test timeout computed to be: 600
+791: design tokens: 3 themes, 123 pairs checked, min ratio 3.64, palette min dE 16.2, 0 defects
+2/7 Test  #791: design.tokens ....................   Passed    0.14 sec
+789: wireframes: 14 SVGs, 88 annotations, 0 defects
+3/7 Test  #789: ux.wireframes ....................   Passed    0.30 sec
+1045: palette oracle: 30537 values compared, 0 mismatches
+4/7 Test #1045: core.pianoroll_palette_oracle ....   Passed    0.34 sec
+795: test_cli_verify_reports_defect (__main__.UxBaselineCheckTest.test_cli_verify_reports_defect) ... ok
+795: test_committed_baseline_verifies (__main__.UxBaselineCheckTest.test_committed_baseline_verifies) ... ok
+795: test_klm_mismatch (__main__.UxBaselineCheckTest.test_klm_mismatch) ... ok
+795: test_missing_environment_field (__main__.UxBaselineCheckTest.test_missing_environment_field) ... ok
+795: test_missing_label_in_json (__main__.UxBaselineCheckTest.test_missing_label_in_json) ... ok
+795: test_missing_label_in_markdown (__main__.UxBaselineCheckTest.test_missing_label_in_markdown) ... ok
+795: test_missing_probe (__main__.UxBaselineCheckTest.test_missing_probe) ... ok
+795: test_primary_flag_differs_from_mg303 (__main__.UxBaselineCheckTest.test_primary_flag_differs_from_mg303) ... ok
+795: test_primary_total_differs_from_summary (__main__.UxBaselineCheckTest.test_primary_total_differs_from_summary) ... ok
+795: test_rerun_count_drift_detected (__main__.UxBaselineCheckTest.test_rerun_count_drift_detected) ... ok
+795: test_rerun_outcome_and_discoverability_drift_detected (__main__.UxBaselineCheckTest.test_rerun_outcome_and_discoverability_drift_detected) ... ok
+795: test_rerun_probe_drift_detected (__main__.UxBaselineCheckTest.test_rerun_probe_drift_detected) ... ok
+795: test_rerun_timing_below_ceiling_is_not_a_defect (__main__.UxBaselineCheckTest.test_rerun_timing_below_ceiling_is_not_a_defect) ... ok
+795: test_script_error_outcome (__main__.UxBaselineCheckTest.test_script_error_outcome) ... ok
+795: test_stale_markdown (__main__.UxBaselineCheckTest.test_stale_markdown) ... ok
+795: test_step_ids_differ_from_mg303 (__main__.UxBaselineCheckTest.test_step_ids_differ_from_mg303) ... ok
+795: test_synthetic_baseline_is_clean (__main__.UxBaselineCheckTest.test_synthetic_baseline_is_clean) ... ok
+795: test_targets_table_mismatch (__main__.UxBaselineCheckTest.test_targets_table_mismatch) ... ok
+795: test_timing_over_ceiling (__main__.UxBaselineCheckTest.test_timing_over_ceiling) ... ok
+795: test_timing_summary_mismatch (__main__.UxBaselineCheckTest.test_timing_summary_mismatch) ... ok
+795: test_totals_not_sum_of_steps (__main__.UxBaselineCheckTest.test_totals_not_sum_of_steps) ... ok
+795: test_unknown_inventory_reference (__main__.UxBaselineCheckTest.test_unknown_inventory_reference) ... ok
+795: test_user_path_leak (__main__.UxBaselineCheckTest.test_user_path_leak) ... ok
+795: 
+795: ----------------------------------------------------------------------
+795: Ran 23 tests in 0.303s
+795: 
+795: OK
+5/7 Test  #795: ux.usability_baseline_negative ...   Passed    0.50 sec
+792: ........................
+792: ----------------------------------------------------------------------
+792: Ran 24 tests in 1.503s
+792: 
+792: OK
+6/7 Test  #792: design.tokens_negative ...........   Passed    1.69 sec
+790: ..................
+790: ----------------------------------------------------------------------
+790: Ran 18 tests in 3.660s
+790: 
+790: OK
+7/7 Test  #790: ux.wireframes_negative ...........   Passed    3.85 sec
+
+The following tests passed:
+	ux.usability_baseline
+	design.tokens
+	ux.wireframes
+	core.pianoroll_palette_oracle
+	ux.usability_baseline_negative
+	design.tokens_negative
+	ux.wireframes_negative
+
+100% tests passed out of 7
+
+Total Test time (real) =  25.42 sec
