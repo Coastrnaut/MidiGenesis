@@ -41,6 +41,15 @@ governance.r6_theory_reference_frozen.
 - [ ] T015 [US3] Write the protocol (author, date 2026-12-05, sources read, files not read, reading decisions, frozen hash list) in docs/lab/engineering/rounds/round6/contracts/theory-reference-protocol.md
 - [ ] T016 [US3] Add a pins-manifest rule (class input) for tests/r6/theory/reference/*.py and regenerate with `cmake -DCLASS=pins -P cmake/goldens_update.cmake` on a clean tree (tests/fixtures/pins-manifest.json)
 
+## Phase 5b: Red-team fold-in (research blind red team, 2026-12-05)
+
+- [ ] T019 [US3] Archive the blind v1 rules file (first dev run) under specs/728-mg-728-reference-theory-checkers-built-from-the-frozen/blind-v1/ and record its sha256 and the blind per-rule counts in the protocol (B2)
+- [ ] T020 [US1] Integer-tick pitch-class vector, D7 `rank` function, input validation list with exit 5, exit 1 for an internal error in tests/r6/theory/reference/theory_reference.py (M4, M6, M9)
+- [ ] T021 [US1] Selftest: cross-check with the we-* note lists, unknown-chord/gap/minor-v/no-key cases, synthetic cases (a)-(h), 17 input defects, 5e-5 tolerance, tracks check in tests/r6/theory/reference/test_theory_reference.py (M5, M8, M9, m1, m3)
+- [ ] T022 [US2] Dev: known-label-defects list (excluded by id) and known fixture notes, key counts per class and profile, B4 scoring comment in tests/r6/theory/reference/test_theory_reference.py (B1, B3, B4)
+- [ ] T023 [US3] Wider clean-room scan list (M7) in tests/r6/theory/reference/test_theory_reference.py; protocol sections: opened-file list, blind v1, adjudication rows, post-freeze rule (M7, M10)
+- [ ] T024 Spec, plan and contract: reading decisions RD1-RD15, FR-005 both directions, FR-008/008a, SC-002, SC-006, Red-team fold-in section (B1-B5, M1-M10, m1-m8)
+
 ## Phase 6: Polish
 
 - [ ] T017 Build Release (Ninja) for the allowlist change, run the three feature tests and governance.r6_no_python_tooling, governance.r6_pin_manifest
@@ -48,7 +57,7 @@ governance.r6_theory_reference_frozen.
 
 ## Dependencies
 
-T001-T003 -> T004-T005 -> T006 -> T007-T010 -> T011 -> T012-T013 -> T014-T016 (T015 after the reference is final) -> T017 -> T018.
+T001-T003 -> T004-T005 -> T006 -> T007-T010 -> T011 -> T012-T013 -> T014-T016 (T015 after the reference is final) -> T019-T024 (re-freeze) -> T017 -> T018.
 US1 and US2 share theory_reference.py; US3 freezes the final files, so it runs last.
 
 ## Parallel opportunities

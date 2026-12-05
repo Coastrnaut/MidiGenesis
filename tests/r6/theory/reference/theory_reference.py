@@ -7,7 +7,8 @@ was not. Section numbers in the comments point into the definitions. Standard li
 
     python -I theory_reference.py check NOTES.json [--profile kk|temperley|as]
 
-prints one mg.theory.reference_result/1 object. Exit codes (R6-061 table): 0 ok, 2 usage, 3 io, 5 validation.
+prints one mg.theory.reference_result/1 object. Exit codes (R6-061 table): 0 ok, 1 internal error, 2 usage, 3 io,
+5 validation (the field is named on stderr).
 """
 import argparse
 import json
@@ -94,40 +95,70 @@ class Span:
 
 
 def need(obj, key, kind, where):
+    """obj[key] with the given type (bool is never an int here), else an InputError naming the field."""
     if not isinstance(obj, dict) or key not in obj:
         raise InputError(f"{where}.{key}: missing")
     value = obj[key]
-    if kind is not None and not isinstance(value, kind) or isinstance(value, bool) and kind is not bool:
+    if not isinstance(value, kind) or isinstance(value, bool):
         raise InputError(f"{where}.{key}: wrong type")
     return value
 
 
+def refuse(condition, message):
+    if condition:
+        raise InputError(message)
+
+
 def load_passage(data):
-    """Validate an mg.theory.notes/1 object and build voices, chord spans, phrase ends and key."""
-    if need(data, "schema", str, "notes") != "mg.theory.notes/1":
-        raise InputError("notes.schema: not mg.theory.notes/1")
-    if need(data, "ppq", int, "notes") != 480:
-        raise InputError("notes.ppq: must be 480")
-    if need(data, "meter", list, "notes") != [4, 4]:
-        raise InputError("notes.meter: must be [4, 4]")
-    voices = []
-    for i, v in enumerate(need(data, "voices", list, "notes")):
+    """Validate an mg.theory.notes/1 object (scope of definitions section 2) and build voices, chords and key."""
+    refuse(not isinstance(data, dict), "notes: not an object")
+    refuse(need(data, "schema", str, "notes") != "mg.theory.notes/1", "notes.schema: not mg.theory.notes/1")
+    refuse(need(data, "ppq", int, "notes") != 480, "notes.ppq: must be 480")
+    refuse(need(data, "meter", list, "notes") != [4, 4], "notes.meter: must be [4, 4]")
+    voices, names = [], set()
+    raw_voices = need(data, "voices", list, "notes")
+    refuse(not raw_voices, "notes.voices: at least one voice")
+    for i, v in enumerate(raw_voices):
         where = f"notes.voices[{i}]"
-        low, high = need(v, "range", list, where)
-        notes = []
+        name = need(v, "name", str, where)
+        refuse(name in names, f"{where}.name: duplicate voice name")
+        names.add(name)
+        bounds = need(v, "range", list, where)
+        refuse(len(bounds) != 2 or not all(isinstance(b, int) and not isinstance(b, bool) for b in bounds)
+               or bounds[0] > bounds[1], f"{where}.range: must be [low, high] with low <= high")
+        notes, last_end = [], None
         for k, n in enumerate(need(v, "notes", list, where)):
             nwhere = f"{where}.notes[{k}]"
-            notes.append((need(n, "tick", int, nwhere), need(n, "dur", int, nwhere), need(n, "pitch", int, nwhere)))
-        voices.append(Voice(i, need(v, "name", str, where), low, high, sorted(notes)))
-    key = data.get("key") if "key" in data else need(data, "key", dict, "notes")
+            tick, dur, pitch = need(n, "tick", int, nwhere), need(n, "dur", int, nwhere), need(n, "pitch", int, nwhere)
+            refuse(tick < 0, f"{nwhere}.tick: negative")
+            refuse(dur <= 0, f"{nwhere}.dur: must be positive")
+            refuse(not 0 <= pitch <= 127, f"{nwhere}.pitch: outside 0..127")
+            refuse(last_end is not None and tick < last_end, f"{nwhere}.tick: notes unsorted or overlapping")
+            last_end = tick + dur
+            notes.append((tick, dur, pitch))
+        voices.append(Voice(i, name, bounds[0], bounds[1], notes))
+    refuse("key" not in data, "notes.key: missing")
+    key = data["key"]
     if key is not None:
-        key = (need(key, "tonic_pc", int, "notes.key"), need(key, "mode", str, "notes.key"))
-    chords = need(data, "chords", list, "notes")
+        mode = need(key, "mode", str, "notes.key")
+        refuse(mode not in VOCABULARY, "notes.key.mode: must be major or minor")
+        key = (need(key, "tonic_pc", int, "notes.key") % 12, mode)
+    chords, last_end = need(data, "chords", list, "notes"), None
     for k, c in enumerate(chords):
-        for field in ("tick", "dur", "roman", "root_pc", "pcs", "seventh_pc"):
-            if field not in c:
-                raise InputError(f"notes.chords[{k}].{field}: missing")
+        where = f"notes.chords[{k}]"
+        tick, dur = need(c, "tick", int, where), need(c, "dur", int, where)
+        need(c, "roman", str, where)
+        need(c, "pcs", list, where)
+        for field in ("root_pc", "seventh_pc"):
+            refuse(field not in c, f"{where}.{field}: missing")
+        refuse(tick < 0 or dur <= 0, f"{where}: tick negative or dur not positive")
+        refuse(last_end is not None and tick < last_end, f"{where}.tick: chord spans unsorted or overlapping")
+        last_end = tick + dur
     phrase_ends = need(data, "phrase_ends", list, "notes")
+    onsets = {c["tick"] for c in chords}
+    for k, t in enumerate(phrase_ends):
+        refuse(not isinstance(t, int) or isinstance(t, bool), f"notes.phrase_ends[{k}]: not an integer tick")
+        refuse(chords and t not in onsets, f"notes.phrase_ends[{k}]: not the onset of a chord span")
     return {"id": data.get("passage_id"), "voices": voices, "chords": chords, "phrase_ends": phrase_ends, "key": key}
 
 
@@ -403,10 +434,11 @@ def check_cadences(passage, spans):
 # Section 12: key estimate
 
 def pitch_class_vector(voices):
-    x = [0.0] * 12
+    """Total duration per pitch class in integer ticks (beats = ticks / 480; both matchings are scale-free)."""
+    x = [0] * 12
     for v in voices:
         for _, dur, pitch in v.notes:
-            x[pitch % 12] += dur / BEAT
+            x[pitch % 12] += dur
     return x
 
 
@@ -433,6 +465,17 @@ def key_scores(x, profile):
     return scores
 
 
+def rank(scores, match):
+    """D7: keys ordered best first; keys within 1e-9 (absolute) of the best come first, lowest tonic then major.
+    Returns (ranking, keys tied for best). The runner-up is the second key of the ranking."""
+    sign = 1 if match == "pearson" else -1  # best = largest r or smallest distance
+    best = max(sign * s for _, s in scores)
+    tied = lambda s: abs(sign * s - best) <= TIE_TOLERANCE
+    order = lambda ks: (0 if tied(ks[1]) else 1, 0 if tied(ks[1]) else -sign * ks[1], ks[0][0], ks[0][1] != "major")
+    ranking = sorted(scores, key=order)
+    return ranking, [k for k, s in ranking if tied(s)]
+
+
 def estimate_key(voices, profile="kk"):
     """The evidence object of a key.estimate result (sections 12, 12.2, 12.3; decision D7)."""
     evidence = {"profile": profile, "match": MATCH[profile], "input": "duration", "key": None, "reason": None,
@@ -442,17 +485,14 @@ def estimate_key(voices, profile="kk"):
     if sum(x) == 0:
         evidence["reason"] = "empty"
         return evidence
-    if max(x) - min(x) == 0:
+    if max(x) == min(x):
         evidence["reason"] = "flat_distribution"
         return evidence
-    sign = 1 if MATCH[profile] == "pearson" else -1  # best = largest r or smallest distance
     scores = key_scores(x, profile)
-    best = max(sign * s for _, s in scores)
-    ranked = sorted(scores, key=lambda ks: (-sign * ks[1] if abs(sign * ks[1] - best) > TIE_TOLERANCE else -best,
-                                            ks[0][0], ks[0][1]))
-    tied = [k for k, s in ranked if abs(sign * s - best) <= TIE_TOLERANCE]
+    ranked, tied = rank(scores, MATCH[profile])
     as_key = lambda k: {"tonic_pc": k[0], "mode": k[1]}
     (top, top_score), (second, second_score) = ranked[0], ranked[1]
+    sign = 1 if MATCH[profile] == "pearson" else -1
     evidence.update({"key": as_key(top), "score": round(top_score, 12),
                      "runner_up": {"key": as_key(second), "score": round(second_score, 12)},
                      "margin": round(sign * (top_score - second_score), 12), "tied": len(tied) > 1,
@@ -521,9 +561,12 @@ def main(argv):
         return 5
     try:
         result = check(data, args.profile)
-    except (InputError, TypeError, ValueError) as exc:
+    except InputError as exc:
         print(f"validation error: {exc}", file=sys.stderr)
         return 5
+    except Exception as exc:  # a bug in this file, never a verdict
+        print(f"internal error: {exc!r}", file=sys.stderr)
+        return 1
     sys.stdout.write(dumps(result))
     return 0
 

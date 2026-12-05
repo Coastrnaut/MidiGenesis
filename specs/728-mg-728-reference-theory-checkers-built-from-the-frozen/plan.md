@@ -114,6 +114,14 @@ list lives in the protocol outside the frozen directory so the check cannot cert
   block of the protocol section "Frozen hashes" (`<sha256>  <relative path>` lines and `set <sha256>` over the sorted
   lines); negative self-tests on a temporary copy (changed byte, added file, removed file, planted forbidden path);
   clean-room scan of the reference sources for forbidden path fragments.
+- **Blind first (red-team B2)**: v1 of theory_reference.py was written from the definitions text and checked by the
+  selftest before the first dev run; its bytes are archived as `blind-v1/theory_reference.py.txt` in this spec
+  directory (sha256 in the protocol), and the first dev run's per-rule counts are the independence measure. Every later
+  change has an adjudication or fold-in row in the protocol; dev passes with 0 mismatches outside the
+  known-label-defects list.
+- **Red-team fold-in**: integer-tick key vector, input validation with exit 5 and exit 1 for an internal error, D7
+  ranking as its own function, synthetic selftest cases, a cross-check of the typed worked examples with the we-* note
+  lists, a wider clean-room scan, and the reading decisions RD1-RD15 of the spec.
 - **Bytecode**: the test sets `sys.dont_write_bytecode = True` before importing, so no cache appears in the directory.
 - **Line endings**: `.gitattributes` marks the reference `text eol=lf` so hashes are the same on every checkout.
 

@@ -9,6 +9,7 @@ The worked examples below are typed from the definitions text (sections 3-12), n
 selftest and the dev run are two separate checks. Failures print FAIL lines and exit 1.
 """
 import hashlib
+import importlib.util
 import json
 import pathlib
 import re
@@ -21,8 +22,9 @@ from collections import Counter
 sys.dont_write_bytecode = True  # never leave a cache inside the frozen directory
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parents[3]
-sys.path.insert(0, str(HERE))
-import theory_reference as ref  # noqa: E402
+_spec = importlib.util.spec_from_file_location("theory_reference", HERE / "theory_reference.py")
+ref = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(ref)
 
 FIXTURES = ROOT / "tests/r6/theory/fixtures/dev"
 PROTOCOL = ROOT / "docs/lab/engineering/rounds/round6/contracts/theory-reference-protocol.md"
@@ -57,15 +59,17 @@ def T(bar, beat):
 
 
 def passage(voices, chords=(), phrase_ends=(), key=None, ranges=None):
-    """voices: [(name, [(tick, dur, pitch), ...])] in role order; chords: [(tick, dur, roman)] in C major."""
+    """voices: [(name, [(tick, dur, pitch), ...])] in role order; chords: [(tick, dur, roman)] in C major, or
+    [(tick, dur, roman, root_pc, pcs, seventh_pc)] given in full (then pass the key)."""
     out_voices = []
     for rank, (name, notes) in enumerate(voices):
         low, high = (ranges or {}).get(name, (0, 127))
         out_voices.append({"name": name, "rank": rank, "profile": "example.open", "range": [low, high],
                            "notes": [{"tick": t, "dur": d, "pitch": p} for t, d, p in notes]})
     out_chords = []
-    for tick, dur, roman in chords:
-        root, pcs, seventh = C_MAJOR[roman]
+    for chord in chords:
+        tick, dur, roman = chord[:3]
+        root, pcs, seventh = chord[3:] if len(chord) == 6 else C_MAJOR[roman]
         out_chords.append({"tick": tick, "dur": dur, "roman": roman, "symbol": roman, "root_pc": root, "pcs": pcs,
                            "bass_pc": root, "seventh_pc": seventh})
     if chords and key is None:
@@ -86,6 +90,11 @@ def two(u, l, start=0, dur=960):
 def satb(s, a, t, b, start=0, dur=960):
     return [("S", halves(*s, start=start, dur=dur)), ("A", halves(*a, start=start, dur=dur)),
             ("T", halves(*t, start=start, dur=dur)), ("B", halves(*b, start=start, dur=dur))]
+
+
+def cadence(s, a, t, b):
+    """Section 11 examples: penultimate chord at 1:3 (2 beats), final chord at 2:1 (4 beats)."""
+    return [(name, [(960, 960, p1), (1920, 1920, p2)]) for name, (p1, p2) in zip("SATB", (s, a, t, b))]
 
 
 PF, PO, HO, VC, SP, RG = ("vl.parallel_fifths", "vl.parallel_octaves_unisons", "vl.hidden_outer", "vl.voice_crossing",
@@ -132,20 +141,19 @@ WORKED = [
     ("10b", passage(satb((62, 64), (59, 60), (53, 55), (43, 48)), [(0, 960, "V7"), (960, 960, "I")]),
      [(S7, None, ("T",), 0)]),
     ("10c", passage(satb((65, 67), (59, 60), (55, 55), (50, 52)), [(0, 960, "V7"), (960, 960, "I")]), []),
-    ("11a", passage(satb((74, 72), (62, 64), (59, 60), (43, 48), start=960),
+    ("11a", passage(cadence((74, 72), (62, 64), (59, 60), (43, 48)),
                     [(960, 960, "V"), (1920, 1920, "I")], [1920]), [cad("PAC", 1920)]),
     ("11b", passage(satb((67, 67), (62, 64), (59, 60), (43, 48)), V_I, [960]),
      [cad("IAC", 960, ["soprano_not_tonic"])]),
-    ("11c", passage(satb((72, 71), (64, 62), (55, 55), (48, 43), start=960),
+    ("11c", passage(cadence((72, 71), (64, 62), (55, 55), (48, 43)),
                     [(960, 960, "I"), (1920, 1920, "V")], [1920]), [cad("HC", 1920)]),
-    ("11d", passage(satb((65, 64), (60, 60), (57, 55), (41, 48), start=960),
+    ("11d", passage(cadence((65, 64), (60, 60), (57, 55), (41, 48)),
                     [(960, 960, "IV"), (1920, 1920, "I")], [1920]), [cad("PC", 1920)]),
-    ("11e", passage(satb((67, 64), (59, 60), (50, 48), (43, 45), start=960),
+    ("11e", passage(cadence((67, 64), (59, 60), (50, 48), (43, 45)),
                     [(960, 960, "V"), (1920, 1920, "vi")], [1920]), [cad("DC", 1920)]),
-    ("11f", passage([("S", [(960, 960, 74), (1920, 480, 74), (2400, 1440, 72)]), ("A", halves(62, 64, start=960)),
-                     ("T", halves(59, 60, start=960)), ("B", halves(43, 48, start=960))],
+    ("11f", passage([("S", [(960, 960, 74), (1920, 480, 74), (2400, 1440, 72)]), *cadence((74, 72), (62, 64), (59, 60), (43, 48))[1:]],
                     [(960, 960, "V"), (1920, 1920, "I")], [1920]), [cad("PAC", 1920)]),
-    ("11g", passage(satb((72, 71), (64, 62), (55, 53), (48, 43), start=960),
+    ("11g", passage(cadence((72, 71), (64, 62), (55, 53), (48, 43)),
                     [(960, 960, "I"), (1920, 1920, "V7")], [1920]), [cad("none", 1920, none="v7_final")]),
 ]
 
@@ -192,9 +200,141 @@ def schema_problems(f):
     return problems
 
 
+def tracks_problems(f, voice_names):
+    """tracks are the role-order indexes of the named voices (definitions section 15)."""
+    return [] if f["tracks"] == [voice_names.index(v) for v in f["voices"]] else ["tracks"]
+
+
 def run_cli(*args):
     proc = subprocess.run([sys.executable, "-I", str(HERE / "theory_reference.py"), *args], capture_output=True)
     return proc.returncode, proc.stdout
+
+
+def near(value, stated):
+    """'Agrees to 4 decimals' with a value the definitions state: |x - stated| <= 5e-5."""
+    return value is not None and abs(value - stated) <= 5e-5
+
+
+def cross_check_worked_examples():
+    """The worked examples typed here and the MG-725 we-* note lists are two transcriptions of the same text; they must
+    agree on voices, notes, ranges, chord romans, roots, pitch classes, sevenths, phrase ends and key (the chord map's
+    bass_pc is not compared: the bass is the sounding lowest voice, section 2; see KNOWN_FIXTURE_NOTES)."""
+    def norm(d):
+        return ([(v["name"], [(n["tick"], n["dur"], n["pitch"]) for n in v["notes"]], v["range"]) for v in d["voices"]],
+                [(c["tick"], c["dur"], c["roman"], c["root_pc"], sorted(c["pcs"]), c["seventh_pc"]) for c in d["chords"]],
+                d["phrase_ends"], d["key"] if d["chords"] else None)
+    for name, data, _ in WORKED:
+        path = FIXTURES / f"we-{name}.notes.json"
+        expect(path.exists(), f"worked example {name}: no fixture {path.name}")
+        if path.exists():
+            expect(norm(data) == norm(json.loads(path.read_text(encoding="utf-8"))),
+                   f"worked example {name}: the typed passage differs from {path.name}")
+
+
+def findings_of(data, rule=None):
+    return sorted(match_key(f) for f in ref.check(data)["findings"]
+                  if f["rule_id"] != "key.estimate" and (rule is None or f["rule_id"] == rule))
+
+
+def unknown_chord_cases():
+    """Section 2 chord map: unknown romans, gaps, a minor v and key null (no dev passage exercises them)."""
+    na = lambda data: ref.check(data)["not_applicable"]
+    v_of_v = (0, 960, "V/V", 2, [2, 6, 9], None)
+    data = passage(satb((67, 67), (62, 64), (57, 55), (50, 43)), [v_of_v, (960, 960, "V")], [960])
+    expect({"rule_id": CAD, "tick": 960, "reason": "unknown_chord"} in na(data) and
+           {"rule_id": LT, "tick": 960, "reason": "unknown_chord"} in na(data), "V/V before V: unknown_chord")
+    bvii = (960, 960, "bVII", 10, [10, 2, 5], None)
+    data = passage(satb((67, 65), (62, 62), (59, 58), (43, 46)), [(0, 960, "V"), bvii], [960])
+    expect({"rule_id": CAD, "tick": 960, "reason": "unknown_chord"} in na(data) and not findings_of(data, CAD),
+           "bVII at a phrase end: unknown_chord, no cad.type")
+    gap = passage(satb((67, 67), (62, 64), (59, 60), (43, 48)), [(0, 480, "V"), (960, 960, "I")], [960])
+    expect({"rule_id": LT, "tick": 480, "reason": "unknown_chord"} in na(gap) and
+           {"rule_id": LT, "tick": 960, "reason": "unknown_chord"} in na(gap) and not findings_of(gap, LT),
+           "gap between V and I: both boundaries unknown_chord")
+    a_minor = {"tonic_pc": 9, "mode": "minor"}
+    minor_v = passage(satb((71, 72), (64, 64), (59, 57), (52, 45)),
+                      [(0, 960, "v", 4, [4, 7, 11], None), (960, 960, "i", 9, [9, 0, 4], None)], [960], a_minor)
+    expect({"rule_id": CAD, "tick": 960, "reason": "unknown_chord"} in na(minor_v) and not findings_of(minor_v, CAD),
+           "minor v -> i: v is outside the minor vocabulary, unknown_chord")
+    no_key = passage(satb((67, 67), (62, 64), (59, 60), (43, 48)), V_I, [960])
+    no_key["key"] = None
+    expect({(n["rule_id"], n["reason"]) for n in na(no_key) if n["tick"] is None} ==
+           {(LT, "no_key"), (S7, "no_key"), (CAD, "no_key")}, "key null with a chord map: no_key")
+
+
+def synthetic_cases():
+    """Cases typed from the definitions text that catch plausible wrong readings (red-team M9)."""
+    # (a) Crossing runs are over E(i, j): a crossed pair held as whole notes while a third voice moves is one element.
+    data = passage([("U", [(0, 1920, 60)]), ("L", [(0, 1920, 64)]), ("X", halves(40, 41, 43, 45, dur=480))])
+    expect(findings_of(data, VC) == [], "crossing: runs over E(i, j), not global onsets")
+    # (b) D7 order across tonics; (c) the absolute 1e-9 tolerance.
+    others = [((t, m), 0.1) for t in range(12) for m in ("major", "minor") if (t, m) not in ((9, "major"), (0, "minor"))]
+    ranking, tied = ref.rank([((9, "major"), 0.5), ((0, "minor"), 0.5)] + others, "pearson")
+    expect(ranking[0][0] == (0, "minor") and tied == [(0, "minor"), (9, "major")], "D7: C minor before A major")
+    _, tied = ref.rank([((0, "major"), 0.5), ((1, "major"), 0.5 + 5e-10)] + others, "pearson")
+    expect(len(tied) == 2, "D7: within 1e-9 is tied")
+    _, tied = ref.rank([((0, "major"), 0.5), ((1, "major"), 0.5 + 2e-9)] + others, "pearson")
+    expect(tied == [(1, "major")], "D7: 2e-9 apart is not tied")
+    # (d) Euclidean `as`: normalised, so doubling every duration changes no distance; smallest wins; margin >= 0.
+    line = [(i * 480, 480, p) for i, p in enumerate([60, 62, 64, 65, 67, 69, 71, 72, 67, 60])]
+    once = ref.pitch_class_vector(ref.load_passage(passage([("M", line)]))["voices"])
+    twice = [2 * v for v in once]
+    d1, d2 = dict(ref.key_scores(once, "as")), dict(ref.key_scores(twice, "as"))
+    expect(all(abs(d1[k] - d2[k]) <= 1e-12 for k in d1), "as: doubling durations leaves the distances unchanged")
+    ev = ref.estimate_key(ref.load_passage(passage([("M", line)]))["voices"], "as")
+    best = min(d1.values())
+    expect(abs(ev["score"] - best) <= 1e-9 and ev["margin"] >= 0 and ev["profile_status"] == "unverified",
+           "as: smallest distance wins, margin = runner-up minus best, marked unverified")
+    # (e) n is the last onset in [ta, tc), not the note sounding at tc - 1 (a B begun in I and held through V).
+    chords = [(0, 960, "I"), (960, 960, "V"), (1920, 960, "I")]
+    data = passage([("S", [(480, 1440, 71), (1920, 960, 67)]), ("B", halves(48, 43, 48))], chords)
+    expect(findings_of(data, LT) == [], "leading tone: n has its onset in the dominant span")
+    # (f) The window [tc, tc + 480] is closed: a rest exactly at tc + 480 ends the line; held through it is a finding.
+    data = passage([("S", [(0, 1440, 71)]), ("B", halves(43, 48))], V_I)
+    expect(findings_of(data, LT) == [], "leading tone: rest at tc + 480 ends the line")
+    data = passage([("S", [(0, 1920, 71)]), ("B", halves(43, 48))], V_I)
+    expect(findings_of(data, LT) == [(LT, None, ("S",), 0)], "leading tone: held through the window is a finding")
+    # (g) A leading tone begun in V and held across V -> V7 into I: no onset in the V7 span, nothing is checked.
+    chords = [(0, 960, "V"), (960, 960, "V7"), (1920, 960, "I")]
+    data = passage([("S", [(0, 1920, 71), (1920, 960, 67)]), ("B", [(0, 1920, 43), (1920, 960, 48)])], chords)
+    expect(findings_of(data, LT) == [], "leading tone: held across V -> V7, no onset at the change")
+    # (h) Inner-voice exception into i in minor; it never applies to the bass.
+    a_minor = {"tonic_pc": 9, "mode": "minor"}
+    v_i = [(0, 960, "V", 4, [4, 8, 11], None), (960, 960, "i", 9, [9, 0, 4], None)]
+    inner = passage(satb((71, 72), (68, 64), (64, 64), (40, 45)), v_i, key=a_minor)
+    expect(findings_of(inner) == [], f"leading tone: inner voice down to degree 5 in minor: {findings_of(inner)}")
+    bass = passage(satb((71, 72), (64, 64), (59, 57), (44, 40)), v_i, key=a_minor)
+    expect(findings_of(bass) == [(LT, None, ("B",), 0)], f"leading tone: the bass gets no exception: {findings_of(bass)}")
+
+
+def _set(path, value):
+    def apply(d):
+        target = d
+        for k in path[:-1]:
+            target = target[k]
+        target[path[-1]] = value
+    return apply
+
+
+INPUT_DEFECTS = [
+    ("notes.schema", _set(["schema"], "x")),
+    ("notes.voices", lambda d: d.pop("voices")),
+    ("notes.voices", _set(["voices"], [])),
+    ("notes.voices[0].notes[0].pitch", lambda d: d["voices"][0]["notes"][0].pop("pitch")),
+    ("notes.chords[0].roman", lambda d: d["chords"][0].pop("roman")),
+    ("notes.ppq", _set(["ppq"], 960)),
+    ("notes.meter", _set(["meter"], [3, 4])),
+    ("notes.voices[0].notes[0].tick", _set(["voices", 0, "notes", 0, "tick"], -1)),
+    ("notes.voices[0].notes[0].dur", _set(["voices", 0, "notes", 0, "dur"], 0)),
+    ("notes.voices[0].notes[0].pitch", _set(["voices", 0, "notes", 0, "pitch"], 128)),
+    ("notes.voices[0].notes[1].tick", _set(["voices", 0, "notes", 1, "tick"], 480)),
+    ("notes.voices[1].name", _set(["voices", 1, "name"], "S")),
+    ("notes.voices[0].range", _set(["voices", 0, "range"], [80, 60])),
+    ("notes.chords[1].tick", _set(["chords", 1, "tick"], 480)),
+    ("notes.phrase_ends[0]", _set(["phrase_ends", 0], 480)),
+    ("notes.key.mode", _set(["key", "mode"], "dorian")),
+    ("notes.voices[0].notes[0].tick", _set(["voices", 0, "notes", 0, "tick"], 0.5)),
+]
 
 
 def selftest():
@@ -203,23 +343,27 @@ def selftest():
         got = sorted(match_key(f) for f in result["findings"] if f["rule_id"] != "key.estimate")
         want = sorted(e if e[0] == CAD else e for e in expected)
         expect(got == want, f"worked example {name}: got {got}, want {want}")
+        names = [v["name"] for v in data["voices"]]
         for f in result["findings"]:
-            expect(not schema_problems(f), f"worked example {name}: finding fields {schema_problems(f)}")
+            bad = schema_problems(f) or tracks_problems(f, names)
+            expect(not bad, f"worked example {name}: finding fields {bad}")
+    cross_check_worked_examples()
     for name, pitches, profile, best, r_best, second, r_second in KEY_EXAMPLES:
         notes = [(i * 480, 480, p) for i, p in enumerate(pitches[:-1])] + [(len(pitches[:-1]) * 480, 960, pitches[-1])]
         ev = ref.estimate_key(ref.load_passage(passage([("M", notes)]))["voices"], profile)
-        got = ((ev["key"]["tonic_pc"], ev["key"]["mode"]), round(ev["score"], 4),
-               (ev["runner_up"]["key"]["tonic_pc"], ev["runner_up"]["key"]["mode"]), round(ev["runner_up"]["score"], 4))
-        expect(got == (best, r_best, second, r_second), f"key example {name}: got {got}")
+        got = ((ev["key"]["tonic_pc"], ev["key"]["mode"]),
+               (ev["runner_up"]["key"]["tonic_pc"], ev["runner_up"]["key"]["mode"]))
+        expect(got == (best, second) and near(ev["score"], r_best) and near(ev["runner_up"]["score"], r_second),
+               f"key example {name}: got {got}, {ev['score']}, {ev['runner_up']['score']}")
     # 12a margin; 12b: F major ties C major for second place; 12c: first-place tie reported as C major, tied.
     voices = lambda pitches: ref.load_passage(passage([("M", [(i * 480, 480, p) for i, p in enumerate(pitches)])]))
     ev = ref.estimate_key(voices([60, 62, 64, 65, 67, 69, 71, 72, 72])["voices"], "kk")
-    expect(round(ev["margin"], 4) == 0.1919 and not ev["tied"], f"key example 12a margin: {ev['margin']}")
+    expect(near(ev["margin"], 0.1919) and not ev["tied"], f"key example 12a margin: {ev['margin']}")
     x = ref.pitch_class_vector(voices([57, 59, 60, 62, 64, 65, 67, 69, 69])["voices"])
     scores = dict(ref.key_scores(x, "temperley"))
     expect(abs(scores[(5, "major")] - scores[(0, "major")]) <= ref.TIE_TOLERANCE, "key example 12b: F/C tie")
     ev = ref.estimate_key(voices([60, 60, 60])["voices"], "temperley")
-    expect(ev["key"] == {"tonic_pc": 0, "mode": "major"} and ev["tied"] and round(ev["score"], 4) == 0.4575 and
+    expect(ev["key"] == {"tonic_pc": 0, "mode": "major"} and ev["tied"] and near(ev["score"], 0.4575) and
            ev["tied_keys"] == [{"tonic_pc": 0, "mode": "major"}, {"tonic_pc": 0, "mode": "minor"}],
            f"key example 12c: {ev}")
     # D7: empty and flat input give key null with a reason.
@@ -231,16 +375,11 @@ def selftest():
     na = ref.check(passage(two((60,), (48,))))["not_applicable"]
     expect({(n["rule_id"], n["reason"]) for n in na} ==
            {(LT, "no_chord_map"), (S7, "no_chord_map"), (CAD, "no_chord_map"), (SP, "no_upper_pair")}, f"no chord map: {na}")
-    data = passage(satb((67, 67), (62, 64), (59, 60), (43, 48)), V_I, [960])
-    data["chords"][1]["roman"] = "V/V"
-    na = ref.check(data)["not_applicable"]
-    expect({"rule_id": CAD, "tick": 960, "reason": "unknown_chord"} in na, f"unknown chord at a phrase end: {na}")
-    # Planted input defects: each is refused with the field named.
-    for field, mutate in [("notes.schema", lambda d: d.update(schema="x")),
-                          ("notes.voices", lambda d: d.pop("voices")),
-                          ("notes.voices[0].notes[0].pitch", lambda d: d["voices"][0]["notes"][0].pop("pitch")),
-                          ("notes.chords[0].roman", lambda d: d["chords"][0].pop("roman"))]:
-        data = passage(satb((67, 67), (62, 64), (59, 60), (43, 48)), V_I)
+    unknown_chord_cases()
+    synthetic_cases()
+    # Planted input defects (scope of definitions section 2): each is refused with the field named.
+    for field, mutate in INPUT_DEFECTS:
+        data = passage(satb((67, 67), (62, 64), (59, 60), (43, 48)), V_I, [960])
         mutate(data)
         try:
             ref.check(data)
@@ -255,9 +394,12 @@ def selftest():
         first, second = run_cli("check", str(good)), run_cli("check", str(good))
         expect(first[0] == 0 and first == second, "check: exit 0 and byte-identical repeat")
         expect(run_cli("check", str(bad))[0] == 5, "check: validation exit 5")
+        bad.write_text("[1, 2", encoding="utf-8")
+        expect(run_cli("check", str(bad))[0] == 5, "check: invalid JSON exit 5")
         expect(run_cli("check", str(pathlib.Path(tmp, "missing.json")))[0] == 3, "check: io exit 3")
         expect(run_cli("nonsense")[0] == 2, "check: usage exit 2")
-    print(f"worked examples {len(WORKED)}, key examples {len(KEY_EXAMPLES) + 2}")
+    print(f"worked examples {len(WORKED)} (cross-checked with the we-* note lists), key examples "
+          f"{len(KEY_EXAMPLES) + 2}, input defects {len(INPUT_DEFECTS)}")
     return finish("theory reference selftest: OK")
 
 
@@ -272,16 +414,33 @@ def key_correct(evidence, acceptable):
     return any(k in acceptable for k in keys if k is not None)
 
 
+# Label defects excluded from scoring by passage id, each with the deciding definitions sentence (adjudication rows in
+# the protocol). Pass = 0 mismatches outside this list. Empty at the freeze.
+KNOWN_LABEL_DEFECTS = {}
+# MG-725 fixture defects that do not change a score here (recorded for the MG-725 follow-up, still scored).
+KNOWN_FIXTURE_NOTES = {
+    "we-10c": "chord map bass_pc 7 and 0 contradict the sounding bass D3 (50) and E3 (52) of definitions example 10c "
+              "(V4/3 -> I6); the reference reads the sounding lowest voice (section 2), so the score is unaffected",
+    "hn.cadence_*": "the 12 cadence hard negatives list cad.type in both expected and expected_absent; a rule in "
+                    "expected is scored by expected only (contract reading B4)",
+}
+
+
 def dev():
     labels = sorted(FIXTURES.glob("*.label.json"))
     checked, mismatches = Counter(), Counter()
     key_right = Counter()
     for path in labels:
         label = json.loads(path.read_text(encoding="utf-8"))
+        if label["passage_id"] in KNOWN_LABEL_DEFECTS:
+            checked["excluded (known label defect)"] += 1
+            continue
         notes = json.loads((FIXTURES / label["files"]["notes"]).read_text(encoding="utf-8"))
         result = ref.check(notes)
+        names = [v["name"] for v in notes["voices"]]
         for f in result["findings"]:
-            expect(not schema_problems(f), f"{label['passage_id']}: finding fields {schema_problems(f)}")
+            bad = schema_problems(f) or tracks_problems(f, names)
+            expect(not bad, f"{label['passage_id']}: finding fields {bad}")
         by_rule = {}
         for f in result["findings"]:
             by_rule.setdefault(f["rule_id"], []).append(match_key(f))
@@ -291,9 +450,13 @@ def dev():
         kind = label["kind"]
         if kind in ("key", "contradiction"):
             acceptable = label["expected"][0]["evidence"]["acceptable"]
+            construction = label["construction"]
+            group = construction.get("key_class") or construction.get("case")
             for profile in ("kk", "temperley"):
                 ok = key_correct(ref.estimate_key(ref.load_passage(notes)["voices"], profile), acceptable)
                 key_right[profile] += ok
+                key_right[(group, profile)] += ok
+                key_right[(group, "n")] += profile == "kk"
             # Key passages are reported, not a pass condition: no label depends on a profile value (definitions
             # 12.1) and key accuracy is experiment E52's measure. The result itself must be well formed.
             key_findings = [f for f in result["findings"] if f["rule_id"] == "key.estimate"]
@@ -301,6 +464,8 @@ def dev():
                    f"{label['passage_id']}: one key.estimate over all voices")
             checked["key.estimate (reported)"] += 1
             continue
+        # A rule in `expected` is scored by `expected` only; `expected_absent` adds the rules that must stay silent
+        # (contract reading B4: the cadence hard negatives list cad.type in both). Worked examples: every rule.
         rules = set(want) | set(label["expected_absent"]) if kind == "rule" else set(by_rule) | set(want)
         rules.discard("key.estimate")
         for rule in sorted(rules):
@@ -320,6 +485,10 @@ def dev():
     n_key = checked["key.estimate (reported)"]
     print(f"key passages correct by section 12 (reported, not a pass condition): kk {key_right['kk']}/{n_key}, "
           f"temperley {key_right['temperley']}/{n_key}")
+    for group in sorted({k[0] for k in key_right if isinstance(k, tuple)}):
+        n = key_right[(group, "n")]
+        print(f"  {group}: kk {key_right[(group, 'kk')]}/{n}, temperley {key_right[(group, 'temperley')]}/{n}")
+    print(f"known label defects excluded {len(KNOWN_LABEL_DEFECTS)}; fixture notes recorded {len(KNOWN_FIXTURE_NOTES)}")
     print(f"passages {len(labels)}")
     expect(len(labels) == 415, f"development split has {len(labels)} passages, expected 415")
     return finish("theory reference: OK")
@@ -328,8 +497,10 @@ def dev():
 # ---------------------------------------------------------------------------------------------------------------------
 # Frozen list and clean-room scan
 
+# Path names and imports the reference must never use (built by concatenation so this file does not name them).
 FORBIDDEN = ["src" + "/theory", "metric" + "_voice", "src/analysis/" + "analysis.cpp", "metric_family" + "_oracle",
-             "validity" + ".py"]
+             "validity" + ".py", "scripts" + "/experiments", "import " + "validity", "import " + "stats",
+             "sys" + ".path", "eng-support" + "/theory-definitions", "mg725" + "-redteam", "tests" + "/oracles"]
 NETWORK = re.compile(r"^\s*(import|from)\s+(socket|urllib|http|ssl|ftplib|smtplib|requests)\b", re.M)
 
 
