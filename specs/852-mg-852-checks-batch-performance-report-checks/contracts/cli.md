@@ -1,7 +1,7 @@
 # CLI contract: mg_repo_check subcommands of batch R6-276
 
 Common: `mg_repo_check <subcommand> [--root DIR] [--self-test] <arguments>`. Exit 0 valid, 1 violations (or a failed
-self-test case, or an uncaught-exception case as in Python), 2 unreadable input or usage error.
+self-test case, or an uncaught-exception case as in Python), 2 unreadable input or usage error. No new exit code is introduced.
 `--self-test` (framework) runs the fixture table from `<root>/tests/fixtures/perf` plus the planted over-budget cases
 and prints `<subcommand> self-test: OK (N cases)`.
 
