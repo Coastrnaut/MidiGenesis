@@ -3,7 +3,7 @@
 Generated from the repository state by `python -I scripts/final_reconcile.py write`; verify with `check`.
 Do not edit by hand.
 
-**Result: incomplete** at revision `8e7b5db132`.
+**Result: incomplete** at revision `26c4f9c7eb`.
 
 ## Release hold
 
@@ -17,7 +17,7 @@ This is a technical reconciliation of identifiers, evidence and history. It make
 
 - Plan feature definitions: 869 (MG-001..MG-869)
 - Ledger entries: 869
-- Spec directories: 136 round 1, 165 round 2, 280 round 3, 30 round 4, 32 round 5, 48 round 6
+- Spec directories: 136 round 1, 165 round 2, 280 round 3, 30 round 4, 32 round 5, 49 round 6
 - States: blocked 2, pass 689, pending 178
 - Scope: MG-001..MG-869 (ledger round6: 643 + 184 + 42 amendment record(s) (MG-828..MG-869))
 
@@ -82,8 +82,8 @@ Engineering verdict: no-go; release: HOLD; owner-pending sub-gates in the areas:
 | AX-R4 | Axe.Windows or FastPass scan of the Round 4 dialogs (owner-installed tool) | MG-608 | owner-pending | `docs/lab/engineering/rounds/round4/accessibility-gate.md` |
 | SCREENSHOT-REVIEW | Owner visual review of the native screenshots | MG-609 | owner-pending | `docs/lab/engineering/rounds/round4/handoff.md` |
 | LISTENING | Owner listening with approved instruments and speakers | MG-092, MG-127, MG-294 | owner-pending | `docs/lab/owner/owner-validation.md` |
-| MIDI-DEVICE | Actual MIDI input and output device (loopMIDI, then a physical device) | MG-521, MG-523 | owner-pending | `scripts/owner/midi-device-check.ps1` |
-| GPU-CONSOLE | GPU check at the physical console on a quiet host | MG-429 | owner-pending | `scripts/owner/gpu-console-check.ps1` |
+| MIDI-DEVICE | Actual MIDI input and output device (loopMIDI, then a physical device) | MG-521, MG-523 | owner-pending | `cmake/owner/midi_device_check.cmake` |
+| GPU-CONSOLE | GPU check at the physical console on a quiet host | MG-429 | owner-pending | `cmake/owner/gpu_console_check.cmake` |
 | CLEAN-VM | Clean Windows VM install and launch | MG-123, MG-299, MG-579 | owner-pending | `scripts/owner/hyperv-clean-vm.ps1` |
 | POWER-CUT | Power-cut recovery (virtual power cut; physical optional) | MG-351 | owner-pending | `scripts/owner/hyperv-clean-vm.ps1` |
 | ABLETON-IMPORT | Ableton Live manual import of the production exports (no ledger sub-gate; MG-295 note) | none | owner-pending | `docs/production/daw-import-checklist.md` |
@@ -373,7 +373,7 @@ Tags present: none.
 
 ## Commit history
 
-Revision `8e7b5db132`; commits: 3142; attribution findings: 0; forbidden-wording findings: 0.
+Revision `26c4f9c7eb`; commits: 3164; attribution findings: 0; forbidden-wording findings: 0.
 
 ## Integrity errors
 
@@ -555,7 +555,7 @@ None.
 172. Lead: land, gate and record MG-859 (Goldens, re-pin cause and lab binaries drop); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).
 173. Lead: land, gate and record MG-860 (MusicXML schema validation with libxml2); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).
 174. Lead: land, gate and record MG-864 (Performance, timing and campaign runners as CMake scripts); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).
-175. Lead: land, gate and record MG-865 (DAW import runners and owner device checks as CMake scripts); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).
+175. Lead: land, gate and record MG-865 (DAW import runners and owner device checks as CMake scripts); ledger state is pending.
 176. Lead: land, gate and record MG-866 (Round 6 Python test folders to CTest: claims docs, hardening, holdout seal, fixture manifest, style bands); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).
 177. Lead: land, gate and record MG-867 (Retire the round 3-5 migration audits and the R1/R2 frozen-history checks); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).
 178. Lead: land, gate and record MG-868 (Portability guard for the tooling); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).
@@ -590,8 +590,8 @@ None.
 207. Owner: Round 4 owner check AX-R4 (Axe.Windows or FastPass scan of the Round 4 dialogs (owner-installed tool)) is owner-pending; procedure: docs/lab/engineering/rounds/round4/accessibility-gate.md; tracked by MG-608 real-validation sub-gate(s).
 208. Owner: Round 4 owner check SCREENSHOT-REVIEW (Owner visual review of the native screenshots) is owner-pending; procedure: docs/lab/engineering/rounds/round4/handoff.md; tracked by MG-609 real-validation sub-gate(s).
 209. Owner: Round 4 owner check LISTENING (Owner listening with approved instruments and speakers) is owner-pending; procedure: docs/lab/owner/owner-validation.md; tracked by MG-092, MG-127, MG-294 real-validation sub-gate(s).
-210. Owner: Round 4 owner check MIDI-DEVICE (Actual MIDI input and output device (loopMIDI, then a physical device)) is owner-pending; procedure: scripts/owner/midi-device-check.ps1; tracked by MG-521, MG-523 real-validation sub-gate(s).
-211. Owner: Round 4 owner check GPU-CONSOLE (GPU check at the physical console on a quiet host) is owner-pending; procedure: scripts/owner/gpu-console-check.ps1; tracked by MG-429 real-validation sub-gate(s).
+210. Owner: Round 4 owner check MIDI-DEVICE (Actual MIDI input and output device (loopMIDI, then a physical device)) is owner-pending; procedure: cmake/owner/midi_device_check.cmake; tracked by MG-521, MG-523 real-validation sub-gate(s).
+211. Owner: Round 4 owner check GPU-CONSOLE (GPU check at the physical console on a quiet host) is owner-pending; procedure: cmake/owner/gpu_console_check.cmake; tracked by MG-429 real-validation sub-gate(s).
 212. Owner: Round 4 owner check CLEAN-VM (Clean Windows VM install and launch) is owner-pending; procedure: scripts/owner/hyperv-clean-vm.ps1; tracked by MG-123, MG-299, MG-579 real-validation sub-gate(s).
 213. Owner: Round 4 owner check POWER-CUT (Power-cut recovery (virtual power cut; physical optional)) is owner-pending; procedure: scripts/owner/hyperv-clean-vm.ps1; tracked by MG-351 real-validation sub-gate(s).
 214. Owner: Round 4 owner check ABLETON-IMPORT (Ableton Live manual import of the production exports (no ledger sub-gate; MG-295 note)) is owner-pending; procedure: docs/production/daw-import-checklist.md; tracked by no ledger sub-gate (record evidence before it can count).
