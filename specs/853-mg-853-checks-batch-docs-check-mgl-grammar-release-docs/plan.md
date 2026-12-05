@@ -184,4 +184,6 @@ README.md, docs/guides/tutorial.md, docs/mgl/grammar.md, docs/samples/README.md,
 
 ## Known issues
 
-- None at plan time.
+- The prompt's count-check regex is a prefix match: it lists the seven named tests plus `docs.check_negative` (the
+  folded harness test, which keeps its name), so `Total Tests:` is 8, not 7. All eight belong to this batch and must
+  pass; the anchored list of the seven named tests gives 7.
