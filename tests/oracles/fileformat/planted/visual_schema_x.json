@@ -1,0 +1,389 @@
+{
+ "beats": [
+  {
+   "bar": 0,
+   "beatInBar": 0,
+   "downbeat": true,
+   "energy": 0.6562500000000001,
+   "index": 0,
+   "seconds": 0.0,
+   "tick": 0
+  },
+  {
+   "bar": 0,
+   "beatInBar": 1,
+   "downbeat": false,
+   "energy": 0.21875,
+   "index": 1,
+   "seconds": 0.5,
+   "tick": 480
+  },
+  {
+   "bar": 0,
+   "beatInBar": 2,
+   "downbeat": false,
+   "energy": 0.21875,
+   "index": 2,
+   "seconds": 1.0,
+   "tick": 960
+  },
+  {
+   "bar": 0,
+   "beatInBar": 3,
+   "downbeat": false,
+   "energy": 0.21875,
+   "index": 3,
+   "seconds": 1.5,
+   "tick": 1440
+  },
+  {
+   "bar": 1,
+   "beatInBar": 0,
+   "downbeat": true,
+   "energy": 0.34375,
+   "index": 4,
+   "seconds": 2.0,
+   "tick": 1920
+  },
+  {
+   "bar": 1,
+   "beatInBar": 1,
+   "downbeat": false,
+   "energy": 0.21875,
+   "index": 5,
+   "seconds": 2.5,
+   "tick": 2400
+  },
+  {
+   "bar": 1,
+   "beatInBar": 2,
+   "downbeat": false,
+   "energy": 0.21875,
+   "index": 6,
+   "seconds": 3.0,
+   "tick": 2880
+  },
+  {
+   "bar": 1,
+   "beatInBar": 3,
+   "downbeat": false,
+   "energy": 0.21875,
+   "index": 7,
+   "seconds": 3.5,
+   "tick": 3360
+  },
+  {
+   "bar": 2,
+   "beatInBar": 0,
+   "downbeat": true,
+   "energy": 1.0,
+   "index": 8,
+   "seconds": 4.0,
+   "tick": 3840
+  },
+  {
+   "bar": 2,
+   "beatInBar": 1,
+   "downbeat": false,
+   "energy": 0.5,
+   "index": 9,
+   "seconds": 4.666667,
+   "tick": 4320
+  },
+  {
+   "bar": 2,
+   "beatInBar": 2,
+   "downbeat": false,
+   "energy": 0.21875,
+   "index": 10,
+   "seconds": 5.333334,
+   "tick": 4800
+  },
+  {
+   "bar": 2,
+   "beatInBar": 3,
+   "downbeat": false,
+   "energy": 0.21875,
+   "index": 11,
+   "seconds": 6.000001,
+   "tick": 5280
+  },
+  {
+   "bar": 3,
+   "beatInBar": 0,
+   "downbeat": true,
+   "energy": 0.740625,
+   "index": 12,
+   "seconds": 6.666668,
+   "tick": 5760
+  },
+  {
+   "bar": 3,
+   "beatInBar": 1,
+   "downbeat": false,
+   "energy": 0.21875,
+   "index": 13,
+   "seconds": 7.333335,
+   "tick": 6240
+  },
+  {
+   "bar": 3,
+   "beatInBar": 2,
+   "downbeat": false,
+   "energy": 0.21875,
+   "index": 14,
+   "seconds": 8.000002,
+   "tick": 6720
+  },
+  {
+   "bar": 3,
+   "beatInBar": 3,
+   "downbeat": false,
+   "energy": 0.21875,
+   "index": 15,
+   "seconds": 8.666668999999999,
+   "tick": 7200
+  }
+ ],
+ "durationSeconds": 9.333336,
+ "endTick": 7680,
+ "energyModel": "per-beat sum of onset velocity/127 over audible tracks, normalized to the maximum beat (0..1)",
+ "generator": "midigenesis",
+ "meters": [
+  {
+   "bar": 0,
+   "denominator": 4,
+   "numerator": 4,
+   "seconds": 0.0,
+   "tick": 0
+  }
+ ],
+ "ppq": 480,
+ "schema": "x",
+ "sections": [
+  {
+   "bars": 2,
+   "endSeconds": 4.0,
+   "endTick": 3840,
+   "label": "intro",
+   "startBar": 0,
+   "startSeconds": 0.0,
+   "startTick": 0,
+   "targetEnergy": 0.3,
+   "targetTension": 0.2,
+   "type": "intro"
+  },
+  {
+   "bars": 2,
+   "endSeconds": 9.333336,
+   "endTick": 7680,
+   "label": "theme",
+   "startBar": 2,
+   "startSeconds": 4.0,
+   "startTick": 3840,
+   "targetEnergy": 0.8,
+   "targetTension": 0.6,
+   "type": "chorus"
+  }
+ ],
+ "tempoMap": [
+  {
+   "bpm": 120.0,
+   "microsPerQuarter": 500000,
+   "seconds": 0.0,
+   "tick": 0
+  },
+  {
+   "bpm": 89.9999550000225,
+   "microsPerQuarter": 666667,
+   "seconds": 4.0,
+   "tick": 3840
+  }
+ ],
+ "timeBase": "seconds = TimeMap.tickToSeconds(tick); audio sample = round(seconds * sampleRate)",
+ "title": "Visual fixture",
+ "tracks": [
+  {
+   "channel": 9,
+   "muted": false,
+   "name": "Drums",
+   "onsets": [
+    {
+     "durationSeconds": 0.125,
+     "pitch": 36,
+     "seconds": 0.0,
+     "tick": 0,
+     "velocity": 110
+    },
+    {
+     "durationSeconds": 0.125,
+     "pitch": 42,
+     "seconds": 0.5,
+     "tick": 480,
+     "velocity": 70
+    },
+    {
+     "durationSeconds": 0.125,
+     "pitch": 42,
+     "seconds": 1.0,
+     "tick": 960,
+     "velocity": 70
+    },
+    {
+     "durationSeconds": 0.125,
+     "pitch": 42,
+     "seconds": 1.5,
+     "tick": 1440,
+     "velocity": 70
+    },
+    {
+     "durationSeconds": 0.125,
+     "pitch": 36,
+     "seconds": 2.0,
+     "tick": 1920,
+     "velocity": 110
+    },
+    {
+     "durationSeconds": 0.125,
+     "pitch": 42,
+     "seconds": 2.5,
+     "tick": 2400,
+     "velocity": 70
+    },
+    {
+     "durationSeconds": 0.125,
+     "pitch": 42,
+     "seconds": 3.0,
+     "tick": 2880,
+     "velocity": 70
+    },
+    {
+     "durationSeconds": 0.125,
+     "pitch": 42,
+     "seconds": 3.5,
+     "tick": 3360,
+     "velocity": 70
+    },
+    {
+     "durationSeconds": 0.16666675000000009,
+     "pitch": 36,
+     "seconds": 4.0,
+     "tick": 3840,
+     "velocity": 110
+    },
+    {
+     "durationSeconds": 0.1666667499999992,
+     "pitch": 42,
+     "seconds": 4.666667,
+     "tick": 4320,
+     "velocity": 70
+    },
+    {
+     "durationSeconds": 0.16666675000000009,
+     "pitch": 42,
+     "seconds": 5.333334,
+     "tick": 4800,
+     "velocity": 70
+    },
+    {
+     "durationSeconds": 0.16666675000000009,
+     "pitch": 42,
+     "seconds": 6.000001,
+     "tick": 5280,
+     "velocity": 70
+    },
+    {
+     "durationSeconds": 0.16666675000000097,
+     "pitch": 36,
+     "seconds": 6.666668,
+     "tick": 5760,
+     "velocity": 110
+    },
+    {
+     "durationSeconds": 0.16666675000000009,
+     "pitch": 42,
+     "seconds": 7.333335,
+     "tick": 6240,
+     "velocity": 70
+    },
+    {
+     "durationSeconds": 0.1666667499999992,
+     "pitch": 42,
+     "seconds": 8.000002,
+     "tick": 6720,
+     "velocity": 70
+    },
+    {
+     "durationSeconds": 0.16666675000000097,
+     "pitch": 42,
+     "seconds": 8.666668999999999,
+     "tick": 7200,
+     "velocity": 70
+    }
+   ],
+   "program": 0,
+   "role": "drums"
+  },
+  {
+   "channel": 0,
+   "muted": false,
+   "name": "Lead",
+   "onsets": [
+    {
+     "durationSeconds": 1.0,
+     "pitch": 72,
+     "seconds": 0.0,
+     "tick": 0,
+     "velocity": 100
+    },
+    {
+     "durationSeconds": 0.6666670000000003,
+     "pitch": 76,
+     "seconds": 4.0,
+     "tick": 3840,
+     "velocity": 120
+    },
+    {
+     "durationSeconds": 0.6666670000000003,
+     "pitch": 79,
+     "seconds": 4.3333335,
+     "tick": 4080,
+     "velocity": 90
+    },
+    {
+     "durationSeconds": 0.6666669999999995,
+     "pitch": 81,
+     "seconds": 4.666667,
+     "tick": 4320,
+     "velocity": 90
+    },
+    {
+     "durationSeconds": 2.6666679999999996,
+     "pitch": 84,
+     "seconds": 6.666668,
+     "tick": 5760,
+     "velocity": 127
+    }
+   ],
+   "program": 80,
+   "role": "lead"
+  },
+  {
+   "channel": 1,
+   "muted": true,
+   "name": "Pad",
+   "onsets": [
+    {
+     "durationSeconds": 2.0,
+     "pitch": 60,
+     "seconds": 2.0,
+     "tick": 1920,
+     "velocity": 127
+    }
+   ],
+   "program": 88,
+   "role": "pad"
+  }
+ ],
+ "version": 1
+}

@@ -36,7 +36,8 @@ CHECKS: dict[str, tuple[str, list[str], bool, float | None]] = {
     "docs.guide_developer_architecture": ("scripts/guide_facts_check.py", ["--guide", "developer-architecture"], False, 150.2),
     "docs.guide_privacy_security": ("scripts/guide_facts_check.py", ["--guide", "privacy-security"], False, 149.9),
     "docs.guide_ai_composer": ("scripts/guide_facts_check.py", ["--guide", "ai-composer"], False, 149.9),
-    "governance.baseline_negative": ("tests/scripts/test_baseline_check.py", [], False, 139.9),
+    # governance.baseline_negative (139.9 s at RP-166) left the Python set: MG-839 (4c848a30) replaced
+    # tests/scripts/test_baseline_check.py with the C++ `mg_ledger baseline`, same CTest names
     "governance.quality_gate": ("scripts/quality_gate.py", ["check"], False, 119.8),
     "governance.ledger_extend_round5_negative": ("tests/scripts/test_ledger_extend_round5.py", [], True, 110.8),
     "governance.ledger_extend_negative": ("tests/scripts/test_ledger_extend.py", [], True, 104.1),

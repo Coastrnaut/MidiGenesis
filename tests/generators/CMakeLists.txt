@@ -61,11 +61,10 @@ set(MG_FEED_WORK "${CMAKE_CURRENT_BINARY_DIR}/visual_feed_pkg")
 add_test(NAME cli.av_package COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_FILE:midigenesis>" "-DWORK=${MG_FEED_WORK}"
          -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/av_package_test.cmake")
 set_tests_properties(cli.av_package PROPERTIES FIXTURES_SETUP visual_feed_pkg PASS_REGULAR_EXPRESSION "av .* feed_frames=[0-9]+")
-if(Python3_EXECUTABLE)
-    add_test(NAME oracle.visual_feed_alignment COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/oracles/visual_feed_oracle.py" "${MG_FEED_WORK}/pkg")
-    set_tests_properties(oracle.visual_feed_alignment PROPERTIES FIXTURES_REQUIRED visual_feed_pkg
-        PASS_REGULAR_EXPRESSION "alignment ok: frames=[0-9]+ section_cues=[0-9]+ beat_cues=[0-9]+ mismatches=0")
-endif()
+# C++ oracle since MG-861 (R6-286): mg_oracle_visual feed (tests/oracles/fileformat).
+add_test(NAME oracle.visual_feed_alignment COMMAND mg_oracle_visual feed "${MG_FEED_WORK}/pkg")
+set_tests_properties(oracle.visual_feed_alignment PROPERTIES FIXTURES_REQUIRED visual_feed_pkg
+    PASS_REGULAR_EXPRESSION "alignment ok: frames=[0-9]+ section_cues=[0-9]+ beat_cues=[0-9]+ mismatches=0")
 
 # MG-295: production MIDI export (Qt-free, every preset). Reference export via the CLI, checked by an independent
 # standard-library SMF reader written from the SMF 1.0 structure (not the product reader). The real DAW import is
@@ -109,22 +108,21 @@ add_test(NAME cli.midi_export_bad_map COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_F
          -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/midi_export_negative.cmake")
 set_tests_properties(cli.midi_export_reserved_lane cli.midi_export_bad_profile cli.midi_export_bad_map PROPERTIES
     FIXTURES_REQUIRED production_midi_pkg PASS_REGULAR_EXPRESSION "midi_export_negative: OK")
-if(Python3_EXECUTABLE)
-    add_test(NAME oracle.production_midi COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/oracles/smf_reader_independent.py"
-             "${MG_PROD_WORK}/ref/piece" --project "${MG_PROD_WORK}/piece.mgproj" --lanes "${MG_PROD_FIX}/lanes_expression.json")
-    set_tests_properties(oracle.production_midi PROPERTIES FIXTURES_REQUIRED production_midi_pkg
-        PASS_REGULAR_EXPRESSION "production ok: files=[0-9]+ notes=[0-9]+ keyswitches=[0-9]+ lane_events=[0-9]+ mismatches=0")
-    add_test(NAME oracle.production_midi_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_production_oracle_negative.py"
-             "${MG_PROD_WORK}/ref/piece" "${MG_PROD_WORK}/piece.mgproj" "${MG_PROD_FIX}/lanes_expression.json")
-    set_tests_properties(oracle.production_midi_negative PROPERTIES FIXTURES_REQUIRED production_midi_pkg
-        PASS_REGULAR_EXPRESSION "production_oracle_negative: OK")
-    add_test(NAME oracle.smf_reader_selftest COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_smf_reader_independent.py")
-    set_tests_properties(oracle.smf_reader_selftest PROPERTIES PASS_REGULAR_EXPRESSION "smf_reader_selftest: OK")
-endif()
+# C++ oracles since MG-861 (R6-286): mg_oracle_smf (independent SMF reader and production oracle, its built-in reader
+# self-test) and the CMake negative-control driver that tampers copies of the reference export (tests/oracles/fileformat).
+add_test(NAME oracle.production_midi COMMAND mg_oracle_smf
+         "${MG_PROD_WORK}/ref/piece" --project "${MG_PROD_WORK}/piece.mgproj" --lanes "${MG_PROD_FIX}/lanes_expression.json")
+set_tests_properties(oracle.production_midi PROPERTIES FIXTURES_REQUIRED production_midi_pkg
+    PASS_REGULAR_EXPRESSION "production ok: files=[0-9]+ notes=[0-9]+ keyswitches=[0-9]+ lane_events=[0-9]+ mismatches=0")
+add_test(NAME oracle.production_midi_negative COMMAND ${CMAKE_COMMAND} "-DORACLE=$<TARGET_FILE:mg_oracle_smf>"
+         "-DEXPORT=${MG_PROD_WORK}/ref/piece" "-DPROJECT=${MG_PROD_WORK}/piece.mgproj" "-DLANES=${MG_PROD_FIX}/lanes_expression.json"
+         "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/production_oracle_negative"
+         -P "${CMAKE_CURRENT_SOURCE_DIR}/oracles/fileformat/ProductionNegative.cmake")
+set_tests_properties(oracle.production_midi_negative PROPERTIES FIXTURES_REQUIRED production_midi_pkg
+    PASS_REGULAR_EXPRESSION "production_oracle_negative: OK")
+add_test(NAME oracle.smf_reader_selftest COMMAND mg_oracle_smf --self-test)
+set_tests_properties(oracle.smf_reader_selftest PROPERTIES PASS_REGULAR_EXPRESSION "smf_reader_selftest: OK")
 
-if(Python3_EXECUTABLE)
-    # MG-513: independent exact-fraction oracle for the tempo/meter reference fixture (with a mutation self-test).
-    add_test(NAME oracle.tempo_map COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/oracles/tempo_map_oracle.py"
-             "${MG_FIXTURE_DIR}/tempo_map/reference_v1.json" --self-test)
-    set_tests_properties(oracle.tempo_map PROPERTIES PASS_REGULAR_EXPRESSION "tempo_map_oracle: OK cases=5 probes=35 inverse=18")
-endif()
+# MG-513: independent exact-fraction oracle for the tempo/meter reference fixture (with a mutation self-test); C++ since MG-861.
+add_test(NAME oracle.tempo_map COMMAND mg_oracle_tempo_map "${MG_FIXTURE_DIR}/tempo_map/reference_v1.json" --self-test)
+set_tests_properties(oracle.tempo_map PROPERTIES PASS_REGULAR_EXPRESSION "tempo_map_oracle: OK cases=5 probes=35 inverse=18")

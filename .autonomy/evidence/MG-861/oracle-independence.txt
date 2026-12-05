@@ -1,0 +1,68 @@
+target=mg_oracle_metric_family
+links=
+includes=
+sources=C:/GIT/MidiGenesis/.claude/worktrees/slot-4/tests/oracles/metric_family/main.cpp;C:/GIT/MidiGenesis/.claude/work
+end
+target=mg_oracle_smf
+links=
+includes=
+sources=C:/GIT/MidiGenesis/.claude/worktrees/slot-4/tests/oracles/fileformat/smf_main.cpp;C:/GIT/MidiGenesis/.claude/wor
+end
+target=mg_oracle_tempo_map
+links=
+includes=
+sources=C:/GIT/MidiGenesis/.claude/worktrees/slot-4/tests/oracles/fileformat/tempo_map_main.cpp;C:/GIT/MidiGenesis/.clau
+end
+target=mg_oracle_visual
+links=
+includes=
+sources=C:/GIT/MidiGenesis/.claude/worktrees/slot-4/tests/oracles/fileformat/visual_main.cpp;C:/GIT/MidiGenesis/.claude/
+end
+target=mg_oracle_bundle
+links=
+includes=
+sources=C:/GIT/MidiGenesis/.claude/worktrees/slot-4/tests/oracles/fileformat/bundle_main.cpp;C:/GIT/MidiGenesis/.claude/
+end
+UpdateCTestConfiguration  from :C:/GIT/MidiGenesis/.claude/worktrees/slot-4/DartConfiguration.tcl
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-4/build/windows-msvc
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 1311
+    Start 1311: governance.oracle_independence
+
+1311: Test command: "C:\Program Files\CMake\bin\cmake.exe" "-DCHECK=C:/GIT/MidiGenesis/.claude/worktrees/slot-4/cmake/OracleIndependence.cmake" "-DREAL=C:/GIT/MidiGenesis/.claude/worktrees/slot-4/build/windows-msvc/oracles/oracles.targets" "-DPLANTED=C:/GIT/MidiGenesis/.claude/worktrees/slot-4/build/windows-msvc/oracles/planted.targets" "-DROOT=C:/GIT/MidiGenesis/.claude/worktrees/slot-4" "-DWORK=C:/GIT/MidiGenesis/.claude/worktrees/slot-4/build/windows-msvc/tests/oracle_independence" "-P" "C:/GIT/MidiGenesis/.claude/worktrees/slot-4/tests/oracles/OracleIndependenceTest.cmake"
+1311: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/slot-4/build/windows-msvc/tests
+1311: Test timeout computed to be: 300
+1311: --- real list ---
+1311: oracle independence: 5 targets, 0 defects
+1311: 
+1311: --- planted list ---
+1311: oracle independence: mg_oracle_planted_link: links product library mg_core
+1311: oracle independence: mg_oracle_planted_link: uses product include directory C:/GIT/MidiGenesis/.claude/worktrees/slot-4/include
+1311: oracle independence: mg_oracle_planted_include: uses product include directory C:/GIT/MidiGenesis/.claude/worktrees/slot-4/include
+1311: oracle independence: mg_oracle_planted_include: source C:/GIT/MidiGenesis/.claude/worktrees/slot-4/tests/oracles/planted/include_case/planted_include.cpp includes product header midigenesis/core/project.h
+1311: CMake Error at C:/GIT/MidiGenesis/.claude/worktrees/slot-4/cmake/OracleIndependence.cmake:84 (message):
+1311:   oracle independence: 2 targets, 4 defects
+1311: 
+1311: 
+1311: 
+1311: --- empty list ---
+1311: oracle independence: -: empty target list C:/GIT/MidiGenesis/.claude/worktrees/slot-4/build/windows-msvc/tests/oracle_independence/empty.targets
+1311: CMake Error at C:/GIT/MidiGenesis/.claude/worktrees/slot-4/cmake/OracleIndependence.cmake:84 (message):
+1311:   oracle independence: 0 targets, 1 defects
+1311: 
+1311: 
+1311: 
+1311: oracle independence test: real list clean, 3/3 planted cases detected
+1/1 Test #1311: governance.oracle_independence ...   Passed    0.23 sec
+
+The following tests passed:
+	governance.oracle_independence
+
+100% tests passed out of 1
+
+Total Test time (real) =   0.41 sec

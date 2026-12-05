@@ -33,3 +33,8 @@ tests/ledger_cpp/fixtures/* -text
 tests/r6/mgl_parity/corpus/** -text
 # MG-841: the recorded run-gates.ps1 manifest (BOM, CRLF) and its command list are compared as written
 tests/r6/gate_workflow/fixtures/* -text
+# MG-861 independent file-format oracles: planted MIDI fixtures are binary; the recorded reader dump, planted documents
+# and the parity baseline are compared as exact LF bytes by governance.r6_oracle_smf_parity
+tests/oracles/fileformat/planted/*.mid binary
+tests/oracles/fileformat/planted/*.json -text
+tests/oracles/fileformat/parity-baseline.json -text

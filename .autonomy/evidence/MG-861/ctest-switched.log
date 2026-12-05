@@ -1,0 +1,45 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-4/build/windows-msvc
+      Start  846: cli.generate
+      Start  223: test_export
+      Start  367: test_visual
+      Start  143: cli.av_package
+      Start  148: cli.midi_export
+      Start  334: test_production_midi
+      Start  157: oracle.tempo_map
+      Start  156: oracle.smf_reader_selftest
+ 1/20 Test  #846: cli.generate ......................   Passed    4.02 sec
+      Start  858: cli.export
+ 2/20 Test  #157: oracle.tempo_map ..................   Passed    1.95 sec
+ 3/20 Test  #156: oracle.smf_reader_selftest ........   Passed    1.92 sec
+      Start  996: oracle.visual_fixture
+      Start 1311: governance.oracle_independence
+ 4/20 Test  #334: test_production_midi ..............   Passed    3.09 sec
+      Start  845: oracle.production_midi_fixture
+ 5/20 Test  #996: oracle.visual_fixture .............   Passed    2.10 sec
+ 6/20 Test  #143: cli.av_package ....................   Passed    4.22 sec
+      Start  144: oracle.visual_feed_alignment
+ 7/20 Test  #845: oracle.production_midi_fixture ....   Passed    1.31 sec
+ 8/20 Test  #144: oracle.visual_feed_alignment ......   Passed    1.22 sec
+ 9/20 Test  #148: cli.midi_export ...................   Passed    5.90 sec
+      Start  155: oracle.production_midi_negative
+      Start  154: oracle.production_midi
+10/20 Test #1311: governance.oracle_independence ....   Passed    4.10 sec
+11/20 Test  #154: oracle.production_midi ............   Passed    0.25 sec
+12/20 Test  #367: test_visual .......................   Passed    6.65 sec
+      Start  998: oracle.visual_av_delayed
+      Start  997: oracle.visual_av
+13/20 Test  #998: oracle.visual_av_delayed ..........   Passed    0.30 sec
+14/20 Test  #997: oracle.visual_av ..................   Passed    0.68 sec
+15/20 Test  #223: test_export .......................   Passed    8.32 sec
+      Start  844: oracle.export_bundle
+16/20 Test  #844: oracle.export_bundle ..............   Passed    1.49 sec
+17/20 Test  #155: oracle.production_midi_negative ...   Passed   15.14 sec
+18/20 Test  #858: cli.export ........................   Passed   20.32 sec
+      Start 1314: governance.r6_oracle_smf_parity
+      Start  994: oracle.cli_bundle
+19/20 Test  #994: oracle.cli_bundle .................   Passed   17.39 sec
+20/20 Test #1314: governance.r6_oracle_smf_parity ...   Passed   40.72 sec
+
+100% tests passed out of 20
+
+Total Test time (real) =  67.07 sec
