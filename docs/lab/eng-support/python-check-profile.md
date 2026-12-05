@@ -1,5 +1,7 @@
 # Python check profile (RP-172)
 
+> Note 2026-12-05: the Python scripts named here were current when this was written. The Round 6 tooling work (MG-836..869) has since replaced most of them with `mg_repo_check`, `mg_ledger` or `cmake -P` under the same CTest names; `docs/lab/process/cpp-tooling-renames.md` maps the old names to the current tools.
+
 Research study for engineering, 2026-12-03/04. This is read-only measurement. No product file, test, CMake file or
 script was changed. The fixes below are backlog for engineering. Follow-up to RP-166
 ([gate-time-profile.md](gate-time-profile.md), P1).

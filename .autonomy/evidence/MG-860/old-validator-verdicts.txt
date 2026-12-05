@@ -1,0 +1,32 @@
+msxml|out/mg860/exports/cli_ambient.musicxml|0|VALID out/mg860/exports/cli_ambient.musicxml 
+msxml|out/mg860/exports/cli_changes.musicxml|0|VALID out/mg860/exports/cli_changes.musicxml 
+msxml|out/mg860/exports/cli_classical.musicxml|0|VALID out/mg860/exports/cli_classical.musicxml 
+msxml|out/mg860/exports/cli_jazz.musicxml|0|VALID out/mg860/exports/cli_jazz.musicxml 
+msxml|out/mg860/exports/cli_synthwave.musicxml|0|VALID out/mg860/exports/cli_synthwave.musicxml 
+msxml|out/mg860/exports/derived_negative_cli.musicxml|1|INVALID out/mg860/exports/derived_negative_cli.musicxml line 14: Element 'not-a-musicxml-element' is unexpected according to content model of parent element 'attributes'. Expecting: footnote, level, divisions, key, time, staves, part-symbol, instruments, clef, staff-details, transpose, for-part, directive, measure-style. 
+msxml|out/mg860/exports/derived_negative_mcp.musicxml|1|INVALID out/mg860/exports/derived_negative_mcp.musicxml line 11: Element 'not-a-musicxml-element' is unexpected according to content model of parent element 'attributes'. Expecting: footnote, level, divisions, key, time, staves, part-symbol, instruments, clef, staff-details, transpose, for-part, directive, measure-style. 
+msxml|out/mg860/exports/mcp_bass.musicxml|0|VALID out/mg860/exports/mcp_bass.musicxml 
+msxml|out/mg860/exports/mcp_changes.musicxml|0|VALID out/mg860/exports/mcp_changes.musicxml 
+msxml|out/mg860/exports/mcp_trio.musicxml|0|VALID out/mg860/exports/mcp_trio.musicxml 
+msxml|out/mg860/exports/mcp_waltz.musicxml|0|VALID out/mg860/exports/mcp_waltz.musicxml 
+msxml|tests/fixtures/musicxml/invalid/malformed.musicxml|1|INVALID tests/fixtures/musicxml/invalid/malformed.musicxml line 12: End tag 'part' does not match the start tag 'measure'. 
+msxml|tests/fixtures/musicxml/invalid/remote_entity.musicxml|1|INVALID tests/fixtures/musicxml/invalid/remote_entity.musicxml line 8: Reference to undefined entity 'remote'. 
+msxml|tests/fixtures/musicxml/invalid/unknown_element.musicxml|1|INVALID tests/fixtures/musicxml/invalid/unknown_element.musicxml line 10: Element 'not-a-musicxml-element' is unexpected according to content model of parent element 'attributes'. Expecting: footnote, level, divisions, key, time, staves, part-symbol, instruments, clef, staff-details, transpose, for-part, directive, measure-style. 
+msxml|tests/fixtures/musicxml/invalid/wrong_root.musicxml|1|INVALID tests/fixtures/musicxml/invalid/wrong_root.musicxml line 4: The element 'score-timewise-x' is used but not declared in the DTD/Schema. 
+msxml|tests/fixtures/musicxml/valid/minimal.musicxml|0|VALID tests/fixtures/musicxml/valid/minimal.musicxml 
+dotnet|out/mg860/exports/cli_ambient.musicxml|0|VALID out/mg860/exports/cli_ambient.musicxml 
+dotnet|out/mg860/exports/cli_changes.musicxml|0|VALID out/mg860/exports/cli_changes.musicxml 
+dotnet|out/mg860/exports/cli_classical.musicxml|0|VALID out/mg860/exports/cli_classical.musicxml 
+dotnet|out/mg860/exports/cli_jazz.musicxml|0|VALID out/mg860/exports/cli_jazz.musicxml 
+dotnet|out/mg860/exports/cli_synthwave.musicxml|0|VALID out/mg860/exports/cli_synthwave.musicxml 
+dotnet|out/mg860/exports/derived_negative_cli.musicxml|1|INVALID out/mg860/exports/derived_negative_cli.musicxml line 14: [Error] The element 'attributes' has invalid child element 'not-a-musicxml-element'. List of possible elements expected: 'footnote, level, divisions, key, time, staves, part-symbol, instruments, clef, staff-details, transpose, for-part, directive, measure-style'. (+3 more) 
+dotnet|out/mg860/exports/derived_negative_mcp.musicxml|1|INVALID out/mg860/exports/derived_negative_mcp.musicxml line 11: [Error] The element 'attributes' has invalid child element 'not-a-musicxml-element'. List of possible elements expected: 'footnote, level, divisions, key, time, staves, part-symbol, instruments, clef, staff-details, transpose, for-part, directive, measure-style'. 
+dotnet|out/mg860/exports/mcp_bass.musicxml|0|VALID out/mg860/exports/mcp_bass.musicxml 
+dotnet|out/mg860/exports/mcp_changes.musicxml|0|VALID out/mg860/exports/mcp_changes.musicxml 
+dotnet|out/mg860/exports/mcp_trio.musicxml|0|VALID out/mg860/exports/mcp_trio.musicxml 
+dotnet|out/mg860/exports/mcp_waltz.musicxml|0|VALID out/mg860/exports/mcp_waltz.musicxml 
+dotnet|tests/fixtures/musicxml/invalid/malformed.musicxml|1|INVALID tests/fixtures/musicxml/invalid/malformed.musicxml parse: Exception calling "Read" with "0" argument(s): "The 'measure' start tag on line 9 position 2 does not match the end tag of 'part'. Line 12, position 3." 
+dotnet|tests/fixtures/musicxml/invalid/remote_entity.musicxml|1|INVALID tests/fixtures/musicxml/invalid/remote_entity.musicxml parse: Exception calling "Read" with "0" argument(s): "Reference to undeclared entity 'remote'. Line 8, position 33." 
+dotnet|tests/fixtures/musicxml/invalid/unknown_element.musicxml|1|INVALID tests/fixtures/musicxml/invalid/unknown_element.musicxml line 10: [Error] The element 'attributes' has invalid child element 'not-a-musicxml-element'. List of possible elements expected: 'footnote, level, divisions, key, time, staves, part-symbol, instruments, clef, staff-details, transpose, for-part, directive, measure-style'. 
+dotnet|tests/fixtures/musicxml/invalid/wrong_root.musicxml|1|INVALID tests/fixtures/musicxml/invalid/wrong_root.musicxml line 4: [Error] The 'score-timewise-x' element is not declared. 
+dotnet|tests/fixtures/musicxml/valid/minimal.musicxml|0|VALID tests/fixtures/musicxml/valid/minimal.musicxml 

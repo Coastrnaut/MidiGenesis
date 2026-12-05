@@ -1,7 +1,7 @@
 {
   "schema": "midigenesis.final_reconciliation",
   "version": 1,
-  "revision": "84f31725dd05d713bb4c4590104c321f7e301ddb",
+  "revision": "961f0ca40aa45063ea6e1ba3a9f467b55375e41d",
   "result": "incomplete",
   "plan_count": 869,
   "ledger_count": 869,
@@ -11,12 +11,12 @@
     "round3": 280,
     "round4": 30,
     "round5": 32,
-    "round6": 59
+    "round6": 60
   },
   "states": {
     "blocked": 2,
-    "pass": 698,
-    "pending": 169
+    "pass": 701,
+    "pending": 166
   },
   "not_passed": [
     {
@@ -992,24 +992,6 @@
       "spec_dir": false
     },
     {
-      "id": "MG-856",
-      "name": "Release tools: Qt attribution at install, package check, SBOM and distribution",
-      "state": "pending",
-      "spec_dir": true
-    },
-    {
-      "id": "MG-858",
-      "name": "Release tools: gate evidence and the quality gate",
-      "state": "pending",
-      "spec_dir": false
-    },
-    {
-      "id": "MG-859",
-      "name": "Goldens, re-pin cause and lab binaries drop",
-      "state": "pending",
-      "spec_dir": true
-    },
-    {
       "id": "MG-860",
       "name": "MusicXML schema validation with libxml2",
       "state": "pending",
@@ -1047,9 +1029,9 @@
     }
   ],
   "evidence": {
-    "passed": 698,
-    "checks_verified": 4888,
-    "logs_verified": 586,
+    "passed": 701,
+    "checks_verified": 4906,
+    "logs_verified": 592,
     "real_passes": 16,
     "round1_outside_history": 130,
     "round1_revisions_outside_history": 15
@@ -1478,8 +1460,8 @@
     "note": "none: the ledger declares the Round 3 extension (ledger round6: 643 + 184 + 42 amendment record(s) (MG-828..MG-869))"
   },
   "history": {
-    "revision": "84f31725dd05d713bb4c4590104c321f7e301ddb",
-    "commits": 3338,
+    "revision": "961f0ca40aa45063ea6e1ba3a9f467b55375e41d",
+    "commits": 3364,
     "attribution_findings": 0,
     "wording_findings": 0
   },
@@ -1646,9 +1628,6 @@
     "Lead: land, gate and record MG-826 (Paper v2 evidence pack assembly); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-827 (Round 6 integration and reconciliation); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-835 (Test-suite honesty and end-user failure-path tests); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
-    "Lead: land, gate and record MG-856 (Release tools: Qt attribution at install, package check, SBOM and distribution); ledger state is pending.",
-    "Lead: land, gate and record MG-858 (Release tools: gate evidence and the quality gate); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
-    "Lead: land, gate and record MG-859 (Goldens, re-pin cause and lab binaries drop); ledger state is pending.",
     "Lead: land, gate and record MG-860 (MusicXML schema validation with libxml2); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-864 (Performance, timing and campaign runners as CMake scripts); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-866 (Round 6 Python test folders to CTest: claims docs, hardening, holdout seal, fixture manifest, style bands); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
@@ -1758,11 +1737,11 @@
       "ids": "MG-644..MG-869",
       "plan": "docs/lab/engineering/autocreator.md",
       "states": {
-        "pass": 57,
-        "pending": 169
+        "pass": 60,
+        "pending": 166
       },
-      "passed": 57,
-      "source_revisions": 25
+      "passed": 60,
+      "source_revisions": 26
     }
   ],
   "evidence_index": {

@@ -1,0 +1,66 @@
+UpdateCTestConfiguration  from :<slot>/DartConfiguration.tcl
+Test project <slot>/build/windows-msvc
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 890
+    Start 890: governance.r6_musicxml_xsd_skip_reason
+
+890: Test command: "C:\Program Files\CMake\bin\cmake.exe" "-DCLI_DRIVER=<slot>/tests/cmake/musicxml_xsd_test.cmake" "-DMCP_DRIVER=<slot>/tests/cmake/mcp_musicxml_xsd_test.cmake" "-DCTEST=C:/Program Files/CMake/bin/ctest.exe" "-DBUILD_DIR=<slot>/build/windows-msvc" "-DCONFIG=Release" "-DSRC=<slot>" "-DWORK=<slot>/build/windows-msvc/tests/musicxml_xsd_skip_reason" "-DXSD=<slot>/tests/fixtures/musicxml/xsd-4.0" "-DFIXTURES=<slot>/tests/fixtures/musicxml" "-DSKIP_REASON=libxml2 not found by find_package(LibXml2) at configure time (test-time dependency, never downloaded; install an MSVC build of libxml2 and add it to CMAKE_PREFIX_PATH to run the MusicXML schema validation)" "-P" "<slot>/tests/cmake/musicxml_xsd_skip_reason_check.cmake"
+890: Working Directory: <slot>/build/windows-msvc/tests
+890: Environment variables: 
+890:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+890: Environment variable modifications: 
+890:  PATH=path_list_prepend:C:/Qt/6.11.1/msvc2022_64/bin
+890: Test timeout computed to be: 300
+test 889
+    Start 889: export.musicxml_xsd
+
+889: Test command: "C:\Program Files\CMake\bin\cmake.exe" "-DEXE=<slot>/build/windows-msvc/Release/midigenesis.exe" "-DXSD=<slot>/tests/fixtures/musicxml/xsd-4.0" "-DSKIP_REASON=libxml2 not found by find_package(LibXml2) at configure time (test-time dependency, never downloaded; install an MSVC build of libxml2 and add it to CMAKE_PREFIX_PATH to run the MusicXML schema validation)" "-DWORK=<slot>/build/windows-msvc/tests/musicxml_xsd" "-P" "<slot>/tests/cmake/musicxml_xsd_test.cmake"
+889: Working Directory: <slot>/build/windows-msvc/tests
+889: Environment variables: 
+889:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+889: Environment variable modifications: 
+889:  PATH=path_list_prepend:C:/Qt/6.11.1/msvc2022_64/bin
+889: Test timeout computed to be: 300
+test 69
+    Start  69: mcp.export_musicxml_xsd
+
+69: Test command: "C:\Program Files\CMake\bin\cmake.exe" "-DDUMP=<slot>/build/windows-msvc/Release/mg_core_tests.exe" "-DPROGRAM=mcp_export_dump" "-DXSD=<slot>/tests/fixtures/musicxml/xsd-4.0" "-DSKIP_REASON=libxml2 not found by find_package(LibXml2) at configure time (test-time dependency, never downloaded; install an MSVC build of libxml2 and add it to CMAKE_PREFIX_PATH to run the MusicXML schema validation)" "-DWORK=<slot>/build/windows-msvc/tests/mcp_musicxml_xsd" "-P" "<slot>/tests/cmake/mcp_musicxml_xsd_test.cmake"
+69: Working Directory: <slot>/build/windows-msvc/tests
+69: Environment variables: 
+69:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+69: Environment variable modifications: 
+69:  PATH=path_list_prepend:C:/Qt/6.11.1/msvc2022_64/bin
+69: Test timeout computed to be: 300
+889: musicxml_xsd: SKIPPED: libxml2 not found by find_package(LibXml2) at configure time (test-time dependency, never downloaded; install an MSVC build of libxml2 and add it to CMAKE_PREFIX_PATH to run the MusicXML schema validation)
+69: mcp_musicxml_xsd: SKIPPED: libxml2 not found by find_package(LibXml2) at configure time (test-time dependency, never downloaded; install an MSVC build of libxml2 and add it to CMAKE_PREFIX_PATH to run the MusicXML schema validation)
+1/3 Test  #69: mcp.export_musicxml_xsd ..................***Skipped   0.03 sec
+2/3 Test #889: export.musicxml_xsd ......................***Skipped   0.03 sec
+890: skip path of musicxml_xsd_test.cmake: exit 77, reason printed, no pass line
+890: skip path of mcp_musicxml_xsd_test.cmake: exit 77, reason printed, no pass line
+890: planted negative (pass on the skip path) rejected: exit 0 instead of 77; reason not printed; pass line printed on the skip path; 
+890: registration: both schema tests have SKIP_RETURN_CODE 77 and a pass expression
+890: planted negative (no SKIP_RETURN_CODE) rejected: export.musicxml_xsd has SKIP_RETURN_CODE '' (want 77); mcp.export_musicxml_xsd has SKIP_RETURN_CODE '' (want 77); 
+890: portability: 4 files free of PowerShell, cmd, COM, .NET and Windows headers
+890: planted negative (PowerShell call) rejected: planted_driver.cmake contains 'powershell'; 
+890: license records: libxml2 is a development dependency (MIT), not shipped
+890: validator checks: not applicable (SKIPPED: libxml2 not found by find_package(LibXml2) at configure time (test-time dependency, never downloaded; install an MSVC build of libxml2 and add it to CMAKE_PREFIX_PATH to run the MusicXML schema validation))
+890: r6_musicxml_xsd_skip_reason: OK
+3/3 Test #890: governance.r6_musicxml_xsd_skip_reason ...   Passed    0.28 sec
+
+The following tests passed:
+	mcp.export_musicxml_xsd
+	export.musicxml_xsd
+	governance.r6_musicxml_xsd_skip_reason
+
+100% tests passed out of 3
+
+Total Test time (real) =   0.39 sec
+
+The following tests did not run:
+	 69 - mcp.export_musicxml_xsd (Skipped)
+	889 - export.musicxml_xsd (Skipped)

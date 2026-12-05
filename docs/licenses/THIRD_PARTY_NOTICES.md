@@ -73,3 +73,11 @@ and can be replaced by the user.
 
 A SoundFont is used only when its SHA-256 has an approved entry in a SoundFont manifest; see
 `docs/guides/instrument-preview.md` and `docs/lab/engineering/licenses-review/review-register.md` (rows 14 and 15).
+
+## Development and test-time dependencies (not shipped)
+
+- **libxml2** (MIT, https://gitlab.gnome.org/GNOME/libxml2): libxml2 is not shipped. It is used only by the development
+  tool `mg_musicxml_xsd` (tools/musicxml_xsd, MG-860) that validates exported MusicXML against the official MusicXML
+  4.0 schema in the test suite. The build finds it with `find_package(LibXml2)` when a developer has installed it and
+  never downloads or installs it; no libxml2 file is part of the binary package. Without it the MusicXML schema tests
+  are reported as skipped.

@@ -1,0 +1,16 @@
+xmllint|out/mg860/exports/cli_ambient.musicxml|0|out/mg860/exports/cli_ambient.musicxml validates 
+xmllint|out/mg860/exports/cli_changes.musicxml|0|out/mg860/exports/cli_changes.musicxml validates 
+xmllint|out/mg860/exports/cli_classical.musicxml|0|out/mg860/exports/cli_classical.musicxml validates 
+xmllint|out/mg860/exports/cli_jazz.musicxml|0|out/mg860/exports/cli_jazz.musicxml validates 
+xmllint|out/mg860/exports/cli_synthwave.musicxml|0|out/mg860/exports/cli_synthwave.musicxml validates 
+xmllint|out/mg860/exports/derived_negative_cli.musicxml|3|out/mg860/exports/derived_negative_cli.musicxml:14: Schemas validity error : Element 'not-a-musicxml-element': This element is not expected. Expected is one of ( footnote, level, divisions, key, time, staves, part-symbol, instruments, clef, staff-details ). out/mg860/exports/derived_negative_cli.musicxml:498: Schemas validity error : Element 'not-a-musicxml-element': This element is not expected. Expected is one of ( footnote, level, divisions, key, time, staves, part-symbol, instruments, clef, staff-details ). 
+xmllint|out/mg860/exports/derived_negative_mcp.musicxml|3|out/mg860/exports/derived_negative_mcp.musicxml:11: Schemas validity error : Element 'not-a-musicxml-element': This element is not expected. Expected is one of ( footnote, level, divisions, key, time, staves, part-symbol, instruments, clef, staff-details ). out/mg860/exports/derived_negative_mcp.musicxml fails to validate 
+xmllint|out/mg860/exports/mcp_bass.musicxml|0|out/mg860/exports/mcp_bass.musicxml validates 
+xmllint|out/mg860/exports/mcp_changes.musicxml|0|out/mg860/exports/mcp_changes.musicxml validates 
+xmllint|out/mg860/exports/mcp_trio.musicxml|0|out/mg860/exports/mcp_trio.musicxml validates 
+xmllint|out/mg860/exports/mcp_waltz.musicxml|0|out/mg860/exports/mcp_waltz.musicxml validates 
+xmllint|tests/fixtures/musicxml/valid/minimal.musicxml|0|tests/fixtures/musicxml/valid/minimal.musicxml validates 
+xmllint|tests/fixtures/musicxml/invalid/malformed.musicxml|4|tests/fixtures/musicxml/invalid/malformed.musicxml:12: parser error : Opening and ending tag mismatch: measure line 9 and part </part> 
+xmllint|tests/fixtures/musicxml/invalid/remote_entity.musicxml|0|tests/fixtures/musicxml/invalid/remote_entity.musicxml:8: I/O warning : failed to load "http://example.invalid/mg860-must-not-be-fetched.xml": No such file or directory <score-part id="P1"><part-name>&remote;</part-name></score-part> 
+xmllint|tests/fixtures/musicxml/invalid/unknown_element.musicxml|3|tests/fixtures/musicxml/invalid/unknown_element.musicxml:10: Schemas validity error : Element 'not-a-musicxml-element': This element is not expected. Expected is one of ( footnote, level, divisions, key, time, staves, part-symbol, instruments, clef, staff-details ). tests/fixtures/musicxml/invalid/unknown_element.musicxml fails to validate 
+xmllint|tests/fixtures/musicxml/invalid/wrong_root.musicxml|3|tests/fixtures/musicxml/invalid/wrong_root.musicxml:4: Schemas validity error : Element 'score-timewise-x': No matching global declaration available for the validation root. tests/fixtures/musicxml/invalid/wrong_root.musicxml fails to validate 
