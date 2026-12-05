@@ -107,15 +107,14 @@ std::vector<std::string> readmePhrases(const std::string& f) {
     return {"remote desktop", "native", "owner-pending", "mg-609", "dpi", "mock"};
 }
 
-// The README template of the former script; it keeps naming the script command it was written for (byte-identical
-// output with the Python build; the capture command is now the CMake driver, see docs/lab/engineering/rounds/round4/
-// screenshots.md).
+// The README template of the former script; it names the CMake capture driver that replaced the script command (see
+// docs/lab/engineering/rounds/round4/screenshots.md).
 const char* kReadme609 = R"(# MG-609 native screenshots (Round 4)
 
 Actual captures of the live studio on the native Windows platform (not offscreen), taken by
-`tests/tools/screenshot_inventory` started through `scripts/screenshot_inventory.py capture` by the lead with the
-owner's agreement. The run may have used Remote Desktop; the screen, DPI and `remote_session` fields of
-`manifest.json` say what the capture saw.
+`tests/tools/screenshot_inventory` started through `tests/repo_check/r6-271/screenshot_driver.cmake` (`-DMODE=capture`)
+by the lead with the owner's agreement. The run may have used Remote Desktop; the screen, DPI and `remote_session`
+fields of `manifest.json` say what the capture saw.
 
 - Round 4 pass: start screen, guided tour, Connect Claude, announced offline fallback, connection status, local model
   offer, the four Studio pages in both levels and three themes, Review sections, every Panels tab anchor, command
@@ -476,7 +475,7 @@ int cmdBuild(const fs::path& root, const fs::path& raw, const fs::path& ev, cons
     m.set("feature", PJ::string(feature));
     m.set("related", feature == "MG-302" ? PJ::strList({"MG-431"}) : PJ::strList({"MG-302", "MG-431", "MG-608"}));
     m.set("label", PJ::string("actual native on-screen captures"));
-    m.set("generator", PJ::string(pyStr(val(capture, "generator")) + " + scripts/screenshot_inventory.py"));
+    m.set("generator", PJ::string(pyStr(val(capture, "generator")) + " + mg_repo_check screenshot-inventory"));
     for (const char* k : {"captured_at_utc", "platform", "qt_version", "style", "system_color_scheme", "remote_session",
                           "screen", "screens", "renderer"})
         m.set(k, val(capture, k));
