@@ -2,10 +2,9 @@
 # resolved by hand (MG-652, R6-250). Runs every case of the former Python harness tests/r6/process/test_generated_files.py
 # on `mg_ledger generated-files`: the repository passes, a copy passes, a hand-edited Markdown copy drifts (exit 1) and
 # passes again once regenerated, a JSON edit without Markdown regeneration drifts, a missing file is exit 2, `list` names
-# every kind in order. With -DPYTHON= also: scripts/generated_files.py runs on the same copies (exit code and stdout
-# compared; `list` and `-h` after the intended text substitutions) and ux_inventory.render_md renders the committed, the
-# edited and a planted edge-case inventory, which mg_ledger must accept byte for byte (its check compares the Markdown
-# with its own rendering). cmake -P; CMake only (portable rule, owner 2026-12-04).
+# every kind in order, and two planted edge-case inventories render to their golden Markdown byte for byte. While
+# scripts/generated_files.py exists and -DPYTHON= is given, it also runs on the same copies (exit code and stdout
+# compared; `list` and `-h` after the intended text substitutions). cmake -P; CMake only (portable rule, owner 2026-12-04).
 #
 #   -DMG_LEDGER=<exe> -DREPO=<repo> -DSCRATCH=<dir> [-DPYTHON=<python>]
 #   Writes <SCRATCH>/parity.md (case, expected exit, mg_ledger exit, python exit, stdout lines, verdict).
@@ -16,7 +15,10 @@ foreach(_v MG_LEDGER REPO SCRATCH)
     endif()
 endforeach()
 set(_py OFF)
-if(DEFINED PYTHON AND NOT "${PYTHON}" STREQUAL "" AND NOT PYTHON MATCHES "NOTFOUND$")
+# The Python tool is the reference only while it exists (MG-840 deleted scripts/generated_files.py after recording
+# parity, .autonomy/evidence/MG-840/parity.md); the render reference is then the golden fixtures of case 9.
+if(DEFINED PYTHON AND NOT "${PYTHON}" STREQUAL "" AND NOT PYTHON MATCHES "NOTFOUND$"
+   AND EXISTS "${REPO}/scripts/generated_files.py")
     set(_py ON)
 endif()
 set(UX "docs/lab/engineering/rounds/round3/ux")
@@ -109,15 +111,6 @@ function(_case name want_rc want_text)
     set(_rows "${_rows}| ${name} | ${want_rc} | ${rc} | ${pyrc} | ${nc} | ${np} | ${verdict} |\n" PARENT_SCOPE)
 endfunction()
 
-# Python reference rendering: ux_inventory.render_md(json) written to <md> with "\n" line ends.
-set(_render_py "import sys, json; sys.path.insert(0, sys.argv[1]); import ux_inventory as U; open(sys.argv[3], 'w', encoding='utf-8', newline='\\n').write(U.render_md(json.loads(open(sys.argv[2], encoding='utf-8').read())))")
-function(_py_render json md)
-    execute_process(COMMAND "${PYTHON}" -I -c "${_render_py}" "${REPO}/scripts" "${json}" "${md}"
-        RESULT_VARIABLE rc ERROR_VARIABLE err TIMEOUT 120)
-    if(NOT rc EQUAL 0)
-        message(FATAL_ERROR "generated_files.cmake: ux_inventory.render_md failed (${rc}): ${err}")
-    endif()
-endfunction()
 
 set(_subst "")
 
@@ -136,9 +129,6 @@ file(WRITE "${COPY}/${UX}/inventory.md" "${head}| ${tail}\nhand-resolved line\n"
 _case(hand_edit_drift 1 "GENERATED-DRIFT docs/lab/engineering/rounds/round3/ux/inventory.md" check --root "${COPY}")
 # regenerated: the committed Markdown is the rendering (case 1); with Python the reference renderer writes it.
 _restore()
-if(_py)
-    _py_render("${COPY}/${UX}/inventory.json" "${COPY}/${UX}/inventory.md")
-endif()
 _case(hand_edit_regenerated 0 "generated_files check: OK" check --root "${COPY}")
 
 # 4. test_json_edit_without_md_regeneration_fails: drop the first item of the first non-empty top-level list.
@@ -164,11 +154,6 @@ endif()
 string(JSON js REMOVE "${js}" "${first}" 0)
 file(WRITE "${COPY}/${UX}/inventory.json" "${js}")
 _case(json_edit_drift 1 "GENERATED-DRIFT docs/lab/engineering/rounds/round3/ux/inventory.md" check --root "${COPY}")
-if(_py)
-    # render equality on the edited inventory: Python's rendering must be what mg_ledger renders
-    _py_render("${COPY}/${UX}/inventory.json" "${COPY}/${UX}/inventory.md")
-    _case(json_edit_python_rendering 0 "generated_files check: OK" check --root "${COPY}")
-endif()
 
 # 5. test_missing_file_is_usage_error (Markdown; the JSON as well)
 _restore()
@@ -220,67 +205,17 @@ set(_subst "")
 # 8. --all: the ledger-derived checks run in process; with Python both tools must agree on the repository state.
 _case(check_all ANY "generated_files check: " check --all)
 
-# 9. render equality on a planted edge-case inventory (Python only): None, bools, numbers, "|" and newlines in cells,
-#    non-ASCII text, missing optional keys, empty lists, empty dialog discovery, a window without central widgets.
-if(_py)
-    set(edge [=[{
-  "platform": "edge é",
-  "dialog_discovery": "",
-  "window": {},
-  "menus": [{"id": "menu:F", "title": "F|le", "mnemonic": "F"}, {"id": "menu:X", "title": "X", "mnemonic": ""},
-            {"id": "menu:V/Panels", "title": "V/Panels", "mnemonic": 7}],
-  "actions": [
-    {"id": "action:a", "menu": "menu:F", "text": "Open | close\nnext", "mnemonic": null, "shortcut": "Ctrl+O, Ctrl+P",
-     "checkable": 1, "shows_dock": "dock:d1", "status_tip": 1.5},
-    {"id": "action:b", "menu": "menu:Édit → x", "text": true, "mnemonic": "E", "shortcut": "",
-     "checkable": false, "shows_dock": "", "status_tip": 1e16}],
-  "docks": [
-    {"id": "dock:d1", "title": "D|1", "area": "left", "tab_group": ["dock:d2", "dock:é"], "visible": true,
-     "raised": 0, "panel_type": "mg::gui::Panel", "menu_action": "action:a", "controls": ["c1", "c2"]},
-    {"id": "dock:d2", "title": null, "area": 3, "tab_group": [], "visible": null, "raised": "yes", "panel_type": "",
-     "menu_action": "", "controls": []}],
-  "dialogs": [
-    {"id": "dialog:Q", "kind": "source-scan", "modal": true, "entries": ["action:a", "x|y"], "files": [], "controls": []},
-    {"id": "dialog:R", "kind": "live", "modal": false, "entries": [], "files": ["src/gui/a.cpp", "src/gui/b.cpp"],
-     "controls": ["c3"]}],
-  "shortcuts": [{"sequence": "Ctrl+O", "ids": ["action:a"]}, {"sequence": "A|B", "ids": ["action:a", "shortcut:x/A"]}],
-  "gaps": {
-    "docks_without_menu_action": ["dock:d2"], "actions_without_shortcut": [], "modal_dialog_sites": ["dialog:Q"],
-    "duplicate_shortcuts": [{"sequence": "Ctrl+O", "ids": ["action:a", "action:b"]}],
-    "duplicate_mnemonics": [],
-    "local_shortcuts_shadowing_menu_mnemonics": [{"sequence": "Alt+F", "id": "shortcut:x/Alt+F", "menu": "menu:F"}],
-    "controls_without_accessible_name": ["control:central/a"], "controls_without_object_name": []},
-  "controls": [
-    {"id": "control:central/a", "owner": "central", "type": "QPushButton", "text": null, "accessible_name": null},
-    {"id": "control:d/b", "owner": "dock:d1", "type": "Qt::QSlider", "text": "t|x\ny", "accessible_name": "",
-     "has_object_name": true, "hidden": 0},
-    {"id": "control:central/c", "owner": "central", "accessible_name": "Named ü", "has_object_name": 1,
-     "hidden": true},
-    {"id": "control:dialog/d", "owner": "dialog:R", "type": "a::b::C", "text": "Tab A, Tab B"}],
-  "counts": {"menus": 3, "actions": 2, "docks": 2, "controls": 4, "dialogs": 2}
-}
-]=])
-    file(WRITE "${COPY}/${UX}/inventory.json" "${edge}")
-    _py_render("${COPY}/${UX}/inventory.json" "${COPY}/${UX}/inventory.md")
-    _case(edge_inventory_python_rendering 0 "generated_files check: OK" check --root "${COPY}")
-    # the same inventory with the optional gap list present
-    string(REPLACE [["controls_without_object_name": []}]] [["controls_without_object_name": [], "controls_without_actionable_name": ["control:d/b"]}]] edge "${edge}")
-    file(WRITE "${COPY}/${UX}/inventory.json" "${edge}")
-    _py_render("${COPY}/${UX}/inventory.json" "${COPY}/${UX}/inventory.md")
-    _case(edge_inventory_actionable_python_rendering 0 "generated_files check: OK" check --root "${COPY}")
-    # and the committed inventory rendered by Python equals the committed Markdown byte for byte (LF)
-    _py_render("${REPO}/${UX}/inventory.json" "${SCRATCH}/python-render.md")
-    file(READ "${SCRATCH}/python-render.md" a)
-    file(READ "${REPO}/${UX}/inventory.md" b)
-    string(REPLACE "\r\n" "\n" b "${b}")
-    if(NOT a STREQUAL b)
-        message(STATUS "CASE committed_python_rendering: FAILED (the committed Markdown is not render_md of the JSON)")
-        list(APPEND _failures committed_python_rendering)
-    else()
-        message(STATUS "CASE committed_python_rendering: ok")
-    endif()
-    _restore()
-endif()
+# 9. render equality on planted edge-case inventories: None, bools, numbers, "|" and newlines in cells, non-ASCII text,
+#    missing optional keys, empty lists, empty dialog discovery, a window without central widgets, with and without the
+#    optional gap list. The expected Markdown under fixtures/generated/ was written by the Python render_md (the last
+#    version, scripts/generated_files.py at main before MG-840) before that file was deleted; mg_ledger must render the
+#    same bytes, so its check passes on each pair.
+foreach(f edge edge-actionable)
+    file(COPY_FILE "${CMAKE_CURRENT_LIST_DIR}/fixtures/generated/${f}.json" "${COPY}/${UX}/inventory.json")
+    file(COPY_FILE "${CMAKE_CURRENT_LIST_DIR}/fixtures/generated/${f}.md" "${COPY}/${UX}/inventory.md")
+    _case(golden_render_${f} 0 "generated_files check: OK" check --root "${COPY}")
+endforeach()
+_restore()
 
 file(WRITE "${SCRATCH}/parity.md"
     "| Case | Expected exit | mg_ledger exit | python exit | mg_ledger lines | python lines | Verdict |\n"
