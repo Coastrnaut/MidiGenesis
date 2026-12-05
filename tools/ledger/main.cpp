@@ -74,12 +74,12 @@ int cmdValidate(const Paths& paths) {
         }
         writePiece("\n");
     }
-    if (absent) {
+    writePiece(errs.empty() ? std::string("ledger valid") : std::to_string(errs.size()) + " violation(s)");
+    writePiece("\n");
+    if (absent) {  // after the verdict line, so "ledger valid" stays the first line of a clean run
         writePiece(absentEvidenceNote(absent));
         writePiece("\n");
     }
-    writePiece(errs.empty() ? std::string("ledger valid") : std::to_string(errs.size()) + " violation(s)");
-    writePiece("\n");
     std::fflush(stdout);
     return errs.empty() ? 0 : 1;
 }

@@ -534,8 +534,8 @@ std::pair<int, std::string> validateText(const Paths& paths) {
     }
     std::string out;
     for (const auto& e : errs) out += "ERROR " + e + "\n";
-    if (absent) out += absentEvidenceNote(absent) + "\n";
     out += errs.empty() ? std::string("ledger valid") : std::to_string(errs.size()) + " violation(s)";
+    if (absent) out += "\n" + absentEvidenceNote(absent);
     return {errs.empty() ? 0 : 1, out};
 }
 

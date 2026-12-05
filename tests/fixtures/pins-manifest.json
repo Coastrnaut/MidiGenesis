@@ -192,6 +192,16 @@
       "why": "MG-659: per-file content hashes of the Round 6 fixture set (input file integrity)"
     },
     {
+      "glob": "tests/fixtures/records/*",
+      "class": "input",
+      "why": "owner 2026-12-05: byte copies of recorded reports from the local-only .autonomy/evidence/ (provenance hashes inside the records, read as test input)"
+    },
+    {
+      "glob": "tests/ledger_cpp/fixtures/gate-manifest-*.json",
+      "class": "input",
+      "why": "owner 2026-12-05: byte copies of recorded gate manifests (log SHA-256 per step), input of the mg_ledger record and validate cases"
+    },
+    {
       "glob": "tests/fixtures/r6_export/planted.mgproj",
       "class": "input",
       "why": "MG-648: project header contentSha256 of the planted fixture body (input file integrity)"
@@ -800,6 +810,16 @@
       "class": "input",
       "count": 78,
       "why": "MG-659: per-file content hashes of the Round 6 fixture set (input file integrity)"
+    },
+    {
+      "glob": "tests/fixtures/records/*",
+      "class": "input",
+      "why": "owner 2026-12-05: byte copies of recorded reports from the local-only .autonomy/evidence/ (provenance hashes inside the records, read as test input)"
+    },
+    {
+      "glob": "tests/ledger_cpp/fixtures/gate-manifest-*.json",
+      "class": "input",
+      "why": "owner 2026-12-05: byte copies of recorded gate manifests (log SHA-256 per step), input of the mg_ledger record and validate cases"
     },
     {
       "path": "tests/fixtures/r6_decompile_overlap/x8/SOURCES.md",

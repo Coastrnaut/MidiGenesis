@@ -9,7 +9,8 @@
 //     retired check, so it never trips its own reference scan), or a name is recorded twice;
 //   - a field is empty or malformed (verdict pass|fail, integer exit, 64-hex sha256, output under
 //     .autonomy/evidence/MG-867/retired/, 40-hex commit and script blob, script under scripts/ ending in .py);
-//   - a stored output is missing or its LF text no longer has the recorded sha256;
+//   - a stored output that is present no longer has the recorded sha256 in its LF text (owner 2026-12-05:
+//     .autonomy/evidence/ is local only, not in git, so an absent output is not checked);
 //   - a retired script still exists;
 //   - a tracked file outside docs/lab/, specs/ and .autonomy/ names a retired script (its file stem as a whole word)
 //     or a retired CTest name (the full name as a whole word).
@@ -152,9 +153,9 @@ Result evaluate(const fs::path& root, const vector<string>& files) {
         if (!row.script.empty()) scripts.insert(row.script);
         if (row.output.rfind(OUTPUT_DIR, 0) == 0 && isHex(row.sha, 64)) {
             const auto out = readText(root / pathFromUtf8(row.output));
-            if (!out)
-                defect(row.output, 0, row.name + ": stored output missing");
-            else if (mgledger::sha256Hex(lfText(*out)) != row.sha)
+            if (!out) {
+                // local evidence not available (not in git): checked where present
+            } else if (mgledger::sha256Hex(lfText(*out)) != row.sha)
                 defect(row.output, 0, row.name + ": stored output sha256 " + mgledger::sha256Hex(lfText(*out)) +
                                           " differs from the recorded " + row.sha);
         }

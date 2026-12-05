@@ -716,9 +716,9 @@ def cmd_validate(_a) -> int:
     errs = validate(load())
     for e in errs:
         print("ERROR", e)
-    if _ABSENT[0]:
-        print(absent_evidence_note(_ABSENT[0]))
     print("ledger valid" if not errs else f"{len(errs)} violation(s)")
+    if _ABSENT[0]:  # after the verdict line, so "ledger valid" stays the first line of a clean run
+        print(absent_evidence_note(_ABSENT[0]))
     return 1 if errs else 0
 
 
