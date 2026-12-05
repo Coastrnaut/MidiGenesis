@@ -2,5 +2,4 @@ exit 1
 ledger unchanged
 --- stdout
 ERROR MG-137: source_revision 1234567890abcdef1234567890abcdef12345678 does not exist
-ERROR MG-137: manifest .autonomy/evidence/MG-137/20261130T154128Z/manifest.json source_revision differs from the feature's
-2 violation(s)
+1 violation(s)

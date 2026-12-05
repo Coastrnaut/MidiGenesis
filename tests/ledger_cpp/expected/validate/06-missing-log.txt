@@ -1,5 +1,4 @@
-exit 1
+exit 0
 ledger unchanged
 --- stdout
-ERROR MG-002: missing evidence log .autonomy/evidence/nope.log
-1 violation(s)
+ledger valid

@@ -1,0 +1,5 @@
+exit 1
+ledger unchanged
+--- stdout
+REFUSED round4 is not declared; the prior round must be appended first
+extend refused (1 problem(s)); nothing written

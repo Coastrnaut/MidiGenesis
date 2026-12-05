@@ -115,10 +115,12 @@ foreach(_c IN LISTS _cases)
 endforeach()
 
 # Check and print modes on the real tree (read-only): the committed pages are current, the print modes write them, and
-# a one-byte edited owner review in a scratch root is reported stale.
+# a one-byte edited owner review in a scratch root is reported stale. The owner-review print mode encodes for the
+# console as the retired Python tool did (on Windows the title's en dash becomes one code-page byte) and ends with one
+# more newline, so it is compared from its second line on, trailing newlines aside (SKIP_TITLE).
 set(_mode_rows "")
 function(_mg_mode name want_rc want_stdout_file)
-    cmake_parse_arguments(PARSE_ARGV 3 A "" "" "CPP;ENV")
+    cmake_parse_arguments(PARSE_ARGV 3 A "SKIP_TITLE" "" "CPP;ENV")
     execute_process(COMMAND "${CMAKE_COMMAND}" -E env ${A_ENV} "${MG_LEDGER}" ${A_CPP}
         WORKING_DIRECTORY "${REPO}" RESULT_VARIABLE rc OUTPUT_VARIABLE oc ERROR_VARIABLE ec TIMEOUT 600)
     string(REPLACE "\r\n" "\n" oc "${oc}")
@@ -128,6 +130,14 @@ function(_mg_mode name want_rc want_stdout_file)
     elseif(NOT want_stdout_file STREQUAL "")
         file(READ "${want_stdout_file}" page)
         string(REPLACE "\r\n" "\n" page "${page}")
+        if(A_SKIP_TITLE)
+            foreach(v oc page)
+                string(FIND "${${v}}" "\n" i)
+                math(EXPR i "${i} + 1")
+                string(SUBSTRING "${${v}}" ${i} -1 ${v})
+                string(REGEX REPLACE "\n+$" "" ${v} "${${v}}")
+            endforeach()
+        endif()
         if(NOT oc STREQUAL page)
             set(verdict "FAILED stdout differs from ${want_stdout_file}")
         endif()
@@ -146,7 +156,7 @@ set(_or_page "${REPO}/docs/lab/engineering/rounds/round2/owner-review.md")
 _mg_mode(evidence_check 0 "" CPP --root "${REPO}" evidence --check)
 _mg_mode(evidence_stdout 0 "${_ev_page}" CPP --root "${REPO}" evidence --stdout)
 _mg_mode(owner_review_check 0 "" CPP --root "${REPO}" owner-review --check)
-_mg_mode(owner_review_print 0 "${_or_page}" CPP --root "${REPO}" owner-review)
+_mg_mode(owner_review_print 0 "${_or_page}" SKIP_TITLE CPP --root "${REPO}" owner-review)
 # one byte edited: the page under a scratch root
 set(_edit_root "${SCRATCH}/modes/edited")
 set(_edit_page "${_edit_root}/docs/lab/engineering/rounds/round2/owner-review.md")

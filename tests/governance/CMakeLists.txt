@@ -6,9 +6,10 @@
 # tool here, never a product requirement; if absent these tests are reported as not run.
 find_package(Python3 3.10 COMPONENTS Interpreter)
 if(Python3_FOUND)
-    add_test(NAME governance.ledger_validator COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_ledger.py")
-    # Owner 2026-12-04 (process speed-up item 4): wording notes for spec/plan edits after the gate (private temp git repo).
-    add_test(NAME governance.ledger_wording COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_ledger_wording.py")
+    # MG-870: governance.ledger_validator, governance.ledger_wording, governance.round2_audit,
+    # governance.ledger_extend_negative, governance.ledger_extend_round5_negative, governance.ledger_extend_round6 and
+    # governance.round6_amend_sequence run the mg_ledger fixed case sets, tests/ledger_cpp/CMakeLists.txt (their Python
+    # harnesses and scripts/ledger.py are deleted).
     # MG-869 (R6-293): the gate worktree harness of the deleted PowerShell gate runner is retired; last verdict in
     # docs/lab/engineering/rounds/round6/retired-checks-mg869.md. cmake/gate.cmake worktree mode: governance.r6_gate_workflow_*.
     # MG-133 governance.sbom: mg_repo_check sbom, tests/repo_check/batches/r6-281.cmake (MG-856).
@@ -29,7 +30,7 @@ if(Python3_FOUND)
     # MG-144 governance.threat_model(_negative): mg_repo_check threat-model, tests/repo_check/batches/r6-272.cmake (MG-848).
     # MG-145 governance.protocol(_negative): mg_repo_check protocol, tests/repo_check/batches/r6-278.cmake (MG-854).
     # MG-146: round-2 gate audit (fabricated/stale passes, spec completeness, dependency chain) and owner review
-    add_test(NAME governance.round2_audit COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/mg_unittest_parallel.py" "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_round2_audit.py")
+    # governance.round2_audit: mg_ledger validate case set, tests/ledger_cpp/CMakeLists.txt (MG-870).
     # MG-146 governance.owner_review: mg_ledger owner-review --check, tests/ledger_cpp/CMakeLists.txt (MG-839).
     # MG-104/MG-295/MG-526 governance.daw_reaper_reports and governance.daw_ableton_reports: mg_repo_check
     # daw-reaper-reports / daw-ableton-reports, tests/repo_check/batches/r6-280.cmake (MG-862).
@@ -39,15 +40,8 @@ if(Python3_FOUND)
     # tests/oracles/, cmake/*.cmake and the CTest drivers), tests/repo_check/batches/r6-292.cmake (MG-868).
     # MG-137 governance.baseline_report: mg_ledger baseline report --check-stale, tests/ledger_cpp/CMakeLists.txt (MG-839).
     # MG-867 (R6-291): the Round 3, 4 and 5 migration audits (MG-578, MG-582, MG-612) are retired; last verdicts in docs/lab/engineering/rounds/round6/retired-checks.md.
-    add_test(NAME governance.ledger_extend_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/mg_unittest_parallel.py" "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_ledger_extend.py")
-    # MG-840: the binding cases run `mg_ledger bind` (binary path in MG_LEDGER); MG-851: the handoff case runs
-    # `mg_repo_check handoff --ledger` (binary path in MG_REPO_CHECK_EXE)
-    set_tests_properties(governance.ledger_extend_negative PROPERTIES TIMEOUT 600
-        ENVIRONMENT "MG_LEDGER=$<TARGET_FILE:mg_ledger>;MG_REPO_CHECK_EXE=$<TARGET_FILE:mg_repo_check>")
-    add_test(NAME governance.ledger_extend_round5_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/mg_unittest_parallel.py" "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_ledger_extend_round5.py")
-    # MG-851: the handoff case runs `mg_repo_check handoff --ledger` (binary path in MG_REPO_CHECK_EXE)
-    set_tests_properties(governance.ledger_extend_round5_negative PROPERTIES TIMEOUT 600
-        ENVIRONMENT "MG_REPO_CHECK_EXE=$<TARGET_FILE:mg_repo_check>")
+    # governance.ledger_extend_negative / ledger_extend_round5_negative: mg_ledger extend case sets,
+    # tests/ledger_cpp/CMakeLists.txt (MG-870).
     # Round 6 bootstrap preparation: R6 -> MG ids in the proposal mg_order (R6-number order refused), plan entries
     # parse back to the same records, dry-run extend on temporary ledger/plan copies validates (synthetic proposals).
     # MG-840 (R6-264): `mg_ledger round bootstrap|amend` and `mg_ledger amend-round6` on scratch copies (exit codes and
@@ -58,15 +52,11 @@ if(Python3_FOUND)
         PASS_REGULAR_EXPRESSION "round_diff.cmake: all cases (SAME|CHECKED)")
     # MG-644: Round 6 tooling bootstrap - extend --round 6 on ledger copies (643 -> 827, prior records unchanged, refusals)
     # and the Round 6 migration audit (Round 5 archive, active plan, id map, manifest, ledger states, path rules)
-    add_test(NAME governance.ledger_extend_round6 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/mg_unittest_parallel.py" "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_ledger_extend_round6.py")
-    set_tests_properties(governance.ledger_extend_round6 PROPERTIES TIMEOUT 600)
+    # governance.ledger_extend_round6: mg_ledger extend case set, tests/ledger_cpp/CMakeLists.txt (MG-870).
     # MG-644 governance.round6_migration: mg_repo_check round6-migration, tests/repo_check/batches/r6-291.cmake (MG-867).
     # Round 6 amendments in sequence: a second amendment (cpptools, MG ids after MG-835) on copies of the proposal,
     # id map, plans and ledger: refusals, dry run, idempotence, earlier records unchanged, audit, pre-amend helpers
-    add_test(NAME governance.round6_amend_sequence COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_round6_amend_sequence.py")
-    # MG-867: the audit case runs `mg_repo_check round6-migration` (binary path in MG_REPO_CHECK_EXE)
-    set_tests_properties(governance.round6_amend_sequence PROPERTIES TIMEOUT 600
-        ENVIRONMENT "MG_REPO_CHECK_EXE=$<TARGET_FILE:mg_repo_check>")
+    # governance.round6_amend_sequence: mg_ledger amend-round6 case set, tests/ledger_cpp/CMakeLists.txt (MG-870).
     # MG-649 (R6-245): sealed holdout hash file (72 files + set hash), brief-target schema, no holdout file in the
     # repository, authoring record without instrument paths, R6-245 before batch 5; negative self-tests first
     add_test(NAME governance.r6_holdout_sealed COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/holdout_sealed/check_holdout_sealed.py" --all)
@@ -153,10 +143,8 @@ if(Python3_FOUND)
     # MG-604 docs.round4_guide_mg604 and docs.round3_guides_negative: mg_repo_check round3-guides,
     # tests/repo_check/batches/r6-274.cmake (MG-850).
     # MG-019: oracle.rng_reference moved to tests/oracles/stats/Register.cmake (C++ oracle, MG-863).
-    # test_ledger.py writes a private .autonomy/evidence/_selftest-<pid>-<id>.log per case; baseline_negative copies
-    # cited .autonomy evidence. The lock keeps the two apart without serializing the whole suite (baseline_negative
-    # takes the same lock in tests/ledger_cpp/CMakeLists.txt, MG-839).
-    set_tests_properties(governance.ledger_validator PROPERTIES RESOURCE_LOCK mg_autonomy_evidence)
+    # MG-870: governance.ledger_validator no longer writes .autonomy/evidence (its cases plant logs in scratch
+    # folders), so it no longer takes the mg_autonomy_evidence lock that governance.baseline_negative holds.
     # MG-258+: oracle.metric_families moved to tests/oracles/CMakeLists.txt (C++ oracle, MG-843).
     # MG-273, MG-274, MG-285, MG-287: oracle.metric_calibration, oracle.multiobjective_ranking, oracle.study_statistics
     # and oracle.validity_statistics moved to tests/oracles/stats/Register.cmake (C++ oracle, MG-863).

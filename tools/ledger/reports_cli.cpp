@@ -122,7 +122,7 @@ int cmdOwnerReview(const std::vector<std::string>& args, const std::optional<fs:
             auto cur = readTextUtf8(page);
             if (!cur || *cur != text) {
                 pyWrite("STALE " + shown(p->root, page, kOwnerReviewRel, true) +
-                        " differs from the ledger; run owner-review --write\n");
+                        " differs from the ledger; run mg_ledger owner-review --write\n");
                 std::fflush(stdout);
                 return 1;
             }

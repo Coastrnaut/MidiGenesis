@@ -1,0 +1,5 @@
+exit 1
+ledger unchanged
+--- stdout
+REFUSED Round 6 amendment cpptools already applied (MG-836, MG-837, MG-838, MG-839, MG-840, MG-841, MG-842, MG-843, MG-844, MG-845, MG-846, MG-847, MG-848, MG-849, MG-850, MG-851, MG-852, MG-853, MG-854, MG-855, MG-856, MG-857, MG-858, MG-859, MG-860, MG-861, MG-862, MG-863, MG-864, MG-865, MG-866, MG-867, MG-868, MG-869; never re-append)
+amend refused (1 problem(s)); nothing written
