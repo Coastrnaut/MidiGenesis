@@ -17,6 +17,15 @@ measure of how much each metric moves when only the generation seed changes (see
 between two songs can be read against the spread one song shows across its own seeds. Every value stays a diagnostic,
 never a quality judgement.
 
+## Clarifications
+
+### Session 2026-12-05
+
+- Q: What output format does the seed-variance command use? → A: The R6-061 JSON envelope (`mg.studio.cli/1`); the result schema is in docs/lab/engineering/rounds/round6/contracts/analyze-seeds.md.
+- Q: Which bootstrap settings are used? → A: Bootstrap seed 20261203, 10,000 resamples, quantile type 7 percentiles, all recorded in the output.
+- Q: Is a `midigenesis analyze --all` alias added for experiments? → A: Not added; experiments call only `midigenesis_ws studio ...`, and the legacy command keeps its current output so existing scripts do not change.
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound connections, 0 USD.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Whole-registry report from one engine (Priority: P1)
@@ -113,14 +122,15 @@ each other and with a committed golden envelope; `core.r6_seed_variance` checks 
   bytes on every run.
 - **FR-008**: The studio command `studio analyze seeds --spec FILE --n N` MUST realise the MGL plan FILE with seeds 1..N
   (1 <= N <= 100), evaluate the registry for each realisation through the engine and answer in the studio JSON envelope
-  (`mg.studio.cli/1`) with the result schema of `contracts/analyze-seeds.md`.
+  (`mg.studio.cli/1`) with the result schema of docs/lab/engineering/rounds/round6/contracts/analyze-seeds.md.
 - **FR-009**: The command MUST use only the existing studio exit codes and error-code families (usage 2, I/O 3, parse 4,
   validation 5); it MUST introduce no new exit code.
 - **FR-010**: The command MUST be available in both studio hosts (`midigenesis_ws` and `midigenesis_studio_core`) with
   identical results, and `--spec FILE` MUST open the song envelope when neither `--project` nor `--input` is given.
 - **FR-011**: The result MUST carry the label `diagnostic, not quality` and MUST contain no personal path (only the file
   name and sha256 of the spec).
-- **FR-012**: The feature MUST stay offline: no provider call, no network connection, no file written, 0 USD.
+- **FR-012**: The feature MUST stay offline: no provider call, zero outbound connections, no file written, 0 USD; offline behaviour does not change.
+- **FR-013**: No `analyze --all` alias or second registry-wide command is added to the legacy `midigenesis` binary; experiments call only `midigenesis_ws studio ...`.
 
 ### Key Entities
 
