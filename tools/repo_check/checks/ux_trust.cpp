@@ -23,8 +23,8 @@ namespace {
 constexpr const char* kUxDir = "docs/lab/engineering/rounds/round3/ux";
 const char* const kBegin = "<!-- messages:begin -->";
 const char* const kEnd = "<!-- messages:end -->";
-// The note of the generated section (parity with the Python render until the switch commit, MG-846).
-const char* const kRenderNote = "Generated from messages.json by `python -I scripts/ux_trust_check.py render`; do not edit by hand.";
+// The note of the generated section (the Python render's note until the switch commit; MG-846 T017 names the subcommand).
+const char* const kRenderNote = "Generated from messages.json by `mg_repo_check ux-trust render`; do not edit by hand.";
 
 const std::vector<std::string> kRequiredMessages = {
     "save-failed-disk-full", "save-failed-permission", "save-failed-locked", "recovery-after-crash",

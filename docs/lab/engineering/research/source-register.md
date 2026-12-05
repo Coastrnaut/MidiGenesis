@@ -5980,7 +5980,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Provenance / licence: Cited and paraphrased only; no text copied.
 - Design hypothesis: Scripted journey times are only comparable between builds and journeys measured by the same harness on the same host; reporting the median and range of a few runs (and keeping failed runs apart through their outcome) avoids implying an absolute human task time.
 - Alternatives: Arithmetic mean of runs (rejected: sensitive to one slow run under host load); a single run (rejected: no spread).
-- Test: scripts/task_success_check.py (time statistics recomputed from runs; timing null in counts-only reports); usability.task_success_record
+- Test: mg_repo_check task-success (time statistics recomputed from runs; timing null in counts-only reports); usability.task_success_record
 - Decision: MG-552: per journey the report gives median, minimum and maximum of the timed runs with the host load, and labels the times as scripted measurements, not human task times.
 - Informs: MG-552
 
@@ -5992,7 +5992,7 @@ Added 2026-11-30 for manual edit autosave, periodic checkpoints, WAL maintenance
 - Provenance / licence: Cited and paraphrased only; no text copied.
 - Design hypothesis: A binary run outcome decided by an oracle over the saved workspace, a completion rate over runs and a separate step error rate make scripted journeys comparable over time without implying human success rates.
 - Alternatives: Partial-credit scores averaged into one number (rejected by the source itself); counting only completed runs without errors (rejected: hides expected refusals and gaps).
-- Test: scripts/task_success_check.py (completion and step error rates recomputed; label required); tests/fixtures/usability/task_success_*.json
+- Test: mg_repo_check task-success (completion and step error rates recomputed; label required); tests/fixtures/usability/task_success_*.json
 - Decision: MG-552: each run is completed, completed_with_gaps or failed; the report gives completion rate and step error rate per journey with expected refusals and gaps counted apart, under the label 'scripted automation of the UI; not a usability result'.
 - Informs: MG-552
 
