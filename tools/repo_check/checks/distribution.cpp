@@ -218,7 +218,7 @@ std::vector<py::Value> checkRegister(const fs::path& root, const py::Value& data
         if (isStr(status, "verified") && !evidence.truthy()) problems.push_back("claim " + cid + ": verified claim without evidence");
         for (const auto& ev : list(evidence)) {
             std::error_code ec;
-            if (!fs::is_regular_file(root / pathFromUtf8(py::str(ev)), ec))
+            if (!fs::is_regular_file(root / pathFromUtf8(py::str(ev)), ec) && !localEvidenceAbsent(root, py::str(ev)))
                 problems.push_back("claim " + cid + ": evidence not found: " + py::str(ev));
         }
         if (isStr(status, "not-shipped") && !field(c, "service").truthy() && !field(c, "forbidden_patterns").truthy())

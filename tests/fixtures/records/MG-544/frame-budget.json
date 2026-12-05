@@ -1,0 +1,570 @@
+{
+    "metadata": {
+        "build_config": "Release",
+        "compiler": "MSVC 195136260",
+        "cpu": "Intel(R) Core(TM) i9-14900K",
+        "frames": 240,
+        "gl_renderer": "Gallium 0.4 on llvmpipe (LLVM 3.6, 256 bits)",
+        "gl_vendor": "VMware, Inc.",
+        "gl_version": "3.0",
+        "load_after": 1,
+        "load_before": 0.115,
+        "loaded_host": true,
+        "logical_processors": 32,
+        "os": "Windows 11 Version 26H2 kernel 10.0.26300",
+        "physical_memory_bytes": 68422488064,
+        "platform": "windows",
+        "qt": "6.11.1",
+        "remote_session": true,
+        "runs": 3,
+        "software_gl": true,
+        "timestamp_utc": "2026-12-01T09:03:19Z"
+    },
+    "rows": [
+        {
+            "case": "song160",
+            "digest": "0f5fcf154c12b4e2",
+            "frames": 240,
+            "gesture": "scroll",
+            "meets_16_7": true,
+            "meets_33": true,
+            "overlay_batches": 0,
+            "p95_median_ms": 0.4995,
+            "p95_spread_ms": 0.0706,
+            "path": "raster",
+            "runs": [
+                {
+                    "max_ms": 0.7669,
+                    "p50_ms": 0.4278,
+                    "p95_ms": 0.5317
+                },
+                {
+                    "max_ms": 0.7571,
+                    "p50_ms": 0.4307,
+                    "p95_ms": 0.4995
+                },
+                {
+                    "max_ms": 0.6811,
+                    "p50_ms": 0.4231,
+                    "p95_ms": 0.4611
+                }
+            ],
+            "status": "measured"
+        },
+        {
+            "case": "song160",
+            "digest": "0f5fcf154c12b4e2",
+            "frames": 240,
+            "gesture": "scroll",
+            "meets_16_7": true,
+            "meets_33": true,
+            "overlay_batches": 0,
+            "p95_median_ms": 1.9561,
+            "p95_spread_ms": 0.0724,
+            "path": "accelerated",
+            "runs": [
+                {
+                    "max_ms": 2.6851,
+                    "p50_ms": 1.7512,
+                    "p95_ms": 1.8918
+                },
+                {
+                    "max_ms": 2.8034,
+                    "p50_ms": 1.7852,
+                    "p95_ms": 1.9642
+                },
+                {
+                    "max_ms": 2.9182,
+                    "p50_ms": 1.765,
+                    "p95_ms": 1.9561
+                }
+            ],
+            "status": "measured"
+        },
+        {
+            "case": "song160",
+            "digest": "62b6ff96d319ec02",
+            "frames": 240,
+            "gesture": "zoom",
+            "meets_16_7": true,
+            "meets_33": true,
+            "overlay_batches": 0,
+            "p95_median_ms": 2.5003,
+            "p95_spread_ms": 0.3667,
+            "path": "raster",
+            "runs": [
+                {
+                    "max_ms": 5.4155,
+                    "p50_ms": 0.8054,
+                    "p95_ms": 2.8078
+                },
+                {
+                    "max_ms": 3.1605,
+                    "p50_ms": 0.8511,
+                    "p95_ms": 2.4411
+                },
+                {
+                    "max_ms": 2.9189,
+                    "p50_ms": 0.7301,
+                    "p95_ms": 2.5003
+                }
+            ],
+            "status": "measured"
+        },
+        {
+            "case": "song160",
+            "digest": "62b6ff96d319ec02",
+            "frames": 240,
+            "gesture": "zoom",
+            "meets_16_7": false,
+            "meets_33": true,
+            "overlay_batches": 0,
+            "p95_median_ms": 16.9215,
+            "p95_spread_ms": 1.1138,
+            "path": "accelerated",
+            "runs": [
+                {
+                    "max_ms": 28.009,
+                    "p50_ms": 3.5622,
+                    "p95_ms": 17.718
+                },
+                {
+                    "max_ms": 23.437,
+                    "p50_ms": 3.3887,
+                    "p95_ms": 16.9215
+                },
+                {
+                    "max_ms": 19.8776,
+                    "p50_ms": 3.4736,
+                    "p95_ms": 16.6042
+                }
+            ],
+            "status": "measured"
+        },
+        {
+            "case": "song160",
+            "digest": "751bb98b863d0df7",
+            "frames": 240,
+            "gesture": "overlay",
+            "meets_16_7": true,
+            "meets_33": true,
+            "overlay_batches": 15,
+            "p95_median_ms": 0.9103,
+            "p95_spread_ms": 0.0826,
+            "path": "raster",
+            "runs": [
+                {
+                    "max_ms": 1.2936,
+                    "p50_ms": 0.8113,
+                    "p95_ms": 0.9888
+                },
+                {
+                    "max_ms": 1.1547,
+                    "p50_ms": 0.797,
+                    "p95_ms": 0.9103
+                },
+                {
+                    "max_ms": 1.1811,
+                    "p50_ms": 0.8004,
+                    "p95_ms": 0.9062
+                }
+            ],
+            "status": "measured"
+        },
+        {
+            "case": "song160",
+            "digest": "751bb98b863d0df7",
+            "frames": 240,
+            "gesture": "overlay",
+            "meets_16_7": true,
+            "meets_33": true,
+            "overlay_batches": 15,
+            "p95_median_ms": 3.8057,
+            "p95_spread_ms": 1.1514,
+            "path": "accelerated",
+            "runs": [
+                {
+                    "max_ms": 4.3677,
+                    "p50_ms": 2.5055,
+                    "p95_ms": 3.8057
+                },
+                {
+                    "max_ms": 4.6759,
+                    "p50_ms": 2.6531,
+                    "p95_ms": 3.994
+                },
+                {
+                    "max_ms": 3.3955,
+                    "p50_ms": 2.488,
+                    "p95_ms": 2.8426
+                }
+            ],
+            "status": "measured"
+        },
+        {
+            "case": "notes100k",
+            "digest": "e4bc2590616d72b7",
+            "frames": 240,
+            "gesture": "scroll",
+            "meets_16_7": true,
+            "meets_33": true,
+            "overlay_batches": 0,
+            "p95_median_ms": 3.9963,
+            "p95_spread_ms": 0.1846,
+            "path": "raster",
+            "runs": [
+                {
+                    "max_ms": 8.1238,
+                    "p50_ms": 3.6786,
+                    "p95_ms": 4.1432
+                },
+                {
+                    "max_ms": 4.8255,
+                    "p50_ms": 3.6324,
+                    "p95_ms": 3.9586
+                },
+                {
+                    "max_ms": 5.6601,
+                    "p50_ms": 3.6611,
+                    "p95_ms": 3.9963
+                }
+            ],
+            "status": "measured"
+        },
+        {
+            "case": "notes100k",
+            "digest": "e4bc2590616d72b7",
+            "frames": 240,
+            "gesture": "scroll",
+            "meets_16_7": false,
+            "meets_33": true,
+            "overlay_batches": 0,
+            "p95_median_ms": 28.9226,
+            "p95_spread_ms": 9.0211,
+            "path": "accelerated",
+            "runs": [
+                {
+                    "max_ms": 26.596,
+                    "p50_ms": 17.9378,
+                    "p95_ms": 20.757
+                },
+                {
+                    "max_ms": 30.5396,
+                    "p50_ms": 18.6024,
+                    "p95_ms": 28.9226
+                },
+                {
+                    "max_ms": 33.7292,
+                    "p50_ms": 19.62,
+                    "p95_ms": 29.7781
+                }
+            ],
+            "status": "measured"
+        },
+        {
+            "case": "notes100k",
+            "digest": "b2735d40ac92e28e",
+            "frames": 240,
+            "gesture": "zoom",
+            "meets_16_7": false,
+            "meets_33": false,
+            "overlay_batches": 0,
+            "p95_median_ms": 33.8244,
+            "p95_spread_ms": 2.4764,
+            "path": "raster",
+            "runs": [
+                {
+                    "max_ms": 60.8256,
+                    "p50_ms": 6.9149,
+                    "p95_ms": 35.5012
+                },
+                {
+                    "max_ms": 41.7687,
+                    "p50_ms": 7.6277,
+                    "p95_ms": 33.0248
+                },
+                {
+                    "max_ms": 54.411,
+                    "p50_ms": 8.0783,
+                    "p95_ms": 33.8244
+                }
+            ],
+            "status": "measured"
+        },
+        {
+            "case": "notes100k",
+            "digest": "b2735d40ac92e28e",
+            "frames": 240,
+            "gesture": "zoom",
+            "meets_16_7": false,
+            "meets_33": false,
+            "overlay_batches": 0,
+            "p95_median_ms": 524.3729,
+            "p95_spread_ms": 255.8183,
+            "path": "accelerated",
+            "runs": [
+                {
+                    "max_ms": 666.3384,
+                    "p50_ms": 67.7747,
+                    "p95_ms": 524.3729
+                },
+                {
+                    "max_ms": 916.3579,
+                    "p50_ms": 93.4493,
+                    "p95_ms": 656.6039
+                },
+                {
+                    "max_ms": 584.0621,
+                    "p50_ms": 87.5966,
+                    "p95_ms": 400.7856
+                }
+            ],
+            "status": "measured"
+        },
+        {
+            "case": "notes100k",
+            "digest": "0c13b3de1f26de35",
+            "frames": 240,
+            "gesture": "overlay",
+            "meets_16_7": true,
+            "meets_33": true,
+            "overlay_batches": 29,
+            "p95_median_ms": 7.7996,
+            "p95_spread_ms": 1.536,
+            "path": "raster",
+            "runs": [
+                {
+                    "max_ms": 10.6354,
+                    "p50_ms": 5.4461,
+                    "p95_ms": 8.3651
+                },
+                {
+                    "max_ms": 10.5492,
+                    "p50_ms": 5.074,
+                    "p95_ms": 7.7996
+                },
+                {
+                    "max_ms": 9.204,
+                    "p50_ms": 5.1054,
+                    "p95_ms": 6.8291
+                }
+            ],
+            "status": "measured"
+        },
+        {
+            "case": "notes100k",
+            "digest": "0c13b3de1f26de35",
+            "frames": 240,
+            "gesture": "overlay",
+            "meets_16_7": false,
+            "meets_33": true,
+            "overlay_batches": 29,
+            "p95_median_ms": 32.5575,
+            "p95_spread_ms": 9.3693,
+            "path": "accelerated",
+            "runs": [
+                {
+                    "max_ms": 35.477,
+                    "p50_ms": 22.9027,
+                    "p95_ms": 33.8879
+                },
+                {
+                    "max_ms": 35.5075,
+                    "p50_ms": 21.2475,
+                    "p95_ms": 32.5575
+                },
+                {
+                    "max_ms": 35.2054,
+                    "p50_ms": 20.8788,
+                    "p95_ms": 24.5186
+                }
+            ],
+            "status": "measured"
+        },
+        {
+            "case": "notes1m",
+            "digest": "dfaec1fbe440ed6b",
+            "frames": 24,
+            "gesture": "scroll",
+            "meets_16_7": false,
+            "meets_33": false,
+            "overlay_batches": 0,
+            "p95_median_ms": 36.4114,
+            "p95_spread_ms": 22.7357,
+            "path": "raster",
+            "runs": [
+                {
+                    "max_ms": 37.0203,
+                    "p50_ms": 34.8798,
+                    "p95_ms": 36.4114
+                },
+                {
+                    "max_ms": 41.7077,
+                    "p50_ms": 34.8524,
+                    "p95_ms": 36.0838
+                },
+                {
+                    "max_ms": 59.8296,
+                    "p50_ms": 35.3318,
+                    "p95_ms": 58.8195
+                }
+            ],
+            "status": "measured"
+        },
+        {
+            "case": "notes1m",
+            "digest": "dfaec1fbe440ed6b",
+            "frames": 24,
+            "gesture": "scroll",
+            "meets_16_7": false,
+            "meets_33": false,
+            "overlay_batches": 0,
+            "p95_median_ms": 281.8145,
+            "p95_spread_ms": 141.8122,
+            "path": "accelerated",
+            "runs": [
+                {
+                    "max_ms": 313.3726,
+                    "p50_ms": 177.6659,
+                    "p95_ms": 281.8145
+                },
+                {
+                    "max_ms": 338.1977,
+                    "p50_ms": 290.6092,
+                    "p95_ms": 335.0245
+                },
+                {
+                    "max_ms": 194.5452,
+                    "p50_ms": 166.8527,
+                    "p95_ms": 193.2123
+                }
+            ],
+            "status": "measured"
+        },
+        {
+            "case": "notes1m",
+            "digest": "ed0aa8310615db82",
+            "frames": 24,
+            "gesture": "zoom",
+            "meets_16_7": false,
+            "meets_33": false,
+            "overlay_batches": 0,
+            "p95_median_ms": 456.064,
+            "p95_spread_ms": 106.1782,
+            "path": "raster",
+            "runs": [
+                {
+                    "max_ms": 662.4283,
+                    "p50_ms": 66.1603,
+                    "p95_ms": 456.064
+                },
+                {
+                    "max_ms": 531.0096,
+                    "p50_ms": 72.6893,
+                    "p95_ms": 498.1179
+                },
+                {
+                    "max_ms": 395.3646,
+                    "p50_ms": 67.1829,
+                    "p95_ms": 391.9397
+                }
+            ],
+            "status": "measured"
+        },
+        {
+            "case": "notes1m",
+            "digest": "ed0aa8310615db82",
+            "frames": 24,
+            "gesture": "zoom",
+            "meets_16_7": false,
+            "meets_33": false,
+            "overlay_batches": 0,
+            "p95_median_ms": 3686.5723,
+            "p95_spread_ms": 621.6793,
+            "path": "accelerated",
+            "runs": [
+                {
+                    "max_ms": 3707.3665,
+                    "p50_ms": 573.9372,
+                    "p95_ms": 3686.5723
+                },
+                {
+                    "max_ms": 3189.5053,
+                    "p50_ms": 544.6255,
+                    "p95_ms": 3096.1997
+                },
+                {
+                    "max_ms": 4199.6253,
+                    "p50_ms": 767.7634,
+                    "p95_ms": 3717.879
+                }
+            ],
+            "status": "measured"
+        },
+        {
+            "case": "notes1m",
+            "digest": "916b9238a14bf8e3",
+            "frames": 24,
+            "gesture": "overlay",
+            "meets_16_7": false,
+            "meets_33": false,
+            "overlay_batches": 29,
+            "p95_median_ms": 257.5007,
+            "p95_spread_ms": 62.7187,
+            "path": "raster",
+            "runs": [
+                {
+                    "max_ms": 292.8294,
+                    "p50_ms": 171.1807,
+                    "p95_ms": 257.5007
+                },
+                {
+                    "max_ms": 217.2106,
+                    "p50_ms": 134.0621,
+                    "p95_ms": 207.8268
+                },
+                {
+                    "max_ms": 291.353,
+                    "p50_ms": 175.4644,
+                    "p95_ms": 270.5455
+                }
+            ],
+            "status": "measured"
+        },
+        {
+            "case": "notes1m",
+            "digest": "916b9238a14bf8e3",
+            "frames": 24,
+            "gesture": "overlay",
+            "meets_16_7": false,
+            "meets_33": false,
+            "overlay_batches": 29,
+            "p95_median_ms": 872.1716,
+            "p95_spread_ms": 235.4475,
+            "path": "accelerated",
+            "runs": [
+                {
+                    "max_ms": 1032.8473,
+                    "p50_ms": 818.9766,
+                    "p95_ms": 991.9221
+                },
+                {
+                    "max_ms": 947.8683,
+                    "p50_ms": 728.6727,
+                    "p95_ms": 872.1716
+                },
+                {
+                    "max_ms": 756.9567,
+                    "p50_ms": 605.5744,
+                    "p95_ms": 756.4746
+                }
+            ],
+            "status": "measured"
+        }
+    ],
+    "schema": "mg.frame.budget.v1",
+    "targets_ms": [
+        16.7,
+        33
+    ]
+}

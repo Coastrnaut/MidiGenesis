@@ -3,21 +3,21 @@
     "version": 1,
     "entries": [
         {
-            "path": ".autonomy/evidence/MG-128/real-run/20261130T180734Z/evidence.json",
+            "path": "tests/fixtures/records/MG-128/real-run/20261130T180734Z/evidence.json",
             "arms": "*",
             "declared": "real",
             "required": true,
             "note": "MG-128 owner-authorized local Qwen run (LM Studio on loopback), first attempt; plan rejected, exchange real"
         },
         {
-            "path": ".autonomy/evidence/MG-128/real-run/20261130T190306Z/evidence.json",
+            "path": "tests/fixtures/records/MG-128/real-run/20261130T190306Z/evidence.json",
             "arms": "*",
             "declared": "real",
             "required": true,
             "note": "MG-128 owner-authorized local Qwen run after the engine-id prompt fix"
         },
         {
-            "path": ".autonomy/evidence/MG-181/real-smoke/20261130T195150Z/evidence.json",
+            "path": "tests/fixtures/records/MG-181/real-smoke/20261130T195150Z/evidence.json",
             "arms": "*",
             "declared": "real",
             "required": true,

@@ -1,0 +1,802 @@
+{
+    "build_config": "Release",
+    "counts_only": false,
+    "host": {
+        "busy_fraction_before": 0.5153733528550513,
+        "cpu": "Intel(R) Core(TM) i9-14900K",
+        "load_note": "busy fraction of all processors over 1 s before the timed runs; other checkouts may build concurrently on this host, so times carry that load",
+        "logical_cpus": 32
+    },
+    "journeys": [
+        {
+            "feature": "MG-557",
+            "gaps": [
+            ],
+            "goal": "Autonomous run with a request limit (MOCK agent), the person's promotion of the draft, then cancellation",
+            "id": "autonomous",
+            "runs": [
+                {
+                    "acceptance": [
+                        {
+                            "condition": "no_main_overwrite",
+                            "evidence": "applying the policy: main unchanged; the MOCK agent's run: main unchanged; promotion: main +1 by the person; cancelling the run: main unchanged; main +1 version by the person's promotion; previous main head is its parent: yes; main equals the draft: yes; promotion decision on the session: yes; studio shows it: yes",
+                            "status": "met"
+                        },
+                        {
+                            "condition": "no_unapproved_provider_calls",
+                            "evidence": "limit 4; request intents 4 after the run, 4 after the cancellation; form@song: admitted (journal intent only; nothing sent), harmony@song: admitted (journal intent only; nothing sent), motif@song: admitted (journal intent only; nothing sent), bass@s01: admitted (journal intent only; nothing sent), bass@s02: refused (orch.auto.limit), bass@s03 after cancel: refused (orch.session.closed); no provider configured and no network object",
+                            "status": "met"
+                        }
+                    ],
+                    "elapsed_ms": 441.0161,
+                    "errors": [
+                    ],
+                    "index": 0,
+                    "oracles": [
+                        {
+                            "detail": "",
+                            "name": "main unchanged after applying the policy",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "main unchanged after the MOCK agent's run",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "studio shows the promoted song",
+                            "ok": true
+                        },
+                        {
+                            "detail": "main +1 version by the person's promotion; previous main head is its parent: yes; main equals the draft: yes; promotion decision on the session: yes; studio shows it: yes",
+                            "name": "the person's promotion is the only change to main",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "main unchanged after cancelling the run",
+                            "ok": true
+                        },
+                        {
+                            "detail": "limit 4; request intents 4 after the run, 4 after the cancellation; form@song: admitted (journal intent only; nothing sent), harmony@song: admitted (journal intent only; nothing sent), motif@song: admitted (journal intent only; nothing sent), bass@s01: admitted (journal intent only; nothing sent), bass@s02: refused (orch.auto.limit), bass@s03 after cancel: refused (orch.session.closed)",
+                            "name": "no request beyond the limit or after the cancellation",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "no network object",
+                            "ok": true
+                        }
+                    ],
+                    "outcome": "completed",
+                    "steps": [
+                        {
+                            "counts": {
+                                "clicks": 2,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "View > Composer workbench",
+                            "id": "open_composer",
+                            "method": "menu",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 11,
+                                "keystrokes": 22,
+                                "typed_chars": 0
+                            },
+                            "detail": "Run policy",
+                            "id": "run_policy_tab",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Autonomous",
+                            "id": "choose_autonomous",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 2,
+                                "keystrokes": 4,
+                                "typed_chars": 1
+                            },
+                            "detail": "at most 4 requests",
+                            "id": "request_limit",
+                            "method": "type",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Applied policy version 1 (autonomous). It applies to 16 task(s) when they start.",
+                            "id": "apply_policy",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Run controls",
+                            "id": "run_controls_tab",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Run started. Running. Tasks: 16 queued (of 16 tasks).",
+                            "id": "start_run",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "MOCK agent (scripted, no provider): 4 request(s) admitted, 1 refused at the limit, 1 result(s) staged on the draft",
+                            "id": "mock_agent_run",
+                            "method": "mock",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 1,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "",
+                            "id": "promote_draft",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Promoted: main has one new version equal to draft draft-auto; the draft is kept.",
+                            "id": "confirm_promote",
+                            "method": "dialog",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 1,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "",
+                            "id": "cancel_run",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Run cancelled. Cancelled. Tasks: 4 done, 12 cancelled (of 16 tasks).",
+                            "id": "confirm_cancel",
+                            "method": "dialog",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "MOCK agent (scripted, no provider): request after the cancellation refused",
+                            "id": "mock_agent_after_cancel",
+                            "method": "mock",
+                            "outcome": "ok",
+                            "primary": false
+                        }
+                    ],
+                    "totals": {
+                        "clicks": 11,
+                        "dialogs": 2,
+                        "key_chords": 13,
+                        "keystrokes": 26,
+                        "primary": 10,
+                        "steps": 13,
+                        "typed_chars": 1
+                    }
+                },
+                {
+                    "acceptance": [
+                        {
+                            "condition": "no_main_overwrite",
+                            "evidence": "applying the policy: main unchanged; the MOCK agent's run: main unchanged; promotion: main +1 by the person; cancelling the run: main unchanged; main +1 version by the person's promotion; previous main head is its parent: yes; main equals the draft: yes; promotion decision on the session: yes; studio shows it: yes",
+                            "status": "met"
+                        },
+                        {
+                            "condition": "no_unapproved_provider_calls",
+                            "evidence": "limit 4; request intents 4 after the run, 4 after the cancellation; form@song: admitted (journal intent only; nothing sent), harmony@song: admitted (journal intent only; nothing sent), motif@song: admitted (journal intent only; nothing sent), bass@s01: admitted (journal intent only; nothing sent), bass@s02: refused (orch.auto.limit), bass@s03 after cancel: refused (orch.session.closed); no provider configured and no network object",
+                            "status": "met"
+                        }
+                    ],
+                    "elapsed_ms": 452.5886,
+                    "errors": [
+                    ],
+                    "index": 1,
+                    "oracles": [
+                        {
+                            "detail": "",
+                            "name": "main unchanged after applying the policy",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "main unchanged after the MOCK agent's run",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "studio shows the promoted song",
+                            "ok": true
+                        },
+                        {
+                            "detail": "main +1 version by the person's promotion; previous main head is its parent: yes; main equals the draft: yes; promotion decision on the session: yes; studio shows it: yes",
+                            "name": "the person's promotion is the only change to main",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "main unchanged after cancelling the run",
+                            "ok": true
+                        },
+                        {
+                            "detail": "limit 4; request intents 4 after the run, 4 after the cancellation; form@song: admitted (journal intent only; nothing sent), harmony@song: admitted (journal intent only; nothing sent), motif@song: admitted (journal intent only; nothing sent), bass@s01: admitted (journal intent only; nothing sent), bass@s02: refused (orch.auto.limit), bass@s03 after cancel: refused (orch.session.closed)",
+                            "name": "no request beyond the limit or after the cancellation",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "no network object",
+                            "ok": true
+                        }
+                    ],
+                    "outcome": "completed",
+                    "steps": [
+                        {
+                            "counts": {
+                                "clicks": 2,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "View > Composer workbench",
+                            "id": "open_composer",
+                            "method": "menu",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 11,
+                                "keystrokes": 22,
+                                "typed_chars": 0
+                            },
+                            "detail": "Run policy",
+                            "id": "run_policy_tab",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Autonomous",
+                            "id": "choose_autonomous",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 2,
+                                "keystrokes": 4,
+                                "typed_chars": 1
+                            },
+                            "detail": "at most 4 requests",
+                            "id": "request_limit",
+                            "method": "type",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Applied policy version 1 (autonomous). It applies to 16 task(s) when they start.",
+                            "id": "apply_policy",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Run controls",
+                            "id": "run_controls_tab",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Run started. Running. Tasks: 16 queued (of 16 tasks).",
+                            "id": "start_run",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "MOCK agent (scripted, no provider): 4 request(s) admitted, 1 refused at the limit, 1 result(s) staged on the draft",
+                            "id": "mock_agent_run",
+                            "method": "mock",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 1,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "",
+                            "id": "promote_draft",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Promoted: main has one new version equal to draft draft-auto; the draft is kept.",
+                            "id": "confirm_promote",
+                            "method": "dialog",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 1,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "",
+                            "id": "cancel_run",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Run cancelled. Cancelled. Tasks: 4 done, 12 cancelled (of 16 tasks).",
+                            "id": "confirm_cancel",
+                            "method": "dialog",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "MOCK agent (scripted, no provider): request after the cancellation refused",
+                            "id": "mock_agent_after_cancel",
+                            "method": "mock",
+                            "outcome": "ok",
+                            "primary": false
+                        }
+                    ],
+                    "totals": {
+                        "clicks": 11,
+                        "dialogs": 2,
+                        "key_chords": 13,
+                        "keystrokes": 26,
+                        "primary": 10,
+                        "steps": 13,
+                        "typed_chars": 1
+                    }
+                },
+                {
+                    "acceptance": [
+                        {
+                            "condition": "no_main_overwrite",
+                            "evidence": "applying the policy: main unchanged; the MOCK agent's run: main unchanged; promotion: main +1 by the person; cancelling the run: main unchanged; main +1 version by the person's promotion; previous main head is its parent: yes; main equals the draft: yes; promotion decision on the session: yes; studio shows it: yes",
+                            "status": "met"
+                        },
+                        {
+                            "condition": "no_unapproved_provider_calls",
+                            "evidence": "limit 4; request intents 4 after the run, 4 after the cancellation; form@song: admitted (journal intent only; nothing sent), harmony@song: admitted (journal intent only; nothing sent), motif@song: admitted (journal intent only; nothing sent), bass@s01: admitted (journal intent only; nothing sent), bass@s02: refused (orch.auto.limit), bass@s03 after cancel: refused (orch.session.closed); no provider configured and no network object",
+                            "status": "met"
+                        }
+                    ],
+                    "elapsed_ms": 416.427,
+                    "errors": [
+                    ],
+                    "index": 2,
+                    "oracles": [
+                        {
+                            "detail": "",
+                            "name": "main unchanged after applying the policy",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "main unchanged after the MOCK agent's run",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "studio shows the promoted song",
+                            "ok": true
+                        },
+                        {
+                            "detail": "main +1 version by the person's promotion; previous main head is its parent: yes; main equals the draft: yes; promotion decision on the session: yes; studio shows it: yes",
+                            "name": "the person's promotion is the only change to main",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "main unchanged after cancelling the run",
+                            "ok": true
+                        },
+                        {
+                            "detail": "limit 4; request intents 4 after the run, 4 after the cancellation; form@song: admitted (journal intent only; nothing sent), harmony@song: admitted (journal intent only; nothing sent), motif@song: admitted (journal intent only; nothing sent), bass@s01: admitted (journal intent only; nothing sent), bass@s02: refused (orch.auto.limit), bass@s03 after cancel: refused (orch.session.closed)",
+                            "name": "no request beyond the limit or after the cancellation",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "no network object",
+                            "ok": true
+                        }
+                    ],
+                    "outcome": "completed",
+                    "steps": [
+                        {
+                            "counts": {
+                                "clicks": 2,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "View > Composer workbench",
+                            "id": "open_composer",
+                            "method": "menu",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 11,
+                                "keystrokes": 22,
+                                "typed_chars": 0
+                            },
+                            "detail": "Run policy",
+                            "id": "run_policy_tab",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Autonomous",
+                            "id": "choose_autonomous",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 2,
+                                "keystrokes": 4,
+                                "typed_chars": 1
+                            },
+                            "detail": "at most 4 requests",
+                            "id": "request_limit",
+                            "method": "type",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Applied policy version 1 (autonomous). It applies to 16 task(s) when they start.",
+                            "id": "apply_policy",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Run controls",
+                            "id": "run_controls_tab",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Run started. Running. Tasks: 16 queued (of 16 tasks).",
+                            "id": "start_run",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "MOCK agent (scripted, no provider): 4 request(s) admitted, 1 refused at the limit, 1 result(s) staged on the draft",
+                            "id": "mock_agent_run",
+                            "method": "mock",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 1,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "",
+                            "id": "promote_draft",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Promoted: main has one new version equal to draft draft-auto; the draft is kept.",
+                            "id": "confirm_promote",
+                            "method": "dialog",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 1,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "",
+                            "id": "cancel_run",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Run cancelled. Cancelled. Tasks: 4 done, 12 cancelled (of 16 tasks).",
+                            "id": "confirm_cancel",
+                            "method": "dialog",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "MOCK agent (scripted, no provider): request after the cancellation refused",
+                            "id": "mock_agent_after_cancel",
+                            "method": "mock",
+                            "outcome": "ok",
+                            "primary": false
+                        }
+                    ],
+                    "totals": {
+                        "clicks": 11,
+                        "dialogs": 2,
+                        "key_chords": 13,
+                        "keystrokes": 26,
+                        "primary": 10,
+                        "steps": 13,
+                        "typed_chars": 1
+                    }
+                }
+            ],
+            "stats": {
+                "attempted_steps": 39,
+                "completed": 3,
+                "completion_rate": 1,
+                "counts_stable": true,
+                "error_steps": 0,
+                "gap_steps": 0,
+                "interactions": {
+                    "clicks": 11,
+                    "dialogs": 2,
+                    "key_chords": 13,
+                    "keystrokes": 26,
+                    "primary": 10,
+                    "steps": 13,
+                    "typed_chars": 1
+                },
+                "refused_expected": 0,
+                "runs": 3,
+                "step_error_rate": 0,
+                "time_ms": {
+                    "max": 452.5886,
+                    "median": 441.0161,
+                    "min": 416.427
+                }
+            },
+            "title": "Autonomous draft"
+        }
+    ],
+    "label": "scripted automation of the UI; not a usability result",
+    "method": "Each journey run opens the real studio window (Studio 2.0 shell, offscreen platform) on a new song workspace folder with temporary settings, an empty credential store, no audio device and no network; preconditions are prepared untimed by direct calls; the timed part delivers synthetic QTest mouse and key events to the real controls and answers modal dialogs inside their own event loop; oracles read the committed workspace state. Counts follow the MG-303/MG-314 conventions. Timing is a monotonic clock from the first counted step to the end of the oracles.",
+    "platform": "offscreen",
+    "qt_version": "6.11.1",
+    "runs": 3,
+    "schema": "mg.task.success.v1",
+    "scripted": true,
+    "source_revision": "4c95fc9bf8bde0ecc37a0e7ea1252b79c002c323"
+}

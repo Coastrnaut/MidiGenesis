@@ -1,0 +1,1309 @@
+{
+    "build_config": "Release",
+    "counts_only": false,
+    "host": {
+        "busy_fraction_before": 0.6352140077821011,
+        "cpu": "Intel(R) Core(TM) i9-14900K",
+        "load_note": "busy fraction of all processors over 1 s before the timed runs; other checkouts may build concurrently on this host, so times carry that load",
+        "logical_cpus": 32
+    },
+    "journeys": [
+        {
+            "feature": "MG-554",
+            "gaps": [
+            ],
+            "goal": "Layered keyboard edits on two tracks, a region change request, a comparison and a production MIDI export",
+            "id": "professional",
+            "runs": [
+                {
+                    "acceptance": [
+                        {
+                            "condition": "shared_revision",
+                            "evidence": "edit 1 on branch main: parent rev_01a23431-c39f-7749-9328-ddc46bde48c1 -> new head rev_01a23431-c5e4-740e-89bc-2c7b9de665e8; edit 2 on branch main: parent rev_01a23431-c5e4-740e-89bc-2c7b9de665e8 -> new head rev_01a23431-c81d-764f-9f15-6ebe7e0688d4",
+                            "status": "met"
+                        },
+                        {
+                            "condition": "no_inactive_track_change",
+                            "evidence": "edit 1: active track 1, tracks changed 1; edit 2: active track 2, tracks changed 1",
+                            "status": "met"
+                        }
+                    ],
+                    "elapsed_ms": 1488.8892,
+                    "errors": [
+                    ],
+                    "index": 0,
+                    "oracles": [
+                        {
+                            "detail": "edit 1 on branch main: parent rev_01a23431-c39f-7749-9328-ddc46bde48c1 -> new head rev_01a23431-c5e4-740e-89bc-2c7b9de665e8",
+                            "name": "edit 1 is the next version on the same chain",
+                            "ok": true
+                        },
+                        {
+                            "detail": "edit 1: active track 1, tracks changed 1",
+                            "name": "edit 1 changed only the active track",
+                            "ok": true
+                        },
+                        {
+                            "detail": "edit 2 on branch main: parent rev_01a23431-c5e4-740e-89bc-2c7b9de665e8 -> new head rev_01a23431-c81d-764f-9f15-6ebe7e0688d4",
+                            "name": "edit 2 is the next version on the same chain",
+                            "ok": true
+                        },
+                        {
+                            "detail": "edit 2: active track 2, tracks changed 1",
+                            "name": "edit 2 changed only the active track",
+                            "ok": true
+                        },
+                        {
+                            "detail": "1 saved request(s); 5 versions",
+                            "name": "request stored without changing the song",
+                            "ok": true
+                        },
+                        {
+                            "detail": "base version -> candidate e1f46653e36a: 1 added, 0 removed, 0 changed, 60 unchanged",
+                            "name": "labelled before/after differences shown",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "A/B through the single transport",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "export changed no music and no version",
+                            "ok": true
+                        },
+                        {
+                            "detail": "a second reader sees the same song",
+                            "name": "stored in the workspace",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "no network object",
+                            "ok": true
+                        }
+                    ],
+                    "outcome": "completed",
+                    "steps": [
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 1,
+                                "keystrokes": 2,
+                                "typed_chars": 0
+                            },
+                            "detail": "Edit workspace",
+                            "id": "edit_workspace",
+                            "method": "keys",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "note 4 of active track 1",
+                            "id": "select_note_1",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 1,
+                                "keystrokes": 1,
+                                "typed_chars": 0
+                            },
+                            "detail": "Up: one semitone",
+                            "id": "transpose_1",
+                            "method": "keys",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 1,
+                                "keystrokes": 2,
+                                "typed_chars": 0
+                            },
+                            "detail": "active track 1 -> 2",
+                            "id": "next_track",
+                            "method": "keys",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 1,
+                                "keystrokes": 1,
+                                "typed_chars": 0
+                            },
+                            "detail": "fit the song",
+                            "id": "show_track_notes",
+                            "method": "keys",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "note 16 of active track 2",
+                            "id": "select_note_2",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 1,
+                                "keystrokes": 1,
+                                "typed_chars": 0
+                            },
+                            "detail": "Up: one semitone",
+                            "id": "transpose_2",
+                            "method": "keys",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 2,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "View > Composer workbench",
+                            "id": "open_composer",
+                            "method": "menu",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Regions",
+                            "id": "regions_tab",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 2,
+                                "dialogs": 0,
+                                "key_chords": 2,
+                                "keystrokes": 6,
+                                "typed_chars": 2
+                            },
+                            "detail": "bars 2-3",
+                            "id": "region_bars",
+                            "method": "type",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 25,
+                                "typed_chars": 25
+                            },
+                            "detail": "",
+                            "id": "region_request",
+                            "method": "type",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Scope of this instruction (song version rev_01a23431-c81d-764f-9f15-6ebe7e0688d4):",
+                            "id": "show_scope",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Saved: bars 2-3, every track: make the bass busier here",
+                            "id": "save_request",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 2,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "View > Composer workbench",
+                            "id": "open_workbench_tab",
+                            "method": "menu",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "",
+                            "id": "proposals_tab",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "the manual edits detached the plan (plan state detached); Generate disabled; the workbench names the reason: The plan is detached (manual edit: Move 1 note in 1 track: 1 in track 1 MEL), so there are no proposals to make; the song keeps your edits. Load the plan again to compile it as a new version and work from it.",
+                            "id": "generate",
+                            "method": "click",
+                            "outcome": "refused_expected",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 2,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "View > Compare candidates",
+                            "id": "open_compare_dock",
+                            "method": "menu",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Candidates",
+                            "id": "candidates_tab",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 2,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Candidate e1f46653e36adc25 opened: differences, side by side, metrics, notes, preferences, revision, ranking, A/B (A = base, B = candidate). Nothing was changed.",
+                            "id": "open_candidate",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Differences",
+                            "id": "differences_tab",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "A/B",
+                            "id": "ab_tab",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "side B (candidate) holds the studio transport",
+                            "id": "hear_candidate",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 2,
+                                "dialogs": 1,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "",
+                            "id": "export_midi",
+                            "method": "menu",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "4 MIDI file(s) written",
+                            "id": "choose_folder",
+                            "method": "dialog",
+                            "outcome": "ok",
+                            "primary": true
+                        }
+                    ],
+                    "totals": {
+                        "clicks": 25,
+                        "dialogs": 1,
+                        "key_chords": 7,
+                        "keystrokes": 38,
+                        "primary": 19,
+                        "steps": 24,
+                        "typed_chars": 27
+                    }
+                },
+                {
+                    "acceptance": [
+                        {
+                            "condition": "shared_revision",
+                            "evidence": "edit 1 on branch main: parent rev_01a23431-cb07-7139-9851-45d45f7a67ce -> new head rev_01a23431-cd42-79fc-b969-d7821a7efb3b; edit 2 on branch main: parent rev_01a23431-cd42-79fc-b969-d7821a7efb3b -> new head rev_01a23431-cf70-77d4-ac12-b85550a158ad",
+                            "status": "met"
+                        },
+                        {
+                            "condition": "no_inactive_track_change",
+                            "evidence": "edit 1: active track 1, tracks changed 1; edit 2: active track 2, tracks changed 1",
+                            "status": "met"
+                        }
+                    ],
+                    "elapsed_ms": 1490.9415,
+                    "errors": [
+                    ],
+                    "index": 1,
+                    "oracles": [
+                        {
+                            "detail": "edit 1 on branch main: parent rev_01a23431-cb07-7139-9851-45d45f7a67ce -> new head rev_01a23431-cd42-79fc-b969-d7821a7efb3b",
+                            "name": "edit 1 is the next version on the same chain",
+                            "ok": true
+                        },
+                        {
+                            "detail": "edit 1: active track 1, tracks changed 1",
+                            "name": "edit 1 changed only the active track",
+                            "ok": true
+                        },
+                        {
+                            "detail": "edit 2 on branch main: parent rev_01a23431-cd42-79fc-b969-d7821a7efb3b -> new head rev_01a23431-cf70-77d4-ac12-b85550a158ad",
+                            "name": "edit 2 is the next version on the same chain",
+                            "ok": true
+                        },
+                        {
+                            "detail": "edit 2: active track 2, tracks changed 1",
+                            "name": "edit 2 changed only the active track",
+                            "ok": true
+                        },
+                        {
+                            "detail": "1 saved request(s); 5 versions",
+                            "name": "request stored without changing the song",
+                            "ok": true
+                        },
+                        {
+                            "detail": "base version -> candidate cea022545338: 1 added, 0 removed, 0 changed, 60 unchanged",
+                            "name": "labelled before/after differences shown",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "A/B through the single transport",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "export changed no music and no version",
+                            "ok": true
+                        },
+                        {
+                            "detail": "a second reader sees the same song",
+                            "name": "stored in the workspace",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "no network object",
+                            "ok": true
+                        }
+                    ],
+                    "outcome": "completed",
+                    "steps": [
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 1,
+                                "keystrokes": 2,
+                                "typed_chars": 0
+                            },
+                            "detail": "Edit workspace",
+                            "id": "edit_workspace",
+                            "method": "keys",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "note 4 of active track 1",
+                            "id": "select_note_1",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 1,
+                                "keystrokes": 1,
+                                "typed_chars": 0
+                            },
+                            "detail": "Up: one semitone",
+                            "id": "transpose_1",
+                            "method": "keys",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 1,
+                                "keystrokes": 2,
+                                "typed_chars": 0
+                            },
+                            "detail": "active track 1 -> 2",
+                            "id": "next_track",
+                            "method": "keys",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 1,
+                                "keystrokes": 1,
+                                "typed_chars": 0
+                            },
+                            "detail": "fit the song",
+                            "id": "show_track_notes",
+                            "method": "keys",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "note 16 of active track 2",
+                            "id": "select_note_2",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 1,
+                                "keystrokes": 1,
+                                "typed_chars": 0
+                            },
+                            "detail": "Up: one semitone",
+                            "id": "transpose_2",
+                            "method": "keys",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 2,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "View > Composer workbench",
+                            "id": "open_composer",
+                            "method": "menu",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Regions",
+                            "id": "regions_tab",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 2,
+                                "dialogs": 0,
+                                "key_chords": 2,
+                                "keystrokes": 6,
+                                "typed_chars": 2
+                            },
+                            "detail": "bars 2-3",
+                            "id": "region_bars",
+                            "method": "type",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 25,
+                                "typed_chars": 25
+                            },
+                            "detail": "",
+                            "id": "region_request",
+                            "method": "type",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Scope of this instruction (song version rev_01a23431-cf70-77d4-ac12-b85550a158ad):",
+                            "id": "show_scope",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Saved: bars 2-3, every track: make the bass busier here",
+                            "id": "save_request",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 2,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "View > Composer workbench",
+                            "id": "open_workbench_tab",
+                            "method": "menu",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "",
+                            "id": "proposals_tab",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "the manual edits detached the plan (plan state detached); Generate disabled; the workbench names the reason: The plan is detached (manual edit: Move 1 note in 1 track: 1 in track 1 MEL), so there are no proposals to make; the song keeps your edits. Load the plan again to compile it as a new version and work from it.",
+                            "id": "generate",
+                            "method": "click",
+                            "outcome": "refused_expected",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 2,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "View > Compare candidates",
+                            "id": "open_compare_dock",
+                            "method": "menu",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Candidates",
+                            "id": "candidates_tab",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 2,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Candidate cea0225453381c13 opened: differences, side by side, metrics, notes, preferences, revision, ranking, A/B (A = base, B = candidate). Nothing was changed.",
+                            "id": "open_candidate",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Differences",
+                            "id": "differences_tab",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "A/B",
+                            "id": "ab_tab",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "side B (candidate) holds the studio transport",
+                            "id": "hear_candidate",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 2,
+                                "dialogs": 1,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "",
+                            "id": "export_midi",
+                            "method": "menu",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "4 MIDI file(s) written",
+                            "id": "choose_folder",
+                            "method": "dialog",
+                            "outcome": "ok",
+                            "primary": true
+                        }
+                    ],
+                    "totals": {
+                        "clicks": 25,
+                        "dialogs": 1,
+                        "key_chords": 7,
+                        "keystrokes": 38,
+                        "primary": 19,
+                        "steps": 24,
+                        "typed_chars": 27
+                    }
+                },
+                {
+                    "acceptance": [
+                        {
+                            "condition": "shared_revision",
+                            "evidence": "edit 1 on branch main: parent rev_01a23431-d2d8-7cdf-96e8-04bc22f64916 -> new head rev_01a23431-d525-7ba1-b6d8-0118725ed7c3; edit 2 on branch main: parent rev_01a23431-d525-7ba1-b6d8-0118725ed7c3 -> new head rev_01a23431-d747-7c42-83bd-2a267281f848",
+                            "status": "met"
+                        },
+                        {
+                            "condition": "no_inactive_track_change",
+                            "evidence": "edit 1: active track 1, tracks changed 1; edit 2: active track 2, tracks changed 1",
+                            "status": "met"
+                        }
+                    ],
+                    "elapsed_ms": 1366.5705,
+                    "errors": [
+                    ],
+                    "index": 2,
+                    "oracles": [
+                        {
+                            "detail": "edit 1 on branch main: parent rev_01a23431-d2d8-7cdf-96e8-04bc22f64916 -> new head rev_01a23431-d525-7ba1-b6d8-0118725ed7c3",
+                            "name": "edit 1 is the next version on the same chain",
+                            "ok": true
+                        },
+                        {
+                            "detail": "edit 1: active track 1, tracks changed 1",
+                            "name": "edit 1 changed only the active track",
+                            "ok": true
+                        },
+                        {
+                            "detail": "edit 2 on branch main: parent rev_01a23431-d525-7ba1-b6d8-0118725ed7c3 -> new head rev_01a23431-d747-7c42-83bd-2a267281f848",
+                            "name": "edit 2 is the next version on the same chain",
+                            "ok": true
+                        },
+                        {
+                            "detail": "edit 2: active track 2, tracks changed 1",
+                            "name": "edit 2 changed only the active track",
+                            "ok": true
+                        },
+                        {
+                            "detail": "1 saved request(s); 5 versions",
+                            "name": "request stored without changing the song",
+                            "ok": true
+                        },
+                        {
+                            "detail": "base version -> candidate 172b8db07f7f: 1 added, 0 removed, 0 changed, 60 unchanged",
+                            "name": "labelled before/after differences shown",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "A/B through the single transport",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "export changed no music and no version",
+                            "ok": true
+                        },
+                        {
+                            "detail": "a second reader sees the same song",
+                            "name": "stored in the workspace",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "no network object",
+                            "ok": true
+                        }
+                    ],
+                    "outcome": "completed",
+                    "steps": [
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 1,
+                                "keystrokes": 2,
+                                "typed_chars": 0
+                            },
+                            "detail": "Edit workspace",
+                            "id": "edit_workspace",
+                            "method": "keys",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "note 4 of active track 1",
+                            "id": "select_note_1",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 1,
+                                "keystrokes": 1,
+                                "typed_chars": 0
+                            },
+                            "detail": "Up: one semitone",
+                            "id": "transpose_1",
+                            "method": "keys",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 1,
+                                "keystrokes": 2,
+                                "typed_chars": 0
+                            },
+                            "detail": "active track 1 -> 2",
+                            "id": "next_track",
+                            "method": "keys",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 1,
+                                "keystrokes": 1,
+                                "typed_chars": 0
+                            },
+                            "detail": "fit the song",
+                            "id": "show_track_notes",
+                            "method": "keys",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "note 16 of active track 2",
+                            "id": "select_note_2",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 1,
+                                "keystrokes": 1,
+                                "typed_chars": 0
+                            },
+                            "detail": "Up: one semitone",
+                            "id": "transpose_2",
+                            "method": "keys",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 2,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "View > Composer workbench",
+                            "id": "open_composer",
+                            "method": "menu",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Regions",
+                            "id": "regions_tab",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 2,
+                                "dialogs": 0,
+                                "key_chords": 2,
+                                "keystrokes": 6,
+                                "typed_chars": 2
+                            },
+                            "detail": "bars 2-3",
+                            "id": "region_bars",
+                            "method": "type",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 25,
+                                "typed_chars": 25
+                            },
+                            "detail": "",
+                            "id": "region_request",
+                            "method": "type",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Scope of this instruction (song version rev_01a23431-d747-7c42-83bd-2a267281f848):",
+                            "id": "show_scope",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Saved: bars 2-3, every track: make the bass busier here",
+                            "id": "save_request",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 2,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "View > Composer workbench",
+                            "id": "open_workbench_tab",
+                            "method": "menu",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "",
+                            "id": "proposals_tab",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "the manual edits detached the plan (plan state detached); Generate disabled; the workbench names the reason: The plan is detached (manual edit: Move 1 note in 1 track: 1 in track 1 MEL), so there are no proposals to make; the song keeps your edits. Load the plan again to compile it as a new version and work from it.",
+                            "id": "generate",
+                            "method": "click",
+                            "outcome": "refused_expected",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 2,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "View > Compare candidates",
+                            "id": "open_compare_dock",
+                            "method": "menu",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Candidates",
+                            "id": "candidates_tab",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 2,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Candidate 172b8db07f7fcce1 opened: differences, side by side, metrics, notes, preferences, revision, ranking, A/B (A = base, B = candidate). Nothing was changed.",
+                            "id": "open_candidate",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Differences",
+                            "id": "differences_tab",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "A/B",
+                            "id": "ab_tab",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "side B (candidate) holds the studio transport",
+                            "id": "hear_candidate",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 2,
+                                "dialogs": 1,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "",
+                            "id": "export_midi",
+                            "method": "menu",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "4 MIDI file(s) written",
+                            "id": "choose_folder",
+                            "method": "dialog",
+                            "outcome": "ok",
+                            "primary": true
+                        }
+                    ],
+                    "totals": {
+                        "clicks": 25,
+                        "dialogs": 1,
+                        "key_chords": 7,
+                        "keystrokes": 38,
+                        "primary": 19,
+                        "steps": 24,
+                        "typed_chars": 27
+                    }
+                }
+            ],
+            "stats": {
+                "attempted_steps": 72,
+                "completed": 3,
+                "completion_rate": 1,
+                "counts_stable": true,
+                "error_steps": 0,
+                "gap_steps": 0,
+                "interactions": {
+                    "clicks": 25,
+                    "dialogs": 1,
+                    "key_chords": 7,
+                    "keystrokes": 38,
+                    "primary": 19,
+                    "steps": 24,
+                    "typed_chars": 27
+                },
+                "refused_expected": 3,
+                "runs": 3,
+                "step_error_rate": 0,
+                "time_ms": {
+                    "max": 1490.9415,
+                    "median": 1488.8892,
+                    "min": 1366.5705
+                }
+            },
+            "title": "Professional session"
+        }
+    ],
+    "label": "scripted automation of the UI; not a usability result",
+    "method": "Each journey run opens the real studio window (Studio 2.0 shell, offscreen platform) on a new song workspace folder with temporary settings, an empty credential store, no audio device and no network; preconditions are prepared untimed by direct calls; the timed part delivers synthetic QTest mouse and key events to the real controls and answers modal dialogs inside their own event loop; oracles read the committed workspace state. Counts follow the MG-303/MG-314 conventions. Timing is a monotonic clock from the first counted step to the end of the oracles.",
+    "platform": "offscreen",
+    "qt_version": "6.11.1",
+    "runs": 3,
+    "schema": "mg.task.success.v1",
+    "scripted": true,
+    "source_revision": "4c95fc9bf8bde0ecc37a0e7ea1252b79c002c323"
+}

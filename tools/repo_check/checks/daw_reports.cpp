@@ -528,6 +528,13 @@ int reaperMain(const Context& ctx) {
     const fs::path root = resolveArg(ctx, ctx.args[0]);
     const bool write = std::find(ctx.args.begin() + 1, ctx.args.end(), "--write") != ctx.args.end();
     if (isFile(root / "inputs" / "manifest.json")) return reaperRun(root, write);
+    std::error_code ec;
+    if (!fs::exists(root, ec)) {
+        // Owner 2026-12-05: .autonomy/evidence/ is local only (not in git); absent runs are not a failure.
+        std::cout << "local evidence not available: " << ctx.args[0] << " (not in git; checked where present)\n"
+                  << "daw_reaper_reports: OK\n";
+        return 0;
+    }
     const auto runs = runDirs(root, "reaper-", "inputs/manifest.json");
     if (runs.empty()) {
         std::cout << "no REAPER run directories under " << ctx.args[0] << "\n";
@@ -761,6 +768,13 @@ int liveMain(const Context& ctx) {
     const fs::path root = resolveArg(ctx, ctx.args[0]);
     const bool write = std::find(ctx.args.begin() + 1, ctx.args.end(), "--write") != ctx.args.end();
     if (isFile(root / "inputs.json")) return liveRun(root, write);
+    std::error_code ec;
+    if (!fs::exists(root, ec)) {
+        // Owner 2026-12-05: .autonomy/evidence/ is local only (not in git); absent runs are not a failure.
+        std::cout << "local evidence not available: " << ctx.args[0] << " (not in git; checked where present)\n"
+                  << "daw_ableton_reports: OK\n";
+        return 0;
+    }
     const auto runs = runDirs(root, "ableton-", "inputs.json");
     if (runs.empty()) {
         std::cout << "no Ableton run directories under " << ctx.args[0] << "\n";

@@ -77,8 +77,12 @@ __pycache__/
 *.sf3
 *.wav
 
-# Gate evidence logs are tracked
-!.autonomy/**/*.log
+# Gate and run evidence is local only (owner 2026-12-05): the gate writes .autonomy/evidence/<feature>/<run id>/,
+# never committed. The ledger (.autonomy/ledger.json, tracked) keeps each check's command, exit code, log sha256, run id
+# and revision. Checkpoints and agent logs are no longer kept in git either.
+.autonomy/evidence/
+.autonomy/checkpoints/
+.autonomy/logs/
 
 # agent worktrees
 .claude/worktrees/
