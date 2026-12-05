@@ -85,6 +85,7 @@ struct ProductionSmf {
     std::vector<StemStats> stems;  // one per composition track
     Tick endTick = 0;
     int keyswitches = 0, laneEvents = 0;
+    midi::SmfExportReport midiReport;  // MG-830: rewrites and approximated keys of the song file (stems share them)
 };
 Result<ProductionSmf> buildProductionSmf(const Composition& c, const ProductionOptions& opt);
 // Conductor track + composition track `trackIndex` of an already built production file.
@@ -96,6 +97,7 @@ struct ProductionResult {
     std::string songSha256;
     int stems = 0, excluded = 0, keyswitches = 0, laneEvents = 0;
     Json metadata;  // stems.json document
+    midi::SmfExportReport midiReport;  // MG-830: export report of <name>.mid (files.front()), shown by the CLI
 };
 // Writes <parentDir>/<name>/ {<name>.mid, stems/NN-<track>.mid, stems.json, daw_import_checklist.md} through a
 // staging folder renamed into place; refuses an existing destination (production.exists) and leaves nothing behind

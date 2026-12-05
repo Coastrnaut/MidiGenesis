@@ -1,0 +1,2633 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-3/build/windows-msvc
+          Start  952: cli.mgl_compile_a
+          Start  845: cli.generate
+          Start  911: cli.campaign_clean
+          Start  953: cli.mgl_compile_b
+          Start 1006: core.regression_repin_clean
+          Start  222: test_export
+          Start  366: test_visual
+          Start  142: cli.av_package
+   1/1311 Test #1006: core.regression_repin_clean ........................   Passed    0.13 sec
+   2/1311 Test  #911: cli.campaign_clean .................................   Passed    0.14 sec
+          Start 1009: core.regression_repin_new
+          Start  147: cli.midi_export
+   3/1311 Test  #952: cli.mgl_compile_a ..................................   Passed    0.20 sec
+   4/1311 Test  #845: cli.generate .......................................   Passed    0.20 sec
+   5/1311 Test  #953: cli.mgl_compile_b ..................................   Passed    0.15 sec
+          Start  857: cli.export
+          Start  333: test_production_midi
+          Start  855: cli.generate_profile_metre_synthwave
+   6/1311 Test  #855: cli.generate_profile_metre_synthwave ...............   Passed    0.41 sec
+          Start  851: cli.generate_profile_metre_jazz_waltz
+   7/1311 Test  #851: cli.generate_profile_metre_jazz_waltz ..............   Passed    0.08 sec
+          Start  853: cli.generate_profile_metre_celtic_jig
+   8/1311 Test  #142: cli.av_package .....................................   Passed    0.57 sec
+          Start  983: cli.mgl_coverage_out
+   9/1311 Test  #853: cli.generate_profile_metre_celtic_jig ..............   Passed    0.08 sec
+          Start  987: cli.mgl_corpus_song_a
+  10/1311 Test  #147: cli.midi_export ....................................   Passed    0.60 sec
+          Start  969: cli.mgl_gate_d1_compile
+  11/1311 Test  #983: cli.mgl_coverage_out ...............................   Passed    0.05 sec
+          Start  971: cli.mgl_gate_e1_compile
+  12/1311 Test  #333: test_production_midi ...............................   Passed    0.62 sec
+          Start  988: cli.mgl_corpus_song_b
+  13/1311 Test  #969: cli.mgl_gate_d1_compile ............................   Passed    0.06 sec
+          Start  957: cli.mgl_decompile_midi
+  14/1311 Test  #987: cli.mgl_corpus_song_a ..............................   Passed    0.08 sec
+          Start  950: cli.mgl_format_out
+  15/1311 Test  #971: cli.mgl_gate_e1_compile ............................   Passed    0.07 sec
+          Start  976: cli.mgl_examples_out
+  16/1311 Test  #988: cli.mgl_corpus_song_b ..............................   Passed    0.06 sec
+          Start  975: cli.mgl_schema_out
+  17/1311 Test  #957: cli.mgl_decompile_midi .............................   Passed    0.05 sec
+          Start  128: cli.pipeline_project_setup
+  18/1311 Test  #976: cli.mgl_examples_out ...............................   Passed    0.04 sec
+          Start  912: cli.campaign_interrupted
+  19/1311 Test  #950: cli.mgl_format_out .................................   Passed    0.06 sec
+          Start  864: cli.export_midi_rewritten_song
+  20/1311 Test  #975: cli.mgl_schema_out .................................   Passed    0.04 sec
+          Start 1268: cli.listening_loop_package
+  21/1311 Test  #128: cli.pipeline_project_setup .........................   Passed    0.04 sec
+          Start  889: cli.analyze_profile_setup
+  22/1311 Test  #864: cli.export_midi_rewritten_song .....................   Passed    0.05 sec
+          Start 1021: governance.quality_gate
+  23/1311 Test #1268: cli.listening_loop_package .........................   Passed    0.05 sec
+          Start  925: governance.r6_ledger_cpp_validate_diff
+  24/1311 Test  #912: cli.campaign_interrupted ...........................   Passed    0.08 sec
+          Start  660: governance.baseline_negative
+  25/1311 Test  #889: cli.analyze_profile_setup ..........................   Passed    0.05 sec
+          Start  652: policy.repo_hygiene
+  26/1311 Test #1009: core.regression_repin_new ..........................   Passed    0.88 sec
+          Start  739: governance.final_reconcile_round4_negative
+  27/1311 Test  #366: test_visual ........................................   Passed    1.65 sec
+          Start 1281: governance.final_reconcile_round5_negative
+  28/1311 Test  #222: test_export ........................................   Passed    2.33 sec
+          Start  657: governance.sbom
+  29/1311 Test  #857: cli.export .........................................   Passed    2.87 sec
+          Start  806: governance.r6_premerge_freshness
+  30/1311 Test  #660: governance.baseline_negative .......................   Passed   16.97 sec
+          Start  927: governance.r6_ledger_cpp_record_diff
+  31/1311 Test  #652: policy.repo_hygiene ................................   Passed   18.65 sec
+          Start  779: ux.capability_map_negative
+  32/1311 Test  #739: governance.final_reconcile_round4_negative .........   Passed   22.28 sec
+          Start  773: oracle.metric_families
+  33/1311 Test #1281: governance.final_reconcile_round5_negative .........   Passed   25.06 sec
+          Start  658: governance.distribution
+  34/1311 Test  #806: governance.r6_premerge_freshness ...................   Passed   25.73 sec
+          Start  686: governance.round3_migration
+  35/1311 Test  #779: ux.capability_map_negative .........................   Passed   10.90 sec
+          Start  714: governance.source_register_negative
+  36/1311 Test  #686: governance.round3_migration ........................   Passed    1.99 sec
+          Start 1126: core.candidate_browser
+  37/1311 Test  #657: governance.sbom ....................................   Passed   31.22 sec
+          Start  656: governance.run_gates_worktree
+  38/1311 Test  #658: governance.distribution ............................   Passed   20.57 sec
+          Start  675: governance.threat_model_negative
+  39/1311 Test  #714: governance.source_register_negative ................   Passed   22.26 sec
+          Start  674: governance.qt_free_core_selftest
+  40/1311 Test #1126: core.candidate_browser .............................   Passed   25.65 sec
+          Start  744: governance.reconcile_no_side_effects
+  41/1311 Test  #773: oracle.metric_families .............................   Passed   38.51 sec
+          Start  672: governance.architecture
+  42/1311 Test  #675: governance.threat_model_negative ...................   Passed   19.73 sec
+          Start  316: test_orch_iteration
+  43/1311 Test  #672: governance.architecture ............................   Passed   12.22 sec
+          Start  839: catalog.cli_reachability
+  44/1311 Test  #656: governance.run_gates_worktree ......................   Passed   45.92 sec
+          Start  688: governance.round4_migration
+  45/1311 Test  #674: governance.qt_free_core_selftest ...................   Passed   28.69 sec
+          Start  811: governance.r6_spec_frozen_at_gate
+  46/1311 Test  #688: governance.round4_migration ........................   Passed   12.15 sec
+          Start  691: governance.round5_migration
+  47/1311 Test  #691: governance.round5_migration ........................   Passed    4.90 sec
+          Start  770: docs.round3_guides_negative
+  48/1311 Test  #839: catalog.cli_reachability ...........................   Passed   22.98 sec
+          Start  677: governance.protocol_negative
+  49/1311 Test  #744: governance.reconcile_no_side_effects ...............   Passed   41.75 sec
+          Start  929: governance.r6_ledger_cpp_lint_diff
+  50/1311 Test  #316: test_orch_iteration ................................   Passed   36.16 sec
+          Start  928: governance.r6_ledger_cpp_set_diff
+  51/1311 Test  #677: governance.protocol_negative .......................   Passed   16.53 sec
+          Start  698: governance.r6_holdout_sealed
+  52/1311 Test  #770: docs.round3_guides_negative ........................   Passed   17.60 sec
+          Start  671: governance.architecture_negative
+  53/1311 Test  #811: governance.r6_spec_frozen_at_gate ..................   Passed   33.47 sec
+          Start  655: governance.ledger_wording
+  54/1311 Test  #655: governance.ledger_wording ..........................   Passed    7.53 sec
+          Start  712: governance.research_register
+  55/1311 Test  #698: governance.r6_holdout_sealed .......................   Passed   12.43 sec
+          Start  810: governance.r6_merge_order
+  56/1311 Test  #671: governance.architecture_negative ...................   Passed   12.32 sec
+          Start  755: docs.check
+  57/1311 Test  #927: governance.r6_ledger_cpp_record_diff ...............   Passed  110.64 sec
+          Start 1272: governance.lab_bin_drop
+  58/1311 Test  #712: governance.research_register .......................   Passed   11.04 sec
+          Start  815: governance.r6_repin_cause
+  59/1311 Test  #810: governance.r6_merge_order ..........................   Passed    8.04 sec
+          Start 1057: core.pianoroll_stress
+  60/1311 Test #1272: governance.lab_bin_drop ............................   Passed    5.88 sec
+          Start  654: governance.ledger_validator
+  61/1311 Test  #928: governance.r6_ledger_cpp_set_diff ..................   Passed   36.12 sec
+          Start  699: governance.r6_fixture_manifest
+  62/1311 Test  #755: docs.check .........................................   Passed   13.96 sec
+          Start   12: core.song_tension
+  63/1311 Test  #815: governance.r6_repin_cause ..........................   Passed    9.49 sec
+          Start  114: core.full_song_standalone
+  64/1311 Test  #929: governance.r6_ledger_cpp_lint_diff .................   Passed   46.21 sec
+          Start 1114: core.arrangement_integration
+  65/1311 Test  #654: governance.ledger_validator ........................   Passed   10.84 sec
+          Start  562: test_provider_studio
+  66/1311 Test  #699: governance.r6_fixture_manifest .....................   Passed    7.79 sec
+          Start  707: governance.r6_runner_bin_root
+  67/1311 Test #1057: core.pianoroll_stress ..............................   Passed   15.40 sec
+          Start  212: test_counterpoint_expansion
+  68/1311 Test   #12: core.song_tension ..................................   Passed   12.95 sec
+          Start  667: governance.qt_forward_decl
+  69/1311 Test  #562: test_provider_studio ...............................   Passed    9.01 sec
+          Start    5: build.qt_free_core_guard
+  70/1311 Test  #114: core.full_song_standalone ..........................   Passed   12.48 sec
+          Start  814: governance.r6_pin_manifest
+  71/1311 Test  #707: governance.r6_runner_bin_root ......................   Passed    8.53 sec
+          Start  676: governance.threat_model
+  72/1311 Test #1021: governance.quality_gate ............................   Passed  154.87 sec
+          Start  746: governance.handoff_negative
+  73/1311 Test #1114: core.arrangement_integration .......................   Passed   12.17 sec
+          Start 1092: core.workspace_history_integration_standalone
+  74/1311 Test  #212: test_counterpoint_expansion ........................   Passed    9.80 sec
+          Start  727: governance.evaluation_protocol_negative
+  75/1311 Test  #676: governance.threat_model ............................   Passed    4.39 sec
+          Start  737: governance.final_reconcile
+  76/1311 Test    #5: build.qt_free_core_guard ...........................   Passed    6.87 sec
+          Start  683: governance.owner_scripts
+  77/1311 Test  #746: governance.handoff_negative ........................   Passed    6.00 sec
+          Start  387: test_local_compatible
+  78/1311 Test  #814: governance.r6_pin_manifest .........................   Passed    7.02 sec
+          Start  694: governance.round6_bootstrap
+  79/1311 Test  #667: governance.qt_forward_decl .........................   Passed    9.68 sec
+          Start  783: ux.wireframes_negative
+  80/1311 Test  #694: governance.round6_bootstrap ........................   Passed    1.08 sec
+          Start  781: ux.glossary_negative
+  81/1311 Test  #737: governance.final_reconcile .........................   Passed    4.96 sec
+          Start  926: governance.r6_ledger_cpp_negative
+  82/1311 Test  #727: governance.evaluation_protocol_negative ............   Passed    6.18 sec
+          Start  735: governance.provider_privacy_negative
+  83/1311 Test  #683: governance.owner_scripts ...........................   Passed    5.95 sec
+          Start  706: governance.r6_runner_wrong_build
+  84/1311 Test #1092: core.workspace_history_integration_standalone ......   Passed   10.85 sec
+          Start  796: docs.round4_research_negative
+  85/1311 Test  #783: ux.wireframes_negative .............................   Passed    6.15 sec
+          Start  834: catalog.semantic_diversity
+  86/1311 Test  #781: ux.glossary_negative ...............................   Passed    6.44 sec
+          Start  718: governance.research_backlog_negative
+  87/1311 Test  #387: test_local_compatible ..............................   Passed    8.60 sec
+          Start 1027: release.offline_smoke
+  88/1311 Test  #735: governance.provider_privacy_negative ...............   Passed    6.41 sec
+          Start  600: test_studio_checkpoint
+  89/1311 Test  #706: governance.r6_runner_wrong_build ...................   Passed    5.61 sec
+          Start  787: ux.trust_language_negative
+  90/1311 Test  #796: docs.round4_research_negative ......................   Passed    5.39 sec
+          Start  659: governance.qt_attribution
+  91/1311 Test  #926: governance.r6_ledger_cpp_negative ..................   Passed    9.95 sec
+          Start  771: docs.check_negative
+  92/1311 Test  #718: governance.research_backlog_negative ...............   Passed    5.33 sec
+          Start  818: governance.round5_journey_record_hygiene
+  93/1311 Test  #834: catalog.semantic_diversity .........................   Passed    7.52 sec
+          Start  171: cli.r6_version_json
+  94/1311 Test #1027: release.offline_smoke ..............................   Passed    6.37 sec
+          Start  122: benchmark.comparative_report
+  95/1311 Test  #787: ux.trust_language_negative .........................   Passed    4.55 sec
+          Start  113: core.durable_critique_standalone
+  96/1311 Test  #600: test_studio_checkpoint .............................   Passed    5.88 sec
+          Start  807: governance.r6_ledger_lint
+  97/1311 Test  #659: governance.qt_attribution ..........................   Passed    5.15 sec
+          Start 1024: governance.offline_probe_negative
+  98/1311 Test  #171: cli.r6_version_json ................................   Passed    1.83 sec
+          Start  531: test_memory_budget
+  99/1311 Test  #771: docs.check_negative ................................   Passed    4.17 sec
+          Start  813: governance.r6_update_goldens_report
+ 100/1311 Test  #818: governance.round5_journey_record_hygiene ...........   Passed    5.21 sec
+          Start  776: oracle.study_statistics
+ 101/1311 Test  #113: core.durable_critique_standalone ...................   Passed    5.17 sec
+          Start  321: test_orch_revision
+ 102/1311 Test  #925: governance.r6_ledger_cpp_validate_diff .............   Passed  181.53 sec
+          Start  218: test_dynamical_systems
+ 103/1311 Test  #122: benchmark.comparative_report .......................   Passed    6.33 sec
+          Start  748: governance.release_docs_negative
+ 104/1311 Test #1024: governance.offline_probe_negative ..................   Passed    5.14 sec
+          Start  378: test_endpoint_policy
+ 105/1311 Test  #813: governance.r6_update_goldens_report ................   Passed    3.96 sec
+          Start  708: governance.r6_claim_table_rules_frozen
+ 106/1311 Test  #807: governance.r6_ledger_lint ..........................   Passed    5.51 sec
+          Start  642: governance.screenshot_inventory_selftest
+ 107/1311 Test  #531: test_memory_budget .................................   Passed    4.86 sec
+          Start  777: oracle.validity_statistics
+ 108/1311 Test  #776: oracle.study_statistics ............................   Passed    2.91 sec
+          Start  400: test_provider_local
+ 109/1311 Test  #642: governance.screenshot_inventory_selftest ...........   Passed    2.16 sec
+          Start  812: governance.r6_mcp_interop_structural
+ 110/1311 Test  #777: oracle.validity_statistics .........................   Passed    2.21 sec
+          Start  570: test_render_fallback
+ 111/1311 Test  #708: governance.r6_claim_table_rules_frozen .............   Passed    3.30 sec
+          Start   28: core.specialist_roles
+ 112/1311 Test  #218: test_dynamical_systems .............................   Passed    4.05 sec
+          Start  504: test_journey_followups
+ 113/1311 Test  #321: test_orch_revision .................................   Passed    4.33 sec
+          Start  785: design.tokens_negative
+ 114/1311 Test  #378: test_endpoint_policy ...............................   Passed    5.34 sec
+          Start  426: governance.workspace_fault_oracle
+ 115/1311 Test  #400: test_provider_local ................................   Passed    5.14 sec
+          Start  794: docs.guide_facts_negative
+ 116/1311 Test  #785: design.tokens_negative .............................   Passed    2.42 sec
+          Start  597: test_studio_autosave
+ 117/1311 Test  #812: governance.r6_mcp_interop_structural ...............   Passed    4.21 sec
+          Start 1088: core.workspace_history_search_standalone
+ 118/1311 Test  #504: test_journey_followups .............................   Passed    3.28 sec
+          Start  404: test_provider_smoke
+ 119/1311 Test  #748: governance.release_docs_negative ...................   Passed    6.82 sec
+          Start 1073: core.mcp_usability_standalone
+ 120/1311 Test   #28: core.specialist_roles ..............................   Passed    4.17 sec
+          Start  670: governance.gate_evidence_negative
+ 121/1311 Test  #570: test_render_fallback ...............................   Passed    4.69 sec
+          Start   32: core.melody_guards
+ 122/1311 Test  #794: docs.guide_facts_negative ..........................   Passed    2.32 sec
+          Start  346: test_security
+ 123/1311 Test  #426: governance.workspace_fault_oracle ..................   Passed    3.14 sec
+          Start  560: test_provider_panel
+ 124/1311 Test  #597: test_studio_autosave ...............................   Passed    3.35 sec
+          Start  704: governance.r6_runner_method_gate
+ 125/1311 Test  #670: governance.gate_evidence_negative ..................   Passed    2.09 sec
+          Start  205: test_comparative_benchmark
+ 126/1311 Test #1073: core.mcp_usability_standalone ......................   Passed    4.44 sec
+          Start 1025: governance.evidence_map_negative
+ 127/1311 Test  #404: test_provider_smoke ................................   Passed    4.60 sec
+          Start  923: cli.unknown_option
+ 128/1311 Test  #346: test_security ......................................   Passed    3.58 sec
+          Start  867: cli.analyze_all_metrics
+ 129/1311 Test #1088: core.workspace_history_search_standalone ...........   Passed    4.98 sec
+          Start  247: test_mcp_fuzz
+ 130/1311 Test  #704: governance.r6_runner_method_gate ...................   Passed    2.14 sec
+          Start  716: ux.task_analysis_negative
+ 131/1311 Test  #560: test_provider_panel ................................   Passed    3.40 sec
+          Start  792: docs.guide_privacy_security
+ 132/1311 Test   #32: core.melody_guards .................................   Passed    4.12 sec
+          Start  313: test_orch_form
+ 133/1311 Test  #792: docs.guide_privacy_security ........................   Passed    1.26 sec
+          Start  385: test_llm_client
+ 134/1311 Test  #205: test_comparative_benchmark .........................   Passed    3.81 sec
+          Start  388: test_local_detect
+ 135/1311 Test #1025: governance.evidence_map_negative ...................   Passed    2.27 sec
+          Start  848: cli.render
+ 136/1311 Test  #716: ux.task_analysis_negative ..........................   Passed    2.06 sec
+          Start  793: docs.guide_developer_architecture
+ 137/1311 Test  #247: test_mcp_fuzz ......................................   Passed    2.85 sec
+          Start  319: test_orch_orchestrator
+ 138/1311 Test  #867: cli.analyze_all_metrics ............................   Passed    3.23 sec
+          Start  849: export.musicxml_xsd
+ 139/1311 Test  #793: docs.guide_developer_architecture ..................   Passed    1.20 sec
+          Start 1311: oracle.song_fit
+ 140/1311 Test  #923: cli.unknown_option .................................   Passed    3.58 sec
+          Start  791: docs.guide_ai_composer
+ 141/1311 Test  #313: test_orch_form .....................................   Passed    2.94 sec
+          Start  730: governance.accessibility_claims
+ 142/1311 Test  #791: docs.guide_ai_composer .............................   Passed    1.15 sec
+          Start  799: governance.r6_readme_status
+ 143/1311 Test  #848: cli.render .........................................   Passed    2.56 sec
+          Start  916: cli.r6_studio_deterministic
+ 144/1311 Test #1311: oracle.song_fit ....................................   Passed    1.55 sec
+          Start  850: export.musicxml_xsd_dotnet
+ 145/1311 Test  #849: export.musicxml_xsd ................................   Passed    1.88 sec
+          Start  325: test_orch_transition
+ 146/1311 Test  #385: test_llm_client ....................................   Passed    3.76 sec
+          Start  516: test_layered_roll_gate
+ 147/1311 Test  #319: test_orch_orchestrator .............................   Passed    2.70 sec
+          Start  558: test_provider_entrypoints
+ 148/1311 Test  #388: test_local_detect ..................................   Passed    3.61 sec
+          Start  709: governance.r6_runner_refuses_changed_hash
+ 149/1311 Test  #730: governance.accessibility_claims ....................   Passed    2.99 sec
+          Start  124: metrics.validity_report
+ 150/1311 Test  #916: cli.r6_studio_deterministic ........................   Passed    1.85 sec
+          Start   31: core.mcp_standalone
+ 151/1311 Test  #850: export.musicxml_xsd_dotnet .........................   Passed    1.77 sec
+          Start  310: test_orch_counterpoint
+ 152/1311 Test  #799: governance.r6_readme_status ........................   Passed    2.35 sec
+          Start 1289: workspace.ws_compose_cli
+ 153/1311 Test  #516: test_layered_roll_gate .............................   Passed    2.00 sec
+          Start  824: governance.active_scope_negative
+ 154/1311 Test  #709: governance.r6_runner_refuses_changed_hash ..........   Passed    2.05 sec
+          Start  800: docs.r6_readme_loopback_wording
+ 155/1311 Test  #558: test_provider_entrypoints ..........................   Passed    2.11 sec
+          Start  308: test_orch_context
+ 156/1311 Test  #824: governance.active_scope_negative ...................   Passed    0.60 sec
+          Start  630: midi.roundtrip_probe_self_check
+ 157/1311 Test #1289: workspace.ws_compose_cli ...........................   Passed    1.33 sec
+          Start  631: midi.roundtrip_probe_self_check_drop
+ 158/1311 Test  #325: test_orch_transition ...............................   Passed    3.19 sec
+          Start  662: governance.ci_evidence
+ 159/1311 Test  #800: docs.r6_readme_loopback_wording ....................   Passed    1.10 sec
+          Start  595: test_streaming_studio
+ 160/1311 Test  #310: test_orch_counterpoint .............................   Passed    2.55 sec
+          Start   65: mcp.export_musicxml_xsd
+ 161/1311 Test  #124: metrics.validity_report ............................   Passed    3.00 sec
+          Start  741: governance.ia_catalogue_negative
+ 162/1311 Test   #31: core.mcp_standalone ................................   Passed    3.13 sec
+          Start  506: test_key_file_panel
+ 163/1311 Test  #662: governance.ci_evidence .............................   Passed    1.64 sec
+          Start  429: test_resume_routing_sqlite
+ 164/1311 Test  #308: test_orch_context ..................................   Passed    2.32 sec
+          Start  543: test_open_progress
+ 165/1311 Test  #741: governance.ia_catalogue_negative ...................   Passed    1.17 sec
+          Start 1280: docs.round5_handoff_negative
+ 166/1311 Test  #630: midi.roundtrip_probe_self_check ....................   Passed    2.74 sec
+          Start  419: test_workspace_sqlite
+ 167/1311 Test  #429: test_resume_routing_sqlite .........................   Passed    1.01 sec
+          Start  816: governance.r6_model_ref_single_source
+ 168/1311 Test  #631: midi.roundtrip_probe_self_check_drop ...............   Passed    2.74 sec
+          Start  425: test_workspace_crash
+ 169/1311 Test  #543: test_open_progress .................................   Passed    1.08 sec
+          Start  112: core.parallel_roles_standalone
+ 170/1311 Test   #65: mcp.export_musicxml_xsd ............................   Passed    1.75 sec
+          Start  701: governance.r6_corpus_census
+ 171/1311 Test  #506: test_key_file_panel ................................   Passed    1.51 sec
+          Start  309: test_orch_coordination
+ 172/1311 Test  #595: test_streaming_studio ..............................   Passed    2.67 sec
+          Start  351: test_staged_campaign
+ 173/1311 Test #1280: docs.round5_handoff_negative .......................   Passed    1.08 sec
+          Start  802: docs.r6_spec215_soft_tempo
+ 174/1311 Test  #425: test_workspace_crash ...............................   Passed    0.95 sec
+          Start  440: test_ws_cli
+ 175/1311 Test  #419: test_workspace_sqlite ..............................   Passed    1.18 sec
+          Start  919: cli.r6_param_integrity
+ 176/1311 Test  #351: test_staged_campaign ...............................   Passed    0.99 sec
+          Start  201: test_canonic_forms
+ 177/1311 Test  #802: docs.r6_spec215_soft_tempo .........................   Passed    1.09 sec
+          Start  314: test_orch_genre
+ 178/1311 Test  #112: core.parallel_roles_standalone .....................   Passed    1.83 sec
+          Start  459: test_ai_connection_wiring
+ 179/1311 Test  #919: cli.r6_param_integrity .............................   Passed    1.02 sec
+          Start  823: governance.active_scope
+ 180/1311 Test  #701: governance.r6_corpus_census ........................   Passed    2.00 sec
+          Start 1310: governance.qt_tests_headless
+ 181/1311 Test  #816: governance.r6_model_ref_single_source ..............   Passed    2.22 sec
+          Start  231: test_human_study
+ 182/1311 Test  #309: test_orch_coordination .............................   Passed    2.20 sec
+          Start  267: test_metric_catalog
+ 183/1311 Test  #440: test_ws_cli ........................................   Passed    1.40 sec
+          Start   84: core.orchestration_standalone
+ 184/1311 Test  #459: test_ai_connection_wiring ..........................   Passed    1.60 sec
+          Start  479: test_composer_session
+ 185/1311 Test #1310: governance.qt_tests_headless .......................   Passed    2.10 sec
+          Start  703: governance.r6_runner
+ 186/1311 Test  #201: test_canonic_forms .................................   Passed    3.10 sec
+          Start 1288: core.revision_route_compose
+ 187/1311 Test   #84: core.orchestration_standalone ......................   Passed    2.49 sec
+          Start  830: benchmark.round1_audit_unit
+ 188/1311 Test  #314: test_orch_genre ....................................   Passed    3.21 sec
+          Start  829: benchmark.round1_tool_mutation
+ 189/1311 Test  #823: governance.active_scope ............................   Passed    2.96 sec
+          Start  168: core.audio_integration
+ 190/1311 Test  #231: test_human_study ...................................   Passed    3.51 sec
+          Start  915: cli.r6_studio_core
+ 191/1311 Test  #479: test_composer_session ..............................   Passed    2.23 sec
+          Start 1209: core.stress_fixtures
+ 192/1311 Test  #267: test_metric_catalog ................................   Passed    3.71 sec
+          Start  296: test_mgl_robustness
+ 193/1311 Test  #830: benchmark.round1_audit_unit ........................   Passed    1.25 sec
+          Start  757: docs.mgl_grammar_complete_negative
+ 194/1311 Test  #703: governance.r6_runner ...............................   Passed    2.17 sec
+          Start 1287: cli.adherence
+ 195/1311 Test  #915: cli.r6_studio_core .................................   Passed    1.19 sec
+          Start  403: test_provider_settings
+ 196/1311 Test  #757: docs.mgl_grammar_complete_negative .................   Passed    0.81 sec
+          Start  826: governance.edit_paths_negative
+ 197/1311 Test #1287: cli.adherence ......................................   Passed    0.54 sec
+          Start  418: test_worker_host
+ 198/1311 Test  #829: benchmark.round1_tool_mutation .....................   Passed    2.04 sec
+          Start 1023: governance.offline_probe_selftest
+ 199/1311 Test #1288: core.revision_route_compose ........................   Passed    2.55 sec
+          Start  154: oracle.production_midi_negative
+ 200/1311 Test  #168: core.audio_integration .............................   Passed    2.17 sec
+          Start 1005: core.regression_selftest
+ 201/1311 Test  #826: governance.edit_paths_negative .....................   Passed    0.38 sec
+          Start  599: test_studio_branch_switch
+ 202/1311 Test  #403: test_provider_settings .............................   Passed    0.50 sec
+          Start  203: test_chunked_render
+ 203/1311 Test  #154: oracle.production_midi_negative ....................   Passed    0.44 sec
+          Start  710: governance.r6_runner_null_report
+ 204/1311 Test  #296: test_mgl_robustness ................................   Passed    1.70 sec
+          Start 1273: docs.song_album_guide_mg640
+ 205/1311 Test  #418: test_worker_host ...................................   Passed    1.05 sec
+          Start  711: governance.r6_stats_parity
+ 206/1311 Test  #599: test_studio_branch_switch ..........................   Passed    0.81 sec
+          Start  444: workspace.cli_option_unknown
+ 207/1311 Test #1209: core.stress_fixtures ...............................   Passed    2.38 sec
+          Start  809: governance.r6_generated_files_regenerated
+ 208/1311 Test #1273: docs.song_album_guide_mg640 ........................   Passed    0.55 sec
+          Start  245: test_mcp_evolution
+ 209/1311 Test #1023: governance.offline_probe_selftest ..................   Passed    1.38 sec
+          Start  489: test_document_workspace
+ 210/1311 Test  #203: test_chunked_render ................................   Passed    1.29 sec
+          Start  123: benchmark.comparative_reduced
+ 211/1311 Test  #710: governance.r6_runner_null_report ...................   Passed    1.18 sec
+          Start  586: test_session_workspace
+ 212/1311 Test  #444: workspace.cli_option_unknown .......................   Passed    0.92 sec
+          Start  838: catalog.engine_limits
+ 213/1311 Test #1005: core.regression_selftest ...........................   Passed    1.79 sec
+          Start  756: docs.mgl_grammar_complete
+ 214/1311 Test  #245: test_mcp_evolution .................................   Passed    1.15 sec
+          Start  533: test_mgl_editor
+ 215/1311 Test  #489: test_document_workspace ............................   Passed    1.09 sec
+          Start 1274: docs.song_album_guide_negative
+ 216/1311 Test  #756: docs.mgl_grammar_complete ..........................   Passed    0.64 sec
+          Start  443: workspace.cli_option_needs_value
+ 217/1311 Test  #711: governance.r6_stats_parity .........................   Passed    1.77 sec
+          Start 1148: core.workspace_backup_schedule_standalone
+ 218/1311 Test  #586: test_session_workspace .............................   Passed    1.24 sec
+          Start  607: test_studio_restore
+ 219/1311 Test  #123: benchmark.comparative_reduced ......................   Passed    1.46 sec
+          Start  393: test_playback_library
+ 220/1311 Test  #809: governance.r6_generated_files_regenerated ..........   Passed    2.27 sec
+          Start  431: test_session_gate_sqlite
+ 221/1311 Test  #838: catalog.engine_limits ..............................   Passed    1.41 sec
+          Start  702: governance.r6_critique_stored_corpus
+ 222/1311 Test #1274: docs.song_album_guide_negative .....................   Passed    1.09 sec
+          Start  532: test_mgl_advanced_panel
+ 223/1311 Test  #533: test_mgl_editor ....................................   Passed    1.26 sec
+          Start  399: test_provider_integration_gate
+ 224/1311 Test #1148: core.workspace_backup_schedule_standalone ..........   Passed    1.07 sec
+          Start  760: docs.round3_guide_mg574
+ 225/1311 Test  #607: test_studio_restore ................................   Passed    0.91 sec
+          Start  801: docs.r6_engines_determinism_scope
+ 226/1311 Test  #443: workspace.cli_option_needs_value ...................   Passed    1.30 sec
+          Start  477: test_composer_resume_run
+ 227/1311 Test  #393: test_playback_library ..............................   Passed    1.05 sec
+          Start  759: docs.round3_guide_mg573
+ 228/1311 Test  #431: test_session_gate_sqlite ...........................   Passed    0.88 sec
+          Start  769: docs.round4_guide_mg604
+ 229/1311 Test  #532: test_mgl_advanced_panel ............................   Passed    0.84 sec
+          Start  705: governance.r6_runner_raw_p_only
+ 230/1311 Test  #760: docs.round3_guide_mg574 ............................   Passed    0.72 sec
+          Start  465: test_async_jobs
+ 231/1311 Test  #399: test_provider_integration_gate .....................   Passed    0.87 sec
+          Start  922: cli.option_needs_value
+ 232/1311 Test  #477: test_composer_resume_run ...........................   Passed    0.67 sec
+          Start  394: test_privacy_payload
+ 233/1311 Test  #801: docs.r6_engines_determinism_scope ..................   Passed    0.89 sec
+          Start  924: governance.r6_ledger_cpp_roundtrip
+ 234/1311 Test  #759: docs.round3_guide_mg573 ............................   Passed    0.61 sec
+          Start  803: governance.r6_citations_recount
+ 235/1311 Test  #394: test_privacy_payload ...............................   Passed    0.16 sec
+          Start  661: governance.baseline_integrity
+ 236/1311 Test  #702: governance.r6_critique_stored_corpus ...............   Passed    1.39 sec
+          Start  374: test_consent
+ 237/1311 Test  #769: docs.round4_guide_mg604 ............................   Passed    0.58 sec
+          Start  540: test_noncolor_cues
+ 238/1311 Test  #922: cli.option_needs_value .............................   Passed    0.38 sec
+          Start  918: cli.r6_ws_starts_without_qt_path
+ 239/1311 Test  #540: test_noncolor_cues .................................   Passed    0.14 sec
+          Start  821: governance.r6_repo_check_helpers
+ 240/1311 Test  #661: governance.baseline_integrity ......................   Passed    0.26 sec
+          Start  372: test_claude_messages
+ 241/1311 Test  #705: governance.r6_runner_raw_p_only ....................   Passed    0.65 sec
+          Start  427: test_provider_budget_sqlite
+ 242/1311 Test  #918: cli.r6_ws_starts_without_qt_path ...................   Passed    0.26 sec
+          Start  994: cli.mgl_patch_flow
+ 243/1311 Test  #465: test_async_jobs ....................................   Passed    0.79 sec
+          Start  804: governance.r6_citations_cache_hashes
+ 244/1311 Test  #994: cli.mgl_patch_flow .................................   Passed    0.17 sec
+          Start 1294: core.variant_ranking
+ 245/1311 Test  #803: governance.r6_citations_recount ....................   Passed    0.65 sec
+          Start  805: governance.r6_citations_keys
+ 246/1311 Test  #924: governance.r6_ledger_cpp_roundtrip .................   Passed    0.72 sec
+          Start  678: governance.protocol
+ 247/1311 Test  #427: test_provider_budget_sqlite ........................   Passed    0.41 sec
+          Start  917: cli.r6_studio_core_host_parity
+ 248/1311 Test  #374: test_consent .......................................   Passed    0.75 sec
+          Start  762: docs.panel_reference_negative
+ 249/1311 Test  #821: governance.r6_repo_check_helpers ...................   Passed    0.60 sec
+          Start  758: docs.round3_guide_mg572
+ 250/1311 Test  #917: cli.r6_studio_core_host_parity .....................   Passed    0.32 sec
+          Start   11: core.mgl_tension_cadence
+ 251/1311 Test  #762: docs.panel_reference_negative ......................   Passed    0.45 sec
+          Start  534: test_mgl_workspace
+ 252/1311 Test  #804: governance.r6_citations_cache_hashes ...............   Passed    0.93 sec
+ 253/1311 Test  #372: test_claude_messages ...............................   Passed    1.20 sec
+          Start  411: test_streaming_preview
+          Start  808: governance.r6_test_lists_per_area
+ 254/1311 Test  #805: governance.r6_citations_keys .......................   Passed    0.84 sec
+ 255/1311 Test  #678: governance.protocol ................................   Passed    0.81 sec
+ 256/1311 Test #1294: core.variant_ranking ...............................   Passed    0.88 sec
+ 257/1311 Test  #758: docs.round3_guide_mg572 ............................   Passed    0.66 sec
+          Start  693: governance.ledger_extend_round5_negative
+ 258/1311 Test   #11: core.mgl_tension_cadence ...........................   Passed    0.67 sec
+          Start  673: governance.qt_free_core
+ 259/1311 Test  #534: test_mgl_workspace .................................   Passed    0.60 sec
+          Start  377: test_credentials
+ 260/1311 Test  #411: test_streaming_preview .............................   Passed    0.52 sec
+          Start  367: test_voice_leading
+ 261/1311 Test  #377: test_credentials ...................................   Passed    0.33 sec
+          Start  621: test_variant_generation_panel
+ 262/1311 Test  #808: governance.r6_test_lists_per_area ..................   Passed    0.68 sec
+          Start  788: ux.usability_baseline_negative
+ 263/1311 Test  #673: governance.qt_free_core ............................   Passed    0.72 sec
+          Start  226: test_genre_profiles
+ 264/1311 Test  #621: test_variant_generation_panel ......................   Passed    0.54 sec
+          Start 1004: core.regression_library
+ 265/1311 Test  #367: test_voice_leading .................................   Passed    0.80 sec
+          Start  274: test_metric_pitch
+ 266/1311 Test  #788: ux.usability_baseline_negative .....................   Passed    0.65 sec
+          Start  373: test_cloud_regression
+ 267/1311 Test  #373: test_cloud_regression ..............................   Passed    0.55 sec
+          Start 1083: core.workspace_version_diff_standalone
+ 268/1311 Test  #226: test_genre_profiles ................................   Passed    1.19 sec
+          Start  422: test_workspace_versions
+ 269/1311 Test #1004: core.regression_library ............................   Passed    1.37 sec
+          Start  798: docs.round5_research_negative
+ 270/1311 Test  #274: test_metric_pitch ..................................   Passed    1.27 sec
+          Start  198: test_campaign
+ 271/1311 Test  #422: test_workspace_versions ............................   Passed    0.87 sec
+          Start  664: governance.keyboard_journey_negative
+ 272/1311 Test  #798: docs.round5_research_negative ......................   Passed    1.19 sec
+ 273/1311 Test #1083: core.workspace_version_diff_standalone .............   Passed    1.88 sec
+          Start  280: test_metric_voice
+          Start  790: research.review_gate_negative
+ 274/1311 Test  #198: test_campaign ......................................   Passed    1.55 sec
+          Start  729: governance.accessibility_review_negative
+ 275/1311 Test  #664: governance.keyboard_journey_negative ...............   Passed    1.15 sec
+          Start  287: test_mgl_decompiler
+ 276/1311 Test  #729: governance.accessibility_review_negative ...........   Passed    1.08 sec
+          Start  272: test_metric_harmonic
+ 277/1311 Test  #280: test_metric_voice ..................................   Passed    1.50 sec
+          Start  743: governance.release_readiness
+ 278/1311 Test  #287: test_mgl_decompiler ................................   Passed    1.23 sec
+          Start  717: governance.research_backlog
+ 279/1311 Test  #790: research.review_gate_negative ......................   Passed    1.40 sec
+          Start  653: policy.secret_scan_negative
+ 280/1311 Test  #653: policy.secret_scan_negative ........................   Passed    0.19 sec
+          Start  582: test_run_policy_panel
+ 281/1311 Test  #743: governance.release_readiness .......................   Passed    0.46 sec
+          Start  740: governance.ia_catalogue
+ 282/1311 Test  #717: governance.research_backlog ........................   Passed    0.54 sec
+          Start  666: governance.owner_walkthrough_negative
+ 283/1311 Test  #582: test_run_policy_panel ..............................   Passed    0.27 sec
+          Start   33: core.genre_presets
+ 284/1311 Test  #272: test_metric_harmonic ...............................   Passed    0.88 sec
+          Start  463: test_arrangement_integration
+ 285/1311 Test  #740: governance.ia_catalogue ............................   Passed    0.65 sec
+          Start  842: core.metric_catalog_target
+ 286/1311 Test  #463: test_arrangement_integration .......................   Passed    0.31 sec
+          Start  195: test_blind_listening
+ 287/1311 Test  #666: governance.owner_walkthrough_negative ..............   Passed    0.55 sec
+          Start  778: ux.capability_map
+ 288/1311 Test   #33: core.genre_presets .................................   Passed    0.80 sec
+          Start   69: mcp.stdio_legacy
+ 289/1311 Test  #842: core.metric_catalog_target .........................   Passed    0.60 sec
+          Start  669: governance.gate_evidence
+ 290/1311 Test  #195: test_blind_listening ...............................   Passed    0.70 sec
+          Start   70: mcp.stdio_modern
+ 291/1311 Test  #778: ux.capability_map ..................................   Passed    0.62 sec
+          Start  401: test_provider_parameters
+ 292/1311 Test  #669: governance.gate_evidence ...........................   Passed    0.51 sec
+          Start  525: test_layered_roll_raster
+ 293/1311 Test  #401: test_provider_parameters ...........................   Passed    0.36 sec
+          Start 1001: mgl.decompile
+ 294/1311 Test   #69: mcp.stdio_legacy ...................................   Passed    1.23 sec
+          Start  547: test_payload_inspector_dialog
+ 295/1311 Test   #70: mcp.stdio_modern ...................................   Passed    1.72 sec
+          Start  430: test_retry_policy_sqlite
+ 296/1311 Test  #547: test_payload_inspector_dialog ......................   Passed    0.88 sec
+          Start  315: test_orch_harmony
+ 297/1311 Test  #525: test_layered_roll_raster ...........................   Passed    1.42 sec
+          Start  270: test_metric_form
+ 298/1311 Test #1001: mgl.decompile ......................................   Passed    1.65 sec
+          Start  625: test_workbench_workspace
+ 299/1311 Test  #430: test_retry_policy_sqlite ...........................   Passed    0.48 sec
+          Start  497: test_generator_browser
+ 300/1311 Test  #270: test_metric_form ...................................   Passed    0.69 sec
+          Start  279: test_metric_validity
+ 301/1311 Test  #315: test_orch_harmony ..................................   Passed    0.74 sec
+          Start  423: test_workspace_durability
+ 302/1311 Test  #625: test_workbench_workspace ...........................   Passed    0.54 sec
+          Start  221: test_evolution
+ 303/1311 Test  #497: test_generator_browser .............................   Passed    0.42 sec
+          Start  285: test_mgl_corpus
+ 304/1311 Test  #423: test_workspace_durability ..........................   Passed    0.35 sec
+          Start  492: test_evaluation
+ 305/1311 Test  #279: test_metric_validity ...............................   Passed    0.63 sec
+          Start  681: governance.daw_reaper_reports
+ 306/1311 Test  #492: test_evaluation ....................................   Passed    0.37 sec
+          Start  603: test_studio_merge
+ 307/1311 Test  #285: test_mgl_corpus ....................................   Passed    0.62 sec
+          Start  421: test_workspace_writer
+ 308/1311 Test  #221: test_evolution .....................................   Passed    0.67 sec
+          Start  539: test_next_action_card
+ 309/1311 Test  #681: governance.daw_reaper_reports ......................   Passed    0.35 sec
+          Start 1279: docs.round5_handoff
+ 310/1311 Test  #539: test_next_action_card ..............................   Passed    0.35 sec
+          Start   74: mcp.end_to_end
+ 311/1311 Test  #603: test_studio_merge ..................................   Passed    0.48 sec
+          Start  568: test_region_lock_panel
+ 312/1311 Test #1279: docs.round5_handoff ................................   Passed    0.28 sec
+          Start 1053: core.pianoroll_proposal
+ 313/1311 Test  #421: test_workspace_writer ..............................   Passed    0.64 sec
+          Start  700: governance.r6_corpus_loader
+ 314/1311 Test  #568: test_region_lock_panel .............................   Passed    0.20 sec
+          Start    7: core.mgl_standalone
+ 315/1311 Test   #74: mcp.end_to_end .....................................   Passed    0.59 sec
+          Start  371: test_claude_connect
+ 316/1311 Test #1053: core.pianoroll_proposal ............................   Passed    0.75 sec
+          Start  420: test_session_sqlite
+ 317/1311 Test  #700: governance.r6_corpus_loader ........................   Passed    0.64 sec
+          Start  624: test_visualization_integration
+ 318/1311 Test    #7: core.mgl_standalone ................................   Passed    0.72 sec
+          Start  584: test_session_controls_bar
+ 319/1311 Test  #371: test_claude_connect ................................   Passed    0.50 sec
+          Start  382: test_fluidsynth_loader
+ 320/1311 Test  #420: test_session_sqlite ................................   Passed    0.30 sec
+          Start  251: test_mcp_inspection
+ 321/1311 Test  #624: test_visualization_integration .....................   Passed    0.41 sec
+          Start  383: test_hybrid_run
+ 322/1311 Test  #584: test_session_controls_bar ..........................   Passed    0.31 sec
+          Start 1155: core.workspace_archive_import_standalone
+ 323/1311 Test  #382: test_fluidsynth_loader .............................   Passed    0.35 sec
+          Start  390: test_netpolicy
+ 324/1311 Test  #251: test_mcp_inspection ................................   Passed    0.50 sec
+          Start  438: test_guided_sqlite
+ 325/1311 Test  #383: test_hybrid_run ....................................   Passed    0.40 sec
+          Start 1099: test_comparison_journey_sqlite
+ 326/1311 Test #1155: core.workspace_archive_import_standalone ...........   Passed    0.40 sec
+          Start  561: test_provider_parameters_panel
+ 327/1311 Test  #390: test_netpolicy .....................................   Passed    0.50 sec
+          Start  445: governance.workspace_sqlite_oracle
+ 328/1311 Test  #438: test_guided_sqlite .................................   Passed    0.28 sec
+          Start  284: test_mgl_compiler
+ 329/1311 Test  #561: test_provider_parameters_panel .....................   Passed    0.33 sec
+          Start  578: test_role_task_cards_panel
+ 330/1311 Test #1099: test_comparison_journey_sqlite .....................   Passed    0.37 sec
+          Start  828: benchmark.round1_baseline
+ 331/1311 Test  #445: governance.workspace_sqlite_oracle .................   Passed    0.25 sec
+          Start  745: governance.handoff
+ 332/1311 Test  #578: test_role_task_cards_panel .........................   Passed    0.19 sec
+          Start  410: test_streaming_claude
+ 333/1311 Test  #745: governance.handoff .................................   Passed    0.19 sec
+          Start  648: studio.startup
+ 334/1311 Test  #284: test_mgl_compiler ..................................   Passed    0.46 sec
+          Start  478: test_composer_role_tools
+ 335/1311 Test  #828: benchmark.round1_baseline ..........................   Passed    0.46 sec
+          Start  731: governance.accessibility_claims_negative
+ 336/1311 Test  #731: governance.accessibility_claims_negative ...........   Passed    0.23 sec
+          Start  721: governance.workspace_schema_oracle
+ 337/1311 Test  #648: studio.startup .....................................   Passed    0.44 sec
+          Start  723: governance.workspace_access
+ 338/1311 Test  #478: test_composer_role_tools ...........................   Passed    0.49 sec
+          Start  294: test_mgl_patch
+ 339/1311 Test  #721: governance.workspace_schema_oracle .................   Passed    0.31 sec
+          Start  263: test_melodic_expectation
+ 340/1311 Test  #723: governance.workspace_access ........................   Passed    0.33 sec
+          Start   40: core.r6_genre_soft_ranges
+ 341/1311 Test  #410: test_streaming_claude ..............................   Passed    1.12 sec
+          Start  338: test_reaction_automata
+ 342/1311 Test  #294: test_mgl_patch .....................................   Passed    0.46 sec
+          Start  277: test_metric_tension
+ 343/1311 Test  #263: test_melodic_expectation ...........................   Passed    0.46 sec
+          Start  650: studio.startup_unknown_shell
+ 344/1311 Test   #40: core.r6_genre_soft_ranges ..........................   Passed    0.50 sec
+          Start  230: test_harmonic_progressions
+ 345/1311 Test  #338: test_reaction_automata .............................   Passed    0.48 sec
+          Start  822: governance.r6_repo_check_batch_parity
+ 346/1311 Test  #277: test_metric_tension ................................   Passed    0.52 sec
+          Start  370: test_budget_http
+ 347/1311 Test  #650: studio.startup_unknown_shell .......................   Passed    0.47 sec
+          Start  789: research.review_gate
+ 348/1311 Test  #230: test_harmonic_progressions .........................   Passed    0.39 sec
+          Start 1275: core.round5_journeys
+ 349/1311 Test  #822: governance.r6_repo_check_batch_parity ..............   Passed    0.39 sec
+          Start  197: test_calibration
+ 350/1311 Test  #370: test_budget_http ...................................   Passed    0.44 sec
+          Start  248: test_mcp_generators
+ 351/1311 Test  #789: research.review_gate ...............................   Passed    0.41 sec
+          Start 1026: governance.evidence_map
+ 352/1311 Test #1275: core.round5_journeys ...............................   Passed    0.36 sec
+          Start  733: governance.round4_accessibility_gate_negative
+ 353/1311 Test  #197: test_calibration ...................................   Passed    0.39 sec
+          Start  481: test_connect_claude_dialog
+ 354/1311 Test  #733: governance.round4_accessibility_gate_negative ......   Passed    0.17 sec
+          Start  273: test_metric_interval
+ 355/1311 Test #1026: governance.evidence_map ............................   Passed    0.27 sec
+          Start 1097: core.candidate_export_standalone
+ 356/1311 Test  #248: test_mcp_generators ................................   Passed    0.35 sec
+          Start  289: test_mgl_format
+ 357/1311 Test  #273: test_metric_interval ...............................   Passed    0.28 sec
+          Start  559: test_provider_handoff_dialog
+ 358/1311 Test #1097: core.candidate_export_standalone ...................   Passed    0.28 sec
+          Start  190: test_arrangement_templates
+ 359/1311 Test  #481: test_connect_claude_dialog .........................   Passed    0.39 sec
+          Start  407: test_resilience_http
+ 360/1311 Test  #289: test_mgl_format ....................................   Passed    0.39 sec
+          Start  434: test_collaborative_sqlite
+ 361/1311 Test  #559: test_provider_handoff_dialog .......................   Passed    0.22 sec
+          Start  239: test_localization
+ 362/1311 Test  #407: test_resilience_http ...............................   Passed    0.21 sec
+          Start  836: catalog.discovery_lab
+ 363/1311 Test  #190: test_arrangement_templates .........................   Passed    0.39 sec
+          Start  726: governance.evaluation_protocol
+ 364/1311 Test  #434: test_collaborative_sqlite ..........................   Passed    0.31 sec
+          Start  244: test_mcp_evaluation
+ 365/1311 Test  #239: test_localization ..................................   Passed    0.37 sec
+          Start  697: governance.round6_amend_sequence
+ 366/1311 Test  #836: catalog.discovery_lab ..............................   Passed    0.38 sec
+          Start 1252: core.songwriter_guide
+ 367/1311 Test  #726: governance.evaluation_protocol .....................   Passed    0.34 sec
+          Start  246: test_mcp_export
+ 368/1311 Test  #697: governance.round6_amend_sequence ...................   Passed    0.22 sec
+          Start  720: governance.workspace_adr_negative
+ 369/1311 Test  #244: test_mcp_evaluation ................................   Passed    0.48 sec
+          Start  865: cli.export_midi_rewritten
+ 370/1311 Test #1252: core.songwriter_guide ..............................   Passed    0.35 sec
+          Start  747: governance.release_docs
+ 371/1311 Test  #246: test_mcp_export ....................................   Passed    0.39 sec
+          Start 1255: core.pairwise_judge
+ 372/1311 Test  #865: cli.export_midi_rewritten ..........................   Passed    0.22 sec
+          Start  774: oracle.metric_calibration
+ 373/1311 Test  #747: governance.release_docs ............................   Passed    0.20 sec
+          Start  262: test_mcp_workspace
+ 374/1311 Test  #720: governance.workspace_adr_negative ..................   Passed    0.31 sec
+          Start  641: governance.screenshot_inventory
+ 375/1311 Test  #641: governance.screenshot_inventory ....................   Passed    0.20 sec
+          Start  719: governance.workspace_adr
+ 376/1311 Test  #774: oracle.metric_calibration ..........................   Passed    0.24 sec
+          Start  292: test_mgl_motif
+ 377/1311 Test  #262: test_mcp_workspace .................................   Passed    0.23 sec
+          Start  281: test_mgl_arrangement
+ 378/1311 Test #1255: core.pairwise_judge ................................   Passed    0.35 sec
+          Start  795: docs.round4_research_mg583
+ 379/1311 Test  #693: governance.ledger_extend_round5_negative ...........   Passed   17.24 sec
+          Start  679: governance.round2_audit
+ 380/1311 Test  #719: governance.workspace_adr ...........................   Passed    0.43 sec
+          Start  424: test_workspace_atomic
+ 381/1311 Test  #292: test_mgl_motif .....................................   Passed    0.43 sec
+          Start  644: ux.inventory_negative
+ 382/1311 Test  #281: test_mgl_arrangement ...............................   Passed    0.49 sec
+          Start  734: governance.provider_privacy
+ 383/1311 Test  #795: docs.round4_research_mg583 .........................   Passed    0.42 sec
+          Start 1241: test_prompt_history_sqlite
+ 384/1311 Test  #424: test_workspace_atomic ..............................   Passed    0.20 sec
+          Start  437: test_cancellation_sqlite
+ 385/1311 Test  #644: ux.inventory_negative ..............................   Passed    0.31 sec
+          Start  827: docs.artwork
+ 386/1311 Test #1241: test_prompt_history_sqlite .........................   Passed    0.24 sec
+          Start  432: test_provider_audit_sqlite
+ 387/1311 Test  #437: test_cancellation_sqlite ...........................   Passed    0.15 sec
+          Start  616: test_timeline_compare_panel
+ 388/1311 Test  #734: governance.provider_privacy ........................   Passed    0.41 sec
+          Start  253: test_mcp_permissions
+ 389/1311 Test  #616: test_timeline_compare_panel ........................   Passed    0.21 sec
+ 390/1311 Test  #432: test_provider_audit_sqlite .........................   Passed    0.23 sec
+          Start  553: test_progress_map_panel
+          Start  305: test_mutation_catalog
+ 391/1311 Test  #553: test_progress_map_panel ............................   Passed    0.18 sec
+          Start  753: research.round3_mg308
+ 392/1311 Test  #253: test_mcp_permissions ...............................   Passed    0.48 sec
+          Start  487: test_cost_token_panel
+ 393/1311 Test  #487: test_cost_token_panel ..............................   Passed    0.19 sec
+          Start  713: governance.source_register_duplicates
+ 394/1311 Test  #305: test_mutation_catalog ..............................   Passed    0.68 sec
+          Start 1123: core.task_conflicts
+ 395/1311 Test  #753: research.round3_mg308 ..............................   Passed    0.59 sec
+          Start  649: studio.startup_classic
+ 396/1311 Test  #713: governance.source_register_duplicates ..............   Passed    0.49 sec
+          Start  797: docs.round5_research_mg613
+ 397/1311 Test  #827: docs.artwork .......................................   Passed    1.42 sec
+          Start 1124: core.result_summaries
+ 398/1311 Test #1123: core.task_conflicts ................................   Passed    0.54 sec
+          Start 1050: core.pianoroll_guides
+ 399/1311 Test  #649: studio.startup_classic .............................   Passed    0.50 sec
+          Start  317: test_orch_lead_composer
+ 400/1311 Test  #797: docs.round5_research_mg613 .........................   Passed    0.43 sec
+          Start  269: test_metric_expressive
+ 401/1311 Test  #317: test_orch_lead_composer ............................   Passed    0.29 sec
+          Start  214: test_crossover_catalog
+ 402/1311 Test #1124: core.result_summaries ..............................   Passed    0.39 sec
+          Start  166: core.export_assistant_standalone
+ 403/1311 Test #1050: core.pianoroll_guides ..............................   Passed    0.36 sec
+          Start  428: test_budget_link_sqlite
+ 404/1311 Test  #428: test_budget_link_sqlite ............................   Passed    0.17 sec
+          Start  188: test_analysis
+ 405/1311 Test  #166: core.export_assistant_standalone ...................   Passed    0.26 sec
+          Start  722: governance.workspace_envelope_oracle
+ 406/1311 Test  #214: test_crossover_catalog .............................   Passed    0.48 sec
+          Start  763: docs.round4_scripted_journeys
+ 407/1311 Test  #269: test_metric_expressive .............................   Passed    0.51 sec
+          Start 1065: core.timeline_navigation
+ 408/1311 Test  #722: governance.workspace_envelope_oracle ...............   Passed    0.25 sec
+          Start  433: test_candidate_store_sqlite
+ 409/1311 Test  #433: test_candidate_store_sqlite ........................   Passed    0.13 sec
+          Start 1153: core.workspace_archive_standalone
+ 410/1311 Test  #763: docs.round4_scripted_journeys ......................   Passed    0.19 sec
+          Start  750: research.round3_mg305
+ 411/1311 Test  #188: test_analysis ......................................   Passed    0.61 sec
+          Start  784: design.tokens
+ 412/1311 Test #1153: core.workspace_archive_standalone ..................   Passed    0.33 sec
+          Start  868: cli.r6_export_report
+ 413/1311 Test #1065: core.timeline_navigation ...........................   Passed    0.58 sec
+          Start 1213: perf.stress_fixture_tool_write
+ 414/1311 Test  #784: design.tokens ......................................   Passed    0.36 sec
+          Start  580: test_roll_commit_rebind
+ 415/1311 Test  #750: research.round3_mg305 ..............................   Passed    0.61 sec
+          Start  612: test_task_event_strip
+ 416/1311 Test  #868: cli.r6_export_report ...............................   Passed    0.32 sec
+          Start  276: test_metric_rhythm
+ 417/1311 Test  #580: test_roll_commit_rebind ............................   Passed    0.21 sec
+          Start  751: research.round3_mg306
+ 418/1311 Test #1213: perf.stress_fixture_tool_write .....................   Passed    0.32 sec
+          Start  542: test_offline_fallback_panel
+ 419/1311 Test  #612: test_task_event_strip ..............................   Passed    0.26 sec
+          Start  680: governance.owner_review
+ 420/1311 Test  #276: test_metric_rhythm .................................   Passed    0.32 sec
+          Start  576: test_role_catalog_panel
+ 421/1311 Test  #680: governance.owner_review ............................   Passed    0.20 sec
+          Start  665: governance.owner_walkthrough
+ 422/1311 Test  #751: research.round3_mg306 ..............................   Passed    0.38 sec
+          Start 1110: core.arrangement_templates
+ 423/1311 Test  #665: governance.owner_walkthrough .......................   Passed    0.11 sec
+          Start    8: core.mgl_lint
+ 424/1311 Test    #8: core.mgl_lint ......................................   Passed    0.07 sec
+          Start  278: test_metric_texture
+ 425/1311 Test #1110: core.arrangement_templates .........................   Passed    0.22 sec
+          Start  620: test_transcript_controls
+ 426/1311 Test  #542: test_offline_fallback_panel ........................   Passed    0.66 sec
+          Start  189: test_arpeggio_extensions
+ 427/1311 Test  #576: test_role_catalog_panel ............................   Passed    0.37 sec
+          Start  464: test_arrangement_template_panel
+ 428/1311 Test  #620: test_transcript_controls ...........................   Passed    0.16 sec
+          Start  732: governance.round4_accessibility_gate
+ 429/1311 Test  #278: test_metric_texture ................................   Passed    0.26 sec
+          Start  456: test_agent_overlay_panel
+ 430/1311 Test  #732: governance.round4_accessibility_gate ...............   Passed    0.11 sec
+          Start  275: test_metric_registry
+ 431/1311 Test  #189: test_arpeggio_extensions ...........................   Passed    0.30 sec
+          Start  320: test_orch_percussion
+ 432/1311 Test  #464: test_arrangement_template_panel ....................   Passed    0.26 sec
+          Start  258: test_mcp_rhythm
+ 433/1311 Test  #456: test_agent_overlay_panel ...........................   Passed    0.23 sec
+          Start  786: ux.trust_language
+ 434/1311 Test  #786: ux.trust_language ..................................   Passed    0.21 sec
+          Start  249: test_mcp_harmony
+ 435/1311 Test  #258: test_mcp_rhythm ....................................   Passed    0.32 sec
+          Start  752: research.round3_mg307
+ 436/1311 Test  #320: test_orch_percussion ...............................   Passed    0.36 sec
+          Start  749: research.round3_mg304
+ 437/1311 Test  #275: test_metric_registry ...............................   Passed    0.48 sec
+          Start  663: governance.keyboard_journey
+ 438/1311 Test  #663: governance.keyboard_journey ........................   Passed    0.14 sec
+          Start  204: test_collaborative_mode
+ 439/1311 Test  #249: test_mcp_harmony ...................................   Passed    0.22 sec
+          Start 1295: test_candidate_feedback_sqlite
+ 440/1311 Test  #752: research.round3_mg307 ..............................   Passed    0.37 sec
+          Start  460: test_ai_settings_page
+ 441/1311 Test  #749: research.round3_mg304 ..............................   Passed    0.38 sec
+          Start  995: oracle.cli_bundle
+ 442/1311 Test  #204: test_collaborative_mode ............................   Passed    0.26 sec
+          Start 1029: fluidsynth.tool_selftest
+ 443/1311 Test #1295: test_candidate_feedback_sqlite .....................   Passed    0.24 sec
+          Start  295: test_mgl_preview
+ 444/1311 Test  #460: test_ai_settings_page ..............................   Passed    0.26 sec
+          Start 1038: core.pianoroll_multiedit
+ 445/1311 Test  #995: oracle.cli_bundle ..................................   Passed    0.23 sec
+          Start  832: catalog.integration
+ 446/1311 Test #1029: fluidsynth.tool_selftest ...........................   Passed    0.23 sec
+          Start 1030: core.pianoroll_scene
+ 447/1311 Test  #295: test_mgl_preview ...................................   Passed    0.30 sec
+          Start  307: test_orch_bass
+ 448/1311 Test #1038: core.pianoroll_multiedit ...........................   Passed    0.40 sec
+          Start 1060: core.timeline_hierarchy
+ 449/1311 Test  #832: catalog.integration ................................   Passed    0.41 sec
+          Start   46: core.r6_studio_exit_codes
+ 450/1311 Test  #307: test_orch_bass .....................................   Passed    0.30 sec
+          Start   47: core.r6_studio_dry_run
+ 451/1311 Test #1030: core.pianoroll_scene ...............................   Passed    0.39 sec
+          Start 1034: core.pianoroll_palette_oracle
+ 452/1311 Test #1034: core.pianoroll_palette_oracle ......................   Passed    0.25 sec
+          Start   15: core.album
+ 453/1311 Test   #47: core.r6_studio_dry_run .............................   Passed    0.29 sec
+          Start 1261: core.batch_campaign
+ 454/1311 Test   #46: core.r6_studio_exit_codes ..........................   Passed    0.32 sec
+          Start  453: test_agent_filters_panel
+ 455/1311 Test  #453: test_agent_filters_panel ...........................   Passed    0.10 sec
+          Start  243: test_mcp_edit
+ 456/1311 Test #1060: core.timeline_hierarchy ............................   Passed    0.43 sec
+          Start  306: test_narrative_energy
+ 457/1311 Test #1261: core.batch_campaign ................................   Passed    0.32 sec
+          Start  361: test_tonal_motion
+ 458/1311 Test  #243: test_mcp_edit ......................................   Passed    0.22 sec
+          Start  228: test_groove_algorithms
+ 459/1311 Test   #15: core.album .........................................   Passed    0.37 sec
+          Start  255: test_mcp_quotas
+ 460/1311 Test  #306: test_narrative_energy ..............................   Passed    0.30 sec
+          Start  436: test_pause_resume_sqlite
+ 461/1311 Test  #361: test_tonal_motion ..................................   Passed    0.25 sec
+          Start  202: test_catalog
+ 462/1311 Test  #255: test_mcp_quotas ....................................   Passed    0.25 sec
+          Start  831: benchmark.round1_audit
+ 463/1311 Test  #436: test_pause_resume_sqlite ...........................   Passed    0.19 sec
+          Start  775: oracle.multiobjective_ranking
+ 464/1311 Test  #228: test_groove_algorithms .............................   Passed    0.29 sec
+          Start  415: test_transcript_dpapi
+ 465/1311 Test  #831: benchmark.round1_audit .............................   Passed    0.15 sec
+          Start  384: test_key_file
+ 466/1311 Test  #202: test_catalog .......................................   Passed    0.22 sec
+          Start  348: test_smf_export_v2
+ 467/1311 Test  #775: oracle.multiobjective_ranking ......................   Passed    0.20 sec
+          Start  725: governance.workspace_access_negative_sql
+ 468/1311 Test  #725: governance.workspace_access_negative_sql ...........   Passed    0.15 sec
+          Start  728: governance.accessibility_review
+ 469/1311 Test  #415: test_transcript_dpapi ..............................   Passed    0.41 sec
+          Start  268: test_metric_development
+ 470/1311 Test  #384: test_key_file ......................................   Passed    0.28 sec
+          Start  685: governance.baseline_report
+ 471/1311 Test  #348: test_smf_export_v2 .................................   Passed    0.30 sec
+          Start  237: test_lab
+ 472/1311 Test  #728: governance.accessibility_review ....................   Passed    0.14 sec
+          Start  761: docs.panel_reference
+ 473/1311 Test  #237: test_lab ...........................................   Passed    0.15 sec
+          Start  379: test_extensions
+ 474/1311 Test  #761: docs.panel_reference ...............................   Passed    0.15 sec
+          Start 1224: perf.performance_gate_checker
+ 475/1311 Test  #685: governance.baseline_report .........................   Passed    0.19 sec
+          Start 1041: core.pianoroll_keyboard_oracle
+ 476/1311 Test  #268: test_metric_development ............................   Passed    0.26 sec
+          Start  389: test_meter_service
+ 477/1311 Test #1041: core.pianoroll_keyboard_oracle .....................   Passed    0.11 sec
+          Start  252: test_mcp_melody
+ 478/1311 Test  #379: test_extensions ....................................   Passed    0.14 sec
+          Start  768: docs.round4_scripted_journeys_negative
+ 479/1311 Test #1224: perf.performance_gate_checker ......................   Passed    0.14 sec
+          Start  780: ux.glossary
+ 480/1311 Test  #389: test_meter_service .................................   Passed    0.25 sec
+          Start  782: ux.wireframes
+ 481/1311 Test  #768: docs.round4_scripted_journeys_negative .............   Passed    0.17 sec
+          Start   72: core.role_toolsets_doc
+ 482/1311 Test  #252: test_mcp_melody ....................................   Passed    0.19 sec
+          Start  523: test_layered_roll_playhead
+ 483/1311 Test  #780: ux.glossary ........................................   Passed    0.29 sec
+          Start  682: governance.daw_ableton_reports
+ 484/1311 Test  #782: ux.wireframes ......................................   Passed    0.17 sec
+          Start  241: test_mcp_arrangement
+ 485/1311 Test   #72: core.role_toolsets_doc .............................   Passed    0.15 sec
+          Start  323: test_orch_state
+ 486/1311 Test  #523: test_layered_roll_playhead .........................   Passed    0.23 sec
+          Start  375: test_consent_gate
+ 487/1311 Test  #682: governance.daw_ableton_reports .....................   Passed    0.11 sec
+          Start  322: test_orch_rhythm
+ 488/1311 Test  #375: test_consent_gate ..................................   Passed    0.17 sec
+          Start  300: test_mgl_transaction
+ 489/1311 Test  #241: test_mcp_arrangement ...............................   Passed    0.31 sec
+          Start   73: mcp.stdio_interactive
+ 490/1311 Test  #323: test_orch_state ....................................   Passed    0.32 sec
+          Start  471: test_candidate_decisions_panel
+ 491/1311 Test  #322: test_orch_rhythm ...................................   Passed    0.25 sec
+          Start  293: test_mgl_parser
+ 492/1311 Test  #300: test_mgl_transaction ...............................   Passed    0.22 sec
+          Start 1277: docs.round5_journey_oracles_negative
+ 493/1311 Test  #471: test_candidate_decisions_panel .....................   Passed    0.19 sec
+          Start  224: test_fluidsynth_backend
+ 494/1311 Test   #73: mcp.stdio_interactive ..............................   Passed    0.22 sec
+          Start  684: governance.owner_scripts_selftest
+ 495/1311 Test  #679: governance.round2_audit ............................   Passed    8.78 sec
+          Start  690: governance.ledger_extend_negative
+ 496/1311 Test  #293: test_mgl_parser ....................................   Passed    0.26 sec
+          Start  861: cli.batch
+ 497/1311 Test #1277: docs.round5_journey_oracles_negative ...............   Passed    0.16 sec
+          Start 1297: docs.online_offer_policy
+ 498/1311 Test  #684: governance.owner_scripts_selftest ..................   Passed    0.12 sec
+          Start 1206: perf.interaction_latency_record
+ 499/1311 Test  #224: test_fluidsynth_backend ............................   Passed    0.14 sec
+          Start  217: test_diversity_search
+ 500/1311 Test #1297: docs.online_offer_policy ...........................   Passed    0.11 sec
+          Start 1049: core.pianoroll_expression
+ 501/1311 Test #1206: perf.interaction_latency_record ....................   Passed    0.13 sec
+          Start 1052: core.pianoroll_drums_oracle
+ 502/1311 Test  #861: cli.batch ..........................................   Passed    0.24 sec
+          Start   71: mcp.stdio_noise
+ 503/1311 Test  #217: test_diversity_search ..............................   Passed    0.21 sec
+          Start  825: governance.edit_paths
+ 504/1311 Test #1052: core.pianoroll_drums_oracle ........................   Passed    0.11 sec
+          Start  844: oracle.production_midi_fixture
+ 505/1311 Test   #71: mcp.stdio_noise ....................................   Passed    0.17 sec
+          Start  223: test_expression_generation
+ 506/1311 Test  #844: oracle.production_midi_fixture .....................   Passed    0.13 sec
+          Start  369: test_audit_replay
+ 507/1311 Test #1049: core.pianoroll_expression ..........................   Passed    0.34 sec
+          Start 1132: core.queue_controls
+ 508/1311 Test  #369: test_audit_replay ..................................   Passed    0.11 sec
+          Start  528: test_layered_roll_stress
+ 509/1311 Test  #223: test_expression_generation .........................   Passed    0.24 sec
+          Start  266: test_metric_audio
+ 510/1311 Test  #825: governance.edit_paths ..............................   Passed    0.49 sec
+          Start 1207: perf.workspace_scale_checker
+ 511/1311 Test #1132: core.queue_controls ................................   Passed    0.30 sec
+          Start  257: test_mcp_resources
+ 512/1311 Test  #528: test_layered_roll_stress ...........................   Passed    0.25 sec
+          Start 1290: core.compare_metrics
+ 513/1311 Test  #266: test_metric_audio ..................................   Passed    0.22 sec
+          Start  668: governance.qt_forward_decl_negative
+ 514/1311 Test #1207: perf.workspace_scale_checker .......................   Passed    0.13 sec
+          Start   55: core.theme_recurrence_known_answers
+ 515/1311 Test   #55: core.theme_recurrence_known_answers ................   Passed    0.02 sec
+          Start  435: test_autonomous_sqlite
+ 516/1311 Test  #257: test_mcp_resources .................................   Passed    0.14 sec
+          Start 1221: perf.memory_budget_checker
+ 517/1311 Test  #668: governance.qt_forward_decl_negative ................   Passed    0.12 sec
+          Start 1044: core.pianoroll_selection
+ 518/1311 Test #1290: core.compare_metrics ...............................   Passed    0.23 sec
+          Start 1276: docs.round5_journey_oracles
+ 519/1311 Test  #435: test_autonomous_sqlite .............................   Passed    0.15 sec
+          Start  312: test_orch_expression
+ 520/1311 Test #1221: perf.memory_budget_checker .........................   Passed    0.22 sec
+          Start  843: oracle.export_bundle
+ 521/1311 Test #1276: docs.round5_journey_oracles ........................   Passed    0.13 sec
+          Start 1262: core.preference_loop
+ 522/1311 Test #1044: core.pianoroll_selection ...........................   Passed    0.19 sec
+          Start  640: visualhost.render_missing_package
+ 523/1311 Test  #843: oracle.export_bundle ...............................   Passed    0.14 sec
+          Start 1231: usability.guided_record
+ 524/1311 Test  #640: visualhost.render_missing_package ..................   Passed    0.12 sec
+ 525/1311 Test #1262: core.preference_loop ...............................   Passed    0.16 sec
+          Start  998: oracle.visual_av
+          Start  290: test_mgl_harmony
+ 526/1311 Test  #312: test_orch_expression ...............................   Passed    0.35 sec
+          Start  349: test_song
+ 527/1311 Test #1231: usability.guided_record ............................   Passed    0.20 sec
+          Start  229: test_guided_mode
+ 528/1311 Test  #998: oracle.visual_av ...................................   Passed    0.23 sec
+          Start  238: test_local_refinement
+ 529/1311 Test  #290: test_mgl_harmony ...................................   Passed    0.23 sec
+          Start 1086: core.workspace_merge_conflicts_standalone
+ 530/1311 Test  #349: test_song ..........................................   Passed    0.21 sec
+          Start 1219: perf.startup_resume_record
+ 531/1311 Test  #229: test_guided_mode ...................................   Passed    0.20 sec
+          Start 1218: perf.startup_resume_checker
+ 532/1311 Test #1219: perf.startup_resume_record .........................   Passed    0.13 sec
+          Start  199: test_cancellation
+ 533/1311 Test  #238: test_local_refinement ..............................   Passed    0.21 sec
+          Start 1226: perf.performance_gate_rerun_record
+ 534/1311 Test #1086: core.workspace_merge_conflicts_standalone ..........   Passed    0.24 sec
+          Start 1229: usability.new_user_record
+ 535/1311 Test #1218: perf.startup_resume_checker ........................   Passed    0.14 sec
+          Start  326: test_orchestration_textures
+ 536/1311 Test #1226: perf.performance_gate_rerun_record .................   Passed    0.13 sec
+          Start   86: core.workspace_identity_standalone
+ 537/1311 Test  #199: test_cancellation ..................................   Passed    0.18 sec
+          Start  291: test_mgl_lexer
+ 538/1311 Test #1229: usability.new_user_record ..........................   Passed    0.13 sec
+          Start 1308: governance.r6_metric_validity_table
+ 539/1311 Test  #326: test_orchestration_textures ........................   Passed    0.22 sec
+          Start 1135: core.visualization_integration
+ 540/1311 Test  #291: test_mgl_lexer .....................................   Passed    0.16 sec
+          Start  286: test_mgl_coverage
+ 541/1311 Test   #86: core.workspace_identity_standalone .................   Passed    0.20 sec
+          Start  395: test_projectm_loader
+ 542/1311 Test #1308: governance.r6_metric_validity_table ................   Passed    0.13 sec
+          Start  143: oracle.visual_feed_alignment
+ 543/1311 Test  #395: test_projectm_loader ...............................   Passed    0.14 sec
+          Start  155: oracle.smf_reader_selftest
+ 544/1311 Test  #286: test_mgl_coverage ..................................   Passed    0.18 sec
+          Start 1282: core.register_planner
+ 545/1311 Test  #143: oracle.visual_feed_alignment .......................   Passed    0.17 sec
+          Start  311: test_orch_critic
+ 546/1311 Test #1135: core.visualization_integration .....................   Passed    0.22 sec
+          Start  364: test_transition_generation
+ 547/1311 Test  #155: oracle.smf_reader_selftest .........................   Passed    0.14 sec
+          Start  208: test_conflict_resolution
+ 548/1311 Test  #311: test_orch_critic ...................................   Passed    0.12 sec
+          Start  227: test_graph_composition
+ 549/1311 Test #1282: core.register_planner ..............................   Passed    0.21 sec
+          Start  337: test_ranking
+ 550/1311 Test  #364: test_transition_generation .........................   Passed    0.19 sec
+          Start  264: test_melody_search
+ 551/1311 Test  #208: test_conflict_resolution ...........................   Passed    0.16 sec
+          Start 1200: perf.studio_baseline_checker
+ 552/1311 Test  #227: test_graph_composition .............................   Passed    0.17 sec
+          Start   49: core.r6_exit_table_unified
+ 553/1311 Test   #49: core.r6_exit_table_unified .........................   Passed    0.02 sec
+          Start 1208: perf.workspace_scale_record
+ 554/1311 Test  #337: test_ranking .......................................   Passed    0.15 sec
+          Start  392: test_payload_inspector
+ 555/1311 Test  #264: test_melody_search .................................   Passed    0.18 sec
+          Start  233: test_instrument_idioms
+ 556/1311 Test #1200: perf.studio_baseline_checker .......................   Passed    0.14 sec
+          Start  965: cli.mgl_compile_unwritable
+ 557/1311 Test  #392: test_payload_inspector .............................   Passed    0.07 sec
+          Start  355: test_structured
+ 558/1311 Test #1208: perf.workspace_scale_record ........................   Passed    0.13 sec
+          Start 1222: perf.memory_budget_record
+ 559/1311 Test  #355: test_structured ....................................   Passed    0.10 sec
+ 560/1311 Test  #233: test_instrument_idioms .............................   Passed    0.13 sec
+          Start  940: cli.mgl_validate_parse_error
+          Start 1227: usability.task_success_checker
+ 561/1311 Test  #965: cli.mgl_compile_unwritable .........................   Passed    0.13 sec
+          Start  302: test_minimalism_phase
+ 562/1311 Test  #940: cli.mgl_validate_parse_error .......................   Passed    0.04 sec
+          Start  121: core.evaluation_standalone
+ 563/1311 Test  #302: test_minimalism_phase ..............................   Passed    0.22 sec
+          Start  413: test_studio_prefs
+ 564/1311 Test #1222: perf.memory_budget_record ..........................   Passed    0.33 sec
+ 565/1311 Test #1227: usability.task_success_checker .....................   Passed    0.24 sec
+          Start  261: test_mcp_server
+          Start  397: test_provider_factory
+ 566/1311 Test  #121: core.evaluation_standalone .........................   Passed    0.12 sec
+          Start 1191: core.variant_jobs
+ 567/1311 Test  #261: test_mcp_server ....................................   Passed    0.15 sec
+          Start  207: test_composer_workbench_core
+ 568/1311 Test  #397: test_provider_factory ..............................   Passed    0.19 sec
+          Start  942: cli.mgl_validate_missing_file
+ 569/1311 Test  #942: cli.mgl_validate_missing_file ......................   Passed    0.03 sec
+          Start  350: test_spectral_mappings
+ 570/1311 Test  #207: test_composer_workbench_core .......................   Passed    0.12 sec
+          Start  210: test_context_minimization
+ 571/1311 Test #1191: core.variant_jobs ..................................   Passed    0.14 sec
+          Start  271: test_metric_groove
+ 572/1311 Test  #413: test_studio_prefs ..................................   Passed    0.35 sec
+          Start  242: test_mcp_catalog
+ 573/1311 Test  #350: test_spectral_mappings .............................   Passed    0.17 sec
+          Start  935: cli.mgl_lint_json
+ 574/1311 Test  #271: test_metric_groove .................................   Passed    0.19 sec
+          Start  944: cli.mgl_usage_unknown_subcommand
+ 575/1311 Test  #210: test_context_minimization ..........................   Passed    0.24 sec
+          Start  417: test_transport_service
+ 576/1311 Test  #935: cli.mgl_lint_json ..................................   Passed    0.09 sec
+          Start  549: test_plan_editor_panel
+ 577/1311 Test  #944: cli.mgl_usage_unknown_subcommand ...................   Passed    0.08 sec
+          Start  724: governance.workspace_access_negative
+ 578/1311 Test  #242: test_mcp_catalog ...................................   Passed    0.27 sec
+          Start   78: mcp.print_config
+ 579/1311 Test  #549: test_plan_editor_panel .............................   Passed    0.16 sec
+          Start  522: test_layered_roll_overlap
+ 580/1311 Test   #78: mcp.print_config ...................................   Passed    0.07 sec
+          Start  260: test_mcp_role_tools
+ 581/1311 Test  #724: governance.workspace_access_negative ...............   Passed    0.17 sec
+          Start  416: test_transport_cache
+ 582/1311 Test  #522: test_layered_roll_overlap ..........................   Passed    0.06 sec
+          Start 1233: usability.autonomous_record
+ 583/1311 Test  #417: test_transport_service .............................   Passed    0.27 sec
+          Start  101: core.provider_budget_standalone
+ 584/1311 Test  #101: core.provider_budget_standalone ....................   Passed    0.03 sec
+          Start  235: test_integer_sequences
+ 585/1311 Test  #260: test_mcp_role_tools ................................   Passed    0.16 sec
+          Start 1234: usability.round4_journeys_record
+ 586/1311 Test #1233: usability.autonomous_record ........................   Passed    0.14 sec
+          Start  297: test_mgl_schema
+ 587/1311 Test  #416: test_transport_cache ...............................   Passed    0.18 sec
+          Start 1225: perf.performance_gate_record
+ 588/1311 Test  #235: test_integer_sequences .............................   Passed    0.19 sec
+          Start  963: cli.mgl_compile_semantic_error
+ 589/1311 Test #1234: usability.round4_journeys_record ...................   Passed    0.16 sec
+          Start 1048: core.pianoroll_velocity
+ 590/1311 Test #1225: perf.performance_gate_record .......................   Passed    0.14 sec
+          Start  187: test_algorithmic_form
+ 591/1311 Test  #297: test_mgl_schema ....................................   Passed    0.15 sec
+          Start  352: test_stochastic_phrases
+ 592/1311 Test  #963: cli.mgl_compile_semantic_error .....................   Passed    0.05 sec
+          Start   81: mcp.tool_catalog_current
+ 593/1311 Test   #81: mcp.tool_catalog_current ...........................   Passed    0.07 sec
+          Start  156: oracle.tempo_map
+ 594/1311 Test  #187: test_algorithmic_form ..............................   Passed    0.14 sec
+          Start 1250: docs.prompt_kit_ab_mg625
+ 595/1311 Test  #352: test_stochastic_phrases ............................   Passed    0.15 sec
+          Start 1202: perf.frame_budget_checker
+ 596/1311 Test  #156: oracle.tempo_map ...................................   Passed    0.11 sec
+          Start  220: test_edit_sync
+ 597/1311 Test #1048: core.pianoroll_velocity ............................   Passed    0.24 sec
+          Start  386: test_lmstudio_log_notice
+ 598/1311 Test  #220: test_edit_sync .....................................   Passed    0.19 sec
+          Start 1085: core.workspace_selective_merge_standalone
+ 599/1311 Test #1250: docs.prompt_kit_ab_mg625 ...........................   Passed    0.26 sec
+ 600/1311 Test #1202: perf.frame_budget_checker ..........................   Passed    0.24 sec
+          Start 1069: core.workspace_workbench_bridge_standalone
+          Start  256: test_mcp_registry
+ 601/1311 Test  #386: test_lmstudio_log_notice ...........................   Passed    0.21 sec
+          Start  151: cli.midi_export_bad_profile
+ 602/1311 Test  #151: cli.midi_export_bad_profile ........................   Passed    0.05 sec
+          Start  324: test_orch_theorist
+ 603/1311 Test #1085: core.workspace_selective_merge_standalone ..........   Passed    0.13 sec
+          Start  999: oracle.visual_av_delayed
+ 604/1311 Test  #256: test_mcp_registry ..................................   Passed    0.12 sec
+          Start 1194: core.next_action
+ 605/1311 Test #1069: core.workspace_workbench_bridge_standalone .........   Passed    0.17 sec
+          Start 1203: perf.frame_budget_record
+ 606/1311 Test  #324: test_orch_theorist .................................   Passed    0.09 sec
+          Start   67: mcp.stdio_resources
+ 607/1311 Test #1194: core.next_action ...................................   Passed    0.12 sec
+          Start  191: test_audio_listening
+ 608/1311 Test   #67: mcp.stdio_resources ................................   Passed    0.07 sec
+          Start  715: ux.task_analysis
+ 609/1311 Test  #999: oracle.visual_av_delayed ...........................   Passed    0.16 sec
+          Start  167: core.streaming_standalone
+ 610/1311 Test #1203: perf.frame_budget_record ...........................   Passed    0.13 sec
+          Start  462: test_approval_inbox_panel
+ 611/1311 Test  #167: core.streaming_standalone ..........................   Passed    0.09 sec
+          Start 1230: usability.professional_record
+ 612/1311 Test  #191: test_audio_listening ...............................   Passed    0.14 sec
+          Start   79: mcp.print_config_refused
+ 613/1311 Test  #715: ux.task_analysis ...................................   Passed    0.15 sec
+          Start 1000: mgl.r6_decompile_overlap_lossless
+ 614/1311 Test   #79: mcp.print_config_refused ...........................   Passed    0.07 sec
+          Start  593: test_stage_history_panel
+ 615/1311 Test  #462: test_approval_inbox_panel ..........................   Passed    0.18 sec
+          Start 1149: core.workspace_backup_standalone
+ 616/1311 Test #1230: usability.professional_record ......................   Passed    0.14 sec
+          Start 1205: perf.interaction_latency_fix_record
+ 617/1311 Test #1000: mgl.r6_decompile_overlap_lossless ..................   Passed    0.13 sec
+          Start  563: test_queue_controls_panel
+ 618/1311 Test  #593: test_stage_history_panel ...........................   Passed    0.10 sec
+          Start  328: test_pause_resume
+ 619/1311 Test #1149: core.workspace_backup_standalone ...................   Passed    0.13 sec
+          Start 1047: core.pianoroll_clipboard
+ 620/1311 Test  #563: test_queue_controls_panel ..........................   Passed    0.12 sec
+          Start 1018: perf.run_deterministic_short
+ 621/1311 Test #1205: perf.interaction_latency_fix_record ................   Passed    0.17 sec
+          Start 1134: core.reviewer_dashboard
+ 622/1311 Test  #328: test_pause_resume ..................................   Passed    0.15 sec
+          Start 1204: perf.interaction_latency_checker
+ 623/1311 Test #1018: perf.run_deterministic_short .......................   Passed    0.08 sec
+          Start   89: core.workspace_blob_standalone
+ 624/1311 Test   #89: core.workspace_blob_standalone .....................   Passed    0.06 sec
+          Start  334: test_project
+ 625/1311 Test #1204: perf.interaction_latency_checker ...................   Passed    0.17 sec
+          Start  356: test_task_assignment
+ 626/1311 Test #1047: core.pianoroll_clipboard ...........................   Passed    0.29 sec
+          Start  996: e2e.reference_song
+ 627/1311 Test #1134: core.reviewer_dashboard ............................   Passed    0.24 sec
+          Start 1118: core.approval_inbox
+ 628/1311 Test  #334: test_project .......................................   Passed    0.13 sec
+          Start  764: docs.audit_fields
+ 629/1311 Test  #356: test_task_assignment ...............................   Passed    0.14 sec
+          Start  153: oracle.production_midi
+ 630/1311 Test  #996: e2e.reference_song .................................   Passed    0.43 sec
+ 631/1311 Test #1118: core.approval_inbox ................................   Passed    0.41 sec
+          Start 1074: core.workspace_legacy_import_standalone
+          Start 1228: usability.task_success_record
+ 632/1311 Test  #764: docs.audit_fields ..................................   Passed    0.39 sec
+          Start  997: oracle.visual_fixture
+ 633/1311 Test #1074: core.workspace_legacy_import_standalone ............   Passed    0.11 sec
+          Start  193: test_autonomous_mode
+ 634/1311 Test  #153: oracle.production_midi .............................   Passed    0.49 sec
+          Start 1232: usability.collaborative_record
+ 635/1311 Test  #997: oracle.visual_fixture ..............................   Passed    0.18 sec
+ 636/1311 Test #1228: usability.task_success_record ......................   Passed    0.19 sec
+          Start  941: cli.mgl_validate_semantic_error
+          Start   24: core.r6_export_drop_report
+ 637/1311 Test  #941: cli.mgl_validate_semantic_error ....................   Passed    0.05 sec
+          Start 1031: core.pianoroll_viewport
+ 638/1311 Test   #24: core.r6_export_drop_report .........................   Passed    0.11 sec
+          Start  611: test_task_conflict_panel
+ 639/1311 Test #1232: usability.collaborative_record .....................   Passed    0.14 sec
+          Start   77: mcp.stdio_usage
+ 640/1311 Test  #193: test_autonomous_mode ...............................   Passed    0.24 sec
+          Start 1121: core.agent_findings
+ 641/1311 Test   #77: mcp.stdio_usage ....................................   Passed    0.04 sec
+          Start  622: test_variant_ranking_panel
+ 642/1311 Test #1031: core.pianoroll_viewport ............................   Passed    0.15 sec
+          Start 1082: core.workspace_branch_switch_standalone
+ 643/1311 Test  #611: test_task_conflict_panel ...........................   Passed    0.11 sec
+          Start  213: test_critic_guided
+ 644/1311 Test  #622: test_variant_ranking_panel .........................   Passed    0.09 sec
+          Start  967: cli.mgl_inspect_semantic_error
+ 645/1311 Test #1121: core.agent_findings ................................   Passed    0.13 sec
+          Start  767: docs.guide_audit_facts_negative
+ 646/1311 Test  #967: cli.mgl_inspect_semantic_error .....................   Passed    0.04 sec
+          Start  474: test_compare_metrics_panel
+ 647/1311 Test  #213: test_critic_guided .................................   Passed    0.10 sec
+          Start  765: docs.audit_fields_selftest
+ 648/1311 Test #1082: core.workspace_branch_switch_standalone ............   Passed    0.15 sec
+          Start 1201: perf.studio_baseline_record
+ 649/1311 Test  #767: docs.guide_audit_facts_negative ....................   Passed    0.13 sec
+          Start  344: test_role_context
+ 650/1311 Test  #765: docs.audit_fields_selftest .........................   Passed    0.12 sec
+          Start  766: docs.guide_audit_facts
+ 651/1311 Test  #474: test_compare_metrics_panel .........................   Passed    0.15 sec
+          Start  933: cli.mgl_lint_p0_final
+ 652/1311 Test  #344: test_role_context ..................................   Passed    0.06 sec
+          Start  979: cli.mgl_schema_stdout
+ 653/1311 Test #1201: perf.studio_baseline_record ........................   Passed    0.13 sec
+          Start  402: test_provider_profiles_store
+ 654/1311 Test  #933: cli.mgl_lint_p0_final ..............................   Passed    0.05 sec
+          Start  115: core.session_gate_standalone
+ 655/1311 Test  #979: cli.mgl_schema_stdout ..............................   Passed    0.08 sec
+          Start  194: test_bass_interaction
+ 656/1311 Test  #402: test_provider_profiles_store .......................   Passed    0.12 sec
+          Start  837: catalog.discovery_lab_negative
+ 657/1311 Test  #766: docs.guide_audit_facts .............................   Passed    0.17 sec
+          Start   93: core.r6_declared_scope
+ 658/1311 Test   #93: core.r6_declared_scope .............................   Passed    0.05 sec
+          Start  964: cli.mgl_compile_refused_score
+ 659/1311 Test  #964: cli.mgl_compile_refused_score ......................   Passed    0.08 sec
+          Start  141: core.visual_feed
+ 660/1311 Test  #115: core.session_gate_standalone .......................   Passed    0.29 sec
+          Start   22: core.gate_reasons
+ 661/1311 Test  #194: test_bass_interaction ..............................   Passed    0.23 sec
+          Start  192: test_audit
+ 662/1311 Test  #837: catalog.discovery_lab_negative .....................   Passed    0.25 sec
+          Start  575: test_revision_request_panel
+ 663/1311 Test   #22: core.gate_reasons ..................................   Passed    0.09 sec
+          Start 1251: docs.prompt_kit_ab_negative
+ 664/1311 Test  #141: core.visual_feed ...................................   Passed    0.15 sec
+          Start 1046: core.pianoroll_move
+ 665/1311 Test  #192: test_audit .........................................   Passed    0.19 sec
+          Start  934: cli.mgl_lint_warnings_only
+ 666/1311 Test  #575: test_revision_request_panel ........................   Passed    0.21 sec
+          Start  259: test_mcp_role_ingestion
+ 667/1311 Test #1251: docs.prompt_kit_ab_negative ........................   Passed    0.19 sec
+ 668/1311 Test #1046: core.pianoroll_move ................................   Passed    0.17 sec
+          Start  639: visualhost.probe_refuses_relative
+          Start   76: mcp.stdio_bad_root
+ 669/1311 Test  #934: cli.mgl_lint_warnings_only .........................   Passed    0.12 sec
+          Start  920: mcp.r6_promote_merge
+ 670/1311 Test   #76: mcp.stdio_bad_root .................................   Passed    0.05 sec
+          Start   43: core.r6_tension_realised
+ 671/1311 Test  #639: visualhost.probe_refuses_relative ..................   Passed    0.07 sec
+          Start  638: test_layered_roll_navigation_scale200
+ 672/1311 Test  #920: mcp.r6_promote_merge ...............................   Passed    0.06 sec
+          Start  572: test_result_summary_panel
+ 673/1311 Test  #259: test_mcp_role_ingestion ............................   Passed    0.13 sec
+          Start  327: test_paired_stats
+ 674/1311 Test  #638: test_layered_roll_navigation_scale200 ..............   Passed    0.07 sec
+          Start  574: test_reviewer_dashboard_panel
+ 675/1311 Test  #572: test_result_summary_panel ..........................   Passed    0.09 sec
+          Start  960: cli.mgl_decompile_bad_midi
+ 676/1311 Test  #327: test_paired_stats ..................................   Passed    0.08 sec
+          Start  343: test_rhythm_grammar
+ 677/1311 Test  #960: cli.mgl_decompile_bad_midi .........................   Passed    0.04 sec
+          Start  992: cli.mgl_fuzz_bad_iterations
+ 678/1311 Test  #574: test_reviewer_dashboard_panel ......................   Passed    0.10 sec
+          Start  985: cli.mgl_coverage_usage
+ 679/1311 Test  #992: cli.mgl_fuzz_bad_iterations ........................   Passed    0.04 sec
+          Start  329: test_percussion_composition
+ 680/1311 Test  #985: cli.mgl_coverage_usage .............................   Passed    0.05 sec
+          Start  518: test_layered_roll_keyboard
+ 681/1311 Test  #343: test_rhythm_grammar ................................   Passed    0.10 sec
+          Start  365: test_transport_state
+ 682/1311 Test  #365: test_transport_state ...............................   Passed    0.04 sec
+          Start  303: test_mixer
+ 683/1311 Test  #518: test_layered_roll_keyboard .........................   Passed    0.06 sec
+          Start   27: core.role_tool_use
+ 684/1311 Test   #43: core.r6_tension_realised ...........................   Passed    0.31 sec
+          Start  854: cli.generate_profile_metre_celtic_jig_check
+ 685/1311 Test  #303: test_mixer .........................................   Passed    0.05 sec
+          Start  236: test_key_accounts
+ 686/1311 Test  #329: test_percussion_composition ........................   Passed    0.13 sec
+          Start  958: cli.mgl_decompile_project
+ 687/1311 Test  #854: cli.generate_profile_metre_celtic_jig_check ........   Passed    0.05 sec
+          Start  469: test_candidate_annotation_panel
+ 688/1311 Test   #27: core.role_tool_use .................................   Passed    0.08 sec
+          Start  982: cli.mgl_examples_unwritable
+ 689/1311 Test  #236: test_key_accounts ..................................   Passed    0.05 sec
+          Start  501: test_inline_correction_panel
+ 690/1311 Test  #958: cli.mgl_decompile_project ..........................   Passed    0.06 sec
+          Start  414: test_tool_use_claude
+ 691/1311 Test  #982: cli.mgl_examples_unwritable ........................   Passed    0.05 sec
+          Start   16: core.album_metrics
+ 692/1311 Test  #469: test_candidate_annotation_panel ....................   Passed    0.08 sec
+          Start  980: cli.mgl_schema_usage
+ 693/1311 Test  #501: test_inline_correction_panel .......................   Passed    0.07 sec
+          Start  567: test_region_instruction_panel
+ 694/1311 Test   #16: core.album_metrics .................................   Passed    0.05 sec
+          Start  932: cli.mgl_lint_p0_round0
+ 695/1311 Test  #414: test_tool_use_claude ...............................   Passed    0.08 sec
+          Start  948: cli.mgl_format_json
+ 696/1311 Test  #980: cli.mgl_schema_usage ...............................   Passed    0.05 sec
+          Start 1011: core.regression_check_missing_pins
+ 697/1311 Test  #932: cli.mgl_lint_p0_round0 .............................   Passed    0.05 sec
+          Start  105: core.workspace_read_model_standalone
+ 698/1311 Test  #567: test_region_instruction_panel ......................   Passed    0.08 sec
+          Start  524: test_layered_roll_proposal
+ 699/1311 Test  #948: cli.mgl_format_json ................................   Passed    0.06 sec
+          Start  304: test_motif_transforms
+ 700/1311 Test #1011: core.regression_check_missing_pins .................   Passed    0.06 sec
+          Start  974: cli.mgl_revision_missing_project
+ 701/1311 Test  #105: core.workspace_read_model_standalone ...............   Passed    0.07 sec
+          Start   75: mcp.stdio_purity_negative
+ 702/1311 Test  #974: cli.mgl_revision_missing_project ...................   Passed    0.05 sec
+          Start  990: cli.mgl_fuzz_corpus
+ 703/1311 Test  #304: test_motif_transforms ..............................   Passed    0.07 sec
+          Start  551: test_preference_feedback_panel
+ 704/1311 Test  #524: test_layered_roll_proposal .........................   Passed    0.08 sec
+          Start  196: test_budget
+ 705/1311 Test   #75: mcp.stdio_purity_negative ..........................   Passed    0.05 sec
+          Start  636: test_layered_roll_navigation_scale125
+ 706/1311 Test  #990: cli.mgl_fuzz_corpus ................................   Passed    0.06 sec
+          Start  515: test_layered_roll_focus
+ 707/1311 Test  #551: test_preference_feedback_panel .....................   Passed    0.07 sec
+          Start  577: test_role_config_panel
+ 708/1311 Test  #636: test_layered_roll_navigation_scale125 ..............   Passed    0.06 sec
+          Start  454: test_agent_findings_panel
+ 709/1311 Test  #196: test_budget ........................................   Passed    0.10 sec
+          Start  936: cli.mgl_lint_invalid_plan
+ 710/1311 Test  #515: test_layered_roll_focus ............................   Passed    0.09 sec
+          Start  332: test_privacy
+ 711/1311 Test  #577: test_role_config_panel .............................   Passed    0.08 sec
+ 712/1311 Test  #454: test_agent_findings_panel ..........................   Passed    0.06 sec
+          Start  513: test_layered_roll_create
+          Start  368: test_ai_account
+ 713/1311 Test  #332: test_privacy .......................................   Passed    0.05 sec
+          Start  107: core.workspace_atomic_standalone
+ 714/1311 Test  #513: test_layered_roll_create ...........................   Passed    0.10 sec
+ 715/1311 Test  #368: test_ai_account ....................................   Passed    0.09 sec
+          Start 1036: core.pianoroll_ghosts
+          Start  330: test_phrase_architecture
+ 716/1311 Test  #936: cli.mgl_lint_invalid_plan ..........................   Passed    0.16 sec
+          Start  512: test_layered_roll_clipboard
+ 717/1311 Test  #107: core.workspace_atomic_standalone ...................   Passed    0.08 sec
+          Start  968: cli.mgl_compile_with_base
+ 718/1311 Test  #512: test_layered_roll_clipboard ........................   Passed    0.05 sec
+          Start  959: cli.mgl_validate_decompiled
+ 719/1311 Test  #968: cli.mgl_compile_with_base ..........................   Passed    0.06 sec
+          Start  250: test_mcp_host_config
+ 720/1311 Test  #330: test_phrase_architecture ...........................   Passed    0.09 sec
+          Start 1008: core.regression_repin_empty_reason
+ 721/1311 Test  #959: cli.mgl_validate_decompiled ........................   Passed    0.05 sec
+          Start   82: unit.mcp_mgl_registers_bounds
+ 722/1311 Test #1036: core.pianoroll_ghosts ..............................   Passed    0.13 sec
+          Start 1072: core.mcp_authoring_standalone
+ 723/1311 Test #1008: core.regression_repin_empty_reason .................   Passed    0.05 sec
+          Start  569: test_register_planner_dialog
+ 724/1311 Test  #250: test_mcp_host_config ...............................   Passed    0.10 sec
+          Start  484: test_context_ai_actions
+ 725/1311 Test  #569: test_register_planner_dialog .......................   Passed    0.07 sec
+          Start  120: core.cloud_regression
+ 726/1311 Test #1072: core.mcp_authoring_standalone ......................   Passed    0.10 sec
+          Start  339: test_render_cache
+ 727/1311 Test   #82: unit.mcp_mgl_registers_bounds ......................   Passed    0.11 sec
+          Start  617: test_timeline_view
+ 728/1311 Test  #484: test_context_ai_actions ............................   Passed    0.09 sec
+          Start  970: cli.mgl_gate_d1_analyze
+ 729/1311 Test  #120: core.cloud_regression ..............................   Passed    0.06 sec
+          Start   29: core.role_tool_loop_resume
+ 730/1311 Test  #339: test_render_cache ..................................   Passed    0.05 sec
+          Start 1007: core.regression_repin_no_reason
+ 731/1311 Test  #617: test_timeline_view .................................   Passed    0.07 sec
+          Start  206: test_comparative_real_arms
+ 732/1311 Test  #970: cli.mgl_gate_d1_analyze ............................   Passed    0.04 sec
+          Start  961: cli.mgl_compile_bad_seed
+ 733/1311 Test #1007: core.regression_repin_no_reason ....................   Passed    0.05 sec
+          Start  514: test_layered_roll_drums
+ 734/1311 Test  #961: cli.mgl_compile_bad_seed ...........................   Passed    0.05 sec
+          Start  972: cli.mgl_gate_e1_analyze
+ 735/1311 Test   #29: core.role_tool_loop_resume .........................   Passed    0.09 sec
+          Start 1146: core.workspace_restore_standalone
+ 736/1311 Test  #514: test_layered_roll_drums ............................   Passed    0.06 sec
+          Start  482: test_connection_status_indicator
+ 737/1311 Test  #972: cli.mgl_gate_e1_analyze ............................   Passed    0.05 sec
+          Start   68: mcp.stdio_grant_project_mutate
+ 738/1311 Test  #206: test_comparative_real_arms .........................   Passed    0.12 sec
+          Start  240: test_math
+ 739/1311 Test #1146: core.workspace_restore_standalone ..................   Passed    0.08 sec
+          Start 1010: core.regression_repin_exists
+ 740/1311 Test  #482: test_connection_status_indicator ...................   Passed    0.06 sec
+          Start 1300: core.contextual_actions
+ 741/1311 Test   #68: mcp.stdio_grant_project_mutate .....................   Passed    0.05 sec
+          Start  986: cli.mgl_corpus_validate_song
+ 742/1311 Test  #240: test_math ..........................................   Passed    0.05 sec
+          Start 1193: core.session_controls
+ 743/1311 Test #1010: core.regression_repin_exists .......................   Passed    0.06 sec
+          Start  947: cli.mgl_format_check_loose
+ 744/1311 Test  #986: cli.mgl_corpus_validate_song .......................   Passed    0.05 sec
+          Start  632: midi.roundtrip_probe_list
+ 745/1311 Test  #947: cli.mgl_format_check_loose .........................   Passed    0.04 sec
+          Start   87: core.workspace_schema_standalone
+ 746/1311 Test  #632: midi.roundtrip_probe_list ..........................   Passed    0.05 sec
+          Start 1064: core.timeline_range
+ 747/1311 Test #1300: core.contextual_actions ............................   Passed    0.12 sec
+          Start  521: test_layered_roll_navigation
+ 748/1311 Test   #87: core.workspace_schema_standalone ...................   Passed    0.04 sec
+          Start  340: test_resilience
+ 749/1311 Test #1193: core.session_controls ..............................   Passed    0.12 sec
+          Start  556: test_proposal_detail_panel
+ 750/1311 Test  #521: test_layered_roll_navigation .......................   Passed    0.06 sec
+          Start  949: cli.mgl_format_parse_error
+ 751/1311 Test  #340: test_resilience ....................................   Passed    0.04 sec
+          Start  951: cli.mgl_format_check_written
+ 752/1311 Test  #556: test_proposal_detail_panel .........................   Passed    0.07 sec
+          Start  931: cli.mgl_validate_json_ok
+ 753/1311 Test #1064: core.timeline_range ................................   Passed    0.11 sec
+          Start  254: test_mcp_protocol
+ 754/1311 Test  #949: cli.mgl_format_parse_error .........................   Passed    0.05 sec
+          Start  347: test_session_service
+ 755/1311 Test  #951: cli.mgl_format_check_written .......................   Passed    0.05 sec
+          Start  500: test_harmony_lane_panel
+ 756/1311 Test  #931: cli.mgl_validate_json_ok ...........................   Passed    0.05 sec
+          Start 1017: perf.baseline_requires_note
+ 757/1311 Test  #254: test_mcp_protocol ..................................   Passed    0.05 sec
+          Start  946: cli.mgl_format_check_canonical
+ 758/1311 Test  #500: test_harmony_lane_panel ............................   Passed    0.07 sec
+          Start  937: cli.mgl_lint_off_unchanged
+ 759/1311 Test #1017: perf.baseline_requires_note ........................   Passed    0.11 sec
+ 760/1311 Test  #347: test_session_service ...............................   Passed    0.15 sec
+          Start  179: core.autonomous_mode
+          Start  938: cli.mgl_directive_no_effect
+ 761/1311 Test  #946: cli.mgl_format_check_canonical .....................   Passed    0.11 sec
+          Start  354: test_structure_adherence
+ 762/1311 Test  #937: cli.mgl_lint_off_unchanged .........................   Passed    0.11 sec
+          Start  583: test_section_edit_panel
+ 763/1311 Test  #938: cli.mgl_directive_no_effect ........................   Passed    0.04 sec
+          Start 1016: perf.baseline_refuses_overwrite
+ 764/1311 Test  #354: test_structure_adherence ...........................   Passed    0.08 sec
+          Start  185: test_accompaniment_textures
+ 765/1311 Test  #179: core.autonomous_mode ...............................   Passed    0.10 sec
+ 766/1311 Test  #583: test_section_edit_panel ............................   Passed    0.06 sec
+          Start  152: cli.midi_export_bad_map
+          Start 1136: core.workspace_autosave_standalone
+ 767/1311 Test #1016: perf.baseline_refuses_overwrite ....................   Passed    0.08 sec
+          Start  526: test_layered_roll_selection
+ 768/1311 Test  #152: cli.midi_export_bad_map ............................   Passed    0.05 sec
+          Start   60: core.smf_bank_select_order
+ 769/1311 Test  #526: test_layered_roll_selection ........................   Passed    0.19 sec
+ 770/1311 Test  #185: test_accompaniment_textures ........................   Passed    0.22 sec
+          Start  891: cli.analyze_profile_explicit_derived
+          Start    2: build.sccache_optin
+ 771/1311 Test #1136: core.workspace_autosave_standalone .................   Passed    0.22 sec
+          Start 1067: core.workspace_document_bridge_standalone
+ 772/1311 Test   #60: core.smf_bank_select_order .........................   Passed    0.03 sec
+          Start    9: core.mgl_theme_follow
+ 773/1311 Test  #891: cli.analyze_profile_explicit_derived ...............   Passed    0.03 sec
+          Start   99: core.memory_budget_standalone
+ 774/1311 Test #1067: core.workspace_document_bridge_standalone ..........   Passed    0.06 sec
+          Start 1015: perf.run_bad_reps
+ 775/1311 Test   #99: core.memory_budget_standalone ......................   Passed    0.05 sec
+          Start  943: cli.mgl_usage_no_subcommand
+ 776/1311 Test    #2: build.sccache_optin ................................   Passed    0.10 sec
+          Start 1061: core.timeline_readonly
+ 777/1311 Test #1015: perf.run_bad_reps ..................................   Passed    0.04 sec
+          Start   80: mcp.print_config_bad_host
+ 778/1311 Test  #943: cli.mgl_usage_no_subcommand ........................   Passed    0.04 sec
+          Start  282: test_mgl_ast
+ 779/1311 Test    #9: core.mgl_theme_follow ..............................   Passed    0.11 sec
+          Start  930: cli.mgl_validate_ok
+ 780/1311 Test   #80: mcp.print_config_bad_host ..........................   Passed    0.04 sec
+          Start 1242: core.llm_song_plan
+ 781/1311 Test  #930: cli.mgl_validate_ok ................................   Passed    0.04 sec
+          Start  520: test_layered_roll_multiedit
+ 782/1311 Test  #282: test_mgl_ast .......................................   Passed    0.05 sec
+          Start 1293: core.revision_request
+ 783/1311 Test #1061: core.timeline_readonly .............................   Passed    0.09 sec
+          Start  538: test_motif_lane_panel
+ 784/1311 Test #1242: core.llm_song_plan .................................   Passed    0.05 sec
+          Start  962: cli.mgl_compile_missing_out
+ 785/1311 Test  #520: test_layered_roll_multiedit ........................   Passed    0.06 sec
+          Start  412: test_structured_claude
+ 786/1311 Test #1293: core.revision_request ..............................   Passed    0.06 sec
+          Start 1131: core.agent_filters
+ 787/1311 Test  #962: cli.mgl_compile_missing_out ........................   Passed    0.04 sec
+          Start  509: test_layered_roll_accel
+ 788/1311 Test  #538: test_motif_lane_panel ..............................   Passed    0.07 sec
+          Start  618: test_track_manager_panel
+ 789/1311 Test  #412: test_structured_claude .............................   Passed    0.07 sec
+          Start 1014: perf.run_unknown_workload
+ 790/1311 Test  #509: test_layered_roll_accel ............................   Passed    0.06 sec
+          Start  178: core.collaborative_mode
+ 791/1311 Test #1014: perf.run_unknown_workload ..........................   Passed    0.04 sec
+          Start  470: test_candidate_browser_panel
+ 792/1311 Test  #618: test_track_manager_panel ...........................   Passed    0.07 sec
+          Start    1: build.compiler_cache
+ 793/1311 Test #1131: core.agent_filters .................................   Passed    0.11 sec
+          Start 1195: core.provider_handoff
+ 794/1311 Test #1195: core.provider_handoff ..............................   Passed    0.04 sec
+          Start 1042: core.pianoroll_snap
+ 795/1311 Test  #178: core.collaborative_mode ............................   Passed    0.08 sec
+          Start  491: test_energy_curve_panel
+ 796/1311 Test  #470: test_candidate_browser_panel .......................   Passed    0.07 sec
+          Start  472: test_candidate_diff_panel
+ 797/1311 Test    #1: build.compiler_cache ...............................   Passed    0.09 sec
+          Start  136: cli.strategies_bad_policy
+ 798/1311 Test  #472: test_candidate_diff_panel ..........................   Passed    0.04 sec
+          Start  591: test_side_by_side_panel
+ 799/1311 Test  #136: cli.strategies_bad_policy ..........................   Passed    0.02 sec
+ 800/1311 Test  #491: test_energy_curve_panel ............................   Passed    0.06 sec
+          Start  103: core.transcript_vault_standalone
+          Start  887: cli.prompt_tempo_default
+ 801/1311 Test #1042: core.pianoroll_snap ................................   Passed    0.08 sec
+          Start  132: core.strategy_browser
+ 802/1311 Test  #103: core.transcript_vault_standalone ...................   Passed    0.02 sec
+          Start 1296: core.online_offer
+ 803/1311 Test  #132: core.strategy_browser ..............................   Passed    0.02 sec
+          Start  651: policy.qt_abi
+ 804/1311 Test  #591: test_side_by_side_panel ............................   Passed    0.05 sec
+          Start  331: test_preference_model
+ 805/1311 Test  #887: cli.prompt_tempo_default ...........................   Passed    0.04 sec
+          Start 1051: core.pianoroll_drums
+ 806/1311 Test  #651: policy.qt_abi ......................................   Passed    0.02 sec
+          Start  945: cli.mgl_usage_unknown_option
+ 807/1311 Test  #331: test_preference_model ..............................   Passed    0.04 sec
+          Start 1240: core.composer_plan_card
+ 808/1311 Test #1296: core.online_offer ..................................   Passed    0.07 sec
+          Start 1151: core.workspace_migration_safety_standalone
+ 809/1311 Test  #945: cli.mgl_usage_unknown_option .......................   Passed    0.04 sec
+          Start  265: test_meters
+ 810/1311 Test #1051: core.pianoroll_drums ...............................   Passed    0.07 sec
+          Start 1196: core.offline_fallback
+ 811/1311 Test #1151: core.workspace_migration_safety_standalone .........   Passed    0.04 sec
+          Start  993: cli.mgl_fuzz_missing_input
+ 812/1311 Test #1240: core.composer_plan_card ............................   Passed    0.06 sec
+          Start  966: cli.mgl_inspect
+ 813/1311 Test #1196: core.offline_fallback ..............................   Passed    0.04 sec
+          Start 1035: core.pianoroll_multitrack
+ 814/1311 Test  #265: test_meters ........................................   Passed    0.08 sec
+          Start  215: test_dependency_invalidation
+ 815/1311 Test  #993: cli.mgl_fuzz_missing_input .........................   Passed    0.05 sec
+          Start   21: core.model_parameters
+ 816/1311 Test  #966: cli.mgl_inspect ....................................   Passed    0.05 sec
+          Start  973: cli.mgl_inspect_with_base
+ 817/1311 Test   #21: core.model_parameters ..............................   Passed    0.02 sec
+          Start  150: cli.midi_export_reserved_lane
+ 818/1311 Test  #215: test_dependency_invalidation .......................   Passed    0.05 sec
+          Start 1098: core.comparison_journey_standalone
+ 819/1311 Test #1035: core.pianoroll_multitrack ..........................   Passed    0.13 sec
+          Start  494: test_expression_lane
+ 820/1311 Test  #973: cli.mgl_inspect_with_base ..........................   Passed    0.12 sec
+          Start 1138: core.workspace_journal_maintenance_standalone
+ 821/1311 Test  #494: test_expression_lane ...............................   Passed    0.05 sec
+          Start   14: core.engine_robustness
+ 822/1311 Test  #150: cli.midi_export_reserved_lane ......................   Passed    0.15 sec
+ 823/1311 Test #1098: core.comparison_journey_standalone .................   Passed    0.13 sec
+          Start  200: test_candidate_store
+          Start  510: test_layered_roll_accessibility
+ 824/1311 Test #1138: core.workspace_journal_maintenance_standalone ......   Passed    0.10 sec
+          Start  318: test_orch_melody
+ 825/1311 Test  #510: test_layered_roll_accessibility ....................   Passed    0.05 sec
+          Start 1301: core.ai_activity
+ 826/1311 Test  #200: test_candidate_store ...............................   Passed    0.07 sec
+          Start  847: cli.analyze
+ 827/1311 Test   #14: core.engine_robustness .............................   Passed    0.08 sec
+          Start  186: test_ai
+ 828/1311 Test  #318: test_orch_melody ...................................   Passed    0.06 sec
+          Start  557: test_provenance_badge_label
+ 829/1311 Test #1301: core.ai_activity ...................................   Passed    0.07 sec
+          Start  527: test_layered_roll_snap
+ 830/1311 Test  #847: cli.analyze ........................................   Passed    0.07 sec
+          Start 1269: cli.listening_loop_package_write
+ 831/1311 Test  #186: test_ai ............................................   Passed    0.07 sec
+          Start  519: test_layered_roll_move
+ 832/1311 Test  #557: test_provenance_badge_label ........................   Passed    0.04 sec
+          Start  299: test_mgl_time
+ 833/1311 Test #1269: cli.listening_loop_package_write ...................   Passed    0.04 sec
+          Start   17: core.song_metrics
+ 834/1311 Test  #527: test_layered_roll_snap .............................   Passed    0.05 sec
+          Start 1079: core.workspace_persistent_undo_standalone
+ 835/1311 Test  #519: test_layered_roll_move .............................   Passed    0.04 sec
+          Start  298: test_mgl_semantic
+ 836/1311 Test   #17: core.song_metrics ..................................   Passed    0.03 sec
+          Start 1286: core.brief_adherence
+ 837/1311 Test  #299: test_mgl_time ......................................   Passed    0.06 sec
+          Start  840: core.metric_baseline
+ 838/1311 Test #1079: core.workspace_persistent_undo_standalone ..........   Passed    0.05 sec
+          Start  353: test_stream
+ 839/1311 Test #1286: core.brief_adherence ...............................   Passed    0.05 sec
+          Start 1104: core.agentviz_provenance_badges
+ 840/1311 Test  #298: test_mgl_semantic ..................................   Passed    0.07 sec
+          Start  216: test_diversity
+ 841/1311 Test  #353: test_stream ........................................   Passed    0.05 sec
+          Start  396: test_prompt_kit_local_body
+ 842/1311 Test #1104: core.agentviz_provenance_badges ....................   Passed    0.05 sec
+          Start 1058: perf.roll_render_bench_smoke
+ 843/1311 Test  #840: core.metric_baseline ...............................   Passed    0.09 sec
+          Start  341: test_response_isolation
+ 844/1311 Test  #216: test_diversity .....................................   Passed    0.06 sec
+          Start  359: test_tempo_position
+ 845/1311 Test  #396: test_prompt_kit_local_body .........................   Passed    0.05 sec
+          Start  455: test_agent_handoff_panel
+ 846/1311 Test #1058: perf.roll_render_bench_smoke .......................   Passed    0.05 sec
+          Start  483: test_consent_dialog
+ 847/1311 Test  #341: test_response_isolation ............................   Passed    0.05 sec
+          Start  398: test_provider_factory_outcome
+ 848/1311 Test  #359: test_tempo_position ................................   Passed    0.07 sec
+          Start  955: cli.mgl_compile_deterministic_project
+ 849/1311 Test  #455: test_agent_handoff_panel ...........................   Passed    0.07 sec
+          Start  342: test_result_ingestion
+ 850/1311 Test  #398: test_provider_factory_outcome ......................   Passed    0.05 sec
+          Start  345: test_role_routing
+ 851/1311 Test  #483: test_consent_dialog ................................   Passed    0.06 sec
+          Start  939: cli.mgl_directive_no_effect_lint
+ 852/1311 Test  #955: cli.mgl_compile_deterministic_project ..............   Passed    0.03 sec
+          Start  884: cli.prompt_key_default
+ 853/1311 Test  #345: test_role_routing ..................................   Passed    0.04 sec
+          Start  517: test_layered_roll_guides
+ 854/1311 Test  #884: cli.prompt_key_default .............................   Passed    0.04 sec
+          Start 1105: core.section_edit
+ 855/1311 Test  #939: cli.mgl_directive_no_effect_lint ...................   Passed    0.05 sec
+          Start 1078: core.workspace_revision_metadata_standalone
+ 856/1311 Test  #342: test_result_ingestion ..............................   Passed    0.08 sec
+          Start   44: core.r6_cadence_realised
+ 857/1311 Test #1078: core.workspace_revision_metadata_standalone ........   Passed    0.03 sec
+          Start  883: cli.prompt_key_flat
+ 858/1311 Test  #517: test_layered_roll_guides ...........................   Passed    0.06 sec
+          Start  981: cli.mgl_examples_flag_usage
+ 859/1311 Test #1105: core.section_edit ..................................   Passed    0.06 sec
+          Start   45: core.r6_studio_envelope
+ 860/1311 Test  #883: cli.prompt_key_flat ................................   Passed    0.02 sec
+          Start  129: cli.pipeline_project
+ 861/1311 Test  #981: cli.mgl_examples_flag_usage ........................   Passed    0.04 sec
+          Start  357: test_task_dag
+ 862/1311 Test  #129: cli.pipeline_project ...............................   Passed    0.04 sec
+          Start  181: core.cancellation
+ 863/1311 Test  #357: test_task_dag ......................................   Passed    0.05 sec
+          Start  117: core.resume_routing_standalone
+ 864/1311 Test  #181: core.cancellation ..................................   Passed    0.07 sec
+          Start  106: core.workspace_durability_standalone
+ 865/1311 Test   #45: core.r6_studio_envelope ............................   Passed    0.13 sec
+          Start  817: governance.r6_style_band_sources
+ 866/1311 Test  #106: core.workspace_durability_standalone ...............   Passed    0.02 sec
+          Start  336: test_provider_profile
+ 867/1311 Test  #117: core.resume_routing_standalone .....................   Passed    0.07 sec
+          Start  623: test_velocity_lane
+ 868/1311 Test   #44: core.r6_cadence_realised ...........................   Passed    0.21 sec
+          Start 1084: core.workspace_agent_provider_standalone
+ 869/1311 Test  #336: test_provider_profile ..............................   Passed    0.05 sec
+          Start  211: test_core_model
+ 870/1311 Test  #623: test_velocity_lane .................................   Passed    0.05 sec
+          Start  335: test_provider_contract
+ 871/1311 Test #1084: core.workspace_agent_provider_standalone ...........   Passed    0.05 sec
+          Start  956: cli.mgl_compile_validates_midi
+ 872/1311 Test  #211: test_core_model ....................................   Passed    0.04 sec
+          Start  358: test_task_lifecycle
+ 873/1311 Test  #335: test_provider_contract .............................   Passed    0.12 sec
+          Start 1095: core.selective_acceptance_standalone
+ 874/1311 Test  #817: governance.r6_style_band_sources ...................   Passed    0.20 sec
+          Start  876: cli.aliases_resolve_fallback
+ 875/1311 Test  #956: cli.mgl_compile_validates_midi .....................   Passed    0.12 sec
+          Start  637: test_layered_roll_navigation_scale150
+ 876/1311 Test  #876: cli.aliases_resolve_fallback .......................   Passed    0.02 sec
+          Start 1120: core.inline_correction
+ 877/1311 Test  #358: test_task_lifecycle ................................   Passed    0.12 sec
+          Start  301: test_midi
+ 878/1311 Test #1095: core.selective_acceptance_standalone ...............   Passed    0.05 sec
+          Start  119: core.provider_ops
+ 879/1311 Test  #637: test_layered_roll_navigation_scale150 ..............   Passed    0.06 sec
+          Start  866: cli.analyze_melody_source
+ 880/1311 Test #1120: core.inline_correction .............................   Passed    0.05 sec
+          Start 1075: core.workspace_library_standalone
+ 881/1311 Test  #301: test_midi ..........................................   Passed    0.05 sec
+          Start  391: test_pairwise_judge_chain
+ 882/1311 Test #1075: core.workspace_library_standalone ..................   Passed    0.03 sec
+          Start 1175: core.shell_transport
+ 883/1311 Test  #866: cli.analyze_melody_source ..........................   Passed    0.06 sec
+          Start 1077: core.workspace_revision_graph_standalone
+ 884/1311 Test  #391: test_pairwise_judge_chain ..........................   Passed    0.05 sec
+          Start 1127: core.note_diff
+ 885/1311 Test  #119: core.provider_ops ..................................   Passed    0.10 sec
+          Start 1184: core.shell_view_session
+ 886/1311 Test #1175: core.shell_transport ...............................   Passed    0.05 sec
+          Start  890: cli.analyze_profile_project
+ 887/1311 Test #1127: core.note_diff .....................................   Passed    0.06 sec
+ 888/1311 Test #1184: core.shell_view_session ............................   Passed    0.05 sec
+          Start  408: test_response_isolation_chain
+          Start   13: core.chord_aware_engines
+ 889/1311 Test #1077: core.workspace_revision_graph_standalone ...........   Passed    0.08 sec
+          Start 1144: core.workspace_disk_fault_standalone
+ 890/1311 Test  #890: cli.analyze_profile_project ........................   Passed    0.06 sec
+          Start 1068: core.workspace_plan_bridge_standalone
+ 891/1311 Test  #408: test_response_isolation_chain ......................   Passed    0.04 sec
+          Start  991: cli.mgl_fuzz_usage
+ 892/1311 Test #1144: core.workspace_disk_fault_standalone ...............   Passed    0.03 sec
+          Start  149: cli.midi_export_missing_input
+ 893/1311 Test   #13: core.chord_aware_engines ...........................   Passed    0.05 sec
+          Start  138: cli.preview_pins
+ 894/1311 Test  #149: cli.midi_export_missing_input ......................   Passed    0.01 sec
+          Start 1178: core.shell_consolidation
+ 895/1311 Test #1068: core.workspace_plan_bridge_standalone ..............   Passed    0.05 sec
+          Start 1100: core.agentviz_role_catalog
+ 896/1311 Test  #138: cli.preview_pins ...................................   Passed    0.02 sec
+          Start  219: test_edit
+ 897/1311 Test  #991: cli.mgl_fuzz_usage .................................   Passed    0.04 sec
+ 898/1311 Test #1178: core.shell_consolidation ...........................   Passed    0.02 sec
+          Start 1270: cli.listening_loop_package_key_inside
+          Start  360: test_theory
+ 899/1311 Test #1100: core.agentviz_role_catalog .........................   Passed    0.03 sec
+          Start  900: cli.generate_strategy_pad_pad_voice_led
+ 900/1311 Test #1270: cli.listening_loop_package_key_inside ..............   Passed    0.02 sec
+          Start  885: cli.prompt_tempo_stated
+ 901/1311 Test  #900: cli.generate_strategy_pad_pad_voice_led ............   Passed    0.02 sec
+          Start  954: cli.mgl_compile_deterministic_midi
+ 902/1311 Test  #885: cli.prompt_tempo_stated ............................   Passed    0.02 sec
+          Start    3: build.autogen_guard
+ 903/1311 Test  #219: test_edit ..........................................   Passed    0.05 sec
+          Start  283: test_mgl_cli
+ 904/1311 Test  #360: test_theory ........................................   Passed    0.05 sec
+          Start  363: test_track_naming
+ 905/1311 Test  #954: cli.mgl_compile_deterministic_midi .................   Passed    0.03 sec
+          Start  880: cli.prompt_preset_fallback
+ 906/1311 Test    #3: build.autogen_guard ................................   Passed    0.04 sec
+          Start 1306: core.shell_levels
+ 907/1311 Test  #283: test_mgl_cli .......................................   Passed    0.04 sec
+          Start 1032: core.pianoroll_layers
+ 908/1311 Test  #363: test_track_naming ..................................   Passed    0.04 sec
+          Start 1192: core.run_policy
+ 909/1311 Test  #880: cli.prompt_preset_fallback .........................   Passed    0.04 sec
+ 910/1311 Test #1306: core.shell_levels ..................................   Passed    0.03 sec
+          Start  984: cli.mgl_coverage_drift
+          Start  109: core.workspace_intent_standalone
+ 911/1311 Test  #109: core.workspace_intent_standalone ...................   Passed    0.02 sec
+          Start  126: core.generator_pipeline
+ 912/1311 Test  #984: cli.mgl_coverage_drift .............................   Passed    0.03 sec
+          Start 1087: core.workspace_revision_restore_standalone
+ 913/1311 Test #1032: core.pianoroll_layers ..............................   Passed    0.05 sec
+          Start   66: mcp.stdio_bad_grant
+ 914/1311 Test  #126: core.generator_pipeline ............................   Passed    0.02 sec
+          Start 1102: core.agentviz_progress_map
+ 915/1311 Test #1192: core.run_policy ....................................   Passed    0.07 sec
+          Start  225: test_generators
+ 916/1311 Test #1087: core.workspace_revision_restore_standalone .........   Passed    0.03 sec
+          Start  860: cli.prompt
+ 917/1311 Test   #66: mcp.stdio_bad_grant ................................   Passed    0.04 sec
+          Start  209: test_consent_policy
+ 918/1311 Test #1102: core.agentviz_progress_map .........................   Passed    0.04 sec
+          Start 1130: core.loop_region
+ 919/1311 Test  #860: cli.prompt .........................................   Passed    0.03 sec
+          Start 1045: core.pianoroll_create
+ 920/1311 Test  #225: test_generators ....................................   Passed    0.05 sec
+          Start  162: core.render_cache_standalone
+ 921/1311 Test #1130: core.loop_region ...................................   Passed    0.02 sec
+          Start  139: cli.preview_reject
+ 922/1311 Test #1045: core.pianoroll_create ..............................   Passed    0.03 sec
+          Start  872: cli.aliases_rejects_arguments
+ 923/1311 Test  #209: test_consent_policy ................................   Passed    0.05 sec
+          Start 1137: core.workspace_checkpoint_standalone
+ 924/1311 Test  #162: core.render_cache_standalone .......................   Passed    0.03 sec
+ 925/1311 Test  #139: cli.preview_reject .................................   Passed    0.02 sec
+          Start 1040: core.pianoroll_keyboard
+          Start 1133: core.role_configuration
+ 926/1311 Test  #872: cli.aliases_rejects_arguments ......................   Passed    0.03 sec
+          Start  888: cli.prompt_tempo_override
+ 927/1311 Test #1137: core.workspace_checkpoint_standalone ...............   Passed    0.03 sec
+          Start  173: core.result_ingestion
+ 928/1311 Test #1040: core.pianoroll_keyboard ............................   Passed    0.04 sec
+          Start 1180: core.shell_palette
+ 929/1311 Test  #888: cli.prompt_tempo_override ..........................   Passed    0.03 sec
+ 930/1311 Test  #173: core.result_ingestion ..............................   Passed    0.02 sec
+          Start  376: test_context_chain
+          Start 1116: core.plan_editing
+ 931/1311 Test #1133: core.role_configuration ............................   Passed    0.05 sec
+          Start 1183: core.shell_theme
+ 932/1311 Test #1180: core.shell_palette .................................   Passed    0.03 sec
+          Start  852: cli.generate_profile_metre_jazz_waltz_check
+ 933/1311 Test #1116: core.plan_editing ..................................   Passed    0.03 sec
+          Start  362: test_tool_loop
+ 934/1311 Test #1183: core.shell_theme ...................................   Passed    0.03 sec
+          Start  898: cli.generate_strategy_bass_bass_octave
+ 935/1311 Test  #376: test_context_chain .................................   Passed    0.05 sec
+          Start  913: cli.campaign_resume
+ 936/1311 Test  #898: cli.generate_strategy_bass_bass_octave .............   Passed    0.02 sec
+          Start  111: core.retry_policy_standalone
+ 937/1311 Test  #852: cli.generate_profile_metre_jazz_waltz_check ........   Passed    0.05 sec
+          Start  180: core.pause_resume
+ 938/1311 Test  #362: test_tool_loop .....................................   Passed    0.05 sec
+          Start 1062: core.timeline_markers
+ 939/1311 Test  #111: core.retry_policy_standalone .......................   Passed    0.03 sec
+          Start   26: core.role_tools
+ 940/1311 Test  #913: cli.campaign_resume ................................   Passed    0.05 sec
+          Start  905: cli.generate_strategy_guitar_ii_guitar_voicing
+ 941/1311 Test  #180: core.pause_resume ..................................   Passed    0.04 sec
+          Start  874: cli.aliases_resolve_boom_bap
+ 942/1311 Test   #26: core.role_tools ....................................   Passed    0.19 sec
+          Start 1246: core.refused_plan
+ 943/1311 Test #1062: core.timeline_markers ..............................   Passed    0.21 sec
+          Start 1037: core.pianoroll_focus
+ 944/1311 Test  #874: cli.aliases_resolve_boom_bap .......................   Passed    0.02 sec
+          Start 1174: core.shell_layout
+ 945/1311 Test  #905: cli.generate_strategy_guitar_ii_guitar_voicing .....   Passed    0.20 sec
+          Start 1128: core.compare_sync
+ 946/1311 Test #1246: core.refused_plan ..................................   Passed    0.02 sec
+          Start 1063: core.timeline_lanes
+ 947/1311 Test #1174: core.shell_layout ..................................   Passed    0.02 sec
+          Start 1122: core.agent_handoff
+ 948/1311 Test #1128: core.compare_sync ..................................   Passed    0.02 sec
+          Start  159: core.instrument_browser_standalone
+ 949/1311 Test #1037: core.pianoroll_focus ...............................   Passed    0.04 sec
+          Start  175: core.dependency_invalidation
+ 950/1311 Test #1063: core.timeline_lanes ................................   Passed    0.09 sec
+          Start 1305: core.shell_settings
+ 951/1311 Test  #159: core.instrument_browser_standalone .................   Passed    0.09 sec
+ 952/1311 Test #1122: core.agent_handoff .................................   Passed    0.09 sec
+          Start  164: core.midi_recording_standalone
+          Start  288: test_mgl_editor_support
+ 953/1311 Test  #175: core.dependency_invalidation .......................   Passed    0.09 sec
+          Start  892: cli.analyze_profile_unknown
+ 954/1311 Test #1305: core.shell_settings ................................   Passed    0.03 sec
+          Start 1117: core.region_instructions
+ 955/1311 Test  #164: core.midi_recording_standalone .....................   Passed    0.03 sec
+          Start  856: cli.generate_profile_metre_synthwave_check
+ 956/1311 Test  #892: cli.analyze_profile_unknown ........................   Passed    0.03 sec
+          Start 1089: core.workspace_candidate_promotion_standalone
+ 957/1311 Test #1117: core.region_instructions ...........................   Passed    0.03 sec
+          Start  174: core.candidate_store
+ 958/1311 Test  #288: test_mgl_editor_support ............................   Passed    0.05 sec
+          Start   90: core.workspace_service_standalone
+ 959/1311 Test #1089: core.workspace_candidate_promotion_standalone ......   Passed    0.03 sec
+          Start  886: cli.prompt_tempo_range
+ 960/1311 Test  #174: core.candidate_store ...............................   Passed    0.02 sec
+          Start   10: core.mgl_directives
+ 961/1311 Test  #856: cli.generate_profile_metre_synthwave_check .........   Passed    0.05 sec
+          Start 1245: core.llm_song_plan_divergence
+ 962/1311 Test   #90: core.workspace_service_standalone ..................   Passed    0.03 sec
+          Start 1244: core.authored_leads
+ 963/1311 Test  #886: cli.prompt_tempo_range .............................   Passed    0.03 sec
+          Start 1112: core.agent_overlay
+ 964/1311 Test #1245: core.llm_song_plan_divergence ......................   Passed    0.03 sec
+          Start  232: test_instrument_browser
+ 965/1311 Test   #10: core.mgl_directives ................................   Passed    0.04 sec
+          Start 1090: core.workspace_storage_budget_standalone
+ 966/1311 Test #1112: core.agent_overlay .................................   Passed    0.03 sec
+          Start  102: core.provider_audit_standalone
+ 967/1311 Test #1244: core.authored_leads ................................   Passed    0.05 sec
+          Start  893: cli.analyze_profile_default
+ 968/1311 Test  #102: core.provider_audit_standalone .....................   Passed    0.02 sec
+          Start  182: core.guided_mode
+ 969/1311 Test  #232: test_instrument_browser ............................   Passed    0.04 sec
+          Start 1292: core.preference_feedback
+ 970/1311 Test #1090: core.workspace_storage_budget_standalone ...........   Passed    0.04 sec
+          Start 1076: core.workspace_health_standalone
+ 971/1311 Test  #893: cli.analyze_profile_default ........................   Passed    0.03 sec
+          Start   61: core.smf_declared_meta
+ 972/1311 Test #1076: core.workspace_health_standalone ...................   Passed    0.02 sec
+          Start  177: core.edit_sync
+ 973/1311 Test  #182: core.guided_mode ...................................   Passed    0.04 sec
+ 974/1311 Test   #61: core.smf_declared_meta .............................   Passed    0.02 sec
+          Start  833: catalog.integration_negative
+          Start  859: cli.catalog
+ 975/1311 Test #1292: core.preference_feedback ...........................   Passed    0.05 sec
+          Start 1096: core.candidate_rejection_standalone
+ 976/1311 Test  #177: core.edit_sync .....................................   Passed    0.03 sec
+          Start 1054: core.pianoroll_playhead
+ 977/1311 Test  #833: catalog.integration_negative .......................   Passed    0.06 sec
+          Start 1028: core.fluidsynth_standalone
+ 978/1311 Test #1096: core.candidate_rejection_standalone ................   Passed    0.06 sec
+          Start  234: test_instrument_source
+ 979/1311 Test  #859: cli.catalog ........................................   Passed    0.07 sec
+          Start  116: core.workspace_budget_link_standalone
+ 980/1311 Test #1054: core.pianoroll_playhead ............................   Passed    0.07 sec
+          Start  158: core.instrument_source_standalone
+ 981/1311 Test #1028: core.fluidsynth_standalone .........................   Passed    0.03 sec
+          Start 1093: core.workspace_history_integration_planted_loss
+ 982/1311 Test  #116: core.workspace_budget_link_standalone ..............   Passed    0.02 sec
+          Start 1103: core.agentviz_timeline_events
+ 983/1311 Test  #158: core.instrument_source_standalone ..................   Passed    0.02 sec
+          Start 1043: core.pianoroll_navigation
+ 984/1311 Test  #234: test_instrument_source .............................   Passed    0.04 sec
+          Start 1141: core.workspace_journal_lifecycle_standalone
+ 985/1311 Test #1093: core.workspace_history_integration_planted_loss ....   Passed    0.03 sec
+          Start  873: cli.aliases_resolve_lofi
+ 986/1311 Test #1103: core.agentviz_timeline_events ......................   Passed    0.03 sec
+          Start 1190: core.shell_palette_catalogue
+ 987/1311 Test #1043: core.pianoroll_navigation ..........................   Passed    0.03 sec
+          Start   88: core.workspace_envelope_standalone
+ 988/1311 Test  #873: cli.aliases_resolve_lofi ...........................   Passed    0.02 sec
+          Start   91: core.section_lock_notes
+ 989/1311 Test #1141: core.workspace_journal_lifecycle_standalone ........   Passed    0.03 sec
+          Start  906: cli.generate_strategy_piano_cpx_florid
+ 990/1311 Test #1190: core.shell_palette_catalogue .......................   Passed    0.03 sec
+          Start  977: cli.mgl_schema_drift
+ 991/1311 Test   #88: core.workspace_envelope_standalone .................   Passed    0.03 sec
+          Start  902: cli.generate_strategy_chords_hp_circle_of_fifths
+ 992/1311 Test  #906: cli.generate_strategy_piano_cpx_florid .............   Passed    0.02 sec
+ 993/1311 Test   #91: core.section_lock_notes ............................   Passed    0.03 sec
+          Start  908: cli.generate_strategy_unknown_id
+          Start 1129: core.ab_audition
+ 994/1311 Test  #902: cli.generate_strategy_chords_hp_circle_of_fifths ...   Passed    0.02 sec
+          Start 1109: core.energy_curve
+ 995/1311 Test  #977: cli.mgl_schema_drift ...............................   Passed    0.03 sec
+          Start 1055: core.pianoroll_render_fallback
+ 996/1311 Test  #908: cli.generate_strategy_unknown_id ...................   Passed    0.03 sec
+          Start  145: core.smf_overlap_report
+ 997/1311 Test #1129: core.ab_audition ...................................   Passed    0.03 sec
+          Start 1248: core.prompt_kit
+ 998/1311 Test #1109: core.energy_curve ..................................   Passed    0.03 sec
+          Start 1197: core.cost_token_view
+ 999/1311 Test #1055: core.pianoroll_render_fallback .....................   Passed    0.03 sec
+          Start  914: cli.campaign_resume_missing
+1000/1311 Test #1248: core.prompt_kit ....................................   Passed    0.02 sec
+          Start  772: oracle.rng_reference
+1001/1311 Test #1197: core.cost_token_view ...............................   Passed    0.02 sec
+1002/1311 Test  #145: core.smf_overlap_report ............................   Passed    0.04 sec
+          Start   19: core.claude_connect
+          Start 1142: core.workspace_recovery_standalone
+1003/1311 Test  #914: cli.campaign_resume_missing ........................   Passed    0.03 sec
+          Start 1291: core.candidate_annotations
+1004/1311 Test   #19: core.claude_connect ................................   Passed    0.02 sec
+          Start 1283: cli.mgl_registers
+1005/1311 Test #1142: core.workspace_recovery_standalone .................   Passed    0.02 sec
+          Start  134: cli.strategies_pins
+1006/1311 Test  #772: oracle.rng_reference ...............................   Passed    0.05 sec
+          Start  978: cli.mgl_examples_drift
+1007/1311 Test #1291: core.candidate_annotations .........................   Passed    0.03 sec
+          Start  901: cli.generate_strategy_arpeggio_arp_up
+1008/1311 Test  #134: cli.strategies_pins ................................   Passed    0.02 sec
+          Start    4: build.parallel_compile
+1009/1311 Test #1283: cli.mgl_registers ..................................   Passed    0.04 sec
+          Start   18: core.provider_routing
+1010/1311 Test  #978: cli.mgl_examples_drift .............................   Passed    0.03 sec
+          Start  989: cli.mgl_corpus_reproduce
+1011/1311 Test  #901: cli.generate_strategy_arpeggio_arp_up ..............   Passed    0.03 sec
+          Start 1284: cli.mgl_registers_same_path
+1012/1311 Test   #18: core.provider_routing ..............................   Passed    0.02 sec
+          Start   52: core.r6_loopback_bind_check
+1013/1311 Test #1284: cli.mgl_registers_same_path ........................   Passed    0.01 sec
+          Start  137: cli.preview_export
+1014/1311 Test  #989: cli.mgl_corpus_reproduce ...........................   Passed    0.03 sec
+          Start  135: cli.strategies_filters
+1015/1311 Test    #4: build.parallel_compile .............................   Passed    0.05 sec
+          Start 1176: core.shell_header
+1016/1311 Test   #52: core.r6_loopback_bind_check ........................   Passed    0.03 sec
+          Start  130: cli.pipeline_reject
+1017/1311 Test  #137: cli.preview_export .................................   Passed    0.03 sec
+1018/1311 Test  #135: cli.strategies_filters .............................   Passed    0.02 sec
+          Start 1111: core.region_locks
+          Start 1125: core.stage_history
+1019/1311 Test  #130: cli.pipeline_reject ................................   Passed    0.02 sec
+1020/1311 Test #1176: core.shell_header ..................................   Passed    0.03 sec
+          Start  909: cli.generate_strategy_unknown_role
+          Start  863: cli.missing_file
+1021/1311 Test  #909: cli.generate_strategy_unknown_role .................   Passed    0.02 sec
+          Start 1033: core.pianoroll_palette
+1022/1311 Test #1111: core.region_locks ..................................   Passed    0.04 sec
+          Start  184: core.privacy_summary
+1023/1311 Test  #863: cli.missing_file ...................................   Passed    0.03 sec
+          Start  862: cli.bad_preset
+1024/1311 Test #1125: core.stage_history .................................   Passed    0.05 sec
+          Start  903: cli.generate_strategy_strings_ii_string_divisi
+1025/1311 Test #1033: core.pianoroll_palette .............................   Passed    0.03 sec
+          Start  172: cli.usage_exit_code
+1026/1311 Test  #184: core.privacy_summary ...............................   Passed    0.03 sec
+1027/1311 Test  #862: cli.bad_preset .....................................   Passed    0.02 sec
+          Start 1254: docs.songwriter_guide_ab_negative
+          Start  910: cli.generate_strategy_malformed
+1028/1311 Test  #903: cli.generate_strategy_strings_ii_string_divisi .....   Passed    0.03 sec
+          Start   48: core.r6_studio_core_host
+1029/1311 Test  #172: cli.usage_exit_code ................................   Passed    0.03 sec
+          Start  835: catalog.semantic_diversity_negative
+1030/1311 Test  #910: cli.generate_strategy_malformed ....................   Passed    0.02 sec
+          Start   54: core.judge_mock_label_everywhere
+1031/1311 Test  #835: catalog.semantic_diversity_negative ................   Passed    0.03 sec
+          Start 1249: core.prompt_kit_plan
+1032/1311 Test   #54: core.judge_mock_label_everywhere ...................   Passed    0.04 sec
+          Start 1115: core.accessible_arrangement
+1033/1311 Test   #48: core.r6_studio_core_host ...........................   Passed    0.07 sec
+          Start   25: core.orchestration_tasks
+1034/1311 Test #1249: core.prompt_kit_plan ...............................   Passed    0.04 sec
+          Start   85: core.composer_workbench_standalone
+1035/1311 Test #1115: core.accessible_arrangement ........................   Passed    0.06 sec
+          Start 1119: core.proposal_detail
+1036/1311 Test   #25: core.orchestration_tasks ...........................   Passed    0.06 sec
+1037/1311 Test #1254: docs.songwriter_guide_ab_negative ..................   Passed    0.14 sec
+          Start  110: core.workspace_inflight_standalone
+          Start 1101: core.agentviz_task_cards
+1038/1311 Test   #85: core.composer_workbench_standalone .................   Passed    0.03 sec
+          Start 1081: core.workspace_branch_creation_standalone
+1039/1311 Test  #110: core.workspace_inflight_standalone .................   Passed    0.02 sec
+          Start  899: cli.generate_strategy_drums_drums_four_on_floor
+1040/1311 Test #1119: core.proposal_detail ...............................   Passed    0.03 sec
+          Start  127: cli.pipeline_run
+1041/1311 Test #1101: core.agentviz_task_cards ...........................   Passed    0.03 sec
+          Start  841: core.metric_freeze_refuses
+1042/1311 Test  #899: cli.generate_strategy_drums_drums_four_on_floor ....   Passed    0.02 sec
+          Start 1238: core.composer_templates
+1043/1311 Test #1081: core.workspace_branch_creation_standalone ..........   Passed    0.04 sec
+          Start 1108: core.motif_lane
+1044/1311 Test  #127: cli.pipeline_run ...................................   Passed    0.03 sec
+1045/1311 Test  #841: core.metric_freeze_refuses .........................   Passed    0.02 sec
+          Start  896: cli.catalog_describe_unknown
+          Start  875: cli.aliases_resolve_pop
+1046/1311 Test #1238: core.composer_templates ............................   Passed    0.02 sec
+1047/1311 Test #1108: core.motif_lane ....................................   Passed    0.02 sec
+          Start 1059: core.pianoroll_accessible_notes
+          Start  133: cli.strategies_search
+1048/1311 Test  #896: cli.catalog_describe_unknown .......................   Passed    0.02 sec
+          Start 1299: core.shell_start_screen
+1049/1311 Test  #875: cli.aliases_resolve_pop ............................   Passed    0.02 sec
+          Start 1267: cli.listening_loop_rank_other_package
+1050/1311 Test #1059: core.pianoroll_accessible_notes ....................   Passed    0.03 sec
+1051/1311 Test  #133: cli.strategies_search ..............................   Passed    0.02 sec
+          Start 1237: core.composer_quickstart
+          Start 1071: core.mcp_song_workspace_standalone
+1052/1311 Test #1299: core.shell_start_screen ............................   Passed    0.03 sec
+          Start 1265: cli.listening_loop_rank_json
+1053/1311 Test #1267: cli.listening_loop_rank_other_package ..............   Passed    0.03 sec
+          Start  881: cli.prompt_preset_override
+1054/1311 Test #1237: core.composer_quickstart ...........................   Passed    0.03 sec
+          Start  882: cli.prompt_key_bare
+1055/1311 Test #1265: cli.listening_loop_rank_json .......................   Passed    0.02 sec
+          Start   41: core.prompt_key
+1056/1311 Test  #881: cli.prompt_preset_override .........................   Passed    0.02 sec
+          Start 1107: core.harmony_lane
+1057/1311 Test #1071: core.mcp_song_workspace_standalone .................   Passed    0.05 sec
+          Start 1094: core.candidate_branch_promotion_standalone
+1058/1311 Test  #882: cli.prompt_key_bare ................................   Passed    0.04 sec
+          Start 1091: core.workspace_history_manifest_standalone
+1059/1311 Test   #41: core.prompt_key ....................................   Passed    0.04 sec
+          Start  118: core.transport_standalone
+1060/1311 Test #1107: core.harmony_lane ..................................   Passed    0.04 sec
+          Start 1019: core.planner_inline_forms
+1061/1311 Test #1094: core.candidate_branch_promotion_standalone .........   Passed    0.03 sec
+          Start   36: core.r6_chebyshev
+1062/1311 Test #1091: core.workspace_history_manifest_standalone .........   Passed    0.03 sec
+1063/1311 Test  #118: core.transport_standalone ..........................   Passed    0.02 sec
+          Start 1070: core.workspace_session_record_standalone
+          Start  879: cli.prompt_preset_lofi
+1064/1311 Test #1019: core.planner_inline_forms ..........................   Passed    0.03 sec
+          Start  894: cli.catalog_describe
+1065/1311 Test #1070: core.workspace_session_record_standalone ...........   Passed    0.02 sec
+          Start 1285: cli.mgl_registers_same_path_message
+1066/1311 Test  #894: cli.catalog_describe ...............................   Passed    0.02 sec
+          Start  877: cli.aliases_resolve_mixed
+1067/1311 Test  #879: cli.prompt_preset_lofi .............................   Passed    0.03 sec
+1068/1311 Test #1285: cli.mgl_registers_same_path_message ................   Passed    0.02 sec
+          Start  858: cli.reproduce
+          Start 1256: cli.judge_flip_mock
+1069/1311 Test   #36: core.r6_chebyshev ..................................   Passed    0.07 sec
+          Start 1171: core.shell_switcher
+1070/1311 Test  #877: cli.aliases_resolve_mixed ..........................   Passed    0.03 sec
+          Start 1198: core.mgl_compile_guard
+1071/1311 Test #1256: cli.judge_flip_mock ................................   Passed    0.03 sec
+          Start  846: cli.validate_generated
+1072/1311 Test  #858: cli.reproduce ......................................   Passed    0.11 sec
+1073/1311 Test #1171: core.shell_switcher ................................   Passed    0.10 sec
+          Start 1066: core.noncolor_cues
+          Start 1140: core.workspace_shutdown_standalone
+1074/1311 Test #1198: core.mgl_compile_guard .............................   Passed    0.10 sec
+          Start 1236: core.composer_brief
+1075/1311 Test  #846: cli.validate_generated .............................   Passed    0.10 sec
+          Start 1172: core.shell_simple
+1076/1311 Test #1066: core.noncolor_cues .................................   Passed    0.03 sec
+          Start  907: cli.generate_strategy_two
+1077/1311 Test #1140: core.workspace_shutdown_standalone .................   Passed    0.03 sec
+          Start  157: core.tempo_position_standalone
+1078/1311 Test #1236: core.composer_brief ................................   Passed    0.03 sec
+          Start 1039: core.pianoroll_overlap
+1079/1311 Test #1172: core.shell_simple ..................................   Passed    0.04 sec
+          Start 1303: core.shell_pages
+1080/1311 Test  #907: cli.generate_strategy_two ..........................   Passed    0.04 sec
+          Start  104: core.failover_policy_standalone
+1081/1311 Test  #157: core.tempo_position_standalone .....................   Passed    0.03 sec
+          Start  140: cli.preview_pins_bad
+1082/1311 Test #1039: core.pianoroll_overlap .............................   Passed    0.03 sec
+          Start 1185: core.shell_aux_windows
+1083/1311 Test #1303: core.shell_pages ...................................   Passed    0.03 sec
+          Start 1182: core.shell_icons
+1084/1311 Test  #104: core.failover_policy_standalone ....................   Passed    0.03 sec
+1085/1311 Test  #140: cli.preview_pins_bad ...............................   Passed    0.03 sec
+          Start  176: core.conflict_resolution
+          Start 1302: core.shell_guided_tour
+1086/1311 Test #1185: core.shell_aux_windows .............................   Passed    0.03 sec
+1087/1311 Test #1182: core.shell_icons ...................................   Passed    0.03 sec
+          Start  904: cli.generate_strategy_piano_ii_piano_hands
+          Start 1266: cli.listening_loop_rank_bad_provenance
+1088/1311 Test  #176: core.conflict_resolution ...........................   Passed    0.08 sec
+1089/1311 Test #1302: core.shell_guided_tour .............................   Passed    0.07 sec
+          Start   30: core.orchestration_headers
+          Start 1179: core.shell_notifications
+1090/1311 Test  #904: cli.generate_strategy_piano_ii_piano_hands .........   Passed    0.08 sec
+          Start  146: core.mgl_modulate_key
+1091/1311 Test #1266: cli.listening_loop_rank_bad_provenance .............   Passed    0.08 sec
+          Start 1199: core.composer_access
+1092/1311 Test   #30: core.orchestration_headers .........................   Passed    0.03 sec
+          Start  163: core.midi_live_standalone
+1093/1311 Test #1179: core.shell_notifications ...........................   Passed    0.03 sec
+          Start 1253: docs.songwriter_guide_ab_mg628
+1094/1311 Test  #146: core.mgl_modulate_key ..............................   Passed    0.03 sec
+1095/1311 Test #1199: core.composer_access ...............................   Passed    0.02 sec
+          Start  160: core.mixer_standalone
+          Start 1212: perf.stress_fixture_tool_list
+1096/1311 Test  #163: core.midi_live_standalone ..........................   Passed    0.03 sec
+          Start  870: cli.presets_rejects_arguments
+1097/1311 Test  #160: core.mixer_standalone ..............................   Passed    0.03 sec
+          Start 1239: core.composer_history
+1098/1311 Test #1212: perf.stress_fixture_tool_list ......................   Passed    0.03 sec
+          Start    6: core.standalone
+1099/1311 Test  #870: cli.presets_rejects_arguments ......................   Passed    0.03 sec
+          Start  183: core.connection_status
+1100/1311 Test #1239: core.composer_history ..............................   Passed    0.03 sec
+          Start 1263: cli.listening_loop_rank_blank
+1101/1311 Test    #6: core.standalone ....................................   Passed    0.03 sec
+          Start 1113: core.timeline_compare
+1102/1311 Test  #183: core.connection_status .............................   Passed    0.03 sec
+          Start 1080: core.workspace_named_versions_standalone
+1103/1311 Test #1263: cli.listening_loop_rank_blank ......................   Passed    0.03 sec
+          Start  148: cli.midi_export_usage
+1104/1311 Test #1113: core.timeline_compare ..............................   Passed    0.02 sec
+          Start  897: cli.generate_strategy_lead_contour_arch
+1105/1311 Test  #148: cli.midi_export_usage ..............................   Passed    0.02 sec
+          Start 1106: core.track_ops
+1106/1311 Test #1080: core.workspace_named_versions_standalone ...........   Passed    0.03 sec
+          Start 1020: core.quality_probe
+1107/1311 Test #1253: docs.songwriter_guide_ab_mg628 .....................   Passed    0.13 sec
+          Start 1243: core.ai_song_flow
+1108/1311 Test  #897: cli.generate_strategy_lead_contour_arch ............   Passed    0.03 sec
+          Start  869: cli.presets
+1109/1311 Test #1106: core.track_ops .....................................   Passed    0.03 sec
+          Start 1056: core.pianoroll_backend
+1110/1311 Test #1020: core.quality_probe .................................   Passed    0.02 sec
+          Start 1170: core.shell_presentation
+1111/1311 Test  #869: cli.presets ........................................   Passed    0.02 sec
+          Start 1304: core.shell_review_hub
+1112/1311 Test #1243: core.ai_song_flow ..................................   Passed    0.03 sec
+          Start  100: core.workspace_open_progress
+1113/1311 Test #1056: core.pianoroll_backend .............................   Passed    0.03 sec
+          Start  169: cli.version
+1114/1311 Test #1170: core.shell_presentation ............................   Passed    0.03 sec
+          Start  161: core.meters_standalone
+1115/1311 Test #1304: core.shell_review_hub ..............................   Passed    0.03 sec
+          Start  170: core.r6_revision_provenance
+1116/1311 Test  #100: core.workspace_open_progress .......................   Passed    0.03 sec
+1117/1311 Test  #169: cli.version ........................................   Passed    0.02 sec
+          Start 1166: core.fault_autosave_uncertain_standalone
+          Start  165: core.midi_output_standalone
+1118/1311 Test  #161: core.meters_standalone .............................   Passed    0.03 sec
+          Start 1173: core.shell_first_run
+1119/1311 Test  #170: core.r6_revision_provenance ........................   Passed    0.03 sec
+          Start   64: core.musicxml_fidelity_standalone
+1120/1311 Test #1166: core.fault_autosave_uncertain_standalone ...........   Passed    0.03 sec
+          Start 1257: cli.judge_flip_mock_json
+1121/1311 Test  #165: core.midi_output_standalone ........................   Passed    0.03 sec
+1122/1311 Test #1173: core.shell_first_run ...............................   Passed    0.02 sec
+          Start  895: cli.catalog_describe_limits
+          Start 1264: cli.listening_loop_rank_synthetic
+1123/1311 Test   #64: core.musicxml_fidelity_standalone ..................   Passed    0.03 sec
+          Start  125: core.key_accounts
+1124/1311 Test #1257: cli.judge_flip_mock_json ...........................   Passed    0.02 sec
+          Start 1177: core.shell_inspector
+1125/1311 Test  #895: cli.catalog_describe_limits ........................   Passed    0.02 sec
+1126/1311 Test #1264: cli.listening_loop_rank_synthetic ..................   Passed    0.02 sec
+          Start  108: core.workspace_receipt_standalone
+          Start   51: core.r6_tool_result_redaction
+1127/1311 Test  #125: core.key_accounts ..................................   Passed    0.03 sec
+          Start 1186: core.shell_integration
+1128/1311 Test #1177: core.shell_inspector ...............................   Passed    0.03 sec
+          Start 1271: cli.listening_loop_usage
+1129/1311 Test  #108: core.workspace_receipt_standalone ..................   Passed    0.03 sec
+          Start   59: core.smf_modal_key_signature
+1130/1311 Test   #51: core.r6_tool_result_redaction ......................   Passed    0.03 sec
+          Start  878: cli.aliases_resolve_mixed_announced
+1131/1311 Test #1186: core.shell_integration .............................   Passed    0.03 sec
+1132/1311 Test #1271: cli.listening_loop_usage ...........................   Passed    0.02 sec
+          Start   42: core.prompt_tempo
+          Start 1012: perf.selftest
+1133/1311 Test   #59: core.smf_modal_key_signature .......................   Passed    0.03 sec
+          Start   20: core.r6_pin_model
+1134/1311 Test  #878: cli.aliases_resolve_mixed_announced ................   Passed    0.02 sec
+          Start   37: core.r6_unknown_policy
+1135/1311 Test #1012: perf.selftest ......................................   Passed    0.02 sec
+          Start 1259: cli.judge_flip_bad_set
+1136/1311 Test   #42: core.prompt_tempo ..................................   Passed    0.03 sec
+          Start 1258: cli.judge_flip_recorded
+1137/1311 Test   #20: core.r6_pin_model ..................................   Passed    0.03 sec
+          Start 1181: core.shell_responsive
+1138/1311 Test   #37: core.r6_unknown_policy .............................   Passed    0.03 sec
+1139/1311 Test #1259: cli.judge_flip_bad_set .............................   Passed    0.02 sec
+          Start 1260: cli.judge_flip_usage
+          Start  871: cli.aliases
+1140/1311 Test #1258: cli.judge_flip_recorded ............................   Passed    0.03 sec
+          Start 1307: core.r6_metric_validity
+1141/1311 Test #1181: core.shell_responsive ..............................   Passed    0.03 sec
+1142/1311 Test #1260: cli.judge_flip_usage ...............................   Passed    0.02 sec
+          Start   34: core.preset_aliases
+          Start  131: cli.pipeline_reject_code
+1143/1311 Test  #871: cli.aliases ........................................   Passed    0.03 sec
+          Start   38: core.r6_energy_response
+1144/1311 Test #1307: core.r6_metric_validity ............................   Passed    0.03 sec
+          Start   50: core.r6_stats_parity_reference
+1145/1311 Test  #131: cli.pipeline_reject_code ...........................   Passed    0.02 sec
+          Start   58: core.lmstudio_prompt_log
+1146/1311 Test   #34: core.preset_aliases ................................   Passed    0.03 sec
+          Start   53: core.lead_rule_idempotent
+1147/1311 Test   #50: core.r6_stats_parity_reference .....................   Passed    0.02 sec
+          Start   92: core.r6_section_lock_notes
+1148/1311 Test   #38: core.r6_energy_response ............................   Passed    0.03 sec
+          Start   35: core.r6_objective_conflict
+1149/1311 Test   #58: core.lmstudio_prompt_log ...........................   Passed    0.03 sec
+          Start 1309: core.r6_mock_provider
+1150/1311 Test   #53: core.lead_rule_idempotent ..........................   Passed    0.03 sec
+          Start   39: core.r6_style_bands
+1151/1311 Test   #35: core.r6_objective_conflict .........................   Passed    0.02 sec
+1152/1311 Test   #92: core.r6_section_lock_notes .........................   Passed    0.03 sec
+          Start   56: core.r6_metric_expressive_known_answers
+          Start   57: core.r6_metric_groove_known_answers
+1153/1311 Test #1309: core.r6_mock_provider ..............................   Passed    0.03 sec
+          Start   23: core.r6_online_offer_withdraw
+1154/1311 Test   #39: core.r6_style_bands ................................   Passed    0.03 sec
+          Start   62: core.r6_cancel_is_per_request
+1155/1311 Test   #56: core.r6_metric_expressive_known_answers ............   Passed    0.03 sec
+          Start   63: core.r6_role_late_answer_kept
+1156/1311 Test   #57: core.r6_metric_groove_known_answers ................   Passed    0.03 sec
+          Start   83: unit.r6_mcp_validate_matches_cli
+1157/1311 Test   #23: core.r6_online_offer_withdraw ......................   Passed    0.03 sec
+          Start   94: core.r6_lock_by_track_id
+1158/1311 Test   #62: core.r6_cancel_is_per_request ......................   Passed    0.03 sec
+          Start   95: core.r6_lock_duplicate_names
+1159/1311 Test   #63: core.r6_role_late_answer_kept ......................   Passed    0.03 sec
+          Start   96: core.r6_lock_id_migration
+1160/1311 Test   #94: core.r6_lock_by_track_id ...........................   Passed    0.02 sec
+          Start  819: governance.r6_gate_workflow_manifest_equal
+1161/1311 Test   #95: core.r6_lock_duplicate_names .......................   Passed    0.03 sec
+          Start  820: governance.r6_gate_workflow_resume
+1162/1311 Test   #96: core.r6_lock_id_migration ..........................   Passed    0.04 sec
+          Start 1002: core.r6_mgl_pickup_sounds
+1163/1311 Test #1002: core.r6_mgl_pickup_sounds ..........................   Passed    0.03 sec
+          Start 1003: docs.r6_model_reference_pickup
+1164/1311 Test #1003: docs.r6_model_reference_pickup .....................   Passed    0.02 sec
+1165/1311 Test  #690: governance.ledger_extend_negative ..................   Passed   14.72 sec
+          Start  689: governance.round4_migration_negative
+1166/1311 Test  #819: governance.r6_gate_workflow_manifest_equal .........   Passed    1.70 sec
+1167/1311 Test   #83: unit.r6_mcp_validate_matches_cli ...................   Passed    6.09 sec
+1168/1311 Test  #689: governance.round4_migration_negative ...............   Passed    6.07 sec
+          Start  738: governance.final_reconcile_round3_negative
+1169/1311 Test  #820: governance.r6_gate_workflow_resume .................   Passed   15.28 sec
+          Start 1022: governance.quality_gate_negative
+1170/1311 Test #1022: governance.quality_gate_negative ...................   Passed   16.16 sec
+          Start  692: governance.round5_migration_negative
+1171/1311 Test  #738: governance.final_reconcile_round3_negative .........   Passed   25.33 sec
+          Start  736: governance.final_reconcile_negative
+1172/1311 Test  #692: governance.round5_migration_negative ...............   Passed    3.02 sec
+          Start  695: governance.ledger_extend_round6
+1173/1311 Test  #736: governance.final_reconcile_negative ................   Passed    7.42 sec
+          Start  754: research.round3_negative
+1174/1311 Test  #695: governance.ledger_extend_round6 ....................   Passed   13.08 sec
+          Start  742: governance.release_readiness_negative
+1175/1311 Test  #754: research.round3_negative ...........................   Passed    7.99 sec
+          Start  696: governance.round6_migration
+1176/1311 Test  #742: governance.release_readiness_negative ..............   Passed    4.49 sec
+          Start  687: governance.round3_migration_negative
+1177/1311 Test  #687: governance.round3_migration_negative ...............   Passed    3.26 sec
+1178/1311 Test  #696: governance.round6_migration ........................   Passed   11.39 sec
+          Start 1168: test_fault_corruption
+1179/1311 Test #1168: test_fault_corruption ..............................   Passed   52.73 sec
+          Start 1164: test_crash_during_approval
+1180/1311 Test #1164: test_crash_during_approval .........................   Passed   32.51 sec
+          Start 1235: usability.task_success_smoke
+1181/1311 Test #1235: usability.task_success_smoke .......................   Passed   35.99 sec
+          Start 1165: test_crash_during_manual_edit
+1182/1311 Test #1165: test_crash_during_manual_edit ......................   Passed   14.33 sec
+          Start  643: ux.screenshot_inventory_plan
+1183/1311 Test  #643: ux.screenshot_inventory_plan .......................   Passed   18.69 sec
+          Start 1143: test_workspace_powerloss
+1184/1311 Test #1143: test_workspace_powerloss ...........................   Passed    7.64 sec
+          Start 1167: test_fault_disk_access
+1185/1311 Test #1167: test_fault_disk_access .............................   Passed   13.87 sec
+          Start  604: test_studio_pages
+1186/1311 Test  #604: test_studio_pages ..................................   Passed   15.10 sec
+          Start 1169: test_fault_edit_race
+1187/1311 Test #1169: test_fault_edit_race ...............................   Passed    7.44 sec
+          Start 1013: perf.ceiling
+1188/1311 Test #1013: perf.ceiling .......................................   Passed    8.74 sec
+          Start  601: test_studio_disk_fault
+1189/1311 Test  #601: test_studio_disk_fault .............................   Passed   11.55 sec
+          Start  442: workspace.album_cli
+1190/1311 Test  #442: workspace.album_cli ................................   Passed    1.72 sec
+          Start  499: test_guided_tour
+1191/1311 Test  #499: test_guided_tour ...................................   Passed    6.51 sec
+          Start  409: test_sandbox
+1192/1311 Test  #409: test_sandbox .......................................   Passed    7.52 sec
+          Start 1188: test_responsive_layout_200
+1193/1311 Test #1188: test_responsive_layout_200 .........................   Passed    5.42 sec
+          Start 1220: perf.startup_resume_smoke
+1194/1311 Test #1220: perf.startup_resume_smoke ..........................   Passed    5.10 sec
+          Start 1187: test_responsive_layout_150
+1195/1311 Test #1187: test_responsive_layout_150 .........................   Passed    8.08 sec
+          Start  573: test_review_hub
+1196/1311 Test  #573: test_review_hub ....................................   Passed    5.38 sec
+          Start  571: test_responsive_layout
+1197/1311 Test  #571: test_responsive_layout .............................   Passed    5.17 sec
+          Start  585: test_session_view_restore
+1198/1311 Test  #585: test_session_view_restore ..........................   Passed    5.04 sec
+          Start 1223: perf.memory_budget_smoke
+1199/1311 Test #1223: perf.memory_budget_smoke ...........................   Passed    5.09 sec
+          Start  476: test_composer_journey
+1200/1311 Test  #476: test_composer_journey ..............................   Passed    3.79 sec
+          Start 1217: perf.workspace_scale_smoke
+1201/1311 Test #1217: perf.workspace_scale_smoke .........................   Passed    4.03 sec
+          Start  594: test_start_screen
+1202/1311 Test  #594: test_start_screen ..................................   Passed    4.73 sec
+          Start  645: ux.inventory_drift
+1203/1311 Test  #645: ux.inventory_drift .................................   Passed    3.22 sec
+          Start  596: test_studio
+1204/1311 Test  #596: test_studio ........................................   Passed    4.07 sec
+          Start  615: test_theme_tokens
+1205/1311 Test  #615: test_theme_tokens ..................................   Passed    3.46 sec
+          Start  508: test_keyboard_journey
+1206/1311 Test  #508: test_keyboard_journey ..............................   Passed    5.51 sec
+          Start 1210: core.project_large_import
+1207/1311 Test #1210: core.project_large_import ..........................   Passed    8.41 sec
+          Start  588: test_shell_parity
+1208/1311 Test  #588: test_shell_parity ..................................   Passed    3.81 sec
+          Start 1216: perf.interaction_latency_smoke
+1209/1311 Test #1216: perf.interaction_latency_smoke .....................   Passed    4.78 sec
+          Start  458: test_ai_connection_e2e
+1210/1311 Test  #458: test_ai_connection_e2e .............................   Passed    2.53 sec
+          Start 1214: perf.studio_baseline_smoke
+1211/1311 Test #1214: perf.studio_baseline_smoke .........................   Passed    4.15 sec
+          Start  546: test_panels_tab
+1212/1311 Test  #546: test_panels_tab ....................................   Passed    1.83 sec
+          Start 1189: test_theme_tokens_200
+1213/1311 Test #1189: test_theme_tokens_200 ..............................   Passed    4.01 sec
+          Start 1160: test_workspace_persistence_e2e
+1214/1311 Test #1160: test_workspace_persistence_e2e .....................   Passed    1.94 sec
+          Start 1163: test_crash_after_candidate
+1215/1311 Test #1163: test_crash_after_candidate .........................   Passed    2.16 sec
+          Start  466: test_audio_integration
+1216/1311 Test  #466: test_audio_integration .............................   Passed    2.62 sec
+          Start 1152: test_workspace_migration
+1217/1311 Test #1152: test_workspace_migration ...........................   Passed    3.14 sec
+          Start  485: test_context_inspector
+1218/1311 Test  #485: test_context_inspector .............................   Passed    1.49 sec
+          Start  554: test_project_header
+1219/1311 Test  #554: test_project_header ................................   Passed    1.91 sec
+          Start  467: test_aux_windows
+1220/1311 Test  #467: test_aux_windows ...................................   Passed    2.68 sec
+          Start  441: workspace.ws_cli_process
+1221/1311 Test  #441: workspace.ws_cli_process ...........................   Passed    0.71 sec
+          Start  626: test_workspace_switcher
+1222/1311 Test  #626: test_workspace_switcher ............................   Passed    1.58 sec
+          Start  495: test_first_run_accessibility
+1223/1311 Test  #495: test_first_run_accessibility .......................   Passed    2.44 sec
+          Start  581: test_round4_accessibility_gate
+1224/1311 Test  #581: test_round4_accessibility_gate .....................   Passed    1.96 sec
+          Start 1162: test_crash_after_dispatch
+1225/1311 Test #1162: test_crash_after_dispatch ..........................   Passed    0.95 sec
+          Start  488: test_dock_consolidation
+1226/1311 Test  #488: test_dock_consolidation ............................   Passed    3.16 sec
+          Start 1139: test_workspace_journal
+1227/1311 Test #1139: test_workspace_journal .............................   Passed    2.33 sec
+          Start  598: test_studio_backup
+1228/1311 Test  #598: test_studio_backup .................................   Passed    2.15 sec
+          Start 1215: perf.frame_budget_smoke
+1229/1311 Test #1215: perf.frame_budget_smoke ............................   Passed    2.29 sec
+          Start  646: ux.usability_baseline
+1230/1311 Test  #646: ux.usability_baseline ..............................   Passed   15.04 sec
+          Start  507: test_keyboard_action_map
+1231/1311 Test  #507: test_keyboard_action_map ...........................   Passed    1.35 sec
+          Start  552: test_professional_mode
+1232/1311 Test  #552: test_professional_mode .............................   Passed   10.50 sec
+          Start  498: test_global_transport
+1233/1311 Test  #498: test_global_transport ..............................   Passed    1.57 sec
+          Start  592: test_simple_mode
+1234/1311 Test  #592: test_simple_mode ...................................   Passed    1.09 sec
+          Start  496: test_focus_traversal
+1235/1311 Test  #496: test_focus_traversal ...............................   Passed    1.44 sec
+          Start  448: test_accessibility_gate
+1236/1311 Test  #448: test_accessibility_gate ............................   Passed    1.01 sec
+          Start  541: test_notifications
+1237/1311 Test  #541: test_notifications .................................   Passed    0.91 sec
+          Start  480: test_composer_workbench
+1238/1311 Test  #480: test_composer_workbench ............................   Passed    0.87 sec
+          Start  565: test_reduced_motion
+1239/1311 Test  #565: test_reduced_motion ................................   Passed    0.89 sec
+          Start 1161: test_crash_before_dispatch
+1240/1311 Test #1161: test_crash_before_dispatch .........................   Passed    1.48 sec
+          Start  461: test_ai_song_flow
+1241/1311 Test  #461: test_ai_song_flow ..................................   Passed    1.39 sec
+          Start  529: test_levels
+1242/1311 Test  #529: test_levels ........................................   Passed    1.16 sec
+          Start 1278: workspace.round5_cli_journey
+1243/1311 Test #1278: workspace.round5_cli_journey .......................   Passed    1.09 sec
+          Start  535: test_midi_input
+1244/1311 Test  #535: test_midi_input ....................................   Passed    1.64 sec
+          Start  473: test_command_palette
+1245/1311 Test  #473: test_command_palette ...............................   Passed    1.34 sec
+          Start 1298: release.offline_pre_acceptance
+1246/1311 Test #1298: release.offline_pre_acceptance .....................   Passed    2.10 sec
+          Start  537: test_midi_recording
+1247/1311 Test  #537: test_midi_recording ................................   Passed    1.75 sec
+          Start  647: ux.studio2_first_song
+1248/1311 Test  #647: ux.studio2_first_song ..............................   Passed    2.05 sec
+          Start  544: test_palette_catalogue
+1249/1311 Test  #544: test_palette_catalogue .............................   Passed    1.41 sec
+          Start  587: test_settings_window
+1250/1311 Test  #587: test_settings_window ...............................   Passed    1.40 sec
+          Start  545: test_panel_help
+1251/1311 Test  #545: test_panel_help ....................................   Passed    1.03 sec
+          Start  628: gui.r6_connect_cancel_restores_offer
+1252/1311 Test  #628: gui.r6_connect_cancel_restores_offer ...............   Passed    0.68 sec
+          Start  634: test_dpi_scaling_150
+1253/1311 Test  #634: test_dpi_scaling_150 ...............................   Passed    0.54 sec
+          Start  503: test_instrument_preview
+1254/1311 Test  #503: test_instrument_preview ............................   Passed    0.73 sec
+          Start  550: test_playback_accessibility
+1255/1311 Test  #550: test_playback_accessibility ........................   Passed    0.73 sec
+          Start  475: test_composer_accessibility
+1256/1311 Test  #475: test_composer_accessibility ........................   Passed    0.67 sec
+          Start  608: test_studio_shutdown
+1257/1311 Test  #608: test_studio_shutdown ...............................   Passed    1.36 sec
+          Start  405: test_real_song_production
+1258/1311 Test  #405: test_real_song_production ..........................   Passed    1.48 sec
+          Start  406: test_real_validation_connect
+1259/1311 Test  #406: test_real_validation_connect .......................   Passed    1.11 sec
+          Start  452: test_accessible_naming
+1260/1311 Test  #452: test_accessible_naming .............................   Passed    0.64 sec
+          Start  921: cli.r6_ws_promote_merge
+1261/1311 Test  #921: cli.r6_ws_promote_merge ............................   Passed    1.70 sec
+          Start  457: test_ai_activity_view
+1262/1311 Test  #457: test_ai_activity_view ..............................   Passed    0.81 sec
+          Start  505: test_key_audition
+1263/1311 Test  #505: test_key_audition ..................................   Passed    1.18 sec
+          Start  619: test_track_mixer
+1264/1311 Test  #619: test_track_mixer ...................................   Passed    0.68 sec
+          Start  579: test_role_views_dock
+1265/1311 Test  #579: test_role_views_dock ...............................   Passed    1.43 sec
+          Start  486: test_contrast_audit
+1266/1311 Test  #486: test_contrast_audit ................................   Passed    1.27 sec
+          Start  590: test_shortcut_help
+1267/1311 Test  #590: test_shortcut_help .................................   Passed    0.55 sec
+          Start  627: gui.r6_connect_local_not_ready_explained
+1268/1311 Test  #627: gui.r6_connect_local_not_ready_explained ...........   Passed    1.40 sec
+          Start   98: core.jobs_standalone
+1269/1311 Test   #98: core.jobs_standalone ...............................   Passed    1.11 sec
+          Start 1150: test_workspace_backup
+1270/1311 Test #1150: test_workspace_backup ..............................   Passed    0.58 sec
+          Start  536: test_midi_output
+1271/1311 Test  #536: test_midi_output ...................................   Passed    0.68 sec
+          Start  446: qt.real_song_resume_commits_once
+1272/1311 Test  #446: qt.real_song_resume_commits_once ...................   Passed    0.88 sec
+          Start  605: test_studio_promotion
+1273/1311 Test  #605: test_studio_promotion ..............................   Passed    0.87 sec
+          Start 1247: test_refused_plan_archive
+1274/1311 Test #1247: test_refused_plan_archive ..........................   Passed    0.35 sec
+          Start  633: test_dpi_scaling_125
+1275/1311 Test  #633: test_dpi_scaling_125 ...............................   Passed    0.43 sec
+          Start  566: test_refused_plan_view
+1276/1311 Test  #566: test_refused_plan_view .............................   Passed    0.73 sec
+          Start 1147: test_workspace_restore
+1277/1311 Test #1147: test_workspace_restore .............................   Passed    0.51 sec
+          Start  493: test_export_assistant
+1278/1311 Test  #493: test_export_assistant ..............................   Passed    0.39 sec
+          Start  635: test_dpi_scaling_200
+1279/1311 Test  #635: test_dpi_scaling_200 ...............................   Passed    0.44 sec
+          Start  589: test_shell_presentation
+1280/1311 Test  #589: test_shell_presentation ............................   Passed    0.36 sec
+          Start  614: test_text_scale
+1281/1311 Test  #614: test_text_scale ....................................   Passed    0.42 sec
+          Start  502: test_instrument_browser_panel
+1282/1311 Test  #502: test_instrument_browser_panel ......................   Passed    0.28 sec
+          Start 1145: test_workspace_disk_faults
+1283/1311 Test #1145: test_workspace_disk_faults .........................   Passed    0.53 sec
+          Start  468: test_brief_panel
+1284/1311 Test  #468: test_brief_panel ...................................   Passed    0.23 sec
+          Start  449: test_accessibility_review
+1285/1311 Test  #449: test_accessibility_review ..........................   Passed    0.27 sec
+          Start  439: test_workspace_lock
+1286/1311 Test  #439: test_workspace_lock ................................   Passed    0.38 sec
+          Start 1158: test_history_integration
+1287/1311 Test #1158: test_history_integration ...........................   Passed    0.89 sec
+          Start  606: test_studio_recovery
+1288/1311 Test  #606: test_studio_recovery ...............................   Passed    0.33 sec
+          Start  610: test_system_prefs
+1289/1311 Test  #610: test_system_prefs ..................................   Passed    0.51 sec
+          Start 1159: test_workspace_portable_transcripts
+1290/1311 Test #1159: test_workspace_portable_transcripts ................   Passed    0.33 sec
+          Start  490: test_dpi_scaling
+1291/1311 Test  #490: test_dpi_scaling ...................................   Passed    0.36 sec
+          Start 1154: test_workspace_archive
+1292/1311 Test #1154: test_workspace_archive .............................   Passed    0.39 sec
+          Start  450: test_accessible_alerts
+1293/1311 Test  #450: test_accessible_alerts .............................   Passed    0.35 sec
+          Start 1157: test_history_portability
+1294/1311 Test #1157: test_history_portability ...........................   Passed    0.29 sec
+          Start 1211: core.large_song_path
+1295/1311 Test #1211: core.large_song_path ...............................   Passed    0.45 sec
+          Start  380: test_fault_archive_portability
+1296/1311 Test  #380: test_fault_archive_portability .....................   Passed    0.29 sec
+          Start  609: test_studio_storage
+1297/1311 Test  #609: test_studio_storage ................................   Passed    0.28 sec
+          Start  564: test_quick_start_wizard
+1298/1311 Test  #564: test_quick_start_wizard ............................   Passed    0.34 sec
+          Start  602: test_studio_history_search
+1299/1311 Test  #602: test_studio_history_search .........................   Passed    0.28 sec
+          Start 1156: test_workspace_archive_import
+1300/1311 Test #1156: test_workspace_archive_import ......................   Passed    0.27 sec
+          Start  511: test_layered_roll_audition_bridge
+1301/1311 Test  #511: test_layered_roll_audition_bridge ..................   Passed    0.21 sec
+          Start  530: test_loop_region_audition
+1302/1311 Test  #530: test_loop_region_audition ..........................   Passed    0.17 sec
+          Start  381: test_fault_consent_race
+1303/1311 Test  #381: test_fault_consent_race ............................   Passed    0.15 sec
+          Start  451: test_accessible_arrangement
+1304/1311 Test  #451: test_accessible_arrangement ........................   Passed    0.08 sec
+          Start  548: test_plan_card_panel
+1305/1311 Test  #548: test_plan_card_panel ...............................   Passed    0.12 sec
+          Start  447: test_ab_audition
+1306/1311 Test  #447: test_ab_audition ...................................   Passed    0.11 sec
+          Start   97: core.workspace_writer_standalone
+1307/1311 Test   #97: core.workspace_writer_standalone ...................   Passed    1.40 sec
+          Start  555: test_prompt_history_panel
+1308/1311 Test  #555: test_prompt_history_panel ..........................   Passed    0.36 sec
+          Start  613: test_template_panel
+1309/1311 Test  #613: test_template_panel ................................   Passed    0.08 sec
+          Start  144: core.production_midi
+1310/1311 Test  #144: core.production_midi ...............................   Passed    0.03 sec
+          Start  629: gui.r6_composer_cancel_stops_request
+1311/1311 Test  #629: gui.r6_composer_cancel_stops_request ...............   Passed    0.47 sec
+
+100% tests passed out of 1311
+
+Label Time Summary:
+governance    = 489.09 sec*proc (31 tests)
+ledger_cpp    = 385.18 sec*proc (6 tests)
+r6            =  26.91 sec*proc (5 tests)
+
+Total Test time (real) = 770.93 sec
+exit 0

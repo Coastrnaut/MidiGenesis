@@ -44,6 +44,9 @@ void saveStudioProviderPrefs(QSettings& s, const StudioProviderPrefs& p);  // ne
 
 mg::ai::PriceTable priceTableFor(const StudioProviderPrefs& p);   // empty unless a model and a price are set
 mg::ai::BudgetLimits budgetLimitsFor(const StudioProviderPrefs& p);
+// MG-833 (RP-178 F5-04): the limits of a studio AI chain (composer session, AI song flow): the stricter of each Provider
+// Studio limit and the optional derived limit (0 = unlimited), with no automatic rate-limit retry (no resend).
+mg::ai::BudgetLimits studioChainLimits(const StudioProviderPrefs& p, const std::optional<mg::ai::BudgetLimits>& derived = std::nullopt);
 // Worst-case output cost of one request (maxOutputTokens at the output price), e.g.
 // "0.015000 USD (worst-case output estimate from your prices)", or "unknown (<reason>)". Input cost is not included
 // because the input size is only known when a request is built.

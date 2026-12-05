@@ -10,6 +10,8 @@
 // account e-mail or personal paths. Part of mg_core: no Qt, no network.
 #include <cstdint>
 #include <functional>
+#include <memory>
+#include <mutex>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -93,6 +95,10 @@ public:
     Result<ProviderAttemptRecord> settle(const ProviderAttemptId& id, const Settlement& settlement);
     // Every reserved/dispatched attempt -> uncertain (charged at its reservation). Returns the count. Sends nothing.
     Result<int> recoverInterrupted();
+    // MG-833: the same for the attempts of one session budget only (a missing budget recovers nothing). The studio
+    // recovers its own record-only periods this way, leaving attempts linked to request-journal intents (MG-494, adopted
+    // later by an explicit send) to the journal's own recovery.
+    Result<int> recoverInterrupted(std::string_view sessionLabel);
     // MG-494 budget renewal: a person opens a new budget period `to` with explicit limits; the role budgets of `from` are
     // copied with their limits; `from` and its spending stay unchanged. One transaction with a `budget.renewed` event
     // (subject = the new session budget). Never automatic. Errors: ws.budget.not_permitted (not a user),
@@ -146,6 +152,31 @@ private:
     WriterQueue& queue_;
 };
 
+// MG-833 (RP-178 F5-05/F5-06): runs the ledger over a connection that `open` returns for each call, on the calling
+// thread (a studio worker gets its own connection; nothing is cached or shared across threads; calls are serialised).
+// Before the first reservation the session budget `sessionLabel` is opened with `limits` (record only when all 0; an
+// existing budget keeps its limits). An open or write failure is returned as is: PersistentBudgetProvider then refuses
+// the request before anything is sent (budget.persistent_unavailable) or, after sending, leaves the attempt dispatched
+// for recovery as uncertain.
+class OpenOnUseBudgetPort final : public ProviderBudgetPort {
+public:
+    using StoreOpener = std::function<Result<std::shared_ptr<WorkspaceStore>>()>;  // a new or shared connection per call
+    OpenOnUseBudgetPort(StoreOpener open, std::string sessionLabel, BudgetLimitValues limits = {});
+    Result<ProviderAttemptRecord> reserve(const ReservationRequest& request) override;
+    Result<ProviderAttemptRecord> markDispatched(const ProviderAttemptId& id) override;
+    Result<ProviderAttemptRecord> settle(const ProviderAttemptId& id, const Settlement& settlement) override;
+    const std::string& sessionLabel() const { return label_; }
+
+private:
+    template <class F>
+    Result<ProviderAttemptRecord> withLedger(F&& f);
+    std::mutex m_;
+    StoreOpener open_;
+    std::string label_;
+    BudgetLimitValues limits_;
+    bool sessionOpened_ = false;
+};
+
 struct BudgetBinding {
     std::string sessionLabel;
     std::string role;
@@ -153,7 +184,8 @@ struct BudgetBinding {
     std::string defaultModel;  // used for pricing and the attempt label when the request names no model
 };
 
-// ModelProvider decorator: reserve -> mark dispatched -> forward -> settle. The inner provider is called only after
+// ModelProvider decorator: reserve -> mark dispatched -> forward -> settle. MG-833: the attempt's role is the request's
+// role (StructuredRequest::role) when that is a valid 1..32 label, else the binding's role. The inner provider is called only after
 // both the reservation and the dispatch mark committed. Refusals: budget.persistent_refused (LimitExceeded, not
 // retryable; nothing sent) and budget.persistent_unavailable (PolicyRefused; the ledger could not be written; nothing
 // sent). A settle failure leaves the attempt dispatched (recovered as uncertain later) and does not alter the answer.

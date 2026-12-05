@@ -1,5 +1,6 @@
 #pragma once
 // Rendering and production export (MG-097, MG-098, MG-100..MG-104, MG-106). Pure C++20.
+#include <iosfwd>
 #include <map>
 #include <memory>
 #include <string>
@@ -97,6 +98,16 @@ struct BundleResult { std::string directory; std::vector<std::string> files; std
 // and the structure check of the score (when `score` is given) into one sorted report.
 ExportDropReport makeExportDropReport(const MusicXmlReport* score, const std::vector<std::pair<std::string, midi::SmfExportReport>>& midiFiles);
 Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeRequest* request, const std::string& parentDir, const std::string& name, const BundleOptions& opt);
+// MG-830 (R6-254): the export report of one written MIDI file as every MIDI export path shows it (contracts in
+// specs/830-.../contracts/export-report.md). Lines: "midi_rewritten: <SmfExportReport::describe() line>" per rewrite,
+// "midi_key_approximated: <the bundle's export_report.json detail>" per key approximation, then
+// "export_drop: <kind>=<n>" for key_change and same_pitch_overlap when n > 0 (the bundle's kinds). Empty when nothing
+// was changed.
+std::vector<std::string> midiExportReportLines(const midi::SmfExportReport& r);
+// {"lines": midiExportReportLines(r), "rewrites": n, "key_approximations": m}
+Json midiExportReportJson(const midi::SmfExportReport& r);
+// "export_report: <target> items=<n>" and the lines, one per line; writes nothing for an empty report.
+void printMidiExportReport(std::ostream& out, const std::string& target, const midi::SmfExportReport& r);
 
 // ---------------- MG-106 reproducibility ----------------
 Json requestToJson(const gen::ComposeRequest& r);
