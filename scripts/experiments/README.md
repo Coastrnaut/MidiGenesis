@@ -10,6 +10,7 @@ Python; repository tooling is C++). Standard library only; run every script with
 | `stats.py` | Statistics with the same results as `include/midigenesis/analysis/paired_stats.h`. |
 | `corpus.py` | The single reader of recorded LLM data (`corpus_sources.json`) and the source census; keeps the frozen prompt attribute sidecars `prompt_attributes.json` and `holdout_attributes.json`. |
 | `citations.py` | Offline citation integrity check of the paper. |
+| `validity.py` | Validity fixtures (MG-725): constructed, labelled music-theory passages from the frozen docs/lab/engineering/rounds/round6/contracts/theory-definitions.md: `theory generate --split dev\|test --out DIR`, `theory write-manifest`, `theory check [--self-test]`, `theory check-definitions [--self-test]`. Tests: `governance.r6_theory_definitions_frozen`, `governance.r6_theory_fixtures_manifest`, `core.r6_theory_fixtures_load`. |
 
 ## Where the songs are (for listening in a DAW)
 
