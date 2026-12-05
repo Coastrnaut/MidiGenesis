@@ -47,7 +47,7 @@ provider, remote or loopback, is refused (`offer.switch_refused`) and falls back
 announcement; the MG-493 "switch provider" pause choice stays a person's choice and needs the new provider's consent.
 Only a request that never left the process may be resent automatically; uncertain requests never are (MG-494). The
 connect flows (MG-587..591) and the start screen (MG-586) call this policy; the probe
-`python -I scripts/offline_probe.py pre-acceptance` checks the launched studio with the offer pending.
+`mg_repo_check offline-probe pre-acceptance` checks the launched studio with the offer pending.
 
 A source check enforces this: only the factory may create the Claude or OpenAI-compatible adapters, and only the
 guarded transport may create network objects (`mg_repo_check architecture`, ADR 0007).

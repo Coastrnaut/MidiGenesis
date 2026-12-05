@@ -1,0 +1,829 @@
+// offline-probe (CTest governance.offline_probe_selftest, governance.offline_probe_negative, release.offline_smoke,
+// release.offline_pre_acceptance): MG-297 / MG-585 offline probe. Port of scripts/offline_probe.py (MG-857, R6-282)
+// with the same modes, options, report keys, lines and exit codes. Proves a program and its child processes open no
+// network connection.
+//   mg_repo_check offline-probe selftest
+//   mg_repo_check offline-probe watch [--allow-loopback|--deny-loopback] [--expect-exit N] [--timeout S] -- CMD...
+//   mg_repo_check offline-probe smoke [--origin build-tree|package] [--mcp-origin build-tree|package] --cli EXE
+//                                     --mcp EXE --studio EXE [--qt-bin DIR] [--timeout S] [--out JSON] [--python EXE]
+//   mg_repo_check offline-probe pre-acceptance --studio EXE [--qt-bin DIR] [--timeout S] [--out JSON]
+//   mg_repo_check offline-probe --self-test           (classification, scrub and verdict planted cases)
+//   mg_repo_check offline-probe child seeded|quiet|exit N   /   sink-check N   (helper programs for the tests)
+// Observer: while the command runs, the connection tables (TCP IPv4/IPv6 with owner pid, UDP IPv4/IPv6) are sampled
+// every 5 ms and every row owned by the process or one of its descendants is recorded. A non-loopback remote endpoint, a
+// listener on a non-loopback address or a UDP socket bound to a non-loopback address is a violation (every endpoint is
+// one with --deny-loopback). Blocking: the standard proxy variables point at a local sink that counts and refuses every
+// connection; provider-key, token, secret and proxy variables are stripped from child environments (only their count
+// is reported; values are never read out). Limit: a connection opened and closed entirely between two samples outside
+// the proxy path can be missed. The operating-system calls live in offline_probe_os.cpp (plan A1).
+// Exit codes: 0 clean, 1 violation/failed check, 2 observer unavailable or usage error.
+// The smoke's --package-zip mode moved to cmake/release_regression.cmake (extraction with CMake, then --origin package).
+#include <algorithm>
+#include <array>
+#include <atomic>
+#include <cctype>
+#include <chrono>
+#include <condition_variable>
+#include <iostream>
+#include <map>
+#include <mutex>
+#include <random>
+#include <set>
+#include <sstream>
+#include <thread>
+#include <tuple>
+
+#include "checks/offline_probe_os.h"
+#include "helpers/py_json.h"
+#include "repo_check.h"
+
+namespace mg::repo_check {
+namespace {
+
+using py::Value;
+namespace off = offline;
+
+constexpr double kSamplePeriodS = 0.005;
+constexpr int kPidRefreshEvery = 10;
+const char* const kLimits =
+    "polling observer: a connection opened and closed between two samples outside the proxy path can be missed";
+const std::vector<std::string> kScrubFragments = {"API_KEY", "ANTHROPIC", "OPENAI", "LMSTUDIO", "TOKEN", "SECRET", "PROXY", "CLAUDE"};
+const std::vector<std::string> kProxyNames = {"HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "http_proxy", "https_proxy", "all_proxy"};
+const char* const kPreAcceptanceFlag = "--smoke-offer-pending";
+const char* const kStatePrefix = "online-offer:";
+
+struct UsageError : std::runtime_error {
+    using std::runtime_error::runtime_error;
+};
+
+// ---- classification ------------------------------------------------------------------------------------------------
+std::optional<std::array<unsigned char, 4>> parseIp4(const std::string& s) {
+    std::array<unsigned char, 4> b{};
+    std::size_t pos = 0;
+    for (int i = 0; i < 4; ++i) {
+        if (pos >= s.size() || !std::isdigit(static_cast<unsigned char>(s[pos]))) return std::nullopt;
+        int v = 0, digits = 0;
+        while (pos < s.size() && std::isdigit(static_cast<unsigned char>(s[pos]))) {
+            v = v * 10 + (s[pos++] - '0');
+            if (++digits > 3 || v > 255) return std::nullopt;
+        }
+        b[static_cast<std::size_t>(i)] = static_cast<unsigned char>(v);
+        if (i < 3) {
+            if (pos >= s.size() || s[pos] != '.') return std::nullopt;
+            ++pos;
+        }
+    }
+    if (pos != s.size()) return std::nullopt;
+    return b;
+}
+
+std::optional<std::array<unsigned char, 16>> parseIp6(std::string s) {
+    const auto pct = s.find('%');
+    if (pct != std::string::npos) s = s.substr(0, pct);
+    std::vector<unsigned> head, tail;
+    bool dbl = false;
+    std::vector<unsigned>* cur = &head;
+    std::optional<std::array<unsigned char, 4>> v4;
+    std::size_t i = 0;
+    if (s.rfind("::", 0) == 0) {
+        dbl = true;
+        cur = &tail;
+        i = 2;
+    }
+    while (i < s.size()) {
+        std::size_t j = s.find(':', i);
+        std::string part = s.substr(i, j == std::string::npos ? std::string::npos : j - i);
+        if (part.find('.') != std::string::npos) {
+            if (j != std::string::npos) return std::nullopt;
+            v4 = parseIp4(part);
+            if (!v4) return std::nullopt;
+            break;
+        }
+        if (part.empty() || part.size() > 4) return std::nullopt;
+        unsigned v = 0;
+        for (char c : part) {
+            if (!std::isxdigit(static_cast<unsigned char>(c))) return std::nullopt;
+            v = v * 16 + static_cast<unsigned>(std::isdigit(static_cast<unsigned char>(c)) ? c - '0' : (std::tolower(c) - 'a' + 10));
+        }
+        cur->push_back(v);
+        if (j == std::string::npos) break;
+        if (j + 1 < s.size() && s[j + 1] == ':') {
+            if (dbl) return std::nullopt;
+            dbl = true;
+            cur = &tail;
+            i = j + 2;
+        } else {
+            i = j + 1;
+            if (i >= s.size()) return std::nullopt;
+        }
+    }
+    const std::size_t groups = head.size() + tail.size() + (v4 ? 2 : 0);
+    if (groups > 8 || (!dbl && groups != 8) || (dbl && groups == 8)) return std::nullopt;
+    std::vector<unsigned> all = head;
+    all.insert(all.end(), 8 - groups, 0);
+    all.insert(all.end(), tail.begin(), tail.end());
+    if (v4) {
+        all.push_back((static_cast<unsigned>((*v4)[0]) << 8) | (*v4)[1]);
+        all.push_back((static_cast<unsigned>((*v4)[2]) << 8) | (*v4)[3]);
+    }
+    std::array<unsigned char, 16> b{};
+    for (std::size_t g = 0; g < 8; ++g) {
+        b[2 * g] = static_cast<unsigned char>(all[g] >> 8);
+        b[2 * g + 1] = static_cast<unsigned char>(all[g] & 0xFF);
+    }
+    return b;
+}
+
+// ipaddress.ip_address(addr).is_loopback, IPv4-mapped IPv6 judged by its IPv4 address (RFC 1122 / RFC 4291).
+bool isLoopback(const std::string& addr) {
+    if (auto v4 = parseIp4(addr)) return (*v4)[0] == 127;
+    auto v6 = parseIp6(addr);
+    if (!v6) throw std::invalid_argument("'" + addr + "' does not appear to be an IPv4 or IPv6 address");
+    const auto& b = *v6;
+    bool mapped = true;
+    for (int k = 0; k < 10; ++k) mapped = mapped && b[static_cast<std::size_t>(k)] == 0;
+    mapped = mapped && b[10] == 0xFF && b[11] == 0xFF;
+    if (mapped) return b[12] == 127;
+    for (int k = 0; k < 15; ++k)
+        if (b[static_cast<std::size_t>(k)] != 0) return false;
+    return b[15] == 1;
+}
+
+std::string classify(const std::string& proto, const std::string& state, const std::string& local, const std::string& remote) {
+    if (proto.rfind("udp", 0) == 0) return isLoopback(local) ? "loopback" : "udp-external";
+    if (state == "LISTEN") return isLoopback(local) ? "loopback" : "listener-external";
+    return isLoopback(remote) ? "loopback" : "external";
+}
+
+// ---- environment ---------------------------------------------------------------------------------------------------
+std::string upper(std::string s) {
+    for (char& c : s)
+        if (c >= 'a' && c <= 'z') c = static_cast<char>(c - 'a' + 'A');
+    return s;
+}
+
+void envSet(off::Env& env, const std::string& k, const std::string& v) {
+    for (auto& kv : env)
+        if (kv.first == k) {
+            kv.second = v;
+            return;
+        }
+    env.emplace_back(k, v);
+}
+void envPop(off::Env& env, const std::string& k) {
+    env.erase(std::remove_if(env.begin(), env.end(), [&](const auto& kv) { return kv.first == k; }), env.end());
+}
+std::optional<std::string> envGet(const off::Env& env, const std::string& k) {
+    for (const auto& kv : env)
+        if (kv.first == k) return kv.second;
+    return std::nullopt;
+}
+
+// Returns (child environment, sorted stripped names). Values are never returned or logged.
+std::pair<off::Env, std::vector<std::string>> scrubEnv(const off::Env& env, int proxyPort) {
+    off::Env out;
+    std::vector<std::string> stripped;
+    for (const auto& [k, v] : env) {
+        const std::string ku = upper(k);
+        if (std::any_of(kScrubFragments.begin(), kScrubFragments.end(), [&](const std::string& f) { return ku.find(f) != std::string::npos; }))
+            stripped.push_back(k);
+        else
+            out.emplace_back(k, v);
+    }
+    for (const auto& name : kProxyNames) envSet(out, name, "http://127.0.0.1:" + std::to_string(proxyPort));
+    envSet(out, "NO_PROXY", "");
+    envSet(out, "no_proxy", "");
+    std::sort(stripped.begin(), stripped.end());
+    return {out, stripped};
+}
+
+// ---- text helpers --------------------------------------------------------------------------------------------------
+// bytes.decode("utf-8", errors="replace")
+std::string decodeReplace(const std::string& b) {
+    std::string out;
+    std::size_t i = 0;
+    const auto cont = [&](std::size_t k) { return k < b.size() && (static_cast<unsigned char>(b[k]) & 0xC0) == 0x80; };
+    while (i < b.size()) {
+        const unsigned char c = static_cast<unsigned char>(b[i]);
+        std::size_t n = c < 0x80 ? 1 : (c >= 0xC2 && c <= 0xDF) ? 2 : (c >= 0xE0 && c <= 0xEF) ? 3 : (c >= 0xF0 && c <= 0xF4) ? 4 : 0;
+        bool ok = n > 0;
+        for (std::size_t k = 1; ok && k < n; ++k) ok = cont(i + k);
+        if (ok && n == 3) {
+            const unsigned char d = static_cast<unsigned char>(b[i + 1]);
+            ok = !(c == 0xE0 && d < 0xA0) && !(c == 0xED && d >= 0xA0);
+        }
+        if (ok && n == 4) {
+            const unsigned char d = static_cast<unsigned char>(b[i + 1]);
+            ok = !(c == 0xF0 && d < 0x90) && !(c == 0xF4 && d >= 0x90);
+        }
+        if (ok) {
+            out.append(b, i, n);
+            i += n;
+        } else {
+            out += "\xEF\xBF\xBD";
+            ++i;
+        }
+    }
+    return out;
+}
+
+std::string lastCodepoints(const std::string& s, std::size_t n) {
+    const std::size_t len = py::cpLen(s);
+    if (len <= n) return s;
+    std::size_t skip = len - n, i = 0;
+    while (skip > 0 && i < s.size()) {
+        ++i;
+        while (i < s.size() && (static_cast<unsigned char>(s[i]) & 0xC0) == 0x80) ++i;
+        --skip;
+    }
+    return s.substr(i);
+}
+
+std::string baseName(const std::string& p) {
+    const auto pos = p.find_last_of("/\\");
+    return pos == std::string::npos ? p : p.substr(pos + 1);
+}
+
+std::string nativeUtf8(fs::path p) {
+    p.make_preferred();
+    const std::u8string s = p.u8string();
+    return std::string(s.begin(), s.end());
+}
+
+std::vector<std::string> pySplitlines(const std::string& s) { return splitLines(s); }
+
+// ---- watcher -------------------------------------------------------------------------------------------------------
+Value watch(const std::vector<std::string>& argv, bool allowLoopback, long long expectExit, double timeout,
+            const std::optional<off::Env>& env = std::nullopt, const fs::path& cwd = {}) {
+    off::Observer tables;
+    tables.rows();  // fail early (Unavailable) before starting the program
+    const auto t0 = std::chrono::steady_clock::now();
+    off::Child proc(argv, env, cwd);
+    std::mutex mu;
+    std::vector<std::tuple<std::string, unsigned long, std::string, int, std::string, int>> keys;
+    std::vector<Value> seen;
+    std::set<unsigned long> pids = {proc.pid()};
+    std::atomic<long long> samples{0};
+    std::optional<std::string> error;
+    std::condition_variable cv;
+    bool stop = false;
+    std::thread sampler([&] {
+        for (int i = 0;; ++i) {
+            {
+                std::unique_lock<std::mutex> lk(mu);
+                if (stop) return;
+            }
+            try {
+                if (i % kPidRefreshEvery == 0) {
+                    auto d = tables.descendants(proc.pid());
+                    std::lock_guard<std::mutex> lk(mu);
+                    pids.insert(d.begin(), d.end());
+                }
+                const auto rows = tables.rows();
+                std::lock_guard<std::mutex> lk(mu);
+                for (const auto& r : rows) {
+                    if (!pids.count(r.pid)) continue;
+                    auto key = std::make_tuple(r.proto, r.pid, r.local, r.lport, r.remote, r.rport);
+                    if (std::find(keys.begin(), keys.end(), key) != keys.end()) continue;
+                    keys.push_back(key);
+                    Value e = Value::object();
+                    e.set("proto", Value::string(r.proto));
+                    e.set("pid", Value::integer(static_cast<long long>(r.pid)));
+                    e.set("state", Value::string(r.state));
+                    e.set("local", Value::string(r.local + ":" + std::to_string(r.lport)));
+                    e.set("remote", Value::string(r.remote.empty() ? std::string() : r.remote + ":" + std::to_string(r.rport)));
+                    e.set("class", Value::string(classify(r.proto, r.state, r.local, r.remote)));
+                    seen.push_back(e);
+                }
+                ++samples;
+            } catch (const off::Unavailable& e) {
+                std::lock_guard<std::mutex> lk(mu);
+                error = e.what();
+                return;
+            }
+            std::unique_lock<std::mutex> lk(mu);
+            cv.wait_for(lk, std::chrono::duration<double>(kSamplePeriodS), [&] { return stop; });
+        }
+    });
+    bool timedOut = false;
+    if (!proc.wait(timeout)) {
+        timedOut = true;
+        proc.kill();
+    }
+    const std::string out = proc.out(), err = proc.err();
+    {
+        std::lock_guard<std::mutex> lk(mu);
+        stop = true;
+    }
+    cv.notify_all();
+    sampler.join();
+    const long long exitCode = proc.exitCode();
+    Value endpoints = Value::array(), violations = Value::array();
+    for (const auto& e : seen) {
+        endpoints.push(e);
+        if (e["class"].str() != "loopback" || !allowLoopback) violations.push(e);
+    }
+    const bool ok = !timedOut && !error && samples > 0 && exitCode == expectExit && violations.items().empty();
+    Value argvOut = Value::array();
+    for (std::size_t i = 0; i < argv.size(); ++i) argvOut.push(Value::string(i == 0 ? baseName(argv[0]) : argv[i]));
+    const double dur = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
+    Value rec = Value::object();
+    rec.set("argv", argvOut);
+    rec.set("exit_code", Value::integer(exitCode));
+    rec.set("expected_exit", Value::integer(expectExit));
+    rec.set("timed_out", Value::boolean(timedOut));
+    rec.set("samples", Value::integer(samples));
+    rec.set("observer_error", error ? Value::string(*error) : Value());
+    rec.set("pids_seen", Value::integer(static_cast<long long>(pids.size())));
+    rec.set("endpoints", endpoints);
+    rec.set("violations", violations);
+    rec.set("allow_loopback", Value::boolean(allowLoopback));
+    rec.set("duration_s", Value::real(py::round(dur, 3)));
+    rec.set("ok", Value::boolean(ok));
+    rec.set("stdout_tail", Value::string(lastCodepoints(decodeReplace(out), 400)));
+    rec.set("stderr_tail", Value::string(lastCodepoints(decodeReplace(err), 400)));
+    return rec;
+}
+
+void sleepS(double s) { std::this_thread::sleep_for(std::chrono::duration<double>(s)); }
+
+struct TempDir {
+    fs::path path;
+    explicit TempDir(const std::string& prefix) {
+        std::random_device rd;
+        std::mt19937_64 gen((static_cast<std::uint64_t>(rd()) << 32) ^ rd());
+        std::error_code ec;
+        const fs::path base = fs::temp_directory_path(ec);
+        for (int i = 0; i < 100; ++i) {
+            std::ostringstream n;
+            n << prefix << std::hex << gen();
+            if (fs::create_directory(base / n.str(), ec) && !ec) {
+                path = base / n.str();
+                return;
+            }
+        }
+        throw std::runtime_error("cannot create a temporary folder");
+    }
+    ~TempDir() {
+        std::error_code ec;
+        fs::remove_all(path, ec);
+    }
+};
+
+bool writeReport(const std::string& out, const Value& report) {
+    const fs::path p = pathFromUtf8(out);
+    return writeText(p, py::dumps(report, 2) + "\n");
+}
+
+std::string tail200(const Value& rec, const char* key) { return py::strip(lastCodepoints(rec[key].str(), 200)); }
+
+// ---- options -------------------------------------------------------------------------------------------------------
+struct Opts {
+    std::map<std::string, std::string> values;
+    std::vector<std::string> rest;
+};
+
+Opts parseOpts(const std::vector<std::string>& args, std::size_t from, const std::set<std::string>& valued) {
+    Opts o;
+    for (std::size_t i = from; i < args.size(); ++i) {
+        const std::string& a = args[i];
+        if (valued.count(a)) {
+            if (i + 1 >= args.size()) throw UsageError("argument " + a + ": expected one argument");
+            o.values[a] = args[++i];
+        } else {
+            throw UsageError("unrecognized arguments: " + a);
+        }
+    }
+    return o;
+}
+
+double toSeconds(const std::string& opt, const std::string& v) {
+    auto d = py::parseFloat(v);
+    if (!d) throw UsageError("argument " + opt + ": invalid float value: '" + v + "'");
+    return *d;
+}
+
+long long toInt(const std::string& opt, const std::string& v) {
+    auto d = py::parseInt(v);
+    if (!d) throw UsageError("argument " + opt + ": invalid int value: '" + v + "'");
+    return *d;
+}
+
+std::vector<std::string> childArgs(const Context& ctx, std::vector<std::string> extra) {
+    std::vector<std::string> a = {off::selfPath(), "offline-probe", "--root", nativeUtf8(ctx.root)};
+    a.insert(a.end(), extra.begin(), extra.end());
+    return a;
+}
+
+// ---- smoke ---------------------------------------------------------------------------------------------------------
+bool hasOffscreenPlugin(const fs::path& d) {
+    std::error_code ec;
+    const fs::path pl = d / "platforms";
+    if (!fs::is_directory(pl, ec)) return false;
+    for (fs::directory_iterator it(pl, ec), end; !ec && it != end; it.increment(ec)) {
+        std::string n = utf8(it->path().filename());
+#ifdef _WIN32
+        n = asciiLower(n);
+#endif
+        if (n.rfind("qoffscreen", 0) == 0 && py::endsWith(n, ".dll")) return true;
+    }
+    return false;
+}
+
+int smoke(const Context& ctx, const Opts& o) {
+    const auto opt = [&](const char* k, const char* def = "") {
+        auto it = o.values.find(k);
+        return it == o.values.end() ? std::string(def) : it->second;
+    };
+    const std::string origin = opt("--origin", "build-tree"), mcpOrigin = opt("--mcp-origin", "build-tree");
+    for (const auto& v : {origin, mcpOrigin})
+        if (v != "build-tree" && v != "package") throw UsageError("argument --origin: invalid choice: '" + v + "'");
+    const double timeout = o.values.count("--timeout") ? toSeconds("--timeout", opt("--timeout")) : 180.0;
+    if (opt("--cli").empty() || opt("--mcp").empty() || opt("--studio").empty()) {
+        std::cout << "offline smoke: FAILED (--cli, --mcp and --studio are required without --package-zip)\n";
+        return kExitError;
+    }
+    std::error_code ec;
+    const fs::path cli = fs::absolute(pathFromUtf8(opt("--cli")), ec).lexically_normal();
+    const fs::path mcp = fs::absolute(pathFromUtf8(opt("--mcp")), ec).lexically_normal();
+    const fs::path studio = fs::absolute(pathFromUtf8(opt("--studio")), ec).lexically_normal();
+    for (const auto& p : {cli, mcp, studio})
+        if (!fs::is_regular_file(p, ec)) {
+            std::cout << "offline smoke: FAILED (missing " << utf8(p.filename()) << ")\n";
+            return kExitDefects;
+        }
+    const off::Env osEnv = off::currentEnvironment();
+    const std::string sysroot = envGet(osEnv, "SYSTEMROOT").value_or("C:\\Windows");
+    const std::optional<fs::path> qtBin =
+        opt("--qt-bin").empty() ? std::nullopt : std::optional<fs::path>(fs::absolute(pathFromUtf8(opt("--qt-bin")), ec).lexically_normal());
+    const std::string sep(1, off::pathSeparator());
+    std::vector<Value> commands;
+    int attempts = 0;
+    std::size_t strippedCount = 0;
+    {
+        off::ProxySink sink;
+        TempDir work("mg297_smoke_");
+        auto [base, stripped] = scrubEnv(osEnv, sink.port());
+        strippedCount = stripped.size();
+        for (const char* k : {"QT_QPA_PLATFORM", "QT_PLUGIN_PATH", "QT_QPA_PLATFORM_PLUGIN_PATH", "QTDIR"}) envPop(base, k);
+        if (origin == "package") {
+            // Same rule as check_package.py --launch: only the package bin directory and the system directories.
+            envSet(base, "PATH", nativeUtf8(cli.parent_path()) + sep + nativeUtf8(pathFromUtf8(sysroot) / "System32") + sep + sysroot);
+        } else if (qtBin) {
+            envSet(base, "PATH", nativeUtf8(*qtBin) + sep + nativeUtf8(cli.parent_path()) + sep + envGet(base, "PATH").value_or(""));
+        }
+        off::Env studioEnv = base;
+        envSet(studioEnv, "QT_QPA_PLATFORM", "offscreen");
+        std::string pluginOrigin = origin;
+        const bool shipped = hasOffscreenPlugin(studio.parent_path()) || hasOffscreenPlugin(studio.parent_path() / "plugins") ||
+                             hasOffscreenPlugin(studio.parent_path().parent_path() / "plugins");
+        if (origin == "build-tree" && qtBin) {
+            envSet(studioEnv, "QT_PLUGIN_PATH", nativeUtf8(qtBin->parent_path() / "plugins"));
+            pluginOrigin = "developer-qt";
+        } else if (!shipped) {
+            if (!qtBin) {
+                std::cout << "offline smoke: FAILED (package lacks the offscreen platform plugin and --qt-bin was not given)\n";
+                return kExitDefects;
+            }
+            envSet(studioEnv, "QT_QPA_PLATFORM_PLUGIN_PATH", nativeUtf8(qtBin->parent_path() / "plugins" / "platforms"));
+            pluginOrigin = "developer-qt";
+        }
+        const fs::path& w = work.path;
+        const std::string c = nativeUtf8(cli), py = opt("--python", "python");
+        struct Step {
+            std::string label, origin;
+            std::vector<std::string> argv;
+            const off::Env* env;
+        };
+        const std::vector<Step> plan = {
+            {"cli.version", origin, {c, "--version"}, &base},
+            {"cli.catalog", origin, {c, "catalog"}, &base},
+            {"cli.generate", origin, {c, "generate", "--preset", "progressive_trance", "--tempo", "128", "--key", "D:minor", "--seed",
+                                      "2026", "--out", nativeUtf8(w / "smoke.mid"), "--project", nativeUtf8(w / "smoke.mgproj")}, &base},
+            {"cli.validate", origin, {c, "validate", nativeUtf8(w / "smoke.mid")}, &base},
+            {"cli.export", origin, {c, "export", nativeUtf8(w / "smoke.mgproj"), "--dir", nativeUtf8(w), "--name", "Smoke"}, &base},
+            {"mcp.end_to_end", mcpOrigin, {py, "-I", nativeUtf8(ctx.root / "tests" / "scripts" / "mcp_end_to_end.py"), nativeUtf8(mcp)}, &base},
+            {"studio.smoke_offscreen", origin, {nativeUtf8(studio), "--smoke-test"}, &studioEnv},
+        };
+        for (const auto& s : plan) {
+            Value rec = watch(s.argv, true, 0, timeout, *s.env, w);
+            Value full = Value::object();
+            full.set("label", Value::string(s.label));
+            full.set("origin", Value::string(s.origin));
+            for (std::size_t i = 0; i < rec.keys().size(); ++i) full.set(rec.keys()[i], rec.values()[i]);
+            if (s.label.rfind("studio", 0) == 0) full.set("platform_plugin_origin", Value::string(pluginOrigin));
+            const bool ok = full["ok"].boolean();
+            std::cout << "[" << (ok ? "ok" : "FAIL") << "] " << s.label << " exit=" << py::str(full["exit_code"])
+                      << " samples=" << py::str(full["samples"]) << " endpoints=" << full["endpoints"].items().size()
+                      << " violations=" << full["violations"].items().size() << "\n";
+            if (!ok) {
+                std::cout << "  stdout: " << tail200(full, "stdout_tail") << "\n";
+                std::cout << "  stderr: " << tail200(full, "stderr_tail") << "\n";
+            }
+            commands.push_back(full);
+        }
+        sleepS(0.3);
+        attempts = sink.attempts();
+    }
+    std::size_t violations = 0;
+    bool allOk = true;
+    Value cmds = Value::array();
+    for (const auto& c : commands) {
+        violations += c["violations"].items().size();
+        allOk = allOk && c["ok"].boolean();
+        cmds.push(c);
+    }
+    const std::string verdict = allOk && attempts == 0 ? "offline" : "failed";
+    Value report = Value::object();
+    report.set("schema", Value::string("midigenesis.offline-smoke"));
+    report.set("version", Value::integer(1));
+    report.set("origin", Value::string(origin));
+    report.set("mcp_origin", Value::string(mcpOrigin));
+    report.set("sample_period_ms", Value::real(kSamplePeriodS * 1000));
+    report.set("proxy_sink_attempts", Value::integer(attempts));
+    report.set("stripped_variable_count", Value::integer(static_cast<long long>(strippedCount)));
+    report.set("commands", cmds);
+    report.set("verdict", Value::string(verdict));
+    report.set("limits", Value::string(kLimits));
+    if (!opt("--out").empty()) writeReport(opt("--out"), report);
+    if (verdict == "offline") {
+        std::cout << "offline smoke: OFFLINE (" << commands.size() << " commands, 0 violations, 0 proxy attempts)\n";
+        return kExitOk;
+    }
+    std::cout << "offline smoke: FAILED (" << commands.size() << " commands, " << violations << " violations, " << attempts
+              << " proxy attempts)\n";
+    return kExitDefects;
+}
+
+// ---- MG-585 pre-acceptance -----------------------------------------------------------------------------------------
+// The studio is launched with the online offer pending (nothing accepted) and must open no non-loopback endpoint and
+// make no proxy attempt, while printing the policy state line with contact=refused.
+std::pair<bool, std::string> preAcceptanceVerdict(const Value& rec, long long proxyAttempts) {
+    const Value err = rec.get("observer_error");
+    if (err.truthy()) return {false, "observer error: " + py::str(err)};
+    if (rec.get("timed_out").truthy()) return {false, "studio timed out"};
+    if (!rec.get("samples").truthy()) return {false, "observer took no samples"};
+    const Value ec = rec.get("exit_code");
+    if (!py::eq(ec, Value::integer(0))) return {false, "studio exit code " + py::str(ec)};
+    const Value v = rec.get("violations");
+    if (v.truthy()) return {false, std::to_string(v.size()) + " outbound endpoint(s) before acceptance"};
+    if (proxyAttempts) return {false, std::to_string(proxyAttempts) + " proxy attempt(s) before acceptance"};
+    std::vector<std::string> lines;
+    for (const auto& ln : pySplitlines(py::str(rec.get("stdout_tail", Value::string(""))))) {
+        const std::string s = py::strip(ln);
+        if (s.rfind(kStatePrefix, 0) == 0) lines.push_back(s);
+    }
+    if (lines.empty()) return {false, "online-offer state line missing"};
+    const auto words = py::split(lines.back());
+    if (std::find(words.begin(), words.end(), "contact=refused") == words.end())
+        return {false, "policy reports contact not refused: " + lines.back()};
+    return {true, ""};
+}
+
+int preAcceptance(const Opts& o) {
+    const auto opt = [&](const char* k) {
+        auto it = o.values.find(k);
+        return it == o.values.end() ? std::string() : it->second;
+    };
+    if (opt("--studio").empty()) throw UsageError("the following arguments are required: --studio");
+    const double timeout = o.values.count("--timeout") ? toSeconds("--timeout", opt("--timeout")) : 120.0;
+    std::error_code ec;
+    const fs::path studio = fs::absolute(pathFromUtf8(opt("--studio")), ec).lexically_normal();
+    if (!fs::is_regular_file(studio, ec)) {
+        std::cout << "pre-acceptance: FAILED (missing " << utf8(studio.filename()) << ")\n";
+        return kExitDefects;
+    }
+    Value rec;
+    int attempts = 0;
+    std::size_t strippedCount = 0;
+    {
+        off::ProxySink sink;
+        TempDir work("mg585_pre_");
+        auto [env, stripped] = scrubEnv(off::currentEnvironment(), sink.port());
+        strippedCount = stripped.size();
+        for (const char* k : {"QT_QPA_PLATFORM", "QT_PLUGIN_PATH", "QT_QPA_PLATFORM_PLUGIN_PATH", "QTDIR"}) envPop(env, k);
+        envSet(env, "QT_QPA_PLATFORM", "offscreen");
+        if (!opt("--qt-bin").empty()) {
+            const fs::path qtBin = fs::absolute(pathFromUtf8(opt("--qt-bin")), ec).lexically_normal();
+            const std::string sep(1, off::pathSeparator());
+            envSet(env, "PATH", nativeUtf8(qtBin) + sep + nativeUtf8(studio.parent_path()) + sep + envGet(env, "PATH").value_or(""));
+            envSet(env, "QT_PLUGIN_PATH", nativeUtf8(qtBin.parent_path() / "plugins"));
+        }
+        // The studio reads the per-user stored offer choice and never writes it in this mode; whatever was stored,
+        // nothing is accepted in this session, so the policy must report contact=refused.
+        rec = watch({nativeUtf8(studio), kPreAcceptanceFlag}, true, 0, timeout, env, work.path);
+        sleepS(0.3);
+        attempts = sink.attempts();
+    }
+    const auto [passed, why] = preAcceptanceVerdict(rec, attempts);
+    Value report = Value::object();
+    report.set("schema", Value::string("midigenesis.offline-pre-acceptance"));
+    report.set("version", Value::integer(1));
+    report.set("flag", Value::string(kPreAcceptanceFlag));
+    report.set("sample_period_ms", Value::real(kSamplePeriodS * 1000));
+    report.set("proxy_sink_attempts", Value::integer(attempts));
+    report.set("stripped_variable_count", Value::integer(static_cast<long long>(strippedCount)));
+    report.set("record", rec);
+    report.set("verdict", Value::string(passed ? "pass" : "failed"));
+    report.set("reason", Value::string(why));
+    report.set("limits", Value::string(kLimits));
+    if (!opt("--out").empty()) writeReport(opt("--out"), report);
+    std::vector<std::string> state;
+    for (const auto& ln : pySplitlines(rec["stdout_tail"].str()))
+        if (ln.rfind(kStatePrefix, 0) == 0) state.push_back(ln);
+    std::cout << "studio " << kPreAcceptanceFlag << ": exit=" << py::str(rec["exit_code"]) << " samples=" << py::str(rec["samples"])
+              << " endpoints=" << rec["endpoints"].items().size() << " violations=" << rec["violations"].items().size()
+              << " proxy_attempts=" << attempts << "\n";
+    if (!state.empty()) std::cout << state.back() << "\n";
+    if (passed) {
+        std::cout << "pre-acceptance: NO OUTBOUND CONNECTION (offer pending; 0 violations, 0 proxy attempts)\n";
+        return kExitOk;
+    }
+    std::cout << "pre-acceptance: FAILED (" << why << ")\n";
+    return kExitDefects;
+}
+
+// ---- selftest ------------------------------------------------------------------------------------------------------
+int selftest(const Context& ctx) {
+    std::vector<std::string> problems;
+    const Value seeded = watch(childArgs(ctx, {"child", "seeded"}), false, 0, 30);
+    if (seeded["violations"].items().empty() || seeded["ok"].boolean())
+        problems.push_back("seeded loopback connection not detected (" + py::str(seeded["samples"]) + " samples)");
+    const Value quiet = watch(childArgs(ctx, {"child", "quiet"}), false, 0, 30);
+    if (!quiet["ok"].boolean() || !quiet["endpoints"].items().empty())
+        problems.push_back("quiet control not clean: " + py::str(quiet["endpoints"]));
+    {
+        off::ProxySink sink;
+        off::connectOnce(sink.port(), 5);
+        sleepS(0.3);
+        if (sink.attempts() != 1) problems.push_back("proxy sink counted " + std::to_string(sink.attempts()) + ", want 1");
+    }
+    for (const auto& p : problems) std::cout << "FAIL: " << p << "\n";
+    if (!problems.empty()) {
+        std::cout << "offline_probe selftest: FAILED\n";
+        return kExitDefects;
+    }
+    std::cout << "offline_probe selftest: OK (seeded detected with " << seeded["violations"].items().size() << " violation(s) in "
+              << py::str(seeded["samples"]) << " samples; quiet control " << py::str(quiet["samples"])
+              << " samples, 0 endpoints; proxy sink 1/1)\n";
+    return kExitOk;
+}
+
+void usage() {
+    std::cerr << "usage: mg_repo_check offline-probe {selftest,watch,smoke,pre-acceptance} ...\n";
+}
+
+int run(const Context& ctx) {
+    const auto& a = ctx.args;
+    if (a.empty()) {
+        usage();
+        std::cerr << "offline-probe: error: the following arguments are required: cmd\n";
+        return kExitError;
+    }
+    try {
+        const std::string cmd = a[0];
+        if (cmd == "child") {  // helper programs (no observer)
+            const std::string kind = a.size() > 1 ? a[1] : "";
+            if (kind == "seeded") return off::childSeeded();
+            if (kind == "quiet") {
+                sleepS(0.3);
+                return 0;
+            }
+            if (kind == "exit" && a.size() > 2) return static_cast<int>(toInt("exit", a[2]));
+            throw UsageError("child needs seeded, quiet or exit N");
+        }
+        if (cmd == "sink-check") {
+            const long long n = a.size() > 1 ? toInt("sink-check", a[1]) : 1;
+            off::ProxySink sink;
+            for (long long i = 0; i < n; ++i) off::connectOnce(sink.port(), 5);
+            sleepS(0.3);
+            std::cout << "proxy sink counted " << sink.attempts() << " of " << n << "\n";
+            return sink.attempts() == n ? kExitOk : kExitDefects;
+        }
+        if (cmd == "selftest") {
+            if (a.size() > 1) throw UsageError("unrecognized arguments: " + a[1]);
+            return selftest(ctx);
+        }
+        if (cmd == "pre-acceptance") return preAcceptance(parseOpts(a, 1, {"--studio", "--qt-bin", "--timeout", "--out"}));
+        if (cmd == "smoke")
+            return smoke(ctx, parseOpts(a, 1, {"--origin", "--mcp-origin", "--cli", "--mcp", "--studio", "--qt-bin", "--timeout",
+                                               "--out", "--python"}));
+        if (cmd == "watch") {
+            bool allow = true;
+            long long expect = 0;
+            double timeout = 120.0;
+            std::size_t i = 1;
+            for (; i < a.size(); ++i) {
+                if (a[i] == "--allow-loopback") allow = true;
+                else if (a[i] == "--deny-loopback") allow = false;
+                else if ((a[i] == "--expect-exit" || a[i] == "--timeout") && i + 1 < a.size()) {
+                    if (a[i] == "--expect-exit") expect = toInt(a[i], a[i + 1]);
+                    else timeout = toSeconds(a[i], a[i + 1]);
+                    ++i;
+                } else break;
+            }
+            if (i < a.size() && a[i] == "--") ++i;
+            std::vector<std::string> command(a.begin() + static_cast<std::ptrdiff_t>(i), a.end());
+            if (command.empty()) throw UsageError("watch needs a command after --");
+            const Value rec = watch(command, allow, expect, timeout);
+            std::cout << py::dumps(rec, 2) << "\n";
+            return rec["ok"].boolean() ? kExitOk : kExitDefects;
+        }
+        throw UsageError("argument cmd: invalid choice: '" + cmd + "'");
+    } catch (const off::Unavailable& e) {
+        std::cout << "offline_probe: observer unavailable: " << e.what() << "\n";
+        return kExitError;
+    } catch (const UsageError& e) {
+        usage();
+        std::cerr << "offline-probe: error: " << e.what() << "\n";
+        return kExitError;
+    }
+}
+
+// ---- planted cases (pure parts of the former tests/scripts/test_offline_probe.py) -----------------------------------
+void selfTest(Cases& c, const Context&) {
+    // 1. Classification fixtures (independent oracle: RFC 1122 / RFC 4291 loopback definitions).
+    const std::vector<std::array<const char*, 5>> cases = {
+        {"tcp4", "ESTABLISHED", "127.0.0.1", "127.0.0.1", "loopback"},
+        {"tcp4", "ESTABLISHED", "127.0.0.1", "127.12.0.9", "loopback"},
+        {"tcp6", "ESTABLISHED", "::1", "::1", "loopback"},
+        {"tcp6", "ESTABLISHED", "::ffff:127.0.0.1", "::ffff:127.0.0.1", "loopback"},
+        {"tcp4", "SYN_SENT", "10.0.0.5", "93.184.216.34", "external"},
+        {"tcp6", "ESTABLISHED", "2001:db8::2", "2001:db8::1", "external"},
+        {"tcp4", "LISTEN", "127.0.0.1", "0.0.0.0", "loopback"},
+        {"tcp4", "LISTEN", "0.0.0.0", "0.0.0.0", "listener-external"},
+        {"tcp6", "LISTEN", "::", "::", "listener-external"},
+        {"udp4", "", "0.0.0.0", "", "udp-external"},
+        {"udp4", "", "127.0.0.1", "", "loopback"},
+        {"udp6", "", "::1", "", "loopback"},
+    };
+    for (const auto& k : cases) {
+        const std::string got = classify(k[0], k[1], k[2], k[3]);
+        c.expect(std::string("classify/") + k[0] + "/" + k[1] + "/" + k[2] + "/" + k[3], got == k[4],
+                 "got " + got + ", want " + k[4]);
+    }
+    c.expect("classify/mapped-text-of-python-3.12", classify("tcp6", "ESTABLISHED", "::ffff:7f00:1", "::ffff:7f00:1") == "loopback",
+             "::ffff:7f00:1 not loopback");
+    // 7. Environment scrub: names stripped and recorded, values never in the record; proxies point at the sink.
+    const std::string secret = "fake-value-not-a-key-0001";
+    const off::Env in = {{"PATH", "x"}, {"ANTHROPIC_API_KEY", secret}, {"MY_OPENAI_TOKEN", secret}, {"https_proxy", "http://h:1"},
+                         {"LMSTUDIO_HOST", secret}, {"HARMLESS", "1"}};
+    const auto [out, stripped] = scrubEnv(in, 4321);
+    c.expect("scrub/key-variables-removed",
+             !envGet(out, "ANTHROPIC_API_KEY") && !envGet(out, "MY_OPENAI_TOKEN") && !envGet(out, "LMSTUDIO_HOST"), "key variables kept");
+    c.expect("scrub/other-variables-kept", envGet(out, "HARMLESS") == std::optional<std::string>("1") &&
+                                               envGet(out, "PATH") == std::optional<std::string>("x"), "other variables lost");
+    c.expect("scrub/proxies-point-at-sink", envGet(out, "HTTPS_PROXY") == std::optional<std::string>("http://127.0.0.1:4321") &&
+                                                envGet(out, "https_proxy") == std::optional<std::string>("http://127.0.0.1:4321"),
+             "proxies not pointing at the sink");
+    c.expect("scrub/no-proxy-emptied", envGet(out, "NO_PROXY") == std::optional<std::string>("") &&
+                                           envGet(out, "no_proxy") == std::optional<std::string>(""), "NO_PROXY not emptied");
+    std::string names;
+    for (const auto& s : stripped) names += s + ",";
+    c.expect("scrub/names-only-recorded", names.find(secret) == std::string::npos && names.find("ANTHROPIC_API_KEY") != std::string::npos,
+             "stripped list wrong");
+    // 10. MG-585 pre-acceptance verdict (pure function over a watch record, the proxy count and the state line).
+    const auto rec = [](long long exitCode = 0, Value endpoints = Value::array(), Value violations = Value::array(), long long samples = 40,
+                        Value error = Value(), bool timedOut = false,
+                        std::string stdoutText = "online-offer: mode=offered contact=refused reason=offer.not_accepted\n") {
+        Value r = Value::object();
+        r.set("exit_code", Value::integer(exitCode));
+        r.set("expected_exit", Value::integer(0));
+        r.set("endpoints", endpoints);
+        r.set("violations", violations);
+        r.set("samples", Value::integer(samples));
+        r.set("observer_error", error);
+        r.set("timed_out", Value::boolean(timedOut));
+        r.set("stdout_tail", Value::string(stdoutText));
+        return r;
+    };
+    Value loopEp = *py::loads(R"({"proto": "tcp4", "class": "loopback", "remote": "127.0.0.1:1234"})");
+    Value extEp = *py::loads(R"({"proto": "tcp4", "class": "external", "remote": "93.184.216.34:443"})");
+    const auto one = [](const Value& v) { return Value::array({v}); };
+    const auto check = [&](const char* name, const std::pair<bool, std::string>& got, bool wantOk, const char* needle) {
+        c.expect(std::string("verdict/") + name, got.first == wantOk && (needle == nullptr || got.second.find(needle) != std::string::npos),
+                 "got (" + std::string(got.first ? "pass" : "fail") + ", " + got.second + ")");
+    };
+    check("clean-passes", preAcceptanceVerdict(rec(), 0), true, nullptr);
+    c.expect("verdict/clean-reason-empty", preAcceptanceVerdict(rec(), 0).second.empty(), "reason not empty");
+    check("loopback-endpoint-allowed", preAcceptanceVerdict(rec(0, one(loopEp)), 0), true, nullptr);
+    check("external-endpoint-fails", preAcceptanceVerdict(rec(0, one(extEp), one(extEp)), 0), false, "outbound");
+    check("proxy-attempt-fails", preAcceptanceVerdict(rec(), 2), false, "proxy");
+    check("missing-state-line-fails", preAcceptanceVerdict(rec(0, Value::array(), Value::array(), 40, Value(), false, "no state here\n"), 0),
+          false, "state line");
+    check("contact-allowed-fails",
+          preAcceptanceVerdict(rec(0, Value::array(), Value::array(), 40, Value(), false,
+                                   "online-offer: mode=connected contact=allowed reason=none\n"), 0),
+          false, "contact");
+    check("nonzero-exit-fails", preAcceptanceVerdict(rec(3), 0), false, "exit");
+    check("no-samples-fails", preAcceptanceVerdict(rec(0, Value::array(), Value::array(), 0), 0), false, nullptr);
+    check("timeout-fails", preAcceptanceVerdict(rec(0, Value::array(), Value::array(), 40, Value(), true), 0), false, nullptr);
+}
+
+}  // namespace
+
+MG_REPO_CHECK(offline_probe, "offline-probe",
+              "MG-297/MG-585 offline probe: a program and its children open no network connection (was scripts/offline_probe.py)",
+              run, selfTest);
+
+}  // namespace mg::repo_check

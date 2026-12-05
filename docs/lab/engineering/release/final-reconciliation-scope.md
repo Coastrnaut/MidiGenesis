@@ -40,10 +40,10 @@ listening verdict and not a release: the release stays on HOLD (owner decision O
 
 1. Gate and record the last features on clean main (`python scripts/ledger.py record ...`).
 2. `python -I scripts/feature_evidence.py` and `python scripts/ledger.py owner-review --write`.
-3. `python -I scripts/release_readiness.py write`.
+3. `build/windows-msvc/Release/mg_repo_check.exe release-readiness write` (MG-857; was `scripts/release_readiness.py write`).
 4. `python -I scripts/final_reconcile.py verify --require-complete` (or `verify`, accepting "incomplete" with the
    listed reasons), then `python -I scripts/final_reconcile.py write`.
-5. Commit the reports, then `python -I scripts/final_reconcile.py check` and `python -I scripts/release_readiness.py check`.
+5. Commit the reports, then `python -I scripts/final_reconcile.py check` and `mg_repo_check release-readiness check`.
 
 Until step 4 the committed report is the MG-301 one and `check` reports it as stale; `governance.final_reconcile`
 (verify) keeps passing with "incomplete".

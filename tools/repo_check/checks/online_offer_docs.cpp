@@ -30,12 +30,12 @@ const std::vector<std::pair<std::string, std::vector<std::string>>>& required() 
          {kCommon, "before the person accepts", "cloud consent", "always announced", "no automatic switch",
           "uncertain requests", "**Version**: 2.2.0", "Amendment 2.2.0 (2026-12-01)"}},
         {"docs/guides/privacy-security.md",
-         {kCommon, "before you accept", "always announced", "offline_probe.py pre-acceptance", "ai/onlineOffer/choice"}},
+         {kCommon, "before you accept", "always announced", "offline-probe pre-acceptance", "ai/onlineOffer/choice"}},
         {"docs/guides/provider-operations.md",
          {kCommon, "before the person accepts", "always announced", "switch_refused", "mg::ai::OnlineOfferPolicy"}},
         {"docs/guides/ai-composer.md", {kCommon, "always announced", "no automatic switch"}},
         {"docs/lab/engineering/release/offline-regression.md",
-         {"offline_probe.py pre-acceptance", "release.offline_pre_acceptance"}},
+         {"offline-probe pre-acceptance", "release.offline_pre_acceptance"}},
     };
     return r;
 }

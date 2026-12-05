@@ -1,7 +1,7 @@
 {
   "schema": "midigenesis.final_reconciliation",
   "version": 1,
-  "revision": "4c1d17bd1ea1620cae4ae6d2a5216c3e87d1cf78",
+  "revision": "2ec72406d6040c7cd7301bfc69e026ab1dbc9117",
   "result": "incomplete",
   "plan_count": 869,
   "ledger_count": 869,
@@ -11,12 +11,12 @@
     "round3": 280,
     "round4": 30,
     "round5": 32,
-    "round6": 55
+    "round6": 56
   },
   "states": {
     "blocked": 2,
-    "pass": 696,
-    "pending": 171
+    "pass": 697,
+    "pending": 170
   },
   "not_passed": [
     {
@@ -992,12 +992,6 @@
       "spec_dir": false
     },
     {
-      "id": "MG-853",
-      "name": "Checks batch: docs check, MGL grammar, release docs and online-offer docs",
-      "state": "pending",
-      "spec_dir": false
-    },
-    {
       "id": "MG-856",
       "name": "Release tools: Qt attribution at install, package check, SBOM and distribution",
       "state": "pending",
@@ -1059,9 +1053,9 @@
     }
   ],
   "evidence": {
-    "passed": 696,
-    "checks_verified": 4876,
-    "logs_verified": 574,
+    "passed": 697,
+    "checks_verified": 4882,
+    "logs_verified": 580,
     "real_passes": 16,
     "round1_outside_history": 130,
     "round1_revisions_outside_history": 15
@@ -1490,8 +1484,8 @@
     "note": "none: the ledger declares the Round 3 extension (ledger round6: 643 + 184 + 42 amendment record(s) (MG-828..MG-869))"
   },
   "history": {
-    "revision": "4c1d17bd1ea1620cae4ae6d2a5216c3e87d1cf78",
-    "commits": 3266,
+    "revision": "2ec72406d6040c7cd7301bfc69e026ab1dbc9117",
+    "commits": 3286,
     "attribution_findings": 0,
     "wording_findings": 0
   },
@@ -1658,7 +1652,6 @@
     "Lead: land, gate and record MG-826 (Paper v2 evidence pack assembly); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-827 (Round 6 integration and reconciliation); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-835 (Test-suite honesty and end-user failure-path tests); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
-    "Lead: land, gate and record MG-853 (Checks batch: docs check, MGL grammar, release docs and online-offer docs); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-856 (Release tools: Qt attribution at install, package check, SBOM and distribution); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-857 (Release tools: offline probe, release readiness and the release regression runner); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-858 (Release tools: gate evidence and the quality gate); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
@@ -1772,11 +1765,11 @@
       "ids": "MG-644..MG-869",
       "plan": "docs/lab/engineering/autocreator.md",
       "states": {
-        "pass": 55,
-        "pending": 171
+        "pass": 56,
+        "pending": 170
       },
-      "passed": 55,
-      "source_revisions": 23
+      "passed": 56,
+      "source_revisions": 24
     }
   ],
   "evidence_index": {
