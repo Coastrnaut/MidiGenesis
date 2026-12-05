@@ -55,6 +55,9 @@ every record, the write/read round trip and the values for each provider class.
    flag and provider name; the audit format version is unchanged (2).
 5. **Given** a declared value that contains a secret-like string or a personal path, **When** the audit is written,
    **Then** the value is redacted before it is stored.
+6. **Given** sessions over a replayed audit, a cloud provider and the offline provider, **When** the audits are
+   written, **Then** their records carry `provider_class` `replay`, `cloud` and `offline` respectively and the three
+   telemetry fields `not_applicable`, even when a local-model declaration is set.
 
 ---
 
@@ -89,7 +92,11 @@ bytes, scans the output for planted content, and checks the exit codes.
 6. **Given** an audit file that does not exist or is encrypted for a Windows user, **When** the export runs, **Then**
    it exits 3; **Given** a file that is not a session audit, **Then** it exits 4 (parse).
 7. **Given** mock or replay calls, **When** exported, **Then** their `usd` is 0; **Given** a cloud or local call with
-   no price supplied, **Then** its `usd` is `null` (unknown, never zero).
+   no price supplied, **Then** its `usd` is `null` (unknown, never zero); **Given** a price supplied for its model,
+   **Then** `usd` is the user-priced estimate.
+8. **Given** an output file that already exists, **When** the export runs without `--overwrite`, **Then** it exits 7
+   and the file keeps its bytes; **Given** `--dry-run`, **Then** it exits 0, writes nothing and reports the bytes and
+   sha256 it would write.
 
 ### Edge Cases
 
@@ -98,6 +105,8 @@ bytes, scans the output for planted content, and checks the exit codes.
   studio output.
 - `--dry-run` runs every check and writes nothing; the result still reports the bytes and sha256 that would be written.
 - Failed calls appear as call lines with their failure code and count as failures in the summary.
+- An audit whose record cap overflowed exports the stored records and reports the overflow count in the result and
+  as a warning.
 - Unknown latency (format 1 audits) is exported as `null` and left out of the time total, which states how many calls
   it covers.
 - The export needs no song: `--project` and `--input` are optional for this command.
@@ -118,10 +127,12 @@ bytes, scans the output for planted content, and checks the exit codes.
   audits without the new fields MUST still be read (fields `unknown`).
 - **FR-005**: The privacy guide's recorded-field table MUST list the new fields so that `docs.audit_fields` stays green.
 - **FR-006**: `studio audit export <audit file> --out <file>` MUST write the audit as JSON lines: call lines (sorted by
-  sequence) then per-configuration summary lines (sorted by configuration), each line canonical JSON with sorted keys.
+  sequence number) then per-configuration summary lines (sorted by the canonical JSON text of their configuration),
+  each line canonical JSON with sorted keys and a newline after every line.
 - **FR-007**: A configuration MUST be the tuple provider, provider class, model, runtime, weight format, quantisation.
-- **FR-008**: The export MUST contain counts and codes only: no prompt or answer text, tool names or arguments,
-  transcript, request id, hash or credential.
+- **FR-008**: The export MUST contain counts, codes and identities only (provider and model names, stop reason and
+  failure codes, the four telemetry fields), each copied string secret- and path-redacted and at most 64 characters:
+  no prompt or answer text, tool names or arguments, transcript, request id, hash or credential.
 - **FR-009**: The export MUST be deterministic: the same audit gives byte-identical files and envelopes.
 - **FR-010**: The command MUST answer with the studio JSON envelope; result: `calls`, `summary`, `output`
   ({format, bytes, sha256, written}) and `outcome` `exported`.
@@ -130,6 +141,8 @@ bytes, scans the output for planted content, and checks the exit codes.
 - **FR-012**: Cost MUST be 0 USD for mock and replay calls and `null` (unknown) for others unless prices are supplied
   with the request; a supplied price gives the user-priced estimate.
 - **FR-013**: The feature MUST stay offline: zero outbound connections, 0 USD, no provider contacted.
+- **FR-014**: Committed fixtures, goldens and evidence MUST hold no credential, key-like literal or user home path
+  (planted key-like strings are assembled at test run time).
 
 ### Key Entities
 
@@ -148,7 +161,8 @@ bytes, scans the output for planted content, and checks the exit codes.
   envelope in `cli.r6_audit_export`.
 - **SC-003**: Two exports of the same audit are byte-identical (sha256 equal) in `cli.r6_audit_export`.
 - **SC-004**: The export to an unwritable path exits 3 and writes 0 bytes in `cli.r6_audit_export`.
-- **SC-005**: 0 outbound connections and 0 USD spent by the feature's tests.
+- **SC-005**: 0 outbound connections and 0 USD spent by `core.r6_audit_fields` and `cli.r6_audit_export` (mock
+  providers and local files only).
 
 ## Assumptions
 

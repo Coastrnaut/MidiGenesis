@@ -13,48 +13,48 @@ preamble P2 (Debug builds, paid or live-local calls, paper edits, ledger writes,
 
 ## Requirement Completeness
 
-- [ ] CHK001 Does every behaviour of User Story 1 (each provider class, declared, undeclared, older audit, redaction) have a Given/When/Then scenario? [Completeness, Spec §US1]
-- [ ] CHK002 Does every behaviour of User Story 2 (success, determinism, content leak, unwritable path, missing argument, missing/encrypted/invalid audit, cost) have a Given/When/Then scenario? [Completeness, Spec §US2]
-- [ ] CHK003 Are negative cases specified for every exit code the export can return (2, 3, 4, 7)? [Completeness, Spec §FR-011, Edge Cases]
-- [ ] CHK004 Are the exact fields of an export call line and of a summary line enumerated somewhere the spec or plan references? [Completeness, Plan §Design, data-model.md]
-- [ ] CHK005 Is the behaviour for an empty audit, an overflowed audit and unknown latency specified? [Edge Case, Spec §Edge Cases]
+- [x] CHK001 Does every behaviour of User Story 1 (each provider class, declared, undeclared, older audit, redaction) have a Given/When/Then scenario? [Completeness, Spec §US1]
+- [x] CHK002 Does every behaviour of User Story 2 (success, determinism, content leak, unwritable path, missing argument, missing/encrypted/invalid audit, cost) have a Given/When/Then scenario? [Completeness, Spec §US2]
+- [x] CHK003 Are negative cases specified for every exit code the export can return (2, 3, 4, 7)? [Completeness, Spec §FR-011, Edge Cases]
+- [x] CHK004 Are the exact fields of an export call line and of a summary line enumerated somewhere the spec or plan references? [Completeness, Plan §Design, data-model.md]
+- [x] CHK005 Is the behaviour for an empty audit, an overflowed audit and unknown latency specified? [Edge Case, Spec §Edge Cases]
 
 ## Requirement Clarity
 
-- [ ] CHK006 Are `provider_class` values and the rule assigning each one defined without undefined terms? [Clarity, Spec §FR-001]
-- [ ] CHK007 Is "configuration" defined as an exact tuple, and is the sort order of summary lines defined? [Clarity, Spec §FR-006, §FR-007]
-- [ ] CHK008 Is "content-free" defined by an explicit list of what may never appear (prompt, answer, tool names/arguments, transcript, request id, hash, credential)? [Clarity, Spec §FR-008]
-- [ ] CHK009 Is "byte-identical" measurable (two outputs compared by sha256/bytes) in a success criterion? [Measurability, Spec §SC-003]
-- [ ] CHK010 Are `unknown` and `not_applicable` defined so that neither can be confused with an empty or zero value? [Clarity, Spec §FR-002]
-- [ ] CHK011 Is the cost rule (0 for mock/replay, null when unpriced, estimate when priced) stated without ambiguity? [Clarity, Spec §FR-012]
+- [x] CHK006 Are `provider_class` values and the rule assigning each one defined without undefined terms? [Clarity, Spec §FR-001]
+- [x] CHK007 Is "configuration" defined as an exact tuple, and is the sort order of summary lines defined? [Clarity, Spec §FR-006, §FR-007]
+- [x] CHK008 Is "content-free" defined by an explicit list of what may never appear (prompt, answer, tool names/arguments, transcript, request id, hash, credential)? [Clarity, Spec §FR-008]
+- [x] CHK009 Is "byte-identical" measurable (two outputs compared by sha256/bytes) in a success criterion? [Measurability, Spec §SC-003]
+- [x] CHK010 Are `unknown` and `not_applicable` defined so that neither can be confused with an empty or zero value? [Clarity, Spec §FR-002]
+- [x] CHK011 Is the cost rule (0 for mock/replay, null when unpriced, estimate when priced) stated without ambiguity? [Clarity, Spec §FR-012]
 
 ## Requirement Consistency
 
-- [ ] CHK012 Do FR-008 and the spec's Clarifications (Q1 counts and codes only) agree, with no field in the export list that carries free text? [Consistency, Spec §Clarifications, §FR-008]
-- [ ] CHK013 Does FR-013 agree with Clarification Q2 (offline, zero outbound connections, 0 USD) and with the plan Assumptions (no probe, host declaration)? [Consistency, Spec §FR-013, Plan §Assumptions]
-- [ ] CHK014 Does FR-004 (format version stays 2) agree with the plan's research decision and with older-audit scenario US1-4? [Consistency, research.md R2]
-- [ ] CHK015 Are the field counts consistent across spec (FR-001, SC-001), plan and data model (four new record fields)? [Consistency]
-- [ ] CHK016 Is the song-optional behaviour consistent between the spec edge case, the plan and the contract? [Consistency, Spec §Edge Cases, contracts/studio-audit-export.md]
+- [x] CHK012 Do FR-008 and the spec's Clarifications (Q1 counts and codes only) agree, with no field in the export list that carries free text? [Consistency, Spec §Clarifications, §FR-008]
+- [x] CHK013 Does FR-013 agree with Clarification Q2 (offline, zero outbound connections, 0 USD) and with the plan Assumptions (no probe, host declaration)? [Consistency, Spec §FR-013, Plan §Assumptions]
+- [x] CHK014 Does FR-004 (format version stays 2) agree with the plan's research decision and with older-audit scenario US1-4? [Consistency, research.md R2]
+- [x] CHK015 Are the field counts consistent across spec (FR-001, SC-001), plan and data model (four new record fields)? [Consistency]
+- [x] CHK016 Is the song-optional behaviour consistent between the spec edge case, the plan and the contract? [Consistency, Spec §Edge Cases, contracts/studio-audit-export.md]
 
 ## Error and Exit-Code Semantics
 
-- [ ] CHK017 Are all exit codes drawn from the one R6-061 table, with no new code introduced? [Consistency, Spec §FR-011]
-- [ ] CHK018 Is the verdict of a completed export reported in `result.outcome` (value `exported`) rather than through the exit code? [Clarity, Spec §FR-010]
-- [ ] CHK019 Does each error case name its error code family so that its exit number follows from the table? [Completeness, contracts/studio-audit-export.md]
+- [x] CHK017 Are all exit codes drawn from the one R6-061 table, with no new code introduced? [Consistency, Spec §FR-011]
+- [x] CHK018 Is the verdict of a completed export reported in `result.outcome` (value `exported`) rather than through the exit code? [Clarity, Spec §FR-010]
+- [x] CHK019 Does each error case name its error code family so that its exit number follows from the table? [Completeness, contracts/studio-audit-export.md]
 
 ## Traceability
 
-- [ ] CHK020 Does every acceptance scenario map to one of the named tests `core.r6_audit_fields` or `cli.r6_audit_export`? [Traceability, Spec §US1, §US2]
-- [ ] CHK021 Is the evidence location (`.autonomy/evidence/MG-677/`) and its content (command, exit code, log sha256, revision, export golden) named? [Traceability, Spec §Assumptions, Plan §Evidence]
-- [ ] CHK022 Does every success criterion name the test that measures it? [Traceability, Spec §SC-001..SC-005]
+- [x] CHK020 Does every acceptance scenario map to one of the named tests `core.r6_audit_fields` or `cli.r6_audit_export`? [Traceability, Spec §US1, §US2]
+- [x] CHK021 Is the evidence location (`.autonomy/evidence/MG-677/`) and its content (command, exit code, log sha256, revision, export golden) named? [Traceability, Spec §Assumptions, Plan §Evidence]
+- [x] CHK022 Does every success criterion name the test that measures it? [Traceability, Spec §SC-001..SC-005]
 
 ## Constraints
 
-- [ ] CHK023 Is the Qt-free boundary stated for the core part (ai) and the CLI part (mg_studio_cli)? [Constraint, Plan §Constitution Check, §Files]
-- [ ] CHK024 Is the offline default stated as a requirement with a measurable criterion (0 outbound connections, 0 USD)? [Constraint, Spec §FR-013, §SC-005]
-- [ ] CHK025 Are redaction requirements stated for declared telemetry values and for every string copied into the export? [Privacy, Spec §FR-003, Plan §Design]
-- [ ] CHK026 Is it required that no credential or key-like literal is committed in fixtures or evidence? [Privacy, Plan §Data and fixtures]
-- [ ] CHK027 Is handling of DPAPI-encrypted audits specified so that the Qt-free host never decrypts them? [Privacy, Spec §US2-6, research.md R6]
+- [x] CHK023 Is the Qt-free boundary stated for the core part (ai) and the CLI part (mg_studio_cli)? [Constraint, Plan §Constitution Check, §Files]
+- [x] CHK024 Is the offline default stated as a requirement with a measurable criterion (0 outbound connections, 0 USD)? [Constraint, Spec §FR-013, §SC-005]
+- [x] CHK025 Are redaction requirements stated for declared telemetry values and for every string copied into the export? [Privacy, Spec §FR-003, Plan §Design]
+- [x] CHK026 Is it required that no credential or key-like literal is committed in fixtures or evidence? [Privacy, Plan §Data and fixtures]
+- [x] CHK027 Is handling of DPAPI-encrypted audits specified so that the Qt-free host never decrypts them? [Privacy, Spec §US2-6, research.md R6]
 
 ## Notes
 
