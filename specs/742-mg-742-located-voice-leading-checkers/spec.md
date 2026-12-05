@@ -1,0 +1,211 @@
+# Feature Specification: Located voice-leading checkers
+
+**Feature Branch**: `feat/mg-742-voice-leading`
+
+**Created**: 2026-12-05
+
+**Status**: Draft
+
+**Input**: User description: "MG-742 (R6-216) Located voice-leading checkers. Why: theme T29 (Music-theory checker validation); informs paper reasons C15-R1, C15-R4, C03-R1, C03-R3 (moves no claim reason). Who: people and agents using the MidiGenesis CLI and MCP tools, and experiment runners. Behaviour: each voice-leading rule the product checks reports where it fires (C15-R4, C03-R3): parallel fifths, parallel octaves and unisons, hidden fifths and octaves in the outer voices, voice crossing, spacing wider than an octave between adjacent upper voices, range against the instrument profile, unresolved leading tone and unresolved chordal seventh, as located findings in the shared mg.theory.finding/1 schema. Basis: Huron 2001, doi:10.1525/mp.2001.19.1.1. Acceptance: every voice.* metric value equals the rate derived from the located findings on the R6-004 songs; development-split fixtures are found at their planted locations; no existing metric value or golden changes. Failure that must be detectable: a voice.* metric disagrees with its located findings."
+
+## Predecessor status (divergence note)
+
+This specification was written in the pipelined spec phase (owner schedule rule 2026-12-05) while its predecessor
+MG-728 (reference theory checkers, R6-178) was still in progress. It is based on MG-728's plan and its contract
+`contracts/reference-cli.md` as fixed at commit `b94d0e26`. MG-728's contract may still gain red-team fold-ins:
+the implementer re-reads that contract (and only that contract and the plan) before `/speckit-implement`, and
+implementation does not start until MG-728 is reported done. MG-725 (frozen definitions
+`docs/lab/engineering/rounds/round6/contracts/theory-definitions.md`, sha256
+`c89e75d8ad9bfc4b3fac3832c6d2a9055f0bce514c21495b20d8357051a6a9a8`, finding schema in its section 15) is on main.
+
+## User Scenarios & Testing *(mandatory)*
+
+### User Story 1 - Each voice-leading rule reports where it fires (Priority: P1)
+
+A person or agent checking a passage (an arrangement in the studio, a song produced through the CLI or MCP tools, or a
+constructed fixture in an experiment) needs to know not only that a voice-leading rule fired but exactly where: which
+rule, which voices (and tracks), which bar, beat and tick, how severe, and the pitches that triggered it. The product
+checker reports each of the eight voice-leading rules of the frozen definitions as located findings in the shared
+format `mg.theory.finding/1`: `vl.parallel_fifths`, `vl.parallel_octaves_unisons`, `vl.hidden_outer`,
+`vl.voice_crossing`, `vl.spacing_upper`, `vl.range`, `vl.unresolved_leading_tone`, `vl.unresolved_seventh`.
+
+**Why this priority**: a rate without a location cannot be acted on (C15-R4, C03-R3); every later consumer (semantic
+merge check MG-745, the theory CLI, experiment E51) needs located findings.
+
+**Independent Test**: `core.r6_theory_voice_checkers` checks every hand-worked voice-leading example of the definitions
+(3a-3d and the 3b contrary alternative, 4a-4b, 5a-5b, 6a-6b, 7a-7c, 8a, 9a-9f, 10a-10c) and every voice-leading
+passage of the committed development split (`tests/r6/theory/fixtures/dev/`), and compares the findings with the
+construction labels.
+
+**Acceptance Scenarios**:
+
+1. **Given** a development-split positive passage of a voice-leading rule (for example `pf.step`, planted parallel
+   fifths at a stated bar, beat, tick and voice pair), **When** the product checker checks it, **Then** it reports
+   exactly the planted finding (rule id, subtype, voices and tick equal to the label) and no finding of any rule in
+   the label's `expected_absent` list.
+2. **Given** a development-split hard negative (for example `hn.contrary_fifths`, `hn.fifths_across_rest`,
+   `hn.octave_shift_fifth`, `hn.crossing_one_onset`, `hn.spacing_exact_octave`, `hn.range_on_bound`,
+   `hn.inner_lt_descends`, `hn.seventh_rising_43`), **When** it is checked, **Then** no voice-leading finding is
+   reported.
+3. **Given** a hand-worked example of the definitions with a stated result, **When** it is checked, **Then** the
+   findings equal the stated findings (example 3c crossed pair found at bar 1 beat 3; example 9b soprano leading tone
+   found at bar 1 beat 1; example 3d, 6b, 9c, 10c no finding).
+4. **Given** any reported finding, **When** it is validated against the field table of definitions section 15,
+   **Then** every field is present with the stated type, `definitions_sha256` equals the frozen hash, `label_source`
+   is `checker`, and `tick` equals the bar/beat formula of definitions section 2 for a 4/4, 480-PPQ passage.
+5. **Given** a passage with no chord map or no key, **When** the leading-tone and seventh rules are asked to check it,
+   **Then** they report no finding and a rule-level not-applicable entry with reason `no_chord_map` or `no_key`; and
+   a boundary touching an unknown chord span gives a location-level not-applicable entry `unknown_chord`.
+6. **Given** a voice whose notes overlap (not a monophonic line), **When** the definitions reading is asked to check
+   it, **Then** the check is refused with the named diagnostic `theory.voice_not_monophonic` naming the voice, and no
+   partial findings are returned.
+
+---
+
+### User Story 2 - Each voice.* rate metric equals the rate derived from its located findings (Priority: P1)
+
+Someone reading a song's metric report sees `voice.parallel_perfect_rate`, `voice.crossing_rate`,
+`voice.spacing_wide_rate` and `voice.unresolved_tendency`. They need to trust that each value is exactly the share of
+located findings over the observations the metric counts, so the number can be traced back to places in the song. The
+checker therefore offers the metric reading: the located findings and observation counts under the metric's own
+version-1 formula, from which each rate is derived as findings divided by observations.
+
+**Why this priority**: the failure that must be detectable is a voice.* metric disagreeing with its located findings
+(C15-R1, C03-R1).
+
+**Independent Test**: `core.r6_theory_voice_consistency` compiles each of the 24 frozen R6-004 songs
+(`tests/fixtures/r6/main/songs/`), computes the voice.* metrics with the existing metric code and the located findings
+of the metric reading, and compares.
+
+**Acceptance Scenarios**:
+
+1. **Given** each of the 24 R6-004 songs, **When** the four rate metrics are computed and the located findings of the
+   metric reading are counted, **Then** for every metric the derived rate (findings / observations) equals the metric's
+   raw value exactly (same integer counts, so the same double), and the metric is unknown exactly when the observation
+   count is 0.
+2. **Given** a test-only perturbation that removes one located finding or adds one observation, **When** the
+   consistency comparison runs on it, **Then** it reports the disagreement (metric id, song, both values) and fails, so
+   a disagreement cannot pass silently.
+3. **Given** the two voice.* metrics that are not rates of a rule (`voice.assignment_cost`,
+   `voice.outer_contrary_motion`), **When** the consistency test runs, **Then** it lists them as not derived from
+   findings and checks only that their values are unchanged.
+4. **Given** every metric value of the registry on the 24 songs before and after this feature, **When** they are
+   compared, **Then** no value, unit, version or metric description changed (the checker sits beside the metrics).
+
+---
+
+### User Story 3 - Agreement with the independent reference checker, used only as a black box (Priority: P2)
+
+An experiment runner (E51) needs the product checker and the MG-728 reference checker to be two independent
+implementations of the same frozen definitions. The product's tests may consult the reference only through its
+`check` command, as an external oracle, never by reading its code or its reading-decision notes.
+
+**Why this priority**: independence is what makes later disagreement analysis meaningful (research red-team B5); the
+labels of User Story 1 already give the primary pass criterion.
+
+**Independent Test**: inside `core.r6_theory_voice_checkers`, for every voice-leading rule passage and worked example of
+the development split, the reference `check` command is run on the passage's note list and its voice-leading findings
+are compared with the product's by the matching key of definitions section 15.
+
+**Acceptance Scenarios**:
+
+1. **Given** a development-split passage, **When** the product checker and the reference `check` command both check
+   it, **Then** their voice-leading findings are equal as multisets under the matching key (rule id, subtype, voices,
+   tick) and their rule-level not-applicable sets are equal.
+2. **Given** a disagreement on any passage, **When** the test runs, **Then** it fails and names the passage, the rule
+   and both finding lists.
+3. **Given** the reference cannot be run (no Python interpreter configured for the build), **When** the test runs,
+   **Then** it still checks the labels and prints `oracle=skipped` in its result line (never a silent skip); with an
+   interpreter it prints `oracle=ran` and the number of passages compared.
+
+---
+
+### Edge Cases
+
+- A crossed pair (h < 0) is checked with |h|, so parallel fifths across a crossing are found (example 3c).
+- Both voices moving by whole octaves is an octave shift and not a parallel (example 3d).
+- Any rest in either voice between two pair onsets breaks the transition (D5); a rest does not end a crossing or
+  spacing run, a unison does end a crossing run.
+- Exactly 12 semitones of spacing, and a pitch exactly on a range bound, are not findings.
+- A leading tone or seventh whose voice rests within one beat after the change ends the line: no finding.
+- Several findings at one tick (different pairs or rules) are all reported, in a fixed order.
+- A passage with one voice: pair rules check nothing; range still applies.
+- Songs in other meters: bar and beat follow the song's meter map; tick is always the primary location.
+- Performed (unquantised) MIDI: exact ticks are compared; no snapping or rest bridging is done by this feature
+  (see Clarifications).
+- An empty passage gives no findings and, in the metric reading, every rate metric unknown.
+
+## Requirements *(mandatory)*
+
+### Functional Requirements
+
+- **FR-001**: The product MUST provide one checker in the Qt-free core, with no file, network or provider access, that
+  reports located findings for the eight voice-leading rule ids of the frozen definitions (section 15).
+- **FR-002**: Every finding MUST carry the fields of definitions section 15 (`schema`, `rule_id`, `subtype`,
+  `definitions_sha256`, `tracks`, `voices`, `bar`, `beat`, `tick`, `severity`, `evidence`, `label_source`), with
+  `label_source: "checker"` and the per-rule severity and evidence fields stated in definitions sections 3-10.
+- **FR-003**: The definitions reading MUST apply definitions sections 2-10 exactly (pair onsets and transitions with D5,
+  interval classes by |h|, the octave-shift exception, D1 crossing runs of length >= 2, spacing only for adjacent pairs
+  without the lowest voice, inclusive range bounds, the leading-tone and seventh procedures with their one-beat window,
+  line-ends reading and exceptions), with voices in the role order the input declares (never recomputed from pitch).
+- **FR-004**: The leading-tone and seventh rules MUST take the key and the chord map as inputs and report rule-level
+  not-applicable (`no_chord_map`, `no_key`) and location-level not-applicable (`unknown_chord`) as definitions
+  section 2 and the MG-728 contract describe; every finding of these rules reports the key used.
+- **FR-005**: The range rule MUST compare each note with its voice's profile: the passage's declared range for a
+  fixture, and for a song track the instrument profile the product already resolves for that track (role and program),
+  using the same bounds the existing instrument check uses.
+- **FR-006**: The metric reading MUST report, for each song, the located findings and the observation counts that the
+  version-1 formulas of `voice.parallel_perfect_rate`, `voice.crossing_rate`, `voice.spacing_wide_rate` and
+  `voice.unresolved_tendency` count, such that findings / observations equals each metric's raw value exactly and zero
+  observations corresponds to the metric being unknown.
+- **FR-007**: Each finding MUST state which reading produced it (`definitions` or `metric.voice/1`) in its evidence, so
+  the two are never mixed in one report.
+- **FR-008**: The feature MUST NOT change any existing metric value, metric description, metric version or golden file.
+- **FR-009**: Output MUST be deterministic: the same input gives byte-identical findings in a fixed order (tick, then
+  rule id, then voices, then subtype).
+- **FR-010**: The definitions reading MUST refuse an input whose declared voice is not monophonic with the named
+  diagnostic `theory.voice_not_monophonic` (naming the voice) and return no partial findings.
+- **FR-011**: Independence (research red-team B5, binding): the product checker and its tests MUST NOT be written from,
+  and its author MUST NOT open, `tests/r6/theory/reference/**` or MG-728's reading-decision notes; the reference is
+  consulted only through its `check` command as an external oracle in tests. The product checker is written from the
+  frozen definitions and the existing product code only.
+- **FR-012**: The feature MUST make zero outbound connections, cost 0 USD and use no provider.
+
+### Key Entities
+
+- **Voiced passage**: voices in role order (name, track index, notes, range profile), optional key, optional chord map
+  (spans with roman, root, pitch classes, seventh pitch class), optional phrase ends; built from a plain note list
+  `mg.theory.notes/1` or from a song.
+- **Located finding**: one `mg.theory.finding/1` object (definitions section 15).
+- **Not-applicable entry**: rule id, tick or none, reason (`no_chord_map`, `no_key`, `unknown_chord`).
+- **Metric observation count**: per rate metric of the metric reading, the number of observations the formula counts.
+
+## Success Criteria *(mandatory)*
+
+### Measurable Outcomes
+
+- **SC-001**: 100% of the voice-leading positive passages of the development split are found at their planted
+  location (rule, subtype, voices and tick), and 0 voice-leading findings are reported on its voice-leading hard
+  negatives.
+- **SC-002**: 100% of the hand-worked voice-leading examples of the definitions give their stated result.
+- **SC-003**: On all 24 R6-004 songs, 4 of 4 rate metrics equal the rate derived from the located findings (96 of 96
+  comparisons), and a planted disagreement is reported in 100% of the perturbation cases.
+- **SC-004**: 0 changed metric values or golden files across the existing test suites.
+- **SC-005**: When the reference oracle runs, product and reference agree on 100% of the development-split
+  voice-leading passages.
+- **SC-006**: `ctest --preset windows-msvc-release -R "^(core\.r6_theory_voice_checkers|core\.r6_theory_voice_consistency)"`
+  lists exactly 2 tests and both pass; evidence (command, exit code, log sha256, revision) is written under
+  `.autonomy/evidence/MG-742/`.
+
+## Assumptions
+
+- The frozen definitions (sha256 `c89e75d8...`) are the only rule source; where the existing voice.* metric formulas
+  differ from them (sonority stream, register-rank pairs, part medians, skyline lines), the metric reading reproduces
+  the metric and the definitions reading follows the definitions; the two are reported separately.
+- The R6-004 songs are the 24 MGL songs under `tests/fixtures/r6/main/songs/`, compiled with the frozen seed 20261203.
+- The development split is the committed MG-725 set under `tests/r6/theory/fixtures/dev/`; only its voice-leading
+  rule passages and worked examples are in scope (cadence and key passages belong to MG-753 and MG-736).
+- The product author does not read the MG-725 generator's detector either, so the product checker is a third
+  implementation written from the definitions.
+- Exposure through a studio, CLI or MCP command is left to the theory CLI feature and MG-745; this feature provides the
+  core checker and its tests.
