@@ -173,6 +173,9 @@ session budget (or one) with limits, `usage` (requests, tokens, known cost) and 
 - The polling observer can miss a connection opened and closed between two 5 ms samples outside the proxy path (the
   probe's documented limit); the CLI has no network code at all, which is the primary guarantee.
 
+- Analyze (LOW): FR-005 (no cassette format) has no task of its own; it holds by design (only mock scripts and session
+  audits are read). The success outcome value `sent` is defined in data-model.md and the contract only.
+
 ## Project Structure
 
 ### Documentation (this feature)
