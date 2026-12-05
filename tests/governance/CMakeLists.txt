@@ -67,15 +67,8 @@ if(Python3_FOUND)
     # MG-146: round-2 gate audit (fabricated/stale passes, spec completeness, dependency chain) and owner review
     add_test(NAME governance.round2_audit COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/mg_unittest_parallel.py" "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_round2_audit.py")
     # MG-146 governance.owner_review: mg_ledger owner-review --check, tests/ledger_cpp/CMakeLists.txt (MG-839).
-    # MG-104/MG-295/MG-526: committed REAPER import reports vs the independent SMF reader (no REAPER needed)
-    add_test(NAME governance.daw_reaper_reports COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/daw/reaper_report_compare.py"
-             "${PROJECT_SOURCE_DIR}/.autonomy/evidence/MG-104")
-    set_tests_properties(governance.daw_reaper_reports PROPERTIES PASS_REGULAR_EXPRESSION "daw_reaper_reports: OK")
-    # MG-295/MG-104/MG-526: committed Ableton Live import reports vs the independent SMF reader (no Live needed;
-    # runs without reports are reported as pending, never as agreement)
-    add_test(NAME governance.daw_ableton_reports COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/daw/ableton_report_compare.py"
-             "${PROJECT_SOURCE_DIR}/.autonomy/evidence/MG-295")
-    set_tests_properties(governance.daw_ableton_reports PROPERTIES PASS_REGULAR_EXPRESSION "daw_ableton_reports: OK")
+    # MG-104/MG-295/MG-526 governance.daw_reaper_reports and governance.daw_ableton_reports: mg_repo_check
+    # daw-reaper-reports / daw-ableton-reports, tests/repo_check/batches/r6-280.cmake (MG-862).
     # Owner validation scripts (scripts/owner): PowerShell parse, safety rules and side-effect-free dry runs.
     add_test(NAME governance.owner_scripts COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/owner_scripts_check.py")
     set_tests_properties(governance.owner_scripts PROPERTIES PASS_REGULAR_EXPRESSION "owner_scripts_check: OK" TIMEOUT 600)

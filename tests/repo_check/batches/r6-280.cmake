@@ -19,3 +19,13 @@ add_test(NAME core.role_toolsets_doc
         -P "${CMAKE_CURRENT_SOURCE_DIR}/repo_check/drivers/r6-280-role-toolsets.cmake")
 set_tests_properties(core.role_toolsets_doc PROPERTIES PASS_REGULAR_EXPRESSION "role toolsets doc: OK" TIMEOUT 300)
 set_property(GLOBAL APPEND PROPERTY MG_REPO_CHECK_REGISTRATIONS "core.role_toolsets_doc\trole-toolsets-doc")
+# MG-104/MG-295/MG-526: committed REAPER import reports vs the independent SMF reader of the file-format oracles (no
+# REAPER needed; was scripts/daw/reaper_report_compare.py).
+mg_add_repo_check(NAME governance.daw_reaper_reports CHECK daw-reaper-reports
+    ARGS "${PROJECT_SOURCE_DIR}/.autonomy/evidence/MG-104"
+    PASS_REGULAR_EXPRESSION "daw_reaper_reports: OK")
+# MG-295/MG-104/MG-526: committed Ableton Live import reports vs the independent SMF reader (no Live needed; runs
+# without reports are reported as pending, never as agreement; was scripts/daw/ableton_report_compare.py).
+mg_add_repo_check(NAME governance.daw_ableton_reports CHECK daw-ableton-reports
+    ARGS "${PROJECT_SOURCE_DIR}/.autonomy/evidence/MG-295"
+    PASS_REGULAR_EXPRESSION "daw_ableton_reports: OK")
