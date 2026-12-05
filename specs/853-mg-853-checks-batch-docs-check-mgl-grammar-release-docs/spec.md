@@ -184,7 +184,8 @@ All evidence files live under `.autonomy/evidence/MG-853/`.
 - **FR-007**: The four scripts and the harness MUST be deleted in the same commit that switches their registrations;
   user documents naming them MUST be updated.
 - **FR-008**: The new code MUST be standard C++20 with CMake and CTest only: no Windows-only headers or calls, no `cmd`
-  or `powershell`, Qt-free, offline (zero outbound connections, 0 USD), no download; evidence files carry no user home
+  or `powershell`, Qt-free, offline (zero outbound connections, 0 USD; the test drivers run only the locally built
+  tools), no download; evidence files carry no user home
   paths, credentials or e-mail addresses.
 
 ### Key Entities
