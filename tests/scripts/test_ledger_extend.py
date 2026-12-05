@@ -22,7 +22,6 @@ import ledger as L  # noqa: E402
 import feature_evidence  # noqa: E402
 import final_reconcile  # noqa: E402
 import handoff_check  # noqa: E402
-import speckit_feature  # noqa: E402
 
 TOOL = ROOT / "scripts" / "ledger.py"
 R4_IDS = [f"MG-{i:03d}" for i in range(582, 611)]
@@ -315,29 +314,86 @@ class ValidatorScopeTest(unittest.TestCase):
         self.assertIn("differ from plan", "\n".join(self.errors(d)))
 
 
+MG_LEDGER = os.environ.get("MG_LEDGER", "")
+PLAN_583 = ("**Dependency:** MG-582. **Spec slug:** mg-583-ai-first-onboarding-research. **Scope:** s. "
+            "**Acceptance:** a.")
+SPEC_583 = "specs/583-mg-583-ai-first-onboarding-research"
+
+
+@unittest.skipUnless(MG_LEDGER, "MG_LEDGER is not set: the binding cases run `mg_ledger bind` (MG-840); CTest passes "
+                                "the binary path in MG_LEDGER")
 class BindingTest(unittest.TestCase):
+    """MG-840 (R6-264): the binding cases run `mg_ledger bind` (the C++ binding command) on scratch roots
+    (a copy of Spec Kit's .specify/, the given ledger and plan documents); the repository is never written."""
+
+    def root(self, tmp, name, ledger, plans=None):
+        root = Path(tmp) / name
+        spk = ROOT / ".specify"
+        shutil.copytree(spk / "scripts", root / ".specify" / "scripts", ignore=shutil.ignore_patterns("__pycache__"))
+        for sub in ("templates", "memory"):
+            shutil.copytree(spk / sub, root / ".specify" / sub)
+        for f in ("init-options.json", "integration.json"):
+            if (spk / f).is_file():
+                shutil.copy2(spk / f, root / ".specify" / f)
+        (root / ".autonomy").mkdir(parents=True)
+        (root / ".autonomy" / "ledger.json").write_text(json.dumps(ledger, indent=2) + "\n", encoding="utf-8")
+        if plans is None:  # the repository's plan documents
+            eng = ROOT / "docs" / "lab" / "engineering"
+            for src in [eng / "autocreator.md", *sorted((eng / "rounds").glob("round*/round*-plan.md"))]:
+                dest = root / src.relative_to(ROOT)
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(src, dest)
+        else:
+            for rel, text in plans.items():
+                (root / rel).parent.mkdir(parents=True, exist_ok=True)
+                (root / rel).write_text(text, encoding="utf-8")
+        return root
+
+    def bind(self, root, fid):
+        env = {k: v for k, v in os.environ.items()
+               if k not in ("MG_LEDGER_PATH", "MG_PLAN_PATH", "SPECIFY_INIT_DIR", "SPECIFY_FEATURE")}
+        env["MG_LEDGER_NOW"] = "2026-12-05T00:00:00+00:00"
+        env["MG_PYTHON"] = sys.executable
+        return subprocess.run([MG_LEDGER, "--root", str(root), "bind", fid], cwd=root, env=env, capture_output=True,
+                              text=True)
+
     def test_plan_fallback_matches_extend_spec_path(self):
         pre, post = Fixture.get()
         with tempfile.TemporaryDirectory() as tmp:
-            p = Path(tmp) / "ledger.json"
-            p.write_text(json.dumps(pre), encoding="utf-8")
-            f, src = speckit_feature.lookup("MG-583", ledger=p)
-            self.assertEqual(src, "plan")
-            self.assertEqual(f["spec_path"], "specs/583-mg-583-ai-first-onboarding-research")
-            p.write_text(json.dumps(post), encoding="utf-8")
-            g, src = speckit_feature.lookup("MG-583", ledger=p)
-            self.assertEqual(src, "ledger")
-            self.assertEqual(g["spec_path"], f["spec_path"])
-            self.assertEqual(speckit_feature.lookup("MG-999", ledger=p), (None, "plan"))
+            r = self.bind(self.root(tmp, "pre", pre), "MG-583")
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            lines = r.stdout.splitlines()
+            self.assertIn(f"MG-583 is not in the ledger yet; binding from its plan entry ({SPEC_583})", lines)
+            self.assertIn(f"bound {SPEC_583}", lines)
+            g = next(x for x in post["features"] if x["id"] == "MG-583")
+            self.assertEqual(g["spec_path"], SPEC_583)
+            root = self.root(tmp, "post", post)
+            r = self.bind(root, "MG-583")
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            self.assertNotIn("not in the ledger yet", r.stdout)
+            self.assertIn(f"bound {g['spec_path']}", r.stdout.splitlines())
+            r = self.bind(root, "MG-999")
+            self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
 
     def test_both_heading_separators_accepted(self):
-        self.assertTrue(speckit_feature.HEADING.match("#### MG-583 - AI-first onboarding research"))
-        self.assertTrue(speckit_feature.HEADING.match("#### MG-583 — AI-first onboarding research"))
+        with tempfile.TemporaryDirectory() as tmp:
+            for name, sep in (("hyphen", "-"), ("emdash", "—")):
+                plan = f"# Plan\n\n#### MG-583 {sep} AI-first onboarding research\n\n{PLAN_583}\n"
+                root = self.root(tmp, name, {"features": []}, {"docs/lab/engineering/autocreator.md": plan})
+                r = self.bind(root, "MG-583")
+                self.assertEqual(r.returncode, 0, name + ": " + r.stdout + r.stderr)
+                self.assertIn(f"MG-583 is not in the ledger yet; binding from its plan entry ({SPEC_583})",
+                              r.stdout.splitlines(), name)
 
     def test_unknown_id_exits_2(self):
-        r = subprocess.run([sys.executable, "-I", str(ROOT / "scripts" / "speckit_feature.py"), "MG-999"], cwd=ROOT,
-                           capture_output=True, text=True)
-        self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
+        with tempfile.TemporaryDirectory() as tmp:
+            led = json.loads((ROOT / ".autonomy" / "ledger.json").read_text(encoding="utf-8"))
+            root = self.root(tmp, "repo", led)
+            r = self.bind(root, "MG-999")
+            self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
+            self.assertIn("unknown feature MG-999", r.stderr)
+            self.assertFalse((root / "specs").exists())
+            self.assertFalse((root / ".specify" / "feature.json").exists())
 
 
 class ReportsTest(unittest.TestCase):

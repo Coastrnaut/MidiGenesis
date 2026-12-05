@@ -94,7 +94,9 @@ if(Python3_FOUND)
     add_test(NAME governance.round4_migration_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/mg_unittest_parallel.py" "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_round4_migration.py")
     set_tests_properties(governance.round4_migration_negative PROPERTIES TIMEOUT 600)
     add_test(NAME governance.ledger_extend_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/mg_unittest_parallel.py" "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_ledger_extend.py")
-    set_tests_properties(governance.ledger_extend_negative PROPERTIES TIMEOUT 600)
+    # MG-840: the binding cases run `mg_ledger bind` (binary path in MG_LEDGER)
+    set_tests_properties(governance.ledger_extend_negative PROPERTIES TIMEOUT 600
+        ENVIRONMENT "MG_LEDGER=$<TARGET_FILE:mg_ledger>")
     # MG-612: Round 5 migration audit (Round 4 plan archived byte-identical, 32 active entries equal the owner plan,
     # manifest equals the plan, ledger pre-extend 611 or extended 643 with prior records unchanged vs round5 baseline)
     # and the negative suites of the audit and of `ledger.py extend --round 5` (temporary copies only)
@@ -384,7 +386,11 @@ endif()
 # spec freeze. Offline; planted repositories live in private temporary directories.
 if(Python3_FOUND)
     set(_mg652 "${CMAKE_CURRENT_SOURCE_DIR}/r6/process")
-    add_test(NAME governance.r6_premerge_freshness COMMAND ${Python3_EXECUTABLE} -I "${_mg652}/test_premerge_freshness.py")
+    # MG-840 (R6-264): pre-merge freshness, merge order and spec freeze run on `mg_ledger premerge` (cmake -P drivers on
+    # scratch repositories, tests/r6/process/planted.cmake; Python only as the reference oracle beside it).
+    add_test(NAME governance.r6_premerge_freshness COMMAND ${CMAKE_COMMAND} "-DMG_LEDGER=$<TARGET_FILE:mg_ledger>"
+             "-DPYTHON=${Python3_EXECUTABLE}" "-DREPO=${PROJECT_SOURCE_DIR}"
+             "-DSCRATCH=${CMAKE_BINARY_DIR}/r6_process/premerge_freshness" -P "${_mg652}/premerge_freshness.cmake")
     # MG-840 (R6-264): ledger lint and generated files run on mg_ledger (cmake -P drivers; Python only as the reference
     # oracle beside it).
     add_test(NAME governance.r6_ledger_lint COMMAND ${CMAKE_COMMAND} "-DMG_LEDGER=$<TARGET_FILE:mg_ledger>"
@@ -396,8 +402,12 @@ if(Python3_FOUND)
     add_test(NAME governance.r6_generated_files_regenerated COMMAND ${CMAKE_COMMAND} "-DMG_LEDGER=$<TARGET_FILE:mg_ledger>"
              "-DPYTHON=${Python3_EXECUTABLE}" "-DREPO=${PROJECT_SOURCE_DIR}"
              "-DSCRATCH=${CMAKE_BINARY_DIR}/r6_process/generated_files" -P "${_mg652}/generated_files.cmake")
-    add_test(NAME governance.r6_merge_order COMMAND ${Python3_EXECUTABLE} -I "${_mg652}/test_merge_order.py")
-    add_test(NAME governance.r6_spec_frozen_at_gate COMMAND ${Python3_EXECUTABLE} -I "${_mg652}/test_spec_frozen.py")
+    add_test(NAME governance.r6_merge_order COMMAND ${CMAKE_COMMAND} "-DMG_LEDGER=$<TARGET_FILE:mg_ledger>"
+             "-DPYTHON=${Python3_EXECUTABLE}" "-DREPO=${PROJECT_SOURCE_DIR}"
+             "-DSCRATCH=${CMAKE_BINARY_DIR}/r6_process/merge_order" -P "${_mg652}/merge_order.cmake")
+    add_test(NAME governance.r6_spec_frozen_at_gate COMMAND ${CMAKE_COMMAND} "-DMG_LEDGER=$<TARGET_FILE:mg_ledger>"
+             "-DPYTHON=${Python3_EXECUTABLE}" "-DREPO=${PROJECT_SOURCE_DIR}"
+             "-DSCRATCH=${CMAKE_BINARY_DIR}/r6_process/spec_frozen" -P "${_mg652}/spec_frozen.cmake")
     set_tests_properties(governance.r6_premerge_freshness governance.r6_ledger_lint PROPERTIES TIMEOUT 300)
 endif()
 

@@ -7,6 +7,7 @@
 #include "canon.h"
 #include "clock.h"
 #include "output.h"
+#include "premerge.h"
 #include "process.h"
 #include "pyfmt.h"
 #include "sha256.h"
@@ -365,17 +366,15 @@ int cmdWording(const Paths& P, const WordingArgs& a) {
 
 namespace {
 
-struct Finding {
-    std::string code, id, path, detail;
-};
+// MG-840 (R6-264): the frozen-spec helpers below are shared with `mg_ledger premerge` (premerge.h); unchanged behaviour.
+using Finding = PremergeFinding;
+using UsageError = PremergeUsageError;
 
-struct UsageError : std::runtime_error {
-    using std::runtime_error::runtime_error;
-};
+}  // namespace
 
 // premerge_check.git(): stdout decoded as UTF-8 with errors="replace" (universal newlines), not stripped
-std::string gitUtf8(const fs::path& root, const std::vector<std::string>& args,
-                    const std::optional<std::string>& in = std::nullopt) {
+std::string premergeGit(const fs::path& root, const std::vector<std::string>& args,
+                        const std::optional<std::string>& in) {
     ProcessResult r = runGit(root, args, in);
     if (r.rc != 0) {
         std::string what;
@@ -386,11 +385,20 @@ std::string gitUtf8(const fs::path& root, const std::vector<std::string>& args,
 }
 
 // premerge_check.resolve()
-std::string resolveRev(const fs::path& root, const std::string& ref) {
+std::string premergeResolve(const fs::path& root, const std::string& ref) {
     auto [rc, out] = gitRunLocale(root, {"rev-parse", "--verify", "--quiet", ref + "^{commit}"});
     if (rc != 0 || out.empty()) throw UsageError("unknown revision " + ref);
     return out;
 }
+
+namespace {
+
+std::string gitUtf8(const fs::path& root, const std::vector<std::string>& args,
+                    const std::optional<std::string>& in = std::nullopt) {
+    return premergeGit(root, args, in);
+}
+
+std::string resolveRev(const fs::path& root, const std::string& ref) { return premergeResolve(root, ref); }
 
 // premerge_check.blob_ids() for one spec (default batch-check format: "<id> <type> <size>" or "<spec> missing")
 std::optional<std::string> blobId(const fs::path& root, const std::string& spec) {
@@ -402,8 +410,10 @@ std::optional<std::string> blobId(const fs::path& root, const std::string& spec)
     return std::nullopt;
 }
 
+}  // namespace
+
 // premerge_check.wording_ok()
-bool wordingOk(const Value& f, const std::string& rel, const std::optional<std::string>& blob) {
+bool premergeWordingOk(const Value& f, const std::string& rel, const std::optional<std::string>& blob) {
     const Value* note = pyGet(f, "wording_note");
     Value empty = emptyObject();
     const Value& n = truthyOpt(note) ? *note : empty;
@@ -416,6 +426,12 @@ bool wordingOk(const Value& f, const std::string& rel, const std::optional<std::
     return eqOpt(pyGet(b, rel), &bv);
 }
 
+namespace {
+
+bool wordingOk(const Value& f, const std::string& rel, const std::optional<std::string>& blob) {
+    return premergeWordingOk(f, rel, blob);
+}
+
 bool isAmendment(const std::string& rel) {
     // ^amendments/\d{3}\.md$
     const std::string pre = "amendments/";
@@ -425,14 +441,17 @@ bool isAmendment(const std::string& rel) {
     return rel.compare(pre.size() + 3, 3, ".md") == 0;
 }
 
-// premerge_check.frozen_findings(repo, "HEAD", led, frm)
-std::vector<Finding> frozenFindings(const fs::path& root, const Value& led, long long frm) {
-    const std::string sha = resolveRev(root, "HEAD");
+}  // namespace
+
+// premerge_check.frozen_findings(repo, rev, led, frm, all_) (lint: rev "HEAD", all_ False)
+std::vector<PremergeFinding> premergeFrozenFindings(const fs::path& root, const std::string& rev, const Value& led,
+                                                    long long frm, bool all) {
+    const std::string sha = resolveRev(root, rev);
     std::vector<Finding> out;
     for (const Value& f : pyIter(pyItem(led, "features"))) {
         if (!isStr(pyGet(f, "state"), "pass")) continue;
+        if (!all && fnum(&pyItem(f, "id")) < frm) continue;
         const Value& id = pyItem(f, "id");
-        if (fnum(&id) < frm) continue;
         const Value* spv = pyGet(f, "spec_path");
         const Value* src = pyGet(f, "source_revision");
         const std::string fid = pyStr(id);
@@ -483,6 +502,8 @@ std::vector<Finding> frozenFindings(const fs::path& root, const Value& led, long
     }
     return out;
 }
+
+namespace {
 
 // lint_transitions(before, after, frm)
 std::vector<Finding> lintTransitions(const Value& before, const Value& after, long long frm, const fs::path& root) {
@@ -589,7 +610,7 @@ int cmdLint(const Paths& P, const LintArgs& a) {
     std::vector<Finding> findings = lintTransitions(before, after, a.from, P.root);
     if (!a.noFrozen) {
         try {
-            auto fz = frozenFindings(P.root, after, a.from);
+            auto fz = premergeFrozenFindings(P.root, "HEAD", after, a.from, false);
             findings.insert(findings.end(), fz.begin(), fz.end());
         } catch (const UsageError& e) {
             std::fprintf(stderr, "lint: ERROR %s\n", e.what());
