@@ -99,8 +99,8 @@ pinned ledger.
 **Acceptance Scenarios**:
 
 1. **Given** the repository ledger, **When** the lead runs `mg_ledger current MG-870`, **Then** it sets `current` to
-   MG-870, prints `current: MG-870` and exits 0; **Given** an unknown id, **Then** it exits 1 with `unknown feature`
-   and the ledger is unchanged.
+   MG-870 and exits 0 (printing nothing, as ledger.py did); **Given** an unknown id, **Then** it exits 1 with nothing
+   on stdout and the reason on stderr, and the ledger is unchanged.
 2. **Given** a feature with a `real_validation` entry, **When** the lead runs `mg_ledger real MG-063 pass --evidence
    PATH --kind real-audio-device`, **Then** the entry is set, an earlier evidence entry with the same path is replaced
    (not duplicated), and the ledger still validates.
