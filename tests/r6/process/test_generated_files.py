@@ -39,9 +39,9 @@ class Generated(unittest.TestCase):
         self.assertEqual(r.returncode, 1)
         self.assertIn("GENERATED-DRIFT docs/lab/engineering/rounds/round3/ux/inventory.md", r.stdout)
         sys.path.insert(0, str(P.SCRIPTS))
-        import ux_inventory
+        import generated_files
         inv = json.loads((self.tmp / UX / "inventory.json").read_text(encoding="utf-8"))
-        md.write_text(ux_inventory.render_md(inv), encoding="utf-8", newline="\n")
+        md.write_text(generated_files.render_md(inv), encoding="utf-8", newline="\n")
         self.assertEqual(run("check", "--root", str(self.tmp)).returncode, 0)
 
     def test_json_edit_without_md_regeneration_fails(self):

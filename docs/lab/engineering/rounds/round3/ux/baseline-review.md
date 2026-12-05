@@ -18,7 +18,7 @@ colour scheme. **No conceptual drawing appears in MG-302.** Wireframes from MG-3
 Limitations: the `windows11` style follows the OS dark scheme even when the application "light"
 palette is applied, so the light capture looks dark. Fonts and DPI are those of the capture host. The
 `offscreen` platform renders no glyphs on Windows (checked: text appears as boxes), so captures from it
-are not committed. Regenerate with `python -I scripts/ux_inventory.py screenshots --tool <ux_inventory>`.
+are not committed. Regenerate with `cmake -DMODE=screenshots -DTOOL=<mg_studio_tests> -DREPO_CHECK=<mg_repo_check> -DROOT=. -DWORK=<dir> -P tests/repo_check/r6-268/ux_inventory_driver.cmake`.
 
 | Subject | File | App theme |
 |---|---|---|

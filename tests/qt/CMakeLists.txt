@@ -374,7 +374,8 @@ if(MIDIGENESIS_BUILD_QT)
     endif()
 
     # MG-302: baseline UX inventory. ux_inventory enumerates the live studio window offscreen (never shown, no
-    # network, temporary settings); scripts/ux_inventory.py regenerates docs/lab/engineering/rounds/round3/ux/inventory.* and fails on drift.
+    # network, temporary settings); `mg_repo_check ux-inventory` (through tests/repo_check/r6-268/ux_inventory_driver.cmake)
+    # regenerates docs/lab/engineering/rounds/round3/ux/inventory.* and fails on drift.
     mg_test_program(mg_studio_tests ux_inventory tools/ux_inventory.cpp)
     target_link_libraries(ux_inventory PRIVATE mg_gui Qt6::Widgets Qt6::Network)
     set_target_properties(ux_inventory PROPERTIES AUTOMOC ON)
@@ -401,13 +402,7 @@ if(MIDIGENESIS_BUILD_QT)
         set_tests_properties(ux.screenshot_inventory_plan PROPERTIES RUN_SERIAL TRUE TIMEOUT 600 PASS_REGULAR_EXPRESSION "screenshot plan: OK"
             ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endif()
-    if(Python3_EXECUTABLE)
-        add_test(NAME ux.inventory_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_ux_inventory.py")
-        add_test(NAME ux.inventory_drift COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/ux_inventory.py" check
-                 --tool $<TARGET_FILE:mg_studio_tests> --program ux_inventory)
-        set_tests_properties(ux.inventory_drift PROPERTIES RUN_SERIAL TRUE TIMEOUT 120 ENVIRONMENT
-            "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
-    endif()
+    # ux.inventory_drift and ux.inventory_negative: tests/repo_check/batches/r6-268.cmake (MG-844).
 
     # MG-314: usability baseline (automated measurement, not user research). ux_baseline replays the MG-303 journeys on
     # the real studio window offscreen with QTest input; scripts/ux_baseline.py checks counts against the committed
