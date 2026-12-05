@@ -1,7 +1,9 @@
 // MG-257 metric registry tool (links mg_core only, no Qt).
 //   metric_tool snapshot                 print the baseline snapshot of the reference fixtures
 //   metric_tool freeze <file>            write the snapshot (refuses to overwrite: baseline changes need a schema bump)
-//   metric_tool write-docs <dir>         write metric-catalog.md and metric-registry.json
+//   metric_tool write-docs <dir> [<catalog dir>]  write metric-registry.json to <dir> and metric-catalog.md to
+//                                        <catalog dir> (default <dir>); the repository keeps the registry in
+//                                        docs/metrics and the catalog page in docs/lab/reference/metrics
 //   metric_tool check <repo root>        compare snapshot with tests/fixtures/metrics/baseline_v1.txt and docs with
 //                                        regenerated text; exit 1 on any difference
 //   metric_tool audio-describe <wav>     MG-269: the seven audio descriptors of a 16-bit PCM WAV file, as JSON
@@ -18,6 +20,7 @@
 #include <fstream>
 #include <sstream>
 #include <string>
+#include <tuple>
 
 #include "../support/metric_reference_fixtures.h"
 #include "midigenesis/analysis/calibration.h"
@@ -47,7 +50,7 @@ std::string lf(std::string s) {
     return o;
 }
 int usage() {
-    std::fprintf(stderr, "usage: metric_tool snapshot | freeze <file> | write-docs <dir> | check <repo root> | dump <fixture> | audio-describe <wav> | audio-render <fixture> <wav>\n");
+    std::fprintf(stderr, "usage: metric_tool snapshot | freeze <file> | write-docs <dir> [<catalog dir>] | check <repo root> | dump <fixture> | audio-describe <wav> | audio-render <fixture> <wav>\n");
     return 2;
 }
 // MG-258: notes, sections, chords and the extended (non-baseline) metric values of one reference fixture, as JSON,
@@ -454,9 +457,10 @@ MG_TEST_MAIN_ARGS(metric_tool, int argc, char** argv) {
         std::printf("song-time: %zu metrics, %d bars, %zu notes, best of 5: %.2f ms\n", n, c.value().totalBars(), notes, best);
         return 0;
     }
-    if (cmd == "write-docs" && argc == 3) {
+    if (cmd == "write-docs" && (argc == 3 || argc == 4)) {
         std::filesystem::path d = argv[2];
-        bool ok = writeFile(d / "metric-catalog.md", registryMarkdown()) && writeFile(d / "metric-registry.json", registryJson());
+        std::filesystem::path catalogDir = argc == 4 ? std::filesystem::path(argv[3]) : d;
+        bool ok = writeFile(catalogDir / "metric-catalog.md", registryMarkdown()) && writeFile(d / "metric-registry.json", registryJson());
         std::printf("wrote %s (%zu metrics, schema %s)\n", d.string().c_str(), metricCount(), kMetricSchemaVersion);
         return ok ? 0 : 2;
     }
@@ -466,11 +470,16 @@ MG_TEST_MAIN_ARGS(metric_tool, int argc, char** argv) {
         std::string frozen;
         if (!readFile(root / "tests" / "fixtures" / "metrics" / "baseline_v1.txt", frozen)) { std::fprintf(stderr, "missing frozen baseline\n"); return 2; }
         for (const auto& d : diffSnapshots(frozen, baselineSnapshot(mg::testfx::metricReferenceFixtures()))) { std::fprintf(stderr, "baseline: %s\n", d.c_str()); ++failures; }
-        const std::pair<const char*, std::string> docs[] = {{"metric-catalog.md", registryMarkdown()}, {"metric-registry.json", registryJson()}};
-        for (const auto& [name, expect] : docs) {
+        // The registry export stays in docs/metrics; the generated catalog page lives in the lab reference (RP-186).
+        const std::tuple<const char*, const char*, std::string> docs[] = {
+            {"docs/lab/reference/metrics", "metric-catalog.md", registryMarkdown()}, {"docs/metrics", "metric-registry.json", registryJson()}};
+        for (const auto& [dir, name, expect] : docs) {
             std::string have;
-            if (!readFile(root / "docs" / "metrics" / name, have)) { std::fprintf(stderr, "docs: missing docs/metrics/%s\n", name); ++failures; continue; }
-            if (lf(have) != lf(expect)) { std::fprintf(stderr, "docs: docs/metrics/%s is stale; run metric_tool write-docs docs/metrics\n", name); ++failures; }
+            if (!readFile(root / dir / name, have)) { std::fprintf(stderr, "docs: missing %s/%s\n", dir, name); ++failures; continue; }
+            if (lf(have) != lf(expect)) {
+                std::fprintf(stderr, "docs: %s/%s is stale; run metric_tool write-docs docs/metrics docs/lab/reference/metrics\n", dir, name);
+                ++failures;
+            }
         }
         if (failures) { std::fprintf(stderr, "metric_tool check: %d difference(s)\n", failures); return 1; }
         std::printf("metric_tool check: OK (%zu baseline metrics x 7 fixtures byte-identical; %zu metrics registered; schema %s)\n",

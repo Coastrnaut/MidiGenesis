@@ -1,0 +1,111 @@
+# Troubleshooting
+
+## CLI exit codes
+
+Every failure prints `error: <message>` on stderr. The codes are defined in
+[src/cli/main.cpp](../../../../src/cli/main.cpp). The examples in this table were reproduced against the 0.1.0
+Release build.
+
+| Code | Meaning | Example that triggers it | What to do |
+|---|---|---|---|
+| 0 | success | any successful command (`validate` may still print warnings) | - |
+| 2 | usage | `midigenesis` with no arguments; `generate --preset jazz` without `--out` (`--out is required`); non-numeric `--seed` (`--seed needs a whole number, got 'abc'`) | run `midigenesis` to see the usage text |
+| 3 | I/O | `analyze missing.mgproj` (`cannot read '...'`); output folder not writable | check the path and permissions; quote paths with spaces |
+| 4 | parse | `validate song.wav` (`[midi.bad_header] missing MThd chunk`); `batch` on a file without `"schema": "midigenesis.batch"` | pass a Standard MIDI File or `.mgproj`; check the JSON of the batch config |
+| 5 | validation | `generate --preset nope` (`unknown preset 'nope'`); `validate` found errors; `reproduce` printed `not reproduced` | run `midigenesis presets` or see [engines](../../../guides/engines.md#genre-presets-and-profiles) for valid presets. A failed `reproduce` means a different engine version or edited files |
+| 6 | generation/export | composing or rendering failed; `export` could not write a bundle; any `batch` item failed (`batch done=N failed=M`) | read the `item '...' failed:` lines; try another `--form` or seed |
+
+Warnings such as `warning [score.overlap] same-pitch overlap` come from `validate`. They describe the
+material and do not make the command fail.
+
+## Qt not found at configure
+
+The message is `Qt 6 (MSVC x64) not found...`. Install Qt 6.5 or newer for **MSVC x64**, including the
+*Qt Multimedia* add-on. Then do one of the following:
+
+- Install it under `C:\Qt\6.x.y\msvc2022_64` (auto-discovered), or
+- set `$env:QTDIR = "C:\Qt\6.11.1\msvc2022_64"` before `cmake --preset windows-msvc`, or
+- create a `CMakeUserPresets.json` that inherits `windows-msvc` and sets
+  `"CMAKE_PREFIX_PATH": "C:/Qt/6.11.1/msvc2022_64"`. Do not commit personal paths.
+
+`Refusing Qt kit: ...` means the kit is MinGW, 32-bit or an incompatible MSVC build. Use an `msvc20xx_64` kit.
+If you only need the core and the CLI, use the `windows-msvc-core` preset, which needs no Qt.
+
+Delete `build\windows-msvc` and configure again after changing Qt kits. CMake caches the old path.
+
+## Studio does not start: missing DLLs or platform plugin
+
+- **`Qt6Core.dll was not found`** when you start the studio from the build tree: the build tree has no Qt
+  DLLs. Prepend `C:\Qt\<ver>\msvc2022_64\bin` to `PATH`, or run the installed copy
+  (`cmake --install ...`, see the [build guide](../../../guides/build.md#5-install-and-package)).
+- **`no Qt platform plugin could be initialized`** / **`Could not find the Qt platform plugin "windows"`**:
+  - Installed copy: `plugins\platforms\qwindows.dll` must exist next to `bin\`, and `bin\qt.conf` must be
+    present. Reinstall, or run `cmake -DMG_PKG_PREFIX=<prefix> -P cmake/check_package.cmake`, which reports missing files.
+  - Build tree: set `$env:QT_PLUGIN_PATH = "C:\Qt\<ver>\msvc2022_64\plugins"`.
+  - Do not set `QT_QPA_PLATFORM=offscreen` globally. The tests use it, and it hides the window.
+- **`MSVCP140.dll` / `VCRUNTIME140.dll` missing** on another machine: use the install or ZIP, which ships
+  the VC++ runtime. A run on a clean VM has not been verified yet (MG-123).
+
+## No sound from preview
+
+The preview renders with the built-in oscillator synth and plays on the default output device. The
+status bar says `Nothing to preview: no unmuted track has notes` when every track with notes is muted, or
+when solo excludes them. Check the default device in Windows sound settings. Audibility on local speakers
+has not been confirmed by a person yet (MG-099 real-validation pending). As an alternative,
+`midigenesis render song.mgproj --out song.wav` writes a WAV you can play in any player.
+
+## After a crash
+
+Start the studio again and open the song as usual. Do not delete any file first: the studio offers to recover.
+
+**Song workspaces** (a song folder, the default since Round 3). When the last session of a song did not close
+normally, the studio checks it before anything is written and asks **Recover song** with three choices:
+
+- **Recover** (the default) keeps every stored version and draft. Requests that may have been sent are marked
+  uncertain and tasks that were running are marked interrupted; nothing is resent, no task is resumed and nothing is
+  deleted. An uncertain request is retried only by you, after you confirm the possible duplicate charge.
+- **Open read-only** shows the song without changing it.
+- **Export...** saves a copy of the song as a `.mgproj` file that you choose.
+
+The details are in [After a crash](workspace-format.md#after-a-crash) of the workspace format page
+(tested by `test_studio_recovery` and `core.workspace_recovery_standalone`).
+
+**Classic projects** (`.mgproj` without a song folder) use the recovery journal:
+
+- Location: `%LOCALAPPDATA%\MidiGenesis\MidiGenesis Studio\recovery.mgj`.
+- While the document has unsaved changes, the studio appends a snapshot every 60 s. Each record carries a
+  SHA-256 hash, and a torn or corrupt tail is ignored. On a normal close, the journal is cleared.
+- When the studio starts and finds a journal, it asks *A recovery journal was found. Restore the last autosaved
+  state?* **Yes** restores the newest valid snapshot and the status bar says so; **No** discards the journal
+  (tested by `test_studio`). Save often with `Ctrl+S`.
+- Do not delete `recovery.mgj` before you have started the studio once after a crash; it is the only copy of the
+  unsaved changes. To discard it, answer **No** at the prompt.
+
+## Library database
+
+- Location: `%LOCALAPPDATA%\MidiGenesis\MidiGenesis Studio\library.sqlite` (SQLite through Qt Sql). It is
+  created or migrated when the studio starts. Jobs still marked `running` from a crashed session are
+  marked `interrupted`.
+- If the database cannot be opened (locked by another process, read-only folder, corrupt file), the
+  *Library* tab is not shown. Close other studio instances. If the file is corrupt, rename it and restart
+  the studio, which creates an empty one. The library is only an index: your `.mgproj` and bundle files
+  are not stored in it.
+- The studio adds a project to the library when you save or export it; projects never saved or exported
+  are not listed. Deleting an entry asks for confirmation and removes only the index row.
+
+## Layout and settings
+
+*View > Save layout* (classic studio) stores dock positions in the per-user Qt settings
+(`HKEY_CURRENT_USER\Software\MidiGenesis\MidiGenesis Studio`). If the docks become unusable, delete that
+key while the studio is closed. In the default studio, *View > Reset layout* forgets the saved layout of the
+current workspace and level.
+
+## Build and test problems
+
+- Fewer tests than expected (no `governance.*` or `oracle.*` tests): CMake did not find Python 3.10 or
+  newer when it configured, so those tests were not registered. Install Python and configure again.
+  These tests are optional for users.
+- A generator mismatch error (`Visual Studio 18 2026` not found): use the `windows-msvc-vs2022` preset on
+  Visual Studio 2022.
+- To check the ledger and the evidence table: `build/windows-msvc/Release/mg_ledger.exe validate` and
+  `build/windows-msvc/Release/mg_ledger.exe evidence --check`.

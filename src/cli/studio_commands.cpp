@@ -1,6 +1,6 @@
 // Built-in studio commands (MG-662, R6-061): info, snapshot, do. Later features add one studio_<name>.cpp each and
 // one row through their own add function called from addBuiltinCommands; every row fills its catalog record (MG-684:
-// row.catalog, see studio_core.h) and then regenerates docs/cli/command-catalog.md. Qt-free.
+// row.catalog, see studio_core.h) and then regenerates docs/lab/reference/cli/command-catalog.md. Qt-free.
 #include <filesystem>
 
 #include "studio_core.h"
@@ -112,7 +112,7 @@ Result<Json> cmdDo(Invocation& inv) {
     const Json& sub = inv.params["params"];
     if (!sub.isNull() && !sub.isObject()) return Result<Json>::fail("studio.parse.params", "the workspace command params must be an object");
     const Json request = makeCommand(name, sub.isObject() ? sub : Json::object());
-    const Json response = executeCommand(inv.service, request, hostActor(ws::Host::Cli));
+    const Json response = executeCommand(inv.service, request, ws::Actor::cli(inv.allowLockOverride));
     if (!response["ok"].asBool())
         return Result<Json>::fail(response["error"]["code"].asString(), response["error"]["message"].asString());
     return response["result"];

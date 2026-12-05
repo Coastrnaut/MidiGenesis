@@ -28,7 +28,7 @@ negative self-test `governance.owner_walkthrough_negative`).
 | AU1 | Create a first song offline from a two-sentence brief and play it once from start to end without editing. | Length, tracks you hear, first impression in a sentence. | [protocol.md W1 and W8](protocol.md#w8---personal-audition-checklist) | pending |
 | AU2 | Listen again and mark the weakest places. | Sections that feel unfinished, transitions that jar, tracks that clash (bar numbers if you can). | [protocol.md W8](protocol.md#w8---personal-audition-checklist) | pending |
 | AU3 | Load a plan in the composer workbench (View > Composer workbench), generate proposals, compare one with the song and listen to both with Audition candidate and Audition current. | Which version you prefer for that passage and why; whether you approved or left it. | [keyboard-journey.md KJ-12..KJ-17](keyboard-journey.md#step-catalogue) | pending |
-| AU4 | Optional: export MIDI (File > Guided export...) and open it in your own DAW. | Which DAW and version; whether tracks, tempo and instruments arrived as expected. | [daw-compatibility.md](../../../../../guides/daw-compatibility.md) | pending |
+| AU4 | Optional: export MIDI (File > Guided export...) and open it in your own DAW. | Which DAW and version; whether tracks, tempo and instruments arrived as expected. | [daw-compatibility.md](../../../../reference/guides/daw-compatibility.md) | pending |
 | AU5 | Optional: play the song on your MIDI device. | Device name; what you heard; anything stuck or missing. | `cmake/owner/midi_device_check.cmake` | pending |
 
 ## Part B - Usability walkthrough

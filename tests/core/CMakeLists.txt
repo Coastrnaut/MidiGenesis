@@ -284,6 +284,15 @@ mg_apply_flags(r6_cadence_realised_check)
 add_test(NAME core.r6_cadence_realised COMMAND mg_core_tests r6_cadence_realised_check)
 set_tests_properties(core.r6_cadence_realised PROPERTIES PASS_REGULAR_EXPRESSION "r6_cadence_realised_check: OK")
 
+# MG-675 (R6-018): planted-transform suite: 7 transforms x 4 levels on the 24 frozen R6-004 songs with frozen seeds,
+# byte-identical reruns, labels that match the planted notes, the verifier, refusals, locks and the committed golden
+# planted set tests/r6/transforms/labels (Qt-free; every preset incl. core-only).
+mg_test_program(mg_core_tests r6_transform_suite_check core_standalone/r6_transform_suite_check.cpp)
+target_link_libraries(r6_transform_suite_check PRIVATE mg_core)
+mg_apply_flags(r6_transform_suite_check)
+add_test(NAME core.r6_transform_suite COMMAND mg_core_tests r6_transform_suite_check "${MG_FIXTURE_DIR}"
+         "${PROJECT_SOURCE_DIR}/tests/r6/transforms/labels")
+set_tests_properties(core.r6_transform_suite PROPERTIES PASS_REGULAR_EXPRESSION "r6_transform_suite_check: OK")
 # MG-662 (R6-061): Qt-free checks of the studio command family core (mg_studio_cli): envelope schema, exit-code table and
 # registration check, dry run, the Qt-free host contract and the one documented exit-code table. Every preset.
 mg_test_program(mg_core_tests r6_studio_core_check cli/studio/core/studio_core_check.cpp)
@@ -296,7 +305,7 @@ add_test(NAME core.r6_studio_envelope COMMAND mg_core_tests r6_studio_core_check
 add_test(NAME core.r6_studio_exit_codes COMMAND mg_core_tests r6_studio_core_check exit_codes "${_mg_r6_song}" "${_mg_r6_work}/exit_codes")
 add_test(NAME core.r6_studio_dry_run COMMAND mg_core_tests r6_studio_core_check dry_run "${_mg_r6_song}" "${_mg_r6_work}/dry_run")
 add_test(NAME core.r6_studio_core_host COMMAND mg_core_tests r6_studio_core_check core_host "${_mg_r6_song}" "${_mg_r6_work}/core_host")
-add_test(NAME core.r6_exit_table_unified COMMAND mg_core_tests r6_studio_core_check exit_table "${PROJECT_SOURCE_DIR}/docs/cli/studio-cli.md")
+add_test(NAME core.r6_exit_table_unified COMMAND mg_core_tests r6_studio_core_check exit_table "${PROJECT_SOURCE_DIR}/docs/cli/README.md")
 set_tests_properties(core.r6_studio_envelope core.r6_studio_exit_codes core.r6_studio_dry_run core.r6_studio_core_host
                      core.r6_exit_table_unified PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_core_check: OK")
 # MG-666 (R6-002): statistics parity program (links mg_core only, every preset): paired_stats.h against published worked

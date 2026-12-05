@@ -1,5 +1,6 @@
 // Catalog developer tool (links mg_core only, no Qt).
-//   catalog_tool <docs/catalog dir>             MG-059: write fixtures.json and strategies.md from the builtin catalog.
+//   catalog_tool fixtures <repo root>           MG-059: write docs/catalog/fixtures.json and
+//                                               docs/lab/reference/catalog/strategies.md from the builtin catalog.
 //                                               Fixtures are golden-master hashes; regenerate only on an intended,
 //                                               reviewed algorithm change.
 //   catalog_tool integration-check <repo root>  MG-252: metadata/vocabulary/count validation, fixture runs (twice),
@@ -13,7 +14,7 @@
 //   catalog_tool diversity-report <repo root>   MG-253: same, writes the report
 //   catalog_tool diversity-selftest             MG-253: descriptor oracle and planted defects
 //   catalog_tool limits-check <repo root>       MG-636: re-measures every engine's minimum section bars and register
-//                                               span; compares docs/catalog/engine-limits.md
+//                                               span; compares docs/lab/reference/catalog/engine-limits.md
 //   catalog_tool limits-report <repo root>      MG-636: same, writes the page
 #include "mg_test_main.h"
 #include <algorithm>
@@ -59,10 +60,14 @@ std::string lf(const std::string& s) {
     return o;
 }
 std::filesystem::path catalogDir(const std::string& root) { return std::filesystem::path(root) / "docs" / "catalog"; }
+// Generated reference pages (strategies.md, engine-limits.md) live in the lab reference (RP-186); fixtures.json stays.
+std::filesystem::path catalogPageDir(const std::string& root) {
+    return std::filesystem::path(root) / "docs" / "lab" / "reference" / "catalog";
+}
 // Generated freshness reports (integration, semantic diversity) live with the engineering records.
 std::filesystem::path reportDir(const std::string& root) { return std::filesystem::path(root) / "docs" / "lab" / "catalog"; }
 
-int writeFixtures(const std::string& dir) {
+int writeFixtures(const std::string& repoRoot) {
     const auto& reg = GeneratorRegistry::builtin();
     Json fx = Json::object();
     std::map<std::string, int> perCategory;
@@ -98,7 +103,9 @@ int writeFixtures(const std::string& dir) {
     root["seed"] = static_cast<std::int64_t>(kCatalogFixtureSeed);
     root["count"] = i;
     root["fixtures"] = fx;
-    if (!writeTextAtomic(dir + "/fixtures.json", root.dump(1) + "\n", false) || !writeTextAtomic(dir + "/strategies.md", md, false)) return 1;
+    if (!writeTextAtomic((catalogDir(repoRoot) / "fixtures.json").string(), root.dump(1) + "\n", false) ||
+        !writeTextAtomic((catalogPageDir(repoRoot) / "strategies.md").string(), md, false))
+        return 1;
     std::printf("wrote %d fixtures\n", i);
     return 0;
 }
@@ -834,14 +841,14 @@ int limits(const std::string& root, bool write) {
     md += rows;
     md += "\nTotal: " + std::to_string(all.size()) + " engines.\n";
 
-    auto path = catalogDir(root) / "engine-limits.md";
+    auto path = catalogPageDir(root) / "engine-limits.md";
     bool fresh = true;
     if (write) {
         if (!writeTextAtomic(path.string(), md, false)) { std::fprintf(stderr, "cannot write %s\n", path.string().c_str()); return 1; }
     } else {
         std::string committed;
         fresh = readFile(path, committed) && lf(committed) == lf(md);
-        if (!fresh) std::fprintf(stderr, "docs/catalog/engine-limits.md is stale: run catalog_tool limits-report <repo root>\n");
+        if (!fresh) std::fprintf(stderr, "docs/lab/reference/catalog/engine-limits.md is stale: run catalog_tool limits-report <repo root>\n");
     }
     double secs = std::chrono::duration<double>(std::chrono::steady_clock::now() - started).count();
     std::printf("engine_limits: %zu engines, report %s, %.1f s\n", all.size(), write ? "written" : (fresh ? "fresh" : "STALE"), secs);
@@ -849,7 +856,7 @@ int limits(const std::string& root, bool write) {
 }
 
 int usage() {
-    std::fprintf(stderr, "usage: catalog_tool <docs/catalog dir> | integration-check|integration-report|diversity-check|diversity-report|limits-check|limits-report <repo root> | integration-selftest | diversity-selftest\n");
+    std::fprintf(stderr, "usage: catalog_tool fixtures|integration-check|integration-report|diversity-check|diversity-report|limits-check|limits-report <repo root> | integration-selftest | diversity-selftest\n");
     return 2;
 }
 
@@ -866,6 +873,6 @@ MG_TEST_MAIN_ARGS(catalog_tool, int argc, char** argv) {
     if (cmd == "diversity-selftest" && argc == 2) return diversitySelftest();
     if (cmd == "limits-check" && argc == 3) return limits(argv[2], false);
     if (cmd == "limits-report" && argc == 3) return limits(argv[2], true);
-    if (argc == 2) return writeFixtures(cmd);
+    if (cmd == "fixtures" && argc == 3) return writeFixtures(argv[2]);
     return usage();
 }

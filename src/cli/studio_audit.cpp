@@ -144,7 +144,7 @@ CatalogInfo auditExportCatalog() {
     c.sideEffect = "read";  // the audit is only read; --out writes a new file
     c.baseRevision = "none";
     // The catalog placeholders name no audit file, so the run examples show the documented refusals; a real run is
-    // `studio audit export AUDIT.json --out {outdir}/calls.jsonl --json` (docs/cli/studio-cli.md).
+    // `studio audit export AUDIT.json --out {outdir}/calls.jsonl --json` (docs/cli/README.md).
     c.examples = {{{"studio", "audit", "export", "{outdir}/no-such-audit.json", "--out", "{outdir}/calls.jsonl", "--json"}, 3,
                    "an audit file that does not exist is refused with studio.io.audit and nothing is written"},
                   {{"studio", "audit", "export", "--out", "{outdir}/calls.jsonl", "--json"}, 2,

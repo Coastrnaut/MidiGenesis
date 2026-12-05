@@ -190,7 +190,7 @@ Result<Json> DiscoveryLab::promote(const std::string& id) {
     a["meanMotifRecurrence"] = r->audition.meanMotifRecurrence;
     j["audition"] = a;
     j["requiresManualSourceChange"] = true;
-    j["instructions"] = "Add the strategy to src/generators/catalog.cpp in a reviewed commit, regenerate docs/catalog with catalog_tool, and run test_catalog.";
+    j["instructions"] = "Add the strategy to src/generators/catalog.cpp in a reviewed commit, regenerate docs/catalog/fixtures.json and docs/lab/reference/catalog/strategies.md with `catalog_tool fixtures <repo root>`, and run test_catalog.";
     r->stage = Stage::Promoted;
     r->history.push_back("promoted (manifest emitted; builtin catalog unchanged)");
     return j;
