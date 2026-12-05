@@ -83,14 +83,14 @@ detection protects the shared register from silent corruption.
 
 **Acceptance Scenarios**:
 
-1. **Given** copies of the register with one defect each (the 34 negative and positive cases of the former harness:
+1. **Given** copies of the register with one defect each (the 39 negative and positive cases of the former harness:
    too few sources, empty and missing fields, duplicate and malformed ids, four-digit ids accepted, five-digit ids
    rejected, duplicate and malformed DOIs, bad URLs, dates, levels and categories, uncovered and unknown features,
    Round 3/4/6 informs rules, missing sources, inconsistent informs, clearance wording, wrong schema version, Markdown
    drift, a missing file and invalid JSON), **When** `research-register` runs on each, **Then** each defect exits 1
    with its named `ERROR` text, each accepted variant exits 0, a missing or invalid file exits 2, and
    `governance.research_register` passes.
-2. **Given** the 23 built-in fixtures of the validator and the cases of its former harness (directory layout:
+2. **Given** the 23 built-in fixtures of the validator and the 19 non-git cases of its former harness (live register, built-in fixtures, directory layout:
    duplicate id, DOI and arXiv id, similar title as a warning that fails only with `--strict`, a stray file, a parse
    error, no header, a legacy file beside the register, JSON output; every Markdown rule; CRLF input; a missing path
    exits 2 with `ERROR io:`; a bad argument exits 2 with `ERROR usage:`; the register reader gives the same data from
@@ -104,7 +104,7 @@ detection protects the shared register from silent corruption.
 4. **Given** the committed register, review and plan with one defect each (the 20 mutations of the former suite),
    **When** the self-test runs, **Then** every mutation yields its named `ERROR <rule>` line and
    `research.review_gate_negative` prints `research review negative: 20/20 mutations rejected, 0 failures`.
-5. **Given** a temporary protocol tree frozen with `protocol freeze 1`, **When** the 27 cases of the former harness
+5. **Given** a temporary protocol tree frozen with `protocol freeze 1`, **When** the 25 cases of the former harness
    run (an edited frozen version, a holdout hash mismatch, holdout id and text leaks, an unknown outcome metric,
    prompt overlap by id and by text, incomplete, unresolvable and valid manifests, machine-made or pending human
    evidence, the human-study status rules, ablation, fraction, count, empty prompt, predecessor, rationale and

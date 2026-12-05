@@ -89,7 +89,7 @@ docs/lab/engineering/rounds/round6/id-map.json (MG_ID_MAP_PATH overrides the pat
 (register path; loaded with `sreg::loadRegister`) and `--register` (Markdown; default only when `--file` is omitted).
 Exit 2 on an unreadable file prints `ERROR cannot read <path>: <reason>`. Python dict iteration order is kept by the
 order-keeping JSON value (Counter order = first occurrence). `--self-test`: the live check (exit 0 and
-`165/165 features covered`) plus the 34 harness cases on in-memory copies (`check()` called directly) and, for the file
+`165/165 features covered`) plus the 39 harness cases on in-memory copies (`check()` called directly) and, for the file
 cases (missing file, invalid JSON, Markdown drift files), a TempTree. Summary line
 `research register selftest: N/N cases passed`.
 
@@ -122,7 +122,7 @@ bytes (CRLF → LF only). Leak scan: tuning paths (file or recursive folder, sor
 preregistration file; id match with word boundaries (ASCII word characters plus every non-ASCII byte), text match on
 `" ".join(lower().split())`. `freeze` rewrites index.json as json.dumps(indent=2) + "\n" (ASCII escapes) with
 `status`, `sha256`, `frozen_utc` (UTC `%Y-%m-%dT%H:%M:%SZ` from std::chrono) and `frozen_by` updated in place. `{frac:.2f}`
-via `py::fixed`; a float `min_holdout_fraction` printed with `py::floatRepr`. `--self-test`: the 27 harness cases on
+via `py::fixed`; a float `min_holdout_fraction` printed with `py::floatRepr`. `--self-test`: the 25 harness cases on
 TempTrees, line `protocol selftest: N/N cases passed`.
 
 ### Registrations (tests/repo_check/batches/r6-278.cmake)
