@@ -54,10 +54,10 @@ the implementation it guards.
 - [X] T015 Test-count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_registry_report|core\.r6_seed_variance|cli\.r6_studio_analyze_seeds)"` gives Total Tests: 3
 - [X] T016 Run the named tests with `R6RX='^^(core\.r6_registry_report^|core\.r6_seed_variance^|cli\.r6_studio_analyze_seeds)'` (below normal, -j 8)
 - [X] T017 Core-release build and tests: skipped in the slot (lead override B6; the gate builds and tests windows-msvc-core-release)
-- [ ] T018 Merge main (commit at once), Release build, full Release ctest `ctest --preset windows-msvc-release -j 8 --timeout 900`; rerun load-related timeouts alone
-- [ ] T019 Write evidence under .autonomy/evidence/MG-667/<utc>/ (golden JSON copy, registry_report count log, named-test log, full-suite log; each with command, exit code, log sha256 and revision; no user paths)
-- [ ] T020 Checklist count 0: `grep -c "\- \[ \]" specs/667-mg-667-registry-wide-metric-report-engine-and-seed-vari/checklists/*.md` prints 0 for every file
-- [ ] T021 Final report (preamble P9)
+- [X] T018 Merge main (commit at once), Release build, full Release ctest `ctest --preset windows-msvc-release -j 8 --timeout 900`; rerun load-related timeouts alone
+- [X] T019 Write evidence under .autonomy/evidence/MG-667/<utc>/ (golden JSON copy, registry_report count log, named-test log, full-suite log; each with command, exit code, log sha256 and revision; no user paths)
+- [X] T020 Checklist count 0: `grep -c "\- \[ \]" specs/667-mg-667-registry-wide-metric-report-engine-and-seed-vari/checklists/*.md` prints 0 for every file
+- [X] T021 Final report (preamble P9)
 
 ## Dependencies & Execution Order
 
