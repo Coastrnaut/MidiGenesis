@@ -227,9 +227,14 @@ code, log sha256 and revision in `summary.md`.
 - The register, review, plan and protocol files are UTF-8. Python's Unicode-aware title folding (NFKC, casefold and
   Unicode word classes) is reproduced for the characters the register can reasonably hold (ASCII, Latin-1, Latin
   Extended-A, Greek and Cyrillic letters, common compatibility forms); the parity run on the current tree verifies it.
-- The Python register reader stays: Python scripts outside this batch still import it (evaluation protocol check,
-  research backlog, workspace ADR check and the evaluation protocol harness, ported by other batches). This is the
-  MG-850 decision, unchanged.
+- The Python register reader stays: Python scripts outside this batch still import it (research backlog and workspace
+  ADR check). This is the MG-850 decision, unchanged.
+- One C++ register reader (reversible lead decision, lead request 2026-12-04): MG-850 and MG-851 each added a reader
+  (tools/repo_check/helpers/source_register.h and tools/repo_check/checks/source_register.h). The provider-privacy and
+  evaluation-protocol checks now read the register through the helper (a `loadSources` entry point added there) and the
+  checks/ copy is deleted. The recorded R6-272 and R6-275 verdicts of both checks are reproduced (52/52,
+  .autonomy/evidence/MG-854/reader-consolidation.log); R6-274 already used the helper. Reversible by restoring the
+  deleted header from git history.
 - The one-off RP-174 merge replay script imports the validator being deleted and has no caller, test or CTest; it is
   retired with the validator (it stays in git history) as a reversible lead decision.
 - The research register check reads the last Round 6 MG id from the Round 6 id map exactly as the ledger tool derives

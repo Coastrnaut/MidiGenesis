@@ -155,8 +155,11 @@ cases compare the exit codes of the former harness and the new `--self-test`.
   and Cyrillic letters (case pairs, ß → ss), the ligatures U+FB00..U+FB06 and fullwidth ASCII (U+FF01..U+FF5E);
   combining marks after a base letter are not composed. The live register has one non-ASCII title character (ö),
   covered. Non-ASCII code points outside punctuation and symbol blocks count as word characters.
-- A2 scripts/source_register.py stays (MG-850 decision): evaluation_protocol_check.py, research_backlog.py,
-  workspace_adr_check.py and tests/scripts/test_evaluation_protocol_check.py still import it.
+- A2 scripts/source_register.py stays (MG-850 decision): research_backlog.py and workspace_adr_check.py still import it.
+- A8 One C++ register reader (reversible lead decision): `sreg::loadSources` in helpers/source_register.h replaces
+  MG-851's `gov::loadSources` (checks/source_register.h, deleted); provider_privacy.cpp and evaluation_protocol.cpp
+  switch to it. Proof: the recorded R6-272 provider-privacy and R6-275 evaluation-protocol verdicts are replayed
+  (out/mg854-reader/replay.py, not committed; log in .autonomy/evidence/MG-854/reader-consolidation.log, 52/52).
 - A3 scripts/source_register_replay.py (RP-174 one-off replay, no caller, no test, inventory row "MOVE, no callers")
   imports the deleted validator; it is retired with it in the switch commit (reversible: it stays in git history).
 - A4 Text inputs are matched with byte semantics where the Python regexes use ASCII classes; Python's `str.lower()` is
