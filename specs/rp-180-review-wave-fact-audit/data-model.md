@@ -15,7 +15,7 @@ cc|pl|rse|law|daw, everything else "lead+data+verifiers". Never contains the key
 
 ## FactCheckEntry (review2/fact-audit-<slice>.json `entries[]`)
 - id (<slice>-NNN), section, line, text (under 15 words or paraphrase), kind (number|attributed_finding|
-  code_statement|other_fact), source_checked (file#field | path:line@6e97dd06 | lit/CXX.json locator), verdict
+  code_statement|other_fact), source_checked (file#field | path:line@f30c9b8d | lit/CXX.json locator), verdict
   (verified|wrong|unverifiable), correct_value, note; lead_fix (fixed|justified|cited|softened|removed) and fix_note
   added by the lead in review2/fact-fixes.md.
 

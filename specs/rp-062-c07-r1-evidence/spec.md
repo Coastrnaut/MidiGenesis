@@ -9,7 +9,7 @@
 **Input**: User description: "RP-062 Evidence C07-R1. Reason C07-R1 'Because commit-time validation against the state
 a proposal was based on detects proposals invalidated by intervening commits' of claim C07 'Revision-aware edit
 contracts can preserve accepted composition state under conflicting proposals.' Priority P1; ledger baseline 3
-verified, 0 direct; current lit/C07.json (after f274dff4): 4 counted (Kung-Robinson 1981, Berenson 1995, Gray 1981,
+verified, 0 direct; current lit/C07.json (after 560379dd): 4 counted (Kung-Robinson 1981, Berenson 1995, Gray 1981,
 SeraEdit 2026 direct) + MOODS partial. Keep >=3 verified full-text links, >=1 direct; argument note; merge the
 scout-contra contrary candidate Bailis et al. 2014 (Coordination Avoidance, VLDB, arXiv 1402.2237, target C07-R1)
 after verification; writes only lit/C07.json, lit/search-log-C07.jsonl, lit/screening-C07.csv."
@@ -17,7 +17,7 @@ after verification; writes only lit/C07.json, lit/search-log-C07.jsonl, lit/scre
 ## Context and baseline
 
 Umbrella: `specs/rp-001-evidence-round2` (definitions reused unchanged). Baseline in `docs/lab/paper/lit/C07.json`
-(after the review-fix commit f274dff4): C07-R1 status `narrowed`, revised text "commit-time validation against the
+(after the review-fix commit 560379dd): C07-R1 status `narrowed`, revised text "commit-time validation against the
 state a proposal was based on detects proposals invalidated by intervening commits (lost updates), but only at the
 granularity of what is checked". Counted links in `claim-evidence-matrix.csv`: Kung and Robinson 1981 (TODS,
 indirect), Berenson et al. 1995 (SIGMOD, indirect), Gray 1981 (VLDB/TR, indirect), SeraEdit (Gao, SoftwareX 2026,
@@ -61,8 +61,8 @@ the spec with what later review rounds did; they do not change what this feature
   RP-144 the red team's verified works (Pinckard 30 of 144 extra refusals, Gomez Ferro and Yabandeh, de Jesus et al.)
   replaced Bailis et al. in the note under review rounds 3-4; Bailis et al. stays recorded in C07-R1 `contrary`.
 - Q (checklist review 2026-12-03): How do the ledger baseline (3 verified, 0 direct) and the current state (4 counted,
-  1 direct) differ? → A: The ledger baseline predates evidence round 2 (`679a2d61`) and its re-review (`d82f4f41`),
-  which counted SeraEdit as direct; the context above is the state after f274dff4.
+  1 direct) differ? → A: The ledger baseline predates evidence round 2 (`6d3568b1`) and its re-review (`3560f14d`),
+  which counted SeraEdit as direct; the context above is the state after 560379dd.
 - Q (checklist review 2026-12-03): May the note mention the paper's X4 experiment after all? → A: Not in the note as
   this feature first wrote it (FR-007). Review round 3 (`lit/review-round3-C07.json`) required the X4 whole-score
   caveat in C07-R1 (stale cases are whole older scores, so the shipped check works at whole-workspace granularity), and

@@ -1,6 +1,6 @@
 # RP-176 fixes for C15
 
-Source audit: docs/lab/paper/audit/reread-C15.json (pin bedb6b5b). All 21 links in lit/C15.json were byte-identical to
+Source audit: docs/lab/paper/audit/reread-C15.json (pin 541a5aa6). All 21 links in lit/C15.json were byte-identical to
 the pin, so every applied fix used the audit text as written. Each change has a wording_log entry.
 
 | # | reason | work_key | field | outcome (applied/adapted/obsolete/declined) | note |

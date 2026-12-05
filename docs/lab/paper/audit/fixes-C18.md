@@ -1,6 +1,6 @@
 # RP-176 fixes for C18
 
-Source audit: docs/lab/paper/audit/reread-C18.json (pin bedb6b5b). lit/C18.json was unchanged since the pin for every
+Source audit: docs/lab/paper/audit/reread-C18.json (pin 541a5aa6). lit/C18.json was unchanged since the pin for every
 field below, so each fix was applied as written. Page and number fixes were checked against the cached PDFs
 (pdftotext): Flexer 2009 "5 CONCLUSION" on PDF p.5, printed pp.63-64 on PDF pp.5-6; Savage 2015 PDF p.1 = p.162, Sec 4.2
 and Table 1 on p.165, Sec 4.3 on p.166; EPJ DS 2025 Sec 6.1 p.25, Figure 10 p.26, Table 4 p.27; Batlle-Roca 2024 Sec 3.2

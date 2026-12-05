@@ -1,6 +1,6 @@
 # Baseline snapshot (T003), 2026-12-03
 
-Source: docs/lab/paper/validation-report.md and ledger.json baselines at commit 168771da.
+Source: docs/lab/paper/validation-report.md and ledger.json baselines at commit 24dbae3d.
 
 - Reasons: 80; counted links 201 (target 240) from 151 works; 126 indirect; 1 blocked (C04-R4).
 - Reasons with >=3 counted links: 43; with 2: 36; with 0: 1.

@@ -1,6 +1,6 @@
 # RP-176 fixes for C13
 
-Source audit: docs/lab/paper/audit/reread-C13.json (pin bedb6b5b). lit/C13.json was byte-identical to the pin before
+Source audit: docs/lab/paper/audit/reread-C13.json (pin 541a5aa6). lit/C13.json was byte-identical to the pin before
 these fixes, so every audit fix was applied as written. Page claims checked against the cached full texts:
 Bergmann/Ferreira p. 1792 is in Sect. 2.2 (Sect. 3 Hypotheses starts p. 1794); MusPy Figs. 6-7 captions on PDF p. 5;
 2511.17879 repetition penalty p. 6 and P7 remark p. 9; 2610.34477 Table 6 p. 13; 2606.20536 CoV 0.74 on pp. 6 and 8,

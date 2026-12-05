@@ -73,7 +73,7 @@
 
 ## Review round 4 (review-round4-C16.json, 2026-12-03)
 
-- Code facts re-counted at the pin (git show 6e97dd06:src/generators/genre_profiles.cpp, parsed per profile block):
+- Code facts re-counted at the pin (git show f30c9b8d:src/generators/genre_profiles.cpp, parsed per profile block):
   52 profiles, 24 labelled 'general practice convention' (19 of the 42 in newProfiles, 5 of the 10 historical) and 28
   citing source-register entries (S001, S017, S020, S021, S048, S049, S052-S055, S058, S059: theory, method or
   single-study sources, none a tempo corpus). The reviewer's '19 of 40, 21 sourced' counts only part of the list; the
@@ -91,15 +91,15 @@
 
 ## Review round 5 (review-round5-C16.json, 2026-12-03)
 
-- Review round 5 confirmed the R4 count: 6 links in 5 independent lines, 2 direct (Yang-Lerch; Nelias tempo half). It also confirmed the code facts at 6e97dd06 (song.cpp:105, ai.cpp:345-347, genre_specialist.cpp:55-70 and 495-510) and the profile count of 52/24/28.
+- Review round 5 confirmed the R4 count: 6 links in 5 independent lines, 2 direct (Yang-Lerch; Nelias tempo half). It also confirmed the code facts at f30c9b8d (song.cpp:105, ai.cpp:345-347, genre_specialist.cpp:55-70 and 495-510) and the profile count of 52/24/28.
 - T033: the Nelias directness_note now cites the umbrella definition in specs/rp-001-evidence-round2/spec.md (the study tests the mechanism on symbolic music or on LLM-driven music generation). The former "music-claim rule" wording, which would have made JukeDrummer direct, is gone from C16.json.
 - T034: the argument_note and the must_answer response now say "theory, method, composer-writing or single-study sources" (S059 is Reich's collected writings).
 - T035: the revision-3 Gouyon 54/698 contrary entry (ismir:2004-151) now carries source_url https://archives.ismir.net/ismir2004/paper/000151.pdf, cache_sha256 a5f76452... (the same as the parent link) and access full_text.
 - Counts unchanged: R4 6/2.
 
-## Lead paper-vs-code audit: tempo ranges (2026-12-03, main 9f61236b)
+## Lead paper-vs-code audit: tempo ranges (2026-12-03, main 7d54b2d0)
 
-- Verified in src/ at main 9f61236b:
+- Verified in src/ at main 7d54b2d0:
   - `src/orchestration/genre_specialist.cpp:55-70` scores tempo as met or missed against [tempoMin - 0.01, tempoMax + 0.01].
   - 181-200 treats a hard user tempo outside the range as an explicit exception record.
   - 495-545 proposes a staged plan revision that clamps every tempo into the range.
@@ -111,7 +111,7 @@
 
 ## Review round 7 (review-round7-C16.json, 2026-12-03)
 
-- **T040.** argument_note: the duplicated tempo clause is removed, so the tempo behaviour is stated once. Code citations are now exact at main 9f61236b:
+- **T040.** argument_note: the duplicated tempo clause is removed, so the tempo behaviour is stated once. Code citations are now exact at main 7d54b2d0:
   - genre_specialist.cpp:56-71 (met/missed at 0.01 BPM);
   - genre_specialist.cpp:497-545 (staged clamp candidate, only when the status is 'missed');
   - ai.cpp:345-347;

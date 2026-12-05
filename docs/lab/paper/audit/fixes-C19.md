@@ -1,7 +1,7 @@
 # RP-176 fixes for C19
 
 Source audit: docs/lab/paper/audit/reread-C19.json (17 links, 6 minor links, 9 defects, 0 major, 0 changes counted).
-lit/C19.json was unchanged since the audit pin bedb6b5b, so every fix was applied as written. Checked against the
+lit/C19.json was unchanged since the audit pin 541a5aa6, so every fix was applied as written. Checked against the
 cached texts: Agnew et al. Table 1 sits on printed p. 29 (p. 28 ends before it); FMA/Jamendo "covered under several
 Creative Commons and other licenses, including many that prohibit commercial use and derivatives" (Sec 4.3); Liu et al.
 tune BMM-Det on the MPD-Set training part, and for the baselines say only "For each baseline, we tune the hyperparameter";

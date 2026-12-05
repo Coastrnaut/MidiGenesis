@@ -7,4 +7,4 @@ From the worktree root:
    Expected: `claims=20 rows=80 empty_cells=0 rollup_match=True`.
 2. Citation spot-check: section "Citation spot-check" in the inventory lists >=20 entries, all `ok`.
 3. `python -I scripts/quality_gate.py scan` reports no finding for the new files.
-4. `git diff --stat 089194fa -- src CMakeLists.txt CMakePresets.json tests .autonomy` is empty (no product change).
+4. `git diff --stat f008bc68 -- src CMakeLists.txt CMakePresets.json tests .autonomy` is empty (no product change).

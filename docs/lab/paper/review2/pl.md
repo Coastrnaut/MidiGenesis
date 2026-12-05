@@ -7,7 +7,7 @@ Machine-readable form: `review2/pl.json` (ReviewerReport schema of `specs/rp-179
 This is a simulated referee from FARM/ICFP, SLE/OOPSLA and live-coding venues. It knows music DSLs (Haskore/Euterpea,
 SuperCollider, ChucK, Tidal, LilyPond/ABC/MEI), language semantics and determinism, type and constraint checking, and LLM
 generation into DSLs (grammar- and type-constrained decoding). The MGL claims were checked against the pinned code with
-`git show 6e97dd06:<path>`, and against the recorded MG-286 benchmark files at the pin.
+`git show f30c9b8d:<path>`, and against the recorded MG-286 benchmark files at the pin.
 
 ## Claims covered
 
@@ -34,7 +34,7 @@ Data the authors already hold can replace two concessions:
 ## Strengths
 
 - **Determinism by design.** The plan-compile path has a fixed xoshiro256** generator seeded through SplitMix64 and
-  name-keyed substreams. It uses no standard-library distributions and no unordered iteration (checked at 6e97dd06). The
+  name-keyed substreams. It uses no standard-library distributions and no unordered iteration (checked at f30c9b8d). The
   caveat on libm transcendental functions is honest.
 - **Honest construct census.** The tool generates the census itself: 126 constructs, of which 101 are compiled, 9
   validated only and 16 recorded only. The paper reports its own over-count, and X8 reports that 79 of the 183 accepted
@@ -280,7 +280,7 @@ analysis of recorded data that costs nothing (pl-02). None needs a new experimen
   - Quick and Hudak (FARM 2013) and the Kulitta report: no open-access copy found.
   - "Is Symbolic Music a Specific Language?" (AAAI 2026): no PDF link was reachable from the DOI page.
   - The ACM copy of Sousa et al. returned a bot-check page and was not pursued; the arXiv v1 was read instead.
-- **Recorded-data checks** (read-only, at 6e97dd06; no experiment run):
+- **Recorded-data checks** (read-only, at f30c9b8d; no experiment run):
   - final-turn error classes in the MG-286 `cells.jsonl` files
   - `PARAM energy` values and section ENERGY values in the 183 recorded plans
   - repair-prompt construction in the product (`llm_song_plan.cpp`) and the harness (`comparative_benchmark.cpp`)

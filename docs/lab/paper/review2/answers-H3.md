@@ -29,7 +29,7 @@ C16-R3), Brøvig-Hanssen et al. 2021 (doi:10.1093/mts/mtab013, C16-R1).
 
 - daw-02: the decision says articulation is "outside" and controller, pitch-bend and pressure events are "exported but
   not planned". At the pin, MGL patch operations compile ARTICULATION labels, CC and BEND events
-  (`src/mgl/coverage.cpp:115-119,164-172@6e97dd06`, `src/mgl/patch.cpp:184`); only pressure is not expressible in MGL
+  (`src/mgl/coverage.cpp:115-119,164-172@f30c9b8d`, `src/mgl/patch.cpp:184`); only pressure is not expressible in MGL
   (`src/mgl/decompiler.cpp:42`). The claim therefore says articulation labels and controller and pitch-bend events
   are writable as MGL patches (the events are exported; articulation export was not checked) but outside the claim
   and unmeasured, and pressure events are "exported, not
@@ -39,8 +39,8 @@ C16-R3), Brøvig-Hanssen et al. 2021 (doi:10.1093/mts/mtab013, C16-R1).
   the new contrary entry is a third, for the p. 3 descriptor list, as the daw-02 decision directs.
 - cc-07: the narrowing from "no music study" to "no music selection test" is not applied: the verifier rated both
   cited works irrelevant (no full text), so it has no verified basis.
-- cc-03 and daw-03: section TENSION is described as read by no generator at the pin; post-pin commits fecbe504 and
-  fc36fd36 realise it (manuscript Table A1, line 1059). The claim keeps the pinned fact.
+- cc-03 and daw-03: section TENSION is described as read by no generator at the pin; post-pin commits 5189a7a7 and
+  c9b11ec8 realise it (manuscript Table A1, line 1059). The claim keeps the pinned fact.
 
 ## Manuscript items for the lead (claim text the manuscript repeats, if any; line and fix)
 

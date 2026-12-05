@@ -82,7 +82,7 @@ re-reviews, counts and runs tools/integrate.py.
 
 ## Implementation notes (2026-12-03, Phase B)
 
-- T003: lead said "proceed"; C02.json re-read after the review-fix commit f274dff4. That pass reworded C02-R1 to "a whole-song upper layer (a form plan or a lead sheet)", so Compose & Embellish is labelled direct but stays partial (not counted) until re-review.
+- T003: lead said "proceed"; C02.json re-read after the review-fix commit 560379dd. That pass reworded C02-R1 to "a whole-song upper layer (a form plan or a lead sheet)", so Compose & Embellish is labelled direct but stays partial (not counted) until re-review.
 - T005-T009: both candidates verified (DataCite, Crossref, OpenAlex; sha256 match in docs/pdf; locators read). Both dropped (see the search log, RP-042): MusicFrameworks copies the section structure in every listening condition and rates melody liking on ~1 min excerpts (the revision-2 review drop stands); CM-HRNN is a bar-level hierarchy rated on 13-44 s fragments.
 - T010: nothing merged. T011: 4 screening rows (2 excludes, 1 deferred lead, 1 audio exclude).
 - T012: no_direct_search written (one line); trail of 6 new queries over OpenAlex and Crossref plus 4 earlier ones.

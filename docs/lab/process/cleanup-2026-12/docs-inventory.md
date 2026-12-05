@@ -1,6 +1,6 @@
 # Documentation inventory (read-only, 2026-12-04)
 
-Scope: tracked *.md outside specs/, docs/lab/, .autonomy/, .specify/, .claude/, tests/fixtures/ (92 files) plus 14 non-md files in docs/ outside docs/lab. Worktree research/paper at 3ee8d675.
+Scope: tracked *.md outside specs/, docs/lab/, .autonomy/, .specify/, .claude/, tests/fixtures/ (92 files) plus 14 non-md files in docs/ outside docs/lab. Worktree research/paper at 9e48d166.
 
 Reference search: `git grep -F "<parent>/<file>"` (whole path for root files) plus bare-filename links inside the same folder, excluding specs/ and .autonomy/. Counts per area: cmake | tests | scripts | .github | src+include | CLAUDE.md | other docs | docs/lab. "CTest" lists the test that would break if the path changes. Directory-level references (whole folders scanned) are listed after the table.
 
@@ -179,7 +179,7 @@ Receiving folders for moves:
 1. README.md:57 "Rounds 2 to 5 are implemented and gated and Round 6 is active" vs README.md:69 "Round 6 is planned but not active".
 2. .autonomy/ledger.json `current` = MG-582 (Round 4, state pass) while README.md:51 and CLAUDE.md:3 say Round 6 MG-644..MG-827 is active; CLAUDE.md:170-171 tells agents to resume from `current`.
 3. docs/guides/build.md:51 "That preset has not been run in CI yet (MG-008 is blocked)"; the ledger has only MG-010 and MG-135 blocked (README.md:58 agrees with the ledger).
-4. docs/guides/build.md:53 "100% tests passed out of 43" vs today's suite of about 1240 tests (commit 84422dcb: "full Release 1239/1240").
+4. docs/guides/build.md:53 "100% tests passed out of 43" vs today's suite of about 1240 tests (commit 788d5f14: "full Release 1239/1240").
 5. docs/guides/build.md:13-17 a duplicated prerequisites fragment: Qt row twice and Python "optional" (L14) vs "required for packaging" (L17).
 6. docs/guides/song-and-album.md:250 "These Round 5 features are still in progress on 2026-12-03" (MG-633, 636, 637, 638, 641): all are pass in the ledger.
 7. docs/guides/quickstart.md:158 "Screenshot pending (MG-609)"; MG-609 is pass.
@@ -203,10 +203,10 @@ Receiving folders for moves:
 - docs/other (1):
   - `.specify/memory/constitution.md:92:the plan's complexity tracking. Runtime guidance for agents lives in 'CLAUDE.md'; the execution`
 - lab (54):
-  - `docs/lab/eng-support/claims-code-delta.md:57:Round 4 pending". Code (ledger and CLAUDE.md on fc24fa1b): 611 records (MG-611), Round 5 MG-612..643 is active and 28 of 32 pass. Fix: update the`
-  - `docs/lab/eng-support/process-friction.md:13:- Lower bounds: usage-limit stops are recorded only in a CLAUDE.md lesson ('753a1b38'), not in the ledger.`
-  - `docs/lab/eng-support/process-friction.md:36:| Usage-limit interruption | 0 in the ledger; at least 3 agents restarted (lower bound) | CLAUDE.md lesson '753a1b38' |`
-  - `docs/lab/eng-support/process-friction.md:115:- Acceptance criteria: the script exits non-zero on a branch that edits a gated 'specs/*/spec.md' (replay on 'd119dc5bfe^' must fail) or that leaves an unt`
+  - `docs/lab/eng-support/claims-code-delta.md:57:Round 4 pending". Code (ledger and CLAUDE.md on 1e7fa694): 611 records (MG-611), Round 5 MG-612..643 is active and 28 of 32 pass. Fix: update the`
+  - `docs/lab/eng-support/process-friction.md:13:- Lower bounds: usage-limit stops are recorded only in a CLAUDE.md lesson ('e0efad1c'), not in the ledger.`
+  - `docs/lab/eng-support/process-friction.md:36:| Usage-limit interruption | 0 in the ledger; at least 3 agents restarted (lower bound) | CLAUDE.md lesson 'e0efad1c' |`
+  - `docs/lab/eng-support/process-friction.md:115:- Acceptance criteria: the script exits non-zero on a branch that edits a gated 'specs/*/spec.md' (replay on 'f1176d624e^' must fail) or that leaves an unt`
   - `docs/lab/eng-support/rp173-data.json:14043:   "text": "The Resume section MUST hold a fenced block with the resume commands, including the Round 5 handoff checker; the one-shot prompt MUST name CLAUDE`
   - `docs/lab/eng-support/source-register-validator-spec.md:42:Id allocation note: 4 of the 7 remaining conflicts are two branches taking the same next free id. Agents should merge main immediately before `
   - `docs/lab/eng-support/source-register-validator-spec.md:67:Text mentions in 511 files at origin/main (the readers above plus historic specs, Round 3/4 research notes, the source-register.md header link`
@@ -789,7 +789,7 @@ Receiving folders for moves:
   - `docs/lab/engineering/licenses-review/distribution-claims.json:129:      "evidence": ["docs/guides/provider-operations.md"]`
   - `docs/lab/engineering/licenses-review/distribution-claims.json:139:      "evidence": ["docs/guides/provider-operations.md"]`
   - `docs/lab/engineering/licenses-review/distribution-claims.json:189:      "evidence": ["docs/guides/provider-operations.md", "docs/guides/api-mcp-setup.md", "docs/lab/engineering/research/source-registe`
-  - `docs/lab/engineering/rounds/archive/autocreator-round3.md:23:- [provider operations](https://github.com/Coastrnaut/MidiGenesis/blob/2519f583b9a180a23df2e97f99875731c8bd3cf4/docs/guides/provider-operat`
+  - `docs/lab/engineering/rounds/archive/autocreator-round3.md:23:- [provider operations](https://github.com/Coastrnaut/MidiGenesis/blob/e91417cec592f6e0dcdf88d46a01fad811782e66/docs/guides/provider-operat`
   - `docs/lab/engineering/rounds/round3/research/human-ai-guidelines.md:66:estimate and provider-usage handling in 'src/ai/budget.cpp' and 'docs/guides/provider-operations.md' (G2, G16, G17:`
   - `docs/lab/engineering/rounds/round3/research/provider-privacy-review.md:47:3. Compared the in-app disclosure and the existing guides ('docs/guides/provider-operations.md',`
   - `docs/lab/engineering/rounds/round3/research/provider-privacy-review.md:77:6. 'docs/guides/provider-operations.md' paraphrases the Anthropic ZDR arrangement on a line without a source ID`
@@ -840,7 +840,7 @@ Receiving folders for moves:
 - docs/other (1):
   - `docs/guides/build.md:125:  Actions cache; see [Regression and CI](regression-and-ci.md). The same presets work locally from a Developer`
 - lab (2):
-  - `docs/lab/engineering/rounds/round3/handoff.md:146:| CI Qt version | The hosted CI workflow went back to Qt 6.8.3 (commit 82906c99: aqtinstall 3.3.0 cannot read the Qt 6.11 repository layout) while nat`
+  - `docs/lab/engineering/rounds/round3/handoff.md:146:| CI Qt version | The hosted CI workflow went back to Qt 6.8.3 (commit 2f72788f: aqtinstall 3.3.0 cannot read the Qt 6.11 repository layout) while nat`
   - `docs/lab/engineering/rounds/round3/handoff.md:162:3. Restore green hosted CI: settle the Qt version ('.github/workflows/windows-ci.yml' vs 'docs/guides/regression-and-ci.md') and fix the hosted-only a`
 
 ### docs/guides/regression-library.md
@@ -1090,7 +1090,7 @@ Receiving folders for moves:
 - lab (4):
   - `docs/lab/engineering/metrics-studies/round2-families.md:513:vectors are documented in [ranking.md](../../reference/metrics/ranking.md). The round-1 composite score and weight profiles are unchanged.`
   - `docs/lab/engineering/research/round2-musical-intelligence.md:109:- **MG-274 Multiobjective ranking:** Implement Pareto front, diversity archive, normalized metrics and preference-aware scoring. Gate: `
-  - `docs/lab/round6/paper-code-mismatches.md:55:   Status: docs fixed, no behaviour change (82c27ea5, merged a7b6f391, 2026-12-03): 'docs/metrics/ranking.md' and`
+  - `docs/lab/round6/paper-code-mismatches.md:55:   Status: docs fixed, no behaviour change (6bb94756, merged 872a6615, 2026-12-03): 'docs/metrics/ranking.md' and`
   - `docs/lab/round6/paper-code-mismatches.md:247:'docs/pdf/' is noted in a dated line under that entry. 'docs/metrics/ranking.md', 'docs/guides/*', 'docs/mgl/*' and`
 
 ### docs/mgl/README.md
@@ -1168,8 +1168,8 @@ Receiving folders for moves:
 - lab (5):
   - `docs/lab/eng-support/bug-audit/area-4-mgl.md:5:from docs/mgl/grammar.md, docs/mgl/model-reference.md and docs/samples/morning_canon.mgl), 'err/' (53 typical-mistake`
   - `docs/lab/eng-support/bug-audit/area-4-mgl.md:176:- Location: src/mgl/examples.cpp (examples source of model-reference.md); docs/mgl/grammar.md examples`
-  - `docs/lab/eng-support/claims-code-delta.md:29:| 23 | MGL grammar | partly fixed | 'docs/mgl/grammar.md' complete (26fa60e6) | 'docs/mgl/model-reference.md' still has no BPM, CLEAR, LOCK or TENSION (0 g`
-  - `docs/lab/paper/manuscript.md:869:| 23 (in part): written grammar | The MG-149 grammar contract named 32 of 53 lexer keywords (Section 3.2) | 26fa60e6: 'docs/mgl/grammar.md' documents all 53 keywords, `
+  - `docs/lab/eng-support/claims-code-delta.md:29:| 23 | MGL grammar | partly fixed | 'docs/mgl/grammar.md' complete (a68a277c) | 'docs/mgl/model-reference.md' still has no BPM, CLEAR, LOCK or TENSION (0 g`
+  - `docs/lab/paper/manuscript.md:869:| 23 (in part): written grammar | The MG-149 grammar contract named 32 of 53 lexer keywords (Section 3.2) | a68a277c: 'docs/mgl/grammar.md' documents all 53 keywords, `
   - `docs/lab/round6/paper-code-mismatches.md:225:    (2026-12-03): 'docs/mgl/grammar.md' documents all 53 lexer keywords with validated examples, checked by`
 
 ### docs/mgl/model-reference.md
@@ -1187,7 +1187,7 @@ Receiving folders for moves:
   - `docs/mgl/grammar.md:6:to models are in [model-reference.md](model-reference.md); how each construct is realized (compiled, validated or`
 - lab (9):
   - `docs/lab/eng-support/bug-audit/area-4-mgl.md:5:from docs/mgl/grammar.md, docs/mgl/model-reference.md and docs/samples/morning_canon.mgl), 'err/' (53 typical-mistake`
-  - `docs/lab/eng-support/claims-code-delta.md:29:| 23 | MGL grammar | partly fixed | 'docs/mgl/grammar.md' complete (26fa60e6) | 'docs/mgl/model-reference.md' still has no BPM, CLEAR, LOCK or TENSION (0 g`
+  - `docs/lab/eng-support/claims-code-delta.md:29:| 23 | MGL grammar | partly fixed | 'docs/mgl/grammar.md' complete (a68a277c) | 'docs/mgl/model-reference.md' still has no BPM, CLEAR, LOCK or TENSION (0 g`
   - `docs/lab/eng-support/rp167-data.json:2569:     "docs/mgl/model-reference.md",`
   - `docs/lab/round6/ledger-proposal.json:10007:        "docs/mgl/model-reference.md",`
   - `docs/lab/round6/paper-code-mismatches.md:218:    'docs/mgl/model-reference.md' does not mention BPM, CLEAR, LOCK or TENSION. (The reported "31 of 51" is a`
@@ -1269,7 +1269,7 @@ Receiving folders for moves:
   - `docs/guides/ai-composer.md:89:  'docs/orchestration/revision-specialist.md').`
   - `docs/orchestration/critique-iteration.md:16:   engine (generate and test, see [revision-specialist.md](revision-specialist.md#what-the-reviser-is-and-what-it-is-not)),`
 - lab (1):
-  - `docs/lab/round6/paper-code-mismatches.md:114:    Status: docs fixed at b17e7f04 (merged a7b6f391, 2026-12-03; 'docs/orchestration/revision-specialist.md',`
+  - `docs/lab/round6/paper-code-mismatches.md:114:    Status: docs fixed at 184cb886 (merged 872a6615, 2026-12-03; 'docs/orchestration/revision-specialist.md',`
 
 ### docs/orchestration/rhythm-specialist.md
 
@@ -1350,7 +1350,7 @@ Receiving folders for moves:
   - `docs/lab/engineering/research/research.md:13:- [Seed literature](../../paper/seed-literature.md), [evidence register](../../paper/evidence-register.json), [ledger](../../paper/ledger.json), [manuscrip`
   - `docs/lab/engineering/rounds/round6/ledger-append.json:7224:      "scope": "'python -I scripts/r6/paper/drift_check.py --manuscript docs/lab/paper/manuscript.md --tables docs/lab/engineering/rounds/rou`
   - `docs/lab/engineering/rounds/round6/round6-plan.md:1333:**Dependency:** MG-821, MG-651, MG-652. **Spec slug:** mg-824-manuscript-drift-check. **Scope:** 'python -I scripts/r6/paper/drift_check.py --man`
-  - `docs/lab/paper/audit/READER-BRIEF.md:40:- Manuscript at the pin: 'git -C <worktree> show bedb6b5bd4a3a2795d8d9c65ce18df2066c766a7:docs/lab/paper/manuscript.md'`
+  - `docs/lab/paper/audit/READER-BRIEF.md:40:- Manuscript at the pin: 'git -C <worktree> show 541a5aa63529c2e68a7f053bdf3e2947de6f44e3:docs/lab/paper/manuscript.md'`
   - `docs/lab/paper/manuscript-node-audit.md:3:Scope: docs/lab/paper/manuscript.md (research/paper worktree) against docs/lab/paper/argument-nodes/C01-C20.md`
   - `docs/lab/paper/tools/reread_audit.py:13:next line; the reported line is the one holding the surname. Line numbers refer to docs/lab/paper/manuscript.md at`
   - `docs/lab/paper/tools/reread_audit.py:14:the manifest pin (read with 'git show <pin>:docs/lab/paper/manuscript.md'; the working file is used only when git`

@@ -114,7 +114,7 @@
  "applied": {
   "date": "2026-12-04",
   "by": "independent-review-round7-C13 at the coordinator's request",
-  "fixes": "1-4 applied verbatim (finding, limitations, cache_file in C13.json; qualifier in argument-nodes/C13.md, node 273 words); issue 5: T014 answer renumbered RT3-15 and \"exactly this\" replaced; optional argument_note sharpening applied; issue 6: 15 red-team merges set to reviewed (14 via review-round5-C13, Retkowski 2412.07948 via review-round4-C13 with round 5 covering later changes), each checked against wording_log and a field diff from commit 95ea8fc7 (only music_domain and verified changed since); MusicRL entry review_status reviewed.",
+  "fixes": "1-4 applied verbatim (finding, limitations, cache_file in C13.json; qualifier in argument-nodes/C13.md, node 273 words); issue 5: T014 answer renumbered RT3-15 and \"exactly this\" replaced; optional argument_note sharpening applied; issue 6: 15 red-team merges set to reviewed (14 via review-round5-C13, Retkowski 2412.07948 via review-round4-C13 with round 5 covering later changes), each checked against wording_log and a field diff from commit 7d86e043 (only music_domain and verified changed since); MusicRL entry review_status reviewed.",
   "unconfirmed": [],
   "residual": "Six historical redteam_response/note texts still say a merge is awaiting re-review (lines of RT1/RT2/RT4 responses and the C13-R4 note); they record the state at merge time and were left as written."
  }

@@ -9,7 +9,7 @@
   `unmeasured` with source file (e.g. `lit/redteam-C17.json reasons[1]`) or "none named";
   `type` in {software-missing, experiment-missing, both, none, literature-only};
   `round5` = "MG-NNN planned full|partial: ..." or "-".
-- Validation: no empty cell; `type` from the enum; cited paths exist at 089194fa.
+- Validation: no empty cell; `type` from the enum; cited paths exist at f008bc68.
 
 ## Cross-cutting gap
 - `description`, `claims` (list of Cxx), `type`.

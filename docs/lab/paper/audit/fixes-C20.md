@@ -1,6 +1,6 @@
 # RP-176 fixes for C20
 
-Audit: docs/lab/paper/audit/reread-C20.json (pin bedb6b5b). lit/C20.json had no change since the pin, so every
+Audit: docs/lab/paper/audit/reread-C20.json (pin 541a5aa6). lit/C20.json had no change since the pin, so every
 record fix was applied as written. Numbers checked against the cached texts: Samuel and Mietchen arXiv 2308.07333v1
 Results "Exceptions" (9,100 notebooks with exceptions; 6,588 (41.65%) failed with ModuleNotFoundError/ImportError, i.e.
 of 15,817; Fig. 19 order ModuleNotFoundError, FileNotFoundError, ImportError); mirdata Sec. 4.1 "The Beatles Dataset"

@@ -10,7 +10,8 @@ Metric results only: nobody listened to these outputs.
 
 Usage: python -I sweep.py [OUT_DIR] [--summarize-only]   (default C:/GIT/MidiGenesis/out/params-2026-12-02)
 Writes OUT_DIR/runs.jsonl (one line per run), OUT_DIR/probes.json, OUT_DIR/summary.json and prints a table.
-At most 4 helper processes run at once."""
+At most 4 helper processes run at once. Every compiled song is also kept in
+out/experiments/params-sweep/<run-utc>/songs/ (RP-185, docs/lab/keep_songs.py)."""
 import concurrent.futures as cf
 import itertools
 import json
@@ -22,6 +23,9 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, "..", "..", ".."))
 EXE = os.path.join(ROOT, "build", "windows-msvc", "Release", "midigenesis.exe")
+sys.path.insert(0, os.path.join(ROOT, "docs", "lab"))
+from keep_songs import Songs, command_of  # noqa: E402
+SONGS_KEPT = None  # set in main(): this run's kept songs
 FIT = os.path.join(ROOT, "docs", "lab", "songs", "fit.py")
 SONGS_DIR = os.path.join(ROOT, "docs", "lab", "songs")
 SONGS = ["folk_hill_road", "lofi_window_seat", "pop_paper_planes", "synthwave_night_drive"]
@@ -128,6 +132,7 @@ def one(job, out):
     if c.returncode or not os.path.exists(proj) or "error" in c.stderr.lower():
         rec["error"] = (c.stderr.strip() or c.stdout.strip())[-400:] or f"rc={c.returncode}"
         return rec
+    SONGS_KEPT.keep(mid, t, song, seed, command=command_of(c.args), sources=[plan, proj])
     a = run([EXE, "analyze", proj])
     try:
         m = json.loads(a.stdout)["metrics"]
@@ -167,6 +172,9 @@ def probes(out, params_by_engine):
             open(plan, "w", newline="\n", encoding="utf-8").write(make_plan("pop_paper_planes", engine, params, 1.0, "song"))
             v = run([EXE, "mgl", "validate", plan])
             c = run([EXE, "mgl", "compile", plan, "--seed", "1", "--out", plan[:-4] + ".mid", "--project", plan[:-4] + ".mgproj"])
+            if c.returncode == 0:
+                SONGS_KEPT.keep(plan[:-4] + ".mid", "probes", os.path.basename(plan)[:-4], 1, command=command_of(c.args),
+                                sources=[plan, plan[:-4] + ".mgproj"])
             msg = (c.stderr.strip() or c.stdout.strip()).splitlines()
             res.append({"engine": engine, "params": params, "validate_rc": v.returncode, "compile_rc": c.returncode,
                         "message": re.sub(r"^.*?: \d+:\d+: ", "", msg[-1]) if msg else ""})
@@ -204,6 +212,8 @@ def main(out, summarize_only=False):
     if summarize_only:  # re-summarize an existing runs.jsonl without re-running the sweep
         write_summary(out, [json.loads(l) for l in open(os.path.join(out, "runs.jsonl"))])
         return
+    global SONGS_KEPT
+    SONGS_KEPT = Songs("params-sweep")
     params_by_engine = {e: catalog_params(e) for e in ENGINES + REFERENCE}
     json.dump({e: {k: list(v) for k, v in p.items()} for e, p in params_by_engine.items()},
               open(os.path.join(out, "engine_params.json"), "w"), indent=1)

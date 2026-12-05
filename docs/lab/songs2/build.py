@@ -5,6 +5,7 @@ Before compiling, every THEME is checked offline: each bar's durations must sum 
 span whole bars, and its strong-beat onsets are checked against the chords of the harmony it plays over.
 Writes NAME_H.mgl / NAME_E.mgl here, compiles seeds 1-3 into OUT, runs `analyze` and ../songs/fit.py, prints a table
 and writes OUT/summary.json.
+Every compiled song is also kept in out/experiments/lab-songs2/<run-utc>/songs/ (RP-185, docs/lab/keep_songs.py).
 Usage: python -I build.py OUT_DIR"""
 import json, os, re, subprocess, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -13,6 +14,8 @@ from fractions import Fraction as F
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 B = os.path.normpath(os.path.join(HERE, "..", "..", "..", "build", "windows-msvc", "Release", "midigenesis.exe"))
+sys.path.insert(0, os.path.join(HERE, ".."))
+from keep_songs import Songs, command_of  # noqa: E402
 FIT = os.path.normpath(os.path.join(HERE, "..", "songs", "fit.py"))
 SEEDS = [1, 2, 3]
 
@@ -205,6 +208,7 @@ def run(args):
 
 def main(out, only=None):
     os.makedirs(out, exist_ok=True)
+    songs = Songs("lab-songs2")
     summary = {}
     for name, s in SONGS.items():
         if only and name not in only:
@@ -225,6 +229,7 @@ def main(out, only=None):
                 c = run(["mgl", "compile", path, "--seed", str(seed), "--out", mid, "--project", proj])
                 if c.returncode:
                     print(name, ver, seed, "COMPILE FAILED", c.stdout[-400:], c.stderr[-400:]); continue
+                songs.keep(mid, ver, name, seed, command=command_of(c.args), sources=[path, proj])
                 a = json.loads(run(["analyze", proj] + (["--weights", s["weights"]] if s["weights"] else [])).stdout)
                 f = json.loads(subprocess.run([sys.executable, "-I", FIT, proj], capture_output=True, text=True).stdout)
                 mel_names = re.findall(r"^TRACK (\w+)", s[ver.lower()], re.M)

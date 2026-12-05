@@ -7,7 +7,7 @@
 > product.
 
 > **Updated by MG-290.** The JSON report was regenerated after the inline-form planner fix (research iteration 1).
-> The tables and findings below are the MG-286 run, preserved at revision `2b960d1`; the current numbers and the
+> The tables and findings below are the MG-286 run, preserved at revision `db37450`; the current numbers and the
 > before/after deltas are in [Updated by MG-290](#updated-by-mg-290-research-iteration-1) and
 > [round2-iteration-1.md](../research/round2-iteration-1.md).
 

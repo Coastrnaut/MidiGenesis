@@ -127,7 +127,7 @@ Word count: 275 (wc -w, heading included). Counted links (integrate.py on a scra
 
 ## Round 6 revision (review-round6-C18, 2026-12-03)
 
-Node replaced by review-round6-C18 node_review.proposed_node_275_words. Code facts re-read at origin/main a3408665.
+Node replaced by review-round6-C18 node_review.proposed_node_275_words. Code facts re-read at origin/main ef73eb90.
 
 | Field | Statement | Source |
 |---|---|---|

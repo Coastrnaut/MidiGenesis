@@ -1,7 +1,7 @@
 # Status: RP-164 (X8)
 
 - Stage: done. Converge pass 1 appended T014-T015 (LOW partial: duplicate-key assertion, contract field names), both implemented; pass 2 converged. Rerun of x8_analyze.py is byte-identical.
-- Analysis plan committed 582394f2 (23:53:39Z) before the first command (23:54:48Z).
+- Analysis plan committed 0f939fec (23:53:39Z) before the first command (23:54:48Z).
 - Run: 1036 commands, 0 non-zero exits, 26 s, 0 USD, no provider, no network; pinned binary hashes verified.
 - Headline: 183/183 recorded plans validate and compile on the pinned build; 183/183 byte-identical reruns; roundtrip
   identical 181/183 (8 same-pitch overlap notes dropped by the decompiler in 2 Qwen tool-arm plans); census 183/183

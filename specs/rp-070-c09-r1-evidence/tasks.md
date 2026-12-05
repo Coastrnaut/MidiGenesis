@@ -122,7 +122,7 @@ worktree source before any wording is written.
 
 ## Phase 11: Convergence
 
-Source: independent round-5 re-review `docs/lab/paper/lit/review-round5-C09.json` after the round-4 fixes (commit 10a3bec3).
+Source: independent round-5 re-review `docs/lab/paper/lit/review-round5-C09.json` after the round-4 fixes (commit 51f0ead5).
 
 - [X] T039 Replace the stale `redteam_response[0].action` "merged contrary (redteam-RP-146, awaiting re-review)" with "merged contrary (redteam-RP-146; accepted in review round 4)" and log it in `wording_log` per review-round5 redteam_response_audit.badly_answered_or_stale[0] (contradicts)
 - [X] T040 Point `redteam_response[10]` (claim level) to the C09 counterargument field and argument-nodes/C09.md instead of the non-existent "C09-ARG (RP-126)" per review-round5 redteam_response_audit.badly_answered_or_stale[2] (contradicts)

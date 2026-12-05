@@ -53,7 +53,7 @@ MVP = US1 (the node's argument). US2 adds the edges for the lead's merge.
 - [X] T014 Add the X4 limit that stale cases are whole older scores, so any check refuses them (whole-score granularity), to the Experiments field of `docs/lab/paper/argument-nodes/C07.md`, per review-round3-C07.json node_review issue 4 (missing)
 - [X] T015 Drop the Qualifiers sentence on C09 source sharing (Edges already states it) and keep the node <= 275 words with six fields, per review-round3-C07.json node_review issue 6 and FR-003 (partial)
 - [X] T016 Record in `specs/rp-124-c07-argument/contracts/node.md` the reading that reviewed contrary entries from `counterarguments.md` (e.g. Agrawal et al.) may be cited in the Counterargument field under FR-004, which SC-002's link-only wording does not override, per review-round3-C07.json node_review issue 2 (partial)
-- [X] T017 Lead: adversarial check and merge of the revised node into `argument-map.md` (missing; owned by the lead) — done: lit/review-round4-C07.json and review-round5-C07.json node_review, node applied in ad170529; C07 listed in argument-map.md Claim nodes and Edges (64d59a13); ledger RP-124 done ef1b3dff
+- [X] T017 Lead: adversarial check and merge of the revised node into `argument-map.md` (missing; owned by the lead) — done: lit/review-round4-C07.json and review-round5-C07.json node_review, node applied in 72ebf06c; C07 listed in argument-map.md Claim nodes and Edges (02bf2980); ledger RP-124 done ac8ee31f
 
 ## Phase 8: Convergence
 
@@ -75,7 +75,7 @@ Note (T025, 2026-12-03): node is 275 words by wc -w (limit 275), six fields, no 
 
 ## Phase 10: Code alignment (paper-code-mismatches item(s) 7, 2026-12-03)
 
-**Goal**: paper text for C07 matches the code on origin/main (753a1b38). **Independent test**: each stated code fact has a file:line on origin/main; no unchanged statement contradicts it.
+**Goal**: paper text for C07 matches the code on origin/main (e0efad1c). **Independent test**: each stated code fact has a file:line on origin/main; no unchanged statement contradicts it.
 
 - [X] T026 Verify the code facts of paper-code-mismatches item(s) 7 (docs/lab/round6/paper-code-mismatches.md) at origin/main and record file:line: src/orchestration/state.cpp:363-368 and include/midigenesis/core/score.h:67-76 (section lock compares the Section record, not notes)
 - [X] T027 Correct `docs/lab/paper/lit/C07.json` to match the code, neutrally and without product promises: C07-R3 `revised_text` (lock grain), `gaps`; add a `wording_log` entry per change with the previous wording; do not change links, verdicts, access, source_url, cache_sha256, directness or review files

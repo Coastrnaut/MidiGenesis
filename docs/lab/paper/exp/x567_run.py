@@ -1,6 +1,8 @@
 """Paper experiments X5 (roundtrip), X6 (metric perturbation validity) and X7 (Pareto vs scalar), as preregistered.
 
 Inputs come from the X1/X2 run directory (x12_run.py). Every command is logged.
+Songs made here (X5 recompiles, X6 perturbed projects, new X7 seeds) are also kept in
+out/experiments/paper-x567/<run-utc>/songs/ (RP-185, docs/lab/keep_songs.py).
 usage: python -I x567_run.py EXE BRIEFS.json OUTDIR
 """
 import copy
@@ -11,7 +13,9 @@ import random
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))  # docs/lab: keep_songs
 from common import canonical_events, load_project, run  # noqa: E402
+from keep_songs import Songs, command_of  # noqa: E402
 from stats import bootstrap_ci, holm, kendall_tau_b, median, spearman, wilcoxon_signed_rank, wilson  # noqa: E402
 
 X6_METRICS = ["melody.phrase_development", "interval.gap_fill", "melody.leap_recovery", "harmony.chord_tone_ratio",
@@ -81,6 +85,7 @@ def main() -> int:
     log = os.path.join(out, "attempts_x567.jsonl")
     briefs = [b["brief_id"] for b in json.load(open(briefs_path, encoding="utf-8"))["briefs"]]
     gen = os.path.join(out, "gen")
+    songs = Songs("paper-x567")
     res = {}
 
     # ---- X5 roundtrip: compiled MGL fixtures (seed 1) and prose projects (seed 1)
@@ -104,6 +109,8 @@ def main() -> int:
         if r2["rc"] != 0:
             x5.append({"piece": name, "ok": False, "stage": "recompile", "err": r2["stderr_tail"][-200:]})
             continue
+        songs.keep(base + ".rt.mid", "x5-roundtrip", os.path.basename(base).replace(f"_s{seed}", "", 1), seed,
+                   command=command_of(r2["argv"]), sources=[base + ".mgl", base + ".rt.mgproj"])
         a, b = canonical_events(load_project(proj)), canonical_events(load_project(base + ".rt.mgproj"))
         from collections import Counter
         ca, cb = Counter(a), Counter(b)
@@ -134,6 +141,7 @@ def main() -> int:
         for kind in ("tempo", "velocity", "transpose", "shuffle"):
             path = os.path.join(out, "x6", f"{b}_{kind}.mgproj")
             write_project(perturb(p, kind, rng), path)
+            songs.keep(path, f"x6-{kind}", b, 1)  # a project-only song (no MIDI is made for it)
             r = analyze(exe, path, log)
             got[kind] = r[0] if r else {}
         for m in X6_METRICS:
@@ -179,6 +187,7 @@ def main() -> int:
                            "--project", proj], log)
                 if rec["rc"] != 0:
                     continue
+                songs.keep(proj[:-7] + ".mid", "x7-prose", b, s, command=command_of(rec["argv"]), sources=[proj])
             a = analyze(exe, proj, log)
             if a is None:
                 continue

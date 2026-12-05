@@ -249,7 +249,7 @@ a work and a locator, so the engineering-directions survey (RP-177) starts from 
 
 ## Assumptions
 
-- The audit pin is the evidence register at the research-paper commit on which the manifest is built (1774f94b or
+- The audit pin is the evidence register at the research-paper commit on which the manifest is built (09c1e468 or
   later); links counted after the pin are out of scope and noted in the summary.
 - Cache roots are `C:/GIT/MidiGenesis/docs/lab/pdf` and the worktree's `out/paper-cache`, as recorded in
   `sources.json`; all 373 counted links are hash-verified at the time of writing.

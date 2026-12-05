@@ -105,5 +105,5 @@ a guess.
 ## Phase 12: Convergence (round-5 review, `lit/review-round5-C06.json` C06-R2)
 
 - [X] T039 Reword the BeatEdit (doi:10.1145/3767308.3835589) C06-R2 `finding` and the BeatEdit `redteam_response` item: 'prompt-only AR at most .15' -> 'AR-Prompt and AR-Teacher (no positional guidance) at most .152' (wording_log), per review W12 (partial)
-- [X] T040 Add to C06-R2 `argument_note`, within its 4 sentences, that the shipped reviser keeps notes outside its window and rejects candidates regressing a guarded metric beyond tolerance (revision_specialist.cpp:175-189, 252-269 at origin/main a3408665), a design property over the critic's metrics, not evidence, per review argument_notes C06-R2 and code_alignment, FR-006 (partial)
+- [X] T040 Add to C06-R2 `argument_note`, within its 4 sentences, that the shipped reviser keeps notes outside its window and rejects candidates regressing a guarded metric beyond tolerance (revision_specialist.cpp:175-189, 252-269 at origin/main ef73eb90), a design property over the critic's metrics, not evidence, per review argument_notes C06-R2 and code_alignment, FR-006 (partial)
 - [X] T041 Add `id` (RT2-NN) and `answer_type` to every C06-R2 `redteam_response` item and add round-5 items for BeatEdit and the code-alignment addition, per review W11, fixes_needed 5 (missing)

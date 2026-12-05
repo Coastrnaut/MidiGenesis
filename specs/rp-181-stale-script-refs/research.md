@@ -10,7 +10,7 @@
 
 ## D2 Successor sources
 - Decision: `docs/lab/process/cpp-tooling-renames.md` (feature, merge, deleted files, replacement), the parity records
-  `tests/repo_check/parity/*.json` and the specs they name; MG-869 (e9bd49e26) for the gate/slot scripts:
+  `tests/repo_check/parity/*.json` and the specs they name; MG-869 (157ad8dca) for the gate/slot scripts:
   `cmake -P cmake/gate.cmake` (or `cmake --workflow --preset gate`) for `run-gates.ps1`, `cmake -P cmake/agent_slot.cmake`
   for `agent_slot.ps1`; owner scripts under `docs/lab/engineering/owner-tools/`.
 - Rationale: these are the records engineering points to.

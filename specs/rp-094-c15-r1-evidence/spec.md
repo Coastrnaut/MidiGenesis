@@ -20,7 +20,7 @@ indirect). Genchel et al. (arxiv:1907.05208) is in the links list but not counte
 contrary item, with Yeh (Sec 5.2) and MuseGAN (doi:10.1609/aaai.v32i1.11312). The round-2 review
 (`lit/review-round2-C15-C16-C18-C19.json`) judged the argument note "sound with edit": fix the Genchel paraphrase to
 "conditioning that improved training loss did not necessarily improve the match to data statistics (MGEval)". The
-review-fix pass (commit f274dff4) appears to have applied that wording; implement confirms it.
+review-fix pass (commit 560379dd) appears to have applied that wording; implement confirms it.
 
 Scout round 3 offered three candidates (`candidates/scout-theory/C15-R1.json`; `scout-contra/C15.json` is empty):
 - MPB Corpus (doi:10.5334/tismir.357, TISMIR 2026), proposed include: per-note melody function relative to the chord

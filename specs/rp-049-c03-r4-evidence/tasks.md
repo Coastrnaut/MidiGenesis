@@ -53,7 +53,7 @@ MVP = US1 (first music evidence for R4); then the trail and the nuances.
 
 ## Phase 7: Convergence
 
-- [X] T017 Lead: independent re-review of the two revision-3 links in C03-R4 (Gui et al. 2024, Retkowski et al. 2024), the extended Bouthillier contrary entry and the `no_direct_search` trail in `docs/lab/paper/lit/C03.json`, then rerun `docs/lab/paper/tools/integrate.py`; until then: implemented, awaiting re-review per FR-010 (missing; owned by the lead) — done: lit/review-round3-C03.json (Gui et al. 2024 and Retkowski et al. 2024 supports, Bouthillier contrary accurate, R4 no_direct_search adequate); matrix regenerated 47caf2c1; ledger RP-049 done 4a572885
+- [X] T017 Lead: independent re-review of the two revision-3 links in C03-R4 (Gui et al. 2024, Retkowski et al. 2024), the extended Bouthillier contrary entry and the `no_direct_search` trail in `docs/lab/paper/lit/C03.json`, then rerun `docs/lab/paper/tools/integrate.py`; until then: implemented, awaiting re-review per FR-010 (missing; owned by the lead) — done: lit/review-round3-C03.json (Gui et al. 2024 and Retkowski et al. 2024 supports, Bouthillier contrary accurate, R4 no_direct_search adequate); matrix regenerated 58648e90; ledger RP-049 done 0ff62d2e
 
 ## Phase 8: Convergence
 
@@ -69,7 +69,7 @@ MVP = US1 (first music evidence for R4); then the trail and the nuances.
 
 ## Phase 10: Convergence
 
-- [X] T024 Lead: independent re-review of the revision-3 C03-R4 contrary entry Atil et al. 2024 merged from redteam-RP-140, the narrowed revised_text and redteam_response, then rerun integrate.py per redteam-C03.json (RP-140) and the merge rule (revision 3 needs independent re-review) (missing; owned by the lead) — done: lit/review-round4-C03.json (Atil et al. 2024 'yes, but incomplete'), fix confirmed in review-round5-C03.json; matrix regenerated 47caf2c1
+- [X] T024 Lead: independent re-review of the revision-3 C03-R4 contrary entry Atil et al. 2024 merged from redteam-RP-140, the narrowed revised_text and redteam_response, then rerun integrate.py per redteam-C03.json (RP-140) and the merge rule (revision 3 needs independent re-review) (missing; owned by the lead) — done: lit/review-round4-C03.json (Atil et al. 2024 'yes, but incomplete'), fix confirmed in review-round5-C03.json; matrix regenerated 58648e90
 
 ## Phase 11: Convergence
 
