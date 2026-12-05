@@ -253,7 +253,7 @@ if(MIDIGENESIS_BUILD_QT)
 
     set_tests_properties(test_studio test_composer_workbench test_instrument_preview test_instrument_browser_panel test_track_mixer test_key_audition test_midi_input test_midi_recording test_midi_output test_export_assistant test_playback_accessibility PROPERTIES RUN_SERIAL TRUE)
 
-    # MG-521/523: real-port MIDI probe for the owner's virtual-port and physical-device runs (scripts/owner). CTest
+    # MG-521/523: real-port MIDI probe for the owner's virtual-port and physical-device runs (cmake/owner). CTest
     # runs only the MOCK loopback self-check (comparison logic) and the API enumeration; neither is device evidence.
     mg_test_program(mg_qt_tests midi_roundtrip_probe tools/midi_roundtrip_probe.cpp)
     target_link_libraries(midi_roundtrip_probe PRIVATE mg_qtsupport mg_core Qt6::Core)

@@ -3,6 +3,8 @@
 # in_progress without a start time or started.json (NO-START).
 include("${CMAKE_CURRENT_LIST_DIR}/../_mg838.cmake")
 mg838_plant_pending(868)
+# A spec folder that never exists, so the bound started.json of the live MG-869 spec folder cannot hide NO-START.
+string(JSON doc SET "${doc}" features 868 spec_path [["specs/000-mg-838-planted-no-start"]])
 file(WRITE "${CASE_DIR}/before.json" "${doc}")
 string(JSON doc SET "${doc}" features 835 state [["pending"]])
 string(JSON doc SET "${doc}" features 326 attempts 7)

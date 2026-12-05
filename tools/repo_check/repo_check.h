@@ -89,7 +89,7 @@ std::string trim(std::string_view s);  // ASCII whitespace
 // ---- files (helpers/files.cpp) ----
 // Sorted unique repository-relative posix paths of existing regular files: from the list file (NUL or newline
 // separated) when given, otherwise a walk pruning .git, node_modules, __pycache__, .venv, venv, .vs, .mypy_cache and
-// .pytest_cache anywhere and build, out and .claude directly below root (the rules of scripts/repo_files.py).
+// .pytest_cache anywhere and build, out and .claude directly below root (the rules of the former scripts/ file-list helper, removed by MG-869).
 std::vector<std::string> listFiles(const fs::path& root, const std::optional<fs::path>& listFile);
 std::vector<std::string> walkFiles(const fs::path& root);
 // Reads a file as bytes; nullopt when it cannot be read.

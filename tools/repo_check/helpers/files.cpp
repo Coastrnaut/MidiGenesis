@@ -1,5 +1,5 @@
 // Repository file list and file reading (MG-836). The list normally comes from `git ls-files` written by the CTest
-// driver; planted temporary trees are walked with the pruning rules of scripts/repo_files.py.
+// driver; planted temporary trees are walked with the pruning rules of the former scripts/ file-list helper (removed by MG-869).
 #include <algorithm>
 #include <fstream>
 #include <iterator>

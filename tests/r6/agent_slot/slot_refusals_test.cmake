@@ -1,10 +1,11 @@
 # governance.r6_agent_slot_refusals (MG-842, R6-266): refusals of cmake/agent_slot.cmake.
 #
-#   cmake -DROOT=<repo> -DWORK=<scratch dir> -P slot_refusals_test.cmake      (MG_PYTHON in the environment)
+#   cmake -DROOT=<repo> -DWORK=<scratch dir> -P slot_refusals_test.cmake      (MG_LEDGER in the environment)
 #
 # Runs only on a private scratch repository under WORK (spec US2-1..US2-5). A refused call must exit non-zero, name
-# the reason and leave the slot unchanged. Without a Python the default pre-merge case cannot run: every other case
-# runs and the test then exits 77 (CTest SKIP_RETURN_CODE: reported as skipped, never as passed).
+# the reason and leave the slot unchanged. The default pre-merge command is `mg_ledger premerge` (MG-869); without
+# MG_LEDGER the default pre-merge case cannot run: every other case runs and the test then exits 77 (CTest
+# SKIP_RETURN_CODE: reported as skipped, never as passed).
 include("${CMAKE_CURRENT_LIST_DIR}/slot_common.cmake")
 
 file(REMOVE_RECURSE "${WORK}")
@@ -57,16 +58,15 @@ check("e MATCHES \"agent_slot: pre-merge check failed for slot-1 \\\\(exit 1\\\\
 state("${R}" 1 st)
 check("st STREQUAL CLEAN_STATE" "refused release leaves the slot on its branch: ${st}")
 
-# --- US2-3: default pre-merge command (real premerge_check.py, unticked checklist item) ------------------------------
+# --- US2-3: default pre-merge command (mg_ledger premerge, unticked checklist item; MG-869) -------------------------
 set(skipped OFF)
-if("$ENV{MG_PYTHON}" STREQUAL "")
-    message("NOTE no MG_PYTHON: default pre-merge case not run (test reports skipped)")
+if("$ENV{MG_LEDGER}" STREQUAL "")
+    message("NOTE no MG_LEDGER: default pre-merge case not run (test reports skipped)")
     set(skipped ON)
 else()
     set(R2 "${WORK}/premerge")
     new_repo("${R2}")
-    file(MAKE_DIRECTORY "${R2}/scripts" "${R2}/.autonomy")
-    file(COPY "${ROOT}/scripts/premerge_check.py" DESTINATION "${R2}/scripts")
+    file(MAKE_DIRECTORY "${R2}/.autonomy")
     file(WRITE "${R2}/.autonomy/ledger.json" "{\"features\": []}\n")
     file(WRITE "${R2}/.gitignore" ".claude/\nbuild/\n")
     git_in("${R2}" add -A)
@@ -94,6 +94,17 @@ else()
     git_out("${R2}" m2 rev-parse main)
     state("${R2}" 1 st)
     check("st STREQUAL \"HEAD ${m2} clean\"" "released at main: ${st}")
+    # MG-869 US5-2: no mg_ledger where MG_LEDGER points: refused before any git change, slot unchanged
+    slot("${R2}" rc o e SLOT=1 BRANCH=feat/mg-702-y NO_CONFIGURE=ON)
+    set(P1 "${R2}/.claude/worktrees/slot-1")
+    file(WRITE "${P1}/specs/702-mg-702-planted/checklists/requirements.md" "- [x] CHK001 ok\n")
+    git_in("${P1}" add -A)
+    git_in("${P1}" commit -q -m "ticked")
+    state("${R2}" 1 before)
+    slot("${R2}" rc o e SLOT=1 ACTION=release "MG_LEDGER=${WORK}/missing/mg_ledger.exe")
+    check("NOT rc EQUAL 0 AND e MATCHES \"agent_slot: no mg_ledger for the pre-merge check\"" "missing mg_ledger refused: [${e}]")
+    state("${R2}" 1 after)
+    check("after STREQUAL before" "slot unchanged after the missing mg_ledger refusal: ${after}")
     git_in("${R2}" worktree prune)
 endif()
 
@@ -142,10 +153,10 @@ git_in("${S1}" merge --abort)
 
 git_in("${R}" worktree prune)
 if(skipped AND failures EQUAL 0)
-    message("r6_agent_slot_refusals: skipped (no MG_PYTHON for the default pre-merge case)")
+    message("r6_agent_slot_refusals: skipped (no MG_LEDGER for the default pre-merge case)")
     if(CMAKE_VERSION VERSION_GREATER_EQUAL 3.29)
         cmake_language(EXIT 77)
     endif()
-    message(FATAL_ERROR "skipped: no MG_PYTHON")
+    message(FATAL_ERROR "skipped: no MG_LEDGER")
 endif()
 finish(r6_agent_slot_refusals)
