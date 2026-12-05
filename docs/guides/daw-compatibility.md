@@ -1,8 +1,8 @@
 # DAW compatibility (MG-104)
 
 ## Automated (verified on every build)
-`oracle.export_bundle` (tests/oracles/bundle_oracle.py) parses each exported bundle with an SMF parser written
-independently of the C++ reader and checks: type 1, PPQ, initial tempo, identical end-of-track tick on all
+`oracle.export_bundle` (the C++ oracle `mg_oracle_bundle`, tests/oracles/fileformat, MG-861) parses each exported
+bundle with an SMF parser written independently of the product reader (standard library only, no product code) and checks: type 1, PPQ, initial tempo, identical end-of-track tick on all
 tracks (synchronization), balanced note on/off per track (no stuck notes), note count vs manifest,
 per-track files carrying the same tempo map, WAV format/duration, and every manifest SHA-256.
 
