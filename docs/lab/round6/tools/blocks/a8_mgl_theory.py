@@ -71,7 +71,7 @@ New files: src/mgl/grammar_export.cpp, src/mgl/grammar_fuzz.cpp, src/mgl/roundtr
 src/mgl/diagnostic_registry.cpp and their headers, src/analysis/key_estimate.cpp, src/theory/checkers_voice.cpp,
 src/theory/checkers_harmony.cpp, include/midigenesis/analysis/key_estimate.h, include/midigenesis/theory/checkers.h,
 include/midigenesis/theory/checkers_harmony.h, src/cli/studio_mgl.cpp, src/cli/studio_theory.cpp, docs/mgl/grammar/*,
-tests/r6/mgl/*, tests/r6/theory/*, scripts/r6/mgl/*, scripts/r6/theory/*.
+tests/r6/mgl/*, tests/r6/theory/*, scripts/experiments/corpus.py*, scripts/experiments/validity.py*.
 """
 from r6_features import F, PH, THEMES, R, FIX
 from r6_themes import th, OFF
@@ -100,7 +100,7 @@ RULES = ("parallel fifths, parallel octaves and unisons, hidden (direct) fifths 
          "crossing, spacing wider than an octave between adjacent upper voices, range against the instrument profile, "
          "unresolved leading tone, unresolved chordal seventh, and cadence type at phrase ends (authentic perfect and "
          "imperfect, half, plagal, deceptive)")
-STORED = ("the records yielded by the R6-220 corpus loader scripts/r6/corpus/loader.py, and only the sources its "
+STORED = ("the records yielded by the R6-220 corpus loader scripts/experiments/corpus.py, and only the sources its "
           "census lists: MG-642 real-song stages and wire logs, MG-375 and MG-286 wire logs, the MG-201 session "
           "transcript, the stored MG-624 refused plan .autonomy/evidence/MG-642/real-song/stages/S1.turn1.refused.json "
           "and the refusal rows of docs/lab/p1/RESULTS.md; records the census grades unbindable are still read for "
@@ -257,7 +257,7 @@ F(169, "Diagnostic code registry and diagnostic-quality census", "AA", [R + "167
     "frequent codes."),
    ("Warnings and notes?", "Scored separately; the primary rates cover errors only.")],
   "mg_core MGL module (Qt-free) for the registry; the source scan and the generated table are Python with "
-  "`python -I` under scripts/r6/mgl/. The registry is a static table in mg_core that every diagnostic site "
+  "`python -I` under scripts/experiments/corpus.py The registry is a static table in mg_core that every diagnostic site "
   "references by code, and the scan fails when a code in the sources has no registry entry. Core tests check that "
   "each registered code is emitted by a planted input; the governance test regenerates the table and compares it.")
 
@@ -294,7 +294,7 @@ F(170, "Machine-applicable fixes for the most frequent diagnostics", "AA", [R + 
 
 F(171, "MGL semantic versioning contract and migration test corpus", "AA", [R + "166"], "T28", "build", "offline",
   ["C09-R4", "C20-R4", "C03-R4"], [],
-  ["docs/mgl/grammar/versioning.md", "tests/r6/mgl/versions/", "scripts/r6/mgl/grammar_diff.py"],
+  ["docs/mgl/grammar/versioning.md", "tests/r6/mgl/versions/", "tools/repo_check/checks/mgl_grammar_diff.cpp"],
   "Write the MGL version contract: the header integer is the major version; the schema and grammar revision is the "
   "minor (additive productions, fields or enum values); any change that refuses or reinterprets a previously valid "
   "document is major and needs an explicit migration in the MigrationRegistry (src/mgl/format.cpp); build a frozen "
@@ -321,7 +321,7 @@ F(171, "MGL semantic versioning contract and migration test corpus", "AA", [R + 
 F(172, "LLM-plan diagnostic taxonomy from stored Round 5 attempts", "AA", [R + "220", R + "169"], "T28", "build",
   "offline",
   ["C01-R2", "C11-R4", "C06-R1"], [],
-  ["scripts/r6/mgl/mine_diagnostics.py", "tests/r6/mgl/taxonomy/", "docs/lab/engineering/rounds/round6/mgl-error-taxonomy.md"],
+  ["scripts/experiments/corpus.py", "tests/r6/mgl/taxonomy/", "docs/lab/engineering/rounds/round6/mgl-error-taxonomy.md"],
   "Mine every stored redacted Round 5 attempt that carries MGL diagnostics (" + STORED + ") at 0 USD and with no "
   "provider call: per attempt the provider and recorded model id, stage, turn (first or repair), each diagnostic "
   "code with its R6-169 registry stage and grammar production, and whether the next turn removed it; output a "
@@ -343,7 +343,7 @@ F(172, "LLM-plan diagnostic taxonomy from stored Round 5 attempts", "AA", [R + "
    ("Overlap with E13?", "E13 counts refusal and repair rates overall; this counts per diagnostic code and maps codes "
     "to the grammar."),
    ("Lint lines like `lint.range.role_gate | 33:1 | ...`?", "Parsed into code and locator; free text is not stored.")],
-  "Governance-only: Python under scripts/r6/mgl/ with `python -I`, standard library only, no C++ or CMake, so the "
+  "Governance-only: Python under scripts/experiments/corpus.py with `python -I`, standard library only, no C++ or CMake, so the "
   "Qt-free core is untouched. mine_diagnostics.py iterates the R6-220 loader's records, parses each diagnostic line "
   "into code and locator, joins codes to the R6-169 registry and writes the taxonomy table. Tests run it on a small "
   "fixture copied from the record schema with planted diagnostics, a record without diagnostics and a planted unredacted canary that must "
@@ -406,7 +406,7 @@ F(174, "E49 MGL grammar-fuzz census", "AA", [R + "002", R + "004", R + "061", R 
    ("Time budget changes?", "Frozen in the entry; a case over budget is a finding, not an exclusion."),
    ("Baseline settings?", "MG-166 defaults through `studio mgl fuzz --mode bytes` with the case count matched to the "
     "grammar arm.")],
-  "Experiment via the R6-002 runner (`python -I scripts/r6/run_experiment.py E49`), which checks the frozen entry hash, calls only `midigenesis_ws studio` commands (R6-061) with JSON in and out and writes the manifest, attempts.jsonl, deviations.md and the result file with its outcome. No product source changes in this feature, so mg_core stays Qt-free and nothing new links Qt. Test approach: the research ctest runs the entry on its dry-run or mock path and checks the manifest fields, the result schema and the outcome word before the registered run.")
+  "Experiment via the R6-002 runner (`python -I scripts/experiments/run_experiment.py E49`), which checks the frozen entry hash, calls only `midigenesis_ws studio` commands (R6-061) with JSON in and out and writes the manifest, attempts.jsonl, deviations.md and the result file with its outcome. No product source changes in this feature, so mg_core stays Qt-free and nothing new links Qt. Test approach: the research ctest runs the entry on its dry-run or mock path and checks the manifest fields, the result schema and the outcome word before the registered run.")
 
 F(175, "E50 diagnostic information and fix effectiveness in a repair loop", "AA",
   [R + "002", R + "032", R + "061", R + "170", R + "172", R + "173"], "T28", "experiment",
@@ -428,13 +428,13 @@ F(175, "E50 diagnostic information and fix effectiveness in a repair loop", "AA"
    ("Repairer policy frozen?", "Yes; its rules and sha256 are part of the entry, written before the run."),
    ("Recorded repair turns?", "E58 part 3 owns the recorded funnel; this entry measures the diagnostics with a fixed "
     "mechanical policy only.")],
-  "Experiment via the R6-002 runner (`python -I scripts/r6/run_experiment.py E50`), which checks the frozen entry hash, calls only `midigenesis_ws studio` commands (R6-061) with JSON in and out and writes the manifest, attempts.jsonl, deviations.md and the result file with its outcome. No product source changes in this feature, so mg_core stays Qt-free and nothing new links Qt. Test approach: the research ctest runs the entry on its dry-run or mock path and checks the manifest fields, the result schema and the outcome word before the registered run.")
+  "Experiment via the R6-002 runner (`python -I scripts/experiments/run_experiment.py E50`), which checks the frozen entry hash, calls only `midigenesis_ws studio` commands (R6-061) with JSON in and out and writes the manifest, attempts.jsonl, deviations.md and the result file with its outcome. No product source changes in this feature, so mg_core stays Qt-free and nothing new links Qt. Test approach: the research ctest runs the entry on its dry-run or mock path and checks the manifest fields, the result schema and the outcome word before the registered run.")
 
 # ---------------------------------------------------------------- AB theory checker validation
 DEFS = "docs/lab/engineering/rounds/round6/contracts/theory-definitions.md"
 F(176, "Frozen theory definitions spec and constructed labelled fixtures", "AB", [R + "001", R + "004"], "T29", "build",
   "offline", ["C15-R1", "C15-R4", "C13-R1"], [],
-  ["tests/r6/theory/fixtures/", "scripts/r6/theory/make_fixtures.py", "docs/lab/engineering/rounds/round6/contracts/theory-fixtures.md",
+  ["tests/r6/theory/fixtures/", "scripts/experiments/validity.py", "docs/lab/engineering/rounds/round6/contracts/theory-fixtures.md",
    DEFS],
   "First, a written definitions spec (" + DEFS + ") stating every rule (" + RULES + ") and the key-finding procedure "
   "from cited sources only (Huron 2001 for the voice-leading rules; Krumhansl and Kessler 1982, Temperley 1999 and "
@@ -630,7 +630,7 @@ F(179, "E51 theory-checker precision, recall and disagreement", "AB",
     "brute-force check; no listening and no judgement calls; categories are reported as counts, not as accuracy."),
    ("Threshold tuning?", "On the development split only, frozen before the test split is read."),
    ("Failing rule?", "Named in the result and on its metric card; product fixes are separate bugs.")],
-  "Experiment via the R6-002 runner (`python -I scripts/r6/run_experiment.py E51`), which checks the frozen entry hash, calls only `midigenesis_ws studio` commands (R6-061) with JSON in and out and writes the manifest, attempts.jsonl, deviations.md and the result file with its outcome. No product source changes in this feature, so mg_core stays Qt-free and nothing new links Qt. Test approach: the research ctest runs the entry on its dry-run or mock path and checks the manifest fields, the result schema and the outcome word before the registered run.")
+  "Experiment via the R6-002 runner (`python -I scripts/experiments/run_experiment.py E51`), which checks the frozen entry hash, calls only `midigenesis_ws studio` commands (R6-061) with JSON in and out and writes the manifest, attempts.jsonl, deviations.md and the result file with its outcome. No product source changes in this feature, so mg_core stays Qt-free and nothing new links Qt. Test approach: the research ctest runs the entry on its dry-run or mock path and checks the manifest fields, the result schema and the outcome word before the registered run.")
 
 F(180, "E52 key-estimation accuracy, agreement and chord-map circularity", "AB",
   [R + "002", R + "007", R + "061", R + "177", R + "178", R + "218"], "T29", "experiment", "offline",
@@ -647,7 +647,7 @@ F(180, "E52 key-estimation accuracy, agreement and chord-map circularity", "AB",
    ("Consequence for R6-007?", "None to its design: R6-007 already uses KeyEvidence::NotesOnly, which R6-177's "
     "notes_only mode reproduces byte for byte. E52 measures that mode; classes where it misses keys are reported by R6-007 as low confidence, and "
     "the shipped mode's chord-following is reported as a property of estimateKey and its existing callers.")],
-  "Experiment via the R6-002 runner (`python -I scripts/r6/run_experiment.py E52`), which checks the frozen entry hash, calls only `midigenesis_ws studio` commands (R6-061) with JSON in and out and writes the manifest, attempts.jsonl, deviations.md and the result file with its outcome. No product source changes in this feature, so mg_core stays Qt-free and nothing new links Qt. Test approach: the research ctest runs the entry on its dry-run or mock path and checks the manifest fields, the result schema and the outcome word before the registered run.")
+  "Experiment via the R6-002 runner (`python -I scripts/experiments/run_experiment.py E52`), which checks the frozen entry hash, calls only `midigenesis_ws studio` commands (R6-061) with JSON in and out and writes the manifest, attempts.jsonl, deviations.md and the result file with its outcome. No product source changes in this feature, so mg_core stays Qt-free and nothing new links Qt. Test approach: the research ctest runs the entry on its dry-run or mock path and checks the manifest fields, the result schema and the outcome word before the registered run.")
 
 # ---------------------------------------------------------------- experiments
 X(49, "MGL grammar-fuzz census",

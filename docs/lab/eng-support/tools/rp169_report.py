@@ -109,7 +109,7 @@ for cid, what, r6 in [
     ("r_stats", "validated statistics (Wilcoxon, bootstrap, TOST, Wilson, ...)", ["R6-127"]),
     ("r_compare", "hash / event diff / F1 / correlation between arms", ["R6-002"]),
     ("r_corpus", "recorded-plan corpus loader (MG-286, MG-642) with mgl_sha256 checks", ["R6-220"]),
-    ("r_trivial", "trivial generator controls (scripts/r6/controls/trivial.py)", ["R6-223"]),
+    ("r_trivial", "trivial generator controls (scripts/experiments/validity.py; planned as scripts/r6/controls/trivial.py, path map RP-182)", ["R6-223"]),
     ("r_kill", "process kill at sampled points (TerminateProcess)", ["R6-026"]),
     ("r_egress", "out-of-process endpoint polling (Get-NetTCPConnection)", ["R6-048"]),
     ("r_pipeline", "unattended orchestrator, journal, clean-room rebuild", ["R6-076", "R6-077", "R6-080"]),

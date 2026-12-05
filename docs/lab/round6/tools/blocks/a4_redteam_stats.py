@@ -61,7 +61,7 @@ PYONLY = ("Python 3 standard library only, run with `python -I` (no numpy, no th
           "change except ctest registration lines; mg_core (src/core, midi, theory, generators, analysis, evolution, "
           "export) is untouched and stays Qt-free; scripts reach the product only through the shipped studio CLI "
           "and the R6-002 runner, never by linking or importing product code; at most 4 helper processes at once; "
-          "statistics come only from the one package scripts/r6/stats/ created by R6-002 (no second Holm, BH, Wilcoxon "
+          "statistics come only from the one package scripts/experiments/stats.py created by R6-002 (no second Holm, BH, Wilcoxon "
           "or bootstrap), imported after an explicit sys.path insert because `python -I` leaves the script directory "
           "off sys.path.")
 STATS_ONLY = ("Pure functions over JSON tables; no CLI call, no file outside the feature's own paths is written; "
@@ -96,16 +96,16 @@ th("T23", "C20-R3, C13-R4, C13-R2, C14-R1, C14-R4 (and the statistics of every R
 # ---------------------------------------------------------------- V statistical honesty (build)
 F(121, "Power and MDE calculator in the one stats package", "V", [R + "002"], "T23", "build",
   "offline", ["C20-R3", "C13-R4"], [],
-  ["scripts/r6/stats/power.py", "scripts/r6/stats/size_entry.py", "scripts/r6/stats/tests/test_power.py"],
-  "Add power.py to the one statistics package scripts/r6/stats/ that R6-002 creates (review finding 5: a package, no "
-  "scripts/r6/stats.py module beside it, and no second Holm, BH, Wilcoxon or bootstrap anywhere in Round 6; the "
+  ["scripts/experiments/stats.py", "scripts/experiments/stats.py", "tests/r6/stats/test_power.py"],
+  "Add power.py to the one statistics package scripts/experiments/stats.py that R6-002 creates (review finding 5: a package, no "
+  "scripts/experiments/stats.py module beside it, and no second Holm, BH, Wilcoxon or bootstrap anywhere in Round 6; the "
   "R6-002 package mirrors include/midigenesis/analysis/paired_stats.h: Wilcoxon signed-rank with zero differences dropped, "
   "mid-ranks for ties and exact p up to the same limit, Holm with not-run members at p = 1, matched-pairs "
   "rank-biserial, percentile bootstrap with quantile7 (the paired_stats quantile7 definition, R type 7)): power and "
   "MDE for the Round 6 designs (paired Wilcoxon signed-rank and sign test by seeded simulation under a location shift, "
   "exact McNemar by enumeration over discordant counts, Wilson and Newcombe interval precision, TOST power for a "
   "declared margin, Spearman interval half-width, and the cluster design effect 1+(m-1)ICC); `python -I "
-  "scripts/r6/stats/size_entry.py E-NN` prints the n needed for power 0.8 at the entry's family-adjusted alpha and "
+  "scripts/experiments/stats.py E-NN` prints the n needed for power 0.8 at the entry's family-adjusted alpha and "
   "declared effect of interest, and the MDE at the frozen n; the runner writes the MDE and, for every significant "
   "result, the type S and type M error estimates at the achieved n into result.json. Parity with paired_stats.h is "
   "R6-002's check (governance.r6_stats_parity); power simulations call the package's Wilcoxon and sign tests, so "
@@ -118,7 +118,7 @@ F(121, "Power and MDE calculator in the one stats package", "V", [R + "002"], "T
   "Carlo error (simulated cases); power.py calls the package's statistical tests and defines none of its own; an entry "
   "whose frozen n gives power below 0.8 is refused at freeze unless it is "
   "labelled `precision-only` with a target interval half-width",
-  ["scripts/r6/stats/tests/power_reference.json", ".autonomy/evidence/<MG>/power-selftest.json"],
+  ["tests/r6/stats/power_reference.json", ".autonomy/evidence/<MG>/power-selftest.json"],
   "Behaviour: every Round 6 entry states before the run what effect it could detect and every result states its MDE "
   "and type S/M risk (C20-R3: negatives delimit only what the test could detect), from one statistics implementation "
   "checked against the shipped C++ one. Basis: " + FAUL + "; " + GC + ".",
@@ -133,7 +133,7 @@ F(121, "Power and MDE calculator in the one stats package", "V", [R + "002"], "T
    ("Clustered units?", "Design effect from the entry's declared ICC (default 0.3 when none is declared, a "
     "conservative value) applied to the number of units; the entry records which ICC was used."),
    ("Imports under `python -I`?", "`-I` leaves the script directory off sys.path, so every Round 6 script inserts "
-    "scripts/r6/ explicitly (`sys.path.insert(0, <its own scripts/r6 directory>)`) before `from stats import ...`, as "
+    "scripts/experiments/ explicitly (`sys.path.insert(0, <its own scripts/experiments directory>)`) before `from stats import ...`, as "
     "existing repository scripts do; the governance test runs each entry point with `python -I` to prove it."),
    ("Who calls size_entry?", "The feature agent of each experiment, before freeze; the runner refuses a frozen entry "
     "without an `mde` field.")],
@@ -141,8 +141,8 @@ F(121, "Power and MDE calculator in the one stats package", "V", [R + "002"], "T
 
 F(122, "Equivalence testing (TOST) and null-result wording guard", "V", [R + "121"], "T23", "build", "offline",
   ["C20-R3", "C13-R4"], [],
-  ["scripts/r6/stats/tost.py", "scripts/r6/stats/wording.py", "scripts/r6/stats/tests/test_tost.py",
-   "scripts/r6/stats/tests/test_wording.py"],
+  ["scripts/experiments/stats.py", "scripts/experiments/stats.py", "tests/r6/stats/test_tost.py",
+   "tests/r6/stats/test_wording.py"],
   "Two one-sided tests against a smallest effect size of interest declared in the frozen entry: paired location "
   "(Wilcoxon-based TOST and Hodges-Lehmann 90% interval inclusion), paired proportions (Newcombe paired score interval), "
   "independent proportions (Newcombe hybrid score interval), and correlations (Fisher z); every result gets one of "
@@ -154,7 +154,7 @@ F(122, "Equivalence testing (TOST) and null-result wording guard", "V", [R + "12
   "TOST p-values and intervals match hand-computed values; a planted result.md that says 'no effect' with an "
   "inconclusive outcome fails the guard, the corrected wording passes; an entry with a null branch but no margin is "
   "refused at freeze",
-  ["scripts/r6/stats/tests/tost_reference.json", "scripts/r6/stats/tests/wording_cases/"],
+  ["tests/r6/stats/tost_reference.json", "tests/r6/stats/wording_cases/"],
   "Behaviour: a Round 6 null can be stated as equivalence within a declared margin only when the data show it, and "
   "never as 'no effect' otherwise (C20-R3). Basis: " + LAK17 + "; " + LAK18 + "; " + NEWP + "; " + NEWI + ".",
   "A planted 'no effect' sentence over an inconclusive result passes the guard, or a TOST value differs from its "
@@ -171,8 +171,8 @@ F(122, "Equivalence testing (TOST) and null-result wording guard", "V", [R + "12
 
 F(123, "Multiplicity registry with claim-reason families declared before any run", "V", [R + "121"], "T23", "build",
   "offline", ["C20-R3", "C14-R1"], [],
-  ["scripts/r6/stats/fdr.py", "scripts/r6/stats/registry/build_registry.py", "scripts/r6/stats/registry/multiplicity.json",
-   "scripts/r6/stats/tests/test_multiplicity.py"],
+  ["scripts/experiments/stats.py", "scripts/experiments/stats.py", "scripts/experiments/multiplicity.json",
+   "tests/r6/stats/test_multiplicity.py"],
   "Build one registry of every hypothesis test of every Round 6 entry from the frozen experiments-r6.md (lead decision "
   "D5, review 3 F4): the registry reads the machine-readable entry fields `methods`, `fallback`, `family`, `moves` "
   "and `support_rule`; each inferential contrast entry names `family: Cxx-Rn`, the one claim reason its primary "
@@ -184,7 +184,7 @@ F(123, "Multiplicity registry with claim-reason families declared before any run
   "and moves no reason; secondaries form one exploratory family per entry (Benjamini-Hochberg at q 0.05, labelled "
   "exploratory, never used to back a reason; E43's per-metric verdicts sit there); adjustments call the "
   "package's Holm (R6-002, mirroring paired_stats.h holm) and the package's one Benjamini-Hochberg function, which "
-  "this feature adds as scripts/r6/stats/fdr.py (paired_stats.h has no BH); nothing else implements either; the "
+  "this feature adds as scripts/experiments/stats.py (paired_stats.h has no BH); nothing else implements either; the "
   "registry is frozen with its sha256 beside the entry hashes and checked by the runner; R6-090 computes the "
   "adjusted p-values once, after every family member has reported on the frozen evidence build, and a member that "
   "did not run counts as p = 1 and is listed; any p-value in a result file without a registry key is refused; adding or moving a test after freeze requires a "
@@ -197,7 +197,7 @@ F(123, "Multiplicity registry with claim-reason families declared before any run
   "match reference values; a planted unregistered p-value and a planted post-freeze family edit are refused; a planted "
   "reason family with two entries is adjusted across both, not per entry; an entry result file that writes an "
   "adjusted p or an outcome derived from one is refused (only R6-090 writes them)",
-  ["scripts/r6/stats/registry/multiplicity.json", ".autonomy/evidence/<MG>/registry-hash.txt"],
+  ["scripts/experiments/multiplicity.json", ".autonomy/evidence/<MG>/registry-hash.txt"],
   "Behaviour: the multiplicity families of the whole round are declared per claim reason before any data and cannot "
   "change silently, so the number of false supports per reason is controlled (C20-R3; C14-R1's per-pair conflict tests sit in "
   "one family). Basis: " + BH + "; " + SIMM + ".",
@@ -225,7 +225,7 @@ F(123, "Multiplicity registry with claim-reason families declared before any run
 
 F(124, "Effect sizes with cluster bootstrap, BCa and Newcombe intervals", "V", [R + "121"], "T23", "build", "offline",
   ["C13-R4", "C14-R1", "C20-R3"], [],
-  ["scripts/r6/stats/effects.py", "scripts/r6/stats/tests/test_effects.py"],
+  ["scripts/experiments/stats.py", "tests/r6/stats/test_effects.py"],
   "Effect sizes every result row carries: Hodges-Lehmann shift, matched-pairs rank-biserial with the count of zero "
   "differences beside it, paired and unpaired risk differences with Newcombe intervals, conditional odds ratio for "
   "McNemar with an exact interval, Spearman and Kendall tau-b with bootstrap intervals, and seed-vs-brief variance "
@@ -238,7 +238,7 @@ F(124, "Effect sizes with cluster bootstrap, BCa and Newcombe intervals", "V", [
   ["governance.r6_stats_effects"],
   "Values match hand-computed tables; a clustered planted table (8 clusters x 10 identical cases) gives the wider "
   "clustered interval, not the case-level one; the zero count appears next to every rank-biserial value",
-  ["scripts/r6/stats/tests/effects_reference.json"],
+  ["tests/r6/stats/effects_reference.json"],
   "Behaviour: every Round 6 result states an effect size with an interval at the declared unit, so no result is "
   "reported as a bare p-value and no clustered design gets a case-level interval (C13-R4, C14-R1). Basis: " + EF79 +
   "; " + EF87 + "; " + DCE + "; " + NEWI + "; " + NEWP + ".",
@@ -257,7 +257,7 @@ F(124, "Effect sizes with cluster bootstrap, BCa and Newcombe intervals", "V", [
 
 F(125, "Multiverse and specification-curve engine", "V", [R + "124", R + "123"], "T23", "build", "offline",
   ["C20-R3", "C14-R4", "C13-R2"], [],
-  ["scripts/r6/stats/multiverse.py", "scripts/r6/stats/tests/test_multiverse.py"],
+  ["scripts/experiments/stats.py", "tests/r6/stats/test_multiverse.py"],
   "An entry (or the sensitivity entry E39) declares analysis-choice dimensions with their options and marks the "
   "preregistered option; the engine enumerates the full factorial (above 512 specifications a seeded stratified "
   "sample of 512), re-runs only the analysis over the stored raw data of the run (never new CLI runs), and writes a "
@@ -269,7 +269,7 @@ F(125, "Multiverse and specification-curve engine", "V", [R + "124", R + "123"],
   ["governance.r6_multiverse"],
   "A planted robust table is labelled robust, a planted fragile one (effect present under one unknown-value policy "
   "only) fragile; the engine never changes the primary result or writes outside the entry's results folder",
-  ["scripts/r6/stats/tests/multiverse_reference.json"],
+  ["tests/r6/stats/multiverse_reference.json"],
   "Behaviour: every final confirmatory Round 6 primary can be shown with how much it depends on analysis choices, including the "
   "unknown-value policy (C14-R4) and the reference used (C13-R2). Basis: " + STE + "; " + SCA + "; " + SILB + ".",
   "A planted fragile result is labelled robust, or the engine alters the frozen primary.",
@@ -284,8 +284,8 @@ F(125, "Multiverse and specification-curve engine", "V", [R + "124", R + "123"],
 
 F(126, "Automatic preregistration-deviation report", "V", [R + "002"], "T23", "build", "offline",
   ["C20-R3", "C20-R4"], [],
-  ["scripts/r6/stats/deviation.py", "scripts/r6/stats/tests/test_deviation.py",
-   "scripts/r6/stats/tests/planted_deviations/"],
+  ["scripts/experiments/stats.py", "tests/r6/stats/test_deviation.py",
+   "tests/r6/stats/planted_deviations/"],
   "Compare each frozen entry with what the run did, from the run manifest, attempts.jsonl, the runner's log of "
   "statistics calls and result.json: planned vs achieved n per arm; arms declared vs run; primary and secondary "
   "metrics declared vs computed; analysis functions declared vs called; exclusions outside the declared rules; "
@@ -300,7 +300,7 @@ F(126, "Automatic preregistration-deviation report", "V", [R + "002"], "T23", "b
   "committed after the run, D7 unlogged analysis run, D8 impossible predicted direction, D9 set value differs from "
   "effective value, D10 internal-only registration) is reported with the right class; a clean synthetic run reports "
   "none",
-  ["scripts/r6/stats/tests/planted_deviations/", ".autonomy/evidence/<MG>/deviation-selftest.json"],
+  ["tests/r6/stats/planted_deviations/", ".autonomy/evidence/<MG>/deviation-selftest.json"],
   "Behaviour: no Round 6 deviation from a frozen entry can stay undisclosed, unlike D1-D10 in Round 5 (C20-R3, "
   "C20-R4). Basis: " + NOS + "; " + OBE + ".",
   "A planted deviation class is missed, or a clean run reports a deviation.",
@@ -318,9 +318,9 @@ F(126, "Automatic preregistration-deviation report", "V", [R + "002"], "T23", "b
 F(127, "Statistics library validation", "V",
   [R + "002", R + "121", R + "122", R + "123", R + "124", R + "125", R + "126"], "T23", "build", "offline",
   ["C20-R3", "C13-R4"], [],
-  ["scripts/r6/stats/validate/", "scripts/r6/stats/validated_methods.json", "scripts/r6/stats/tests/test_reference_values.py",
-   "scripts/r6/stats/tests/sim_cluster_bootstrap.py"],
-  "Validate the one statistics package (scripts/r6/stats/) before any confirmatory analysis uses it, as a build feature "
+  ["tests/r6/stats/validate/", "scripts/experiments/validated_methods.json", "tests/r6/stats/test_reference_values.py",
+   "tests/r6/stats/sim_cluster_bootstrap.py"],
+  "Validate the one statistics package (scripts/experiments/stats.py) before any confirmatory analysis uses it, as a build feature "
   "with no experiment entry (lead decision D4: the former calibration entry is reshaped; simulating the coverage of "
   "textbook methods adds no evidence). The method list is exactly the VALIDATED_METHODS ids of the Round 6 tables, "
   "which every entry's machine-readable `methods` and `fallback` fields draw from (review 3 F4): " + VM_LIST + ". "
@@ -332,7 +332,7 @@ F(127, "Statistics library validation", "V",
   "beside them, never typed in by hand. (2) One simulation, the only open question of Round 5 (D4: Wilson over 80 cases "
   "in 8 clusters): coverage of the cluster bootstrap (R6-124) for a proportion and a paired location shift with k = 8, "
   "12, 16 and 24 clusters, ICC 0.1 and 0.3, 1,000 replications x 999 resamples, seed 20261203, at most 4 worker "
-  "processes. (3) The result is scripts/r6/stats/validated_methods.json, written by this feature: exactly one row per "
+  "processes. (3) The result is scripts/experiments/validated_methods.json, written by this feature: exactly one row per "
   "VALIDATED_METHODS id (no other id), with its reference-test status and, for the cluster bootstrap, the smallest "
   "cluster count at which coverage is at least 0.93. The R6-002 runner reads this file and refuses any analysis whose "
   "entry `methods` or `fallback` names an id that is absent from the file or not passed (`not_run: "
@@ -348,7 +348,7 @@ F(127, "Statistics library validation", "V",
   "the smallest validated k; validated_methods.json is generated, never hand-edited; a planted entry using an "
   "unlisted method id is refused as `not_run: method_not_validated`, and a planted miscalibrated method "
   "(case-level Wilson on the D4 shape) is flagged; tests named here pass",
-  ["scripts/r6/stats/validated_methods.json", ".autonomy/evidence/<MG>/stats-validation.json",
+  ["scripts/experiments/validated_methods.json", ".autonomy/evidence/<MG>/stats-validation.json",
    ".autonomy/evidence/<MG>/cluster-bootstrap-coverage.json"],
   "Behaviour: no Round 6 number is computed by a statistics function whose output was not checked against a reference, "
   "and clustered intervals are used only at cluster counts where they keep their coverage (C20-R3, C13-R4). Basis: " +
@@ -388,10 +388,10 @@ F(128, "E39 specification curve over the final confirmatory primaries", "V",
    ("Does a fragile label change the entry's outcome?", "No: the frozen outcome and R6-090's Holm adjustment stand; the "
     "label is reported beside them and never adds a p-value to any family.")],
   "Architecture: the R6-002 runner reads the frozen entry E39 (hash-checked) and drives only "
-  "scripts/r6/stats/multiverse.py over stored raw data of the final confirmatory primaries listed in the R6-123 "
+  "scripts/experiments/stats.py over stored raw data of the final confirmatory primaries listed in the R6-123 "
   "registry (hash-checked against their manifests); no product binary is run; the experiment adds only `python -I` "
   "scripts and frozen inputs under tests/r6/e39/ and writes results to docs/lab/engineering/rounds/round6/results/E-39/ with manifest, "
-  "attempts and deviations. Qt-free boundary: no product source, CMake or link change; the scripts insert scripts/r6/ "
+  "attempts and deviations. Qt-free boundary: no product source, CMake or link change; the scripts insert scripts/experiments/ "
   "into sys.path explicitly and import the one stats package. Tests: research.r6_e39 first runs the runner self-check "
   "and a dry run on planted robust and fragile tables (labels must come out robust and fragile), then the registered "
   "run.")

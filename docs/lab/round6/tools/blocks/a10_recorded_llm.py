@@ -54,7 +54,7 @@ BRIEF_SCHEMA = "tests/fixtures/r6/brief-targets.schema.json"
 MGL_DOCS = "docs/mgl/README.md, docs/mgl/mgl-1.schema.json and the docs/samples/*.mgl examples"
 SEAL_FORMAT = ("one line per file `<sha256>  <relative path>` sorted by path, then one line `set <sha256>` where the "
                "set hash is the sha256 of the preceding lines joined with LF")
-INSTRUMENT_PATHS = ("scripts/r6/, docs/lab/round6/experiments-r6.md, any part of docs/lab/round6/prompts.md other "
+INSTRUMENT_PATHS = ("scripts/experiments/, docs/lab/round6/experiments-r6.md, any part of docs/lab/round6/prompts.md other "
                     "than the preamble and its own section, tests/fixtures/r6/ other than its own files, and "
                     "src/analysis/, src/evolution/ and any metric, adherence or theory code")
 from r6_themes import th, OFF
@@ -69,15 +69,15 @@ QW = MG286 + "real-qwen-ctx66048-20261202T0220Z/"
 PROMPTS = "docs/lab/engineering/protocol/prompts/tuning.json"
 HOLDOUT = "docs/lab/engineering/protocol/prompts/holdout.json"
 PREREG = "docs/lab/engineering/protocol/preregistration-v1.json"
-HATTR = "scripts/r6/corpus/holdout_attributes.json"
+HATTR = "scripts/experiments/holdout_attributes.json"
 # RP-175 (E63): one attribute set for both prompt sets, from the prompt text only.
 TEXTONLY = ("the same attribute set in both prompt sets, taken from the prompt text only (key tonic, mode, tempo and "
             "metre where the text states them); an attribute given only as a hint outside the text, such as the tempo "
             "hint of P001..P040, is excluded from scoring, so P-text is never scored on information it does not "
             "receive (the R6-220 sidecars mark each attribute's source as `text` or `hint`; the sealed briefs' sidecars "
             "mark each field `stated_in_text`)")
-LOADER = "scripts/r6/corpus/loader.py"
-ATTR = "scripts/r6/corpus/prompt_attributes.json"
+LOADER = "scripts/experiments/corpus.py"
+ATTR = "scripts/experiments/prompt_attributes.json"
 X8 = "docs/lab/paper/exp/x8-results.md"
 REC = ("Recorded data only, read through the R6-220 corpus loader (" + LOADER + ") with every plan file checked against "
        "its cell's mgl_sha256; zero provider calls and zero outbound connections; recorded model ids and dates are "
@@ -88,7 +88,7 @@ REC_SEEDS = ("Recorded seeds as stored in cells.jsonl (Claude 2026 and 7; Qwen 2
              "compiler full version and flags, engine version; binary sha256 informational, R6-003); evidence files pinned by sha256; entry hash checked by the R6-002 runner.")
 REC_EXCL = ("Failed cells are never excluded: intention-to-treat scores them as failures. Only a plan file whose sha256 "
             "differs from its cell is excluded, each listed in attempts.jsonl; no exclusion based on a metric value.")
-RUNNER = ("Experiment via the R6-002 runner (`python -I scripts/r6/run_experiment.py E{n}`), which checks the frozen "
+RUNNER = ("Experiment via the R6-002 runner (`python -I scripts/experiments/run_experiment.py E{n}`), which checks the frozen "
           "entry hash, refuses a build other than the R6-230 evidence build (`not_run: wrong_build`), reads recorded data "
           "only through the R6-220 loader, calls only `midigenesis_ws studio` commands "
           "(R6-061) with JSON in and out and writes the manifest, attempts.jsonl, deviations.md and the result file "
@@ -124,7 +124,7 @@ th("T31", "C01-R1, C01-R2, C01-R3, C02-R4, C05-R1, C06-R1, C11-R1, C12-R1, C13-R
 # ---------------------------------------------------------------- AD features
 F(220, "Recorded-plan corpus loader and source census", "AD", [R + "001"], "T31", "build", "offline",
   ["C12-R1", "C11-R1", "C05-R1"], [],
-  [LOADER, "scripts/r6/corpus/sources.json", ATTR, HATTR, "tests/r6/corpus/",
+  [LOADER, "scripts/experiments/corpus_sources.json", ATTR, HATTR, "tests/r6/corpus/",
    "docs/lab/engineering/rounds/round6/results/corpus-census.json"],
   "One stdlib Python loader (`python -I`) that is the only reader of recorded LLM data in Round 6: it yields one "
   "deduplicated record per recorded call or cell with source, provider, recorded model id and date, arm, prompt, seed, "
@@ -154,14 +154,14 @@ F(220, "Recorded-plan corpus loader and source census", "AD", [R + "001"], "T31"
   "Any entry opens an evidence file directly, or the census differs from the files on disk.",
   "Committed MG-286, MG-375, MG-201 and MG-642 evidence (read-only); " + PROMPTS + "; " + HOLDOUT + ".",
   [("Why one loader?", "So E02, E13, E29, E44, E56-E60, E63-E65, E07 and the critique entries count the same records; a "
-    "governance test fails if any scripts/r6 file other than the loader opens a path under .autonomy/evidence/."),
+    "governance test fails if any scripts/experiments file other than the loader opens a path under .autonomy/evidence/."),
    ("Attributes from the LLM's own plan?", "No: attributes come from the prompt text and hints only, by a written "
     "rule, so the score cannot read the plan being scored."),
    ("Holdout prompts used before?", "No MG-286 cell uses P031..P040 (checked by the census) and MG-286 never ran its "
     "sealed final evaluation; the prompts are committed and visible, so they are new units but not sealed ones."),
    ("A4 cells?", "Kept as records; they share mgl_sha256 with the claude-direct-mgl cell of the same prompt and seed, "
     "which the census states.")],
-  "Python stdlib only under scripts/r6/corpus/ with `python -I`; no C++ or CMake, so the Qt-free core is untouched. "
+  "Python stdlib only under scripts/experiments/corpus.py with `python -I`; no C++ or CMake, so the Qt-free core is untouched. "
   "Tests run the loader on a fixture tree copied from the cell and wire schemas and on the committed evidence, and "
   "compare the census with the X8 counts in " + X8 + ".")
 
@@ -200,7 +200,7 @@ F(245, "Sealed holdout authoring", "AD", [R + "001"], "T31", "research-only", "o
 
 F(235, "Holdout unseal and verification after the evidence build freeze", "AD", [R + "004", R + "230", R + "245"], "T31",
   "research-only", "offline", [], [],
-  ["tests/fixtures/r6/holdout/", "scripts/r6/corpus/unseal_holdout.py", "tests/r6/holdout/"],
+  ["tests/fixtures/r6/holdout/", "scripts/experiments/corpus.py", "tests/r6/holdout/"],
   "Unseal the sealed holdout set written by R6-245 (30 briefs with target sidecars and 12 MGL songs, 72 files listed "
   "in sealed.sha256, kept in the main "
   "checkout's gitignored " + HOLDOUT_DIR + ", with only tests/fixtures/r6/holdout/sealed.sha256 committed before "
@@ -251,7 +251,7 @@ F(198, "E56 descriptive re-analysis of the MG-286 recorded arms", "AD",
 F(221, "E57 descriptive re-measurement: LLM plan vs parser-only route on the tuning prompts", "AD",
   [R + "002", R + "007", R + "009", R + "011", R + "061", R + "166", R + "220"], "T31", "experiment", "offline",
   ["C01-R1", "C01-R2", "C02-R4", "C13-R1"], ["E57"],
-  ["tests/r6/e57/", "scripts/r6/corpus/random_plans.py", "docs/lab/engineering/rounds/round6/results/E-57/"],
+  ["tests/r6/e57/", "scripts/experiments/corpus.py", "docs/lab/engineering/rounds/round6/results/E-57/"],
   "Run E57 (weight reanalysis): the accepted recorded plans of each LLM arm re-realised with their cell seeds "
   "(`studio reproduce`, R6-009) next to the parser-only stand-ins P-text and P-hint and the current-build A0-A3 engines "
   "(`studio lab arm`, R6-011) on the same 30 tuning prompts and seeds, all scored by `studio adherence` (R6-007, "
@@ -335,7 +335,7 @@ F(222, "E58 recorded-plan re-analysis: recompile drift by cause, constructs, rep
 F(223, "E59 trivial-generator controls for the headline metrics, per provider and one import path", "AD",
   [R + "002", R + "004", R + "005", R + "006", R + "061", R + "069", R + "220"], "T31", "experiment", "offline",
   ["C13-R1", "C13-R2", "C02-R4"], ["E59"],
-  ["tests/r6/e59/", "scripts/r6/controls/trivial.py", "docs/lab/engineering/rounds/round6/results/E-59/"],
+  ["tests/r6/e59/", "scripts/experiments/validity.py", "docs/lab/engineering/rounds/round6/results/E-59/"],
   "Run E59: a stdlib script writes three trivial generators as SMF (a constant repeated chord, a diatonic arpeggio "
   "loop and uniform random notes, each at the R6-004 songs' lengths and tempi); every arm, references included (the "
   "R6-004 songs and the re-realised recorded plans exported to SMF), is imported into a fresh workspace through the "
@@ -344,7 +344,7 @@ F(223, "E59 trivial-generator controls for the headline metrics, per provider an
   ["research.r6_e59"], "Registered analysis ran; per-metric separation recorded per reference set with manifest",
   ["docs/lab/engineering/rounds/round6/results/E-59/result.md", "docs/lab/engineering/rounds/round6/results/E-59/per-metric.json"],
   "See E59.", "See E59 null rule.",
-  FIX + "; recorded plans via the R6-220 loader; trivial controls from scripts/r6/controls/trivial.py (seed 20261203).",
+  FIX + "; recorded plans via the R6-220 loader; trivial controls from scripts/experiments/validity.py (seed 20261203).",
   [("Why trivial generators?", "A metric that ranks a constant chord or random notes like a song carries no "
     "information about songs; this is the known-bad control the paper audit asked for."),
    ("Why one import path?", "The legacy import has no sections and no chord map; scoring natively compiled references "
@@ -429,12 +429,17 @@ F(229, "E65 X2c adherence over the non-default genre presets", "AD",
   "and checks the manifest fields, the result schema and the outcome word.")
 
 # ---------------------------------------------------------------- AD experiments
+# RP-182 (2026-12-05): frozen experiment entries keep the paths they were frozen with (scripts/r6 layout); the
+# mapping to scripts/experiments is in docs/lab/round6/experiments-path-map.md. Never refreeze for a rename.
+REC_FROZEN = REC.replace(LOADER, "scripts/r6/corpus/loader.py")
+HATTR_FROZEN = "scripts/r6/corpus/holdout_attributes.json"
+
 X(56, "Descriptive re-analysis of the MG-286 recorded arms (P001..P030)",
   "On the 30 MG-286 prompts, how do the recorded Claude arms (direct MGL, MGL with two read-only tools, A4 = direct "
   "plan plus the offline MG-281 refinement) and the recorded Qwen arms (direct MGL, MGL with tools) compare on the "
   "stated-attribute adherence of their re-realised accepted plans, re-described on the evidence build?",
   ["C05-R1", "C01-R2", "C02-R4", "C11-R1"], ["R6-198"],
-  "Re-analysis of units X8 already examined (weight reanalysis; descriptive, no family, moves no claim). " + REC +
+  "Re-analysis of units X8 already examined (weight reanalysis; descriptive, no family, moves no claim). " + REC_FROZEN +
   " Known X8 counts, stated before the run: tempo, key and metre were met per-protocol by 100% of the accepted plans "
   "of both Claude arms; claude-direct-mgl has 28 ok and 2 failed cells at seed 2026 and claude-tools 30 ok, so the ITT "
   "difference between the Claude arms comes only from those 2 failed cells. An accepted plan is a cell with `status "
@@ -468,7 +473,7 @@ X(57, "LLM plan plus engines vs the parser-only route on the tuning prompts (des
   "its adherence drop when it is scored against another prompt's brief?",
   ["C01-R1", "C01-R2", "C02-R4", "C13-R1"], ["R6-221"],
   "Re-analysis of units X8 already examined (weight reanalysis; descriptive, no family, moves no claim; the "
-  "confirmatory test on new units is E63). " + REC + " Known X8 counts, stated before the run: at seed 2026, key "
+  "confirmatory test on new units is E63). " + REC_FROZEN + " Known X8 counts, stated before the run: at seed 2026, key "
   "discordant pairs claude-direct-mgl vs P-text b = 10, c = 2, and P-hint has the same key outcomes as P-text (the hint "
   "never changes the key); P-text and P-hint met the stated key in 20 of 30 prompts (misses: hyphenated accidentals "
   "and bare tonics). Arms per provider: the LLM arms (claude-direct-mgl, claude-tools; local-llm, local-llm-tools), "
@@ -516,7 +521,7 @@ X(63, "Parser-only route on held-out phrasings: non-inferiority of held-out cove
   "here on the same build, grammar and seeds and checked equal to E57's P-text value at seed 2026 (R6-221). " +
   PTEXT_GRAMMAR + "; this entry is registered for the merged key-parser state, and the tempo-parser state is the one "
   "evidence-build.json records. Scoring: `studio adherence` (R6-007) against each prompt's own stated attributes (" +
-  HATTR + " for P031..P040, the tuning sidecar for P001..P030, the sealed briefs' sidecars), with " + TEXTONLY + "; "
+  HATTR_FROZEN + " for P031..P040, the tuning sidecar for P001..P030, the sealed briefs' sidecars), with " + TEXTONLY + "; "
   "tempo with the R6-007 tolerance; key from KeyEvidence::NotesOnly. "
   "Secondary null: the same held-out realisations scored against the attributes of a fixed derangement of the 40 "
   "held-out prompts (seed 20261203, committed before the run).",
@@ -562,7 +567,7 @@ X(58, "Recorded-plan re-analysis: recompile drift by cause, constructs, repair f
   "much of the score variance is prompt versus engine seed?",
   ["C20-R2", "C01-R2", "C06-R1", "C11-R1"], ["R6-222"],
   "Re-analysis of the frozen recorded set X8 already examined (weight reanalysis; descriptive, no family, moves no "
-  "claim). " + REC + " Parts: (1) recompile every accepted plan with its cell seed on the evidence build and compare "
+  "claim). " + REC_FROZEN + " Parts: (1) recompile every accepted plan with its cell seed on the evidence build and compare "
   "with the recorded midi_sha256; every mismatch is classified by a cause frozen here before the run: (a) R6-013 "
   "CADENCE realisation (plans with a CADENCE statement; X8 lists `mgl.compile.unrealized` in 38 of 54 and 23 of 55 "
   "Claude plans), (b) R6-015 energy and density fix (plans with ENERGY ramps or density values), (c) export version-1 "
@@ -596,13 +601,13 @@ X(59, "Trivial-generator controls for the headline metrics (per provider, one im
   "Does the composite, and does each headline metric, separate real songs from a constant chord, an arpeggio loop and "
   "random notes when every arm enters through the same import path?",
   ["C13-R1", "C13-R2", "C02-R4"], ["R6-223"],
-  "Three trivial generators (constant repeated chord, diatonic arpeggio loop, uniform random notes; scripts/r6/"
-  "controls/trivial.py, seed 20261203) at the lengths and tempi of the R6-004 songs. Every arm is scored on the same "
+  "Three trivial generators (constant repeated chord, diatonic arpeggio loop, uniform random notes; "
+  "scripts/r6/controls/trivial.py, seed 20261203) at the lengths and tempi of the R6-004 songs. Every arm is scored on the same "
   "representation: the references (the R6-004 songs, primary; the re-realised accepted recorded plans of each "
   "provider, secondary) are exported to SMF and re-imported through the same legacy MIDI import as the controls "
   "(src/workspace/legacy_import.cpp), so metrics that read declared structure cannot separate by representation. "
   "Scores from `studio analyze` (R6-069) and the R6-005 report; metric directions from the R6-006 cards. Reference "
-  "sets are never pooled: R6-004 songs, Claude plans and Qwen plans are reported separately (" + REC + "). Headline "
+  "sets are never pooled: R6-004 songs, Claude plans and Qwen plans are reported separately (" + REC_FROZEN + "). Headline "
   "metrics: the composite (primary) and every metric the paper cites, listed in the entry before the run.",
   "Primary: 24 R6-004 songs vs 72 controls per generator (24 lengths x 3 seeds; 216 controls in total); unit = item; "
   "the recorded-plan secondaries cluster by prompt (30 prompts per provider). Power (RP-175, power_recheck.py): per "

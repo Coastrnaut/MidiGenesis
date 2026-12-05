@@ -323,7 +323,7 @@ F(97, "E29 autonomous loop vs one-shot best-of-N at matched compute (with repair
    ("Model arm?", "None in Round 6: the recorded-plan stratum starts from stored LLM plans but every later step is "
     "offline, so it is a mechanism result on LLM-written inputs; a live model arm is an optional extension (not part "
     "of pass; needs a new owner cap).")],
-  "Experiment via the R6-002 runner (`python -I scripts/r6/run_experiment.py E29`), which checks the frozen entry hash, calls only `midigenesis_ws studio` commands (R6-061) with JSON in and out and writes the manifest, attempts.jsonl, deviations.md and the result file with its outcome. No product source changes in this feature, so mg_core stays Qt-free and nothing new links Qt. Test approach: the research ctest runs the entry on its dry-run path and checks the manifest fields, the result schema and the outcome word before the registered run.")
+  "Experiment via the R6-002 runner (`python -I scripts/experiments/run_experiment.py E29`), which checks the frozen entry hash, calls only `midigenesis_ws studio` commands (R6-061) with JSON in and out and writes the manifest, attempts.jsonl, deviations.md and the result file with its outcome. No product source changes in this feature, so mg_core stays Qt-free and nothing new links Qt. Test approach: the research ctest runs the entry on its dry-run path and checks the manifest fields, the result schema and the outcome word before the registered run.")
 
 # ---------------------------------------------------------------- P long-form and album coherence
 F(99, "Album motif map with chance baseline", "P", [R + "004", R + "016", R + "019", R + "056", R + "061"], "T19",
@@ -532,7 +532,7 @@ F(104, "E31 album coherence: album loop vs shared bible vs independent songs", "
     "The loop optimises declared bible-motif coverage (R6-099); the primary is a motif-agnostic query (pairwise "
     "all-voice fingerprint links between tracks, R6-019) and a secondary uses the R6-219 contour representation, "
     "which the loop never reads. The result states this limitation.")],
-  "Experiment via the R6-002 runner (`python -I scripts/r6/run_experiment.py E31`), which checks the frozen entry hash, calls only `midigenesis_ws studio` commands (R6-061) with JSON in and out and writes the manifest, attempts.jsonl, deviations.md and the result file with its outcome. No product source changes in this feature, so mg_core stays Qt-free and nothing new links Qt. Test approach: the research ctest runs the entry on its dry-run or mock path and checks the manifest fields, the result schema and the outcome word before the registered run.")
+  "Experiment via the R6-002 runner (`python -I scripts/experiments/run_experiment.py E31`), which checks the frozen entry hash, calls only `midigenesis_ws studio` commands (R6-061) with JSON in and out and writes the manifest, attempts.jsonl, deviations.md and the result file with its outcome. No product source changes in this feature, so mg_core stays Qt-free and nothing new links Qt. Test approach: the research ctest runs the entry on its dry-run or mock path and checks the manifest fields, the result schema and the outcome word before the registered run.")
 
 F(105, "E32 near-duplicate guard calibration and album duplicate rate", "P",
   [R + "002", R + "004", R + "008", R + "018", R + "061", R + "102", R + "103"], "T19", "experiment", "offline",
@@ -551,7 +551,7 @@ F(105, "E32 near-duplicate guard calibration and album duplicate rate", "P",
   "R6-018 planted transforms on R6-004 songs; E31 album-loop seeds.",
   [("Split?", "By song, two folds of 12 songs fixed by the seed list before the run (the same folds as E04); 2-fold "
     "cross-fit, so every song is a test song once, under the threshold frozen on the other fold.")],
-  "Experiment via the R6-002 runner (`python -I scripts/r6/run_experiment.py E32`), which checks the frozen entry hash, calls only `midigenesis_ws studio` commands (R6-061) with JSON in and out and writes the manifest, attempts.jsonl, deviations.md and the result file with its outcome. No product source changes in this feature, so mg_core stays Qt-free and nothing new links Qt. Test approach: the research ctest runs the entry on its dry-run or mock path and checks the manifest fields, the result schema and the outcome word before the registered run.")
+  "Experiment via the R6-002 runner (`python -I scripts/experiments/run_experiment.py E32`), which checks the frozen entry hash, calls only `midigenesis_ws studio` commands (R6-061) with JSON in and out and writes the manifest, attempts.jsonl, deviations.md and the result file with its outcome. No product source changes in this feature, so mg_core stays Qt-free and nothing new links Qt. Test approach: the research ctest runs the entry on its dry-run or mock path and checks the manifest fields, the result schema and the outcome word before the registered run.")
 
 # ---------------------------------------------------------------- experiments
 AUTO_SEEDS = SEEDS + " " + PROVIDER
