@@ -147,7 +147,8 @@ register has round-2 grades for all 20 claims; manuscript Section 7.1 covers bot
   (verified, wrong with the correct value, unverifiable) with the source used (file and field, file and line at the pin,
   or claim-file locator).
 - **FR-005**: The lead MUST fix every statement found wrong or justify keeping it in a fix log, and MUST not change any
-  measured result except to correct it to its committed source.
+  measured result except to correct it to its committed source; a fix that changes a claim's or reason's wording MUST
+  also be recorded in that claim file's wording log.
 - **FR-006**: Five referee reports MUST be written, one per new lens, each with summary, strengths, objections (target,
   severity, prior status, evidence, proposed answer), questions and grade proposals.
 - **FR-007**: New links MUST be added to the claim files only with an independent round-16 verification entry with
