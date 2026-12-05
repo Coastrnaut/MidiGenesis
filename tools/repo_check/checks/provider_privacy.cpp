@@ -17,6 +17,7 @@
 #include <set>
 
 #include "checks/gov_text.h"
+#include "checks/source_register.h"
 
 namespace mg::repo_check {
 namespace {
@@ -251,56 +252,6 @@ std::vector<std::string> checkReview(const std::string& text, const Register& re
     return errs;
 }
 
-// scripts/source_register.py load_register(<root>/docs/lab/engineering/research): the register/ directory (header.json
-// plus one file per entry) or a legacy sources.json. Returns the "sources" list; throws std::runtime_error.
-std::vector<py::Value> loadSources(const fs::path& researchDir) {
-    std::error_code ec;
-    fs::path p = researchDir;
-    const auto parseFile = [](const fs::path& f) {
-        const auto text = py::readText(f);
-        if (!text) throw std::runtime_error("[Errno 2] No such file or directory: '" + utf8(f.filename()) + "'");
-        std::string err;
-        auto v = py::loads(*text, &err);
-        if (!v) throw std::runtime_error(err);
-        return *v;
-    };
-    const auto readDir = [&](const fs::path& reg) {
-        std::vector<std::pair<std::pair<long long, std::string>, py::Value>> srcs;
-        for (fs::recursive_directory_iterator it(reg, ec), end; !ec && it != end; it.increment(ec)) {
-            std::error_code e2;
-            if (!it->is_regular_file(e2) || gov::suffix(it->path()) != ".json") continue;
-            const py::Value v = parseFile(it->path());  // every file must parse, as in from_files/read_dir
-            const std::string r = relPosix(reg, it->path());
-            if (r.rfind("sources/", 0) == 0) {
-                long long num = 0;
-                bool digit = false;
-                for (char c : r) {
-                    if (c >= '0' && c <= '9') {
-                        num = num * 10 + (c - '0');
-                        digit = true;
-                    } else if (digit) {
-                        break;
-                    }
-                }
-                srcs.push_back({{num, r}, v});
-            }
-        }
-        if (!fs::is_regular_file(reg / "header.json", ec)) throw std::runtime_error("'header.json'");
-        std::sort(srcs.begin(), srcs.end(), [](const auto& a, const auto& b) { return a.first < b.first; });
-        std::vector<py::Value> out;
-        for (auto& s : srcs) out.push_back(std::move(s.second));
-        return out;
-    };
-    if (fs::is_directory(p, ec) && fs::is_directory(p / "register", ec)) p = p / "register";
-    if (fs::is_directory(p, ec) && fs::exists(p / "header.json", ec)) return readDir(p);
-    if (fs::is_directory(p, ec)) p = p / "sources.json";
-    if (p.filename() == "sources.json" && !fs::exists(p, ec) && fs::is_directory(p.parent_path() / "register", ec))
-        return readDir(p.parent_path() / "register");
-    const py::Value doc = parseFile(p);
-    const py::Value* s = doc.isObj() ? doc.find("sources") : nullptr;
-    return s && s->isArr() ? s->items() : std::vector<py::Value>{};
-}
-
 int run(const Context& ctx);
 
 // ---- planted cases (the former tests/scripts/test_provider_privacy_check.py) ----
@@ -338,7 +289,7 @@ void makeRoot(const fs::path& dst, const fs::path& repo) {
     py::Value doc = py::Value::object();
     py::Value list = py::Value::array();
     try {
-        for (const auto& s : loadSources(repo / "docs" / "lab" / "engineering" / "research")) {
+        for (const auto& s : gov::loadSources(repo / "docs" / "lab" / "engineering" / "research")) {
             if (!s.isObj()) continue;
             py::Value e = py::Value::object();
             if (const auto* id = s.find("id")) e.set("id", *id);
@@ -421,7 +372,7 @@ int run(const Context& ctx) {
     }
     Register reg;
     try {
-        for (const auto& s : loadSources(ctx.root / "docs" / "lab" / "engineering" / "research")) {
+        for (const auto& s : gov::loadSources(ctx.root / "docs" / "lab" / "engineering" / "research")) {
             if (!s.isObj()) continue;
             const py::Value* id = s.find("id");
             reg[id && id->isStr() ? id->str() : std::string("\x01None")] = s;

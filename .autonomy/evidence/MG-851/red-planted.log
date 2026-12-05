@@ -1,0 +1,25 @@
+# Red step (before the subcommands exist): every new registration's command fails
+$ mg_repo_check handoff
+unknown subcommand: handoff
+usage: mg_repo_check list | self-test [--root DIR] | <subcommand> [--root DIR] [--files FILE] [--self-test] [args]
+exit 2
+$ mg_repo_check handoff --self-test
+unknown subcommand: handoff
+usage: mg_repo_check list | self-test [--root DIR] | <subcommand> [--root DIR] [--files FILE] [--self-test] [args]
+exit 2
+$ mg_repo_check round5-handoff
+unknown subcommand: round5-handoff
+usage: mg_repo_check list | self-test [--root DIR] | <subcommand> [--root DIR] [--files FILE] [--self-test] [args]
+exit 2
+$ mg_repo_check round5-handoff --self-test
+unknown subcommand: round5-handoff
+usage: mg_repo_check list | self-test [--root DIR] | <subcommand> [--root DIR] [--files FILE] [--self-test] [args]
+exit 2
+$ mg_repo_check evaluation-protocol
+unknown subcommand: evaluation-protocol
+usage: mg_repo_check list | self-test [--root DIR] | <subcommand> [--root DIR] [--files FILE] [--self-test] [args]
+exit 2
+$ mg_repo_check evaluation-protocol --self-test
+unknown subcommand: evaluation-protocol
+usage: mg_repo_check list | self-test [--root DIR] | <subcommand> [--root DIR] [--files FILE] [--self-test] [args]
+exit 2
