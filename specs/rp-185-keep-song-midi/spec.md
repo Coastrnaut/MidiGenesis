@@ -118,6 +118,8 @@ each changed script still writes its working outputs to the same paths as before
 
 - Scripts run songs in parallel threads: keeping must be safe when several threads keep songs at once (one index,
   no lost rows, no name clash).
+- Blind listening (`listening_pairs.py`): the index `command` column names the engine, i.e. the answer key; the kept
+  songs folder is never the listening folder, so the key stays outside it.
 - A temporary working copy made in the same run may be removed only after it was kept.
 - Determinism duplicates (`_rerun`, `_a`/`_b`, `_rt`) are kept as separate units; .wav renders are not kept.
 - A song produced only as a project file (a Python rewrite of a project: `x567_run.py` X6 perturbations,
@@ -140,7 +142,7 @@ each changed script still writes its working outputs to the same paths as before
 - **FR-003**: Each run MUST write `songs/index.csv` with the header `file,kind,experiment,arm,unit,seed,model,sha256,command`
   (engineering's columns and order) and one row per kept file; `file` relative to the songs folder, `kind` `midi` or
   `source`, `sha256` of the kept bytes; `model` empty for offline runs.
-- **FR-004**: Nothing MUST overwrite or delete a kept file or an earlier run folder: a new run claims a new folder
+- **FR-004**: No script may overwrite or delete a kept file or an earlier run folder: a new run claims a new folder
   (suffix `-2`, `-3` if taken), a taken file name gets `_2`, `_3`.
 - **FR-005**: `x8_run.py` MUST NOT delete earlier jsonl logs; it renames each to `<name>.<utc>.jsonl` (never
   overwriting) before writing new ones. `rp169_probe.py` MUST rename an earlier work folder to `<folder>.<utc>`
