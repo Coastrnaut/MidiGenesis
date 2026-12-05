@@ -247,18 +247,7 @@ if(Python3_FOUND)
     add_test(NAME governance.release_docs_negative COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/release_docs_check.py" --self-test)
     set_tests_properties(governance.release_docs_negative PROPERTIES PASS_REGULAR_EXPRESSION "release docs selftest: all [0-9]+ defects detected" TIMEOUT 300)
 
-    # MG-304..MG-308: Round 3 human-factors research notes (structure, sources, traceability, no observed-user claims)
-    add_test(NAME research.round3_mg304 COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/round3_research_check.py" --feature MG-304)
-    set_tests_properties(research.round3_mg304 PROPERTIES PASS_REGULAR_EXPRESSION "round3 research MG-304: OK \\(18/18 guidelines traced")
-    add_test(NAME research.round3_mg305 COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/round3_research_check.py" --feature MG-305)
-    set_tests_properties(research.round3_mg305 PROPERTIES PASS_REGULAR_EXPRESSION "round3 research MG-305: OK \\([0-9]+ findings, 18/18 heuristics assessed")
-    add_test(NAME research.round3_mg306 COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/round3_research_check.py" --feature MG-306)
-    set_tests_properties(research.round3_mg306 PROPERTIES PASS_REGULAR_EXPRESSION "round3 research MG-306: OK \\([0-9]+ conventions, [4-5] verified DAWs")
-    add_test(NAME research.round3_mg307 COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/round3_research_check.py" --feature MG-307)
-    set_tests_properties(research.round3_mg307 PROPERTIES PASS_REGULAR_EXPRESSION "round3 research MG-307: OK \\(([5-9]|[1-9][0-9]+) primary studies")
-    add_test(NAME research.round3_mg308 COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/round3_research_check.py" --feature MG-308)
-    set_tests_properties(research.round3_mg308 PROPERTIES PASS_REGULAR_EXPRESSION "round3 research MG-308: OK \\([0-9]+ checklist items, 17/17 required criteria")
-    add_test(NAME research.round3_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/mg_unittest_parallel.py" "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_round3_research_check.py")
+    # MG-304..MG-308 research.round3_*: mg_repo_check round3-research, tests/repo_check/batches/r6-274.cmake (MG-850).
     # MG-300: documentation checker driven by the built tools (verified examples, count markers, generated MGL pages,
     # removed-model rule, internal links, sample compositions) and its negative self-test.
     # midigenesis_ws needs Qt (mg_workspace_qt): the Qt-free core preset has no such target and skips the CLI examples.
@@ -282,14 +271,7 @@ if(Python3_FOUND)
         --midigenesis $<TARGET_FILE:midigenesis> --self-test)
     set_tests_properties(docs.mgl_grammar_complete_negative PROPERTIES TIMEOUT 300
         PASS_REGULAR_EXPRESSION "mgl grammar doc selftest: all [0-9]+ defects detected")
-    # MG-572..MG-574: Round 3 user guides - schema tables and migration numbers, menu paths and keys, cited tests
-    # (registered names from ctest itself), workflow traceability, native screenshots and links; negative self-test.
-    foreach(_guide_feature 572 573 574)
-        add_test(NAME docs.round3_guide_mg${_guide_feature} COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/round3_guides_check.py"
-            --feature MG-${_guide_feature} --ctest "${CMAKE_CTEST_COMMAND}" --build-dir "${CMAKE_BINARY_DIR}" --config $<CONFIG>)
-        set_tests_properties(docs.round3_guide_mg${_guide_feature} PROPERTIES TIMEOUT 300
-            PASS_REGULAR_EXPRESSION "round3 guide MG-${_guide_feature}: OK")
-    endforeach()
+    # MG-572..MG-574 docs.round3_guide_*: mg_repo_check round3-guides, tests/repo_check/batches/r6-274.cmake (MG-850).
     # MG-605: panel reference generated from the MG-584 IA catalogue; fails on an undocumented, extra or stale entry.
     add_test(NAME docs.panel_reference COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/panel_reference.py")
     set_tests_properties(docs.panel_reference PROPERTIES PASS_REGULAR_EXPRESSION "panel reference: [0-9]+ entries, [0-9]+ groups, 0 defects")
@@ -311,14 +293,8 @@ if(Python3_FOUND)
     set_tests_properties(docs.guide_audit_facts_negative PROPERTIES PASS_REGULAR_EXPRESSION "guide audit facts selftest: all [0-9]+ defects detected")
     add_test(NAME docs.round4_scripted_journeys_negative COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/round4_journeys_report.py" --self-test)
     set_tests_properties(docs.round4_scripted_journeys_negative PROPERTIES PASS_REGULAR_EXPRESSION "round4 scripted journeys selftest: all 5 defects detected")
-    # MG-604: the AI-first quickstart (same file as MG-573) - eleven flow steps in order, no retired or obsolete menu
-    # paths, plus the MG-573 rules (menus, keys, cited tests, workflow traceability, native screenshots, links).
-    add_test(NAME docs.round4_guide_mg604 COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/round3_guides_check.py"
-        --feature MG-604 --ctest "${CMAKE_CTEST_COMMAND}" --build-dir "${CMAKE_BINARY_DIR}" --config $<CONFIG>)
-    set_tests_properties(docs.round4_guide_mg604 PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "round3 guide MG-604: OK")
-    add_test(NAME docs.round3_guides_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_round3_guides_check.py")
-    set_tests_properties(docs.round3_guides_negative PROPERTIES TIMEOUT 300
-        PASS_REGULAR_EXPRESSION "round3 guides selftest: all [0-9]+ defects detected")
+    # MG-604 docs.round4_guide_mg604 and docs.round3_guides_negative: mg_repo_check round3-guides,
+    # tests/repo_check/batches/r6-274.cmake (MG-850).
     add_test(NAME docs.check_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_docs_check.py" $<TARGET_FILE:midigenesis>)
     set_tests_properties(docs.check_negative PROPERTIES TIMEOUT 900 PASS_REGULAR_EXPRESSION "docs check selftest: all [0-9]+ defects detected")
     # MG-019: oracle.rng_reference moved to tests/oracles/stats/Register.cmake (C++ oracle, MG-863).
@@ -335,10 +311,7 @@ if(Python3_FOUND)
     include("${CMAKE_CURRENT_SOURCE_DIR}/round3_research.cmake")
     # Round 3 documentation guides (MG-575..MG-577).
     include("${CMAKE_CURRENT_SOURCE_DIR}/round3_guides.cmake")
-    # Round 4 research notes (MG-583 onward).
-    include("${CMAKE_CURRENT_SOURCE_DIR}/round4_research.cmake")
-    # Round 5 research notes (MG-613 onward).
-    include("${CMAKE_CURRENT_SOURCE_DIR}/round5_research.cmake")
+    # Round 4 and Round 5 research notes (MG-583, MG-613): tests/repo_check/batches/r6-274.cmake (MG-850).
     # MG-650 (R6-247) claims-code alignment checks (README, engines guide, MG-215 amendment).
     include("${CMAKE_CURRENT_SOURCE_DIR}/r6/claims_docs/claims_docs.cmake")
     # MG-663 (R6-086) citation integrity check in the release (offline, read-only; three governance tests).
