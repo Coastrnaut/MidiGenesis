@@ -85,6 +85,11 @@ experiment runners (E17, E51, E52) and the seam metrics feature (MG-756).
 - Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound
   connections, 0 USD.
 
+Applied in: Q1 -> FR-004, FR-005, User Story 2 scenario 5; Q2 -> FR-010, User Story 1 scenario 8, FR-011a
+(`unknown_phrase_end`, `no_phrase_end`); Q3 -> FR-016. Further defaults found by the coverage scan (coverage floor,
+realised span bounds, voice order of undeclared songs, labeller candidate set) are reversible lead decisions in
+plan.md `Assumptions`, not new questions (preamble S2).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Cadences classified at phrase ends from what sounds and from what was declared (Priority: P1)
