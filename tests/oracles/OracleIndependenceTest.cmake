@@ -30,6 +30,10 @@ endif()
 if(NOT "target=mg_oracle_metric_family" IN_LIST real_targets)
     list(APPEND failures "mg_oracle_metric_family is not registered in ${REAL}")
 endif()
+# MG-863 (R6-287): the statistics, ranking and small oracles.
+if(NOT "target=mg_oracle_stats" IN_LIST real_targets)
+    list(APPEND failures "mg_oracle_stats is not registered in ${REAL}")
+endif()
 
 # 2. planted list
 set(detected 0)

@@ -1,0 +1,30 @@
+## governance.oracle_independence before configure (mg_oracle_stats not yet registered)
+    mg_oracle_stats is not registered in C:/GIT/MidiGenesis/.claude/worktrees/slot-3/build/windows-msvc/oracles/oracles.targets
+
+
+
+
+0% tests passed, 1 tests failed out of 1
+
+Total Test time (real) =   0.37 sec
+
+The following tests FAILED:
+	1314 - governance.oracle_independence (Failed)
+Errors while running CTest
+
+## governance.r6_oracle_stats_parity after configure, before mg_oracle_stats is built
+CMake Error at C:/GIT/MidiGenesis/.claude/worktrees/slot-3/tests/oracles/stats/StatsSteps.cmake:15 (message):
+  stats oracle: step 'plan calibration' failed (no such file or directory):
+Call Stack (most recent call first):
+  C:/GIT/MidiGenesis/.claude/worktrees/slot-3/tests/oracles/stats/StatsParity.cmake:49 (stats_oracle_plan)
+
+
+
+
+67% tests passed, 1 tests failed out of 3
+
+Total Test time (real) =   4.51 sec
+
+The following tests FAILED:
+	1317 - governance.r6_oracle_stats_parity (Failed)
+Errors while running CTest

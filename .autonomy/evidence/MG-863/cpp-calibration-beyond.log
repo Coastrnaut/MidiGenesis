@@ -1,0 +1,2 @@
+MISMATCH common_practice/harmony.scale_alignment q50 1.000001 != 1.0
+333 targets, 1 mismatches; pooled held-out coverage 0.9542410714285714

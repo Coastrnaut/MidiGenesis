@@ -1,0 +1,1 @@
+tests/oracles/smf_reader_independent.py

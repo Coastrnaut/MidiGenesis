@@ -8,9 +8,10 @@ MG-406: the Studio 2.0 shell is the default (classic behind `--shell=classic`). 
 the live windows that every named classic menu command and panel in this map is reachable in Studio 2.0 with the same
 keys; see [shell-parity.md](shell-parity.md).
 
-Checker: `python -I scripts/ux_capability_check.py` (CTest `ux.capability_map`) extracts named objects with
-`scripts/ux_gui_inventory.py` and fails on any orphan (object without a row), stale row, duplicate, invalid field or
-Professional-only row without an AI-first route. Negative self-test: `tests/scripts/test_ux_capability_check.py`.
+Checker: `mg_repo_check ux-capability` (CTest `ux.capability_map`; MG-844 ported it from Python) extracts named
+objects with its static src/gui scan (`mg_repo_check ux-gui-inventory`) and fails on any orphan (object without a row),
+stale row, duplicate, invalid field or Professional-only row without an AI-first route. Negative self-test:
+`mg_repo_check ux-capability --self-test` (CTest `ux.capability_map_negative`).
 
 Field rules (contract: specs/309-mg-309-information-architecture/contracts/capability-map-format.md):
 
