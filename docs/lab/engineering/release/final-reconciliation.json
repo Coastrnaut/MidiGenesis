@@ -1,7 +1,7 @@
 {
   "schema": "midigenesis.final_reconciliation",
   "version": 1,
-  "revision": "3f99a8a482c7b15ee311ca7cde1f95c8c690dd37",
+  "revision": "2b9c30374bd10470afbde6a6dd03b7c6010217c4",
   "result": "incomplete",
   "plan_count": 869,
   "ledger_count": 869,
@@ -11,12 +11,12 @@
     "round3": 280,
     "round4": 30,
     "round5": 32,
-    "round6": 62
+    "round6": 63
   },
   "states": {
     "blocked": 2,
-    "pass": 703,
-    "pending": 164
+    "pass": 704,
+    "pending": 163
   },
   "not_passed": [
     {
@@ -1004,12 +1004,6 @@
       "spec_dir": false
     },
     {
-      "id": "MG-868",
-      "name": "Portability guard for the tooling",
-      "state": "pending",
-      "spec_dir": false
-    },
-    {
       "id": "MG-869",
       "name": "Close: no Python or PowerShell tooling outside the allowed places, docs switched, wrappers removed",
       "state": "pending",
@@ -1017,9 +1011,9 @@
     }
   ],
   "evidence": {
-    "passed": 703,
-    "checks_verified": 4918,
-    "logs_verified": 604,
+    "passed": 704,
+    "checks_verified": 4924,
+    "logs_verified": 610,
     "real_passes": 16,
     "round1_outside_history": 130,
     "round1_revisions_outside_history": 15
@@ -1448,8 +1442,8 @@
     "note": "none: the ledger declares the Round 3 extension (ledger round6: 643 + 184 + 42 amendment record(s) (MG-828..MG-869))"
   },
   "history": {
-    "revision": "3f99a8a482c7b15ee311ca7cde1f95c8c690dd37",
-    "commits": 3399,
+    "revision": "2b9c30374bd10470afbde6a6dd03b7c6010217c4",
+    "commits": 3424,
     "attribution_findings": 0,
     "wording_findings": 0
   },
@@ -1618,7 +1612,6 @@
     "Lead: land, gate and record MG-835 (Test-suite honesty and end-user failure-path tests); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-866 (Round 6 Python test folders to CTest: claims docs, hardening, holdout seal, fixture manifest, style bands); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-867 (Retire the round 3-5 migration audits and the R1/R2 frozen-history checks); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
-    "Lead: land, gate and record MG-868 (Portability guard for the tooling); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-869 (Close: no Python or PowerShell tooling outside the allowed places, docs switched, wrappers removed); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: after the last feature is recorded on clean main, run `python -I scripts/final_reconcile.py verify --require-complete`, then `write`, commit the report and run `check`.",
     "Owner: MG-092 real-validation sub-gate 'real rendered audio comparison' is pending: Synth renders and descriptors are real computation; cross-engine listening comparison with approved instruments not yet performed",
@@ -1723,11 +1716,11 @@
       "ids": "MG-644..MG-869",
       "plan": "docs/lab/engineering/autocreator.md",
       "states": {
-        "pass": 62,
-        "pending": 164
+        "pass": 63,
+        "pending": 163
       },
-      "passed": 62,
-      "source_revisions": 28
+      "passed": 63,
+      "source_revisions": 29
     }
   ],
   "evidence_index": {
