@@ -1711,7 +1711,11 @@ def label_problems(files):
     for path in sorted(p for p in files if p.endswith(".label.json")):
         lab = json.loads(files[path])
         pid = lab["passage_id"]
-        doc = json.loads(files[path[:-len(".label.json")] + ".notes.json"])
+        notes = path[:-len(".label.json")] + ".notes.json"
+        if notes not in files:
+            probs.append("label without its note list: " + pid)
+            continue
+        doc = json.loads(files[notes])
         if lab.get("derived_from_existing_piece") is not False:
             probs.append("label claims an existing piece: " + pid)
         if lab["kind"] == "rule":
@@ -1802,6 +1806,10 @@ def write_manifest():
         raise SystemExit("the definitions changed after the freeze; refusing to write the manifest")
     dev, _ = generate("dev", defs)
     test, groups = generate("test", defs)
+    probs = (label_problems(dev) + count_problems(labels_of(dev), "dev") + label_problems_parallel(test)
+             + count_problems(labels_of(test), "test"))
+    if probs:
+        raise SystemExit("refusing to write the manifest: " + "; ".join(probs[:50]))
     target = REPO / FIXTURES / "dev"
     if target.exists():
         for p in target.iterdir():
