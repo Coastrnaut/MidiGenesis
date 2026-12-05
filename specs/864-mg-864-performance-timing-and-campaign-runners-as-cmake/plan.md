@@ -110,7 +110,8 @@ Exit: the campaign's exit code; at the timeout `exitCode` is null, a note says i
 Gate (stand-in copies as benchmark programs; stand-in reports are the manifest `baseline_file` reports copied under
 their run file names): `gate.full` (exit 0, 6 `-> exit 0 in` lines, `{revision}` substituted, platform passed, the
 check accepts `gate.json`); `gate.runner_resolution` (only runner stand-ins; each benchmark started as
-`<runner> <bench> ...`; check accepts); `gate.quick_only` (`-quick` folder, quick args, `skipped (ONLY)` lines);
+`<runner> <bench> ...`; check accepts); `gate.quick_only` (`-quick` folder, quick args, `skipped (ONLY)` lines, and the runner's exit equals the run exit
+recorded in `commands.txt` when the check passes, or 2 when it rejects);
 `gate.timeout` (fixture manifest copy with `timeout_s` 2, stand-in sleeps after writing its report: `TIMEOUT after 2 s`,
 `studio.json.partial`); `gate.missing_executable` (empty build: 6 `missing executable`, exit 2);
 `gate.existing_folder` (same `STAMP` twice: second exit 2, no benchmark started); `gate.bad_manifest` (exit 2).
@@ -120,7 +121,8 @@ lists equal the recorded ones); `timing.own_tree`, `timing.not_fresh`, `timing.u
 Campaign (real `midigenesis`, `tests/fixtures/campaign_small.json`): `campaign.start` (`MAX_JOBS` 1: exit 0, fields
 equal, `jobsRunThisSession` 1); `campaign.resume` (exit 0, `resumed` true); `campaign.no_config`, `campaign.no_exe`
 (exit 2); `campaign.timeout` (stand-in as program in sleep mode, `TIMEOUT` 2: exit 1, `exitCode` null).
-Guides: `guides.commands` (each guide names its `cmake -P cmake/<runner>.cmake` command and its dropped-sampling
+Portability: `portable.no_shell` (the four new cmake files and the stand-in contain no `cmd`, `powershell`,
+`windows.h` or `ComSpec`). Guides: `guides.commands` (each guide names its `cmake -P cmake/<runner>.cmake` command and its dropped-sampling
 sentence) and `guides.no_deleted_scripts` (guides, `cmake/*.cmake`, `tests/performance.cmake` name none of the three
 deleted files).
 
@@ -153,6 +155,9 @@ list before and after recorded; the diff is `+governance.r6_perf_runner_cmake`.
   (no src/ change); reported as a follow-up.
 
 ## Known issues
+
+- The edge case "no Qt bin folder found" is not exercised by the test (it needs a build tree without a Qt cache
+  entry); the runner logs `Qt bin folder: none` and continues (analyze F1, LOW).
 
 - `src/evolution/campaign.cpp` campaign report note still names the deleted PowerShell campaign script (P2 boundary);
   follow-up product chore for the lead.

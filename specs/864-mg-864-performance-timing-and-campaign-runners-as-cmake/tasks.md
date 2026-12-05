@@ -42,7 +42,7 @@ Independent test: driver campaign cases with the real midigenesis CLI.
 
 Independent test: driver guide cases, governance.r6_repo_check_batch_parity, docs.check.
 
-- [ ] T014 [US4] Add driver cases guides.commands and guides.no_deleted_scripts (fail before T016)
+- [ ] T014 [US4] Add driver cases guides.commands, guides.no_deleted_scripts and portable.no_shell (FR-006: no cmd, powershell, windows.h or ComSpec in cmake/perf_runner_common.cmake, cmake/perf_gate.cmake, cmake/build_timing.cmake, cmake/campaign.cmake, tests/repo_check/drivers/perf_standin.cpp) (fail before T016)
 - [ ] T015 [US4] Run the parity cases (old PowerShell beside the new CMake runner: current-tree, missing-executable, timing-fixture, campaign-fixture; plus the real-build gate run ONLY=studio QUICK=ON) and write .autonomy/evidence/MG-864/parity.md with exit codes, defect lines and digests
 - [ ] T016 [US4] In one commit: update docs/guides/build.md, docs/guides/campaigns.md, docs/lab/engineering/rounds/round3/research/performance-gate.md and the comment in tests/performance.cmake; add tests/repo_check/parity/r6-288.json; delete scripts/run-performance-gate.ps1, scripts/build_timing.ps1, scripts/run-campaign.ps1
 - [ ] T017 [US4] Record the CTest name list after the switch to .autonomy/evidence/MG-864/ctest-names-after.txt and the diff (only +governance.r6_perf_runner_cmake) in parity.md
