@@ -1096,9 +1096,9 @@ Appendices C-I keep the detailed text of the first revision, moved out of the ma
 ## Appendix A. Changes after the pinned build
 
 Every experiment ran on the pinned build `6e97dd06`, which Section 3 describes. The rows below record behaviour and
-documentation that changed on the main branch afterwards (the first ten rows 2026-12-03, the last eight 2026-12-04, UTC), from the
+documentation that changed on the main branch afterwards (the first ten rows 2026-12-03, the next eight 2026-12-04 and the last 2026-12-05, UTC), from the
 claims-versus-code audit (Section 5.12; item numbers refer to its list in Appendix G.10). None of them changes an X1-X8
-number. The 18 rows cover 21 audit item numbers and three changes without one; 17 rows are fixes, and after the
+number. The 19 rows cover 21 audit item numbers and four changes without one; 18 rows are fixes, and after the
 later rows only items 8 and 13 remain partly open. Item 1 is listed for completeness, because the album layer was merged
 after the pin rather than fixed.
 
@@ -1124,6 +1124,7 @@ after the pin rather than fixed.
 | (X8) rule-parser key and tempo reading | The rule parser read the stated key in 18 of 30 prompts and fell back to the genre default without notice; tempo reading covered few written phrasings (Section 5.8, Appendix G.8) | 7e3a7591: the parser reads the stated key in all 30 tuning prompts, reads written tempi (units, tempo words, ranges as the midpoint) and announces a default key or tempo; the MG-286 benchmark keeps the earlier grammar so its committed report stays reproducible | The P-text and P-hint key rows and the 18-of-30 count describe the pinned parser; the LLM rows are unaffected |
 | 13, 15, 23 (rest): metric reach, density, model reference | `analyze` reported 39 of 110 metrics; fractional `density` was truncated without warning; drum `energy` had an undocumented no-effect zone from 0 to 0.5; the model reference omitted BPM, TENSION, LOCK and CLEAR (Sections 3.2, 3.7, 5.3, 5.6) | 5d3fecfe: `analyze --all` reports all 118 catalogue metrics; fractional `density` still truncates but warns (`mgl.sem.param_truncated`); the drum energy mapping is documented as it behaves; the model reference covers TEMPO BPM, TENSION, LOCK BARS and CLEAR | None for the pinned results: X3 still samples three integer levels and X6 gap fill stays not measured on the pinned build; a rerun could measure gap fill |
 | (X5, X8) decompile of same-pitch overlaps | The decompiler dropped same-pitch overlapping notes with a warning (`mgl.decompile.overlap`); the X5 roundtrip lost 2,521 events and the X8 roundtrip 8, all such overlaps (Sections 5.5, 5.8) | 7ab065e2 (MG-665): overlapping notes move to overflow lanes (`<track>_overlap`) and `mgl.decompile.overlap` becomes a note naming the lanes; engineering's rerun of the X8 plans lost 0 and added 0 notes | The X5 and X8 loss counts describe the pinned decompiler; X5 was not rerun on this build. `exp/x8_analyze.py` now counts the code as moved, not dropped, when the lane wording is present |
+| (C12-R3) resend by the HTTP library | The application does not resend an uncertain request; whether the HTTP library below it resends on HTTP/1.1 was untested (Section 3.4) | 00289d6b (merged 2bd9dc0c): provider POSTs use a one-shot upload body the library cannot rewind, so a transport loss after the body was sent is reported as `net.uncertain_delivery`, with no resend and no provider switch; a 401-challenge control shows the library does resend without it. On Qt 6.11.1 over Windows loopback, the drop-after-body case delivered one POST even before the fix | None: no experiment called a provider |
 
 ## Appendix B. Exploratory provider-run counts
 
