@@ -104,6 +104,20 @@ std::optional<Value> readJsonFile(const fs::path& p, std::string& err) {
 // Python's str() of a dict lookup with a default ("" unless given).
 std::string strOf(const Value& v) { return py::str(v); }
 
+// Tests that may be Skipped (never Failed) without refusing the gate evidence: each skips only on a host that lacks
+// an optional development dependency, prints its reason, and has a guard proving it never passes when skipping.
+// Lead decision 2026-12-05 (reversible): MG-860 made the MusicXML schema tests skip (exit 77) when no MSVC libxml2
+// is installed; governance.r6_musicxml_xsd_skip_reason guards the skip. A skip is still not a pass: it is accepted
+// here only for these names, and any other skipped, not-run or failed test keeps refusing the evidence.
+const std::set<std::string>& hostSkipAllowed() {
+    static const std::set<std::string> s = {"export.musicxml_xsd", "mcp.export_musicxml_xsd"};
+    return s;
+}
+bool isAllowedHostSkip(const std::string& name, const std::string& result) {
+    return result == "Skipped" && hostSkipAllowed().count(name);
+}
+const std::regex kSkipNameRe(R"(Test\s+#\d+:\s+(\S+)\s+\.*\*\*\*Skipped\b|^\s*\d+ - (\S+) \(Skipped\))");
+
 struct LogResult {
     std::vector<std::pair<std::string, std::string>> results;  // insertion order, name -> final result word
     std::optional<std::array<long long, 3>> summary;
@@ -147,6 +161,8 @@ LogResult parseTestLog(const std::string& text) {
     }
     for (const auto& ln : candidates) {
         if (std::regex_search(ln, m, kCountedBadRe) && flaky.count(m[1].str())) continue;
+        if (std::regex_search(ln, m, kSkipNameRe) && isAllowedHostSkip(m[1].matched ? m[1].str() : m[2].str(), "Skipped"))
+            continue;
         out.bad.push_back(py::cpPrefix(py::strip(ln), 160));
     }
     for (const auto& ln : splitLines(text)) {
@@ -180,7 +196,7 @@ std::set<std::string> checkTestLog(const std::string& name, const std::string& t
     if (total == 0) findings.push_back(name + ": zero tests ran");
     std::vector<std::string> notPassed;
     for (const auto& [k, v] : r.results)
-        if (v != "Passed") notPassed.push_back(k);
+        if (v != "Passed" && !isAllowedHostSkip(k, v)) notPassed.push_back(k);
     std::sort(notPassed.begin(), notPassed.end());
     if (!notPassed.empty()) findings.push_back(name + ": not passed: " + join(notPassed, ", ", 10));
     for (std::size_t i = 0; i < r.bad.size() && i < 10; ++i) findings.push_back(name + ": not-run/skipped/failed line: " + r.bad[i]);
@@ -802,6 +818,14 @@ std::vector<std::pair<std::string, Mutation>> plantedCases() {
         {"extra test in log", [](Fixture& c) { c.listRel.erase("c.three"); }},
         {"list of other revision", [](Fixture& c) { c.listRev = std::string(40, 'f'); }},
         {"summary count mismatch", [rel](Fixture& c) { c.setFile("test-release", fixtureLog(rel, 4)); }},
+        {"allowed host-skip name failed", [](Fixture& c) {
+             const std::vector<std::string> names = {"a.one", "b.two", "export.musicxml_xsd"};
+             c.listRel = {names.begin(), names.end()};
+             std::string log = fixtureLog(names);
+             const std::string from = "export.musicxml_xsd ..........   Passed    0.01 sec";
+             log.replace(log.find(from), from.size(), "export.musicxml_xsd ....***Failed   0.01 sec");
+             c.setFile("test-release", log);
+         }},
         {"skipped test", [rel](Fixture& c) { c.setFile("test-release", fixtureLog(rel, -1, "  4/4 Test #4: e.five ....***Skipped   0.01 sec")); }},
         {"not run test", [core](Fixture& c) {
              c.setFile("core-test-release", fixtureLog(core, -1, "The following tests did not run:\n\t  3 - core.three (Not Run)"));
@@ -866,6 +890,19 @@ int plantedSelfTest(const std::string& head, std::ostream& os, int& caseCount) {
            << py::repr(kf) << "\n";
         ++failures;
     }
+    // a reasoned host skip of an allowed test is accepted (and still not counted as passed anywhere else)
+    const Value hostSkip = runFixture(head, [](Fixture& c) {
+        const std::vector<std::string> names = {"a.one", "b.two", "export.musicxml_xsd"};
+        c.listRel = {names.begin(), names.end()};
+        std::string log = fixtureLog(names, -1, "The following tests did not run:\n\t  3 - export.musicxml_xsd (Skipped)");
+        const std::string from = "export.musicxml_xsd ..........   Passed    0.01 sec";
+        log.replace(log.find(from), from.size(), "export.musicxml_xsd ....***Skipped   0.01 sec");
+        c.setFile("test-release", log);
+    }, true, true);
+    if (hostSkip["findings"].size()) {
+        os << "self-test: allowed host skip refused: " << py::repr(hostSkip["findings"]) << "\n";
+        ++failures;
+    }
     const Value bare = runFixture(head, nullptr, false, false);
     if (bare["verdict"].str() != "refused") {
         os << "self-test: verification without a ctest -N list or CI passed\n";
@@ -916,7 +953,7 @@ void selfTest(Cases& c, const Context&) {
     std::ostringstream sink;
     int count = 0;
     const int failures = plantedSelfTest(head, sink, count);
-    c.expect("planted-table", failures == 0 && count == 26, "planted table: " + sink.str());
+    c.expect("planted-table", failures == 0 && count == 27, "planted table: " + sink.str());
     // Each planted case refuses with the expected reason text.
     const std::vector<std::pair<std::string, std::string>> needles = {
         {"dirty worktree", "worktree_dirty is True (must be false)"},
