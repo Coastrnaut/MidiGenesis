@@ -36,7 +36,7 @@ Forbidden: `core → Qt/AI/audio`, `cli → Qt`, `core → gui`.
 Enforcement:
 1. `src/CMakeLists.txt` fails configure if `mg_core` links Qt/AI/audio or the CLI links more than `mg_core`.
 2. `policy.repo_hygiene` (tests/cmake/repo_hygiene_test.cmake) fails if a source in core, midi, theory, generators, ai,
-   analysis, evolution or export includes a Qt header; `governance.qt_free_core` (scripts/qt_free_core_check.py) and
+   analysis, evolution or export includes a Qt header; `governance.qt_free_core` (`mg_repo_check qt-free-core`) and
    `governance.architecture` cover the whole core layer.
 3. The `windows-msvc-core` preset builds and tests core + CLI with Qt disabled (no Qt in the CMake cache).
 
@@ -44,7 +44,7 @@ Enforcement:
 
 Round 2 adds the Music Genesis Language, composer orchestration, provider transport and an MCP tool
 service. The layer contract is machine-readable in [dependency-rules.json](dependency-rules.json) and
-enforced by `python -I scripts/arch_check.py` (CTest `governance.architecture`, every preset).
+enforced by `mg_repo_check architecture` (CTest `governance.architecture`, every preset).
 
 | Layer | Contents | May depend on |
 |---|---|---|
