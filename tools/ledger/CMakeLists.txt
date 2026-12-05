@@ -21,7 +21,13 @@ add_library(mg_ledger_lib STATIC
     reports.cpp
     baseline.cpp
     ci_evidence.cpp
-    reports_cli.cpp)
+    reports_cli.cpp
+    # MG-840 (R6-264): bind, premerge, generated-files, round bootstrap/amend and amend-round6
+    part4_cli.cpp
+    bind.cpp
+    premerge.cpp
+    generated.cpp
+    round.cpp)
 target_include_directories(mg_ledger_lib PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_features(mg_ledger_lib PUBLIC cxx_std_20)
 mg_apply_flags(mg_ledger_lib)
