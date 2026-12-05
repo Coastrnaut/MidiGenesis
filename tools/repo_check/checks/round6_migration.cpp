@@ -51,7 +51,7 @@ using std::string;
 using std::vector;
 namespace r277 = mg::repo_check::r277;
 
-const char* const ROUND5_SOURCE_REV = "c74d5ff2c7f9b44a746c947f4c60d25822e3b42e";
+const char* const ROUND5_SOURCE_REV = "267597a384439e5e656c085303ecb348b267f1f3";
 const char* const ARCHIVE = "docs/lab/engineering/rounds/archive/autocreator-round5.md";
 const char* const ACTIVE = "docs/lab/engineering/autocreator.md";
 const char* const ROUND6_DIR = "docs/lab/engineering/rounds/round6";
@@ -833,10 +833,17 @@ bool allChecksZero(const vector<Value>& checks) {
         if (!eq(get(c, "exit_code"), I(0))) return false;
     return true;
 }
+// Owner 2026-12-05: .autonomy/evidence/ is local only (not in git). A recorded file there that is absent from this
+// checkout is accepted (a fresh clone or CI has none); any other recorded file must exist.
+bool localOnlyAbsent(const fs::path& root, const string& rel) {
+    std::error_code ec;
+    return rel.rfind(".autonomy/evidence/", 0) == 0 && !fs::exists(root / pathFromUtf8(rel), ec);
+}
+
 bool evidenceFiles(const fs::path& root, const vector<Value>& ev) {
     std::error_code ec;
     for (const auto& e : ev)
-        if (!fs::is_regular_file(root / pathFromUtf8(str(e)), ec)) return false;
+        if (!fs::is_regular_file(root / pathFromUtf8(str(e)), ec) && !localOnlyAbsent(root, str(e))) return false;
     return true;
 }
 
@@ -857,7 +864,8 @@ bool refrozen(const Value& c, const fs::path& root) {
     if (checks.empty() || ev.empty() || !allChecksZero(checks)) return false;
     if (!evidenceFiles(root, ev)) return false;
     std::error_code ec;
-    if (!fs::is_regular_file(root / pathFromUtf8(REFREEZE_EVIDENCE), ec)) return false;
+    if (!fs::is_regular_file(root / pathFromUtf8(REFREEZE_EVIDENCE), ec) && !localOnlyAbsent(root, REFREEZE_EVIDENCE))
+        return false;
     for (const auto& e : items(get(get(c, "real_validation"), "evidence")))
         if (eq(get(e, "path"), S_(REFREEZE_EVIDENCE))) return true;
     return false;

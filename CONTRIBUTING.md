@@ -41,10 +41,12 @@ ctest --preset windows-msvc-release -R "^(governance|docs)\." -j 8
 
 MidiGenesis is a C++ project: product code, tools and, over time, the repository checks are C++ built by CMake and
 run through CTest. Python is kept for research experiments under `docs/lab` and for steps that cannot be done
-otherwise. The `scripts/` folder still holds the checks and engineering tools as Python and PowerShell; the plan to
-move them to C++ and CMake is in
-[docs/lab/process/scripts-consolidation-plan.md](docs/lab/process/scripts-consolidation-plan.md). Until it lands,
-the commands on this page are the only ones a contributor needs.
+otherwise. The checks are `mg_repo_check` subcommands, the ledger tool is `mg_ledger`, and the gate, the warm build
+slots and the build tokens are CMake scripts (`cmake --workflow --preset gate` or `cmake -P cmake/gate.cmake`,
+`cmake -P cmake/agent_slot.cmake`, `cmake -P cmake/build_token.cmake`); [scripts/README.md](scripts/README.md) lists
+the few Python and PowerShell files left and why, and `governance.r6_no_python_tooling` keeps new ones out
+([docs/lab/process/scripts-consolidation-plan.md](docs/lab/process/scripts-consolidation-plan.md) is the plan). The
+commands on this page are the only ones a contributor needs.
 
 ## 3. Making a feature
 

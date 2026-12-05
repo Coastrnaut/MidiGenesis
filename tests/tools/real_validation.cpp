@@ -658,6 +658,68 @@ std::shared_ptr<Checkpoint> makeCheckpoint(const Args& a) {
     return cp;
 }
 
+// ---------------- kept songs (owner 2026-12-05: every experiment song stays importable into a DAW) ----------------
+// Every song a run makes is written as a type-1 SMF to <songs-root>/<experiment>/<run-utc>/songs/<arm>/<unit>_s<seed>.mid
+// with its .mgproj (and the MGL plan, .mgl) beside it, and listed in songs/index.csv (file, kind, experiment, arm,
+// unit, seed, model, sha256, command). --songs-root defaults to <--repo, default .>/out/experiments (gitignored), and to
+// <--out>/experiments for a mock run; --experiment defaults to the command name. Each process gets its own run folder
+// (a taken one gets -2, -3); nothing is overwritten.
+struct SongKeeper {
+    QString root, experiment, command, runUtc, dir;
+
+    void begin(const Args& a, const QString& cmd) {
+        experiment = a.get("experiment", cmd);
+        root = a.get("songs-root");
+        if (root.isEmpty())
+            root = a.get("mock") == "yes" ? QDir(a.get("out", ".")).filePath("experiments") : QDir(a.get("repo", ".")).filePath("out/experiments");
+        command = "real_validation " + cmd + " --provider " + a.get("provider", "local") + (a.get("model").isEmpty() ? "" : " --model " + a.get("model"));
+        runUtc = QDateTime::currentDateTimeUtc().toString("yyyyMMddTHHmmssZ");
+        dir.clear();
+    }
+    QString songsDir() {
+        if (dir.isEmpty()) {
+            const QString base = QDir(root).filePath(experiment + "/" + runUtc);
+            QString run = base;
+            for (int n = 2; QFileInfo::exists(run); ++n) run = base + "-" + QString::number(n);
+            dir = QDir(run).filePath("songs");
+            QDir().mkpath(dir);
+        }
+        return dir;
+    }
+    static QString clean(const std::string& x) {
+        QString q = QString::fromStdString(x);
+        for (auto& c : q)
+            if (!c.isLetterOrNumber() && c != '.' && c != '_' && c != '-') c = '-';
+        return q;
+    }
+    // Writes the song and its sources; returns false when a file could not be written.
+    bool keep(const std::string& arm, const std::string& unit, std::uint64_t seed, const std::string& model, const Composition& score,
+              const std::string& mgl = {}) {
+        const QString d = songsDir(), armDir = QDir(d).filePath(clean(arm));
+        QDir().mkpath(armDir);
+        QString stem = clean(unit) + "_s" + QString::number(seed);
+        for (int n = 2; QFileInfo::exists(QDir(armDir).filePath(stem + ".mid")); ++n) stem = clean(unit) + "_s" + QString::number(seed) + "_" + QString::number(n);
+        const auto smf = midi::writeSmf(midi::compositionToSmf(score));
+        std::vector<std::pair<QString, std::string>> files = {{".mid", std::string(smf.begin(), smf.end())}, {".mgproj", projectText(score)}};
+        if (!mgl.empty()) files.push_back({".mgl", mgl});
+        const QString index = QDir(d).filePath("index.csv");
+        const bool fresh = !QFileInfo::exists(index);
+        QFile f(index);
+        if (!f.open(QIODevice::WriteOnly | QIODevice::Append)) return false;
+        if (fresh) f.write("file,kind,experiment,arm,unit,seed,model,sha256,command\n");
+        bool ok = true;
+        for (const auto& [ext, bytes] : files) {
+            ok = writeFile(QDir(armDir).filePath(stem + ext), bytes) && ok;
+            const QString row = clean(arm) + "/" + stem + ext + "," + (ext == ".mid" ? "midi" : "source") + "," + experiment + "," + clean(arm) + "," +
+                                clean(unit) + "," + QString::number(seed) + "," + clean(model) + "," + QString::fromStdString(sha256Hex(bytes)) + "," +
+                                command + "\n";
+            f.write(row.toUtf8());
+        }
+        return ok;
+    }
+};
+SongKeeper g_songs;
+
 // ---------------- provider chains ----------------
 struct ChainBuilder {
     std::string provider;  // claude | local
@@ -1655,6 +1717,7 @@ int cmdBench(const Args& a) {
                                 static_cast<double>(cell.cacheWriteTokens) * price->cacheWrite + static_cast<double>(cell.cacheReadTokens) * price->cacheRead) /
                                1e6;
                 if (!mgl.empty()) writeFile(QDir(outDir).filePath("mgl/" + QString::fromStdString(arm + "_" + prompt.id + "_" + std::to_string(seed)) + ".mgl"), mgl);
+                if (comp.ok()) g_songs.keep(arm, prompt.id, seed, cell.model.empty() ? model : cell.model, comp.value(), mgl);
                 appendLine(cellsPath, cellJson(cell));
                 done.insert(key);
                 ++ran;
@@ -2376,6 +2439,8 @@ int cmdAiSong(const Args& a) {
         fj["score_hash"] = head.value().revision.scoreHash;
     }
     fj["metrics"] = metricsSummary(finalScore);
+    fj["song_kept"] = g_songs.keep(provider, "aisong", 1, model, finalScore, planText.value());
+    fj["songs_folder"] = QDir(g_songs.root).relativeFilePath(g_songs.songsDir()).toStdString();  // relative: no home path
     out["final"] = fj;
     const bool ok = status != orch::SessionStatus::Failed && !cb.wire->halted;
     return done(ok ? 0 : 3);
@@ -3036,6 +3101,7 @@ Result<std::string> exportSong(State& s, const std::string& planText, std::uint6
     put("song.mgproj", projectText(*comp.score));
     const auto smf = midi::writeSmf(midi::compositionToSmf(*comp.score));
     put("song.mid", std::string(smf.begin(), smf.end()));
+    g_songs.keep(from, "production", seed, "", *comp.score, planText);
     s.exported = *comp.score;
     s.exportedFrom = from;
     return std::string("ok");
@@ -3825,6 +3891,7 @@ int run(const QStringList& args) {
         a.v[args[i].mid(2).toStdString()] = args[i + 1];
     }
     const QString cmd = args[1];
+    g_songs.begin(a, cmd);
     if (cmd == "resume") return cmdResume(a);
     if (cmd == "resolve") return cmdResolve(a);
     if (cmd == "fullsong") return cmdFullSong(a);

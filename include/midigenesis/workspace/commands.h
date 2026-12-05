@@ -3,7 +3,7 @@
 // One JSON request/response format for every front end - command line, studio and the assistant tool server - over the
 // same WorkspaceService. The caller is bound by the host that executes the command (hostActor), never taken from the
 // request: payload fields such as "actor" or "caller" are ignored, so an assistant cannot claim to be the person.
-// Front ends never touch the database; scripts/workspace_access_check.py enforces it. Part of mg_core: no Qt, no network.
+// Front ends never touch the database; `mg_repo_check workspace-access` enforces it. Part of mg_core: no Qt, no network.
 #include <string>
 #include <string_view>
 #include <vector>

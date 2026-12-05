@@ -1,7 +1,7 @@
 # Round 3 handoff and next steps (MG-581)
 
 Written 2026-12-01 at the end of the Round 3 campaign (Studio 2.0, MG-302..MG-581). The open-work and owner-action
-lists below are checked against the live ledger by `python -I scripts/handoff_check.py` (CTest `governance.handoff`):
+lists below are checked against the live ledger by `mg_repo_check handoff` (CTest `governance.handoff`):
 an item that is not passed in the ledger but missing here fails the check, and items that pass after this was written
 are reported as information. Current numbers always come from the ledger and the generated reports, not from this page.
 
@@ -35,9 +35,8 @@ git switch main
 git pull --ff-only origin main
 python scripts/ledger.py validate
 python scripts/ledger.py summary
-python -I scripts/final_reconcile.py verify
-python -I scripts/release_readiness.py verify
-python -I scripts/handoff_check.py
+mg_repo_check release-readiness verify
+mg_repo_check handoff
 gh run list --branch main --limit 5
 ```
 
@@ -112,20 +111,20 @@ Nothing here has been performed by automation.
 |---|---|---|
 | MG-092 | real rendered audio comparison | cross-engine listening with approved instruments |
 | MG-099 | real audio device smoke | local speaker test (the remote-session smoke is not audibility) |
-| MG-123 | clean Windows VM launch | run `scripts/owner/hyperv-clean-vm.ps1` as administrator (try `-DryRun` first) or the Windows Sandbox procedure in `docs/lab/engineering/release/packaging.md` |
+| MG-123 | clean Windows VM launch | run `docs/lab/engineering/owner-tools/hyperv-clean-vm.ps1` as administrator (try `-DryRun` first) or the Windows Sandbox procedure in `docs/lab/engineering/release/packaging.md` |
 | MG-127 | human listening review | owner listening, optional (no participant study) |
 | MG-129 | real overnight campaign | an overnight real campaign run |
 | MG-135 | clean machine install | clean-machine install of the release ZIP, then the release decision (OD-4) |
 | MG-286 | real model and human comparison | real-model arms in progress in another agent session; human comparison not required (owner decision) |
 | MG-294 | real speaker and approved instrument validation | owner listening session with FluidSynth and the approved SoundFont |
-| MG-299 | clean Windows VM | `scripts/owner/hyperv-clean-vm.ps1` (same run as MG-123) |
+| MG-299 | clean Windows VM | `docs/lab/engineering/owner-tools/hyperv-clean-vm.ps1` (same run as MG-123) |
 | MG-302 | native actual GUI screenshot inventory | owner review of the native screenshot inventory or record not applicable with a reason |
 | MG-314 | native measured task baseline | owner-timed task baseline or record not applicable with a reason |
-| MG-351 | optional hardware power-cut validation | `scripts/owner/hyperv-clean-vm.ps1` power-cycle step (virtual power cut; physical cut optional) |
+| MG-351 | optional hardware power-cut validation | `docs/lab/engineering/owner-tools/hyperv-clean-vm.ps1` power-cycle step (virtual power cut; physical cut optional) |
 | MG-375 | approved real Claude/Qwen full-song run | full 140-window comparison in progress in another agent session (reduced 7-window run recorded); within the 30 USD cap |
-| MG-429 | native GPU and remote desktop evidence | `scripts/owner/gpu-console-check.ps1` at the physical console on a quiet host |
+| MG-429 | native GPU and remote desktop evidence | `cmake -P cmake/owner/gpu_console_check.cmake` at the physical console on a quiet host |
 | MG-431 | native visual/interaction smoke | interactive visual check of the layered roll by a person |
-| MG-521 | actual MIDI input device | install loopMIDI, run `scripts/owner/midi-device-check.ps1` (virtual, then physical) |
+| MG-521 | actual MIDI input device | install loopMIDI, run `cmake -P cmake/owner/midi_device_check.cmake` (virtual, then physical) |
 | MG-523 | actual MIDI output device | same script as MG-521 |
 | MG-526 | actual speaker/DAW validation | speaker listening and device-loss check (REAPER import already observed) |
 | MG-540 | owner Narrator walkthrough | Narrator NR1..NR5 and high contrast HC1..HC3 (`docs/lab/engineering/rounds/round3/evaluation/keyboard-journey.md`) |
@@ -162,6 +161,6 @@ In priority order; each item names its source.
 3. Restore green hosted CI: settle the Qt version (`.github/workflows/windows-ci.yml` vs `docs/lab/engineering/process/regression-and-ci.md`) and fix the hosted-only accessibility failures recorded for MG-570.
 4. Verify the light-theme fix and the docked panels in a native screenshot re-capture (MG-302/MG-431); the keyboard findings KJ-F1..KJ-F7 and panel placement were done in the 2026-12-02 follow-ups.
 5. Performance follow-up: designate a reference host, re-measure on a quiet host, address notes1m frame/commit and notes100k zoom (MG-544, MG-545, MG-551).
-6. Package the workspace CLI and MCP server, rebuild a staged package, re-run `scripts/check_package.py`, `scripts/sbom.py` and `scripts/distribution_check.py` (MG-579 known gap).
+6. Package the workspace CLI and MCP server, rebuild a staged package, re-run `cmake/check_package.cmake`, `mg_repo_check sbom` and `mg_repo_check distribution` (MG-579 known gap).
 7. Owner validations and decisions in "Owner actions" (MG-123, MG-299, MG-351, MG-429, MG-521, MG-523, MG-540, MG-541, OD-3), then the release decision (MG-135, OD-4).
 8. Complete the real-provider comparison MG-375 (full) and MG-286 within the approved cap and record it as real evidence.

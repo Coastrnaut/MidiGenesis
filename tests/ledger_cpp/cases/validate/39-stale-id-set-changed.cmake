@@ -1,6 +1,6 @@
 # test_ledger_wording.py: matching wording note, but the FR/SC id set of spec.md changed since the gated revision
 # (MG-327 gated at the commit that added its spec.md, 3498bc27; FR-013 and FR-014 were added later).
-set(_rev 3498bc278fa7305da91389a9de8bdf825275d434)
+set(_rev 249f5afccb066559003efc61632df6d93feb3cd1)
 string(JSON _sp GET "${doc}" features 326 spec_path)
 execute_process(COMMAND git -C "${REPO}" hash-object -- "${_sp}/spec.md" OUTPUT_VARIABLE _bs OUTPUT_STRIP_TRAILING_WHITESPACE)
 execute_process(COMMAND git -C "${REPO}" hash-object -- "${_sp}/plan.md" OUTPUT_VARIABLE _bp OUTPUT_STRIP_TRAILING_WHITESPACE)

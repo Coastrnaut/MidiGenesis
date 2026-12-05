@@ -8,7 +8,7 @@
 //        find_package components under src/ (optional) and under tests/ (test-only)
 //   OD   owner decisions OD-1..OD-5 each stated with their recorded words
 //   OWN  a separate "## Owner-only checks" section; every owner script it names exists; the clean-VM row names
-//        scripts/owner/hyperv-clean-vm.ps1; a row's state is owner-pending unless its ledger sub-gate records a pass
+//        docs/lab/engineering/owner-tools/hyperv-clean-vm.ps1; a row's state is owner-pending unless its ledger sub-gate records a pass
 //   CLM  no publication claim at all (release hold OD-4); no clean-VM/clean-machine or MIDI device success claim
 //        unless the matching ledger real-validation sub-gate is pass; negated or pending sentences are not claims
 //   RDM  README: research preview, release hold, links to the packaging document, the release readiness report and
@@ -40,7 +40,7 @@ const char* const kPackaging = "docs/lab/engineering/release/packaging.md";
 const char* const kReadme = "README.md";
 const char* const kLedger = ".autonomy/ledger.json";
 const char* const kQtCmake = "cmake/MidiGenesisQt.cmake";
-const char* const kHyperv = "scripts/owner/hyperv-clean-vm.ps1";
+const char* const kHyperv = "docs/lab/engineering/owner-tools/hyperv-clean-vm.ps1";  // moved from scripts/owner (owner request 2026-12-05, MG-869)
 const char* const kRepoUrl = "github.com/Coastrnaut/MidiGenesis";
 
 constexpr auto kI = std::regex::ECMAScript | std::regex::icase;
@@ -261,7 +261,7 @@ vector<string> check(const fs::path& root) {
     // OD
     const vector<std::pair<string, vector<string>>> odWords = {{"OD-1", {"written offer", "issue", kRepoUrl}},
                                                                {"OD-2", {"verify, then ship"}},
-                                                               {"OD-3", {"open"}},
+                                                               {"OD-3", {"generate full page"}},
                                                                {"OD-4", {"hold"}},
                                                                {"OD-5", {"tested example"}}};
     for (const auto& [od, words] : odWords) {
@@ -293,7 +293,7 @@ vector<string> check(const fs::path& root) {
         }
         if (!anyClean || !allHyperv)
             errs.push_back("ERROR OWN " + string(kPackaging) + ": the clean Windows VM row must name " + kHyperv);
-        static const std::regex scriptRef(R"(scripts/owner/[\w.-]+\.ps1|cmake/owner/[\w.-]+\.cmake)", kS);
+        static const std::regex scriptRef(R"(docs/lab/engineering/owner-tools/[\w./-]+\.ps1|cmake/owner/[\w.-]+\.cmake)", kS);
         static const std::regex gateRef(R"(\bMG-\d{3}\b)", kS);
         for (const auto& r : rows) {
             for (std::sregex_iterator it(r.begin(), r.end(), scriptRef), end; it != end; ++it) {
@@ -488,6 +488,8 @@ const vector<Case>& cases() {
          [](Fixture& f) { f.edit(kQtCmake, "set(MG_QT_COMPONENTS Core", "set(MG_QT_COMPONENTS Core Svg"); }},
         {"OD-1 without issue", "OD",
          [](Fixture& f) { f.edit(kPackaging, "through an issue in the GitHub", "through a letter in the GitHub"); }},
+        {"OD-3 without its decision", "OD",
+         [](Fixture& f) { f.edit(kPackaging, "**\"Generate full page\"**", "**open**"); }},
         {"OD-4 not hold", "OD",
          [](Fixture& f) {
              f.editFirstLine(kPackaging, [](const string& ln) -> std::optional<string> {

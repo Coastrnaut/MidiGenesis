@@ -2,7 +2,7 @@
 
 Some checks need the owner's hardware, an administrator account or the owner's own eyes and ears. The owner checks
 are CMake scripts in `cmake/owner/` (run with `cmake -P`; MG-865 moved them from PowerShell), except the Hyper-V
-clean-VM check `scripts/owner/hyperv-clean-vm.ps1`, the one PowerShell exception. They make those runs repeatable and
+clean-VM check `docs/lab/engineering/owner-tools/hyperv-clean-vm.ps1`, the one PowerShell exception. They make those runs repeatable and
 write their evidence to `.autonomy/evidence/<ID>/owner-<UTC timestamp>/` (a new folder per run; older evidence is
 never overwritten; the user's profile folder is replaced by `%USERPROFILE%` in every file). None of them contacts a
 music or model provider or downloads anything (the Hyper-V script downloads only behind `-AcceptDownload`).
@@ -49,8 +49,8 @@ Run it **as administrator** on a Windows edition with Hyper-V enabled, after bui
 (`cpack --config build/windows-msvc/CPackConfig.cmake -C Release`). Try `-DryRun` first.
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File scripts\owner\hyperv-clean-vm.ps1 -DryRun
-powershell -ExecutionPolicy Bypass -File scripts\owner\hyperv-clean-vm.ps1 -AcceptDownload -AcceptEvaluationLicense
+powershell -ExecutionPolicy Bypass -File docs\lab\engineering\owner-tools\hyperv-clean-vm.ps1 -DryRun
+powershell -ExecutionPolicy Bypass -File docs\lab\engineering\owner-tools\hyperv-clean-vm.ps1 -AcceptDownload -AcceptEvaluationLicense
 ```
 
 - `-AcceptDownload` lets it download Microsoft's Windows 11 Enterprise evaluation ISO from the Microsoft Evaluation

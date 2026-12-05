@@ -27,6 +27,16 @@ inline constexpr int kExitOk = 0;
 inline constexpr int kExitDefects = 1;
 inline constexpr int kExitError = 2;
 
+// Owner 2026-12-05: gate and run evidence under .autonomy/evidence/ is local only (gitignored, not in git). A recorded
+// path there whose file is absent from this checkout (fresh clone, CI) is not a defect; checks verify such files only
+// where they are present.
+inline bool localEvidenceAbsent(const fs::path& root, std::string_view rel) {
+    constexpr std::string_view kPrefix = ".autonomy/evidence/";
+    if (rel.substr(0, kPrefix.size()) != kPrefix) return false;
+    std::error_code ec;
+    return !fs::exists(root / fs::path(std::u8string(rel.begin(), rel.end())), ec);
+}
+
 struct Context {
     fs::path root;                  // repository root (absolute)
     std::optional<fs::path> files;  // list file written by the CTest driver (git ls-files), if any
@@ -89,7 +99,7 @@ std::string trim(std::string_view s);  // ASCII whitespace
 // ---- files (helpers/files.cpp) ----
 // Sorted unique repository-relative posix paths of existing regular files: from the list file (NUL or newline
 // separated) when given, otherwise a walk pruning .git, node_modules, __pycache__, .venv, venv, .vs, .mypy_cache and
-// .pytest_cache anywhere and build, out and .claude directly below root (the rules of scripts/repo_files.py).
+// .pytest_cache anywhere and build, out and .claude directly below root (the rules of the former scripts/ file-list helper, removed by MG-869).
 std::vector<std::string> listFiles(const fs::path& root, const std::optional<fs::path>& listFile);
 std::vector<std::string> walkFiles(const fs::path& root);
 // Reads a file as bytes; nullopt when it cannot be read.

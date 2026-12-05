@@ -21,7 +21,8 @@ mg_add_repo_check(NAME governance.keyboard_journey_negative CHECK keyboard-journ
 mg_add_repo_check(NAME usability.task_success_checker CHECK task-success
     ARGS --selftest "${CMAKE_CURRENT_SOURCE_DIR}/fixtures/usability"
     PASS_REGULAR_EXPRESSION "task_success_check: selftest OK cases=14")
-set(_mg846_ev "${PROJECT_SOURCE_DIR}/.autonomy/evidence")
+# Record fixtures: byte copies of the recorded reports (owner 2026-12-05: .autonomy/evidence/ is no longer in git).
+set(_mg846_ev "${PROJECT_SOURCE_DIR}/tests/fixtures/records")
 mg_add_repo_check(NAME usability.task_success_record CHECK task-success
     ARGS "${_mg846_ev}/MG-552/task-success.json" --record --require first_song,edit,arrangement,compare,restore,resume
     PASS_REGULAR_EXPRESSION "task_success_check: OK journeys=6 runs=3")

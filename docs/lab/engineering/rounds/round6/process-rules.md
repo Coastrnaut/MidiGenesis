@@ -7,20 +7,20 @@ offline, and never write the ledger; exit codes are 0 (no finding), 1 (findings,
 
 ## 1. Pre-merge evidence freshness (P1)
 
-- Before merging a slot branch the lead runs `scripts/agent_slot.ps1 -Slot N -Check`, which runs
-  `python -I scripts/premerge_check.py check --branch HEAD --base main --feature MG-NNN` in the slot (the feature id
-  comes from a `feat/mg-NNN-...` branch name).
+- Before merging a slot branch the lead runs `cmake -DSLOT=N -DACTION=check -P cmake/agent_slot.cmake`, which runs
+  `mg_ledger premerge check --branch HEAD --base main --feature MG-NNN` in the slot (the feature id comes from a
+  `feat/mg-NNN-...` branch name).
 - `STALE <id> <path>`: a recorded (pass) feature's spec.md, plan.md or checklists/*.md differs from the file at its ledger
   `source_revision`. Scope: pass features whose spec directory the branch changes, the `--feature` id and every pass
   feature from MG-644 (Round 6) on; `--all` checks every pass feature (Round 1-5 history includes spec directories created
-  after their gate, so `--all` is informational). A spec.md/plan.md edit accepted by `ledger.py wording` (the wording
+  after their gate, so `--all` is informational). A spec.md/plan.md edit accepted by `mg_ledger wording` (the wording
   note pins the current blob hashes) is not stale.
 - `UNTICKED <id> <path> (n open item(s))`: a checklist the branch changes, or any checklist of the slot's feature, still
   holds `- [ ]`. Fix the spec or plan and tick the item before the merge, never after the gate.
-- `scripts/agent_slot.ps1 -Slot N -Release` runs the same check first and refuses to release the slot (it stays on its
-  branch) when the check fails, so the check is part of every merge even without the explicit `-Check` call.
+- `cmake -DSLOT=N -DACTION=release -P cmake/agent_slot.cmake` runs the same check first and refuses to release the slot
+  (it stays on its branch) when the check fails, so the check is part of every merge even without `ACTION=check`.
 - The check takes well under 10 s (one `git cat-file --batch-check` for all blobs). Example replay:
-  `python -I scripts/premerge_check.py check --branch d119dc5bfe^ --base 8c9fb5a5^` reports `STALE MG-202 .../spec.md`.
+  `mg_ledger premerge check --branch d119dc5bfe^ --base 8c9fb5a5^` reports `STALE MG-202 .../spec.md`.
 
 ## 2. Ledger lint and start times (P2)
 
@@ -50,10 +50,10 @@ offline, and never write the ledger; exit codes are 0 (no finding), 1 (findings,
 ## 4. Generated files and merge order (P4b, P4c)
 
 - Generated files are never resolved by hand in a merge conflict: take either side, then regenerate.
-  `python -I scripts/generated_files.py list` names each kind with its command:
+  `mg_ledger generated-files list` names each kind with its command:
   UX inventory (`tests/repo_check/r6-268/ux_inventory_driver.cmake` with `-DMODE=generate`), feature evidence (`scripts/feature_evidence.py`), owner review
   (`scripts/ledger.py owner-review --write`) and golden fixtures under `tests/fixtures/` (re-pinned by the owning suite's
-  update step). `python -I scripts/generated_files.py check` (`--all` adds the ledger-derived files) reports
+  update step). `mg_ledger generated-files check` (`--all` adds the ledger-derived files) reports
   `GENERATED-DRIFT <path>` when a committed file differs from its regeneration.
 - Batch merge order: `python -I scripts/premerge_check.py order <branch>...` lists branches that touch no golden file
   first and golden-touching branches (paths under `tests/fixtures/`, or a file name containing `golden` or `.expected.`)

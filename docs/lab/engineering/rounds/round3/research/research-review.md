@@ -1,7 +1,7 @@
 # MG-316 Research review gate: Round 3 evidence register and decision map
 
 Round 3 research note. Access date for every source: 2026-11-30. Validate with
-`python -I scripts/research_review_check.py` (CTest `research.review_gate`, negative suite
+`mg_repo_check research-review` (CTest `research.review_gate`, negative suite
 `research.review_gate_negative`). Register: `docs/lab/engineering/research/sources.json` and `docs/lab/engineering/research/source-register.md`.
 
 ## Scope and method

@@ -2,7 +2,7 @@
   "schema": "midigenesis.distribution-claims",
   "version": 1,
   "review": "docs/lab/engineering/licenses-review/packaging-review.md",
-  "note": "License facts and owner decisions, not legal advice. Status is one of verified, not-shipped, open-owner-decision, pending-human-validation, on-hold; anything else fails scripts/distribution_check.py. Claims are never deleted: an open decision or pending validation moves to verified with evidence, or to on-hold when the owner decides to hold (with a revisit condition). A taken owner decision carries its 'decided' date.",
+  "note": "License facts and owner decisions, not legal advice. Status is one of verified, not-shipped, open-owner-decision, pending-human-validation, on-hold; anything else fails mg_repo_check distribution. Claims are never deleted: an open decision or pending validation moves to verified with evidence, or to on-hold when the owner decides to hold (with a revisit condition). A taken owner decision carries its 'decided' date.",
   "claims": [
     {
       "id": "DC-01",

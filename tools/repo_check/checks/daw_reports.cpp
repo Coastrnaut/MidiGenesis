@@ -5,8 +5,9 @@
 //   mg_repo_check daw-reaper-reports RUN_ROOT|RUN_DIR [--write]
 //   mg_repo_check daw-ableton-reports RUN_ROOT|RUN_DIR [--write]
 //
-// Each report is the JSON that a DAW wrote after importing one MIDI file (REAPER: scripts/daw/reaper_import_check.lua;
-// Ableton Live: the MIDI Remote Script scripts/daw/ableton/MidiGenesisCheck, per mode "session" / "arrangement").
+// Each report is the JSON that a DAW wrote after importing one MIDI file (REAPER:
+// docs/lab/engineering/owner-tools/daw/reaper_import_check.lua; Ableton Live: the MIDI Remote Script
+// docs/lab/engineering/owner-tools/daw/ableton/MidiGenesisCheck, per mode "session" / "arrangement").
 // The comparer re-reads the same MIDI file with the independent SMF reader of the file-format oracles
 // (tests/oracles/fileformat/smf.cpp, MG-861; written from the SMF 1.0 structure, never the product reader) and
 // compares, per file:
@@ -527,6 +528,13 @@ int reaperMain(const Context& ctx) {
     const fs::path root = resolveArg(ctx, ctx.args[0]);
     const bool write = std::find(ctx.args.begin() + 1, ctx.args.end(), "--write") != ctx.args.end();
     if (isFile(root / "inputs" / "manifest.json")) return reaperRun(root, write);
+    std::error_code ec;
+    if (!fs::exists(root, ec)) {
+        // Owner 2026-12-05: .autonomy/evidence/ is local only (not in git); absent runs are not a failure.
+        std::cout << "local evidence not available: " << ctx.args[0] << " (not in git; checked where present)\n"
+                  << "daw_reaper_reports: OK\n";
+        return 0;
+    }
     const auto runs = runDirs(root, "reaper-", "inputs/manifest.json");
     if (runs.empty()) {
         std::cout << "no REAPER run directories under " << ctx.args[0] << "\n";
@@ -760,6 +768,13 @@ int liveMain(const Context& ctx) {
     const fs::path root = resolveArg(ctx, ctx.args[0]);
     const bool write = std::find(ctx.args.begin() + 1, ctx.args.end(), "--write") != ctx.args.end();
     if (isFile(root / "inputs.json")) return liveRun(root, write);
+    std::error_code ec;
+    if (!fs::exists(root, ec)) {
+        // Owner 2026-12-05: .autonomy/evidence/ is local only (not in git); absent runs are not a failure.
+        std::cout << "local evidence not available: " << ctx.args[0] << " (not in git; checked where present)\n"
+                  << "daw_ableton_reports: OK\n";
+        return 0;
+    }
     const auto runs = runDirs(root, "ableton-", "inputs.json");
     if (runs.empty()) {
         std::cout << "no Ableton run directories under " << ctx.args[0] << "\n";

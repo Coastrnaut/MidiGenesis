@@ -1,7 +1,7 @@
 # Round 4 activation (MG-582)
 
 The owner started Round 4 (AI-first studio) in chat on 2026-12-01 with the plan `docs/lab/engineering/rounds/round4/round4-plan.md`
-(MG-582..MG-610). Baseline [04ae2f5](https://github.com/Coastrnaut/MidiGenesis/commit/04ae2f5c70f6558185d76107b3bf067eefb6828f):
+(MG-582..MG-610). Baseline [04ae2f5](https://github.com/Coastrnaut/MidiGenesis/commit/fbfda16b65e1ec5d287486946077a092e0eec02a):
 581 records, 579 pass, 2 blocked (owner holds MG-010 and MG-135).
 
 ## What MG-582 changed

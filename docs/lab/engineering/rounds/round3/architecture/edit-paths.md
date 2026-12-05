@@ -2,7 +2,7 @@
 
 Every production path that changes a song, the entry point it uses and the workspace service operation it ends in.
 There is one authority: `WorkspaceService` (src/workspace/service.cpp) with its single compare-and-commit path (ADR
-R3-0001, ADR 0008). Checked by `scripts/edit_paths_check.py` (CTest `governance.edit_paths`): every entry file exists
+R3-0001, ADR 0008). Checked by `mg_repo_check edit-paths` (CTest `governance.edit_paths`): every entry file exists
 and contains its symbol, every service operation is a service write, and every change kind of the service appears in
 the Kind column. Version, branch and checkpoint records are written only by the service and the storage
 implementations (architecture rule `workspace-writes-service-only`); workspace databases are opened only by the

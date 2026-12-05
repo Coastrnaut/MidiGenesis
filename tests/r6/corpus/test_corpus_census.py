@@ -20,8 +20,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
-sys.path.insert(0, str(REPO / "scripts" / "r6" / "corpus"))
-import loader as L  # noqa: E402
+sys.path.insert(0, str(REPO / "scripts" / "experiments"))
+import corpus as L  # noqa: E402
 
 X8 = REPO / "docs" / "lab" / "paper" / "exp" / "x8-results.md"
 EXPECTED = {"claude-direct-mgl": 54, "claude-tools": 55, "local-llm": 46, "local-llm-tools": 28}
@@ -48,7 +48,7 @@ class Census(unittest.TestCase):
     def test_committed_equals_regenerated(self):
         committed = (REPO / L.CENSUS_FILE).read_bytes().replace(b"\r\n", b"\n")
         self.assertEqual(L.dumps(corpus().census()).encode("utf-8"), committed,
-                         "census differs from the files on disk; run loader.py census --check for the fields")
+                         "census differs from the files on disk; run corpus.py census --check for the fields")
 
     def test_x8_counts(self):
         cen = corpus().census()
@@ -119,6 +119,10 @@ class Census(unittest.TestCase):
 
 
 if __name__ == "__main__":
+    missing = L.missing_local_sources()
+    if missing:  # owner 2026-12-05: recorded evidence is local only (not in git)
+        print(f"corpus census: SKIPPED (local evidence not available: {len(missing)} recorded source(s), first {missing[0]})")
+        sys.exit(0)
     res = unittest.main(exit=False, verbosity=1).result
     if res.wasSuccessful():
         print("corpus census: OK")

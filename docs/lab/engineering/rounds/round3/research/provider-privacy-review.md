@@ -2,7 +2,7 @@
 
 Round 3 research note. Access date for every source: 2026-11-30 (one read-only fetch each; no request to any
 provider). User-facing result: [provider privacy notice](../../../../../guides/provider-privacy-notice.md). Validate with
-`python -I scripts/provider_privacy_check.py` (CTest `governance.provider_privacy`; negative self-test
+`mg_repo_check provider-privacy` (CTest `governance.provider_privacy`; negative self-test
 `governance.provider_privacy_negative`).
 
 ## Scope and non-goals
@@ -100,7 +100,7 @@ retention", "never stored", "never retained", "never logged", "never kept", "nev
 "completely private", "100% private", "totally private", "entirely private", "private by design", "guaranteed
 privacy", "no data leaves", "nothing leaves", "never leaves", "nothing is stored", "nothing is retained", "stays on
 this computer", "stays local", "stays on the device", "not used for training" (and close variants listed in
-`scripts/provider_privacy_check.py`). MidiGenesis itself makes none of these claims about any provider.
+`mg_repo_check provider-privacy`). MidiGenesis itself makes none of these claims about any provider.
 
 ## Limitations
 

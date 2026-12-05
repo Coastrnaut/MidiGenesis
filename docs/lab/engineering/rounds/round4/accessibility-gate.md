@@ -9,7 +9,7 @@ statement. Owner checks are listed as pending; nothing here reports an owner or 
 
 Run: `ctest --preset windows-msvc-release -R "test_round4_accessibility_gate|round4_accessibility_gate"`.
 Evidence: `.autonomy/evidence/MG-608/` (red run with the findings before the fixes, green run). Report check:
-`python -I scripts/round4_accessibility_gate_check.py` (CTest `governance.round4_accessibility_gate`, self-test
+`mg_repo_check round4-accessibility-gate` (CTest `governance.round4_accessibility_gate`, self-test
 `governance.round4_accessibility_gate_negative`).
 
 ## Rules (evidence class: automated)

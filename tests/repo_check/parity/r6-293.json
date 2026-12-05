@@ -1,0 +1,132 @@
+{
+  "batch": "R6-293",
+  "mg": "MG-869",
+  "note": "exit codes, defect counts and the first 16 hex digits of the sha256 of the sorted ERROR lines (exit-2 cases as one '<input error>' line); recorder .autonomy/evidence/MG-869/parity_record.py, table in .autonomy/evidence/MG-869/parity.md; no-python-tooling is a new check (replaces no file)",
+  "checks": [
+    {
+      "check": "no-python-tooling",
+      "tests": [
+        "governance.r6_no_python_tooling",
+        "governance.r6_no_python_tooling_selftest"
+      ],
+      "replaces": [],
+      "cases": []
+    },
+    {
+      "check": "workspace-adr",
+      "tests": [
+        "governance.workspace_adr",
+        "governance.workspace_adr_negative"
+      ],
+      "replaces": [
+        "scripts/workspace_adr_check.py"
+      ],
+      "cases": [
+        {
+          "case": "current-tree",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "negative-fixture",
+          "old": {
+            "exit": 1,
+            "defects": 23,
+            "defects_digest": "8d0926402bcf60d1"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 23,
+            "defects_digest": "8d0926402bcf60d1"
+          }
+        },
+        {
+          "case": "missing-section",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "756be2c868071411"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "756be2c868071411"
+          }
+        },
+        {
+          "case": "two-decisions",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "c80fcc05b54df87c"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "c80fcc05b54df87c"
+          }
+        },
+        {
+          "case": "source-out-of-range",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "b3f0a52accadafe5"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "b3f0a52accadafe5"
+          }
+        },
+        {
+          "case": "unregistered-source",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "2db957c96ed5a271"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "2db957c96ed5a271"
+          }
+        },
+        {
+          "case": "no-absent-row",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "3226c780c7e62f56"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "3226c780c7e62f56"
+          }
+        },
+        {
+          "case": "missing-adr",
+          "old": {
+            "exit": 2,
+            "defects": 1,
+            "defects_digest": "8ed67555244123cf"
+          },
+          "new": {
+            "exit": 2,
+            "defects": 1,
+            "defects_digest": "8ed67555244123cf"
+          }
+        }
+      ]
+    }
+  ]
+}

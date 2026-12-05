@@ -3,6 +3,7 @@
 // Exit codes: 0 ok, 2 usage, 3 I/O, 4 parse, 5 validation/refusal, 6 generation/export (mg::mgl::cliExitCode).
 #include <charconv>
 #include <cstdint>
+#include <cstdio>
 #include <filesystem>
 #include <iostream>
 #include <map>
@@ -10,6 +11,11 @@
 #include <set>
 #include <string>
 #include <vector>
+
+#ifdef _WIN32
+#include <fcntl.h>
+#include <io.h>
+#endif
 
 #include "midigenesis/analysis/analysis.h"
 #include "midigenesis/core/fs.h"
@@ -23,6 +29,7 @@
 #include "midigenesis/mgl/coverage.h"
 #include "midigenesis/mgl/examples.h"
 #include "midigenesis/mgl/exit_codes.h"
+#include "midigenesis/mgl/grammar_export.h"
 #include "midigenesis/mgl/schema.h"
 #include "midigenesis/mgl/semantic.h"
 #include "midigenesis/mgl/format.h"
@@ -55,6 +62,7 @@ int usage(const std::string& why = {}) {
                  "  midigenesis mgl schema [--out FILE]\n"
                  "  midigenesis mgl examples [--out FILE]\n"
                  "  midigenesis mgl coverage [--out FILE]\n"
+                 "  midigenesis mgl grammar [--json | --schema] [--out FILE]\n"
                  "  midigenesis mgl fuzz [--seed N] [--iterations N] PLAN...\n"
                  "  midigenesis mgl registers PLAN [--seeds N[,N[,N]]] [--json] [--out FILE]\n";
     return code(CliExit::Usage);
@@ -523,6 +531,22 @@ int cmdGenerated(const Args& a, const std::string& name, const std::string& text
     return 0;
 }
 
+// MG-724: the generated MGL 1 text grammar: EBNF (default), JSON grammar (--json) or its JSON Schema (--schema).
+int cmdGrammar(const Args& a) {
+    if (!a.positional.empty()) return usage("grammar takes no positional arguments");
+    if (a.has("json") && a.has("schema")) return usage("grammar takes --json or --schema, not both");
+    const std::string text = a.has("json") ? mgl::mglGrammarJsonText() : a.has("schema") ? mgl::mglGrammarSchemaText() : mgl::mglGrammarEbnf();
+    if (a.has("out")) return writeText(a.get("out"), text);
+    // The printed bytes equal the --out file bytes (LF): no CRLF translation of stdout on Windows for this command.
+    std::cout.flush();
+#ifdef _WIN32
+    _setmode(_fileno(stdout), _O_BINARY);
+#endif
+    std::fwrite(text.data(), 1, text.size(), stdout);
+    std::fflush(stdout);
+    return 0;
+}
+
 // MG-166: seeded robustness campaign over the given plans (text or JSON); exit 5 when any finding is reported.
 int cmdFuzz(const Args& a) {
     if (a.positional.empty()) return usage("fuzz needs at least one PLAN");
@@ -614,6 +638,11 @@ int cmdRegisters(const Args& a) {
 int runMglCommand(int argc, char** argv) {
     if (argc < 3) return usage("missing subcommand");
     const std::string sub = argv[2];
+    if (sub == "grammar") {  // MG-724: own option set, so no other subcommand starts accepting --schema
+        Args g = parseArgs(argc, argv, 3, {"out"}, {"json", "schema"});
+        if (!g.error.empty()) return usage(g.error);
+        return cmdGrammar(g);
+    }
     const std::set<std::string> valued = {"out", "seed", "project", "base", "source-map", "out-plan", "out-project", "iterations", "seeds"};
     const std::set<std::string> boolean = {"json", "check", "dry-run", "lint"};
     Args a = parseArgs(argc, argv, 3, valued, boolean);

@@ -6,8 +6,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import plant as P  # noqa: E402
-from runner import RULES  # noqa: E402
-from runner import freeze  # noqa: E402
+from freeze import RULES  # noqa: E402
+import freeze  # noqa: E402
 
 NAME = "r6_claim_table_rules_frozen"
 REQUIRED = (

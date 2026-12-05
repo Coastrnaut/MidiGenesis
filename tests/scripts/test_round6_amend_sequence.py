@@ -29,7 +29,7 @@ import round6_bootstrap as B  # noqa: E402
 TOOL = ROOT / "scripts" / "ledger.py"
 # MG-867: the Round 6 migration audit is `mg_repo_check round6-migration` (binary path in MG_REPO_CHECK_EXE)
 REPO_CHECK = os.environ.get("MG_REPO_CHECK_EXE", "")
-ROUND5_SOURCE_REV = "c74d5ff2c7f9b44a746c947f4c60d25822e3b42e"
+ROUND5_SOURCE_REV = "267597a384439e5e656c085303ecb348b267f1f3"
 PLAN_DOCS = [f"docs/lab/engineering/rounds/archive/autocreator-round{n}.md" for n in range(1, 6)]
 AMEND_MANIFEST = "docs/lab/engineering/rounds/round6/ledger-amend-rp178.json"
 BOOT = ROOT / "scripts" / "round6_bootstrap.py"

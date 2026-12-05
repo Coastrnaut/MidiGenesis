@@ -43,7 +43,7 @@ Json parsed(const char* text) {
 }
 
 // A complete real-local record (MG-128 shape); the cases below each break one rule.
-const char* kRealLocal = R"({"feature":"X","revision":"a90a9d2ae9419514d54f9246ed51683eb8af1345","timestamp_utc":"2026-11-30T19:03:06Z",
+const char* kRealLocal = R"({"feature":"X","revision":"4c9adc37e248391662019b4165f30e02dc25ad29","timestamp_utc":"2026-11-30T19:03:06Z",
  "status":"completed","endpoint":"http://127.0.0.1:1234/v1","network_mode":"local","model":"qwen/qwen3.8-27b",
  "runs":[{"sends":[{"ok":true,"usage_reported":true,"response_model":"qwen/qwen3.8-27b"}]},
          {"sends":[{"ok":false,"usage_reported":false,"response_model":""},{"ok":true,"usage_reported":true,"response_model":"qwen/qwen3.8-27b"}]}]})";
@@ -73,7 +73,7 @@ int classifierStep() {
     }
     const std::string base = kRealLocal;
     // Structural failures -> invalid.
-    CHECK(one(replaceOnce(base, "a90a9d2ae9419514d54f9246ed51683eb8af1345", "a90a9d2"), "runs[0]").kind == SmokeKind::Invalid);
+    CHECK(one(replaceOnce(base, "4c9adc37e248391662019b4165f30e02dc25ad29", "a90a9d2"), "runs[0]").kind == SmokeKind::Invalid);
     CHECK(one(replaceOnce(base, "2026-11-30T19:03:06Z", "yesterday"), "runs[0]").kind == SmokeKind::Invalid);
     CHECK(one(replaceOnce(base, "\"completed\"", "\"blocked\""), "runs[0]").kind == SmokeKind::Invalid);
     CHECK(one(replaceOnce(base, "\"usage_reported\":true", "\"usage_reported\":false"), "runs[0]").kind == SmokeKind::Invalid);
@@ -102,7 +102,7 @@ int classifierStep() {
     }
     CHECK(hasText(one(replaceOnce(base, "\"feature\":\"X\"", "\"feature\":\"X\",\"provider\":\"claude\""), "runs[0]").markers, "loopback"));
     // Remote: HTTPS known host + remote mode + request id + clean key scan.
-    const std::string remote = R"({"revision":"a5b7f1a94e54a680d9039f6de621393a762fcf07","timestamp_utc":"2026-11-30T19:51:50Z","key_material_scan":"clean",
+    const std::string remote = R"({"revision":"9566ad020ae6ddd104c3b870e3a347c491802eac","timestamp_utc":"2026-11-30T19:51:50Z","key_material_scan":"clean",
       "claude":{"provider":"claude","status":"completed","endpoint":"https://api.anthropic.com","network_mode":"remote","model":"claude-x",
       "sends":[{"ok":true,"usage_reported":true,"response_model":"claude-x","request_id":"req_011abc"}]},
       "local":{"provider":"local","status":"completed","endpoint":"http://127.0.0.1:1234/v1","network_mode":"local","model":"qwen/q",

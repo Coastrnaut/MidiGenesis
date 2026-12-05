@@ -274,7 +274,7 @@ article text was read; equations are mathematics and were implemented independen
   User Products), S170 (the Visual Studio 18 `Redist.txt`, which only points to the online distributable-code
   list) and S172 (the local Qwen GGUF metadata, which carries no license key). All three were read offline.
 - **Result:** every distribution statement is a classified claim in `docs/lab/engineering/licenses-review/distribution-claims.json`
-  (checked by `scripts/distribution_check.py`, CTest `governance.distribution`); the LGPL source mechanism, VC++
+  (checked by `mg_repo_check distribution`, CTest `governance.distribution`); the LGPL source mechanism, VC++
   redistribution, Qt attribution completeness, publication and local-model license wording are open owner
   decisions OD-1..OD-5 in `docs/lab/engineering/licenses-review/packaging-review.md`; the clean Windows install is pending human
   validation.

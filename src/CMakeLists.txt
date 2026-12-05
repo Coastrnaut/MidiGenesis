@@ -98,6 +98,11 @@ target_include_directories(mg_core PUBLIC
 target_compile_features(mg_core PUBLIC cxx_std_20)
 target_compile_definitions(mg_core PUBLIC MIDIGENESIS_VERSION="${PROJECT_VERSION}")
 mg_apply_flags(mg_core)
+# RP-179 (C20): no fused multiply-add contraction in mg_core, so seeded floating-point generation (portable_math, the
+# dynamical-system integrators) rounds identically on every compiler. MSVC /fp:precise does not contract by default.
+if(NOT MSVC)
+    target_compile_options(mg_core PRIVATE -ffp-contract=off)
+endif()
 
 # MG-645 (R6-003): build provenance. The header (compiler id and version, configured /fp flag, Qt flag, source commit)
 # is generated at configure time and read only by src/core/build_provenance.cpp, which also gets the build type of the
@@ -113,7 +118,7 @@ target_link_libraries(midigenesis PRIVATE mg_core)
 mg_apply_flags(midigenesis)
 
 # MG-182+: MCP tool service (toolservice layer, ADR 0005). Links the core only: no Qt, no sockets, no process launches
-# (scripts/threat_check.py surface policy). The stdio executable midigenesis_mcp is src/mcp/main.cpp.
+# (`mg_repo_check threat-model` surface policy). The stdio executable midigenesis_mcp is src/mcp/main.cpp.
 file(GLOB MG_MCP_SOURCES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/mcp/*.cpp")
 list(FILTER MG_MCP_SOURCES EXCLUDE REGEX "/main\\.cpp$")
 file(GLOB MG_MCP_HEADERS CONFIGURE_DEPENDS "${PROJECT_SOURCE_DIR}/include/midigenesis/mcp/*.h")

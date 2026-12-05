@@ -134,6 +134,9 @@ public:
     void applySpendSafety(qt::ProviderChainOptions& o, const std::string& role, std::optional<mg::ai::BudgetLimits> derived = std::nullopt) const;
     // Changes whenever applySpendSafety would build a different chain (limits, prices, attached workspace).
     QString spendSafetyKey() const;
+    // RP-179 C12-R1: the Provider studio prices and the recorded approval to send to a billable model without a price, for
+    // chains built off the GUI thread without the full spend safety (the menu compose jobs).
+    void applyStudioPricing(qt::ProviderChainOptions& o) const;
     const QString& spendPeriod() const { return spendPeriod_; }
     // MG-484: per-role provider routing (offline / provider profile per role, per-task overrides), loaded from the
     // per-user settings at startup. Editing UI and coordinator dispatch arrive with the task DAG (MG-357+, MG-485+).

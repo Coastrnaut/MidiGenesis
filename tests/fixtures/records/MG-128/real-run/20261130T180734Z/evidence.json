@@ -1,0 +1,955 @@
+{
+    "blocked_reason": "",
+    "capabilities": "local-compatible: this computer only, tool use, structured output, up to 4096 output tokens per request",
+    "endpoint": "http://127.0.0.1:1234/v1",
+    "feature": "MG-128",
+    "format_version": 1,
+    "listing": {
+        "chat_models": [
+            "qwen/qwen3.8-27b"
+        ],
+        "elapsed_ms": 14,
+        "failure": "",
+        "models": [
+            "qwen/qwen3.8-27b",
+            "text-embedding-nomic-embed-text-v1.5"
+        ],
+        "ok": true
+    },
+    "model": "qwen/qwen3.8-27b",
+    "model_listed": true,
+    "network_mode": "local",
+    "reasoning_text_stored": false,
+    "requires_consent": false,
+    "revision": "e57e9719a22f883aa99c3e801c607880f4e74298",
+    "runs": [
+        {
+            "attempt_failures": [
+                "structured.semantic: plan.engine: unknown or unsafe engine id 'catalog:gentle_piano'",
+                "structured.semantic: plan.engine: unknown or unsafe engine id 'piano'"
+            ],
+            "attempts": 2,
+            "baseline": {
+                "accepted": false,
+                "arm": "baseline",
+                "bars": 64,
+                "compose_ms": 2,
+                "duration_seconds": 120,
+                "error": "",
+                "form": "intro:intro:6,build:build:13,theme:theme:13,breakdown:breakdown:6,climax:climax:19,outro:outro:7",
+                "key": "D major",
+                "meter": "4/4",
+                "metrics": {
+                    "arrangement.instrumentation_coverage": 1,
+                    "harmony.scale_alignment": 1,
+                    "longform.energy_arc_fit": 0.9846944775520421,
+                    "longform.form_balance": 0.703125,
+                    "melody.motif_recurrence": 0.21965317919075145,
+                    "rhythm.meter_coherence": 0.19855072463768117
+                },
+                "midi_bytes": 17993,
+                "midi_file": "calm-piano-d-major-baseline.mid",
+                "midi_sha256": "57eddb63d8993554c444f0e65b8d53e1c331944bff1efc6f27379a406321505f",
+                "note": "no provider configured; algorithmic planner",
+                "notes": 2070,
+                "notes_by_role": {
+                    "bass": 456,
+                    "drums": 726,
+                    "lead": 350,
+                    "pad": 268,
+                    "piano": 270
+                },
+                "plan": {
+                    "genre": "progressive_trance",
+                    "key": {
+                        "scale": "major",
+                        "tonic": 2
+                    },
+                    "meter": [
+                        4,
+                        4
+                    ],
+                    "mood": "calm",
+                    "provenance": "algorithmic",
+                    "sections": [
+                        {
+                            "bars": 6,
+                            "energy": 0.3,
+                            "label": "intro",
+                            "type": "intro"
+                        },
+                        {
+                            "bars": 13,
+                            "energy": 0.6,
+                            "label": "build",
+                            "type": "build"
+                        },
+                        {
+                            "bars": 13,
+                            "energy": 0.8,
+                            "label": "theme",
+                            "type": "theme"
+                        },
+                        {
+                            "bars": 6,
+                            "energy": 0.35,
+                            "label": "breakdown",
+                            "type": "breakdown"
+                        },
+                        {
+                            "bars": 19,
+                            "energy": 1,
+                            "label": "climax",
+                            "type": "climax"
+                        },
+                        {
+                            "bars": 7,
+                            "energy": 0.25,
+                            "label": "outro",
+                            "type": "outro"
+                        }
+                    ],
+                    "tempo": 128,
+                    "themes": [
+                        "main theme: seed-derived 6-note motif recurring in high-energy sections (seed 128001)"
+                    ],
+                    "title": "Untitled",
+                    "tracks": [
+                        {
+                            "engine": "drums_four_on_floor",
+                            "role": "drums"
+                        },
+                        {
+                            "engine": "bass_octave",
+                            "role": "bass"
+                        },
+                        {
+                            "engine": "comp_block",
+                            "instrument": "electric_piano",
+                            "role": "piano"
+                        },
+                        {
+                            "engine": "contour_arch",
+                            "instrument": "synth_lead",
+                            "role": "lead"
+                        },
+                        {
+                            "engine": "pad_evolving_sparse",
+                            "role": "pad"
+                        }
+                    ]
+                },
+                "plan_sha256": "5113b54bec9e50ad1899669aa33a3e76b7b9faab1d194bf0c6bbdd68305bcc7d",
+                "plan_source": "algorithmic",
+                "prompt_adherence": 1,
+                "prompt_hard_violations": false,
+                "prompt_items": [
+                    "key requested=D major actual=D major (estimated D major) hard ok",
+                    "duration requested=120 s actual=120 s hard ok",
+                    "instrument:piano requested=present actual=present hard ok"
+                ],
+                "structure_adherence": 1,
+                "structure_hard_violations": 0,
+                "structure_soft_violations": 0,
+                "tempo": 128,
+                "tracks": 5
+            },
+            "brief": "calm piano piece in D major, 2 minutes",
+            "brief_id": "calm-piano-d-major",
+            "fallback_reason": "provider plan rejected (structured.semantic); algorithmic fallback",
+            "llm": {
+                "accepted": false,
+                "arm": "llm",
+                "bars": 64,
+                "compose_ms": 3,
+                "duration_seconds": 120,
+                "error": "",
+                "form": "intro:intro:6,build:build:13,theme:theme:13,breakdown:breakdown:6,climax:climax:19,outro:outro:7",
+                "key": "D major",
+                "meter": "4/4",
+                "metrics": {
+                    "arrangement.instrumentation_coverage": 1,
+                    "harmony.scale_alignment": 1,
+                    "longform.energy_arc_fit": 0.9846944775520421,
+                    "longform.form_balance": 0.703125,
+                    "melody.motif_recurrence": 0.21965317919075145,
+                    "rhythm.meter_coherence": 0.19855072463768117
+                },
+                "midi_bytes": 17993,
+                "midi_file": "calm-piano-d-major-llm.mid",
+                "midi_sha256": "57eddb63d8993554c444f0e65b8d53e1c331944bff1efc6f27379a406321505f",
+                "note": "provider plan rejected (structured.semantic); algorithmic fallback",
+                "notes": 2070,
+                "notes_by_role": {
+                    "bass": 456,
+                    "drums": 726,
+                    "lead": 350,
+                    "pad": 268,
+                    "piano": 270
+                },
+                "plan": {
+                    "genre": "progressive_trance",
+                    "key": {
+                        "scale": "major",
+                        "tonic": 2
+                    },
+                    "meter": [
+                        4,
+                        4
+                    ],
+                    "mood": "calm",
+                    "provenance": "algorithmic",
+                    "sections": [
+                        {
+                            "bars": 6,
+                            "energy": 0.3,
+                            "label": "intro",
+                            "type": "intro"
+                        },
+                        {
+                            "bars": 13,
+                            "energy": 0.6,
+                            "label": "build",
+                            "type": "build"
+                        },
+                        {
+                            "bars": 13,
+                            "energy": 0.8,
+                            "label": "theme",
+                            "type": "theme"
+                        },
+                        {
+                            "bars": 6,
+                            "energy": 0.35,
+                            "label": "breakdown",
+                            "type": "breakdown"
+                        },
+                        {
+                            "bars": 19,
+                            "energy": 1,
+                            "label": "climax",
+                            "type": "climax"
+                        },
+                        {
+                            "bars": 7,
+                            "energy": 0.25,
+                            "label": "outro",
+                            "type": "outro"
+                        }
+                    ],
+                    "tempo": 128,
+                    "themes": [
+                        "main theme: seed-derived 6-note motif recurring in high-energy sections (seed 128001)"
+                    ],
+                    "title": "Untitled",
+                    "tracks": [
+                        {
+                            "engine": "drums_four_on_floor",
+                            "role": "drums"
+                        },
+                        {
+                            "engine": "bass_octave",
+                            "role": "bass"
+                        },
+                        {
+                            "engine": "comp_block",
+                            "instrument": "electric_piano",
+                            "role": "piano"
+                        },
+                        {
+                            "engine": "contour_arch",
+                            "instrument": "synth_lead",
+                            "role": "lead"
+                        },
+                        {
+                            "engine": "pad_evolving_sparse",
+                            "role": "pad"
+                        }
+                    ]
+                },
+                "plan_sha256": "5113b54bec9e50ad1899669aa33a3e76b7b9faab1d194bf0c6bbdd68305bcc7d",
+                "plan_source": "algorithmic",
+                "prompt_adherence": 1,
+                "prompt_hard_violations": false,
+                "prompt_items": [
+                    "key requested=D major actual=D major (estimated D major) hard ok",
+                    "duration requested=120 s actual=120 s hard ok",
+                    "instrument:piano requested=present actual=present hard ok"
+                ],
+                "structure_adherence": 1,
+                "structure_hard_violations": 0,
+                "structure_soft_violations": 0,
+                "tempo": 128,
+                "tracks": 5
+            },
+            "outcome": "fallback",
+            "parsed_constraints": "key=D major; duration_s=120; mood=calm; instruments=piano",
+            "repair_needed": true,
+            "request_wall_ms": 25567,
+            "seed": "128001",
+            "sends": [
+                {
+                    "completion_tokens": 792,
+                    "content_bytes": 858,
+                    "content_sha256": "c292c43f206817cb230fbfec8816a928f75f9ef1ce6733bf567ad39708ca0a7b",
+                    "failure": "",
+                    "finish_reason": "stop",
+                    "index": 1,
+                    "ok": true,
+                    "payload_bytes": 2266,
+                    "payload_preview_sha256": "07fe68c584505f46b3d0a84215598267de90f5c4e0ba1216c0556ed2041a3023",
+                    "prompt_tokens": 245,
+                    "reasoning_tokens": 420,
+                    "redactions": 0,
+                    "response_model": "qwen/qwen3.8-27b",
+                    "stop_reason": "end_turn",
+                    "usage_reported": true,
+                    "wall_ms": 12159
+                },
+                {
+                    "completion_tokens": 876,
+                    "content_bytes": 843,
+                    "content_sha256": "bfdde697a887eaaabf235d09e8a5924737434268b1264789c59bd87c1a560fa3",
+                    "failure": "",
+                    "finish_reason": "stop",
+                    "index": 2,
+                    "ok": true,
+                    "payload_bytes": 3554,
+                    "payload_preview_sha256": "68f7aa25332b09408f59b7a1bfd8154219be11a706cdb0e4ae051ea1398dc3d9",
+                    "prompt_tokens": 670,
+                    "reasoning_tokens": 508,
+                    "redactions": 0,
+                    "response_model": "qwen/qwen3.8-27b",
+                    "stop_reason": "end_turn",
+                    "usage_reported": true,
+                    "wall_ms": 13406
+                }
+            ]
+        },
+        {
+            "attempt_failures": [
+                "structured.semantic: plan.engine: unknown or unsafe engine id 'synthwave_pulse_kick'",
+                "structured.semantic: plan.engine: unknown or unsafe engine id 'drums'"
+            ],
+            "attempts": 2,
+            "baseline": {
+                "accepted": false,
+                "arm": "baseline",
+                "bars": 104,
+                "compose_ms": 16,
+                "duration_seconds": 195,
+                "error": "",
+                "form": "intro:intro:8,verse1:verse:16,chorus1:chorus:16,verse2:verse:16,chorus2:chorus:16,bridge:bridge:8,chorus3:chorus:16,outro:outro:8",
+                "key": "E minor",
+                "meter": "4/4",
+                "metrics": {
+                    "arrangement.instrumentation_coverage": 1,
+                    "harmony.scale_alignment": 0.9541056909187899,
+                    "longform.energy_arc_fit": 0.9181834037427803,
+                    "longform.form_balance": 0.8461538461538461,
+                    "melody.motif_recurrence": 0.18608414239482202,
+                    "rhythm.meter_coherence": 0.16870064608758076
+                },
+                "midi_bytes": 47794,
+                "midi_file": "energetic-synthwave-128-baseline.mid",
+                "midi_sha256": "76e9a1c564ed3c351d23a01731eed2cbabd18cc5eef644cc166987de9373b4a4",
+                "note": "no provider configured; algorithmic planner",
+                "notes": 5572,
+                "notes_by_role": {
+                    "arpeggio": 1408,
+                    "bass": 768,
+                    "chords": 1320,
+                    "drums": 1246,
+                    "lead": 622,
+                    "pad": 208
+                },
+                "plan": {
+                    "genre": "synthwave",
+                    "key": {
+                        "scale": "minor",
+                        "tonic": 4
+                    },
+                    "meter": [
+                        4,
+                        4
+                    ],
+                    "mood": "energetic",
+                    "provenance": "algorithmic",
+                    "sections": [
+                        {
+                            "bars": 8,
+                            "energy": 0.3,
+                            "label": "intro",
+                            "type": "intro"
+                        },
+                        {
+                            "bars": 16,
+                            "energy": 0.5,
+                            "label": "verse1",
+                            "type": "verse"
+                        },
+                        {
+                            "bars": 16,
+                            "energy": 0.8,
+                            "label": "chorus1",
+                            "type": "chorus"
+                        },
+                        {
+                            "bars": 16,
+                            "energy": 0.5,
+                            "label": "verse2",
+                            "type": "verse"
+                        },
+                        {
+                            "bars": 16,
+                            "energy": 0.8,
+                            "label": "chorus2",
+                            "type": "chorus"
+                        },
+                        {
+                            "bars": 8,
+                            "energy": 0.55,
+                            "label": "bridge",
+                            "type": "bridge"
+                        },
+                        {
+                            "bars": 16,
+                            "energy": 0.8,
+                            "label": "chorus3",
+                            "type": "chorus"
+                        },
+                        {
+                            "bars": 8,
+                            "energy": 0.25,
+                            "label": "outro",
+                            "type": "outro"
+                        }
+                    ],
+                    "tempo": 128,
+                    "themes": [
+                        "main theme: seed-derived 6-note motif recurring in high-energy sections (seed 128002)"
+                    ],
+                    "title": "Untitled",
+                    "tracks": [
+                        {
+                            "engine": "drums_rock",
+                            "role": "drums"
+                        },
+                        {
+                            "engine": "bass_octave",
+                            "role": "bass"
+                        },
+                        {
+                            "engine": "contour_wave",
+                            "instrument": "synth_lead",
+                            "role": "lead"
+                        },
+                        {
+                            "engine": "pad_voice_led",
+                            "role": "pad"
+                        },
+                        {
+                            "engine": "arp_up",
+                            "role": "arpeggio"
+                        },
+                        {
+                            "engine": "comp_comping",
+                            "instrument": "electric_piano",
+                            "role": "chords"
+                        }
+                    ]
+                },
+                "plan_sha256": "d743c8482a09e49ba62c00bf8a86b649dd5405f556cca96814c8490a5e31810e",
+                "plan_source": "algorithmic",
+                "prompt_adherence": 1,
+                "prompt_hard_violations": false,
+                "prompt_items": [
+                    "tempo requested=128.00 actual=128.00 hard ok",
+                    "genre requested=synthwave actual=synthwave soft ok"
+                ],
+                "structure_adherence": 0.9361702127659575,
+                "structure_hard_violations": 0,
+                "structure_soft_violations": 3,
+                "tempo": 128,
+                "tracks": 6
+            },
+            "brief": "energetic synthwave track, 128 bpm",
+            "brief_id": "energetic-synthwave-128",
+            "fallback_reason": "provider plan rejected (structured.semantic); algorithmic fallback",
+            "llm": {
+                "accepted": false,
+                "arm": "llm",
+                "bars": 104,
+                "compose_ms": 9,
+                "duration_seconds": 195,
+                "error": "",
+                "form": "intro:intro:8,verse1:verse:16,chorus1:chorus:16,verse2:verse:16,chorus2:chorus:16,bridge:bridge:8,chorus3:chorus:16,outro:outro:8",
+                "key": "E minor",
+                "meter": "4/4",
+                "metrics": {
+                    "arrangement.instrumentation_coverage": 1,
+                    "harmony.scale_alignment": 0.9541056909187899,
+                    "longform.energy_arc_fit": 0.9181834037427803,
+                    "longform.form_balance": 0.8461538461538461,
+                    "melody.motif_recurrence": 0.18608414239482202,
+                    "rhythm.meter_coherence": 0.16870064608758076
+                },
+                "midi_bytes": 47794,
+                "midi_file": "energetic-synthwave-128-llm.mid",
+                "midi_sha256": "76e9a1c564ed3c351d23a01731eed2cbabd18cc5eef644cc166987de9373b4a4",
+                "note": "provider plan rejected (structured.semantic); algorithmic fallback",
+                "notes": 5572,
+                "notes_by_role": {
+                    "arpeggio": 1408,
+                    "bass": 768,
+                    "chords": 1320,
+                    "drums": 1246,
+                    "lead": 622,
+                    "pad": 208
+                },
+                "plan": {
+                    "genre": "synthwave",
+                    "key": {
+                        "scale": "minor",
+                        "tonic": 4
+                    },
+                    "meter": [
+                        4,
+                        4
+                    ],
+                    "mood": "energetic",
+                    "provenance": "algorithmic",
+                    "sections": [
+                        {
+                            "bars": 8,
+                            "energy": 0.3,
+                            "label": "intro",
+                            "type": "intro"
+                        },
+                        {
+                            "bars": 16,
+                            "energy": 0.5,
+                            "label": "verse1",
+                            "type": "verse"
+                        },
+                        {
+                            "bars": 16,
+                            "energy": 0.8,
+                            "label": "chorus1",
+                            "type": "chorus"
+                        },
+                        {
+                            "bars": 16,
+                            "energy": 0.5,
+                            "label": "verse2",
+                            "type": "verse"
+                        },
+                        {
+                            "bars": 16,
+                            "energy": 0.8,
+                            "label": "chorus2",
+                            "type": "chorus"
+                        },
+                        {
+                            "bars": 8,
+                            "energy": 0.55,
+                            "label": "bridge",
+                            "type": "bridge"
+                        },
+                        {
+                            "bars": 16,
+                            "energy": 0.8,
+                            "label": "chorus3",
+                            "type": "chorus"
+                        },
+                        {
+                            "bars": 8,
+                            "energy": 0.25,
+                            "label": "outro",
+                            "type": "outro"
+                        }
+                    ],
+                    "tempo": 128,
+                    "themes": [
+                        "main theme: seed-derived 6-note motif recurring in high-energy sections (seed 128002)"
+                    ],
+                    "title": "Untitled",
+                    "tracks": [
+                        {
+                            "engine": "drums_rock",
+                            "role": "drums"
+                        },
+                        {
+                            "engine": "bass_octave",
+                            "role": "bass"
+                        },
+                        {
+                            "engine": "contour_wave",
+                            "instrument": "synth_lead",
+                            "role": "lead"
+                        },
+                        {
+                            "engine": "pad_voice_led",
+                            "role": "pad"
+                        },
+                        {
+                            "engine": "arp_up",
+                            "role": "arpeggio"
+                        },
+                        {
+                            "engine": "comp_comping",
+                            "instrument": "electric_piano",
+                            "role": "chords"
+                        }
+                    ]
+                },
+                "plan_sha256": "d743c8482a09e49ba62c00bf8a86b649dd5405f556cca96814c8490a5e31810e",
+                "plan_source": "algorithmic",
+                "prompt_adherence": 1,
+                "prompt_hard_violations": false,
+                "prompt_items": [
+                    "tempo requested=128.00 actual=128.00 hard ok",
+                    "genre requested=synthwave actual=synthwave soft ok"
+                ],
+                "structure_adherence": 0.9361702127659575,
+                "structure_hard_violations": 0,
+                "structure_soft_violations": 3,
+                "tempo": 128,
+                "tracks": 6
+            },
+            "outcome": "fallback",
+            "parsed_constraints": "genre=synthwave; tempo=128; mood=energetic",
+            "repair_needed": true,
+            "request_wall_ms": 38828,
+            "seed": "128002",
+            "sends": [
+                {
+                    "completion_tokens": 952,
+                    "content_bytes": 1309,
+                    "content_sha256": "9dd265bbd14baf56de0aba00b2b8d917b291124b54b15d29347a77f897a1be84",
+                    "failure": "",
+                    "finish_reason": "stop",
+                    "index": 1,
+                    "ok": true,
+                    "payload_bytes": 2262,
+                    "payload_preview_sha256": "27a5927698caedcabb0f7764e6a2661a98883b1f5d03909dcaade14dffec5b5f",
+                    "prompt_tokens": 245,
+                    "reasoning_tokens": 414,
+                    "redactions": 0,
+                    "response_model": "qwen/qwen3.8-27b",
+                    "stop_reason": "end_turn",
+                    "usage_reported": true,
+                    "wall_ms": 11905
+                },
+                {
+                    "completion_tokens": 1835,
+                    "content_bytes": 1256,
+                    "content_sha256": "2a82350b4c53d289a2e9bb30caad2045e544ccf2b3378549e127a8ce0e9fd7ec",
+                    "failure": "",
+                    "finish_reason": "stop",
+                    "index": 2,
+                    "ok": true,
+                    "payload_bytes": 4073,
+                    "payload_preview_sha256": "437419554e5ad81b8c21b933e3484482cf8797cd5b323ae32f12586b10c1e575",
+                    "prompt_tokens": 836,
+                    "reasoning_tokens": 1313,
+                    "redactions": 0,
+                    "response_model": "qwen/qwen3.8-27b",
+                    "stop_reason": "end_turn",
+                    "usage_reported": true,
+                    "wall_ms": 26921
+                }
+            ]
+        },
+        {
+            "attempt_failures": [
+                "structured.semantic: plan.engine: unknown or unsafe engine id 'ambient_catalog_soft_pad_slow'",
+                "structured.semantic: plan.engine: unknown or unsafe engine id 'pad'"
+            ],
+            "attempts": 2,
+            "baseline": {
+                "accepted": false,
+                "arm": "baseline",
+                "bars": 88,
+                "compose_ms": 1,
+                "duration_seconds": 301.714336,
+                "error": "",
+                "form": "emerge:emerge:16,drift:drift:32,bloom:bloom:24,dissolve:dissolve:16",
+                "key": "A minor",
+                "meter": "4/4",
+                "metrics": {
+                    "arrangement.instrumentation_coverage": 1,
+                    "harmony.scale_alignment": 0.9871020324702768,
+                    "longform.energy_arc_fit": 0.9734403397473139,
+                    "longform.form_balance": 0.6363636363636364,
+                    "melody.motif_recurrence": 0.9247311827956989,
+                    "rhythm.meter_coherence": 0.018214936247723135
+                },
+                "midi_bytes": 5179,
+                "midi_file": "melancholic-ambient-a-minor-baseline.mid",
+                "midi_sha256": "bcc60afe8c368b7e56a4b256d4cb42b4a528fb2c3c1235dcb72305613c4cc0c3",
+                "note": "no provider configured; algorithmic planner",
+                "notes": 549,
+                "notes_by_role": {
+                    "bass": 55,
+                    "lead": 190,
+                    "pad": 56,
+                    "piano": 192,
+                    "strings": 56
+                },
+                "plan": {
+                    "genre": "ambient",
+                    "key": {
+                        "scale": "minor",
+                        "tonic": 9
+                    },
+                    "meter": [
+                        4,
+                        4
+                    ],
+                    "mood": "melancholic",
+                    "provenance": "algorithmic",
+                    "sections": [
+                        {
+                            "bars": 16,
+                            "energy": 0.2,
+                            "label": "emerge",
+                            "type": "emerge"
+                        },
+                        {
+                            "bars": 32,
+                            "energy": 0.35,
+                            "label": "drift",
+                            "type": "drift"
+                        },
+                        {
+                            "bars": 24,
+                            "energy": 0.6,
+                            "label": "bloom",
+                            "type": "bloom"
+                        },
+                        {
+                            "bars": 16,
+                            "energy": 0.2,
+                            "label": "dissolve",
+                            "type": "dissolve"
+                        }
+                    ],
+                    "tempo": 70,
+                    "themes": [
+                        "main theme: seed-derived 6-note motif recurring in high-energy sections (seed 128003)"
+                    ],
+                    "title": "Untitled",
+                    "tracks": [
+                        {
+                            "engine": "ambient_texture",
+                            "role": "pad"
+                        },
+                        {
+                            "engine": "pad_voice_led",
+                            "instrument": "strings",
+                            "role": "strings"
+                        },
+                        {
+                            "engine": "comp_broken",
+                            "instrument": "acoustic_piano",
+                            "role": "piano"
+                        },
+                        {
+                            "engine": "pink_noise_melody",
+                            "instrument": "flute",
+                            "role": "lead"
+                        },
+                        {
+                            "engine": "drone_fifths",
+                            "instrument": "synth_bass",
+                            "role": "bass"
+                        }
+                    ]
+                },
+                "plan_sha256": "5274b0651a217aa94762804592715d8a01c1bf07474901a026bbaf494e48f5ca",
+                "plan_source": "algorithmic",
+                "prompt_adherence": 1,
+                "prompt_hard_violations": false,
+                "prompt_items": [
+                    "key requested=A minor actual=A minor (estimated A major) hard ok",
+                    "genre requested=ambient actual=ambient soft ok"
+                ],
+                "structure_adherence": 0.9310344827586207,
+                "structure_hard_violations": 0,
+                "structure_soft_violations": 2,
+                "tempo": 69.99998833333528,
+                "tracks": 5
+            },
+            "brief": "melancholic ambient piece in A minor",
+            "brief_id": "melancholic-ambient-a-minor",
+            "fallback_reason": "provider plan rejected (structured.semantic); algorithmic fallback",
+            "llm": {
+                "accepted": false,
+                "arm": "llm",
+                "bars": 88,
+                "compose_ms": 1,
+                "duration_seconds": 301.714336,
+                "error": "",
+                "form": "emerge:emerge:16,drift:drift:32,bloom:bloom:24,dissolve:dissolve:16",
+                "key": "A minor",
+                "meter": "4/4",
+                "metrics": {
+                    "arrangement.instrumentation_coverage": 1,
+                    "harmony.scale_alignment": 0.9871020324702768,
+                    "longform.energy_arc_fit": 0.9734403397473139,
+                    "longform.form_balance": 0.6363636363636364,
+                    "melody.motif_recurrence": 0.9247311827956989,
+                    "rhythm.meter_coherence": 0.018214936247723135
+                },
+                "midi_bytes": 5179,
+                "midi_file": "melancholic-ambient-a-minor-llm.mid",
+                "midi_sha256": "bcc60afe8c368b7e56a4b256d4cb42b4a528fb2c3c1235dcb72305613c4cc0c3",
+                "note": "provider plan rejected (structured.semantic); algorithmic fallback",
+                "notes": 549,
+                "notes_by_role": {
+                    "bass": 55,
+                    "lead": 190,
+                    "pad": 56,
+                    "piano": 192,
+                    "strings": 56
+                },
+                "plan": {
+                    "genre": "ambient",
+                    "key": {
+                        "scale": "minor",
+                        "tonic": 9
+                    },
+                    "meter": [
+                        4,
+                        4
+                    ],
+                    "mood": "melancholic",
+                    "provenance": "algorithmic",
+                    "sections": [
+                        {
+                            "bars": 16,
+                            "energy": 0.2,
+                            "label": "emerge",
+                            "type": "emerge"
+                        },
+                        {
+                            "bars": 32,
+                            "energy": 0.35,
+                            "label": "drift",
+                            "type": "drift"
+                        },
+                        {
+                            "bars": 24,
+                            "energy": 0.6,
+                            "label": "bloom",
+                            "type": "bloom"
+                        },
+                        {
+                            "bars": 16,
+                            "energy": 0.2,
+                            "label": "dissolve",
+                            "type": "dissolve"
+                        }
+                    ],
+                    "tempo": 70,
+                    "themes": [
+                        "main theme: seed-derived 6-note motif recurring in high-energy sections (seed 128003)"
+                    ],
+                    "title": "Untitled",
+                    "tracks": [
+                        {
+                            "engine": "ambient_texture",
+                            "role": "pad"
+                        },
+                        {
+                            "engine": "pad_voice_led",
+                            "instrument": "strings",
+                            "role": "strings"
+                        },
+                        {
+                            "engine": "comp_broken",
+                            "instrument": "acoustic_piano",
+                            "role": "piano"
+                        },
+                        {
+                            "engine": "pink_noise_melody",
+                            "instrument": "flute",
+                            "role": "lead"
+                        },
+                        {
+                            "engine": "drone_fifths",
+                            "instrument": "synth_bass",
+                            "role": "bass"
+                        }
+                    ]
+                },
+                "plan_sha256": "5274b0651a217aa94762804592715d8a01c1bf07474901a026bbaf494e48f5ca",
+                "plan_source": "algorithmic",
+                "prompt_adherence": 1,
+                "prompt_hard_violations": false,
+                "prompt_items": [
+                    "key requested=A minor actual=A minor (estimated A major) hard ok",
+                    "genre requested=ambient actual=ambient soft ok"
+                ],
+                "structure_adherence": 0.9310344827586207,
+                "structure_hard_violations": 0,
+                "structure_soft_violations": 2,
+                "tempo": 69.99998833333528,
+                "tracks": 5
+            },
+            "outcome": "fallback",
+            "parsed_constraints": "genre=ambient; key=A minor; mood=melancholic",
+            "repair_needed": true,
+            "request_wall_ms": 35065,
+            "seed": "128003",
+            "sends": [
+                {
+                    "completion_tokens": 1173,
+                    "content_bytes": 1261,
+                    "content_sha256": "365e0168864e3fd13757f8787f37c3c41e74be1da5e7535cdbab57f3702acc7e",
+                    "failure": "",
+                    "finish_reason": "stop",
+                    "index": 1,
+                    "ok": true,
+                    "payload_bytes": 2264,
+                    "payload_preview_sha256": "3a65b3ffe6ad532345fb877e9f924462641b75c598b60e4b60880ce5c6fea96e",
+                    "prompt_tokens": 242,
+                    "reasoning_tokens": 639,
+                    "redactions": 0,
+                    "response_model": "qwen/qwen3.8-27b",
+                    "stop_reason": "end_turn",
+                    "usage_reported": true,
+                    "wall_ms": 15617
+                },
+                {
+                    "completion_tokens": 1292,
+                    "content_bytes": 1139,
+                    "content_sha256": "4df4affd75d9186b6a4da1309d00c038d45761557e0eb84aab53f5a71df87c3a",
+                    "failure": "",
+                    "finish_reason": "stop",
+                    "index": 2,
+                    "ok": true,
+                    "payload_bytes": 4012,
+                    "payload_preview_sha256": "5cd799155cd3e3644d3cad6da1eb55e912451bd280d48f58c5e4ceca5e18cfa9",
+                    "prompt_tokens": 796,
+                    "reasoning_tokens": 814,
+                    "redactions": 0,
+                    "response_model": "qwen/qwen3.8-27b",
+                    "stop_reason": "end_turn",
+                    "usage_reported": true,
+                    "wall_ms": 19446
+                }
+            ]
+        }
+    ],
+    "settings": {
+        "context_tokens": 0,
+        "max_output_tokens": 4096,
+        "temperature": 0.7,
+        "timeout_ms": 900000,
+        "top_p": 0.9
+    },
+    "status": "completed",
+    "timestamp_utc": "2026-11-30T18:07:34Z"
+}

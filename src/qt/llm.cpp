@@ -17,6 +17,9 @@
 #include <QNetworkReply>
 #include <QNetworkRequest>
 #include <QTimer>
+
+#include <algorithm>
+#include <cstring>
 #if QT_CONFIG(ssl)
 #include <QSslConfiguration>
 #include <QSslSocket>
@@ -41,6 +44,50 @@ QSslConfiguration providerTlsConfiguration() {
     return c;
 }
 #endif
+
+namespace {
+// RP-179 (C12-R3): a request body Qt can read only once, so a billable POST is never written twice.
+// Qt's HTTP/1.1 channel may resend the current request by itself when the connection drops while it writes the
+// request or waits for the reply (QHttpNetworkConnectionChannel::_q_error, RemoteHostClosedError, up to 3
+// reconnect attempts, no check of the method), on a fresh connection too, and after a 401/407 challenge it can answer.
+// There is no QNetworkRequest attribute that turns this off. Before every resend Qt rewinds the upload device
+// (QHttpNetworkConnectionChannel::resetUploadData, called from QHttpNetworkConnectionPrivate::_q_startNextRequest and
+// handleStatus; forwarded to this device through QNetworkReplyHttpImpl::resetUploadDataSlot and
+// QNonContiguousByteDeviceIoDeviceImpl::reset -> QIODevice::reset()). When the rewind fails Qt finishes the reply
+// with QNetworkReply::ContentReSendError ("the request needed to be sent again, but this failed") instead of resending.
+// So once any byte was read, reset() and backward seeks fail. A plain QIODevice, not a QBuffer: Qt reads a QBuffer's
+// byte array directly (QNonContiguousByteDeviceFactory special case) and would rewind it itself. Random access (not
+// sequential), so QNAM does not buffer a copy. Checked against qtbase 6.8.3 (CI) and 6.11.1 (local).
+class OneShotBody final : public QIODevice {
+public:
+    explicit OneShotBody(const QByteArray& data) : data_(data) { open(QIODevice::ReadOnly | QIODevice::Unbuffered); }
+    bool isSequential() const override { return false; }
+    qint64 size() const override { return data_.size(); }
+    bool reset() override { return !started_ && QIODevice::reset(); }
+    bool seek(qint64 to) override { return (!started_ || to >= pos()) && QIODevice::seek(to); }
+
+protected:
+    qint64 readData(char* out, qint64 maxSize) override {
+        const qint64 at = pos();
+        const qint64 n = std::min<qint64>(maxSize, data_.size() - at);
+        if (n <= 0) return 0;
+        std::memcpy(out, data_.constData() + at, static_cast<size_t>(n));
+        started_ = true;
+        return n;
+    }
+    qint64 writeData(const char*, qint64) override { return -1; }
+
+private:
+    QByteArray data_;
+    bool started_ = false;
+};
+}  // namespace
+
+QIODevice* newOneShotUploadBody(const QByteArray& body, QObject* parent) {
+    auto* d = new OneShotBody(body);
+    d->setParent(parent);
+    return d;
+}
 
 // MG-168: the single guarded HTTP transport shared by every provider adapter.
 GuardedHttpResult guardedPostJson(const GuardedHttpRequest& r, const std::atomic<bool>& cancel) {
@@ -82,7 +129,15 @@ GuardedHttpResult guardedPostJson(const GuardedHttpRequest& r, const std::atomic
         out.decision.reason = "only GET and POST are used for providers";
         return out;
     }
-    QNetworkReply* reply = r.method == "GET" ? nam.get(nreq) : nam.post(nreq, r.body);
+    QNetworkReply* reply = nullptr;
+    if (r.method == "GET") {
+        reply = nam.get(nreq);
+    } else {
+        // RP-179: never resent by Qt (see OneShotBody); the body lives as long as the reply.
+        QIODevice* body = newOneShotUploadBody(r.body);
+        reply = nam.post(nreq, body);
+        body->setParent(reply);
+    }
     QEventLoop loop;
     QTimer deadline;
     deadline.setSingleShot(true);
@@ -114,6 +169,10 @@ GuardedHttpResult guardedPostJson(const GuardedHttpRequest& r, const std::atomic
         QObject::connect(reply, &QNetworkReply::readyRead, &loop, pump);
         if (r.idleTimeoutMs > 0) idle.start(r.idleTimeoutMs);
     }
+    // RP-179: uploadProgress(sent, total) with sent == total means the whole body was handed to the connection.
+    QObject::connect(reply, &QNetworkReply::uploadProgress, &loop, [&](qint64 sent, qint64 total) {
+        if (total > 0 && sent >= total) out.uploadComplete = true;
+    });
     QObject::connect(reply, &QNetworkReply::downloadProgress, &loop, [&](qint64 received, qint64) {
         if (received > r.maxResponseBytes) { out.tooLarge = true; reply->abort(); }
     });
@@ -127,6 +186,8 @@ GuardedHttpResult guardedPostJson(const GuardedHttpRequest& r, const std::atomic
     else if (!out.timedOut && !out.cancelled && !out.tooLarge) out.body = reply->readAll();
     if (out.body.size() > r.maxResponseBytes) { out.tooLarge = true; out.body.clear(); }
     out.networkError = reply->error() != QNetworkReply::NoError && !out.stoppedByReader;
+    // RP-179: Qt wanted to resend after the connection dropped and the one-shot body refused: bytes were already sent.
+    out.resendRefused = reply->error() == QNetworkReply::ContentReSendError;
     out.errorString = reply->errorString();
     reply->deleteLater();
     return out;
@@ -146,6 +207,13 @@ std::optional<mg::ai::ProviderFailure> transportFailure(const GuardedHttpResult&
         return makeFailure(FailureKind::PolicyRefused, "net.redirect",
                            "HTTP " + std::to_string(r.status) + " redirect refused; redirects are never followed", r.status);
     if (r.status >= 400) return std::nullopt;  // provider-specific error parsing
+    // RP-179 (C12-R3): the body was sent in full and no reply status arrived: the provider may have processed (and
+    // charged) the request. Kind Network keeps the MG-832 unknown-outcome path: recorded as sent with the worst-case
+    // cost, held for the person (workspace class Ambiguous), never resent automatically, no switch of provider.
+    if (r.networkError && (r.uploadComplete || r.resendRefused) && r.status == 0)
+        return makeFailure(FailureKind::Network, "net.uncertain_delivery",
+                           "the connection was lost after the request was sent; outcome uncertain (may be charged); not resent: " +
+                               r.errorString.toStdString());
     if (r.networkError) return makeFailure(FailureKind::Network, "net.unreachable", "offline or unreachable: " + r.errorString.toStdString());
     return std::nullopt;
 }

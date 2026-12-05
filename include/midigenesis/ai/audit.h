@@ -12,6 +12,7 @@
 #include <string>
 #include <vector>
 
+#include "midigenesis/ai/budget.h"
 #include "midigenesis/ai/claude_connect.h"
 #include "midigenesis/ai/privacy.h"
 #include "midigenesis/ai/provider.h"
@@ -33,16 +34,40 @@ inline constexpr std::size_t kMaxAuditRecords = 1000;
 // transcript (RecordingProvider recordTranscript = true) does a record also carry a "transcript" object with exactly
 // the fields of kAuditTranscriptFields: the MG-179-redacted request and answer text, tool calls, stop reason, usage
 // and the redaction flag. latency_ms is omitted when unknown (format 1). docs/guides/privacy-security.md
-// ("Recorded fields") lists the same fields; scripts/audit_fields_doc_check.py (CTest docs.audit_fields) keeps the
+// ("Recorded fields") lists the same fields; `mg_repo_check audit-fields` (CTest docs.audit_fields) keeps the
 // lists equal, and core.provider_ops checks that auditToJson writes exactly these fields.
 inline constexpr const char* kAuditRecordFields[] = {"seq",          "provider",      "provider_kind",   "mock",           "model",
                                                      "schema_hash",  "request_hash",  "response_hash",   "tools",          "stop_reason",
                                                      "stop_reason_raw", "latency_ms", "failure_code",    "failure_kind",   "failure_status",
                                                      "request_id",   "usage",         "selection",       "pinned_model",   "pin_held",
-                                                     "capability_probe"};
+                                                     "capability_probe", "provider_class", "runtime",     "weight_format",  "quantisation"};
 // Written only when it applies: the requested (pinned) model id when the provider served a different id (mismatch item 3).
 inline constexpr const char* kAuditRecordOptionalFields[] = {"requested_model"};
 inline constexpr const char* kAuditTranscriptFields[] = {"request", "response_text", "tool_calls", "stop_reason", "usage", "redaction_altered"};
+
+// MG-677 (R6-043): local-model telemetry. Every record carries provider_class (mock | replay | local | cloud | offline)
+// and runtime, weight_format and quantisation. The three telemetry values are the run's declared local-model
+// configuration on `local` records, kTelemetryNotApplicable on every other class and kTelemetryUnknown on a local record
+// without a declaration; they are never probed (no request is sent to learn them) and never empty. Declared values are
+// secret- and path-redacted and cut to kTelemetryMaxChars before they are stored. The format version stays 2: older
+// audits read with telemetry unknown and a class derived from provider_kind, mock and provider name.
+inline constexpr const char* kTelemetryUnknown = "unknown";
+inline constexpr const char* kTelemetryNotApplicable = "not_applicable";
+inline constexpr std::size_t kTelemetryMaxChars = 64;
+
+// What the host declares for a local model (for example from the local server's model listing it already showed the
+// person). An empty member is undeclared.
+struct LocalModelDeclaration {
+    std::string runtime;       // e.g. llama.cpp, mlx
+    std::string weightFormat;  // e.g. gguf, safetensors
+    std::string quantisation;  // e.g. Q4_K_M, 8bit
+};
+
+// replay: mock and the provider name starts with "replay:"; mock: any other mock; local: local-compatible on this
+// machine; cloud: claude, or a local-compatible endpoint that is remote; offline: the offline provider (or unknown kind).
+std::string providerClassFor(const std::string& providerKind, bool remote, bool mock, const std::string& providerName);
+// Secret and path redaction plus the kTelemetryMaxChars cut, for every identity or code copied into a record or export.
+std::string redactTelemetryValue(const std::string& value);
 
 // SHA-256 (lowercase hex) over canonical JSON (sorted keys), see specs/180-mg-180-session-audit-and-replay/research.md R2.
 std::string requestSchemaHash(const StructuredRequest& r);  // {"output_schema", "tools":[{"input_schema","name"}]}
@@ -87,6 +112,11 @@ struct AuditRecord {
     std::string pinnedModel;
     bool pinHeld = true;
     std::string capabilityProbe = kCapabilityProbeNotProbed;
+    // MG-677 (R6-043): see kTelemetryUnknown above. Never empty.
+    std::string providerClass = "offline";
+    std::string runtime = kTelemetryUnknown;
+    std::string weightFormat = kTelemetryUnknown;
+    std::string quantisation = kTelemetryUnknown;
     std::optional<AuditTranscript> transcript;
 };
 
@@ -108,11 +138,32 @@ struct SessionAudit {
     // selectionRecordToJson). Set it from ConnectResult::selection before the first call; RecordingProvider stamps
     // every record from it and, for a pinned run, refuses a request for any other model before the provider sees it.
     ModelSelectionRecord modelSelection;
+    // MG-677 (R6-043): the run's local-model declaration; RecordingProvider stamps it on `local` records. Not serialised
+    // at audit level (each record carries the values it was recorded with).
+    LocalModelDeclaration localModel;
 };
 
 Json auditToJson(const SessionAudit& a);
 Result<SessionAudit> auditFromJson(const Json& j);  // audit.format | audit.version
 void markAccepted(SessionAudit& a, const std::string& scoreHash);
+
+// MG-677 (R6-043): content-free export of an audit. `calls`: one object per record, sorted by seq, with exactly the keys
+// seq, provider, class, model, runtime, weight_format, quantisation, stop_reason, stop_reason_raw, failure_code,
+// failure_kind, tokens {input, output, cache_creation, cache_read, reasoning, reported}, usd (0 for mock and replay, the
+// user-priced estimate when `prices` has the model and usage was reported, else null), millis (latency or null) and
+// tool_count. `summary`: one object per configuration (provider, class, model, runtime, weight_format, quantisation),
+// sorted by the canonical JSON of the configuration, with configuration, calls, failures, tokens {input, output,
+// cache_creation, cache_read, reasoning, unreported_calls}, usd (sum, null when any call is unknown), usd_unknown_calls,
+// millis_total, millis_known_calls and stop_reasons {name: count}. `jsonl`: every call with "line":"call", then every
+// summary with "line":"summary", canonical JSON, one per line, each ended by a newline (empty audit: empty text). No
+// text, transcript, tool name or argument, request id or hash is read; every copied string goes through
+// redactTelemetryValue. Deterministic: the same audit and prices give the same bytes.
+struct AuditExport {
+    Json calls = Json::array();
+    Json summary = Json::array();
+    std::string jsonl;
+};
+AuditExport exportAudit(const SessionAudit& a, const PriceTable& prices);
 
 // Outermost decorator: forwards every request and records it in `audit` (which must outlive the provider).
 class RecordingProvider : public ModelProvider {

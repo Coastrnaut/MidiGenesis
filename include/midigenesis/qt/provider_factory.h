@@ -1,6 +1,6 @@
 #pragma once
 // Unified provider factory (MG-482). The only production code that constructs the Claude Messages and
-// OpenAI-compatible adapters (enforced by scripts/arch_check.py rule provider-adapter-factory-only, ADR 0007). Every
+// OpenAI-compatible adapters (enforced by `mg_repo_check architecture` rule provider-adapter-factory-only, ADR 0007). Every
 // chain it builds composes, outermost first:
 //
 //   validation -> audit (MG-180) -> [persistent audit (MG-490, when bound)] -> privacy (MG-179) -> budget (MG-176) -> [failover policy (MG-493, when bound)] ->
@@ -85,6 +85,11 @@ struct ProviderChainOptions {
     std::optional<mg::ai::BudgetLimits> budget;
     mg::ai::PriceTable prices;
     mg::ai::OverCapApprover approver;
+    // RP-179 C12-R1: the person's recorded approval (Provider studio, "Send to a billable model without a price") to
+    // send to a billable model that has no complete price in `prices`. The chain is billable when its adapter is not a
+    // mock and its destination is not loopback (Claude at a non-loopback base URL, or a non-loopback compatible
+    // endpoint); without this approval such a request is refused before sending with budget.price_missing.
+    bool unpricedApproved = false;
     std::function<std::string()> accountLabel;
     // Key-file account failover (Claude only).
     std::shared_ptr<mg::ai::AccountPool> accounts;

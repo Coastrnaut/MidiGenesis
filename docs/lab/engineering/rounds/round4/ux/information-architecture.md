@@ -20,7 +20,7 @@ the feature that moves it. CTest `governance.ia_catalogue` (`mg_repo_check ia-ca
 missing home or purpose, a primary item homed only in the View menu, the Panels tab or the palette, a duplicate id or an
 unknown feature. The help text there is the source for MG-599 (panel help and empty states) and MG-605 (panel
 reference); MG-598 (command palette) takes its one-line descriptions from the same items.
-The panel reference is generated as [panel-reference.md](../panel-reference.md) (`scripts/panel_reference.py`, CTest
+The panel reference is generated as [panel-reference.md](../panel-reference.md) (`mg_repo_check panel-reference`, CTest
 `docs.panel_reference`).
 
 Builds on the Round 3 design: [MG-309 information architecture](../../round3/ux/information-architecture.md) and its

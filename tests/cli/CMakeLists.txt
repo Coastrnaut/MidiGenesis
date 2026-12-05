@@ -200,12 +200,36 @@ if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core AND Python3_EXECUTAB
         PASS_REGULAR_EXPRESSION "studio_cli_check: OK" TIMEOUT 600
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
+# MG-667 (R6-005): `studio analyze seeds` on both studio hosts (byte-identical golden, negative cases) and the legacy
+# `midigenesis analyze --all` output unchanged against goldens captured before the registry report engine (cmake -P).
+if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core AND TARGET midigenesis)
+    add_test(NAME cli.r6_studio_analyze_seeds
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DCORE=$<TARGET_FILE:midigenesis_studio_core>"
+                "-DLEGACY=$<TARGET_FILE:midigenesis>" "-DFIXTURES=${MG_FIXTURE_DIR}" "-DGOLDEN_DIR=${MG_FIXTURE_DIR}/r6_registry_report"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_studio_analyze_seeds"
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/analyze_seeds/r6_studio_analyze_seeds.cmake")
+    set_tests_properties(cli.r6_studio_analyze_seeds PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_analyze_seeds: OK" TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
 if(TARGET midigenesis_ws AND TARGET midigenesis_ws_mcp)
     add_test(NAME cli.r6_ws_starts_without_qt_path
         COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DWS_MCP=$<TARGET_FILE:midigenesis_ws_mcp>"
                 "-DDEPLOYED=${MG_WS_QT_DEPLOY}" "-DQT_BIN=${MG_QT_BIN_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_qt_path_project"
                 -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/core/qt_path_test.cmake")
     set_tests_properties(cli.r6_ws_starts_without_qt_path PROPERTIES PASS_REGULAR_EXPRESSION "qt_path: OK")
+endif()
+
+# MG-677 (R6-043): `studio audit export` through the Qt-free host midigenesis_studio_core on an audit recorded in
+# process from mock calls (planted transcript content, fixed latencies): golden export, byte-identical reruns, no
+# content, exit codes 2/3/4/7 and the dry run. Offline, 0 USD.
+if(TARGET midigenesis_studio_core)
+    mg_test_program(mg_core_tests r6_audit_export_check ${PROJECT_SOURCE_DIR}/tests/r6/audit/r6_audit_export_check.cpp)
+    target_link_libraries(r6_audit_export_check PRIVATE mg_core)
+    mg_apply_flags(r6_audit_export_check)
+    add_dependencies(r6_audit_export_check midigenesis_studio_core)
+    add_test(NAME cli.r6_audit_export COMMAND mg_core_tests r6_audit_export_check $<TARGET_FILE:midigenesis_studio_core>
+             "${PROJECT_SOURCE_DIR}/tests/r6/audit/export.golden.jsonl" "${CMAKE_CURRENT_BINARY_DIR}/r6_audit_export")
+    set_tests_properties(cli.r6_audit_export PROPERTIES PASS_REGULAR_EXPRESSION "r6_audit_export_check: OK" TIMEOUT 300)
 endif()
 
 # MG-834 (R6-258, RP-178 F5-09): `midigenesis_ws compose --rounds N` runs its rounds on the default song and reports

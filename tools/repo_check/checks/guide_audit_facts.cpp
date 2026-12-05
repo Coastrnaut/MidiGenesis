@@ -31,6 +31,8 @@ const std::string kTrouble = "docs/guides/troubleshooting.md";
 const std::string kWsFormat = "docs/guides/workspace-format.md";
 const std::string kMainWindow = "src/gui/mainwindow.cpp";
 const std::string kRunRecord = ".autonomy/evidence/MG-642/real-song/summary.json";
+// Owner 2026-12-05: .autonomy/evidence/ is local only (not in git); without it the tracked byte copy is read.
+const std::string kRunRecordCopy = "tests/fixtures/records/MG-642/real-song/summary.json";
 const std::string kRecoveryTest = "tests/gui/test_studio_recovery.cpp";
 const std::vector<std::string> kStaleRun = {"No real full-song run has been recorded", "no real run is recorded yet",
                                             "no real\n  run is recorded yet"};
@@ -177,7 +179,8 @@ void load(const fs::path& root, Files& files, Record& record) {
     for (const auto& rel : {kSongGuide, kTrouble, kWsFormat, kMainWindow, kRecoveryTest})
         files[rel] = ux::readUniversal(root / pathFromUtf8(rel));
     record.reset();
-    const auto raw = readText(root / pathFromUtf8(kRunRecord));
+    auto raw = readText(root / pathFromUtf8(kRunRecord));
+    if (!raw) raw = readText(root / pathFromUtf8(kRunRecordCopy));
     if (!raw) return;
     auto v = py::loads(*raw);
     if (v && !v->isNull()) record = std::move(*v);

@@ -5,7 +5,8 @@
 # compares the exit codes, stdout (the side folder written as @SIDE@, CRLF and LF equal) and every file under the two
 # side folders byte for byte (SHA-256; the file lists must be equal too). The inputs are the repository files and
 # historical versions read with `git show` (the id map and plans before the cpptools and before the rp178 amendment,
-# the proposal before the cpptools R6 ids, the ledger before Round 6 and before the cpptools amendment). Without
+# the proposal before the cpptools R6 ids, the ledger before Round 6 and before the cpptools amendment, the latter with
+# its plan-derived identity fields following the current ledger, see _mg_identity_follows_current). Without
 # -DPYTHON only mg_ledger runs and the expected exit codes and key lines are checked. Covers what the former
 # tests/scripts/test_round6_bootstrap.py checked: mg_order mapping and batches, R6-order refusal, bad mg_order and
 # counts, plan grammar refusals, plan-section, dry-run (validates, repository untouched), amendment mode (frozen ids
@@ -100,7 +101,73 @@ _mg_show("${REV_PROP_PRE_CPPTOOLS}" "${_prop_rel}" "${IN}/proposal-pre-cpptools.
 _mg_show("${REV_LEDGER_PRE_R6}" ".autonomy/ledger.json" "${IN}/ledger-pre-r6.lf")
 _mg_native("${IN}/ledger-pre-r6.lf" "${IN}/ledger-pre-r6.json")
 _mg_show("${REV_LEDGER_PRE_CPPTOOLS}" ".autonomy/ledger.json" "${IN}/ledger-pre-cpptools.lf")
-_mg_native("${IN}/ledger-pre-cpptools.lf" "${IN}/ledger-pre-cpptools.json")
+
+# The plan-derived identity fields (name, phase, predecessors, slug, spec_path, scope, acceptance: the text from a
+# record's "id" line to its "state" line) of every record of `fixture` replaced by the current ledger's, which the
+# validator holds equal to the current plan. A plan re-render after the fixture's revision (RP-182, 2026-12-05:
+# scripts/r6 -> scripts/experiments scope paths, MG-651/652 added as predecessors of MG-705/706/708/709/710/714/721)
+# cascades into the ledger's identity fields; the historical ledger predates that cascade, so amending it against the
+# current plan would make the validator refuse its predecessors. States, notes, evidence and every top-level block stay
+# historical. Every fixture record must be in the current ledger.
+function(_mg_identity_follows_current fixture current dest)
+    file(READ "${fixture}" f)
+    file(READ "${current}" c)
+    string(REPLACE "\r\n" "\n" f "${f}")
+    string(REPLACE "\r\n" "\n" c "${c}")
+    set(out "")
+    set(done 0)
+    set(changed "")
+    set(n 1)
+    while(TRUE)
+        if(n LESS 1000)
+            string(SUBSTRING "00${n}" 0 -1 num)
+            string(LENGTH "${num}" len)
+            math(EXPR cut "${len} - 3")
+            string(SUBSTRING "${num}" ${cut} 3 num)
+        else()
+            set(num "${n}")
+        endif()
+        set(head "    {\n      \"id\": \"MG-${num}\",\n")
+        string(FIND "${f}" "${head}" pf)
+        if(pf EQUAL -1)
+            break()
+        endif()
+        string(FIND "${c}" "${head}" pc)
+        if(pc EQUAL -1)
+            message(FATAL_ERROR "round_diff.cmake: MG-${num} of ${fixture} is not in the current ledger")
+        endif()
+        foreach(side f c)
+            string(SUBSTRING "${${side}}" ${p${side}} 200000 win)
+            string(FIND "${win}" "\n      \"state\": " end)
+            if(end EQUAL -1)
+                message(FATAL_ERROR "round_diff.cmake: MG-${num} has no state line")
+            endif()
+            string(SUBSTRING "${win}" 0 ${end} block_${side})
+        endforeach()
+        if(NOT block_f STREQUAL block_c)
+            math(EXPR keep "${pf} - ${done}")
+            string(SUBSTRING "${f}" ${done} ${keep} piece)
+            string(APPEND out "${piece}${block_c}")
+            string(LENGTH "${block_f}" lf)
+            math(EXPR done "${pf} + ${lf}")
+            list(APPEND changed "MG-${num}")
+        endif()
+        math(EXPR n "${n} + 1")
+    endwhile()
+    if(n EQUAL 1)
+        message(FATAL_ERROR "round_diff.cmake: no MG-001 record in ${fixture}")
+    endif()
+    string(SUBSTRING "${f}" ${done} -1 piece)
+    string(APPEND out "${piece}")
+    file(WRITE "${dest}" "${out}")
+    list(LENGTH changed nc)
+    list(JOIN changed " " changed)
+    get_filename_component(name "${fixture}" NAME)
+    message(STATUS "round_diff.cmake: ${name}: identity of ${nc} record(s) follows the current ledger: ${changed}")
+endfunction()
+_mg_identity_follows_current("${IN}/ledger-pre-cpptools.lf" "${REPO}/.autonomy/ledger.json"
+    "${IN}/ledger-pre-cpptools-identity.lf")
+_mg_native("${IN}/ledger-pre-cpptools-identity.lf" "${IN}/ledger-pre-cpptools.json")
 
 # synthetic proposal of test_round6_bootstrap.py: R6-001 bootstrap; R6-003 feeds R6-002 (a later R6 number in an
 # earlier batch), as in the real proposal

@@ -42,7 +42,7 @@ def main():
             f.append(f"E95 Holm p accepted: exit {r.returncode} {res}")
         if any(ADJ.search(str(k)) for k in keys(res)):
             f.append("E95 rejected result still carries an adjusted key")
-    for src in sorted((P.REPO / "scripts/r6/runner").glob("*.py")):
+    for src in (P.REPO / "scripts/experiments/run_experiment.py", P.REPO / "scripts/experiments/freeze.py"):
         code = "\n".join(ln.split("#", 1)[0] for ln in src.read_text(encoding="utf-8").splitlines())
         if re.search(r"\bholm\s*\(", code) or re.search(r"import\s+stats|from\s+stats", code):
             f.append(f"{src.name} calls Holm or imports the statistics package")

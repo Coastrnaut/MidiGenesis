@@ -1,0 +1,1176 @@
+{
+    "build_config": "Release",
+    "counts_only": false,
+    "host": {
+        "busy_fraction_before": 0.1872755259107235,
+        "cpu": "Intel(R) Core(TM) i9-14900K",
+        "load_note": "busy fraction of all processors over 1 s before the timed runs; other checkouts may build concurrently on this host, so times carry that load",
+        "logical_cpus": 32
+    },
+    "journeys": [
+        {
+            "feature": "MG-553",
+            "gaps": [
+            ],
+            "goal": "First launch without a song workspace: File > New song..., then describe, create, listen and save a song offline",
+            "id": "new_user",
+            "runs": [
+                {
+                    "acceptance": [
+                        {
+                            "condition": "workspace_before_compose",
+                            "evidence": "before composing (File > New song...): writable 1, database file 4096 bytes, committed version w1-1-0c226aa23562fe85852a7e14af6b413fdf76b5fa3bd593a72246705f2b886e1e",
+                            "status": "met"
+                        },
+                        {
+                            "condition": "no_credentials",
+                            "evidence": "credential store: 6 read(s) for status, 0 write(s); no credential, key or consent dialog",
+                            "status": "met"
+                        }
+                    ],
+                    "elapsed_ms": 257.2722,
+                    "errors": [
+                    ],
+                    "index": 0,
+                    "oracles": [
+                        {
+                            "detail": "before composing (File > New song...): writable 1, database file 4096 bytes, committed version w1-1-0c226aa23562fe85852a7e14af6b413fdf76b5fa3bd593a72246705f2b886e1e",
+                            "name": "durable workspace before composing",
+                            "ok": true
+                        },
+                        {
+                            "detail": "1 -> 2 versions",
+                            "name": "song is the next committed version",
+                            "ok": true
+                        },
+                        {
+                            "detail": "a second reader sees the same song",
+                            "name": "stored in the workspace",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "song has notes",
+                            "ok": true
+                        },
+                        {
+                            "detail": "credential store: 6 read(s) for status, 0 write(s); no credential, key or consent dialog",
+                            "name": "no credential written",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "no network object",
+                            "ok": true
+                        }
+                    ],
+                    "outcome": "completed",
+                    "steps": [
+                        {
+                            "counts": {
+                                "clicks": 2,
+                                "dialogs": 1,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "File > New song...",
+                            "id": "new_song",
+                            "method": "menu",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 11,
+                                "typed_chars": 10
+                            },
+                            "detail": "title typed",
+                            "id": "song_title",
+                            "method": "type",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 15,
+                                "typed_chars": 15
+                            },
+                            "detail": "description typed",
+                            "id": "song_brief",
+                            "method": "type",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "composer step: offline (native algorithms) is selected by default",
+                            "id": "next_to_composer",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "location step: the kept location (the run folder) is proposed",
+                            "id": "next_to_location",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "review page",
+                            "id": "next_to_review",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Start planning now unchecked",
+                            "id": "plan_later",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "song workspace created and opened",
+                            "id": "create_song",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 15,
+                                "typed_chars": 15
+                            },
+                            "detail": "description typed into the Compose page",
+                            "id": "describe",
+                            "method": "type",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "song created offline",
+                            "id": "create",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "playing",
+                            "id": "listen",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 1,
+                                "keystrokes": 2,
+                                "typed_chars": 0
+                            },
+                            "detail": "Save: every change is a version in the song workspace",
+                            "id": "save",
+                            "method": "keys",
+                            "outcome": "ok",
+                            "primary": true
+                        }
+                    ],
+                    "totals": {
+                        "clicks": 12,
+                        "dialogs": 1,
+                        "key_chords": 1,
+                        "keystrokes": 43,
+                        "primary": 5,
+                        "steps": 12,
+                        "typed_chars": 40
+                    }
+                },
+                {
+                    "acceptance": [
+                        {
+                            "condition": "workspace_before_compose",
+                            "evidence": "before composing (File > New song...): writable 1, database file 4096 bytes, committed version w1-1-0c226aa23562fe85852a7e14af6b413fdf76b5fa3bd593a72246705f2b886e1e",
+                            "status": "met"
+                        },
+                        {
+                            "condition": "no_credentials",
+                            "evidence": "credential store: 6 read(s) for status, 0 write(s); no credential, key or consent dialog",
+                            "status": "met"
+                        }
+                    ],
+                    "elapsed_ms": 261.9872,
+                    "errors": [
+                    ],
+                    "index": 1,
+                    "oracles": [
+                        {
+                            "detail": "before composing (File > New song...): writable 1, database file 4096 bytes, committed version w1-1-0c226aa23562fe85852a7e14af6b413fdf76b5fa3bd593a72246705f2b886e1e",
+                            "name": "durable workspace before composing",
+                            "ok": true
+                        },
+                        {
+                            "detail": "1 -> 2 versions",
+                            "name": "song is the next committed version",
+                            "ok": true
+                        },
+                        {
+                            "detail": "a second reader sees the same song",
+                            "name": "stored in the workspace",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "song has notes",
+                            "ok": true
+                        },
+                        {
+                            "detail": "credential store: 6 read(s) for status, 0 write(s); no credential, key or consent dialog",
+                            "name": "no credential written",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "no network object",
+                            "ok": true
+                        }
+                    ],
+                    "outcome": "completed",
+                    "steps": [
+                        {
+                            "counts": {
+                                "clicks": 2,
+                                "dialogs": 1,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "File > New song...",
+                            "id": "new_song",
+                            "method": "menu",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 11,
+                                "typed_chars": 10
+                            },
+                            "detail": "title typed",
+                            "id": "song_title",
+                            "method": "type",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 15,
+                                "typed_chars": 15
+                            },
+                            "detail": "description typed",
+                            "id": "song_brief",
+                            "method": "type",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "composer step: offline (native algorithms) is selected by default",
+                            "id": "next_to_composer",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "location step: the kept location (the run folder) is proposed",
+                            "id": "next_to_location",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "review page",
+                            "id": "next_to_review",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Start planning now unchecked",
+                            "id": "plan_later",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "song workspace created and opened",
+                            "id": "create_song",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 15,
+                                "typed_chars": 15
+                            },
+                            "detail": "description typed into the Compose page",
+                            "id": "describe",
+                            "method": "type",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "song created offline",
+                            "id": "create",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "playing",
+                            "id": "listen",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 1,
+                                "keystrokes": 2,
+                                "typed_chars": 0
+                            },
+                            "detail": "Save: every change is a version in the song workspace",
+                            "id": "save",
+                            "method": "keys",
+                            "outcome": "ok",
+                            "primary": true
+                        }
+                    ],
+                    "totals": {
+                        "clicks": 12,
+                        "dialogs": 1,
+                        "key_chords": 1,
+                        "keystrokes": 43,
+                        "primary": 5,
+                        "steps": 12,
+                        "typed_chars": 40
+                    }
+                },
+                {
+                    "acceptance": [
+                        {
+                            "condition": "workspace_before_compose",
+                            "evidence": "before composing (File > New song...): writable 1, database file 4096 bytes, committed version w1-1-0c226aa23562fe85852a7e14af6b413fdf76b5fa3bd593a72246705f2b886e1e",
+                            "status": "met"
+                        },
+                        {
+                            "condition": "no_credentials",
+                            "evidence": "credential store: 6 read(s) for status, 0 write(s); no credential, key or consent dialog",
+                            "status": "met"
+                        }
+                    ],
+                    "elapsed_ms": 264.4172,
+                    "errors": [
+                    ],
+                    "index": 2,
+                    "oracles": [
+                        {
+                            "detail": "before composing (File > New song...): writable 1, database file 4096 bytes, committed version w1-1-0c226aa23562fe85852a7e14af6b413fdf76b5fa3bd593a72246705f2b886e1e",
+                            "name": "durable workspace before composing",
+                            "ok": true
+                        },
+                        {
+                            "detail": "1 -> 2 versions",
+                            "name": "song is the next committed version",
+                            "ok": true
+                        },
+                        {
+                            "detail": "a second reader sees the same song",
+                            "name": "stored in the workspace",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "song has notes",
+                            "ok": true
+                        },
+                        {
+                            "detail": "credential store: 6 read(s) for status, 0 write(s); no credential, key or consent dialog",
+                            "name": "no credential written",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "no network object",
+                            "ok": true
+                        }
+                    ],
+                    "outcome": "completed",
+                    "steps": [
+                        {
+                            "counts": {
+                                "clicks": 2,
+                                "dialogs": 1,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "File > New song...",
+                            "id": "new_song",
+                            "method": "menu",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 11,
+                                "typed_chars": 10
+                            },
+                            "detail": "title typed",
+                            "id": "song_title",
+                            "method": "type",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 15,
+                                "typed_chars": 15
+                            },
+                            "detail": "description typed",
+                            "id": "song_brief",
+                            "method": "type",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "composer step: offline (native algorithms) is selected by default",
+                            "id": "next_to_composer",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "location step: the kept location (the run folder) is proposed",
+                            "id": "next_to_location",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "review page",
+                            "id": "next_to_review",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "Start planning now unchecked",
+                            "id": "plan_later",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "song workspace created and opened",
+                            "id": "create_song",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 15,
+                                "typed_chars": 15
+                            },
+                            "detail": "description typed into the Compose page",
+                            "id": "describe",
+                            "method": "type",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "song created offline",
+                            "id": "create",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "playing",
+                            "id": "listen",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 1,
+                                "keystrokes": 2,
+                                "typed_chars": 0
+                            },
+                            "detail": "Save: every change is a version in the song workspace",
+                            "id": "save",
+                            "method": "keys",
+                            "outcome": "ok",
+                            "primary": true
+                        }
+                    ],
+                    "totals": {
+                        "clicks": 12,
+                        "dialogs": 1,
+                        "key_chords": 1,
+                        "keystrokes": 43,
+                        "primary": 5,
+                        "steps": 12,
+                        "typed_chars": 40
+                    }
+                }
+            ],
+            "stats": {
+                "attempted_steps": 36,
+                "completed": 3,
+                "completion_rate": 1,
+                "counts_stable": true,
+                "error_steps": 0,
+                "gap_steps": 0,
+                "interactions": {
+                    "clicks": 12,
+                    "dialogs": 1,
+                    "key_chords": 1,
+                    "keystrokes": 43,
+                    "primary": 5,
+                    "steps": 12,
+                    "typed_chars": 40
+                },
+                "refused_expected": 0,
+                "runs": 3,
+                "step_error_rate": 0,
+                "time_ms": {
+                    "max": 264.4172,
+                    "median": 261.9872,
+                    "min": 257.2722
+                }
+            },
+            "title": "New user, default first launch"
+        },
+        {
+            "feature": "MG-553",
+            "gaps": [
+            ],
+            "goal": "Open a new song workspace, then describe, create, listen and save a song offline",
+            "id": "new_user_workspace",
+            "runs": [
+                {
+                    "acceptance": [
+                        {
+                            "condition": "workspace_before_compose",
+                            "evidence": "before composing: writable 1, database file 4096 bytes, committed version w1-1-0c226aa23562fe85852a7e14af6b413fdf76b5fa3bd593a72246705f2b886e1e",
+                            "status": "met"
+                        },
+                        {
+                            "condition": "no_credentials",
+                            "evidence": "credential store: 6 read(s) for status, 0 write(s); no credential, key or consent dialog",
+                            "status": "met"
+                        }
+                    ],
+                    "elapsed_ms": 436.115,
+                    "errors": [
+                    ],
+                    "index": 0,
+                    "oracles": [
+                        {
+                            "detail": "before composing: writable 1, database file 4096 bytes, committed version w1-1-0c226aa23562fe85852a7e14af6b413fdf76b5fa3bd593a72246705f2b886e1e",
+                            "name": "durable workspace before composing",
+                            "ok": true
+                        },
+                        {
+                            "detail": "1 -> 2 versions",
+                            "name": "song is the next committed version",
+                            "ok": true
+                        },
+                        {
+                            "detail": "a second reader sees the same song",
+                            "name": "stored in the workspace",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "song has notes",
+                            "ok": true
+                        },
+                        {
+                            "detail": "credential store: 6 read(s) for status, 0 write(s); no credential, key or consent dialog",
+                            "name": "no credential written",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "no network object",
+                            "ok": true
+                        }
+                    ],
+                    "outcome": "completed",
+                    "steps": [
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "the studio opened on a new song workspace folder (no pointer input)",
+                            "id": "launch",
+                            "method": "launch",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 15,
+                                "typed_chars": 15
+                            },
+                            "detail": "description typed into the Compose page",
+                            "id": "describe",
+                            "method": "type",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "song created offline",
+                            "id": "create",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "playing",
+                            "id": "listen",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 1,
+                                "keystrokes": 2,
+                                "typed_chars": 0
+                            },
+                            "detail": "Save: every change is a version in the song workspace",
+                            "id": "save",
+                            "method": "keys",
+                            "outcome": "ok",
+                            "primary": true
+                        }
+                    ],
+                    "totals": {
+                        "clicks": 2,
+                        "dialogs": 0,
+                        "key_chords": 1,
+                        "keystrokes": 17,
+                        "primary": 4,
+                        "steps": 5,
+                        "typed_chars": 15
+                    }
+                },
+                {
+                    "acceptance": [
+                        {
+                            "condition": "workspace_before_compose",
+                            "evidence": "before composing: writable 1, database file 4096 bytes, committed version w1-1-0c226aa23562fe85852a7e14af6b413fdf76b5fa3bd593a72246705f2b886e1e",
+                            "status": "met"
+                        },
+                        {
+                            "condition": "no_credentials",
+                            "evidence": "credential store: 6 read(s) for status, 0 write(s); no credential, key or consent dialog",
+                            "status": "met"
+                        }
+                    ],
+                    "elapsed_ms": 458.9495,
+                    "errors": [
+                    ],
+                    "index": 1,
+                    "oracles": [
+                        {
+                            "detail": "before composing: writable 1, database file 4096 bytes, committed version w1-1-0c226aa23562fe85852a7e14af6b413fdf76b5fa3bd593a72246705f2b886e1e",
+                            "name": "durable workspace before composing",
+                            "ok": true
+                        },
+                        {
+                            "detail": "1 -> 2 versions",
+                            "name": "song is the next committed version",
+                            "ok": true
+                        },
+                        {
+                            "detail": "a second reader sees the same song",
+                            "name": "stored in the workspace",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "song has notes",
+                            "ok": true
+                        },
+                        {
+                            "detail": "credential store: 6 read(s) for status, 0 write(s); no credential, key or consent dialog",
+                            "name": "no credential written",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "no network object",
+                            "ok": true
+                        }
+                    ],
+                    "outcome": "completed",
+                    "steps": [
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "the studio opened on a new song workspace folder (no pointer input)",
+                            "id": "launch",
+                            "method": "launch",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 15,
+                                "typed_chars": 15
+                            },
+                            "detail": "description typed into the Compose page",
+                            "id": "describe",
+                            "method": "type",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "song created offline",
+                            "id": "create",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "playing",
+                            "id": "listen",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 1,
+                                "keystrokes": 2,
+                                "typed_chars": 0
+                            },
+                            "detail": "Save: every change is a version in the song workspace",
+                            "id": "save",
+                            "method": "keys",
+                            "outcome": "ok",
+                            "primary": true
+                        }
+                    ],
+                    "totals": {
+                        "clicks": 2,
+                        "dialogs": 0,
+                        "key_chords": 1,
+                        "keystrokes": 17,
+                        "primary": 4,
+                        "steps": 5,
+                        "typed_chars": 15
+                    }
+                },
+                {
+                    "acceptance": [
+                        {
+                            "condition": "workspace_before_compose",
+                            "evidence": "before composing: writable 1, database file 4096 bytes, committed version w1-1-0c226aa23562fe85852a7e14af6b413fdf76b5fa3bd593a72246705f2b886e1e",
+                            "status": "met"
+                        },
+                        {
+                            "condition": "no_credentials",
+                            "evidence": "credential store: 6 read(s) for status, 0 write(s); no credential, key or consent dialog",
+                            "status": "met"
+                        }
+                    ],
+                    "elapsed_ms": 448.5768,
+                    "errors": [
+                    ],
+                    "index": 2,
+                    "oracles": [
+                        {
+                            "detail": "before composing: writable 1, database file 4096 bytes, committed version w1-1-0c226aa23562fe85852a7e14af6b413fdf76b5fa3bd593a72246705f2b886e1e",
+                            "name": "durable workspace before composing",
+                            "ok": true
+                        },
+                        {
+                            "detail": "1 -> 2 versions",
+                            "name": "song is the next committed version",
+                            "ok": true
+                        },
+                        {
+                            "detail": "a second reader sees the same song",
+                            "name": "stored in the workspace",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "song has notes",
+                            "ok": true
+                        },
+                        {
+                            "detail": "credential store: 6 read(s) for status, 0 write(s); no credential, key or consent dialog",
+                            "name": "no credential written",
+                            "ok": true
+                        },
+                        {
+                            "detail": "",
+                            "name": "no network object",
+                            "ok": true
+                        }
+                    ],
+                    "outcome": "completed",
+                    "steps": [
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "the studio opened on a new song workspace folder (no pointer input)",
+                            "id": "launch",
+                            "method": "launch",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 15,
+                                "typed_chars": 15
+                            },
+                            "detail": "description typed into the Compose page",
+                            "id": "describe",
+                            "method": "type",
+                            "outcome": "ok",
+                            "primary": false
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "song created offline",
+                            "id": "create",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 1,
+                                "dialogs": 0,
+                                "key_chords": 0,
+                                "keystrokes": 0,
+                                "typed_chars": 0
+                            },
+                            "detail": "playing",
+                            "id": "listen",
+                            "method": "click",
+                            "outcome": "ok",
+                            "primary": true
+                        },
+                        {
+                            "counts": {
+                                "clicks": 0,
+                                "dialogs": 0,
+                                "key_chords": 1,
+                                "keystrokes": 2,
+                                "typed_chars": 0
+                            },
+                            "detail": "Save: every change is a version in the song workspace",
+                            "id": "save",
+                            "method": "keys",
+                            "outcome": "ok",
+                            "primary": true
+                        }
+                    ],
+                    "totals": {
+                        "clicks": 2,
+                        "dialogs": 0,
+                        "key_chords": 1,
+                        "keystrokes": 17,
+                        "primary": 4,
+                        "steps": 5,
+                        "typed_chars": 15
+                    }
+                }
+            ],
+            "stats": {
+                "attempted_steps": 15,
+                "completed": 3,
+                "completion_rate": 1,
+                "counts_stable": true,
+                "error_steps": 0,
+                "gap_steps": 0,
+                "interactions": {
+                    "clicks": 2,
+                    "dialogs": 0,
+                    "key_chords": 1,
+                    "keystrokes": 17,
+                    "primary": 4,
+                    "steps": 5,
+                    "typed_chars": 15
+                },
+                "refused_expected": 0,
+                "runs": 3,
+                "step_error_rate": 0,
+                "time_ms": {
+                    "max": 458.9495,
+                    "median": 448.5768,
+                    "min": 436.115
+                }
+            },
+            "title": "New user, song workspace launch"
+        }
+    ],
+    "label": "scripted automation of the UI; not a usability result",
+    "method": "Each journey run opens the real studio window (Studio 2.0 shell, offscreen platform) on a new song workspace folder with temporary settings, an empty credential store, no audio device and no network; preconditions are prepared untimed by direct calls; the timed part delivers synthetic QTest mouse and key events to the real controls and answers modal dialogs inside their own event loop; oracles read the committed workspace state. Counts follow the MG-303/MG-314 conventions. Timing is a monotonic clock from the first counted step to the end of the oracles.",
+    "platform": "offscreen",
+    "qt_version": "6.11.1",
+    "runs": 3,
+    "schema": "mg.task.success.v1",
+    "scripted": true,
+    "source_revision": "f8706ffb47278a573490c60cc8760f9e9256fa4c"
+}

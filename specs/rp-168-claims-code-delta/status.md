@@ -1,7 +1,7 @@
 # Status: RP-168 claims-versus-code delta audit
 
 - State: implemented (doc-only); awaiting lead merge and commit.
-- Audited commit: origin/main fc24fa1b3ec5e9866cad51fb10817fb62dc1747c (git fetch 2026-12-03; git show / git grep only).
+- Audited commit: origin/main 1e7fa69446d241f07b2dabace0690ef746113fcc (git fetch 2026-12-03; git show / git grep only).
 - Output: docs/lab/eng-support/claims-code-delta.md.
 - Part 1: 17 items re-checked: 4 fixed (2, 6, 14, 17), 9 partly fixed (3, 5, 8, 9, 10, 11, 12, 16, 23), 4 open (1, 13, 15; 19 open in code but the paper is already right).
 - Part 2: 10 new findings (4 paper-relevant, 4 user-visible/wording, 2 cosmetic); all 7 search areas covered.

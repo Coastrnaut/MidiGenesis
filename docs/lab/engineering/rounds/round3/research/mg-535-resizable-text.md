@@ -40,7 +40,7 @@ piano roll or timeline drawings, live reaction to a Windows change while the stu
 - Naming the wizard prompt `wizardPrompt` changed its MG-302 inventory key from the placeholder-text form to
   `control:CompositionWizard/wizardPrompt`. The MG-303 task analysis, the MG-302 baseline review, the MG-314 usability
   baseline (JSON, Markdown and the `ux_baseline` replay tool) now use the new key. No measured value changed.
-- The MG-302 inventory oracle (`scripts/ux_inventory.py`) also reads the literal action names in
+- The MG-302 inventory oracle (`mg_repo_check ux-inventory`) also reads the literal action names in
   `src/gui/text_scale.cpp`, because the Text size submenu is built there rather than through the window's `act()` helper.
 
 ## Evidence status

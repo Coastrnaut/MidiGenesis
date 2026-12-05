@@ -36,6 +36,8 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/repo_check/CMakeLists.txt")
 include("${CMAKE_CURRENT_SOURCE_DIR}/catalog/CMakeLists.txt")
 
 include("${CMAKE_CURRENT_SOURCE_DIR}/cli/CMakeLists.txt")
+# MG-684 (R6-062): machine-readable studio command catalog (core, cli and governance checks of one program).
+include("${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/catalog/catalog.cmake")
 
 # MG-837 (R6-261): mg_ledger round trip, validate differential and harness negative tests.
 include("${CMAKE_CURRENT_SOURCE_DIR}/ledger_cpp/CMakeLists.txt")
@@ -155,6 +157,7 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/round4_workspace.cmake")
 # Round 6 per-metric validity record (MG-646): metric cards in the registry and the generated validity table.
 include("${CMAKE_CURRENT_SOURCE_DIR}/r6_metric_validity.cmake")
 include("${CMAKE_CURRENT_SOURCE_DIR}/r6_mock_provider.cmake")
+include("${CMAKE_CURRENT_SOURCE_DIR}/r6_registry_report.cmake")
 include("${CMAKE_CURRENT_SOURCE_DIR}/qt_headless.cmake")
 
 # Build/test speed-up: these unittest modules run their cases in 4 worker processes (tests/scripts/mg_unittest_parallel.py;

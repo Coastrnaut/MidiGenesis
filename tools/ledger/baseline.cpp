@@ -253,7 +253,7 @@ int cmdCheck(const fs::path& repo, const Opts& o) {
         for (const Value& f : snapFeats) snapBy[pyHashKey(pyItem(f, "id"))] = &f;
     }
     auto digestOf = [&](const std::string& i) -> const Value* { return pyGet(recs, i); };
-    long checked = 0, missing = 0, mismatched = 0;
+    long checked = 0, absent = 0, mismatched = 0;
     for (const auto& i : H) {
         auto it = by.find(pyHashKey(Value::str(i)));
         if (it == by.end()) continue;
@@ -286,8 +286,7 @@ int cmdCheck(const fs::path& repo, const Opts& o) {
             fs::path p = root / pathFromUtf8(path);
             ++checked;
             if (!isFile(p)) {
-                ++missing;
-                problems.push_back("EVIDENCE-MISSING " + path);
+                ++absent;  // .autonomy/evidence/ is local only (not in git): absent is not a problem
             } else if (item.want && pyTruthy(*item.want)) {
                 auto got = sha256File(p);
                 if (!(item.want->isString() && got && *got == item.want->text)) {
@@ -315,7 +314,8 @@ int cmdCheck(const fs::path& repo, const Opts& o) {
     char tbuf[64];
     std::snprintf(tbuf, sizeof tbuf, "%.2fs", secs);
     say(std::to_string(unchanged) + "/136 historical records unchanged; evidence " + std::to_string(checked) +
-        " checked, " + std::to_string(missing) + " missing, " + std::to_string(mismatched) + " mismatched; " + gitNote +
+        " checked, " + std::to_string(absent) + " not available locally, " + std::to_string(mismatched) +
+        " mismatched; " + gitNote +
         "; " + tbuf);
     return problems.empty() ? 0 : 1;
 }

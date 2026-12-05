@@ -1,7 +1,7 @@
 {
   "version": 1,
   "purpose": "MG-616: unchanged copies of corpus songs as they were before the corpus repair. pop_bright_window is kept for MG-620 (harmony-aware themes), which measures its FOLLOW HARMONY option on this hook (49% strong-beat chord fit before); lofi_rain_study is kept for MG-622 (melody guards), whose check needs a song that fails the hard gate. Do not edit; the pins must keep matching.",
-  "source": "tests/fixtures/mgl/corpus/songs/<file> at commit 01480aaf56eb7be072ce4a2faf9397b8a639c13e",
+  "source": "tests/fixtures/mgl/corpus/songs/<file> at commit 80828ab5fabd9d5f0dd437fc6f1dca0339030003",
   "entries": [
     {
       "file": "pop_bright_window.mgl",

@@ -191,6 +191,7 @@ Checked by `mg_repo_check guide-facts --guide developer-architecture` (CTest
 | Stale renders are discarded | `include/midigenesis/workspace/read_model.h` | `struct RenderTicket` | `core.workspace_read_model_standalone` | - |
 | Edit paths are inventoried and checked | `tools/repo_check/checks/edit_paths.cpp` | `edit-paths.md` | `governance.edit_paths` | - |
 | Architecture rules are checked | `tools/repo_check/checks/architecture.cpp` | `dependency-rules.json` | `governance.architecture` | - |
+| Python and PowerShell tooling stays in the allowed places | `tools/repo_check/checks/no_python_tooling.cpp` | `no-python-tooling` | `governance.r6_no_python_tooling` | - |
 | The shared command contract | `include/midigenesis/workspace/commands.h` | `Json executeCommand(WorkspaceService& service, const Json& request, const Actor& caller);` | `core.workspace_service_standalone` | `ws.command.unknown` |
 | The host binds the caller | `include/midigenesis/workspace/commands.h` | `Actor hostActor(Host h` | `core.mcp_song_workspace_standalone` | - |
 | The workspace command line runs commands | `src/cli_ws/ws_cli.cpp` | `executeCommand` | `test_ws_cli` | - |

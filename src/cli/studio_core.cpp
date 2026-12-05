@@ -2,6 +2,8 @@
 // Qt-free and network-free: links only mg_core and mg_mcp.
 #include "studio_core.h"
 
+#include "studio_catalog.h"
+
 #include <filesystem>
 #include <istream>
 #include <iterator>
@@ -369,8 +371,16 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
         if (args.empty() || args[0] != "studio") return fail("studio.usage.command", "the first word must be 'studio'");
         if (auto v = registry.validate(); !v.ok()) return fail(v.error().code, v.error().message);
         if (p.has("help")) {
-            out << usageText(host, registry);
-            return kExitOk;
+            if (!json) {
+                out << usageText(host, registry);
+                return kExitOk;
+            }
+            // MG-684: the machine-readable catalog of the registration table (one envelope, command "help"); no song opens.
+            o.command = "help";
+            auto cat = catalogForWords(registry, HostInfo{host.program, static_cast<bool>(host.openProject)}, p.words);
+            if (!cat.ok()) return fail(cat.error().code, cat.error().message);
+            o.result = std::move(cat).take();
+            return emit(o, json, out, err);
         }
         if (p.error) return fail(p.error->code, p.error->message);
 
@@ -437,8 +447,13 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
             for (const char* k : {"branch", "revision", "out", "format"})
                 if (p.has(k)) params[k] = p.get(k);
             if (p.has("overwrite")) params["overwrite"] = true;
+            for (const char* k : {"spec", "n"})  // MG-667: analyze seeds
+                if (p.has(k)) params[k] = p.get(k);
             if (p.has("base-revision")) baseRevision = p.get("base-revision");
         }
+
+        // ---- MG-684: parameters against the command's catalog schema, before anything opens or runs ----
+        if (auto v = validateParams(*row, params); !v.ok()) return fail(v.error().code, v.error().message);
 
         // ---- determinism: --clock and --seed ----
         std::optional<UtcTime> fixed;
@@ -477,9 +492,13 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
         if (fixed) clock = [t = *fixed] { return t; };
 
         // ---- open the song ----
-        const bool hasProject = p.has("project"), hasInput = p.has("input");
+        const bool hasProject = p.has("project");
+        // MG-667: --spec FILE (a generator spec) also opens the song when neither --project nor --input is given.
+        const bool specAsInput = !hasProject && !p.has("input") && p.has("spec");
+        const bool hasInput = p.has("input") || specAsInput;
         if (hasProject && hasInput) return fail("studio.usage.song", "give either --project DIR or --input FILE, not both");
-        if (!hasProject && !hasInput) return fail("studio.usage.song", "give --project DIR or --input FILE");
+        const bool songless = !hasProject && !hasInput && row->songOptional;  // MG-677
+        if (!hasProject && !hasInput && !songless) return fail("studio.usage.song", "give --project DIR or --input FILE");
         if ((hasProject || row->needsPersistentStore) && !host.openProject)
             return fail("studio.host.no_persistent_store",
                         host.program + " has no persistent project store; use midigenesis_ws for --project, or --input FILE here");
@@ -499,8 +518,13 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
             auto s = WorkspaceService::open(*access.store, ids, clock);
             if (!s.ok()) return fail(s.error().code, s.error().message);
             svc.emplace(std::move(s).take());
+        } else if (songless) {
+            memory = std::make_unique<MemoryWorkspaceStore>();
+            auto s = WorkspaceService::create(*memory, "studio", ids, clock);
+            if (!s.ok()) return fail(s.error().code, s.error().message);
+            svc.emplace(std::move(s).take());
         } else {
-            const std::string input = p.get("input");
+            const std::string input = specAsInput ? p.get("spec") : p.get("input");
             auto fmt = legacyFormatForPath(input);
             if (!fmt) return fail("studio.usage.input_format", "--input must be a .mgl, .json (MGL plan), .mid, .midi or .mgproj file");
             auto read = readLegacy(input, *fmt, seed.value_or(1));
@@ -529,7 +553,7 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
 
         auto result = row->handler(inv);
         for (auto& w : inv.warnings) o.warnings.push_back(std::move(w));
-        fillHead(*svc, inv.branch(), o);
+        if (!songless) fillHead(*svc, inv.branch(), o);
         if (!result.ok()) {
             o.error = result.error();
             return emit(o, json, out, err);

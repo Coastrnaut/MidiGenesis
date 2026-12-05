@@ -1,7 +1,7 @@
 ﻿{
     "feature":  "MG-663",
     "run_id":  "20261204T175918Z",
-    "source_revision":  "bf9b838a32275bf77917a84f3512dab3c50aef76",
+    "source_revision":  "e6e3e50ae38f44310650eee68c74217f4c65369a",
     "worktree_dirty":  false,
     "kind":  "native-windows",
     "environment":  {
