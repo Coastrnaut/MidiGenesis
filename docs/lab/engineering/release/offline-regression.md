@@ -4,11 +4,13 @@ One command reruns the whole native regression, builds the package, proves the s
 and maps every round-2 feature (MG-137..MG-301) to its evidence.
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts/release_regression.ps1                          # mid-round
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts/release_regression.ps1 -RequireCompleteMapping  # final run
+cmake -P cmake/release_regression.cmake                                # mid-round
+cmake -DREQUIRE_COMPLETE_MAPPING=ON -P cmake/release_regression.cmake  # final run
 ```
 
-Options: `-OutDir <dir>` (default `.autonomy/evidence/MG-297/<run-id>`), `-KeepPackage`, `-Jobs <n>` (16).
+Options: `-DOUT_DIR=<dir>` (default `.autonomy/evidence/MG-297/<run-id>`), `-DKEEP_PACKAGE=ON`, `-DJOBS=<n>` (16).
+MG-857 (R6-282) moved the runner from `scripts/release_regression.ps1` to CMake (same steps, same manifest keys) and
+the probe from `scripts/offline_probe.py` to `mg_repo_check offline-probe`.
 
 ## Steps and outputs
 
@@ -21,16 +23,17 @@ Options: `-OutDir <dir>` (default `.autonomy/evidence/MG-297/<run-id>`), `-KeepP
 | core-configure / core-build / core-test | Qt-free presets | three logs |
 | package | `cpack ... -C Release -B build/release-regression/<run-id>/cpack` | `package.log` |
 | package-check | `scripts/check_package.py --zip ... --launch` (MG-123) | `package-check.log`, `package-manifest.json` |
-| offline-smoke | `scripts/offline_probe.py smoke --package-zip ...` | `offline-smoke.log`, `offline-smoke.json` |
+| offline-smoke | `cmake/release_regression.cmake` extracts the ZIP, then `mg_repo_check offline-probe smoke --origin package ...` | `offline-smoke.log`, `offline-smoke.json` |
 | evidence-map | `scripts/evidence_map.py check [--release]` | `evidence-map.log`, `evidence-map.json`, `evidence-map.md` |
 
 `manifest.json` records each step's command, status (`passed`, `failed`, `skipped`), exit code, log SHA-256,
 duration and finish time, plus source revision, dirty flag and tool versions. The verdict is `clean` only when
-every step passed; after a failure the remaining steps are `skipped`, never passed, and the script exits 1.
+every step passed; after a failure the remaining steps are `skipped`, never passed, and the script exits 1. The
+package, package-check and offline-smoke steps run with TEMP and TMP set to the temporary directory.
 
 ## Offline proof
 
-`offline_probe.py` runs each smoke command and samples the Windows IP Helper connection tables (TCP IPv4/IPv6
+`mg_repo_check offline-probe` runs each smoke command and samples the Windows IP Helper connection tables (TCP IPv4/IPv6
 and UDP IPv4/IPv6, rows with the owning process id) every 5 ms, keeping rows owned by the command or any of its
 descendants. Violations: a non-loopback remote endpoint, a listener on a non-loopback address, or a UDP socket
 bound to a non-loopback address. No administrator rights, firewall rules, drivers or packet capture are used.
@@ -58,7 +61,7 @@ commands (MCP session, studio, export) are sampled tens to hundreds of times. In
 ## Before acceptance (MG-585)
 
 Since the owner amendment of 2026-12-01 the studio offers AI generation first, so the release proof is "no outbound
-connection before the person accepts" rather than "offline forever". `python -I scripts/offline_probe.py pre-acceptance
+connection before the person accepts" rather than "offline forever". `mg_repo_check offline-probe pre-acceptance
 --studio <midigenesis_studio.exe> --qt-bin <Qt bin> --out offline-pre-acceptance.json` launches the studio with
 `--smoke-offer-pending` (the AI offer pending, nothing accepted; the stored per-user choice is read, never written)
 under the same observer, proxy sink and scrubbed environment. It passes only with exit 0, the policy line

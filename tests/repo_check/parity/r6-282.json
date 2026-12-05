@@ -1,0 +1,1752 @@
+{
+  "batch": "R6-282",
+  "mg": "MG-857",
+  "note": "exit codes, defect counts and the first 16 hex digits of the sha256 of the sorted defect lines; full table in .autonomy/evidence/MG-857/parity.md",
+  "checks": [
+    {
+      "check": "offline-probe",
+      "tests": [
+        "governance.offline_probe_selftest",
+        "governance.offline_probe_negative",
+        "release.offline_smoke",
+        "release.offline_pre_acceptance"
+      ],
+      "replaces": [
+        "scripts/offline_probe.py",
+        "tests/scripts/test_offline_probe.py",
+        "scripts/release_regression.ps1"
+      ],
+      "cases": [
+        {
+          "case": "current-tree",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "watch seeded --deny-loopback",
+          "old": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "5629da395fb8b818"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "5629da395fb8b818"
+          }
+        },
+        {
+          "case": "watch seeded (loopback allowed)",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "watch quiet",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "watch exit 3 (expected 0)",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "f54b952a5a360e36"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "f54b952a5a360e36"
+          }
+        },
+        {
+          "case": "watch exit 3 --expect-exit 3",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "usage: no mode",
+          "old": {
+            "exit": 2,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 2,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "usage: unknown mode",
+          "old": {
+            "exit": 2,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 2,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "usage: watch without command",
+          "old": {
+            "exit": 2,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 2,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "usage: smoke without programs",
+          "old": {
+            "exit": 2,
+            "defects": 1,
+            "defects_digest": "b003074572f71d8e"
+          },
+          "new": {
+            "exit": 2,
+            "defects": 1,
+            "defects_digest": "b003074572f71d8e"
+          }
+        },
+        {
+          "case": "negative suite (harness vs driver)",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "smoke build-tree",
+          "old": {
+            "exit": 0,
+            "defects": 1,
+            "defects_digest": "547d5fd0b1bcf060"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 1,
+            "defects_digest": "547d5fd0b1bcf060"
+          }
+        },
+        {
+          "case": "pre-acceptance build-tree studio",
+          "old": {
+            "exit": 0,
+            "defects": 1,
+            "defects_digest": "7cf00fe2a5c8d5d0"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 1,
+            "defects_digest": "7cf00fe2a5c8d5d0"
+          }
+        },
+        {
+          "case": "package zip refused: unsafe",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "2c28b2ca8a35e71b"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "2c28b2ca8a35e71b"
+          }
+        },
+        {
+          "case": "package zip refused: twotop",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "d0242c202d5e43fa"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "d0242c202d5e43fa"
+          }
+        },
+        {
+          "case": "package zip refused: nobin",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "7d67390a87cdb8bb"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "7d67390a87cdb8bb"
+          }
+        },
+        {
+          "case": "release regression runner: configure fails in an empty repository",
+          "old": {
+            "exit": 1,
+            "defects": 25,
+            "defects_digest": "81d0f9e661be6620"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 25,
+            "defects_digest": "81d0f9e661be6620"
+          }
+        }
+      ]
+    },
+    {
+      "check": "release-readiness",
+      "tests": [
+        "governance.release_readiness",
+        "governance.release_readiness_negative"
+      ],
+      "replaces": [
+        "scripts/release_readiness.py",
+        "tests/scripts/test_release_readiness.py"
+      ],
+      "cases": [
+        {
+          "case": "current-tree",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "current-tree check",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "current-tree summary",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "self-test (harness vs --self-test)",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "all-pass-go-release-hold verify",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "all-pass-go-release-hold check",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "691870edf7db1de6"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "691870edf7db1de6"
+          }
+        },
+        {
+          "case": "blocked-non-owner-no-go verify",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "blocked-non-owner-no-go check",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "691870edf7db1de6"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "691870edf7db1de6"
+          }
+        },
+        {
+          "case": "changed-log-rr2 verify",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "e8bbe195bd976152"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "e8bbe195bd976152"
+          }
+        },
+        {
+          "case": "changed-log-rr2 check",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "691870edf7db1de6"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "691870edf7db1de6"
+          }
+        },
+        {
+          "case": "check-without-report verify",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "check-without-report check",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "691870edf7db1de6"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "691870edf7db1de6"
+          }
+        },
+        {
+          "case": "ci-qt-version-context verify",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "ci-qt-version-context check",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "691870edf7db1de6"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "691870edf7db1de6"
+          }
+        },
+        {
+          "case": "ci-refused-no-go verify",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "ci-refused-no-go check",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "691870edf7db1de6"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "691870edf7db1de6"
+          }
+        },
+        {
+          "case": "failed-feature-no-go verify",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "failed-feature-no-go check",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "691870edf7db1de6"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "691870edf7db1de6"
+          }
+        },
+        {
+          "case": "missing-ledger-input-error verify",
+          "old": {
+            "exit": 2,
+            "defects": 1,
+            "defects_digest": "1c5e497ba1fd28a2"
+          },
+          "new": {
+            "exit": 2,
+            "defects": 1,
+            "defects_digest": "1c5e497ba1fd28a2"
+          }
+        },
+        {
+          "case": "missing-ledger-input-error check",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "691870edf7db1de6"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "691870edf7db1de6"
+          }
+        },
+        {
+          "case": "missing-log-rr2 verify",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "c6ffa3d8fefbcf8a"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "c6ffa3d8fefbcf8a"
+          }
+        },
+        {
+          "case": "missing-log-rr2 check",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "691870edf7db1de6"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "691870edf7db1de6"
+          }
+        },
+        {
+          "case": "missing-packaging-review-input-error verify",
+          "old": {
+            "exit": 2,
+            "defects": 1,
+            "defects_digest": "da5eb7b685ffc54c"
+          },
+          "new": {
+            "exit": 2,
+            "defects": 1,
+            "defects_digest": "da5eb7b685ffc54c"
+          }
+        },
+        {
+          "case": "missing-packaging-review-input-error check",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "691870edf7db1de6"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "691870edf7db1de6"
+          }
+        },
+        {
+          "case": "nine-areas-reported verify",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "nine-areas-reported check",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "691870edf7db1de6"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "691870edf7db1de6"
+          }
+        },
+        {
+          "case": "no-ci-verdict-pending verify",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "no-ci-verdict-pending check",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "691870edf7db1de6"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "691870edf7db1de6"
+          }
+        },
+        {
+          "case": "nonzero-exit-rr2 verify",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "35d09017aec034de"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "35d09017aec034de"
+          }
+        },
+        {
+          "case": "nonzero-exit-rr2 check",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "691870edf7db1de6"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "691870edf7db1de6"
+          }
+        },
+        {
+          "case": "older-ci-verdict-not-used verify",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "older-ci-verdict-not-used check",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "691870edf7db1de6"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "691870edf7db1de6"
+          }
+        },
+        {
+          "case": "owner-decisions-parsed verify",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "owner-decisions-parsed check",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "691870edf7db1de6"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "691870edf7db1de6"
+          }
+        },
+        {
+          "case": "owner-pending-listed-not-passed verify",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "owner-pending-listed-not-passed check",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "691870edf7db1de6"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "691870edf7db1de6"
+          }
+        },
+        {
+          "case": "pass-without-checks-rr2 verify",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "172d72a4661f1e9e"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "172d72a4661f1e9e"
+          }
+        },
+        {
+          "case": "pass-without-checks-rr2 check",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "691870edf7db1de6"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "691870edf7db1de6"
+          }
+        },
+        {
+          "case": "pass-without-native-check-rr2 verify",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "833d52ab1a033020"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "833d52ab1a033020"
+          }
+        },
+        {
+          "case": "pass-without-native-check-rr2 check",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "691870edf7db1de6"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "691870edf7db1de6"
+          }
+        },
+        {
+          "case": "pass-without-revision-rr2 verify",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "ce7e1d505b6c1db4"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "ce7e1d505b6c1db4"
+          }
+        },
+        {
+          "case": "pass-without-revision-rr2 check",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "691870edf7db1de6"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "691870edf7db1de6"
+          }
+        },
+        {
+          "case": "pending-feature-pending-area verify",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "pending-feature-pending-area check",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "691870edf7db1de6"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "691870edf7db1de6"
+          }
+        },
+        {
+          "case": "performance-blocker-no-go verify",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "performance-blocker-no-go check",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "691870edf7db1de6"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "691870edf7db1de6"
+          }
+        },
+        {
+          "case": "real-pass-changed-evidence-rr3 verify",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "436bfa1333b76478"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "436bfa1333b76478"
+          }
+        },
+        {
+          "case": "real-pass-changed-evidence-rr3 check",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "691870edf7db1de6"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "691870edf7db1de6"
+          }
+        },
+        {
+          "case": "real-pass-missing-evidence-rr3 verify",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "2fbb14e049bed8cf"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "2fbb14e049bed8cf"
+          }
+        },
+        {
+          "case": "real-pass-missing-evidence-rr3 check",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "691870edf7db1de6"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "691870edf7db1de6"
+          }
+        },
+        {
+          "case": "real-pass-mock-kind-rr3 verify",
+          "old": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "0663dbec65381740"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "0663dbec65381740"
+          }
+        },
+        {
+          "case": "real-pass-mock-kind-rr3 check",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "691870edf7db1de6"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "691870edf7db1de6"
+          }
+        },
+        {
+          "case": "real-pass-mock-marker-rr3 verify",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "365dec36fc3729c5"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "365dec36fc3729c5"
+          }
+        },
+        {
+          "case": "real-pass-mock-marker-rr3 check",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "691870edf7db1de6"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "691870edf7db1de6"
+          }
+        },
+        {
+          "case": "real-pass-real-evidence-accepted verify",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "real-pass-real-evidence-accepted check",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "691870edf7db1de6"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "691870edf7db1de6"
+          }
+        },
+        {
+          "case": "release-candidate-pass-rr4 verify",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "3145e235ac1f60eb"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "3145e235ac1f60eb"
+          }
+        },
+        {
+          "case": "release-candidate-pass-rr4 check",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "691870edf7db1de6"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "691870edf7db1de6"
+          }
+        },
+        {
+          "case": "report-makes-no-quality-claim verify",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "report-makes-no-quality-claim check",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "691870edf7db1de6"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "691870edf7db1de6"
+          }
+        },
+        {
+          "case": "round4-absent-without-declaration verify",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "round4-absent-without-declaration check",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "691870edf7db1de6"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "691870edf7db1de6"
+          }
+        },
+        {
+          "case": "round4-pending-member-pending verify",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "round4-pending-member-pending check",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "691870edf7db1de6"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "691870edf7db1de6"
+          }
+        },
+        {
+          "case": "round4-present-with-owner-subgates verify",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "round4-present-with-owner-subgates check",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "691870edf7db1de6"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "691870edf7db1de6"
+          }
+        },
+        {
+          "case": "round4-without-amendment-ends-at-610 verify",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "round4-without-amendment-ends-at-610 check",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "691870edf7db1de6"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "691870edf7db1de6"
+          }
+        },
+        {
+          "case": "tag-rr4 verify",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "07493369c4f8d868"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "07493369c4f8d868"
+          }
+        },
+        {
+          "case": "tag-rr4 check",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "691870edf7db1de6"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "691870edf7db1de6"
+          }
+        },
+        {
+          "case": "unknown-area-id-rr1 verify",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "4ddea9753657d635"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "4ddea9753657d635"
+          }
+        },
+        {
+          "case": "unknown-area-id-rr1 check",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "691870edf7db1de6"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "691870edf7db1de6"
+          }
+        },
+        {
+          "case": "unreadable-manifest-input-error verify",
+          "old": {
+            "exit": 2,
+            "defects": 1,
+            "defects_digest": "d68edcadf55af0f2"
+          },
+          "new": {
+            "exit": 2,
+            "defects": 1,
+            "defects_digest": "d68edcadf55af0f2"
+          }
+        },
+        {
+          "case": "unreadable-manifest-input-error check",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "691870edf7db1de6"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "691870edf7db1de6"
+          }
+        },
+        {
+          "case": "wrapped-owner-decision-bullet verify",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "wrapped-owner-decision-bullet check",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "691870edf7db1de6"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "691870edf7db1de6"
+          }
+        },
+        {
+          "case": "write-check-and-stale verify",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "write-check-and-stale check",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "691870edf7db1de6"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "691870edf7db1de6"
+          }
+        },
+        {
+          "case": "all-pass-go-release-hold write",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "blocked-non-owner-no-go write",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "changed-log-rr2 write",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "check-without-report write",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "ci-qt-version-context write",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "ci-refused-no-go write",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "failed-feature-no-go write",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "missing-ledger-input-error write",
+          "old": {
+            "exit": 2,
+            "defects": 1,
+            "defects_digest": "1c5e497ba1fd28a2"
+          },
+          "new": {
+            "exit": 2,
+            "defects": 1,
+            "defects_digest": "1c5e497ba1fd28a2"
+          }
+        },
+        {
+          "case": "missing-log-rr2 write",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "missing-packaging-review-input-error write",
+          "old": {
+            "exit": 2,
+            "defects": 1,
+            "defects_digest": "da5eb7b685ffc54c"
+          },
+          "new": {
+            "exit": 2,
+            "defects": 1,
+            "defects_digest": "da5eb7b685ffc54c"
+          }
+        },
+        {
+          "case": "nine-areas-reported write",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "no-ci-verdict-pending write",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "nonzero-exit-rr2 write",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "older-ci-verdict-not-used write",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "owner-decisions-parsed write",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "owner-pending-listed-not-passed write",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "pass-without-checks-rr2 write",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "pass-without-native-check-rr2 write",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "pass-without-revision-rr2 write",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "pending-feature-pending-area write",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "performance-blocker-no-go write",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "real-pass-changed-evidence-rr3 write",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "real-pass-missing-evidence-rr3 write",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "real-pass-mock-kind-rr3 write",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "real-pass-mock-marker-rr3 write",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "real-pass-real-evidence-accepted write",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "release-candidate-pass-rr4 write",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "report-makes-no-quality-claim write",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "round4-absent-without-declaration write",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "round4-pending-member-pending write",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "round4-present-with-owner-subgates write",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "round4-without-amendment-ends-at-610 write",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "tag-rr4 write",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "unknown-area-id-rr1 write",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "unreadable-manifest-input-error write",
+          "old": {
+            "exit": 2,
+            "defects": 1,
+            "defects_digest": "d68edcadf55af0f2"
+          },
+          "new": {
+            "exit": 2,
+            "defects": 1,
+            "defects_digest": "d68edcadf55af0f2"
+          }
+        },
+        {
+          "case": "wrapped-owner-decision-bullet write",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "write-check-and-stale write",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        }
+      ]
+    }
+  ]
+}
