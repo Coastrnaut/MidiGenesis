@@ -163,7 +163,8 @@ list before and after recorded; the diff is `+governance.r6_perf_runner_cmake`.
 - II Offline core: no network, no download; `mg_core` untouched. PASS.
 - V Test-first: driver cases written before the runners; parity before deletion. PASS.
 - VI Honest measurement: dropped sampling stated in the guides; timeouts reported as not measured. PASS.
-- VII Provenance/privacy: no home paths in committed evidence (runs under the slot's `out/`, logs redacted). PASS.
+- VII Provenance/privacy: no home paths and no credentials in committed evidence or reports (runs under the slot's
+  `out/`, logs redacted to `%USERPROFILE%`; the runners read no key or token). PASS.
 - No attribution, MIT preserved. PASS.
 
 ## Project Structure
