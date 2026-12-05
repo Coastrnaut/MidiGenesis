@@ -1,7 +1,7 @@
 {
   "schema": "midigenesis.dependency-rules",
   "version": 1,
-  "note": "Enforced by scripts/arch_check.py (CTest governance.architecture). Rules for layers or targets that do not exist yet are inert until they appear. Every rule cites an Accepted ADR in docs/architecture/adr/.",
+  "note": "Enforced by mg_repo_check architecture (tools/repo_check/checks/architecture.cpp, CTest governance.architecture). Rules for layers or targets that do not exist yet are inert until they appear. Every rule cites an Accepted ADR in docs/architecture/adr/.",
   "layers": {
     "core": {
       "paths": ["src/core", "src/midi", "src/theory", "src/generators", "src/ai", "src/analysis", "src/evolution", "src/export", "src/mgl", "src/orchestration",

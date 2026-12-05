@@ -1,8 +1,9 @@
 # MG-609 native screenshot re-capture (Round 4)
 
 The Round 4 screenshots are actual captures of the live studio on the native Windows platform. They come from the
-MG-302 tool, `tests/tools/screenshot_inventory.cpp`, now with a Round 4 pass, and from its script,
-`scripts/screenshot_inventory.py`. The capture shows real windows on the desktop. **Only the lead runs it, and only
+MG-302 tool, `tests/tools/screenshot_inventory.cpp`, now with a Round 4 pass, driven by
+`tests/repo_check/r6-271/screenshot_driver.cmake` and checked by `mg_repo_check screenshot-inventory` (MG-847 moved
+both out of the former Python script). The capture shows real windows on the desktop. **Only the lead runs it, and only
 after the owner agrees** (the owner works on this computer over Remote Desktop). Agents and CTest never run the
 capture. They run only the offscreen dry-run, which cannot show a window and writes no image.
 
@@ -51,15 +52,15 @@ session gives single-colour captures, which are recorded as blank and never comm
 under the 15-minute hard limit.
 
 ```powershell
-cmake --build --preset windows-msvc-release --target screenshot_inventory -j 6
+cmake --build --preset windows-msvc-release --target screenshot_inventory mg_repo_check -j 6
 # 1. Check the plan offscreen first (no window, no image):
 ctest --preset windows-msvc-release -R "screenshot" --output-on-failure
-# 2. Native capture (windows appear on the desktop; registry keys are snapshotted and restored when changed):
-python -I scripts/screenshot_inventory.py capture --tool build/windows-msvc/Release/mg_studio_tests.exe --program screenshot_inventory --raw build/screenshot-raw-609
+# 2. Native capture (windows appear on the desktop; every setting stays in temporary INI files):
+cmake -DMODE=capture -DTOOL=build/windows-msvc/Release/mg_studio_tests.exe -DROOT=. -DRAW=build/screenshot-raw-609 -P tests/repo_check/r6-271/screenshot_driver.cmake
 # 3. Manifest with hashes, coverage and the PNGs that fit the 5 MB budget:
-python -I scripts/screenshot_inventory.py build --feature MG-609 --raw build/screenshot-raw-609 --evidence .autonomy/evidence/MG-609/native-<UTC timestamp>
+build/windows-msvc/Release/mg_repo_check.exe screenshot-inventory build --feature MG-609 --raw build/screenshot-raw-609 --evidence .autonomy/evidence/MG-609/native-<UTC timestamp>
 # 4. Check both manifests (MG-302 stays valid):
-python -I scripts/screenshot_inventory.py check
+build/windows-msvc/Release/mg_repo_check.exe screenshot-inventory check
 ```
 
 Step 3 writes `manifest.json` and a `README.md` template into the evidence folder. Edit the README to record how the
@@ -71,7 +72,7 @@ manifest.
 ## Checks
 
 - `ux.screenshot_inventory_plan` runs the tool's dry-run (`--dry-run --round4-only`, offscreen forced before the
-  application starts) and then `plan-check`. It confirms that all 18 surfaces are planned (three themes where required),
+  application starts) through the CMake driver and then `mg_repo_check screenshot-inventory plan-check`. It confirms that all 18 surfaces are planned (three themes where required),
   along with every Panels group, every Settings section, the 7 tour steps, the Review sections, both levels, and every
   catalogue page, tab, panel and dock (or a recorded reason for each).
 - `governance.screenshot_inventory` checks the MG-302 manifest and, once it exists, the MG-609 manifest: hashes,

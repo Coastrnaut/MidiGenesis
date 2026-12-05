@@ -1,0 +1,5 @@
+# Portability scan of the MG-846 files (revision d5258503f)
+grep -nE pattern: windows\.h|Windows\.h|<windows|WIN32|winapi|CreateProcess|ShellExecute|CoInitialize|\bCOM\b|powershell|cmd /c|cmd\.exe|\bsystem\(|popen|<Q[A-Z]|\bQt[A-Z]|https?://|socket|curl
+files: tools/repo_check/checks/pystyle.h tools/repo_check/checks/ux_glossary.h tools/repo_check/checks/ux_glossary.cpp tools/repo_check/checks/ux_trust.cpp tools/repo_check/checks/task_analysis.cpp tools/repo_check/checks/keyboard_journey.cpp tools/repo_check/checks/task_success.cpp tests/repo_check/batches/r6-270.cmake tests/usability/task_success_smoke.cmake
+matches:
+(match count: 0)

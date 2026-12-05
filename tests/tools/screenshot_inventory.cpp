@@ -13,7 +13,7 @@
 // OS pickers). It never moves the mouse or sends keys: commands are QAction::trigger() and QAbstractButton::click().
 // Every modal dialog is captured and then rejected (QDialog::done(Rejected)); nothing is accepted.
 //
-// Writes DIR/*.png and DIR/capture.json (raw capture record; scripts/screenshot_inventory.py builds the manifest).
+// Writes DIR/*.png and DIR/capture.json (raw capture record; `mg_repo_check screenshot-inventory build` writes the manifest).
 // A watchdog ends the process after --timeout-s seconds (default 720). Exit 0 ok, 1 error, 2 usage.
 //
 // MG-609 Round 4 pass (shell label "round4", Studio 2.0 windows): start screen, guided tour steps, Connect Claude dialog,

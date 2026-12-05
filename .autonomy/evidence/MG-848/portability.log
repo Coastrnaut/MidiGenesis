@@ -1,0 +1,33 @@
+# MG-848 portability scan of the batch sources (portable standard C++20 + CMake only)
+
+## Preprocessor includes (lines starting with #include)
+#include "checks/gov_text.h"
+#include "helpers/py_json.h"
+#include "repo_check.h"
+#include <algorithm>
+#include <cstdio>
+#include <deque>
+#include <filesystem>
+#include <functional>
+#include <iostream>
+#include <map>
+#include <regex>
+#include <set>
+#include <string>
+#include <string_view>
+#include <system_error>
+#include <tuple>
+#include <vector>
+
+## Platform, process, shell and network calls in code (string literals, char literals and comments removed)
+tools/repo_check/checks/architecture.cpp: 0 hit(s)
+tools/repo_check/checks/qt_free_core.cpp: 0 hit(s)
+tools/repo_check/checks/qt_forward_decl.cpp: 0 hit(s)
+tools/repo_check/checks/workspace_access.cpp: 0 hit(s)
+tools/repo_check/checks/accessibility_claims.cpp: 0 hit(s)
+tools/repo_check/checks/provider_privacy.cpp: 0 hit(s)
+tools/repo_check/checks/threat_model.cpp: 0 hit(s)
+tools/repo_check/checks/gov_text.h: 0 hit(s)
+
+The Qt, socket, WinHTTP and shell texts in these files are string literals only: planted file contents of the negative cases and the patterns the checks search for.
+tests/repo_check/batches/r6-272.cmake: mg_add_repo_check calls only (cmake -P driver; no execute_process, no add_custom_command, no download).
