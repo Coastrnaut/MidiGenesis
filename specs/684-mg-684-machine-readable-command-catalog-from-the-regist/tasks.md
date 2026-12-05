@@ -65,13 +65,13 @@ Existing suites named as prefixes only (core.r6_studio_*, cli.r6_studio_*) stay 
 
 ## Phase 7: Polish and verification
 
-- [ ] T021 Merge main (commit at once), re-configure, Release build
-- [ ] T022 Test-count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_studio_catalog_schema|cli\.r6_studio_help_json|governance\.r6_studio_catalog_docs|governance\.r6_studio_catalog_covers_entries|cli\.r6_studio_catalog_sufficiency)"` gives Total Tests: 5
-- [ ] T023 Run the five named tests (below-normal, -j 8, --timeout 900) and the full Release ctest; rerun load timeouts alone
-- [ ] T024 Core-release build and tests: skipped (B6, gate covers); record as such
-- [ ] T025 Write evidence under .autonomy/evidence/MG-684/<utc>/ (summary.md with command, exit code, log sha256, revision; named-tests.log; full-ctest.log; help-ws.json; covers-report.txt), no user paths
-- [ ] T026 Checklist count: `grep -c "\- \[ \]" specs/684-mg-684-machine-readable-command-catalog-from-the-regist/checklists/*.md` prints 0 for each file
-- [ ] T027 Final report (P9) to the lead, including the note for concurrent studio-command features
+- [X] T021 Merge main (commit at once), re-configure, Release build
+- [X] T022 Test-count check: `ctest --preset windows-msvc-release -N -R "^(core\.r6_studio_catalog_schema|cli\.r6_studio_help_json|governance\.r6_studio_catalog_docs|governance\.r6_studio_catalog_covers_entries|cli\.r6_studio_catalog_sufficiency)"` gives Total Tests: 5
+- [X] T023 Run the five named tests (below-normal, -j 8, --timeout 900) and the full Release ctest; rerun load timeouts alone
+- [X] T024 Core-release build and tests: skipped (B6, gate covers); record as such
+- [X] T025 Write evidence under .autonomy/evidence/MG-684/<utc>/ (summary.md with command, exit code, log sha256, revision; named-tests.log; full-ctest.log; help-ws.json; covers-report.txt), no user paths
+- [X] T026 Checklist count: `grep -c "\- \[ \]" specs/684-mg-684-machine-readable-command-catalog-from-the-regist/checklists/*.md` prints 0 for each file
+- [X] T027 Final report (P9) to the lead, including the note for concurrent studio-command features
 
 ## Dependencies
 
