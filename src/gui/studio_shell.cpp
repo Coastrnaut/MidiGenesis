@@ -2132,3 +2132,7 @@ void StudioShell::fitToWindow() {
 namespace mg::gui {
 ReviewHub* StudioShell::reviewHub() const { return reviewHub_.data(); }
 }  // namespace mg::gui
+
+namespace mg::gui {
+bool StudioShell::fitPending() const { return fitTimer_ && fitTimer_->isActive(); }
+}  // namespace mg::gui
