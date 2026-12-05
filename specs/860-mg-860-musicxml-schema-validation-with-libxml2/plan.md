@@ -187,3 +187,8 @@ under `tests/cmake/` where the old drivers live.
   decides whether to install an MSVC libxml2 on the gate host.
 - K2: The validator's libxml2 path cannot be compiled or run on the recording host (A4); its correctness rests on code
   review, the libxml2 engine verdicts from `xmllint` (informational), and the guard that runs it wherever it is built.
+- K3 (analyze D1): the parity record's `xmllint` column comes from an already-installed MSYS2 (MinGW) libxml2 tool; it
+  is informational only (same schema engine), never built, never a test dependency and not evidence for
+  `mg_musicxml_xsd` itself.
+- K4 (analyze C2): libxml2's exact message for the remote-entity fixture is not pinned; the guard asserts only exit 1
+  and `INVALID`.
