@@ -1,0 +1,21 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-8/build/windows-msvc
+    Start 819: ux.glossary
+    Start 826: governance.keyboard_journey_negative
+    Start 825: governance.keyboard_journey
+    Start 823: ux.task_analysis
+    Start 832: usability.collaborative_record
+    Start 833: usability.autonomous_record
+    Start 802: governance.r6_repo_check_batch_parity
+    Start 821: ux.trust_language
+1/8 Test #821: ux.trust_language .......................   Passed    0.28 sec
+2/8 Test #832: usability.collaborative_record ..........   Passed    0.29 sec
+3/8 Test #833: usability.autonomous_record .............   Passed    0.29 sec
+4/8 Test #823: ux.task_analysis ........................   Passed    0.30 sec
+5/8 Test #802: governance.r6_repo_check_batch_parity ...   Passed    0.29 sec
+6/8 Test #825: governance.keyboard_journey .............   Passed    0.31 sec
+7/8 Test #819: ux.glossary .............................   Passed    0.33 sec
+8/8 Test #826: governance.keyboard_journey_negative ....   Passed    0.46 sec
+
+100% tests passed out of 8
+
+Total Test time (real) =   0.58 sec

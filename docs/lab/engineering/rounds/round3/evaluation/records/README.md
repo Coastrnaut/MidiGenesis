@@ -6,7 +6,7 @@ MG-540 Narrator and high-contrast runs use `NR<n>-<YYYY-MM-DD>.md` and `HC<n>-<Y
 [accessibility-review.md](../accessibility-review.md#record-form) and are also checked by
 `mg_repo_check accessibility-review`.
 MG-568 keyboard-only passes use `KB1-<YYYY-MM-DD>.md` with the record form in
-[keyboard-journey.md](../keyboard-journey.md#owner-record-form), checked by `python -I scripts/keyboard_journey_check.py`.
+[keyboard-journey.md](../keyboard-journey.md#owner-record-form), checked by `mg_repo_check keyboard-journey`.
 
 Rules enforced by `python -I scripts/evaluation_protocol_check.py`:
 
