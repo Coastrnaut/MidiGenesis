@@ -2,7 +2,7 @@
 
 Written 2026-12-02 and updated 2026-12-03 at the end of the Round 4 campaign (AI-first studio, MG-582..MG-610 plus the owner amendment
 MG-611). The Round 3 handoff stays the record of Round 3: [docs/lab/engineering/rounds/round3/handoff.md](../round3/handoff.md). The open-work
-and owner-action lists below are checked against the live ledger by `python -I scripts/handoff_check.py` (CTest
+and owner-action lists below are checked against the live ledger by `mg_repo_check handoff` (CTest
 `governance.handoff`, rules H10..H12): a Round 4 record that is not passed but missing here fails the check, and items
 that pass after this was written are reported as information. Current numbers always come from the ledger and the
 generated reports ([final reconciliation](../../release/final-reconciliation.md),
@@ -61,9 +61,8 @@ git switch main
 git pull --ff-only origin main
 python scripts/ledger.py validate
 python scripts/ledger.py summary
-python -I scripts/final_reconcile.py verify
-python -I scripts/release_readiness.py verify
-python -I scripts/handoff_check.py
+mg_repo_check release-readiness verify
+mg_repo_check handoff
 gh run list --branch main --limit 5
 ```
 
@@ -122,8 +121,8 @@ The earlier owner sub-gates (MG-092 .. MG-579) remain listed in the Round 3 hand
 | AX-R4 | Axe.Windows or FastPass scan (MG-608) | the owner installs the tool; nothing downloads automatically |
 | SCREENSHOT-REVIEW | Visual review of the native screenshots (MG-609) | same as MG-609 |
 | LISTENING | Listening with approved instruments and speakers (MG-092, MG-127, MG-294) | owner listening session |
-| MIDI-DEVICE | Actual MIDI input and output device (MG-521, MG-523) | install loopMIDI, run `scripts/owner/midi-device-check.ps1` |
-| GPU-CONSOLE | GPU at the physical console (MG-429) | run `scripts/owner/gpu-console-check.ps1` on a quiet host |
+| MIDI-DEVICE | Actual MIDI input and output device (MG-521, MG-523) | install loopMIDI, run `cmake -P cmake/owner/midi_device_check.cmake` |
+| GPU-CONSOLE | GPU at the physical console (MG-429) | run `cmake -P cmake/owner/gpu_console_check.cmake` on a quiet host |
 | CLEAN-VM | Clean Windows VM (MG-123, MG-299, MG-579) | run `scripts/owner/hyperv-clean-vm.ps1` as administrator (try `-DryRun` first) |
 | POWER-CUT | Power-cut recovery (MG-351) | power-cycle step of `scripts/owner/hyperv-clean-vm.ps1` |
 | ABLETON-IMPORT | Ableton Live manual import (no ledger sub-gate; MG-295 note) | import the production exports per `docs/production/daw-import-checklist.md` and record what was observed |

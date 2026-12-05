@@ -3,7 +3,7 @@
 Written 2026-12-03 during the Round 5 campaign and brought current 2026-12-04 at the close of Round 5 (full songs and
 albums with Claude and Qwen, MG-612..MG-643, plan
 [round5-plan.md](round5-plan.md)). The Round 4 handoff stays the record of Round 4: [docs/lab/engineering/rounds/round4/handoff.md](../round4/handoff.md).
-`python -I scripts/round5_handoff_check.py` (CTest `docs.round5_handoff`) checks this page against the live ledger:
+`mg_repo_check round5-handoff` (CTest `docs.round5_handoff`) checks this page against the live ledger:
 every Round 5 ID has exactly one row with an allowed status, and no row says `pass` unless the ledger records pass.
 Rows the ledger has overtaken since this was written are reported as information. Current numbers always come from the
 ledger and the generated reports ([final reconciliation](../../release/final-reconciliation.md),
@@ -118,10 +118,9 @@ git switch main
 git pull --ff-only origin main
 python scripts/ledger.py validate
 python scripts/ledger.py summary
-python -I scripts/final_reconcile.py verify
-python -I scripts/release_readiness.py verify
-python -I scripts/handoff_check.py
-python -I scripts/round5_handoff_check.py
+mg_repo_check release-readiness verify
+mg_repo_check handoff
+mg_repo_check round5-handoff
 gh run list --branch main --limit 5
 ```
 
