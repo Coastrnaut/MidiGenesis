@@ -1,13 +1,7 @@
 Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-7/build/windows-msvc
-    Start 937: governance.r6_ledger_cpp_record_diff
-    Start 751: governance.r6_premerge_freshness
-1/2 Test #751: governance.r6_premerge_freshness .......   Passed   44.50 sec
-2/2 Test #937: governance.r6_ledger_cpp_record_diff ...   Passed   48.94 sec
+    Start 749: governance.r6_premerge_freshness
+1/1 Test #749: governance.r6_premerge_freshness ...   Passed   27.40 sec
 
-100% tests passed out of 2
+100% tests passed out of 1
 
-Label Time Summary:
-governance    =  48.94 sec*proc (1 test)
-ledger_cpp    =  48.94 sec*proc (1 test)
-
-Total Test time (real) =  49.06 sec
+Total Test time (real) =  27.51 sec

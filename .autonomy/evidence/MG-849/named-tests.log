@@ -1,29 +1,29 @@
 Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-7/build/windows-msvc
-      Start  768: governance.r6_repo_check_helpers
-      Start  824: docs.guide_ai_composer
-      Start  827: docs.guide_facts_negative
-      Start  825: docs.guide_privacy_security
-      Start  826: docs.guide_developer_architecture
-      Start 1281: docs.song_album_guide_mg640
-      Start 1282: docs.song_album_guide_negative
-      Start  828: docs.audit_fields
- 1/12 Test  #828: docs.audit_fields .......................   Passed    0.46 sec
-      Start  769: governance.r6_repo_check_batch_parity
- 2/12 Test  #769: governance.r6_repo_check_batch_parity ...   Passed    0.56 sec
-      Start  830: docs.guide_audit_facts
- 3/12 Test  #830: docs.guide_audit_facts ..................   Passed    0.97 sec
-      Start  831: docs.guide_audit_facts_negative
- 4/12 Test  #831: docs.guide_audit_facts_negative .........   Passed    0.37 sec
-      Start  829: docs.audit_fields_selftest
- 5/12 Test #1281: docs.song_album_guide_mg640 .............   Passed    2.47 sec
- 6/12 Test #1282: docs.song_album_guide_negative ..........   Passed    2.48 sec
- 7/12 Test  #829: docs.audit_fields_selftest ..............   Passed    0.34 sec
- 8/12 Test  #826: docs.guide_developer_architecture .......   Passed    9.56 sec
- 9/12 Test  #824: docs.guide_ai_composer ..................   Passed   12.58 sec
-10/12 Test  #825: docs.guide_privacy_security .............   Passed   12.57 sec
-11/12 Test  #827: docs.guide_facts_negative ...............   Passed   13.28 sec
-12/12 Test  #768: governance.r6_repo_check_helpers ........   Passed   55.62 sec
+      Start  766: governance.r6_repo_check_helpers
+      Start  822: docs.guide_ai_composer
+      Start  825: docs.guide_facts_negative
+      Start  823: docs.guide_privacy_security
+      Start  824: docs.guide_developer_architecture
+      Start 1282: docs.song_album_guide_mg640
+      Start 1283: docs.song_album_guide_negative
+      Start  826: docs.audit_fields
+ 1/12 Test  #826: docs.audit_fields .......................   Passed    0.30 sec
+      Start  767: governance.r6_repo_check_batch_parity
+ 2/12 Test  #767: governance.r6_repo_check_batch_parity ...   Passed    0.36 sec
+      Start  828: docs.guide_audit_facts
+ 3/12 Test #1282: docs.song_album_guide_mg640 .............   Passed    0.78 sec
+      Start  829: docs.guide_audit_facts_negative
+ 4/12 Test #1283: docs.song_album_guide_negative ..........   Passed    0.79 sec
+      Start  827: docs.audit_fields_selftest
+ 5/12 Test  #828: docs.guide_audit_facts ..................   Passed    0.30 sec
+ 6/12 Test  #827: docs.audit_fields_selftest ..............   Passed    0.21 sec
+ 7/12 Test  #829: docs.guide_audit_facts_negative .........   Passed    0.23 sec
+ 8/12 Test  #824: docs.guide_developer_architecture .......   Passed    4.27 sec
+ 9/12 Test  #822: docs.guide_ai_composer ..................   Passed    4.78 sec
+10/12 Test  #823: docs.guide_privacy_security .............   Passed    4.78 sec
+11/12 Test  #825: docs.guide_facts_negative ...............   Passed    5.08 sec
+12/12 Test  #766: governance.r6_repo_check_helpers ........   Passed   34.28 sec
 
 100% tests passed out of 12
 
-Total Test time (real) =  55.75 sec
+Total Test time (real) =  34.39 sec
