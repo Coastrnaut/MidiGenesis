@@ -31,7 +31,14 @@ midigenesis mgl decompile FILE.mid|FILE.mgproj [--out FILE] [--json]
 midigenesis mgl schema|examples|coverage [--out FILE]
 midigenesis mgl fuzz [--seed N] [--iterations N] PLAN...
 midigenesis mgl registers PLAN [--seeds N[,N[,N]]] [--json] [--out FILE]
+midigenesis mgl grammar [--json | --schema] [--out FILE]
 ```
+
+`mgl grammar` (MG-724) prints the complete generated MGL 1 text grammar: ISO 14977 EBNF by default, the JSON grammar
+(`midigenesis.mgl.grammar.v1`) with `--json` and its JSON Schema with `--schema`. The committed copies are
+[grammar/mgl-1.ebnf](grammar/mgl-1.ebnf), [grammar/mgl-1.grammar.json](grammar/mgl-1.grammar.json) and
+[grammar/mgl-1.grammar.schema.json](grammar/mgl-1.grammar.schema.json); each production lists the diagnostic codes it
+can raise and the semantic and lint codes that can follow (described on this page).
 
 Exit codes: 0 ok, 2 usage, 3 I/O, 4 parse, 5 validation or refusal, 6 generation or export.
 

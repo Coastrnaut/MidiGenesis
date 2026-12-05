@@ -1,0 +1,8 @@
+    Start 1241: core.project_large_import
+2/3 Test #1241: core.project_large_import ..........   Passed   10.85 sec
+    Start  691: governance.r6_premerge_freshness
+3/3 Test  #691: governance.r6_premerge_freshness ...   Passed   42.72 sec
+
+100% tests passed out of 3
+
+Total Test time (real) = 150.04 sec
