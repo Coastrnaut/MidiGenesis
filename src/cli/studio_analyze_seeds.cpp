@@ -84,14 +84,16 @@ CatalogInfo analyzeSeedsCatalog() {
         "seeds": {"type": "array", "items": {"type": "integer", "minimum": 1}},
         "realisations": {"type": "array", "items": {"type": "object", "required": ["seed", "score_hash"], "properties": {
             "seed": {"type": "integer"}, "score_hash": {"type": "string"}}}},
-        "bootstrap": {"type": "object", "required": ["seed", "resamples", "level", "quantile", "statistic"]},
+        "bootstrap": {"type": "object", "required": ["seed", "resamples", "level", "quantile", "statistic"], "properties": {
+            "seed": {"type": "integer"}, "resamples": {"type": "integer", "minimum": 1}, "level": {"type": "number"},
+            "quantile": {"type": "string"}, "statistic": {"type": "string"}}},
         "registry_size": {"type": "integer", "minimum": 0},
         "metric_count": {"type": "integer", "minimum": 0},
-        "metrics": {"type": "array", "items": {"type": "object", "required": ["id", "family", "kind", "known", "unknown", "unknown_all",
-            "mean", "sd", "ci_low", "ci_high"], "properties": {
+        "metrics": {"type": "array", "items": {"type": "object", "required": ["id", "family", "kind", "known", "unknown", "unknown_all"],
+            "description": "also mean, sd, ci_low, ci_high: a number, or null when absent (never 0 for an unknown)", "properties": {
             "id": {"type": "string"}, "family": {"type": "string"}, "kind": {"type": "string"},
             "known": {"type": "integer", "minimum": 0}, "unknown": {"type": "integer", "minimum": 0},
-            "unknown_all": {"type": "boolean"}}}}}})js");  // mean, sd, ci_low, ci_high: a number or null (required, untyped)
+            "unknown_all": {"type": "boolean"}}}}}})js");
     c.sideEffect = "read";  // reads the spec file only; writes nothing
     c.examples = {{{"studio", "analyze", "seeds", "--spec", "{song}", "--n", "2", "--json"}, 0,
                    "seed variance of every registered metric over seeds 1 and 2 of an MGL plan"},

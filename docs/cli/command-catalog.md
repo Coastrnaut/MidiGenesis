@@ -355,15 +355,11 @@ Parameter schema:
       "type": "string"
     },
     "n": {
-      "description": "number of seeds, 1..100 (seeds 1..N)",
+      "description": "number of seeds as a decimal string, 1..100 (seeds 1..N)",
       "maxLength": 3,
-      "maximum": 100,
       "minLength": 1,
-      "minimum": 1,
-      "type": [
-        "string",
-        "integer"
-      ]
+      "pattern": "^[0-9]+$",
+      "type": "string"
     },
     "spec": {
       "description": "generator spec: an MGL plan (.mgl or .json)",
@@ -386,6 +382,24 @@ Output schema (`result`):
 {
   "properties": {
     "bootstrap": {
+      "properties": {
+        "level": {
+          "type": "number"
+        },
+        "quantile": {
+          "type": "string"
+        },
+        "resamples": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "seed": {
+          "type": "integer"
+        },
+        "statistic": {
+          "type": "string"
+        }
+      },
       "required": [
         "seed",
         "resamples",
@@ -404,19 +418,8 @@ Output schema (`result`):
     },
     "metrics": {
       "items": {
+        "description": "also mean, sd, ci_low, ci_high: a number, or null when absent (never 0 for an unknown)",
         "properties": {
-          "ci_high": {
-            "type": [
-              "number",
-              "null"
-            ]
-          },
-          "ci_low": {
-            "type": [
-              "number",
-              "null"
-            ]
-          },
           "family": {
             "type": "string"
           },
@@ -429,18 +432,6 @@ Output schema (`result`):
           "known": {
             "minimum": 0,
             "type": "integer"
-          },
-          "mean": {
-            "type": [
-              "number",
-              "null"
-            ]
-          },
-          "sd": {
-            "type": [
-              "number",
-              "null"
-            ]
           },
           "unknown": {
             "minimum": 0,
@@ -456,11 +447,7 @@ Output schema (`result`):
           "kind",
           "known",
           "unknown",
-          "unknown_all",
-          "mean",
-          "sd",
-          "ci_low",
-          "ci_high"
+          "unknown_all"
         ],
         "type": "object"
       },
@@ -489,7 +476,9 @@ Output schema (`result`):
       "type": "integer"
     },
     "schema": {
-      "const": "mg.analyze_seeds.v1",
+      "enum": [
+        "mg.analyze_seeds.v1"
+      ],
       "type": "string"
     },
     "seeds": {
