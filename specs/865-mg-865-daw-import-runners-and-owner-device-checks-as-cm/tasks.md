@@ -22,7 +22,7 @@ description: "Task list for MG-865 (R6-289) DAW import runners and owner device 
 ## Phase 2: Foundational
 
 - [ ] T003 Create the shared helpers (say, exit code, redact, log, evidence folder `owner-<stamp>[-n]`, UTC stamp, Qt bin from CMakeCache, Release runner lookup without starting a process, program lookup with `--list` for real runs) in cmake/owner/owner_common.cmake
-- [ ] T004 Register target `mg_owner_standin` and the three named tests (test-first: `governance.r6_owner_tools_cmake` driver and the `owner-scripts` subcommand do not exist yet, so they fail) in tests/repo_check/batches/r6-289.cmake, keeping the old Python registrations in tests/governance/CMakeLists.txt until the parity commit (names renamed only in the switch commit; until then the new ones use temporary names `governance.r6_owner_scripts_new` / `_selftest_new`)
+- [ ] T004 Register target `mg_owner_standin` and `governance.r6_owner_tools_cmake` (test-first: its driver cases fail until the scripts exist) in tests/repo_check/batches/r6-289.cmake; `governance.owner_scripts` and `governance.owner_scripts_selftest` stay on the Python check in tests/governance/CMakeLists.txt until the switch commit T022 (no temporary names); the subcommand's planted cases are run directly with `mg_repo_check owner-scripts --self-test` until then
 
 ## Phase 3: User Story 1 - DAW import runners from CMake (P1)
 
@@ -64,7 +64,7 @@ description: "Task list for MG-865 (R6-289) DAW import runners and owner device 
 
 - [ ] T021 Write and run the parity driver (old Python check vs `mg_repo_check owner-scripts` on the current tree and planted cases; each PowerShell runner vs its CMake successor on dry runs and negative paths under out/) in .autonomy/evidence/MG-865/parity_run.py; write .autonomy/evidence/MG-865/parity.md and tests/repo_check/parity/r6-289.json
 - [ ] T022 Switch commit: move `governance.owner_scripts` and `governance.owner_scripts_selftest` to the subcommand in tests/repo_check/batches/r6-289.cmake, remove them from tests/governance/CMakeLists.txt, and delete scripts/owner_scripts_check.py, scripts/owner/owner-common.ps1, scripts/owner/gpu-console-check.ps1, scripts/owner/midi-device-check.ps1, scripts/daw/run_reaper_import.ps1, scripts/daw/run_ableton_import.ps1 in the same commit
-- [ ] T023 Re-run `cmake --preset windows-msvc`; record `ctest -N` names after and the diff (must be empty) in .autonomy/evidence/MG-865/ctest-names-after.txt and ctest-names.diff
+- [ ] T023 Re-run `cmake --preset windows-msvc`; record `ctest -N` names after and the diff (switch commit: empty; whole feature: only `+governance.r6_owner_tools_cmake`) in .autonomy/evidence/MG-865/ctest-names-after.txt and ctest-names.diff
 - [ ] T024 Test-count check: `ctest --preset windows-msvc-release -N -R "^(governance\.owner_scripts|governance\.owner_scripts_selftest|governance\.r6_owner_tools_cmake)"` gives Total Tests: 3
 - [ ] T025 Run the named tests (Release) and `ctest -R "^(governance|docs)\."`; log to .autonomy/evidence/MG-865/named-tests.log
 - [ ] T026 Core-release build and tests: skipped (B6, gate covers); recorded in .autonomy/evidence/MG-865/summary.md
