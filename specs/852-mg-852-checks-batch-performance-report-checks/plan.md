@@ -87,8 +87,8 @@ tests/performance.cmake            # old Python registrations removed (pointer c
                                    # mg_repo_check path and subcommand instead of Python and the script
 tests/perf/*_smoke.cmake (6)       # call `<mg_repo_check> <subcommand> --root <src> <report> --smoke`
 scripts/run-performance-gate.ps1   # calls `mg_repo_check performance-gate run|check` from the build folder
-scripts/owner/owner-common.ps1, scripts/owner/gpu-console-check.ps1
-                                   # frame-budget record check through mg_repo_check
+cmake/owner/gpu_console_check.cmake # frame-budget record check through mg_repo_check (the PowerShell owner scripts
+                                   # became cmake/owner/*.cmake in MG-865, merged from main)
 ```
 
 ## Design
