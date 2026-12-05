@@ -17,7 +17,7 @@ Every task commits its own paths and pushes to origin research/paper.
 
 **Independent test**: re-scan reports 0 places outside the exempt list; a sample of replaced tokens resolves to commits.
 
-- [ ] T004 [US1] Apply to docs/lab/paper/** except manuscript.md, ledger.json, preregistration.json and exp/x8-plan.md; commit
+- [ ] T004 [US1] Apply to docs/lab/paper/** except manuscript.md, ledger.json, preregistration.json and exp/x8-plan.md; check that `_pin.commit` in docs/lab/paper/audit/manifest.json equals the pin in every audit record (reread pin equality, SC-001); commit
 - [ ] T005 [US1] Apply to docs/lab/eng-support/** except the RP-185 script rp169_probe.py; run `python -I docs/lab/eng-support/tools/rp167_check.py` (0 errors); commit
 - [ ] T006 [US1] Apply to the remaining docs/lab/** (round6 non-generated files: inventory.md, paper-code-mismatches.md, experiments-path-map.md, ledger.json; process/, cookbook/ and other folders except RP-185 scripts); commit
 - [ ] T007 [US1] Apply to specs/rp-*/** (except specs/rp-187-commit-repoint); commit
@@ -39,7 +39,7 @@ Every task commits its own paths and pushes to origin research/paper.
 
 ## Phase 7: Polish
 
-- [ ] T014 Re-scan; write specs/rp-187-commit-repoint/status.md (counts only, data-model.md contract); check SC-003 (no line with an old id next to its new id in the feature diff); commit
+- [ ] T014 Re-scan; write specs/rp-187-commit-repoint/status.md (counts only, data-model.md contract); check SC-003 (no line with an old id next to its new id in the feature diff) and SC-005 (every changed hex token in the diff keeps its length); commit
 - [ ] T015 List ids left in RP-185 scripts and docs/lab/paper/ledger.json for the lead; draft the engineering message (map no longer needed after merge; citation-integrity.json snapshot is pre-RP-187)
 
 ## Dependencies
@@ -50,3 +50,7 @@ Parallel: none (one helper, sequential commits in one worktree).
 ## Implementation strategy
 
 MVP = US1 (all non-generated text). Then notes, generator, manuscript, status.
+
+## Analyze (2026-12-05)
+
+Coverage FR 13/13, SC 6/6, 0 critical. Fixed: A1 SC-005 length check added to T014; A2 audit pin equality added to T004.
