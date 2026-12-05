@@ -22,6 +22,31 @@ Some research files are preregistrations or are pinned by a hash recorded elsewh
 freeze or an engineering governance check. These stay as they are and a dated note explains that their ids are
 pre-rewrite ids.
 
+## Clarifications
+
+### Session 2026-12-05
+
+Autonomous run: every question resolved with the recommended default (reversible research-lead decision).
+
+- Q: Which round 6 generated text is re-pointed, given that the proposal and the preregistration are hash-pinned by
+  engineering checks? → A: Only generator source text that renders exclusively into prompts.md and the research
+  round6-plan.md. Text shared with ledger-proposal.json or experiments-r6.md stays as it is in the source and in every
+  output (counted in the report as "derived from pinned text"), because a generator cannot render two ids for one
+  string without carrying a map. Proved by regenerating: the two pinned outputs stay byte-identical.
+- Q: An engineering-owned evidence snapshot (docs/lab/engineering/rounds/round6/evidence-release/citation-integrity.json)
+  records the sha256 of 57 lit review files that will change; are those files pinned? → A: No. No check compares that
+  snapshot with the current files (it records one run's inputs); the files are re-pointed and engineering is told the
+  snapshot now describes the pre-RP-187 bytes, to re-run at its next evidence build.
+- Q: What happens to the audit manifest's `_pin.register_sha256` (docs/lab/paper/audit/manifest.json)? → A: It stays:
+  it records the register at the pin commit, whose content is unchanged; only `_pin.commit` and the matching pin in
+  the audit records are re-pointed (all at once, so the reread-audit pin equality holds).
+- Q: Where does the round 6 dated note go, given experiments-r6.md is pinned as a whole file? → A: In
+  docs/lab/round6/experiments-path-map.md (non-generated, non-pinned, already the note on frozen entries), plus
+  docs/lab/paper/v2/README.md for the paper-side frozen files.
+- Q: Which manifests need re-hashing? → A: Every recorded current hash (raw or LF sha256, or git blob id) of a file
+  that changes; the pre-scan found none in research-owned manifests (the only recorded current hashes of affected
+  files belong to frozen files, which do not change), so FR-008 is verified by a repeat search after the change.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A reader resolves every cited commit on the current history (Priority: P1)
@@ -121,8 +146,8 @@ reproducibility statement carries the sentence.
   preregistration docs/lab/paper/preregistration.json, the X8 analysis plan docs/lab/paper/exp/x8-plan.md and the
   Paper v2 decision rules docs/lab/paper/v2/decision-rules.md); the research lead's docs/lab/paper/ledger.json; and the
   14 RP-185 scripts.
-- **FR-006**: A dated note (2026-12-05) in docs/lab/paper/v2/README.md and in a non-generated, non-pinned file of
-  docs/lab/round6/ states that commit ids in the frozen files are pre-rewrite ids, resolvable through engineering's
+- **FR-006**: A dated note (2026-12-05) in docs/lab/paper/v2/README.md and in docs/lab/round6/experiments-path-map.md
+  states that commit ids in the frozen files are pre-rewrite ids, resolvable through engineering's
   map. docs/lab/paper/v2/deviation-log.md is not used.
 - **FR-007**: Generated round 6 files change only through the generator sources under docs/lab/round6/tools/ and only
   where the source text does not render into a hash-pinned output; the generator is run twice with byte-identical
