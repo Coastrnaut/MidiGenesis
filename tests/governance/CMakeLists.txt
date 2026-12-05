@@ -34,7 +34,7 @@ if(Python3_FOUND)
     # MG-104/MG-295/MG-526 governance.daw_reaper_reports and governance.daw_ableton_reports: mg_repo_check
     # daw-reaper-reports / daw-ableton-reports, tests/repo_check/batches/r6-280.cmake (MG-862).
     # governance.owner_scripts / governance.owner_scripts_selftest: mg_repo_check owner-scripts (cmake/owner/*.cmake and
-    # hyperv-clean-vm.ps1), tests/repo_check/batches/r6-289.cmake (MG-865).
+    # docs/lab/engineering/owner-tools/hyperv-clean-vm.ps1), tests/repo_check/batches/r6-289.cmake (MG-865).
     # MG-868 governance.r6_tooling_portable(_selftest): mg_repo_check tooling-portable (portability guard for tools/,
     # tests/oracles/, cmake/*.cmake and the CTest drivers), tests/repo_check/batches/r6-292.cmake (MG-868).
     # MG-137 governance.baseline_report: mg_ledger baseline report --check-stale, tests/ledger_cpp/CMakeLists.txt (MG-839).

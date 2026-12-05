@@ -243,7 +243,9 @@ The engineering runners are CMake scripts: the batch gate `cmake --workflow --pr
 -DGATE_ACTION=run -DGATE_FEATURE=MG-NNN -P cmake/gate.cmake`), the warm build slots `cmake -DSLOT=N -DBRANCH=<branch>
 -P cmake/agent_slot.cmake` (default pre-merge check `mg_ledger premerge`), and the machine-wide build token
 `cmake -DMODE=try -P cmake/build_token.cmake -- <full build or full ctest command>` (at most 5 at once; exit 2 when all
-tokens are taken).
+tokens are taken). From PowerShell: `cmake -DMODE=try -P cmake/build_token.cmake -- cmd /c "start /belownormal /wait /b
+cmake --build --preset windows-msvc-release -j 8"`; from Git Bash write `cmd //c` (MSYS rewrites `cmd /c` into a path,
+so nothing runs and the token step exits 0).
 
 ## 7. Research binary drop
 

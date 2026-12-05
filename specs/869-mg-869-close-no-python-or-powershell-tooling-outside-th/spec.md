@@ -46,11 +46,21 @@ window (no ledger entry is created here):
 
 The files left to the follow-ups carry temporary guard entries "pending MG-869b" or "pending MG-869c (port)".
 
+**Divergence 3 (owner request 2026-12-05, scope addition)**: the owner asked to "move the daw and hyperv scripts from
+the scripts folder into the lab folder". `scripts/daw/ableton/MidiGenesisCheck/__init__.py`,
+`scripts/daw/reaper_import_check.lua` and `scripts/owner/hyperv-clean-vm.ps1` move with `git mv` to
+`docs/lab/engineering/owner-tools/` (engineering-owned; `daw/ableton/MidiGenesisCheck/`, `daw/reaper_import_check.lua`,
+`hyperv-clean-vm.ps1`), so `scripts/daw/` and `scripts/owner/` disappear. Every live caller is switched (the owner
+CMake scripts, the `owner-scripts`, `release-docs`, `tooling-portable` and `daw-reports` checks and their self-tests,
+the packaging table, the owner validation guide); frozen records (final reconciliation, generated reports, ledger
+notes, parity "was" lines, earlier evidence) keep the old paths.
+
 **Allowed places** (permanent, each with its reason): `docs/lab/**` (research and experiments), `.specify/**`
 (vendored Spec Kit), `.autonomy/evidence/**` (frozen evidence measurements), `scripts/r6/**` and the `tests/r6`
 folders that test it (`tests/r6/runner/`, `tests/r6/corpus/`, `tests/r6/paper/`; the Round 6 experiment and
-paper-evidence pipeline, owner's experiments exception), `scripts/daw/ableton/**` (Ableton Live runs it),
-`scripts/owner/hyperv-clean-vm.ps1` (Hyper-V has no portable interface), and `specs/rp-*/**` (research-owned Spec Kit
+paper-evidence pipeline, owner's experiments exception), `docs/lab/engineering/owner-tools/daw/ableton/**` (Ableton Live runs
+it; named before `docs/lab/**` so it keeps its reason), `docs/lab/engineering/owner-tools/hyperv-clean-vm.ps1` (Hyper-V has no portable
+interface), and `specs/rp-*/**` (research-owned Spec Kit
 features, never run by the build or CTest).
 
 A **Python or PowerShell file** is a tracked file whose name ends, in any letter case, in `.py`, `.pyw`, `.ps1`,
@@ -108,13 +118,13 @@ reason, so the remaining Python is visible.
    prints `no python tooling: OK` with the number of Python and PowerShell files, how many are allowed permanently and
    how many are pending a follow-up.
 2. **Given** planted files in each permanent allowed place (for example `docs/lab/x/tool.py`, `scripts/r6/x.py`,
-   `.specify/scripts/python/x.py`, `scripts/daw/ableton/x/__init__.py`, `scripts/owner/hyperv-clean-vm.ps1`), **When**
+   `.specify/scripts/python/x.py`, `docs/lab/engineering/owner-tools/daw/ableton/x/__init__.py`, `docs/lab/engineering/owner-tools/hyperv-clean-vm.ps1`), **When**
    the guard runs, **Then** it exits 0 and prints one `ALLOWED` line per place with its reason.
 3. **Given** a planted file inside a temporary entry (for example `tests/r6/hardening/x.py`), **When** the guard runs,
    **Then** it exits 0 and prints a `PENDING MG-866` line for that entry.
 4. **Given** a temporary entry with no remaining file, **When** the guard runs, **Then** it exits 0 and prints a
    `RESOLVED` line for it (the successor then deletes the entry).
-5. **Given** the permanent file entry `scripts/owner/hyperv-clean-vm.ps1` whose file is gone, **When** the guard runs,
+5. **Given** the permanent file entry `docs/lab/engineering/owner-tools/hyperv-clean-vm.ps1` whose file is gone, **When** the guard runs,
    **Then** it exits 1 with `stale allowlist entry` (permanent entries stay as small as the tree needs).
 
 ---
@@ -246,6 +256,11 @@ needed for either.
   and every `docs/lab` reference to a deleted script (for research); `.autonomy/evidence/MG-869/parity.md` MUST record
   the workspace ADR parity cases. Every evidence file names the command, its exit code, the sha256 of its log and the
   revision it ran on. Evidence carries no credentials and no user home paths.
+- **FR-014** (Divergence 3, owner request 2026-12-05): the DAW and Hyper-V owner tools MUST live under
+  `docs/lab/engineering/owner-tools/` (moved with history), `scripts/daw/` and `scripts/owner/` MUST be gone, a Python or
+  PowerShell file planted in either former folder MUST fail the guard, and `cmake/owner/*.cmake`, the `owner-scripts`,
+  `release-docs` and `tooling-portable` checks, the packaging table and the owner validation guide MUST name the new
+  paths (their CTest checks and self-tests pass).
 
 ### Key Entities
 
@@ -266,6 +281,9 @@ needed for either.
 - **SC-004**: The workspace ADR parity record shows equal verdicts in 100% of its cases (at least 4 cases).
 - **SC-005**: Both named tests (`governance.r6_no_python_tooling`, `governance.r6_no_python_tooling_selftest`) are
   listed by the test-count check (2 of 2) and pass, and the full Release suite passes after the final merge of main.
+- **SC-006**: `scripts/` holds only `scripts/r6/`, `scripts/README.md` and the six MG-869b files; `git ls-files
+  scripts/daw scripts/owner` lists nothing, and `governance.owner_scripts(_selftest)`, `governance.release_docs(_selftest)`
+  and `governance.r6_tooling_portable(_selftest)` pass.
 
 ## Assumptions
 

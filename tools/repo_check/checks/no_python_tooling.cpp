@@ -67,6 +67,13 @@ const char* const kPending869c =
 const std::vector<Entry>& realAllowlist() {
     static const std::vector<Entry> list = [] {
         std::vector<Entry> l = {
+            // Owner request 2026-12-05 (MG-869): the DAW and Hyper-V owner tools moved from scripts/daw and
+            // scripts/owner to the engineering-owned docs/lab/engineering/owner-tools/; named before docs/lab/ (first
+            // match wins) so each keeps its own reason and a missing Hyper-V script is still a stale entry.
+            {"docs/lab/engineering/owner-tools/daw/ableton/", Kind::Permanent, "",
+             "Ableton Live Remote Script (Live runs Python)"},
+            {"docs/lab/engineering/owner-tools/hyperv-clean-vm.ps1", Kind::Permanent, "",
+             "owner-only Hyper-V clean-VM check (Hyper-V has no portable interface)"},
             {"docs/lab/", Kind::Permanent, "", "research and experiments (research-owned)"},
             {".specify/", Kind::Permanent, "", "vendored Spec Kit"},
             {".autonomy/evidence/", Kind::Permanent, "", "frozen evidence measurements"},
@@ -75,9 +82,6 @@ const std::vector<Entry>& realAllowlist() {
             {"tests/r6/runner/", Kind::Permanent, "", "tests of the Round 6 experiment runner in scripts/r6/"},
             {"tests/r6/corpus/", Kind::Permanent, "", "tests of the Round 6 corpus loader in scripts/r6/corpus/"},
             {"tests/r6/paper/", Kind::Permanent, "", "tests of the paper citation integrity check in scripts/r6/paper/"},
-            {"scripts/daw/ableton/", Kind::Permanent, "", "Ableton Live Remote Script (Live runs Python)"},
-            {"scripts/owner/hyperv-clean-vm.ps1", Kind::Permanent, "",
-             "owner-only Hyper-V clean-VM check (Hyper-V has no portable interface)"},
             {"specs/rp-", Kind::Permanent, "",
              "research-owned Spec Kit features (specs/rp-*/), never run by the build or CTest"},
             {"tests/r6/claims_docs/", Kind::Temporary, "MG-866", kPending866},
@@ -272,13 +276,13 @@ int run(const Context& ctx) {
 // self-test (planted trees; nothing planted is ever committed)
 
 const char* const kReadme =
-    "scripts/r6/ scripts/daw/ scripts/owner/ scripts/ledger.py scripts/feature_evidence.py scripts/speckit_feature.py "
+    "scripts/r6/ scripts/ledger.py scripts/feature_evidence.py scripts/speckit_feature.py "
     "scripts/round6_bootstrap.py scripts/baseline_check.py scripts/premerge_check.py\n";
 
 Outcome runTree(const std::vector<std::pair<std::string, std::string>>& planted, bool withReadme = true) {
     TempTree t("no_python_tooling");
     if (withReadme) t.write("scripts/README.md", kReadme);
-    t.write("scripts/owner/hyperv-clean-vm.ps1", "# owner\n");
+    t.write("docs/lab/engineering/owner-tools/hyperv-clean-vm.ps1", "# owner\n");
     for (const auto& [rel, text] : planted) t.write(rel, text);
     Context k;
     k.root = t.root();
@@ -292,6 +296,7 @@ void selfTest(Cases& c, const Context&) {
         {"tools/x/Run.PS1", "planted-upper-case"},       {"tests/x/helper.psm1", "planted-psm1"},
         {"scripts/ledger2.py", "planted-next-to-file-entry"}, {"docs/labx/a.py", "planted-look-alike-folder"},
         {"scripts/r6x.py", "planted-look-alike-r6"},     {"specs/rp-x.py", "planted-rp-prefix-not-folder"},
+        {"scripts/daw/ableton/x/__init__.py", "planted-former-daw-folder"}, {"scripts/owner/x.ps1", "planted-former-owner-folder"},
     };
     for (const auto& [rel, name] : bad) {
         const auto o = runTree({{rel, "x = 1\n"}});
@@ -304,7 +309,7 @@ void selfTest(Cases& c, const Context&) {
         const auto o = runTree({{"docs/lab/x/tool.py", ""},
                                 {"scripts/r6/x.py", ""},
                                 {".specify/scripts/python/x.py", ""},
-                                {"scripts/daw/ableton/x/__init__.py", ""},
+                                {"docs/lab/engineering/owner-tools/daw/ableton/x/__init__.py", ""},
                                 {"tests/r6/runner/x.py", ""},
                                 {"tests/r6/corpus/x.py", ""},
                                 {"tests/r6/paper/x/y.py", ""},
@@ -332,7 +337,7 @@ void selfTest(Cases& c, const Context&) {
         Context k;
         k.root = t.root();
         const auto o = runCaptured(&run, k);
-        c.expect("stale-hyperv", o.exit == kExitDefects && o.contains("DEFECT scripts/owner/hyperv-clean-vm.ps1:1 [stale]"),
+        c.expect("stale-hyperv", o.exit == kExitDefects && o.contains("DEFECT docs/lab/engineering/owner-tools/hyperv-clean-vm.ps1:1 [stale]"),
                  "a missing permanent file entry is stale");
     }
     // User story 3: docs and README.
@@ -357,7 +362,7 @@ void selfTest(Cases& c, const Context&) {
                  "a missing scripts/README.md fails");
     }
     {
-        const auto o = runTree({{"scripts/README.md", "scripts/owner/ only\n"}, {"scripts/ledger.py", ""}}, false);
+        const auto o = runTree({{"scripts/README.md", "scripts/r6/ only\n"}, {"scripts/ledger.py", ""}}, false);
         c.expect("readme-omits", o.exit == kExitDefects && o.contains("DEFECT scripts/README.md:1 [readme] does not name scripts/ledger.py"),
                  "a README that omits a remaining file fails");
     }

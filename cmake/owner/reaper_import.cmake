@@ -4,8 +4,8 @@
 #   cmake -DREAPER=<reaper.exe> -DJOBS=<jobs.tsv> -DOUT_DIR=<dir> [-DRENDER="<in.mid>\t<out.wav>"] [-DTIMEOUT=300]
 #         [-DDRY_RUN=ON] -P cmake/owner/reaper_import.cmake
 #
-# Starts the given REAPER ONCE as `<reaper> -nosplash -new scripts/daw/reaper_import_check.lua` with the job list in
-# the environment (MG_REAPER_JOBS, MG_REAPER_DONE, MG_REAPER_RENDER). The import script writes one report per job and
+# Starts the given REAPER ONCE as `<reaper> -nosplash -new docs/lab/engineering/owner-tools/daw/reaper_import_check.lua`
+# with the job list in the environment (MG_REAPER_JOBS, MG_REAPER_DONE, MG_REAPER_RENDER). The import script writes one report per job and
 # a done marker, then quits REAPER itself without saving. The run ends when REAPER exits or after TIMEOUT seconds
 # (at most 300), when CMake stops REAPER (nothing is saved). Exit 0 only when the done marker exists.
 #
@@ -43,7 +43,7 @@ if(NOT DEFINED OUT_DIR OR OUT_DIR STREQUAL "")
     owner_exit(1)
 endif()
 
-set(script "${OWNER_REPO_ROOT}/scripts/daw/reaper_import_check.lua")
+set(script "${OWNER_REPO_ROOT}/docs/lab/engineering/owner-tools/daw/reaper_import_check.lua")
 get_filename_component(jobs_abs "${JOBS}" ABSOLUTE)
 get_filename_component(out_abs "${OUT_DIR}" ABSOLUTE)
 set(done "${out_abs}/reaper-done.txt")
@@ -54,7 +54,7 @@ list(LENGTH job_lines njobs)
 if(DRY_RUN)
     owner_redact(r "${REAPER}")
     owner_redact(o "${out_abs}")
-    owner_say("DRY RUN: would start ${r} -nosplash -new scripts/daw/reaper_import_check.lua (timeout ${TIMEOUT} s)")
+    owner_say("DRY RUN: would start ${r} -nosplash -new docs/lab/engineering/owner-tools/daw/reaper_import_check.lua (timeout ${TIMEOUT} s)")
     owner_say("DRY RUN: ${njobs} job(s); reports, reaper-done.txt and reaper-run.log in ${o}")
     if(DEFINED RENDER AND NOT RENDER STREQUAL "")
         owner_say("DRY RUN: one render through ReaSynth requested")

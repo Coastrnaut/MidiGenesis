@@ -15,7 +15,8 @@ with a recorded last verdict, write `scripts/README.md` and switch the docs.
 
 Divergences recorded (spec Context): (1) owner 2026-12-05 pulled MG-869 forward ahead of MG-866; (2) lead split under
 cycle-time rule 7 into MG-869 (this), MG-869b (ledger-family scripts and their differentials) and MG-869c (port the
-remaining harnesses).
+remaining harnesses); (3) owner request 2026-12-05: the DAW and Hyper-V owner tools move from `scripts/daw` and
+`scripts/owner` to `docs/lab/engineering/owner-tools/` (FR-014, SC-006).
 
 ## Technical Context
 
@@ -41,7 +42,7 @@ new CMake)
   (`path` ends with `/`, file must start with it); file entries match exactly. First match wins; permanent entries
   first.
   - Permanent: `docs/lab/`, `.specify/`, `.autonomy/evidence/`, `scripts/r6/`, `tests/r6/runner/`, `tests/r6/corpus/`,
-    `tests/r6/paper/`, `scripts/daw/ableton/`, `scripts/owner/hyperv-clean-vm.ps1`, `specs/rp-` (prefix of research
+    `tests/r6/paper/`, `specs/rp-`; and, listed before `docs/lab/` so they keep their reasons, `docs/lab/engineering/owner-tools/daw/ableton/` and `docs/lab/engineering/owner-tools/hyperv-clean-vm.ps1` (prefix of research
     feature folders; matched as `specs/rp-<...>/`).
   - Temporary MG-866 (folders): `tests/r6/claims_docs/`, `tests/r6/hardening/`, `tests/r6/holdout_sealed/`,
     `tests/r6/fixture_manifest/`, `tests/r6/style_bands/`, `tests/r6/critique/stored/`; file
@@ -54,13 +55,13 @@ new CMake)
   - Temporary MG-869c (port) (files): every other `tests/scripts/*.py` and `tests/r6/process/*.py` present at the
     feature's base (listed one by one in the source).
 - Output (FR-003): DEFECT lines, then ALLOWED/PENDING/RESOLVED lines, then the summary line; exit 0/1/2.
-- Stale: permanent file entries only (`scripts/owner/hyperv-clean-vm.ps1`).
+- Stale: permanent file entries only (`docs/lab/engineering/owner-tools/hyperv-clean-vm.ps1`).
 - Docs rule (FR-005): guarded docs = `CLAUDE.md`, `CONTRIBUTING.md`, `README.md`, `docs/guides/**/*.md`,
   `docs/process/**/*.md`, `docs/architecture/**/*.md` (from the file list). Deleted names: `run-gates.ps1`,
   `preflight.ps1`, `check-repro.ps1`, `agent_slot.ps1`, `workspace_adr_check.py`, `source_register.py`,
   `register_layout_measure.py`, `repo_files.py`. Whole-word match: the preceding character is not a letter, digit,
   `_`, `-` or `.`. Defect per line. `scripts/README.md` must exist and name each Python/PowerShell file directly in
-  `scripts/` and each top-level folder of `scripts/` that holds one (`scripts/r6/`, `scripts/daw/`, `scripts/owner/`)
+  `scripts/` and each top-level folder of `scripts/` that holds one (`scripts/r6/`)
   by its path.
 - Self-test (FR-006): TempTree cases: planted `scripts/new_check.py` (fail), `tests/foo/bar.ps1` (fail),
   `tools/x/Run.PS1` (fail), `tests/x/helper.psm1` (fail), `scripts/ledger2.py` next to a pending file (fail),
@@ -109,6 +110,17 @@ passes `$<TARGET_FILE:mg_ledger>`), drops the copied premerge_check.py, and adds
 | scripts/repo_files.py | tests/r6/holdout_sealed/check_holdout_sealed.py imports a private copy `tests/r6/holdout_sealed/repo_files.py` (MG-866 folder) |
 | scripts/register_layout_measure.py | none |
 
+### Owner tools move (Divergence 3, FR-014)
+
+`git mv` of `scripts/daw/ableton/MidiGenesisCheck/__init__.py`, `scripts/daw/reaper_import_check.lua` and
+`scripts/owner/hyperv-clean-vm.ps1` to `docs/lab/engineering/owner-tools/` (same relative layout under `daw/`). Callers switched:
+`cmake/owner/ableton_import.cmake` (copy source), `cmake/owner/reaper_import.cmake` (script path, dry-run line),
+`tools/repo_check/checks/owner_scripts.cpp` (kHyperV; the no-stray-.ps1 rule covers the new folder and the former
+folders; new planted case), `release_docs.cpp` (kHyperv; owner script reference pattern), `tooling_portable.cpp`
+(exclusion and its planted case), `daw_reports.cpp` and batch/governance comments, `packaging.md`,
+`docs/lab/owner/owner-validation.md` (lead-directed edit), `scripts/README.md`. The guard plants a file in each
+former folder (not-allowed). Frozen records keep the old paths.
+
 ### Retired check
 
 Run `ctest -R ^governance\.run_gates_worktree$ -V` once on the base (output stored as
@@ -138,6 +150,7 @@ and the name from `tests/r6/process/test-names-before-split.txt`.
 | US5-3, FR-010 | (record) retired-checks-mg869.md | retired/governance.run_gates_worktree.log |
 | FR-008, SC-003 | governance.r6_no_python_tooling (docs rule) + git ls-files | allowlist.md |
 | SC-005 | full Release ctest | ctest log sha256 in evidence |
+| FR-014, SC-006 | governance.owner_scripts(_selftest), governance.release_docs(_selftest), governance.r6_tooling_portable(_selftest), governance.r6_owner_tools_cmake, governance.r6_no_python_tooling(_selftest) | allowlist.md |
 
 ## Assumptions
 
