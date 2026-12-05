@@ -1,11 +1,12 @@
 # Python tooling replaced by C++ and CMake (Round 6, MG-836..869)
 
 Generated 2026-12-05 from `git log --diff-filter=D` on main (first-parent merges since 2026-12-04, paths under
-`scripts/`, `tests/scripts/` and `tests/oracles/`). Every replacement keeps the old CTest names. Research documents
-dated before a port keep the old file names as recorded history (the survey inventories, profiles, audit data such as
-`docs/lab/eng-support/rp167-data.json` and `rp173-data.json`, and the Round 6 plan text that describes the ports);
-this table is the map from those names to the current tools. The replacement column names the command where
-engineering reported it; otherwise see the feature's spec under `specs/`.
+`scripts/`, `tests/scripts/` and `tests/oracles/`). Every replacement keeps the old CTest names; MG-867 retired
+seven audit scripts outright. Research documents dated before a port keep the old file names as recorded history
+(the survey inventories, profiles, audit data such as `docs/lab/eng-support/rp167-data.json` and `rp173-data.json`,
+and the Round 6 plan text that describes the ports); this table is the map from those names to the current tools.
+The replacement column names the command where engineering reported it; otherwise see the feature's spec under
+`specs/`.
 
 | Feature | Merge | Deleted files | Replacement |
 |---|---|---|---|
@@ -29,7 +30,10 @@ engineering reported it; otherwise see the feature's spec under `specs/`.
 | MG-857 | cc70b92e2 | `scripts/offline_probe.py`, `scripts/release_readiness.py`, `scripts/release_regression.ps1`, `tests/scripts/test_offline_probe.py`, `tests/scripts/test_release_readiness.py` | `mg_repo_check release-readiness verify|write|check|summary`; `mg_repo_check offline-probe`; `cmake -P cmake/release_regression.cmake` |
 | MG-858 | 051512ae1 | `scripts/gate_evidence_check.py`, `scripts/quality_gate.py`, `tests/scripts/test_quality_gate.py` | `mg_repo_check gate-evidence` (cmake/GateEvidence.cmake); `mg_repo_check quality-gate` (cmake/QualityGate.cmake) |
 | MG-859 | 953d9ffd5 | `scripts/lab_bin_drop.py`, `scripts/repin_cause_check.py`, `scripts/update_goldens.py`, `tests/scripts/mcp_refresh_goldens.py`, `tests/scripts/test_lab_bin_drop.py` | `cmake -P cmake/goldens_update.cmake` / `mg_repo_check goldens`; `mg_repo_check repin-cause`; `mg_repo_check lab-bin` (cmake/lab_bin_drop.cmake) |
+| MG-860 | 2480b497f | `scripts/validate_musicxml.ps1` | libxml2 validator (tools/musicxml_xsd) for `validate_musicxml.ps1` |
 | MG-861 | 0c3c4dfa6 | `tests/oracles/bundle_oracle.py`, `tests/oracles/tempo_map_oracle.py`, `tests/oracles/visual_adapter.py`, `tests/oracles/visual_feed_oracle.py`, `tests/scripts/test_production_oracle_negative.py`, `tests/scripts/test_smf_reader_independent.py` | C++ oracle targets (bundle, visual, tempo, SMF reader) |
 | MG-862 | 5248d5477 | `scripts/daw/ableton_report_compare.py`, `scripts/daw/reaper_report_compare.py`, `scripts/metric_validity_table.py`, `scripts/role_toolsets_doc.py`, `tests/oracles/smf_reader_independent.py` | `mg_repo_check` subcommands; DAW comparers use the MG-861 C++ SMF oracle |
 | MG-863 | cbe0cf079 | `tests/oracles/calibration_oracle.py`, `tests/oracles/euclid_oracle.py`, `tests/oracles/math_oracle.py`, `tests/oracles/ranking_oracle.py`, `tests/oracles/reference_song_check.py`, `tests/oracles/song_fit_oracle.py`, `tests/oracles/study_stats_oracle.py`, `tests/oracles/validity_stats_oracle.py`, `tests/oracles/xoshiro_oracle.py` | `mg_oracle_stats` |
+| MG-864 | 0af642a89 | `scripts/build_timing.ps1`, `scripts/run-campaign.ps1`, `scripts/run-performance-gate.ps1` | `cmake -P cmake/perf_gate.cmake`, `cmake/build_timing.cmake`, `cmake/campaign.cmake` |
 | MG-865 | 26c4f9c7e | `scripts/daw/run_ableton_import.ps1`, `scripts/daw/run_reaper_import.ps1`, `scripts/owner/gpu-console-check.ps1`, `scripts/owner/midi-device-check.ps1`, `scripts/owner/owner-common.ps1`, `scripts/owner_scripts_check.py` | `cmake -P` scripts under cmake/owner/; `mg_repo_check owner-scripts` |
+| MG-867 | 1c3512821 | `scripts/benchmark_audit.py`, `scripts/evidence_map.py`, `scripts/final_reconcile.py`, `scripts/research_backlog.py`, `scripts/round3_migration_check.py`, `scripts/round4_migration_check.py`, `scripts/round5_migration_check.py`, `scripts/round6_migration_check.py`, `tests/scripts/test_benchmark_audit.py`, `tests/scripts/test_evidence_map.py`, `tests/scripts/test_final_reconcile.py`, `tests/scripts/test_final_reconcile_round3.py`, `tests/scripts/test_final_reconcile_round4.py`, `tests/scripts/test_final_reconcile_round5.py`, `tests/scripts/test_research_backlog.py`, `tests/scripts/test_round3_migration.py`, `tests/scripts/test_round4_migration.py`, `tests/scripts/test_round5_migration.py`, `tests/scripts/test_round6_migration.py` | retired, not ported (last verdicts and output hashes in docs/lab/engineering/rounds/round6/retired-checks.md); only `round6_migration_check.py` was ported, to `mg_repo_check round6-migration`; final-reconciliation reports are no longer regenerated and readiness uses `mg_repo_check release-readiness` |
