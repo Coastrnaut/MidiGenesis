@@ -79,4 +79,4 @@ MVP = US1 + US2 (the guard). Then US4 (port), US5 (deletions), US3 (docs), polis
 ## Phase 9: Owner request (Divergence 3)
 
 - [X] T027 [US2] Move scripts/daw and scripts/owner tools to docs/lab/engineering/owner-tools/ with git mv; switch cmake/owner/ableton_import.cmake, cmake/owner/reaper_import.cmake, tools/repo_check/checks/{owner_scripts,release_docs,tooling_portable,daw_reports,no_python_tooling}.cpp (with planted cases), docs/lab/engineering/release/packaging.md, docs/lab/owner/owner-validation.md and scripts/README.md per FR-014
-- [ ] T028 [US2] Run governance.owner_scripts, governance.release_docs, governance.r6_tooling_portable (each with _selftest), governance.r6_owner_tools_cmake and the no-python-tooling tests in windows-msvc-release per SC-006
+- [X] T028 [US2] Run governance.owner_scripts, governance.release_docs, governance.r6_tooling_portable (each with _selftest), governance.r6_owner_tools_cmake and the no-python-tooling tests in windows-msvc-release per SC-006
