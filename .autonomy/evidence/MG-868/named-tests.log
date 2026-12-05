@@ -1,0 +1,11 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-8/build/windows-msvc
+    Start 868: governance.r6_tooling_portable
+    Start 717: governance.r6_repo_check_batch_parity
+    Start 869: governance.r6_tooling_portable_selftest
+1/3 Test #869: governance.r6_tooling_portable_selftest ...   Passed    1.39 sec
+2/3 Test #717: governance.r6_repo_check_batch_parity .....   Passed    1.48 sec
+3/3 Test #868: governance.r6_tooling_portable ............   Passed    1.64 sec
+
+100% tests passed out of 3
+
+Total Test time (real) =   1.78 sec
