@@ -529,7 +529,11 @@ where the product allows one (Section 3.1). The repair content also differed: th
 diagnostics with hints, while the product's repair turn sends only diagnostic codes and locations, without the rejected
 plan (`llm_song_plan.cpp:155-166` at 6e97dd06). It recorded each accepted plan's hash and MIDI hash (export version 1).
 Accepted plans exist for 183 of 229 recorded cells (54 Claude direct, 55 Claude with tools, 46 Qwen direct, 28 Qwen
-with tools); the 2 Claude and 44 Qwen cells that failed have no plan. Of the 183, 48 were accepted without a repair
+with tools); the 2 Claude and 44 Qwen cells that failed have no plan. Of these 46, 37 failed on the output budget or the tool protocol, 4 on syntax
+(all after truncated earlier turns), 3 on unknown names and 2 in other checks (an engine precondition after validation
+and a patch overlap); failed cells keep an error string with code and position, not the rejected text, and repair-turn
+diagnostics were not recorded. Grammar-constrained decoding could have prevented at most the 4 syntax failures, or
+7 with the engine and theme names enumerated in the grammar. Of the 183, 48 were accepted without a repair
 turn (0, 14, 6 and 28 by arm; all 28 Qwen-tools plans and 6 of the 14 Claude-tools plans had made tool calls (`mgl_check` or `mgl_engines`) inside the loop), 77 after one and 58 after two (42 Claude direct, 16 Qwen direct). X8 therefore asks whether accepted
 plans stay valid on another build, not how often models write valid MGL. Every plan file matched its recorded hash, and
 each cell holds one model answer. Measure 5 uses the 176 plans at seeds 2026 (30 prompts) and 7 (25-26 prompts); 7
@@ -1127,7 +1131,8 @@ These boundaries can reduce unnecessary disclosure (fewer requests, fewer conten
 fewer destinations); at the pin, tool-using role tasks also sent note content and track names through `song.notes`,
 which 11 of 20 role tool sets include. Minimization does not bound what can be inferred from what is sent, and after
 consent the accepted provider receives what is sent under its own retention and training terms, which consent does
-not cover. Caps, per-role shares and at-most-once dispatch bound the request count and each call's declared output by
+not cover. Consent records the person's agreement to send; it does not record that the person holds the rights to the
+material sent. Caps, per-role shares and at-most-once dispatch bound the request count and each call's declared output by
 construction; the money bound is an estimate, and overruns are recorded after the call. They expose detectable incompleteness through stop reasons. They cost completion and throughput and miss
 runs that end normally but incomplete, which agents often produce and report as complete (Smyth et al. 2026; Yang et
 al. 2026), and no gain in overall predictability was measured. The
@@ -1412,7 +1417,9 @@ A provider-neutral factory serves Claude through its official API and a local Qw
 loopback interface. The logs we cite used one model version each: `claude-opus-5-5` and `qwen/qwen3.8-27b`. The Claude
 connect step selects the newest Opus model available to the key, so versions are recorded, not pinned (recorded names
 can be aliases, and the pinned snapshots on offer were not used), and no check compares the requested with the served
-model.
+model. When a non-Claude provider does not report structured-output or tool-use support, the build assumes it and turns
+it off only after the server rejects a request (`model_parameters.cpp:242-246`). The run records keep the Claude effort
+setting but not the sampling parameters, a checksum of the local weights file or the LM Studio and llama.cpp version.
 The layer is designed to enforce the following project requirements:
 - an offline default, with no outbound connection until the person accepts;
 - recorded consent for cloud use;
@@ -2169,7 +2176,7 @@ Three are deferred.
 | RQ01: direct-notation LLM vs MGL plus engines vs engines only | Blocked (provider) | An owner-approved provider cap; matched briefs, model versions, token budgets and repair turns per arm; the existing direct-notes path (8-bar windows) as the comparison arm; brief adherence scored as in X2 but on free-form prose |
 | RQ04: role agents vs a single generalist | Blocked (provider) | A cap; a budget-matched single agent following the same role partition, and uncoordinated-role baselines (published role gains were not budget-matched: Deng et al. 2024; Qian et al. 2024); ideally the coordinator running more than 9 of the 20 roles |
 | RQ05: LLM tool-grounded diagnosis | Blocked (provider) | A cap; offline seeded faults (constructible now); three arms: no tools, precomputed facts, tool calls; scoring of supported vs unsupported diagnoses |
-| RQ11: matched Claude vs Qwen | Blocked (provider and LM Studio time) | A cap and local compute time; pinned model versions (at the pin the connect step selected the newest Opus; main now has an optional pinned model and records the requested model when the served id differs (Appendix A)); one prompt contract with multiple prompt variants (Liang et al. 2023; Biderman et al. 2024); several runs per cell; results compare stated configurations (model, precision, runtime, hardware), not local against hosted execution, which needs the same open weights run both ways |
+| RQ11: matched Claude vs Qwen | Blocked (provider and LM Studio time) | A cap and local compute time; pinned model versions (at the pin the connect step selected the newest Opus; main now has an optional pinned model and records the requested model when the served id differs (Appendix A)); one prompt contract with multiple prompt variants (Liang et al. 2023; Biderman et al. 2024); several runs per cell; recorded sampling parameters, weights checksum and runtime version, which the MG-286 records lack; results compare stated configurations (model, precision, runtime, hardware), not local against hosted execution, which needs the same open weights run both ways |
 | RQ18: album-level shared plan | Not run | The pinned build had no album layer; one has since been merged on the main branch (Appendix A), so the offline arms (shared bible vs independent songs vs shuffled order) can run at 0 USD, off the pinned build. In that layer the album palette and harmonic signature are stored but never checked, and there is one fixed arc template, so the order profile is not user-chosen; a provider cap is needed only for an LLM-planned shared-plan arm; such arms could check album-level constraints, not perceived coherence, heard links or diversity |
 | RQ09: persistence under crash injection | Deferred | A paper harness for crash injection and archive roundtrip beyond the existing repository tests, which we cite as tests, not as paper experiments |
 | RQ10: network boundary | Deferred | A traffic-capture setup around the command line and MCP server, with canary payloads; even then, no privacy guarantee |
