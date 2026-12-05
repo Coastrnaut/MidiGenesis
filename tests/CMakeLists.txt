@@ -124,7 +124,7 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/round5_campaign.cmake")
 
 # Round 5 owner preference loop (MG-632): Qt-free check and offline CLI on synthetic fixtures in every preset.
 include("${CMAKE_CURRENT_SOURCE_DIR}/round5_listening.cmake")
-include("${CMAKE_CURRENT_SOURCE_DIR}/lab_bin.cmake")  # B5 research binary drop (governance.lab_bin_drop)
+# B5 research binary drop governance.lab_bin_drop: mg_repo_check lab-bin, tests/repo_check/batches/r6-284.cmake (MG-859).
 # Round 5 song and album guide (MG-640): checked against the live catalogues of the built tools.
 include("${CMAKE_CURRENT_SOURCE_DIR}/round5_song_album_guide.cmake")
 # Round 5 scripted journeys (MG-641): mocked-provider journeys with recorded oracles.
