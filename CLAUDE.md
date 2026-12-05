@@ -1,8 +1,8 @@
 # MidiGenesis — agent runbook
 
 Authoritative scope: `docs/lab/engineering/autocreator.md` (869 cumulative; Round 6 MG-644..MG-869 (MG-828..835 the RP-178 end-user fixes, MG-836..869 the C++/CMake tooling consolidation, amendments 2026-12-04), the Paper v2 evidence pack from the research Round 6 plan, started by the owner 2026-12-04 right after Round 5, is the active plan, with entries in `docs/lab/engineering/rounds/round6/round6-plan.md`, research prompts in `docs/lab/round6/prompts.md` and outputs under docs/lab/engineering/rounds/round6/; Round 5 MG-612..MG-643 is complete (32/32) and its plan is archived in docs/lab/engineering/rounds/archive/autocreator-round5.md; Round 4 MG-582..MG-611 and the Round 3 plan MG-302..MG-581 are archived beside it; prior records preserved). Constitution: `.specify/memory/constitution.md`.
-Execution ledger: `.autonomy/ledger.json` (validate with `python scripts/ledger.py validate`).
-After every ledger update regenerate `python -I scripts/feature_evidence.py` (writes docs/lab/engineering/reports/feature-evidence.md) and `python scripts/ledger.py owner-review --write` (writes docs/lab/engineering/rounds/round2/owner-review.md; CTest `governance.owner_review` fails when stale).
+Execution ledger: `.autonomy/ledger.json` (validate with `build/windows-msvc/Release/mg_ledger.exe validate`; mg_ledger is built by the Release build or `cmake --build --preset windows-msvc-release --target mg_ledger`).
+After every ledger update regenerate `mg_ledger evidence` (writes docs/lab/engineering/reports/feature-evidence.md) and `mg_ledger owner-review --write` (writes docs/lab/engineering/rounds/round2/owner-review.md; CTest `governance.owner_review` fails when stale).
 Engineering plans, round folders, release, security, research register and reports live under docs/lab/engineering/ and are engineering-owned; the rest of docs/lab is research-owned.
 
 ## Hard rules
@@ -68,7 +68,7 @@ Engineering plans, round folders, release, security, research register and repor
   2. Agents run the full Release ctest after their final `git merge main`, before reporting.
   3. The lead skips local re-verification when a branch already contains current main and has a green full-suite
      log; the gate is the backstop.
-  4. A spec or plan edit that changes no FR/SC id gets a wording note (`ledger.py wording`) instead of a re-gate.
+  4. A spec or plan edit that changes no FR/SC id gets a wording note (`mg_ledger wording`) instead of a re-gate.
   5. Batch gates run on a schedule (about every 2 h), not when everything is ready. Lesson 2026-12-04: MG-621/638/639
      sat merged but unrecorded for hours because a fixed gate failure was not re-gated while more branches were
      merged. The moment a gate failure is fixed, re-gate that commit in a gate worktree and keep merging meanwhile;
@@ -141,11 +141,11 @@ Qt-free core proof: `cmake --preset windows-msvc-core` + `windows-msvc-core-debu
 Spec Kit 1.2.4, Claude integration, Python scripts (`.specify/scripts/python`). Skills:
 `/speckit-specify`, `-clarify`, `-plan`, `-checklist`, `-tasks`, `-analyze`, `-implement`,
 `-converge`. One `specs/NNN-mg-XXX-slug/` directory per feature.
-**Run the full Spec Kit skill workflow for every feature**: bind it (`python -I scripts/speckit_feature.py MG-XXX`),
+**Run the full Spec Kit skill workflow for every feature**: bind it (`mg_ledger bind MG-XXX`),
 then invoke all eight skills in order — specify, clarify, plan, checklist, tasks, analyze, implement,
 converge — before gating. Never substitute scripts that write spec artifacts directly.
 **Review checklists before implement, not after the gate (lesson 2026-12-03)**: Round 5 agents generated checklists
-but left every item `[ ]`. `ledger.py set pass` refuses unchecked items, and editing spec.md/plan.md after the gated
+but left every item `[ ]`. `mg_ledger set ... pass` refuses unchecked items, and editing spec.md/plan.md after the gated
 revision makes the evidence stale, so 23 of 27 gated features needed spec fixes and a second gate. Every feature agent
 therefore evaluates each checklist item against spec/plan/contracts right after `/speckit-checklist` and before
 `/speckit-analyze`. It ticks only items that are really met, fixes the spec or plan for the rest (contradictions
