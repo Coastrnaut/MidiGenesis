@@ -115,6 +115,8 @@ A reviewer or a downstream feature (R6-094 fault set, R6-016 development detecto
 
 ## Assumptions
 
+- E04 refusal handling (lead decision 2026-12-05, recorded before any E04 run, reversible): refused plantings carry `status: refused` and their diagnostic in the planted set; the E04 primary excludes them from per-song recall (no positive exists) and lists them by song; the sensitivity analysis counts them as misses (denominator 672). Details in contracts/planted-labels.md.
+
 - The input songs are the 24 frozen R6-004 MGL songs compiled with the fixture compile seed 20261203; the per-(song, transform) seeds come from the frozen seed list `tests/fixtures/r6/main/planted-transform-seeds.json` and all four levels of one (song, transform) share that seed.
 - One planted occurrence per output; the label keeps a list of occurrences so later features can plant more (for example motif recurrence counts).
 - The top voice is the track with role Lead, else the pitched track with the highest mean pitch; an inner voice is a pitched track that is neither the top voice nor the bass voice (the pitched track with the lowest mean pitch).

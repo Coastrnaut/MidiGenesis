@@ -78,7 +78,7 @@ One file per frozen song, `tests/r6/transforms/labels/<song>.json`:
 | `compile_seed` | 20261203 |
 | `seed_list` | `tests/fixtures/r6/main/planted-transform-seeds.json` |
 | `input_sha256` | hash of the compiled input |
-| `plantings` | 28 entries in seed-list transform order, levels 1..4: a label document, or `{ "transform", "level", "seed", "error": { "code", "message" } }` for a refusal |
+| `plantings` | 28 entries in seed-list transform order, levels 1..4: a label document (it has `schema`), or for a refusal `{ "status": "refused", "transform", "level", "seed", "error": { "code", "message" } }` (`error` is the diagnostic; no positive exists) |
 
 ## Refusal codes
 
@@ -89,3 +89,16 @@ One file per frozen song, `tests/r6/transforms/labels/<song>.json`:
 `verifyPlanting(input, output, label)` returns a list of problems (empty = the label agrees with the notes): hash
 mismatch, removed note not in input, labelled note missing from output, unlabelled change, source note not in input,
 transform relation broken.
+
+## Use in E04: refused plantings (lead decision, 2026-12-05, before any E04 run)
+
+The frozen E04 entry counts 24 songs x 7 transforms x 4 sizes = 672 positives. Generator version 1 plants 670 and
+refuses 2 (ornament, level 4, `transform.no_source`; listed with `status: refused` in the songs' golden files). This
+reversible lead decision was recorded before any E04 run and before any result was seen:
+
+- Primary analysis: refused plantings are excluded from per-song recall, because no positive exists; the E04 result
+  lists the refusals by song.
+- Sensitivity analysis: the refusals count as misses (denominator 672).
+
+Both rules are applied from the golden files alone: a planting is a positive if it is a label document and a refusal
+if its `status` is `refused`.

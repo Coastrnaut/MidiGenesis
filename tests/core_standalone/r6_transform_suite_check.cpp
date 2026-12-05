@@ -191,6 +191,7 @@ MG_TEST_MAIN_ARGS(r6_transform_suite_check, int argc, char** argv) {
                     CHECK_MSG(kRefusalCodes.count(r1.error().code) == 1, tag + ": " + r1.error().code);
                     CHECK_MSG(r1.error().code == r2.error().code, tag);
                     Json e = Json::object();
+                    e["status"] = "refused";  // explicit marker for E04 (no positive exists; lead decision 2026-12-05)
                     e["transform"] = tname;
                     e["level"] = level;
                     e["seed"] = static_cast<std::int64_t>(seed);
