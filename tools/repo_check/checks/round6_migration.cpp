@@ -1519,6 +1519,8 @@ void selfTest(Cases& c, const Context& ctx) {
         c.expect("fixture inputs", false, e.what());
         return;
     }
+    // the harness built the extended and amended ledgers with `extend` at HEAD: round6.baseline_revision is HEAD
+    const auto head = jobs.get("r6m-head", root, {o.git, "rev-parse", "HEAD"}, 120);
     if (live.exit == kPending || L.pending || jobs.pending()) std::exit(jobs.flush());
     for (const auto& l : live.lines) std::cout << l << "\n";
     c.expect("live repository passes", live.exit == kExitOk, live.lines.empty() ? "" : live.lines.back());
@@ -1534,6 +1536,11 @@ void selfTest(Cases& c, const Context& ctx) {
     F.extended.find("round6")->set("baseline_records_sha256", S_(digest));
     F.amended = repo;
     F.amended.find("round6")->set("baseline_records_sha256", S_(digest));
+    if (head && head->exit == 0) {
+        const string rev = stripWs(r277::decodeReplace(head->out));
+        F.extended.find("round6")->set("baseline_revision", S_(rev));
+        F.amended.find("round6")->set("baseline_revision", S_(rev));
+    }
     F.base = L.x;
     // the harness read the plan texts with read_text (universal newlines); archive, source and experiments stay bytes
     for (auto& pl : F.base.plans) pl.second = r277::universal(pl.second);

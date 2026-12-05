@@ -1,0 +1,9 @@
+# MG-867 (R6-291) red run of governance.round6_migration (first ctest run through the job driver, before the fixture
+# read the plan texts with universal newlines as the harness did; excerpt of the ctest output, lines verbatim)
+FAIL case active_entry_drift: expected the audit to fail
+FAIL round6-migration/active_entry_drift: expected the audit to fail
+FAIL case amended_entry_drift_against_round6_plan: expected the audit to fail
+FAIL round6-migration/amended_entry_drift_against_round6_plan: expected the audit to fail
+round6 migration: OK (amended) (2.0s)
+round6 migration selftest: 2 of 59 cases failed
+governance.round6_migration ... Failed  Required regular expression not found. Regex=[round6 migration selftest: all [0-9]+ cases passed
