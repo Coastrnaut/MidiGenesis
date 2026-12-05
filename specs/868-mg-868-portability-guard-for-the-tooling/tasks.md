@@ -62,15 +62,15 @@ Planted case names follow plan.md §Traceability.
 ## Phase 6: Polish and evidence
 
 - [x] T014 Time the scan on the repository (< 5 s, SC-004) and record it
-- [ ] T015 Merge main (commit at once), re-run cmake configure, rebuild Release, rerun the scan on the merged tree and
+- [x] T015 Merge main (commit at once), re-run cmake configure, rebuild Release, rerun the scan on the merged tree and
   handle any new hit (report it)
-- [ ] T016 Test-count check: `ctest --preset windows-msvc-release -N -R "^(governance\.r6_tooling_portable|governance\.r6_tooling_portable_selftest)"`
+- [x] T016 Test-count check: `ctest --preset windows-msvc-release -N -R "^(governance\.r6_tooling_portable|governance\.r6_tooling_portable_selftest)"`
   gives Total Tests: 2; run the named tests; run governance.r6_repo_check_batch_parity and governance.r6_repo_check_helpers
-- [ ] T017 Full Release ctest (`ctest --preset windows-msvc-release -j 8`, below normal); rerun load timeouts alone;
+- [x] T017 Full Release ctest (`ctest --preset windows-msvc-release -j 8`, below normal); rerun load timeouts alone;
   core-release build and tests skipped (B6, gate covers)
-- [ ] T018 Write .autonomy/evidence/MG-868/portability.md (commands, exit codes, log sha256, revision, allowlist with
+- [x] T018 Write .autonomy/evidence/MG-868/portability.md (commands, exit codes, log sha256, revision, allowlist with
   reasons, current-tree hits with dispositions, follow-ups; repository-relative paths only, no home paths)
-- [ ] T019 Checklist count 0 (`grep -c "\- \[ \]" specs/868-mg-868-portability-guard-for-the-tooling/checklists/*.md`)
+- [x] T019 Checklist count 0 (`grep -c "\- \[ \]" specs/868-mg-868-portability-guard-for-the-tooling/checklists/*.md`)
   and final report (P9)
 
 ## Dependencies
