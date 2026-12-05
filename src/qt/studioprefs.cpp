@@ -73,6 +73,7 @@ StudioProviderPrefs loadStudioProviderPrefs(QSettings& s) {
     field([&](StudioProviderPrefs& t) { t.shareTitle = s.value("shareTitle", false).toBool(); });
     field([&](StudioProviderPrefs& t) { t.shareTrackNames = s.value("shareTrackNames", false).toBool(); });
     field([&](StudioProviderPrefs& t) { t.inspectPayload = s.value("inspectPayload", false).toBool(); });
+    field([&](StudioProviderPrefs& t) { t.allowUnpricedBillable = s.value("allowUnpricedBillable", false).toBool(); });
     s.endGroup();
     return p;
 }
@@ -96,6 +97,7 @@ void saveStudioProviderPrefs(QSettings& s, const StudioProviderPrefs& p) {
     s.setValue("shareTitle", p.shareTitle);
     s.setValue("shareTrackNames", p.shareTrackNames);
     s.setValue("inspectPayload", p.inspectPayload);
+    s.setValue("allowUnpricedBillable", p.allowUnpricedBillable);
     s.endGroup();
     s.sync();
 }
@@ -136,7 +138,7 @@ QString worstCaseCostText(const StudioProviderPrefs& p, const QString& model, in
         c.known = true;
         c.amount = static_cast<double>(std::max(0, maxOutputTokens)) * *p.outputPerMTok / 1e6;
         c.currency = p.currency.toStdString();
-        c.reason = "worst-case output estimate from your prices";
+        c.reason = "preflight estimate of the output side from your prices and max_tokens, not a provider count";
     }
     return QString::fromStdString(mg::ai::formatCost(c));
 }
