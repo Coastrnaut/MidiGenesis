@@ -27,6 +27,8 @@ add_library(mg_ledger_lib STATIC
     bind.cpp
     premerge.cpp
     generated.cpp
+    ux_render.cpp
+    round_amend6.cpp
     round.cpp)
 target_include_directories(mg_ledger_lib PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_features(mg_ledger_lib PUBLIC cxx_std_20)
