@@ -34,6 +34,11 @@ machine-readable document.
   name the holder (application, version, start time) and write nothing. Close the song there and run again.
 - Requests act as the person whatever fields they contain (an `actor` field is ignored). A request prepared against an
   older version is refused as stale; locked notes and tracks stay protected.
+- A command line never clears a lock by itself: a `command` request whose change (or restore) removes a track, chord,
+  note, section or region lock is refused with `ws.service.lock_override_required` (exit 7) and nothing is stored,
+  unless you add `--allow-lock-override`. The version written with the override records the author
+  `user:lock-override` in its history. A change of kind `lock_change` may change locks only; one that also edits the
+  material it unlocks is refused with `ws.service.lock_change_content` (exit 7): unlock first, then edit.
 - Exports are copies, never a second master: they are written to a temporary file and renamed into place, are never
   written inside the workspace directory and never replace an existing file unless you pass `--overwrite`.
 - `validate` never repairs. When it finds problems, keep the workspace as it is and export an intact version

@@ -138,10 +138,17 @@ int checkSharedStaleAndLockTable() {
     CHECK(last.ok() && last->front().record.reason == "approve free");
     CHECK(me->edit(transposed(me->score(), 1, 0), "edit free").ok());
 
-    // An edit that unlocks and changes the note in one gesture is a lock change by the person: allowed.
-    mg::Composition unlock = transposed(me->score(), 3, 1);
+    // RP-179 C07 #6: an edit that unlocks and changes the note in one gesture is a lock_change that also edits content:
+    // refused (ws.service.lock_change_content), head unchanged. Unlocking, then editing, are two versions and succeed.
+    const std::string beforeUnlock = me->token();
+    mg::Composition unlockEdit = transposed(me->score(), 3, 1);
+    unlockEdit.tracks.front().notes[1].locked = false;
+    CHECK(CODE(me->edit(unlockEdit, "unlock and edit"), "ws.service.lock_change_content"));
+    CHECK(me->token() == beforeUnlock);
+    mg::Composition unlock = me->score();
     unlock.tracks.front().notes[1].locked = false;
-    CHECK(me->edit(unlock, "unlock and edit").ok());
+    CHECK(me->edit(unlock, "unlock").ok());
+    CHECK(me->edit(transposed(me->score(), 3, 1), "edit unlocked").ok());
     return 0;
 }
 

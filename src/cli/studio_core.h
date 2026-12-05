@@ -141,6 +141,7 @@ public:
     ws::WorkspaceService& service;
     const Json& params;
     bool dryRun = false;
+    bool allowLockOverride = false;  // RP-179 C07-R3: --allow-lock-override (a workspace command may clear a lock)
     std::string projectDir;  // empty in --input mode
     std::vector<std::string> warnings;
 

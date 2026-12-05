@@ -230,6 +230,7 @@ std::string_view hostName(Host h) {
 
 Actor hostActor(Host h, std::string agentRole) {
     if (h == Host::Mcp) return Actor::agent(std::move(agentRole));
+    if (h == Host::Cli) return Actor::cli();  // RP-179 C07-R3: clears a lock only with --allow-lock-override
     return Actor::user();
 }
 
