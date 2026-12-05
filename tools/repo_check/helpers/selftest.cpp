@@ -142,7 +142,7 @@ void fileCases(Cases& c) {
     t.write("README.md", "r\n");
     const auto walked = walkFiles(t.root());
     c.expect("files/walk", walked == std::vector<std::string>{"README.md", "docs/build/kept.md", "src/a.cpp"},
-             "walk pruning differs from scripts/repo_files.py");
+             "walk pruning differs from the reference pruning rules");
     t.write("list.txt", std::string("src/a.cpp\0README.md\0gone.txt\0src/a.cpp\0", 39));
     const auto listed = listFiles(t.root(), t.root() / "list.txt");
     c.expect("files/list", listed == std::vector<std::string>{"README.md", "src/a.cpp"},
