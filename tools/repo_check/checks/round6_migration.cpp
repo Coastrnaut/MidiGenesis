@@ -1609,7 +1609,8 @@ void selfTest(Cases& c, const Context& ctx) {
     F.base.baseline.reset();
     F.base.rewriteBaseline.reset();
     const Scope S0 = scope(F.base.idMap, F.base.proposal);
-    const long long last = S0.totalAll, n6 = S0.newAll, na = S0.newAll - NEW;  // MG-870: R6 ids only
+    // MG-870: r6n and na count R6-mapped ids only (an engineering amendment adds ledger records, not R6 ids)
+    const long long last = S0.totalAll, n6 = last - HIST, r6n = S0.newAll, na = S0.newAll - NEW;
     const string first6 = S0.amendments.empty() || S0.amendments[0].ids.empty() ? string() : S0.amendments[0].ids.front();
 
     auto extended = [](Inputs& x, const Fixture& f) {
@@ -1685,7 +1686,7 @@ void selfTest(Cases& c, const Context& ctx) {
          },
          {"MG-620"}, {}},
         {"id_map_bijection_passes", [](Inputs&, const Fixture&) {}, {},
-         {"id map: " + std::to_string(n6) + " R6 ids <-> " + std::to_string(n6) + " MG ids (184 frozen, " +
+         {"id map: " + std::to_string(r6n) + " R6 ids <-> " + std::to_string(r6n) + " MG ids (184 frozen, " +
           std::to_string(na) + " amended)"}},
         {"id_map_duplicate_mg", [&](Inputs& x, const Fixture&) { idFeat(x, 5).set("mg", get(idFeat(x, 4), "mg")); },
          {"id map", str(get(F.base.idMap.find("features")->arr.at(4), "mg"))}, {}},
@@ -1799,7 +1800,7 @@ void selfTest(Cases& c, const Context& ctx) {
          },
          {"MG-827"}, {}},
         {"plan_render_uses_frozen_id_map_not_mg_order", [](Inputs&, const Fixture&) {}, {},
-         {std::to_string(n6) + " entries equal a fresh render of the proposal (frozen id map, " + std::to_string(na) +
+         {std::to_string(r6n) + " entries equal a fresh render of the proposal (frozen id map, " + std::to_string(na) +
               " amended)",
           "deferred:", "MG-769, MG-827"}},
         {"amended_passes", amended, {},
