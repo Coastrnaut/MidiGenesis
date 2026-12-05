@@ -1,5 +1,7 @@
 # RP-170 Golden, oracle and hash-fixture churn (Rounds 3-5)
 
+> Note 2026-12-05: the Python scripts named here were current when this was written. The Round 6 tooling work (MG-836..869) has since replaced most of them with `mg_repo_check`, `mg_ledger` or `cmake -P` under the same CTest names; `docs/lab/process/cpp-tooling-renames.md` maps the old names to the current tools.
+
 Research write-up for the engineering session. It is a proposal only: no product change and no MG id.
 Script: `docs/lab/eng-support/tools/rp170_golden_churn.py` (stdlib, read-only git, `python -I`). JSON goes to the
 gitignored `out/rp170/golden-churn.json`. Two runs gave byte-identical output.

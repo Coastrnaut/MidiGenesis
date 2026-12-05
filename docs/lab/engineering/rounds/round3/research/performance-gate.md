@@ -17,13 +17,16 @@ range allocated to this branch was used up after the ID collision noted in async
   scale, MG-548 memory budgets, MG-550 startup/resume); each with its selector, unit, kind (time or memory), baseline
   read from the recorded report and, where section 7 sets one, its target (16.7 and 33 ms for raster frames, 100 ms for
   input feedback). The manifest also lists what is not gated (MG-543, MG-547, MG-549, with reasons) and the blockers.
-- `scripts/run-performance-gate.ps1`: runs every benchmark with the recorded arguments (or `-Quick`, labelled) from
-  the Release build into a new `run-<UTC>` folder (never reused), on the manifest's Qt platform (offscreen except the frame budget, whose widget is never mapped on the desktop), kills a benchmark after its timeout, records commands, exit codes, durations and the
-  source revision, then evaluates.
-- `scripts/performance_gate.py`: `run` extracts the metrics and writes `gate.json` + `gate.md`; `check` refuses a
-  summary without host metadata, with a missing metric, with a target result that disagrees with the value, with a
-  regression flag that disagrees with the rule or is not listed, without blockers, or with a personal path; `--selftest`
-  runs five fixtures and the rule itself.
+- `cmake -P cmake/perf_gate.cmake` (MG-864; options `QUICK`, `OUT`, `ONLY`, `BUILD`, `MANIFEST`, `QT_BIN`, `STAMP`):
+  runs every benchmark with the recorded arguments (or `-DQUICK=ON`, labelled) from the Release build into a new
+  `run-<UTC>` folder (never reused), on the manifest's Qt platform (offscreen except the frame budget, whose widget is
+  never mapped on the desktop), stops a benchmark after its timeout, records commands, exit codes, durations and the
+  source revision, then evaluates. Benchmarks that live in the consolidated test runners are started as
+  `<runner> <benchmark>`. The 2026-12-01 runs below were made with the earlier PowerShell runner.
+- `mg_repo_check performance-gate` (MG-852, formerly a Python script): `run` extracts the metrics and writes
+  `gate.json` + `gate.md`; `check` refuses a summary without host metadata, with a missing metric, with a target result
+  that disagrees with the value, with a regression flag that disagrees with the rule or is not listed, without
+  blockers, or with a personal path; `--selftest` runs the fixtures and the rule itself.
 - Rule: time regresses above baseline x 1.5 + 5 ms; memory above baseline x 1.25 + 16 MiB; a different CPU (or a
   recorded, different processor count or memory size) is "different host" and never a regression; load above 0.5 labels
   the comparison "loaded host"; a run whose platform, OpenGL renderer, session or autosave settings differ from the baseline report is "different settings" and a report measured under another benchmark's load can be labelled "contaminated" (`--contaminated`); neither is compared. A row whose own status is failed is "not measured" with its error.

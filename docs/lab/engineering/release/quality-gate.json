@@ -534,7 +534,7 @@
    "kind": "automatic",
    "status": "pass",
    "evidence": [
-    "scripts/quality_gate.py scan (tracked text files, commit messages)"
+    "mg_repo_check quality-gate scan (tracked text files, commit messages)"
    ],
    "detail": "0 hits",
    "problems": [],
@@ -548,7 +548,7 @@
    "evidence": [
     "policy.repo_hygiene",
     "policy.secret_scan_negative",
-    "scripts/quality_gate.py scan (key-shaped strings, credential file names)"
+    "mg_repo_check quality-gate scan (key-shaped strings, credential file names)"
    ],
    "detail": "0 hits",
    "problems": [],

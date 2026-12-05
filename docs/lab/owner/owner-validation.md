@@ -35,7 +35,7 @@ cmake -DDRY_RUN=ON -P cmake/owner/gpu_console_check.cmake
 
 It prints the OS and CPU (CMake's host query), sets `QT_OPENGL=desktop` and runs `roll_render_bench --frames 60`,
 `test_layered_roll_accel` and `frame_budget_bench` (3 runs of 120 frames, checked with
-`frame_budget_check.py --record` when Python is installed) on the windows platform plugin. The GPU and driver are read
+`mg_repo_check frame-budget --record`) on the windows platform plugin. The GPU and driver are read
 from the renderer line the benchmark prints. Options: `BUILD_DIR`, `EVIDENCE_ROOT`, `FRAMES`, `BUDGET_FRAMES`,
 `BUDGET_RUNS`.
 

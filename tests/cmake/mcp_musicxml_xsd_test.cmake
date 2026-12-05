@@ -1,7 +1,13 @@
-# MG-195: MusicXML returned by the export.musicxml MCP tool validates against the vendored MusicXML 4.0 XSD (MSXML 6, offline);
-# a deliberately invalid copy must be rejected (negative control). The helper stands in for the user saving the returned content.
-# Inputs: -DDUMP=<mcp_export_dump> -DXSD=<xsd dir> -DSCRIPT=<validate_musicxml.ps1> -DWORK=<scratch dir>
-foreach(v DUMP XSD SCRIPT WORK)
+# MG-195 / MG-860 (R6-285): MusicXML returned by the export.musicxml MCP tool validates against the vendored MusicXML 4.0
+# XSD with mg_musicxml_xsd (libxml2, offline); invalid documents (a copy with a planted element and the committed planted
+# fixture) must be rejected with the element named. The helper stands in for the user saving the returned content.
+# Inputs: -DDUMP=<mcp_export_dump> -DPROGRAM=<name> -DXSD=<xsd dir> -DVALIDATOR=<mg_musicxml_xsd> -DWORK=<scratch dir>
+#     or: -DSKIP_REASON=<why libxml2 is unavailable>: prints the reason and exits 77 (CTest SKIP_RETURN_CODE), never a pass.
+if(DEFINED SKIP_REASON)
+  message("mcp_musicxml_xsd: SKIPPED: ${SKIP_REASON}")
+  cmake_language(EXIT 77)
+endif()
+foreach(v DUMP XSD VALIDATOR WORK)
   if(NOT DEFINED ${v})
     message(FATAL_ERROR "missing -D${v}")
   endif()
@@ -17,12 +23,11 @@ list(LENGTH _files _n)
 if(_n LESS 4)
   message(FATAL_ERROR "expected 4 MusicXML documents, found ${_n}")
 endif()
-list(JOIN _files ";" _joined)
-execute_process(COMMAND powershell -NoProfile -ExecutionPolicy Bypass -File "${SCRIPT}" -Xsd "${XSD}" -Files "${_joined}"
+execute_process(COMMAND "${VALIDATOR}" --xsd "${XSD}" ${_files}
                 RESULT_VARIABLE rc OUTPUT_VARIABLE out ERROR_VARIABLE err)
 message("${out}")
 if(NOT rc EQUAL 0)
-  message(FATAL_ERROR "MCP MusicXML XSD validation failed: ${out}${err}")
+  message(FATAL_ERROR "MCP MusicXML XSD validation failed (${rc}): ${out}${err}")
 endif()
 list(GET _files 0 _first)
 file(READ "${_first}" _xml)
@@ -31,10 +36,16 @@ if(_bad STREQUAL _xml)
   message(FATAL_ERROR "negative control could not be constructed")
 endif()
 file(WRITE "${WORK}/negative.musicxml" "${_bad}")
-execute_process(COMMAND powershell -NoProfile -ExecutionPolicy Bypass -File "${SCRIPT}" -Xsd "${XSD}" -Files "${WORK}/negative.musicxml"
-                RESULT_VARIABLE rc OUTPUT_VARIABLE out)
-if(rc EQUAL 0)
-  message(FATAL_ERROR "negative control was accepted: ${out}")
-endif()
+get_filename_component(_planted "${XSD}/../invalid/unknown_element.musicxml" ABSOLUTE)
+foreach(_neg "${WORK}/negative.musicxml" "${_planted}")
+  execute_process(COMMAND "${VALIDATOR}" --xsd "${XSD}" "${_neg}" RESULT_VARIABLE rc OUTPUT_VARIABLE out ERROR_VARIABLE err)
+  if(NOT rc EQUAL 1)
+    message(FATAL_ERROR "negative control ${_neg} was not rejected (exit ${rc}): ${out}${err}")
+  endif()
+  string(FIND "${out}" "not-a-musicxml-element" _named)
+  if(_named EQUAL -1)
+    message(FATAL_ERROR "negative control ${_neg} rejected without naming the element: ${out}")
+  endif()
+endforeach()
 message("negative control rejected as expected")
 message("mcp_musicxml_xsd: OK (${_n} documents)")

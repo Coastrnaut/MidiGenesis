@@ -1,0 +1,7 @@
+{
+  "version": 6,
+  "configurePresets": [
+    {"name": "windows-msvc", "binaryDir": "${sourceDir}/build/windows-msvc"},
+    {"name": "windows-msvc-core", "binaryDir": "${sourceDir}/build/windows-msvc-core"}
+  ]
+}

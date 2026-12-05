@@ -517,7 +517,6 @@ docs.songwriter_guide_ab_mg628
 docs.songwriter_guide_ab_negative
 e2e.reference_song
 export.musicxml_xsd
-export.musicxml_xsd_dotnet
 fluidsynth.tool_selftest
 governance.accessibility_claims
 governance.accessibility_claims_negative
