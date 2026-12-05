@@ -8,22 +8,24 @@ Scans every Markdown file under docs/ (except docs/lab/engineering/rounds/archiv
 accessibility phase (specs/527..541) and the translatable strings tr("...") of src/gui/*.cpp. A sentence that
 claims conformance or compliance, full accessibility, or a verified screen-reader / high-contrast result is rejected
 unless it negates the claim; the `## Forbidden claims` / `## Forbidden wording` sections that define the patterns are
-exempt, and a short phrase in double quotes in Markdown is a mention (an example), not a claim. The claim patterns are the MG-540 ones (scripts/accessibility_review_check.py), loaded by file path.
+exempt, and a short phrase in double quotes in Markdown is a mention (an example), not a claim. The claim patterns are the MG-540 ones (now `mg_repo_check accessibility-review`), kept here as a private copy.
 Exit 0 OK, 1 defects (one 'ERROR <file>: ...' line each). No network, no subprocess, no writes outside a temp folder.
 """
 import argparse
-import importlib.util
 import re
 import sys
 import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-_spec = importlib.util.spec_from_file_location("mg_a11y_review", Path(__file__).resolve().parent / "accessibility_review_check.py")
-_review = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(_review)
-CLAIMS = _review.CLAIMS
-NEG_RE = _review.NEG_RE
+# The MG-540 claim patterns, a private verbatim copy since the accessibility review check moved to
+# `mg_repo_check accessibility-review` (MG-847); this check is ported by its own batch (MG-848).
+CLAIMS = (r"\bwcag(?:\s*2(?:\.\d)?)?[\s-]+(?:compliant|conformant|certified|compliance)\b", r"\bfully accessible\b",
+          r"\baccessible to (?:all|everyone)\b", r"\bnarrator[\s-]+(?:verified|confirmed|approved|tested)\b",
+          r"\bscreen[\s-]reader[\s-]+(?:verified|certified|approved)\b", r"\bpasses (?:wcag|accessibility)\b",
+          r"\bconforms to wcag\b", r"\baccessibility (?:certified|guaranteed)\b", r"\bhigh[\s-]contrast (?:verified|confirmed)\b",
+          r"\bowner (?:confirmed|verified) (?:that )?(?:narrator|high[\s-]contrast)\b")
+NEG_RE = re.compile(r"\b(not|never|no|none|without|neither|nor|cannot)\b|n't|instead of|rather than", re.I)
 EXEMPT = ("## Forbidden claims", "## Forbidden wording")
 SPEC_RE = re.compile(r"^(52[7-9]|53\d|54[01])-mg-")
 TR_RE = re.compile(r'\btr\(\s*"((?:[^"\\]|\\.)*)"')
