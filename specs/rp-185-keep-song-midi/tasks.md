@@ -40,7 +40,7 @@ Goal: no deletion of earlier logs, work folders or committed files. Independent 
 ## Phase 5: User Story 3 - Existing results and reports stay valid (P2)
 
 - [ ] T019 [US3] `python -I -m py_compile` every changed script; read each diff to confirm working output paths and content are unchanged (FR-007)
-- [ ] T020 [US3] Run docs/lab/songs/build.py twice into out/rp185/songs-run (offline Release CLI) and compare kept hashes with the working files; `git status` shows no committed file changed
+- [ ] T020 [US3] Run docs/lab/mg621-sentence/reference_recurrence.py twice (explicit Release exe, out/rp185/refrec-1 and -2) and compare kept hashes with the working files and the first run's files after the second; `git status` shows no committed file changed (quickstart step 3)
 
 ## Phase 6: Polish
 

@@ -23,8 +23,8 @@ work folder aside; `ep-pilot/build.py` stops copying into the committed `midi/` 
 **Storage**: files under the gitignored `out/experiments/`
 
 **Testing**: throwaway offline test in `out/rp185/` (not committed): keeper unit checks (layout, index, hashes,
-no-overwrite, two runs in one second, threads, set_aside) plus one free offline script run (`songs/build.py` into
-`out/rp185/`), `py_compile` of every changed script, and `ctest --preset windows-msvc-release -R "^(governance|docs)\."`
+no-overwrite, two runs in one second, threads, set_aside) plus one free offline script run (`mg621-sentence/reference_recurrence.py`
+with an explicit exe, twice, into `out/rp185/`), `py_compile` of every changed script, and `ctest --preset windows-msvc-release -R "^(governance|docs)\."`
 if a configured Release tree is present (research/doc-only rule: no native build)
 
 **Target Platform**: Windows x64 developer machine (research)
