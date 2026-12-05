@@ -14,7 +14,7 @@ Readers: MG-725 (definitions spec and fixture generator), MG-728 (reference chec
 quarter; 2.5 is the eighth after beat 2). Pitches are scientific pitch names with MIDI numbers, C4 = 60. Voices are S,
 A, T, B (four-voice chorale texture) or U, L (two-voice: upper, lower); pop textures use M (melody), C1..Cn (chord
 voices, numbered from the top) and Bs (bass). `R` is a rest. Durations are in beats. A tick position is
-`(bar - 1) * 4 * PPQ + (beat - 1) * PPQ`.
+`(bar - 1) * 4 * PPQ + (beat - 1) * PPQ`; the JSON examples assume PPQ = 480.
 
 **Voice.** A monophonic line: a track, or one voice of a track split by the fixture's construction. Voice order (the
 "role order", highest first: S > A > T > B; U > L; M > C1 > ... > Cn > Bs) is fixed by construction, not recomputed from
