@@ -44,7 +44,7 @@ case is shown to fail on its planted defect.
 - [ ] T016 [US3] Private copies: `render_md` in scripts/generated_files.py (and tests/r6/process/test_generated_files.py uses it), `parse_map` in scripts/ux_wireframes.py
 - [ ] T017 [US3] Delete scripts/ux_inventory.py, scripts/ux_gui_inventory.py, scripts/ux_capability_check.py, scripts/ia_catalogue_check.py, tests/scripts/test_ux_inventory.py, tests/scripts/test_ux_capability_check.py, tests/scripts/test_ia_catalogue_check.py in the same commit as T015
 - [ ] T018 [US3] Reconfigure; record names after in .autonomy/evidence/MG-844/ctest-names-after.txt and the diff in .autonomy/evidence/MG-844/ctest-names.diff (empty)
-- [ ] T019 [US3] Update references to the deleted scripts in non-generated docs that name them as live tools (docs/lab/process/cleanup-2026-12/scripts-inventory.md notes); src/ comments stay unchanged (boundary: no src/ change; Known issue in plan.md)
+- [ ] T019 [US3] Search references to the deleted scripts; update only engineering-owned, non-generated files that run them (CMake, scripts, docs/guides, docs/lab/engineering); research-owned docs/lab/** and src/ comments stay unchanged and are listed in the P9 report
 
 ## Phase 5: Polish and evidence
 
