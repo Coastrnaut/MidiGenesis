@@ -63,7 +63,7 @@ EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]
 PROFILE = re.compile(r"[A-Za-z]:\\Users\\", re.I)
 QT_ROW = re.compile(r"^\|\s*`?Qt6::(\w+)`?\s*\|\s*(shipped|optional|test-only)\s*\|", re.M)
 FIND_QT = re.compile(r"find_package\(\s*Qt6\b([^)]*)\)", re.S)
-SCRIPT_REF = re.compile(r"scripts/owner/[\w.-]+\.ps1")
+SCRIPT_REF = re.compile(r"scripts/owner/[\w.-]+\.ps1|cmake/owner/[\w.-]+\.cmake")  # MG-865: CMake owner scripts
 GATE_REF = re.compile(r"\bMG-\d{3}\b")
 
 
@@ -219,8 +219,8 @@ def check(root: Path) -> list[str]:
 
 # --------------------------------------------------------------------------------------------------------------------
 def self_test() -> int:
-    files = [PACKAGING, README, LEDGER, QT_CMAKE, HYPERV, "scripts/owner/midi-device-check.ps1",
-             "scripts/owner/gpu-console-check.ps1", "src/gui/CMakeLists.txt", "tests/CMakeLists.txt"]
+    files = [PACKAGING, README, LEDGER, QT_CMAKE, HYPERV, "cmake/owner/midi_device_check.cmake",
+             "cmake/owner/gpu_console_check.cmake", "src/gui/CMakeLists.txt", "tests/CMakeLists.txt"]
     # MG-652: test registrations (and their find_package(Qt6 ...) calls) live in per-area lists tests/<area>/CMakeLists.txt
     files += sorted(p.relative_to(ROOT).as_posix() for p in (ROOT / "tests").glob("*/CMakeLists.txt"))
 
@@ -267,8 +267,8 @@ def self_test() -> int:
         ("e-mail", "PRV", lambda r: edit(r, PACKAGING, "## Owner-only checks", "Contact: someone@example.org\n\n## Owner-only checks")),
         ("profile path", "PRV", lambda r: edit(r, README, "## License", "See C:\\Users\\someone\\x.\n\n## License")),
         ("owner section removed", "OWN", lambda r: edit(r, PACKAGING, "## Owner-only checks", "## Owner checks")),
-        ("owner script missing", "OWN", lambda r: edit(r, PACKAGING, "scripts/owner/midi-device-check.ps1", "scripts/owner/none.ps1")),
-        ("hyperv row gone", "OWN", lambda r: edit(r, PACKAGING, HYPERV, "scripts/owner/gpu-console-check.ps1")),
+        ("owner script missing", "OWN", lambda r: edit(r, PACKAGING, "cmake/owner/midi_device_check.cmake", "cmake/owner/none.cmake")),
+        ("hyperv row gone", "OWN", lambda r: edit(r, PACKAGING, HYPERV, "cmake/owner/gpu_console_check.cmake")),
         ("owner row passed", "OWN", lambda r: edit(r, PACKAGING, r"(\|[^\n]*hyperv-clean-vm\.ps1[^\n]*\|\s*)owner-pending", r"\1passed", True)),
         ("clean VM claim", "CLM", lambda r: edit(r, PACKAGING, "## Owner-only checks", "The ZIP was verified on a clean Windows VM.\n\n## Owner-only checks")),
         ("publication claim", "CLM", lambda r: edit(r, README, "## License", "Download the release from GitHub.\n\n## License")),
