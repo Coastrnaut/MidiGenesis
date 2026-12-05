@@ -65,3 +65,10 @@ T004..T010 touch one file each and can be written in parallel.
 ## Implementation strategy
 
 MVP = US1 + US2 (subcommands with parity); US3 removes the scripts only after parity is recorded.
+
+## Merge note (T019)
+
+The merge of main brought MG-865 (R6-289), which replaced scripts/owner/owner-common.ps1 and
+scripts/owner/gpu-console-check.ps1 with cmake/owner/*.cmake. The deletion was taken (the T015 edits to the two
+PowerShell files are gone with them) and cmake/owner/gpu_console_check.cmake now runs
+`mg_repo_check frame-budget --root <repo> <report> --record` instead of scripts/frame_budget_check.py (FR-008).
