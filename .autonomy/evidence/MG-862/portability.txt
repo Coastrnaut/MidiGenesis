@@ -1,0 +1,11 @@
+# MG-862 portability and offline scan (T023), pattern: windows.h|Win32|COM|CreateProcess|cmd|powershell|socket|winsock|http|curl|WinHttp|_popen|system(
+tools/repo_check/checks/metric_validity_table.cpp: 3
+tools/repo_check/checks/role_toolsets_doc.cpp: 5
+tools/repo_check/checks/daw_reports.cpp: 0
+tools/repo_check/checks/r6_280_py.h: 0
+tests/repo_check/batches/r6-280.cmake: 0
+tests/repo_check/drivers/r6-280-role-toolsets.cmake: 1
+tools/repo_check/CMakeLists.txt: 0
+Review of the hits: every hit is the local variable name `cmd` (the subcommand mode, metric_validity_table.cpp 3,
+role_toolsets_doc.cpp 5) or the driver comment "no cmd or powershell"; no Windows header, Win32/COM call, process
+start, shell, socket or network use. Process start happens only in the CMake driver (execute_process). Verdict: clean.

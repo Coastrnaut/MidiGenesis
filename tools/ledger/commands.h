@@ -6,8 +6,11 @@
 
 #include "ledger.h"
 
+#include <map>
 #include <optional>
 #include <string>
+#include <utility>
+#include <vector>
 
 namespace mgledger {
 
@@ -45,5 +48,31 @@ struct ExtendArgs {
     bool writeManifest = false, checkManifest = false;
 };
 int cmdExtend(const Paths& paths, const ExtendArgs& a);
+
+// MG-840 (R6-264): the extend machinery shared with `mg_ledger round bootstrap dry-run` (round6_bootstrap.round6_cfg)
+// and `amend-round6`. RoundCfg is the shape of ledger.py ROUND4/ROUND5/ROUND6.
+struct RoundCfg {
+    long long round, first, last, baseline;
+    std::string plan, historicalPlan, manifest, ownerPlan, format, requiresRound, audit, scopeNote, idMap;
+    std::vector<std::string> amendments;  // cfg["amendments"] keys, in order (unique)
+};
+// round_records(plan, prior_ids, cfg)
+std::pair<std::vector<Value>, std::vector<std::string>> extendRoundRecords(const std::vector<PlanFeature>& plan,
+                                                                           const std::vector<Value>& priorIds,
+                                                                           const RoundCfg& cfg, const Paths& P);
+// build_manifest(records, cfg)
+Value extendBuildManifest(const std::vector<Value>& records, const RoundCfg& cfg);
+// plan_extend(d, plan, manifest, baseline_rev, cfg)
+std::pair<std::optional<Value>, std::vector<std::string>> extendPlan(const Value& d, const std::vector<PlanFeature>& plan,
+                                                                     const Value& manifest,
+                                                                     const std::string& baselineRev,
+                                                                     const RoundCfg& cfg, const Paths& P);
+// build_record(e)
+Value buildPlanRecord(const PlanFeature& e);
+// id_map_notes(cfg, ids)
+std::pair<std::map<std::string, std::vector<std::string>>, std::vector<std::string>>
+roundIdMapNotes(const RoundCfg& cfg, const std::vector<std::string>& ids, const Paths& P);
+// read_text(encoding="utf-8") + json.loads; nullopt plus Python's error text (OSError/ValueError)
+std::optional<Value> readJsonFile(const fs::path& p, const std::string& shown, std::string& err);
 
 }  // namespace mgledger
