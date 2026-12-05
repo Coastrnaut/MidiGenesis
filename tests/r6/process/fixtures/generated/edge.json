@@ -1,0 +1,36 @@
+{
+  "platform": "edge é",
+  "dialog_discovery": "",
+  "window": {},
+  "menus": [{"id": "menu:F", "title": "F|le", "mnemonic": "F"}, {"id": "menu:X", "title": "X", "mnemonic": ""},
+            {"id": "menu:V/Panels", "title": "V/Panels", "mnemonic": 7}],
+  "actions": [
+    {"id": "action:a", "menu": "menu:F", "text": "Open | close\nnext", "mnemonic": null, "shortcut": "Ctrl+O, Ctrl+P",
+     "checkable": 1, "shows_dock": "dock:d1", "status_tip": 1.5},
+    {"id": "action:b", "menu": "menu:Édit → x", "text": true, "mnemonic": "E", "shortcut": "",
+     "checkable": false, "shows_dock": "", "status_tip": 1e16}],
+  "docks": [
+    {"id": "dock:d1", "title": "D|1", "area": "left", "tab_group": ["dock:d2", "dock:é"], "visible": true,
+     "raised": 0, "panel_type": "mg::gui::Panel", "menu_action": "action:a", "controls": ["c1", "c2"]},
+    {"id": "dock:d2", "title": null, "area": 3, "tab_group": [], "visible": null, "raised": "yes", "panel_type": "",
+     "menu_action": "", "controls": []}],
+  "dialogs": [
+    {"id": "dialog:Q", "kind": "source-scan", "modal": true, "entries": ["action:a", "x|y"], "files": [], "controls": []},
+    {"id": "dialog:R", "kind": "live", "modal": false, "entries": [], "files": ["src/gui/a.cpp", "src/gui/b.cpp"],
+     "controls": ["c3"]}],
+  "shortcuts": [{"sequence": "Ctrl+O", "ids": ["action:a"]}, {"sequence": "A|B", "ids": ["action:a", "shortcut:x/A"]}],
+  "gaps": {
+    "docks_without_menu_action": ["dock:d2"], "actions_without_shortcut": [], "modal_dialog_sites": ["dialog:Q"],
+    "duplicate_shortcuts": [{"sequence": "Ctrl+O", "ids": ["action:a", "action:b"]}],
+    "duplicate_mnemonics": [],
+    "local_shortcuts_shadowing_menu_mnemonics": [{"sequence": "Alt+F", "id": "shortcut:x/Alt+F", "menu": "menu:F"}],
+    "controls_without_accessible_name": ["control:central/a"], "controls_without_object_name": []},
+  "controls": [
+    {"id": "control:central/a", "owner": "central", "type": "QPushButton", "text": null, "accessible_name": null},
+    {"id": "control:d/b", "owner": "dock:d1", "type": "Qt::QSlider", "text": "t|x\ny", "accessible_name": "",
+     "has_object_name": true, "hidden": 0},
+    {"id": "control:central/c", "owner": "central", "accessible_name": "Named ü", "has_object_name": 1,
+     "hidden": true},
+    {"id": "control:dialog/d", "owner": "dialog:R", "type": "a::b::C", "text": "Tab A, Tab B"}],
+  "counts": {"menus": 3, "actions": 2, "docks": 2, "controls": 4, "dialogs": 2}
+}

@@ -3,7 +3,7 @@
 Generated from the repository state by `python -I scripts/final_reconcile.py write`; verify with `check`.
 Do not edit by hand.
 
-**Result: incomplete** at revision `b3e423e8a8`.
+**Result: incomplete** at revision `9e3c236cfc`.
 
 ## Release hold
 
@@ -17,8 +17,8 @@ This is a technical reconciliation of identifiers, evidence and history. It make
 
 - Plan feature definitions: 869 (MG-001..MG-869)
 - Ledger entries: 869
-- Spec directories: 136 round 1, 165 round 2, 280 round 3, 30 round 4, 32 round 5, 42 round 6
-- States: blocked 2, pass 681, pending 186
+- Spec directories: 136 round 1, 165 round 2, 280 round 3, 30 round 4, 32 round 5, 43 round 6
+- States: blocked 2, pass 684, pending 183
 - Scope: MG-001..MG-869 (ledger round6: 643 + 184 + 42 amendment record(s) (MG-828..MG-869))
 
 ## Rounds
@@ -30,7 +30,7 @@ This is a technical reconciliation of identifiers, evidence and history. It make
 | 3 | MG-302..MG-581 | `docs/lab/engineering/rounds/archive/autocreator-round3.md` | 280 | pass 280 | 16 |
 | 4 | MG-582..MG-611 | `docs/lab/engineering/rounds/archive/autocreator-round4.md` | 30 | pass 30 | 6 |
 | 5 | MG-612..MG-643 | `docs/lab/engineering/rounds/archive/autocreator-round5.md` | 32 | pass 32 | 4 |
-| 6 | MG-644..MG-869 | `docs/lab/engineering/autocreator.md` | 40 | pass 40, pending 186 | 12 |
+| 6 | MG-644..MG-869 | `docs/lab/engineering/autocreator.md` | 43 | pass 43, pending 183 | 14 |
 
 ## Evidence index and owner review
 
@@ -283,8 +283,6 @@ Release hold: no tag, no release and no publication without the owner's separate
 | MG-827 | Round 6 integration and reconciliation | pending |
 | MG-835 | Test-suite honesty and end-user failure-path tests | pending |
 | MG-840 | mg_ledger bind, premerge, generated files, round bootstrap and the cutover | pending |
-| MG-844 | Checks batch: UX inventory and capability | pending |
-| MG-845 | Checks batch: UX baseline, wireframes and design tokens | pending |
 | MG-846 | Checks batch: UX glossary, trust language, task analysis, journeys and task success | pending |
 | MG-847 | Checks batch: accessibility review, owner walkthrough and screenshot inventory | pending |
 | MG-848 | Checks batch: governance core (architecture, Qt-free core, privacy, threat model) | pending |
@@ -301,7 +299,6 @@ Release hold: no tag, no release and no publication without the owner's separate
 | MG-859 | Goldens, re-pin cause and lab binaries drop | pending |
 | MG-860 | MusicXML schema validation with libxml2 | pending |
 | MG-862 | Checks batch: metric validity table, role toolsets doc and DAW report comparers | pending |
-| MG-863 | Independent oracles in C++, part 3: statistics, ranking and small oracles | pending |
 | MG-864 | Performance, timing and campaign runners as CMake scripts | pending |
 | MG-865 | DAW import runners and owner device checks as CMake scripts | pending |
 | MG-866 | Round 6 Python test folders to CTest: claims docs, hardening, holdout seal, fixture manifest, style bands | pending |
@@ -311,7 +308,7 @@ Release hold: no tag, no release and no publication without the owner's separate
 
 ## Evidence
 
-Passed features verified: 681; checks verified: 4786; distinct logs hashed: 508; real-validation passes with real evidence: 16.
+Passed features verified: 684; checks verified: 4804; distinct logs hashed: 520; real-validation passes with real evidence: 16.
 
 Round-1 passes whose recorded source revision predates the current history root: 130 (15 distinct revisions). These frozen records are protected by the round-1 baseline digest (`python -I scripts/baseline_check.py check`); their logs and digests above were verified.
 
@@ -381,7 +378,7 @@ Tags present: none.
 
 ## Commit history
 
-Revision `b3e423e8a8`; commits: 3028; attribution findings: 0; forbidden-wording findings: 0.
+Revision `9e3c236cfc`; commits: 3048; attribution findings: 0; forbidden-wording findings: 0.
 
 ## Integrity errors
 
@@ -551,68 +548,65 @@ None.
 160. Lead: land, gate and record MG-827 (Round 6 integration and reconciliation); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).
 161. Lead: land, gate and record MG-835 (Test-suite honesty and end-user failure-path tests); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).
 162. Lead: land, gate and record MG-840 (mg_ledger bind, premerge, generated files, round bootstrap and the cutover); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).
-163. Lead: land, gate and record MG-844 (Checks batch: UX inventory and capability); ledger state is pending.
-164. Lead: land, gate and record MG-845 (Checks batch: UX baseline, wireframes and design tokens); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).
-165. Lead: land, gate and record MG-846 (Checks batch: UX glossary, trust language, task analysis, journeys and task success); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).
-166. Lead: land, gate and record MG-847 (Checks batch: accessibility review, owner walkthrough and screenshot inventory); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).
-167. Lead: land, gate and record MG-848 (Checks batch: governance core (architecture, Qt-free core, privacy, threat model)); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).
-168. Lead: land, gate and record MG-849 (Checks batch: user guides (guide facts, audit facts, audit fields, song and album guide)); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).
-169. Lead: land, gate and record MG-850 (Checks batch: round 3-5 research and the round 3 guides); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).
-170. Lead: land, gate and record MG-851 (Checks batch: handoffs and the evaluation protocol); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).
-171. Lead: land, gate and record MG-852 (Checks batch: performance report checks); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).
-172. Lead: land, gate and record MG-853 (Checks batch: docs check, MGL grammar, release docs and online-offer docs); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).
-173. Lead: land, gate and record MG-854 (Checks batch: research register, source register and research review); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).
-174. Lead: land, gate and record MG-855 (Checks batch: round 4 and 5 doc checks (panel reference, A/B guides, journeys, accessibility gate)); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).
-175. Lead: land, gate and record MG-856 (Release tools: Qt attribution at install, package check, SBOM and distribution); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).
-176. Lead: land, gate and record MG-857 (Release tools: offline probe, release readiness and the release regression runner); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).
-177. Lead: land, gate and record MG-858 (Release tools: gate evidence and the quality gate); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).
-178. Lead: land, gate and record MG-859 (Goldens, re-pin cause and lab binaries drop); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).
-179. Lead: land, gate and record MG-860 (MusicXML schema validation with libxml2); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).
-180. Lead: land, gate and record MG-862 (Checks batch: metric validity table, role toolsets doc and DAW report comparers); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).
-181. Lead: land, gate and record MG-863 (Independent oracles in C++, part 3: statistics, ranking and small oracles); ledger state is pending.
-182. Lead: land, gate and record MG-864 (Performance, timing and campaign runners as CMake scripts); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).
-183. Lead: land, gate and record MG-865 (DAW import runners and owner device checks as CMake scripts); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).
-184. Lead: land, gate and record MG-866 (Round 6 Python test folders to CTest: claims docs, hardening, holdout seal, fixture manifest, style bands); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).
-185. Lead: land, gate and record MG-867 (Retire the round 3-5 migration audits and the R1/R2 frozen-history checks); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).
-186. Lead: land, gate and record MG-868 (Portability guard for the tooling); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).
-187. Lead: land, gate and record MG-869 (Close: no Python or PowerShell tooling outside the allowed places, docs switched, wrappers removed); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).
-188. Lead: after the last feature is recorded on clean main, run `python -I scripts/final_reconcile.py verify --require-complete`, then `write`, commit the report and run `check`.
-189. Owner: MG-092 real-validation sub-gate 'real rendered audio comparison' is pending: Synth renders and descriptors are real computation; cross-engine listening comparison with approved instruments not yet performed
-190. Owner: MG-099 real-validation sub-gate 'real audio device smoke' is pending: Real default output smoke: device 'Remote Audio' (remote-session redirection) started and consumed 142404 bytes; audibility not confirmed by a human; local speaker test pending
-191. Owner: MG-123 real-validation sub-gate 'clean Windows VM launch' is pending: Clean-PATH launch of the installed package and extracted ZIP passed on the dev host; a run on a clean Windows VM without Qt/VS installed has not been performed (owner action).
-192. Owner: MG-127 real-validation sub-gate 'human listening review' is pending: Human listening review not performed.
-193. Owner: MG-129 real-validation sub-gate 'real overnight campaign' is pending: Real 8-job campaign (~48 s) interrupted and resumed with measured CPU/GPU (.autonomy/evidence/MG-129/real-campaign/); no overnight run performed.
-194. Owner: MG-135 real-validation sub-gate 'clean machine install' is pending: provide real evidence or record not_applicable with a reason
-195. Owner: MG-294 real-validation sub-gate 'real speaker and approved instrument validation' is pending: Real FluidSynth renders done (see MG-098 evidence); the local speaker check and listening are human-only and pending (owner listening session).
-196. Owner: MG-299 real-validation sub-gate 'clean Windows VM' is pending: owner action: run scripts/owner/hyperv-clean-vm.ps1 as admin (dry run verified)
-197. Owner: MG-302 real-validation sub-gate 'native actual GUI screenshot inventory' is pending: provide real evidence or record not_applicable with a reason
-198. Owner: MG-314 real-validation sub-gate 'native measured task baseline' is pending: provide real evidence or record not_applicable with a reason
-199. Owner: MG-351 real-validation sub-gate 'optional actual hardware power-cut validation; simulated tests separate' is pending: owner action: Stop-VM -TurnOff power-cut test automated in scripts/owner/hyperv-clean-vm.ps1 (guest caches lost; host and drive caches not cut); not run
-200. Owner: MG-429 real-validation sub-gate 'native GPU and remote desktop evidence' is pending: RDP timing interrupted by concurrent benchmarks (numbers discarded); NVIDIA OpenGL 4.6 available in RDP, Auto still chooses software; rerun pending a quiet host; owner action: scripts/owner/gpu-console-check.ps1 at the console
-201. Owner: MG-431 real-validation sub-gate 'native visual/interaction smoke' is pending: Automated integration gate passed with a native screenshot; the interactive visual check by a person is owner-pending.
-202. Owner: MG-521 real-validation sub-gate 'actual MIDI input device' is pending: owner action: install loopMIDI (needs admin for its driver) and run scripts/owner/midi-device-check.ps1 (virtual round trip, then a physical device); probe and script ready
-203. Owner: MG-523 real-validation sub-gate 'actual MIDI output device' is pending: owner action: install loopMIDI (needs admin for its driver) and run scripts/owner/midi-device-check.ps1 (virtual round trip, then a physical device); probe and script ready
-204. Owner: MG-526 real-validation sub-gate 'actual speaker/DAW validation as available' is pending: Actual offline renderer evidence recorded; REAPER 7.86 DAW import observed 2026-12-01 (see MG-104 reaper-20261201T2020Z); speaker listening and hardware device loss remain owner-pending.
-205. Owner: MG-540 real-validation sub-gate 'owner Narrator walkthrough' is pending: automated Axe.Windows scan recorded; Narrator NR1-NR5 and high contrast HC1-HC3 owner-pending (nothing listened to)
-206. Owner: MG-541 real-validation sub-gate 'owner accessibility walkthrough' is pending: Axe.Windows CLI 2.4.2 automated scan: default shell 5, classic 35 rule errors, all from Qt's UIA bridge (TabItem exposes Invoke; hidden-header table corner cell has an empty rectangle); keyboard-only pass, Narrator and FastPass tab stops stay owner-pending
-207. Owner: MG-567 real-validation sub-gate 'clean machine transfer if available' is pending: provide real evidence or record not_applicable with a reason
-208. Owner: MG-569 real-validation sub-gate 'owner feedback/listening, optional' is pending: provide real evidence or record not_applicable with a reason
-209. Owner: MG-571 real-validation sub-gate 'owner release approvals and real validation' is pending: provide real evidence or record not_applicable with a reason
-210. Owner: MG-579 real-validation sub-gate 'clean Windows VM and distribution rights' is pending: provide real evidence or record not_applicable with a reason
-211. Owner: MG-608 real-validation sub-gate 'owner Narrator checks' is pending: provide real evidence or record not_applicable with a reason
-212. Owner: MG-609 real-validation sub-gate 'owner visual review of native screenshots' is pending: provide real evidence or record not_applicable with a reason
-213. Owner: Round 4 owner check NR-R4 (Narrator over the Round 4 surfaces) is owner-pending; procedure: docs/lab/engineering/rounds/round4/accessibility-gate.md; tracked by MG-608 real-validation sub-gate(s).
-214. Owner: Round 4 owner check HC-R4 (High-contrast walk-through of the Round 4 surfaces) is owner-pending; procedure: docs/lab/engineering/rounds/round4/accessibility-gate.md; tracked by MG-608 real-validation sub-gate(s).
-215. Owner: Round 4 owner check AX-R4 (Axe.Windows or FastPass scan of the Round 4 dialogs (owner-installed tool)) is owner-pending; procedure: docs/lab/engineering/rounds/round4/accessibility-gate.md; tracked by MG-608 real-validation sub-gate(s).
-216. Owner: Round 4 owner check SCREENSHOT-REVIEW (Owner visual review of the native screenshots) is owner-pending; procedure: docs/lab/engineering/rounds/round4/handoff.md; tracked by MG-609 real-validation sub-gate(s).
-217. Owner: Round 4 owner check LISTENING (Owner listening with approved instruments and speakers) is owner-pending; procedure: docs/lab/owner/owner-validation.md; tracked by MG-092, MG-127, MG-294 real-validation sub-gate(s).
-218. Owner: Round 4 owner check MIDI-DEVICE (Actual MIDI input and output device (loopMIDI, then a physical device)) is owner-pending; procedure: scripts/owner/midi-device-check.ps1; tracked by MG-521, MG-523 real-validation sub-gate(s).
-219. Owner: Round 4 owner check GPU-CONSOLE (GPU check at the physical console on a quiet host) is owner-pending; procedure: scripts/owner/gpu-console-check.ps1; tracked by MG-429 real-validation sub-gate(s).
-220. Owner: Round 4 owner check CLEAN-VM (Clean Windows VM install and launch) is owner-pending; procedure: scripts/owner/hyperv-clean-vm.ps1; tracked by MG-123, MG-299, MG-579 real-validation sub-gate(s).
-221. Owner: Round 4 owner check POWER-CUT (Power-cut recovery (virtual power cut; physical optional)) is owner-pending; procedure: scripts/owner/hyperv-clean-vm.ps1; tracked by MG-351 real-validation sub-gate(s).
-222. Owner: Round 4 owner check ABLETON-IMPORT (Ableton Live manual import of the production exports (no ledger sub-gate; MG-295 note)) is owner-pending; procedure: docs/production/daw-import-checklist.md; tracked by no ledger sub-gate (record evidence before it can count).
-223. Owner: Round 5 owner check BLIND-LISTENING-R5 (Owner blind A/B listening of the Round 5 songs with the preference loop) is owner-pending; procedure: docs/lab/owner/listening-loop.md; tracked by no ledger sub-gate (record evidence before it can count).
-224. Owner: Round 5 owner check PROMPT-AB-R5 (Real prompt A/Bs of the prompt kit and the songwriter guide under an owner cap (no benefit claimed before the result)) is owner-pending; procedure: specs/625-mg-625-prompt-kit-in-the-product/contracts/ab-protocol.md; tracked by no ledger sub-gate (record evidence before it can count).
-225. Owner: none for MG-010 (Withdrawn by owner decision. It stays blocked.)
-226. Owner: MG-135 release candidate stays blocked (Release candidate ZIP (MidiGenesis-0.1.0-win64.zip) builds and passes install/launch checks on the dev host with Qt and toolchain removed from PATH, but acceptance requires an install on a clean native Windows machine, and tagging/publishing needs owner authorization. Distribution is also on license hold (LGPL source-offer mechanism, VC++ redistribution confirmation)). Decide whether and when to authorize a release; until then nothing is tagged or published.
-227. Owner: no tag, release or publication will be made by automation; authorize any release separately and explicitly.
+163. Lead: land, gate and record MG-846 (Checks batch: UX glossary, trust language, task analysis, journeys and task success); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).
+164. Lead: land, gate and record MG-847 (Checks batch: accessibility review, owner walkthrough and screenshot inventory); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).
+165. Lead: land, gate and record MG-848 (Checks batch: governance core (architecture, Qt-free core, privacy, threat model)); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).
+166. Lead: land, gate and record MG-849 (Checks batch: user guides (guide facts, audit facts, audit fields, song and album guide)); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).
+167. Lead: land, gate and record MG-850 (Checks batch: round 3-5 research and the round 3 guides); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).
+168. Lead: land, gate and record MG-851 (Checks batch: handoffs and the evaluation protocol); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).
+169. Lead: land, gate and record MG-852 (Checks batch: performance report checks); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).
+170. Lead: land, gate and record MG-853 (Checks batch: docs check, MGL grammar, release docs and online-offer docs); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).
+171. Lead: land, gate and record MG-854 (Checks batch: research register, source register and research review); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).
+172. Lead: land, gate and record MG-855 (Checks batch: round 4 and 5 doc checks (panel reference, A/B guides, journeys, accessibility gate)); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).
+173. Lead: land, gate and record MG-856 (Release tools: Qt attribution at install, package check, SBOM and distribution); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).
+174. Lead: land, gate and record MG-857 (Release tools: offline probe, release readiness and the release regression runner); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).
+175. Lead: land, gate and record MG-858 (Release tools: gate evidence and the quality gate); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).
+176. Lead: land, gate and record MG-859 (Goldens, re-pin cause and lab binaries drop); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).
+177. Lead: land, gate and record MG-860 (MusicXML schema validation with libxml2); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).
+178. Lead: land, gate and record MG-862 (Checks batch: metric validity table, role toolsets doc and DAW report comparers); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).
+179. Lead: land, gate and record MG-864 (Performance, timing and campaign runners as CMake scripts); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).
+180. Lead: land, gate and record MG-865 (DAW import runners and owner device checks as CMake scripts); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).
+181. Lead: land, gate and record MG-866 (Round 6 Python test folders to CTest: claims docs, hardening, holdout seal, fixture manifest, style bands); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).
+182. Lead: land, gate and record MG-867 (Retire the round 3-5 migration audits and the R1/R2 frozen-history checks); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).
+183. Lead: land, gate and record MG-868 (Portability guard for the tooling); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).
+184. Lead: land, gate and record MG-869 (Close: no Python or PowerShell tooling outside the allowed places, docs switched, wrappers removed); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).
+185. Lead: after the last feature is recorded on clean main, run `python -I scripts/final_reconcile.py verify --require-complete`, then `write`, commit the report and run `check`.
+186. Owner: MG-092 real-validation sub-gate 'real rendered audio comparison' is pending: Synth renders and descriptors are real computation; cross-engine listening comparison with approved instruments not yet performed
+187. Owner: MG-099 real-validation sub-gate 'real audio device smoke' is pending: Real default output smoke: device 'Remote Audio' (remote-session redirection) started and consumed 142404 bytes; audibility not confirmed by a human; local speaker test pending
+188. Owner: MG-123 real-validation sub-gate 'clean Windows VM launch' is pending: Clean-PATH launch of the installed package and extracted ZIP passed on the dev host; a run on a clean Windows VM without Qt/VS installed has not been performed (owner action).
+189. Owner: MG-127 real-validation sub-gate 'human listening review' is pending: Human listening review not performed.
+190. Owner: MG-129 real-validation sub-gate 'real overnight campaign' is pending: Real 8-job campaign (~48 s) interrupted and resumed with measured CPU/GPU (.autonomy/evidence/MG-129/real-campaign/); no overnight run performed.
+191. Owner: MG-135 real-validation sub-gate 'clean machine install' is pending: provide real evidence or record not_applicable with a reason
+192. Owner: MG-294 real-validation sub-gate 'real speaker and approved instrument validation' is pending: Real FluidSynth renders done (see MG-098 evidence); the local speaker check and listening are human-only and pending (owner listening session).
+193. Owner: MG-299 real-validation sub-gate 'clean Windows VM' is pending: owner action: run scripts/owner/hyperv-clean-vm.ps1 as admin (dry run verified)
+194. Owner: MG-302 real-validation sub-gate 'native actual GUI screenshot inventory' is pending: provide real evidence or record not_applicable with a reason
+195. Owner: MG-314 real-validation sub-gate 'native measured task baseline' is pending: provide real evidence or record not_applicable with a reason
+196. Owner: MG-351 real-validation sub-gate 'optional actual hardware power-cut validation; simulated tests separate' is pending: owner action: Stop-VM -TurnOff power-cut test automated in scripts/owner/hyperv-clean-vm.ps1 (guest caches lost; host and drive caches not cut); not run
+197. Owner: MG-429 real-validation sub-gate 'native GPU and remote desktop evidence' is pending: RDP timing interrupted by concurrent benchmarks (numbers discarded); NVIDIA OpenGL 4.6 available in RDP, Auto still chooses software; rerun pending a quiet host; owner action: scripts/owner/gpu-console-check.ps1 at the console
+198. Owner: MG-431 real-validation sub-gate 'native visual/interaction smoke' is pending: Automated integration gate passed with a native screenshot; the interactive visual check by a person is owner-pending.
+199. Owner: MG-521 real-validation sub-gate 'actual MIDI input device' is pending: owner action: install loopMIDI (needs admin for its driver) and run scripts/owner/midi-device-check.ps1 (virtual round trip, then a physical device); probe and script ready
+200. Owner: MG-523 real-validation sub-gate 'actual MIDI output device' is pending: owner action: install loopMIDI (needs admin for its driver) and run scripts/owner/midi-device-check.ps1 (virtual round trip, then a physical device); probe and script ready
+201. Owner: MG-526 real-validation sub-gate 'actual speaker/DAW validation as available' is pending: Actual offline renderer evidence recorded; REAPER 7.86 DAW import observed 2026-12-01 (see MG-104 reaper-20261201T2020Z); speaker listening and hardware device loss remain owner-pending.
+202. Owner: MG-540 real-validation sub-gate 'owner Narrator walkthrough' is pending: automated Axe.Windows scan recorded; Narrator NR1-NR5 and high contrast HC1-HC3 owner-pending (nothing listened to)
+203. Owner: MG-541 real-validation sub-gate 'owner accessibility walkthrough' is pending: Axe.Windows CLI 2.4.2 automated scan: default shell 5, classic 35 rule errors, all from Qt's UIA bridge (TabItem exposes Invoke; hidden-header table corner cell has an empty rectangle); keyboard-only pass, Narrator and FastPass tab stops stay owner-pending
+204. Owner: MG-567 real-validation sub-gate 'clean machine transfer if available' is pending: provide real evidence or record not_applicable with a reason
+205. Owner: MG-569 real-validation sub-gate 'owner feedback/listening, optional' is pending: provide real evidence or record not_applicable with a reason
+206. Owner: MG-571 real-validation sub-gate 'owner release approvals and real validation' is pending: provide real evidence or record not_applicable with a reason
+207. Owner: MG-579 real-validation sub-gate 'clean Windows VM and distribution rights' is pending: provide real evidence or record not_applicable with a reason
+208. Owner: MG-608 real-validation sub-gate 'owner Narrator checks' is pending: provide real evidence or record not_applicable with a reason
+209. Owner: MG-609 real-validation sub-gate 'owner visual review of native screenshots' is pending: provide real evidence or record not_applicable with a reason
+210. Owner: Round 4 owner check NR-R4 (Narrator over the Round 4 surfaces) is owner-pending; procedure: docs/lab/engineering/rounds/round4/accessibility-gate.md; tracked by MG-608 real-validation sub-gate(s).
+211. Owner: Round 4 owner check HC-R4 (High-contrast walk-through of the Round 4 surfaces) is owner-pending; procedure: docs/lab/engineering/rounds/round4/accessibility-gate.md; tracked by MG-608 real-validation sub-gate(s).
+212. Owner: Round 4 owner check AX-R4 (Axe.Windows or FastPass scan of the Round 4 dialogs (owner-installed tool)) is owner-pending; procedure: docs/lab/engineering/rounds/round4/accessibility-gate.md; tracked by MG-608 real-validation sub-gate(s).
+213. Owner: Round 4 owner check SCREENSHOT-REVIEW (Owner visual review of the native screenshots) is owner-pending; procedure: docs/lab/engineering/rounds/round4/handoff.md; tracked by MG-609 real-validation sub-gate(s).
+214. Owner: Round 4 owner check LISTENING (Owner listening with approved instruments and speakers) is owner-pending; procedure: docs/lab/owner/owner-validation.md; tracked by MG-092, MG-127, MG-294 real-validation sub-gate(s).
+215. Owner: Round 4 owner check MIDI-DEVICE (Actual MIDI input and output device (loopMIDI, then a physical device)) is owner-pending; procedure: scripts/owner/midi-device-check.ps1; tracked by MG-521, MG-523 real-validation sub-gate(s).
+216. Owner: Round 4 owner check GPU-CONSOLE (GPU check at the physical console on a quiet host) is owner-pending; procedure: scripts/owner/gpu-console-check.ps1; tracked by MG-429 real-validation sub-gate(s).
+217. Owner: Round 4 owner check CLEAN-VM (Clean Windows VM install and launch) is owner-pending; procedure: scripts/owner/hyperv-clean-vm.ps1; tracked by MG-123, MG-299, MG-579 real-validation sub-gate(s).
+218. Owner: Round 4 owner check POWER-CUT (Power-cut recovery (virtual power cut; physical optional)) is owner-pending; procedure: scripts/owner/hyperv-clean-vm.ps1; tracked by MG-351 real-validation sub-gate(s).
+219. Owner: Round 4 owner check ABLETON-IMPORT (Ableton Live manual import of the production exports (no ledger sub-gate; MG-295 note)) is owner-pending; procedure: docs/production/daw-import-checklist.md; tracked by no ledger sub-gate (record evidence before it can count).
+220. Owner: Round 5 owner check BLIND-LISTENING-R5 (Owner blind A/B listening of the Round 5 songs with the preference loop) is owner-pending; procedure: docs/lab/owner/listening-loop.md; tracked by no ledger sub-gate (record evidence before it can count).
+221. Owner: Round 5 owner check PROMPT-AB-R5 (Real prompt A/Bs of the prompt kit and the songwriter guide under an owner cap (no benefit claimed before the result)) is owner-pending; procedure: specs/625-mg-625-prompt-kit-in-the-product/contracts/ab-protocol.md; tracked by no ledger sub-gate (record evidence before it can count).
+222. Owner: none for MG-010 (Withdrawn by owner decision. It stays blocked.)
+223. Owner: MG-135 release candidate stays blocked (Release candidate ZIP (MidiGenesis-0.1.0-win64.zip) builds and passes install/launch checks on the dev host with Qt and toolchain removed from PATH, but acceptance requires an install on a clean native Windows machine, and tagging/publishing needs owner authorization. Distribution is also on license hold (LGPL source-offer mechanism, VC++ redistribution confirmation)). Decide whether and when to authorize a release; until then nothing is tagged or published.
+224. Owner: no tag, release or publication will be made by automation; authorize any release separately and explicitly.

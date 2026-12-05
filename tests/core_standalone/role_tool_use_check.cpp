@@ -3,7 +3,7 @@
 // tool loop; tools off, no tool use or too little budget -> the single request; budget refusal mid-loop sends nothing
 // further; cancellation stops the loop; a propose call becomes a staged session proposal (nothing applied); locked
 // material is refused; analysis roles cannot propose. Scripted mock providers only - no real or paid provider request.
-// `role_tool_use_check --json` prints the table JSON for scripts/role_toolsets_doc.py. Links mg_mcp (registry resolver).
+// `role_tool_use_check --json` prints the table JSON for `mg_repo_check role-toolsets-doc` (core.role_toolsets_doc). Links mg_mcp (registry resolver).
 #include "mg_test_main.h"
 #include <algorithm>
 #include <atomic>

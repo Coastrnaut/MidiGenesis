@@ -16,3 +16,8 @@ add_executable(mg_repo_check
 target_include_directories(mg_repo_check PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
 target_link_libraries(mg_repo_check PRIVATE mg_core)
 mg_apply_flags(mg_repo_check)
+# MG-862 (R6-280): the DAW report comparers (checks/daw_reports.cpp) read MIDI with the independent SMF reader of the
+# file-format oracles (MG-861), never mg_core's reader; both sources are standard C++ only.
+target_sources(mg_repo_check PRIVATE
+    "${PROJECT_SOURCE_DIR}/tests/oracles/fileformat/smf.cpp"
+    "${PROJECT_SOURCE_DIR}/tests/oracles/fileformat/sha256.cpp")
