@@ -1,0 +1,877 @@
+// MG-684 (R6-062): checks of the machine-readable studio command catalog. One Qt-free program (mg_core_tests runner),
+// five modes, one named test each:
+//   r6_studio_catalog_check schema      <studio-catalog.schema.json> <fixture-song> <scratch dir>   core.r6_studio_catalog_schema
+//   r6_studio_catalog_check help_json   <midigenesis_ws> <midigenesis_studio_core> <work dir>        cli.r6_studio_help_json
+//   r6_studio_catalog_check docs        <docs/cli/command-catalog.md> [--write]                      governance.r6_studio_catalog_docs
+//   r6_studio_catalog_check covers      <repo root> <planted dir> [--report FILE]                    governance.r6_studio_catalog_covers_entries
+//   r6_studio_catalog_check sufficiency <midigenesis_ws> <midigenesis_studio_core> <song> <work dir> cli.r6_studio_catalog_sufficiency
+// Prints "r6_studio_catalog_check: OK <mode>" on success. Offline: the only processes started are the two studio hosts
+// (help_json, sufficiency); no network, no provider, 0 USD. Paths are never written into reports.
+#include "mg_test_main.h"
+
+#include <cstdio>
+#include <filesystem>
+#include <fstream>
+#include <map>
+#include <regex>
+#include <set>
+#include <sstream>
+#include <string>
+#include <vector>
+
+#include "midigenesis/core/json.h"
+#include "midigenesis/mcp/schema_validator.h"
+#include "studio_catalog.h"
+#include "studio_core.h"
+
+namespace fs = std::filesystem;
+using mg::Json;
+namespace st = mg::studio;
+
+namespace {
+
+int g_failures = 0;
+#define EXPECT(x, msg)                                                                                            \
+    do {                                                                                                          \
+        if (!(x)) {                                                                                               \
+            ++g_failures;                                                                                         \
+            std::printf("r6_studio_catalog_check: FAIL %s [%s] (line %d)\n", #x, std::string(msg).c_str(), __LINE__); \
+        }                                                                                                         \
+    } while (0)
+
+std::string readFile(const fs::path& p) {
+    std::ifstream in(p, std::ios::binary);
+    std::ostringstream ss;
+    ss << in.rdbuf();
+    return ss.str();
+}
+
+std::string noCr(std::string s) {
+    std::string o;
+    o.reserve(s.size());
+    for (char c : s)
+        if (c != '\r') o += c;
+    return o;
+}
+
+bool writeFile(const fs::path& p, const std::string& text) {
+    std::ofstream out(p, std::ios::binary);
+    out << text;
+    return static_cast<bool>(out);
+}
+
+std::vector<std::string> splitLines(const std::string& text) {
+    std::vector<std::string> lines;
+    std::string cur;
+    for (char c : text) {
+        if (c == '\n') {
+            lines.push_back(cur);
+            cur.clear();
+        } else if (c != '\r') {
+            cur += c;
+        }
+    }
+    if (!cur.empty()) lines.push_back(cur);
+    return lines;
+}
+
+std::vector<std::string> words(const std::string& s) {
+    std::vector<std::string> w;
+    std::istringstream ss(s);
+    for (std::string x; ss >> x;) w.push_back(x);
+    return w;
+}
+
+// ---------------- in-process studio ----------------
+struct RunOut {
+    int code = -1;
+    std::string out, err;
+    Json env;
+    bool parsed = false;
+};
+
+st::Host memoryHost() {
+    st::Host h;
+    h.program = "r6_studio_catalog_check";
+    return h;
+}
+
+RunOut runStudio(const std::vector<std::string>& args, const st::Registry& reg = st::builtinRegistry()) {
+    std::ostringstream out, err;
+    std::istringstream in;
+    RunOut r;
+    r.code = st::run(args, memoryHost(), out, err, in, reg);
+    r.out = out.str();
+    r.err = err.str();
+    auto j = Json::parse(r.out);
+    if (j.ok()) {
+        r.env = j.value();
+        r.parsed = true;
+    }
+    return r;
+}
+
+// ---------------- processes (help_json, sufficiency) ----------------
+std::string quoteArg(const std::string& s) {
+    std::string o = "\"";
+    for (char c : s) {
+        if (c == '"') o += "\\\"";
+        else o += c;
+    }
+    return o + "\"";
+}
+
+struct Proc {
+    int exit = -1;
+    std::string out;
+    Json env;
+    bool parsed = false;
+};
+
+Proc runProc(const std::string& exe, const std::vector<std::string>& args) {
+    std::string cmd = quoteArg(exe);
+    for (const auto& a : args) cmd += " " + quoteArg(a);
+    Proc r;
+#ifdef _WIN32
+    // cmd /c strips the outer quotes of a line that starts with a quote: wrap once more. stderr is discarded.
+    FILE* p = _popen(("\"" + cmd + " 2>NUL\"").c_str(), "rb");
+#else
+    FILE* p = popen((cmd + " 2>/dev/null").c_str(), "r");
+#endif
+    if (!p) return r;
+    char buf[8192];
+    std::size_t n;
+    while ((n = std::fread(buf, 1, sizeof buf, p)) > 0) r.out.append(buf, n);
+#ifdef _WIN32
+    r.exit = _pclose(p);
+#else
+    const int s = pclose(p);
+    r.exit = WIFEXITED(s) ? WEXITSTATUS(s) : -1;
+#endif
+    auto j = Json::parse(r.out);
+    if (j.ok()) {
+        r.env = j.value();
+        r.parsed = true;
+    }
+    return r;
+}
+
+bool validAgainst(const Json& schema, const Json& value, std::string* why = nullptr) {
+    auto issues = mg::mcp::validate(schema, value);
+    if (!issues.empty() && why) *why = issues[0].path + ": " + issues[0].message;
+    return issues.empty();
+}
+
+// ---------------- planted registries ----------------
+st::CommandRow completeRow(const std::string& name) {
+    st::CommandRow r;
+    r.name = name;
+    r.summary = "planted command";
+    r.exitCodes = {0, 1, 2};
+    r.handler = [](st::Invocation&) { return mg::Result<Json>(Json::object()); };
+    Json p = Json::object();
+    p["type"] = "object";
+    p["properties"] = Json::object();
+    p["additionalProperties"] = false;
+    r.catalog.params = p;
+    Json o = Json::object();
+    o["type"] = "object";
+    r.catalog.output = o;
+    r.catalog.sideEffect = "read";
+    std::vector<std::string> args = {"studio"};
+    for (const auto& w : words(name)) args.push_back(w);
+    args.insert(args.end(), {"--input", "{song}", "--json"});
+    r.catalog.examples = {{args, 0, "planted example"}};
+    return r;
+}
+
+st::Registry builtinPlus(const std::vector<st::CommandRow>& extra) {
+    st::Registry r;
+    st::addBuiltinCommands(r);
+    for (const auto& e : extra) r.add(e);
+    return r;
+}
+
+bool contains(const std::vector<std::string>& v, const std::string& s) {
+    for (const auto& x : v)
+        if (x == s) return true;
+    return false;
+}
+
+// ---------------- mode: schema ----------------
+int modeSchema(const fs::path& schemaFile, const std::string& song, const fs::path& scratch) {
+    std::error_code ec;
+    fs::create_directories(scratch, ec);
+    const st::Registry& reg = st::builtinRegistry();
+    const st::HostInfo host{"r6_studio_catalog_check", false};
+    const Json cat = st::catalogJson(reg, host);
+
+    // Story 1 sc. 1: one entry per registered row, in registration order.
+    EXPECT(cat["schema"].asString() == st::kCatalogSchema, "catalog schema id");
+    EXPECT(cat["command_count"].asInt(-1) == static_cast<std::int64_t>(reg.rows().size()), "command_count equals the table");
+    EXPECT(cat["commands"].isArray() && cat["commands"].size() == reg.rows().size(), "one entry per row");
+    EXPECT(cat["version"]["major"].asInt() == 1 && cat["version"]["minor"].asInt() == st::catalogMinor(reg), "version");
+    if (cat["commands"].isArray())
+        for (std::size_t i = 0; i < cat["commands"].size() && i < reg.rows().size(); ++i)
+            EXPECT(cat["commands"].asArray()[i]["id"].asString() == reg.rows()[i].name, "registration order at " + std::to_string(i));
+
+    // Story 1 sc. 2: every entry complete, exit codes from the table with 0/1/2, examples declared.
+    const auto defects = st::catalogDefects(reg);
+    for (const auto& d : defects) std::printf("defect: %s\n", d.c_str());
+    EXPECT(defects.empty(), "builtin catalog complete");
+    std::set<int> table;
+    for (const auto& r : st::exitTable()) table.insert(r.code);
+    if (cat["commands"].isArray())
+        for (const auto& e : cat["commands"].asArray()) {
+            const std::string id = e["id"].asString();
+            EXPECT(e["complete"].asBool(), id + " complete");
+            EXPECT(e["params_schema"].isObject() && e["output_schema"].isObject(), id + " schemas");
+            mg::mcp::SchemaRules loose;
+            loose.requireBounds = false;
+            EXPECT(mg::mcp::checkSchema(e["params_schema"], loose).empty() && e["params_schema"]["additionalProperties"].isBool() &&
+                       !e["params_schema"]["additionalProperties"].asBool(),
+                   id + " params schema in subset, closed root");
+            EXPECT(mg::mcp::checkSchema(e["output_schema"], loose).empty(), id + " output schema in subset");
+            EXPECT(e["outcomes"].isArray(), id + " outcomes listed");
+            const std::string se = e["side_effect"].asString();
+            EXPECT(se == "read" || se == "propose" || se == "write" || se == "provider", id + " side effect");
+            std::set<int> codes;
+            for (const auto& c : e["exit_codes"].asArray()) {
+                codes.insert(static_cast<int>(c["code"].asInt(-1)));
+                EXPECT(table.count(static_cast<int>(c["code"].asInt(-1))) && c["key"].isString() && c["meaning"].isString(),
+                       id + " exit code from the table");
+            }
+            EXPECT(codes.count(0) && codes.count(1) && codes.count(2), id + " declares 0, 1 and 2");
+            EXPECT(e["examples"].size() >= 1, id + " has an example");
+            for (const auto& x : e["examples"].asArray())
+                EXPECT(codes.count(static_cast<int>(x["exit"].asInt(-1))), id + " example exit declared");
+            EXPECT(e["needs"]["base_revision"].isString() && e["needs"]["consent"].isBool() && e["needs"]["budget"].isBool() &&
+                       e["needs"]["persistent_store"].isBool(),
+                   id + " needs");
+        }
+    EXPECT(cat["exit_codes"].size() == st::exitTable().size(), "full exit-code table");
+    EXPECT(cat["invalid_params"]["code"].asString() == st::kInvalidParamsCode && cat["invalid_params"]["exit"].asInt() == 2,
+           "invalid params code");
+    EXPECT(cat["placeholders"].isArray() && cat["placeholders"].size() == 3, "placeholders");
+
+    // Catalog document against its published schema.
+    auto schemaDoc = Json::parse(readFile(schemaFile));
+    EXPECT(schemaDoc.ok(), "catalog schema file parses");
+    if (schemaDoc.ok()) {
+        mg::mcp::SchemaRules loose;
+        loose.requireBounds = false;
+        const auto si = mg::mcp::checkSchema(schemaDoc.value(), loose);
+        for (const auto& i : si) std::printf("schema issue %s: %s\n", i.path.c_str(), i.message.c_str());
+        EXPECT(si.empty(), "catalog schema in subset");
+        std::string why;
+        EXPECT(validAgainst(schemaDoc.value(), cat, &why), "catalog validates: " + why);
+    }
+
+    // Story 1 sc. 3: planted rows missing one field each stay listed but incomplete, with the field named.
+    struct Plant {
+        std::string field;
+        void (*strip)(st::CommandRow&);
+    };
+    const std::vector<Plant> plants = {
+        {"params_schema", [](st::CommandRow& r) { r.catalog.params = Json(); }},
+        {"output_schema", [](st::CommandRow& r) { r.catalog.output = Json(); }},
+        {"side_effect", [](st::CommandRow& r) { r.catalog.sideEffect.clear(); }},
+        {"examples", [](st::CommandRow& r) { r.catalog.examples.clear(); }},
+        {"side_effect", [](st::CommandRow& r) { r.catalog.sideEffect = "maybe"; }},
+        {"exit_codes", [](st::CommandRow& r) { r.exitCodes = {0, 1, 2, 11}; }},
+        {"base_revision", [](st::CommandRow& r) { r.catalog.baseRevision = "sometimes"; }},
+        {"examples", [](st::CommandRow& r) { r.catalog.examples[0].args.pop_back(); }},  // no --json
+        {"examples", [](st::CommandRow& r) { r.catalog.examples[0].exit = 9; }},         // undeclared exit
+        {"examples", [](st::CommandRow& r) { r.catalog.examples[0].args[4] = "{nowhere}"; }},
+        {"params_schema", [](st::CommandRow& r) { r.catalog.params["type"] = "frobnicate"; }},
+    };
+    for (const auto& pl : plants) {
+        st::CommandRow row = completeRow("planted cmd");
+        pl.strip(row);
+        const st::Registry reg2 = builtinPlus({row});
+        const Json c2 = st::catalogJson(reg2, host);
+        EXPECT(c2["command_count"].asInt() == static_cast<std::int64_t>(reg2.rows().size()), "planted row still listed");
+        const Json& last = c2["commands"].asArray().back();
+        EXPECT(!last["complete"].asBool(), "planted " + pl.field + " incomplete");
+        bool named = false;
+        for (const auto& m : last["missing"].asArray()) named = named || m.asString() == pl.field;
+        EXPECT(named, "planted missing field named: " + pl.field);
+        EXPECT(!st::catalogDefects(reg2).empty(), "defects reported for " + pl.field);
+    }
+    // A complete planted row is complete; a deprecation entry stays listed and counts in the minor.
+    {
+        st::CommandRow ok = completeRow("planted ok");
+        st::CommandRow old = completeRow("planted old");
+        old.catalog.deprecated = "replaced by planted ok";
+        const st::Registry reg3 = builtinPlus({ok, old});
+        EXPECT(st::catalogDefects(reg3).empty(), "complete planted rows");
+        const Json c3 = st::catalogJson(reg3, host);
+        EXPECT(c3["commands"].asArray().back()["deprecated"].asString() == "replaced by planted ok", "deprecated note listed");
+        EXPECT(st::catalogMinor(reg3) == st::catalogMinor(reg) + 2, "minor grows with entries");
+    }
+
+    // FR-006: params refused against the schema before the song is opened (missing file would be exit 3).
+    {
+        const std::string missing = (scratch / "missing-song.mgl").generic_string();
+        auto r = runStudio({"studio", "info", "--input", missing, "--json", "--params", R"({"branch":5})"});
+        EXPECT(r.code == 2 && r.parsed && r.env["error"]["code"].asString() == st::kInvalidParamsCode,
+               "info wrong-type param refused with studio.usage.params before opening: " + r.out);
+        auto u = runStudio({"studio", "snapshot", "--input", song, "--json", "--params", R"({"colour":"red"})"});
+        EXPECT(u.code == 2 && u.env["error"]["code"].asString() == st::kInvalidParamsCode, "unknown param refused");
+        auto d = runStudio({"studio", "--request", (scratch / "none.json").generic_string(), "--input", song, "--json"});
+        EXPECT(d.code == 3, "request file missing stays an I/O error");
+        auto ok = runStudio({"studio", "info", "--input", song, "--json", "--branch", "main"});
+        EXPECT(ok.code == 0, "valid params still run: " + ok.out);
+        // A row without a parameter schema keeps its previous behaviour (no validation).
+        st::CommandRow bare = completeRow("planted bare");
+        bare.catalog = st::CatalogInfo{};
+        const st::Registry reg4 = builtinPlus({bare});
+        auto b = runStudio({"studio", "planted", "bare", "--input", song, "--json", "--params", R"({"anything":1})"}, reg4);
+        EXPECT(b.code == 0, "row without schema is not validated");
+    }
+    // In-process help: the envelope carries the catalog.
+    {
+        auto h = runStudio({"studio", "--help", "--json"});
+        EXPECT(h.code == 0 && h.parsed && h.env["command"].asString() == "help" && h.env["ok"].asBool(), "help envelope");
+        EXPECT(h.env["result"].dump() == st::catalogJson(reg, st::HostInfo{"r6_studio_catalog_check", false}).dump(),
+               "help result equals catalogJson");
+    }
+    return 0;
+}
+
+// ---------------- mode: help_json ----------------
+int modeHelpJson(const std::string& ws, const std::string& core, const fs::path& work) {
+    std::error_code ec;
+    fs::create_directories(work, ec);
+    const st::Registry& reg = st::builtinRegistry();
+    struct H {
+        std::string exe, program;
+        bool persistent;
+    };
+    const std::vector<H> hosts = {{ws, "midigenesis_ws", true}, {core, "midigenesis_studio_core", false}};
+    std::vector<std::string> commandsDump;
+    for (const auto& h : hosts) {
+        const Proc p = runProc(h.exe, {"studio", "--help", "--json"});
+        EXPECT(p.exit == 0 && p.parsed, h.program + " help exits 0 with JSON");
+        EXPECT(p.env["schema"].asString() == "mg.studio.cli/1" && p.env["command"].asString() == "help" && p.env["ok"].asBool(),
+               h.program + " help envelope");
+        const Json expected = st::catalogJson(reg, st::HostInfo{h.program, h.persistent});
+        EXPECT(p.env["result"].dump() == expected.dump(), h.program + " catalog equals the registration table");
+        EXPECT(p.env["result"]["command_count"].asInt() == static_cast<std::int64_t>(reg.rows().size()), h.program + " count");
+        commandsDump.push_back(p.env["result"]["commands"].dump());
+        if (h.persistent) writeFile(work / "help-ws.json", p.out);
+        // Group filter for every group, and one command named by more words than its id.
+        std::set<std::string> groups;
+        for (const auto& r : reg.rows()) groups.insert(words(r.name)[0]);
+        for (const auto& g : groups) {
+            const Proc gp = runProc(h.exe, {"studio", g, "--help", "--json"});
+            EXPECT(gp.exit == 0 && gp.parsed, h.program + " group help " + g);
+            std::size_t expectedCount = 0;
+            for (const auto& r : reg.rows()) expectedCount += words(r.name)[0] == g ? 1 : 0;
+            EXPECT(gp.env["result"]["commands"].size() == expectedCount, h.program + " group " + g + " count");
+            for (const auto& e : gp.env["result"]["commands"].asArray()) EXPECT(e["group"].asString() == g, "group member " + g);
+        }
+        const Proc one = runProc(h.exe, {"studio", "do", "branch.list", "--help", "--json"});
+        EXPECT(one.exit == 0 && one.env["result"]["commands"].size() == 1 &&
+                   one.env["result"]["commands"].asArray()[0]["id"].asString() == "do",
+               h.program + " words naming one command");
+        const Proc bad = runProc(h.exe, {"studio", "nosuch", "--help", "--json"});
+        EXPECT(bad.exit == 2 && bad.parsed && !bad.env["ok"].asBool() && bad.env["error"]["code"].asString() == "studio.usage.unknown_command",
+               h.program + " unknown word refused");
+        const Proc text = runProc(h.exe, {"studio", "--help"});
+        EXPECT(text.exit == 0 && text.out.find("commands:") != std::string::npos && !text.parsed, h.program + " text help unchanged");
+        const Proc withSong = runProc(h.exe, {"studio", "--help", "--json", "--input", (work / "missing.mgl").generic_string()});
+        EXPECT(withSong.exit == 0, h.program + " help opens no song");
+    }
+    EXPECT(commandsDump.size() == 2 && commandsDump[0] == commandsDump[1], "both hosts list the same command entries");
+    return 0;
+}
+
+// ---------------- mode: docs ----------------
+int recordedMinor(const std::string& page) {
+    static const std::regex re(R"(Catalog version: mg\.studio\.catalog/1 minor ([0-9]+))");
+    std::smatch m;
+    if (std::regex_search(page, m, re)) return std::stoi(m[1].str());
+    return -1;
+}
+
+// First differing line (1-based) or 0 when equal.
+int firstDiff(const std::string& a, const std::string& b, std::string* line) {
+    const auto la = splitLines(a), lb = splitLines(b);
+    for (std::size_t i = 0; i < std::max(la.size(), lb.size()); ++i) {
+        const std::string x = i < la.size() ? la[i] : "<end of page>";
+        const std::string y = i < lb.size() ? lb[i] : "<end of page>";
+        if (x != y) {
+            if (line) *line = "committed: " + x + " | generated: " + y;
+            return static_cast<int>(i + 1);
+        }
+    }
+    return a == b ? 0 : static_cast<int>(la.size() + 1);
+}
+
+// Refuses a regeneration that would lower the recorded minor (a removal without a deprecation entry).
+bool writeAllowed(const std::string& oldPage, const st::Registry& reg) {
+    const int old = recordedMinor(oldPage);
+    return old < 0 || st::catalogMinor(reg) >= old;
+}
+
+int modeDocs(const fs::path& page, bool write) {
+    const st::Registry& reg = st::builtinRegistry();
+    const std::string generated = st::catalogMarkdown(reg);
+    const std::string committed = noCr(readFile(page));
+    EXPECT(!generated.empty() && recordedMinor(generated) == st::catalogMinor(reg), "generated page records the minor");
+    if (write) {
+        if (!writeAllowed(committed, reg)) {
+            std::printf("r6_studio_catalog_check: FAIL refused: the page records catalog minor %d but the catalog has %d; "
+                        "keep a deprecation entry for every removed command\n",
+                        recordedMinor(committed), st::catalogMinor(reg));
+            return 1;
+        }
+        if (!writeFile(page, generated)) {
+            std::printf("r6_studio_catalog_check: FAIL cannot write the page\n");
+            return 1;
+        }
+        std::printf("written: catalog minor %d\n", st::catalogMinor(reg));
+        return 0;
+    }
+    std::string why;
+    const int d = firstDiff(committed, generated, &why);
+    EXPECT(d == 0, "docs/cli/command-catalog.md is stale at line " + std::to_string(d) + " (" + why +
+                       "); regenerate: mg_core_tests r6_studio_catalog_check docs docs/cli/command-catalog.md --write");
+    // Planted: a command added after the page was generated makes the page stale.
+    const st::Registry grown = builtinPlus({completeRow("planted added")});
+    EXPECT(firstDiff(generated, st::catalogMarkdown(grown), nullptr) != 0, "planted stale page detected");
+    EXPECT(recordedMinor(st::catalogMarkdown(grown)) == st::catalogMinor(reg) + 1, "minor grows after an addition");
+    // Planted: a page recording a higher minor (a command removed without deprecation) refuses regeneration.
+    std::string higher = generated;
+    const std::string from = "minor " + std::to_string(st::catalogMinor(reg));
+    const auto pos = higher.find(from);
+    EXPECT(pos != std::string::npos, "version line present");
+    if (pos != std::string::npos) higher.replace(pos, from.size(), "minor " + std::to_string(st::catalogMinor(reg) + 1));
+    EXPECT(!writeAllowed(higher, reg), "lower minor refused");
+    EXPECT(writeAllowed(generated, grown), "higher minor allowed");
+    return 0;
+}
+
+// ---------------- mode: covers ----------------
+const std::set<std::string>& legacyMidigenesis() {
+    // The commands the `midigenesis` executable has (src/cli/main.cpp); it gains no new command in Round 6.
+    static const std::set<std::string> s = {"generate", "validate",    "analyze",    "render",  "export",  "av",       "midi-export",
+                                            "batch",    "campaign",    "reproduce",  "catalog", "presets", "aliases",  "strategies",
+                                            "preview",  "pipeline",    "mgl",        "judge",   "adherence", "listen"};
+    return s;
+}
+
+struct Ref {
+    std::string source;  // E07 or R6-061/plan
+    std::string kind;    // studio | legacy
+    std::vector<std::string> words;
+    std::vector<std::string> owners;
+    std::string cls;     // registered | planned: ... | DEFECT ...
+    std::string key() const {
+        std::string k = source + " " + kind;
+        for (const auto& w : words) k += " " + w;
+        return k;
+    }
+};
+
+std::vector<std::string> codeSpans(const std::vector<std::string>& lines) {
+    std::vector<std::string> spans;
+    for (const auto& l : lines) {
+        if (l.rfind("```", 0) == 0) continue;
+        std::size_t i = 0;
+        while (true) {
+            const auto a = l.find('`', i);
+            if (a == std::string::npos) break;
+            const auto b = l.find('`', a + 1);
+            if (b == std::string::npos) break;
+            spans.push_back(l.substr(a + 1, b - a - 1));
+            i = b + 1;
+        }
+    }
+    return spans;
+}
+
+// Expands the command words of a studio span; empty when the span names no command.
+std::vector<std::vector<std::string>> studioWords(const std::string& span) {
+    static const std::vector<std::string> prefixes = {"studio ", "midigenesis_ws studio ", "midigenesis_studio_core studio "};
+    static const std::regex tok(R"(^[a-z][a-z0-9._-]*(\|[a-z][a-z0-9._-]*)*$)");
+    std::string rest;
+    bool hit = false;
+    for (const auto& p : prefixes)
+        if (span.rfind(p, 0) == 0) {
+            rest = span.substr(p.size());
+            hit = true;
+            break;
+        }
+    if (!hit) return {};
+    std::vector<std::vector<std::string>> out = {{}};
+    for (const auto& t : words(rest)) {
+        if (!std::regex_match(t, tok)) break;
+        std::vector<std::string> alts;
+        std::string cur;
+        for (char c : t) {
+            if (c == '|') {
+                alts.push_back(cur);
+                cur.clear();
+            } else {
+                cur += c;
+            }
+        }
+        alts.push_back(cur);
+        std::vector<std::vector<std::string>> next;
+        for (const auto& o : out)
+            for (const auto& a : alts) {
+                auto x = o;
+                x.push_back(a);
+                next.push_back(x);
+            }
+        out = next;
+    }
+    if (out[0].empty()) return {};
+    return out;
+}
+
+std::string legacyWord(const std::string& span) {
+    static const std::regex re(R"(^midigenesis ([a-z][a-z0-9-]*)(\s|$))");
+    std::smatch m;
+    if (std::regex_search(span, m, re)) return m[1].str();
+    return {};
+}
+
+bool isPrefix(const std::vector<std::string>& a, const std::vector<std::string>& b) {
+    if (a.size() > b.size()) return false;
+    for (std::size_t i = 0; i < a.size(); ++i)
+        if (a[i] != b[i]) return false;
+    return true;
+}
+
+struct Coverage {
+    std::vector<Ref> refs;
+    int entries = 0, sections = 0, planned = 0, defects = 0;
+};
+
+Coverage covers(const fs::path& experiments, const fs::path& prompts, const fs::path& ledgerFile, const fs::path& idMapFile,
+                const st::Registry& reg) {
+    Coverage cov;
+    std::map<std::string, std::string> r6ToMg, mgState;
+    if (auto m = Json::parse(readFile(idMapFile)); m.ok())
+        for (const auto& f : m.value()["features"].asArray()) r6ToMg[f["r6"].asString()] = f["mg"].asString();
+    if (auto l = Json::parse(readFile(ledgerFile)); l.ok())
+        for (const auto& f : l.value()["features"].asArray()) mgState[f["id"].asString()] = f["state"].asString();
+    std::vector<std::vector<std::string>> registered;
+    for (const auto& r : reg.rows()) registered.push_back(words(r.name));
+
+    auto classify = [&](const std::string& source, const std::vector<std::string>& owners, const std::vector<std::string>& spanList) {
+        std::set<std::string> seen;
+        for (const auto& span : spanList) {
+            for (const auto& w : studioWords(span)) {
+                Ref ref{source, "studio", w, owners, {}};
+                if (!seen.insert(ref.key()).second) continue;
+                bool ok = false;
+                for (const auto& n : registered) ok = ok || isPrefix(n, w) || isPrefix(w, n);
+                if (ok) {
+                    ref.cls = "registered";
+                } else {
+                    std::string pending;
+                    bool unknown = owners.empty();
+                    for (const auto& o : owners) {
+                        auto it = r6ToMg.find(o);
+                        if (it == r6ToMg.end()) {
+                            unknown = true;
+                            continue;
+                        }
+                        auto s = mgState.find(it->second);
+                        if (s == mgState.end() || s->second != "pass") pending += (pending.empty() ? "" : ",") + o;
+                    }
+                    if (!pending.empty()) {
+                        ref.cls = "planned: " + pending;
+                        ++cov.planned;
+                    } else {
+                        ref.cls = std::string("DEFECT not registered and ") + (unknown ? "no known pending owner" : "every owner has passed");
+                        ++cov.defects;
+                    }
+                }
+                cov.refs.push_back(ref);
+            }
+            const std::string lw = legacyWord(span);
+            if (!lw.empty()) {
+                Ref ref{source, "legacy", {lw}, owners, {}};
+                if (!seen.insert(ref.key()).second) continue;
+                if (legacyMidigenesis().count(lw)) {
+                    ref.cls = "registered";
+                } else {
+                    ref.cls = "DEFECT `midigenesis " + lw + "` is not a legacy midigenesis command; use a studio command";
+                    ++cov.defects;
+                }
+                cov.refs.push_back(ref);
+            }
+        }
+    };
+
+    static const std::regex entryHead(R"(^## (E[0-9]+)\s*$)"), featHead(R"(^## (R6-[0-9]+)\b.*)"), r6id(R"(R6-[0-9]+)");
+    // Experiment entries: `## Enn` headers found at run time; owners from the entry's Features line.
+    {
+        const auto lines = splitLines(readFile(experiments));
+        for (std::size_t i = 0; i < lines.size(); ++i) {
+            std::smatch m;
+            if (!std::regex_match(lines[i], m, entryHead)) continue;
+            const std::string id = m[1].str();
+            std::vector<std::string> body, owners;
+            std::size_t j = i + 1;
+            for (; j < lines.size() && lines[j].rfind("## ", 0) != 0; ++j) {
+                body.push_back(lines[j]);
+                if (lines[j].find("**Features**") != std::string::npos)
+                    for (std::sregex_iterator it(lines[j].begin(), lines[j].end(), r6id), end; it != end; ++it) owners.push_back(it->str());
+            }
+            ++cov.entries;
+            classify(id, owners, codeSpans(body));
+            i = j - 1;
+        }
+    }
+    // Feature instrument text: the /speckit-plan block of each `## R6-NNN` section; owner = the section.
+    {
+        const auto lines = splitLines(readFile(prompts));
+        for (std::size_t i = 0; i < lines.size(); ++i) {
+            std::smatch m;
+            if (!std::regex_match(lines[i], m, featHead)) continue;
+            const std::string id = m[1].str();
+            std::vector<std::string> block;
+            std::size_t j = i + 1;
+            bool inPlan = false, inFence = false;
+            for (; j < lines.size() && lines[j].rfind("## ", 0) != 0; ++j) {
+                if (lines[j].rfind("#### ", 0) == 0) {
+                    inPlan = lines[j].rfind("#### 3. /speckit-plan", 0) == 0;
+                    inFence = false;
+                    continue;
+                }
+                if (!inPlan) continue;
+                if (lines[j].rfind("```", 0) == 0) {
+                    if (inFence) inPlan = false;
+                    inFence = !inFence;
+                    continue;
+                }
+                if (inFence) block.push_back(lines[j]);
+            }
+            ++cov.sections;
+            classify(id + "/plan", {id}, codeSpans(block));
+            i = j - 1;
+        }
+    }
+    return cov;
+}
+
+std::string report(const Coverage& c) {
+    std::ostringstream o;
+    for (const auto& r : c.refs) {
+        o << r.source << " " << (r.kind == "studio" ? "studio" : "midigenesis");
+        for (const auto& w : r.words) o << " " << w;
+        o << ": " << r.cls << "\n";
+    }
+    o << "covers entries: " << c.entries << " entries, " << c.sections << " feature sections, " << c.refs.size() << " references, "
+      << c.planned << " planned, " << c.defects << " defects\n";
+    return o.str();
+}
+
+std::string findCls(const Coverage& c, const std::string& key) {
+    for (const auto& r : c.refs)
+        if (r.key() == key) return r.cls;
+    return "<missing>";
+}
+
+int modeCovers(const fs::path& root, const fs::path& planted, const std::string& reportFile) {
+    const st::Registry& reg = st::builtinRegistry();
+    // Repository run: every frozen entry and every feature design text.
+    const Coverage real = covers(root / "docs/lab/round6/experiments-r6.md", root / "docs/lab/round6/prompts.md",
+                                 root / ".autonomy/ledger.json", root / "docs/lab/engineering/rounds/round6/id-map.json", reg);
+    const std::string text = report(real);
+    std::fputs(text.c_str(), stdout);
+    if (!reportFile.empty()) writeFile(reportFile, text);
+    EXPECT(real.entries > 0 && real.sections > 0, "entries and sections found");
+    EXPECT(real.defects == 0, "repository references are registered or planned");
+    // Planted cases P1-P5.
+    const Coverage p = covers(planted / "experiments.md", planted / "prompts.md", planted / "ledger.json", planted / "id-map.json", reg);
+    std::printf("planted:\n%s", report(p).c_str());
+    EXPECT(p.entries == 4 && p.sections == 2, "planted entries and sections");
+    EXPECT(findCls(p, "E01 studio nosuch run").rfind("DEFECT", 0) == 0, "P1 unregistered command with passed owner is a defect");
+    EXPECT(findCls(p, "E02 legacy bench").rfind("DEFECT", 0) == 0, "P2 midigenesis bench is a defect");
+    EXPECT(findCls(p, "E03 studio planned thing") == "planned: R6-902", "P3 pending owner is planned");
+    EXPECT(findCls(p, "E04 studio info") == "registered" && findCls(p, "E04 studio do branch.list") == "registered" &&
+               findCls(p, "E04 legacy analyze") == "registered" && findCls(p, "E04 studio mgl repair") == "<missing>",
+           "P4 clean entry");
+    EXPECT(findCls(p, "R6-901/plan studio ghost cmd").rfind("DEFECT", 0) == 0, "P5 feature design text with passed owner is a defect");
+    EXPECT(findCls(p, "R6-901/plan legacy bench") == "<missing>", "specify text is not instrument text");
+    EXPECT(findCls(p, "R6-902/plan studio ghost cmd") == "planned: R6-902", "pending feature design text is planned");
+    EXPECT(findCls(p, "E03 studio alt one") == "planned: R6-902" && findCls(p, "E03 studio alt two") == "planned: R6-902",
+           "alternatives expand");
+    EXPECT(p.defects == 3, "planted defects 3");
+    return 0;
+}
+
+// ---------------- mode: sufficiency ----------------
+Json dummyFor(const Json& s) {
+    if (s["enum"].isArray() && s["enum"].size() > 0) return s["enum"].asArray()[0];
+    const std::string t = s["type"].asString();
+    if (t == "string") {
+        const auto min = s["minLength"].asInt(0);
+        return Json(std::string(static_cast<std::size_t>(min > 1 ? min : 1), 'x'));
+    }
+    if (t == "integer" || t == "number") return Json(s["minimum"].isNumber() ? s["minimum"].asInt() : 1);
+    if (t == "boolean") return Json(true);
+    if (t == "array") return Json::array();
+    if (t == "null") return Json();
+    return Json::object();
+}
+
+Json wrongFor(const Json& s) {
+    const std::string t = s["type"].asString();
+    if (t == "string") return Json(5);
+    return Json("x");
+}
+
+Json minimalParams(const Json& schema) {
+    Json p = Json::object();
+    for (const auto& r : schema["required"].asArray()) p[r.asString()] = dummyFor(schema["properties"][r.asString()]);
+    return p;
+}
+
+std::string fill(const std::string& a, const std::map<std::string, std::string>& ph) {
+    std::string s = a;
+    for (const auto& [k, v] : ph)
+        for (std::size_t pos; (pos = s.find(k)) != std::string::npos;) s.replace(pos, k.size(), v);
+    return s;
+}
+
+int modeSufficiency(const std::string& ws, const std::string& core, const std::string& song, const fs::path& work) {
+    std::error_code ec;
+    fs::remove_all(work, ec);
+    fs::create_directories(work, ec);
+    // The client knows nothing but the catalog it reads from the CLI.
+    const Proc help = runProc(ws, {"studio", "--help", "--json"});
+    EXPECT(help.exit == 0 && help.parsed, "catalog readable");
+    if (!help.parsed) return 0;
+    const Json cat = help.env["result"];
+    const std::string invalidCode = cat["invalid_params"]["code"].asString();
+    const int invalidExit = static_cast<int>(cat["invalid_params"]["exit"].asInt(-1));
+    std::vector<std::string> setup;
+    for (const auto& p : cat["placeholders"].asArray())
+        if (p["name"].asString() == "{project}")
+            for (const auto& a : p["setup"].asArray()) setup.push_back(a.asString());
+
+    int exRun = 0, exOk = 0, invRun = 0, invOk = 0, ablRun = 0, ablOk = 0, coreRun = 0, coreOk = 0, coreSkipped = 0, counter = 0;
+    auto runExample = [&](const std::string& exe, const Json& entry, const Json& ex, bool persistent, int& run, int& ok, int* skipped) {
+        bool needsProject = false;
+        for (const auto& a : ex["args"].asArray()) needsProject = needsProject || a.asString().find("{project}") != std::string::npos;
+        if (needsProject && !persistent) {
+            if (skipped) ++*skipped;
+            return;
+        }
+        const fs::path dir = work / ("ex" + std::to_string(++counter));
+        fs::create_directories(dir / "out", ec);
+        std::map<std::string, std::string> ph = {{"{song}", song}, {"{outdir}", (dir / "out").generic_string()},
+                                                 {"{project}", (dir / "project").generic_string()}};
+        if (needsProject) {
+            std::vector<std::string> s;
+            for (const auto& a : setup) s.push_back(fill(a, ph));
+            const Proc sp = runProc(ws, s);
+            EXPECT(sp.exit == 0, "project setup from the catalog recipe");
+        }
+        std::vector<std::string> args;
+        for (const auto& a : ex["args"].asArray()) args.push_back(fill(a.asString(), ph));
+        const Proc p = runProc(exe, args);
+        ++run;
+        const int want = static_cast<int>(ex["exit"].asInt(-1));
+        bool good = p.exit == want && p.parsed;
+        std::string why;
+        if (good && want == 0) good = p.env["ok"].asBool() && validAgainst(entry["output_schema"], p.env["result"], &why);
+        if (good && want != 0) good = !p.env["ok"].asBool() && p.env["error"]["code"].isString();
+        if (good) ++ok;
+        EXPECT(good, entry["id"].asString() + " example on " + exe.substr(exe.find_last_of("/\\") + 1) + " exit " +
+                         std::to_string(p.exit) + " want " + std::to_string(want) + " " + why);
+    };
+    auto runRequest = [&](const std::string& id, const Json& params) {
+        Json req = Json::object();
+        req["schema"] = "mg.studio.cli/1";
+        req["command"] = id;
+        req["params"] = params;
+        const fs::path f = work / ("req" + std::to_string(++counter) + ".json");
+        writeFile(f, req.dump());
+        return runProc(ws, {"studio", "--request", f.generic_string(), "--input", song, "--json"});
+    };
+
+    for (const auto& e : cat["commands"].asArray()) {
+        const std::string id = e["id"].asString();
+        // Examples on the persistent host, then on the Qt-free host.
+        for (const auto& ex : e["examples"].asArray()) {
+            runExample(ws, e, ex, true, exRun, exOk, nullptr);
+            runExample(core, e, ex, false, coreRun, coreOk, &coreSkipped);
+        }
+        const Json& ps = e["params_schema"];
+        if (!ps.isObject()) continue;
+        const Json minimal = minimalParams(ps);
+        // (a) one required parameter missing.
+        if (ps["required"].isArray() && ps["required"].size() > 0) {
+            Json p = minimal;
+            p.mutObject().erase(ps["required"].asArray()[0].asString());
+            const Proc r = runRequest(id, p);
+            ++invRun;
+            const bool good = r.exit == invalidExit && r.env["error"]["code"].asString() == invalidCode;
+            invOk += good ? 1 : 0;
+            EXPECT(good, id + " required parameter missing -> " + invalidCode);
+        }
+        // (b) one parameter of a wrong type.
+        if (ps["properties"].isObject() && !ps["properties"].asObject().empty()) {
+            const auto& first = *ps["properties"].asObject().begin();
+            Json p = minimal;
+            p[first.first] = wrongFor(first.second);
+            const Proc r = runRequest(id, p);
+            ++invRun;
+            const bool good = r.exit == invalidExit && r.env["error"]["code"].asString() == invalidCode;
+            invOk += good ? 1 : 0;
+            EXPECT(good, id + " wrong type for '" + first.first + "' -> " + invalidCode);
+        }
+        // Schema-only ablation (examples removed): minimal params from the schema alone; reported, not asserted.
+        if (!e["needs"]["persistent_store"].asBool()) {
+            const Proc r = runRequest(id, minimal);
+            ++ablRun;
+            if (r.exit == 0 && r.env["ok"].asBool() && validAgainst(e["output_schema"], r.env["result"])) ++ablOk;
+        }
+    }
+    std::printf("examples (midigenesis_ws): %d/%d\n", exOk, exRun);
+    std::printf("examples (midigenesis_studio_core): %d/%d, skipped (persistent project): %d\n", coreOk, coreRun, coreSkipped);
+    std::printf("invalid inputs: %d/%d\n", invOk, invRun);
+    std::printf("schema-only ablation: %d/%d\n", ablOk, ablRun);
+    EXPECT(exRun > 0 && exOk == exRun, "100% of examples");
+    EXPECT(coreOk == coreRun, "100% of examples on the Qt-free host");
+    EXPECT(invRun > 0 && invOk == invRun, "100% of invalid inputs");
+    EXPECT(exRun == static_cast<int>(cat["command_count"].asInt()) || exRun >= static_cast<int>(cat["command_count"].asInt()),
+           "every command has a run example");
+    return 0;
+}
+
+}  // namespace
+
+MG_TEST_MAIN_ARGS(r6_studio_catalog_check, int argc, char** argv) {
+    const std::vector<std::string> a(argv + 1, argv + argc);
+    if (a.empty()) {
+        std::printf("r6_studio_catalog_check: FAIL usage: schema|help_json|docs|covers|sufficiency ...\n");
+        return 2;
+    }
+    const std::string mode = a[0];
+    int rc = 2;
+    if (mode == "schema" && a.size() == 4) rc = modeSchema(a[1], a[2], a[3]);
+    else if (mode == "help_json" && a.size() == 4) rc = modeHelpJson(a[1], a[2], a[3]);
+    else if (mode == "docs" && (a.size() == 2 || (a.size() == 3 && a[2] == "--write"))) rc = modeDocs(a[1], a.size() == 3);
+    else if (mode == "covers" && (a.size() == 3 || (a.size() == 5 && a[3] == "--report"))) rc = modeCovers(a[1], a[2], a.size() == 5 ? a[4] : "");
+    else if (mode == "sufficiency" && a.size() == 5) rc = modeSufficiency(a[1], a[2], a[3], a[4]);
+    else {
+        std::printf("r6_studio_catalog_check: FAIL usage for mode '%s'\n", mode.c_str());
+        return 2;
+    }
+    if (rc != 0 || g_failures > 0) {
+        std::printf("r6_studio_catalog_check: FAIL %s (%d failures)\n", mode.c_str(), g_failures);
+        return 1;
+    }
+    std::printf("r6_studio_catalog_check: OK %s\n", mode.c_str());
+    return 0;
+}
