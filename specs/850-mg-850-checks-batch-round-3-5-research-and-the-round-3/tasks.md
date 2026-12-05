@@ -25,7 +25,7 @@
 - [ ] T010 [US1] Implement `round3-research` common rules and the MG-304..MG-308 profiles in tools/repo_check/checks/round3_research.cpp (`research.round3_mg304`..`research.round3_mg308`)
 - [ ] T011 [P] [US2] Write the 48 guide planted cases (MG-572 12, MG-573 10, MG-574 8, MG-604 18) in tools/repo_check/checks/round3_guides.cpp
 - [ ] T012 [US1] Implement `round3-guides` (schema, menus, keys, tests, trace, shots, links, flow, obsolete; `--tests-file`, `--ctest-json`, static scan) in tools/repo_check/checks/round3_guides.cpp
-- [ ] T013 [US1] Write the CTest-list driver tests/repo_check/r6-274/guides_driver.cmake (execute_process ctest --show-only=json-v1, then mg_repo_check round3-guides --ctest-json)
+- [ ] T013 [US1] Write the CTest-list driver tests/repo_check/r6-274/guides_driver.cmake (execute_process ctest --show-only=json-v1, then mg_repo_check round3-guides --ctest-json; a failed listing prints `round3 guide MG-XXX: cannot list tests: ...` and fails)
 - [ ] T014 [US1] Add `--plant DIR` to the four subcommands (planted roots for the parity run; legacy sources.json bytes as json.dumps(indent=2, ensure_ascii=False))
 - [ ] T015 [US1] Build Release (`cmake --preset windows-msvc`, belownormal -j 8) and run each subcommand and self-test by hand on the current tree
 
@@ -42,7 +42,7 @@
 
 - [ ] T020 Test-count check: `ctest --preset windows-msvc-release -N -R "^(research\.round3_mg304|docs\.round4_research_mg583|docs\.round5_research_mg613|docs\.round5_research_negative|docs\.round4_guide_mg604|governance\.r6_repo_check_batch_parity)"` gives Total Tests: 6
 - [ ] T021 Run the named tests and all 15 batch names in windows-msvc-release; log to .autonomy/evidence/MG-850/named-tests.log
-- [ ] T022 Core-release build and tests: skipped (B6, the lead gate covers); portability grep (no windows.h, cmd, powershell) of the new files
+- [ ] T022 Core-release build and tests: skipped (B6, the lead gate covers); portability grep (no windows.h, cmd, powershell, system(), popen, CreateProcess) of the new files
 - [ ] T023 Merge main, Release build, full Release ctest (-j 8, belownormal) to .autonomy/evidence/MG-850/full-release-ctest.log
 - [ ] T024 Write .autonomy/evidence/MG-850/summary.md (command, exit code, log sha256, revision per evidence file); grep evidence for home paths
 - [ ] T025 Checklist count 0 (`grep -c "\- \[ \]" checklists/*.md`), final P9 report
