@@ -157,6 +157,11 @@ class Offline(unittest.TestCase):
 
 
 if __name__ == "__main__":
+    _missing = L.missing_local_sources()
+    if _missing:  # owner 2026-12-05: recorded evidence is local only (not in git)
+        print(f"critique stored corpus: SKIPPED (local evidence not available: {len(_missing)} recorded source(s), "
+              f"first {_missing[0]})")
+        sys.exit(0)
     res = unittest.main(exit=False, verbosity=1).result
     ok = res.wasSuccessful()
     if ok:
