@@ -313,6 +313,20 @@ MG_TEST_MAIN_ARGS(r6_audit_export_check, int argc, char** argv) {
     check(e9["result"]["output"]["sha256"].asString() == sha256Hex(bytes1), "dry run reports the sha256 it would write");
     check(!fs::exists(dry, ec), "dry run writes nothing");
 
+    // Edge case: an overflowed audit exports its stored records and reports the overflow (result and warning).
+    {
+        SessionAudit over = audit;
+        over.overflow = 3;
+        const fs::path overFile = work / "overflow.json";
+        writeFile(overFile, auditToJson(over).dump());
+        Run r10 = run(exe, "studio audit export " + q(overFile) + " --out " + q(work / "out" / "overflow.jsonl") + " --json", errFile);
+        Json e10 = env(r10);
+        check(r10.exit == 0 && e10["result"]["overflow"].asInt() == 3, "overflow count in the result");
+        check(e10["warnings"].size() == 1 && e10["warnings"].asArray()[0].asString().find("3 later calls") != std::string::npos,
+              "overflow warning in the envelope");
+        check(readFile(work / "out" / "overflow.jsonl") == bytes1, "overflowed audit exports the stored records");
+    }
+
     if (failures) {
         std::printf("r6_audit_export_check: %d failure(s)\n", failures);
         return 1;
