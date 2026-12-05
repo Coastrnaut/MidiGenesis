@@ -16,6 +16,15 @@ by R6-046) also needs to know, for local models, which runtime served the call, 
 quantisation, and it needs the audit as a content-free, machine-readable export with one summary row per model
 configuration. This feature adds exactly that and nothing else: it contacts no provider and changes no offline behaviour.
 
+## Clarifications
+
+### Session 2026-12-05
+
+- Q: Content in export? → A: Never; counts and codes only (FR-008: no prompt or answer text, tool names or arguments,
+  transcript, request id, hash or credential).
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound
+  connections, 0 USD (FR-013, SC-005).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Local-model telemetry on every audit record (Priority: P1)
