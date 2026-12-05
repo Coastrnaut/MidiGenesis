@@ -1,7 +1,7 @@
 {
   "schema": "midigenesis.final_reconciliation",
   "version": 1,
-  "revision": "26c4f9c7eb66005c896af0d0c5fe85ea80de5c43",
+  "revision": "582c3d14a60054ed0c046a4ca38592155a5127fa",
   "result": "incomplete",
   "plan_count": 869,
   "ledger_count": 869,
@@ -11,12 +11,12 @@
     "round3": 280,
     "round4": 30,
     "round5": 32,
-    "round6": 49
+    "round6": 50
   },
   "states": {
     "blocked": 2,
-    "pass": 689,
-    "pending": 178
+    "pass": 691,
+    "pending": 176
   },
   "not_passed": [
     {
@@ -998,12 +998,6 @@
       "spec_dir": false
     },
     {
-      "id": "MG-850",
-      "name": "Checks batch: round 3-5 research and the round 3 guides",
-      "state": "pending",
-      "spec_dir": false
-    },
-    {
       "id": "MG-851",
       "name": "Checks batch: handoffs and the evaluation protocol",
       "state": "pending",
@@ -1070,12 +1064,6 @@
       "spec_dir": false
     },
     {
-      "id": "MG-865",
-      "name": "DAW import runners and owner device checks as CMake scripts",
-      "state": "pending",
-      "spec_dir": true
-    },
-    {
       "id": "MG-866",
       "name": "Round 6 Python test folders to CTest: claims docs, hardening, holdout seal, fixture manifest, style bands",
       "state": "pending",
@@ -1101,9 +1089,9 @@
     }
   ],
   "evidence": {
-    "passed": 689,
-    "checks_verified": 4834,
-    "logs_verified": 544,
+    "passed": 691,
+    "checks_verified": 4846,
+    "logs_verified": 550,
     "real_passes": 16,
     "round1_outside_history": 130,
     "round1_revisions_outside_history": 15
@@ -1532,8 +1520,8 @@
     "note": "none: the ledger declares the Round 3 extension (ledger round6: 643 + 184 + 42 amendment record(s) (MG-828..MG-869))"
   },
   "history": {
-    "revision": "26c4f9c7eb66005c896af0d0c5fe85ea80de5c43",
-    "commits": 3164,
+    "revision": "582c3d14a60054ed0c046a4ca38592155a5127fa",
+    "commits": 3180,
     "attribution_findings": 0,
     "wording_findings": 0
   },
@@ -1701,7 +1689,6 @@
     "Lead: land, gate and record MG-827 (Round 6 integration and reconciliation); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-835 (Test-suite honesty and end-user failure-path tests); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-849 (Checks batch: user guides (guide facts, audit facts, audit fields, song and album guide)); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
-    "Lead: land, gate and record MG-850 (Checks batch: round 3-5 research and the round 3 guides); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-851 (Checks batch: handoffs and the evaluation protocol); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-852 (Checks batch: performance report checks); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-853 (Checks batch: docs check, MGL grammar, release docs and online-offer docs); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
@@ -1713,7 +1700,6 @@
     "Lead: land, gate and record MG-859 (Goldens, re-pin cause and lab binaries drop); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-860 (MusicXML schema validation with libxml2); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-864 (Performance, timing and campaign runners as CMake scripts); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
-    "Lead: land, gate and record MG-865 (DAW import runners and owner device checks as CMake scripts); ledger state is pending.",
     "Lead: land, gate and record MG-866 (Round 6 Python test folders to CTest: claims docs, hardening, holdout seal, fixture manifest, style bands); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-867 (Retire the round 3-5 migration audits and the R1/R2 frozen-history checks); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-868 (Portability guard for the tooling); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
@@ -1821,11 +1807,11 @@
       "ids": "MG-644..MG-869",
       "plan": "docs/lab/engineering/autocreator.md",
       "states": {
-        "pass": 48,
-        "pending": 178
+        "pass": 50,
+        "pending": 176
       },
-      "passed": 48,
-      "source_revisions": 18
+      "passed": 50,
+      "source_revisions": 19
     }
   ],
   "evidence_index": {
