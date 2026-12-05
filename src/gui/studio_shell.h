@@ -131,6 +131,10 @@ public:
     void toggleFocusEditor();
     // View > Panels and showPanel(): a panel in a folded area unfolds that area first.
     void unfoldForPanel(const QString& dockName);
+    // True while the automatic fit (60 ms after a layout, level, page or window size change) has not run yet. A caller
+    // driving the window with events only (tests, the screenshot tool) waits for it, then lets the posted layout pass
+    // run, before it reads dock or tab strip geometry.
+    bool fitPending() const;
 
     // MG-403: the token theme of the shell's canvases (layered roll with the track manager's colours, both arrangement
     // timelines, track manager). Called by MainWindow on every theme change.
