@@ -62,10 +62,10 @@ governance.r6_mcp_interop_structural, governance.r6_model_ref_single_source, whi
 
 ## Phase 8: Polish
 
-- [ ] T027 Test-count check `ctest --preset windows-msvc-release -N -R "^(governance\.r6_update_goldens_report|governance\.r6_repin_cause|governance\.lab_bin_drop|governance\.r6_repo_check_batch_parity)"` = 4; run the named tests plus the three moved tests and governance.r6_repo_check_helpers; log to .autonomy/evidence/MG-859/
-- [ ] T028 Core-release build and tests: skipped (B6, gate covers)
-- [ ] T029 Merge main, Release build, full Release ctest `-j 8`; rerun load timeouts alone; evidence summary (command, exit code, log sha256, revision) in .autonomy/evidence/MG-859/summary.md; grep evidence for home paths; grep the new C++ and CMake files for windows.h, Win32 calls, cmd and powershell (SC-004, expect none)
-- [ ] T030 Checklist count 0 (`grep -c "\- \[ \]" specs/859-*/checklists/*.md`); P9 report
+- [X] T027 Test-count check `ctest --preset windows-msvc-release -N -R "^(governance\.r6_update_goldens_report|governance\.r6_repin_cause|governance\.lab_bin_drop|governance\.r6_repo_check_batch_parity)"` = 4; run the named tests plus the three moved tests and governance.r6_repo_check_helpers; log to .autonomy/evidence/MG-859/
+- [X] T028 Core-release build and tests: skipped (B6, gate covers)
+- [X] T029 Merge main, Release build, full Release ctest `-j 8`; rerun load timeouts alone; evidence summary (command, exit code, log sha256, revision) in .autonomy/evidence/MG-859/summary.md; grep evidence for home paths; grep the new C++ and CMake files for windows.h, Win32 calls, cmd and powershell (SC-004, expect none)
+- [X] T030 Checklist count 0 (`grep -c "\- \[ \]" specs/859-*/checklists/*.md`); P9 report
 
 ## Dependencies
 
