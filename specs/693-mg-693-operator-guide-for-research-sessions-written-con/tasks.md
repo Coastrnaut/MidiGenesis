@@ -5,28 +5,28 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Create folders docs/lab/engineering/rounds/round6/operator/ and tests/r6/operator/guide/
+- [X] T001 Create folders docs/lab/engineering/rounds/round6/operator/ and tests/r6/operator/guide/
 
 ## Phase 2: Foundational (test first)
 
-- [ ] T002 Write the `cmake -P` check tests/r6/operator/guide/check_operator_guide.cmake per contracts/guide-command-table.md: parse the `## Commands this guide names` table (kind in `op.py verb`, `studio command`, `skill`, `file`; status must match `^(exists|planned: MG-[0-9]+[a-z]?)$`), resolve each row against its source (op-cli.md at docs/lab/engineering/rounds/round6/operator/op-cli.md, `## studio <name>` headings of docs/lab/reference/cli/command-catalog.md, `.claude/skills/<name>/SKILL.md`, repository path), scan prose for mentions (`op.py <verb>`, code spans starting `studio `, code spans that are exactly a skill name, `scripts/experiments/<name>.py`) outside fenced blocks and the table, require the seven topic headings of data-model.md and the line `No safety guard is used`; accept `-DREPO=` and optional `-DGUIDE=`
-- [ ] T003 Add the seven planted self-test cases of the contract to tests/r6/operator/guide/check_operator_guide.cmake (each built in memory from the real guide; each must be rejected) and the pass line `r6_operator_guide_commands: OK <n> rows (<e> exists, <p> planned); self-test 7/7 planted rejected`
-- [ ] T004 Register `docs.r6_operator_guide_commands` in tests/r6/operator/guide/operator_guide.cmake (TIMEOUT 60, PASS_REGULAR_EXPRESSION on the pass line) and include it from tests/governance/CMakeLists.txt outside the Python3 guard
-- [ ] T005 Run the check before the guide exists and confirm it fails (guide missing) - red step
+- [X] T002 Write the `cmake -P` check tests/r6/operator/guide/check_operator_guide.cmake per contracts/guide-command-table.md: parse the `## Commands this guide names` table (kind in `op.py verb`, `studio command`, `skill`, `file`; status must match `^(exists|planned: MG-[0-9]+[a-z]?)$`), resolve each row against its source (op-cli.md at docs/lab/engineering/rounds/round6/operator/op-cli.md, `## studio <name>` headings of docs/lab/reference/cli/command-catalog.md, `.claude/skills/<name>/SKILL.md`, repository path), scan prose for mentions (`op.py <verb>`, code spans starting `studio `, code spans that are exactly a skill name, `scripts/experiments/<name>.py`) outside fenced blocks and the table, require the seven topic headings of data-model.md and the line `No safety guard is used`; accept `-DREPO=` and optional `-DGUIDE=`
+- [X] T003 Add the seven planted self-test cases of the contract to tests/r6/operator/guide/check_operator_guide.cmake (each built in memory from the real guide; each must be rejected) and the pass line `r6_operator_guide_commands: OK <n> rows (<e> exists, <p> planned); self-test 7/7 planted rejected`
+- [X] T004 Register `docs.r6_operator_guide_commands` in tests/r6/operator/guide/operator_guide.cmake (TIMEOUT 60, PASS_REGULAR_EXPRESSION on the pass line) and include it from tests/governance/CMakeLists.txt outside the Python3 guard
+- [X] T005 Run the check before the guide exists and confirm it fails (guide missing) - red step
 
 ## Phase 3: User Story 1 - one written procedure (P1)
 
 **Independent test**: the seven topic headings and the no-guard line are present (the test's topic checks).
 
-- [ ] T006 [US1] Write docs/lab/engineering/rounds/round6/operator/operator-contract.md: audience (desktop Code tab or terminal `claude`, no flag/hook/settings), sections 1-7 per data-model.md (offline mock/replay only with `mock:`/`replay:`; docs/lab/** and scratch project `out/r6-operator/<session>/proj`, commit rights; recording client; new-experiment, 23 fields of docs/lab/round6/experiments-r6.md, freeze, never edit frozen; plan then run; verify chain, agent-free replay, report as written; stop rule, no retry with changed arguments), when a result can be cited, `No safety guard is used` statement, at most 150 lines
-- [ ] T007 [US1] Add the planned-command note naming MG-685, MG-697, MG-729, MG-737, MG-740, MG-752, MG-810 in docs/lab/engineering/rounds/round6/operator/operator-contract.md
+- [X] T006 [US1] Write docs/lab/engineering/rounds/round6/operator/operator-contract.md: audience (desktop Code tab or terminal `claude`, no flag/hook/settings), sections 1-7 per data-model.md (offline mock/replay only with `mock:`/`replay:`; docs/lab/** and scratch project `out/r6-operator/<session>/proj`, commit rights; recording client; new-experiment, 23 fields of docs/lab/round6/experiments-r6.md, freeze, never edit frozen; plan then run; verify chain, agent-free replay, report as written; stop rule, no retry with changed arguments), when a result can be cited, `No safety guard is used` statement, at most 150 lines
+- [X] T007 [US1] Add the planned-command note naming MG-685, MG-697, MG-729, MG-737, MG-740, MG-752, MG-810 in docs/lab/engineering/rounds/round6/operator/operator-contract.md
 
 ## Phase 4: User Story 2 - every named command real or marked planned (P1)
 
 **Independent test**: `docs.r6_operator_guide_commands` passes; planted cases rejected.
 
-- [ ] T008 [US2] Add the `## Commands this guide names` table to docs/lab/engineering/rounds/round6/operator/operator-contract.md with one row per mentioned op.py verb, studio command, skill and scripts/experiments file, statuses checked against main
-- [ ] T009 [US2] Run `cmake -DREPO=<worktree> -P tests/r6/operator/guide/check_operator_guide.cmake`; fix rows until it passes with 7/7 planted rejected
+- [X] T008 [US2] Add the `## Commands this guide names` table to docs/lab/engineering/rounds/round6/operator/operator-contract.md with one row per mentioned op.py verb, studio command, skill and scripts/experiments file, statuses checked against main
+- [X] T009 [US2] Run `cmake -DREPO=<worktree> -P tests/r6/operator/guide/check_operator_guide.cmake`; fix rows until it passes with 7/7 planted rejected
 
 ## Phase 5: Polish
 
