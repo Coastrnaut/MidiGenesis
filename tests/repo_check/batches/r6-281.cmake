@@ -11,6 +11,10 @@ mg_add_repo_check(NAME governance.qt_attribution CHECK qt-attribution ARGS --sel
 # MG-133 SPDX 2.3 SBOM: mapped trees, NOASSERTION holds, forbidden assets, required SPDX fields, repository mode,
 # foreign license text in source, deterministic output.
 mg_add_repo_check(NAME governance.sbom CHECK sbom ARGS --self-test PASS_REGULAR_EXPRESSION "sbom self-test: OK")
+# MG-299 distribution claims: the live register, notices and review plus one planted defect per rule.
+mg_add_repo_check(NAME governance.distribution CHECK distribution ARGS --self-test
+    PASS_REGULAR_EXPRESSION "distribution self-test: OK")
+
 # Stand-in for the shipped programs in the clean-PATH launch path (standard C++, static runtime so it starts from a
 # package bin folder whose runtime DLLs are synthetic).
 add_executable(mg_package_standin "${CMAKE_CURRENT_SOURCE_DIR}/repo_check/drivers/package_standin.cpp")
