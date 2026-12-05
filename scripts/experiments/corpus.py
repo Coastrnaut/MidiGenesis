@@ -397,6 +397,14 @@ def date_of(utc):
     return utc[:10] if isinstance(utc, str) and len(utc) >= 10 else None
 
 
+def missing_local_sources(root=None, sources_path=None) -> list:
+    """Owner 2026-12-05: .autonomy/evidence/ is local only (not in git). The recorded sources that are absent from this
+    checkout (a fresh clone or CI has none); the corpus tests skip, saying so, when any is missing."""
+    root = Path(root) if root else REPO
+    sp = Path(sources_path) if sources_path else root / SOURCES_FILE
+    return [s["path"] for s in read_json(sp).get("sources", []) if not (root / s["path"]).exists()]
+
+
 def load(root=None, sources_path=None) -> Corpus:
     root = Path(root) if root else REPO
     sp = Path(sources_path) if sources_path else root / SOURCES_FILE

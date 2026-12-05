@@ -32,7 +32,12 @@ using py::Value;
 
 const char* const SCHEMA = "midigenesis.release_readiness";
 const char* const LEDGER = ".autonomy/ledger.json";
-const char* const EVIDENCE = ".autonomy/evidence";
+// Owner 2026-12-05: .autonomy/evidence/ is local only (not in git). The page reads CI verdicts (MG-570 verify-*.json)
+// from this tracked folder, so it is the same in every checkout; copy a new verdict here to publish it.
+const char* const CI_VERDICTS = "docs/lab/engineering/release/ci-verdicts";
+// Gate evidence is local only: a recorded log or real-validation file that is absent here is not checked; a present one
+// is hash-checked.
+const char* const LOCAL_EVIDENCE = ".autonomy/evidence/";
 const char* const PERF_MANIFEST = "docs/lab/engineering/rounds/round3/performance/gate-manifest.json";
 const char* const WORKFLOWS = ".github/workflows";
 const char* const PACKAGING = "docs/lab/engineering/licenses-review/packaging-review.md";
@@ -306,6 +311,12 @@ private:
         errors_.push_back(std::move(e));
     }
 
+    // A recorded path under .autonomy/evidence/ whose file is not in this checkout (owner 2026-12-05: local only).
+    bool absentLocal(const std::string& rel) {
+        std::error_code ec;
+        return rel.rfind(LOCAL_EVIDENCE, 0) == 0 && !fs::exists(at(rel), ec);
+    }
+
     std::optional<std::string> digest(const std::string& rel) {
         auto it = hash_.find(rel);
         if (it != hash_.end()) return it->second;
@@ -365,6 +376,7 @@ bool Gate::passOk(const Value& f) {
         const std::string log = logV.truthy() ? py::str(logV) : std::string();
         const auto h = log.empty() ? std::nullopt : digest(log);
         const Value want = c.get("log_sha256");
+        if (!h && absentLocal(log)) continue;  // local evidence not available (not in git): checked where present
         if (!h) {
             err("RR2", fid, "check '" + name + "' log missing: " + log);
             ok = false;
@@ -398,6 +410,7 @@ void Gate::realOk(const Value& f) {
         const std::string kind = kv.truthy() ? py::str(kv) : std::string();
         const std::string path = pv.truthy() ? py::str(pv) : std::string();
         const auto h = path.empty() ? std::nullopt : digest(path);
+        if (!h && absentLocal(path)) continue;  // local evidence not available (not in git): checked where present
         if (!h) {
             err("RR3", fid, "real-validation evidence missing: " + path);
             continue;
@@ -438,7 +451,7 @@ bool verifyName(const std::string& name) {
 }
 
 std::optional<Value> Gate::ciVerdict() {
-    const fs::path base = at(EVIDENCE);
+    const fs::path base = at(CI_VERDICTS);
     std::error_code ec;
     if (!fs::is_directory(base, ec)) return std::nullopt;
     std::vector<fs::path> files;
@@ -624,7 +637,7 @@ Value Gate::run() {
         }
         if (def.key == "ci") {
             if (!ci) {
-                findings.push(finding(EVIDENCE, "no recorded CI verdict (MG-570 verify report)", false));
+                findings.push(finding(CI_VERDICTS, "no recorded CI verdict (MG-570 verify report)", false));
             } else {
                 const Value& c = *ci;
                 context.push_back("newest gate evidence report: " + c["path"].str() + " (" + py::str(c["feature"]) +
@@ -1012,7 +1025,7 @@ Fixture makeTemplate() {
     block("MG-010", "Withdrawn by owner decision.");
     block("MG-135", "Release hold: clean machine install and owner authorization.");
     fx.put(PERF_MANIFEST, R"({"schema": "mg.performance.gate.manifest.v1", "metrics": [], "blockers": []})");
-    fx.put(".autonomy/evidence/MG-570/verify-MG-500-20261201T100000Z.json",
+    fx.put("docs/lab/engineering/release/ci-verdicts/verify-MG-500-20261201T100000Z.json",
            std::string(R"({"schema": "midigenesis.gate-evidence", "version": 1, "feature": "MG-500", "run_id": "20261201T100000Z", "source_revision": ")") +
                kRev + R"(", "verdict": "verified", "ci": {"run_id": 1, "conclusion": "success"}, "findings": []})");
     fx.put(".github/workflows/windows-ci.yml", kWorkflow);
@@ -1190,7 +1203,7 @@ void selfTest(Cases& c, const Context& ctx) {
           });
     plant("ci-refused-no-go",
           [](Fixture& fx) {
-              fx.put(".autonomy/evidence/MG-570/verify-MG-501-20261201T120000Z.json",
+              fx.put("docs/lab/engineering/release/ci-verdicts/verify-MG-501-20261201T120000Z.json",
                      R"({"schema": "midigenesis.gate-evidence", "run_id": "20261201T120000Z", "feature": "MG-501", "verdict": "refused", "ci": {"run_id": 2, "conclusion": "failure"}, "findings": ["CI run concluded failure"]})");
           },
           [](const fs::path& root, std::string& why) {
@@ -1200,14 +1213,14 @@ void selfTest(Cases& c, const Context& ctx) {
           });
     plant("older-ci-verdict-not-used",
           [](Fixture& fx) {
-              fx.put(".autonomy/evidence/MG-570/verify-MG-400-20261130T100000Z.json",
+              fx.put("docs/lab/engineering/release/ci-verdicts/verify-MG-400-20261130T100000Z.json",
                      R"({"schema": "midigenesis.gate-evidence", "run_id": "20261130T100000Z", "verdict": "refused", "findings": []})");
           },
           [](const fs::path& root, std::string& why) {
               why = "older verdict used";
               return has(areaLine(runMode(root, "verify").out, "ci"), ": go");
           });
-    plant("no-ci-verdict-pending", [](Fixture& fx) { fx.drop(".autonomy/evidence/MG-570/verify-MG-500-20261201T100000Z.json"); },
+    plant("no-ci-verdict-pending", [](Fixture& fx) { fx.drop("docs/lab/engineering/release/ci-verdicts/verify-MG-500-20261201T100000Z.json"); },
           [](const fs::path& root, std::string& why) {
               const auto r = runMode(root, "verify");
               why = "missing CI verdict not pending";
@@ -1240,8 +1253,15 @@ void selfTest(Cases& c, const Context& ctx) {
           [](Fixture& fx) { fx.f("MG-541")["checks"].at(0).set("log_sha256", Value::string(std::string(64, '0'))); },
           verifyRejected("RR2", "MG-541", {"digest"}));
     plant("missing-log-rr2",
-          [](Fixture& fx) { fx.f("MG-541")["checks"].at(0).set("log", Value::string(".autonomy/evidence/none/missing.log")); },
+          [](Fixture& fx) { fx.f("MG-541")["checks"].at(0).set("log", Value::string("")); },
           verifyRejected("RR2", "MG-541", {"missing"}));
+    // Owner 2026-12-05: gate evidence is local only; a recorded log absent from this checkout is not a refusal.
+    plant("absent-local-log-accepted",
+          [](Fixture& fx) { fx.f("MG-541")["checks"].at(0).set("log", Value::string(".autonomy/evidence/none/absent.log")); },
+          [](const fs::path& root, std::string& why) {
+              why = "absent local evidence log refused";
+              return runMode(root, "verify").out.exit == 0;
+          });
     plant("pass-without-revision-rr2", [](Fixture& fx) { fx.f("MG-541").set("source_revision", Value()); },
           verifyRejected("RR2", "MG-541", {"source revision"}));
     plant("missing-ledger-input-error", [](Fixture& fx) { fx.drop(LEDGER); }, [](const fs::path& root, std::string& why) {
@@ -1297,7 +1317,7 @@ void selfTest(Cases& c, const Context& ctx) {
     plant("real-pass-missing-evidence-rr3",
           [](Fixture& fx) {
               fx.f("MG-375").set("real_validation",
-                                 realRv("MG-375", "real-model", ".autonomy/evidence/MG-375/none.json", std::string(64, '0')));
+                                 realRv("MG-375", "real-model", "docs/none.json", std::string(64, '0')));
           },
           verifyRejected("RR3", "MG-375", {"missing"}));
     plant("real-pass-changed-evidence-rr3",

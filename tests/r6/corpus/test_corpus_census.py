@@ -119,6 +119,10 @@ class Census(unittest.TestCase):
 
 
 if __name__ == "__main__":
+    missing = L.missing_local_sources()
+    if missing:  # owner 2026-12-05: recorded evidence is local only (not in git)
+        print(f"corpus census: SKIPPED (local evidence not available: {len(missing)} recorded source(s), first {missing[0]})")
+        sys.exit(0)
     res = unittest.main(exit=False, verbosity=1).result
     if res.wasSuccessful():
         print("corpus census: OK")

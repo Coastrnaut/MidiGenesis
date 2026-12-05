@@ -90,7 +90,13 @@ class Round2AuditTest(unittest.TestCase):
         self.assertRejected(FID, "dirty worktree")
 
     def test_04_missing_manifest(self):
+        # Owner 2026-12-05: .autonomy/evidence/ is local only (not in git). A manifest absent from this checkout is info
+        # and its run's checks are not cross-checked; an empty manifest path is still a defect.
         self.f["evidence"] = [str(self.tmp / "nope.json")]
+        r = self.run_ledger("validate")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("local evidence not available", r.stdout)
+        self.f["evidence"] = [""]
         self.assertRejected(FID, "evidence manifest", "missing")
 
     # --- stale evidence ---

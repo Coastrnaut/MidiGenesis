@@ -27,6 +27,16 @@ inline constexpr int kExitOk = 0;
 inline constexpr int kExitDefects = 1;
 inline constexpr int kExitError = 2;
 
+// Owner 2026-12-05: gate and run evidence under .autonomy/evidence/ is local only (gitignored, not in git). A recorded
+// path there whose file is absent from this checkout (fresh clone, CI) is not a defect; checks verify such files only
+// where they are present.
+inline bool localEvidenceAbsent(const fs::path& root, std::string_view rel) {
+    constexpr std::string_view kPrefix = ".autonomy/evidence/";
+    if (rel.substr(0, kPrefix.size()) != kPrefix) return false;
+    std::error_code ec;
+    return !fs::exists(root / fs::path(std::u8string(rel.begin(), rel.end())), ec);
+}
+
 struct Context {
     fs::path root;                  // repository root (absolute)
     std::optional<fs::path> files;  // list file written by the CTest driver (git ls-files), if any

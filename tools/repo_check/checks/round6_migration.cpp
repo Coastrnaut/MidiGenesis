@@ -833,10 +833,17 @@ bool allChecksZero(const vector<Value>& checks) {
         if (!eq(get(c, "exit_code"), I(0))) return false;
     return true;
 }
+// Owner 2026-12-05: .autonomy/evidence/ is local only (not in git). A recorded file there that is absent from this
+// checkout is accepted (a fresh clone or CI has none); any other recorded file must exist.
+bool localOnlyAbsent(const fs::path& root, const string& rel) {
+    std::error_code ec;
+    return rel.rfind(".autonomy/evidence/", 0) == 0 && !fs::exists(root / pathFromUtf8(rel), ec);
+}
+
 bool evidenceFiles(const fs::path& root, const vector<Value>& ev) {
     std::error_code ec;
     for (const auto& e : ev)
-        if (!fs::is_regular_file(root / pathFromUtf8(str(e)), ec)) return false;
+        if (!fs::is_regular_file(root / pathFromUtf8(str(e)), ec) && !localOnlyAbsent(root, str(e))) return false;
     return true;
 }
 
@@ -857,7 +864,8 @@ bool refrozen(const Value& c, const fs::path& root) {
     if (checks.empty() || ev.empty() || !allChecksZero(checks)) return false;
     if (!evidenceFiles(root, ev)) return false;
     std::error_code ec;
-    if (!fs::is_regular_file(root / pathFromUtf8(REFREEZE_EVIDENCE), ec)) return false;
+    if (!fs::is_regular_file(root / pathFromUtf8(REFREEZE_EVIDENCE), ec) && !localOnlyAbsent(root, REFREEZE_EVIDENCE))
+        return false;
     for (const auto& e : items(get(get(c, "real_validation"), "evidence")))
         if (eq(get(e, "path"), S_(REFREEZE_EVIDENCE))) return true;
     return false;

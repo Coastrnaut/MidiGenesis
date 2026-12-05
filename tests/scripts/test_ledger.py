@@ -91,7 +91,12 @@ class LedgerValidatorTest(unittest.TestCase):
         self.assertIn("exit_code 1", self.validate().stdout)
 
     def test_rejects_missing_evidence(self):
+        # Owner 2026-12-05: .autonomy/evidence/ is local only (not in git); an absent log is info, an empty one a defect.
         self.make_pass(0, checks=[self.good_check(log=".autonomy/evidence/nope.log")])
+        r = self.validate()
+        self.assertIn("local evidence not available", r.stdout)
+        self.assertNotIn("missing evidence", r.stdout)
+        self.make_pass(0, checks=[self.good_check(log="")])
         self.assertIn("missing evidence", self.validate().stdout)
 
     def test_rejects_tampered_evidence(self):

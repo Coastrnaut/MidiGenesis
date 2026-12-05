@@ -799,8 +799,15 @@ int cmdCheck(const fs::path& root, const std::optional<fs::path>& manifest, std:
                 parts.push_back("MG-609 pending");
                 continue;
             }
-            std::cout << "ERROR no " << f << " manifest"
-                      << (manifest ? std::string() : " under .autonomy/evidence/" + f + "/native-*/") << "\n";
+            if (!manifest) {
+                // Owner 2026-12-05: .autonomy/evidence/ is local only (not in git); a fresh clone or CI has no capture
+                // manifests. The check runs where they are present.
+                std::cout << "local evidence not available: no " << f << " manifest under .autonomy/evidence/" << f
+                          << "/native-*/ (not in git; checked where present)\n";
+                parts.push_back(f + " not available locally");
+                continue;
+            }
+            std::cout << "ERROR no " << f << " manifest\n";
             failed = true;
             continue;
         }

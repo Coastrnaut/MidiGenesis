@@ -56,6 +56,12 @@ std::string cell(const std::string& text) {
     return joinU32(pySplitWs(u), U" ");
 }
 
+// Gate evidence under .autonomy/evidence/ is local only (owner 2026-12-05: not in git): the pages name it without a
+// link, so they are the same in every checkout whatever it holds locally.
+bool isLocalEvidence(const std::string& rel) {
+    return rel.rfind(".autonomy/evidence/", 0) == 0;
+}
+
 bool exists(const fs::path& root, const std::string& rel) {
     std::error_code ec;
     return fs::exists(root / pathFromUtf8(rel), ec);
@@ -220,6 +226,10 @@ std::string evidenceCell(const EvidenceCtx& c, const Value& feature) {
             } else {
                 label = parts.back();
             }
+            if (isLocalEvidence(rel)) {
+                out.push_back("`" + cell(label) + "` (local)");  // independent of what this checkout holds
+                continue;
+            }
             out.push_back(exists(c.root, rel) ? link(rel, &label) : "`" + cell(rel) + "` (missing)");
         }
     }
@@ -267,7 +277,11 @@ std::string realCell(const Value& feature) {
             const Value* path = e.isObject() ? pyGet(e, "path") : &e;
             if (path && pyTruthy(*path)) {
                 std::string label = "evidence";
-                bits.push_back(link(replaceAllUtf8(pyRequireStr(*path, "path"), "\\", "/"), &label));
+                std::string rel = replaceAllUtf8(pyRequireStr(*path, "path"), "\\", "/");
+                if (isLocalEvidence(rel))
+                    bits.push_back("evidence `" + cell(splitChar(rel, '/').back()) + "` (local)");
+                else
+                    bits.push_back(link(rel, &label));
             }
         }
     }
@@ -479,7 +493,8 @@ std::string renderFeatureEvidence(const Value& ledger, const fs::path& root) {
         "- **Tests** are the CTest names or `-R` patterns the gate ran; run one with"
         " `ctest --preset windows-msvc-release -R <name>`.",
         "- **Ledger notes** are the gate's own notes (truncated); the full text is in the ledger.",
-        "- **Evidence** links the gate-run manifest (commands, exit codes, log SHA-256).",
+        "- **Evidence** names the gate run (feature/run id); its manifest and logs stay local in .autonomy/evidence/ (not in"
+        " git), the ledger keeps each check's command, exit code and log SHA-256.",
         "- **Real validation** is a separate sub-gate for claims that need real hardware, real models, a DAW or"
         " a human. A feature can pass its automated gate while this stays pending or blocked; such claims are"
         " not made anywhere in the docs.",

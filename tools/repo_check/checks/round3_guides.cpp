@@ -57,7 +57,9 @@ const std::vector<std::pair<std::string, std::string>> kObsoletePaths = {
 const char* kSchemaDir = "src/workspace/schema";
 const char* kKeyboard = "docs/lab/engineering/rounds/round3/ux/keyboard.md";
 const char* kInventory = "docs/lab/engineering/rounds/round3/ux/inventory.json";
-const std::vector<std::string> kShotDirs = {".autonomy/evidence/MG-302/", "docs/lab/engineering/rounds/round3/ux/screenshots/"};
+// Owner 2026-12-05: .autonomy/evidence/ is local only (not in git); guide images are tracked under docs/guides/images/.
+const std::vector<std::string> kShotDirs = {"docs/guides/images/", ".autonomy/evidence/MG-302/",
+                                           "docs/lab/engineering/rounds/round3/ux/screenshots/"};
 const std::vector<std::string> kFileSuffixes = {".sqlite", ".lock", ".json", ".md",   ".sql", ".mid",  ".midi",
                                                 ".mgproj", ".mgarchive", ".mgl", ".cpp", ".h",   ".py",   ".png",
                                                 ".txt",    ".log",  ".exe",  ".mgj"};

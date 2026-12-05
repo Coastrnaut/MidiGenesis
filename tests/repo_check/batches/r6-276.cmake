@@ -3,7 +3,8 @@
 # kept. The *_smoke tests stay in tests/performance.cmake (they run the Qt benchmarks first) and call the same
 # subcommands with --smoke. No timing claim comes from CTest: the record tests check recorded reports only.
 set(_mg_perf_fixtures "${CMAKE_CURRENT_SOURCE_DIR}/fixtures/perf")
-set(_mg_perf_ev "${PROJECT_SOURCE_DIR}/.autonomy/evidence")
+# Record fixtures: byte copies of the recorded reports (owner 2026-12-05: .autonomy/evidence/ is no longer in git).
+set(_mg_perf_ev "${PROJECT_SOURCE_DIR}/tests/fixtures/records")
 
 # MG-542: report checker self-test (valid fixture accepted; missing journey, inconsistent statistics, missing metadata,
 # personal path rejected; Debug rejected as a baseline) and the recorded Release baseline of this host

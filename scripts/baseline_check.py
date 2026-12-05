@@ -108,7 +108,7 @@ def cmd_check(a) -> int:
         by.setdefault(f["id"], f)
     snap = None if a.no_git else git_ledger(dig.get("snapshot", ""))
     snap_by = {f["id"]: f for f in snap["features"]} if snap else {}
-    checked = missing = mismatched = 0
+    checked = absent = mismatched = 0
     for i in HIST:
         rec = by.get(i)
         if rec is None:
@@ -122,8 +122,7 @@ def cmd_check(a) -> int:
             p = root / path
             checked += 1
             if not p.is_file():
-                missing += 1
-                problems.append(f"EVIDENCE-MISSING {path}")
+                absent += 1  # .autonomy/evidence/ is local only (not in git): absent is not a problem
             elif want and sha(p.read_bytes()) != want:
                 mismatched += 1
                 problems.append(f"EVIDENCE-HASH {path}")
@@ -132,7 +131,7 @@ def cmd_check(a) -> int:
     unchanged = sum(1 for i in HIST if i in by and sha(canon(by[i])) == dig.get("records", {}).get(i))
     git_note = "snapshot comparison skipped (--no-git)" if a.no_git else (
         "snapshot comparison ok" if snap else "snapshot unreadable: digest-only verification")
-    print(f"{unchanged}/136 historical records unchanged; evidence {checked} checked, {missing} missing, "
+    print(f"{unchanged}/136 historical records unchanged; evidence {checked} checked, {absent} not available locally, "
           f"{mismatched} mismatched; {git_note}; {time.monotonic() - t0:.2f}s")
     return 1 if problems else 0
 

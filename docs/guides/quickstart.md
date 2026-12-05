@@ -74,7 +74,7 @@ and `test_settings_window`.
 
 ### Step 5: Write a brief
 
-![AI composer, Brief tab](../../.autonomy/evidence/MG-302/native-20261201T215711Z/studio2-dock-dockComposer-tab-brief.png)
+![AI composer, Brief tab](images/native-20261201T215711Z/studio2-dock-dockComposer-tab-brief.png)
 
 *Actual native capture of the Brief tab from the MG-302 batch (2026-12-01, before Round 4; the panel now also shows
 its help line on top). A new capture waits for the MG-609 capture run.*
@@ -87,7 +87,7 @@ Tested by `test_ai_song_flow` and `core.ai_song_flow`.
 
 ### Step 6: Review the plan
 
-![AI composer, Plan card tab](../../.autonomy/evidence/MG-302/native-20261201T215711Z/studio2-dock-dockComposer-tab-plan_card.png)
+![AI composer, Plan card tab](images/native-20261201T215711Z/studio2-dock-dockComposer-tab-plan_card.png)
 
 *Actual native capture of the Plan card tab from the MG-302 batch (2026-12-01, before Round 4). A new capture waits for the MG-609 capture run.*
 
@@ -122,7 +122,7 @@ Tested by `test_ai_song_flow`, `test_ai_activity_view`, `core.ai_activity`, `tes
 
 ### Step 8: Approve the changes
 
-![AI composer, Approvals tab](../../.autonomy/evidence/MG-302/native-20261201T215711Z/studio2-dock-dockComposer-tab-approvals.png)
+![AI composer, Approvals tab](images/native-20261201T215711Z/studio2-dock-dockComposer-tab-approvals.png)
 
 *Actual native capture of the Approvals tab from the MG-302 batch (2026-12-01, before Round 4). A new capture waits for the MG-609 capture run.*
 
@@ -134,7 +134,7 @@ Tested by `test_approval_inbox_panel`, `core.approval_inbox` and `test_ai_song_f
 
 ### Step 9: Edit notes and chords
 
-![Studio 2.0 Edit page with the layered piano roll (Simple level, dark theme)](../../.autonomy/evidence/MG-302/native-20261201T215711Z/studio2-window-edit-simple-dark.png)
+![Studio 2.0 Edit page with the layered piano roll (Simple level, dark theme)](images/native-20261201T215711Z/studio2-window-edit-simple-dark.png)
 
 *Actual native capture from the MG-302 batch (Remote Desktop session, 96 DPI); not retouched.*
 
@@ -166,7 +166,7 @@ Tested by `test_review_hub`, `test_compare_metrics_panel` and `test_timeline_com
 
 ### Step 11: Export MIDI files
 
-![Guided export dialog](../../.autonomy/evidence/MG-302/native-20261201T215711Z/studio2-dialog-ExportAssistantDialog.png)
+![Guided export dialog](images/native-20261201T215711Z/studio2-dialog-ExportAssistantDialog.png)
 
 *Actual native capture from the MG-302 batch (Remote Desktop session, 96 DPI); not retouched.*
 

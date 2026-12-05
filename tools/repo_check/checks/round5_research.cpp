@@ -161,10 +161,11 @@ std::vector<std::string> check(const std::string& text, const py::Value& reg, co
             }
         }
         bool lab = false;
+        // Owner 2026-12-05: .autonomy/evidence/ is local only (not in git); a path there need not exist in this checkout.
         for (const auto& p : paths) {
             if (!startsWithAny(p, kPathRoots))
                 errs.push_back("ERROR evidence: " + fid + " path '" + p + "' is outside the allowed roots");
-            else if (!pathExists(root, p))
+            else if (!pathExists(root, p) && !startsWith(p, ".autonomy/evidence/"))
                 errs.push_back("ERROR evidence: " + fid + " path '" + p + "' does not exist");
             else if (startsWith(p, "docs/lab/") && !startsWith(p, "docs/lab/engineering/"))
                 lab = true;

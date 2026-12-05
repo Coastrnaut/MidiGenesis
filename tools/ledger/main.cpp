@@ -57,9 +57,10 @@ int internalError(const std::string& why) {
 
 int cmdValidate(const Paths& paths) {
     std::vector<std::string> errs;
+    size_t absent = 0;
     try {
         LoadedLedger l = loadLedger(paths.ledger);
-        errs = validateLedger(l.doc, paths);
+        errs = validateLedger(l.doc, paths, &absent);
     } catch (const PythonError& e) {
         return internalError(e.what());
     }
@@ -75,6 +76,10 @@ int cmdValidate(const Paths& paths) {
     }
     writePiece(errs.empty() ? std::string("ledger valid") : std::to_string(errs.size()) + " violation(s)");
     writePiece("\n");
+    if (absent) {  // after the verdict line, so "ledger valid" stays the first line of a clean run
+        writePiece(absentEvidenceNote(absent));
+        writePiece("\n");
+    }
     std::fflush(stdout);
     return errs.empty() ? 0 : 1;
 }
