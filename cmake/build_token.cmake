@@ -1,0 +1,105 @@
+# Machine-wide build token (owner 2026-12-05, throughput approval C).
+#
+# Up to 7 agents may run at once, but at most SLOTS (default 5) of them may run a `cmake --build` or a full `ctest`
+# at the same time. An agent runs those commands through this wrapper:
+#
+#   cmake [-DSLOTS=5] [-DMODE=wait|try] [-DMAX_WAIT=1800] [-DTOKEN_DIR=<dir>] -P cmake/build_token.cmake -- <command> [args...]
+#
+# The wrapper takes one of SLOTS token files with file(LOCK ... GUARD PROCESS), runs the command with its output
+# passed through, and exits with the command's exit code. The operating system releases the lock when this process
+# ends, so a killed or crashed agent never leaves a stale token behind.
+#
+# MODE=wait (default) retries every 15 s for at most MAX_WAIT seconds and exits 3 if no token came free.
+# MODE=try returns 2 at once when every token is taken, so the agent can do Spec Kit work and try again later.
+# Gates do not take a token: they keep priority (owner 2026-12-03/05).
+#
+# TOKEN_DIR defaults to the MG_BUILD_TOKEN_DIR environment variable, otherwise to .claude/worktrees/build-tokens
+# beside the main checkout (found from the git common directory), so every slot shares the same tokens.
+#
+# Portable rule (owner, docs/lab/process/scripts-consolidation-plan.md): standard CMake only; no shell, no
+# operating-system API calls, no network.
+
+cmake_minimum_required(VERSION 3.29)
+
+set(_args "")
+set(_seen FALSE)
+math(EXPR _last "${CMAKE_ARGC} - 1")
+foreach(i RANGE 0 ${_last})
+    if(_seen)
+        list(APPEND _args "${CMAKE_ARGV${i}}")
+    elseif("${CMAKE_ARGV${i}}" STREQUAL "--")
+        set(_seen TRUE)
+    endif()
+endforeach()
+if(NOT _args)
+    message(FATAL_ERROR "build_token: no command given (usage: cmake -P cmake/build_token.cmake -- <command> [args...])")
+endif()
+
+if(NOT DEFINED SLOTS OR SLOTS STREQUAL "")
+    set(SLOTS 5)
+endif()
+if(NOT SLOTS MATCHES "^[1-9][0-9]*$")
+    message(FATAL_ERROR "build_token: SLOTS must be a positive integer, got '${SLOTS}'")
+endif()
+if(NOT DEFINED MODE OR MODE STREQUAL "")
+    set(MODE wait)
+endif()
+if(NOT MODE MATCHES "^(wait|try)$")
+    message(FATAL_ERROR "build_token: MODE must be wait or try, got '${MODE}'")
+endif()
+if(NOT DEFINED MAX_WAIT OR MAX_WAIT STREQUAL "")
+    set(MAX_WAIT 1800)
+endif()
+
+if(NOT DEFINED TOKEN_DIR OR TOKEN_DIR STREQUAL "")
+    set(TOKEN_DIR "$ENV{MG_BUILD_TOKEN_DIR}")
+endif()
+if(TOKEN_DIR STREQUAL "")
+    get_filename_component(_here "${CMAKE_CURRENT_LIST_DIR}/.." ABSOLUTE)
+    execute_process(COMMAND git -C "${_here}" rev-parse --path-format=absolute --git-common-dir
+                    OUTPUT_VARIABLE _common OUTPUT_STRIP_TRAILING_WHITESPACE RESULT_VARIABLE _rc ERROR_QUIET)
+    if(NOT _rc EQUAL 0 OR _common STREQUAL "")
+        message(FATAL_ERROR "build_token: cannot find the git common directory from ${_here}; set TOKEN_DIR")
+    endif()
+    get_filename_component(_main "${_common}/.." ABSOLUTE)
+    set(TOKEN_DIR "${_main}/.claude/worktrees/build-tokens")
+endif()
+file(MAKE_DIRECTORY "${TOKEN_DIR}")
+
+set(_token "")
+set(_waited 0)
+while(TRUE)
+    foreach(i RANGE 1 ${SLOTS})
+        file(LOCK "${TOKEN_DIR}/token-${i}.lock" GUARD PROCESS RESULT_VARIABLE _r TIMEOUT 0)
+        if(_r STREQUAL "0")
+            set(_token ${i})
+            break()
+        endif()
+    endforeach()
+    if(NOT _token STREQUAL "")
+        break()
+    endif()
+    if(MODE STREQUAL "try")
+        message(STATUS "build_token: all ${SLOTS} tokens are taken (try mode)")
+        cmake_language(EXIT 2)
+    endif()
+    if(_waited GREATER_EQUAL MAX_WAIT)
+        message(STATUS "build_token: no token came free in ${MAX_WAIT} s")
+        cmake_language(EXIT 3)
+    endif()
+    math(EXPR _report "${_waited} % 300")
+    if(_report EQUAL 0)
+        message(STATUS "build_token: all ${SLOTS} tokens are taken; waiting (${_waited} s so far)")
+    endif()
+    execute_process(COMMAND "${CMAKE_COMMAND}" -E sleep 15)
+    math(EXPR _waited "${_waited} + 15")
+endwhile()
+
+message(STATUS "build_token: token ${_token}/${SLOTS} taken")
+execute_process(COMMAND ${_args} RESULT_VARIABLE _rc)
+message(STATUS "build_token: token ${_token}/${SLOTS} released (exit ${_rc})")
+if(NOT _rc MATCHES "^[0-9]+$")
+    message(STATUS "build_token: command did not run: ${_rc}")
+    cmake_language(EXIT 1)
+endif()
+cmake_language(EXIT ${_rc})

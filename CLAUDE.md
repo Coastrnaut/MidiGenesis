@@ -83,7 +83,16 @@ Engineering plans, round folders, release, security, research register and repor
      (MG-838..842) first, then the check batches. No new Round 6 product features or product chores start until the
      tooling is complete; ones already running finish. MG-866 (needs 12 product features) and MG-869 (needs all) are
      deferred: the tooling phase ends with the other 32, then product features resume (owner 2026-12-04).
-  2. Five build agents (not 6-8), still `-j 8` below-normal; doc-only agents unchanged.
+  2. Five build agents (not 6-8), still `-j 8` below-normal; doc-only agents unchanged. Superseded 2026-12-05 by the
+     slot rules below (owner approved C): 6-7 agents with a build token.
+- **Slot rules (owner, 2026-12-05)**: (A) when the priority lane has fewer ready items than free slots, fill the rest
+  with the next lane's items on disjoint files; the priority lane still takes each slot that frees up first. (B) Stagger
+  agent starts by about 20-30 min so build phases do not collide. (C) Run 6-7 agents, but at most 5 concurrent
+  `cmake --build` or full `ctest` runs: agents run them through the machine-wide build token
+  (`cmake -P cmake/build_token.cmake -- <command>`, tokens under `.claude/worktrees/build-tokens/`, released when the
+  process ends; `-DMODE=try` returns 2 when all are taken so the agent keeps doing Spec Kit work). `-j 8` below-normal
+  stays; gates take no token and keep priority. Priority lane after MG-869 (owner 2026-12-05): repo cleanups and
+  documentation updates, then product features.
   3. Gate ctest reruns a failure once (`--repeat until-pass:2`); a test that passes only on the rerun goes to the run's
      `known-flaky.txt` and gets a follow-up fix (RUN_SERIAL, timeout or isolation). A test that fails twice still blocks
      the batch (cycle-time rule 6 holds).
