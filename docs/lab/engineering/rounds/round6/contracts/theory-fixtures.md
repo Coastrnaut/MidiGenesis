@@ -49,7 +49,8 @@ are not committed).
 
 Voices are in role order (`rank` 0 = highest); notes per voice are sorted and do not overlap. `chords` is empty for
 two-voice and melody-only passages. `key` is the construction key for rule passages (the rules take it as input) and
-`null` for key passages and contradictions (there the key is what is being estimated).
+`null` for key passages and contradictions (there the key is what is being estimated). In the SMF, voice k is track
+k + 1 (track 0 holds tempo and meter).
 
 ## 4. MGL form
 
@@ -66,14 +67,14 @@ one or two chords per bar; otherwise `mgl_reason` is `duration_not_expressible` 
 |---|---|
 | `schema`, `passage_id`, `split` (`dev`/`test`), `seed`, `kind` (`rule`, `key`, `contradiction`, `worked_example`) | identity |
 | `texture` | `two_voice`, `chorale`, `pop`, `melody`, `chords_bass`, `line` |
-| `key` | construction key `{tonic_pc, mode}` (mode `major`, `minor`, `dorian`, `mixolydian`) or null |
+| `construction_key` | construction key `{tonic_pc, mode}` (mode `major`, `minor`, `dorian`, `mixolydian`) or null; it describes the construction and is not a required output |
 | `length_bars` | 2, 4 or 8 |
 | `construction` | `background` (progression template, chord romans, rhythm), `plant` (case id, rule, polarity, bar, beat, tick, voices, case parameters) or `key_class` parameters |
-| `expected` | list of findings (`mg.theory.finding/1`, `label_source: "construction"`); rule positives exactly one; hard negatives none; key passages one `key.estimate` entry whose evidence holds `key` (or null with `reason`) and `acceptable` (list of keys) |
+| `expected` | list of findings (`mg.theory.finding/1`, `label_source: "construction"`); rule positives exactly one; hard negatives none, except `cad.type` hard negatives, whose one finding is subtype `none` with its `none_reason`; key passages one `key.estimate` entry (all voices, tick 0) whose evidence holds `construction_key`, `construction_reason` and `acceptable` (list of keys). A key result is scored by definitions section 12: correct when its key (or, when tied, any tied key) is in `acceptable`; when `acceptable` is empty only key null is correct |
 | `expected_absent` | rule ids that must produce no finding (every applicable rule except the planted one) |
 | `rules_not_applicable` | rule ids the passage cannot exercise (no chord map, no phrase end) |
 | `hard_negative` | `hn.*` id or null |
-| `reading_dependent` | null, `strict` (D1), `upper_step` (D2) or `consecutive` (D4): the reading under which this passage would carry a finding |
+| `reading_dependent` | null, `strict` (D1), `upper_step` (D2), `consecutive` (D4), `rest_bridged` (D5), `hc_v7` (V7 ending as a half cadence) or `dc_broad` (V -> IV as deceptive): the reading under which this passage would carry a finding |
 | `rejected_draws`, `search_restarts` | generation counters |
 | `files` | `{smf, notes, mgl}` file names (`mgl` may be null) and `mgl_reason` |
 | `definitions_sha256` | sha256 of the frozen definitions |
@@ -91,26 +92,33 @@ one or two chords per bar; otherwise `mgl_reason` is `duration_not_expressible` 
 - Progression templates (major; minor maps I->i, ii->iio, iii->III, IV->iv, vi->VI): `t1` I IV V I vi ii V I; `t2` I vi
   ii V I IV V I; `t3` I V vi IV I ii V I; `t4` I IV ii V I vi IV V. Plants may replace the chords around their location
   (for example V -> I for leading-tone cases, V7 -> I for seventh cases).
-- Plant location: bar 2 or 3, beat 1 or 3 (never the first or last onset).
+- Plant location: drawn by the seed from every grid position the case fits, first and last transitions included:
+  two-voice any quarter (beats 1-4) of bars 1-4; chorale and pop any chord change (beats 1 and 3), leading-tone and
+  seventh cases from bar 2; chorale and pop `hn.oblique_fifth` on beats 2 and 4 inside a chord span; cadence plants at the phrase end
+  (bar 4 beat 1).
 
 ## 7. Cases
 
-Positive cases (one planted finding each) and hard-negative cases (no finding of any rule):
+Positive cases (one planted finding each) and hard-negative cases (no finding of any rule; a `cad.type` hard negative
+has only its `none` finding):
 
 | rule | positive cases | hard-negative cases |
 |---|---|---|
-| vl.parallel_fifths | `pf.step`, `pf.leap`, `pf.compound` (not pop) | `hn.contrary_fifths`, `hn.fifth_to_twelfth_contrary`, `hn.fifths_across_rest`, `hn.oblique_fifth`, `hn.unequal_fifths` |
-| vl.parallel_octaves_unisons | `po.octave`, `po.unison_octave` (not pop), `po.double` | `hn.static_doubled_octave`, `hn.contrary_octaves`, `hn.octaves_across_rest` |
+| vl.parallel_fifths | `pf.step`, `pf.leap`, `pf.compound` (not pop), `pf.crossed` (chorale: signed +7 -> -7, definitions 3c) | `hn.contrary_fifths`, `hn.fifth_to_twelfth_contrary`, `hn.fifths_across_rest`, `hn.oblique_fifth`, `hn.unequal_fifths`, `hn.octave_shift_fifth` (two-voice) |
+| vl.parallel_octaves_unisons | `po.octave`, `po.unison_octave` (not pop), `po.double` | `hn.static_doubled_octave` (not pop), `hn.contrary_octaves`, `hn.octaves_across_rest` |
 | vl.hidden_outer | `ho.octave`, `ho.fifth` | `hn.hidden_upper_step`, `hn.hidden_lower_step`, `hn.hidden_inner` (not two-voice) |
 | vl.voice_crossing | `vc.two`, `vc.long` (two-voice, chorale) | `hn.crossing_one_onset`, `hn.adjacent_unison`, `hn.voice_overlap` |
 | vl.spacing_upper | `sp.one`, `sp.run` (chorale, pop) | `hn.spacing_exact_octave`, `hn.spacing_bass_pair` |
 | vl.range | `rg.above`, `rg.below` | `hn.range_on_bound` |
-| vl.unresolved_leading_tone | `lt.top`, `lt.inner`, `lt.rest` (chorale, pop) | `hn.inner_lt_descends`, `hn.lt_held_dominant`, `hn.lt_non_dominant` |
-| vl.unresolved_seventh | `s7.up`, `s7.leap` (chorale) | `hn.seventh_held_chord_tone`, `hn.seventh_resolved` |
-| cad.type | `cd.pac`, `cd.iac_top`, `cd.iac_inv`, `cd.iac_vii`, `cd.hc`, `cd.pc`, `cd.dc` (chorale, pop) | `hn.cadence_v7_end`, `hn.cadence_v_inverted_end`, `hn.cadence_v_departure`, `hn.cadence_midphrase` |
+| vl.unresolved_leading_tone | `lt.top`, `lt.inner`, `lt.inner_down_not_i` (V -> iii (III), inner voice down 4 to degree 5) (chorale, pop) | `hn.inner_lt_descends` (V -> I), `hn.lt_held_dominant`, `hn.lt_non_dominant` (major keys), `hn.lt_line_ends` (pop: the melody rests at the change) |
+| vl.unresolved_seventh | `s7.up`, `s7.leap` (chorale) | `hn.seventh_held_chord_tone`, `hn.seventh_resolved`, `hn.seventh_rising_43` |
+| cad.type | `cd.pac`, `cd.pac_appoggiatura`, `cd.iac_top`, `cd.iac_inv`, `cd.iac_vii`, `cd.hc`, `cd.pc`, `cd.dc` (chorale, pop) | `hn.cadence_v7_end`, `hn.cadence_v_inverted_end`, `hn.cadence_v_departure`, `hn.cadence_midphrase` (each labelled `cad.type` `none` with its `none_reason`) |
 
 Pop plants of pair rules use the melody-bass pair (M, Bs); chorale plants use a pair drawn by the seed. Keys are
 assigned round-robin over the 24 keys (12 tonics x major, minor); textures round-robin over each case's textures.
+Two cases use fewer keys: `hn.lt_non_dominant` the 12 major keys, and `hn.range_on_bound` the keys whose collection
+contains a bound of one of the texture's profiles (the bound note must belong to the key). `pf.crossed` draws its chord
+pair among the diatonic triads the voice ranges allow.
 
 ## 8. Key passages (`kind: key`)
 
@@ -119,12 +127,12 @@ has 1 variant per class and key at 4 bars (144).
 
 | class | cells | construction | label (`expected[0].evidence`) |
 |---|---|---|---|
-| `K1` clear diatonic | 12 tonics x major, minor | melody (walk on scale degrees ending on 1), block chords and root bass of `I IV V I` (`i iv V i`) repeated, final tonic chord | `key` = construction key; `acceptable` = [key] |
+| `K1` clear diatonic | 12 tonics x major, minor | melody (walk on scale degrees ending on 1), block chords and root bass of `I IV V I` (`i iv V i`) repeated, final tonic chord | `construction_key` = the key; `acceptable` = [key] |
 | `K2` melody only | same | one voice; walk on scale degrees starting and ending on degree 1; every degree present at 4 and 8 bars, at least degrees 1, 3, 5 and two others at 2 bars | same |
 | `K3` bass and chords | same | block chords and root bass of `I IV V I` or `I vi ii V I` (minor forms), final tonic | same |
-| `K4` modal | 12 tonics x dorian, mixolydian | melody and chords of the mode only (dorian `i IV i`, mixolydian `I bVII I`), tonic first, last and longest | `key` = {tonic, dorian/mixolydian}; `acceptable` = dorian: [tonic minor, major a whole tone below]; mixolydian: [tonic major, major a fourth above] |
-| `K5` relative pair | 12 relative pairs x major-first, minor-first | diatonic collection only, exactly equal total duration on the two tonics, no cadence | `key` = null with `reason: "relative_pair"`; `acceptable` = [relative major, relative minor] |
-| `K6` controls | 12 pentatonic + 12 chromatic | pentatonic: the 5 pitch classes of the major pentatonic on the tonic with exactly equal durations; chromatic: all 12 with exactly equal durations, starting on the cell's pitch class | pentatonic: `key` null, `reason: "pentatonic"`, `acceptable` = the 6 keys whose collection contains the 5 pitch classes; chromatic: `key` null, `reason: "flat_distribution"`, `acceptable` = [] |
+| `K4` modal | 12 tonics x dorian, mixolydian | melody and chords of the mode only (dorian `i IV i`, mixolydian `I bVII I`), tonic first, last and longest | `construction_key` = {tonic, dorian/mixolydian}; `acceptable` = dorian: [tonic minor, major a whole tone below]; mixolydian: [tonic major, major a fourth above] |
+| `K5` relative pair | 12 relative pairs x major-first, minor-first | diatonic collection only, exactly equal total duration on the two tonics, no cadence | `construction_key` null, `construction_reason: "relative_pair"`; `acceptable` = [relative major, relative minor] (a key is expected; null is wrong) |
+| `K6` controls | 12 pentatonic + 12 chromatic | pentatonic: the 5 pitch classes of the major pentatonic on the tonic with exactly equal durations; chromatic: all 12 with exactly equal durations, starting on the cell's pitch class | pentatonic: `construction_key` null, `construction_reason: "pentatonic"`, `acceptable` = the 6 keys whose collection contains the 5 pitch classes (a key is expected); chromatic: `construction_key` null, `construction_reason: "flat_distribution"`, `acceptable` = [] (only key null is correct) |
 
 Construction checks (re-run by the manifest check from the notes): every pitch class is in the class's collection
 (major scale; harmonic-minor collection = natural minor plus raised 7th; mode; diatonic; pentatonic); K2 degree
@@ -141,8 +149,10 @@ dominant key, same mode). Label: `notes_key` X, `chord_map_key` Y; `expected[0]`
 
 ## 10. Worked examples (`kind: worked_example`, development split)
 
-Every worked example of the definitions (3a, 3b, 4a, 4b, 5a, 5b, 6a, 6b, 7a, 7b, 7c, 8a, 9a, 9b, 9c, 10a, 10b, 11a-11e)
-is a development passage with its stated findings as the label, so a checker can be tested on the hand-worked cases.
+Every worked example of the definitions with notes (3a, 3b and its contrary alternative, 3c, 3d, 4a, 4b, 5a, 5b, 6a,
+6b, 7a, 7b, 7c, 8a, 9a-9f, 10a-10c, 11a-11g) is a development passage with its stated findings as the label, so a
+checker can be tested on the hand-worked cases. The key worked examples (12a-12d) are recomputed by the definitions
+check.
 
 ## 11. Splits, seeds and counts
 

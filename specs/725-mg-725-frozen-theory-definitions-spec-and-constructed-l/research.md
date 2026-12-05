@@ -14,7 +14,7 @@ access checks were made.
 | D4 | Parallel only; contrary consecutive fifths/octaves are hard negatives tagged `consecutive`. | MG-725 lists contrary fifths and fifth-to-twelfth contrary as near misses. | Huron's stricter consecutive rule; a separate info-level rule (deferred, not in scope). |
 | D5 | Any rest of either voice between two onsets breaks the pair transition (convention). | Simple and matches the named near miss "fifths across a rest"; no source gives a duration threshold. | A minimum rest duration. |
 | D6 | Pearson correlation for KK and Temperley; Euclidean distance over sum-normalised vectors for AS. | Matches each source's stated procedure (AS abstract: Euclidean distance); no label depends on it. | One function for all profiles. |
-| D7 | Round scores to 1e-9; report all tied keys, `tied: true`; pick lowest tonic pitch class, major before minor; flat or empty input gives `key: null` with reason `flat_distribution` / `empty`. | Deterministic, never invents a key. | Random or first-found tie-break. |
+| D7 | Tied when within 1e-9 (absolute; the red team showed rounding is not portable); report all tied keys, `tied: true`; pick lowest tonic pitch class, major before minor; flat or empty input gives `key: null` with reason `flat_distribution` / `empty`. | Deterministic, never invents a key. | Random or first-found tie-break. |
 | D8 | Commit the development split; regenerate the test split and key set on demand, pinned by group and set hashes. | ~39,000 small files would slow every slot and gate worktree checkout; regeneration is byte-identical with a version-stable PRNG. | Commit everything; commit nothing (the core test needs files in every preset). |
 
 ## R2 Gaps kept explicit

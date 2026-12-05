@@ -9,7 +9,8 @@ module, MG-742 located voice-leading checkers, MG-753 cadence checkers, experime
 Literature basis: the cited works below, with the access status recorded by the research input RP-183
 (`docs/lab/eng-support/theory-definitions/`, which also holds the longer discussion of each disagreement). Anything
 the cited works do not fix is stated as a **convention**; the seven readings the sources leave open are decided by the
-reversible lead decisions D1-D7 (section 14). Quotes are 15 words or fewer.
+reversible lead decisions D1-D7 (section 14). Quotes are 15 words or fewer. The research red team of 2026-12-05
+(blind, before the freeze) was folded in; the items it raised that are deferred are listed in section 16.
 
 ## 1. Sources
 
@@ -31,7 +32,13 @@ Huron 2001 does not cover tendency tones, dissonance treatment or cadences; thos
 ## 2. Shared conventions
 
 **Time.** 4/4, PPQ 480, so a bar is 1920 ticks and a beat (quarter) 480. Bars and beats count from 1:
-`tick = (bar - 1) * 1920 + (beat - 1) * 480`; beat 2.5 is the eighth after beat 2.
+`tick = (bar - 1) * 1920 + (beat - 1) * 480`; beat 2.5 is the eighth after beat 2. Bar and beat are metric positions
+counted from tick 0, not score bar numbers; pickups and other meters are out of scope of this file.
+
+**Input scope (convention).** The input is quantised and legato: onsets and ends lie on the grid the passage uses and
+a line has no articulation gaps. Exact ticks are compared, so a 10-tick gap is a rest (D5) and attacks 5 ticks apart
+are different onsets. Performed or humanised MIDI must be quantised by a declared, versioned preprocessing step before
+these definitions apply (MG-742 scope; see section 16).
 
 **Voices and role order (convention).** A voice is a monophonic line, one track. Its role order (highest first) is
 fixed by the passage, never recomputed from pitch: two-voice U > L; chorale S > A > T > B; pop M > C1 > C2 > C3 > Bs.
@@ -62,6 +69,12 @@ leap; SMF cannot tell it from a minor third).
 class or none). Roman vocabulary, relative to the key: major I, ii, iii, IV, V, vi, viio, V7, ii7, viio7, viih7; minor i,
 iio, III, iv, V, VI, viio, V7, iih7, viio7 (`o` diminished, `h` half-diminished; the minor V is the major dominant of
 harmonic minor). *Dominant function*: V, V7, viio, viio7, viih7. A span's chord is the chord sounding during it.
+A span whose roman is outside this vocabulary (applied chords such as V/V, borrowed chords such as bVII) is `unknown`,
+and so is a gap in the chord map; a boundary or phrase end that touches an unknown span is not checked and is reported
+as `not_applicable` with reason `unknown_chord`. Before any check, consecutive spans with the same roman and the same
+pitch classes are merged into one span (its onset is the first one's). A cadential six-four is labelled by its
+sounding chord (I with the fifth in the bass), not as V. The *bass* of a span is the lowest voice's pitch at the span's
+onset (none when that voice rests there).
 
 **Key input.** The leading-tone, seventh and cadence rules take the key (tonic pitch class, mode) as an input; in the
 fixtures it comes from construction, in the product from the key module (MG-736) or a declared key. Every finding of
@@ -81,9 +94,12 @@ unless stated.
 
 **Definition.** For every pair of voices (all pairs, not only adjacent), a finding at each pair transition t1 -> t2
 whose motion is parallel with interval class 7 at both t1 and t2 (both voices move, same direction; compound fifths
-count). Location t2; voices (upper, lower); severity warning; evidence the pitches at t1 and t2, the two intervals and
+count), except an *octave shift*: both motions are whole octaves (d_u and d_l both multiples of 12), a restatement of
+the same fifth in another register, which is not a finding. Intervals use |h|, so a crossed pair is checked like any
+other (example 3c). Location t2; voices (upper, lower); severity warning; evidence the pitches at t1 and t2, the two intervals and
 the motion. Static, oblique and contrary motion and transitions broken by a rest are not findings (D4, D5). Class 6
-(a diminished fifth) is never a fifth here.
+(a diminished fifth) is never a fifth here, so a diminished fifth to a perfect fifth (6 -> 7) in similar motion is
+out of scope of this rule (section 16).
 
 **Sources.** [Huron2001] Part I "Parallel Unisons, Fifths and Octaves Rule" and Part II D21; [OMT-1S] "Intervals and
 motion" (a fifth followed by a twelfth counts as the same interval); [Hutchinson] 26.3 "Objectionable Parallels"
@@ -97,13 +113,22 @@ rule; contrary cases are hard negatives tagged `consecutive`). D5 rests break th
 1:3, 2 beats. Classes 7 -> 7, d_u = +2, d_l = +2: finding at bar 1 beat 3 (tick 960), voices (U, L).
 
 **Worked example 3b (finding, compound).** U A4 (69) / L D4 (62) at 1:1; U B5 (83) / L E4 (64) at 1:3 (19 semitones,
-class 7). d_u = +14, d_l = +2: parallel, finding at 1:3. With L D4 -> G3 (55) instead the motion is contrary: no
-finding (`hn.fifth_to_twelfth_contrary`).
+class 7). d_u = +14, d_l = +2: parallel, finding at 1:3. With U A4 (69) -> E5 (76) and L D4 (62) -> A3 (57) instead,
+the interval goes 7 -> 19 (class 7) by contrary motion (d_u = +7, d_l = -5): no finding
+(`hn.fifth_to_twelfth_contrary`).
+
+**Worked example 3c (finding, crossed pair).** U G4 (67) / L C4 (60) at 1:1 (h = +7); U A4 (69) / L E5 (76) at 1:3
+(h = -7, |h| = 7). d_u = +2, d_l = +16, similar: parallel fifths, finding at 1:3, voices (U, L) (`pf.crossed`). A checker
+that keeps the sign of h or takes a negative remainder misses it. The pair is inverted at one onset only, so no
+crossing finding (D1).
+
+**Worked example 3d (no finding, octave shift).** U D5 (74) / L G4 (67) at 1:1; U D6 (86) / L G5 (79) at 1:3. Both move
++12: an octave shift, no finding (`hn.octave_shift_fifth`).
 
 ## 4. `vl.parallel_octaves_unisons`: parallel octaves and unisons
 
 **Definition.** As section 3 with interval class 0 (unison, octave, double octave, ...) at both t1 and t2, both voices
-moving in the same direction. Unison -> octave and octave -> double octave in the same direction are findings. Held or
+moving in the same direction, with the same octave-shift exception (both motions whole octaves: no finding). Unison -> octave and octave -> double octave in the same direction are findings. Held or
 re-struck octaves (static motion) are not. Location t2; voices (upper, lower); severity warning.
 
 **Sources.** [Huron2001] Part I "Parallel Unisons, Fifths and Octaves Rule", Part II D6-D7 (tonal fusion of unisons
@@ -130,7 +155,8 @@ forbidden "unless at least one of the parts moves by diatonic step"; most theori
 Part II D22. [OMT-1S] "Intervals and motion" states the rule without the step exception.
 
 **Decisions.** D2: at least one voice stepping exempts (Huron). Under the alternative "the upper voice must step",
-a case where only the lower voice steps would be a finding; such fixtures carry `reading_dependent: "upper_step"`.
+a case where only the lower voice steps would be a finding; such fixtures carry `reading_dependent: "upper_step"`,
+and result summaries report the number of `upper_step` cases so the stricter reading can be recomputed.
 
 **Worked example 5a (finding, octave).** Chorale, no chord map.
 
@@ -140,7 +166,7 @@ a case where only the lower voice steps would be a finding; such fixtures carry 
 | 960 (1:3) | G3 (55) | B3 (59) | D4 (62) | G4 (67) |
 
 S-B 16 (class 4) -> 12 (class 0), d_S = +3 and d_B = +7 (both leaps), similar: finding `vl.hidden_outer`, subtype
-octave, at 1:3, voices (S, B). No other finding: A-B 12 -> 7 and S-T 9 -> 12 are not the outer pair; no parallel
+octave, at 1:3, voices (S, B). No other finding: A-B 12 -> 7 and S-T 9 -> 8 are not the outer pair; no parallel
 (T-B 7 -> 4, A-T 5 -> 3, S-A 4 -> 5); spacing S-A 4 and 5, A-T 5 and 3.
 
 **Worked example 5b (no finding under D2).**
@@ -165,7 +191,11 @@ crossing).
 
 **Decisions.** D1 (convention): a crossing must persist for at least 2 consecutive onsets of the pair; one inverted
 onset is not a finding (`hn.crossing_one_onset`, `reading_dependent: "strict"`). Voice overlap (Huron's Part Overlap
-Rule, D15) is a different rule and never reported here. Only adjacent pairs are checked.
+Rule, D15) is a different rule and never reported here. Only adjacent pairs are checked. Runs are over the elements
+of E(i, j): a time when either voice rests is not an element, so a rest does not end a run (unlike D5 for
+transitions), and a unison element (not inverted) ends it. D1 counts onsets, so it depends on articulation (a crossed
+whole note is one onset, re-struck crossed quarters are four); a time-based persistence reading is deferred
+(section 16).
 
 **Worked example 6a (finding).** Two voices, quarter notes: (U, L) = (E4 64, C4 60) at 1:1, (D4 62, F4 65) at 1:2,
 (C4 60, G4 67) at 1:3, (G4 67, E4 64) at 1:4. Inverted at 1:2 and 1:3: finding at 1:2 (tick 480), voices (U, L), run
@@ -184,7 +214,9 @@ not a finding.
 tenor; tenor-bass unrestricted), Part II D4-D5; [Hutchinson] 26.6 "Rules of Spacing".
 
 **Decisions.** Convention: pop chord and melody voices are treated as the upper voices, the bass exempt as in SATB.
-A crossed pair uses |h|.
+No cited work states a spacing limit between a melody and an accompaniment pad, so pop findings on the M-C1 pair are a
+convention only; reports keep them apart from chorale findings, and a voice-separation step for polyphonic pad tracks
+is required before product use (section 16). A crossed pair uses |h|.
 
 **Worked example 7a (finding).** B C3 (48), T G3 (55), A C4 (60), S E5 (76) at 1:1: S-A 16 > 12: finding at 1:1,
 voices (S, A).
@@ -212,22 +244,34 @@ at 3:1 (tick 3840).
 ## 9. `vl.unresolved_leading_tone`
 
 **Definition.** Inputs: key and chord map (no chord map: not applicable). The leading tone LT is the pitch class one
-semitone below the tonic (in minor the raised seventh degree). At every chord-span boundary tc where the span ending at
-tc has dominant function and the span starting at tc does not (a *change of function*), for each voice: let n be the
-voice's note sounding at tc - 1. If n exists and its pitch class is LT, the voice must, at tc, sound a note of pitch
-n.pitch + 1 (the tonic a semitone above). Otherwise a finding (location n's onset; voices (that voice); severity
-warning; evidence the leading tone, the voice's pitch at tc or rest, the two chords and the key), unless the
-*inner-voice exception* holds: the voice is neither the highest nor the lowest in role order and its pitch at tc is
-n.pitch - 4 (scale degree 5). A rest at tc is a finding. While the function stays dominant (V -> V7) nothing is
-checked; the check happens at the change. An LT in a span without dominant function is never checked.
+semitone below the tonic (in minor the raised seventh degree). At every boundary tc between two known chord spans where
+the span ending at tc, [ta, tc), has dominant function and the span starting at tc does not (a *change of function*),
+for each voice:
+
+1. n is the voice's last note with onset in [ta, tc) (n may be held across tc). If there is none, or n's pitch class is
+   not LT, nothing is checked.
+2. If the voice rests at any time in [tc, tc + 480] before a note of a pitch other than n.pitch begins, the line ends:
+   no finding.
+3. Otherwise the *resolution* r is the voice's first note with onset in [tc, tc + 480] whose pitch differs from
+   n.pitch. The leading tone is resolved when r.pitch = n.pitch + 1 (a retardation that resolves within the beat is
+   resolved).
+4. *Inner-voice exception*: no finding when the voice is neither the highest nor the lowest in role order, the span
+   starting at tc is I (i), and r.pitch = n.pitch - 4 (scale degree 5).
+5. Otherwise (r is another pitch, or the pitch does not change within the beat) a finding: location n's onset; voices
+   (that voice); severity warning; evidence the leading tone, the resolution pitch or none, the two chords and the key.
+
+While the function stays dominant (V -> V7) nothing is checked; the check happens at the change. An LT in a span
+without dominant function is never checked.
 
 **Sources.** [OMT-TT] "Tendency tones": the leading tone tends to the tonic in the same voice upon change of function;
 exception for an inner voice moving down to the fifth degree ("frustrated leading tone"). [Hutchinson] 26.5 "Rules of
 Melody" (scale degree 7 goes to 8) and 27.3 (V7 to I: if 7 is not in the soprano it may move down to 5).
 [Huron2001] does not cover this rule and is not cited for it.
 
-**Decisions.** Convention: the exception applies to inner voices only (OMT), not to the bass; same voice, +1 semitone
-only; a deceptive V -> vi is a change of function like any other.
+**Decisions.** Conventions: the exception applies to inner voices only (OMT), not to the bass, and only into I (i),
+where degree 5 is a chord tone (Hutchinson 27.3 states it for V7 to I); a deceptive V -> vi needs 7 -> 8 in every
+voice. Same voice, +1 semitone only. The resolution window of one beat and the line-ends reading of a rest are
+conventions (no cited work fixes them).
 
 **Worked example 9a (resolved).** C major, chord map V (1:1, 2 beats), I (1:3, 2 beats).
 
@@ -244,21 +288,37 @@ C3 (48): the soprano leading tone does not resolve: finding at 1:1 (tick 0), voi
 **Worked example 9c (inner-voice exception).** V: B G2 (43), T D3 (50), A B3 (59), S G4 (67); I: B C3 (48),
 T E3 (52), A G3 (55), S E4 (64). A B3 -> G3 (-4) in an inner voice: no finding (`hn.inner_lt_descends`).
 
+**Worked example 9d (retardation, resolved).** As 9a but T B3 (59) held from 1:1 to 1:4 (3 beats), then C4 (60) at
+1:4 for 1 beat: r is C4 at 1:4 = tc + 480, inside the window: no finding.
+
+**Worked example 9e (line ends).** As 9b but S B4 (71) for 2 beats, then a rest for 2 beats: the soprano rests at tc,
+the line ends: no finding (`hn.lt_line_ends`).
+
+**Worked example 9f (no exception into vi).** C major, V (1:1) -> vi (1:3): B G2 (43) -> A2 (45), T D3 (50) ->
+C3 (48), A B3 (59) -> G3 (55), S G4 (67) -> E4 (64). The alto leaves the leading tone down a major third, but the new
+chord is vi, not I: finding at 1:1, voice A. The fixtures plant the same move into iii (III), where degree 5 is a
+chord tone (`lt.inner_down_not_i`).
+
 ## 10. `vl.unresolved_seventh`: unresolved chordal seventh
 
-**Definition.** Inputs: key and chord map. At every chord-span boundary tc where the span ending at tc is a seventh
-chord with seventh pitch class s and the span starting at tc does not contain s, for each voice: let n be the note
-sounding at tc - 1. If n's pitch class is s, the voice must sound at tc a pitch of n.pitch - 1 or n.pitch - 2 (down by
-step). Otherwise (another pitch or a rest) a finding at n's onset; voices (that voice); severity warning; evidence the
-seventh, the pitch at tc, the two chords. While s stays in the next chord (V7 -> V7 in another inversion) nothing is
-checked; a seventh passed to another voice is checked in the voice that holds it at the change.
+**Definition.** Inputs: key and chord map. At every boundary tc between two known chord spans where the span ending at
+tc, [ta, tc), is a seventh chord with seventh pitch class s and the span starting at tc does not contain s, for each
+voice: n is the voice's last note with onset in [ta, tc). If n's pitch class is s, steps 2 and 3 of section 9 apply
+(a rest within the beat ends the line: no finding; r is the first different pitch with onset in [tc, tc + 480]). The
+seventh is resolved when r.pitch is n.pitch - 1 or n.pitch - 2 (down by step). *Rising-seventh exception*: no finding
+when the ending span is V7 with scale degree 2 in the bass (V4/3), the starting span is I (i) with scale degree 3 in the
+bass (I6), and r rises by step to scale degree 5. Otherwise (another pitch, or no change within the beat) a finding at
+n's onset; voices (that voice); severity warning; evidence the seventh, the resolution pitch or none, the two chords.
+While s stays in the next chord (V7 -> V7 in another inversion) nothing is checked; a seventh passed to another voice
+is checked in the voice that holds it at the change.
 
 **Sources.** [OMT-TT] "Functional dissonances": the seventh of a diatonic seventh chord resolves down by step in the
 same voice when the function changes, and may be transferred to another voice before. [Hutchinson] 27.3 (V7 to I,
 the seventh resolves down). [Huron2001] not applicable.
 
-**Decisions.** Convention: the trigger is the next chord without s (decidable from chord labels alone), every
-seventh chord type, no further exception.
+**Decisions.** Conventions: the trigger is the next chord without s (decidable from chord labels alone), every
+seventh chord type; the only exception is the passing V4/3 -> I6 rising seventh (red-team finding 12; the standard
+textbook exception), with the one-beat window and line-ends reading of section 9.
 
 **Worked example 10a (resolved).** C major, V7 (1:1) -> I (1:3): B G2 (43) -> C3 (48), T F3 (53) -> E3 (52),
 A B3 (59) -> C4 (60), S D4 (62) -> E4 (64). T resolves the seventh down, A the leading tone up: no finding.
@@ -266,24 +326,32 @@ A B3 (59) -> C4 (60), S D4 (62) -> E4 (64). T resolves the seventh down, A the l
 **Worked example 10b (finding).** As 10a but T F3 (53) -> G3 (55): finding `vl.unresolved_seventh` at 1:1 (tick 0),
 voice T.
 
+**Worked example 10c (rising seventh, no finding).** C major, V7 with D in the bass (1:1) -> I with E in the bass
+(1:3): B D3 (50) -> E3 (52), T G3 (55) -> G3 (55), A B3 (59) -> C4 (60), S F4 (65) -> G4 (67). The seventh F4 rises to
+G4 (degree 5) in V4/3 -> I6: no finding (`hn.seventh_rising_43`).
+
 ## 11. `cad.type`: cadence type at phrase ends
 
 **Definition.** Inputs: key, chord map, phrase ends. For each phrase end tf: the final span starts at tf, the
-penultimate span is the span ending at tf. *Root position* of a span: the lowest voice's pitch class at the span's
-onset equals the chord root. *Top* is the highest voice's pitch class at tf. Classified in this order (minor forms in
-brackets); the first row that matches gives the finding, `subtype` the type; location tf; voices (highest, lowest);
-severity info; evidence key, penultimate and final roman, bass and top pitches, `iac_reason`.
+penultimate span is the span ending at tf (both known, else not applicable with `unknown_chord`). *Root position* of a
+span: its bass pitch class equals the chord root. *Top*: the pitch of the highest voice's last note with onset in the
+final span; if it has none there, its note sounding at tf - 1 when that note's onset is in the penultimate span;
+otherwise top is none. Classified in this order (minor forms in brackets); the first row that matches gives the
+finding, `subtype` the type; location tf; voices (highest, lowest); severity info; evidence key, penultimate and final
+roman, bass and top pitches, `iac_reason`, `none_reason`.
 
 | subtype | penultimate | final | condition |
 |---|---|---|---|
-| PAC | V or V7 | I (i) | both spans root position and top = tonic |
-| IAC | V, V7, viio, viio7 | I (i) | not PAC; `iac_reason` lists every unmet PAC condition: `inversion` (either span not root position), `soprano_not_tonic`, `leading_tone_chord` (penultimate viio or viio7) |
+| PAC | V or V7 | I (i) | penultimate bass a chord tone; both spans root position; top = tonic |
+| IAC | V, V7, viio, viio7 | I (i) | penultimate bass a chord tone; not PAC; `iac_reason` lists every unmet PAC condition: `inversion` (either span not root position), `soprano_not_tonic` (top another pitch class), `no_top` (top none), `leading_tone_chord` (penultimate viio or viio7) |
 | DC | V or V7 | vi (VI) | none |
 | PC | IV (iv) | I (i) | none |
 | HC | any | V (triad) | final span root position |
+| none | any | any | no row above matches; `none_reason`: `v7_final` (final V7), `inverted_v_final` (final V not in root position), `v_to_iv` (V or V7 to IV or iv), `other` |
 
-A phrase end matching no row has no `cad.type` finding (for example a phrase ending on V7 or on an inverted V, or
-V -> IV). A V -> I that is not at a phrase end is never a cadence.
+Every phrase end with known spans therefore has exactly one `cad.type` finding, so a checker that never looked can be
+told from one that found no cadence. The penultimate-bass condition keeps a V over a tonic pedal from counting as an
+authentic cadence (it gives `none`, `other`). A V -> I that is not at a phrase end is never a cadence.
 
 **Sources.** [Hutchinson] 7.4 "Cadences" (authentic V-I, plagal IV-I, deceptive V-vi, half ending on V) and 13.1
 "The Perfect Authentic Cadence" (both chords root position, tonic in the highest voice; otherwise imperfect);
@@ -292,7 +360,10 @@ a root-position triad). [Huron2001] not applicable.
 
 **Decisions.** D3: the broad IAC (Hutchinson) with `iac_reason`, so the narrower OMT reading (sol-do bass only) is
 recovered by dropping `inversion` and `leading_tone_chord` cases. Conventions: DC only for V(7) -> vi (VI); HC only for
-a root-position V triad; no position condition for PC; a minor v -> i is no cadence.
+a root-position V triad (a V7 ending is `none`, `v7_final`; some texts call it a half cadence, so its fixtures carry
+`reading_dependent: "hc_v7"`; V -> IV is `none`, `v_to_iv`, tagged `dc_broad`); no position condition for PC; a minor
+v -> i is no cadence. The top reading (last onset in the final span) makes an appoggiatura or suspension over the final
+chord resolve before the top is taken.
 
 **Worked example 11a (PAC).** C major; V at 1:3 (2 beats), I at 2:1 (4 beats); phrase end 2:1 (tick 1920).
 B G2 (43) -> C3 (48), T B3 (59) -> C4 (60), A D4 (62) -> E4 (64), S D5 (74) -> C5 (72). Root position, top C: PAC.
@@ -309,6 +380,13 @@ T G3 (55), A C4 (60), S E4 (64); phrase end 2:1: PC.
 **Worked example 11e (DC).** V at 1:3: B G2 (43), T D3 (50), A B3 (59), S G4 (67); vi at 2:1: B A2 (45), T C3 (48),
 A C4 (60), S E4 (64); phrase end 2:1: DC.
 
+**Worked example 11f (PAC under an appoggiatura).** As 11a but S D5 (74) at 2:1 for 1 beat, then C5 (72) at 2:2 for
+3 beats: the top is C5 (last onset in the final span): PAC (`cd.pac_appoggiatura`).
+
+**Worked example 11g (no cadence type).** I at 1:3: B C3 (48), T G3 (55), A E4 (64), S C5 (72); V7 at 2:1 (4 beats):
+B G2 (43), T F3 (53), A D4 (62), S B4 (71); phrase end 2:1: `cad.type` subtype `none`, `none_reason: v7_final`
+(`hn.cadence_v7_end`).
+
 ## 12. `key.estimate`: key-finding procedure
 
 **Definition.** Input: a passage (all voices, or a stated subset). Build the 12-element pitch-class vector x (index 0
@@ -318,10 +396,19 @@ the matching function; the estimate is the best-scoring key. Every result record
 key, its score, the runner-up, the margin and `tied`, plus the product parameters `bass_weight` and `final_root_boost`
 (MG-736; 1.0 and none for the plain procedure).
 
-**Sources.** Profiles: [KK1982], [Temperley1999], [AS2013] (values via [OpenImpl], section 12.1). Procedure:
-correlation matching as implemented in partitura's `key_identification.py` [OpenImpl]; Euclidean distance for AS as
-stated in the [AS2013] abstract; segment-wise input and a modulation penalty as stated in the [Temperley1999]
-abstract (not part of this procedure; its exact formula was not read).
+**Sources.** Profiles: [KK1982], [Temperley1999], [AS2013] (values via [OpenImpl], section 12.1). Procedure: the
+Krumhansl-Schmuckler duration-weighted correlation procedure (Krumhansl 1990, not read and not cited as a source here)
+as implemented in partitura's `key_identification.py` [OpenImpl]; Euclidean distance for AS as stated in the [AS2013]
+abstract. With the `temperley` profile this is "the KS procedure with the Temperley 1999 profile", not Temperley's
+own 1999 model, which per its abstract works segment-wise with a modulation penalty (formula not read; not part of
+this procedure).
+
+**Output and scoring.** A `key.estimate` result is one `mg.theory.finding/1` object over all voices (`voices` all
+names in role order, `tracks` all indexes), at tick 0 (bar 1, beat 1), with the key in `evidence.key` (or null and a
+`reason`). A labelled passage lists `acceptable` keys. The result is correct when its key is in `acceptable`; when
+`acceptable` is empty only key null is correct. When the result is `tied`, it is correct when any key tied for best is
+in `acceptable`. The construction key of a fixture (`construction_key`) describes how it was built and is not a
+required output.
 
 ### 12.1 Profiles
 
@@ -355,8 +442,9 @@ only; a library identifier is never enough.
 
 ### 12.3 Ties and undefined input (decision D7)
 
-Scores are compared after rounding to 1e-9. All keys tied for best are reported; the reported key is the one with the
-lowest tonic pitch class, major before minor, and `tied: true`. An empty passage gives `key: null, reason: "empty"`; a
+Two scores are tied when |best - score| <= 1e-9 (an absolute tolerance, not rounding, so every language gives the
+same ties). All keys tied for best are reported; the reported key is the one with the lowest tonic pitch class, major
+before minor, and `tied: true`. An empty passage gives `key: null, reason: "empty"`; a
 vector with zero variance (every pitch class equal) gives `key: null, reason: "flat_distribution"`; a key is never
 invented.
 
@@ -367,44 +455,56 @@ B 1, others 0). `kk`, `pearson`: C major r = 0.9061, runner-up A minor 0.7142, m
 **Worked example 12b (tie).** A natural minor scale A..A with the final A for 2 beats: `temperley`: A minor 0.6490,
 then F major and C major tied at 0.6065 (second place tied).
 
+**Worked example 12c (first-place tie).** Only pitch class C sounds: `temperley`: C major and C minor both r = 0.4575
+(the two profiles hold the same values at the tonic and the same multiset elsewhere); D7 reports C major,
+`tied: true`, tied keys [C major, C minor].
+
+**Worked example 12d (non-C tonic).** G4 A4 B4 C5 D5 E5 F#5 in quarter notes, then G5 for 2 beats: `kk`, `pearson`:
+G major r = 0.9061, runner-up E minor 0.7142 (12a rotated by 7: a checker that rotates the profile the wrong way fails
+here and not on 12a).
+
 ## 13. Hard negatives (near misses)
 
-A hard negative looks like a finding of its rule but is none under this document. Named by MG-725:
+A hard negative looks like a finding of its rule but is none under this document (for `cad.type`: none of the five
+cadence types, so its only finding is subtype `none`). Named by MG-725:
 
 | label | rule | why not a finding |
 |---|---|---|
 | `hn.contrary_fifths` | vl.parallel_fifths | fifth to fifth by contrary motion (D4; tagged `consecutive`) |
-| `hn.fifths_across_rest` | vl.parallel_fifths | a rest in one voice breaks the transition (D5) |
+| `hn.fifths_across_rest` | vl.parallel_fifths | a rest in one voice breaks the transition (D5; tagged `rest_bridged`) |
 | `hn.fifth_to_twelfth_contrary` | vl.parallel_fifths | 7 -> 19 by contrary motion (D4; tagged `consecutive`) |
 | `hn.static_doubled_octave` | vl.parallel_octaves_unisons | both voices hold or re-strike: static motion |
-| `hn.inner_lt_descends` | vl.unresolved_leading_tone | inner-voice exception (example 9c) |
+| `hn.inner_lt_descends` | vl.unresolved_leading_tone | inner-voice exception into I (example 9c) |
 | `hn.crossing_one_onset` | vl.voice_crossing | run length 1 < 2 (D1; tagged `strict`) |
 | `hn.spacing_exact_octave` | vl.spacing_upper | exactly 12 is not wider than an octave |
 
 Further near misses used by the fixtures (each rule has at least one): `hn.oblique_fifth` (one voice holds, the other
-leaps an octave: 7 -> 19 oblique), `hn.unequal_fifths` (7 -> 6 similar), `hn.contrary_octaves` (class 0 -> 0 contrary,
-tagged `consecutive`), `hn.octaves_across_rest`, `hn.hidden_upper_step` (outer pair into class 0 or 7, the upper voice
+leaps an octave: 7 -> 19 or 19 -> 7, oblique), `hn.unequal_fifths` (7 -> 6 similar), `hn.octave_shift_fifth` (both voices move a
+whole octave: example 3d), `hn.contrary_octaves` (class 0 -> 0 contrary, tagged `consecutive`),
+`hn.octaves_across_rest` (tagged `rest_bridged`), `hn.hidden_upper_step` (outer pair into class 0 or 7, the upper voice
 steps), `hn.hidden_lower_step` (only the lower voice steps; tagged `upper_step`), `hn.hidden_inner` (both leap into
-class 0 or 7 in a pair that is not the outer pair), `hn.adjacent_unison` (adjacent voices in unison for two onsets),
-`hn.voice_overlap` (the lower voice moves above the upper voice's previous pitch without inverting),
-`hn.spacing_bass_pair` (the pair with the bass wider than an octave), `hn.range_on_bound` (a note exactly on a profile
-bound), `hn.lt_held_dominant` (leading tone held across V -> V7, then resolved), `hn.lt_non_dominant` (the
-leading-tone pitch class in a chord without dominant function, not resolved), `hn.seventh_held_chord_tone` (seventh held
-into a chord that keeps it, then resolved), `hn.seventh_resolved` (seventh down by step), `hn.cadence_v7_end` (phrase
-ends on V7), `hn.cadence_v_inverted_end` (phrase ends on an inverted V), `hn.cadence_v_departure` (V -> IV at the phrase
-end), `hn.cadence_midphrase` (V -> I inside the phrase; the phrase ends I -> IV).
+class 0 or 7 in a pair that is not the outer pair), `hn.adjacent_unison` (adjacent voices in a unison that is held or
+re-struck, never moving, at two onsets), `hn.voice_overlap` (the lower voice moves above the upper voice's previous
+pitch without inverting), `hn.spacing_bass_pair` (the pair with the bass wider than an octave), `hn.range_on_bound` (a
+note exactly on a profile bound), `hn.lt_held_dominant` (leading tone held across V -> V7, then resolved),
+`hn.lt_non_dominant` (the leading-tone pitch class in a chord without dominant function, not resolved),
+`hn.lt_line_ends` (the voice rests at the change of function: example 9e), `hn.seventh_held_chord_tone` (seventh held
+into a chord that keeps it, then resolved), `hn.seventh_resolved` (seventh down by step), `hn.seventh_rising_43`
+(example 10c), `hn.cadence_v7_end` (phrase ends on V7; `none`, tagged `hc_v7`), `hn.cadence_v_inverted_end` (phrase
+ends on an inverted V; `none`), `hn.cadence_v_departure` (V -> IV at the phrase end; `none`, tagged `dc_broad`),
+`hn.cadence_midphrase` (V -> I inside the phrase; the phrase ends I -> IV; `none`).
 
 ## 14. Lead decisions (reversible, 2026-12-05)
 
 | id | question left open by the sources | decision |
 |---|---|---|
-| D1 | Does a one-onset crossing count? | No: at least 2 consecutive inverted onsets; `hn.crossing_one_onset` stays a negative (`strict`). |
+| D1 | Does a one-onset crossing count? | No: at least 2 consecutive inverted onsets; `hn.crossing_one_onset` stays a negative (`strict`). A time-based persistence reading is deferred (section 16). |
 | D2 | Hidden-interval exception | Huron 2001: either outer voice moving by step exempts; lower-only-step cases tagged `upper_step`. |
 | D3 | IAC breadth | Broad (Hutchinson) with `iac_reason`. |
 | D4 | Contrary-motion consecutive fifths and octaves | Not findings (parallel only); tagged `consecutive`. |
 | D5 | Does a rest break a pair? | Yes, any rest in either voice between the two onsets. |
 | D6 | Matching for Albrecht-Shanahan | Euclidean distance on normalised vectors; Pearson for KK and Temperley. |
-| D7 | Tie-break and flat input | 1e-9 rounding, all ties reported, lowest tonic then major first, `tied: true`; `key: null` with reason for flat or empty input. |
+| D7 | Tie-break and flat input | Tied when within 1e-9 (absolute), all ties reported, lowest tonic then major first, `tied: true`; `key: null` with reason for flat or empty input. |
 
 A reversed decision is a new definitions file and a new fixture set, never an edit of this one.
 
@@ -416,16 +516,17 @@ Every checker (reference, product) and every fixture label uses this object. Fie
 |---|---|---|
 | `schema` | string | `"mg.theory.finding/1"` |
 | `rule_id` | string | `vl.parallel_fifths`, `vl.parallel_octaves_unisons`, `vl.hidden_outer`, `vl.voice_crossing`, `vl.spacing_upper`, `vl.range`, `vl.unresolved_leading_tone`, `vl.unresolved_seventh`, `cad.type`, `key.estimate` |
-| `subtype` | string or null | `octave`/`fifth` (hidden_outer), `above`/`below` (range), `PAC`/`IAC`/`HC`/`PC`/`DC` (cad.type), else null |
+| `subtype` | string or null | `octave`/`fifth` (hidden_outer), `above`/`below` (range), `PAC`/`IAC`/`HC`/`PC`/`DC`/`none` (cad.type), else null |
 | `definitions_sha256` | string | sha256 of this file |
-| `tracks` | array of int or null | 0-based voice indexes in role order (the track index in the plain note list) |
+| `tracks` | array of int or null | 0-based voice indexes in role order (the index in the plain note list); in the SMF, voice k is track k + 1 (track 0 holds tempo and meter) |
 | `voices` | array of string | voice names, upper first; one name for single-voice rules |
 | `bar`, `beat`, `tick` | int, number, int | location (section 2 formula) |
 | `severity` | string | `warning` or `info` (as stated per rule) |
-| `evidence` | object | rule-specific, as stated per rule; `cad.type` adds `iac_reason` (sorted list), `key.estimate` the fields of section 12 |
+| `evidence` | object | rule-specific, as stated per rule; `cad.type` adds `iac_reason` (sorted list) and `none_reason` (string or null), `key.estimate` the fields of section 12 |
 | `label_source` | string | `"checker"` or `"construction"` |
 
-Two findings match when `rule_id`, `subtype`, `voices` and `tick` are equal (and, for `cad.type` IAC, `iac_reason`).
+Two findings match when `rule_id`, `subtype`, `voices` and `tick` are equal (and, for `cad.type`, `iac_reason` and
+`none_reason`). `key.estimate` results are scored by section 12 instead.
 Example:
 
 ```json
@@ -436,3 +537,18 @@ Example:
               "intervals_semitones": [7, 7], "motion": "parallel"},
  "label_source": "checker"}
 ```
+
+## 16. Deferred (red team 2026-12-05)
+
+Not decided by this file; each goes to the MG-725 follow-up (id assigned in the amendment window) or the named
+feature, as a new definitions file where it changes a rule:
+
+- A time-based persistence reading of voice crossing (red-team finding 4) instead of D1's onset count.
+- Pop texture: a declared, versioned voice-separation step for polyphonic pad tracks and the scope of spacing,
+  crossing and the leading-tone rule on melody and pad voices (finding 10); until then pop findings are a convention.
+- Preprocessing of performed MIDI (snapping onsets, bridging short rests) before D5 (finding 3; MG-742).
+- An LT or seventh left by a leap inside the ending span (the ambiguous clause of finding 5).
+- Diminished fifth to perfect fifth in similar motion (finding 18).
+- Further fixtures (finding 13): ornamented fifths, several findings at one tick, a retardation and a suspended
+  seventh planted in generated passages, a melody rest at a phrase end, and an Albrecht-Shanahan Euclidean example
+  (waits for the MG-736 verification of the values).

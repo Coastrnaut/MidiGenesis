@@ -247,6 +247,30 @@ core MIDI reader, the core MGL compiler and the core JSON reader and compares th
   - **D6 matching**: Pearson correlation for the Krumhansl-Kessler and Temperley profiles; Euclidean distance over
     distributions normalised to sum 1 for Albrecht-Shanahan (the published AS procedure, per its abstract). No label
     depends on this choice.
-  - **D7 ties and flat input**: scores compared after rounding to 1e-9; all tied keys reported with `tied: true`; the
+  - **D7 ties and flat input**: two scores are tied when they differ by at most 1e-9 (absolute tolerance, not
+    rounding); all tied keys reported with `tied: true`; the
     reported key is the lowest tonic pitch class, major before minor; a flat or empty distribution gives `key: null`
     with reason `flat_distribution` or `empty`.
+
+## Red-team fold-in and follow-up (2026-12-05)
+
+The blind research red team (2 blockers, 13 major, 10 minor) reviewed the draft before the freeze. Folded into the
+frozen definitions and fixture contract: both blockers (example 3b alternative; key scoring by `acceptable`, label
+field `construction_key`, `key.estimate` over all voices at tick 0); majors 3 (input scope: quantised and legato), 5
+(leading tone and seventh: last onset in the ending span, resolution within one beat), 6 (a rest within the beat ends
+the line: no finding; `lt.rest` became `hn.lt_line_ends`), 7 (inner-voice exception only into I), 8 (out-of-vocabulary
+chords `unknown`, not checked), 9 (octave shifts are not parallels), 11 (cadence top = last onset in the final span;
+`no_top`), 12 (V4/3 -> I6 rising seventh), 14 (`rest_bridged`, `hc_v7`, `dc_broad` tags; held or re-struck unison),
+15 (`cad.type` subtype `none` with `none_reason` at every phrase end); from major 13 plants at every grid position
+including first and last transitions, `pf.crossed`, worked examples 12c (first-place tie) and 12d (non-C tonic); and
+the minors (except part of 22, which is now only stated).
+
+Deferred to the **MG-725 follow-up (id assigned in the amendment window)**, listed in section 16 of the definitions:
+
+- M4: a time-based persistence reading of voice crossing (D1 stays a documented reversible decision).
+- M10: pop voice separation for polyphonic pad tracks and the pop scope of spacing, crossing and the leading-tone rule
+  (product work; pop findings are documented as convention only).
+- M13 (rest): crossed-pair parallels in more textures, ornamented fifths, several findings at one tick, generated
+  retardations and suspended sevenths, a melody rest at a phrase end, an Albrecht-Shanahan Euclidean example (values
+  still unverified, MG-736).
+- M5 clause "an LT or seventh left by a non-step inside the ending span" (ambiguous as written).

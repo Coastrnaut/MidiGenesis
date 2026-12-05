@@ -1,0 +1,7 @@
+{
+ "definitions": {
+  "path": "docs/lab/engineering/rounds/round6/contracts/theory-definitions.md",
+  "sha256": "c89e75d8ad9bfc4b3fac3832c6d2a9055f0bce514c21495b20d8357051a6a9a8"
+ },
+ "schema": "mg.theory.fixture_manifest/1"
+}
