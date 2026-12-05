@@ -140,3 +140,6 @@ Only one configuration family met the whole target: `search_cadence_target` with
   motion without holes.
 - P4 Reject or round fractional values for integer engine parameters at validation instead of truncating silently.
 - P5 Warn when `DENSITY` would leave a lead with no notes on strong beats.
+
+> 2026-12-05: `out/params-2026-12-02/` was deleted by owner decision (disk cleanup). The committed tables and numbers
+> stand; `sweep.py` and `refine.py` regenerate the outputs (new runs keep every song under `out/experiments/`, RP-185).

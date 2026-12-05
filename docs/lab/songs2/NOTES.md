@@ -125,3 +125,6 @@ should run before compiling.
   The theme checker handles it, so keep it in the loop.
 - **Don't chase the composite**: the final house revision put both melody metrics into their bands, and the
   composite still dropped by 0.008.
+
+> 2026-12-05: `out/songs2-2026-12-02/` was deleted by owner decision (disk cleanup); rerun `build.py` to rebuild
+> (new runs keep every song under `out/experiments/`, RP-185).
