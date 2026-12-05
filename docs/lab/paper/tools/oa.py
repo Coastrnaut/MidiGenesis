@@ -1,6 +1,7 @@
-"""RP-179 metered OpenAlex client (research tool, standard library only).
+"""RP-179/RP-180 metered OpenAlex client (research tool, standard library only).
 
-usage (run from docs/lab/paper):
+usage (run from docs/lab/paper; --pass review2 selects the RP-180 log and caps, default is the RP-179 pass):
+  python -I tools/oa.py [--pass review2] --who <name> batch <field> <v1|v2|...>   (N <= 50, health fields)
   python -I tools/oa.py --who <name> search "<query>" [--filter F] [--per-page N] [--abstract]
   python -I tools/oa.py --who <name> cites <W-id> [--sort publication_date:desc] [--per-page N] [--page P] [--abstract]
   python -I tools/oa.py --who <name> get <W-id | doi:10.x/y> [--abstract]
@@ -8,7 +9,9 @@ usage (run from docs/lab/paper):
   python -I tools/oa.py selftest
 
 Budget rules (specs/rp-179-peer-review-panel): pass cap 0.60 USD, per caller 0.10 USD (lead and verifiers share one
-0.10 USD allowance), floor 0.03 USD of the daily key budget left unspent. Costs come from the X-RateLimit-Cost-USD
+0.10 USD allowance), floor 0.03 USD of the daily key budget left unspent. RP-180 (--pass review2,
+specs/rp-180-review-wave-fact-audit): log review2/oa-calls.jsonl, pass cap 0.80 USD, referees cc|pl|rse|law|daw 0.10
+USD each, everyone else (data build, lead, verifiers) shares 0.30 USD, same floor. Costs come from the X-RateLimit-Cost-USD
 response header. The key is read from the owner's key file at call time and sent only as a bearer header; it is never
 printed, logged or put in a URL. Exit codes: 0 ok, 2 refused by budget, 3 HTTP or network error.
 """
@@ -26,6 +29,16 @@ PASS_CAP = 0.60
 CALLER_CAP = 0.10
 FLOOR = 0.03
 REVIEWERS = {"mir", "agents", "hci", "stats", "systems", "ethics"}
+SHARED_CAP = 0.10
+SHARED = "lead+verifiers"
+PASSES = {
+    "review1": {"LOG": os.path.join("peer-review", "oa-calls.jsonl"), "PASS_CAP": 0.60, "CALLER_CAP": 0.10,
+                "REVIEWERS": {"mir", "agents", "hci", "stats", "systems", "ethics"}, "SHARED_CAP": 0.10,
+                "SHARED": "lead+verifiers"},
+    "review2": {"LOG": os.path.join("review2", "oa-calls.jsonl"), "PASS_CAP": 0.80, "CALLER_CAP": 0.10,
+                "REVIEWERS": {"cc", "pl", "rse", "law", "daw"}, "SHARED_CAP": 0.30, "SHARED": "lead+data+verifiers"},
+}
+HEALTH = ",is_retracted,publication_date,locations"
 BASE = "https://api.openalex.org"
 SELECT = "id,doi,title,publication_year,primary_location,type,cited_by_count,open_access,authorships,ids"
 
@@ -34,11 +47,23 @@ def today():
     return time.strftime("%Y-%m-%d", time.gmtime())
 
 
+def configure(name):
+    """Select a pass: sets the log path and caps used by every function below."""
+    g = globals()
+    for k, v in PASSES[name].items():
+        g[k] = v
+
+
 def bucket(who):
-    return who if who in REVIEWERS else "lead+verifiers"
+    return who if who in REVIEWERS else SHARED
 
 
-def read_log(path=LOG):
+def cap_for(b):
+    return CALLER_CAP if b in REVIEWERS else SHARED_CAP
+
+
+def read_log(path=None):
+    path = path or LOG
     rows = []
     if os.path.exists(path):
         with open(path, encoding="utf-8") as f:
@@ -70,7 +95,7 @@ def refusal(rows, who, expected_cost):
     pass_total, per, remaining = totals(rows)
     if pass_total + expected_cost > PASS_CAP + 1e-9:
         return "pass_cap"
-    if per.get(bucket(who), 0.0) + expected_cost > CALLER_CAP + 1e-9:
+    if per.get(bucket(who), 0.0) + expected_cost > cap_for(bucket(who)) + 1e-9:
         return "reviewer_cap"
     if remaining is not None and remaining - expected_cost < FLOOR - 1e-9:
         return "floor"
@@ -98,6 +123,15 @@ def compact(w, abstract=False):
            "arxiv": next((v for k, v in (w.get("ids") or {}).items() if "arxiv" in k.lower()), None),
            "authors": "; ".join((a.get("author") or {}).get("display_name", "") for a in
                                 (w.get("authorships") or [])[:6])}
+    if "is_retracted" in w:
+        out["is_retracted"] = w.get("is_retracted")
+    if "publication_date" in w:
+        out["publication_date"] = w.get("publication_date")
+    if "locations" in w:
+        out["locations"] = [{"source": (l.get("source") or {}).get("display_name"),
+                             "source_type": (l.get("source") or {}).get("type"), "version": l.get("version"),
+                             "url": l.get("landing_page_url"), "pdf_url": l.get("pdf_url")}
+                            for l in (w.get("locations") or [])]
     if abstract and w.get("abstract_inverted_index"):
         pos = {}
         for word, idx in w["abstract_inverted_index"].items():
@@ -151,7 +185,7 @@ def request(who, kind, path, params, expected_cost, abstract):
 def budget_summary(rows):
     p, per, rem = totals(rows)
     return {"pass_total_usd": round(p, 4), "pass_cap": PASS_CAP, "per_caller": {k: round(v, 4) for k, v in per.items()},
-            "caller_cap": CALLER_CAP, "last_daily_remaining_usd": rem, "floor": FLOOR, "calls": len(rows),
+            "caller_cap": CALLER_CAP, "shared_cap": SHARED_CAP, "log": LOG, "last_daily_remaining_usd": rem, "floor": FLOOR, "calls": len(rows),
             "refused": sum(1 for r in rows if r.get("status") == "refused")}
 
 
@@ -171,11 +205,28 @@ def selftest():
         ("floor reading from an earlier UTC day ignored", [row("mir", 0.01, 0.0305, "2000-01-01T23:59:00Z")], "mir",
          0.001, None),
     ]
+    saved = {k: globals()[k] for k in PASSES["review1"]}
+    configure("review1")
     for name, rows, who, cost, want in cases:
         got = refusal(rows, who, cost)
         print(("PASS" if got == want else "FAIL"), name, "->", got)
         ok &= got == want
-    log_text = open(LOG, encoding="utf-8").read() if os.path.exists(LOG) else ""
+    configure("review2")
+    cases2 = [
+        ("review2 shared bucket allows 0.30", [row("lead", 0.25)], "verifier-a", 0.001, None),
+        ("review2 shared bucket cap", [row("lead", 0.2995)], "data", 0.001, "reviewer_cap"),
+        ("review2 referee cap", [row("law", 0.0995)], "law", 0.001, "reviewer_cap"),
+        ("review2 RP-179 names fall in the shared bucket", [row("mir", 0.0995)], "mir", 0.001, None),
+        ("review2 pass cap 0.80", [row(w, 0.0999) for w in ["cc", "pl", "rse", "law", "daw"]] + [row("lead", 0.30)],
+         "lead", 0.001, "pass_cap"),
+        ("review2 floor", [row("cc", 0.01, 0.0305)], "cc", 0.001, "floor"),
+    ]
+    for name, rows, who, cost, want in cases2:
+        got = refusal(rows, who, cost)
+        print(("PASS" if got == want else "FAIL"), name, "->", got)
+        ok &= got == want
+    globals().update(saved)
+    log_text = "".join(open(p["LOG"], encoding="utf-8").read() for p in PASSES.values() if os.path.exists(p["LOG"]))
     leaks = "Authorization" in log_text or "Bearer" in log_text or (os.path.exists(KEY_FILE) and key() in log_text)
     print(("PASS" if not leaks else "FAIL"), "key never printed or logged")
     return 0 if ok and not leaks else 1
@@ -189,6 +240,13 @@ def main(argv):
             stream.reconfigure(encoding="utf-8", errors="replace")
         except (AttributeError, ValueError):
             pass
+    configure("review1")
+    if argv[:1] == ["--pass"]:
+        if len(argv) < 2 or argv[1] not in PASSES:
+            print(__doc__)
+            return 1
+        configure(argv[1])
+        argv = argv[2:]
     if not argv:
         print(__doc__)
         return 1
@@ -201,6 +259,12 @@ def main(argv):
         print(__doc__)
         return 1
     who, cmd, arg, rest = argv[1], argv[2], argv[3], argv[4:]
+    values = None
+    if cmd == "batch":
+        if not rest:
+            print(__doc__)
+            return 1
+        values, rest = rest[0], rest[1:]
     opts, abstract, i = {}, False, 0
     while i < len(rest):
         if rest[i] == "--abstract":
@@ -219,6 +283,12 @@ def main(argv):
     if cmd == "cites":
         params = {"filter": "cites:" + arg, "per-page": per_page, "page": opts.get("page", "1"),
                   "sort": opts.get("sort", "publication_date:desc"), "select": sel}
+        return request(who, "filter", "/works", params, 0.0001, abstract)
+    if cmd == "batch":
+        if len(values.split("|")) > 50:
+            print(__doc__)
+            return 1
+        params = {"filter": arg + ":" + values, "per-page": "50", "select": sel + HEALTH}
         return request(who, "filter", "/works", params, 0.0001, abstract)
     if cmd == "get":
         return request(who, "lookup", "/works/" + urllib.parse.quote(arg, safe=":/"), {"select": sel}, 0.0, abstract)

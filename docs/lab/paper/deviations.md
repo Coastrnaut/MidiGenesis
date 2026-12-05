@@ -147,7 +147,7 @@ Every post hoc analysis is labelled exploratory, reads the saved run outputs, an
     changed).** X8 (RP-164) replays the 183 recorded MG-286 plans on the pinned build 6e97dd06.
     - Script timing: `exp/x8-plan.md` was committed before any measurement (582394f2, 2026-12-03 23:53:39 UTC), but the
       analysis script `exp/x8_analyze.py` was written after the run and first committed with the results (9b3b7127,
-      about 3.5 minutes after the last command at 23:55:14 UTC). The scoring rules were fixed by the plan; a later
+      about 3 minutes after the last command at 23:55:14 UTC; commit 23:58:21 UTC). The scoring rules were fixed by the plan; a later
       edit (3252e59f) only added a duplicate-key guard and changed no number.
     - Post hoc items, not in the plan: the per-arm satisfied-count table; the P-text key-miss list and bare-tonic
       analysis; the single exploratory key p per pairing (replacing the 128 uncorrected p values of the first version);

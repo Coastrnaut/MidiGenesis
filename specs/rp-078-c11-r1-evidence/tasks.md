@@ -3,7 +3,7 @@
 **Input**: specs/rp-078-c11-r1-evidence/ (spec.md, plan.md, research.md, data-model.md, contracts/merge-record.md, quickstart.md)
 **Prerequisites**: Phase B only after the lead's "proceed" (another agent edits lit/C11.json).
 Paths are relative to `docs/lab/paper/` unless they start with `specs/` or `docs/pdf/`.
-Scratch: C:/Users/rpanc/AppData/Local/Temp/claude/86cb68cd55a1d0bc/11a82ecd-8dae-4e3c-9afd-47feb53dc079/scratchpad/sk-c11/
+Scratch: %USERPROFILE%/AppData/Local/Temp/claude/86cb68cd55a1d0bc/11a82ecd-8dae-4e3c-9afd-47feb53dc079/scratchpad/sk-c11/
 Format: `- [ ] T### [P] [US#] description path`. No test tasks beyond the quickstart checks (research-only).
 
 ## Phase 1: Setup

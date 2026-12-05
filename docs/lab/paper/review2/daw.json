@@ -1,0 +1,368 @@
+{
+ "field": "daw",
+ "reviewer_persona": "Referee for NIME / AES / ISMIR-LBD with music-production practice: DAW workflow, MIDI 1.0/2.0 and MusicXML interchange and their losses, expressive performance parameters, session versioning and undo, and studies of producers using generative tools",
+ "claims_covered": [
+  "C04",
+  "C07",
+  "C09",
+  "C12",
+  "C15",
+  "C16",
+  "C17",
+  "C19"
+ ],
+ "summary": "As narrowed after RP-179 the claims mostly hold as statements about an internal symbolic score, and the paper is unusually candid about export losses and untested human-facing properties. Read by a producer, three constructs are still the wrong ones or are stated in a scope wider than the evidence: (1) the edit contracts of C07 are safe for turn-taking but refuse every pending agent proposal whenever the person commits on the same branch, which is the normal production situation; (2) C16's expressive control omits articulation, continuous control and per-note expression, the counted review itself lists articulation, and settability is shown on the internal score, not the exported MIDI; (3) C17's full-song targets omit arrangement layering and automation-borne energy, which carry section function in popular production, while MGL's realised arrangement constructs go unclaimed and its energy constructs change no notes. Minor points: interchange (C09-R4), per-note provenance (C19), latency cost (C12), spectral masking (C15), score-onset timing as a proxy (C16-R1), an undefined coordination construct (C04) and missing production-practice literature.",
+ "strengths": [
+  "Status labels and a claims-versus-code audit make it easy to see what is implemented versus tested.",
+  "Export losses are listed concretely (MusicXML percussion, tempo and key, chord durations; MIDI overlap rewrite), and the paper states that no export was opened in a DAW.",
+  "X5 found and quantified the same-pitch overlap defect, a real interchange problem that many generation papers never check.",
+  "Locks bind roles, not authenticated callers, and the command-line path is conceded plainly.",
+  "Velocity is already conceded as a renderer-dependent proxy, and timing and velocity targets as fidelity, not quality."
+ ],
+ "recommendation": "major",
+ "grade_proposals": {
+  "C04": "B: unchanged; coordination construct undefined (daw-09, minor).",
+  "C07": "C: design property, unchanged if daw-01 is answered by narrowing to turn-taking; D while daw-01 is open.",
+  "C09": "C: design rationale; daw-04 is a wording narrowing.",
+  "C12": "B: unchanged; add latency as an unmeasured cost (daw-06).",
+  "C15": "A: holds by the mechanical rule; daw-07 is wording only.",
+  "C16": "B proposed: R3 overstates the parameter set against its own counted review and settability is shown only internally; D while daw-02 is open.",
+  "C17": "B: unchanged if daw-03 is answered by narrowing; D while daw-03 is open.",
+  "C19": "B: unchanged; per-note attribution conceded (daw-05)."
+ },
+ "questions": [
+  "When an agent proposal is refused as stale because the person committed on the same branch, is the proposal kept as a staged proposal the person can re-apply or re-base, or is it discarded?",
+  "Do manual GUI edits each create a revision on the branch head, or are they batched (for example per checkpoint)? The answer sets how often agent proposals go stale.",
+  "Do MUTE, DENSITY and per-section IN overrides in MGL change the compiled notes at the pin, and has track activity per section ever been compared with a human reference?",
+  "Can the engines or MGL emit note duration or articulation targets (legato, staccato), control-change curves, pitch bend or sustain pedal, and are any of these written to the exported MIDI?",
+  "What do common DAWs do with the exported MIDI where same-pitch overlaps were rewritten, and does any test re-import the exported file?",
+  "Can the provenance record attribute an individual note or track to the person or to a model, or only a revision?"
+ ],
+ "objections": [
+  {
+   "id": "daw-01",
+   "target": "C07-R1",
+   "severity": "major",
+   "kind": "construct validity",
+   "text": "For a working producer the protected state is edited continuously. In MidiGenesis manual edits are commits to the same workspace, and the shipped stale check compares the whole branch head, so when the person and an in-app agent work on the same branch, any proposal pending while the person commits anything (a velocity nudge, a mute) is refused. The false-refusal rate is therefore not merely 'unmeasured': under interleaved human editing it is set by the interleaving and approaches every pending proposal, with no rebase or re-apply path described. The paper's comparators (IteraSong, SeraEdit, DAWZY) are turn-based, and X4 ran sequential edits from one principal, so nothing in the evidence covers the co-editing case the claim's wording ('keep accepted composition state unchanged' in a shared workspace) invites. Production practice evidence points the same way: practitioners exchange files asynchronously and fear unwanted permanent changes, while a shipping DAW's track-ownership and auto-versioning feature went almost unused (Stickland et al. 2022).",
+   "basis": [
+    "doi:10.5281/zenodo.6854135",
+    "reasoning"
+   ],
+   "prior_status": "answer_insufficient",
+   "prior_ref": "systems-10 (lit/C07.json C07-R1: 'refuses valid disjoint proposals (rate unmeasured)')",
+   "proposed_answer": "narrow",
+   "proposed_wording": "C07-R1 add: 'Because manual edits commit to the same branch, an agent proposal pending during any human commit on that branch is refused (whole-head check); the guarantee is therefore designed for turn-taking, and a refused proposal is [kept as a staged proposal / discarded] and is not rebased.' Optionally measure refusals in a scripted interleaving of human commits and agent proposals."
+  },
+  {
+   "id": "daw-02",
+   "target": "C16-R3",
+   "severity": "major",
+   "kind": "construct validity",
+   "text": "C16 and R3 treat onset timing and (MIDI 1.0, 7-bit) velocity as 'the standard measurable parameters for performance variation'. The counted review for this very reason (Cancino-Chacon et al. 2018, p. 3) lists loudness, tempo and timing, and articulation as the most common expressive descriptors; articulation (note length, legato overlap, staccato) is absent from the claim, as are continuous controllers (expression/modulation, pitch bend, sustain pedal) and per-note expression (MPE, MIDI 2.0 per-note controllers and 16-bit velocity), which is where producers set expression in a DAW. MIDI-like representations also drop dynamics and articulation markings (MusPyExpress, preprint). Second, 'settable and measurable' is shown only on the internal score: MIDI export silently rewrites same-pitch overlapping notes (2,505 of 57,529 events in 22 of 24 projects, X5), changing durations of exported notes, and MIDI export/re-import was not run (limitation 6), so what reaches a DAW was not measured.",
+   "basis": [
+    "doi:10.3389/fdigh.2018.00025",
+    "arxiv:2608.21678"
+   ],
+   "prior_status": "new",
+   "prior_ref": "",
+   "proposed_answer": "narrow",
+   "proposed_wording": "C16 claim: 'Explicit timing, density and velocity parameters make note onsets, note density and MIDI 1.0 note velocity settable and measurable in the internal score; articulation (note length), continuous controllers, pedal and per-note expression are not covered, and the exported MIDI differs from the internal score where engines emit same-pitch overlaps (X5).' R3: 'velocity and onset timing are two of the standard parameters (with articulation) ...'."
+  },
+  {
+   "id": "daw-03",
+   "target": "C17",
+   "severity": "major",
+   "kind": "framing",
+   "text": "In popular and electronic production, section function and energy are carried largely by arrangement: layer entries and exits (notably withholding the kick), density and fill diminution, and continuous processes written as automation (filter sweeps, risers, crescendos) (Smith 2021, citing Butler 2006 and Snoman 2009; Nobile, already a C17 context entry, notes texture taking over goal-directed motion after 1991). C17's list of checkable full-song targets (recurrence bounds, tonal boundary conventions, section length, tonal tension) omits these. MGL already has arrangement constructs that models used heavily (per-section MUTE in 22-51 plans per arm, DENSITY in 22-54, per-section IN overrides; Table G8c) and that are not on the paper's validated-only or recorded-only lists, so presumably change notes (question 3), yet the claim neither states nor checks them, while the constructs that name section energy change no notes (ENERGY ramps recorded only, written in 3-20 plans per arm; section TENSION read by no engine). For a producer the claim therefore describes the least production-relevant targets as the full-song plan and leaves the realised ones unclaimed and the energy targets silently dropped.",
+   "basis": [
+    "doi:10.30535/mto.27.2.7",
+    "doi:10.5334/tismir.100"
+   ],
+   "prior_status": "new",
+   "prior_ref": "",
+   "proposed_answer": "narrow",
+   "proposed_wording": "C17 claim add: 'Section plans can also state arrangement targets (which tracks play per section, per-section density), which the pinned compiler realises (if confirmed) and which can be checked against track activity per section; energy ramps and section tension are recorded but change no notes at the pin, so energy targets are stated, not realised.' Or narrow 'full-song targets' to 'melodic/harmonic recurrence, tonal boundary, length and tonal-tension targets'."
+  },
+  {
+   "id": "daw-04",
+   "target": "C09-R4",
+   "severity": "minor",
+   "kind": "construct validity",
+   "text": "'Transfer of data-only snapshots in open formats' is transfer between MidiGenesis readers. A producer's transfer is to a DAW, through MIDI or MusicXML exports whose losses the paper lists (MusicXML drops percussion and tempo/key changes, equalises chord durations; MIDI rewrites overlaps), and none of revisions, branches, locks or provenance survives that boundary; no export was opened in a DAW and no re-import path back from a DAW is described. Practitioners exchange bounces and session files asynchronously (Stickland et al. 2022), so the versioning ends where production work continues.",
+   "basis": [
+    "doi:10.5281/zenodo.6854135",
+    "reasoning"
+   ],
+   "prior_status": "answer_insufficient",
+   "prior_ref": "hci-03, systems-09 (answered for C08, not for C09-R4)",
+   "proposed_answer": "narrow",
+   "proposed_wording": "C09-R4 add: 'Transfer here means between MidiGenesis installations; history, branches, locks and provenance do not survive export to a DAW, and DAW-side edits cannot be brought back into the history.'"
+  },
+  {
+   "id": "daw-05",
+   "target": "C19-R1",
+   "severity": "minor",
+   "kind": "construct validity",
+   "text": "Provenance is recorded per revision, and workspace edits are whole-score replacements, so the record cannot say which notes or tracks came from the model and which from the person without an after-the-fact score diff (the counted Foscarin diff is itself partial). Producers, labels and distributors that ask for AI-involvement disclosure ask it per part. Text-domain work argues that revision histories and diffs do not establish request-to-span lineage when changes are drastic (Xiao 2026, preprint). Separately, the export omission is a design choice, not a format limit: SMF text and copyright meta-events and MusicXML encoding/miscellaneous elements can carry such marks.",
+   "basis": [
+    "arxiv:2609.40126",
+    "reasoning"
+   ],
+   "prior_status": "new",
+   "prior_ref": "ethics-09 answered the export marking only",
+   "proposed_answer": "concede",
+   "proposed_wording": "C19-R1 add: 'Records are per revision and edits replace the whole score, so attribution of individual notes or tracks to the person or a model needs a score diff and is not recorded; standard MIDI and MusicXML fields could carry an AI-involvement mark but the pinned build writes none.'"
+  },
+  {
+   "id": "daw-06",
+   "target": "C12-R3",
+   "severity": "minor",
+   "kind": "missing comparison",
+   "text": "The claim costs its safety mechanisms in 'completion and throughput' but not in latency, which is the cost producers weigh first (all five professionals in McClellan and Morreale prioritised speed and accepted automation that saved time even at some loss of control). Section 3.4 says the product audit recorded no latency, so the waiting cost of reservation, at-most-once refusal without resend, and per-role caps inside an interactive session is unmeasured.",
+   "basis": [
+    "arxiv:2605.29931",
+    "reasoning"
+   ],
+   "prior_status": "new",
+   "prior_ref": "",
+   "proposed_answer": "concede",
+   "proposed_wording": "C12 claim: '... at a cost in completion, throughput and interactive latency, the last unmeasured because the pinned product audit records no latency.'"
+  },
+  {
+   "id": "daw-07",
+   "target": "C15-R4",
+   "severity": "minor",
+   "kind": "construct validity",
+   "text": "In production, 'collisions' between parts are mainly spectral masking after rendering, especially in the low end where a pitched 808 kick on a drum track must be coordinated with the bass (Deruty et al. 2022). Per-part pitch ranges and part crossing are computed on pitched tracks only and cannot see a pitched drum sound or octave and harmonic overlap of synth patches. R4 already concedes timbre and single-timbre playback, so this is a wording point.",
+   "basis": [
+    "doi:10.5334/tismir.100",
+    "reasoning"
+   ],
+   "prior_status": "already_answered",
+   "prior_ref": "lit/C15.json C15-R4 ('alongside timbre'; 'single-timbre playback')",
+   "proposed_answer": "narrow",
+   "proposed_wording": "C15-R4: 'collisions' -> 'pitch-range overlaps and part crossings in the score'; add 'spectral masking after rendering, including pitched drum sounds, is outside these measures'."
+  },
+  {
+   "id": "daw-08",
+   "target": "C16-R1",
+   "severity": "minor",
+   "kind": "construct validity",
+   "text": "Timing is measured as onset positions in the score. In grid-based production styles, perceived timing and feel depend also on sound features (attack, envelope, sample start), which producers manipulate deliberately; onset statistics on MIDI therefore underdetermine perceived timing once rendered. The paper concedes this for velocity ('renderer-dependent proxy') but not for onsets. The supporting study was available to me only as an abstract, so this rests on reasoning.",
+   "basis": "reasoning",
+   "prior_status": "new",
+   "prior_ref": "",
+   "proposed_answer": "narrow",
+   "proposed_wording": "C16-R1 add: 'onset timing in the score, like velocity, is a proxy whose perceived effect depends on the rendering sound.'"
+  },
+  {
+   "id": "daw-09",
+   "target": "C04",
+   "severity": "minor",
+   "kind": "framing",
+   "text": "'Multitrack coordination' is never defined in production terms (rhythmic lock of kick and bass, register and frequency slotting, call and response, density trade-offs between parts). The only music comparisons (ComposerX, CoComposer) measure listener preference and an aesthetics predictor, not coordination between parts, and production practice reports AI outputs used as small parts inside a person-built structure rather than whole multitrack pieces (Deruty et al. 2022). The hypothesis C04 states is therefore untestable as worded.",
+   "basis": [
+    "doi:10.5334/tismir.100",
+    "reasoning"
+   ],
+   "prior_status": "new",
+   "prior_ref": "",
+   "proposed_answer": "narrow",
+   "proposed_wording": "C04: name the coordination measures a budget-matched test would use (for example onset alignment between generated parts against a shuffled-pairing reference, as C16-R2 proposes, and pitch-range overlap per C15-R4)."
+  },
+  {
+   "id": "daw-10",
+   "target": "Sec 2 (Human-AI co-creation paragraph) and Sec 10 Future work",
+   "severity": "minor",
+   "kind": "framing",
+   "text": "The related work covers co-creation HCI but no music-production practice literature: producers work inside a DAW and resist standalone tools, use AI for parts within a structure they build, and weigh speed first (Deruty et al. 2022; McClellan and Morreale 2025). MidiGenesis is a standalone Qt application, CLI and MCP server with no DAW plug-in or project-format bridge, which a NIME/AES reader will want stated as a scope limit beside 'no export was opened in a DAW'.",
+   "basis": [
+    "doi:10.5334/tismir.100",
+    "arxiv:2605.29931"
+   ],
+   "prior_status": "new",
+   "prior_ref": "hci-01 added co-creation HCI, not production practice",
+   "proposed_answer": "concede",
+   "proposed_wording": "Sec 2 add one sentence: 'Production-practice studies find producers use AI for parts inside a DAW-built structure and value speed and workflow integration (Deruty et al. 2022; McClellan and Morreale 2025); MidiGenesis runs outside any DAW, and no property here was tested in a production workflow.'"
+  }
+ ],
+ "candidates": [
+  {
+   "work_key": "doi:10.5334/tismir.100",
+   "title": "On the Development and Practice of AI Technology for Contemporary Popular Music Production",
+   "authors": "Emmanuel Deruty; Maarten Grachten; Stefan Lattner; Javier Nistal; Cyran Aouameur",
+   "year": 2022,
+   "venue": "Transactions of the International Society for Music Information Retrieval 5(1)",
+   "type": "journal",
+   "access": "full_text",
+   "url": "https://transactions.ismir.net/articles/100/files/submission/proof/100-1-3116-1-10-20220207.pdf",
+   "locator": "Sec 3.1-3.2 (pp. 37-39); Sec 5.1 'AI does not need to entail autonomy' and Sec 5.2 'Workflow integration' (pp. 45-46)",
+   "finding": "From in-studio composition practice and collaborations with six professional artists/acts (thematic analysis of their reports, not a controlled study), the authors argue that in contemporary popular music MIDI organises and triggers sonic events rather than carrying the music's essence, that composition is coupled with sound editing and mixing, that fully autonomous full-song systems are poorly adapted to in-studio use where AI outputs are small parts integrated into a larger structure, and that artists are reluctant to leave their DAW for a standalone application.",
+   "side": "contrary",
+   "target": "C17-R1",
+   "directness": "indirect",
+   "how_found": "search:AI technology contemporary popular music production practice"
+  },
+  {
+   "work_key": "doi:10.30535/mto.27.2.7",
+   "title": "The Functions of Continuous Processes in Contemporary Electronic Dance Music",
+   "authors": "Jeremy W. Smith",
+   "year": 2021,
+   "venue": "Music Theory Online 27(2)",
+   "type": "journal",
+   "access": "full_text",
+   "url": "https://mtosmt.org/issues/mto.21.27.2/mto.21.27.2.smith.pdf",
+   "locator": "Abstract; paras 1.2, 2.3-2.4, 3.7-3.10",
+   "finding": "Analytical article (not empirical): in EDM, section tension and energy are produced by discrete texture changes (entry or exit of layers, especially withholding the kick drum; snare-roll diminution in buildups, citing Butler 2006 and Snoman 2009) and by continuous processes (crescendos, filter sweeps, pitch-slide risers) programmed as DAW automation curves, typically added after melody, harmony, rhythm and form are set.",
+   "side": "support",
+   "target": "C17-R4",
+   "directness": "indirect",
+   "how_found": "search:build-up drop electronic dance music structure layering arrangement"
+  },
+  {
+   "work_key": "doi:10.3389/fdigh.2018.00025",
+   "title": "Computational Models of Expressive Music Performance: A Comprehensive and Critical Review",
+   "authors": "Carlos E. Cancino-Chacon; Maarten Grachten; Werner Goebl; Gerhard Widmer",
+   "year": 2018,
+   "venue": "Frontiers in Digital Humanities 5:25",
+   "type": "journal",
+   "access": "full_text",
+   "url": "https://www.frontiersin.org/articles/10.3389/fdigh.2018.00025/pdf",
+   "locator": "Abstract; Sec 2 (p. 3, definition of expressive parameter); Sec 3.1.2.1 (p. 6); pedalling remark (Sec 5)",
+   "finding": "Defines expressive parameters as numerical encodings of performance aspects and states that the most common descriptors relate to loudness, expressive tempo and timing, and articulation (plus timbre and intonation in some systems); note-wise MIDI velocity is the usual dynamics encoding; pedalling is rarely modelled. The counted C16-R3 link cites only the velocity and timing part of this review.",
+   "side": "contrary",
+   "target": "C16-R3",
+   "directness": "direct",
+   "how_found": "search:expressive performance rendering articulation symbolic music generation velocity"
+  },
+  {
+   "work_key": "arxiv:2608.21678",
+   "title": "MusPyExpress: Extending MusPy with Enhanced Expression Text Support",
+   "authors": "Phillip Long; Hao-Wen Dong; Julian McAuley; Zachary Novack",
+   "year": 2026,
+   "venue": "arXiv preprint",
+   "type": "preprint",
+   "access": "full_text",
+   "url": "https://arxiv.org/pdf/2608.21678",
+   "locator": "Abstract; Sec 1 (p. 1); Appendix list of note-level annotations (articulation, slur, pedal)",
+   "finding": "Preprint: MIDI-like representations that dominate symbolic generation omit most expression text (dynamics and crescendos, tempo text, articulations, slurs, pedal markings); the authors extract these from MusicXML (PDMX) and convert them to tempo and velocity changes with configurable constants.",
+   "side": "contrary",
+   "target": "C16-R3",
+   "directness": "indirect",
+   "how_found": "cites:W3047325651 (citation-health seed)"
+  },
+  {
+   "work_key": "doi:10.5281/zenodo.6854135",
+   "title": "Professional Views of Digital Audio Workstations and Collaborative Audio Mixing",
+   "authors": "Scott Stickland; Rukshan Athauda; Nathan Scott",
+   "year": 2022,
+   "venue": "Chroma: Journal of the Australasian Computer Music Association 38(1)",
+   "type": "journal",
+   "access": "full_text",
+   "url": "https://journal.computermusic.org.au/chroma/article/download/9/5",
+   "locator": "Abstract; Sec 2.3 and 2.3.1 (pp. 7-8 of 18); Sec 2.4 (cloud storage, p. 10)",
+   "finding": "Interviews with nine Australian mixing/production professionals: remote collaboration is iterative, asynchronous sharing of files and bounces; of five Pro Tools users four had not used its Cloud Collaboration and one had tried it once; one stated reason was reluctance to share the project file lest a collaborator make unwanted, permanent changes, although the feature offers track ownership and automatic version saving; DAW-specific version-cataloguing and rollback services were not mentioned.",
+   "side": "contrary",
+   "target": "C07-R3",
+   "directness": "indirect",
+   "how_found": "search:version control collaboration music production digital audio workstation"
+  },
+  {
+   "work_key": "arxiv:2605.29931",
+   "title": "It's All About Speed: AI's Impact on Workflow in Music Production",
+   "authors": "Finn McClellan; Fabio Morreale",
+   "year": 2025,
+   "venue": "AES International Conference on Machine Learning and Artificial Intelligence for Audio (peer-reviewed conference paper; arXiv copy 2026)",
+   "type": "conference",
+   "access": "full_text",
+   "url": "https://arxiv.org/pdf/2605.29931",
+   "locator": "Sec 3 (methodology: 5 professionals, 3 observed ~2 h, 2 interviewed); Sec 4.1 'Speed Versus Control'; Sec 5",
+   "finding": "Ethnographic study of five professional producers/engineers: the theme shared by all was pressure to work fast; participants accepted automation that saved noticeable time even at some cost in control, and rejected tools seen as infringing creative agency. Mixing and mastering tools, not composition tools.",
+   "side": "contrary",
+   "target": "C12-R3",
+   "directness": "indirect",
+   "how_found": "search:music producers AI tools workflow integration control interviews"
+  },
+  {
+   "work_key": "arxiv:2507.01022",
+   "title": "Workflow-Based Evaluation of Music Generation Systems",
+   "authors": "Shayan Dadman; Bernt Arild Bremdal; Andreas Bergsland",
+   "year": 2025,
+   "venue": "arXiv preprint",
+   "type": "preprint",
+   "access": "full_text",
+   "url": "https://arxiv.org/pdf/2507.01022",
+   "locator": "Abstract; Sec on universal limitations (PDF p. 25-26); production walk-through (p. 24)",
+   "finding": "Preprint, single evaluator, eight open-source systems: all systems needed post-processing in a DAW; the systems could not isolate instrumental tracks or enforce cohesive introductions and endings, which the author attributes to structural shortcomings; generated audio was transcribed to MIDI and edited by hand.",
+   "side": "support",
+   "target": "C17-R1",
+   "directness": "indirect",
+   "how_found": "search:co-creative music generation interface latency waiting user study"
+  },
+  {
+   "work_key": "arxiv:2609.40126",
+   "title": "Who Asked for This? Inline Annotations as Authoring Transactions for Provenance in Agentic Authoring",
+   "authors": "Chang Xiao",
+   "year": 2026,
+   "venue": "arXiv preprint",
+   "type": "preprint",
+   "access": "full_text",
+   "url": "https://arxiv.org/pdf/2609.40126",
+   "locator": "Abstract; Sec 1 (p. 1)",
+   "finding": "Preprint (text, not music; demonstration plus three colleagues' four-month use): argues that revision histories and file diffs cannot establish which agent request produced which passage when one request has intertwined effects or changes are drastic, and that a binary human/AI label cannot describe successive edits; records each request with verified correspondences to give word-level lineage.",
+   "side": "contrary",
+   "target": "C19-R1",
+   "directness": "indirect",
+   "how_found": "cites:W4308764899"
+  },
+  {
+   "work_key": "doi:10.5210/fm.v30i6.14213",
+   "title": "Ethnographic study of collaborative music making among professional musicians: Work practices and technological integration",
+   "authors": "Ziyue Zhang; Yushan Pan; Yihong Wang; Nan Xiang; Ding Wang; Zhijie Xu",
+   "year": 2025,
+   "venue": "First Monday 30(6)",
+   "type": "journal",
+   "access": "full_text",
+   "url": "https://firstmonday.org/ojs/index.php/fm/article/download/14213/12037",
+   "locator": "Sec 5.2 (asynchronous collaboration amplified workload); Sec 5.3 (file-naming conventions); Sec 6 (linear version histories)",
+   "finding": "Design ethnography of one professional band: versioning tracks and curating metadata took significant time, the band relied on file-naming conventions and shared folders, and the authors suggest tools with linear version histories; one band, qualitative.",
+   "side": "support",
+   "target": "C09-R2",
+   "directness": "indirect",
+   "how_found": "cites:W1991893750 (citation-health seed)"
+  },
+  {
+   "work_key": "doi:10.1093/mts/mtab013",
+   "title": "A Grid in Flux: Sound and Timing in Electronic Dance Music",
+   "authors": "Ragnhild Brovig-Hanssen; Bjornar Ersland Sandvik; Jon Marius Aareskjold-Drecker; Anne Danielsen",
+   "year": 2021,
+   "venue": "Music Theory Spectrum",
+   "type": "journal",
+   "access": "abstract_only",
+   "url": "https://doi.org/10.1093/mts/mtab013",
+   "locator": "Abstract only (repository page is a script-rendered portal; no PDF retrieved)",
+   "finding": "Abstract only, supports no finding: interviews with EDM producers on how sonic features shape groove and perceived timing on a grid-based aesthetic.",
+   "side": "contrary",
+   "target": "C16-R1",
+   "directness": "indirect",
+   "how_found": "search:quantization humanize MIDI drum perceived groove ratings"
+  },
+  {
+   "work_key": "doi:10.1525/mp.2013.30.5.497",
+   "title": "The Effect of Microtiming Deviations on the Perception of Groove in Short Rhythms",
+   "authors": "Matthew E. P. Davies; Guy Madison; Pedro Silva; Fabien Gouyon",
+   "year": 2013,
+   "venue": "Music Perception 30(5)",
+   "type": "journal",
+   "access": "abstract_only",
+   "url": "https://doi.org/10.1525/mp.2013.30.5.497",
+   "locator": "Abstract only (publisher PDF behind a bot check; not bypassed)",
+   "finding": "Abstract only, supports no finding: listening experiments on idiomatic microtiming in jazz, funk and samba patterns.",
+   "side": "support",
+   "target": "C16-R3",
+   "directness": "indirect",
+   "how_found": "search:quantization humanize MIDI drum perceived groove ratings"
+  }
+ ]
+}

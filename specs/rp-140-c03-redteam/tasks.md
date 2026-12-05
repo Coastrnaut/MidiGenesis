@@ -3,7 +3,7 @@
 **Input**: Design documents from `specs/rp-140-c03-redteam/` (spec.md, plan.md, research.md, data-model.md,
 contracts/redteam-record.md, quickstart.md)
 
-Scratch directory (not committed): `C:/Users/rpanc/AppData/Local/Temp/claude/86cb68cd55a1d0bc/11a82ecd-8dae-4e3c-9afd-47feb53dc079/scratchpad/redteam-c03/`
+Scratch directory (not committed): `%USERPROFILE%/AppData/Local/Temp/claude/86cb68cd55a1d0bc/11a82ecd-8dae-4e3c-9afd-47feb53dc079/scratchpad/redteam-c03/`
 (abbreviated `SCRATCH/` below). No git writes; the lead commits.
 
 ## Phase 1: Setup

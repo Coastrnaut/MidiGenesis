@@ -9,7 +9,7 @@ texts and argument notes are in `docs/lab/paper/lit/C17.json`).
 
 All paths are relative to `C:/GIT/MidiGenesis`. Shell commands set `SPECIFY_FEATURE_DIRECTORY=specs/rp-134-c17-argument`
 and `SPECIFY_FEATURE_NO_PERSIST=1`; Python runs with `-I`; scratch in
-`C:/Users/rpanc/AppData/Local/Temp/claude/86cb68cd55a1d0bc/11a82ecd-8dae-4e3c-9afd-47feb53dc079/scratchpad/sk-c17/`.
+`%USERPROFILE%/AppData/Local/Temp/claude/86cb68cd55a1d0bc/11a82ecd-8dae-4e3c-9afd-47feb53dc079/scratchpad/sk-c17/`.
 
 ## Phase 1: Setup
 

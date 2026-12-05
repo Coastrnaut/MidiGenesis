@@ -6,7 +6,7 @@ Paths are relative to `docs/lab/paper/` unless they start with `specs/` or `docs
 Format: `- [ ] T### [P] [US#] description path`. No test tasks beyond the quickstart checks (research-only).
 
 ## Phase 1: Setup
-- [X] T001 Use scratch dir C:/Users/rpanc/AppData/Local/Temp/claude/86cb68cd55a1d0bc/11a82ecd-8dae-4e3c-9afd-47feb53dc079/scratchpad/sk-c15/ for extracted text and registry responses (never inside the repo)
+- [X] T001 Use scratch dir %USERPROFILE%/AppData/Local/Temp/claude/86cb68cd55a1d0bc/11a82ecd-8dae-4e3c-9afd-47feb53dc079/scratchpad/sk-c15/ for extracted text and registry responses (never inside the repo)
 
 ## Phase 2: Foundational
 - [X] T002 Re-read lit/C15.json after "proceed" and save C15-R4's links, contrary list, argument_note and the C15 `gaps` field as a pre-merge snapshot in the scratch dir; confirm 3 counted / 1 direct against claim-evidence-matrix.csv

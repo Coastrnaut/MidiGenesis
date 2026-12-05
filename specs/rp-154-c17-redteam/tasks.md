@@ -8,7 +8,7 @@ description: "Task list for RP-154 Red team C17"
 **Input**: Design documents from `specs/rp-154-c17-redteam/`
 **Prerequisites**: plan.md, spec.md, research.md, data-model.md, contracts/redteam-output.md, quickstart.md
 
-Scratch directory (S): `C:/Users/rpanc/AppData/Local/Temp/claude/86cb68cd55a1d0bc/11a82ecd-8dae-4e3c-9afd-47feb53dc079/scratchpad/redteam-c17/`
+Scratch directory (S): `%USERPROFILE%/AppData/Local/Temp/claude/86cb68cd55a1d0bc/11a82ecd-8dae-4e3c-9afd-47feb53dc079/scratchpad/redteam-c17/`
 Lit directory (L): `docs/lab/paper/lit/`
 
 ## Phase 1: Setup
