@@ -1,0 +1,158 @@
+UpdateCTestConfiguration  from :C:/GIT/MidiGenesis/.claude/worktrees/slot-5/DartConfiguration.tcl
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 652
+    Start 652: ux.inventory_negative
+
+652: Test command: C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe "-I" "C:/GIT/MidiGenesis/.claude/worktrees/slot-5/tests/scripts/test_ux_inventory.py"
+652: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc/tests
+652: Environment variables: 
+652:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+652: Environment variable modifications: 
+652:  PATH=path_list_prepend:C:/Qt/6.11.1/msvc2022_64/bin
+652: Test timeout computed to be: 600
+652: .............
+652: ----------------------------------------------------------------------
+652: Ran 13 tests in 0.049s
+652: 
+652: OK
+1/6 Test #652: ux.inventory_negative ..............   Passed    0.23 sec
+test 653
+    Start 653: ux.inventory_drift
+
+653: Test command: C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe "-I" "C:/GIT/MidiGenesis/.claude/worktrees/slot-5/scripts/ux_inventory.py" "check" "--tool" "C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc/Release/mg_studio_tests.exe" "--program" "ux_inventory"
+653: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc/tests
+653: Environment variables: 
+653:  PATH=C:/Qt/6.11.1/msvc2022_64/bin;C:\Users\rpanc\bin
+653:  C:\Program Files\Git\mingw64\bin
+653:  C:\Program Files\Git\usr\local\bin
+653:  C:\Program Files\Git\usr\bin
+653:  C:\Program Files\Git\usr\bin
+653:  C:\Program Files\Git\mingw64\bin
+653:  C:\Program Files\Git\usr\bin
+653:  C:\Users\rpanc\bin
+653:  C:\Program Files\Eclipse Adoptium\jdk-25.0.5.8-hotspot\bin
+653:  C:\WINDOWS\system32
+653:  C:\WINDOWS
+653:  C:\WINDOWS\System32\Wbem
+653:  C:\WINDOWS\System32\WindowsPowerShell\v1.0
+653:  C:\WINDOWS\System32\OpenSSH
+653:  C:\Program Files\NVIDIA Corporation\NVIDIA App\NvDLISR
+653:  C:\Program Files (x86)\NVIDIA Corporation\PhysX\Common
+653:  C:\Program Files\Git\cmd
+653:  C:\Program Files\CMake\bin
+653:  C:\Program Files (x86)\Windows Kits\10\Windows Performance Toolkit
+653:  C:\Development\ghidra_12.2_PUBLIC\support
+653:  C:\Development\craft-anything
+653:  C:\Program Files\GitHub CLI
+653:  C:\Program Files\dotnet
+653:  C:\Program Files\WSL
+653:  C:\Users\rpanc\AppData\Local\Programs\Python\Python312\Scripts
+653:  C:\Users\rpanc\AppData\Local\Programs\Python\Python312
+653:  C:\Users\rpanc\AppData\Local\Programs\Python\Launcher
+653:  C:\Users\rpanc\.cargo\bin
+653:  C:\Users\rpanc\.local\bin
+653:  C:\Users\rpanc\AppData\Local\hermes\bin
+653:  C:\Users\rpanc\AppData\Local\Microsoft\WindowsApps
+653:  C:\Users\rpanc\AppData\Local\GitHubDesktop\bin
+653:  C:\Users\rpanc\.lmstudio\bin
+653:  C:\Users\rpanc\AppData\Local\hermes\node
+653:  C:\Users\rpanc\AppData\Local\Microsoft\WinGet\Packages\BurntSushi.ripgrep.MSVC_Microsoft.Winget.Source_8wekyb3d8bbwe\ripgrep-15.2.0-x86_64-pc-windows-msvc
+653:  C:\Users\rpanc\AppData\Local\Microsoft\WinGet\Packages\Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe\ffmpeg-8.1.2-full_build\bin
+653:  C:\Users\rpanc\AppData\Local\Microsoft\WinGet\Packages\Microsoft.NuGet_Microsoft.Winget.Source_8wekyb3d8bbwe
+653:  C:\Users\rpanc\AppData\Local\Programs\MiKTeX\miktex\bin\x64
+653:  C:\Users\rpanc\AppData\Local\Programs\Cua\cua-driver\bin
+653:  C:\AMDDesignTools\2026.1\Vivado\bin
+653:  C:\Users\rpanc\AppData\Local\Microsoft\WinGet\Packages\astral-sh.uv_Microsoft.Winget.Source_8wekyb3d8bbwe
+653:  C:\Users\rpanc\.dotnet\tools
+653:  C:\Users\rpanc\AppData\Local\Google\Cloud SDK\google-cloud-sdk\bin
+653:  C:\Users\rpanc\AppData\Local\Microsoft\WinGet\Packages\PHP.PHP.8.4_Microsoft.Winget.Source_8wekyb3d8bbwe
+653:  C:\Users\rpanc\AppData\Local\Programs\Python\Python313
+653:  C:\Users\rpanc\AppData\Local\Programs\Python\Python312
+653:  C:\Program Files\Git\mingw64\bin
+653:  C:\Program Files\GitHub CLI
+653:  C:\Program Files\Git\usr\bin\vendor_perl
+653:  C:\Program Files\Git\usr\bin\core_perl
+653:  QT_QPA_PLATFORM=offscreen
+653:  QT_PLUGIN_PATH=C:/Qt/6.11.1/msvc2022_64/bin/../plugins
+653:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+653: Environment variable modifications: 
+653:  PATH=path_list_prepend:C:/Qt/6.11.1/msvc2022_64/bin
+653: Test timeout computed to be: 120
+653: OK: inventory matches the live studio (menus=9, actions=79, docks=16, controls=225, dialogs=57)
+2/6 Test #653: ux.inventory_drift .................   Passed    4.55 sec
+test 748
+    Start 748: governance.ia_catalogue
+
+748: Test command: C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe "-I" "C:/GIT/MidiGenesis/.claude/worktrees/slot-5/scripts/ia_catalogue_check.py"
+748: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc/tests
+748: Environment variables: 
+748:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+748: Environment variable modifications: 
+748:  PATH=path_list_prepend:C:/Qt/6.11.1/msvc2022_64/bin
+748: Test timeout computed to be: 600
+748: ia catalogue: 227 items, 256 inventory ids covered, 0 orphans, 0 defects, 225 reachable today
+3/6 Test #748: governance.ia_catalogue ............   Passed    0.36 sec
+test 749
+    Start 749: governance.ia_catalogue_negative
+
+749: Test command: C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe "-I" "C:/GIT/MidiGenesis/.claude/worktrees/slot-5/tests/scripts/test_ia_catalogue_check.py"
+749: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc/tests
+749: Environment variables: 
+749:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+749: Environment variable modifications: 
+749:  PATH=path_list_prepend:C:/Qt/6.11.1/msvc2022_64/bin
+749: Test timeout computed to be: 600
+749: ....
+749: ----------------------------------------------------------------------
+749: Ran 4 tests in 0.757s
+749: 
+749: OK
+749: ia catalogue selftest: all 32 defects detected
+4/6 Test #749: governance.ia_catalogue_negative ...   Passed    0.90 sec
+test 785
+    Start 785: ux.capability_map
+
+785: Test command: C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe "-I" "C:/GIT/MidiGenesis/.claude/worktrees/slot-5/scripts/ux_capability_check.py"
+785: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc/tests
+785: Environment variables: 
+785:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+785: Environment variable modifications: 
+785:  PATH=path_list_prepend:C:/Qt/6.11.1/msvc2022_64/bin
+785: Test timeout computed to be: 600
+785: MG-302 cross-check: 96 inventory names checked from inventory.json
+785: capability map: 1302 mapped, 1289 extracted, 0 orphans, 0 stale, 0 defects
+5/6 Test #785: ux.capability_map ..................   Passed    0.33 sec
+test 786
+    Start 786: ux.capability_map_negative
+
+786: Test command: C:\Users\rpanc\AppData\Local\Programs\Python\Python312\python.exe "-I" "C:/GIT/MidiGenesis/.claude/worktrees/slot-5/tests/scripts/test_ux_capability_check.py"
+786: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc/tests
+786: Environment variables: 
+786:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+786: Environment variable modifications: 
+786:  PATH=path_list_prepend:C:/Qt/6.11.1/msvc2022_64/bin
+786: Test timeout computed to be: 600
+786: ....................
+786: ----------------------------------------------------------------------
+786: Ran 20 tests in 8.844s
+786: 
+786: OK
+6/6 Test #786: ux.capability_map_negative .........   Passed    8.99 sec
+
+The following tests passed:
+	ux.inventory_negative
+	ux.inventory_drift
+	governance.ia_catalogue
+	governance.ia_catalogue_negative
+	ux.capability_map
+	ux.capability_map_negative
+
+100% tests passed out of 6
+
+Total Test time (real) =  15.51 sec
