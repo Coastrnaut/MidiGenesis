@@ -130,13 +130,19 @@ ZIP and launch handling is exercised by `governance.r6_install_without_python` o
   run the new tools; the planted cases of their former harnesses MUST run in the new self-tests.
 - **FR-008**: `governance.r6_install_without_python` MUST run the install-time attribution step, the SBOM and the
   package check with Python removed from PATH on a fixed synthetic tree and compare the outputs byte for byte with
-  committed golden files.
+  committed golden files. "Python removed from PATH" means the child processes run with a PATH that holds only
+  the CMake program folder (plus the system folders for launch checks); no Python interpreter can be found.
 - **FR-009**: A parity record MUST list, for every replaced file, the old and new verdict on the current tree and
   on every planted case; `governance.r6_repo_check_batch_parity` MUST pass; each old file MUST be deleted in the
   same commit that switches its test registration, and the `ctest -N` names MUST be unchanged.
 - **FR-010**: The new code MUST be portable standard C++20 plus CMake/CTest, Qt-free, offline, with no
   Windows-only headers or calls and no `cmd` or `powershell`; nothing is downloaded, tagged, published or
   uploaded (release on hold, OD-4).
+- **FR-011**: Release compliance MUST NOT weaken: the Qt LGPL and GFDL texts, the FFmpeg LGPL text, the VC++ runtime
+  (OD-2), the generated attribution page and the MIT LICENSE stay required, and a missing attribution, license text
+  or notice still fails a check.
+- **FR-012**: No credentials and no user home paths (for example `C:/Users/<name>`) appear in committed files,
+  evidence logs included; planted cases run in folders under the slot and outputs are redacted before commit.
 
 ### Key Entities
 
