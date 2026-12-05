@@ -170,28 +170,32 @@ A repository check keeps the owner tooling honest: CTest `governance.owner_scrip
 - **FR-008**: Evidence of real runs MUST go to a new `owner-<UTC timestamp>` folder per run with user profile paths
   redacted; logs of the DAW runners MUST redact the user profile path.
 - **FR-009**: `scripts/owner/` and `scripts/daw/` MUST hold no `.ps1` file except `scripts/owner/hyperv-clean-vm.ps1`,
-  which MUST keep working without the deleted shared helper file.
+  which MUST keep working without the deleted shared helper file. Deleted: `scripts/daw/run_reaper_import.ps1`,
+  `scripts/daw/run_ableton_import.ps1`, `scripts/owner/gpu-console-check.ps1`, `scripts/owner/midi-device-check.ps1`,
+  `scripts/owner/owner-common.ps1` and `scripts/owner_scripts_check.py`.
 - **FR-010**: The new scripts MUST use standard CMake only: no `powershell`, `cmd`, Win32, COM or .NET calls, no
-  download, no network.
+  download, no network; the Qt-free core is untouched and no product source (src/) changes.
 - **FR-011**: `mg_repo_check owner-scripts` MUST check the rules of FR-002, FR-007, FR-009 and FR-010 on the CMake
   scripts, the existing safety rules of `hyperv-clean-vm.ps1`, and that the owner guide and the DAW compatibility
   guide name every new command and no deleted script; CTests `governance.owner_scripts` (pass text
   `owner_scripts_check: OK`) and `governance.owner_scripts_selftest` keep their names and run it.
 - **FR-012**: CTest `governance.r6_owner_tools_cmake` MUST run every acceptance scenario of User Stories 1-3 without a
-  DAW, a device or a GPU.
+  DAW, a device or a GPU, and prints `owner tools cmake: OK` when every case holds.
 - **FR-013**: Before each PowerShell or Python file is deleted, its replacement MUST be run beside it on the current
   tree and on every planted negative case, with both verdicts recorded in `.autonomy/evidence/MG-865/parity.md`; the
   file is deleted in the same commit that switches its CTest registration, and the `ctest -N` name list MUST be
-  identical before and after (diff recorded).
+  identical before and after (diff recorded in `.autonomy/evidence/MG-865/ctest-names.diff`).
 - **FR-014**: The guides (`docs/guides/daw-compatibility.md`, `docs/lab/owner/owner-validation.md`) and the release
-  packaging table MUST name the new commands.
+  packaging table (`docs/lab/engineering/release/packaging.md`) MUST name the new commands.
 - **FR-015**: Real DAW and device runs stay with the owner; agents and CTest run only dry runs and stand-in runs.
   No script contacts a provider or the network, and the feature spends 0 USD.
+- **FR-016**: No owner script reads, asks for or writes credentials; evidence and logs hold no credentials.
 
 ### Key Entities
 
 - **Owner CMake script**: one `cmake/owner/*.cmake` file; options, dry run, exit codes 0 ok, 1 refused/failed,
-  2 tools not built, 3 refused remote session, 4 skipped (DAW absent).
+  2 tools not built, 3 refused remote session, 4 skipped (DAW absent). Codes 0-3 keep the meaning they had in the PowerShell scripts; 4 is new for the honest
+  skip.
 - **Parity record**: per replaced file, old and new exit codes and defect lines per case.
 
 ## Success Criteria *(mandatory)*
