@@ -196,7 +196,7 @@ tests/repo_check/          batch list, parity record, driver
 
 ## Known issues
 
-- (filled after /speckit-analyze)
+- Analyze round 1: 0 CRITICAL, 0 HIGH; C1 (MEDIUM, offline task) fixed in T023. LOW: U1 header self-test lives in daw_reports.cpp (batch-local header, accepted); I1 corrupt-MIDI traceback outside parity (A6).
 
 ## Complexity Tracking
 
