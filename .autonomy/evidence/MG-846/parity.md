@@ -1431,3 +1431,30 @@ task_success_check: FAIL edit: run totals
 Old last line: `task_success_check: FAIL edit: run totals`  
 New last line: `task_success_check: FAIL edit: run totals`
 
+
+## Post-switch current-tree runs (after commit c8cf93c08 and T017)
+
+The Python originals are deleted in the switch commit c8cf93c08, so parity_run.py (which imports them) only replays on
+a revision before that commit. After T017 the generated note of trust-language.md names `mg_repo_check ux-trust render`
+(the only intended output change; the Python note was kept until the switch for byte parity). Current tree, Release build:
+
+```text
+$ mg_repo_check ux-glossary
+glossary: 17/17 terms, 6 workflows, 19 files scanned, 0 defects
+exit 0
+$ mg_repo_check ux-trust check
+trust language: 18 labels, 20 messages, 0 defects
+exit 0
+$ mg_repo_check task-analysis
+OK: 6 journeys, 64 steps, 23 failure points, all references resolve to the MG-302 inventory
+exit 0
+$ mg_repo_check keyboard-journey
+keyboard_journey_check: OK (21 steps, 8 register rows, 10 owner checks)
+exit 0
+$ mg_repo_check task-success .autonomy/evidence/MG-557/autonomous.json --record --require autonomous
+task_success_check: OK journeys=1 runs=3
+exit 0
+$ mg_repo_check self-test
+repo_check self-test: OK (302 cases)
+exit 0
+```
