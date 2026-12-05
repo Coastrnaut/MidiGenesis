@@ -22,10 +22,18 @@ voice-leading checkers), MG-651 (R6-249), MG-652 (R6-250).
   The queued edit drops MG-742 from the dependency list and adds MG-725. MG-753 shares no file with MG-742: it has its
   own header and source (the voice checker header is not shared).
 - This branch was created from main at c30e10b3 and merged two in-progress predecessors at their fixed contract
-  commits: MG-728 (reference checkers) at b94d0e26 and MG-736 (key-estimate module) at 42db65f1, so that MG-728's
-  contracts/reference-cli.md and MG-736's contracts/key-estimate-api.md could be read. Only the spec phase (specify
-  through analyze) runs now. Implementation waits until MG-728 and MG-736 are reported done; before implementing, the
-  branch merges main again and re-reads both contracts, and any difference is fixed in this spec and plan first.
+  commits: MG-728 (reference checkers) at 695fa545 (its contract after the MG-728 red team: B5 independence rule,
+  input validation list with exits 5 and 1, B4 scoring reading; this replaces the earlier pin b94d0e26) and MG-736
+  (key-estimate module) at 42db65f1, so that MG-728's contracts/reference-cli.md and spec.md and MG-736's
+  contracts/key-estimate-api.md could be read. Only the spec phase (specify through analyze) runs now. Implementation
+  waits until MG-728 and MG-736 are reported done; before implementing, the branch merges main again and re-reads both
+  contracts, and any difference is fixed in this spec and plan first.
+- Disclosure (B5, 2026-12-05): while listing the headings of MG-728's spec.md at 695fa545 with a search command, the
+  output also printed the rows of its "Reading decisions" table (RD1-RD15). No file under tests/r6/theory/reference/**
+  was opened. The decisions of this spec come from the frozen definitions and are written without reference to those
+  rows; the research red team is told of this exposure so it can weigh it.
+- Owner rule (2026-12-05): after the research red team reviews this spec, every finding gets a written disposition in
+  `redteam-dispositions.md` in this directory before the branch is merged.
 
 ## Why
 
@@ -272,11 +280,13 @@ on the planted ambiguous spans.
   hold only musical data, options and hashes: no credentials, no personal data, no absolute user paths.
 - **FR-017** (independence rule B5, research red team, binding): the MG-728 reference must stay an independent oracle.
   Work on this feature (spec, plan, implementation, tests) MUST NOT open or read tests/r6/theory/reference/** or
-  MG-728's reading-decision notes, and MUST NOT copy from them. MG-753 may use the reference only through its `check`
-  command line as described in MG-728's contracts/reference-cli.md, and only as an external oracle (a subprocess whose
-  JSON output is compared); no product code depends on it. The three named tests do not need it; the comparison of the
-  chord-map mode with the reference on the dev cadence passages is reported as inter-implementation agreement, never
-  as accuracy.
+  the reading-decisions and adjudication sections of MG-728's protocol and spec, and MUST NOT copy from them. MG-753
+  may use the reference only through its `check` command line as described in MG-728's contracts/reference-cli.md
+  (pinned at 695fa545), and only as an external oracle (a subprocess whose JSON output is compared); no product code
+  depends on it. The three named tests do not need it; the comparison of the chord-map mode with the reference on the
+  dev cadence passages is reported as inter-implementation agreement, never as accuracy. A reference exit other than 0
+  (1 internal error, 5 validation, for example a phrase end that is not a chord-span onset) is recorded as "oracle not
+  applicable" for that passage, never as a product failure or pass.
 
 ### Key Entities
 
