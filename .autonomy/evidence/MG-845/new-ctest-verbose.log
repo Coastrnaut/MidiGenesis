@@ -1,0 +1,144 @@
+UpdateCTestConfiguration  from :C:/GIT/MidiGenesis/.claude/worktrees/slot-1/DartConfiguration.tcl
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-1/build/windows-msvc
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 654
+    Start  654: ux.usability_baseline
+
+654: Test command: "C:\Program Files\CMake\bin\cmake.exe" "-DMG_RC_EXE=C:/GIT/MidiGenesis/.claude/worktrees/slot-1/build/windows-msvc/Release/mg_repo_check.exe" "-DMG_RC_CHECK=ux-baseline" "-DMG_RC_ROOT=C:/GIT/MidiGenesis/.claude/worktrees/slot-1" "-DMG_RC_TOOL=C:/GIT/MidiGenesis/.claude/worktrees/slot-1/build/windows-msvc/Release/mg_studio_tests.exe" "-DMG_RC_WORK=C:/GIT/MidiGenesis/.claude/worktrees/slot-1/build/windows-msvc/repo_check/ux.usability_baseline" "-DMG_RC_TIMEOUT=300" "-DMG_RC_ARGC=3" "-DMG_RC_TOOL_ARGC=5" "-DMG_RC_ARG0=check" "-DMG_RC_ARG1=--runs" "-DMG_RC_ARG2=3" "-DMG_RC_TOOL_ARG0=ux_baseline" "-DMG_RC_TOOL_ARG1=--plan" "-DMG_RC_TOOL_ARG2=C:/GIT/MidiGenesis/.claude/worktrees/slot-1/tests/fixtures/mgl/workbench/plan.mgl" "-DMG_RC_TOOL_ARG3=--runs" "-DMG_RC_TOOL_ARG4=3" "-P" "C:/GIT/MidiGenesis/.claude/worktrees/slot-1/tests/repo_check/drivers/r6-269-tool-check.cmake"
+654: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/slot-1/build/windows-msvc/tests
+654: Environment variables: 
+654:  PATH=C:/Qt/6.11.1/msvc2022_64/bin;<home>\bin
+654:  C:\Program Files\Git\mingw64\bin
+654:  C:\Program Files\Git\usr\local\bin
+654:  C:\Program Files\Git\usr\bin
+654:  C:\Program Files\Git\usr\bin
+654:  C:\Program Files\Git\mingw64\bin
+654:  C:\Program Files\Git\usr\bin
+654:  <home>\bin
+654:  C:\Program Files\Eclipse Adoptium\jdk-25.0.5.8-hotspot\bin
+654:  C:\WINDOWS\system32
+654:  C:\WINDOWS
+654:  C:\WINDOWS\System32\Wbem
+654:  C:\WINDOWS\System32\WindowsPowerShell\v1.0
+654:  C:\WINDOWS\System32\OpenSSH
+654:  C:\Program Files\NVIDIA Corporation\NVIDIA App\NvDLISR
+654:  C:\Program Files (x86)\NVIDIA Corporation\PhysX\Common
+654:  C:\Program Files\Git\cmd
+654:  C:\Program Files\CMake\bin
+654:  C:\Program Files (x86)\Windows Kits\10\Windows Performance Toolkit
+654:  C:\Development\ghidra_12.2_PUBLIC\support
+654:  C:\Development\craft-anything
+654:  C:\Program Files\GitHub CLI
+654:  C:\Program Files\dotnet
+654:  C:\Program Files\WSL
+654:  <home>\AppData\Local\Programs\Python\Python312\Scripts
+654:  <home>\AppData\Local\Programs\Python\Python312
+654:  <home>\AppData\Local\Programs\Python\Launcher
+654:  <home>\.cargo\bin
+654:  <home>\.local\bin
+654:  <home>\AppData\Local\hermes\bin
+654:  <home>\AppData\Local\Microsoft\WindowsApps
+654:  <home>\AppData\Local\GitHubDesktop\bin
+654:  <home>\.lmstudio\bin
+654:  <home>\AppData\Local\hermes\node
+654:  <home>\AppData\Local\Microsoft\WinGet\Packages\BurntSushi.ripgrep.MSVC_Microsoft.Winget.Source_8wekyb3d8bbwe\ripgrep-15.2.0-x86_64-pc-windows-msvc
+654:  <home>\AppData\Local\Microsoft\WinGet\Packages\Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe\ffmpeg-8.1.2-full_build\bin
+654:  <home>\AppData\Local\Microsoft\WinGet\Packages\Microsoft.NuGet_Microsoft.Winget.Source_8wekyb3d8bbwe
+654:  <home>\AppData\Local\Programs\MiKTeX\miktex\bin\x64
+654:  <home>\AppData\Local\Programs\Cua\cua-driver\bin
+654:  C:\AMDDesignTools\2026.1\Vivado\bin
+654:  <home>\AppData\Local\Microsoft\WinGet\Packages\astral-sh.uv_Microsoft.Winget.Source_8wekyb3d8bbwe
+654:  <home>\.dotnet\tools
+654:  <home>\AppData\Local\Google\Cloud SDK\google-cloud-sdk\bin
+654:  <home>\AppData\Local\Microsoft\WinGet\Packages\PHP.PHP.8.4_Microsoft.Winget.Source_8wekyb3d8bbwe
+654:  <home>\AppData\Local\Programs\Python\Python313
+654:  <home>\AppData\Local\Programs\Python\Python312
+654:  C:\Program Files\Git\mingw64\bin
+654:  C:\Program Files\GitHub CLI
+654:  C:\Program Files\Git\usr\bin\vendor_perl
+654:  C:\Program Files\Git\usr\bin\core_perl
+654:  QT_QPA_PLATFORM=offscreen
+654:  QT_PLUGIN_PATH=C:/Qt/6.11.1/msvc2022_64/bin/../plugins
+654:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+654: Environment variable modifications: 
+654:  PATH=path_list_prepend:C:/Qt/6.11.1/msvc2022_64/bin
+654: Test timeout computed to be: 300
+654: usability baseline: 12 plans, 5 probes, 3 runs, 0 defects
+1/6 Test  #654: ux.usability_baseline ............   Passed   18.57 sec
+test 833
+    Start  833: ux.wireframes_negative
+
+833: Test command: "C:\Program Files\CMake\bin\cmake.exe" "-DMG_RC_EXE=C:/GIT/MidiGenesis/.claude/worktrees/slot-1/build/windows-msvc/Release/mg_repo_check.exe" "-DMG_RC_CHECK=ux-wireframes" "-DMG_RC_ROOT=C:/GIT/MidiGenesis/.claude/worktrees/slot-1" "-DMG_RC_LIST=C:/GIT/MidiGenesis/.claude/worktrees/slot-1/build/windows-msvc/repo_check/ux.wireframes_negative.files" "-DMG_RC_GIT=C:/Program Files/Git/mingw64/bin/git.exe" "-DMG_RC_ARGC=2" "-DMG_RC_ARG0=--self-test" "-DMG_RC_ARG1=check" "-P" "C:/GIT/MidiGenesis/.claude/worktrees/slot-1/cmake/RepoCheckDriver.cmake"
+833: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/slot-1/build/windows-msvc/tests
+833: Environment variables: 
+833:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+833: Environment variable modifications: 
+833:  PATH=path_list_prepend:C:/Qt/6.11.1/msvc2022_64/bin
+833: Test timeout computed to be: 300
+test 835
+    Start  835: design.tokens_negative
+
+835: Test command: "C:\Program Files\CMake\bin\cmake.exe" "-DMG_RC_EXE=C:/GIT/MidiGenesis/.claude/worktrees/slot-1/build/windows-msvc/Release/mg_repo_check.exe" "-DMG_RC_CHECK=design-tokens" "-DMG_RC_ROOT=C:/GIT/MidiGenesis/.claude/worktrees/slot-1" "-DMG_RC_LIST=C:/GIT/MidiGenesis/.claude/worktrees/slot-1/build/windows-msvc/repo_check/design.tokens_negative.files" "-DMG_RC_GIT=C:/Program Files/Git/mingw64/bin/git.exe" "-DMG_RC_ARGC=2" "-DMG_RC_ARG0=--self-test" "-DMG_RC_ARG1=check" "-P" "C:/GIT/MidiGenesis/.claude/worktrees/slot-1/cmake/RepoCheckDriver.cmake"
+835: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/slot-1/build/windows-msvc/tests
+835: Environment variables: 
+835:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+835: Environment variable modifications: 
+835:  PATH=path_list_prepend:C:/Qt/6.11.1/msvc2022_64/bin
+835: Test timeout computed to be: 300
+test 1045
+    Start 1045: core.pianoroll_palette_oracle
+
+1045: Test command: "C:\Program Files\CMake\bin\cmake.exe" "-DMG_RC_EXE=C:/GIT/MidiGenesis/.claude/worktrees/slot-1/build/windows-msvc/Release/mg_repo_check.exe" "-DMG_RC_CHECK=design-tokens" "-DMG_RC_ROOT=C:/GIT/MidiGenesis/.claude/worktrees/slot-1" "-DMG_RC_TOOL=C:/GIT/MidiGenesis/.claude/worktrees/slot-1/build/windows-msvc/Release/mg_core_tests.exe" "-DMG_RC_WORK=C:/GIT/MidiGenesis/.claude/worktrees/slot-1/build/windows-msvc/repo_check/core.pianoroll_palette_oracle" "-DMG_RC_TIMEOUT=300" "-DMG_RC_ARGC=1" "-DMG_RC_TOOL_ARGC=2" "-DMG_RC_ARG0=oracle" "-DMG_RC_TOOL_ARG0=pianoroll_palette_check" "-DMG_RC_TOOL_ARG1=--dump" "-P" "C:/GIT/MidiGenesis/.claude/worktrees/slot-1/tests/repo_check/drivers/r6-269-tool-check.cmake"
+1045: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/slot-1/build/windows-msvc/tests
+1045: Environment variables: 
+1045:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+1045: Environment variable modifications: 
+1045:  PATH=path_list_prepend:C:/Qt/6.11.1/msvc2022_64/bin
+1045: Test timeout computed to be: 300
+test 832
+    Start  832: ux.wireframes
+
+832: Test command: "C:\Program Files\CMake\bin\cmake.exe" "-DMG_RC_EXE=C:/GIT/MidiGenesis/.claude/worktrees/slot-1/build/windows-msvc/Release/mg_repo_check.exe" "-DMG_RC_CHECK=ux-wireframes" "-DMG_RC_ROOT=C:/GIT/MidiGenesis/.claude/worktrees/slot-1" "-DMG_RC_LIST=C:/GIT/MidiGenesis/.claude/worktrees/slot-1/build/windows-msvc/repo_check/ux.wireframes.files" "-DMG_RC_GIT=C:/Program Files/Git/mingw64/bin/git.exe" "-DMG_RC_ARGC=1" "-DMG_RC_ARG0=check" "-P" "C:/GIT/MidiGenesis/.claude/worktrees/slot-1/cmake/RepoCheckDriver.cmake"
+832: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/slot-1/build/windows-msvc/tests
+832: Environment variables: 
+832:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+832: Environment variable modifications: 
+832:  PATH=path_list_prepend:C:/Qt/6.11.1/msvc2022_64/bin
+832: Test timeout computed to be: 300
+test 834
+    Start  834: design.tokens
+
+834: Test command: "C:\Program Files\CMake\bin\cmake.exe" "-DMG_RC_EXE=C:/GIT/MidiGenesis/.claude/worktrees/slot-1/build/windows-msvc/Release/mg_repo_check.exe" "-DMG_RC_CHECK=design-tokens" "-DMG_RC_ROOT=C:/GIT/MidiGenesis/.claude/worktrees/slot-1" "-DMG_RC_LIST=C:/GIT/MidiGenesis/.claude/worktrees/slot-1/build/windows-msvc/repo_check/design.tokens.files" "-DMG_RC_GIT=C:/Program Files/Git/mingw64/bin/git.exe" "-DMG_RC_ARGC=1" "-DMG_RC_ARG0=check" "-P" "C:/GIT/MidiGenesis/.claude/worktrees/slot-1/cmake/RepoCheckDriver.cmake"
+834: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/slot-1/build/windows-msvc/tests
+834: Environment variables: 
+834:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+834: Environment variable modifications: 
+834:  PATH=path_list_prepend:C:/Qt/6.11.1/msvc2022_64/bin
+834: Test timeout computed to be: 300
+1045: palette oracle: 30537 values compared, 0 mismatches
+2/6 Test #1045: core.pianoroll_palette_oracle ....   Passed    0.11 sec
+834: design tokens: 3 themes, 123 pairs checked, min ratio 3.64, palette min dE 16.2, 0 defects
+3/6 Test  #834: design.tokens ....................   Passed    0.32 sec
+832: wireframes: 14 SVGs, 88 annotations, 0 defects
+4/6 Test  #832: ux.wireframes ....................   Passed    0.34 sec
+835: design-tokens self-test: OK (29 cases)
+5/6 Test  #835: design.tokens_negative ...........   Passed    1.91 sec
+833: ux-wireframes self-test: OK (19 cases)
+6/6 Test  #833: ux.wireframes_negative ...........   Passed    3.48 sec
+
+The following tests passed:
+	ux.usability_baseline
+	core.pianoroll_palette_oracle
+	design.tokens
+	ux.wireframes
+	design.tokens_negative
+	ux.wireframes_negative
+
+100% tests passed out of 6
+
+Total Test time (real) =  22.18 sec
