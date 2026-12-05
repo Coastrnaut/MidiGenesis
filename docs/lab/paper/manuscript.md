@@ -720,9 +720,9 @@ protocol asked for pilot variance to inform sample sizes; no sample-size or sens
 values and X7 intervals treat the 24 pieces as independent although 19 of them (and 190 of 240 composites) share one
 preset, so they overstate precision.
 
-### 7.1 Objections from a simulated review panel
+### 7.1 Objections from two simulated review waves, and a fact audit
 
-Before submission we ran a review panel that was **simulated by LLM agents, not people**. Six agent referees, each
+Before submission we ran two review waves and a fact audit, all **done by LLM agents, not people**. In the first wave, a review panel that was **simulated by LLM agents, not people**. Six agent referees, each
 given the lens of one field (music information retrieval, LLM agents, human-computer interaction, evaluation
 statistics, software systems, and ethics and creative practice), read the claims assigned to their field, searched
 the literature through a metered scholarly index and read open-access full texts. They raised 63 objections, 29 of
@@ -731,7 +731,7 @@ them major. Separate agent verifiers re-read every cited work; a work entered th
 counter-evidence, 2 with evidence plus narrower wording, 34 by narrowing a claim, 20 by concession, and recorded 2 as
 already answered; none was dropped. Thirteen supporting links and 30 contrary or context entries were added.
 The record is in `docs/lab/paper/peer-review/` (reports, verifications, decisions, and a claim-strength register
-graded before and after). The major objections and where they changed the paper:
+graded before and after). The first wave's major objections and where they changed the paper:
 
 - **Novelty of the pattern** (agents). A model writing a formal artefact that a deterministic program executes is
   established outside music (Section 2.1). We now say MidiGenesis is a music instance of that pattern; what is new is
@@ -749,7 +749,8 @@ graded before and after). The major objections and where they changed the paper:
   "Reproducible" is defined as same-machine, same-build repeatability, and outside readers cannot yet re-execute the
   study.
 - **Determinism across machines** (systems). The Gaussian sampler, the four chaotic maps and at least six further generator
-  files call library transcendental functions, so byte identity holds for one binary and runtime library (Section 5.1, limitation 10).
+  files call library transcendental functions, so byte identity holds for one binary and runtime library (Section 5.1, limitation 10);
+  the second wave added that these calls reach default humanisation and `contour_wave`.
 - **Locks and the command line** (systems). Locks bind roles, not authenticated callers, and every command-line call
   acts as the person (Section 3.6, limitation 11). A fix and an end-to-end refusal test are planned after the pin.
 - **Spend and resend bounds** (agents, systems). By construction the layer bounds the request count and declared
@@ -762,12 +763,54 @@ graded before and after). The major objections and where they changed the paper:
   assistance now lists the agent work; and a short section on ethical considerations was added.
 - **Missing co-creation and closest-work literature** (HCI, systems). Added to Section 2.
 - **Album claim** (MIR). Kept, as the project's claim set requires, but marked as a design proposal: no study of
-  generated albums exists and RQ18 has not run.
+  generated albums exists and RQ18 has not run; album coherence also rests on thematic and lyrical threads that a MIDI
+  plan does not represent.
 
-Under a fixed rubric, the panel left 3 claims at grade A, 12 at B, 5 at C and none at D; before it, the split was
-4, 11, 5 and 0. One claim fell from A to B (the spend bound); two of the three A grades rest on the mechanical rule.
-A simulated panel does not replace review by people with standing in these fields; it can miss what they would see
-and agrees with itself more than independent referees would.
+Under a fixed rubric, the first wave left 3 claims at grade A, 12 at B, 5 at C and none at D; before it, the split
+was 4, 11, 5 and 0. One claim fell from A to B (the spend bound).
+
+**Citation health.** Every work in the source register with an identifier (644 of 665; 21 without one or not indexed)
+was looked up in a scholarly index for retraction, type, date and a version of record: none was retracted, and none of
+the works we label as preprints has a version of record we could match by first author and title. For the 302 works
+behind counted links, the newest citing works seeded the second wave.
+
+**Fact audit.** Five agents checked 586 statements of the manuscript, every number, every finding attributed to a
+cited work and every statement about the code, against the committed result files, the code at the pin and the
+verified findings: 531 were verified, 30 were wrong and 5 could not be verified. The wrong and unverifiable statements were
+fixed or softened, and one was kept with a stated reason (`review2/fact-fixes.md`);
+none changed a measured X1-X8 result. They were stale post-pin counts, author lists, section cross-references and
+descriptive statements, for example the description of X4's edits and the number of fixed audit items.
+
+**Second wave.** Five further agent referees took lenses the first wave lacked (computational creativity and
+composition, programming languages, research software engineering, music copyright and licensing, and DAW production
+practice), each reading 8 claims so that every claim had two readers. They raised 49 objections, 20 of them major;
+verifiers checked 58 candidate works and caught 14 false or overstated referee statements. We answered 3 with
+verified evidence, 32 by narrowing and 14 by concession; seven counted links and 31 contrary or context entries were
+added. The record is in
+`docs/lab/paper/review2/`. The major objections and where they changed the paper:
+
+- **"Typed" and "roundtrip"** (programming languages). MGL is now called schema- and range-validated, with what is
+  checked stated (Section 3.2); the roundtrip is note serialisation into an engine-free plan, not recovery of the plan
+  (Abstract, Sections 5.5 and 5.8).
+- **Repair content** (programming languages). X8's harness sent full diagnostics with hints; the product sends codes
+  and locations only, so the 125 of 183 accepted within one repair turn do not estimate the product (Section 5.8).
+- **Typicality** (computational creativity). Guard bands, the reviser and the ranking favour output near the band, and
+  no novelty measure balances them (limitation 13); how much the plan determines is unmeasured (limitation 14).
+- **Reproducibility and artifact** (research software). Continuous-integration and study builds agree on pinned MIDI
+  hashes on one operating system family; fixture hashes fail on a CRLF checkout; the artifact gaps, licence classes and
+  the X8 check as a same-team repetition are stated (reproducibility statement).
+- **Marks, screening and consent** (copyright). Both export formats have fields for AI-involvement marks and the build
+  writes none; "originality screening" is now reference-overlap screening, uncalibrated; consent records agreement to
+  send, not rights to the material (Sections 3.8, 9, Ethical considerations).
+- **Production practice** (DAW). The stale-edit guarantee is stated for turn-taking or branch-based work; articulation
+  and per-note expression are outside the controlled parameters; section plans state arrangement targets but no
+  automation; MidiGenesis runs outside any DAW (Sections 2, 3.6, Appendix G.3).
+
+After the second wave the rubric, now counting a claim-level concession like a conceded reason, gives 0 claims at A,
+15 at B, 5 at C and none at D: C06, C15 and C16 fell to B because each now states an unmeasured weakness of its own
+mechanism (`peer-review/claim-strength.md`, Round 2). Simulated waves do not replace review by people with standing in
+these fields; they can miss what such people would see and agree with themselves more than independent referees
+would.
 
 ---
 
