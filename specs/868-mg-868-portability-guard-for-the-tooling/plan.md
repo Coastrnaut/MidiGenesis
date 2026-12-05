@@ -40,7 +40,7 @@ short tokens
 
 | Id | Language | Hit |
 |---|---|---|
-| `win-header` | C++ | `#include <x>` / `"x"` whose base name (case-insensitive) is a Windows or COM header: windows.h, winsock2.h, ws2tcpip.h, iphlpapi.h, tlhelp32.h, psapi.h, shellapi.h, shlobj.h, shlwapi.h, objbase.h, combaseapi.h, comdef.h, comutil.h, comip.h, oleauto.h, ole2.h, wincrypt.h, winreg.h, winbase.h, winuser.h, wtypes.h, processthreadsapi.h, synchapi.h, winternl.h, atlbase.h, atlcomcli.h, wrl.h, wbemidl.h, winhttp.h, wininet.h, dbghelp.h, userenv.h, direct.h excluded (CRT) |
+| `win-header` | C++ | `#include <x>` / `"x"` whose base name (case-insensitive) is a Windows or COM header: windows.h, winsock2.h, ws2tcpip.h, iphlpapi.h, tlhelp32.h, psapi.h, shellapi.h, shlobj.h, shlwapi.h, objbase.h, combaseapi.h, comdef.h, comutil.h, comip.h, oleauto.h, ole2.h, wincrypt.h, winreg.h, winbase.h, winuser.h, wtypes.h, processthreadsapi.h, synchapi.h, winternl.h, atlbase.h, atlcomcli.h, wrl.h, wbemidl.h, winhttp.h, wininet.h, dbghelp.h, userenv.h (CRT headers such as io.h and direct.h are not Windows API headers) |
 | `import-directive` | C++ | `#import` or `#using` directive (COM type library or .NET assembly) |
 | `msvc-pragma-lib` | C++ | `#pragma comment(lib` |
 | `win32-call` | C++ | an identifier followed by `(` from the Win32/COM list (CreateProcessA/W, ShellExecute*, WinExec, CoInitialize(Ex), CoCreateInstance, CoUninitialize, LoadLibrary*, GetProcAddress, FreeLibrary, RegOpenKeyEx*, RegQueryValueEx*, RegGetValue*, CreateToolhelp32Snapshot, Process32First/Next(W), GetExtendedTcpTable, GetExtendedUdpTable, WSAStartup, WaitForSingleObject, CreatePipe, CreateFileA/W, CloseHandle, GetModuleFileNameA/W, OpenProcess, TerminateProcess, MultiByteToWideChar, WideCharToMultiByte, SetConsoleOutputCP, GetStdHandle, SetConsoleMode, GetEnvironmentVariableA/W, SHGetKnownFolderPath, SHGetFolderPathA/W) or the .NET `gcnew` keyword |
@@ -162,6 +162,10 @@ tests/governance/CMakeLists.txt   (pointer comment)
 **Structure Decision**: one subcommand in the existing mg_repo_check program, registered by its own batch file.
 
 ## Known issues
+
+- /speckit-analyze round 1 (2026-12-05): H1 FR-004 whole-file rule vs the `cmake/owner/` directory exclusion (fixed:
+  exclusions are scope boundaries, not allowlist entries); M1 spec program list narrower than plan rule shell-command
+  (fixed); L1 plan header list wording (fixed). Round 2: 0 CRITICAL, 0 HIGH, 0 MEDIUM.
 
 - Heuristic lexers: a CMake argument built by string concatenation (`set(p "power")` + `"${p}shell"`) is not detected;
   accepted, the guard targets ordinary code, not adversarial obfuscation.
