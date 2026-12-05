@@ -129,7 +129,7 @@ hand-written reference page point to the generated files.
 
 1. **Given** committed files equal to the export, **When** `governance.r6_mgl_grammar_fresh` runs, **Then** it reports
    `fresh 3/3` and passes.
-2. **Given** a committed file that differs by one byte (planted in a scratch copy by the test's self-check), **When** the
+2. **Given** a committed file that differs by one byte (planted in memory by the test's self-check), **When** the
    check runs, **Then** it fails naming the stale file and the regeneration command.
 3. **Given** the MG-149 contract `specs/149-mg-149-parser-and-ast/contracts/text-grammar.md` and `docs/mgl/grammar.md`,
    **When** the check runs, **Then** both contain a pointer to `docs/mgl/grammar/mgl-1.ebnf`; a missing pointer fails.
