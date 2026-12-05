@@ -2,7 +2,7 @@
   "schema": "midigenesis.preregistration",
   "version": 2,
   "predecessor": 1,
-  "status_note": "DRAFT. Must be frozen (python -I scripts/protocol_check.py freeze 2) by the owner, or by the lead with a recorded rationale, before any rating is collected. Written in an autonomous run (MG-285); not an owner approval.",
+  "status_note": "DRAFT. Must be frozen (mg_repo_check protocol freeze 2) by the owner, or by the lead with a recorded rationale, before any rating is collected. Written in an autonomous run (MG-285); not an owner approval.",
   "rationale": "MG-285 prepares the owner-run human study. Version 1 does not state how the ratings of several raters are combined into one value per stimulus, how zero and tied differences are handled in the signed-rank test, which resampling unit and quantile the bootstrap uses, or how cells that are not run enter the Holm family; it also leaves the study size to MG-285 and has no exploratory scales for melody, groove, emotion, arrangement, overall liking or usability. Version 2 adds exactly these details and keeps every decision of version 1 unchanged (hypotheses, primary outcomes, arms, comparisons, blinding, alpha, correction, effect size, resamples, bootstrap seed, prompt split and holdout commitment). No rating, listening result or holdout prompt was seen when it was written.",
   "changes_from_v1": [
     "analysis.rater_combination, analysis.zero_differences, analysis.ties, analysis.p_value, analysis.bootstrap_unit, analysis.bootstrap_interval, analysis.holm_family and analysis.not_run_cells added",

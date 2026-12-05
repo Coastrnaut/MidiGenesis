@@ -174,7 +174,10 @@ cases compare the exit codes of the former harness and the new `--self-test`.
 
 - The source_register.py converter CLI (`to-dir`, `from-dir`, `roundtrip`) loses its round-trip test with the harness;
   the reader itself stays exercised by its importers' tests and the C++ reader's canonical-files check.
-
+- protocol: an unreadable frozen preregistration or holdout file was an uncaught Python traceback (exit 1); the C++
+  check reports it as `error: cannot read ...` (exit 2), like every other unreadable input. No committed or planted
+  case reaches it.
+- argparse choice messages follow the local Python 3.12 form (`choose from text, json`, no quotes); parity verified it.
 ## Complexity Tracking
 
 None.
