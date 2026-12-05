@@ -183,7 +183,8 @@ is wrong.
   output schema, outcome values, side-effect class (read | propose | write | provider), needs (consent, budget,
   base revision as none | optional | required, persistent project), exit codes (each with its key and meaning from the
   R6-061 table) and one or more examples (argument list using catalog placeholders, expected exit code, one-line
-  description); a command registered without one of the required fields MUST be listed with `complete: false` and the
+  description); a command that reports a verdict does so in `result.outcome` with exit 0 (never a new exit code) and
+  its entry lists every possible outcome value; a command registered without one of the required fields MUST be listed with `complete: false` and the
   missing fields named.
 - **FR-003**: The catalog MUST state its version as `mg.studio.catalog/1` with a minor number equal to the number of
   entries; a removed command MUST stay listed as a deprecation entry, so the minor number never decreases.
@@ -203,10 +204,11 @@ is wrong.
   `docs/lab/round6/prompts.md`, extract studio command references from code spans (`studio ...`,
   `midigenesis_ws studio ...`, `midigenesis_studio_core studio ...`) and `midigenesis <cmd>` references, and fail on
   (a) an unregistered studio command none of whose owning features (the entry's Features field, or the section's own
-  R6 id) is pending in the ledger, and (b) a `midigenesis <cmd>` whose command is not one of the legacy `midigenesis`
+  R6 id, mapped to its MG id through the Round 6 id map) is pending in the ledger (any ledger state other than
+  `pass` counts as pending), and (b) a `midigenesis <cmd>` whose command is not one of the legacy `midigenesis`
   commands; unregistered commands with a pending owner are listed as `planned: R6-NNN`.
 - **FR-009**: The coverage check MUST include planted cases (unregistered command with passed owners, `midigenesis bench`,
-  pending owner, clean entry) and fail when any planted case is not classified as expected.
+  pending owner, clean entry, unregistered command in a feature design text whose feature passed) and fail when any planted case is not classified as expected.
 - **FR-010**: `cli.r6_studio_catalog_sufficiency` MUST run, using only the printed catalog, every example (100% must
   return the documented exit code and schema-valid output), the schema-derived invalid inputs (required missing, wrong
   type; each must return `studio.usage.params`, exit 2), and report the schema-only ablation rate without asserting it.
