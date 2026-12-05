@@ -82,3 +82,20 @@ tests/ledger_cpp/{reports_diff,baseline_negative,ci_evidence}.cmake and tests/le
 0 Windows-only headers, 0 `powershell`, 0 `cmd` invocations (the only `cmd` hits are the C++ variable name for the
 command word). Three `#if defined(_WIN32)` preprocessor branches in reports.cpp choose Python's platform behaviour
 (Windows path sort order and separators, text-mode newline translation); they call no Windows API.
+
+## CTest name list before and after (`ctest --preset windows-msvc-release -N`)
+
+ctest-names-before.txt: 1313 names at the slot base (main ebb969301, before any MG-839 change).
+ctest-names-after.txt: 1324 names after the MG-839 changes and the merge of main 525be1a0d.
+Removed names: none. Added names (diff):
+
+| Added name | Source |
+|---|---|
+| governance.r6_ledger_cpp_evidence_diff | MG-839 (this feature, the one intended addition) |
+| governance.r6_ledger_cpp_record_diff, governance.r6_ledger_cpp_set_diff, governance.r6_ledger_cpp_lint_diff | MG-838 (merged main) |
+| cli.r6_export_report_every_path, core.r6_smf_import_key_changes, core.r6_smf_import_markers, unit.r6_mcp_export_report | MG-830 (merged main) |
+| core.r6_role_request_journalled, gui.r6_composer_respects_session_limits, gui.r6_cost_panel_shows_spend | MG-833 (merged main) |
+
+The moved names governance.owner_review, governance.baseline_integrity, governance.baseline_report,
+governance.ci_evidence and governance.baseline_negative are present in both lists (now registered in
+tests/ledger_cpp/CMakeLists.txt).

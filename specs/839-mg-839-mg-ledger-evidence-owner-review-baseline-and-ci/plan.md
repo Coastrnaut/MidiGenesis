@@ -126,6 +126,16 @@ and CI checks, the ctest -N name diff), `named-tests.log`/`full-release.log` sum
 - K3: The committed feature-evidence.md is stale on main independent of this feature (lead regenerates); the real-tree
   `--check` comparison therefore compares the two tools' verdicts (both exit 1 today), not a fixed expected verdict.
 - K4 (analyze LOW I1, resolved by K3 wording).
+- K5 (implementation): the `baseline freeze` success path (writing a new digest) has no live comparison: no revision
+  reachable in this clone holds exactly MG-001..MG-136 (the default snapshot 6de8bf2 is absent; the digest snapshot's
+  ledger has more records). Both refusal paths agree (parity.md); the writer reuses the indent-2 sorted dump that the
+  baseline report comparison covers.
+- K6 (implementation): MG-838 (merged in parallel) added its own compact canonical dump (`canon.h`); MG-839's
+  `pyjson.h` covers the same compact form plus indent-2 sorted output. Consolidate in a later mg_ledger feature.
+- K7 (implementation): research tool docs/lab/eng-support/tools/rp172_run.py still names the deleted harness
+  tests/scripts/test_baseline_check.py (research-owned; reported to the lead, not edited here).
+- K8 (implementation): the CTest registration switch landed one WIP commit before the deletion of the two unregistered
+  harness files (parity.md deviation); no commit ran both or neither registration.
 
 ## Complexity Tracking
 

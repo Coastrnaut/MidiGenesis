@@ -6,7 +6,7 @@
 #
 #   -DMG_LEDGER=<exe> -DREPO=<repo> -DSCRATCH=<dir>
 #   [-DPARITY=ON -DPYTHON=<python> -DPARITY_REPORT=<md>]: also run scripts/baseline_check.py on every case and write
-#   both verdicts (used to record parity before a deletion; not part of the registered test)
+#   both verdicts (recorded in .autonomy/evidence/MG-839/parity.md; not part of the registered test)
 cmake_minimum_required(VERSION 3.28)
 foreach(_v MG_LEDGER REPO SCRATCH)
     if(NOT DEFINED ${_v} OR "${${_v}}" STREQUAL "")
