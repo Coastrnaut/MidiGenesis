@@ -153,7 +153,8 @@ recorded as a development dependency (license and source) without being shipped.
   source) and MUST NOT be added to the shipped package.
 - **FR-009**: A parity record MUST list, for the current exports and the planted invalid files, the old validator's
   verdicts and the new validator's verdicts (or, where libxml2 is absent on the recording host, the skip path and the
-  old verdicts), named `.autonomy/evidence/MG-860/parity.md`.
+  old verdicts), named `.autonomy/evidence/MG-860/parity.md`; evidence files carry no credentials and no user home
+  paths (paths are relative to the repository).
 - **FR-010**: The feature MUST NOT contact any provider or change the product's offline behaviour: zero outbound
   connections from the validator, the drivers and the guard, 0 USD spend, no product source change.
 

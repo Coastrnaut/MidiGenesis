@@ -90,10 +90,13 @@ or `-DSKIP_REASON`. Checks, each with a planted negative that the same check fun
    no `: OK`. Negative: a planted driver in WORK that prints the pass line and exits 0 is rejected.
 2. Properties: `ctest --test-dir BUILD_DIR -C CONFIG -N --show-only=json-v1 -R "^(export\.musicxml_xsd|mcp\.export_musicxml_xsd)$"`,
    parsed with `string(JSON)`: both tests exist, `SKIP_RETURN_CODE` = 77 and `PASS_REGULAR_EXPRESSION` set. Negative:
-   a planted JSON without `SKIP_RETURN_CODE` is rejected.
+   a planted JSON without `SKIP_RETURN_CODE` is rejected. The same listing without `-R` must not contain `export.musicxml_xsd_dotnet` (retired).
 3. Portability scan of `tools/musicxml_xsd/*`, both drivers, and that `scripts/validate_musicxml.ps1` is absent.
    Forbidden tokens are assembled from pieces so the guard does not match itself. Negative: a planted driver line with
    the PowerShell call is flagged.
+   License records: `docs/licenses/dependencies.json` (read with `string(JSON)`) has a `build_tools` entry named
+   `libxml2` with license `MIT` and a scope saying not shipped, and no `runtime` entry for it; `THIRD_PARTY_NOTICES.md`
+   names libxml2 as not shipped (US3 scenario 3).
 4. Validator (only when `VALIDATOR` is given): planted invalid fixture -> exit 1 and element named; wrong-root fixture ->
    exit 1 `INVALID`; malformed fixture -> exit 1 `INVALID`; remote-entity fixture -> exit 1, `INVALID`, no fetch; valid
    minimal fixture -> exit 0 `VALID`; no files -> exit 2. When absent: prints `validator checks: not applicable
