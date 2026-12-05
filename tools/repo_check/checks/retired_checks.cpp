@@ -24,7 +24,7 @@
 #include <vector>
 
 #include "repo_check.h"
-#include "sha256.h"
+#include "ledger/sha256.h"
 
 namespace mg::repo_check {
 namespace {
