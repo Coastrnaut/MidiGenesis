@@ -1,0 +1,23 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-7/build/windows-msvc
+    Start 691: governance.ledger_extend_negative
+    Start 792: governance.r6_premerge_freshness
+    Start 796: governance.r6_merge_order
+    Start 937: governance.r6_ledger_cpp_bind_diff
+    Start 793: governance.r6_ledger_lint
+1/7 Test #796: governance.r6_merge_order ...................   Passed   11.30 sec
+    Start 695: governance.round6_bootstrap
+2/7 Test #691: governance.ledger_extend_negative ...........   Passed   13.41 sec
+    Start 795: governance.r6_generated_files_regenerated
+3/7 Test #793: governance.r6_ledger_lint ...................   Passed   14.13 sec
+4/7 Test #795: governance.r6_generated_files_regenerated ...   Passed    1.14 sec
+5/7 Test #937: governance.r6_ledger_cpp_bind_diff ..........   Passed   16.39 sec
+6/7 Test #695: governance.round6_bootstrap .................   Passed   30.93 sec
+7/7 Test #792: governance.r6_premerge_freshness ............   Passed   48.48 sec
+
+100% tests passed out of 7
+
+Label Time Summary:
+governance    =  16.39 sec*proc (1 test)
+ledger_cpp    =  16.39 sec*proc (1 test)
+
+Total Test time (real) =  48.60 sec

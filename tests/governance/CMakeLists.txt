@@ -87,7 +87,9 @@ if(Python3_FOUND)
     add_test(NAME governance.round4_migration_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/mg_unittest_parallel.py" "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_round4_migration.py")
     set_tests_properties(governance.round4_migration_negative PROPERTIES TIMEOUT 600)
     add_test(NAME governance.ledger_extend_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/mg_unittest_parallel.py" "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_ledger_extend.py")
-    set_tests_properties(governance.ledger_extend_negative PROPERTIES TIMEOUT 600)
+    # MG-840: the binding cases run `mg_ledger bind` (binary path in MG_LEDGER)
+    set_tests_properties(governance.ledger_extend_negative PROPERTIES TIMEOUT 600
+        ENVIRONMENT "MG_LEDGER=$<TARGET_FILE:mg_ledger>")
     # MG-612: Round 5 migration audit (Round 4 plan archived byte-identical, 32 active entries equal the owner plan,
     # manifest equals the plan, ledger pre-extend 611 or extended 643 with prior records unchanged vs round5 baseline)
     # and the negative suites of the audit and of `ledger.py extend --round 5` (temporary copies only)
@@ -98,9 +100,13 @@ if(Python3_FOUND)
     add_test(NAME governance.ledger_extend_round5_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/mg_unittest_parallel.py" "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_ledger_extend_round5.py")
     set_tests_properties(governance.ledger_extend_round5_negative PROPERTIES TIMEOUT 600)
     # Round 6 bootstrap preparation: R6 -> MG ids in the proposal mg_order (R6-number order refused), plan entries
-    # parse back to the same records, dry-run extend on temporary ledger/plan copies validates (synthetic proposals)
-    add_test(NAME governance.round6_bootstrap COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_round6_bootstrap.py")
-    set_tests_properties(governance.round6_bootstrap PROPERTIES TIMEOUT 300)
+    # parse back to the same records, dry-run extend on temporary ledger/plan copies validates (synthetic proposals).
+    # MG-840 (R6-264): `mg_ledger round bootstrap|amend` and `mg_ledger amend-round6` against round6_bootstrap.py and
+    # `ledger.py amend-round6` on scratch copies (exit codes, stdout, every written file byte for byte;
+    # tests/ledger_cpp/round_diff.cmake replaces tests/scripts/test_round6_bootstrap.py; needs full git history)
+    add_test(NAME governance.round6_bootstrap COMMAND ${CMAKE_COMMAND} -DMG_LEDGER=$<TARGET_FILE:mg_ledger> -DPYTHON=${Python3_EXECUTABLE} -DREPO=${PROJECT_SOURCE_DIR} -DSCRATCH=${CMAKE_BINARY_DIR}/ledger_cpp/round_diff -P ${PROJECT_SOURCE_DIR}/tests/ledger_cpp/round_diff.cmake)
+    set_tests_properties(governance.round6_bootstrap PROPERTIES TIMEOUT 600
+        PASS_REGULAR_EXPRESSION "round_diff.cmake: all cases (SAME|CHECKED)")
     # MG-644: Round 6 tooling bootstrap - extend --round 6 on ledger copies (643 -> 827, prior records unchanged, refusals)
     # and the Round 6 migration audit (Round 5 archive, active plan, id map, manifest, ledger states, path rules)
     add_test(NAME governance.ledger_extend_round6 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/mg_unittest_parallel.py" "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_ledger_extend_round6.py")
@@ -357,14 +363,28 @@ endif()
 # spec freeze. Offline; planted repositories live in private temporary directories.
 if(Python3_FOUND)
     set(_mg652 "${CMAKE_CURRENT_SOURCE_DIR}/r6/process")
-    add_test(NAME governance.r6_premerge_freshness COMMAND ${Python3_EXECUTABLE} -I "${_mg652}/test_premerge_freshness.py")
-    add_test(NAME governance.r6_ledger_lint COMMAND ${Python3_EXECUTABLE} -I "${_mg652}/test_ledger_lint.py")
+    # MG-840 (R6-264): pre-merge freshness, merge order and spec freeze run on `mg_ledger premerge` (cmake -P drivers on
+    # scratch repositories, tests/r6/process/planted.cmake; Python only as the reference oracle beside it).
+    add_test(NAME governance.r6_premerge_freshness COMMAND ${CMAKE_COMMAND} "-DMG_LEDGER=$<TARGET_FILE:mg_ledger>"
+             "-DPYTHON=${Python3_EXECUTABLE}" "-DREPO=${PROJECT_SOURCE_DIR}"
+             "-DSCRATCH=${CMAKE_BINARY_DIR}/r6_process/premerge_freshness" -P "${_mg652}/premerge_freshness.cmake")
+    # MG-840 (R6-264): ledger lint and generated files run on mg_ledger (cmake -P drivers; Python only as the reference
+    # oracle beside it).
+    add_test(NAME governance.r6_ledger_lint COMMAND ${CMAKE_COMMAND} "-DMG_LEDGER=$<TARGET_FILE:mg_ledger>"
+             "-DPYTHON=${Python3_EXECUTABLE}" "-DREPO=${PROJECT_SOURCE_DIR}"
+             "-DSCRATCH=${CMAKE_BINARY_DIR}/r6_process/ledger_lint" -P "${_mg652}/ledger_lint.cmake")
     add_test(NAME governance.r6_test_lists_per_area COMMAND ${Python3_EXECUTABLE} -I "${_mg652}/test_test_lists_per_area.py"
              --ctest "${CMAKE_CTEST_COMMAND}" --build-dir "${CMAKE_BINARY_DIR}" --config $<CONFIG>
              --options "QT=${MIDIGENESIS_BUILD_QT}")
-    add_test(NAME governance.r6_generated_files_regenerated COMMAND ${Python3_EXECUTABLE} -I "${_mg652}/test_generated_files.py")
-    add_test(NAME governance.r6_merge_order COMMAND ${Python3_EXECUTABLE} -I "${_mg652}/test_merge_order.py")
-    add_test(NAME governance.r6_spec_frozen_at_gate COMMAND ${Python3_EXECUTABLE} -I "${_mg652}/test_spec_frozen.py")
+    add_test(NAME governance.r6_generated_files_regenerated COMMAND ${CMAKE_COMMAND} "-DMG_LEDGER=$<TARGET_FILE:mg_ledger>"
+             "-DPYTHON=${Python3_EXECUTABLE}" "-DREPO=${PROJECT_SOURCE_DIR}"
+             "-DSCRATCH=${CMAKE_BINARY_DIR}/r6_process/generated_files" -P "${_mg652}/generated_files.cmake")
+    add_test(NAME governance.r6_merge_order COMMAND ${CMAKE_COMMAND} "-DMG_LEDGER=$<TARGET_FILE:mg_ledger>"
+             "-DPYTHON=${Python3_EXECUTABLE}" "-DREPO=${PROJECT_SOURCE_DIR}"
+             "-DSCRATCH=${CMAKE_BINARY_DIR}/r6_process/merge_order" -P "${_mg652}/merge_order.cmake")
+    add_test(NAME governance.r6_spec_frozen_at_gate COMMAND ${CMAKE_COMMAND} "-DMG_LEDGER=$<TARGET_FILE:mg_ledger>"
+             "-DPYTHON=${Python3_EXECUTABLE}" "-DREPO=${PROJECT_SOURCE_DIR}"
+             "-DSCRATCH=${CMAKE_BINARY_DIR}/r6_process/spec_frozen" -P "${_mg652}/spec_frozen.cmake")
     set_tests_properties(governance.r6_premerge_freshness governance.r6_ledger_lint PROPERTIES TIMEOUT 300)
 endif()
 

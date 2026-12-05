@@ -1,0 +1,10 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-7/build/windows-msvc
+  Test #691: governance.ledger_extend_negative
+  Test #695: governance.round6_bootstrap
+  Test #792: governance.r6_premerge_freshness
+  Test #793: governance.r6_ledger_lint
+  Test #795: governance.r6_generated_files_regenerated
+  Test #796: governance.r6_merge_order
+  Test #937: governance.r6_ledger_cpp_bind_diff
+
+Total Tests: 7

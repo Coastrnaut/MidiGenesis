@@ -219,8 +219,10 @@ No release has been published (owner decision OD-4: hold).
 ## 6. Repository checks (contributors)
 
 ```powershell
-python scripts/ledger.py validate          # ledger invariants
-python scripts/feature_evidence.py --check # docs/lab/engineering/reports/feature-evidence.md is up to date
+build/windows-msvc/Release/mg_ledger.exe validate          # ledger invariants (mg_ledger: tools/ledger, built by the Release build)
+build/windows-msvc/Release/mg_ledger.exe evidence --check  # docs/lab/engineering/reports/feature-evidence.md is up to date
+build/windows-msvc/Release/mg_ledger.exe premerge check    # before a merge: stale gated specs, open checklist items
+build/windows-msvc/Release/mg_ledger.exe generated-files check  # generated files equal their regeneration
 ```
 
 Repository and documentation checks move into one portable C++20 program, `mg_repo_check` (`tools/repo_check/`,
