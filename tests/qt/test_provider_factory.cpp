@@ -205,6 +205,7 @@ private slots:
         c.model = "mock-model";
         c.consent = [] { return true; };
         o.claude = c;
+        o.unpricedApproved = true;  // RP-179 C12-R1: about the offline adapter; pricing is covered below
         auto r = f.build(o);
         QVERIFY(r.ok());
         const auto resp = r.value()->send(simpleRequest());

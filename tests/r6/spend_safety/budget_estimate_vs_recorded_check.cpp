@@ -7,9 +7,9 @@
 //   2. every recorded request is within the documented tolerance kPreflightInputTolerance (|reported/estimate - 1| <=
 //      0.25); requests where the provider counted more than the estimate are reported as deviations (the estimate is
 //      not a guaranteed upper bound), with their count and the largest excess;
-//   3. the current estimator reproduces the recorded estimate of each cell's first request, rebuilt with the MG-286
+//   3. the current preflight reproduces the recorded estimate of each cell's first request, rebuilt with the MG-286
 //      bench code (system prompt, user text, tools) from the committed tuning prompts, when the bench system prompt is
-//      still the recorded one (sha256 in result.json); otherwise that step is reported as skipped.
+//      still the recorded one (sha256 in result.json), otherwise with a system prompt of the recorded length.
 // Committed files only: Qt-free, no provider, no network, 0 USD. Argument: the repository root.
 #include "mg_test_main.h"
 
@@ -80,6 +80,7 @@ struct Pair {
     std::int64_t reported = 0;  // input + cache creation + cache read, as the provider reported it
     int turns = 0;
     int toolsOffered = 0;
+    std::int64_t systemChars = 0;
 };
 }  // namespace
 
@@ -138,6 +139,7 @@ MG_TEST_MAIN_ARGS(budget_estimate_vs_recorded_check, int argc, char** argv) {
             p.estimate = w["input_upper_estimate"].asInt(-1);
             p.turns = static_cast<int>(w["turns"].asInt());
             p.toolsOffered = static_cast<int>(w["tools_offered"].asInt());
+            p.systemChars = w["system_chars"].asInt();
             EV_CHECK(p.estimate > 0);
             pairs[id] = p;
             order.push_back(id);
@@ -201,10 +203,11 @@ MG_TEST_MAIN_ARGS(budget_estimate_vs_recorded_check, int argc, char** argv) {
     }
     EV_CHECK(recordedSha.size() == 64);
     const std::string currentSha = sha256Hex(bench::realArmSystemPrompt());
-    if (currentSha != recordedSha) {
-        std::printf("budget_estimate_vs_recorded_check: reconstruction skipped: the bench system prompt changed since MG-286 "
-                    "(recorded %s, current %s)\n", recordedSha.c_str(), currentSha.c_str());
-    } else {
+    const bool samePrompt = currentSha == recordedSha;
+    if (!samePrompt)
+        std::printf("budget_estimate_vs_recorded_check: the bench system prompt changed since MG-286 (recorded %s, current %s): "
+                    "first requests are rebuilt with a system prompt of the recorded length\n", recordedSha.c_str(), currentSha.c_str());
+    {
         std::string promptsText;
         EV_CHECK(readFile(root + "/docs/lab/engineering/protocol/prompts/tuning.json", &promptsText));
         auto set = bench::loadPromptSet(promptsText, "", bench::PromptMode::Development);
@@ -222,6 +225,7 @@ MG_TEST_MAIN_ARGS(budget_estimate_vs_recorded_check, int argc, char** argv) {
             const std::string arm = c["arm"].asString();
             if (arm != "claude-direct-mgl" && arm != "claude-tools") continue;
             EV_CHECK(first.turns == 1);
+            EV_CHECK(first.toolsOffered == (arm == "claude-tools" ? 2 : 0));
             const auto it = byId.find(c["prompt"].asString());
             EV_CHECK(it != byId.end());
             CapturingProvider cap;
@@ -230,8 +234,12 @@ MG_TEST_MAIN_ARGS(budget_estimate_vs_recorded_check, int argc, char** argv) {
             bench::Cell cell;
             (void)bench::generateRealArm(arm, it->second, static_cast<std::uint64_t>(c["seed"].asInt()), cfg, budget, cap, &cell);
             EV_CHECK(!cap.seen.empty());
+            ai::StructuredRequest req = cap.seen.front();
+            EV_CHECK(req.turns.size() == 1);
+            if (!samePrompt) req.system.assign(static_cast<std::size_t>(first.systemChars), 'x');
+            EV_CHECK(static_cast<std::int64_t>(req.system.size()) == first.systemChars);
             ++rebuilt;
-            const auto est = ai::estimateInputTokensUpperBound(cap.seen.front());
+            const auto est = ai::preflightEstimate(req, {}, req.model).inputTokens;
             if (est == first.estimate) ++matched;
             else
                 std::printf("budget_estimate_vs_recorded_check: %s %s %lld: current estimate %lld, recorded %lld\n", arm.c_str(),
@@ -239,7 +247,8 @@ MG_TEST_MAIN_ARGS(budget_estimate_vs_recorded_check, int argc, char** argv) {
                             static_cast<long long>(first.estimate));
         }
         EV_CHECK(next == order.size());
-        std::printf("budget_estimate_vs_recorded_check: first requests rebuilt %d, estimate reproduced %d\n", rebuilt, matched);
+        std::printf("budget_estimate_vs_recorded_check: first requests rebuilt %d, recorded estimate reproduced by the current "
+                    "preflight %d\n", rebuilt, matched);
         EV_CHECK(rebuilt > 0);
         EV_CHECK(matched == rebuilt);
     }
