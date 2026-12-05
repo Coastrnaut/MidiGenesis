@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Stored Round 5 critique subset (MG-672, R6-160). Standard library only; run with `python -I`.
 
-Selects, through the R6-220 corpus loader (scripts/r6/corpus/loader.py, the single reader of recorded LLM data), every
+Selects, through the R6-220 corpus loader (scripts/experiments/corpus.py, the single reader of recorded LLM data), every
 stored critique text that has the fact list it was given, and freezes it as manifest.json beside this file. It opens
 only paths the loader hands out (record `file` values and its metadata file list), contacts no provider, spends
 0 USD and copies no reply text, prompt text, request id or credential: each item is referenced by source path, a
@@ -20,8 +20,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[3]
-sys.path.insert(0, str(REPO / "scripts" / "r6" / "corpus"))
-import loader as L  # noqa: E402
+sys.path.insert(0, str(REPO / "scripts" / "experiments"))
+import corpus as L  # noqa: E402
 
 MANIFEST = HERE / "manifest.json"
 SCHEMA = "midigenesis.r6.critique_stored.v1"

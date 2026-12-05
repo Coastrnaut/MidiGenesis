@@ -1,6 +1,6 @@
 {
  "schema": "midigenesis.r6.corpus_sources.v1",
- "note": "MG-664 (R6-220): the only list of recorded LLM sources Round 6 reads, in precedence order (the first source that records an identity owns it; later copies are duplicate views). Read only by scripts/r6/corpus/loader.py.",
+ "note": "MG-664 (R6-220): the only list of recorded LLM sources Round 6 reads, in precedence order (the first source that records an identity owns it; later copies are duplicate views). Read only by scripts/experiments/corpus.py.",
  "sources": [
   {
    "id": "mg286-claude",

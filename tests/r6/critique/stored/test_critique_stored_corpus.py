@@ -19,9 +19,9 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[3]
-sys.path.insert(0, str(REPO / "scripts" / "r6" / "corpus"))
+sys.path.insert(0, str(REPO / "scripts" / "experiments"))
 sys.path.insert(0, str(HERE))
-import loader as L  # noqa: E402
+import corpus as L  # noqa: E402
 import stored_subset as S  # noqa: E402
 
 MANIFEST = HERE / "manifest.json"
