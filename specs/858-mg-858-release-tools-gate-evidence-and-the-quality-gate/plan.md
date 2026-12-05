@@ -131,8 +131,8 @@ deleted: scripts/gate_evidence_check.py, scripts/quality_gate.py, tests/scripts/
 6. **Registrations** (`tests/repo_check/batches/r6-283.cmake`): a batch-local function adds each test as
    `cmake -P <driver>` and appends `<name>\t<subcommand>` to `MG_REPO_CHECK_REGISTRATIONS` (as mg_add_repo_tool_check
    does). Pass expressions kept (`gate_evidence_check manifests: OK`, `self-test: OK`, `quality gate report: OK`);
-   timeouts kept (600 s quality_gate, 1200 s quality_gate_negative, default 1500 s of the gate_evidence pair is replaced
-   by 300 s like every repo check); `governance.quality_gate_negative` gains `quality-gate negative: OK` as pass
+   timeouts kept (600 s quality_gate, 1200 s quality_gate_negative; the gate_evidence pair had no TIMEOUT property and
+   still gets none, so the preset/ctest default applies as before); `governance.quality_gate_negative` gains `quality-gate negative: OK` as pass
    expression and passes BUILD_DIR, CONFIG and the probe (`mg_core_tests quality_probe`) as the harness's environment
    did.
 7. **Callers**: `scripts/final_reconcile.py` builds ATTRIBUTION/TERMS from its own fragments (same regexes);
