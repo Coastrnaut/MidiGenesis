@@ -870,4 +870,7 @@ ALLOWLIST src/qt/gone.cpp QProcess unused (no matching call; remove it)
 | qt-forward-decl | 0 | 0 | yes |
 | accessibility-claims | 0 | 0 | yes |
 
+Threat model rendering (SC-003): `mg_repo_check threat-model --root <copy> --write` on a copy of the committed register writes a threat-model.md byte-identical to the committed blob `git show HEAD:docs/lab/engineering/security/threat-model.md`, which the Python renderer wrote (both write LF, `newline="
+"`; the CRLF of a Windows checkout is git's autocrlf).
+
 Overall: every case agrees.
