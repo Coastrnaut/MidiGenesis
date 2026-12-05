@@ -29,5 +29,5 @@ sha256 is recorded here. No user home path appears in any committed file or in t
 | Core release | - | skipped (B6, gate covers) | - |
 
 The last merge of main (d743e2445) brought only the MG-851 record commit (ledger, reports, evidence; no code); after it
-`ctest --preset windows-msvc-release -R "^(governance|docs)." -j 8` passed 192/192 (log sha256
+`ctest --preset windows-msvc-release -R "^(governance|docs)\." -j 8` passed 192/192 (log sha256
 0ba35039d7ae8dcb04154e96eb7e214292b98b7f3941b735dfa3c2f28c9b16da).
