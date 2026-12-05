@@ -6,7 +6,7 @@ Branch feat/mg-844-checks-ux-inventory, merged main 0c3c4dfa6 (MG-861) before th
 |---|---|---|
 | Configure | cmake --preset windows-msvc | exit 0 (configure-final.log) |
 | Release build | cmake --build --preset windows-msvc-release -j 8 (below normal) | exit 0, 0 errors (build-release-final.log) |
-| Full Release ctest | ctest --preset windows-msvc-release -j 8 (below normal) | 1326/1326 passed, 0 load timeouts (full-release-ctest.log) |
+| Full Release ctest | ctest --preset windows-msvc-release -j 8 (below normal) | 1326/1327 passed in the parallel run; the one failure, test_campaign (0.47 s, a core test this batch does not touch), passed alone 3 of 3 times (rerun-test_campaign.log): 1327/1327 counting the solo rerun |
 | Core Release | windows-msvc-core* | skipped (B6, gate covers) |
 | Named tests | ctest -R strict anchors | Total Tests: 4; 11 related tests pass (named-tests.log) |
 | ctest -N names | before vs after, sorted | 0 differences (ctest-names.diff empty) |
@@ -29,3 +29,4 @@ Branch feat/mg-844-checks-ux-inventory, merged main 0c3c4dfa6 (MG-861) before th
 - full-release-ctest.log: 8c787878869015870f62bca6dc754c71180a8e454cd343a3ee23ec01a46fabe4
 - build-release-final.log: c5941b67d2c76121eec6dc5dad4fd0f0e3717f8c359306d8838bccd8c8527d7a
 - tests/repo_check/parity/r6-268.json: af1cb5fb39a72dca8842bab33552e8f8298827b785776b463c8039210121ffc3
+- rerun-test_campaign.log: 981398496f0a9e716171d15ad334ca1a7dd2312e56f8255e394d778d020e70fe
