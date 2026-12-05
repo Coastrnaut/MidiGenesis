@@ -1,7 +1,7 @@
 # Studio 2.0 error and trust language (MG-313)
 
 Status: design copy; the GUI does not show these messages yet. Source: [messages.json](messages.json). Checker:
-`python -I scripts/ux_trust_check.py check` (CTest `ux.trust_language`). The wording was not tested with people
+`mg_repo_check ux-trust check` (CTest `ux.trust_language`). The wording was not tested with people
 (owner decision: no participant study).
 
 ## Rules
@@ -39,7 +39,7 @@ glossary and the MG-312 status tokens.
 
 <!-- messages:begin -->
 
-Generated from messages.json by `python -I scripts/ux_trust_check.py render`; do not edit by hand.
+Generated from messages.json by `mg_repo_check ux-trust render`; do not edit by hand.
 
 #### save-failed-disk-full
 
