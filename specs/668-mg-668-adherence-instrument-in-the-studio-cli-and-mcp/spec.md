@@ -145,7 +145,9 @@ claim worthless; the failure line of this feature names it.
   `--input FILE`, or `--project DIR`) names the song.
 - **FR-003**: The report MUST compare plan vs brief on tempo, metre, key, length and sections, and score vs plan on
   tempo, metre, key, length, sections and chords; every field MUST carry `requested`, `actual`, `pass` (true, false or
-  null when not stated or not estimable), a signed numeric `margin` (or null) with its unit, and the tolerance applied.
+  null when not given or not estimable), a signed numeric `margin` = actual minus requested (or null) with its unit
+  (BPM; quarter notes per bar; semitones of tonic distance, shortest way, -5..6; bars or seconds; sections; mismatching
+  chords), and the tolerance applied.
 - **FR-004**: Tolerances MUST be: tempo within 0.5 BPM (the shipped prompt-adherence rule), metre exact, declared key
   exact (tonic and mode family), length within one bar, sections exact (count and bars per section), chords exact
   (root and pitch-class set per plan chord). They MUST be documented per field in
@@ -155,17 +157,20 @@ claim worthless; the failure line of this feature names it.
 - **FR-006**: The shipped key estimate (notes plus final-chord emphasis) MUST be reported beside it, labelled
   `shipped`, and MUST NOT feed any verdict.
 - **FR-007**: The report MUST give chord fit per pitched, non-drum track: share of sounding time on chord tones, share of
-  strong-beat notes on chord tones and share of time in scale, with a pass verdict against a documented threshold marked
-  uncalibrated.
+  strong-beat notes on chord tones and share of time in scale, with a pass verdict `chord_tone_time >= 0.5` (margin =
+  chord_tone_time - 0.5) marked `uncalibrated`; chord fit is descriptive and does not enter `result.outcome`.
 - **FR-008**: The command and the MCP route MUST wrap the existing prompt adherence and structure adherence checks
   and the existing key estimator; this feature MUST NOT add a key estimator nor change those checks' results.
-- **FR-009**: `result.outcome` MUST be `pass` when every judged field passes and `fail` otherwise; a fail is a verdict
-  with exit 0, never an error exit.
+- **FR-009**: `result.outcome` MUST be `pass` when every judged field of plan vs brief and score vs plan passes
+  (fields with `pass: null` are skipped; chord fit and the `shipped` estimate never count) and `fail` otherwise, with the
+  failing fields listed; a fail is a verdict with exit 0, never an error exit.
 - **FR-010**: The MCP tool `evaluate.adherence` MUST accept an optional `plan` (MGL text) and then add the same report
-  as `instrument`; without `plan` its output MUST stay as before; no second adherence tool is registered.
+  as `instrument`; with `plan`, zero or one of `brief`/`mgl` may be given (both is refused); without `plan` exactly one
+  of them is required and the output MUST stay as before; refusals are tool errors carrying the core error code and leave
+  the project unchanged; no second adherence tool is registered.
 - **FR-011**: The command and the tool MUST be read-only, deterministic (same inputs give byte-identical JSON),
   offline (no provider, no network) and 0 USD; reports MUST name input files by last path component and sha256 only,
-  never by directory.
+  never by directory, and carry no credentials or user data beyond the musical inputs.
 - **FR-012**: Errors MUST use the R6-061 exit-code table without new codes: missing or invalid parameters
   `studio.usage.params` (2), `--score` with `--project`/`--input` `studio.usage.song` (2), unreadable brief or plan
   `studio.io.brief`/`studio.io.plan` (3), brief not valid JSON or not a known brief `studio.parse.brief` (4), plan
@@ -203,4 +208,5 @@ claim worthless; the failure line of this feature names it.
 - The plan's chord map does not depend on the realisation seed; the plan is realised with seed 1.
 - Brief section names and plan section names are compared after case folding and treating space and underscore alike;
   a name difference is reported but does not fail the field (bars and count decide).
+- Song length in bars is the bar of the song's end, rounded up when it falls inside a bar.
 - Offline only, zero outbound connections, 0 USD; no provider is contacted.
