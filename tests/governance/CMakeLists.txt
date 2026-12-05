@@ -63,9 +63,10 @@ if(Python3_FOUND)
     add_test(NAME governance.round4_migration_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/mg_unittest_parallel.py" "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_round4_migration.py")
     set_tests_properties(governance.round4_migration_negative PROPERTIES TIMEOUT 600)
     add_test(NAME governance.ledger_extend_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/mg_unittest_parallel.py" "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_ledger_extend.py")
-    # MG-840: the binding cases run `mg_ledger bind` (binary path in MG_LEDGER)
+    # MG-840: the binding cases run `mg_ledger bind` (binary path in MG_LEDGER); MG-851: the handoff case runs
+    # `mg_repo_check handoff --ledger` (binary path in MG_REPO_CHECK_EXE)
     set_tests_properties(governance.ledger_extend_negative PROPERTIES TIMEOUT 600
-        ENVIRONMENT "MG_LEDGER=$<TARGET_FILE:mg_ledger>")
+        ENVIRONMENT "MG_LEDGER=$<TARGET_FILE:mg_ledger>;MG_REPO_CHECK_EXE=$<TARGET_FILE:mg_repo_check>")
     # MG-612: Round 5 migration audit (Round 4 plan archived byte-identical, 32 active entries equal the owner plan,
     # manifest equals the plan, ledger pre-extend 611 or extended 643 with prior records unchanged vs round5 baseline)
     # and the negative suites of the audit and of `ledger.py extend --round 5` (temporary copies only)
@@ -74,7 +75,9 @@ if(Python3_FOUND)
     add_test(NAME governance.round5_migration_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/mg_unittest_parallel.py" "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_round5_migration.py")
     set_tests_properties(governance.round5_migration_negative PROPERTIES TIMEOUT 600)
     add_test(NAME governance.ledger_extend_round5_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/mg_unittest_parallel.py" "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_ledger_extend_round5.py")
-    set_tests_properties(governance.ledger_extend_round5_negative PROPERTIES TIMEOUT 600)
+    # MG-851: the handoff case runs `mg_repo_check handoff --ledger` (binary path in MG_REPO_CHECK_EXE)
+    set_tests_properties(governance.ledger_extend_round5_negative PROPERTIES TIMEOUT 600
+        ENVIRONMENT "MG_REPO_CHECK_EXE=$<TARGET_FILE:mg_repo_check>")
     # Round 6 bootstrap preparation: R6 -> MG ids in the proposal mg_order (R6-number order refused), plan entries
     # parse back to the same records, dry-run extend on temporary ledger/plan copies validates (synthetic proposals).
     # MG-840 (R6-264): `mg_ledger round bootstrap|amend` and `mg_ledger amend-round6` against round6_bootstrap.py and
@@ -159,12 +162,7 @@ if(Python3_FOUND)
     set_tests_properties(governance.workspace_envelope_oracle PROPERTIES PASS_REGULAR_EXPRESSION "workspace_envelope_oracle: OK")
     # MG-322/323 governance.workspace_access(_negative, _negative_sql): mg_repo_check workspace-access, tests/repo_check/batches/r6-272.cmake (MG-848).
 
-    # MG-315: Round 3 evaluation protocol (owner walkthroughs, optional consenting sessions, accessibility, local
-    # instrumentation); rejects automation or owner walkthroughs presented as participant research.
-    add_test(NAME governance.evaluation_protocol COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/evaluation_protocol_check.py")
-    set_tests_properties(governance.evaluation_protocol PROPERTIES PASS_REGULAR_EXPRESSION "evaluation protocol: OK")
-    add_test(NAME governance.evaluation_protocol_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_evaluation_protocol_check.py")
-    set_tests_properties(governance.evaluation_protocol_negative PROPERTIES PASS_REGULAR_EXPRESSION "evaluation protocol selftest: all [0-9]+ defects detected")
+    # MG-315 governance.evaluation_protocol(_negative): mg_repo_check evaluation-protocol, tests/repo_check/batches/r6-275.cmake (MG-851).
     # MG-540 governance.accessibility_review(_negative): mg_repo_check accessibility-review, tests/repo_check/batches/r6-271.cmake (MG-847).
     # MG-541 governance.accessibility_claims(_negative): mg_repo_check accessibility-claims, tests/repo_check/batches/r6-272.cmake (MG-848).
     # MG-608: Round 4 accessibility gate report (surfaces from the gate test, owner rows pending, no unsupported claims).
@@ -198,13 +196,10 @@ if(Python3_FOUND)
     # migration checks run under a guard that refuses sockets, ref-writing git commands and writes outside temp; tags
     # and the ledger byte-identical afterwards; the plan lint sources use no file or network API.
     add_test(NAME governance.reconcile_no_side_effects COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_reconcile_no_side_effects.py")
-    set_tests_properties(governance.reconcile_no_side_effects PROPERTIES PASS_REGULAR_EXPRESSION "reconcile no side effects: OK" TIMEOUT 600)
-    # MG-581: Round 3 handoff (open work and owner actions complete against the live ledger, limitations cite evidence,
-    # checkpoint current)
-    add_test(NAME governance.handoff COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/handoff_check.py")
-    set_tests_properties(governance.handoff PROPERTIES PASS_REGULAR_EXPRESSION "handoff: OK")
-    add_test(NAME governance.handoff_negative COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/handoff_check.py" --self-test)
-    set_tests_properties(governance.handoff_negative PROPERTIES PASS_REGULAR_EXPRESSION "handoff selftest: all [0-9]+ defects detected" TIMEOUT 300)
+    # MG-851: the Round 5 handoff check is `mg_repo_check round5-handoff` (binary path in MG_REPO_CHECK_EXE)
+    set_tests_properties(governance.reconcile_no_side_effects PROPERTIES PASS_REGULAR_EXPRESSION "reconcile no side effects: OK" TIMEOUT 600
+        ENVIRONMENT "MG_REPO_CHECK_EXE=$<TARGET_FILE:mg_repo_check>")
+    # MG-581 governance.handoff(_negative): mg_repo_check handoff, tests/repo_check/batches/r6-275.cmake (MG-851).
     # MG-579: release and packaging documentation (Qt modules equal the build, owner decisions, owner-only checks
     # separated, README accuracy, no publication claim)
     add_test(NAME governance.release_docs COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/release_docs_check.py")
