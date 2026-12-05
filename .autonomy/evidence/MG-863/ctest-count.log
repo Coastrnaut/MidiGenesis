@@ -1,0 +1,3 @@
+Total Tests: 4
+
+Note: the 2 named tests are listed; cli.generate and cli.export are the FIXTURES_SETUP tests of cli_bundle that ctest -N adds for governance.r6_oracle_stats_parity.

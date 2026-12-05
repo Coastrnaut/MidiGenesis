@@ -1,0 +1,10 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-3/build/windows-msvc
+    Start  609: test_studio_pages
+1/2 Test  #609: test_studio_pages ................   Passed   17.52 sec
+    Start 1216: core.project_large_import
+2/2 Test #1216: core.project_large_import ........   Passed   11.11 sec
+
+100% tests passed out of 2
+
+Total Test time (real) =  28.88 sec
+rerun rc 0

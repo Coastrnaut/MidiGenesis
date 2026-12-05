@@ -3,10 +3,10 @@
 - Claims with worker output: 20 of 20
 - Reasons: 80 (target 80; bounds 60-100); per claim: C01 4, C02 4, C03 4, C04 4, C05 4, C06 4, C07 4, C08 4, C09 4, C10 4, C11 4, C12 4, C13 4, C14 4, C15 4, C16 4, C17 4, C18 4, C19 4, C20 4
 - Reasons with >=2 verified links: 80; blocked: 0
-- Links proposed: 471; verified and counted: 372 (target 240; bounds 120-300)
-- Unique works cited by counted links: 298
+- Links proposed: 485; verified and counted: 385 (target 240; bounds 120-300)
+- Unique works cited by counted links: 310
 - Links without any review: 2
-- Indirect counted links: 162
+- Indirect counted links: 173
 - Duplicate study within a reason (counted twice): 0
 
 ## Blocked reasons
@@ -35,6 +35,7 @@
 - Dai2026verifierguided: C01-R1, C01-R4
 - Fernandes2026from: C01-R2, C07-R4
 - Wang2024wholesong: C02-R1, C04-R2
+- Chen2025segmentfactorized: C02-R1, C13-R1
 - Dai2022what: C02-R3, C17-R1
 - Dufour2026the: C03-R4, C13-R4
 - Retkowski2024frechet: C03-R4, C13-R2

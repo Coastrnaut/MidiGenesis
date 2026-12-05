@@ -1,0 +1,80 @@
+{
+ "_note": "MG-863 (R6-287) parity baseline of governance.r6_oracle_stats_parity: case counts recorded from the Python oracles on the same tree (parity.md), planted defects, and the reference text of the former math, Euclid and xoshiro oracles.",
+ "calibration": {
+  "count": 333,
+  "summary": "(^|\n)<n> targets, 0 mismatches",
+  "plant": "common_practice/harmony.scale_alignment:q50:1e-6",
+  "plant_line": "MISMATCH common_practice/harmony.scale_alignment q50 ",
+  "within": "common_practice/harmony.scale_alignment:q50:1e-12"
+ },
+ "ranking": {
+  "count": 240,
+  "summary": "(^|\n)<n> candidates x 2 policies, 0 mismatches",
+  "plant": "incomparable/s1000:front:1",
+  "plant_line": "MISMATCH incomparable: s1000 front "
+ },
+ "study": {
+  "count": 105,
+  "summary": "(^|\n)<n> cases, 0 mismatches",
+  "plant": "0:p:1e-6",
+  "plant_line": "MISMATCH signed-rank case 0 "
+ },
+ "validity": {
+  "count": 110,
+  "summary": "(^|\n)<n> cases, 0 mismatches",
+  "plant": "0:rho:1e-6",
+  "plant_line": "MISMATCH corr case 0 "
+ },
+ "song_fit": {
+  "song": "folk_hill_road_E",
+  "plant": "folk_hill_road_E/FIDDLE:chord_tone_time:0.05",
+  "plant_line": "folk_hill_road_E/FIDDLE/chord_tone_time: |"
+ },
+ "math_text": [
+  "lorenz1000 -4.902819483749 -3.743407675272 24.691885987964",
+  "rossler2000 -4.369046504826 7.304384828468 0.024542606088",
+  "logistic3.7_100 0.924979846390796",
+  "henon50 -0.377786101789587",
+  "rule 30 .....x..... ....xxx.... ...xx..x... ..xx.xxxx.. .xx..x...x. xx.xxxx.xxx",
+  "rule 90 .....x..... ....x.x.... ...x...x... ..x.x.x.x.. .x.......x. x.x.....x.x",
+  "rule 110 .....x..... ....xx..... ...xxx..... ..xx.x..... .xxxxx..... xx...x.....",
+  "glider4 ['000000', '000000', '000100', '000010', '001110', '000000']"
+ ],
+ "euclid_args": [
+  "0,4",
+  "1,4",
+  "2,5",
+  "3,4",
+  "3,8",
+  "4,4",
+  "4,12",
+  "5,8",
+  "5,12",
+  "5,13",
+  "7,12",
+  "7,16",
+  "9,16",
+  "13,24"
+ ],
+ "euclid_text": [
+  "E(0,4)=....",
+  "E(1,4)=x...",
+  "E(2,5)=x.x..",
+  "E(3,4)=xxx.",
+  "E(3,8)=x..x..x.",
+  "E(4,4)=xxxx",
+  "E(4,12)=x..x..x..x..",
+  "E(5,8)=x.xx.xx.",
+  "E(5,12)=x.x..x.x..x.",
+  "E(5,13)=x..x.x..x.x..",
+  "E(7,12)=x.x.xx.x.xx.",
+  "E(7,16)=x.x.x..x.x.x..x.",
+  "E(9,16)=x.x.x.xx.x.x.xx.",
+  "E(13,24)=x.x.x.x.x.xx.x.x.x.x.xx."
+ ],
+ "xoshiro_text": [
+  "0x99ec5f36cb75f2b4 0xbf6e1f784956452a 0x1a5f849d4933e6e0",
+  "0xb3f2af6d0fc710c5 0x853b559647364cea 0x92f89756082a4514",
+  "0x92e011592e98ae15 0x489f37946d6d18d8 0xd0009e279d9cdeda"
+ ]
+}

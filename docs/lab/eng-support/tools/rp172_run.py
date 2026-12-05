@@ -36,7 +36,8 @@ CHECKS: dict[str, tuple[str, list[str], bool, float | None]] = {
     "docs.guide_developer_architecture": ("scripts/guide_facts_check.py", ["--guide", "developer-architecture"], False, 150.2),
     "docs.guide_privacy_security": ("scripts/guide_facts_check.py", ["--guide", "privacy-security"], False, 149.9),
     "docs.guide_ai_composer": ("scripts/guide_facts_check.py", ["--guide", "ai-composer"], False, 149.9),
-    "governance.baseline_negative": ("tests/scripts/test_baseline_check.py", [], False, 139.9),
+    # governance.baseline_negative (139.9 s at RP-166) left the Python set: MG-839 (4c848a30) replaced
+    # tests/scripts/test_baseline_check.py with the C++ `mg_ledger baseline`, same CTest names
     "governance.quality_gate": ("scripts/quality_gate.py", ["check"], False, 119.8),
     "governance.ledger_extend_round5_negative": ("tests/scripts/test_ledger_extend_round5.py", [], True, 110.8),
     "governance.ledger_extend_negative": ("tests/scripts/test_ledger_extend.py", [], True, 104.1),
@@ -48,7 +49,8 @@ CHECKS: dict[str, tuple[str, list[str], bool, float | None]] = {
     "governance.final_reconcile_round4_negative": ("tests/scripts/test_final_reconcile_round4.py", [], False, 46.2),
     "governance.final_reconcile_negative": ("tests/scripts/test_final_reconcile.py", [], True, 45.1),
     "governance.round5_migration_negative": ("tests/scripts/test_round5_migration.py", [], True, 41.9),
-    "ux.capability_map_negative": ("tests/scripts/test_ux_capability_check.py", [], False, 38.4),
+    # ux.capability_map_negative (38.4 s at RP-166) left the Python set: MG-844 (f8231a59) ported the UX checks
+    # to C++ (mg_repo_check), same CTest names
     "governance.owner_scripts": ("scripts/owner_scripts_check.py", [], False, None),
 }
 

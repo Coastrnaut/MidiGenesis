@@ -1,0 +1,21 @@
+Traceback (most recent call last):
+  File "%USERPROFILE%\AppData\Local\Temp\claude\86cb68cd55a1d0bc\36cdff1d-b476-4cdf-bfb6-4a06fa5c8f47\scratchpad\mg863\plant.py", line 43, in <module>
+    runpy.run_path(sys.argv[0], run_name="__main__")
+  File "<frozen runpy>", line 287, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "tests/oracles/calibration_oracle.py", line 92, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "tests/oracles/calibration_oracle.py", line 46, in main
+    rep = json.loads(out)
+          ^^^^^^^^^^^^^^^
+  File "%USERPROFILE%\AppData\Local\Programs\Python\Python312\Lib\json\__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "%USERPROFILE%\AppData\Local\Programs\Python\Python312\Lib\json\decoder.py", line 338, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "%USERPROFILE%\AppData\Local\Programs\Python\Python312\Lib\json\decoder.py", line 356, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)

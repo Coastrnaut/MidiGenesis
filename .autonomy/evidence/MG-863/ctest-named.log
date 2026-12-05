@@ -1,0 +1,28 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-3/build/windows-msvc
+      Start  847: cli.generate
+      Start 1320: oracle.study_statistics
+      Start 1321: oracle.validity_statistics
+      Start 1322: oracle.song_fit
+      Start 1318: oracle.metric_calibration
+      Start 1319: oracle.multiobjective_ranking
+      Start 1314: governance.oracle_independence
+      Start 1324: oracle.rng_reference
+ 1/11 Test #1324: oracle.rng_reference ................   Passed    0.04 sec
+ 2/11 Test  #847: cli.generate ........................   Passed    0.15 sec
+      Start  859: cli.export
+ 3/11 Test #1314: governance.oracle_independence ......   Passed    0.15 sec
+ 4/11 Test #1322: oracle.song_fit .....................   Passed    0.75 sec
+ 5/11 Test #1319: oracle.multiobjective_ranking .......   Passed    0.78 sec
+ 6/11 Test #1318: oracle.metric_calibration ...........   Passed    0.84 sec
+ 7/11 Test  #859: cli.export ..........................   Passed    2.49 sec
+      Start 1317: governance.r6_oracle_stats_parity
+      Start 1323: e2e.reference_song
+ 8/11 Test #1323: e2e.reference_song ..................   Passed    0.03 sec
+ 9/11 Test #1320: oracle.study_statistics .............   Passed    2.96 sec
+10/11 Test #1321: oracle.validity_statistics ..........   Passed    3.04 sec
+11/11 Test #1317: governance.r6_oracle_stats_parity ...   Passed    3.59 sec
+
+100% tests passed out of 11
+
+Total Test time (real) =   6.41 sec
+named rc 0

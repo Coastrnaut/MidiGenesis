@@ -54,6 +54,15 @@
     },
     {
      "level": "reason",
+     "scope": "C01-R1",
+     "work_key": "doi:10.48550/arxiv.2211.10435",
+     "title": "PAL: Program-aided Language Models",
+     "stance": null,
+     "review_status": null,
+     "reviewed_by": []
+    },
+    {
+     "level": "reason",
      "scope": "C01-R2",
      "work_key": "acl:2024.findings-acl.373",
      "title": "ChatMusician: Understanding and Generating Music Intrinsically with LLM",
@@ -257,6 +266,15 @@
     },
     {
      "level": "reason",
+     "scope": "C01-R3",
+     "work_key": "doi:10.48550/arxiv.2402.01817",
+     "title": "Position: LLMs Can't Plan, But Can Help Planning in LLM-Modulo Frameworks",
+     "stance": null,
+     "review_status": null,
+     "reviewed_by": []
+    },
+    {
+     "level": "reason",
      "scope": "C01-R4",
      "work_key": "doi:10.24963/ijcai.2025/1134",
      "title": "NotaGen: Advancing Musicality in Symbolic Music Generation with Large Language Model Train",
@@ -385,13 +403,13 @@
    ],
    "removed_contrary": 0,
    "redteam": {
-    "a": 8,
-    "b": 44,
-    "c": 69,
+    "a": 9,
+    "b": 46,
+    "c": 70,
     "d": 5,
-    "combined": 0,
+    "combined": 1,
     "none": 0,
-    "items": 126
+    "items": 129
    },
    "review": {
     "a": 0,
@@ -412,7 +430,7 @@
     "items": 19
    },
    "unanswered": [],
-   "wording_log": 28,
+   "wording_log": 32,
    "unknown_shapes": []
   },
   {
@@ -486,6 +504,15 @@
       "review-round4-C02.json",
       "review-round5-C02.json"
      ]
+    },
+    {
+     "level": "reason",
+     "scope": "C02-R1",
+     "work_key": "arxiv:2611.21809",
+     "title": "Evaluating the Evaluation of Music Generation Models with Generative Psychometrics (Silvei",
+     "stance": null,
+     "review_status": null,
+     "reviewed_by": []
     },
     {
      "level": "reason",
@@ -643,12 +670,12 @@
    "removed_contrary": 0,
    "redteam": {
     "a": 1,
-    "b": 12,
+    "b": 13,
     "c": 31,
     "d": 0,
     "combined": 0,
     "none": 0,
-    "items": 44
+    "items": 45
    },
    "review": {
     "a": 0,
@@ -669,7 +696,7 @@
     "items": 0
    },
    "unanswered": [],
-   "wording_log": 21,
+   "wording_log": 24,
    "unknown_shapes": []
   },
   {
@@ -796,6 +823,33 @@
       "review-round4-C03.json",
       "review-round5-C03.json"
      ]
+    },
+    {
+     "level": "reason",
+     "scope": "C03-R1",
+     "work_key": "arxiv:2412.04100",
+     "title": "Missing Melodies: AI Music Generation and its \"Nearly\" Complete Omission of the Global Sou",
+     "stance": null,
+     "review_status": null,
+     "reviewed_by": []
+    },
+    {
+     "level": "reason",
+     "scope": "C03-R1",
+     "work_key": "doi:10.5334/tismir.13",
+     "title": "Ethical Dimensions of Music Information Retrieval Technology",
+     "stance": null,
+     "review_status": null,
+     "reviewed_by": []
+    },
+    {
+     "level": "reason",
+     "scope": "C03-R1",
+     "work_key": "doi:10.5334/tismir.256",
+     "title": "Reductive, Exclusionary, Normalising: The Limits of Generative AI Music",
+     "stance": null,
+     "review_status": null,
+     "reviewed_by": []
     },
     {
      "level": "reason",
@@ -1013,11 +1067,11 @@
    "redteam": {
     "a": 3,
     "b": 23,
-    "c": 58,
+    "c": 60,
     "d": 2,
     "combined": 2,
     "none": 0,
-    "items": 84
+    "items": 86
    },
    "review": {
     "a": 0,
@@ -1038,7 +1092,7 @@
     "items": 17
    },
    "unanswered": [],
-   "wording_log": 27,
+   "wording_log": 30,
    "unknown_shapes": []
   },
   {
@@ -1135,6 +1189,24 @@
       "review-round4-C04.json",
       "review-round5-C04.json"
      ]
+    },
+    {
+     "level": "reason",
+     "scope": "C04-R1",
+     "work_key": "openalex:w7225258514",
+     "title": "Beyond Division of Labor: How Roles Shape Feedback and Recovery in Multi-Agent Systems",
+     "stance": null,
+     "review_status": "reviewed (review-round15-agents: identity ok, locator yes, finding accurate, contradicts)",
+     "reviewed_by": []
+    },
+    {
+     "level": "reason",
+     "scope": "C04-R1",
+     "work_key": "openalex:w7233915691",
+     "title": "PACE: More Agents, More Samples, or More Thinking? Untangling Coordination, Ensembling, an",
+     "stance": null,
+     "review_status": "reviewed (review-round15-agents: identity ok, locator yes, finding accurate, partial; not counted)",
+     "reviewed_by": []
     },
     {
      "level": "reason",
@@ -1314,6 +1386,15 @@
     },
     {
      "level": "reason",
+     "scope": "C04-R3",
+     "work_key": "doi:10.48550/arxiv.2402.01817",
+     "title": "Position: LLMs Can't Plan, But Can Help Planning in LLM-Modulo Frameworks",
+     "stance": null,
+     "review_status": "reviewed (review-round15-agents: identity ok, locator yes, finding accurate, partial; not counted)",
+     "reviewed_by": []
+    },
+    {
+     "level": "reason",
      "scope": "C04-R4",
      "work_key": "arxiv:2505.00212",
      "title": "Which Agent Causes Task Failures and When? On Automated Failure Attribution of LLM Multi-A",
@@ -1368,12 +1449,12 @@
    "removed_contrary": 0,
    "redteam": {
     "a": 0,
-    "b": 16,
+    "b": 18,
     "c": 29,
     "d": 4,
     "combined": 0,
     "none": 0,
-    "items": 49
+    "items": 51
    },
    "review": {
     "a": 0,
@@ -1394,7 +1475,7 @@
     "items": 3
    },
    "unanswered": [],
-   "wording_log": 76,
+   "wording_log": 80,
    "unknown_shapes": []
   },
   {
@@ -1767,12 +1848,12 @@
    "removed_contrary": 0,
    "redteam": {
     "a": 3,
-    "b": 17,
-    "c": 26,
+    "b": 19,
+    "c": 27,
     "d": 1,
     "combined": 0,
     "none": 0,
-    "items": 47
+    "items": 50
    },
    "review": {
     "a": 1,
@@ -1793,7 +1874,7 @@
     "items": 0
    },
    "unanswered": [],
-   "wording_log": 125,
+   "wording_log": 127,
    "unknown_shapes": []
   },
   {
@@ -1931,6 +2012,15 @@
       "review-round4-C06.json",
       "review-round5-C06.json"
      ]
+    },
+    {
+     "level": "reason",
+     "scope": "C06-R2",
+     "work_key": "doi:10.48550/arxiv.2409.12917",
+     "title": "Training Language Models to Self-Correct via Reinforcement Learning",
+     "stance": null,
+     "review_status": "reviewed (review-round15-agents: identity ok, locator partly, finding accurate with corrected wording, contradicts)",
+     "reviewed_by": []
     },
     {
      "level": "reason",
@@ -2090,17 +2180,26 @@
       "review-round4-C06.json",
       "review-round5-C06.json"
      ]
+    },
+    {
+     "level": "reason",
+     "scope": "C06-R4",
+     "work_key": "openalex:w7242542668",
+     "title": "Garbage In, Verified Out When the Verifier Is Wrong",
+     "stance": null,
+     "review_status": "reviewed (review-round15-agents: identity ok, locator yes, finding accurate, partial; not counted)",
+     "reviewed_by": []
     }
    ],
    "removed_contrary": 0,
    "redteam": {
-    "a": 3,
-    "b": 17,
+    "a": 4,
+    "b": 20,
     "c": 47,
     "d": 0,
     "combined": 0,
     "none": 0,
-    "items": 67
+    "items": 71
    },
    "review": {
     "a": 0,
@@ -2121,7 +2220,7 @@
     "items": 8
    },
    "unanswered": [],
-   "wording_log": 42,
+   "wording_log": 48,
    "unknown_shapes": []
   },
   {
@@ -2228,6 +2327,33 @@
      "reviewed_by": [
       "review-round4-C07.json"
      ]
+    },
+    {
+     "level": "reason",
+     "scope": "C07-R1",
+     "work_key": "arxiv:2611.40161",
+     "title": "RevGuard: Transactional, Version-Bound Contracts for LLM Document Editing",
+     "stance": null,
+     "review_status": null,
+     "reviewed_by": []
+    },
+    {
+     "level": "reason",
+     "scope": "C07-R1",
+     "work_key": "arxiv:2606.15376",
+     "title": "CoAgent: Concurrency Control for Multi-Agent Systems",
+     "stance": null,
+     "review_status": null,
+     "reviewed_by": []
+    },
+    {
+     "level": "reason",
+     "scope": "C07-R1",
+     "work_key": "arxiv:2606.17182",
+     "title": "Verified Detection and Prevention of Concurrency Anomalies in Multi-Agent Large Language M",
+     "stance": null,
+     "review_status": null,
+     "reviewed_by": []
     },
     {
      "level": "reason",
@@ -2381,6 +2507,24 @@
      ]
     },
     {
+     "level": "reason",
+     "scope": "C07-R4",
+     "work_key": "arxiv:2611.40161",
+     "title": "RevGuard: Transactional, Version-Bound Contracts for LLM Document Editing",
+     "stance": null,
+     "review_status": null,
+     "reviewed_by": []
+    },
+    {
+     "level": "reason",
+     "scope": "C07-R4",
+     "work_key": "arxiv:2607.24873",
+     "title": "MusiChat: Vibe Composing for Music Creation",
+     "stance": null,
+     "review_status": null,
+     "reviewed_by": []
+    },
+    {
      "level": "displaced",
      "scope": "C07-displaced_reasons[0]",
      "work_key": "url:jimgray.azurewebsites.net/papers/thetransactionconcept.pdf",
@@ -2420,12 +2564,12 @@
    "removed_contrary": 0,
    "redteam": {
     "a": 2,
-    "b": 15,
-    "c": 41,
+    "b": 18,
+    "c": 43,
     "d": 4,
     "combined": 0,
     "none": 0,
-    "items": 62
+    "items": 67
    },
    "review": {
     "a": 0,
@@ -2446,7 +2590,7 @@
     "items": 18
    },
    "unanswered": [],
-   "wording_log": 52,
+   "wording_log": 57,
    "unknown_shapes": []
   },
   {
@@ -2721,12 +2865,12 @@
    "removed_contrary": 0,
    "redteam": {
     "a": 1,
-    "b": 22,
-    "c": 20,
+    "b": 24,
+    "c": 22,
     "d": 2,
-    "combined": 0,
-    "none": 1,
-    "items": 46
+    "combined": 1,
+    "none": 0,
+    "items": 48
    },
    "review": {
     "a": 0,
@@ -2746,19 +2890,8 @@
     "none": 0,
     "items": 3
    },
-   "unanswered": [
-    {
-     "level": "reason",
-     "scope": "C08-R3",
-     "kind": "redteam",
-     "source": "redteam_response",
-     "id": "redteam_response[9]",
-     "finding": "OpenAlex rerun (T015): Géré et al. 2025 flag 100 of 235 ASAP MusicXML scores (about 42%), 65 (28%) for duration type versus timeline duration conflicts; MuseSco",
-     "letters": null,
-     "raw": null
-    }
-   ],
-   "wording_log": 60,
+   "unanswered": [],
+   "wording_log": 62,
    "unknown_shapes": []
   },
   {
@@ -3031,12 +3164,12 @@
    "removed_contrary": 0,
    "redteam": {
     "a": 0,
-    "b": 19,
-    "c": 29,
+    "b": 20,
+    "c": 30,
     "d": 4,
     "combined": 0,
     "none": 0,
-    "items": 52
+    "items": 54
    },
    "review": {
     "a": 0,
@@ -3228,6 +3361,15 @@
     },
     {
      "level": "reason",
+     "scope": "C10-R2",
+     "work_key": "doi:10.1007/s00146-025-02601-6",
+     "title": "Musicians' ethical concerns about AI: an interview study (Herington, Borasi, Guerrero, Mil",
+     "stance": null,
+     "review_status": null,
+     "reviewed_by": []
+    },
+    {
+     "level": "reason",
      "scope": "C10-R3",
      "work_key": "arxiv:2503.18813",
      "title": "Defeating Prompt Injections by Design",
@@ -3341,12 +3483,12 @@
    "removed_contrary": 0,
    "redteam": {
     "a": 2,
-    "b": 20,
-    "c": 25,
+    "b": 21,
+    "c": 26,
     "d": 0,
     "combined": 0,
     "none": 0,
-    "items": 47
+    "items": 49
    },
    "review": {
     "a": 0,
@@ -3367,7 +3509,7 @@
     "items": 3
    },
    "unanswered": [],
-   "wording_log": 80,
+   "wording_log": 86,
    "unknown_shapes": []
   },
   {
@@ -3424,6 +3566,15 @@
       "review-round6-C11.json",
       "review-round7-C11.json"
      ]
+    },
+    {
+     "level": "reason",
+     "scope": "C11-R1",
+     "work_key": "openalex:w7242029918",
+     "title": "Can Coding-Agent Leaderboards Tell Whether a Harness Advantage Is Model-Specific? An Audit",
+     "stance": null,
+     "review_status": null,
+     "reviewed_by": []
     },
     {
      "level": "reason",
@@ -3610,11 +3761,11 @@
    "redteam": {
     "a": 0,
     "b": 19,
-    "c": 28,
+    "c": 30,
     "d": 0,
     "combined": 0,
     "none": 0,
-    "items": 47
+    "items": 49
    },
    "review": {
     "a": 0,
@@ -3635,7 +3786,7 @@
     "items": 14
    },
    "unanswered": [],
-   "wording_log": 84,
+   "wording_log": 89,
    "unknown_shapes": []
   },
   {
@@ -3721,6 +3872,15 @@
       "review-round5-C12.json",
       "review-round6-C12.json"
      ]
+    },
+    {
+     "level": "reason",
+     "scope": "C12-R1",
+     "work_key": "openalex:w7241633487",
+     "title": "Did You Get the Reasoning You Paid For? Reference-Free Effort Auditing for LLM APIs via Pa",
+     "stance": null,
+     "review_status": null,
+     "reviewed_by": []
     },
     {
      "level": "reason",
@@ -3873,6 +4033,24 @@
     },
     {
      "level": "reason",
+     "scope": "C12-R3",
+     "work_key": "arxiv:2611.23353",
+     "title": "Idempotency Is Not Recovery: A Fault-Injection Study of Language-Model Agent Tool Actions ",
+     "stance": null,
+     "review_status": null,
+     "reviewed_by": []
+    },
+    {
+     "level": "reason",
+     "scope": "C12-R3",
+     "work_key": "doi:10.5281/zenodo.23377447",
+     "title": "Retry Is Not Replay: Exactly-Once Recovery for Streaming LLM Inference (Rajshekar Medipall",
+     "stance": null,
+     "review_status": null,
+     "reviewed_by": []
+    },
+    {
+     "level": "reason",
      "scope": "C12-R4",
      "work_key": "doi:10.1609/aimag.v17i3.1232",
      "title": "Using anytime algorithms in intelligent systems",
@@ -3975,12 +4153,12 @@
    "removed_contrary": 0,
    "redteam": {
     "a": 1,
-    "b": 9,
+    "b": 12,
     "c": 34,
     "d": 0,
     "combined": 0,
     "none": 0,
-    "items": 44
+    "items": 47
    },
    "review": {
     "a": 0,
@@ -4001,7 +4179,7 @@
     "items": 4
    },
    "unanswered": [],
-   "wording_log": 82,
+   "wording_log": 88,
    "unknown_shapes": []
   },
   {
@@ -4072,6 +4250,24 @@
       "review-round4-C13.json",
       "review-round5-C13.json"
      ]
+    },
+    {
+     "level": "reason",
+     "scope": "C13-R1",
+     "work_key": "acl:2026.nlp4musa-1.5",
+     "title": "How Far Can Pretrained LLMs Go in Symbolic Music? Controlled Comparisons of Supervised and",
+     "stance": null,
+     "review_status": null,
+     "reviewed_by": []
+    },
+    {
+     "level": "reason",
+     "scope": "C13-R1",
+     "work_key": "doi:10.1177/1948550617697177",
+     "title": "Equivalence Tests: A Practical Primer for t Tests, Correlations, and Meta-Analyses (Lakens",
+     "stance": null,
+     "review_status": null,
+     "reviewed_by": []
     },
     {
      "level": "reason",
@@ -4191,13 +4387,13 @@
    ],
    "removed_contrary": 2,
    "redteam": {
-    "a": 6,
-    "b": 16,
-    "c": 32,
+    "a": 7,
+    "b": 19,
+    "c": 33,
     "d": 0,
     "combined": 0,
     "none": 0,
-    "items": 54
+    "items": 59
    },
    "review": {
     "a": 0,
@@ -4218,7 +4414,7 @@
     "items": 5
    },
    "unanswered": [],
-   "wording_log": 63,
+   "wording_log": 68,
    "unknown_shapes": []
   },
   {
@@ -4428,12 +4624,12 @@
    "removed_contrary": 1,
    "redteam": {
     "a": 2,
-    "b": 21,
-    "c": 21,
+    "b": 22,
+    "c": 22,
     "d": 0,
     "combined": 0,
     "none": 0,
-    "items": 44
+    "items": 46
    },
    "review": {
     "a": 0,
@@ -4454,7 +4650,7 @@
     "items": 0
    },
    "unanswered": [],
-   "wording_log": 31,
+   "wording_log": 33,
    "unknown_shapes": []
   },
   {
@@ -4538,6 +4734,15 @@
       "review-round4-C15.json",
       "review-round5-C15.json"
      ]
+    },
+    {
+     "level": "reason",
+     "scope": "C15-R1",
+     "work_key": "doi:10.1609/aies.v9i3.43269",
+     "title": "Missing Melodies: AI Music Generation and its \"Nearly\" Complete Omission of the Global Sou",
+     "stance": null,
+     "review_status": null,
+     "reviewed_by": []
     },
     {
      "level": "reason",
@@ -4654,13 +4859,13 @@
    ],
    "removed_contrary": 0,
    "redteam": {
-    "a": 4,
-    "b": 17,
-    "c": 30,
+    "a": 5,
+    "b": 19,
+    "c": 31,
     "d": 2,
     "combined": 0,
     "none": 0,
-    "items": 53
+    "items": 57
    },
    "review": {
     "a": 0,
@@ -4681,7 +4886,7 @@
     "items": 3
    },
    "unanswered": [],
-   "wording_log": 43,
+   "wording_log": 46,
    "unknown_shapes": []
   },
   {
@@ -4998,12 +5203,12 @@
    "removed_contrary": 0,
    "redteam": {
     "a": 1,
-    "b": 15,
+    "b": 17,
     "c": 60,
     "d": 1,
     "combined": 0,
     "none": 0,
-    "items": 77
+    "items": 79
    },
    "review": {
     "a": 0,
@@ -5024,7 +5229,7 @@
     "items": 7
    },
    "unanswered": [],
-   "wording_log": 45,
+   "wording_log": 46,
    "unknown_shapes": []
   },
   {
@@ -5108,6 +5313,33 @@
       "review-round4-C17.json",
       "review-round6-C17.json"
      ]
+    },
+    {
+     "level": "reason",
+     "scope": "C17-R1",
+     "work_key": "arxiv:2510.05881",
+     "title": "Segment-Factorized Full-Song Generation on Symbolic Piano Music (Chen, Tan, Yang; NeurIPS ",
+     "stance": null,
+     "review_status": null,
+     "reviewed_by": []
+    },
+    {
+     "level": "reason",
+     "scope": "C17-R1",
+     "work_key": "arxiv:2512.11348",
+     "title": "PhraseVAE and PhraseLDM: Latent Diffusion for Full-Song Multitrack Symbolic Music Generati",
+     "stance": null,
+     "review_status": null,
+     "reviewed_by": []
+    },
+    {
+     "level": "reason",
+     "scope": "C17-R1",
+     "work_key": "arxiv:2604.05343",
+     "title": "Anchored Cyclic Generation: A Novel Paradigm for Long-Sequence Symbolic Music Generation (",
+     "stance": null,
+     "review_status": null,
+     "reviewed_by": []
     },
     {
      "level": "reason",
@@ -5248,13 +5480,13 @@
    ],
    "removed_contrary": 0,
    "redteam": {
-    "a": 0,
-    "b": 18,
-    "c": 23,
+    "a": 2,
+    "b": 19,
+    "c": 24,
     "d": 0,
-    "combined": 0,
+    "combined": 1,
     "none": 0,
-    "items": 41
+    "items": 44
    },
    "review": {
     "a": 0,
@@ -5275,7 +5507,7 @@
     "items": 4
    },
    "unanswered": [],
-   "wording_log": 55,
+   "wording_log": 58,
    "unknown_shapes": []
   },
   {
@@ -5500,12 +5732,12 @@
    "removed_contrary": 0,
    "redteam": {
     "a": 1,
-    "b": 17,
-    "c": 34,
+    "b": 20,
+    "c": 35,
     "d": 0,
     "combined": 0,
-    "none": 2,
-    "items": 54
+    "none": 0,
+    "items": 56
    },
    "review": {
     "a": 0,
@@ -5525,29 +5757,8 @@
     "none": 0,
     "items": 7
    },
-   "unanswered": [
-    {
-     "level": "reason",
-     "scope": "C18-R1",
-     "kind": "redteam",
-     "source": "redteam_response",
-     "id": "redteam_response[9]",
-     "finding": "OpenAlex rerun (T016): Batlle-Roca et al. 2026: experts agree substantially on melody matches (>85%), less on harmony and timbre, but audio metrics align only p",
-     "letters": null,
-     "raw": null
-    },
-    {
-     "level": "reason",
-     "scope": "C18-R4",
-     "kind": "redteam",
-     "source": "redteam_response",
-     "id": "redteam_response[13]",
-     "finding": "OpenAlex rerun (T016): Batlle-Roca et al. 2026: experts agree substantially on melody matches (>85%), less on harmony and timbre, but audio metrics align only p",
-     "letters": null,
-     "raw": null
-    }
-   ],
-   "wording_log": 45,
+   "unanswered": [],
+   "wording_log": 49,
    "unknown_shapes": []
   },
   {
@@ -5598,6 +5809,15 @@
      "reviewed_by": [
       "review-round3-C19.json"
      ]
+    },
+    {
+     "level": "reason",
+     "scope": "C19-R1",
+     "work_key": "arxiv:2404.12590",
+     "title": "The Files are in the Computer: On Copyright, Memorization, and Generative AI",
+     "stance": null,
+     "review_status": null,
+     "reviewed_by": []
     },
     {
      "level": "reason",
@@ -5778,12 +5998,12 @@
    "removed_contrary": 0,
    "redteam": {
     "a": 4,
-    "b": 12,
-    "c": 29,
+    "b": 15,
+    "c": 30,
     "d": 0,
     "combined": 0,
     "none": 0,
-    "items": 45
+    "items": 49
    },
    "review": {
     "a": 0,
@@ -5804,7 +6024,7 @@
     "items": 4
    },
    "unanswered": [],
-   "wording_log": 55,
+   "wording_log": 59,
    "unknown_shapes": []
   },
   {
@@ -5902,6 +6122,24 @@
       "review-round3-C20.json",
       "review-round4-C20.json"
      ]
+    },
+    {
+     "level": "reason",
+     "scope": "C20-R1",
+     "work_key": "doi:10.3389/fninf.2015.00012",
+     "title": "Reproducibility of neuroimaging analyses across operating systems (Glatard et al.; Frontie",
+     "stance": null,
+     "review_status": null,
+     "reviewed_by": []
+    },
+    {
+     "level": "reason",
+     "scope": "C20-R1",
+     "work_key": "doi:10.1145/1353445.1353446",
+     "title": "The pitfalls of verifying floating-point computations (David Monniaux; ACM TOPLAS 30(3):12",
+     "stance": null,
+     "review_status": null,
+     "reviewed_by": []
     },
     {
      "level": "reason",
@@ -6087,13 +6325,13 @@
    ],
    "removed_contrary": 0,
    "redteam": {
-    "a": 0,
-    "b": 12,
-    "c": 48,
+    "a": 1,
+    "b": 13,
+    "c": 50,
     "d": 3,
     "combined": 0,
     "none": 0,
-    "items": 63
+    "items": 67
    },
    "review": {
     "a": 0,
@@ -6114,7 +6352,7 @@
     "items": 7
    },
    "unanswered": [],
-   "wording_log": 46,
+   "wording_log": 52,
    "unknown_shapes": []
   }
  ]

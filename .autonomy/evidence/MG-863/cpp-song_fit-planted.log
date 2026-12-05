@@ -1,0 +1,181 @@
+folk_hill_road_E           BASS         chord_tone_time          fit.py=1.000 product=1.000000 delta=0.0000
+folk_hill_road_E           BASS         strong_beat_chord_tones  fit.py=1.000 product=1.000000 delta=0.0000
+folk_hill_road_E           BASS         in_scale_time            fit.py=1.000 product=1.000000 delta=0.0000
+folk_hill_road_E           GUITAR       chord_tone_time          fit.py=1.000 product=1.000000 delta=0.0000
+folk_hill_road_E           GUITAR       strong_beat_chord_tones  fit.py=1.000 product=1.000000 delta=0.0000
+folk_hill_road_E           GUITAR       in_scale_time            fit.py=1.000 product=1.000000 delta=0.0000
+folk_hill_road_E           FIDDLE       chord_tone_time          fit.py=0.426 product=0.475926 delta=0.0499
+folk_hill_road_E           FIDDLE       strong_beat_chord_tones  fit.py=0.587 product=0.586957 delta=0.0000
+folk_hill_road_E           FIDDLE       in_scale_time            fit.py=1.000 product=1.000000 delta=0.0000
+folk_hill_road_E           (song)       song.melody_chord_tone_time          fit.py[FIDDLE]=0.426 product=0.425926 delta=0.0001
+folk_hill_road_E           (song)       song.melody_strong_beat_chord_tones  fit.py[FIDDLE]=0.587 product=0.586957 delta=0.0000
+folk_hill_road_E           (song)       song.melody_in_scale_time            fit.py[FIDDLE]=1.000 product=1.000000 delta=0.0000
+folk_hill_road_E           (song)       song.hook_recurrence                 value=0.1429 confidence=0.500 unknown=False hook (first 8 melody notes of B1) matches 0.142 on average in 1 later choruses; lowest 0.142 in B2
+folk_hill_road_E           (song)       song.hook_distinctiveness            value=0.7143 confidence=1.000 unknown=False hook of B1 matches at most 0.285 outside choruses (A1)
+folk_hill_road_E           (song)       song.melody_fit_section_min          value=0.5000 confidence=1.000 unknown=False weakest section A1: strong-beat chord-tone share 0.500 (of 4 sections)
+folk_hill_road_E           (song)       song.section_contrast                value=0.2799 confidence=1.000 unknown=False mean contrast 0.279 over 3 consecutive pairs of declared sections, 64 bars measured; largest 0.286 at B1 -> A2
+folk_hill_road_E           (song)       song.energy_curve_fit                value=0.8635 confidence=0.667 unknown=False normalized measured energy vs plan ENERGY: mean gap 0.136 over 4 sections; largest 0.250 at B1
+folk_hill_road_H           BASS         chord_tone_time          fit.py=1.000 product=1.000000 delta=0.0000
+folk_hill_road_H           BASS         strong_beat_chord_tones  fit.py=1.000 product=1.000000 delta=0.0000
+folk_hill_road_H           BASS         in_scale_time            fit.py=1.000 product=1.000000 delta=0.0000
+folk_hill_road_H           GUITAR       chord_tone_time          fit.py=1.000 product=1.000000 delta=0.0000
+folk_hill_road_H           GUITAR       strong_beat_chord_tones  fit.py=1.000 product=1.000000 delta=0.0000
+folk_hill_road_H           GUITAR       in_scale_time            fit.py=1.000 product=1.000000 delta=0.0000
+folk_hill_road_H           FIDDLE_A     chord_tone_time          fit.py=0.708 product=0.708333 delta=0.0003
+folk_hill_road_H           FIDDLE_A     strong_beat_chord_tones  fit.py=1.000 product=1.000000 delta=0.0000
+folk_hill_road_H           FIDDLE_A     in_scale_time            fit.py=1.000 product=1.000000 delta=0.0000
+folk_hill_road_H           FIDDLE_B     chord_tone_time          fit.py=0.812 product=0.812500 delta=0.0005
+folk_hill_road_H           FIDDLE_B     strong_beat_chord_tones  fit.py=1.000 product=1.000000 delta=0.0000
+folk_hill_road_H           FIDDLE_B     in_scale_time            fit.py=1.000 product=1.000000 delta=0.0000
+folk_hill_road_H           (song)       song.melody_chord_tone_time          product=0.760417 fit.py note-weighted mean=0.760 delta=0.0004 (logged only: 2 melody tracks)
+folk_hill_road_H           (song)       song.melody_strong_beat_chord_tones  product=1.000000 fit.py note-weighted mean=1.000 delta=0.0000 (logged only: 2 melody tracks)
+folk_hill_road_H           (song)       song.melody_in_scale_time            product=1.000000 fit.py note-weighted mean=1.000 delta=0.0000 (logged only: 2 melody tracks)
+folk_hill_road_H           (song)       song.hook_recurrence                 value=1.0000 confidence=0.500 unknown=False hook (first 8 melody notes of B1) matches 1.000 on average in 1 later choruses; lowest 1.000 in B2
+folk_hill_road_H           (song)       song.hook_distinctiveness            value=0.4286 confidence=1.000 unknown=False hook of B1 matches at most 0.571 outside choruses (A1)
+folk_hill_road_H           (song)       song.melody_fit_section_min          value=1.0000 confidence=1.000 unknown=False weakest section A1: strong-beat chord-tone share 1.000 (of 4 sections)
+folk_hill_road_H           (song)       song.section_contrast                value=0.2920 confidence=1.000 unknown=False mean contrast 0.292 over 3 consecutive pairs of declared sections, 64 bars measured; largest 0.296 at A2 -> B2
+folk_hill_road_H           (song)       song.energy_curve_fit                value=0.8677 confidence=0.667 unknown=False normalized measured energy vs plan ENERGY: mean gap 0.132 over 4 sections; largest 0.250 at B1
+lofi_window_seat_E         BASS         chord_tone_time          fit.py=1.000 product=1.000000 delta=0.0000
+lofi_window_seat_E         BASS         strong_beat_chord_tones  fit.py=1.000 product=1.000000 delta=0.0000
+lofi_window_seat_E         BASS         in_scale_time            fit.py=0.933 product=0.932796 delta=0.0002
+lofi_window_seat_E         KEYS         chord_tone_time          fit.py=0.972 product=0.971888 delta=0.0001
+lofi_window_seat_E         KEYS         strong_beat_chord_tones  fit.py=1.000 product=1.000000 delta=0.0000
+lofi_window_seat_E         KEYS         in_scale_time            fit.py=1.000 product=1.000000 delta=0.0000
+lofi_window_seat_E         LEAD         chord_tone_time          fit.py=0.599 product=0.598958 delta=0.0000
+lofi_window_seat_E         LEAD         strong_beat_chord_tones  fit.py=0.700 product=0.700000 delta=0.0000
+lofi_window_seat_E         LEAD         in_scale_time            fit.py=1.000 product=1.000000 delta=0.0000
+lofi_window_seat_E         (song)       song.melody_chord_tone_time          fit.py[LEAD]=0.599 product=0.598958 delta=0.0000
+lofi_window_seat_E         (song)       song.melody_strong_beat_chord_tones  fit.py[LEAD]=0.700 product=0.700000 delta=0.0000
+lofi_window_seat_E         (song)       song.melody_in_scale_time            fit.py[LEAD]=1.000 product=1.000000 delta=0.0000
+lofi_window_seat_E         (song)       song.hook_recurrence                 value=0.2857 confidence=0.500 unknown=False hook (first 8 melody notes of B1) matches 0.285 on average in 1 later choruses; lowest 0.285 in B2
+lofi_window_seat_E         (song)       song.hook_distinctiveness            value=0.7143 confidence=1.000 unknown=False hook of B1 matches at most 0.285 outside choruses (A1)
+lofi_window_seat_E         (song)       song.melody_fit_section_min          value=0.5000 confidence=1.000 unknown=False weakest section B2: strong-beat chord-tone share 0.500 (of 4 sections)
+lofi_window_seat_E         (song)       song.section_contrast                value=0.1171 confidence=0.875 unknown=False mean contrast 0.117 over 5 consecutive pairs of declared sections, 56 bars measured; largest 0.391 at INTRO -> A1
+lofi_window_seat_E         (song)       song.energy_curve_fit                value=0.7654 confidence=1.000 unknown=False normalized measured energy vs plan ENERGY: mean gap 0.234 over 6 sections; largest 0.603 at OUTRO
+lofi_window_seat_H         BASS         chord_tone_time          fit.py=1.000 product=1.000000 delta=0.0000
+lofi_window_seat_H         BASS         strong_beat_chord_tones  fit.py=1.000 product=1.000000 delta=0.0000
+lofi_window_seat_H         BASS         in_scale_time            fit.py=0.933 product=0.932796 delta=0.0002
+lofi_window_seat_H         KEYS         chord_tone_time          fit.py=0.972 product=0.971888 delta=0.0001
+lofi_window_seat_H         KEYS         strong_beat_chord_tones  fit.py=1.000 product=1.000000 delta=0.0000
+lofi_window_seat_H         KEYS         in_scale_time            fit.py=1.000 product=1.000000 delta=0.0000
+lofi_window_seat_H         LEAD_A       chord_tone_time          fit.py=0.833 product=0.833333 delta=0.0003
+lofi_window_seat_H         LEAD_A       strong_beat_chord_tones  fit.py=1.000 product=1.000000 delta=0.0000
+lofi_window_seat_H         LEAD_A       in_scale_time            fit.py=0.867 product=0.866667 delta=0.0003
+lofi_window_seat_H         LEAD_B       chord_tone_time          fit.py=0.767 product=0.766667 delta=0.0003
+lofi_window_seat_H         LEAD_B       strong_beat_chord_tones  fit.py=1.000 product=1.000000 delta=0.0000
+lofi_window_seat_H         LEAD_B       in_scale_time            fit.py=0.900 product=0.900000 delta=0.0000
+lofi_window_seat_H         (song)       song.melody_chord_tone_time          product=0.811111 fit.py note-weighted mean=0.810 delta=0.0008 (logged only: 2 melody tracks)
+lofi_window_seat_H         (song)       song.melody_strong_beat_chord_tones  product=1.000000 fit.py note-weighted mean=1.000 delta=0.0000 (logged only: 2 melody tracks)
+lofi_window_seat_H         (song)       song.melody_in_scale_time            product=0.877778 fit.py note-weighted mean=0.878 delta=0.0006 (logged only: 2 melody tracks)
+lofi_window_seat_H         (song)       song.hook_recurrence                 value=1.0000 confidence=0.500 unknown=False hook (first 8 melody notes of B1) matches 1.000 on average in 1 later choruses; lowest 1.000 in B2
+lofi_window_seat_H         (song)       song.hook_distinctiveness            value=0.4286 confidence=1.000 unknown=False hook of B1 matches at most 0.571 outside choruses (A1)
+lofi_window_seat_H         (song)       song.melody_fit_section_min          value=1.0000 confidence=1.000 unknown=False weakest section A1: strong-beat chord-tone share 1.000 (of 4 sections)
+lofi_window_seat_H         (song)       song.section_contrast                value=0.1255 confidence=0.875 unknown=False mean contrast 0.125 over 5 consecutive pairs of declared sections, 56 bars measured; largest 0.422 at INTRO -> A1
+lofi_window_seat_H         (song)       song.energy_curve_fit                value=0.7614 confidence=1.000 unknown=False normalized measured energy vs plan ENERGY: mean gap 0.238 over 6 sections; largest 0.611 at OUTRO
+pop_paper_planes_E         BASS         chord_tone_time          fit.py=1.000 product=1.000000 delta=0.0000
+pop_paper_planes_E         BASS         strong_beat_chord_tones  fit.py=1.000 product=1.000000 delta=0.0000
+pop_paper_planes_E         BASS         in_scale_time            fit.py=1.000 product=1.000000 delta=0.0000
+pop_paper_planes_E         KEYS         chord_tone_time          fit.py=1.000 product=1.000000 delta=0.0000
+pop_paper_planes_E         KEYS         strong_beat_chord_tones  fit.py=1.000 product=1.000000 delta=0.0000
+pop_paper_planes_E         KEYS         in_scale_time            fit.py=1.000 product=1.000000 delta=0.0000
+pop_paper_planes_E         PAD          chord_tone_time          fit.py=1.000 product=1.000000 delta=0.0000
+pop_paper_planes_E         PAD          strong_beat_chord_tones  fit.py=1.000 product=1.000000 delta=0.0000
+pop_paper_planes_E         PAD          in_scale_time            fit.py=1.000 product=1.000000 delta=0.0000
+pop_paper_planes_E         LEAD         chord_tone_time          fit.py=0.467 product=0.466790 delta=0.0002
+pop_paper_planes_E         LEAD         strong_beat_chord_tones  fit.py=0.689 product=0.688679 delta=0.0003
+pop_paper_planes_E         LEAD         in_scale_time            fit.py=1.000 product=1.000000 delta=0.0000
+pop_paper_planes_E         (song)       song.melody_chord_tone_time          fit.py[LEAD]=0.467 product=0.466790 delta=0.0002
+pop_paper_planes_E         (song)       song.melody_strong_beat_chord_tones  fit.py[LEAD]=0.689 product=0.688679 delta=0.0003
+pop_paper_planes_E         (song)       song.melody_in_scale_time            fit.py[LEAD]=1.000 product=1.000000 delta=0.0000
+pop_paper_planes_E         (song)       song.hook_recurrence                 value=0.3571 confidence=1.000 unknown=False hook (first 8 melody notes of CHORUS1) matches 0.357 on average in 2 later choruses; lowest 0.285 in CHORUS2
+pop_paper_planes_E         (song)       song.hook_distinctiveness            value=0.5714 confidence=1.000 unknown=False hook of CHORUS1 matches at most 0.428 outside choruses (VERSE1)
+pop_paper_planes_E         (song)       song.melody_fit_section_min          value=0.5000 confidence=1.000 unknown=False weakest section VERSE1: strong-beat chord-tone share 0.500 (of 7 sections)
+pop_paper_planes_E         (song)       song.section_contrast                value=0.1354 confidence=1.000 unknown=False mean contrast 0.135 over 9 consecutive pairs of declared sections, 104 bars measured; largest 0.433 at INTRO -> VERSE1
+pop_paper_planes_E         (song)       song.energy_curve_fit                value=0.7395 confidence=1.000 unknown=False normalized measured energy vs plan ENERGY: mean gap 0.260 over 10 sections; largest 0.531 at BRIDGE
+pop_paper_planes_H         BASS         chord_tone_time          fit.py=1.000 product=1.000000 delta=0.0000
+pop_paper_planes_H         BASS         strong_beat_chord_tones  fit.py=1.000 product=1.000000 delta=0.0000
+pop_paper_planes_H         BASS         in_scale_time            fit.py=1.000 product=1.000000 delta=0.0000
+pop_paper_planes_H         KEYS         chord_tone_time          fit.py=1.000 product=1.000000 delta=0.0000
+pop_paper_planes_H         KEYS         strong_beat_chord_tones  fit.py=1.000 product=1.000000 delta=0.0000
+pop_paper_planes_H         KEYS         in_scale_time            fit.py=1.000 product=1.000000 delta=0.0000
+pop_paper_planes_H         PAD          chord_tone_time          fit.py=1.000 product=1.000000 delta=0.0000
+pop_paper_planes_H         PAD          strong_beat_chord_tones  fit.py=1.000 product=1.000000 delta=0.0000
+pop_paper_planes_H         PAD          in_scale_time            fit.py=1.000 product=1.000000 delta=0.0000
+pop_paper_planes_H         VOX_VERSE    chord_tone_time          fit.py=0.786 product=0.785714 delta=0.0003
+pop_paper_planes_H         VOX_VERSE    strong_beat_chord_tones  fit.py=1.000 product=1.000000 delta=0.0000
+pop_paper_planes_H         VOX_VERSE    in_scale_time            fit.py=1.000 product=1.000000 delta=0.0000
+pop_paper_planes_H         VOX_PRE      chord_tone_time          fit.py=0.750 product=0.750000 delta=0.0000
+pop_paper_planes_H         VOX_PRE      strong_beat_chord_tones  fit.py=1.000 product=1.000000 delta=0.0000
+pop_paper_planes_H         VOX_PRE      in_scale_time            fit.py=1.000 product=1.000000 delta=0.0000
+pop_paper_planes_H         VOX_HOOK     chord_tone_time          fit.py=0.833 product=0.833333 delta=0.0003
+pop_paper_planes_H         VOX_HOOK     strong_beat_chord_tones  fit.py=1.000 product=1.000000 delta=0.0000
+pop_paper_planes_H         VOX_HOOK     in_scale_time            fit.py=1.000 product=1.000000 delta=0.0000
+pop_paper_planes_H         BRIDGE_LEAD  chord_tone_time          fit.py=0.321 product=0.321429 delta=0.0004
+pop_paper_planes_H         BRIDGE_LEAD  strong_beat_chord_tones  fit.py=0.750 product=0.750000 delta=0.0000
+pop_paper_planes_H         BRIDGE_LEAD  in_scale_time            fit.py=1.000 product=1.000000 delta=0.0000
+pop_paper_planes_H         (song)       song.melody_chord_tone_time          product=0.769886 fit.py note-weighted mean=0.771 delta=0.0011 (logged only: 4 melody tracks)
+pop_paper_planes_H         (song)       song.melody_strong_beat_chord_tones  product=0.979167 fit.py note-weighted mean=0.981 delta=0.0014 (logged only: 4 melody tracks)
+pop_paper_planes_H         (song)       song.melody_in_scale_time            product=1.000000 fit.py note-weighted mean=1.000 delta=0.0000 (logged only: 4 melody tracks)
+pop_paper_planes_H         (song)       song.hook_recurrence                 value=1.0000 confidence=1.000 unknown=False hook (first 8 melody notes of CHORUS1) matches 1.000 on average in 2 later choruses; lowest 1.000 in CHORUS2
+pop_paper_planes_H         (song)       song.hook_distinctiveness            value=0.5714 confidence=1.000 unknown=False hook of CHORUS1 matches at most 0.428 outside choruses (VERSE1)
+pop_paper_planes_H         (song)       song.melody_fit_section_min          value=0.7500 confidence=1.000 unknown=False weakest section BRIDGE: strong-beat chord-tone share 0.750 (of 8 sections)
+pop_paper_planes_H         (song)       song.section_contrast                value=0.1413 confidence=1.000 unknown=False mean contrast 0.141 over 9 consecutive pairs of declared sections, 104 bars measured; largest 0.420 at INTRO -> VERSE1
+pop_paper_planes_H         (song)       song.energy_curve_fit                value=0.7061 confidence=1.000 unknown=False normalized measured energy vs plan ENERGY: mean gap 0.293 over 10 sections; largest 0.583 at BRIDGE
+synthwave_night_drive_E    BASS         chord_tone_time          fit.py=0.750 product=0.750000 delta=0.0000
+synthwave_night_drive_E    BASS         strong_beat_chord_tones  fit.py=1.000 product=1.000000 delta=0.0000
+synthwave_night_drive_E    BASS         in_scale_time            fit.py=1.000 product=1.000000 delta=0.0000
+synthwave_night_drive_E    ARP          chord_tone_time          fit.py=1.000 product=1.000000 delta=0.0000
+synthwave_night_drive_E    ARP          strong_beat_chord_tones  fit.py=1.000 product=1.000000 delta=0.0000
+synthwave_night_drive_E    ARP          in_scale_time            fit.py=1.000 product=1.000000 delta=0.0000
+synthwave_night_drive_E    CHORDS       chord_tone_time          fit.py=1.000 product=1.000000 delta=0.0000
+synthwave_night_drive_E    CHORDS       strong_beat_chord_tones  fit.py=1.000 product=1.000000 delta=0.0000
+synthwave_night_drive_E    CHORDS       in_scale_time            fit.py=1.000 product=1.000000 delta=0.0000
+synthwave_night_drive_E    PAD          chord_tone_time          fit.py=1.000 product=1.000000 delta=0.0000
+synthwave_night_drive_E    PAD          strong_beat_chord_tones  fit.py=1.000 product=1.000000 delta=0.0000
+synthwave_night_drive_E    PAD          in_scale_time            fit.py=1.000 product=1.000000 delta=0.0000
+synthwave_night_drive_E    LEAD         chord_tone_time          fit.py=0.442 product=0.442460 delta=0.0005
+synthwave_night_drive_E    LEAD         strong_beat_chord_tones  fit.py=0.455 product=0.454545 delta=0.0005
+synthwave_night_drive_E    LEAD         in_scale_time            fit.py=1.000 product=1.000000 delta=0.0000
+synthwave_night_drive_E    (song)       song.melody_chord_tone_time          fit.py[LEAD]=0.442 product=0.442460 delta=0.0005
+synthwave_night_drive_E    (song)       song.melody_strong_beat_chord_tones  fit.py[LEAD]=0.455 product=0.454545 delta=0.0005
+synthwave_night_drive_E    (song)       song.melody_in_scale_time            fit.py[LEAD]=1.000 product=1.000000 delta=0.0000
+synthwave_night_drive_E    (song)       song.hook_recurrence                 value=0.4286 confidence=0.500 unknown=False hook (first 8 melody notes of CHORUS1) matches 0.428 on average in 1 later choruses; lowest 0.428 in CHORUS2
+synthwave_night_drive_E    (song)       song.hook_distinctiveness            value=0.4286 confidence=1.000 unknown=False hook of CHORUS1 matches at most 0.571 outside choruses (VERSE1)
+synthwave_night_drive_E    (song)       song.melody_fit_section_min          value=0.3333 confidence=1.000 unknown=False weakest section VERSE2: strong-beat chord-tone share 0.333 (of 4 sections)
+synthwave_night_drive_E    (song)       song.section_contrast                value=0.2106 confidence=1.000 unknown=False mean contrast 0.210 over 5 consecutive pairs of declared sections, 80 bars measured; largest 0.259 at CHORUS2 -> OUTRO
+synthwave_night_drive_E    (song)       song.energy_curve_fit                value=0.8437 confidence=1.000 unknown=False normalized measured energy vs plan ENERGY: mean gap 0.156 over 6 sections; largest 0.392 at OUTRO
+synthwave_night_drive_H    BASS         chord_tone_time          fit.py=0.750 product=0.750000 delta=0.0000
+synthwave_night_drive_H    BASS         strong_beat_chord_tones  fit.py=1.000 product=1.000000 delta=0.0000
+synthwave_night_drive_H    BASS         in_scale_time            fit.py=1.000 product=1.000000 delta=0.0000
+synthwave_night_drive_H    ARP          chord_tone_time          fit.py=1.000 product=1.000000 delta=0.0000
+synthwave_night_drive_H    ARP          strong_beat_chord_tones  fit.py=1.000 product=1.000000 delta=0.0000
+synthwave_night_drive_H    ARP          in_scale_time            fit.py=1.000 product=1.000000 delta=0.0000
+synthwave_night_drive_H    CHORDS       chord_tone_time          fit.py=1.000 product=1.000000 delta=0.0000
+synthwave_night_drive_H    CHORDS       strong_beat_chord_tones  fit.py=1.000 product=1.000000 delta=0.0000
+synthwave_night_drive_H    CHORDS       in_scale_time            fit.py=1.000 product=1.000000 delta=0.0000
+synthwave_night_drive_H    PAD          chord_tone_time          fit.py=1.000 product=1.000000 delta=0.0000
+synthwave_night_drive_H    PAD          strong_beat_chord_tones  fit.py=1.000 product=1.000000 delta=0.0000
+synthwave_night_drive_H    PAD          in_scale_time            fit.py=1.000 product=1.000000 delta=0.0000
+synthwave_night_drive_H    LEAD_V       chord_tone_time          fit.py=0.867 product=0.866667 delta=0.0003
+synthwave_night_drive_H    LEAD_V       strong_beat_chord_tones  fit.py=1.000 product=1.000000 delta=0.0000
+synthwave_night_drive_H    LEAD_V       in_scale_time            fit.py=1.000 product=1.000000 delta=0.0000
+synthwave_night_drive_H    LEAD_C       chord_tone_time          fit.py=0.833 product=0.833333 delta=0.0003
+synthwave_night_drive_H    LEAD_C       strong_beat_chord_tones  fit.py=1.000 product=1.000000 delta=0.0000
+synthwave_night_drive_H    LEAD_C       in_scale_time            fit.py=1.000 product=1.000000 delta=0.0000
+synthwave_night_drive_H    (song)       song.melody_chord_tone_time          product=0.850000 fit.py note-weighted mean=0.851 delta=0.0006 (logged only: 2 melody tracks)
+synthwave_night_drive_H    (song)       song.melody_strong_beat_chord_tones  product=1.000000 fit.py note-weighted mean=1.000 delta=0.0000 (logged only: 2 melody tracks)
+synthwave_night_drive_H    (song)       song.melody_in_scale_time            product=1.000000 fit.py note-weighted mean=1.000 delta=0.0000 (logged only: 2 melody tracks)
+synthwave_night_drive_H    (song)       song.hook_recurrence                 value=1.0000 confidence=0.500 unknown=False hook (first 8 melody notes of CHORUS1) matches 1.000 on average in 1 later choruses; lowest 1.000 in CHORUS2
+synthwave_night_drive_H    (song)       song.hook_distinctiveness            value=0.7143 confidence=1.000 unknown=False hook of CHORUS1 matches at most 0.285 outside choruses (VERSE1)
+synthwave_night_drive_H    (song)       song.melody_fit_section_min          value=1.0000 confidence=1.000 unknown=False weakest section VERSE1: strong-beat chord-tone share 1.000 (of 4 sections)
+synthwave_night_drive_H    (song)       song.section_contrast                value=0.1951 confidence=1.000 unknown=False mean contrast 0.195 over 5 consecutive pairs of declared sections, 80 bars measured; largest 0.250 at INTRO -> VERSE1
+synthwave_night_drive_H    (song)       song.energy_curve_fit                value=0.8434 confidence=1.000 unknown=False normalized measured energy vs plan ENERGY: mean gap 0.156 over 6 sections; largest 0.393 at OUTRO
+notice: key not stated; using F major (default of preset lofi_hiphop)
+notice: tempo not stated; using 74 BPM (default of preset lofi_hiphop)
+prompt preset: lofi_hiphop (matched "lofi hip hop")
+wrote %USERPROFILE%/AppData/Local/Temp/claude/86cb68cd55a1d0bc/36cdff1d-b476-4cdf-bfb6-4a06fa5c8f47/scratchpad/mg863/w/songfit/probe.mid bars=64 tracks=4 notes=3079 seconds=207.568 engine=algorithmic
+probe probe.mid      arrangement.section_contrast confidence=0.000 unknown=True | song.section_contrast value=0.0416 confidence=1.000 unknown=False (mean contrast 0.041 over 7 consecutive pairs of 8-bar blocks (no declared sections), 64 bars measured; largest 0.104 at bars 49-56 -> bars 57-64)
+probe probe.mgproj   arrangement.section_contrast confidence=1.000 unknown=False | song.section_contrast value=0.0915 confidence=1.000 unknown=False (mean contrast 0.091 over 5 consecutive pairs of declared sections, 64 bars measured; largest 0.366 at loop3 -> outro)
+compared values: 120, worst delta: 0.0499, tolerance: 0.02
+folk_hill_road_E/FIDDLE/chord_tone_time: |0.475926 - 0.426| = 0.0499 > 0.02
+1 failures
