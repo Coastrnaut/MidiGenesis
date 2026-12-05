@@ -74,6 +74,11 @@ exit 0; a script tests the JSON field, not the exit code.
 The caller is always the person (the command-line host); a request field cannot claim another actor. Write commands
 take the project lock and are refused while another session holds it.
 
+Every registered command and its contract (parameter and output schemas, outcome values, side-effect class, needs,
+exit codes and runnable examples) is listed by `studio --help --json` (one envelope, command `help`; `studio <group>
+--help --json` lists one group) and in the generated [command catalog](command-catalog.md). Parameters that do not match
+the command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
+
 ## Exit codes
 
 One table documents all three command lines. A number has the same meaning (key) wherever it is used.
