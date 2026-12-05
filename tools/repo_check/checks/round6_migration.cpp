@@ -12,7 +12,8 @@
 // in their own ranges, with a dependency line; the active plan's index rows; Round 6 entries equal round6-plan.md, which
 // equals a fresh render of the research proposal through the frozen id map plus the amendment pairs; the id map; the
 // append and amendment manifests; the ledger state (pre-extend, extended or amended) with the prior records unchanged
-// against the ledger at round6.baseline_revision (re-gated, annotation and evidence-backed changes allowed); the Round 6
+// against the ledger at round6.baseline_revision, or at REWRITE_REV after the 2026-12-05 history rewrite (re-gated,
+// annotation and evidence-backed changes allowed); the Round 6
 // path rules; and the ledger validator (run in process). The Round 5 audit validator is retired (MG-867).
 //
 // mg_repo_check starts no process: `git show` and `git merge-base --is-ancestor` go through the R6-277 job protocol
@@ -52,6 +53,16 @@ using std::vector;
 namespace r277 = mg::repo_check::r277;
 
 const char* const ROUND5_SOURCE_REV = "267597a384439e5e656c085303ecb348b267f1f3";
+// History rewrite 2026-12-05 (owner-authorized force push): filter-branch removed .autonomy/evidence, logs and
+// checkpoints from every commit, so every commit id changed; REWRITE_REV remapped the ledger's ids (old -> new) and
+// nothing else (proved before commit: map-substituted old blobs == new blobs, byte-identical; the map is not tracked).
+// The ledger blob at round6.baseline_revision keeps the old ids, so the historical records are audited against the
+// ledger at REWRITE_REV; the records' identity and state must not have regressed from round6.baseline_revision to it,
+// and the baseline digest still binds round6.baseline_revision. Changes before the rewrite were audited by the gates
+// that recorded them.
+const char* const REWRITE_REV = "745d60617bc6b819f0e71b2d0113fc4331ad6585";
+const char* const REWRITE_DECISION =
+    "history rewrite 2026-12-05 (owner-authorized force push): source_revision ids remapped, no other field changed";
 const char* const ARCHIVE = "docs/lab/engineering/rounds/archive/autocreator-round5.md";
 const char* const ACTIVE = "docs/lab/engineering/autocreator.md";
 const char* const ROUND6_DIR = "docs/lab/engineering/rounds/round6";
@@ -344,6 +355,7 @@ struct Inputs {
     vector<std::pair<string, string>> plans;  // (doc, text)
     string round6Plan, archive, source;
     std::optional<Value> baseline;
+    std::optional<Value> rewriteBaseline;  // the ledger at REWRITE_REV (history rewrite 2026-12-05), when readable
     std::optional<Paths6> paths;
     std::map<string, std::optional<Value>> amendManifests;  // name -> manifest (nullopt: given as None)
 };
@@ -1068,7 +1080,31 @@ string auditLedger(const Inputs& x, const vector<Value>& mf, const PlanMap& plan
         if (!eq(get(*block, "baseline_records_sha256"), S_(digest)))
             r.problems.push_back("round6 baseline_records_sha256: does not match the first 643 records of the baseline "
                                  "ledger at " + mgledger::pySliceTo(rev, 10));
-        auditHistorical(cur, *x.baseline, r, HIST, rev.empty() ? "unknown" : rev, root, anc);
+        if (x.rewriteBaseline) {
+            // the rewrite ledger keeps every historical record's identity and never resets a state
+            std::map<string, Value> rw;
+            for (const auto& f : items(get(*x.rewriteBaseline, "features"))) rw.emplace(str(get(f, "id")), f);
+            const string rw7 = mgledger::pySliceTo(string(REWRITE_REV), 7);
+            for (const auto& b : prior.arr) {
+                const string fid = str(get(b, "id"));
+                auto it = rw.find(fid);
+                if (it == rw.end()) {
+                    r.problems.push_back(fid + ": missing from the ledger at the history rewrite " + rw7);
+                    continue;
+                }
+                for (const char* k : IDENTITY)
+                    if (cj(get(b, k)) != cj(get(it->second, k)))
+                        r.problems.push_back(fid + " " + k + ": identity field differs between baseline " +
+                                             mgledger::pySliceTo(rev, 7) + " and the history rewrite " + rw7);
+                if (resetTarget(get(b, "state"), get(it->second, "state")))
+                    r.problems.push_back(fid + " state: status reset " + str(get(b, "state")) + " -> " +
+                                         str(get(it->second, "state")) + " before the history rewrite " + rw7);
+            }
+            r.info.push_back("historical: audited against the ledger at " + rw7 + " (" + REWRITE_DECISION + ")");
+            auditHistorical(cur, *x.rewriteBaseline, r, HIST, REWRITE_REV, root, anc);
+        } else {
+            auditHistorical(cur, *x.baseline, r, HIST, rev.empty() ? "unknown" : rev, root, anc);
+        }
     }
     const size_t before = r.problems.size();
     std::map<string, Value> ref;
@@ -1356,6 +1392,18 @@ Loaded load(const Options& o, const fs::path& root, r277::Jobs& jobs) {
                     throw InputError(string("baseline ledger at ") + rev + ": unreadable (" + e.what() + ")");
                 }
             }
+            // the rewrite ledger, when this history has it (otherwise the stricter audit against the baseline runs)
+            auto w = jobs.get("show-rewrite-" + mgledger::sha256Hex(string(REWRITE_REV) + ":.autonomy/ledger.json").substr(0, 16),
+                              root, {o.git, "show", string(REWRITE_REV) + ":.autonomy/ledger.json"}, 120);
+            if (!w) {
+                L.pending = true;
+            } else if (w->exit == 0) {
+                try {
+                    x.rewriteBaseline = mgledger::parse(utf8Text(w->out, ".autonomy/ledger.json"));
+                } catch (const mgledger::ParseError& e) {
+                    throw InputError(string("ledger at ") + REWRITE_REV + ": unreadable (" + e.what() + ")");
+                }
+            }
         }
     }
     if (!o.noPaths) x.paths = pathTexts(root);
@@ -1559,6 +1607,7 @@ void selfTest(Cases& c, const Context& ctx) {
     F.base.round6Plan = r277::universal(F.base.round6Plan);
     F.base.ledger = F.pre;
     F.base.baseline.reset();
+    F.base.rewriteBaseline.reset();
     const Scope S0 = scope(F.base.idMap, F.base.proposal);
     const long long last = S0.totalAll, n6 = last - HIST, na = last - TOTAL;
     const string first6 = S0.amendments.empty() || S0.amendments[0].ids.empty() ? string() : S0.amendments[0].ids.front();
@@ -1694,6 +1743,36 @@ void selfTest(Cases& c, const Context& ctx) {
              rec(x.ledger, "MG-020").set("name", S_("Renamed"));
          },
          {"MG-020"}, {}},
+        // history rewrite (REWRITE_REV): a source_revision remapped in the rewrite ledger is accepted; any other change
+        // after it, or an identity drift before it, is not
+        {"rewrite_id_remap_accepted",
+         [&](Inputs& x, const Fixture& f) {
+             extended(x, f);
+             rec(x.ledger, "MG-020").set("source_revision", S_(string(40, 'a')));
+             x.rewriteBaseline = x.ledger;
+         },
+         {}, {"historical: audited against the ledger at 745d606"}},
+        {"rewrite_id_remap_without_rewrite_ledger_fails",
+         [&](Inputs& x, const Fixture& f) {
+             extended(x, f);
+             rec(x.ledger, "MG-020").set("source_revision", S_(string(40, 'a')));
+         },
+         {"MG-020 source_revision", "tampered"}, {}},
+        {"rewrite_non_id_change_after_rewrite_fails",
+         [&](Inputs& x, const Fixture& f) {
+             extended(x, f);
+             rec(x.ledger, "MG-020").set("source_revision", S_(string(40, 'a')));
+             x.rewriteBaseline = x.ledger;
+             rec(x.ledger, "MG-020").set("attempts", I(99));
+         },
+         {"MG-020 attempts", "tampered"}, {}},
+        {"rewrite_ledger_identity_drift_fails",
+         [&](Inputs& x, const Fixture& f) {
+             extended(x, f);
+             rec(x.ledger, "MG-020").set("name", S_("Renamed"));
+             x.rewriteBaseline = x.ledger;
+         },
+         {"MG-020 name: identity field differs between baseline"}, {}},
         {"extended_round6_identity_drift",
          [&](Inputs& x, const Fixture& f) {
              extended(x, f);
