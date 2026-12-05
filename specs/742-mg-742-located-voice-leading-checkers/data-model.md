@@ -9,6 +9,7 @@
 | `voices` | list of Voice, role order (index 0 highest) | at least one; names unique |
 | `key` | optional {tonicPc 0..11, mode major/minor} | absent -> `no_key` |
 | `chords` | list of ChordSpan, sorted, non-overlapping | empty -> `no_chord_map` |
+| `texture` | optional string | `two_voice`, `chorale`, `pop`, `song`, other; `pop` turns on the `scope` evidence field |
 | `phraseEnds` | list of ticks | each a span onset (not used by `vl.*` rules) |
 | `timeMap` | optional pointer to the song's TimeMap | absent -> definitions section 2 formula |
 
@@ -21,7 +22,8 @@ Consecutive spans with equal roman and pcs are merged before checking (definitio
 ## Finding (`mg.theory.finding/1`)
 
 `ruleId`, `subtype` (optional), `definitionsSha256`, `tracks`, `voices` (upper first), `bar`, `beat` (double), `tick`,
-`severity` (`warning` | `info`), `evidence` (Json; per-rule fields of the MG-728 contract table plus `reading`),
+`severity` (`warning` | `info`), `evidence` (Json; per-rule fields of the MG-728 contract table plus `reading`,
+`preprocess` = `none` and, for `pop` passages, `scope` = `convention` | `sourced`),
 `labelSource` = `checker`.
 
 ## NotApplicable

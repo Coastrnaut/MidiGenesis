@@ -153,7 +153,9 @@ includes a private analysis header). Both are declared in the one public header 
 - Location: `tick`; `bar`/`beat` from the composition's `TimeMap::tickToBar` for songs and from the section 2 formula
   for 4/4 480-PPQ note lists (the same numbers there). `beat` is a number (2.5 = eighth after beat 2).
 - Order: tick, rule id, voices, subtype (FR-009). Evidence fields per the MG-728 contract table (same names), plus
-  `reading`.
+  `reading`, `preprocess` (`none`) and, when `VoicedPassage.texture` is `pop`, `scope` (`convention` for spacing and
+  crossing on a pair with the melody voice M and for leading tones in pad voices C1..C3; else `sourced`). The test
+  passes the label's `texture` to the adapter; songs get texture `song` (no scope field).
 
 ### Metric reading (version-1 formulas, unchanged)
 
@@ -222,10 +224,12 @@ exit code, log sha256, revision), the full Release ctest summary and the core-re
 
 ## Known issues
 
-- K1: Pop-texture spacing and crossing findings are a convention only (definitions section 16); this feature reports
-  them as the definitions state and does not separate pad voices.
-- K2: Performed-MIDI preprocessing (definitions section 16, finding 3, assigned to MG-742 there) is deferred to a
-  follow-up MG id in the next amendment window (lead decision, reversible).
+- K1: Pop-texture spacing, crossing and pad leading-tone findings are a convention only (definitions section 16); this
+  feature reports them with `scope: "convention"` in evidence (spec table "Performed MIDI and pop texture", FR-014) and
+  does not separate pad voices.
+- K2: Performed-MIDI preprocessing (definitions section 16, finding 3, assigned to MG-742 there; MG-725 red-team M10)
+  is scoped out with the reason in the spec table: exact ticks, `preprocess: "none"` recorded per finding; quantisation
+  and voice separation go to a follow-up MG id with a new definitions file and fixtures (lead decision, reversible).
 - K3: `voicedPassageFromComposition` treats each pitched track as one voice; a polyphonic track is refused
   (`theory.voice_not_monophonic`) in the definitions reading. Songs are therefore checked in the metric reading; voice
   separation for polyphonic tracks is a follow-up (definitions section 16).

@@ -28,7 +28,7 @@ before `/speckit-implement`, and implementation does not start until MG-728 is r
 - Q: May the product side read the reference checkers? → A: Allowed only as a black box (their outputs on the development split, through the `check` command); the reference code is frozen and is not edited, and its code, reading decisions (RD table) and adjudication notes are never opened (FR-011, User Story 3).
 - Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound connections, 0 USD (FR-012).
 - Q: Which voice.* metrics must equal a rate derived from located findings? → A: The four that are rates of a rule this feature checks (`voice.parallel_perfect_rate`, `voice.crossing_rate`, `voice.spacing_wide_rate`, `voice.unresolved_tendency`); `voice.assignment_cost` (a mean displacement) and `voice.outer_contrary_motion` (a share of contrary motion, not a violation) are not rates of any rule and are only checked unchanged (lead decision, reversible).
-- Q: Does this feature add the performed-MIDI preprocessing step that definitions section 16 defers (snapping onsets, bridging short rests before D5)? → A: No; exact ticks are compared as the definitions' input-scope convention states, and the preprocessing step goes to a follow-up MG id in the next amendment window (lead decision, reversible; recorded in plan Known issues).
+- Q: Does this feature add the performed-MIDI preprocessing step that definitions section 16 defers (snapping onsets, bridging short rests before D5)? → A: No; exact ticks are compared as the definitions' input-scope convention states, and the preprocessing step goes to a follow-up MG id in the next amendment window (lead decision, reversible; recorded in plan Known issues). The full handling of performed MIDI and pop texture (MG-725 red-team M10) is set out in "Performed MIDI and pop texture" below: partly specified here (no hidden preprocessing, overlap refusal, version and preprocessing recorded per finding, pop convention marked), partly scoped out with reasons.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -97,7 +97,8 @@ of the metric reading, and compares.
    metric reading are counted, **Then** for every metric the derived rate (findings / observations) equals the metric's
    raw value exactly (same integer counts, so the same double), and the metric is unknown exactly when the observation
    count is 0.
-2. **Given** a test-only perturbation that removes one located finding or adds one observation, **When** the
+2. **Given** a test-only perturbation that removes one located finding, adds one observation, or relabels one
+   finding to a rule of another metric, **When** the
    consistency comparison runs on it, **Then** it reports the disagreement (metric id, song, both values) and fails, so
    a disagreement cannot pass silently.
 3. **Given** the two voice.* metrics that are not rates of a rule (`voice.assignment_cost`,
@@ -125,7 +126,7 @@ are compared with the product's by the matching key of definitions section 15.
 
 1. **Given** a development-split passage, **When** the product checker and the reference `check` command both check
    it, **Then** their voice-leading findings are equal as multisets under the matching key (rule id, subtype, voices,
-   tick) and their rule-level not-applicable sets are equal.
+   tick) and their rule-level not-applicable dicts `{rule: reason}` are equal.
 2. **Given** a disagreement on any passage, **When** the test runs, **Then** it fails and names the passage, the rule
    and both finding lists.
 3. **Given** the reference cannot be run (no Python interpreter configured for the build), **When** the test runs,
@@ -150,7 +151,25 @@ are compared with the product's by the matching key of definitions section 15.
 - Songs in other meters: bar and beat follow the song's meter map; tick is always the primary location.
 - Performed (unquantised) MIDI: exact ticks are compared; no snapping or rest bridging is done by this feature
   (see Clarifications).
+- A song track that is polyphonic (overlapping notes) is refused by the definitions reading
+  (`theory.voice_not_monophonic`); songs are always checked in the metric reading.
 - An empty passage gives no findings and, in the metric reading, every rate metric unknown.
+
+### Performed MIDI and pop texture (MG-725 red-team M10, follow-up item 8)
+
+The frozen definitions assume quantised, legato input and one monophonic voice per track (definitions sections 2 and
+16). This feature decides each point as follows:
+
+| point | decision in MG-742 | reason |
+|---|---|---|
+| Quantisation / onset tolerance | **Scoped out.** The definitions reading compares exact ticks and applies no snapping, onset tolerance or rest bridging; every finding records `preprocess: "none"` (FR-014). | Snapping or bridging changes what D5 and the one-beat window mean; definitions section 14 requires a new definitions file and fixture set for a changed reading, which is a new MG id, not a hidden step in this checker. |
+| Overlapping notes within a voice | **Specified.** Refused with `theory.voice_not_monophonic` naming the voice (FR-010); never silently trimmed. | Trimming is preprocessing (row above). |
+| Voice separation for non-chorale and pop textures (polyphonic pad tracks) | **Scoped out.** A polyphonic track is refused by the definitions reading; songs are checked in the metric reading, which already defines its own voices (register ranks, part medians, skylines). | The definitions require a declared, versioned voice-separation step (section 16); designing and validating one needs its own fixtures. |
+| Pop scope of spacing, crossing and leading-tone findings | **Specified.** When the passage declares texture `pop`, `vl.spacing_upper` and `vl.voice_crossing` findings on a pair that includes the melody voice, and `vl.unresolved_leading_tone` findings in a pad voice, carry `scope: "convention"` in their evidence (others `scope: "sourced"`); they are still reported (the matching key is unchanged, so label and oracle comparisons are unaffected). | Definitions sections 7 and 16 call pop findings a convention; marking them lets reports keep them apart without changing the frozen rule. |
+| Definitions version per finding | **Specified.** Every finding carries `definitions_sha256` (section 15) and, in its evidence, `reading` and `preprocess` (FR-007, FR-014). | Lets later preprocessing or separation versions be told apart. |
+
+The follow-up (quantisation and voice separation as declared, versioned steps with their own definitions file and
+fixtures) is proposed as a new Round 6 MG id in the next amendment window.
 
 ## Requirements *(mandatory)*
 
@@ -166,8 +185,10 @@ are compared with the product's by the matching key of definitions section 15.
   without the lowest voice, inclusive range bounds, the leading-tone and seventh procedures with their one-beat window,
   line-ends reading and exceptions), with voices in the role order the input declares (never recomputed from pitch).
 - **FR-004**: The leading-tone and seventh rules MUST take the key and the chord map as inputs and report rule-level
-  not-applicable (`no_chord_map`, `no_key`; `no_upper_pair` for `vl.spacing_upper` below three voices) and location-level not-applicable (`unknown_chord`) as definitions
-  section 2 and the MG-728 contract describe; every finding of these rules reports the key used.
+  not-applicable `no_chord_map` (chord map empty) or `no_key` (key absent), and location-level not-applicable
+  `unknown_chord` (a boundary touching an unknown span), as definitions section 2 and the MG-728 contract describe;
+  every finding of these rules reports the key used. `vl.spacing_upper` MUST report rule-level `no_upper_pair` when the
+  passage has fewer than three voices. Rule-level entries form a dict `{rule: reason}`.
 - **FR-004a**: When a development-split label contradicts the frozen definitions, the product test MUST NOT bend the
   checker to the label: the passage goes to a product-side known-label-defects list in the test (passage id and the
   deciding definitions sentence, written from the definitions alone, never copied from MG-728's adjudication), is
@@ -189,17 +210,24 @@ are compared with the product's by the matching key of definitions section 15.
   validated with the same field list the MG-728 contract names for exit 5 (schema, ppq 480, meter 4/4, voices present,
   typed fields, tick >= 0, dur > 0, pitch 0..127, sorted non-overlapping notes, unique voice names, low <= high,
   sorted non-overlapping chord spans, phrase ends on span onsets, mode major or minor) and refused with
-  `theory.notes_invalid` naming the field.
+  `theory.notes_invalid` naming the field. Refusals are library diagnostics; this feature adds no exit code (a later CLI
+  maps them to the R6-061 validation exit).
 - **FR-011**: Independence (research red-team B5, binding): the product checker and its tests MUST NOT be written from,
   and its author MUST NOT open, `tests/r6/theory/reference/**` or MG-728's reading-decision notes; the reference is
   consulted only through its `check` command as an external oracle in tests. The product checker is written from the
   frozen definitions and the existing product code only. MG-728's reading-decision table, its protocol's
   reading-decisions and adjudication sections and the `blind-v1` copy under its spec directory are also never opened.
 - **FR-012**: The feature MUST make zero outbound connections, cost 0 USD and use no provider.
+- **FR-014**: Every finding's evidence MUST record `preprocess` (`"none"` in this feature) and, for findings of a
+  passage declared `pop`, `scope` (`"convention"` or `"sourced"`) as the table "Performed MIDI and pop texture" states;
+  no snapping, onset tolerance, rest bridging, note trimming or voice separation is applied silently.
+- **FR-013**: Findings, reports and evidence MUST hold only musical data (pitches, ticks, voice and track names,
+  chord labels), hashes and test counts; no credentials, file-system paths of the user, or personal data.
 
 ### Key Entities
 
-- **Voiced passage**: voices in role order (name, track index, notes, range profile), optional key, optional chord map
+- **Voiced passage**: voices in role order (name, track index, notes, range profile), optional texture (`two_voice`,
+  `chorale`, `pop`, other), optional key, optional chord map
   (spans with roman, root, pitch classes, seventh pitch class), optional phrase ends; built from a plain note list
   `mg.theory.notes/1` or from a song.
 - **Located finding**: one `mg.theory.finding/1` object (definitions section 15).
@@ -230,8 +258,9 @@ are compared with the product's by the matching key of definitions section 15.
   differ from them (sonority stream, register-rank pairs, part medians, skyline lines), the metric reading reproduces
   the metric and the definitions reading follows the definitions; the two are reported separately.
 - The R6-004 songs are the 24 MGL songs under `tests/fixtures/r6/main/songs/`, compiled with the frozen seed 20261203.
-- The development split is the committed MG-725 set under `tests/r6/theory/fixtures/dev/`; only its voice-leading
-  rule passages and worked examples are in scope (cadence and key passages belong to MG-753 and MG-736).
+- The development split is the committed MG-725 set under `tests/r6/theory/fixtures/dev/`; its "voice-leading
+  passages" are the rule passages (`kind: rule`) of the eight `vl.*` rules and the worked examples (`kind:
+  worked_example`) of definitions sections 3-10; only these are in scope (cadence and key passages belong to MG-753 and MG-736).
 - The product author does not read the MG-725 generator's detector either, so the product checker is a third
   implementation written from the definitions.
 - Exposure through a studio, CLI or MCP command is left to the theory CLI feature and MG-745; this feature provides the
