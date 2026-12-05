@@ -142,9 +142,13 @@ script on the current tree and on each planted case is recorded before the old s
   and summarized in `tests/repo_check/parity/r6-291.json`.
 - **FR-006**: A new CTest `governance.r6_retired_checks_recorded` MUST fail when a retired name has no complete record,
   when a stored output's hash differs, or when a tracked file outside `docs/lab/`, `specs/` and `.autonomy/` names a
-  retired script or retired test name; it MUST have a planted self-test of these failures.
+  retired script (its file stem as a whole word, e.g. `final_reconcile`) or a retired test name (the full name as a
+  whole word); it MUST have a planted self-test of these failures.
 - **FR-007**: `ctest --preset windows-msvc-release -N` MUST differ from the base commit by exactly the 17 retired names
-  (removed) and `governance.r6_retired_checks_recorded` (added); the list diff MUST be recorded in the evidence.
+  (removed) and `governance.r6_retired_checks_recorded` (added); the lists and their diff MUST be recorded as `.autonomy/evidence/MG-867/ctest-names-before.txt`,
+  `ctest-names-after.txt` and `ctest-names.diff`.
+- **FR-010**: The evidence MUST also hold the named-test run log, the full Release ctest log after the final merge of
+  main, the count check and a summary with command, exit code, log sha256 and revision for each.
 - **FR-008**: Historical records (specs, the ledger, evidence folders and docs/lab records that name these checks) MUST
   stay unchanged.
 - **FR-009**: The feature MUST stay offline (zero outbound connections, 0 USD), add no Qt dependency and no product
