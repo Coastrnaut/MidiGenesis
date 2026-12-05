@@ -239,7 +239,7 @@ The lead runs this after each merge to main, once the Release build of that comm
 use one known, hashed build instead of probing worktrees:
 
 ```powershell
-python -I scripts/lab_bin_drop.py            # add --dry-run to see the plan without writing anything
+cmake -P cmake/lab_bin_drop.cmake           # add -DDRY_RUN=ON to see the plan without writing anything
 ```
 
 It copies (never moves) `midigenesis`, `midigenesis_ws`, `midigenesis_mcp` and `mg_qt_tests` from
@@ -248,6 +248,7 @@ It copies (never moves) `midigenesis`, `midigenesis_ws`, `midigenesis_mcp` and `
 PATH when windeployqt is unavailable), the non-Qt DLLs the executables import from the build directory, and
 `manifest.json` (commit, dirty flag ignoring `docs/lab/`, preset, UTC time, sha256 of every exe and DLL, and the
 output of `midigenesis catalog`, `midigenesis strategies` and `midigenesis_mcp --print-catalog`, or
-`"unavailable"` with the error). `out\lab-bin\LATEST.txt` holds the newest short sha. The script refuses (exit 2)
-when an executable is missing or older than HEAD's commit time (`--allow-stale` overrides) and keeps the newest
-10 drops (`--keep N`). Other options: `--build-dir`, `--out`, `--qt-bin`, `--no-windeployqt`.
+`"unavailable"` with the error). `out\lab-bin\LATEST.txt` holds the newest short sha. The drop is refused (exit 2)
+when an executable is missing or older than HEAD's commit time (`-DALLOW_STALE=ON` overrides) and keeps the newest
+10 drops (`-DKEEP=N`). Other options: `-DBUILD_DIR`, `-DOUT`, `-DQT_BIN`, `-DNO_WINDEPLOYQT=ON`, `-DTIMEOUT` (seconds per
+captured command).

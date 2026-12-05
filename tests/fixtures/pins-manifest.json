@@ -116,7 +116,7 @@
     {
       "glob": "tests/fixtures/round5_journeys/oracles/*.json",
       "class": "behaviour",
-      "why": "Round 5 journey oracles (canonical JSON incl. MGL/MIDI hashes of mock journeys); regenerated with update_goldens.py --class journeys",
+      "why": "Round 5 journey oracles (canonical JSON incl. MGL/MIDI hashes of mock journeys); regenerated with cmake -DCLASS=journeys -P cmake/goldens_update.cmake",
       "property_check": {
         "test": "core.round5_journeys",
         "what": "structural journey checks: step order, decisions, refusals and exports beside the canonical comparison"
@@ -929,7 +929,7 @@
         "test": "core.round5_journeys",
         "what": "structural journey checks: step order, decisions, refusals and exports beside the canonical comparison"
       },
-      "why": "Round 5 journey oracles (canonical JSON incl. MGL/MIDI hashes of mock journeys); regenerated with update_goldens.py --class journeys"
+      "why": "Round 5 journey oracles (canonical JSON incl. MGL/MIDI hashes of mock journeys); regenerated with cmake -DCLASS=journeys -P cmake/goldens_update.cmake"
     },
     {
       "path": "tests/fixtures/round5_journeys/oracles/cli_album_process.json",
@@ -939,7 +939,7 @@
         "test": "core.round5_journeys",
         "what": "structural journey checks: step order, decisions, refusals and exports beside the canonical comparison"
       },
-      "why": "Round 5 journey oracles (canonical JSON incl. MGL/MIDI hashes of mock journeys); regenerated with update_goldens.py --class journeys"
+      "why": "Round 5 journey oracles (canonical JSON incl. MGL/MIDI hashes of mock journeys); regenerated with cmake -DCLASS=journeys -P cmake/goldens_update.cmake"
     },
     {
       "path": "tests/fixtures/round5_journeys/oracles/mcp_agent_song.json",
@@ -949,7 +949,7 @@
         "test": "core.round5_journeys",
         "what": "structural journey checks: step order, decisions, refusals and exports beside the canonical comparison"
       },
-      "why": "Round 5 journey oracles (canonical JSON incl. MGL/MIDI hashes of mock journeys); regenerated with update_goldens.py --class journeys"
+      "why": "Round 5 journey oracles (canonical JSON incl. MGL/MIDI hashes of mock journeys); regenerated with cmake -DCLASS=journeys -P cmake/goldens_update.cmake"
     },
     {
       "path": "tests/fixtures/round5_journeys/oracles/provider_failure_offline.json",
@@ -959,7 +959,7 @@
         "test": "core.round5_journeys",
         "what": "structural journey checks: step order, decisions, refusals and exports beside the canonical comparison"
       },
-      "why": "Round 5 journey oracles (canonical JSON incl. MGL/MIDI hashes of mock journeys); regenerated with update_goldens.py --class journeys"
+      "why": "Round 5 journey oracles (canonical JSON incl. MGL/MIDI hashes of mock journeys); regenerated with cmake -DCLASS=journeys -P cmake/goldens_update.cmake"
     },
     {
       "path": "tests/fixtures/round5_journeys/oracles/song_claude_mock.json",
@@ -969,7 +969,7 @@
         "test": "core.round5_journeys",
         "what": "structural journey checks: step order, decisions, refusals and exports beside the canonical comparison"
       },
-      "why": "Round 5 journey oracles (canonical JSON incl. MGL/MIDI hashes of mock journeys); regenerated with update_goldens.py --class journeys"
+      "why": "Round 5 journey oracles (canonical JSON incl. MGL/MIDI hashes of mock journeys); regenerated with cmake -DCLASS=journeys -P cmake/goldens_update.cmake"
     },
     {
       "path": "tests/fixtures/round5_journeys/oracles/song_local_refused_repair.json",
@@ -979,7 +979,7 @@
         "test": "core.round5_journeys",
         "what": "structural journey checks: step order, decisions, refusals and exports beside the canonical comparison"
       },
-      "why": "Round 5 journey oracles (canonical JSON incl. MGL/MIDI hashes of mock journeys); regenerated with update_goldens.py --class journeys"
+      "why": "Round 5 journey oracles (canonical JSON incl. MGL/MIDI hashes of mock journeys); regenerated with cmake -DCLASS=journeys -P cmake/goldens_update.cmake"
     },
     {
       "path": "tests/fixtures/workspace/schema/v1_negative.sql",
