@@ -350,18 +350,8 @@ if(Python3_FOUND)
     # .autonomy and skips those logs. The lock keeps the two apart without serializing the whole suite.
     set_tests_properties(governance.ledger_validator governance.baseline_negative PROPERTIES RESOURCE_LOCK mg_autonomy_evidence)
     # MG-258+: oracle.metric_families moved to tests/oracles/CMakeLists.txt (C++ oracle, MG-843).
-    # MG-273: independent recomputation of calibration quantiles, bands and held-out coverage.
-    add_test(NAME oracle.metric_calibration COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/oracles/calibration_oracle.py" "$<TARGET_FILE:mg_core_tests>" --program metric_tool)
-    set_tests_properties(oracle.metric_calibration PROPERTIES PASS_REGULAR_EXPRESSION "targets, 0 mismatches" TIMEOUT 600)
-    # MG-274: brute-force Pareto dominance and front oracle on synthetic objective vectors.
-    add_test(NAME oracle.multiobjective_ranking COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/oracles/ranking_oracle.py" "$<TARGET_FILE:mg_core_tests>" --program metric_tool)
-    set_tests_properties(oracle.multiobjective_ranking PROPERTIES PASS_REGULAR_EXPRESSION "policies, 0 mismatches")
-    # MG-285: brute-force signed-rank enumeration and Holm oracle on constructed differences (no ratings).
-    add_test(NAME oracle.study_statistics COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/oracles/study_stats_oracle.py" "$<TARGET_FILE:mg_core_tests>" --program study_tool)
-    set_tests_properties(oracle.study_statistics PROPERTIES PASS_REGULAR_EXPRESSION "cases, 0 mismatches")
-    # MG-287: independent Spearman, Kendall tau-b and Krippendorff alpha oracle on constructed data (no ratings).
-    add_test(NAME oracle.validity_statistics COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/oracles/validity_stats_oracle.py" "$<TARGET_FILE:mg_core_tests>" --program validity_tool)
-    set_tests_properties(oracle.validity_statistics PROPERTIES PASS_REGULAR_EXPRESSION "cases, 0 mismatches")
+    # MG-273, MG-274, MG-285, MG-287: oracle.metric_calibration, oracle.multiobjective_ranking, oracle.study_statistics
+    # and oracle.validity_statistics moved to tests/oracles/stats/Register.cmake (C++ oracle, MG-863).
     # Round 3 UX/design document checks (MG-309..MG-313).
     include("${CMAKE_CURRENT_SOURCE_DIR}/round3_ux.cmake")
     # Round 3 research review gate (MG-316).
