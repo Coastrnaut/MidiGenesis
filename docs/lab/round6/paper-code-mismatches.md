@@ -248,6 +248,14 @@ the paper, should change, the item is also planned as a Round 6 feature (R6 them
     loopback the drop-after-body case delivered one POST even before the fix. The paper keeps the pinned wording
     ("untested") and records the change in Table A1.
 
+27. **Fixture line endings and the X1 census** (reproducibility statement; RP-180 #1 and #7): fixture hashes failed on a
+    CRLF-converting checkout, three manifest entries were hashed as CRLF bytes, and X1 kept booleans, not output hashes.
+    Status 2026-12-05 (UTC): main 81d9f14a adds `.gitattributes` eol=lf for the MGL fixtures, experiment scripts,
+    `briefs.json` and `preregistration.json` (fresh CRLF clone: fixtures 20/20, scripts 10/12) and CTest
+    `regression.x1_census` with a negative test (132 hashes of the current main build, not the pin). research/paper
+    c26270ad re-recorded `briefs.json`, `x12_analyze.py` and `posthoc_x3_levels.py` as their stored LF bytes. Table A1
+    has both rows; the pinned reproducibility wording stays.
+
 ## Paths after the repository cleanup (2026-12-04 UTC)
 
 Engineering documents moved to `docs/lab/engineering/` at c9a05d51 (autocreator.md, round folders, benchmarks,
@@ -260,6 +268,8 @@ MG-869 (main e9bd49e2, 2026-12-05) deleted `run-gates.ps1`, `agent_slot.ps1`, `p
 `workspace_adr_check.py`, `source_register.py` and `register_layout_measure.py` and moved the DAW and Hyper-V scripts to
 `docs/lab/engineering/owner-tools/`; a8c8e427 removed stale script names from product code. The paper files cite none
 of these scripts as instructions; research-owned notes that still name them are listed for cleanup (proposed RP-181).
+RP-181 (research/paper 7bc7db2b, 2026-12-05) classified all 1086 listed research-owned lines: 845 history, 241 protected,
+none a run-instruction, so no document was edited (`docs/lab/process/stale-script-refs-rp181.md`).
 
 ## Already known to you (no action from this note)
 - argument-map.md lines 27 and 32-33 lack the one-machine scope (review-round4-C20).

@@ -4239,6 +4239,11 @@
    "date": "2026-12-05",
    "feature": "RP-181",
    "event": "done: 1086 scanned lines classified (history 845, protected 241, updated 0, noted 0, gone 0); no research-owned line instructs a reader to run a deleted script, so no document was edited; 1086/1086 lines byte-identical to eac7a8875; governance/docs ctest not run (no Release build in the research worktree)"
+  },
+  {
+   "date": "2026-12-05",
+   "feature": "RP-180",
+   "event": "post-pin: engineering merged RP-180 #1 (eol=lf .gitattributes) and #7 (regression.x1_census) at main 81d9f14a; research re-recorded 3 CRLF-hashed manifest entries as LF (c26270ad); Table A1 rows 20-21, mismatch item 27"
   }
  ]
 }
