@@ -130,8 +130,10 @@ where each required check string now lives.
   the content.
 - A moved page links back to a kept page or a data file that stays (`../guides/x.md` from
   `docs/lab/reference/guides/`): the link is rewritten to the real relative path.
-- A merged page and the public page that absorbs it both used to be linked: links go to the public page (section
-  anchor where one exists).
+- A merged page was linked: links from public pages go to the public page that absorbed it; links from lab pages and
+  moved pages go to the full lab copy (so their section anchors keep working).
+- A link carries a section anchor that the trimmed public page no longer has: the link goes to the full lab copy,
+  which keeps the section.
 - A page under `docs/lab` links into `docs/` (for example the owner walkthrough): its link to a moved page is rewritten.
 - Image links (`docs/guides/images/`) used only by the quickstart stay valid.
 - A check string required by a test sits in a section that the trim removes: it stays either on the public page (if it
@@ -154,7 +156,9 @@ where each required check string now lives.
 - **FR-004**: New public pages `docs/cli/README.md`, `docs/mcp/README.md` and `docs/architecture/README.md` are written
   from the merged sources; `docs/README.md` becomes an index of the public pages.
 - **FR-005**: Public pages are brief, plain and user-facing: no MG/RP ids, round names, ledger or agent/process talk.
-- **FR-006**: Every relative markdown link in public pages, moved pages, merged copies and live `docs/lab` pages that
+  One exception: the `## Status` section of `README.md` keeps the round and record markers and the per-round record
+  breakdown that an existing passing check requires (at most five lines).
+- **FR-006**: Every relative markdown link in public pages, moved pages, merged copies and every `docs/lab` page that
   pointed to a moved file resolves after the change; links are fixed in the same commit as the move that broke them.
 - **FR-007**: The `Supported revisions:` line of the MCP protocol page appears byte-identical in `docs/mcp/README.md`
   (and stays in the moved protocol page).
@@ -170,7 +174,10 @@ where each required check string now lives.
   images, JSON data under `docs/` and existing `docs/lab` organisation stay where they are.
 - **FR-011**: No `SECURITY.md` is added. No tracked Python is added; any helper lives in the gitignored `out/` folder.
 - **FR-012**: The change is delivered on its own branch in scoped commits (one per Spec Kit step and per move group),
-  pushed, not merged into main.
+  pushed, not merged into main. Committed text carries no personal paths and no co-author or AI attribution.
+- **FR-013**: The state of the existing doc-related checks is measured on the branch base and on the final branch;
+  every check that passes on the base and fails on the branch is listed with its reason in `status.md` and in the
+  follow-up file.
 
 ### Key Entities
 
@@ -201,7 +208,7 @@ where each required check string now lives.
 - Root files trimmed in place keep their full originals at `docs/lab/reference/root/README.md` and
   `docs/lab/reference/root/CONTRIBUTING.md` (a mirror of `docs/` paths cannot hold root files).
 - `scripts/README.md` and `scripts/experiments/README.md` are folder readmes that stay unchanged apart from link
-  fixes (see Clarifications).
+  fixes (see Clarifications); `examples/README.md` likewise.
 - Checks that read moved paths will fail on this branch until engineering's follow-up lands; this is expected and
   reported, not fixed here.
 - `docs/lab/**` is not link-checked by the product checks; the throwaway checker covers it for this change.
