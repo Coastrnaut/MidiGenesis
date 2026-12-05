@@ -253,3 +253,10 @@ foreach(_mg842_t cmake refusals)
                          PASS_REGULAR_EXPRESSION "r6_agent_slot_${_mg842_t}: OK"
                          FAIL_REGULAR_EXPRESSION "(^|[\r\n])FAIL ")
 endforeach()
+
+# Machine-wide build token wrapper (owner approval C, 2026-12-05): exit codes pass through, try/wait/busy/release.
+add_test(NAME governance.build_token
+         COMMAND "${CMAKE_COMMAND}" "-DROOT=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/build_token"
+                 -P "${CMAKE_CURRENT_LIST_DIR}/build_token_test.cmake")
+set_tests_properties(governance.build_token PROPERTIES TIMEOUT 120
+                     PASS_REGULAR_EXPRESSION "build token: OK [(]7 cases[)]")
