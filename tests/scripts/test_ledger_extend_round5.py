@@ -21,7 +21,20 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import ledger as L  # noqa: E402
 import feature_evidence  # noqa: E402
 import final_reconcile  # noqa: E402
-import handoff_check  # noqa: E402
+
+
+def handoff_check(root, ledger):
+    """MG-851: the Round 3/4 handoff check is `mg_repo_check handoff` (binary path in MG_REPO_CHECK_EXE, set by
+    CTest); returns (errors, info) as scripts/handoff_check.py check(root, ledger=...) did."""
+    exe = os.environ.get("MG_REPO_CHECK_EXE")
+    if not exe:
+        raise unittest.SkipTest("MG_REPO_CHECK_EXE is not set (run through CTest)")
+    r = subprocess.run([exe, "handoff", "--root", str(root), "--ledger", str(ledger)], capture_output=True, text=True,
+                       encoding="utf-8", errors="replace", timeout=300)
+    lines = r.stdout.splitlines()
+    if r.returncode not in (0, 1):
+        raise AssertionError(f"mg_repo_check handoff exit {r.returncode}: {r.stdout}{r.stderr}")
+    return [l for l in lines if l.startswith("ERROR ")], [l for l in lines if l.startswith("info: ")]
 import speckit_feature  # noqa: E402
 
 TOOL = ROOT / "scripts" / "ledger.py"
@@ -400,7 +413,7 @@ class ReportsTest(unittest.TestCase):
             p = Path(tmp) / "ledger.json"
             for d in (self.pre, self.post):
                 p.write_text(json.dumps(d), encoding="utf-8")
-                errs, info = handoff_check.check(ROOT, ledger=p)
+                errs, info = handoff_check(ROOT, p)
                 self.assertEqual(errs, [], "\n".join(errs))
             self.assertTrue(any("MG-612..MG-643" in i for i in info), info)
 
