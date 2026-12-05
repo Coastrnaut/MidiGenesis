@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """RP-173 integrity test: the reconcile and readiness tools have no side effects (MG-643 FR-010, MG-619 FR-016).
 
-Runs the read-only modes of scripts/final_reconcile.py and scripts/round5_migration_check.py against the live tree, each inside a guard process (this file with --guard) that:
+Runs the read-only modes of the repository's Python reconcile tools (listed in TOOLS; none since MG-867 retired the
+final reconciliation and the Round 5 migration audit) against the live tree, each inside a guard process (this file
+with --guard) that:
   * blocks and records every socket connect / name lookup (an audit hook plus socket.socket.connect,
     socket.socket.connect_ex and socket.create_connection patched to raise);
   * blocks and records every child process except read-only git subcommands and the repository's own Python scripts,
@@ -9,8 +11,8 @@ Runs the read-only modes of scripts/final_reconcile.py and scripts/round5_migrat
   * records every file opened for writing, removed, renamed or created outside the system temp directory.
 The Round 5 handoff check (`mg_repo_check round5-handoff`, live check and --self-test; MG-851) and the release readiness
 gate (`mg_repo_check release-readiness verify` and `check`; MG-857) are native programs the guard cannot hook; they run
-with the before/after checks below. final_reconcile.py reads the readiness summary from `mg_repo_check
-release-readiness summary`, the one native child the guard lets through (exactly MG_REPO_CHECK_EXE with those words).
+with the before/after checks below, as does the read-only readiness summary (`mg_repo_check release-readiness
+summary`), the one native child the guard lets a guarded Python tool start (exactly MG_REPO_CHECK_EXE with those words).
 Around each tool run the test also asserts that the git tags, this checkout's HEAD and .autonomy/ledger.json are
 byte-identical before and after.
 
@@ -34,11 +36,9 @@ HERE = Path(__file__).resolve()
 ROOT = HERE.parents[2]
 LEDGER = ROOT / ".autonomy" / "ledger.json"
 
-TOOLS: list[list[str]] = [
-    ["scripts/final_reconcile.py", "verify"],
-    ["scripts/final_reconcile.py", "check"],
-    ["scripts/round5_migration_check.py", "check"],
-]
+# MG-867 (R6-291): the final reconciliation and the Round 5 migration audit are retired (last verdicts in
+# docs/lab/engineering/rounds/round6/retired-checks.md); the guard stays for any later Python reconcile tool.
+TOOLS: list[list[str]] = []
 
 # MG-851: the Round 5 handoff check is `mg_repo_check round5-handoff` (C++, binary path in MG_REPO_CHECK_EXE). The
 # Python guard can only hook Python processes, so these runs keep the before/after checks of the git tags, HEAD and
@@ -48,6 +48,7 @@ NATIVE_TOOLS: list[list[str]] = [
     ["round5-handoff", "--self-test"],
     ["release-readiness", "verify"],  # MG-857: was scripts/release_readiness.py verify/check under the guard
     ["release-readiness", "check"],
+    ["release-readiness", "summary"],  # MG-867: was reached through the retired final reconciliation
 ]
 
 LINT_SOURCES = ["src/mgl/lint.cpp", "include/midigenesis/mgl/lint.h"]
@@ -151,7 +152,7 @@ def guard_main(argv: list[str]) -> int:
             elif (argv_ and os.environ.get("MG_REPO_CHECK_EXE")
                   and os.path.normcase(argv_[0]) == os.path.normcase(os.environ["MG_REPO_CHECK_EXE"])
                   and argv_[1:3] == ["release-readiness", "summary"]):
-                pass  # MG-857: the read-only readiness summary of final_reconcile.py (native, checked in NATIVE_TOOLS)
+                pass  # MG-857: the read-only readiness summary (native, checked in NATIVE_TOOLS)
             elif exe in ("git", "git.exe"):
                 why = git_violation(argv_[1:])
                 if why:

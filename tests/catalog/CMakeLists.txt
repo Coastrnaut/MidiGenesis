@@ -11,8 +11,7 @@ add_test(NAME benchmark.round1_baseline COMMAND mg_core_tests baseline_tool chec
 if(Python3_FOUND)
     add_test(NAME benchmark.round1_tool_mutation COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_baseline_tool.py")
     set_tests_properties(benchmark.round1_tool_mutation PROPERTIES ENVIRONMENT "MG_BASELINE_TOOL=$<TARGET_FILE:mg_core_tests>;MG_BASELINE_TOOL_PROGRAM=baseline_tool")
-    add_test(NAME benchmark.round1_audit_unit COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_benchmark_audit.py")
-    add_test(NAME benchmark.round1_audit COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/benchmark_audit.py" --check-stale)
+    # MG-867 (R6-291): the round-1 benchmark audit is retired; last verdicts in docs/lab/engineering/rounds/round6/retired-checks.md.
 endif()
 mg_test_program(mg_core_tests catalog_tool tools/catalog_tool.cpp)
 target_link_libraries(catalog_tool PRIVATE mg_core)

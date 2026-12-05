@@ -38,8 +38,9 @@ constexpr const char* kSpend = ".autonomy/evidence/real-runs-20261201/spend.md";
 constexpr const char* kCheckpoints = ".autonomy/checkpoints";
 constexpr const char* kLedger = ".autonomy/ledger.json";
 const char* const kHolds[] = {"MG-010", "MG-135"};
+// MG-867: the final reconciliation command is no longer required (retired; docs/lab/engineering/rounds/round6/
+// retired-checks.md).
 const char* const kResume[] = {"git pull --ff-only origin main", "python scripts/ledger.py validate",
-                               "python -I scripts/final_reconcile.py verify",
                                "python -I scripts/release_readiness.py verify", "python -I scripts/handoff_check.py"};
 const char* const kPromptNames[] = {"CLAUDE.md", ".autonomy/ledger.json", ".autonomy/checkpoints/"};
 const std::vector<std::pair<std::string, std::string>> kTopics = {
@@ -66,7 +67,7 @@ const std::set<std::string>& realGates() {
     return g;
 }
 
-// ROUND4_OWNER_CHECKS keys of scripts/final_reconcile.py (verbatim copy, in order).
+// ROUND4_OWNER_CHECKS keys of the retired final reconciliation (verbatim copy, in order; MG-867).
 const char* const kRound4OwnerChecks[] = {"NR-R4",     "HC-R4",      "AX-R4",       "SCREENSHOT-REVIEW",
                                           "LISTENING", "MIDI-DEVICE", "GPU-CONSOLE", "CLEAN-VM",
                                           "POWER-CUT", "ABLETON-IMPORT"};
