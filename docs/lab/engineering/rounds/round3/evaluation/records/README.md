@@ -16,4 +16,4 @@ Rules enforced by `python -I scripts/evaluation_protocol_check.py`:
   record `C<n>`.
 - No names, e-mail addresses or user-profile paths; the forbidden wording of the protocol applies without exemption.
 MG-569 checklist items use `AU<n>-`, `US<n>-`, `AC<n>-` or `HW<n>-<YYYY-MM-DD>.md` with the record form in
-[owner-walkthrough.md](../owner-walkthrough.md#record-form), checked by `python -I scripts/owner_walkthrough_check.py`.
+[owner-walkthrough.md](../owner-walkthrough.md#record-form), checked by `mg_repo_check owner-walkthrough`.
