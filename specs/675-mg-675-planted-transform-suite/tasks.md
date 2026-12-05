@@ -54,3 +54,7 @@ test file, so no [P] tasks. US2 and US3 depend on US1's planting.
 ## Implementation strategy
 
 MVP = US1 (labels). US2 adds goldens, US3 the verifier; all three are required for the ledger acceptance.
+
+## Phase 7: Convergence
+
+- [X] T017 Document the transpose direction fallback (seed-chosen direction, the other direction when a pitch would leave 0..127) in specs/675-mg-675-planted-transform-suite/contracts/planted-labels.md per FR-009 (partial)

@@ -58,7 +58,7 @@ Machine-readable form: [planted-labels.schema.json](planted-labels.schema.json).
 
 | Transform | Fields | L1 | L2 | L3 | L4 |
 |---|---|---|---|---|---|
-| transpose | `semitones` (signed; direction seed-chosen) | ±2 | ±4 | ±5 | ±7 |
+| transpose | `semitones` (signed; direction seed-chosen, the other direction when a pitch would leave 0..127) | ±2 | ±4 | ±5 | ±7 |
 | re_rhythm | `fraction`, `changed` (IOIs changed), `ioi_set` | 1/4 | 2/4 | 3/4 | 4/4 |
 | ornament | `ornaments`, `neighbour_semitones` (2), `grace_ticks` (ppq/4) | 1 | 2 | 3 | 4 |
 | inner_voice | `velocity_offset`, `octave_shift` (semitones, multiple of 12) | 0 | -10 | -20 | -30 |
