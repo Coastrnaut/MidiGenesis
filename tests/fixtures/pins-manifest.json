@@ -807,6 +807,18 @@
       "why": "MG-659: per-file content hashes of the Round 6 fixture set (input file integrity)"
     },
     {
+      "path": "tests/fixtures/r6/spend_safety/mg286/cells.jsonl",
+      "class": "input",
+      "count": 326,
+      "why": "RP-179 C12-R1: byte-exact copies of the recorded MG-286 real Claude run (plan, MIDI and system prompt hashes are recorded provenance) read by core.budget_estimate_vs_recorded; input data, not output pins"
+    },
+    {
+      "path": "tests/fixtures/r6/spend_safety/mg286/result.json",
+      "class": "input",
+      "count": 1,
+      "why": "RP-179 C12-R1: byte-exact copies of the recorded MG-286 real Claude run (plan, MIDI and system prompt hashes are recorded provenance) read by core.budget_estimate_vs_recorded; input data, not output pins"
+    },
+    {
       "path": "tests/fixtures/r6_decompile_overlap/x8/SOURCES.md",
       "class": "input",
       "count": 2,
