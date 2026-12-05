@@ -1,0 +1,49 @@
+# Batch R6-282 (MG-857): release tools, the offline probe and the release readiness gate; parity record
+# tests/repo_check/parity/r6-282.json. The old registrations lived in tests/regression/CMakeLists.txt,
+# tests/round4_online.cmake and tests/governance/CMakeLists.txt; names, pass expressions, conditions and timeouts are
+# kept. The full offline release regression is cmake/release_regression.cmake (opt-in, was scripts/release_regression.ps1).
+# A literal "(" is written [(]: a backslash escape does not survive the mg_add_repo_check argument list (a group
+# parenthesis stays as it is).
+
+# MG-297: offline probe self-test: a seeded loopback child is detected, a quiet control is clean and the proxy sink
+# counts an attempt (was scripts/offline_probe.py selftest). The observer reads the Windows connection tables
+# (tools/repo_check/checks/offline_probe_os.cpp); elsewhere it reports "observer unavailable" (exit 2).
+mg_add_repo_check(NAME governance.offline_probe_selftest CHECK offline-probe ARGS selftest
+    PASS_REGULAR_EXPRESSION "offline_probe selftest: OK")
+set_tests_properties(governance.offline_probe_selftest PROPERTIES TIMEOUT 120)
+# The former tests/scripts/test_offline_probe.py: classification, scrubbing and verdict cases, the seeded and quiet
+# children under watch, exit-code expectations and the proxy sink (tests/repo_check/r6-282/offline_probe_driver.cmake).
+add_test(NAME governance.offline_probe_negative
+    COMMAND ${CMAKE_COMMAND}
+        "-DEXE=$<TARGET_FILE:mg_repo_check>"
+        "-DROOT=${PROJECT_SOURCE_DIR}"
+        -P "${CMAKE_CURRENT_SOURCE_DIR}/repo_check/r6-282/offline_probe_driver.cmake")
+set_tests_properties(governance.offline_probe_negative PROPERTIES TIMEOUT 300
+    PASS_REGULAR_EXPRESSION "test_offline_probe: OK")
+set_property(GLOBAL APPEND PROPERTY MG_REPO_CHECK_REGISTRATIONS "governance.offline_probe_negative\toffline-probe")
+if(Python3_FOUND AND MIDIGENESIS_BUILD_QT AND TARGET midigenesis_studio AND TARGET midigenesis_mcp)
+    # Offline smoke of the built (unpackaged) CLI, MCP server and studio under the endpoint observer; the MCP step runs
+    # tests/scripts/mcp_end_to_end.py with this Python.
+    mg_add_repo_check(NAME release.offline_smoke CHECK offline-probe
+        ARGS smoke --origin build-tree --cli $<TARGET_FILE:midigenesis> --mcp $<TARGET_FILE:midigenesis_mcp>
+             --studio $<TARGET_FILE:midigenesis_studio> --qt-bin "${MG_QT_BIN_DIR}"
+             --out "${CMAKE_CURRENT_BINARY_DIR}/offline_smoke_$<CONFIG>.json" --python "${Python3_EXECUTABLE}"
+        PASS_REGULAR_EXPRESSION "offline smoke: OFFLINE")
+endif()
+if(MIDIGENESIS_BUILD_QT AND Python3_FOUND AND WIN32)
+    # MG-585: the launched studio with the AI offer pending (not accepted) opens no outbound connection.
+    mg_add_repo_check(NAME release.offline_pre_acceptance CHECK offline-probe
+        ARGS pre-acceptance --studio $<TARGET_FILE:midigenesis_studio> --qt-bin "${MG_QT_BIN_DIR}"
+             --out "${CMAKE_CURRENT_BINARY_DIR}/offline_pre_acceptance_$<CONFIG>.json"
+        PASS_REGULAR_EXPRESSION "pre-acceptance: NO OUTBOUND CONNECTION")
+    set_tests_properties(release.offline_pre_acceptance PROPERTIES RUN_SERIAL TRUE)
+endif()
+
+# MG-571: release readiness gate (was scripts/release_readiness.py). The negative test is the former
+# tests/scripts/test_release_readiness.py (planted cases on synthetic temp repositories); the live verify prints one
+# status per area, lists owner-pending items and keeps the release on HOLD; only integrity errors fail.
+mg_add_repo_check(NAME governance.release_readiness_negative CHECK release-readiness ARGS --self-test
+    PASS_REGULAR_EXPRESSION "release-readiness self-test: OK")
+set_tests_properties(governance.release_readiness_negative PROPERTIES TIMEOUT 600)
+mg_add_repo_check(NAME governance.release_readiness CHECK release-readiness ARGS verify
+    PASS_REGULAR_EXPRESSION "release readiness integrity: OK[\r\n]+release readiness: (go|pending|no-go). release: HOLD [(]OD-4[)]")
