@@ -174,7 +174,8 @@ passes.
 - **FR-008**: Callers of the deleted scripts (the six smoke drivers, the MG-551 runner and the owner GPU check
   scripts) MUST call the subcommands instead; no tracked file may still invoke a deleted script.
 - **FR-009**: The new code MUST be portable standard C++20 plus CMake and CTest: no Windows-only headers or calls, no
-  `cmd` or `powershell` in the new code or its CMake, Qt-free, offline, no process start, no download.
+  `cmd` or `powershell` in the new code or its CMake, Qt-free, offline (zero outbound connections, 0 USD, per
+  Clarifications), no process start, no download.
 - **FR-010**: Evidence files MUST contain no user home path or e-mail address.
 
 ### Key Entities
