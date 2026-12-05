@@ -852,8 +852,9 @@ Result<std::vector<ExportFile>> exportBundle(const Album& a, std::string_view re
     for (std::size_t i = 0; i < a.tracks.size(); ++i) {
         const Track& t = a.tracks[i];
         const std::string stem = trackFileStem(i + 1, t);
-        const auto smf = midi::writeSmf(midi::compositionToSmf(*inputs[i].score));
-        ExportFile mid{stem + ".mid", std::string(smf.begin(), smf.end()), {}};
+        midi::SmfExportReport midiReport;  // MG-830: shown by the CLI, never written into the album folder
+        const auto smf = midi::writeSmf(midi::compositionToSmf(*inputs[i].score, midi::SmfExportVersion::V3, &midiReport));
+        ExportFile mid{stem + ".mid", std::string(smf.begin(), smf.end()), {}, std::move(midiReport)};
         mid.sha256 = sha256Hex(mid.bytes);
         auto text = mgl::formatText(*inputs[i].plan);
         if (!text.ok()) return R::fail("ws.album.export", "the plan of track '" + t.id + "' cannot be written as MGL text; nothing was exported");
