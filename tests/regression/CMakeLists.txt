@@ -75,15 +75,8 @@ target_link_libraries(quality_probe PRIVATE mg_core)
 mg_apply_flags(quality_probe)
 add_test(NAME core.quality_probe COMMAND mg_core_tests quality_probe)
 set_tests_properties(core.quality_probe PROPERTIES PASS_REGULAR_EXPRESSION "quality_probe: OK")
-if(Python3_FOUND)
-    # Default runs check the committed report's internal consistency only; the release check
-    # (`quality_gate.py check --build-dir ... --probe ...`) also requires every registered test in the recorded run.
-    add_test(NAME governance.quality_gate COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/quality_gate.py" check)
-    set_tests_properties(governance.quality_gate PROPERTIES PASS_REGULAR_EXPRESSION "quality gate report: OK" TIMEOUT 600)
-    add_test(NAME governance.quality_gate_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/mg_unittest_parallel.py" "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_quality_gate.py")
-    set_tests_properties(governance.quality_gate_negative PROPERTIES TIMEOUT 1200 ENVIRONMENT
-        "MG_BUILD_DIR=${CMAKE_BINARY_DIR};MG_CONFIG=$<CONFIG>;MG_PROBE=$<TARGET_FILE:mg_core_tests>;MG_PROBE_PROGRAM=quality_probe")
-endif()
+# governance.quality_gate(_negative): mg_repo_check quality-gate through cmake/QualityGate.cmake,
+# tests/repo_check/batches/r6-283.cmake (MG-858); the negative suite still uses this tree's quality_probe.
 
 # ---- MG-297 offline release regression: fast parts only (the full run is scripts/release_regression.ps1, opt-in) ----
 if(Python3_FOUND)
