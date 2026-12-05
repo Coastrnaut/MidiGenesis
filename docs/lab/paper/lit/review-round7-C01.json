@@ -1,8 +1,8 @@
 {
  "reviewer": "independent-review-round7-C01",
  "date": "2026-12-03",
- "scope": "Round-7 independent re-review of C01 (RP-038..RP-041, RP-118) for commit 69c574b4, which answers review-round6-C01 and redteam-C01-R3R4. Covers the reframed R3 and narrowed R4 texts, argument_notes and statuses, the new revised_claim and counterargument, every revision-3 entry merged from redteam-RP-138 (SCAP link; Hallucination Snowball, Underspecification, BEAVER, Stechly, Mustango, Wang contrary under R3; MusicConstraintBench Table 23 link and Text2midi, Text2Score, SCG, Anticipation-RNN, Mustango, Wang contrary under R4), the changed nl2spec, NL2TL, MuseCoco, Text2Score, MuseBarControl links, the R1 argument_note (Text2midi TBT, MuseBarControl), redteam_response (CL-R6-01..08, R1-R6-01, R3-R6-01..20, R4-R6-01..21), the search-log and screening additions and argument-nodes/C01.md. Sorts after review-round6-C01, so its verdicts override earlier ones for the same reason and work_key.",
- "method": "git show 69c574b4 and a key-by-key diff of lit/C01.json against 69c574b4^. Recomputed sha256 for every revision-3 entry's cached PDF in C:/GIT/MidiGenesis/docs/pdf (all match). Extracted 16 PDFs with pdftotext -layout and -raw and read every locator myself (MusicConstraintBench Table 23, Table 2, Sec 5.6, p.19; Text2Score Table 2, Table 4, pp.5-7; nl2spec published Table 1 and pp.390-392; NL2TL Sec 1 and Table 2; MuseCoco Tables 5-6, 9-10, 12-13; MuseBarControl Tables 1-2 and Sec 5.2; Text2midi Table 2; SCAP Table 2; Hallucination Snowball, Underspecification, BEAVER abstracts and Sec 1; Stechly Table 1 and p.7 text; Mustango Table 2 and App. C; Wang Secs 5.1-5.2; SCG Tables 3-4; Anticipation-RNN Sec 4). Identity via DataCite (9 arXiv DOIs) and Crossref (5 published DOIs). OpenAlex with the bearer header returned HTTP 429 (daily_budget); no keyless call was made. Counts simulated with tools/integrate.py on a scratch copy of the paper directory. Directness rule for C01 as in round 6: measured on symbolic music = direct; non-music, audio or a trained non-LLM extractor = indirect.",
+ "scope": "Round-7 independent re-review of C01 (RP-038..RP-041, RP-118) for commit ef7b6272, which answers review-round6-C01 and redteam-C01-R3R4. Covers the reframed R3 and narrowed R4 texts, argument_notes and statuses, the new revised_claim and counterargument, every revision-3 entry merged from redteam-RP-138 (SCAP link; Hallucination Snowball, Underspecification, BEAVER, Stechly, Mustango, Wang contrary under R3; MusicConstraintBench Table 23 link and Text2midi, Text2Score, SCG, Anticipation-RNN, Mustango, Wang contrary under R4), the changed nl2spec, NL2TL, MuseCoco, Text2Score, MuseBarControl links, the R1 argument_note (Text2midi TBT, MuseBarControl), redteam_response (CL-R6-01..08, R1-R6-01, R3-R6-01..20, R4-R6-01..21), the search-log and screening additions and argument-nodes/C01.md. Sorts after review-round6-C01, so its verdicts override earlier ones for the same reason and work_key.",
+ "method": "git show ef7b6272 and a key-by-key diff of lit/C01.json against ef7b6272^. Recomputed sha256 for every revision-3 entry's cached PDF in C:/GIT/MidiGenesis/docs/pdf (all match). Extracted 16 PDFs with pdftotext -layout and -raw and read every locator myself (MusicConstraintBench Table 23, Table 2, Sec 5.6, p.19; Text2Score Table 2, Table 4, pp.5-7; nl2spec published Table 1 and pp.390-392; NL2TL Sec 1 and Table 2; MuseCoco Tables 5-6, 9-10, 12-13; MuseBarControl Tables 1-2 and Sec 5.2; Text2midi Table 2; SCAP Table 2; Hallucination Snowball, Underspecification, BEAVER abstracts and Sec 1; Stechly Table 1 and p.7 text; Mustango Table 2 and App. C; Wang Secs 5.1-5.2; SCG Tables 3-4; Anticipation-RNN Sec 4). Identity via DataCite (9 arXiv DOIs) and Crossref (5 published DOIs). OpenAlex with the bearer header returned HTTP 429 (daily_budget); no keyless call was made. Counts simulated with tools/integrate.py on a scratch copy of the paper directory. Directness rule for C01 as in round 6: measured on symbolic music = direct; non-music, audio or a trained non-LLM extractor = indirect.",
  "links": [
   {
    "reason": "C01-R3",
@@ -105,7 +105,7 @@
    "work_key": "doi:10.48550/arxiv.2607.11334",
    "reviewer": "independent-review-round7-C01",
    "identity": "ok (DataCite; OpenAlex W7168327706 as recorded)",
-   "locator_checked": "yes (unchanged in 69c574b4)",
+   "locator_checked": "yes (unchanged in ef7b6272)",
    "finding_accurate": "yes",
    "verdict": "supports",
    "directness": "direct",
@@ -267,13 +267,13 @@
    "id": "C01-R1",
    "countable_links": 5,
    "direct_links": 5,
-   "comment": "Links unchanged in 69c574b4; round-6 verdicts stand. Only the argument_note and R1-R6-01 changed, and they now repeat the false '40.63% untrained' chord figure (see MuseBarControl)."
+   "comment": "Links unchanged in ef7b6272; round-6 verdicts stand. Only the argument_note and R1-R6-01 changed, and they now repeat the false '40.63% untrained' chord figure (see MuseBarControl)."
   },
   {
    "id": "C01-R2",
    "countable_links": 4,
    "direct_links": 2,
-   "comment": "Unchanged in 69c574b4."
+   "comment": "Unchanged in ef7b6272."
   },
   {
    "id": "C01-R3",
@@ -415,7 +415,7 @@
  ],
  "redteam_needed": {
   "needed": false,
-  "scope": "C01-R3 and C01-R4 as reworded in 69c574b4",
+  "scope": "C01-R3 and C01-R4 as reworded in ef7b6272",
   "why": "redteam-C01-R3R4 has run and every finding is answered on record. The reframed R3 adopts the review's proposal and concedes the red team's points; a new red team is not needed if the fixes above are applied."
  },
  "claims": [

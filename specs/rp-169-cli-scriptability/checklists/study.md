@@ -46,7 +46,7 @@ Ownership: `[x]` means the reviewer judged the requirements-quality criterion me
 
 ## Dependencies and Assumptions
 
-- [x] CHK021 - Is the pin identity (build 6e97dd06) stated as an assumption with how it is recorded? [Assumption, Spec §Assumptions]
+- [x] CHK021 - Is the pin identity (build f30c9b8d) stated as an assumption with how it is recorded? [Assumption, Spec §Assumptions]
 - [x] CHK022 - Is the dependency on prompts.md as the ownership source stated? [Dependency, Spec §Assumptions]
 
 ## Notes

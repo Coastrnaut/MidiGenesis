@@ -88,4 +88,4 @@ runs tools/integrate.py.
 ## Phase 9: Convergence (review-round5-C19)
 
 - [X] T028 Reword cache_source_note on the Agnew et al. link and contrary duplicate (scripted download succeeded with equal sha256 in review-round5-C19), with wording_log entries, per review-round5-C19 issue 2 (contradicts)
-- [X] T029 Correct src/qt/worker.cpp:92 to :90 in reasons[C19-R3].argument_note and the round-4 review_response item (verified on origin/main a3408665), and add review-round5 items with answer_type to reasons[C19-R3].review_response, per review-round5-C19 issue 4 (contradicts)
+- [X] T029 Correct src/qt/worker.cpp:92 to :90 in reasons[C19-R3].argument_note and the round-4 review_response item (verified on origin/main ef73eb90), and add review-round5 items with answer_type to reasons[C19-R3].review_response, per review-round5-C19 issue 4 (contradicts)

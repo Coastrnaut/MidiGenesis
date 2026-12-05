@@ -1,6 +1,6 @@
 # RP-180 answers, H6 (C19 C20)
 
-Applied 2026-12-05 against the verifier files `lit/review-round16-{rse,law,daw}.json` (code facts at 6e97dd06). Rows
+Applied 2026-12-05 against the verifier files `lit/review-round16-{rse,law,daw}.json` (code facts at f30c9b8d). Rows
 marked "cross-group" were grouped elsewhere but change only C19 or C20, which only H6 writes; rse-03, rse-04 and rse-08
 were added by the lead's instruction, law-02 and law-07 (C19 parts) by the answer agent as a reversible default.
 

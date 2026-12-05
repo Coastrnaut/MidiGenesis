@@ -22,9 +22,9 @@
    "id": "C-001",
    "section": "4.1",
    "line": 331,
-   "text": "Plan committed at d45e6eb6 (2026-12-03 04:36 UTC), 11 minutes before the first logged run",
+   "text": "Plan committed at 8e671c2c (2026-12-03 04:36 UTC), 11 minutes before the first logged run",
    "kind": "number",
-   "source_checked": "git log d45e6eb6 (04:36:45 UTC); out/paper-exp/run1/attempts.jsonl first utc 2026-12-03T04:47:16Z (10.5 min later)",
+   "source_checked": "git log 8e671c2c (04:36:45 UTC); out/paper-exp/run1/attempts.jsonl first utc 2026-12-03T04:47:16Z (10.5 min later)",
    "verdict": "verified",
    "correct_value": null,
    "note": ""
@@ -46,7 +46,7 @@
    "line": 334,
    "text": "Plan does not name the X4 fault types; X4 harness committed after the X4 run",
    "kind": "other_fact",
-   "source_checked": "preregistration.json experiments[X4].procedure; exp/x4_run.py first commit c9e2391a 04:56:44 UTC vs out/paper-exp/run1/attempts_x4.jsonl 04:51:03-04:53:20Z",
+   "source_checked": "preregistration.json experiments[X4].procedure; exp/x4_run.py first commit dae20ac6 04:56:44 UTC vs out/paper-exp/run1/attempts_x4.jsonl 04:51:03-04:53:20Z",
    "verdict": "verified",
    "correct_value": null,
    "note": ""
@@ -57,7 +57,7 @@
    "line": 334,
    "text": "X8 has its own plan, committed before its run",
    "kind": "other_fact",
-   "source_checked": "582394f2 committed 23:53:39 UTC vs out/paper-exp/x8/manifest.json first_command_utc 23:54:48Z",
+   "source_checked": "0f939fec committed 23:53:39 UTC vs out/paper-exp/x8/manifest.json first_command_utc 23:54:48Z",
    "verdict": "verified",
    "correct_value": null,
    "note": ""
@@ -66,9 +66,9 @@
    "id": "C-005",
    "section": "4.2",
    "line": 340,
-   "text": "Source pinned at 6e97dd06; diff of all source, test and build paths against the pin was empty",
+   "text": "Source pinned at f30c9b8d; diff of all source, test and build paths against the pin was empty",
    "kind": "code_statement",
-   "source_checked": "git diff 6e97dd06 c3d16288 -- src include CMakeLists.txt CMakePresets.json cmake tests: empty; artifact-manifest.json source_sha and worktree_head_at_run",
+   "source_checked": "git diff f30c9b8d c35938de -- src include CMakeLists.txt CMakePresets.json cmake tests: empty; artifact-manifest.json source_sha and worktree_head_at_run",
    "verdict": "verified",
    "correct_value": null,
    "note": ""
@@ -123,7 +123,7 @@
    "line": 349,
    "text": "24 briefs from a seeded generator before any run; example 'Jig instrumental in F# major at 111 BPM...'",
    "kind": "number",
-   "source_checked": "exp/briefs.json (n 24, seed 20261203, B01 prose identical), committed c3d16288 04:47:13 UTC before the first run 04:47:16Z",
+   "source_checked": "exp/briefs.json (n 24, seed 20261203, B01 prose identical), committed c35938de 04:47:13 UTC before the first run 04:47:16Z",
    "verdict": "verified",
    "correct_value": null,
    "note": ""
@@ -178,7 +178,7 @@
    "line": 367,
    "text": "Deviations file has 22 entries: 1-7 during the runs, 8-16 after the review, 17-21 later the same day, 22 after the X8 run",
    "kind": "number",
-   "source_checked": "deviations.md items 1-22; git log -- deviations.md: c3d16288, 0bf8b53a, c9e2391a (12-03 04:47-04:56 UTC), 35123221 (05:47 UTC), 4efcb905..5651840d (18:24-22:38 UTC 12-03), 48d7577b (00:49 UTC 12-04, after the X8 run at 23:55Z)",
+   "source_checked": "deviations.md items 1-22; git log -- deviations.md: c35938de, 942a754c, dae20ac6 (12-03 04:47-04:56 UTC), aee01525 (05:47 UTC), c627f560..e28e6c91 (18:24-22:38 UTC 12-03), 9c03fd8f (00:49 UTC 12-04, after the X8 run at 23:55Z)",
    "verdict": "verified",
    "correct_value": null,
    "note": ""
@@ -266,7 +266,7 @@
    "line": 399,
    "text": "Library transcendental functions: log and cosine in the Gaussian sampler, sine and cosine in four chaotic engines",
    "kind": "code_statement",
-   "source_checked": "src/core/random.cpp:73@6e97dd06 (std::log, std::cos); src/generators/dynamical_systems.cpp:48,55,73,78@6e97dd06 (four maps with sin/cos)",
+   "source_checked": "src/core/random.cpp:73@f30c9b8d (std::log, std::cos); src/generators/dynamical_systems.cpp:48,55,73,78@f30c9b8d (four maps with sin/cos)",
    "verdict": "verified",
    "correct_value": null,
    "note": "List is not exhaustive: the pinned engines also call std::exp, std::pow and std::sin elsewhere (melody.cpp:45, catalog.cpp:157/805/813/818, spectral_mappings.cpp:48/131, math_engines.cpp:379-387, local_refinement.cpp:206-207). The sentence does not say 'only'; 'for example' would be safer."
@@ -497,7 +497,7 @@
    "line": 462,
    "text": "MIDI export rewrites these silently",
    "kind": "code_statement",
-   "source_checked": "src/midi/smf.cpp:231-250,317@6e97dd06 resolveSameKeyOverlaps (returns void, no warning); include/midigenesis/midi/smf.h:52-58@6e97dd06",
+   "source_checked": "src/midi/smf.cpp:231-250,317@f30c9b8d resolveSameKeyOverlaps (returns void, no warning); include/midigenesis/midi/smf.h:52-58@f30c9b8d",
    "verdict": "verified",
    "correct_value": null,
    "note": ""
@@ -673,7 +673,7 @@
    "line": 514,
    "text": "Harness (real_validation bench, fallback off) allowed up to two repair turns, the product one; recorded MIDI hash export version 1",
    "kind": "code_statement",
-   "source_checked": "real-run-meta.json matched_budget.repairs 2; src/evolution/comparative_benchmark.cpp:86-91,529-569@15ddf6f1 (direct mgl::compile, no fallback path; maxRepairs loop; midiHash via unversioned compositionToSmf, pre-v2); include/midigenesis/orchestration/llm_song_plan.h:49@6e97dd06 kMaxLlmPlanRepairTurns = 1",
+   "source_checked": "real-run-meta.json matched_budget.repairs 2; src/evolution/comparative_benchmark.cpp:86-91,529-569@d1a4b24a (direct mgl::compile, no fallback path; maxRepairs loop; midiHash via unversioned compositionToSmf, pre-v2); include/midigenesis/orchestration/llm_song_plan.h:49@f30c9b8d kMaxLlmPlanRepairTurns = 1",
    "verdict": "verified",
    "correct_value": null,
    "note": ""
@@ -726,9 +726,9 @@
    "id": "C-065",
    "section": "5.8",
    "line": 524,
-   "text": "Claude cells on harness 15ddf6f1, Qwen cells up to 2f289c59, with identical engine, MGL and export code",
+   "text": "Claude cells on harness d1a4b24a, Qwen cells up to cb7a4656, with identical engine, MGL and export code",
    "kind": "other_fact",
-   "source_checked": "15ddf6f1 committed 21:42Z, Claude wire.jsonl 21:43:34Z-23:45Z (12-01); Qwen wire 11:37Z-18:08Z (12-02), 2f289c59 last branch commit before results commit f6d0b6e4; git diff 15ddf6f1 2f289c59 touches only full_song_workflow.h; export v2 884a10d5 is an ancestor of neither",
+   "source_checked": "d1a4b24a committed 21:42Z, Claude wire.jsonl 21:43:34Z-23:45Z (12-01); Qwen wire 11:37Z-18:08Z (12-02), cb7a4656 last branch commit before results commit 4f235244; git diff d1a4b24a cb7a4656 touches only full_song_workflow.h; export v2 522bafc3 is an ancestor of neither",
    "verdict": "verified",
    "correct_value": null,
    "note": ""
@@ -737,9 +737,9 @@
    "id": "C-066",
    "section": "5.8",
    "line": 525,
-   "text": "15ddf6f1 to the pin: 315 commits; 10 files (+164/-19) from three commits; plan language, engines and command line unchanged",
+   "text": "d1a4b24a to the pin: 315 commits; 10 files (+164/-19) from three commits; plan language, engines and command line unchanged",
    "kind": "number",
-   "source_checked": "git rev-list --count 15ddf6f1..6e97dd06 = 315; git diff --stat over mgl, generators, analysis, core, midi, export, evolution (src and include) = 10 files, 164+/19-; non-merge commits 884a10d5, 667f9405, 638aedf8; src/mgl, src/generators, src/cli unchanged",
+   "source_checked": "git rev-list --count d1a4b24a..f30c9b8d = 315; git diff --stat over mgl, generators, analysis, core, midi, export, evolution (src and include) = 10 files, 164+/19-; non-merge commits 522bafc3, 679fb3ca, df653226; src/mgl, src/generators, src/cli unchanged",
    "verdict": "verified",
    "correct_value": null,
    "note": ""
@@ -759,9 +759,9 @@
    "id": "C-068",
    "section": "5.8",
    "line": 533,
-   "text": "X8 plan committed 582394f2 (2026-12-03 23:53:39 UTC) before any measurement; discloses a pre-plan look",
+   "text": "X8 plan committed 0f939fec (2026-12-03 23:53:39 UTC) before any measurement; discloses a pre-plan look",
    "kind": "other_fact",
-   "source_checked": "git log 582394f2; exp/x8-plan.md 'Disclosed pre-plan look'; first command 23:54:48Z",
+   "source_checked": "git log 0f939fec; exp/x8-plan.md 'Disclosed pre-plan look'; first command 23:54:48Z",
    "verdict": "verified",
    "correct_value": null,
    "note": ""
@@ -1025,7 +1025,7 @@
    "line": 640,
    "text": "Five failure modes; default Tempo: 120 BPM line fixed after the pin; tool calls 0 to 520; diagnosis tool misled on 2 of 4 songs",
    "kind": "number",
-   "source_checked": "Appendix B Table B1 (lines 1036-1046); Table A1 row P1a, 115ed397 (a descendant of 6e97dd06); docs/lab/mcp-trial.md:57 (misleading on pop and rock of four songs)",
+   "source_checked": "Appendix B Table B1 (lines 1036-1046); Table A1 row P1a, 08892d1e (a descendant of f30c9b8d); docs/lab/mcp-trial.md:57 (misleading on pop and rock of four songs)",
    "verdict": "verified",
    "correct_value": null,
    "note": ""
@@ -1058,9 +1058,9 @@
    "line": 651,
    "text": "The project has since fixed 17 on its main branch, 4 of them in part, and 6 remain open",
    "kind": "number",
-   "source_checked": "docs/lab/round6/paper-code-mismatches.md status lines of items 13-15; commits 5d3fecfe, fecbe504, fc36fd36 (all on origin/main, 2026-12-04 UTC)",
+   "source_checked": "docs/lab/round6/paper-code-mismatches.md status lines of items 13-15; commits c68c9b4d, 5189a7a7, c9b11ec8 (all on origin/main, 2026-12-04 UTC)",
    "verdict": "wrong",
-   "correct_value": "Per paper-code-mismatches.md, item 14 (fecbe504, fc36fd36), item 15 (5d3fecfe: truncation now warns, energy documented) and the CLI part of item 13 (5d3fecfe: analyze --all reports 118 metrics) also have fixes on main, so 20 of the 23 items have full or partial fixes; only items 1 (listed for completeness), 16 and 17 remain fully open.",
+   "correct_value": "Per paper-code-mismatches.md, item 14 (5189a7a7, c9b11ec8), item 15 (c68c9b4d: truncation now warns, energy documented) and the CLI part of item 13 (c68c9b4d: analyze --all reports 118 metrics) also have fixes on main, so 20 of the 23 items have full or partial fixes; only items 1 (listed for completeness), 16 and 17 remain fully open.",
    "note": "G.10 (line 2080, slice D) and Appendix A (slice E) carry the same stale count."
   },
   {
@@ -1212,7 +1212,7 @@
    "line": 1550,
    "text": "Item 22: x8_analyze.py first committed with the results, about 3.5 minutes after the last command",
    "kind": "number",
-   "source_checked": "git log 9b3b7127 committed 2026-12-03T23:58:21Z (18:58:21-05:00); out/paper-exp/x8/manifest.json last_command_utc 23:55:14Z",
+   "source_checked": "git log 826ebb78 committed 2026-12-03T23:58:21Z (18:58:21-05:00); out/paper-exp/x8/manifest.json last_command_utc 23:55:14Z",
    "verdict": "wrong",
    "correct_value": "about 3 minutes (3 min 07 s, 23:55:14Z to 23:58:21Z)",
    "note": "deviations.md item 22, exp/x8-results.md and G.8 line 1910 (slice D) carry the same 3.5."
@@ -1265,9 +1265,9 @@
    "id": "C-114",
    "section": "F.4",
    "line": 1570,
-   "text": "Committed at d45e6eb6 (04:36 UTC), 11 minutes before the first run (04:47 UTC); no third-party registry",
+   "text": "Committed at 8e671c2c (04:36 UTC), 11 minutes before the first run (04:47 UTC); no third-party registry",
    "kind": "number",
-   "source_checked": "git log d45e6eb6; out/paper-exp/run1/attempts.jsonl first utc 04:47:16Z",
+   "source_checked": "git log 8e671c2c; out/paper-exp/run1/attempts.jsonl first utc 04:47:16Z",
    "verdict": "verified",
    "correct_value": null,
    "note": ""
@@ -1278,7 +1278,7 @@
    "line": 1572,
    "text": "X4 harness exp/x4_run.py fixes types and order and was committed after the X4 run",
    "kind": "other_fact",
-   "source_checked": "c9e2391a (04:56:44 UTC) after attempts_x4.jsonl ends 04:53:20Z",
+   "source_checked": "dae20ac6 (04:56:44 UTC) after attempts_x4.jsonl ends 04:53:20Z",
    "verdict": "verified",
    "correct_value": null,
    "note": ""

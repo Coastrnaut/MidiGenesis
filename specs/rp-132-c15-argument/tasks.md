@@ -73,7 +73,7 @@ count. Writes limited to argument-nodes/C15.md and specs/rp-132-c15-argument/tra
 
 ## Phase 12: Code alignment (paper-code-mismatches item(s) 17, 2026-12-03)
 
-**Goal**: paper text for C15 matches the code on origin/main (753a1b38). **Independent test**: each stated code fact has a file:line on origin/main; no unchanged statement contradicts it.
+**Goal**: paper text for C15 matches the code on origin/main (e0efad1c). **Independent test**: each stated code fact has a file:line on origin/main; no unchanged statement contradicts it.
 
 - [X] T030 Verify the code facts of paper-code-mismatches item(s) 17 (docs/lab/round6/paper-code-mismatches.md) at origin/main and record file:line: .autonomy/ledger.json on origin/main: MG-630 pending (4 of 32 Round 5 features pass)
 - [X] T031 Correct `docs/lab/paper/lit/C15.json` to match the code, neutrally and without product promises: C15-R2 `argument_note` (MG-630 marked merged, not yet gated); add a `wording_log` entry per change with the previous wording; do not change links, verdicts, access, source_url, cache_sha256, directness or review files
@@ -84,7 +84,7 @@ count. Writes limited to argument-nodes/C15.md and specs/rp-132-c15-argument/tra
 **Goal**: every round-6 finding on the claim and node is answered. **Independent test**: claim-level redteam_response has CL-03 with an answer_type; argument-nodes/C15.md is at most 275 words by wc -w on the whole file.
 
 - [X] T033 Decide review-round6-C15 fix 5 (optional Qualifiers rewrite "(MidiGenesis matches exact forms only)" offset by dropping "; X1-X5 do not bear"): check it against FR-011 (Experiments names X1-X5 as not bearing) and the 275-word limit; record the decision as claim-level CL-03 with answer_type (partial)
-- [X] T034 Confirm `lit/C15.json` and `argument-nodes/C15.md` carry no "not yet gated" for MG-622, MG-629, MG-630 or MG-637 (all pass on origin/main a3408665); report the paper-wide stale phrases (fix 4) to the lead without editing files outside C15 scope (stale)
+- [X] T034 Confirm `lit/C15.json` and `argument-nodes/C15.md` carry no "not yet gated" for MG-622, MG-629, MG-630 or MG-637 (all pass on origin/main ef73eb90); report the paper-wide stale phrases (fix 4) to the lead without editing files outside C15 scope (stale)
 - [X] T035 Run `python -I scripts/quality_gate.py scan` (T10: 0 wording hits), check `lit/C15.json` parses and the node word count (missing)
 
 ## Phase 14: Joining clause in the Warrant (RP-002 FR-002, 2026-12-03)

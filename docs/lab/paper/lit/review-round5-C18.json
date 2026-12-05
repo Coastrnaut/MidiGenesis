@@ -1,8 +1,8 @@
 {
  "reviewer": "independent-review-round5-C18",
  "date": "2026-12-03",
- "scope": "Round-5 independent re-review of commit c715c590 for C18 (RP-106..RP-109, RP-135), which answers review-round4-C18: rewritten R1 (within-album MFCC similarity above a same-artist baseline, absent in rhythm features; MIDI palette only motivated) and its symbolic-counterpart search trail; corrected contrary entries Ren 2017, Wang 2025, Zamani 2019, Siedenburg 2017, Daikoku 2020, Kamehkhosh 2019, Flexer 2014, Flexer and Lallai 2019, Tevet 2021 and Kim 2006 provenance; Sturm entailment and R4 revised_text; Neto 2024 entailment; R3 revised_text; argument_notes; revised_claim; claim-level CL-06; argument-nodes/C18.md (274 words, C15/C13 edges dropped). Sorts after review-round4-*, so its entries override earlier ones for the same reason+work_key.",
- "method": "All 29 cached files referenced by C18.json links and contraries rehashed in C:/GIT/MidiGenesis/docs/pdf: every recorded sha256 matches a file. Text via pdftotext -layout; Sturm Table 2 also -raw (layout mode garbles it). Identity: Crossref for 10.1145/3344257, 10.7717/peerj-cs.1410 (and 404 for 10.7717/peerjcs.1410), 10.23919/eusipco63237.2025.11226725, 10.23919/eusipco63174.2024.10715031; OpenAlex single-work lookup with bearer header (W4381140711); OpenAlex search returned 429 daily_budget. Europe PMC for the PeerJ full text (scratch only). Links unchanged by c715c590 were not re-read in full: their hashes were re-verified and verdicts carried, as stated per entry. Counts recomputed in memory with tools/integrate.py load_reviews/countable (no files written): before this review R1 5/3, R2 4/2, R3 4/0, R4 5/4; after this review R1 4/3, R2 4/2, R3 4/0, R4 5/4.",
+ "scope": "Round-5 independent re-review of commit b9819a6b for C18 (RP-106..RP-109, RP-135), which answers review-round4-C18: rewritten R1 (within-album MFCC similarity above a same-artist baseline, absent in rhythm features; MIDI palette only motivated) and its symbolic-counterpart search trail; corrected contrary entries Ren 2017, Wang 2025, Zamani 2019, Siedenburg 2017, Daikoku 2020, Kamehkhosh 2019, Flexer 2014, Flexer and Lallai 2019, Tevet 2021 and Kim 2006 provenance; Sturm entailment and R4 revised_text; Neto 2024 entailment; R3 revised_text; argument_notes; revised_claim; claim-level CL-06; argument-nodes/C18.md (274 words, C15/C13 edges dropped). Sorts after review-round4-*, so its entries override earlier ones for the same reason+work_key.",
+ "method": "All 29 cached files referenced by C18.json links and contraries rehashed in C:/GIT/MidiGenesis/docs/pdf: every recorded sha256 matches a file. Text via pdftotext -layout; Sturm Table 2 also -raw (layout mode garbles it). Identity: Crossref for 10.1145/3344257, 10.7717/peerj-cs.1410 (and 404 for 10.7717/peerjcs.1410), 10.23919/eusipco63237.2025.11226725, 10.23919/eusipco63174.2024.10715031; OpenAlex single-work lookup with bearer header (W4381140711); OpenAlex search returned 429 daily_budget. Europe PMC for the PeerJ full text (scratch only). Links unchanged by b9819a6b were not re-read in full: their hashes were re-verified and verdicts carried, as stated per entry. Counts recomputed in memory with tools/integrate.py load_reviews/countable (no files written): before this review R1 5/3, R2 4/2, R3 4/0, R4 5/4; after this review R1 4/3, R2 4/2, R3 4/0, R4 5/4.",
  "links": [
   {
    "reason": "C18-R1",
@@ -74,7 +74,7 @@
    "verdict": "supports",
    "directness": "indirect",
    "full_text": "yes (prior round): ax-2201.11085.pdf sha256 fffc7d99... recomputed this round, matches",
-   "notes": "No change in c715c590; verdict and indirect label carried. Single untested run (weaker support), as the node says."
+   "notes": "No change in b9819a6b; verdict and indirect label carried. Single untested run (weaker support), as the node says."
   },
   {
    "reason": "C18-R2",

@@ -28,7 +28,7 @@ open).
 
 ## Code gap
 
-`path:line` (relative to the repo root), `tree` (commit hash or `pin 6e97dd06`), `note`; or `absent: <search run>`
+`path:line` (relative to the repo root), `tree` (commit hash or `pin f30c9b8d`), `note`; or `absent: <search run>`
 when the gap is a missing capability.
 
 ## Dedup verdict

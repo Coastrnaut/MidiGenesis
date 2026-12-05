@@ -1,6 +1,6 @@
 {
  "attribution_note": "see module docstring",
- "commit": "b6f72f14caee420d359191d8204e25d8ca9ed455",
+ "commit": "44c59d65fb660ac8d2d37d7bda0f51af5d2a9193",
  "entry_points": [
   {
    "defined": "src/cli/main.cpp:649",
@@ -6643,7 +6643,7 @@
    "line": 137,
    "reason": "id+assert",
    "spec": "specs/612-mg-612-round-5-tooling-bootstrap/spec.md",
-   "text": "`docs/archive/autocreator-round4.md` MUST be byte-identical (after newline normalization) to `autocreator.md` at the Round 4 plan revision 9c033419.",
+   "text": "`docs/archive/autocreator-round4.md` MUST be byte-identical (after newline normalization) to `autocreator.md` at the Round 4 plan revision 52df08b1.",
    "tier": 1
   },
   {
@@ -7735,7 +7735,7 @@
    "line": 185,
    "reason": "hand",
    "spec": "specs/616-mg-616-example-corpus-repair/spec.md",
-   "text": "9 of 9 corpus songs pass the hard gate (before: 6 of 9 measured at seed 1 on main 01480aaf: lofi, jazz and cinematic fail on bass range; the research trial insp",
+   "text": "9 of 9 corpus songs pass the hard gate (before: 6 of 9 measured at seed 1 on main 80828ab5: lofi, jazz and cinematic fail on bass range; the research trial insp",
    "tier": 4
   },
   {

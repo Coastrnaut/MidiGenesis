@@ -3,7 +3,7 @@
 State: done (2026-12-04).
 
 Outputs
-- docs/lab/paper/audit/manifest.json (pin bedb6b5b, 373 counted links), READER-BRIEF.md, FIXER-BRIEF.md
+- docs/lab/paper/audit/manifest.json (pin 541a5aa6, 373 counted links), READER-BRIEF.md, FIXER-BRIEF.md
 - docs/lab/paper/audit/reread-C01.json .. reread-C20.json (one reader per claim)
 - docs/lab/paper/audit/fixes-C01.md .. fixes-C20.md (one fixer per claim)
 - docs/lab/paper/audit/reread-summary.md (per-claim table, fixes, manuscript changes, round-14 outcome, totals, RP-177 handoff)

@@ -1,7 +1,7 @@
 """RP-174 replay: would the historic source-register merge conflicts survive the proposed layout?
 
 For every merge that RP-167 found conflicting on the research sources.json (117) or source-register.md (91)
-(list: docs/lab/eng-support/rp167-data.json, revision fc24fa1b3e), rebuild single-file trees for the merge base and
+(list: docs/lab/eng-support/rp167-data.json, revision 1e7fa69446), rebuild single-file trees for the merge base and
 both parents and replay them with `git merge-tree --write-tree --merge-base=<base> <ours> <theirs>`:
 
   sources.json arms

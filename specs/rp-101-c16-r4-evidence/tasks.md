@@ -72,9 +72,9 @@ Run after RP-100's writes to lit/C16.json (shared file). MVP: US1.
 - [X] T036 Record the round-5 changes in specs/rp-101-c16-r4-evidence/research.md, per FR trace requirement (missing)
 
 ## Phase 11: Convergence
-- [X] T037 Reword C16-R4 revised_text so tempo ranges are not called soft throughout: song generation allows out-of-range tempos with a note (song.cpp:105) and the AI layer warns only beyond +-10% (ai.cpp:345-347), but the genre specialist scores tempo as met or missed at 0.01 BPM tolerance and proposes clamping into the range (genre_specialist.cpp:55-70, 495-545, main 9f61236b); log it in wording_log, per lead paper-vs-code audit (contradicts)
+- [X] T037 Reword C16-R4 revised_text so tempo ranges are not called soft throughout: song generation allows out-of-range tempos with a note (song.cpp:105) and the AI layer warns only beyond +-10% (ai.cpp:345-347), but the genre specialist scores tempo as met or missed at 0.01 BPM tolerance and proposes clamping into the range (genre_specialist.cpp:55-70, 495-545, main 7d54b2d0); log it in wording_log, per lead paper-vs-code audit (contradicts)
 - [X] T038 Make the R4 argument_note ('Ranges are therefore soft defaults') and redteam_response item 9 ('only soft, reference-relative targets') component-specific in the same way, per lead paper-vs-code audit (contradicts)
-- [X] T039 Record the audit correction with code locations at main 9f61236b in specs/rp-101-c16-r4-evidence/research.md, per FR trace requirement (missing)
+- [X] T039 Record the audit correction with code locations at main 7d54b2d0 in specs/rp-101-c16-r4-evidence/research.md, per FR trace requirement (missing)
 
 ## Phase 12: Convergence
 - [X] T040 Apply the reviewer's r4_argument_note: drop the duplicated tempo clause ('Ranges are therefore defaults reported as fidelity;'), cite genre_specialist.cpp:56-71 and 497-545, ai.cpp:345-347, and add that a hard user tempo or a stated exception is honoured instead (181-200, 327-343; the clamp is a staged plan-revision candidate), per review-round7-C16 fixes_needed 4 and code_check (contradicts)

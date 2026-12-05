@@ -1,9 +1,9 @@
 # RP-174 Source register: conflict-free layout and duplicate validator (spec for engineering)
 
-Research feature RP-174 (doc-only). Audited revision: origin/main `b6f72f14ca`. Merge list: RP-167 (`docs/lab/eng-support/rp167-data.json`, revision `fc24fa1b3e`). Spec Kit: `specs/rp-174-source-register-validator/`.
+Research feature RP-174 (doc-only). Audited revision: origin/main `44c59d65fb`. Merge list: RP-167 (`docs/lab/eng-support/rp167-data.json`, revision `1e7fa69446`). Spec Kit: `specs/rp-174-source-register-validator/`.
 Prototypes for engineering to port (not wired into tests): `docs/lab/eng-support/tools/rp174_layout.py` (converter, shim), `rp174_validate.py` (validator, `--self-test`), `rp174_replay.py` (merge replay; writes the gitignored `out/eng-support/rp174/replay.json`).
 
-Status 2026-12-04 (UTC): implemented on main at 4c4a5adf (chore/source-register-split). One file per entry under `docs/lab/engineering/research/register/sources/S<id>.json` and `register/feature-map/MG-<id>.json`; `source-register.md` merges by union; validator `scripts/source_register_check.py` (CTest `governance.source_register_duplicates`). On merged main it reports 650 sources, 0 errors and 10 near-duplicate-title warnings. Section 1 below describes the layout before the split.
+Status 2026-12-04 (UTC): implemented on main at e40a782e (chore/source-register-split). One file per entry under `docs/lab/engineering/research/register/sources/S<id>.json` and `register/feature-map/MG-<id>.json`; `source-register.md` merges by union; validator `scripts/source_register_check.py` (CTest `governance.source_register_duplicates`). On merged main it reports 650 sources, 0 errors and 10 near-duplicate-title warnings. Section 1 below describes the layout before the split.
 
 Later on 2026-12-04, MG-850 replaced `round3_research_check.py`, `round4_research_check.py`, `round5_research_check.py`
 and `round3_guides_check.py` (and their harnesses) with `mg_repo_check round3-research|round4-research|round5-research|
@@ -34,7 +34,7 @@ docs/lab/engineering/research/register/excluded.json            list (24 entries
 
 | Criterion | One file per entry (chosen) | JSON Lines + `merge=union` |
 |---|---|---|
-| Merge behaviour (replay of the 117) | 7 conflict, all add/add on the same new file: 4 where both branches took the same new source ids (e.g. `eeda94070b` both added S120; `ff188bad98` five ids from S810 on both sides), 3 where both added the same feature-map key (`89aa5f8bf7` MG-587/588). 110 merge cleanly; 1 of them gains a new error (duplicate DOI, `1ab485ec3a`) | 0 conflict, but 20 clean merges leave new errors that only the validator reveals: duplicate id 9, duplicate feature 10, duplicate DOI 1. Two branches editing different fields of the same entry (e.g. `faf1dd0c91`, 18 entries) keep both whole lines |
+| Merge behaviour (replay of the 117) | 7 conflict, all add/add on the same new file: 4 where both branches took the same new source ids (e.g. `0480cf11d5` both added S120; `139b3000a0` five ids from S810 on both sides), 3 where both added the same feature-map key (`fc78e7abee` MG-587/588). 110 merge cleanly; 1 of them gains a new error (duplicate DOI, `762effff79`) | 0 conflict, but 20 clean merges leave new errors that only the validator reveals: duplicate id 9, duplicate feature 10, duplicate DOI 1. Two branches editing different fields of the same entry (e.g. `c58d38f806`, 18 entries) keep both whole lines |
 | Without the union driver | not needed | 117 of 117 still conflict (arm S2): appends land at the same end-of-section line |
 | Readers | every reader goes through one shim (`load_register`); temp test roots that write a legacy `sources.json` keep working through the shim fallback | same shim, one file |
 | Diff readability | a new source is a new file; an edit shows the changed field line | an edit rewrites one 1-3 KB line; review needs `--word-diff` |
@@ -47,7 +47,7 @@ Decision: one file per entry. It removes 110 of 117 conflicts (94%), the remaini
 
 Id allocation note: 4 of the 7 remaining conflicts are two branches taking the same next free id. Agents should merge main immediately before allocating new S-ids (CLAUDE.md already asks for a merge at start); the add/add conflict then only happens for truly concurrent work.
 
-### Readers on `b6f72f14ca` and the change each needs
+### Readers on `44c59d65fb` and the change each needs
 
 Found with `git grep -n "sources.json"` over scripts/, tests/, CMake files and docs/lab tools (docs/lab/round6 blocks and docs/lab/paper tools refer to the paper register only).
 
@@ -137,7 +137,7 @@ Locations: `line N` (single files, markdown) or the path below `register/` (dire
 | register.duplicate_field | ERROR | `<Sid> field "<label>" at lines A and B` | a `- Label:` bullet twice inside one entry |
 | register.conflict_marker | ERROR | `line N` | `<<<<<<<`, `=======`, `>>>>>>>` or `|||||||` at line start |
 
-Rejected rule: same URL. 85 pairs on the current register share a URL legitimately (living documents cited once per claim, e.g. WCAG 2.2 in S335, S388, S410). Known miss: the replay's merge `9b27cf8cb9` registered S455/S462 as same-URL duplicates of S414/S419 with different titles; only the historic resolution caught it.
+Rejected rule: same URL. 85 pairs on the current register share a URL legitimately (living documents cited once per claim, e.g. WCAG 2.2 in S335, S388, S410). Known miss: the replay's merge `c8c71ab8c8` registered S455/S462 as same-URL duplicates of S414/S419 with different titles; only the historic resolution caught it.
 
 ### Fixtures (prototype `--self-test`: 23 of 23 pass)
 
@@ -158,7 +158,7 @@ Method: for each RP-167 merge that conflicted on either file (117 merges; the 91
 
 No replayed markdown merge mixed CRLF and LF (blobs are LF; `core.autocrlf` only affects working trees). New `sources.similar_title` warnings appeared in 2 clean merges of S1 and of S3 (one of them is the duplicate-DOI merge).
 
-## 5. Findings on the current register (`b6f72f14ca`)
+## 5. Findings on the current register (`44c59d65fb`)
 
 - JSON: 0 errors, 10 `sources.similar_title` warnings (e.g. S398, S720 and S1064 are one Nielsen Norman Group page; S551/S709, S554/S708, S624/S814, S656/S900). Warnings do not block; research suggests merging them in a later register cleanup.
 - Markdown: 6 errors, both earlier merge damage. `register.duplicate_field` x5: S101's bullets (lines 581-585) sit below S111 (lines 574-578) and S101's own head has none. `register.duplicate_heading`: `"Round 3 concurrent edit race sources (MG-565)" at lines 6370 and 6384`. Migration step 1 fixes both.

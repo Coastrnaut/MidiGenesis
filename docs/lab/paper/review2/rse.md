@@ -1,6 +1,6 @@
 # RP-180 referee report: rse (research software engineering and reproducibility)
 
-Task T015. Machine-readable twin: `review2/rse.json`. Results refer to the pinned build 6e97dd06 unless stated.
+Task T015. Machine-readable twin: `review2/rse.json`. Results refer to the pinned build f30c9b8d unless stated.
 
 ## Reviewer and venue lens
 
@@ -149,7 +149,7 @@ Otherwise, state plainly that the outputs are held only by the authors.
 **rse-04 (manifest fixtures; sec 4.2; C20-R1; new). Fixture hashes fail on a default Windows checkout.**
 
 All 20 fixture hashes are SHA-256 of the LF repository blobs. For example, `01_ignition.mgl` `de3a22ef...` equals the
-hash of `git show 6e97dd06:docs/lab/ep-pilot/01_ignition.mgl`. With `core.autocrlf=true`, the Git for Windows default
+hash of `git show f30c9b8d:docs/lab/ep-pilot/01_ignition.mgl`. With `core.autocrlf=true`, the Git for Windows default
 and this checkout's setting, the working files have CRLF line endings. `01_ignition.mgl` has 39 CRLF lines and hashes
 to `c3fe38b1...`.
 
@@ -269,7 +269,7 @@ closed before submission.
   - Collberg and Proebsting (CACM 2016): not reached.
 - **Repository checks (no experiments run):**
   - SHA-256 recomputation of every `artifact-manifest.json` entry;
-  - `git show 6e97dd06:` blob hashes;
+  - `git show f30c9b8d:` blob hashes;
   - `git grep` at the pin for transcendental calls and humanize defaults;
   - the CI workflow at the pin;
   - the MG-286 evidence files (`wire.jsonl`, `real-run-meta.json`, `cells.jsonl`).

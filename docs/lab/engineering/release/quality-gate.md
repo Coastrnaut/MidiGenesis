@@ -4,7 +4,7 @@
 
 **Release status: research preview.** Good-music claim: **not permitted**. Technical gate: **pass**.
 
-Recorded test run: Release, 390 of 390 passed, 0 failed, 0 not run; base revision `3a85abe` plus the working tree it was recorded from.
+Recorded test run: Release, 390 of 390 passed, 0 failed, 0 not run; base revision `1a4694c` plus the working tree it was recorded from.
 
 ## Automatic criteria
 

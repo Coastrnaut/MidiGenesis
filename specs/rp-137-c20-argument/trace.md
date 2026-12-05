@@ -154,7 +154,7 @@ One row per finding in lit/redteam-C20.json; details in the `redteam_response` f
 
 - Required fixes applied: W1 (Kapoor and Narayanan entailment/bearing: model info sheets are the authors' argument,
   not a tested detection; Sec 3.4 caveat), W2 (C20-R4 argument_note revision 7), W4-W6 (gaps: counts after
-  review-round5-C20; store.h:265-289 and transcripts.cpp:63-64 at origin/main a3408665; deviations.md item 18).
+  review-round5-C20; store.h:265-289 and transcripts.cpp:63-64 at origin/main ef73eb90; deviations.md item 18).
   Optional applied: W3 (Kapoor locator), W7 (Check line), W8 (MARBLE proceedings_doi, pages, cache_file).
 - Node: 269 words by this file's count (bold labels counted, heading and Check line excluded; limit 275). Only the
   Check line changed; the node never named model info sheets.

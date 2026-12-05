@@ -3,7 +3,7 @@
 Five independent fact-audit agents checked 586 statements of `manuscript.md` (slices A-E, `fact-audit-{A..E}.json`):
 531 verified, 30 wrong, 5 unverifiable. The lead applied every fix below on 2026-12-05. No measured X1-X8 result
 changed: the wrong numbers were a timing remark, a token share rounded down, post-pin fix counts that had gone stale,
-and descriptive counts; all results stay attributed to 6e97dd06.
+and descriptive counts; all results stay attributed to f30c9b8d.
 
 | Entry | Line (before) | Stated | Fix | Action |
 |---|---|---|---|---|
@@ -35,7 +35,7 @@ and descriptive counts; all results stay attributed to 6e97dd06.
 | E-108 | 968 | Smyth et al. author order | Tosato fifth (arXiv API v3); lit/C12.json corrected | fixed |
 | B-027 | 253 | HTTP library may resend on HTTP/1.1 | already stated as untested | justified |
 | C-067 | 529, 1912 | "same workstation" | "same repository path and Qt installation (machine identity not recorded)" | softened |
-| C-070, D-098, E-042 | 540, 2017, 841 | independent verification reproduced X8 | stated that its working note is not in the repository; fixes in fd2fef82 | softened |
+| C-070, D-098, E-042 | 540, 2017, 841 | independent verification reproduced X8 | stated that its working note is not in the repository; fixes in 660fa39a | softened |
 
 Wording notes on verified entries (not errors) adopted where cheap: none changed results. Remaining notes (C-
 line 399 "for example" list of functions, line 643 calculator citation, the X6 known-groups r < 0 condition, systems-01

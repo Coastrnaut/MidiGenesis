@@ -94,7 +94,7 @@ engineering_citation_audit) after the RP-070..073 round-4 fixes.
 
 ## Phase 10: Convergence
 
-Source: independent round-5 re-review `docs/lab/paper/lit/review-round5-C09.json` after the round-4 fixes (commit 10a3bec3).
+Source: independent round-5 re-review `docs/lab/paper/lit/review-round5-C09.json` after the round-4 fixes (commit 51f0ead5).
 
 - [X] T027 Add a claim-level `redteam_response` with CL-01 (claim_verdict narrow, b), CL-02 (strongest_counterargument, c) and CL-03 (proposed_claim_wording, b) to `docs/lab/paper/lit/C09.json` per review-round5 redteam_response_audit.proposed_answer_types.claim-level (missing)
 - [X] T028 Align `revised_claim` and the node Qualifiers with the R4 schema fix ("interpreting" the tables needs the MidiGenesis schema; word-neutral) and log the claim change in `wording_log` per review-round5 argument_notes[C09-R4] (contradicts)

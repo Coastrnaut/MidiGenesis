@@ -51,12 +51,12 @@ Resolved autonomously with documented defaults (no owner questions asked).
 - Q (checklist review 2026-12-03): Do later review rounds change this feature's targets? → A: No. Review rounds 3-6
   (`lit/review-round3-C05.json`..`review-round6-C05.json`) and the RP-142 red-team reconciliation (`merged_from:
   "redteam-RP-142"`, answers in `redteam_response`) later relabelled, moved or added C05-R3 entries and narrowed its
-  `revised_text`; the dispositions in this spec are the implement snapshot (commit 04f2b022), and SC-001/SC-002 are
+  `revised_text`; the dispositions in this spec are the implement snapshot (commit 10ccd6ad), and SC-001/SC-002 are
   judged on the reviewed state that the lead's `tools/integrate.py` produces (round 5, confirmed in round 6: R1 3/1, R2
   4/2, R3 5/4, R4 4/4 counted/direct).
 - Q (checklist review 2026-12-03): How is the 4-sentence argument-note limit counted, and when does it apply? → A: A
   sentence ends at ".", "?" or "!" followed by a space or the end of the note; periods in abbreviations ("et al.") and
-  numbers do not end one. The limit applies to the `argument_note` as first written by this feature (commit 04f2b022, 4
+  numbers do not end one. The limit applies to the `argument_note` as first written by this feature (commit 10ccd6ad, 4
   sentences); later rewrites by review rounds and red-team merges are governed by their review files (`argument_notes`
   checks in `review-round3-C05.json`..`review-round6-C05.json`), not by this feature's note-length requirement.
 - Q (checklist review 2026-12-03): What are "counted or newly merged links" and "strongest counterevidence"? → A:

@@ -1,6 +1,6 @@
 # Paper handoff (RP-037), 2026-12-03
 
-Branch `research/paper`, source pinned at 6e97dd06. Paper docs only; no product file was changed.
+Branch `research/paper`, source pinned at f30c9b8d. Paper docs only; no product file was changed.
 
 ## 1. Status
 - **Manuscript:** [manuscript.md](manuscript.md), titled "A Deterministic, Transactional Substrate for LLM-Planned Symbolic
@@ -17,7 +17,7 @@ Branch `research/paper`, source pinned at 6e97dd06. Paper docs only; no product 
     make cost and network boundaries explicit by design; no comparative, quality or listening claim.
 - **Research ledger** ([ledger.json](ledger.json), 2026-12-03): all features done except RP-086..089, RP-130 and
   RP-150 (C13, waiting on an OpenAlex search rerun) and RP-031 (blocked: no provider cap).
-- **Engineering Round 5** (MG-612..643): 29 of 32 pass on `origin/main` 85739b61 (MG-638, MG-639, MG-643 pending).
+- **Engineering Round 5** (MG-612..643): 29 of 32 pass on `origin/main` b7fdcf55 (MG-638, MG-639, MG-643 pending).
   A gate pass is not an evaluation in this paper.
 - **Not ready to submit until authors decide:**
   - C13 (symbolic metrics are diagnostics) is open, so the combined thesis stays a draft;
@@ -71,7 +71,7 @@ provider runs (Qwen Q1-Q4, Claude C1-C2) are reported as exploratory, one run pe
 - RQ05: tool-grounded diagnosis.
 - RQ11: matched Claude vs Qwen.
 - RQ18: album plans (the offline arms no longer need a product change: an album layer was merged after the pinned
-  build, MG-629/630, pass at the batch gate on main a3408665, 2026-12-03, not evaluated; only an LLM-planned arm needs a cap).
+  build, MG-629/630, pass at the batch gate on main ef73eb90, 2026-12-03, not evaluated; only an LLM-planned arm needs a cap).
 - RQ09, RQ10 and RQ19 are deferred.
 
 ## 4. Main limitations

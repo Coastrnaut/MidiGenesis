@@ -122,7 +122,7 @@ MVP = Brown 2004 merged as the direct anchor; then the other two and the note.
 
 ## Phase 17: Convergence
 
-- [X] T058 Lead: re-review the round-7 C03-R3 corrections (Liu-Tang variety wording and entailment, remedies in Yoon/Moya/V et al., Masada-Bunescu, Chen-Su, SymPAC, Vasileva, no_direct_search conclusion, R3S-15 re-answer) and rerun integrate.py so the matrix lists Vasileva (R3 4/1) per review-round7-C03.json matrix_check (missing; owned by the lead) — verified 2026-12-03: committed claim-evidence-matrix.csv (integrate.py rerun, e9dec9d9, 369 counted) lists Vasileva2026large under C03-R3 (indirect, independent-review-round8-C03, supports, counted True); C03 counts R1 3/0, R2 4/4, R3 4/1, R4 6/0 match review-round8-C03.json matrix_check
+- [X] T058 Lead: re-review the round-7 C03-R3 corrections (Liu-Tang variety wording and entailment, remedies in Yoon/Moya/V et al., Masada-Bunescu, Chen-Su, SymPAC, Vasileva, no_direct_search conclusion, R3S-15 re-answer) and rerun integrate.py so the matrix lists Vasileva (R3 4/1) per review-round7-C03.json matrix_check (missing; owned by the lead) — verified 2026-12-03: committed claim-evidence-matrix.csv (integrate.py rerun, 8497f7c2, 369 counted) lists Vasileva2026large under C03-R3 (indirect, independent-review-round8-C03, supports, counted True); C03 counts R1 3/0, R2 4/4, R3 4/1, R4 6/0 match review-round8-C03.json matrix_check
 
 ## Phase 18: Convergence
 

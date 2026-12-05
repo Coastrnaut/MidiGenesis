@@ -1,7 +1,7 @@
 {
  "reviewer": "independent-review-round4-C17",
  "date": "2026-12-03",
- "scope": "Round-4 independent re-review of C17 (RP-102..RP-105, RP-134), commit 55363d0c answering red team RP-154: every revision-3 merge (TOMI, ChatMusician, Suri, Deng 2022, Museformer R1 numbers and R2 App. C, Music Transformer listening test, Holtzman 2020, Li 2023, McFee 2017, TenseMusic, MuseMorphose, Guo 2020 counterevidence, Ebrahimzadeh numbers), the claim revision, directness/music_domain fields, leads, red-team answers, provenance, the argument_notes and argument-nodes/C17.md. Sorts after review-round3-C17.json, so its entries override earlier ones for the same reason+work_key.",
+ "scope": "Round-4 independent re-review of C17 (RP-102..RP-105, RP-134), commit 8d28247a answering red team RP-154: every revision-3 merge (TOMI, ChatMusician, Suri, Deng 2022, Museformer R1 numbers and R2 App. C, Music Transformer listening test, Holtzman 2020, Li 2023, McFee 2017, TenseMusic, MuseMorphose, Guo 2020 counterevidence, Ebrahimzadeh numbers), the claim revision, directness/music_domain fields, leads, red-team answers, provenance, the argument_notes and argument-nodes/C17.md. Sorts after review-round3-C17.json, so its entries override earlier ones for the same reason+work_key.",
  "method": "Identity via Crossref (10 DOIs) and OpenAlex with the bearer header (10 works); arXiv API for M6(GPT)3. All cached PDFs re-hashed; text extracted with pdftotext -layout; every number and locator above read by the reviewer. Directness rule as adopted by the lead after review-round3-C17: direct = measured on symbolic music or symbolic music generation.",
  "links": [
   {

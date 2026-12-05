@@ -11,7 +11,8 @@ track's notes in Python to emulate each redesign, keeping the engine's own rhyth
 new .mgproj (content hash recomputed) and rescores it with the same CLI `analyze` and strong-beat measure.
 
 Usage: python -I sentence_lab.py EXE OUTDIR RESULTS_JSON
-At most 4 helper processes at once."""
+At most 4 helper processes at once. Every compiled song and every variant project is also kept in
+out/experiments/mg621-sentence-lab/<run-utc>/songs/ (RP-185, docs/lab/keep_songs.py)."""
 import concurrent.futures as cf
 import hashlib
 import json
@@ -24,6 +25,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, "..", "..", ".."))
 SONGS_DIR = os.path.join(ROOT, "docs", "lab", "songs")
 FIT = os.path.join(SONGS_DIR, "fit.py")
+sys.path.insert(0, os.path.join(ROOT, "docs", "lab"))
+from keep_songs import Songs, command_of  # noqa: E402
+KEPT = None  # set in main(): this run's kept songs
 SONGS = ["folk_hill_road", "lofi_window_seat", "pop_paper_planes", "synthwave_night_drive"]
 SEEDS = [1, 2, 3]
 METRICS = ["melody.motif_recurrence", "melody.stepwise_ratio", "melody.interval_entropy"]
@@ -523,6 +527,7 @@ def compile_job(args):
     if c.returncode or not os.path.exists(base + ".mgproj"):
         rec["error"] = (c.stderr.strip() or c.stdout.strip())[-300:]
         return rec
+    KEPT.keep(base + ".mid", tag, song, seed, command=command_of(c.args), sources=[base + ".mgl", base + ".mgproj"])
     rec.update(analyze(exe, base + ".mgproj"))
     f = run([sys.executable, "-I", FIT, base + ".mgproj"])
     leads = [x for x in json.loads(f.stdout).values() if x["role"] == "lead"]
@@ -567,6 +572,7 @@ def variant_job(args):
     os.makedirs(d, exist_ok=True)
     path = os.path.join(d, f"{src['song']}_s{src['seed']}.mgproj")
     save(p, path)
+    KEPT.keep(path, f"{variant}_{mode}_u{unit}", src["song"], src["seed"])  # a project-only song (Python rewrite)
     rec = {"song": src["song"], "seed": src["seed"], "variant": variant, "mode": mode, "unit_bars": unit, "project": path, "error": None}
     try:
         rec.update(analyze(exe, path))
@@ -600,7 +606,9 @@ def summarize(rs):
 
 
 def main(exe, out, results):
+    global KEPT
     os.makedirs(out, exist_ok=True)
+    KEPT = Songs("mg621-sentence-lab")
     jobs = [(exe, out, s, snap, unit, seed) for unit in (None, 4) for snap in (0, 1) for s in SONGS for seed in SEEDS]
     with cf.ThreadPoolExecutor(max_workers=4) as ex:
         base = list(ex.map(compile_job, jobs))

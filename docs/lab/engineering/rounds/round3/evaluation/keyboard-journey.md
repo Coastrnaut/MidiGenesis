@@ -57,7 +57,7 @@ Narrator scripts.
 
 ## Automated result
 
-Latest run: 2026-12-01, MG-568 follow-up (owner "Fix a11y findings") on a worktree branch based on fba6c869 (Release,
+Latest run: 2026-12-01, MG-568 follow-up (owner "Fix a11y findings") on a worktree branch based on 0c98beca (Release,
 Qt 6.11.1, offscreen platform, Windows 11 x64). Raw output and JSON step report:
 `.autonomy/evidence/MG-568/followup-20261201/`. Every step passes in both shells; KJ-F1..KJ-F7 are closed.
 
@@ -66,7 +66,7 @@ Qt 6.11.1, offscreen platform, Windows 11 x64). Raw output and JSON step report:
 | classic | 21 | 21 | 0 | 0 | automated |
 | studio2 | 21 | 21 | 0 | 0 | automated |
 
-First run (2026-12-01, branch based on 04673b17, this feature's files): classic 16 of 21, studio2 19 of 21, the failed
+First run (2026-12-01, branch based on 9443897d, this feature's files): classic 16 of 21, studio2 19 of 21, the failed
 steps being KJ-F1..KJ-F7. Raw output: `.autonomy/evidence/MG-568/test_keyboard_journey.txt`; JSON step report:
 `.autonomy/evidence/MG-568/keyboard-journey.json`.
 

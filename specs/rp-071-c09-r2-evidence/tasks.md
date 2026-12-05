@@ -99,7 +99,7 @@ argument_notes, redteam_response_audit, claim_wording). Figures re-read in the c
 
 ## Phase 10: Convergence
 
-Source: independent round-5 re-review `docs/lab/paper/lit/review-round5-C09.json` after the round-4 fixes (commit 10a3bec3).
+Source: independent round-5 re-review `docs/lab/paper/lit/review-round5-C09.json` after the round-4 fixes (commit 51f0ead5).
 
 - [X] T026 Correct the Maes-Bermejo 2022 denominator in `finding`, `locator`, `limitations` and `verification.locator`: 14.40% of the replication's commits with a build configuration (Table 4; 14,664 of 101,811), not "about 15% of all commits"; 15.10% in Table 5 includes Ant configurations; re-read Tables 3-5 in the cached PDF first per review-round5 contrary_reviews[Maes-Bermejo 2022] (contradicts)
 - [X] T027 Apply the same correction to `redteam_response[0]` and `[12]` responses per review-round5 wording_proposals[8,9] (contradicts)

@@ -1,8 +1,8 @@
 {
  "reviewer": "independent-review-round6-C01",
  "date": "2026-12-03",
- "scope": "Round-6 independent re-review of C01 (RP-038..RP-041, RP-118) for commit baf9e8dc, which answers review-round5-C01. It covers every changed or new link and contrary entry: the rescoped R3 and its new revision-3 links (Text2Score, MuseCoco text-to-attribute, nl2spec, NL2TL) and new contrary entries (ComposerX via Text2Score, nl2spec 44.4%); PICARD and MusicConstraintBench re-scoped verdicts; the R4 per-field gap; the Text2midi correction and hash; the four argument_notes; the R3/R4 round-5 trails; and argument-nodes/C01.md. Redteam-C01-R3R4 files were not read. Sorts after review-round5-C01, so its verdicts override earlier ones for the same reason and work_key.",
- "method": "Diffed C01.json between baf9e8dc^ and baf9e8dc by reason and work_key (4 new R3 links, 2 new R3 contrary entries, 18 changed entries). Identity via Crossref (nl2spec, NL2TL, Text2midi), DataCite (3 arXiv DOIs) and OpenAlex with the bearer header (3 W-IDs). Recomputed the sha256 of 14 cached PDFs in C:/GIT/MidiGenesis/docs/pdf; all match their records. Read the published CC BY nl2spec version (Springer) as well. Text extracted with pdftotext -layout; every locator read and page-checked by the reviewer. Counted the search-log trail lines. 4 arXiv spot-check queries over HTTPS. Directness for C01: measured on symbolic music = direct; non-music or a trained non-LLM extractor = indirect.",
+ "scope": "Round-6 independent re-review of C01 (RP-038..RP-041, RP-118) for commit 84c300fe, which answers review-round5-C01. It covers every changed or new link and contrary entry: the rescoped R3 and its new revision-3 links (Text2Score, MuseCoco text-to-attribute, nl2spec, NL2TL) and new contrary entries (ComposerX via Text2Score, nl2spec 44.4%); PICARD and MusicConstraintBench re-scoped verdicts; the R4 per-field gap; the Text2midi correction and hash; the four argument_notes; the R3/R4 round-5 trails; and argument-nodes/C01.md. Redteam-C01-R3R4 files were not read. Sorts after review-round5-C01, so its verdicts override earlier ones for the same reason and work_key.",
+ "method": "Diffed C01.json between 84c300fe^ and 84c300fe by reason and work_key (4 new R3 links, 2 new R3 contrary entries, 18 changed entries). Identity via Crossref (nl2spec, NL2TL, Text2midi), DataCite (3 arXiv DOIs) and OpenAlex with the bearer header (3 W-IDs). Recomputed the sha256 of 14 cached PDFs in C:/GIT/MidiGenesis/docs/pdf; all match their records. Read the published CC BY nl2spec version (Springer) as well. Text extracted with pdftotext -layout; every locator read and page-checked by the reviewer. Counted the search-log trail lines. 4 arXiv spot-check queries over HTTPS. Directness for C01: measured on symbolic music = direct; non-music or a trained non-LLM extractor = indirect.",
  "links": [
   {
    "reason": "C01-R3",
@@ -98,7 +98,7 @@
    "verdict": "supports",
    "directness": "direct",
    "full_text": "yes: source_url https://arxiv.org/pdf/2306.00110v1 added; sha256 a203a761... recomputed, matches",
-   "notes": "Only provenance fields changed in baf9e8dc. Verdict unchanged."
+   "notes": "Only provenance fields changed in 84c300fe. Verdict unchanged."
   },
   {
    "reason": "C01-R1",
@@ -146,7 +146,7 @@
    "verdict": "supports",
    "directness": "direct",
    "full_text": "yes: sha256 85a7f5a5... matches",
-   "notes": "Unchanged in baf9e8dc; restated so this file is complete for R1."
+   "notes": "Unchanged in 84c300fe; restated so this file is complete for R1."
   },
   {
    "reason": "C01-R2",
@@ -457,7 +457,7 @@
  ],
  "redteam_needed": {
   "needed": true,
-  "scope": "C01-R3 and C01-R4 as reworded in baf9e8dc",
+  "scope": "C01-R3 and C01-R4 as reworded in 84c300fe",
   "why": "Running in parallel (redteam-C01-R3R4, not read by this reviewer). RP-118 should not close until its findings are answered."
  },
  "claims": [

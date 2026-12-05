@@ -1,7 +1,7 @@
 # RP-176 fixes for C14
 
 Source audit: docs/lab/paper/audit/reread-C14.json (15 links, 11 ok, 4 minor, 0 major, 0 counted changes,
-13 manuscript checks all ok). lit/C14.json was unchanged since the audit pin bedb6b5b, so every fix applied as written.
+13 manuscript checks all ok). lit/C14.json was unchanged since the audit pin 541a5aa6, so every fix applied as written.
 Pages and wording were checked against the cached full texts (arXiv 1505.07881 v1, arXiv 1403.5607, arXiv 2504.08721
 v1, BMJ b2393 XML). All 24 links already carried a boolean music_domain; no music_domain or version changes were needed.
 

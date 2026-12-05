@@ -101,7 +101,7 @@ argument_notes[C09-R3], redteam_response_audit.issues[1]).
 
 ## Phase 11: Convergence
 
-Source: independent round-5 re-review `docs/lab/paper/lit/review-round5-C09.json` after the round-4 fixes (commit 10a3bec3).
+Source: independent round-5 re-review `docs/lab/paper/lit/review-round5-C09.json` after the round-4 fixes (commit 51f0ead5).
 
 - [X] T025 Read Sterman et al. CSCW 2022 in full if an open-access copy is reachable without bypassing a bot check; if read, merge it as a verified contrary entry (`merged_from` redteam-RP-146, revision 3, awaiting re-review), rewrite `redteam_response[2]`, update the screening row and append a search-log line (tag RP-072 review-round5), and record whether it changes any answer per review-round5 redteam_response_audit.badly_answered_or_stale[3] and closure_verdict.standing_limits (partial)
 - [X] T026 Replace the stale `redteam_response[0].action` and point `redteam_response[9]` to the C09 counterargument field and argument-nodes/C09.md per review-round5 redteam_response_audit.badly_answered_or_stale[0,2] (contradicts)

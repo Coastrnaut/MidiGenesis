@@ -31,7 +31,7 @@ Your lens id, venue lens and claims are given in your launch message (assignment
    redteam_response.
 3. `redteam-register.md` (your claims' sections) and `counterarguments.md`: objections already raised and answered.
 4. `manuscript.md`: Abstract, sec 1 (contributions), the sec 3/5 parts your claims rely on, sec 7 Threats to validity,
-   sec 8 Limitations, sec 9 Claims this paper does not make. Results are from the pinned build 6e97dd06.
+   sec 8 Limitations, sec 9 Claims this paper does not make. Results are from the pinned build f30c9b8d.
 5. `adversarial-review.md` and `novelty-matrix.md` (skim).
 6. `peer-review/objections.md`, `peer-review/claim-strength.md` and the RP-179 reports of fields close to yours
    (`peer-review/<field>.md`): do not repeat an answered objection as new; if you find its answer insufficient for

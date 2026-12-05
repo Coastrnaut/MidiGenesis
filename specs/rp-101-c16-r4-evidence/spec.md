@@ -22,7 +22,7 @@ ballroom papers share one corpus and count as one line of evidence (argument not
 Syncopation creates the sensation of groove (doi:10.3389/fpsyg.2014.01036, moderate rather than maximal syncopation
 maximises groove) and Gouyon and Dixon Sec 5 (54 of 698 excerpts outside their style's tempo range). The round-2
 review judged the argument note "sound with edit" (the 79% tempo-independent figure is cited from another paper);
-the review-fix pass (commit f274dff4) appears to have applied it.
+the review-fix pass (commit 560379dd) appears to have applied it.
 
 Scout round 3 offered three candidates (`candidates/scout-theory/C16-R4.json`), all proposed include with scout
 label direct:
