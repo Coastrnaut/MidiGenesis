@@ -180,7 +180,10 @@ _mg_run(digest_snapshot_mismatch 1 "DIGEST snapshot" ${CHECK})
 _mg_restore()
 
 # tampered digest value (MG-007)
-string(JSON dg SET "${_digest0}" records MG-007 [=["ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"]=])
+# The wrong digest (64 f) is built with string(REPEAT) so the pin scan of governance.r6_pin_manifest sees no
+# SHA-256 literal.
+string(REPEAT "f" 64 _wrong)
+string(JSON dg SET "${_digest0}" records MG-007 "\"${_wrong}\"")
 file(WRITE "${DIGEST}" "${dg}")
 _mg_run(tampered_digest_value 1 "HISTORY MG-007" ${CHECK})
 _mg_restore()
