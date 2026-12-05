@@ -70,6 +70,7 @@ exit 0; a script tests the JSON field, not the exit code.
 | `info` | workspace identity, branches and the head of the addressed branch |
 | `snapshot [--branch B or --revision ID] [--out FILE [--format F] [--overwrite]]` | revision, sequence, score hash, content hash, track and note counts; `--out` realises the song as a standard MIDI file, the canonical score JSON or a project file and adds `output: {format, bytes, sha256, written}` |
 | `do <workspace command> [--params JSON]` | runs one `mg.workspace.command/1` command (`workspace.info`, `branch.list`, `branch.create`, `snapshot.read`, `change.stage`, `change.commit`, `revision.restore`, `history.list`, `checkpoint.create`, `checkpoint.latest`) as the person and returns its result |
+| `analyze seeds --spec PLAN --n N` | MG-667: realises the MGL plan PLAN (`.mgl`/`.json`) with seeds 1..N (N 1..100) and reports, per registered metric in registry order, known/unknown counts, mean, sample SD and a 95% percentile bootstrap interval of the mean (seed 20261203, 10,000 resamples, quantile type 7); unknown values are `null`, never 0; `--spec` also opens the song when `--project`/`--input` are absent; errors `studio.usage.spec`, `studio.usage.n`, `studio.usage.spec_format` (2), `ws.import.read` (3), `ws.import.plan` (5). Contract: docs/lab/engineering/rounds/round6/contracts/analyze-seeds.md |
 
 The caller is always the person (the command-line host); a request field cannot claim another actor. Write commands
 take the project lock and are refused while another session holds it.

@@ -104,6 +104,8 @@ private:
 
 // info, snapshot, do (src/cli/studio_commands.cpp).
 void addBuiltinCommands(Registry& r);
+// MG-667 (R6-005): analyze seeds (src/cli/studio_analyze_seeds.cpp).
+void addAnalyzeSeedsCommand(Registry& r);
 const Registry& builtinRegistry();
 
 // What a handler sees: the opened song, its params and the run options.

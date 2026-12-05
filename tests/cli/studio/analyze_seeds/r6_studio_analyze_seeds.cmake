@@ -5,7 +5,8 @@
 #  - negative cases: usage (2), I/O (3), validation (5), each with ok false and no statistics;
 #  - legacy `midigenesis analyze --all` output equals the goldens captured before this feature.
 # Inputs: -DWS= -DCORE= -DLEGACY= -DFIXTURES=<tests/fixtures> -DGOLDEN_DIR=<tests/fixtures/r6_registry_report> -DWORK=
-# Optional -DUPDATE=1 rewrites the analyze-seeds golden (never used by the test).
+# Optional -DUPDATE=1 rewrites the analyze-seeds golden (never used by the test). The golden holds "<spec-sha256>"
+# in place of the spec file's sha256 (line endings of the checkout change it); the real hash is checked separately.
 cmake_minimum_required(VERSION 3.25)
 
 set(_failures 0)
@@ -46,13 +47,21 @@ endif()
 if(NOT ws1 STREQUAL core1)
     fail("midigenesis_ws and midigenesis_studio_core differ")
 endif()
+# The spec's sha256 depends on the checkout's line endings (core.autocrlf), so the golden carries a placeholder; the
+# real value is checked against the file itself.
+file(SHA256 "${_plan}" _plan_sha)
+string(JSON _got_sha GET "${ws1}" result spec sha256)
+if(NOT _got_sha STREQUAL _plan_sha)
+    fail("result.spec.sha256 ${_got_sha} is not the sha256 of the spec file ${_plan_sha}")
+endif()
+string(REPLACE "${_plan_sha}" "<spec-sha256>" ws1_cmp "${ws1}")
 if(UPDATE)
-    file(WRITE "${_golden}" "${ws1}")
+    file(WRITE "${_golden}" "${ws1_cmp}")
     message(STATUS "golden written")
 endif()
 read_lf("${_golden}" golden)
-if(NOT ws1 STREQUAL golden)
-    file(WRITE "${WORK}/actual_pop_n5.json" "${ws1}")
+if(NOT ws1_cmp STREQUAL golden)
+    file(WRITE "${WORK}/actual_pop_n5.json" "${ws1_cmp}")
     fail("output differs from the golden ${_golden} (actual: ${WORK}/actual_pop_n5.json)")
 endif()
 
@@ -89,18 +98,20 @@ execute_process(COMMAND "${CORE}" studio snapshot --input "${_plan}" --out "${WO
 if(NOT _snap EQUAL 0)
     fail("could not realise the .mid fixture (${_snap})")
 endif()
+# Arguments of a case are separated by "," (a ";" would split the case list itself).
 set(_cases
-    "2|studio.usage.n|--spec;${_plan};--n;0"
-    "2|studio.usage.n|--spec;${_plan};--n;101"
-    "2|studio.usage.n|--spec;${_plan};--n;x"
-    "2|studio.usage.n|--spec;${_plan}"
-    "2|studio.usage.spec|--input;${_plan};--n;5"
-    "2|studio.usage.song|--n;5"
-    "3|ws.import.read|--spec;${WORK}/missing.mgl;--n;5"
-    "2|studio.usage.spec_format|--spec;${WORK}/song.mid;--n;5"
-    "5|ws.import.plan|--spec;${FIXTURES}/mgl/invalid/bad_pitch.json;--n;5")
+    "2|studio.usage.n|--spec,${_plan},--n,0"
+    "2|studio.usage.n|--spec,${_plan},--n,101"
+    "2|studio.usage.n|--spec,${_plan},--n,x"
+    "2|studio.usage.n|--spec,${_plan}"
+    "2|studio.usage.spec|--input,${_plan},--n,5"
+    "2|studio.usage.song|--n,5"
+    "3|ws.import.read|--spec,${WORK}/missing.mgl,--n,5"
+    "2|studio.usage.spec_format|--spec,${WORK}/song.mid,--n,5"
+    "5|ws.import.plan|--spec,${FIXTURES}/mgl/invalid/bad_pitch.json,--n,5")
 foreach(_c IN LISTS _cases)
     string(REPLACE "|" ";" _parts "${_c}")
+    string(REPLACE "," ";" _parts "${_parts}")
     list(GET _parts 0 _want)
     list(GET _parts 1 _code)
     list(SUBLIST _parts 2 -1 _args)

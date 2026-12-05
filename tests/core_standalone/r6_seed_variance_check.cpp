@@ -37,11 +37,15 @@ int handComputed() {
     CHECK(*s.ciLow >= 1.0 && *s.ciHigh <= 5.0 && *s.ciLow <= 3.0 && *s.ciHigh >= 3.0 && *s.ciLow < *s.ciHigh);
     const SeedMetricStats again = summarizeSeedValues(Values{1.0, 2.0, 3.0, 4.0, 5.0});
     CHECK(*again.ciLow == *s.ciLow && *again.ciHigh == *s.ciHigh);  // fixed bootstrap seed: identical on every run
-    // A different bootstrap seed gives a (generally) different interval: the seed is really used.
+    // A different bootstrap seed gives a different interval on a sample with many distinct resample means (with five
+    // values the percentiles fall on the same grid points): the seed is really used.
+    Values wide;
+    for (int i = 1; i <= 20; ++i) wide.emplace_back(std::sqrt(static_cast<double>(i)) + 0.01 * i * i);
     BootstrapSettings other;
     other.seed = 7;
-    const SeedMetricStats o = summarizeSeedValues(Values{1.0, 2.0, 3.0, 4.0, 5.0}, other);
-    CHECK(*o.ciLow != *s.ciLow || *o.ciHigh != *s.ciHigh);
+    const SeedMetricStats w1 = summarizeSeedValues(wide);
+    const SeedMetricStats w2 = summarizeSeedValues(wide, other);
+    CHECK(*w1.ciLow != *w2.ciLow || *w1.ciHigh != *w2.ciHigh);
     return 0;
 }
 

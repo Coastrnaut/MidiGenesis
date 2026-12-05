@@ -39,7 +39,7 @@ whatever the values are; only the errors below change the exit code.
 
 | condition | error code | exit |
 |---|---|---|
-| `--spec` missing | `studio.usage.spec` | 2 |
+| `--spec` missing (with `--input` or `--project`; with no song source at all the opener answers `studio.usage.song`) | `studio.usage.spec` | 2 |
 | `--n` missing, not a decimal integer, or outside 1..100 | `studio.usage.n` | 2 |
 | spec not `.mgl`/`.json` (e.g. `.mid`, `.mgproj`) | `studio.usage.spec_format` (or `studio.usage.input_format` from the song opener) | 2 |
 | spec unreadable | `ws.import.read` | 3 |
