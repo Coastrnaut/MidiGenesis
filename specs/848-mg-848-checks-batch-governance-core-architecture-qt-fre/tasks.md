@@ -15,7 +15,7 @@ a deliberately broken check before the port is trusted (red step recorded in `re
 
 ## Phase 2: Foundational
 
-- [ ] T003 Write the shared helpers (universal newlines, Python sorted(rglob) order, code-point strip/slice, the three C++ strippers, plant support) in tools/repo_check/checks/gov_text.h and tools/repo_check/checks/gov_text.cpp
+- [ ] T003 Write the shared helpers (universal newlines, Python sorted(rglob) order, code-point strip/slice, the three C++ strippers, plant support) in tools/repo_check/checks/gov_text.h (header-only, so the batch adds no entry to a shared source list)
 
 ## Phase 3: User Story 1 + 2 - guards in C++ with planted negatives (Priority: P1)
 
