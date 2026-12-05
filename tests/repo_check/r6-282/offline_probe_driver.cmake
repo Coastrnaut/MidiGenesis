@@ -13,6 +13,9 @@ foreach(var EXE ROOT)
         message(FATAL_ERROR "offline_probe_driver.cmake: -D${var} is required")
     endif()
 endforeach()
+# Forward slashes: the macro below re-reads its arguments, where a backslash would start an escape sequence.
+file(TO_CMAKE_PATH "${EXE}" EXE)
+file(TO_CMAKE_PATH "${ROOT}" ROOT)
 
 set(failures 0)
 set(checks 0)

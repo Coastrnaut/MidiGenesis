@@ -143,8 +143,8 @@ platform layer, one CMake runner, one batch file plus driver and parity record (
 - `cmake [-DOUT_DIR=..] [-DREQUIRE_COMPLETE_MAPPING=ON] [-DKEEP_PACKAGE=ON] [-DJOBS=16] -P cmake/release_regression.cmake`.
   Same eleven steps and order; each step's output and errors go to `<out>/<step>.log` (`execute_process`
   `OUTPUT_FILE` = `ERROR_FILE`); `file(SHA256)`; TEMP/TMP for package, package-check and offline-smoke through
-  `execute_process(ENVIRONMENT ...)` (CMake 4.4; `set(ENV)` around the call on older CMake); manifest built with
-  `string(JSON)` and the same keys, rewritten after every step; after a failure later steps are `skipped`; exit 1 via
+  `execute_process(ENVIRONMENT ...)` (CMake 4.4; `set(ENV)` around the call on older CMake); manifest assembled as text
+  with the same keys in the former order (`string(JSON SET)` would sort keys and rewrite decimals), rewritten after every step; after a failure later steps are `skipped`; exit 1 via
   `cmake_language(EXIT 1)`. The offline-smoke step runs the same script in a sub-mode (`-DMG_RR_MODE=offline-smoke`) that
   extracts the package and runs `mg_repo_check offline-probe smoke --origin package`.
 

@@ -10,7 +10,7 @@ release.offline_smoke, governance.release_readiness_negative.
 ## Phase 1: Setup
 
 - [ ] T001 Record the CTest name list before the change (`ctest --preset windows-msvc-release -N`) into .autonomy/evidence/MG-857/ctest-names-before.txt
-- [ ] T002 Record the old tools' outputs on the current tree (readiness verify/write/check, probe selftest, old harnesses) as the parity baseline in out/mg857-parity/ (scratch, gitignored)
+- [ ] T002 Record the old tools' outputs on the current tree (readiness verify/write/check, probe selftest, old harnesses) as the parity baseline in the session scratch folder (outside the repository)
 
 ## Phase 2: Foundational
 
@@ -23,7 +23,7 @@ release.offline_smoke, governance.release_readiness_negative.
 - [ ] T004 [US2] Write the planted cases first (every case of tests/scripts/test_release_readiness.py: all-pass go, nine areas, pending/failed/blocked members, performance blocker, CI refused/older/missing/Qt context, RR1, RR2 x6, input errors x3, owner-pending, RR3 x5 incl. real accepted, RR4 tag and MG-135, owner decisions and wrapped bullet, write/check/stale, check without report, Round 4 x4, quality claim, offline source scan) as the `--self-test` of tools/repo_check/checks/release_readiness.cpp, with `--keep DIR`; run them red (subcommand body returns an error)
 - [ ] T005 [US2] Implement the gate in tools/repo_check/checks/release_readiness.cpp: modes verify|write|check|summary, `--ledger`, RR1..RR4, areas incl. Round 4/5, CI verdict, workflow Qt versions, owner decisions, tags from repository files, report JSON (`py::dumps` indent 2, ensure_ascii false) and Markdown, messages and exit codes of contracts/cli.md
 - [ ] T006 [US2] Register governance.release_readiness (verify, same pass expression) and governance.release_readiness_negative (`--self-test`) in tests/repo_check/batches/r6-282.cmake; remove the old registrations from tests/governance/CMakeLists.txt and the PROCESSORS entry from tests/CMakeLists.txt
-- [ ] T007 [US2] Repoint consumers: scripts/final_reconcile.py (summary via MG_REPO_CHECK_EXE), tests/scripts/test_ledger_extend.py and tests/scripts/test_ledger_extend_round5.py (`--ledger`), tests/scripts/test_reconcile_no_side_effects.py (native tool runs, guard admits the summary call); add MG_REPO_CHECK_EXE to the final_reconcile and ledger_extend registrations in tests/governance/CMakeLists.txt and tests/round5_handoff.cmake
+- [ ] T007 [US2] Repoint consumers: scripts/final_reconcile.py (summary via MG_REPO_CHECK_EXE), tests/scripts/test_ledger_extend.py and tests/scripts/test_ledger_extend_round5.py (`--ledger`), tests/scripts/test_reconcile_no_side_effects.py (native tool runs, guard admits the summary call); add MG_REPO_CHECK_EXE to the final_reconcile and ledger_extend registrations that lack it (one APPEND block in tests/CMakeLists.txt after every include)
 
 ## Phase 4: User Story 1 - offline proof keeps verdicts (P1)
 
@@ -39,16 +39,16 @@ release.offline_smoke, governance.release_readiness_negative.
 
 **Goal**: cmake/release_regression.cmake. **Independent test**: early-failure run (JOBS=-1) gives a manifest with the same keys and statuses as the PowerShell runner.
 
-- [ ] T013 [US3] Write cmake/release_regression.cmake (eleven steps, logs, sha256, TEMP/TMP via execute_process ENVIRONMENT, manifest via string(JSON), skip after failure, offline-smoke sub-mode with package extraction and checks, exit codes) and update the comment in tests/regression/CMakeLists.txt
+- [ ] T013 [US3] Write cmake/release_regression.cmake (eleven steps, logs, sha256, TEMP/TMP via execute_process ENVIRONMENT, manifest assembled as text in the former key order (string(JSON SET) sorts keys and rewrites decimals), skip after failure, offline-smoke sub-mode with package extraction and checks, exit codes) and update the comment in tests/regression/CMakeLists.txt
 
 ## Phase 6: Parity, switch and deletion
 
-- [ ] T014 Run the parity runner (.autonomy/evidence/MG-857/parity_runner.py, evidence only): readiness current tree + kept planted trees, write byte compare, check; probe selftest, harness vs driver, watch cases, verdict records, pre-acceptance, smoke; regression early-failure manifests; write .autonomy/evidence/MG-857/parity.md and tests/repo_check/parity/r6-282.json
-- [ ] T015 In one commit delete scripts/offline_probe.py, scripts/release_readiness.py, scripts/release_regression.ps1, tests/scripts/test_offline_probe.py, tests/scripts/test_release_readiness.py together with the registration switch; record the ctest -N list after and its diff in .autonomy/evidence/MG-857/ctest-names-after.txt and names-diff.txt (empty)
+- [ ] T014 Run the parity runner (.autonomy/evidence/MG-857/parity_run.py, evidence only): readiness current tree + kept planted trees, write byte compare, check; probe selftest, harness vs driver, watch cases, verdict records, pre-acceptance, smoke; regression early-failure manifests; write .autonomy/evidence/MG-857/parity.md and tests/repo_check/parity/r6-282.json
+- [ ] T015 In one commit delete scripts/offline_probe.py, scripts/release_readiness.py, scripts/release_regression.ps1, tests/scripts/test_offline_probe.py, tests/scripts/test_release_readiness.py together with the registration switch; record the ctest -N list after and its diff in .autonomy/evidence/MG-857/ctest-names-after.txt and ctest-names.diff (empty)
 
 ## Phase 7: Polish
 
-- [ ] T016 Test-count check: `ctest --preset windows-msvc-release -N -R "^(governance\.offline_probe_selftest|release\.offline_pre_acceptance|governance\.release_readiness|governance\.r6_repo_check_batch_parity)"` gives Total Tests: 4
+- [ ] T016 Test-count check: `ctest --preset windows-msvc-release -N -R "^(governance\.offline_probe_selftest|release\.offline_pre_acceptance|governance\.release_readiness|governance\.r6_repo_check_batch_parity)"` gives Total Tests: 5 (the four named tests plus governance.release_readiness_negative, which the unanchored `governance\.release_readiness` prefix also matches; 5 before the change as well)
 - [ ] T017 Run the named tests plus governance.offline_probe_negative, release.offline_smoke, governance.release_readiness_negative, the final_reconcile/ledger_extend/reconcile_no_side_effects suites, docs.online_offer_policy, governance.r6_repo_check_helpers
 - [ ] T018 Core-release build and tests: skipped in the slot (B6, gate covers)
 - [ ] T019 Merge main, Release build, full Release ctest (-j 8, below normal); write evidence under .autonomy/evidence/MG-857/ (command, exit code, log sha256, revision; no user paths)
