@@ -10,6 +10,14 @@
 
 **Ledger scope**: Deterministic transforms with ground-truth labels: transpose, re-rhythm, ornament, inner-voice placement, reharmonise, fragment, augment; each output records what was planted where. Acceptance: each transform is deterministic per seed and its label file lists every planted occurrence; `ctest --preset windows-msvc-release -R "^(core\.r6_transform_suite)"` passes. Predecessors MG-659 (R6-004 frozen fixture set and planted-transform seed list), MG-651, MG-652.
 
+## Clarifications
+
+### Session 2026-12-05
+
+- Q: Are the labels independent of the detectors they will score? → A: Yes, from construction, never from the detector under test.
+- Q: What transform sizes are planted? → A: The documented parameter grid frozen in E04 (7 transforms x 4 levels); this feature documents the grid in its contracts and E04 uses it unchanged.
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound connections, 0 USD.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Plant a transformed motif occurrence with a ground-truth label (Priority: P1)
@@ -72,7 +80,7 @@ A reviewer or a downstream feature (R6-094 fault set, R6-016 development detecto
 
 ### Functional Requirements
 
-- **FR-001**: The suite MUST offer exactly seven transforms with these stable names: `transpose`, `re_rhythm`, `ornament`, `inner_voice`, `reharmonise`, `fragment`, `augment`, each at size levels 1..4 taken from one documented, frozen parameter grid (the grid E04 uses).
+- **FR-001**: The suite MUST offer exactly seven transforms with these stable names: `transpose`, `re_rhythm`, `ornament`, `inner_voice`, `reharmonise`, `fragment`, `augment`, each at size levels 1..4 taken from one documented, frozen parameter grid (the grid E04 uses: 24 songs x 7 transforms x 4 sizes); changing a grid value changes the generator version and the golden label files.
 - **FR-002**: For each (song, transform, level, seed) the suite MUST take a source passage of the song's top voice and plant one transformed occurrence of it at another place of the song, and MUST return the output song and one label document.
 - **FR-003**: The label document MUST record: label schema id and version, generator name and version, song id, input song hash, output song hash, transform, level, the level's parameters, seed, ticks per quarter, the source passage (track, 1-based bar and beat, tick span, notes) and every planted occurrence (type, track, 1-based bar and beat, tick span, bars spanned, section name, the planted notes with their role `motif` or `ornament`), plus every other change made (notes removed under the occurrence, chord symbols replaced, accompaniment notes moved).
 - **FR-004**: Labels MUST come from construction only: the suite never calls a detector, metric or analysis whose result a label would later be scored against.
