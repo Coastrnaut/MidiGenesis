@@ -14,6 +14,10 @@
 | sentences | list of strings, at least 1 | each parses inside `context` |
 | note | string | short reading note |
 
+Limit values: `once` = the keyword may start at most one item of its block (else `mgl.parse.duplicate_item`);
+`once_per_document` = the statement may appear at most once in a document (else `mgl.parse.duplicate_statement`);
+`repeatable` = no count limit.
+
 ## GrammarTerminal
 | Field | Type | Rule |
 |---|---|---|
