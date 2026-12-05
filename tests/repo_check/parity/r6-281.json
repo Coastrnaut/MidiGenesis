@@ -353,6 +353,187 @@
           }
         }
       ]
+    },
+    {
+      "check": "sbom",
+      "tests": [
+        "governance.sbom"
+      ],
+      "replaces": [
+        "scripts/sbom.py",
+        "tests/scripts/test_sbom.py"
+      ],
+      "cases": [
+        {
+          "case": "current-tree",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "current-tree-package",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "foreign_license_text_in_source",
+          "old": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "3724abb6f77f0857"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "3724abb6f77f0857"
+          }
+        },
+        {
+          "case": "mapped_package_tree_passes",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "never_mapped_1",
+          "old": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "b19f41e0cb0069de"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "b19f41e0cb0069de"
+          }
+        },
+        {
+          "case": "never_mapped_2",
+          "old": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "a53ab92e10c3daa4"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "a53ab92e10c3daa4"
+          }
+        },
+        {
+          "case": "never_mapped_3",
+          "old": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "31478c1bd635f8d7"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "31478c1bd635f8d7"
+          }
+        },
+        {
+          "case": "never_mapped_4",
+          "old": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "cd4bccf58ad6d0cf"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "cd4bccf58ad6d0cf"
+          }
+        },
+        {
+          "case": "output_is_deterministic",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "repository_mode_lists_mit_source",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "spdx_required_fields",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "sqlite_driver_carries_sqlite_notice",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "unknown_dll_holds_distribution",
+          "old": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "247e14dafed85da0"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 2,
+            "defects_digest": "247e14dafed85da0"
+          }
+        }
+      ]
     }
   ]
 }
