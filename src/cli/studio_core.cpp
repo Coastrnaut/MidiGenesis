@@ -120,6 +120,8 @@ int exitCodeFor(std::string_view codeView) {
     }
     // midigenesis_ws codes (MG-332 and later), moved verbatim from src/cli_ws/ws_cli.cpp: numbers unchanged.
     static const std::set<std::string> refused = {"ws.service.stale",    "ws.service.locked",  "ws.service.not_permitted", "ws.service.read_only",
+                                                  // RP-179 C07-R3 / C07 #6 lock refusals
+                                                  "ws.service.lock_override_required", "ws.service.lock_change_content",
                                                   "ws.service.noop",     "ws.service.exists",  "ws.store.read_only",       "ws.store.busy",
                                                   "ws.cli.in_use",       "ws.cli.exists",      "ws.cli.inside_workspace",  "ws.service.merge",
                                                   "ws.import.not_empty",
@@ -254,7 +256,8 @@ Result<Json> Invocation::writeOutput(const std::string& path, const std::string&
 namespace {
 
 // Options that never take a value.
-const std::set<std::string> kFlags = {"json", "dry-run", "overwrite", "help", "i-agree"};  // i-agree: MG-685
+const std::set<std::string> kFlags = {"json", "dry-run", "overwrite", "help", "allow-lock-override",
+                                      "i-agree"};  // i-agree: MG-685
 
 struct Parsed {
     std::vector<std::string> words;
@@ -326,7 +329,7 @@ struct SplitMix {
 std::string usageText(const Host& host, const Registry& reg) {
     std::ostringstream o;
     o << host.program << " studio <command> (--project DIR | --input FILE) [--json] [--dry-run] [--clock UTC] [--seed N]\n"
-      << "    [--request FILE|-] [--params JSON] [--base-revision ID] [--branch B] [--revision ID] [--out FILE] [--format F] [--overwrite]\n"
+      << "    [--allow-lock-override] [--request FILE|-] [--params JSON] [--base-revision ID] [--branch B] [--revision ID] [--out FILE] [--format F] [--overwrite]\n"
       << "commands:\n";
     for (const auto& r : reg.rows()) o << "  " << r.name << "  - " << r.summary << "\n";
     o << "exit codes: 0 ok, 1 internal, 2 usage, 3 I/O, 4 parse, 5 validation, 6 export, 7 refused, 8 consent required, 9 budget, "
@@ -570,6 +573,7 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
         inv.dryRun = o.dryRun;
         inv.ids = &ids;
         inv.now = [fixed]() { return fixed ? *fixed : utcNow(); };
+        inv.allowLockOverride = p.has("allow-lock-override");
         inv.projectDir = projectDir;
 
         // ---- base revision (compare-and-run) ----

@@ -37,6 +37,11 @@ Run options:
 - `--clock 2026-01-01T00:00:00Z` and `--seed N`: every identifier and timestamp the run creates derives from these
   values, so two runs with the same input, clock and seed give byte-identical standard output and output files.
   Without `--clock` the system clock is used. An invalid value exits 2 and writes nothing.
+- `--allow-lock-override`: lets a workspace command (`studio do change.commit`, `studio do revision.restore`) clear a
+  track, chord, note, section or region lock. Without it such a change is refused with
+  `ws.service.lock_override_required` (exit 7) and nothing is stored; with it the version records the author
+  `user:lock-override`. A `lock_change` may change locks only: one that also edits the material it unlocks is refused
+  with `ws.service.lock_change_content` (exit 7); unlock first, then edit in a separate change.
 - `--request FILE|-`: read the whole request envelope from a file or standard input (at most 1 MiB). Command words
   given next to it must equal the request's `command`.
 

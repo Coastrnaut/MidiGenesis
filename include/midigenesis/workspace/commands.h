@@ -17,7 +17,8 @@ inline constexpr const char* kCommandSchema = "mg.workspace.command/1";
 
 enum class Host { Cli, Gui, Mcp };
 std::string_view hostName(Host h);  // cli | gui | mcp
-// cli and gui act for the person (Actor::user()); mcp acts as Actor::agent(agentRole).
+// cli and gui act for the person; mcp acts as Actor::agent(agentRole). RP-179 C07-R3: cli is the non-interactive person
+// (Actor::cli()), which clears a lock only when the command line adds the override (Actor::cli(true), --allow-lock-override).
 Actor hostActor(Host h, std::string agentRole = "assistant");
 
 // workspace.info, branch.list, branch.create, snapshot.read, change.stage, change.commit, revision.restore,
