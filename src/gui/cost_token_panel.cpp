@@ -70,7 +70,8 @@ CostTokenPanel::CostTokenPanel(StoreSource store, LabelSource labels, QWidget* p
     layout->addLayout(top);
 
     auto* note = new QLabel(tr("Values come from the song's saved provider ledger. Costs are estimates from your prices; the "
-                               "provider's bill is not known here. Unknown means no price was available, not zero."),
+                               "provider's bill is not known here. Unknown means no price was available, not zero. Prices and limits are "
+                               "set in Provider studio (Cost and budget)."),
                             this);
     note->setWordWrap(true);
     note->setTextFormat(Qt::PlainText);
@@ -177,7 +178,8 @@ void CostTokenPanel::showPeriod() {
     }
     const QString label = periods_->currentData().toString();
     if (label.isEmpty()) {
-        totals_->setText(tr("No AI budget is recorded in this song. Nothing has been spent through MidiGenesis."));
+        totals_->setText(tr("No AI budget is recorded in this song yet: no AI request has been recorded here. Requests made while a song "
+                            "workspace is open are recorded here."));
         return;
     }
     auto r = mg::ws::costTokenView(*store, label.toStdString());

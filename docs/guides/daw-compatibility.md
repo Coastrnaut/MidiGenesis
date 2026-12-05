@@ -28,7 +28,11 @@ without REAPER, and requires the newest run to be version 2 with no findings.
     after the part.
   - Same-key overlapping notes were shortened by REAPER. Version 2 ends the earlier note one tick before the restart in
     the written file, so REAPER and the file agree. The rewrite is reported, not silent: `SmfExportReport` lists each
-    one and `midigenesis export` prints a `midi_rewritten:` line per rewrite (research mismatch item 10).
+    one and `midigenesis export` prints a `midi_rewritten:` line per rewrite (research mismatch item 10). Since MG-830
+    every MIDI export path reports it the same way: `midigenesis generate --out`, `midi-export`, `mgl compile --out`,
+    `midigenesis_ws export` and `album export` print an `export_report: <file> items=N` block on standard error
+    (`midi_rewritten:`, `midi_key_approximated:` and `export_drop:` lines; nothing when the file changed nothing), and
+    the MCP tools `export.midi` and `song.export` return the same lines in the result field `export_report`.
 - SMF export version 3 (chore RP-178, 2026-12-04; current; files that differ from version 2 only, the REAPER runs above
   stay version 2 evidence):
   - A modal key is written with its parent scale's key signature (D dorian: no sharps or flats, minor flag) instead of
@@ -37,6 +41,11 @@ without REAPER, and requires the newest run to be version 2 with no findings.
     program as the track program, so no extra `program 0` is written.
   - A song that declares no key or tempo (an imported file without those events) is written without a key signature
     and without a tempo event; readers then apply the SMF defaults (C major, 120 qpm).
+- Import (MG-830): markers become song sections (label from the marker text, start at the bar line, a marker inside
+  a bar moves to the next bar line with `import.marker_misaligned`); key signatures on any track become the song key
+  (tick 0) or key changes, with the exact mode read back from `mg:key`. A marker or key that cannot be used is listed
+  (`import.marker_unused`, `import.key_conflict`, `import.key_misaligned`, `import.key_unsupported`,
+  `import.key_text_ignored`); a file without a key signature keeps the undeclared default (no key is invented).
 - Still observed (informational): items end at the last bar with content rather than at End Of Track. All items start
   at 0, so files stay aligned.
 

@@ -18,6 +18,7 @@
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/export/package.h"
 #include "midigenesis/midi/smf.h"
 #include "midigenesis/composer/album.h"
 #include "midigenesis/composer/album_metrics.h"
@@ -435,18 +436,20 @@ int cmdExport(Ctx& c, const Args& a) {
     const Composition& score = snap->envelope.score;
 
     std::string bytes;
+    midi::SmfExportReport midiReport;  // MG-830: rewrites and approximated keys of a .mid export (stderr and --json)
     if (format == "mgproj") {
         bytes = projectText(score);
     } else if (format == "json") {
         bytes = toJson(score).dump();  // the canonical score bytes of the version (hash = its score hash)
     } else {
-        const auto smf = midi::writeSmf(midi::compositionToSmf(score));
+        const auto smf = midi::writeSmf(midi::compositionToSmf(score, midi::SmfExportVersion::V3, &midiReport));
         bytes.assign(smf.begin(), smf.end());
     }
     if (bytes.empty()) return refuse(c, {"ws.cli.export", "the export produced no data; nothing was written"}, kExitExport);
     // Temporary sibling + rename: an interrupted export never leaves a partial target (no .bak copy).
     if (auto s = writeTextAtomic(pathToUtf8(target), bytes, false); !s.ok())
         return refuse(c, {"ws.cli.io", s.error().message + "; the workspace was not changed"}, kExitIo);
+    exporter::printMidiExportReport(c.err, pathToUtf8(target.filename()), midiReport);  // MG-830 (nothing when empty)
     if (c.json) {
         Json j = Json::object();
         j["ok"] = true;
@@ -454,6 +457,7 @@ int cmdExport(Ctx& c, const Args& a) {
         j["scoreHash"] = snap->revision.scoreHash;
         j["format"] = format;
         j["bytes"] = Json(static_cast<std::uint64_t>(bytes.size()));
+        if (format == "mid") j["export_report"] = exporter::midiExportReportJson(midiReport);  // MG-830
         c.out << j.dump(1) << "\n";
     } else {
         c.out << "exported version #" << snap->revision.sequence << " " << snap->revision.id.str() << " as " << format << " ("
@@ -1349,6 +1353,8 @@ int cmdAlbum(Ctx& c, const std::vector<std::string>& args) {
         return refuse(c, {"ws.cli.io", "cannot move the export into place; nothing was changed"}, kExitIo);
     }
     if (!old.empty()) removeTree(old);
+    // MG-830: one export report block per .mid file of the album (stderr; nothing for a file without changes).
+    for (const auto& f : bundle.value()) exporter::printMidiExportReport(c.err, f.name, f.midiReport);
     if (c.json) {
         Json j = Json::object();
         j["ok"] = true;
