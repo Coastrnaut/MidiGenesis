@@ -88,17 +88,17 @@ Fixture input: D minor, 128 BPM, 4/4, progression i-VI-III-VII, 8 bars, seed 202
 |  |  | Sixteenth-note chord arpeggio using the random ordering with gate control. |  |  |  |  |  |  |
 | 41 | `arp_evolving` | Arpeggio: evolving | 1 | arpeggio | arpeggio | gate [0.10..1.00] | Arpeggiator conventions; original implementation | `4fcaeab6d3a8` |
 |  |  | Sixteenth-note chord arpeggio using the evolving ordering with gate control. |  |  |  |  |  |  |
-| 42 | `drums_four_on_floor` | Drums: four_on_floor | 1 | drums | drums | energy [0.00..1.00] | Genre drum conventions; original patterns | `2e79c0ec33b2` |
+| 42 | `drums_four_on_floor` | Drums: four_on_floor | 2 | drums | drums | energy [0.00..1.00]; velocity [0.25..1.50]; energy_velocity [0.00..1.00] | Genre drum conventions; original patterns | `2e79c0ec33b2` |
 |  |  | General MIDI drum pattern in four_on_floor style with accents, ghost notes and a closing fill. |  |  |  |  |  |  |
-| 43 | `drums_breakbeat` | Drums: breakbeat | 1 | drums | drums | energy [0.00..1.00] | Genre drum conventions; original patterns | `3192ff64b427` |
+| 43 | `drums_breakbeat` | Drums: breakbeat | 2 | drums | drums | energy [0.00..1.00]; velocity [0.25..1.50]; energy_velocity [0.00..1.00] | Genre drum conventions; original patterns | `3192ff64b427` |
 |  |  | General MIDI drum pattern in breakbeat style with accents, ghost notes and a closing fill. |  |  |  |  |  |  |
-| 44 | `drums_half_time` | Drums: half_time | 1 | drums | drums | energy [0.00..1.00] | Genre drum conventions; original patterns | `78aa33a8a103` |
+| 44 | `drums_half_time` | Drums: half_time | 2 | drums | drums | energy [0.00..1.00]; velocity [0.25..1.50]; energy_velocity [0.00..1.00] | Genre drum conventions; original patterns | `78aa33a8a103` |
 |  |  | General MIDI drum pattern in half_time style with accents, ghost notes and a closing fill. |  |  |  |  |  |  |
-| 45 | `drums_rock` | Drums: rock | 1 | drums | drums | energy [0.00..1.00] | Genre drum conventions; original patterns | `eb24748b85c9` |
+| 45 | `drums_rock` | Drums: rock | 2 | drums | drums | energy [0.00..1.00]; velocity [0.25..1.50]; energy_velocity [0.00..1.00] | Genre drum conventions; original patterns | `eb24748b85c9` |
 |  |  | General MIDI drum pattern in rock style with accents, ghost notes and a closing fill. |  |  |  |  |  |  |
-| 46 | `drums_broken_beat` | Drums: broken_beat | 1 | drums | drums | energy [0.00..1.00] | Genre drum conventions; original patterns | `aef716b53845` |
+| 46 | `drums_broken_beat` | Drums: broken_beat | 2 | drums | drums | energy [0.00..1.00]; velocity [0.25..1.50]; energy_velocity [0.00..1.00] | Genre drum conventions; original patterns | `aef716b53845` |
 |  |  | General MIDI drum pattern in broken_beat style with accents, ghost notes and a closing fill. |  |  |  |  |  |  |
-| 47 | `drums_ambient_pulse` | Drums: ambient_pulse | 1 | drums | drums | energy [0.00..1.00] | Genre drum conventions; original patterns | `5b6f861b9cdb` |
+| 47 | `drums_ambient_pulse` | Drums: ambient_pulse | 2 | drums | drums | energy [0.00..1.00]; velocity [0.25..1.50]; energy_velocity [0.00..1.00] | Genre drum conventions; original patterns | `5b6f861b9cdb` |
 |  |  | General MIDI drum pattern in ambient_pulse style with accents, ghost notes and a closing fill. |  |  |  |  |  |  |
 | 48 | `euclidean_melody` | Euclidean melody | 1 | rhythm | lead | pulses [3.00..13.0] | Toussaint (2005), Euclidean rhythms; original implementation | `7d78d80c7198` |
 |  |  | Sixteenth-note Euclidean onset pattern E(k,16) carrying a stepwise scale walk on its onsets. |  |  |  |  |  |  |
@@ -462,7 +462,7 @@ Fixture input: D minor, 128 BPM, 4/4, progression i-VI-III-VII, 8 bars, seed 202
 |  |  | Rossler x as a lower scale line; the attractor's z spikes add upper chord-tone accents. |  |  |  |  |  |  |
 | 228 | `ds_thomas_rotation` | Thomas rotation | 1 | chaos | lead | - | Thomas (1999) cyclically symmetric flow, RK4; original implementation | `6751c08fe858` |
 |  |  | The largest coordinate of Thomas' cyclically symmetric flow picks one of three register thirds. |  |  |  |  |  |  |
-| 229 | `ds_ikeda_dynamics` | Ikeda dynamics | 1 | chaos | lead | - | Ikeda (1979) ring-cavity map, planar form (Hammel, Jones, Moloney 1985); original implementation | `ad63fb7e6284` |
+| 229 | `ds_ikeda_dynamics` | Ikeda dynamics | 2 | chaos | lead | - | Ikeda (1979) ring-cavity map, planar form (Hammel, Jones, Moloney 1985); original implementation | `81053f180922` |
 |  |  | Ikeda map x sets the scale pitch and y the velocity of a steady line. |  |  |  |  |  |  |
 | 230 | `ds_tent_rational_rhythm` | Tent rational rhythm | 1 | chaos | lead | - | tent map on exact rationals (one-dimensional maps, May 1976); original implementation | `dfd9aa61e35c` |
 |  |  | Exact rational tent-map orbit sets inter-onset times (1-4 half beats) and pitch: an eventually periodic rhythm. |  |  |  |  |  |  |

@@ -5,6 +5,7 @@
 #include <cmath>
 #include <map>
 
+#include "midigenesis/core/portable_math.h"
 #include "strategy_support.h"
 
 namespace mg::gen::dyn {
@@ -45,14 +46,14 @@ int quantise(double v, double lo, double hi, int levels) {
 V3 rosslerDerivative(V3 s) { return {-s.y - s.z, s.x + 0.2 * s.y, 0.2 + s.z * (s.x - 5.7)}; }
 V3 thomasDerivative(V3 s) {
     const double b = 0.208186;
-    return {std::sin(s.y) - b * s.x, std::sin(s.z) - b * s.y, std::sin(s.x) - b * s.z};
+    return {pmath::sin(s.y) - b * s.x, pmath::sin(s.z) - b * s.y, pmath::sin(s.x) - b * s.z};
 }
 std::vector<V3> rosslerSamples(V3 init, int count) { return sampleFlow(init, 0.02, 500, count, rosslerDerivative); }
 std::vector<V3> thomasSamples(V3 init, int count) { return sampleFlow(init, 0.05, 400, count, thomasDerivative); }
 
 V2 ikedaStep(V2 s) {
     const double u = 0.9;
-    double t = 0.4 - 6.0 / (1.0 + s.x * s.x + s.y * s.y), c = std::cos(t), sn = std::sin(t);
+    double t = 0.4 - 6.0 / (1.0 + s.x * s.x + s.y * s.y), c = pmath::cos(t), sn = pmath::sin(t);
     return {1.0 + u * (s.x * c - s.y * sn), u * (s.x * sn + s.y * c)};
 }
 std::vector<V2> ikedaOrbit(V2 s, int count) {
@@ -70,12 +71,12 @@ std::vector<int> tentOrbit(int q, int p, int count) {
 
 std::vector<double> circleLift(double theta, double omega, double k, int count) {
     std::vector<double> v{theta};
-    for (int i = 0; i < count; ++i) { theta = theta + omega - k / kTwoPi * std::sin(kTwoPi * theta); v.push_back(theta); }
+    for (int i = 0; i < count; ++i) { theta = theta + omega - k / kTwoPi * pmath::sin(kTwoPi * theta); v.push_back(theta); }
     return v;
 }
 
 V2 standardStep(V2 s, double k) {
-    double p = wrap(s.y + k * std::sin(s.x));
+    double p = wrap(s.y + k * pmath::sin(s.x));
     return {wrap(s.x + p), p};
 }
 std::vector<V2> standardOrbit(V2 s, double k, int count) {
@@ -267,9 +268,15 @@ void registerDynamicalSystemStrategies(GeneratorRegistry& r) {
         {"ds_standard_map_two_voice", "Standard-map two voice",
          "Dyads from the Chirikov standard map: angle in the lower voice, momentum in the upper voice.", "Chirikov (1979) standard map"},
     };
+    // RP-179 (C20): the Thomas, Ikeda, circle-map and standard-map engines use mg::pmath sin/cos (bit-identical on every
+    // conforming platform) instead of the C library. Only ds_ikeda_dynamics changed its catalog fixture output, so it is
+    // version 2 (v1 fixture sha256 ad63fb7e62844daa7e5c3556f96e282d2effde2cb5d7568a515c5a45a2dc434c, computed with the
+    // MSVC UCRT std::sin/std::cos); the other three kept their fixture bytes and stay version 1.
     for (const auto& d : defs) {
         std::string id = d.id;
-        addStrategy(r, makeInfo(d.id, d.name, "chaos", {TrackRole::Lead}, d.desc, std::string(d.src) + "; original implementation"),
+        StrategyInfo info = makeInfo(d.id, d.name, "chaos", {TrackRole::Lead}, d.desc, std::string(d.src) + "; original implementation");
+        if (id == "ds_ikeda_dynamics") info.version = 2;
+        addStrategy(r, std::move(info),
                     [id](const StrategyInput& in, RandomStream& rng) -> RV { return dynamicalStrategy(id, in, rng); });
     }
 }

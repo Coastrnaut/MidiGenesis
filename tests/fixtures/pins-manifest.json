@@ -78,6 +78,11 @@
       "why": "SHA-256 known-answer vectors (empty string, abc): never change"
     },
     {
+      "glob": "tests/core_standalone/portable_math_check.cpp",
+      "class": "determinism",
+      "why": "RP-179 (C20) portable-math strategy fingerprints (gaussian_brownian_melody and the four transcendental ds_* engines): platform-independent byte-exact generator output"
+    },
+    {
       "glob": "tests/fixtures/catalog_baseline_118.json",
       "class": "determinism",
       "why": "the 118 baseline strategies frozen before round 2: fixture output hashes keep their ids and bytes"
@@ -318,6 +323,19 @@
         "271eb3444c7c61178afeba77611e61e10627495b814112e0bed605d5fe570d7c"
       ],
       "why": "MusicXML output pins of scores without tempo/key changes: byte-exact output of fixed inputs"
+    },
+    {
+      "path": "tests/core_standalone/portable_math_check.cpp",
+      "class": "determinism",
+      "count": 5,
+      "values": [
+        "511ca4eca439a8907b1f541dabb9effc4f7c3543495f36e26b9b24870b0261dc",
+        "6751c08fe8583ae246d54dcac6251d714030c8f957521f737d9f60273a082fab",
+        "81053f18092299abbbba440112b7b5ee9bf5a3e635b7fbe6a821e8be6d25c879",
+        "8d64026f16b411fd85c889cc26e77b191e79f7a6eaf2c945ac0262b9e88ce8f4",
+        "a13f48a388ac7f26024d3622c51c4026521b27bf1cfaf079b0fd385551397801"
+      ],
+      "why": "RP-179 (C20) portable-math strategy fingerprints (gaussian_brownian_melody and the four transcendental ds_* engines): platform-independent byte-exact generator output"
     },
     {
       "path": "tests/core_standalone/prompt_kit_check.cpp",
