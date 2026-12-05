@@ -411,7 +411,7 @@ F(17, "Brief-constraint re-check gate", "C", [R + "007"], "T4", "build", "offlin
   "A revision that breaks a satisfied constraint is refused with the field named; a plan-vs-brief tempo conflict is reported; with no approval the brief value is kept; a scripted approver in the tests (flag set) gets the plan value and the decision is recorded; no step waits for a person",
   ["core test logs"],
   "Behaviour: revisions cannot silently undo satisfied constraints (C06-R2) and plan drift is visible (C01-R3).",
-  "A breaking revision commits, or a plan tempo overrides the brief without the divergence notice Round 5 added (c6c4fc05).",
+  "A breaking revision commits, or a plan tempo overrides the brief without the divergence notice Round 5 added (ae422378).",
   "R6-004 briefs with planted conflicts; mock provider replies.",
   [("Override?", "Only through the explicit `acceptPlanValue` field or `--accept-plan-value` flag, recorded in the revision and manifest; the documented default for experiments is no flag (brief value kept, conflict reported)."),
    ("Interactive prompt?", "None in this feature; the GUI may offer the same choice later through the same field, and tests use a scripted approver."),
@@ -625,7 +625,7 @@ F(43, "Audit telemetry fields and audit export", "H", [R + "001", R + "061"], "T
   "New fields present for mock calls; export contains no prompt text or credentials; `studio audit export` gives byte-identical output twice and exits 3 on an unwritable path",
   ["export goldens"], "Behaviour: telemetry needed by E13 exists (C11-R3).",
   "Any field missing or export leaks content.", "Mock calls.",
-  [("Content in export?", "Never; counts and codes only.")], "src/ai, Qt-free part: audit.cpp and audit.h keep the format v2 fields from 791e516d unchanged and add runtime, weight format and quantisation fields and a redacted JSON-lines export with a per-configuration summary. Core tests write audits from mock calls and check every field and the redaction; a CLI test checks the export.")
+  [("Content in export?", "Never; counts and codes only.")], "src/ai, Qt-free part: audit.cpp and audit.h keep the format v2 fields from 71c309d2 unchanged and add runtime, weight format and quantisation fields and a redacted JSON-lines export with a per-configuration summary. Core tests write audits from mock calls and check every field and the redaction; a CLI test checks the export.")
 
 F(44, "Pinned model id in audit and run records", "H", [R + "001"], "T9", "build", "offline", ["C11-R2"], [],
   ["src/ai/claude_connect.cpp", "src/ai/model_parameters.cpp"],
@@ -643,7 +643,7 @@ F(45, "Requested-form completion check, cap-hit counters and retry alignment", "
   ["core.r6_cap_hits", "core.r6_plan_budget_precheck", "core.r6_requested_form"],
   "Counters increment on mock cap hits; precheck refuses an over-share plan; incomplete form flagged",
   ["core test logs"], "Behaviour: budget behaviour is measurable (C12).", "Any counter or check missing.",
-  "Mock replies.", [("Auto-resend?", "Never for uncertain requests; unchanged.")], "src/ai and workspace (Qt-free): budget.cpp counts cap hits per call class and prechecks a multi-call plan against the role share; retry_policy.cpp is unchanged (the merged no-resend policy of dde52f17 gets a regression test); a requested-form check compares delivered sections, length and tempo with the brief. Core tests use mock-scripted calls that hit caps, return 5xx and under-deliver.")
+  "Mock replies.", [("Auto-resend?", "Never for uncertain requests; unchanged.")], "src/ai and workspace (Qt-free): budget.cpp counts cap hits per call class and prechecks a multi-call plan against the role share; retry_policy.cpp is unchanged (the merged no-resend policy of 3196e3e5 gets a regression test); a requested-form check compares delivered sections, length and tempo with the brief. Core tests use mock-scripted calls that hit caps, return 5xx and under-deliver.")
 
 F(46, "E13 telemetry and stored-attempt mining", "H", [R + "002", R + "043", R + "061", R + "220"], "T9", "experiment", "offline",
   ["C12-R1", "C12-R3", "C11-R4", "C11-R3"], ["E13"], ["tests/r6/e13/", "docs/lab/engineering/rounds/round6/results/E-13/"],

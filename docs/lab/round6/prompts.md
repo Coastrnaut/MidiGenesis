@@ -1560,7 +1560,7 @@ Why: theme T4 (Provider fault injection, re-check gate and revision strategies);
 Who: people and agents using the MidiGenesis CLI and MCP tools, and experiment runners.
 What must be true when done: Behaviour: revisions cannot silently undo satisfied constraints (C06-R2) and plan drift is visible (C01-R3).
 Acceptance scenarios: A revision that breaks a satisfied constraint is refused with the field named; a plan-vs-brief tempo conflict is reported; with no approval the brief value is kept; a scripted approver in the tests (flag set) gets the plan value and the decision is recorded; no step waits for a person.
-Failure that must be detectable: A breaking revision commits, or a plan tempo overrides the brief without the divergence notice Round 5 added (c6c4fc05). Any of these means not done.
+Failure that must be detectable: A breaking revision commits, or a plan tempo overrides the brief without the divergence notice Round 5 added (ae422378). Any of these means not done.
 ```
 
 #### 2. /speckit-clarify
@@ -2968,7 +2968,7 @@ Q2: Does this feature contact a provider or change offline behaviour? A: No. Off
 #### 3. /speckit-plan
 
 ```text
-/speckit-plan {mg_id} (R6-043), preamble S3. Design: Main already records per-call latency and the raw stop reason (audit format v2, merge 71c309d2) and cache creation and read tokens (src/ai/audit.cpp); this feature adds only what is still missing: runtime, weight format and quantisation for local models, and an export of the audit as redacted JSON lines with a per-configuration summary table, reachable as `studio audit export --out F` (RP-169 U7; result {calls[{provider,class,stop_reason,tokens,usd,millis}]}, content-free and sorted; JSON output (R6-061 envelope) and exit codes from the one R6-061 table (0 ok, 2 usage, 3 io; verdicts in result.outcome)). src/ai, Qt-free part: audit.cpp and audit.h keep the format v2 fields from 791e516d unchanged and add runtime, weight format and quantisation fields and a redacted JSON-lines export with a per-configuration summary. Core tests write audits from mock calls and check every field and the redaction; a CLI test checks the export.
+/speckit-plan {mg_id} (R6-043), preamble S3. Design: Main already records per-call latency and the raw stop reason (audit format v2, merge 71c309d2) and cache creation and read tokens (src/ai/audit.cpp); this feature adds only what is still missing: runtime, weight format and quantisation for local models, and an export of the audit as redacted JSON lines with a per-configuration summary table, reachable as `studio audit export --out F` (RP-169 U7; result {calls[{provider,class,stop_reason,tokens,usd,millis}]}, content-free and sorted; JSON output (R6-061 envelope) and exit codes from the one R6-061 table (0 ok, 2 usage, 3 io; verdicts in result.outcome)). src/ai, Qt-free part: audit.cpp and audit.h keep the format v2 fields from 71c309d2 unchanged and add runtime, weight format and quantisation fields and a redacted JSON-lines export with a per-configuration summary. Core tests write audits from mock calls and check every field and the redaction; a CLI test checks the export.
 Files: src/ai/audit.cpp, include/midigenesis/ai/audit.h, src/cli/studio_audit.cpp. Boundary (P2): mg_core (Qt-free): ai; Qt-free non-core: cli.
 Data and fixtures: Mock calls.
 Deliverables: the files above. Evidence: export goldens.
@@ -3119,7 +3119,7 @@ Q2: Does this feature contact a provider or change offline behaviour? A: No. Off
 #### 3. /speckit-plan
 
 ```text
-/speckit-plan {mg_id} (R6-045), preamble S3. Design: Count cap hits per call class; check a whole multi-call plan against the role's share up front; after a normally ended plan compare delivered sections, length and tempo with the brief. Retry alignment is already merged on main (merge 3196e3e5: 5xx and timeouts are held for the person, automatic resend only for rate limits, src/workspace/retry_policy.cpp), so this feature adds a regression test for it and no retry change. src/ai and workspace (Qt-free): budget.cpp counts cap hits per call class and prechecks a multi-call plan against the role share; retry_policy.cpp is unchanged (the merged no-resend policy of dde52f17 gets a regression test); a requested-form check compares delivered sections, length and tempo with the brief. Core tests use mock-scripted calls that hit caps, return 5xx and under-deliver.
+/speckit-plan {mg_id} (R6-045), preamble S3. Design: Count cap hits per call class; check a whole multi-call plan against the role's share up front; after a normally ended plan compare delivered sections, length and tempo with the brief. Retry alignment is already merged on main (merge 3196e3e5: 5xx and timeouts are held for the person, automatic resend only for rate limits, src/workspace/retry_policy.cpp), so this feature adds a regression test for it and no retry change. src/ai and workspace (Qt-free): budget.cpp counts cap hits per call class and prechecks a multi-call plan against the role share; retry_policy.cpp is unchanged (the merged no-resend policy of 3196e3e5 gets a regression test); a requested-form check compares delivered sections, length and tempo with the brief. Core tests use mock-scripted calls that hit caps, return 5xx and under-deliver.
 Files: src/ai/budget.cpp, src/workspace/retry_policy.cpp. Boundary (P2): mg_core (Qt-free): ai, workspace.
 Data and fixtures: Mock replies.
 Deliverables: the files above. Evidence: core test logs.
@@ -14218,15 +14218,15 @@ Why: theme T31 (Recorded LLM plans); enables the experiments of theme T31.
 Who: people and agents using the MidiGenesis CLI and MCP tools, and experiment runners.
 What must be true when done: Behaviour: the evidence build parses the stated key of every tuning prompt, and the pre-freeze parser inputs have an owning feature instead of a lead step.
 Acceptance scenarios: after the merge 0770f7e8 is an ancestor of the feature branch; the four named tests from the branch pass; the MG-286 benchmark tests that pin PromptKeyGrammar::Round1 still pass unchanged; parser-inputs.json records the key merge commit and the tempo branch as excluded with 16d16a5c; tests named here pass.
-Failure that must be detectable: 4effd7d0 is not an ancestor of the freeze commit, a key test fails, or the pinned Round1 benchmark changes. Any of these means not done.
+Failure that must be detectable: 0770f7e8 is not an ancestor of the freeze commit, a key test fails, or the pinned Round1 benchmark changes. Any of these means not done.
 ```
 
 #### 2. /speckit-clarify
 
 ```text
 /speckit-clarify {mg_id} (R6-246), preamble S2. Record these answers; ask nothing.
-Q1: Merge or cherry-pick? A: Merge (one merge commit) so 4effd7d0 itself becomes an ancestor and R6-230 can check it with `git merge-base --is-ancestor`.
-Q2: Tempo branch? A: Excluded: e0ccb5c0 is a red phase with failing tests; finishing it is outside Round 6; the exclusion is recorded, not silent.
+Q1: Merge or cherry-pick? A: Merge (one merge commit) so 0770f7e8 itself becomes an ancestor and R6-230 can check it with `git merge-base --is-ancestor`.
+Q2: Tempo branch? A: Excluded: 16d16a5c is a red phase with failing tests; finishing it is outside Round 6; the exclusion is recorded, not silent.
 Q3: Conflicts with main? A: Resolve in favour of main's later changes plus the branch's key reading; rerun the named tests and the existing prompt and benchmark suites (prefixes core.prompt_, cli.prompt_).
 Q4: Does this feature contact a provider or change offline behaviour? A: No. Offline only, zero outbound connections, 0 USD.
 ```
@@ -14543,7 +14543,7 @@ Q4: Does this feature contact a provider or change offline behaviour? A: No. Off
 ```text
 /speckit-plan {mg_id} (R6-250), preamble S3. Design: Engineering process tooling from RP-167 (docs/lab/eng-support/process-friction.md), without P3 (source registers, an engineering chore): (P1) scripts/premerge_check.py compares each recorded feature's spec, plan and checklist blob hashes on a branch with those at its ledger `source_revision`, refuses the merge when a gated spec changed, lists checklists that still contain `- [ ]`, and runs in under 10 s; `agent_slot.ps1 -Release` runs it before a slot is released, so it is part of the lead's merge step without a manual call; (P2) `ledger.py lint` flags a pass-to-non-pass transition without a `notes` reason, an attempts increase without a gate run id and a pass feature whose spec directory changed after `source_revision`, and `speckit_feature.py` writes `started_utc` when it binds a feature; (P4) tests are registered in per-area `tests/<area>/CMakeLists.txt` files that the top-level tests/CMakeLists.txt only includes, generated files (the UX inventory, feature evidence, owner review, golden fixtures) are regenerated after a merge and never resolved by hand, and premerge_check.py prints a batch merge order with golden-touching branches last; (P5) a gated spec stays byte-identical and later amendments go into specs/<feature>/amendments/NNN.md, referenced in the ledger notes; the rules are written in docs/lab/engineering/rounds/round6/process-rules.md. Scheduled in the same early batch as the stable-goldens feature; every later build feature that edits tests/ registers its tests in a per-area list. Scripts (stdlib, `python -I`), the slot script and the CMake test-list split; no product source change, so mg_core stays Qt-free; the core-release build and tests prove it and the test-name list proves the split lost nothing.
 Files: scripts/premerge_check.py, scripts/ledger.py, scripts/speckit_feature.py, scripts/agent_slot.ps1, tests/CMakeLists.txt, docs/lab/engineering/rounds/round6/process-rules.md, tests/r6/process/. Boundary (P2): no src/ code (scripts, tests and docs only).
-Data and fixtures: Replays of Round 5 commits named in process-friction.md (f1176d624e, ef73eb9090, 36ad0cc3b9, d753dad924) and planted branches, ledgers and specs in tests/r6/process/.
+Data and fixtures: Replays of Round 5 commits named in process-friction.md (d119dc5bfe, ef73eb9090, 36ad0cc3b9, d753dad924) and planted branches, ledgers and specs in tests/r6/process/.
 Deliverables: docs/lab/engineering/rounds/round6/process-rules.md. Evidence: .autonomy/evidence/{mg_id}/process-tooling.json.
 ```
 
