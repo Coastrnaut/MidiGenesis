@@ -40,7 +40,9 @@ An experiment runner lists the provider classes, checks a provider selection and
 4. **Given** a replay audit whose recorded request differs from the one sent, **When** `provider send` runs, **Then** it exits 10 with `studio.provider.replay_diverged` (replay code `replay.diverged` in the message) and no other provider is tried.
 5. **Given** any studio host, **When** `studio provider list` runs, **Then** it lists the classes `offline` (default), `mock`, `replay` (available) and `local`, `cloud` (not available in the CLI) with their labels and consent scopes.
 6. **Given** `--provider claude:...` or `--provider local:...`, **When** any provider command runs, **Then** it exits 7 with `studio.provider.unavailable_in_cli` and nothing is contacted.
-7. **Given** a mock spec naming a missing file or a file that is not a mock script, **When** `provider select` runs, **Then** it exits 3 (`studio.io.provider_file`) or 4 (`studio.parse.provider_file`) respectively.
+7. **Given** a valid mock script, **When** `studio provider select --provider mock:<script>` runs, **Then** it exits 0 with `result.outcome` `selected`, `stored` false, the labels of scenario 2, the file's SHA-256 and whether consent for `mock` is recorded, and nothing is written.
+8. **Given** any studio host, **When** `studio provider show mock` runs, **Then** it exits 0 with the `mock` entry of the list and its rules; an unknown class exits 2 (`studio.usage.provider_class`).
+9. **Given** a mock spec naming a missing file or a file that is not a mock script, **When** `provider select` runs, **Then** it exits 3 (`studio.io.provider_file`) or 4 (`studio.parse.provider_file`) respectively.
 
 ---
 
@@ -126,7 +128,7 @@ A runner uses a mock fault schedule to inject a timeout, a refusal, a malformed 
 - **FR-011**: Selecting the `claude`/`cloud` or `local` classes MUST exit 7 with `studio.provider.unavailable_in_cli`; recording consent for those scopes MUST exit 7 as well.
 - **FR-012**: `provider send --out FILE` MUST write a content-free manifest (labels, provider identity, file hash, request and response hashes, attempt id and state, delivery, provider calls, resend, switch and fallback fields, consent scope, budget session) for successful and failed runs alike once the provider was resolved.
 - **FR-013**: `budget set` MUST open a new session with explicit limits (requests, input tokens, output tokens, cost); an existing label exits 7 and keeps its limits. `budget check` MUST report `admitted` or `refused` with exit 0 and reserve nothing. `budget show` MUST report limits, usage and attempts by state.
-- **FR-014**: Every command MUST stay offline: zero outbound non-loopback connections on every provider-state case, as observed from outside the process.
+- **FR-014**: Every command MUST stay offline: zero outbound non-loopback connections on every provider-state case, as observed from outside the process. A provider-capable command is a catalogued command whose catalog record declares the side effect `provider`; the census runs every such command. The command library stays Qt-free and network-free.
 - **FR-015**: `--dry-run` MUST run every check and send, reserve and write nothing.
 
 ### Key Entities

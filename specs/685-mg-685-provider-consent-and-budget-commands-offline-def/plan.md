@@ -137,7 +137,8 @@ session budget (or one) with limits, `usage` (requests, tokens, known cost) and 
   modes `select`, `consent_flag`, `no_fallback` → core.r6_studio_provider_select, core.r6_studio_consent_flag,
   core.r6_studio_no_fallback. A test host whose `openProject` serves one MemoryWorkspaceStore per directory name.
 - `tests/cli/studio/provider/provider_cli_check.cpp`: modes `cli` and `census` → cli.r6_studio_provider (midigenesis_ws
-  on a temporary project, transcript file) and cli.r6_studio_provider_state_census (every case under
+  on a temporary project; transcript build/.../r6_studio_provider/transcript.txt, copied with its sha256 to
+  `.autonomy/evidence/MG-685/cli-transcript.txt`) and cli.r6_studio_provider_state_census (every case under
   `mg_repo_check offline-probe watch --allow-loopback --expect-exit N`).
 - Fixtures: tests/cli/studio/provider/fixtures/*.mock.json (ok, timeout, refusal, malformed, uncertain); replay audits
   are recorded by the check programs in process (RecordingProvider with transcript over a scripted mock, auditToJson).
