@@ -1,7 +1,7 @@
 {
   "schema": "midigenesis.final_reconciliation",
   "version": 1,
-  "revision": "8e7b5db132b1712d2a22477f98dfffd3952d4861",
+  "revision": "582c3d14a60054ed0c046a4ca38592155a5127fa",
   "result": "incomplete",
   "plan_count": 869,
   "ledger_count": 869,
@@ -11,12 +11,12 @@
     "round3": 280,
     "round4": 30,
     "round5": 32,
-    "round6": 48
+    "round6": 50
   },
   "states": {
     "blocked": 2,
-    "pass": 689,
-    "pending": 178
+    "pass": 691,
+    "pending": 176
   },
   "not_passed": [
     {
@@ -998,12 +998,6 @@
       "spec_dir": false
     },
     {
-      "id": "MG-850",
-      "name": "Checks batch: round 3-5 research and the round 3 guides",
-      "state": "pending",
-      "spec_dir": false
-    },
-    {
       "id": "MG-851",
       "name": "Checks batch: handoffs and the evaluation protocol",
       "state": "pending",
@@ -1070,12 +1064,6 @@
       "spec_dir": false
     },
     {
-      "id": "MG-865",
-      "name": "DAW import runners and owner device checks as CMake scripts",
-      "state": "pending",
-      "spec_dir": false
-    },
-    {
       "id": "MG-866",
       "name": "Round 6 Python test folders to CTest: claims docs, hardening, holdout seal, fixture manifest, style bands",
       "state": "pending",
@@ -1101,9 +1089,9 @@
     }
   ],
   "evidence": {
-    "passed": 689,
-    "checks_verified": 4834,
-    "logs_verified": 544,
+    "passed": 691,
+    "checks_verified": 4846,
+    "logs_verified": 550,
     "real_passes": 16,
     "round1_outside_history": 130,
     "round1_revisions_outside_history": 15
@@ -1532,8 +1520,8 @@
     "note": "none: the ledger declares the Round 3 extension (ledger round6: 643 + 184 + 42 amendment record(s) (MG-828..MG-869))"
   },
   "history": {
-    "revision": "8e7b5db132b1712d2a22477f98dfffd3952d4861",
-    "commits": 3142,
+    "revision": "582c3d14a60054ed0c046a4ca38592155a5127fa",
+    "commits": 3180,
     "attribution_findings": 0,
     "wording_findings": 0
   },
@@ -1701,7 +1689,6 @@
     "Lead: land, gate and record MG-827 (Round 6 integration and reconciliation); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-835 (Test-suite honesty and end-user failure-path tests); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-849 (Checks batch: user guides (guide facts, audit facts, audit fields, song and album guide)); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
-    "Lead: land, gate and record MG-850 (Checks batch: round 3-5 research and the round 3 guides); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-851 (Checks batch: handoffs and the evaluation protocol); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-852 (Checks batch: performance report checks); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-853 (Checks batch: docs check, MGL grammar, release docs and online-offer docs); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
@@ -1713,7 +1700,6 @@
     "Lead: land, gate and record MG-859 (Goldens, re-pin cause and lab binaries drop); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-860 (MusicXML schema validation with libxml2); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-864 (Performance, timing and campaign runners as CMake scripts); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
-    "Lead: land, gate and record MG-865 (DAW import runners and owner device checks as CMake scripts); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-866 (Round 6 Python test folders to CTest: claims docs, hardening, holdout seal, fixture manifest, style bands); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-867 (Retire the round 3-5 migration audits and the R1/R2 frozen-history checks); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-868 (Portability guard for the tooling); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
@@ -1748,8 +1734,8 @@
     "Owner: Round 4 owner check AX-R4 (Axe.Windows or FastPass scan of the Round 4 dialogs (owner-installed tool)) is owner-pending; procedure: docs/lab/engineering/rounds/round4/accessibility-gate.md; tracked by MG-608 real-validation sub-gate(s).",
     "Owner: Round 4 owner check SCREENSHOT-REVIEW (Owner visual review of the native screenshots) is owner-pending; procedure: docs/lab/engineering/rounds/round4/handoff.md; tracked by MG-609 real-validation sub-gate(s).",
     "Owner: Round 4 owner check LISTENING (Owner listening with approved instruments and speakers) is owner-pending; procedure: docs/lab/owner/owner-validation.md; tracked by MG-092, MG-127, MG-294 real-validation sub-gate(s).",
-    "Owner: Round 4 owner check MIDI-DEVICE (Actual MIDI input and output device (loopMIDI, then a physical device)) is owner-pending; procedure: scripts/owner/midi-device-check.ps1; tracked by MG-521, MG-523 real-validation sub-gate(s).",
-    "Owner: Round 4 owner check GPU-CONSOLE (GPU check at the physical console on a quiet host) is owner-pending; procedure: scripts/owner/gpu-console-check.ps1; tracked by MG-429 real-validation sub-gate(s).",
+    "Owner: Round 4 owner check MIDI-DEVICE (Actual MIDI input and output device (loopMIDI, then a physical device)) is owner-pending; procedure: cmake/owner/midi_device_check.cmake; tracked by MG-521, MG-523 real-validation sub-gate(s).",
+    "Owner: Round 4 owner check GPU-CONSOLE (GPU check at the physical console on a quiet host) is owner-pending; procedure: cmake/owner/gpu_console_check.cmake; tracked by MG-429 real-validation sub-gate(s).",
     "Owner: Round 4 owner check CLEAN-VM (Clean Windows VM install and launch) is owner-pending; procedure: scripts/owner/hyperv-clean-vm.ps1; tracked by MG-123, MG-299, MG-579 real-validation sub-gate(s).",
     "Owner: Round 4 owner check POWER-CUT (Power-cut recovery (virtual power cut; physical optional)) is owner-pending; procedure: scripts/owner/hyperv-clean-vm.ps1; tracked by MG-351 real-validation sub-gate(s).",
     "Owner: Round 4 owner check ABLETON-IMPORT (Ableton Live manual import of the production exports (no ledger sub-gate; MG-295 note)) is owner-pending; procedure: docs/production/daw-import-checklist.md; tracked by no ledger sub-gate (record evidence before it can count).",
@@ -1821,11 +1807,11 @@
       "ids": "MG-644..MG-869",
       "plan": "docs/lab/engineering/autocreator.md",
       "states": {
-        "pass": 48,
-        "pending": 178
+        "pass": 50,
+        "pending": 176
       },
-      "passed": 48,
-      "source_revisions": 18
+      "passed": 50,
+      "source_revisions": 19
     }
   ],
   "evidence_index": {
@@ -1943,7 +1929,7 @@
           "MG-521",
           "MG-523"
         ],
-        "source": "scripts/owner/midi-device-check.ps1",
+        "source": "cmake/owner/midi_device_check.cmake",
         "state": "owner-pending"
       },
       {
@@ -1952,7 +1938,7 @@
         "ids": [
           "MG-429"
         ],
-        "source": "scripts/owner/gpu-console-check.ps1",
+        "source": "cmake/owner/gpu_console_check.cmake",
         "state": "owner-pending"
       },
       {

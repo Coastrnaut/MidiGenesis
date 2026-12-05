@@ -1,7 +1,7 @@
 # MG-306 DAW editing research: multi-track note editing conventions
 
 Round 3 research note. Access date for every source: 2026-11-30. Validate with
-`python -I scripts/round3_research_check.py --feature MG-306` (CTest `research.round3_mg306`).
+`mg_repo_check round3-research --feature MG-306` (CTest `research.round3_mg306`).
 
 ## Scope and non-goals
 

@@ -63,9 +63,10 @@ if(Python3_FOUND)
     add_test(NAME governance.round4_migration_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/mg_unittest_parallel.py" "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_round4_migration.py")
     set_tests_properties(governance.round4_migration_negative PROPERTIES TIMEOUT 600)
     add_test(NAME governance.ledger_extend_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/mg_unittest_parallel.py" "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_ledger_extend.py")
-    # MG-840: the binding cases run `mg_ledger bind` (binary path in MG_LEDGER)
+    # MG-840: the binding cases run `mg_ledger bind` (binary path in MG_LEDGER); MG-851: the handoff case runs
+    # `mg_repo_check handoff --ledger` (binary path in MG_REPO_CHECK_EXE)
     set_tests_properties(governance.ledger_extend_negative PROPERTIES TIMEOUT 600
-        ENVIRONMENT "MG_LEDGER=$<TARGET_FILE:mg_ledger>")
+        ENVIRONMENT "MG_LEDGER=$<TARGET_FILE:mg_ledger>;MG_REPO_CHECK_EXE=$<TARGET_FILE:mg_repo_check>")
     # MG-612: Round 5 migration audit (Round 4 plan archived byte-identical, 32 active entries equal the owner plan,
     # manifest equals the plan, ledger pre-extend 611 or extended 643 with prior records unchanged vs round5 baseline)
     # and the negative suites of the audit and of `ledger.py extend --round 5` (temporary copies only)
@@ -74,7 +75,9 @@ if(Python3_FOUND)
     add_test(NAME governance.round5_migration_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/mg_unittest_parallel.py" "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_round5_migration.py")
     set_tests_properties(governance.round5_migration_negative PROPERTIES TIMEOUT 600)
     add_test(NAME governance.ledger_extend_round5_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/mg_unittest_parallel.py" "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_ledger_extend_round5.py")
-    set_tests_properties(governance.ledger_extend_round5_negative PROPERTIES TIMEOUT 600)
+    # MG-851: the handoff case runs `mg_repo_check handoff --ledger` (binary path in MG_REPO_CHECK_EXE)
+    set_tests_properties(governance.ledger_extend_round5_negative PROPERTIES TIMEOUT 600
+        ENVIRONMENT "MG_REPO_CHECK_EXE=$<TARGET_FILE:mg_repo_check>")
     # Round 6 bootstrap preparation: R6 -> MG ids in the proposal mg_order (R6-number order refused), plan entries
     # parse back to the same records, dry-run extend on temporary ledger/plan copies validates (synthetic proposals).
     # MG-840 (R6-264): `mg_ledger round bootstrap|amend` and `mg_ledger amend-round6` against round6_bootstrap.py and
@@ -159,12 +162,7 @@ if(Python3_FOUND)
     set_tests_properties(governance.workspace_envelope_oracle PROPERTIES PASS_REGULAR_EXPRESSION "workspace_envelope_oracle: OK")
     # MG-322/323 governance.workspace_access(_negative, _negative_sql): mg_repo_check workspace-access, tests/repo_check/batches/r6-272.cmake (MG-848).
 
-    # MG-315: Round 3 evaluation protocol (owner walkthroughs, optional consenting sessions, accessibility, local
-    # instrumentation); rejects automation or owner walkthroughs presented as participant research.
-    add_test(NAME governance.evaluation_protocol COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/evaluation_protocol_check.py")
-    set_tests_properties(governance.evaluation_protocol PROPERTIES PASS_REGULAR_EXPRESSION "evaluation protocol: OK")
-    add_test(NAME governance.evaluation_protocol_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_evaluation_protocol_check.py")
-    set_tests_properties(governance.evaluation_protocol_negative PROPERTIES PASS_REGULAR_EXPRESSION "evaluation protocol selftest: all [0-9]+ defects detected")
+    # MG-315 governance.evaluation_protocol(_negative): mg_repo_check evaluation-protocol, tests/repo_check/batches/r6-275.cmake (MG-851).
     # MG-540 governance.accessibility_review(_negative): mg_repo_check accessibility-review, tests/repo_check/batches/r6-271.cmake (MG-847).
     # MG-541 governance.accessibility_claims(_negative): mg_repo_check accessibility-claims, tests/repo_check/batches/r6-272.cmake (MG-848).
     # MG-608: Round 4 accessibility gate report (surfaces from the gate test, owner rows pending, no unsupported claims).
@@ -198,39 +196,18 @@ if(Python3_FOUND)
     # migration checks run under a guard that refuses sockets, ref-writing git commands and writes outside temp; tags
     # and the ledger byte-identical afterwards; the plan lint sources use no file or network API.
     add_test(NAME governance.reconcile_no_side_effects COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_reconcile_no_side_effects.py")
-    set_tests_properties(governance.reconcile_no_side_effects PROPERTIES PASS_REGULAR_EXPRESSION "reconcile no side effects: OK" TIMEOUT 600)
-    # MG-581: Round 3 handoff (open work and owner actions complete against the live ledger, limitations cite evidence,
-    # checkpoint current)
-    add_test(NAME governance.handoff COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/handoff_check.py")
-    set_tests_properties(governance.handoff PROPERTIES PASS_REGULAR_EXPRESSION "handoff: OK")
-    add_test(NAME governance.handoff_negative COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/handoff_check.py" --self-test)
-    set_tests_properties(governance.handoff_negative PROPERTIES PASS_REGULAR_EXPRESSION "handoff selftest: all [0-9]+ defects detected" TIMEOUT 300)
+    # MG-851: the Round 5 handoff check is `mg_repo_check round5-handoff` (binary path in MG_REPO_CHECK_EXE)
+    set_tests_properties(governance.reconcile_no_side_effects PROPERTIES PASS_REGULAR_EXPRESSION "reconcile no side effects: OK" TIMEOUT 600
+        ENVIRONMENT "MG_REPO_CHECK_EXE=$<TARGET_FILE:mg_repo_check>")
+    # MG-581 governance.handoff(_negative): mg_repo_check handoff, tests/repo_check/batches/r6-275.cmake (MG-851).
     # MG-579: governance.release_docs and governance.release_docs_negative moved to tests/repo_check/batches/r6-277.cmake
     # (mg_repo_check release-docs, MG-853).
 
-    # MG-304..MG-308: Round 3 human-factors research notes (structure, sources, traceability, no observed-user claims)
-    add_test(NAME research.round3_mg304 COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/round3_research_check.py" --feature MG-304)
-    set_tests_properties(research.round3_mg304 PROPERTIES PASS_REGULAR_EXPRESSION "round3 research MG-304: OK \\(18/18 guidelines traced")
-    add_test(NAME research.round3_mg305 COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/round3_research_check.py" --feature MG-305)
-    set_tests_properties(research.round3_mg305 PROPERTIES PASS_REGULAR_EXPRESSION "round3 research MG-305: OK \\([0-9]+ findings, 18/18 heuristics assessed")
-    add_test(NAME research.round3_mg306 COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/round3_research_check.py" --feature MG-306)
-    set_tests_properties(research.round3_mg306 PROPERTIES PASS_REGULAR_EXPRESSION "round3 research MG-306: OK \\([0-9]+ conventions, [4-5] verified DAWs")
-    add_test(NAME research.round3_mg307 COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/round3_research_check.py" --feature MG-307)
-    set_tests_properties(research.round3_mg307 PROPERTIES PASS_REGULAR_EXPRESSION "round3 research MG-307: OK \\(([5-9]|[1-9][0-9]+) primary studies")
-    add_test(NAME research.round3_mg308 COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/round3_research_check.py" --feature MG-308)
-    set_tests_properties(research.round3_mg308 PROPERTIES PASS_REGULAR_EXPRESSION "round3 research MG-308: OK \\([0-9]+ checklist items, 17/17 required criteria")
-    add_test(NAME research.round3_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/mg_unittest_parallel.py" "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_round3_research_check.py")
+    # MG-304..MG-308 research.round3_*: mg_repo_check round3-research, tests/repo_check/batches/r6-274.cmake (MG-850).
     # MG-300, MG-149: docs.check, docs.check_negative, docs.mgl_grammar_complete and docs.mgl_grammar_complete_negative
     # moved to tests/repo_check/batches/r6-277.cmake (mg_repo_check docs-check and mgl-grammar-doc through the job driver,
     # MG-853).
-    # MG-572..MG-574: Round 3 user guides - schema tables and migration numbers, menu paths and keys, cited tests
-    # (registered names from ctest itself), workflow traceability, native screenshots and links; negative self-test.
-    foreach(_guide_feature 572 573 574)
-        add_test(NAME docs.round3_guide_mg${_guide_feature} COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/round3_guides_check.py"
-            --feature MG-${_guide_feature} --ctest "${CMAKE_CTEST_COMMAND}" --build-dir "${CMAKE_BINARY_DIR}" --config $<CONFIG>)
-        set_tests_properties(docs.round3_guide_mg${_guide_feature} PROPERTIES TIMEOUT 300
-            PASS_REGULAR_EXPRESSION "round3 guide MG-${_guide_feature}: OK")
-    endforeach()
+    # MG-572..MG-574 docs.round3_guide_*: mg_repo_check round3-guides, tests/repo_check/batches/r6-274.cmake (MG-850).
     # MG-605: panel reference generated from the MG-584 IA catalogue; fails on an undocumented, extra or stale entry.
     add_test(NAME docs.panel_reference COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/panel_reference.py")
     set_tests_properties(docs.panel_reference PROPERTIES PASS_REGULAR_EXPRESSION "panel reference: [0-9]+ entries, [0-9]+ groups, 0 defects")
@@ -252,14 +229,8 @@ if(Python3_FOUND)
     set_tests_properties(docs.guide_audit_facts_negative PROPERTIES PASS_REGULAR_EXPRESSION "guide audit facts selftest: all [0-9]+ defects detected")
     add_test(NAME docs.round4_scripted_journeys_negative COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/round4_journeys_report.py" --self-test)
     set_tests_properties(docs.round4_scripted_journeys_negative PROPERTIES PASS_REGULAR_EXPRESSION "round4 scripted journeys selftest: all 5 defects detected")
-    # MG-604: the AI-first quickstart (same file as MG-573) - eleven flow steps in order, no retired or obsolete menu
-    # paths, plus the MG-573 rules (menus, keys, cited tests, workflow traceability, native screenshots, links).
-    add_test(NAME docs.round4_guide_mg604 COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/round3_guides_check.py"
-        --feature MG-604 --ctest "${CMAKE_CTEST_COMMAND}" --build-dir "${CMAKE_BINARY_DIR}" --config $<CONFIG>)
-    set_tests_properties(docs.round4_guide_mg604 PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "round3 guide MG-604: OK")
-    add_test(NAME docs.round3_guides_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_round3_guides_check.py")
-    set_tests_properties(docs.round3_guides_negative PROPERTIES TIMEOUT 300
-        PASS_REGULAR_EXPRESSION "round3 guides selftest: all [0-9]+ defects detected")
+    # MG-604 docs.round4_guide_mg604 and docs.round3_guides_negative: mg_repo_check round3-guides,
+    # tests/repo_check/batches/r6-274.cmake (MG-850).
     # MG-019: oracle.rng_reference moved to tests/oracles/stats/Register.cmake (C++ oracle, MG-863).
     # test_ledger.py writes a private .autonomy/evidence/_selftest-<pid>-<id>.log per case; baseline_negative copies
     # cited .autonomy evidence. The lock keeps the two apart without serializing the whole suite (baseline_negative
@@ -274,10 +245,7 @@ if(Python3_FOUND)
     include("${CMAKE_CURRENT_SOURCE_DIR}/round3_research.cmake")
     # Round 3 documentation guides (MG-575..MG-577).
     include("${CMAKE_CURRENT_SOURCE_DIR}/round3_guides.cmake")
-    # Round 4 research notes (MG-583 onward).
-    include("${CMAKE_CURRENT_SOURCE_DIR}/round4_research.cmake")
-    # Round 5 research notes (MG-613 onward).
-    include("${CMAKE_CURRENT_SOURCE_DIR}/round5_research.cmake")
+    # Round 4 and Round 5 research notes (MG-583, MG-613): tests/repo_check/batches/r6-274.cmake (MG-850).
     # MG-650 (R6-247) claims-code alignment checks (README, engines guide, MG-215 amendment).
     include("${CMAKE_CURRENT_SOURCE_DIR}/r6/claims_docs/claims_docs.cmake")
     # MG-663 (R6-086) citation integrity check in the release (offline, read-only; three governance tests).
@@ -311,6 +279,10 @@ if(Python3_FOUND)
              "-DPYTHON=${Python3_EXECUTABLE}" "-DREPO=${PROJECT_SOURCE_DIR}"
              "-DSCRATCH=${CMAKE_BINARY_DIR}/r6_process/spec_frozen" -P "${_mg652}/spec_frozen.cmake")
     set_tests_properties(governance.r6_premerge_freshness governance.r6_ledger_lint PROPERTIES TIMEOUT 300)
+    # Throughput rule 3 follow-up (gate AA known-flaky, 2026-12-04): the repository_slot_hook_args and
+    # repository_head_fast cases time a real pre-merge check against the 10 s hook limit (MG-842); under parallel ctest
+    # load it measured 10.2 s. Run alone so the wall-clock budget keeps its full strength.
+    set_tests_properties(governance.r6_premerge_freshness PROPERTIES RUN_SERIAL TRUE)
 endif()
 
 # MG-651 (R6-249) stable goldens: structural MCP oracle, one update path, pin classes, re-pin causes (one include block).
