@@ -8,6 +8,13 @@
 
 **Input**: User description: "MG-867 (R6-291): Retire the round 3-5 migration audits and the R1/R2 frozen-history checks. Frozen-history checks are retired with their last results kept as evidence; governance.round6_migration keeps its name and verdict in C++."
 
+## Clarifications
+
+### Session 2026-12-05
+
+- Q: Are the historical records changed? → A: No: specs, the ledger, evidence folders and docs/lab records that name these checks stay as they are; only live code, CMake and tests stop referencing them.
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound connections, 0 USD.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Last verdicts of the retired checks are kept as evidence (Priority: P1)
