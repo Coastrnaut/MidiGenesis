@@ -1,5 +1,5 @@
 // MG-291 Qt-free probe for the quality release gate (links mg_core only, no Qt, no network): prints the counts the
-// gate cannot read from test output, so scripts/quality_gate.py never parses source code.
+// gate cannot read from test output, so `mg_repo_check quality-gate` never parses source code.
 //   {"metrics": <registered unique metric ids>, "role_profiles": <built-in role profiles>}
 //   quality_probe: OK
 #include "mg_test_main.h"

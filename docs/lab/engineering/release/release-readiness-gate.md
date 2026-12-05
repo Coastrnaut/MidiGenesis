@@ -11,9 +11,10 @@ all-go engineering verdict still reads "release: HOLD".
 ## Running it
 
 ```powershell
-python -I scripts/release_readiness.py verify   # print; exit 1 on an integrity error, 2 on a missing input
-python -I scripts/release_readiness.py write    # docs/lab/engineering/release/release-readiness.json and .md
-python -I scripts/release_readiness.py check    # committed report equals a recomputation
+build/windows-msvc/Release/mg_repo_check.exe release-readiness verify   # print; exit 1 on an integrity error, 2 on a missing input
+build/windows-msvc/Release/mg_repo_check.exe release-readiness write    # docs/lab/engineering/release/release-readiness.json and .md
+build/windows-msvc/Release/mg_repo_check.exe release-readiness check    # committed report equals a recomputation
+build/windows-msvc/Release/mg_repo_check.exe release-readiness summary  # one JSON line (scripts/final_reconcile.py)
 ```
 
 CTest: `governance.release_readiness` (live `verify`) and `governance.release_readiness_negative` (33 planted cases on
@@ -72,4 +73,4 @@ import observed); no human-participant study (human-only gates not applicable or
 - Performance blockers make the area no-go for any claim that the design targets are met; the MG-551 regression gate
   itself passed on its own rule.
 - The CI verdict is the newest recorded MG-570 report; a later green CI run counts only once it is verified and
-  recorded with `scripts/gate_evidence_check.py verify`.
+  recorded with `cmake/GateEvidence.cmake` MODE=verify (`mg_repo_check gate-evidence verify`).

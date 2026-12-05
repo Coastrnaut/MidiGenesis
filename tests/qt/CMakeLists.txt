@@ -380,44 +380,30 @@ if(MIDIGENESIS_BUILD_QT)
     target_link_libraries(ux_inventory PRIVATE mg_gui Qt6::Widgets Qt6::Network)
     set_target_properties(ux_inventory PROPERTIES AUTOMOC ON)
     mg_apply_flags(ux_inventory)
-    # MG-302/MG-431: native on-screen screenshot inventory (shows real windows; run by a person on purpose through
-    # scripts/screenshot_inventory.py capture, never as a CTest). governance.screenshot_inventory checks the committed
-    # manifest (completeness against inventory.json, hashes of the committed PNGs) without a display.
+    # MG-302/MG-431: native on-screen screenshot inventory tool (shows real windows; run by a person on purpose through
+    # tests/repo_check/r6-271/screenshot_driver.cmake -DMODE=capture, never as a CTest).
     mg_test_program(mg_studio_tests screenshot_inventory tools/screenshot_inventory.cpp)
     target_link_libraries(screenshot_inventory PRIVATE mg_gui Qt6::Widgets Qt6::Network)
     set_target_properties(screenshot_inventory PROPERTIES AUTOMOC ON)
     mg_apply_flags(screenshot_inventory)
-    find_package(Python3 3.10 COMPONENTS Interpreter)
-    if(Python3_EXECUTABLE)
-        add_test(NAME governance.screenshot_inventory COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/screenshot_inventory.py" check)
-        set_tests_properties(governance.screenshot_inventory PROPERTIES TIMEOUT 60 PASS_REGULAR_EXPRESSION "screenshot_inventory: OK")
-        # MG-609: synthetic MG-609 manifests (built by the script) pass the check; each injected defect fails it.
-        add_test(NAME governance.screenshot_inventory_selftest COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/screenshot_inventory.py" self-test)
-        set_tests_properties(governance.screenshot_inventory_selftest PROPERTIES TIMEOUT 120
-            PASS_REGULAR_EXPRESSION "screenshot_inventory selftest: all [0-9]+ defects detected")
-        # MG-609: the tool's dry-run (forces the offscreen platform before the application starts; never shows a window,
-        # writes plan.json and no image) over the Round 4 pass, then plan-check. The native capture is never a CTest.
-        add_test(NAME ux.screenshot_inventory_plan COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/screenshot_inventory.py" plan-run
-                 --tool $<TARGET_FILE:mg_studio_tests> --program screenshot_inventory --out "${CMAKE_CURRENT_BINARY_DIR}/screenshot-plan")
-        set_tests_properties(ux.screenshot_inventory_plan PROPERTIES RUN_SERIAL TRUE TIMEOUT 600 PASS_REGULAR_EXPRESSION "screenshot plan: OK"
-            ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
-    endif()
+    # governance.screenshot_inventory(_selftest) and ux.screenshot_inventory_plan: mg_repo_check screenshot-inventory,
+    # tests/repo_check/batches/r6-271.cmake (MG-847).
     # ux.inventory_drift and ux.inventory_negative: tests/repo_check/batches/r6-268.cmake (MG-844).
 
     # MG-314: usability baseline (automated measurement, not user research). ux_baseline replays the MG-303 journeys on
-    # the real studio window offscreen with QTest input; scripts/ux_baseline.py checks counts against the committed
-    # docs/lab/engineering/rounds/round3/ux/usability-baseline.json (timings only against ceilings). RUN_SERIAL: it starts studio windows.
+    # the real studio window offscreen with QTest input; mg_repo_check ux-baseline (MG-845) checks counts against the
+    # committed docs/lab/engineering/rounds/round3/ux/usability-baseline.json (timings only against ceilings). RUN_SERIAL: it starts studio windows.
     mg_test_program(mg_studio_tests ux_baseline tools/ux_baseline.cpp)
     target_link_libraries(ux_baseline PRIVATE mg_gui Qt6::Widgets Qt6::Network Qt6::Test)
     set_target_properties(ux_baseline PROPERTIES AUTOMOC ON)
     mg_apply_flags(ux_baseline)
-    if(Python3_EXECUTABLE)
-        add_test(NAME ux.usability_baseline COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/ux_baseline.py" check
-                 --tool $<TARGET_FILE:mg_studio_tests> --program ux_baseline --plan "${CMAKE_CURRENT_SOURCE_DIR}/fixtures/mgl/workbench/plan.mgl" --runs 3)
-        set_tests_properties(ux.usability_baseline PROPERTIES RUN_SERIAL TRUE TIMEOUT 300
-            PASS_REGULAR_EXPRESSION "usability baseline: 12 plans, 5 probes, 3 runs, 0 defects" ENVIRONMENT
-            "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
-    endif()
+    include("${PROJECT_SOURCE_DIR}/cmake/MidiGenesisRepoToolCheck.cmake")
+    mg_add_repo_tool_check(NAME ux.usability_baseline CHECK ux-baseline
+        TOOL $<TARGET_FILE:mg_studio_tests> TOOL_ARGS ux_baseline --plan "${CMAKE_CURRENT_SOURCE_DIR}/fixtures/mgl/workbench/plan.mgl" --runs 3
+        ARGS check --runs 3
+        PASS_REGULAR_EXPRESSION "usability baseline: 12 plans, 5 probes, 3 runs, 0 defects" TIMEOUT 300)
+    set_tests_properties(ux.usability_baseline PROPERTIES RUN_SERIAL TRUE ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-394: Studio 2.0 first-song journey (Simple mode) after project setup, <= 3 primary actions, 3 stable runs.
     # Separate tool mode so the committed classic baseline above is unchanged. Automated measurement, not user research.
     add_test(NAME ux.studio2_first_song COMMAND mg_studio_tests ux_baseline --plan "${CMAKE_CURRENT_SOURCE_DIR}/fixtures/mgl/workbench/plan.mgl"

@@ -1,7 +1,7 @@
 # MG-540 Accessibility review: owner Narrator and high-contrast walkthrough
 
 Status: prepared, not performed. Every script below is `pending` until the owner fills a record. Evidence class of
-every script: owner-walkthrough (MG-315). Validate with `python -I scripts/accessibility_review_check.py` (CTest
+every script: owner-walkthrough (MG-315). Validate with `mg_repo_check accessibility-review` (CTest
 `governance.accessibility_review`, negative self-test `governance.accessibility_review_negative`); the expected
 announcements are compared with the live studio by CTest `test_accessibility_review`. Protocol:
 [protocol.md](protocol.md) (W7 keyboard-only and Narrator pass; accessibility checks A3, A4, A5, A6, A8). Research

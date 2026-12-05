@@ -1,0 +1,201 @@
+{
+  "batch": "R6-289",
+  "mg": "MG-865",
+  "note": "exit codes, defect counts and the first 16 hex digits of the sha256 of the sorted ERROR lines with owner script names replaced by their role; full lines in .autonomy/evidence/MG-865/parity.md",
+  "checks": [
+    {
+      "check": "owner-scripts",
+      "tests": [
+        "governance.owner_scripts",
+        "governance.owner_scripts_selftest"
+      ],
+      "replaces": [
+        "scripts/owner_scripts_check.py"
+      ],
+      "cases": [
+        {
+          "case": "current-tree",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "self-test",
+          "old": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          },
+          "new": {
+            "exit": 0,
+            "defects": 0,
+            "defects_digest": "e3b0c44298fc1c14"
+          }
+        },
+        {
+          "case": "hyperv_invoke_expression",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "5e7b8cfe6fcb5c39"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "5e7b8cfe6fcb5c39"
+          }
+        },
+        {
+          "case": "hyperv_profile_path",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "0bc280b0ab59c017"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "0bc280b0ab59c017"
+          }
+        },
+        {
+          "case": "hyperv_unguarded_remove_vm",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "a888bd270f2b6945"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "a888bd270f2b6945"
+          }
+        },
+        {
+          "case": "hyperv_download_not_gated",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "78c552ab8678e358"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "78c552ab8678e358"
+          }
+        },
+        {
+          "case": "hyperv_no_license_precondition",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "b9460169d06b1431"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "b9460169d06b1431"
+          }
+        },
+        {
+          "case": "hyperv_no_turnoff",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "e59029362ce6bdaa"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "e59029362ce6bdaa"
+          }
+        },
+        {
+          "case": "hyperv_no_dryrun",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "b343cb10bd964bfa"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "b343cb10bd964bfa"
+          }
+        },
+        {
+          "case": "gpu_late_refusal",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "578a2566491f8ebe"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "578a2566491f8ebe"
+          }
+        },
+        {
+          "case": "gpu_software_gl",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "0d79b1e4fc8a3b2b"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "0d79b1e4fc8a3b2b"
+          }
+        },
+        {
+          "case": "midi_kind_unlabelled",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "c564eb91bf71b262"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "c564eb91bf71b262"
+          }
+        },
+        {
+          "case": "doc_misses_gpu_check",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "838402b6b0202050"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "838402b6b0202050"
+          }
+        },
+        {
+          "case": "gpu_script_missing",
+          "old": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "3d2363d3c2dd2b8d"
+          },
+          "new": {
+            "exit": 1,
+            "defects": 1,
+            "defects_digest": "3d2363d3c2dd2b8d"
+          }
+        }
+      ]
+    }
+  ]
+}

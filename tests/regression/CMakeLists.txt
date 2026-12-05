@@ -75,33 +75,16 @@ target_link_libraries(quality_probe PRIVATE mg_core)
 mg_apply_flags(quality_probe)
 add_test(NAME core.quality_probe COMMAND mg_core_tests quality_probe)
 set_tests_properties(core.quality_probe PROPERTIES PASS_REGULAR_EXPRESSION "quality_probe: OK")
-if(Python3_FOUND)
-    # Default runs check the committed report's internal consistency only; the release check
-    # (`quality_gate.py check --build-dir ... --probe ...`) also requires every registered test in the recorded run.
-    add_test(NAME governance.quality_gate COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/quality_gate.py" check)
-    set_tests_properties(governance.quality_gate PROPERTIES PASS_REGULAR_EXPRESSION "quality gate report: OK" TIMEOUT 600)
-    add_test(NAME governance.quality_gate_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/mg_unittest_parallel.py" "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_quality_gate.py")
-    set_tests_properties(governance.quality_gate_negative PROPERTIES TIMEOUT 1200 ENVIRONMENT
-        "MG_BUILD_DIR=${CMAKE_BINARY_DIR};MG_CONFIG=$<CONFIG>;MG_PROBE=$<TARGET_FILE:mg_core_tests>;MG_PROBE_PROGRAM=quality_probe")
-endif()
+# governance.quality_gate(_negative): mg_repo_check quality-gate through cmake/QualityGate.cmake,
+# tests/repo_check/batches/r6-283.cmake (MG-858); the negative suite still uses this tree's quality_probe.
 
-# ---- MG-297 offline release regression: fast parts only (the full run is scripts/release_regression.ps1, opt-in) ----
+# ---- MG-297 offline release regression: fast parts only (the full run is cmake/release_regression.cmake, opt-in) ----
+# governance.offline_probe_selftest, governance.offline_probe_negative and release.offline_smoke: mg_repo_check
+# offline-probe, tests/repo_check/batches/r6-282.cmake (MG-857).
 if(Python3_FOUND)
-    add_test(NAME governance.offline_probe_selftest COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/offline_probe.py" selftest)
-    set_tests_properties(governance.offline_probe_selftest PROPERTIES TIMEOUT 120 PASS_REGULAR_EXPRESSION "offline_probe selftest: OK")
-    add_test(NAME governance.offline_probe_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_offline_probe.py")
-    set_tests_properties(governance.offline_probe_negative PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "test_offline_probe: OK")
     add_test(NAME governance.evidence_map_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_evidence_map.py")
     set_tests_properties(governance.evidence_map_negative PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "test_evidence_map: OK")
     # Default mode: every passed round-2 feature must have intact evidence; pending IDs are listed, not failed.
     add_test(NAME governance.evidence_map COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/evidence_map.py" check)
     set_tests_properties(governance.evidence_map PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "evidence map: OK")
-    if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_studio AND TARGET midigenesis_mcp)
-        # Offline smoke of the built (unpackaged) CLI, MCP server and studio under the endpoint observer.
-        add_test(NAME release.offline_smoke COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/offline_probe.py" smoke
-                 --origin build-tree --cli $<TARGET_FILE:midigenesis> --mcp $<TARGET_FILE:midigenesis_mcp>
-                 --studio $<TARGET_FILE:midigenesis_studio> --qt-bin "${MG_QT_BIN_DIR}"
-                 --out "${CMAKE_CURRENT_BINARY_DIR}/offline_smoke_$<CONFIG>.json")
-        set_tests_properties(release.offline_smoke PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "offline smoke: OFFLINE")
-    endif()
 endif()

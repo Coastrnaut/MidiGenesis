@@ -3,7 +3,7 @@
 This guide is for contributors. It explains how MidiGenesis is put together in Round 3: the one authority that changes
 a song, the command layers, the state graphs, the piano-roll render backends and the contracts an extension can use.
 It does not replace the decisions themselves: every rule here comes from an ADR (see "ADR index") and from the
-machine-readable rule file `docs/architecture/dependency-rules.json`, which `python -I scripts/arch_check.py` enforces
+machine-readable rule file `docs/architecture/dependency-rules.json`, which `mg_repo_check architecture` enforces
 (CTest `governance.architecture`). The original layer picture is in [boundaries.md](../architecture/boundaries.md).
 
 ## Layers
@@ -174,7 +174,7 @@ Every rule of `docs/architecture/dependency-rules.json`, with the ADR that decid
 
 ## Source facts
 
-Checked by `python -I scripts/guide_facts_check.py --guide developer-architecture` (CTest
+Checked by `mg_repo_check guide-facts --guide developer-architecture` (CTest
 `docs.guide_developer_architecture`).
 
 | Claim | File | Symbol | Test | Code |
@@ -190,7 +190,7 @@ Checked by `python -I scripts/guide_facts_check.py --guide developer-architectur
 | Immutable published read models | `include/midigenesis/workspace/read_model.h` | `class ReadModelPublisher` | `core.workspace_read_model_standalone` | - |
 | Stale renders are discarded | `include/midigenesis/workspace/read_model.h` | `struct RenderTicket` | `core.workspace_read_model_standalone` | - |
 | Edit paths are inventoried and checked | `tools/repo_check/checks/edit_paths.cpp` | `edit-paths.md` | `governance.edit_paths` | - |
-| Architecture rules are checked | `scripts/arch_check.py` | `dependency-rules.json` | `governance.architecture` | - |
+| Architecture rules are checked | `tools/repo_check/checks/architecture.cpp` | `dependency-rules.json` | `governance.architecture` | - |
 | The shared command contract | `include/midigenesis/workspace/commands.h` | `Json executeCommand(WorkspaceService& service, const Json& request, const Actor& caller);` | `core.workspace_service_standalone` | `ws.command.unknown` |
 | The host binds the caller | `include/midigenesis/workspace/commands.h` | `Actor hostActor(Host h` | `core.mcp_song_workspace_standalone` | - |
 | The workspace command line runs commands | `src/cli_ws/ws_cli.cpp` | `executeCommand` | `test_ws_cli` | - |

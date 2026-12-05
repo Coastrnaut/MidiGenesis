@@ -1,7 +1,7 @@
 {
   "schema": "midigenesis.final_reconciliation",
   "version": 1,
-  "revision": "0c3c4dfa638539fef8d0811432fdbbc080d49cf9",
+  "revision": "73a2ec02b1ea0e7d2643faea31f90674f0d8f74b",
   "result": "incomplete",
   "plan_count": 869,
   "ledger_count": 869,
@@ -11,12 +11,12 @@
     "round3": 280,
     "round4": 30,
     "round5": 32,
-    "round6": 40
+    "round6": 60
   },
   "states": {
     "blocked": 2,
-    "pass": 680,
-    "pending": 187
+    "pass": 701,
+    "pending": 166
   },
   "not_passed": [
     {
@@ -992,140 +992,14 @@
       "spec_dir": false
     },
     {
-      "id": "MG-840",
-      "name": "mg_ledger bind, premerge, generated files, round bootstrap and the cutover",
-      "state": "pending",
-      "spec_dir": false
-    },
-    {
-      "id": "MG-844",
-      "name": "Checks batch: UX inventory and capability",
-      "state": "pending",
-      "spec_dir": false
-    },
-    {
-      "id": "MG-845",
-      "name": "Checks batch: UX baseline, wireframes and design tokens",
-      "state": "pending",
-      "spec_dir": false
-    },
-    {
-      "id": "MG-846",
-      "name": "Checks batch: UX glossary, trust language, task analysis, journeys and task success",
-      "state": "pending",
-      "spec_dir": false
-    },
-    {
-      "id": "MG-847",
-      "name": "Checks batch: accessibility review, owner walkthrough and screenshot inventory",
-      "state": "pending",
-      "spec_dir": false
-    },
-    {
-      "id": "MG-848",
-      "name": "Checks batch: governance core (architecture, Qt-free core, privacy, threat model)",
-      "state": "pending",
-      "spec_dir": false
-    },
-    {
-      "id": "MG-849",
-      "name": "Checks batch: user guides (guide facts, audit facts, audit fields, song and album guide)",
-      "state": "pending",
-      "spec_dir": false
-    },
-    {
-      "id": "MG-850",
-      "name": "Checks batch: round 3-5 research and the round 3 guides",
-      "state": "pending",
-      "spec_dir": false
-    },
-    {
-      "id": "MG-851",
-      "name": "Checks batch: handoffs and the evaluation protocol",
-      "state": "pending",
-      "spec_dir": false
-    },
-    {
-      "id": "MG-852",
-      "name": "Checks batch: performance report checks",
-      "state": "pending",
-      "spec_dir": false
-    },
-    {
-      "id": "MG-853",
-      "name": "Checks batch: docs check, MGL grammar, release docs and online-offer docs",
-      "state": "pending",
-      "spec_dir": false
-    },
-    {
-      "id": "MG-854",
-      "name": "Checks batch: research register, source register and research review",
-      "state": "pending",
-      "spec_dir": false
-    },
-    {
-      "id": "MG-855",
-      "name": "Checks batch: round 4 and 5 doc checks (panel reference, A/B guides, journeys, accessibility gate)",
-      "state": "pending",
-      "spec_dir": false
-    },
-    {
-      "id": "MG-856",
-      "name": "Release tools: Qt attribution at install, package check, SBOM and distribution",
-      "state": "pending",
-      "spec_dir": false
-    },
-    {
-      "id": "MG-857",
-      "name": "Release tools: offline probe, release readiness and the release regression runner",
-      "state": "pending",
-      "spec_dir": false
-    },
-    {
-      "id": "MG-858",
-      "name": "Release tools: gate evidence and the quality gate",
-      "state": "pending",
-      "spec_dir": false
-    },
-    {
-      "id": "MG-859",
-      "name": "Goldens, re-pin cause and lab binaries drop",
-      "state": "pending",
-      "spec_dir": false
-    },
-    {
       "id": "MG-860",
       "name": "MusicXML schema validation with libxml2",
       "state": "pending",
       "spec_dir": false
     },
     {
-      "id": "MG-861",
-      "name": "Independent oracles in C++, part 2: SMF reader, tempo map, visual feed and bundle",
-      "state": "pending",
-      "spec_dir": true
-    },
-    {
-      "id": "MG-862",
-      "name": "Checks batch: metric validity table, role toolsets doc and DAW report comparers",
-      "state": "pending",
-      "spec_dir": false
-    },
-    {
-      "id": "MG-863",
-      "name": "Independent oracles in C++, part 3: statistics, ranking and small oracles",
-      "state": "pending",
-      "spec_dir": false
-    },
-    {
       "id": "MG-864",
       "name": "Performance, timing and campaign runners as CMake scripts",
-      "state": "pending",
-      "spec_dir": false
-    },
-    {
-      "id": "MG-865",
-      "name": "DAW import runners and owner device checks as CMake scripts",
       "state": "pending",
       "spec_dir": false
     },
@@ -1155,9 +1029,9 @@
     }
   ],
   "evidence": {
-    "passed": 680,
-    "checks_verified": 4780,
-    "logs_verified": 502,
+    "passed": 701,
+    "checks_verified": 4906,
+    "logs_verified": 592,
     "real_passes": 16,
     "round1_outside_history": 130,
     "round1_revisions_outside_history": 15
@@ -1586,8 +1460,8 @@
     "note": "none: the ledger declares the Round 3 extension (ledger round6: 643 + 184 + 42 amendment record(s) (MG-828..MG-869))"
   },
   "history": {
-    "revision": "0c3c4dfa638539fef8d0811432fdbbc080d49cf9",
-    "commits": 2979,
+    "revision": "73a2ec02b1ea0e7d2643faea31f90674f0d8f74b",
+    "commits": 3357,
     "attribution_findings": 0,
     "wording_findings": 0
   },
@@ -1754,29 +1628,8 @@
     "Lead: land, gate and record MG-826 (Paper v2 evidence pack assembly); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-827 (Round 6 integration and reconciliation); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-835 (Test-suite honesty and end-user failure-path tests); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
-    "Lead: land, gate and record MG-840 (mg_ledger bind, premerge, generated files, round bootstrap and the cutover); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
-    "Lead: land, gate and record MG-844 (Checks batch: UX inventory and capability); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
-    "Lead: land, gate and record MG-845 (Checks batch: UX baseline, wireframes and design tokens); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
-    "Lead: land, gate and record MG-846 (Checks batch: UX glossary, trust language, task analysis, journeys and task success); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
-    "Lead: land, gate and record MG-847 (Checks batch: accessibility review, owner walkthrough and screenshot inventory); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
-    "Lead: land, gate and record MG-848 (Checks batch: governance core (architecture, Qt-free core, privacy, threat model)); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
-    "Lead: land, gate and record MG-849 (Checks batch: user guides (guide facts, audit facts, audit fields, song and album guide)); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
-    "Lead: land, gate and record MG-850 (Checks batch: round 3-5 research and the round 3 guides); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
-    "Lead: land, gate and record MG-851 (Checks batch: handoffs and the evaluation protocol); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
-    "Lead: land, gate and record MG-852 (Checks batch: performance report checks); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
-    "Lead: land, gate and record MG-853 (Checks batch: docs check, MGL grammar, release docs and online-offer docs); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
-    "Lead: land, gate and record MG-854 (Checks batch: research register, source register and research review); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
-    "Lead: land, gate and record MG-855 (Checks batch: round 4 and 5 doc checks (panel reference, A/B guides, journeys, accessibility gate)); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
-    "Lead: land, gate and record MG-856 (Release tools: Qt attribution at install, package check, SBOM and distribution); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
-    "Lead: land, gate and record MG-857 (Release tools: offline probe, release readiness and the release regression runner); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
-    "Lead: land, gate and record MG-858 (Release tools: gate evidence and the quality gate); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
-    "Lead: land, gate and record MG-859 (Goldens, re-pin cause and lab binaries drop); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-860 (MusicXML schema validation with libxml2); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
-    "Lead: land, gate and record MG-861 (Independent oracles in C++, part 2: SMF reader, tempo map, visual feed and bundle); ledger state is pending.",
-    "Lead: land, gate and record MG-862 (Checks batch: metric validity table, role toolsets doc and DAW report comparers); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
-    "Lead: land, gate and record MG-863 (Independent oracles in C++, part 3: statistics, ranking and small oracles); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-864 (Performance, timing and campaign runners as CMake scripts); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
-    "Lead: land, gate and record MG-865 (DAW import runners and owner device checks as CMake scripts); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-866 (Round 6 Python test folders to CTest: claims docs, hardening, holdout seal, fixture manifest, style bands); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-867 (Retire the round 3-5 migration audits and the R1/R2 frozen-history checks); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
     "Lead: land, gate and record MG-868 (Portability guard for the tooling); ledger state is pending (no spec directory on this revision yet: run the Spec Kit workflow first).",
@@ -1811,8 +1664,8 @@
     "Owner: Round 4 owner check AX-R4 (Axe.Windows or FastPass scan of the Round 4 dialogs (owner-installed tool)) is owner-pending; procedure: docs/lab/engineering/rounds/round4/accessibility-gate.md; tracked by MG-608 real-validation sub-gate(s).",
     "Owner: Round 4 owner check SCREENSHOT-REVIEW (Owner visual review of the native screenshots) is owner-pending; procedure: docs/lab/engineering/rounds/round4/handoff.md; tracked by MG-609 real-validation sub-gate(s).",
     "Owner: Round 4 owner check LISTENING (Owner listening with approved instruments and speakers) is owner-pending; procedure: docs/lab/owner/owner-validation.md; tracked by MG-092, MG-127, MG-294 real-validation sub-gate(s).",
-    "Owner: Round 4 owner check MIDI-DEVICE (Actual MIDI input and output device (loopMIDI, then a physical device)) is owner-pending; procedure: scripts/owner/midi-device-check.ps1; tracked by MG-521, MG-523 real-validation sub-gate(s).",
-    "Owner: Round 4 owner check GPU-CONSOLE (GPU check at the physical console on a quiet host) is owner-pending; procedure: scripts/owner/gpu-console-check.ps1; tracked by MG-429 real-validation sub-gate(s).",
+    "Owner: Round 4 owner check MIDI-DEVICE (Actual MIDI input and output device (loopMIDI, then a physical device)) is owner-pending; procedure: cmake/owner/midi_device_check.cmake; tracked by MG-521, MG-523 real-validation sub-gate(s).",
+    "Owner: Round 4 owner check GPU-CONSOLE (GPU check at the physical console on a quiet host) is owner-pending; procedure: cmake/owner/gpu_console_check.cmake; tracked by MG-429 real-validation sub-gate(s).",
     "Owner: Round 4 owner check CLEAN-VM (Clean Windows VM install and launch) is owner-pending; procedure: scripts/owner/hyperv-clean-vm.ps1; tracked by MG-123, MG-299, MG-579 real-validation sub-gate(s).",
     "Owner: Round 4 owner check POWER-CUT (Power-cut recovery (virtual power cut; physical optional)) is owner-pending; procedure: scripts/owner/hyperv-clean-vm.ps1; tracked by MG-351 real-validation sub-gate(s).",
     "Owner: Round 4 owner check ABLETON-IMPORT (Ableton Live manual import of the production exports (no ledger sub-gate; MG-295 note)) is owner-pending; procedure: docs/production/daw-import-checklist.md; tracked by no ledger sub-gate (record evidence before it can count).",
@@ -1884,11 +1737,11 @@
       "ids": "MG-644..MG-869",
       "plan": "docs/lab/engineering/autocreator.md",
       "states": {
-        "pass": 39,
-        "pending": 187
+        "pass": 60,
+        "pending": 166
       },
-      "passed": 39,
-      "source_revisions": 11
+      "passed": 60,
+      "source_revisions": 26
     }
   ],
   "evidence_index": {
@@ -2006,7 +1859,7 @@
           "MG-521",
           "MG-523"
         ],
-        "source": "scripts/owner/midi-device-check.ps1",
+        "source": "cmake/owner/midi_device_check.cmake",
         "state": "owner-pending"
       },
       {
@@ -2015,7 +1868,7 @@
         "ids": [
           "MG-429"
         ],
-        "source": "scripts/owner/gpu-console-check.ps1",
+        "source": "cmake/owner/gpu_console_check.cmake",
         "state": "owner-pending"
       },
       {

@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
 """RP-173 integrity test: the reconcile and readiness tools have no side effects (MG-643 FR-010, MG-619 FR-016).
 
-Runs the read-only modes of scripts/final_reconcile.py, scripts/release_readiness.py, scripts/round5_handoff_check.py
-(live check and --self-test) and scripts/round5_migration_check.py against the live tree, each inside a guard process
-(this file with --guard) that:
+Runs the read-only modes of scripts/final_reconcile.py and scripts/round5_migration_check.py against the live tree, each inside a guard process (this file with --guard) that:
   * blocks and records every socket connect / name lookup (an audit hook plus socket.socket.connect,
     socket.socket.connect_ex and socket.create_connection patched to raise);
   * blocks and records every child process except read-only git subcommands and the repository's own Python scripts,
     which are re-run inside the same guard (so their children are guarded too);
   * records every file opened for writing, removed, renamed or created outside the system temp directory.
+The Round 5 handoff check (`mg_repo_check round5-handoff`, live check and --self-test; MG-851) and the release readiness
+gate (`mg_repo_check release-readiness verify` and `check`; MG-857) are native programs the guard cannot hook; they run
+with the before/after checks below. final_reconcile.py reads the readiness summary from `mg_repo_check
+release-readiness summary`, the one native child the guard lets through (exactly MG_REPO_CHECK_EXE with those words).
 Around each tool run the test also asserts that the git tags, this checkout's HEAD and .autonomy/ledger.json are
 byte-identical before and after.
 
@@ -35,11 +37,17 @@ LEDGER = ROOT / ".autonomy" / "ledger.json"
 TOOLS: list[list[str]] = [
     ["scripts/final_reconcile.py", "verify"],
     ["scripts/final_reconcile.py", "check"],
-    ["scripts/release_readiness.py", "verify"],
-    ["scripts/release_readiness.py", "check"],
-    ["scripts/round5_handoff_check.py"],
-    ["scripts/round5_handoff_check.py", "--self-test"],
     ["scripts/round5_migration_check.py", "check"],
+]
+
+# MG-851: the Round 5 handoff check is `mg_repo_check round5-handoff` (C++, binary path in MG_REPO_CHECK_EXE). The
+# Python guard can only hook Python processes, so these runs keep the before/after checks of the git tags, HEAD and
+# the ledger bytes; the program itself has no socket, process or ref-writing API (portability scan of MG-851).
+NATIVE_TOOLS: list[list[str]] = [
+    ["round5-handoff"],
+    ["round5-handoff", "--self-test"],
+    ["release-readiness", "verify"],  # MG-857: was scripts/release_readiness.py verify/check under the guard
+    ["release-readiness", "check"],
 ]
 
 LINT_SOURCES = ["src/mgl/lint.cpp", "include/midigenesis/mgl/lint.h"]
@@ -140,6 +148,10 @@ def guard_main(argv: list[str]) -> int:
                 else:
                     record("process", "python " + " ".join(rest[:3]))
                     raise PermissionError("RP-173 guard: unexpected python child refused")
+            elif (argv_ and os.environ.get("MG_REPO_CHECK_EXE")
+                  and os.path.normcase(argv_[0]) == os.path.normcase(os.environ["MG_REPO_CHECK_EXE"])
+                  and argv_[1:3] == ["release-readiness", "summary"]):
+                pass  # MG-857: the read-only readiness summary of final_reconcile.py (native, checked in NATIVE_TOOLS)
             elif exe in ("git", "git.exe"):
                 why = git_violation(argv_[1:])
                 if why:
@@ -240,12 +252,29 @@ def main() -> int:
             if "Traceback" in r.stderr and not hits:
                 errors.append(f"{name}: crashed under the guard: {r.stderr.strip().splitlines()[-1]}")
             print(f"ran {name}: exit {r.returncode}, {len(hits)} side effect(s)")
+    exe = os.environ.get("MG_REPO_CHECK_EXE")
+    if not exe:
+        errors.append("MG_REPO_CHECK_EXE is not set (run through CTest): the native tool runs were not checked")
+    for tool in NATIVE_TOOLS if exe else []:
+        name = "mg_repo_check " + " ".join(tool)
+        refs0, ledger0 = refs_snapshot(), sha(LEDGER)
+        r = subprocess.run([exe, tool[0], "--root", str(ROOT), *tool[1:]], cwd=ROOT, capture_output=True, text=True,
+                           encoding="utf-8", errors="replace", timeout=600)
+        refs1, ledger1 = refs_snapshot(), sha(LEDGER)
+        if refs0 != refs1:
+            errors.append(f"{name}: git tags or HEAD changed")
+        if ledger0 != ledger1:
+            errors.append(f"{name}: .autonomy/ledger.json changed")
+        if r.returncode not in (0, 1):
+            errors.append(f"{name}: exit {r.returncode}: {(r.stdout + r.stderr).strip()[-300:]}")
+        print(f"ran {name}: exit {r.returncode}")
     for e in errors:
         print(f"ERROR {e}")
     if errors:
         print(f"reconcile no side effects: FAIL ({len(errors)} error(s))")
         return 1
-    print(f"reconcile no side effects: OK ({len(TOOLS)} tool runs, {len(LINT_SOURCES)} lint sources)")
+    print(f"reconcile no side effects: OK ({len(TOOLS)} tool runs, {len(NATIVE_TOOLS)} native tool runs, "
+          f"{len(LINT_SOURCES)} lint sources)")
     return 0
 
 

@@ -53,8 +53,8 @@ transcripts, `opengl32sw.dll`, `d3dcompiler_47.dll`, unused SQL drivers.
 
 Qt 6.5 or newer, MSVC x64 kit; the development host uses Qt 6.11.1, the hosted CI workflow installs Qt 6.8.3. All
 modules are used under LGPL-3.0 and deployed as separate, unmodified DLLs. Source of truth: `cmake/MidiGenesisQt.cmake`
-(`MG_QT_COMPONENTS`), `src/gui/CMakeLists.txt` and `tests/CMakeLists.txt`; `scripts/release_docs_check.py` compares this
-table with them.
+(`MG_QT_COMPONENTS`), `src/gui/CMakeLists.txt` and `tests/CMakeLists.txt`; `mg_repo_check release-docs` (CTest
+`governance.release_docs`) compares this table with them.
 
 | Module | Group | Used for |
 |---|---|---|
@@ -109,8 +109,8 @@ Separate from automation; none of these has been performed unless the ledger rec
 | Clean Windows VM install and launch of the ZIP (no Qt, Visual Studio, Python or VC++ redistributable) | `scripts/owner/hyperv-clean-vm.ps1` (Hyper-V, no network adapter; try `-DryRun` first) | MG-123, MG-299, MG-135, MG-579 | owner-pending |
 | Lighter manual alternative: Windows Sandbox with networking disabled (Pro, Enterprise or Education), extract the ZIP, start both executables | procedure "Windows Sandbox" below (S972) | MG-123 | owner-pending |
 | Virtual hard power-off during workspace writes | `scripts/owner/hyperv-clean-vm.ps1` (power-cycle step) | MG-351 | owner-pending |
-| MIDI input and output devices (loopMIDI round trip, then a physical device) | `scripts/owner/midi-device-check.ps1` | MG-521, MG-523 | owner-pending |
-| GPU path at the physical console and over Remote Desktop | `scripts/owner/gpu-console-check.ps1` | MG-429 | owner-pending |
+| MIDI input and output devices (loopMIDI round trip, then a physical device) | `cmake -P cmake/owner/midi_device_check.cmake` | MG-521, MG-523 | owner-pending |
+| GPU path at the physical console and over Remote Desktop | `cmake -P cmake/owner/gpu_console_check.cmake` | MG-429 | owner-pending |
 | Speaker listening with the approved SoundFont | procedure in `docs/lab/engineering/rounds/round3/evaluation/owner-walkthrough.md` | MG-294, MG-526 | owner-pending |
 | Narrator and high contrast walkthrough | procedure in `docs/lab/engineering/rounds/round3/evaluation/keyboard-journey.md` | MG-540, MG-541 | owner-pending |
 | Distribution rights sign-off (OD-3, counsel review of OD-1) | owner decision | MG-579 | owner-pending |

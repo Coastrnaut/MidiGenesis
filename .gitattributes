@@ -14,7 +14,7 @@ src/workspace/schema/*.sql -text
 # MG-605 generated panel reference: the checker compares exact LF bytes with a fresh render
 docs/lab/engineering/rounds/round4/panel-reference.md text eol=lf
 # RP-174 research source register: one file per entry (register/), LF everywhere; the markdown view merges by union
-# (scripts/source_register_check.py, CTest governance.source_register_duplicates, reports union-merge damage)
+# (mg_repo_check source-register, CTest governance.source_register_duplicates, reports union-merge damage)
 docs/lab/engineering/research/register/** text eol=lf
 docs/lab/engineering/research/source-register.md text eol=lf merge=union
 # MG-651 structural MCP goldens, tool catalogue and pin manifest: LF so the update front end and the tests see one byte form
@@ -38,3 +38,5 @@ tests/r6/gate_workflow/fixtures/* -text
 tests/oracles/fileformat/planted/*.mid binary
 tests/oracles/fileformat/planted/*.json -text
 tests/oracles/fileformat/parity-baseline.json -text
+# MG-856 install-without-python fixture: golden outputs of the former Python tools are compared byte for byte
+tests/repo_check/r6-281/** -text

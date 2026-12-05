@@ -1,17 +1,21 @@
 -- MG-104 / MG-295 / MG-526: REAPER import check (ReaScript, Lua).
 --
--- Run by scripts/daw/run_reaper_import.ps1 as `reaper.exe -nosplash -new <this script>`. It reads a job list,
+-- Run by cmake/owner/reaper_import.cmake (MG-865) as `reaper.exe -nosplash -new <this script>`. It reads a job list,
 -- imports each Standard MIDI File into an empty project with REAPER's own Insert Media path (InsertMedia, the API
 -- behind Insert > Media file) and writes one JSON report per file describing what REAPER actually holds afterwards.
--- It never edits the MIDI files, never saves a project and never contacts the network.
+-- It never edits the MIDI files, never saves a project and never contacts the network. After the done marker it quits
+-- REAPER itself: it first replaces the modified scratch project by an empty one written beside the done marker
+-- (Main_openProject with the "noprompt:" prefix, so REAPER asks nothing and saves nothing), then runs action 40004
+-- (File: Quit REAPER). If REAPER still does not exit, the runner's timeout stops it.
 --
 -- Inputs (environment variables, set by the runner):
 --   MG_REAPER_JOBS    text file, one job per line: <input .mid path> TAB <output .json path>
 --   MG_REAPER_DONE    file written (with "done <n>") after the last report
 --   MG_REAPER_RENDER  optional: <input .mid path> TAB <output .wav path>; renders that file once through ReaSynth
+--   MG_REAPER_NO_QUIT optional: "1" keeps REAPER open after the run (manual inspection)
 --
 -- Positions are reported in project quarter notes (QN) as REAPER computes them, plus seconds; the comparison script
--- (scripts/daw/reaper_report_compare.py) converts the file's own ticks to QN with the independent SMF reader.
+-- (`mg_repo_check daw-reaper-reports`, MG-862) converts the file's own ticks to QN with the independent SMF reader.
 
 local function json_escape(s)
   s = tostring(s)
@@ -241,3 +245,14 @@ if render and render ~= '' then
 end
 clear_project()
 if done then write_file(done, 'done ' .. count .. '\n' .. table.concat(errors, '\n') .. '\n') end
+
+local function quit_reaper()
+  local dir = done:match('^(.*)[\\/][^\\/]+$')
+  if dir then
+    local empty = dir .. '/reaper-empty-scratch.rpp'
+    write_file(empty, '<REAPER_PROJECT 0.1 "" 0\n>\n')
+    reaper.Main_openProject('noprompt:' .. empty)
+  end
+  reaper.Main_OnCommand(40004, 0)  -- File: Quit REAPER
+end
+if done and os.getenv('MG_REAPER_NO_QUIT') ~= '1' then pcall(quit_reaper) end

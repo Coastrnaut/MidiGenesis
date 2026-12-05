@@ -124,7 +124,7 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/round5_campaign.cmake")
 
 # Round 5 owner preference loop (MG-632): Qt-free check and offline CLI on synthetic fixtures in every preset.
 include("${CMAKE_CURRENT_SOURCE_DIR}/round5_listening.cmake")
-include("${CMAKE_CURRENT_SOURCE_DIR}/lab_bin.cmake")  # B5 research binary drop (governance.lab_bin_drop)
+# B5 research binary drop governance.lab_bin_drop: mg_repo_check lab-bin, tests/repo_check/batches/r6-284.cmake (MG-859).
 # Round 5 song and album guide (MG-640): checked against the live catalogues of the built tools.
 include("${CMAKE_CURRENT_SOURCE_DIR}/round5_song_album_guide.cmake")
 # Round 5 scripted journeys (MG-641): mocked-provider journeys with recorded oracles.
@@ -161,11 +161,23 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/qt_headless.cmake")
 # same test name, passes only if every case passes). PROCESSORS reserves the 4 slots in the ctest -j budget.
 if(Python3_EXECUTABLE)
     set_tests_properties(governance.quality_gate_negative governance.final_reconcile_round3_negative governance.round2_audit
-        governance.final_reconcile_negative governance.ledger_extend_negative research.round3_negative
-        governance.round4_migration_negative governance.round3_migration_negative governance.release_readiness_negative
+        governance.final_reconcile_negative governance.ledger_extend_negative
+        governance.round4_migration_negative governance.round3_migration_negative
         governance.round5_migration_negative governance.ledger_extend_round5_negative governance.ledger_extend_round6
         governance.round6_migration
         PROPERTIES PROCESSORS 4)
+endif()
+
+# MG-857 (R6-282): scripts/final_reconcile.py reads the MG-571 readiness summary from `mg_repo_check release-readiness
+# summary` (binary path in MG_REPO_CHECK_EXE); the tests that run the reconciliation get that path.
+if(Python3_EXECUTABLE)
+    foreach(_mg857_t governance.final_reconcile governance.final_reconcile_negative governance.final_reconcile_round3_negative
+            governance.final_reconcile_round4_negative governance.final_reconcile_round5_negative governance.ledger_extend_round6)
+        if(TEST ${_mg857_t})
+            set_property(TEST ${_mg857_t} APPEND PROPERTY ENVIRONMENT "MG_REPO_CHECK_EXE=$<TARGET_FILE:mg_repo_check>")
+        endif()
+    endforeach()
+    unset(_mg857_t)
 endif()
 
 # Link every mg_test_program into its runner (mg_core_tests, mg_qt_tests, mg_studio_tests).
