@@ -288,7 +288,7 @@ void selfTest(Cases& c, const Context& ctx) {
         c.expect("crlf checkout of an output accepted", evaluate(t.root(), files).defects.empty());
     }
     for (const auto& [label, from, to] :
-         vector<std::tuple<string, string, string>>{{"malformed commit", " | 2ec72406d6040c7cd7301bfc69e026ab1dbc9117 |", " |  |"},
+         vector<std::tuple<string, string, string>>{{"malformed commit", " | 90d6852d4b5414047f331ab16eabcf3048beb0bf |", " |  |"},
                                                     {"malformed exit", " | pass | 0 |", " | pass | zero |"},
                                                     {"malformed verdict", " | pass | 0 |", " | maybe | 0 |"}}) {
         TempTree t("retired-malformed");

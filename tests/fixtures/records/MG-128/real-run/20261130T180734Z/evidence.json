@@ -21,7 +21,7 @@
     "network_mode": "local",
     "reasoning_text_stored": false,
     "requires_consent": false,
-    "revision": "b3ae46124ed7995831aba97b21db3aeef22e19c9",
+    "revision": "e57e9719a22f883aa99c3e801c607880f4e74298",
     "runs": [
         {
             "attempt_failures": [

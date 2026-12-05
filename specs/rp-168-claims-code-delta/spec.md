@@ -90,7 +90,7 @@ a proposed fix and an acceptance test.
 
 ## Assumptions
 
-- Audited commit: origin/main fc24fa1b3ec5e9866cad51fb10817fb62dc1747c (fetched 2026-12-03).
+- Audited commit: origin/main 1e7fa69446d241f07b2dabace0690ef746113fcc (fetched 2026-12-03).
 - "Open or partly fixed" means the 17 items listed in Clarifications.
 - Severity scale: paper-relevant (a paper sentence or Round 6 experiment depends on it), user-visible (a user would
   observe the difference), cosmetic (text only).

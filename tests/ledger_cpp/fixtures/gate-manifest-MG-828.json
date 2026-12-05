@@ -1,7 +1,7 @@
 ﻿{
     "feature":  "MG-828",
     "run_id":  "20261204T213846Z",
-    "source_revision":  "274242a9ea6c8c36176ef44671c8a3c5406b9dd9",
+    "source_revision":  "a50cf124fbf31f3eb305432d992b9faaad712c4b",
     "worktree_dirty":  false,
     "kind":  "native-windows",
     "environment":  {

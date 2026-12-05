@@ -1172,5 +1172,5 @@
     "runs": 3,
     "schema": "mg.task.success.v1",
     "scripted": true,
-    "source_revision": "4c95fc9bf8bde0ecc37a0e7ea1252b79c002c323"
+    "source_revision": "f8706ffb47278a573490c60cc8760f9e9256fa4c"
 }

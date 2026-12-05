@@ -51,7 +51,7 @@ using std::string;
 using std::vector;
 namespace r277 = mg::repo_check::r277;
 
-const char* const ROUND5_SOURCE_REV = "c74d5ff2c7f9b44a746c947f4c60d25822e3b42e";
+const char* const ROUND5_SOURCE_REV = "267597a384439e5e656c085303ecb348b267f1f3";
 const char* const ARCHIVE = "docs/lab/engineering/rounds/archive/autocreator-round5.md";
 const char* const ACTIVE = "docs/lab/engineering/autocreator.md";
 const char* const ROUND6_DIR = "docs/lab/engineering/rounds/round6";
