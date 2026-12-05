@@ -106,6 +106,9 @@ def evidence_cell(feature: dict) -> str:
     for p in paths:
         rel = p.replace("\\", "/")
         label = "/".join(rel.split("/")[-3:-1]) if rel.endswith("manifest.json") else rel.split("/")[-1]
+        if rel.startswith(".autonomy/evidence/"):  # local only (not in git): same page in every checkout
+            out.append(f"`{cell(label)}` (local)")
+            continue
         out.append(link(rel, label) if (ROOT / rel).exists() else f"`{cell(rel)}` (missing)")
     return "<br>".join(out) if out else "-"
 
@@ -123,7 +126,9 @@ def real_cell(feature: dict) -> str:
     for ev in rv.get("evidence") or []:
         path = ev.get("path") if isinstance(ev, dict) else ev
         if path:
-            bits.append(link(path.replace("\\", "/"), "evidence"))
+            rel = path.replace("\\", "/")
+            bits.append(f"evidence `{cell(rel.split('/')[-1])}` (local)" if rel.startswith(".autonomy/evidence/")
+                        else link(rel, "evidence"))
     return ": ".join(bits[:2]) + (" - " + " ".join(bits[2:]) if len(bits) > 2 else "")
 
 
@@ -180,7 +185,8 @@ def render(ledger: dict) -> str:
         "- **Tests** are the CTest names or `-R` patterns the gate ran; run one with"
         " `ctest --preset windows-msvc-release -R <name>`.",
         "- **Ledger notes** are the gate's own notes (truncated); the full text is in the ledger.",
-        "- **Evidence** links the gate-run manifest (commands, exit codes, log SHA-256).",
+        "- **Evidence** names the gate run (feature/run id); its manifest and logs stay local in .autonomy/evidence/ (not in"
+        " git), the ledger keeps each check's command, exit code and log SHA-256.",
         "- **Real validation** is a separate sub-gate for claims that need real hardware, real models, a DAW or"
         " a human. A feature can pass its automated gate while this stays pending or blocked; such claims are"
         " not made anywhere in the docs.",

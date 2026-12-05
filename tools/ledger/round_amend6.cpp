@@ -524,15 +524,17 @@ int amendRound6Core(const Paths& P, const AmendRound6Args& a, std::vector<std::s
 
 std::pair<int, std::string> validateText(const Paths& paths) {
     std::vector<std::string> errs;
+    size_t absent = 0;
     try {
         LoadedLedger l = loadLedger(paths.ledger);
-        errs = validateLedger(l.doc, paths);
+        errs = validateLedger(l.doc, paths, &absent);
     } catch (const PythonError& e) {
         // ledger.py stops with a traceback on stderr here; mg_ledger reports the reason instead (intended difference)
         return {1, std::string("mg_ledger: ") + e.what()};
     }
     std::string out;
     for (const auto& e : errs) out += "ERROR " + e + "\n";
+    if (absent) out += absentEvidenceNote(absent) + "\n";
     out += errs.empty() ? std::string("ledger valid") : std::to_string(errs.size()) + " violation(s)";
     return {errs.empty() ? 0 : 1, out};
 }

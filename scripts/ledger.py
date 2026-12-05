@@ -55,8 +55,8 @@ Invariants checked by `validate`:
     entries beyond N are "planned, not appended" until the lead runs `extend`)
   * predecessor rule: a feature may be `pass` only if its predecessor is `pass`, unless an explicit
     `divergence` note records why it is independent of a blocked/failed predecessor
-  * fake-pass rule: `pass` requires >=1 check, every check exit_code == 0, every log present with
-    matching SHA-256, and at least one check of kind native-windows (mock-only cannot pass)
+  * fake-pass rule: `pass` requires >=1 check, every check exit_code == 0, every log recorded with
+    its SHA-256 (verified when present locally; .autonomy/evidence/ is not in git, absent is info), and at least one check of kind native-windows (mock-only cannot pass)
   * stale-source rule: a passing feature's source_revision must exist and be an ancestor of HEAD
   * real-validation sub-gates may be pending/blocked/pass; pass needs evidence of a non-mock kind
   * `blocked`/`failed` require a blocker text
@@ -404,7 +404,16 @@ def find(d: dict, fid: str) -> dict:
     raise SystemExit(f"unknown feature {fid}")
 
 
+def absent_evidence_note(n: int) -> str:
+    return (f"info: local evidence not available for {n} recorded evidence reference(s) "
+            "(not an error; present files are hash-checked)")
+
+
+_ABSENT = [0]  # owner 2026-12-05: recorded evidence references whose file is absent locally (.autonomy/evidence/ not in git)
+
+
 def validate(d: dict) -> list[str]:
+    _ABSENT[0] = 0
     errs = []
     ids = [f["id"] for f in d["features"]]
     planned = [f["id"] for f in parse_spec()]
@@ -456,9 +465,12 @@ def _validate_body(d: dict, errs: list, by: dict, rc: int, head: str) -> list[st
         for c in checks:
             if c.get("exit_code") != 0:
                 errs.append(f"{fid}: check '{c.get('name')}' exit_code {c.get('exit_code')}")
-            log = ROOT / c.get("log", "")
-            if not log.is_file():
-                errs.append(f"{fid}: missing evidence log {c.get('log')}")
+            logv = c.get("log", "")
+            log = ROOT / logv  # raises on a non-str value as before
+            if not logv or "\0" in logv:
+                errs.append(f"{fid}: missing evidence log {c.get('log')}")  # no log recorded: a defective record
+            elif not log.is_file():
+                _ABSENT[0] += 1  # .autonomy/evidence/ is local only (not in git): absent is not an error
             elif _file_sha256(log) != c.get("log_sha256"):
                 errs.append(f"{fid}: evidence hash mismatch for {c.get('log')}")
         rev = f.get("source_revision")
@@ -510,11 +522,16 @@ def dependency_rules(d: dict, plan: dict) -> list[str]:
 def round2_rules(f: dict, have_git: bool) -> list[str]:
     fid, errs = f["id"], []
     # fabricated pass: every check must be a step of a recorded, existing, clean manifest at the same revision
-    steps = {}
+    steps, absent_runs = {}, set()
     for e in f.get("evidence", []):
         mp = rpath(e)
-        if not mp.is_file():
+        if not e or "\0" in e:
             errs.append(f"{fid}: evidence manifest {e} missing")
+            continue
+        if not mp.is_file():
+            # local evidence not available: the checks of this run cannot be cross-checked here (not an error)
+            _ABSENT[0] += 1
+            absent_runs.add(os.path.normpath(mp.parent))
             continue
         try:
             m = _read_manifest(mp)
@@ -529,6 +546,8 @@ def round2_rules(f: dict, have_git: bool) -> list[str]:
             steps[(m.get("run_id"), s.get("name"))] = s
     for c in f.get("checks", []):
         s = steps.get((c.get("run_id"), c.get("name")))
+        if not s and c.get("log") and os.path.normpath(rpath(c["log"]).parent) in absent_runs:
+            continue  # its run's manifest is not available locally
         if not s or any(s.get(k) != c.get(k) for k in ("command", "exit_code", "log", "log_sha256")):
             errs.append(f"{fid}: check '{c.get('name')}' run {c.get('run_id')} not found in any recorded manifest (fabricated pass)")
     # spec completeness
@@ -697,6 +716,8 @@ def cmd_validate(_a) -> int:
     errs = validate(load())
     for e in errs:
         print("ERROR", e)
+    if _ABSENT[0]:
+        print(absent_evidence_note(_ABSENT[0]))
     print("ledger valid" if not errs else f"{len(errs)} violation(s)")
     return 1 if errs else 0
 
