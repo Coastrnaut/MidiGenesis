@@ -116,7 +116,7 @@ MG_TEST_MAIN_ARGS(budget_estimate_vs_recorded_check, int argc, char** argv) {
         const auto unknown = ai::preflightEstimate(req, prices, "unpriced-model");
         EV_CHECK(!unknown.cost.known);
         EV_CHECK(ai::formatCost(unknown.cost).find("unknown") == 0);
-        EV_CHECK(ai::kPreflightInputTolerance == 0.25);
+        static_assert(ai::kPreflightInputTolerance == 0.25, "preflight input tolerance is 25 percent");
     }
 
     // 2. Recorded estimates against recorded provider counts.
