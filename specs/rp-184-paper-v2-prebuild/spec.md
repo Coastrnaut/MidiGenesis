@@ -155,7 +155,8 @@ instructions.
 - **FR-003**: The rules MUST be mechanical: the only exception is a deviation logged with date, reason, rule
   overridden and the grade the rule would have given.
 - **FR-004**: The sha256 of decision-rules.md MUST be recorded in `status.md` with the date and a statement that no
-  R6-090 output exists at that time.
+  R6-090 output exists at that time. The binding hash is that of the committed blob (LF line endings as stored); the
+  working-copy hash is recorded beside it for information.
 - **FR-005**: `regrade-worksheet.md` and `regrade-worksheet.csv` MUST list all 80 reasons with: current grade (reason
   and claim), direct/counted links, conceded flag, mapped entries (family entries and listing-only entries
   separately), family, support predicate, applicable rule ids, empty result columns, and the grade by rule per outcome
@@ -169,8 +170,10 @@ instructions.
   criteria and forbidden actions.
 - **FR-009**: `README.md` MUST list the contents, the order of use after R6-090, the expected tail effort and every
   conservative ruling taken for an ambiguous frozen field.
-- **FR-010**: No file outside `docs/lab/paper/v2/` and this spec directory is created or edited; no Round 6 number is
-  written; quotations from sources are at most 15 words.
+- **FR-010**: No file outside `docs/lab/paper/v2/` and this spec directory is created or edited (in particular not
+  the concurrent RP-183 files `specs/rp-183-theory-definitions-input/` and `docs/lab/eng-support/theory-definitions/`);
+  no Round 6 number is written; quotations from sources are at most 15 words; commits carry no co-author or AI
+  attribution.
 
 ### Key Entities
 
@@ -189,8 +192,8 @@ instructions.
   Round 6".
 - **SC-002**: Applying the aggregation rule to current data reproduces 20 of 20 round 2 claim grades.
 - **SC-003**: 100% of placeholders in the draft are defined in placeholders.md, and 0 Round 6 numbers appear anywhere.
-- **SC-004**: Every one of the 17 contrast entries has text for each of its five outcome classes; every non-contrast
-  entry has a reported-as-check text.
+- **SC-004**: Every one of the 17 contrast entries has text for each of its five outcome classes plus the case of a
+  raw support that does not hold after Holm (six branches); every non-contrast entry has pass, fail and not_run text.
 - **SC-005**: After R6-090, the paper update needs only substitution, branch selection and the two briefs (expected
   tail stated in the README in hours).
 
