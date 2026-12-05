@@ -201,6 +201,7 @@ void addBuiltinCommands(Registry& r) {
     r.add(withCatalog({"do", "run one mg.workspace.command/1 command as the person (--params: its params)",
                        [](const Json& params) { return isWriteCommand(doCommandName(params)); }, false, {0, 1, 2, 3, 4, 5, 7}, cmdDo},
                       doCatalog()));
+    addAnalyzeSeedsCommand(r);  // MG-667
     addAuditCommands(r);
 }
 
