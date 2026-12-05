@@ -27,8 +27,8 @@ a deliberately broken check before the port is trusted (red step recorded in `re
 - [ ] T006 [P] [US1] [US2] Port qt-forward-decl with the fixture self-test in tools/repo_check/checks/qt_forward_decl.cpp (tests governance.qt_forward_decl, governance.qt_forward_decl_negative)
 - [ ] T007 [P] [US1] [US2] Port workspace-access with planted cases mirroring the two fixtures in tools/repo_check/checks/workspace_access.cpp (tests governance.workspace_access, governance.workspace_access_negative, governance.workspace_access_negative_sql)
 - [ ] T008 [P] [US1] [US2] Port accessibility-claims with its 12 built-in cases in tools/repo_check/checks/accessibility_claims.cpp (tests governance.accessibility_claims, governance.accessibility_claims_negative)
-- [ ] T009 [P] [US1] [US2] Port provider-privacy with the 22 planted cases of tests/scripts/test_provider_privacy_check.py in tools/repo_check/checks/provider_privacy.cpp (tests governance.provider_privacy, governance.provider_privacy_negative)
-- [ ] T010 [P] [US1] [US2] Port threat-model (with --write) with the 24 planted cases of tests/scripts/test_threat_check.py in tools/repo_check/checks/threat_model.cpp (tests governance.threat_model, governance.threat_model_negative)
+- [ ] T009 [P] [US1] [US2] Port provider-privacy with the 23 planted cases (clean, 1 allowed, 21 defects) of tests/scripts/test_provider_privacy_check.py in tools/repo_check/checks/provider_privacy.cpp (tests governance.provider_privacy, governance.provider_privacy_negative)
+- [ ] T010 [P] [US1] [US2] Port threat-model (with --write) with the 23 planted cases of tests/scripts/test_threat_check.py in tools/repo_check/checks/threat_model.cpp (tests governance.threat_model, governance.threat_model_negative)
 - [ ] T011 [US2] Red step: break one detection per subcommand on purpose, run `--self-test`, see it fail, restore; plant a core Qt include and a core Qt link in a copied tree and see qt-free-core and architecture fail; log in .autonomy/evidence/MG-848/red-planted.log
 - [ ] T012 [US1] Re-run `cmake --preset windows-msvc`, build windows-msvc-release (below-normal, -j 8) and run every new subcommand and self-test
 

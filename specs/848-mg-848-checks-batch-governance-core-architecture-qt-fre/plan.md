@@ -75,8 +75,8 @@ tools/repo_check/checks/
 ├── qt_forward_decl.cpp            # subcommand qt-forward-decl (+ the fixture self-test)
 ├── workspace_access.cpp           # subcommand workspace-access (+ planted cases mirroring the two fixtures)
 ├── accessibility_claims.cpp       # subcommand accessibility-claims (+ its 12 built-in cases)
-├── provider_privacy.cpp           # subcommand provider-privacy (+ the 23 cases of test_provider_privacy_check.py)
-└── threat_model.cpp               # subcommand threat-model (+ the 24 cases of test_threat_check.py)
+├── provider_privacy.cpp           # subcommand provider-privacy (+ the 23 cases of test_provider_privacy_check.py: clean copy, 1 allowed quotation, 21 defects)
+└── threat_model.cpp               # subcommand threat-model (+ the 23 cases of test_threat_check.py)
 tests/repo_check/
 ├── batches/r6-272.cmake           # the fifteen registrations of this batch
 └── parity/r6-272.json             # parity record
