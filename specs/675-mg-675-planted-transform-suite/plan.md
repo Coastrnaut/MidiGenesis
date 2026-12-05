@@ -191,6 +191,10 @@ tests/r6/transforms/labels/main-NN.json
 
 ## Known issues
 
+- SC-005's core-build pass is shown by the lead gate and CI (CLAUDE.md B6: agents never build windows-msvc-core*); the
+  test is registered in the core runner, so it runs there unchanged.
+- The performance goal (under 60 s) is recorded from the Release test log, not asserted.
+
 - Re-rhythm and augment can make the occurrence span several bars; target windows are bar-aligned, so occurrences
   always start on beat 1. Detectors that assume arbitrary offsets are not exercised by this set (a later feature may
   add off-beat placement as a new generator version).
