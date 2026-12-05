@@ -62,6 +62,12 @@ passes, and the parity record shows equal verdicts for old and new on the curren
    `evaluation protocol: OK (W walkthroughs, R records, A accessibility checks)` with the same numbers as before.
 4. **Given** a synthetic ledger file passed with `--ledger`, **When** the `handoff` or `round5-handoff` subcommand runs,
    **Then** it judges the handoff against that ledger instead of the repository ledger, as the old checks did.
+5. **Given** a tree without the Round 3 handoff or without a readable ledger, **When** `handoff` runs, **Then** it exits 2
+   with `handoff: missing input <path>`; **Given** an unreadable ledger, **When** `round5-handoff` runs, **Then** it
+   exits 2 with `round5 handoff: missing input ...`; **Given** a ledger without the `round5` block, **When**
+   `round5-handoff` runs, **Then** it exits 0 with `round5 handoff: OK (not checked: the ledger does not declare Round
+   5)`; **Given** an unreadable protocol or register, **When** `evaluation-protocol` runs, **Then** it exits 2 with
+   `ERROR cannot read inputs: ...`.
 
 ---
 
@@ -140,6 +146,7 @@ the harness; the before/after `ctest -N` name lists are identical.
 | US1-1, US1-4 | governance.handoff | parity.md (handoff current-tree, ledger cases) |
 | US1-2, US1-4 | docs.round5_handoff | parity.md (round5-handoff current-tree) |
 | US1-3 | governance.evaluation_protocol | parity.md (evaluation-protocol current-tree) |
+| US1-5 | governance.handoff_negative, docs.round5_handoff_negative, governance.evaluation_protocol_negative | parity.md (missing-input and no-round5 planted cases) |
 | US2-1 | governance.handoff_negative | parity.md (handoff planted cases) |
 | US2-2 | docs.round5_handoff_negative | parity.md (round5-handoff planted cases) |
 | US2-3 | governance.evaluation_protocol_negative | parity.md (evaluation-protocol planted cases) |
@@ -170,7 +177,8 @@ All evidence files live under `.autonomy/evidence/MG-851/`.
   the tests outside the batch that used them (US3-4) MUST keep their names and verdicts.
 - **FR-007**: The new code MUST be standard C++20 with CMake and CTest only: no Windows-only headers or calls, no `cmd`
   or `powershell`, Qt-free, offline (zero outbound connections, 0 USD), no download; evidence files carry no user home
-  paths, credentials or e-mail addresses.
+  paths, credentials or e-mail addresses. The feature changes no product code (no src/ file) and edits no research-owned
+  document under docs/lab outside docs/lab/engineering.
 
 ### Key Entities
 
