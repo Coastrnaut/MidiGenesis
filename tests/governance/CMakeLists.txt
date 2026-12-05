@@ -25,18 +25,9 @@ if(Python3_FOUND)
     # MG-137 governance.baseline_negative / baseline_integrity: mg_ledger baseline, tests/ledger_cpp/CMakeLists.txt (MG-839).
     # MG-138 governance.active_scope(_negative): mg_repo_check active-scope, tests/repo_check/batches/r6-260.cmake (MG-836).
     # MG-142 governance.ci_evidence: mg_ledger ci-evidence, tests/ledger_cpp/CMakeLists.txt (MG-839).
-    # MG-568: keyboard-only journey document (register, owner checks pending, evidence classes, claims)
-    add_test(NAME governance.keyboard_journey COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/keyboard_journey_check.py")
-    set_tests_properties(governance.keyboard_journey PROPERTIES PASS_REGULAR_EXPRESSION "keyboard_journey_check: OK")
-    add_test(NAME governance.keyboard_journey_negative COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/keyboard_journey_check.py" --self-test)
-    set_tests_properties(governance.keyboard_journey_negative PROPERTIES PASS_REGULAR_EXPRESSION "self-test: OK")
+    # MG-568 governance.keyboard_journey(_negative): mg_repo_check keyboard-journey, tests/repo_check/batches/r6-270.cmake (MG-846).
     # MG-569 governance.owner_walkthrough(_negative): mg_repo_check owner-walkthrough, tests/repo_check/batches/r6-271.cmake (MG-847).
-    # CI fix (Qt 6.8): no elaborated 'class QXxx*' inside a namespace (it declares a namespace-local QXxx when no Qt
-    # header pre-declared ::QXxx); the self-test runs the planted and clean fixtures of tests/fixtures/qt_forward_decl
-    add_test(NAME governance.qt_forward_decl COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/qt_forward_decl_check.py")
-    set_tests_properties(governance.qt_forward_decl PROPERTIES PASS_REGULAR_EXPRESSION "qt_forward_decl_check: OK")
-    add_test(NAME governance.qt_forward_decl_negative COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/qt_forward_decl_check.py" --self-test)
-    set_tests_properties(governance.qt_forward_decl_negative PROPERTIES PASS_REGULAR_EXPRESSION "self-test: OK")
+    # CI fix (Qt 6.8) governance.qt_forward_decl(_negative): mg_repo_check qt-forward-decl, tests/repo_check/batches/r6-272.cmake (MG-848).
     # MG-570: recorded gate evidence (exact commit, clean tree, log hashes, Release + Qt-free core steps, complete test
     # logs) for the latest recorded gate, offline; the self-test plants every refusal class including missing tests and
     # hosted-CI failures. The full verify (same-commit ctest -N list and hosted CI) is a lead step, not run here.
@@ -44,19 +35,10 @@ if(Python3_FOUND)
     set_tests_properties(governance.gate_evidence PROPERTIES PASS_REGULAR_EXPRESSION "gate_evidence_check manifests: OK")
     add_test(NAME governance.gate_evidence_negative COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/gate_evidence_check.py" --self-test)
     set_tests_properties(governance.gate_evidence_negative PROPERTIES PASS_REGULAR_EXPRESSION "self-test: OK")
-    # MG-143: module boundaries (include and link rules with ADR traceability)
-    add_test(NAME governance.architecture_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_arch_check.py")
-    add_test(NAME governance.architecture COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/arch_check.py")
-    # B6: no Qt or network header in any mg_core source or header (worktrees no longer build the core tree; the
-    # self-test injects each include class into a temporary copy and expects a refusal).
-    add_test(NAME governance.qt_free_core COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/qt_free_core_check.py")
-    set_tests_properties(governance.qt_free_core PROPERTIES PASS_REGULAR_EXPRESSION "qt_free_core_check: OK")
-    add_test(NAME governance.qt_free_core_selftest COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/qt_free_core_check.py" --self-test)
-    set_tests_properties(governance.qt_free_core_selftest PROPERTIES PASS_REGULAR_EXPRESSION "self-test: OK")
+    # MG-143 governance.architecture(_negative): mg_repo_check architecture, tests/repo_check/batches/r6-272.cmake (MG-848).
+    # B6 governance.qt_free_core(_selftest): mg_repo_check qt-free-core, tests/repo_check/batches/r6-272.cmake (MG-848).
     # MG-336 governance.edit_paths(_negative): mg_repo_check edit-paths, tests/repo_check/batches/r6-260.cmake (MG-836).
-    # MG-144: threat register traceability, generated threat model and tool-surface policy
-    add_test(NAME governance.threat_model_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_threat_check.py")
-    add_test(NAME governance.threat_model COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/threat_check.py")
+    # MG-144 governance.threat_model(_negative): mg_repo_check threat-model, tests/repo_check/batches/r6-272.cmake (MG-848).
     # MG-145: frozen preregistration, sealed holdout, reproducibility manifest and pending human evidence
     add_test(NAME governance.protocol_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_protocol_check.py")
     add_test(NAME governance.protocol COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/protocol_check.py" check)
@@ -159,9 +141,7 @@ if(Python3_FOUND)
     set_tests_properties(governance.source_register_duplicates PROPERTIES LABELS governance PASS_REGULAR_EXPRESSION "source register: 0 errors, [0-9]+ warnings")
     add_test(NAME governance.source_register_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_source_register_check.py")
     set_tests_properties(governance.source_register_negative PROPERTIES LABELS governance TIMEOUT 300)
-    # MG-303 task analysis: every journey step resolves to a committed MG-302 inventory id (Qt-free, both presets).
-    add_test(NAME ux.task_analysis COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/task_analysis_check.py")
-    add_test(NAME ux.task_analysis_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_task_analysis_check.py")
+    # MG-303 ux.task_analysis(_negative): mg_repo_check task-analysis, tests/repo_check/batches/r6-270.cmake (MG-846).
     # MG-290: research backlog (items, evidence, sources, before/after measurements against the committed reports)
     add_test(NAME governance.research_backlog COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/research_backlog.py" check)
     set_tests_properties(governance.research_backlog PROPERTIES PASS_REGULAR_EXPRESSION "research backlog: OK")
@@ -179,17 +159,7 @@ if(Python3_FOUND)
     add_test(NAME governance.workspace_envelope_oracle COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_workspace_envelope.py"
              $<TARGET_FILE:mg_core_tests> --program workspace_envelope_core_check "${CMAKE_CURRENT_BINARY_DIR}/workspace_envelope_oracle")
     set_tests_properties(governance.workspace_envelope_oracle PROPERTIES PASS_REGULAR_EXPRESSION "workspace_envelope_oracle: OK")
-    # MG-322: no direct database access outside the storage adapter; every contract command implemented.
-    add_test(NAME governance.workspace_access COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/workspace_access_check.py")
-    set_tests_properties(governance.workspace_access PROPERTIES PASS_REGULAR_EXPRESSION "workspace_access_check: OK")
-    add_test(NAME governance.workspace_access_negative COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/workspace_access_check.py"
-             --root "${MG_FIXTURE_DIR}/workspace/access_negative")
-    set_tests_properties(governance.workspace_access_negative PROPERTIES WILL_FAIL TRUE)
-    # MG-323: values spliced into adapter SQL text are reported (both call sites of the fixture).
-    add_test(NAME governance.workspace_access_negative_sql COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/workspace_access_check.py"
-             --root "${MG_FIXTURE_DIR}/workspace/access_negative_sql")
-    set_tests_properties(governance.workspace_access_negative_sql PROPERTIES
-        PASS_REGULAR_EXPRESSION "spliced.cpp:4 .*\n.*spliced.cpp:6 ")
+    # MG-322/323 governance.workspace_access(_negative, _negative_sql): mg_repo_check workspace-access, tests/repo_check/batches/r6-272.cmake (MG-848).
 
     # MG-315: Round 3 evaluation protocol (owner walkthroughs, optional consenting sessions, accessibility, local
     # instrumentation); rejects automation or owner walkthroughs presented as participant research.
@@ -198,22 +168,13 @@ if(Python3_FOUND)
     add_test(NAME governance.evaluation_protocol_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_evaluation_protocol_check.py")
     set_tests_properties(governance.evaluation_protocol_negative PROPERTIES PASS_REGULAR_EXPRESSION "evaluation protocol selftest: all [0-9]+ defects detected")
     # MG-540 governance.accessibility_review(_negative): mg_repo_check accessibility-review, tests/repo_check/batches/r6-271.cmake (MG-847).
-    # MG-541: no unsupported accessibility claim in docs, accessibility specs or user-visible studio strings.
-    add_test(NAME governance.accessibility_claims COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/accessibility_claims_check.py")
-    set_tests_properties(governance.accessibility_claims PROPERTIES PASS_REGULAR_EXPRESSION "accessibility claims: OK")
-    add_test(NAME governance.accessibility_claims_negative COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/accessibility_claims_check.py" --self-test)
-    set_tests_properties(governance.accessibility_claims_negative PROPERTIES PASS_REGULAR_EXPRESSION "accessibility claims selftest: all [0-9]+ claims detected")
+    # MG-541 governance.accessibility_claims(_negative): mg_repo_check accessibility-claims, tests/repo_check/batches/r6-272.cmake (MG-848).
     # MG-608: Round 4 accessibility gate report (surfaces from the gate test, owner rows pending, no unsupported claims).
     add_test(NAME governance.round4_accessibility_gate COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/round4_accessibility_gate_check.py")
     set_tests_properties(governance.round4_accessibility_gate PROPERTIES PASS_REGULAR_EXPRESSION "round4 accessibility gate: OK surfaces=18")
     add_test(NAME governance.round4_accessibility_gate_negative COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/round4_accessibility_gate_check.py" --self-test)
     set_tests_properties(governance.round4_accessibility_gate_negative PROPERTIES PASS_REGULAR_EXPRESSION "round4 accessibility gate selftest: all 6 defects detected")
-    # MG-495: provider privacy notice and review (recipients, unknown retention, no unattributed blanket privacy or
-    # zero-retention claims) and its negative self-test.
-    add_test(NAME governance.provider_privacy COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/provider_privacy_check.py")
-    set_tests_properties(governance.provider_privacy PROPERTIES PASS_REGULAR_EXPRESSION "provider privacy: OK")
-    add_test(NAME governance.provider_privacy_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_provider_privacy_check.py")
-    set_tests_properties(governance.provider_privacy_negative PROPERTIES PASS_REGULAR_EXPRESSION "provider privacy selftest: all [0-9]+ defects detected")
+    # MG-495 governance.provider_privacy(_negative): mg_repo_check provider-privacy, tests/repo_check/batches/r6-272.cmake (MG-848).
     # MG-301: final reconciliation (negative suite on synthetic temp repositories; live integrity verify, where
     # pending features are listed as next actions and only integrity errors fail)
     add_test(NAME governance.final_reconcile_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/mg_unittest_parallel.py" "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_final_reconcile.py")

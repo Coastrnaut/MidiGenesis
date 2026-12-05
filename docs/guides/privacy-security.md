@@ -174,7 +174,7 @@ the lists in `include/midigenesis/ai/audit.h` and `tests/tools/real_validation.h
 ## Threat model alignment
 
 The threats below are entries of the MG-144 register (`docs/lab/engineering/security/threat-register.json`); every test named here is
-one the register lists for that threat. `python -I scripts/threat_check.py` (CTest `governance.threat_model`) checks
+one the register lists for that threat. `mg_repo_check threat-model` (CTest `governance.threat_model`) checks
 the register and that the generated model is current.
 
 | Threat | What could go wrong | Tests |

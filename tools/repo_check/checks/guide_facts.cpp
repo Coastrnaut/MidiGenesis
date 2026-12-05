@@ -320,7 +320,9 @@ struct Guide {
     std::vector<std::pair<std::string, Mutation>> mutations;
 };
 
-// The blanket phrase list of the provider privacy checker (one list for the repository; copied verbatim, MG-849).
+// The blanket phrase list of the provider privacy check (tools/repo_check/checks/provider_privacy.cpp; keep both lists
+// identical), used when the root holds that check (the repository); otherwise the minimal list (planted roots), as the
+// former scripts/guide_facts_check.py did.
 const std::vector<std::string> kBlanket = {
     "zero retention", "zero data retention", "zero-retention", "zero-data-retention", "never stored",
     "never retained", "never logged", "never kept", "never saved", "fully private", "completely private",
@@ -329,6 +331,8 @@ const std::vector<std::string> kBlanket = {
     "never leaves", "nothing is stored", "nothing is retained", "nothing is kept", "stays on this computer",
     "stay on this computer", "stays on your computer", "stay on your computer", "stays local", "stay local",
     "stays on the device", "stay on the device", "not used for training"};
+const std::vector<std::string> kFallbackBlanket = {"zero retention", "never stored", "fully private", "never leaves",
+                                                   "stays on this computer"};
 
 const std::vector<std::string> kFactHeader = {"Claim", "File", "Symbol", "Test", "Code"};
 const std::vector<std::string> kPathPrefixes = {"src/", "include/", "tests/", "scripts/", "docs/", "specs/", ".autonomy/"};
@@ -657,6 +661,11 @@ Findings checkGuide(const Guide& cfg, const std::string& text, Repo& repo, Stats
     static const std::regex attribRe(R"(\b(states?|stated|says|said|calls|according to|describes|documents)\b|")",
                                      std::regex::icase);
     static const std::vector<std::string> wording = {std::string("pat") + "ent", std::string("ip ") + "policy"};
+    std::error_code blanketEc;
+    const auto& blanket =
+        fs::is_regular_file(repo.root() / "tools" / "repo_check" / "checks" / "provider_privacy.cpp", blanketEc)
+            ? kBlanket
+            : kFallbackBlanket;
     const fs::path rootResolved = resolved(repo.root());
     const fs::path guideDir = (repo.root() / pathFromUtf8(cfg.path)).parent_path();
     bool inFence = false;
@@ -723,7 +732,7 @@ Findings checkGuide(const Guide& cfg, const std::string& text, Repo& repo, Stats
             }
             if (!found) err(i, "adr", "ADR " + std::string(r3 ? "R3-" : "") + num + " has no file in " + dir);
         }
-        for (const auto& phrase : kBlanket)
+        for (const auto& phrase : blanket)
             if (low.find(phrase) != std::string::npos && !std::regex_search(ln, attribRe))
                 err(i, "claim", "blanket claim '" + phrase + "' not attributed to a provider");
         if (std::regex_search(ln, emailRe) || std::regex_search(ln, profileRe) || std::regex_search(ln, keyRe))
