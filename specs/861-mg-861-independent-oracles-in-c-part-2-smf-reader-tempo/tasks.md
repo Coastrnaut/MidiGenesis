@@ -54,8 +54,8 @@ the eleven existing `oracle.*` names stay green.
 
 - [X] T022 Portability scan of the new files (no windows.h, Win32, COM, `cmd`, `powershell`, product include) and test-count check `ctest --preset windows-msvc-release -N -R "^(governance\.oracle_independence|governance\.r6_oracle_smf_parity)"` = 2
 - [X] T023 Run the named tests and the eleven `oracle.*` tests (Release); core-release build and tests skipped (B6, gate covers)
-- [ ] T024 Merge main (committed at once), Release build, full Release ctest `-j 8` below-normal; rerun load timeouts alone; record logs with command, exit code, sha256 and revision under `.autonomy/evidence/MG-861/`
-- [ ] T025 Checklist count 0 (`grep -c "\- \[ \]" checklists/*.md`), slot clean, P9 report
+- [X] T024 Merge main (committed at once), Release build, full Release ctest `-j 8` below-normal; rerun load timeouts alone; record logs with command, exit code, sha256 and revision under `.autonomy/evidence/MG-861/`
+- [X] T025 Checklist count 0 (`grep -c "\- \[ \]" checklists/*.md`), slot clean, P9 report
 
 ## Dependencies
 
