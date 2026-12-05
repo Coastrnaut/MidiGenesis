@@ -30,6 +30,21 @@ Keyword count: the lexer of this revision reserves **53** keywords (the plan tex
 The acceptance target is "every keyword the lexer reserves", which is 53 of 53 at this revision; the count is taken from
 the lexer at test time, never hard-coded as the target.
 
+## Clarifications
+
+### Session 2026-12-05
+
+- Q: Is the grammar hand-written or generated? → A: Generated from one table in the Qt-free core; the parser keeps its
+  recursive-descent code and the conformance test checks the two agree (FR-001, FR-006..FR-008, FR-011).
+- Q: Is the patch language included? → A: Yes, as a second start symbol `patch`, so PATCH, NOTE, LOCK and similar keywords
+  are covered (User Story 1, FR-001).
+- Q: Are semantic rules part of the grammar? → A: No; each production lists the semantic and lint codes that can follow,
+  with a pointer to `docs/mgl/README.md` (FR-003, Assumptions).
+- Q: Which formats serve agents? → A: EBNF for reading, JSON for tools; both carry the grammar revision and the table
+  sha256 (FR-002, FR-003).
+- Q: Does this feature contact a provider or change offline behaviour? → A: No. Offline only, zero outbound connections,
+  0 USD (FR-013).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Read one complete generated grammar (Priority: P1)
