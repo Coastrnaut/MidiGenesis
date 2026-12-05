@@ -49,11 +49,11 @@ Independent test: driver guide cases, governance.r6_repo_check_batch_parity, doc
 
 ## Phase 7: Polish
 
-- [ ] T018 Test-count check: `ctest --preset windows-msvc-release -N -R "^(governance\.r6_perf_runner_cmake|governance\.r6_repo_check_batch_parity)"` gives Total Tests: 2
-- [ ] T019 Run the named tests plus docs.check in windows-msvc-release (below normal, -j 8) and save the log under .autonomy/evidence/MG-864/
-- [ ] T020 Core-release build and tests: skipped (B6, gate covers); note it in the evidence summary
-- [ ] T021 Merge main, Release build, full Release ctest (-j 8, below normal); write .autonomy/evidence/MG-864/summary.md (commands, exit codes, log sha256, revision); no home paths
-- [ ] T022 Checklist count 0 (`grep -c "\- \[ \]" checklists/*.md`), slot clean, P9 report
+- [X] T018 Test-count check: `ctest --preset windows-msvc-release -N -R "^(governance\.r6_perf_runner_cmake|governance\.r6_repo_check_batch_parity)"` gives Total Tests: 2
+- [X] T019 Run the named tests plus docs.check in windows-msvc-release (below normal, -j 8) and save the log under .autonomy/evidence/MG-864/
+- [X] T020 Core-release build and tests: skipped (B6, gate covers); note it in the evidence summary
+- [X] T021 Merge main, Release build, full Release ctest (-j 8, below normal); write .autonomy/evidence/MG-864/summary.md (commands, exit codes, log sha256, revision); no home paths
+- [X] T022 Checklist count 0 (`grep -c "\- \[ \]" checklists/*.md`), slot clean, P9 report
 
 ## Dependencies
 
