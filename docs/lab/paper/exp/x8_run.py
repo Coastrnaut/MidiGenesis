@@ -124,7 +124,7 @@ def main() -> int:
                     row["identical_events"] = canonical_events(pa) == canonical_events(load_project(os.path.join(d, cid + "_b.mgproj")))
                 rt = os.path.join(d, cid + "_rt")
                 r1 = run([exe, "mgl", "decompile", os.path.join(d, cid + "_a.mgproj"), "--out", rt + ".mgl"], log)
-                # Counts mentions of the code; on builds from main 7ab065e2 (MG-665) it reports notes moved to overflow
+                # Counts mentions of the code; on builds from main f75e3cb3 (MG-665) it reports notes moved to overflow
                 # lanes, not dropped (x8_analyze.py splits dropped from moved).
                 row["rt_overlap_warnings_text"] = (r1["stdout"] + r1["stderr"]).count("mgl.decompile.overlap")
                 row["rt_decompile_rc"] = r1["rc"]
