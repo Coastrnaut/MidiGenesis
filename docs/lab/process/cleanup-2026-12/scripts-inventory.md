@@ -12,7 +12,9 @@ the C++ `mg_ledger`; MG-844 (f8231a59) replaced `ux_inventory.py`, `ux_gui_inven
 `ia_catalogue_check.py` and their harnesses with `mg_repo_check`; MG-861 and MG-863 (cbe0cf07) replaced the bundle,
 visual, tempo and nine statistics oracles under `tests/oracles/`; MG-862 (5248d547) replaced
 `metric_validity_table.py`, `role_toolsets_doc.py`, `daw/reaper_report_compare.py`, `daw/ableton_report_compare.py`
-and `tests/oracles/smf_reader_independent.py` (the comparers use the C++ SMF oracle of MG-861). CTest names are
+and `tests/oracles/smf_reader_independent.py` (the comparers use the C++ SMF oracle of MG-861); MG-865 replaced `owner_scripts_check.py`, the PowerShell
+owner runners in `scripts/owner/` and `daw/run_*_import.ps1` with `cmake -P` scripts under `cmake/owner/` and
+`mg_repo_check owner-scripts`. CTest names are
 unchanged. The current state is in `docs/lab/process/scripts-consolidation-plan.md`.
 
 ## Summary
