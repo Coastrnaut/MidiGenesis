@@ -11,9 +11,11 @@ output in a DAW or MIDI player without building anything, and reproduce it byte 
 | [morning_canon.mid](morning_canon.mid) | MGL plan [morning_canon.mgl](morning_canon.mgl) | 8 | 4 | 303 |
 
 Exact commands, SHA-256 and sizes are recorded in [samples.json](samples.json). The documentation checker
-(`scripts/docs_check.py`, CTest `docs.check`) regenerates every sample with the built tool and fails if a hash
-changes. If an intended engine change alters a sample, rerun the checker with `--write-samples`, review the diff of
-`samples.json` and commit both.
+(`mg_repo_check docs-check`, CTest `docs.check`) regenerates every sample with the built tool and fails if a hash
+changes. If an intended engine change alters a sample, rerun the checker with `--write-samples` through its job driver
+(`cmake -DMG_RC_EXE=<mg_repo_check> -DMG_RC_CHECK=docs-check -DMG_RC_ROOT=<repo> -DMG_RC_WORK=<scratch> -DMG_RC_ARGC=3
+-DMG_RC_ARG0=--midigenesis -DMG_RC_ARG1=<midigenesis> -DMG_RC_ARG2=--write-samples -P
+tests/repo_check/drivers/r6-277-jobs.cmake`), review the diff of `samples.json` and commit both.
 
 Version note (2026-12-04): `ambient_piano_sketch.mid` was regenerated for SMF export version 3. The song is in a
 lydian key, which is now written with its parent scale's key signature plus an `mg:key` text event instead of the

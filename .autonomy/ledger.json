@@ -76416,13 +76416,76 @@
       "spec_path": "specs/852-mg-852-checks-batch-performance-report-checks",
       "scope": "Port these checks to `mg_repo_check` subcommands (one subcommand per script, same options where the tests pass them, same defect wording where a test or a guide matches it) and switch their CTest registrations to the subcommand under the same test names: frame_budget_check.py, interaction_latency_check.py, memory_budget_check.py, perf_baseline_check.py, performance_gate.py (run and compare), startup_resume_check.py, workspace_scale_check.py. The Python harnesses under tests/scripts/ that drive the ported checks (the 'via harness' column of docs/lab/process/cleanup-2026-12/scripts-inventory.md) are folded in: a negative case becomes a fixture file plus a `WILL_FAIL` or `PASS_REGULAR_EXPRESSION` test, a multi-step case becomes a `cmake -P` driver; no harness stays in Python. Parity before deletion: before a Python or PowerShell file is deleted, its C++ or CMake replacement is run beside it on the current tree and on every planted negative fixture of its tests, and both verdicts (exit code and the defect lines) are recorded in .autonomy/evidence/<MG>/parity.md; the old file is deleted in the same commit that switches its CTest registration; `ctest --preset windows-msvc-release -N` lists exactly the same test names before and after (the list diff is recorded). Portable rule (owner, docs/lab/process/scripts-consolidation-plan.md): standard C++20 plus CMake and CTest only; no windows.h, COM, .NET, Win32 calls, `cmd` or `powershell` in the new code or its CMake; running programs, timeouts, logs and hashes go through CMake (`execute_process`, `file(SHA256)`, `string(JSON)`) and CTest (`TIMEOUT`, fixtures, `WILL_FAIL`, `PASS_REGULAR_EXPRESSION`, `SKIP_RETURN_CODE`); Qt-free, offline, no download",
       "acceptance": "every listed CTest name still exists and passes on main, each negative test still fails on its planted defect, the parity record shows identical verdicts for all 7 ported scripts, `git ls-files` no longer lists them or their harnesses, and governance.r6_repo_check_batch_parity passes; tests named here pass; `ctest --preset windows-msvc-release -R \"^(perf\\.studio_baseline_checker|perf\\.studio_baseline_record|perf\\.performance_gate_checker|perf\\.performance_gate_record|governance\\.r6_repo_check_batch_parity)\"` passes",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
-      "started_utc": null,
-      "updated_utc": null,
-      "checks": [],
-      "evidence": [],
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "d4b3f269357330e8c2ec173d0578f0a995a6706b",
+      "started_utc": "2026-12-05T03:21:34+00:00",
+      "updated_utc": "2026-12-05T04:55:22+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake --preset windows-msvc",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-852/20261205T044021Z/configure.log",
+          "log_sha256": "09e4ed411e83c3c7be518d6d10949de032314ebb1496021651d80fe051d78e95",
+          "kind": "native-windows",
+          "run_id": "20261205T044021Z",
+          "tests": ".*"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake --build --preset windows-msvc-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-852/20261205T044021Z/build-release.log",
+          "log_sha256": "cd9640e6083efc5e47c4b8085ee0899b883369129dadf59a9ed260d3ac08ee79",
+          "kind": "native-windows",
+          "run_id": "20261205T044021Z",
+          "tests": ".*"
+        },
+        {
+          "name": "test-release",
+          "command": "ctest --preset windows-msvc-release --repeat until-pass:2",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-852/20261205T044021Z/test-release.log",
+          "log_sha256": "936c86c01e2825625a426dc1586ffb7ceff28c031a483359d52f326fb351ad45",
+          "kind": "native-windows",
+          "run_id": "20261205T044021Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-configure",
+          "command": "cmake --preset windows-msvc-core",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-852/20261205T044021Z/core-configure.log",
+          "log_sha256": "95435aa3ec20c9732177e98c7f34bdc081cf1a2ac9a8403003773dc5541bb232",
+          "kind": "native-windows",
+          "run_id": "20261205T044021Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-build-release",
+          "command": "cmake --build --preset windows-msvc-core-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-852/20261205T044021Z/core-build-release.log",
+          "log_sha256": "563bdf523c1b29aa37ecb0d53a9f5974020c658502682bbce3bddae0c1feaf4f",
+          "kind": "native-windows",
+          "run_id": "20261205T044021Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-test-release",
+          "command": "ctest --preset windows-msvc-core-release --repeat until-pass:2",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-852/20261205T044021Z/core-test-release.log",
+          "log_sha256": "a070d89e984adaeca69e5b2d2f4ef63dc135d6a9c95486a772d0449f5e331808",
+          "kind": "native-windows",
+          "run_id": "20261205T044021Z",
+          "tests": ".*"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-852/20261205T044021Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -76455,13 +76518,76 @@
       "spec_path": "specs/853-mg-853-checks-batch-docs-check-mgl-grammar-release-docs",
       "scope": "Port these checks to `mg_repo_check` subcommands (one subcommand per script, same options where the tests pass them, same defect wording where a test or a guide matches it) and switch their CTest registrations to the subcommand under the same test names: docs_check.py (the program runs it verifies are executed by a `cmake -P` driver with execute_process; mg_repo_check compares the captured outputs), check_mgl_grammar_doc.py, release_docs_check.py, online_offer_docs_check.py. docs_check's sample regeneration keeps the sample files byte-identical. The Python harnesses under tests/scripts/ that drive the ported checks (the 'via harness' column of docs/lab/process/cleanup-2026-12/scripts-inventory.md) are folded in: a negative case becomes a fixture file plus a `WILL_FAIL` or `PASS_REGULAR_EXPRESSION` test, a multi-step case becomes a `cmake -P` driver; no harness stays in Python. Parity before deletion: before a Python or PowerShell file is deleted, its C++ or CMake replacement is run beside it on the current tree and on every planted negative fixture of its tests, and both verdicts (exit code and the defect lines) are recorded in .autonomy/evidence/<MG>/parity.md; the old file is deleted in the same commit that switches its CTest registration; `ctest --preset windows-msvc-release -N` lists exactly the same test names before and after (the list diff is recorded). Portable rule (owner, docs/lab/process/scripts-consolidation-plan.md): standard C++20 plus CMake and CTest only; no windows.h, COM, .NET, Win32 calls, `cmd` or `powershell` in the new code or its CMake; running programs, timeouts, logs and hashes go through CMake (`execute_process`, `file(SHA256)`, `string(JSON)`) and CTest (`TIMEOUT`, fixtures, `WILL_FAIL`, `PASS_REGULAR_EXPRESSION`, `SKIP_RETURN_CODE`); Qt-free, offline, no download",
       "acceptance": "every listed CTest name still exists and passes on main, each negative test still fails on its planted defect, the parity record shows identical verdicts for all 4 ported scripts, `git ls-files` no longer lists them or their harnesses, and governance.r6_repo_check_batch_parity passes; tests named here pass; `ctest --preset windows-msvc-release -R \"^(docs\\.check|docs\\.mgl_grammar_complete|docs\\.mgl_grammar_complete_negative|governance\\.release_docs|governance\\.release_docs_negative|docs\\.online_offer_policy|governance\\.r6_repo_check_batch_parity)\"` passes",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
-      "started_utc": null,
-      "updated_utc": null,
-      "checks": [],
-      "evidence": [],
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "2ec72406d6040c7cd7301bfc69e026ab1dbc9117",
+      "started_utc": "2026-12-05T03:25:05+00:00",
+      "updated_utc": "2026-12-05T05:37:43+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake --preset windows-msvc",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-853/20261205T052226Z/configure.log",
+          "log_sha256": "9e511010867b29f51b86769190a438c2a3cccfb88f572333a0023fcaf37b02b2",
+          "kind": "native-windows",
+          "run_id": "20261205T052226Z",
+          "tests": ".*"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake --build --preset windows-msvc-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-853/20261205T052226Z/build-release.log",
+          "log_sha256": "b94bf41de1c17c252edb91553f71fb977f4ea5b542ac734889cc69f73141f9cb",
+          "kind": "native-windows",
+          "run_id": "20261205T052226Z",
+          "tests": ".*"
+        },
+        {
+          "name": "test-release",
+          "command": "ctest --preset windows-msvc-release --repeat until-pass:2",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-853/20261205T052226Z/test-release.log",
+          "log_sha256": "eaa0b6b734fb9235c56dd77450fde7f22cf457dd67c4889e451f479093c8d4d6",
+          "kind": "native-windows",
+          "run_id": "20261205T052226Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-configure",
+          "command": "cmake --preset windows-msvc-core",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-853/20261205T052226Z/core-configure.log",
+          "log_sha256": "e57a871cca3344f9f3203275174104ec8cd0660bfe24c41601e5f7602f0ec198",
+          "kind": "native-windows",
+          "run_id": "20261205T052226Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-build-release",
+          "command": "cmake --build --preset windows-msvc-core-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-853/20261205T052226Z/core-build-release.log",
+          "log_sha256": "98642076b7361de8ab3ceb690469480bc3552aa94b6460e87dbb9c42b82cc8c8",
+          "kind": "native-windows",
+          "run_id": "20261205T052226Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-test-release",
+          "command": "ctest --preset windows-msvc-core-release --repeat until-pass:2",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-853/20261205T052226Z/core-test-release.log",
+          "log_sha256": "91c39f1ccc1386fe7a8a640535e91d31d8e63acf94332ab075b02658aefae298",
+          "kind": "native-windows",
+          "run_id": "20261205T052226Z",
+          "tests": ".*"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-853/20261205T052226Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -76494,13 +76620,76 @@
       "spec_path": "specs/854-mg-854-checks-batch-research-register-source-register-a",
       "scope": "Port these checks to `mg_repo_check` subcommands (one subcommand per script, same options where the tests pass them, same defect wording where a test or a guide matches it) and switch their CTest registrations to the subcommand under the same test names: research_check.py, source_register_check.py, research_review_check.py, protocol_check.py. The Python harnesses under tests/scripts/ that drive the ported checks (the 'via harness' column of docs/lab/process/cleanup-2026-12/scripts-inventory.md) are folded in: a negative case becomes a fixture file plus a `WILL_FAIL` or `PASS_REGULAR_EXPRESSION` test, a multi-step case becomes a `cmake -P` driver; no harness stays in Python. Parity before deletion: before a Python or PowerShell file is deleted, its C++ or CMake replacement is run beside it on the current tree and on every planted negative fixture of its tests, and both verdicts (exit code and the defect lines) are recorded in .autonomy/evidence/<MG>/parity.md; the old file is deleted in the same commit that switches its CTest registration; `ctest --preset windows-msvc-release -N` lists exactly the same test names before and after (the list diff is recorded). Portable rule (owner, docs/lab/process/scripts-consolidation-plan.md): standard C++20 plus CMake and CTest only; no windows.h, COM, .NET, Win32 calls, `cmd` or `powershell` in the new code or its CMake; running programs, timeouts, logs and hashes go through CMake (`execute_process`, `file(SHA256)`, `string(JSON)`) and CTest (`TIMEOUT`, fixtures, `WILL_FAIL`, `PASS_REGULAR_EXPRESSION`, `SKIP_RETURN_CODE`); Qt-free, offline, no download",
       "acceptance": "every listed CTest name still exists and passes on main, each negative test still fails on its planted defect, the parity record shows identical verdicts for all 4 ported scripts, `git ls-files` no longer lists them or their harnesses, and governance.r6_repo_check_batch_parity passes; tests named here pass; `ctest --preset windows-msvc-release -R \"^(governance\\.research_register|governance\\.source_register_duplicates|research\\.review_gate|governance\\.protocol|governance\\.r6_repo_check_batch_parity)\"` passes",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
-      "started_utc": null,
-      "updated_utc": null,
-      "checks": [],
-      "evidence": [],
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "1b0ff1a3796decb54c690a78ef5e8bd59d60d29c",
+      "started_utc": "2026-12-05T03:31:49+00:00",
+      "updated_utc": "2026-12-05T05:09:41+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake --preset windows-msvc",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-854/20261205T045510Z/configure.log",
+          "log_sha256": "f56517810ce619ede66d12e6eb08c987da96034c2a53f4a4a437a7e1a80b1d32",
+          "kind": "native-windows",
+          "run_id": "20261205T045510Z",
+          "tests": ".*"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake --build --preset windows-msvc-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-854/20261205T045510Z/build-release.log",
+          "log_sha256": "52362d349244cf579ec77fb3ee86ed74e50b1386e58b4e76c562998985f48558",
+          "kind": "native-windows",
+          "run_id": "20261205T045510Z",
+          "tests": ".*"
+        },
+        {
+          "name": "test-release",
+          "command": "ctest --preset windows-msvc-release --repeat until-pass:2",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-854/20261205T045510Z/test-release.log",
+          "log_sha256": "069f4d3771196512e4c3cdd88443a3837efa30237b3754b04d56770a3d52a135",
+          "kind": "native-windows",
+          "run_id": "20261205T045510Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-configure",
+          "command": "cmake --preset windows-msvc-core",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-854/20261205T045510Z/core-configure.log",
+          "log_sha256": "c8511fb7bf6ef06328da144ada90cb9cc8c199102fabc15d4fccb1ac7d408ec6",
+          "kind": "native-windows",
+          "run_id": "20261205T045510Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-build-release",
+          "command": "cmake --build --preset windows-msvc-core-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-854/20261205T045510Z/core-build-release.log",
+          "log_sha256": "b8a4f14c2c1868f73d3b006903917ab3fdf71f3c98bd3c0717be0125e5f7c45a",
+          "kind": "native-windows",
+          "run_id": "20261205T045510Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-test-release",
+          "command": "ctest --preset windows-msvc-core-release --repeat until-pass:2",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-854/20261205T045510Z/core-test-release.log",
+          "log_sha256": "6771163736a3f11c0e40e5d140cc877b7d66bdd0f0ea007c8275ff8bc785146f",
+          "kind": "native-windows",
+          "run_id": "20261205T045510Z",
+          "tests": ".*"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-854/20261205T045510Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -76533,13 +76722,76 @@
       "spec_path": "specs/855-mg-855-checks-batch-round-4-and-5-doc-checks-panel-refe",
       "scope": "Port these checks to `mg_repo_check` subcommands (one subcommand per script, same options where the tests pass them, same defect wording where a test or a guide matches it) and switch their CTest registrations to the subcommand under the same test names: panel_reference.py, prompt_kit_ab_check.py, songwriter_guide_ab_check.py, round4_journeys_report.py, round4_accessibility_gate_check.py. The Python harnesses under tests/scripts/ that drive the ported checks (the 'via harness' column of docs/lab/process/cleanup-2026-12/scripts-inventory.md) are folded in: a negative case becomes a fixture file plus a `WILL_FAIL` or `PASS_REGULAR_EXPRESSION` test, a multi-step case becomes a `cmake -P` driver; no harness stays in Python. Parity before deletion: before a Python or PowerShell file is deleted, its C++ or CMake replacement is run beside it on the current tree and on every planted negative fixture of its tests, and both verdicts (exit code and the defect lines) are recorded in .autonomy/evidence/<MG>/parity.md; the old file is deleted in the same commit that switches its CTest registration; `ctest --preset windows-msvc-release -N` lists exactly the same test names before and after (the list diff is recorded). Portable rule (owner, docs/lab/process/scripts-consolidation-plan.md): standard C++20 plus CMake and CTest only; no windows.h, COM, .NET, Win32 calls, `cmd` or `powershell` in the new code or its CMake; running programs, timeouts, logs and hashes go through CMake (`execute_process`, `file(SHA256)`, `string(JSON)`) and CTest (`TIMEOUT`, fixtures, `WILL_FAIL`, `PASS_REGULAR_EXPRESSION`, `SKIP_RETURN_CODE`); Qt-free, offline, no download",
       "acceptance": "every listed CTest name still exists and passes on main, each negative test still fails on its planted defect, the parity record shows identical verdicts for all 5 ported scripts, `git ls-files` no longer lists them or their harnesses, and governance.r6_repo_check_batch_parity passes; tests named here pass; `ctest --preset windows-msvc-release -R \"^(docs\\.panel_reference|docs\\.prompt_kit_ab_mg625|docs\\.prompt_kit_ab_negative|docs\\.songwriter_guide_ab_mg628|docs\\.songwriter_guide_ab_negative|docs\\.round4_scripted_journeys|docs\\.round4_scripted_journeys_negative|governance\\.round4_accessibility_gate|governance\\.r6_repo_check_batch_parity)\"` passes",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
-      "started_utc": null,
-      "updated_utc": null,
-      "checks": [],
-      "evidence": [],
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "1b0ff1a3796decb54c690a78ef5e8bd59d60d29c",
+      "started_utc": "2026-12-05T03:51:36+00:00",
+      "updated_utc": "2026-12-05T05:09:59+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake --preset windows-msvc",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-854/20261205T045510Z/configure.log",
+          "log_sha256": "f56517810ce619ede66d12e6eb08c987da96034c2a53f4a4a437a7e1a80b1d32",
+          "kind": "native-windows",
+          "run_id": "20261205T045510Z",
+          "tests": ".*"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake --build --preset windows-msvc-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-854/20261205T045510Z/build-release.log",
+          "log_sha256": "52362d349244cf579ec77fb3ee86ed74e50b1386e58b4e76c562998985f48558",
+          "kind": "native-windows",
+          "run_id": "20261205T045510Z",
+          "tests": ".*"
+        },
+        {
+          "name": "test-release",
+          "command": "ctest --preset windows-msvc-release --repeat until-pass:2",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-854/20261205T045510Z/test-release.log",
+          "log_sha256": "069f4d3771196512e4c3cdd88443a3837efa30237b3754b04d56770a3d52a135",
+          "kind": "native-windows",
+          "run_id": "20261205T045510Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-configure",
+          "command": "cmake --preset windows-msvc-core",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-854/20261205T045510Z/core-configure.log",
+          "log_sha256": "c8511fb7bf6ef06328da144ada90cb9cc8c199102fabc15d4fccb1ac7d408ec6",
+          "kind": "native-windows",
+          "run_id": "20261205T045510Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-build-release",
+          "command": "cmake --build --preset windows-msvc-core-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-854/20261205T045510Z/core-build-release.log",
+          "log_sha256": "b8a4f14c2c1868f73d3b006903917ab3fdf71f3c98bd3c0717be0125e5f7c45a",
+          "kind": "native-windows",
+          "run_id": "20261205T045510Z",
+          "tests": ".*"
+        },
+        {
+          "name": "core-test-release",
+          "command": "ctest --preset windows-msvc-core-release --repeat until-pass:2",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-854/20261205T045510Z/core-test-release.log",
+          "log_sha256": "6771163736a3f11c0e40e5d140cc877b7d66bdd0f0ea007c8275ff8bc785146f",
+          "kind": "native-windows",
+          "run_id": "20261205T045510Z",
+          "tests": ".*"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-854/20261205T045510Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -77404,7 +77656,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-05T04:38:34+00:00",
+  "updated_utc": "2026-12-05T05:38:05+00:00",
   "round2": {
     "baseline_revision": "f8f8ea1c1a1ba59ed87d76928c127e06fc45ece8",
     "baseline_count": 136,

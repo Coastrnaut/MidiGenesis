@@ -1,0 +1,30 @@
+$ cmake -DMG_RC_EXE=<SLOT>/build/windows-msvc/Release/mg_repo_check.exe -DMG_RC_CHECK=docs-check -DMG_RC_ROOT=<SLOT> -DMG_RC_WORK=<SLOT>/out/mg853/red/d -DMG_RC_ARGC=3 -DMG_RC_ARG0=--midigenesis -DMG_RC_ARG1=<SLOT>/build/windows-msvc/Release/midigenesis.exe -DMG_RC_ARG2=--self-test -P tests/repo_check/drivers/r6-277-jobs.cmake
+FAIL docs-check/planted DRIFT: expectation not met
+FAIL DRIFT: not detected (exit 0):
+
+docs-check self-test: 1 of 20 cases failed
+CMake Error at tests/repo_check/drivers/r6-277-jobs.cmake:38 (message):
+  mg_repo_check docs-check exited with 1
+
+
+[exit 1]
+$ cmake -DMG_RC_EXE=<SLOT>/build/windows-msvc/Release/mg_repo_check.exe -DMG_RC_CHECK=mgl-grammar-doc -DMG_RC_ROOT=<SLOT> -DMG_RC_WORK=<SLOT>/out/mg853/red/g -DMG_RC_ARGC=3 -DMG_RC_ARG0=--midigenesis -DMG_RC_ARG1=<SLOT>/build/windows-msvc/Release/midigenesis.exe -DMG_RC_ARG2=--self-test -P tests/repo_check/drivers/r6-277-jobs.cmake
+selftest: injected G1 defect not detected
+FAIL mgl-grammar-doc/injected G1: expectation not met
+mgl grammar doc selftest: 3/4 defects detected
+mgl-grammar-doc self-test: 1 of 4 cases failed
+CMake Error at tests/repo_check/drivers/r6-277-jobs.cmake:38 (message):
+  mg_repo_check mgl-grammar-doc exited with 1
+
+
+[exit 1]
+$ <SLOT>/build/windows-msvc/Release/mg_repo_check.exe release-docs --root <SLOT> --self-test
+FAIL release-docs/e-mail: planted defect not detected
+release docs selftest: 1 of 21 defects missed:
+  e-mail (expected PRV)
+release-docs self-test: 1 of 21 cases failed
+[exit 1]
+$ <SLOT>/build/windows-msvc/Release/mg_repo_check.exe online-offer-docs --root <SLOT> --self-test
+FAIL online-offer-docs/outdated claim across a line break: expectation not met
+online-offer-docs self-test: 1 of 4 cases failed
+[exit 1]
