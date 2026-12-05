@@ -75,7 +75,7 @@ const OptionTable* optionTableFor(const std::string& sub, const std::string& ver
         {"validate", {{}, {"json"}}},
         {"export", {{"out", "branch", "revision", "format"}, {"overwrite", "json"}}},
         {"create", {{"title"}, {"json"}}},
-        {"command", {{"request", "min-free-mb"}, {"json"}}},
+        {"command", {{"request", "min-free-mb"}, {"json", "allow-lock-override"}}},
         {"import", {{"into", "journal", "format", "title", "seed", "min-free-mb"}, {"json"}}},
         {"health", {{"min-free-mb"}, {"json"}}},
         {"compose", {{"preset", "seed", "tempo", "key", "form", "title", "rounds", "min-free-mb"}, {"json"}}},
@@ -149,7 +149,8 @@ int usage(std::ostream& o) {
          "  midigenesis_ws history DIR [--branch NAME|ID] [--limit N] [--json]\n"
          "  midigenesis_ws validate DIR [--json]\n"
          "  midigenesis_ws export DIR --out FILE [--branch NAME|ID | --revision ID] [--format mid|mgproj|json] [--overwrite] [--json]\n"
-         "  midigenesis_ws command DIR --request FILE|- [--min-free-mb N]   (mg.workspace.command/1 request; response on stdout)\n"
+         "  midigenesis_ws command DIR --request FILE|- [--min-free-mb N] [--allow-lock-override]   (mg.workspace.command/1 request;\n"
+         "                 response on stdout; a change that clears a lock is refused without --allow-lock-override)\n"
          "  midigenesis_ws import [SOURCE] --into DIR [--journal FILE] [--format mgproj|midi|mgl] [--title TEXT] [--seed N] [--min-free-mb N] [--json]\n"
          "  midigenesis_ws library rebuild|list|resolve|opened|forget ... --index FILE   (see docs/guides/workspace-cli.md)\n"
          "  midigenesis_ws health DIR [--min-free-mb N] [--json]\n"
@@ -1674,7 +1675,8 @@ int cmdCommand(Ctx& c, const Args& a, std::istream& in) {
     }
     auto svc = WorkspaceService::open(*target);
     if (!svc.ok()) return refuse(c, svc.error());
-    const Json response = executeCommand(svc.value(), req.value(), hostActor(Host::Cli));
+    // RP-179 C07-R3: a lock is cleared only with --allow-lock-override; the version then records the author user:lock-override.
+    const Json response = executeCommand(svc.value(), req.value(), Actor::cli(a.has("allow-lock-override")));
     c.out << response.dump(1) << "\n";
     if (response["ok"].asBool()) return kExitOk;
     return exitCodeFor(response["error"]["code"].asString());
