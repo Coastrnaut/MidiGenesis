@@ -115,6 +115,20 @@
    "cited_by_counted_link": true
   },
   {
+   "work_key": "arxiv:1612.04742",
+   "title": "Imposing Higher-Level Structure in Polyphonic Music Generation using Convolutional Restricted Boltzmann Machines and Constraints",
+   "authors": "Stefan Lattner; Maarten Grachten; Gerhard Widmer",
+   "year": 2018,
+   "venue": "Journal of Creative Music Systems (2018)",
+   "doi": "10.5920/jcms.2018.01",
+   "arxiv": "1612.04742",
+   "openalex": "W2579406683",
+   "url": "https://arxiv.org/abs/1612.04742",
+   "version": "journal article (JCMS 2018), read as arXiv v4",
+   "bibkey": "Lattner2018imposing",
+   "cited_by_counted_link": true
+  },
+  {
    "work_key": "arxiv:1707.05589",
    "title": "On the State of the Art of Evaluation in Neural Language Models",
    "authors": "Gabor Melis; Chris Dyer; Phil Blunsom",
@@ -210,6 +224,20 @@
    "url": "https://arxiv.org/abs/2002.06305",
    "version": "preprint",
    "bibkey": "Dodge2020finetuning",
+   "cited_by_counted_link": true
+  },
+  {
+   "work_key": "arxiv:2008.01046",
+   "title": "Understanding and Improving Artifact Sharing in Software Engineering Research",
+   "authors": "Christopher S. Timperley; Lauren Herckis; Claire Le Goues; Michael Hilton",
+   "year": 2021,
+   "venue": "Empirical Software Engineering (doi:10.1007/s10664-021-09973-5); read as arXiv v2",
+   "doi": "10.1007/s10664-021-09973-5",
+   "arxiv": "2008.01046",
+   "openalex": "W3047010584",
+   "url": "https://arxiv.org/abs/2008.01046",
+   "version": "arXiv v2 preprint of the journal article",
+   "bibkey": "Timperley2021understanding",
    "cited_by_counted_link": true
   },
   {
@@ -368,7 +396,7 @@
   },
   {
    "work_key": "arxiv:2201.10936",
-   "title": "FIGARO: Controllable Music Generation using Expert and Learned Features",
+   "title": "FIGARO: Controllable Music Generation using Learned and Expert Features",
    "authors": "Dimitri von Rütte; Luca Biggio; Yannic Kilcher; Thomas Hofmann",
    "year": 2023,
    "venue": "ICLR 2023 (International Conference on Learning Representations)",
@@ -815,6 +843,20 @@
    "cited_by_counted_link": true
   },
   {
+   "work_key": "arxiv:2402.07530",
+   "title": "Reproducibility, Replicability and Repeatability: A survey of reproducible research with a focus on high performance computing",
+   "authors": "Antunes; Hill",
+   "year": 2024,
+   "venue": "Computer Science Review (per the PDF header); read as arXiv 2402.07530",
+   "doi": "",
+   "arxiv": "2402.07530",
+   "openalex": "",
+   "url": "https://arxiv.org/abs/2402.07530",
+   "version": "arXiv preprint (PDF header names Computer Science Review)",
+   "bibkey": "Antunes2024reproducibility",
+   "cited_by_counted_link": true
+  },
+  {
    "work_key": "arxiv:2402.08115",
    "title": "On the Self-Verification Limitations of Large Language Models on Reasoning and Planning Tasks",
    "authors": "Kaya Stechly; Karthik Valmeekam; Subbarao Kambhampati",
@@ -887,7 +929,7 @@
   {
    "work_key": "arxiv:2405.14782",
    "title": "Lessons from the Trenches on Reproducible Evaluation of Language Models",
-   "authors": "Stella Biderman; Hailey Schoelkopf; Lintang Sutawika; Baber Abbasi; Jessica Zosa Forde; Leo Gao; Jonathan Tow; Alham Fikri Aji; Pawan Sasanka Ammanamanchi; Sidney Black; Jordan Clive; Anthony DiPofi; Julen Etxaniz; Benjamin Fattori; Charles Foster; Jeffrey Hsu; Mimansa Jaiswal; Wilson Y. Lee; Haonan Li; Charles Lovering; Niklas Muennighoff; Ellie Pavlick; Jason Phang; Aviya Skowron; Samson Tan; Xiangru Tang; Kevin A. Wang; Genta Indra Winata; François Yvon; Andy Zou",
+   "authors": "Stella Biderman; Hailey Schoelkopf; Lintang Sutawika; Leo Gao; Jonathan Tow; Baber Abbasi; Jessica Zosa Forde; Alham Fikri Aji; Pawan Sasanka Ammanamanchi; Sidney Black; Jordan Clive; Anthony DiPofi; Julen Etxaniz; Benjamin Fattori; Charles Foster; Jeffrey Hsu; Mimansa Jaiswal; Wilson Y. Lee; Haonan Li; Charles Lovering; Niklas Muennighoff; Ellie Pavlick; Jason Phang; Aviya Skowron; Samson Tan; Xiangru Tang; Kevin A. Wang; Genta Indra Winata; François Yvon; Andy Zou",
    "year": 2024,
    "venue": "arXiv preprint (v3, 31 May 2026)",
    "doi": "",
@@ -1277,6 +1319,20 @@
    "cited_by_counted_link": true
   },
   {
+   "work_key": "arxiv:2509.05666",
+   "title": "Accuracy of Mathematical Functions in Julia",
+   "authors": "Mikaitis; Giordano; Rizyal",
+   "year": 2026,
+   "venue": "ACM Transactions on Mathematical Software (doi:10.1145/3860891); read as arXiv v2",
+   "doi": "10.1145/3860891",
+   "arxiv": "2509.05666",
+   "openalex": "W4414763761",
+   "url": "https://arxiv.org/abs/2509.05666",
+   "version": "arXiv v2 preprint of the journal article",
+   "bibkey": "Mikaitis2026accuracy",
+   "cited_by_counted_link": true
+  },
+  {
    "work_key": "arxiv:2509.13658",
    "title": "SSIMuse: Assessing Data Replication in Symbolic Music via an Adapted Structural Similarity Index Measure",
    "authors": "Shulei Ji; Zihao Wang; Le Ma; Jiaxing Yu",
@@ -1403,6 +1459,20 @@
    "cited_by_counted_link": true
   },
   {
+   "work_key": "arxiv:2512.00651",
+   "title": "Large Language Models for Software Engineering: A Reproducibility Crisis",
+   "authors": "Siddiq; Islam-Gomes; Sekerak; Santos",
+   "year": 2025,
+   "venue": "arXiv preprint (University of Notre Dame; no venue)",
+   "doi": "",
+   "arxiv": "2512.00651",
+   "openalex": "",
+   "url": "https://arxiv.org/abs/2512.00651",
+   "version": "arXiv v1 preprint",
+   "bibkey": "Siddiq2025large",
+   "cited_by_counted_link": true
+  },
+  {
    "work_key": "arxiv:2601.06007",
    "title": "Don't Break the Cache: An Evaluation of Prompt Caching for Long-Horizon Agentic Tasks",
    "authors": "Elias Lumer; Faheem Nizar; Akshaya Jangiti; Kevin Frank; Anmol Gulati; Mandar Phadate; Vamse Kumar Subbiah",
@@ -1414,6 +1484,20 @@
    "url": "https://arxiv.org/abs/2601.06007",
    "version": "preprint",
    "bibkey": "Lumer2026dont",
+   "cited_by_counted_link": true
+  },
+  {
+   "work_key": "arxiv:2601.06118",
+   "title": "Beyond Reproducibility: Token Probabilities Expose Large Language Model Nondeterminism",
+   "authors": "Fu; Martinez; Conde; Arriaga; Reviriego; Qi; Liu",
+   "year": 2026,
+   "venue": "IEEE Transactions on Computers (doi:10.1109/tc.2026.3732142)",
+   "doi": "10.1109/tc.2026.3732142",
+   "arxiv": "2601.06118",
+   "openalex": "W7123666280",
+   "url": "https://arxiv.org/pdf/2601.06118",
+   "version": "journal article, read as the arXiv copy",
+   "bibkey": "Fu2026beyond",
    "cited_by_counted_link": true
   },
   {
@@ -1653,6 +1737,20 @@
    "version": "preprint",
    "bibkey": "Bali2026token",
    "cited_by_counted_link": true
+  },
+  {
+   "work_key": "arxiv:2609.23742",
+   "title": "Constrained Decoding Eliminates Structural Failures in Small LLMs but Reveals a Scale-Dependent Semantic Gap",
+   "authors": "Akash Chavan",
+   "year": 2026,
+   "venue": "arXiv",
+   "doi": "",
+   "arxiv": "2609.23742",
+   "openalex": "",
+   "url": "https://arxiv.org/abs/2609.23742",
+   "version": "arXiv v1 preprint (single author, 6 pages)",
+   "bibkey": null,
+   "cited_by_counted_link": false
   },
   {
    "work_key": "arxiv:2609.28585",
@@ -3304,6 +3402,20 @@
    "url": "https://arxiv.org/abs/2304.07590",
    "version": "published",
    "bibkey": "Dong2024selfcollaboration",
+   "cited_by_counted_link": true
+  },
+  {
+   "work_key": "doi:10.1145/3689728",
+   "title": "Statically Contextualizing Large Language Models with Typed Holes",
+   "authors": "Andrew Blinn; Xiang Li; June Hyung Kim; Cyrus Omar",
+   "year": 2024,
+   "venue": "Proceedings of the ACM on Programming Languages 8 (OOPSLA2), Article 288",
+   "doi": "10.1145/3689728",
+   "arxiv": "2409.00921",
+   "openalex": "W4402954209",
+   "url": "https://arxiv.org/abs/2409.00921",
+   "version": "journal article (PACMPL, OOPSLA 2024), read as arXiv v1",
+   "bibkey": "Blinn2024statically",
    "cited_by_counted_link": true
   },
   {
@@ -5568,6 +5680,33 @@
   },
   {
    "claim": "C01",
+   "reason": "C01-R2",
+   "work_key": "arxiv:2609.23742",
+   "locator": "Abstract p.1; Sec 4.1-4.3 with Table 4 failure archetypes and the schema-validity table",
+   "finding": "Single-author preprint, 5 models of 0.6-4B on 14 tasks (210 evaluations): constrained decoding (Outlines, XGrammar) brought schema validity to 100% for all models, from 78.6-92.9% for the four models below 100% unconstrained; type coercions were rescued, instruction-semantic failures such as a missing second function call remained.",
+   "entailment": "Supports R2's contrast: decoding-time constraints remove structural errors, but not semantic ones.",
+   "context": "JSON/function-calling tasks with small open models.",
+   "limitations": "Preprint, single author; very small task set; models of 0.6-4B; not music, not a plan language. Reports, does not establish.",
+   "directness_worker": "indirect",
+   "counterevidence": "Grammar prompting (Wang et al. 2023) and Mundler et al. 2025 qualify the benefit of grammar-only constraints (contrary entries on this reason).",
+   "access": "full_text",
+   "cache_sha256": null,
+   "source_url": null,
+   "revision": null,
+   "provenance_ok": true,
+   "review": {
+    "reviewer": "independent-review-round16-pl",
+    "identity": "ok (arXiv 2609.23742 v1, 20 Sep 2026, single author Akash Chavan; title as recorded; preprint, 6 pages)",
+    "locator_checked": "yes (Abstract p.1; Sec 4.1-4.3 with Table 4 failure archetypes and schema-validity table)",
+    "finding_accurate": "partly (Qwen3-4B was already at 100% schema validity unconstrained; the 78.6-92.9% range covers the other four models)",
+    "verdict": "supports",
+    "directness": "indirect",
+    "notes": null
+   },
+   "counted": false
+  },
+  {
+   "claim": "C01",
    "reason": "C01-R3",
    "work_key": "arxiv:2605.13431",
    "locator": "Table 2 (PDF p.5); 'Prompt Adherence' analysis and Table 4 (PDF p.6); 'Plan Quality Ablation' text (PDF p.7)",
@@ -6046,6 +6185,33 @@
     "identity": "ok (PDF p.1 and OpenAlex W4414979718: 'Segment-Factorized Full-Song Generation on Symbolic Piano Music', Chen, Tan, Yang, 2025, arXiv preprint; p.1 footer names the NeurIPS 2025 Workshop: AI for Music)",
     "locator_checked": "yes, with fix: Table 1 is on p.4 (not p.3); Sec 3 pp.3-4; App. E p.10",
     "finding_accurate": "yes: SI 0.3286/0.2264/0.1109 (SFS), 0.3234/0.2262/0.0860 (WholeSong), 0.3426/0.1990/0.0409 (flat), 0.4398/0.3827/0.3300 (dataset); 45 test songs; user study 16 songs, 44 responses (21 amateur, 19 experienced, 4 professional); O 3.14/3.02/3.36/4.00; A 3.59/3.16/2.34/4.07. App. E lists a Structureness rating criterion that Table 1 does not report, although the text claims slightly higher structureness than WholeSong.",
+    "verdict": "supports",
+    "directness": "direct",
+    "notes": null
+   },
+   "counted": true
+  },
+  {
+   "claim": "C02",
+   "reason": "C02-R1",
+   "work_key": "arxiv:1612.04742",
+   "locator": "Sec 5.4 model comparison and Fig. 9 caption (pp. 20-21); Sec 6.1 (pp. 23-24); Sec 6.2 (pp. 24-25)",
+   "finding": "A C-RBM trained on three Mozart slow movements (transposed to all keys; deliberately allowed to overfit) was sampled with soft constraints that impose a template piece's self-similarity matrix, tonality and metre. With each of the 34 Mozart/Batik pieces as template (3 samples each, 102), constrained samples had higher average Information Rate (a first-order self-similarity structure measure that the authors say does not measure overall quality) than 102 unconstrained samples each from the same C-RBM, an RNN-RBM and a GRU-RBM, and lower IR than the 34 originals (Fig. 9, box plot, no test reported). In the four Fig. 10 samples the template's exact repetitions recurred in every sample.",
+   "entailment": "Supports R1's 'given form' clause: a given upper-level structure scored higher on a structure measure than three flat baselines, including the same model unconstrained.",
+   "context": "Polyphonic piano music (Mozart), trained C-RBM with constraints at sampling time.",
+   "limitations": "The form is copied from an existing piece rather than planned; one style, tiny overfitted training set; IR is a first-order estimate, not perceptually validated; values shown only as a box plot, no significance test; no listening study; quality judgements are the authors' own.",
+   "directness_worker": "direct",
+   "counterevidence": "Authors report musical quality rose when constraint influence was loosened, and samples sometimes lacked transitions between sections (Sec 6.2).",
+   "access": "full_text",
+   "cache_sha256": null,
+   "source_url": null,
+   "revision": null,
+   "provenance_ok": true,
+   "review": {
+    "reviewer": "independent-review-round16-cc",
+    "identity": "ok: OpenAlex W2579406683 (resolved via doi:10.5920/jcms.2018.01 and doi:10.48550/arxiv.1612.04742 to the same work), Lattner, Grachten, Widmer; Journal of Creative Music Systems 2018; journal article; arXiv v4 (14 Apr 2018) read, title and authors match",
+    "locator_checked": "yes: Sec 5.4 model comparison and Fig. 9 caption (pp. 20-21), Sec 6.1 (pp. 23-24), Sec 6.2 (pp. 24-25); the candidate's 'Sec 5' should read 'Sec 5.4'",
+    "finding_accurate": "yes, with one correction: in the quantitative comparison each of the 34 Mozart pieces served as its own template (3 constrained samples per piece, 102 in all); the single template movement (Sonata No. 6, first movement) is only the qualitative Fig. 10 example. IR values are shown only as a box plot (Fig. 9, whiskers = SD); no test is reported for constrained versus unconstrained",
     "verdict": "supports",
     "directness": "direct",
     "notes": null
@@ -7995,6 +8161,33 @@
     "notes": "Not countable. (1) The recorded numbers are wrong (see finding_accurate); with the corrected numbers the tool agent gains about 5 points over the best non-tool method on 126 items (84 vs 78 correct), with no significance test, one model, temperature 0, one run. The paper's own 'significantly outperforms' rests on no test. (2) Hallucination is shown by one case study (Fig. 4: CoT invents pitches); the benchmark measures multiple-choice accuracy, not hallucinated claims, so it does not entail 'reducing hallucinated claims'. (3) Distractors were written by GPT-4o-mini and scores were converted by OMR. (4) On Genre the tool agent got 5 of 14 right against 9 of 14 for vanilla ReAct (35.71 vs 64.29), so tools can hurt where the operators do not cover the question. Usable only as context: one small symbolic-score QA benchmark where music21 operators raised accuracy. Directness: direct (LLM agent with tools); music_domain true."
    },
    "counted": false
+  },
+  {
+   "claim": "C05",
+   "reason": "C05-R1",
+   "work_key": "doi:10.1145/3689728",
+   "locator": "Sec 2.9 text after Fig. 8, pp.15-16; Sec 3.2 and Fig. 18, pp.20-21",
+   "finding": "GPT-4 without static context hallucinated types and syntax in the low-resource language Hazel; type definitions were necessary, and headers with types tripled performance; error-correction rounds alone were ineffective on hallucinated types and functions and then worked multiplicatively with static context (factor 4 for types without headers, 1.5 with headers; with/without error rounds about 2 in Hazel, 1.2 in TypeScript).",
+   "entailment": "Supports R1 by analogy: statically retrieved facts replace guessed definitions, which error feedback alone does not.",
+   "context": "Program completion in Hazel plus a smaller TypeScript port (MVUBench, 20 trials per configuration).",
+   "limitations": "One model (GPT-4), one benchmark; static retrieval from a language server, not an agent's tool call; no music. It varies static context, not the content of repair feedback.",
+   "directness_worker": "indirect",
+   "counterevidence": "Models adopt whatever a tool returns (contrary entries on this reason).",
+   "access": "full_text",
+   "cache_sha256": null,
+   "source_url": null,
+   "revision": null,
+   "provenance_ok": true,
+   "review": {
+    "reviewer": "independent-review-round16-pl",
+    "identity": "ok (OpenAlex W4402954209: 'Statically Contextualizing Large Language Models with Typed Holes', Blinn, Li, Kim, Omar, PACMPL 2024 (OOPSLA2, Article 288); arXiv 2409.00921 v1 read)",
+    "locator_checked": "yes (Sec 2.9 text after Fig. 8, pp.15-16; Sec 3.2 and Fig. 18, pp.20-21)",
+    "finding_accurate": "yes (no-context GPT-4 hallucinated types and syntax; types necessary; headers with types threefold; error rounds alone ineffective on hallucinated types and functions, then multiplicative: factor 4 for types without headers, 1.5 with headers; with/without error rounds about 2 in Hazel, 1.2 in TypeScript)",
+    "verdict": "supports",
+    "directness": "indirect",
+    "notes": null
+   },
+   "counted": true
   },
   {
    "claim": "C05",
@@ -11878,6 +12071,33 @@
     "identity": "ok: OpenAlex W7196924653, Yuan, Li, Ding, Xie, Li, Zhao, Wan, Shi, Hu, Liu; NeurIPS 2025 (DOI 10.52202/085713-5653); conference paper; arXiv v2 title 'Understanding and Mitigating Numerical Sources of Nondeterminism in LLM Inference'",
     "locator_checked": "yes (Abstract; Sec 3: 12 runtime configurations; Table 3 Std@Acc, DeepSeek-R1-Distill-Qwen-7B AIME'24 BF16 9.15%; Table 4 output-length SD, text 'up to 9,000 tokens')",
     "finding_accurate": "yes",
+    "verdict": "supports",
+    "directness": "indirect",
+    "notes": null
+   },
+   "counted": true
+  },
+  {
+   "claim": "C11",
+   "reason": "C11-R1",
+   "work_key": "arxiv:2601.06118",
+   "locator": "Abstract; Sec 1 contributions; results summary",
+   "finding": "LLMs run on GPUs are nondeterministic even at temperature 0, because the order of floating-point operations depends on concurrent processes; the variation of token probabilities is significant for probabilities between 0.1 and 0.9 and much smaller near 0 or 1, with similar trends across the evaluated models.",
+   "entailment": "Differences below a common client contract (runtime, hardware, concurrent load) change outputs even with identical weights and temperature 0, so results compare model-plus-stack configurations, and the runtime and hardware belong in the record.",
+   "context": "Open models run on GPUs; token-probability measurements.",
+   "limitations": "Open models on self-managed GPUs, not the hosted Claude API; token probabilities, not task outcomes; not music.",
+   "directness_worker": "indirect",
+   "counterevidence": "Variation is small for tokens with probabilities near 0 or 1, so confident outputs change little.",
+   "access": "full_text",
+   "cache_sha256": null,
+   "source_url": "https://arxiv.org/pdf/2601.06118",
+   "revision": null,
+   "provenance_ok": true,
+   "review": {
+    "reviewer": "independent-review-round16-rse",
+    "identity": "ok (OpenAlex W7123666280, doi:10.1109/tc.2026.3732142, IEEE Transactions on Computers 2026; PDF lists 7 authors Fu, Martinez, Conde, Arriaga, Reviriego, Qi, Liu, matching the candidate; OpenAlex shows the first 6 and omits Reviriego)",
+    "locator_checked": "yes (abstract; Sec 1 contributions; results summary)",
+    "finding_accurate": "yes (GPU nondeterminism at temperature zero from operation order that depends on concurrent processes; variation significant for token probabilities between 0.1 and 0.9 and much smaller near 0 or 1; similar across models)",
     "verdict": "supports",
     "directness": "indirect",
     "notes": null
@@ -17880,6 +18100,87 @@
   },
   {
    "claim": "C20",
+   "reason": "C20-R1",
+   "work_key": "arxiv:2509.05666",
+   "locator": "Abstract; Sec 2.3 (glibc 9 ulp note, CORE-MATH, RLIBM, Glatard et al. aside); results tables",
+   "finding": "Elementary functions are generally not correctly rounded, so separate implementations can differ for the same input; Julia 1.12.7 (OpenLibm 0.8.7) showed 0.49-0.51 ULP in binary16 and 0.49-2.4 ULP in binary32/binary64, only sqrt correctly rounded in binary64; glibc's test suite flags only errors above 9 ulp; correctly rounded libraries (CORE-MATH) exist.",
+   "entailment": "Library transcendental results are not fixed by the standard and differ between implementations, so byte identity of output that passes through them is expected only for the same runtime library.",
+   "context": "Accuracy measurement of one language's math library (Julia/OpenLibm).",
+   "limitations": "Not the MSVC UCRT; measures ULP error, not output divergence in an application.",
+   "directness_worker": "indirect",
+   "counterevidence": "Errors are a few ULP for ordinary arguments, so a single non-iterated call changes rounded output only near a rounding boundary.",
+   "access": "full_text",
+   "cache_sha256": "0582e0882d4577c941791a1e20ae927df4375a467e9effc5e5463e9fb56fc30a",
+   "source_url": "https://arxiv.org/pdf/2509.05666",
+   "revision": 5,
+   "provenance_ok": true,
+   "review": {
+    "reviewer": "independent-review-round16-rse",
+    "identity": "ok (OpenAlex W4414763761, doi:10.1145/3860891, ACM Transactions on Mathematical Software 2026; Mikaitis, Giordano, Rizyal)",
+    "locator_checked": "yes (abstract; Sec 2.3 glibc 9 ulp note, CORE-MATH, RLIBM, Glatard et al. aside; results tables)",
+    "finding_accurate": "yes (elementary functions are generally not correctly rounded, so separate implementations can differ for the same input; Julia 1.12.7 (OpenLibm 0.8.7): 0.49-0.51 ULP in binary16, 0.49-2.4 ULP in binary32/binary64, only sqrt correctly rounded in binary64; glibc's test suite flags only errors above 9 ulp; CORE-MATH provides correctly rounded functions)",
+    "verdict": "supports",
+    "directness": "indirect",
+    "notes": null
+   },
+   "counted": true
+  },
+  {
+   "claim": "C20",
+   "reason": "C20-R1",
+   "work_key": "arxiv:2402.07530",
+   "locator": "Sec 2 (repeatability); Sec 5.5 (compiler and library versions); Sec 5.7 (library update); Sec 7.4.1 (Guix/Nix)",
+   "finding": "Identical bitwise run-to-run results are expected on the same machine for the same program; different compiler or library versions can lose bitwise reproducibility, and a library update can do so; Guix and Nix identify each build by a hash over its inputs.",
+   "entailment": "Bitwise identity measured on one machine and build is repeatability; it says nothing about a second compiler or runtime library, which must be tested.",
+   "context": "Survey of reproducible research, focused on high-performance computing.",
+   "limitations": "Review; HPC focus; argues that Windows configurations are hard to reproduce, a scope point against a Windows-only study.",
+   "directness_worker": "indirect",
+   "counterevidence": "Recommends Linux and functional package managers for reproducible research, which the Windows MSVC build does not use.",
+   "access": "full_text",
+   "cache_sha256": "8556d6ef318f223540f276bf73fd355e1f0c8f9cc6646acc33d65905bb8c10ae",
+   "source_url": "https://arxiv.org/pdf/2402.07530",
+   "revision": 5,
+   "provenance_ok": true,
+   "review": {
+    "reviewer": "independent-review-round16-rse",
+    "identity": "ok (arXiv 2402.07530; PDF header names Computer Science Review; Antunes and Hill, LIMOS)",
+    "locator_checked": "yes (Sec 2 repeatability: identical bitwise run-to-run results expected on the same machine for the same program; Sec 5.5 compiler and library versions; Sec 5.7 library update loses bitwise reproducibility; Sec 7.4.1 Guix/Nix with each version identified by a hash)",
+    "finding_accurate": "yes",
+    "verdict": "supports",
+    "directness": "indirect",
+    "notes": null
+   },
+   "counted": true
+  },
+  {
+   "claim": "C20",
+   "reason": "C20-R1",
+   "work_key": "arxiv:2008.01046",
+   "locator": "Sec 4.2.2 RQ2.2 C7 Hosting and Fig. 3 (publication survey); Table 5; Sec 6 recommendations",
+   "finding": "About 14% of artifacts of ICSE, FSE, ASE and EMSE papers (2014-2018) were inaccessible at the paper's URL (26.47% for 2014, 5.43% for 2018); 82 users named inaccessibility as a challenge, the second most common (Table 5 lists 81); general hosts such as Google Drive and GitHub are not long-term archives.",
+   "entailment": "Archiving a complete environment in a durable store, not only pinning it on a general host, is needed for re-execution to remain possible.",
+   "context": "Publication survey and researcher survey in software engineering.",
+   "limitations": "Software engineering venues 2014-2018; supports the archiving half of R1, not its determinism half.",
+   "directness_worker": "indirect",
+   "counterevidence": "MidiGenesis has no archival deposit yet, so this supports the premise and marks a gap.",
+   "access": "full_text",
+   "cache_sha256": "cb8e214c5cb54e3a5f73ab39d87c3b8f02117b65d155a4f5b36ac9dc32384084",
+   "source_url": "https://arxiv.org/pdf/2008.01046",
+   "revision": 5,
+   "provenance_ok": true,
+   "review": {
+    "reviewer": "independent-review-round16-rse",
+    "identity": "ok (OpenAlex W3047010584, doi:10.1007/s10664-021-09973-5, Empirical Software Engineering 2021; Timperley, Herckis, Le Goues, Hilton)",
+    "locator_checked": "yes (Sec 4.2.2 RQ2.2 C7 Hosting and Fig. 3 publication survey; Table 5; Sec 6 recommendation on archival services and unique identifiers)",
+    "finding_accurate": "yes (about 14% of artifacts inaccessible at the paper's URL, 26.47% for 2014 and 5.43% for 2018; 82 users named inaccessibility, second-most common challenge (Table 5 lists 81); general hosts such as Google Drive and GitHub are not intended as long-term archives)",
+    "verdict": "supports",
+    "directness": "indirect",
+    "notes": null
+   },
+   "counted": true
+  },
+  {
+   "claim": "C20",
    "reason": "C20-R2",
    "work_key": "url:colinraffel.com/publications/ismir2014mir_eval.pdf",
    "locator": "Sec 4; Sec 5",
@@ -18390,9 +18691,36 @@
     "notes": "Unchanged; countable, indirect, weak."
    },
    "counted": true
+  },
+  {
+   "claim": "C20",
+   "reason": "C20-R4",
+   "work_key": "arxiv:2512.00651",
+   "locator": "Sec 4.1.1 Table 3 and text; temporal trends; Sec 5.1 summary (versioning 32.2%, 12.5% in 2022; Docker in 33 papers; 572 without hardware); abstract on badges",
+   "finding": "In 640 LLM-for-SE papers (2020-2025), versioning smells, including missing model or dataset identifiers, affected 32.2% (39.0% in 2024, 40.8% in 2025); environment and tooling smells 21.1%; 33 papers gave Docker support and 572 did not state hardware; badges signal artifact presence, not execution.",
+   "entailment": "Documentation and versioning are often incomplete where an outside inspector needs them, so recording settings is a precondition that is often unmet, not evidence that inspection happens.",
+   "context": "Manual annotation of research artifacts in LLM-for-SE papers.",
+   "limitations": "Preprint, single-team manual annotation; percentages taken from the prose because the PDF's Table 3 rows are misaligned with the text.",
+   "directness_worker": "indirect",
+   "counterevidence": "Does not show that MidiGenesis's trails enable inspection.",
+   "access": "full_text",
+   "cache_sha256": "1e97b22723d0367817d707628488abd613d44fa34118e66d6d72138e2d92a491",
+   "source_url": "https://arxiv.org/pdf/2512.00651",
+   "revision": 5,
+   "provenance_ok": true,
+   "review": {
+    "reviewer": "independent-review-round16-rse",
+    "identity": "ok (arXiv 2512.00651v1, 29 Nov 2025, cs.SE; Siddiq, Islam-Gomes, Sekerak, Santos, University of Notre Dame; preprint, no venue)",
+    "locator_checked": "yes (Sec 4.1.1 Table 3 and text; temporal trends; Sec 5.1 summary lines on versioning 32.2% rising from 12.5% in 2022, Docker support in 33 papers, 572 papers without hardware setup; abstract on badges)",
+    "finding_accurate": "yes (640 papers 2020-2025; versioning smells 32.2% incl. missing model or dataset identifiers; 39.0% in 2024 and 40.8% in 2025; environment and tooling 21.1%; 33 papers with Docker, 572 without hardware; badges signal artifact presence, not execution. Note the PDF's Table 3 rows are internally misaligned with its text, so the percentages are taken from the prose)",
+    "verdict": "supports",
+    "directness": "indirect",
+    "notes": null
+   },
+   "counted": true
   }
  ],
- "verifiedLinks": 385,
+ "verifiedLinks": 392,
  "target": {
   "claims": 20,
   "reasonsPerClaim": [

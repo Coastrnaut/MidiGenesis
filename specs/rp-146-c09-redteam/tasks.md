@@ -3,7 +3,7 @@
 **Input**: Design documents from `specs/rp-146-c09-redteam/`
 **Prerequisites**: plan.md, spec.md, research.md, data-model.md, contracts/redteam-output.md, quickstart.md
 
-Scratch dir: `C:/Users/rpanc/AppData/Local/Temp/claude/86cb68cd55a1d0bc/11a82ecd-8dae-4e3c-9afd-47feb53dc079/scratchpad/redteam-c09/` (abbrev. `$SCR`). No git writes.
+Scratch dir: `%USERPROFILE%/AppData/Local/Temp/claude/86cb68cd55a1d0bc/11a82ecd-8dae-4e3c-9afd-47feb53dc079/scratchpad/redteam-c09/` (abbrev. `$SCR`). No git writes.
 
 ## Phase 1: Setup
 

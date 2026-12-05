@@ -12,7 +12,7 @@ description: "Task list for RP-057 Evidence C05-R4"
 **Tests**: No automated tests requested; validation is the quickstart checks (T013).
 
 **Organization**: by user story. `SCRATCH` =
-`C:/Users/rpanc/AppData/Local/Temp/claude/86cb68cd55a1d0bc/11a82ecd-8dae-4e3c-9afd-47feb53dc079/scratchpad/sk-c05/`.
+`%USERPROFILE%/AppData/Local/Temp/claude/86cb68cd55a1d0bc/11a82ecd-8dae-4e3c-9afd-47feb53dc079/scratchpad/sk-c05/`.
 Shell commands set `SPECIFY_FEATURE_DIRECTORY=specs/rp-057-c05-r4-evidence` and `SPECIFY_FEATURE_NO_PERSIST=1`.
 Writes only to `docs/lab/paper/lit/C05.json`, `lit/search-log-C05.jsonl`, `lit/screening-C05.csv`; no git writes.
 

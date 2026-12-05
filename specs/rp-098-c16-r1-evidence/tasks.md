@@ -7,7 +7,7 @@ Format: `- [ ] T### [P] [US#] description path`. No test tasks beyond the quicks
 Every shell command sets `SPECIFY_FEATURE_DIRECTORY=specs/rp-098-c16-r1-evidence SPECIFY_FEATURE_NO_PERSIST=1`.
 
 ## Phase 1: Setup
-- [X] T001 Create scratch dir C:/Users/rpanc/AppData/Local/Temp/claude/86cb68cd55a1d0bc/11a82ecd-8dae-4e3c-9afd-47feb53dc079/scratchpad/sk-c16/ for extracted text and registry responses (never inside the repo)
+- [X] T001 Create scratch dir %USERPROFILE%/AppData/Local/Temp/claude/86cb68cd55a1d0bc/11a82ecd-8dae-4e3c-9afd-47feb53dc079/scratchpad/sk-c16/ for extracted text and registry responses (never inside the repo)
 
 ## Phase 2: Foundational
 - [X] T002 Re-read lit/C16.json after "proceed" (review-fix commit f274dff4 or later) and save C16-R1's links (3 counted, 3 direct), contrary keys and argument_note as the pre-merge snapshot in the scratch dir

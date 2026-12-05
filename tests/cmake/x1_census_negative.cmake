@@ -1,0 +1,71 @@
+# RP-180 #7 regression.x1_census_negative: planted negative for regression.x1_census (tests/cmake/x1_census.cmake).
+# Copies the committed table with two planted changes, runs the census against the copy and requires that it fails
+# with exactly these two defects:
+#   - the SMF hash of the first compile row is changed (a MIDI byte change must fail the census), and
+#   - the input hash of the first generate row is changed (a changed brief or fixture must fail it too).
+# Usage: cmake -DMG=<midigenesis> -DROOT=<source dir> -DTABLE=<hashes.tsv> -DWORK=<dir> -DCENSUS=<x1_census.cmake> -P this
+cmake_minimum_required(VERSION 3.25)
+
+file(REMOVE_RECURSE "${WORK}")
+file(MAKE_DIRECTORY "${WORK}")
+file(STRINGS "${TABLE}" lines)
+
+# flip(<hex>): the same hash with its last digit changed.
+function(flip hex out_var)
+    string(REGEX MATCH ".$" last "${hex}")
+    if(last STREQUAL "0")
+        set(repl "1")
+    else()
+        set(repl "0")
+    endif()
+    string(REGEX REPLACE ".$" "${repl}" hex "${hex}")
+    set(${out_var} "${hex}" PARENT_SCOPE)
+endfunction()
+
+set(text "")
+set(planted_out "")
+set(planted_in "")
+foreach(line IN LISTS lines)
+    string(REGEX REPLACE "\r$" "" line "${line}")
+    if(planted_out STREQUAL "" AND line MATCHES "^(compile\t([^\t]+)\t([0-9]+))\t([0-9a-f]+)\t([0-9a-f]+)$")
+        flip("${CMAKE_MATCH_5}" bad)
+        string(REPLACE "\t" " " planted_out "${CMAKE_MATCH_1}")
+        set(line "${CMAKE_MATCH_1}\t${CMAKE_MATCH_4}\t${bad}")
+    elseif(planted_in STREQUAL "" AND line MATCHES "^(generate\t([^\t]+)\t([0-9]+))\t([0-9a-f]+)\t([0-9a-f]+)$")
+        flip("${CMAKE_MATCH_4}" bad)
+        string(REPLACE "\t" " " planted_in "${CMAKE_MATCH_1}")
+        set(line "${CMAKE_MATCH_1}\t${bad}\t${CMAKE_MATCH_5}")
+    endif()
+    string(APPEND text "${line}\n")
+endforeach()
+if(planted_out STREQUAL "" OR planted_in STREQUAL "")
+    message(FATAL_ERROR "x1_census negative: the table has no compile or no generate row to plant into")
+endif()
+file(WRITE "${WORK}/planted.tsv" "${text}")
+
+execute_process(COMMAND "${CMAKE_COMMAND}" "-DMG=${MG}" "-DROOT=${ROOT}" "-DTABLE=${WORK}/planted.tsv"
+        "-DWORK=${WORK}/run" -P "${CENSUS}"
+    RESULT_VARIABLE rc OUTPUT_VARIABLE out ERROR_VARIABLE err TIMEOUT 900)
+set(all "${out}${err}")
+set(FAILS 0)
+if(rc EQUAL 0)
+    message("FAIL the census passed on a planted table")
+    math(EXPR FAILS "${FAILS} + 1")
+endif()
+string(REGEX MATCHALL "(MISMATCH|MISSING|EXTRA|MALFORMED|RUNFAIL) [^\n]*" defects "${all}")
+list(LENGTH defects n)
+if(NOT n EQUAL 2)
+    message("FAIL expected exactly 2 defect lines, got ${n}: ${defects}")
+    math(EXPR FAILS "${FAILS} + 1")
+endif()
+string(REPLACE "\t" " " all "${all}")
+foreach(want "MISMATCH output ${planted_out}:" "MISMATCH input ${planted_in}:" "x1_census: 2 defect\\(s\\)")
+    if(NOT all MATCHES "${want}")
+        message("FAIL missing '${want}' in the census output:\n${all}")
+        math(EXPR FAILS "${FAILS} + 1")
+    endif()
+endforeach()
+if(FAILS GREATER 0)
+    message(FATAL_ERROR "x1_census negative: ${FAILS} failure(s)")
+endif()
+message("x1_census negative: OK (planted output change on ${planted_out}, input change on ${planted_in}, both reported)")
