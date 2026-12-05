@@ -2,8 +2,8 @@
 // notice and review. Port of scripts/provider_privacy_check.py (MG-848, R6-272) with the same rules and messages; the
 // negative cases are those of the former tests/scripts/test_provider_privacy_check.py.
 //   mg_repo_check provider-privacy [--root DIR] [--self-test] [--plant DIR]
-// Reads docs/guides/provider-privacy-notice.md, docs/lab/engineering/rounds/round3/research/provider-privacy-review.md
-// and the research register (docs/lab/engineering/research/register/, one file per entry; a legacy sources.json is
+// Reads docs/lab/reference/guides/provider-privacy-notice.md (moved there by RP-186),
+// docs/lab/engineering/rounds/round3/research/provider-privacy-review.md and the research register (docs/lab/engineering/research/register/, one file per entry; a legacy sources.json is
 // read too). Rejects missing notice/review sections, provider sections lacking a labelled part or an explicit
 // "unknown", missing per-provider source IDs, an offline section without "no provider", a missing check date, blanket
 // privacy or retention claims unless the same line cites a register source informing MG-495 and attributes the words
@@ -23,7 +23,7 @@ namespace mg::repo_check {
 namespace {
 
 constexpr const char* kFeature = "MG-495";
-constexpr const char* kNotice = "docs/guides/provider-privacy-notice.md";
+constexpr const char* kNotice = "docs/lab/reference/guides/provider-privacy-notice.md";
 constexpr const char* kReview = "docs/lab/engineering/rounds/round3/research/provider-privacy-review.md";
 constexpr const char* kReg = "docs/lab/engineering/research/register";
 constexpr const char* kCheckDate = "2026-11-30";
