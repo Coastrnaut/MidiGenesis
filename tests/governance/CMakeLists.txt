@@ -24,13 +24,7 @@ if(Python3_FOUND)
     # MG-568 governance.keyboard_journey(_negative): mg_repo_check keyboard-journey, tests/repo_check/batches/r6-270.cmake (MG-846).
     # MG-569 governance.owner_walkthrough(_negative): mg_repo_check owner-walkthrough, tests/repo_check/batches/r6-271.cmake (MG-847).
     # CI fix (Qt 6.8) governance.qt_forward_decl(_negative): mg_repo_check qt-forward-decl, tests/repo_check/batches/r6-272.cmake (MG-848).
-    # MG-570: recorded gate evidence (exact commit, clean tree, log hashes, Release + Qt-free core steps, complete test
-    # logs) for the latest recorded gate, offline; the self-test plants every refusal class including missing tests and
-    # hosted-CI failures. The full verify (same-commit ctest -N list and hosted CI) is a lead step, not run here.
-    add_test(NAME governance.gate_evidence COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/gate_evidence_check.py" manifests)
-    set_tests_properties(governance.gate_evidence PROPERTIES PASS_REGULAR_EXPRESSION "gate_evidence_check manifests: OK")
-    add_test(NAME governance.gate_evidence_negative COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/gate_evidence_check.py" --self-test)
-    set_tests_properties(governance.gate_evidence_negative PROPERTIES PASS_REGULAR_EXPRESSION "self-test: OK")
+    # MG-570 governance.gate_evidence(_negative): mg_repo_check gate-evidence, tests/repo_check/batches/r6-283.cmake (MG-858).
     # MG-143 governance.architecture(_negative): mg_repo_check architecture, tests/repo_check/batches/r6-272.cmake (MG-848).
     # B6 governance.qt_free_core(_selftest): mg_repo_check qt-free-core, tests/repo_check/batches/r6-272.cmake (MG-848).
     # MG-336 governance.edit_paths(_negative): mg_repo_check edit-paths, tests/repo_check/batches/r6-260.cmake (MG-836).
