@@ -669,6 +669,7 @@ governance.r6_metric_validity_table
 governance.r6_model_ref_single_source
 governance.r6_oracle_metric_family_parity
 governance.r6_oracle_smf_parity
+governance.r6_oracle_stats_parity
 governance.r6_pin_manifest
 governance.r6_premerge_freshness
 governance.r6_readme_status
