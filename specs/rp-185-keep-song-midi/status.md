@@ -43,3 +43,10 @@
 - `docs/lab/paper/artifact-manifest.json` and `docs/lab/paper/exp/x8-results.json` keep the script hashes of the
   pinned run as historical records.
 - The listening-pairs index names the engines (answer key); it lives outside the listening folder.
+
+## Spec Kit
+
+specify, clarify (5 decisions), plan, checklist (requirements 16/16, review 26/26 after two spec fixes), tasks (22),
+analyze (0 critical, 0 high; 1 medium fixed: offline check moved to reference_recurrence.py), implement (22/22),
+converge (1 partial finding: listening-pair songs kept before rendering, appended as T023 and implemented; second
+converge pass clean). Tasks 23/23.

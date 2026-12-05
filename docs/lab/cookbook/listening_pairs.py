@@ -33,10 +33,10 @@ def gen(preset, role, engine, stem, songs):
     g = subprocess.run([B] + args, capture_output=True, text=True)
     if g.returncode:
         raise SystemExit(f"generate failed {preset} {engine}: {g.stderr or g.stdout}")
+    songs.keep(mid, "pairs", os.path.basename(stem), SEED, command=command_of([B] + args), sources=[proj])
     r = subprocess.run([B, "render", proj, "--out", wav], capture_output=True, text=True)
     if r.returncode:
         raise SystemExit(f"render failed {stem}: {r.stderr or r.stdout}")
-    songs.keep(mid, "pairs", os.path.basename(stem), SEED, command=command_of([B] + args), sources=[proj])
     os.remove(proj)  # the kept copy above has it
     return g.stdout.splitlines()[0].split("bars=")[1], r.stdout.strip().split("seconds=")[1].split()[0]
 

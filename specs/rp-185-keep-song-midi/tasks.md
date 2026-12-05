@@ -61,4 +61,4 @@ MVP = Phase 2 + US1 (songs kept); then US2 (destructive steps); then verificatio
 
 ## Phase 7: Convergence
 
-- [ ] T023 Keep each pair song right after generation, before rendering, in docs/lab/cookbook/listening_pairs.py, so a failed render cannot skip keeping per FR-001 (partial)
+- [X] T023 Keep each pair song right after generation, before rendering, in docs/lab/cookbook/listening_pairs.py, so a failed render cannot skip keeping per FR-001 (partial)
