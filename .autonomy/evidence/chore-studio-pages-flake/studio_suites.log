@@ -1,0 +1,39 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-1/build/windows-msvc
+      Start 605: test_studio_disk_fault
+ 1/17 Test #605: test_studio_disk_fault ...........   Passed   11.44 sec
+      Start 604: test_studio_checkpoint
+      Start 601: test_studio_autosave
+      Start 603: test_studio_branch_switch
+      Start 611: test_studio_restore
+      Start 607: test_studio_merge
+      Start 417: test_studio_prefs
+ 2/17 Test #607: test_studio_merge ................   Passed    0.27 sec
+ 3/17 Test #417: test_studio_prefs ................   Passed    0.28 sec
+ 4/17 Test #611: test_studio_restore ..............   Passed    0.45 sec
+ 5/17 Test #603: test_studio_branch_switch ........   Passed    0.74 sec
+ 6/17 Test #601: test_studio_autosave .............   Passed    3.49 sec
+ 7/17 Test #604: test_studio_checkpoint ...........   Passed    5.79 sec
+      Start 608: test_studio_pages
+ 8/17 Test #608: test_studio_pages ................   Passed   18.67 sec
+      Start 592: test_shell_parity
+ 9/17 Test #592: test_shell_parity ................   Passed    2.89 sec
+      Start 602: test_studio_backup
+10/17 Test #602: test_studio_backup ...............   Passed    1.27 sec
+      Start 612: test_studio_shutdown
+11/17 Test #612: test_studio_shutdown .............   Passed    1.32 sec
+      Start 609: test_studio_promotion
+12/17 Test #609: test_studio_promotion ............   Passed    0.88 sec
+      Start 610: test_studio_recovery
+13/17 Test #610: test_studio_recovery .............   Passed    1.11 sec
+      Start 593: test_shell_presentation
+14/17 Test #593: test_shell_presentation ..........   Passed    0.42 sec
+      Start 613: test_studio_storage
+15/17 Test #613: test_studio_storage ..............   Passed    0.40 sec
+      Start 606: test_studio_history_search
+16/17 Test #606: test_studio_history_search .......   Passed    0.32 sec
+      Start 550: test_panels_tab
+17/17 Test #550: test_panels_tab ..................   Passed    2.32 sec
+
+100% tests passed out of 17
+
+Total Test time (real) =  47.03 sec

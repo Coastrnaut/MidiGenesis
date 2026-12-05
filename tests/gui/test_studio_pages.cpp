@@ -22,7 +22,11 @@
 #include <QMenuBar>
 #include <QPushButton>
 #include <QSettings>
+#include <QMetaMethod>
+#include <QPointer>
+#include <QTimer>
 #include <QStackedWidget>
+#include <QStatusBar>
 #include <QTabBar>
 #include <QTabWidget>
 #include <QTemporaryDir>
@@ -484,13 +488,34 @@ void TestStudioPages::noStaleDockTabStrips() {
     QTemporaryDir d;
     MainWindow w(opts(d));
     StudioShell* s = w.studioShell();
+    // Events only, until the window is settled: the automatic fit (a 60 ms single shot after every layout, level, page
+    // or size change) has run and so has the layout pass it posts. A fixed wait was not enough (gate T known-flaky,
+    // 2026-12-04): on a loaded machine one event pass can outlast the window, the fit then folds an area in the last
+    // pass, and the check saw that area's tab strip before the posted layout pass hid it ("names no open dock").
+    // MG_TEST_STUDIO_PAGES_LATE_FIT=1 forces that order (the fit held during the window and run right after it).
+    const bool lateFit = qEnvironmentVariableIsSet("MG_TEST_STUDIO_PAGES_LATE_FIT");
+    auto settleWindow = [&](int ms) {
+        QTimer* heldFit = nullptr;
+        if (lateFit)
+            for (QTimer* t : s->findChildren<QTimer*>(Qt::FindDirectChildrenOnly))
+                if (t->isSingleShot() && t->interval() == 60 && t->isActive()) heldFit = t;
+        if (heldFit) heldFit->stop();
+        pump(ms);
+        if (heldFit) QMetaMethod::fromSignal(&QTimer::timeout).invoke(heldFit, Qt::DirectConnection);
+        QElapsedTimer t;
+        t.start();
+        while (s->fitPending() && t.elapsed() < 10000) pump(10);
+        QVERIFY2(!s->fitPending(), "the automatic fit did not run within 10 s");
+        pump(50);  // at least one more pass: the posted layout pass of the fit's folds or unfolds
+    };
     w.resize(1400, 900);
     w.show();
     pump(200);
     w.document()->setComposition(song(), "seed");
     int checkedStates = 0;
     auto check = [&](const QString& where) {
-        pump(250);  // posted layout requests and the automatic fit (60 ms timer) have run
+        settleWindow(250);  // posted layout requests, the automatic fit and its layout pass have run
+        if (QTest::currentTestFailed()) return;
         QRect page;
         if (s->pages()->isVisible()) page = QRect(s->pages()->mapTo(&w, QPoint(0, 0)), s->pages()->size());
         const auto docks = w.findChildren<QDockWidget*>();
@@ -504,7 +529,22 @@ void TestStudioPages::noStaleDockTabStrips() {
                 for (QDockWidget* dock : docks)
                     if (dock->windowTitle() == bar->tabText(i) && dock->isVisible() && !dock->isFloating()) anyOpen = true;
             }
-            const QString what = QString("%1: tab strip [%2] at %3,%4 %5x%6").arg(where, names.join(" | ")).arg(g.x()).arg(g.y()).arg(g.width()).arg(g.height());
+            QString what = QString("%1: tab strip [%2] at %3,%4 %5x%6").arg(where, names.join(" | ")).arg(g.x()).arg(g.y()).arg(g.width()).arg(g.height());
+            if (!anyOpen || g.intersects(page)) {
+                QStringList state;
+                for (int i = 0; i < bar->count(); ++i)
+                    for (QDockWidget* dock : docks)
+                        if (dock->windowTitle() == bar->tabText(i))
+                            state << QString("%1 hidden=%2 visible=%3 floating=%4").arg(dock->objectName()).arg(dock->isHidden()).arg(dock->isVisible()).arg(dock->isFloating());
+                QStringList folds;
+                for (auto a : shell::kPanelAreas) folds << QString::number(s->folded(a));
+                const QString status = w.statusBar() ? w.statusBar()->currentMessage() : QString();
+                QPointer<QTabBar> guard(bar);
+                pump(1000);
+                const bool later = guard && guard->isVisible() && guard->geometry().intersects(w.rect());
+                what += QString(" {docks: %1; folds %2; status '%3'; strip still shown after 1 s more: %4}")
+                            .arg(state.join(", "), folds.join(','), status).arg(later);
+            }
             QVERIFY2(anyOpen, qPrintable(what + " names no open dock"));
             QVERIFY2(!g.intersects(page), qPrintable(what + " lies over the Studio page"));
         }
@@ -541,7 +581,7 @@ void TestStudioPages::noStaleDockTabStrips() {
             // A saved arrangement: applying it (restoreState) rebuilds every tab group of the window.
             QVERIFY(s->setLevel(Level::Professional));
             QVERIFY(s->switchTo(Workspace::Edit));
-            pump(250);
+            settleWindow(250);
             s->saveCurrentLayout();
             QVERIFY(s->switchTo(Workspace::Compose));
             check(QStringLiteral("before the saved layout"));
