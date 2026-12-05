@@ -1,0 +1,42 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc
+    Start 938: governance.r6_ledger_cpp_bind_diff
+1/1 Test #938: governance.r6_ledger_cpp_bind_diff ...***Failed  Required regular expression not found. Regex=[bind_diff.cmake: all cases ok
+]  6.98 sec
+-- case ledger_hit: expected 0, mg_ledger 0, python 0: SAME
+-- case plan_fallback_emdash: expected 0, mg_ledger 0, python 0: SAME
+-- case plan_fallback_hyphen: expected 0, mg_ledger 0, python 0: SAME
+-- case nonascii_name: expected 0, mg_ledger 0, python 0: SAME
+-- case unknown_id: expected 2, mg_ledger 2, python 2: SAME
+-- case unknown_archived_only: expected 2, mg_ledger 2, python 2: SAME
+-- case started_kept: expected 0, mg_ledger 0, python 0: SAME
+-- case started_from_record: expected 0, mg_ledger 0, python 0: SAME
+-- case first_bind_wins: expected 0, mg_ledger 0, python 0: SAME
+-- case started_not_object: expected 0, mg_ledger 0, python 0: SAME
+-- case started_empty_value: expected 0, mg_ledger 0, python 0: SAME
+-- case started_bad_json: expected 0, mg_ledger 0, python 0: SAME
+-- FAIL cutover_docs: CLAUDE.md ledger line names a scripts/ file: Execution ledger: `.autonomy/ledger.json` (validate with `python scripts/ledger.py validate`).
+-- FAIL cutover_docs: CLAUDE.md ledger line does not name mg_ledger: Execution ledger: `.autonomy/ledger.json` (validate with `python scripts/ledger.py validate`).
+-- FAIL cutover_docs: CLAUDE.md ledger line names a scripts/ file: After every ledger update regenerate `python -I scripts/feature_evidence.py` (writes docs/lab/engineering/reports/feature-evidence.md) and `python scripts/ledger.py owner-review --write` (writes docs/lab/engineering/rounds/round2/owner-review.md; CTest `governance.owner_review` fails when stale).
+-- FAIL cutover_docs: CLAUDE.md ledger line does not name mg_ledger: After every ledger update regenerate `python -I scripts/feature_evidence.py` (writes docs/lab/engineering/reports/feature-evidence.md) and `python scripts/ledger.py owner-review --write` (writes docs/lab/engineering/rounds/round2/owner-review.md; CTest `governance.owner_review` fails when stale).
+-- FAIL cutover_docs: CLAUDE.md ledger line does not name mg_ledger:   4. A spec or plan edit that changes no FR/SC id gets a wording note (`ledger.py wording`) instead of a re-gate.
+-- FAIL cutover_docs: CLAUDE.md ledger line names a scripts/ file: **Run the full Spec Kit skill workflow for every feature**: bind it (`python -I scripts/speckit_feature.py MG-XXX`),
+-- FAIL cutover_docs: CLAUDE.md ledger line does not name mg_ledger: **Run the full Spec Kit skill workflow for every feature**: bind it (`python -I scripts/speckit_feature.py MG-XXX`),
+-- FAIL cutover_docs: CLAUDE.md ledger line does not name mg_ledger: but left every item `[ ]`. `ledger.py set pass` refuses unchecked items, and editing spec.md/plan.md after the gated
+CMake Error at C:/GIT/MidiGenesis/.claude/worktrees/slot-5/tests/ledger_cpp/bind_diff.cmake:445 (message):
+  bind_diff.cmake: 8 failure(s); table in
+  C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc/ledger_cpp/bind_diff/parity.md
+
+
+
+
+0% tests passed, 1 tests failed out of 1
+
+Label Time Summary:
+governance    =   6.98 sec*proc (1 test)
+ledger_cpp    =   6.98 sec*proc (1 test)
+
+Total Test time (real) =   7.08 sec
+
+The following tests FAILED:
+	938 - governance.r6_ledger_cpp_bind_diff (Failed)       governance ledger_cpp
+Errors while running CTest
