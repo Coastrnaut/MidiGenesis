@@ -5,41 +5,41 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Parse the 42 frozen entries, 80 reasons and round 2 counts; confirm 42/42 entry hashes and 20/20 grade reproduction with `out/rp184/build_data.py` writing `out/rp184/data.json`
-- [ ] T002 Extract the evidence-pack schema wording (R6-002, R6-090, R6-127, R6-230, R6-242, R6-243) from `docs/lab/round6/prompts.md` and the current script names from `docs/lab/round6/experiments-path-map.md` into notes in `out/rp184/schema-notes.md`
+- [X] T001 Parse the 42 frozen entries, 80 reasons and round 2 counts; confirm 42/42 entry hashes and 20/20 grade reproduction with `out/rp184/build_data.py` writing `out/rp184/data.json`
+- [X] T002 Extract the evidence-pack schema wording (R6-002, R6-090, R6-127, R6-230, R6-242, R6-243) from `docs/lab/round6/prompts.md` and the current script names from `docs/lab/round6/experiments-path-map.md` into notes in `out/rp184/schema-notes.md`
 
 ## Phase 2: Foundational (blocks every story)
 
-- [ ] T003 Write the preregistered rules (effect classes, rule ids, reason grade, claim aggregation, deviation procedure, freeze statement) in `docs/lab/paper/v2/decision-rules.md`
-- [ ] T004 Create the empty deviation log with its format in `docs/lab/paper/v2/deviation-log.md`
-- [ ] T005 Commit decision-rules.md, compute the committed-blob and working-copy sha256 and record them with the date and the statement that no R6-090 output exists in `specs/rp-184-paper-v2-prebuild/status.md`
+- [X] T003 Write the preregistered rules (effect classes, rule ids, reason grade, claim aggregation, deviation procedure, freeze statement) in `docs/lab/paper/v2/decision-rules.md`
+- [X] T004 Create the empty deviation log with its format in `docs/lab/paper/v2/deviation-log.md`
+- [X] T005 Commit decision-rules.md, compute the committed-blob and working-copy sha256 and record them with the date and the statement that no R6-090 output exists in `specs/rp-184-paper-v2-prebuild/status.md`
 
 ## Phase 3: User Story 1 - mechanical regrade (P1)
 
 **Independent test**: 80 rows; each row has a current grade and a rule or "unmoved by Round 6"; per-branch grades follow from the rules.
 
-- [ ] T006 [US1] Generate `docs/lab/paper/v2/regrade-worksheet.csv` (columns per contracts/deliverables.md) from `out/rp184/data.json` with `out/rp184/make_v2.py`
-- [ ] T007 [US1] Generate `docs/lab/paper/v2/regrade-worksheet.md` grouped by claim, with best and worst reachable claim grades, from the same script
+- [X] T006 [US1] Generate `docs/lab/paper/v2/regrade-worksheet.csv` (columns per contracts/deliverables.md) from `out/rp184/data.json` with `out/rp184/make_v2.py`
+- [X] T007 [US1] Generate `docs/lab/paper/v2/regrade-worksheet.md` grouped by claim, with best and worst reachable claim grades, from the same script
 
 ## Phase 4: User Story 2 - sections 5-7 by substitution (P1)
 
 **Independent test**: placeholder sets of draft and register are equal; 17 contrast entries with six branches each; no Round 6 number.
 
-- [ ] T008 [US2] Generate `docs/lab/paper/v2/sections-5-7-draft.md` (section 5 per entry with conditional branches, section 6 regrade, section 7 discussion) with `out/rp184/make_v2.py`
-- [ ] T009 [US2] Generate `docs/lab/paper/v2/placeholders.md` from the placeholder registry of `out/rp184/make_v2.py`
+- [X] T008 [US2] Generate `docs/lab/paper/v2/sections-5-7-draft.md` (section 5 per entry with conditional branches, section 6 regrade, section 7 discussion) with `out/rp184/make_v2.py`
+- [X] T009 [US2] Generate `docs/lab/paper/v2/placeholders.md` from the placeholder registry of `out/rp184/make_v2.py`
 
 ## Phase 5: User Story 3 - briefs (P2)
 
 **Independent test**: each brief lists inputs, outputs, blinding, method, pass criteria and forbidden actions.
 
-- [ ] T010 [P] [US3] Write `docs/lab/paper/v2/redteam-brief.md`
-- [ ] T011 [P] [US3] Write `docs/lab/paper/v2/factcheck-brief.md`
+- [X] T010 [P] [US3] Write `docs/lab/paper/v2/redteam-brief.md`
+- [X] T011 [P] [US3] Write `docs/lab/paper/v2/factcheck-brief.md`
 
 ## Phase 6: Polish
 
-- [ ] T012 Write `docs/lab/paper/v2/README.md` (contents, order of use after R6-090, tail effort, conservative rulings R-1..R-n)
-- [ ] T013 Run `out/rp184/check_v2.py` (row count, placeholder equality, branch count, no Round 6 numbers, quote length, freeze hash) and fix any failure in the generated files
-- [ ] T014 Confirm with `git status --short` that only `docs/lab/paper/v2/` and `specs/rp-184-paper-v2-prebuild/` changed; update `specs/rp-184-paper-v2-prebuild/status.md` with counts and commit ids
+- [X] T012 Write `docs/lab/paper/v2/README.md` (contents, order of use after R6-090, tail effort, conservative rulings R-1..R-n)
+- [X] T013 Run `out/rp184/check_v2.py` (row count, placeholder equality, branch count, no Round 6 numbers, quote length, freeze hash) and fix any failure in the generated files
+- [X] T014 Confirm with `git status --short` that only `docs/lab/paper/v2/` and `specs/rp-184-paper-v2-prebuild/` changed; update `specs/rp-184-paper-v2-prebuild/status.md` with counts and commit ids
 
 ## Dependencies
 
