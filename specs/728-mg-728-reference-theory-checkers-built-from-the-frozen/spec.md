@@ -74,11 +74,14 @@ tests/r6/theory/fixtures/dev/ and scores each against its label.
    those rules as not applicable with the same reason and no finding of them.
 4. **Given** a worked-example passage, **When** the reference checks it, **Then** its findings of every rule except
    `key.estimate` equal the `expected` list exactly.
-5. **Given** a key or contradiction passage, **When** the reference estimates the key from all voices with the default
-   profile, **Then** the result is correct under definitions section 12 (key in `acceptable`, any tied key in
-   `acceptable`, or key null when `acceptable` is empty).
-6. **Given** the run, **When** it ends, **Then** it prints per rule the number of passages checked and mismatches, and
-   passes only with 0 mismatches.
+5. **Given** a key or contradiction passage, **When** the reference estimates the key from all voices, **Then** it
+   writes exactly one well-formed `key.estimate` result, and the run reports per profile (`kk`, `temperley`) how many
+   key passages are correct under definitions section 12 (key in `acceptable`, any tied key in `acceptable`, or key
+   null when `acceptable` is empty). This count is reported, not a pass condition: no label depends on a profile value
+   (definitions 12.1), the key procedure is checked exactly by the worked examples 12a-12d, and key accuracy is
+   experiment E52's measure (lead decision, reversible).
+6. **Given** the run, **When** it ends, **Then** it prints per rule the number of checks and mismatches, and passes only
+   with 0 mismatches on every rule and on the not-applicable sets.
 
 ---
 
@@ -135,7 +138,8 @@ reference to product code.
 - **FR-003**: The reference MUST write each finding as an `mg.theory.finding/1` object with every field of definitions
   section 15, `label_source: "checker"` and `definitions_sha256` equal to the frozen hash, plus the rule-specific
   evidence the definitions state; rule-level and location-level not-applicable results are reported separately from
-  findings with their reason (`no_chord_map`, `no_key`, `no_phrase_end`, `unknown_chord`).
+  findings with their reason (`no_chord_map`, `no_key`, `no_phrase_end`, `unknown_chord`, and `no_upper_pair` for
+  `vl.spacing_upper` in a passage of fewer than three voices, the reason name of the fixture labels).
 - **FR-004**: `key.estimate` MUST support the profiles `kk`, `temperley` (Pearson) and `as` (Euclidean, values marked
   unverified in the output as definitions 12.1 requires), default `kk`, with duration-weighted input, margin, runner-up,
   ties and null results per D7, and the product parameters `bass_weight` 1.0 and `final_root_boost` none.
@@ -171,8 +175,9 @@ reference to product code.
 ### Measurable Outcomes
 
 - **SC-001**: 100% of the hand-worked examples of the definitions (rules 3a-11g and key 12a-12d) give the stated result.
-- **SC-002**: 415 of 415 development passages score with 0 mismatches (rule passages, worked examples, key passages and
-  contradictions).
+- **SC-002**: all 415 development passages are checked; the 247 rule and worked-example passages score with 0
+  mismatches on every rule (and rule passages on their not-applicable sets); the 168 key and contradiction passages each
+  give one well-formed key result, with per-profile correctness reported.
 - **SC-003**: 100% of findings written on the development split validate against the section 15 field table.
 - **SC-004**: The frozen list covers 100% of the files under the reference directory and the frozen check detects 4 of 4
   planted defects.

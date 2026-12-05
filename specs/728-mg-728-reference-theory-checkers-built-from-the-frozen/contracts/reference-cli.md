@@ -44,11 +44,12 @@ internals.
 Two findings match when rule_id, subtype, voices and tick are equal, and for `cad.type` also iac_reason and
 none_reason. Rule passages: findings of each `expected` rule equal the expected list (as a multiset), no finding of any
 `expected_absent` rule, and the rule-level not-applicable set equals `rules_not_applicable`. Worked examples: findings
-of every rule except `key.estimate` equal `expected`. Key and contradiction passages: `key.estimate` over all voices is
-correct by definitions section 12.
+of every rule except `key.estimate` equal `expected`. Key and contradiction passages: one `key.estimate` over all
+voices; its correctness by definitions section 12 is counted per profile and reported (not a pass condition).
 
 ## Not applicable
 
 Rule level (`tick: null`): `no_chord_map` (chords empty) and `no_key` (key null) for vl.unresolved_leading_tone,
-vl.unresolved_seventh and cad.type; `no_phrase_end` for cad.type. Location level (`tick` set): `unknown_chord` for a
+vl.unresolved_seventh and cad.type; `no_phrase_end` for cad.type; `no_upper_pair` for
+vl.spacing_upper with fewer than three voices. Location level (`tick` set): `unknown_chord` for a
 boundary or phrase end that touches an unknown span.
