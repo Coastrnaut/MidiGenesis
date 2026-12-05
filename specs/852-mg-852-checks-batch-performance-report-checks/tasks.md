@@ -48,7 +48,7 @@ parity cases.
 ## Phase 6: Polish and verification
 
 - [ ] T017 Test-count check: `ctest --preset windows-msvc-release -N -R "^(perf\.studio_baseline_checker|perf\.studio_baseline_record|perf\.performance_gate_checker|perf\.performance_gate_record|governance\.r6_repo_check_batch_parity)"` reports Total Tests: 5
-- [ ] T018 Run the named tests plus the other 11 checker/record tests and `governance.r6_repo_check_helpers` in windows-msvc-release; core-release build and tests skipped (B6, gate covers)
+- [ ] T018 Run the named tests plus the other 11 checker/record tests and `governance.r6_repo_check_helpers` in windows-msvc-release; core-release build and tests skipped (B6, gate covers); `git grep -nE "windows\.h|<Windows|cmd |powershell"` over the new files of tools/repo_check/checks/ and tests/repo_check/batches/r6-276.cmake finds nothing (FR-009)
 - [ ] T019 Merge main, build Release, run the full Release ctest (`-j 8`, below normal), rerun load timeouts alone
 - [ ] T020 Write the evidence under .autonomy/evidence/MG-852/ (command, exit code, log sha256, revision; no home paths) and confirm `grep -c "\- \[ \]" specs/852-mg-852-checks-batch-performance-report-checks/checklists/*.md` prints 0
 - [ ] T021 Final report (P9)
