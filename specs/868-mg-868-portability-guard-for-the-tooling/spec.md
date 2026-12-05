@@ -151,8 +151,9 @@ self-test pass.
 - **FR-005**: The self-test (CTest `governance.r6_tooling_portable_selftest`) MUST plant at least one hit per rule
   (including a `windows.h` include in `tools/` and a `powershell` call in a CTest driver) and the non-hit cases of
   User Story 3, and pass only when every case gives the expected verdict.
-- **FR-006**: The check MUST be standard C++20 inside `mg_repo_check` (Qt-free, offline, starts no process, writes
-  nothing to the repository) and finish in under 5 seconds on the repository on the gate machine.
+- **FR-006**: The check MUST be standard C++20 inside `mg_repo_check` (Qt-free, offline with zero outbound
+  connections and no provider contact or spend (0 USD), starts no process, writes nothing to the repository) and finish
+  in under 5 seconds on the repository on the gate machine.
 - **FR-007**: The evidence file `.autonomy/evidence/MG-868/portability.md` MUST record the scan result on the merged
   tree, the allowlist with reasons, and every hit found in the current tree with its disposition (allowlisted, made
   portable or follow-up).
