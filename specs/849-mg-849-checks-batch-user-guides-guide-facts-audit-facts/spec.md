@@ -68,7 +68,7 @@ passes, and the parity record shows equal verdicts for old and new on the curren
    `docs.song_album_guide_mg640` runs, **Then** the tools are started by the CMake driver under a time limit, their
    catalogues are read from their live output (never from a copy), and the check prints
    `song album guide: S steps, C commands, T tools, M metrics, P presets checked; 0 defects` with the same numbers the
-   Python check printed.
+   Python check printed (15 steps, 31 commands, 23 tools, 10 metrics, 1 preset on the tree the feature started from).
 
 ---
 
@@ -137,7 +137,8 @@ the before/after `ctest -N` name lists are identical.
 - A guide or input file cannot be read: the same message and exit code as the Python check (exit 2 for an unreadable
   Round 3 guide or an unknown guide name; `missing <file>` findings for the audit field sources).
 - A product tool for the song and album guide is missing, fails or exceeds its time limit (120 s per call): the check
-  exits 2 with `song album guide: catalogue unavailable: ...` or `song album guide: tool not found: ...`.
+  exits 2 with `song album guide: catalogue unavailable: ...` or `song album guide: tool not found: ...`; each of the
+  two song and album tests keeps its 300 s limit.
 - `--write` (regenerate the guide's reference block) refuses while other defects exist, as before; it is run by a person
   through the same CMake driver, never by a CTest.
 - The blanket privacy phrase list that the guide fact checker used to load from the provider privacy checker is kept in
@@ -168,10 +169,13 @@ code, log sha256 and revision in `summary.md`.
 ### Functional Requirements
 
 - **FR-001**: `mg_repo_check` MUST provide the subcommands `guide-facts` (`--guide NAME`, `--self-test`),
-  `guide-audit-facts` (`--self-test`), `audit-fields` (`--self-test`) and `song-album-guide` (`--self-test`, `--write`,
-  `--guide PATH`, reading catalogue files written by the driver), each also accepting `--root`.
+  `guide-audit-facts` (`--self-test`), `audit-fields` (`--self-test`) and `song-album-guide` (`--catalogue DIR` with
+  the catalogue files written by the driver, `--guide PATH`, `--write`, and the live-catalogue self-test as the run
+  mode `self-test`, which the driver passes when the old `--self-test` was requested), each also accepting `--root`;
+  parity-only options (`--text`, `--plant`) are listed in contracts/cli.md.
 - **FR-002**: Each subcommand MUST print the same defect and summary lines, with the same exit codes (0 pass, 1
-  defects, 2 unreadable input, missing tool or catalogue, or usage error), as the script it replaces.
+  defects, 2 unreadable input, missing tool or catalogue, or usage error), as the script it replaces; no new exit code
+  or output channel is introduced.
 - **FR-003**: Starting the product tools for the song and album guide (usage texts, MCP `tools/list` over stdio with
   pagination, a fresh workspace, the metric catalogue and the preset list), their time limits and environment MUST be
   handled by a CMake script driver; the C++ program starts no process.
