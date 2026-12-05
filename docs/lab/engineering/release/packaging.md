@@ -53,8 +53,8 @@ transcripts, `opengl32sw.dll`, `d3dcompiler_47.dll`, unused SQL drivers.
 
 Qt 6.5 or newer, MSVC x64 kit; the development host uses Qt 6.11.1, the hosted CI workflow installs Qt 6.8.3. All
 modules are used under LGPL-3.0 and deployed as separate, unmodified DLLs. Source of truth: `cmake/MidiGenesisQt.cmake`
-(`MG_QT_COMPONENTS`), `src/gui/CMakeLists.txt` and `tests/CMakeLists.txt`; `scripts/release_docs_check.py` compares this
-table with them.
+(`MG_QT_COMPONENTS`), `src/gui/CMakeLists.txt` and `tests/CMakeLists.txt`; `mg_repo_check release-docs` (CTest
+`governance.release_docs`) compares this table with them.
 
 | Module | Group | Used for |
 |---|---|---|

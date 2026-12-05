@@ -1,0 +1,32 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-4/build/windows-msvc
+      Start 827: governance.source_register_negative
+      Start 831: governance.protocol_negative
+      Start 825: governance.research_register
+      Start 824: governance.evaluation_protocol_negative
+      Start 793: governance.provider_privacy_negative
+      Start 829: research.review_gate_negative
+      Start 830: governance.protocol
+      Start 823: governance.evaluation_protocol
+ 1/12 Test #830: governance.protocol .......................   Passed    0.38 sec
+      Start 828: research.review_gate
+ 2/12 Test #823: governance.evaluation_protocol ............   Passed    0.44 sec
+      Start 792: governance.provider_privacy
+ 3/12 Test #829: research.review_gate_negative .............   Passed    0.70 sec
+      Start 826: governance.source_register_duplicates
+ 4/12 Test #828: research.review_gate ......................   Passed    0.46 sec
+      Start 741: governance.r6_repo_check_batch_parity
+ 5/12 Test #792: governance.provider_privacy ...............   Passed    0.41 sec
+ 6/12 Test #825: governance.research_register ..............   Passed    0.94 sec
+ 7/12 Test #826: governance.source_register_duplicates .....   Passed    0.32 sec
+ 8/12 Test #741: governance.r6_repo_check_batch_parity .....   Passed    0.31 sec
+ 9/12 Test #831: governance.protocol_negative ..............   Passed    1.56 sec
+10/12 Test #793: governance.provider_privacy_negative ......   Passed    3.24 sec
+11/12 Test #824: governance.evaluation_protocol_negative ...   Passed    3.56 sec
+12/12 Test #827: governance.source_register_negative .......   Passed    5.66 sec
+
+100% tests passed out of 12
+
+Label Time Summary:
+governance    =   5.98 sec*proc (2 tests)
+
+Total Test time (real) =   5.77 sec

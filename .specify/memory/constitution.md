@@ -96,7 +96,7 @@ Amendment 2.2.0 (2026-12-01): owner amendment for Round 4 (MG-585). Principle II
 default; the studio offers AI generation first with the safeguards stated there (no outbound connection before
 acceptance, cloud consent recorded, announced offline fallback, no automatic provider switch, no automatic resend of
 uncertain requests). Principle II is unchanged: the composition core still works fully offline. Rationale: the owner
-asked for an AI-first studio with a visible offline fallback. Verified by `scripts/online_offer_docs_check.py` and the
-offline probe's `pre-acceptance` check.
+asked for an AI-first studio with a visible offline fallback. Verified by `mg_repo_check online-offer-docs` (CTest
+`docs.online_offer_policy`) and the offline probe's `pre-acceptance` check.
 
 **Version**: 2.2.0 | **Ratified**: 2026-11-29 | **Last Amended**: 2026-12-01

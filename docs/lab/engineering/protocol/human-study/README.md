@@ -1,7 +1,7 @@
 # Human evaluation study package (MG-285)
 
 **Status: owner-blocked. No study has been run. No participant exists. No rating exists.** The machine-readable
-record is [status.json](status.json); `scripts/protocol_check.py` refuses a status record that claims participants,
+record is [status.json](status.json); `mg_repo_check protocol` refuses a status record that claims participants,
 ratings or results while the study is not collected, and [../human-evidence.json](../human-evidence.json) stays
 `pending` until the owner records an owner-run study there.
 
@@ -90,7 +90,7 @@ All wording is original; no standardized questionnaire is copied. Usability answ
 
 ## 5. Session plan (owner)
 
-1. Freeze preregistration v2: `python -I scripts/protocol_check.py freeze 2 --by <name>`.
+1. Freeze preregistration v2: `mg_repo_check protocol freeze 2 --by <name>`.
 2. Generate the arm outputs (A0..A3; A4 only with owner consent, credentials and budget) for the 10 holdout prompts
    x 3 seeds through the sealed final-evaluation procedure of the comparative benchmark (MG-286). Nothing in this
    folder reads the holdout file.

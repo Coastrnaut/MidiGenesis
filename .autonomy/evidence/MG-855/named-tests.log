@@ -1,0 +1,29 @@
+Test project <slot>/build/windows-msvc
+      Start 741: governance.r6_repo_check_helpers
+      Start 827: docs.panel_reference_negative
+      Start 835: governance.round4_accessibility_gate_negative
+      Start 742: governance.r6_repo_check_batch_parity
+      Start 833: docs.round4_scripted_journeys_negative
+      Start 831: docs.songwriter_guide_ab_negative
+      Start 834: governance.round4_accessibility_gate
+      Start 826: docs.panel_reference
+ 1/12 Test #826: docs.panel_reference ............................   Passed    0.38 sec
+      Start 832: docs.round4_scripted_journeys
+ 2/12 Test #834: governance.round4_accessibility_gate ............   Passed    0.40 sec
+      Start 829: docs.prompt_kit_ab_negative
+ 3/12 Test #831: docs.songwriter_guide_ab_negative ...............   Passed    0.43 sec
+      Start 830: docs.songwriter_guide_ab_mg628
+ 4/12 Test #833: docs.round4_scripted_journeys_negative ..........   Passed    0.44 sec
+      Start 828: docs.prompt_kit_ab_mg625
+ 5/12 Test #742: governance.r6_repo_check_batch_parity ...........   Passed    0.49 sec
+ 6/12 Test #835: governance.round4_accessibility_gate_negative ...   Passed    0.52 sec
+ 7/12 Test #827: docs.panel_reference_negative ...................   Passed    0.64 sec
+ 8/12 Test #832: docs.round4_scripted_journeys ...................   Passed    0.41 sec
+ 9/12 Test #828: docs.prompt_kit_ab_mg625 ........................   Passed    0.37 sec
+10/12 Test #830: docs.songwriter_guide_ab_mg628 ..................   Passed    0.38 sec
+11/12 Test #829: docs.prompt_kit_ab_negative .....................   Passed    0.42 sec
+12/12 Test #741: governance.r6_repo_check_helpers ................   Passed   61.10 sec
+
+100% tests passed out of 12
+
+Total Test time (real) =  61.28 sec

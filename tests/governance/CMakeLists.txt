@@ -33,9 +33,7 @@ if(Python3_FOUND)
     # B6 governance.qt_free_core(_selftest): mg_repo_check qt-free-core, tests/repo_check/batches/r6-272.cmake (MG-848).
     # MG-336 governance.edit_paths(_negative): mg_repo_check edit-paths, tests/repo_check/batches/r6-260.cmake (MG-836).
     # MG-144 governance.threat_model(_negative): mg_repo_check threat-model, tests/repo_check/batches/r6-272.cmake (MG-848).
-    # MG-145: frozen preregistration, sealed holdout, reproducibility manifest and pending human evidence
-    add_test(NAME governance.protocol_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_protocol_check.py")
-    add_test(NAME governance.protocol COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/protocol_check.py" check)
+    # MG-145 governance.protocol(_negative): mg_repo_check protocol, tests/repo_check/batches/r6-278.cmake (MG-854).
     # MG-146: round-2 gate audit (fabricated/stale passes, spec completeness, dependency chain) and owner review
     add_test(NAME governance.round2_audit COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/mg_unittest_parallel.py" "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_round2_audit.py")
     # MG-146 governance.owner_review: mg_ledger owner-review --check, tests/ledger_cpp/CMakeLists.txt (MG-839).
@@ -128,14 +126,8 @@ if(Python3_FOUND)
     add_test(NAME governance.r6_stats_parity COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/runner/test_stats_parity.py"
              --core-tests "$<TARGET_FILE:mg_core_tests>")
     set_tests_properties(governance.r6_stats_parity PROPERTIES LABELS governance PASS_REGULAR_EXPRESSION "r6_stats_parity: OK" TIMEOUT 300)
-    # MG-140: research source register (offline structural check + negative cases on temp copies)
-    add_test(NAME governance.research_register COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_research_check.py")
-    # RP-174: one-file-per-entry source register (register/), duplicate and union-merge-damage validator, shim,
-    # migration round trip and temp-repo merge cases.
-    add_test(NAME governance.source_register_duplicates COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/source_register_check.py")
-    set_tests_properties(governance.source_register_duplicates PROPERTIES LABELS governance PASS_REGULAR_EXPRESSION "source register: 0 errors, [0-9]+ warnings")
-    add_test(NAME governance.source_register_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_source_register_check.py")
-    set_tests_properties(governance.source_register_negative PROPERTIES LABELS governance TIMEOUT 300)
+    # MG-140 governance.research_register: mg_repo_check research-register; RP-174 governance.source_register_duplicates
+    # and governance.source_register_negative: mg_repo_check source-register; tests/repo_check/batches/r6-278.cmake (MG-854).
     # MG-303 ux.task_analysis(_negative): mg_repo_check task-analysis, tests/repo_check/batches/r6-270.cmake (MG-846).
     # MG-290: research backlog (items, evidence, sources, before/after measurements against the committed reports)
     add_test(NAME governance.research_backlog COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/research_backlog.py" check)
@@ -159,11 +151,8 @@ if(Python3_FOUND)
     # MG-315 governance.evaluation_protocol(_negative): mg_repo_check evaluation-protocol, tests/repo_check/batches/r6-275.cmake (MG-851).
     # MG-540 governance.accessibility_review(_negative): mg_repo_check accessibility-review, tests/repo_check/batches/r6-271.cmake (MG-847).
     # MG-541 governance.accessibility_claims(_negative): mg_repo_check accessibility-claims, tests/repo_check/batches/r6-272.cmake (MG-848).
-    # MG-608: Round 4 accessibility gate report (surfaces from the gate test, owner rows pending, no unsupported claims).
-    add_test(NAME governance.round4_accessibility_gate COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/round4_accessibility_gate_check.py")
-    set_tests_properties(governance.round4_accessibility_gate PROPERTIES PASS_REGULAR_EXPRESSION "round4 accessibility gate: OK surfaces=18")
-    add_test(NAME governance.round4_accessibility_gate_negative COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/round4_accessibility_gate_check.py" --self-test)
-    set_tests_properties(governance.round4_accessibility_gate_negative PROPERTIES PASS_REGULAR_EXPRESSION "round4 accessibility gate selftest: all 6 defects detected")
+    # MG-608 governance.round4_accessibility_gate(_negative): mg_repo_check round4-accessibility-gate,
+    # tests/repo_check/batches/r6-279.cmake (MG-855).
     # MG-495 governance.provider_privacy(_negative): mg_repo_check provider-privacy, tests/repo_check/batches/r6-272.cmake (MG-848).
     # MG-301: final reconciliation (negative suite on synthetic temp repositories; live integrity verify, where
     # pending features are listed as next actions and only integrity errors fail)
@@ -194,54 +183,20 @@ if(Python3_FOUND)
     set_tests_properties(governance.reconcile_no_side_effects PROPERTIES PASS_REGULAR_EXPRESSION "reconcile no side effects: OK" TIMEOUT 600
         ENVIRONMENT "MG_REPO_CHECK_EXE=$<TARGET_FILE:mg_repo_check>")
     # MG-581 governance.handoff(_negative): mg_repo_check handoff, tests/repo_check/batches/r6-275.cmake (MG-851).
-    # MG-579: release and packaging documentation (Qt modules equal the build, owner decisions, owner-only checks
-    # separated, README accuracy, no publication claim)
-    add_test(NAME governance.release_docs COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/release_docs_check.py")
-    set_tests_properties(governance.release_docs PROPERTIES PASS_REGULAR_EXPRESSION "release docs: OK")
-    add_test(NAME governance.release_docs_negative COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/release_docs_check.py" --self-test)
-    set_tests_properties(governance.release_docs_negative PROPERTIES PASS_REGULAR_EXPRESSION "release docs selftest: all [0-9]+ defects detected" TIMEOUT 300)
+    # MG-579: governance.release_docs and governance.release_docs_negative moved to tests/repo_check/batches/r6-277.cmake
+    # (mg_repo_check release-docs, MG-853).
 
     # MG-304..MG-308 research.round3_*: mg_repo_check round3-research, tests/repo_check/batches/r6-274.cmake (MG-850).
-    # MG-300: documentation checker driven by the built tools (verified examples, count markers, generated MGL pages,
-    # removed-model rule, internal links, sample compositions) and its negative self-test.
-    # midigenesis_ws needs Qt (mg_workspace_qt): the Qt-free core preset has no such target and skips the CLI examples.
-    set(_mg_docs_ws_args)
-    if(TARGET midigenesis_ws)
-        set(_mg_docs_ws_args --ws $<TARGET_FILE:midigenesis_ws>)
-    endif()
-    add_test(NAME docs.check COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/docs_check.py"
-        --midigenesis $<TARGET_FILE:midigenesis> --mcp $<TARGET_FILE:midigenesis_mcp> --metric-tool $<TARGET_FILE:mg_core_tests> --program metric_tool
-        ${_mg_docs_ws_args})
-    set_tests_properties(docs.check PROPERTIES TIMEOUT 900 PASS_REGULAR_EXPRESSION "docs check: [0-9]+ blocks/[0-9]+ commands verified, .*[^0-9] 0 defects")
-    # MG-572: midigenesis_ws (mg_workspace_qt) needs the Qt runtime and its SQL driver plugin, as workspace.ws_cli_process.
-    set_tests_properties(docs.check PROPERTIES ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
-    # MG-149 follow-up: docs/mgl/grammar.md names every lexer keyword (src/mgl/lexer.cpp) and every mgl example in it
-    # validates with the built CLI; negative self-test injects one defect per rule.
-    add_test(NAME docs.mgl_grammar_complete COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/check_mgl_grammar_doc.py"
-        --midigenesis $<TARGET_FILE:midigenesis>)
-    set_tests_properties(docs.mgl_grammar_complete PROPERTIES TIMEOUT 300
-        PASS_REGULAR_EXPRESSION "mgl grammar doc: OK keywords=[0-9]+ examples=[0-9]+ validated=[1-9]")
-    add_test(NAME docs.mgl_grammar_complete_negative COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/check_mgl_grammar_doc.py"
-        --midigenesis $<TARGET_FILE:midigenesis> --self-test)
-    set_tests_properties(docs.mgl_grammar_complete_negative PROPERTIES TIMEOUT 300
-        PASS_REGULAR_EXPRESSION "mgl grammar doc selftest: all [0-9]+ defects detected")
+    # MG-300, MG-149: docs.check, docs.check_negative, docs.mgl_grammar_complete and docs.mgl_grammar_complete_negative
+    # moved to tests/repo_check/batches/r6-277.cmake (mg_repo_check docs-check and mgl-grammar-doc through the job driver,
+    # MG-853).
     # MG-572..MG-574 docs.round3_guide_*: mg_repo_check round3-guides, tests/repo_check/batches/r6-274.cmake (MG-850).
-    # MG-605: panel reference generated from the MG-584 IA catalogue; fails on an undocumented, extra or stale entry.
-    add_test(NAME docs.panel_reference COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/panel_reference.py")
-    set_tests_properties(docs.panel_reference PROPERTIES PASS_REGULAR_EXPRESSION "panel reference: [0-9]+ entries, [0-9]+ groups, 0 defects")
-    add_test(NAME docs.panel_reference_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_panel_reference.py")
-    set_tests_properties(docs.panel_reference_negative PROPERTIES PASS_REGULAR_EXPRESSION "panel reference selftest: all [0-9]+ defects detected")
-    # MG-606: Round 4 scripted journeys summary, rendered from the task success record (scripted, not a usability result).
-    add_test(NAME docs.round4_scripted_journeys COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/round4_journeys_report.py")
-    set_tests_properties(docs.round4_scripted_journeys PROPERTIES PASS_REGULAR_EXPRESSION "round4 scripted journeys: OK journeys=8 runs=3")
+    # MG-605 docs.panel_reference(_negative) and MG-606 docs.round4_scripted_journeys(_negative): mg_repo_check
+    # panel-reference and round4-journeys, tests/repo_check/batches/r6-279.cmake (MG-855).
     # docs.audit_fields(_selftest) and docs.guide_audit_facts(_negative) moved to tests/repo_check/batches/r6-273.cmake
     # (mg_repo_check audit-fields and guide-audit-facts, MG-849).
-    add_test(NAME docs.round4_scripted_journeys_negative COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/round4_journeys_report.py" --self-test)
-    set_tests_properties(docs.round4_scripted_journeys_negative PROPERTIES PASS_REGULAR_EXPRESSION "round4 scripted journeys selftest: all 5 defects detected")
     # MG-604 docs.round4_guide_mg604 and docs.round3_guides_negative: mg_repo_check round3-guides,
     # tests/repo_check/batches/r6-274.cmake (MG-850).
-    add_test(NAME docs.check_negative COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_docs_check.py" $<TARGET_FILE:midigenesis>)
-    set_tests_properties(docs.check_negative PROPERTIES TIMEOUT 900 PASS_REGULAR_EXPRESSION "docs check selftest: all [0-9]+ defects detected")
     # MG-019: oracle.rng_reference moved to tests/oracles/stats/Register.cmake (C++ oracle, MG-863).
     # test_ledger.py writes a private .autonomy/evidence/_selftest-<pid>-<id>.log per case; baseline_negative copies
     # cited .autonomy evidence. The lock keeps the two apart without serializing the whole suite (baseline_negative
@@ -252,8 +207,8 @@ if(Python3_FOUND)
     # and oracle.validity_statistics moved to tests/oracles/stats/Register.cmake (C++ oracle, MG-863).
     # Round 3 UX/design document checks (MG-309..MG-313).
     include("${CMAKE_CURRENT_SOURCE_DIR}/round3_ux.cmake")
-    # Round 3 research review gate (MG-316).
-    include("${CMAKE_CURRENT_SOURCE_DIR}/round3_research.cmake")
+    # Round 3 research review gate (MG-316) research.review_gate(_negative): mg_repo_check research-review,
+    # tests/repo_check/batches/r6-278.cmake (MG-854).
     # Round 3 documentation guides (MG-575..MG-577): moved to tests/repo_check/batches/r6-273.cmake (mg_repo_check
     # guide-facts, MG-849).
     # Round 4 and Round 5 research notes (MG-583, MG-613): tests/repo_check/batches/r6-274.cmake (MG-850).

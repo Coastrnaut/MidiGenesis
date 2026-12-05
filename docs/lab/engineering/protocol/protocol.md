@@ -1,7 +1,7 @@
 # Round-2 experimental protocol (MG-145)
 
 This protocol fixes how round-2 improvements will be judged. It was written before any round-2 tuning
-(MG-273 onward). `scripts/protocol_check.py` enforces it, and CTest runs that check as `governance.protocol`
+(MG-273 onward). `mg_repo_check protocol` enforces it, and CTest runs that check as `governance.protocol`
 and `governance.protocol_negative`.
 
 | File | Content |
@@ -45,7 +45,7 @@ and `governance.protocol_negative`.
 3. The holdout file must match the hash committed in every frozen version.
 4. No declared tuning path may contain a holdout identifier or holdout prompt text.
 5. Every outcome must name a registered metric or a defined rating scale.
-6. A reproducibility manifest must pin the source revision, the frozen preregistration version, the arm, the prompt, the seed, the engine and metric-registry versions, and the output hashes. Validate one with `protocol_check.py manifest FILE`.
+6. A reproducibility manifest must pin the source revision, the frozen preregistration version, the arm, the prompt, the seed, the engine and metric-registry versions, and the output hashes. Validate one with `mg_repo_check protocol manifest FILE`.
 7. The human-evidence record contains only owner-run studies. While it is pending it must contain nothing.
 
 ## Limitations
