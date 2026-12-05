@@ -47,10 +47,10 @@ Independent test: `ctest -R "^governance\.r6_repo_check_batch_parity$"`; `git ls
 ## Phase 6: Polish and verification
 
 - [x] T020 Portability scan of the new files (no windows.h, Win32, COM, cmd, powershell, process start) recorded in .autonomy/evidence/MG-846/portability.txt
-- [ ] T021 Merge main (commit at once), configure, build Release, test-count check `ctest -N -R "<section regex>"` = 8
-- [ ] T022 Run the named tests and the 16 switched tests plus the smoke (Qt, via ctest) in windows-msvc-release; then the full Release ctest (-j 8, below normal); rerun load timeouts alone
-- [ ] T023 Core-release build and tests: skipped (B6, the lead's gate covers)
-- [ ] T024 Write .autonomy/evidence/MG-846/summary.md (command, exit code, log sha256, revision per log); checklist count 0
+- [x] T021 Merge main (commit at once), configure, build Release, test-count check `ctest -N -R "<section regex>"` = 8 (anchored with `$`: 8; the unanchored form also lists the 3 `_negative` tests, 11)
+- [x] T022 Run the named tests and the 16 switched tests plus the smoke (Qt, via ctest) in windows-msvc-release; then the full Release ctest (-j 8, below normal); rerun load timeouts alone
+- [x] T023 Core-release build and tests: skipped (B6, the lead's gate covers)
+- [x] T024 Write .autonomy/evidence/MG-846/summary.md (command, exit code, log sha256, revision per log); checklist count 0
 - [ ] T025 Final report (P9)
 
 ## Dependencies
