@@ -224,6 +224,7 @@ void MainWindow::applySpendSafety(qt::ProviderChainOptions& o, const std::string
     const qt::StudioProviderPrefs prefs = qt::loadStudioProviderPrefs(*s);
     o.budget = qt::studioChainLimits(prefs, derived);
     o.prices = qt::priceTableFor(prefs);
+    o.unpricedApproved = prefs.allowUnpricedBillable;  // RP-179 C12-R1: the recorded approval (Provider studio), never automatic
     if (auto open = doc_->workerStoreFactory()) {
         ws::BudgetLimitValues recordOnly;  // the person's limits are enforced by the chain's budget layer
         recordOnly.currency = prefs.currency.toStdString();
@@ -243,15 +244,23 @@ void MainWindow::applySpendSafety(qt::ProviderChainOptions& o, const std::string
     }
 }
 
+void MainWindow::applyStudioPricing(qt::ProviderChainOptions& o) const {
+    std::unique_ptr<QSettings> s(settingsPath().isEmpty() ? new QSettings() : new QSettings(settingsPath(), QSettings::IniFormat));
+    const qt::StudioProviderPrefs prefs = qt::loadStudioProviderPrefs(*s);
+    o.prices = qt::priceTableFor(prefs);
+    o.unpricedApproved = prefs.allowUnpricedBillable;
+}
+
 QString MainWindow::spendSafetyKey() const {
     std::unique_ptr<QSettings> s(settingsPath().isEmpty() ? new QSettings() : new QSettings(settingsPath(), QSettings::IniFormat));
     const qt::StudioProviderPrefs p = qt::loadStudioProviderPrefs(*s);
     auto num = [](const std::optional<double>& v) { return v ? QString::number(*v, 'g', 17) : QStringLiteral("-"); };
-    return QStringLiteral("%1|%2|%3|%4|%5|%6|%7|%8")
+    return QStringLiteral("%1|%2|%3|%4|%5|%6|%7|%8|%9")
         .arg(p.budgetMaxRequests)
         .arg(p.budgetMaxTotalTokens)
         .arg(QString::number(p.budgetMaxCost, 'g', 17), p.priceModel, num(p.inputPerMTok), num(p.outputPerMTok), p.currency)
-        .arg(doc_->workerStoreFactory() ? QString::number(quintptr(doc_->workspaceService()), 16) : QStringLiteral("none"));
+        .arg(doc_->workerStoreFactory() ? QString::number(quintptr(doc_->workspaceService()), 16) : QStringLiteral("none"))
+        .arg(p.allowUnpricedBillable ? 1 : 0);  // RP-179 C12-R1
 }
 
 Status MainWindow::loadSongPaused() {  // MG-525: same material and key as Play, without starting playback
@@ -1374,7 +1383,9 @@ int MainWindow::composeWithProvider(const QString& prompt, std::uint64_t seed, c
             self->statusBar()->showMessage(QString::fromStdString(n.text));
         }, Qt::QueuedConnection);
     };
-    return startProviderComposeJob(tr("Plan with Claude and compose"), [c = *cfg, p, t, seed, pool = models_->accountPool(), sink,
+    qt::ProviderChainOptions pricing;
+    applyStudioPricing(pricing);
+    return startProviderComposeJob(tr("Plan with Claude and compose"), [c = *cfg, p, t, seed, pricing, pool = models_->accountPool(), sink,
                                                                  factory = providerFactory_](JobContext ctx) -> Result<Composition> {
         qt::ClaudeConfig jc = c;
         jc.cancelRequested = [flag = ctx.cancel] { return flag->load(); };  // MG-175: cancelling the job stops the request
@@ -1385,6 +1396,8 @@ int MainWindow::composeWithProvider(const QString& prompt, std::uint64_t seed, c
         o.claude = jc;
         o.accounts = pool;
         o.accountNotices = sink;
+        o.prices = pricing.prices;  // RP-179 C12-R1: no silent send to an unpriced billable model
+        o.unpricedApproved = pricing.unpricedApproved;
         auto built = factory->build(std::move(o));
         if (!built) return built.error();
         qt::ProviderChain& provider = *built.value();
@@ -1443,10 +1456,14 @@ int MainWindow::composeWithLocalLlm(const QString& prompt, std::uint64_t seed, c
         cfg->consent = [e = consentEpoch_, epoch = consentEpoch_->load()] { return e->load() == epoch; };
     }
     const std::string p = prompt.toStdString(), t = title.toStdString();
-    return startProviderComposeJob(tr("Plan with local LLM and compose"), [c = *cfg, p, t, seed, factory = providerFactory_](JobContext ctx) -> Result<Composition> {
+    qt::ProviderChainOptions pricing;
+    applyStudioPricing(pricing);
+    return startProviderComposeJob(tr("Plan with local LLM and compose"), [c = *cfg, p, t, seed, pricing, factory = providerFactory_](JobContext ctx) -> Result<Composition> {
         qt::ProviderChainOptions o;  // MG-482: shared pipeline (MG-486: consent per the explicit loopback policy)
         o.entry = qt::ProviderEntryPoint::StudioComposeLocal;
         o.local = c;
+        o.prices = pricing.prices;  // RP-179 C12-R1: a non-loopback endpoint is billable
+        o.unpricedApproved = pricing.unpricedApproved;
         auto built = factory->build(std::move(o));
         if (!built) return built.error();
         qt::ProviderChain& provider = *built.value();

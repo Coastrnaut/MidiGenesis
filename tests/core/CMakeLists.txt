@@ -396,6 +396,22 @@ mg_apply_flags(r6_role_request_journalled_check)
 add_test(NAME core.r6_role_request_journalled COMMAND mg_core_tests r6_role_request_journalled_check)
 set_tests_properties(core.r6_role_request_journalled PROPERTIES PASS_REGULAR_EXPRESSION "r6_role_request_journalled_check: OK" TIMEOUT 120)
 
+# RP-179 C12-R1 (chore): the spend preflight is an estimate. core.budget_estimate_vs_recorded compares the preflight
+# input estimate with the provider-reported input tokens of the MG-286 real Claude run (copies in tests/fixtures/r6/spend_safety/mg286) (documented tolerance
+# +/-25 %, deviations reported) and rebuilds first requests with the bench code; core.budget_price_missing_admission:
+# a billable request without a price is refused with budget.price_missing unless the person's recorded approval admits
+# it. Committed files and scripted providers only: Qt-free, no network, 0 USD.
+mg_test_program(mg_core_tests budget_estimate_vs_recorded_check r6/spend_safety/budget_estimate_vs_recorded_check.cpp)
+target_link_libraries(budget_estimate_vs_recorded_check PRIVATE mg_core)
+mg_apply_flags(budget_estimate_vs_recorded_check)
+add_test(NAME core.budget_estimate_vs_recorded COMMAND mg_core_tests budget_estimate_vs_recorded_check "${PROJECT_SOURCE_DIR}")
+set_tests_properties(core.budget_estimate_vs_recorded PROPERTIES PASS_REGULAR_EXPRESSION "budget_estimate_vs_recorded_check: OK" TIMEOUT 120)
+mg_test_program(mg_core_tests price_missing_admission_check r6/spend_safety/price_missing_admission_check.cpp)
+target_link_libraries(price_missing_admission_check PRIVATE mg_core)
+mg_apply_flags(price_missing_admission_check)
+add_test(NAME core.budget_price_missing_admission COMMAND mg_core_tests price_missing_admission_check)
+set_tests_properties(core.budget_price_missing_admission PROPERTIES PASS_REGULAR_EXPRESSION "price_missing_admission_check: OK" TIMEOUT 120)
+
 # MG-834 (R6-258, RP-178 F5-08): each composer-session proposal names its author (provider only when the proposal's
 # content came from the provider's answer; offline engine; person) and the approval records it. Scripted mock provider,
 # in-memory workspace, Qt-free, every preset, no network, 0 USD.
