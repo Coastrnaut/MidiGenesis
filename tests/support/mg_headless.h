@@ -7,8 +7,13 @@
 //   - QT_PLUGIN_PATH unset or empty -> the Qt plugins folder found at configure time (MG_QT_PLUGINS_DIR). The build
 //     folder holds a partial Qt runtime (Qt6Core.dll deployed next to midigenesis_ws), whose own plugin lookup does not
 //     find the platform plugins;
+//   - Qt runners: QT_FORCE_STDERR_LOGGING unset or empty -> 1. Without a console window (CTest started from an agent, a
+//     service or a gate worktree) Qt on Windows sends QtTest's plain-text log and qDebug/qWarning to OutputDebugString
+//     instead of stdout/stderr, so CTest captured nothing, not even a FAIL! line (chore studio-pages-flake, 2026-12-04:
+//     an intermittent test_studio_pages failure exited 1 with no output). With the variable QtTest writes its log to
+//     stdout and messages go to stderr whether or not a console exists;
 //   - Windows: no critical-error, fault or abort dialogs (SetErrorMode, _set_abort_behavior, WER without UI, CRT debug
-//     reports to stderr). Child processes inherit the error mode and the two variables;
+//     reports to stderr). Child processes inherit the error mode and these variables;
 //   - Qt runners (MG_TEST_RUNNER_QT): a message handler that writes a fatal message (e.g. "no Qt platform plugin could
 //     be initialized") to stderr and exits with code 3 before Qt's own fatal path runs (which may show a message box).
 //     Non-fatal messages go to the previous handler unchanged; QtTest installs its own handler inside qExec;
@@ -164,6 +169,7 @@ inline void prepareHeadlessStart([[maybe_unused]] int argc, [[maybe_unused]] cha
 #endif
 #if defined(MG_TEST_RUNNER_QT)
     if (envIsEmpty("QT_QPA_PLATFORM")) setEnv("QT_QPA_PLATFORM", "offscreen");
+    if (envIsEmpty("QT_FORCE_STDERR_LOGGING")) setEnv("QT_FORCE_STDERR_LOGGING", "1");  // QtTest log on stdout without a console
 #if defined(MG_QT_PLUGINS_DIR)
     if (envIsEmpty("QT_PLUGIN_PATH")) setEnv("QT_PLUGIN_PATH", MG_QT_PLUGINS_DIR);
 #endif
