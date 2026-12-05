@@ -48,9 +48,9 @@
 
 - [x] T016 [P] Write docs/cli/provider-state.md; add the commands and the exit-table row to docs/cli/README.md and docs/lab/reference/cli/studio-cli.md; regenerate docs/lab/reference/cli/command-catalog.md (`r6_studio_catalog_check docs ... --write`)
 - [x] T017 Test-count check: `ctest --preset agent-ninja-release -N -R "^(core\.r6_studio_provider_select|core\.r6_studio_consent_flag|core\.r6_studio_no_fallback|cli\.r6_studio_provider|cli\.r6_studio_provider_state_census)"` lists 5
-- [ ] T018 Run the five named tests, then the full Release ctest (agent-ninja-release, through the build token); the core-release build and tests are the gate's (B6)
-- [ ] T019 Write evidence under .autonomy/evidence/MG-685/ (command, exit code, log sha256, revision; cli transcript)
-- [ ] T020 Checklist count 0 (`grep -c "\- \[ \]" specs/685-*/checklists/*.md`), merge main, final report
+- [x] T018 Run the five named tests, then the full Release ctest (agent-ninja-release, through the build token); the core-release build and tests are the gate's (B6)
+- [x] T019 Write evidence under .autonomy/evidence/MG-685/ (command, exit code, log sha256, revision; cli transcript)
+- [x] T020 Checklist count 0 (`grep -c "\- \[ \]" specs/685-*/checklists/*.md`), merge main, final report
 
 ## Dependencies
 
