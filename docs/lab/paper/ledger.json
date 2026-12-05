@@ -2,8 +2,8 @@
  "schema": "midigenesis.paper.ledger.v1",
  "scope": "computational-only; no participant research",
  "baseline": "6e97dd06f563ef370748d0d44026196355d76552",
- "current": "RP-180",
- "next_action": "RP-180: Spec Kit flow, oa.py pass support and citation-health data, fact-check agents, five referees, verifiers, answers, integration, regrade",
+ "current": null,
+ "next_action": "RP-180 done. Await engineering commit ids for RP-179/RP-180 chores (Table A1 and paper-code-mismatches rows).",
  "features": [
   {
    "id": "RP-001",
@@ -3454,8 +3454,18 @@
    "kind": "review",
    "priority": "P1",
    "acceptance": "specs/rp-180-review-wave-fact-audit: docs/lab/paper/review2/ with citation-health.json/.md covering every work in sources.json (retracted 0 or flagged, preprints with a found version of record listed), fact-check reports covering every manuscript section with each wrong statement fixed or justified, five referee reports, lit/review-round16-*.json verifications, every new objection answered with a type, claim-strength.md round-2 grades, manuscript 7.1 updated, metered OpenAlex spend within the pass cap, 0 unticked checklist items",
-   "status": "in_progress",
-   "evidence": [],
+   "status": "done",
+   "evidence": [
+    "docs/lab/paper/review2/citation-health.json/.md: 665 register works, 644 looked up (21 without identifier or not indexed), 0 retracted, 58 versions of record found, 0 reference changes needed (citation-health-lead.md), 302 counted works with a citing page, 285 with citing works from 2025 on",
+    "docs/lab/paper/review2/fact-audit-{A..E}.json: 586 statements (531 verified, 30 wrong, 5 unverifiable); fact-fixes.md: every wrong or unverifiable statement fixed, softened or justified; no measured X1-X8 result changed",
+    "docs/lab/paper/review2/{cc,pl,rse,law,daw}.{md,json}: 49 objections (20 major), every claim read by two referees; lit/review-round16-*.json: 58 candidates verified, 14 false or overstated referee statements",
+    "docs/lab/paper/review2/objections.md and answers-H1..H6.md: all 49 answered (a 2, a+b 1, b 32, c 14); 7 counted links added (385 to 392), 31 contrary or context entries; 20 claims x 4 reasons kept",
+    "integrate.py, build_sources.py --offline, test_integrate_redteam.py and scripts/r6/paper/citation_integrity.py pass",
+    "docs/lab/paper/peer-review/claim-strength.md Round 2: A 0, B 15, C 5, D 0 (C06, C15, C16 A to B)",
+    "docs/lab/paper/manuscript.md: 7.1 covers both simulated waves (LLM agents, not people), citation health and the fact audit; lead items applied (validated-language wording, roundtrip as note serialisation, repair content, library reach, reproducibility and licence statements, AI marks, reference-overlap screening, production practice, limitations 13-14)",
+    "docs/lab/paper/review2/oa-calls.jsonl: 706 metered OpenAlex calls, 0.2842 USD of the 0.80 pass cap, 0 refused, no key in logs",
+    "Engineering handoff: 10 findings sent to the engineering session 2026-12-05 (chores #1 and #7, new Round 6 ids for the rest)"
+   ],
    "blockers": [],
    "spec": "specs/rp-180-review-wave-fact-audit"
   }
@@ -4200,6 +4210,11 @@
    "date": "2026-12-05",
    "feature": "RP-180",
    "event": "started: second review wave and fact audit (owner request: more counterarguments, review the facts again, use OpenAlex to build more data)"
+  },
+  {
+   "date": "2026-12-05",
+   "feature": "RP-180",
+   "event": "done: citation health (0 retracted), fact audit (30 wrong fixed), five new referees (49 objections answered), 7 links, regrade A 0 B 15 C 5 D 0, manuscript 7.1"
   }
  ]
 }
