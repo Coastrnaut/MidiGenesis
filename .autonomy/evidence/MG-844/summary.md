@@ -1,12 +1,12 @@
 # MG-844 (R6-268) evidence summary
 
-Branch feat/mg-844-checks-ux-inventory, merged main dc7106908 before the final run; revision recorded at commit time (git log).
+Branch feat/mg-844-checks-ux-inventory, merged main 0c3c4dfa6 (MG-861) before the final run; revision recorded at commit time (git log).
 
 | Step | Command | Result |
 |---|---|---|
 | Configure | cmake --preset windows-msvc | exit 0 (configure-final.log) |
 | Release build | cmake --build --preset windows-msvc-release -j 8 (below normal) | exit 0, 0 errors (build-release-final.log) |
-| Full Release ctest | ctest --preset windows-msvc-release -j 8 (below normal) | 1325/1325 passed, 0 load timeouts (full-release-ctest.log) |
+| Full Release ctest | ctest --preset windows-msvc-release -j 8 (below normal) | 1326/1326 passed, 0 load timeouts (full-release-ctest.log) |
 | Core Release | windows-msvc-core* | skipped (B6, gate covers) |
 | Named tests | ctest -R strict anchors | Total Tests: 4; 11 related tests pass (named-tests.log) |
 | ctest -N names | before vs after, sorted | 0 differences (ctest-names.diff empty) |
@@ -26,6 +26,6 @@ Branch feat/mg-844-checks-ux-inventory, merged main dc7106908 before the final r
 - ctest-names.diff: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
 - red-planted.log: 843ef98e876cbfff70824ecb2bc24ea5c44a40eff44e21fddb17ba23ae71cd1c
 - portability.log: 51d26dababc127c69a60a7a573db3bb07628963fcb5a670b11d1b9760ac32f4c
-- full-release-ctest.log: 9ae358ee4552967b04c4047f44fb64fa467ac596a0989a7505aeba885d2964f8
-- build-release-final.log: 5f6e9463c31337a305825d507a287bc627cb4c71fc768a786a3d9592ab9b5e91
+- full-release-ctest.log: 8c787878869015870f62bca6dc754c71180a8e454cd343a3ee23ec01a46fabe4
+- build-release-final.log: c5941b67d2c76121eec6dc5dad4fd0f0e3717f8c359306d8838bccd8c8527d7a
 - tests/repo_check/parity/r6-268.json: af1cb5fb39a72dca8842bab33552e8f8298827b785776b463c8039210121ffc3

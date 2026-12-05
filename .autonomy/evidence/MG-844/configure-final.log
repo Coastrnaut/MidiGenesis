@@ -2,13 +2,13 @@
 -- MidiGenesis: parallel compile within projects (Multi-ToolTask, MSBuild default process limit across builds)
 -- MidiGenesis: compiler cache not-requested: set MIDIGENESIS_SCCACHE=ON to opt in
 -- MidiGenesis: using Qt 6.11.1 at C:/Qt/6.11.1/msvc2022_64
--- MidiGenesis build provenance: MSVC 19.51.36260.0, /fp default, qt 1, source b92d88e2b250fee2a7e679c98b0f47c523eb697a-dirty
+-- MidiGenesis build provenance: MSVC 19.51.36260.0, /fp default, qt 1, source 5318fdce0637c81672f7289ee9bfbe434e93dac0-dirty
 -- MG-662 link check: mg_studio_cli -> mg_core;mg_mcp; midigenesis_studio_core -> mg_studio_cli;mg_core
 -- MidiGenesis: test runner mg_core_tests holds 332 test programs
 -- MidiGenesis: test runner mg_qt_tests holds 296 test programs
 -- MidiGenesis: test runner mg_studio_tests holds 201 test programs
--- MidiGenesis: Qt code generation turned off for 18 targets that link no Qt
+-- MidiGenesis: Qt code generation turned off for 22 targets that link no Qt
 -- Qt-free guard: mg_core link closure (0 items) reaches no Qt and no network library
--- Configuring done (6.1s)
--- Generating done (82.5s)
+-- Configuring done (3.1s)
+-- Generating done (43.4s)
 -- Build files have been written to: C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc
