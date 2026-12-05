@@ -45,9 +45,10 @@ short tokens
 | `msvc-pragma-lib` | C++ | `#pragma comment(lib` |
 | `win32-call` | C++ | an identifier followed by `(` from the Win32/COM list (CreateProcessA/W, ShellExecute*, WinExec, CoInitialize(Ex), CoCreateInstance, CoUninitialize, LoadLibrary*, GetProcAddress, FreeLibrary, RegOpenKeyEx*, RegQueryValueEx*, RegGetValue*, CreateToolhelp32Snapshot, Process32First/Next(W), GetExtendedTcpTable, GetExtendedUdpTable, WSAStartup, WaitForSingleObject, CreatePipe, CreateFileA/W, CloseHandle, GetModuleFileNameA/W, OpenProcess, TerminateProcess, MultiByteToWideChar, WideCharToMultiByte, SetConsoleOutputCP, GetStdHandle, SetConsoleMode, GetEnvironmentVariableA/W, SHGetKnownFolderPath, SHGetFolderPathA/W) or the .NET `gcnew` keyword |
 | `shell-launch` | C++ | `system`, `_wsystem`, `popen`, `_popen`, `_wpopen`, `_spawn*`, `_wspawn*`, `_exec*`, `_wexec*`, `execv*`, `execl*`, `posix_spawn*`, `fork` followed by `(`, not a member call (`.`/`->` before it) |
-| `shell-command` | CMake | an argument (unquoted, quoted or bracket) whose first whitespace-separated word is `powershell`, `pwsh`, `cmd.exe`, `wmic`, `taskkill` or `tasklist` (optionally with `.exe` and a path prefix), or ends in `.ps1`, `.bat`, `.cmd`, `.vbs`; or `cmd`/`cmd.exe` followed by a `/c` or `/k` argument |
+| `shell-command` | CMake | an argument (unquoted, quoted or bracket) whose first whitespace-separated word is `powershell`, `pwsh`, `cmd.exe`, `wmic`, `taskkill` or `tasklist` (optionally with `.exe` and a path prefix), or is a one-word argument ending in `.ps1`, `.bat`, `.cmd`, `.vbs` outside the path-data commands (file, if, elseif,
+while, string, list, message, cmake_path, get_filename_component, configure_file, install); or `cmd`/`cmd.exe` followed by a `/c` or `/k` argument |
 | `win-cmake` | CMake | `include_external_msproject(`, `WINDOWS_REGISTRY`, a `[HKEY_` registry path |
-| `win-import-lib` | CMake | an argument of `target_link_libraries`/`link_libraries` equal (case-insensitive, optional `.lib`) to a Windows system library: kernel32, user32, advapi32, shell32, ole32, oleaut32, uuid, ws2_32, iphlpapi, wininet, winhttp, wbemuuid, comsuppw, psapi, shlwapi, userenv, dbghelp, crypt32, bcrypt, ntdll |
+| `win-import-lib` | CMake (tooling build files only: tools/, tests/oracles/, tests/repo_check/, cmake/) | an argument of `target_link_libraries`/`link_libraries` equal (case-insensitive, optional `.lib`) to a Windows system library: kernel32, user32, advapi32, shell32, ole32, oleaut32, uuid, ws2_32, iphlpapi, wininet, winhttp, wbemuuid, comsuppw, psapi, shlwapi, userenv, dbghelp, crypt32, bcrypt, ntdll |
 | `shell-script-file` | any | a guarded file with a Windows shell script suffix |
 
 ### Lexers
@@ -70,6 +71,7 @@ short tokens
 | `tools/repo_check/CMakeLists.txt` | win-import-lib | permanent | links iphlpapi and ws2_32 (inside `if(WIN32)`) for offline_probe_os.cpp only |
 | `tools/ledger/process.cpp` | shell-launch | permanent | C++20 has no process API; mg_ledger starts git through the C library popen in this one file (MG-837); follow-up candidate |
 | `tests/cmake/musicxml_xsd_test.cmake`, `tests/cmake/mcp_musicxml_xsd_test.cmake` | shell-command | temporary (MG-860) | still call PowerShell for the MSXML/.NET XSD validator until MG-860 replaces it with the libxml2 validator; present only while those files call PowerShell |
+| `tests/cli/CMakeLists.txt`, `tests/mcp/CMakeLists.txt` | shell-command | temporary (MG-860) | pass scripts/validate_musicxml.ps1 to the XSD driver until MG-860 replaces it |
 | `cmake/owner/` | - | exclusion (out of scope) | owner-only scripts with their own portability check (governance.owner_scripts, MG-865) |
 | `scripts/owner/hyperv-clean-vm.ps1` | - | exclusion (out of scope) | the one PowerShell exception: Hyper-V has no portable interface (MG-865) |
 
@@ -123,6 +125,10 @@ See [contracts/tooling-portable.md](contracts/tooling-portable.md).
   not tooling, and are out of scope.
 - Registration lives in a batch file (tests/repo_check/batches/r6-292.cmake) and tests/governance/CMakeLists.txt gets
   a pointer comment, so concurrent features editing the governance list conflict minimally.
+- Implementation round 1 (2026-12-05) refined two rules after the first scan of the tree: product test programs under
+  tests/ link psapi, advapi32 and user32 (product build, native Windows by the constitution), so win-import-lib covers
+  only the tooling's own build files; tests/repo_check/r6-284/lab_bin_driver.cmake reads and tests the env.cmd/env.ps1
+  files the lab drop writes, so a script name counts only as a one-word argument outside path-data commands.
 - Checks not needed elsewhere: Python and PowerShell files outside the guarded area are MG-869's guard.
 
 ## Constitution Check
