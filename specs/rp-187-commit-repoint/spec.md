@@ -151,7 +151,8 @@ reproducibility statement carries the sentence.
   map. docs/lab/paper/v2/deviation-log.md is not used.
 - **FR-007**: Generated round 6 files change only through the generator sources under docs/lab/round6/tools/ and only
   where the source text does not render into a hash-pinned output; the generator is run twice with byte-identical
-  results, and the round 6 validator gives 0 errors with all 42 entry hashes unchanged.
+  results (a source edit that changes a pinned output is reverted before commit and its id counted as derived from
+  pinned text), and the round 6 validator gives 0 errors with all 42 entry hashes unchanged.
 - **FR-008**: Every manifest entry that records the current hash of a changed file is re-hashed with that manifest's
   rule (raw or LF-normalised sha256) and a dated note.
 - **FR-009**: Research self-checks that read changed data (the RP-167 report check) pass after the change.
@@ -177,7 +178,9 @@ reproducibility statement carries the sentence.
   that renders from a pinned output (each counted and named in the report).
 - **SC-002**: 100% of exempt frozen files are byte-identical; the Round 6 validator reports 0 errors and 42/42 entry
   hashes unchanged; the decision-rules sha256 equals `0167073dc26c1ef423de0ee4e58a86adcf638d8fa4daf4c8d3d44017880babcd`.
-- **SC-003**: 0 committed files contain an old-to-new pair table or the map.
+- **SC-003**: 0 committed files contain an old-to-new pair table or the map: after the change, no committed line of
+  the feature's diff or of specs/rp-187-commit-repoint/ holds an old id together with its mapped new id, and status.md
+  holds counts only.
 - **SC-004**: The generator gives byte-identical output in two runs and equals the committed files.
 - **SC-005**: Every replaced token is the same length as before (diff shows only same-length hex changes, plus the
   dated notes).
@@ -186,7 +189,11 @@ reproducibility statement carries the sentence.
 ## Assumptions
 
 - The map is complete for every commit that existed before the rewrite; content at a new id equals content at the
-  mapped old id, so every statement about a cited commit stays true.
+  mapped old id outside `.autonomy/evidence`, `.autonomy/checkpoints` and `.autonomy/logs` (removed from history by
+  the rewrite and kept local only), so every statement about cited source, test, build or docs content stays true.
+  Checked before the change: for the pin and 60 random map pairs, `git diff --name-only <old> <new>` lists only paths
+  under those three folders. Citations of evidence files under those folders keep their path; the files are local
+  only since 2026-12-05 (noted in the dated notes).
 - Engineering's derived copies of the round 6 proposal (its plan, its ledger) kept the old ids on purpose; research
   keeps the proposal unchanged so the engineering governance comparison stays green.
 - Snapshot records (a review citing a commit at a time, the RP-167 data mined at a revision) describe the same content
