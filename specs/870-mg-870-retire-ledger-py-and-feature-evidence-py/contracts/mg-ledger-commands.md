@@ -1,6 +1,7 @@
 # Contract: mg_ledger current, real, summary
 
-All three accept the global `--root DIR` and honour `MG_LEDGER_PATH`, `MG_PLAN_PATH`, `MG_LEDGER_NOW`.
+All three accept the global `--root DIR` and honour `MG_LEDGER_PATH`, `MG_PLAN_PATH`, `MG_LEDGER_NOW`. A usage error
+(missing or extra argument, unknown option) prints the usage on stderr and exits 2, as for the other commands.
 
 ## `mg_ledger current ID`
 
@@ -15,7 +16,6 @@ All three accept the global `--root DIR` and honour `MG_LEDGER_PATH`, `MG_PLAN_P
   (nothing on stdout), exit 1, nothing saved.
 - Runs the validator on the result; an error naming ID prints `REFUSED ...` and exits 1 without saving; otherwise saves
   and exits 0. Exit codes and messages equal ledger.py on the pinned commit (fixtures).
-- Usage errors exit 2.
 
 ## `mg_ledger summary`
 
