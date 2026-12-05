@@ -1,7 +1,8 @@
 #pragma once
 // Shared text rules of the handoff checks (MG-851, R6-275): the parts scripts/round5_handoff_check.py imported from
-// scripts/handoff_check.py (section, FENCE, EMAIL, PROFILE) and the attribution patterns both took from
-// scripts/quality_gate.py, plus Python-faithful helpers for the planted cases (ledger edits, literal and line edits).
+// scripts/handoff_check.py (section, FENCE, EMAIL, PROFILE) and the attribution patterns both took from the
+// quality-gate scan (quality_gate.cpp, was scripts/quality_gate.py), plus Python-faithful helpers for the planted
+// cases (ledger edits, literal and line edits).
 // Header-only so the batch adds no entry to a shared source list. Portable standard C++20; no process start, no
 // network. No subcommand is registered here.
 #include <optional>
@@ -84,7 +85,7 @@ inline bool hasProfile(const std::string& line) {
     return std::regex_search(line, rx);
 }
 
-// quality_gate.ATTRIBUTION (verbatim copy; the words are joined from fragments there as here).
+// the quality-gate ATTRIBUTION patterns (verbatim copy; the words are joined from fragments there as here).
 inline bool hasAttribution(const std::string& text) {
     static const std::regex a(std::string(R"(\bco-auth)") + "ored-by", std::regex::icase);
     static const std::regex b(std::string(R"(\bgenerated\s+with\s+)") + R"(claude\s+code)", std::regex::icase);

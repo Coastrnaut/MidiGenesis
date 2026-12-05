@@ -17,7 +17,7 @@
   "provenance_license": "Documentation paraphrased; nothing copied.",
   "design_hypothesis": "The registered test set of a preset at a commit is obtained without building; comparing it with the names in the gate log detects tests that never ran.",
   "alternatives": "Count only the summary total (misses a swapped or dropped test); parse CMakeLists (misses globbed and conditional tests).",
-  "test": "scripts/gate_evidence_check.py --self-test (missing and extra test cases); ctest-list evidence in .autonomy/evidence/MG-570/",
+  "test": "mg_repo_check gate-evidence selftest (CTest governance.gate_evidence_negative) (missing and extra test cases); ctest-list evidence in .autonomy/evidence/MG-570/",
   "decision": "MG-570: verify compares each gate test log with the ctest -N list of the same preset produced at the gated commit and refuses missing, extra or other-revision lists.",
   "informs": [
     "MG-570"
