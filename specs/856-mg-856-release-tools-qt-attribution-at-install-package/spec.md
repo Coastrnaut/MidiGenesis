@@ -163,7 +163,8 @@ ZIP and launch handling is exercised by `governance.r6_install_without_python` o
   in `.autonomy/evidence/MG-856/`).
 - **SC-002**: 100% of the parity cases (current tree plus every planted case) give equal verdicts for old and new
   tools; deviations are listed and justified in the parity record.
-- **SC-003**: The test list before and after has 0 differences; the 5 named tests pass in the Release suite.
+- **SC-003**: The test list before and after loses no name and gains only `governance.r6_install_without_python`;
+  the 5 named tests pass in the Release suite.
 - **SC-004**: 0 Python files remain on the packaging path (the four tools and three harnesses are deleted).
 
 ## Assumptions
