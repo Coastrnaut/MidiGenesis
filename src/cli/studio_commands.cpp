@@ -125,6 +125,7 @@ void addBuiltinCommands(Registry& r) {
            {0, 1, 2, 3, 4, 5, 6, 7}, cmdSnapshot});
     r.add({"do", "run one mg.workspace.command/1 command as the person (--params: its params)",
            [](const Json& params) { return isWriteCommand(doCommandName(params)); }, false, {0, 1, 2, 3, 4, 5, 7}, cmdDo});
+    addAuditCommands(r);
 }
 
 }  // namespace mg::studio

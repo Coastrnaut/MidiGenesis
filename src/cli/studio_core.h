@@ -85,6 +85,9 @@ struct CommandRow {
     bool needsPersistentStore = false;
     std::vector<int> exitCodes;  // declared exit codes; every one must be in exitTable() and 0, 1, 2 are required
     Handler handler;
+    // MG-677: the command needs no song; without --project/--input it runs on an empty in-memory workspace and the
+    // envelope's revision and content_hash are null. Trailing member, so existing row initialisers stay valid.
+    bool songOptional = false;
 };
 
 class Registry {
@@ -104,6 +107,7 @@ private:
 
 // info, snapshot, do (src/cli/studio_commands.cpp).
 void addBuiltinCommands(Registry& r);
+void addAuditCommands(Registry& r);  // MG-677 (R6-043): audit export (src/cli/studio_audit.cpp)
 const Registry& builtinRegistry();
 
 // What a handler sees: the opened song, its params and the run options.
