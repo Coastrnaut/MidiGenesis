@@ -1,7 +1,7 @@
 {
  "claim": "C15",
  "claim_text": "Explicit harmonic context and motifs can improve defined melody-structure measures.",
- "revised_claim": "Explicit harmonic context and motif/theme plans make defined melody-structure measures (chord-tone and consonance ratios, recurrence of planned themes, phrase repetition) controllable and checkable against human-referenced target bands; they are guards, not quality scores: pushing the harmonicity control past a moderate setting slightly lowered listener ratings in one study (DeepChoir; no test reported), meeting a repetition target did not improve listening scores (MeloForm), recurrence of a planned theme is not development, and some learned generators match imposed repetition structure without a plan (30 s string-quartet excerpts). Explicit per-part pitch ranges make registral separation and part crossing checkable, which is one cue for perceived part segregation alongside timbre; the literature does not show that range bounds reduce collisions in generated music, and the cited listening results do not show perceived quality for MidiGenesis output, whose current genre bands are calibrated on its own output rather than on human corpora.",
+ "revised_claim": "Explicit harmonic context and motif/theme plans make defined melody-structure measures (chord-tone and consonance ratios, recurrence of planned themes, phrase repetition) settable by the generator and checkable against human-referenced target bands ('settable' means steerable through the generator's parameters, not user controllability as people rate it, which is untested); they are guards, not quality scores: pushing the harmonicity control past a moderate setting slightly lowered listener ratings in one study (DeepChoir; no test reported), meeting a repetition target did not improve listening scores (MeloForm), recurrence of a planned theme is not development, and some learned generators match imposed repetition structure without a plan (30 s string-quartet excerpts). Explicit per-part pitch ranges make registral separation and part crossing checkable, which is one cue for perceived part segregation alongside timbre; the literature does not show that range bounds reduce collisions in generated music, and the cited listening results do not show perceived quality for MidiGenesis output, whose current genre bands are calibrated on its own output rather than on human corpora. These measures assume 12-tone equal temperament, major/minor functional tonality, chord labels and a regular metre; their bands do not transfer to modal, microtonal or non-functional repertoires.",
  "reasons": [
   {
    "id": "C15-R1",
@@ -345,6 +345,16 @@
       "date": "2026-12-03",
       "by": "RP-094"
      }
+    },
+    {
+     "work_key": "doi:10.1609/aies.v9i3.43269",
+     "title": "Missing Melodies: AI Music Generation and its \"Nearly\" Complete Omission of the Global South (Mehta, Chauhan, Choudhury; AIES 2026)",
+     "locator": "AIES abstract (p.1); Introduction (pp.1-2); region-wise section",
+     "finding": "Over more than one million hours of audio datasets and 200+ papers, about 86% of dataset hours and over 88% of researchers (AIES abstract; 93% of papers in the Introduction) focus on Global North music; Global South genres are 14.6% of data hours; about 51% of surveyed papers are symbolic generation, which the authors argue cannot capture improvisation, ornamentation and microtonality.",
+     "bearing": "Scope, not measure validity (verifier: partial): the field's data and research base is skewed toward Global North music, which motivates stating the repertoire scope of chord-relative pitch measures; the paper does not test chord-tone, consonance or tonal-distance measures. Cited for the skew only.",
+     "revision": 4,
+     "redteam_note": "RP-179 mir-04",
+     "music_domain": true
     }
    ],
    "note": "Revision 2: MuseGAN removed as a support link (no explicit chord context; tiny untested shuffle effect) and recorded as contrary; Dai finding corrected (0.84-0.94; melody result untested); CMT and Genchel et al. added after full-text reading. Round 3 (review-round3-C15): MPB Corpus and Classical NCT counted; MPB, NCT and Dai labelled direct under the C15 definition (measured on symbolic music); Reed accepted as contrary with the plain-triad wording; counts 5 counted / 5 direct (5 / 2 under a stricter generation-tested definition). Red team RP-152 (2026-12-03): verdict stands; DeepChoir, Ji et al. and Lehmkuhl et al. merged as contrary (awaiting re-review); revised_text adds label validity and target bands. Round 4 (review-round4-C15): Lehmkuhl restated (distributional metrics tracked rankings; Sec 3), Ji locator fixed and cited as assertion, DeepChoir caveat (slight, untested, one study) added to revised_text, must_answer band compared with Choi and NCT only, Genchel contrary provenance added; counts unchanged 5 counted / 5 direct. Round 5 (review-round5-C15): must_answer band comparison corrected (no human reference uses the same measure; harmony.chord_tone_ratio counts on-beat notes of all pitched parts); every redteam_response item coded; Genchel contrary access added. Counts 5 / 5.",
@@ -427,7 +437,7 @@
   {
    "id": "C15-R2",
    "text": "Because motif transformations encode continuity.",
-   "revised_text": "Because explicit motif/theme conditioning produces recurrence of the planned material that can be verified against the known plan (theme consistency, form-control accuracy); recurrence is not development, and automatic discovery of transformed occurrences without the plan remains error-prone (occurrence F1 below 0.5 in a 2025 polyphonic benchmark), so such counts must carry their detection error.",
+   "revised_text": "Because explicit motif/theme conditioning produces recurrence of the planned material that can be verified against the known plan (theme consistency, form-control accuracy); recurrence is not development, and automatic discovery of transformed occurrences without the plan remains error-prone (occurrence F1 below 0.5 in a 2025 polyphonic benchmark), so such counts must carry their detection error and a chance base rate: without any motif prompt, 36.8% of pieces from one learned model already contained the motif at least once, against 92.3% with the prompt (MotiGen, pooled over 24 common, mid-frequency and rare motifs).",
    "status": "narrowed",
    "links": [
     {
@@ -537,6 +547,29 @@
      "verdict": "partial (not countable for R2; context only)",
      "review_status": "reviewed: partial, indirect, not counted for R2 (independent-review-round3-C15, 2026-12-03): shows recurrence in human film themes but tests no conditioning or development operation, so it fails the why test for R2",
      "change": "round 3: verdict partial on R2 (context only), counterevidence corrected for motto themes, per review-round3-C15"
+    },
+    {
+     "work_key": "arxiv:2609.32788",
+     "title": "Getting Motif-ated: Controllable AI Compositions from Injected Motif Prompts",
+     "authors": "Chao Peter Yang; Cynthia Rudin; Yue Jiang; Simon Mak; Stephen Ni-Hahn",
+     "year": 2026,
+     "venue": "arXiv preprint",
+     "doi": "",
+     "arxiv": "2609.32788",
+     "openalex": "W7214808661",
+     "url": "https://arxiv.org/abs/2609.32788",
+     "version": "arXiv v1 preprint",
+     "access": "full_text",
+     "locator": "Sec 1 (p.2); Sec 3.1 motif pool; Sec 4 and 4.1 (pp.5-6); Table 1 (p.6)",
+     "finding": "With injected motif prompts, containment (the motif present at least once) was 92.3% [90.7, 93.7] and faithfulness 93.0%, with 0.25 motifs per measure; plain fine-tuning reached 79.4%; with no motif prompt the base rate was 36.8% [34.1, 39.5] and 0.06 motifs per measure, pooled over 24 motifs stratified by corpus frequency (8 top-10, 8 mid, 8 rare) x 50 pieces (n = 1200). The text on p.5 gives 35.9% for the base rate.",
+     "entailment": "Explicit motif conditioning produces recurrence of the planned material that can be verified against the known motif, and the verification needs the chance rate at which the pattern occurs without conditioning.",
+     "context": "Learned NotaGen-style symbolic model fine-tuned for motif prompts; detection by the authors' interval extractor.",
+     "limitations": "Preprint; learned model, not a procedural engine; containment counts at least one occurrence (recurrence shows only in motifs per measure); detection by the authors' own extractor; no listening study; base rate pooled over common, mid and rare motifs.",
+     "directness": "direct",
+     "counterevidence": "Naive prompting of pretrained models ignored untrained prompt lines (Sec 1), so conditioning must be trained or enforced.",
+     "music_domain": true,
+     "review": "review-round15-mir (supports, direct)",
+     "redteam_note": "RP-179 mir-06"
     }
    ],
    "contrary": [
@@ -694,6 +727,12 @@
      "response": "Accepted: origin/main a3408665 .autonomy/ledger.json records MG-630 state pass (batch gate 20261203T181655Z); qualifier now '(MG-630)'; '; Within' -> '; within'. No count or verdict change.",
      "action": "argument_note corrected; wording_log entry",
      "answer_type": "c"
+    },
+    {
+     "finding": "RP-179 mir-06 (mir referee): Recurrence counts of a planned motif need a chance base rate, not only a detection error.",
+     "response": "R2 now requires a chance base rate beside the detection error and cites MotiGen (verified link, supports, direct): 36.8% without a motif prompt against 92.3% with it, pooled over 24 common, mid and rare motifs (not 'common motifs' as the referee wrote).",
+     "action": "links; revised_text",
+     "answer_type": "b"
     }
    ]
   },
@@ -920,6 +959,29 @@
       "by": "RP-096"
      },
      "verdict": "partial (not countable for R3; boundary perception in audio of one style, context only)"
+    },
+    {
+     "work_key": "arxiv:2610.02837",
+     "title": "How Far Back Should a Transformer Look? Repetition and Copying in Music Sequence Models",
+     "authors": "Amir Fathi",
+     "year": 2026,
+     "venue": "arXiv preprint",
+     "doi": "",
+     "arxiv": "2610.02837",
+     "openalex": "W7220388238",
+     "url": "https://arxiv.org/abs/2610.02837",
+     "version": "arXiv v1 preprint",
+     "access": "full_text",
+     "locator": "Abstract (p.1); Sec I contributions; Sec IX Conclusion",
+     "finding": "Extending context from 6 to 336 tokens cut NLL by 71% on Nottingham and 71% on O'Neill's folk tunes; overwriting the earlier occurrence removes the gain, a copy baseline recovers 94% of it, and the repeats come from expanded written repeat signs; on MAESTRO and MusicNet performances the gain was 9% and 18%, mostly reached by 96 tokens.",
+     "entailment": "Recurrence measured on rendered scores with expanded repeats is largely exact copying, so structure measures must separate formal repetition from copying of rendered repeats.",
+     "context": "Predictive modelling with a small causal Transformer on monophonic folk renderings and piano performances.",
+     "limitations": "Preprint, single author; predictive modelling, not generation or listening; monophonic folk corpora.",
+     "directness": "indirect",
+     "counterevidence": "none found",
+     "music_domain": true,
+     "review": "review-round15-mir (supports, indirect)",
+     "redteam_note": "RP-179 mir-07"
     }
    ],
    "contrary": [
@@ -1115,6 +1177,12 @@
      "response": "Accepted after re-reading arxiv-1811.08380.pdf (pdftotext -layout): IV Experiments A Dataset, B Survey, C Hypothesis Test, D Survey Evaluation (n = 106); III-B is Data Representation. Locator and the round-5 response item corrected. Verdict partial unchanged.",
      "action": "locator and round-5 redteam_response text corrected; wording_log entry",
      "answer_type": "c"
+    },
+    {
+     "finding": "RP-179 mir-07 (mir referee): In folk corpora most long-context gain is exact copying of expanded repeat signs, so recurrence on rendered scores partly measures the representation.",
+     "response": "Already answered by R3 ('measures that separate formal repetition from loops'); Fathi 2026 added as verified indirect support (supports). PhraseLDM's 'recurrence rose with memorisation' is not used (verifier: mixes baselines).",
+     "action": "links",
+     "answer_type": "a"
     }
    ]
   },
@@ -1433,7 +1501,10 @@
   "2026-12-04 RP-176 reread (audit/reread-C15.json): reasons[C15-R4] doi:10.1525/mp.2021.38.5.473 music_domain was: '(missing)'; now: 'true'",
   "2026-12-04 RP-176 reread (audit/reread-C15.json): reasons[C15-R4] doi:10.30535/mto.28.3.6 music_domain was: '(missing)'; now: 'true'",
   "2026-12-04 RP-176 reread (audit/reread-C15.json): reasons[C15-R1] arxiv:1907.05208 music_domain was: '(missing)'; now: 'true'",
-  "2026-12-04 RP-176 reread (lead, consistency with audit/reread-C15.json C15-R3 fix): reasons[C15-R2] doi:10.30535/mto.22.1.3 limitations was: 'Single-analyst labels without reliability statistics; the author calls the interpretations speculative and provisional ([57]); orchestral film themes, not generated MIDI; counts thematic types, not computed similarity; tests no conditioning or development operation. The measure is one analyst's categorical labels from film soundtracks, partly transcribed by ear (note 15), and the author concedes others may label boundary cases differently ([58]).'; now: 'Single-analyst labels without reliability statistics; the author calls the interpretations speculative and provisional ([57]); orchestral film themes, not generated MIDI; counts thematic types, not computed similarity; tests no conditioning or development operation. The measure is one analyst's categorical labels from film soundtracks, with examples that cite no source transcribed by the author (note 15), and the author concedes others may label boundary cases differently ([58]).'"
+  "2026-12-04 RP-176 reread (lead, consistency with audit/reread-C15.json C15-R3 fix): reasons[C15-R2] doi:10.30535/mto.22.1.3 limitations was: 'Single-analyst labels without reliability statistics; the author calls the interpretations speculative and provisional ([57]); orchestral film themes, not generated MIDI; counts thematic types, not computed similarity; tests no conditioning or development operation. The measure is one analyst's categorical labels from film soundtracks, partly transcribed by ear (note 15), and the author concedes others may label boundary cases differently ([58]).'; now: 'Single-analyst labels without reliability statistics; the author calls the interpretations speculative and provisional ([57]); orchestral film themes, not generated MIDI; counts thematic types, not computed similarity; tests no conditioning or development operation. The measure is one analyst's categorical labels from film soundtracks, with examples that cite no source transcribed by the author (note 15), and the author concedes others may label boundary cases differently ([58]).'",
+  "2026-12-04 RP-179 hci-09: C15.revised_claim was: 'Explicit harmonic context and motif/theme plans make defined melody-structure measures (chord-tone and consonance ratios, recurrence of planned themes, phrase repetition) controllable and checkable against human-referenced target bands; they are guards, not quality scores: pushing the harmonicity control past a moderate setting slightly lowered listener ratings in one study (DeepChoir; no test reported), meeting a repetition target did not improve listening scores (MeloForm), recurrence of a planned theme is not development, and some learned generators match imposed repetition structure without a plan (30 s string-quartet excerpts). Explicit per-part pitch ranges make registral separation and part crossing checkable, which is one cue for perceived part segregation alongside timbre; the literature does not show that range bounds reduce collisions in generated music, and the cited listening results do not show perceived quality for MidiGenesis output, whose current genre bands are calibrated on its own output rather than on human corpora.'; now: 'Explicit harmonic context and motif/theme plans make defined melody-structure measures (chord-tone and consonance ratios, recurrence of planned themes, phrase repetition) settable by the generator and checkable against human-referenced target bands ('settable' means steerable through the generator's parameters, not user controllability as people rate it, which is untested); they are guards, not quality scores: pushing the harmonicity control past a moderate setting slightly lowered listener ratings in one study (DeepChoir; no test reported), meeting a repetition target did not improve listening scores (MeloForm), recurrence of a planned theme is not development, and some learned generators match imposed repetition structure without a plan (30 s string-quartet excerpts). Explicit per-part pitch ranges make registral separation and part crossing checkable, which is one cue for perceived part segregation alongside timbre; the literature does not show that range bounds reduce collisions in generated music, and the cited listening results do not show perceived quality for MidiGenesis output, whose current genre bands are calibrated on its own output rather than on human corpora.'",
+  "2026-12-04 RP-179 mir-04: C15.revised_claim was: 'Explicit harmonic context and motif/theme plans make defined melody-structure measures (chord-tone and consonance ratios, recurrence of planned themes, phrase repetition) settable by the generator and checkable against human-referenced target bands ('settable' means steerable through the generator's parameters, not user controllability as people rate it, which is untested); they are guards, not quality scores: pushing the harmonicity control past a moderate setting slightly lowered listener ratings in one study (DeepChoir; no test reported), meeting a repetition target did not improve listening scores (MeloForm), recurrence of a planned theme is not development, and some learned generators match imposed repetition structure without a plan (30 s string-quartet excerpts). Explicit per-part pitch ranges make registral separation and part crossing checkable, which is one cue for perceived part segregation alongside timbre; the literature does not show that range bounds reduce collisions in generated music, and the cited listening results do not show perceived quality for MidiGenesis output, whose current genre bands are calibrated on its own output rather than on human corpora.'; now: 'Explicit harmonic context and motif/theme plans make defined melody-structure measures (chord-tone and consonance ratios, recurrence of planned themes, phrase repetition) settable by the generator and checkable against human-referenced target bands ('settable' means steerable through the generator's parameters, not user controllability as people rate it, which is untested); they are guards, not quality scores: pushing the harmonicity control past a moderate setting slightly lowered listener ratings in one study (DeepChoir; no test reported), meeting a repetition target did not improve listening scores (MeloForm), recurrence of a planned theme is not development, and some learned generators match imposed repetition structure without a plan (30 s string-quartet excerpts). Explicit per-part pitch ranges make registral separation and part crossing checkable, which is one cue for perceived part segregation alongside timbre; the literature does not show that range bounds reduce collisions in generated music, and the cited listening results do not show perceived quality for MidiGenesis output, whose current genre bands are calibrated on its own output rather than on human corpora. These measures assume 12-tone equal temperament, major/minor functional tonality, chord labels and a regular metre; their bands do not transfer to modal, microtonal or non-functional repertoires.'",
+  "2026-12-04 RP-179 mir-06: reasons[C15-R2].revised_text was: 'Because explicit motif/theme conditioning produces recurrence of the planned material that can be verified against the known plan (theme consistency, form-control accuracy); recurrence is not development, and automatic discovery of transformed occurrences without the plan remains error-prone (occurrence F1 below 0.5 in a 2025 polyphonic benchmark), so such counts must carry their detection error.'; now: 'Because explicit motif/theme conditioning produces recurrence of the planned material that can be verified against the known plan (theme consistency, form-control accuracy); recurrence is not development, and automatic discovery of transformed occurrences without the plan remains error-prone (occurrence F1 below 0.5 in a 2025 polyphonic benchmark), so such counts must carry their detection error and a chance base rate: without any motif prompt, 36.8% of pieces from one learned model already contained the motif at least once, against 92.3% with the prompt (MotiGen, pooled over 24 common, mid-frequency and rare motifs).'"
  ],
  "redteam_response": {
   "rp": "RP-152",
@@ -1475,6 +1546,18 @@
     "response": "Not applied. The RP-132 spec (FR-011, specs/rp-132-c15-argument/spec.md) requires the Experiments field to name X1-X5 as not bearing, and the node is at the 275-word limit (wc -w on the whole file), so the +2-word Qualifiers rewrite has no offset that keeps FR-011. The current '(MidiGenesis: exact forms)' follows 'transformed-occurrence counts carry detection error' and the R2 argument_note states that no MidiGenesis measure detects varied occurrences or reports a detection error.",
     "action": "no change; reason recorded",
     "answer_type": "a"
+   },
+   {
+    "finding": "RP-179 mir-04 (mir referee): The pitch measures assume 12-tone equal temperament, major/minor tonality, chord labels and a regular metre, and no claim states this repertoire scope.",
+    "response": "Conceded: the claim now states that these measures assume 12-tone equal temperament, major/minor functional tonality, chord labels and a regular metre, and that their bands do not transfer to modal, microtonal or non-functional repertoires. Missing Melodies is a contrary entry on C15-R1 for the data skew only (verifier: partial). C13's scope sentence was added by G1; the manuscript sentence is the lead's.",
+    "action": "C15.revised_claim; reasons[C15-R1].contrary",
+    "answer_type": "c"
+   },
+   {
+    "finding": "RP-179 hci-09 (hci referee): In HCI 'controllable' means rated user controllability; C15 uses it for steerability by the generator.",
+    "response": "'controllable' replaced by 'settable by the generator', with the statement that this is not user controllability as people rate it, which is untested.",
+    "action": "C15.revised_claim",
+    "answer_type": "b"
    }
   ]
  }
