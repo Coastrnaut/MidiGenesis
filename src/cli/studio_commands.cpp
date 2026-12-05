@@ -1,6 +1,6 @@
 // Built-in studio commands (MG-662, R6-061): info, snapshot, do. Later features add one studio_<name>.cpp each and
 // one row through their own add function called from addBuiltinCommands; every row fills its catalog record (MG-684:
-// row.catalog, see studio_core.h) and then regenerates docs/cli/command-catalog.md. Qt-free.
+// row.catalog, see studio_core.h) and then regenerates docs/lab/reference/cli/command-catalog.md. Qt-free.
 #include <filesystem>
 
 #include "studio_core.h"
