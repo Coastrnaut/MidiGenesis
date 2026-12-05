@@ -71,16 +71,16 @@ struct InputError : std::runtime_error {
     using std::runtime_error::runtime_error;
 };
 
-std::string sortedRepr(const std::set<std::string>& s) { return py::reprList(std::vector<std::string>(s.begin(), s.end())); }
+std::string sortedRepr(const std::set<std::string>& s) { return pyt::reprList(std::vector<std::string>(s.begin(), s.end())); }
 
 bool negated(const std::string& text, std::size_t start) {
     const std::string low = asciiLower(std::string_view(text).substr(0, start));
     std::vector<std::string> words;
     std::size_t i = 0;
     while (i < low.size()) {
-        if (py::isWord(low[i]) || low[i] == '\'') {
+        if (pyt::isWord(low[i]) || low[i] == '\'') {
             std::size_t j = i;
-            while (j < low.size() && (py::isWord(low[j]) || low[j] == '\'')) ++j;
+            while (j < low.size() && (pyt::isWord(low[j]) || low[j] == '\'')) ++j;
             words.push_back(low.substr(i, j - i));
             i = j;
         } else {
@@ -104,9 +104,9 @@ std::vector<std::string> sentences(const std::string& t) {
     std::vector<std::string> out;
     std::size_t start = 0, i = 0;
     while (i < t.size()) {
-        if (i > 0 && (t[i - 1] == '.' || t[i - 1] == '!' || t[i - 1] == '?') && py::isSpace(t[i])) {
+        if (i > 0 && (t[i - 1] == '.' || t[i - 1] == '!' || t[i - 1] == '?') && pyt::isSpace(t[i])) {
             std::size_t j = i;
-            while (j < t.size() && py::isSpace(t[j])) ++j;
+            while (j < t.size() && pyt::isSpace(t[j])) ++j;
             if (i > start) out.push_back(t.substr(start, i - start));
             start = i = j;
             continue;
@@ -117,7 +117,7 @@ std::vector<std::string> sentences(const std::string& t) {
     return out;
 }
 
-std::string str(const Json& obj, std::string_view key, const Json& def) { return py::str(py::get(obj, key, def)); }
+std::string str(const Json& obj, std::string_view key, const Json& def) { return pyt::str(pyt::get(obj, key, def)); }
 
 const JsonArray& listOf(const Json& v, const char* what) {
     if (!v.isArray()) throw InputError(std::string(what) + " is not a list");
@@ -127,58 +127,58 @@ const JsonArray& listOf(const Json& v, const char* what) {
 std::vector<std::string> checkMessage(const Json& m, const std::vector<glossary::Avoided>& avoid) {
     std::vector<std::string> errs;
     const std::string mid = str(m, "id", Json("?"));
-    const Json& st = py::get(m, "state", py::emptyObject());
+    const Json& st = pyt::get(m, "state", pyt::emptyObject());
     for (const auto& [k, allowed] : kState) {
-        const Json& v = py::get(st, k, py::nullJson());
+        const Json& v = pyt::get(st, k, pyt::nullJson());
         if (!(v.isString() && allowed.count(v.asString())))
-            errs.push_back("ERROR schema " + mid + ": state." + k + " '" + py::str(v) + "' not in " + sortedRepr(allowed));
+            errs.push_back("ERROR schema " + mid + ": state." + k + " '" + pyt::str(v) + "' not in " + sortedRepr(allowed));
     }
-    const Json& sev = py::get(m, "severity", py::nullJson());
+    const Json& sev = pyt::get(m, "severity", pyt::nullJson());
     if (!(sev.isString() && kSeverity.count(sev.asString())))
-        errs.push_back("ERROR schema " + mid + ": severity '" + py::str(sev) + "' not in " + sortedRepr(kSeverity));
-    if (!py::truthy(py::get(m, "trigger", py::nullJson()))) errs.push_back("ERROR schema " + mid + ": trigger missing");
-    if (!py::truthy(py::get(m, "sources", py::nullJson()))) errs.push_back("ERROR schema " + mid + ": sources missing");
+        errs.push_back("ERROR schema " + mid + ": severity '" + pyt::str(sev) + "' not in " + sortedRepr(kSeverity));
+    if (!pyt::truthy(pyt::get(m, "trigger", pyt::nullJson()))) errs.push_back("ERROR schema " + mid + ": trigger missing");
+    if (!pyt::truthy(pyt::get(m, "sources", pyt::nullJson()))) errs.push_back("ERROR schema " + mid + ": sources missing");
     for (const auto& f : kFields)
-        if (py::strip(str(m, f, py::emptyString())).empty())
+        if (pyt::strip(str(m, f, pyt::emptyString())).empty())
             errs.push_back("ERROR parts " + mid + ": '" + f +
                            "' is empty (what happened, what is safe, what is not saved, what to do)");
-    const std::string save = py::str(py::get(st, "save", py::nullJson()));
-    const bool saveSet = py::get(st, "save", py::nullJson()).isString();
-    if (asciiLower(str(m, "notSaved", py::emptyString())).find("nothing is unsaved") != std::string::npos &&
+    const std::string save = pyt::str(pyt::get(st, "save", pyt::nullJson()));
+    const bool saveSet = pyt::get(st, "save", pyt::nullJson()).isString();
+    if (asciiLower(str(m, "notSaved", pyt::emptyString())).find("nothing is unsaved") != std::string::npos &&
         !(saveSet && (save == "committed" || save == "none")))
         errs.push_back("ERROR saved-claim " + mid + ": 'Nothing is unsaved' requires state.save committed or none");
-    const auto& acts = listOf(py::get(m, "actions", py::emptyArray()), "actions");
+    const auto& acts = listOf(pyt::get(m, "actions", pyt::emptyArray()), "actions");
     if (!(acts.size() >= 1 && acts.size() <= 3))
         errs.push_back("ERROR actions " + mid + ": " + std::to_string(acts.size()) + " actions, 1 to 3 required");
     std::vector<std::string> texts;
-    for (const auto& f : kFields) texts.push_back(str(m, f, py::emptyString()));
+    for (const auto& f : kFields) texts.push_back(str(m, f, pyt::emptyString()));
     for (const auto& a : acts) {
         if (!a.isObject()) throw InputError("action is not an object");
-        const Json& label = py::get(a, "label", py::emptyString());
+        const Json& label = pyt::get(a, "label", pyt::emptyString());
         if (!label.isString()) throw InputError("action label is not a string");
-        const auto words = py::splitWs(label.asString());
+        const auto words = pyt::splitWs(label.asString());
         const std::string first = asciiLower(words.empty() ? std::string() : words[0]);
-        const std::string labelShown = py::str(py::get(a, "label", py::nullJson()));
+        const std::string labelShown = pyt::str(pyt::get(a, "label", pyt::nullJson()));
         if (!kVerbs.count(first)) errs.push_back("ERROR actions " + mid + ": action '" + labelShown + "' must start with a verb");
-        if (!py::truthy(py::get(a, "effect", py::nullJson())))
+        if (!pyt::truthy(pyt::get(a, "effect", pyt::nullJson())))
             errs.push_back("ERROR actions " + mid + ": action '" + labelShown + "' has no effect description");
         texts.push_back(label.asString());
     }
     const auto stOf = [&](const char* k) {
-        const Json& v = py::get(st, k, py::nullJson());
-        return v.isString() ? v.asString() : std::string("\x01") + py::str(v);  // never equal to a state name
+        const Json& v = pyt::get(st, k, pyt::nullJson());
+        return v.isString() ? v.asString() : std::string("\x01") + pyt::str(v);  // never equal to a state name
     };
-    const Json& lastRev = py::get(st, "lastRevision", py::nullJson());
-    const std::string revNeedle = "revision " + py::str(lastRev);
+    const Json& lastRev = pyt::get(st, "lastRevision", pyt::nullJson());
+    const std::string revNeedle = "revision " + pyt::str(lastRev);
     for (const auto& t : texts) {
         for (const auto& s : sentences(t))
             if (claims(kSaved, s) && stOf("save") != "committed" &&
-                !(py::truthy(lastRev) && asciiLower(s).find(revNeedle) != std::string::npos))
+                !(pyt::truthy(lastRev) && asciiLower(s).find(revNeedle) != std::string::npos))
                 errs.push_back("ERROR saved-claim " + mid + ": '" + s + "' claims saved but state.save is '" +
-                               py::str(py::get(st, "save", py::nullJson())) + "'");
+                               pyt::str(pyt::get(st, "save", pyt::nullJson())) + "'");
         if (claims(kDone, t) && stOf("task") != "validated")
             errs.push_back("ERROR done-claim " + mid + ": '" + t + "' claims completion but state.task is '" +
-                           py::str(py::get(st, "task", py::nullJson())) + "'");
+                           pyt::str(pyt::get(st, "task", pyt::nullJson())) + "'");
         if (claims(kListen, t))
             errs.push_back("ERROR listen-claim " + mid + ": '" + t + "' claims listening; the software does not listen");
         if (std::regex_search(t, kMoney) && (stOf("usage") != "reported" || asciiLower(t).find("estimat") == std::string::npos))
@@ -212,23 +212,23 @@ std::string renderSection(const Json& data, const std::string& note) {
     std::vector<std::string> out = {kBegin, "", note, ""};
     for (const auto& m : listOf(at(data, "messages"), "messages")) {
         const Json& st = at(m, "state");
-        out.push_back("#### " + py::str(at(m, "id")));
+        out.push_back("#### " + pyt::str(at(m, "id")));
         out.push_back("");
-        out.push_back("- Title: \"" + py::str(at(m, "title")) + "\" (" + py::str(at(m, "severity")) + "; state save=" +
-                      py::str(at(st, "save")) + ", task=" + py::str(at(st, "task")) + ", usage=" + py::str(at(st, "usage")) +
-                      ", network=" + py::str(at(st, "network")) + ")");
-        out.push_back("- What happened: " + py::str(at(m, "happened")));
-        out.push_back("- What is safe: " + py::str(at(m, "safe")));
-        out.push_back("- Not saved: " + py::str(at(m, "notSaved")));
+        out.push_back("- Title: \"" + pyt::str(at(m, "title")) + "\" (" + pyt::str(at(m, "severity")) + "; state save=" +
+                      pyt::str(at(st, "save")) + ", task=" + pyt::str(at(st, "task")) + ", usage=" + pyt::str(at(st, "usage")) +
+                      ", network=" + pyt::str(at(st, "network")) + ")");
+        out.push_back("- What happened: " + pyt::str(at(m, "happened")));
+        out.push_back("- What is safe: " + pyt::str(at(m, "safe")));
+        out.push_back("- Not saved: " + pyt::str(at(m, "notSaved")));
         std::vector<std::string> acts;
         for (const auto& a : listOf(at(m, "actions"), "actions"))
-            acts.push_back("\"" + py::str(at(a, "label")) + "\" (" + py::str(at(a, "effect")) + ")");
-        out.push_back("- Actions: " + py::join(acts, "; "));
-        if (py::truthy(py::get(m, "today", py::nullJson()))) out.push_back("- Today: " + py::str(m["today"]));
+            acts.push_back("\"" + pyt::str(at(a, "label")) + "\" (" + pyt::str(at(a, "effect")) + ")");
+        out.push_back("- Actions: " + pyt::join(acts, "; "));
+        if (pyt::truthy(pyt::get(m, "today", pyt::nullJson()))) out.push_back("- Today: " + pyt::str(m["today"]));
         out.push_back("");
     }
     out.push_back(kEnd);
-    return py::join(out, "\n");
+    return pyt::join(out, "\n");
 }
 
 int runWith(const Context& ctx, const std::string& note) {
@@ -241,18 +241,18 @@ int runWith(const Context& ctx, const std::string& note) {
     std::vector<std::string> errs;
     std::size_t nl = 0, nm = 0;
     try {
-        const auto mtext = py::readText(ux / "messages.json");
+        const auto mtext = pyt::readText(ux / "messages.json");
         if (!mtext) throw InputError("cannot read messages.json");
         auto parsed = Json::parse(*mtext);
         if (!parsed) throw InputError("messages.json is not valid JSON");
         const Json data = std::move(parsed).value();
-        const auto gtext = py::readText(ux / "glossary.md");
+        const auto gtext = pyt::readText(ux / "glossary.md");
         if (!gtext) throw InputError("cannot read glossary.md");
         const auto avoid = glossary::avoided(glossary::parseGlossary(*gtext).terms);
-        const auto& messages = listOf(py::get(data, "messages", py::emptyArray()), "messages");
-        const auto& labels = listOf(py::get(data, "labels", py::emptyArray()), "labels");
+        const auto& messages = listOf(pyt::get(data, "messages", pyt::emptyArray()), "messages");
+        const auto& labels = listOf(pyt::get(data, "labels", pyt::emptyArray()), "labels");
         std::vector<std::string> ids;
-        for (const auto& m : messages) ids.push_back(py::str(py::get(m, "id", py::nullJson())));
+        for (const auto& m : messages) ids.push_back(pyt::str(pyt::get(m, "id", pyt::nullJson())));
         std::set<std::string> dups;
         for (const auto& x : ids)
             if (std::count(ids.begin(), ids.end(), x) > 1) dups.insert(x);
@@ -262,21 +262,21 @@ int runWith(const Context& ctx, const std::string& note) {
                 errs.push_back("ERROR coverage " + need + ": required message missing");
         std::set<std::pair<std::string, std::string>> have;
         for (const auto& x : labels)
-            have.emplace(py::str(py::get(x, "domain", py::nullJson())), py::str(py::get(x, "label", py::nullJson())));
+            have.emplace(pyt::str(pyt::get(x, "domain", pyt::nullJson())), pyt::str(pyt::get(x, "label", pyt::nullJson())));
         for (const auto& [dom, need] : kRequiredLabels)
             for (const auto& lb : need)
                 if (!have.count({dom, lb})) errs.push_back("ERROR coverage " + lb + ": required " + dom + " label missing");
         for (const auto& x : labels)
-            if (!(py::truthy(py::get(x, "meaning", py::nullJson())) && !py::get(x, "actions", py::nullJson()).isNull() &&
-                  py::truthy(py::get(x, "forbidden", py::nullJson()))))
-                errs.push_back("ERROR schema label " + py::str(py::get(x, "label", py::nullJson())) +
+            if (!(pyt::truthy(pyt::get(x, "meaning", pyt::nullJson())) && !pyt::get(x, "actions", pyt::nullJson()).isNull() &&
+                  pyt::truthy(pyt::get(x, "forbidden", pyt::nullJson()))))
+                errs.push_back("ERROR schema label " + pyt::str(pyt::get(x, "label", pyt::nullJson())) +
                                ": needs meaning, actions and forbidden claims");
         for (const auto& m : messages) {
             const auto more = checkMessage(m, avoid);
             errs.insert(errs.end(), more.begin(), more.end());
         }
         const fs::path docPath = ux / "trust-language.md";
-        const auto text = py::readText(docPath);
+        const auto text = pyt::readText(docPath);
         if (!text) throw InputError("cannot read trust-language.md");
         const auto b = text->find(kBegin), e = text->find(kEnd);
         if (b == std::string::npos || e == std::string::npos) {
@@ -286,7 +286,7 @@ int runWith(const Context& ctx, const std::string& note) {
             const std::string cur = endPos > b ? text->substr(b, endPos - b) : std::string();
             const std::string gen = renderSection(data, note);
             if (write) {
-                if (!py::writeText(docPath, py::replaceAll(*text, cur, gen))) throw InputError("cannot write trust-language.md");
+                if (!pyt::writeText(docPath, pyt::replaceAll(*text, cur, gen))) throw InputError("cannot write trust-language.md");
             } else if (cur != gen) {
                 errs.push_back("ERROR stale trust-language.md: rendered messages differ from messages.json (run render)");
             }

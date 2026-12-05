@@ -65,25 +65,25 @@ long long pyInt(const Json& v) {
         return static_cast<long long>(std::trunc(d));
     }
     if (v.isString()) {
-        const std::string s = py::strip(v.asString());
+        const std::string s = pyt::strip(v.asString());
         std::size_t i = (!s.empty() && (s[0] == '+' || s[0] == '-')) ? 1 : 0;
-        if (i < s.size() && std::all_of(s.begin() + static_cast<std::ptrdiff_t>(i), s.end(), py::isDigit)) return std::stoll(s);
-        throw PyError("invalid literal for int() with base 10: " + py::repr(v.asString()));
+        if (i < s.size() && std::all_of(s.begin() + static_cast<std::ptrdiff_t>(i), s.end(), pyt::isDigit)) return std::stoll(s);
+        throw PyError("invalid literal for int() with base 10: " + pyt::repr(v.asString()));
     }
     throw PyError(std::string("int() argument must be a string, a bytes-like object or a real number, not '") + typeName(v) + "'");
 }
 
 double pyFloat(const Json& v) {
-    if (py::isNumber(v)) return py::number(v);
+    if (pyt::isNumber(v)) return pyt::number(v);
     if (v.isString()) {
-        const std::string s = asciiLower(py::strip(v.asString()));
+        const std::string s = asciiLower(pyt::strip(v.asString()));
         try {
             std::size_t used = 0;
             const double d = std::stod(s, &used);
             if (used == s.size()) return d;
         } catch (const std::exception&) {
         }
-        throw PyError("could not convert string to float: " + py::repr(v.asString()));
+        throw PyError("could not convert string to float: " + pyt::repr(v.asString()));
     }
     throw PyError(std::string("float() argument must be a string or a real number, not '") + typeName(v) + "'");
 }
@@ -92,19 +92,19 @@ bool close(const Json& a, double b) { return std::fabs(pyFloat(a) - b) <= 1e-6; 
 
 // OWNER.match(s): ^MG-\d{3}$ ($ also before a final newline).
 bool ownerOk(const std::string& s) {
-    const std::string t = py::endsWith(s, "\n") ? s.substr(0, s.size() - 1) : s;
-    return t.size() == 6 && py::startsWith(t, "MG-") && py::isDigit(t[3]) && py::isDigit(t[4]) && py::isDigit(t[5]);
+    const std::string t = pyt::endsWith(s, "\n") ? s.substr(0, s.size() - 1) : s;
+    return t.size() == 6 && pyt::startsWith(t, "MG-") && pyt::isDigit(t[3]) && pyt::isDigit(t[4]) && pyt::isDigit(t[5]);
 }
 
 // A hashable key with Python equality (1 == 1.0 == True); dicts and lists are unhashable.
 std::string key(const Json& v) {
-    if (py::isNumber(v)) return "n:" + py::floatRepr(py::number(v));
+    if (pyt::isNumber(v)) return "n:" + pyt::floatRepr(pyt::number(v));
     if (v.isString()) return "s:" + v.asString();
     if (v.isNull()) return "none";
     throw PyError(std::string("unhashable type: '") + typeName(v) + "'");
 }
 
-const Json& get(const Json& o, std::string_view k, const Json& def = py::nullJson()) { return py::get(o, k, def); }
+const Json& get(const Json& o, std::string_view k, const Json& def = pyt::nullJson()) { return pyt::get(o, k, def); }
 
 const JsonArray& list(const Json& v) {
     if (!v.isArray()) throw PyError(std::string("object of type '") + typeName(v) + "' is not a list");
@@ -112,7 +112,7 @@ const JsonArray& list(const Json& v) {
 }
 
 const Json& item(const Json& o, const char* k) {
-    if (!o.isObject() || !o.contains(k)) throw PyError(py::repr(k));
+    if (!o.isObject() || !o.contains(k)) throw PyError(pyt::repr(k));
     return o[k];
 }
 
@@ -136,7 +136,7 @@ Json totalsOf(const JsonArray& steps) {
     t["steps"] = 0;
     for (const auto& s : steps) {
         for (const auto& k : kCountKeys) t[k] += pyInt(item(item(s, "counts"), k.c_str()));
-        t["primary"] += py::truthy(get(s, "primary")) ? 1 : 0;
+        t["primary"] += pyt::truthy(get(s, "primary")) ? 1 : 0;
         t["steps"] += 1;
     }
     Json out = Json::object();
@@ -158,11 +158,11 @@ std::pair<std::size_t, long long> checkReport(const Json& rep, const std::vector
                                               const std::vector<Acceptance>& requireAcceptance) {
     need(get(rep, "schema").isString() && get(rep, "schema").asString() == kSchema, "schema");
     need(get(rep, "scripted").isBool() && get(rep, "scripted").asBool(), "scripted flag");
-    const Json& labelJ = get(rep, "label", py::emptyString());
+    const Json& labelJ = get(rep, "label", pyt::emptyString());
     if (!labelJ.isString()) throw PyError(std::string("argument of type '") + typeName(labelJ) + "' is not iterable");
     const std::string label = labelJ.asString();
     need(label.find("scripted") != std::string::npos && label.find("not a usability result") != std::string::npos, "label");
-    need(!py::strip(py::str(get(rep, "method", py::emptyString()))).empty(), "method");
+    need(!pyt::strip(pyt::str(get(rep, "method", pyt::emptyString()))).empty(), "method");
     const std::string labelLower = asciiLower(label);
     std::vector<std::string> all;
     strings(rep, all);
@@ -179,10 +179,10 @@ std::pair<std::size_t, long long> checkReport(const Json& rep, const std::vector
     const bool countsOnly = countsOnlyJ.asBool();
     const long long runs = pyInt(get(rep, "runs", Json(0)));
     need(runs >= 1, "runs");
-    const Json& host = get(rep, "host", py::emptyObject());
+    const Json& host = get(rep, "host", pyt::emptyObject());
     if (!countsOnly) {
         const Json& b = get(host, "busy_fraction_before");
-        need(py::isNumber(b) && py::number(b) >= 0 && py::number(b) <= 1, "host load");
+        need(pyt::isNumber(b) && pyt::number(b) >= 0 && pyt::number(b) <= 1, "host load");
     }
     const Json& journeysJ = get(rep, "journeys");
     need(journeysJ.isArray() && journeysJ.size() > 0, "journeys");
@@ -195,9 +195,9 @@ std::pair<std::size_t, long long> checkReport(const Json& rep, const std::vector
     for (const auto& a : requireAcceptance) need(hasId(a.journey), "missing journey " + a.journey);
     for (const auto& j : journeys) {
         const Json& jidJ = get(j, "id");
-        const std::string jid = py::str(jidJ);
-        need(ownerOk(py::str(get(j, "feature", py::emptyString()))), jid + ": feature");
-        const auto& jr = list(get(j, "runs", py::emptyArray()));
+        const std::string jid = pyt::str(jidJ);
+        need(ownerOk(pyt::str(get(j, "feature", pyt::emptyString()))), jid + ": feature");
+        const auto& jr = list(get(j, "runs", pyt::emptyArray()));
         need(static_cast<long long>(jr.size()) == runs, jid + ": run count");
         long long attempted = 0, errors = 0, refused = 0, gaps = 0, completed = 0;
         std::optional<Json> firstTotals;
@@ -206,21 +206,21 @@ std::pair<std::size_t, long long> checkReport(const Json& rep, const std::vector
         std::optional<std::vector<std::string>> accConds;
         std::map<std::string, std::set<std::string>> acceptanceSeen;
         for (const auto& r : jr) {
-            const Json& stepsJ = get(r, "steps", py::emptyArray());
-            need(py::truthy(stepsJ), jid + ": run without steps");
+            const Json& stepsJ = get(r, "steps", pyt::emptyArray());
+            need(pyt::truthy(stepsJ), jid + ": run without steps");
             const auto& steps = list(stepsJ);
             bool runErr = false, runGap = false;
             for (const auto& s : steps) {
                 const Json& o = get(s, "outcome");
                 const std::string os = o.isString() ? o.asString() : std::string();
                 need(o.isString() && std::find(kOutcomes.begin(), kOutcomes.end(), os) != kOutcomes.end(),
-                     jid + ": step outcome " + py::str(o));
-                const Json& counts = get(s, "counts", py::emptyObject());
-                need(std::all_of(kCountKeys.begin(), kCountKeys.end(), [&](const std::string& k) { return py::isInt(get(counts, k)); }),
+                     jid + ": step outcome " + pyt::str(o));
+                const Json& counts = get(s, "counts", pyt::emptyObject());
+                need(std::all_of(kCountKeys.begin(), kCountKeys.end(), [&](const std::string& k) { return pyt::isInt(get(counts, k)); }),
                      jid + ": step counts");
                 if (os == "gap") {
-                    need(!py::strip(py::str(get(s, "missing", py::emptyString()))).empty(), jid + ": gap without missing");
-                    need(ownerOk(py::str(get(s, "owner", py::emptyString()))), jid + ": gap owner");
+                    need(!pyt::strip(pyt::str(get(s, "missing", pyt::emptyString()))).empty(), jid + ": gap without missing");
+                    need(ownerOk(pyt::str(get(s, "owner", pyt::emptyString()))), jid + ": gap owner");
                     ++gaps;
                     runGap = true;
                     continue;
@@ -232,19 +232,19 @@ std::pair<std::size_t, long long> checkReport(const Json& rep, const std::vector
                 }
                 if (os == "refused_expected") ++refused;
             }
-            const Json& oraclesJ = get(r, "oracles", py::emptyArray());
-            need(py::truthy(oraclesJ), jid + ": run without oracle");
+            const Json& oraclesJ = get(r, "oracles", pyt::emptyArray());
+            need(pyt::truthy(oraclesJ), jid + ": run without oracle");
             bool oracleFail = false;
-            for (const auto& o : list(oraclesJ)) oracleFail = oracleFail || !py::truthy(get(o, "ok"));
+            for (const auto& o : list(oraclesJ)) oracleFail = oracleFail || !pyt::truthy(get(o, "ok"));
             const std::string expect = (runErr || oracleFail) ? "failed" : (runGap ? "completed_with_gaps" : "completed");
             need(get(r, "outcome").isString() && get(r, "outcome").asString() == expect,
-                 jid + ": run outcome " + py::str(get(r, "outcome")) + " != " + expect);
+                 jid + ": run outcome " + pyt::str(get(r, "outcome")) + " != " + expect);
             std::vector<std::string> conds;
-            for (const auto& a : list(get(r, "acceptance", py::emptyArray()))) {
+            for (const auto& a : list(get(r, "acceptance", pyt::emptyArray()))) {
                 const Json& st = get(a, "status");
-                const std::string cond = py::strip(py::str(get(a, "condition", py::emptyString())));
+                const std::string cond = pyt::strip(pyt::str(get(a, "condition", pyt::emptyString())));
                 const bool stOk = st.isString() && std::find(kAccept.begin(), kAccept.end(), st.asString()) != kAccept.end();
-                need(stOk && !cond.empty() && !py::strip(py::str(get(a, "evidence", py::emptyString()))).empty(),
+                need(stOk && !cond.empty() && !pyt::strip(pyt::str(get(a, "evidence", pyt::emptyString()))).empty(),
                      jid + ": acceptance record");
                 need(std::find(conds.begin(), conds.end(), cond) == conds.end(), jid + ": acceptance condition " + cond + " repeated");
                 conds.push_back(cond);
@@ -259,40 +259,40 @@ std::pair<std::size_t, long long> checkReport(const Json& rep, const std::vector
             else need(conds == *accConds, jid + ": runs list different acceptance conditions");
             if (expect != "failed") ++completed;
             const Json t = totalsOf(steps);
-            need(py::equal(get(r, "totals"), t), jid + ": run totals");
+            need(pyt::equal(get(r, "totals"), t), jid + ": run totals");
             if (!firstTotals) firstTotals = t;
-            else if (!py::equal(t, *firstTotals)) stable = false;
+            else if (!pyt::equal(t, *firstTotals)) stable = false;
             const Json& e = get(r, "elapsed_ms");
             if (countsOnly) {
                 need(e.isNull(), jid + ": timing in counts-only report");
             } else {
-                need(py::isNumber(e) && py::number(e) > 0, jid + ": elapsed");
-                times.push_back(py::number(e));
+                need(pyt::isNumber(e) && pyt::number(e) > 0, jid + ": elapsed");
+                times.push_back(pyt::number(e));
             }
         }
-        const Json& st = get(j, "stats", py::emptyObject());
-        need(py::equal(get(st, "runs"), Json(static_cast<std::int64_t>(runs))) &&
-                 py::equal(get(st, "completed"), Json(static_cast<std::int64_t>(completed))),
+        const Json& st = get(j, "stats", pyt::emptyObject());
+        need(pyt::equal(get(st, "runs"), Json(static_cast<std::int64_t>(runs))) &&
+                 pyt::equal(get(st, "completed"), Json(static_cast<std::int64_t>(completed))),
              jid + ": completed");
         need(close(get(st, "completion_rate", Json(-1)), static_cast<double>(completed) / static_cast<double>(runs)),
              jid + ": completion rate");
-        need(py::equal(get(st, "attempted_steps"), Json(static_cast<std::int64_t>(attempted))) &&
-                 py::equal(get(st, "error_steps"), Json(static_cast<std::int64_t>(errors))),
+        need(pyt::equal(get(st, "attempted_steps"), Json(static_cast<std::int64_t>(attempted))) &&
+                 pyt::equal(get(st, "error_steps"), Json(static_cast<std::int64_t>(errors))),
              jid + ": step totals");
         need(close(get(st, "step_error_rate", Json(-1)),
                    attempted ? static_cast<double>(errors) / static_cast<double>(attempted) : 0.0),
              jid + ": step error rate");
-        need(py::equal(get(st, "refused_expected"), Json(static_cast<std::int64_t>(refused))) &&
-                 py::equal(get(st, "gap_steps"), Json(static_cast<std::int64_t>(gaps))),
+        need(pyt::equal(get(st, "refused_expected"), Json(static_cast<std::int64_t>(refused))) &&
+                 pyt::equal(get(st, "gap_steps"), Json(static_cast<std::int64_t>(gaps))),
              jid + ": refused/gaps");
         need(stable && get(st, "counts_stable").isBool() && get(st, "counts_stable").asBool(),
              jid + ": interaction counts differ between runs");
-        need(py::equal(get(st, "interactions"), firstTotals ? *firstTotals : Json()), jid + ": interactions");
+        need(pyt::equal(get(st, "interactions"), firstTotals ? *firstTotals : Json()), jid + ": interactions");
         if (countsOnly) {
             need(get(st, "time_ms").isNull(), jid + ": time in counts-only report");
         } else {
             const Json& tmJ = get(st, "time_ms");
-            const Json& tm = py::truthy(tmJ) ? tmJ : py::emptyObject();
+            const Json& tm = pyt::truthy(tmJ) ? tmJ : pyt::emptyObject();
             if (times.empty()) throw PyError("no median for empty data");
             need(close(get(tm, "median", Json(-1)), median(times)) &&
                      close(get(tm, "min", Json(-1)), *std::min_element(times.begin(), times.end())) &&
@@ -300,11 +300,11 @@ std::pair<std::size_t, long long> checkReport(const Json& rep, const std::vector
                  jid + ": time statistics");
         }
         std::set<std::string> listed, actual;
-        for (const auto& g : list(get(j, "gaps", py::emptyArray())))
+        for (const auto& g : list(get(j, "gaps", pyt::emptyArray())))
             listed.insert(key(get(g, "step")) + "\x1f" + key(get(g, "owner")));
         for (const auto& r : jr)
             for (const auto& s : list(item(r, "steps")))
-                if (py::equal(item(s, "outcome"), Json("gap"))) actual.insert(key(item(s, "id")) + "\x1f" + key(get(s, "owner")));
+                if (pyt::equal(item(s, "outcome"), Json("gap"))) actual.insert(key(item(s, "id")) + "\x1f" + key(get(s, "owner")));
         need(listed.size() == actual.size(), jid + ": gap list");
         if (record) need(completed == runs, jid + ": not completed in every run");
         for (const auto& a : requireAcceptance) {
@@ -312,7 +312,7 @@ std::pair<std::size_t, long long> checkReport(const Json& rep, const std::vector
             const auto it = acceptanceSeen.find(a.condition);
             const std::set<std::string> seen = it == acceptanceSeen.end() ? std::set<std::string>{} : it->second;
             need(seen == std::set<std::string>{a.status}, jid + ": acceptance " + a.condition + " is " +
-                                                              py::reprList(std::vector<std::string>(seen.begin(), seen.end())) +
+                                                              pyt::reprList(std::vector<std::string>(seen.begin(), seen.end())) +
                                                               ", required " + a.status);
         }
     }
@@ -323,7 +323,7 @@ std::pair<std::size_t, long long> checkReport(const Json& rep, const std::vector
 }
 
 std::optional<Json> loadJson(const fs::path& p, std::string* why) {
-    const auto text = py::readText(p);
+    const auto text = pyt::readText(p);
     if (!text) {
         *why = "cannot read " + utf8(p.filename());
         return std::nullopt;
@@ -356,7 +356,7 @@ int selftest(const fs::path& dir) {
     std::error_code ec;
     for (fs::directory_iterator it(dir, ec), end; !ec && it != end; it.increment(ec)) {
         const std::string n = utf8(it->path().filename());
-        if (py::startsWith(n, "task_success_") && py::endsWith(n, ".json")) names.push_back(n);
+        if (pyt::startsWith(n, "task_success_") && pyt::endsWith(n, ".json")) names.push_back(n);
     }
     std::sort(names.begin(), names.end());
     for (const auto& n : names) {
@@ -399,15 +399,15 @@ int run(const Context& ctx) {
     for (std::size_t i = 1; i < argv.size();) {
         if (argv[i] == "--require" && i + 1 < argv.size()) {
             require.clear();
-            for (const auto& x : py::split(argv[i + 1], ','))
+            for (const auto& x : pyt::split(argv[i + 1], ','))
                 if (!x.empty()) require.push_back(x);
             i += 2;
         } else if (argv[i] == "--require-acceptance" && i + 1 < argv.size()) {
-            for (const auto& itemText : py::split(argv[i + 1], ';')) {
+            for (const auto& itemText : pyt::split(argv[i + 1], ';')) {
                 const auto colon = itemText.find(':');
                 const auto eq = colon == std::string::npos ? std::string::npos : itemText.find('=', colon + 1);
                 if (colon == std::string::npos || eq == std::string::npos) {
-                    std::cout << "task_success_check: malformed --require-acceptance item " << py::repr(itemText) << "\n";
+                    std::cout << "task_success_check: malformed --require-acceptance item " << pyt::repr(itemText) << "\n";
                     return kExitDefects;
                 }
                 requireAcceptance.push_back(
