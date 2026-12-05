@@ -1,0 +1,16 @@
+$ ctest --preset windows-msvc-release -N -R "^(ux\.usability_baseline|ux\.wireframes|design\.tokens|governance\.r6_repo_check_batch_parity)"
+  Test #654: ux.usability_baseline
+  Test #826: governance.r6_repo_check_batch_parity
+  Test #832: ux.wireframes
+  Test #833: ux.wireframes_negative
+  Test #834: design.tokens
+  Test #835: design.tokens_negative
+  Test #836: ux.usability_baseline_negative
+Total Tests: 7
+
+$ ctest --preset windows-msvc-release -N -R "^(ux\.usability_baseline|ux\.wireframes|design\.tokens|governance\.r6_repo_check_batch_parity)$"
+  Test #654: ux.usability_baseline
+  Test #826: governance.r6_repo_check_batch_parity
+  Test #832: ux.wireframes
+  Test #834: design.tokens
+Total Tests: 4

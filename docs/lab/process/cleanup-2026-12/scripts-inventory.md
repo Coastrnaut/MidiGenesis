@@ -6,6 +6,13 @@ excluded, matched on the file name with a word boundary (so `research_check.py` 
 `arch_check.py`). CTest names come from parsing every `add_test(...)` block in `*CMakeLists.txt`/`*.cmake`. When a test
 runs a harness under `tests/**` that drives the script, the row says "via harness".
 
+**Status after the C++ ports (note added 2026-12-04; the survey rows below are kept as surveyed):** several files
+listed here no longer exist. MG-839 (4c848a30) replaced `baseline_check.py`, `ci_evidence.py` and their harnesses with
+the C++ `mg_ledger`; MG-844 (f8231a59) replaced `ux_inventory.py`, `ux_gui_inventory.py`, `ux_capability_check.py`,
+`ia_catalogue_check.py` and their harnesses with `mg_repo_check`; MG-861 and MG-863 (cbe0cf07) replaced the bundle,
+visual, tempo and nine statistics oracles under `tests/oracles/` (`smf_reader_independent.py` stays). CTest names are
+unchanged. The current state is in `docs/lab/process/scripts-consolidation-plan.md`.
+
 ## Summary
 
 | Verdict | Files |
