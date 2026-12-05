@@ -133,6 +133,7 @@ void addBuiltinCommands(Registry& r);
 // MG-667 (R6-005): analyze seeds (src/cli/studio_analyze_seeds.cpp).
 void addAnalyzeSeedsCommand(Registry& r);
 void addAuditCommands(Registry& r);  // MG-677 (R6-043): audit export (src/cli/studio_audit.cpp)
+void addAdherenceCommand(Registry& r);  // MG-668 (R6-007): adherence (src/cli/studio_adherence.cpp)
 const Registry& builtinRegistry();
 
 // What a handler sees: the opened song, its params and the run options.

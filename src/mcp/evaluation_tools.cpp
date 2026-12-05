@@ -583,20 +583,37 @@ ToolOutcome uncertainty(const Json& a, ToolContext& ctx) {
 
 // Research mismatch item 11a: the MG-084 prompt adherence and MG-271 structure adherence as a product route. The brief
 // is a JSON object (midigenesis.brief/1 fields; a prompt text is compiled offline) or an MGL plan text; exactly one.
+// MG-668 (R6-007): with `plan` (an MGL plan text) the result also carries `instrument`, the per-field adherence report
+// (plan vs brief, score vs plan, notes-only realised key beside the labelled shipped estimate, chord fit per track); the
+// brief is then optional (zero or one of `brief`/`mgl`). Without `plan` the output is unchanged.
 ToolOutcome adherence(const Json& a, ToolContext& ctx) {
-    if (a.contains("brief") == a.contains("mgl"))
-        return fail("mcp.evaluate.brief", "give exactly one brief: `brief` (fields) or `mgl` (an MGL plan text)");
+    const bool withPlan = a.contains("plan");
+    if (a.contains("brief") && a.contains("mgl"))
+        return fail("mcp.evaluate.brief", "give at most one brief: `brief` (fields) or `mgl` (an MGL plan text)");
+    if (!withPlan && !a.contains("brief") && !a.contains("mgl"))
+        return fail("mcp.evaluate.brief", "give exactly one brief: `brief` (fields) or `mgl` (an MGL plan text), or a `plan`");
     auto t = targetOf(a, ctx);
     if (!t.ok()) return fail(t.error());
     const Composition& c = t.value().project->score;
     if (auto bad = invalidScore(c)) return *bad;
-    auto brief = a.contains("brief") ? analysis::adherenceBriefFromJson(a["brief"]) : analysis::adherenceBriefFromMgl(a["mgl"].asString());
-    if (!brief.ok()) return fail(brief.error());
-    auto doc = analysis::briefAdherenceJson(brief.value(), c);
-    if (!doc.ok()) return fail(doc.error());
     Json r = Json::object();
     r["revision"] = Json(t.value().revision);
-    r["adherence"] = std::move(doc).take();
+    std::optional<analysis::AdherenceTargets> targets;
+    if (a.contains("brief") || a.contains("mgl")) {
+        auto brief = a.contains("brief") ? analysis::adherenceBriefFromJson(a["brief"]) : analysis::adherenceBriefFromMgl(a["mgl"].asString());
+        if (!brief.ok()) return fail(brief.error());
+        auto doc = analysis::briefAdherenceJson(brief.value(), c);
+        if (!doc.ok()) return fail(doc.error());
+        r["adherence"] = std::move(doc).take();
+        targets = analysis::adherenceTargetsFromBrief(brief.value());
+    }
+    if (withPlan) {
+        auto plan = analysis::instrumentPlanFromMgl(a["plan"].asString());
+        if (!plan.ok()) return fail(plan.error());
+        auto inst = analysis::adherenceInstrumentJson(targets ? &*targets : nullptr, plan.value(), c);
+        if (!inst.ok()) return fail(inst.error());
+        r["instrument"] = std::move(inst).take();
+    }
     r["assessment"] = assessment();
     return ok(std::move(r));
 }
@@ -791,16 +808,23 @@ void registerEvaluationTools(ToolRegistry& r) {
     Json ain = targetSchema();
     ain["properties"]["brief"] = std::move(brief);
     ain["properties"]["mgl"] = stringSchema(1, analysis::kMaxBriefMglBytes, "the brief as an MGL plan text: KEY, TEMPO, METER, SECTIONs and track ROLEs");
+    ain["properties"]["plan"] = stringSchema(1, analysis::kMaxBriefMglBytes,
+                                             "MG-668: the song's MGL plan; adds `instrument`, the per-field report (plan vs brief, score vs plan, "
+                                             "notes-only realised key, shipped estimate, chord fit per track)");
     addTool(r, "evaluate.adherence", "Check adherence to a brief",
             std::string("Compares an opened project or candidate with a brief, item by item: the MG-084 prompt items (tempo, key against "
                         "the declared key with the notes-only estimate shown, meter, duration, genre, instruments) and the MG-271 "
                         "structure items (sections by order with bars, energy, roles, motif return and key; song roles and excluded "
                         "pitch classes), each hard or soft with requested and actual values and, for structure items, the exact "
                         "region. Give exactly one of brief (fields; a prompt text is compiled offline) or mgl (an MGL plan). Scores "
-                        "weigh hard items 2 and soft items 1.") + measuring,
+                        "weigh hard items 2 and soft items 1. With plan (the song's MGL plan; the brief is then optional) the result "
+                        "adds instrument: per-field pass and margin for plan vs brief (tempo, metre, key, length, sections) and score "
+                        "vs plan (tempo, metre, key, length, sections, chords); the score's key is judged by the notes-only realised "
+                        "estimate, the shipped estimate is shown beside it labelled shipped; chord fit per track.") + measuring,
             std::move(ain),
-            parse(R"({"type":"object","required":["revision","adherence","assessment"],"properties":{
+            parse(R"({"type":"object","required":["revision","assessment"],"properties":{
               "revision":{"type":"string"},
+              "instrument":{"type":"object","required":["schema","outcome","failed_fields","score_vs_plan","realised_key","shipped","chord_fit"]},
               "adherence":{"type":"object","required":["schema","source","note"],"properties":{
                 "schema":{"type":"string"},"source":{"type":"string","enum":["json","mgl"]},"note":{"type":"string"},
                 "prompt":{"type":"object"},"structure":{"type":"object"}}},
