@@ -133,6 +133,11 @@
       "why": "a 64-character tool name used as an over-long input, not a hash"
     },
     {
+      "glob": "tests/fixtures/r6/spend_safety/mg286/*",
+      "class": "input",
+      "why": "RP-179 C12-R1: byte-exact copies of the recorded MG-286 real Claude run (plan, MIDI and system prompt hashes are recorded provenance) read by core.budget_estimate_vs_recorded; input data, not output pins"
+    },
+    {
       "glob": "tests/fixtures/musicxml/tempo_key_changes.mgproj",
       "class": "input",
       "why": "project header contentSha256 of the fixture body (input file integrity)"
