@@ -19,6 +19,7 @@
 #include <algorithm>
 #include <iostream>
 #include <map>
+#include <optional>
 #include <set>
 #include <string>
 #include <tuple>
@@ -220,11 +221,31 @@ void selfTest(Cases& c, const Context& ctx) {
     vector<string> outputs;
     for (const auto& tr : markdownTableRows(*page))
         if (tr.cells.size() == 8 && tr.cells[0] != "CTest name") outputs.push_back(trim(tr.cells[5]));
+    string firstName, firstScript, firstOutput, firstSha;
+    for (const auto& tr : markdownTableRows(*page))
+        if (tr.cells.size() == 8 && tr.cells[0] != "CTest name") {
+            firstName = trim(tr.cells[0]);
+            firstScript = trim(tr.cells[1]);
+            firstSha = trim(tr.cells[4]);
+            firstOutput = trim(tr.cells[5]);
+            break;
+        }
+    // Owner 2026-12-05: the stored outputs are local only (.autonomy/evidence/ is not in git). The fixture copies the
+    // outputs present here; when the first one is absent it plants one and records its sha256 in the fixture page, so
+    // the hash and line-ending cases still have a present output to check.
+    string fixturePage = *page;
+    std::optional<string> plantedFirst;
+    if (!readText(ctx.root / pathFromUtf8(firstOutput)) && !firstSha.empty()) {
+        plantedFirst = string("planted retired-check output\nsecond line\n");
+        const auto at = fixturePage.find(firstSha);
+        if (at != string::npos) fixturePage.replace(at, firstSha.size(), mgledger::sha256Hex(*plantedFirst));
+    }
     auto build = [&](TempTree& t) {
-        t.write(RECORD, *page);
+        t.write(RECORD, fixturePage);
         vector<string> files = {RECORD};
         for (const auto& o : outputs) {
-            t.write(o, readText(ctx.root / pathFromUtf8(o)).value_or(string()));
+            if (o == firstOutput && plantedFirst) t.write(o, *plantedFirst);
+            else if (const auto text = readText(ctx.root / pathFromUtf8(o))) t.write(o, *text);
             files.push_back(o);
         }
         return files;
@@ -234,14 +255,6 @@ void selfTest(Cases& c, const Context& ctx) {
             if (d.find(needle) != string::npos) return true;
         return false;
     };
-    string firstName, firstScript, firstOutput;
-    for (const auto& tr : markdownTableRows(*page))
-        if (tr.cells.size() == 8 && tr.cells[0] != "CTest name") {
-            firstName = trim(tr.cells[0]);
-            firstScript = trim(tr.cells[1]);
-            firstOutput = trim(tr.cells[5]);
-            break;
-        }
     {
         TempTree t("retired-clean");
         const Result r = evaluate(t.root(), build(t));
@@ -251,7 +264,7 @@ void selfTest(Cases& c, const Context& ctx) {
     {
         TempTree t("retired-missing-row");
         auto files = build(t);
-        string p = *page;
+        string p = fixturePage;
         const auto at = p.find("| " + firstName + " |");
         p.erase(at, p.find('\n', at) - at + 1);
         t.write(RECORD, p);
@@ -280,7 +293,7 @@ void selfTest(Cases& c, const Context& ctx) {
                                                     {"malformed verdict", " | pass | 0 |", " | maybe | 0 |"}}) {
         TempTree t("retired-malformed");
         auto files = build(t);
-        string p = *page;
+        string p = fixturePage;
         p.replace(p.find(from), from.size(), to);
         t.write(RECORD, p);
         c.expect(label, has(evaluate(t.root(), files), "(a malformed record)"));

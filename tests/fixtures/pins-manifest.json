@@ -869,6 +869,66 @@
       "why": "MG-667: studio analyze seeds golden envelope (per-seed score hashes and the envelope content hash of pop.mgl seeds 1..5) and legacy analyze --all goldens; regenerated with -DUPDATE=1 of the test script"
     },
     {
+      "path": "tests/fixtures/records/MG-128/real-run/20261130T180734Z/evidence.json",
+      "class": "input",
+      "count": 24,
+      "why": "owner 2026-12-05: byte copies of recorded reports from the local-only .autonomy/evidence/ (provenance hashes inside the records, read as test input)"
+    },
+    {
+      "path": "tests/fixtures/records/MG-128/real-run/20261130T190306Z/evidence.json",
+      "class": "input",
+      "count": 18,
+      "why": "owner 2026-12-05: byte copies of recorded reports from the local-only .autonomy/evidence/ (provenance hashes inside the records, read as test input)"
+    },
+    {
+      "path": "tests/fixtures/records/MG-181/real-smoke/20261130T195150Z/evidence.json",
+      "class": "input",
+      "count": 14,
+      "why": "owner 2026-12-05: byte copies of recorded reports from the local-only .autonomy/evidence/ (provenance hashes inside the records, read as test input)"
+    },
+    {
+      "path": "tests/fixtures/records/MG-542/baseline-run1.json",
+      "class": "input",
+      "count": 6,
+      "why": "owner 2026-12-05: byte copies of recorded reports from the local-only .autonomy/evidence/ (provenance hashes inside the records, read as test input)"
+    },
+    {
+      "path": "tests/fixtures/records/MG-542/baseline-run2.json",
+      "class": "input",
+      "count": 6,
+      "why": "owner 2026-12-05: byte copies of recorded reports from the local-only .autonomy/evidence/ (provenance hashes inside the records, read as test input)"
+    },
+    {
+      "path": "tests/fixtures/records/MG-552/task-success.json",
+      "class": "input",
+      "count": 9,
+      "why": "owner 2026-12-05: byte copies of recorded reports from the local-only .autonomy/evidence/ (provenance hashes inside the records, read as test input)"
+    },
+    {
+      "path": "tests/fixtures/records/MG-553/new-user.json",
+      "class": "input",
+      "count": 12,
+      "why": "owner 2026-12-05: byte copies of recorded reports from the local-only .autonomy/evidence/ (provenance hashes inside the records, read as test input)"
+    },
+    {
+      "path": "tests/fixtures/records/MG-555/guided.json",
+      "class": "input",
+      "count": 12,
+      "why": "owner 2026-12-05: byte copies of recorded reports from the local-only .autonomy/evidence/ (provenance hashes inside the records, read as test input)"
+    },
+    {
+      "path": "tests/fixtures/records/MG-642/real-song/summary.json",
+      "class": "input",
+      "count": 4,
+      "why": "owner 2026-12-05: byte copies of recorded reports from the local-only .autonomy/evidence/ (provenance hashes inside the records, read as test input)"
+    },
+    {
+      "path": "tests/fixtures/records/MG-649/holdout-authoring.json",
+      "class": "input",
+      "count": 1,
+      "why": "owner 2026-12-05: byte copies of recorded reports from the local-only .autonomy/evidence/ (provenance hashes inside the records, read as test input)"
+    },
+    {
       "path": "tests/fixtures/regression/library_v1.txt",
       "class": "determinism",
       "count": 26,
@@ -1255,6 +1315,18 @@
         "fe883c5ec959da06b13a9a86d1ddd0c1286e3d8c2ac8d988395b7b992e3c9685"
       ],
       "why": "RP-180 #7 X1 census: input and SMF bytes of the paper's X1 compile/generate runs (regression.x1_census); a change is a new hashes_v(N+1).tsv with a reason (paper determinism pin)"
+    },
+    {
+      "path": "tests/ledger_cpp/fixtures/gate-manifest-MG-137.json",
+      "class": "input",
+      "count": 7,
+      "why": "owner 2026-12-05: byte copies of recorded gate manifests (log SHA-256 per step), input of the mg_ledger record and validate cases"
+    },
+    {
+      "path": "tests/ledger_cpp/fixtures/gate-manifest-MG-828.json",
+      "class": "input",
+      "count": 6,
+      "why": "owner 2026-12-05: byte copies of recorded gate manifests (log SHA-256 per step), input of the mg_ledger record and validate cases"
     },
     {
       "path": "tests/r6/critique/stored/manifest.json",
