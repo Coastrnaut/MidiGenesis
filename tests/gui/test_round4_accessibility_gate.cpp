@@ -68,7 +68,7 @@ using mgtest::MockHttpServer;
 namespace {
 
 // The 18 surface ids scanned (15 named Round 4 surfaces; the four Studio pages and the tools checkbox / Roles cost
-// note are scanned separately). scripts/round4_accessibility_gate_check.py reads this list.
+// note are scanned separately). `mg_repo_check round4-accessibility-gate` reads this list.
 const QStringList kSurfaces{"start_screen",  "connect_claude", "local_offer",  "connection_status", "ai_song_flow", "context_ai_actions",
                             "ai_activity",   "page_create",    "page_edit",    "page_arrange",      "page_review",  "panels_tab",
                             "command_palette", "settings_window", "level_switch", "guided_tour",     "composer_tools", "roles_cost_note"};
