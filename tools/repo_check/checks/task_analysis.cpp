@@ -41,16 +41,16 @@ struct Doc {
     std::vector<Row> summary, targets;
 };
 
-bool isDigits(const std::string& s) { return !s.empty() && std::all_of(s.begin(), s.end(), py::isDigit); }
+bool isDigits(const std::string& s) { return !s.empty() && std::all_of(s.begin(), s.end(), pyt::isDigit); }
 
 std::vector<Row> tableAfter(const std::vector<std::string>& lines, std::size_t start) {
     std::size_t i = start;
-    while (i < lines.size() && !py::startsWith(lines[i], "|")) {
-        if (py::startsWith(lines[i], "#") && i > start) return {};
+    while (i < lines.size() && !pyt::startsWith(lines[i], "|")) {
+        if (pyt::startsWith(lines[i], "#") && i > start) return {};
         ++i;
     }
     std::vector<Row> rows;
-    while (i < lines.size() && py::startsWith(lines[i], "|")) rows.push_back(py::cells(lines[i++]));
+    while (i < lines.size() && pyt::startsWith(lines[i], "|")) rows.push_back(pyt::cells(lines[i++]));
     if (rows.size() < 2) return {};
     return std::vector<Row>(rows.begin() + 2, rows.end());
 }
@@ -61,11 +61,11 @@ std::string labelled(const std::string& text, const std::string& label) {
     for (std::size_t pos = text.find(needle); pos != std::string::npos; pos = text.find(needle, pos + 1)) {
         std::size_t j = pos + needle.size();
         std::size_t k = j;
-        while (k < text.size() && py::isSpace(text[k])) ++k;
+        while (k < text.size() && pyt::isSpace(text[k])) ++k;
         if (k < text.size()) {
             std::size_t e = text.find('\n', k);
             if (e == std::string::npos) e = text.size();
-            return py::strip(std::string_view(text).substr(k, e - k));
+            return pyt::strip(std::string_view(text).substr(k, e - k));
         }
         for (std::size_t q = j; q < text.size(); ++q)
             if (text[q] != '\n') return "";  // .+ matches trailing whitespace only
@@ -122,12 +122,12 @@ std::vector<std::string> nodes(const std::string& s) {
     std::size_t i = 0;
     while (i < s.size()) {
         const char c = s[i];
-        if ((c == 'N' || c == 'E' || c == 'F' || c == 'C') && (i == 0 || !(py::isWord(s[i - 1]) || s[i - 1] == '-'))) {
+        if ((c == 'N' || c == 'E' || c == 'F' || c == 'C') && (i == 0 || !(pyt::isWord(s[i - 1]) || s[i - 1] == '-'))) {
             std::size_t j = i + 1;
-            while (j < s.size() && py::isDigit(s[j])) ++j;
+            while (j < s.size() && pyt::isDigit(s[j])) ++j;
             if (j > i + 1) {
                 std::size_t k = j;
-                while (k < s.size() && py::isSpace(s[k])) ++k;
+                while (k < s.size() && pyt::isSpace(s[k])) ++k;
                 if (k < s.size() && (s[k] == '[' || s[k] == '(' || s[k] == '{')) {
                     out.push_back(s.substr(i, j - i));
                     i = k + 1;
@@ -145,7 +145,7 @@ std::vector<int> features(const std::string& s) {
     std::vector<int> out;
     std::size_t i = 0;
     while ((i = s.find("MG-", i)) != std::string::npos) {
-        if (i + 6 <= s.size() && py::isDigit(s[i + 3]) && py::isDigit(s[i + 4]) && py::isDigit(s[i + 5])) {
+        if (i + 6 <= s.size() && pyt::isDigit(s[i + 3]) && pyt::isDigit(s[i + 4]) && pyt::isDigit(s[i + 5])) {
             out.push_back(std::stoi(s.substr(i + 3, 3)));
             i += 6;
         } else {
@@ -156,13 +156,13 @@ std::vector<int> features(const std::string& s) {
 }
 
 Doc parse(const std::string& text) {
-    const auto lines = py::split(py::replaceAll(text, "\r\n", "\n"), '\n');
+    const auto lines = pyt::split(pyt::replaceAll(text, "\r\n", "\n"), '\n');
     std::vector<std::pair<std::size_t, std::string>> heads;
     for (std::size_t i = 0; i < lines.size(); ++i) {
-        if (!py::startsWith(lines[i], "## ")) continue;
+        if (!pyt::startsWith(lines[i], "## ")) continue;
         const std::string rest = lines[i].substr(3);
         if (rest.empty()) continue;
-        std::string title = py::rstrip(rest);
+        std::string title = pyt::rstrip(rest);
         if (title.empty()) title = rest.substr(0, 1);
         heads.emplace_back(i, title);
     }
@@ -182,30 +182,30 @@ Doc parse(const std::string& text) {
         const std::vector<std::string> body(lines.begin() + static_cast<std::ptrdiff_t>(range.first),
                                             lines.begin() + static_cast<std::ptrdiff_t>(range.second));
         // ^J(\d) (.+)$
-        if (title.size() >= 4 && title[0] == 'J' && py::isDigit(title[1]) && title[2] == ' ') {
+        if (title.size() >= 4 && title[0] == 'J' && pyt::isDigit(title[1]) && title[2] == ' ') {
             Journey j;
             j.name = title.substr(3);
-            const std::string textBody = py::join(body, "\n");
+            const std::string textBody = pyt::join(body, "\n");
             j.goal = labelled(textBody, "Goal");
             j.pre = labelled(textBody, "Preconditions");
             j.completable = labelled(textBody, "Completable today");
             j.diagrams = mermaid(textBody);
             for (std::size_t idx = 0; idx < body.size(); ++idx) {
-                if (py::startsWith(body[idx], "### Novice plan")) j.novice = tableAfter(body, idx);
-                else if (py::startsWith(body[idx], "### Experienced plan")) j.experienced = tableAfter(body, idx);
-                else if (py::startsWith(body[idx], "### Failure points")) j.failures = tableAfter(body, idx);
+                if (pyt::startsWith(body[idx], "### Novice plan")) j.novice = tableAfter(body, idx);
+                else if (pyt::startsWith(body[idx], "### Experienced plan")) j.experienced = tableAfter(body, idx);
+                else if (pyt::startsWith(body[idx], "### Failure points")) j.failures = tableAfter(body, idx);
             }
             doc.journeys[title[1] - '0'] = j;
-        } else if (py::startsWith(title, "Summary")) {
+        } else if (pyt::startsWith(title, "Summary")) {
             doc.summary = tableAfter(body, 0);
-        } else if (py::startsWith(title, "Round 3 targets")) {
+        } else if (pyt::startsWith(title, "Round 3 targets")) {
             doc.targets = tableAfter(body, 0);
         }
     }
     return doc;
 }
 
-std::string sortedRepr(const std::set<std::string>& s) { return py::reprList(std::vector<std::string>(s.begin(), s.end())); }
+std::string sortedRepr(const std::set<std::string>& s) { return pyt::reprList(std::vector<std::string>(s.begin(), s.end())); }
 
 // A Python value of the summary comparison: an int, a string or None.
 struct Val {
@@ -213,7 +213,7 @@ struct Val {
     long long i = 0;
     std::string s;
     bool operator==(const Val& o) const { return kind == o.kind && i == o.i && s == o.s; }
-    std::string repr() const { return kind == None ? "None" : kind == Int ? std::to_string(i) : py::repr(s); }
+    std::string repr() const { return kind == None ? "None" : kind == Int ? std::to_string(i) : pyt::repr(s); }
 };
 std::string reprVals(const std::vector<Val>& v) {
     std::string out = "[";
@@ -316,8 +316,8 @@ std::vector<std::string> check(const Doc& doc, const std::set<std::string>& ids)
 
     std::set<int> seen;
     for (const auto& r : doc.summary) {
-        if (r.size() != 6 || !(r[0].size() == 2 && r[0][0] == 'J' && py::isDigit(r[0][1]))) {
-            errs.push_back("ERROR summary: malformed row " + py::reprList(r));
+        if (r.size() != 6 || !(r[0].size() == 2 && r[0][0] == 'J' && pyt::isDigit(r[0][1]))) {
+            errs.push_back("ERROR summary: malformed row " + pyt::reprList(r));
             continue;
         }
         const int n = r[0][1] - '0';
@@ -338,25 +338,25 @@ std::vector<std::string> check(const Doc& doc, const std::set<std::string>& ids)
     if (doc.targets.empty()) errs.push_back("ERROR targets: '## Round 3 targets' table missing");
     for (const auto& r : doc.targets) {
         if (r.size() != 5) {
-            errs.push_back("ERROR targets: malformed row " + py::reprList(r));
+            errs.push_back("ERROR targets: malformed row " + pyt::reprList(r));
             continue;
         }
         const std::string &target = r[0], &scope = r[1], &limit = r[2], &baseline = r[3], &verdict = r[4];
         // ^J(\d)\s*(.*)$
-        const bool scopeOk = scope.size() >= 2 && scope[0] == 'J' && py::isDigit(scope[1]);
+        const bool scopeOk = scope.size() >= 2 && scope[0] == 'J' && pyt::isDigit(scope[1]);
         const int jn = scopeOk ? scope[1] - '0' : 0;
         if (!scopeOk || !doc.journeys.count(jn) || !isDigits(limit)) {
             errs.push_back("ERROR targets '" + target + "': scope must be 'J<n> [E-steps]' and limit a number");
             continue;
         }
         std::size_t p = 2;
-        while (p < scope.size() && py::isSpace(scope[p])) ++p;
+        while (p < scope.size() && pyt::isSpace(scope[p])) ++p;
         const std::string rest = scope.substr(p);
         std::set<std::string> steps;
         for (std::size_t i = 0; i < rest.size(); ++i)
-            if (rest[i] == 'E' && i + 1 < rest.size() && py::isDigit(rest[i + 1])) {
+            if (rest[i] == 'E' && i + 1 < rest.size() && pyt::isDigit(rest[i + 1])) {
                 std::size_t e = i + 1;
-                while (e < rest.size() && py::isDigit(rest[e])) ++e;
+                while (e < rest.size() && pyt::isDigit(rest[e])) ++e;
                 steps.insert(rest.substr(i, e - i));
                 i = e - 1;
             }
@@ -387,8 +387,8 @@ int run(const Context& ctx) {
             return kExitError;
         }
     }
-    const auto text = py::readText(doc);
-    const auto invText = py::readText(inv);
+    const auto text = pyt::readText(doc);
+    const auto invText = pyt::readText(inv);
     if (!text || !invText) {
         std::cout << "ERROR cannot read input: " << utf8((!text ? doc : inv).filename()) << "\n";
         return kExitError;
@@ -401,9 +401,9 @@ int run(const Context& ctx) {
     const Json invJson = std::move(parsed).value();
     std::set<std::string> ids;
     for (const char* sec : {"menus", "actions", "docks", "controls", "dialogs", "local_shortcuts"})
-        for (const auto& x : py::get(invJson, sec, py::emptyArray()).isArray() ? py::get(invJson, sec, py::emptyArray()).asArray()
+        for (const auto& x : pyt::get(invJson, sec, pyt::emptyArray()).isArray() ? pyt::get(invJson, sec, pyt::emptyArray()).asArray()
                                                                               : JsonArray{})
-            ids.insert(py::str(py::get(x, "id", py::nullJson())));
+            ids.insert(pyt::str(pyt::get(x, "id", pyt::nullJson())));
     const Doc d = parse(*text);
     const auto errs = check(d, ids);
     if (!errs.empty()) {
@@ -425,15 +425,15 @@ int run(const Context& ctx) {
 
 // sub_row: replace cell `cell` of the first `count` rows whose line starts with "| <id> |".
 std::string subRow(const std::string& text, const std::string& id, std::size_t cell, const std::string& value) {
-    auto lines = py::split(text, '\n');
+    auto lines = pyt::split(text, '\n');
     for (auto& ln : lines)
-        if (py::startsWith(ln, "| " + id + " |")) {
-            auto c = py::split(py::stripChars(py::strip(ln), "|"), '|');
+        if (pyt::startsWith(ln, "| " + id + " |")) {
+            auto c = pyt::split(pyt::stripChars(pyt::strip(ln), "|"), '|');
             if (cell < c.size()) c[cell] = " " + value + " ";
-            ln = "|" + py::join(c, "|") + "|";
+            ln = "|" + pyt::join(c, "|") + "|";
             break;
         }
-    return py::join(lines, "\n");
+    return pyt::join(lines, "\n");
 }
 
 // re.sub(r"^\s*N1[\[\(\{].*$\n", "", text, count=1, flags=re.M)
@@ -443,7 +443,7 @@ std::string dropFirstN1Node(const std::string& text) {
         const std::size_t e = text.find('\n', lineStart);
         if (e == std::string::npos) break;
         std::size_t k = lineStart;
-        while (k < e && py::isSpace(text[k])) ++k;
+        while (k < e && pyt::isSpace(text[k])) ++k;
         if (text.compare(k, 2, "N1") == 0 && k + 2 < e && (text[k + 2] == '[' || text[k + 2] == '(' || text[k + 2] == '{')) {
             std::size_t start = lineStart;  // ^\s* also takes the blank lines right above
             while (start > 0) {
@@ -455,7 +455,7 @@ std::string dropFirstN1Node(const std::string& text) {
                 }
                 bool blank = true;
                 for (std::size_t q = prevStart; q < prevEnd; ++q)
-                    if (!py::isSpace(text[q])) blank = false;
+                    if (!pyt::isSpace(text[q])) blank = false;
                 if (!blank) break;
                 start = prevStart;
             }
@@ -487,25 +487,25 @@ std::string allExperienced(const std::string& t) {
 }
 
 std::string flipVerdict(const std::string& text) {
-    auto lines = py::split(text, '\n');
+    auto lines = pyt::split(text, '\n');
     std::size_t start = 0;
-    while (start < lines.size() && !py::startsWith(lines[start], "## Round 3 targets")) ++start;
+    while (start < lines.size() && !pyt::startsWith(lines[start], "## Round 3 targets")) ++start;
     for (std::size_t i = start; i < lines.size(); ++i) {
-        const std::string r = py::rstrip(lines[i]);
-        if (py::startsWith(lines[i], "| ") && py::endsWith(r, "| met |")) {
+        const std::string r = pyt::rstrip(lines[i]);
+        if (pyt::startsWith(lines[i], "| ") && pyt::endsWith(r, "| met |")) {
             lines[i] = r.substr(0, r.size() - 7) + "| not met |";
             break;
         }
-        if (py::startsWith(lines[i], "| ") && py::endsWith(r, "| not met |")) {
+        if (pyt::startsWith(lines[i], "| ") && pyt::endsWith(r, "| not met |")) {
             lines[i] = r.substr(0, r.size() - 11) + "| met |";
             break;
         }
     }
-    return py::join(lines, "\n");
+    return pyt::join(lines, "\n");
 }
 
 void selfTest(Cases& c, const Context& ctx) {
-    const auto base = py::readText(ctx.root / pathFromUtf8(kDoc));
+    const auto base = pyt::readText(ctx.root / pathFromUtf8(kDoc));
     c.expect("document_readable", base.has_value(), "task-analysis.md unreadable");
     if (!base) return;
     {
@@ -520,16 +520,16 @@ void selfTest(Cases& c, const Context& ctx) {
     };
     const std::string& t = *base;
     const std::vector<Plant> plants = {
-        {"unknown_reference", py::replaceFirst(t, "`action:actionCompose`", "`action:actionInvented`"), "action:actionInvented"},
+        {"unknown_reference", pyt::replaceFirst(t, "`action:actionCompose`", "`action:actionInvented`"), "action:actionInvented"},
         {"step_without_reference", subRow(t, "N1", 2, "the compose command"), "no inventory reference"},
-        {"step_ids_not_consecutive", py::replaceFirst(t, "| N2 |", "| N9 |"), "consecutive"},
+        {"step_ids_not_consecutive", pyt::replaceFirst(t, "| N2 |", "| N9 |"), "consecutive"},
         {"diagram_missing_node", dropFirstN1Node(t), "missing from diagram"},
-        {"extra_diagram_node", py::replaceFirst(t, "```mermaid\nflowchart TD\n", "```mermaid\nflowchart TD\n    N99[extra]\n"), "N99"},
+        {"extra_diagram_node", pyt::replaceFirst(t, "```mermaid\nflowchart TD\n", "```mermaid\nflowchart TD\n    N99[extra]\n"), "N99"},
         {"summary_mismatch", subRow(t, "J1", 1, "99"), "summary"},
         {"invalid_who", subRow(t, "F1", 3, "everyone"), "who"},
         {"invalid_method", subRow(t, "E1", 3, "telepathy"), "method"},
         {"addressed_by_out_of_range", subRow(t, "F1", 5, "MG-100"), "addressed by"},
-        {"journey_missing", py::replaceFirst(t, "## J6 Export", "## X6 Export"), "J6"},
+        {"journey_missing", pyt::replaceFirst(t, "## J6 Export", "## X6 Export"), "J6"},
         {"verdict_inconsistent", flipVerdict(t), "verdict"},
         {"novices_must_be_affected_somewhere", allExperienced(t), "novice"},
     };

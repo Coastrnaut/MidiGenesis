@@ -42,7 +42,7 @@ std::optional<std::string> heading(const std::string& line, std::size_t level) {
     for (std::size_t i = 0; i < level; ++i)
         if (line[i] != '#') return std::nullopt;
     if (line[level] != ' ' || line[level + 1] == '#') return std::nullopt;
-    return py::strip(std::string_view(line).substr(level + 1));
+    return pyt::strip(std::string_view(line).substr(level + 1));
 }
 
 // `^#{1,max} (?!#)`.
@@ -60,7 +60,7 @@ std::vector<Sec> sections(const std::string& text, std::size_t level) {
     std::vector<std::string> body;
     int n = 0;
     const auto flush = [&] {
-        cur.body = py::join(body, "\n");
+        cur.body = pyt::join(body, "\n");
         out.push_back(cur);
     };
     for (const auto& line : splitLines(text)) {
@@ -89,9 +89,9 @@ bool phraseIn(std::string_view text, std::string_view phrase) {
     if (phrase.empty()) return true;
     const std::string low = asciiLower(text), p = asciiLower(phrase);
     for (std::size_t pos = low.find(p); pos != std::string::npos; pos = low.find(p, pos + 1)) {
-        const bool before = pos == 0 || !py::isAlnum(low[pos - 1]);
+        const bool before = pos == 0 || !pyt::isAlnum(low[pos - 1]);
         const std::size_t end = pos + p.size();
-        const bool after = end >= low.size() || !py::isAlnum(low[end]);
+        const bool after = end >= low.size() || !pyt::isAlnum(low[end]);
         if (before && after) return true;
     }
     return false;
@@ -155,7 +155,7 @@ std::vector<std::string> bolds(std::string_view s) {
 int countWords(std::string_view s) {
     int n = 0;
     std::size_t i = 0;
-    const auto inWord = [](char c) { return py::isAlnum(c) || c == '\'' || c == '-'; };
+    const auto inWord = [](char c) { return pyt::isAlnum(c) || c == '\'' || c == '-'; };
     while (i < s.size()) {
         if (inWord(s[i])) {
             ++n;
@@ -216,10 +216,10 @@ Parsed parseGlossary(const std::string& text) {
                     const std::string pre = "- " + key + ":";
                     if (b.compare(i, pre.size(), pre) != 0) continue;
                     std::size_t j = i + pre.size();
-                    while (j < b.size() && py::isSpace(b[j])) ++j;
+                    while (j < b.size() && pyt::isSpace(b[j])) ++j;
                     std::size_t e = b.find('\n', j);
                     if (e == std::string::npos) e = b.size();
-                    term.fields[key] = py::strip(std::string_view(b).substr(j, e - j));
+                    term.fields[key] = pyt::strip(std::string_view(b).substr(j, e - j));
                     i = e;
                     matched = true;
                     break;
@@ -259,8 +259,8 @@ Parsed parseGlossary(const std::string& text) {
 std::vector<Avoided> avoided(const std::vector<Term>& terms) {
     std::vector<Avoided> out;
     for (const auto& t : terms)
-        for (const auto& raw : py::split(t.field("Avoid"), ',')) {
-            const std::string w = py::stripChars(py::strip(raw), ".");
+        for (const auto& raw : pyt::split(t.field("Avoid"), ',')) {
+            const std::string w = pyt::stripChars(pyt::strip(raw), ".");
             if (!w.empty() && asciiLower(w) != "none") out.push_back(Avoided{w, t.name});
         }
     return out;
@@ -287,8 +287,8 @@ std::vector<std::string> checkTerms(const std::vector<Term>& terms, const std::v
                            std::to_string(kMaxDefWords) + ")");
         for (const auto& a : findAvoided(d, avoid))
             errs.push_back("ERROR jargon " + t.name + ": definition uses " + avoidedMsg(a) + " (use '" + a.owner + "')");
-        for (const auto& raw : py::split(t.field("Related"), ',')) {
-            const std::string r = py::stripChars(py::strip(raw), ".");
+        for (const auto& raw : pyt::split(t.field("Related"), ',')) {
+            const std::string r = pyt::stripChars(pyt::strip(raw), ".");
             if (!r.empty() && !names.count(asciiLower(r)))
                 errs.push_back("ERROR related " + t.name + ": '" + r + "' is not a glossary term");
         }
@@ -309,8 +309,8 @@ std::vector<std::string> checkMapping(const Parsed& p) {
     int rows = 0, n = sec->line;
     for (const auto& line : splitLines(sec->body)) {
         ++n;
-        if (!py::startsWith(py::strip(line), "|")) continue;
-        const auto c = py::cells(line);
+        if (!pyt::startsWith(pyt::strip(line), "|")) continue;
+        const auto c = pyt::cells(line);
         if (c.size() != 3 || c[0] == "Today's label") continue;
         if (std::all_of(c[0].begin(), c[0].end(), [](char ch) { return ch == '-' || ch == ':'; })) continue;
         ++rows;
@@ -344,7 +344,7 @@ std::vector<std::string> checkWorkflows(const Parsed& p, const std::vector<Avoid
     std::vector<std::string> errs;
     std::vector<Sec> flows;
     for (const auto& s : sections("## x\n" + sec->body, 4))
-        if (py::startsWith(asciiLower(s.head), "workflow")) flows.push_back(s);
+        if (pyt::startsWith(asciiLower(s.head), "workflow")) flows.push_back(s);
     nflows = flows.size();
     if (flows.size() < kMinWorkflows)
         errs.push_back("ERROR workflow glossary: " + std::to_string(flows.size()) + " workflows, at least " +
@@ -353,9 +353,9 @@ std::vector<std::string> checkWorkflows(const Parsed& p, const std::vector<Avoid
     for (const auto& f : flows) {
         std::set<std::string> used;
         for (const auto& g : bolds(f.body)) {
-            const std::string w = asciiLower(py::strip(g));
+            const std::string w = asciiLower(pyt::strip(g));
             std::string base = w;
-            if (py::endsWith(w, "s") && names.count(w.substr(0, w.size() - 1))) base = w.substr(0, w.size() - 1);
+            if (pyt::endsWith(w, "s") && names.count(w.substr(0, w.size() - 1))) base = w.substr(0, w.size() - 1);
             if (!names.count(base))
                 errs.push_back("ERROR workflow " + f.head + ": bold '" + g + "' is not a glossary term");
             else
@@ -383,11 +383,11 @@ std::vector<Snippet> labelContexts(const std::string& name, const std::string& t
     int n = 0;
     for (const auto& line : splitLines(text)) {
         ++n;
-        const std::string s = py::strip(line);
-        if (py::startsWith(s, "## ")) inToday = isGloss && s == "## Today's labels";
-        if (py::startsWith(s, "|")) {
+        const std::string s = pyt::strip(line);
+        if (pyt::startsWith(s, "## ")) inToday = isGloss && s == "## Today's labels";
+        if (pyt::startsWith(s, "|")) {
             std::vector<std::string> c;
-            for (const auto& x : py::split(py::stripChars(removeCode(s), "|"), '|')) c.push_back(py::strip(x));
+            for (const auto& x : pyt::split(pyt::stripChars(removeCode(s), "|"), '|')) c.push_back(pyt::strip(x));
             const bool header = std::any_of(c.begin(), c.end(), [](const std::string& x) { return kLabelHeaders.count(x) > 0; });
             if (header) {
                 labelCols.clear();
@@ -400,17 +400,17 @@ std::vector<Snippet> labelContexts(const std::string& name, const std::string& t
         } else {
             labelCols.clear();
         }
-        if (py::startsWith(s, "Today:") || py::startsWith(s, "- Avoid:") || py::startsWith(s, "- Not:")) continue;
+        if (pyt::startsWith(s, "Today:") || pyt::startsWith(s, "- Avoid:") || pyt::startsWith(s, "- Not:")) continue;
         std::string clean = removeCode(line);
-        if (inToday && py::startsWith(s, "|")) {
-            auto parts = py::split(py::stripChars(py::strip(clean), "|"), '|');
+        if (inToday && pyt::startsWith(s, "|")) {
+            auto parts = pyt::split(pyt::stripChars(pyt::strip(clean), "|"), '|');
             parts.erase(parts.begin());
-            clean = py::join(parts, "|");
+            clean = pyt::join(parts, "|");
         }
         for (const auto& q : quotes(clean)) out.push_back(Snippet{n, q});
-        if (isMap && py::startsWith(s, "| `")) {
-            const auto c = py::split(py::stripChars(s, "|"), '|');
-            if (c.size() >= 6) out.push_back(Snippet{n, py::strip(c[5])});
+        if (isMap && pyt::startsWith(s, "| `")) {
+            const auto c = pyt::split(pyt::stripChars(s, "|"), '|');
+            if (c.size() >= 6) out.push_back(Snippet{n, pyt::strip(c[5])});
         }
     }
     return out;
@@ -418,7 +418,7 @@ std::vector<Snippet> labelContexts(const std::string& name, const std::string& t
 
 int run(const Context& ctx) {
     const fs::path ux = ctx.root / pathFromUtf8(kUxDir);
-    const auto text = py::readText(ux / "glossary.md");
+    const auto text = pyt::readText(ux / "glossary.md");
     if (!text) {
         std::cout << "ERROR cannot read glossary: " << utf8(ux / "glossary.md") << "\n";
         return kExitError;
@@ -438,7 +438,7 @@ int run(const Context& ctx) {
         if (it->is_regular_file() && pySuffix(utf8(it->path().filename())) == ".md") files.push_back(utf8(it->path().filename()));
     std::sort(files.begin(), files.end());
     for (const auto& f : files) {
-        const auto body = py::readText(ux / pathFromUtf8(f));
+        const auto body = pyt::readText(ux / pathFromUtf8(f));
         if (!body) {
             std::cout << "ERROR cannot read glossary: " << f << "\n";
             return kExitError;
@@ -559,7 +559,7 @@ void selfTest(Cases& c, const Context& ctx) {
          [](const std::string& t) -> std::optional<std::string> {
              const std::string from = "| Saved, Saving, Not saved, Save failed (MG-313 labels) |";
              if (t.find(from) == std::string::npos) return std::nullopt;
-             return py::replaceFirst(t, from, "| Saved, Syncing, Not saved, Save failed (MG-313 labels) |");
+             return pyt::replaceFirst(t, from, "| Saved, Syncing, Not saved, Save failed (MG-313 labels) |");
          },
          "ERROR label information-architecture.md"},
         {"mapping_without_glossary_label", gl,
@@ -615,21 +615,21 @@ void selfTest(Cases& c, const Context& ctx) {
     for (const auto& p : plants) {
         TempTree tree("glossary_plant");
         fresh(tree);
-        const auto text = py::readText(tree.root() / pathFromUtf8(p.file));
+        const auto text = pyt::readText(tree.root() / pathFromUtf8(p.file));
         const auto mutated = text ? p.mutate(*text) : std::nullopt;
         if (!mutated || *mutated == *text) {
             c.expect(p.name, false, "fixture text not found");
             continue;
         }
-        py::writeText(tree.root() / pathFromUtf8(p.file), *mutated);
+        pyt::writeText(tree.root() / pathFromUtf8(p.file), *mutated);
         const auto o = runOn(tree);
         c.expect(p.name, o.exit == 1 && o.contains(p.needle), "expected exit 1 and: " + p.needle);
     }
     {
         TempTree tree("glossary_exempt");
         fresh(tree);
-        const auto text = py::readText(tree.root() / pathFromUtf8(ia));
-        py::writeText(tree.root() / pathFromUtf8(ia),
+        const auto text = pyt::readText(tree.root() / pathFromUtf8(ia));
+        pyt::writeText(tree.root() / pathFromUtf8(ia),
                       text.value_or("") + "\nToday: the dock is called \"Jobs\".\nIdentifier `\"Jobs\"` stays.\n");
         c.expect("today_line_and_code_span_exempt", runOn(tree).exit == 0, "exempt Today line or code span was flagged");
     }

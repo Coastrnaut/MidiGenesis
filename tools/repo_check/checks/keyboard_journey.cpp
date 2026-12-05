@@ -62,8 +62,8 @@ std::vector<std::pair<std::string, std::string>> sections(const std::string& tex
     std::vector<std::pair<std::string, std::vector<std::string>>> out;
     int cur = -1;
     for (const auto& ln : splitLines(text)) {
-        if (py::startsWith(ln, "## ")) {
-            const std::string key = py::strip(ln);
+        if (pyt::startsWith(ln, "## ")) {
+            const std::string key = pyt::strip(ln);
             cur = -1;
             for (std::size_t i = 0; i < out.size(); ++i)
                 if (out[i].first == key) {
@@ -79,7 +79,7 @@ std::vector<std::pair<std::string, std::string>> sections(const std::string& tex
         if (cur >= 0) out[static_cast<std::size_t>(cur)].second.push_back(ln);
     }
     std::vector<std::pair<std::string, std::string>> joined;
-    for (const auto& [k, v] : out) joined.emplace_back(k, py::join(v, "\n"));
+    for (const auto& [k, v] : out) joined.emplace_back(k, pyt::join(v, "\n"));
     return joined;
 }
 
@@ -96,14 +96,14 @@ std::string sec(const std::vector<std::pair<std::string, std::string>>& s, const
 std::vector<std::vector<std::string>> tableRows(const std::string& body) {
     std::vector<std::vector<std::string>> rows;
     for (const auto& ln : splitLines(body)) {
-        const std::string s = py::strip(ln);
-        if (!py::startsWith(s, "|")) continue;
+        const std::string s = pyt::strip(ln);
+        if (!pyt::startsWith(s, "|")) continue;
         // ^\|[\s:|-]+\|$
         if (s.size() >= 3 && s.back() == '|' &&
-            std::all_of(s.begin() + 1, s.end() - 1, [](char c) { return py::isSpace(c) || c == ':' || c == '|' || c == '-'; }))
+            std::all_of(s.begin() + 1, s.end() - 1, [](char c) { return pyt::isSpace(c) || c == ':' || c == '|' || c == '-'; }))
             continue;
         std::vector<std::string> c;
-        for (const auto& x : py::split(py::stripChars(s, "|"), '|')) c.push_back(py::strip(py::stripChars(py::strip(x), "`")));
+        for (const auto& x : pyt::split(pyt::stripChars(s, "|"), '|')) c.push_back(pyt::strip(pyt::stripChars(pyt::strip(x), "`")));
         rows.push_back(c);
     }
     if (!rows.empty()) rows.erase(rows.begin());
@@ -116,12 +116,12 @@ std::vector<std::string> sentences(const std::string& t) {
     std::size_t start = 0, i = 0;
     while (i < t.size()) {
         std::size_t end = std::string::npos;
-        if (i > 0 && (t[i - 1] == '.' || t[i - 1] == '!' || t[i - 1] == '?') && py::isSpace(t[i])) {
+        if (i > 0 && (t[i - 1] == '.' || t[i - 1] == '!' || t[i - 1] == '?') && pyt::isSpace(t[i])) {
             end = i;
-            while (end < t.size() && py::isSpace(t[end])) ++end;
+            while (end < t.size() && pyt::isSpace(t[end])) ++end;
         } else if (t[i] == '\n') {
             std::size_t k = i + 1, lastNl = std::string::npos;
-            while (k < t.size() && py::isSpace(t[k])) {
+            while (k < t.size() && pyt::isSpace(t[k])) {
                 if (t[k] == '\n') lastNl = k;
                 ++k;
             }
@@ -140,10 +140,10 @@ std::vector<std::string> sentences(const std::string& t) {
 }
 
 bool isMg3(const std::string& s) {
-    return s.size() == 6 && py::startsWith(s, "MG-") && py::isDigit(s[3]) && py::isDigit(s[4]) && py::isDigit(s[5]);
+    return s.size() == 6 && pyt::startsWith(s, "MG-") && pyt::isDigit(s[3]) && pyt::isDigit(s[4]) && pyt::isDigit(s[5]);
 }
 bool isRegisterId(const std::string& s) {
-    return s.size() > 4 && py::startsWith(s, "KJ-F") && std::all_of(s.begin() + 4, s.end(), py::isDigit);
+    return s.size() > 4 && pyt::startsWith(s, "KJ-F") && std::all_of(s.begin() + 4, s.end(), pyt::isDigit);
 }
 
 // STATUS_RE; recordName receives group 2 (empty when absent).
@@ -151,9 +151,9 @@ bool statusOk(const std::string& s, std::string& recordName) {
     recordName.clear();
     if (s == "pending") return true;
     const std::string np = "not performed (";
-    if (py::startsWith(s, np) && s.size() >= np.size() + 2 && s.back() == ')') return true;
+    if (pyt::startsWith(s, np) && s.size() >= np.size() + 2 && s.back() == ')') return true;
     const std::string pp = "performed (see records/";
-    if (!py::startsWith(s, pp) || s.size() < pp.size() + 2 || s.back() != ')') return false;
+    if (!pyt::startsWith(s, pp) || s.size() < pp.size() + 2 || s.back() != ')') return false;
     const std::string name = s.substr(pp.size(), s.size() - pp.size() - 1);
     // [A-Z]{2}\d+-\d{4}-\d{2}-\d{2}\.md
     std::size_t i = 0;
@@ -161,19 +161,19 @@ bool statusOk(const std::string& s, std::string& recordName) {
     if (!upper(0) || !upper(1)) return false;
     i = 2;
     std::size_t d = i;
-    while (d < name.size() && py::isDigit(name[d])) ++d;
+    while (d < name.size() && pyt::isDigit(name[d])) ++d;
     if (d == i) return false;
     const std::string tail = name.substr(d);
     // -dddd-dd-dd.md
     if (tail.size() != 14 || tail[0] != '-' || tail[5] != '-' || tail[8] != '-' || tail.substr(11) != ".md") return false;
     for (std::size_t k : {1u, 2u, 3u, 4u, 6u, 7u, 9u, 10u})
-        if (!py::isDigit(tail[k])) return false;
+        if (!pyt::isDigit(tail[k])) return false;
     recordName = name;
     return true;
 }
 
 int check(const fs::path& root) {
-    const auto text = py::readText(root / pathFromUtf8(kDoc));
+    const auto text = pyt::readText(root / pathFromUtf8(kDoc));
     if (!text) {
         std::cout << "ERROR " << kDoc << ": unreadable\n";
         return kExitError;
@@ -193,9 +193,9 @@ int check(const fs::path& root) {
     for (const auto& r : cat) ids.push_back(r[0]);
     std::vector<std::string> steps;
     for (int i = 1; i <= 21; ++i) steps.push_back(std::string("KJ-") + (i < 10 ? "0" : "") + std::to_string(i));
-    if (ids != steps) err("step catalogue must list exactly KJ-01..KJ-21 in order (found " + (ids.empty() ? std::string("none") : py::join(ids, ", ")) + ")");
+    if (ids != steps) err("step catalogue must list exactly KJ-01..KJ-21 in order (found " + (ids.empty() ? std::string("none") : pyt::join(ids, ", ")) + ")");
     for (const auto& r : cat)
-        if (r.size() < 2 || !in(kRefs, r[1])) err("step " + r[0] + ": journey reference must be one of " + py::reprList(kRefs));
+        if (r.size() < 2 || !in(kRefs, r[1])) err("step " + r[0] + ": journey reference must be one of " + pyt::reprList(kRefs));
 
     std::vector<std::string> seen;
     for (const auto& r : tableRows(sec(s, "## Automated result"))) {
@@ -215,7 +215,7 @@ int check(const fs::path& root) {
     std::vector<std::string> regIds;
     for (const auto& r : reg) {
         if (r.size() != 6 || std::any_of(r.begin(), r.end(), [](const std::string& c) { return c.empty(); })) {
-            err("failure register row needs six non-empty fields: " + py::join(r, " | "));
+            err("failure register row needs six non-empty fields: " + pyt::join(r, " | "));
             continue;
         }
         if (!isRegisterId(r[0]) || in(regIds, r[0])) err("failure register: invalid or duplicate ID '" + r[0] + "'");
@@ -258,10 +258,10 @@ int check(const fs::path& root) {
         std::vector<std::string> names;
         for (fs::directory_iterator it(recDir, ec), end; !ec && it != end; it.increment(ec)) {
             const std::string n = utf8(it->path().filename());
-            if (py::startsWith(n, "KB") && py::endsWith(n, ".md")) names.push_back(n);
+            if (pyt::startsWith(n, "KB") && pyt::endsWith(n, ".md")) names.push_back(n);
         }
         std::sort(names.begin(), names.end());
-        for (const auto& n : names) files.emplace_back(std::string(kRecDir) + "/" + n, py::readText(recDir / pathFromUtf8(n)).value_or(""));
+        for (const auto& n : names) files.emplace_back(std::string(kRecDir) + "/" + n, pyt::readText(recDir / pathFromUtf8(n)).value_or(""));
     }
     for (const auto& [name, body] : files) {
         std::string scan = body;
@@ -269,12 +269,12 @@ int check(const fs::path& root) {
             std::vector<std::string> parts;
             for (const auto& [k, v] : s)
                 if (k != kExempt) parts.push_back(v);
-            scan = py::join(parts, "\n");
+            scan = pyt::join(parts, "\n");
         }
         for (const auto& snt : sentences(scan))
             for (const auto& pat : claimPatterns())
                 if (std::regex_search(snt, pat) && !std::regex_search(snt, kNeg))
-                    errors.push_back("ERROR " + name + ": unsupported claim '" + py::truncateCodepoints(py::strip(snt), 100) + "'");
+                    errors.push_back("ERROR " + name + ": unsupported claim '" + pyt::truncateCodepoints(pyt::strip(snt), 100) + "'");
         if (std::regex_search(body, kEmail)) errors.push_back("ERROR " + name + ": e-mail address");
         if (std::regex_search(body, kProfile)) errors.push_back("ERROR " + name + ": user-profile path");
     }
@@ -300,20 +300,20 @@ using Lines = std::vector<std::string>;
 // Applies f to the first line accepted by match (re.sub with count=1 and re.M on one line).
 template <class Match, class Edit>
 std::string firstLine(const std::string& t, Match match, Edit edit) {
-    Lines lines = py::split(t, '\n');
+    Lines lines = pyt::split(t, '\n');
     for (auto& ln : lines)
         if (match(ln)) {
             ln = edit(ln);
             break;
         }
-    return py::join(lines, "\n");
+    return pyt::join(lines, "\n");
 }
 
 // Python `^(<prefix>.*<pipe-sep><middle>)<word>( \|)$` on one line: starts with prefix, ends with "| <word> |", the
 // two parts not overlapping; returns the position of <word> or npos.
 std::size_t tailWord(const std::string& ln, const std::string& prefix, const std::string& before, const std::string& word) {
     const std::string tail = before + word + " |";
-    if (!py::startsWith(ln, prefix) || !py::endsWith(ln, tail) || ln.size() < prefix.size() + tail.size()) return std::string::npos;
+    if (!pyt::startsWith(ln, prefix) || !pyt::endsWith(ln, tail) || ln.size() < prefix.size() + tail.size()) return std::string::npos;
     return ln.size() - word.size() - 2;
 }
 
@@ -328,27 +328,27 @@ std::size_t afterPipes(const std::string& ln, std::size_t from, int count) {
 }
 
 void selfTest(Cases& c, const Context& ctx) {
-    const auto baseOpt = py::readText(ctx.root / pathFromUtf8(kDoc));
+    const auto baseOpt = pyt::readText(ctx.root / pathFromUtf8(kDoc));
     c.expect("document_readable", baseOpt.has_value(), "keyboard-journey.md unreadable");
     if (!baseOpt) return;
     const std::string base = *baseOpt;
     using Plant = std::pair<const char*, std::function<std::string(const std::string&)>>;
     const std::vector<Plant> plants = {
-        {"missing section", [](const std::string& t) { return py::replaceAll(t, "## Limitations", "## Limits"); }},
-        {"marker", [](const std::string& t) { return py::replaceAll(t, kMarker, "Nothing to add."); }},
+        {"missing section", [](const std::string& t) { return pyt::replaceAll(t, "## Limitations", "## Limits"); }},
+        {"marker", [](const std::string& t) { return pyt::replaceAll(t, kMarker, "Nothing to add."); }},
         {"catalogue gap",
          [](const std::string& t) {
-             Lines lines = py::split(t, '\n');
+             Lines lines = pyt::split(t, '\n');
              for (std::size_t i = 0; i + 1 < lines.size(); ++i)
-                 if (py::startsWith(lines[i], "| KJ-21 |")) {
+                 if (pyt::startsWith(lines[i], "| KJ-21 |")) {
                      lines.erase(lines.begin() + static_cast<std::ptrdiff_t>(i));
                      break;
                  }
-             return py::join(lines, "\n");
+             return pyt::join(lines, "\n");
          }},
         {"bad journey ref",
          [](const std::string& t) {
-             return firstLine(t, [](const std::string& l) { return py::startsWith(l, "| KJ-05 | NR2"); },
+             return firstLine(t, [](const std::string& l) { return pyt::startsWith(l, "| KJ-05 | NR2"); },
                               [](std::string l) { return l.replace(10, 3, "W9"); });
          }},
         {"result class",
@@ -362,7 +362,7 @@ void selfTest(Cases& c, const Context& ctx) {
         {"pointer events",
          [](const std::string& t) {
              const auto pos = [](const std::string& l) -> std::size_t {
-                 if (!py::startsWith(l, "| studio2 |")) return std::string::npos;
+                 if (!pyt::startsWith(l, "| studio2 |")) return std::string::npos;
                  const auto p = afterPipes(l, 11, 3);
                  if (p == std::string::npos || l.compare(p, 4, " 0 |") != 0) return std::string::npos;
                  return p + 1;
@@ -371,14 +371,14 @@ void selfTest(Cases& c, const Context& ctx) {
                               [&](std::string l) { return l.replace(pos(l), 1, "3"); });
          }},
         {"register step",
-         [](const std::string& t) { return py::replaceFirst(t, "| KJ-F1 | classic | KJ-", "| KJ-F1 | classic | KJ-9"); }},
+         [](const std::string& t) { return pyt::replaceFirst(t, "| KJ-F1 | classic | KJ-", "| KJ-F1 | classic | KJ-9"); }},
         {"register owner",
          [](const std::string& t) {
              const auto pos = [](const std::string& l) -> std::size_t {
-                 if (!py::startsWith(l, "| KJ-F1 |")) return std::string::npos;
+                 if (!pyt::startsWith(l, "| KJ-F1 |")) return std::string::npos;
                  const auto p = afterPipes(l, 9, 3);
                  if (p == std::string::npos || l.compare(p, 4, " MG-") != 0 || p + 8 > l.size()) return std::string::npos;
-                 if (!py::isDigit(l[p + 4]) || !py::isDigit(l[p + 5]) || !py::isDigit(l[p + 6]) || l[p + 7] != ' ') return std::string::npos;
+                 if (!pyt::isDigit(l[p + 4]) || !pyt::isDigit(l[p + 5]) || !pyt::isDigit(l[p + 6]) || l[p + 7] != ' ') return std::string::npos;
                  return p;
              };
              return firstLine(t, [&](const std::string& l) { return pos(l) != std::string::npos; },
@@ -416,7 +416,7 @@ void selfTest(Cases& c, const Context& ctx) {
          [](const std::string& t) {
              // ^(\| KB1 \|.*\| )owner-walkthrough( \|) : the last "| owner-walkthrough |" after the prefix.
              const auto pos = [](const std::string& l) -> std::size_t {
-                 if (!py::startsWith(l, "| KB1 |")) return std::string::npos;
+                 if (!pyt::startsWith(l, "| KB1 |")) return std::string::npos;
                  const auto p = l.rfind("| owner-walkthrough |");
                  if (p == std::string::npos || p < 7) return std::string::npos;
                  return p + 2;
@@ -427,7 +427,7 @@ void selfTest(Cases& c, const Context& ctx) {
         {"evidence label",
          [](const std::string& t) {
              const auto pos = [](const std::string& l) -> std::size_t {
-                 if (!py::startsWith(l, "| `test_accessibility_gate`")) return std::string::npos;
+                 if (!pyt::startsWith(l, "| `test_accessibility_gate`")) return std::string::npos;
                  const auto p = l.find('|', 27);
                  if (p == std::string::npos || l.compare(p, 11, "| automated") != 0) return std::string::npos;
                  return p + 2;
@@ -437,7 +437,7 @@ void selfTest(Cases& c, const Context& ctx) {
          }},
         {"claim",
          [](const std::string& t) {
-             return py::replaceFirst(t, "## Limitations\n", "## Limitations\n\nNarrator verified every step of this journey.\n");
+             return pyt::replaceFirst(t, "## Limitations\n", "## Limitations\n\nNarrator verified every step of this journey.\n");
          }},
         {"email", [](const std::string& t) { return t + "\nContact: someone" + "@" + "example.org\n"; }},
         {"profile path", [](const std::string& t) { return t + "\nC:" + "\\" + "Us" + "ers\\someone\\x\n"; }},
