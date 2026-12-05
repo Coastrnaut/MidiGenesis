@@ -102,7 +102,7 @@ scripts/generated_files.py, tests/r6/process/test_generated_files.py, scripts/ux
    implemented as explicit scanners with the same matching semantics (no lookbehind in std::regex; no recursion
    limits on large files); JSON parse errors reproduce Python's `json` messages (`Expecting value: line L column C
    (char N)` and siblings) because planted cases print them.
-4. **Planted self-tests** fold in every harness case: 19 capability cases (from a temporary copy of `src/gui` and the
+4. **Planted self-tests** fold in every harness case: 20 capability cases (baseline plus 19 planted) (from a temporary copy of `src/gui` and the
    two UX documents), 31 IA catalogue cases (28 mutations, stale Markdown, 3 input defects, plus the valid catalogue)
    with the extra line `ia catalogue selftest: all N defects detected`, and the 13 UX inventory unit cases on
    synthetic live enumerations plus drift-check plants. A hidden option `--plant DIR` writes every planted case of a
@@ -134,6 +134,9 @@ scripts/generated_files.py, tests/r6/process/test_generated_files.py, scripts/ux
 - The private Python copies in the two outside scripts are reversible lead decisions; they disappear with MG-840/845.
 
 ## Known issues
+
+- Comments in src/gui name `scripts/ux_gui_inventory.py` as the reader of literal object names; src/ is outside this
+  feature's boundary, so they stay until a src change touches those files (the rules now live in `mg_repo_check ux-gui-inventory`).
 
 - The generated inventory Markdown names a deleted script in its header until a later feature regenerates it with a
   new header (changing it here would break the byte-identity requirement).
