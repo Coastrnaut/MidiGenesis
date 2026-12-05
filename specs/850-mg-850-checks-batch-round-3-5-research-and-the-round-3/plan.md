@@ -57,8 +57,8 @@ specs/850-mg-850-checks-batch-round-3-5-research-and-the-round-3/
 
 ```text
 tools/repo_check/helpers/source_register.h     load_register port (research dir | register dir | legacy file)
-tools/repo_check/checks/r6_274_text.h/.cpp     shared text helpers of the batch (sections, tables, regex findall,
-                                                Unicode-aware lower for Latin letters, planted-root writer)
+tools/repo_check/checks/r6_274_text.h         header-only text helpers of the batch (sections, tables, regex findall,
+                                                ASCII lower per Assumption A4, planted-root writer)
 tools/repo_check/checks/round3_research.cpp    round3-research (+ --self-test, --plant DIR)
 tools/repo_check/checks/round4_research.cpp    round4-research (+ --self-test, --plant DIR)
 tools/repo_check/checks/round5_research.cpp    round5-research (+ --self-test, --plant DIR)
