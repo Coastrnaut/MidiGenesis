@@ -126,7 +126,7 @@
       "dependencies": ["Anthropic Claude API"],
       "notice_terms": ["Anthropic"],
       "forbidden_patterns": ["claude-api*.txt", "*.keys.txt", "*-api-keys.txt", "*.pem", "*.key"],
-      "evidence": ["docs/guides/provider-operations.md"]
+      "evidence": ["docs/lab/reference/guides/provider-operations.md"]
     },
     {
       "id": "DC-14",
@@ -136,7 +136,7 @@
       "service": true,
       "dependencies": ["LM Studio with a local Qwen model"],
       "notice_terms": ["LM Studio"],
-      "evidence": ["docs/guides/provider-operations.md"]
+      "evidence": ["docs/lab/reference/guides/provider-operations.md"]
     },
     {
       "id": "DC-15",
@@ -186,7 +186,7 @@
       "decided": "2026-11-30",
       "decision": "Owner decision 2026-11-30: name as a tested example.",
       "dependencies": ["LM Studio with a local Qwen model"],
-      "evidence": ["docs/guides/provider-operations.md", "docs/guides/api-mcp-setup.md", "docs/lab/engineering/research/source-register.md", ".autonomy/evidence/MG-299/owner-decisions/owner-decisions-2026-11-30.md"]
+      "evidence": ["docs/lab/reference/guides/provider-operations.md", "docs/lab/reference/guides/api-mcp-setup.md", "docs/lab/engineering/research/source-register.md", ".autonomy/evidence/MG-299/owner-decisions/owner-decisions-2026-11-30.md"]
     }
   ]
 }
