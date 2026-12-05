@@ -41,7 +41,7 @@ const char* const kHolds[] = {"MG-010", "MG-135"};
 // MG-867: the final reconciliation command is no longer required (retired; docs/lab/engineering/rounds/round6/
 // retired-checks.md).
 const char* const kResume[] = {"git pull --ff-only origin main", "python scripts/ledger.py validate",
-                               "python -I scripts/release_readiness.py verify", "python -I scripts/handoff_check.py"};
+                               "mg_repo_check release-readiness verify", "mg_repo_check handoff"};
 const char* const kPromptNames[] = {"CLAUDE.md", ".autonomy/ledger.json", ".autonomy/checkpoints/"};
 const std::vector<std::pair<std::string, std::string>> kTopics = {
     {"ci", R"(\bCI\b)"},

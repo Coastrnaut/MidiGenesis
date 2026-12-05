@@ -15,7 +15,7 @@ Design notes (project decisions):
   that does not fails instead of reporting a time.
 - Nearest-rank percentiles, the same definition as MG-289 and MG-430.
 - The report (`mg.studio.baseline.v1`) carries CPU, logical processors, physical memory, OS and kernel, compiler,
-  Qt, build configuration, platform plugin, source revision, UTC time and host load; `scripts/perf_baseline_check.py`
+  Qt, build configuration, platform plugin, source revision, UTC time and host load; `mg_repo_check perf-baseline`
   refuses a Debug report as a baseline.
 
 ## Recorded baseline

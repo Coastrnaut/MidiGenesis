@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generator": "tests/tools/ux_inventory.cpp + scripts/ux_inventory.py",
+  "generator": "tests/tools/ux_inventory.cpp + mg_repo_check ux-inventory",
   "platform": "offscreen",
   "qt_version": "6.11.1",
   "dialog_discovery": "menu actions triggered on the offscreen platform",

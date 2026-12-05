@@ -292,7 +292,7 @@ std::string renderModel(const Value& reg) {
         if (effectiveStatus(t) == "planned") open.push_back(&t);
     std::vector<std::string> L = {
         "# MidiGenesis threat model", "",
-        "Generated from `docs/lab/engineering/security/threat-register.json` by `python -I scripts/threat_check.py --write`.",
+        "Generated from `docs/lab/engineering/security/threat-register.json` by `mg_repo_check threat-model --write`.",
         "Do not edit by hand; CTest `governance.threat_model` fails when this file is stale.", "",
         "Likelihood and impact use a three-level scale (low, medium, high) for prioritising only; they are",
         "not a quantitative risk score. An entry's status is its weakest mitigation: it is `implemented` only",

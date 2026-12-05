@@ -50,10 +50,10 @@ offline, and never write the ledger; exit codes are 0 (no finding), 1 (findings,
 ## 4. Generated files and merge order (P4b, P4c)
 
 - Generated files are never resolved by hand in a merge conflict: take either side, then regenerate.
-  `python -I scripts/generated_files.py list` names each kind with its command:
+  `mg_ledger generated-files list` names each kind with its command:
   UX inventory (`tests/repo_check/r6-268/ux_inventory_driver.cmake` with `-DMODE=generate`), feature evidence (`scripts/feature_evidence.py`), owner review
   (`scripts/ledger.py owner-review --write`) and golden fixtures under `tests/fixtures/` (re-pinned by the owning suite's
-  update step). `python -I scripts/generated_files.py check` (`--all` adds the ledger-derived files) reports
+  update step). `mg_ledger generated-files check` (`--all` adds the ledger-derived files) reports
   `GENERATED-DRIFT <path>` when a committed file differs from its regeneration.
 - Batch merge order: `python -I scripts/premerge_check.py order <branch>...` lists branches that touch no golden file
   first and golden-touching branches (paths under `tests/fixtures/`, or a file name containing `golden` or `.expected.`)
