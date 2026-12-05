@@ -132,15 +132,21 @@ evidence pitches, marked as a proposal.
   tie and ambiguity handling, relative and parallel confusions, and what each profile was derived from; values not
   verifiable from an open source MUST be marked as a gap and never filled from memory.
 - **FR-008**: The note MUST include a located-finding JSON shape marked as a proposal.
-- **FR-009**: A fixture-cases document MUST propose constructed cases per rule (positives and hard negatives) and per
-  key class (the six classes of MG-725), each with construction parameters and an expected label; no passage may be
-  derived from an existing piece.
+- **FR-009**: A fixture-cases document MUST propose constructed cases per rule (positives and hard negatives), per key
+  class (the six classes of MG-725: clear diatonic, melody only, bass and chords only, modal Dorian and Mixolydian,
+  relative-pair ambiguous, chromatic and pentatonic controls) and contradiction cases (chord map in a different key
+  than the notes), each with construction parameters and an expected label. No passage may be derived from an existing
+  piece: every passage is fully determined by the parameters stated in its case (scale-degree pattern, rhythm
+  template, voicing rule, transposition, seed), so a reviewer can rebuild it without any source music.
 - **FR-010**: A README MUST state status, how engineering should use the folder, limitations, and a sources table
-  (or say where sources were registered).
+  (the register decision of the Clarifications).
 - **FR-011**: The feature MUST NOT change product files, tests, build files, `specs/mg-*`, anything under
   `docs/lab/engineering/` or `docs/lab/round6/`, the paper ledger or the manuscript, and MUST NOT create MG ids or
   repository tooling scripts.
 - **FR-012**: Quotes from sources MUST be 15 words or fewer; no music is copied.
+- **FR-013**: Sources MUST be primary literature or open access; paywalls and bot checks are never bypassed (a refused
+  host is recorded and another open source used); OpenAlex calls stay under 60, with the key sent only as a bearer
+  header and never printed, logged or committed.
 
 ### Key Entities
 
