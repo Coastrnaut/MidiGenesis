@@ -49,10 +49,10 @@
 
 - [X] T017 Generate the development split into tests/r6/theory/fixtures/dev/ and write the full manifest (`theory write-manifest`); commit
 - [X] T018 Send the fixture label/output schema path (theory-fixtures.md sections 3 and 5) to the research session
-- [ ] T019 Test-count check: `ctest --preset windows-msvc-release -N -R "^(governance\.r6_theory_fixtures_manifest|governance\.r6_theory_definitions_frozen|core\.r6_theory_fixtures_load)"` gives Total Tests: 3; run them (build token)
-- [ ] T020 `git merge main`, rebuild, full Release ctest (`--timeout 900`, build token); `ctest -R "^(governance|docs)\."`
-- [ ] T021 Write evidence under .autonomy/evidence/MG-725/ (command, exit code, log sha256, revision) for the named tests and the full suite
-- [ ] T022 Scan the new fixtures, manifest and evidence for user home paths or credentials (FR-014; none expected); confirm `grep -c "\- \[ \]" specs/725-*/checklists/*.md` prints 0 for each file; final report
+- [X] T019 Test-count check: `ctest --preset windows-msvc-release -N -R "^(governance\.r6_theory_fixtures_manifest|governance\.r6_theory_definitions_frozen|core\.r6_theory_fixtures_load)"` gives Total Tests: 3; run them (build token)
+- [X] T020 `git merge main`, rebuild, full Release ctest (`--timeout 900`, build token); `ctest -R "^(governance|docs)\."`
+- [X] T021 Write evidence under .autonomy/evidence/MG-725/ (command, exit code, log sha256, revision) for the named tests and the full suite
+- [X] T022 Scan the new fixtures, manifest and evidence for user home paths or credentials (FR-014; none expected); confirm `grep -c "\- \[ \]" specs/725-*/checklists/*.md` prints 0 for each file; final report
 
 ## Dependencies
 
