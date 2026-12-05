@@ -29,8 +29,9 @@ configuration. This feature adds exactly that and nothing else: it contacts no p
 
 ### User Story 1 - Local-model telemetry on every audit record (Priority: P1)
 
-An experiment runner records a session (mock, replay, local or cloud provider). Every audit record now also says which
-runtime served the call, the weight format and the quantisation of the model. For a local model these are the values the
+An experiment runner records a session (mock, replay, local or cloud provider). Every audit record now also says the
+provider class (`mock`, `replay`, `local`, `cloud` or `offline`), which runtime served the call, the weight format and
+the quantisation of the model. For a local model these are the values the
 run declared; for a mock, replay or cloud provider they are `not_applicable`; for a local model whose values were not
 declared they are `unknown`. Nothing is probed or guessed, and no request is sent to learn them.
 
@@ -43,14 +44,15 @@ every record, the write/read round trip and the values for each provider class.
 **Acceptance Scenarios**:
 
 1. **Given** a session recorded over a mock provider, **When** the audit is written, **Then** every record carries
-   `runtime`, `weight_format` and `quantisation`, each `not_applicable`, beside all format 2 fields unchanged
+   `provider_class` `mock` and `runtime`, `weight_format` and `quantisation`, each `not_applicable`, beside all format 2 fields unchanged
    (latency, raw stop reason, cache-creation and cache-read tokens).
 2. **Given** a session over a local provider whose run declared runtime `llama.cpp`, weight format `gguf` and
    quantisation `Q4_K_M`, **When** the audit is written, **Then** every record carries exactly those three values.
 3. **Given** a session over a local provider with no declaration, **When** the audit is written, **Then** the three
    fields are `unknown` (never empty, never a guess).
-4. **Given** an audit written before this feature (no such fields), **When** it is read, **Then** it is accepted and
-   the three fields read as `unknown`; the audit format version is unchanged (2).
+4. **Given** an audit written before this feature (no such fields), **When** it is read, **Then** it is accepted,
+   the three telemetry fields read as `unknown` and the provider class is derived from the stored provider kind, mock
+   flag and provider name; the audit format version is unchanged (2).
 5. **Given** a declared value that contains a secret-like string or a personal path, **When** the audit is written,
    **Then** the value is redacted before it is stored.
 
@@ -104,8 +106,10 @@ bytes, scans the output for planted content, and checks the exit codes.
 
 ### Functional Requirements
 
-- **FR-001**: Every session audit record MUST carry the fields `runtime`, `weight_format` and `quantisation`, always
-  written, never empty.
+- **FR-001**: Every session audit record MUST carry the fields `provider_class`, `runtime`, `weight_format` and
+  `quantisation`, always written, never empty. `provider_class` is `replay` for a replayed session, `mock` for any
+  other mock, `local` for a loopback local-compatible provider, `cloud` for Claude and approved remote compatible
+  endpoints, and `offline` for the offline provider.
 - **FR-002**: The values MUST be the run's declared local-model configuration for local providers, `not_applicable` for
   mock, replay and cloud providers, and `unknown` for a local provider without a declaration; no request MAY be sent to
   find them.
@@ -129,7 +133,7 @@ bytes, scans the output for planted content, and checks the exit codes.
 
 ### Key Entities
 
-- **Audit record**: one provider call of a session audit; gains runtime, weight format and quantisation.
+- **Audit record**: one provider call of a session audit; gains provider class, runtime, weight format and quantisation.
 - **Local model declaration**: the runtime, weight format and quantisation a run declares for its local model.
 - **Export call line**: content-free view of one audit record.
 - **Configuration summary**: aggregate over all calls of one configuration.
@@ -138,7 +142,7 @@ bytes, scans the output for planted content, and checks the exit codes.
 
 ### Measurable Outcomes
 
-- **SC-001**: 100% of audit records written in `core.r6_audit_fields` carry the three new fields and every format 2
+- **SC-001**: 100% of audit records written in `core.r6_audit_fields` carry the four new fields and every format 2
   field (0 missing).
 - **SC-002**: 0 planted content strings (prompt, answer, tool argument, key-like string) appear in the export file or
   envelope in `cli.r6_audit_export`.
