@@ -119,7 +119,7 @@ midigenesis_ws health DIR [--min-free-mb N] [--json]
 
 A workspace can hold one album: a bible (album motifs as MGL THEME bodies, a harmonic signature, an instrument
 palette, a tempo band and a key set) and an ordered track list. Each produced track is a branch of the workspace named
-`album-<track id>`. The album format is `mg.album/1`; [tests/fixtures/album/album.json](../../tests/fixtures/album/album.json)
+`album-<track id>`. The album format is `mg.album/1`; [tests/fixtures/album/album.json](../../../../tests/fixtures/album/album.json)
 is a 4-track example.
 
 | Command | What it does | Changes the workspace? |

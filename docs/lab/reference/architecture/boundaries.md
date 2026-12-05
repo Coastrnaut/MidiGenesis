@@ -1,7 +1,7 @@
 # Architecture boundaries (MG-009)
 
 Checked against the code 2026-12-04. The diagram below is the MG-009 (Round 1) picture; the Round 2 table and the
-ADR list below are kept current, and the machine-readable layer contract is [dependency-rules.json](dependency-rules.json).
+ADR list below are kept current, and the machine-readable layer contract is [dependency-rules.json](../../../architecture/dependency-rules.json).
 
 For the Round 3 picture (workspace service, command layers, state graphs, render backends, extension contracts and
 every dependency rule with its ADR), see the [developer architecture guide](../guides/developer-architecture.md).
@@ -43,7 +43,7 @@ Enforcement:
 ## Round 2 layers (MG-143)
 
 Round 2 adds the Music Genesis Language, composer orchestration, provider transport and an MCP tool
-service. The layer contract is machine-readable in [dependency-rules.json](dependency-rules.json) and
+service. The layer contract is machine-readable in [dependency-rules.json](../../../architecture/dependency-rules.json) and
 enforced by `mg_repo_check architecture` (CTest `governance.architecture`, every preset).
 
 | Layer | Contents | May depend on |

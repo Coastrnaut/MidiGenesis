@@ -49,7 +49,7 @@ Request: `{"schema": "mg.studio.cli/1" (optional), "command": "<words>", "params
 `base_revision` must be the head revision of the addressed branch (`params.branch`, default `main`), otherwise the
 command is refused with `ws.service.stale` (exit 7) and nothing is written.
 
-Response (schema: [schema/studio-envelope.schema.json](schema/studio-envelope.schema.json)):
+Response (schema: [schema/studio-envelope.schema.json](../../../cli/schema/studio-envelope.schema.json)):
 
 ```json
 {"command": "snapshot", "content_hash": "...", "dry_run": false, "ok": true, "result": {...},
