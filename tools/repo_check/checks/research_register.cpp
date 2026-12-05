@@ -559,10 +559,16 @@ int plant(const Context& ctx, const fs::path& out) {
         const fs::path dir = out / r274::caseDir(c.name);
         r274::writeFile(dir, "sources.json", py::dumps(d, 2, true));
         if (c.withMd) r274::writeFile(dir, "register.md", c.md(md));
+        r274::writeFile(dir, "args.json",
+                        c.withMd ? R"(["--file", "{case}/sources.json", "--register", "{case}/register.md"])" "\n"
+                                 : R"(["--file", "{case}/sources.json"])" "\n");
         ++n;
     }
     r274::writeFile(out / "invalid_json", "sources.json", "{not json");
-    std::cout << "research register plant: " << (n + 1) << " cases written (missing_file needs no folder)\n";
+    r274::writeFile(out / "invalid_json", "args.json", R"(["--file", "{case}/sources.json"])" "\n");
+    r274::writeFile(out / "missing_file", "args.json", R"(["--file", "{case}/nope.json"])" "\n");
+    ++n;
+    std::cout << "research register plant: " << (n + 1) << " cases written\n";
     return kExitOk;
 }
 
