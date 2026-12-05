@@ -161,7 +161,7 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/qt_headless.cmake")
 # same test name, passes only if every case passes). PROCESSORS reserves the 4 slots in the ctest -j budget.
 if(Python3_EXECUTABLE)
     set_tests_properties(governance.quality_gate_negative governance.final_reconcile_round3_negative governance.round2_audit
-        governance.final_reconcile_negative governance.ledger_extend_negative research.round3_negative
+        governance.final_reconcile_negative governance.ledger_extend_negative
         governance.round4_migration_negative governance.round3_migration_negative governance.release_readiness_negative
         governance.round5_migration_negative governance.ledger_extend_round5_negative governance.ledger_extend_round6
         governance.round6_migration

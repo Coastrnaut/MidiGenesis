@@ -1,7 +1,7 @@
 # MG-305 Usability heuristics: review of the current studio
 
 Round 3 research note. Access date for every source: 2026-11-30. Validate with
-`python -I scripts/round3_research_check.py --feature MG-305` (CTest `research.round3_mg305`).
+`mg_repo_check round3-research --feature MG-305` (CTest `research.round3_mg305`).
 
 ## Scope and non-goals
 
