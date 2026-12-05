@@ -8,11 +8,8 @@ mg_apply_flags(online_offer_check)
 add_test(NAME core.online_offer COMMAND mg_core_tests online_offer_check)
 set_tests_properties(core.online_offer PROPERTIES PASS_REGULAR_EXPRESSION "online_offer_check: OK" TIMEOUT 300)
 
-if(Python3_FOUND)
-    # MG-585: the constitution and the privacy, provider and composer guides state the online-offer default.
-    add_test(NAME docs.online_offer_policy COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/online_offer_docs_check.py")
-    set_tests_properties(docs.online_offer_policy PROPERTIES PASS_REGULAR_EXPRESSION "online offer docs: OK" TIMEOUT 60)
-endif()
+# MG-585: docs.online_offer_policy moved to tests/repo_check/batches/r6-277.cmake (mg_repo_check online-offer-docs,
+# MG-853).
 
 # MG-585 release.offline_pre_acceptance: mg_repo_check offline-probe pre-acceptance, tests/repo_check/batches/r6-282.cmake (MG-857).
 
