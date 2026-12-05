@@ -1,0 +1,173 @@
+## step 1: list (no slots)
+  exit 0
+  slot-1 absent
+  slot-2 absent
+  slot-3 absent
+  worktrees 1
+  branches main=6c934cd 
+## step 2: prepare new slot 1 with configure
+  exit 0
+  out: agent_slot: created slot-1 at <R>\.claude\worktrees\slot-1 (first build in this slot is cold)
+  out: agent_slot: slot-1 on branch feat/mg-701-x from main (6c934cd)
+  out: agent_slot: configured; build with: cmake --build --preset windows-msvc-release -j 16
+  slot-1 feat/mg-701-x 6c934cd245fb6757f396278a62a20528aee310da clean build:[release]
+  slot-2 absent
+  slot-3 absent
+  worktrees 2
+  branches feat/mg-701-x=6c934cd main=6c934cd 
+## step 3: list
+  exit 0
+  out: slot-1  feat/mg-701-x  clean  built
+  slot-1 feat/mg-701-x 6c934cd245fb6757f396278a62a20528aee310da clean build:[release]
+  slot-2 absent
+  slot-3 absent
+  worktrees 2
+  branches feat/mg-701-x=6c934cd main=6c934cd 
+## step 4: prepare new slot 2, no configure
+  exit 0
+  out: agent_slot: created slot-2 at <R>\.claude\worktrees\slot-2 (first build in this slot is cold)
+  out: agent_slot: slot-2 on branch feat/other from main (6c934cd)
+  slot-1 feat/mg-701-x 6c934cd245fb6757f396278a62a20528aee310da clean build:[release]
+  slot-2 feat/other 6c934cd245fb6757f396278a62a20528aee310da clean build:[]
+  slot-3 absent
+  worktrees 3
+  branches feat/mg-701-x=6c934cd feat/other=6c934cd main=6c934cd 
+## step 5: list
+  exit 0
+  out: slot-1  feat/mg-701-x  clean  built
+  out: slot-2  feat/other  clean  cold
+  slot-1 feat/mg-701-x 6c934cd245fb6757f396278a62a20528aee310da clean build:[release]
+  slot-2 feat/other 6c934cd245fb6757f396278a62a20528aee310da clean build:[]
+  slot-3 absent
+  worktrees 3
+  branches feat/mg-701-x=6c934cd feat/other=6c934cd main=6c934cd 
+## step 6: prepare on a dirty slot (modified)
+  exit non-zero
+  out: agent_slot: slot-1 has uncommitted changes; finish or commit that work first
+  slot-1 feat/mg-701-x 6c934cd245fb6757f396278a62a20528aee310da DIRTY build:[release]
+  slot-2 feat/other 6c934cd245fb6757f396278a62a20528aee310da clean build:[]
+  slot-3 absent
+  worktrees 3
+  branches feat/mg-701-x=6c934cd feat/other=6c934cd main=6c934cd 
+## step 7: release a dirty slot (modified)
+  exit non-zero
+  out: agent_slot: slot-1 has uncommitted changes; refusing to release it
+  slot-1 feat/mg-701-x 6c934cd245fb6757f396278a62a20528aee310da DIRTY build:[release]
+  slot-2 feat/other 6c934cd245fb6757f396278a62a20528aee310da clean build:[]
+  slot-3 absent
+  worktrees 3
+  branches feat/mg-701-x=6c934cd feat/other=6c934cd main=6c934cd 
+## step 8: list (dirty)
+  exit 0
+  out: slot-1  feat/mg-701-x  DIRTY  built
+  out: slot-2  feat/other  clean  cold
+  slot-1 feat/mg-701-x 6c934cd245fb6757f396278a62a20528aee310da DIRTY build:[release]
+  slot-2 feat/other 6c934cd245fb6757f396278a62a20528aee310da clean build:[]
+  slot-3 absent
+  worktrees 3
+  branches feat/mg-701-x=6c934cd feat/other=6c934cd main=6c934cd 
+## step 9: check (failing pre-merge)
+  exit non-zero
+  exit code 1
+  out: UNTICKED MG-701
+  out: premerge_check check: FAIL
+  slot-1 feat/mg-701-x 0345a09a1bd04e53c5e6fcd8bc24659fc253756a clean build:[release]
+  slot-2 feat/other 6c934cd245fb6757f396278a62a20528aee310da clean build:[]
+  slot-3 absent
+  worktrees 3
+  branches feat/mg-701-x=0345a09 feat/other=6c934cd main=6c934cd 
+## step 10: release after a failed pre-merge check
+  exit non-zero
+  out: UNTICKED MG-701
+  out: premerge_check check: FAIL
+  out: agent_slot: pre-merge check failed for slot-1 (exit 1); the slot stays on its branch
+  slot-1 feat/mg-701-x 0345a09a1bd04e53c5e6fcd8bc24659fc253756a clean build:[release]
+  slot-2 feat/other 6c934cd245fb6757f396278a62a20528aee310da clean build:[]
+  slot-3 absent
+  worktrees 3
+  branches feat/mg-701-x=0345a09 feat/other=6c934cd main=6c934cd 
+## step 11: check (passing pre-merge)
+  exit 0
+  out: premerge_check check: OK
+  slot-1 feat/mg-701-x ac318cd59ef839b45790e8d1b6068ca26ac8ded6 clean build:[release]
+  slot-2 feat/other 6c934cd245fb6757f396278a62a20528aee310da clean build:[]
+  slot-3 absent
+  worktrees 3
+  branches feat/mg-701-x=ac318cd feat/other=6c934cd main=6c934cd 
+## step 12: release
+  exit 0
+  out: premerge_check check: OK
+  out: agent_slot: slot-1 released (detached at main); its build trees are kept
+  slot-1 HEAD 6c934cd245fb6757f396278a62a20528aee310da clean build:[release]
+  slot-2 feat/other 6c934cd245fb6757f396278a62a20528aee310da clean build:[]
+  slot-3 absent
+  worktrees 3
+  branches feat/mg-701-x=ac318cd feat/other=6c934cd main=6c934cd 
+## step 13: release a missing slot
+  exit 0
+  out: agent_slot: slot-5 does not exist
+  slot-1 HEAD 6c934cd245fb6757f396278a62a20528aee310da clean build:[release]
+  slot-2 feat/other 6c934cd245fb6757f396278a62a20528aee310da clean build:[]
+  slot-3 absent
+  worktrees 3
+  branches feat/mg-701-x=ac318cd feat/other=6c934cd main=6c934cd 
+## step 14: check a missing slot
+  exit non-zero
+  out: agent_slot: slot-6 does not exist
+  slot-1 HEAD 6c934cd245fb6757f396278a62a20528aee310da clean build:[release]
+  slot-2 feat/other 6c934cd245fb6757f396278a62a20528aee310da clean build:[]
+  slot-3 absent
+  worktrees 3
+  branches feat/mg-701-x=ac318cd feat/other=6c934cd main=6c934cd 
+## step 15: slot out of range
+  exit non-zero
+  out: agent_slot: -Slot must be 1..8
+  slot-1 HEAD 6c934cd245fb6757f396278a62a20528aee310da clean build:[release]
+  slot-2 feat/other 6c934cd245fb6757f396278a62a20528aee310da clean build:[]
+  slot-3 absent
+  worktrees 3
+  branches feat/mg-701-x=ac318cd feat/other=6c934cd main=6c934cd 
+## step 16: prepare without a branch
+  exit non-zero
+  out: agent_slot: -Branch is required to prepare a slot
+  slot-1 HEAD 6c934cd245fb6757f396278a62a20528aee310da clean build:[release]
+  slot-2 feat/other 6c934cd245fb6757f396278a62a20528aee310da clean build:[]
+  slot-3 absent
+  worktrees 3
+  branches feat/mg-701-x=ac318cd feat/other=6c934cd main=6c934cd 
+## step 17: prepare reuse of the released slot
+  exit 0
+  out: agent_slot: slot-1 on branch feat/mg-702-y from main (6c934cd)
+  slot-1 feat/mg-702-y 6c934cd245fb6757f396278a62a20528aee310da clean build:[release]
+  slot-2 feat/other 6c934cd245fb6757f396278a62a20528aee310da clean build:[]
+  slot-3 absent
+  worktrees 3
+  branches feat/mg-701-x=ac318cd feat/mg-702-y=6c934cd feat/other=6c934cd main=6c934cd 
+## step 18: release a dirty slot (untracked)
+  exit non-zero
+  out: agent_slot: slot-2 has uncommitted changes; refusing to release it
+  slot-1 feat/mg-702-y 6c934cd245fb6757f396278a62a20528aee310da clean build:[release]
+  slot-2 feat/other 6c934cd245fb6757f396278a62a20528aee310da DIRTY build:[]
+  slot-3 absent
+  worktrees 3
+  branches feat/mg-701-x=ac318cd feat/mg-702-y=6c934cd feat/other=6c934cd main=6c934cd 
+## step 19: list
+  exit 0
+  out: slot-1  feat/mg-702-y  clean  built
+  out: slot-2  feat/other  DIRTY  cold
+  slot-1 feat/mg-702-y 6c934cd245fb6757f396278a62a20528aee310da clean build:[release]
+  slot-2 feat/other 6c934cd245fb6757f396278a62a20528aee310da DIRTY build:[]
+  slot-3 absent
+  worktrees 3
+  branches feat/mg-701-x=ac318cd feat/mg-702-y=6c934cd feat/other=6c934cd main=6c934cd 
+## step 20: CORE option (documented B6 difference)
+  exit 0
+  out: agent_slot: -Core is deprecated for agent slots (B6: agents do not build the core presets; gates and CI do).  The CMake slot script never configures the core preset.
+  out: agent_slot: created slot-3 at <R>\.claude\worktrees\slot-3 (first build in this slot is cold)
+  out: agent_slot: slot-3 on branch feat/core from main (6c934cd)
+  out: agent_slot: configured; build with: cmake --build --preset windows-msvc-release -j 16
+  slot-1 feat/mg-702-y 6c934cd245fb6757f396278a62a20528aee310da clean build:[release]
+  slot-2 feat/other 6c934cd245fb6757f396278a62a20528aee310da DIRTY build:[]
+  slot-3 feat/core 6c934cd245fb6757f396278a62a20528aee310da clean build:[release]
+  worktrees 4
+  branches feat/core=6c934cd feat/mg-701-x=ac318cd feat/mg-702-y=6c934cd feat/other=6c934cd main=6c934cd 
