@@ -1,0 +1,81 @@
+# MG-848 red step: planted violations fail the C++ checks (planted trees under the slot's out/, roots shown as <root>)
+## architecture / core_includes_qt
+ARCH core-no-qt src/core/x.cpp:1 QString
+1 architecture problem(s)
+exit 1
+
+## architecture / cli_links_gui_transitively
+ARCH cli-links-core-only target:midigenesis mg_gui
+ARCH cli-links-core-only target:midigenesis mg_qtsupport
+ARCH cli-links-core-only target:midigenesis Qt6::Widgets
+ARCH cli-links-core-only target:midigenesis Qt6::Gui
+ARCH cli-links-core-only target:midigenesis Qt6::Core
+ARCH cli-links-core-only target:midigenesis Qt6::Network
+exit 1
+
+## qt-free-core / 01_src_core__include__QString_
+REFUSED src/core/build_provenance.cpp:81: includes <QString> (Qt header); mg_core must stay Qt- and network-free
+qt_free_core_check: 1 finding(s)
+exit 1
+
+## qt-forward-decl / bad
+ERROR src/bad.h:11: elaborated 'class QLabel*' inside a namespace declares a namespace-local QLabel; forward-declare 'class QLabel;' at global scope and use 'QLabel*'
+ERROR src/bad.h:12: elaborated 'class QPoint*' inside a namespace declares a namespace-local QPoint; forward-declare 'class QPoint;' at global scope and use 'QPoint*'
+ERROR src/bad.h:14: elaborated 'class QTimer*' inside a namespace declares a namespace-local QTimer; forward-declare 'class QTimer;' at global scope and use 'QTimer*'
+ERROR src/bad.h:21: elaborated 'class QAction*' inside a namespace declares a namespace-local QAction; forward-declare 'class QAction;' at global scope and use 'QAction*'
+ERROR src/bad.h:35: elaborated 'class QTabWidget*' inside a namespace declares a namespace-local QTabWidget; forward-declare 'class QTabWidget;' at global scope and use 'QTabWidget*'
+exit 1
+
+## workspace-access / spliced_sql_fixture
+ERROR SQL text built from values in src/workspace_qt/spliced.cpp:4 (bind values as parameters)
+ERROR SQL text built from values in src/workspace_qt/spliced.cpp:6 (bind values as parameters)
+ERROR src/workspace/commands.cpp missing (shared command contract)
+exit 1
+
+## accessibility-claims / doc_compliance
+ERROR docs/lab/engineering/rounds/round3/ux/x.md: unsupported accessibility claim: The studio is WCAG 2.2 compliant.
+exit 1
+
+## provider-privacy / blanket_in_review_body
+ERROR docs/lab/engineering/rounds/round3/research/provider-privacy-review.md: blanket claim 'completely private' without an attributed provider statement and source ID: MidiGenesis is completely private.
+FAIL: 1 defect(s)
+exit 1
+
+## threat-model / seeded_shell_call
+SURFACE src/orchestration/bad.cpp:1 shell cmd /c in string literal
+SURFACE src/orchestration/bad.cpp:1 shell system(
+2 threat-model problem(s)
+exit 1
+
+## Live tree through CTest: src/core/mg848_planted.cpp with '#include <QString>' planted (untracked), then removed
+
+```text
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc
+    Start 812: governance.architecture
+1/2 Test #812: governance.architecture ..........***Failed    1.70 sec
+    Start 814: governance.qt_free_core
+2/2 Test #814: governance.qt_free_core ..........***Failed  Required regular expression not found. Regex=[qt_free_core_check: OK
+]  0.41 sec
+0% tests passed, 2 tests failed out of 2
+Total Test time (real) =   2.23 sec
+The following tests FAILED:
+	812 - governance.architecture (Failed)
+	814 - governance.qt_free_core (Failed)
+Errors while running CTest
+Output from these tests are in: C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc/Testing/Temporary/LastTest.log
+Use "--rerun-failed --output-on-failure" to re-run the failed cases verbosely.
+```
+
+After removing the planted file:
+
+```text
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc
+    Start 812: governance.architecture
+1/2 Test #812: governance.architecture ..........   Passed    1.67 sec
+    Start 814: governance.qt_free_core
+2/2 Test #814: governance.qt_free_core ..........   Passed    0.41 sec
+100% tests passed out of 2
+Total Test time (real) =   2.23 sec
+```
+
+The configure-time mg_core link check (cmake/MidiGenesisQtFreeGuard.cmake) is unchanged; its negative test build.qt_free_core_guard runs in the full Release ctest.
