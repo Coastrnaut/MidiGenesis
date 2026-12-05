@@ -59,3 +59,7 @@ only stay green.
 ## Implementation strategy
 
 MVP = US1 (fields recorded); then US2 (export). Each phase ends with its tests green and a WIP commit.
+
+## Phase 6: Convergence
+
+- [ ] T020 Add an overflowed-audit case (overflow > 0) to tests/r6/audit/r6_audit_export_check.cpp: result.overflow equals the count and the envelope carries the overflow warning, per Spec Edge Cases (partial)
